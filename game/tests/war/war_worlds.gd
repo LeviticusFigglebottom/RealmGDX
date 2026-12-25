@@ -64,6 +64,18 @@ static func _sits_uneasy(ch: Object, r: Dictionary) -> bool:
 	return not Knobs.holds_until_opening(ch, int(r.get("seat", 0)), int(r.ruler), Start.DEFAULT_NEAR_HOLIDAY_DAYS, DataRoot.schema_path())
 
 
+## A neighbour's court turns to the crown of `r` before any war does or a league's rider, within `days`. Spends `ch`.
+static func embassy_first(ch: Object, r: Dictionary, days := 700) -> bool:
+	ch.call(&"player_join", 0, int(r.get("seat", 0)), int(r.ruler))
+	for _d in days:
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1440)
+		if not (ch.call(&"embassies", int(r.ruler)) as Array).is_empty():
+			return in_peace(ch, r) and (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty()
+		if not in_peace(ch, r) or not (ch.call(&"war_calls", int(r.ruler)) as Array).is_empty():
+			return false
+	return false
+
+
 ## The first seed whose town a newcomer begins in (the largest) fits `fits` (Chronicle, get_settlements row). 0: none.
 static func town_where(preset: String, way: String, fits: Callable, first := 11) -> int:
 	for sd: int in [first] + range(1, 21):

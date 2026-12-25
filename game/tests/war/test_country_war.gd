@@ -105,6 +105,7 @@ func _run() -> void:
 	var sig1 := String(pl.bodies.made_of(id).get("sdigest", "")) if pl.bodies.is_up(id) else ""
 	_gate("CW2", c1 == c0 + 8 and sig1 != "" and sig1 != sig0, "a day's digging is paid, and seen in the bank", "purse %d -> %d, outcome %s" % [c0, c1, str(pl.last_outcome).left(300)])
 
+	await _walked_siege()
 	# SETUP: fresh men reach the besiegers. A small host before a stout wall lies there for months, and this row asks what is left when it ends.
 	print("  SETUP: the besiegers at %s are 3000 now: %s" % [v.session.settlement_name(town), str(ch.call(&"debug_set_host_troops", int(WW.row_of(ch, town).get("besieger", 0)), 3000))])
 	var gone := 0
@@ -116,6 +117,42 @@ func _run() -> void:
 		"%d days on, besieged %s; %s" % [gone, str(WW.row_of(ch, town).get("besieged")), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
 	_far()
 	await _end(j)
+
+
+## The walked siege is where its town is: camp, lines and works of a town of the country stand round that town (they stood in Belorgard).
+func _walked_siege() -> void:
+	var mid := Vector2.ZERO
+	var rad := 0.0
+	for h: Dictionary in v.world.hamlet_places:
+		if int(h["settlement_id"]) == town:
+			mid = h["pos"]
+			rad = float(h["radius_m"])
+	await _stand(mid + Vector2(3.0, 0.0), mid)
+	for _k in 240:
+		await physics_frame
+		if int(v.session.active_settlement_id) == town and ValleySiege.of(v).is_besieged() and ValleySiege.of(v).props != null:
+			break
+	var vs := ValleySiege.of(v)
+	_gate("CW7", int(v.session.active_settlement_id) == town and vs.is_besieged() and vs.props != null, "in the besieged town the walked siege begins", "at %s, besieged %s, the Chronicle's row %s; the state %s" % [v.session.settlement_name(int(v.session.active_settlement_id)), vs.is_besieged(),
+		str(WW.row_of(v.session.chronicle, town).get("besieged")), str(vs.state().siege).left(200)])
+	if vs.props == null:
+		return
+	var at := {}
+	for k: String in ["camp_pos", "lines_pos", "wall_pos"]:
+		var q: Vector3 = vs.call(StringName(k))
+		at[k] = Vector2(q.x, q.z).distance_to(mid)
+	var tents: Array = vs.props.get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("Tent"))
+	var far := 0.0
+	for c: Node3D in tents:
+		far = maxf(far, Vector2(c.global_position.x, c.global_position.z).distance_to(mid))
+	_gate("CW7", float(at["lines_pos"]) > rad and float(at["camp_pos"]) > float(at["lines_pos"]) and float(at["wall_pos"]) < rad + 1.0 and not tents.is_empty() and far < rad + 90.0,
+		"its camp and lines lie before that town, the works at its edge", "town radius %.0f: %s, %d tents, the furthest %.0f m from its middle" % [rad, str(at), tents.size(), far])
+	_gate("CW7p", Vector2(ValleySiege.TOWN_ANCHOR.x, ValleySiege.TOWN_ANCHOR.z).distance_to(mid) > rad + 90.0, "planted: laid out from Belorgard's board it would not")
+	var lp := vs.lines_pos()
+	await _stand(Vector2(lp.x, lp.z) + Vector2(vs.dir().x, vs.dir().z) * 0.8, Vector2(lp.x, lp.z))
+	for _k in 30:
+		await physics_frame
+	_gate("CW7", vs.near_lines(), "at its lines the siege has its card", "%s | %s" % [vs.last_prompt, v.interact_prompt()])
 
 
 ## A siege beyond the country's last road post is told, not offered: a card with a ride to it promised a road there is none of (lane T).
@@ -134,8 +171,9 @@ func _far() -> void:
 	_gate("CW6", far != 0 and not wc.pending().has("siege") and said.size() == 1 and String(said[0]["text"]).contains("beyond the last road post"), "a siege no road leads to is told once, with no ride on offer", str(said))
 	var r := wc.ride(v.local_slot, far)
 	_gate("CW6", not bool(r["gone"]) and int(v.session.active_settlement_id) != far, "and nobody is set down there", str(r))
-	wc._offer_ride(v.local_slot, war, town, v.session.settlement_name(town), true)
-	_gate("CW6p", wc.pending().has("siege"), "planted: for a town of this country the ride is offered", str(wc.pending()))
+	# (The ride itself also wants an open pass: in this world the snow has shut them all by now.)
+	var near: Array = here.keys().filter(func(sid: int) -> bool: return wc.in_reach(sid))
+	_gate("CW6p", near.size() == here.size() and near.size() > 1, "planted: every town of this country is in reach", "%d of %d" % [near.size(), here.size()])
 
 
 func _war_rows() -> Array:

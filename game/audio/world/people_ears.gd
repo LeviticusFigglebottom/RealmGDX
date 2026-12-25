@@ -322,7 +322,7 @@ func _read_hosts(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 		if String(p.get("kind", "")) != "army" or bool(p.get("in_bubble", false)):
 			continue
 		var at := Vector3(float(int(p.get("x", 0)) - int(town.get("x", 0))), 0.0, float(int(p.get("z", 0)) - int(town.get("z", 0)))) / RealmBattle.VOX_PER_M
-		at += ValleySiege.TOWN_ANCHOR
+		at += ValleySiege.of(lv).anchor(here) if lv is LivingValley else ValleySiege.TOWN_ANCHOR
 		at.y = f.pos.y
 		var d := at.distance_to(f.pos)
 		if d <= reach and d > 60.0:                # (a host that lies in the town itself is no host on the road)
