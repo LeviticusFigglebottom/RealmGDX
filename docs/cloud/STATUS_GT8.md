@@ -237,3 +237,4 @@
 - heartbeat 2026-12-25 20:20 UTC: running bs.toolchain cw.build_1 mb2.bake; 10 parts waiting
 - heartbeat 2026-12-25 20:37 UTC: running cw.build_2; 3 parts waiting
 - heartbeat 2026-12-25 20:54 UTC: running dn.test_n_horse_e2e rd.test_cloak_falls rd.test_cloak_rides; 4 parts waiting
+- heartbeat 2026-12-25 21:10 UTC: running za.test_closed_in_the_valley za.test_country_settings zf.BASE_2671836802_test_bout_and_guard; 9 parts waiting
