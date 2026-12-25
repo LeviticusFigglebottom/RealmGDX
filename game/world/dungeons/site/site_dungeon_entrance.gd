@@ -642,7 +642,7 @@ class _B:
 			facing = Vector3i(0, 0, 1), rot = 0, trigger_box = {lo = trig_lo, hi = trig_hi}, anchors = anchors,
 			voxel_hash = hc.finish().hex_encode().substr(0, 16), entrance_id = eid, style = String(rec.style),
 			mood = String(rec.get("mood", "plain")), tier = tier, wear = wear, family = family, culture = culture,
-			hill = hill, arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
+			look = look, hill = hill, arch = arch_kind, way_w = 2 * hw, way_h = wh, size_band = String(plan.get("size", "")), marks = mark_count, scale = s,
 		}
 
 	# ---------------------------------------------------------------- the hill, as the land's own ground (look 2)

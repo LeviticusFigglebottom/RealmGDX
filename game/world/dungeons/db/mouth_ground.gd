@@ -12,7 +12,8 @@ var id := ""
 var own: OwnGround
 
 
-## SiteDungeonEntrance's `hill` as text, which the prefabs' cache keeps: three numbers a cell, height, passage floor, open.
+## SiteDungeonEntrance's `hill` as text, which the prefabs' cache keeps: three numbers a cell, height, passage floor, and 1 cut from
+## above, 2 trodden ground, 0 or 3 turf.
 static func pack(hill: Dictionary) -> Dictionary:
 	var lv: PackedFloat32Array = hill.level
 	var hl: PackedFloat32Array = hill.hollow
@@ -50,10 +51,11 @@ static func shape(hill: Dictionary, xf: Transform3D, seed: int, land: Callable, 
 			var k := (j + ROOM) * nx + i + ROOM
 			var lv := b.decode_s16(from)
 			var hl := b.decode_s16(from + 2)
-			shut[k] = b.decode_u8(from + 4)
-			if lv != NONE and shut[k] == 0:
+			var how := b.decode_u8(from + 4)
+			shut[k] = int(how == 1)
+			if lv != NONE and how != 1:
 				level[k] = (float(lv) / 16.0 + SiteMouths.LIFT) * S
-				mats[k] = 254
+				mats[k] = VoxelTerrainField.Mat.DIRT if how == 2 else 254
 			if hl != NONE:
 				hollow[k] = (float(hl) + SiteMouths.LIFT) * S
 	var x0 := float(int(hill["x0"])) * S - ROOM * OwnGround.CELL
@@ -78,7 +80,7 @@ static func tops(hill: Dictionary, col: Color) -> Array:
 	var nx := int(hill["nx"])
 	for k in b.size() / 5:
 		var lv := b.decode_s16(k * 5)
-		if lv == NONE or b.decode_u8(k * 5 + 4) == 1:
+		if lv <= 16 or b.decode_u8(k * 5 + 4) == 1:
 			continue
 		var p := Vector3(float(int(hill["x0"])) * S + float(k % nx) * OwnGround.CELL, float(lv) / 16.0 * S, float(int(hill["z0"])) * S + float(k / nx) * OwnGround.CELL)
 		v.append_array(PackedVector3Array([p, p + Vector3(OwnGround.CELL, 0, 0), p + Vector3(OwnGround.CELL, 0, OwnGround.CELL), p + Vector3(0, 0, OwnGround.CELL)]))

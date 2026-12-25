@@ -213,12 +213,17 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 	var round_cut := dug.grow(COVER) if dug.size.x > 0 else Rect2i()
 	var hides := dug.grow(HIDE)
 	var leaves: Array = b.get("leaves", [])
+	var later := int(b.get("look", 1)) >= 2
 	for z in Dz:
 		for x in W:
 			if int(m.kind[z * W + x]) == 1 and not leaves.is_empty() and _under_leaves(vol, x, z, G, int(m.top[z * W + x]), leaves):
 				m.kind[z * W + x] = 0               # only a tree's crown is over it: the land's own grass lies there, not a patch of the piece's
-			if under_hill(b, x, z) and int(m.kind[z * W + x]) == 0:
-				vol.fill_column(x, z, 0, G - 1, 0)
+			if later and int(m.kind[z * W + x]) == 0:
+				# the land's own ground comes up to the way in (_apron); under it stand only the walls of the cut
+				if hides.has_point(Vector2i(x, z)) and dug.size.x > 0:
+					vol.set_voxel(x, G - 1, z, 0)
+				else:
+					vol.fill_column(x, z, 0, G - 1, 0)
 				continue
 			if round_cut.has_point(Vector2i(x, z)):
 				# no rug with a cut edge: past what hides the land's cut the piece's own ground frays out into the land's
@@ -236,19 +241,50 @@ static func strip(b: Dictionary, sills := true) -> Rect2i:
 				vol.fill_column(x, z, 0, G - 1, 0)
 			else:
 				vol.fill_column(x, z, 0, G - 1 - FOOT, 0)
+	if later and dug.size.x > 0:
+		_apron(b, m.kind, dug, hides)
 	if sills:
 		lay_sills(b, dug)
 	return dug
 
 
-## Does the hill that is no longer in the voxels lie there?
-static func under_hill(b: Dictionary, x: int, z: int) -> bool:
+## The trodden ground round a cut (look 2), as cells of the hill's own lattice (MouthGround): over the land's cut edge, level with
+## the way, frayed out into the turf. The piece's own earth lay there as a board with a straight edge. `open` 1 cut, 2 trodden, 3 turf.
+static func _apron(b: Dictionary, kind: PackedByteArray, dug: Rect2i, hides: Rect2i) -> void:
+	var W := int(b.size.x)
+	var Dz := int(b.size.z)
+	var ox := (W / 2) % 4
+	var nx := (W - ox) / 4
+	var nz := Dz / 4
 	var hill: Dictionary = b.get("hill", {})
 	if hill.is_empty():
-		return false
-	var a := floori(float(x - int(b.size.x) / 2 - int(hill.x0)) / 4.0)
-	var c := floori(float(z - int(b.size.z) / 2 - int(hill.z0)) / 4.0)
-	return a >= 0 and c >= 0 and a < int(hill.nx) and c < int(hill.nz) and not is_nan((hill.level as PackedFloat32Array)[c * int(hill.nx) + a])
+		var none := PackedFloat32Array()
+		none.resize(nx * nz)
+		none.fill(NAN)
+		var open_n := PackedByteArray()
+		open_n.resize(nx * nz)
+		hill = {nx = nx, nz = nz, x0 = ox - W / 2, z0 = -(Dz / 2), level = none, hollow = none.duplicate(), open = open_n}
+		b["hill"] = hill
+	var level: PackedFloat32Array = hill.level
+	var open: PackedByteArray = hill.open
+	for c in nz:
+		for a in nx:
+			var k := c * nx + a
+			if not is_nan(level[k]) or open[k] == 1:
+				continue
+			var at := Vector2i(ox + a * 4 + 2, c * 4 + 2)
+			var cut := 0
+			for dz in 4:
+				for dx in 4:
+					cut += int(kind[(c * 4 + dz) * W + ox + a * 4 + dx] == 2)
+			if cut > 0:
+				open[k] = 1
+			elif hides.has_point(at):
+				var edge := mini(mini(at.x - hides.position.x, hides.end.x - at.x), mini(at.y - hides.position.y, hides.end.y - at.y))
+				open[k] = 2 if VoxelVolume.fbm(at.x / 7.0, at.y / 7.0, W % 97, 2) * 14.0 < edge + 2 else 3
+				level[k] = 0.0
+	hill.level = level
+	hill.open = open
 
 
 ## The floor of the way at (x, z), for one who stands at `from`: the land's where nothing of the piece is; -1 where nothing carries him.
