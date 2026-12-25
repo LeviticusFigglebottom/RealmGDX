@@ -220,9 +220,9 @@ static func _booth(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: flo
 ## voxel a step (0.25 m holds the hero), down to the ground as it lies there.
 static func _sill(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: float) -> void:
 	var deep := 0.875                                                  # of the landing, behind the wall
-	var foot := side * (absf(x) + 0.5 + 0.19 * 12.0)
-	var fall := -minf(PoiBody.land_at(spec, x, z + deep), PoiBody.land_at(spec, clampf(foot, -c.half.x, c.half.x), z + deep * 0.5))
-	var down := int(roundf(fall * PoiCanvas.INV))                        # voxels from the floor to the land
+	var edge := side * (c.half.x - 0.2)
+	var fall := -minf(PoiBody.land_at(spec, x, z + deep), PoiBody.land_at(spec, edge, z + deep * 0.5))
+	var down := int(ceilf(fall * PoiCanvas.INV))                         # voxels from the floor to the land where a long stair ends
 	var i0 := c.vi(x - 0.625)
 	var i1 := c.vi(x + 0.625) - 1
 	var k0 := c.vk(z)
@@ -241,6 +241,8 @@ static func _sill(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: floa
 		var a := at + int(side) * int(gone)
 		gone += each
 		var b := at + int(side) * (int(gone) - 1)
+		if float(c.gy - 1 - n) < float(c.gy) + PoiBody.land_at(spec, (float(b - c.cx) + 0.5) * PoiCanvas.S, z + deep * 0.5) * PoiCanvas.INV - 1.0:
+			break                                                        # it has met the ground
 		c.fill("stone2" if n % 2 == 0 else "stone", mini(a, b), base, k0, maxi(a, b), c.gy - 1 - n, k1)
 	var w := (1.25 + gone * PoiCanvas.S) * 0.5
 	c.take(x + side * (w - 0.625), z + deep * 0.5, w, deep * 0.5)

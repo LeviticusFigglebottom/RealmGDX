@@ -55,7 +55,7 @@ func _gets_in(m: Dictionary) -> bool:
 	var seen := {}
 	var open: Array = []
 	for z: float in [to.z - 3.0, to.z, to.z + 2.6]:                 # from the land outward of it
-		var x := side * (PoiBody.half_of("toll_bridge").x + 1.0)
+		var x := side * (PoiBody.half_of("toll_bridge").x - 0.5)
 		open.append([Vector2i(roundi(x * 4.0), roundi(z * 4.0)), PoiBody.land_at(m["spec"], x, z)])
 	var head := 0
 	while head < open.size():
@@ -118,9 +118,10 @@ func _run() -> void:
 				var toll := _hook(m, "act:toll")
 				if Vector2(keeper.x - toll.x, keeper.z - toll.z).length() > TALK_M:
 					far.append([sd, span, keeper, toll])
-				if not _gets_in(m):
+				var opens := _gets_in(m)
+				if not opens:
 					shut.append([sd, span, fall])
-				if fall == 0.35:
+				if fall >= 0.25 and opens:                      # taken away from one he does walk into
 					tried += 1
 					var c: PoiCanvas = m["canvas"]
 					c.clear(0, 0, c.vk(keeper.z - 0.1 + 1.4), c.sx - 1, c.gy, c.sz - 1)
