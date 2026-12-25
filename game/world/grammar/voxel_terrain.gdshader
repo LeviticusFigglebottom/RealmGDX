@@ -823,16 +823,6 @@ void fragment() {
 		float id = h2(vec2(floor(x / wide), row));
 		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
 	}
-	if (!far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1 && !(mat == M_FLAG || mat == M_COBBLE || mat == M_COBBLE_Z || mat == M_KERB)) {
-		// A wall of rock as high as a house was one flat dark sheet from across the river: its masses turn the light, a thick bed juts here
-		// and there and shades the one below, and old water has drawn it paler and darker.
-		vec3 turn = crag_turn(world_pos + vec3(world_nrm.x, 0.0, world_nrm.z) * -0.1, px);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn * vec3(1.0, 1.1, 1.0), 0.0)).xyz * 1.1);
-		float bed = world_pos.y * 0.42 + (vnoise(floor(world_pos.xz) * 0.09 + 5.0) - 0.5) * 1.6;
-		float run = vnoise(vec2(floor(bed) * 7.3, floor((world_pos.x + world_pos.z) * 2.0) * 0.11));
-		alb *= 1.0 - 0.34 * smoothstep(0.66, 0.86, fract(bed)) * smoothstep(0.40, 0.60, run);
-		alb *= 0.90 + 0.34 * vnoise(vec2(floor((world_pos.x + world_pos.z) * 2.0) * 0.17, floor(world_pos.y * 2.0) * 0.035));
-	}
 	if (region_look && skin.w > 0.02 && abs(world_nrm.y) <= 0.04 && !far_ground) {
 		alb = ice_seam(alb, world_pos.xz, skin.w);
 	}

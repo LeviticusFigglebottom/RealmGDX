@@ -34,7 +34,6 @@ func put(at: Vector3, p_state: String) -> void:
 	var l: Array = LOOK.get(state, LOOK["rain"])
 	_tint = Color(l[0] as Color, 0.0)
 	_mat.set_shader_parameter(&"tint", _tint)
-	_mat.set_shader_parameter(&"foot", at.y + 6.0)
 	_mm.position.y = float(l[1])
 	_mm.scale = Vector3(1.0, float(l[2]) / 30.0, 1.0)
 
