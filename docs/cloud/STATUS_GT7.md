@@ -270,3 +270,4 @@
 - 2026-12-25 14:44 UTC: z-b9-core goes on on the named head 8858bd922 for what had not begun.
 - heartbeat 2026-12-25 14:45 UTC. 1225_111441_z-b9-core_gt7: 36 green, 7 red, 65 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
 - heartbeat 2026-12-25 15:00 UTC. 1225_111441_z-b9-core_gt7: 43 green, 9 red, 56 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
+- heartbeat 2026-12-25 15:15 UTC. 1225_111441_z-b9-core_gt7: 47 green, 9 red, 52 to go; 1225_102500_unlisted-old1_gt7: 12 green, 6 red, 1 to go; 1225_102115_perf-horse1_gt7: 7 green, 2 red, 1 to go
