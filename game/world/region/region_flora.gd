@@ -59,7 +59,7 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 			var ed := _prepare(e)
 			entries.append(ed)
 			for fd: Array in ed["gather"]:
-				for gv: String in (fd[0] as Array)[0]:
+				for gv: String in ((fd[0] as Array)[0] as Array) + (fd[5] as Array):
 					seen[gv] = true
 			for yl: Array in ed["yard"]:
 				for yv: String in yl[0]:
@@ -231,7 +231,7 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		out[key] = _tally(e.get(key, {}))
 	var fields: Array = []
 	for g: Dictionary in e.get("gather", []):
-		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false))])
+		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), g.get("field", []), float(g.get("field_m", 24.0))])
 	out["gather"] = fields
 	var yd: Dictionary = e.get("yard", {})
 	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
@@ -397,10 +397,102 @@ func town_tree(v: String) -> String:
 	return v if String(to[0]) == "" or String(to[0]).begins_with(".") else String(to[0])
 
 
+## A field of fallen stone (data `field`: large, medium, rubble) and what of it lies in this cell: a kind, "" for ground it keeps open,
+## "-" where no field is. The middles are the high corners of the gather's own noise, shifted. One or two large blocks lie there, medium
+## ones round them, rubble at the rim and farther out downhill, and past the large blocks a way stays open for a horse.
+func _in_field(fd: Array, k: int, x: float, z: float, gi: int, gj: int, s: int, ns: int) -> String:
+	var kinds: Array = fd[5]
+	var p := Vector2(x, z)
+	var near := fields_near(fd, k, p, ns)
+	if _lanes:
+		for other: Array in near:                          # where two fields meet, neither lies in the other's lane
+			if p.distance_to(other[0] as Vector2) <= float(other[1]) and lane_off(other, p) < LANE_M + 0.6:
+				return ""
+	for fld: Array in near:
+		var mid: Vector2 = fld[0]
+		var r := float(fld[1])
+		var way: Vector2 = fld[2]
+		var d := p - mid
+		var off := lane_off(fld, p) if _lanes else 99.0
+		var out := d.length()
+		var fall := _fall_at(mid)
+		var ahead := d.dot(fall)
+		if ahead > 0.0:                                    # rubble rolls: the field reaches half as far again down the slope
+			out = Vector2((d - fall * ahead).length(), ahead / FIELD_DOWN).length()
+		if out > r:
+			continue
+		if off < LANE_M:
+			return ""
+		var cell := Vector2i(gi, gj)
+		var second := mid - way.orthogonal().rotated(float(fld[4]) - 0.5) * 7.5
+		if off > 4.4 and (cell == _cell_of(mid) or (float(fld[3]) < 0.5 and cell == _cell_of(second))):
+			return String(kinds[0])
+		var u := _h2(gi, gj, s + 541 + k)
+		if off > 3.6 and d.length() > 3.2 and d.length() < 0.52 * r and u < 0.20:
+			return String(kinds[1])
+		var rim := clampf((out / r - 0.35) / 0.65, 0.0, 1.0)
+		if off > 3.0 and out > 0.35 * r and u < float(fd[3]) * (1.0 - 0.75 * rim):
+			return String(kinds[2])
+		return "" if out < 0.6 * r else "-"
+	return "-"
+
+
+## The fields that may reach p: [middle, radius, the way of its lane, two draws for a second large block].
+func fields_near(fd: Array, k: int, p: Vector2, ns: int) -> Array:
+	var out: Array = []
+	var at := float(fd[1])
+	var cut := float(fd[2]) + 0.08
+	var nx := int(floor(p.x * at + 11.0 + float(k) * 5.0))
+	var nz := int(floor(p.y * at - 3.0))
+	for cz in range(nz - 1, nz + 3):
+		for cx in range(nx - 1, nx + 3):
+			var high := ValleyLandscapeBuilder._hash2(cx, cz, ns)
+			if high < cut:
+				continue
+			var mid := Vector2((float(cx) - 11.0 - float(k) * 5.0) / at + (_h2(cx, cz, ns + 400) - 0.5) * 18.0, (float(cz) + 3.0) / at + (_h2(cx, cz, ns + 401) - 0.5) * 18.0)
+			var r := float(fd[6]) * (0.7 + 0.3 * minf((high - cut) / 0.2, 1.0))
+			if p.distance_to(mid) <= r * FIELD_DOWN:
+				out.append([mid, r, Vector2.from_angle(_h2(cx, cz, ns + 402) * TAU), _h2(cx, cz, ns + 403), _h2(cx, cz, ns + 404)])
+	return out
+
+
+## How far p lies from the middle of the lane through a field.
+static func lane_off(fld: Array, p: Vector2) -> float:
+	var d: Vector2 = p - (fld[0] as Vector2)
+	var way: Vector2 = fld[2]
+	return absf(d.dot(way.orthogonal()) - 7.0 - 2.0 * sin(d.dot(way) * 0.15))
+
+
+const LANE_M := 2.4                    # half the lane a horse has through a field of stone
+var _lanes := true                     # false only where a test plants the fault
+
+
+const FIELD_DOWN := 1.5                # how much farther a field reaches down its slope than across it
+
+
+## Which way the ground falls at p, a unit vector; zero on level ground.
+func _fall_at(p: Vector2) -> Vector2:
+	if not is_instance_valid(design):
+		return Vector2.ZERO
+	var g := Vector2(design.design_height(p.x - 8.0, p.y) - design.design_height(p.x + 8.0, p.y), design.design_height(p.x, p.y - 8.0) - design.design_height(p.x, p.y + 8.0))
+	return g.normalized() if g.length() > 0.8 else Vector2.ZERO
+
+
+static func _cell_of(p: Vector2) -> Vector2i:
+	return Vector2i(((p + Vector2(256.0, 256.0)) / VoxelOverworld.SCATTER_M).floor())
+
+
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var fw := clampf(float(b["forest_weight"]) * float(e.get("forest_mul", 1.0)) + float(e.get("forest_add", 0.0)), 0.0, 0.95)
 	if float(b.get("reed_weight", 0.0)) > 0.5:
 		fw = 0.0                                       # the river's own edge: reeds and cover only
+	if float(b.get("reed_weight", 0.0)) <= 0.25:
+		var gs0: Array = e["gather"]
+		for k0 in gs0.size():
+			if not ((gs0[k0] as Array)[5] as Array).is_empty():
+				var fell := _in_field(gs0[k0], k0, x, z, gi, gj, s, s + 251 + bi * 13 + k0)
+				if fell != "-":
+					return [fell, false] if fell != "" else [""]
 	var rw := float(b["rock_weight"])
 	var waterside := String(b["tree_species"]) == "willow" and not ((e["waterside"] as Array)[0] as Array).is_empty()
 	var p_tree := 0.0
@@ -508,6 +600,8 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 	var gathers: Array = e["gather"]
 	for k in gathers.size():
 		var fd: Array = gathers[k]
+		if not (fd[5] as Array).is_empty():
+			continue                                       # a field with a middle: _in_field
 		var at := float(fd[1])
 		var thick_here := (ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, s + 251 + bi * 13 + k) - float(fd[2])) / 0.08
 		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:

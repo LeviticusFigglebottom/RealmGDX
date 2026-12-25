@@ -46,6 +46,7 @@ func _run() -> void:
 	_shapes()
 	_riders_way()
 	_limbs()
+	_stalks()
 	_clear_view()
 	_own_lands()
 	_graves()
@@ -79,6 +80,58 @@ func _shapes() -> void:
 		if a2["arrays"][Mesh.ARRAY_VERTEX] != Pieces.make(k2, 4321)["arrays"][Mesh.ARRAY_VERTEX] or a2["arrays"][Mesh.ARRAY_VERTEX] == Pieces.make(k2, 99)["arrays"][Mesh.ARRAY_VERTEX] or _low(a2["arrays"]) > 0.05:
 			bad.append(k2)
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
+
+
+## A cattail's head stays on its stalk however hard it blows: every vertex of a head that touches its stalk at rest touches it at three
+## strengths of wind. Reckoned with the sway of nature_tree.gdshader, whose lines are looked for. Planted: heads that do not bend.
+func _stalks() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/nature_tree.gdshader")
+	_ok(code.contains("float k = UV.x * local * 0.050;") and code.contains("float swing = up * up * 0.0012 * local"), "N10 the shader bends a plant as this row reckons")
+	var fs := FloraSet.new()
+	for kind: String in ["reeds", "reed_clump"]:
+		var a: Array = (fs.fine_levels(kind)[0] as Dictionary)["arrays"]
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var root_at: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		var heads := PackedInt32Array()
+		var green := PackedInt32Array()
+		for i in v.size():
+			if c[i].r > c[i].g:
+				heads.append(i)
+			elif v[i].y > 0.5:
+				green.append(i)
+		var pairs: Array[Vector2i] = []                  # a head's vertex and the nearest of its own stalk, where they touch
+		for h in heads:
+			var best := -1
+			var near := 0.016
+			for g in green:
+				if root_at[g] == root_at[h] and v[g].distance_to(v[h]) < near:
+					near = v[g].distance_to(v[h])
+					best = g
+			if best >= 0:
+				pairs.append(Vector2i(h, best))
+		for planted: bool in [false, true]:
+			var worst := 0.0
+			for wind: float in [0.8, 1.6, 2.8]:
+				for t in 12:
+					for pr: Vector2i in pairs:
+						var gap := (_blown(v[pr.x], 0.0 if planted else uv[pr.x].x, root_at[pr.x], wind, float(t) * 0.37) - _blown(v[pr.y], uv[pr.y].x, root_at[pr.y], wind, float(t) * 0.37)).length()
+						worst = maxf(worst, gap)
+			var what := "%s: %d places where a head sits on its stalk, at most %.1f cm apart at three strengths of wind" % [kind, pairs.size(), worst * 100.0]
+			_ok(pairs.size() >= 12 and (worst > 0.04 if planted else worst < 0.02), ("N10 planted, heads that do not bend, " if planted else "N10 ") + what)
+
+
+## Where the wind (along x) puts a vertex of a plant that stands at the origin: nature_tree.gdshader's vertex(), at its fullest gust.
+static func _blown(p: Vector3, amount: float, foot: Vector2, wind: float, t: float) -> Vector3:
+	var local := wind * 1.4
+	p.x += p.y * p.y * 0.0012 * local * (0.55 + 0.45 * sin(t * 0.9))
+	if amount > 0.001:
+		var lp := foot.x * 2.3 + foot.y * 1.9
+		var flut := sin(t * 2.4 + lp) * 0.6 + sin(t * 5.3 + lp * 2.1) * 0.4
+		var k := amount * local * 0.050
+		p += Vector3((0.35 + 0.65 * flut) * k, k * 0.55 * sin(t * 3.1 + lp), 0.6 * sin(t * 1.9 + lp * 1.3) * k)
+	return p
 
 
 ## Every side of a limb is there and faces out from its middle, however little it tapers.

@@ -405,6 +405,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	_ok(found >= 10 and narrow * 20 <= found and widths[0] >= 14.0 and med >= 30.0, "D across %d biome borders the share of biome A's flora falls from 80%% to 20%% over 20 m or more at %d, over 14 m at all, median %.0f m (widths %s)" % [found, found - narrow, med, str(widths)])
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
 	_gathers(design, ch)
+	_fields(design, ch)
 	_yards(design, ch)
 	_pages(vw, design)
 
@@ -439,6 +440,14 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 					var x2 := at.x + float(k % 8) * 2.0
 					var z2 := at.y + float(k / 8) * 2.0
 					var f := float(fd[1])
+					if not (fd[5] as Array).is_empty():     # a field of stone: in it is within its radius, outside is where none reaches
+						var near: Array = ch.call(&"fields_near", fd, 0, Vector2(x2, z2), 77 + 251 + b2 * 13)
+						if near.is_empty() or near.any(func(fld: Array) -> bool: return Vector2(x2, z2).distance_to(fld[0]) <= float(fld[1])):
+							var in_it := 0 if near.is_empty() else 1
+							var lies: Array = ch.call(&"choose", x2, z2, int(floor(x2 / 2.0)), int(floor(z2 / 2.0)), 77, sb, 30.0, 0.5, 0.5)
+							cells[in_it] += 1
+							n[in_it] += 1 if not lies.is_empty() and lies[0] in kinds else 0
+						continue
 					var side := 1 if ValleyLandscapeBuilder._vnoise(x2 * f + 11.0, z2 * f - 3.0, 77 + 251 + b2 * 13) > float(fd[2]) + 0.04 else 0
 					var got: Array = ch.call(&"choose", x2, z2, int(floor(x2 / 2.0)), int(floor(z2 / 2.0)), 77, sb, 30.0, 0.5, 0.5)
 					cells[side] += 1
@@ -455,6 +464,63 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 
 ## Between the houses stands what the land bears (data `yard`), whatever tree the culture that built them brings: no spruce in a savanna
 ## village. Low ground, below any snow. Planted: without the list the spruce stands.
+## A field of fallen stone has a middle: large blocks there, medium ones round them, rubble farthest out, and nothing stands in the lane a
+## horse takes through it. Planted: the sizes turned round, and the lane forgotten.
+func _fields(design: RegionDesign, ch: RefCounted) -> void:
+	var seen := 0
+	for b: int in ch.entries.size():
+		if ch.entries[b] == null:
+			continue
+		var gs: Array = (ch.entries[b] as Dictionary)["gather"]
+		for k: int in gs.size():
+			var fd: Array = gs[k]
+			var kinds: Array = fd[5]
+			if kinds.is_empty():
+				continue
+			seen += 1
+			var ns := 77 + 251 + b * 13 + k
+			var found := {}                                # middle -> field: how one lies does not hang on the land
+			for gz: int in range(-int(design.half) + 60, int(design.half) - 60, 30):
+				for gx: int in range(-int(design.half) + 60, int(design.half) - 60, 30):
+					if found.size() >= 30:
+						continue
+					for fld: Array in ch.call(&"fields_near", fd, k, Vector2(gx, gz), ns):
+						var m: Vector2 = fld[0]
+						if maxf(absf(m.x), absf(m.y)) > 360.0:
+							found[m] = fld
+			for plant: String in ["", "sizes", "lane"]:
+				var mine := fd.duplicate()
+				mine[5] = [kinds[2], kinds[1], kinds[0]] if plant == "sizes" else kinds
+				ch._lanes = plant != "lane"
+				var far := {}
+				var n := {}
+				var in_lane := 0
+				for m2: Vector2 in found:
+					var c0: Vector2i = ch.call(&"_cell_of", m2)
+					for q: int in 29 * 29:
+						var cell := c0 + Vector2i(q % 29 - 14, floori(float(q) / 29.0) - 14)
+						var p := Vector2(-256.0 + (float(cell.x) + 0.5) * 3.0, -256.0 + (float(cell.y) + 0.5) * 3.0)
+						var near: Array = ch.call(&"fields_near", mine, k, p, ns)
+						var got: String = ch.call(&"_in_field", mine, k, p.x, p.y, cell.x, cell.y, 77, ns)
+						if got == "" or got == "-":
+							continue
+						if p.distance_to(m2) <= float(found[m2][1]) and float(ch.call(&"lane_off", found[m2], p)) < 2.4:
+							in_lane += 1                   # whichever field the stone is of
+						if near.size() != 1 or near[0][0] != m2:
+							continue                       # where two fields meet a point has two middles
+						far[got] = float(far.get(got, 0.0)) + p.distance_to(m2) / float(found[m2][1])
+						n[got] = int(n.get(got, 0)) + 1
+				ch._lanes = true
+				var avg: Array = kinds.map(func(v: String) -> float: return float(far.get(v, 0.0)) / maxf(float(n.get(v, 0)), 1.0))
+				var falls: bool = found.size() >= 5 and n.size() == 3 and avg[0] < avg[1] and avg[1] < avg[2]
+				var what := "%s, %d fields: %s lie %s of the field's radius from its middle (%s of them), %d stones in the lane" % [design.biome_ids[b], found.size(), kinds, avg.map(func(v: float) -> float: return snappedf(v, 0.01)), kinds.map(func(v: String) -> int: return int(n.get(v, 0))), in_lane]
+				match plant:
+					"": _ok(falls and in_lane == 0, "H " + what)
+					"sizes": _ok(not falls, "H planted, sizes turned round: " + what)
+					"lane": _ok(in_lane > 0, "H planted, no lane kept: " + what)
+	_ok(seen >= 1, "H %d lands have fields of stone" % seen)
+
+
 func _yards(design: RegionDesign, ch: RefCounted) -> void:
 	var lands := {}
 	var wrong := {}
