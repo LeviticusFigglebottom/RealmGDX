@@ -20,6 +20,16 @@ Where the world's rules make the night hungry (Dark Age), all is as PR built it,
 Every market has torches and a lantern now. The meeting is in the slot's record `night`, so a save made before the wolves opens before
 the wolves. A world without any wild beasts has silent woods.
 
+### Ten nights ridden by keys
+The Old Empire, seed 1, on horseback at a trot and a canter, 27 to 30 km in all, nine in the evening till about five (`we_ten_nights.gd`):
+
+| night | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | wolves, let him by | wolves, let him by | nothing | black dog, only heard | black dog, let him by | boar, let him by | wolves, outridden | wolves, outridden | nothing | wolves, only heard |
+
+Something in eight of ten, never two in one night, no health lost: on a horse and on the road it is a scare. On foot under the trees it bites
+(`test_we_wood_night` WN6: 20 of 100 gone at the first meeting). With the first numbers (quiet 30 %, 260 to 900 m) it was four of nine.
+
 ## Who gives way
 `game/ai/road_traffic.gd`, `data/ai/road_traffic.json` `player.meet`. A cart or a mule train that is met turns out to its right from 26 m on,
 as far as he needs (at most 1.8 m) and as far as the verge bears (no water, no bank, nothing solid); it slows and does not stop, and
@@ -34,3 +44,8 @@ By night 15 of 100 of the valley's own walkers and carts are about (30 before), 
 - The wolves beside the road at 13 m, at eleven at night with and without a torch: does one see eyes, or nothing at all? The words say eyes.
 - The boar and the bear among real trunks: do they walk through trees?
 - A lantern in a walker's left hand and the sack in his right; a cart turning out, its wheels and mule together.
+
+## The place first, then the land
+Coming out of a dungeon two greetings came at one moment and the land's word wiped out the place's (`test_region_entrances` N1). A sign of the sky
+(`ValleyOpenSky._sign`) waits now while anybody else's word is up, and comes after it. The place's name is kept for its whole time
+(`ValleyHUD.show_toast(..., keep)`): whatever comes meanwhile stands beside it, and its time begins when the ground is there and he can read.
