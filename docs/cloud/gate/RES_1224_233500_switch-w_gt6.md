@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-w_gt6 (part, 6 to come, by GT6)
+# Result 1224_233500_switch-w_gt6 (part, 5 to come, by GT6)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **10 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **11 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 Taken by GT6, 25 December 00:29 UTC, the whole list, 31 suites; **since 01:27 UTC GT7 has fourteen of them (test_w_ledger_barter to test_w_one_ledger_journey, RES_1224_233500_switch-w_gt7), with thanks; GT6 runs the others**, on claude/pc-country-on 4d04747b, REALM_REGION unset; it follows the last rows of switch-n. A row marked (country_off) is the same suite with REALM_REGION=0.
 
@@ -17,6 +17,7 @@ Taken by GT6, 25 December 00:29 UTC, the whole list, 31 suites; **since 01:27 UT
 | test_w_ledger_law | 4d04747b | pass | 371 | 4.3 | 0 |
 | test_w_forge_game_live | 4d04747b | pass | 307 | 4.2 | 0 |
 | test_w_smith_order_live | 4d04747b | pass | 321 | 4.2 | 0 |
+| test_w_crafts_two_live | 4d04747b | pass | 349 | 4.3 | 0 |
 | test_w_crafts_two_pays | 4d04747b | pass | 48 | 2.8 | 0 |
 | test_w_place_trade | 4d04747b | pass | 40 | 2.6 | 0 |
 | test_w_place_trade_live | 4d04747b | pass | 177 | 4.2 | 0 |
