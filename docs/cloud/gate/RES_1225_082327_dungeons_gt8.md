@@ -1,4 +1,4 @@
-# Result 1225_082327_dungeons_gt8 (part, 4 to come, 08:54 UTC, by GT8)
+# Result 1225_082327_dungeons_gt8 (part, 3 to come, 09:01 UTC, by GT8)
 - branch: claude/prod-mouths@f4b4cae0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_db_mouths | PASS | 0 | 259 | 0 | 0 |
 | test_db_mouths_walk | **FAIL** | 1 | 306 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 145 | 0 | 0 |
+| test_region_entrances | PASS | 0 | 592 | 0 | 1 |
 
 **entrance_1** (rc=0, 977 s)
 ```
@@ -202,6 +203,11 @@ SUMMARY: 141/142 PASS, 1 FAIL
 
 **test_every_script_loads** (rc=0, 145 s)
 ```
+```
+
+**test_region_entrances** (rc=0, 592 s)
+```
+REGION ENTRANCES: PASS (104 passed, 0 failed)
 ```
 
 **Taken by GT8 whole, 08:25 UTC, before everything else on this box: test_db_mouths_walk, test_db_mouths, test_every_script_loads, test_site_dungeon_entrance (in parts by --id), test_region_entrances, then test_country_kept seeds 1, 2, 3.**
