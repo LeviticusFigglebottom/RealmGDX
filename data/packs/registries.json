@@ -4732,6 +4732,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.horses",
+   "match": "themes/*/towns/horses.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.penance",
    "match": "themes/*/towns/penance.json",
    "collections": []

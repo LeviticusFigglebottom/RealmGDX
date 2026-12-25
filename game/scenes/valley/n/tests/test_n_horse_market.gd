@@ -5,6 +5,7 @@ extends SceneTree
 ##   HM3 NO GAIN what a dealer gives for a horse is less than she can be had for on any day of three years in any of eight towns, fault
 ##               found, prices at their lowest. Planted "resale": found
 ##   HM4 WORDS   every horse of the market has a name, a mark and a breed, and rides differently from the next breed
+##   HM5 ROOM    every village and town of the near countries of three seeds has open ground beside its road for them, near where it comes in
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_horse_market.gd
 
 var passed := 0
@@ -69,5 +70,20 @@ func _run() -> void:
 		mute += int(String(v["mark"]) == "" or String(v["name"]) == h or String(v["told"]) == "")
 		rides[str(HorseStock.facts(h))] = true
 	_ok(mute == 0 and rides.size() >= 4, "HM4 each has a name, a mark and a gait of her own", "%d of %d told apart by their facts" % [rides.size(), HorseStock.ids("market").size()])
+	var none := PackedStringArray()
+	var far := 0.0
+	var places := 0
+	for sv: int in [1, 2, 3]:
+		var dz: RegionDesign = (preload("res://world/region/tools/wide_cost.gd").lay("old_empire", sv, 0) as Dictionary)["design"]
+		for rec: Dictionary in dz.settlement_recs:
+			if int((TownHorses.doc()["many"] as Dictionary).get(String(rec.get("tier", "")), 0)) <= 0:
+				continue
+			places += 1
+			var row := TownHorses.rail_of(rec, 3)
+			if row.size() != 3:
+				none.append("seed %d %s" % [sv, rec["name"]])
+			for r3: Dictionary in row:
+				far = maxf(far, (r3["pos"] as Vector2).distance_to(rec["arrival"]))
+	_ok(none.is_empty() and places >= 4 and far < 45.0, "HM5 %d places have room for them beside the road" % places, "%s; farthest from the way in %.0f m" % [", ".join(none), far])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)

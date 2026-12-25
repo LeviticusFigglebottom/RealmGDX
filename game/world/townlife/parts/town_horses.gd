@@ -1,9 +1,9 @@
 class_name TownHorses
 extends RefCounted
-## Lane N, a town's part "horses": the horse market (docs/cloud/n/HORSE_MARKET.md). On a town's market day horses from its villages stand
-## at the rail before the stable's door, and the stable's card has a page for them: each has a breed that rides differently
+## Lane N, a town's part "horses": the horse market (docs/cloud/n/HORSE_MARKET.md). On a place's market day horses stand beside the road
+## just inside it, three in a town and two in a village, with their dealer's page a key away: each has a breed that rides differently
 ## (HorseStock, cloud WE), the town's own price and, now and then, a fault that a hand down her legs will find and the seller will
-## take something off for. Bought, she stands at that door and is ridden away on. He can sell one of his own there for a good deal
+## take something off for. Bought, she is led out to the road and ridden away on. He can sell one of his own there for a good deal
 ## less than she cost, so nobody lives by it. In a war the armies have been first: one horse, and dear.
 ##
 ## Which horses, which price and which fault are a function of the seed, the town and the day (RealmRng STREAM_TWN_LIFE, keys from
@@ -24,7 +24,7 @@ static var _doc: Dictionary = {}
 var at_rail: Array = []            # what stands there now, for tests and the PC's pictures: [{hid, pos, yaw}]
 var _wait := 0.0
 var _drawn := ""
-var _said := ""
+var _here := ""                    # the place whose market he is at
 
 
 static func doc() -> Dictionary:
@@ -53,7 +53,7 @@ static func on_day(seed: int, ent: int, day: int, crises: Array) -> Array:
 	lots.sort()
 	var war := crises.any(func(c: Variant) -> bool: return String(c) in (doc().get("war", []) as Array))
 	var out: Array = []
-	for l: Array in lots.slice(0, 1 if war else int(num("many"))):
+	for l: Array in lots.slice(0, 1 if war else int(num("walked_in"))):
 		var k := ids.find(l[1])
 		var bp := int(num("price_lo_bp")) + int(RealmRng.draw_f01(seed, ent, RealmRng.STREAM_TWN_LIFE, SALT + 32 + k, day) * (num("price_hi_bp") - num("price_lo_bp")))
 		if war:
@@ -74,17 +74,24 @@ static func gives(hid: String) -> int:
 	return roundi(base * (1.2 if planted == "resale" else num("price_lo_bp") / 10000.0 * (1.0 - num("fault_off_bp") / 10000.0) * num("back_bp") / 10000.0))
 
 
-# ------------------------------------------------------------------ on the stable's card
+# ------------------------------------------------------------------ who is there today
 
-func _today(tl: TownLife, lv: Node, biz: Dictionary) -> Array:
-	var sid := String(biz.get("sid", ""))
-	if String(biz.get("kind", "")) != String(doc().get("kind", "")) or sid == TownLife.VALLEY_SID or HorseStock.ids("market").is_empty() \
-			or not bool(tl.rhythm_at(lv, sid).get("market_day", false)):
-		return []
+static func _record(lv: Node, sid: String) -> Dictionary:
+	var d := SettlementServices.design_of(lv)
+	for rec: Dictionary in d.settlement_recs if d != null else []:
+		if "s%d" % int(rec.get("settlement_id", 0)) == sid:
+			return rec
+	return {}
+
+
+## The horses at the market of the place `sid` now, [] on any other day and outside its hours.
+func _today(tl: TownLife, lv: Node, sid: String) -> Array:
+	var rec := _record(lv, sid)
+	var many := int((doc().get("many", {}) as Dictionary).get(String(rec.get("tier", "")), 0))
 	var h := TownLife.hour_of(lv)
-	if h < num("from") or h >= num("until"):
+	if many <= 0 or h < num("from") or h >= num("until") or HorseStock.ids("market").is_empty() or not bool(tl.rhythm_at(lv, sid).get("market_day", false)):
 		return []
-	return on_day(TownLife._seed(lv.get(&"session")), int(tl.town_of(lv, sid).get("entity", 0)), TownLife.today(lv), tl.crises_at(lv, sid))
+	return on_day(TownLife._seed(lv.get(&"session")), int(tl.town_of(lv, sid).get("entity", 0)), TownLife.today(lv), tl.crises_at(lv, sid)).slice(0, many)
 
 
 func _rec(lv: Node) -> Dictionary:
@@ -100,11 +107,24 @@ static func _mounts(lv: Node) -> ValleyMounts:
 	return ValleyMounts.of(lv) if lv is LivingValley else null
 
 
-func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
-	var t := tl as TownLife
-	if t.banned(st) or not t.is_open_now(lv, biz) or _today(t, lv, biz).is_empty() or _mounts(lv) == null:
+## The dealer's page is a key away wherever one of them stands.
+func part_candidates(_tl: Object, _lv: Node, pos: Vector3) -> Array:
+	var best := Vector3.INF
+	for r: Dictionary in at_rail:
+		var p: Vector3 = r["pos"]
+		if not bool(r["sold"]) and (not best.is_finite() or pos.distance_to(p) < pos.distance_to(best)):
+			best = p
+	if not best.is_finite() or Vector2(pos.x - best.x, pos.z - best.z).length() > num("reach_m"):
 		return []
-	return [{"id": PART + ":look", "text": word("look"), "enabled": true, "hint": word("look_hint")}]
+	return [{"id": "look", "pos": best, "reach": num("reach_m"), "bias_deg": 20.0}]
+
+
+func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:
+	return word("look")
+
+
+func part_open(tl: Object, lv: Node, _id: String) -> void:
+	_page(tl as TownLife, lv, {"bid": PART + ":" + _here, "sid": _here, "kind": "", "name": "", "keeper": ""}, "")
 
 
 func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
@@ -116,7 +136,7 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	var money := String(TownCatalog.top().get("money_word", ""))
 	var facts: Array = []
 	var choices: Array = []
-	for row: Dictionary in _today(tl, lv, biz):
+	for row: Dictionary in _today(tl, lv, String(biz["sid"])):
 		var hid := String(row["hid"])
 		if mine.has(hid) or hid in (rec["got"] as Array):
 			continue
@@ -133,8 +153,8 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 		var v2 := HorseStock.vars_of(hid2)
 		v2.merge({"cost": gives(hid2), "money": money}, true)
 		choices.append({"id": "%s:sell:%s" % [PART, hid2], "text": word("sell", v2), "enabled": true, "hint": word("sell_hint", v2), "harm": true})
-	choices.append({"id": PART + ":back", "text": word("back"), "enabled": true, "hint": ""})
-	tl.show_page(lv, PART, {"title": word("title"), "subtitle": String(tl.town_of(lv, String(biz["sid"])).get("name", "")),
+	choices.append({"id": "leave", "text": word("back"), "enabled": true, "hint": ""})
+	tl.open_part_page(lv, biz, PART, {"title": word("title"), "subtitle": String(tl.town_of(lv, String(biz["sid"])).get("name", "")),
 		"body": said if said != "" else word("body" if not facts.is_empty() else "none"), "facts": facts, "choices": choices, "show_hints": true})
 
 
@@ -153,15 +173,12 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var t := tl as TownLife
 	var what := id.get_slice(":", 1)
 	var hid := id.get_slice(":", 2)
-	if what == "back":
-		t.present_main(lv, "")
-		return {"ok": true, "text": "", "what": what}
 	var vm := _mounts(lv)
 	var slot := TownLife._slot(lv)
 	var said := ""
-	var ok := what == "look"
+	var ok := false
 	var rec := _rec(lv)
-	var rows := _today(t, lv, biz).filter(func(r: Dictionary) -> bool: return String(r["hid"]) == hid)
+	var rows := _today(t, lv, String(biz["sid"])).filter(func(r: Dictionary) -> bool: return String(r["hid"]) == hid)
 	var v := HorseStock.vars_of(hid)
 	match what:
 		"feel":
@@ -178,7 +195,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t.pay(lv, -cost)
 				(rec["got"] as Array).append(hid)
 				vm.grant_horse(slot, hid, "bought")
-				_lead_out(lv, vm, slot, hid, biz)
+				_lead_out(lv, vm, slot, hid)
 				ok = true
 				said = word("bought", v)
 		"sell":
@@ -192,47 +209,72 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 					b.st(slot)["active"] = ""
 				ok = true
 				said = word("sold", v)
-	_drawn = ""                          # who stands at the rail is looked at again
+	_drawn = "?"                         # who stands at the rail is looked at again
 	_page(t, lv, biz, said)
 	return {"ok": ok, "text": said, "what": what}
 
 
-## Bought: she stands before the stable's door, saddled, and he can ride her away.
-func _lead_out(lv: Node, vm: ValleyMounts, slot: int, hid: String, biz: Dictionary) -> void:
+## Bought: she is led out of the row, saddled, and he can ride her away.
+func _lead_out(lv: Node, vm: ValleyMounts, slot: int, hid: String) -> void:
 	var hb := vm.body(slot, hid)
 	if hb == null:
 		return
 	hb.mode = &"idle"
 	vm.show_horse(hb, true)
 	hb.befriend(vm._actor(slot))
-	for r: Dictionary in _rail(lv, biz, 5):
-		hb.place(r["pos"], float(r["yaw"]))
-		if vm._clear_for(hb):
-			break
+	for r: Dictionary in at_rail:
+		if String(r["hid"]) == hid:
+			# led out of the row toward the road, so that the key beside her is hers and not the dealer's
+			var q: Vector2 = Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z) + (r["road"] as Vector2) * 4.0
+			hb.place(Vector3(q.x, float((lv.get(&"world") as Object).call(&"ground_y_at", q.x, q.y)), q.y), float(r["yaw"]) + PI * 0.5)
 	var b := HorseBook.of(lv.get(&"session"))
 	if b != null:
 		b.st(slot)["active"] = hid
 
 
-# ------------------------------------------------------------------ at the rail
+# ------------------------------------------------------------------ beside the road
 
-## `n` places along the front of the stable, a horse's length from its door, heads to the house: [{pos, yaw}].
-static func _rail(lv: Node, biz: Dictionary, n: int) -> Array:
-	var p: Vector3 = biz["pos"]
-	var out := Vector2(0, 1)
-	var d := SettlementServices.design_of(lv)
-	for rec: Dictionary in d.settlement_recs if d != null else []:
-		for b: Dictionary in rec["buildings"]:
-			if String(b["id"]) == String(biz.get("building_id", "")):
-				out = ((b["door"] as Vector2) - (b["pos"] as Vector2)).normalized()
-				p = Vector3((b["door"] as Vector2).x, p.y, (b["door"] as Vector2).y)
-	var side := Vector2(-out.y, out.x)
-	var at: Array = []
-	for k in n:
-		var off := (2.4 + 1.7 * float(k / 2)) * (1.0 if k % 2 == 0 else -1.0)
-		var q := Vector2(p.x, p.z) + out * 2.6 + side * off
-		at.append({"pos": Vector3(q.x, float((lv.get(&"world") as Object).call(&"ground_y_at", q.x, q.y)), q.y), "yaw": atan2(-out.x, -out.y)})
-	return at
+## `n` places in a row beside the road, near where it comes into the place `rec`, on open ground: [{pos: Vector2, yaw, road (the way to it)}], [] where there
+## is none. The first row that fits, going out from the way in; the same every time.
+static func rail_of(rec: Dictionary, n: int) -> Array:
+	var at: Vector2 = rec.get("arrival", rec["pos"])
+	var to := ((rec["pos"] as Vector2) - at).normalized()
+	if to == Vector2.ZERO:
+		to = Vector2(0, 1)
+	for step in 24:
+		for side: float in [1.0, -1.0]:
+			for off: float in [5.0, 7.0, 9.5, 12.5, 16.0]:
+				var along := (float(step / 2) * 4.0) * (1.0 if step % 2 == 0 else -1.0)
+				var mid := at + to * along + to.orthogonal() * side * off
+				var row: Array = []
+				for k in n:
+					var p := mid + to * (float(k) - (n - 1) * 0.5) * 2.3
+					if _open_ground(rec, p):
+						row.append({"pos": p, "yaw": atan2(-to.orthogonal().x * side, -to.orthogonal().y * side) + PI, "road": -to.orthogonal() * side})
+				if row.size() == n:
+					return row
+	return []
+
+
+## Whether a horse has room at `p`: no house, field, wall or piece of the square there, and off the street.
+static func _open_ground(rec: Dictionary, p: Vector2) -> bool:
+	for b: Dictionary in rec["buildings"]:
+		var half: Vector2 = b["half"] if b.get("half") is Vector2 else Vector2(6, 6)
+		if p.distance_to(b["pos"]) < maxf(half.x, half.y) + 2.2 or p.distance_to(b["door"]) < 3.5:
+			return false
+	for f: Rect2 in rec.get("fields", []):
+		if f.grow(2.0).has_point(p):
+			return false
+	for q: Dictionary in rec.get("centre_pieces", []):
+		if p.distance_to(q["pos"]) < 4.0:
+			return false
+	for w: Dictionary in rec.get("walls", []):
+		if w.get("pos") is Vector2 and p.distance_to(w["pos"]) < 6.0:
+			return false
+	for st: Dictionary in rec.get("streets", []):
+		if SettlementPlanner.poly_dist(p, st["points"]) < float(st.get("half_width", 1.5)) + 1.6:
+			return false
+	return true
 
 
 ## On a market day they are seen from the street, while he is within a stone's throw.
@@ -243,14 +285,16 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	_wait = LOOK_S
 	var t := tl as TownLife
 	var at := TownCity._where(lv)
-	var biz := {}
-	if at.is_finite():
-		for b: Dictionary in t.businesses(lv):
-			if String(b["kind"]) == String(doc().get("kind", "")) and at.distance_to(Vector2((b["pos"] as Vector3).x, (b["pos"] as Vector3).z)) < num("seen_m") and not _today(t, lv, b).is_empty():
-				biz = b
+	var sid := ""
+	var design := SettlementServices.design_of(lv)
+	if at.is_finite() and design != null:
+		for rec: Dictionary in design.settlement_recs:
+			if at.distance_to(rec.get("arrival", rec["pos"])) < num("seen_m") and not _today(t, lv, "s%d" % int(rec["settlement_id"])).is_empty():
+				sid = "s%d" % int(rec["settlement_id"])
 				break
-	var got: Array = _rec(lv)["got"] if not biz.is_empty() else []
-	var key := "" if biz.is_empty() else "%s|%d|%s" % [biz["bid"], TownLife.today(lv), str(got)]
+	_here = sid
+	var got: Array = _rec(lv)["got"] if sid != "" else []
+	var key := "" if sid == "" else "%s|%d|%s" % [sid, TownLife.today(lv), str(got)]
 	if key == _drawn:
 		return
 	_drawn = key
@@ -261,22 +305,25 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	if key == "":
 		return
 	var vm := _mounts(lv)
-	var rows := _today(t, lv, biz).filter(func(r: Dictionary) -> bool:
-		return not String(r["hid"]) in got and not (vm.owned.get(TownLife._slot(lv), {}) as Dictionary).has(String(r["hid"])))
-	var places := _rail(lv, biz, rows.size())
+	var rows := _today(t, lv, sid)
+	var places := rail_of(_record(lv, sid), rows.size())
+	if vm == null or places.is_empty():
+		return
+	var mine: Dictionary = vm.owned.get(TownLife._slot(lv), {})
 	var hold := Node3D.new()
 	hold.name = NODE
 	lv.add_child(hold)
 	for i in rows.size():
 		var hid := String(rows[i]["hid"])
-		at_rail.append({"hid": hid, "pos": places[i]["pos"], "yaw": places[i]["yaw"]})
+		var p2: Vector2 = places[i]["pos"]
+		var p3 := Vector3(p2.x, float((lv.get(&"world") as Object).call(&"ground_y_at", p2.x, p2.y)), p2.y)
+		at_rail.append({"hid": hid, "pos": p3, "yaw": places[i]["yaw"], "road": places[i]["road"], "sold": hid in got or mine.has(hid)})
+		if at_rail[i]["sold"]:
+			continue                              # sold: her place in the row stays empty
 		var hb := HorseBody.new()                 # a horse as those he can ride, but nobody's yet: she stands and breathes
 		hb.name = "Market_" + hid
 		hold.add_child(hb)
 		hb.setup(hid, vm.terrain, vm.visuals)
 		hb.owner_slot = -1
 		hb.mode = &"idle"
-		hb.place(places[i]["pos"], float(places[i]["yaw"]))
-
-
-## The dusk bell's eve and a keeper asked about the town: nothing of its own; the stable says it on its card.
+		hb.place(p3, float(places[i]["yaw"]))
