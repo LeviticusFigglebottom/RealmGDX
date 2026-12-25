@@ -90,6 +90,11 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_arms(p, {l = {wrist = _bd(lean * RigPoseKit.to_body(Vector3(2.0, 2.2, 5.4))), out = lean * Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
 			_plus(p, &"torso", Vector3(bend, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
+		&"split":
+			# Kindling on the block: the smith's stroke, slower and lower, the free hand holding the billet up.
+			apply(p, &"hammer", t * 0.45)
+			_plus(p, &"torso", Vector3(14.0, 0.0, 0.0))
+			_plus(p, &"head", Vector3(6.0, 0.0, 0.0))
 		&"anvil":
 			# The player at the yard's own anvil (ValleyAnvil): the same stroke in the same time, but both hands are set from
 			# where the iron lies (`iron`), so the head meets it and the tongs hold its end, whatever his height.
@@ -357,7 +362,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 
 
 static func is_known(kind: StringName) -> bool:
-	return kind in [&"hammer", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
+	return kind in [&"hammer", &"split", &"anvil", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"shoulder", &"sack", &"staff", &"soak", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &"mourn", &""]
 

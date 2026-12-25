@@ -375,6 +375,15 @@ def tools():
     s.box(-1, -1, 19, 0, 0, 19, "wood_d")                              # the wedge in the eye
     out["hammer"] = s
 
+    s = fine()                                                         # a hatchet for kindling: one hand, a bearded blade
+    s.box(-1, -1, -8, 0, 0, 13, "wood_l")
+    s.box(-1, -1, -8, 0, 0, -7, "wood_d")
+    s.box(-1, -4, 9, 0, 1, 12, "iron")
+    s.box(-1, -6, 7, 0, -5, 13, "iron")
+    s.box(-1, -7, 7, 0, -7, 13, "steel")                               # the edge, ground bright
+    s.box(-2, -1, 9, 1, 0, 12, "iron_d")                               # the cheeks round the haft
+    out["hatchet"] = s
+
     # The small things somebody takes out while the panel says so (SaidGestures; people lane, 2026-12-22).
     s = fine()                                                         # whittling knife: a short blade, its edge down
     s.box(-1, -1, -4, 0, 0, 3, "wood_d")

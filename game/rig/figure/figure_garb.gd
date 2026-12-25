@@ -73,6 +73,9 @@ static func _row(all: Dictionary, role: String, calling: String, wealth: String,
 		if work != "" and wealth == "common" and not child:
 			_lay(row, {"tint": {"tunic": work}})
 	_lay(row, (doc().get("callings", {}) as Dictionary).get(known_by, {}))      # known by his dress whatever his people
+	if row.get("plain", false):
+		for k: String in ["bands", "pats", "extras"]:
+			row.erase(k)
 	return row
 
 
@@ -441,7 +444,7 @@ func cloth() -> void:
 				_shell(StringName("lower_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.wrist + 0.6 + i * 0.5, b.az), Vector3(3, 0.13, 3), 0.15)
 	if has("armrings"):
 		for side: int in [-1, 1]:
-			_shell(StringName("upper_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.elbow + 0.55, b.az), Vector3(3, 0.13, 3), 0.17)
+			_shell(StringName("upper_arm" + ("_r" if side < 0 else "_l")), gold(), Vector3(side * b.half, b.elbow + b._up_arm(1.9), b.az), Vector3(3, 0.13, 3), 0.17)
 
 
 func _weave(role: StringName, e: Array) -> void:

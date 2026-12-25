@@ -62,7 +62,7 @@ SHEETS = [
     ("furniture", "Bench, trestle table, stool", ["bench", "table", "stool"]),
     ("goods", "Market crate, basket of goods, barrel", ["crate", "basket_goods", "barrel", "bedroll"]),
     ("tools", "Held tools (origin = the fist, +z out of the fist)", ["hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe"]),
-    ("tools_other", "Other held props the game asks for", ["tankard", "poker", "sack", "waster", "spear", "ledger", "pail", "staff"]),
+    ("tools_other", "Other held props the game asks for", ["tankard", "poker", "hatchet", "sack", "waster", "spear", "ledger", "pail", "staff"]),
     ("tools_small", "What people take out while the panel says so (SaidGestures)", ["knife_small", "carving", "flask", "cards", "candle", "morsel"]),
     # Grounded props for the re-hosted mechanics (aip_stations.py, docs/slice/props/README.md).
     ("st_sparring_ring", "Captain's tilting pell and drill ring (sparring_ring station)", ["sparring_ring"]),
