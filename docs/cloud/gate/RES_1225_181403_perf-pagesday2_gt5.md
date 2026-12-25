@@ -50,3 +50,6 @@ TEST pages_new_day FAIL (11 checks, 1 failed)
 ```
 
 ```
+
+## Notes
+- the --planted run is the planted fault: see its rows; red is what it should give.
