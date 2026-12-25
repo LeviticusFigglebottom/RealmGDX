@@ -1,7 +1,7 @@
-# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:24 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:25 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_dg_hold_e2e.alone, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows); valley_mounts only the tick cost.**
 
@@ -10,6 +10,8 @@
 **test_we_water_unit, 4 rows red,** the three P rows as at another runner on the slopes' branch too:
 - `P river at 0.0: 20808 half metres of water in both; only the rule 0, only the picture 0, at another level 7`, at 0.5: 21644 and 7, at 1.0: 22101 and 5, edges over lower ground 28.
 - `H (fault) with a cell before her that she never asked about she slipped through at 0`: the planted fault finds nothing any more.
+
+**test_dg_hold_e2e: 19 of 20,** `HO4 :: two hundred strokes: each job taken and started in time ... longest 13841 us (floor 13771)`, bound 4 ms: a measure of time with two games beside it; it runs once more alone.
 
 **test_valley_mounts: 111 of 112,** `PERF :: ... ridden 112.7 us, idle 3.9 us, live average 204.7 us` with two other games beside it: no judgement.
 
