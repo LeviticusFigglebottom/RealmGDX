@@ -1,10 +1,11 @@
-# Result 1225_093112_dungeons_gt8 (part, 2 to come, 09:59 UTC, by GT8)
+# Result 1225_093112_dungeons_gt8 (part, 1 to come, 10:02 UTC, by GT8)
 - branch: claude/prod-mouths@6b11aaa2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | datalint | PASS | 0 | 20 | 0 | 0 |
 | test_country_kept | PASS | 0 | 479 | 0 | 1 |
+| test_db_mouths_walk | PASS | 0 | 255 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 130 | 0 | 0 |
 
 **datalint** (rc=0, 20 s)
@@ -14,6 +15,155 @@ SUMMARY datalint tests rc=0, data against the baseline rc=0
 
 **test_country_kept** (rc=0, 479 s)
 ```
+```
+
+**test_db_mouths_walk** (rc=0, 255 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+  [PASS] MW altar_ring hold 1: down to its door and out again
+  [PASS] MW4 altar_ring hold 1: never held up
+  [PASS] MW altar_ring delve 3: down to its door and out again
+  [PASS] MW4 altar_ring delve 3: never held up
+  [PASS] MW barrow_mound delve 3: down to its door and out again
+  [PASS] MW4 barrow_mound delve 3: never held up
+  [PASS] MW barrow_mound den 1: down to its door and out again
+  [PASS] MW4 barrow_mound den 1: never held up
+  [PASS] MW black_tower den 1: down to its door and out again
+  [PASS] MW4 black_tower den 1: never held up
+  [PASS] MW black_tower deep_delve 6: down to its door and out again
+  [PASS] MW4 black_tower deep_delve 6: never held up
+  [PASS] MW blight_crater deep_delve 6: down to its door and out again
+  [PASS] MW4 blight_crater deep_delve 6: never held up
+  [PASS] MW blight_crater hold 1: down to its door and out again
+  [PASS] MW4 blight_crater hold 1: never held up
+  [PASS] MW bone_chapel hold 1: down to its door and out again
+  [PASS] MW4 bone_chapel hold 1: never held up
+  [PASS] MW bone_chapel delve 3: down to its door and out again
+  [PASS] MW4 bone_chapel delve 3: never held up
+  [PASS] MW buried_street delve 3: down to its door and out again
+  [PASS] MW4 buried_street delve 3: never held up
+  [PASS] MW buried_street den 1: down to its door and out again
+  [PASS] MW4 buried_street den 1: never held up
+  [PASS] MW cave_mouth den 1: down to its door and out again
+  [PASS] MW4 cave_mouth den 1: never held up
+  [PASS] MW cave_mouth deep_delve 6: down to its door and out again
+  [PASS] MW4 cave_mouth deep_delve 6: never held up
+  [PASS] MW crypt_stair deep_delve 6: down to its door and out again
+  [PASS] MW4 crypt_stair deep_delve 6: never held up
+  [PASS] MW crypt_stair hold 1: down to its door and out again
+  [PASS] MW4 crypt_stair hold 1: never held up
+  [PASS] MW drowned_shaft hold 1: down to its door and out again
+  [PASS] MW4 drowned_shaft hold 1: never held up
+  [PASS] MW drowned_shaft delve 3: down to its door and out again
+  [PASS] MW4 drowned_shaft delve 3: never held up
+  [PASS] MW gaol_hatch delve 3: down to its door and out again
+  [PASS] MW4 gaol_hatch delve 3: never held up
+  [PASS] MW gaol_hatch den 1: down to its door and out again
+  [PASS] MW4 gaol_hatch den 1: never held up
+  [PASS] MW geode_mouth den 1: down to its door and out again
+  [PASS] MW4 geode_mouth den 1: never held up
+  [PASS] MW geode_mouth deep_delve 6: down to its door and out again
+  [PASS] MW4 geode_mouth deep_delve 6: never held up
+  [PASS] MW hive_mound deep_delve 6: down to its door and out again
+  [PASS] MW4 hive_mound deep_delve 6: never held up
+  [PASS] MW hive_mound hold 1: down to its door and out again
+  [PASS] MW4 hive_mound hold 1: never held up
+  [PASS] MW hold_gate hold 1: down to its door and out again
+  [PASS] MW4 hold_gate hold 1: never held up
+  [PASS] MW hold_gate delve 3: down to its door and out again
+  [PASS] MW4 hold_gate delve 3: never held up
+  [PASS] MW ice_mouth delve 3: down to its door and out again
+  [PASS] MW4 ice_mouth delve 3: never held up
+  [PASS] MW ice_mouth den 1: down to its door and out again
+  [PASS] MW4 ice_mouth den 1: never held up
+  [PASS] MW lair_mouth den 1: down to its door and out again
+  [PASS] MW4 lair_mouth den 1: never held up
+  [PASS] MW lair_mouth deep_delve 6: down to its door and out again
+  [PASS] MW4 lair_mouth deep_delve 6: never held up
+  [PASS] MW lava_tube_mouth deep_delve 6: down to its door and out again
+  [PASS] MW4 lava_tube_mouth deep_delve 6: never held up
+  [PASS] MW lava_tube_mouth hold 1: down to its door and out again
+  [PASS] MW4 lava_tube_mouth hold 1: never held up
+  [PASS] MW library_door hold 1: down to its door and out again
+  [PASS] MW4 library_door hold 1: never held up
+  [PASS] MW library_door delve 3: down to its door and out again
+  [PASS] MW4 library_door delve 3: never held up
+  [PASS] MW manor_steps delve 3: down to its door and out again
+  [PASS] MW4 manor_steps delve 3: never held up
+  [PASS] MW manor_steps den 1: down to its door and out again
+  [PASS] MW4 manor_steps den 1: never held up
+  [PASS] MW mausoleum_door den 1: down to its door and out again
+  [PASS] MW4 mausoleum_door den 1: never held up
+  [PASS] MW mausoleum_door deep_delve 6: down to its door and out again
+  [PASS] MW4 mausoleum_door deep_delve 6: never held up
+  [PASS] MW mine_adit deep_delve 6: down to its door and out again
+  [PASS] MW4 mine_adit deep_delve 6: never held up
+  [PASS] MW mine_adit hold 1: down to its door and out again
+  [PASS] MW4 mine_adit hold 1: never held up
+  [PASS] MW nest_hole hold 1: down to its door and out again
+  [PASS] MW4 nest_hole hold 1: never held up
+  [PASS] MW nest_hole delve 3: down to its door and out again
+  [PASS] MW4 nest_hole delve 3: never held up
+  [PASS] MW roost_ledge delve 3: down to its door and out again
+  [PASS] MW4 roost_ledge delve 3: never held up
+  [PASS] MW roost_ledge den 1: down to its door and out again
+  [PASS] MW4 roost_ledge den 1: never held up
+  [PASS] MW root_door den 1: down to its door and out again
+  [PASS] MW4 root_door den 1: never held up
+  [PASS] MW root_door deep_delve 6: down to its door and out again
+  [PASS] MW4 root_door deep_delve 6: never held up
+  [PASS] MW ruined_stair deep_delve 6: down to its door and out again
+  [PASS] MW4 ruined_stair deep_delve 6: never held up
+  [PASS] MW ruined_stair hold 1: down to its door and out again
+  [PASS] MW4 ruined_stair hold 1: never held up
+  [PASS] MW sap_head hold 1: down to its door and out again
+  [PASS] MW4 sap_head hold 1: never held up
+  [PASS] MW sap_head delve 3: down to its door and out again
+  [PASS] MW4 sap_head delve 3: never held up
+  [PASS] MW sea_cave_mouth delve 3: down to its door and out again
+  [PASS] MW4 sea_cave_mouth delve 3: never held up
+  [PASS] MW sea_cave_mouth den 1: down to its door and out again
+  [PASS] MW4 sea_cave_mouth den 1: never held up
+  [PASS] MW sewer_grate den 1: down to its door and out again
+  [PASS] MW4 sewer_grate den 1: never held up
+  [PASS] MW sewer_grate deep_delve 6: down to its door and out again
+  [PASS] MW4 sewer_grate deep_delve 6: never held up
+  [PASS] MW shrine_porch deep_delve 6: down to its door and out again
+  [PASS] MW4 shrine_porch deep_delve 6: never held up
+  [PASS] MW shrine_porch hold 1: down to its door and out again
+  [PASS] MW4 shrine_porch hold 1: never held up
+  [PASS] MW sink_pit hold 1: down to its door and out again
+  [PASS] MW4 sink_pit hold 1: never held up
+  [PASS] MW sink_pit delve 3: down to its door and out again
+  [PASS] MW4 sink_pit delve 3: never held up
+  [PASS] MW smoking_vent delve 3: down to its door and out again
+  [PASS] MW4 smoking_vent delve 3: never held up
+  [PASS] MW smoking_vent den 1: down to its door and out again
+  [PASS] MW4 smoking_vent den 1: never held up
+  [PASS] MW temple_steps den 1: down to its door and out again
+  [PASS] MW4 temple_steps den 1: never held up
+  [PASS] MW temple_steps deep_delve 6: down to its door and out again
+  [PASS] MW4 temple_steps deep_delve 6: never held up
+  [PASS] MW tower_door deep_delve 6: down to its door and out again
+  [PASS] MW4 tower_door deep_delve 6: never held up
+  [PASS] MW tower_door hold 1: down to its door and out again
+  [PASS] MW4 tower_door hold 1: never held up
+  [PASS] MW warren_hole hold 1: down to its door and out again
+  [PASS] MW4 warren_hole hold 1: never held up
+  [PASS] MW warren_hole delve 3: down to its door and out again
+  [PASS] MW4 warren_hole delve 3: never held up
+  [PASS] MW ziggurat_door delve 3: down to its door and out again
+  [PASS] MW4 ziggurat_door delve 3: never held up
+  [PASS] MW ziggurat_door den 1: down to its door and out again
+  [PASS] MW4 ziggurat_door den 1: never held up
+  [PASS] MW5 every step of a way in is one he walks up (48 were higher before their sills)
+  [PASS] MW6 every material of every mouth is there
+  [PASS] MW3 planted: a material no palette has is told
+  [PASS] MW3 planted: pieces without their sills are told
+  [PASS] MW3 planted: land left uncut over the stair of altar_ring is told
+  [PASS] MW3 planted: a wall across the way is told
+SUMMARY: 142/142 PASS, 0 FAIL
 ```
 
 **test_every_script_loads** (rc=0, 130 s)
