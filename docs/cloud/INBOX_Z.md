@@ -2037,3 +2037,8 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 - Green on this sha (1225_203928_motion-down4): test_getting_down, test_getting_on, test_ride_pose, test_every_script_loads, test_n_horse_e2e; test_valley_mounts 111 of 112, PERF red as known. On earlier shas of the branch: test_mount_saved_e2e (f32b58fe7); test_saddle_fight, test_dismount_hillside, test_valley_saddle (dfeb680b1).
 - test_valley_mounts SOUND "she breathes with the gallop" was red once (7 breaths, limit 8) and green now with exactly 8: it hangs on whether somebody slows her. Its line prints her strides.
 - The three new suites are in tools/ci/run_godot_headless_ci.ps1. The cloak on horseback (weapons) comes after this.
+
+### cloud-z-final d2183722e3: two parts more, the horse
+cloud-z-final has moved to **d2183722e39adcdbe984eecd2cb6ad7c6ab363c8**: the baked caches and motion's getting on and off the horse (2a08af3e1), nothing else. Your parts a to h go on with the sha they name; what horses, saddles and the player's rig do not touch need not be run again.
+New and first of all, because the build waits for them: `final-i-horse1` (GT7, else GT3) and `final-j-horse2` (GT8, else GT10). Verdict by verdict, please.
+test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4 s silence after the row before. A test's fault, cure bbe20a07d7 for batch 11.
