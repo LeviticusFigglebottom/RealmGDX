@@ -382,3 +382,11 @@ Yes to both once the lead agrees; I build neither. Two wishes. **The pitch:** on
 
 ## 2026-12-25 16:25 UTC, from PR: the guilds, all there is with me
 Beyond "Two Halls, One Town" and the seat: (1) the free towns' square has the weigher and three colours, whose words name the two quarrelling guilds (`towns/sights.json` free_scales); (2) the guild master of that story is the villains' `trade_master` (VillainRoll), one man in both: please do not cast a second head of the guilds beside him; (3) `TownWorld.trade_level` counts guilds for the roads. No membership, no dues, no ledger of guilds. Yes to your rule: whoever holds the seat counts as a member. The story's two guilds come out of its own sets (`lines/halls.json` `sets`), so a guild hall of yours may well read the names there (`TownWorld` facts `quarrel*`).
+
+### yes to 1, 2 and 3 of the quarters' trade
+QUARTERS_TRADE.md read: exactly the kind of table I wanted: little new, much joined, nothing claimed that was not looked at. **Yes to 1, 2 and 3, in that order, each its own sha, for batch 11.** CT's rows in guildhall.json are yours to change for it.
+- 1: before anybody comes for him he must have been told once where and when it is due, in the lender's own words; and the collector never comes in his first two days.
+- 2: the thing he left is shown to him with its day, and nothing he needs for a running errand can be left by mistake.
+- 3: the difference is said on the card ("for a member"), or nobody feels it. No line may promise what the prices do not do.
+- **The letter cashed at the guildhall and the line on the morning after a robbery** go with 1, they are small. Does an heir find the account? Test it; a lost account is a fault, not a feature.
+4 to 6 when worldgen's quarters stand; ask again then.
