@@ -146,7 +146,7 @@ func _run() -> void:
 	var o := _man(over + Vector3(0, 0, -0.8))
 	await _wait(o, 0.3)
 	o.take_seat(over, 0.0)
-	var deep := 0.0
+	var deep := -INF
 	for up in 2:
 		for i in 240:
 			o.tick(DT)
@@ -157,7 +157,7 @@ func _run() -> void:
 			await physics_frame
 		if up == 0:
 			o.leave_seat()
-	_ok("TS11", _clear(o) and deep < PLANK, "over the bench and back: a foot %.3f m under its top at most" % deep)
+	_ok("TS11", _clear(o) and deep < PLANK, "over the bench and back: the lowest ankle over it was %.3f m above its top" % -deep)
 	o.queue_free()
 	for at_s: float in [0.3, 0.9, 1.4]:
 		var mid := _room(true)
