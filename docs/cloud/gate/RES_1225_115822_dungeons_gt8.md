@@ -1,4 +1,4 @@
-# Result 1225_115822_dungeons_gt8 (part, 1 to come, 12:44 UTC, by GT8)
+# Result 1225_115822_dungeons_gt8 (final, 12:50 UTC, by GT8)
 - branch: claude/prod-mouths-ten@982ded9e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -6,6 +6,7 @@
 | test_mouth_pads | **FAIL** | 1 | 226 | 0 | 0 |
 | test_mouths_walked_SEED_1_COUNTRY_2 | PASS | 0 | 363 | 0 | 1 |
 | test_mouths_walked_SEED_2_COUNTRY_3 | **FAIL** | 1 | 361 | 0 | 1 |
+| test_mouths_walked_SEED_3_COUNTRY_3 | **FAIL** | 1 | 369 | 0 | 1 |
 
 **test_mouth_pads** (rc=1, 226 s)
 ```
@@ -192,6 +193,68 @@ ValleyWorld arrival: Actor1001 set down at (-318.50, 13.79, 0.00) after 0.9 s
 FAIL W1 11 of 12 mouths walked in and out by the forward key: cave_mouth entrance_site_12: in: 2.24 m short of point 3 of 3, at (-312.92, 13.49, -0.17)
 FAIL W1 never held up more than 3.02 s
 FAIL W2 at the foot of 11 of 12 the key picks the mouth
+ok   W3 the plant: a wall across the way is told
+MOUTHS WALKED: FAILED (4 checks, 3 failed)
+WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_mouths_walked_SEED_3_COUNTRY_3** (rc=1, 369 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+WARNING: roadside: no verge for the fingerpost at junction_14
+     at: push_warning (core/variant/variant_utility.cpp:1034)
+     GDScript backtrace (most recent call first):
+         [0] _signposts (res://world/roadside/region_roadside.gd:644)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:361)
+         [3] build_valley (res://scenes/valley/valley_world.gd:357)
+         [4] _ready (res://scenes/valley/living_valley.gd:636)
+         [5] _run (res://world/region/tests/test_mouths_walked.gd:121)
+region settlement hamlet_1 "Ulormund" at (-380, 500): grain, green round green, 62 buildings, clanfolk, temperate_meadow
+region settlement hamlet_2 "Zanodor" at (480, 520): cloth, street round fold, 73 buildings, clanfolk, birch_hills
+region settlement hamlet_3 "Eliford" at (80, -580): timber, street round timber_yard, 8 buildings, clanfolk, pine_upland
+--- seed 3, the country of number 3, 12 mouths
+ValleyWorld arrival: Actor1001 held at (-838.50, 43.91, 220.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-838.50, 43.91, 220.00) after 2.0 s
+     barrow entrance_site_1: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-900.00, 77.15, -401.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-900.00, 77.15, -401.50) after 1.0 s
+     abandoned_mine entrance_site_2: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (855.00, 45.36, 341.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (855.00, 45.36, 341.50) after 2.3 s
+     cave_mouth entrance_site_3: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (341.36, 42.71, -539.36) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (341.36, 42.71, -539.36) after 0.5 s
+     sinkhole entrance_site_4: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (881.19, 31.65, 636.39) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (881.19, 31.65, 636.39) after 2.0 s
+     ice_cave entrance_site_5: walked; longest held up 0.08 s
+ValleyWorld arrival: Actor1001 held at (-540.00, 19.42, 741.50) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-540.00, 19.42, 741.50) after 0.7 s
+     ruined_tower entrance_site_6: walked; longest held up 0.18 s
+ValleyWorld arrival: Actor1001 held at (298.50, 38.65, -880.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (298.50, 38.65, -880.00) after 0.9 s
+     crypt entrance_site_7: walked; longest held up 0.08 s
+ValleyWorld arrival: Actor1001 held at (658.50, 52.40, -140.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (658.50, 52.40, -140.00) after 0.9 s
+     monster_lair entrance_site_8: in: 2.24 m short of point 3 of 3, at (653.23, 51.48, -140.17); longest held up 3.02 s at (653.23, 51.49, -140.17)
+ValleyWorld arrival: Actor1001 held at (-138.60, 2.90, 819.47) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-138.60, 2.90, 819.47) after 3.5 s
+     sinkhole entrance_site_9: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-758.60, 33.40, 540.53) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-758.60, 33.40, 540.53) after 1.3 s
+     sinkhole entrance_site_10: walked; longest held up 0.07 s
+ValleyWorld arrival: Actor1001 held at (-381.69, 31.40, -377.61) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-381.69, 31.40, -377.61) after 1.7 s
+     cave_mouth entrance_site_11: walked; longest held up 0.12 s
+ValleyWorld arrival: Actor1001 held at (856.74, 75.15, -355.02) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (856.74, 75.15, -355.02) after 0.2 s
+     abandoned_mine entrance_site_12: in: 1.54 m short of point 2 of 5, at (852.92, 76.05, -356.44); longest held up 3.02 s at (852.92, 76.05, -356.44)
+FAIL W1 10 of 12 mouths walked in and out by the forward key: monster_lair entrance_site_8: in: 2.24 m short of point 3 of 3, at (653.23, 51.48, -140.17) | abandoned_mine entrance_site_12: in: 1.54 m short of point 2 of 5, at (852.92, 76.05, -356.44)
+FAIL W1 never held up more than 3.02 s
+FAIL W2 at the foot of 10 of 12 the key picks the mouth
 ok   W3 the plant: a wall across the way is told
 MOUTHS WALKED: FAILED (4 checks, 3 failed)
 WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
