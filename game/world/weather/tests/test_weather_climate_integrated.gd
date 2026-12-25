@@ -51,7 +51,19 @@ func _test_all_37_biomes_4_seasons() -> void:
 	var loaded := sim.biome_ids()
 
 	_check(canonical.size() == 37, "canonical_biome_count_37", "got=%d" % canonical.size())
-	_check(loaded.size() == 37, "weather_sim_loaded_all_37_biomes", "got=%d" % loaded.size())
+	# The Chronicle's 37 by its own list, and by name the three lands the open country has of its own (data/world/region_registry.json).
+	var want := Array(canonical)
+	want.append_array(["olive_terraces", "laurel_forest", "cactus_scrub"])
+	var strange := loaded.filter(func(b: String) -> bool: return not b in want)
+	var missing := want.filter(func(b: String) -> bool: return not b in loaded)
+	_check(strange.is_empty() and missing.is_empty() and loaded.size() == want.size(), "weather_sim_loaded_all_40_lands_by_name", "got=%d strange=%s missing=%s" % [loaded.size(), strange, missing])
+	for own: String in ["olive_terraces", "laurel_forest", "cactus_scrub"]:
+		for s_own in 4:
+			var pr := sim.get_biome_seasonal_profile(own, s_own)
+			var sum := 0
+			for st: String in WeatherClimateSim.WEATHER_STATES:
+				sum += int((pr.get("state_weights_bps", {}) as Dictionary).get(st, -1000000))
+			_check(sum == WeatherClimateSim.BPS_SCALE and String(pr.get("climate_band", "")) in WeatherClimateSim.CLIMATE_BANDS, "land_season_profile:%s:%d" % [own, s_own], "sum=%d" % sum)
 
 	var profile_checks := 0
 	var markov_rows_checked := 0
