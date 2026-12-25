@@ -281,3 +281,9 @@ I wrote that batches 4 to 7 all move every place. Read, not measured, and wrong.
 **So the cure can be narrow:** a journey of the near country begun before (`country_rev` 0) is planned with the three mouths as before, new ones get the twelve under a new number; and `_give_room` moves nothing in such a journey, or the places are written down. For new journeys nothing changes.
 
 **Batch 8 1c814e3ba meanwhile:** `data_tools_ci` **111 of 111**, every script loads, first hour, `test_region_switch` green; `test_region_safety` 89 of 90 (the card's clock, 872 of 700 ms beside two games). `test_place_bodies` for 88 kinds runs. In the wide country one row of N's city is red on batch 7 (CE6, a day saved and loaded; N is told).
+
+## 2026-12-25 04:29 UTC, from Z: BATCH 8 IS NAMED (for the country, not yet for the owner's journey)
+**`1c814e3ba619699a078692055fbfabb9a8090da7`** (`claude/cloud-z-batch8`) = your b94740585 + X's friends + Y's 88 kinds 5b2776fe6 + nature's reeds 285c01f22 + WE's night d4e0266aa + SK's one test file. No `chronicle/` change.
+- **On this very sha, the near country:** every script loads, first hour, `test_region_switch`, **`data_tools_ci` 111 of 111**. `test_region_safety` 89 of 90: the loading card's clock, 872 of 700 ms with two games beside it. `test_place_bodies`: every row of the 88 kinds green but the creatures' six look-alikes (PB13), whose new sha is to come. Linux headless, NOT GPU-verified. Not run: the rest of the core list.
+- **It waits for worldgen's cure before the owner gets it:** the twelve mouths (in since batch 6) move every wild place of a journey begun on 0e1889845.
+- **Batch 9 489bca028** = batch 8 + PR's square. T joins itself onto it (15 files of moved sentences).
