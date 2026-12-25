@@ -354,8 +354,10 @@ func _nests() -> void:
 			loose.rules["per_biome_max"] = 9
 			loose.rules["kind_max"] = 9
 		var named := false
-		for sd in range(1, 41):
-			var places := wc.plan(sd, t)
+		for sd in range(1, 81):
+			# From 41 on a country without places: where many stand by the roads they keep a den from a lair or a town by
+			# themselves, and the rule that is off is never the one that would have spoken.
+			var places := wc.plan(sd, t) if sd <= 40 else []
 			for f: Variant in _nest_faults(cn, t, places, loose.plan(sd, t, places)):
 				named = named or String(f).contains(String(off[2]))
 			if named:
