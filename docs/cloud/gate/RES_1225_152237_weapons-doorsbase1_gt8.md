@@ -1,9 +1,25 @@
-# Result 1225_152237_weapons-doorsbase1_gt8 (part, 1 to come, 15:25 UTC, by GT8)
+# Result 1225_152237_weapons-doorsbase1_gt8 (final, 15:32 UTC, by GT8)
 - branch: claude/prod-worldgen-shapes-ten@992b54be; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_settlement_doors | **FAIL** | 1 | 259 | 0 | 0 |
 | toolchain | PASS | 0 | 52 | 0 | 0 |
+
+**test_settlement_doors** (rc=1, 259 s)
+```
+FAIL seed 1: 52 of 53 have a clear way at knee height from the step before the door to the street
+SUMMARY 29/30
+(tail)
+ok   seed 2: 240 of 240 home and inn spots are the door's threshold (not the planner's door in the yard)
+ok   seed 2: 128 of 128 walks home or to the inn pass the step before the door last
+ok   seed 2: at 03:00 all 66 are indoors
+-- region off
+ok   region off: no doors
+ok   region off: no settlement crowd
+SETTLEMENT DOORS: 1 FAILED
+SUMMARY 29/30
+```
 
 **toolchain** (rc=0, 52 s)
 ```
