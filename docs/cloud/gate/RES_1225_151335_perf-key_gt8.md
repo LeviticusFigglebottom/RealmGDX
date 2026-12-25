@@ -1,4 +1,4 @@
-# Result 1225_151335_perf-key_gt8 (final, 15:26 UTC, by GT8)
+# Result 1225_151335_perf-key_gt8 (final, 15:27 UTC, by GT8)
 - branch: claude/prod-perf-key@07719068; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -39,4 +39,6 @@ BAND VIEW ASKS: FAIL
 **Taken by GT8, 15:19 UTC: test_every_script_loads, test_band_view_asks, test_n_band_e2e, test_sellsword_muster_journey.** What is not named here is not mine.
 
 **test_n_band_e2e and test_sellsword_muster_journey: not run here,** as the note asks: GT10 has both from 3f3eb7d2 (1225_145013_perf-asks1): the first green, the second red with the exit 7 it has without this change too.
+
+**As the note asks: always is red at AS1 and AS2, still at AS5; bare green, every script loads.**
 
