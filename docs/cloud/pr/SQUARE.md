@@ -8,7 +8,7 @@ By the lead's order of 24 December, 17:40 ET. Rules: `game/world/townlife/town_s
 | --- | --- | --- | --- | --- |
 | The Old Empire (one realm holds half the towns) | the ruler's column, with the name before cut under it | box for petitions, a clerk | milestone to the throne | a petition for two coppers; the answer comes in three days, always |
 | Dark Age (the roads are walked by night) | the fire that is not let go out, an old woman | boards with the names of the lost | | a log on the fire each evening, or one for a name on the boards |
-| Shattered Provinces (borders shift) | three poles: today's colours, a torn strip, a sawn stump | | stakes, and whose town lies down the road | take the rope when the colours go up, or ask about the stump, or neither |
+| Shattered Provinces (borders shift) | | three poles: today's colours, a torn strip, a sawn stump | stakes, and whose town lies down the road | take the rope when the colours go up, or ask about the stump, or neither |
 | Free Cities (a land of trade) | the town's scales, a weigher | three colours at one height: the league | a carter with a real cart's town and load | guess the weight, a copper a guess |
 | Frontier Colonies (no realm, or a colony) | the first post with its notches, a carpenter | the last stump | new timber | cut your notch, once |
 | The Wide Country (thick with old places) | a signpost with nine arms: the five nearest towns, their way and days | the rail of knots, a man who minds it | ropes, lanterns, a map mostly white | tie a knot before going below, undo it when home |

@@ -604,8 +604,8 @@
      "id": "poles",
      "model": "lords_poles",
      "at": [
-      -5.2,
-      -5.7,
+      -3.3,
+      7.8,
       0
      ],
      "prompt": "[@interact] Look at the poles",
@@ -618,7 +618,8 @@
       "The third pole was sawn off. What hung on it is still lying there, and people step round it, just in case."
      ],
      "custom": true,
-     "half": 1.2
+     "scale": 1.15,
+     "half": 1.4
     },
     {
      "id": "stakes",
@@ -647,9 +648,9 @@
       "wealth": "common"
      },
      "at": [
-      -2.7,
-      -4.7,
-      -120
+      -0.9,
+      7.2,
+      -60
      ],
      "prompt": "[@interact] Speak with the woman at the poles",
      "title": "The Keeper of the Colours",
