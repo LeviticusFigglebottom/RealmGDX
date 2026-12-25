@@ -19,7 +19,9 @@ extends SceneTree
 ##   ASQ  planted: the elbow thrown forward (the pose of the first repair) fails AS7
 ##   ASR  planted: the crossbow turned by its grip instead of its groove is far off
 ##   ASP  planted: the pose of the published build (RigAim off) is far off with the lens up
-##   godot --headless --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
+##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_shot_as_drawn.gd
+## (a tick a frame, as the others here: on a machine under load several ticks fell into one frame, the lens went in leaps, and now one
+## row was red and now another)
 
 const OFF := 3.0              # degrees
 const TURN_S := 0.45
