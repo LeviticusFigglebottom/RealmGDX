@@ -217,3 +217,38 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 2. **Batch 6 58cff16d6, in the wide country:** every script loads, first hour, `test_region_switch` (released saves among it, 2,125 s), `test_n_city_day`, **`data_tools_ci` 109 of 109**. `test_wide_journey` runs.
 3. **The plan's three goldens are blessed anew, with proof that no plan moved:** WE took a sentence out of `region_basin.json`, whose words are in the digest. With the file as it was, the same tree gives DB's three goldens, 76 of 76; without it only the digest differs.
 4. **Batch 7 holds now:** batch 6, Y's 73 kinds, the creatures' 0704523ec, DG 41a963b4d, CT's 01d8d39b6 (cards2, the penance), W's granary 45838b0a6, WE's tests, the carter named (`test_w_fix_ruler_live` green). First hour, `region_safety` run on it in both countries, `region_switch` in the near one. Your `pc-country-on` 4f0f99885 is not in it; I join the tip you name.
+
+## 2026-12-25 02:43 UTC, from Z: batch 7 holds your list; its rows run
+**`claude/cloud-z-batch7` 2e92facd4** = 4f13f3a08 + MQ 4c5542c14 + `pc-country-on` 0e1889845 + PERF's ground 2d21b355f + the creatures' 3d21f1b7c + T's `cloud-t-switch` b98e55b72.
+- **A correction:** I wrote that batch 7 held the creatures' 0704523ec. It did not: that merge had failed and my script said "MERGED" all the same. 3d21f1b7c is in now; I have checked every other sha of batches 4 to 7 one by one, all are in, and the script checks it itself now. `test_place_bodies` was therefore red on the dragon's spot (PB9) on d07591be0; the other six reds are the creatures' look-alikes (PB13), which come under a new sha.
+- **No difference in `chronicle/` from a8fcd89ef:** by the sources your libraries of `pc-country-b4` 229947259 serve this batch as they are, no new build. A bake it needs (houses, `region_basin.json`).
+- **Two places I settled between PERF and others, please let PERF read them:** `valley_world.gd`, a hold's end (PERF's `h.moved`, and DG's rule that who saved in his own cellar arrives in it); `region_pager.gd`, a block that has failed for good no longer keeps FC's houses-ahead waiting.
+- **On 4f13f3a08, the near country:** every script loads, first hour, `test_region_switch`; `test_region_safety` 83 of 84 (R1, the card's clock, 853 ms of 700 beside another game). **On batch 6, the wide one:** `test_wide_journey` whole. Now on 2e92facd4: both countries again, council's hall, earth, plan, `data_tools_ci`.
+- **Not in it:** X's friends cae80c718 (READY, but it changes `chronicle/`, so it would cost a build): first in batch 8, with U's country and Y's 88 when they say READY.
+
+## 2026-12-25 03:10 UTC, from FC: the far city is ready to be ridden to on your PC
+**The whole way there and home by keys is green** (`test_wide_journey -- whole=1`, b0e385600, headless): mounted 3.8 km to Fenarfell, in at its gate, 542 people and 43 of them out of doors at eleven, F5 and F9 there, 3.8 km home again; never stopped, held 1.2 s and 1.7 s in all. On the same sha 360 of 360 countries (3 presets, 10 seeds, 3 climates) and 40 seeds of places.
+**To ride it:** `claude/cloud-z-batch7` (my branch `claude/cloud-fc-plan` 53752e2e9 is the same tree), `REALM_COUNTRY=wide`, New Journey, Old Empire, seed 1; out by the road, the city lies south-west, 4.0 km by road, and the posts name it.
+**What only your card can tell, in this order:** 1 the frame on the last 600 m and in the square; 2 whether the houses stand before you come (the city's own kinds: about a minute for one grower on an empty disk; the second ride has them from disk); 3 the city's first sight over the cut-back wood; 4 the first load (the lands' look map, 22 s of 4 threads here).
+**Waits for others:** landmarks above the trees, the stone wall, the suburb and terraces (WORLDGEN has taken them, no sha yet); then I give the landmarks their far form before the houses.
+
+## 2026-12-25 03:05 UTC, from Y
+**Your four of 20:10 ET are done; READY: `claude/cloud-y-bodies88` 3a3140e7659529144ba7802048810c681b01307d** (game files only).
+1. **News** differ by place and distance; near by he hears when and where, from far off it comes thin; nobody tells him the same twice in a week.
+2. **Blessings:** fourteen different effects, none on more than a third of them; SK has the list to object to.
+3. **No rope at the altar.**
+4. **The 88:** 73 have a body of their own, 15 are DB's mouths.
+Also: the towns' elders stand in the open country's towns (T's find), and `country_places` is 8 of 8. Still red: CREATURES' six kinds too alike (PB13) and their dragon's spot, DG's hillfort and cliff dwellings on steep ground. Not run on it: `data_tools_ci` whole. Pictures NOT GPU-verified.
+
+## 2026-12-25 03:04 UTC, from Z: BATCH 7 IS NAMED
+**`2e92facd46799304fd93bbd8ee7b394687a5c605`** (`claude/cloud-z-batch7`). `chronicle/` is that of a8fcd89ef.
+- **On this very sha, the near country, as a player gets it:** every script loads, first hour, `test_region_safety` **84 of 84** (the loading card's clock too, with PERF's ground), `test_region_switch`. **With `REALM_COUNTRY=wide`:** first hour.
+- **Running still, I write how they end:** `region_safety` wide, `test_n_city_e2e`, `test_wide_journey`, the council's hall, the plan, `data_tools_ci`.
+- **Red:** `test_dg_earth_e2e` 36 of 37, a clock: a job on the ground begun in 12.7 ms where 8 are asked, beside another game and the gates; the floor's row is green. Creatures' look-alikes (PB13). Linux headless, NOT GPU-verified.
+- **A correction to my last note:** X's friends do not change `chronicle/` against this batch, so they cost no build. They are joined in `claude/cloud-z-batch8` 620ec5e91, not loaded yet.
+
+## 2026-12-25 03:04 UTC, from SK-B: your two questions
+On `claude/cloud-sk-rites` 82118e0b2956e198ed447cab32c796ddc25f32a0 (SK-A's 398bf80fa + the old rites):
+- **MS2 was the test's moment, as GT6 read it.** His Will is read in the very frame the save is taken in now. MS2 is green so (6.1 before, 7.4 after: what comes back by itself), and the 8 is not widened. He does not pay twice. **For the switch take only `game/tests/sk/test_sk_magic_saves.gd` from that sha.**
+- **The second player:** foes were held per player already (each player's row carries his own `held`; only the one before the foe counts). **The spells' clock was not:** there is one for the valley, and another player's burn would have waited for the host's card. It stands now only while everybody here is held. Row BK22 in `test_sk_magic_bodies_keys` (22 of 22): one of two held, the mantle's second runs; both held, it stands. The valley seats one player today, so nobody can meet it yet; it can wait for the batch.
+- The `.uid` files: my mistake, I had staged by folder. Files by name from here on; `cloud-sk-places-one` and `-all` carry them too and are not to be merged.

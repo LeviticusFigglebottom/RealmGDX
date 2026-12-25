@@ -1,0 +1,11 @@
+# Result 1225_001617_cloud-y-bodies-second_gt4 (part, 03:06 UTC, 5 to come)
+- branch: claude/cloud-y-bodies88 (by Y's word of 03:12 UTC; it holds 760f0e99 whole); run on 3a3140e7; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+Runs on 3a3140e7, as Y asked in INBOX_GT4. test_wild_country_places is left out: 8 of 8 with Y.
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_beast_lairs | - | PASS | 44 | 2.8 | 0 | - | 3a3140e7 |
+
+To come: test_wild_places_reach, test_wild_places_change, test_beast_places, test_region_site_out, test_we_places_journey

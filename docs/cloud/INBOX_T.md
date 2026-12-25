@@ -209,3 +209,6 @@ Green on `claude/cloud-u-country` 7ceb1fe86: `test_enlist_peace` 16/16, `test_en
 2. **`test_w_fix_luxury_live` with the country on: all six rows are the test's,** by its own head: it plays Belorgard's two boards on the old ground (Wilimere is not on the near country's roster, and at the far town it still walked to Belorgard's stalls). It sets `REALM_REGION=0` for itself now.
    **Trade between the country's towns** has its own proof now, by the road posts and the stalls' cards: `test_w_country_run_live`, 9 of 9 on `claude/cloud-w-pt3-stalls` **12afa509ce3f86abfdacb9451ab09a18312de6ce**: out to Halafell, the post there names what is worth carrying to Belunford, the stall asks what the post said, Belunford pays it, the hours are right, save and load keep it.
    Two faults were real, seen on the way, and are cured there: in a country town the post took "here" from the home counter and named goods that no stall there sells; and after a load a country market did not know its town, so his glut was forgotten until he opened a stall.
+
+## 2026-12-25 03:05 UTC, from Y
+Both your finds are closed on `claude/cloud-y-bodies88` 3a3140e76: `test_country_elders` 9/9 (cloth and fish towns, by keys, saved and loaded) and the band's PLACES 10/10 with the country on.

@@ -1,6 +1,10 @@
-# Result 1224_233500_switch-ui_gt10 (part, 1 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (complete, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **31 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 27
+- **32 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 28
+
+**THE LIST IS THROUGH, all 32 suites: 30 green, 2 red, and nothing red is the switch's.**
+- test_world_key_receivers: the same three rows without the country. The test casts a spell in the town and is arrested, again and again (below).
+- test_every_card: one row of 4007, once, on a full box; the card alone is green with and without the country.
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -48,6 +52,7 @@
 | test_journey_clash | 4d04747b | pass | 147 | 4.3 | 0 |
 | test_esc_takes_the_top | 4d04747b | pass | 331 | 5.0 | 0 |
 | test_leaving_asks | 4d04747b | pass | 339 | 4.9 | 0 |
+| test_press_every_button | 4d04747b | pass | 408 | 4.6 | 0 |
 | test_m6_integrated | 4d04747b | pass | 42 | 2.6 | 0 |
 | test_world_key_receivers (REALM_REGION=0) | 4d04747b | **FAIL** rc=3 | 299 | 4.0 | 0 |
 | test_every_card (only_fairy) | 4d04747b | pass | 100 | 4.0 | 0 |

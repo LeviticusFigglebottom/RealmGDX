@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 02:27 UTC; running: test_at_ease test_sk_magic_wilds test_torch_at_brazier; 6 jobs queued or running
+Heartbeat: 2026-12-25 03:09 UTC; running: test_region_entrances; 12 jobs queued or running
 
 ## HANDOFF 23 Dec
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
@@ -171,3 +171,7 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-25 02:06 UTC: 1224_233500_switch-mixed-1_gt5: **test_journey_continuity is not the switch's: JC15 red with REALM_REGION=0 too, with the same two hashes.**
 - 2026-12-25 02:10 UTC: 1224_233500_switch-mixed-1_gt5: test_ai_round_three: only the time row is red (the director's tick p95 9.6 ms, 4 allowed, two games beside on a slow box). It runs once more alone.
 - 2026-12-25 02:23 UTC: 1224_233500_switch-mixed-1_gt5: test_ai_round_three alone on the box is red too: the tick p95 11.3 ms, mean 6.8 (4 allowed), so on this box it is no matter of neighbours. The same alone with REALM_REGION=0 follows: only the difference between the two says anything about the switch.
+- 2026-12-25 02:46 UTC: 1225_003124_motion-ride_gt5: test_ride_beats_running on c8bd3f20: one row red, and at another place than before: ROAD, 5.7 m off at (613, 38) at 5.7 m/s (67e29b01: 6.2 m at (487, 282)). By the track she rides a full loop there beside the road's bend at (616 to 620, 30 to 40), her heading going once round from 21 over -92 to -178 degrees, and goes on along it. All else is green; on foot he keeps within 2.9 m.
+- 2026-12-25 02:47 UTC: 1225_003459_motion-ride_gt5: test_horse_river_country is green on c8bd3f20, CR1 and CR2 both: the place at (56, -880), red on f55ae016, is mended.
+- 2026-12-25 02:50 UTC: 1224_233500_switch-mixed-1_gt5: **test_ai_round_three, both alone on this box: country off mean 5.0, p95 6.9, p99 8.4 ms; country on mean 6.8, p95 11.3, p99 13.1 ms.** The budget (4 and 8) is missed either way here, other boxes read p95 3.4 to 4.5 on older trees, so that is the box. What the switch adds is about a third on the mean and two thirds on the p95 of the AI director's tick; the residents' share grows most (mean 1.8 to 3.0). One run each.
+- 2026-12-25 03:00 UTC: 1225_001114_country-map_gt5: From here on these rows run on 0acb6255 (the newest commit of claude/prod-ui-country-map; e72fd72e, the sha asked for, is in it): test_compass_goal, test_every_script_loads, test_map_old_save, test_map_wide, test_pages_ahead, test_place_book, test_place_signs, test_rumours_journey, test_rumours_model, test_whole_notices, test_wild_places_journey.

@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 02:22 UTC, by GT5; 52 of 53)
+# Result 1224_233500_switch-mixed-1_gt5 (final, 02:49 UTC, by GT5; 53 of 53)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -56,8 +56,9 @@
 | test_db_own | PASS | 252 | 4.0 | 0 | 0 |
 | test_failed_quick_load_keeps_band | PASS | 258 | 3.9 | 0 | 1 |
 | test_ai_round_three_alone | **red** (exit 1) | 342 | 3.7 | 0 | 2 |
+| test_ai_round_three_REGION_0 | **red** (exit 1) | 259 | 3.7 | 0 | 2 |
 
-Still to come: test_ai_round_three_REGION_0
+
 
 
 
@@ -163,6 +164,11 @@ TEST living_den FAIL (13 checks, 2 failed)
   [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21118, "mean": 6.819, "p50": 6.106, "p95": 11.307, "p99": 13.139, "max": 77.162 } with_build={ "n": 32, "mean": 20.84, "p50": 18.198, "p95": 31.994, "p99": 34.275, "max": 34.275 } residents={ "n": 21150, "mean": 2.996, "p50": 2.533, "p95": 5.356, "p99": 6.46, "max": 42.542 } traffic={ "n": 21150, "mean": 2.041, "p50": 1.934, "p95": 3.683, "p99": 4.511, "max": 29.298 } wildlife={ "n": 21150, "mean": 1.42, "p50": 1.219, "p95": 2.121, "p99": 2.414, "max": 42.858 }
 ```
 
+### test_ai_round_three_REGION_0: failing lines
+```
+  [FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21119, "mean": 4.994, "p50": 4.905, "p95": 6.931, "p99": 8.391, "max": 33.333 } with_build={ "n": 31, "mean": 18.188, "p50": 16.47, "p95": 35.307, "p99": 36.5, "max": 36.5 } residents={ "n": 21150, "mean": 1.801, "p50": 1.684, "p95": 2.874, "p99": 3.598, "max": 30.36 } traffic={ "n": 21150, "mean": 1.803, "p50": 1.791, "p95": 2.754, "p99": 4.113, "max": 33.371 } wildlife={ "n": 21150, "mean": 1.081, "p50": 1.05, "p95": 1.364, "p99": 1.814, "max": 10.683 }
+```
+
 ## Notes
 - **test_data_packs, 25 rows, one cause and the test's: DataPacks.list_json('biomes') adds the country's own biomes when the country is on (data_packs.gd:552, on purpose), and the test holds every listing and digest against the plain folder.** So the switch's, no fault in play as far as the code reads. One run with REALM_REGION=0 to confirm it.
 - test_data_packs with REALM_REGION=0: green, so it is the switch's and the test's, as read above. test_pack_refs, three rows: R4 (rows that wait for the wide country: none waits when it is on), R1 and its plant (the three errands of the test's mod are not on offer). With REALM_REGION=0 next.
@@ -178,3 +184,4 @@ TEST living_den FAIL (13 checks, 2 failed)
 - **test_journey_continuity is not the switch's: JC15 red with REALM_REGION=0 too, with the same two hashes.**
 - test_ai_round_three: only the time row is red (the director's tick p95 9.6 ms, 4 allowed, two games beside on a slow box). It runs once more alone.
 - test_ai_round_three alone on the box is red too: the tick p95 11.3 ms, mean 6.8 (4 allowed), so on this box it is no matter of neighbours. The same alone with REALM_REGION=0 follows: only the difference between the two says anything about the switch.
+- **test_ai_round_three, both alone on this box: country off mean 5.0, p95 6.9, p99 8.4 ms; country on mean 6.8, p95 11.3, p99 13.1 ms.** The budget (4 and 8) is missed either way here, other boxes read p95 3.4 to 4.5 on older trees, so that is the box. What the switch adds is about a third on the mean and two thirds on the p95 of the AI director's tick; the residents' share grows most (mean 1.8 to 3.0). One run each.

@@ -1,0 +1,27 @@
+# Result 1225_015909_dungeons_gt8 (part, 20 to come, 03:07 UTC, by GT8)
+- branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| build_1 | **FAIL** | 1 | 407 | 0 | 0 |
+
+**build_1** (rc=1, 407 s)
+```
+  [FAIL] [W:geode] 4 seeds, 10 levels walk clean (styles { "hollow_stone": 9, "terraced": 1 }) -- seed 16838 tier 3 L0: ["HEADROOM_LOW:30<32@(34, 40, 369)"]
+SUMMARY: 23/24 PASS, 1 FAIL
+(tail)
+  [PASS] [X:siege_tunnel] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 10656 ms (219118 cells) vs fast 1716 ms (219116 stands)
+  [PASS] [W:smugglers_cove] 4 seeds, 10 levels walk clean (styles { "terraced": 9, "compound": 1 }) -- build mean 14515 ms max 19551, walk mean 3029 ms max 4280, 56.9 s wall
+  [PASS] [O:smugglers_cove] every pack placed reachable in its room (or the nearest standable one), deterministic -- 93 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1153 ms
+  [PASS] [D:smugglers_cove] same plan same voxel_hash, next seed differs -- 2bbab7aaed52 / 66c7c73dc993
+  [PASS] [X:smugglers_cove] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 10430 ms (204372 cells) vs fast 2062 ms (204363 stands)
+levels built and walked: 60
+time 380.2 s
+SUMMARY: 23/24 PASS, 1 FAIL
+```
+
+**Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
+test_site_dungeon_build runs in five parts by --kinds, all 27 kinds. test_site_puzzles runs with every other game on the box suspended.
+
+**test_site_dungeon_build, geode seed 16838 tier 3, level 0: headroom 30 where 32 are asked, at (34, 40, 369).** The whole suite was green on claude/prod-geode-blight a30b3cc9 (GT7), so it came with the join or the cave walls after it.
+

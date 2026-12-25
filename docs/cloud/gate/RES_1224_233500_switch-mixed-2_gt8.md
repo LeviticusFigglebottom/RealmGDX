@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-2_gt8 (part, 5 to come, 02:32 UTC, by GT8)
+# Result 1224_233500_switch-mixed-2_gt8 (part, 1 to come, 03:00 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -7,6 +7,7 @@
 | test_story_play_past (REALM_REGION=0) | **FAIL** | 1 | 325 | 0 | 1 |
 | again_test_story_play_faith | PASS | 0 | 720 | 0 | 1 |
 | again_test_story_play_guilds | PASS | 0 | 545 | 0 | 1 |
+| again_test_story_play_war | PASS | 0 | 833 | 0 | 1 |
 | test_q6_lent_arms | PASS | 0 | 114 | 0 | 1 |
 | test_q6_morning_errand | PASS | 0 | 151 | 0 | 1 |
 | test_rumours_journey | PASS | 0 | 182 | 0 | 1 |
@@ -19,6 +20,11 @@
 | test_story_play_faith | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_guilds | no verdict (killed) | 137 | 181 | 0 | 0 |
 | test_story_play_past | **FAIL** | 1 | 368 | 0 | 1 |
+| test_story_play_war | no verdict (killed) | 137 | 265 | 0 | 0 |
+| test_story_play_wild | no verdict (killed) | 137 | 1149 | 0 | 0 |
+| test_z_one_on_the_way | PASS | 0 | 131 | 0 | 1 |
+| test_z_one_teacher | PASS | 0 | 91 | 0 | 1 |
+| test_z_view_kept | PASS | 0 | 173 | 0 | 1 |
 
 **test_story_anchor_reach (REALM_REGION=0)** (rc=1, 286 s)
 ```
@@ -60,6 +66,11 @@ PASS P7 0 SCRIPT ERROR  [[]]
   STEP 79 [d9 07:00 3238 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (a week after the ending) (wait key: wait_dawn) => HUD said '[@interact] Rest at the tavern'; clock +780 min; The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Watch' (3-1). The watch pays up to hal | goal 'Buy at the market, and read the notice board by the market cross.' | prompt '[@interact] Rest at the tavern'
 The crier of Belorgard: the council of the Empire of Osuric has passed 'Fund Town Wat | goal 'Read the notice board by the market cross. The market opens at half past seven.' | prompt ''
 PASS P7 0 SCRIPT ERROR  [[]]
+```
+
+**again_test_story_play_war** (rc=0, 833 s)
+```
+PASS PW6 0 SCRIPT ERROR  [[]]
 ```
 
 **test_q6_lent_arms** (rc=0, 114 s)
@@ -161,6 +172,47 @@ PASS PP6 0 SCRIPT ERROR  [[]]
 STORY PLAY PAST: 7 checks, 1 failed
 WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_story_play_war** (rc=137, 265 s)
+```
+(tail)
+  STEP 11 [d2 08:00 3324 MB] (23,14) wait for the hours (the goal line says when: 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big Harl shares y') => wait key: wait_hour; clock +60 min | goal 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big H
+  STEP 12 [d2 08:00 3324 MB] (39,22) walk to Big Harl, by day (The War) => the goal line names Big Harl; the map pin 'Big Harl, by day (The War)'; 2.0 m short; HUD prompt '[@interact] Speak with Big Harl' | goal 'The War: Big Harl, the training yard, by day. Camp at the training yard. Big Harl share
+  STEP 13 [d2 08:00 3325 MB] (39,22) E on '[@interact] Speak with Big Harl' => Camp Bread | Big Harl has been fighting the camp bread with a knife and losing. "Fourteen days of this. They say the Kingdom of Lorunholt's lot eat worse. Can't see how." Raw palms from the drill pole, a folded letter in 
+  STEP 14 [d2 08:00 3324 MB] (39,22) click 'drill' of ["drill", "letter", "kit", "story:leave", "close"] on 'The War - act 1' => ok=true; the card said: Camp Bread | Big Harl has been fighting the camp bread with a knife and losing. "Fourteen days of this. They say the Kingdom of Lorunholt's lot eat
+  STEP 15 [d2 08:00 3324 MB] (39,22) click 'close' of ["close"] on '' => ok=true; the card said: The War | Gisla of Rosenias knocks you down nine times and on the tenth says nothing at all. Praise, from that one.  Big Harl: "Look for Gisla of Rosenias. The east highroad, in 3 days." It is in your; n
+  STEP 16 [d3 07:00 3325 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (the goal line says when: 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the ') => HUD said '[@interact] Rest at the tavern'; clock +1380 min; You take a room for the night and sle
+Lyra Fenwick is chosen, 4 to 3. The watch gets i | goal 'The War: Gisla of Rosenias, the east highroad, in 3 days. The levy marches east along the highr…' | prompt '[@interact] Rest at the tavern'
+./g.sh: line 8:  9625 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**test_story_play_wild** (rc=137, 1149 s)
+```
+(tail)
+  STEP 36 [d7 18:00 3265 MB] (24,14) wait for the hours (the goal line says when: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dea') => wait key: wait_dusk; clock +660 min | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in t
+  STEP 37 [d7 18:00 3287 MB] (132,148) walk to the den in the hills, at dusk (The Wild) => the goal line names the den in the hills; the map pin 'the den in the hills, at dusk (The Wild)'; 1.8 m short; HUD prompt '' | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in 
+  STEP 38 [d8 07:00 3268 MB] (-23,-16) sleep at the Flagon (E on the forecourt) (waiting: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the ') => HUD said '[@interact] Rest at the tavern'; clock +720 min; You take a room for the night and sleep. You wake warm, dry and 
+  STEP 39 [d8 07:00 3269 MB] (23,14) a shift at the forge => HUD said '[@interact] Work at the forge'; purse 66 -> 66; clock +0 min; A proclamation is nailed to the notice board: The council sits this evening
+You take a room for the  | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dead bir…' | prompt '[@interact] Work at the forge'
+  STEP 40 [d8 18:00 3269 MB] (24,14) wait for the hours (the goal line says when: 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dea') => wait key: wait_dusk; clock +660 min | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in t
+  STEP 41 [d8 18:00 3291 MB] (132,148) walk to the den in the hills (The Wild) => the goal line names the den in the hills; the map pin 'the den in the hills (The Wild)'; 1.7 m short; HUD prompt '' | goal 'The Wild: the den in the hills, the standing stones, at dusk. At the den in the hills: dead bi
+./g.sh: line 8: 11780 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+```
+
+**test_z_one_on_the_way** (rc=0, 131 s)
+```
+ONE ON THE WAY: 9/9 passed
+```
+
+**test_z_one_teacher** (rc=0, 91 s)
+```
+ONE TEACHER: 3/3 passed
+```
+
+**test_z_view_kept** (rc=0, 173 s)
+```
+VIEW KEPT: 5/5 passed
 ```
 
 **GT3 has this list and 36 suites still to go; GT8 takes the lower eighteen from the bottom up, 01:48 UTC, on claude/pc-country-on 4d04747b, REALM_REGION unset: test_z_one_on_the_way, test_q6_lent_arms, test_q6_morning_errand, test_z_one_teacher, test_z_view_kept, test_rumours_journey, test_wayside_journey, test_story_play_wild, test_story_play_guilds, test_story_play_faith, test_story_play_crown, test_story_anchor_reach, test_story_play_past, test_story_play_war, test_story_bots, test_story_hours, test_story_engine, test_story_fight.** GT3 keeps the upper part.

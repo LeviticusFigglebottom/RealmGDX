@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 02:29 UTC, renewed by a script every quarter of an hour)
+(state of 02:59 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -39,12 +39,12 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
-| 1224_231224_look_gt3 | claude/look-weather 5eadbf686 | 2 green, 0 not | - | test_snow_rule, test_we_land_snow |
 | 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
 | 1224_235524_joinec5_gt3 | claude/pc-country-pt3 ec5216f17 | 0 green, 1 not | - | test_card_keeps_keys, test_journey_card, test_owned_places |
-| 1225_002850_motion-water_gt3 | claude/prod-motion-water ed3020681 | 6 green, 0 not | - | test_ladder_in_play, test_line_climb, test_out_of_the_water, test_site_ladders |
-| 1225_021923_weapons_gt3 | claude/prod-weapons-near 73fece245 | 0 green, 1 not | test_every_script_loads | test_n_hunt_e2e |
-| 1225_023500_switch-country_gt3 | claude/pc-country-on 5ab585d86 | 2 green, 0 not | test_w_travel_live, test_we_roads_e2e | test_we_country_e2e, test_we_water_e2e |
+| 1225_002850_motion-water_gt3 | claude/prod-motion-water ed3020681 | 8 green, 1 not | test_out_of_the_water | - |
+| 1225_023442_perf-life2_gt3 | claude/prod-perf-life ffdf4763c | 0 green, 0 not | test_town_towns_journey | test_fix_companions, test_n_waking_unit, test_road_life_journey, test_town_home_country, test_we_open_sky_journey |
+| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 1 green, 2 not | - | test_every_script_loads, test_home_land, test_kept_ground, test_kept_ground_newer.run2_naming_them, test_region_far, test_valley_ground |
+| 1225_025508_weapons_gt3 | claude/prod-weapons-near 082be607d | 3 green, 0 not | test_throwing | test_overhaul_p6b_live_combat, test_shot_as_drawn, test_we_fire_journey |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
@@ -599,3 +599,11 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 02:21 UTC: GT3 takes of 1225_023500_switch-country (5ab585d8): test_w_far_haggle_live test_w_duties_live test_w_travel_live test_we_roads_e2e test_we_water_e2e test_we_country_e2e. Results in RES_1225_023500_switch-country_gt3.md.
 - 2026-12-25 02:31 UTC: GT3 takes of 1225_023109_weapons (ba217282): test_near_miss. Results in RES_1225_023109_weapons_gt3.md.
 - 2026-12-25 02:32 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_line_climb, 1225_002850_motion-water_gt3 test_site_ladders, 1225_023109_weapons_gt3 test_near_miss; 10 waiting)
+- 2026-12-25 02:35 UTC: GT3 takes the rest of 1225_002850_motion-water too (ed302068): dodge_feet, n_water_rules, n_water_e2e, slip_out, shoulder_closed, at_ease, ride_pose, anim_events.
+- 2026-12-25 02:36 UTC: GT3 takes of 1225_023407_perf-life1 (ffdf4763): test_every_script_loads test_town_plans test_town_nav test_valley_life test_town_fair test_companion_pose test_db_bosses_unit test_town_crises test_town_home_visits. Results in RES_1225_023407_perf-life1_gt3.md.
+- 2026-12-25 02:36 UTC: Correction: the other eight of 1225_002850_motion-water are GT4's, not mine; I take 1225_023407_perf-life1 instead.
+- 2026-12-25 02:38 UTC: GT3 takes of 1225_023705_weapons (7534330b): test_near_miss. Results in RES_1225_023705_weapons_gt3.md.
+- 2026-12-25 02:43 UTC: GT3 takes of 1225_023946_look (d69b0b8f): test_home_land test_kept_ground test_kept_ground_newer test_valley_ground test_region_far test_every_script_loads test_homestead test_house_inside test_works. Results in RES_1225_023946_look_gt3.md.
+- 2026-12-25 02:51 UTC: heartbeat (running: 1225_002850_motion-water_gt3 test_out_of_the_water, 1225_023946_look_gt3 test_home_land, 1225_023946_look_gt3 test_kept_ground_newer; 8 waiting)
+- 2026-12-25 02:52 UTC: GT3 takes of 1225_023442_perf-life2 (ffdf4763): test_town_towns_journey test_town_home_country test_fix_companions test_road_life_journey test_we_open_sky_journey test_n_waking_unit. Results in RES_1225_023442_perf-life2_gt3.md.
+- 2026-12-25 02:56 UTC: GT3 takes of 1225_025508_weapons (082be607): test_throwing test_shot_as_drawn test_we_wind_shot test_we_fire_journey test_p6b_live_combat test_projectile_aim test_saddle_fight. Results in RES_1225_025508_weapons_gt3.md.

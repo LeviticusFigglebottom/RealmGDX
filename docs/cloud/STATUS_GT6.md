@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 02:24 UTC (running: 1225_020656_switch-c41 test_region_safety, 1225_020956_switch-0e18 test_sk_magic_saves; 12 suites waiting)
+Heartbeat: 2026-12-25 03:06 UTC (running: 1225_023500_switch-country_gt6 test_sk_magic_wilds, 1224_233500_switch-config_gt6 test_config_live_road_sims; 2 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -163,3 +163,7 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 02:09 UTC: **switch-rim complete on c41e50f6: bake check PASS, rim and shipped_cache green; every_script_loads names one test alone, test_sk_magic_saves (its helper lost in the merge), mended in 0e188984.** GT6 runs switch-c41 now.
 - 2026-12-25 02:16 UTC: **for the lead: pc-country-on 0e188984: every script loads. On c41e50f6 so far green: bow_on_his_back, at_ease, saddle_fight, country_rim, shipped_cache and the bake check.** To come: sk_magic_saves, sk_acts, bout_and_guard, z_first_hour, region_safety.
 - 2026-12-25 02:24 UTC: **GT6 has the last nine of switch-country (wild_country_places, home_land, n_roles, wild_road_party, wild_country_nests, quickload_lets_go, shot_as_drawn, torch_at_brazier, sk_magic_wilds), on 0e188984.** switch-c41: six of eight green, sk_magic_saves and region_safety are running.
+- 2026-12-25 02:48 UTC: **for GO, on 0e188984: test_home_land green; test_wild_country_places 7 of 8, all a player does there works, gallows hill and cairn mended; red only WC0, which is with U. switch-c41 complete, all green. test_sk_magic_saves MS2 (the hedge-casters Will after a load) is red twice with the country on and green once without; the traced run is on.** Seven of switch-country to come here.
+- 2026-12-25 02:48 UTC: **for Y, U and perf: planning the countrys places takes 1.8 to 4.5 s on every tree with Ys join (six runs), 0.05 to 0.2 s on every one without (eight runs), and those same six say 0 m of country road (WC0). One cause for both; see RES_1225_023500_switch-country_gt6. Once for a journey, so rather some seconds more of loading than a stall in play.**
+- 2026-12-25 02:55 UTC: **test_sk_magic_saves MS2 is the tests own moment and does not hold the switch: the hedge-caster begins a bolt (10 Will) just while the save is made; the game gives back exactly what the file holds (traced, RES_1225_020956_switch-0e18; for SK).**
+- 2026-12-25 03:09 UTC: **GT6s switch rows are done but for sk_magic_wilds and config_live_wilds (running): switch-country 8 of 9, seven green, WC0 known.** Taken now: 1225_030042_motion-ride data_packs and sk_finesse_keys; 1225_003648_worldgen whole, on 0e188984; 1225_030105_creatures whole.
