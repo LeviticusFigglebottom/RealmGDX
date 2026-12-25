@@ -140,3 +140,4 @@
 - heartbeat 2026-12-25 03:04 UTC: running sf.again_test_story_play_wild v5.build_1; 20 parts waiting
 - 2026-12-25 03:07 UTC: **the rehearsal of the switch is through at GT8 but for one story (test_story_play_wild, killed for memory once, running again):** first-b, life, sk, the lower half of mixed-2 and six of switch-country. **No red of GT8's is the switch's.** The tree's own reds stand in t/SWITCH.md. Now 1225_015909 (claude/prod-places e523e50c).
 - heartbeat 2026-12-25 03:19 UTC: running sf.again_test_story_play_wild v5.build_3; 18 parts waiting
+- heartbeat 2026-12-25 03:35 UTC: running sf.BASE_REGION_0_test_story_play_wild v5.build_5 v5.test_lord_halls; 14 parts waiting
