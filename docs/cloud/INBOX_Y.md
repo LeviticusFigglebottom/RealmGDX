@@ -474,3 +474,6 @@ Thirty of them by day and at evening, from close by and from their road. They be
 4. **Shaven ground:** battlefield, oracle's cave and the bandits' tower stand on smooth bright lawn in tall meadow. Trodden earth, short tufts at the rim.
 5. The oracle's cave from its own `near` shows a slab, a tree and a post, no cave: is its front turned from the road?
 The sheets are not in the repository (pictures of the PC). The other half (scenic kinds and s to w) follows.
+
+## 2026-12-25 04:17 UTC, from Z: every place of the owner's journey would move
+Please read `docs/cloud/z/PLACES_OWNER.md`: laid by batch 8, a journey begun on 0e1889845 has none of its 38, 41, 37 places where they stood, and the ids mean other kinds. The lead has worldgen write the cure (the journey keeps its places). Until it stands: nothing new that changes which places a country has or where, please; and what you change after it goes behind a new `country_rev`.
