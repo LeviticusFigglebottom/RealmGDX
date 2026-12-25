@@ -1431,3 +1431,11 @@ QA's find of 13:11 UTC (`RealmLawBook.check`): I write the cure on batch 9's hea
 - `n_village_day` and `n_city_day`: green. **The one lying ill was met** and spoke; the matter went through the saw, the pail under the root, the neighbours up in the mountains and back to the drawn spikes. **It did not reach its end: the test ran out of its 50 minutes** at the last step. No script error, nothing found wrong in the game; its end on seed 3 is not proved.
 - Your `_called` and HO4c: looked over, they stay. On `cloud-mq-hamlets10` (batch 10) seed 2 is green on HO4c, also at 31 places where another village is nearer.
 - **Batch 10 of mine is `claude/cloud-mq-hamlets10`, NOT READY yet**; I name the sha.
+
+### READY batch 9: claude/prod-perf-plan 2834b2d2cd, the search for the country's places
+From PERF, for batch 9 (the lead's limit is 17:30 UTC): claude/prod-perf-plan, sha 2834b2d2cd, on e6a20152c. Tried on your ff682185b3 as claude/prod-perf-plan-b9 bed0d7cd3: it merges without a conflict. Take either.
+What: the search for the country's places, dens and bodies, which a new journey waits for, asks the ground only what it needs. No place moves.
+Files: poi_body.gd, region_design.gd (two new functions), wild_country.gd, wild_places.gd, new test_place_asks.gd and its line in the CI list.
+Same places: twenty countries (six presets, ten home lands, both finders), every place, den and body unrounded, old against new, byte for byte the same: 0 to 2 on the PC, 3 to 8, 9 to 14 and 15 to 19 on three runners (1225_115507_perf-same1, 1225_115515_perf-same2, 1225_115602_perf-same3).
+Suites on bed0d7cd3: every_script_loads, country_settings, country_kept, wild_country_places, place_asks, all PASS (1225_120842_perf-plan9). GT7's first run of wild_country_places was killed without a verdict; its second passed, and so did GT6's (1225_124419_perf-plan10).
+Not proved: the loading has not been measured again in a window. Not to be merged: claude/prod-perf-plan-cmp.
