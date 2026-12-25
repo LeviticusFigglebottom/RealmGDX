@@ -46,6 +46,7 @@ const DOORS_S := 3.0
 const WALK_ASK_S := 0.3
 ## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
 const WAKE_US := 800
+var waits_nobody := true         # (tests plant false: as it was, the frame waits for the worker)
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
 const ROUTES_PER_FRAME := 4
 ## A resident leaves for the hour's place up to this many clock minutes after the hour (their own draw).
@@ -750,7 +751,7 @@ func tick(dt: float, viewers: Array) -> void:
 				_wake_begin(tw)
 			if _wake_some(tw, WAKE_US if _threads() else -1):
 				changed = true
-		elif not want and (tw.live or tw.waking):
+		elif not want and (tw.live or tw.waking) and not at_work(tw):
 			changed = changed or tw.live
 			_sleep(tw)
 		if tw.live and tw.unhung > 0:
@@ -811,6 +812,12 @@ func tick(dt: float, viewers: Array) -> void:
 		elif g.rig == null or not is_instance_valid(g.rig) or not g.rig.come_or_go(false, dt):
 			_going.remove_at(i)
 			g.synced = g.synced and g.tier != TIER_C
+
+
+## Whether a worker is still busy with the town. Whoever rides away from it then leaves it to finish, and it goes to sleep in the first frame
+## after: a big town's streets take a second to lay, and the frame that sent it to sleep used to stand still for them.
+func at_work(tw: Town) -> bool:
+	return waits_nobody and [tw.wake_task, tw.lay_task, tw.door_task].any(func(t: int) -> bool: return t >= 0 and not WorkerThreadPool.is_task_completed(t))
 
 
 func _dist(a: Agent, viewers: Array) -> float:
