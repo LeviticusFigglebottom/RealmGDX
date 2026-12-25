@@ -1,6 +1,6 @@
-# Result 1225_040241_people-joined_gt6 (part, 2 to come, by GT6)
+# Result 1225_040241_people-joined_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-people-places @ 6c50e647; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **7 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_walk, test_land_dress, test_in_stocks, test_skirts, test_finished_houses, test_figures, test_cover, 04:04 UTC. **What is not named here is free.**
 
@@ -22,6 +22,7 @@ taken by GT6: suites test_every_script_loads, test_place_folk, test_place_folk_w
 | test_finished_houses | 6c50e647 | pass | 80 | 3.3 | 0 |
 | test_figures | 6c50e647 | pass | 42 | 2.6 | 0 |
 | test_cover | 6c50e647 | pass | 137 | 2.6 | 0 |
+| test_place_folk_walk (traced) | 6c50e647 | **FAIL** rc=1 | 468 | 4.5 | 0 |
 
 **test_place_folk_walk** @ 6c50e647 (rc=1, 658 s)
 ```
@@ -36,4 +37,50 @@ PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 21,
 ```
     x planted, thighs a fifth wider are caught (5 mm)
 SKIRTS: 113 checks, 1 failed
+```
+
+**test_place_folk_walk (traced)** @ 6c50e647 (rc=1, 468 s)
+```
+FAIL FW3 sulfur_vent he goes to his next work on foot and gets there  [at 12.00 from work (352.3406, 18.07632, 8.400024) to person:scraper (350.4639, 18.07632, 8.48856): 1.9 m walked, longest step 1.88 m, ends 0.00 m off]
+FAIL FW8 windmill a storm sends him in, and he comes back out  [storm: rain, stayed]
+FAIL FW3 windmill he goes to his next work on foot and gets there  [at 11.50 from person:miller (-416.1114, 9.36959, 310.1579) to watch (-410.6114, 9.36959, 310.7579): 5.5 m walked, longest step 5.53 m, ends 0.00 m off]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 17, "dropped": 8, "make_ms_max": 2500.423, "set_ms_max": 62.807, "faces": 46350 }]
+```
+
+test_place_folk_walk (traced) @ 6c50e647, lines asked for:
+```
+  GT6 clock 12.0 -> 15.0
+  GT6 clock 15.0 -> 9.0
+  GT6 straight wc:gallows_hill:352_10 leapt false met false hour 9.0
+  GT6 sent wc:gallows_hill:352_10/scraper 3.10214328765869 m
+  GT6 sent wc:gallows_hill:352_10/scraper 0.30836707353592 m
+PASS FW8 sulfur_vent a storm sends him in, and he comes back out  [storm: storm, went]
+  GT6 clock 9.0 -> 11.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 11.0
+  GT6 clock 11.0 -> 12.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 12.0
+FAIL FW3 sulfur_vent he goes to his next work on foot and gets there  [at 12.00 from work (352.3406, 18.07632, 8.400024) to person:scraper (350.4639, 18.07632, 8.48856): 1.9 m walked, longest step 1.88 m, ends 0.00 m off]
+  GT6 clock 12.0 -> 2.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 2.0
+  GT6 clock 2.0 -> 9.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 9.0
+  GT6 clock 9.0 -> 2.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 2.0
+  GT6 clock 2.0 -> 9.0
+  GT6 straight wc:gallows_hill:352_10 leapt true met true hour 9.0
+  GT6 straight wc:hillfort:-414_306 leapt false met false hour 9.0
+FAIL FW8 windmill a storm sends him in, and he comes back out  [storm: rain, stayed]
+  GT6 clock 9.0 -> 11.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 11.0
+  GT6 clock 11.0 -> 12.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 12.0
+FAIL FW3 windmill he goes to his next work on foot and gets there  [at 11.50 from person:miller (-416.1114, 9.36959, 310.1579) to watch (-410.6114, 9.36959, 310.7579): 5.5 m walked, longest step 5.53 m, ends 0.00 m off]
+  GT6 clock 12.0 -> 2.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 2.0
+  GT6 clock 2.0 -> 9.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 9.0
+  GT6 clock 9.0 -> 2.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 2.0
+  GT6 clock 2.0 -> 9.0
+  GT6 straight wc:hillfort:-414_306 leapt true met true hour 9.0
 ```
