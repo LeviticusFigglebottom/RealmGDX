@@ -549,6 +549,7 @@ func _play(lv: LivingValley) -> void:
 		land.card().dismiss()
 		await _frames(4)
 	print("  (info) %s" % str(e.stats))
+	print("  (info) the engine's pool took a job in %d us at most (its own lock; told, not judged)" % int(e.stats["pool_us_max"]))
 	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000 and int(e.stats["start_us_max"]) < 8000, "%d us, a job begun in %d us" % [int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])])
 
 	# SAVE

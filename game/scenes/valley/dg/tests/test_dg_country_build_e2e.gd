@@ -380,6 +380,11 @@ func _refused(c: Vector2) -> void:
 	var ricks2 := _open_fields()
 	ValleyWorks.planted = &""
 	ok("REFUSED", "nor where a town's rick or scarecrow stands on its field", ricks.x > 0 and ricks.y == 0, ricks2.y == 0, "%d of %d open" % [ricks.y, ricks.x])
+	var spots := _open_places()
+	ValleyWorks.planted = &"no_places"
+	var spots2 := _open_places()
+	ValleyWorks.planted = &""
+	ok("REFUSED", "nor where a place of the country stands, its body grown or not", spots.x > 5 and spots.y == 0, spots2.y == 0, "%d of %d open (without the rule %d)" % [spots.y, spots.x, spots2.y])
 	homes.sort_custom(func(a: Vector2, b2: Vector2) -> bool: return a.distance_squared_to(c) < b2.distance_squared_to(c))
 	if not homes.is_empty():
 		await arrive(homes[0] + Vector2(0, 9))
@@ -411,6 +416,21 @@ func _open_fields() -> Vector2i:
 		if (st.get("half", Vector2(4.0, 4.0)) as Vector2).length() < 1.0:
 			for part: Dictionary in st.get("parts", []):
 				n += Vector2i(1, int(w.land_why(slot, part["pos"]) == ""))
+	return n
+
+
+## The country's places with a body: how many, and into the middle of how many of them one could build.
+func _open_places() -> Vector2i:
+	var n := Vector2i.ZERO
+	var places := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	for r: Dictionary in places.bodies.rows.values():
+		var lie: Dictionary = r.get("lie", {})
+		if not lie.has("mid"):
+			continue
+		w._keep_at = Vector2(INF, INF)
+		w._gather_keep(lie["mid"])
+		n += Vector2i(1, int(w.land_why(slot, lie["mid"]) == ""))
+	w._keep_at = Vector2(INF, INF)
 	return n
 
 

@@ -1078,6 +1078,15 @@ func _gather_keep(mid: Vector2) -> void:
 	for k: Vector3 in ValleyGroundedProps.of(host)._keep:
 		if Vector2(k.x, k.y).distance_to(mid) < k.z + 2.5 and not plots.has(Vector2(k.x, k.y)):
 			_keep_near.append(k)
+	var places := ValleyLife.of(host).provider("places") as ValleyPlaces      # a place of the country holds its ground before its body has grown, too
+	if places != null and places.bodies != null and planted != &"no_places":
+		for r: Dictionary in places.bodies.rows.values():
+			var lie: Dictionary = r.get("lie", {})
+			if lie.has("mid") and (lie["mid"] as Vector2).distance_to(mid) < 60.0:
+				var at: Vector3 = r["pos"]
+				for c2: Vector3 in PoiBody.keep_of(String(r["kind"]), lie, Vector2(at.x, at.z))["keep_clear"]:
+					if Vector2(c2.x, c2.y).distance_to(mid) < c2.z + 2.5:
+						_keep_near.append(c2)
 
 
 ## The other slots' pieces within `reach` of `mid`.

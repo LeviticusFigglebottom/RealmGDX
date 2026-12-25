@@ -103,15 +103,26 @@ func hold_still(on: bool) -> void:
 	hm.set_process(not on)
 
 
+func _day() -> String:
+	var t := int(lv.session.chronicle.call(&"get_tick"))
+	return "day %d, minute %d" % [t / 1440, t % 1440]
+
+
 ## One frame of the raid's own, and what it costs.
 func raid_tick(dt: float) -> void:
 	var had := hm.raid.live.is_empty()
 	var due := hm.raid._due.size() + hm.raid.stand._due.size()
+	var day0 := _day()
+	var kept0 := str(hm.raid.live.get("kept", "-"))
+	HandBars.stats = {"ways": 0, "way_us_max": 0, "grids": 0, "grid_us_max": 0}
+	WalkRound.own_frame = maxi(WalkRound.own_frame, 0) + 1
 	var t := Clock.usec()
 	hm.raid.tick(dt)
 	t = Clock.usec() - t
 	var what := "come" if had else ("body" if due > 0 else "run")
 	costs[what] = maxi(int(costs[what]), t)
+	if t > 4000 and what != "body":
+		print("  (info) a dear frame, %d us (%s): the Chronicle from %s to %s, kept %s, over %s; %s; %s" % [t, what, day0, _day(), kept0, hm.raid.live.is_empty(), str((hm.raid.live.get("men", []) as Array).map(func(m: Dictionary) -> String: return "%s:%s" % [m["job"], m["state"]])), str(HandBars.stats)])
 
 
 ## They come: found on the next look, and a body a frame.
