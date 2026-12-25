@@ -4,6 +4,8 @@
 
 **Taken by GT10, 14:27 UTC, whole: test_take_seat, test_tight_camera.** An import comes first.
 
+**test_take_seat: one red row, TS11, "over the bench and back: a foot 0.000 m under its top at most"; TS7 and TS9 below.** The lane has meanwhile replaced this head by 4c4a8c13 (1225_144202 and 144213, with GT8 and GT5).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_take_seat | 3fdb4468 | **FAIL** rc=1 | 148 | 3.2 | 0 |
