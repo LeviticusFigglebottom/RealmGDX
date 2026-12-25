@@ -383,3 +383,15 @@
 03:22:11 1225_023442_perf-life2_gt3 {'name': 'test_n_waking_unit', 'verdict': 'PASS', 'rc': 0, 'sec': 4, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:22'}
 03:24:43 1225_030939_weapons_gt3 {'name': 'test_near_miss', 'verdict': 'PASS', 'rc': 0, 'sec': 14, 'peak': 3.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:24'}
 03:27:26 1225_025508_weapons_gt3 {'name': 'test_overhaul_p6b_live_combat', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 5.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:27'}
+03:30:45 1225_023946_look_gt3 {'name': 'test_valley_ground', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:30'}
+03:33:04 1225_023946_look_gt3 {'name': 'test_kept_ground_newer.run2_naming_them', 'verdict': 'red', 'rc': 1, 'sec': 24, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:33'}
+03:33:44 1225_023946_look_gt3 {'name': 'test_every_script_loads', 'verdict': 'PASS', 'rc': 0, 'sec': 13, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:33'}
+03:33:51 1225_002850_motion-water_gt3 {'name': 'test_out_of_the_water', 'verdict': 'red', 'rc': 6, 'sec': 2617, 'peak': 3.8, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:33'}
+03:35:01 1224_235524_joinec5_gt3 {'name': 'test_card_keeps_keys', 'verdict': 'PASS', 'rc': 0, 'sec': 39, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:35'}
+03:38:16 1225_023946_look_gt3 {'name': 'test_kept_ground', 'verdict': 'PASS', 'rc': 0, 'sec': 235, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 1, 'end': '03:38'}
+03:39:33 1225_023442_perf-life2_gt3 {'name': 'test_road_life_journey', 'verdict': 'PASS', 'rc': 0, 'sec': 317, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:39'}
+03:41:04 1224_235524_joinec5_gt3 {'name': 'test_owned_places', 'verdict': 'PASS', 'rc': 0, 'sec': 363, 'peak': 4.3, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:41'}
+03:41:37 1224_235524_joinec5_gt3 {'name': 'test_journey_card', 'verdict': 'PASS', 'rc': 0, 'sec': 138, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '03:41'}
+03:41:40 1225_005743_dungeons-db-two6_gt3 {'name': 'test_site_secrets', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:41'}
+03:42:54 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_secret_search', 'verdict': 'PASS', 'rc': 0, 'sec': 74, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:42'}
+03:43:47 1225_005743_dungeons-db-two6_gt3 {'name': 'test_db_history', 'verdict': 'PASS', 'rc': 0, 'sec': 51, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '03:43'}

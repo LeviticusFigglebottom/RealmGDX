@@ -291,5 +291,9 @@
  "1225_030939_weapons_gt3": {
   "branch": "claude/prod-weapons-near",
   "commit": "88aa88190"
+ },
+ "1225_005743_dungeons-db-two6_gt3": {
+  "branch": "claude/cloud-db-small",
+  "commit": "e2397ce04"
  }
 }
