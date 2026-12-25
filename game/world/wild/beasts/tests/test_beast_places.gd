@@ -205,6 +205,13 @@ func _out_of_the_land() -> void:
 		var up := c.y - _hill(c.x, c.z)                    # its wall's middle: 0.45 of its height
 		if _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z) < up * 1.9:
 			open.append("%d: %.1f of %.1f" % [key, _floor_at(made["faces"], c.x, c.z) - _hill(c.x, c.z), up / 0.45])
+		var dig: Vector3 = made["hooks"]["dig"]                 # and nothing stands before what lies in the rock
+		var to := signf((made["hooks"]["pray"] as Vector3).x - dig.x)
+		for i in 7:
+			var x := dig.x + to * float(i) * 0.9
+			if _floor_at(made["faces"], x, dig.z - 2.1) - _hill(x, dig.z - 2.1) > 0.7:
+				open.append("%d: earth before the bones" % key)
+				break
 	_gate("BP12", wrong.is_empty() and steps.is_empty() and open.is_empty() and other > 0, "the fossil hill has its back in the rising ground, and earth lies against it behind (planted: a place that does not ask lies otherwise)", "%s %s %s; %d of 8" % [str(wrong), str(steps), str(open), other])
 
 

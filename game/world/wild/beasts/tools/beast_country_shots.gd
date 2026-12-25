@@ -83,7 +83,7 @@ func _run() -> void:
 		var mid := o + Vector3(0, tall * 0.4, 0)
 		for s: Array in [["three", 50.0, mid + turn * (Vector3(0.75, 0.35, 1.0).normalized() * rad * 1.7), mid],
 				["eye", 70.0, o + turn * Vector3(spot.x, 1.65, spot.y + 1.5), o + Vector3(0, clampf(tall * 0.4, 1.0, 4.0), 0)],
-				["far0", 50.0, o + turn * Vector3(-46.0, 0.0, 65.0), mid], ["far1", 50.0, o + turn * Vector3(0.0, 0.0, 80.0), mid], ["far2", 50.0, o + turn * Vector3(46.0, 0.0, 65.0), mid]] + hours.map(func(h: String) -> Array:
+				["far0", 50.0, o + turn * Vector3(-46.0, 0.0, 65.0), mid], ["far1", 50.0, o + turn * Vector3(0.0, 0.0, 80.0), mid], ["far2", 50.0, o + turn * Vector3(46.0, 0.0, 65.0), mid]] + Array(hours).map(func(h: String) -> Array:
 					return ["h" + h, 60.0, o + turn * Vector3(spot.x + 3.0, 1.65, spot.y + 9.0), o + Vector3(0, clampf(tall * 0.3, 1.0, 3.0), 0)]):
 			if String(s[0]).begins_with("h"):
 				await _clock(p, int(String(s[0]).trim_prefix("h")))

@@ -178,7 +178,7 @@ func _lap(rocks: Array, k: float) -> void:
 			var round_it := smoothstep(-0.6, 0.6, d.x - d.y)         # 0: behind it, 1: past its end
 			var run := lerpf(float(runs[2]), float(runs[side]), round_it) + 0.6 * sin(x * 0.6 + ph) + 0.4 * sin(z * 0.8 - ph)
 			var out := Vector2(maxf(d.x * 1.15, 0.0), maxf(d.y, 0.0)).length()
-			var from := c.y + e.y - 0.6 + float(spur[side]) * smoothstep(-1.2, 0.8, d.x)      # bare in front; round the ends it comes to the foot of the face
+			var from := c.y + e.y - 0.6 + (float(spur[side]) if c.y + e.y > sunk - 0.8 else 0.0) * smoothstep(-1.2, 0.8, d.x)      # bare in front; round the ends it comes to the foot of the face, but not of a rock behind another
 			var back := smoothstep(from, from - 2.6, z + 0.4 * sin(x * 1.3 + ph))
 			var top := _foot(x, z) + float(a[2]) * k * lerpf(float(tall[2]), float(tall[side]), round_it) * (0.92 + 0.10 * sin(x * 0.55 + ph) + 0.05 * sin(x * 1.7 + z)) - gy(x, z)
 			best = maxf(best, top * back * (1.0 - smoothstep(0.0, 1.0, out / run)))
