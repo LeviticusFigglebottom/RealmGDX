@@ -1,6 +1,6 @@
 # STATUS GT9 (test runner, cloud)
 
-## HANDOFF (written 25 December 2026, 20:50 UTC; GT9 stops after the gate of cloud-z-final)
+## HANDOFF (25 December 2026, 22:00 UTC; GT9 has stopped)
 
 **(a) Branches** (all pushed; nothing lives only in the container)
 | branch | sha | base | state |
@@ -15,7 +15,8 @@
   - test_town_life_journey: the test's fault, cured by f1d0b415 (24 of 24 with it).
   - test_wide_bodies WB4: two bodies stay stuck. The boss in the ice cavern (seed 1, L1R00) is older than batch 10; the crystal golem in the geode (seed 1, L1R01, at (414, 27, 665)) is not in the base's run. For dungeons.
 - **The game closes with interface's map** d4e02e4da on 267183680: test_map_country 3 of 3, plain 2 of 2, test_map_truth green (RES_1225_map_close_gt9). It is not in cloud-z-final (4efd5919d, 86ae59887): READY for the next batch.
-- cloud-z-final, part g on 4efd5919d: green test_controls_remap_page, test_controls_remap_journey, test_text_fit_largest, test_wild_places_data, test_map_country, test_pages_new_day, test_place_bodies; red none. Parts a and d on 86ae59887: green none; red none (RES_1225_205119_final-g-gt9_gt9, RES_1225_final-ad-on-86ae5988_gt9).
+- Two reds on the final build 86ae59887, both looked into: test_town_life_journey (only the missing line of f1d0b415; 24 of 24 with it) and test_valley_mounts (PERF as slow on plain 267183680; MAUD's prompt at her side red 2 of 2, green on GT8's run of the same game: comes and goes, for motion).
+- cloud-z-final, part g on 4efd5919d: green test_controls_remap_page, test_controls_remap_journey, test_text_fit_largest, test_wild_places_data, test_map_country, test_pages_new_day, test_place_bodies, test_sk_magic_saves, test_we_underfoot, test_wild_places_change; red none. Parts a and d on 86ae59887: green test_hamlet_play; red test_town_life_journey, test_valley_mounts (RES_1225_205119_final-g-gt9_gt9, RES_1225_final-ad-on-86ae5988_gt9).
 - The core list on 267183680, places given to GT9 (RES_1225_192412_z-b10-last-core_gt9): green: test_ws9_prop_baker, test_w_ledger_goods, test_ws9_census_dungeon, test_waystone_stones, test_w_craft_live, test_w_forge_game_live, test_w_smith_order_live, test_w_crafts_two_live; red (old, see below): test_ws9_census_inn, test_ws9_census_valley, test_ws9_census_hamlet. **82 suites, test_w_item_caps to test_db_barrow_traps_e2e, and test_w_crafts_two_pays, test_w_table_live, test_w_mend_live were never run on batch 9 or 10 by me**; the first fifth of the list (places 1 to 190) had almost no rows from anybody at 20:21 UTC either. The list and a tool that finds the gaps (core_open.py) are on claude/cloud-gt9-runner.
 - Old reds, no news: ws9_census_inn (176 of 170), ws9_census_hamlet (10 materials of 9), sellsword_muster_journey (no war comes in that world), biome_flora's two pins of Belorgard on nature's branch.
 - test_ws9_census_valley reads 126 where it read 66: a false count, the light of the pack's doll is taken for a second sun (game/tools/visual_audit/scene_census.gd, `estimate()`).
@@ -36,11 +37,11 @@ The lead's decisions that hold: claim only what begins within ten minutes; a new
 - test_region_safety, test_valley_mounts and other rows with a clock want the box alone. test_site_kept wants 3100 s, test_wayside_journey 2600, test_enlist_journey 1700.
 - test_settlement_doors prints "the doorway is shut" for every house (an `else` that hangs on the wrong `if`), which hides the true door. Newer heads of worldgen are said to name it.
 
-**(e) Waiting for GT9:** Z and the lead for the map's answer (RES_1225_map_close_gt9), and the share of cloud-z-final's gate. Nothing else.
+**(e) Waiting for GT9:** nobody. All that was taken is answered or given back in its RES file.
 
 <!-- end of handoff -->
 
-Heartbeat: 2026-12-25 21:52 UTC (running: 1225_final-ad-on-86ae5988_gt9 test_valley_mounts; 1 suites waiting)
+Heartbeat: 2026-12-25 22:00 UTC (stopped, by the owner's word; nothing running, nothing waiting)
 
 - 2026-12-24 19:14 UTC: started; building the Linux toolchain, then parts from the top of the queue.
 - 2026-12-25 04:35 UTC, the first nine hours in short. Everything taken is answered in gate/RES_*_gt9.md. **What the lanes should not miss:**
