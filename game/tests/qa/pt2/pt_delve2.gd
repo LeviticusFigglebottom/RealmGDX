@@ -504,7 +504,7 @@ func _walk(task: Dictionary) -> bool:
 				return false
 		if int(p.v.get(&"_defeat_seq")) != defeats or not p.v._in_dungeon:
 			return false
-		if _near_foe(9.0):
+		if not _leaving and _near_foe(9.0):      # (on his way out he passes whoever he let be)
 			return String(task.kind) == "foe"
 	return true
 
@@ -956,8 +956,12 @@ func _take_trophy() -> void:
 
 
 ## After the clear: the kind's way out from the boss room if he can reach it, then out by the mouth.
+var _leaving := false
+
+
 func _leave(plan: Dictionary) -> void:
 	var t0 := frames_below
+	_leaving = true
 	if sd.state(slot).is_empty() or not p.v._in_dungeon:
 		out.out_by_mouth = not p.v._in_dungeon
 		return
