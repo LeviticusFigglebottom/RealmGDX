@@ -43,6 +43,10 @@ static func _all() -> Array:
 	return out
 
 
+static func _own(f: FigureSculpt, y: float) -> float:
+	return f.ops._at(&"torso", Vector3(0, y, 0)).y
+
+
 ## Of one thing worn over the shoulders: [looks at it, how many saw the clothes under it, how many saw it below its rim].
 static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 	var bone := FigureOps.bone_index(&"torso")
@@ -53,8 +57,10 @@ static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 	for k: StringName in UNDER:
 		if f.spec.mats.has(k) and int(f.spec.mats[k]) + 1 != mine:
 			under[int(f.spec.mats[k]) + 1] = true
-	var low: float = cape.low
-	var top := tt - 1.1
+	# a short man, a stout one: his clothes are written on the usual body and drawn on his own (FigureOps._at)
+	var low := _own(f, cape.low)
+	var top := _own(f, tt - 1.1)
+	var slit: float = f.ops._at(&"torso", Vector3(float(cape.open) + 0.2, cape.low, 0)).x
 	var from := low - (0.0 if cape.hangs else 1.0)
 	var rows := ceili((top - from) / STEP)
 	var out := [0, 0, 0]
@@ -68,7 +74,7 @@ static func seen(f: FigureSculpt, cape: Dictionary) -> Array:
 				continue
 			var y := (top + from) * 0.5 - (i / COLS + 0.5 - rows * 0.5) * STEP
 			var at := b.x * ((i % COLS) + 0.5 - COLS * 0.5) * STEP + b.z * (14.0 - (pic[i] >> 8) * PACE)
-			if at.z > 0.0 and absf(at.x) < float(cape.open) + 0.2:
+			if at.z > 0.0 and float(cape.open) > 0.0 and absf(at.x) < slit:
 				continue                                 # cut out of it on purpose
 			if y > low + 0.25:
 				out[0] += 1
@@ -103,7 +109,7 @@ func _look(who: String, d: Dictionary, kinds: Dictionary) -> Array:
 static func tongues(f: FigureSculpt, cape: Dictionary, under: Dictionary) -> int:
 	var bone := FigureOps.bone_index(&"torso")
 	var rows := 40
-	var mid := float(cape.low) - 0.25 - rows * 0.5 * STEP
+	var mid := _own(f, cape.low) - 0.25 - rows * 0.5 * STEP
 	var eye := Transform3D(Basis.IDENTITY, Vector3(0, mid, 14.0) - (f.joints[bone] as Vector3))
 	var pic: PackedInt32Array = f.sculptor.call(&"look", bone, eye, STEP, COLS, rows, 28.0)
 	var n := 0
