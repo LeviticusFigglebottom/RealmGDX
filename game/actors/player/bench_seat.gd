@@ -119,7 +119,7 @@ func step(a: RigActor, dt: float) -> bool:
 			k = smoothstep(0.66, 1.0, _x) if _over else _from_k * (1.0 - smoothstep(0.0, 0.8, u))
 			var w := smoothstep(0.15, 1.0, u)
 			if _over:
-				_hold(a, spot.lerp(_from, _along(OVER_GO, _x)) + Vector3(0.0, _along(OVER_LIFT, _x), 0.0), _turned(a.face_yaw, smoothstep(0.14, 0.0, _x)), dt)
+				_hold(a, spot.lerp(_from, _along(OVER_GO, _x)) + Vector3(0.0, _along(OVER_LIFT, _x), 0.0), _from_yaw, dt)      # (he turns when he stands)
 			else:
 				_hold(a, _from.lerp(spot, w), _turned(a.face_yaw, w), dt)
 			if u >= 1.0:

@@ -134,7 +134,7 @@ func _run() -> void:
 			"step":
 				a.move_dir = Vector3(1, 0, 0)
 			"struck":
-				a.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 6.0, dir = Vector3(1, 0, 0), heavy = false, zone = &"torso", dtype = "cut", point = seat + Vector3.UP, attacker_id = 99})
+				a.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 6.0, dir = Vector3(1, 0, 0), heavy = false, knock = 1.0, swing = 1, zone = &"torso", dtype = "cut", point = seat + Vector3.UP, attacker_id = 99})
 			_:
 				a.command(StringName(what), {"dir": Vector3(0, 0, 1)} if what == "dodge" else ({"pose": &""} if what == "sit" else {}))
 		await _wait(a, 0.2)
@@ -219,7 +219,7 @@ func _run() -> void:
 	var k := await _seated(g, g + Vector3(0, 0, 1.4))
 	for i in 60:                               # (no single blow fells a player)
 		if not k.is_down():
-			k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 40.0, dir = Vector3(1, 0, 0), heavy = true, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99 + i})
+			k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 40.0, dir = Vector3(1, 0, 0), heavy = true, knock = 1.0, swing = 1, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99 + i})
 		await _wait(k, 0.05)
 	await _wait(k, 1.6)
 	_ok("TS7", k.is_down() and k.bench == null and absf(k.global_position.y) < 0.08 and k.global_position.distance_to(g) > 0.4, "beaten down: %s, at %s" % [k.is_down(), k.global_position - g])
