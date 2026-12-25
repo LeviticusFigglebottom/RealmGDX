@@ -17,7 +17,7 @@ One game holds 3.4 GB: two at a time. A lord takes three to five minutes for the
 began in the lord's later phase with less health, or met nobody. The rematches of `test_db_boss_duels` ("again, in two other halls") had this
 fault. Mended: every duel has a place of its own. **The whole duel test has not been run since.**
 
-## Before (2 of 28 lords; nothing else was finished)
+## Before (2 of 28 lords whole, a third in part; nothing else was finished)
 | lord | tier | the reader wins | health left | seconds | who only swings wins | shortest sign |
 |---|---|---|---|---|---|---|
 | blight_source | 1 | 3 of 3 | 63 % | 56 | 0 of 1 | 0.80 s |
@@ -26,7 +26,7 @@ fault. Mended: every duel has a place of its own. **The whole duel test has not 
 | bone_lich | 2 | 3 of 3 | 85 % | 34 | 0 of 1 | 0.80 s |
 | bone_lich | 3 | 3 of 3 | 64 % | 29 | 0 of 1 | 0.80 s |
 
-- **One warning:** the bandit captain at tier 2 was beaten by the one who only swings (a single duel, hall 0). Look at him first.
+- **One warning, the bandit captain at tier 2** (halls 0 and 1): the reader wins 2 of 2 (72 % left, 33 s), but **who only swings won 1 of 2**, and his shortest sign is 0.50 s, the shortest measured. He is the first to change, and by the order's rule by his timing and opening before his heart and blow.
 - The rules allow no wind-up under 0.45 s (`rules.tell_s`) and no turn of a false stroke under 0.6 s. Whether the body SHOWS it that early nobody has looked at.
 - The pillar troll stood open 1.3 s after every blow, whatever became of it (guarded, dodged, struck). The opening is his body's `recover_s` (0.8 to 1.3 s by kind, `data/combat/encounter_tuning.json`), a parry's `reel_s` x 2.2 (0.9 to 1.4 s before that).
 - That tier 3 lords beat the hero who only just fits (19 falls in 28 delves, BOTS.md) was measured in whole delves, with what was left of his health and draughts, by one who reads seven of ten. Duels from full health do not show it. To be parted: the lord, or the way to him.
