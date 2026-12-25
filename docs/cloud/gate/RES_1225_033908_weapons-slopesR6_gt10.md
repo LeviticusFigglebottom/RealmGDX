@@ -6,6 +6,11 @@
 
 **test_river_fall, 13 of 15 (89d9a222: 12 of 14, GT4).** Green: no low face (F, as on 89d9a222). The edges over lower ground are still 30; that row is green now because it is judged against the channel as it was, which had 29. **Left is one thing, told twice: at 58 of the 3017 places in Belorgard's upper channel the swimmer is told another height than is drawn, 8.5 cm at the worst;** everywhere else in the river (98542 places) the two are one.
 
+**test_old_jetty, first run anywhere, 5 of 8:**
+- He is no longer jammed: under both boards he comes back 1.6 to 5.4 m in three seconds (1.5 wanted), in cloth and in plate, and from beside the jetty he is ashore in 2.5 s at the longest (J1).
+- **J2, one of the two spots, (-62.5, 30.2), pressed home at (-61.84, -2.19, 30.4): he gets back, but not ashore in time: 60.0 s without weight (the clock's end, so perhaps never), 41.8 s with 45 kg.** From the other spot 6.9 and 9.9 s.
+- **J3, the planted fault, does not bite:** with the stoop taken from him he still comes 2.10 m, so the jam is not shown on this ground, and the test does not yet prove that it is the stoop that frees him. Plant it at the place and in the direction where he stood jammed before.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_river_fall | dea499f4 | **FAIL** rc=1 | 112 | 3.5 | 0 |
