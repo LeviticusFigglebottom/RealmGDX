@@ -1,11 +1,18 @@
-# Result 1225_015909_dungeons_gt8 (part, 18 to come, 03:23 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 17 to come, 03:32 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
+| test_site_puzzles [alone] | PASS | 0 | 228 | 0 | 0 |
 | build_1 | **FAIL** | 1 | 407 | 0 | 0 |
 | build_2 | **FAIL** | 1 | 396 | 0 | 0 |
 | build_3 | PASS | 0 | 423 | 0 | 0 |
+
+**test_site_puzzles [alone]** (rc=0, 228 s)
+```
+  [PASS] [T1] the riddles' own runtime under 90 s -- 53420 ms, beside 124966 ms for the plans
+=== 27 passed, 0 failed ===
+```
 
 **build_1** (rc=1, 407 s)
 ```
