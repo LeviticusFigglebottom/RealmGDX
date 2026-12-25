@@ -1,4 +1,4 @@
-# Result 1225_091640_motion-fall_gt5 (partial, 10:10 UTC, by GT5; 5 of 6)
+# Result 1225_091640_motion-fall_gt5 (final, 11:19 UTC, by GT5; 6 of 6)
 - taken by GT5, 2026-12-25 09:18 UTC
 - branch: claude/prod-motion-fall-save @ 5088f937; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_health_and_minute | **red** (exit 1) | 594 | 4.6 | 2 | 1 |
 | test_health_and_minute_the_plant_on_53c19c05 | **red** (exit 1) | 489 | 4.6 | 3 | 1 |
 | test_defeat_frame_alone, first try | no verdict: GT5 had taken the worktree away under the run | 184 | 4.4 | - | - |
+| test_defeat_frame_alone_again | **red** (exit 1) | 417 | 4.5 | 0 | 2 |
 
-Still to come: test_defeat_frame_alone_again
+
 
 
 
@@ -57,6 +58,11 @@ SCRIPT ERROR: Invalid access to property or key 'landscape' on a base object of 
 HEALTH AND MINUTE: FAIL (6 checks, 2 failed)
 ```
 
+
+### test_defeat_frame_alone_again: failing lines
+```
+FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 189 ms, clock 190 ms, an hour's step 0.3 ms]
+```
 
 ## Notes
 - test_health_and_minute on 5088f937: **HM6, the cure's own row, is green. HM3 is red: saved beaten and loaded, he is up with 25 health where the row wants 40** (the save's 23 is kept as it should be); the plant's run, under way, will say whether the cure brought that. The two SCRIPT ERRORs are the map's: chart_ground.gd:302 and 303, _draw_trees, reads the valley's landscape after a load has freed that valley. claude/prod-ui-country-map 0acb6255 ('a map sheet stops when its valley goes') was written against that. test_defeat_frame: DF3 is a time (cpu 136 ms, 100 allowed) with two games beside; once more alone.
