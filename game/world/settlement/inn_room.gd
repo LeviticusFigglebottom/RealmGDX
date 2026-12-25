@@ -19,6 +19,7 @@ const SEAT_HI := 0.62
 const WIDE := 2                   # cells to each side of a man's middle (a man is 0.6 m wide)
 const REACH := 52                 # cells from the door: the room, not the whole house (6.5 m)
 const POSE_SEAT_M := 0.24         # the height of seat the people's sitting pose was made for (SettlementCrowd.BENCH_UP; SCALE.md: a bench is 0.44)
+const BENCH_M := 0.4375           # and the one the hero's is made for (BenchSeat.SEAT_VOX)
 const APART_M := 0.7              # between two who sit
 const EDGE := 2                   # cells from where he sits to the edge of the seat, at the most
 const KNEES := 5.0                # cells of open floor before a seat without a table
