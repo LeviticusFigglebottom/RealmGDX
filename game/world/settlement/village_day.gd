@@ -82,6 +82,14 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 		if String(r2.get("work", "")) == "" and not (ctx["water"] as Dictionary).has(String(r2["id"])) and not (ctx["sellers"] as Dictionary).has(String(r2["id"])) and String(r2.get("age_band", "")) in (_r("field")["ages"] as Array):
 			rank.append([_f(ctx, ri2, 2), String(r2["id"])])
 	rank.sort()
+	# However small the place, a few are always to be found in its inn of an evening, and one of them late: those with the lowest lots.
+	var sits: Array = []
+	for ri3 in residents.size():
+		var r3: Dictionary = residents[ri3]
+		if String(r3.get("age_band", "")) != "child" and String(r3.get("role", "")) != "innkeep" and not r3.has("visitor") and String(ctx["tap"]) != "":
+			sits.append([_f(ctx, ri3, 8), String(r3["id"])])
+	sits.sort()
+	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[1]))
 	ctx["land"] = {}
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
@@ -149,6 +157,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ta := _r("evening")
 	if band != "child" and not keeper:
 		var u := _f(ctx, ri, 8)
+		var regular := (ctx["regulars"] as Array).find(id)
+		if regular >= 0:
+			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) else int(ta["until"])
 		for h4 in range(int(ta["from"]), last):
@@ -157,7 +168,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 					out[h4] = [CityDay.INN, String(ctx["tap"])]
 				else:
 					out[h4] = green if String(ctx["tap"]) == "" and u < float(ta["green_p"]) and h4 == int(ta["from"]) and not green.is_empty() else home
-	if band != "child" and not job:
+	if band != "child" and not job and not id in (ctx["regulars"] as Array):
 		for h10: int in CityDay.at_fire(ctx, _f(ctx, ri, 13) * 0.4):      # a small place: more of it by the one fire
 			out[h10] = ["centre", String(ctx["blaze"])]
 	# ---- a sorrow

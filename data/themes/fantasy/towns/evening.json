@@ -10,8 +10,10 @@
   "row_one": "Sit down with {who}",
   "row_none": "Sit down by the fire and see who comes",
   "row_hint": "The day is told here, and what is on the road.",
-  "speak": "Speak with {who}",
-  "sit": "Sit down at the table",
+  "counter": "To the counter of {house}",
+  "counter_hint": "What the house sells, buys and gets up to.",
+  "speak": "[@interact] Speak with {who}",
+  "sit": "[@interact] Sit down at the table",
   "title": "An Evening at {house}",
   "sub": "{town}, {clock}",
   "body_early": "The door goes, and goes again. Boots are knocked off against the step.",
@@ -21,7 +23,7 @@
   "more": "And {n} more along the wall.",
   "fact_time": "Time",
   "fact_here": "Here tonight",
-  "fact_purse": "Purse",
+  "fact_money": "Purse",
   "hear": "Ask how the day went",
   "hear_hint": "They tell it to each other every night. ({min} minutes)",
   "hear_done": "It has all been told.",
@@ -74,7 +76,7 @@
   "dice_lost": "{who} has it with {sum}, and stacks the coppers into a small tower.",
   "dice_all_out": "Everybody threw his one. The table roars, and each takes his own back.",
   "met_title": "{who}, by the door",
-  "met_prompt": "Take leave with {who}",
+  "met_prompt": "[@interact] Take leave with {who}",
   "met_go": "Shake hands and go",
   "met_said": "{who} walks with you as far as the last house and points with the whole arm. \"{way}. You can't miss it. Well, you can. My cousin did.\" There is a heel of bread in your hand that was not there before.",
   "met_pin": "{place}, as {who} showed it",
@@ -127,7 +129,7 @@
  "road": {
   "matter_here": ["{who} puts the pot down. \"You've seen it, then. {hint}\""],
   "matter_there": ["\"Go to {village}, {dir} of here,\" says {who}. \"I was there with the cart: {breath}.\""],
-  "horses": ["\"There's a market in {village} {when}, {dir} of here,\" says {who}. \"With horses at the rail. Feel her legs before you pay, whatever he tells you.\""],
+  "market": ["\"There's a market in {village} {when}, {dir} of here,\" says {who}. \"With horses at the rail. Feel her legs before you pay, whatever he tells you.\""],
   "place": ["{who} thinks about how to put it. \"{line}\""]
  },
  "songs": [
@@ -143,6 +145,7 @@
  ],
  "song_said": ["{who} does not need to be asked twice, only once and a half. The table beats the time.", "{who} stands up, sits down, stands up again, and then it goes well."],
  "tale_said": ["{who} waits until the fire has settled. \"It was here. {when}. {text}\" Outside, something drops from the eaves, and only the stranger looks round.", "\"You won't find it written,\" says {who}, though it is. \"{when}, that was. {text}\""],
+ "tale_there": ["\"Not here,\" says {who}. \"Here nothing ever happened, and we like it. It was in {village}. {when}. {text}\" The others have heard it every winter, and still nobody drinks until it is over.", "{who} nods toward the door, and the road behind it. \"{village}. {when}. {text} My people came from there. You can see why they came.\""],
  "tale_when": {"season": "Not a year ago", "year": "{years} years ago", "life": "My grandmother's time, {years} years ago"},
  "tale_none": ["{who} begins, and stops. \"No. Nothing ever happened here. That's what's good about it.\""]
 }

@@ -96,6 +96,7 @@ func to_table() -> Array:
 	await D.press(&"interact")
 	await D.frames(6)
 	if not Array(D.card_ids()).has("evening:sit"):
+		print("NOTE no row at %.2f: prompt \"%s\", card %s" % [TownLife.hour_of(v), v.interact_prompt(), str(D.card_ids())])
 		return []
 	await D.click("evening:sit")
 	await D.frames(6)
@@ -308,6 +309,8 @@ func _night(rec: Dictionary) -> void:
 	var stood := p1 - purse()
 	var again := on_now().has("song") or on_now().has("drinks")
 	# ---- F5, F9
+	var offer0 := str((TownEvening._rec(v).get("offer", {}) as Dictionary).get("key", ""))
+	print("NOTE before the save: %s" % str(TownEvening._rec(v)))
 	var heard0 := str(TownEvening._rec(v)["heard"])
 	var road0 := str(TownEvening._rec(v)["road"])
 	await leave()
@@ -328,7 +331,8 @@ func _night(rec: Dictionary) -> void:
 	await D.frames(120)
 	_take()
 	var rk := TownEvening._rec(v)
-	_ok("EV7", str(rk["heard"]) == heard0 and str(rk["road"]) == road0 and bool(rk["song"]) and bool(rk["drinks"]), "saved and loaded, it is the same night", "%s, %s" % [str(rk["heard"]), str(rk["road"])])
+	print("NOTE after the load: %s" % str(rk))
+	_ok("EV7", str((rk.get("offer", {}) as Dictionary).get("key", "")) == offer0 and str(rk["heard"]) == heard0 and str(rk["road"]) == road0 and bool(rk["song"]) and bool(rk["drinks"]), "saved and loaded, it is the same night", "%s, %s" % [str(rk["heard"]), str(rk["road"])])
 	# ---- the last table
 	await hour_to(21.6)
 	await at_door(rec, bz)

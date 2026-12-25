@@ -8,7 +8,7 @@
  "noon": {"doc": "who works in the place eats at home", "from": 12, "until": 13},
  "children": {"p": 0.65, "from": 14, "until": 17},
  "elders": {"p": 0.6, "from": 10, "until": 12},
- "evening": {"doc": "where the place has an inn, so many of the grown sit there of an evening; elsewhere some stand together on the green; late_p of those who sit stay on until late_until", "p": 0.4, "green_p": 0.12, "from": 18, "until": 21, "late_p": 0.4, "late_until": 23},
+ "evening": {"doc": "where the place has an inn, so many of the grown sit there of an evening; elsewhere some stand together on the green; late_p of those who sit stay on until late_until; regulars: so many sit there every night however small the place, two of them late", "p": 0.4, "green_p": 0.12, "from": 18, "until": 21, "regulars": 4, "late_p": 0.4, "late_until": 23},
  "feast": {"doc": "a feast day: nobody in the fields after noon, p of the place on the green", "p": 0.9, "from": 13, "until": 22, "spared": ["famine", "siege", "fire", "plague"]},
  "sorrow": {"doc": "somebody of the place has died in the last days days: at from the place stands together, before its holy house or on the green, and nobody goes to the fields before noon; then the inn", "days": 1, "p": 0.75, "from": 10, "until": 12, "wake_until": 14, "kinds": ["temple", "chapel", "shrine", "graveyard"], "events": ["Death", "Burial", "FellInBattle", "Killed"], "back": 400},
  "indoors": {"doc": "what keeps everybody within, but for an hour at the well", "crises": ["siege"]}

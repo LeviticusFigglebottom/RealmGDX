@@ -141,7 +141,7 @@ func _read(lv: Node, id: String, b: Dictionary) -> void:
 		return                               # it has not grown yet: asked again
 	_made = {"id": id, "b": b, "room": {}}
 	var into := _made
-	_task = WorkerThreadPool.add_task(func() -> void: into["room"] = InnRoom.grown(part, kit), false, "an inn's room")
+	_task = WorkerThreadPool.add_task(func() -> void: into["room"] = InnRoom.grown(part, kit), false, "the evening house's room")
 
 
 ## Everybody keeps the place he has while he stays; who comes takes a free one, benches before standing room.
@@ -275,6 +275,38 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 	return [{"id": PART + ":sit", "text": text, "enabled": true, "hint": TavernEvening.word("row_hint")}]
 
 
+## The same door has a card of its beds (SettlementServices.open_inn_card), and which of the two answers the key hangs on a step to the
+## side: so that one leads in here as well, to the table and to the counter. [] where the house has no card of its own.
+static func door_rows(host: Node, building: String) -> Array:
+	var tl := _life(host)
+	var biz := _business(tl, host, building)
+	if biz.is_empty():
+		return []
+	var h: TownEvening = tl.handlers.get(PART, null)
+	var out: Array = h.extra_choices(tl, host, biz, tl.state_of(host, biz)) if h != null else []
+	return out + [_choice("counter", TavernEvening.word("counter", {"house": biz["name"]}), TavernEvening.word("counter_hint"))]
+
+
+static func from_door(host: Node, building: String, id: String) -> void:
+	var tl := _life(host)
+	var biz := _business(tl, host, building)
+	if not biz.is_empty():
+		tl.open_card(host, biz)
+		if id == PART + ":sit":
+			tl.choose(host, id)
+
+
+static func _life(host: Node) -> TownLife:
+	return ValleyLife.of(host).provider("townlife") as TownLife if host is LivingValley and not TavernEvening.doc().is_empty() else null
+
+
+static func _business(tl: TownLife, host: Node, building: String) -> Dictionary:
+	for b: Dictionary in (tl.businesses(host) if tl != null and building != "" else []):
+		if String(b.get("building_id", "")) == building:
+			return b
+	return {}
+
+
 ## The morning after, over the keeper's greeting, once.
 func extra_body(_tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> String:
 	var h := TownLife.hour_of(lv)
@@ -364,7 +396,7 @@ func _page(tl: TownLife, lv: Node, biz: Dictionary, said: String) -> void:
 	choices.append({"id": "leave", "text": TavernEvening.word("leave"), "enabled": true, "hint": ""})
 	tl.open_part_page(lv, biz, PART, {"title": TavernEvening.word("title", {"house": biz["name"]}), "subtitle": TavernEvening.word("sub", {"town": tw.rec.get("name", "") if tw != null else "", "clock": ValleyRest.clock_text(ValleyOrientation.visible_minute(lv))}),
 		"body": body, "facts": [{"k": TavernEvening.word("fact_here"), "v": ", ".join(PackedStringArray(who.slice(0, 6).map(func(s: Dictionary) -> String: return _first(String(s["name"]))))) if not who.is_empty() else keeper},
-			{"k": TavernEvening.word("fact_purse"), "v": "%d %s" % [purse, money]}], "choices": choices, "show_hints": true})
+			{"k": TavernEvening.word("fact_money"), "v": "%d %s" % [purse, money]}], "choices": choices, "show_hints": true})
 
 
 static func _voice(who: Array, u: int) -> Dictionary:
@@ -548,7 +580,7 @@ func roads(tl: TownLife, lv: Node, tw: SettlementCrowd.Town) -> Array:
 		var sid := TownCity.sid_of(t2)
 		var left := TownBoard.market_in(seed, tl.town_of(lv, sid), TownLife.today(lv))
 		if int((TownHorses.doc().get("many", {}) as Dictionary).get(String(t2.rec.get("tier", "")), 0)) > 0 and left >= 1 and left <= int(TavernEvening.num("market_days")) and tl.crises_at(lv, sid).is_empty():
-			out.append({"id": "horses:%s:%d" % [sid, TownLife.today(lv) + left], "kind": "horses", "args": {"village": t2.rec["name"], "dir": _dir(c, t2.rec["pos"]), "when": _when(left)},
+			out.append({"id": "market:%s:%d" % [sid, TownLife.today(lv) + left], "kind": "market", "args": {"village": t2.rec["name"], "dir": _dir(c, t2.rec["pos"]), "when": _when(left)},
 				"place": String(t2.rec["name"]), "pos": t2.rec.get("arrival", t2.rec["pos"])})
 			break
 	out.append({"id": "place", "kind": "place", "args": {}, "place": "", "pos": Vector2.INF})
@@ -686,29 +718,48 @@ func _song(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Town, si
 		"\n".join(PackedStringArray((pick["lines"] as Array).map(func(l: Variant) -> String: return VoiceWords.fill(String(l), names))))]
 
 
-## Something the Chronicle has of this very place, older than a season, no secret; what was heaviest is told most.
+## Something the Chronicle has of this very place, older than a season, no secret; what was heaviest is told most. Where nothing ever
+## happened, of the nearest place where something did, and he says so.
 func _tale(lv: Node, tw: SettlementCrowd.Town, teller: Dictionary, night: int) -> String:
 	var ch: Variant = (lv.get(&"session") as Object).get(&"chronicle")
-	var sid := int(tw.rec.get("settlement_id", 0))
-	var rows: Array = []
+	var by := {}                      # settlement -> [[importance, days, event, text]]
 	if ch is Object and ch != null and (ch as Object).has_method(&"events_since"):
 		var now := int((ch as Object).call(&"get_tick"))
-		var kinds := TavernEvening.list("tale_events")
+		var kinds := {}
+		for k: Variant in TavernEvening.list("tale_events"):
+			kinds[PeopleEnums.EVENT_KINDS.find(StringName(String(k)))] = true
 		for ev: Dictionary in (ch as Object).call(&"events_since", maxi(0, int((ch as Object).call(&"event_count")) - int(TavernEvening.num("tale_back"))), 0.0, false):
 			@warning_ignore("integer_division")
 			var days := (now - int(ev.get("tick", 0))) / 1440
-			if int(ev.get("place", 0)) == sid and not bool(ev.get("secret", false)) and days > 90 and String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0)))) in kinds:
-				rows.append([float(ev.get("importance", 0.0)), days, int(ev.get("id", 0)), ValleyWarCampaign._sentence(DirectiveDesk._body(String(ev.get("text", "")), int(ev.get("tick", 0))))])
-	if rows.is_empty():
+			if kinds.has(int(ev.get("kind", 0))) and int(ev.get("place", 0)) != 0 and not bool(ev.get("secret", false)) and days > 90:
+				(by.get_or_add(int(ev["place"]), []) as Array).append([float(ev.get("importance", 0.0)), days, int(ev.get("id", 0)), String(ev.get("text", "")), int(ev.get("tick", 0))])
+	var own := int(tw.rec.get("settlement_id", 0))
+	var at := own if by.has(own) else 0
+	var where := ""
+	if at == 0:
+		var near: Array = SettlementTalk.crowd_of(lv).towns.filter(func(t: SettlementCrowd.Town) -> bool: return by.has(int(t.rec.get("settlement_id", 0))))
+		near.sort_custom(func(a: SettlementCrowd.Town, b: SettlementCrowd.Town) -> bool: return (a.rec["pos"] as Vector2).distance_squared_to(tw.rec["pos"]) < (b.rec["pos"] as Vector2).distance_squared_to(tw.rec["pos"]))
+		var home := AwayTown.home_of(lv)
+		if not near.is_empty():
+			at = int((near[0] as SettlementCrowd.Town).rec["settlement_id"])
+			where = String((near[0] as SettlementCrowd.Town).rec["name"])
+		elif by.has(home):
+			at = home
+			for t2: Dictionary in (ch as Object).call(&"get_settlements"):
+				if int(t2.get("id", 0)) == home:
+					where = String(t2.get("name", ""))
+	if at == 0 or (at != own and where == ""):
 		var none := TavernEvening.list("tale_none")
-		return VoiceWords.fill(String(none[0]), {"who": teller["name"]})
+		return VoiceWords.fill(String(none[posmod(night, none.size())]), {"who": teller["name"]})
+	var rows: Array = by[at]
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[2] > b[2]))
 	var r: Array = rows[posmod(night, mini(rows.size(), 12))]
 	@warning_ignore("integer_division")
 	var years := int(r[1]) / 360
 	var when: Dictionary = TavernEvening.doc()["tale_when"]
-	var said := TavernEvening.list("tale_said")
-	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": r[3], "when": VoiceWords.fill(String(when["season" if years < 1 else ("year" if years < 45 else "life")]), {"years": years})})
+	var said := TavernEvening.list("tale_said" if at == own else "tale_there")
+	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": ValleyWarCampaign._sentence(DirectiveDesk._body(String(r[3]), int(r[4]))), "village": where,
+		"when": VoiceWords.fill(String(when["season" if years < 1 else ("year" if years < 45 else "life")]), {"years": years})})
 
 
 # ------------------------------------------------------------------ the dice
@@ -791,4 +842,4 @@ func _dice_page(tl: TownLife, lv: Node, biz: Dictionary, g: Dictionary, rec: Dic
 			choices.append(_choice("hold", TavernEvening.word("hold", {"sum": had}), TavernEvening.word("hold_hint")))
 	last_said = "\n".join(lines)
 	tl.open_part_page(lv, biz, PART, {"title": TavernEvening.word("dice_title"), "subtitle": TavernEvening.word("dice_sub", {"n": (g["seats"] as Array).size(), "pot": stake * (g["seats"] as Array).size(), "money": _money()}),
-		"body": last_said, "facts": [{"k": TavernEvening.word("fact_purse"), "v": "%d %s" % [TownLife.money_of(lv.get(&"session"), TownLife._slot(lv)), _money()]}], "choices": choices, "show_hints": true})
+		"body": last_said, "facts": [{"k": TavernEvening.word("fact_money"), "v": "%d %s" % [TownLife.money_of(lv.get(&"session"), TownLife._slot(lv)), _money()]}], "choices": choices, "show_hints": true})
