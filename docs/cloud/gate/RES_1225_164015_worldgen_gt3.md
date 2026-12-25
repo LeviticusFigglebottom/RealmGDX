@@ -1,7 +1,7 @@
-# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:34 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:40 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_country_kept, test_dg_hold_e2e.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_dg_hold_e2e.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows); valley_mounts only the tick cost.**
 
@@ -34,10 +34,11 @@
            held: 1 squares at (-50, 134), 8.35 m over the water: [(-50, 134)]
     HORSE_COMES_BACK: FAIL 2
 
-7 pass, 6 not; SCRIPT ERROR lines 0; leaks at exit: test_dg_hold_e2e, test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts, test_whistle_town
+7 pass, 7 not; SCRIPT ERROR lines 0; leaks at exit: test_country_kept, test_dg_hold_e2e, test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts, test_whistle_town
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_country_kept | **red** | 674 | 4.7 | 1 |
 | test_dg_hold_e2e | **red** | 278 | 4.8 | 2 |
 | test_every_script_loads | PASS | 166 | 3.1 | 2 |
 | test_home_land | PASS | 763 | 4.9 | 1 |
@@ -51,6 +52,25 @@
 | test_valley_mounts | **red** | 306 | 4.8 | 1 |
 | test_we_water_unit | **red** | 175 | 3.8 | 2 |
 | test_whistle_town | **red** | 875 | 4.6 | 1 |
+
+test_country_kept:
+```
+FAIL seed 1, opened: all 278 things of the country he knows are where they were, 5 are new [{ "nest": 2, "place": 14, "site": 21 }, { "nest:country_boar_acorns": ["gone", [801.34, 53.81, 445.36]], "nest:country_moor_hound_tor": ["gone", [-930.41, 57.7, 296.0]], "place:wc:charcoal_burners_clearing:-736_89": [[-735.89, 24.82, 89.33, "charcoal_burners_clearing", 0.0, "road"], [-735.89, 24.85, 89.33, 
+FAIL seed 1, opened: 10 old places and dens have got a body, 8 stay as they were; wrong: ["country_sounder_thicket"]
+FAIL seed 1, saved by today's game and opened again: all 278 things of the country he knows are where they were, 5 are new [{ "nest": 2, "place": 14, "site": 21 }, { "nest:country_boar_acorns": ["gone", [801.34, 53.81, 445.36]], "nest:country_moor_hound_tor": ["gone", [-930.41, 57.7, 296.0]], "place:wc:charcoal_burners_clearing:-736_89": [[-735.89, 24.82, 89.33, "charcoal_burners_clearing", 0.0, "
+FAIL seed 1, saved by today's game and opened again: 10 old places and dens have got a body, 8 stay as they were; wrong: ["country_sounder_thicket"]
+FAIL seed 2, opened: all 247 things of the country he knows are where they were, 12 are new [{ "nest": 2, "place": 16, "site": 19 }, { "nest:country_pack_earths": [[32.25, 27.33, -428.2], [32.25, 27.37, -428.2]], "nest:country_silk_oak": [[-574.78, 34.8, -164.29], [-574.78, 34.87, -164.29]], "place:wc:giant_tree:-859_-113": [[-859.22, 51.37, -113.35, "giant_tree", 0.0, "page"], [-859.22, 51.44, -1
+FAIL seed 2, saved by today's game and opened again: all 247 things of the country he knows are where they were, 12 are new [{ "nest": 2, "place": 16, "site": 19 }, { "nest:country_pack_earths": [[32.25, 27.33, -428.2], [32.25, 27.37, -428.2]], "nest:country_silk_oak": [[-574.78, 34.8, -164.29], [-574.78, 34.87, -164.29]], "place:wc:giant_tree:-859_-113": [[-859.22, 51.37, -113.35, "giant_tree", 0
+FAIL seed 3, opened: all 395 things of the country he knows are where they were, 9 are new [{ "nest": 1, "place": 16, "site": 3 }, { "nest:country_pack_earths": [[374.12, 13.05, -23.49], [374.12, 13.11, -23.49]], "place:wc:hanging_tree:-551_-90": [[-550.57, 30.09, -90.11, "hanging_tree", 0.0, "road"], [-550.57, 30.15, -90.11, "hanging_tree", 0.0, "road"]], "place:wc:hermit_cottage:-865_-236": [[-8
+FAIL seed 3, saved by today's game and opened again: all 395 things of the country he knows are where they were, 9 are new [{ "nest": 1, "place": 16, "site": 3 }, { "nest:country_pack_earths": [[374.12, 13.05, -23.49], [374.12, 13.11, -23.49]], "place:wc:hanging_tree:-551_-90": [[-550.57, 30.09, -90.11, "hanging_tree", 0.0, "road"], [-550.57, 30.15, -90.11, "hanging_tree", 0.0, "road"]], "place:wc
+FAIL travelled, seed 1, opened: all 278 things of the country he knows are where they were, 5 are new [{ "nest": 2, "place": 14, "site": 21 }, { "nest:country_boar_acorns": ["gone", [801.34, 53.81, 445.36]], "nest:country_moor_hound_tor": ["gone", [-930.41, 57.7, 296.0]], "place:wc:charcoal_burners_clearing:-736_89": [[-735.89, 24.82, 89.33, "charcoal_burners_clearing", 0.0, "road"], [-735.89, 24.
+FAIL travelled, seed 1, saved by today's game and opened again: all 278 things of the country he knows are where they were, 5 are new [{ "nest": 2, "place": 14, "site": 21 }, { "nest:country_boar_acorns": ["gone", [801.34, 53.81, 445.36]], "nest:country_moor_hound_tor": ["gone", [-930.41, 57.7, 296.0]], "place:wc:charcoal_burners_clearing:-736_89": [[-735.89, 24.82, 89.33, "charcoal_burners_cleari
+FAIL travelled, seed 2, opened: all 247 things of the country he knows are where they were, 12 are new [{ "nest": 2, "place": 16, "site": 19 }, { "nest:country_pack_earths": [[32.25, 27.33, -428.2], [32.25, 27.37, -428.2]], "nest:country_silk_oak": [[-574.78, 34.8, -164.29], [-574.78, 34.87, -164.29]], "place:wc:giant_tree:-859_-113": [[-859.22, 51.37, -113.35, "giant_tree", 0.0, "page"], [-859.22
+FAIL travelled, seed 2, saved by today's game and opened again: all 247 things of the country he knows are where they were, 12 are new [{ "nest": 2, "place": 16, "site": 19 }, { "nest:country_pack_earths": [[32.25, 27.33, -428.2], [32.25, 27.37, -428.2]], "nest:country_silk_oak": [[-574.78, 34.8, -164.29], [-574.78, 34.87, -164.29]], "place:wc:giant_tree:-859_-113": [[-859.22, 51.37, -113.35, "gia
+FAIL travelled, seed 3, opened: all 395 things of the country he knows are where they were, 9 are new [{ "nest": 1, "place": 16, "site": 3 }, { "nest:country_pack_earths": [[374.12, 13.05, -23.49], [374.12, 13.11, -23.49]], "place:wc:hanging_tree:-551_-90": [[-550.57, 30.09, -90.11, "hanging_tree", 0.0, "road"], [-550.57, 30.15, -90.11, "hanging_tree", 0.0, "road"]], "place:wc:hermit_cottage:-865_
+FAIL travelled, seed 3, saved by today's game and opened again: all 395 things of the country he knows are where they were, 9 are new [{ "nest": 1, "place": 16, "site": 3 }, { "nest:country_pack_earths": [[374.12, 13.05, -23.49], [374.12, 13.11, -23.49]], "place:wc:hanging_tree:-551_-90": [[-550.57, 30.09, -90.11, "hanging_tree", 0.0, "road"], [-550.57, 30.15, -90.11, "hanging_tree", 0.0, "road"]]
+COUNTRY_KEPT: FAIL 14
+```
 
 test_dg_hold_e2e:
 ```
