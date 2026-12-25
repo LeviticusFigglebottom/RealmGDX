@@ -73,7 +73,7 @@ static func things(lv: Node) -> Array:
 	var kit := TownSights.kit_row(String(rec.get("kit", "")))
 	var out: Array = []
 	for r: Dictionary in (kit.get("things", []) as Array) + (kit.get("people", []) as Array):
-		if r.has("prompt") and (not r.has("hours") or _in_hours(lv, r["hours"])):
+		if r.has("prompt") and TownSights.stands(_session(lv), r) and (not r.has("hours") or _in_hours(lv, r["hours"])):
 			out.append({"id": String(r["id"]), "pos": Vector3(float(r["at"][0]), 0.0, float(r["at"][1])), "reach": float(r.get("reach", REACH_M)), "row": r})
 	return out
 
@@ -88,7 +88,8 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 		return
 	var kit := TownSights.kit_row(String(rec["kit"]))
 	var w: Object = lv.get(&"world")
-	var sig := "%s|%s" % [rec["kit"], w.get_instance_id() if w != null and is_instance_valid(w) else 0]
+	var there: Array = kit.get("things", []).filter(func(r: Dictionary) -> bool: return TownSights.stands(_session(lv), r))
+	var sig := "%s|%s|%d" % [rec["kit"], w.get_instance_id() if w != null and is_instance_valid(w) else 0, there.size()]
 	if sig != _sig or _bodies == null or not is_instance_valid(_bodies):
 		_sig = sig
 		fire = null
@@ -97,7 +98,7 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 		if kit.is_empty():
 			return
 		_bodies = StandIns.make(lv, "TownSights")
-		for r: Dictionary in kit.get("things", []):
+		for r: Dictionary in there:
 			var at := StandIns.low_ground(w, Vector3(float(r["at"][0]), 0.0, float(r["at"][1])), float(r.get("half", 0.5)))
 			var n := _bodies.prop(_model(r["model"]), at, deg_to_rad(float(r["at"][2])), true, float(r.get("scale", 1.0)))
 			if n != null and bool(r.get("fire", false)):
@@ -214,6 +215,10 @@ func card_spec(lv: Node) -> Dictionary:
 		return out.merged({"body": _after, "choices": [leave]})
 	var more := TownSights.again(rec, r, TownSights.today(s))          # who comes back is known here
 	var body := TownSights.say(r.get("body", []) if more.is_empty() else more, args)
+	var end := TownSights.ended(s, r)                                  # how the town's own story ended is to be seen here
+	var left := TownSights.say(((r.get("story", {}) as Dictionary).get("said", {}) as Dictionary).get(end, []), args) if end != "" else ""
+	if left != "":
+		body = left + " " + body
 	var ch: Array = []
 	if bool(r.get("custom", false)):
 		var c := TownSights.custom(rec)

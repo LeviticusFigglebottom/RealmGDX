@@ -121,6 +121,18 @@ static func about(n: int) -> String:
 	return word("some").replace("{n}", String(tens[k]))
 
 
+## How the town's own story `row` answers to ended ("" while it has not): the story engine's shared mark.
+static func ended(session: Object, row: Dictionary) -> String:
+	var st: Dictionary = row.get("story", {})
+	var e := StoryEngine.of(session) if not st.is_empty() and session != null and session.get(&"game_session") != null else null
+	return String(e.marks.get(String(st["line"]) + ".ending", "")) if e != null else ""
+
+
+## Is it still there? A thing the story used up goes with its end.
+static func stands(session: Object, row: Dictionary) -> bool:
+	return not bool((row.get("story", {}) as Dictionary).get("gone", false)) or ended(session, row) == ""
+
+
 static func number(n: int) -> String:
 	return String(TownWorld.NUMBERS[n]) if n >= 1 and n < TownWorld.NUMBERS.size() - 1 else str(n)
 

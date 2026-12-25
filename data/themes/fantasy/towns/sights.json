@@ -325,7 +325,33 @@
      ],
      "custom": true,
      "scale": 1.2,
-     "half": 0.6
+     "half": 0.6,
+     "story": {
+      "line": "beams",
+      "said": {
+       "house": [
+        "The newest notch has a very small one beside it. They were cut the same morning."
+       ],
+       "both": [
+        "Round the foot there are twenty kinds of thumb-mark, in tar. That was the day of the wall and the roof."
+       ],
+       "wall": [
+        "Somebody has begun a notch for the family by the back lane, and stopped, and cut it deeper on another day."
+       ],
+       "stood": [
+        "A list is nailed under the sailcloth, names in pairs, two for each night until the spring."
+       ],
+       "breached": [
+        "Under the sailcloth somebody has hung nine small bells, the kind that sheep wear."
+       ],
+       "debt": [
+        "A stick with eight notches leans on it. It isn't from here."
+       ],
+       "alone": [
+        "Under the sailcloth two words have been cut, rather deep: SAY SOMETHING."
+       ]
+      }
+     }
     },
     {
      "id": "stump",
@@ -364,6 +390,10 @@
        "Twelve beams, drying, with names chalked on the ends.",
        "The one without a name has a notch cut in it now. It is your notch. Nobody has said anything about it."
       ]
+     },
+     "story": {
+      "line": "beams",
+      "gone": true
      }
     }
    ],
@@ -794,7 +824,39 @@
      ],
      "scale": 1.8,
      "half": 1.6,
-     "reach": 3.4
+     "reach": 3.4,
+     "story": {
+      "line": "petition",
+      "said": {
+       "counted": [
+        "Under the plate a stone has been let in, with a crown, a year, and moss. FORTY, it says."
+       ],
+       "corrected": [
+        "In the margin of the plate somebody has scratched one small word with a nail: OFF. Nobody has polished it out."
+       ],
+       "carried": [
+        "All round the foot of it the paving is chipped, where forty loads were put down by people who could not see it for tiredness."
+       ],
+       "forged": [
+        "A sheet hangs over the plate, and nobody can say how it ends. The seal is good."
+       ],
+       "caught": [
+        "There is a nail in the plate where a sheet hung. It was a very clear sheet."
+       ],
+       "signed": [
+        "There is a clean square on the plate where a sheet hung. Nobody stands on this side of the column."
+       ],
+       "fled": [
+        "A paper is pasted on the foot: TAKEN ON ACCOUNT, NINE SACKS, TWO MULES, ONE BELL."
+       ],
+       "lost": [
+        "There is a nail in the plate where a sheet hung. Somebody has hung a hat on it."
+       ],
+       "alone": [
+        "The sheet is still nailed over the plate. One word is missing from it. You can see it from here, once you know."
+       ]
+      }
+     }
     },
     {
      "id": "box",

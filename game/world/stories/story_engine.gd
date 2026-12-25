@@ -199,7 +199,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
@@ -516,6 +516,10 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			errs.append("%s: ending %s has no town words, or one over 140 characters (what people say of it)" % [id, en])
 		for x: Variant in says:
 			check_text.call("ending %s town" % en, String(x))
+		for x: Variant in e.get("abroad", []):
+			if not (x is String) or String(x) == "" or String(x).length() > 180:
+				errs.append("%s: ending %s has an empty word for the other places, or one over 180 characters" % [id, en])
+			check_text.call("ending %s abroad" % en, String(x))
 		var mk: Dictionary = e.get("mark", {})
 		if not anc.has(String(mk.get("at", ""))) or not (mk.get("off") is Array) or (mk["off"] as Array).size() != 2 or String(mk.get("prop", "")) == "":
 			errs.append("%s: ending %s leaves no mark with a known at, an off and a prop (something to see)" % [id, en])
@@ -763,9 +767,25 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 			"guild_town":                   # a council or a free city, and many guilds (rules, never a preset's name)  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 				if int(snap.get("guilds", 2)) < 3 or not VillainRoll.trade_rule(StoryCast.realm_row(snap, ours)):  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 					return false
+			"vast_realm":                   # one realm holds half the towns or more, and no council or colony (TownWorld's `vast`)
+				if _rule_of(snap, ours) != "vast":
+					return false
+			"young_town":                   # nobody over them, or a colony far from one
+				if not _rule_of(snap, ours) in ["none", "colony"]:
+					return false
 			_:
 				return false
 	return true
+
+
+## What kind of rule the walked town stands under (TownWorld.facts `rule`), from the snapshot's realms.
+static func _rule_of(snap: Dictionary, ours: int) -> String:
+	var all := (snap.get("realms", []) as Array).filter(func(r: Variant) -> bool:
+		return r is Dictionary and bool((r as Dictionary).get("alive", true)) and int((r as Dictionary).get("settlements", 0)) > 0)
+	var held := 0
+	for r: Dictionary in all:
+		held += int(r["settlements"])
+	return String(TownWorld.facts(all.size(), StoryCast.realm_row(snap, ours), held, {}, all)["rule"])
 
 
 # ------------------------------------------------------------------ the day
@@ -1006,6 +1026,23 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 			newest = ended
 			break
 	return best if not best.is_empty() else _hook_line(s, snap, speaker)
+
+
+## What the other places of the country have heard of a line that ended in his town ("abroad"): from the day after, for TALK_DAYS,
+## said once in each place, by the first he speaks with there. "" when there is nothing; the engine keeps where it was said.
+func abroad_line(s: int, place: String) -> String:
+	for lid: String in runs(s).keys():
+		var run: Dictionary = runs(s)[lid]
+		var since := day - int(run.get("ended", day))
+		var says: Array = ((line(lid).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {}) as Dictionary).get("abroad", [])
+		if String(run.get("state", "")) != "done" or since < 1 or since > TALK_DAYS or says.is_empty():
+			continue
+		var told: Array = run.get("abroad", [])
+		if place in told:
+			continue
+		run["abroad"] = told + [place]
+		return fmt(s, run, String(says[told.size() % says.size()]))
+	return ""
 
 
 ## Before he has met the one who asks for him, people of the town talk of the trouble itself ("hook": "town"): so a line comes to

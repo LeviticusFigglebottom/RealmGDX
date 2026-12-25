@@ -135,6 +135,9 @@
     },
     "south_road": {
       "name": "the south trail"
+    },
+    "timber": {
+      "name": "the wood by the south trail"
     }
   },
   "site_names": {
