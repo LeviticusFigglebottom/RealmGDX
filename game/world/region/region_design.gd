@@ -754,8 +754,9 @@ func river_fall(x: float, z: float, w: float) -> float:
 	var inside := HALF_B - maxf(absf(x), absf(z))
 	if inside > 0.0:
 		var at := _reach_station(x, z)
-		if at < 0:
-			return w
+		if at < 0:                             # at the reach's foot and past it Belorgard's own level, to the last corner of its sheet
+			var foot: bool = not bel_reach.is_empty() and not (bel_reach["least"] as PackedFloat64Array).is_empty() and z >= VoxelOverworld.UPPER_FOOT_Z and absf(w - VoxelOverworld.UPPER_WATER_Y) < 0.5
+			return VoxelOverworld.UPPER_WATER_Y if foot else w
 		# Between the two stations it lies between. At the border it is the open country's level, wherever the course is crossed.
 		var sx: PackedFloat64Array = bel_reach["x"]
 		var sz: PackedFloat64Array = bel_reach["z"]

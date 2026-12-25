@@ -180,6 +180,12 @@ func _run() -> void:
 				bank += 1 if minf(one[k][1], two[k][1]) < 0.8 else 0
 		_ok("J", both > 12 and worst < 0.002, "%s: %d corners of both sheets, at most %.4f m apart (%d and %d on one side only)" % [name, both, worst, one.size() - both, two.size() - both])
 		_ok("J", mid > 5 and bank == 0 and broken < 0.12, "%s: %d corners in midstream, %d of them a bank to one side; broken water differs by at most %.2f" % [name, mid, bank, broken])
+	# Where the country's river hands over to Belorgard's own water above the falls: one line, one height, the whole way across.
+	var foot := _seam([reach], 1, VoxelOverworld.UPPER_FOOT_Z, Vector2(ValleyLandscapeBuilder.WATERFALL_CENTER.x, VoxelOverworld.UPPER_FOOT_Z))
+	var gap := 0.0
+	for k: int in foot:
+		gap = maxf(gap, absf(float(foot[k][0]) - VoxelOverworld.UPPER_WATER_Y))
+	_ok("J", bel.land_rev < VoxelTerrainField.SPRAY_REV or (foot.size() > 12 and gap < 0.002), "above the falls: %d corners at the level of Belorgard's own water there, at most %.4f m off" % [foot.size(), gap])
 	# The whole of the pages that were built.
 	var all: Array = [reach]
 	var cells := [0, 0, 0, 0, 0.0]          # corners asked, off, dry strips, off by the cells' own level, worst
