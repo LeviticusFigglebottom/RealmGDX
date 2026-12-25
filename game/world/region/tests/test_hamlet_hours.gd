@@ -10,6 +10,7 @@ extends SceneTree
 ##   HH6  by day, in every hour from six to six, somebody of the place is about out of doors at some work of his, also where there is no field
 ##   HH7  on a working day somebody walks to the next place and back, for a reason he can say, and is missed at home and met there
 ##   HH9  where the place has a bench, the old sit on it before noon, two to a bench and nobody in another's lap (planted: "standing")
+##   HH10 a day laid out twice before anybody is looked at again: each of them still knows which of his places he is at
 ##   HH8  whoever comes into view while he walks stands where the clock has him, not somewhere behind (planted: "twice")
 ##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [plant=still]
 ## Planted: VillageDay.planted "still" (the village's day without its beasts, its trade's hands, its rest and its walkers): HH3 to HH7 red.
@@ -17,7 +18,7 @@ extends SceneTree
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 const DAYS := {
 	"plain": {}, "rest": {"rest": true}, "market": {"market": true}, "feast": {"feast": true}, "winter": {"season": 3}, "rain": {}, "snow": {}, "storm": {}}
-const SKY := {"rain": &"pour", "snow": &"wet",      # as WeWeatherLife.asks says them
+const SKY := {"rain": &"pour", "snow": &"wet",      # as WeWeatherLife.crowd_asks says them
 	 "storm": &"hard"}
 const FROM := 5
 const UNTIL := 18
@@ -73,7 +74,7 @@ func _run() -> void:
 	VillageDay.planted = String(args.get("plant", ""))
 	SettlementCrowd.planted = String(args.get("plant", ""))
 	var bad := {}
-	for k in range(1, 10):
+	for k in range(1, 11):
 		bad[k] = PackedStringArray()
 	var places := 0
 	for sv: int in Array(String(args.get("seeds", "1,2,3")).split(",")).map(func(x: String) -> int: return int(x)):
@@ -106,6 +107,7 @@ func _run() -> void:
 	_ok(bad[7].is_empty(), "HH7 somebody walks to the next place and back, for a reason", bad[7])
 	_ok(bad[8].is_empty(), "HH8 whoever comes into view on his way is where the clock has him", bad[8])
 	_ok(bad[9].is_empty(), "HH9 a bench has people on it before noon", bad[9])
+	_ok(bad[10].is_empty(), "HH10 a day laid out twice in a row leaves everybody at a place of his", bad[10])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -163,6 +165,17 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 	var gathered := sc.roster_at(11 * 60.0 + 30.0).filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["centre", "rite"]).size()
 	if gathered * 3 < own.size():
 		bad[4].append("%s: %d of %d together at half past eleven" % [who, gathered, own.size()])
+	# ---- a short day after a long one, for somebody at the last of his places
+	_give(tw, "plain")
+	clock.set_minute(17 * 60.0 + 40.0)
+	sc.roster_at(17 * 60.0 + 40.0)
+	for a0: SettlementCrowd.Agent in tw.agents:
+		a0.entry = a0.spots.size() - 1
+	_give(tw, "storm")
+	for a0: SettlementCrowd.Agent in tw.agents:
+		sc._lay_day(a0, 3 * 60.0, false)
+		if a0.entry >= a0.spots.size() or a0.entry != a0.hours[3]:
+			bad[10].append("%s: %s at %d of %d" % [who, a0.name, a0.entry, a0.spots.size()])
 	# ---- the benches
 	var benches: Array = (tw.rec["centre_pieces"] as Array).filter(func(p: Dictionary) -> bool: return String(p["type"]) == SettlementCrowd.BENCH)
 	if not benches.is_empty():

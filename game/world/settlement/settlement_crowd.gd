@@ -608,6 +608,7 @@ func _lay_day(a: Agent, minute: float, lived: bool) -> void:
 	if not lived:
 		a.synced = false                       # put there, not walked there
 		a.walk = null
+		a.entry = a.hours[int(fposmod(minute, 1440.0) / 60.0)]      # of the new places: the day may turn again before he is looked at
 		return
 	var due := a.hours[int(fposmod(minute, 1440.0) / 60.0)]
 	if String((a.spots[due] as Dictionary)["anchor"]) == String(was["anchor"]) and ((a.spots[due]["pt"] as Vector2).distance_to(was["pt"]) < 0.05 or (bool(a.spots[due]["indoors"]) and bool(was["indoors"]))):
