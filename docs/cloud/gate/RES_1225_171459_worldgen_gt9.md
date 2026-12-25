@@ -1,6 +1,6 @@
-# Result 1225_171459_worldgen_gt9 (part, 1 to come, by GT9)
+# Result 1225_171459_worldgen_gt9 (complete, by GT9)
 - branch: claude/prod-worldgen-shapes-ten @ 455075e3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 7 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 18:25 UTC: test_quarter_edge_places, test_settlement_dress.** What is not named here is free.
 
@@ -21,6 +21,7 @@ test_settlement_audit and test_settlement_city not begun here, free again (19:05
 | test_settlement_planner | 455075e3 | **FAIL** rc=1 | 321 | 3.2 | 0 |
 | test_region_plan | 455075e3 | **FAIL** rc=1 | 68 | 3.2 | 0 |
 | test_hamlets_whole | 455075e3 | **FAIL** rc=1 | 112 | 3.2 | 0 |
+| test_quarter_edge_places | 455075e3 | **FAIL** rc=1 | 353 | 3.3 | 0 |
 | test_settlement_dress | 455075e3 | pass | 100 | 3.2 | 0 |
 
 test_quarters -- seeds=1,2,3,4,5,6,8 @ 455075e3, lines asked for:
@@ -82,4 +83,11 @@ SUMMARY 22/23
 ```
 FAIL the audit finds no fault in any of them ["1 temperate hamlet_1: hamlet_1 square: 1 scraps of grass on its green, the greatest 2 m2", "1 temperate hamlet_2: hamlet_2 square: 2 scraps of grass on its green, the greatest 3 m2", "1 frozen hamlet_1: hamlet_1 square: 1 scraps of grass on its green, the greatest 2 m2", "1 frozen hamlet_2: hamlet_2 square: 1 scraps of grass on its green, the greatest 4 m2", "1 hot hamlet_2: hamlet_2 square: 1 scraps of grass on its green, the greatest 4 m2", "1 hot hamlet_3: hamlet_3 square: 1 scraps of grass on its green, the greatest 2 m2", "4 frozen hamlet_1: 
 SUMMARY 1 FAILED
+```
+
+**test_quarter_edge_places** @ 455075e3 (rc=1, 353 s)
+```
+FAIL QP1 30 quarters, 23 with a line, 3734 m of it, 60 ways in, 21 open on a side; 22 faults: seed 3 settlement_hamlet_2: q0: street 0 crosses its edge at (-222.5, -537.4) and is no way in; seed 3 q0: nobody comes from its middle to the way in at (-188.0, -533.1); seed 3 q0: open at (259.7, -604.3); seed 5 q0: nobody comes from its middle to the way in at (-117.2, -620.4); seed 5 q0: nobody comes from its middle to the way in at (-112.1, -604.3); seed 5 q0: nobody comes from its middle to the way in at (520.1, -448.6); seed 5 q0: nobody comes from its middle to the way in at (531.5, -459.0); s
+FAIL QP3 8 breaches of the dressing's rule: seed 3 settlement_hamlet_3: the plot of settlement_hamlet_3_b2 is bare (0 pieces); seed 4 settlement_hamlet_1: the plot of settlement_hamlet_1_b1 is bare (0 pieces); seed 4 settlement_hamlet_2: the plot of settlement_hamlet_2_b4 is bare (0 pieces); seed 4 settlement_hamlet_2: the plot of settlement_hamlet_2_b5 is bare (0 pieces); seed 7 settlement_hamlet_3: the plot of settlement_hamlet_3_b3 is bare (0 pieces); seed 8 settlement_hamlet_3: the plot of settlement_hamlet_3_b3 is bare (0 pieces); seed 8 settlement_hamlet_3: the plot of settlement_hamlet_
+SUMMARY test_quarter_edge_places: 2 failed
 ```
