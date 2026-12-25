@@ -85,6 +85,8 @@ static func problem(row: Variant, col: Dictionary, rel: String, doc: Variant, sp
 
 ## "" when the row is of a kind there is and says what that kind needs, else the reason.
 static func _choice(row: Variant, ch: Dictionary) -> String:
+	if row is Dictionary and ch.has("unless") and (row as Dictionary).has(ch["unless"]):      # it is ended in another way (an errand with two `ways`)
+		return ""
 	var parts := String(ch["field"]).split(".")
 	var at: Variant = row
 	for i in parts.size() - 1:

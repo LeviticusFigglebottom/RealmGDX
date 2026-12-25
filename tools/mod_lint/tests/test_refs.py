@@ -130,6 +130,15 @@ def goal(tmp_path, pid, g):
     return lint(pack(tmp_path, {"quests/errands.json": row}, pid))
 
 
+def test_an_errand_with_two_ways_needs_no_goal(tmp_path):
+    row = errand()
+    row["errands"][0].update(goal={}, ways=[{"id": "a"}, {"id": "b"}])
+    code, text = lint(pack(tmp_path, {"quests/errands.json": row}, "ways"))
+    assert code == 0, text
+    code, text = goal(tmp_path, "none", {})
+    assert code == 1 and "needs \"good\" (goal)" in text, text
+
+
 def test_the_four_kinds_of_errand_and_no_other(tmp_path):
     for pid, g in (("word", {"kind": "word", "to": "orin_forge", "say": "Aye."}), ("look", {"kind": "look", "place": "standing_stones"}),
                    ("clear", {"kind": "clear", "den": "alder_boar_wallow"}), ("bring", {"kind": "bring", "good": "timber", "count": 1})):

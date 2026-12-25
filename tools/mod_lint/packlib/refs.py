@@ -75,6 +75,8 @@ def problem(row, col: dict, rel: str, doc, spec, load, memo: dict) -> str:
 
 def choice(row, ch: dict) -> str:
     """'' when the row is of a kind there is and says what that kind needs, else the reason."""
+    if isinstance(row, dict) and ch.get("unless") in row:      # it is ended in another way (an errand with two `ways`)
+        return ""
     *way, last = ch["field"].split(".")
     at = row
     for part in way:
