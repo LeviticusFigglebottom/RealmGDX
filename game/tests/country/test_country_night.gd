@@ -23,8 +23,8 @@ func _initialize() -> void:
 
 ## Presses the bed on the open card of `b`: {ok, text, price}.
 func _bed(b: Dictionary) -> Dictionary:
-	if String(b["kind"]) in ["inn", "slum_lodging"]:                # its beds stand among what it sells
-		await c.D.click("buy")
+	if String(b["kind"]) in ["inn", "slum_lodging"]:                # its beds have a row of their own
+		await c.D.click("beds")
 		for id: String in c.D.card_ids():
 			if id.begins_with("buy:") and (TownModel.row_of(b, id.substr(4)).get("use", {}) as Dictionary).has("sleep"):
 				var r := _state(id)

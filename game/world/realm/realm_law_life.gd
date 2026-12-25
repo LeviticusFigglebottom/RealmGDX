@@ -29,13 +29,6 @@ var last_line := ""            # tests: the last thing said here
 var stops: Array = []          # tests: {tick, guard, again} each stop of the watch
 
 
-## What the first person he speaks with says of a law that has changed (RealmLawBook.tell), "" when there is nothing new.
-static func told(lv: Node, slot: int, sid: int, job: String, who: int) -> String:
-	var s: Variant = lv.get(&"session") if lv != null and is_instance_valid(lv) else null
-	var b := RealmLawBook.of(s as Object) if s is Object else null
-	return b.tell(slot, sid, job, who) if b != null and sid != 0 else ""
-
-
 static func of(lv: Node) -> RealmLawLife:
 	var vl := ValleyLife.of(lv)
 	return vl.provider(NAME) as RealmLawLife if vl != null else null

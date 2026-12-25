@@ -1,7 +1,7 @@
 {
  "format": "realm-settlement-voices",
  "schema_version": 1,
- "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it. remember: what somebody says first to a player they have had to do with (TownMemory): kind; least, most: how many times; days: how long ago; tokens {what}, {n}, {ago}, {place}, {mate}. greet: how they say good day when the usual greeting has been heard in this place today.",
+ "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it. pride_share: how much of a day's talk may be of what the town is proud of, or of a neighbour's pride (towns/prides.json `say`, `near`), each line to him once. remember: what somebody says first to a player they have had to do with (TownMemory): kind; least, most: how many times; days: how long ago; tokens {what}, {n}, {ago}, {place}, {mate}. greet: how they say good day when the usual greeting has been heard in this place today. robbed: answered says whether he has paid or sat for it. loss: a theft nobody was named for, {what} the shop or stall. afar, road: a theft in another town, {what} its name. sore: over the counter from one he robbed and never made it good to. night: whether the loss happened by night. unanswered: from one who saw a deed the watch has stopped asking about, and he never paid for.",
  "far": [
   [
    250,
@@ -1112,6 +1112,7 @@
   }
  ],
  "see_share": 0.4,
+ "pride_share": 0.25,
  "matter_share": 0.3,
  "past": {
   "doc": "The Chronicle's events (PeopleEnums.EVENT_KINDS) a place still speaks of, for so many years; the newest of each.",
@@ -1423,6 +1424,235 @@
    ],
    "who": [
     "child"
+   ]
+  },
+  {
+   "kind": "robbed",
+   "t": "You. My till was light after you, and it's light yet.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "answered": false
+  },
+  {
+   "kind": "robbed",
+   "t": "I saw your hand, {ago}. I see it now. Keep it where it is.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "answered": false
+  },
+  {
+   "kind": "robbed",
+   "t": "You never paid for that. I don't shout about it any more. I just count.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "answered": false,
+   "days": [
+    5,
+    400
+   ]
+  },
+  {
+   "kind": "robbed",
+   "t": "You've paid for it, they say. So we're square. Stand on the other side all the same.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "answered": true
+  },
+  {
+   "kind": "robbed",
+   "t": "The fine went to the town, not to me. But you stood for it, I'll give you that.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "answered": true
+  },
+  {
+   "kind": "robbed",
+   "t": "It's been {ago} and I still count my change when you're by.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    20,
+    400
+   ]
+  },
+  {
+   "kind": "loss",
+   "t": "Somebody was at {what} in the night. We're all looking at each other's hands.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    3
+   ],
+   "night": true
+  },
+  {
+   "kind": "loss",
+   "t": "Have you heard? {what_c}, cleaned out, and not a soul saw. I sleep with the bell now.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    3
+   ],
+   "night": true
+  },
+  {
+   "kind": "loss",
+   "t": "They never found who was at {what}. Everyone has a cousin they suspect.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    4,
+    14
+   ]
+  },
+  {
+   "kind": "loss",
+   "t": "That's {n} times this month. {what_c} was the last. If I ever catch that hand I'll nail a horseshoe to it.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    14
+   ],
+   "least": 3
+  },
+  {
+   "kind": "loss",
+   "t": "A thief came in the night! {mate} says it was only one, but I heard two.",
+   "who": [
+    "child"
+   ],
+   "days": [
+    0,
+    5
+   ],
+   "night": true
+  },
+  {
+   "kind": "afar",
+   "t": "They're looking for somebody in {what}. Quick hands, and gone before the cry was out.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "afar",
+   "t": "Mind your purse. There's been a theft in {what}, {ago}, and nobody has the thief.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "afar",
+   "t": "My cousin's stall in {what} was robbed. In broad day! You've come from there, haven't you?",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "road",
+   "t": "They're after a thief in {what}, did you hear? If you're going that way, keep your hands out of your pockets.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "kind": "road",
+   "t": "{what} is all shutters. A stall was robbed {ago}, and now nobody will let you look at a cheese.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "kind": "road",
+   "t": "I was asked my business twice in {what}. There's a thief about, they say. I said, there always is.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "kind": "loss",
+   "t": "Somebody had their fingers in {what}. In broad daylight, with half the place about, and nobody saw.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    4
+   ],
+   "night": false
+  },
+  {
+   "kind": "met",
+   "t": "It's you! I said it was you. {mate} owes me a button.",
+   "who": [
+    "child"
+   ],
+   "days": [
+    1,
+    400
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "You're back! Did you bring anything?",
+   "who": [
+    "child"
+   ],
+   "days": [
+    1,
+    400
+   ]
+  },
+  {
+   "kind": "met",
+   "t": "I remember you. You had the same boots. They were cleaner.",
+   "who": [
+    "child"
+   ],
+   "days": [
+    1,
+    400
    ]
   }
  ],
@@ -1799,5 +2029,15 @@
     "elder"
    ]
   }
+ ],
+ "sore": [
+  "I'll serve you. Hands on the counter, where I can see them.",
+  "Coin first today. You know why.",
+  "Take what you're buying and nothing else. I'm counting."
+ ],
+ "unanswered": [
+  "I saw what you did here. Nobody asks after it any more. I was there, though.",
+  "You got away with that, didn't you? I've said my piece to the watch. They've bigger fish.",
+  "Nobody ever paid for that. I think of it when I see you, that's all."
  ]
 }

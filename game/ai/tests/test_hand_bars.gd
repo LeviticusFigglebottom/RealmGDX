@@ -30,6 +30,35 @@ func _house(o: Vector2, key: String) -> void:
 	HandBars.set_shut(key + "d", true)
 
 
+## Four walk to the far side of the house together: [the most searches in one frame after the first, who came there, whether a grid was made and searched in one frame].
+func _band(turns: bool) -> Array[int]:
+	WalkRound.turns = turns
+	var at: Array[Vector3] = []
+	var who: Array[WalkRound] = []
+	for i in 4:
+		at.append(Vector3(1.0 + 0.6 * float(i), 0.0, -4.0))
+		who.append(WalkRound.new())
+	HandBars._find_clusters()[0]["grids"].clear()          # they come to walls nobody has walked round yet
+	var most := 0
+	var both := false
+	for f in 400:
+		WalkRound.own_frame = f
+		var before := int(HandBars.stats["ways"])
+		var grids := int(HandBars.stats["grids"])
+		for i in 4:
+			var goal := Vector3(1.0 + 0.6 * float(i), 0.0, 8.0)
+			at[i] = who[i].next(at[i], at[i].move_toward(goal, 0.05), 0.05, goal)
+		both = both or int(HandBars.stats["grids"]) > grids and int(HandBars.stats["ways"]) > before
+		if f > 0:
+			most = maxi(most, int(HandBars.stats["ways"]) - before)
+	WalkRound.turns = true
+	WalkRound.own_frame = -1
+	var there := 0
+	for p: Vector3 in at:
+		there += 1 if p.z > 7.5 else 0
+	return [most, there, 1 if both else 0]
+
+
 func _wrong(hands: bool) -> int:
 	var cl: Dictionary = HandBars._find_clusters()[0]
 	var g := HandBars._grid(cl, cl["r"], hands)
@@ -102,6 +131,10 @@ func _run() -> void:
 	OS.delay_msec(60)
 	w.step(0.1, 1.4)
 	_ok("a wall across a walk under way bends it, and the wall gone straightens it", round_it > straight + 1.0 and w.length < straight + 0.1, round_it <= straight + 0.1, "%.1f m, %.1f m, %.1f m" % [straight, round_it, w.length])
+	var some := _band(true)
+	var all := _band(false)
+	_ok("a band before a house takes turns to look for its way, and each of them gets there", int(some[0]) == 1 and some[1] == 4, int(all[0]) == 1, "%d searches in the dearest frame but the first, %d of 4 there; without turns %d" % [some[0], some[1], all[0]])
+	_ok("a grid made anew and a way looked for on it are two frames' work", int(some[2]) == 0, int(all[2]) == 0)
 	# two worlds: the one that is left goes late
 	_house(Vector2(40.0, 0.0), "b:")
 	HandBars.clear("a:")

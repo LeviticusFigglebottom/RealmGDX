@@ -754,6 +754,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if _book() != null:
 		_book().st(slot)["active"] = horse_id
 	_keep_says(slot, horse_id)
+	if slot == _slot():
+		_sync_prompt()
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -1312,6 +1314,9 @@ func _passing(slot: int) -> bool:
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
+	var a := _actor(slot)
+	if a != null and a.anim != null and a.anim.mount_active():
+		return ""                                # on his way up, or down
 	if riding.has(slot):
 		var by := _place_beside()
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
