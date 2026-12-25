@@ -500,6 +500,8 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var g: Dictionary = (m["goal"] as Array).back()
 		if g.has("if"):
 			errs.append("%s: the first step has no goal" % id)
+		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
+			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}
 		for e: String in ends:
 			var ed: Dictionary = ends[e]

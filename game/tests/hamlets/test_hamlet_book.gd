@@ -143,9 +143,12 @@ func _run() -> void:
 			wrong.append(t)
 			continue
 		var ends := _ends(run, wrong)
+		var led := _led(run.duplicate(true))
+		if led == "":
+			wrong.append("%s: whoever goes where the journal sends him never comes to an end by way of the neighbours" % run["matter"])
 		for e: String in ends:
 			_after_all(ends[e], b, wrong)
-	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later" % trades.size(), str(wrong))
+	_gate("HB4", wrong.is_empty(), "all %d matters: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
 	_left(all.values()[0])
 	_saved(all)
 	print("HAMLET BOOK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -166,6 +169,26 @@ func _ends(run: Dictionary, wrong: Array) -> Dictionary:
 	HamletBook.close(left, HamletBook.LEFT, 13)
 	got[HamletBook.LEFT] = left
 	return got
+
+
+## A player who only goes where the goal sends him, takes no coin and pays none, and ends nothing before he has heard the neighbours:
+## the end he comes to, "" when he goes round in a ring.
+func _led(run: Dictionary) -> String:
+	for _i in 16:
+		var g := HamletBook.goal(run)
+		var who := String(g["who"])
+		if who == HamletBook.TRACE:
+			for m: String in HamletBook.def(run)["trace"]["marks"]:
+				HamletBook.mark(run, m)
+		else:
+			HamletBook.ask(run, who)
+		var next_door: bool = (run["people"] as Dictionary).keys().any(func(r: String) -> bool: return int(run["people"][r]["far"]) == 1 and HamletBook.has(run, "met_" + r))
+		for w: Dictionary in HamletBook.ways(run, who):
+			if int(w["pay"]) == 0 and int(w["cost"]) == 0 and (String(w["end"]) == "" or next_door) and HamletBook.open(run):
+				HamletBook.take(run, who, String(w["id"]), 5)
+		if not HamletBook.open(run):
+			return String(run["end"])
+	return ""
 
 
 func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
@@ -232,6 +255,7 @@ func _planted(d: Dictionary, props: Array) -> void:
 				p.erase("in"),
 		"no end for doing nothing": func(m: Dictionary) -> void: (m["ends"] as Dictionary).erase("left"),
 		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
+		"no step next door": func(m: Dictionary) -> void: m["goal"] = (m["goal"] as Array).filter(func(r: Dictionary) -> bool: return String((m["people"].get(String(r["who"]), {}) as Dictionary).get("in", "")) != "other"),
 		"a mark nobody gives": func(m: Dictionary) -> void: (m["goal"][0] as Dictionary)["if"] = ["nobody_says"],
 		"a prop nobody made": func(m: Dictionary) -> void: (m["sight"][0] as Array)[0] = "no_such_thing",
 		"the village as it was": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["look"] = m["sight"],

@@ -641,6 +641,16 @@
    ],
    "goal": [
     {
+     "who": "finder",
+     "why": "a boat went down with him, and they blame {other} for the nets",
+     "if": [
+      "owned"
+     ],
+     "not": [
+      "boat"
+     ]
+    },
+    {
      "who": "fisher",
      "why": "{fisher} should know whose boat it was, and where it lies",
      "if": [
@@ -1474,6 +1484,16 @@
      ]
     },
     {
+     "who": "mason",
+     "why": "the wall that fell stood in {other}",
+     "if": [
+      "owned"
+     ],
+     "not": [
+      "hurt"
+     ]
+    },
+    {
      "who": "quarrier",
      "why": "{quarrier} knows what lies in the cut",
      "if": [
@@ -1875,6 +1895,16 @@
     }
    ],
    "goal": [
+    {
+     "who": "host",
+     "why": "they rob people on the road to {other} with such blades",
+     "if": [
+      "owned"
+     ],
+     "not": [
+      "blade"
+     ]
+    },
     {
      "who": "smith",
      "why": "{smith} has two blades still to make. Something must be settled",

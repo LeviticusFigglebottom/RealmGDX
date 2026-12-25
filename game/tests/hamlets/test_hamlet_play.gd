@@ -102,7 +102,7 @@ func _run() -> void:
 		else:
 			await _with(run, who)
 	run = p.runs()[hid]
-	var far_met: bool = (run["marks"] as Array).any(func(m: String) -> bool: return m.begins_with("met_") and int((run["people"].get(m.trim_prefix("met_"), {}) as Dictionary).get("far", 0)) == 1)
+	var far_met := _been_next_door(run)
 	_gate("HP4", went.has(HamletBook.TRACE) and went.size() >= 3 and far_met, "the goal led him to its people, outside, and into %s" % run["v"]["other"], "%s marks %s" % [str(went), str(run["marks"])])
 	var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, HamletBook.QUEST + hid)
 	var looks: Array = p.hamlets().things(p.v).filter(func(t: Dictionary) -> bool: return String(t["rec"]) == String(rec["id"]))
@@ -177,6 +177,9 @@ func _with(run: Dictionary, role: String) -> void:
 	print("  %s: %s" % [run["people"][role]["name"], await p.say(ValleyHamlets.ASK + hid)])
 	for _i in 3:
 		var mine: Array = p.rows().keys().filter(func(k: String) -> bool: return k.begins_with(ValleyHamlets.DO + hid) and not (p.rows()[k] as Button).text.contains("("))
+		if not _been_next_door(p.runs()[hid]):            # he hears the other village first, before he ends anything
+			var ends: Array = HamletBook.ways(p.runs()[hid], role).filter(func(w: Dictionary) -> bool: return String(w["end"]) != "").map(func(w: Dictionary) -> String: return "%s%s:%s" % [ValleyHamlets.DO, hid, w["id"]])
+			mine = mine.filter(func(k: String) -> bool: return not (k in ends))
 		if mine.is_empty():
 			break
 		print("  he says: %s" % (p.rows()[mine[0]] as Button).text)
@@ -184,6 +187,10 @@ func _with(run: Dictionary, role: String) -> void:
 		if not HamletBook.open(p.runs()[hid]):
 			break
 	await _leave()
+
+
+static func _been_next_door(run: Dictionary) -> bool:
+	return (run["people"] as Dictionary).keys().any(func(r: String) -> bool: return int(run["people"][r]["far"]) == 1 and HamletBook.has(run, "met_" + r))
 
 
 func _outside(run: Dictionary) -> void:
