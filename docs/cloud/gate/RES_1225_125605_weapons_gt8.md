@@ -1,4 +1,4 @@
-# Result 1225_125605_weapons_gt8 (final, 13:06 UTC, by GT8)
+# Result 1225_125605_weapons_gt8 (final, 13:07 UTC, by GT8)
 - branch: claude/prod-weapons-probe@43ad8a8d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -37,4 +37,158 @@
 ```
 
 **Taken by GT8, 12:58 UTC: test_cloak_falls.** What is not named here is not mine.
+
+All its lines (long ones cut at 300 characters):
+```
+  [PASS] CF0 ok   cloak: his near body is there, and the cloak on it
+  [PASS] CF1 ok   cloak, walk: the hem goes 40 mm in a frame at most (17 frames after he sets off), a foot 72
+  [PASS] CF2 ok   cloak, walk: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 186 and 326 mm out
+  [PASS] CF3 ok   cloak, walk: short of what is under it by 0.0 mm near by, by 32 mm at 12 m
+  [PASS] CF4 ok   cloak, walk planted: 81 mm in a frame, and 19 times back
+  [PASS] CF1 ok   cloak, trot: the hem goes 40 mm in a frame at most (23 frames after he sets off), a foot 142
+  [PASS] CF2 ok   cloak, trot: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 239 and 335 mm out
+  [PASS] CF3 ok   cloak, trot: short of what is under it by 0.0 mm near by, by 30 mm at 12 m
+  [PASS] CF4 ok   cloak, trot planted: 120 mm in a frame, and 22 times back
+  [PASS] CF1 ok   cloak, run: the hem goes 40 mm in a frame at most (19 frames after he sets off), a foot 157
+  [PASS] CF2 ok   cloak, run: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 200 and 237 mm out
+  [PASS] CF3 ok   cloak, run: short of what is under it by 0.0 mm near by, by 0 mm at 12 m
+  [PASS] CF4 ok   cloak, run planted: 113 mm in a frame, and 0 times back
+  [PASS] CF0 ok   mail+cloak: his near body is there, and the cloak on it
+  [PASS] CF1 ok   mail+cloak, walk: the hem goes 40 mm in a frame at most (17 frames after he sets off), a foot 72
+  [PASS] CF2 ok   mail+cloak, walk: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 186 and 325 mm out
+  [PASS] CF3 ok   mail+cloak, walk: short of what is under it by 0.0 mm near by, by 32 mm at 12 m
+  [PASS] CF4 ok   mail+cloak, walk planted: 82 mm in a frame, and 19 times back
+  [PASS] CF1 ok   mail+cloak, trot: the hem goes 40 mm in a frame at most (23 frames after he sets off), a foot 142
+  [PASS] CF2 ok   mail+cloak, trot: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 238 and 332 mm out
+  [PASS] CF3 ok   mail+cloak, trot: short of what is under it by 0.0 mm near by, by 28 mm at 12 m
+  [PASS] CF4 ok   mail+cloak, trot planted: 119 mm in a frame, and 22 times back
+  [PASS] CF1 ok   mail+cloak, run: the hem goes 40 mm in a frame at most (19 frames after he sets off), a foot 157
+  [PASS] CF2 ok   mail+cloak, run: it turns back by more than 100 mm 0 times in 4.0 s; it hangs between 200 and 237 mm out
+  [PASS] CF3 ok   mail+cloak, run: short of what is under it by 0.0 mm near by, by 0 mm at 12 m
+  [PASS] CF4 ok   mail+cloak, run planted: 113 mm in a frame, and 0 times back
+  [PASS] CF7 ok   still and strikes: the hem goes 40 mm in a frame at most (planted, it is where it has to be at once: 69)
+  [PASS] CF7 ok   walks and strikes: the hem goes 40 mm in a frame at most (planted, it is where it has to be at once: 75)
+  [PASS] CF7 ok   runs and strikes: the hem goes 40 mm in a frame at most (planted, it is where it has to be at once: 59)
+  [PASS] CF7 ok   planted, it is where it has to be at once: [69, 75, 59] mm in a frame, still, walking, running
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+   at: create (core/math/triangle_mesh.cpp:114)
+   GDScript backtrace (most recent call first):
+       [0] boots_through (res://rig/tests/test_cloak_falls.gd:297)
+       [1] _boots (res://rig/tests/test_cloak_falls.gd:148)
+       [2] _run (res://rig/tests/test_cloak_falls.gd:73)
+       [3] _person (res://rig/tests/test_cloak_falls.gd:115)
+ERROR: Condition "!fc || ((fc % 3) != 0)" is true.
+```
 
