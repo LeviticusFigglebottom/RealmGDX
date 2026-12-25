@@ -16,3 +16,4 @@ Still to come: test_whistle_town
 
 ## Notes
 - test_ride_pose: not run: green on badc8601, nothing that reaches it changed. 
+- **test_horse_ride: 85 of 87. CALL is this commit's: called from 60 m she does not come, after 20 s she still stands 10.5 m off, refused by a slope 16 times (under 15 s is asked); it was green on fa1a0af8, and horse_comes.gd is one of the two files changed since.** PERF, 148 us a ridden tick with 100 allowed, is a time on a slow box with two games beside: a number, no verdict.
