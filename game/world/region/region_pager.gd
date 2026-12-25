@@ -344,6 +344,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	bel = p_bel
 	seed_val = p_seed
 	design = RegionDesign.new()
+	design.country_rev = int(p_settle.get("country_rev", design.country_rev))
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.variant_of = p_settle.get("variant_of", Callable())      # houses burnt since (TownMarks)
