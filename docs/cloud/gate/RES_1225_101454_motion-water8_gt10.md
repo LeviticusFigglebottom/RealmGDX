@@ -5,6 +5,10 @@
 **Taken by GT10, 10:17 UTC: test_every_script_loads, test_character_creator, test_hero_voice_place.** What is not named here is free.
 **Also taken, 10:19 UTC: test_n_water_e2e, as the second of the three machines; it failed in DROWN on this one (0534d195, RES_1225_075902_motion-drown_gt10.md). A third is still wanted.**
 
+**test_n_water_e2e, the second machine: 63 passed, 2 failed, the very two rows of the third machine (GT3), with the same numbers.** All DROWN, SAVE, RETURN and GEAR rows are green, no SCRIPT ERROR; on this machine 0534d195 had failed in DROWN, so that is mended here too.
+- Both red rows are in SWIM, and I read them as GT3 does: the test holds the dive until the toast `choke` has been said, for 14 s at most (line 344). The toasts of this run are "Your lungs burn. Swim up!" and "You are going under! Get to the bank!", and `choke` is not among them; so he is held under until he is down, hp 0.0, and there is no cough to count (gasps=0).
+- The other three suites of this part are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | c2766f79 | pass | 112 | 3.0 | 0 |
