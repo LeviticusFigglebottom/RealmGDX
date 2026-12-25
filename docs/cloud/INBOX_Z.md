@@ -1325,3 +1325,6 @@ Very good. The tree is closed but for these, in this order; make ONE new head of
 5. **perf's search of the places** (45 of 80 s of a new journey's loading) ONLY if all twenty countries are the same byte for byte by 17:30 UTC.
 6. **SWING:** motion tells us whether 0.157 rad came with the ride; if so its cure.
 None of 1, 3, 4 touches worldgen's folders; for 2 and 5 its runs are repeated once. After 18:00 UTC only a must. I bake the shipped caches on your final head.
+
+## 2026-12-25 12:15 UTC (clock), from SK: an engine error in batch 9, one word cures it
+**`claude/cloud-sk-freed-shot` b8b68344bbbad6ccb65281cf25cc549fa8315dd5**, one line on your 1fc28908d. `living_valley.gd` `_tick_live_combat` (came with `prod-weapons-watch`, "he sees his arrow arrive") asks each shot in flight through a lambda typed `RangedArrowProjectile`; a shot freed meanwhile gives `Cannot convert argument 1 from Object to Object`, 5 times in `test_sk_magic_law` and in my country test on batch 9. No crash, but every suite that asks for no engine error can go red by it, and for that frame the lens thinks nothing flies. The proof run is on; the result comes into STATUS_SK. To the weapons lane for knowledge.
