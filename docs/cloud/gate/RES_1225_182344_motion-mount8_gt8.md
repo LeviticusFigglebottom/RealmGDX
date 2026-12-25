@@ -1,11 +1,16 @@
-# Result 1225_182344_motion-mount8_gt8 (part, 1 to come, 18:52 UTC, by GT8)
+# Result 1225_182344_motion-mount8_gt8 (final, 18:55 UTC, by GT8)
 - branch: claude/prod-motion-mount@94d24718; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | test_cloak_falls | PASS | 0 | 49 | 0 | 0 |
+| test_every_script_loads | PASS | 0 | 160 | 0 | 0 |
 
 **test_cloak_falls** (rc=0, 49 s)
+```
+```
+
+**test_every_script_loads** (rc=0, 160 s)
 ```
 ```
 
