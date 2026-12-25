@@ -1589,11 +1589,27 @@ func _refresh_orchestrator_context() -> void:
 	_fill_orchestrator_pages()
 
 
+## A new day: what the pages show, and their dress only if he stands in other colours than when they were last dressed (0.2 s).
+func _turn_orchestrator_day() -> void:
+	for half in 2:
+		if hud_orchestrator != null and session != null and _dressed[half] != _dress_now():
+			_dress_orchestrator(half)
+	_fill_orchestrator_pages()
+
+
+func _dress_now() -> Array:
+	return [session.settlement_culture(session.active_settlement_id), _in_dungeon, hud_orchestrator.text_scale]
+
+
+var _dressed: Array[Array] = [[], []]      # half -> what it was last dressed for
+
+
 ## The pages' dress: the culture of the place, or the dark. `half` 0 the screens, 1 the HUD (each some 25 ms).
 func _dress_orchestrator(half: int) -> void:
 	if hud_orchestrator == null or session == null:
 		return
 	var cult := session.settlement_culture(session.active_settlement_id)
+	_dressed[half] = _dress_now()
 	if half == 0:
 		hud_orchestrator.dress_screens(cult, cult, _in_dungeon, false)
 	else:
@@ -1613,9 +1629,9 @@ func _fill_orchestrator_pages() -> void:
 		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
-		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
+		host.fill_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites), "sites")
 		_fill_map_page()
-		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
+		host.fill_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid), "settlement")
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
 		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
@@ -1624,7 +1640,7 @@ func _fill_orchestrator_pages() -> void:
 		var bus: Variant = session.game_session.bus if session.game_session != null else null
 		var slot := local_slot
 		var dk := _in_dungeon
-		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
+		host.fill_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false), "bind")
 
 
@@ -1639,7 +1655,7 @@ func _fill_map_page() -> void:
 	var host := hud_orchestrator.screens_host
 	hud_orchestrator.chart_says = _chart_says
 	var wpins := _map_world_pins()      # PLACES.md: the journey's pins and the waypoint (cloud U part 5: and the map's knowledge, region on or off)
-	host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
+	host.fill_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins), "pins")
 	var home := ChartSource.Ground.of(world, "valley")      # home first: the page opens on it
 	var country := func() -> void: ChartSource.Ground.of(world, "country")      # null with the region off; begun long before he opens the page
 	if home == null or home.get(&"ready"):
@@ -1647,7 +1663,7 @@ func _fill_map_page() -> void:
 	elif not home.has_meta(&"then_country"):
 		home.set_meta(&"then_country", true)
 		home.connect(&"drawn", country, CONNECT_ONE_SHOT)
-	host.with_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
+	host.fill_screen(&"map", func(s: Control) -> void: _bind_chart(s as MapScreen), "chart")
 
 
 ## What the atlas of the builders' console may say of the ground: the chart's words, the towns on its roads, a sea if there is one.

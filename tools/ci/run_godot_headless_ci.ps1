@@ -1173,6 +1173,7 @@ $godotSuites = @(
     @{ Name = "test_map_place_signs"; Script = "res://tests/ui/test_place_signs.gd" },
     @{ Name = "test_map_old_save"; Script = "res://tests/ui/test_map_old_save.gd" },
     @{ Name = "test_pages_ahead"; Script = "res://tests/ui/test_pages_ahead.gd" },
+    @{ Name = "test_pages_new_day"; Script = "res://tests/ui/test_pages_ahead.gd" },
     @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },
     @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).

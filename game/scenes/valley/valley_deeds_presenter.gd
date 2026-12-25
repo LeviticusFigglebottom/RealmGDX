@@ -1189,11 +1189,11 @@ func tick(dt: float) -> void:
 		_board_day = now / 1440
 		bd.on_sync({})
 		_pages_due = not first
-	elif _pages_due and valley.has_method(&"_refresh_orchestrator_context"):
+	elif _pages_due and valley.has_method(&"_turn_orchestrator_day"):
 		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages. On the tick after
 		# the board's (each some 50 ms: together they were a frame of over 0.1 s at every midnight).
 		_pages_due = false
-		valley.call(&"_refresh_orchestrator_context")
+		valley.call(&"_turn_orchestrator_day")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
