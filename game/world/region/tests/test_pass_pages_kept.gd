@@ -37,6 +37,8 @@ func _design(sv: int, rev: int) -> RegionDesign:
 	var land := ValleyLandscapeBuilder.new()
 	land.prepare(sv, &"temperate_meadow", false, rev)
 	var d := RegionDesign.new()
+	if "country_rev" in d:
+		d.set("country_rev", 0 if rev < 4 else d.get("country_rev"))      # RegionSwitch.NEAR: those journeys were begun in the first country
 	d.setup(land, sv)                    # (its plan by the land's own ground number)
 	return d
 
