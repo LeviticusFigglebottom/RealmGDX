@@ -1,0 +1,1 @@
+{"req": "1225_021923_weapons_gt3", "name": "test_n_hunt_e2e", "wt": "/home/user/w/near", "cmd": "exec $G --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_hunt_e2e.gd", "guard": 2700, "mem": 3.3}

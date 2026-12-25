@@ -25,7 +25,8 @@ while True:
         st='final' if q+len(run)==0 else f'part, {q+len(run)} to come'
         f=i.get('file',f'docs/cloud/gate/RES_{r}.md'); p=f'{W}/stage/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True); keep=''
         if i.get('keep'): keep='\n\n## From the earlier sessions\n\n'+open(i['keep']).read().rstrip()+'\n'
-        note=open(f'{W}/res/{r}/NOTE.md').read()+'\n' if os.path.exists(f'{W}/res/{r}/NOTE.md') else ''
+        todo=sorted(set(run+[load(x)['name'] for x in glob.glob(f'{W}/q/*_{r}__*.json') if os.path.exists(x)])-{'direct'}); held=('**Still GT3\'s, running or waiting: '+', '.join(todo)+'.** Whoever takes one of these: name it in your RES file, and it leaves this list.\n\n') if todo else ''
+        note=held+(open(f'{W}/res/{r}/NOTE.md').read()+'\n' if os.path.exists(f'{W}/res/{r}/NOTE.md') else '')
         open(p,'w').write(f"# Result {r} ({st}, {time.strftime('%H:%M',time.gmtime())} UTC, by GT3)\n- branch: {i['branch']} @ {i['commit'][:9]}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside\n\n{note}"+t+keep)
         
         if rows:

@@ -251,5 +251,17 @@
  "1225_020956_switch-0e18_gt3": {
   "branch": "claude/pc-country-on",
   "commit": "0e1889845"
+ },
+ "1225_002850_motion-water_gt3": {
+  "branch": "claude/prod-motion-water",
+  "commit": "ed3020681"
+ },
+ "1225_021923_weapons_gt3": {
+  "branch": "claude/prod-weapons-near",
+  "commit": "73fece245"
+ },
+ "1225_023500_switch-country_gt3": {
+  "branch": "claude/pc-country-on",
+  "commit": "5ab585d86"
  }
 }
