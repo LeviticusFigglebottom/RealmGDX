@@ -824,7 +824,9 @@ void fragment() {
 		}
 		float joint = max(bed, mod(x, wide) < 1.0 ? 1.0 : 0.0);
 		float id = h2(vec2(floor(x / wide), row));
-		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+		if (!region_look || look_layered(world_pos.xz)) {      // (stone without beds has joints of its own: lk_mass)
+			alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+		}
 	}
 	if (!region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 10.5) {
 		// A step in the turf: the sod hangs ragged over the edge, bare earth shows under it, and both have the light of the ground beside
@@ -848,12 +850,14 @@ void fragment() {
 		vec3 turn = crag_turn(at_m, px);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn, 0.0)).xyz * 0.9);
 		v_back = 0.40 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);
+		if (!region_look || look_layered(world_pos.xz)) {
 		float run = floor((abs(world_nrm.x) > 0.5 ? at_m.z : at_m.x) * 4.0 + 0.01);
 		float bed = floor(at_m.y * 0.8 + (vnoise(floor(at_m.xz) * 0.13 + 5.0) - 0.5) * 1.5);
 		float wide = 5.0 + floor(h2(vec2(bed, 3.0)) * 4.0);
 		float on = run + floor(h2(vec2(bed, 9.0)) * 8.0);
 		float joint = step(mod(on, wide), 0.5) * step(0.45, h2(vec2(floor(on / wide), bed + 40.0)));
 		alb *= (0.86 + 0.30 * h2(vec2(floor(on / wide), bed))) * (1.0 - 0.30 * joint * fade);
+		}
 	}
 	if (region_look && !far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 2.2 && face_kind < 2.3) {
 		v_back = 0.30 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);      // a low step of rock among the blocks of a crag: in shade it stood as a blue post between them
@@ -908,6 +912,11 @@ void fragment() {
 	float decked = under_deck(world_pos.xz);
 	EMISSION *= 1.0 - decked;
 	AO = 1.0 - 0.62 * decked;
+	if (mat < M_DIRT || mat == M_VERGE || mat == M_MOSS) {
+		// Turf has no polish: a bank that faced the eye and the sun had a sheen as strong as its own colour and stood khaki beside
+		// the level ground at its foot. Snow and chalk on it keep theirs.
+		spec *= mix(0.2, 1.0, pale);
+	}
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

@@ -72,6 +72,8 @@ func _seam(sheets: Array, axis: int, line: float, at: Vector2) -> Dictionary:
 
 
 var said := 0
+var where: Array[String] = []
+var low: Array[String] = []
 
 
 ## [upright faces lower than half a metre, corners of flat water, the steepest fall over one cell]. `tell`: where they stand.
@@ -87,9 +89,13 @@ func _bars(sheets: Array, tell := false) -> Array:
 			if n[q].y < 0.5:
 				if absf(v[q].y - v[q + 2].y) < 0.5 and absf(v[q].z - ValleyLandscapeBuilder.FALLS_LIP_Z) > 2.0:      # (the lip of Belorgard's own falls is one)
 					out[0] += 1
-					if said < 16 and tell:
-						said += 1
+					if low.size() < 30 and tell:
 						var p := (v[q] + v[q + 2]) * 0.5
+						var over := p + n[q] * 0.25
+						var under := p - n[q] * 0.25
+						var bf := bel.voxel_field
+						low.append("(%.2f, %.2f) to %s %.2f..%.2f; ground %.2f, beyond %.2f; edge %.2f, beyond %.2f" % [p.x, p.z, "ENWS"[int(n[q].x < -0.5) * 2 + int(absf(n[q].z) > 0.5) * (1 if n[q].z < 0.0 else 3)],
+							minf(v[q].y, v[q + 2].y), maxf(v[q].y, v[q + 2].y), bf.surface_at(under.x, under.z), bf.surface_at(over.x, over.z), bf.river_edge_at(under.x, under.z), bf.river_edge_at(over.x, over.z)])
 						var o := PackedFloat64Array()
 						o.resize(RegionDesign.O_N)
 						d._river(p.x, p.z, o)
@@ -199,7 +205,7 @@ func _run() -> void:
 	var before := [0, 0, 0, 0, 0.0]
 	_height(bel.voxel_field, RegionWater.reach(d, bel.voxel_field, WaterFlow.belorgard(bel)), before)
 	d.bel_reach["fall"] = even
-	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0, "in Belorgard's upper channel %d places, %d of them told another height" % [cells[0], cells[1]])
+	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0, "in Belorgard's upper channel %d places, %d of them told another height: %s" % [cells[0], cells[1], "; ".join(where)])
 	_ok("B", hung <= int(before[2]) + 2, "in Belorgard's upper channel %d edges of the sheet hang over ground a hand lower; with its steps %d" % [hung, before[2]])
 	for pid: Vector2i in rg.pages:
 		var f := (rg.pages[pid] as RegionPager.Page).field
@@ -215,7 +221,7 @@ func _run() -> void:
 	for pid: Vector2i in rg.pages:
 		for fl: Dictionary in d.falls:
 			falls += 1 if RegionGrid.page_rect(pid).has_point(fl["pos"]) else 0
-	_ok("F", int(bars[1]) > 20000 and int(bars[0]) == 0, "%d pages, %d falls on them: %d low faces across %d corners of water; at most %.3f m down over one quad (%d ms)" % [rg.pages.size(), falls, bars[0], bars[1], bars[2], ms])
+	_ok("F", int(bars[1]) > 20000 and int(bars[0]) == 0, "%d pages, %d falls on them: %d low faces across %d corners of water; at most %.3f m down over one quad (%d ms): %s" % [rg.pages.size(), falls, bars[0], bars[1], bars[2], ms, "; ".join(low)])
 	_ok("O", int(cells[0]) > 5000 and int(cells[1]) == 0, "%d places in the river: the pager's height is the sheet's at all but %d (worst %.4f m)" % [cells[0], cells[1], cells[4]])
 	_ok("O", int(cells[3]) > 1000, "(fault) told by the cells' own level %d would be off" % cells[3])
 	_ok("B", int(cells[2]) * 500 < int(cells[0]), "%d edges of the sheet hang over ground a hand lower" % cells[2])
@@ -279,6 +285,8 @@ func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 			cells[4] = maxf(cells[4], absf(told - y))
 			if absf(told - y) > (0.1 if home or steep.get(key, false) else 0.011):
 				cells[1] += 1
+				if where.size() < 12:
+					where.append("(%.2f, %.2f) told %.2f drawn %.2f" % [x, z, told, y])
 				if int(cells[1]) <= 8:
 					print("       told %.3f, drawn %.3f at (%.2f, %.2f)%s" % [told, y, x, z, " on a rapid" if steep.get(key, false) else ""])
 			cells[3] += 1 if absf((d.bel_reach_level(x, z) if home else (f as RegionPageField).water_at(x, z)) - y) > 0.011 else 0
