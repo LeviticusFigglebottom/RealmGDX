@@ -1,9 +1,9 @@
-# Result 1225_115602_perf-same3_gt3 (final, 12:59 UTC, by GT3)
+# Result 1225_115602_perf-same3_gt3 (final, 13:00 UTC, by GT3)
 - branch: claude/prod-perf-plan-cmp @ bd52a9de5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Countries 15 to 19: old and new search lay the SAME, byte for byte, all five.** `diff -rq` said nothing (exit 0); both runs reached "CMP done"; places and dens are the same in number too.
 
-Time to find the places, summed over the five: old 74.2 s, new 41.7 s (44 of 100 less; country by country 13.2 to 5.7, 5.4 to 4.2, 17.4 to 9.8, 9.1 to 2.1, 29.0 to 19.9). "Made ready" is not touched by the change and is the bigger part here: 165 s old, 195 s new, all of it load on the box: one other game ran beside both halves, so take the times as rough and the sums as exact.
+Time to find the places, summed over the five: old 74.2 s, new 41.7 s (44 of 100 less; country by country 13.2 to 5.7, 5.4 to 4.2, 17.4 to 9.8, 9.1 to 2.1, 29.0 to 19.9). "Made ready" is not touched by the change and is the bigger part here: 165 s old, 195 s new, which I put down to load (not measured): one other game ran beside both halves, so take the times as rough and the sums as exact.
 
 test_place_asks: not run: green on 2834b2d2, nothing that reaches it changed (seen.py: SAME).
 
