@@ -1712,6 +1712,7 @@ const AIM_ON := deg_to_rad(3.0)
 const AIM_SLIDE := deg_to_rad(60.0)   # rad/s, and AIM_EASE of what is left a tick: when the mark leaps (the edge of a trunk crosses
 const AIM_EASE := 0.10                # the crosshair) and the lens did not turn, the bow is swung over to it in a few frames, not thrown
 const AIM_DRAWN := Vector2(0.75, 0.95)      # ... once it is drawn: while he still raises it the lens comes over his shoulder, and it goes along
+static var aim_owes := false          # a planted fault: every turn of the lens stays owed until the bow is on the mark to a hair
 static var aim_leaps := false         # a planted fault: as it was, the whole leap in one frame (test_shot_as_drawn)
 var shot_look := Vector3.ZERO         # the way the lens looks as `shot_way` is asked: what it turns by, the bow follows at once
 var _aim_yaw := 0.0
@@ -1745,6 +1746,10 @@ func _aim_along(dt: float) -> void:
 		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
 		_aim_owed.x = 0.0 if is_equal_approx(_aim_yaw, yaw) else maxf(0.0, _aim_owed.x + slide.x - absf(angle_difference(was, _aim_yaw)))
 		_aim_owed.y = 0.0
+		# no more is owed than he is behind by. (Turned across the north the bow's angle counts past PI and never equals the mark's: what was
+		# owed grew by a slide with every tick, and the next leap was paid at once.)
+		if not aim_owes:
+			_aim_owed.x = minf(_aim_owed.x, absf(angle_difference(_aim_yaw, yaw)))
 	_aim_look = look
 	# He looses when the arrow is on its way, never across it: the string waits the tenth of a second the bow needs.
 	fsm.astray = anim.aim_w > 0.0 and fsm.is_ranged_draw() and maxf(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up)) > AIM_ON
