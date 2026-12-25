@@ -36,6 +36,40 @@ const MIX_BUCKET_MIN := 30.0
 const MIX_CACHE_CAP := 6000
 
 static var _mix_cache: Dictionary = {}
+## Who set out on a stream, by everything it hangs on but the hour of asking: {"n0", "n1", "out": [[n, tau, kind], ...]}. It holds no
+## more than parties_on would draw again; forget() empties it with a journey.
+const SET_OUT_CAP := 400
+static var _set_out: Dictionary = {}
+
+
+static func forget() -> void:
+	_mix_cache.clear()
+	_set_out.clear()
+
+
+## Everyone who came onto stream `ent` with a number in [n0, n1], in that order. A party's coming hangs on its number, the seed, the
+## world's facts and the road's reports, never on the minute it is asked in: the next look draws only the numbers that are new.
+static func _who_set_out(key: String, n0: int, n1: int, draw: Callable) -> Array:
+	var row: Dictionary = _set_out.get(key, {})
+	if row.is_empty() or n0 < int(row["n0"]) or n1 < int(row["n1"]) or n0 > int(row["n1"]) + 1:
+		if _set_out.size() >= SET_OUT_CAP:
+			_set_out.clear()
+		row = {"n0": n0, "n1": n1, "out": draw.call(n0, n1)}
+		_set_out[key] = row
+		return row["out"]
+	var out: Array = row["out"]
+	if n1 > int(row["n1"]):
+		out.append_array(draw.call(int(row["n1"]) + 1, n1))
+		row["n1"] = n1
+	if n0 > int(row["n0"]):
+		var gone := 0
+		while gone < out.size() and int(out[gone][0]) < n0:
+			gone += 1
+		if gone > 0:
+			out = out.slice(gone)
+			row["out"] = out
+		row["n0"] = n0
+	return out
 
 
 ## A stable small integer for a road id (its streams' RNG entity).
@@ -167,30 +201,40 @@ static func parties_on(d: Dictionary, road: Dictionary, ctx: Dictionary) -> Arra
 		var fp := "%s|%d|%d|%s|%d|%d|%d" % [klass, tags.hash(), base.hash(), str(knob), int(ctx.get("market_every", 7)), int(ctx.get("market_offset", 6)), d.hash()]
 		for dir in 2:
 			var ent := key * 2 + dir
-			for n in range(n0, n1 + 1):
-				var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
-				if tau > T:
+			var draw := func(from: int, to: int) -> Array:
+				var came: Array = []
+				var last_ck := ""
+				var last_b := -0x7FFFFFFF
+				var last_dg := -1
+				var mix: Dictionary = {}
+				for n in range(from, to + 1):
+					var tau := (float(n) + 0.8 * (RealmRng.draw_f01(seed, ent, STREAM, n, SALT_JITTER) - 0.5)) * H
+					var bucket := int(floor(tau / MIX_BUCKET_MIN))
+					var dg := roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0
+					if bucket != last_b or dg != last_dg:
+						last_b = bucket
+						last_dg = dg
+						last_ck = "%s|%d|%d|%d" % [fp, dir, bucket, dg]
+						mix = _mix_cache.get(last_ck, {})
+					if mix.is_empty():
+						var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
+						var hour := fposmod(tb, 1440.0) / 60.0
+						var f := facts_at(d, base, ctx, tb)
+						var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
+						var mpm := RoadLifeMix.mean_min_per_m(d, w)
+						var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
+						mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
+						_mix_cache[last_ck] = mix
+					if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
+						continue
+					var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
+					if kind != "":
+						came.append([n, tau, kind])
+				return came
+			for c: Array in _who_set_out("%s|%d|%d|%s|%d" % [fp, seed, ent, str(H), danger_list.hash()], n0, n1, draw):
+				if float(c[1]) > T:
 					continue
-				var hour := fposmod(tau, 1440.0) / 60.0
-				var bucket := int(floor(tau / MIX_BUCKET_MIN))
-				var ck := "%s|%d|%d|%d" % [fp, dir, bucket, roundi(danger_at(d, danger_list, tau) * 20.0) if not danger_list.is_empty() else 0]
-				var mix: Dictionary = _mix_cache.get(ck, {})
-				if mix.is_empty():
-					var tb := (float(bucket) + 0.5) * MIX_BUCKET_MIN
-					hour = fposmod(tb, 1440.0) / 60.0
-					var f := facts_at(d, base, ctx, tb)
-					var w := RoadLifeMix.weights(d, klass, hour, f, tags, dir)
-					var mpm := RoadLifeMix.mean_min_per_m(d, w)
-					var lam := (RoadLifeMix.per_km(d, klass, hour, f, knob) * 0.5) / 1000.0 / maxf(mpm, 0.000001) if mpm > 0.0 else 0.0
-					mix = {"w": w, "p": clampf(lam / lam_max, 0.0, 1.0)}
-					_mix_cache[ck] = mix
-				if RealmRng.draw_f01(seed, ent, STREAM, n, SALT_ACCEPT) >= float(mix["p"]):
-					continue
-				var kind := RoadLifeMix.pick(mix["w"] as Dictionary, RealmRng.draw_f01(seed, ent, STREAM, n, SALT_KIND))
-				if kind == "":
-					continue
-				var spec: Dictionary = ks[kind]
-				var p := _place(d, road, spec, kind, dir, n, tau, T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
+				var p := _place(d, road, ks[c[2]], String(c[2]), dir, int(c[0]), float(c[1]), T, seed, ent, pauses, halts, fled, rain_now, camp_now, hard_now)
 				if p.is_empty():
 					continue
 				var s := float(p["s"])
@@ -282,6 +326,8 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		state = "camp"
 	elif shelters and rain_now:
 		state = "shelter"
+	if s < float(road.get("s0", 0.0)) or s > float(road.get("s1", len_m)):
+		return {}                                    # off the stretch that is shown: neither named nor counted
 	var outbound_leg := heading > 0.0
 	var inner := String(road.get("inner_words", ""))
 	var far := String(place.get("words", ""))

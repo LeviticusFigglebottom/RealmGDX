@@ -396,6 +396,7 @@ func _ensure_roads(lv: Node) -> void:
 	var wid := "%d:%d" % [w.get_instance_id(), _town_sid(lv)] if w != null else ""
 	if wid == _roads_for and not _roads.is_empty():
 		return
+	RoadParties.forget()                             # another world, a load, a new journey: who set out is drawn anew
 	_roads_for = wid
 	_roads = build_roads(lv)
 	_facts_t = -INF                                  # another town's roads: the Chronicle's parties are read anew
