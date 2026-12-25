@@ -165,3 +165,4 @@
 - heartbeat 2026-12-25 09:10 UTC: running mw.test_country_kept_seed_1 mw.test_country_kept_seed_2; 9 parts waiting
 - heartbeat 2026-12-25 09:25 UTC: running mw.test_country_kept_seed_1 mw.test_country_kept_seed_2; 9 parts waiting
 - heartbeat 2026-12-25 09:42 UTC: running zl.test_wild_scenic_stand zm.test_bout_and_guard zm.test_n_share_e2e; 15 parts waiting
+- heartbeat 2026-12-25 09:59 UTC: running mx.test_db_mouths_walk mx.test_every_script_loads mx.test_region_entrances; 15 parts waiting
