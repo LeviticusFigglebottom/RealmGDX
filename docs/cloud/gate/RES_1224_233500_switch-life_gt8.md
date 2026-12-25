@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-life_gt8 (final, 01:19 UTC, by GT8)
+# Result 1224_233500_switch-life_gt8 (final, 03:42 UTC, by GT8)
 - branch: claude/pc-country-on@4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -195,4 +195,5 @@ WATCH COMES: 9 passed, 0 failed
 | red suite | whose | rows |
 |---|---|---|
 | test_fix_companions | the tree's own: the same rows red with REALM_REGION=0 | FAIL FC8 a night at the Flagon: nobody leaves the party or the war band  [the words came: false, , slept 60 min, party ["comp_bram", "comp_hilda", "comp_maren", "comp_vespera"], band ["comp_bram", "comp_hilda", "comp_maren", "comp |
+<!-- /whose -->
 
