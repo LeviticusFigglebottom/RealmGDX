@@ -135,7 +135,21 @@ func point_near(pos: Vector3) -> Dictionary:
 		_points = points_of(d, kit_of(host))
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	return nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
+	return _as_lived(nearest(_points, pos, float(cfg().get("reach_m", 3.0))))
+
+
+## Lane N: the point with the name of whoever truly keeps it. The points are planned without the Chronicle's people, and with them the
+## place has other keepers: the prompt named one and another stood behind the counter.
+func _as_lived(pt: Dictionary) -> Dictionary:
+	var crowd := SettlementTalk.crowd_of(host)
+	if pt.is_empty() or crowd == null:
+		return pt
+	var nm := crowd.keeper_name(String(pt["settlement"]), String(pt["id"]), String(pt["kind"]) == "bed")
+	if nm == "" or nm == String(pt["seller"]):
+		return pt
+	var out := pt.duplicate()
+	out["seller"] = nm
+	return out
 
 
 ## Lane N: what is said at a stall of the square that nobody stands behind now ("" where it is kept, for a shop's door, and where

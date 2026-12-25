@@ -17,6 +17,9 @@ const TRADES := 3
 const KEEP_AT := Vector2(0.0, -0.8)
 const BEHIND := Vector2(0.0, -2.0)
 
+## Planted fault for the tests: "lit" (once laid out it stays so, whoever goes).
+static var planted := ""
+
 var laid := false
 
 
@@ -65,7 +68,7 @@ static func stand(node: Node3D, xf: Transform3D, seed_v: int, parts: Callable, v
 
 ## Its wares are out and its lantern burns, or the cloth lies over it.
 func lay(on: bool) -> void:
-	if laid == on:
+	if laid == on or (planted == "lit" and laid):
 		return
 	laid = on
 	for c: Node in get_children():

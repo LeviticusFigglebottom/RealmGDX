@@ -280,11 +280,25 @@ func stall_now(rec_id: String, piece: int) -> Dictionary:
 			var until := -1
 			for h in 24:
 				if int((a.spots[a.hours[h]] as Dictionary).get("stall", -1)) == piece:
-					from = h if from < 0 else from
+					from = h + 1 if from < 0 else from          # the first hour is his way there
 					until = h + 1
 			return {"known": true, "kept": at_stall(a), "name": a.name, "from": from, "until": until}
 		return {"known": true, "kept": false, "name": "", "from": -1, "until": -1}
 	return {"known": false}
+
+
+## Who keeps the stall `id` of settlement `rec_id`, or (`bed`) the beds of the house `id`, among those who live there; "" for nobody.
+func keeper_name(rec_id: String, id: String, bed := false) -> String:
+	for tw: Town in towns:
+		if String(tw.rec["id"]) != rec_id:
+			continue
+		for s: Dictionary in tw.cast["services" if bed else "stalls"]:
+			if String(s["building" if bed else "id"]) != id:
+				continue
+			for r: Dictionary in tw.cast["residents"]:
+				if String(r["id"]) == String(s.get("keeper" if bed else "seller", "?")):
+					return String(r["name"])
+	return ""
 
 
 ## Where one of the people of settlement `sid` is at `hour` (below 0: now) and what he does there, by the very day his place keeps:
