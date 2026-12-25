@@ -107,6 +107,11 @@ func on_now() -> Array:
 	return (tl.last_card.get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return bool(c["enabled"]) and String(c["id"]).begins_with("evening:")).map(func(c: Dictionary) -> String: return String(c["id"]).trim_prefix("evening:"))
 
 
+func stamp(tag: String) -> void:
+	var tick := int(v.session.chronicle.call(&"get_tick"))
+	print("NOTE clock %s: day %d, hour %.2f, the Chronicle's tick at %.2f, night %d" % [tag, TownLife.today(v), TownLife.hour_of(v), float(tick % 1440) / 60.0, TownEvening.night_of(v)])
+
+
 func leave() -> void:
 	if Array(D.card_ids()).has("leave"):
 		await D.click("leave")
@@ -259,6 +264,7 @@ func _night(rec: Dictionary) -> void:
 	await hour_to(19.1)
 	await at_door(rec, bz)
 	await to_table()
+	stamp("at the table")
 	# ---- how the day went
 	var said: Array = []
 	while on_now().has("hear") and said.size() < 12:
@@ -305,7 +311,6 @@ func _night(rec: Dictionary) -> void:
 	await D.click("evening:table")
 	await D.frames(4)
 	# ---- a song, a drink
-	await hour_to(20.2) if TownLife.hour_of(v) < 20.0 else await D.frames(2)
 	await D.click("evening:song")
 	await D.frames(4)
 	var sung := ev.last_said
@@ -314,6 +319,7 @@ func _night(rec: Dictionary) -> void:
 	await D.frames(4)
 	var stood := p1 - purse()
 	var again := on_now().has("song") or on_now().has("drinks")
+	stamp("before the save")
 	# ---- F5, F9
 	var guide0 := String((TownEvening._rec(v)["guide"] as Dictionary).get("key", ""))
 	print("NOTE before the save: %s" % str(TownEvening._rec(v)))
@@ -337,16 +343,19 @@ func _night(rec: Dictionary) -> void:
 	await D.frames(120)
 	_take()
 	var rk := TownEvening._rec(v)
+	stamp("after the load")
 	print("NOTE after the load: %s" % str(rk))
 	_ok("EV7", String((rk["guide"] as Dictionary).get("key", "")) == guide0 and str(rk["heard"]) == heard0 and str(rk["road"]) == road0 and bool(rk["song"]) and bool(rk["drinks"]), "saved and loaded, it is the same night, and the word given stands", "%s, %s" % [str(rk["heard"]), str(rk["road"])])
 	# ---- the last table
-	await hour_to(21.6)
+	if TownLife.hour_of(v) < 21.2:                         # what he heard and did has taken its time; later than this it is late by itself
+		await hour_to(21.6)
 	await at_door(rec, bz)
 	await to_table()
 	await D.click("evening:tale")
 	await D.frames(4)
 	var tale := ev.last_said
 	_ok("EV6", sung.length() > 80 and stood > 0 and not again and tale.length() > 30 and not on_now().has("tale"), "a song, a drink for all (%d) and the old story, each once" % stood, "%s / %s" % [sung.replace("\n", " | "), tale])
+	stamp("before bed")
 	# ---- a bed, the morning
 	await D.click("evening:bed")
 	await D.frames(10)
@@ -357,12 +366,17 @@ func _night(rec: Dictionary) -> void:
 		if TownLife.hour_of(v) >= 6.5 and TownLife.hour_of(v) < 12.0 and not v._is_any_modal_open():
 			break
 	var woke := TownLife.hour_of(v)
+	stamp("awake")
 	await hour_to(7.5)
 	await D.frames(240)
 	var gd: Dictionary = TownEvening._rec(v)["guide"]
 	var at := ev._waiting(v)
 	var pinned := false
 	var prompt := ""
+	if at.is_empty():
+		var a0 := SettlementTalk.crowd_of(v).agent(String(gd.get("key", "")))
+		print("NOTE nobody waits at %.2f on day %d: guide %s, asked %s, called %s, he is %s %s at %s" % [TownLife.hour_of(v), TownLife.today(v), str(gd), str(town(rec).asked), str(town(rec).day.get("called", {})),
+			a0.phase if a0 != null else "?", a0.place_kind if a0 != null else "?", str(a0.pos2) if a0 != null else "?"])
 	if not at.is_empty():
 		await D.run_to(Vector3(at["at"].x, 0.0, at["at"].y), Vector3.INF, 1.2)
 		await D.frames(20)
