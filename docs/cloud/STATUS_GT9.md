@@ -40,7 +40,7 @@ The lead's decisions that hold: claim only what begins within ten minutes; a new
 
 <!-- end of handoff -->
 
-Heartbeat: 2026-12-25 21:24 UTC (running: 1225_final-ad-on-86ae5988_gt9 test_hamlet_play, 1225_205119_final-g-gt9_gt9 test_we_underfoot; 5 suites waiting)
+Heartbeat: 2026-12-25 21:38 UTC (running: 1225_final-ad-on-86ae5988_gt9 test_hamlet_play, 1225_final-ad-on-86ae5988_gt9 test_zz_tlk; 1 suites waiting)
 
 - 2026-12-24 19:14 UTC: started; building the Linux toolchain, then parts from the top of the queue.
 - 2026-12-25 04:35 UTC, the first nine hours in short. Everything taken is answered in gate/RES_*_gt9.md. **What the lanes should not miss:**
