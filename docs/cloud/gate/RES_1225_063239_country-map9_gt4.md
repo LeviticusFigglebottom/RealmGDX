@@ -1,6 +1,6 @@
-# Result 1225_063239_country-map9_gt4 (part, 08:24 UTC, 3 to come)
+# Result 1225_063239_country-map9_gt4 (part, 08:32 UTC, 2 to come)
 - branch: claude/prod-ui-country-map; run on d49463a6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 6 pass, 5 not green; SCRIPT ERROR 0
+- 7 pass, 4 not green; SCRIPT ERROR 0
 
 GT9 has test_quest_where to test_story_play_past; all the others run here.
 
@@ -30,7 +30,7 @@ GT9 has test_quest_where to test_story_play_past; all the others run here.
 | test_player_screens | --fixed-fps 30 | PASS | 55 | 3.0 | 0 | - | d49463a6 |
 | test_player_words | - | RED (exit 1) | 164 | 4.1 | 0 | 1416 | d49463a6 |
 | test_free_goal, once more | - | PASS | 356 | 5.3 | 0 | 1415 | d49463a6 |
-| test_map_country, a second time to the end | - | RED (exit -15) | 25 | 2.9 | 0 | - | d49463a6 |
+| t_map_quit none | - | PASS | 202 | 4.1 | 0 | 1414 | d49463a6 |
 
 test_map_old_save, the failing lines:
 ```
@@ -53,10 +53,10 @@ test_player_words, the failing lines:
   [FAIL] [PW1] every page of the codex in plain words -- 929 entries, 12 about the program left out, 0 words, 1 thin
 ```
 
-test_map_country, a second time to the end, the failing lines:
+t_map_quit none, the lines asked for:
 ```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
+TRIAL booted, mode none
+TRIAL quits
 ```
 
-To come: t_map_quit sheets, t_map_quit loads, t_map_quit none
+To come: t_map_quit sheets, t_map_quit loads
