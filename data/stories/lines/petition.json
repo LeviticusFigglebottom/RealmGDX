@@ -1,0 +1,1060 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "petition",
+  "title": "In Answer to Yours",
+  "summary": "Seven years ago somebody in {home} asked {realm} to let the town off forty loads of stone. The answer has come, and it is the wrong one. Offered only where one realm holds half the land or more.",
+  "lead": {
+    "priority": 5,
+    "first_hour": true,
+    "beside": true,
+    "notice": {
+      "title": "An answer has come from the capital",
+      "text": "It is nailed over the plate of the column, for all to read. Those who can read have gone quiet. Ask {writer}, on the green.",
+      "objective": "Hear what {writer} has to say, on the green."
+    },
+    "settles": {
+      "days": 3,
+      "end": "alone"
+    }
+  },
+  "requires": [
+    "vast_realm"
+  ],
+  "material": "forge_iron",
+  "orphan": "alone",
+  "hook": {
+    "call": "You there! Can you read?",
+    "town": [
+      "We've had an answer from the capital. Seven years, it took. I'd sooner they had taken eight.",
+      "Forty loads of stone, by the third day. Or {writer} goes with them. That's what it comes to."
+    ]
+  },
+  "roles": {
+    "writer": {
+      "rule": "labourer",
+      "fallback": "figure:farmer",
+      "label": "the one who wrote the petition",
+      "look": {
+        "role": "commoner",
+        "wealth": "common"
+      },
+      "pose": "idle_look"
+    },
+    "kin": {
+      "rule": "elder",
+      "fallback": "figure:elder",
+      "label": "the writer's family",
+      "look": {
+        "role": "commoner",
+        "wealth": "poor",
+        "age_band": "elder"
+      }
+    },
+    "clerk": {
+      "rule": "official",
+      "fallback": "figure:official",
+      "label": "the clerk of the register",
+      "look": {
+        "role": "official",
+        "wealth": "common"
+      },
+      "holds": "ledger"
+    },
+    "mason": {
+      "rule": "miner",
+      "fallback": "figure:miner",
+      "label": "the last hand at the quarry",
+      "look": {
+        "role": "artisan",
+        "wealth": "poor"
+      },
+      "holds": "hammer"
+    },
+    "officer": {
+      "rule": "army_captain",
+      "fallback": "figure:officer",
+      "label": "the officer with the order",
+      "look": {
+        "role": "guard",
+        "wealth": "common",
+        "gear_kit": "guard"
+      }
+    }
+  },
+  "start": "a1",
+  "stages": {
+    "a1": {
+      "act": 1,
+      "at": "green",
+      "who": "writer",
+      "title": "Seven years",
+      "body": "There is a crowd at the foot of the column, and a sheet nailed over the plate. {writer} stands a little apart from it. \"That's mine,\" says {writer}. \"I wrote to them. Seven years ago. Let {home} off its forty loads of stone a year, I wrote, and I gave the reason.\" The crowd reads the sheet again, in case. \"It says that forty loads of stone are granted. They have granted us the stone. We are to bring it in by the third day, or whoever signed is to come instead.\" A pause. \"I signed it very clearly.\"",
+      "journal": "Seven years ago {writer} asked {realm} to let {home} off forty loads of stone. The answer grants the forty loads. By the third day they are wanted here, or the one who signed goes with the soldiers.",
+      "choices": [
+        {
+          "id": "clerk",
+          "text": "Somebody has misread it. Who keeps the register?",
+          "hint": "{clerk}, at the realm hall door.",
+          "result": "\"At the hall,\" says {writer}. \"You'll want your hat in your hand. I never found out what they do with them.\"",
+          "next": "a2"
+        },
+        {
+          "id": "home",
+          "text": "What do your people say?",
+          "hint": "{kin} is at the back-lane cottage.",
+          "result": "\"They're packing,\" says {writer}. \"Quietly, so that I won't notice.\"",
+          "next": "a3"
+        },
+        {
+          "id": "later",
+          "text": "Let me read it for myself first.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "I never signed anything, and I see why.",
+          "hint": "In three days it will be settled without you.",
+          "next": "end:refused"
+        }
+      ]
+    },
+    "a2": {
+      "act": 1,
+      "at": "hall",
+      "who": "clerk",
+      "title": "The Register",
+      "body": "{clerk} finds the place at once, which is the worst of it. A finger goes along the line. \"'Begs to be let off forty loads.' And here, in the capital's hand: 'Forty loads. Granted.'\" The finger stops. \"Somebody was tired. One word. It happens. It can be put right: one sends it back with a covering letter, and in seven years...\" {clerk} doesn't finish, and shuts the book very gently.",
+      "journal": "{clerk} keeps the register at the realm hall door, and can see the mistake as well as anybody.",
+      "choices": [
+        {
+          "id": "say",
+          "text": "Would you say that aloud, on the day?",
+          "hint": "If it goes wrong, it is {clerk}'s neck as well.",
+          "result": "{clerk} looks at the door, and the window, and then at you. \"Ask me on the day. I may be braver by then. I have been meaning to be.\" The book opens again by itself, further back. \"It says here that the stone was cut, that year. Ask {mason}, up at the quarry.\"",
+          "next": "a4",
+          "set": {
+            "clerk": 1
+          }
+        },
+        {
+          "id": "stone",
+          "text": "What did they want the stone for?",
+          "hint": "Somebody at the quarry may remember.",
+          "result": "{clerk} turns back a great many pages. \"A wall. No, a road to a wall. It says here the forty loads were cut that year.\" Another page. \"It doesn't say that anybody came for them. How odd. Ask {mason}, up at the quarry.\"",
+          "next": "a4"
+        },
+        {
+          "id": "sheet",
+          "text": "Sell me a clean sheet, and look away from the seal.",
+          "hint": "A forged order. It may pass. If it doesn't, it was you.",
+          "result": "The drawer is opened. {clerk} goes to see about the fire. There is no fire. \"Behind the granary, at dusk,\" says {clerk} to the empty hearth. \"Bring your own words.\"",
+          "next": "a6",
+          "cost": 20,
+          "set": {
+            "sheet": 1
+          },
+          "effects": [
+            {
+              "do": "deed",
+              "kind": "BRIBE",
+              "on": "clerk"
+            }
+          ]
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The third day has come, and the register is still shut."
+      }
+    },
+    "a3": {
+      "act": 1,
+      "at": "cottage",
+      "who": "kin",
+      "title": "What to Pack",
+      "body": "{kin} has a bag on the table with two shirts in it, and is taking one of them out again. \"One shirt is for a day,\" says {kin}. \"Two is for a week. If I put in the winter coat, then I know something.\" The coat is on its hook. \"It was about the boy, that letter. The slope came down on him at the quarry, with the last load. He was nine. We never asked them for money. We asked them to stop wanting it.\"",
+      "journal": "{kin} is packing for {writer}, at the back-lane cottage, and can't decide about the coat.",
+      "choices": [
+        {
+          "id": "try",
+          "text": "Leave the coat where it is. I'll go up to the quarry.",
+          "hint": "{mason} works there still. Somebody may know about the old loads.",
+          "result": "{kin} puts the shirt back in, and then sits down on the bag, as if somebody might take it.",
+          "next": "a4"
+        },
+        {
+          "id": "clerk",
+          "text": "I'll see what the register says first.",
+          "hint": "{clerk}, at the realm hall door.",
+          "result": "\"It says forty,\" says {kin}. \"We had it read to us. Twice.\"",
+          "next": "a2"
+        },
+        {
+          "id": "hide",
+          "text": "Put in the coat. I'll take {writer} into the deep wood tonight.",
+          "hint": "{writer} lives. The soldiers will want something for their trouble, and {home} is what is there.",
+          "result": "{kin} takes the coat down and does up every button on it, with nobody inside. \"I'll say I was asleep,\" says {kin}.",
+          "next": "end:fled"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The third day has come. The bag stands by the door, and the coat is in it."
+      }
+    },
+    "a4": {
+      "act": 2,
+      "at": "quarry",
+      "who": "mason",
+      "title": "Forty Loads, in the Grass",
+      "body": "The quarry is a bowl of wind with one old hand in it. {mason} hears you out and walks off, so you follow. Behind the second face the grass is long, and under the grass there are corners. \"Forty loads,\" says {mason}. \"Cut, squared, and marked for {realm}. We had it all ready, that winter, and then we waited for the wagons.\" A boot scrapes the moss off a crown cut in the stone. \"I expect they forgot. It's a big country. I haven't liked to sell them.\"",
+      "journal": "{mason} is still at the quarry, up the north road, and may know what became of the forty loads of seven years ago.",
+      "choices": [
+        {
+          "id": "rub",
+          "text": "Let me take the marks down.",
+          "hint": "Proof that {home} has paid already. Whoever comes for the stone must be made to read it.",
+          "result": "You take the crown, the year and the number, forty times. {mason} watches. \"You'll want to have counted them yourself,\" says {mason}. \"People like it when you've got wet.\"",
+          "next": "a5",
+          "set": {
+            "proof": 1
+          }
+        },
+        {
+          "id": "carts",
+          "text": "How many carts would it take, by the third day?",
+          "hint": "More than the town has. It would want everybody.",
+          "result": "\"Eleven,\" says {mason}. \"We've four.\" {mason} looks at your hands, front and back. \"There's people, of course. Nobody ever counts them.\"",
+          "next": "a7"
+        },
+        {
+          "id": "leave",
+          "text": "Let it lie. It's only stone.",
+          "hint": "You go back with nothing.",
+          "result": "\"That's what I've always said,\" says {mason}, and pulls the grass straight.",
+          "next": "a5"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The third day has come, and nobody has been up to the quarry."
+      }
+    },
+    "a5": {
+      "act": 2,
+      "at": "highroad",
+      "who": "officer",
+      "wait_days": 1,
+      "title": "The One Who Carries It Out",
+      "body": "{officer} has six soldiers and an empty wagon, and has sat down on the bank to take both boots off. \"From the town? Good. Is it to be the stone, or the other thing?\" There is a sheaf of papers, tied with string. \"I've eleven of these this month. One is about a river. I'm to arrest it.\" A long look at the road. \"I don't write them. I bring back what it says, and somebody counts it, and it's right or it isn't.\"",
+      "journal": "The soldiers who bring the order to {home} have stopped on the east highroad. {officer} leads them.",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "And if the stone were seven years old?",
+          "hint": "It is worth knowing before the day.",
+          "result": "{officer} unfolds the order and reads it from the top. It takes some time, because it has been read by so many others. \"It doesn't say new,\" says {officer} at last, in some surprise.",
+          "next": "a8",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "proof": 1
+            }
+          },
+          "set": {
+            "soft": 1
+          }
+        },
+        {
+          "id": "purse",
+          "text": "What does it cost to lose a paper?",
+          "hint": "Dear. It buys {home} a year, perhaps two.",
+          "result": "\"In the river, I should think,\" says {officer}, trying how it sounds. \"I'd have to arrest it after all.\"",
+          "next": "end:lost",
+          "cost": 45,
+          "effects": [
+            {
+              "do": "deed",
+              "kind": "BRIBE",
+              "on": "officer"
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "text": "{home} will carry it. Give us until the day.",
+          "hint": "You will have to ask them. They don't know yet.",
+          "result": "\"Carry it?\" says {officer}. \"All of it? With what?\" The boots go back on, one and then the other. \"I'll walk slowly,\" says {officer}.",
+          "next": "a7"
+        },
+        {
+          "id": "go",
+          "text": "I'll see you on the day, then.",
+          "hint": "You go to the green with what you have.",
+          "result": "\"You will,\" says {officer}, not unkindly. \"Everybody does.\"",
+          "next": "a8"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The soldiers have come in off the highroad. It is the third day."
+      }
+    },
+    "a6": {
+      "act": 2,
+      "at": "granary",
+      "who": "clerk",
+      "hours": "dusk",
+      "title": "In Their Voice",
+      "body": "There is one candle behind the granary, and {clerk} holds it so that it lights neither of you. The sheet is good and the seal is real. \"It has to sound like them,\" says {clerk}. \"Don't be clear, whatever you do. If it's clear, they'll know.\"",
+      "journal": "{clerk} will be behind the granary at dusk with a clean sheet and the seal. You are to bring the words.",
+      "choices": [
+        {
+          "id": "plain",
+          "text": "Write it short. The forty loads are forgiven.",
+          "hint": "Kind, and easy to doubt.",
+          "result": "It looks very bare. {clerk} says nothing about it, which is a kindness too.",
+          "next": "a8"
+        },
+        {
+          "id": "grand",
+          "text": "Write it long. Put in three whereases.",
+          "hint": "Nobody will understand it. That is the idea.",
+          "result": "Half way down you stop understanding it yourself. \"That's it,\" whispers {clerk}. \"Oh, that's exactly it.\"",
+          "next": "a8",
+          "set": {
+            "long": 1
+          }
+        },
+        {
+          "id": "burn",
+          "text": "Burn it. There has to be another way.",
+          "hint": "{mason}, up at the quarry, may know one.",
+          "result": "It takes the flame at once. {clerk} watches it go, and breathes out. \"I'd have been very good at it,\" says {clerk}.",
+          "next": "a4",
+          "set": {
+            "sheet": 0
+          }
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The candle behind the granary burned down with nobody to write by it. It is the third day."
+      }
+    },
+    "a7": {
+      "act": 2,
+      "at": "green",
+      "who": "writer",
+      "hours": "dusk",
+      "title": "Who Will Carry?",
+      "body": "You ask them at dusk, because by day everybody has a reason. {writer} stands beside you and looks at the ground. Forty loads, four carts, the whole of the night and the next. Somebody at the back says that the capital never did anything for them. Somebody else says that {writer} sat up with their mother, the winter she died, and that this isn't the capital.",
+      "journal": "At dusk the town will be on the green. Somebody has to ask it to carry forty loads of stone down from the quarry.",
+      "choices": [
+        {
+          "id": "first",
+          "text": "Take the first stone yourself.",
+          "hint": "It is harder to refuse somebody who is already tired. A barrel helps.",
+          "result": "You put your shoulder under it and walk, and don't look round. That is the hard part.",
+          "check": {
+            "base": 0.5,
+            "vars": {
+              "fed": 0.3
+            },
+            "win": "end:carried",
+            "lose": "a8"
+          }
+        },
+        {
+          "id": "names",
+          "text": "Ask who else has ever signed anything.",
+          "hint": "They may be ashamed. They may only be frightened.",
+          "result": "It is quiet for so long that you can hear the fountain. Then a hand goes up, and is looked at, and stays up.",
+          "check": {
+            "base": 0.4,
+            "vars": {
+              "fed": 0.2
+            },
+            "win": "end:carried",
+            "lose": "a8"
+          }
+        },
+        {
+          "id": "barrel",
+          "text": "Send to the Flagon for a barrel first.",
+          "hint": "Nobody lifts stone on an empty stomach.",
+          "result": "Marta sends two, and a bill for one.",
+          "stay": true,
+          "cost": 15,
+          "hidden": true,
+          "needs": {
+            "not_var": {
+              "fed": 1
+            }
+          },
+          "set": {
+            "fed": 1
+          }
+        },
+        {
+          "id": "no",
+          "text": "Let them go home.",
+          "hint": "You go to the third day with what you have.",
+          "result": "They go, quickly, before you can change your mind.",
+          "next": "a8"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "a8",
+        "text": "The town stood on the green until dark and nobody asked it anything. It is the third day."
+      }
+    },
+    "a8": {
+      "act": 3,
+      "at": "green",
+      "who": "officer",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "The Third Day",
+      "body": "Six soldiers, an empty wagon, and {officer} with both boots on. The whole of {home} stands round the column and looks up at the stone face on it, since nobody wants to be seen looking at {writer}. \"Forty loads, or the one who signed,\" says {officer}. \"It's all one to me. I only need to know which way to pack the wagon.\"",
+      "journal": "By day, on the green, {officer} will ask for forty loads of stone, or for {writer}.",
+      "choices": [
+        {
+          "id": "count",
+          "text": "Read out the marks. The stone is cut, and it is theirs.",
+          "hint": "If {officer} can be brought to count it, nobody has to go. It helps to have asked beforehand.",
+          "result": "You read the crown, the year and the number. Then you read them again, for the people at the back.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "proof": 1
+            }
+          },
+          "check": {
+            "base": 0.5,
+            "vars": {
+              "soft": 0.4
+            },
+            "win": "end:counted",
+            "lose": "end:signed"
+          }
+        },
+        {
+          "id": "order",
+          "text": "Hand over the new order.",
+          "hint": "It passes, or it doesn't. If it doesn't, they will want to know whose hand it is.",
+          "result": "{officer} reads it slowly, with a finger. Nobody breathes. {clerk} is looking at a pigeon.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "sheet": 1
+            }
+          },
+          "check": {
+            "base": 0.35,
+            "vars": {
+              "long": 0.4
+            },
+            "win": "end:forged",
+            "lose": "end:caught"
+          }
+        },
+        {
+          "id": "clerk",
+          "text": "Ask {clerk} to say it.",
+          "hint": "The truth, from the one who can be punished for it.",
+          "result": "You say the name. Everybody looks. It takes {clerk} a while to find out that both feet are moving.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "clerk": 1
+            }
+          },
+          "check": {
+            "base": 0.6,
+            "win": "end:corrected",
+            "lose": "end:signed"
+          }
+        },
+        {
+          "id": "give",
+          "text": "Step away from {writer}.",
+          "hint": "The order will have been carried out. {home} will owe nothing.",
+          "result": "It is only one step. It makes a good deal of room.",
+          "next": "end:signed"
+        },
+        {
+          "id": "silent",
+          "text": "Say nothing.",
+          "hint": "It will go as it is written.",
+          "result": "{officer} waits a little, as one waits at a door.",
+          "next": "end:alone"
+        }
+      ],
+      "clock": {
+        "days": 1,
+        "next": "end:alone",
+        "text": "{officer} read the order aloud, twice, as the rule is. Nobody had anything to say."
+      }
+    }
+  },
+  "endings": {
+    "counted": {
+      "title": "It Doesn't Say New",
+      "text": "{officer} rides up to the quarry with you and counts to forty in the wet grass, aloud. Then the order is signed, on a stone, and folded. It takes nine wagons, and by evening the first of the blocks stand in the square with moss still on them. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
+      "after": {
+        "at": "green",
+        "who": "writer",
+        "title": "The Right Number",
+        "body": "\"They've written again,\" says {writer}, and holds the sheet a long way off. \"They thank {home} for its forty loads, and look forward to next year's.\" You both read it. It is very well written. \"I'm going to answer,\" says {writer}. \"I thought, in seven years I shall have all the time in the world.\""
+      },
+      "town": [
+        "Seven years it lay up there, paid for. We walked past it! I had my dinner on it once.",
+        "{writer} is still here. I looked in this morning, to be sure. I'll look in tomorrow, too."
+      ],
+      "abroad": [
+        "{home} had an order for forty loads of stone, and it was lying cut in the grass the whole time. We've gone out to look in our own grass.",
+        "You're from {home}? They say somebody there made the capital count to forty."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "stone_stack",
+        "prompt": "Look at the stones",
+        "title": "Forty Loads",
+        "look": "The last few blocks, left here for the wagon that didn't come back. Each has a crown on it, a year, and a number, and moss. Somebody has begun to use them as a seat. The number on that one is worn off already."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 6
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 2.0
+        },
+        {
+          "do": "renown",
+          "by": 2
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "safe"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "{home} has delivered forty loads of stone, seven years early or seven years late. The count is right."
+        },
+        {
+          "do": "rumour",
+          "text": "The forty loads were cut all along. They'd been lying in the grass for seven years, and nobody at the capital had come for them."
+        },
+        {
+          "do": "song",
+          "text": "Oh, forty stones lay down in the grass, and nobody came, and nobody came."
+        }
+      ]
+    },
+    "corrected": {
+      "title": "One Word",
+      "text": "{clerk} says it, in a voice nobody has heard before. One word was left out. It was left out at the capital, and {clerk} saw it on the first day, and said nothing. {officer} writes that down with great care, and looks relieved: there is somebody to bring back after all, and it is only a clerk. The wagon goes home with a ledger-keeper on it, sitting very straight.",
+      "after": {
+        "at": "hall",
+        "who": "writer",
+        "title": "The Register",
+        "body": "\"They let me look after the book until somebody comes,\" says {writer}. \"I've been reading it. There's a letter in here from {clerk}, to the capital. Eleven years ago. It says the register is wrong in four places, and may it be put right.\" A page is turned back, carefully. \"There's an answer. It says, 'Four places. Granted.'\""
+      },
+      "gone": [
+        "clerk"
+      ],
+      "town": [
+        "All those years I called {clerk} a dry stick. I'd like to have that back.",
+        "{clerk} sat up so straight on that wagon. I took my hat off. I don't know who began it."
+      ],
+      "abroad": [
+        "A clerk stood up in {home} and said the capital was wrong. A clerk! They took {clerk} off for it, of course.",
+        "They say {home} has no clerk now. Nobody wants the chair. It has got too high."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "ledger_desk",
+        "prompt": "Look at the open book",
+        "title": "One Word",
+        "look": "The register of {home}, on a desk under the open sky, where anybody can read it. Seven years back a word has been written in between two others, in a small dry hand: 'off'. Someone has put a flower in to keep the page."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 2
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.0
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "safe"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "An error of one word has been found in the register of {home}. The one who found it is to come and explain it."
+        },
+        {
+          "do": "rumour",
+          "text": "It was one word left out, and the clerk said so to their faces. The wagon didn't go home empty."
+        }
+      ]
+    },
+    "carried": {
+      "title": "Hands",
+      "text": "Nobody sleeps. The four carts go up and down, and between the carts go people, in pairs, with a stone between them in a blanket, not talking. The smith comes. The smith's mother comes. By the third morning there are forty loads on the green, and {officer} walks round them twice, and doesn't ask how. Half of {home} is asleep on the paving.",
+      "after": {
+        "at": "flagon",
+        "who": "writer",
+        "title": "What They Say Now",
+        "body": "\"They nod to me,\" says {writer}. \"Every one of them. I can't cross the green. I wrote one letter, and four hundred people have bad backs.\" A cup is pushed about on the table. \"I said I was sorry to the smith's mother. She said, what for? She said she hadn't been up that late since she was married.\""
+      },
+      "town": [
+        "My back! No, don't be sorry. Feel that. That's stone, that is. I did eleven.",
+        "You took the first one. I was going home, you know. I had my hand on the door."
+      ],
+      "abroad": [
+        "{home} carried forty loads down off the hill in two nights. By hand! We could do that. We shouldn't, but we could.",
+        "Is it true about the smith's mother?"
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "stone_stack",
+        "prompt": "Look at the stones",
+        "title": "Hands",
+        "look": "The soldiers' wagon would only take so much. These are left over. Nobody wants to move them, and nobody is able to. On the side of each there are smears, where hands have been, going a little higher every time."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 8
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.5
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "safe"
+        },
+        {
+          "do": "price",
+          "by": 300
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "{home} has delivered forty loads of stone in two nights. No other town is to be told how."
+        },
+        {
+          "do": "rumour",
+          "text": "The whole of {home} went up to the quarry by night and carried the stone down in blankets."
+        },
+        {
+          "do": "song",
+          "text": "Take the one end, neighbour, I'll take the other, and mind the step, and mind your mother."
+        }
+      ]
+    },
+    "forged": {
+      "title": "Whereas",
+      "text": "{officer} gets to the third whereas and gives up. The seal is good. Nobody has ever invented a sentence as bad as that one. \"Forgiven, I think it comes to,\" says {officer}. \"In perpetuity. Whatever that is.\" The soldiers turn the wagon round. You find that you have been holding {clerk}'s sleeve.",
+      "after": {
+        "at": "granary",
+        "who": "clerk",
+        "title": "A Good Hand",
+        "body": "\"I dream in it now,\" says {clerk}. \"Whereas the kettle. Whereas the cat.\" A look round the corner of the granary. \"Three people have come to me since. A widow. A man with a wall. They don't ask. They only stand there and say what a pity it is about their paper.\" Then, very low: \"Would you do the wall? I thought I might do the widow.\""
+      },
+      "town": [
+        "In perpetuity! That's longer than for ever. I asked.",
+        "Nobody can tell me what that order says. So it must be real."
+      ],
+      "abroad": [
+        "{home} has been let off its stone in perpetuity. How do you get let off? Who do you see?",
+        "They've a paper in {home} that nobody can read the end of. I'd like one."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "tax_notice",
+        "prompt": "Read the order",
+        "title": "Whereas",
+        "look": "The order, nailed up where all may read it: 'Whereas, and notwithstanding which, the aforesaid loads being forty, or not, as the case was...' It goes on. At the foot is the seal of {realm}. If you know where to look, one of the whereases has your spelling."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 5
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "safe"
+        },
+        {
+          "do": "mark",
+          "key": "petition.forged",
+          "value": "yes"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "The forty loads of {home} are forgiven in perpetuity, whereas and notwithstanding."
+        },
+        {
+          "do": "rumour",
+          "text": "There's a new order from the capital, and it lets {home} off for ever. Nobody can say when it came."
+        }
+      ]
+    },
+    "caught": {
+      "title": "It Is Clear",
+      "text": "{officer} reads it once. \"This is clear,\" says {officer} sadly. \"I understood it.\" After that there is only the question of whose hand it is, and {writer} says it before you can: \"Mine. It was me. I sign everything.\" They take {writer}, and a fine from the town, and on the way out {officer} gives you back the pen.",
+      "after": {
+        "at": "cottage",
+        "who": "kin",
+        "title": "The Pen",
+        "body": "The winter coat is not on its hook. \"It said on the paper that it was to be till the stone is paid,\" says {kin}. \"Now it doesn't say till anything.\" One shirt has been left behind, folded. \"I know whose hand it was. I'm not going to say it. I only want you to know that I know, when you walk by.\""
+      },
+      "gone": [
+        "writer"
+      ],
+      "town": [
+        "{writer} said it was {writer}'s hand. {writer} can't spell that well. We all know that. We all kept quiet.",
+        "Clear! That was the trouble. You'd think somebody would have told you."
+      ],
+      "abroad": [
+        "Somebody in {home} tried to write to themselves from the capital. They say it was too well put.",
+        "They took a name off the roll in {home}, over a paper. Don't ask us to sign for that, friend."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "left_bag",
+        "prompt": "Look at the bag",
+        "title": "Two Shirts",
+        "look": "A bag, packed for a week, that was not allowed on the wagon. It has two shirts in it. Nobody likes to take it in, because then it would be somebody's. Under the strap there is a pen, and that is yours."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -7
+        },
+        {
+          "do": "purse",
+          "by": -20
+        },
+        {
+          "do": "bounty",
+          "by": 25,
+          "crime": "forgery"
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "taken"
+        },
+        {
+          "do": "mark",
+          "key": "petition.forged",
+          "value": "caught"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "A false order was shown at {home}. The hand has been found. {home} pays for the paper."
+        },
+        {
+          "do": "rumour",
+          "text": "They took {writer} for a forged order. Look who isn't saying anything."
+        }
+      ]
+    },
+    "signed": {
+      "title": "Whoever Signed",
+      "text": "{writer} gets up on the wagon without being asked, and moves over, to leave room for the stone, as if there might still be some. {kin} comes with the coat. There is some trouble about the buttons. Then the wagon goes, and {home} is square with {realm}, and everybody finds that they had somewhere to be.",
+      "after": {
+        "at": "cottage",
+        "who": "kin",
+        "title": "On Its Hook",
+        "body": "\"There's been a letter,\" says {kin}. \"It's well. It's a road they are building. It's stone they are carrying.\" The letter is read to you as far as a certain place, and there it's folded up. \"It says to thank you for trying. I thought that you should hear it said.\" The hook behind the door is empty, and has been dusted."
+      },
+      "gone": [
+        "writer"
+      ],
+      "town": [
+        "It was only the one. It might have been any of us. That's what I keep saying to people.",
+        "We don't owe the capital a thing now. It's very restful. I can't sleep."
+      ],
+      "abroad": [
+        "They let one of theirs go off on the wagon, down in {home}. For a letter. We've stopped writing letters.",
+        "How is it in {home}? Quiet, I'd think."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "left_bag",
+        "prompt": "Look at the bag",
+        "title": "Two Shirts",
+        "look": "A bag, packed for a week, that was forgotten beside the wagon, or not forgotten. It has two shirts in it. It is always dry, even after rain. Somebody must take it in at night, and put it out again."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -6
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 0.5
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "taken"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "The order touching {home} has been carried out. {home} owes nothing."
+        },
+        {
+          "do": "rumour",
+          "text": "{writer} went with the soldiers. {home} is square with the capital, and nobody will look at the green."
+        }
+      ]
+    },
+    "fled": {
+      "title": "Asleep",
+      "text": "You leave {writer} at a charcoal burner's fire, an hour into the deep wood, with the coat buttoned to the chin. On the third day {officer} asks {home} for the one who signed, and the whole town turns out to have been asleep. So the soldiers take what is there: nine sacks from the granary, two mules, and the bell. \"I'll put down that you were very tired,\" says {officer}.",
+      "after": {
+        "at": "deepwood",
+        "who": "kin",
+        "title": "Smoke",
+        "body": "{kin} is standing where the trail begins, with a loaf, looking at nothing in particular. \"There's a smoke, on clear days,\" says {kin}. \"It might be anybody's.\" The loaf is put down on a stump, and a cloth over it. \"They want their bell back, in the town. They've stopped saying it to me. They say it to each other, when I come in.\""
+      },
+      "gone": [
+        "writer"
+      ],
+      "town": [
+        "I was asleep. We all were. Ask anyone! I was the soundest.",
+        "Nine sacks. I'm not saying anything. I'm only saying nine."
+      ],
+      "abroad": [
+        "The whole of {home} slept through a visit from the soldiers. They took the bell, to make sure of next time.",
+        "If anybody asks us, we haven't seen a stranger in a buttoned coat."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "empty_frame",
+        "prompt": "Look at the empty frame",
+        "title": "Where the Bell Was",
+        "look": "The frame of the town's bell, without the bell. At noon somebody still comes and stands here for as long as it used to ring. A paper has been pinned to the post: 'Taken on account'."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -3
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 900
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "away"
+        },
+        {
+          "do": "deed",
+          "kind": "FREE",
+          "on": "writer"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "{home} was found asleep. Nine sacks, two mules and a bell are held on account."
+        },
+        {
+          "do": "rumour",
+          "text": "{writer} is gone, and nobody saw it. The soldiers took nine sacks and the bell instead."
+        }
+      ]
+    },
+    "lost": {
+      "title": "In the River",
+      "text": "There is no third day. {officer} rides up to the green, says in a loud voice that a paper has been lost in the river, with great regret, and rides off again. {home} waits until dark, in case. Then somebody laughs, and can't stop. The order is still nailed to the column. {writer} takes it down, and doesn't seem to know where to put it.",
+      "after": {
+        "at": "green",
+        "who": "writer",
+        "title": "A Year, Perhaps Two",
+        "body": "\"You paid, didn't you?\" says {writer}. \"I'm not asking. I'm putting it down somewhere so that I remember.\" The sheet has been folded very small. \"They'll find out that they never had their stone. It'll go in at one end again. A year, two, and it'll come out here, and I'll be older.\" A thumb runs along the fold. \"I'll have said more by then. I'll have said it better.\""
+      },
+      "town": [
+        "Lost in the river! The officer didn't even have wet boots.",
+        "It'll come round again. These things do. But not this year. This year I'm painting the door."
+      ],
+      "abroad": [
+        "They say an order for {home} fell in the river. We've a river. How deep has it to be?",
+        "An officer came through here laughing. All alone. We shut the door."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "In Case",
+        "look": "{writer}'s stool, by the column, facing the east road. {writer} sits here in the evening, for an hour, in case. There is a pen on it, and a stone to keep it from blowing away."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 3
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "safe"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "A paper touching {home} has been lost in the river, with great regret."
+        },
+        {
+          "do": "rumour",
+          "text": "The order was lost in the river. The officer was sorry about it all the way to the inn."
+        }
+      ]
+    },
+    "alone": {
+      "title": "As It Is Written",
+      "text": "The order is read aloud, twice, as the rule is. Nobody says anything. {writer} is helped up on the wagon by a soldier, who is polite about it. Later {clerk} is seen to go to the column and stand before the sheet for a long time, with a hand up, as if to point at a word. Then it begins to rain, and {clerk} goes in.",
+      "after": {
+        "at": "hall",
+        "who": "clerk",
+        "title": "The Word",
+        "body": "\"One word was left out,\" says {clerk}. \"I saw it on the first day.\" The register is open at the place. \"I waited for somebody to ask me. All three days. I had it ready. I had my collar on.\" The book is shut, gently. \"I've been thinking that it may be the same at the capital. A great many people, with their collars on.\""
+      },
+      "gone": [
+        "writer"
+      ],
+      "town": [
+        "Somebody should have said something. I said so at the time. Not loudly.",
+        "It rained, after. That's all I remember. It came on to rain."
+      ],
+      "abroad": [
+        "They took one off the green in {home}, over a letter, and the whole town watched. We'd have watched as well, I suppose.",
+        "It's all in order in {home}, I hear. All of it. In order."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          11.4,
+          7.2
+        ],
+        "prop": "left_bag",
+        "prompt": "Look at the bag",
+        "title": "Two Shirts",
+        "look": "A bag, packed for a week, left where the wagon stood. It has two shirts in it. People walk round it. They have begun to walk round the place where it is even on the days when somebody has taken it in."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -5
+        },
+        {
+          "do": "mark",
+          "key": "petition.writer",
+          "value": "taken"
+        },
+        {
+          "do": "proclaim",
+          "title": "In answer to yours",
+          "text": "The order touching {home} has been carried out as it is written."
+        },
+        {
+          "do": "rumour",
+          "text": "They read it out and they took {writer}, and that was all. It took less time than the market."
+        }
+      ]
+    }
+  },
+  "adapt": [
+    {
+      "when": "ruler_changed",
+      "note": "There is a new face to be carved on the column. The order stands."
+    },
+    {
+      "when": "dead:writer",
+      "recast": true
+    },
+    {
+      "when": "town_fallen",
+      "end": "alone"
+    }
+  ]
+}

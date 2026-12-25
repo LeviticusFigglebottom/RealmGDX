@@ -1212,6 +1212,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	world_seed = p_seed
 	_page = true
 	flora_k = from.flora_k
+	kept = from.kept                        # an older journey's things lie in the country too
 	if is_instance_valid(bank) and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 
@@ -2123,6 +2124,39 @@ const TOWN_R := 58.0
 
 
 ## Craft is merged per 64 m cell; Belorgard is one chunk of its own (four cells meet at the crossroads).
+## Cloud WE: what of Belorgard answers the weather (HamletSky): the washing in one mesh of its own, and each house's windows.
+func _answer_sky(root: Node3D, sites: Array, prefab_of: Dictionary, xf_of: Array) -> void:
+	var hung := Kit.Batch.new()
+	for i in sites.size():
+		var st: Dictionary = sites[i]
+		var key := CraftJob.key_of(st)
+		var pf: Dictionary = prefab_of[key]
+		if pf.has("hung_out") and not (pf["hung_out"] as Array).is_empty():
+			hung.add_arrays(pf["hung_out"] as Array, xf_of[i] as Transform3D)
+		if String(st["kind"]) != "structure" or pf.is_empty():
+			continue
+		var wins: Array = []
+		HamletSky.set_at(HamletSky.learn(key, pf["surfaces"]), xf_of[i] as Transform3D, wins)
+		if wins.is_empty():
+			continue
+		var house := Node3D.new()
+		house.name = "Windows_" + String(st["id"])
+		house.set_meta(HamletSky.SITE, i)
+		HamletSky.mark(house, wins)
+		root.add_child(house)
+	if hung.is_empty():
+		return
+	var yards := Node3D.new()
+	yards.name = "Yards"
+	var mi := MeshInstance3D.new()
+	mi.name = HamletSky.WASHING
+	mi.mesh = hung.commit(material(), glow_material())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	yards.add_child(mi)
+	HamletSky.mark(yards, [])
+	root.add_child(yards)
+
+
 func _cell_key(x: float, z: float) -> int:
 	if x * x + z * z < TOWN_R * TOWN_R:
 		return TOWN_KEY
@@ -2232,6 +2266,10 @@ func _build_dressing(between := Callable()) -> void:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
 			pf_new.append([i, surfs])
+		if visuals and String(ukeys[i]).contains("|" + HamletSky.LINE + "|") and not surfs.is_empty():      # cloud WE: what hangs on a line comes in from the rain
+			var line := HamletSky.split_washing((surfs[0] as Array)[0] as Array)
+			pm["hung_out"] = line[1]
+			surfs = [[line[0], false]] + surfs.slice(1)
 		pm["surfaces"] = surfs if visuals else []
 	stats["t_read"] = Time.get_ticks_msec() - tt
 	stats["t_read_first"] = t_first_read
@@ -2277,6 +2315,8 @@ func _build_dressing(between := Callable()) -> void:
 				continue
 			for sf: Array in pf2["surfaces"]:
 				bt.add_arrays(sf[0] as Array, xf_of[si] as Transform3D, bool(sf[1]))
+			if visuals and String(st2["kind"]) == "structure":
+				HamletSky.learn(CraftJob.key_of(st2), pf2["surfaces"])      # cloud WE: its windows, for the shutters
 			var cf: PackedVector3Array = pf2["col"]
 			if not cf.is_empty():
 				faces.append_array((xf_of[si] as Transform3D) * cf)
@@ -2314,6 +2354,8 @@ func _build_dressing(between := Callable()) -> void:
 		glows[cell_keys[ci]] = cell_glow[ci]
 		meshes[cell_keys[ci]] = cell_mesh[ci]
 	var smokers: Array = plan.get("smoke")
+	if visuals:
+		_answer_sky(root, sites, prefab_of, xf_of)
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]

@@ -175,6 +175,85 @@ first. Delves were not measured; one seed pair and four kinds are a hint, not a 
 
 ## Results
 
+## The fifteen kinds of place played whole, 25 December 2026
+
+The lead's order: are they good to play? `run_db_fifteen.gd` takes places as they stand in the countries of real seeds (their own size, tier, land and people), up to five of a kind, no two of a kind from one country. The looker plays them (he looks round, reads and tries everything, and mends in the town after a fall), dressed and as strong as `bots.json fit` says for the place's tier. **He is a bot: his minutes are a careful player's who knows the keys, his falls those of one who reads seven tells of ten. No person has been timed.** Buried city: three places only, its land is rare. The blight's heart: from `-blight-odds`, for it stands in no country without its odds.
+
+**Before and after the same day's mending** (73 places each):
+
+| Tier and size | Places | Cleared before | after | Without a fall before | after | Falls to the lord before | after | to others before | after |
+|---|---|---|---|---|---|---|---|---|---|
+| 1, den | 3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 |
+| 1, hold | 19 | 19 | 19 | 16 | 16 | 3 | 3 | 0 | 0 |
+| 2, hold | 23 | 14 | 22 | 2 | 11 | 31 | 10 | 21 | 4 |
+| 3, delve | 28 | 14 | 21 | 5 | 10 | 32 | 16 | 32 | 20 |
+
+What was mended: a lord's stroke weighs two plain blows at the most, whatever else is against the hero (it reached 81 of 100 health); dwellers and lords grow from tier to tier by a slope, where there was a cliff between 1 and 2.
+
+**After, by place:**
+
+| Place | Cleared | Falls in all | Minutes, mean (from, to) | Draughts and dressings used | Things carried home | Riddles solved | Rooms seen |
+|---|---|---|---|---|---|---|---|
+| abandoned_mine | 5 of 5 | 2 | 17 (10 to 24) | 13.6 | 31 | 2.0 | 90 of 90 |
+| cave_mouth | 5 of 5 | 1 | 11 (5 to 14) | 9.6 | 20 | 1.6 | 56 of 59 |
+| ice_cave | 5 of 5 | 6 | 22 (13 to 30) | 23.2 | 32 | 2.6 | 89 of 92 |
+| lava_tube | 4 of 5 | 5 | 20 (6 to 35) | 21.8 | 26 | 3.2 | 84 of 87 |
+| sunken_temple | 5 of 5 | 2 | 18 (12 to 23) | 16.8 | 32 | 2.6 | 93 of 94 |
+| overgrown_ziggurat | 5 of 5 | 3 | 14 (2 to 27) | 17.6 | 22 | 1.4 | 63 of 65 |
+| sacrificial_altar | 4 of 5 | 6 | 18 (1 to 38) | 20.2 | 26 | 2.4 | 72 of 73 |
+| buried_city | 3 of 3 | 0 | 16 (11 to 23) | 11.3 | 30 | 2.7 | 53 of 53 |
+| crypt | 5 of 5 | 3 | 19 (4 to 32) | 17.8 | 24 | 2.6 | 80 of 82 |
+| ossuary | 4 of 5 | 6 | 17 (7 to 32) | 20.8 | 26 | 2.0 | 74 of 83 |
+| barrow | 4 of 5 | 8 | 20 (8 to 38) | 21.0 | 24 | 2.6 | 80 of 84 |
+| sinkhole | 5 of 5 | 2 | 14 (7 to 28) | 13.8 | 22 | 2.0 | 68 of 72 |
+| geode_grotto | 3 of 5 | 6 | 20 (8 to 33) | 25.2 | 25 | 2.2 | 76 of 79 |
+| blight_heart | 4 of 5 | 1 | 13 (8 to 19) | 13.6 | 24 | 2.4 | 71 of 72 |
+| necromancer_tower | 4 of 5 | 2 | 20 (8 to 39) | 15.6 | 16 | 2.2 | 83 of 83 |
+
+- **Not cleared, eight of 73:** seven were given up after falls: ossuary, barrow (kurgan guardians, three at a time), two geodes (crystal golems, the drake), lava tube (three fire elementals), altar (the hierophant), blight (at a pack, after one fall). All but the blight are tier 3. In the eighth, a tower of nine levels, the bot did not climb the stair again after a fall; the way was open.
+- **No kind is only a corridor with foes:** every kind has riddles solved (1.4 to 3.2 a place), things found, and nearly every room seen.
+- **Where a place's time goes** (seconds, mean): walking 393, riddles 186, fighting 177, looking 163, waiting 57, mending 31, using 29.
+- **Not measured:** the hero five levels on (the bots know gear and Vigor by tier, not levels; two tiers better dressed is to be run), and dull stretches, which a bot does not feel.
+
+## Holds on 25 December 2026: every kind, one place each
+
+Tree: `claude/cloud-db-two6` 9bd35ba31 (geode and blight in it). Seed 11, tier 1, the bots with weapon and armour, a sim clock. **One seed a kind: a row says how this place went, not what the kind is worth.** The bots know the keys and solve at the bot's pace; no person has been timed.
+
+- **The looker (he looks round, reads and tries everything): 7.7 minutes in the mean, 4.6 to 10.7; the band asks for 10 to 30, 12 are meant.** 2 of 27 are in the band. All 27 cleared, 3 falls.
+- The steady player: 5.3 minutes, 26 of 27 cleared, 4 falls.
+- Where the looker's time goes, seconds a hold: walk 124, look 108, solve 107, fight 69, wait 34, mend 12, use 10.
+- Places where he solved one riddle: 6.2 minutes (10 places); two: 8.5 (16). The larger ones also have more rooms, so not all of the difference is the riddle's.
+
+| Kind | Looker, min | Steady, min | Rooms seen | Riddles | Falls (looker) |
+|---|---|---|---|---|---|
+| ice_cavern | 4.6 | 3.8 | 6 of 8 | 1 | 0 |
+| siege_tunnel | 5.2 | 4.9 | 10 of 11 | 1 | 0 |
+| barrow | 5.8 | 4.7 | 9 of 10 | 1 | 1 |
+| cave | 5.9 | 4.5 | 10 of 11 | 1 | 0 |
+| dragon_roost | 5.9 | 4.1 | 6 of 8 | 1 | 0 |
+| lair | 6.1 | 2.8 | 7 of 8 | 2 | 0 |
+| beast_nest | 6.3 | 3.9 | 7 of 7 | 2 | 0 |
+| fey_hollow | 6.4 | 4.1 | 6 of 9 | 1 | 0 |
+| smugglers_cove | 6.4 | 4.7 | 9 of 10 | 1 | 0 |
+| blight | 6.7 | 8.0 (gave_up) | 10 of 12 | 1 | 0 |
+| catacomb | 6.7 | 3.9 | 8 of 8 | 2 | 0 |
+| ruin_hideout | 7.1 | 5.3 | 8 of 9 | 1 | 1 |
+| warren | 7.3 | 5.0 | 9 of 9 | 2 | 0 |
+| sunken_temple | 7.7 | 5.1 | 10 of 10 | 2 | 0 |
+| spire | 8.0 | 5.5 | 10 of 10 | 1 | 0 |
+| oubliette | 8.2 | 5.2 | 8 of 8 | 2 | 0 |
+| mine | 8.3 | 5.6 | 10 of 11 | 2 | 0 |
+| delve_hold | 8.9 | 6.1 | 10 of 10 | 2 | 0 |
+| insect_hive | 8.9 | 5.4 | 13 of 13 | 2 | 1 |
+| cult_shrine | 9.0 | 6.1 | 12 of 12 | 2 | 0 |
+| geode | 9.2 | 9.6 | 10 of 10 | 2 | 0 |
+| lava_depth | 9.5 | 6.2 | 10 of 10 | 2 | 0 |
+| sewer | 9.8 | 5.9 | 12 of 12 | 0 | 0 |
+| vault_library | 9.8 | 5.3 | 7 of 8 | 2 | 0 |
+| flooded_depth | 9.9 | 6.0 | 12 of 12 | 2 | 0 |
+| crypt | 10.2 | 5.5 | 10 of 11 | 2 | 0 |
+| haunted_manor | 10.7 | 5.9 | 13 of 13 | 2 | 0 |
+
 <!-- bots:results -->
 Run: mode `full`, 150 runs, delve setting `wayfarer`, 25 kinds, sizes den, hold, delve, deep_delve.
 

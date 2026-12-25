@@ -28,10 +28,22 @@ const LOT_SIZES := {
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
 	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
 	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
+	&"chief_blackhouse": Vector3i(224, 82, 112), &"chief_mead_hall": Vector3i(216, 122, 128), &"water_court": Vector3i(184, 108, 172),      # CultureHalls; theme-lint: ok, ids of forms
+	&"village_hall": Vector3i(184, 122, 112), &"polder_hall": Vector3i(184, 128, 144), &"council_longhouse": Vector3i(204, 138, 132),      # theme-lint: ok, ids of forms
+	&"bank_house": Vector3i(136, 126, 132), &"argentaria": Vector3i(140, 92, 146), &"money_court": Vector3i(144, 84, 132),
+	&"general_store": Vector3i(152, 98, 112), &"clan_store": Vector3i(168, 74, 112), &"stilt_store": Vector3i(148, 124, 148),
+	&"stable_yard": Vector3i(212, 98, 212), &"clan_stable": Vector3i(208, 72, 200), &"horse_lines": Vector3i(208, 82, 204),      # theme-lint: ok, ids of forms
+	&"fjord_store": Vector3i(132, 102, 118), &"taberna": Vector3i(128, 116, 108), &"spice_store": Vector3i(148, 86, 126),
+	&"trade_tent": Vector3i(176, 74, 130), &"canopy_store": Vector3i(152, 136, 170), &"burrow_store": Vector3i(168, 72, 120),
+	&"hold_store": Vector3i(152, 84, 116), &"basilica": Vector3i(176, 122, 196), &"ziggurat_court": Vector3i(184, 158, 226),
+	&"common_oven": Vector3i(100, 78, 88), &"wash_house": Vector3i(128, 62, 104),
+	&"manor_farm": Vector3i(272, 124, 264), &"fjord_farm": Vector3i(264, 106, 256), &"villa_farm": Vector3i(272, 106, 264),      # theme-lint: ok, ids of forms
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }
 
 ## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
+const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
+
 const WALL_SIZES := {
 	&"wall_ashlar": Vector3i(128, 100, 40), &"gate_ashlar": Vector3i(128, 176, 112), &"tower_square": Vector3i(84, 168, 84),
 }
@@ -45,6 +57,8 @@ var h := 0
 var d := 0
 var cx := 0
 var cz := 0
+var uses := []                         # [what, [[x, z], ..]]: what the house is for, and where one stands to it (HouseRoom)
+var board := []                        # [x, y, z] of its sign over the street
 var door := []                        # [x, y, z, w, h] in the form's own frame (y over the ground)
 
 
@@ -54,6 +68,8 @@ static func has_type(t: StringName) -> bool:
 
 static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var f := CultureForms.new()
+	if not f.has_method("_" + String(t)):
+		f = (load(HALLS) as GDScript).new() as CultureForms
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	var lot: Vector3i = LOT_SIZES[t] if LOT_SIZES.has(t) else WALL_SIZES[t]
@@ -74,8 +90,13 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f.vol.fill_box(Vector3i(x, int(r[1]), z), Vector3i(x, int(r[2]), z), 0)
 		cut += int(r[2]) - int(r[1]) + 1
 	var dr: Array = f.door
-	return {"vol": f.vol, "meta": {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
-		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}}
+	var meta := {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
+		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
+	if not f.uses.is_empty():
+		meta["uses"] = f.uses
+	if not f.board.is_empty():
+		meta["sign"] = [int(f.board[0]), int(f.board[1]) + Y0, int(f.board[2])]
+	return {"vol": f.vol, "meta": meta}
 
 
 # ------------------------------------------------------------------ strokes

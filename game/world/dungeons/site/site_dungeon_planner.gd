@@ -183,6 +183,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	if danger < 0.0:
 		danger = float((RU.tier_rules.danger_from_tier as Array)[tier - 1])
 	var amb: Dictionary = ((RU.ambience_by_family as Dictionary).get(family, RU.ambience_by_family.temperate) as Dictionary).duplicate()
+	amb.merge(K.get("ambience", {}), true)      # what a kind keeps to in any land (a mount that is dry in the rain)
 
 	var p := {
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,

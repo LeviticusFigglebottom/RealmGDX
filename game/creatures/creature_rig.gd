@@ -12,6 +12,7 @@ var model: CreatureModel = null
 var motion: CreatureMotion = null
 var skin: MeshInstance3D = null
 var speed := 0.0                       # m/s forward, for the stance sweep and the wind in tail and mane
+var stretch := 1.0                     # the stride's length against the clip's (its owner steps it: `own_phase`); 1 for all who do not say
 var turn_rate := 0.0                   # rad/s
 var look_at_point := Vector3.INF       # world: what it has its eye on (INF: nothing)
 var look_weight := 1.0
@@ -180,12 +181,16 @@ func _step(c: CreatureMotion.Clip, p: float, dt: float) -> float:
 func _add(c: CreatureMotion.Clip, p: float, w: float) -> void:
 	var sweep := INF
 	var turn := 0.0
+	var duty := c.duty
 	if c.stride > 0.0:
+		# A longer stride is for the most part a longer flight: a leg only reaches so far, so the hoof is down for less of it.
+		duty = clampf(c.duty * pow(stretch, -0.7), 0.1, 0.7) if c.duty > 0.0 else 0.0
+		var stride := c.stride * stretch
 		var going := absf(speed) + absf(turn_rate) * 0.6
 		var share := speed / going if going > 0.01 else 0.0
-		sweep = c.stride / (S * motion.size) * c.duty * share
-		turn = turn_rate * c.stride * c.duty / maxf(going, 0.3)
-	motion.add(c, p, w, sweep, turn)
+		sweep = stride / (S * motion.size) * duty * share
+		turn = turn_rate * stride * duty / maxf(going, 0.3)
+	motion.add(c, p, w, sweep, turn, duty)
 
 
 func _bone(n: Variant) -> int:

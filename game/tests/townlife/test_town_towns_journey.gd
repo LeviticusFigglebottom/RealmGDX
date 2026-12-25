@@ -5,8 +5,8 @@ extends SceneTree
 ##
 ## The country: REALM_REGION=1 (the switch the lead will turn on for every player; set here as the environment the
 ## CI gives the suite), and two New Journey rules set as the rules panel sets them: world.generator = v2 (the
-## Chronicle's towns with walls and districts) and settlement.size_distribution = few_large. Seed 5 then gives a
-## steppe riders' city and town and a fjordfolk village round Belorgard (CultureRegistry: the Chronicle's own numbers).
+## Chronicle's towns with walls and districts) and settlement.size_distribution = few_large. Seed 7 then gives
+## two hearthfolk towns and a fenfolk village round Belorgard (seed 5, walked before, has no village any more: 25 December, batch 8).
 ##
 ##   TT0  Title -> New Journey -> rules -> Begin Journey by the buttons boots the valley with the country
 ##   TT1  the country has two towns (town or city) and a village, of at least two cultures
@@ -29,7 +29,7 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
-const SEED := 5
+const SEED := 7
 const KNOBS := {"world.generator": "v2", "settlement.size_distribution": "few_large"}
 
 var D: RefCounted = null

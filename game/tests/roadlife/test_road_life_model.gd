@@ -224,6 +224,43 @@ func _run() -> void:
 	var way := func(x: float, z: float) -> Vector2: return RoadLife._in_its_way(walker, Vector3.ZERO, Vector3(x, 0.0, z))
 	_gate("RL6e", (way.call(0.0, 2.0) as Vector2).is_equal_approx(Vector2(2.0, 0.0)) and absf((way.call(2.0, 1.0) as Vector2).y) > 1.2 and (way.call(0.0, -1.0) as Vector2).x < 0.0,
 		"before it, beside it and behind it are told apart", "%s %s %s" % [way.call(0.0, 2.0), way.call(2.0, 1.0), way.call(0.0, -1.0)])
+	# ---- RL20 (cloud WE) every multiplier's name is a fact that exists (a "winter" that nobody told kept farmers and shepherds on the roads all year),
+	# here and in the encounters' file; and what winter's roads then are, on three seeds: fewer, and never empty
+	var told := (WildWorldRead.read(null, 0, {"on_road": true, "klass": "arterial"}, {"hour": 12.0}, {}, WildEncounterDirector.doc())["facts"] as Dictionary).keys()
+	told.append_array(["fair", "market_day", "danger"])                   # the day's own (RoadParties)
+	var unheard := func(doc: Dictionary) -> Array:
+		var out: Array = []
+		for k: String in (doc.get("kinds", {}) as Dictionary):
+			var kd: Dictionary = doc["kinds"][k]
+			var mu: Dictionary = kd.get("mult", (kd.get("weight", {}) as Dictionary).get("mult", {}) if kd.get("weight") is Dictionary else {})
+			for f: String in mu:
+				if f not in told:
+					out.append(k + ": " + f)
+		return out
+	_pair("RL20", "every multiplier asks a fact somebody tells", (unheard.call(d) as Array).is_empty() and (unheard.call(WildEncounterDirector.doc()) as Array).is_empty(),
+		(unheard.call(_broken(["kinds", "farmer", "mult"], {"winter": 0.5})) as Array).is_empty(), "%s %s; %d facts" % [unheard.call(d), unheard.call(WildEncounterDirector.doc()), told.size()])
+	var by_lane := _road("lane", "winter_lane")
+	var counted := func(doc: Dictionary, season: String) -> Dictionary:
+		var by := {"all": 0}
+		for sd: int in [1, 5, 15]:                               # (at eleven only: a shepherd is out all day and would be counted again and again)
+			for day in range(1, 101):
+				for h: int in [11]:
+					RoadParties.forget()
+					for p: Dictionary in RoadParties.parties_on(doc, by_lane, _ctx(float(day) * 1440.0 + float(h) * 60.0, {"war": 0.0, "armies_near": 0.0, "storm": 0.0, "season_" + season: 1.0}, {"seed": sd})):
+						by["all"] += 1
+						by[String(p["kind"])] = int(by.get(String(p["kind"]), 0)) + 1
+		RoadParties.forget()
+		return by
+	var su: Dictionary = counted.call(d, "summer")
+	var wi: Dictionary = counted.call(d, "winter")
+	var old := _broken(["kinds", "farmer", "mult"], {"market_day": 2.5, "fair": 2.0, "winter": 0.5})
+	old["kinds"]["shepherd"]["mult"] = {"winter": 0.2, "war": 0.8}
+	var wo: Dictionary = counted.call(old, "winter")
+	# (Heads, winter against summer. With the names wrong 0.79 of the shepherds and 0.80 of the farmers were still about, the roads' own winter; right, some
+	# 0.35 and 0.53: the bars stand halfway.)
+	var thins := func(w: Dictionary) -> bool: return float(w.get("shepherd", 0)) < 0.57 * float(su["shepherd"]) and float(w.get("farmer", 0)) < 0.67 * float(su["farmer"])
+	_pair("RL20b", "in winter shepherds and farmers stay at home more than others do", bool(thins.call(wi)), bool(thins.call(wo)), "summer %s, winter %s, as it was %s" % [su, wi, wo])
+	_gate("RL20c", float(wi["all"]) > 0.4 * float(su["all"]) and float(wi["all"]) < 0.95 * float(su["all"]), "winter's roads: fewer, not empty", "%d of %d" % [wi["all"], su["all"]])
 	# ---- RL7 rain: who shelters stands still, who does not goes on
 	var T0 := 5.0 * 1440.0 + 600.0
 	var rain := {"rain_now": true, "pauses": [[T0, INF]]}

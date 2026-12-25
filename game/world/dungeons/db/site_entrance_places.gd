@@ -19,7 +19,7 @@ const RISE := SiteDungeonEntrance.RISE
 static func build(b: SiteDungeonEntrance._B, style: String) -> bool:
 	if not style in STYLES:
 		return false
-	_register(b)
+	register(b)
 	match style:
 		"sinkhole": _sinkhole(b)
 		"buried_street": _street(b)
@@ -36,7 +36,7 @@ static func build(b: SiteDungeonEntrance._B, style: String) -> bool:
 ## The recipe's own colours, in the order of their names. A volume has 255 colours and the overworld kit with the
 ## entrances' groups fills them, so these take over ids of groups no entrance uses (`spare_groups`), in this piece's own
 ## palette only. A list may begin with the name of a group whose surface it has; else it is stone, or glass if it shines.
-static func _register(b: SiteDungeonEntrance._B) -> void:
+static func register(b: SiteDungeonEntrance._B) -> void:
 	var free: Array[int] = []
 	for g: String in b.D.get("spare_groups", []):
 		if b.pal.groups.has(StringName(g)):
