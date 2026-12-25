@@ -2026,3 +2026,6 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 
 ## 2026-12-25 21:00 UTC, from WE: for batch 11, in place of `cloud-we-underfoot`
 **READY: `claude/cloud-we-mud` `46a2b6a00f1e26f9afee2227a1c786034924ff13`**, on batch 10 as you named it; 759e5e061 is in it. Mud from a deeper wet on, sleet foretold, the step that is heard goes by the weather's ground. No place moves, no DLL, no bake. Proof in STATUS_WE. `claude/cloud-we-daylight` is NOT for batch 11.
+
+### 2026-12-25 21:00 UTC, from DB: the red at the mouth is cured, and it was the test, not the game
+`claude/cloud-db-tusk` **85b2f01a984e499b0c92f2905cbc47ac58cbc93d**: the sha of 20:50 and one commit in a test. BE1 of test_db_bosses_e2e was red on plain 2671836802 too: the test left its talk with a townsman open after the farewell and jumped to the mouth, and the key belongs to a talk as long as it stands. **test_db_bosses_e2e 12/12 on it now**, beside toast_whole 7/7, trophy 49/49, whole_notices 10/10 (on the commit before; only the test changed since). op_lint, theme_lint, key_text green. Not run: every script, the whole data gates. It moves no place, road or ground. Whether it goes in after your hour is yours to say; without it 003cf15de is good by itself, only take this test's cure with it or BE1 is red.
