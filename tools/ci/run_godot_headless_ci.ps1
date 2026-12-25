@@ -1044,6 +1044,8 @@ $godotSuites = @(
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
+    @{ Name = "test_quarter_things"; Script = "res://world/structures/tests/test_quarter_things.gd" },
+    @{ Name = "test_quarter_things_walk"; Script = "res://world/structures/tests/test_quarter_things_walk.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_region_left_behind"; Script = "res://world/region/tests/test_region_left_behind.gd" },
     @{ Name = "test_closed_in_the_valley"; Script = "res://world/region/tests/test_closed_in_the_valley.gd" },

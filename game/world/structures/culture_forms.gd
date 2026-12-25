@@ -41,17 +41,26 @@ const LOT_SIZES := {
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }
 
-## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
 ## What is not lived in and makes a quarter known from its way in: grown like the houses, no room behind a door.
 const THING_SIZES := {
 	&"jetty": Vector3i(108, 50, 176), &"spoil_heap": Vector3i(188, 94, 144), &"salt_pans": Vector3i(168, 76, 184), &"hide_frames": Vector3i(116, 46, 176),
 	&"gate_hearth": Vector3i(76, 92, 48), &"gate_clan": Vector3i(92, 76, 36), &"gate_fjord": Vector3i(116, 98, 36), &"gate_imperial": Vector3i(96, 92, 44),
 	&"gate_well": Vector3i(108, 114, 36), &"gate_fen": Vector3i(92, 76, 32), &"gate_steppe": Vector3i(100, 104, 28), &"gate_canopy": Vector3i(112, 104, 40),
 	&"gate_hedge": Vector3i(100, 82, 28), &"gate_forge": Vector3i(100, 82, 52),      # theme-lint: ok, ids of forms
+	&"saw_pit": Vector3i(112, 104, 100), &"board_shed": Vector3i(132, 64, 76), &"goose_house": Vector3i(100, 38, 104), &"midden": Vector3i(92, 40, 80),
+	&"ferry_stage": Vector3i(88, 56, 160), &"smokehouse": Vector3i(88, 88, 100), &"shoeing_frame": Vector3i(92, 72, 92), &"road_bar": Vector3i(128, 86, 48),
+	&"sack_hoist": Vector3i(80, 116, 92), &"slag_heap": Vector3i(116, 48, 108), &"dye_vats": Vector3i(148, 60, 88), &"shearing_floor": Vector3i(112, 54, 96),
+	&"weigh_house": Vector3i(100, 106, 108), &"great_pens": Vector3i(232, 40, 220), &"fruit_press": Vector3i(108, 92, 96),      # QuarterThings
+	&"long_table": Vector3i(100, 48, 96), &"candle_stand": Vector3i(76, 54, 60), &"stockade_gate": Vector3i(136, 88, 64), &"stall_posts": Vector3i(116, 40, 120),
+	&"first_stone": Vector3i(64, 58, 64), &"yard_gate": Vector3i(120, 62, 40), &"rag_shelter": Vector3i(84, 48, 80), &"bout_ring": Vector3i(152, 60, 152),
+	&"lamp_string": Vector3i(136, 100, 34),
 }
 
 const HALLS := "res://world/structures/culture_halls.gd"        # the houses a community is known by: more forms on the same strokes
 
+const THINGS := "res://world/structures/quarter_things.gd"      # what is worked at in a quarter: the same strokes again
+
+## Pieces of a people's town wall (SettlementCity wall_part, rules town_cultures "wall_swap"): grown like the houses, not lived in.
 const WALL_SIZES := {
 	&"wall_ashlar": Vector3i(128, 100, 40), &"gate_ashlar": Vector3i(128, 176, 112), &"tower_square": Vector3i(84, 168, 84),
 }
@@ -67,6 +76,10 @@ var cx := 0
 var cz := 0
 var uses := []                         # [what, [[x, z], ..]]: what the house is for, and where one stands to it (HouseRoom)
 var board := []                        # [x, y, z] of its sign over the street
+var works := []                        # [what, x, y, z, look x, look z]: who works at it stands there (QuarterThings)
+var keeps := []                        # [species, x, z, radius]: beasts kept in it
+var shut := false                      # by night: a bar is down
+var afloat := false                    # only what stands on the bed goes down with ctx.foot
 var door := []                        # [x, y, z, w, h] in the form's own frame (y over the ground)
 var hearth := Vector3i(-1, 0, 0)      # the fire on the floor: its smoke leaves by the hole over it
 var smoke := Vector3i(-1, 0, 0)       # the first empty voxel over the smoke's way out (x < 0: none, no fire is kept there)
@@ -80,6 +93,9 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var f := CultureForms.new()
 	if not f.has_method("_" + String(t)):
 		f = (load(HALLS) as GDScript).new() as CultureForms
+	if not f.has_method("_" + String(t)):
+		f = (load(THINGS) as GDScript).new() as CultureForms
+	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
@@ -104,14 +120,57 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	var dr: Array = f.door
 	if dr.is_empty():                                # a gate: one goes through in its middle
 		dr = [f.cx, 1, f.d - 1, 40, 50]
-	var meta := {"m": 2, "smoke": [f.smoke.x, f.smoke.y + Y0, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
-		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
+	var foot := 0                                    # how far under its first footing it goes down
+	if THING_SIZES.has(t) and not f.works.is_empty():
+		foot = clampi(int(ctx.get("foot", 0)), 0, 40)
+		f.root(foot)
+	var gy := Y0 + foot
+	var meta := {"m": 2, "smoke": [f.smoke.x, f.smoke.y + gy, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + gy + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + gy + 1, lot.z - 1], "y0": gy, "pruned": cut,
+		"front_door": [int(dr[0]), int(dr[1]) + gy, int(dr[2]), int(dr[3]), int(dr[4])]}
+	if not f.works.is_empty():
+		meta["works"] = f.works
+	if not f.keeps.is_empty():
+		meta["keeps"] = f.keeps
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
-		meta["sign"] = [int(f.board[0]), int(f.board[1]) + Y0, int(f.board[2])]
-	meta["smoke"] = [f.smoke.x, f.smoke.y + Y0, f.smoke.z] if f.smoke.x >= 0 else []
+		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
 	return {"vol": f.vol, "meta": meta}
+
+
+## Takes all that stands on the ground down to the bottom of the volume, `more` voxels under where it ended: on a slope nothing is
+## left in the air.
+func root(more: int) -> void:
+	var s := vol.get_size()
+	var lay := s.x * s.z
+	if more > 0:
+		var data := PackedByteArray()
+		data.resize(more * lay)
+		data.append_array(vol.get_data())
+		vol = VoxelVolume.new()
+		vol.create(Vector3i(s.x, s.y + more, s.z))
+		pal.apply_to(vol)
+		vol.set_data(data)
+	var all := vol.get_data()
+	for c in lay:
+		var y := more
+		while y <= more + Y0 and all[y * lay + c] == 0:
+			y += 1
+		if y == 0 or y > more + Y0 or (afloat and y > more):
+			continue
+		vol.fill_box(Vector3i(c % s.x, 0, c / s.x), Vector3i(c % s.x, y - 1, c / s.x), all[y * lay + c])
+
+
+## Where somebody works at a thing, as the thing stands: [{what, at: Vector3, look: Vector3}], metres in the prefab's own space
+## (VoxelCraft.finish_structure). `at` lies on what he stands on.
+static func places(meta: Dictionary) -> Array:
+	var off := Vector3(-float(int(meta["size"][0])) * 0.5, -float(int(meta["y0"])), -float(int(meta["size"][2])) * 0.5)
+	var out: Array = []
+	for r: Array in meta.get("works", []):
+		var y := float(int(r[2]) + int(meta["y0"]))
+		out.append({"what": r[0], "at": (Vector3(float(r[1]) + 0.5, y, float(r[3]) + 0.5) + off) / 16.0,
+			"look": (Vector3(float(r[4]) + 0.5, y, float(r[5]) + 0.5) + off) / 16.0})
+	return out
 
 
 # ------------------------------------------------------------------ strokes

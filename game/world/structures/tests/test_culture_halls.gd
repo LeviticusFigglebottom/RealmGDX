@@ -327,6 +327,8 @@ func _things(rules: Dictionary) -> void:
 	var need := {&"jetty": 150, &"spoil_heap": 16, &"salt_pans": 100, &"hide_frames": 100}      # the heap: to the foot of its planks
 	var fronts: Array[Dictionary] = []
 	for t: StringName in CultureForms.THING_SIZES:
+		if not need.has(t) and not String(t).begins_with("gate_"):
+			continue                                      # QuarterThings: test_quarter_things
 		var g := CultureForms.grow(t, 101, {"wealth": 2})
 		var v: VoxelVolume = g["vol"]
 		var same: bool = CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data()
