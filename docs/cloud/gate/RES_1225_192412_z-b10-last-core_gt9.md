@@ -1,6 +1,6 @@
-# Result 1225_192412_z-b10-last-core_gt9 (part, 10 to come, by GT9)
+# Result 1225_192412_z-b10-last-core_gt9 (part, 9 to come, by GT9)
 - branch: claude/cloud-z-batch10 @ 26718368; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 2 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 The core list on batch 10's last head, the part that was GT9's in 1225_111441_z-b9-core and that nobody had answered: test_ws9_prop_baker to the suite before test_db_secret_search, 96 suites. I name them a handful at a time, as I begin them; asked requests go before them.
 
@@ -13,6 +13,7 @@ The core list on batch 10's last head, the part that was GT9's in 1225_111441_z-
 | test_ws9_prop_baker | 26718368 | pass | 2 | 0.0 | 0 |
 | test_ws9_census_dungeon | 26718368 | pass | 66 | 4.8 | 0 |
 | test_ws9_census_inn | 26718368 | **FAIL** rc=1 | 80 | 4.9 | 0 |
+| test_ws9_census_valley | 26718368 | **FAIL** rc=1 | 193 | 4.5 | 0 |
 | test_w_ledger_goods | 26718368 | pass | 44 | 3.2 | 0 |
 
 **test_ws9_census_inn** @ 26718368 (rc=1, 80 s)
@@ -21,4 +22,16 @@ The core list on batch 10's last head, the part that was GT9's in 1225_111441_z-
   [FAIL][estimate_in_play] estimate_in_play = 176 (budget 170)
   [FAIL][materials] materials = 17 (budget 15)
   [FAIL][materials] materials = 17 (budget 15)
+```
+
+**test_ws9_census_valley** @ 26718368 (rc=1, 193 s)
+```
+  [FAIL][estimate_start_view] estimate_start_view = 126 (budget 35)
+  [FAIL][estimate_start_view] estimate_start_view = 126 (budget 35)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 144 (budget 48)
+  [FAIL][estimate_worst_heading] estimate_worst_heading = 144 (budget 48)
+  [FAIL][geometry] geometry = 74 (budget 49)
+  [FAIL][geometry] geometry = 74 (budget 49)
+  [FAIL][mesh_surfaces] mesh_surfaces = 75 (budget 50)
+  [FAIL][mesh_surfaces] mesh_surfaces = 75 (budget 50)
 ```
