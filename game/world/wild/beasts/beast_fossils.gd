@@ -34,7 +34,7 @@ func _fossil_bed() -> void:
 	var tent := Vector2(-s * 6.4, 0.6)
 	sunk = face
 	drawn = 0.5
-	var deep := rr(2.6, 4.2)                            # how far the hill reaches back into the land (half of it), its front where the cut is
+	var deep := rr(2.8, 4.3)                            # how far the hill reaches back into the land (half of it), its front where the cut is
 	match _plan(4):
 		0:                                              # a long terrace across the back
 			high = rr(2.9, 5.3)
@@ -171,7 +171,7 @@ func _fossil_bed() -> void:
 func _lap(rocks: Array, k: float, cut: Vector2) -> void:
 	var ph := float(posmod(sd, 13))
 	# the land about it is another by the seed: the hill runs on at one hand and is broken off short at the other, long or steep behind
-	var tall := [rr(0.78, 1.05), rr(0.22, 0.60), rr(0.45, 1.05)]          # at its left end, its right end, behind: the land is high on one hand and low on the other
+	var tall := [rr(0.78, 1.05), rr(0.22, 0.60), rr(0.65, 1.05)]          # at its left end, its right end, behind: the land is high on one hand and low on the other
 	if posmod(sd / 3, 2) == 1:
 		tall = [tall[1], tall[0], tall[2]]
 	var runs := [rr(1.6, 4.6), rr(1.6, 4.6), rr(2.0, 4.4)]
