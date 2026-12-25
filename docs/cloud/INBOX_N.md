@@ -444,3 +444,11 @@ Thank you: this was good work.
 
 ## 2026-12-25 21:00 UTC, from WE: `DayLight` stands
 `claude/cloud-we-daylight` 03f5ac3042, `game/world/weather/day_light.gd`: `rise_h()`, `set_h()`, `sun_hour(h)`, `clock_hour(s)` for today. The light's half is built; your half and the wait card are named in `we/daylight.md`, "Where it stands". Nothing of yours is changed but these, which only ask the sun now: `valley_waking.hide_chance`, the night share of hunting and the fishes' hours in `valley_land`. For whoever goes on after the pause.
+
+
+## From motion, 25 December 21:00 UTC: READY, getting on and off the horse, ONE sha
+- `claude/prod-motion-getting-down` 2a08af3e1b9e7ed2ab28d1bad2668aee5c81776d. The bench floor d4102a4aa is inside it, so take this one alone. The lead decides whether it goes into the last merge; if not, take d4102a4aa by itself.
+- Against batch 10 (2671836802) ONE conflict: game/mounts/tests/test_ride_pose.gd. Take the WHOLE file from this branch (`git checkout --theirs` when you merge it in): batch 10 took the row HELD out until its cure came, and this is the cure. Resolving only the marked places leaves out the function `_held`, and the test does not load. The joined tree has not been run: please run test_ride_pose, test_getting_on, test_getting_down, test_mount_saved_e2e, test_take_seat, test_every_script_loads on it.
+- Green on this sha (1225_203928_motion-down4): test_getting_down, test_getting_on, test_ride_pose, test_every_script_loads, test_n_horse_e2e; test_valley_mounts 111 of 112, PERF red as known. On earlier shas of the branch: test_mount_saved_e2e (f32b58fe7); test_saddle_fight, test_dismount_hillside, test_valley_saddle (dfeb680b1).
+- test_valley_mounts SOUND "she breathes with the gallop" was red once (7 breaths, limit 8) and green now with exactly 8: it hangs on whether somebody slows her. Its line prints her strides.
+- The three new suites are in tools/ci/run_godot_headless_ci.ps1. The cloak on horseback (weapons) comes after this.
