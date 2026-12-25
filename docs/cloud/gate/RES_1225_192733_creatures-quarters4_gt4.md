@@ -4,6 +4,12 @@
 
 **test_creatures, 930 of 932:** FLOOR: the goose's head is 42.2 mm in the ground when she pecks (the row was red on earlier heads too, see RES_1225_180156 and RES_1225_184316 of GT3; "a slimmer goose" of 00604ba0 is the newest change to her). BAKED: five shipped bodies are stale: goose, mammoth, mammoth_young, pony, pony+pit_harness; they want `tools/creatures/bake_creatures.gd` run again.
 
+**test_quarter_beasts: 14 times one SCRIPT ERROR, and 2 rows red.**
+- **The error is the game's:** `SettlementAnimals._turns` (settlement_animals.gd:369) sorts by `a[3]`, but for a place without quarters it appends `[0, ri, [{}]]`, three parts and no fourth (the entries of quarters have `out.size()` as their fourth). So every plan of a place without quarters whose rules are two or more meets it, and the order of its rules is not the one meant. Cure: append `[0, ri, [{}], out.size()]` there too.
+- **QB7** "the flock is led to the water": the made village's flock has a `day` with `out`, `at` and `way`, and nothing about water. Among the twelve hamlets of QB8 one is led to water.
+- **QB5** birds: 0 went up from him, up 0.0 m; "come down" and "gone" are true.
+Both rows were red on the earlier heads too (GT3's RES_1225_180156); QB1 and QB4, red there, are green now.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_creatures | - | RED (exit 2) | 88 | 3.1 | 0 | - | 00604ba0 |
