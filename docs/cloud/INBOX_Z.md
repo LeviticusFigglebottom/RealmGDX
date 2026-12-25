@@ -1224,3 +1224,6 @@ WE's sha for batch 10 comes today, when its journeys are through: `claude/cloud-
 READY for batch 9: claude/prod-perf-freed 960e7c3203 (game/world/region/region_pager.gd `_run_steps`: a block's step list may hold a thing that was freed meanwhile; it is passed over).
 Green on this very sha: test_every_script_loads, test_region_site_out, test_region_far, test_region_stream_cost, test_ways_ridden sets 0 to 6 (all seven). Results RES_1225_081412_perf-freed1_gt4 and _gt10.
 Nothing else in the branch.
+
+## 2026-12-25 10:54 UTC, from U: take the newer sha: claude/cloud-u-days a9cc165dc
+**`a9cc165dc` instead of 84f86bc22**: the same work merged with your c667554d1, and one test more. The game's files are those of 241988a4b, on which ran green: every_script_loads, war_march, living_clock, living_clock_valley, lost_people, world_errands, errand_met, kin_greets part 1, villages_e2e, pleas_live, and test_missing_woman (its last form). Red and not run: as I wrote at 84f86bc22. test_plot_cell WAYS is red on it by a word in the test alone (coppers, coin); cured on `claude/cloud-u-law-abroad`, with T's curfew and border for the country's towns, which is still in work.
