@@ -6,7 +6,13 @@ extends SceneTree
 ##        jumps and stands on it; planted: with the jump as it was, which the water ate, some of the very same banks hold him
 ##   OW5  the places whose nearest shore he tries in vain for ten seconds are printed with the reason, and no more than are known;
 ##        planted: a wall 2.5 m over the water is on that list
-##   OW7  the millpond's north-east wall by (-66, 32) (QA's playtest 2, place 7): the stick held at one point beyond it
+##   OW7  the millpond's north-east wall by (-66, 32) (QA's playtest 2, place 7): the stick held at one point beyond it, and at the one
+##        across from it, where the miller's way comes down to the race; again with the river RISEN_M higher (Belorgard's own water keeps
+##        its level in rain: set by hand here)
+##   OW8  the same places the way a player steers: two seconds without coming nearer and he goes along what stops him, to the one side
+##        and then the other, with the same shore in mind. Beside OW1/OW2/OW5, which hold the stick at one point and are kept as they are.
+##        Out within ten seconds everywhere, on land: the cap of the bridge's pier in the stream is none; planted: walls all round him
+##        hold him, and dry on that cap he is not out
 ##   OW6  the same for places where he comes to stand dry on a low ledge and no further
 ##   godot --headless --path game --script res://tests/world/test_out_of_the_water.gd   [-- verbose=1]
 
@@ -31,8 +37,10 @@ const VAIN_MOST: Array[int] = [5, 4]     # places whose nearest shore keeps him 
 const LOW_MOST: Array[int] = [0, 0]      # places where he stands dry on a low ledge or dyke and gets no further that way; printed too
 const DRY_M := 0.2                   # so far over the water his feet are dry for good
 const MOST_S := 60.0
+const PLAYER_S := 10.0                 # a player who looks for the way along the bank is out by then
 const GOODS := Vector2(-66.9, 27.7)
 const WALL_M := Vector2(0.45, 0.95)     # an upright bank: more than a step and a hop, less than his reach
+const RISEN_M := 0.45                # the most a river of the country rises (WaterSurface.RISE_M)
 const OVER_M := 0.55                 # so far over the water he must stand: a shoal at a bank's foot is no way out
 
 var _fails := 0
@@ -138,6 +146,128 @@ func _go(to: Vector2, level: float, over := OVER_M, most := MOST_S) -> Dictionar
 	Input.action_release(&"move_forward")
 	await _wait(25 if most < MOST_S else 90)      # let go of, he may slide back into it
 	return {vain = vain, low = low, out = not _wet() and (_a.global_position.y > level + minf(over, DRY_M) if most >= MOST_S else _a.is_on_floor() and _a.global_position.y > level + over - 0.05), s = float(i) / 60.0, leaps = leaps, at = _a.global_position, past = Vector2(_a.global_position.x, _a.global_position.z).distance_to(to + beyond) < 0.6}
+
+
+## Whether there is land at his feet: the ground itself lies over the water within a metre and a half of him. The cap of a pier in the
+## stream is dry and no land: he has to go back into the water from it.
+func _ashore() -> bool:
+	for k in 9:
+		var q := Vector2(_a.global_position.x, _a.global_position.z) + (Vector2.ZERO if k == 8 else Vector2.from_angle(TAU * float(k) / 8.0) * 1.5)
+		if _lv.world.landscape.sample_grid_height(q.x, q.y) > _lv.world.water_level + 0.02:
+			return true
+	return false
+
+
+## A player at the stick: he makes for `to`; when two seconds bring him no nearer he goes along what stops him, first to the side that
+## leads him on, then to the other, each time a little longer and until it no longer stands before him; and where he stands dry on land he lets go of the stick (a dyke is a
+## metre or two wide: who walks on is in the water behind it); on a pier in the stream he goes on. Seconds until he stands dry for good, MOST_S if never.
+func _steered(to: Vector2, level: float) -> float:
+	var best := INF
+	var since := 0
+	var along := Vector2.ZERO
+	var left := 0
+	var turns := 0
+	var gone := 0
+	var dry := 0
+	var aloft := 0
+	var got := MOST_S
+	var beyond := (to - Vector2(_a.global_position.x, _a.global_position.z)).normalized() * 3.0
+	Input.action_press(&"move_forward")
+	for i in int(MOST_S * 60.0):
+		var d := to + beyond - Vector2(_a.global_position.x, _a.global_position.z)
+		if left > 0:
+			left -= 1
+			gone += 1
+			if left == 0 and gone < 300 and _a.test_move(_a.global_transform.translated(Vector3.UP * 0.3), Vector3(d.x, 0.0, d.y).normalized() * 0.6):
+				left = 6                               # (it still stands before him: on along it, five seconds at most)
+			if left == 0:
+				best = INF
+				since = 0
+		elif d.length() < best - 0.25:
+			best = d.length()
+			since = 0
+		else:
+			since += 1
+			if since >= 120:
+				var n := Vector2(_a.get_wall_normal().x, _a.get_wall_normal().z) if _a.is_on_wall() else -d
+				along = n.normalized().orthogonal()
+				if (along.dot(d) < 0.0) != (turns % 2 == 1):
+					along = -along
+				turns += 1
+				left = 60 * turns
+				gone = 0
+		var way := d if left == 0 else along
+		_lv.player_ctrl.cam_yaw = atan2(-way.x, -way.y)
+		_lv.player_ctrl.cam_pitch = -0.09
+		if _a.in_water:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		var land := not _wet() and _ashore()
+		if land and _a.is_on_floor() and _a.global_position.y > level + OVER_M:
+			Input.action_release(&"move_forward")
+		else:
+			Input.action_press(&"move_forward")
+		await physics_frame
+		dry = dry + 1 if land and _a.is_on_floor() and _a.get_floor_normal().y > 0.72 and _a.global_position.y > level + OVER_M else 0
+		aloft = aloft + 1 if land and _a.global_position.y > level + OVER_M else 0
+		if dry > 15 or aloft > 60:
+			got = float(i + 1) / 60.0
+			break
+	Input.action_release(&"jump")
+	Input.action_release(&"move_forward")
+	await _wait(90)
+	return got if not _wet() and _ashore() and _a.global_position.y > level + DRY_M else MOST_S
+
+
+## OW8's round: [places over PLAYER_S, the longest].
+func _player_round(kg: float, places: Array[Vector2]) -> Array:
+	var level: float = _lv.world.water_level
+	var slow := 0
+	var longest := 0.0
+	for p in places:
+		_lv.world.teleport_player(_a, Vector3(p.x, maxf(_lv.world.landscape.sample_grid_height(p.x, p.y), level - FEET_M) + 0.05, p.y))
+		_lv.session.swim.set_armour_mass(_lv.local_slot, kg)
+		await _wait(20)
+		var bank := _bank(p)
+		var s := await _steered(bank, level)
+		longest = maxf(longest, s)
+		slow += int(s > PLAYER_S)
+		if s > PLAYER_S or "verbose=1" in OS.get_cmdline_user_args():
+			print("     A PLAYER (%.1f, %.1f) to (%.1f, %.1f), %.0f kg: %s, at %s" % [p.x, p.y, bank.x, bank.y, kg, "%.1f s" % s if s < MOST_S else "held", _a.global_position.snappedf(0.01)])
+	return [slow, longest]
+
+
+## Planted for OW8: he stands dry on the cap of the bridge's western pier, in the middle of the stream, and that is no land; on the
+## bank beside the bridge it is.
+func _pier_is_no_land() -> bool:
+	var got: Array[bool] = []
+	for p: Vector3 in [Vector3(-70.74, -0.3, 2.2), Vector3(-80.0, _lv.world.ground_y_at(-80.0, -4.0) + 0.05, -4.0)]:
+		_lv.world.teleport_player(_a, p)
+		await _wait(30)
+		got.append(not _wet() and _a.is_on_floor() and _a.global_position.y > _lv.world.water_level + OVER_M)
+		got.append(_ashore())
+	return got == [true, false, true, true]
+
+
+## Planted for OW8: walls 2.5 m over the water on all four sides of him.
+func _walled_in() -> bool:
+	var p := Vector2(-131.6, 240.6)
+	var b := StaticBody3D.new()
+	for k in 4:
+		var s := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(1.0, 7.0, 6.0)
+		s.shape = box
+		b.add_child(s)
+		s.rotation.y = PI * 0.5 * float(k)
+		s.position = Vector3(2.0, 0.0, 0.0).rotated(Vector3.UP, s.rotation.y)
+	root.add_child(b)
+	b.global_position = Vector3(p.x, _lv.world.water_level - 1.0, p.y)
+	var one: Array[Vector2] = [p]
+	var r := await _player_round(0.0, one)
+	b.free()
+	return r[0] == 1 and r[1] >= MOST_S
 
 
 ## Why the shore he makes for does not let him out: the first floor within his arms' way, as high as it lies over the water.
@@ -293,7 +423,7 @@ func _round(kg: float, places: Array[Vector2]) -> Array:
 ## QA's playtest 2, place 7: from the middle of the millpond the stick at one point far beyond the north-east bank, jump tapped, twenty
 ## seconds and never another shore. He must come out. In plate he walks the bed in under the landing's deck instead and has to turn back:
 ## told by name, until that pocket is closed.
-func _place_seven(kg: float) -> void:
+func _place_seven(kg: float, up := 0.0) -> void:
 	var spl: PackedVector2Array = _lv.world.landscape.river_spline
 	var level: float = _lv.world.water_level
 	var i := clampi(roundi(lerpf(12.0, spl.size() - 14.0, 6.0 / 9.0)), 1, spl.size() - 2)
@@ -324,7 +454,7 @@ func _place_seven(kg: float) -> void:
 		Input.action_release(&"jump")
 		await _wait(60)
 		var pocket := kg > 0.0 and _a.global_position.distance_to(Vector3(-65.3, -2.8, 32.4)) < 1.0 and _why(far, level).begins_with("a deck")
-		_ok("OW7", pocket or (got >= 0.0 and not _a.in_water), "QA's place 7, from (%.0f, %.0f) toward (%.0f, %.0f), %.0f kg: %s, at %s%s" % [spl[i].x, spl[i].y, far.x, far.y, kg, "out after %.1f s" % got if got >= 0.0 else "held",
+		_ok("OW7", pocket or (got >= 0.0 and not _a.in_water), "QA's place 7, from (%.0f, %.0f) toward (%.0f, %.0f), %.0f kg%s: %s, at %s%s" % [spl[i].x, spl[i].y, far.x, far.y, kg, ", the river up %.2f m" % up if up > 0.0 else "", "out after %.1f s" % got if got >= 0.0 else "held",
 			_a.global_position.snappedf(0.01), "" if got >= 0.0 else "; at ten seconds %s: %s" % [at.snappedf(0.01), _why(far, level)]])
 
 
@@ -385,7 +515,20 @@ func _run() -> void:
 		return
 	for kg: float in [0.0, PLATE_KG]:
 		await _place_seven(kg)
+	for kg: float in [0.0, PLATE_KG]:
+		_lv.world.water_level += RISEN_M
+		await _place_seven(kg, RISEN_M)
+		_lv.world.water_level -= RISEN_M
 	if "only=seven" in OS.get_cmdline_user_args():
+		quit(_fails)
+		return
+	for kg: float in [0.0, PLATE_KG]:
+		var st := await _player_round(kg, PLACES)
+		_ok("OW8", st[0] == 0, "steered as a player does, %.0f kg: %d of %d places keep him over %.0f s, the longest %.1f s" % [kg, st[0], PLACES.size(), PLAYER_S, st[1]])
+	_ok("OW8", await _walled_in(), "planted: walls all round him, and he is told as held")
+	_ok("OW8", await _pier_is_no_land(), "planted: dry on the bridge's pier in the stream is not out; dry on the bank is")
+	if "only=player" in OS.get_cmdline_user_args():
+		print("OUT OF THE WATER: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 		quit(_fails)
 		return
 	var cloth := await _round(0.0, PLACES)

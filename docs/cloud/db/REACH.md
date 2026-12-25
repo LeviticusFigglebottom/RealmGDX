@@ -50,7 +50,7 @@ each midnight `ValleySession.advance_world_days` runs `SiteAfterLive.on_days`) -
 - Region off (the default): the region's dungeons do not exist, so neither does their life after; the Hollowbone
   Barrow (slot 0) is not part of it.
 - The Chronicle does not know (its `get_sites()` occupant stays the plan's); see AFTER.md "A Chronicle-side version".
-- The prompt names the POI ("Haunted Manor near Draunbrook") while the banner and talk use the plan's title
+- (mended: one name everywhere, DIFFICULTY.md "One place, one name") The prompt named the POI ("Haunted Manor near Draunbrook") while the banner and talk used the plan's title
   ("Padruig's Hall"): two names for one place, older than this part.
 
 **For the PC to photograph** (region on, seed of a fresh New Journey; the e2e prints each line it checks):

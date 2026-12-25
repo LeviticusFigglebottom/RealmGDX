@@ -181,12 +181,24 @@ func _climates(ow: VoxelOverworld) -> void:
 		var left: Array = (got[1] as Dictionary).keys().filter(func(k: String) -> bool: return (mild[1] as Dictionary).has(k) and k != "deadfall" and k != "reed_clump")
 		# An open land leaves places empty; a shrub may then stand where a tree's foot was in the way.
 		var gaps: bool = (table[land] as Dictionary).values().any(func(to: Array) -> bool: return to.any(func(k: String) -> bool: return k == "" or k.begins_with(".")))
-		var other := (got[0] as Dictionary).keys().filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).has(at))
-		var strange := other.filter(func(at: Vector3) -> bool: return not (mild[0] as Dictionary).keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M + 0.1))      # both are set on the 1/16 m lattice after they are drawn
-		var n := (got[0] as Dictionary).size()
-		var same: bool = n == (mild[0] as Dictionary).size() and other.is_empty()       # (what is a tree there may be none here)
-		_ok(same if not gaps else (n < (mild[0] as Dictionary).size() and strange.is_empty()), "A2 %s: nothing stands where the temperate land has no room (%d plants for %d; %d took the room of a tree that is not there, %d without a reason)" % [land, n, (mild[0] as Dictionary).size(), other.size() - strange.size(), strange.size()])
-		_ok(int(trampled.call(got[0])) == 0, "A2 %s: no low plant in a tree's foot (%d)" % [land, trampled.call(got[0])])
+		var now: Dictionary = got[0]
+		var then: Dictionary = mild[0]
+		var other: Array = now.keys().filter(func(at: Vector3) -> bool: return not then.has(at))
+		var wear: Dictionary = preload("res://world/region/home_land.gd").wear(land)
+		if wear.has("woods"):
+			# An old forest (home_wear `woods`) closes in from outside, but not on the village nor on the pens it is told to leave open.
+			var open: Array = [[0.0, 0.0, 50.0]] + (wear.get("woods_open", []) as Array)
+			var inside := func(at: Vector3) -> bool:
+				return open.any(func(o: Array) -> bool: return Vector2(at.x, at.z).distance_to(Vector2(float(o[0]), float(o[1]))) < float(o[2]) - VoxelOverworld.SCATTER_M)
+			var closed: Array = other.filter(inside)
+			var gone: Array = then.keys().filter(func(at: Vector3) -> bool: return not now.has(at))
+			_ok(now.size() > then.size() and closed.size() < 12, "A2 %s: the forest closes in (%d plants for %d), not on the village and the pens (%d there)" % [land, now.size(), then.size(), closed.size()])
+			_ok((other + gone).any(func(at: Vector3) -> bool: return not inside.call(at)) and gone.size() * 5 < then.size(), "A2 %s: and most of the temperate places stay (%d gone)" % [land, gone.size()])
+		else:
+			var strange := other.filter(func(at: Vector3) -> bool: return not then.keys().any(func(m: Vector3) -> bool: return Vector2(m.x - at.x, m.z - at.z).length() < VoxelOverworld.FOOT_M + 0.1))      # both are set on the 1/16 m lattice after they are drawn
+			var same: bool = now.size() == then.size() and other.is_empty()       # (what is a tree there may be none here)
+			_ok(same if not gaps else (now.size() < then.size() and strange.is_empty()), "A2 %s: nothing stands where the temperate land has no room (%d plants for %d; %d took the room of a tree that is not there, %d without a reason)" % [land, now.size(), then.size(), other.size() - strange.size(), strange.size()])
+		_ok(int(trampled.call(now)) == 0, "A2 %s: no low plant in a tree's foot (%d)" % [land, trampled.call(now)])
 		print("     %s %s; also temperate: %s" % [land, got[1], left])
 		for v3: String in got[1]:
 			_ok(data["variants"].has(v3) or v3 in ["pine_a", "pine_b", "birch_a", "oak_a", "oak_b", "rocks", "thicket", "deadfall"], "A2 %s is grown" % v3)
@@ -465,14 +477,17 @@ func _measure(design: RegionDesign, ch: RefCounted, p: Vector2, a: int, b: int) 
 	for s5 in range(-60, 61, 2):
 		if absf(float(sm[s5]) - 0.5) < absf(float(sm[mid]) - 0.5):
 			mid = s5
+	# On the middle line and one 6 m to each side, the mean of the three: one straight line can run along a tongue.
 	var sw := 0
-	var prev := -1
-	for k2 in 161:
-		var q2 := c + n * float(mid) + t * (float(k2) - 80.0)
-		var bi2 := int(ch.call(&"biome_at", q2.x, q2.y))
-		if prev >= 0 and bi2 != prev:
-			sw += 1
-		prev = bi2
+	for off: float in [-6.0, 0.0, 6.0]:
+		var prev := -1
+		for k2 in 161:
+			var q2 := c + n * (float(mid) + off) + t * (float(k2) - 80.0)
+			var bi2 := int(ch.call(&"biome_at", q2.x, q2.y))
+			if prev >= 0 and bi2 != prev:
+				sw += 1
+			prev = bi2
+	sw = int(floor(float(sw) / 3.0))
 	if first_lo - last_hi + 2 < 20:
 		var prof := []
 		for s4 in range(-60, 61, 6):

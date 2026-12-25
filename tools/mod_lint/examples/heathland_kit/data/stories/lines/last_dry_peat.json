@@ -1,0 +1,99 @@
+{
+ "schema": "realm-story-line/1",
+ "id": "last_dry_peat",
+ "title": "The Last Dry Peat",
+ "summary": "One dry stack of peat came off the heath before the rain, and the cutter has promised it to two houses in {home}.",
+ "lead": {"priority": 20},
+ "requires": [],
+ "orphan": "stolen",
+ "roles": {
+  "cutter": {"rule": "labourer", "fallback": "figure:farmer", "label": "the peat cutter", "look": {"role": "commoner", "wealth": "poor"}},
+  "old": {"rule": "elder", "fallback": "figure:elder", "label": "the coldest house on the lane", "look": {"role": "commoner", "age_band": "old"}},
+  "brewer": {"rule": "honest_merchant", "fallback": "figure:merchant", "label": "the brewer", "look": {"role": "commoner"}}
+ },
+ "start": "s1",
+ "stages": {
+  "s1": {
+   "act": 1, "at": "green", "who": "cutter",
+   "title": "One stack, two promises",
+   "body": "{cutter} is black to the elbows and has clearly not slept. \"I cut one dry stack before the rain came. One. And I said yes to {old}, and then I said yes to {brewer}, because {brewer} paid up front and I had already spent it by the time I got home.\" A look at the sky. \"You're nobody's cousin here. They might hear it from you.\"",
+   "journal": "{cutter} has promised one dry stack of peat to two houses.",
+   "choices": [
+    {"id": "take_it", "text": "I'll hear them both. Leave the stack where it is.", "next": "s2", "result": "\"It's behind the granary,\" says {cutter}. \"Under my good coat.\""},
+    {"id": "later", "text": "Not now.", "stay": true, "hint": "Peat keeps. {cutter} may not."},
+    {"id": "no", "text": "You spent it. You tell them.", "next": "end:refused", "hint": "You walk away from it."}
+   ]
+  },
+  "s2": {
+   "act": 1, "at": "cottage", "who": "old",
+   "title": "The coldest house",
+   "body": "{old} has a hearth you could keep milk in. \"Peat? Oh, let {cutter} off. I've a blanket, and I've had worse winters than this one, when we burned the chairs.\" There is one chair. {old} is standing, so that you can have it.",
+   "journal": "{old} was promised the peat first. Go to the back-lane cottage.",
+   "choices": [
+    {"id": "sit", "text": "Sit, then. Tell me about the chairs.", "set": {"knows_chairs": true}, "next": "s3", "hint": "It takes a while. It is worth something to know.",
+     "result": "There were six. {old} can still say who sat in each."},
+    {"id": "go_on", "text": "I'll see that you get your due.", "next": "s3", "result": "\"My due,\" says {old}, and laughs until it turns into a cough."}
+   ]
+  },
+  "s3": {
+   "act": 2, "at": "fountain", "who": "brewer",
+   "title": "Paid up front",
+   "body": "{brewer} counts on one hand while talking, always the same three fingers. \"I paid. I have a vat that goes sour on the third day without heat, and six people who eat from that vat. I'm sorry for {old}. I am. But sorry doesn't malt barley.\"",
+   "journal": "{brewer} paid for the peat, by the fountain, and wants it.",
+   "choices": [
+    {"id": "chairs", "text": "{old} is down to the last chair.", "needs": {"var": {"knows_chairs": true}}, "set": {"softened": true}, "next": "s4", "hint": "You know this because you sat and listened.",
+     "result": "The three fingers stop. \"Which chair?\" asks {brewer}. \"The one by the window? I used to sit in that.\""},
+    {"id": "hear", "text": "I hear you. I'll go and settle it.", "next": "s4", "result": "\"Today,\" says {brewer}. \"Please.\""}
+   ]
+  },
+  "s4": {
+   "act": 2, "at": "granary", "who": "cutter",
+   "title": "Under a good coat",
+   "body": "{cutter} pulls the coat off the stack. It is a small stack. You both look at it, as if it might have grown. \"Well,\" says {cutter}. \"You've sat in both houses. I'll carry it where you say, and I'll say it was me who chose.\"",
+   "journal": "Tell {cutter}, behind the granary, where the dry peat goes.",
+   "choices": [
+    {"id": "to_old", "text": "Carry it to {old}. All of it.", "next": "end:warm", "hint": "The vat goes sour. {cutter} owes {brewer} the money back."},
+    {"id": "share", "text": "Move the vat into {old}'s kitchen. One fire, both of them.", "needs": {"var": {"softened": true}}, "next": "end:shared", "hint": "{brewer} would do it now. You saw it."},
+    {"id": "to_brewer", "text": "A price was paid. It goes to {brewer}.", "next": "end:paid", "hint": "Six people eat. {old} has a blanket."}
+   ]
+  }
+ },
+ "endings": {
+  "warm": {
+   "title": "A warm lane",
+   "text": "{cutter} carries it down the back lane in four trips and is out of breath for all of them. By dusk there is smoke over {old}'s roof, and by the third day a smell of sour malt over the fountain.",
+   "later": "A year on, {brewer} buys peat in the spring and keeps the key to the shed.",
+   "after": {"at": "cottage", "who": "old", "title": "Too hot, if anything",
+    "body": "{old} opens the door, and the heat comes out before the words do. \"It's too hot, if anything,\" says {old}, very pleased. \"I had to move the chair.\""},
+   "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "old"}, {"do": "mood", "by": 1}]
+  },
+  "shared": {
+   "title": "One fire",
+   "text": "It takes five people and a door off its hinges to get the vat into {old}'s kitchen. It bubbles there all week. {old} tells it about the chairs.",
+   "later": "A year on, the brew from the back lane is the one people ask for, and nobody has moved the vat.",
+   "after": {"at": "cottage", "who": "brewer", "title": "It sings",
+    "body": "{brewer} is sitting in the chair by the window, listening. \"It sings, you know, when it's nearly ready. {old} heard it first. I've made ale for twenty years and I thought that was the pipes.\""},
+   "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "both"}, {"do": "mood", "by": 2}, {"do": "renown", "by": 1},
+    {"do": "rumour", "text": "There is a vat in {old}'s kitchen, they say, and a queue at the door."}]
+  },
+  "paid": {
+   "title": "Paid for",
+   "text": "The vat does not go sour. {cutter} walks past {old}'s door the long way round, for a week, and then for good.",
+   "later": "A year on, {old} has bought a second blanket and tells everybody what a bargain it was.",
+   "after": {"at": "fountain", "who": "brewer", "title": "The first jug",
+    "body": "{brewer} hands you a jug without being asked. \"The first of it. I took one round to {old} as well. {old} thanked me.\" The three fingers tap the rim. \"I'd rather have been shouted at.\""},
+   "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "brewer"}, {"do": "mood", "by": -1}]
+  },
+  "stolen": {
+   "title": "Nobody's peat",
+   "text": "With one of the three gone, nobody is left to say whose it was. By morning the good coat is folded on the ground, and there is nothing under it.",
+   "later": "A year on, everybody in {home} knows who took the peat, and no two of them agree.",
+   "after": {"at": "green", "who": "cutter", "title": "The coat",
+    "body": "{cutter} is wearing the good coat. \"They folded it,\" says {cutter}. \"Whoever took it. They folded my coat first.\""},
+   "effects": [{"do": "mark", "key": "last_dry_peat.went_to", "value": "nobody"}]
+  }
+ },
+ "adapt": [
+  {"when": "dead:old", "end": "stolen"}
+ ]
+}

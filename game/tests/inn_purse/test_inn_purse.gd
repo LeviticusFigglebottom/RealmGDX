@@ -216,6 +216,13 @@ func _run() -> void:
 	var ctrl_holders: Array = s.deeds.second_hand_holders(slot)
 	var ctrl_goal: Dictionary = s.deeds.arrest_goal(slot)
 
+	# A theft is known by who saw it. The journey starts at 15:00 (cloud Z), when the taproom is all but empty, so the
+	# player goes in on the evening, among people, as he did when it started at 18:00.
+	var hr := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else 19.5
+	if hr < 19.0:
+		ValleyOrientation.pass_minutes(v, int((19.5 - hr) * 60.0))
+		await _frames(4)
+
 	# ---- IP02: 117 cp in the valley.
 	s.surfaces.credit_coin(slot, 117 - s.surfaces.coin_of(slot))
 	var r1 := valley_readings(v, slot)

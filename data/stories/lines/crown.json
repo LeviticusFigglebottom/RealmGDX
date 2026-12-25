@@ -113,7 +113,7 @@
       "body": "A boy of maybe twelve, in a cage outside the back-lane cottage. Bread crumbs down the shirt. \"Carried loaves to the stones,\" {hand} says. \"Tomorrow the boy hangs on the green, and no one in {home} will carry so much as a crust to {claimant} again.\" Quietly: \"It's not cruelty. It's arithmetic. One boy, against a war. You think I'm a monster. Show me the cheaper sum.\"",
       "journal": "{hand} means to hang a boy who carried bread to {claimant}'s camp.",
       "choices": [
-        {"id": "allow", "text": "Let it happen. One boy against a war.",
+        {"id": "allow", "text": "Let it happen. One boy against a war.", "harm": true,
          "hint": "The hills starve and the town learns fear. You will be standing on the green when it happens.",
          "result": "{hand} nods, as to a pupil who finally got the sum right.",
          "next": "hour", "set": {"hard": 1}, "effects": [{"do": "mood", "by": -4}]},
@@ -232,7 +232,7 @@
       "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
       "journal": "The rising goes tonight. {claimant} has given you the key to the hall's back door.",
       "choices": [
-        {"id": "open", "text": "Open the door. Don't look.",
+        {"id": "open", "text": "Open the door. Don't look.", "harm": true,
          "hint": "{king} dies tonight, and the realm changes hands for real. You will always know whose door it was.",
          "result": "You hold the door. Someone screams once, then a lot of people cheer.",
          "next": "end:crowned", "effects": [{"do": "plot", "act": "revolt"}]},

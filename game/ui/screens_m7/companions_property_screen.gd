@@ -433,7 +433,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 		set_error(err3)
 		return {"ok": false, "error": err3}
 	if String(deed.get("tax_status", "")) == "delinquent":
-		var err4 := "Clear delinquent tax arrears (%d cp) before leasing.".replace(" cp", Page.money()) % int(deed.get("tax_arrears_cp", 0))
+		var err4 := VoiceWords.say("Clear delinquent tax arrears (%d cp) before leasing." % int(deed.get("tax_arrears_cp", 0)))
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -455,7 +455,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 
 	_stewardship_by_building[bid] = next_info
 	clear_error()
-	_status_message = "Leased %s to %s (+%d cp/mo).".replace(" cp", Page.money()) % [String(deed["label"]), tenant_name, int(next_info["rent_cp"])] if now_leased else "Lease ended on %s." % String(deed["label"])
+	_status_message = VoiceWords.say("Leased %s to %s (+%d cp/mo)." % [String(deed["label"]), tenant_name, int(next_info["rent_cp"])]) if now_leased else "Lease ended on %s." % String(deed["label"])
 	property_leased.emit(player_slot, bid, next_info)
 	refresh()
 	return {"ok": true, "lease": next_info}
@@ -698,9 +698,9 @@ func _ensure_ui() -> void:
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
 
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CPTabRow"
-	tab_row.add_theme_constant_override("separation", 5)
+	tab_row.separation = 5
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 
@@ -812,6 +812,7 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Page.WholeWords.keep(lbl)
 	return lbl
 
 
@@ -959,9 +960,9 @@ func _render_overview_tab() -> void:
 		var eff_upkeep := int(round(float(d.get("upkeep_cp", 0)) * upkeep_mult))
 		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ Current"))
 		var stw: Dictionary = get_property_stewardship(bid)
-		var ten_s := "Tenant: %s (+%d cp/mo)".replace(" cp", Page.money()) % [String(stw["tenant"]), int(stw["rent_cp"])] if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
+		var ten_s := VoiceWords.say("Tenant: %s (+%d cp/mo)" % [String(stw["tenant"]), int(stw["rent_cp"])]) if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
 		var stash_n: int = (d.get("stash", {}) as Dictionary).size()
-		var sub := "Upkeep %d cp/mo (%s) · %s · Stash %d".replace(" cp", Page.money()) % [eff_upkeep, tax_s, ten_s, stash_n]
+		var sub := VoiceWords.say("Upkeep %d cp/mo (%s) · %s · Stash %d" % [eff_upkeep, tax_s, ten_s, stash_n])
 		_right_box.add_child(_make_small_label(sub, "SubtitleLabel", -2))
 
 	var sel_d := _find_owned_deed(_selected_building_id)
@@ -1060,16 +1061,16 @@ func _render_properties_tab() -> void:
 
 	var stw := get_property_stewardship(_selected_building_id)
 	_right_box.add_child(_make_small_label(
-		"Type: %s (%d storey) · Acquired: %s · Condition: %s · Value: %d cp".replace(" cp", Page.money()) % [
+		VoiceWords.say("Type: %s (%d storey) · Acquired: %s · Condition: %s · Value: %d cp" % [
 			String(sel["building_type"]).capitalize(), int(sel["storeys"]),
 			String(sel["acquisition"]).capitalize(), String(sel["condition"]).capitalize(), int(sel["deed_value"])
-		], "", -1
+		]), "", -1
 	))
 	_right_box.add_child(_make_small_label(
-		"Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s".replace(" cp", Page.money()) % [
+		VoiceWords.say("Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s" % [
 			int(sel["upkeep_cp"]), String(sel["tax_status"]).capitalize(),
 			int(sel["tax_arrears_cp"]), String(stw["steward"])
-		], "SubtitleLabel", -2
+		]), "SubtitleLabel", -2
 	))
 	var stash: Dictionary = sel.get("stash", {})
 	var stash_parts: Array[String] = []

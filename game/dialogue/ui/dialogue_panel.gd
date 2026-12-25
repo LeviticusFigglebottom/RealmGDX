@@ -90,7 +90,7 @@ var selected := -1
 var _root: PanelContainer
 var _row: HBoxContainer
 var _column: VBoxContainer
-var _head: HBoxContainer
+var _head: Container
 var _body: HBoxContainer
 var _portrait: DialoguePortrait
 var _text_col: VBoxContainer
@@ -202,9 +202,9 @@ func _build() -> void:
 	_column.add_theme_constant_override("separation", 4)
 	_row.add_child(_column)
 
-	_head = HBoxContainer.new()
+	_head = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container    # a long name puts the keys under it
 	_head.name = "SpeakerRow"
-	_head.add_theme_constant_override("separation", 16)
+	_head.set(&"separation", 16)
 	_column.add_child(_head)
 
 	# The name in the speaker culture's display font (UI_STYLE.md §4); a plaque of its own where no face stands above.
@@ -444,7 +444,7 @@ func _fit() -> void:
 	if short > 0.0:
 		text_w += short
 		inner_w += short
-	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, inner_w - side - plaque_pad - hint_w))
+	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, inner_w - side - plaque_pad))
 	var w: float = inner_w + pad.x
 
 	var bottom_gap: float = float(Metrics.SAFE) if sits_low else maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
@@ -504,6 +504,9 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 		b2.add_theme_font_size_override("font_size", fs)
 		widest = maxf(widest, font.get_string_size(b2.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	var w := minf(minf(cap, most), ceilf(widest + margins.x) + 6.0) if sits_low else minf(cap, most) - SCROLLBAR_W
+	for b4: Button in btns:             # never narrower than a choice's longest word
+		for word: String in b4.text.split(" ", false):
+			w = maxf(w, ceilf(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + margins.x) + 2.0)
 	for b3: Button in btns:
 		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
 	return w
@@ -570,7 +573,7 @@ func _render_history() -> void:
 					rendered.append(formatted)
 				else:
 					rendered.append(txt)
-	_text.text = "\n".join(rendered)
+	_text.text = VoiceWords.say("\n".join(rendered))
 
 
 func show_response(resp: Dictionary) -> void:
@@ -614,7 +617,7 @@ func show_response(resp: Dictionary) -> void:
 		i += 1
 		var b := Button.new()
 		b.name = "Choice%d" % i
-		b.text = ("%d. %s" % [i, String(m.label)]) if i <= CHOICE_ACTIONS.size() else String(m.label)
+		b.text = ("%d. " % i if i <= CHOICE_ACTIONS.size() else "") + VoiceWords.say(String(m.label))
 		b.tooltip_text = String(m.label)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -825,7 +828,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if _menu.is_empty():
 				close()
 			else:
-				_pick("farewell", "Farewell.")
+				_pick("farewell", ThemeData.word("talk.farewell", "Farewell."))
 			get_viewport().set_input_as_handled()
 			return
 	if _menu.is_empty():

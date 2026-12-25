@@ -131,7 +131,7 @@
   "told": {
     "journal_title": "Heard: {name}",
     "toast": "Rumour marked on your map: {mark}",
-    "retell": "As I told you: {claim}. {Way}.",
+    "retell": "You'll have heard this one: {claim}. {Way}.",
     "none": "Nothing new on the roads that I'd swear to."
   },
   "talk": {

@@ -1261,6 +1261,56 @@
       "new_species": true,
       "family": "beast"
     },
+    "storm_eel": {
+      "archetype": "water_ambusher",
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.4
+      },
+      "tier": 1,
+      "size": "small",
+      "hooks": [
+        {
+          "kind": "emits",
+          "substance": "charge",
+          "form": "burst",
+          "amount": 1.0,
+          "doc": "lets a storm go through the water it lies in: as far as the water conducts, whoever stands in it"
+        },
+        {
+          "kind": "stunned_by",
+          "substance": "cold",
+          "doc": "shut in ice it can neither move nor gather"
+        }
+      ],
+      "weak": {
+        "cold": 1.5
+      },
+      "resist": {
+        "charge": 0.0
+      },
+      "loot": [],
+      "tells": [
+        "water that ticks and lights from below",
+        "dead rats with their fur on end"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear",
+        "missing_eye"
+      ],
+      "palette": [
+        "leech"
+      ],
+      "sim_responses": [],
+      "notes": "Fielded by the dungeons alone (the Sunken Vault's crypt, game/scenes/dungeon/vault_cold_bestiary.gd). It wears the giant serpent's body at a fifth of its size until it has one of its own.",
+      "family": "beast",
+      "habitat": {},
+      "lairs": [],
+      "night_only": false,
+      "new_species": true,
+      "fielded_by": "dungeons"
+    },
     "giant_leech": {
       "archetype": "bloodsucker",
       "tone": {

@@ -132,6 +132,23 @@ static func _norm(fr: Variant) -> Dictionary:
 		"once": bool(d.get("once", false))}
 
 
+var _kinds_named := {}           # symbol -> {kind: true}, read from the conditions of its lines once
+
+
+## Whether a line of `symbol` is written for this very kind of thing (its condition names `kind`): what has no words of
+## its own can only be told as "something happened".
+func names_kind(symbol: String, kind: String) -> bool:
+	if not _kinds_named.has(symbol):
+		var got := {}
+		var rx := RegEx.create_from_string("(?:event|deed|situation)\\.[A-Za-z_]+")
+		for fr: Dictionary in symbols.get(symbol, []):
+			for w: Variant in fr["when"]:
+				for m: RegExMatch in rx.search_all(String(w)):
+					got[m.get_string()] = true
+		_kinds_named[symbol] = got
+	return (_kinds_named[symbol] as Dictionary).has(kind)
+
+
 func has_symbol(name: String) -> bool:
 	return symbols.has(name)
 

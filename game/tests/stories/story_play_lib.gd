@@ -638,7 +638,9 @@ func wait_key() -> String:
 			if StoryEngine.hour_in(want_span, float(posmod(now + int(o["minutes"]), 1440)) / 60.0 + 0.1):
 				order = [String(o["id"]), "wait_hour"]
 				break
-	return await _press_rest(order)
+	var chose := await _press_rest(order)
+	await LJ.through_night(tree, v)          # lane N: a night waited out in the open may be broken
+	return chose
 
 
 ## The inn asks first (lane N, ValleyRest): by night a room until first light, by day a wait in the common room

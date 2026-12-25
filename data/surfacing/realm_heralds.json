@@ -35,6 +35,9 @@
     "army_near": "A host of {troops} men of {owner} under {leader} marches on {goal}, {dist} from {valley}.",
     "levy": "{count} of {valley}'s men and women marched with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
     "levy_ongoing": "{count} of {valley}'s men and women are away with the levy of {realm} ({troops} under arms of {realm_pop} souls, {share}): {names}.",
+    "levy_nobody_known": "none of them from the stalls and workshops",
+    "levy_stayed": "{names} were called too and stay at their stalls: a town that must eat keeps its market.",
+    "levy_stayed_one": "{names} was called too and stays at the stall: a town that must eat keeps its market.",
     "levy_return": "The levy of {realm} is home after {days} days. {returned}",
     "levy_return_whole": "{names} came back whole.",
     "levy_return_hurt": "{names} came back hurt.",
@@ -56,6 +59,7 @@
     "levy_fell": "They say {name} fell with the levy of {realm}. There is an empty place at the table, and the chapel will bury an empty grave.",
     "levy_hurt": "{name} is back from the levy, limping, and will not talk about it.",
     "levy_marched": "{name} went with the levy of {realm}; the house is quiet without them.",
+    "levy_stayed": "{name} was called to the levy of {realm} and stays behind the counter. {valley} must eat, so the market keeps three of its stalls whatever the war wants.",
     "battle_fell": "They say {name} fell in the battle by {valley}, with the host of {realm}; they carried the body off the field."
   }
 }

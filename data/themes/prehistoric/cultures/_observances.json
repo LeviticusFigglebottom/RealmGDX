@@ -1,0 +1,54 @@
+{
+ "format": "realm-theme-observances/1",
+ "theme": "prehistoric",
+ "layer": "over_default",
+ "doc": "What this theme calls the small days of the camp (data/cultures/_observances.json says how often each comes round).",
+ "names": {
+  "market_day": {
+   "default": "Trading Day"
+  },
+  "weekly_rite": {
+   "default": "Drum Night"
+  },
+  "fortnight_fair": {
+   "default": "the Throwing Games"
+  },
+  "guild_day": {
+   "default": "Knapping Day"
+  },
+  "local_saint": {
+   "default": "the Day of {saint}"
+  },
+  "night_watch": {
+   "default": "the Fire Watch"
+  }
+ },
+ "barks": {
+  "market_day": [
+   "Bring what you can spare tomorrow, and a straight face."
+  ],
+  "fortnight_fair": [
+   "Spears at noon! Last time's winner hit the post. The time before, he hit Boro."
+  ],
+  "local_saint": [
+   "Put a bowl out tonight. She was always hungry."
+  ],
+  "night_watch": [
+   "Your turn at the fire after mine. If it looks back at you, wake me."
+  ],
+  "weekly_rite": [
+   "Kael has oiled the drum. Nobody is sleeping early."
+  ],
+  "guild_day": [
+   "Toro is showing hands at the stones today. Bring your own thumbs."
+  ]
+ },
+ "saints_pool": [
+  "Old Mother Ash",
+  "Grandfather Two-Spears",
+  "the Girl Who Found the Ford",
+  "Ulla of the First Fire",
+  "Big Rono",
+  "the Woman Who Named the Dogs"
+ ]
+}

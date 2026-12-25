@@ -121,7 +121,8 @@ static func after_progress(session: Object, slot: int, site_id: String, action: 
 		if room != "" and room == String(m.get("boss_room", "")):
 			out = _boss(session, slot, plan, m, save, cat)
 		else:
-			out = _grant(session, slot, plan, SiteLootRoller.slice_for(m, room), save, cat)
+			var laid: Dictionary = plan.get("laid", {})            # laid there by hand (DbBarrow's secret), else drawn
+			out = _grant(session, slot, plan, laid[room] if laid.has(room) else SiteLootRoller.slice_for(m, room), save, cat)
 		out["room"] = room
 	if "boss_slain" in (res.get("events", []) as Array) and not SiteLootBook.boss_taken(save, site_id) and not (m.get("boss", {}) as Dictionary).is_empty():
 		var b := _boss(session, slot, plan, m, save, cat)
@@ -199,6 +200,8 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 				(out.lines as Array).append(cat.text("gone_unique"))
 			continue
 		var g := {cls = cls, id = got}
+		if cls == "history":                     # the thing with a true line: whose killing, read from the Chronicle now
+			g = SiteHistory.find_for(session, site_id)
 		if cls == "keepsake":
 			var owner := _owner(session, cat.row("keepsakes", got))
 			if owner.is_empty():
@@ -239,6 +242,9 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 		match String(g.cls):
 			"unique":
 				SiteLootBook.take(save, String(g.id), site_id)
+			"history":
+				SiteHistory.mark_told(session, g, site_id)
+				(out.lines as Array).append(SiteHistory.line_of(led.get_item(slot, iid)))
 			"keepsake":
 				SiteLootBook.take(save, String(g.id), site_id)
 				var ow: Dictionary = g["_owner"]
@@ -258,7 +264,11 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 	if int(out.cp) > 0:
 		said.append(_fill(cat.text("took_cp"), {"cp": int(out.cp)}))
 	var gnames: Dictionary = cat.section("text").get("goods_names", {})
+	var one: Dictionary = cat.section("text").get("goods_one", {})
 	for gd: Dictionary in out.goods:
+		if int(gd.count) == 1 and one.has(String(gd.id)):      # "a crate of tools", not "1 tools"
+			said.append(String(one[String(gd.id)]))
+			continue
 		said.append("%d %s" % [int(gd.count), String(gnames.get(String(gd.id), String(gd.id).replace("_", " ")))])
 	if not said.is_empty():
 		(out.lines as Array).push_front(_fill(cat.text("took"), {"list": ", ".join(PackedStringArray(said))}))

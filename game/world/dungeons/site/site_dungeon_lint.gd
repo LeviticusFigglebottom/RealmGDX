@@ -7,7 +7,6 @@ extends RefCounted
 
 const PASSABLE := ["open", "door", "bridge", "crawl", "collapse", "flooded", "secret", "lever_gate"]
 
-
 static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 	var v: Array[String] = []
 	if (plan.get("levels", []) as Array).is_empty():

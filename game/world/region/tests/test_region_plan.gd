@@ -22,10 +22,14 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
 ## Re-measured on claude/duet-l-all-wired (cloud L's registry and biomes merged onto integration b0a01e7b, whose
 ## goldens were seed1 6855936a..., seed7 eb49321d..., seed424242_tiny_cold 092a3b07...): L's data moves the digests.
+## Re-measured for the lands by climate and seed (was seed1 0b16e02d..., seed7 101ba099..., seed424242_tiny_cold 11388b11...): the
+## lands are chosen by the ground each seed and climate has, worn back where one took too much, and the home wears one of them.
 const GOLDENS := {
-	"seed1_default": "0b16e02d83d4bcc0e6c169ef22365fd51783602ffd5577e1ddd4592f2bd0adef",
-	"seed7_default": "101ba0990fd39ec33041838590467d382d80f7e243f99a96d839f99005a33b0e",
-	"seed424242_tiny_cold": "11388b112afe50820efcb299062e47679d7fcdc1e4e248ffaaeef47c967276df",
+	# (24 December 2026: twelve dungeon sites where there were three, eight more kinds of place among them, by the owner's order; measured on the join with
+	# next6 b9bcc4de7, whose lands by climate and seed had moved them to bca86000..., 62c6e637..., be1ebb4b...)
+	"seed1_default": "8ca0ceafec8e438fad93655b1144d9c6a5c74bfe7df9b5d71ee6e5cffaef4578",
+	"seed7_default": "1f04dbb3acc3655dd7fe21ce19dfb70161bdb787bd99a036316c22f512bf6d00",
+	"seed424242_tiny_cold": "b5543912bcec6cff4329d5d260f99a5cd6f5d5c6bc482847fd4796e4d2dafc2b",
 }
 
 var _passed := 0
@@ -115,7 +119,8 @@ func _run() -> void:
 		if not bool(r["basin"]):
 			region_roads += 1
 	_check(region_roads >= 5, "[RGN-B5] region roads exist beyond the basin's six", "%d region roads, %d region bridges" % [region_roads, region_bridges])
-	_check((plan["sites"] as Array).size() == 3, "[RGN-B6] default density gives 3 dungeon sites on 4 km2", str((plan["sites"] as Array).size()))
+	# (three until 24 December 2026: G014 asks for a country with dungeons in it, region_rules.json dungeons.per_km2 3.0)
+	_check((plan["sites"] as Array).size() == 12, "[RGN-B6] default density gives 12 dungeon sites on 4 km2", str((plan["sites"] as Array).size()))
 	var w := RegionPlan.biome_weights_at(plan, 333.3, -712.25)
 	var wsum := 0.0
 	for v: float in w:
@@ -365,8 +370,8 @@ func _run() -> void:
 			"[RGN-F4] world.climate changes which biomes the valley has",
 			"cold %s warm %s" % [str(by_name["world.climate cold"]["biomes"]["ids"]), str(by_name["world.climate warm"]["biomes"]["ids"])])
 	_check((by_name["world.dungeon_density 0"]["sites"] as Array).is_empty()
-			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() + int(by_name["world.dungeon_density 2"]["stats"].get("sites_unplaced", 0)) == 6
-			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() >= 5,
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() + int(by_name["world.dungeon_density 2"]["stats"].get("sites_unplaced", 0)) == 24
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() >= 16,
 			"[RGN-F5] world.dungeon_density sets the number of dungeon sites", "%d at density 2" % (by_name["world.dungeon_density 2"]["sites"] as Array).size())
 	_check(_outlying(by_name["settlement.density 2"]) == 4 and _outlying(plan) == 3, "[RGN-F6] settlement.density gives 3 or 4 outlying hamlets")
 	_check((by_name["biomes.target_count 8"]["biomes"]["ids"] as Array).size() == 8 and (by_name["biomes.target_count 3"]["biomes"]["ids"] as Array).size() == 3,

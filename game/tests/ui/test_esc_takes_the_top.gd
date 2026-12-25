@@ -13,10 +13,17 @@ const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const KEYS := {"I": KEY_I, "J": KEY_J, "K": KEY_K, "L": KEY_L, "M": KEY_M}
 
 
-## The menu as it was: it asks nobody.
+## The menu as it was: it asks nobody. It takes the key itself: the real menu has more than one place where it asks (the
+## talk by `is_dialogue_open`, all else by `_back_is_taken`), and a plant that shut only one of them no longer bit.
 class DeafMenu extends "res://scenes/valley/valley_pause_menu.gd":
-	func _back_is_taken() -> bool:
-		return false
+	func _unhandled_input(event: InputEvent) -> void:
+		if not event.is_action_pressed(&"pause"):
+			return
+		if visible:
+			close(true)
+		else:
+			open()
+		get_viewport().set_input_as_handled()
 
 
 var _passed := 0
@@ -198,7 +205,7 @@ func _run() -> void:
 	v.pause_menu = deaf
 	await _frames()
 	var caught := ""
-	if await _talk():
+	if _ok("ET5", await _talk(), "a townsperson talks before the deaf menu"):
 		caught = await _shut()
 	v.pause_menu = right
 	get_root().get_tree().paused = false

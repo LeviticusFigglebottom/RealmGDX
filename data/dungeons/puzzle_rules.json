@@ -2,7 +2,9 @@
   "format": "realm-dungeon-puzzle-rules",
   "schema_version": 1,
   "doc": "Core rules of site dungeon puzzles (game/world/dungeons/puzzles/, docs/cloud/s/PUZZLES.md). No theme nouns: models, verbs, counts and bands only. The theme's data/themes/<theme>/dungeons/puzzles.json says which families exist, what they are called, how often each kind uses them and what skipping costs.",
-  "count_by_tier": {"1": [1, 1], "2": [1, 2], "3": [2, 3], "4": [2, 4], "5": [3, 5], "6": [4, 6]},
+  "least": {"doc": "The fewest riddles of a size band, taken on the main way when no other room is free (data/dungeons/content_floor.json asks for them).", "hold": 1, "delve": 3, "deep_delve": 4},
+  "count_by_tier": {"1": [2, 2], "2": [2, 3], "3": [3, 5], "4": [4, 5], "5": [4, 6], "6": [5, 7]},
+  "count_by_tier_rev1": {"1": [1, 1], "2": [1, 2], "3": [2, 3], "4": [2, 4], "5": [3, 5], "6": [4, 6]},
   "complexity_by_tier": {"1": [1, 2], "2": [1, 3], "3": [2, 3], "4": [2, 4], "5": [3, 5], "6": [3, 5]},
   "grade_bands": {
     "doc": "grade = 1 + the number of thresholds the score reaches; score = shortest logic solution length x the family's grade_mul + the family's info bonus.",
@@ -13,6 +15,10 @@
     "spine_weight": 0.25,
     "off_spine_weight": 1.0,
     "spine_max_share": 0.34
+  },
+  "far": {
+    "doc": "Riddles whose clue lies in another room (SitePuzzles.REV 2 on). share: how many of a dungeon's riddles, at least one, take a family of the theme that cannot be read off the thing itself (`far`), and have every clue put in rooms reached before it, never a hidden one and never behind its lock. empty_weight: how much likelier the clue lies in a room that holds nothing else; near_weight: in a room next door to the riddle; level_weight: on the riddle's own level.",
+    "share": 0.5, "empty_weight": 4.0, "near_weight": 0.3, "level_weight": 6.0
   },
   "solver": {"max_states": 40000},
   "models": {

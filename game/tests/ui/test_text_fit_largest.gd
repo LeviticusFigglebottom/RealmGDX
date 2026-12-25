@@ -1,9 +1,9 @@
 extends SceneTree
-## Controls words (cloud T): larger text without cut words on every page (docs/cloud/t/CONTROLS_WORDS.md). At the
-## largest text size the game offers (accessibility.text_size 1.75, set in the player's prefs as Settings saves it)
-## and the largest UI scale (display.ui_scale 2.0: the window's canvas is half the window, so a 1600x900 window lays
-## its pages out in 800x450), every page the pad-reach audit opens is measured by TextFitAudit: no Label or Button
-## whose words are cut, ellipsised, broken mid-word, run over their neighbours or past the page.
+## Controls words (cloud T): larger text without cut words on every page (docs/cloud/t/CONTROLS_WORDS.md). Every row of
+## the interface scale's limit (AccessibilityLive.SMALLEST_CANVAS, docs/cloud/t/UI_SCALE.md) is measured: at its text
+## size, on its canvas (the smallest the limit lets a window's pages have, whatever scale the player chose), every page
+## the pad-reach audit opens goes through TextFitAudit: no Label or Button whose words are cut, ellipsised, broken
+## mid-word, run over their neighbours or past the page. The last row is the largest text the game offers, 1.75.
 ##
 ##   TF1  each Title screen (Title, New Journey's pages and Advanced, Load Journey, Credits, World Codex, Co-op,
 ##        Settings on every tab (RB turns tabs), Mod Manager, the character creator's pages): no cut words
@@ -15,14 +15,13 @@ extends SceneTree
 const MainMenuT := preload("res://scenes/menu/main_menu.gd")
 const Fit := preload("res://polish/text_fit_audit.gd")
 const Reach := preload("res://polish/pad_reach_audit.gd")
+const WordRowT := preload("res://ui/kit/word_row.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 const ValleySessionT := preload("res://scenes/valley/valley_session.gd")
 
-const TEXT_MAX := 1.75
 const UI_MAX := 2.0
-## UI scale 2.0 is for a large screen: on a 2560x1440 window the pages lay out in 1280x720 (the same canvas as a
-## 1280x720 window at 1.0). A 1600x900 window at 2.0 (800x450) is measured too and only reported (CONTROLS_WORDS.md).
-const WINDOW := Vector2i(2560, 1440)
+var TEXT_MAX := 1.75       # the row's text size
+var CANVAS := Vector2i.ZERO
 
 ## Found, measured and left to the part that owns the file, with the reason. Each still counts and is printed; the
 ## check fails if one is fixed and still listed here (so the list only shrinks).
@@ -61,10 +60,14 @@ func _pad(btn: JoyButton) -> void:
 	await _frames(3)
 
 
-func _fit(tag: String, page: Control) -> void:
+func _fit(p_tag: String, page: Control) -> void:
+	var tag := "%.2f %dx%d %s" % [TEXT_MAX, CANVAS.x, CANVAS.y, p_tag]
 	await _frames(3)
 	if page == null:
 		_ok(false, "TF %s: the page opens" % tag)
+		return
+	if page.get_viewport().get_visible_rect().size != Vector2(CANVAS):
+		_ok(false, "TF %s: the page stands on the canvas meant (it has %s)" % [tag, str(page.get_viewport().get_visible_rect().size)])
 		return
 	var found := Fit.scan(page, Rect2(Vector2.ZERO, Vector2(_vp.size)))
 	for f: Dictionary in found:
@@ -81,7 +84,7 @@ func _fit(tag: String, page: Control) -> void:
 		else:
 			left.append(f)
 	found = left
-	_ok(found.is_empty(), "TF %s: no cut words at text %.2fx, UI %.1fx (%s)" % [tag, TEXT_MAX, UI_MAX, Fit.summary(found, page, 4) if not found.is_empty() else "all fit"])
+	_ok(found.is_empty(), "TF %s: no cut words at text %.2fx on %s (%s)" % [tag, TEXT_MAX, str(CANVAS), Fit.summary(found, page, 4) if not found.is_empty() else "all fit"])
 
 
 func _run() -> void:
@@ -89,13 +92,28 @@ func _run() -> void:
 	var binder := InputBinder.new(true)
 	binder.apply_slot_to_input_map(0)
 	_vp = SubViewport.new()
-	# The largest UI scale: the window's 2D canvas is the window divided by the factor (AccessibilityLive).
-	_vp.size = Vector2i(int(WINDOW.x / UI_MAX), int(WINDOW.y / UI_MAX))
+	CANVAS = Vector2i(AccessibilityLive.smallest_canvas(TEXT_MAX))
+	_vp.size = CANVAS
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.gui_disable_input = false
 	root.add_child(_vp)
+	_ok(_vp.get_visible_rect().size == Vector2(_vp.size) and Vector2i(preload("res://ui/kit/ui_metrics.gd").canvas_size(_vp)) == CANVAS,
+		"the pages lay out on a real canvas of %s, not on a headless window without a size" % str(_vp.get_visible_rect().size))
 	await _planted()
+	# OS environment TEXT_FIT_ROW="1.0 1066x600,1.25 1142x642" measures other rows (to try a looser limit); CI runs the table.
+	var rows: Array = preload("res://tests/ui/text_fit_host.gd").rows()
+	_ok(is_equal_approx(float(rows[-1]["text"]), 1.75) or OS.get_environment("TEXT_FIT_ROW") != "", "the table's last row is the largest text size offered")
+	for row: Dictionary in rows:
+		TEXT_MAX = float(row["text"])
+		CANVAS = row["canvas"]
+		_vp.size = CANVAS
+		await _pages()
+	print("TEXT_FIT_LARGEST_SUMMARY: passed=%d failed=%d cut=%d" % [_passed, _failed, _all.size()])
+	quit(_failed)
 
+
+func _pages() -> void:
+	print("--- text %.2f on %s" % [TEXT_MAX, str(CANVAS)])
 	var tmp := OS.get_user_data_dir().path_join("words_text_fit")
 	DirAccess.make_dir_recursive_absolute(tmp.path_join("saves/w1"))
 	DirAccess.make_dir_recursive_absolute(tmp.path_join("prefs"))
@@ -104,7 +122,7 @@ func _run() -> void:
 	var r1: Dictionary = prefs.set_pref(0, "accessibility.text_size", TEXT_MAX)
 	var r2: Dictionary = prefs.set_pref(0, "display.ui_scale", UI_MAX)
 	prefs.save_slot(0)
-	_ok(bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "the largest text size (%.2f) and UI scale (%.1f) are offered and saved" % [TEXT_MAX, UI_MAX])
+	_ok(bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "text size %.2f and UI scale %.1f are offered and saved" % [TEXT_MAX, UI_MAX])
 	var env := SaveGame.build_envelope({
 		"world_seed": 42, "tick": 1440 * 2, "theme_id": "fantasy", "registry_hash": 0,
 		"game_build": "test", "schema_version": 2, "knob_table": "", "journal_cursor": 0,
@@ -183,8 +201,6 @@ func _run() -> void:
 	for k: String in OWNED_ELSEWHERE:
 		print("  INFO owned elsewhere: %d cut on %s: %s" % [int(_owned_seen.get(k, 0)), k, String(OWNED_ELSEWHERE[k])])
 		_ok(int(_owned_seen.get(k, 0)) > 0, "TF the owned-elsewhere entry '%s' is still needed (drop it once its owner fixes it)" % k)
-	print("TEXT_FIT_LARGEST_SUMMARY: passed=%d failed=%d cut=%d" % [_passed, _failed, _all.size()])
-	quit(_failed)
 
 
 func _ledger() -> void:
@@ -259,4 +275,150 @@ func _planted() -> void:
 		and not kinds.has("VBoxContainer/Fits"),
 		"TF3 planted fault: a fixed-width clipped label, an ellipsised button, a word broken in two and a label past its clipping panel are each caught (%s)" % str(kinds))
 	win.queue_free()
+	await _frames(1)
+	await _planted_boxes()
+
+
+## The kinds added with the in-world pages: words whose scroll box is itself past the window, a scroll box squeezed to
+## less than a line, a speech (RichTextLabel) with a word wider than its box, a field whose hint is cut; and the row
+## that wraps: every word whole where an HBoxContainer cuts them.
+func _planted_boxes() -> void:
+	var win := Panel.new()
+	win.name = "Win"
+	win.size = Vector2(300, 200)
+	win.clip_contents = true
+	_vp.add_child(win)
+	var boxes := {"Far": Rect2(250, 0, 200, 80), "Flat": Rect2(0, 100, 200, 4), "Good": Rect2(0, 110, 200, 60)}
+	for nm: String in boxes:
+		var sc := ScrollContainer.new()
+		sc.name = nm
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		win.add_child(sc)
+		sc.position = (boxes[nm] as Rect2).position
+		sc.size = (boxes[nm] as Rect2).size
+		var l := Label.new()
+		l.name = "Words"
+		l.text = "Words to read"
+		sc.add_child(l)
+	var speech := RichTextLabel.new()
+	speech.name = "Speech"
+	speech.text = "Unquestionably so"
+	speech.position = Vector2(0, 175)
+	speech.size = Vector2(40, 20)
+	win.add_child(speech)
+	var field := LineEdit.new()
+	field.name = "Field"
+	field.placeholder_text = "Give it a name, if you wish"
+	field.position = Vector2(210, 100)
+	field.size = Vector2(60, 30)
+	win.add_child(field)
+	await _frames(3)
+	(win.get_node("Flat") as Control).size.y = 4.0
+	var kinds := {}
+	for f: Dictionary in Fit.scan(win, Rect2(Vector2.ZERO, Vector2(_vp.size))):
+		kinds[String(f["path"])] = String(f["kind"])
+	_ok(String(kinds.get("Far/Words", "")).begins_with("box_clipped") and kinds.get("Flat/Words", "") == "squeezed" and not kinds.has("Good/Words")
+		and kinds.get("Speech", "") == "mid_word" and kinds.get("Field", "") == "cut",
+		"TF4 planted faults: a scroll box past its window, one squeezed flat, a speech and a field's hint too long for their boxes are each caught; a good box is not (%s)" % str(kinds))
+	win.queue_free()
+	var cuts := {}
+	for made: Array in [["HBoxContainer", HBoxContainer.new()], ["WordRow", WordRowT.new()]]:
+		var row := made[1] as Container
+		row.position = Vector2.ZERO
+		row.size = Vector2(300, 40)
+		_vp.add_child(row)
+		for t: String in ["Rumours and notices", "Settled", "Chronicle of the realm"]:
+			var b := Button.new()
+			b.text = t
+			b.clip_text = true
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(b)
+		await _frames(3)
+		row.size.x = 300.0
+		await _frames(3)
+		cuts[made[0]] = Fit.scan(row, Rect2(Vector2.ZERO, Vector2(300, 720))).size()
+		row.queue_free()
+	_ok(int(cuts["HBoxContainer"]) > 0 and int(cuts["WordRow"]) == 0, "TF5 the same three buttons in 300 px: a plain row cuts words, the wrapping row none (%s)" % str(cuts))
+	await _wide_rows()
+
+
+## A planted pair that never settles: a control that changes its own width each time its width changes, by a deferred
+## call. Unbraked it fills the engine's message queue inside one frame and the game goes down; LayoutGuard holds it.
+func _brake() -> void:
+	var guard := preload("res://ui/kit/layout_guard.gd")
+	var c := Control.new()
+	_vp.add_child(c)
+	var calls := [0]
+	var flip := func() -> void:
+		calls[0] += 1
+		c.custom_minimum_size.x = 100.0 if c.custom_minimum_size.x < 50.0 else 10.0
+	c.minimum_size_changed.connect(func() -> void:
+		if guard.may(c, &"flip"):
+			flip.call_deferred())
+	c.custom_minimum_size.x = 10.0
+	var before := Engine.get_process_frames()
+	await _frames(3)
+	var frames := Engine.get_process_frames() - before + 1
+	_ok(int(calls[0]) >= guard.MOST - 1 and int(calls[0]) <= guard.MOST * (frames + 1),
+		"TF7 planted: a layout that answers itself for ever is held to %d calls a frame (%d calls in %d frames)" % [guard.MOST, int(calls[0]), frames])
+	c.queue_free()
+
+
+## At text 1.0 nothing moves: with room enough the wrapping row places its children where an HBoxContainer does.
+func _wide_rows() -> void:
+	var rects := []
+	for made: Container in [HBoxContainer.new(), WordRowT.new()]:
+		if made is HBoxContainer:
+			made.add_theme_constant_override(&"separation", 6)
+		else:
+			made.set(&"separation", 6)
+		_vp.add_child(made)
+		for t: Array in [["Active (2)", 1.0, true], ["Rumours and notices", 1.5, true], ["HINTS", 1.0, false], ["Full", 1.0, true]]:
+			var b := Button.new()
+			b.text = String(t[0])
+			if bool(t[2]):
+				b.clip_text = true
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				b.size_flags_stretch_ratio = float(t[1])
+			made.add_child(b)
+		made.size = Vector2(1000, 0)
+		await _frames(3)
+		rects.append(made.get_children().map(func(c: Control) -> Rect2: return c.get_rect()))
+		made.queue_free()
+	var same := true
+	for i in 4:
+		var a: Rect2 = rects[0][i]
+		var b: Rect2 = rects[1][i]
+		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	# The hub's header: a wrapping subtitle beside a row of its own of buttons (this stood on two lines once, at text 1.0).
+	var heads := []
+	for wrapping: bool in [false, true]:
+		var outer: Container = WordRowT.new() if wrapping else HBoxContainer.new()
+		var inner: Container = WordRowT.new() if wrapping else HBoxContainer.new()
+		if wrapping:
+			inner.set(&"separation", 10)
+		else:
+			inner.add_theme_constant_override(&"separation", 10)
+		_vp.add_child(outer)
+		var sub := Label.new()
+		sub.text = "Party 0 of 4, 0 deeds held, and a purse of 120 coin with the road before you"
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		outer.add_child(sub)
+		outer.add_child(inner)
+		for t: String in ["Q / E  Pages", "Chronicle Book", "Worldline", "Realm Ledger", "World Codex"]:
+			var b := Button.new()
+			b.text = t
+			inner.add_child(b)
+		outer.size = Vector2(900, 0)
+		await _frames(5)
+		heads.append([sub.get_rect(), inner.get_rect()])
+		outer.queue_free()
+	for i in 2:
+		var a: Rect2 = heads[0][i]
+		var b: Rect2 = heads[1][i]
+		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	rects.append(heads)
+	await _brake()
+	_ok(same, "TF6 with room to spare the wrapping row stands as the plain row did (%s)" % str(rects))
 	await _frames(1)

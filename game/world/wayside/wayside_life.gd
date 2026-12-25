@@ -40,6 +40,7 @@ var recomputes := 0
 var _sites: Array = []
 var _roads: Dictionary = {}
 var _junctions: Array = []
+var _others: Array = []         # the country's other settlements, Vector3(x, z, radius)
 var _for_world := 0
 var _res: Dictionary = {}
 var _res_key := ""
@@ -133,7 +134,20 @@ func _ensure_sites(lv: Node) -> void:
 	var water := Callable()
 	if ls != null and ls.has_method(&"_query_river_info"):
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
-	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO)
+	_others = _other_towns(w)
+	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others)
+
+
+## The country's settlements besides the walked one, Vector3(x, z, radius); [] with the country off.
+static func _other_towns(w: Object) -> Array:
+	var reg: Variant = w.get(&"region") if w != null else null
+	var design: Variant = (reg as Object).get(&"design") if reg is Object and is_instance_valid(reg) else null
+	var out: Array = []
+	if design is Object:
+		for rec: Dictionary in ((design as Object).get(&"settlement_recs") as Array):
+			var c: Vector2 = rec["pos"]
+			out.append(Vector3(c.x, c.y, float(rec.get("radius", 54.0))))
+	return out
 
 
 ## The facts the scenes are drawn from: the day, the hour block, the season, war, a fair, deaths, executions, traces.
@@ -147,6 +161,7 @@ func world_facts(lv: Node) -> Dictionary:
 		_facts = _read_facts(lv, d, day)
 	var f := _facts.duplicate()
 	f["hour"] = hour
+	f["sky_asks"] = String(WeatherActs.shelter(_session(lv)))      # cloud WE: "", "wet" or "hard"
 	f["knob"] = WaysideModel.clamp_knob(d, knob_of(lv, String(WaysideModel.dens(d).get("knob_key", "travel.wayside_life")), 1.0))
 	if lv.has_meta(&"wayside_facts"):         # a test or the dev overlay pins facts (war, fair, season)
 		f.merge(lv.get_meta(&"wayside_facts") as Dictionary, true)
@@ -215,8 +230,8 @@ func scenes_now(lv: Node) -> Array:
 	var d := WaysideModel.doc()
 	var f := world_facts(lv)
 	var block := int(floor(float(f["hour"]) / maxf(1.0, float(WaysideModel.dens(d).get("block_h", 2)))))
-	var key := "%d|%d|%s|%.2f|%s|%.2f|%d|%d|%s" % [int(f["day"]), block, String(f["season"]), float(f["war"]), str(f["fair"]), float(f["knob"]),
-		(f["deaths"] as Array).size(), (f["condemned"] as Array).size(), str(lv.get_meta(&"wayside_facts", {}))]
+	var key := "%d|%d|%s|%.2f|%s|%.2f|%d|%d|%s|%s" % [int(f["day"]), block, String(f["season"]), float(f["war"]), str(f["fair"]), float(f["knob"]),
+		(f["deaths"] as Array).size(), (f["condemned"] as Array).size(), str(lv.get_meta(&"wayside_facts", {})), String(f["sky_asks"])]
 	if key != _res_key:
 		_res_key = key
 		_res = WaysideModel.scenes(d, _sites, _roads, f)
@@ -801,7 +816,7 @@ func _tick_animals(lv: Node, pos: Vector3, dt: float) -> void:
 	var st := lg.slot(slot)
 	var prev: Vector3 = _last_pos.get(slot, Vector3.INF)
 	_last_pos[slot] = pos
-	var in_town := Vector2(pos.x, pos.z).length() < float(a.get("town_clear_m", 85.0))
+	var in_town := Vector2(pos.x, pos.z).length() < float(a.get("town_clear_m", 85.0)) or WaysideModel.in_other_town(Vector2(pos.x, pos.z), _others)
 	if prev.is_finite() and not in_town:
 		var step := Vector2(pos.x - prev.x, pos.z - prev.z).length()
 		if step < TELEPORT_M:

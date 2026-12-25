@@ -3,7 +3,7 @@
   "doc": "Action templates for the inn evening (SIM_CONTRACT 7.1 decision utility: score = base + sum(w_t * t/100) + needs_term + quirk/role terms + noise). Scores are integers (permille-ish). `action` is the VoxelNpc seated action the presenter shows (people/README.md mapping). `needs` = per-hour change of each need Lvl (food, safety, rest, social, wealth, purpose; 255 = fully met). `need_pull` = how strongly a low need raises the score (score += pull * (255 - need) / 255). `hours` = allowed hours of day [from, to) wrapping past midnight. `quirk_bonus` keys are quirk effect tags. `jobs` limits to people with that job; `exclude_jobs` excludes. Rumour exchange runs between people at the same table whose activity is `social`. `town` = score added per TownPressure reason token the town feels (PersonStore.town_reasons: siege, famine, fire, ruins, war, hunger, unrest, want, plenty); `town_only` = the activity is open only while one of those tokens is felt (appended last, so a calm town scores exactly as before). Away time (`go_home`) in a fire or ruins stands for being out at the burned place.",
   "hour_noise": 60,
   "activities": [
-    {"id": "drink", "action": "drink", "social": true, "base": 220, "hours": [16, 3], "town": {"siege": -160, "famine": -60, "hunger": -30, "fire": -80, "ruins": -40, "plenty": 140},
+    {"id": "drink", "action": "drink", "social": true, "base": 220, "hours": [16, 3], "town": {"siege": -160, "plague": -110, "famine": -60, "hunger": -30, "fire": -80, "ruins": -40, "plenty": 140},
      "weights": {"bold": 0, "kind": 0, "honest": 0, "greedy": -40, "pious": -80, "ambitious": -60, "loyal": 0, "hot": 40},
      "need_pull": {"social": 120}, "needs": [0, 0, -6, 18, -4, 0], "quirk_bonus": {"vice(drink)": 160, "habit(sing)": 40}, "exclude_jobs": ["innkeeper", "guard"]},
     {"id": "talk", "action": "talk", "social": true, "base": 200, "hours": [16, 2], "town": {"siege": -80, "plenty": 70},
@@ -21,7 +21,7 @@
     {"id": "serve", "action": "wipe", "social": true, "base": 900, "hours": [7, 1], "needs": [0, 0, -5, 10, 10, 14], "jobs": ["innkeeper"]},
     {"id": "patrol", "action": "watch", "social": false, "base": 600, "hours": [7, 21], "needs": [0, 6, -5, 0, 2, 16], "jobs": ["guard"], "away": true},
     {"id": "watch", "action": "watch", "social": true, "base": 500, "hours": [21, 23], "needs": [0, 6, -4, 8, 0, 10], "jobs": ["guard"]},
-    {"id": "go_home", "action": "", "social": false, "base": 100, "hours": [0, 24], "town": {"siege": 220, "fire": 180, "ruins": 90, "plenty": -70}, "away": true,
+    {"id": "go_home", "action": "", "social": false, "base": 100, "hours": [0, 24], "town": {"siege": 220, "plague": 130, "fire": 180, "ruins": 90, "plenty": -70}, "away": true,
      "weights": {"bold": 0, "kind": 0, "honest": 0, "greedy": 0, "pious": 60, "ambitious": 60, "loyal": 40, "hot": -30},
      "need_pull": {"rest": 200}, "late_bonus": 40, "needs": [6, 4, 20, 0, 0, 4], "home_not": ["inn"]},
     {"id": "quarrel", "action": "talk", "social": true, "base": 40, "hours": [16, 1], "town_only": ["famine", "hunger"], "town": {"famine": 200, "hunger": 140},

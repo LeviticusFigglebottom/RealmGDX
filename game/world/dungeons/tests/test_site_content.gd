@@ -85,7 +85,7 @@ func _run() -> void:
 	var bad: Array[String] = []
 	var n := 0
 	for id: String in SitePreset.ids():
-		var p2 := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = id, seed = 7, preset = id}), knobs)
+		var p2 := SitePresetProof.plan_for(id)      # (a record made from_dict drops the preset)
 		n += 1
 		var l2 := SiteContent.lacks(p2)
 		if not l2.is_empty():

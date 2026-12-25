@@ -63,6 +63,12 @@ def render_text(layers, report, lint_new=None, title="mod_lint") -> str:
         if not group:
             lines.append("  none")
 
+    notes = [e for e in report.events if e["action"] == "note"]
+    if notes:
+        lines += ["", "Good to know (%d):" % len(notes)]
+        for e in notes:
+            lines.append("  %s: %s" % (e["layer"], e["reason"]))
+
     ignored = [e for e in report.events if e["action"] == "ignore"]
     if ignored:
         lines += ["", "Not data, never read (%d):" % len(ignored)]

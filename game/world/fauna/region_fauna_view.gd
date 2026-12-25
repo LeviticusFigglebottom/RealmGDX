@@ -20,6 +20,7 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+const HUSHED := ["lie", "rest", "sit", "stand", "perch"]      # cloud WE: with foul weather coming the herds leave off grazing, the cattle lie down
 const IDLE_A := ["graze", "root", "peck", "sniff", "stand", "perch", "sit"]
 const IDLE_B := ["stand", "perch", "sit", "alert"]
 const ALERT := ["alert", "stand", "perch", "sit"]
@@ -580,7 +581,7 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = _first_clip(cr, ALERT)
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		else:
-			clip = _first_clip(cr, IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
+			clip = _first_clip(cr, HUSHED if _fly_low else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		cr.advance(play, clip, dt, float(kd.get("speed", 7.0)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
 		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, ys[i] + lift, p.y)), play, coat, tint)

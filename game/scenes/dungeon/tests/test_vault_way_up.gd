@@ -14,8 +14,8 @@ extends SceneTree
 
 const S := 1.0 / 16.0
 const RISER := 4                         # cells: a quarter of a metre, as on every stair below
-const LO := Vector2i(196, 330)         # the part of the level both ways lie in (x, z)
-const HI := Vector2i(545, 690)
+var LO := Vector2i(196, 330)         # the part of the level both ways lie in (x, z)
+var HI := Vector2i(545, 690)
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var d: Node

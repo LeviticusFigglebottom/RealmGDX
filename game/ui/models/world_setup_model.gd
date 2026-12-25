@@ -62,7 +62,7 @@ func _load_schema_index() -> void:
 
 func preset_cards() -> Array:
 	var out: Array = []
-	for pid: String in PRESET_ORDER:
+	for pid: String in Array(PRESET_ORDER) + PackPresets.ids().filter(func(m: String) -> bool: return PackPresets.fault(m) == ""):
 		var doc: Variant = DataRoot.load_json("config/presets/%s.json" % pid)
 		if not (doc is Dictionary):
 			continue

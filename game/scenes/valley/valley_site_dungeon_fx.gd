@@ -176,6 +176,7 @@ func _chains(list: Array, off: Vector3) -> void:
 
 ## Takes a light of the level: a fire's is stirred each frame.
 func add_light(o: OmniLight3D, kind: String) -> void:
+	o.set_meta(&"kind", kind)         # (SitePostsLive puts a level's fires out)
 	add_child(o)
 	if kind in FIRE_KINDS:
 		_fires.append([o, o.light_energy, RealmRng.draw_f01(1, roundi(o.position.x * 16.0) * 4099 + roundi(o.position.z * 16.0), RealmRng.STREAM_FIRE_SPREAD, 7, 0) * TAU])

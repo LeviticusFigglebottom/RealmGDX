@@ -33,7 +33,7 @@ static func give(plan: Dictionary, key: int, nth := 0) -> void:
 	for i in list.size():
 		var r2: Dictionary = list[posmod(nth + i, list.size())]
 		var rid := _room(plan, String(r2.get("at", "any")))
-		if rid != "":
+		if rid != "" and SiteOwnThings.fits(plan, rid, r2):      # cloud DB: what it does has something there to be done to
 			plan.mission["own"] = {id = String(r2.id), room = rid, level = SiteMission._lvl(rid)}
 			return
 

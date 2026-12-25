@@ -44,10 +44,12 @@ func _initialize() -> void:
 	_test_all_75_batch1_procedural_and_hygiene(bank)
 	_test_extra_cues_and_bark_synth()
 	_test_disk_drop_auto_upgrade(bank, scratch_dir)
+	_test_cleared_while_it_reads()
 	_test_five_bus_and_client_prefs(bank, prefs)
 	_test_pooling_and_crossfade(bank)
 	_test_material_bridge_and_captions(bank, prefs)
 	_test_negative_controls(bank)
+	_test_warm()
 	_test_static_hygiene()
 
 	# Clean teardown (0 orphan nodes, 0 leaked temp files)
@@ -311,6 +313,20 @@ func _test_disk_drop_auto_upgrade(bank: SoundBank, scratch_dir: String) -> void:
 
 	bank.override_asset_dir = ""
 	bank.clear_cache()
+
+
+## A bank outside the tree (no _exit_tree) that is cleared and let go while warm() still reads: freed under the worker's feet
+## it hung or fell over (test_audio_pack_146 did, one run in one). Planted: clear_cache() that does not wait fails the second row.
+func _test_cleared_while_it_reads() -> void:
+	var b := SoundBank.new()
+	b.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, null, 0)
+	b.add_manifest("res://audio/deed_sounds.json")
+	b.warm("deed_sounds.json")
+	_check(not b.is_warm(), "warm.a_reader_is_at_work")
+	b.clear_cache()
+	_check(b.is_warm() and b.cache_size() == 0, "warm.cleared_only_when_the_reader_is_done", "warm=%s cache=%d" % [b.is_warm(), b.cache_size()])
+	if b.is_warm():
+		b.free()
 
 
 static func _write_riff_wav(path: String, wav: AudioStreamWAV) -> void:
@@ -585,6 +601,38 @@ func _test_negative_controls(bank: SoundBank) -> void:
 
 
 # ---- 10. Static Hygiene Scan (Zero Raw RNG, Zero Player Singletons, RealmRng Present) ----
+## After warm() no effect is read from the disk in the frame that needs it: neither one with a row nor an animal's voice without.
+func _test_warm() -> void:
+	var cues := {}
+	var todo: Array = [DataRoot.load_json("ai/animal_voices.json")]
+	while not todo.is_empty():
+		var v: Variant = todo.pop_back()
+		if v is Array:
+			todo.append_array(v as Array)
+		elif v is Dictionary:
+			var d := v as Dictionary
+			if d.get("cue") is String:
+				for k in range(1, int(d.get("n", 1)) + 1):
+					cues["%s_%d" % [d["cue"], k]] = true
+			todo.append_array(d.values())
+	var cold: Array[int] = []
+	for plant: bool in [false, true]:
+		var b := SoundBank.new()
+		root.add_child(b)
+		b.load_manifests()
+		b.warm_unlisted = not plant
+		b.warm()
+		b._take_warm(true)
+		var n := 0
+		for c: String in cues:
+			n += int(not bool(b.resolve_stream_info(StringName(c), 3)["cached"]))
+		cold.append(n)
+		root.remove_child(b)
+		b.free()
+	_check(cues.size() > 80 and cold[0] == 0, "warm.every_voice_is_read_before_it_is_needed", "%d of %d cold" % [cold[0], cues.size()])
+	_check(cold[1] > 50, "warm.planted_voices_without_a_row_left_out", "%d cold" % cold[1])
+
+
 func _test_static_hygiene() -> void:
 	var targets := ["res://audio/procedural_foley.gd", "res://audio/sound_bank.gd"]
 	var rng_re := RegEx.new()

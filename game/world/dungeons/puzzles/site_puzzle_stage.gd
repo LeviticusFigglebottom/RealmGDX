@@ -302,7 +302,13 @@ func _read(w: Dictionary, who: int) -> String:
 	if not known.is_empty():
 		lines.append(say("say", "known"))
 		lines.append_array(known)
-	if missing:
+	var far: Array = SitePuzzles.far_rooms(pz) if SitePuzzles.rev(plan) >= 2 else []
+	var save := _save()
+	var read: Array = save.slot_state(who, site_id).get("clues_read", []) if save != null else []
+	for rid: String in far:                     # the room is named: he knows where to look
+		if not SiteLive.told_in(pz, rid, read) or (String(pz.model) == "lock" and int((state_of(String(w.id)).v as Array)[0]) == 0):
+			lines.append(SiteLive.elsewhere(plan, pz, rid))
+	if missing and far.is_empty():
 		lines.append(say("say", "elsewhere"))
 	return " ".join(lines)
 
@@ -363,7 +369,7 @@ func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionar
 		_event(w, p, ev, who, at, out)
 	if bool(r.solved):
 		var skipped := String(r.get("via", "")) == "skip"
-		for step: Array in SiteLive.solved_steps(pz, skipped):
+		for step: Array in SiteLive.solved_steps(plan, pz, skipped):
 			var c := _send(who, String(step[0]), step[1])
 			(out.results as Array).append(c)
 			if String(step[0]) == "loot_reward" and bool(c.get("first", false)):

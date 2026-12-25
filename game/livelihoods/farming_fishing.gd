@@ -582,6 +582,7 @@ func cast_fishing(
 	var p_catch := clampf(base_prob, 0.15, 0.96)
 	var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
 	var caught := RealmRng.draw_chance(plr_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 0, p_catch)
+	caught = caught or bool(weather.get("struck", false))      # lane N: the hand on the rod struck in time (ValleyAngling)
 	if not caught:
 		st["next_catch_id"] = catch_seq + 1
 		st["fishing_xp"] = int(st["fishing_xp"]) + 4

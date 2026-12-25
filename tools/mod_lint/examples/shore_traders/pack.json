@@ -1,0 +1,11 @@
+{
+ "format": "realm-pack/1",
+ "id": "shore_traders",
+ "name": "The shore traders",
+ "version": "1.0.0",
+ "priority": 100,
+ "themes": ["prehistoric"],
+ "description": "A worked example for the second theme's camp: one more dwelling with somebody in it, a good told anew, an offer at the ring, a piece of work with two ends, and what people say about it. Data only (docs/MODDING.md section 10).",
+ "authors": ["RealmGDX"],
+ "license": "same as the game"
+}

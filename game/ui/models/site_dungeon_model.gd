@@ -57,6 +57,8 @@ func site_cards(limit: int = 32) -> Array:
 			"slain": (st_shared.get("packs_slain", []) as Array).size(),
 		}))
 		lines.append(t("dungeon.boss_slain") if boss_slain else t("dungeon.boss_lives"))
+		if SiteTrophy.is_open(session, sid):
+			lines.append(t("dungeon.trophy_open"))   # cloud DB: what its slain master left still lies there
 		var st := status("info", "dungeon.stage.untaken")
 		if cleared or stage == "done":
 			st = status("ready", "dungeon.cleared_badge")

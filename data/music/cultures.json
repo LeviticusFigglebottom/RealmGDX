@@ -2,6 +2,7 @@
  "_doc": "The peoples of data/cultures, each with its mode, its instruments (ensemble: by role, for any score that is given to them), its rhythm, its motif and its own tune for data/music/scores/town.json. Every motif holds a piece of 'home' (motifs.json): the rising fifth 1 5, the neighbour 5 6 5, or the way down 6 5 3 and 3 2 1. A culture added by a mod adds its row here.",
  "cultures": {
   "fjordfolk": {
+   "ballad": {"title": "Nine Oars Home", "about": "a harp struck low and one deep voice", "singers": ["man"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r - f - R - f -"}, "players": {"hand": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Long Hall",
    "about": "a horn, low voices and a skin drum: slow oars, few words",
    "tonic": "D",
@@ -38,6 +39,7 @@
    }
   },
   "clanfolk": {
+   "ballad": {"title": "The Glen That Was Ours", "about": "a harp and one voice; the short note first", "singers": ["woman"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r f R f T f R f"}, "players": {"hand": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "harp", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Three Glens and a Grudge",
    "about": "shawm over its drone, a frame drum and a harp: the short note first",
    "tonic": "G",
@@ -75,6 +77,7 @@
    "drone": true
   },
   "fenfolk": {
+   "ballad": {"title": "Water Over the Wheat", "about": "a small organ rocks, one voice above it", "singers": ["woman"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r f R f R f"}, "players": {"hand": {"instrument": "organ", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Dike and Reed",
    "about": "a small organ and a flute, rocking like a moored boat",
    "tonic": "G",
@@ -110,6 +113,7 @@
    }
   },
   "forgefolk": {
+   "ballad": {"title": "What the Hammer Said", "about": "a drum, a low string and one voice from the chest", "singers": ["man"], "pace": 1.05, "tonic": "D", "figures": {"hand": "r+f", "beat": "Dq -q Dq -q"}, "players": {"hand": {"instrument": "drone", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "war_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "Names in the Doorpost",
    "about": "low voices to the stroke of a hammer",
    "tonic": "D",
@@ -146,6 +150,7 @@
    }
   },
   "imperial": {
+   "ballad": {"title": "To the Seventh Stone", "about": "a lute in even steps, one schooled voice", "singers": ["man"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r f R f T f R f"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Counted Road",
    "about": "horns and organ in a straight line, bells on the hour",
    "tonic": "F",
@@ -182,6 +187,7 @@
    }
   },
   "hedgefolk": {
+   "ballad": {"title": "Do Not Count Them", "about": "a lute and one voice half under the breath", "singers": ["woman"], "pace": 0.8, "tonic": "C", "figures": {"hand": "r - f - R f R"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "Never Say Thank You",
    "about": "a flute that limps on purpose, a hurdy-gurdy behind the hedge",
    "tonic": "E",
@@ -217,6 +223,7 @@
    }
   },
   "wellfolk": {
+   "ballad": {"title": "The Third Well", "about": "an oud and one voice that turns round its note", "singers": ["man"], "pace": 0.95, "tonic": "C", "figures": {"hand": "r - f R - f R -"}, "players": {"hand": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "A Guest for Three Days",
    "about": "an oud, a reed flute and a frame drum in a courtyard",
    "tonic": "D",
@@ -253,6 +260,7 @@
    "drone": true
   },
   "steppe_riders": {
+   "ballad": {"title": "Grass to the End", "about": "a drone under the bow and one voice", "singers": ["man"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r+f", "beat": "Dq -e Ks Ks Dq -q"}, "players": {"hand": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "Nobody Steps on the Threshold",
    "about": "a fiddle that rides and a throat that holds one note",
    "tonic": "A",
@@ -289,6 +297,7 @@
    "drone": true
   },
   "canopy_kin": {
+   "ballad": {"title": "The Rope Between", "about": "a hollow log and one voice", "singers": ["woman"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r - f r - T - f"}, "players": {"hand": {"instrument": "slit_drum", "octave": 4, "pan": 0, "gain": -3}, "low": {"instrument": "low_fiddle", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "News of the River",
    "about": "slit drums that answer each other, many voices, a flute above",
    "tonic": "D",
@@ -325,6 +334,7 @@
    }
   },
   "goblin_warren": {
+   "ballad": {"title": "Biggest Tooth", "about": "a hurdy-gurdy, a drum and one rough voice", "singers": ["man"], "pace": 0.85, "tonic": "C", "figures": {"hand": "r - f R f", "beat": "Dq Te Ke Te"}, "players": {"hand": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "oud", "octave": 3, "pan": 0, "gain": -5}, "beat": {"instrument": "frame_drum", "octave": 3, "pan": 0, "gain": -12}}},
    "title": "All Stolen",
    "about": "a hurdy-gurdy and a shawm with one leg shorter than the other",
    "tonic": "G",
@@ -362,6 +372,7 @@
    "drone": true
   },
   "hearthfolk": {
+   "ballad": {"title": "The Pump Song", "about": "a lute and one voice, in three", "singers": ["man", "woman"], "pace": 1.0, "tonic": "C", "figures": {"hand": "r f R T R f"}, "players": {"hand": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -3}, "low": {"instrument": "lute", "octave": 3, "pan": 0, "gain": -5}}},
    "title": "The Pump on the Green",
    "about": "the home piece is theirs",
    "tonic": "D",

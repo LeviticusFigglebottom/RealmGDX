@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud Y, scenic places by biome (docs/cloud/y/SCENIC.md): data/surfacing/scenic.json and how the country sets them down.
 ## Headless, no world, seconds.
-##   SC1  every one of the 37 biomes has two of its own, and no two places share a title, a line, a tale, a form or an
+##   SC1  every one of the 40 lands (37 in data/biomes, three in data/world/region_biomes) has two of its own, and no two places share a title, a line, a tale, a form or an
 ##        outcome (planted: a copied tale is caught)
 ##   SC2  each has at any hour a free act with a consequence, its own two acts, a tale and a form; its items, boons and hours
 ##        exist; no unfilled word (planted: a boon nobody knows)
@@ -9,10 +9,15 @@ extends SceneTree
 ##   SC4  a made-up country of each biome gets both of that biome's places, once each, never another biome's, clear of
 ##        towns and water as every place is, the same twice (planted: without the once-only rule a place stands twice)
 ##   SC5  the shipped file is what its sources say (tools/scenic/build_scenic.py writes it)
+##   SC6  every scenic place has a form (scenic_palette.json `forms`: scenic_forms.gd or ScenicPieces), but the few named in COMING
+##   SC7  each form of the second kit (ScenicPieces; test_wild_scenic_forms has the first) is whole, at most 60 000 triangles and 46 m, the same each time, follows the ground, no two alike, and
+##        leaves the spot and the way to it open (planted: a wall before it)
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_scenic.gd
 
 const CD := preload("res://tests/wild/test_wild_country_data.gd")
+
+const COMING: Array[String] = []      # forms still in work
 
 var checks := 0
 var fails := 0
@@ -70,7 +75,7 @@ static func _faults(wp: WildPlaces, ps: Dictionary) -> Array[String]:
 				out.append("%s: hours %s" % [id, e["hours"]])
 			free = free or (not e.has("cost_cp") and not e.has("hours"))
 			for t: String in [m["text"], m["hint"], m["result"]]:
-				if t.replace("{boon_text}", "").contains("{"):
+				if t.replace("{boon_note}", "").contains("{"):
 					out.append("%s: unfilled %s" % [id, t.left(40)])
 		if not free:
 			out.append("%s: nothing free at every hour" % id)
@@ -83,15 +88,16 @@ func _run() -> void:
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var short: Array[String] = []
 	var biomes: Array[String] = []
-	for f: String in DirAccess.get_files_at(DataRoot.path("biomes")):
-		if f.ends_with(".json") and not f.begins_with("_"):
-			biomes.append(f.get_basename())
+	for dir: String in ["biomes", "world/region_biomes"]:
+		for f: String in DirAccess.get_files_at(DataRoot.path(dir)):
+			if f.ends_with(".json") and not f.begins_with("_") and not biomes.has(f.get_basename()):
+				biomes.append(f.get_basename())
 	for b: String in biomes:
 		if ((sc["by_biome"] as Dictionary).get(b, []) as Array).size() < 2:
 			short.append(b)
 	var copy := ps.duplicate(true)
 	copy[copy.keys()[0]]["tale"] = copy[copy.keys()[1]]["tale"]
-	_gate("SC1", biomes.size() == 37 and short.is_empty() and _same(ps).is_empty() and not _same(copy).is_empty(), "two of its own for each biome, none a copy",
+	_gate("SC1", biomes.size() == 40 and short.is_empty() and _same(ps).is_empty() and not _same(copy).is_empty(), "two of its own for each biome, none a copy",
 		"%d biomes, %d places, short %s, same %s" % [biomes.size(), ps.size(), str(short), str(_same(ps).slice(0, 3))])
 
 	var bad := _faults(wp, ps)
@@ -165,6 +171,8 @@ func _run() -> void:
 	_gate("SC4", wrong.is_empty() and n == 2 and not once, "each biome's country has both of its places, once, on fit ground, the same every time",
 		"%s; slowest plan %.0f ms" % [str(wrong.slice(0, 5)), worst])
 
+	_forms(ps)
+
 	var ex: Array = []
 	var py := "python3"
 	var rc := OS.execute(py, ["-I", "-B", ProjectSettings.globalize_path("res://").path_join("../tools/scenic/build_scenic.py"), "--check"], ex)
@@ -172,3 +180,63 @@ func _run() -> void:
 		print("SKIP SC5 no python3 here")
 	else:
 		_gate("SC5", rc == 0, "the shipped file is what its sources say", str(ex).strip_edges())
+
+
+## What is wrong with a made form: [] when it is sound.
+static func form_faults(id: String, made: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if made.is_empty() or (made["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+		return ["%s: nothing built" % id]
+	var vs: PackedVector3Array = made["arrays"][Mesh.ARRAY_VERTEX]
+	var tris := (made["arrays"][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	if tris > 60000:
+		out.append("%s: %d triangles" % [id, tris])
+	var box := AABB(vs[0], Vector3.ZERO)
+	for q: Vector3 in vs:
+		if not q.is_finite():
+			return ["%s: a corner at no place" % id]
+		box = box.expand(q)
+	if maxf(box.size.x, box.size.z) > 46.0 or box.position.y < -6.0 or box.size.y > 48.0:
+		out.append("%s: %s big" % [id, str(box.size)])
+	for s: Array in made["solids"]:                                      # the spot, and three metres towards the road, stay open
+		var inv := Transform3D(Basis(Vector3.UP, float(s[2])), s[0] as Vector3).affine_inverse()
+		for z: float in [0.0, 1.0, 2.0, 3.0]:
+			var l := inv * Vector3(0, 0.9, z)
+			var h: Vector3 = (s[1] as Vector3) * 0.5
+			if absf(l.x) < h.x + 0.35 and absf(l.z) < h.z + 0.35 and absf(l.y) < h.y + 0.8:
+				out.append("%s: a solid at %s stands in the way at z %.0f" % [id, str(s[0]), z])
+				break
+	return out
+
+
+func _forms(ps: Dictionary) -> void:
+	var none: Array[String] = []
+	var bad: Array[String] = []
+	var alike := {}
+	var slow := 0.0
+	for id_v: Variant in ps.keys():
+		var id := String(id_v).trim_prefix(WildPlaces.SCENIC)
+		if ScenicStand.seen_m(String(id_v)) <= 0.0 and not COMING.has(id):
+			none.append(id)
+		if ScenicStand.seen_m(String(id_v)) > 0.0 and COMING.has(id):
+			none.append(id + " has come: take it off COMING")
+		if not ScenicPieces.has(id):
+			continue
+		var t0 := Time.get_ticks_usec()
+		var a := ScenicPieces.make(id, 77)
+		slow = maxf(slow, float(Time.get_ticks_usec() - t0) / 1000.0)
+		bad.append_array(form_faults(id, a))
+		var va: PackedVector3Array = a["arrays"][Mesh.ARRAY_VERTEX]
+		if va != (ScenicPieces.make(id, 77)["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			bad.append(id + ": another form the second time")
+		var up := ScenicPieces.make(id, 77, func(x: float, _z: float) -> float: return x * 0.12)
+		if (up["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array) == va:
+			bad.append(id + ": does not follow the ground")
+		var h := hash(va)
+		if alike.has(h):
+			bad.append("%s is %s" % [id, alike[h]])
+		alike[h] = id
+	var wall := {"arrays": ScenicPieces.make(ScenicPieces.ids()[0], 77)["arrays"], "solids": [[Vector3(0, 1, 1), Vector3(2, 2, 1), 0.0]]}
+	_gate("SC6", none.is_empty(), "every scenic place has a form", "%d without: %s" % [none.size(), str(none.slice(0, 12))])
+	_gate("SC7", bad.is_empty() and not form_faults("planted", wall).is_empty(), "each form is whole, bounded, the same each time, on its ground, and leaves the spot open (planted: a wall before it)",
+		"%s; slowest %.0f ms" % [str(bad.slice(0, 6)), slow])

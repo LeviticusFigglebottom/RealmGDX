@@ -1,0 +1,95 @@
+{
+ "format": "realm-grammar/1",
+ "theme": "prehistoric",
+ "area": "common",
+ "doc": "The prehistoric theme's shared fragments (voice transforms, oaths, tells, asides), over the default theme's grammar symbol by symbol: every one is worded here, so no line picks up the default theme's saints, coins or gallows.",
+ "symbols": {
+  "common.hedge": ["I mean...", "Well, um,", "If you don't mind me saying,", "Not that it's my place, but", "Forgive me, but", "Perhaps,", "Only, um,", "I wouldn't like to say, but", "Er,"],
+  "common.curse": [
+   "ash and bone",
+   "rot take it",
+   "ice in my boots",
+   "wolves take it",
+   "split flint",
+   {
+    "t": "mammoth's backside",
+    "tags": ["crude"]
+   },
+   "thunder and marrow"
+  ],
+  "common.oath_pious": ["mothers keep us", "by the first fire", "by the drum", "ice hold off", "may the red ones walk with us"],
+  "common.oath_profane": ["the mothers are asleep", "so much for drums", "the ice does not listen", "by nobody's bones"],
+  "common.liar_tell": ["Honestly,", "I swear on my mother,", "Truly, truly,", "Hand on heart,", "I'd never lie to you, so:", "On my word,"],
+  "common.blunt": ["Plainly:", "I'll not dress it up.", "Straight answer:", "Truth is,", "No sense lying:"],
+  "common.greedy_aside": ["Not that there's a hide in it for me.", "Mind, that's worth a bone needle, that is.", "Telling is hungry work.", "I'd remember more with something to chew."],
+  "common.self_regard": ["But then, I always knew it.", "Remember who told you, mind.", "You'll find I'm usually right.", "Not that anyone asks me. Yet."],
+  "common.measured": ["Calmly, now.", "Think on it.", "Let me consider.", "One thing at a time.", "Slowly does it."],
+  "common.hic": ["*hic*", "*hic* pardon", "*urp*"],
+  "common.elder_aside": [
+   "Mind you, my knees told me snow was coming.",
+   "I've seen the ice come down further than this.",
+   "Not that the young ever listen.",
+   "You mark an old body's words.",
+   "Now, where was I? Oh, yes.",
+   "I've outlived two dogs and a chief, so I know trouble."
+  ],
+  "common.child_aside": [
+   "Is that a real spear?",
+   "I'm not to talk to walkers.",
+   "Guess what, I found a frog this morning!",
+   "Are you a hunter or a ghost?",
+   "I can whistle with my fingers, watch.",
+   "Do you have any berries?",
+   "I lost a tooth. I put it in the fire."
+  ],
+  "common.yes": ["Aye.", "Yes.", "That's so.", "True enough."],
+  "common.no": ["No.", "Not likely.", "Never."],
+  "common.so": ["So", "Anyhow,", "Well,", "Now,", "Mind you,", "Thing is,"],
+  "common.very": ["right", "terrible", "awful", "mighty"],
+  "common.folk": ["folk", "people", "everyone", "the whole camp", "half the clan", "the old ones"],
+  "common.someone": ["someone", "somebody", "some fool", "one of them"],
+  "common.bad_end": [
+   "end up under a cairn",
+   "go through the ice",
+   "not come back",
+   "feed the crows",
+   {
+    "t": "be dug up by the dogs come spring",
+    "tags": ["dark"]
+   }
+  ],
+  "common.good_luck": ["Good hunting.", "Mind the ice.", "Keep your feet dry.", "Keep to the trail.", "Walk warm."],
+  "common.food_moan": ["the racks are thin", "we're down to acorn mash", "my lot are chewing bark", "even the dogs look thin"],
+  "common.cheer": ["Ha!", "Ho!", "Well now!", "Oh-ho!"],
+  "common.sigh": ["*sigh*", "Ah well.", "What can you do.", "Mm."],
+  "common.whimsy_simile": [
+   {
+    "t": "like a goose in a bearskin",
+    "tags": ["whimsy"]
+   },
+   {
+    "t": "like a bear at a birthing",
+    "tags": ["whimsy"]
+   },
+   {
+    "t": "like a fish up a birch",
+    "tags": ["whimsy"]
+   },
+   {
+    "t": "like a dog with two bones",
+    "tags": ["whimsy"]
+   }
+  ],
+  "common.dark_simile": [
+   {
+    "t": "like the last ember",
+    "tags": ["dark"]
+   },
+   {
+    "t": "like tracks that stop",
+    "tags": ["dark"]
+   },
+   "like a winter with no end"
+  ]
+ }
+}

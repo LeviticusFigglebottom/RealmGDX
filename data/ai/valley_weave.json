@@ -135,5 +135,69 @@
       "aside_m": 2.6,
       "clear_m": 1.4
     }
+  },
+  "towns": {
+    "doc": "Lane N by role (docs/cloud/n/reach/roles.md): the words of the healer, the bed, the table, the barrel and the neighbours' orders at the houses of any town of the country (ValleyTownHouse). {town}, {house}, {keeper} (and {healer}, the keeper asked for a remedy) are that town's. fame_*: what the town's word of him gains or loses; keeper_cheat: what the keeper thinks of a cheat. bed_cp_by_wealth: a night on the bench where the house keeps no inn.",
+    "bed_cp_by_wealth": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "fame_order": 2,
+    "fame_broken": -2,
+    "fame_cheat": -4,
+    "keeper_cheat": -15,
+    "healer": {
+      "nobody": "the healer",
+      "healer_sub": "{house}, {town}",
+      "healer_well": "\"Nothing wrong with you that I can see. Come back when there is.\"",
+      "healer_hurt": "\"Who did that to you? No, tell me after. Hold still.\"",
+      "healer_sick": "\"Tongue out. Hm. I have something on the shelf for that.\"",
+      "healer_outbreak": " There is a fever about in {town}. Keep your distance from anyone coughing.",
+      "dressed": "{healer} washes the cuts, sews what needs sewing and binds the rest. It hurts, and then it does not.",
+      "cured": "It tastes of ditch water. By evening the fever has let go of you."
+    },
+    "bed": {
+      "body": "There is a bench by the fire, and nobody minds who sits on it.",
+      "sleep": "Sleep here until {wake} ({rate} copper)",
+      "short": "Your purse is too light for that",
+      "wait_hour": "Sit an hour",
+      "wait_midday": "Sit until midday ({until})",
+      "wait_dusk": "Sit until dusk ({until})",
+      "wait_dawn": "Sit until first light ({until})"
+    },
+    "tavern": {
+      "table_title": "The table at {house}",
+      "stage_title": "On the barrel",
+      "stage_sub": "{house}, {town}",
+      "stage_done": "You have played tonight already. Tomorrow evening is another night.",
+      "notice_perform": "%s drew a crowd at {house} in {town}."
+    },
+    "set_lines": {
+      "lute": [
+        "You tune the lute with your back to the wall; %d faces turn your way.",
+        "A reel, and the benches begin to thump.",
+        "Someone claps along out of time and is laughed at for it.",
+        "You finish on a slow air, and the hat goes round."
+      ],
+      "ballad": [
+        "You clear your throat; %d of them put down their cups.",
+        "An old one first: they know the refrain here too, with other words.",
+        "A sad verse, and for a while nobody calls for ale.",
+        "You end on a merry one, and the hat goes round."
+      ],
+      "storytelling": [
+        "You hold up a hand; %d of them turn on their benches.",
+        "The one about the fool and the ferry gets its laugh.",
+        "You drop your voice for the ghost, and somebody at the back gasps.",
+        "The tale ends with a wink, and the hat goes round."
+      ]
+    },
+    "orders": {
+      "none": "\"Nobody is short of anything today. Ask me again in a day or two.\"",
+      "elsewhere": "\"You have given your word to somebody already. Keep that one first.\"",
+      "thanks": "\"{who} left word for you: {after}\""
+    }
   }
 }

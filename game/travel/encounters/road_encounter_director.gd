@@ -39,6 +39,7 @@ extends RefCounted
 
 const SCHEMA_FORMAT := "realm-road-encounter-director/1"
 const SCHEMA_VERSION := 1
+const LandOf := preload("res://world/region/land_of.gd")
 const BPS_SCALE := 10000
 const TICKS_PER_DAY := 1440
 const VOXELS_PER_METER := 16
@@ -296,6 +297,8 @@ var next_curio_seq: int = 1
 var next_deed_seq: int = 1
 var next_notice_seq: int = 1
 
+## settlement id -> the land it stands in (LandOf); without one the lands are drawn, as in a world with no journey round it.
+var land_of := Callable()
 var biome_order: Array[String] = []           # All 37 canonical biomes loaded from DataRoot
 var biome_meta: Dictionary = {}               # biome_id -> {id, name, family, layer}
 
@@ -644,8 +647,8 @@ func sync_from_chronicle(chronicle: Object, data_dir: String = "") -> Dictionary
 			var desc_v: Variant = chronicle.call(&"get_site_descriptor", sid)
 			if desc_v is Dictionary:
 				var dd: Dictionary = desc_v
-				if dd.has("biome_id") and BIOME_37_BASE_WEIGHTS.has(String(dd["biome_id"]).to_lower()):
-					biome_id = String(dd["biome_id"]).to_lower()
+				if land_of.is_valid() and String(land_of.call(sid)) != "":
+					biome_id = LandOf.meets_like(String(land_of.call(sid)))
 				if dd.get("roads") is Array:
 					for rv: Variant in (dd["roads"] as Array):
 						if rv is Dictionary:

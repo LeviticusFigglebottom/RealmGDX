@@ -213,7 +213,12 @@ func _world_gates() -> void:
 	print("W1 diag: first lives: %s" % "\n  ".join(lives))
 	_ok(first_live.contains("block (1, 0) (2, 2) live"), "W1 the block under it was the first to come (%s)" % first_live.get_slice(" live:", 0))
 	await _frames(90)
-	_ok(_stands(vw, a) and a.is_on_floor() and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() < 0.05, "W1 it stands on live ground where it was bound (%s)" % a.global_position)
+	# A plant of the country may stand on the very place (since nature's plants a bush does here): then beside it.
+	var bound := vw.beside_plants(p1)
+	var aside := Vector2(bound.x - p1.x, bound.z - p1.z).length()
+	_ok(_stands(vw, a) and a.is_on_floor() and Vector2(a.global_position.x - bound.x, a.global_position.z - bound.z).length() < 0.05 and aside <= ValleyWorld.PLANT_ASIDE_M,
+		"W1 it stands on live ground where it was bound, or beside the plant that stands there (%s, %.2f m aside)" % [a.global_position, aside])
+	_ok(vw.beside_plants(a.global_position) == a.global_position, "W1 and in no plant")
 	var x0 := a.global_position.x
 	a.move_dir = Vector3(1, 0, 0)
 	await _frames(40)

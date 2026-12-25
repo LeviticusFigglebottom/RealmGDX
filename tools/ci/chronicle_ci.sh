@@ -12,6 +12,7 @@
 #   (4d)-(4h) M4 valley, directives, tax, caravan delay, world sites (POI/dungeon view)
 #   (5a) tools/config_fuzz pytest suite
 #   (5b) tools/config_fuzz seed-1 fast pass (50 samples, 6 sims x 10 y -> /tmp/chronicle_fuzz.json)
+#   (5d) tools/gauges: world events and same history catch their planted faults
 # Skipped: the MinGW cross-build (Windows half), fire outcome stats (informational, no gate) and perf (timing
 # gates are meaningless on shared runners).
 #
@@ -116,6 +117,10 @@ echo "== (5b) config_fuzz seed-1 matrix + short sims (report: $FUZZ_OUT)"
 # tests/world_sites.sh was found emptied (44465a7c) and "passing" by running nothing.
 echo "== (5c) standalone C++ test runners (tests/*_test.cpp -> tests/<name>.sh)"
 JOBS="$JOBS" bash "$ROOT/tools/ci/chronicle_standalone.sh" "$CH/tests" "$RUN_M1" "$OUT" || { echo "FAILED: standalone C++ tests"; rc=1; }
+
+echo "== (5d) gauges, their planted faults (tools/gauges: world events, same history; cloud SP)"
+(cd "$ROOT" && $PY -I -B tools/gauges/world_events.py --self-test) || { echo "FAILED: gauge world_events"; rc=1; }
+(cd "$ROOT" && $PY -I -B tools/gauges/same_history.py --self-test) || { echo "FAILED: gauge same_history"; rc=1; }
 
 [ $rc = 0 ] && echo "CHRONICLE_CI: ALL PORTABLE GATES PASS" || echo "CHRONICLE_CI: FAILURES (see FAILED lines)"
 exit $rc

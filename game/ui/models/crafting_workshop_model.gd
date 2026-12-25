@@ -556,7 +556,7 @@ func commission_cards() -> Array:
 			lines.append(t("workshop.commission.collected_line"))
 		elif ticks_left <= 0:
 			badge = status("ready", "workshop.commission.ready")
-			can_collect = true
+			can_collect = EnchantingReservedCrafts.GUILD_MASTERS.has(String(cm.get("master_id", "")))   # else it is fetched where it was ordered
 			lines.append(t("workshop.commission.ready_line"))
 		else:
 			lines.append(tp("workshop.commission.hours_left", maxi(1, hours_left)))

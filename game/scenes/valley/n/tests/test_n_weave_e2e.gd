@@ -21,6 +21,7 @@ extends SceneTree
 ##   ORPHANS  0 orphan nodes after the launcher is freed
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_weave_e2e.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 const PLAN := "plot_shopfront"
 const SHOP := "bakery"  # theme-lint: ok (HomesteadBusinessSim business kind id)
@@ -213,6 +214,7 @@ func _land_open_trade(lv: LivingValley, land: ValleyLand, id: String) -> bool:
 		if not rq.card_open():
 			break
 		rq._card.choice_selected.emit("wait_dawn" if rq.choice_ids().has("wait_dawn") else "wait_hour")
+		await LJ.through_night(self, lv)
 		await _frames(3)
 		await _close_cards(lv)
 	if guard > 0:
@@ -387,6 +389,7 @@ func _night(lv: LivingValley, hs: ValleyHomestead) -> void:
 		if hs.phase(lv.local_slot) in ["plans", "building"]:
 			if await _hs_table(lv, hs):
 				await _hs_pick(hs, "camp")
+				await LJ.through_night(self, lv)
 		else:
 			var e := FlagonDoor.of(lv).entry()
 			await _stand(lv, (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.2, e["door"] as Vector3)

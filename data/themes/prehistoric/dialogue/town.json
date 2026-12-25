@@ -223,6 +223,94 @@
     ]
    }
   ],
+  "town.plague.here": [
+   "The coughing goes from lodge to lodge. Do not share your cup.",
+   {
+    "t": "My sister lies by the fire and shakes.",
+    "tags": [
+     "warm",
+     "weary"
+    ]
+   },
+   {
+    "t": "Stay on that side of the fire.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "{town.days} days of coughing now.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.days >= 3"
+    ],
+    "w": 2
+   },
+   {
+    "t": "The healer burns sweet grass in every lodge.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "If you are spotted, sleep apart.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The sickness took my {town.loss}.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   }
+  ],
+  "town.plague.easing": [
+   "No one new is sick.",
+   {
+    "t": "The children sit by the fire again.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The healer sleeps at last.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "The bad air is going.",
+    "tags": [
+     "calm"
+    ]
+   }
+  ],
+  "town.plague.over": [
+   "Since the coughing, each has a cup of his own.",
+   {
+    "t": "We came through. Not all of us.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "The lodges are full of talk again.",
+    "tags": [
+     "warm"
+    ]
+   }
+  ],
   "town.hunger.coming": [
    "The racks look thin this moon.",
    {
@@ -796,6 +884,21 @@
     ]
    }
   ],
+  "town.price.plague": [
+   "Healing leaves are worth more than meat now.",
+   {
+    "t": "No one comes near to trade.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Put it down there. Step back. Good.",
+    "tags": [
+     "curt"
+    ]
+   }
+  ],
   "town.price.hunger": [
    "Meat is dear this moon.",
    {
@@ -987,6 +1090,15 @@
   ],
   "town.notice.famine.over": [
    "The sharing ends. Thanks to all who gave."
+  ],
+  "town.notice.plague.here": [
+   "Whoever coughs sleeps apart. The healer comes to each lodge."
+  ],
+  "town.notice.plague.easing": [
+   "No new sick. The big fire is open to all."
+  ],
+  "town.notice.plague.over": [
+   "The coughing is over."
   ],
   "town.notice.hunger.coming": [
    "Hunters, go out early this moon."
@@ -1408,6 +1520,67 @@
     "t": "No more hungry moons.",
     "tags": [
      "warm"
+    ]
+   }
+  ],
+  "town.bark.plague.here": [
+   "Do not share your cup.",
+   {
+    "t": "Stay over there.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Another lodge sick.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Burn sweet grass.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Spotted? Sleep apart!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.bark.plague.easing": [
+   "No one new is sick.",
+   {
+    "t": "The healer sleeps.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The air is clean.",
+    "tags": [
+     "calm"
+    ]
+   }
+  ],
+  "town.bark.plague.over": [
+   "We came through.",
+   {
+    "t": "No more coughing.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Full lodges again.",
+    "tags": [
+     "merry"
     ]
    }
   ],
@@ -1907,6 +2080,9 @@
   ],
   "town.notice.title.famine": [
    "Hunger: sharing"
+  ],
+  "town.notice.title.plague": [
+   "The coughing"
   ],
   "town.notice.title.hunger": [
    "The racks"

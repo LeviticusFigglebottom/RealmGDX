@@ -224,6 +224,7 @@ func _sync_props() -> void:
 			var p := at - fwd * 12.0 + side * (float(i) * 2.0 - 1.0) * 6.0
 			p.y = _ground(p.x, p.z, at.y)
 			ValleySiegeProps.camp_tent(field, p, _field_yaw, "Tent%d" % i)
+		CampGround.under(field, host.get(&"world"))
 	elif not out and field != null:
 		field.queue_free()
 		field = null

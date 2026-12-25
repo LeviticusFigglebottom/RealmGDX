@@ -217,6 +217,7 @@ func summary_card() -> Dictionary:
 	var cap_kg := ItemLedger.CARRY_CAPACITY_KG
 	var load_frac := 0.0
 	var equipped_n := 0
+	var worn_kg := 0.0
 	var total_items := 0
 	if led != null and led.is_slot_active(player_slot):
 		var st := led.slot_state(player_slot)
@@ -230,6 +231,8 @@ func summary_card() -> Dictionary:
 		for es: String in ItemLedger.EQUIP_SLOTS:
 			if int(eq.get(es, 0)) != 0:
 				equipped_n += 1
+				var worn := led.get_item(player_slot, int(eq[es]))
+				worn_kg += worn.effective_weight_kg() if worn != null else 0.0
 	var pack_n := maxi(0, total_items - equipped_n)
 
 	var total_perks := 0
@@ -246,7 +249,7 @@ func summary_card() -> Dictionary:
 				total_perks += (perks_v as Array).size()
 
 	var overloaded := enc_kg > cap_kg
-	var swim_heavy := enc_kg >= SwimController.HEAVY_ARMOUR_KG
+	var swim_heavy := worn_kg > SwimController.HEAVY_ARMOUR_KG      # what is worn sinks him, not the pack
 	var st_badge := status("ready", "char.load.light")
 	if overloaded:
 		st_badge = status("critical", "char.load.overloaded")

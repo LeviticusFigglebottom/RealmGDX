@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud WE, the wind on arrows (docs/cloud/we/fire.md): quick, no valley.
-##   W1  no wind up to a light breeze; a storm pushes downwind; the knob at 0 pushes nothing
+##   W1  no wind up to a light breeze; a gale pushes downwind, under thunder half as much; the knob at 0 pushes nothing
 ##   W2  the drift is the same at 24, 60 and 240 steps a second (closed form). PLANTED: stepped by Euler it is not
 ##   W3  what a player learns: next to nothing at 10 m, a third of a metre to a metre at 30 m at a full and at a half draw
 ##   W4  still air: the flight is exactly the old one
@@ -46,9 +46,14 @@ func _run() -> void:
 	var ws := WeatherClimateSim.new(11, "temperate_meadow", 720, true)
 	ws.set_weather_override("clear", null, -1, 50, 270)
 	_ok(WeatherActs.arrow_push(ws) == Vector3.ZERO, "W1 a light breeze moves no arrow")
-	ws.set_weather_override("storm", null, -1, 213, 270)      # 11 m/s out of the west
+	ws.set_weather_override("overcast", null, -1, 213, 270)   # 11 m/s out of the west
 	var a := WeatherActs.arrow_push(ws)
-	_ok(a.x > 2.5 and a.x < 5.5 and absf(a.z) < 0.1, "W1 a storm out of the west pushes east, %.2f m/s2" % a.x)
+	_ok(a.x > 2.5 and a.x < 5.5 and absf(a.z) < 0.1, "W1 a gale out of the west pushes east, %.2f m/s2" % a.x)
+	# The same wind under thunder: one hard condition at a time (WeatherActs.bears, the lead's rule of 23 Dec), so the archer
+	# is left half of it.
+	ws.set_weather_override("storm", null, -1, 213, 270)
+	var under := WeatherActs.arrow_push(ws)
+	_ok(WeatherActs.lead(ws) == &"thunder" and under.x > 0.0 and absf(under.x - a.x * 0.5) < 0.05, "W1 under thunder half of it, %.2f m/s2" % under.x)
 	ws.apply_knobs({"weather.consequences": 0.0})
 	_ok(WeatherActs.arrow_push(ws) == Vector3.ZERO, "W1 with the weather's consequences off nothing is pushed")
 
@@ -63,7 +68,7 @@ func _run() -> void:
 	var far_full := _fly(30.0, 58.0, a, 60.0).x
 	var far_half := _fly(30.0, 43.0, a, 60.0).x
 	_ok(near_full < 0.06 and near_half < 0.1, "W3 at 10 m next to nothing: %.2f m full, %.2f m half drawn" % [near_full, near_half])
-	_ok(far_full > 0.3 and far_half < 1.0 and far_half > far_full, "W3 at 30 m in a storm: %.2f m full, %.2f m half drawn" % [far_full, far_half])
+	_ok(far_full > 0.3 and far_half < 1.0 and far_half > far_full, "W3 at 30 m in a gale: %.2f m full, %.2f m half drawn" % [far_full, far_half])
 	_ok(absf(_fly(30.0, 58.0, Vector3.ZERO, 60.0).x) < 1e-4 and absf(_fly(30.0, 58.0, Vector3.ZERO, 60.0).y - 1.3) < 0.02, "W4 in still air it lands where it was aimed")
 
 	var from := Vector3(0.0, 1.3, 0.0)

@@ -123,6 +123,40 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	return best
 
 
+## The entrance piece of a site: the place's own where it has one (kinds.json `poi_entrance`: a sinkhole is a pit whatever lives in
+## it) and the theme can build it, else its kind's.
+static func entrance_of(TH: Dictionary, kind: String, poi: String) -> String:
+	var own := String((TH.get("poi_entrance", {}) as Dictionary).get(poi, ""))
+	if own != "" and (SiteDungeonEntrance.data().get("entrances", {}) as Dictionary).has(own):
+		return own
+	return String(((TH.get("kinds", {}) as Dictionary).get(kind, {}) as Dictionary).get("entrance", ""))
+
+
+## What a site will be, by the draws `_draw` begins with and nothing laid out: {kind, size, tier, family, culture (its builders'
+## or ""), entrance}. The mouth in the country is built by it (SiteMouths).
+static func head(record: Dictionary) -> Dictionary:
+	var RU := rules()
+	var TH := theme_kinds()
+	var family := String(record.get("family", ""))
+	if family == "":
+		family = biome_family(String(record.biome))
+	if String(record.get("preset", "")) != "":
+		var D := SitePreset.doc(String(record.preset))
+		if (TH.kinds as Dictionary).has(String(D.get("kind", ""))):
+			var pt := clampi(int(D.get("tier", 1)), 1, 6)
+			return {kind = String(D.kind), size = String(D.get("size", SiteSize.band_of_tier(RU, pt))), tier = pt, family = family,
+				culture = SiteDungeonEntrance.builder_culture(D), entrance = entrance_of(TH, String(D.kind), String(record.get("poi", "")))}
+	var R := SiteRng.new(int(record.seed), 0x51D3)
+	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
+	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
+	var tier := clampi(int(record.tier), 1, 6)
+	var e := {era_layers = [], kind = kind, tier = tier}
+	var size := SiteSize.band_of(record, K, tier, RU, R.fork(K_BAND))
+	_eras(e, record, K, {"era_layers": 1}, R.fork(K_ERA))      # (its builders are the first draw)
+	return {kind = kind, size = size, tier = tier, family = family, culture = SiteDungeonEntrance.builder_culture(e), entrance = entrance_of(TH, kind, String(record.poi))}
+
+
 ## One drawing of a site. `knobs` as DungeonRoster.resolve_knobs gives them. `theme` defaults to the fantasy kinds.
 static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, theme: Dictionary, again: int) -> Dictionary:
 	var RU: Dictionary = p_rules if not p_rules.is_empty() else rules()
@@ -154,7 +188,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		format = FORMAT, version = VERSION, site_id = String(record.site_id), seed = seed, kind = kind,
 		style = String(K.style), poi = String(record.poi), origin_story = String(K.get("origin_story", record.origin_story)),
 		tier = tier, size = band, danger = danger, biome = String(record.biome), family = family, ambience = amb,
-		entrance_piece = String(K.get("entrance", "")), era_layers = [], faction = "", knobs = knobs.duplicate(true),
+		entrance_piece = entrance_of(TH, kind, String(record.poi)), era_layers = [], faction = "", knobs = knobs.duplicate(true),
 		levels = [], links = [], mission = {}, occupants = {}, story = {}, stats = {}, digest = "",
 	}
 	_eras(p, record, K, knobs, R.fork(K_ERA))
@@ -230,9 +264,11 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
+	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
+	SitePosts.apply(p)   # cloud DB posts: a price, a held room, a fire, what a den asks (POSTS.md)
 	p.digest = digest(p)
 	return p
 
@@ -292,6 +328,11 @@ static func choose_kind(record: Dictionary, family: String, TH: Dictionary, R: S
 		if not kinds.has(k):
 			w.erase(k)
 	var pick := R.pick_w(w)
+	# a kind may ask for a least tier (kinds.json `tier_min`: no dragon where the mouth says "well within your strength").
+	# Drawn again without it, so no other site's draw is touched.
+	while pick != "" and w.size() > 1 and int((kinds[pick] as Dictionary).get("tier_min", 1)) > int(record.get("tier", 1)):
+		w.erase(pick)
+		pick = R.pick_w(w)
 	if pick == "":
 		var ks := kinds.keys()
 		ks.sort()

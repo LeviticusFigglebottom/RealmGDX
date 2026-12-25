@@ -83,7 +83,7 @@ func _run() -> void:
 					var bone := FigureOps.bone_index(&"hair_back")
 					check(_apart(a._put.get(bone, Transform3D.IDENTITY), (b._fb.call(&"last_set", bone) as Transform3D).rotated_local(Vector3.UP, deg_to_rad(0.5))) > NEAR_ENOUGH, "a bone half a degree off is found")
 				for i: int in a._put:
-					var d := _apart(a._put[i], b._fb.call(&"last_set", i))
+					var d := _apart(a._put[i], b._put.get(i, b._fb.call(&"last_set", i)))      # (some the script sets on both)
 					worst = maxf(worst, d)
 					if d > NEAR_ENOUGH and not off.has(i):
 						off[i] = [f, snappedf(d, 0.0001)]

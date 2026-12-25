@@ -17,6 +17,8 @@ extends RefCounted
 
 const _CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const PROF_M := 0.0625                 # `profile_of`: a voxel
+const STEPS_MAX_M := 6.0
 const KIND_BY_ROLE := {"home": "house", "inn": "inn", "work": "work", "landmark": "landmark"}
 
 static var _local := {}              # craft key -> {at: Vector3 (prefab space), n: Vector3, w, h}
@@ -43,6 +45,7 @@ static func key_of(part: Dictionary) -> String:
 static func learn(part: Dictionary, pf: Dictionary) -> Dictionary:
 	var loc := doorway_of(pf)
 	if not loc.is_empty():
+		loc["profile"] = profile_of(pf, loc)
 		_mutex.lock()
 		_local[key_of(part)] = loc
 		_mutex.unlock()
@@ -64,6 +67,40 @@ static func doorway_of(pf: Dictionary) -> Dictionary:
 		var n: Vector3 = pf.get("door_n", Vector3(0, 0, 1))
 		return {"at": pf["door"], "n": n if n.length() > 0.5 else Vector3(0, 0, 1), "w": 1.0, "h": 2.0}
 	return {}
+
+
+## What a foot stands on before the doorway, from the house's own collision: the height over its ground every PROF_M metres out from
+## the door's plane, along its middle; as long as there is a doorstep, a deck or steps (empty when the ground begins at the door).
+static func profile_of(pf: Dictionary, loc: Dictionary) -> PackedFloat32Array:
+	var at: Vector3 = loc["at"]
+	var n := Vector2((loc["n"] as Vector3).x, (loc["n"] as Vector3).z).normalized()
+	var side := Vector2(-n.y, n.x)
+	var col: PackedVector3Array = pf.get("col", PackedVector3Array())
+	var out := PackedFloat32Array()
+	out.resize(int(STEPS_MAX_M / PROF_M) + 1)
+	var last := -1
+	for i in range(0, col.size() - 2, 3):
+		var q: Array[Vector2] = []
+		for k in 3:
+			var r := Vector2(col[i + k].x - at.x, col[i + k].z - at.z)
+			q.append(Vector2(r.dot(n), r.dot(side)))
+		if minf(q[0].y, minf(q[1].y, q[2].y)) > 0.0 or maxf(q[0].y, maxf(q[1].y, q[2].y)) < 0.0:
+			continue
+		var area := (q[1] - q[0]).cross(q[2] - q[0])
+		var o1 := maxf(q[0].x, maxf(q[1].x, q[2].x))
+		if absf(area) < 0.000001 or o1 < 0.0:
+			continue
+		for m in range(maxi(int(ceil(minf(q[0].x, minf(q[1].x, q[2].x)) / PROF_M)), 0), mini(int(o1 / PROF_M), out.size() - 1) + 1):
+			var v := Vector2(m * PROF_M, 0.0) - q[0]
+			var u1 := v.cross(q[2] - q[0]) / area
+			var u2 := (q[1] - q[0]).cross(v) / area
+			if u1 < -0.0001 or u2 < -0.0001 or u1 + u2 > 1.0001:
+				continue
+			var y := col[i].y + (col[i + 1].y - col[i].y) * u1 + (col[i + 2].y - col[i].y) * u2
+			if y > 0.06 and y < at.y + 0.3 and y > out[m]:
+				out[m] = y
+				last = maxi(last, m)
+	return out.slice(0, last + 1)
 
 
 ## The craft part that grows building `b` (the planner gives part and building the same id).
@@ -128,7 +165,9 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		src = "prefab"
 	var kind := String(KIND_BY_ROLE.get(String(b.get("role", "")), "house"))
 	var out3 := Vector3(n2.x, 0.0, n2.y)
-	var o_m := float(c.get("out_step_m", 1.15))
+	# (the step before the door is the ground at the foot of the house's own steps, not the mud under its deck nor a stair)
+	var prof: PackedFloat32Array = loc.get("profile", PackedFloat32Array())
+	var o_m := maxf(float(c.get("out_step_m", 1.15)), prof.size() * PROF_M + 0.4 if not prof.is_empty() else 0.0)
 	var i_m := float(c.get("in_step_m", 1.05))
 	var t_m := float(c.get("threshold_m", 0.3))
 	var walk: Array = c.get("walk_in", ["house", "inn"])
@@ -141,8 +180,25 @@ static func door_of(rec: Dictionary, b: Dictionary, part: Dictionary, kit: Objec
 		"outside": Vector3(at2.x + n2.x * o_m, gy, at2.y + n2.y * o_m),
 		"inside": Vector3(at2.x - n2.x * i_m, floor_y, at2.y - n2.y * i_m),
 		"threshold": Vector3(at2.x + n2.x * t_m, gy, at2.y + n2.y * t_m),
-		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src,
+		"width": w, "height": h, "floor_y": floor_y, "ground_y": gy, "source": src, "profile": prof,
 	}
+
+
+## The height under a foot at (x, z) on the doorstep, the deck or the steps before a door; -INF where they are not.
+static func step_y(dr: Dictionary, at: Vector2) -> float:
+	var prof: PackedFloat32Array = dr.get("profile", PackedFloat32Array())
+	if prof.is_empty():
+		return -INF
+	var door: Vector3 = dr["door"]
+	var od: Vector3 = dr["out_dir"]
+	var v := at - Vector2(door.x, door.z)
+	var o := v.dot(Vector2(od.x, od.z))
+	if o < -1.5 or o > prof.size() * PROF_M + 0.1 or absf(v.dot(Vector2(-od.z, od.x))) > 0.9:
+		return -INF
+	var best := 0.0
+	for m in range(maxi(ceili((o - 0.1) / PROF_M), 0), mini(floori((o + 0.1) / PROF_M), prof.size() - 1) + 1):      # a foot's length
+		best = maxf(best, prof[m])
+	return float(dr["ground_y"]) + best if best > 0.0 else -INF
 
 
 ## Every building's door of settlement record `rec`. `kit`: the region's RegionSites (RegionPager.sites_kit) or null.

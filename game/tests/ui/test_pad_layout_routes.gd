@@ -317,7 +317,7 @@ func _glyphs() -> void:
 	var help: Control = HelpT.new()
 	root.add_child(help)
 	help.call(&"bind_scene", &"valley", null, 0)
-	help.call(&"set_wanted", true)
+	help.call(&"show_all")
 	await _frames(1)
 	_ok(await _follows("help", func() -> PackedStringArray: return _caps_of(help), "LB", "G"),
 		"R6 the controls help names LB (cast) on the pad and G on the keys, within two frames of each switch")

@@ -2,7 +2,7 @@
  "format": "realm-grammar/1",
  "theme": "fantasy",
  "area": "town",
- "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped. '+rumour.body' adds rumour lines for the Chronicle's town news (ValleyDeeds.take_town_news) to rumour.json's symbol without changing that file.",
+ "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, plague, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped. '+rumour.body' adds rumour lines for the Chronicle's town news (ValleyDeeds.take_town_news) to rumour.json's symbol without changing that file.",
  "symbols": {
   "town.siege.coming": [
    "They say {town.enemy}'s host is on the march. Pray it's not this way.",
@@ -376,6 +376,143 @@
     "tags": [
      "whimsy",
      "folksy"
+    ]
+   }
+  ],
+  "town.plague.here": [
+   "There's sickness in half the houses. Wash your hands and keep your distance.",
+   {
+    "t": "My neighbour coughed all night. This morning her shutters stayed closed.",
+    "tags": [
+     "warm",
+     "weary"
+    ]
+   },
+   {
+    "t": "Don't stand so near. It's nothing against you. It's everybody.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "They ring the bell for the sick now. I've stopped counting.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Vinegar on the doorstep and rue in the window. It can't hurt.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "{town.days} days of it. You learn who comes to the door and who doesn't.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.days >= 3"
+    ],
+    "w": 2
+   },
+   {
+    "t": "The healer goes from house to house and hardly sits down. Take some soup round, if you've any.",
+    "tags": [
+     "warm",
+     "generous"
+    ]
+   },
+   {
+    "t": "Pray for them. And open a window.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "If you're spotted, go home. I won't tell you twice.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Nobody lingers at my stall. They point, they pay, they go.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   },
+   {
+    "t": "The corn doesn't care who's ill. We're three hands short.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "speaker.role == role.farmer"
+    ],
+    "w": 3
+   },
+   {
+    "t": "It took {town.loss}. It was quick, they tell me. They always tell you that.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   }
+  ],
+  "town.plague.easing": [
+   "Nobody new has taken ill. I hardly dare say it.",
+   {
+    "t": "The shutters are opening again, one house and then the next.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "The healer slept a whole night through. That's how I know.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Thank the heavens. And thank whoever carried the water.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Folk stop at the stall again. They even talk.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   }
+  ],
+  "town.plague.over": [
+   "Since the sickness we knock and stand back a step. It's grown to be a habit.",
+   {
+    "t": "We came through it. The bench by the well is emptier.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "I still smell vinegar when I open the shutters.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "You learn who your neighbours are in a year like that.",
+    "tags": [
+     "calm"
     ]
    }
   ],
@@ -921,12 +1058,18 @@
    }
   ],
   "town.plenty.here": [
-   "Good times! The barns are full and the ale is flowing.",
-   "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.",
-   "Bread is cheap and nobody is counting the slices. I could get used to it.",
-   "Two of everything on the table, and somebody still says grace over it.",
+   {"t": "Good times! The barns are full and the ale is flowing.", "when": ["!world.dread"]},
+   {"t": "Two of everything on the table, and somebody still says grace over it.", "when": ["!world.dread"]},
+   {"t": "Bread, at least, we have. Ask me about the rest and I'll talk about bread.", "when": ["world.dread"], "w": 2},
+   {"t": "The barns are full. That's why we bar the doors.", "when": ["world.dread"], "w": 2},
+   "There's food on the shelves this year. I've learned not to say it loudly.",
+   "We've enough. I count it every night, and it's still enough.",
+   "Full shelves, and the mice know it. I've two cats on wages.",
+   "Nobody's gone to bed hungry this month. I asked round. I like asking.",
+    {"t": "Sacks up to the rafters. My cat has given up on the mice, there are too many of them.", "when": ["!world.dread"]},
+    {"t": "Bread is cheap and nobody is counting the slices. I could get used to it.", "when": ["!world.dread"]},
    {
-    "t": "Best harvest I can remember. We'll feast tonight!",
+    "t": "Best harvest I can remember. We'll feast tonight!", "when": ["!world.dread"],
     "tags": [
      "warm",
      "chatty"
@@ -962,7 +1105,7 @@
     ]
    },
    {
-    "t": "Plenty for all this season.",
+    "t": "Plenty for all this season.", "when": ["!world.dread"],
     "tags": [
      "warm"
     ]
@@ -1093,6 +1236,27 @@
     "t": "Food first, then everything else. And food's dear.",
     "tags": [
      "calm"
+    ]
+   }
+  ],
+  "town.price.plague": [
+   "Herbs and vinegar cost what they like. The rest I can hardly give away.",
+   {
+    "t": "Half my buyers are in bed and the other half stay home.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Fewer carts stop here. They hear the word and drive on.",
+    "tags": [
+     "calm"
+    ]
+   },
+   {
+    "t": "I'll sell you anything you like, at arm's length.",
+    "tags": [
+     "whimsy"
     ]
    }
   ],
@@ -1291,6 +1455,16 @@
   ],
   "town.notice.famine.over": [
    "The rationing is ended. Thanks to all who gave."
+  ],
+  "town.notice.plague.here": [
+   "There is sickness in {town.settlement}. Whoever coughs or is spotted keeps to his own house and sends for the healer.",
+   "By order: no gathering at the well. Draw your water and go."
+  ],
+  "town.notice.plague.easing": [
+   "No house has fallen ill these days past. The bench at the well may be used again."
+  ],
+  "town.notice.plague.over": [
+   "The sickness is over. Whoever still owes the healer, pay the healer."
   ],
   "town.notice.hunger.coming": [
    "Bakers are asked to keep loaves at the posted weight."
@@ -1758,6 +1932,98 @@
     "t": "Fill the tithe barn.",
     "tags": [
      "curt"
+    ]
+   }
+  ],
+  "town.bark.plague.here": [
+   "Keep your distance.",
+   {
+    "t": "Another house shut up.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Don't breathe on me.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Vinegar on the doorstep.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Pray for the sick.",
+    "tags": [
+     "pious"
+    ]
+   },
+   {
+    "t": "Spotted? Then go home!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Point, pay and step back.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Who's coughing?",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.plague.easing": [
+   "Nobody new is ill.",
+   {
+    "t": "Open the shutters!",
+    "tags": [
+     "merry"
+    ]
+   },
+   {
+    "t": "The healer slept at last.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Is it over? Is it?",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.plague.over": [
+   "We came through it.",
+   {
+    "t": "I still smell vinegar.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Nobody coughing. Lovely.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The bench is emptier.",
+    "tags": [
+     "weary"
     ]
    }
   ],
@@ -2333,6 +2599,9 @@
   "town.notice.title.famine": [
    "Famine: rationing"
   ],
+  "town.notice.title.plague": [
+   "Sickness in the town"
+  ],
   "town.notice.title.hunger": [
    "Grain"
   ],
@@ -2356,21 +2625,21 @@
   ],
   "+rumour.body": [
    {
-    "t": "there's trouble brewing at {fact.place}, they say. Nobody's sure what yet.",
+    "t": "there's trouble brewing {fact.at}, they say. Nobody's sure what yet.",
     "when": [
      "fact.kind == event.SituationOpened"
     ],
     "w": 3
    },
    {
-    "t": "word is something's gone wrong over at {fact.place}.",
+    "t": "word is something's gone wrong {fact.at}.",
     "when": [
      "fact.kind == event.SituationOpened"
     ],
     "w": 3
    },
    {
-    "t": "that business at {fact.place} is settled, they say. One way or another.",
+    "t": "that business {fact.at} is settled, they say. One way or another.",
     "when": [
      "fact.kind == event.SituationClosed"
     ],
@@ -2379,14 +2648,14 @@
    {
     "t": "a caravan never came in. Bandits, or the road ate it.",
     "when": [
-     "fact.kind == event.CaravanLost"
+     "fact.kind in [event.CaravanLost, situation.caravan_missing]"
     ],
     "w": 3
    },
    {
     "t": "the carts from {fact.place} never arrived. Somebody's out a lot of money.",
     "when": [
-     "fact.kind == event.CaravanLost"
+     "fact.kind in [event.CaravanLost, situation.caravan_missing]"
     ],
     "w": 3
    },
@@ -2405,28 +2674,28 @@
     "w": 3
    },
    {
-    "t": "there's famine at {fact.place}. Folk eating bark.",
+    "t": "there's famine {fact.at}. Folk eating bark.",
     "when": [
      "fact.kind == event.Famine"
     ],
     "w": 3
    },
    {
-    "t": "they're starving over at {fact.place}. Could be us next.",
+    "t": "they're starving {fact.at}. Could be us next.",
     "when": [
      "fact.kind == event.Famine"
     ],
     "w": 3
    },
    {
-    "t": "the harvest is in at {fact.place}. Good year, they say.",
+    "t": "the harvest is in {fact.at}. Good year, they say.",
     "when": [
      "fact.kind == event.Harvest"
     ],
     "w": 3
    },
    {
-    "t": "barns are full over at {fact.place}. Lucky them.",
+    "t": "barns are full {fact.at}. Lucky them.",
     "when": [
      "fact.kind == event.Harvest"
     ],
@@ -2475,14 +2744,14 @@
     "w": 3
    },
    {
-    "t": "the people rose up at {fact.place}. Pitchforks and all.",
+    "t": "the people rose up {fact.at}. Pitchforks and all.",
     "when": [
      "fact.kind == event.Revolt"
     ],
     "w": 3
    },
    {
-    "t": "there was a riot at {fact.place}. Broken heads and broken windows.",
+    "t": "there was a riot {fact.at}. Broken heads and broken windows.",
     "when": [
      "fact.kind == event.Riot"
     ],
@@ -2496,42 +2765,42 @@
     "w": 3
    },
    {
-    "t": "no rain at {fact.place} for weeks. The wells are low.",
+    "t": "no rain {fact.at} for weeks. The wells are low.",
     "when": [
      "fact.kind == event.Drought"
     ],
     "w": 3
    },
    {
-    "t": "the river took the low fields at {fact.place}.",
+    "t": "the river took the low fields {fact.at}.",
     "when": [
      "fact.kind == event.Flood"
     ],
     "w": 3
    },
    {
-    "t": "sickness at {fact.place}. Keep away from travellers from there.",
+    "t": "sickness {fact.at}. Keep away from travellers from there.",
     "when": [
      "fact.kind == event.Plague"
     ],
     "w": 3
    },
    {
-    "t": "the sickness at {fact.place} has passed, thank the heavens.",
+    "t": "the sickness {fact.at} has passed, thank the heavens.",
     "when": [
      "fact.kind == event.PlagueEnded"
     ],
     "w": 3
    },
    {
-    "t": "they held a feast at {fact.place}. Roast pig and dancing, I heard.",
+    "t": "they held a feast {fact.at}. Roast pig and dancing, I heard.",
     "when": [
      "fact.kind == event.Feast"
     ],
     "w": 3
    },
    {
-    "t": "there's a preacher at {fact.place}. My sister walked a day to hear him, and came home barefoot.",
+    "t": "there's a preacher {fact.at}. My sister walked a day to hear him, and came home barefoot.",
     "when": [
      "fact.kind == event.InjectorStarted",
      "fact.subkind == prophet"
@@ -2539,7 +2808,7 @@
     "w": 3
    },
    {
-    "t": "they follow a prophet at {fact.place} now. The lord's men stand at the back and count heads.",
+    "t": "they follow a prophet {fact.at} now. The lord's men stand at the back and count heads.",
     "when": [
      "fact.kind == event.InjectorStarted",
      "fact.subkind == prophet"
@@ -2562,7 +2831,7 @@
     "w": 3
    },
    {
-    "t": "it's getting worse out at {fact.place}. Nobody goes there after dark now.",
+    "t": "it's getting worse out {fact.at}. Nobody goes there after dark now.",
     "when": [
      "fact.kind == event.ThreatEscalated"
     ],

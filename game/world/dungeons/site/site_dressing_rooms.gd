@@ -93,6 +93,11 @@ static func gallery(b: RefCounted, rm: Dictionary) -> void:
 			w = (lo.z - 1 if side == 0 else hi.z) if along_x else (lo.x - 1 if side == 0 else hi.x)}
 		var a0 := (lo.x if along_x else lo.z) + 4
 		var a1 := (hi.x if along_x else hi.z) - 4
+		if rm.has("steps") and int(rm.steps.ax) == (0 if along_x else 2):      # not over steps: its sill would be within a jump
+			if int(rm.steps.out) > 0:
+				a1 = int(rm.steps.foot) - 4
+			else:
+				a0 = int(rm.steps.foot) + 4
 		var p := K.face(w, a0, -9)
 		var q := K.face(w, a1, -1)
 		if not _rock_over(b, Vector3i(mini(p.x, q.x), y0 - 2, mini(p.y, q.y)), Vector3i(maxi(p.x, q.x) + 1, y1 + 3, maxi(p.y, q.y) + 1)):
