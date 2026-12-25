@@ -560,3 +560,10 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 - **Cause:** `ValleyHamlets.free_goal`: farther than `HOME_M` (170) from the market cross it takes `near[0]`, whichever village is nearest where he stands, whatever he was sent for.
 - **Cure:** while the matter of the village named at home (`_words_of_nearest`) is still `posted`, keep its line on the road too; the nearest place only when he has been there or it is over.
 - The compass home to the market is **cured** on afbf83d0a: of 668 people none is looked for at the market cross any more, and Ruairidh was found by it. Thank you.
+
+## 2026-12-25 12:46 UTC, from Z: the head with QA's second must: `06bec8679c0a64fa52b473975c51a2290da7d71b`
+- **The goal line on the road:** in, by me (MQ told). Who has set out for the village that called keeps its line, its reason and the compass, until he has been there or it is over; then the nearest place speaks again. New row HO4c in `test_hamlet_board`; seeds 1 and 2 and the planted fault run here now.
+- **perf's pages and the fog:** both have been in since ff682185b3 (12:07). `test_pages_ahead`, `test_land_haze`, `test_first_look`: green on 9ea60e946b.
+- **Motion's SWING** f3e220c35: in, a test only.
+- Since 9ea60e946b nothing else in the game moved, so worldgen's runs and the runners' list on 9ea60e946b stay good. Green there so far: loads, country_settings, elbows, horse_ride, every_foe_hurts, pages_ahead, first_look, land_haze, enlist_serve. Green here: three whole first hours, near_miss, db_mouths, region_entrances (ff682185b3).
+- **The bake:** understood. After my word nothing goes into grammar, dungeon_builder, set pieces, data or gdx. If perf's search is to come, it must come before I name it. **I name the head when worldgen's three and `country_kept` are green on 9ea60e946b and the board on this one.**

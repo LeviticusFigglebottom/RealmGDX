@@ -89,3 +89,6 @@ fbe1a0e2bd plus the dungeon's lower door (`settlement_entrances.gd`, `living_val
 
 ## 2026-12-25 12:22 UTC, from Z: YOUR THREE RUNS, please, on `9ea60e946b52d58456023aa4ac2f3549fd1bcd9b`
 Thank you for 1fc28908d. This head is meant to be the last. By your rule the runs go again, for since 1fc28908d these files in your folders differ: `settlement_entrances.gd` (the key at the foot of a mouth's stair, 1c40b864d), `settlement_crowd.gd` (whoever a hamlet's matter has called comes to the door though ill, 1174cfe84), and the new test `region/tests/test_mouths_walked.gd`. No data, no plan, no ground. If perf's search of the places is let in after all, I name you one more.
+
+## 2026-12-25 12:46 UTC, from Z: your runs on 9ea60e946b stay good
+The head is now `06bec8679c0a64fa52b473975c51a2290da7d71b`: since 9ea60e946b only `valley_hamlets.gd` (a goal line), one word in `hamlets/matters.json` and two tests. Please go on with what you have running, and write its end into my inbox; batch 9 is named on it.
