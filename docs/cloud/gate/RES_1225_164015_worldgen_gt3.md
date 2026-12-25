@@ -1,7 +1,7 @@
-# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:21 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 1 to come, 17:24 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_dg_hold_e2e, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **So far: home_land, kept_ground, kept_ground_newer, home_roads_ridden, horse_river, horse_river_country, every_script_loads GREEN. Red: horse_comes_back (2 rows), horse_ride (2 rows); we_water_unit (4 rows); valley_mounts only the tick cost.**
 
@@ -30,10 +30,11 @@
            held: 1 squares at (-50, 134), 8.35 m over the water: [(-50, 134)]
     HORSE_COMES_BACK: FAIL 2
 
-7 pass, 4 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts
+7 pass, 5 not; SCRIPT ERROR lines 0; leaks at exit: test_dg_hold_e2e, test_home_land, test_horse_river, test_horse_river_country, test_kept_ground, test_kept_ground_newer, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_dg_hold_e2e | **red** | 278 | 4.8 | 2 |
 | test_every_script_loads | PASS | 166 | 3.1 | 2 |
 | test_home_land | PASS | 763 | 4.9 | 1 |
 | test_home_roads_ridden | PASS | 139 | 3.8 | 2 |
@@ -45,6 +46,11 @@
 | test_kept_ground_newer | PASS | 282 | 4.8 | 1 |
 | test_valley_mounts | **red** | 306 | 4.8 | 1 |
 | test_we_water_unit | **red** | 175 | 3.8 | 2 |
+
+test_dg_hold_e2e:
+```
+  [FAIL] HO4 :: two hundred strokes: each job taken and started in time -- 600 cells; median frame 1681 us, 95 of 100 under 2727 us, longest 13841 us; a stroke itself 1989 us at most; a sum of about half a millisecond took up to 534 us; worker job 320 ms; { "copy": 2642, "task": 176, "plot": 4084, "floor": 13771, "plants": 63 }
+```
 
 test_horse_comes_back:
 ```
