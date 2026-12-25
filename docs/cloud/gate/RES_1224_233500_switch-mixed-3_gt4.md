@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-mixed-3_gt4 (part, 00:13 UTC, 1 to come)
+# Result 1224_233500_switch-mixed-3_gt4 (final)
 - branch: claude/cloud-t-switch; run on 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
-- 1 pass, 2 not green; SCRIPT ERROR 0
+- 2 pass, 2 not green; SCRIPT ERROR 0
 
 **Taken by GT4: test_ws3_talk, test_ws3_valley_talk_live, test_martas_room.** What is not named here is not mine. REALM_REGION unset; a red row runs once more with REALM_REGION=0 (the rows so named).
 
@@ -11,6 +11,7 @@
 | test_ws3_talk | - | RED (exit 1) | 39 | 2.6 | 0 | - | 4d04747b |
 | test_ws3_talk.REALM_REGION=0 | - | RED (exit 1) | 43 | 2.6 | 0 | - | 4d04747b |
 | test_ws3_valley_talk_live | - | PASS | 103 | 3.6 | 0 | 1415 | 4d04747b |
+| test_martas_room | - | PASS | 106 | 5.2 | 0 | 1414 | 4d04747b |
 
 test_ws3_talk, the failing lines:
 ```
@@ -23,5 +24,3 @@ test_ws3_talk.REALM_REGION=0, the failing lines:
 CHECK FAIL T3 the clerk's request hook names the work on the board and offers to take it The Empty Sacks of Selomar
 CHECK FAIL T3 "I'll take it on" accepts it via accept_from_hook into the journal ["errand_guild_timber", ""]
 ```
-
-To come: test_martas_room
