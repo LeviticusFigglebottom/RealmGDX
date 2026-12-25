@@ -562,6 +562,14 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)
 		at = next
 		left -= STRIDE_CELLS
+	if at.distance_to(me) <= 0.05 and _wide(rec) > DungeonPaths.TIGHT and not bool(w.get("crept", false)) and not pts.is_empty() and not paths.room_at(me, _wide(rec)):
+		w["crept"] = true                    # in a nook, stepping to and fro: once a way it feels for a place with room, and goes on from there
+		var out := paths.creep(me, _wide(rec))
+		if not out.is_empty():
+			out.append_array(paths.way(out[-1], pts[-1], _wide(rec)))
+			w["way"] = out
+			w["i"] = 0
+			return true
 	rec.cell = at
 	return at.distance_to(me) > 0.05
 
