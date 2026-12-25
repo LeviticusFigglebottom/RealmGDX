@@ -1,9 +1,9 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-Heartbeat: 2026-12-25 22:00 UTC; running: test_own_ground test_region_callers; 3 jobs queued or running
+Heartbeat: 2026-12-25 22:06 UTC: STOPPED, the project is paused (INBOX, 22:04 UTC). Nothing running, nothing queued.
 
 ## HANDOFF 25 December (pause, the owner's word)
-Written 20:35 UTC, brought up to date 22:00 UTC. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
+Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
 
 **(a) Branches**
 - `claude/cloud-gt5-runner` 33b79365f0e9fd6a9fee96130db3a8571a8afcb0, on its own older head, never to be merged: `tools/ci/gt5/`, the runner, its helpers, a README, and `logs_25dec/` with the whole logs of the perf rides. Works as it stands (put your own attribution lines into push.sh).
@@ -14,7 +14,7 @@ Written 20:35 UTC, brought up to date 22:00 UTC. GT5 is a test runner: it owns n
 |---|---|---|
 | **the gate of the last build, my part** (`1225_205116_final-c-gt5_gt5`) | claude/cloud-z-final 4efd5919; test_region_ride on 86ae5988 | **10 of 10 green**: trade_met, trade_runs, road_life_journey, seat_told, seat_ways, region_ride, war_start_own, enlist_journey, country_war, siege_near |
 | **the bout's row BT2** (`1225_205117_final-f-bout_gt5`) | 86ae5988 three times, 8e5eb347 twice, alone | **5 of 5 green**, 41 of 41 rows each; GT8's one red was not seen again |
-| two slopes requests (`1225_203822`, `1225_203845`) | 8f9047e5, 35d0f674 | running at 22:00, see their RES files |
+| two slopes requests (`1225_203822`, `1225_203845`) | 8f9047e5, 35d0f674 | every_script_loads green; region_callers: nothing in the reach told wrong any more (285 before), 56 places at its edge changed; own_ground 73 rows red (64 of 77 kinds lay earth, 10 water, 35 a bank) |
 | ten core suites nobody had answered (`1225_182733_z-b10-core1_gt5`) | 26718368 (batch 10) | 4 green (sk_teachers, magic_knobs, magic_first_staff, magic_binding_rules); magic_knobs_live KL3 red by the TEST's own fault (line 97 compares with a key, wants ScreenWords.w); magic_pouch killed for memory, magic_binding and _binding_balance ended by me for the gate, magic_words and _lich not begun: no verdict on these five |
 | test_stand_tick and its planted fault | 31119fdf | green; the fault is caught |
 | landforms, pass pages, region sites (slopesR1) | d95d4439 | 3 of 3 green |
@@ -44,7 +44,7 @@ Decisions of the lead that hold: QUEUE.md of 24 December, 17:40 ET (what a chang
 - The container was restarted by its host at 21:02 UTC: files and built checkouts stayed, every process was gone. Start runner.py and hangguard.sh again; what is in q/ runs from its beginning.
 - `clash.py` sees who NAMED a suite, not who gave it back.
 
-**(e) Others wait for**: nobody. Of the last gate GT8, GT4 and GT9 still held rows at 21:57 UTC (quit_while_loading and closed_in_the_valley again, hamlet_play, town_life_journey): see their RES files.
+**(e) Others wait for**: nobody. Of the last gate GT8, GT4 and GT9 still held rows at 21:57 UTC (quit_while_loading and closed_in_the_valley again, hamlet_play, town_life_journey): see their RES files. The lead wrote at 22:04 UTC that every suite of the last merge has answered.
 
 ## HANDOFF 23 Dec (older, kept as it was)
 Written 19:22 UTC at the lead's word; kept true below. GT5 is a test runner: it owns no game code. Every verdict stands in `gate/RES_<request>.md`, pushed as each suite ends; a table row there is final, "Still to come" is what is open.
