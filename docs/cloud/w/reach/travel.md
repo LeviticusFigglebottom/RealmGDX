@@ -195,4 +195,5 @@ kilometres came from the Chronicle's map of the whole world, the ride's from the
 - The hours are those of that ground at the post's pace: a walk (2.8 m/s), or a trot with rests (4.2 m/s), by the day's own length
   (`way` in `data/travel/road_travel_live.json`). Weather, mud, shut passes, guides and athletics work on them as before.
 - Riding oneself is worth it: at a canter 2.3 hours to a village the post reaches in 3 (`test_w_one_time_live`, by keys).
+- The post says when he would arrive after dark (`trip_arrive_dark`); whether a day holds the way there and back: `../DAY_ENOUGH.md`.
 - The clock is as it was. The old valley (the country off) keeps the Chronicle's kilometres: there is no road on the ground to measure.

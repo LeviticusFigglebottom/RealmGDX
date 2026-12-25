@@ -187,16 +187,18 @@ func _run() -> void:
 	var purse: int = p.purse()
 	var said := ""
 	var where: Dictionary = ValleyHamlets.quest_at(v, 0, HamletBook.QUEST + String(e["id"])).get("at", {})
-	await p.travel(where.get("pos", Vector3(rec["pos"].x, 0, rec["pos"].y)), 6.0, 300.0)
+	var legs := PackedStringArray()                  # how near he came, and by when: a walk that ran to its end of time is the driver's, not the errand's
+	legs.append("%.0f m from the door at %s" % [await p.travel(where.get("pos", Vector3(rec["pos"].x, 0, rec["pos"].y)), 6.0, 90.0), _clock(_hour())])
 	if await p.talk_with(String(e["key"])):
 		said = await p.say(ValleyHamlets.ERRAND + String(e["id"]))
+	legs.append("spoken to at " + _clock(_hour()))
 	if p.rows().has("farewell"):
 		await p.say("farewell")
 	await p.close_all()
 	var c := Vector3(pts[-1].x, 0, pts[-1].y)
-	await p.travel(c, 6.0, 300.0)
+	legs.append("%.0f m from his horse at %s" % [await p.travel(c, 14.0, 90.0), _clock(_hour())])
 	var errand := _hour() - there
-	_ok(said != "" and p.purse() == purse + int(e["pay"]), "DE2 the letter is brought and paid: %d minutes, and back at his horse" % roundi(errand * 60.0), "%d copper; %s" % [p.purse() - purse, said.left(160)])
+	_ok(said != "" and p.purse() == purse + int(e["pay"]), "DE2 the letter is brought and paid: %d minutes, and back at his horse" % roundi(errand * 60.0), "%s; %d copper; %s" % [", ".join(legs), p.purse() - purse, said.left(160)])
 	# ---- the post
 	var now := _hour()
 	var home_plan := v.session.plan_settlement_travel(0, int(v.session.valley_map.hamlets[0]["settlement_id"]))

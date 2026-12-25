@@ -9,13 +9,15 @@ func _init() -> void:
 
 func _more(pay: int) -> void:
 	# ---- the next day, there again by the post; he has stayed too long
+	LJ.stand(v, v.world.player_spawn)               # in from the edge of the town, where the ride ended
+	await _frames(120)
 	await _to_hour(10.0)
 	var trip := rt.travel(0, int(to["idx"]))
 	await _frames(60)
 	await p.close_all()
 	await _to_hour(17.5)
 	var line := await _read_post()
-	_ok(bool(trip.get("ok", false)) and _warns(line), "DE5 at half past five the post tells him that he would be home after dark", line)
+	_ok(bool(trip.get("ok", false)) and _warns(line), "DE5 at half past five the post tells him that he would be home after dark", "%s; the trip there: %s" % [line, trip.get("error", "gone")])
 	ValleyRoadTravel.planted_no_dark = true
 	var old := await _read_post()
 	ValleyRoadTravel.planted_no_dark = false
@@ -51,7 +53,6 @@ func _more(pay: int) -> void:
 	var day0 := ValleyOrientation.visible_minute(v)
 	await D.click("evening:bed")
 	await _frames(10)
-	print("NOTE the bed's card: %s | %s" % [p.card_line(), str((p.card_spec().get("choices", []) as Array).map(func(c: Dictionary) -> String: return "%s %s" % [c["id"], c["text"]]))])
 	for id: String in ["service:bed:sleep"]:
 		if Array(D.card_ids()).has(id):
 			await D.click(id)
