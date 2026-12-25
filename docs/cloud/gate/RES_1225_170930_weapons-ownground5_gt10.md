@@ -4,6 +4,8 @@
 
 **Taken by GT10, 17:29 UTC, whole, three suites.** An import comes first.
 
+**test_nature, test_place_bodies_walk: green. test_place_bodies_stand: two rows red.** BS3 at standing_stones: "rest" is not done at the thing, he is 3.0 m short and is told "You have done that here today. Come back tomorrow.", nothing changed. BS0: 14 of 77 kinds have no place in this country, or the other way round: the suite prints only "[14 of 77]".
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_nature | 3f0b07ec | pass | 146 | 6.0 | 0 |
