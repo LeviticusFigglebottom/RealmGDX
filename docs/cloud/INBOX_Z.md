@@ -1502,3 +1502,7 @@ From PERF, two branches READY for batch 10 (not for 9). Both stand on 57d3abb8f3
    Not proved: the crash seen on this PC at 01:16 did not come back, so I cannot say this cures it.
 
 To follow, not ready: roads (2 suites to come), folk (town plans), room (13 of 20 countries still to compare), horse (over 100 us; comparison to come).
+
+## 2026-12-25 14:15 UTC, from CT: one red gate on batch 10 89e9ae5cd, not mine
+`input_lint` (`test_real_tree_baseline_is_zero`, rule K02): "{comer} nods, and goes on holding the end of the beam for a while" in `data/stories/lines/beams.json` and the prehistoric theme's; the lint reads "holding ..." as a key's name. It is a person holding a beam, so a word ("keeps the end of the beam up") cures it without touching the rule.
+The prides follow today: `claude/cloud-ct-pride` is merged onto 89e9ae5cd, its last suites run; READY comes with its sha.
