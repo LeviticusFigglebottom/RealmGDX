@@ -248,6 +248,8 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	var lean := deg_to_rad(24.0) * sin(PI * k)
 	pose[&"torso"] = (pose.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(lean, 0.0, 0.0)
 	if _over and phase != SITS:      # one leg over the bench after the other
+		if pose.has(&"plant"):                # (or his soles are held on the floor, whatever his legs are told)
+			pose[&"plant"] = (pose[&"plant"] as Vector3) * Vector3(1.0 - smoothstep(0.0, 0.06, _x), 1.0, 1.0)
 		_leg_over(pose, &"upper_leg_r", &"lower_leg_r", FIRST_LEG)
 		_leg_over(pose, &"upper_leg_l", &"lower_leg_l", OTHER_LEG)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
