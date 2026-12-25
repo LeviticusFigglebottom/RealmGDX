@@ -169,3 +169,4 @@
 - 2026-12-25 10:12 UTC: **claude/prod-mouths 6b11aaa2, for the owner's version, is green in all five** (1225_093112). Batch 9: magic list 1225_093906 in work; on 6535d6f3 test_wild_scenic_stand fell to 63 of 92 (he does not get off the horse at one press; for Y and motion).
 - heartbeat 2026-12-25 10:16 UTC: running zm.test_sk_magic_town zm.test_sk_places zm.test_sk_points; 26 parts waiting
 - heartbeat 2026-12-25 10:33 UTC: running zm.test_sk_magic_saves zm.test_town_three_days; 22 parts waiting
+- heartbeat 2026-12-25 10:49 UTC: running v7.build_2 v7.build_3 v7.build_4; 46 parts waiting
