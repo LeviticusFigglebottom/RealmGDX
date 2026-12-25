@@ -1067,7 +1067,7 @@ func on_combat_hit(hit: Dictionary) -> void:
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
-	if dl == null:
+	if dl == null or not (String(hit.get("target_id", "")) in ValleyDeeds.BANDIT_KEYS):      # robbers elsewhere are no deed of the crag's
 		return
 	var at: Vector3 = hit.get("spark_pos", _player_pos())
 	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
