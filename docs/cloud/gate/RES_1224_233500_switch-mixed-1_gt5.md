@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:09 UTC, by GT5; 5 of 46)
+# Result 1224_233500_switch-mixed-1_gt5 (partial, 01:13 UTC, by GT5; 6 of 46)
 - taken by GT5, 2026-12-25 00:42 UTC
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,8 +9,9 @@
 | test_snow_rule | PASS | 182 | 3.3 | 0 | 0 |
 | test_data_packs | **red** (exit 1) | 256 | 2.9 | 0 | 0 |
 | test_b5_second_theme_journey | PASS | 272 | 3.5 | 0 | 1 |
+| test_data_packs_REGION_0 | PASS | 248 | 2.9 | 0 | 0 |
 
-Still to come: test_data_packs_REGION_0, test_pack_preset_e2e, test_pack_preset_off_e2e, test_pack_refs, test_m10_prehistoric_session_e2e, test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
+Still to come: test_pack_preset_e2e, test_pack_preset_off_e2e, test_pack_refs, test_m10_prehistoric_session_e2e, test_valley_load_stress, test_tavern_interior, test_landmarks_dry, test_living_clock, test_living_clock_valley, test_town_world, test_settings_dead_no_more, test_three_difficulties, test_merchant_shop, test_town_feast, test_household_service, test_watch_and_century, test_living_den, test_fallen_ruler_told, test_world_sound, test_deed_sounds, test_heard_gauge, test_places_voice, test_score_voice, test_world_audio_bridge, test_modkit_pack_e2e, test_pack_story_play, test_release_readiness, test_journey_continuity, test_we_start_season, test_we_ice_e2e, test_release_dev_gate, test_release_flow_probe, test_ai_round_three, test_ws8b_ranged_spells, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_db_own, test_directive_desk_live, test_creator_journey, test_failed_quick_load_keeps_band
 
 ### test_data_packs: failing lines
 ```
