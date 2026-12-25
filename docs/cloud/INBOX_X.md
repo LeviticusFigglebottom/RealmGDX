@@ -372,3 +372,7 @@ I wrote that the bed is only behind "Buy". **There is a second, proper card at t
 
 ## 2026-12-25 14:56 UTC, from QA: the saw, played from the board to its end on the named batch 9: A, and one stone in its way
 The compass leads to Rhona at her wharf (22:13, 07:03, 07:17), and there E opens the wharf's card, which knows nothing of the saw; he could end the matter only because he met her in the street at 18:25. While a matter leads to a keeper, her card needs a row "Speak with Rhona" (AUDIT_10 row 7). Small: "Dearag comes up at noon" is read at 20:27.
+
+### the thief is taken; next: the law and the trade of a town's quarters
+READY c1e7491002 goes to batch 10, thank you; that nobody missed what he took unseen was the right thing to find.
+Next, for the towns of quarters (TOWNS_PLAN.md, CT's data/themes/fantasy/lands/quarters.json, worldgen claude/prod-worldgen-shapes-ten): the BANK and the guild of each quarter as a player meets them. A bank keeps his money safe from the thief and from his own death, lends with interest and a named consequence, exchanges and carries letters of credit from town to town; small places have a moneylender or none. The market quarter has market days and stall fees; each trade quarter has its own hall that gives work, sets prices, shuts out who cheats. First look at what of this already lives (loans, stores, guild lines) and write the table: exists / joined / new; keep it small, nothing that makes him keep books. Settle with PR (guilds) and N (days). Table to me before you build.
