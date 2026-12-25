@@ -200,6 +200,8 @@ func _pages() -> void:
 		var tabs: PackedStringArray = sw.call(&"tab_ids")
 		for i in tabs.size():
 			await _fit("Settings / %s" % String(sw.call(&"active_tab")), sw)
+			if String(sw.call(&"active_tab")) == "controls":
+				await _told_somewhere(sw)
 			await _pad(JOY_BUTTON_RIGHT_SHOULDER)
 		await _pad(JOY_BUTTON_B)
 
@@ -307,6 +309,38 @@ func _planted() -> void:
 	win.queue_free()
 	await _frames(1)
 	await _planted_boxes()
+
+
+## What a row of the Controls page is for: whole in the footer, or below its row where the footer has no room, and the page
+## keeps room for rows either way.
+func _told_somewhere(sw: Control) -> void:
+	var page := sw.find_child("ControlsPage", true, false) as Control
+	var was := _vp.gui_get_focus_owner()
+	(page.call(&"key_button", "lock_on") as Button).grab_focus()
+	await _frames(4)
+	var says := String(page.call(&"sentence_of", "lock_on"))
+	var foot := sw.find_child("SettingsStatus", true, false) as Label
+	var below := page.find_child("TellBelow", true, false) as Label
+	var row := page.find_child("ControlsRow_lock_on", true, false)
+	var in_foot := foot.text == says and foot.get_visible_line_count() == foot.get_line_count()
+	var under := below != null and below.is_visible_in_tree() and below.text == says and below.get_index() == row.get_index() + 1
+	var room := (sw.find_child("SettingsPage_controls", true, false) as Control).size.y
+	_ok(says != "" and in_foot != under and room > 90.0, "TF the row's sentence stands in the footer or below its row, and the page keeps its room (footer %s, below %s, page %.0f)" % [in_foot, under, room])
+	if under:
+		var sc := sw.find_child("SettingsPage_controls", true, false) as Control
+		var key := page.call(&"key_button", "lock_on") as Control
+		var fits := below.get_global_rect().end.y - key.get_global_rect().position.y <= sc.size.y      # the words whole; where the page is lower than the row and its words, their beginning, and he scrolls on
+		var least := below.get_global_rect().size.y if fits else below.get_line_height() * 0.6
+		var seen := func() -> bool:
+			var view := sc.get_global_rect().grow(1.0)
+			return view.encloses(key.get_global_rect()) and view.intersection(below.get_global_rect()).size.y >= least
+		_ok(seen.call(), "TF and it is in view with the button in focus, %s (page %s, words %s)" % ["whole" if fits else "its beginning", sc.get_global_rect(), below.get_global_rect()])
+		sc.set(&"scroll_vertical", 0)
+		await _frames(2)
+		_ok(not seen.call(), "TF planted: scrolled away it is not in view")
+	if was != null:
+		was.grab_focus()
+		await _frames(2)
 
 
 ## The kinds added with the in-world pages: words whose scroll box is itself past the window, a scroll box squeezed to

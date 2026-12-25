@@ -176,6 +176,7 @@ const FALLBACK_DEFS: Array[Dictionary] = [
 		"group": "accessibility"},
 ]
 const ControlsPage := preload("res://ui/settings_controls_page.gd")
+const FOOTER_SHARE := 0.35              # no more of the open page's height than this goes to the footer's line
 
 var prefs: ClientPrefsStore = null
 var player_slot: int = 0
@@ -194,6 +195,7 @@ var _local: Dictionary = {}          # values kept here when prefs == null
 var _opt_quality: OptionButton = null
 var _opt_fps: OptionButton = null
 var _status: Label = null
+var _tight := false                      # no room in the footer for what the Controls page says of its rows
 var _btn_defaults: Button = null
 var _preview: Label = null
 var _save_timer: Timer = null
@@ -317,6 +319,7 @@ func set_text_scale(s: float) -> void:
 	_win.configure({"text_scale": _text_scale})
 	_apply_font_floors()
 	_fit_tabs.call_deferred()
+	_fit_status.call_deferred()
 
 
 ## The tab a pref key is shown in ("" when the key is unknown).
@@ -438,10 +441,15 @@ func _build() -> void:
 	_status.custom_minimum_size = Vector2(200, 0)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_win.footer_row.add_child(_status)
+	# The row has its width only once it is laid out: fitted before, the names stood too small until the next change.
+	(_win.tab_row.get_parent() as Control).resized.connect(func() -> void: _fit_tabs.call_deferred())
+	_status.resized.connect(func() -> void: _fit_status.call_deferred())
+	(_pages["controls"] as Control).resized.connect(func() -> void: _fit_status.call_deferred())
 	_btn_defaults = Button.new()
 	_btn_defaults.name = "RestoreDefaultsButton"
 	_btn_defaults.text = ScreenWords.w("settings.restore_defaults")
 	_btn_defaults.focus_mode = Control.FOCUS_ALL
+	_btn_defaults.size_flags_vertical = Control.SIZE_SHRINK_CENTER      # its own height, however much room the line keeps
 	_btn_defaults.visible = prefs != null
 	_btn_defaults.pressed.connect(_on_defaults_pressed)
 	_win.footer_row.add_child(_btn_defaults)
@@ -737,7 +745,7 @@ func _build_bindings(box: VBoxContainer) -> void:
 	_controls_page.setup(input_binder, player_slot, {
 		"persist": persist, "prefs": prefs,
 		"write_pref": _write_pref_from_page,
-		"set_status": _set_status,
+		"set_status": _set_status, "say": _say,
 	})
 
 
@@ -1033,9 +1041,37 @@ func _set_status(text: String) -> void:
 		_status.text = text
 
 
+## What the player looks at on the Controls page, in the footer; nothing to say of it: the footer's own line.
+## In a small window with large text the footer has no room for it: it stands on the page then, below the row it is about.
+func _say(text: String) -> void:
+	_set_status(text if text != "" and not _tight else ScreenWords.w("settings.changes_are_kept_as_you_make"))
+	_controls_page.call(&"tell_below", text if _tight else "")
+
+
+## Room in the footer for the longest line the open page may put there, so the page above does not jump from row to row.
+func _fit_status() -> void:
+	if _status == null or not is_inside_tree():
+		return
+	var h := 0.0
+	if active_tab() == "controls" and _controls_page != null and _status.size.x > 1.0:
+		var fs := _status.get_theme_font_size(&"font_size")
+		var font := _status.get_theme_font(&"font")
+		h = font.get_multiline_string_size(String(_controls_page.call(&"longest_line")), HORIZONTAL_ALIGNMENT_LEFT, _status.size.x, fs).y
+		h += float(roundi(h / font.get_height(fs)) - 1) * _status.get_theme_constant(&"line_spacing")
+		var tight := h > ((_pages["controls"] as Control).size.y + _status.size.y) * FOOTER_SHARE
+		if tight != _tight:
+			_tight = tight
+			_say("")
+		if tight:
+			h = 0.0
+	_status.custom_minimum_size.y = ceilf(h)
+
+
 # ------------------------------------------------------------------ presentation
 
 func _show_page(id: String) -> void:
+	_set_status(ScreenWords.w("settings.changes_are_kept_as_you_make"))
+	_fit_status.call_deferred()
 	for pid: String in _pages.keys():
 		(_pages[pid] as Control).visible = pid == id
 	# Keep keyboard focus on the open tab's pennant when focus was on the tab row.
@@ -1083,7 +1119,7 @@ func _fit_tabs() -> void:
 			tabs.append(ch as Button)
 	if tabs.is_empty():
 		return
-	var row_w: float = _win.tab_row.size.x
+	var row_w: float = (_win.tab_row.get_parent() as Control).size.x      # the room there is, not what the names take
 	if row_w <= 1.0:
 		row_w = _win.window_rect().size.x - 140.0
 	var sep := float(_win.tab_row.get_theme_constant(&"separation"))
