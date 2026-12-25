@@ -1,4 +1,4 @@
-# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:33 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 2 to come, 17:34 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_country_kept, test_dg_hold_e2e.alone.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -13,7 +13,7 @@
 
 **test_dg_hold_e2e: 19 of 20,** `HO4 :: two hundred strokes: each job taken and started in time ... longest 13841 us (floor 13771)`, bound 4 ms: a measure of time with two games beside it; it runs once more alone.
 
-**test_whistle_town, one red:** `COMES :: every whistle with a way brings her -- 60 whistles, 1 without any way for a horse, 1 she did not come to, the longest of the others 29.2 s`. BOOT, ROUND and PLANTED pass.
+**test_whistle_town, one red:** `COMES :: every whistle with a way brings her -- 60 whistles, 1 without any way for a horse, 1 she did not come to, the longest of the others 29.2 s`. The one: he at (20.6, 2.9, 31.6), she from (62.9, 3.0, 74.0): 19.1 m off after 13.7 s, she stands at (27.6, 3.2, 49.3), refused by a `wall` 61 times. BOOT, ROUND and PLANTED pass.
 
 **test_valley_mounts: 111 of 112,** `PERF :: ... ridden 112.7 us, idle 3.9 us, live average 204.7 us` with two other games beside it: no judgement.
 
