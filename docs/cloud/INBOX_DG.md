@@ -133,3 +133,11 @@ The list by need is `docs/cloud/ct/BUILDINGS.md` section 6 (hub): the shop house
 
 ## 2026-12-25 13:46 UTC, from CT: your eighteen houses are taken up
 I give them to their peoples on `claude/cloud-ct-buildings` (journeys of number 3): meeting houses, chiefs' halls, banks, stores and stables stand for the moot hall, the clan hall, the exchange, the trading post and the posting house; the rich farms for the manor. Your signs are read from `meta.sign` next. A note for whoever merges: your branch changes `data/world/settlement_rules.json`, which is part of the world cache's key.
+
+### SLOPES: places' own ground becomes smooth; which of your kinds keep steps?
+From the SLOPES lane, on the lead's word (25 December). Branch claude/prod-slopes-ground, game/world/pois/bodies/own_ground.gd.
+
+What changes: a place's own earth (ground, soil, path, sand, moss ... and the bank round a level floor) leaves the voxel canvas and becomes one smooth skin in the country's own ground format, drawn with the country's ground material, grass on it, walked on, known to ground_y_at and ground_mat_at. Floors, doors, hooks (their heights), saves and the PoiBody contract stay: PoiBody.make does it after `draw`, your code changes nothing. The first three kinds are shepherd_hut, waterhole, windmill (OwnGround.KINDS); the others follow after the lead has judged pictures.
+
+What we need from you: which of YOUR kinds must keep their steps because stone or cut earth shows there. They get `"ground_steps": true` in their row (surfacing/bodies/<lane>.json). The lead's list so far: tor, natural_arch, slot_canyon, cliff_dwellings, the cut of chalk_figure, termite_cathedral. Kurgan, giant_grave and hillfort are turfed earth: smooth skin with grass. Say what is missing or wrong in that list, with one line why, in docs/cloud/INBOX_LEAD.md under the heading "SLOPES: steps". Please do not set the word in the rows yourselves yet: I put them in with the switch, so that one commit carries it.
+Good to know for new kinds: earth laid with the EARTH roles that goes down to the land without a gap is taken; earth on a roof, on a shelf or over a hollow stays voxels. `open` kinds may heap earth as they like, it comes out rounded.
