@@ -42,33 +42,22 @@
  "till": [200, 450, 900, 1600],
  "acts": [
   {
-   "id": "join",
+   "id": "join", "handler": "guild",
    "label": "Pay to join the guild (50 copper entry)",
-   "hint": "A year's membership: your name on the roll, a seat at the feast, and every member's goodwill. Members are cheaper to deal with.",
+   "hint": "A year on the roll. The shops of this trade in the town ask less of a member and pay a little more, and the hall shows you its orders.",
    "cost": 50,
    "once_per_day": true,
    "effects": [{"buff": {"id": "guild_member", "label": "A member of the guild (one year)", "hours": 8760}}, {"friend": 15}, {"fame": 3}, {"standing": "civic_service"}],
    "text": "The clerk writes your name on the roll, the guildmaster gives you the kiss of fellowship, and a warden pins a badge on your coat."
   },
   {
-   "id": "dues",
+   "id": "dues", "handler": "guild",
    "label": "Pay your quarter's dues (12 copper)",
-   "hint": "Keep your membership good for another season and the masters on your side.",
+   "hint": "For who is on the roll: another season on it, added to what you have, and the masters on your side.",
    "cost": 12,
    "once_per_day": true,
    "effects": [{"buff": {"id": "guild_member", "label": "A member of the guild, dues paid", "hours": 2190}}, {"friend": 4}],
    "text": "\"Paid in full, and on time. Would that every member were like you.\""
-  },
-  {
-   "id": "commission", "minutes": 180,
-   "label": "Take a commission from the board",
-   "hint": "Deliver a wagon of finished goods to a buyer across town before the bell. Do it right and you are paid like a master; botch it and the guild remembers.",
-   "once_per_day": true,
-   "chance": {"p": 0.6, "friend_bp": 30,
-    "win": [{"coin": 35}, {"fame": 2}, {"friend": 4}, {"tire": 180.0}],
-    "lose": [{"coin": 8}, {"friend": -3}, {"tire": 180.0}],
-    "win_text": "The goods arrive whole and on time. The buyer signs, the clerk pays, and a warden notes your name approvingly.",
-    "lose_text": "A wheel comes off on the hill and a bale goes in the gutter. The clerk docks you most of the fee."}
   },
   {
    "id": "feast", "minutes": 120,
@@ -107,9 +96,9 @@
     "lose_text": "\"Sound enough, but the finish is a journeyman's.\" The wardens hand the piece back and keep the fee."}
   },
   {
-   "id": "outside_trade", "minutes": 180,
+   "id": "outside_trade", "minutes": 180, "cheat": true,
    "label": "Sell your own goods in town without the guild's leave",
-   "hint": "The guild holds the charter: only members trade here. Outsiders who sell anyway make a good day of it, until a warden sees them. Then it is a fine, the goods seized and the hall's long memory.",
+   "hint": "The guild holds the charter: only members trade here. Outsiders who sell anyway make a good day of it, until a warden sees them. Then it is a fine, the goods seized, and for a season the guild's shops ask more of you.",
    "once_per_day": true,
    "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": 1500,
     "win": [{"coin": 20}, {"tire": 60.0}],
@@ -174,6 +163,38 @@
    "note_hint": "The guilds stand good for one another's paper.",
    "note_title": "{name}: letters of credit",
    "note_body": "The clerk holds the seal to the window, then to the light, then to his nose. \"Good,\" he says."
+  }
+ },
+ "guild": {
+  "doc": "The part `guild` (TownGuild) reads this object: what the badge is worth. trades: the seven trades of TownSizes' records, each with its name and the kinds of shop that belong to it; a hall is that of its town's first trade that has a shop there. Basis points of 10000: less_bp off what a member pays there, paid_bp more for what he brings, more_bp and paid_less_bp for who is shut out, order_bp more for the hall's orders. Days: join_days, dues_days, out_days (a season).",
+  "less_bp": 1000, "paid_bp": 500, "more_bp": 1500, "paid_less_bp": 1000, "order_bp": 1000,
+  "join_days": 365, "dues_days": 90, "out_days": 90,
+  "trades": {
+   "iron": {"name": "the smiths", "kinds": ["smith", "armourer", "goldsmith"]},
+   "cloth": {"name": "the weavers and tailors", "kinds": ["tailor", "tannery"]},
+   "timber": {"name": "the carpenters and coopers", "kinds": ["sawmill", "cooper", "bowyer", "shipyard", "charcoal_burner"]},
+   "stone": {"name": "the masons and potters", "kinds": ["quarry", "potter", "glassblower"]},
+   "grain": {"name": "the bakers and brewers", "kinds": ["bakery", "mill", "brewery"]},
+   "fish": {"name": "the fishmongers and cooks", "kinds": ["wharf", "saltworks", "cookshop"]},
+   "trade": {"name": "the merchants", "kinds": ["general_shop", "market_hall", "warehouse", "money_changer"]}
+  },
+  "words": {
+   "whose": "This is the hall of {trade}. Their shops here: {shops}.",
+   "and": "{0} and {1}",
+   "next_year": "next year",
+   "on_roll": "Your name is on the roll until {day}.",
+   "off_roll": "Your name is scratched off the roll, and the scratch is deep. Until {day} nobody here knows you.",
+   "for_member": "For a member. Anybody else: {n} {money}.",
+   "for_outcast": "They have heard of you at the hall. Anybody else: {n} {money}.",
+   "orders": "See the orders on the hall's board",
+   "orders_hint": "Real goods for somebody here who needs them. The guild pays its own {pct} in the hundred more.",
+   "orders_not": "The board hangs with its face to the wall. It is for those on the roll.",
+   "joined": "You are on the roll of {trade} until {day}.",
+   "on_it": "\"You are on it already. Twice does not count double. People have tried.\"",
+   "not_on_it": "\"Dues are for those on the roll. Join first.\"",
+   "not_you": "\"Not you. Not before {day}.\"",
+   "struck": "By evening the guild of {trade} has struck you from its good books. Until {day} their shops ask more of you.",
+   "over": "Your time on the roll of {trade} in {town} is over. The hall will take you again, for the usual."
   }
  }
 }

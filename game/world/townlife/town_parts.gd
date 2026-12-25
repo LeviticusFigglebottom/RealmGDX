@@ -6,6 +6,7 @@ extends RefCounted
 ##   choose(tl, lv, biz, id) -> Dictionary                   a card choice whose id starts with "<name>:"
 ##   extra_choices(tl, lv, biz, st) -> Array                 choices added to every business's main card
 ##   extra_body(tl, lv, biz, st) -> String                   words above the greeting on every business's main card
+##   after_act(tl, lv, biz, act, role, won) -> String        what it makes of an act that was done, in words
 ##   price_bp(tl, lv, biz) -> int                            basis points added to that business's prices
 ##   about_more(tl, lv, sid) -> Array                       lines added to what a town's keepers say of it (TownAbout)
 ##   rhythm_at(tl, lv, sid) -> Dictionary                    (the rhythm part only) the town's day
@@ -26,6 +27,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "election", TownElection.new())  # cloud CT: the hustings, the ballot and the count (parts/town_election.gd)
 	(tl as Object).call(&"add_handler", "evening", TownEvening.new())  # lane N: the inn of an evening, who sits there and what is told (parts/town_evening.gd)
 	(tl as Object).call(&"add_handler", "fair", TownFair.new())  # cloud CT: the season's fair, its butts and its ring (parts/town_fair.gd)
+	(tl as Object).call(&"add_handler", TownGuild.PART, TownGuild.new())  # cloud X: what a guild's badge is worth (parts/town_guild.gd)
 	(tl as Object).call(&"add_handler", "hamlet", TownHamlet.new())  # cloud MQ: prices after a hamlet's matter (parts/town_hamlet.gd)
 	(tl as Object).call(&"add_handler", "horses", TownHorses.new())  # lane N: the horse market on a town's market day (parts/town_horses.gd)      # theme-lint: ok (part id)
 	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
