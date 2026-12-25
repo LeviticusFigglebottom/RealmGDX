@@ -2,7 +2,7 @@
 
 ## HANDOFF 23 Dec
 
-(state of 03:59 UTC, renewed by a script every quarter of an hour)
+(state of 04:14 UTC, renewed by a script every quarter of an hour)
 
 **If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
 
@@ -40,9 +40,8 @@ Each RES file continued today has today's rows on top and the earlier sessions' 
 | request | branch, commit | done | running (lost if the box goes) | waiting |
 |---|---|---|---|---|
 | 1224_233500_switch-first-a_gt3 | claude/cloud-t-switch d7bfed25c | 16 green, 10 not | - | test_valley_mounts.run2.alone |
-| 1225_005743_dungeons-db-two6_gt3 | claude/cloud-db-small e2397ce04 | 3 green, 1 not | test_db_boss_duels | - |
-| 1225_023946_look_gt3 | claude/look-walls d69b0b8fd | 5 green, 3 not | - | test_region_far |
-| 1225_034815_motion-ride_gt3 | claude/prod-motion-ride 9eb311342 | 0 green, 2 not | test_whistle_town, test_saddle_pass | test_horse_river_country, test_valley_saddle, test_we_horse_keys |
+| 1225_040651_motion-ride_gt3 | claude/prod-motion-ride fa1a0af87 | 1 green, 2 not | test_whistle_town, test_we_horse_keys | - |
+| 1225_041217_creatures_gt3 | claude/prod-creatures-bodies f36351e50 | 0 green, 0 not | - | test_beast_lairs, test_beast_places, test_place_bodies_lane_cr, test_place_bodies_stand, test_place_bodies_walk_lane_cr |
 
 ## Handoff, additions by the session of 23 December (09:57 UTC on)
 - **Memory is the limit, not the cores.** The kernel killed three runs before I reckoned every running godot at its known peak (an import 2.9 GB, test_db_boss_duels 3.9, test_ways_ridden 6.5, a valley suite 3 to 4) and began nothing that would pass 13 GB. One import at a time.
