@@ -134,3 +134,4 @@
 - heartbeat 2026-12-25 01:28 UTC: running se.test_sk_magic_core se.test_sk_magic_foes; 16 parts waiting
 - heartbeat 2026-12-25 01:44 UTC: running se.test_sk_points se.test_sk_presence se.test_sk_reach_player; 4 parts waiting
 - heartbeat 2026-12-25 02:00 UTC: running sf.BASE_REGION_0_test_story_anchor_reach sf.test_story_bots sf.test_story_play_crown; 9 parts waiting
+- heartbeat 2026-12-25 02:16 UTC: running sf.BASE_REGION_0_test_story_play_crown sf.again_test_story_play_faith; 8 parts waiting
