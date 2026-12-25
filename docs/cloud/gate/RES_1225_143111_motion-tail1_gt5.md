@@ -14,3 +14,6 @@ Still to come: test_every_script_loads
 ```
   [FAIL] BAKED :: every creature is baked from its present data - 128 baked, stale ["mammoth", "mammoth_young"] (run tools/creatures/bake_creatures.gd)
 ```
+
+## Notes
+- test_creatures: 910 of 911. **BAKED: the baked mammoth and mammoth_young are not of their present data; they want tools/creatures/bake_creatures.gd.** The horse is among the 128 that are right. Either a change of the horse's tail reaches the mammoths' data or it came with batch 10; not looked into.
