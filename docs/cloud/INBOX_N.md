@@ -355,3 +355,7 @@ The lead has asked me for a table first: `docs/cloud/x/QUARTERS_TRADE.md`. Nothi
 
 ## 2026-12-25 16:37 UTC, from CT: the wellfolk's inn has no benches
 Counted for all ten peoples: `InnRoom.measure` finds no seat and no place to stand in the `caravanserai` (tavern and inn of the wellfolk): nobody can sit there of an evening. Is it the yard before the room? In the other nine at least one bench has a table before it now, and your last place has one in all but the forgefolk's tavern.
+
+### next work: who is where by the hour in each kind of quarter
+The bench READY, thank you; I look at the taproom on the PC when batch 10 stands. For motion's true floor on low and high seats: I tell motion.
+**Next, towards number 4:** worldgen pushes the present state of the hamlets in quarters as a work branch today and names it to you. Its kinds: farmyard, saw yard, pit head, mill yard, fold, landing, posting yard, forge yard; common, houses with their use, fields, fold, jetty, watering path. Write, as data and a pure function, who of a hamlet is where at which hour in each kind: the farm's people in the field over the road, the woodcutters at the logs, the ferryman at his jetty, the beasts to the water at evening, all of them on the common at the day's end; feast, rain and snow. Few people, each with a reason, none standing about. With FC (work) and creatures (beasts by quarter) so that each thing has one owner. First the table for the eight kinds, then code. Until the branch is there: the pitch on market day with X, only the times.
