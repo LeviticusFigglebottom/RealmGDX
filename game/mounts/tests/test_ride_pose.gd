@@ -217,6 +217,18 @@ var _by := ""
 
 func _carry(a: RigActor, hb: HorseBody, tick: int) -> void:
 	var by := _held(a, hb)
+	if tick % 3 == 0:
+		var had: Variant = hb.rider
+		hb.rider = a
+		var q := hb.global_basis.inverse()
+		var se := hb.seat_world()
+		var hl := q * ((a.rig.bones[&"hand_l"] as Node3D).global_position - se)
+		var hr := q * ((a.rig.bones[&"hand_r"] as Node3D).global_position - se)
+		var fl := q * ((a.rig.bones[&"foot_l"] as Node3D).global_position - se)
+		var fr := q * ((a.rig.bones[&"foot_r"] as Node3D).global_position - se)
+		var ir := q * (hb.rig.global_transform * hb.rig.point("stirrup_l") - se)
+		print("TR %d %s iron_l %.2f hips %.2v L foot %.2v R foot %.2v iron %.2v L hand %.2v R hand %.2v" % [tick, by, _on_tread(a, hb, "l").length() * S, q * (_hips(a) - se), fl, fr, ir, hl, hr])
+		hb.rider = had
 	if not _by.ends_with(String(by[0]) + " ") or by[0] == "" and not _by.ends_with("- "):
 		_by += "%d:%s " % [tick, by[0] if by[0] != "" else "-"]
 	_hung = _hung + 1 if by[0] == "" else 0
