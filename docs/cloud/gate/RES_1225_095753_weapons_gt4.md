@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-cloak; run on 7df82747; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**test_throwing, 34 of 35: only the planted row** ("FAR wpn.thrown.knife, planted, by where the lens is as it leaves": it comes down where it was sent, so the plant does not show). The lane has cured that very row in 50e7773f4 ("the planted throw that goes by where the lens is needs the lens that goes home as well") on claude/prod-weapons-watch; this branch, claude/prod-weapons-cloak, does not hold it.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_throwing | --fixed-fps 60 | RED (exit 1) | 208 | 3.9 | 0 | 1414 | 7df82747 |
