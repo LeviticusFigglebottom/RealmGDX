@@ -1,6 +1,6 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
-## HANDOFF 25 Dec (GT3, last; 20:45 UTC)
+## HANDOFF 25 Dec (GT3, last; 20:36 UTC)
 
 Finished and paused on the owner's word. **Nothing runs, nothing waits, no claim of mine is open; every verdict is in its `gate/RES_<request>_gt3.md`.** I am a test runner: I hold no game code and nothing of mine is to be merged.
 
@@ -22,7 +22,7 @@ Finished and paused on the owner's word. **Nothing runs, nothing waits, no claim
 - beast_places BP12 (f27eb3ad2, 1225_193230_creatures-hill-d_gt3).
 - valley_mounts on dfeb680b1: SOUND, 7 breaths where a stride asks one each; its PERF row is a full box.
 
-**Never run by me although once claimed, now free** (all on older commits; whoever wants them asks on the newest): post_rail of slopesG5b, the eleven suites of 1225_133557_people-walk, region_close, region_far and region_pages of 1225_160133_perf-orphans, defeat_frame of motion-water12c, place_bodies_stand of 1225_112500 and 1225_122939 creatures-hill. **Never seen by anyone here:** pictures; a headless box has no GPU.
+**Never run by me although once claimed, now free** (all on older commits; whoever wants them asks on the newest): post_rail of slopesG5b, the eleven suites of 1225_133557_people-walk, region_close, region_far and region_pages of 1225_160133_perf-orphans, the repeat of defeat_frame alone for motion-water12c (its first run: 18 of 19, DF3 148 ms of 100 beside another game). **Never seen by anyone here:** pictures; a headless box has no GPU.
 
 **(c) Next steps, in order**
 1. Run what the build's own sha asks for: one full list on the final sha, never `seen.py`'s SAME there.
@@ -789,3 +789,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 20:02 UTC: GT3 takes of 1225_195539_weapons (e9e01c70): test_shot_as_drawn. Results in RES_1225_195539_weapons_gt3.md.
 - 2026-12-25 20:17 UTC: GT3 takes of 1225_201703_motion-down3 (f32b58fe): test_getting_down test_mount_saved_e2e test_ride_pose. Results in RES_1225_201703_motion-down3_gt3.md.
 - 2026-12-25 20:18 UTC: heartbeat (running: 1225_195918_motion-down2_gt3 test_valley_saddle, 1225_195918_motion-down2_gt3 test_n_horse_e2e; 4 waiting)
+- 2026-12-25 20:34 UTC: GT3 paused on the owner's word: nothing running, handoff at the top of this page, scripts on claude/cloud-gt3-runner.

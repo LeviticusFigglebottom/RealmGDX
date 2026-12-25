@@ -1,6 +1,6 @@
-# Result 1225_112500_creatures-hill_gt3 (closed 20:45 UTC, by GT3; NOT RUN here: test_place_bodies_stand)
+# Result 1225_112500_creatures-hill_gt3 (final, by GT3)
 
-**test_place_bodies_stand: never finished by GT3, no verdict, and free.** Set aside for newer work, then the pause of 25 December; ask again on the newest commit if it is still wanted.
+**All answered.** A line here at 20:32 UTC of 25 December said that test_place_bodies_stand was never finished: wrong. It PASSED, its row is in the table.
 
 - branch: claude/prod-creatures-hill @ 947e173b2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 

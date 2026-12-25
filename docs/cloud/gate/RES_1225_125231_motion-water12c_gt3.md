@@ -1,6 +1,6 @@
-# Result 1225_125231_motion-water12c_gt3 (closed 20:45 UTC, by GT3; NOT RUN here: test_defeat_frame)
+# Result 1225_125231_motion-water12c_gt3 (final, by GT3; the repeat of test_defeat_frame alone was not made)
 
-**test_defeat_frame: never finished by GT3, no verdict, and free.** Set aside for newer work, then the pause of 25 December; ask again on the newest commit if it is still wanted.
+**test_defeat_frame ran and was red by one row, a measure of time beside another game (below); the repeat alone on the box was started and stopped twice, and is free.** A line here at 20:32 UTC of 25 December said it had never finished: wrong.
 
 - branch: claude/prod-motion-water @ 00f623297; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
