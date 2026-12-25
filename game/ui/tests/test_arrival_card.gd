@@ -133,7 +133,7 @@ func _run() -> void:
 	_ok(ckc.get(&"since").has(me.get_instance_id()), "C2 the new world's are")
 	w2.release(me)
 	# C3: slow ground is told on the card; who is set down elsewhere hears where he stands and why, once the card is down, and only he.
-	w2.words = "The land there is still being laid, hill by hill."
+	w2.words = "Hill by hill it comes up."
 	w2.hold(me)
 	ckc.set(&"since", {me.get_instance_id(): t0})
 	card.call(&"update", t0 + 1.0)

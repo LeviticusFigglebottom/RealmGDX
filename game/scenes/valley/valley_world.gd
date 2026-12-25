@@ -1342,8 +1342,8 @@ func arrival_words(body: Node3D) -> String:
 	if h.moved != &"":
 		return "The ground there would not hold. You are being led to firm land close by."
 	if not bool(region.ground_work(h.at)["land"]):
-		return "The land there is still being laid, hill by hill."
-	return "The land there is still being laid: the hills stand, and the last earth is going down."
+		return "Hill by hill it comes up."
+	return "The hills stand; the last earth is going down."
 
 
 ## The loading card's line while the houses round `p` are still to come ("" when none are), in the world's words.

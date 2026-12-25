@@ -399,6 +399,14 @@ class FirstLook extends Node:
 	var player_actor: Node3D
 
 
+## The launcher's own wait behind the card, and nothing else of it: no menu, no music.
+class CardWait extends "res://scenes/launcher.gd":
+	func _ready() -> void:
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+
+
 ## In how many of 256 directions from `eye` the ground breaks off before the ring of mountains begins.
 func _open_sky(rg: RegionPager, eye: Vector2) -> int:
 	var ext := rg.design.extent()
@@ -443,9 +451,11 @@ func _run() -> void:
 	stub.player_actor = Node3D.new()
 	root.add_child(stub)
 	root.add_child(stub.player_actor)
-	stub.player_actor.global_position = at[0]
-	var launcher: Node = (load("res://scenes/launcher.gd") as GDScript).new()
-	launcher.set("active_world", stub)
+	var by := Vector3(-1.0e6, 5, 0)        # not to the east: there he would stand in a dungeon
+	stub.player_actor.global_position = by
+	var launcher := CardWait.new()
+	root.add_child(launcher)
+	launcher.active_world = stub
 	var open0 := _open_sky(rg, eye)
 	var seen := [-1]                       # the directions with sky under the mountains in the frame he is let go
 	(func() -> void:
@@ -457,7 +467,7 @@ func _run() -> void:
 		var before := rg.far_ground.size()
 		await process_frame
 		most = maxi(most, rg.far_ground.size() - before)
-		too_soon += int((vw.plants_stand(at[0]) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)) and vw.houses_stand(at[0]) and _open_sky(rg, eye) > 0)
+		too_soon += int((vw.plants_stand(by) or Time.get_ticks_msec() - t0 > int(ValleyWorld.PLANTS_WAIT_S * 1000.0)) and vw.houses_stand(by) and _open_sky(rg, eye) > 0)
 	for k in 600:
 		if seen[0] >= 0:
 			break
