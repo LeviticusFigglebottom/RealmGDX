@@ -47,3 +47,6 @@ WC     76 new/one_14.txt
 WC     87 new/one_9.txt
 WC    526 total
 ```
+
+## Notes
+- **Countries 9 to 14: every one is the same byte for byte between the old search and the new; diff said nothing (exit code 0), the six md5 sums are pairs.** Both runs reached 'CMP done' at the first try, no SCRIPT ERROR; all CMP lines, sums and line counts stand whole above. 'Places found', old against new, in ms: 9: 19462 / 5114, 10: 119876 / 74109, 11: 119098 / 82703, 12: 8225 / 7656, 13: 26633 / 11805, 14: 26698 / 26904; together 320 s against 208 s. The box carried other games beside both runs and not the same ones, so the sameness is certain, the times are a hint. test_place_asks green.
