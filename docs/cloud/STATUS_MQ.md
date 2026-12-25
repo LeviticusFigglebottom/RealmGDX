@@ -1,6 +1,14 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 **2026-12-24 17:12 UTC: new session started (seventh, after the usage limit).** Pushed after the last lines here: `cloud-mq-next6` dcd59dc9d, `cloud-mq-goals` 2298781c2. I join both with the newest next6 0515da930 on `claude/cloud-mq-next6`, run its suites anew and name ONE sha.
+## READY for batch 9, the second one, 25 December 11:16 UTC: `claude/cloud-mq-next6` = `44c5b716d7429a431cfdb5dd23de6326de0d3249`
+On `cloud-z-batch9` c667554d1, which holds the first one. **Arriving delivers now** (the two fresh readers' one wish, the lead's word for batch 9): in each village the goal line names one person and what they are doing, the compass leads to them, and they speak first. "Draunbrook: Ruairidh keeps looking from the barred granary to you, and back." Only files of the hamlets, no `chronicle/`, no cache baked.
+
+**Green on this very sha:** `test_hamlet_board` seed 1 by keys (9 of 9), `test_free_goal`, `test_z_first_hour` (the three the lead asked for), every script loads, the hamlets by the book, `test_orientation_live`.
+**A village's matter to its end by keys:** seed 5 whole (10 of 10, with the week after) on 3a0bb274e; seed 2 to its end there, then the queue's time ran out; seed 7 ran out of its forty minutes on a crowded machine before the end. Seed 2 runs again on this sha now.
+**Not run on it:** the great lines' plays (`wild` green on a6183a6dd), data gates after the join, Windows, GPU.
+**For batch 10 (the lead):** every matter asks what the village lives by; something that stays, and somebody who greets him; no deed that is hours of waiting; the same two readers again.
+
 ## READY for batch 9, 25 December 08:48 UTC: `claude/cloud-mq-next6` = `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb`
 On Z's `cloud-z-batch9` 5e54a807d. **The lead's order from AUDIT_9 ("nothing sends him out") and the hamlets' seven matters.** No `chronicle/`, no `schema.json`; no cache baked. What each part does stands in the entry below.
 

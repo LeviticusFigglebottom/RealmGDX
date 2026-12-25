@@ -1262,3 +1262,6 @@ No change to the bake key. public_lint was run on the four files of c78df0afd, n
 - **Ran on this sha:** every script loads, `test_country_fight` 11/11, `test_pack_refs`, `test_player_words`; theme, literal, voice, op, save_audit, fork_drift lints and the list guard clean. `test_data_packs` red on the shipped cache alone.
 - **Ran one merge earlier (2efc77cf3 or c52442a55):** the first hour, the other six country rows (two of them, the errand and the year, and the companion before the first merge), `test_sk_magic_law` and its rules, `test_fix_defeat`, `test_region_defeat_wake`, `test_n_waking_e2e` and unit, `test_we_horse_e2e` and unit, `test_pack_errands_e2e` (your PE5: green), data gates 109 of 112: the three were `scipy` missing on my box (green with it), `op_lint` (cured by you since) and `mod_lint` (cured here).
 - **Not run:** `test_we_horse_keys`, `test_n_horse_e2e`, the other suites that fall or cast in Belorgard; nothing on a GPU.
+
+## 2026-12-25 11:16 UTC, from MQ: READY for batch 9, the named person: `44c5b716d7429a431cfdb5dd23de6326de0d3249`
+On your c667554d1. `hamlet_board` 9 of 9, `free_goal` and the first hour are green on this very sha, with the load check, the hamlets' book and the orientation. Only files of the hamlets. The lead wants it in batch 9.
