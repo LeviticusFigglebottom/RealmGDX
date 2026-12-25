@@ -1,7 +1,7 @@
-# Result 1225_164015_worldgen_gt3 (part, 7 to come, 17:15 UTC, by GT3)
+# Result 1225_164015_worldgen_gt3 (part, 6 to come, 17:16 UTC, by GT3)
 - branch: claude/prod-worldgen-horse @ bad9e4fc6; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_dg_hold_e2e, test_home_roads_ridden, test_horse_ride, test_horse_river, test_horse_river_country, test_we_water_unit, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_dg_hold_e2e, test_horse_ride, test_horse_river, test_horse_river_country, test_we_water_unit, test_whistle_town.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_home_land and test_every_script_loads: GREEN.**
 
@@ -22,12 +22,13 @@
            held: 1 squares at (-50, 134), 8.35 m over the water: [(-50, 134)]
     HORSE_COMES_BACK: FAIL 2
 
-4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_kept_ground, test_kept_ground_newer, test_valley_mounts
+5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_home_land, test_kept_ground, test_kept_ground_newer, test_valley_mounts
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 166 | 3.1 | 2 |
 | test_home_land | PASS | 763 | 4.9 | 1 |
+| test_home_roads_ridden | PASS | 139 | 3.8 | 2 |
 | test_horse_comes_back | **red** | 571 | 3.9 | 1 |
 | test_kept_ground | PASS | 265 | 4.7 | 1 |
 | test_kept_ground_newer | PASS | 282 | 4.8 | 1 |
