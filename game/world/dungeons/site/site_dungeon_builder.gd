@@ -1081,14 +1081,14 @@ class _B extends RefCounted:
 							stone = (x + row_part[bed & 63]) / STONE + (sz << 12) + (bed + 1 << 24)
 						if not loose.has(stone):
 							var deep := in_by - b - 1
-							var own := VoxelVolume.hash3((stone & 0xfff) * 7 + 3, stone >> 12, seed + 47)
+							var luck := VoxelVolume.hash3((stone & 0xfff) * 7 + 3, stone >> 12, seed + 47)
 							if deep >= STONES:
 								loose[stone] = 999
 							elif stone >= 1 << 24:
-								loose[stone] = 0 if own + deep * 0.05 < 0.8 else 999
+								loose[stone] = 0 if luck + deep * 0.05 < 0.8 else 999
 							else:                                       # shelves run on from stone to stone
 								var shelf := VoxelVolume.value_noise((stone & 0xfff) / 3.0, sz / 3.0, seed + 49)
-								loose[stone] = maxi(CHIP, int(3.0 + deep * 3.6 + (shelf - 0.3) * (8.0 + deep * 2.0) + (own - 0.4) * (6.0 + deep)))
+								loose[stone] = maxi(CHIP, int(3.0 + deep * 3.6 + (shelf - 0.3) * (8.0 + deep * 2.0) + (luck - 0.4) * (6.0 + deep)))
 						if h >= int(loose[stone]):
 							b = in_by
 					if solid_here and in_by <= b:
