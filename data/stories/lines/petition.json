@@ -498,7 +498,7 @@
         }
       ],
       "clock": {
-        "days": 2,
+        "days": 1,
         "next": "end:alone",
         "text": "{officer} read the order aloud, twice, as the rule is. Nobody had anything to say."
       }

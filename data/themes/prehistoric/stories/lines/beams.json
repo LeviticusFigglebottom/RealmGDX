@@ -178,11 +178,6 @@
     "text": "On the third night they stopped where the light stopped. Then the light went out."
    },
    "choices": {
-    "listen": {
-     "text": "Listen, from behind the new wall.",
-     "hint": "Twelve beams, and all of them hold.",
-     "result": "Something breathes along the other side of the wood. It goes the whole length of the new part, to the end, and stops there. Then it goes away."
-    },
     "stand": {
      "text": "Stand in the gap with {watch}.",
      "hint": "Two are more than one. It may cost you.",
@@ -262,6 +257,46 @@
      "text": "What eight trees?",
      "hint": "{wood} is standing next to them.",
      "result": "It's a fine morning, and very quiet. {wood} looks at the trail."
+    }
+   }
+  },
+  "b9": {
+   "title": "The First Quiet One",
+   "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "clock": {
+    "text": "You slept through the night. So, for the first time in a week, did {watch}."
+   },
+   "choices": {
+    "listen": {
+     "text": "Listen, from behind the new wall.",
+     "hint": "Twelve beams, and all of them hold.",
+     "result": "Something breathes along the other side of the wood. It goes the whole length of the new part, to the end, and stops there. Then it goes away."
+    }
+   }
+  },
+  "b10": {
+   "title": "The Third Night",
+   "body": "The north side of the camp, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+   "journal": "After dark {watch} will be on the north side of the camp, behind the drying racks, where the wall is.",
+   "clock": {
+    "text": "{watch} stood in the gap alone, and after midnight fell asleep, standing up."
+   },
+   "choices": {
+    "stand": {
+     "text": "Stand in the gap with {watch}.",
+     "hint": "Two are more than one. It may cost you.",
+     "result": "You take the left side. {watch} moves over, and says \"Mind the edge\", because there is one."
+    },
+    "wake": {
+     "text": "Wake the camp. Everybody to the gap.",
+     "hint": "Everybody is a great many, and some of them have pots. A frightened crowd may run.",
+     "result": "You beat on the lodge poles. People come out as they are, and some of them ought not to have."
+    },
+    "bed": {
+     "text": "Go and lie down.",
+     "hint": "{watch} has done it for six nights.",
+     "result": "\"Sleep well,\" says {watch}, and means it."
     }
    }
   }

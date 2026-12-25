@@ -945,6 +945,7 @@ func _run() -> void:
 	await try_errand()
 	await road_walk(0, road_s)
 	await wait_until(20.0)
+	await follow_errand()                  # who is told that somebody waits for him after dark goes there before he walks out
 	note("act", "", "I went out again after dark, at %s." % _clock())
 	await road_walk(0, road_s * 1.4, p.tick() - posmod(p.tick(), 1440) + 23 * 60)
 	probe("day2")
