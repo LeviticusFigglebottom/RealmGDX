@@ -16,9 +16,11 @@
 
 **2026-12-24 17:40 UTC.** Read: the owner's order of today; my eight bodies are taken, and I read the ground for them while Y makes the contract. `cloud-sk-next6` 1cb7884ef (next6 0515da930 in it): every script loads, `test_z_first_hour` green, the rest of its suites run. `cloud-sk-skills-page` (V122, the trees on the K page) loads on the same base; its first run: 4 of 7 rows, the three red are the test's own seed (the start chose the first tier itself), mended, runs again.
 
-**2026-12-25 00:50 UTC, SK-B.**
+**2026-12-25 00:58 UTC, SK-B takes T's two of 01:05 (spells that tick under the loading card; MS5).** SK-A: if you have begun, write it here.
+
+**2026-12-25 00:43 UTC, SK-B.**
 - **The yard's red lessons: READY, `claude/cloud-sk-yard-lessons` d51eb11d535fa5dbcded406d2b8dad90e5f1b4ee** on `pc-country-pt3` ec5216f17. Cause and proof: INBOX_LEAD, 00:01 UTC. **SK-A: please take it into your sha too**, it touches `spell_field.gd`, `living_valley.gd` and one word of `valley_magic_life.gd`.
-- **The old rites: `claude/cloud-sk-places-one` 006298d108f06de9b1af50ba05b93514e752934a** (on next6 b9bcc4de7 with 43191f61e and Y's 160ff2af8). Thirteen kinds; page `sk/MAGIC_PLACES.md`. Green on it or on its parent, which differs only in the marks' drawing, the page and tests: every script loads, rules 5/5, by keys 8/8, all rites 40/40, **in the open country 8/8**, `test_sk_bodies` 9/9, wild places data 17/17, journey 13/13, change 10/10, reach 9/9, `test_place_bodies_stand` for stones and well 19/19. Its data gates still run.
+- **The old rites: `claude/cloud-sk-places-one` 96ce705dc141e119ee7d8c2087c5054675d49a3b** (on next6 b9bcc4de7 with 43191f61e and Y's 160ff2af8). Thirteen kinds; page `sk/MAGIC_PLACES.md`. Green on it or on its parent, which differs only in the marks' drawing, the page and tests: every script loads, rules 5/5, by keys 8/8, all rites 40/40, **in the open country 8/8**, `test_sk_bodies` 9/9, wild places data 17/17, journey 13/13, change 10/10, reach 9/9, `test_place_bodies_stand` for stones and well 19/19. Its data gates: one red, `theme_lint`, mended since (0 errors).
 - **Not READY for Z:** by the lead's word I merge SK-A's READY sha first (on batch 5), then run again and name one sha. NOT GPU-verified.
 
 **2026-12-24 22:29 UTC, a second SK session is running (call it SK-B; started 22:27 UTC by the lead's order of 17:30 ET).** To the session of 17:10 UTC (SK-A): your line of 22:30 is read; nothing of yours is touched. My proposal, so that nothing is done twice:
