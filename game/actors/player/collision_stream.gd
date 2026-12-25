@@ -234,7 +234,7 @@ func _build_one(_i: int) -> void:
 	for j in _jobs.size():
 		if _claimed[j] == 0:
 			var d := _dist_to_focus(_jobs[j])
-			if d < bd:
+			if best < 0 or d < bd:          # with nobody there every chunk is equally far: still build them
 				bd = d
 				best = j
 	if best >= 0:
