@@ -4,13 +4,15 @@ extends "res://tools/creatures/creature_frames.gd"
 ## turn: at the gallop into a bend of 60 degrees, and asked right about: from beside, and as the player sees it, five frames a second.
 ## yard: up into the saddle and down again, from beside him, seven and a half frames a second. (The sword and the lance: SADDLE_FILM
 ## of scenes/valley/n/tests/test_valley_saddle.gd.)
-##   godot --path game --fixed-fps 30 --script res://tools/motion/ride_film.gd -- out=<dir> only=gaits,turn,yard
+##   godot --path game --fixed-fps 30 --script res://tools/motion/ride_film.gd -- out=<dir> only=gaits,change,turn,yard
+## change: from the walk through trot and canter to the gallop and back, on the level, uphill and across a slope: low from her side, every
+## frame, and a red mark on the ground under each hoof that is down.
 
 const RUN_M := 40.0
 
 
 ## [from, heading] of the straightest run of RUN_M metres whose rise per metre stays near `grade`, with nothing standing in it.
-func _run_of(grade: float) -> Array:
+func _run_of(grade: float, across := 0.0) -> Array:
 	var space := lv.get_world_3d().direct_space_state
 	var trunks: Array[Vector2] = []
 	for cells: Dictionary in (lv.world.overworld.get(&"_tree_hash") as Dictionary).values():
@@ -33,6 +35,9 @@ func _run_of(grade: float) -> Array:
 					var q := a + d * RUN_M * k / 10.0
 					var y1 := lv.world.ground_y_at(q.x, q.y)
 					c = maxf(c, absf((y1 - y0) / (RUN_M / 10.0) - grade))
+					if across > 0.0:
+						var s := d.orthogonal() * 2.0
+						c = maxf(c, absf(absf(lv.world.ground_y_at(q.x + s.x, q.y + s.y) - lv.world.ground_y_at(q.x - s.x, q.y - s.y)) / 4.0 - across))
 					if is_finite(lv.world.query_water_y(Vector3(q.x, y1, q.y))):
 						c = INF
 					y0 = y1
@@ -107,6 +112,70 @@ func _gaits() -> void:
 			await process_frame
 			await _shot("ride_%s_%s_player" % [ground[0], g])
 	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)
+
+
+func _change() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	await _mount(hb)
+	var marks: Array[MeshInstance3D] = []
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(1.0, 0.08, 0.05)
+	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for l in 4:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.3, 0.012, 0.3)
+		m.mesh = b
+		m.material_override = red
+		lv.add_child(m)
+		marks.append(m)
+	for ground: Array in [["level", 0.0, 0.0], ["up", 0.27, 0.0], ["across", 0.0, 0.27]]:
+		var way := _run_of(float(ground[1]), float(ground[2]))
+		print("change %s: %s" % [ground[0], str(way)])
+		if way.is_empty():
+			continue
+		var a: Vector2 = way[0]
+		var yaw := float(way[1])
+		hb.stamina = 100.0
+		hb.winded = false
+		hb.place(_ground(a.x, a.y), yaw)
+		hb.speed = MountData.gait_speed(&"walk")
+		var side := INF
+		var was := &""
+		for i in 190:
+			if i == 0:
+				_keys([&"crouch", &"move_forward"])
+			elif i == 25:
+				_keys([&"move_forward"])
+			elif i == 65:
+				_keys([&"move_forward", &"sprint"])
+			elif i == 160:
+				_keys([&"move_forward"])
+			lv.player_ctrl.cam_yaw = yaw + PI
+			if side == INF or i % 40 == 0:
+				side = _clear(hb.global_position + hb.forward() * 2.0 + Vector3(0, 0.6, 0), hb.heading + PI * 0.5, 4.2, 0.1)
+			_look(hb.global_position + Vector3(0, 0.75, 0), side, 4.2, -0.3, 45.0)
+			await process_frame
+			var says: Array[String] = []
+			for l in 4:
+				var s := hb.rig.stance(l)
+				var at := hb.global_transform * hb.rig.motion.sole_at(l)
+				var y := lv.world.ground_y_at(at.x, at.z)
+				marks[l].visible = s >= 0.0
+				marks[l].global_position = Vector3(at.x, y + 0.006, at.z)
+				says.append("%+.0f" % ((at.y - y) * 100.0) if s >= 0.0 and s <= 0.7 else "-")
+			if hb.gait != was:
+				print("  %s frame %d: %s at %.1f m/s" % [ground[0], i, hb.gait, hb.speed])
+				was = hb.gait
+			print("    %s %d %s cm %s" % [ground[0], i, hb.gait, " ".join(says)])
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg(_out.path_join("change_%s_%03d.jpg" % [ground[0], i]), 0.88)
+	_keys([])
+	for m in marks:
+		m.queue_free()
 	vm.dismount(lv.local_slot, true)
 	await _frames(10)
 

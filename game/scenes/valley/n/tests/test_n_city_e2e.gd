@@ -437,11 +437,11 @@ func _look() -> Dictionary:
 
 ## The same place in every hour, to a hand's breadth. (It found a fault: a town that woke before its houses had grown kept the planner's
 ## doors, up to 1.8 m beside the doorway, and had others after a load. SettlementCrowd._hang_doors.)
-static func _same_day(a: Array, b: Array) -> bool:
+static func _same_day(a: Array, b: Array, breadth := 0.1) -> bool:
 	if a.size() != b.size():
 		return false
 	for h in a.size():
-		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > 0.1:
+		if a[h][0] != b[h][0] or a[h][1] != b[h][1] or (a[h][2] as Vector2).distance_to(b[h][2]) > breadth:
 			return false
 	return true
 
@@ -498,7 +498,13 @@ func _kept() -> void:
 	var hit := func(k: String) -> bool: return (before[k] as Array).any(func(p: Array) -> bool: return String(p[1]).trim_prefix("b:") in burnt)
 	var housed := burnt.all(func(b9: String) -> bool: return String(stood1[b9]).contains(", 0 live there"))
 	print("NOTE in ruins since: %d houses, %d people" % [burnt.size(), before.keys().filter(hit).size()])
-	var same: bool = now.size() == before.size() and housed and before.keys().all(func(k: String) -> bool: return hit.call(k) or _same_day(before[k], now.get(k, [])))
+	# Where nobody stands inside another (SettlementCrowd._room), who comes later steps aside. A guest from a burnt house has other places to
+	# go, so a few who come after him in the list stand a step or five from where they stood, at the same thing in the same hour: 5 of 562 in
+	# FC's run (INBOX_N, 25 December 09:43 UTC). That is no other day. More than one in fifty, or anybody at another thing, is.
+	var aside := before.keys().filter(func(k: String) -> bool: return not hit.call(k) and not _same_day(before[k], now.get(k, [])) and _same_day(before[k], now.get(k, []), 5.0)).size()
+	print("NOTE a few steps aside: %d of %d" % [aside, before.size()])
+	var same: bool = now.size() == before.size() and housed and aside * 50 <= before.size() and (not burnt.is_empty() or aside == 0) \
+		and before.keys().all(func(k: String) -> bool: return hit.call(k) or _same_day(before[k], now.get(k, []), 5.0))
 	if not same:
 		print("NOTE before %s\nNOTE after  %s" % [st0, str([tw().day, SettlementTalk.crowd_of(v).sky_asks]).left(900)])
 		var shops1 := TownCity.shops_of(tl, v, sid)

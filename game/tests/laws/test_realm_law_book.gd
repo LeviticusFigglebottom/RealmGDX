@@ -60,7 +60,7 @@ func _run() -> void:
 	for f: String in DirAccess.get_files_at(_tmp):
 		DirAccess.remove_absolute(_tmp.path_join(f))
 	print("realm_law_book: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _read(s: ValleySession) -> void:

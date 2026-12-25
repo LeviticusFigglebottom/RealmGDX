@@ -838,7 +838,7 @@ func _watch_border(lv: Node) -> void:
 		_border_told = false
 		return
 	var a := lv.get(&"player_actor") as Node3D
-	if a == null or Vector2(a.global_position.x, a.global_position.z).length() > TOWN_M:
+	if a == null or not _in_their_town(lv, a.global_position):
 		_border_told = false
 		return
 	if not _border_told:
@@ -851,6 +851,14 @@ func _watch_border(lv: Node) -> void:
 	if not g.is_empty():
 		_guard = String(g.name)
 		open(lv, "border")
+
+
+## In Belorgard, or in another town of the realm that banished him.
+func _in_their_town(lv: Node, at: Vector3) -> bool:
+	if Vector2(at.x, at.z).length() <= TOWN_M:
+		return true
+	var tw := RealmLawLife.country_town(lv)
+	return tw != null and RealmLawLife.realm_of(lv, int(tw.rec.get("settlement_id", 0))) == String(_st.get("sentence_realm_name", ""))
 
 
 ## A guard has a banished man by the collar: the border's card, not the arrest's. False when he is not banished.
@@ -892,6 +900,13 @@ func _put_out(lv: Node) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	var m := ValleyWarCampaign.of(lv).messenger
 	if a == null or m == null:
+		return
+	var tw := RealmLawLife.country_town(lv) if Vector2(a.global_position.x, a.global_position.z).length() > TOWN_M else null
+	if tw != null:                              # out of that town, by the side he was found on
+		var mid: Vector2 = tw.rec["pos"]
+		var side := (Vector2(a.global_position.x, a.global_position.z) - mid).normalized()
+		var far := mid + (side if side != Vector2.ZERO else Vector2(0.0, 1.0)) * (float(tw.rec.get("radius", 0.0)) + OUT_OF_TOWN_M)
+		(lv.get(&"world") as Object).call(&"teleport_player", a, m._on_ground(WalkRound.outside3(Vector3(far.x, 0.0, far.y))) + Vector3(0.0, 0.1, 0.0))
 		return
 	var road := m._road_in()
 	var off := Vector3(road.x, 0.0, road.z).normalized() * OUT_OF_TOWN_M
