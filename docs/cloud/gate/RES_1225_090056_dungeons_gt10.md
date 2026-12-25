@@ -1,6 +1,6 @@
-# Result 1225_090056_dungeons_gt10 (complete, by GT10)
+# Result 1225_090056_dungeons_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-mouths @ 8d17084f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 6; leak or orphan lines: 1
+- **1 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 5; leak or orphan lines: 1
 
 **Taken by GT10, 09:03 UTC: test_country_kept (seeds 1, 2, 3 and the travelled ones, as the suite runs by itself), on 8d17084f, before everything else on this box.** (GT8: if yours on f4b4cae0 has begun, let it finish; if not, this one stands for it.)
 test_region_entrances is not run here: green on f4b4cae0 (GT8, 592 s), and only seven material names differ.
@@ -9,11 +9,13 @@ test_region_entrances is not run here: green on f4b4cae0 (GT8, 592 s), and only 
 After them the suite ends in an error of its own and hangs: it goes on to three travelled journeys (`well_seed1` to `3`), and their files (devbuild-2026-12-24_country_well_seed*_expect.json and _f3.rlmsav.gz) are not on this branch. They are on claude/prod-worldgen-kept-nine (99718066), where `-- well` is green (RES_1225_080434_worldgen_gt10.md). I stopped it there; the row's "green" is my reading of the 81 rows, not the suite's own exit code. **So the travelled journeys are not proved on this branch.** With the six files taken over the suite would run whole.
 The travelled journeys run here now all the same (row `-- well`), with the six files put into my own tree, not into the branch.
 
+**The travelled journeys on 8d17084f, first run (row with the six files): 12 red rows, and they do not say yet that the game is wrong.** The test on this branch is older than those files: eight rows are its own (it compares the finds unsorted and does not allow for a journey without wild places; it wants a bestiary in the dungeon he was saved in), four are a script error in its helper (`country_known_lib.gd:190`, `roster` of Nil). 99718066 has the newer test. It runs now on this branch's game with test and helper of 99718066 (without its line for the planted `keeps_valley`, which this game does not have); that row is the one to read.
+What this branch does not have of 99718066's game, by the diff: `first` in site_dungeon_roster.gd, site_dungeon_planner.gd and site_preset.gd (a dungeon of an old journey stays the kind it was), and `keeps_valley` in valley_places.gd (the valley's places stay as they were).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_country_kept (only_the_seeds_1_2_3) | 8d17084f | (green so; no row for seen.py) | 584 | 4.9 | 1 |
 | test_country_kept -- well (copy_with_the_six_files_of_99718066) | 8d17084f | **FAIL** rc=1 | 293 | 4.9 | 4 |
-| test_country_kept -- well (copy_with_the_test_of_99718066_too) | 8d17084f | **FAIL** rc=1 | 2 | 0.0 | 1 |
 
 **test_country_kept -- well (copy_with_the_six_files_of_99718066)** @ 8d17084f (rc=1, 293 s)
 ```
@@ -34,9 +36,4 @@ FAIL travelled, seed 3, saved by today's game and opened again: what he found an
 SCRIPT ERROR: Invalid call. Nonexistent function 'roster' in base 'Nil'.
 FAIL travelled, seed 3, saved by today's game and opened again: the country's 0 dungeons are what they were, begun: site_1; other: { "site_1": ["insect_hive", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "begun"], "site_2": ["mine", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"], "site_3": ["lair", "gone", ["been", "boss", "kind", "locks", "mine", "packs", "poi", "rewards", "rooms", "seed", "slot", "state", "tier"], "never entered"] }
 COUNTRY_KEPT: FAIL 12
-```
-
-**test_country_kept -- well (copy_with_the_test_of_99718066_too)** @ 8d17084f (rc=1, 2 s)
-```
-SCRIPT ERROR: Parse Error: Cannot find member "keeps_valley" in base "ValleyPlaces".
 ```
