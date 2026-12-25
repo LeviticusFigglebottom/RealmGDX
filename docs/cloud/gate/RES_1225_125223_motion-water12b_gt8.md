@@ -71,3 +71,5 @@ SWIM, DROWN and SAVE lines:
   [PASS] GEARSAVE :: Continue keeps the war saddle fitted and the barding bought -- { "owned": ["mail_barding", "war_saddle"], "fitted": { "barding": "no_barding", "saddle": "war_saddle" } }
 ```
 
+**test_out_of_the_water: my clock stopped it after 2700 s, no verdict as a whole.** Rows it reached: OW4 to OW8, then lines IN VAIN without a verdict; OW4 and OW7 are green, OW8 has its two known reds (2 of 54 places over 10 s bare, 2 of 54 with 45 kg, the longest 60.0 s; the hub has 1 to 4 of 54 at GT3, GT4 and GT10). The place that holds him 60 s: (-131.6, 173.9) to (-120.7, 176.8), 0 kg, ends at (-134.0, -2.67, 186.0).
+
