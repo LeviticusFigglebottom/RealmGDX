@@ -19,7 +19,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0                    # bumped by every load (begin_load)
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -90,24 +90,24 @@ static func validate(d: Dictionary) -> String:
 		return "next_id must be a whole number >= 1"
 	var pieces: Variant = d.get("pieces", null)
 	if not (pieces is Array) or (pieces as Array).size() > PIECES_MAX:
-		return "pieces must be a list of at most %d" % PIECES_MAX
+		return "pieces must be a list of at most %d" % PIECES_MAX  # l10n: ok (a save's fault, for the log)
 	var seen := {}
 	for p_v: Variant in (pieces as Array):
 		if not (p_v is Dictionary):
-			return "a piece is not a Dictionary"
+			return "a piece is not a Dictionary"  # l10n: ok (a save's fault, for the log)
 		var err := WorksRules.validate(p_v as Dictionary)
 		if err != "":
 			return err
 		var id := int((p_v as Dictionary)["id"])
 		if seen.has(id) or id >= int(d["next_id"]):
-			return "piece %d is there twice or out of its count" % id
+			return "piece %d is there twice or out of its count" % id  # l10n: ok (a save's fault, for the log)
 		seen[id] = true
 	var alight: Variant = d.get("alight", [])
 	if not (alight is Array) or (alight as Array).size() > PIECES_MAX:
-		return "alight must be a list"
+		return "alight must be a list"  # l10n: ok (a save's fault, for the log)
 	for a_v: Variant in (alight as Array):
 		if not WorksRules._whole(a_v) or not seen.has(int(a_v)):
-			return "alight names a piece that is not there"
+			return "alight names a piece that is not there"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

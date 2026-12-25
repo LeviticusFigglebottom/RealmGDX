@@ -81,7 +81,10 @@ class RegionTerrain extends CountryTerrain:
 	func road_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_road_info", x, z) as Vector2).x
 	var _lines: Array = []
+	var fronts := true                           # false: a journey of the first country, whose places lie as that game laid them
 	func road_way(at: Vector2) -> Vector2:
+		if not fronts:
+			return Vector2.ZERO
 		if _lines.is_empty():
 			_lines = roads()
 		var best := INF
@@ -226,7 +229,7 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
-		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or has_mouth(poi):
+		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
 	var out: Array = []
@@ -274,6 +277,7 @@ func ground_ok(t: CountryTerrain, x: float, z: float) -> String:
 
 
 var _like_k := 1.0
+var first := false            # for a journey of the first country (RegionSwitch.first): the places as they were found then
 
 
 func _spaced(p: Vector2, poi: String, out: Array) -> bool:
@@ -494,10 +498,13 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 				if q.is_finite() and _spaced(Vector2(q.x, q.z), poi, out):
 					out.append(_row(poi, q, "road", {"road": String(rd["id"])}))
 					next += _gap(world_seed, key)
+				elif first:
+					next += _gap(world_seed, key)
 				else:                                # no room here (a town, a mouth, a slope, water): a little further on, not a whole gap lost
 					next += float(_r("road_retry_m", 60.0))
 			along += seg
-	_least_by_road(world_seed, t, out, key)
+	if not first:
+		_least_by_road(world_seed, t, out, key)
 	# round the outlying hamlets
 	var ring: Array = _r("hamlet_ring_m", [70.0, 120.0])
 	for tw: Dictionary in t.towns():

@@ -49,7 +49,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 	var now := {}
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			continue
 		var id := String(r["id"])
 		var old: Dictionary = rows.get(id, {})
@@ -81,7 +81,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	var floors: Array = []
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
 				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
@@ -203,6 +203,7 @@ func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["story"] = id                                        # a den whose words say what it is dug under (BeastBody)
 	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
 	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)

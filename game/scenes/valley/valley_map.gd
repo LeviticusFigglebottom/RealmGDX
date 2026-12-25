@@ -36,7 +36,7 @@ const HOME_NAME := "Belorgard"
 ## With the wide country off the one other village a traveller can stand in is Halungard (F7, "Halungard Uplands", two hours by
 ## the valley road): the roster's upland town goes by that name then, so that nobody hears two names for one place.
 const UPLAND_KEY := "north_upland"
-const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME
+const UPLAND_NAME := "Halungard"         # RealmTravelSignpost.HAMLET_PLACE_NAME  # l10n: ok (a town's own name, the same in every tongue)
 const TWIN_NAME := "Far Belorgard"       # another town the Chronicle itself calls Belorgard (ChronicleFormat.tell_twin)
 
 const UPLAND_SLOT := 2                   # HAMLET_SLOTS' north_upland

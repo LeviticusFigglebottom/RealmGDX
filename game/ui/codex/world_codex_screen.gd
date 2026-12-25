@@ -5,6 +5,7 @@ extends Control
 ## reader has written down. The paper and ink follow the skin (hearthfolk, imperial, dark, any UiSkin).
 ## One reader per screen: everything is bound to `viewer_slot`; nothing here holds world state.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
 const WholeWords := preload("res://ui/kit/whole_words.gd")
@@ -385,7 +386,7 @@ func _build_left_page() -> void:
 	v.add_child(_toolbar_row)
 	_search_edit = LineEdit.new()
 	_search_edit.name = "CodexSearchBar"
-	_search_edit.placeholder_text = "Look for a page"
+	_search_edit.placeholder_text = ScreenWords.w("codex.look_for_a_page")
 	_search_edit.clear_button_enabled = true
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_edit.text_changed.connect(func(new_text: String) -> void:
@@ -494,7 +495,7 @@ func _build_right_page() -> void:
 	_act_row.add_child(_state_lbl)
 	_discover_btn = Button.new()
 	_discover_btn.name = "WriteDownBtn"
-	_discover_btn.text = "Write it down"
+	_discover_btn.text = ScreenWords.w("codex.write_it_down")
 	_discover_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
 			model.discover_entry(viewer_slot, selected_entry_id, "codex_study")
@@ -502,7 +503,7 @@ func _build_right_page() -> void:
 	_act_row.add_child(_discover_btn)
 	_bookmark_btn = Button.new()
 	_bookmark_btn.name = "MarkPageBtn"
-	_bookmark_btn.text = "Mark this page"
+	_bookmark_btn.text = ScreenWords.w("codex.mark_this_page")
 	_bookmark_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
 			model.toggle_bookmark(viewer_slot, selected_entry_id)
@@ -691,7 +692,7 @@ func pages_line() -> String:
 	if model == null:
 		return ""
 	var p := _page_counts()
-	return "%d of %d pages written down" % [int(p["known"]), int(p["total"])]
+	return ScreenWords.w("codex.of_pages_written_down", {"known": int(p["known"]), "total": int(p["total"])})
 
 
 ## How many pages are written down, and how many there are, without those about the program itself (Words.hidden).
@@ -743,7 +744,7 @@ func _sync_chapter_tabs() -> void:
 func _refresh_filter_pills() -> void:
 	var at := _focused_word(_filter_pills_box)
 	_clear_children_immediate(_filter_pills_box)
-	for pair: Array in [["all", "Every page"], ["discovered", "Written down"], ["bookmarked", "Marked"], ["dark", "Dark places"]]:
+	for pair: Array in [["all", ScreenWords.w("codex.every_page")], ["discovered", ScreenWords.w("codex.written_down")], ["bookmarked", ScreenWords.w("codex.marked")], ["dark", ScreenWords.w("codex.dark_places")]]:
 		var mode_id := String(pair[0])
 		var b := Button.new()
 		b.text = String(pair[1])
@@ -820,7 +821,7 @@ func _refresh_entries_and_detail() -> void:
 	_visible_entries = _visible_entries.filter(func(e: Dictionary) -> bool:
 		return not Words.hidden(e) and (of_group == "" or String((e.get("meta", {}) as Dictionary).get("group", "")) == of_group))
 	var written := _visible_entries.filter(func(e: Dictionary) -> bool: return bool(e.get("discovered", false))).size()
-	_index_count_lbl.text = "%d of %d written down" % [written, _visible_entries.size()]
+	_index_count_lbl.text = ScreenWords.w("codex.of_written_down", {"written": int(written), "visible_entries": _visible_entries.size()})
 
 	var sel_visible := false
 	for e: Dictionary in _visible_entries:
@@ -840,7 +841,7 @@ func _rebuild_index_list() -> void:
 
 	if _visible_entries.is_empty():
 		var empty_lbl := _label(18, Art.FONT_BODY_ITALIC, "muted", true)
-		empty_lbl.text = "No page speaks of that."
+		empty_lbl.text = ScreenWords.w("codex.no_page_speaks_of_that")
 		_ink_label(empty_lbl)
 		_index_vbox.add_child(empty_lbl)
 		return
@@ -855,7 +856,7 @@ func _rebuild_index_list() -> void:
 				break
 	if _visible_entries.size() > limit and not compact_inset_mode:
 		var more_lbl := _label(17, Art.FONT_BODY_ITALIC, "muted", true)
-		more_lbl.text = "And %d more. Look for one by name, or choose a kind above." % (_visible_entries.size() - limit)
+		more_lbl.text = ScreenWords.w("codex.and_more_look_for_one_by_name", {"visible_entries": int((_visible_entries.size() - limit))})
 		_ink_label(more_lbl)
 		_index_vbox.add_child(more_lbl)
 	_show_selected_row.call_deferred()
@@ -872,7 +873,7 @@ func _add_index_row(entry: Dictionary) -> void:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.text = ("★ " if bool(entry.get("bookmarked", false)) else "") + String(Words.page(entry, disc)["title"])
-	b.tooltip_text = "Written down" if disc else "Only heard of"
+	b.tooltip_text = ScreenWords.w("codex.written_down") if disc else ScreenWords.w("codex.only_heard_of")
 	b.add_theme_font_override("font", UiSkin.load_font(Art.FONT_BODY_SEMI if on else (Art.FONT_BODY if disc else Art.FONT_BODY_ITALIC)))
 	b.add_theme_font_size_override("font_size", _px(19))
 	var fg := _accent() if on else (_ink() if disc else _muted())
@@ -930,8 +931,8 @@ func _refresh_detail_folio() -> void:
 	if none:
 		_emblem_frame.visible = false
 		_emblem_tex.texture = null
-		_detail_title_lbl.text = "No page chosen"
-		_detail_sub_lbl.text = "Choose one from the list."
+		_detail_title_lbl.text = ScreenWords.w("codex.no_page_chosen")
+		_detail_sub_lbl.text = ScreenWords.w("codex.choose_one_from_the_list")
 		_notes_lbl.text = ""
 		_state_lbl.text = ""
 		return
@@ -959,10 +960,10 @@ func _refresh_detail_folio() -> void:
 	_notes_lbl.text = String(page["notes"])
 	_notes_lbl.visible = not compact_inset_mode and _notes_lbl.text != ""
 
-	_state_lbl.text = "Written in your own hand." if disc else "You have only heard of it."
+	_state_lbl.text = ScreenWords.w("codex.written_in_your_own_hand") if disc else ScreenWords.w("codex.you_have_only_heard_of_it")
 	_discover_btn.visible = not disc
 	_style_button(_discover_btn, true)
-	_bookmark_btn.text = "Take out the ribbon" if bmark else "Mark this page"
+	_bookmark_btn.text = ScreenWords.w("codex.take_out_the_ribbon") if bmark else ScreenWords.w("codex.mark_this_page")
 	_style_button(_bookmark_btn, false)
 
 

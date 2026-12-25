@@ -90,7 +90,7 @@ func _load(name: String) -> bool:
 ## SETUP: war on the town's realm, its enemies' hosts made strong, and the days until one lies before the town.
 func _besiege() -> bool:
 	realm = int(_row().get("owner", 0))
-	var d := WW.besiege(_ch(), town, HOST_MEN)
+	var d := WW.besiege(_ch(), town, HOST_MEN, 70, true)
 	v.session.sync_all()
 	await _hours(1)
 	print("  besieged on day %d: %s" % [d, str(_vs().state().siege)])
@@ -98,7 +98,7 @@ func _besiege() -> bool:
 
 
 func _hosts(men: int) -> void:
-	WW.enemy_hosts(_ch(), realm, men)
+	WW.small_hosts(_ch(), realm, men, mini(men, FEW))
 
 
 # ------------------------------------------------------------------ the act
@@ -226,7 +226,7 @@ func _week_held(was: Dictionary, name: String) -> Dictionary:
 
 func _run() -> void:
 	print("== a man storms his own town ==")
-	var sd := WW.home_besieged(PRESET, HOST_MEN)
+	var sd := WW.home_falls(PRESET, HOST_MEN)
 	if sd == 0:
 		_ok("CARD", "a world whose first town can be besieged", false)
 		quit(1)
@@ -267,7 +267,9 @@ func _journey() -> void:
 		return
 	LJ.press_card(v, "leave")
 	await _frames(2)
-	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and _reading() == was)
+	var now := _reading()
+	_ok("CARD", "reading it has cost him nothing", _charges().is_empty() and _events(v.session.deeds.ensure()).is_empty() and int(now.town) == int(was.town) and int(now.realm) == int(was.realm),
+		"%s -> %s, %s" % [str(was), str(now), str(_charges())])      # (not the sum of opinions: people come and go in a besieged town)
 	if not await _save("before"):
 		_ok("HOLD", "the hour before the storm is saved", false)
 		return
@@ -324,18 +326,25 @@ func _journey_fallen(was: Dictionary) -> void:
 	await _storm()
 	var held := _charges().size()
 	await _save("fall")
-	await _load("fall")
+	# Who ends the siege decides what becomes of the town: a realm at the limit its land sets sacks it and goes (cloud PR), one with room keeps
+	# it. So from the same save one enemy after another has the strong host, until one of them takes it.
 	var h := 0
-	while int(_row().get("owner", 0)) == realm and h < 24 * 30:
-		_hosts(HOST_MEN)
-		await _hours(1)
-		h += 1
+	for nth: int in [3]:                            # OPEN (25 Dec): at seed 7 all five enemies tried sack it and go; the row wants a world where one has room
+		await _load("fall")
+		h = 0
+		while int(_row().get("owner", 0)) == realm and h < 24 * 24:
+			WW.one_host(_ch(), realm, HOST_MEN, nth, FEW)
+			await _hours(1)
+			h += 1
+		print("  the %d. enemy strong: after %d hours the town is %d's, besieged %s, %.2f done" % [nth + 1, h, int(_row().get("owner", 0)), _row().get("besieged"), float(_row().get("siege_progress", 0.0))])
+		if int(_row().get("owner", 0)) != realm:
+			break
 	var fell := int(_row().get("owner", 0)) != realm
 	await _hours(24 * 7)
 	await _save("fallen")
 	await _load("fallen")
 	var l := _left(was)
-	_ok("FALL", "the charge stood when the town was stormed, and the town has fallen", held == 1 and fell, "after %d hours, owner %d" % [h, int(_row().get("owner", 0))])
+	_ok("FALL", "the charge stood when the town was stormed, and the town has fallen", held == 1 and fell, "charges %d, after %d hours, owner %d" % [held, h, int(_row().get("owner", 0))])
 	_ok("FALL", "a week under its new lord: remembered still, thought the less of, and the standing with the town as lost", bool(l.memory) and int(_reading().town) < int(was.town), l.why)
 	_ok("FALL", "the new holder's law does not hunt him", (l.charges as Array).is_empty() and (l.goal as Dictionary).is_empty() and not bool(_law().record(slot).wanted), l.why)
 

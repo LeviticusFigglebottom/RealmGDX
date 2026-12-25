@@ -416,7 +416,7 @@ func boss_cards() -> Array:
 				"damage": tg_dmg,
 			}))
 		elif stag > 0 and not defeated:
-			lines.append(tp("tactical.boss.stagger_line", stag))
+			lines.append(t("tactical.boss.stagger_line"))
 		elif hazard != "" and not defeated:
 			lines.append(t("tactical.boss.hazard_line", {"hazard": hazard}))
 
