@@ -153,12 +153,11 @@ func _run() -> void:
 		var board: Vector2 = (rec.get("dress", {}) as Dictionary).get("entrance", Vector2.INF)
 		if board.is_finite():
 			views.append(["n_board", board - to_c * 4.5, board])
-		# A wattle fence, if the place has one (yards or front fences): from 4 m off its middle, at eye height.
+		# A wattle fence, if the place has one : from 4 m off its middle, at eye height.
 		var wat_cells := PackedVector2Array()
-		for key: String in ["fronts", "yards"]:
-			for yd: Dictionary in (rec.get("dress", {}) as Dictionary).get(key, []):
-				if String(yd["kind"]) == "wattle" and wat_cells.is_empty():
-					wat_cells = (yd["runs"] as Array)[0] if key == "fronts" else yd["cells"]
+		for yd: Dictionary in (rec.get("dress", {}) as Dictionary).get("yards", []):
+			if String(yd["kind"]) == "wattle" and wat_cells.is_empty():
+				wat_cells = yd["cells"]
 		if wat_cells.size() >= 3:
 			var wm := wat_cells[wat_cells.size() / 2]
 			var wd := (wat_cells[mini(wat_cells.size() / 2 + 1, wat_cells.size() - 1)] - wat_cells[wat_cells.size() / 2 - 1]).normalized()

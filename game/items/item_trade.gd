@@ -79,7 +79,7 @@ func _lay_out() -> void:
 	var ctx := GearMaker.context(session, place & 0x7FFFFFFF, {"hamlet": "middling", "town": "middling", "city": "rich"}[ItemSources.size_of(population())], _week())
 	ctx["place"] = session.recorded_name(place)
 	ctx["person"] = place & 0x7FFFFFFF
-	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]))
+	var plan := ItemSources.shop_plan(keeper, place & 0x7FFFFFFF, _week(), session.world_seed, population(), String(ctx["biome"]), String(ctx["culture"]), float(ctx["lore"]))
 	if keeper == "market":
 		var hungry := not HungryNight.kinds_for(HungryNight.JK.overrides_of(session)).is_empty()
 		for l: Array in [["torch", 3 if hungry else 2], ["lantern", 1]]:      # where the night is hungry no market is without them; a torch drowns in rain (cloud PR)

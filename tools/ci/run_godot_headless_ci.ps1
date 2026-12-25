@@ -341,6 +341,8 @@ $godotSuites = @(
         @{ Name = "test_w_stray_live"; Script = "res://tests/w_travel/test_w_stray_live.gd" },
         @{ Name = "test_w_stray_far_live"; Script = "res://tests/w_travel/test_w_stray_far_live.gd" },
         @{ Name = "test_w_country_run_live"; Script = "res://tests/w_travel/test_w_country_run_live.gd" },
+        @{ Name = "test_w_one_time_live"; Script = "res://tests/w_travel/test_w_one_time_live.gd" },
+        @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
@@ -547,6 +549,8 @@ $godotSuites = @(
     @{ Name = "test_journey_clash"; Script = "res://scenes/menu/tests/test_journey_clash.gd" },
     @{ Name = "test_web_view_stub"; Script = "res://tests/ui/test_web_view_stub.gd" },
     @{ Name = "test_vault_key_as_told"; Script = "res://scenes/dungeon/tests/test_vault_key_as_told.gd" },
+    @{ Name = "test_told_spell_keys"; Script = "res://tests/ui/test_told_spell_keys.gd" },
+    @{ Name = "test_whole_notices"; Script = "res://ui/tests/test_whole_notices.gd" },
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_esc_takes_the_top"; Script = "res://tests/ui/test_esc_takes_the_top.gd" },
     @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
@@ -599,6 +603,7 @@ $godotSuites = @(
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
     # cloud SK: the skill tree engine on the real data (every perk's keys, bounds, saves, npc trees; seconds).
     @{ Name = "test_sk_book"; Script = "res://tests/sk/test_sk_book.gd" },
+    @{ Name = "test_sk_pace"; Script = "res://tests/sk/test_sk_pace.gd" },
     # cloud SK part 8: seven bots, one a path, thirty days on the real trees; pace, power and variety bands (seconds).
     @{ Name = "test_sk_bots"; Script = "res://tests/sk/test_sk_bots.gd" },
     # cloud SK: New Journey -> seed, learning by doing, the choice card after a rest, the drill-master unlearns, model, save/load.
@@ -628,6 +633,12 @@ $godotSuites = @(
     @{ Name = "test_sk_lore"; Script = "res://tests/sk/test_sk_lore.gd" },
     # Cloud SK magic, core: a spell learned, written, readied and cast from New Journey by keys and cards.
     @{ Name = "test_sk_magic_core"; Script = "res://tests/sk/test_sk_magic_core.gd" },
+    @{ Name = "test_sk_places"; Script = "res://tests/sk/test_sk_places.gd" },
+    # A school from a person, a book and a story's pay (spec G124).
+    @{ Name = "test_sk_magic_tutor"; Script = "res://tests/sk/test_sk_magic_tutor.gd" },
+    # Cloud SK: the townspeople who teach a skill and the books that do: the rules (seconds), and lived from New Journey.
+    @{ Name = "test_sk_teachers"; Script = "res://tests/sk/test_sk_teachers.gd" },
+    @{ Name = "test_sk_teachers_live"; Script = "res://tests/sk/test_sk_teachers_live.gd" },
     # Cloud SK magic, bodies: what each school does to a body at its consumer (no valley), and lived from New Journey.
     @{ Name = "test_sk_magic_bodies_keys"; Script = "res://tests/sk/test_sk_magic_bodies_keys.gd" },
     @{ Name = "test_sk_magic_bodies"; Script = "res://tests/sk/test_sk_magic_bodies.gd" },
@@ -638,11 +649,25 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_places"; Script = "res://tests/sk/test_sk_magic_places.gd" },
     # Cloud SK magic, foes: the rules, bodies and the bone lich without a valley; then a hedge-caster met on the road, live.
     @{ Name = "test_sk_magic_foes_keys"; Script = "res://tests/sk/test_sk_magic_foes_keys.gd" },
+    # Cloud SK magic (QA V72): the first staff lays Flame, Tide and Storm on the quick keys; Tab and the numbers by the physical keys.
+    @{ Name = "test_sk_magic_first_staff"; Script = "res://tests/sk/test_sk_magic_first_staff.gd" },
+    # Cloud SK magic, spec G117: the reagent pouch filled at the writing table and what it does to written spells (minutes).
+    @{ Name = "test_sk_magic_pouch"; Script = "res://tests/sk/test_sk_magic_pouch.gd" },
+    # Cloud SK magic, spec G125: New Journey's rules of magic reach teachers, books, prices and practice (no valley); then the cards, live.
+    @{ Name = "test_sk_magic_knobs"; Script = "res://tests/sk/test_sk_magic_knobs.gd" },
+    @{ Name = "test_sk_magic_knobs_live"; Script = "res://tests/sk/test_sk_magic_knobs_live.gd" },
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
     # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
     # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
     @{ Name = "test_sk_points"; Script = "res://tests/sk/test_sk_points.gd" },
+    # The skill trees on the K page (cloud SK, V122): twenty skills, focus, the open choice and the tiers, by keys (~2 min).
+    @{ Name = "test_sk_tree_page"; Script = "res://tests/sk/test_sk_tree_page.gd" },
+    # Cloud SK, the character sheet: what each card says of several starts, no valley; then the page itself from New Journey by
+    # keys, a real blow changes its words, a save keeps them (minutes).
+    @{ Name = "test_sk_heavy_word"; Script = "res://tests/sk/test_sk_heavy_word.gd" },
+    @{ Name = "test_sk_sheet"; Script = "res://tests/sk/test_sk_sheet.gd" },
+    @{ Name = "test_sk_sheet_live"; Script = "res://tests/sk/test_sk_sheet_live.gd" },
     # Cloud SK magic, marks on the body: the count, the wearing off, the saved form (no valley); then from New Journey by keys,
     # read off the drawn body and the first-person arms (minutes).
     @{ Name = "test_sk_marks_rules"; Script = "res://tests/sk/test_sk_marks_rules.gd" },
@@ -656,6 +681,11 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
     # Cloud SK magic, weather and iron, live from New Journey: Storm and Flame at the yard's posts, dry and in rain.
     @{ Name = "test_sk_magic_rain"; Script = "res://tests/sk/test_sk_magic_rain.gd" },
+    # Cloud SK magic, a spell bound to a blade: the rules on the duel bench (a minute), what it is worth over a sequence of
+    # fights (several minutes), and lived from New Journey by keys and cards.
+    @{ Name = "test_sk_magic_binding_rules"; Script = "res://tests/sk/test_sk_magic_binding_rules.gd" },
+    @{ Name = "test_sk_magic_binding_balance"; Script = "res://tests/sk/test_sk_magic_binding_balance.gd" },
+    @{ Name = "test_sk_magic_binding"; Script = "res://tests/sk/test_sk_magic_binding.gd" },
     # Cloud SK magic: a theme that brings its own magic words brings all of them.
     @{ Name = "test_sk_magic_words"; Script = "res://tests/sk/test_sk_magic_words.gd" },
     # Soak, then shock, in the matter simulation (no special case in the code).
@@ -875,6 +905,7 @@ $godotSuites = @(
     @{ Name = "test_town_blessing"; Script = "res://world/townlife/tests/test_town_blessing.gd" },
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
+    @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
     @{ Name = "test_town_election"; Script = "res://world/townlife/tests/test_town_election.gd" },
     @{ Name = "test_town_election_session"; Script = "res://world/townlife/tests/test_town_election_session.gd" },
@@ -934,6 +965,10 @@ $godotSuites = @(
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).
     @{ Name = "test_sk_bodies"; Script = "res://tests/sk/test_sk_bodies.gd" },
+    @{ Name = "test_sk_old_rites"; Script = "res://tests/sk/test_sk_old_rites.gd" },
+    @{ Name = "test_sk_old_rites_live"; Script = "res://tests/sk/test_sk_old_rites_live.gd" },
+    @{ Name = "test_sk_old_rites_all"; Script = "res://tests/sk/test_sk_old_rites_all.gd" },
+    @{ Name = "test_sk_old_rites_country"; Script = "res://tests/sk/test_sk_old_rites_country.gd" },
     @{ Name = "test_w_bodies"; Script = "res://world/pois/bodies/w/tests/test_w_bodies.gd" },
     @{ Name = "test_w_bridges"; Script = "res://world/pois/bodies/w/tests/test_w_bridges.gd" },
     @{ Name = "test_place_bodies_walk"; Script = "res://tests/wild/test_place_bodies_walk.gd" },
@@ -944,6 +979,7 @@ $godotSuites = @(
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
     @{ Name = "test_place_signs"; Script = "res://tests/wild/test_place_signs.gd" },
+    @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
@@ -973,7 +1009,7 @@ $godotSuites = @(
     @{ Name = "test_place_troubles"; Script = "res://tests/wild/test_place_troubles.gd" },
     # Cloud Y: the towns down the road have their own people, trade and trouble (New Journey by keys, two towns, F5/F9).
     @{ Name = "test_onward_villages"; Script = "res://tests/wild/test_onward_villages.gd" },
-    # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 9 planted faults (seconds).
+    # Cloud MQ: the great lines are sound (8-12 stages, 3+ endings, all reachable), with 10 planted faults (seconds).
     @{ Name = "test_story_fight_fall"; Script = "res://tests/stories/test_story_fight_fall.gd" },
     @{ Name = "test_story_lines"; Script = "res://tests/stories/test_story_lines.gd" },
     # Cloud MQ: every ending of the great lines has a way by choices or is the world's own (seconds; one played by keys with line= end=).
@@ -1001,6 +1037,8 @@ $godotSuites = @(
     @{ Name = "test_story_marks"; Script = "res://tests/stories/test_story_marks.gd" },
     # Cloud MQ: the meeting at the standing stones, twenty metres from the wolves' den: the pack leaves him alone till it is held (planted: it does not; about 3 min).
     @{ Name = "test_story_den"; Script = "res://tests/stories/test_story_den.gd" },
+    # Cloud MQ: the matters of the hamlets by the book: seven trades, five seeds, every end, 9 planted faults (about 4 min).
+    @{ Name = "test_hamlet_book"; Script = "res://tests/hamlets/test_hamlet_book.gd" },
     # Cloud MQ: a theme's words for the lines (data/themes/<theme>/stories): real keys, valid placeholders, full coverage, no fantasy words, 6 planted faults (seconds).
     @{ Name = "test_story_theme_words"; Script = "res://tests/stories/test_story_theme_words.gd" },
     # Cloud MQ, "the world draws him in": the rules of the town's quarrels (about 5 s), then in the walked valley: overheard, joined, saved, ended, a
@@ -1053,6 +1091,12 @@ $godotSuites = @(
     @{ Name = "test_wayside_journey"; Script = "res://tests/wayside/test_wayside_journey.gd" },
     # Cloud U parts 4/5: the teller table, rumour regulation and decay, the map's fog, danger, filters and save (pure, seconds).
     @{ Name = "test_rumours_model"; Script = "res://tests/rumours/test_rumours_model.gd" },
+    @{ Name = "test_map_country"; Script = "res://tests/ui/test_map_country.gd" },
+    @{ Name = "test_map_place_signs"; Script = "res://tests/ui/test_place_signs.gd" },
+    @{ Name = "test_map_old_save"; Script = "res://tests/ui/test_map_old_save.gd" },
+    @{ Name = "test_pages_ahead"; Script = "res://tests/ui/test_pages_ahead.gd" },
+    @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },
+    @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).
     @{ Name = "test_rumours_journey"; Script = "res://tests/rumours/test_rumours_journey.gd" },
     # Cloud U: the valley's map on a market stall's card: one price, the same knowledge, once a slot (about 4 min).
@@ -1078,6 +1122,8 @@ $godotSuites = @(
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
+    @{ Name = "test_free_goal"; Script = "res://tests/z/test_free_goal.gd" },
+    @{ Name = "test_goal_plate"; Script = "res://ui/tests/test_goal_plate.gd" },
     @{ Name = "test_quest_where"; Script = "res://tests/ui/test_quest_where.gd" },
     @{ Name = "test_map_truth"; Script = "res://tests/ui/test_map_truth.gd" },
     @{ Name = "test_at_ease"; Script = "res://rig/tests/test_at_ease.gd" },
@@ -1231,6 +1277,9 @@ $godotSuites = @(
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
     @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
+    @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
+    @{ Name = "test_quarter_edge"; Script = "res://world/settlement/dress/tests/test_quarter_edge.gd" },
+    @{ Name = "test_quarter_edge_places"; Script = "res://world/settlement/dress/tests/test_quarter_edge_places.gd" },
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
@@ -1688,6 +1737,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
         @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
         @{ Name = "test_country_kept"; Script = "res://tests/saves/test_country_kept.gd" },
+        @{ Name = "test_country_settings"; Script = "res://tests/saves/test_country_settings.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
@@ -1708,6 +1758,7 @@ if ($Profile -eq "full") {
         # Cloud CT: three towns of three peoples, a day each: every house of a trade has its keeper, its words and one thing to do (long: --timeout 5400).
         @{ Name = "test_town_home_country"; Script = "res://tests/townlife/test_town_home_country.gd" },
         @{ Name = "test_town_every_house"; Script = "res://tests/townlife/test_town_every_house.gd" },
+        @{ Name = "test_town_near_places"; Script = "res://tests/townlife/test_town_near_places.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },
         # Cloud CT: two crisis matters lived over three days (unrest the Chronicle has by itself, a fire lit in it), and one whose crisis ends half way.
@@ -1715,6 +1766,10 @@ if ($Profile -eq "full") {
         @{ Name = "test_town_crisis_unrest"; Script = "res://tests/townlife/test_town_crisis_unrest.gd" },
         # Cloud Y (G128): the same unrest, found on walking into the town: opened once, told by the first townsman, lived to its end (~20 min).
         @{ Name = "test_place_troubles_journey"; Script = "res://tests/wild/test_place_troubles_journey.gd" },
+        # Cloud MQ (QA AUDIT_9): what sends a newcomer out: the road's last word, the board, the goal line, a small errand (about 15 min).
+        @{ Name = "test_hamlet_board"; Script = "res://tests/hamlets/test_hamlet_board.gd" },
+        # Cloud MQ: one hamlet's matter lived by keys from New Journey to a week after its end (about 20 min).
+        @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
         @{ Name = "test_quickload_lets_go"; Script = "res://tests/townlife/test_quickload_lets_go.gd" },

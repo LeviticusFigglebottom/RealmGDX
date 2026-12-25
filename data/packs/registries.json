@@ -3230,6 +3230,11 @@
    "collections": []
   },
   {
+   "id": "world.place_ground",
+   "match": "world/place_ground.json",
+   "collections": []
+  },
+  {
    "id": "ai.animal_voices",
    "match": "ai/animal_voices.json",
    "collections": [
@@ -3961,6 +3966,20 @@
    "collections": []
   },
   {
+   "id": "surfacing.old_rites",
+   "match": "surfacing/old_rites.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": [
+      "said",
+      "rites"
+     ]
+    }
+    ]
+   },
+   {
    "id": "themes.chronicle.chroniclers",
    "match": "themes/*/chronicle/chroniclers.json",
    "collections": [
@@ -4867,6 +4886,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.board",
+   "match": "themes/*/towns/board.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
    "collections": []
@@ -4897,13 +4921,28 @@
    "collections": []
   },
   {
+   "id": "magic.places",
+   "match": "magic/places.json",
+   "collections": []
+  },
+  {
    "id": "magic.body_marks",
    "match": "magic/body_marks.json",
    "collections": []
   },
   {
+   "id": "themes.progression.sheet",
+   "match": "themes/*/progression/sheet.json",
+   "collections": []
+  },
+  {
    "id": "themes.magic.walked",
    "match": "themes/*/magic/walked.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.places",
+   "match": "themes/*/magic/places.json",
    "collections": []
   },
   {
@@ -4915,6 +4954,38 @@
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []
+  },
+  {
+   "id": "progression.skill_teachers",
+   "match": "progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "lessons",
+     "kind": "list",
+     "key": "skill",
+     "required": [
+      "skill",
+      "who",
+      "price_cp",
+      "minutes",
+      "xp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.skill_teachers",
+   "match": "themes/*/progression/skill_teachers.json",
+   "collections": [
+    {
+     "path": "skills",
+     "kind": "map",
+     "required": [
+      "ask",
+      "says"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.realm.service_words",

@@ -104,7 +104,16 @@ func rint(lo: int, hi: int) -> int:
 	return clampi(lo + int(floor(r01() * float(hi - lo + 1))), lo, hi)
 
 
+## What a recipe asked for and no palette has. It turns into plain stone, and until 25 December nobody was told (a cave of ice stood in
+## grey stone with every test green): tests ask for none (PB17).
+var lost := {}
+
+
 func g(role: String) -> StringName:
+	if not roles.has(role):
+		lost[role] = "no such role"
+	elif not pal.groups.has(roles[role]):
+		lost[role] = "no shades of %s" % roles[role]
 	return roles.get(role, &"stone")
 
 

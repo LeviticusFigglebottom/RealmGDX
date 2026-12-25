@@ -24,6 +24,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
+	OS.set_environment("REALM_REGION", "0")      # the carters' own case: a town with no way out (new journeys have the country open)
 	_go.call_deferred()
 
 

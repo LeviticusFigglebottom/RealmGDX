@@ -1251,6 +1251,6 @@ func _on_line_finished(p_slot: int, how: String) -> void:
 		return
 	_offer_stable(false)
 	_yard_arms(false)
-	_toast(_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))))
+	_toast((_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))) + " " + ValleyHamlets.way_out(host)).strip_edges())      # cloud MQ: and somewhere to go
 	_beat_sig = ""
 	_sync_card()

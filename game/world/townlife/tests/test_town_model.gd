@@ -228,6 +228,7 @@ func _run() -> void:
 		i_b += 1
 	(dk["buildings"] as Array).append({"id": "g", "type": "gibbet", "pos": Vector3(500, 0, 0), "district": "", "role": "work"})
 	var dkb := TownModel.plan_town(seed, dk)
+	var cap_v := int(((TownCatalog.top()["tiers"] as Dictionary)["kinds_max"] as Array)[TownCatalog.tier_index("village")])     # 8, and 11 since batch 9's duties
 	var at: Dictionary = {}
 	var names_d: Dictionary = {}
 	var bids_d: Dictionary = {}
@@ -237,10 +238,10 @@ func _run() -> void:
 		bids_d[String(b_d["bid"])] = true
 	var dark: Array = (dk["buildings"] as Array).filter(func(b_x: Dictionary) -> bool: return not at.has(String(b_x["id"]))).map(func(b_x: Dictionary) -> String: return String(b_x["type"]))
 	var temples := dkb.filter(func(b_x: Dictionary) -> bool: return String(b_x["kind"]) == "temple").size()
-	_gate("TM21", dark == ["gibbet"] and temples == 3 and names_d.size() == dkb.size() and bids_d.size() == dkb.size() and dkb.size() > 8,
-		"a village of 16 workhouses keeps them all (its cap is 8), three temples as three; only the gibbet has no keeper", "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
+	_gate("TM21", dark == ["gibbet"] and temples == 3 and names_d.size() == dkb.size() and bids_d.size() == dkb.size() and dkb.size() > cap_v,
+		"a village of 16 workhouses keeps them all (its cap is %d), three temples as three; only the gibbet has no keeper" % cap_v, "dark %s, temples %d, %d businesses, %d names" % [str(dark), temples, dkb.size(), names_d.size()])
 	dk["own_people"] = false
-	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= 8, "planted: without the rule the same village stops at its cap")
+	_gate("TM21p", TownModel.plan_town(seed, dk).size() <= cap_v, "planted: without the rule the same village stops at its cap", "%d" % TownModel.plan_town(seed, dk).size())
 	# ---- a trade that lives only in its own house takes no place from one that needs a shop front (the bathhouse, the arena)
 	var fc := {"sid": "fc", "entity": 5, "name": "Fullcity", "tier": "city", "wealth": 2, "culture": "", "family": "", "trades": ["grain", "timber"], "facts": {},
 		"own_people": true, "buildings": []}

@@ -222,14 +222,7 @@ func _place_all(landmarks: Dictionary) -> void:
 	if streamed:
 		# The country: the open pages, and no grazing on the outlying hamlets' pads (Belorgard's town is kept out above).
 		_area = world.get(&"world_bounds") as Rect2
-		var hp: Variant = world.get(&"hamlet_places")
-		for h_v: Variant in (hp as Array if hp is Array else []):
-			var h := h_v as Dictionary
-			var c: Vector2 = h["pos"]
-			if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
-				var ring := town_ring(_settlement_rec(c), c, float(h["radius_m"]), pl.get("settlements", {}) as Dictionary)
-				ring["id"] = int(h.get("idx", -1))
-				towns.append(ring)
+		towns.append_array(country_rings(world, pl))
 		var tw: Variant = (pl.get("settlements", {}) as Dictionary).get("twilight_h")
 		if tw is Array and not (tw as Array).is_empty():
 			_twilight = tw
@@ -241,7 +234,21 @@ func _place_all(landmarks: Dictionary) -> void:
 
 
 ## The settlement record the region planned at `c` ({} when it has none).
-func _settlement_rec(c: Vector2) -> Dictionary:
+## The outlying settlements' rings (`town_ring`): what lives in the wild keeps out of them.
+static func country_rings(p_world: Object, placement: Dictionary) -> Array:
+	var out: Array = []
+	var hp: Variant = p_world.get(&"hamlet_places")
+	for h_v: Variant in (hp as Array if hp is Array else []):
+		var h := h_v as Dictionary
+		var c: Vector2 = h["pos"]
+		if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
+			var ring := town_ring(_settlement_rec(p_world, c), c, float(h["radius_m"]), placement.get("settlements", {}) as Dictionary)
+			ring["id"] = int(h.get("idx", -1))
+			out.append(ring)
+	return out
+
+
+static func _settlement_rec(world: Object, c: Vector2) -> Dictionary:
 	var rg: Variant = world.get(&"region") if world != null else null
 	var ds: Variant = (rg as Object).get(&"design") if rg is Object else null
 	if not (ds is Object) or not (&"settlement_recs" in (ds as Object)):

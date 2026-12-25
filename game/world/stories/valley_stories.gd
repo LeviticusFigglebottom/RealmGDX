@@ -13,6 +13,7 @@ extends RefCounted
 ##
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the lines' lasting marks are StoryEngine's shared state.
 
+const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const NAME := "stories"
 const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
@@ -87,7 +88,12 @@ static func snapshot(session: Object) -> Dictionary:
 			roll.advance(ValleyVillains.snapshot(session))
 		if roll.live_of("monopolist") != "":
 			master = int((roll.villains[roll.live_of("monopolist")] as Dictionary)["person"])
-	return {"guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var lost := {}                       # whom a notice calls missing: not cast, and asks for nobody
+	var qd: Object = session.get(&"quest_director")
+	for q: Dictionary in (qd.call(&"get_quests_by_state", "active") if qd != null else []):
+		if String(q.get("situation_kind", "")) == "missing_person" and q.get("subject_ids") is Array and not (q["subject_ids"] as Array).is_empty():
+			lost[int(q["subject_ids"][0])] = true
+	return {"missing": lost, "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -296,6 +302,10 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		point = ValleyPleas.goal_point(lv, goal)     # the goal line names somebody a notice is about
 	if point == Vector3.INF and goal == UiPanelModel.shared_strings().tr_key("hud.goal.free"):
 		point = lead_point
+	elif point == Vector3.INF and goal != "":
+		var idle := FreeGoal.read(lv)
+		if String(idle["words"]).begins_with(goal):
+			point = idle["at"]           # INF when nothing is known of a place: no mark
 	if hud is Object and is_instance_valid(hud) and "goal_point" in (hud as Object):
 		(hud as Object).set(&"goal_point", point)
 
@@ -1016,7 +1026,10 @@ func _apply_one(lv: Node, ef: Dictionary) -> bool:
 				return false
 			var out: Dictionary = desk.call(&"issue", slot, String(ef.get("act", "start")))
 			return bool(out.get("ok", false))
-		"fight", "item":
+		"item":      # something to learn from, as pay (cloud SK): {do: item, thing: an id of data/magic/walked.json}
+			var craft := ValleyMagicLife.craft(lv)
+			return craft != null and craft.give_thing(slot, String(ef.get("thing", ""))) != 0
+		"fight":
 			return false
 	return false
 

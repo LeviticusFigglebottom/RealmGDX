@@ -38,6 +38,8 @@ var effect_keys: Dictionary = {}           # key -> {op: add|mul, min, max, cons
 var words: Dictionary = {}                 # theme words: {attributes, skills, perks, lines}
 var rate_mult := 1.0                       # setting: how fast skills rise (progression.skill_speed)
 var cap_mult := 1.0                        # setting: how far the learning limit reaches (progression.limit_scale)
+var pace_mult := 1.0                       # setting: how far apart the perk tiers stand (player.perk_pace; 2 = twice as far)
+var skill_mult: Dictionary = {}            # skill id -> times its rate (magic.learning_speed on the two skills of magic)
 var loaded := false
 var load_error := ""
 
@@ -153,10 +155,11 @@ func _load_words(theme_words: Variant) -> Dictionary:
 	return out
 
 
-## Settings: {skill_speed (0.25..4), limit_scale (0.5..1.5)}.
+## Settings: {skill_speed (0.25..4: player.skill_rate), limit_scale (0.5..1.5), perk_pace (0.5..2: player.perk_pace)}.
 func configure(opts: Dictionary) -> void:
 	rate_mult = clampf(float(opts.get("skill_speed", rate_mult)), 0.25, 4.0)
 	cap_mult = clampf(float(opts.get("limit_scale", cap_mult)), 0.5, 1.5)
+	pace_mult = clampf(float(opts.get("perk_pace", pace_mult)), 0.5, 2.0)
 
 
 func _r(path: String, fallback: Variant) -> Variant:
@@ -168,8 +171,9 @@ func _r(path: String, fallback: Variant) -> Variant:
 	return cur
 
 
+## Levels between two perk tiers, under the journey's perk pace. A choice already made stays made when it changes.
 func tier_step() -> int:
-	return int(_r("tier_step", 25))
+	return maxi(1, int(round(float(_r("tier_step", 25)) * pace_mult)))
 
 
 func tier_count() -> int:
@@ -272,6 +276,7 @@ func seed_slot(slot: int, opts: Dictionary) -> void:
 # ------------------------------------------------------------------ what changed and why (bounded, saved)
 
 const LOG_MAX := 16
+const TAUGHT_MAX := 32        # names kept of a day's teachers, whatever a save says
 
 
 ## Appends {kind, skill, value, why} to the slot's recent changes (newest last, at most LOG_MAX).
@@ -348,7 +353,7 @@ func rate(slot: int, skill_id: String) -> float:
 		base *= float(_r("rate.novice_mult", 1.0))
 	var band := float(_r("rate.taper_band", 10))
 	var taper := clampf(float(room) / band, float(_r("rate.taper_floor", 0.1)), 1.0) if band > 0.0 else 1.0
-	return base * taper * rate_mult
+	return base * taper * rate_mult * float(skill_mult.get(skill_id, 1.0))
 
 
 # ------------------------------------------------------------------ learning by doing
@@ -717,6 +722,12 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	for b_v: Variant in (dd.get("read", []) if dd.get("read") is Array else []):
 		rd.append(String(b_v))
 	st["read"] = rd
+	var tg: Variant = dd.get("taught")       # only once a teacher was paid: older saves keep their bytes
+	if tg is Dictionary and (tg as Dictionary).get("by") is Array:
+		var by: Array = []
+		for k_v: Variant in (tg["by"] as Array).slice(0, TAUGHT_MAX):
+			by.append(String(k_v))
+		st["taught"] = {"day": int((tg as Dictionary).get("day", 0)), "by": by}
 	var pr := {}
 	for k: Variant in (dd.get("practice", {}) if dd.get("practice") is Dictionary else {}):
 		pr[String(k)] = float(dd["practice"][k])
@@ -806,22 +817,60 @@ func lesson(slot: int, skill_id: String, teacher_level: int, raw_xp: float) -> D
 	return res
 
 
-## Reads a book once (data `rules.books`: {id: {skill, xp, attr, min}}); needs the attribute at `min`.
-## {ok, reason, gained, level}; reason "unknown" | "read_before" | "too_hard".
-func read_book(slot: int, book_id: String) -> Dictionary:
-	var bk: Dictionary = (_r("books", {}) as Dictionary).get(book_id, {})
-	if bk.is_empty() or not _slots.has(slot):
+## What such a lesson would do, without giving it: {gained, level}. gained 0: nothing more to learn of them now.
+func lesson_would(slot: int, skill_id: String, teacher_level: int, raw_xp: float) -> Dictionary:
+	var have := xp(slot, skill_id)
+	if not _slots.has(slot) or not skills.has(skill_id) or level(slot, skill_id) >= teacher_level:
+		return {"gained": 0.0, "level": level(slot, skill_id)}
+	var cap := maxf(have, float(total_xp_for(mini(teacher_level, limit(slot, skill_id)))))
+	var to := minf(have + raw_xp * rate(slot, skill_id), cap)
+	return {"gained": to - have, "level": level_for_xp(to)}
+
+
+## Who has given this slot a lesson on `day` (the caller's own count of days). Only the last day is kept.
+func taught_on(slot: int, day: int) -> Array:
+	var t: Dictionary = state(slot).get("taught", {})
+	return t["by"] if not t.is_empty() and int(t["day"]) == day else []
+
+
+func note_taught(slot: int, day: int, who: String) -> void:
+	if not _slots.has(slot):
+		return
+	var by := taught_on(slot, day).duplicate()
+	if not by.has(who):
+		by.append(who)
+	_slots[slot]["taught"] = {"day": day, "by": by}
+
+
+## Whether `slot` would get anything of a book now (data `rules.books`: {id: {skill, xp, attr, min, minutes}}):
+## {ok, reason, skill, attr, min, minutes}; reason "" | "unknown" | "read_before" | "too_hard" | "at_limit".
+func check_book(slot: int, book_id: String) -> Dictionary:
+	var bk_v: Variant = (_r("books", {}) as Dictionary).get(book_id)
+	if not (bk_v is Dictionary) or not _slots.has(slot):
 		return {"ok": false, "reason": "unknown"}
-	var read: Array = _slots[slot].get("read", [])
-	if read.has(book_id):
-		return {"ok": false, "reason": "read_before"}
+	var bk: Dictionary = bk_v
 	var a := String(bk.get("attr", "lore"))
-	if attr(slot, a) < int(bk.get("min", 1)):
-		return {"ok": false, "reason": "too_hard", "attr": a, "min": int(bk.get("min", 1))}
+	var out := {"ok": false, "reason": "", "skill": String(bk["skill"]), "attr": a, "min": int(bk.get("min", 1)), "minutes": int(bk.get("minutes", 0))}
+	if (_slots[slot].get("read", []) as Array).has(book_id):
+		out["reason"] = "read_before"
+	elif attr(slot, a) < int(out["min"]):
+		out["reason"] = "too_hard"
+	elif rate(slot, String(bk["skill"])) <= 0.0:      # nothing would stay with him: the one reading is not spent
+		out["reason"] = "at_limit"
+	else:
+		out["ok"] = true
+	return out
+
+
+## Reads a book, once: needs the attribute at `min`. {ok, reason, gained, level}; reasons as check_book's.
+func read_book(slot: int, book_id: String) -> Dictionary:
+	var c := check_book(slot, book_id)
+	if not bool(c["ok"]):
+		return c
+	var read: Array = _slots[slot].get("read", [])
 	read.append(book_id)
 	_slots[slot]["read"] = read
-	var res := practise(slot, String(bk["skill"]), float(bk.get("xp", 0)), "book")
-	return res
+	return practise(slot, String(c["skill"]), float(((_r("books", {}) as Dictionary)[book_id] as Dictionary).get("xp", 0)), "book")
 
 
 ## Learning from a rival: practice against someone better teaches more, against someone worse less (0.5..2).

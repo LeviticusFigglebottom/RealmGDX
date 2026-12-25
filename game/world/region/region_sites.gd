@@ -146,10 +146,32 @@ static func plan(design: RegionDesign) -> void:
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
+	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
+	# A journey keeps the ones it has found; the first country had none that needed ground.
+	if design.kept_places is Array:
+		lay_places(design, WildCountry.with_ground(design.kept_places))
+	elif design.country_rev >= RegionSwitch.GROUNDED:
+		lay_places(design, WildCountry.design_rows(design, design.place_why))
 	design.index_site_pads()
+	design.grounds()                                   # made here once: the blocks' workers only read it
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+
+
+## Gives the rows of wild places their ground: their pads, and a site for a body made of craft. Before the first block is built.
+static func lay_places(design: RegionDesign, rows: Array) -> void:
+	design.places.append_array(rows)
+	for row: Dictionary in rows:
+		var gr: Dictionary = row.get("ground", {})
+		if gr.is_empty():
+			continue
+		design.site_pads.append_array(gr["pads"])
+		for sg: Dictionary in row.get("grounds", []):  # a camp's other seasons
+			if String(sg["id"]) != String(gr["id"]):
+				design.site_pads.append_array(sg["pads"])
+		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
+			design.sites.append(gr)
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
@@ -624,6 +646,7 @@ static func digest(design: RegionDesign) -> String:
 	var c := HashingContext.new()
 	c.start(HashingContext.HASH_SHA256)
 	c.update(var_to_bytes(design.sites))
+	c.update(var_to_bytes(design.places))
 	c.update(design.site_pads.to_byte_array())
 	return c.finish().hex_encode().substr(0, 16)
 
@@ -1840,7 +1863,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
 		if is_instance_valid(batch):
-			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
+			batch.add_arrays(craft.boundary_piece("rail_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
 

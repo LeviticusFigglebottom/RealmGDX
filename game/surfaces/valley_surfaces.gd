@@ -497,6 +497,11 @@ func sell_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
 	return _bid(player_slot, good, mult_bp, mult_bp, 0)
 
 
+## What a stall whose board stands at `mult_bp` for `good` would ask of `player_slot` for the first (sell_price_at's other side).
+func buy_price_at(player_slot: int, good: StringName, mult_bp: int) -> int:
+	return _ask(player_slot, good, mult_bp, mult_bp, 0)
+
+
 ## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
 func market_of(market_id: StringName = &"") -> Dictionary:
 	if market_id == &"":

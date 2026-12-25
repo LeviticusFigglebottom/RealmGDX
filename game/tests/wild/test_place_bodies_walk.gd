@@ -6,9 +6,10 @@ extends SceneTree
 ##   PW3  by the hooks `way` in to `inside`, up its stairs, and out again the same way
 ##   PW4  a man is not held by what is round it: from 3 m off its left side, he gets to its right side going round behind it
 ##   PW7  the same way in when everything a card offers there has been done and has left its mark
+##   PW8  where the land falls away, off the laid way of W's kinds to both sides and up again
 ##   PW6  where the land falls away under it, to the front and to the side: from below, up to its spot and to each act's thing
 ##   PW5  planted: a wall across the way in is told
-## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w seeds=8 first=3 say=1]
+## Run: godot --headless --fixed-fps 60 --path game --script res://tests/wild/test_place_bodies_walk.gd [-- kinds=windmill lane=w seeds=8 first=3 toll=1 say=1]
 
 var checks := 0
 var fails := 0
@@ -58,7 +59,11 @@ func _run() -> void:
 			await _one(kind, 11 + i * 101)
 			if i == 0 and String(PoiBody.row(kind).get("lay", "level")) == "level" and String(PoiBody.row(kind).get("ground", "level")) not in PoiBody.CROSSINGS:
 				await _hang(kind)
+		if String(PoiBody.row(kind)["lane"]) == "w" and (kind != "toll_bridge" or a.has("toll")):      # those with a laid way (WDraw.way); the toll bridge's is the people lane's
+			for i in 3:
+				await _off_the_way(kind, 11 + i * 101)
 	await _plant()
+	await _plant_island()
 	print("test_place_bodies_walk: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
 
@@ -223,6 +228,54 @@ func _when_done(kind: String, seed_v: int, tag: String) -> void:
 	await physics_frame
 
 
+## PW8 (the people lane's find at the toll bridge): where the land falls away, whoever stands on the trodden way before a place can step
+## off it to either side and up again: no island. A wall or a wagon may stand at one spot of it, not along all of it.
+func _off_the_way(kind: String, seed_v: int) -> void:
+	var half := PoiBody.half_of(kind)
+	var hs := PackedFloat32Array()
+	for j in 5:
+		for i in 5:
+			hs.append(_steep((float(i) * 0.5 - 1.0) * half.x, (float(j) * 0.5 - 1.0) * half.y))
+	var y := PoiBody.floor_of(hs)
+	var u: Dictionary = await _stand(kind, seed_v, {"relief": PoiBody.relief(kind, Vector2.ZERO, 0.0, y, _steep)})
+	(u["node"] as Node3D).position.y = y + PoiBodyStand.LIFT_M
+	var n := Vector3(0.08, 1.0, 0.16).normalized()
+	var was := ground.global_transform
+	ground.global_transform = Transform3D(Basis(Vector3(1.0, -0.08, 0.0).normalized(), n, Vector3(1.0, -0.08, 0.0).normalized().cross(n)), Vector3.ZERO)
+	var sp := PoiBody.spot_of(kind)
+	var shut := await _sides(sp.x, sp.y, half.y, y)
+	_gate("PW8 %s %d" % [kind, seed_v], shut.is_empty(), "off its way to both sides and up again, where the land falls away", ", ".join(shut))
+	ground.global_transform = was
+	(u["node"] as Node).queue_free()
+	await physics_frame
+
+
+## From the middle line x between z0 and z1 to both sides and back: what does not go ([] when all does).
+func _sides(x: float, z0: float, z1: float, y: float) -> Array[String]:
+	var shut: Array[String] = []
+	for side: float in [-1.0, 1.0]:
+		var off := false
+		var back := false
+		for f: float in [0.35, 0.6, 0.85, 1.05]:
+			var z := lerpf(z0, z1, f)
+			await _put(Vector3(x, y + 0.4, z))
+			await _go(Vector3(x + side * 4.5, 0.0, z), 0.5, 6.0)
+			if absf(A.global_position.x - x) < 3.4:
+				continue
+			off = true
+			back = back or await _go(Vector3(x, 0.0, z), 0.6, 6.0) <= 0.6
+			if back:
+				break
+		if not (off and back):
+			shut.append("%s: off %s, back %s" % ["left" if side < 0.0 else "right", off, back])
+	return shut
+
+
+## As steep as a place may lie (PoiBody.site: FALL_M, OPEN_FALL_M): 16 in 100 to the front, 8 to the side.
+static func _steep(x: float, z: float) -> float:
+	return -0.16 * z - 0.08 * x
+
+
 ## Land that falls 9 in 100 to the front and 5 to the side.
 static func _land(x: float, z: float) -> float:
 	return -0.09 * z - 0.05 * x
@@ -273,3 +326,19 @@ func _plant() -> void:
 	_gate("PW5", left > 1.0, "planted: a wall across the way in is told", "%.1f m short" % left)
 	wall.queue_free()
 	(u["node"] as Node).queue_free()
+
+
+## PW8's fault: a slab a man's chest over the land, as the toll bridge's way was: he comes down and not up again.
+func _plant_island() -> void:
+	var isle := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(2.5, 0.3, 8.0)
+	cs.shape = bx
+	isle.add_child(cs)
+	root.add_child(isle)
+	isle.position = Vector3(0.0, 0.95, 4.0)
+	await physics_frame
+	var shut := await _sides(0.0, 1.0, 7.0, 1.1)
+	_gate("PW8", shut.size() == 2, "planted: a way that is an island is told", ", ".join(shut))
+	isle.queue_free()

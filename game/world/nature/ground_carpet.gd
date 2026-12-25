@@ -294,6 +294,7 @@ static func year_of(season: int, t: float) -> Vector2:
 
 
 func _want(focus: Array[Vector3]) -> void:
+	_new_ground()
 	var todo: Array = []                            # [distance, ring, cell]
 	var ri := -1
 	for ring: String in RINGS:
@@ -321,7 +322,7 @@ func _want(focus: Array[Vector3]) -> void:
 					if i * i + j * j > (n + 1) * (n + 1):
 						continue
 					var c3 := c0 + Vector2i(i, j)
-					if have.has(c3) or seen.has(c3) or _busy.has(Vector3i(c3.x, ri, c3.y)):
+					if (have.has(c3) and not _again.has(Vector3i(c3.x, ri, c3.y))) or seen.has(c3) or _busy.has(Vector3i(c3.x, ri, c3.y)):
 						continue
 					var d := Vector2(f2.x - (float(c3.x) + 0.5) * CELL, f2.z - (float(c3.y) + 0.5) * CELL).length()
 					if d < reach:
@@ -356,11 +357,28 @@ func _want(focus: Array[Vector3]) -> void:
 				continue
 			list.append([e[1], c4, fld, home])
 			_busy[Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y)] = true
+			_again.erase(Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y))
 		if list.is_empty():
 			continue
 		var out: Array = []
 		_grass_to = overworld.get_meta(&"grass_to", {})          # here: a node's meta is not to be had on a worker (its grass came up nowhere)
 		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
+
+
+var _again := {}                              # (cell x, ring, cell z): on show, and to be grown anew, for the ground there is another now
+
+## Where a place's own ground (OwnGround) came or went the plants are grown anew; the old ones stand till then.
+func _new_ground() -> void:
+	if OwnGround.moved.is_empty():
+		return
+	for r: Rect2 in OwnGround.take_moved():
+		var ri := -1
+		for ring: String in RINGS:
+			ri += 1
+			for j in range(floori(r.position.y / CELL), floori(r.end.y / CELL) + 1):
+				for i in range(floori(r.position.x / CELL), floori(r.end.x / CELL) + 1):
+					if (_cells[ring] as Dictionary).has(Vector2i(i, j)) or _busy.has(Vector3i(i, ri, j)):
+						_again[Vector3i(i, ri, j)] = true
 
 
 var _bare := {}                               # lane DG: Vector2i (0.25 m column) -> true where the ground was dug: nothing stands there
@@ -754,7 +772,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
 	elif is_instance_valid(region):
-		var ko: Array = RegionSites.keep_outs(region.design.sites, rect)
+		var ko: Array = RegionSites.keep_outs(region.design.grounds(), rect)
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
@@ -772,6 +790,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		if let.has(kc) and near.grow(kg.z + RISE_M).has_point(Vector2(kg.x, kg.y)):
 			let_near.append(kg)
 	var bare: Array = region.places.bare(rect) if not home and is_instance_valid(region) and is_instance_valid(region.places) else []
+	var own := OwnGround.near(rect)                    # the smooth ground of a place: the grass comes up on it as beside it
 	var s := seed_val
 	var step := {"near": 0.36, "mid": 0.72, "far": 0.80}[ring] as float / sqrt(clampf(k, 0.12, 2.4))
 	var n := int(ceil(CELL / step))
@@ -842,6 +861,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var z := oz + (float(j) + 0.08 + 0.84 * NatureDesign.h2(gi, gj, sal + 1)) * step
 			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
 			var mat := mb >> 2
+			var skin := OwnGround.GONE
+			for og: OwnGround in own:
+				if og.world_held(x, z):
+					mb = -1
+					break
+				var oy := og.world_y(x, z)
+				if oy > skin:
+					skin = oy
+					mat = og.world_mat(x, z)
+					mb = mat * 4 + 1
+			if mb < 0:                                          # the body itself stands there
+				continue
 			var road := fld.road_edge_at(x, z)
 			# (Turf laid over a road's bed, as beside the stone bridge, bears grass like any other.)
 			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid") and not (road < -0.3 and (mat == F.Mat.LUSH or mat == F.Mat.MEADOW or mat == F.Mat.DRY)):
@@ -850,7 +881,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var hab := habitat(mat, river)
 			if hab == "":
 				continue
-			if home and fld.height_at(x, z) < fld.water_level + 0.04:
+			if home and maxf(fld.height_at(x, z), skin) < fld.water_level + 0.04:
 				continue
 			var sub: Array = subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)]
 			if float(sub[8]) < 1.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 9) > float(sub[8]):
@@ -968,10 +999,17 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			for kc2: Vector3 in circles:
 				if ok and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
-			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
+			if skin > OwnGround.GONE:                          # (no trunk stands there, but grass does, kept short: _shorter)
+				ok = true
+			if not ok or (skin <= OwnGround.GONE and not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
 			# The foot stands on the lowest ground under it; over a real step the plant keeps back and small.
 			var hr := fld.surface_range(x, z, 0.14, 0.14)
+			if skin > OwnGround.GONE:
+				if skin > hr.x:
+					hr = Vector2(skin, skin)
+				if kind not in ["grass", "tall", "grass_far", "tall_far"] and ring == "mid" and roll > 0.4:
+					continue                                    # trodden ground bears fewer flowers
 			if hr.y - hr.x > 0.3:
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
 				if ring == "mid" and hr.y - hr.x > 0.2:

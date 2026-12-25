@@ -262,6 +262,8 @@ static func grant_into(led: ItemLedger, slot: int, p: Array, ctx: Dictionary) ->
 	var gear := PlayerGear.new(led, slot)
 	var ids: Array[int] = []
 	var weapons := 0
+	for sp: Variant in ctx.get("spells", []):      # first, on the cells the keys' words name: his bread takes what is left
+		gear.quick_spell(String(sp))
 	for i in p.size():
 		var e: Dictionary = p[i]
 		var o: Dictionary = e["opts"]
@@ -294,6 +296,4 @@ static func grant_into(led: ItemLedger, slot: int, p: Array, ctx: Dictionary) ->
 			var q := GearMaker.make(led.data, ItemSources.shots_for(String(e["base"])), c)
 			if q != null:
 				ids.append(int(led.add_item(slot, q)["item_id"]))
-	for sp: Variant in ctx.get("spells", []):
-		gear.quick_spell(String(sp))
 	return {"ok": true, "items": ids, "weapons": weapons}

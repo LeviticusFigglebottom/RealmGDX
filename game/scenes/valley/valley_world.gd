@@ -349,11 +349,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		if session != null:
-			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -362,6 +366,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
@@ -738,7 +744,7 @@ func ground_y_at(x: float, z: float) -> float:
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
-	return natural_y_at(x, z)
+	return maxf(natural_y_at(x, z), OwnGround.y_at(x, z))      # (the smooth ground a place has of its own)
 
 
 ## `ground_y_at` as the world was made, whatever has been dug since.
@@ -815,6 +821,12 @@ func height_range_at(x: float, z: float, hx: float, hz: float) -> Vector2:
 ## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: a site's pad
 ## material on its pad, gravel under water, dirt on a road bed, meadow elsewhere.
 func ground_mat_at(x: float, z: float) -> int:
+	var own := OwnGround.mat_at(x, z)      # a place's own ground
+	return own if own >= 0 else natural_mat_at(x, z)
+
+
+## `ground_mat_at` as the world was made, whatever stands there.
+func natural_mat_at(x: float, z: float) -> int:
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.mat_at(x, z)
@@ -1320,7 +1332,7 @@ func arrive(body: Node3D, world_p: Vector3, from_net := false) -> Dictionary:
 	h.body = mount if mount != null else body
 	h.rider = body if mount != null else null
 	h.want = p
-	h.at = Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
+	h.at = p if OwnGround.under_at(p) else Vector3(p.x, maxf(p.y, ground_y_at(p.x, p.z) + ARRIVAL_LIFT), p.z)
 	h.corrected = corrected
 	h.net = from_net
 	_holds[h.body.get_instance_id()] = h
@@ -1575,7 +1587,7 @@ func _tick_holds(dt: float) -> void:
 					if h.body is CharacterBody3D:
 						(h.body as CharacterBody3D).velocity = Vector3.ZERO
 				continue
-			var under := is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
+			var under := OwnGround.under_at(h.want) or is_instance_valid(earth) and h.want.y < gy and earth.dug_at(h.want)      # lane DG: into his own cellar, not onto its roof
 			_release(h, Vector3(h.want.x, h.want.y if under else maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), h.moved != &"")
 			continue
 		var work := region.ground_work(h.at)
@@ -1584,7 +1596,8 @@ func _tick_holds(dt: float) -> void:
 		if bool(work["failed"]) or h.still >= arrival_timeout_s:
 			_move_on(h, &"failed" if bool(work["failed"]) else &"stuck")
 		else:
-			h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
+			if not OwnGround.under_at(h.at):
+				h.at.y = maxf(h.at.y, gy + ARRIVAL_LIFT)   # the page's own cells may stand a little above the design
 			if h.rider == null:
 				h.body.global_position = h.at           # pinned (a plain body has had its own step; this undoes it)
 				if h.body is CharacterBody3D:
@@ -1624,6 +1637,7 @@ func _adopt_plan_roster() -> void:
 			d["culture"] = String(rec["culture"])
 		src.append(d)
 	session.valley_map.adopt_plan(src, session.chronicle, session.structure_states)
+	session.valley_map.ways_m = RoadWays.between(region.design.plan, float(ValleyRoadTravel.cfg("way").get("off_road", 1.4)))      # cloud W: a trip is as long as the ground is
 
 
 ## Which of the session's hamlets a world position is in or nearest to. In the country that is read off the position

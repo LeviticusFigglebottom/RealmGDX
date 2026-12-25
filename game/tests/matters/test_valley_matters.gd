@@ -351,7 +351,7 @@ func _run_two() -> void:
 	# VM13
 	LJ.stand(v, Vector3(6.0, 0.0, 9.0))                     # by the well side of the green, away from the square's places
 	vm._cool = 0.0
-	var near := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 150.0)
+	var near := await _until(func() -> bool: return String(vm.state()["phase"]) == "linger", 300.0)      # their lines wait for a gap in the street's talk
 	var state13 := str(vm.state()).left(300)
 	var at2: Array = vm.state()["spot"]
 	var off := Vector2(6.0, 9.0).distance_to((at2[0] + at2[1]) * 0.5) if at2.size() == 2 else -1.0

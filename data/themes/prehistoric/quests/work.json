@@ -283,7 +283,7 @@
    "accept": "I will see to that side",
    "taken": "\"Fire, or fish,\" says {keeper}. \"Wolves understand both. Only one of them makes them come back.\"",
    "need": {"good": "bone_poles", "count": 2},
-   "objective": "Cut two bundles at the birch stand for a fire by the path ({have} of {count}). Or leave two baskets of fish at the wood's edge.",
+   "objective": "Cut two bundles at the birch stand ({have} of {count}), or leave two baskets of fish at the wood's edge.",
    "ready": "Light a fire where the outcasts' fire was, by the path. Or leave two baskets of fish at the birch stand, where the wood begins.",
    "ends": [
     {
@@ -394,7 +394,7 @@
    "accept": "I will ask round, and say",
    "taken": "\"Three flints for new points, if it is yes,\" says {keeper}. \"If it is no, tell Ukko. He has his heart set on it, one way or the other.\"",
    "need": {"good": "flint", "count": 3},
-   "objective": "Bring Mara three flints for the hunters' points, and they go tonight ({have} of {count}). Or tell Ukko they stay.",
+   "objective": "Bring Mara three flints tonight ({have} of {count}), or tell Ukko that the hunters stay.",
    "ready": "Give the three flints to Mara, who is packing for the hunters. Or tell Ukko at the racks that they stay.",
    "ends": [
     {
@@ -467,7 +467,7 @@
    "ask": "\"There is not a bowl for everybody tonight,\" she says. She says it quite calmly. \"{Store}, and all these people. If the hunters eat, they can go out again. If the old ones eat, there will be old ones. I have said it every winter for eleven winters. This once I would like somebody else to say it.\"",
    "accept": "I will say it",
    "taken": "\"Say it out loud,\" says {keeper}. \"It is worse if you mumble.\"",
-   "objective": "Tell Mara that the hunters eat first. Or go to Kael at the totems and tell him that the old ones do. Or give Mara three bundles of your own meat.",
+   "objective": "Tell Mara the hunters eat first, or Kael the old ones do, or give Mara three bundles of meat.",
    "ends": [
     {
      "id": "hunters_eat",

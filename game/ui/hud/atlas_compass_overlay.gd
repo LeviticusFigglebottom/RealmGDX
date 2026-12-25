@@ -36,6 +36,10 @@ var active_text_scale: float = 0.88
 var active_viewport_h: int = 900
 var place_name: String = ""
 var selected_pin_type: String = "quest"
+## The drawn chart's own words, where there is a walked world: () -> {where: String, towns: Array[String], sea: bool}
+## (living_valley.gd). This sheet's squares know the wide land by its records only; of the ground underfoot the chart alone
+## may speak, so that the two never name different places.
+var chart_says := Callable()
 
 var _ui_built: bool = false
 var _active_theme: Theme = null
@@ -298,6 +302,13 @@ func _sheet_window(px: int, pz: int) -> Array:
 
 
 ## Names on the sheet, in the mapmaker's hand: every town charted or heard of, and a warning where nobody has been.
+func _chart_word() -> Dictionary:
+	var said := {"where": "", "towns": [], "sea": true}
+	if chart_says.is_valid():
+		said.merge(chart_says.call() as Dictionary, true)
+	return said
+
+
 func _draw_map_names() -> void:
 	if cartography_sim == null or _map_texture == null or _window.is_empty():
 		return
@@ -322,6 +333,7 @@ func _draw_map_names() -> void:
 		_map_tex_rect.draw_string(font, pp, place_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiArt.accent("manuscript"))
 	var ids := cartography_sim.settlements.keys()
 	ids.sort()
+	var charted: Array = _chart_word()["towns"]
 	for sid: Variant in ids:
 		var st: Dictionary = cartography_sim.settlements[sid]
 		var x := int(st.get("gx", st.get("x", -1)))
@@ -334,7 +346,7 @@ func _draw_map_names() -> void:
 		var nm := ChronicleFormat.tell_twin(String(st.get("name", "")))
 		if nm == TownName.held_recorded and nm != "":
 			nm = ValleyMap.HOME_NAME
-		if nm == place_name:
+		if nm == place_name or (chart_says.is_valid() and not nm in charted):
 			continue
 		var sz := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 		var p: Vector2 = at.call(x, z)
@@ -495,6 +507,7 @@ func refresh() -> void:
 	if _moon_lbl != null:
 		_moon_lbl.text = ScreenWords.w("screen.atlas.moon", {"phase": _humanize(phase_key), "season": cal_season, "sky": _humanize(astro_weather).to_lower()})
 	if _tide_lbl != null:
+		_tide_lbl.visible = bool(_chart_word()["sea"])          # inland nobody asks after the tide
 		_tide_lbl.text = "%s. %s %s" % [_humanize(tide_regime),
 			ScreenWords.w("screen.atlas.sea_caves_open" if sea_cave_ok else "screen.atlas.sea_caves_shut"),
 			ScreenWords.w("screen.atlas.bar_open" if bar_ok else "screen.atlas.bar_shut")]
@@ -632,7 +645,9 @@ func refresh() -> void:
 		_slot_badge_lbl.text = ScreenWords.w("screen.atlas.charted", {"pct": int(round(cov_pct))})
 
 	if _coords_lbl != null:
-		_coords_lbl.text = "You stand in %s, %d m up." % [_humanize(biome_id).to_lower(), elev_m]
+		var where := String(_chart_word()["where"])
+		_coords_lbl.text = where if chart_says.is_valid() else "You stand in %s, %d m up." % [_humanize(biome_id).to_lower(), elev_m]
+		_coords_lbl.visible = _coords_lbl.text != ""
 	if _sight_lbl != null:
 		_sight_lbl.text = ScreenWords.w("screen.atlas.sight" if weather_bps >= 9000 else "screen.atlas.sight_dimmed", {"metres": sight_m})
 	if _coverage_lbl != null:
@@ -641,6 +656,7 @@ func refresh() -> void:
 		_coverage_bar.value = clampf(cov_pct, 0.0, 100.0)
 	if _bearing_lbl != null:
 		_bearing_lbl.text = bearing_txt
+		_bearing_lbl.visible = not chart_says.is_valid()      # the way to the next place is on the chart
 
 	_rebuild_pins_list(pins)
 

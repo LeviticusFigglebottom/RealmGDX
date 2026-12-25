@@ -14,7 +14,7 @@
   "costs": "Costs {cost} shells.",
   "odds": "About {odds} it goes your way.",
   "days": "{days} days",
-  "act": "{title} - part {act}",
+  "act": "{title}",
   "since": "Since you last spoke: {text}",
   "next_meeting": "{speaker}: \"Look for {who}. {where}{when}.\" It is in your memory-cord and scratched on your map-hide.",
   "next_meeting_told": "Next is {who}. {where}{when}. It is in your memory-cord and scratched on your map-hide.",

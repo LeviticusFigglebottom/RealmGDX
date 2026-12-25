@@ -104,9 +104,11 @@
  "words": {
   "named": "the {feast} Fair",
   "soon": "{Fair} is in {days|day}: traders with things seen on no other day, arrows at the butts and wrestling in the ring.",
+  "soon_dark": "{Fair} is in {days|day}, by daylight: traders with things seen on no other day, arrows at the butts and wrestling in the ring. Nobody stays for the dark.",
   "eve": "Tomorrow is {fair}. Coming to the cross: {who}. There are arrows at the butts and wrestling in the ring from {from}.",
   "today": "It is {fair}. The butts and the ring are open until {until}.",
   "board": "In {days|day}, on the square",
+  "board_dark": "In {days|day}, on the square, by daylight. Everyone is home before dusk",
   "board_today": "Today, on the square until {until}",
   "prompt_butts": "[@interact] The butts: three arrows for {entry|money}",
   "prompt_ring": "[@interact] The ring: wrestle for {entry|money}",

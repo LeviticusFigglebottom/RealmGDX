@@ -3,7 +3,7 @@ extends SceneTree
 ## the wizard's buttons, F5 and F9 as the scene runs them, then Continue in a new scene.
 ##   HM1  F5 at 23 health, 40 stamina, 18:41; fight on, sleep on; F9: 23 health, 40 stamina, 18:41 (stamina comes back as it runs)
 ##   HM2  the Chronicle takes its next hour nineteen minutes later, as it would have
-##   HM3  saved lying beaten: up at 40 health, as after a fall; F9 while he lies beaten gives the save's health, and it stays
+##   HM3  saved lying beaten: the fall is settled first, he is up with the health its end gives (ValleyDefeat.WAKE); F9 while he lies beaten gives the save's health, and it stays
 ##   HM4  a save without the fields loads as before: whole, at the Chronicle's minute
 ##   HM5  Continue from the title: the same health and the same minute
 ##   godot --headless --path game --script res://tests/saves/test_health_and_minute.gd
@@ -90,10 +90,12 @@ func _run() -> void:
 	var hp_kept := v.player_actor.vitals.hp
 	v.player_actor.vitals.hp = 0.0
 	v._downed_t = 0.5
-	v.action_quick_save(true)
+	v.action_quick_save(true)          # a save settles the fall first (LivingValley.settle_fall): robbed, rescued, in debt ...
+	var fell := String(v.last_defeat.get("outcome", ""))
+	var as_told := v.player_actor.vitals.max_hp * float((LivingValley._ValleyDefeat.WAKE.get(StringName(fell), {}) as Dictionary).get("hp", -1.0))
 	v.action_quick_load(true)
 	var hp_up := v.player_actor.vitals.hp
-	_gate("HM3", is_equal_approx(hp_kept, 23.0) and is_equal_approx(hp_up, 40.0) and not v.player_actor.is_down(),
+	_gate("HM3", is_equal_approx(hp_kept, 23.0) and is_equal_approx(hp_up, as_told) and not v.player_actor.is_down(),
 		"beaten before the load: the save's health; saved beaten: up as after a fall", [hp_kept, hp_up])
 
 	# a save from before the fields

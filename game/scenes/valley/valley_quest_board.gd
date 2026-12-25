@@ -189,7 +189,8 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 				_pin(slot, (ScreenWords.w("valley.quest_board.settled", {"title": title})), int(q.get("settlement_id", 0)))
 
 
-## The visible clock of a quest, in words: "4 days left; the trouble is coming to the boil".
+## The visible clock of a quest, as people say it: "4 days left, and it grows worse". Never the board's own names for a stage (PR's
+## third blind reading: "it simmers", "hidden" were read as clockwork).
 static func clock_text(q: Dictionary) -> String:
 	var c: Dictionary = q.get("clock", {})
 	var state := String(q.get("state", "active"))
@@ -197,16 +198,23 @@ static func clock_text(q: Dictionary) -> String:
 		return {"moot": ScreenWords.w("valley.quest_board.settled_by_others"), "resolved": "settled", "failed": ScreenWords.w("valley.quest_board.too_late_2")}.get(state, state)
 	var days := int(c.get("days_remaining", 0))
 	var stage := String(c.get("stage", "simmer"))
-	var stage_words := {"simmer": ScreenWords.w("valley.quest_board.it_simmers"), "boil": ScreenWords.w("valley.quest_board.it_is_coming_to_the_boil"), "crisis": ScreenWords.w("valley.quest_board.it_is_at_crisis"),
-		"due": ScreenWords.w("valley.quest_board.it_falls_due"), "strike": ScreenWords.w("valley.quest_board.it_has_struck")}
-	var left := ScreenWords.w("valley.quest_board.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.quest_board.n_1_day_left") if days == 1 else ScreenWords.w("valley.quest_board.days_left", {"days": days}))
 	# A recurring threat (raids) that has struck starts a new term: say so, or the days seem to run backwards (QA WORLDS_1).
 	var struck := int(c.get("strikes", 0))
 	if struck > 0 and stage != "strike":
 		var times := ScreenWords.w("valley.quest_board.once") if struck == 1 else (ScreenWords.w("valley.quest_board.twice") if struck == 2 else ScreenWords.w("valley.quest_board.so_many_times", {"n": struck}))
 		var term := ScreenWords.w("valley.quest_board.less_than_a_day") if days <= 0 else (ScreenWords.w("valley.quest_board.one_day") if days == 1 else ScreenWords.w("valley.quest_board.so_many_days", {"n": days}))
 		return ScreenWords.w("valley.quest_board.it_has_struck_before", {"times": times, "term": term})
-	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
+	if stage == "strike":
+		return ScreenWords.w("valley.quest_board.it_has_struck")
+	if stage == "due":
+		return ScreenWords.w("valley.quest_board.it_falls_due")
+	var left := ScreenWords.w("valley.quest_board.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.quest_board.n_1_day_left") if days == 1 else ScreenWords.w("valley.quest_board.days_left", {"days": days}))
+	match stage:
+		"boil":
+			return left + ScreenWords.w("valley.quest_board.it_is_coming_to_the_boil")
+		"crisis":
+			return left + ScreenWords.w("valley.quest_board.it_is_at_crisis")
+	return left
 
 
 ## The country is closed (ValleyRoadTravel.roads_shut; the valley says so): no way leads to another town.
@@ -290,6 +298,11 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 		if int(a.days_remaining) != int(b.days_remaining):
 			return int(a.days_remaining) < int(b.days_remaining)
 		return String(a.quest_id) < String(b.quest_id))
+	if sid == AwayTown.home_of(session):                 # cloud MQ: a word from the villages, right below the first (the card shows five)
+		var i := mini(1, out.size())
+		for row: Dictionary in ValleyHamlets.notices(session, slot).slice(0, 2):
+			out.insert(i, row)
+			i += 1
 	return out
 
 
@@ -345,6 +358,8 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		return r3
 	if quest_id.begins_with(STORY_PREFIX):               # the one who posted it tells the rest: the journal and the map say where
 		return {"ok": StoryEngine.of(session).take_up(slot, quest_id.trim_prefix(STORY_PREFIX)), "quest_id": quest_id, "source": "story"}
+	if quest_id.begins_with(HamletBook.QUEST):           # cloud MQ: a village's own notice, met there
+		return ValleyHamlets.accept(session, slot, quest_id)
 	if quest_id.begins_with(WaysDown.PREFIX):            # cloud PR: the journal says whom to hear out
 		var heard := WaysDown.hear(session, slot, quest_id.trim_prefix(WaysDown.PREFIX)) and WaysDown.write_journal(session, slot)
 		return {"ok": heard, "quest_id": quest_id, "source": "below", "error": "" if heard else "no such notice"}  # l10n: ok (a log line)

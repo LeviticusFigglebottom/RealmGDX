@@ -10,6 +10,8 @@ extends SceneTree
 ##   FA6  bounded: a year of fairs pays at most its eight prizes; planted: a second try at one fair is refused
 ##   FA8  no fair is an election day or its eve; FA9 the council's evening (each market day's) begins when the games are over
 ##   FA10 the dusk bell has one line: planted, an election's eve and a market's on one evening
+##   FA11 the fair and the feast say one thing: none in hunger, fire or siege; where the nights are hungry a day's trade by the
+##        season's name in every culture, never the feast's; planted: a plain year keeps the feast's name
 ##   FA7  a save's JSON in the middle of both games brings them back; a new fair begins them anew and keeps the wins
 ## Run: godot --headless --path game --script res://world/townlife/tests/test_town_fair.gd
 
@@ -123,6 +125,23 @@ func _run() -> void:
 	var sits_from := float(TownCouncilHall.cfg().get("from_hour", 17))
 	_ok("FA9", evenings == fairs and TownFair._hour("until") <= sits_from, "the council sits on a fair's evening too, and never before the games are over", "%d of %d fairs; games until %d:00, council from %d:00" % [evenings, fairs, TownFair._hour("until"), int(sits_from)])
 	_ok("FA8p", TownElection.next_day(int(TownElection.next_day(5000)) - 1) <= int(TownElection.next_day(5000)), "planted: a fair on an election's eve would be caught")
+
+	var said_two: Array = []
+	var feasts := 0
+	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial", "clanfolk", "wellfolk", "forgefolk", "steppe_riders", "canopy_kin", "hedgefolk"]:
+		for f: Dictionary in TownFair.fairs_of_year(11, TOWN, cid, 361):
+			var season := String((TownFair.doc()["seasons"] as Array)[int(f["season"])])
+			feasts += int(String(f["name"]) != season)
+			var dark := TownFair.as_kept(f, "dark")
+			if String(dark.get("name", "")) != season or int(dark.get("day", -1)) != int(f["day"]) or not bool(dark.get("dark", false)):
+				said_two.append([cid, dark])
+			for why: String in ["hunger", "fire", "siege"]:
+				if not TownFair.as_kept(f, why).is_empty():
+					said_two.append([cid, why])
+			if TownFair.as_kept(f, "") != f:
+				said_two.append([cid, "plain"])
+	_ok("FA11", said_two.is_empty() and TownFair.word("board_dark", {"days": 3}).contains("daylight") and not TownFair.word("soon_dark", {"Fair": "The Fair", "days": 3}).contains("{"), "no fair by the name of a feast nobody keeps", str(said_two.slice(0, 3)))
+	_ok("FA11p", feasts > 0, "planted: in a plain year fairs do carry their feast's name", "%d of 40" % feasts)
 
 	var tl := Parts.new()
 	tl.handlers = {"visitors": Eve.new("a market"), "election": Eve.new("a choosing"), "fair": Eve.new("never asked")}

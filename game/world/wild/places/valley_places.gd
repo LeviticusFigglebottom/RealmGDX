@@ -262,7 +262,11 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 	else:
 		# The kinds that stand in the valley on this seed whatever happens (not the Chronicle's new battles: those come and go
 		# with the years, and a country place must not move for them).
-		list = c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
+		# Where the design laid them on ground of their own (RegionDesign.places) they stand there, whatever the valley has.
+		var laid: Array = (t.d as RegionDesign).places if t.d is RegionDesign and not c.first else []
+		if not laid.is_empty():
+			c.stats["roads_m"] = float((t.d.get(&"place_why") as Dictionary).get("roads_m", 0.0))
+		list = laid.duplicate(true) if not laid.is_empty() else c.plan(world_seed, t, valley_rows.filter(func(r: Dictionary) -> bool: return String(r.get("source", "")) in ["anchor", "native"]))
 		if not c.first:
 			_give_room(c, t, list)
 		dens = n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
@@ -295,11 +299,64 @@ func _country_dens(t: WildCountry.RegionTerrain, world_seed: int, s: ValleySessi
 	return rows
 
 
+static var blind := false        # tests only: nobody has been anywhere
+
+## A journey of the first country (RegionSwitch.NEAR) at its first opening by a game that has places on ground of their own. What it
+## has is written down as that game's rule finds it, places and dens, and stays. Then new ones are laid, once, where he has not been
+## (the map's own grey, MapKnowledge), nothing is marked, nothing has its lair or stands by the road, and none of the old ones is near.
+## ValleyWorld asks it before anything of the country is built.
+static func grow_country(landscape: Object, region: RegionPager, hamlets: Array, s: ValleySession, world: Object, seed_v: int, settlement: int) -> int:
+	var lay := RegionLay.register(s)
+	var key := RegionLay.key_of(seed_v, settlement)
+	if lay == null or s.country_rev != RegionSwitch.NEAR or lay.said(key, "grown") != "":
+		return 0
+	var d := region.design
+	var vp := ValleyPlaces.new()
+	var valley: Array = vp.layout(landscape, s)["places"]
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(d, hamlets), seed_v, valley, s, key)
+	var mon := WildMonsters.for_plan(world, seed_v, s.game_session.config_overrides)
+	if lay.said(key, "nests") == "":
+		var found := WildCountryNests.new(WildCountry.new(vp.wp)).plan(seed_v, WildCountry.RegionTerrain.new(d, hamlets, mon), list)
+		leave_bare(WildCountry.RegionTerrain.new(d, hamlets), found, s)
+		lay.say(key, "nests", WildCountryNests.to_keep(found))
+	var t0 := Time.get_ticks_usec()
+	var keep: Array[Vector3] = []                         # (x, z, metres nothing new may come near)
+	for r: Dictionary in list:
+		keep.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 40.0))
+	for r: Dictionary in RegionLay.rows_of(lay.said(key, "nests")):
+		keep.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 80.0))
+	for l: Vector2 in mon.all_lairs():
+		keep.append(Vector3(l.x, l.y, 45.0))
+	mon.free()
+	for it: Dictionary in region.roadside.items:
+		keep.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 8.0))
+	var mk := MapKnowledge.register(s)
+	for slot: int in mk.slots():
+		for m: Dictionary in mk.world_pins(slot, 0):
+			keep.append(Vector3(float(m["x"]), float(m["z"]), UNSEEN_M))
+	var closed := func(at: Vector2, reach: float) -> String:
+		for c in keep:
+			if at.distance_to(Vector2(c.x, c.y)) < c.z + reach:
+				return "known"
+		return "his" if not blind and mk.anyone_was_near(at, reach + UNSEEN_M) else ""
+	var new := WildCountry.grow(d, list, valley, closed, d.place_why)
+	list.append_array(new)
+	lay.say(key, "places", list)
+	lay.say(key, "grown", [new.size()])
+	RegionSites.lay_places(d, new)
+	d.index_site_pads()
+	d.grounds()
+	LoadTrace.add("world.grow_country", t0)
+	print("the country's places, for a journey from before they had ground: %d new %s, %d old, %d ms" % [new.size(), str(new.map(func(r: Dictionary) -> String: return String(r["poi"]))), list.size() - new.size(),
+		(Time.get_ticks_usec() - t0) / 1000])
+	return new.size()
+
+
 ## The places and dens (`rows`) of a journey of the first country had no bodies. One gets its body, on the very spot, where it fits and
 ## nobody has been: neither he nor any other of the journey has uncovered the map there, marked or found it, or done anything at it. All
 ## others stay as they were and say so in their row (`bare`), which is written down with them: decided once, for later he will have been
 ## at more of them.
-const UNSEEN_M := 80.0
+const UNSEEN_M := 80.0            # and nothing new stands nearer than this to where somebody has been, or to what is marked
 
 static func leave_bare(t: WildPlaces.Terrain, rows: Array, s: ValleySession) -> void:
 	var mk := MapKnowledge.register(s)
@@ -387,7 +444,16 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 		return
 	var vp := ValleyPlaces.new()
 	var lay := vp.layout(landscape, s)
-	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"], s, RegionLay.key_of(int(s.world_seed), int(world.get(&"settlement_id"))))
+	var key := RegionLay.key_of(int(s.world_seed), int(world.get(&"settlement_id")))
+	var list := _country_places(vp.wp, WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), int(s.world_seed), lay["places"], s, key)
+	# The dens as they will stand: clear of the beasts' lairs, which nobody has raised yet. (Planned without them, some moved afterwards,
+	# on to ground with trees: seed 2, eleven in a boars' den.)
+	var mon := WildMonsters.for_plan(world, int(s.world_seed), s.game_session.config_overrides)
+	vp.country_list = list
+	var dens := vp._country_dens(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets, mon), int(s.world_seed), s, key)
+	mon.free()
+	_country_kept["dens"] = nest_bodies(null, dens)
+	_country_kept["nests"] = dens.map(func(d: Dictionary) -> Vector3: return d["pos"])
 	var st := ScenicStand.new()
 	st.setup(world, list, int(s.world_seed), false)
 	var held := st.ground_held()
@@ -621,11 +687,17 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	var marks := {"did": {}}
 	for m: String in ["tended", "laid", "looted", "cleared"]:
 		marks[m] = int(pst.get(m + "_until", -1)) > day
+	for m: String in PlaceMagic.LASTS:                   # done once and for good: the body may show it (PoiBody.marked)
+		if int(pst.get(m, -1)) >= 0:
+			marks[m] = true
 	var keys: Array = pst.keys()
 	keys.sort()                                          # a load brings them in another order
 	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
+	var rites := OldRites.done(String(p["poi"]), pst)     # cloud SK magic: once done, seen for good
+	if not rites.is_empty():
+		marks["rites"] = rites
 	if _facts_day != day:
 		_facts_day = day
 		_facts = world_facts(lv)
@@ -918,6 +990,8 @@ const LandOf := preload("res://world/region/land_of.gd")
 ## Is `choice` on the card of place `id` as things stand?
 func _choice_open(lv: Node, id: String, choice: String) -> bool:
 	var row := _choice_row(lv, id, choice)
+	if OldRites.is_shut(String(plan_row(id).get("poi", "")), store(lv).place(id), choice):
+		return false
 	var need := String((row.get("effect", {}) as Dictionary).get("needs_state", ""))
 	if row.is_empty() or need == "":
 		return not row.is_empty()
@@ -938,9 +1012,18 @@ func _choice_row(lv: Node, id: String, choice: String) -> Dictionary:
 	return {}
 
 
+## What the thing at `key` (a place's id, ACT, a choice) does by magic just now (PlaceMagic.at_thing), or {}.
+func _magic_at(lv: Node, key: String) -> Dictionary:
+	var id := key.get_slice(ACT, 0)
+	return PlaceMagic.at_thing(lv, id, String(plan_row(id).get("poi", "")), key.get_slice(ACT, 1))
+
+
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):
+		var own := _magic_at(lv, id)
+		if not own.is_empty():
+			return "[@interact] " + String(own["text"])
 		return "[@interact] " + String(_choice_row(lv, id.get_slice(ACT, 0), id.get_slice(ACT, 1)).get("text", ""))
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
@@ -958,8 +1041,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):                                 # done here and now; the card says how it went
+		var own := _magic_at(lv, id)
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
-		choose(lv, id.get_slice(ACT, 1))
+		choose(lv, String(own["id"]) if not own.is_empty() else id.get_slice(ACT, 1))
 		return true
 	if not vantage_by_id(id).is_empty():
 		look_out(lv, id)
@@ -1491,6 +1575,7 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 		_card.dismissed.connect(_on_card_dismissed)
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
 	_open = {"type": type, "id": id}
+	PlaceMagic.fresh(lv)
 	live_to_today(lv)
 	memory.freshen(lv, self)
 	discover(lv, id)                                    # what you open a card on you have seen
@@ -1579,11 +1664,17 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		var why := String(no[1]) if String(no[1]) != "" else barred
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": hint if why == "" else why, "enabled": String(no[0]) == "" and barred == ""})
 	if String(e.get("template", "")) == "shrine":          # cloud SK magic: a vigil teaches one school
-		choices = choices.slice(0, choices.size() - 1) + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
+		var washed := PlaceMagic.wash_row(lv)
+		for wr: Dictionary in washed:
+			wr["id"] = ValleyMagicLife.VIGIL + String(wr["id"])
+		choices = choices.slice(0, choices.size() - 1) + washed + ValleyMagicLife.shrine_choices(lv) + choices.slice(choices.size() - 1)
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
-	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
+	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
+	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
 		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
+	return card
 
 
 func _active_boons(lv: Node) -> Array[String]:
@@ -1662,6 +1753,10 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var res: Dictionary
 	if choice_id.begins_with(ValleyMagicLife.VIGIL):       # cloud SK magic
 		res = ValleyMagicLife.keep_vigil(lv, choice_id)
+	elif choice_id.begins_with(PlaceMagic.ACT):
+		res = PlaceMagic.choose(lv, id, String(place_by_id(id).get("poi", "")), choice_id)
+	elif choice_id.begins_with(OldRites.PRE):
+		res = OldRites.take(lv, self, id, choice_id)
 	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":

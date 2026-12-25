@@ -452,7 +452,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
+	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
 	c.lived = String(spec["state"]) in ["intact", "occupied"]
@@ -468,6 +468,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if open:
 			c.stand = land.duplicate()
 	scr.call(&"draw", c, spec)
+	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
 	if "state" in passes:
 		PoiSetpieceGrammar._state_pass(c, spec)
@@ -478,14 +479,24 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		_fray(c, land, open)
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
-	if bank > 0.0:
+	var skinned := OwnGround.of(kind)
+	if bank > 0.0 and not skinned:
 		_bank(c, land, float(spec["water"]))
 	c.clear_border()
 	c.sweep_floaters(land)
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
+	var own: OwnGround = OwnGround.take(c, land, spec, open) if skinned else null      # its earth leaves the voxels: one skin with the land's
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
-	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts,
+	out["own"] = own
+	if own != null:
+		own.land_mat = int(spec.get("land_mat", 0))
+		var walked: PackedVector3Array = out["faces"]
+		walked.append_array(own.faces())
+		out["faces"] = walked
+		out["skin"] = own.mesh() if visuals else null
+		own.seat(c.hooks)
+	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if scr.has_method(&"skin"):
 		out.merge(scr.call(&"skin", spec, visuals), true)
@@ -499,6 +510,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
+			(out["lost"] as Dictionary).merge(pc.lost)
 			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
 			made.merge(p)
 			(out["parts"] as Array).append(made)

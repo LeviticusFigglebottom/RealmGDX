@@ -309,9 +309,9 @@ func element_of(player_slot: int) -> String:
 ## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
 static func refusal_line(why: String) -> String:
 	var w := why.strip_edges().to_lower()
-	if w == "rot_today":                       # cloud SK magic: the theme's words (magic/walked.json)
+	if w in ["rot_today", "bowl"]:              # cloud SK magic: the theme's words (magic/walked.json)
 		var d: Variant = DataPacks.theme_json("magic/walked.json")
-		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_rot_today", "")) if d is Dictionary else ""
+		return String(((d as Dictionary).get("refuse", {}) as Dictionary).get("cast_" + w, "")) if d is Dictionary else ""
 	if w.begins_with(ScreenWords.w(NO_MAGIC)):
 		return ScreenWords.w("valley.spell_caster.nothing_answers_there_is_no")
 	if w.begins_with("not enough will"):
@@ -749,6 +749,10 @@ func cast_composed(
 		"ok": false, "matter": false, "substance": sub, "form": form,
 		"display_name": String(recipe.get("display_name", "")), "site": "", "why": "",
 	}
+	if magic_silent():                                      # a written spell is no exception (cast says the same)
+		out["why"] = ScreenWords.w(NO_MAGIC)
+		cast_refused.emit(player_slot, String(out["display_name"]), ScreenWords.w(NO_MAGIC))
+		return out
 	var p: Dictionary = players.get(player_slot, {})
 	if p.is_empty():
 		out["why"] = ScreenWords.w("valley.spell_caster.slot_has_no_body", {"player_slot": player_slot})
@@ -814,7 +818,10 @@ func _hand_refuses(player_slot: int, school: String) -> String:
 	var s: Object = _session_w.get_ref()
 	var gs := s.get(&"game_session") as GameSession if s != null else null
 	var c := gs.get_subsystem(SpellCraft.SUB_NAME) as SpellCraft if gs != null else null   # (only looked at: a rig without it has no such rule)
+	if c != null and c.has_mark(player_slot, "bowl"):
+		return "bowl"                          # what the altar drank from is not heard (PlaceMagic)
 	return "rot_today" if c != null and c.rot_today(player_slot) else ""
+
 
 
 ## cloud SK magic: sanctity's price: no Will comes back to this caster for `seconds`, whatever he casts meanwhile.
@@ -875,7 +882,9 @@ func will_of(actor_id: int) -> Dictionary:
 		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
 	# cloud SK: the caster's mysteries.will_pool_mult sets the pool's size (sk_pool_max); Will held is kept within it.
 	var w: Dictionary = will[actor_id]
-	var mx := sk_pool_max(sk_book(), _slot_of_actor(actor_id))
+	# cloud SK magic: less what the spells bound to his blades keep back (SpellBinding).
+	var ps := _slot_of_actor(actor_id)
+	var mx := maxf(1.0, sk_pool_max(sk_book(), ps) - SpellBinding.held_will(_session_w.get_ref() if is_instance_valid(_session_w) else null, ps))
 	if not is_equal_approx(float(w.max), mx):
 		w.max = mx
 		w.cur = minf(float(w.cur), mx)

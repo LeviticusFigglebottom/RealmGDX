@@ -1,0 +1,91 @@
+{
+  "schema": "realm-theme-sheet/1",
+  "theme": "fantasy",
+  "doc": "What the character page says of a hero in this theme's nouns (game/ui/models/character_sheet_model.gd, docs/cloud/sk/SHEET.md). raised/youth/became/fights/drive are keyed by the creator's option ids (people/data/creator); 'raised' and 'youth' make one sentence, so do 'became' and 'fights'. trade: the same life in two or three words. role: a taken-over person's place. An id with no words here is told by its own title.",
+  "raised": {
+    "raised.farmstead": "You grew up on a farm at the end of a lane",
+    "raised.market_town": "You grew up over a shop in a market town",
+    "raised.march_fort": "You grew up in the shadow of a border fort",
+    "raised.cloister": "You grew up among the bells of a cloister"
+  },
+  "youth": {
+    "youth.drover": "drove cattle on the old roads when you were young",
+    "youth.poacher": "set snares in the lord's wood when you were young",
+    "youth.apprentice": "spent seven years as a smith's apprentice",
+    "youth.scribe": "copied ledgers for a scholar when you were young"
+  },
+  "became": {
+    "became.sellsword": "You sold your sword to whoever paid",
+    "became.hunter": "You lived by hunting and tracking",
+    "became.hedge_witch": "You were the hedge-witch people came to after dark",
+    "became.smuggler": "You ran goods past the tax men"
+  },
+  "trade": {
+    "became.sellsword": "Sword for hire",
+    "became.hunter": "Hunter and tracker",
+    "became.hedge_witch": "Hedge-witch",
+    "became.smuggler": "Smuggler"
+  },
+  "fights": {
+    "blade": "learned to fight with sword and shield",
+    "bow": "learned to fight with a hunter's bow",
+    "staff": "learned to call fire and water with a staff",
+    "hybrid": "learned to fight with a sword and a little fire"
+  },
+  "drive": {
+    "drive.debt": "You came here to be free of a debt you could not pay.",
+    "drive.kin": "You came here because a letter from kin you barely know asked for you.",
+    "drive.vow": "You came here to keep a vow you made at a graveside.",
+    "drive.rival": "You came here to find out what an old rival is doing in this valley.",
+    "drive.heirloom": "You came here to get back your grandfather's compass, stolen on the road."
+  },
+  "role": {
+    "ruler": "the ruler at {place}",
+    "heir": "heir to the ruling house, at {place}",
+    "noble": "a noble at {place}",
+    "guard": "a guard at {place}",
+    "soldier": "a soldier at {place}",
+    "official": "an official at {place}",
+    "merchant": "a merchant of {place}",
+    "artisan": "an artisan of {place}",
+    "farmer": "a farmer near {place}",
+    "herder": "a herder near {place}",
+    "fisher": "a fisher at {place}",
+    "miner": "a miner at {place}",
+    "laborer": "a hired hand at {place}",
+    "healer": "a healer at {place}",
+    "priest": "a priest at {place}",
+    "scholar": "a scholar at {place}",
+    "entertainer": "a player and singer at {place}",
+    "beggar": "a beggar at {place}",
+    "criminal": "an outlaw near {place}",
+    "gravedigger": "the gravedigger at {place}",
+    "executioner": "the executioner at {place}",
+    "child": "a child of {place}"
+  },
+  "role_trade": {
+    "ruler": "Ruler", "heir": "Heir", "noble": "Noble", "guard": "Guard", "soldier": "Soldier", "official": "Official",
+    "merchant": "Merchant", "artisan": "Artisan", "farmer": "Farmer", "herder": "Herder", "fisher": "Fisher",
+    "miner": "Miner", "laborer": "Hired hand", "healer": "Healer", "priest": "Priest", "scholar": "Scholar",
+    "entertainer": "Player and singer", "beggar": "Beggar", "criminal": "Outlaw", "gravedigger": "Gravedigger",
+    "executioner": "Executioner", "child": "Child"
+  },
+  "marks": {
+    "soot": "Your hands are black with soot from the fire you call.",
+    "frost": "Your fingers are pale from the cold you call.",
+    "rot": "Your hands are grey and the veins stand dark in them.",
+    "glow": "A faint warm light lies on your skin.",
+    "scars": "You carry scars that people notice.",
+    "bulk": "Your arms have grown thick from heavy weapons."
+  },
+  "lines": {
+    "service": "You serve as a {rank} in the host of {realm}, with {days|day} still to go.",
+    "wanted": "The watch wants you for {crimes}.",
+    "wanted_plain": "The watch wants you.",
+    "settle": "{sum|money} would settle it.",
+    "comes": "{name} of the watch is looking for you.",
+    "jailed": "You are locked up for another {hours|hour}.",
+    "hours_owed": "You broke out of the gaol and still owe it {hours|hour}.",
+    "licence": "Your licence to cast has run out. The assize sells a new one."
+  }
+}

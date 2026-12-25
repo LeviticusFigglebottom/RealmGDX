@@ -46,6 +46,8 @@ var d := 0
 var cx := 0
 var cz := 0
 var door := []                        # [x, y, z, w, h] in the form's own frame (y over the ground)
+var hearth := Vector3i(-1, 0, 0)      # the fire on the floor: its smoke leaves by the hole over it
+var smoke := Vector3i(-1, 0, 0)       # the first empty voxel over the smoke's way out (x < 0: none, no fire is kept there)
 
 
 static func has_type(t: StringName) -> bool:
@@ -67,6 +69,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.pal = VoxelPalette.new(&"cottage")
 	f.pal.apply_to(f.vol)
 	f.call("_" + String(t))
+	if f.smoke.x < 0 and f.hearth.x >= 0:
+		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0
 	for r: Array in loose_runs(f.vol, Y0):                      # a rope's end, a spoke: what nothing holds is trimmed
 		var x := int(r[0]) % lot.x
@@ -74,7 +78,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f.vol.fill_box(Vector3i(x, int(r[1]), z), Vector3i(x, int(r[2]), z), 0)
 		cut += int(r[2]) - int(r[1]) + 1
 	var dr: Array = f.door
-	return {"vol": f.vol, "meta": {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
+	return {"vol": f.vol, "meta": {"m": 2, "smoke": [f.smoke.x, f.smoke.y + Y0, f.smoke.z] if f.smoke.x >= 0 else [], "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
 		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}}
 
 
@@ -259,7 +263,52 @@ func window(x: int, y: int, z: int, ww: int, hh: int, frame: StringName, axis :=
 
 
 ## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
+## The hole in the roof over a fire at (x, z): a sooty collar on the roof where it is even, as near over the fire as a pole, a
+## ridge piece or a flag lets it.
+func _smoke_hole(x: int, z: int) -> void:
+	var best := INF
+	var at := Vector2i(x, z)
+	for dx in range(-14, 15, 2):
+		for dz in range(-14, 15, 2):
+			var lo := 9999
+			var hi := -9999
+			for v: Vector2i in [Vector2i(0, 0), Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2)]:
+				var t := roof_top(x + dx + v.x, z + dz + v.y)
+				lo = mini(lo, t)
+				hi = maxi(hi, t)
+			var cost := float(hi - lo) * 3.0 + Vector2(dx, dz).length() * 0.6 - float(hi) * 0.15
+			if lo > 20 and cost < best:
+				best = cost
+				at = Vector2i(x + dx, z + dz)
+	if best == INF:
+		return
+	var top := -9999
+	for ix in range(-3, 4):
+		for iz in range(-3, 4):
+			if ix * ix + iz * iz <= 10:
+				top = maxi(top, roof_top(at.x + ix, at.y + iz))
+	for ix2 in range(-3, 4):
+		for iz2 in range(-3, 4):
+			var r2 := ix2 * ix2 + iz2 * iz2
+			if r2 > 10:
+				continue
+			for y in range(roof_top(at.x + ix2, at.y + iz2) - 1, top + (3 if r2 > 4 else 1)):      # a collar, its middle a little lower
+				put(at.x + ix2, y, at.y + iz2, &"soot")
+	smoke = Vector3i(at.x, top + 1, at.y)
+
+
+## The highest filled voxel of a column (-9999: none).
+func roof_top(x: int, z: int) -> int:
+	if x < 0 or z < 0 or x >= w or z >= d:
+		return -9999
+	for y in range(h, 0, -1):
+		if filled(x, y, z):
+			return y
+	return -9999
+
+
 func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
+	hearth = Vector3i(x, y, z)
 	for a in range(-5, 6):
 		for b in range(-5, 6):
 			var r2 := a * a + b * b
@@ -364,6 +413,7 @@ func _felt(x: int, z: int, r: float, wall: int, rise: int, bands: int) -> void:
 			put(x + int(round(dv.x * q2)), yy + 1, z + int(round(dv.y * q2)), &"ligger")
 	drum(x, z, wall + rise - 3, wall + rise + 1, 5.0, 8.0, &"rpaint")
 	drum(x, z, wall + rise - 6, wall + rise + 3, 0.0, 4.6, &"soot")
+	smoke = Vector3i(x, wall + rise + 4, z)
 	clear(x - 3, 1, z - 3, x + 3, 20, z + 3)
 
 
@@ -581,6 +631,7 @@ func _boat_longhouse() -> void:
 	for fx in range(-20, 21):
 		for fz in range(-4, 5):
 			put(cx + fx, 1, cz + fz, &"cobble" if absi(fz) > 2 or absi(fx) > 18 else &"ember")
+	hearth = Vector3i(cx, 1, cz)
 	for s3: int in [-1, 1]:                                              # sleeping benches
 		box(cx - 60 if s3 < 0 else cx + 26, 1, cz - 22, cx - 26 if s3 < 0 else cx + 60, 6, cz - 12, &"plank")
 		box(cx - 58 if s3 < 0 else cx + 28, 7, cz - 21, cx - 28 if s3 < 0 else cx + 58, 7, cz - 13, &"rug")
@@ -1209,6 +1260,8 @@ func _vent(x: int, z: int, y0: int, y1: int, r: int) -> void:
 				elif y > y1 - 4:
 					put(ix, y, iz, &"ember")
 	box(x - r + 1, y1 - 2, z - r + 1, x + r - 1, y1 - 1, z - r + 1, &"dpaint")
+	if smoke.x < 0 or y1 + 1 > smoke.y:                  # the highest vent
+		smoke = Vector3i(x, y1 + 1, z)
 
 
 func _hold_room(z0: int, z1: int, half: int, top: int) -> void:
@@ -1511,6 +1564,7 @@ func _blackhouse() -> void:
 		window(x2, 12, cz + 33, 4, 6, &"oak")
 	furnish(cx, 1, cz - 4, 20, &"rpaint")
 	drum(cx + 26, cz - 2, 60, 66, 0.0, 3.0, &"soot")
+	smoke = Vector3i(cx + 26, 67, cz - 2)
 
 
 func _broch() -> void:
@@ -1609,6 +1663,8 @@ func _pipe(x: int, z: int, y0: int, y1: int) -> void:
 		var off := int(round(3.0 * sin(float(y - y0) * 0.18 + rnd(11) * 6.0)))
 		box(x + off - 3, y, z - 3, x + off + 3, y, z + 3, &"brick")
 	drum(x, z, y1, y1 + 4, 0.0, 2.6, &"pot")
+	if smoke.x < 0 or y1 + 5 > smoke.y:
+		smoke = Vector3i(x, y1 + 5, z)
 
 
 func _hobbit_door(x: int, z: int) -> void:

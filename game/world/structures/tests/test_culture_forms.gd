@@ -51,6 +51,27 @@ static func gate_fault(v: VoxelVolume, gy: int) -> String:
 	return ""
 
 
+## Where its smoke rises: out of a hole, a pipe or a vent of its roof, never beside it or in the air ("" when sound, or no fire is kept).
+static func smoke_fault(g: Dictionary) -> String:
+	var a: Array = (g["meta"] as Dictionary).get("smoke", [])
+	if a.is_empty():
+		return ""
+	var v: VoxelVolume = g["vol"]
+	var under := 0
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			for y in range(1, 7):                       # a vent's mouth is hollow for a few voxels
+				if v.get_voxel(int(a[0]) + x, int(a[1]) - y, int(a[2]) + z) != 0:
+					under += 1
+					break
+	if under < 21:
+		return "only %d of 25 columns under it are roof" % under
+	for y2 in range(int(a[1]), v.get_size().y):
+		if v.get_voxel(int(a[0]), y2, int(a[2])) != 0:
+			return "something stands in it"
+	return ""
+
+
 func _run() -> void:
 	for t: StringName in CultureForms.LOT_SIZES:
 		var t0 := Time.get_ticks_msec()
@@ -61,6 +82,7 @@ func _run() -> void:
 		var cut := int(g["meta"]["pruned"])
 		_ok(cut < 260, "%s: stands in one piece (%d loose voxels trimmed)" % [t, cut])
 		_ok(CultureForms.loose_runs(v, CultureForms.Y0).is_empty(), "%s: nothing afloat" % t)
+		_ok(smoke_fault(g) == "", "%s: its smoke leaves by the roof's hole %s %s" % [t, (g["meta"] as Dictionary)["smoke"], smoke_fault(g)])
 		if t in [&"yurt", &"villa"]:
 			_ok(CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data(), "%s: the same twice" % t)
 	for wt: StringName in CultureForms.WALL_SIZES:                # a wall's pieces: no home behind their doors, but nothing afloat
@@ -85,6 +107,9 @@ func _run() -> void:
 				pv.fill_box(Vector3i(mid - 20, int(gg["meta"]["gy"]) + 2, 40), Vector3i(mid + 20, int(gg["meta"]["gy"]) + 5, 70), 1)
 				_ok(gate_fault(pv, int(gg["meta"]["gy"])) != "", "%s gate: planks hung across it are caught" % kind)
 	_ok(gate_fault(gate, CultureForms.Y0) == "", "imperial gate: the way is clear %s" % gate_fault(gate, CultureForms.Y0))
+	var hang := CultureForms.grow(&"boat_longhouse", 101, {})
+	hang["meta"]["smoke"] = [88, 98 + CultureForms.Y0, 48]       # where it began before: between the two stems, a metre and a half over the hole
+	_ok(smoke_fault(hang) != "", "planted: smoke that begins in the air over the hole is named")
 	var bad := CultureForms.grow(&"yurt", 101, {})
 	var fd: Array = bad["meta"]["front_door"]
 	(bad["vol"] as VoxelVolume).fill_box(Vector3i(int(fd[0]) - 8, int(fd[1]), int(fd[2]) - 1), Vector3i(int(fd[0]) + 8, int(fd[1]) + 20, int(fd[2])), 5)

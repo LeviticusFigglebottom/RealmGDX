@@ -234,7 +234,8 @@ Lint E01-E07. Proof: `test_town_election` (pure, 200 elections), `test_town_elec
 
 Once in each season Belorgard's market day nearest that season's feast is a fair (`parts/town_fair.gd`, words and numbers `towns/fair.json`). The day is no
 calendar of its own: the culture's holidays (`TownRhythm`, `data/cultures`) give the feast and the name ("the Harvest Home Fair"), the market day is TownRhythm's; a
-season without a feast of its own has its fair at its middle.
+season without a feast of its own has its fair at its middle. It keeps to what the feast does (`TownFair.as_kept`, by `TownFeast.trouble`): none in hunger, fire or
+siege; where the nights are hungry it goes by the season's own name and is told as a thing of the day (FA11).
 
 - **Told**: from three days before by the keepers and the notice board, the evening before with the traders' names and the games (cards and the dusk bell).
 - **The traders**: four instead of three, each with the one rare thing of his file (`rare` in `visitors/<id>.json`), one of it, on no market's table (`TownModel.rows_of`).
@@ -256,3 +257,12 @@ says so; an honest man never sees it. The priest names three penances, the easie
 the steps, or going to the last person of the town he harmed and saying so in that person's own talk (seven days to do it; who thinks very ill
 of him gives him less for it). The book's owner is `ValleyLaw.atone` (cloud X): at most 0.10 of 1.0, once in seven days, never a charge, a
 bounty or a sentence. In a tree whose law knows no `atone` the row does not exist. Proof: `test_town_penance`.
+
+## 14. The board of a country square, and what sells where (`board`; the whole account: `NEAR_PLACES.md`)
+`parts/town_board.gd`, words and rules `towns/board.json` (registry `themes.towns.board`). The part's candidates are the `notice_board` pieces of
+`settlement_recs[].centre_pieces`; its two pages, `board:find` and `board:trade`, hang on every country keeper's "Ask about" too, and the second on Belorgard's shop.
+- **find**: `find[]` = {id, label, `duty` (TownDuties' own order) or `kinds`}. A press sets the slot's one map pin (`ChartSource.set_pin`). None here: shut, with the nearest town that has it.
+- **trade**: `TownBoard.prices` is the one reader: a country town by its own market, Belorgard by its board when he stands in it and by `price_board` with season and glut from elsewhere (as the waystone).
+- Prices of the country: `LandWorth` (`game/world/settlement/land_worth.gd`, numbers `land_worth` in `settlement_rules.json`). `TownLife` binds the country to the session (`place_lands`) whenever it is laid anew. Nothing is saved.
+- Lint B01, B02. Proof: `test_land_worth` (pure), `test_town_near_places` (New Journey, by keys).
+

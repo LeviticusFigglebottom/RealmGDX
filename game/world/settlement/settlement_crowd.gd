@@ -1282,6 +1282,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 	if kind == "centre" and tw.keeps.has(ri) and id == SettlementStall.TYPE:      # lane N: behind the counter of his own stall
 		var own: int = tw.keeps[ri]
 		var turn := float(int(pieces[own].get("rot", 0))) * PI * 0.5
+		if pieces[own].has("dir"):                             # it stands along its square, whichever way that lies
+			turn = atan2((pieces[own]["dir"] as Vector2).x, (pieces[own]["dir"] as Vector2).y)
 		var sp: Vector2 = pieces[own]["pos"]
 		var at := func(l: Vector2) -> Vector2:
 			var w := Basis(Vector3.UP, turn) * Vector3(l.x, 0.0, l.y)

@@ -136,6 +136,8 @@ const ROAD_EDGES := [
 ]
 
 var seed: int = 1
+var place_lands: Dictionary = {}      # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind)
+var ways_m: Dictionary = {}           # cloud W: metres by the country's roads, {settlement id: {settlement id: metres}} (RoadWays.between); {} without the country
 var hamlets: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var roads: Array[Dictionary] = []
@@ -261,6 +263,7 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 		})
 
 	if not DataRoot.country_on():
+		ways_m = {}
 		plan_hamlets = []                          # a journey of the old valley opened over one of the country: none of its places
 	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
 		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
@@ -491,9 +494,14 @@ func sync_from_chronicle(chronicle: Object, structure_states: Dictionary = {}) -
 				var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
 				var pr := float(gd.get("price", 1.0))
 				var bnd := String(gd.get("band", "fair"))
+				var rt := float(gd.get("index_ratio", 1.0))
+				if place_lands.has(sid):   # cloud CT: a country place by its land
+					rt = LandWorth.place_ratio(self, sid, tid, rt)
+					pr = float(gd.get("base", 1.0)) * rt
+					bnd = LandWorth.band(rt)
 				prices_map[tid] = {
 					"price": pr,
-					"index_ratio": float(gd.get("index_ratio", 1.0)),
+					"index_ratio": rt,
 					"band": bnd,
 					"stock": float(gd.get("stock", 0.0)),
 					"demand": float(gd.get("demand", 0.0)),

@@ -65,6 +65,7 @@ var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
+var place_lands: Dictionary = {}        # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind; not saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
 var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
 var rules_kept := true                  # false: loaded from a save older than the rules field; it plays on by the rules it had
@@ -769,6 +770,7 @@ func _register_session_subsystems() -> void:
 	StoryEngine.register(self)  # cloud MQ: the great stories, shared marks and per-slot runs (LAIR, stories)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
+	HamletBook.register(self)  # cloud MQ: what is going on in the hamlets of the near country, per slot (PLYR, hamlets)
 	PleaBook.register(self)  # cloud MQ: what people ask of him and how he ended it, per slot (PLYR, pleas)
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
@@ -1420,6 +1422,8 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
 	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
 	var dry_hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	if _ways_known(from_id, to_settlement_id):      # cloud W: over the country's own ground the post takes the hours a ride takes
+		dry_hours = RoadWays.hours(dist_km * 1000.0, mounted, gait_mult / 1.18, float(_JourneyKnobs.overrides_of(self).get("time.day_length_min", AtmosphereRig.DEFAULT_DAY_LENGTH_MIN)))
 	var pr: Dictionary = WeatherActs.rules().get("pass", {})
 	var rider := WeatherActs.MOUNT if mounted else WeatherActs.FOOT
 	var ground := 1.0 if by == "ferry" else WeatherActs.pace(self, rider)
@@ -1427,7 +1431,7 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 		ground *= float(pr.get("hard_pace", 0.75))
 	elif guided:
 		ground *= float(pr.get("guide_pace", 0.5))
-	var hours := maxf(1.0, snappedf(dry_hours / maxf(ground, 0.1), 0.5))
+	var hours := maxf(minf(1.0, dry_hours), snappedf(dry_hours / maxf(ground, 0.1), 0.5))
 	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
 	var ov := _JourneyKnobs.overrides_of(self)
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
@@ -1482,8 +1486,15 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	}
 
 
-## The kilometres between two towns, as the crow flies over the Chronicle's own map.
+## Whether both are towns of the open country, whose ways are measured on the ground (ValleyMap.ways_m).
+func _ways_known(a: int, b: int) -> bool:
+	return valley_map != null and not RoadWays.planted_blind and (valley_map.ways_m.get(a, {}) as Dictionary).has(b)
+
+
+## The kilometres between two towns: by the country's own roads where both lie in it, else as the crow flies over the Chronicle's map.
 func _road_km(a: int, b: int) -> float:
+	if _ways_known(a, b):
+		return maxf(0.1, snappedf(float(valley_map.ways_m[a][b]) / 1000.0, 0.1))
 	var ra := _settlement_record_by_id(a)
 	var rb := _settlement_record_by_id(b)
 	var raw_m := Vector2(float(rb.get("x", 0.0)) - float(ra.get("x", 0.0)), float(rb.get("z", 0.0)) - float(ra.get("z", 0.0))).length()
@@ -2641,7 +2652,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 		var gd: Dictionary = g
 		var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
 		var gsn := StringName(tid)
-		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		var ratio := LandWorth.place_ratio(self, sid, tid, float(gd.get("index_ratio", 1.0)))   # cloud CT: a country place by its land
 		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
@@ -2652,7 +2663,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 			"price": float(gd.get("price", 1.0)),
 			"base": float(gd.get("base", 1.0)),
 			"index_ratio": ratio,
-			"band": String(gd.get("band", "fair")),
+			"band": LandWorth.band(ratio) if place_lands.has(sid) else String(gd.get("band", "fair")),
 			"stock": float(gd.get("stock", 0.0)),
 			"demand": float(gd.get("demand", 0.0)),
 			"shop_buy_cp": shop_buy,
@@ -3259,6 +3270,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHamletSave.begin_load(self)  # lane DG
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
+	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
 	PleaBook.begin_load(self)  # cloud MQ: a save from before the pleas keeps none of the journey being left
 	OnwardLog.begin_load(self)  # cloud Y: a save from before the threads begins them afresh
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)

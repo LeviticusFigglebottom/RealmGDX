@@ -1,0 +1,216 @@
+extends SceneTree
+## Cloud MQ (QA AUDIT_9: "the country is worth going to, and nobody tells him that it is there"): what sends a newcomer out. New Journey
+## by its buttons, by keys. Set by code, and said so: the guided road is put aside by its own choice in the journal (OrientationLine).
+##   HO1  while the road guides him nothing of this hangs or is said; the road's last word names a village, the way there, and why
+##   HO2  the free goal line at home names that village and the compass has its place; no goal breaks off in the middle of a sentence
+##   HO3  the board's card has a notice from a village among its five; clicked, the journal, the goal and the compass lead there
+##   HO4  on the road and in the village the free goal line knows where he is
+##   HO5  whoever the notice names is met there and speaks of it
+##   HO6  a day later another notice; a small errand taken is done by a word to somebody of a village, paid once, and saved (F5, F9)
+##   HO7  whoever a notice calls missing is cast for nothing and asks for nobody (planted: without the rule the first one is)
+##   HO8  0 SCRIPT ERROR
+## godot --headless --path game --script res://tests/hamlets/test_hamlet_board.gd [-- seed=1]      (about 12 min)
+
+const HL := preload("res://tests/hamlets/hamlet_play_lib.gd")
+const QuestGoalT := preload("res://quests/quest_goal.gd")
+
+var p: Object = null
+var seed_val := 1
+var fails := 0
+var checks := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("seed="):
+			seed_val = int(a.trim_prefix("seed="))
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, more := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["ok  " if ok else "FAIL", id, what, "" if more == "" else "  [" + more.left(700) + "]"])
+
+
+func _goal() -> String:
+	return ValleyFirstHour.of(p.v).goal()
+
+
+## Where the compass leads: the quest he follows, else the point of a free goal line (ValleyHUD).
+func _point() -> Vector3:
+	var e := QuestGoalT.tracked(p.v, 0)
+	var at: Dictionary = QuestGoalT.place(p.v, 0, e) if not e.is_empty() else {}
+	return at["pos"] if at.has("pos") else p.v.hud.get(&"goal_point")
+
+
+func _run() -> void:
+	p = HL.new(self, "hamletboard%d" % seed_val)
+	if not await p.boot(seed_val):
+		_gate("HO1", false, "New Journey boots")
+	else:
+		await _all()
+	var errs: Array = (p.trap.lines as Array).filter(func(l: String) -> bool: return l.contains(".gd"))
+	_gate("HO8", errs.is_empty(), "no SCRIPT ERROR", str(errs))
+	print("HAMLET BOARD seed %d: %s" % [seed_val, "PASS" if fails == 0 else "%d FAILED" % fails])
+	print("SUMMARY %d/%d" % [checks - fails, checks])
+	await p.finish()
+	quit(0 if fails == 0 else 1)
+
+
+func _all() -> void:
+	await p.close_all()
+	await p.idle(2.0)
+	var b := ValleyHamlets.book(p.v)
+	var o := ValleyOrientation.of(p.v)
+	var before: bool = ValleyHamlets.guided(p.v) and b.board_rows(0).is_empty() and ValleyHamlets.free_goal(p.v) == ""
+	print("  guided %s, status '%s', %d notices, free goal '%s'" % [ValleyHamlets.guided(p.v), o.line().status(0), b.board_rows(0).size(), ValleyHamlets.free_goal(p.v)])
+	var toasts: Array = []
+	o.choose("skip")
+	await p.idle(0.3)
+	for l: Label in p.v.hud.find_children("*", "Label", true, false):
+		if l.is_visible_in_tree() and l.text.length() > 30:
+			toasts.append(l.text)
+	await p.idle(3.0)
+	var rows := b.board_rows(0)
+	var said := ValleyHamlets.way_out(p.v)
+	_gate("HO1", before and not ValleyHamlets.guided(p.v) and rows.size() == 1 and said != "" and toasts.any(func(t: String) -> bool: return t.contains(said)), "the road's last word: %s" % said, "%s %s %s" % [before, str(rows.size()), str(toasts)])
+	if rows.is_empty():
+		return
+	var village := String(rows[0]["settlement_name"])
+	var free := ValleyHamlets.free_goal(p.v)
+	await p.idle(1.5)
+	var broken: Array = []
+	for t: String in ["What You Left Behind: Sallow Jack, the green. Sallow Jack wants sixty in coin, or a name, for a letter that says who you were.", free]:
+		var w := ValleyFirstHour.whole(t, 96)
+		if w.length() > 96 or not (w.ends_with(".") or w.ends_with("!") or w.ends_with("?") or w.ends_with("\"")) or not t.begins_with(w.trim_suffix(".")):
+			broken.append(w)
+	_gate("HO2", _goal().contains(village) and _point().is_finite() and Vector2(_point().x, _point().z).length() > 200.0 and broken.is_empty(), "the free goal line: %s" % _goal(), "%s %s" % [str(_point()), str(broken)])
+	# the board, by the key
+	await p.to_daytime(8.0, 17.0)
+	var at := ValleyDeeds.NOTICE_BOARD_POS
+	await p.go(Vector3(at.x, 0.0, at.z), 1.8)
+	p.look_at(at)
+	await p.frames(20)
+	await p.key(KEY_E)
+	await p.frames(12)
+	var ids: PackedStringArray = p.card_ids()
+	var mine := "accept:" + String(b.board_rows(0)[0]["quest_id"])
+	var words := ""
+	for c: Dictionary in p.card_spec().get("choices", []):
+		if String(c.get("id", "")) == mine:
+			words = "%s | %s" % [c["text"], c["hint"]]
+	await p.press_card(mine)
+	await p.frames(10)
+	await p.close_all()
+	await p.idle(2.0)
+	var qid := mine.trim_prefix("accept:")
+	var run := b.run_by_quest(0, qid)
+	var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, qid)
+	_gate("HO3", ids.has(mine) and String(run.get("state", "")) == "asked" and String(e.get("status", "")) == "active" and _goal().contains(village) and _point().is_finite(), "the board: %s" % words, "%s | %s | %s" % [str(ids), _goal(), str(_point())])
+	if run.is_empty():
+		return
+	# out there
+	p.v.session.quest_log.pin_quest(p.v.local_slot, "")
+	var who := String(HamletBook.goal(run)["who"])
+	var rec: Dictionary = ValleyHamlets.town(p.v, String(run["id"])).rec
+	var arr := Vector3(rec["arrival"].x, 0.0, rec["arrival"].y)
+	await p.travel(arr * 0.6, 20.0, 400.0)
+	var road := ValleyHamlets.free_goal(p.v)
+	var road_at := ValleyHamlets.free_point(p.v, road)
+	await p.travel(Vector3(rec["pos"].x, 0.0, rec["pos"].y), 14.0, 500.0)
+	await p.idle(2.0)
+	var here := ValleyHamlets.free_goal(p.v)
+	var here_at := ValleyHamlets.free_point(p.v, here)
+	var leads_in: bool = Vector2(road_at.x, road_at.z).distance_to(rec["pos"]) < float(rec["radius"])
+	_gate("HO4", leads_in and road_at.is_finite() and here_at.is_finite() and road_at != here_at and road != "" and road != free and here.contains(village) and here != road, "on the road: %s  In the village: %s" % [road, here])
+	await p.to_daytime(8.5, 16.0)
+	await p.travel(ValleyHamlets.person_pos(p.v, run, who), 5.0, 120.0)
+	var met: bool = await p.talk_with(String(run["people"][who]["key"]))
+	var told: String = await p.say(ValleyHamlets.ASK + String(run["hid"])) if met else ""
+	await _leave()
+	_gate("HO5", met and told != "" and HamletBook.has(run, "met_" + who), "%s, in %s: %s" % [run["people"][who]["name"], village, told.left(160)])
+	await _errand(b)
+	_missing()
+
+
+func _leave() -> void:
+	var tk := SettlementTalk.of(p.v)
+	if tk.is_open() and await p.say("farewell") == "" and tk.is_open():
+		tk.close()
+	await p.frames(8)
+	await p.close_all()
+
+
+func _errand(b: HamletBook) -> void:
+	var first := int(b.posts(0)["n"])
+	var kinds: Array = []
+	for _i in 6:
+		await p.travel(Vector3.ZERO, 20.0, 600.0)
+		await p.until_day(p.day() + 1)
+		await p.to_daytime(8.0, 14.0)
+		await p.idle(2.0)
+		kinds = b.errands(0).filter(func(e: Dictionary) -> bool: return String(e["state"]) == "posted")
+		if not kinds.is_empty():
+			break
+	if kinds.is_empty():
+		_gate("HO6", false, "no small errand in six days", str(b.posts(0)))
+		return
+	var e: Dictionary = kinds[0]
+	var qid := HamletBook.QUEST + String(e["id"])
+	var bd: ValleyQuestBoard = p.v.session.quest_board
+	var hangs: bool = bd.notices(0).slice(0, 5).any(func(n: Dictionary) -> bool: return String(n["quest_id"]) == qid)
+	var took := bd.accept(0, qid)
+	await p.key(KEY_F5)
+	await p.frames(20)
+	e["state"] = "lapsed"
+	await p.key(KEY_F9)
+	await p.idle(4.0)
+	p.v = p.launcher.get(&"active_world") as LivingValley
+	p.roads = null
+	for _i in 60:
+		if SettlementTalk.crowd_of(p.v) != null:
+			break
+		await p.idle(1.0)
+	b = ValleyHamlets.book(p.v)
+	e = b.errand_by_quest(0, qid)
+	var kept := String(e.get("state", "")) == "taken"
+	var at: Dictionary = ValleyHamlets.quest_at(p.v, 0, qid).get("at", {})
+	await p.travel(at.get("pos", Vector3.ZERO), 6.0, 700.0)
+	await p.to_daytime(8.5, 16.0)
+	var purse: int = p.purse()
+	var said := ""
+	if await p.talk_with(String(e["key"])):
+		said = await p.say(ValleyHamlets.ERRAND + String(e["id"]))
+		await p.frames(6)
+		if p.rows().has(ValleyHamlets.ERRAND + String(e["id"])):
+			said = ""
+	await _leave()
+	_gate("HO6", hangs and bool(took["ok"]) and kept and int(b.posts(0)["n"]) > first and said != "" and p.purse() == purse + int(e["pay"]) and String(p.v.session.quest_log.get_entry(0, qid).get("status", "")) == "completed",
+		"the errand '%s' to %s of %s: %s" % [HamletBook.errand_text(e, "title"), e["name"], e["v"]["village"], said], "hangs %s, saved %s, %d -> %d of %d" % [hangs, kept, purse, p.purse(), int(e["pay"])])
+
+
+## The cast of every line, before and after the board calls one of its people missing.
+func _missing() -> void:
+	var snap := ValleyStories.snapshot(p.v.session)
+	var se := StoryEngine.of(p.v.session)
+	var wrong: Array = []
+	var planted := 0
+	var tried := 0
+	for id: String in StoryEngine.lines().keys():
+		snap["missing"] = {}
+		for r: Dictionary in se.cast_line(snap, id).values():
+			if String(r.get("kind", "")) != "person":
+				continue
+			var pid := int(r["ref"])
+			tried += 1
+			var again := func() -> bool: return se.cast_line(snap, id).values().any(func(x: Dictionary) -> bool: return String(x.get("kind", "")) == "person" and int(x["ref"]) == pid)
+			snap["missing"] = {}
+			planted += int(again.call())
+			snap["missing"] = {pid: true}
+			if again.call():
+				wrong.append("%s %s" % [id, r.get("name", "")])
+			snap["missing"] = {}
+	_gate("HO7", wrong.is_empty() and planted == tried and tried > 10, "%d people of the great lines, each called missing in turn: none is cast then" % tried, str(wrong))

@@ -119,7 +119,12 @@ func has(role: String) -> bool:
 	return g.has(role) and not (g[role] as Array).is_empty()
 
 
+var lost := {}                 # shades a form asked for and no palette has: they come out plain grey (tests ask for none, MA3)
+
+
 func col(role: String, t: float, k := 1.0) -> Color:
+	if not g.has(role):
+		lost[role] = true
 	var a: Array = g.get(role, [Color(0.3, 0.3, 0.3)])
 	var q: Color = a[clampi(int(t * float(a.size())), 0, a.size() - 1)]
 	return Color(minf(q.r * k, 1.0), minf(q.g * k, 1.0), minf(q.b * k, 1.0), 1.0)

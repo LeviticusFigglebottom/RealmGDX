@@ -45,6 +45,12 @@ const SIGNS := {
 	"craft": [[Vector2(-0.6, -0.8), Vector2(0.46, -0.8), Vector2(0.46, -0.5), Vector2(0.14, -0.38), Vector2(0.14, -0.22), Vector2(0.4, 0.0), Vector2(-0.4, 0.0), Vector2(-0.14, -0.22), Vector2(-0.14, -0.4), Vector2(-0.36, -0.52)]],
 	"arch": [[Vector2(-0.6, 0.0), Vector2(-0.5, -0.44), Vector2(-0.24, -0.74), Vector2(0.0, -0.82), Vector2(0.24, -0.74), Vector2(0.5, -0.44), Vector2(0.6, 0.0),
 		Vector2(0.2, 0.0), Vector2(0.2, -0.34), Vector2(0.0, -0.48), Vector2(-0.2, -0.34), Vector2(-0.2, 0.0)]],
+	# his own marks on the map: a claw's three strokes, a leaf, a tent, a chest, a pennant
+	"danger": [[Vector2(-0.52, -0.9), Vector2(-0.24, -0.9), Vector2(-0.36, 0.0)], [Vector2(-0.14, -1.0), Vector2(0.14, -1.0), Vector2(0.0, 0.1)], [Vector2(0.24, -0.9), Vector2(0.52, -0.9), Vector2(0.36, 0.0)]],
+	"harvest": [[Vector2(0.0, -1.0), Vector2(0.34, -0.68), Vector2(0.32, -0.36), Vector2(0.07, -0.16), Vector2(0.07, 0.06), Vector2(-0.07, 0.06), Vector2(-0.07, -0.16), Vector2(-0.32, -0.36), Vector2(-0.34, -0.68)]],
+	"shelter": [[Vector2(0.0, -0.9), Vector2(0.62, 0.0), Vector2(0.18, 0.0), Vector2(0.0, -0.42), Vector2(-0.18, 0.0), Vector2(-0.62, 0.0)]],
+	"cache": [[Vector2(-0.44, -0.78), Vector2(0.44, -0.78), Vector2(0.52, -0.5), Vector2(-0.52, -0.5)], [Vector2(-0.5, -0.4), Vector2(0.5, -0.4), Vector2(0.5, 0.0), Vector2(-0.5, 0.0)]],
+	"errand": [[Vector2(-0.4, -1.0), Vector2(0.5, -0.7), Vector2(-0.24, -0.4), Vector2(-0.24, 0.06), Vector2(-0.4, 0.06)]],
 }
 
 

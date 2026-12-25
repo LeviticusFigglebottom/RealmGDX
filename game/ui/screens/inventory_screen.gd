@@ -992,6 +992,10 @@ func _render_quick_bar() -> void:
 			refresh()
 			inventory_changed.emit(player_slot))
 		_spell_row.add_child(k)
+		var nm := Label.new()                   # its name beside the picture: three pictures alone told a newcomer nothing (QA)
+		nm.text = sp
+		nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_spell_row.add_child(nm)
 	for c in range(1, ItemLedger.QUICK_CELLS + 1):
 		var info := QuickBar.cell(gear, c)
 		var k := _socket("cell:%d" % c, 52.0)
@@ -1199,7 +1203,7 @@ func _render_item_card() -> void:
 	elif not GearCatalog.slots_for(it).is_empty():
 		verb = tr_key("screen.inventory.take_in_hand" if kind in [&"weapon", &"shield"] else "screen.inventory.put_on")
 	else:
-		verb = String({"eat": ScreenWords.w("screen.inventory.eat"), "drink": ScreenWords.w("screen.inventory.drink"), "bind": ScreenWords.w("screen.inventory.bind_a_wound"), "whet": ScreenWords.w("screen.inventory.whet_the_blade_in_hand"), "light": ScreenWords.w("screen.inventory.light_it")}.get(GearCatalog.use_of(it), ""))
+		verb = String({"eat": ScreenWords.w("screen.inventory.eat"), "drink": ScreenWords.w("screen.inventory.drink"), "bind": ScreenWords.w("screen.inventory.bind_a_wound"), "whet": ScreenWords.w("screen.inventory.whet_the_blade_in_hand"), "light": ScreenWords.w("screen.inventory.light_it"), "read": ScreenWords.w("screen.inventory.read_it")}.get(GearCatalog.use_of(it), ""))
 	if verb != "":
 		var eq_btn := _card_button("EquipActionButton", verb, true)
 		eq_btn.disabled = String(it.condition.get("state", "")) == "broken" and on == ""

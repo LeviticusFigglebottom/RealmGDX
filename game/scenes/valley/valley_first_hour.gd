@@ -5,7 +5,7 @@ extends Node
 ##
 ## The goal line: ValleyHUD.set_goal with the step the player is on: the meeting of a great line he has taken up, once its day
 ## and hour have come (ValleyStories.due_goal: somebody stands there and waits), else the guided road's current objective
-## (ValleyOrientation.goal_line), else the pinned quest's, else the first active quest's, else hud.goal.free.
+## (ValleyOrientation.goal_line), else the pinned quest's, else the first active quest's, else what there is to do where he stands (free_goal.gd).
 ##
 ## The gate: everything that reaches the screen is counted here (the feedback line through ValleyHUD.shown_hook, the
 ## notice bar through NoticeToastBar.gate, the prompt's and the goal's names by a look each frame). A notice that is
@@ -28,6 +28,7 @@ const NODE_NAME := "ValleyFirstHour"
 const DATA_REL := "ui/first_hour.json"
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
 const _QuestGoal := preload("res://quests/quest_goal.gd")
+const FreeGoal := preload("res://scenes/valley/free_goal.gd")
 const GOAL_EVERY_S := 0.5
 ## Tests only (test_z_first_hour --planted): true lets every notice through at once, as before cloud Z.
 static var planted_no_pacing := false
@@ -511,7 +512,7 @@ func tick(dt: float) -> void:
 		return
 	_goal_t = GOAL_EVERY_S
 	_watch_arrival()
-	h.set_goal_on_card(_card_tells_goal())
+	h.set_goal_on_card(_card_tells_goal() or ValleyKeyGate.fight_on(host) == &"boss" or _goal_is_above())
 	var g := goal()
 	if g != h.goal_text():
 		_learn(g)
@@ -541,6 +542,14 @@ func _card_tells_goal() -> bool:
 	if not is_instance_valid(ov) or bool((ov as Object).get(&"compact_quest")) or not (ov as Object).call(&"has_quest_beat", slot) or not (ov as Object).call(&"is_effectively_visible", slot):
 		return false
 	return String(_QuestGoal.tracked(host, slot).get("quest_kind", "")) == OrientationLine.QUEST_KIND
+
+
+## Below ground a goal above it has no line: it is told again when he is out (the compass shows the way out).
+func _goal_is_above() -> bool:
+	if not bool(host.get(&"_in_dungeon")):
+		return false
+	var g := _QuestGoal.goal(host, int(host.get(&"local_slot")))
+	return g.is_empty() or String(g["way"]) == "out"
 
 
 ## The goal line: a great line's meeting that is due, else the quest he tracks in the journal, the guided road's step in its own words; else the road's step,
@@ -581,9 +590,22 @@ func goal() -> String:
 		# A merchant has work of his own (cloud PR): his shop, not the notice board.
 		var vl := ValleyLife.of(host)
 		var shop := TownOwn.start_shop(vl.provider("townlife"), host) if vl != null else {}
-		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else UiPanelModel.shared_strings().tr_key("hud.goal.free")
-	var cap := int((_r("goal", {}) as Dictionary).get("max_chars", 96))
-	return g if g.length() <= cap else g.left(cap - 1).strip_edges() + "…"
+		g = UiPanelModel.shared_strings().tr_key("hud.goal.shop", {"shop": String(shop["name"])}) if not shop.is_empty() else String(FreeGoal.read(host)["words"])
+	return whole(g, int((_r("goal", {}) as Dictionary).get("max_chars", 96)))
+
+
+## As many whole sentences of `g` as `cap` letters hold, and never less than the first one: a goal is not cut in the middle of a
+## sentence (QA audit 9); the plate grows with it.
+static func whole(g: String, cap: int) -> String:
+	if g.length() <= cap:
+		return g
+	var out := ""
+	for i in g.length():
+		if i == g.length() - 1 or (g[i + 1] == " " and (g[i] in ".!?" or (g[i] in "\"”" and i > 0 and g[i - 1] in ".!?"))):
+			if out != "" and i + 1 > cap:
+				break
+			out = g.left(i + 1)
+	return out
 
 
 ## "A Land at War" (experiences.json `begins`: at_war): until he has put his hand to a roll the goal is the man who calls for hands

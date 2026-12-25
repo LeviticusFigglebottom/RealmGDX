@@ -758,6 +758,9 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+var refused: Array[String] = []          # why each spot was not taken when he last wanted to get down (tests, the overlay)
+
+
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
 ## hers, out of deep water, and with room for a standing body (a capsule test on world collision). Vector3.INF: none.
 ## `toward`: where a blow drives him (he comes down on that side of her); else her left, as one gets down.
@@ -773,21 +776,36 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 		r = -r
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
-		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
+		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
+		c - (r + f).normalized() * (side + 0.9), c + (r - f).normalized() * (side + 0.9), c + (f - r).normalized() * (side + 0.9), c + (f + r).normalized() * (side + 0.9)]
+	refused.clear()
 	for p: Vector3 in cands:
-		var gy := terrain.ground_y(p.x, p.z)
+		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
-		if absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
-			continue
-		if world != null and not world.is_walkable(q):
-			continue
 		var wy := terrain.water_y(q)
-		if is_finite(wy) and wy - gy > 0.5:
-			continue
-		if not _room_at(q, hb):
-			continue
-		return q + Vector3(0.0, 0.02, 0.0)
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+			refused.append("%.1f m under or over her" % (gy - c.y))      # l10n: ok (why a spot was refused, for the tests)
+		elif world != null and not world.is_walkable(q):
+			refused.append("not walkable")      # l10n: ok (why a spot was refused, for the tests)
+		elif is_finite(wy) and wy - gy > 0.5:
+			refused.append("deep water")      # l10n: ok (why a spot was refused, for the tests)
+		elif not _room_at(q, hb):
+			refused.append("no room")      # l10n: ok (why a spot was refused, for the tests)
+		else:
+			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
+## country the land alone was asked, a body stuck in the bank, and "There is no room to dismount here").
+func _floor_at(p: Vector3, near_y: float) -> float:
+	var gy := terrain.ground_y(p.x, p.z)
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null or near_y + 1.0 <= gy:
+		return gy
+	var rq := PhysicsRayQueryParameters3D.create(Vector3(p.x, near_y + 1.0, p.z), Vector3(p.x, gy - 0.05, p.z), 1)
+	var hit := space.intersect_ray(rq)
+	return maxf(gy, float((hit["position"] as Vector3).y)) if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.6 else gy
 
 
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
@@ -796,13 +814,15 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return true
+	# From the knee up: on a bank of single voxels the next step touched a body that stood right on this one, and there was never room.
+	var knee := 0.35
 	var cap := CapsuleShape3D.new()
 	cap.radius = RigActor.RADIUS
-	cap.height = RigActor.HEIGHT
+	cap.height = RigActor.HEIGHT - knee
 	var qp := PhysicsShapeQueryParameters3D.new()
 	qp.shape = cap
 	qp.collision_mask = 1
-	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05, 0.0))
+	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, knee + cap.height * 0.5 + 0.05, 0.0))
 	qp.exclude = hb.exclude
 	return space.intersect_shape(qp, 1).is_empty()
 

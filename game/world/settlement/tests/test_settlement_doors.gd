@@ -128,14 +128,11 @@ func _near_dress(rec: Dictionary, p: Vector2) -> String:
 	var best := "nothing of the dressing within 1.5 m"
 	var bd := 1.5
 	var sm: Dictionary = rec.get("dress", {})
-	for key: String in ["yards", "fronts"]:
-		for y: Dictionary in sm.get(key, []):
-			var runs: Array = y["runs"] if key == "fronts" else [y["cells"]]
-			for run: PackedVector2Array in runs:
-				for c: Vector2 in run:
-					if c.distance_to(p) < bd:
-						bd = c.distance_to(p)
-						best = "%s cell of %s %.2f m off" % [key, String(y["building"]), bd]
+	for y: Dictionary in sm.get("yards", []):
+		for c: Vector2 in y["cells"]:
+			if c.distance_to(p) < bd:
+				bd = c.distance_to(p)
+				best = "yard cell of %s %.2f m off" % [String(y["building"]), bd]
 	return best
 
 

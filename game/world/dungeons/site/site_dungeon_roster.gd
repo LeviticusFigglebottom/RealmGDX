@@ -188,11 +188,11 @@ const FIRST_KINDS := {"ice_cave": {"ice_cavern": 5, "cave": 1, "lair": 1}, "lava
 	"sinkhole": {"flooded_depth": 2, "cave": 2, "insect_hive": 0.7, "fey_hollow": 0.5, "smugglers_cove": 0.3},
 	"abandoned_mine": {"mine": 4, "delve_hold": 1, "siege_tunnel": 1}, "sunken_temple": {"sunken_temple": 2, "cult_shrine": 1}}
 
+static var keeps_first := true   # (a test plants false)
+
 static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
-	var first := {}
-	for s: Variant in region_plan.get("sites", []):
-		if s is Dictionary and bool((s as Dictionary).get("first", false)):
-			first[String((s as Dictionary).get("id", ""))] = true
+	# asked of the country, not of the site: a journey with more ruins than usual has some that its plan does not list (apply_ruin_frequency)
+	var first: bool = keeps_first and (region_plan.get("sites", []) as Array).any(func(s: Variant) -> bool: return s is Dictionary and bool((s as Dictionary).get("first", false)))
 	var hamlets: Array = region_plan.get("hamlets", [])
 	var hub_culture := ""
 	for h: Variant in hamlets:
@@ -212,7 +212,7 @@ static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
-		if first.has(String(rec.site_id)):
+		if first:
 			rec["first"] = true
 			rec["kind"] = kind_of(rec, FIRST_KINDS)
 		rows.append([rec, int(spec.slot), near])

@@ -10,12 +10,14 @@ extends RefCounted
 ## One try each at each fair for a few coppers; a bounded prize, a keepsake and a name. Who does not win sees one of the town win.
 ##
 ## The day is no calendar of its own: TownRhythm's holidays of the town's culture and its market days (`fair_on`, pure).
-## Nothing of it under siege or in a plague (the traders' `stay_away`). Everything drawn is a function of the seed and the day,
+## Nothing of it under siege or in a plague (the traders' `stay_away`), nor when hunger or fire keeps the town from its feast; where
+## the nights are hungry it goes by the season's own name and is a thing of the day (`as_kept`). Everything drawn is a function of the seed and the day,
 ## so a load finds the same wind, arrows and rivals. Per slot in TownLifeLog part "fair": {day (the fair's), shots [points],
 ## paid, waited, ring_paid, ring_won, duel (the arena's), told, wins {butts, ring}}.
 ## RNG: RealmRng STREAM_TWN_LIFE, keys 0x7600.. (this part's namespace); the bout's rounds are the arena's.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
+const JK := preload("res://core/journey_knobs.gd")
 const DATA_SUB := "towns/fair.json"
 const PART := "fair"
 const SALT := 0x7600
@@ -25,6 +27,9 @@ const TRIES := 240          # bouts fought out to say an honest chance
 
 ## The planted fault (tests): true lets a second try be paid for at the same fair.
 static var planted_twice := false
+
+static var _year_asked: Array = [0, 0, 0, null]
+static var _year_said := ""
 
 var look: Dictionary = {}         # what stands now, for tests and the PC's pictures: {game: {pos, yaw}}
 var _spots_key := ""
@@ -146,7 +151,36 @@ static func coming(tl: Object, lv: Node, day: int) -> Dictionary:
 	if town.is_empty() or TownVisitors._kept_away(tl.call(&"crises_at", lv, TownLife.VALLEY_SID) as Array):
 		return {}
 	var s: Object = lv.get(&"session")
-	return next_fair(TownLife._seed(s), town, String(s.call(&"settlement_culture")) if s.has_method(&"settlement_culture") else "", day)
+	var f := next_fair(TownLife._seed(s), town, String(s.call(&"settlement_culture")) if s.has_method(&"settlement_culture") else "", day)
+	return as_kept(f, year_of(s))
+
+
+## What this year leaves of a fair, by the same reasons as the feast's (TownFeast: PR's third blind reading found a harvest fair on
+## the board over a harvest kept behind barred doors): "hunger" | "fire" | "siege", "dark" where the nights are hungry, "" as ever.
+## Asked in every frame, answered once an hour of the Chronicle: its list of towns is long.
+static func year_of(session: Object) -> String:
+	var ch := TownFeast._chronicle(session)
+	var hour := floori(float(int(ch.call(&"get_tick"))) / 60.0) if ch != null else -1
+	var town: Variant = session.get(&"active_settlement_id")
+	if _year_asked[0] == session.get_instance_id() and _year_asked[1] == (ch.get_instance_id() if ch != null else 0) and _year_asked[2] == hour and _year_asked[3] == town:
+		return _year_said
+	var why := TownFeast.trouble(TownFeast._town(session, ch)) if ch != null else ""
+	_year_asked = [session.get_instance_id(), ch.get_instance_id() if ch != null else 0, hour, town]
+	_year_said = why if why != "" else ("dark" if TownWorld.is_hungry(JK.overrides_of(session)) else "")
+	return _year_said
+
+
+## The fair `f` in such a year: none in hunger, fire or siege; where the nights are hungry it is a day's trade under the season's own
+## name, over well before dusk, and never the feast's, which nobody keeps in the open.
+static func as_kept(f: Dictionary, year: String) -> Dictionary:
+	if f.is_empty() or year == "":
+		return f
+	if year != "dark":
+		return {}
+	var out := f.duplicate()
+	out["name"] = String((doc().get("seasons", []) as Array)[int(f["season"])])
+	out["dark"] = true
+	return out
 
 
 # ------------------------------------------------------------------ the butts (pure)
@@ -306,7 +340,7 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 	var el: Object = (tl.get(&"handlers") as Dictionary).get("election", null)      # the town chooses first, one thing at a time
 	if el != null and String(el.call(&"eve_line", tl, lv)) != "":
 		return ""
-	return word("soon", {"Fair": _big(String(f["name"])), "days": left}) if left <= int(doc().get("soon_days", 3)) and (left > 1 or TownLife.hour_of(lv) < _hour("eve")) else ""
+	return word("soon_dark" if bool(f.get("dark", false)) else "soon", {"Fair": _big(String(f["name"])), "days": left}) if left <= int(doc().get("soon_days", 3)) and (left > 1 or TownLife.hour_of(lv) < _hour("eve")) else ""
 
 
 ## TownVisitors' line for the evening before, when the market of `day` is a fair.
@@ -325,7 +359,7 @@ static func notice(lv: Node) -> Dictionary:
 	var left := int(f.get("day", 1 << 40)) - day
 	if left > int(doc().get("soon_days", 3)):
 		return {}
-	return {"k": _big(String(f["name"])), "v": word("board", {"days": left}) if left > 0 else word("board_today", {"until": _clock("until")})}
+	return {"k": _big(String(f["name"])), "v": word("board_dark" if bool(f.get("dark", false)) else "board", {"days": left}) if left > 0 else word("board_today", {"until": _clock("until")})}
 
 
 ## Who took the prizes: the player's own, or one of the town.

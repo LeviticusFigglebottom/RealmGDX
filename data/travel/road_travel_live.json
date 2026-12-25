@@ -7,6 +7,7 @@
     "encounter_out_m": 10.0,
     "party_reach_m": 5.0
   },
+  "way": {"doc": "Cloud W (FC, 25 December): one measure of time for the road post and for one who rides himself. In the open country a trip is as long as its roads are on the ground (game/world/region/road_ways.gd) and takes the hours that ground takes at these paces, by the day's own length. walk_mps: his own walk (RigActor.WALK). ride_mps: a trot on a road (3.9 x 1.15, data/ai/mounts.json) with rests. Whoever rides himself may canter and is there about a fifth sooner. off_road: how many times the straight line, where no road joins two towns.", "walk_mps": 2.8, "ride_mps": 4.2, "off_road": 1.4},
   "ferry": {
     "dest_hamlet": "west_lakeland",
     "home_hamlet": "hub_meadow",

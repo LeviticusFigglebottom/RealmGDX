@@ -1,11 +1,14 @@
 extends RefCounted
 ## The ground of the map: the real one, read once on a worker and drawn once into a texture that is kept.
-## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only.
-## The worker reads heights, the water's edge and the woods into two small images, and makes the penman's strokes
+## A sheet is a square of country. "valley": Belorgard's 512 m. "country": the whole plan, region on only. "land:<side>:<x>:<z>":
+## a part of the country in a finer hand, made where he looks closely (finer()) and let go again: the chart is one map, its
+## sheets lie on one another like a surveyor's.
+## Workers read heights, the water's edge and the woods into two small images, and one of them makes the penman's strokes
 ## (hachures, trees, walls, roads, bridges, houses) as one coloured mesh in sheet metres. The main thread only hands
 ## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
 ## Names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
 
+const Towns := preload("res://world/settlement/settlement_planner.gd")
 const NODE := "ChartGround"
 const TEX := 2048
 const N := 257                        # samples a side
@@ -16,20 +19,34 @@ static var INK: Color:
 	get: return ink("ink")
 static var _inks := {}
 
+## The sides of the finer sheets, metres, and how many are kept at once besides the whole and home.
+const FINER_M: Array[float] = [2304.0, 768.0]
+const KEPT := 6
+const LANDS := &"chart_lands"
+
 signal drawn
 
 var kind := "valley"
 var rect := Rect2(-256, -256, 512, 512)      # world metres (x, z)
 var texture: ViewportTexture = null          # the drawn sheet, null until it is there
+var ready := false                           # read and drawn (headless: read)
 var heights := PackedFloat32Array()          # N x N
 var waters := PackedFloat32Array()           # N x N: metres to the water's edge, negative in it
 var roads: Array[Dictionary] = []            # {pts: PackedVector2Array, half, rank (1 highroad, 2 lane or trail)}
 var houses: Array[Rect2] = []                # footprints, world metres
-var build_ms := 0.0                          # on the worker
+var build_ms := 0.0                          # from its beginning until the workers are done
 var hand_ms := 0.0                           # on the main thread
 var _col: Dictionary[String, Color] = {}     # the inks, looked up before the worker starts
-var _world: ValleyWorld = null
-var _task := -1
+var _world: ValleyWorld = null               # the main thread's: it may be gone before the worker is done
+var _ls: ValleyLandscapeBuilder = null       # the worker's own hold on what it reads, let go in _forget
+var _design: RegionDesign = null
+var _bands: Array = []                       # row -> [heights, waters, wood, field]
+var _mask := PackedByteArray()
+var _relief := PackedByteArray()
+var _samples := -1                           # the rows' group, then
+var _task := -1                              # the pen's
+var _gone := false                           # its valley went while it was drawn: the workers stop at their next step, and it is never `ready`
+var _t0 := 0
 var _vp: SubViewport = null
 var _wood := PackedFloat32Array()
 var _field := PackedFloat32Array()
@@ -62,21 +79,83 @@ static func of(world: ValleyWorld, p_kind := "valley") -> RefCounted:
 	return g
 
 
+## Which finer sheets belong under `view`, the broad ones first: [kind, rect]. Pure.
+static func finer_for(view: Rect2, whole: Rect2) -> Array[Array]:
+	var out: Array[Array] = []
+	for side: float in FINER_M:
+		if side > whole.size.x * 0.8 or view.size.x > side * 0.95:
+			continue
+		var step := side * 0.25
+		var c := (view.get_center() / step).round() * step
+		c = c.clamp(whole.position + Vector2.ONE * side * 0.5, whole.end - Vector2.ONE * side * 0.5)
+		out.append(["land:%d:%d:%d" % [int(side), roundi(c.x), roundi(c.y)], Rect2(c - Vector2.ONE * side * 0.5, Vector2.ONE * side)])
+	return out
+
+
+## The finer sheets to lay under `view`, broad ones first; those that are missing are begun, one at a time. [] without a country.
+static func finer(world: ValleyWorld, view: Rect2) -> Array[RefCounted]:
+	var out: Array[RefCounted] = []
+	if not is_instance_valid(world) or world.region == null or world.landscape == null:
+		return out
+	var whole := of(world, "country")
+	var kept: Array = world.landscape.get_meta(LANDS, [])
+	world.landscape.set_meta(LANDS, kept)
+	var home := of(world, "valley")
+	var busy: bool = not whole.ready or not home.ready or kept.any(func(g: RefCounted) -> bool: return not g.ready)
+	for w: Array in finer_for(view, whole.rect):
+		var at := kept.find_custom(func(g: RefCounted) -> bool: return g.kind == w[0])
+		if at >= 0:
+			kept.append(kept.pop_at(at))                 # looked at last, let go last
+		elif not busy:
+			var g: RefCounted = load("res://ui/map/chart_ground.gd").new()
+			g.call(&"_start", world, w[0])
+			kept.append(g)
+			busy = true
+	while kept.size() > KEPT and kept[0].ready:
+		kept.pop_front().let_go()
+	for g: RefCounted in kept:                        # one beside the wanted one serves until that is drawn
+		if g.rect.intersects(view) and view.size.x < g.rect.size.x * 1.4:
+			out.append(g)
+	if home.rect.intersects(view) and (view.size.x < home.rect.size.x * 2.2 or not whole.ready):
+		out.append(home)
+	out.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.rect.size.x > b.rect.size.x)
+	return out
+
+
+func let_go() -> void:
+	texture = null
+	if is_instance_valid(_vp):
+		_vp.queue_free()
+	_vp = null
+
+
 func _start(world: ValleyWorld, p_kind: String) -> void:
 	kind = p_kind
 	_world = world
+	_ls = world.landscape
+	_design = world.region.design if kind != "valley" else null
 	for id: String in ["road", "hedge", "roof", "thatch", "leaf"]:
 		_col[id] = colour(id)
 	if kind == "country":
 		var h := world.region.design.half
 		rect = Rect2(-h, -h, h * 2.0, h * 2.0)
-	_task = WorkerThreadPool.add_task(_read, false, "the map's ground")     # l10n: ok (the worker task's name in the debugger)
+	elif kind.begins_with("land:"):
+		var q := kind.split_floats(":")
+		rect = Rect2(q[2] - q[1] * 0.5, q[3] - q[1] * 0.5, q[1], q[1])
+	_t0 = Time.get_ticks_usec()
+	_bands.resize(N)
+	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
 	world.get_tree().process_frame.connect(_poll)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+	if what == NOTIFICATION_PREDELETE:
+		if _samples >= 0:
+			WorkerThreadPool.wait_for_group_task_completion(_samples)
+		if _task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_task)
+		if is_instance_valid(_vp):
+			_vp.queue_free()                          # its picture hangs in the world's node, which outlives a load
 
 
 func to_sheet(p: Vector2) -> Vector2:
@@ -106,39 +185,66 @@ func _slope(p: Vector2, d: float) -> Vector2:
 # ------------------------------------------------------------------ the worker
 
 func _read() -> void:
-	var t0 := Time.get_ticks_usec()
-	var ls := _world.landscape
-	var design: RegionDesign = _world.region.design if kind == "country" else null
-	heights.resize(N * N)
-	waters.resize(N * N)
-	_wood.resize(N * N)
-	_field.resize(N * N)
-	var step := rect.size.x / float(N - 1)
-	for j in N:
-		for i in N:
-			var x := rect.position.x + i * step
-			var z := rect.position.y + j * step
-			var k := j * N + i
-			var b: Dictionary
-			if design:
-				heights[k] = design.sample_height(x, z)
-				waters[k] = design._query_river_info(x, z).x
-				b = design.sample_biome(x, z)
-			else:
-				x = clampf(x, -255.9, 255.9)
-				z = clampf(z, -255.9, 255.9)
-				heights[k] = ls.voxel_field.height_at(x, z)
-				waters[k] = ls.voxel_field.river_edge_at(x, z)
-				b = ls.sample_biome(x, z)
-				_field[k] = 1.0 if x > 78.0 and x < 172.0 and z > 26.0 and z < 80.0 else 0.0      # the wheat (ValleyLandscapeBuilder.sample_biome)
-			_wood[k] = float(b["forest_weight"]) if bool(b["building_clear"]) else 0.0
+	if _gone:
+		return
+	var ls := _ls
+	var design := _design
+	for b: Array in _bands:
+		heights.append_array(b[0])
+		waters.append_array(b[1])
+		_wood.append_array(b[2])
+		_field.append_array(b[3])
+	_bands.clear()
+	_mask.resize(N * N * 3)
+	var reach := _reach()
+	for k in N * N:
+		_mask[k * 3] = int(clampf(waters[k] / reach * 0.5 + 0.5, 0.0, 1.0) * 255.0)
+		_mask[k * 3 + 1] = int(clampf(_wood[k], 0.0, 1.0) * 255.0)
+		_mask[k * 3 + 2] = int(_field[k] * 255.0)
+	_relief = heights.to_byte_array()
 	_read_ways(ls, design)
-	_draw_fields(ls)
-	_draw_hachures()
-	_draw_roads()
-	_draw_houses(ls, design)
-	_draw_trees()
-	build_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	for step: Callable in [_draw_fields.bind(ls), _draw_hachures, _draw_roads, _draw_houses.bind(ls, design), _draw_trees]:
+		if _gone:
+			return
+		step.call()
+	build_ms = (Time.get_ticks_usec() - _t0) / 1000.0
+
+
+## Metres of water's distance either side that the mask holds.
+func _reach() -> float:
+	return rect.size.x / 32.0
+
+
+## One row of samples, into its own arrays: many rows are read at once.
+func _read_row(j: int) -> void:
+	if _gone:
+		return
+	var h := PackedFloat32Array()
+	var w := PackedFloat32Array()
+	var wood := PackedFloat32Array()
+	var field := PackedFloat32Array()
+	h.resize(N)
+	w.resize(N)
+	wood.resize(N)
+	field.resize(N)
+	var step := rect.size.x / float(N - 1)
+	var z := rect.position.y + j * step
+	for i in N:
+		var x := rect.position.x + i * step
+		var b: Dictionary
+		if _design:
+			h[i] = _design.sample_height(x, z)
+			w[i] = _design._query_river_info(x, z).x
+			b = _design.sample_biome(x, z)
+		else:
+			x = clampf(x, -255.9, 255.9)
+			z = clampf(z, -255.9, 255.9)
+			h[i] = _ls.voxel_field.height_at(x, z)
+			w[i] = _ls.voxel_field.river_edge_at(x, z)
+			b = _ls.sample_biome(x, z)
+			field[i] = 1.0 if x > 78.0 and x < 172.0 and z > 26.0 and z < 80.0 else 0.0      # the wheat (ValleyLandscapeBuilder.sample_biome)
+		wood[i] = float(b["forest_weight"]) if bool(b["building_clear"]) else 0.0
+	_bands[j] = [h, w, wood, field]
 
 
 func _read_ways(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
@@ -154,6 +260,11 @@ func _read_ways(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 		for id: String in design.road_ids:
 			var rank: int = int(design.road_kinds[id])
 			roads.append({"pts": design.road_splines[id] as PackedVector2Array, "half": 3.0 if rank == 1 else 2.0, "rank": rank})
+	for r: Dictionary in roads:
+		var box := Rect2((r["pts"] as PackedVector2Array)[0], Vector2.ZERO)
+		for p: Vector2 in r["pts"]:
+			box = box.expand(p)
+		r["box"] = box
 
 
 func _rand(i: int, j: int, s: int) -> float:
@@ -220,6 +331,8 @@ func _fill(pts: PackedVector2Array, col: Color) -> void:
 func _draw_hachures() -> void:
 	var gap := rect.size.x / 118.0
 	for j in 118:
+		if _gone:
+			return
 		for i in 118:
 			var p := rect.position + Vector2(i + 0.15 + 0.7 * _rand(i, j, 31), j + 0.15 + 0.7 * _rand(i, j, 37)) * gap
 			var g := _slope(p, gap * 0.7)
@@ -255,7 +368,10 @@ func _draw_fields(ls: ValleyLandscapeBuilder) -> void:
 		return
 	for r: Dictionary in ls.site_plan.runs:
 		var hedge := String(r["type"]) == "hedge"
-		_line(r["pts"], _px(1.7), Color(INK, 0.5) if not hedge else Color(_col["hedge"], 0.75), _px(7.0) if hedge else 0.0)
+		if hedge:
+			_line(r["pts"], _px(1.7), Color(_col["hedge"], 0.75), _px(7.0))
+		else:                                             # stone by stone: a bare thin stroke among the houses reads as a line from a sign to a name
+			_line(r["pts"], _px(3.0), Color(INK, 0.7), _px(3.2))
 
 
 func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:
@@ -265,15 +381,19 @@ func _box(c: Vector2, half: Vector2, rot := 0.0) -> PackedVector2Array:
 	return out
 
 
-func _house(c: Vector2, half: Vector2, big: bool) -> void:
-	houses.append(Rect2(c - half, half * 2.0))
+## `half` in the house's own frame, turned by `rot`.
+func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0) -> void:
+	var round_it := Rect2(c, Vector2.ZERO)
+	for q: Vector2 in _box(c, half, rot):
+		round_it = round_it.expand(q)
+	houses.append(round_it)
 	half = half.max(Vector2.ONE * _px(5.0))
-	var box := _box(c, half)
-	_fill(_box(c + Vector2.ONE * _px(3.5), half), Color(INK, 0.35))            # its shadow, south-east as the hills'
+	var box := _box(c, half, rot)
+	_fill(_box(c + Vector2.ONE * _px(3.5), half, rot), Color(INK, 0.35))            # its shadow, south-east as the hills'
 	_fill(box, _col["roof"] if big else _col["thatch"])
 	box.append(box[0])
 	_line(box, _px(3.4), INK)
-	var along := Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)
+	var along := (Vector2(half.x, 0) if half.x >= half.y else Vector2(0, half.y)).rotated(rot)
 	_stroke(c - along, c + along, _px(1.8), _px(1.8), Color(INK, 0.8))           # the ridge
 
 
@@ -294,14 +414,25 @@ func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 			for part: Variant in s.get("parts", []):
 				if part is Dictionary and (part as Dictionary).get("pos") is Vector2 and (part as Dictionary).get("half") is Vector2 and ((part as Dictionary)["half"] as Vector2).x > 2.0:
 					_house(part["pos"], part["half"], false)
+		for rec: Dictionary in design.settlement_recs:                           # the other villages and the towns
+			if not rect.grow(float(rec.get("max_reach", rec["radius"]))).has_point(rec["pos"]):
+				continue
+			for st: Dictionary in rec.get("streets", []):
+				if not bool(st["real"]) and (st["points"] as PackedVector2Array).size() > 1:      # a real one is a road, drawn with the roads
+					_band(st["points"], maxf(float(st["half_width"]), _px(1.6)), _col["road"])
+			for b: Dictionary in rec.get("buildings", []):
+				var own := Towns.own_half(b)
+				_house(b["pos"], own, String(b["type"]) != "cottage", Towns.in_world(b, Vector2.RIGHT).angle())
 
 
 ## Woods: single trees, drawn from the north down so that the nearer stands before the farther.
 func _draw_trees() -> void:
 	var gap := rect.size.x / 62.0
-	var ls := _world.landscape
-	var design: RegionDesign = _world.region.design if kind == "country" else null
+	var ls := _ls
+	var design := _design
 	for j in 62:
+		if _gone:
+			return
 		for i in 62:
 			var p := rect.position + Vector2(i + 0.5 + 0.8 * (_rand(i, j, 5) - 0.5) + 0.5 * (j % 2), j + 0.5 + 0.7 * (_rand(i, j, 9) - 0.5)) * gap
 			if not rect.grow(-gap * 0.6).has_point(p):
@@ -315,6 +446,8 @@ func _draw_trees() -> void:
 
 func _near_way(p: Vector2, d: float) -> bool:
 	for r: Dictionary in roads:
+		if not (r["box"] as Rect2).grow(d + float(r["half"])).has_point(p):
+			continue
 		var pts: PackedVector2Array = r["pts"]
 		for k in pts.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(p, pts[k], pts[k + 1]).distance_to(p) < d + float(r["half"]):
@@ -347,7 +480,24 @@ func _tree(p: Vector2, r: float, fir: bool) -> void:
 # ------------------------------------------------------------------ the main thread
 
 func _poll() -> void:
-	if not is_instance_valid(_world) or not _world.is_inside_tree():
+	_gone = not is_instance_valid(_world) or _world.landscape != _ls       # a load keeps the world's node and gives it another valley
+	if _samples >= 0:
+		if not WorkerThreadPool.is_group_task_completed(_samples):
+			return
+		WorkerThreadPool.wait_for_group_task_completion(_samples)
+		_samples = -1
+		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
+		return
+	if _gone:                                          # the world went while its ground was read
+		if _task < 0 or WorkerThreadPool.is_task_completed(_task):
+			if _task >= 0:
+				WorkerThreadPool.wait_for_task_completion(_task)
+				_task = -1
+			_forget()
+			let_go()
+			(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_poll)
+		return
+	if not _world.is_inside_tree():
 		return
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
@@ -357,6 +507,7 @@ func _poll() -> void:
 		if DisplayServer.get_name() == "headless":
 			_world.get_tree().process_frame.disconnect(_poll)
 			_forget()
+			ready = true
 			drawn.emit()
 			return
 		var t0 := Time.get_ticks_usec()
@@ -366,6 +517,7 @@ func _poll() -> void:
 	_world.get_tree().process_frame.disconnect(_poll)
 	texture = _vp.get_texture()
 	_forget()
+	ready = true
 	drawn.emit()
 
 
@@ -375,29 +527,26 @@ func _forget() -> void:
 	_i.clear()
 	_wood.clear()
 	_field.clear()
+	_mask.clear()
+	_relief.clear()
+	_ls = null
+	_design = null
 
 
 func _hand_over() -> void:
 	_vp = SubViewport.new()
-	_vp.name = "ChartSheet_" + kind
+	_vp.name = "ChartSheet_" + kind.replace(":", "_")
 	_vp.size = Vector2i(TEX, TEX)
 	_vp.disable_3d = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var mask := PackedByteArray()
-	mask.resize(N * N * 3)
-	var reach := rect.size.x / 32.0                        # metres of water distance either side the mask holds
-	for k in N * N:
-		mask[k * 3] = int(clampf(waters[k] / reach * 0.5 + 0.5, 0.0, 1.0) * 255.0)
-		mask[k * 3 + 1] = int(clampf(_wood[k], 0.0, 1.0) * 255.0)
-		mask[k * 3 + 2] = int(_field[k] * 255.0)
 	var paper := ColorRect.new()
 	paper.size = Vector2(TEX, TEX)
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter("heights", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RF, heights.to_byte_array())))
-	mat.set_shader_parameter("mask", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RGB8, mask)))
+	mat.set_shader_parameter("heights", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RF, _relief)))
+	mat.set_shader_parameter("mask", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_RGB8, _mask)))
 	mat.set_shader_parameter("span_m", rect.size.x)
-	mat.set_shader_parameter("reach_m", reach)
+	mat.set_shader_parameter("reach_m", _reach())
 	paper.material = mat
 	_vp.add_child(paper)
 	var arrays := []
