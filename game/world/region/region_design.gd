@@ -196,6 +196,8 @@ static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overr
 		for site: Dictionary in out.get("sites", []):         # said once, when the country is laid out, and kept with it: a place laid before never changes its ground
 			if PoiBody.holds_mouth(String(site.get("poi", ""))):
 				site["in_body"] = true
+		if out.has("digest"):
+			out["digest"] = preload("res://world/region/region_plan.gd").compute_digest(out)      # the seal is of the plan with this word in it
 	return out
 
 
