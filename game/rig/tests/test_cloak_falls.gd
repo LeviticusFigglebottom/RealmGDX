@@ -73,7 +73,7 @@ func _person(worn: Array, armed := false) -> RigActor:
 	var w: Dictionary = (Sheet.PEOPLE["owner"] as Dictionary).duplicate()
 	w.merge({"shield": "", "worn": worn, "dress": "plain"}, true)
 	if armed:
-		w.merge({"arch": "arming_sword", "shield": "heater"}, true)
+		w.merge({"arch": "arming_sword", "shield": "heater_shield"}, true)
 	var a := Sheet.dressed(root, w)
 	a.anim.ready = armed
 	var t0 := Time.get_ticks_msec()
