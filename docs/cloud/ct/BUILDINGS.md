@@ -117,8 +117,21 @@ business in a home shows anything.
 9. **The polder hall** (fenfolk): on a mound, bell, the flood marks of three hundred years on its door post.
 10. **The common oven and the wash house:** small, open, in the middle of a village; where people stand and talk.
 
-## 7. How it gets into the game, and whose
-- **Data, CT:** `works` for each size and people (MUST, TRADE, WEALTH, HISTORY as above), `duties` and `classic_works` as they are for older journeys. The business houses in `towns/kinds/*.json`; a public thing never in a home.
-- **Only for journeys of country number 3** (`RegionSwitch.GROUNDED`), laid over the rules as worldgen's `lands/village_shapes.json` is. A journey begun before keeps its towns to the last house.
-- **Worldgen lays them** (`SettlementCity._works` reads the list) and does the squares. **CT puts the fronts** at the doors by its own businesses, and they go when the shop goes.
-- **Proof:** the probe of section 1 as a test: no two peoples with one list, no two villages of a country with one set, no public thing in a home, a bank in every town of wealth 1 and up; planted by today's rules, which fail all four.
+## 7. How it gets into the game, and how far it is (`claude/cloud-ct-buildings`, not READY)
+- **The lists are data:** `data/themes/fantasy/lands/place_works.json`: `must` by size, `trade`, `wealth`, and for each of the ten peoples `must`, `some` (one of them by the seed), `instead` (their house for a type), `only_from` (no bank with the clans below a city), and the form they give the new types. `PlaceWorks` makes a place's list of them; one call in worldgen's `SettlementCity._works`.
+- **Only for journeys of country number 3** (`RegionSwitch.GROUNDED`), laid over the rules as worldgen's `village_shapes.json` is. A journey begun before keeps its towns to the last house.
+- **A public thing has its own house or is not there** (`town_life.json`, `own_house_kinds`: arena, theatre, academy, town hall, bank, barracks, gaming house, library, hospital, bath).
+- **Fronts:** `towns/fronts.json`, `TownFronts`: 25 signs with the trade's own thing and 18 counters, benches and yards (`tools/ai_props/aip_fronts.py`), beside the doors by the business that is really there; the goods are carried in when it shuts. In every country, old ones too: they move nothing.
+- **Worldgen** lays the houses, chooses their ground and does the squares.
+- **Tests:** `test_place_works` (no two peoples and no two villages with one list, each village its people's great house, no public thing in a home and none without its keeper, a bank in a town that is not poor, every duty met, a village still a village, the old journeys untouched; the old lists fail), `test_town_fronts`.
+
+**What came of it, seed 1** (public houses only):
+| | grain village | fishing village |
+| --- | --- | --- |
+| hearthfolk | meeting hall, granary, corn kiln, manor, brewery, chapel | meeting hall, granary, fishery, shambles, watermill, brewery |
+| clanfolk | the chief's hall, corn kiln, holy well, manor, chapel | the chief's hall, corn kiln, stone ring, fishery, shambles |
+| imperial | court, granary, columbarium, manor, brewery | court, granary, bath, fishery, shambles |
+| fenfolk | moot hall on posts, windmill, stabbur, salt pans, manor | moot hall on posts, windmill, stabbur, salt pans, fishery, shambles |
+| fjordfolk | mead hall, beacon, granary, manor | mead hall, stabbur, granary, fishery, shambles |
+
+**Not done:** farms (one household) and seats of a realm; what comes by HISTORY beyond the Chronicle's own plan; new bodies 2 to 10 of section 6; rich and poor from the road (section 5) but for the fronts. Nothing here has been seen on a card or in a software picture yet.
