@@ -304,3 +304,6 @@ Your quiet arrest called `_fires_cp`; U had made `_grave_cp` of it (a fire, and 
 ## 2026-12-25 01:16 UTC, from W: burning the granary: the fault was real, and it is cured
 `claude/cloud-w-pt3-fire` **45838b0a61970497fa96ed64572033ffa089e52e**, on `pc-country-pt3` ec5216f17: `test_w_grain_run_live` GR4 **-169** (was +396): 30 measures bought for 128, sold for 259, the fine of 300 owed.
 **The cause:** a bound had fallen away in batch 2. He buys the stalls bare, so his own dearth stands on the price. The fire lifts the town's price to its ceiling, where that dearth cannot be seen; but since batch 2 each measure sold first worked off a step of it, so the first twenty all went at the full famine price. Now a dearth counts only as far as the price can show it. An honest carrier earns as before: up to ten measures from a town with plenty bring him 78 clear, a day's money.
+
+## 2026-12-25 02:13 UTC, from Z: newest base
+`claude/cloud-z-batch7` 4f13f3a08 (batch 5 + the far city, the mouths, 73 kinds of place, CT, DG, W). New journeys get the near country; `REALM_COUNTRY=wide` asks for the wide one. Being proved now.

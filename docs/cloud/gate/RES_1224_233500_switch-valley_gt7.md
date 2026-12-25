@@ -1,9 +1,10 @@
 # RES 1224_233500_switch-valley_gt7
-- **in work, 1 to go**, GT7, 2026-12-25 02:08 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 00:20 UTC the last of them: test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 02:29 UTC. claude/pc-country-on 4d04747b0 since 00:06 UTC, claude/cloud-t-switch d7bfed25c before (T, INBOX; every row says its commit), REALM_REGION unset (the open country ON). **Taken by GT7, 00:20 UTC the last of them: test_w_craft_live, test_prop_collision, test_drop_words, test_review_loot_rebuild, test_review_spell_refusal_text, test_review_props_travel, test_review_spells_rebuild, test_we_sight_journey, test_m12_hub_world_ripples_e2e, test_valley_polish.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **8 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
 
 - `test_prop_collision`: red with REALM_REGION=0 too, the same four rows: the tree's, not the switch's (hunters_trailhead and wildlife_tracking_blind do not open).
+- `test_valley_polish` INPUT: the same red with REALM_REGION=0 (that run was killed for memory after it had printed the row): the tree's, not the switch's. It reads E_shift 0->0, E_grain 0->0: the grain is not taken.
 
 ## Red
 - `test_prop_collision` [4d04747b] rc 4, 113 s, 0 SCRIPT ERROR, peak 3633 MB, 1 beside at start
@@ -15,7 +16,7 @@
 - `test_valley_polish` [4d04747b] rc 1, 339 s, 0 SCRIPT ERROR, peak 4139 MB, 2 beside at start
     - [FAIL] INPUT :: zero_raw_key_inputmap_action_routing_verified — player_keys_open_nothing=true dev_f8_opens=true f8_closes=true book=true esc=true ctrl_f1_hints=true dev_f2_only_burns=true E_shift=0->0 E_grain=0->0
     - VALLEY_POLISH_SUITE FAIL passed=20 failed=1 total=21
-    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): still to run
+    - the same sha with REALM_REGION=0 (green there = it is the switch, red there = it is the tree): RED too (rc -9): [FAIL] INPUT :: zero_raw_key_inputmap_action_routing_verified — player_keys_open_nothing=true dev_f8_opens=true f8_closes=true book=true esc=true ctrl_f1_hints=true dev_f2_only_burns=true E_shift=0->0 172 s
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |

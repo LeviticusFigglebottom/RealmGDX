@@ -1,6 +1,6 @@
-# Result 1224_233500_switch-ui_gt10 (part, 9 to come, by GT10)
+# Result 1224_233500_switch-ui_gt10 (part, 2 to come, by GT10)
 - branch: claude/pc-country-on @ 4d04747b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **23 pass, 4 red, 9 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 19
+- **30 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 26
 
 **Taken by GT10, 00:15 UTC, on claude/pc-country-on 4d04747b: test_first_rules, test_ui_skin, test_ui_safe_zone, test_panel_models, test_production_slice_models, test_extended_panel_models, test_full_production_slice_skeleton_e2e, test_all_31_models_multi_theme_and_l10n, test_realm_ledger, test_ledger_pursuits_and_mods, test_pad_reach_all_screens, test_accessibility_live_reach.** What is not named here is free. REALM_REGION is unset; a red row runs once more with REALM_REGION=0 (tag in its name).
 
@@ -13,6 +13,8 @@
 **The cause of test_world_key_receivers' three rows, by a copy that prints the card (row "copy_that_names_the_card"): the test is arrested.** Its sweep presses the cast key in the town, that is unlawful casting, and Sergeant Garren Pike comes with his card: "In the name of Cedric of Selibrook, you're under arrest." (pay, jail, resist). The test puts the card away with Escape, he comes again, 77 cards in the run, until the chase ends. Every key pressed while his card stands does nothing. No key is taken by another action.
 - For the test: leave out the cast in the town, or clear the crime after it (or answer him once).
 - Two things a player sees on that card: he says "You're wanted for illegalcasting" (one word, an id and no name of the crime), and at times "Stop right there, ...You!".
+
+**A number for perf, no verdict: test_every_place_page_hamlet peaks at 7.2 GB with the country on** (green, 181 of 181; the other country games here take 3.8 to 5.0 GB). It enters the hamlet's own scene out of a valley with its country. Killed once for memory beside two others, then run with one light game beside it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -34,8 +36,15 @@
 | test_input_prompt_words | 4d04747b | pass | 141 | 4.0 | 0 |
 | test_text_fit_largest | 4d04747b | pass | 114 | 2.7 | 0 |
 | test_ui_scale_limit | 4d04747b | pass | 48 | 2.7 | 0 |
+| test_text_fit_in_world | 4d04747b | pass | 434 | 3.9 | 0 |
+| test_text_fit_world_cards | 4d04747b | pass | 335 | 3.9 | 0 |
 | test_every_card | 4d04747b | **FAIL** rc=1 | 405 | 4.0 | 0 |
+| test_every_place_page | 4d04747b | pass | 360 | 3.9 | 0 |
+| test_every_place_page_hamlet | 4d04747b | pass | 267 | 7.2 | 0 |
+| test_every_place_page_vault | 4d04747b | pass | 217 | 5.0 | 0 |
 | test_pad_creator | 4d04747b | pass | 38 | 2.6 | 0 |
+| test_journey_rules_page | 4d04747b | pass | 227 | 4.1 | 0 |
+| test_journey_forecast | 4d04747b | pass | 267 | 5.6 | 0 |
 | test_journey_clash | 4d04747b | pass | 147 | 4.3 | 0 |
 | test_leaving_asks | 4d04747b | pass | 339 | 4.9 | 0 |
 | test_m6_integrated | 4d04747b | pass | 42 | 2.6 | 0 |

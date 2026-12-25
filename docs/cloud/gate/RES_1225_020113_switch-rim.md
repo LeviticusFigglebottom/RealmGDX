@@ -1,6 +1,6 @@
-# Result 1225_020113_switch-rim (part, 1 to come, by GT6)
+# Result 1225_020113_switch-rim (complete, by GT6)
 - branch: claude/prod-worldgen-country @ c41e50f6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
+- **3 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 Taken by GT6 whole, 25 December 02:03 UTC, before everything: the bake check first, then the three suites.
 
@@ -13,6 +13,8 @@ shipped_cache_check: PASS (rebaked bytes equal the shipped ones)
 exit 0
 ```
 test_shipped_cache and test_country_rim are green.
+
+**test_every_script_loads: one script does not load, a test:** `tests/sk/test_sk_magic_saves.gd`, "Function _set_down() not found", lost in the merge. The 2932 others load, all of the game among them. Mended already in 0e188984, which changes that file alone.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|

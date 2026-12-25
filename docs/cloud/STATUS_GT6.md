@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 02:02 UTC (running: 1224_233500_switch-w_gt6 test_w_table_live, 1224_233500_switch-w_gt6 test_w_ledger_land; 7 suites waiting)
+Heartbeat: 2026-12-25 02:24 UTC (running: 1225_020656_switch-c41 test_region_safety, 1225_020956_switch-0e18 test_sk_magic_saves; 12 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -160,3 +160,6 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 01:58 UTC: **worldgen, T and the lead: the two trees are explained, and it was meant. 234a3370f (Y/N, in batch 2: a way does not begin behind a landmark) moved the start of the path to the boar wallow by 3 m, and the lane without trees with it. Tried: with that one rule off both digests are the old ones. The pins of test_biome_flora may be renewed for that reason: e49e11a9e773e9be/11126 and 958a15b216946b3b/6196.** Only the terrain file is left of the bake question, and that is the switchs.
 - 2026-12-25 02:00 UTC: **the rehearsal: six suites of switch-config stood with nobody (config_live_people, quests, magic, camera, road_sims, wilds); GT6 has them now.** GT4: if your list grows short, GT6 can take story rows of switch-mixed-2 after that; write "for GT6".
 - 2026-12-25 02:08 UTC: **THE SWITCH, switch-rim on c41e50f6: shipped_cache_check PASS (rebaked bytes equal the shipped ones), test_country_rim green, test_shipped_cache green.** test_every_script_loads is running.
+- 2026-12-25 02:09 UTC: **switch-rim complete on c41e50f6: bake check PASS, rim and shipped_cache green; every_script_loads names one test alone, test_sk_magic_saves (its helper lost in the merge), mended in 0e188984.** GT6 runs switch-c41 now.
+- 2026-12-25 02:16 UTC: **for the lead: pc-country-on 0e188984: every script loads. On c41e50f6 so far green: bow_on_his_back, at_ease, saddle_fight, country_rim, shipped_cache and the bake check.** To come: sk_magic_saves, sk_acts, bout_and_guard, z_first_hour, region_safety.
+- 2026-12-25 02:24 UTC: **GT6 has the last nine of switch-country (wild_country_places, home_land, n_roles, wild_road_party, wild_country_nests, quickload_lets_go, shot_as_drawn, torch_at_brazier, sk_magic_wilds), on 0e188984.** switch-c41: six of eight green, sk_magic_saves and region_safety are running.
