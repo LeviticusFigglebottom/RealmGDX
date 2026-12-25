@@ -367,6 +367,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 		own.yaw = float(lie["yaw"])
 		own.floor_y = float(r["floor"]) + LIFT_M
 		OwnGround.lay(id, own)
+		_out_of_the_ground(own)
 		var sm: ArrayMesh = made.get("skin")
 		if sm != null:
 			var mi := MeshInstance3D.new()
@@ -402,6 +403,32 @@ func _mats() -> Array:
 	if visuals and ow is Object and is_instance_valid(ow):
 		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
 	return [null, null, null]
+
+
+## Whoever stood on the bare land where a place's ground now lies (a journey just loaded, a horse left there, a beast) stands on it.
+func _out_of_the_ground(own: OwnGround, land := _y) -> void:
+	var r := own.rect()
+	var box := BoxShape3D.new()
+	box.size = Vector3(r.size.x, 12.0, r.size.y)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(own.mid.x, own.floor_y, own.mid.y))
+	q.collision_mask = 0xFFFFFFFF
+	for a: Node3D in get_tree().get_nodes_in_group(&"rig_actors"):
+		_lift(a, own, land)
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 256):
+		if hit["collider"] is CharacterBody3D:
+			_lift(hit["collider"], own, land)
+
+
+func _lift(a: Node3D, own: OwnGround, land: Callable) -> void:
+	if not a.is_inside_tree() or a.get_world_3d() != get_world_3d():
+		return
+	var at := a.global_position
+	var y := own.world_y(at.x, at.z)
+	if at.y < y - 0.02 and at.y > float(land.call(at.x, at.z)) - 0.6:
+		a.global_position.y = y + 0.03
+		stats["lifted"] = int(stats.get("lifted", 0)) + 1
 
 
 ## The ground's own material where a body stands: the country's, or Belorgard's.

@@ -34,6 +34,7 @@ var z0 := 0.0
 var h := PackedFloat32Array()            # (nx + 1) * (nz + 1) heights over the floor, GONE where it has none
 var m := PackedByteArray()               # a cell's material, 254 the land's own, NONE no skin
 var held := PackedByteArray()            # a cell: 1 where the body itself stands (nothing grows there)
+var under := PackedFloat32Array()        # the land at the nodes
 var land_mat := 0                        # the land's material there
 var mid := Vector2.ZERO
 var yaw := 0.0
@@ -138,12 +139,12 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 	if not gone.is_empty():
 		c.vol.set_data(data)
 	g.held = full
-	g._shape(full, level, land, c, open)
+	g._shape(full, level, land, spec, c, open)
 	return g if g.area > 0.0 else null
 
 
 ## Heights at the lattice's nodes: the earth's own, and round it and round a level floor a bank down to the land.
-func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32Array, c: PoiCanvas, open: bool) -> void:
+func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32Array, spec: Dictionary, c: PoiCanvas, open: bool) -> void:
 	var w := nx + 1
 	var n := w * (nz + 1)
 	h.resize(n)
@@ -169,7 +170,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 					elif full[b * nx + a] == 1 and not open:
 						held = true
 			var at := j * w + i
-			ln[at] = (float(land[mini(j * W, c.sz - 1) * c.sx + mini(i * W, c.sx - 1)] + 1 - c.gy) * S) if not land.is_empty() else 0.0
+			ln[at] = PoiBody.land_at(spec, x0 + float(i) * CELL, z0 + float(j) * CELL) if not land.is_empty() else 0.0
 			if k > 0:
 				h[at] = s / float(k)
 				fixed[at] = 1
@@ -191,12 +192,58 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 						s2 += was[q]
 						k2 += 1.0
 				h[at] = s2 / k2
-	# The bank: from every edge down by SLOPE, here gentler and there steeper, till it is under the land.
+	# The bank: from every edge down by SLOPE, here gentler and there steeper, till it is under the land; steeper where the land falls so
+	# fast that it would not get there within the body's ground.
+	var kept := h
+	for more: float in [1.0, 1.35, 1.72]:
+		h = kept.duplicate()
+		_bank(fixed, SLOPE * more, c.seed_v)
+		var out := 0
+		for i in w:
+			out += int(h[i] > ln[i]) + int(h[nz * w + i] > ln[nz * w + i])
+		for j in nz + 1:
+			out += int(h[j * w] > ln[j * w]) + int(h[j * w + nx] > ln[j * w + nx])
+		if out == 0:
+			break
+	for i in w:                          # and where it still does not: it ends all the same in the turf, no edge in the air
+		for e: int in [i, nz * w + i]:
+			h[e] = minf(h[e], ln[e])
+	for j in nz + 1:
+		for e: int in [j * w, j * w + nx]:
+			h[e] = minf(h[e], ln[e])
+	# A cell is the skin's where it lies over the land; its last corners dive into the turf. Within the body's own floor there is none.
+	for b in nz:
+		for a in nx:
+			var k3 := b * nx + a
+			var at3 := b * w + a
+			var over := maxf(maxf(h[at3] - ln[at3], h[at3 + 1] - ln[at3 + 1]), maxf(h[at3 + w] - ln[at3 + w], h[at3 + w + 1] - ln[at3 + w + 1]))
+			if m[k3] == NONE:
+				if over <= 0.0 or (full[k3] == 1 and _within(full, a, b)):
+					continue
+				m[k3] = 254
+			area += CELL * CELL
+	var used := PackedByteArray()
+	used.resize(n)
+	for b in nz:
+		for a in nx:
+			if m[b * nx + a] != NONE:
+				for q2: int in [b * w + a, b * w + a + 1, (b + 1) * w + a, (b + 1) * w + a + 1]:
+					used[q2] = 1
+	under = ln
+	for at4 in n:
+		if used[at4] == 0:
+			h[at4] = GONE
+		elif h[at4] < ln[at4] + 0.005:
+			h[at4] = ln[at4] - DIVE_M
+
+
+func _bank(fixed: PackedByteArray, steep: float, sd: int) -> void:
+	var w := nx + 1
 	var fall := PackedFloat32Array()
-	fall.resize(n)
+	fall.resize(h.size())
 	for j in nz + 1:
 		for i in w:
-			fall[j * w + i] = SLOPE * CELL * (0.82 + 0.36 * VoxelVolume.value_noise(float(i) / 11.0, float(j) / 11.0, c.seed_v + 401))
+			fall[j * w + i] = minf(steep * (0.82 + 0.36 * VoxelVolume.value_noise(float(i) / 11.0, float(j) / 11.0, sd + 401)), 0.98) * CELL
 	for sweep in 2:
 		for j in nz + 1:
 			for i in w:
@@ -228,29 +275,6 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, land: PackedInt32A
 				var at := j * w + i
 				if fixed[at] == 0:
 					h[at] = (was2[at] * 2.0 + was2[at - 1] + was2[at + 1] + was2[at - w] + was2[at + w]) / 6.0
-	# A cell is the skin's where it lies over the land; its last corners dive into the turf. Within the body's own floor there is none.
-	for b in nz:
-		for a in nx:
-			var k3 := b * nx + a
-			var at3 := b * w + a
-			var over := maxf(maxf(h[at3] - ln[at3], h[at3 + 1] - ln[at3 + 1]), maxf(h[at3 + w] - ln[at3 + w], h[at3 + w + 1] - ln[at3 + w + 1]))
-			if m[k3] == NONE:
-				if over <= 0.0 or (full[k3] == 1 and _within(full, a, b)):
-					continue
-				m[k3] = 254
-			area += CELL * CELL
-	var used := PackedByteArray()
-	used.resize(n)
-	for b in nz:
-		for a in nx:
-			if m[b * nx + a] != NONE:
-				for q2: int in [b * w + a, b * w + a + 1, (b + 1) * w + a, (b + 1) * w + a + 1]:
-					used[q2] = 1
-	for at4 in n:
-		if used[at4] == 0:
-			h[at4] = GONE
-		elif h[at4] < ln[at4] + 0.005:
-			h[at4] = ln[at4] - DIVE_M
 
 
 func _within(full: PackedByteArray, a: int, b: int) -> bool:
@@ -266,6 +290,8 @@ func _within(full: PackedByteArray, a: int, b: int) -> bool:
 func _normal(i: int, j: int) -> Vector3:
 	var w := nx + 1
 	var at := j * w + i
+	if h[at] < under[at]:                # where it goes into the turf it has the turf's own light: no line there
+		return Vector3(under[at - 1 if i > 0 else at] - under[at + 1 if i < nx else at], CELL * 2.0, under[at - w if j > 0 else at] - under[at + w if j < nz else at]).normalized()
 	var l := h[at - 1] if i > 0 and h[at - 1] > GONE else h[at]
 	var r := h[at + 1] if i < nx and h[at + 1] > GONE else h[at]
 	var u := h[at - w] if j > 0 and h[at - w] > GONE else h[at]
@@ -341,7 +367,15 @@ func local_y(x: float, z: float) -> float:
 	if a < 0 or b < 0 or a >= nx or b >= nz or m[b * nx + a] == NONE:
 		return GONE
 	var at := b * (nx + 1) + a
-	return lerpf(lerpf(h[at], h[at + 1], u - a), lerpf(h[at + nx + 1], h[at + nx + 2], u - a), v - b)
+	u -= a
+	v -= b
+	var p0 := h[at]
+	var p1 := h[at + 1]
+	var p2 := h[at + nx + 2]
+	var p3 := h[at + nx + 1]
+	if absf(p0 - p2) > absf(p1 - p3):    # (the triangles of faces())
+		return p0 + (p1 - p0) * u + (p3 - p0) * v if u + v < 1.0 else p2 + (p3 - p2) * (1.0 - u) + (p1 - p2) * (1.0 - v)
+	return p0 + (p1 - p0) * u + (p2 - p1) * v if u > v else p0 + (p2 - p3) * u + (p3 - p0) * v
 
 
 ## A hook that stood on earth stands on the skin; every other keeps its height.

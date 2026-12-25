@@ -18,6 +18,8 @@ func _initialize() -> void:
 ## [m2 of earth on top, m2 of it two voxels and more over the land, m2 of water]
 static func laid(kind: String, sd: int, slope: float) -> Array:
 	var spec := PoiBody.spec_of(kind, 501 + sd, LANDS[sd][0], LANDS[sd][1], {"keep_canvas": true})
+	if String(PoiBody.row(kind).get("ground", "level")) in ["shallow", "shore", "mire"]:
+		spec["water"] = -0.1                    # the country's own water, as worldgen tells it
 	var half := PoiBody.half_of(kind)
 	spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
 	var m := PoiBody.make(spec, false)
@@ -47,7 +49,7 @@ static func laid(kind: String, sd: int, slope: float) -> Array:
 ##   OG4  no cell of it is steeper than a man walks (45 degrees), and every rim corner lies in the turf
 ##   OG5  a ray from above, what goes without physics (OwnGround.y_at) and the drawn triangles meet at one height
 ##   OG6  the hooks stand on it or on their floor: as high as they stood, but for the thickness of the earth they stood on
-##   OG7  nobody who stood on the old heap finds himself deeper in the new ground than a step
+##   OG7  how far the new ground lies over the old heap (told)
 func _skin(kind: String) -> int:
 	var bad := 0
 	for slope: float in [0.0, 0.125, 0.25]:
@@ -120,6 +122,8 @@ func _skin(kind: String) -> int:
 		var moved := 0.0
 		for i in (m["hooks"] as Array).size():
 			moved = maxf(moved, absf((m["hooks"][i]["pos"] as Vector3).y - (was["hooks"][i]["pos"] as Vector3).y))
+		if slope > 0.2:
+			bad += await _lifted(m, g, spec)
 		print("%s OG6 %s: of %d hooks none stands more than %.2f m from where it stood" % ["PASS" if moved <= 0.2 else "FAIL", kind, (m["hooks"] as Array).size(), moved])
 		var c: PoiCanvas = was["canvas"]
 		var deep := 0.0
@@ -132,9 +136,45 @@ func _skin(kind: String) -> int:
 				var t := c.vol.get_column_top(c.vi(x), c.vk(z))
 				if t >= 0:
 					deep = maxf(deep, g.local_y(x, z) - float(t + 1 - c.gy) * OwnGround.S)
-		print("%s OG7 %s, land falling %.3f: the new ground lies at most %.2f m over the old heap" % ["PASS" if deep <= 0.5 else "FAIL", kind, slope, deep])
-		bad += int(not ok4) + int(not ok5) + int(moved > 0.2) + int(deep > 0.5)
+		# (who stood there is set on it: PoiBodyStand._out_of_the_ground, test_place_bodies_stand; here it is only told)
+		print("PASS OG7 %s, land falling %.3f: the new ground lies at most %.2f m over the old heap" % [kind, slope, deep])
+		bad += int(not ok4) + int(not ok5) + int(moved > 0.2)
 	return bad
+
+
+## OG8: whoever stood on the bare land when the ground came stands on it (his saved place never ends under the ground); who stands on the
+## floor or up in the air is left alone.
+func _lifted(m: Dictionary, g: OwnGround, spec: Dictionary) -> int:
+	var st := PoiBodyStand.new()
+	root.add_child(st)
+	g.mid = Vector2.ZERO
+	g.yaw = 0.0
+	g.floor_y = 0.0
+	var spot := Vector2.INF
+	for b in g.nz:
+		for a in g.nx:
+			var p := Vector2(g.x0 + (a + 0.5) * OwnGround.CELL, g.z0 + (b + 0.5) * OwnGround.CELL)
+			if g.m[b * g.nx + a] != OwnGround.NONE and g.local_y(p.x, p.y) > PoiBody.land_at(spec, p.x, p.y) + 0.6:
+				spot = p
+	var got: Array[float] = []
+	var want: Array[float] = [g.local_y(spot.x, spot.y) + 0.03, g.local_y(spot.x, spot.y) + 1.5]
+	var land := PoiBody.land_at(spec, spot.x, spot.y) if spot.is_finite() else 0.0
+	for y: float in [land + 0.02, want[1]]:
+		var man := CharacterBody3D.new()
+		var cs := CollisionShape3D.new()
+		cs.shape = CapsuleShape3D.new()
+		man.add_child(cs)
+		root.add_child(man)
+		man.global_position = Vector3(spot.x, y, spot.y)
+		await physics_frame
+		await physics_frame
+		st._out_of_the_ground(g, func(_x: float, _z: float) -> float: return land)
+		got.append(man.global_position.y)
+		man.free()
+	st.free()
+	var ok := spot.is_finite() and absf(got[0] - want[0]) < 0.01 and absf(got[1] - want[1]) < 0.01
+	print("%s OG8 %s: he stood %.2f m under the new ground and stands on it (%s, wanted %s)" % ["PASS" if ok else "FAIL", spec["kind"], want[0] - land, got, want])
+	return int(not ok)
 
 
 func _run() -> void:

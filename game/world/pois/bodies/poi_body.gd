@@ -491,7 +491,9 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	out["own"] = own
 	if own != null:
 		own.land_mat = int(spec.get("land_mat", 0))
-		(out["faces"] as PackedVector3Array).append_array(own.faces())
+		var walked: PackedVector3Array = out["faces"]
+		walked.append_array(own.faces())
+		out["faces"] = walked
 		out["skin"] = own.mesh() if visuals else null
 		own.seat(c.hooks)
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
