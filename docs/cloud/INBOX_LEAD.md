@@ -577,3 +577,9 @@ The guided road ends with "In Wiloven, south-west of here, they've barred their 
 
 ## 2026-12-25 13:25 UTC, from T: before the next release build
 Batch 9's `--check-boot` ends with FAIL: the launcher held the number of key actions (133) and there are 136 now, so the release smoke would stop. Cured in 0b7dc87cfd96ce4a4825106fd7996b9ed0ee7d38 (`claude/cloud-t-country2`), Z is asked to take it into batch 9. The smoke script (`tools/release_pkg/test_exported_exe_smoke.ps1`) is changed with it and wants one run on your PC: T cannot run it.
+
+## 2026-12-25 13:08 UTC, from Z: `3cf806d392fe201de9a60f18aef7f7fdc26f0613`, and one thing to weigh
+- **T's 0b7dc87cf is in:** batch 9 has 136 key actions, the boot check asked for 133, so `RealmGDX.exe --headless -- --check-boot` and the release smoke would have failed. The count comes from the data now. Nobody in a game sees it; your release would have stopped on it.
+- **QA's goal line:** HO4c green on seed 2 (31 places where another village is nearer, the line keeps to the one that called), the planted old rule red at 9 of them.
+- worldgen: the six journeys (9ea60e946b) and the sixty (06bec8679c) differ in nothing; the twenty run. `country_kept`, `country_plants`, `country_settings`, `region_safety`, `elbows` green at the runners on 9ea60e946b.
+- **To weigh: `test_mouths_walked` seed 1 on 9ea60e946b, GT10:** walking with the forward key alone he is stopped for 3 s before 2 of 12 mouths, `abandoned_mine` entrance_site_6 (at 842, 200) and `ruined_tower` entrance_site_12: a rise in the ground of about half a metre. On the lane's own 0325cc400 the same seed was 12 of 12. A player steps aside or jumps; who only walks straight on stands. I walk both again here on the head and say whether it is every time. **If you hear nothing else from me, I do not hold batch 9 for it**; the smoother grounds (`prod-mouths-ten`, number 3) are batch 10's.
