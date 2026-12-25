@@ -36,7 +36,7 @@
 
 **2026-12-25 03:40 UTC, SK-A: the magic is READY for Z: `claude/cloud-sk-magic-five` 7248abcd0b6b7de3c4a16129441b3a4eef5d5f9e** = SK's magic, the trees on the K page, `cloud-z-batch5` 39db27bdb and `pc-country-on` 5ab585d86 (with the yard's cure, the bout's end and the loading card's).
 - **Green, country on:** every script loads, first hour, pad's first hour, magic saves 7/7, core, town, law, foes, wilds, balance, acts, tree page, sheet, teachers live, hungry night, text fit. All but the first and the saves ran on 398bf80fa; since then only the saves' test file changed.
-- **Data gates:** still running on it, 51 of 109 through and none red; SK-B had 109 of 109 on 82118e0b2, which holds 398bf80fa.
+- **Data gates: 109 of 109** on this sha.
 - **Not run on this sha:** the other SK suites (last green on next6 or before), and nothing is GPU-verified. No `chronicle/` change of SK's.
 - **Next: `claude/cloud-sk-places` 2e579293a** (hanging tree, altar, witch's hut) stands on it, its gates run; `cloud-sk-rites` (SK-B) merges with it cleanly.
 
