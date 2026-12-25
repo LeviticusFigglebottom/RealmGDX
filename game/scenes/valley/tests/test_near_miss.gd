@@ -11,6 +11,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_near_miss.gd
 
 const OVER := 0.35             # the crosshair stands this far over the back
+const UPPER := -0.2           # ... and here when it is to be hit: in the upper part of the body, where the sky begins close over it
 const HALF := 0.5              # the most a near miss may pass over it
 const LEAP := 0.7              # degrees the shot may rise for a tenth of a degree of the crosshair
 
@@ -45,6 +46,7 @@ func _ground(p: Vector3) -> Vector3:
 
 
 func _put(d: WildlifeHerds.Animal, at: Vector3) -> void:
+	hunt.hp.erase(d.id)                      # (one hit a moment ago bleeds, and fell in the middle of the next row)
 	d.pos = Vector2(at.x, at.z)
 	d.y = at.y
 	d.lift = 0.0
@@ -65,7 +67,7 @@ func _look(to: Vector3) -> void:
 ## Draws with the button, the crosshair kept `over` its back or where the running beast will be; looses; follows the shot.
 ## `run`: its way (m/s), it comes by `at` as the button goes up. {over, hit, sent, behind}
 func _shoot(at: Vector3, run: Vector3, over: float, frames := 80) -> Dictionary:
-	var out := {"over": INF, "beside": INF, "hit": false, "sent": Vector3.ZERO}
+	var out := {"over": INF, "beside": INF, "hit": false, "sent": Vector3.ZERO, "last": Vector3.INF}
 	a.vitals.reset()
 	hunt.hp.clear()
 	hunt.last_hit = {}
@@ -82,7 +84,7 @@ func _shoot(at: Vector3, run: Vector3, over: float, frames := 80) -> Dictionary:
 			var then := now
 			for k in 4:
 				then = _ground(now + run * (then.distance_to(chest) / speed))
-			_look(_middle(then) if over < 0.0 else then + Vector3.UP * (tall + over))
+			_look(then + Vector3.UP * (tall + over))
 		if i == frames:
 			Input.action_release(&"attack")
 		var p: Variant = lv.last_projectile_fired.get("projectile")
@@ -97,6 +99,7 @@ func _shoot(at: Vector3, run: Vector3, over: float, frames := 80) -> Dictionary:
 			break
 		if was != Vector3.INF and is_instance_valid(p):
 			var is_at := (p as Node3D).global_position
+			out.last = is_at
 			var way := Vector3(is_at.x - was.x, 0.0, is_at.z - was.z)
 			var to_go := (now - was) * Vector3(1, 0, 1)
 			if way.length() > 0.01 and to_go.dot(way.normalized()) >= 0.0 and to_go.dot(way.normalized()) <= way.length():
@@ -175,11 +178,16 @@ func _hold(base: String) -> void:
 		await physics_frame
 
 
-## The largest leap of the shot as the crosshair goes from over its back out to the side; [leap, first, last].
+## The largest leap of the shot as the crosshair goes from over its back out to the side; [leap, first, last, where, steps
+## not counted]. Where the shot leaps without the rule too (a trunk comes under the crosshair), that is the trunk's.
 func _sweep(at: Vector3) -> Array:
 	var most := 0.0
 	var first := 0.0
 	var was := INF
+	var was_bare := INF
+	var at_deg := 0.0
+	var trunks := 0
+	var rule := ShotDepth.by_the_beast
 	_look(at + Vector3.UP * (tall + 0.15))
 	await physics_frame
 	var yaw := lv.player_ctrl.cam_yaw
@@ -189,12 +197,21 @@ func _sweep(at: Vector3) -> Array:
 		await physics_frame
 		await process_frame
 		var r := _rise()
+		ShotDepth.by_the_beast = false
+		var bare := _rise()
+		ShotDepth.by_the_beast = rule
 		if was == INF:
 			first = r
-		else:
-			most = maxf(most, absf(r - was))
+		elif absf(bare - was_bare) > LEAP:
+			trunks += 1
+		elif absf(r - was) > most:
+			most = absf(r - was)
+			at_deg = 0.1 * i
 		was = r
-	return [most, first, was]
+		was_bare = bare
+	if not hunt.herds().animals.has(deer):
+		most = INF
+	return [most, first, was, at_deg, trunks]
 
 
 func _run() -> void:
@@ -245,12 +262,12 @@ func _run() -> void:
 		_ok("ND0", float(bg["distance"]) > 60.0, "%s: over the back of a deer at 24 m the crosshair rests on what is %.0f m off" % [view, bg["distance"]])
 		var r := await _shoot(at, Vector3.ZERO, OVER)
 		_ok("ND1", not r.hit and float(r.over) > 0.0 and float(r.over) <= HALF, "%s: the crosshair %.2f m over its back, the arrow passes %.2f m over it" % [view, OVER, r.over])
-		r = await _shoot(at, side * 12.0, -1.0)
+		r = await _shoot(at, side * 12.0, UPPER)
 		_ok("ND2", r.hit, "%s: it runs across at 12 m/s, the crosshair where it will be: hit (else %.2f m over, %.2f beside)" % [view, r.over, r.beside])
-		r = await _shoot(at, (ahead * 0.96 + side * 0.28) * 10.0, -1.0)
+		r = await _shoot(at, (ahead * 0.96 + side * 0.28) * 10.0, UPPER)
 		_ok("ND3", r.hit, "%s: it runs away at 10 m/s: hit (else %.2f m over, %.2f beside)" % [view, r.over, r.beside])
 		var sw := await _sweep(at)
-		_ok("ND4", float(sw[0]) <= LEAP and float(sw[1]) < 2.5, "%s: from its back out to the open the shot rises from %.1f to %.1f degrees over the look, by no more than %.2f for a tenth of a degree" % [view, sw[1], sw[2], sw[0]])
+		_ok("ND4", float(sw[0]) <= LEAP and int(sw[4]) <= 4 and float(sw[1]) < float(sw[2]) - 4.0, "%s: from its back out to the open the shot rises from %.1f to %.1f degrees over the look, by no more than %.2f for a tenth of a degree (at %.1f; %d steps are trunks')" % [view, sw[1], sw[2], sw[0], sw[3], sw[4]])
 		ShotDepth.by_the_beast = false
 		var bare := _rise()
 		ShotDepth.by_the_beast = true
@@ -263,8 +280,8 @@ func _run() -> void:
 		ShotDepth.by_the_beast = false
 		r = await _shoot(at, Vector3.ZERO, OVER)
 		_ok("ND7", not r.hit and float(r.over) > HALF, "%s: planted, the old rule: the arrow passes %.2f m over its back" % [view, r.over])
-		r = await _shoot(at, side * 12.0, -1.0)
-		_ok("ND7", not r.hit, "%s: planted, the old rule: the one that runs across is missed by %.2f m" % [view, r.over])
+		r = await _shoot(at, side * 12.0, UPPER)
+		_ok("ND7", not r.hit, "%s: planted, the old rule: the one that runs across is missed, %.2f m over it" % [view, r.over])
 		ShotDepth.by_the_beast = true
 
 		# a second one, further off
@@ -342,7 +359,7 @@ func _run() -> void:
 		await _hold(arm[0])
 		var place := _ground(stand + ahead * float(arm[1]))
 		var r := await _shoot(place, Vector3.ZERO, OVER)
-		_ok("ND1", not r.hit and float(r.over) > 0.0 and float(r.over) <= HALF, "%s, a deer at %.0f m: passes %.2f m over its back" % [arm[0], arm[1], r.over])
+		_ok("ND1", not r.hit and float(r.over) > 0.0 and float(r.over) <= HALF, "%s, a deer at %.0f m: passes %.2f m over its back (sent %s, last seen %.1f m off)" % [arm[0], arm[1], r.over, r.sent, a.global_position.distance_to(r.last)])
 	_end()
 
 
