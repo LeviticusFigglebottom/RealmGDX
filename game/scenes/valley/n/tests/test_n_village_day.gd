@@ -210,6 +210,15 @@ func _run() -> void:
 				var met := of(at(10.0 * 60.0), "centre").any(func(x3: Dictionary) -> bool: return x3["key"] == String(one["id"]))
 				sc.call_out(sid, {String(one["id"]): [[0, 24, "home", one["home"]]]})
 				met = met and of(at(10.0 * 60.0), "centre").all(func(x4: Dictionary) -> bool: return x4["key"] != String(one["id"]))
+				# called to the green by a matter all day, and his word given to somebody for nine to ten: both are kept, each in its hours
+				var tap := VillageDay.tap_of(tw.cast)
+				if tap != "":
+					sc.call_out(sid, {String(one["id"]): [[8, 18, "centre", green]]})
+					sc.ask_out(sid, {String(one["id"]): [[9, 10, "queue", tap]]})
+					give(tw, {})
+					var hrs1 := CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)
+					met = met and hrs1[9] == ["queue", tap] and hrs1[8] == ["centre", green] and hrs1[12] == ["centre", green]
+					sc.ask_out(sid, {})
 				sc.call_out(sid, {})
 				give(tw, {})
 				if not met or str(CityDay.hours_of_day(one, (tw.cast["residents"] as Array).find(one), tw.ctx, tw.day)) != own:

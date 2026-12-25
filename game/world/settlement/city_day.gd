@@ -373,7 +373,7 @@ static func _own_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary) ->
 						out[h5] = ["inside", hb]
 	# ---- the last table at the inn
 	var la := _r("late")
-	if not child and not siege and String((out[20] as Array)[0]) == INN and String((out[21] as Array)[0]) == "home" and _f(seed, ent, ri, 23) < float(la.get("p", 0.0)):
+	if not child and not siege and not _any(st, la.get("spared", []) as Array) and String((out[20] as Array)[0]) == INN and String((out[21] as Array)[0]) == "home" and _f(seed, ent, ri, 23) < float(la.get("p", 0.0)):
 		for h12 in range(21, int(la.get("until", 23))):
 			out[h12] = out[20]
 	# ---- the fire on the square is not left to itself of an evening

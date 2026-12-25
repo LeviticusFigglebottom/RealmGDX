@@ -238,7 +238,7 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 				out.append({"id": "table", "pos": t, "reach": TavernEvening.num("sit_m"), "bias_deg": 20.0})
 	var g := _waiting(lv)
 	if not g.is_empty() and Vector2(g["at"].x - pos.x, g["at"].y - pos.z).length() <= 2.6:
-		out.append({"id": "guide", "pos": Vector3(g["at"].x, pos.y, g["at"].y), "reach": 2.6, "bias_deg": 40.0})
+		out.append({"id": "guide", "pos": Vector3(g["at"].x, pos.y, g["at"].y), "reach": 2.6, "bias_deg": 120.0})      # before the door he stands at: one word, and the door is free again
 	return out
 
 
@@ -268,7 +268,10 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 		return
 	for b: Dictionary in (tl as TownLife).businesses(lv):
 		if String(b.get("building_id", "")) == _room_of:
-			_page(tl as TownLife, lv, b, "")
+			if extra_choices(tl, lv, b, (tl as TownLife).state_of(lv, b)).is_empty():
+				(tl as TownLife).open_card(lv, b)          # shut, or he is not served here: the house says so itself
+			else:
+				_page(tl as TownLife, lv, b, "")
 			return
 
 
