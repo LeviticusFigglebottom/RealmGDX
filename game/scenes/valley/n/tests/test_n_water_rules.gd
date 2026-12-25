@@ -13,6 +13,7 @@ extends SceneTree
 ##   SADDLE   in the valley (LivingValley spawned directly): in Bramble's riding saddle the attack is refused as before
 ##            and a heavy blow does not throw the rider; in a war saddle a heavy blow throws him beside her, his health
 ##            never below 1, a light one does not
+##   HELD     who waits for his ground on dry land is choked by no river (planted: the same state, not held)
 ##   CHOKE    without breath the water takes health; at none left a defeat (down, not dead), a rescue and its bounded price
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_water_rules.gd
 
@@ -234,6 +235,31 @@ func _valley() -> void:
 		_ok("CHOKE", "%s: hours, health, wound and purse as after any other fall, told in the water's words" % how, same and String(plan["text"]) != "x" and not String(plan["text"]).contains("{") and not String(plan["wound_text"]).contains("fight"), str(plan))
 		_ok("CHOKE", "%s: he does not wake in the water" % how, (lies == null and how == &"rescued") or (lies is Vector3 and sc.world.query_water_y(lies as Vector3) < (lies as Vector3).y), str(lies))
 		_ok("CHOKE", "%s: told once, the next fall is its own" % how, ValleyWater.rescue(sc, own) == own)
+	# HELD: had out of the river, he waits in a village for its ground: the river's swim has no more to do with him (QA, batch 10: he choked
+	# on dry land, 14 health a second, until he was down a second time)
+	var dry: Vector3 = sc.world.nearest_haven(a.global_position)
+	dry.y = sc.world.ground_y_at(dry.x, dry.z) + 0.1
+	a.revive(dry, 0.0)
+	var hold := ValleyWorld.ArrivalHold.new()
+	hold.body = a
+	hold.at = a.global_position
+	sc.world._holds[a.get_instance_id()] = hold
+	var river: Dictionary = sc.session.swim.ensure_slot(slot)
+	for wait: bool in [true, false]:                       # held on dry ground; and the planted fault: as he was, held by nobody
+		if not wait:
+			sc.world._holds.erase(a.get_instance_id())
+		river = sc.session.swim.ensure_slot(slot)
+		river.merge({"in_water": true, "swimming": true, "head_under": true, "breath": 0.0, "armour_mass_kg": 6.0}, true)
+		a.vitals.hp = 50.0
+		a.in_water = true
+		vw._tick_swim(slot, 0.25)
+		var now: Dictionary = sc.session.swim.state_of(slot)
+		if wait:
+			_ok("HELD", "while he waits on dry ground no water takes his health, and he swims no more", a.vitals.hp == 50.0 and not bool(now["swimming"]) and not a.in_water and float(now["breath"]) == 100.0 and float(now["armour_mass_kg"]) == 6.0,
+				"hp %.1f %s" % [a.vitals.hp, str(now)])
+		else:
+			_ok("HELD", "planted: without the hold the same state chokes him", a.vitals.hp < 50.0, "hp %.1f" % a.vitals.hp)
+	sc.session.swim.set_ashore(slot)
 	# EDGE: told by the picture's edge and his breath; a line only the first time
 	_ok("EDGE", "nothing in the shallows, more with less air, and closing as he goes under", ValleyWater.edge_of(false, false, 100.0, 0.1, 0.0) == 0.0 and ValleyWater.edge_of(true, false, 100.0, 1.0, 0.0) == 0.0
 		and ValleyWater.edge_of(true, false, 100.0, 0.05, 0.0) > 0.2 and ValleyWater.edge_of(true, true, 10.0, 1.0, 0.0) > ValleyWater.edge_of(true, true, 35.0, 1.0, 0.0)

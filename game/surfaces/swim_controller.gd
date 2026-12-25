@@ -165,6 +165,13 @@ func ensure_slot(player_slot: int, armour_mass_kg := 0.0) -> Dictionary:
 	return _states[player_slot]
 
 
+## He is out of the water by another way than his own strokes (carried off, set down elsewhere): his swim is as new, what he wears stays.
+## Until the ground under him is there nobody steps him, and the old swim would go on being told of him: no breath, the head under.
+func set_ashore(player_slot: int) -> void:
+	if has_slot(player_slot):
+		_states[player_slot] = _new_state(player_slot, float((_states[player_slot] as Dictionary)["armour_mass_kg"]))
+
+
 func set_armour_mass(player_slot: int, mass_kg: float) -> bool:
 	if not is_valid_slot(player_slot) or not is_finite(mass_kg) or mass_kg < 0.0:
 		return false

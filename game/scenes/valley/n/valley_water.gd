@@ -772,6 +772,9 @@ func _tick_swim(slot: int, dt: float) -> void:
 	var a := _actor(slot)
 	if sess == null or sess.swim == null or a == null or not sess.swim.has_slot(slot):
 		return
+	if world.is_held(a):                                   # set down where the ground is still being laid: nothing steps him, and no water has him
+		_out_of_it(slot, a)
+		return
 	var sst := sess.swim.state_of(slot)
 	var swimming := bool(sst.get("swimming", false))
 	if swimming and a.vitals != null:
@@ -813,6 +816,19 @@ func _tick_swim(slot: int, dt: float) -> void:
 			gasps += 1
 			_warn(slot, "gasp", prompt("gasp"))
 			gasped.emit(slot)
+
+
+## He waits for his ground on a dry place (ValleyWorld.arrive): the swim he was taken out of is over, in the rules, on his screen and in
+## his body. Who waits in the water, as in a journey taken up while he swam, keeps his breath as it was.
+func _out_of_it(slot: int, a: RigActor) -> void:
+	var sw := _session().swim
+	if not bool(sw.state_of(slot).get("in_water", false)) or world.query_water_y(a.global_position) > a.global_position.y + 0.05:
+		return
+	sw.set_ashore(slot)
+	a.in_water = false
+	a.is_swimming = false
+	_gasp_lock.erase(slot)
+	_edge(slot, false, false, SwimController.MAX_BREATH, a, 0.0)
 
 
 ## No breath and the head under: the water takes his health until he is up; at none left it has beaten him. The fall is
