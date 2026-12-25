@@ -123,6 +123,7 @@ const _STATE_TELEMETRY := {
 	"heatwave":  {"temp_dc": 105, "precip_bps": 0,     "wind_mult_pct": 75,  "vis_m": 580, "cloud_bps": 800,  "hum_delta_bps": -2600,"lightning_bps": 400,  "dune_bps": 320,  "vert_milli": 260},
 }
 
+const SLEET_LABEL := "Sleet"
 const _STATE_DISPLAY_LABELS := {
 	"clear": "Clear",
 	"overcast": "Overcast",
@@ -1752,7 +1753,7 @@ func get_snapshot() -> Dictionary:
 		"climate_band": climate_band,
 		"surface_precipitation_blocked": surface_precipitation_blocked,
 		"weather_state": weather_state,
-		"weather_label": String(_STATE_DISPLAY_LABELS.get(weather_state, weather_state.capitalize())),
+		"weather_label": label_of(weather_state),
 		"prev_weather_state": prev_weather_state,
 		"is_severe": is_severe_weather(weather_state),
 		"weather_duration_ticks": weather_duration_ticks,
@@ -1774,13 +1775,18 @@ func get_snapshot() -> Dictionary:
 	})
 
 
+## What `st`, the weather now, is called on the screen: rain in air hardly over freezing is sleet.
+func label_of(st: String) -> String:
+	return SLEET_LABEL if st == "rain" and WeatherActs.sleet(self) else String(_STATE_DISPLAY_LABELS.get(st, st.capitalize()))
+
+
 ## Formats a telemetry dictionary ready for `CalendarHud.update_from_tick(tick, place_name, extra)`.
 func to_calendar_extra() -> Dictionary:
 	var temp_whole := ambient_temp_dc / 10
 	var temp_frac := absi(ambient_temp_dc % 10)
 	var sign_s := "-" if (ambient_temp_dc < 0 and temp_whole == 0) else ""
 	var shown := WeOpenSky.shown_state(self)
-	var label := "%s · %s%d.%d°C" % [String(_STATE_DISPLAY_LABELS.get(shown, shown.capitalize())), sign_s, temp_whole, temp_frac]
+	var label := "%s · %s%d.%d°C" % [label_of(shown), sign_s, temp_whole, temp_frac]
 	return {
 		"weather": label,
 		"weather_state": shown,

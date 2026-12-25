@@ -231,7 +231,7 @@ static func with_mist(ws: WeatherClimateSim, snap: Dictionary) -> Dictionary:
 	if m > 0.0:
 		snap["visibility_m"] = mini(int(snap["visibility_m"]), roundi(lerpf(400.0, 60.0, m)))
 		snap["weather_state"] = shown_state(ws)
-		snap["weather_label"] = String(WeatherClimateSim._STATE_DISPLAY_LABELS.get(snap["weather_state"], ""))
+		snap["weather_label"] = ws.label_of(String(snap["weather_state"]))
 	return snap
 
 
