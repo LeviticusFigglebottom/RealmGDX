@@ -1,6 +1,6 @@
-# Result 1225_181852_dungeons_gt10 (part, 2 to come, by GT10)
+# Result 1225_181852_dungeons_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-key-words-b @ c486b783; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 18:20 UTC, whole, first on this box.** An import comes first.
 
@@ -9,6 +9,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (PURE) | c486b783 | **FAIL** rc=1 | 620 | 4.2 | 0 |
+| test_valley_site_dungeon_mount | c486b783 | pass | 347 | 6.4 | 0 |
 | test_every_script_loads | c486b783 | pass | 122 | 3.3 | 0 |
 
 **test_site_puzzles_by_hand (PURE)** @ c486b783 (rc=1, 620 s)
