@@ -8,7 +8,16 @@ Both trees were given **the same settlements, home, land and seed** (taken from 
 - A journey of the near country keeps the settlements and their facts, **not the plan and not the list of places**. Both are made anew at every load.
 - Same kind on the same spot: 0 of 38, 0 of 41, 0 of 37. Most kinds are still in the country, 10 m to 2.3 km from where they were; 17 places are gone, 9 are new.
 - The mouths, set pieces, farmsteads and posts of the design move as well (lists below), and the ground with them at some 25 of 961 points asked, by up to 20.7 m (seed 3).
-- Causes read, not measured one by one: twelve dungeon mouths where there were three (DB, by the owner's order: they take the first ground), the 88 bodies asking for room (`_give_room`), U's and Y's road rule (WC0), other decks in `wild_places.json`.
+- **The cause, measured sha by sha on seed 1:**
+
+| Tree | same kind on the same spot | the design's sites | ground |
+|---|---|---|---|
+| batch 4 8989e9f99 (Y's 58 bodies) | **30 of 38**; 4 moved 12 to 36 m, 4 scenic ones not found under their number | all the same | the same |
+| batch 6 just before DB's mouths (9c3bdcd64: X, WE, FC, N) | 30 of 38, the same eight | all the same | the same |
+| **batch 6 with DB's twelve mouths (2dd347071)** | **0 of 38** | **21 gone, 30 new** | moved at 27 points, most 3.3 m |
+| batch 7 2e92facd4 | 0 of 38 | 21 gone, 30 new | 27 points |
+
+So one change does nearly all of it: the twelve mouths, which take their ground before everything else. The bodies' search for room (`_give_room`) does the small rest.
 - Not compared: houses inside the towns, nature's set pieces, dens, the wide country, and the valley's own places at home.
 
 How to run it again: `places_list.gd.txt` beside this page, copied into `game/` as a script: `-- out=FILE [rows_in=FILE] seeds=1,2,3`. On 0e1889845 take out the two `warm()` lines.
