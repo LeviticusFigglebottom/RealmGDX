@@ -695,3 +695,9 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 15:42:33 1225_152433_z-b10-second_gt3 {'name': 'test_dg_perils_dead_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 441, 'peak': 5.6, 'se': 0, 'leak': True, 'beside': 2, 'end': '15:42'}
 15:43:42 1225_152433_z-b10-second_gt3 {'name': 'test_dg_alive_walls_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 226, 'peak': 5.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '15:43'}
 15:45:59 1225_152433_z-b10-second_gt3 {'name': 'test_valley_life', 'verdict': 'PASS', 'rc': 0, 'sec': 206, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 1, 'end': '15:45'}
+15:58:05 1225_152433_z-b10-second_gt3 {'name': 'test_wild_country_places', 'verdict': 'PASS', 'rc': 0, 'sec': 725, 'peak': 4.9, 'se': 1, 'leak': True, 'beside': 1, 'end': '15:58'}
+15:59:43 1225_152433_z-b10-second_gt3 {'name': 'test_elbows', 'verdict': 'PASS', 'rc': 0, 'sec': 98, 'peak': 3.2, 'se': 0, 'leak': False, 'beside': 1, 'end': '15:59'}
+16:01:16 1225_153322_weapons-slopesJ1_gt3 {'name': 'test_craft_cache_roundtrip', 'verdict': 'PASS', 'rc': 0, 'sec': 92, 'peak': 3.3, 'se': 0, 'leak': False, 'beside': 2, 'end': '16:01'}
+16:01:33 1225_152433_z-b10-second_gt3 {'name': 'test_hamlet_play', 'verdict': 'PASS', 'rc': 0, 'sec': 1069, 'peak': 5.0, 'se': 1, 'leak': True, 'beside': 1, 'end': '16:01'}
+16:05:10 1225_153322_weapons-slopesJ1_gt3 {'name': 'test_post_feet', 'verdict': 'red', 'rc': -15, 'sec': 218, 'peak': 3.0, 'se': 1, 'leak': False, 'beside': 1, 'end': '16:05'}
+16:05:53 1225_153322_weapons-slopesJ1_gt3 {'name': 'test_old_jetty', 'verdict': 'PASS', 'rc': 0, 'sec': 259, 'peak': 4.0, 'se': 0, 'leak': True, 'beside': 2, 'end': '16:05'}

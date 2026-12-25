@@ -572,10 +572,6 @@
   "branch": "claude/cloud-z-batch10",
   "commit": "5c5f66ad8"
  },
- "1225_153927_weapons-slopesG4b_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "2b7f5ffae"
- },
  "1225_153322_weapons-slopesJ1_gt3": {
   "branch": "claude/prod-living-waters",
   "commit": "522eac8cd"

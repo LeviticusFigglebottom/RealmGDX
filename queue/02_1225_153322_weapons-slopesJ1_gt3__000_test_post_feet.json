@@ -1,1 +1,0 @@
-{"req": "1225_153322_weapons-slopesJ1_gt3", "name": "test_post_feet", "wt": "/home/user/w/kept", "cmd": "exec $G --headless --path game --script res://tests/world/test_post_feet.gd", "guard": 2700, "mem": 3.3}
