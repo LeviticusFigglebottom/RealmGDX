@@ -575,5 +575,21 @@
  "1225_153322_weapons-slopesJ1_gt3": {
   "branch": "claude/prod-living-waters",
   "commit": "522eac8cd"
+ },
+ "1225_155522_creatures-hill_gt3": {
+  "branch": "claude/prod-creatures-yards",
+  "commit": "0b357dbc6"
+ },
+ "1225_160133_perf-orphans_gt3": {
+  "branch": "claude/prod-perf-orphans",
+  "commit": "968301049"
+ },
+ "1225_161306_motion-mounttrace_gt3": {
+  "branch": "claude/motion-mount-trace",
+  "commit": "f17bae55c"
+ },
+ "1225_161101_motion-bench15a_gt3": {
+  "branch": "claude/prod-motion-bench",
+  "commit": "6b35775d9"
  }
 }
