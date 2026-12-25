@@ -1,5 +1,5 @@
 # RES 1225_074502_w-one-time_gt7
-- **FINAL**, GT7, 2026-12-25 21:06 UTC. claude/cloud-w-one-time 9767a5604. **Taken by GT7, 08:00 UTC: test_w_stray_far_live, test_quest_where, test_pleas_board.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-25 21:08 UTC. claude/cloud-w-one-time 9767a5604. **Taken by GT7, 08:00 UTC: test_w_stray_far_live, test_quest_where, test_pleas_board.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
