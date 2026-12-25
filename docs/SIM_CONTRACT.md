@@ -1627,6 +1627,7 @@ Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with th
 | `submit_deed(deed: Dictionary) -> int` | a Deed from a Bubble's DeedResolver (§10.1), stamped with that Bubble's slot. Floats are converted here and journaled. |
 | `bubble_enter(slot, site)`, `bubble_leave(slot, site)`, `set_focus_province(slot, id)` | per-slot tier changes (journaled, §20.4) |
 | `promote(settlement, household, member_index) -> int`, `demote(person)` | §11 (journaled) |
+| `commoners(settlement_id) -> Array`, `household_people(household_id) -> Array`, `promote(household_id, member, role) -> bool` | cloud PR, bound: a town's grown household members who have no Person row, with the id, name, sex, age and traits `World::member_person` says they will keep; who lives in a house; and one of them raised by a journaled `Promote` (§11.2) at the next tick, with a role word (never ruler, heir, noble or child). The first two only read |
 | `request_compression(slot, factor)` | v0.3: a slot asks for sleep/travel compression; applied only when every active slot has an open request (§20.6) |
 | `set_knob(key, value)` | live `world` knobs, host only (§13.1); `player`-scope knobs are set on the slot's `PLYR` data without a command |
 
@@ -2030,7 +2031,7 @@ A player overturns a ruler through the realm's own plot machinery (§6.11 `SK_PL
 monthly uncovering in `faction_decide`, `OP_REVEAL_PLOT`), with reach and odds scaled by `deed_standing` (1..4:
 fame, office, wealth, the notables who think well of them; docs/VISION.md section 2.1). `OP_P_PLOT` (appended `Op`)
 is a `PlayerCommand`: target = the realm the actor is sworn to, `a0` = `PlotAction` (`start 1, join 2, back 3,
-win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9`, append-only), `a1` = the person acted on (a
+win_persuade 4, win_pay 5, strike 6, revolt 7, expose 8, leave 9, hear 10, served 11, ransom 12, friend 13, escape 14, plead 15, pardon 16`, append-only), `a1` = the person acted on (a
 claimant, someone to win), `a2` = the gift in copper pennies (win_pay; the GDScript purse pays it, as `OP_P_TAX`
 §20.10, and the person's wealth rises by `a2 / politics.tax_cp_per_coin`).
 
@@ -2043,7 +2044,7 @@ the organiser needs standing 3 (a backed claimant who stands in the plot sits in
 land outside the capital; `expose` needs a known plot one does not lead. A refusal is logged as
 `{tick, slot, seq, 400 + PlotReject}` (`no_actor 1, bad_action 2, bad_realm 3, not_sworn 4, is_ruler 5, standing 6,
 no_plot 7, plot_exists 8, in_plot 9, not_member 10, not_organizer 11, bad_target 12, funds 13 (the desk's purse),
-unknown_plot 14, no_lands 15`).
+unknown_plot 14, no_lands 15, not_ready 16, not_held 17, tried 18`).
 
 **State (no new chunk).** The plot is an `SK_PLOT` Situation as before; a player's plot also uses `wanting[1]` (the
 claimant it means to seat), `wanting[2]` (the player organising a plot someone else leads), and, once revealed,
@@ -2085,11 +2086,41 @@ regard for the player. The ruler's own family (spouse, parent, child, sibling) w
 
 **Sentences (`plot_reveal_players`, the `OP_REVEAL_PLOT` hook; also when the court uncovers a plot a player is in).**
 Every player among the revealed plotters pays half their wealth to the treasury, gains 0.2 infamy, and by standing:
-below 2 (a nobody carrying messages) the gallows (`Execution`); below 3 a year in the ruler's prison (`Verdict`
+below 2 (a nobody carrying messages) the gallows (a `Verdict`, then the `Execution`; ways out below); below 3 a year in the ruler's prison (`Verdict`
 subkind prison, payload0 = the release tick, `PF_CAPTIVE`, the gallows instead for a plot's leader under a cruel
 ruler, kindness < -20); from 3 exile (liege 0, office and rank lost, `PF_OUTLAW`, `Exile`) and a price on their head
 (`BountyPosted`, payload0 = 150 x standing). A daily serial pass (`release_plot_prisoners`, only with player slots)
 frees a prisoner on their day (`Pardon`, caused by the sentence). NPC plotters are judged as before.
+
+**The plot as people (2026-12-23, cloud U; `docs/cloud/u/PLOT.md`).**
+- `hear` (10): somebody told the actor of the realm's plot. Refused without an open plot (`no_plot`) or to one who is in it. The actor
+  then knows its leader (a relation of 20), so `join` and `expose` are open to them (`plot_known`). No event, no draw.
+- A member who does not organise the plot may give the word (`strike`; `politics.model living`, the organiser not a player): the
+  plot's own leader strikes at `plot_odds` as above, if `leader_dares`: strike odds of at least 0.10 - 0.05 x the leader's boldness;
+  else `not_ready` (16) and nothing is lost. `OP_STRIKE` (a leader's own hour, §20.12 S04) now also comes with a player among
+  the members, never when a player leads or organises.
+- **Sentences have ways out** (`plot_doom`, `sentence_check`, `apply_sentence`). Every player sentenced for a plot is held in its closed
+  row (`subjects[1..2]`, `due`, `close_event`; what was tried in `flags` from `SITF_TRIED`, 8 bits a subject). The gallows are a
+  `Verdict` of subkind 2 with a day's grace: the daily pass hangs them at the first midnight with `due` past. Banishment is held too
+  (`close_event` = the `Exile`), a year. A new ruler (not the one who gave the sentence) lets every one of them go. Acts, whatever the
+  actor is sworn to; refused with `not_held` (17), `tried` (18), `funds`, `bad_target`:
+  `served` (11) prison, after a day in the walked world's cell; `ransom` (12) prison, `a2` >= 150 cp x standing; `friend` (13) `a1` of regard
+  >= 200 speaks, heard at 0.40 + 0.4 x the ruler's regard for them + 0.3 x theirs for the actor (- 0.15 under the rope), three at most,
+  - 50 or - 150 of regard; `escape` (14) once, 0.40 (0.30 under the rope) + 0.1 x (standing - 1): banished with a price, or half
+  the wealth, 0.1 infamy, and under the rope `due` is now; `plead` (15) the gallows, once, all wealth, 0.45 + 0.35 x the ruler's kindness
+  + 0.3 x regard + 0.1 x (standing - 1): prison instead; `pardon` (16) banishment, `a2` >= 500 cp x standing: sworn again. One draw
+  each on `POL_Plot`, as every act. Reads: `plot_state` `sentence*`, `ransom_cp`, `pardon_cp`, `escape`, `plea`, `tried_*`,
+  `friends_asked`; `plot_friends(actor_id)`.
+- In a player's realm (daily, slots only) a plot whose leader has died or left the realm passes to the most ambitious of its people, or ends.
+- `strike` seats the organiser below standing 3 too (from 2, as ever) when at least 4 are sworn and either they are half or more of
+  the realm's officers or the strike's odds are 1 (`acclaimed`; `politics.model living`): the court has chosen him. The odds are the strike's own.
+- A coup thanks a player who stood in it without leading or sitting: fame 0.3, 400 of the new ruler's regard, and the informer's sum
+  from the treasury (`plot_reward`). An informer loses 400 of the regard of each plotter given up.
+- A ruler who is a player may `expose` the plot against them (`a2` = 1: its leader hangs, else is exiled): `PlotRevealed.subkind`
+  = ruler (4), actor 2 = the ruler; no reward. Any other act stays `is_ruler`.
+- Reads: `plot_state` adds `fate` (gallows | prison | exile, `sentence_plotter`'s rule), `reward`, `cp_per_unit`, `formed_tick`,
+  `formed_event`, `leak` (the court's monthly chance, `plot_leak`), `dares`; `plot_people(actor_id)` lists the plotters, the leader
+  first, each with what they hold against the ruler (`why`: the Facts their opinion is made of, heaviest first).
 
 **No player, no change.** Every path starts from an `OP_P_PLOT` or a player's membership; the `OP_REVEAL_PLOT`
 changes (the informer and how on the event, the act as its first cause) apply only when its command carries them,
@@ -2193,3 +2224,74 @@ why, haul_loss, host_loss)`, `get_road_weather()`, `road_over_mountain(from, to)
   snow the besieger loses `host loss / 500` of its men an hour more.
 - **State.** `World::road_weather`, optional chunk `RWTH` v1 (as `DIRV`: absent, unhashed and unsaved while nobody told it),
   its own delta row. Goldens and every world that never sees the op are unchanged. Tests: `chronicle/tests/road_weather.sh`.
+### 20.19 A player's place (2026-12-23)
+
+Houses and a hearth that a player raised become an **ordinary settlement**: a new row at the end of `SETL` with its `SITE`,
+sworn to the realm of the nearest town, in that town's province. The economy, the monthly levy (§7 `intent_faction`), wars,
+sieges, fires, situations and demography then treat it as they treat every town. `chronicle/src/places.cpp` holds the rest.
+
+**Op.** `OP_P_PLACE` (appended `Op`) is a player command whose journal `ext` is `{place, action, words...}`
+(`Chronicle::submit_place`, binding `submit_place`): `found 1 {x, z, houses | hearth << 8 | fence << 16, metres to the road,
+name}`, `state 2 {houses | hearth << 8 | fence << 16, metres}`, `rename 3 {name}`, `give 4 {good, units}`, `answer 5
+{the raid's event id, permille of the loot taken back}`. A name is at most 40
+bytes of UTF-8. The Bubble counts houses, hearth, fence and road by geometry; houses leave out the founder's own. A refusal is
+logged as `{tick, slot, seq, 600 + PlaceReject}` (`no_actor 1, bad_action 2, has_place 3, too_close 4` (60 m from another
+green)`, off_map 5, water 6, no_houses 7, no_hearth 8, name 9, not_yours 10, bad_goods 11, no_raid 12`).
+
+**State.** `PLCE` v1, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. One row a founded place:
+founder, slot, name, houses, hearth, fence, road, and who came from where and why. The place's roads (to the three nearest older
+settlements of its province, so no realm gains a new neighbour) are a pure function of `SETL` and are laid again after a load
+(`attach_place_roads`). The old towns' street plans and site plans leave such a road out.
+
+**The day (`place_day`, serial, only while a row exists).**
+- *Safety* has one owner, `keep_watch`: a tenth a day toward 0.75, less the outlaws of the next town's roads (`outlaw_danger`, §20.11),
+  less 0.15 x the threat of the den that hunts round that town, +0.1 with a fence, -0.15 for a month after a raid, -0.35 with a hostile
+  host within 4 km; never under 0.10. The yearly healing of the towns' roads in `caravan_hazards` leaves a place out.
+- *Raids:* at most one a month, and only of a place with people and ten of food in store. Robbers: `outlaw_danger` x 4 % a day; a hostile
+  host within 2 km: 15 %; halved by a fence, scaled by `economy.caravan_raid_rate`. A den raids by its own month (`lairs_day`): one raid
+  has one victim, the town or, with 1/2 (fenced 1/4), a place on that town's ground (`place_takes_raid`). A raid takes 30 to 60 % of the
+  store (beasts only food) and, one time in four, a life.
+- *Help:* at most once a month a road neighbour that is fed and whose notables hold the founder at 100 or more sends food when the
+  place is hungry or was just robbed.
+- *Going*, once a week, one household: no roof or hearth (at once); else six times in ten: food under 15 %, a siege, or fear, while safety is under 0.25
+  **and** a road neighbour is safer by 0.05 than the place is without the fright of its last raid (`refuge`) **and** it is no fright that
+  passes: two raids or more within the year (`often_robbed`; one that the founder answered with half the loot or more is not
+  counted), or the country itself leaves the place under 0.25.
+- *Coming*, once a week, one household, when nothing is lacking (`place_needs`): hearth, a free house, 20 days of food (not asked
+  of houses that stood empty for a year: who comes there brings 20 days along), a road within 250 m, no siege, fire or plague, and
+  safety 0.4 with fewer than two raids within the year, or no road neighbour that is safer. The heaviest true push of a road
+  neighbour (war 10, fire 9, hunger 8, sickness 7, a host near 6, fear 5, levy 4 to 5, regard 3, land 1) sets who and why.
+- *Empty* it is no prize: hosts pass it by (`empty_place` in `intent_army`), it is held by whoever holds the next town, and no realm
+  lives on in it. It revives by itself, as above.
+
+Neither yearly migration (P8) nor a crowd of the hungry (`intent_demography`) picks a place as its goal, and no den is dug for it nor a
+migrating pack sent to it. Draws: `DEM_Migration` and `TRV_Encounter`, entity = the place, key = tick ^ "PLCE" << 32 (^ 1 who goes or
+comes this week, ^ 2 whether a den's raid falls on it).
+
+**Events (appended).** `EK_PLACE_FOUNDED 107`, `EK_HOUSEHOLD_CAME` and `EK_HOUSEHOLD_LEFT` (subkind = `PlaceReason`, first cause = what
+drove them, payload = heads, people there now), `EK_PLACE_RAIDED` (subkind = `CaravanHazard`, payload = food lost, dead),
+`EK_PLACE_HELPED` (payload = food, regard).
+
+**A raid answered (2026-12-23, appended).** While a raid of the place is less than a day old the founder may meet the robbers in the
+Bubble, and `answer` says once how it went: that share of the food in the raid's payload goes back into the store, safety rises by
+up to 0.25 and unrest falls by up to 0.10. `EK_PLACE_HELD 112` (first cause = the raid, payload = food kept, permille) tells it and
+is what makes the raid answered, so `PLCE` stays v1. Without `answer` everything is as the raid left it. The dead stay dead.
+
+**No player's place, no change:** goldens 6/6 and 18/18 as they were. Tests: `chronicle/tests/places.sh`,
+`chronicle/tests/places_centuries.sh` (lives of 100 years; `docs/cloud/dg/CENTURIES.md` has the survey of 200 to 300).
+
+### 20.20 The history keeps to the world's own rule (2026-12-24, cloud PR)
+`politics.max_realm_share` was a rule of the opening map only: by the year a journey begins the greatest realm stood past it in 28 to 40 seeds of 40. Under `politics.model = living` it now holds in play, by what happens there and never by a cut:
+- **Fear at the world's own measure.** `Params::fear_share` = the lesser of 0.40 and `max_realm_share` (at least 0.10). Leagues, resentment, the feared realm's readiness for peace, a conquest's momentum, hired swords and unions all read it; a league disbands under three quarters of it.
+- **Bounded worlds** (`Params::bounded`: `max_realm_share` under 0.75). `World::towns_allowed()` = that share of the peopled towns, at least one. A realm that holds as many declares no war of its own, takes in no neighbour and no free hold; a town its host storms is sacked (`EK_SACKED`), pays its share of the treasury and stays its lord's, and the war is three towns nearer its peace. A player's realm keeps what he takes. A colony's charter covers no more towns than that. No first realm has an imperial court there.
+- **It comes apart by risings.** `OP_UPRISING` a[0] = how many of the old realm's nearest towns go with the one that rises. For four months after a succession in a realm at its limit the chance is `kParting` (60) times as high, and a quarter of the realm goes, or half of what is too much: it is parted at its ruler's death. Without that the greatest stood at their limit for good and the map moved a third as much.
+- **The opening map:** land left over when the great realms are full goes, a province at a time, to the neighbour that holds least.
+`old_empire` (0.85) is not bounded and its histories are what they were, byte for byte; so are all worlds under `politics.model = auto`. Gate: `chronicle/tests/own_rule.py`.
+
+### 20.21 A ruler feeds a hungry town (2026-12-24, cloud PR, by the lead's word)
+A merchant's cart carries 40 to 130 measures; a town of two thousand eats 1,500 a day. So a burnt granary left bread dear for a season: trade brings wares, not a harvest. Under `economy.model = living`, once a day before the caravans (`relief_day`, serial, no draw):
+- A town of a realm that has bread for ten days or less gets `SF_RELIEF` (8) and keeps it until it has four weeks' bread. While it does, every fourth day, the nearest town of the same realm whose own caravan is at home and whose barns hold more than its fair store (30 days) loads half of what is over, five days of the hungry town's bread at most, three carts on the road at most.
+- The ruler pays half the grain's price from the treasury, never more than half of what lies there; a poor or lone realm sends little or nothing.
+- The cart is that town's caravan (`PTF_RELIEF`, 4): the caravans' road and time, half as long again from the tenth month on; none sets out, nor is any asked for, with a hostile host by. The hazards of 20.11 fall on it as on any. What is robbed does not come.
+- `EK_RELIEF` (appended; subkind `ReliefStep` sent, came; place the hungry town, actors the town, the town that gives, the ruler, the cart; payload measures, days). `get_active_caravans` rows carry `relief`. The town's notables see it come and think better of their ruler.
+Measured with nine tenths of the bread gone in autumn, 13 worlds: fair again (1.3 of its base) on day 40 in the middle, day 116 without; nothing was sent in 4. Gate: `chronicle/tests/relief.sh`.

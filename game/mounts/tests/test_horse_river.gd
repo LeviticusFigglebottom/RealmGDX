@@ -78,6 +78,8 @@ func _asked(hb: HorseBody, p: Vector2) -> String:
 
 ## Whether she reaches dry ground from `p` ridden straight on in one of WAYS directions, as a rider in a hurry tries.
 ## She looks for the gap in a bank herself (HorseBody._fan) and turns to it where she stands: he holds on for BALK_S.
+## (Half a turn takes her 1.7 s. A rider who wants out keeps Forward pressed while he sees her turn; 0.3 s, as it was asked before
+## she could do this, ended the try before she had moved a foot.)
 const BALK_S := 3.0
 
 

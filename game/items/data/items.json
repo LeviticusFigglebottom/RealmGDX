@@ -72,7 +72,8 @@
     "spade": {"name": "Gravedigger's spade", "kind": "tool", "weight_kg": 2.0, "price_cp": 14},
     "fishing_rod": {"name": "Hazel rod and a tin of worms", "kind": "tool", "weight_kg": 0.9, "price_cp": 12},
     "quarry_pick": {"name": "Quarry pick", "kind": "tool", "weight_kg": 3.2, "price_cp": 30},
-    "hunting_bow": {"name": "Hunting bow and arrows", "kind": "tool", "weight_kg": 1.6, "price_cp": 45}
+    "hunting_bow": {"name": "Hunting bow and arrows", "kind": "tool", "weight_kg": 1.6, "price_cp": 45},
+    "joiners_tools": {"name": "Mallet and saw", "kind": "tool", "weight_kg": 2.4, "price_cp": 26}
   },
   "gear_look": {
     "arm.gambeson": {"tunic": "gear_undyed", "pieces": {"arms": "quilt"}},

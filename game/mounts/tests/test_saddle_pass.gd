@@ -1,14 +1,15 @@
 extends "res://mounts/tests/test_ride_pose.gd"
 ## Riding by a man at a walk and cutting at him with the sword, as test_valley_saddle does it in the valley, but at every
 ## distance to the side a rider passes at, pressed sooner or later, he on lower or higher ground: the steel is in him as it is told.
-##   PASS   it lands, and as it is told the blade is within NEAR_M of his body
+##   PASS   it lands, and as it is told the blade is within NEAR_M of his body; at the end of arm and blade together (EDGE) it may
+##          miss instead, but a blow that is told as a hit is within NEAR_M there as well
 ##   MARE   and no stroke goes through her on the way, however low he stands
 ##   PLANT  by the old stroke (SaddleFight.bends off), the same for every height, some pass over a man who stands lower
 ## Exit code = failures. Run: godot --headless --fixed-fps 60 --path game --script res://mounts/tests/test_saddle_pass.gd
 
 const Stage := preload("res://mounts/tests/saddle_stage.gd")
 const NEAR_M := 0.10
-const EDGE := Vector2(-0.4, 1.1)      # a man this much lower and this far out is at the end of arm and blade together: there the game's own rule holds (MISS_M)
+const EDGE := Vector2(-0.4, 1.1)      # a man this much lower and this far out may be out of reach: a miss that is told as a miss is right there
 const DEPTH := 1.2               # voxels, as test_saddle_fight allows a shaft over her neck
 
 var _short := 0
@@ -63,7 +64,7 @@ func _pass(low: float, side: float, at: float, plant: bool) -> void:
 			_deep = maxf(_deep, _sword_depth(st.rider, st.hb))
 		if not out.is_empty() and not st.rider.fsm.is_attack():
 			break
-	var good := bool(out.get("hit", false)) and float(out.get("told", 9.0)) < (MeleeContact.MISS_M if low < EDGE.x and absf(side) > EDGE.y else NEAR_M)
+	var good := float(out.get("told", 9.0)) < NEAR_M if bool(out.get("hit", false)) else not out.is_empty() and low < EDGE.x and absf(side) > EDGE.y
 	if plant:
 		_short += int(not good)
 	else:

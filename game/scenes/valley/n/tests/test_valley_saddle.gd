@@ -281,7 +281,14 @@ func _saddle(lv: LivingValley) -> void:
 	while t < 60.0 and hb.global_position.distance_to(lv.player_actor.global_position) > 3.0:
 		await _seconds(0.5)
 		t += 0.5
-	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5, "%.1f s" % t)
+		if OS.has_environment("WHISTLE_TRACE"):
+			print("   %.1f s: %s at %s, %.1f m/s, refuses '%s' %s, goes %s at %.1f, he is at %s" % [t, hb.mode, hb.global_position.snapped(Vector3.ONE * 0.1), hb.speed, hb.refusal, hb.refusals,
+				hb.comes.dir.snapped(Vector3.ONE * 0.01) if hb.comes != null else null, hb.comes.speed if hb.comes != null else 0.0, lv.player_actor.global_position.snapped(Vector3.ONE * 0.1)])
+	_ok("SADDLE", "whistled, she comes", hb.global_position.distance_to(lv.player_actor.global_position) <= 3.5,
+		"%.1f s; she is %s at %s, he at %s, refused %s, on her way %s" % [t, hb.mode, hb.global_position, lv.player_actor.global_position, hb.refusals, hb.comes != null])
+	if OS.has_environment("WHISTLE_ONLY"):
+		quit(_failed)
+		return
 	if OS.get_environment("SADDLE_VIEW") == "fp":
 		lv.player_ctrl.set_view(&"fp")                # the same ride seen by the rider himself
 	_film_at(hb.global_position, "mount")

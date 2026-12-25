@@ -26,6 +26,8 @@ const WAKE := {
 	&"none": {"hours": 0, "hp": 0.4, "coin_share": 0.0, "debt_cp": 0},
 	&"left": {"hours": 6, "hp": 0.1, "coin_share": 0.0, "debt_cp": 0},
 }
+## Victors who take no prisoners: "held until a ransom was paid" was said of wolves.
+const KEEPS_NOBODY: Array[StringName] = [&"beast", &"undead", &"environment"]
 const WOUND_MAX_HP := {&"minor": 0.9, &"moderate": 0.8, &"major": 0.7, &"maimed": 0.6}
 ## Cloud X (QA audit 1 round 2 #2): the words say where he wakes (LivingValley._wake_clear_of_foes): never among the
 ## foes that downed him. Rescued or patched up: brought to safety; otherwise left clear of the fight.
@@ -104,6 +106,8 @@ static func resolve(victor_kind: StringName, traits: Dictionary, ov: Dictionary,
 	if outcome == &"":
 		# defeat.json fallback: rescued, unless the journey disabled that too; then left where you fell.
 		outcome = DefeatRulesT.FALLBACK if (enabled.is_empty() or String(DefeatRulesT.FALLBACK) in enabled) else &"left"
+	if outcome == &"captured" and vk in KEEPS_NOBODY:
+		outcome = &"rescued"            # a wolf and a heap of bones ask no ransom
 	var wake: Dictionary = WAKE.get(outcome, WAKE[&"rescued"])
 	var taken := mini(coin, int(floor(float(coin) * float(wake["coin_share"]))) + int(wake["debt_cp"]))
 	var chance := DefeatRulesT.wound_chance(ov)
@@ -183,10 +187,15 @@ static func rise(plan: Dictionary, actor: Object, session: Object, slot: int) ->
 		var j: Dictionary = session.get(&"journey")
 		var log_v: Variant = j.get("defeats", [])
 		var log: Array = log_v as Array if log_v is Array else []
-		log.append({"slot": slot, "outcome": String(plan.get("outcome", "")), "victor": String(plan.get("victor", "")),
-			"coin_taken": int(plan.get("coin_taken", 0)), "hours": int(plan.get("hours", 0)), "wound": String(wound)})
+		log.append(row_of(plan, slot))
 		j["defeats"] = log
 	return done
+
+
+## The row of one defeat in journey.defeats.
+static func row_of(plan: Dictionary, slot: int) -> Dictionary:
+	return {"slot": slot, "outcome": String(plan.get("outcome", "")), "victor": String(plan.get("victor", "")),
+		"coin_taken": int(plan.get("coin_taken", 0)), "hours": int(plan.get("hours", 0)), "wound": String(plan.get("wound", ""))}
 
 
 ## A loaded journey's wounds (journey.defeats rows of `slot`) lower the hero's greatest health again.

@@ -555,7 +555,7 @@
     "fame": 0.75,
     "infamy": 0.0,
     "rep": 26,
-    "hook": "Relief supplies through the east drain buy #place# the leverage to sign an honourable truce."
+    "hook": "Relief supplies through the old drain buy #place# the leverage to sign an honourable truce."
    },
    {
     "choice_id": "lead_dawn_sally",

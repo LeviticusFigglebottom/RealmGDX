@@ -1302,6 +1302,39 @@ static func _refusal(error: String, words: String) -> Dictionary:
 	return {"ok": false, "error": error, "reason_text": words}
 
 
+## Why `sid` may not do `act_id` on the road now, in the words of who refuses it ({ok false, error, reason_text}); {}
+## when it may. The one rule for the deed and for the button that offers it (S12). `slot_rec` read with _read_real.
+func _action_refusal(sid: int, slot_rec: Dictionary, act_id: String) -> Dictionary:
+	if ValleyRankVerbs.is_rank_choice(act_id):
+		return ValleyRankVerbs.of(_session).refusal(sid, act_id.trim_prefix(ValleyRankVerbs.CHOICE_PREFIX), _seen_minute()) if _session != null else {}
+	var coin := int(slot_rec["coin_cp"])
+	match act_id:
+		"buy_salt_provisions":
+			_ensure_slot_caravan_salt_stock(int(slot_rec.get("caravan_id", 0)))
+			var price := _salt_price(sid, int(slot_rec.get("caravan_id", 0)))
+			if coin < price:
+				return _refusal("insufficient_coin", "A measure of salt is %s, and your purse holds %s." % [VoiceWords.money(price), VoiceWords.money(coin)])
+		"trade_valley_pelts":
+			if _real(sid) and _hides(sid).is_empty():
+				return _refusal("no_hide", "You have no hide or pelt to sell. The merchant buys what hunters bring out of the woods, and nothing with another man's mark on it.")
+		"purchase_trade_rumour":
+			if coin < RUMOUR_PRICE_CP:
+				return _refusal("insufficient_coin_for_rumour", "News is %s, and your purse holds %s." % [VoiceWords.money(RUMOUR_PRICE_CP), VoiceWords.money(coin)])
+		"claim_bounty_stipend":
+			if _real(sid) and WildEncounterLog.of(_session).bounty_due(sid).is_empty():
+				return _refusal("nothing_to_pay", "\"Pay you for what?\" The watch pays %s a head for outlaws and beasts put down on the road, and has none in its book under your name." % VoiceWords.money(BOUNTY_PER_HEAD_CP))
+		"commission_chronicle_verse":
+			if coin < VERSE_PRICE_CP:
+				return _refusal("insufficient_coin", "A verse is %s, and your purse holds %s. \"I have to eat too,\" says the minstrel." % [VoiceWords.money(VERSE_PRICE_CP), VoiceWords.money(coin)])
+	return {}
+
+
+## The hour is the one the player sees: the sky runs up to an hour ahead of the Chronicle's whole steps. -1: no valley.
+func _seen_minute() -> int:
+	var valley := get_parent()
+	return ValleyOrientation.visible_minute(valley) if valley != null and valley.get(&"session") == _session else -1
+
+
 ## A line for the slot's real journal (the hub's Journal page); nothing without a journey.
 func _write_journal(sid: int, title: String, body: String) -> void:
 	if _session != null and _session.surfaces != null and _session.surfaces.has_player(sid):
@@ -1335,9 +1368,11 @@ func perform_encounter_action(encounter_id: String, action_id: String, slot_id: 
 	var was_muted := AudioServer.is_bus_mute(0)
 	var slot_rec := register_slot(sid)
 	_read_real(sid, slot_rec)
-	var result: Dictionary = {}
+	var result := _action_refusal(sid, slot_rec, act_id)      # the one rule: the button asked it too (_refresh_modal)
 
-	match enc_id:
+	match enc_id if result.is_empty() else "refused":
+		"refused":
+			pass
 		"salt_caravan":
 			result = _exec_salt_caravan_action(sid, slot_rec, act_id, opts)
 		"road_patrol":
@@ -1420,8 +1455,6 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 		"buy_salt_provisions":
 			_ensure_slot_caravan_salt_stock(cid)
 			var price := _salt_price(sid, cid)
-			if int(slot_rec["coin_cp"]) < price:
-				return _refusal("insufficient_coin", "A measure of salt is %s, and your purse holds %s." % [VoiceWords.money(price), VoiceWords.money(int(slot_rec["coin_cp"]))])
 			if not _real(sid) and caravan_sim.slots.has(sid):
 				var c_slot := caravan_sim.slots[sid] as Dictionary
 				c_slot["coin_cp"] = maxi(int(c_slot.get("coin_cp", 0)), int(slot_rec["coin_cp"]))
@@ -1455,8 +1488,6 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			var price_roll := roll
 			if _real(sid):
 				var hides := _hides(sid)
-				if hides.is_empty():
-					return _refusal("no_hide", "You have no hide or pelt to sell. The merchant buys what hunters bring out of the woods, and nothing with another man's mark on it.")
 				var pick: Dictionary = hides[0]
 				if _item_ledger.take_goods(sid, String(pick["id"]), 1, "", 0).is_empty():
 					return _refusal("no_hide", "You have no hide or pelt to sell.")
@@ -1488,8 +1519,6 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 
 		"purchase_trade_rumour":
 			var fee_cp := RUMOUR_PRICE_CP
-			if int(slot_rec["coin_cp"]) < fee_cp:
-				return _refusal("insufficient_coin_for_rumour", "News is %s, and your purse holds %s." % [VoiceWords.money(fee_cp), VoiceWords.money(int(slot_rec["coin_cp"]))])
 			var cursor := int(slot_rec["rumour_cursor"])
 			slot_rec["rumour_cursor"] = cursor + 1
 			_settle(sid, slot_rec, -fee_cp)
@@ -1627,8 +1656,6 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 				var log := WildEncounterLog.of(_session)
 				var due := log.bounty_due(sid)
 				fights = due.size()
-				if fights == 0:
-					return _refusal("nothing_to_pay", "\"Pay you for what?\" The watch pays %s a head for outlaws and beasts put down on the road, and has none in its book under your name." % VoiceWords.money(BOUNTY_PER_HEAD_CP))
 				for e: Dictionary in due:
 					heads += clampi(int(e.get("count", 1)), 1, BOUNTY_HEADS_MAX)
 				stipend_cp = heads * BOUNTY_PER_HEAD_CP
@@ -1740,10 +1767,7 @@ func _exec_rank_verb(sid: int, act_id: String) -> Dictionary:
 	var rv := ValleyRankVerbs.of(_session) if _session != null else null
 	if rv == null:
 		return {"ok": false, "error": "no_session"}
-	# The hour is the one the player sees: the sky runs up to an hour ahead of the Chronicle's whole steps.
-	var valley := get_parent()
-	var minute := ValleyOrientation.visible_minute(valley) if valley != null and valley.get(&"session") == _session else -1
-	return rv.perform(act_id, sid, minute)      # perform_encounter_action speaks a refusal's reason_text on the card
+	return rv.perform(act_id, sid, _seen_minute())      # perform_encounter_action speaks a refusal's reason_text on the card
 
 
 func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -1780,8 +1804,6 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			}
 
 		"commission_chronicle_verse":
-			if int(slot_rec["coin_cp"]) < VERSE_PRICE_CP:
-				return _refusal("insufficient_coin", "A verse is %s, and your purse holds %s. \"I have to eat too,\" says the minstrel." % [VoiceWords.money(VERSE_PRICE_CP), VoiceWords.money(int(slot_rec["coin_cp"]))])
 			var cursor := int(slot_rec["ballad_cursor"])
 			slot_rec["ballad_cursor"] = cursor + 1
 			var subj: String = BALLAD_SUBJECT_CYCLE[cursor % BALLAD_SUBJECT_CYCLE.size()]
@@ -2171,9 +2193,12 @@ func _refresh_modal() -> void:
 	var choices: Array[Dictionary] = []
 	for ad_v: Variant in (spec.get("actions", []) as Array):
 		var ad: Dictionary = ad_v as Dictionary
-		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": _price_words(String(ad.get("id", "")), _active_slot_id, slot_rec) + String(ad.get("hint", "")), "enabled": true})
+		var a_id := String(ad.get("id", ""))
+		var no := _action_refusal(_active_slot_id, slot_rec, a_id)
+		choices.append({"id": a_id, "text": _choice_words(String(ad.get("label", ""))), "enabled": no.is_empty(),
+			"hint": String(no["reason_text"]) if not no.is_empty() else _price_words(a_id, _active_slot_id, slot_rec) + String(ad.get("hint", ""))})
 	if _session != null:   # P5: rank verbs used here
-		choices.append_array(ValleyRankVerbs.of(_session).choices_for("encounter:" + _active_encounter_id, _active_slot_id))
+		choices.append_array(ValleyRankVerbs.of(_session).choices_for("encounter:" + _active_encounter_id, _active_slot_id, _seen_minute()))
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_encounter"] as Dictionary).get(_active_encounter_id, ""))

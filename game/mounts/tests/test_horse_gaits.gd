@@ -3,7 +3,7 @@ extends SceneTree
 ## on the ground; the legs go at a horse's beat; and the pace is worth the horse.
 ##   HOOF   slide and height of a planted hoof, strides a second, each gait, slow and fast end, level, up and down 15 degrees
 ##   HILL   ridden up and down a hill at the gallop she runs on it, not in it or over it
-##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for minutes, and the wind
+##   PACE   the trot outruns a man who runs his best; a gallop has wind for half a minute, a canter for as long as it is asked, and the wind
 ##          comes back at the trot; a better horse is better in just that
 ##   ROAD   2 km with sprint held, as a newcomer rides, against the same 2 km run: she wins clearly
 ##   BEND   a road with bends of 60 degrees every 40 m, sprint held, the rider looking as far ahead as he goes in 0.8 s: she gathers
@@ -178,7 +178,7 @@ func _pace() -> void:
 	var w := _wind("bramble")
 	_ok("PACE", "her trot outruns a man who runs his best", float(w.trot) >= man * 1.2, "%.1f m/s, he %.1f" % [w.trot, man])
 	_ok("PACE", "she gallops for half a minute and more", float(w.gallop) >= 30.0, "%.0f s" % w.gallop)
-	_ok("PACE", "winded, she canters on, for more than a minute and a half", float(w.canter) >= 90.0, "%.0f s" % w.canter)
+	_ok("PACE", "winded, she holds the canter for as long as sprint is held (twenty minutes)", float(w.canter) >= 1199.0, "%.0f s" % w.canter)
 	_ok("PACE", "her wind comes back at the trot", float(w.back) >= 1.0, "%.1f a second" % w.back)
 	var r := _wind("sale_runner")
 	_ok("PACE", "the runner trots faster and lasts longer", float(r.trot) > float(w.trot) and float(r.gallop) > float(w.gallop) * 1.1, "%.1f m/s, %.0f s" % [r.trot, r.gallop])
@@ -238,9 +238,29 @@ func _bends() -> void:
 		var hb := _horse(0.0, "bramble", false)
 		hb.speed = from
 		var out := 0.0
+		var wide := 0.0
+		HorseBody.gathers = not _plant
 		for i in 360:
 			hb._step(Vector3.LEFT, false, false, DT, true, true)
 			out = maxf(out, hb.global_position.x)
+			wide = maxf(wide, absf(hb.global_position.z))
 		_ok("BEND", "asked right round at %.1f m/s she comes about in a lane's room" % from, out < 3.0 + from * from / 8.0 and hb.forward().dot(Vector3.LEFT) > 0.98, "%.1f m on before she turned" % out)
+		_ok("BEND", "and beside the line she came by no more than 4 m, at %.1f m/s" % from, wide < 4.0, "%.1f m" % wide)
+		HorseBody.gathers = true
 		hb.queue_free()
+	# From a stand and at a walk she turns as she did, without a wait.
+	for from: float in [0.0, MountData.gait_speed(&"walk")]:
+		var took: Array[float] = []
+		for g: bool in [true, false]:
+			HorseBody.gathers = g
+			var hb := _horse(0.0, "bramble", false)
+			hb.speed = from
+			var s := 0.0
+			while hb.forward().dot(Vector3.LEFT) < 0.98 and s < 20.0:
+				hb._step(Vector3.LEFT, false, false, DT, true, true)
+				s += DT
+			took.append(s)
+			hb.queue_free()
+		HorseBody.gathers = true
+		_ok("BEND", "from %.1f m/s she turns about no slower than ever" % from, took[0] < took[1] + 0.3, "%.1f s, as it was %.1f s" % [took[0], took[1]])
 	_ok("BEND", "in a road's bends with sprint held she keeps within 4 m of it", float(now[0]) < 4.0, "%.1f m in %.0f s; as it was %.1f m in %.0f s" % [now[0], now[1], was[0], was[1]])

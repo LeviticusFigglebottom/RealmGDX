@@ -34,6 +34,9 @@ var plan_hamlets: Callable = Callable()
 var _world := ""                       # the world `_hams` is the plan of
 var _hams: Variant = null              # its hamlets; null: not made yet
 var _asked := ""                       # the world being planned in the background
+var _tasks: Array[int] = []            # the plans being made
+var _rows_of := ""                     # the world last planned, and the settlements' numbers it was planned from
+var _rows: Array = []
 var _home_land := ""
 var _climate := "temperate"
 
@@ -122,30 +125,54 @@ func _plan(world: String, settlements: Array, world_seed: int, home_id: int, ove
 		_take(world, [])
 		return true
 	var script := load(REGION_SCRIPT) as GDScript
+	_rows_of = "%d|%d" % [world_seed, home_id]
+	_rows = settlements.duplicate(true)
 	if wait:
-		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land)))
+		_take(world, _of(script.call(&"make_plan", world_seed, settlements, home_id, overrides, _home_land, RegionSwitch.for_new())))
 		return true
 	_hams = null
 	if _asked == world:
 		return false
 	_asked = world
-	var rows := settlements.duplicate(true)
-	var rules := overrides.duplicate(true)
-	var land := _home_land
-	var task := [0]
-	task[0] = WorkerThreadPool.add_task(func() -> void:
-		var hams := _of(script.call(&"make_plan", world_seed, rows, home_id, rules, land))
-		_made.call_deferred(world, hams, task), false, "start places")
+	_tasks.append(WorkerThreadPool.add_task(_work.bind(script, [world_seed, settlements.duplicate(true), home_id, overrides.duplicate(true), _home_land, RegionSwitch.for_new()], world, weakref(self)), false, "start places"))
 	return false
 
 
-func _made(world: String, hams: Array, task: Array) -> void:
-	WorkerThreadPool.wait_for_task_completion(int(task[0]))
+## The worker's part. It knows this page only weakly: the player may be gone from it, or from the game, before the plan is made.
+static func _work(script: GDScript, asked: Array, world: String, page: WeakRef) -> void:
+	_deliver.call_deferred(page, world, _of(script.callv(&"make_plan", asked)))
+
+
+static func _deliver(page: WeakRef, world: String, hams: Array) -> void:
+	var p: Variant = page.get_ref()
+	if p != null:
+		(p as Object).call(&"_made", world, hams)
+
+
+func _made(world: String, hams: Array) -> void:
+	_tasks = _tasks.filter(func(id: int) -> bool:
+		if not WorkerThreadPool.is_task_completed(id):
+			return true
+		WorkerThreadPool.wait_for_task_completion(id)
+		return false)
 	if world != _asked:                    # the player has chosen another world since
 		return
 	_asked = ""
 	_take(world, hams)
 	arrived.emit()
+
+
+## A plan still being made is waited for (a second or two): the game must not end under its worker.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for id: int in _tasks:
+			WorkerThreadPool.wait_for_task_completion(id)
+
+
+## The numbers the country of this world and home was planned from here, [] when it was not: the journey is laid from the same (weeks go
+## by before it opens, people are born, and it would be another plan than the one he chose his place on).
+func rows_for(world_seed: int, home_id: int) -> Array:
+	return _rows if _rows_of == "%d|%d" % [world_seed, home_id] else []
 
 
 func _take(world: String, hams: Array) -> void:

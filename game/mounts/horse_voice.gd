@@ -133,7 +133,7 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 	if beat == 0 and fast:
 		breaths += 1
 		var bcue := StringName("horse_breath_%d" % (1 + breaths % 2))
-		_play(bcue, body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" else -9.0, HOOF_REACH_M)
+		_play(bcue, body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" or body.winded else -9.0, HOOF_REACH_M)
 		_note({"cue": String(bcue), "gait": String(gait), "beat": beat})
 
 
@@ -185,7 +185,7 @@ func _process(dt: float) -> void:
 			_note({"cue": String(_neigh_cue), "gait": String(body.gait)})
 	var standing := (body.mode == &"idle" or body.mode == &"stabled") and absf(body.speed) < 0.05
 	# Blown (or nearly): she blows hard while she walks it off. Not in her stall: she is rubbed down there.
-	var winded := body.blown or body.stamina < 20.0
+	var winded := body.blown or body.winded or body.stamina < 20.0
 	if winded and body.mode != &"stabled" and (body.gait == &"halt" or body.gait == &"walk" or body.gait == &"trot"):
 		_blown_t += dt
 		if _blown_t >= BLOWN_BREATH_S:

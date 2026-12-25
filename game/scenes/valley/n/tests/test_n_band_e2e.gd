@@ -342,11 +342,20 @@ func _gate_places() -> void:
 		by_id[String(s["id"])] = s
 	var all: Array = pl.plan_list + pl.nest_list
 	var off: Array = []
+	var n_own := 0
 	for p: Dictionary in all:
+		if String(p["id"]).begins_with("wc:"):      # the wide country's own places: its ground is laid round them (test_wild_country_places)
+			continue
+		if String(p["id"]).begins_with("country_"):      # its nests keep their ground by the country's own circles (ValleyPlaces.hold_country)
+			var c: Vector3 = p["pos"]
+			if not (v.world.region.places._held as Array).any(func(h: Variant) -> bool: return Vector2((h as Vector3).x - c.x, (h as Vector3).y - c.z).length() < (h as Vector3).z):
+				off.append(String(p["id"]))
+			continue
+		n_own += 1
 		var s: Dictionary = by_id.get(String(p["id"]), {})
 		if s.is_empty() or Vector2((s["pos"] as Vector3).x - (p["pos"] as Vector3).x, (s["pos"] as Vector3).z - (p["pos"] as Vector3).z).length() > 0.5:
 			off.append(String(p["id"]))
-	_ok("PLACES", "every place, nest and ground stands where the world cleared for it (%d)" % all.size(), all.size() >= 6 and off.is_empty(), "not cleared: %s" % str(off))
+	_ok("PLACES", "every place, nest and ground stands where the world cleared for it (%d)" % n_own, n_own >= 6 and off.is_empty(), "not cleared: %s" % str(off))
 	var crowded: Array = []
 	var unseen: Array = []
 	var paths: Array = []

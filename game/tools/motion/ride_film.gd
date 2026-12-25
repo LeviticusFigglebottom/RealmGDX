@@ -1,7 +1,10 @@
 extends "res://tools/creatures/creature_frames.gd"
 ## The ridden gaits at their speeds, in the real valley: trot, canter and gallop on the level, up a hill and down it. For each eight
 ## frames from her side, a thirtieth of a second apart, and one as the player's own camera shows it.
-##   godot --path game --fixed-fps 30 --script res://tools/motion/ride_film.gd -- out=<dir> only=gaits
+## turn: at the gallop into a bend of 60 degrees, and asked right about: from beside, and as the player sees it, five frames a second.
+## yard: up into the saddle and down again, from beside him, seven and a half frames a second. (The sword and the lance: SADDLE_FILM
+## of scenes/valley/n/tests/test_valley_saddle.gd.)
+##   godot --path game --fixed-fps 30 --script res://tools/motion/ride_film.gd -- out=<dir> only=gaits,turn,yard
 
 const RUN_M := 40.0
 
@@ -106,3 +109,62 @@ func _gaits() -> void:
 	_keys([])
 	vm.dismount(lv.local_slot, true)
 	await _frames(10)
+
+
+func _turn() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	await _mount(hb)
+	var way := _run_of(0.0)
+	print("turn: %s" % str(way))
+	for what: Array in [["bend", deg_to_rad(60.0)], ["about", PI]]:
+		for view: String in ["side", "player"]:
+			var a: Vector2 = way[0]
+			var yaw := float(way[1])
+			hb.stamina = 100.0
+			hb.winded = false
+			hb.place(_ground(a.x, a.y), yaw)
+			hb.speed = MountData.gait_speed(&"gallop")
+			_keys([&"move_forward", &"sprint"])
+			hb.sprint_t = 5.0
+			for i in 34:
+				lv.player_ctrl.cam_yaw = yaw + PI
+				await process_frame
+			var from := hb.global_position + hb.forward() * 7.0 + Vector3(0.0, 1.0, 0.0)
+			var side := _clear(from, yaw + PI * 0.5, 11.0, 3.5)
+			var said: Array[String] = []
+			for i in 108:
+				lv.player_ctrl.cam_yaw = yaw + float(what[1]) + PI
+				if view == "side":
+					_look(from, side, 11.0, 3.5, 50.0)
+				else:
+					lv.player_ctrl.cam.make_current()
+				await process_frame
+				if i % 6 == 0:
+					await _shot("%s_%s_%02d" % [what[0], view, i / 6])
+					said.append("%.1f" % hb.speed)
+			print("  %s %s: m/s %s" % [what[0], view, " ".join(said)])
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(10)
+
+
+func _yard() -> void:
+	var vm := ValleyMounts.of(lv)
+	var hb := _bramble()
+	var way := _run_of(0.0)
+	var a: Vector2 = way[0]
+	hb.place(_ground(a.x, a.y), float(way[1]))
+	_stand(hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
+	await _frames(20)
+	for what: String in ["up", "down"]:
+		var r: Dictionary = vm.mount(lv.local_slot, "bramble") if what == "up" else vm.dismount(lv.local_slot)
+		print("yard %s: %s" % [what, str(r)])
+		var at := hb.global_position + Vector3(0.0, 1.2, 0.0)
+		var side := _clear(at, hb.heading + PI * 0.5 - 0.5, 4.6, 0.6)
+		for i in 72:
+			_look(at, side, 4.6, 0.6, 45.0)
+			await process_frame
+			if i % 4 == 0:
+				await _shot("%s_%02d" % [what, i / 4])
+		await _frames(30)
