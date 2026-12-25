@@ -932,6 +932,7 @@ $godotSuites = @(
     @{ Name = "test_table_sets"; Script = "res://world/townlife/tests/test_table_sets.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_bank_and_collector"; Script = "res://tests/life/test_bank_and_collector.gd" },
+    @{ Name = "test_pledge_live"; Script = "res://tests/life/test_pledge_live.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
     @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
