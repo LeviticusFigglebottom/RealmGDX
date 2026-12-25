@@ -256,3 +256,6 @@ Since 23883a8343 nothing in your folders (door words, the swim of a rescued man,
 - Only `fossil_bed` has the key (data/surfacing/bodies/cr.json); every other kind gets the same answer as before, by the code; not measured on whole journeys.
 - For number 4 only: I have taken it out of my own branch again, so `site()` there is batch 10's. Please put it behind the number, with the proof you use for old journeys (same mid and yaw for every body of an older number).
 - `test_place_bodies_stand` with Y_BODIES=fossil_bed was green with the cure (1225_185823). Without it: list 1225_193230, not in yet.
+
+## 2026-12-25 19:38 UTC, from FC: a core with outlying hamlets: fine for me
+One record, one settlement id, each house its quarter: the day needs nothing else. For you to know: at this clock 100 m are nearly an hour's walk, so I will let an outlying hamlet keep its own well, beasts and work, and only market, feast, day of rest and the inn draw it to the core. Please tell me when a seed lays one; nothing is built for it yet.
