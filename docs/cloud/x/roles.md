@@ -8,18 +8,12 @@ ten on batch 5 and batch 7: Gwyniford (hearthfolk, town) and Yrumund (fjordfolk,
 | Seed | Place | People | Tier | healer | watch | gaol | court | stable | homes | river | witness |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | Torunholt settlement_hamlet_3 | imperial | town | The Hospital of Torunholt, healed | The Crow's Perch | The Debtors' Hole, served | The Torunholt Assize, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
-| 9 | Torunholt settlement_hamlet_3 | imperial | town | The Hospital of Torunholt, healed | The Crow's Perch | The Debtors' Hole, served | The Torunholt Assize, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
-| 10 | Selomar settlement_hamlet_1 | clanfolk | village | Edda's Physic, healed | The Selomar Lookout | The Debtors' Hole, served | The Selomar Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
 | 10 | Selomar settlement_hamlet_1 | clanfolk | village | Edda's Physic, healed | The Selomar Lookout | The Debtors' Hole, served | The Selomar Lookout, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 8 say so |
 | 10 | Belilric settlement_hamlet_2 | fenfolk | town | The Hospital of Belilric, healed | The Brazier Tower | The Keys of Belilric, served | Fema's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 9 say so |
-| 10 | Belilric settlement_hamlet_2 | fenfolk | town | The Hospital of Belilric, healed | The Brazier Tower | The Keys of Belilric, served | Fema's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 9 say so |
 | 10 | Drailwick settlement_hamlet_3 | wellfolk | village | The Green Jar, healed | The Long Watch | The Debtors' Hole, served | The Long Watch, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 6 say so |
-| 10 | Drailwick settlement_hamlet_3 | wellfolk | village | The Green Jar, healed | The Long Watch | The Debtors' Hole, served | The Long Watch, plea heard | The Painted Mare, in and out | bought, slept in | - | 2 of 6 say so |
-| 11 | Belunford settlement_hamlet_2 | canopy_kin | village | The Willow Leaf, healed | The Brazier Tower | The Stone Jug, served | The Brazier Tower, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 6 say so |
+| 11 | Halafell settlement_hamlet_1 | steppe_riders | town | The Hospice of the Open Hand, healed | Tembek's Tower | The Halafell Clink, served | The Halafell Assize, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 8 say so |
 | 11 | Belunford settlement_hamlet_2 | canopy_kin | village | The Willow Leaf, healed | The Brazier Tower | The Stone Jug, served | The Brazier Tower, plea heard | The Posting Yard, in and out | bought, slept in | - | 2 of 6 say so |
 | 11 | Beliawyn settlement_hamlet_3 | hedgefolk | town | The Hospice of the Open Hand, healed | The Crow's Perch | The Debtors' Hole, served | Bramble's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 6 say so |
-| 11 | Beliawyn settlement_hamlet_3 | hedgefolk | town | The Hospice of the Open Hand, healed | The Crow's Perch | The Debtors' Hole, served | Bramble's Bench, plea heard | The Hay and Halter, in and out | bought, slept in | - | 2 of 6 say so |
-| 12 | Yraholt settlement_hamlet_1 | forgefolk | village | The Green Jar, healed | Wynn's Tower | Korrim's Lockhouse, served | Wynn's Tower, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
 | 12 | Yraholt settlement_hamlet_1 | forgefolk | village | The Green Jar, healed | Wynn's Tower | Korrim's Lockhouse, served | Wynn's Tower, plea heard | The Horseshoe Yard, in and out | bought, slept in | - | 2 of 8 say so |
 
 Parts 3 and 4 of `GATE_PART` (the last twenty) have not been run.
