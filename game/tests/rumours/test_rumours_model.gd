@@ -292,12 +292,11 @@ func _run() -> void:
 	var again := ValleyRumours.new_height(told, 0, Vector3(40, 0, 10), 320.0)
 	_gate("RV1", ride == 1 and other and not again, "the view is told once for each height", "one hill %d, another %s, the first again %s" % [ride, other, again])
 	_gate("RV1p", each > 8, "planted fault: nothing remembered, it is told at every step", str(each))
-	var ids := ["wp:c", "wp:a", "wp:f", "wp:b", "wp:e", "wp:d"]
-	var ranks := {}
-	for id: String in ids:
-		ranks[ValleyPlaces.rank_of(ids, id) % 24] = true
-	_gate("RV2", ranks.size() == 6 and ValleyPlaces.rank_of(ids, "wp:a") == 0, "six places round a town have six pieces of its news, the newest at one of them", str(ranks.keys()))
-	_gate("RV2p", ValleyPlaces.rank_of(["wp:a"], "wp:zz") == 0, "a place outside the count has the newest")
+	# What a place tells is its nearest town's (that nothing is told him twice is test_wild_places_data's: fresh_news).
+	var towns := [{"settlement_id": 7, "pos": Vector2(500, 0)}, {"settlement_id": 9, "pos": Vector2(-500, 0)}]
+	var of := func(x: float, ts: Array) -> int: return ValleyPlaces._town_of(ts, {"pos": Vector3(x, 0, 0)}, 1)
+	_gate("RV2", of.call(400.0, towns) == 7 and of.call(-90.0, towns) == 9 and of.call(0.0, []) == 1, "each place tells the news of the town it lies nearest to")
+	_gate("RV2p", of.call(400.0, towns.slice(1)) != 7, "planted: without that town it is another's")
 
 	# ---------------------------------------------------------------- the open country
 	_gate("RC1", _country_ok(mill), "in the open country a carter tells of a place a mile off by its road and the town it lies by; a child does not", _country_line(mill))
