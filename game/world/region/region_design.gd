@@ -192,8 +192,8 @@ var home_land := ""                    # the land Belorgard's basin wears in thi
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
-static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
-	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land))
+static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overrides: Dictionary = {}, home_land := "?", home_rev := VoxelTerrainField.NEWEST_REV) -> Dictionary:
+	return RegionPlanner.plan(RegionPlanInputs.build(seed_v, settlements, focus_id, overrides, home_land, home_rev))
 
 
 ## `p_plan`: a region plan (PLAN_FORMAT.md); empty makes one from the seed and default inputs.
@@ -204,7 +204,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	seed_val = p_seed
 	broken_sides = p_bel.land_rev >= VoxelTerrainField.SPRAY_REV
 	biome_id = p_bel.biome_id
-	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
+	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed, [], 0, {}, "?", p_bel.land_rev)
 	assert(not plan.has("error"), "region plan: %s" % str(plan.get("error", "")))
 	assert(int(plan["version"]) == RegionPlan.VERSION)
 	home_land = String(plan["basin"]["biome"])
@@ -2742,7 +2742,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)
 			var worn: Variant = session.get("home_land")
-			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?")
+			var ground: Variant = session.get("home_land_rev")
+			var p := make_plan(seed_v, rows, settlement_id, over, String(worn) if worn is String else "?", int(ground) if ground is int else VoxelTerrainField.NEWEST_REV)
 			if not p.has("error"):
 				return p
 			push_warning("region plan from the journey failed (%s); planning from the seed alone" % str(p["error"]))

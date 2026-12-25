@@ -221,8 +221,9 @@ static func demo_settlements() -> Array:
 
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
+## `home_rev`: the ground number of the journey's home land (ValleySession.home_land_rev), whose river bed the plan is laid to.
 ## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?") -> Dictionary:
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", home_rev := LandscapeBuilder._VoxelFieldT.NEWEST_REV) -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
@@ -248,7 +249,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		"pois": load_pois(),
 		"rules": rules,
 		"basin": basin,
-		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary),
+		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary, home_rev),
 	}
 
 
@@ -258,7 +259,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 ## rounded to the voxel field's 0.25 m. It stops early where the channel is already cut under the basin's upper
 ## water (Belorgard's own water from there on). The planner keeps the river's surface over these beds (planner_rev 3).
 ## {"z": PackedFloat64Array, "bed": PackedFloat64Array}, z rising downstream; empty arrays when there is no reach.
-static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dictionary:
+static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary, home_rev := LandscapeBuilder._VoxelFieldT.NEWEST_REV) -> Dictionary:
 	var zs := PackedFloat64Array()
 	var beds := PackedFloat64Array()
 	var rr: Dictionary = rules.get("river", {})
@@ -270,6 +271,7 @@ static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dict
 	var half := float(basin["half_m"])
 	var b = LandscapeBuilder.new()
 	b.seed_val = seed
+	b.land_rev = home_rev                 # by the newest bed the whole country of an older journey lay some centimetres lower
 	b.call("_build_splines_and_buckets")
 	var sp: PackedVector2Array = b.river_spline
 	var lanes := int(round(probe / step))

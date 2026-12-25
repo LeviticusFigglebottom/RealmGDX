@@ -4,10 +4,12 @@ extends SceneTree
 ##        there with this same script and `print=1`);
 ##   PK2  planted: with the broken sides of ground 4 let loose on ground 3 the digests are others;
 ##   PK3  ground 4 has its broken sides, and GDScript and kernel cut the same cells on ground 3 as on ground 4 (a strip of each page).
+##   PK4  so have a page of the river and one of meadow.
 ##   godot --headless --path game --script res://world/region/tests/test_pass_pages_kept.gd [-- print=1]
 
 const GROUNDS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 2), Vector2i(1, 3), Vector2i(5, 0), Vector2i(5, 2)]      # seed, ground
 const PAGES := 4
+const SHORE_AND_MEADOW: Array[String] = ["f400cb09fb9e5f59", "741ee671129ff639"]        # seed 1, ground 3, measured as KEPT was
 const KEPT := {
 	"1/0": ["3ce7a4cac7c3bb3a", "1f30014000310a06", "d3d89b12d88e7a3f", "451856e41c78df14"],
 	"1/2": ["3ce7a4cac7c3bb3a", "1f30014000310a06", "d3d89b12d88e7a3f", "451856e41c78df14"],
@@ -35,8 +37,17 @@ func _design(sv: int, rev: int) -> RegionDesign:
 	var land := ValleyLandscapeBuilder.new()
 	land.prepare(sv, &"temperate_meadow", false, rev)
 	var d := RegionDesign.new()
-	d.setup(land, sv, RegionDesign.make_plan(sv, [], 0, {}))
+	d.setup(land, sv, RegionDesign.make_plan(sv, [], 0, {}, "?", rev))
 	return d
+
+
+## The page the river comes in by, above Belorgard, and one of open meadow: the shore's sand and the way's verge lie on them.
+func _shore_and_meadow(d: RegionDesign) -> Array[Vector2i]:
+	for q in d.river_spline:
+		var p := RegionGrid.page_at(q.x, q.y)
+		if maxf(absf(q.x), absf(q.y)) < 700.0 and p in d.open_pages():
+			return [p, Vector2i(-p.x + 1, -p.y)]
+	return []
 
 
 ## The pages the gaps' sides stand on, from the first bend outward: the nearest four, each once.
@@ -72,15 +83,20 @@ func _run() -> void:
 		var d := _design(sv, rev)
 		var pages := _pages(d)
 		var got: Array[String] = []
+		var more: Array[String] = []
 		for p in pages:
 			got.append(_digest(d, p, sv))
 		var key := "%d/%d" % [sv, rev]
+		if rev == 3:
+			for p2 in _shore_and_meadow(d):
+				more.append(_digest(d, p2, sv))
 		if measure:
-			print("KEPT	\"%s\": %s," % [key, JSON.stringify(got)])
+			print("KEPT	\"%s\": %s," % [key, JSON.stringify(got + more)])
 			continue
 		_ok(got.size() == PAGES and JSON.stringify(got) == JSON.stringify(KEPT[key]), "PK1 seed %d on ground %d: its pass pages %s are the ones it was begun on" % [sv, rev, got])
 		if rev != 3:
 			continue
+		_ok(more.size() == 2 and JSON.stringify(more) == JSON.stringify(SHORE_AND_MEADOW), "PK4 seed %d on ground %d: its river page and a meadow page %s as well" % [sv, rev, more])
 		var new_d := _design(sv, 4)
 		for dd: RegionDesign in [d, new_d]:
 			var bad := 0
