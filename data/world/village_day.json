@@ -1,0 +1,15 @@
+{
+ "format": "realm-village-day",
+ "schema_version": 1,
+ "doc": "Lane N, the villages by the hour (docs/cloud/n/VILLAGE_LIFE.md): places too small for the city's day (city_day.json tiers). Read by game/world/settlement/village_day.gd (VillageDay). Hours are 0 to 24. Seasons in the order spring, summer, autumn, winter.",
+ "tiers": ["farmstead", "hamlet", "village"],
+ "field": {"doc": "of those without a trade and does not keep the house so many work the land, out at from, home to eat at noon, back until until; by season", "p": [0.75, 0.7, 0.95, 0.12], "from": [7, 6, 7, 9], "noon": [12, 13], "until": [17, 18, 18, 15], "ages": ["adult", "youth"], "reap_ages": ["adult", "youth", "elder"], "most": 8, "tools": ["hoe", "scythe", "scythe", "hoe"]},
+ "well": {"doc": "one of each household fetches water, an hour in the morning and one before dusk", "pieces": ["village_well", "roadside_well", "fountain", "well_sweep"], "morning": [6, 8], "evening": [17, 18], "evening_p": 0.3},
+ "noon": {"doc": "who works in the place eats at home", "from": 12, "until": 13},
+ "children": {"p": 0.65, "from": 14, "until": 17},
+ "elders": {"p": 0.6, "from": 10, "until": 12},
+ "evening": {"doc": "where the place has an inn, so many of the grown sit there of an evening; elsewhere some stand together on the green", "p": 0.4, "green_p": 0.12, "from": 18, "until": 21},
+ "feast": {"doc": "a feast day: nobody in the fields after noon, p of the place on the green", "p": 0.9, "from": 13, "until": 22, "spared": ["famine", "siege", "fire", "plague"]},
+ "sorrow": {"doc": "somebody of the place has died in the last days days: at from the place stands together, before its holy house or on the green, and nobody goes to the fields before noon; then the inn", "days": 1, "p": 0.75, "from": 10, "until": 12, "wake_until": 14, "kinds": ["temple", "chapel", "shrine", "graveyard"], "events": ["Death", "Burial", "FellInBattle", "Killed"], "back": 400},
+ "indoors": {"doc": "what keeps everybody within, but for an hour at the well", "crises": ["siege"]}
+}

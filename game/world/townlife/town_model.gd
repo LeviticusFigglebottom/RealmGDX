@@ -48,12 +48,17 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 	var bs: Array = town.get("buildings", []) as Array
 	if allowed.size() > cap - out.size():
 		allowed = _by_lot(seed, town, allowed)
+	var must := duties_of(seed, town, have)
+	for kid: String in must:
+		allowed.erase(kid)
 	# Three passes, so a building goes to the kind it was built for: first each kind at a building of its first-named
 	# type (a gaming house's own hall, before a tavern that could also use it), then at any of its types, then at a
 	# free frontage (a shop front in its districts).
-	for pass_i in 3:
-		for kid: String in allowed:
-			if out.size() >= cap:
+	# What the town may not be without is housed first.
+	for turn in 6:
+		var pass_i := turn % 3
+		for kid: String in (must if turn < 3 else allowed):
+			if out.size() >= cap and turn > 2:
 				break
 			if have.has(kid):
 				continue
@@ -74,6 +79,11 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 				pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
 				if pick.is_empty():
 					pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
+				if pick.is_empty() and kid in must:            # not every people builds shop fronts: its keeper's own home
+					for b_v: Variant in bs:
+						if String((b_v as Dictionary).get("role", "")) == "home" and not used_b.has(String((b_v as Dictionary).get("id", ""))):
+							pick = b_v
+							break
 			if pick.is_empty():
 				continue
 			used_b[String(pick.get("id", ""))] = true
@@ -124,6 +134,28 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 		count[pick] = int(count.get(pick, 1 if have.has(pick) else 0)) + 1
 		have[pick] = true
 		out.append(_make(seed, town, pick, out.size(), String(b.get("id", "")), b.get("pos", Vector3.ZERO), int(count[pick]), out))
+
+
+## The kinds this town may not be without (town_life.json duties, those of the largest tier not above its own), less what it `have`s.
+static func duties_of(seed: int, town: Dictionary, have := {}) -> Array[String]:
+	var out: Array[String] = []
+	var all: Dictionary = TownCatalog.top().get("duties", {}) as Dictionary
+	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
+	var rows: Array = []
+	for t: String in all:
+		if all[t] is Array and TownCatalog.tier_index(t) <= ti:
+			rows = all[t]
+	for row_v: Variant in rows:
+		var row: Array = row_v
+		if row.any(func(k: Variant) -> bool: return have.has(String(k)) or String(k) in out):
+			continue
+		var pick := ""
+		for k_v: Variant in row:
+			if not TownCatalog.kind(String(k_v)).is_empty() and (pick == "" or may_have(seed, town, String(k_v)) and not may_have(seed, town, pick)):
+				pick = String(k_v)
+		if pick != "":
+			out.append(pick)
+	return out
 
 
 ## Allowed kinds beyond the cap: the always-kinds first, the rest by their place in kinds_order plus a seeded lot per

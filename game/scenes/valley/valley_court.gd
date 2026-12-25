@@ -254,7 +254,7 @@ func _role(store: Object, id: int) -> String:
 
 func _alive_resident(store: Object, id: int) -> bool:
 	var p: Dictionary = store.persons.get(id, {})
-	return not p.is_empty() and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & E.P_PLAYER) == 0
+	return not p.is_empty() and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & E.P_PLAYER) == 0 and not store.is_visitor(id)
 
 
 func _busy(t: Dictionary, id: int) -> bool:

@@ -412,7 +412,8 @@ func _design(lv: Node) -> RegionDesign:
 	return w.region.design if w != null and w.region != null else null
 
 
-## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps.
+## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps and somebody lives in: the door of an empty one is
+## its sale card's, and its owner's after that (ValleyHomesCountry, ValleyHomesLife).
 func _town_near(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var d := _design(lv)
@@ -422,9 +423,10 @@ func _town_near(lv: Node, pos: Vector3) -> Array:
 		var c: Vector2 = rec["pos"]
 		if absf(c.x - pos.x) > 260.0 or absf(c.y - pos.z) > 260.0:
 			continue
+		var empty := SettlementPeople.vacant_homes(rec)
 		for b: Dictionary in rec["buildings"]:
 			var bp: Vector2 = b["pos"]
-			if String(b.get("role", "")) == "home" and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
+			if String(b.get("role", "")) == "home" and not empty.has(String(b["id"])) and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
 				out.append(_house(lv, d, rec, b))
 	return out
 

@@ -68,14 +68,21 @@ static func _rock(c: PoiCanvas, p: Dictionary) -> void:
 		var n := VoxelVolume.fbm(x * 0.3 + 3.0, z * 0.3, salt, 3)
 		var edge := float(p["edge"]) + 1.0 * sin(x * 0.6 + float(salt % 7)) + 1.6 * (n - 0.5)
 		if absf(x - x0) < 0.9 and z > -2.4:
-			# The way up: one voxel a step.
-			return clampf((0.3 - z) / 1.7, 0.0, 1.0) * rock
+			# The way up: one voxel a step, and never as steep as it is long (his feet slid on some seeds).
+			return clampf((0.9 - z) / 2.7, 0.0, 1.0) * rock
 		var hv := rock * clampf((edge - z) / 0.6, 0.0, 1.0) * clampf(1.5 - absf(x - 2.4 * float(p["tilt"])) / float(p["broad"]), 0.0, 1.0) * (1.0 + 0.09 * float(p["tilt"]) * x)
 		var sea := clampf((z + 8.6 + 1.6 * n) / 1.4, 0.0, 1.0)
 		if absf(x - x0) < 2.0 and z < -2.0 and z > -5.4:
 			return rock
 		return floorf(hv * sea / 0.25 + 0.5) * 0.25,
 		func(x: float, z: float) -> bool: return absf(x - x0) < 0.8 and z > -4.0)
+	# The crag leaves out what is lower than a foot; the way needs its first steps too.
+	for k in range(c.vk(-1.8), c.vk(0.9) + 1):
+		var n2 := int(roundf(clampf((0.9 - float(k - c.cz) * D.S) / 2.7, 0.0, 1.0) * rock * PoiCanvas.INV))
+		for i in range(c.vi(x0 - 0.8), c.vi(x0 + 0.8)):
+			for y in range(c.gy, c.gy + n2):
+				if c.vol.get_voxel(i, y, k) == 0:
+					c.fill("rubble", i, y, k, i, y, k)
 	# Teeth at the sea's edge.
 	for q in 6:
 		var x := c.rrange(-c.half.x + 1.8, c.half.x - 1.8)
@@ -350,7 +357,7 @@ static func _path(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, p: Dictionary) -
 			D.box(c, "bone", bx - 0.4 + 0.18 * float(q), 0.0, 9.0, bx - 0.3 + 0.18 * float(q), 0.3, 9.13)
 	c.hook("act:scout", Vector3(-side * 1.4, 0.0, 9.0), PI)
 	var top := Vector3(float(p["x"]), float(p["rock"]), -2.1)
-	c.hook("way", Vector3(float(p["x"]), 0.0, 0.8), PI)
+	c.hook("way", Vector3(float(p["x"]), 0.0, 1.4), PI)
 	c.hook("inside", top, PI)
 	if D.alive(c):
 		D.Frame.new(e, Vector3(0.0, 0.0, 0.0)).box("straw", Vector3(-side * 7.4 - 0.4, 0.0, 6.2), Vector3(-side * 7.4 + 0.4, 0.4, 7.0))
