@@ -54,7 +54,7 @@ def bird(P):
         {"name": "leg_l", "mat": "leg", "mirror": True, "bones": ["leg_l0", "leg_l1", "leg_l2"], "tube": [
             js[0] + [r2(k * 1.6), r2(k * 1.9)], js[1] + [r2(k * .75)] * 2, js[2] + [r2(k * .6)] * 2]},
         {"name": "toes_l", "mat": "leg", "bone": "leg_l2", "mirror": True, "at": [hx, 0, js[3][2]], "rings": [
-            ring(-H * .28, k * .5, k * .5, k * .5), ring(H * .02, k * .55, k * 1.1, k * .5), ring(H * .42, k * .4, k * 1.5, k * .35)]}]
+            ring(-H * .28, k * .5, k * .5, k * .5), ring(H * .02, k * .55, k * 1.1 * P.get("web", 1), k * .5), ring(H * .42, k * .4, k * 1.5 * P.get("web", 1), k * .35)]}]
     parts += P.get("parts", [])
     st = H * S * .8
     fn = P.get("fly_neck", 30)
@@ -139,6 +139,23 @@ COCKEREL = dict(
     clips=dict(HEN["clips"], crow={"once": True, "cycle_s": 1.8, "keys": [
         {"t": 0}, {"t": .25, "pose": {"body": [-18, 0, 0], "neck1": [-8, 0, 0], "head": [-22, 0, 0], "jaw": [26, 0, 0]}},
         {"t": .75, "pose": {"body": [-20, 0, 0], "neck1": [4, 0, 0], "head": [-30, 0, 0], "jaw": [30, 0, 0]}}, {"t": 1}]}))
+
+GOOSE = {
+    "id": "goose", "build": bird, "doc": "A farm goose: heavy behind, long in the neck, flat-footed, and sure that the yard is hers.", "y": 6.0, "hip": 3.4, "legs": {"x": 1.15, "z": .3}, "k": .3, "c": .85, "tilt": 9, "web": 1.9,
+    "body": [(-5.4, .5, .7, .8), (-4.0, .1, 1.9, 2.0), (-1.4, -.5, 2.75, 3.0), (1.6, -.3, 2.6, 2.8), (3.8, .3, 1.7, 1.9), (4.7, .7, .9, 1.1)], "neck_at": (7.4, 3.4), "neck": (1.08, .74),
+    "head_at": (13.2, 5.0, -8), "head": [(-1.0, 0, .7, .75), (-.1, .1, 1.0, 1.05), (.9, 0, .8, .8), (1.4, -.05, .6, .6)], "beak": (1.5, .55), "eye": ([.9, .3, .4], .18),
+    "wing": ((2.6, 6.9, 2.6), 4.6, 1.5), "tail": [(6.6, -4.4, 1.1, .5), (7.2, -7.0, .9, .22)], "wing_dir": 184,
+    "colors": {"coat": "#dcd6c8", "wing": "#d2cbbb", "beak": "#cf7f32", "leg": "#c8752c", "bar": "#ece7db", "flank": "#dcd6c8"},
+    "paint": [{"color": "flank", "a": .9, "parts": ["torso"], "space": "part", "z": [-9, -1.0], "soft": .8},
+              {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [.9, 1.15]}, {"color": "bar", "a": .8, "parts": ["wing_*", "tip_*"], "space": "part", "z": [2.1, 2.35]}],
+    "coats": {"white": {}, "grey": {"colors": {"coat": "#8d8475", "wing": "#665f55", "flank": "#b9b1a1", "bar": "#a89f90", "beak": "#cc8242"}},
+              "pied": {"colors": {"wing": "#8a8172", "bar": "#c9c2b3"}}},
+    "peck": [20, 100, -28], "drop_clips": ["fly", "glide"],
+    "clips": {"sit": {"cycle_s": 4.4, "attach": 1, "feet": {"leg_l": [0, 3.2, -.3], "leg_r": [0, 3.2, -.3]}, "pose": {"body": [0, 0, 0, 0, -2.9, 0], "neck1": [-14, 0, 0], "head": [12, 0, 0]}, "osc": [{"bone": "head", "ch": "ry", "amp": 14}, {"bone": "body", "ch": "rx", "amp": .8}]},
+              "run": {"stride": .56, "pose": {"body": [6, 0, 0], "neck1": [48, 0, 0], "head": [-46, 0, 0], "wing_l": [10, -46, 40], "wing_r": [10, 46, -40]}, "legs": {"duty": .34, "lift": 1.2, "tuck": 40, "contact": {"leg_l": 0, "leg_r": .5}},
+                      "osc": [{"bone": "body", "ch": "rz", "amp": 8}, {"bone": "body", "ch": "y", "amp": .18, "k": 2}, {"bone": "wing_l", "ch": "rz", "amp": 9, "k": 2}, {"bone": "wing_r", "ch": "rz", "amp": -9, "k": 2}]},
+              "flap": {"cycle_s": .36, "pose": {"body": [-20, 0, 0], "wing_l": [10, -80, 70], "wing_r": [10, 80, -70], "tip_l": [-14, 120, 0], "tip_r": [-14, -120, 0], "neck1": [4, 0, 0], "head": [10, 0, 0]},
+                       "osc": [{"bones": ["wing_l", "wing_r"], "ch": "rx", "amp": 36}, {"bone": "body", "ch": "y", "amp": .2}]}}}
 
 
 def bat(P):
@@ -258,4 +275,4 @@ MULE = {
     "colors": {"coat": "#6b5544", "deep": "#46362b", "light": "#a08870", "points": "#33281f", "mane": "#2a211b", "skin": "#8f7f6f", "inner": "#8a7464"},
     "coats": {"bramble": {"doc": "The mule's own brown.", "paint": []}, "chestnut": {"doc": "A sorrel-brown mule, dark-maned like the other.", "colors": {"coat": "#6a4a38", "deep": "#483227", "light": "#94765e", "points": "#33261f", "mane": "#2a1f19", "skin": "#8a7768"}, "paint": []}}, "life": {"mane": []}}
 
-ALL = [CROW, SONGBIRD, HEN, COCKEREL, {"id": "bat", "build": bat}, {"id": "giant_spider", "build": spider}, MULE]
+ALL = [CROW, SONGBIRD, HEN, COCKEREL, GOOSE, {"id": "bat", "build": bat}, {"id": "giant_spider", "build": spider}, MULE]

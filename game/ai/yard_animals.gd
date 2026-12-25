@@ -10,7 +10,8 @@ extends Node3D
 ## and greeting included), `habits` (more habits by name), `keep_out` (Callable(Vector2) -> bool: walls of a place with
 ## no TownNav), `trunks` (the trees round it, found once by the caller), `pens` (fenced pens, StockPens rows) and
 ## `settlement` (its id). A flock with a `day` is out from morning to dusk on other ground ("out": [from, to], "at", "radius_m")
-## and goes there and back along its `way`, the lanes a settlement gives it; one whose `day` has no "at" is simply away at the
+## and goes there and back along its `way`, the lanes a settlement gives it, by the water at evening where it has a `drink`
+## ({from, at, radius_m, way: from the grass, home: to its night's ground}); one whose `day` has no "at" is simply away at the
 ## other hours (birds). Birds (habit "flies") do not run from a stranger: they go up, wheel, and come down again.
 ## Without `flocks` it is the yard of the data's own settlement: Belorgard's flocks and pens.
 
@@ -48,6 +49,7 @@ class Beast extends RefCounted:
 	var body: AnimatableBody3D = null
 	var day: Dictionary = {}       # the flock's `day`, if it has one: {out: [minute, minute], at, radius_m, way}
 	var out := true                # it is on the ground it has by day
+	var stage := 1                 # 0 where it sleeps, 1 on the day's ground, 2 at the water before it goes home
 	var den := Vector2.ZERO        # where it is by night, and how far it goes there
 	var den_r := 5.0
 	var way := PackedVector2Array()  # the lanes still before it, on its way out or home
@@ -282,7 +284,7 @@ func settle_under(some: Array = beasts) -> void:
 		if b.mode == Mode.FLY:
 			continue
 		if not b.day.is_empty() and b.out:                # they are home before the storm
-			_go_by_day(b, false)
+			_go_by_day(b, 0)
 		var to := Vector2.INF
 		if _stalls.has(b.id):
 			to = (_stalls[b.id] as Array)[0]
@@ -349,7 +351,9 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 			b.day = (f["day"] as Dictionary).duplicate()
 			var hrs: Array = b.day["out"]
 			b.day["_out"] = [AiData.parse_hm(String(hrs[0])), AiData.parse_hm(String(hrs[1]))]
-			_go_by_day(b, _wants_out(b))
+			if b.day.has("drink"):
+				b.day["_drink"] = AiData.parse_hm(String((b.day["drink"] as Dictionary)["from"]))
+			_go_by_day(b, _stage_now(b))
 		if pens != null and f.get("pen", null) is String and pens.pens.has(String(f["pen"])):
 			b.pen = String(f["pen"])
 			b.radius = (pens.pens[b.pen]["half"] as Vector2).length()
@@ -358,7 +362,7 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 		var ok := _put(b)
 		if not ok and b.out and b.day.has("at"):      # no room for it out there today: it stays in
 			b.day = {}
-			_go_by_day(b, false)
+			_go_by_day(b, 0)
 			ok = _put(b)
 		if not ok:
 			continue
@@ -409,17 +413,41 @@ func _wants_out(b: Beast) -> bool:
 	return not sheltering and AiData.in_window(int(clock.minute_f()), int(w[0]), int(w[1]))
 
 
-## Its ground from now on: the day's, or the one it sleeps on.
-func _go_by_day(b: Beast, out: bool) -> void:
-	b.out = out
-	var there := out and b.day.has("at")
-	b.home = b.day["at"] if there else b.den
-	b.radius = float(b.day["radius_m"]) if there else b.den_r
+## Where the hour has it: 0 at home, 1 out, 2 at the water.
+func _stage_now(b: Beast) -> int:
+	if not _wants_out(b):
+		return 0
+	return 2 if b.day.has("_drink") and clock != null and int(clock.minute_f()) >= int(b.day["_drink"]) else 1
+
+
+## Its ground from now on: the day's, the water's edge, or the one it sleeps on.
+func _go_by_day(b: Beast, stage: int) -> void:
+	b.stage = stage
+	b.out = stage > 0
+	var there: Dictionary = b.day if stage == 1 else (b.day["drink"] if stage == 2 else {})
+	b.home = there.get("at", b.den)
+	b.radius = float(there.get("radius_m", b.den_r)) if there.has("at") else b.den_r
+
+
+## The lanes from one of its grounds to another.
+static func _lanes_between(day: Dictionary, from: int, to: int) -> PackedVector2Array:
+	var way := PackedVector2Array()
+	if from + to == 1:
+		way = (day.get("way", way) as PackedVector2Array).duplicate()
+		if from == 1:
+			way.reverse()
+	elif day.has("drink"):
+		var by_grass := from + to == 3
+		way = ((day["drink"] as Dictionary)["way" if by_grass else "home"] as PackedVector2Array).duplicate()
+		if from == 2 and by_grass or from == 0:
+			way.reverse()
+	return way
 
 
 ## The hour turned for it: it sets off along the lanes, one behind the other. Where nobody looks on it is there at once.
 func _turn_day(b: Beast, seen: bool) -> void:
-	_go_by_day(b, not b.out)
+	var was := b.stage
+	_go_by_day(b, _stage_now(b))
 	b.way = PackedVector2Array()
 	if not b.day.has("at"):
 		b.mode = Mode.DO
@@ -439,9 +467,7 @@ func _turn_day(b: Beast, seen: bool) -> void:
 			b.y = _ground(b.pos)
 		_choose(b)
 		return
-	var lanes: PackedVector2Array = (b.day.get("way", PackedVector2Array()) as PackedVector2Array).duplicate()
-	if not b.out:
-		lanes.reverse()
+	var lanes := _lanes_between(b.day, was, b.stage)
 	var aside := lerpf(-0.55, 0.55, fposmod(float(b.id) * 0.618, 1.0))      # not all in one track
 	for i in lanes.size():
 		var d := (lanes[mini(i + 1, lanes.size() - 1)] - lanes[maxi(i - 1, 0)]).normalized()
@@ -749,7 +775,7 @@ func tick(dt: float, threats: Array) -> void:
 				who = q
 				gait = String(th.get("gait", "run"))
 		var seen := d <= float(b.habit.get("draw_m", _draw_m)) or threats.is_empty()
-		if not b.day.is_empty() and _wants_out(b) != b.out and b.mode != Mode.FLY and (not seen or leapt or b.day.has("at") or b.habit.has("flies")):      # led away where nobody looks
+		if not b.day.is_empty() and _stage_now(b) != b.stage and b.mode != Mode.FLY and (not seen or leapt or b.day.has("at") or b.habit.has("flies")):      # led away where nobody looks
 			_turn_day(b, seen and not leapt)
 		if leapt and b.mode == Mode.WAY:
 			_arrive(b)
@@ -914,7 +940,7 @@ func _wing(b: Beast, dt: float, d: float) -> void:
 	var alt := float(b.habit.get("fly_up_m", 5.0)) * lerpf(0.8, 1.3, fposmod(float(b.id) * 0.618, 1.0))
 	var away := not b.out or not b.day.is_empty() and not _wants_out(b)
 	if away and b.out:
-		b.out = false
+		_go_by_day(b, 0)
 		b.left = 5.0
 	if b.left > 0.0 or away or d < float(b.habit.get("shy_m", 3.0)) * 1.6:
 		var r := maxf(b.radius, 4.0) * lerpf(0.9, 1.5, fposmod(float(b.id) * 0.381, 1.0))

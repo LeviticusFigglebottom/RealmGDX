@@ -256,6 +256,19 @@ def animal_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
                  [(0, [(1150, 480, 1.0), (2400, 800, 0.8), (3900, 1000, 0.35)])], HUMP, rng,
                  tilt=3.0, breath=0.22, rough_hz=88.0, rough=0.35), 0.60)
         return -1.8, 0.3, 0.11
+    if base == "goose_honk":                         # a low note that breaks upward, through the nose; two or three of them
+        at = 0.01
+        for i in range(2 + var % 2):
+            lo = 340 * k * rng.uniform(0.95, 1.06)
+            add(call(rng.uniform(0.22, 0.3), [(0, lo), (0.22, lo * 1.12), (0.34, lo * 1.62), (0.75, lo * 1.5), (1, lo * 1.05)],
+                     [(0, [(820, 300, 1.0), (1500, 420, 0.75), (2900, 700, 0.35)]), (1, [(700, 300, 1.0), (1300, 420, 0.6), (2600, 700, 0.2)])], HUMP, rng,
+                     tilt=3.6, breath=0.14, rough_hz=61.0, rough=0.42, jitter=0.02), at, [1.0, 0.8, 0.9][i])
+            at += rng.uniform(0.34, 0.44)
+        return -1.8, 0.35, 0.13
+    if base == "goose_hiss":                         # neck down and wings out at whoever comes too near
+        add(hiss(0.85, 1500, 7600, SWELL, rng, "white"), 0.02, 0.9)
+        add(_grunt(rng, 170, 0.2, 0.5), 0.0, 0.25)
+        return -2.4, 0.16, 0.05
     if base == "cock_crow":                          # four notes, as long as the crow in his clip
         mouth = [(0, [(1050, 460, 1.0), (2150, 620, 0.85), (3500, 900, 0.4)])]
         for t0, d, p, a in [(0.02, 0.17, [(0, 520), (0.5, 640), (1, 600)], 0.7),

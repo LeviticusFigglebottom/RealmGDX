@@ -14,7 +14,8 @@ extends Node3D
 
 ## A settlement laid out in quarters (rec["quarters"], worldgen) has its beasts by quarter: rules with `when: {quarter: [...]}` hold for
 ## each such quarter by itself, and the rules without it are the older places'. A flock with a `day` is let out in the morning, down the
-## lanes to grass beyond the houses, and home at dusk (day_of). Each belongs to a house (`house`).
+## lanes to grass beyond the houses, to the water at evening where the place has a trodden way to it, and home at dusk (day_of).
+## Each belongs to a house (`house`). None stands on ploughed land or in the water.
 
 const DATA_REL := "world/settlement_animals.json"
 const S_PLAN := RealmRng.STREAM_MON_BESTIARY
@@ -45,6 +46,7 @@ var counts := {"live": 0, "with_animals": 0, "animals": 0, "drawn": 0, "species"
 
 var _habits: Dictionary = {}
 var _land := Callable()            # (x, z) -> whether a flock may graze there
+var _wet := Callable()             # (x, z) -> whether water stands there
 var _torn_down := false
 
 
@@ -83,6 +85,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 	caps.merge(doc.get("caps", {}) as Dictionary, true)
 	_habits = habits_of(doc)
 	_land = land_of(design)
+	_wet = wet_of(design)
 	var recs: Array = design.get(&"settlement_recs") if design != null else []
 	for i in recs.size():
 		var h := Herd.new()
@@ -189,11 +192,12 @@ func _wake(h: Herd) -> void:
 	var ctx := clear_of(h.rec)
 	for f: Dictionary in h.flocks:
 		(ctx["avoid"] as Array).append_array(f.get("avoid", []))
+	var wet := _wet if _by_water(h.rec) else Callable()          # (asked only where there is any: it is the dear question)
 	var y := YardAnimals.new()
 	y.name = "Animals_%s" % String(h.rec["id"])
 	add_child(y)
 	y.setup(world, clock, null, {"world_seed": seed_val, "visuals": visuals, "settlement": String(h.rec["id"]), "flocks": h.flocks, "habits": _habits,
-		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec),
+		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false) or wet.is_valid() and bool(wet.call(p)), "trunks": _trunks_round(h.rec),
 		"byre_free": func(p: Vector2) -> bool: return not SettlementAnimals.blocked(ctx, p), "houses": (ctx["walls"] as Array)})
 	h.yard = y
 
@@ -398,8 +402,51 @@ static func day_of(rec: Dictionary, ctx: Dictionary, rule: Dictionary, pen_at: V
 				if not way.is_empty():
 					if gate != Vector2.INF:
 						way.insert(0, gate)
-					return {"out": rule["out"], "at": at, "radius_m": r, "way": way}
+					var day := {"out": rule["out"], "at": at, "radius_m": r, "way": way}
+					var drink := _drink(rec, ctx, rule, net, at, gate)
+					if not drink.is_empty():
+						day["drink"] = drink
+					return day
 	return {}
+
+
+## What is under water, or so near that a foot goes in.
+static func wet_of(design: Object) -> Callable:
+	if design == null or not design.has_method(&"water_at") or not design.has_method(&"sample_height"):
+		return Callable()
+	return func(p: Vector2) -> bool: return float(design.call(&"water_at", p.x, p.y)) > float(design.call(&"sample_height", p.x, p.y)) + 0.1
+
+
+static func _by_water(rec: Dictionary) -> bool:
+	var sp: Dictionary = rec.get("space", {})
+	return not _shore(rec).is_empty() or not (sp.get("jetty", {}) as Dictionary).is_empty()
+
+
+## The trodden line from the common ground to the water, if the place has one.
+static func _shore(rec: Dictionary) -> PackedVector2Array:
+	return PackedVector2Array((rec.get("space", {}) as Dictionary).get("watering", []))
+
+
+## The water they are led to before they go home: at the end of the trodden way. {} where there is none, or no way there from the grass.
+static func _drink(rec: Dictionary, ctx: Dictionary, rule: Dictionary, home: Dictionary, grass: Vector2, gate: Vector2) -> Dictionary:
+	var trod := _shore(rec)
+	if not rule.has("drink") or trod.size() < 5:
+		return {}
+	var r := float((rule["drink"] as Dictionary).get("radius_m", 3.0))
+	var end := trod.size() - 1
+	var at := trod[end]
+	while end > 0 and trod[end].distance_to(trod[trod.size() - 1]) < r * 0.6:
+		end -= 1
+	at = trod[end]
+	var back := _way(home, ctx, at, r)
+	var from := _way(_lanes(rec, ctx, at), ctx, grass, float(rule.get("radius_m", 6.0)))
+	if back.is_empty() or from.is_empty():
+		return {}
+	from.reverse()
+	if gate != Vector2.INF:
+		back.insert(0, gate)
+	back.reverse()
+	return {"from": String((rule["drink"] as Dictionary)["from"]), "at": at, "radius_m": r, "way": from, "home": back}
 
 
 static func _in_field(rec: Dictionary, p: Vector2) -> bool:
@@ -411,7 +458,10 @@ static func _lanes(rec: Dictionary, ctx: Dictionary, from: Vector2) -> Dictionar
 	var net := AStar2D.new()
 	var street := PackedInt32Array()
 	var hw := PackedFloat32Array()
-	var streets: Array = rec.get("streets", [])
+	var streets: Array = (rec.get("streets", []) as Array).duplicate()
+	var trod := _shore(rec)
+	if trod.size() > 1:
+		streets.append({"points": trod, "half_width": 1.5})
 	for si in streets.size():
 		var pts: PackedVector2Array = streets[si]["points"]
 		var last := -1
@@ -521,9 +571,11 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 	var out: Array = []
 	var common: Dictionary = quarter.get("common", {})
 	var mid: Vector2 = common.get("pos", rec["pos"])
-	var pieces: Array = rec.get("centre_pieces", []) if quarter.is_empty() else [common]
+	var pieces: Array = rec.get("centre_pieces", [])
 	if not quarter.is_empty():
-		crot = int(common.get("rot", 0))
+		pieces = pieces.filter(func(p: Dictionary) -> bool: return _quarter_of(rec, p["pos"]) == String(quarter["id"]))
+		if not common.is_empty() and not pieces.any(func(p: Dictionary) -> bool: return p["pos"] == common["pos"]):
+			pieces.append(common)
 	match String(pen.get("at", "centre")):
 		"centre":
 			# The middle first; round it, a little past the pen's own radius, when the middle is taken (a fold there).
@@ -531,23 +583,34 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 			for d: Vector2 in SettlementPlanner.dodecagon():
 				out.append({"c": mid + d * float(pen.get("radius_m", 3.0)) * 1.6, "dirs": [], "mid": false, "streets_ok": true})
 		"piece":
-			var off := SitePlan.turn(crot, AiData.v2(pen.get("offset", [0, 0])))
 			for p: Dictionary in pieces:
 				if String(p.get("type", "")) != String(pen.get("piece", "")):
 					continue
+				var turn := {"rot": crot if quarter.is_empty() else int(p.get("rot", 0))}
+				if p.has("dir"):
+					turn["dir"] = p["dir"]
 				var av: Array = []
 				for a: Array in pen.get("avoid", []):
-					var q := (p["pos"] as Vector2) + SitePlan.turn(crot, Vector2(float(a[0]), float(a[1])))
+					var q := (p["pos"] as Vector2) + SettlementPlanner.in_world(turn, Vector2(float(a[0]), float(a[1])))
 					av.append(Vector3(q.x, q.y, float(a[2])))
-				var sd := {"c": (p["pos"] as Vector2) + off, "dirs": [], "avoid": av, "own": p["pos"]}
+				var sd := {"c": (p["pos"] as Vector2) + SettlementPlanner.in_world(turn, AiData.v2(pen.get("offset", [0, 0]))), "dirs": [], "avoid": av, "own": p["pos"]}
 				if pen.has("gate"):
-					sd["gate"] = (p["pos"] as Vector2) + SitePlan.turn(crot, AiData.v2(pen["gate"]))
+					sd["gate"] = (p["pos"] as Vector2) + SettlementPlanner.in_world(turn, AiData.v2(pen["gate"]))
 				out.append(sd)
 		"round":                                   # about the common thing, clear of it: a little past `off_m` from its middle
 			var turn := RealmRng.draw_f01(seed_v, ent, S_PLAN, 8000 + ri) * TAU
 			for k in 12:
 				out.append({"c": mid + Vector2.from_angle(turn + TAU * float(k * 5 % 12) / 12.0) * float(pen.get("off_m", 5.0)), "dirs": [], "mid": true,
 					"streets_ok": bool(pen.get("streets_ok", false))})
+		"jetty":                                   # on the bank at its foot, to either side of the boards
+			var jt: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
+			if not jt.is_empty() and _quarter_of(rec, jt["pos"]) == String(quarter.get("id", "")):
+				var out_: Vector2 = jt["dir"]
+				var foot := (jt["pos"] as Vector2) - out_ * float(jt["half_len"])
+				var beside := Vector2(-out_.y, out_.x)
+				for back: float in [1.0, 3.0, 5.0]:
+					for sgn: float in [1.0, -1.0]:
+						out.append({"c": foot - out_ * back + beside * sgn * (float(pen.get("radius_m", 3.0)) + 1.0), "dirs": [], "mid": true, "streets_ok": true})
 		"field":
 			for f: Rect2 in rec.get("fields", []):
 				out.append({"c": f.get_center(), "dirs": [], "max_r": minf(f.size.x, f.size.y) * 0.5 - 1.0})
@@ -576,8 +639,22 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 						out.append({"c": dr + d3, "dirs": [], "mid": false, "streets_ok": true, "own": bp, "house": house})
 					continue
 				var dirs: Array = [-o, side, -side] if String(pen["at"]) == "behind" else [side, -side, -o]
-				out.append({"c": bp, "dirs": dirs, "half": b["half"], "own": bp, "house": house})
+				out.append({"c": bp, "dirs": dirs, "of": b, "own": bp, "house": house})
+	if pen.has("or"):                                # the next best place
+		out.append_array(_spots(rec, pen["or"], crot, seed_v, ent, ri, quarter))
 	return out
+
+
+## Whose ground this is: the quarter whose common thing is nearest.
+static func _quarter_of(rec: Dictionary, p: Vector2) -> String:
+	var best := ""
+	var d := INF
+	for q: Dictionary in rec.get("quarters", []):
+		var m: Vector2 = (q["common"] as Dictionary).get("pos", rec["pos"])
+		if m.distance_to(p) < d:
+			d = m.distance_to(p)
+			best = String(q["id"])
+	return best
 
 
 ## A pen for one spot: [centre, radius] clear of walls, streets, pieces and the other pens, or null.
@@ -593,9 +670,10 @@ static func _fit(ctx: Dictionary, sd: Dictionary, want_r: float, pen_streets_ok 
 		if dirs.is_empty():
 			cands.append(sd["c"])
 		else:
-			var half: Vector2 = sd["half"]
+			var half: Vector2 = SettlementPlanner.own_half(sd["of"])
+			var ax := SettlementPlanner.in_world(sd["of"], Vector2(1, 0))
 			for d: Vector2 in dirs:
-				var e := absf(d.x) * half.x + absf(d.y) * half.y
+				var e := absf(d.dot(ax)) * half.x + absf(d.cross(ax)) * half.y
 				cands.append((sd["c"] as Vector2) + d * (e + float(ctx["wall_m"]) + 0.6 + r))
 		for c: Vector2 in cands:
 			if _pen_clear(ctx, c, r, avoid, bool(sd.get("mid", true)), not bool(sd.get("streets_ok", pen_streets_ok))):
@@ -626,6 +704,13 @@ static func clear_of(rec: Dictionary) -> Dictionary:
 	for b: Dictionary in rec.get("buildings", []):
 		var h: Vector2 = b["half"]
 		walls.append(Rect2((b["pos"] as Vector2) - h, h * 2.0).grow(wall_m))
+	var turned: Array = []                          # the houses that stand askew, and ploughed land: [middle, the way it looks, half sizes]
+	for b: Dictionary in rec.get("buildings", []):
+		if b.has("dir") and b.has("half_l"):
+			turned.append([b["pos"], b["dir"], (b["half_l"] as Vector2) + Vector2(wall_m, wall_m)])
+	var field_from := turned.size()
+	for ac: Dictionary in (rec.get("space", {}) as Dictionary).get("acres", []):
+		turned.append([ac["pos"], ac["dir"], (ac["half"] as Vector2) + Vector2(0.4, 0.4)])
 	var sts: Array = []
 	for st: Dictionary in rec.get("streets", []):
 		sts.append([st["points"], float(st["half_width"]) + float(cl.get("street_m", 0.3))])
@@ -636,15 +721,21 @@ static func clear_of(rec: Dictionary) -> Dictionary:
 			pcs.append(Vector3((p["pos"] as Vector2).x, (p["pos"] as Vector2).y, float(cl.get("piece_m", 0.9))))
 	for lp: Vector2 in rec.get("lamps", []):
 		pcs.append(Vector3(lp.x, lp.y, 0.6))
-	return {"pos": rec["pos"], "radius": float(rec.get("radius", 80.0)), "walls": walls, "streets": sts, "pieces": pcs,
+	return {"pos": rec["pos"], "radius": float(rec.get("radius", 80.0)), "walls": walls, "turned": turned, "askew": field_from == walls.size(), "streets": sts, "pieces": pcs,
 		"avoid": [], "pens": [], "wall_m": wall_m, "pen_gap_m": float(cl.get("pen_gap_m", 1.0))}
 
 
 ## `streets`: pens keep off the streets; an animal in its pen may cross a corner of one (the dog about the centre).
 static func blocked(ctx: Dictionary, p: Vector2, extra: Array = [], streets := true) -> bool:
-	for w: Rect2 in ctx["walls"]:
-		if w.has_point(p):
+	for t: Array in ctx["turned"]:
+		var f: Vector2 = t[1]
+		var at := p - (t[0] as Vector2)
+		if absf(at.dot(f)) <= (t[2] as Vector2).y and absf(at.cross(f)) <= (t[2] as Vector2).x:
 			return true
+	if not bool(ctx["askew"]):                        # (every house said how it stands: the upright boxes round them are wider than they are)
+		for w: Rect2 in ctx["walls"]:
+			if w.has_point(p):
+				return true
 	for s: Array in (ctx["streets"] if streets else []):
 		if SettlementPlanner.poly_dist(p, s[0]) <= float(s[1]):
 			return true
