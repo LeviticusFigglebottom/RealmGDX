@@ -7,6 +7,8 @@ extends SceneTree
 ##   ND5 the crosshair on a far deer past a near one: at the far one; of two, the one nearest the crosshair counts
 ##   ND6 behind a wall it does not count, before one it does, and nobody who is no beast or foe does
 ##   ND8 whoever answers for a beast an arrow meets (projectile_sweep) names it among the marks (shot_marks) too
+##   ND9 the price: what stands far behind, close beside a beast, is struck lower than the crosshair by the arrow's own fall
+##   ND10 a townsman beside the line has no say
 ##   ND7 planted: the old rule passes far over, and misses what runs; a zone with a hard edge leaps
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_near_miss.gd
 
@@ -359,7 +361,48 @@ func _run() -> void:
 		var was_behind := lens.distance_to(lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false)["aim_point"])
 		ShotDepth.by_the_beast = true
 		_ok("ND6", behind < 35.0 and was_behind > 45.0, "%s: before a wall far behind it, it still does (meant for %.0f m; the old rule %.0f)" % [view, behind, was_behind])
+		# ... and the price of it: who means that wall, close beside a beast in plain sight, strikes it lower than his crosshair. How
+		# much is the arrow's own fall past the beast, no more.
+		var s1 := lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false)
+		var here: Vector3 = lv._player_aim_ray()["origin"]
+		var look: Vector3 = s1["look"]
+		var from: Vector3 = s1["muzzle"]
+		var v0: Vector3 = s1["velocity"]
+		var to_wall := (wall.global_position - ahead * 0.5 - from).dot(ahead) / v0.dot(ahead)
+		var lands := from + v0 * to_wall + Vector3.DOWN * (0.5 * RangedArrowProjectile.GRAVITY * to_wall * to_wall)
+		var crosshair := here + look * ((wall.global_position - ahead * 0.5 - here).dot(ahead) / look.dot(ahead))
+		# the same shot without its fall goes straight on from the hand through the mark: what is left then is the parallax
+		var flat := Vector2(v0.x, v0.z).length()
+		var d_mark := Vector2(s1["aim_point"].x - from.x, s1["aim_point"].z - from.z).length()
+		var d_wall := Vector2(lands.x - from.x, lands.z - from.z).length()
+		var falls := RangedArrowProjectile.GRAVITY * d_wall * (d_wall - d_mark) / (2.0 * flat * flat)
+		var straight := from + ((s1["aim_point"] as Vector3) - from) * (d_wall / d_mark)
+		var beside := straight.distance_to(crosshair)
+		_ok("ND9", lands.distance_to(crosshair) <= falls + beside + 0.05 and lands.y < crosshair.y + 0.05, "%s: a wall %.0f m off with a beast at %.0f beside the crosshair: struck %.2f m from it (%.2f is the arrow's fall past the beast, %.2f the hand beside the eye)" % [view, d_wall, d_mark, lands.distance_to(crosshair), falls, beside])
 		wall.queue_free()
+
+		# a townsman beside the line has no say, whether a beast stands under the crosshair or nobody does
+		var man: RigActor = null
+		for n: Node in get_nodes_in_group(&"rig_actors"):
+			if n is RigActor and n != a and (n as RigActor).is_inside_tree() and (n as RigActor).visible:
+				man = n
+				break
+		if man == null:
+			_ok("ND10", false, "%s: a townsman to stand there" % view)
+		else:
+			var home := man.global_position
+			var sent: Array = []
+			for how: Array in [[true, true], [false, true], [true, false], [false, false]]:      # [he stands there, a beast is under the crosshair]
+				for i in 40:
+					_put(deer, at if how[1] else stand - ahead * 200.0)
+					man.global_position = _ground(stand + ahead * 12.0 + side * 0.9) if how[0] else home
+					_look(_middle(at) if how[1] else at + Vector3.UP * (tall + 0.9))
+					await physics_frame
+				sent.append(lv._solve_shot(50.0, RangedArrowProjectile.GRAVITY, 0.55, false))
+			man.global_position = home
+			_ok("ND10", bool(sent[0]["on_body"]) and (sent[0]["velocity"] as Vector3).distance_to(sent[1]["velocity"]) < 0.05, "%s: a townsman 0.9 m beside the line, the crosshair on the deer: the same shot (%.3f m/s apart)" % [view, (sent[0]["velocity"] as Vector3).distance_to(sent[1]["velocity"])])
+			_ok("ND10", (sent[2]["velocity"] as Vector3).distance_to(sent[3]["velocity"]) < 0.05, "%s: ... and with nobody under the crosshair he gives it no distance (%.3f m/s apart)" % [view, (sent[2]["velocity"] as Vector3).distance_to(sent[3]["velocity"])])
+			_put(deer, at)
 		_ok("ND6", float(seen_far[0]) > 60.0 and float(seen_far[1]) < 35.0, "%s: behind a wall it does not count (meant for %.0f m; without the wall %.0f)" % [view, seen_far[0], seen_far[1]])
 
 	# Whoever has the beasts: an arrow down through the deer finds it, so the rule has to know of it as well.
