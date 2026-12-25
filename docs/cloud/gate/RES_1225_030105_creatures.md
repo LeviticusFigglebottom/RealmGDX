@@ -1,6 +1,6 @@
-# Result 1225_030105_creatures (part, 2 to come, by GT6)
+# Result 1225_030105_creatures (part, 1 to come, by GT6)
 - branch: claude/prod-creatures-bodies @ 3f5a0048; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Taken by GT6 whole, 25 December 03:08 UTC.
 
@@ -15,6 +15,7 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_beast_places | 3f5a0048 | **FAIL** rc=1 | 74 | 2.9 | 0 |
+| test_place_bodies -- lane=cr | 3f5a0048 | **FAIL** rc=1 | 120 | 3.0 | 0 |
 | test_beast_lairs | 3f5a0048 | **FAIL** rc=1 | 44 | 3.1 | 0 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 3f5a0048 | pass | 66 | 2.8 | 0 |
 | test_beast_lairs (traced) | 3f5a0048 | **FAIL** rc=1 | 50 | 3.1 | 0 |
@@ -25,6 +26,12 @@ Taken by GT6 whole, 25 December 03:08 UTC.
   [FAIL] BP2 bone_pit its walls stand where the site keeps free (planted: one moved out is seen) -- 2 corners out
   [FAIL] BP10 the ground's own colour where it is known, each side its own (planted: without it the form is another) -- [706, 562, 0, 28]
 BEAST PLACES: FAIL (81 passed, 2 failed)
+```
+
+**test_place_bodies -- lane=cr** @ 3f5a0048 (rc=1, 120 s)
+```
+FAIL PB13 wolf_den: twenty seeds are twenty places  [3 of 190 pairs are one plan; most alike 0.94, on average 0.43; house alike 0.00, yard alike 0.40, 7 heights]
+FAIL PB13 bone_pit: twenty seeds are twenty places  [4 of 190 pairs are one plan; most alike 0.92, on average 0.34; house alike 0.00, yard alike 0.32, 7 heights]
 ```
 
 **test_beast_lairs** @ 3f5a0048 (rc=1, 44 s)
