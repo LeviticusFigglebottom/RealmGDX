@@ -138,7 +138,8 @@ func _run() -> void:
 			b0 = x
 	# (a house stands half a metre to four from its street: the prop goes as near before the door as is not yet "blocks the door")
 	var pr0 := _first_prop(f, rec0)
-	pr0["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y))
+	var fd0 := SettlementDress._facing(b0)                   # (at an angle its upright rectangle comes nearer the door than it does itself)
+	pr0["pos"] = (b0["door"] as Vector2) + fd0 * (0.8 + maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y)) / maxf(absf(fd0.x), absf(fd0.y))
 	pr0["half"] = Vector2.ONE * maxf((pr0["half"] as Vector2).x, (pr0["half"] as Vector2).y)
 	_ok(_caught(f, "door path"), "planted: a prop on a door path is named")
 	f = _design(1)
