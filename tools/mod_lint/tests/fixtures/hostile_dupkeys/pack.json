@@ -1,6 +1,0 @@
-{
- "format": "realm-pack/1",
- "id": "hostile_dupkeys",
- "name": "Says one thing twice, and counts past the end of numbers",
- "version": "1.0.0"
-}

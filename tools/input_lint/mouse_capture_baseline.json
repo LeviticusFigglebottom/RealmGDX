@@ -1,4 +1,0 @@
-{
-  "doc": "Cursor-mode writes in game/ outside MouseCaptureOwner and tests, by file and function, when the lint was added (Combat spec 1.4). The lint fails on any write not listed here or beyond its count. Only shrink it: run mouse_capture_lint.py shrink after moving a scene to the owner.",
-  "writes": {}
-}

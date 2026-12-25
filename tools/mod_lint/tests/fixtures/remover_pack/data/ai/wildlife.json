@@ -1,7 +1,0 @@
-{
- "animals": [
-  {"id": "fox", "$pack": "remove"},
-  {"id": "rabbit", "$pack": "remove"},
-  {"id": "birds", "$pack": "remove"}
- ]
-}

@@ -1,7 +1,0 @@
-{
- "format": "realm-pack/1",
- "id": "second_pack",
- "name": "Second pack (wins over example_pack)",
- "version": "1.0.0",
- "priority": 200
-}

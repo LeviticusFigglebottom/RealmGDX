@@ -1,9 +1,0 @@
-{
-  "format": "realm-grammar/1", "theme": "fantasy", "area": "greeting",
-  "symbols": {
-    "greet.open": [{"t": "#greet.fire#", "w": 100, "when": ["settlement.fire.active"]}, "#greet.generic#"],
-    "greet.fire": ["Fire! To the well!"],
-    "greet.generic": ["Hello, {listener.address}.", "Well met.", {"t": "Good #time.of_day#(?, friend?).", "tags": ["warm"]}],
-    "time.of_day": ["morning", "evening"]
-  }
-}

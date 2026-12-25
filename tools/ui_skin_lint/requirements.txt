@@ -1,2 +1,0 @@
-# ui_skin_lint uses the Python 3.11+ standard library only; pytest runs its tests.
-pytest>=7

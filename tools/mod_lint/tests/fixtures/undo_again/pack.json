@@ -1,7 +1,0 @@
-{
- "format": "realm-pack/1",
- "id": "undo_again",
- "name": "Undo again (adds back the file undo_pack removed)",
- "version": "1.0.0",
- "priority": 160
-}

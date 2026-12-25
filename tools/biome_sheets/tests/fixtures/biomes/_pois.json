@@ -1,3 +1,0 @@
-{"format": "realm-poi-catalogue", "schema_version": 1, "pois": [
-  {"id": "well", "dark": false}, {"id": "shrine", "dark": false}, {"id": "gibbet", "dark": true}
-]}

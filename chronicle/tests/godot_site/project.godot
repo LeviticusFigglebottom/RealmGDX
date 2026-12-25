@@ -1,6 +1,0 @@
-; Chronicle M3 site check (tests/run_tests.ps1): loads the MinGW GDExtension DLL and prints SiteDescriptors.
-config_version=5
-
-[application]
-config/name="Chronicle Site Check"
-config/features=PackedStringArray("4.8")

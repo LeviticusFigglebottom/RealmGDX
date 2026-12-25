@@ -1,4 +1,0 @@
-{
-  "doc": "Global and clock-seeded RNG uses per file in game/ outside tests when the lint was added (handoff engineering rule, AI spec 6.3). The lint fails when a file gains one. Only shrink it: move a system to RealmRng, then run raw_rng_lint.py shrink.",
-  "files": {}
-}

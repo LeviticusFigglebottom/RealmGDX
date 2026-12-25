@@ -1,8 +1,0 @@
-{
- "materials": {
-  "$pack": "replace",
-  "mon_scale": {
-   "phase": "solid"
-  }
- }
-}

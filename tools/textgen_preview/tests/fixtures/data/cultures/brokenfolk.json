@@ -1,6 +1,0 @@
-{
-  "id": "brokenfolk",
-  "language_family": "elsewhere",
-  "theme_text": "data/themes/fantasy/cultures/brokenfolk.json",
-  "names": {"scheme": "clan", "formats": {"full_m": "{given} {parent}son", "full_f": "{given} {parent}dotter"}}
-}

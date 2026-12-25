@@ -1,6 +1,0 @@
-{
-  "id": "testfolk",
-  "language_family": "testland",
-  "theme_text": "data/themes/fantasy/cultures/testfolk.json",
-  "names": {"scheme": "family_surname", "formats": {"full": "{given} ~of {family}", "short": "{given}"}}
-}

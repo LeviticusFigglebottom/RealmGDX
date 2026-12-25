@@ -1,6 +1,0 @@
-{
-  "schema": "realm-audio-requests/1",
-  "version": 1,
-  "_doc": "Prioritized sound generation queue. All 75 Batch-1 combat, magic, MatterSim, actor, surface, biome ambience, and UI cues have been synthesized via tools/audio_synth/generate_sfx_pack.py and promoted into game/audio/sounds.json (146/146 on disk, 0 missing).",
-  "sounds": []
-}

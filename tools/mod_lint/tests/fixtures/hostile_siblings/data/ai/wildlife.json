@@ -1,8 +1,0 @@
-{
- "animals": [
-  {"id": "hare", "spook_dist": 9, "flee_m": {"sneak": "slow", "walk": 8, "run": 11, "sprint": 17}},
-  {"id": "deer", "doc": 7},
-  {"id": "red_deer", "$pack": "replace", "spook_dist": 14, "flee_m": {"sneak": [6], "walk": 11, "run": 14, "sprint": 22}},
-  {"id": "vole", "spook_dist": 4, "flee_m": {"sneak": 2, "walk": 3, "run": 4, "sprint": 5}, "burrow": {"depth_m": 1}}
- ]
-}

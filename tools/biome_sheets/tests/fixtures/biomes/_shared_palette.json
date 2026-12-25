@@ -1,7 +1,0 @@
-{
-  "format": "realm-shared-palette",
-  "schema_version": 1,
-  "groups": {
-    "shingle": {"hex": ["#6a5038", "#5a4430", "#7a5c40"], "sway": 0.0, "glow": false, "surface": "WOOD"}
-  }
-}

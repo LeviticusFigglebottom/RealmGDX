@@ -1,8 +1,0 @@
-{
- "format": "realm-pack/1",
- "id": "undo_pack",
- "name": "Undo (written against the game, loaded after remover_pack)",
- "version": "1.0.0",
- "priority": 150,
- "remove_files": ["ai/remover_notes.json"]
-}

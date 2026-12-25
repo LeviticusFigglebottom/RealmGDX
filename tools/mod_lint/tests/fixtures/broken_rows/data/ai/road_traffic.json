@@ -1,9 +1,0 @@
-{
- "classes": {
-  "lane": ["a", "list"],
-  "drove": {"spacing_m": 500, "inner": {"$pack": "remove"}}
- },
- "roads": [
-  {"id": "no_such_road", "$pack": "remove"}
- ]
-}

@@ -1,3 +1,0 @@
-This A/B run did not finish: v1_r2.log has only the Godot banner, v1_r2.json and summary.json were never written.
-Do not use this folder as evidence. The verified A/B (all variants, 2 reps, interleaved) is in
-gdx/docs/VOXELWORLD_API.md section 5.

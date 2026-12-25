@@ -1,9 +1,0 @@
-{
- "types": {
-  "smithy": "Smithy",
-  "shrine": "Shrine"
- },
- "variants": {
-  "stone_smithy": "Stone smithy"
- }
-}

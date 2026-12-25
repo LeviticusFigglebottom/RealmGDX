@@ -1,4 +1,0 @@
-{
- "schema": "remover-notes/1",
- "notes": ["A file only this pack has, until undo_pack removes it and undo_again adds it back."]
-}
