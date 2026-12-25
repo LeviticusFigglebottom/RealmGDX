@@ -54,9 +54,10 @@ func _in_the_way(lv: LivingValley, all: Array) -> Dictionary:
 	for body: Node in lv.world.find_children("*", "StaticBody3D", true, false):
 		if body.get_parent().name == &"FloraCollision" or String(body.name).begins_with("Flora_") or String(body.name).contains("Terrain") or body.name == &"Ground" or body.name == &"FallNet":
 			skip.append((body as StaticBody3D).get_rid())
-		elif body.has_meta(&"earth"):
+	for body: Node in lv.find_children("*", "StaticBody3D", true, false):      # it hangs beside the world, not in it
+		if body.has_meta(&"earth"):
 			earth.append((body as StaticBody3D).get_rid())
-			skip.append(earth[-1])
+	skip.append_array(earth)
 	var round := CylinderShape3D.new()
 	round.height = 0.8
 	var q := PhysicsShapeQueryParameters3D.new()
