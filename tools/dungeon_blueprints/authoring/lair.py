@@ -268,7 +268,8 @@ PROPS = {
 }
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, "props": PROPS,
-  "programme": {"built_for": "formed by water opening the rock; a great beast found the caves and dug, trampled and rubbed them wide enough to fit it, and the hunters who came for it stayed as bones",
+  "programme": {"built_for": "a great beast's den",
+  "wild_origin": "Water opened this rock, and a great beast dug and rubbed the caves wide enough to fit it. The hunters who came for it stayed as bones",
     "rooms": [
       {"purpose": "trampled_mouth", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "gnawing_cave", "count": [1, 2], "zone": "any", "roles": ["room"], "required": True},

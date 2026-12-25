@@ -11,6 +11,7 @@ extends SceneTree
 ##   BP6  through a day and night they come and go: nobody leaps, all but the stay-at-homes are gone at some hour and all are back at
 ##        another, each clip it asks for is one the beast has; no young where the season has none
 ##   BP11 a den whose own words name what it lies under lies under that
+##   BP14 who lives there is drawn there, wherever in the world the den stands
 ##   BP7  whoever goes out of sight does so at the end of a way
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_places.gd
 
@@ -27,6 +28,7 @@ func _initialize() -> void:
 		_place(id)
 	_shades()
 	_told()
+	await _drawn_at_home()
 	print("BEAST PLACES: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAIL", _ok, _bad])
 	quit(0 if _bad == 0 else 1)
 
@@ -169,6 +171,26 @@ func _told() -> void:
 				wrong.append("%s %d: %d, not %d" % [id, key, got, want])
 			left_alone += 1 if want >= 0 and int(BeastBody.grown(kind, PoiBody.spec_of(kind, key, "taiga", "belorgard"))["plan"]) != want else 0
 	_gate("BP11", wrong.is_empty() and left_alone > 0, "a den whose words name what it lies under lies under that (planted: with no word of it the seed decides)", "%s; %d otherwise without" % [str(wrong), left_alone])
+
+
+## Who lives there is drawn there: the den stands somewhere in the world and is turned, and its beasts are told places in the world.
+func _drawn_at_home() -> void:
+	var den := Node3D.new()
+	root.add_child(den)
+	den.global_transform = Transform3D(Basis(Vector3.UP, 1.1), Vector3(640, 12, -410))
+	var home := BeastHome.new()
+	home.kind = "wolf_den"
+	home.made = BeastPlaces.grow("wolf_den", 7, _hill)
+	den.add_child(home)
+	var moved := StandIns.make(den, "Moved")                   # as the other bodies' and the scenic places' stands hang it
+	moved.reparent(home, false)
+	var plain := Node3D.new()                                  # planted: as it hung before
+	den.add_child(plain)
+	await process_frame
+	await process_frame
+	var at_zero := is_instance_valid(home._si) and home._si.global_transform.is_equal_approx(Transform3D.IDENTITY)
+	_gate("BP14", at_zero and moved.global_transform.is_equal_approx(Transform3D.IDENTITY) and not plain.global_transform.is_equal_approx(Transform3D.IDENTITY), "its beasts are drawn where the den stands (planted: hung under the den, they were drawn twice as far out)")
+	den.queue_free()
 
 
 static func _nests(v: Variant) -> Array:

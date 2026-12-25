@@ -1033,7 +1033,7 @@ func update_state(state: Dictionary) -> void:
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
 ## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
-## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## and TOAST_LINES written lines: the oldest goes, whole, and waits; no notice is cut in its middle), and the panel stays up for
 ## the longer of the two.
 const TOAST_READ_S := 1.0
 var _toast_keep_s := 0.0
@@ -1049,6 +1049,11 @@ var toasts_cut := 0
 var toasts_stacked := 0
 var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
+## A line that newer ones have pushed off the panel is not gone: it waits here and comes when what stands there has been
+## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
+const TOAST_WAITING := 4
+static var planted_cut := false      # tests only: what is pushed off the panel is gone
+var _toasts_waiting: Array[String] = []
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
@@ -1071,10 +1076,12 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			lines = lines.slice(0, TOAST_STACK)
-			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
-				lines.pop_back()
-			text = "\n".join(PackedStringArray(lines))
+			var top := lines.slice(0, TOAST_STACK)
+			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				var off := String(top.pop_back())
+				if not planted_cut:
+					_toast_waits(off, true)
+			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
@@ -1099,6 +1106,24 @@ func _toast_rows(text: String) -> int:
 	return n
 
 
+func _toast_waits(line: String, first := false) -> void:
+	if line == "" or _toasts_waiting.has(line):
+		return
+	if first:
+		_toasts_waiting.push_front(line)
+	else:
+		_toasts_waiting.append(line)
+	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+
+
+## He has come to another place: what was still to be said of the one before is not said here.
+func toasts_anew() -> void:
+	_toasts_waiting.clear()
+	_status_toast_timer = 0.0
+	if _status_toast_panel != null:
+		_status_toast_panel.visible = false
+
+
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
@@ -1107,7 +1132,9 @@ func tick_hud_effects(dt: float) -> void:
 		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
+		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
+			show_toast(_toasts_waiting.pop_front())
+		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
 	var target_on := _target_timer > 0.0 or _target_locked

@@ -430,6 +430,37 @@
    ]
   },
   {
+   "id": "themes.hamlets.matters",
+   "match": "themes/*/hamlets/matters.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "title",
+      "offer",
+      "pick",
+      "say"
+     ]
+    },
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "trade",
+      "title",
+      "people",
+      "ways",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.stories.lines",
    "match": "themes/*/stories/lines/*.json",
    "collections": [
