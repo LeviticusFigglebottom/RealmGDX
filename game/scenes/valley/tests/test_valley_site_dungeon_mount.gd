@@ -433,15 +433,15 @@ func _region_on() -> void:
 			if not t.is_empty():
 				next = int(t.level)
 				by = id
-		for _i in 1800:
-			if sd.is_ready(lslot, next):
-				break
+		var t_wait := Time.get_ticks_msec()          # by the clock: 1,800 frames are 30 s in play and two on a bare server
+		while not sd.is_ready(lslot, next) and Time.get_ticks_msec() - t_wait < 60000:
 			await process_frame
+		var waited := Time.get_ticks_msec() - t_wait
 		var ready := next >= 0 and sd.is_ready(lslot, next) and int(sd.state(lslot).level) == here
 		var t0 := Time.get_ticks_msec()
 		var r := sd.take_link(lslot, by)
 		var took := Time.get_ticks_msec() - t0
-		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread" % took)
+		_ok(ready and bool(r.ok) and int(r.level) == next, "SM14 the level behind the stair was built ahead of him; going down took %d ms on the main thread (waited %d ms for it; level %d by %s, ready %s, %s)" % [took, waited, next, by, ready, r])
 		sd.take_link(lslot, by)
 		# SM15: whoever was carried out from a lower level finds the first one behind the mouth again
 		vw.site_dungeon_slot(lslot, 1)
