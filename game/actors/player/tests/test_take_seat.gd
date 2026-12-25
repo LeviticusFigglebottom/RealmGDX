@@ -10,6 +10,7 @@ extends SceneTree
 ##   TS7  set down elsewhere he sits there no more; beaten down he lies on the floor and not in the bench
 ##   TS8  what a save writes is a place he can stand
 ##   TS9  refused: down, and in the middle of a blow
+##   TS13 all the way over it one foot is on the floor, and the row sees a man who floats
 ##   TS11 from behind he swings one leg over after the other: neither foot goes through the bench
 ##   TS10 planted: held by the ordinary step instead, he does not stay on the seat
 ##   godot --headless --path game --script res://actors/player/tests/test_take_seat.gd
@@ -18,6 +19,8 @@ const DT := 1.0 / 60.0
 const SEAT_H := 7.0 / 16.0
 const MOST_M := 0.05            # m his body goes in a tick (3 m/s)
 const MOST_EYE := 0.06
+const HANGS := 0.04             # m the lower sole may be over the floor on the way over the bench
+const SINKS := 0.05
 const PLANK := 0.0              # m an ankle may be under the seat's top on the way over it
 
 var _fails := 0
@@ -93,6 +96,20 @@ func _seated(seat: Vector3, from: Vector3) -> RigActor:
 	return a
 
 
+## How far the lower of his two soles is over the floor (heel or ball of the foot, whichever is lower); 0 once the seat has him.
+func _over_floor(a: RigActor, floor_at: Vector3) -> float:
+	if (a.rig.bones[&"upper_leg_l"] as Node3D).global_position.y - floor_at.y < SEAT_H + 0.08:
+		return 0.0
+	var low := INF
+	var ankle := ((a.rig.rest[&"hips"] as Vector3).y + (a.rig.rest[&"upper_leg_l"] as Vector3).y + (a.rig.rest[&"lower_leg_l"] as Vector3).y + (a.rig.rest[&"foot_l"] as Vector3).y) * a.rig.scale.y
+	for side: StringName in [&"foot_r", &"foot_l"]:
+		var f := a.rig.bones[side] as Node3D
+		var turn := f.global_basis.orthonormalized()
+		for z: float in [-0.04, 0.13]:
+			low = minf(low, (f.global_position + turn * Vector3(0.0, -ankle, z)).y - floor_at.y)
+	return low
+
+
 func _clear(a: RigActor) -> bool:
 	return absf(a.global_position.y) < 0.06 and not a.test_move(a.global_transform.translated(Vector3.UP * 0.06), Vector3.ZERO) and a.bench == null and a.sitting == &"" and not a.held_still
 
@@ -147,6 +164,9 @@ func _run() -> void:
 	await _wait(o, 0.3)
 	o.take_seat(over, 0.0)
 	var deep := -INF
+	var hangs := 0.0
+	var sinks := 0.0
+	var where := ""
 	for up in 2:
 		for i in 240:
 			o.tick(DT)
@@ -154,10 +174,25 @@ func _run() -> void:
 				var p := (o.rig.bones[side] as Node3D).global_position - over
 				if o.on_seat() and p.z > -0.3 and p.z < 0.06:
 					deep = maxf(deep, SEAT_H - p.y)
+			var low := _over_floor(o, over)
+			if low > hangs:
+				hangs = low
+				where = "%s at %.2f" % ["getting up" if up == 1 else "sitting down", o.bench._x if o.bench != null else 0.0]
+			sinks = maxf(sinks, -low)
 			await physics_frame
 		if up == 0:
 			o.leave_seat()
 	_ok("TS11", _clear(o) and deep < PLANK, "over the bench and back: the lowest ankle over it was %.3f m above its top" % -deep)
+	_ok("TS13", hangs < HANGS and sinks < SINKS, "one foot is on the floor all the way over and back, or he is on the seat: %.3f m over it at worst (%s), %.3f m in it" % [hangs, where, sinks])
+	BenchSeat.floats = true
+	hangs = 0.0
+	o.take_seat(over, 0.0)
+	for i in 240:
+		o.tick(DT)
+		hangs = maxf(hangs, _over_floor(o, over))
+		await physics_frame
+	BenchSeat.floats = false
+	_ok("TS13", hangs > HANGS, "planted, he floats, and the row sees it: %.3f m" % hangs)
 	o.queue_free()
 	for at_s: float in [0.3, 0.9, 1.4]:
 		var mid := _room(true)
