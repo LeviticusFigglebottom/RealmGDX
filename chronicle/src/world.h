@@ -859,6 +859,7 @@ void generate_animals(World& w);
 void resolve_params(World& w, const Knobs& k, u64 seed);
 // Valence of an event for one person, from that person's traits and allegiance (world.cpp).
 i8 fact_valence(const World& w, const Person& p, const Event& e);
-// One vast realm (§20.22): it holds half the towns that are anybody's, or more, and politics.model is living.
+// One vast realm (§20.22): it holds half the towns that are anybody's, or more, politics.model is living, and the
+// world's own rule lets a realm grow so great (not Params::bounded: there the greatest comes apart by risings, §20.20).
 bool vast_realm(const World& w, EntityId realm);
 } // namespace chr

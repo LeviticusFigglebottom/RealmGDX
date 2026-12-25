@@ -942,7 +942,7 @@ static EntityId leader_of(const World& w, EntityId f) { return f && id_type(f) =
 static i32 cl(i32 v) { return v < -100 ? -100 : (v > 100 ? 100 : v); }
 
 bool vast_realm(const World& w, EntityId realm) {
-    if (!w.P.politics_living || !realm || id_type(realm) != T_FACTION || !(w.faction(realm).flags & FF_ALIVE)) return false;
+    if (!w.P.politics_living || w.P.bounded || !realm || id_type(realm) != T_FACTION || !(w.faction(realm).flags & FF_ALIVE)) return false;
     size_t held = 0;
     for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += g.settlements.size();
     return w.faction(realm).settlements.size() * 2 >= held;
