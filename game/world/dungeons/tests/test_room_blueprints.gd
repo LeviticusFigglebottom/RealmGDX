@@ -19,6 +19,20 @@ func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
 		_fail += 1
 
 
+## What is wrong with a line told at a place's door, "" for nothing: a place built 0 years ago, or for a verb; one word twice
+## running (a name's adjective in its noun too); a singular who "live"; a space or a stop too many.
+static func misworded(line: String) -> String:
+	for bad: String in [" 0 years ago", "for formed ", "for grown", "for chewed ", "for nobody:", "nobody remembers", "cult live ", "beast live ", "{", "  ", "..", ";.", " ,"]:
+		if line.contains(bad):
+			return bad
+	var last := ""
+	for w: String in line.replace("-", " ").split(" ", false):
+		if w == last and w.length() > 3:
+			return w + " " + w
+		last = w
+	return ""
+
+
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--seeds")
@@ -114,6 +128,8 @@ func _run() -> void:
 		if (lib.programmes as Dictionary).has(kind):
 			with_prog += 1
 	_ok("P0", with_prog == kinds.size() and kinds.size() >= 25, "every kind (25) has a programme", "%d/%d" % [with_prog, kinds.size()])
+	_ok("F:words", misworded("Built by hands nobody remembers 0 years ago for formed by water") != "" and misworded("Built by the clanfolk 9 years ago for nobody: water cut it") != ""
+		and misworded("The Dripping Dripping Halls of Haroson") != "" and misworded("Now a hidden cult live here.") != "", "planted: the words as they were are caught")
 	var tot := {rooms = 0, fit_ok = 0, fit_under = 0, fit_over = 0, no_blueprint = 0}
 	var near := {near_ok = 0, near_n = 0, far_ok = 0, far_n = 0}
 	for kind: String in kinds:
@@ -124,6 +140,7 @@ func _run() -> void:
 		var no_bp := 0
 		var digest_kept := true
 		var stories := {}
+		var bad_words := ""
 		var prog: Dictionary = (lib.programmes as Dictionary).get(kind, {})
 		for s in SEEDS:
 			var tier := 1 + (s % 6)
@@ -136,6 +153,12 @@ func _run() -> void:
 				tot[k] = int(tot[k]) + int((f.stats as Dictionary).get(k, 0))
 			no_bp += int(f.stats.no_blueprint)
 			stories[String(f.story_line)] = true
+			var tells: Array = [String(f.story_line), SiteDungeonStory.title_name(p, {})]
+			for l: Dictionary in SiteSecrets.plan_secrets(p, f).get("lore", []):
+				tells.append(String(l.text))
+			for told: String in tells:
+				if bad_words == "" and misworded(told) != "":
+					bad_words = "seed %d: %s (%s)" % [s, told, misworded(told)]
 			var purposes := {}
 			var levels: Array = p.levels
 			for li in levels.size():
@@ -168,6 +191,7 @@ func _run() -> void:
 				for k: String in near:
 					near[k] = int(near[k]) + int(pr[k])
 		_ok("U:%s" % kind, bad_purpose == "", "every room has a purpose", bad_purpose)
+		_ok("W:%s" % kind, bad_words == "", "its story and its name are words one can say", bad_words)
 		_ok("I:%s" % kind, bad_inside == "", "props inside their rooms (voxel frame)", bad_inside)
 		_ok("G:%s" % kind, digest_kept, "the furnish layer leaves the plan digest unchanged")
 		if has_prog:

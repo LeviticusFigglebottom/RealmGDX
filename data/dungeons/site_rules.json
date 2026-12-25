@@ -328,6 +328,22 @@
   }
  },
  "styles": {
+  "hollow_stone": {
+      "doc": "A great geode: dull rock outside, light within. Variants: shell (the hollow in the middle, the way going round it and in at the far side), split (a rift across it, pockets on both sides, the hollow at the back), druse (hollow within hollow, joined by necks).",
+      "variants": {
+        "shell": 3,
+        "split": 2,
+        "druse": 2
+      }
+    },
+  "rootwork": {
+      "doc": "Where a blight sits. Variants: heart (its chamber in the middle, a ring about it, roots running out to dead ends), taproot (one great root winding down, lesser ones off it), rot (small holes run together, more crawls than ways).",
+      "variants": {
+        "heart": 3,
+        "taproot": 2,
+        "rot": 2
+      }
+    },
   "axial": {
    "doc": "Processional: a way from the forecourt to the end chamber, chambers off its flanks, few loops. Variants: long_barrow (straight spine, transepts at uneven spacing and length), dog_leg (the way bends twice), one_flank (chambers on one side only), twin_passage (two passages from one forecourt), ring_mound (a ring passage round the central mound chamber), court_cairn (a wide forecourt with flanking cists, a gallery of chambers in series).",
    "variants": {

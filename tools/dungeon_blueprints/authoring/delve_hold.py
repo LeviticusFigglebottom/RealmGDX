@@ -400,7 +400,7 @@ B.append(bp("hold_stair_hall", ["high_stair", "deep_stair"], ["stair_up", "stair
   "A stair hall between the hold's levels: a dog-leg stair up two walls round a landing, the clan's mark at each turn."))
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "a mountain clan's hold, hewn to live, work and rule under the rock",
+  "programme": {"built_for": "a mountain clan, to live, work and rule under the rock",
     "rooms": [
       {"purpose": "gatehall", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "guard_niche", "count": [0, 4], "zone": "entry", "roles": ["side"]},

@@ -3245,6 +3245,11 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.mouth_signs",
+   "match": "dungeons/db/mouth_signs.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.home_site",
    "match": "themes/*/dungeons/home_site.json",
    "collections": []
@@ -3457,6 +3462,17 @@
    "id": "themes.dungeons.moods",
    "match": "themes/*/dungeons/moods.json",
    "collections": []
+  },
+  {
+   "id": "themes.dungeons.mouth_pieces",
+   "match": "themes/*/dungeons/mouth_pieces.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "map",
+     "required": ["half", "mouth", "door", "dug", "depth"]
+    }
+   ]
   },
   {
    "id": "themes.dungeons.entrances",

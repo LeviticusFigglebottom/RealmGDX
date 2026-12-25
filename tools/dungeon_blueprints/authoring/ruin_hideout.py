@@ -266,7 +266,7 @@ B.append(R("ruin_well_house", ["well_house"], ["room", "side"], ([9, 12], [9, 12
   clues=[{"at": [0.18, 0.05], "kind": "rope_down_the_well"}], change=fch((0.0, 0.8, "wall:w", "e")),
   variants=[{"id": "plain", "weight": 2}, {"id": "fouled", "weight": 1, "add": [F("bones_named"), M(W("bone_pile", "e", 0.5))], "remove": ["barrel"]}]))
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "a border keep's garrison round its yard; fallen to ruin, it is now an outlaw band's hold",
+  "programme": {"built_for": "a border keep's garrison round its yard, and fallen to ruin since",
     "rooms": [
       {"purpose": "broken_gate", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "watch_post", "count": [0, 2], "zone": "entry", "roles": ["room"]},

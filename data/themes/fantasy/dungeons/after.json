@@ -12,6 +12,8 @@
     "quiet":     [{"to": "retaken", "w": 2}, {"to": "resettled", "who": "squatters", "w": 1}]
   },
   "kinds": {
+    "geode": {"cleared": [{"to": "resettled", "who": "prospectors", "w": 3}, {"to": "quiet", "w": 3}, {"to": "retaken", "w": 1}, {"to": "looted", "w": 2, "if": "reward_left"}], "newcomers": {"grave_robbers": 3, "beasts": 2}},
+    "blight": {"cleared": [{"to": "quiet", "w": 5}, {"to": "retaken", "w": 1}, {"to": "looted", "w": 1, "if": "reward_left"}], "newcomers": {"beasts": 3, "vermin": 1}},
     "barrow":        {"cleared": [{"to": "looted", "w": 5, "if": "reward_left"}, {"to": "haunted", "w": 4, "if": "unburied"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}, {"to": "quiet", "w": 2}]},
     "catacomb":      {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 3, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 2}]},
     "crypt":         {"cleared": [{"to": "haunted", "w": 4, "if": "unburied"}, {"to": "looted", "w": 4, "if": "reward_left"}, {"to": "guarded", "who": "wardens", "w": 2, "if": "near_town"}, {"to": "retaken", "w": 1}], "newcomers": {"restless_dead": 4, "grave_robbers": 3, "cult": 2}},

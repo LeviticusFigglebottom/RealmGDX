@@ -3,7 +3,7 @@
  "schema_version": 1,
  "kind": "mine",
  "programme": {
-  "built_for": "miners driving drifts after a metal vein, with a winding shaft, a smithy and bunks underground",
+  "built_for": "a vein of metal, with drifts, a winding shaft, a smithy and bunks underground",
   "rooms": [
    {
     "purpose": "adit_mouth",

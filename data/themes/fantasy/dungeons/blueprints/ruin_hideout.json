@@ -3,7 +3,7 @@
  "schema_version": 1,
  "kind": "ruin_hideout",
  "programme": {
-  "built_for": "a border keep's garrison round its yard; fallen to ruin, it is now an outlaw band's hold",
+  "built_for": "a border keep's garrison round its yard, and fallen to ruin since",
   "rooms": [
    {
     "purpose": "broken_gate",

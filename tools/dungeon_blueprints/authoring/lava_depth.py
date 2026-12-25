@@ -305,7 +305,8 @@ PROPS = {
 }
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, "props": PROPS,
-  "programme": {"built_for": "formed by a magma chamber cooling into basalt halls round a living core; forgefolk followed the heat down and cut forges into it, until the fire woke",
+  "programme": {"built_for": "the heat of the deep rock, with forges cut round a living core, until the fire woke",
+  "wild_origin": "The rock cooled here into halls of basalt round a living core, and the fire in it is awake",
     "rooms": [
       {"purpose": "smoking_vent", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "magma_hall", "count": [1, 2], "zone": "any", "roles": ["hall"], "required": True},

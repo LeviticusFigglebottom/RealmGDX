@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("siege_tunnel", "an army's sappers, digging under a wall they could not climb, and the defenders' countermines coming to meet them",
+k = Kind("siege_tunnel", "an army at siege, to dig under a wall it could not climb, until the defenders' countermines came to meet it",
          {"siege_dead": ["sap_fallen_sapper", "weapon_rack"], "goblins": ["sack_pile", "campfire"], "bandits": ["crate", "bedroll"]},
          age_add="rubble", fragile=["torch_sconce"], burnable=["sap_gabion", "timber_frame", "crate", "bedroll"], soakable=["sap_powder_keg"])
 k.prop("sap_gabion", [1.2, 1.2, 1.6], cover="high")

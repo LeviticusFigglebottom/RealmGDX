@@ -1,0 +1,2957 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "blight",
+ "props": {
+  "blight_root_burst": {
+   "size": [
+    1.8,
+    1.0,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "blight_boil": {
+   "size": [
+    1.2,
+    1.0,
+    1.4
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false
+  },
+  "blight_husk": {
+   "size": [
+    1.4,
+    0.8,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "blight_ward_posts": {
+   "size": [
+    2.0,
+    0.4,
+    2.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "blight_dead_tree": {
+   "size": [
+    2.0,
+    2.0,
+    4.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "blight_heart_knot": {
+   "size": [
+    4.0,
+    3.0,
+    5.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": true,
+   "climb": false
+  },
+  "blight_house_corner": {
+   "size": [
+    3.0,
+    2.0,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "nobody's use",
+  "wild_origin": "Something was put into the ground here, or fell into it, and grew. The fields above died first, then the well, then the people who stayed",
+  "rooms": [
+   {
+    "purpose": "sunken_mouth",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "sick_garden",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "black_pool",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "burst_root_hall",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "hall",
+     "junction"
+    ]
+   },
+   {
+    "purpose": "husk_row",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "boil_nook",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "plague_cart",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "healers_post",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "root_knot",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "heart_chamber",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "clean_spring",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "root_way",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "sunk_way",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "buried_house",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "healers_post",
+    "plague_cart"
+   ],
+   [
+    "root_knot",
+    "burst_root_hall"
+   ],
+   [
+    "boil_nook",
+    "sick_garden"
+   ]
+  ],
+  "far": [
+   [
+    "heart_chamber",
+    "sunken_mouth"
+   ],
+   [
+    "clean_spring",
+    "sunken_mouth"
+   ]
+  ],
+  "reuse": {
+   "cult": {
+    "sick_garden": "tended_garden",
+    "healers_post": "robing_room"
+   },
+   "vermin": {
+    "healers_post": "nest_of_linen"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "blight_mouth",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "sunken_mouth"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_dead_tree",
+     "at": "wall",
+     "min_side": 12.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "warm_air"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The ground has fallen in and roots hold the edge of it. The air that comes up is warm and smells of apples gone over."
+  },
+  {
+   "id": "blight_sick_garden",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "sick_garden"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_boil",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_husk",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "fungus",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "rows"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A garden, of a sort: pale things in rows, as if whatever grows them remembers fields."
+  },
+  {
+   "id": "blight_black_pool",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "black_pool"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_boil",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "dry_stone"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Black water that does not wet the stone. Something at the bottom is still giving off light."
+  },
+  {
+   "id": "blight_burst_hall",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "burst_root_hall"
+   ],
+   "roles": [
+    "room",
+    "hall",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_boil",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "warm_root"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A root as thick as an ox has come through one wall and out by the other, and it is warm to the hand."
+  },
+  {
+   "id": "blight_husk_row",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "husk_row"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_husk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_husk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "open_husks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Husks by the wall, side by side, the shape of what was in them quite clear: a hound, a sheep, a boy."
+  },
+  {
+   "id": "blight_nook",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "boil_nook"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_boil",
+     "at": "wall"
+    },
+    {
+     "prop": "blight_root_burst",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "blight_sap"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "pulse"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The root ends here, and swells. It has a pulse; you could count your own by it."
+  },
+  {
+   "id": "blight_plague_cart",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "plague_cart"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cart",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "parish_chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "clean_linen"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The cart the healers brought down in pieces and put together here: jars, clean linen, a chest with the parish's money in it."
+  },
+  {
+   "id": "blight_healers_post",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "healers_post"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall"
+    },
+    {
+     "prop": "desk",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "struck_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The healers' post: cots, a desk, a list of names with a stroke through each, and the key to what they had locked."
+  },
+  {
+   "id": "blight_root_knot",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "root_knot"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_root_burst",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "axe_in_root"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A knot where the roots cross, an axe still standing in it. Cut through, it will draw back all along its length."
+  },
+  {
+   "id": "blight_heart_chamber",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "heart_chamber"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_heart_knot",
+     "at": "wall",
+     "min_side": 18.0
+    },
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "blight_boil",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "blight_husk",
+     "at": "wall",
+     "min_side": 14.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "fungus",
+     "h": 2.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "heartwood"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "roots_draw_tight"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    }
+   ],
+   "doc": "The heart of it: a knot as big as a house, split, with its light in the splits. The roots draw tight when you come in."
+  },
+  {
+   "id": "blight_clean_spring",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "clean_spring"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_ward_posts",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "ward_token"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "green_cress"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall"
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall"
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A spring in a ring of ward posts, clear, with cress in it. Whoever set the posts knew what they were about; nothing has crossed them."
+  },
+  {
+   "id": "blight_root_stairs",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "root_way",
+    "sunk_way"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "root_loops"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The roots go down here in loops, and make a stair that nobody meant."
+  },
+  {
+   "id": "blight_buried_house",
+   "kinds": [
+    "blight"
+   ],
+   "purposes": [
+    "buried_house"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "blight_house_corner",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "table",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "blight_root_burst",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "laid_table"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "blight_ward_posts"
+     ],
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "blight_husk"
+     ]
+    },
+    "occupant": {
+     "vermin": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "prop": "blight_husk",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "prop": "idol",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "blight_boil",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "blight_root_burst",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A cottage, whole, thirty feet under its own field: the table laid, the door shut, and roots in at every window."
+  }
+ ]
+}

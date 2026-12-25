@@ -123,7 +123,9 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 ## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
 var _site_room := ""
+var _site_lines := {}                  # what the rooms of this visit have said: each says a thing once (cloud DB)
 var _site_room_t := 0.0
+var _site_told := ""                   # the place under ground the last room line was of
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
@@ -2775,6 +2777,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
+		_site_lines.clear()
 		_site_level_visited()
 		LoadTrace.add("enter.hud", lt)
 		lt = Time.get_ticks_usec()
@@ -2890,6 +2893,7 @@ func _site_burn_tick(slot: int) -> void:
 ## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
 ## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
 const MOUTH_AHEAD_M := 180.0
+const MOUTH_LET_GO_M := 240.0         # cloud DB: so far from its mouth a dungeon he has been in is put away (what he did is in the save)
 var _ahead_t := 0.0
 
 
@@ -2901,10 +2905,14 @@ func _dungeon_ahead_tick(dt: float) -> void:
 	var pos := player_actor.global_position
 	if ValleyWorld.in_dungeon(pos):
 		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	SiteMouthSigns.tick(self, pos)                # cloud DB: what has become of a place is seen at its mouth
 	var best := -1
 	var bd := MOUTH_AHEAD_M
+	var near := {}
 	for e: Dictionary in SettlementEntrances.entrances_of(self):
 		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < MOUTH_LET_GO_M:
+			near[int(e.get("slot", 0))] = true
 		if d < bd and int(e.get("slot", 0)) > 0:
 			bd = d
 			best = int(e["slot"])
@@ -2912,6 +2920,7 @@ func _dungeon_ahead_tick(dt: float) -> void:
 		world.prefetch_site_dungeon(best)
 	if world.site_dungeons != null:
 		world.site_dungeons.keep_only(best)
+		world.site_dungeons.let_go(near)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
@@ -3070,6 +3079,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 	_site_room = rid
 	var b := world.site_dungeons.banner(slot, rid, local_slot)
 	if hud != null and not b.is_empty():
+		var told := "%s|%s" % [String(b.get("site_id", "")), String(b.get("title", ""))]
+		if _site_told != "" and _site_told != told:
+			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
+		_site_told = told
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
@@ -3079,7 +3092,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
-		hud.show_toast(line)
+		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
+		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+			_site_lines[once] = true
+			hud.show_toast(line)
 	return rid
 
 

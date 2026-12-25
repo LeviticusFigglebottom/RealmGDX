@@ -1,0 +1,3172 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "geode",
+ "props": {
+  "geode_spray": {
+   "size": [
+    2.0,
+    1.2,
+    2.2
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "geode_shards": {
+   "size": [
+    2.0,
+    1.2,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "geode_curtain": {
+   "size": [
+    3.0,
+    0.4,
+    2.6
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "geode_great_crystal": {
+   "size": [
+    3.0,
+    2.6,
+    5.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": true,
+   "climb": false
+  },
+  "geode_cut_blocks": {
+   "size": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "prospectors, to cut the crystal out of a hollow stone as big as a hill",
+  "wild_origin": "This is one hollow stone as big as a hill, shut for longer than there have been people, and then it cracked",
+  "rooms": [
+   {
+    "purpose": "split_rind",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "geode_rift",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall"
+    ]
+   },
+   {
+    "purpose": "crystal_gallery",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "singing_chamber",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "junction"
+    ]
+   },
+   {
+    "purpose": "prospectors_drift",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "mirror_pool",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "druse_pocket",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "gem_vug",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "prospectors_camp",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "tuning_crystal",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "hollow_heart",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "black_vug",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "shard_slope",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "deep_seam",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "standing_crystal",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "prospectors_camp",
+    "prospectors_drift"
+   ],
+   [
+    "tuning_crystal",
+    "singing_chamber"
+   ],
+   [
+    "druse_pocket",
+    "crystal_gallery"
+   ]
+  ],
+  "far": [
+   [
+    "hollow_heart",
+    "split_rind"
+   ],
+   [
+    "black_vug",
+    "split_rind"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "crystal_gallery": "web_gallery",
+    "prospectors_camp": "picked_camp"
+   },
+   "grave_robbers": {
+    "prospectors_drift": "robbers_store"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "geode_split_rind",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "split_rind"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "rubble",
+     "at": "wall",
+     "min_side": 11.0
+    },
+    {
+     "prop": "geode_shards",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chisel_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The rind of the stone, split from top to bottom: grey rock to the hand, and far in along the crack a light that is not day."
+  },
+  {
+   "id": "geode_rift",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "geode_rift"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "crystal",
+     "h": 1.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "matching_faces"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "The rift where the stone parted: two walls of crystal that would fit each other to the hair, and the dark between them."
+  },
+  {
+   "id": "geode_gallery",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "crystal_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "geode_shards",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "geode_curtain",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "crystal",
+     "h": 1.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "faces_in_the_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A gallery floored with broken points, every wall a thousand small faces, and your own face in each of them."
+  },
+  {
+   "id": "geode_singing_chamber",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "singing_chamber"
+   ],
+   "roles": [
+    "room",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "geode_curtain",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "crystal",
+     "h": 1.6
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "held_note"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A round chamber that answers: say a word and the walls hold it, and give it back a little lower."
+  },
+  {
+   "id": "geode_drift",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "prospectors_drift"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_cut_blocks",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "timber_prop",
+     "at": "wall"
+    },
+    {
+     "prop": "crate",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "tool_rack",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "lantern",
+     "h": 1.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "broken_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "Here men cut. Square blocks stand stacked by the wall and tallied in chalk; the last count breaks off."
+  },
+  {
+   "id": "geode_mirror_pool",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "mirror_pool"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "pool",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "light_under_water"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "Still water with crystal under it as over it. It is hard to say which way up the room is."
+  },
+  {
+   "id": "geode_pocket",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "druse_pocket"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_curtain",
+     "at": "wall"
+    },
+    {
+     "prop": "geode_shards",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "crystal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "fine_points"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall"
+       },
+       {
+        "prop": "statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A pocket no bigger than a room in an inn, lined with points as fine as frost."
+  },
+  {
+   "id": "geode_vug",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "gem_vug"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "geode_spray",
+     "at": "wall"
+    },
+    {
+     "prop": "geode_cut_blocks",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "clear_point"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "set_down_chest"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall"
+       },
+       {
+        "prop": "statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A hollow within the hollow, where the stone kept its best: a few great clear points, and a prospector's chest set down before them."
+  },
+  {
+   "id": "geode_camp",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "prospectors_camp"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall"
+    },
+    {
+     "prop": "sack_pile",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "five_cups"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall"
+       },
+       {
+        "prop": "statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The prospectors' camp: bedrolls for six, a pot, five cups set out. The foreman's keys hang on the prop."
+  },
+  {
+   "id": "geode_tuning_crystal",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "tuning_crystal"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "mallet"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall"
+       },
+       {
+        "prop": "statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "One long crystal in a cradle of iron, with a mallet beside it: struck, it hums, and somewhere stone moves."
+  },
+  {
+   "id": "geode_heart",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "hollow_heart"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "geode_great_crystal",
+     "at": "wall",
+     "min_side": 17.5
+    },
+    {
+     "prop": "geode_shards",
+     "at": "wall",
+     "min_side": 14.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "crystal",
+     "h": 2.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "heart_crystal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "moving_faces"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 14.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 14.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 14.5
+      }
+     ]
+    }
+   ],
+   "doc": "The hollow at the heart of the stone. The light has no lamp; it stands in the walls, and when something moves in here every face moves."
+  },
+  {
+   "id": "geode_black_vug",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "black_vug"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_spray",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "black_point"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "drinking_dark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall"
+       },
+       {
+        "prop": "statue",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A vug where the crystal grew black. It takes the light of your torch and does not give it back."
+  },
+  {
+   "id": "geode_slopes",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "shard_slope",
+    "deep_seam"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_shards",
+     "at": "wall",
+     "min_side": 10.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "footholds"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "A slope of fallen shards between one hollow and the next, with footholds knocked in it for men who carried loads."
+  },
+  {
+   "id": "geode_standing_crystal",
+   "kinds": [
+    "geode"
+   ],
+   "purposes": [
+    "standing_crystal"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "geode_great_crystal",
+     "at": "wall",
+     "min_side": 13.5
+    },
+    {
+     "prop": "geode_spray",
+     "at": "wall",
+     "min_side": 10.5
+    },
+    {
+     "prop": "geode_cut_blocks",
+     "at": "wall",
+     "min_side": 10.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "man_in_crystal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "geode_curtain"
+     ],
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bedroll",
+      "sack_pile",
+      "timber_prop"
+     ]
+    },
+    "occupant": {
+     "constructs": {
+      "add": [
+       {
+        "prop": "geode_spray",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "statue",
+        "at": "wall",
+        "min_side": 10.5
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "web_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "geode_shards",
+       "at": "wall",
+       "min_side": 10.5
+      }
+     ]
+    }
+   ],
+   "doc": "One crystal, as tall as a tower's stair, grown from floor to roof; a man stands in it, whole, his lamp still in his hand."
+  }
+ ]
+}

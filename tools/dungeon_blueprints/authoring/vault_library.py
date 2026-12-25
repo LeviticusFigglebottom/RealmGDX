@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("vault_library", "a learned order's books, kept under the ground away from fire and kings, the dangerous ones at the bottom behind wards",
+k = Kind("vault_library", "a learned order, to keep its books away from fire and kings, the dangerous ones at the bottom behind wards",
          {"wardens": ["glyph_ward", "lib_chained_book"], "constructs": ["construct_frame", "crystal_cluster"], "cult": ["candles", "idol"],
           "grave_robbers": ["sack_pile", "loot_pile"]},
          age_add="lib_fallen_stack", fragile=["candles", "lib_reading_lamp"], burnable=["bookcase", "scroll_rack", "lib_chained_book", "lectern"],

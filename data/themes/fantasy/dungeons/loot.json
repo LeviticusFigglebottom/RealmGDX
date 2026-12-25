@@ -154,11 +154,13 @@
    "insects": "beasts", "hive": "beasts", "fey": "fey", "fae": "fey", "haunts": "dead", "ghosts": "dead",
    "prisoners": "bandits", "gaolers": "bandits", "sappers": "forgefolk", "besiegers": "forgefolk",
    "scholars": "makers", "vault_guardians": "makers", "forgefolk": "forgefolk",
-   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "forgotten": "dead",
+   "house_dead": "dead", "dragon_brood": "dragon", "wild_pack": "beasts", "swarm": "beasts", "crystal_brood": "beasts", "blighted": "dead", "forgotten": "dead",
    "sea_raiders": "smugglers", "haunting": "dead", "frost_folk": "beasts", "fey_court": "fey", "siege_dead": "forgefolk",
    "wardens": "makers"
   },
   "by_kind": {
+   "geode": "makers",
+   "blight": "dead",
    "barrow": "dead", "catacomb": "dead", "cave": "beasts", "mine": "forgefolk", "ruin_hideout": "bandits",
    "sunken_temple": "cult", "delve_hold": "forgefolk", "spire": "makers", "sewer": "smugglers", "warren": "raiders",
    "flooded_depth": "drowned", "lava_depth": "makers", "lair": "beasts", "crypt": "dead", "dragon_roost": "dragon",
@@ -182,6 +184,8 @@
   "dragon": {"cp": 2.0, "line": "a dragon's bed of gold", "goods": [{"id": "luxury", "count": [1, 2], "weight": 4}, {"id": "drake_scale", "count": [1, 2], "weight": 1}]}
  },
  "boss_hoards": {
+  "geode": {"cp": [7, 13], "goods": 1, "things": 1, "line": "Clear points the length of a hand, set by in a row where someone meant to come back for them."},
+  "blight": {"cp": [6, 12], "goods": 1, "things": 1, "line": "What the healers brought, and what the ones before them brought."},
   "_doc": "The boss hoard by kind (granted once per site: when the boss is slain, or when its room's reward is opened first). cp [lo, hi] at tier 3 (scaled by loot_rules boss_tier_mult, then capped by boss_cp_max or, for a grand hoard, the ceilings); goods: stacks of the dwellers' goods; things: meant things (the first a unique of the kind when one is left in the world, boss-only uniques first); grand: the biggest prize in the game, held only by the ceilings.",
   "_default": {"cp": [7, 16], "goods": 1, "things": 1, "line": "What the master of this place kept for itself."},
   "barrow": {"cp": [10, 19], "goods": 1, "things": 2, "line": "The mound-king's grave-hoard, laid round the bier."},
@@ -235,6 +239,7 @@
   "keepsake_returned_title": "Returned: {item}",
   "keepsake_kept_title": "Kept: {item}",
   "keepsake_sold_title": "Sold: {item}",
-  "goods_names": {"luxury": "fine goods", "cloth": "bolts of cloth", "tools_weapons": "tools and blades", "iron": "iron ingots", "stone": "dressed stone", "grave_dust": "grave dust", "smuggled_goods": "smuggled casks", "beast_hide": "hides", "beast_bone": "bones", "drowned_pearl": "pearls", "resonant_shard": "singing shards", "fey_dust": "pinches of glimmer", "drake_scale": "drake scales"}
+  "goods_names": {"luxury": "parcels of fine goods", "cloth": "bolts of cloth", "tools_weapons": "crates of tools and blades", "iron": "iron ingots", "stone": "blocks of dressed stone", "grave_dust": "pots of grave dust", "smuggled_goods": "smuggled casks", "beast_hide": "hides", "beast_bone": "bones", "drowned_pearl": "pearls", "resonant_shard": "singing shards", "fey_dust": "pinches of glimmer", "drake_scale": "drake scales"},
+  "goods_one": {"luxury": "a parcel of fine goods", "cloth": "a bolt of cloth", "tools_weapons": "a crate of tools and blades", "iron": "an iron ingot", "stone": "a block of dressed stone", "grave_dust": "a pot of grave dust", "smuggled_goods": "a smuggled cask", "beast_hide": "a hide", "beast_bone": "a bone", "drowned_pearl": "a pearl", "resonant_shard": "a singing shard", "fey_dust": "a pinch of glimmer", "drake_scale": "a drake scale"}
  }
 }
