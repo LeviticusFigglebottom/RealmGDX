@@ -607,3 +607,14 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/res/1225_0
 12:58:06 1225_115602_perf-same3_gt3 {'name': 'plan_cmp_15_19', 'verdict': 'PASS', 'rc': 0, 'sec': 605, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '12:58'}
 13:08:58 1225_103351_dungeons_gt3 {'name': 'test_site_puzzles_by_hand.PH6_laid_out_by_hand_and_seed_6', 'verdict': 'red', 'rc': -15, 'sec': 652, 'peak': 3.1, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:08'}
 13:17:22 1225_125231_motion-water12c_gt3 {'name': 'test_n_water_e2e', 'verdict': 'red', 'rc': 1, 'sec': 503, 'peak': 4.9, 'se': 0, 'leak': True, 'beside': 1, 'end': '13:17'}
+13:22:24 1225_125231_motion-water12c_gt3 {'name': 'test_defeat_frame', 'verdict': 'red', 'rc': 1, 'sec': 301, 'peak': 4.5, 'se': 0, 'leak': True, 'beside': 1, 'end': '13:22'}
+13:27:25 zz_gt3_probe {'name': 'water', 'verdict': 'PASS', 'rc': 0, 'sec': 301, 'peak': 4.6, 'se': 0, 'leak': True, 'beside': 1, 'end': '13:27'}
+13:27:28 1225_102226_worldgen_gt3 {'name': 'test_place_bodies_stand', 'verdict': 'red', 'rc': 1, 'sec': 1986, 'peak': 5.4, 'se': 1, 'leak': True, 'beside': 1, 'end': '13:27'}
+13:28:18 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_layouts_1_from_901', 'verdict': 'PASS', 'rc': 0, 'sec': 48, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:28'}
+13:29:30 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 124, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:29'}
+13:30:17 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_layouts_1_from_1301', 'verdict': 'PASS', 'rc': 0, 'sec': 45, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:30'}
+13:31:08 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_layouts_1_from_1701', 'verdict': 'PASS', 'rc': 0, 'sec': 50, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:31'}
+13:31:50 1225_125444_weapons_gt3 {'name': 'test_cloak_falls', 'verdict': 'red', 'rc': 1, 'sec': 264, 'peak': 2.6, 'se': 0, 'leak': False, 'beside': 1, 'end': '13:31'}
+13:32:08 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_kinds_fossil_bed_layouts_1_from_2101', 'verdict': 'PASS', 'rc': 0, 'sec': 59, 'peak': 2.8, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:32'}
+13:33:04 1225_122939_creatures-hill_gt3 {'name': 'test_beast_places', 'verdict': 'PASS', 'rc': 0, 'sec': 73, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:33'}
+13:33:14 1225_122939_creatures-hill_gt3 {'name': 'test_place_bodies_walk_lane_cr', 'verdict': 'PASS', 'rc': 0, 'sec': 65, 'peak': 2.7, 'se': 0, 'leak': False, 'beside': 2, 'end': '13:33'}

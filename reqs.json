@@ -495,5 +495,9 @@
  "1225_122939_creatures-hill_gt3": {
   "branch": "claude/prod-creatures-hill",
   "commit": "b06cd6221"
+ },
+ "1225_132523_motion-water13b_gt3": {
+  "branch": "claude/prod-motion-water",
+  "commit": "fd694dd2a"
  }
 }

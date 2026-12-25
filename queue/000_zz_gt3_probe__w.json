@@ -1,1 +1,0 @@
-{"req": "zz_gt3_probe", "name": "water", "wt": "/home/user/w/mwat", "cmd": "exec $G --headless --path game --script res://scenes/valley/n/tests/zz_gt3_water.gd", "guard": 1500, "mem": 4.7}
