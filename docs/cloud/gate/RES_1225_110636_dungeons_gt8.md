@@ -117,5 +117,7 @@ GT6 had set the request free at 11:16 UTC. test_mouth_pads runs with SEEDS=1,2,3
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 ```
-REPAIRED_COPY_test_mouth_pads is the same test with these two lines, kept local, SEEDS=1,2,3.
+With them it runs on to line 134 and stops there with a second SCRIPT ERROR: `st["mouth"]`, a site of kind "entrance" that has no "mouth". REPAIRED_COPY_2 skips such sites and prints them (NO_MOUTH, with the keys they have); both copies are kept local, SEEDS=1,2,3.
+
+**test_mouths_walked SEED=3 REALM_COUNTRY=3, a finding in the game or in the plan, not in the walking: at the foot of 0 of 12 mouths the key picks the mouth.** `interact_target()` is empty there ("nothing") at all ten he reaches; he walks in without being held up. Two he does not reach: monster_lair entrance_site_8 (held 3.02 s at (653.23, 51.49, -140.17), 2.23 m short of point 3 of 3) and abandoned_mine entrance_site_12 (held 3.02 s at (852.92, 76.05, -356.44), 1.54 m short of point 2 of 5). living_valley.gd offers a mouth from SettlementEntrances.nearest and its `mouth["mouth"]`; that some entrances have no "mouth" in the plan may be the same thing (not traced).
 
