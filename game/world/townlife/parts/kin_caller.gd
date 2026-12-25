@@ -42,9 +42,12 @@ func player() -> Node3D:
 
 ## One frame. `want`: "come" (to the player), "spot" (to `spot`), "" (away).
 func step(dt: float, want: String, spot: Vector3) -> void:
+	var zzt := Time.get_ticks_usec()
 	var a := player()
+	zzt = LoadTrace.zz(zzt, "kin_caller.gd step:46")
 	if a == null:
 		return
+	zzt = LoadTrace.zz(zzt, "kin_caller.gd step:48")
 	if want == "":
 		if state != "" and state != "leaving":
 			state = "leaving"
@@ -54,8 +57,10 @@ func step(dt: float, want: String, spot: Vector3) -> void:
 	elif state == "leaving" or (want == "spot" and state == "here") or (want == "come" and state == "spot"):
 		state = "walking"
 		_path_t = 0.0
+	zzt = LoadTrace.zz(zzt, "kin_caller.gd step:57")
 	if state != "":
 		_walk(dt, a, want, spot)
+	zzt = LoadTrace.zz(zzt, "kin_caller.gd step:59")
 	_draw(dt, a)
 
 

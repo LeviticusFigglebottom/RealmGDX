@@ -77,14 +77,21 @@ func _design() -> RegionDesign:
 
 ## Places the lairs near a player and lets the far ones go. `points`: one position a player.
 func tick(dt: float, points: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not enabled():
 		return
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:82")
 	_wait -= dt
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:83")
 	if _wait > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:85")
 	_wait = 0.5
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:86")
 	var cell := float(_doc["cell_m"])
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:87")
 	var reach := float(_doc["stream_m"])
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:88")
 	for id: int in lairs.keys():
 		var b := lairs[id] as WildBestiary
 		var near := INF
@@ -94,8 +101,11 @@ func tick(dt: float, points: Array) -> void:
 			cleared[id] = true
 		if near > reach + 40.0 or (b.night_only and not is_night() and near > 45.0):
 			_drop(id)
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:97")
 	var built := 0
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:98")
 	var r := int(ceil(reach / cell))
+	zzt = LoadTrace.zz(zzt, "wild_monsters.gd tick:99")
 	for p: Vector3 in points:
 		if not p.is_finite():
 			continue

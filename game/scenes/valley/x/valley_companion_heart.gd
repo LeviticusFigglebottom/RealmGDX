@@ -519,16 +519,23 @@ func _quiet(lv: Node, slot: int) -> bool:
 
 
 func tick(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var zzt := Time.get_ticks_usec()
 	var day := ValleyFriends._day(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:523")
 	var minute := FlagonDoor.valley_minute_of_day(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:524")
 	for cid: String in cp.heart(slot).get("met", {}):
 		var r: Dictionary = cp.heart(slot)["met"][cid]
 		if not bool(r["told"]) and not met(cp, slot, cid).is_empty():
 			r["told"] = true
 			_note(lv, slot, ValleyFriends.word("grudge", "told_note", {"name": String(r["name"])}))
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:529")
 	if cp.get_party(slot).is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:531")
 	_mind_wish(lv, cp, slot, day)
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:532")
 	if wish(cp, slot).is_empty():
 		_maybe_ask(lv, cp, slot, day, minute)
+	zzt = LoadTrace.zz(zzt, "valley_companion_heart.gd tick:534")
 	_mind_grudges(lv, cp, slot, day, minute)

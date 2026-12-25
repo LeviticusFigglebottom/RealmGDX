@@ -666,14 +666,21 @@ func disembark(slot: int) -> Dictionary:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null or dt <= 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:671")
 	var rb := rowboats()
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:672")
 	if rb == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:674")
 	var wq := Callable(world, &"query_water_y")
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:675")
 	var turn_k := rf("row", "oar_turn", 0.9)
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:676")
 	var back := rf("row", "back_oar", -0.6)
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:677")
 	for bid: int in rb.boat_ids():
 		var st := rb.state_of_boat(bid)
 		if bool(st["sunk"]) and int(st["rower_slot"]) < 0 and (st["passenger_slots"] as Array).is_empty() and not _carriers.has(bid):
@@ -694,13 +701,16 @@ func _physics_process(dt: float) -> void:
 		var c := _carrier(bid)
 		c.global_transform = Transform3D(Basis(Vector3.UP, float(ns["yaw"])), np)
 	# Anyone the sim put out of a boat (swamped) is set loose here.
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:697")
 	for slot_v: Variant in aboard.keys():
 		var slot := int(slot_v)
 		if rb.boat_of_slot(slot) != int(aboard[slot]):
 			_release_rider(slot)
 			aboard.erase(slot)
 			_toast(prompt("sunk"))
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:703")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_water.gd _physics_process:704")
 	if _accum >= TICK_S:
 		var step := _accum
 		_accum = 0.0
@@ -709,6 +719,7 @@ func _physics_process(dt: float) -> void:
 
 ## The words follow the body every frame, after it has moved (ValleyKeyGate.put_words).
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world != null and rowboats() != null:
 		_sync_prompt()
 
@@ -800,9 +811,12 @@ func _warn(slot: int, kind: String, text: String) -> void:
 ## What the interact key reaches for `slot`: {"kind": "land" | "board" (with "boat") | "post", "distance_m"}, {}.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var t := _own_interact_target(slot)
+	zzt = LoadTrace.zz(zzt, "valley_water.gd interact_target:804")
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "boats"):
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_water.gd interact_target:806")
 	return t
 
 

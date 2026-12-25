@@ -44,11 +44,15 @@ static func _ready_again(enc: ValleyCombatEncounters, f: Dictionary, what: Strin
 
 ## Counted each tick by ValleyCombatEncounters._tick_humanoid_fighter. True while he cannot see to strike.
 static func tick(f: Dictionary, dt: float) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if float(f.get("pin_t", 0.0)) > 0.0:
 		f["pin_t"] = float(f["pin_t"]) - dt
+	zzt = LoadTrace.zz(zzt, "sk_foe_acts.gd tick:49")
 	if float(f.get("blind_t", 0.0)) <= 0.0:
 		return false
+	zzt = LoadTrace.zz(zzt, "sk_foe_acts.gd tick:51")
 	f["blind_t"] = float(f["blind_t"]) - dt
+	zzt = LoadTrace.zz(zzt, "sk_foe_acts.gd tick:52")
 	return true
 
 

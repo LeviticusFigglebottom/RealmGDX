@@ -244,6 +244,7 @@ func has_piece(slot_key: String) -> bool:
 # ------------------------------------------------------------------ the frame
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world != null and host != null:
 		_sync(dt)
 
@@ -717,7 +718,9 @@ func _children(g: Dictionary, st: Dictionary, seen: bool) -> void:
 
 class Keys extends RefCounted:
 	func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+		var zzt := Time.get_ticks_usec()
 		var n := ValleyHouseInside.find(lv)
+		zzt = LoadTrace.zz(zzt, "valley_house_inside.gd interact_candidates:721")
 		return n.candidates(pos) if n != null else []
 
 	func interact_prompt(lv: Node, t: Dictionary) -> String:

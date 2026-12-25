@@ -176,8 +176,10 @@ func _hands_free() -> bool:
 
 
 func _physics_process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if held == &"":
 		return
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:181")
 	if not _awake():
 		if _actor() == null or not _hands_free() or _actor().is_riding() or _actor().is_swimming or ValleyWorld.in_dungeon(_actor().global_position):
 			hold(&"")
@@ -185,23 +187,32 @@ func _physics_process(_dt: float) -> void:
 			target = {}
 			_show_hint()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:188")
 	if not has(held):
 		hold(&"")
 		return
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:191")
 	_look()
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:192")
 	_show_hint()
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:193")
 	var f := _actor().fsm
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:194")
 	if f == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:196")
 	if f.is_attack() and f.swing_id != _marked:
 		_marked = f.swing_id
 		_mark = _seen
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:199")
 	_seen = target
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:200")
 	if f.is_attack() and f.is_active() and f.swing_id != _swing:
 		_swing = f.swing_id
 		if not _mark.is_empty() and earth.solid(_mark["cell"]):
 			target = _mark
 		stroke(f.heavy)
+	zzt = LoadTrace.zz(zzt, "valley_earth_hand.gd _physics_process:205")
 	if Input.is_action_just_pressed(&"block"):
 		put_back()
 

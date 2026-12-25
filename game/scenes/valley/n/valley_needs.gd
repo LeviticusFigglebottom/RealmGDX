@@ -316,11 +316,15 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the clock
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_meal_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:320")
 	if _meal_accum >= SAMPLE_S:
 		_meal_accum = 0.0
 		_run_meals(_slot())
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:323")
 	_cold_words(_slot())
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:324")
 	if not active():
 		_accum += dt
 		if _accum >= SAMPLE_S:                  # full needs off: the cold (lane N), a shrine's blessing (cloud CT) and a meal (_run_meals) move the hero's wind
@@ -329,20 +333,32 @@ func _process(dt: float) -> void:
 			if hero != null:
 				_apply_effects(_slot(), hero)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:332")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:333")
 	var a := _actor(slot)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:334")
 	if a == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:336")
 	_sample_exertion(slot, a, dt)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:337")
 	if _pending_min > 0:
 		drain_to_now(slot, false)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:339")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:340")
 	if _accum < SAMPLE_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:342")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:343")
 	_watch_outbreak(slot, a)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:344")
 	_apply_effects(slot, a)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:345")
 	_sync_readout(slot)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd _process:346")
 	_sync_prompt()
 
 
@@ -594,12 +610,18 @@ var _cold_said: Dictionary = {}      # slot -> 0 warm | 1 chilled | 2 frozen: wh
 
 ## LivingValley's per-frame wet and cold: the body's own pace, and the warmth of moving.
 static func body_env(valley: Node, slot: int, env: Dictionary) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	env["body_tau_s"] = BODY_TAU_S
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd body_env:598")
 	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd body_env:599")
 	var a: RigActor = (n as ValleyNeeds)._actor(slot) if n is ValleyNeeds else null
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd body_env:600")
 	var e := (n as ValleyNeeds).exertion_now(slot, a) if a != null else 0.7
 	# On top of what he wears (cloud WE) and a hot meal (cloud W); a caller who names neither has a man in plain clothes.
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd body_env:602")
 	env["insulation"] = float(env.get("insulation", STILL_INSULATION)) + (WORK_INSULATION if e >= 2.0 else (WALK_INSULATION if e >= 1.0 else STILL_INSULATION)) - STILL_INSULATION
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd body_env:603")
 	return env
 
 
@@ -858,15 +880,21 @@ static var planted_wading_wins := false
 ## write the HUD prompt themselves with their own chooser, so the HUD could say "Talk to Pip Marsh" while E opened the
 ## healer's card. Now one pick decides the words and the act, as for lane N's land places.
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:862")
 	if host == null or not healer_open() or bool(host.get("_in_dungeon")):
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:864")
 	var full := active()
 	# Lane N (QA audit 2, PLAY_1 B8): the hurt (or the fevered) come to the healer, and her offer comes before her
 	# talk where both are in reach: her door's point and Edyth herself say "the healer: dress your wounds" (ref
 	# healer_hurt) and win the pick by HEALER_BIAS_DEG.
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:868")
 	var ref_h := "healer_hurt" if wants_healer(_slot()) else "healer"
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:869")
 	var bias := HEALER_BIAS_DEG if ref_h == "healer_hurt" else 0.0
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:870")
 	for id: String in _points.keys():
 		var pt: Dictionary = _points[id]
 		if not full and String(pt["kind"]) != "healer":
@@ -881,21 +909,29 @@ func interact_candidates(pos: Vector3) -> Array:
 			c["ref"] = ref_h
 			c["bias_deg"] = bias
 		out.append(c)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:884")
 	var res := _residents()
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:885")
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:886")
 	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
 		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
 			"bias_deg": bias})
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:890")
 	if not full:
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:892")
 	for w: Vector3 in _country_wells():
 		if Vector2(w.x - pos.x, w.z - pos.z).length() <= REACH_M + 0.5:
 			out.append({"id": "needs:town_well", "kind": "needs", "ref": "well", "pos": Vector3(w.x, pos.y, w.z), "reach": REACH_M + 0.5, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:895")
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:896")
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
 		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
 			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_candidates:899")
 	return out
 
 
@@ -911,13 +947,19 @@ func _country_wells() -> Array:
 ## What the interact key reaches from where `slot` stands, when the valley's pick is one of ours:
 ## {"id", "kind" (well, river, hatch, healer), "pos", ...} or {}.
 func interact_target(slot: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if host == null or slot != _slot() or not active() or not host.has_method(&"interact_target"):
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_target:916")
 	var t := ValleyKeyGate.valley_pick(host)      # the frame's one pick, shared (asking anew costs the whole list again)
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_target:917")
 	if String(t.get("kind", "")) != "needs":
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_target:919")
 	var out := t.duplicate()
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_target:920")
 	out["kind"] = String(t.get("ref", ""))
+	zzt = LoadTrace.zz(zzt, "valley_needs.gd interact_target:921")
 	return out
 
 

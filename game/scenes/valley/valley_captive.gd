@@ -152,8 +152,10 @@ static func slip_chance(st: Dictionary) -> float:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	if not holds(lv):
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd interact_candidates:157")
 	return [{"id": "captive:post", "pos": Vector3(pos.x, pos.y, pos.z), "reach": REACH_M, "fixed": true}]
 
 
@@ -332,17 +334,25 @@ func _say(lv: Node, key: String, args: Dictionary) -> void:
 # ------------------------------------------------------------------ every frame
 
 func on_valley_tick(lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var held := holds(lv)
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:336")
 	lv.call(&"set_hands_stowed", &"captive", held)
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:337")
 	if not held or _waiting(lv) or ValleyPassage.is_running(lv):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:339")
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:340")
 	if a == null or a.is_down():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:342")
 	if _flat(a.global_position, post(lv)) > HOLD_R:
 		_to_post(lv)
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:344")
 	if _hold_over(lv):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_captive.gd on_valley_tick:346")
 	if not _shown and not bool(lv.call(&"_is_any_modal_open")):
 		_shown = true
 		open_card(lv)

@@ -332,20 +332,26 @@ func tell_ore(slot: int) -> String:
 
 ## Down where he cannot climb out by himself: hands and feet will do it (interact). And the stone of a seam, to look at.
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	if world == null:
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd interact_candidates:337")
 	if world.natural_y_at(pos.x, pos.z) - pos.y < 1.0 or not dug_at(pos):
 		var sm := seam_at(pos)
 		if sm.is_empty() or hands.values().any(ValleyEarthHand.busy_hand):      # with a tool in hand its own line says what lies there
 			return []
 		return [{"id": "earth:seam", "kind": "earth_out", "seam": (sm["lode"] as EarthLode).id, "pos": sm["at"], "reach": 2.2, "fixed": true, "bias_deg": -InteractPick.PRIORITY_DEG}]
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd interact_candidates:342")
 	var key := [EarthLedger.cell_of(pos), ledger.count]      # asked every frame, and a search: again only when he or the ground has moved
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd interact_candidates:343")
 	if key != _way_key:
 		_way_key = key
 		_way = way_out(pos)
 		if _way == pos:
 			_way = Vector3.INF
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd interact_candidates:348")
 	var out := _way if _way != Vector3.INF else pos
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd interact_candidates:349")
 	return [] if out == pos else [{"id": "earth:out", "kind": "earth_out", "to": out, "pos": pos, "reach": INF, "fixed": true, "bias_deg": -20.0}]     # a cellar's own card goes first
 
 
@@ -701,17 +707,23 @@ func warm(c: Vector3i) -> void:
 # ------------------------------------------------------------------ the work behind it
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null or not is_instance_valid(world):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd _process:706")
 	_tell_walkers(LIPS_US)
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd _process:707")
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
 		_wait()
 		_swap()
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd _process:712")
 	if _run_steps(STEP_BUDGET_US):
 		return                              # the rest of it next frame; nothing new is begun before
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd _process:714")
 	_look_for_new_ground()
+	zzt = LoadTrace.zz(zzt, "valley_earth.gd _process:715")
 	_start()
 
 

@@ -633,20 +633,27 @@ func _exit_tree() -> void:
 ## Advances bursts and flashes and rebuilds both MultiMeshes. Telegraphs not refreshed since the last step
 ## are dropped, so an enemy that stops winding up loses its tell at once.
 func step(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_clock += dt
 	# Flashes
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:638")
 	var kept_f: Array[Dictionary] = []
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:639")
 	for f: Dictionary in _flashes:
 		f["t"] = float(f["t"]) - dt
 		if float(f["t"]) <= 0.0:
 			_end_flash(f)
 		else:
 			kept_f.append(f)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:645")
 	_flashes = kept_f
 
 	# Burst cubes
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:648")
 	var mm := _burst_mmi.multimesh
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:649")
 	var kept: Array[Dictionary] = []
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:650")
 	for c: Dictionary in _cubes:
 		c["life"] = float(c["life"]) - dt
 		if float(c["life"]) <= 0.0:
@@ -659,14 +666,21 @@ func step(dt: float) -> void:
 			c["vel"] = vel
 		c["pos"] = (c["pos"] as Vector3) + vel * dt
 		kept.append(c)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:662")
 	_cubes = kept
 	# A cube closer to the eye than NEAR_CULL_M is not drawn: in first person a hit on the player throws its
 	# cubes from his own chest, and a 9 cm cube 20 cm from the lens fills a tenth of the screen.
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:665")
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:666")
 	_drawn_kind.resize(0)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:667")
 	_drawn_pos.resize(0)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:668")
 	_drawn_scale.resize(0)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:669")
 	_drawn_col.resize(0)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:670")
 	for i in _cubes.size():
 		var c: Dictionary = _cubes[i]
 		if cam != null and cam.global_position.distance_to(c["pos"] as Vector3) < NEAR_CULL_M:
@@ -710,14 +724,21 @@ func step(dt: float) -> void:
 			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:713")
 	mm.visible_instance_count = _cubes.size()
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:714")
 	_burst_mmi.visible = not _cubes.is_empty()
 
 	# Telegraphs
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:717")
 	var tm := _tele_mmi.multimesh
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:718")
 	var tele_cam := cam
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:719")
 	var n := 0
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:720")
 	var stale: Array = []
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:721")
 	for id: Variant in _telegraphs.keys():
 		var t: Dictionary = _telegraphs[id]
 		if not bool(t["seen"]):
@@ -770,10 +791,14 @@ func step(dt: float) -> void:
 		var gs := marker_scale(g)
 		n = _bar(tm, n, facing, g, PI * 0.5, (5.0 if strike else 2.0) * gs, gs, col, gs)
 		n = _bar(tm, n, facing, g, 0.0, (3.0 if strike else 1.0) * gs, gs, col, gs)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:773")
 	for id: Variant in stale:
 		_telegraphs.erase(id)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:775")
 	n = _draw_openings(tm, n)
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:776")
 	tm.visible_instance_count = n
+	zzt = LoadTrace.zz(zzt, "combat_feedback_vfx.gd step:777")
 	_tele_mmi.visible = n > 0
 
 

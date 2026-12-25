@@ -66,11 +66,16 @@ func _build() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _mm == null:
 		return
+	zzt = LoadTrace.zz(zzt, "we_land_cap.gd _process:71")
 	shown = move_toward(shown, 0.0 if state == "" else 1.0, dt / FADE_S)
+	zzt = LoadTrace.zz(zzt, "we_land_cap.gd _process:72")
 	_mm.visible = shown > 0.0
+	zzt = LoadTrace.zz(zzt, "we_land_cap.gd _process:73")
 	var a := shown * float((LOOK.get(state, LOOK["rain"]) as Array)[3]) if state != "" else minf(_tint.a, shown)
+	zzt = LoadTrace.zz(zzt, "we_land_cap.gd _process:74")
 	if a != _tint.a:
 		_tint.a = a
 		_mat.set_shader_parameter(&"tint", _tint)

@@ -179,21 +179,31 @@ static func place_words(lv: Node) -> String:
 # ------------------------------------------------------------------ the day
 
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if lv == null or lv.get(&"session") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:184")
 	_t -= dt
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:185")
 	if _t > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:187")
 	_t = 0.25
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:188")
 	var rec := record(lv)
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:189")
 	if rec.is_empty():
 		_begin(lv)
 		return
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:192")
 	if TownLife.hour_of(lv) >= DAWN_H:
 		settle(tl, lv, rec, TownLife.today(lv))
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:194")
 	var st := step_of(rec)
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:195")
 	if st.is_empty() or String(st["how"]) != "pass" or not _afoot(lv, rec):
 		return
+	zzt = LoadTrace.zz(zzt, "town_duty.gd tick:197")
 	if _near(lv, st, float(doc().get("pass_reach_m", 6.0))):
 		_step_done(lv, rec, st)
 

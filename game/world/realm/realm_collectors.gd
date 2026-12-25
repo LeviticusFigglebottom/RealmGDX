@@ -175,18 +175,29 @@ func _law(tag: String) -> Dictionary:
 
 ## Journey start (ValleyClockHooks.mount) or a test: the first collector is due the next morning; the toll is told.
 func update(journey_start: bool = false) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var now := _now()
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:179")
 	if now < 0:
 		return {"ok": false}
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:181")
 	_check_rewind(now)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:182")
 	_ms_bump.clear()
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:183")
 	if anchor_day < 0:
 		anchor_day = now / TICKS_PER_DAY + 1
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:185")
 	var out := {"ok": true, "toll": 0}
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:186")
 	out.toll = _tell_toll(now, journey_start)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:187")
 	_schedule(now / TICKS_PER_DAY)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:188")
 	var st := step(now)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:189")
 	out.merge(st)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd update:190")
 	return out
 
 
@@ -231,10 +242,14 @@ func on_day() -> Dictionary:
 
 ## The hour: the visit opens (the collector is on the road) and closes (unpaid dues become arrears); refugees leave.
 func step(now: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	last_tick = now
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:235")
 	if _book() != null:
 		_book().check(now)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:237")
 	var out := {"opened": false, "closed": false, "refugees_left": 0}
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:238")
 	if not visit.is_empty():
 		if not bool(visit.get("open", false)) and not bool(visit.get("closed", false)) and now >= int(visit.arrive_tick):
 			_open_visit(now)
@@ -242,16 +257,23 @@ func step(now: int) -> Dictionary:
 		if bool(visit.get("open", false)) and now >= int(visit.leave_tick):
 			_close_visit(now)
 			out.closed = true
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:245")
 	var gone := 0
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:246")
 	for g: Dictionary in refugees:
 		if not bool(g.get("left", false)) and now >= int(g.leave_tick):
 			g["left"] = true
 			gone += 1
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:250")
 	if gone > 0:
 		apply_market()
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:252")
 	refugees = refugees.filter(func(g: Dictionary) -> bool: return now < int(g.leave_tick) + OUT_MINUTES)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:253")
 	out.refugees_left = gone
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:254")
 	_poll(now)
+	zzt = LoadTrace.zz(zzt, "realm_collectors.gd step:255")
 	return out
 
 

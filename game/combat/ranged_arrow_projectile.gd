@@ -240,9 +240,12 @@ static func solve_launch(from: Vector3, to: Vector3, speed: float, p_gravity: fl
 
 
 func _physics_process(delta: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var space: PhysicsDirectSpaceState3D = null
+	zzt = LoadTrace.zz(zzt, "ranged_arrow_projectile.gd _physics_process:244")
 	if is_inside_tree() and get_world_3d() != null:
 		space = get_world_3d().direct_space_state
+	zzt = LoadTrace.zz(zzt, "ranged_arrow_projectile.gd _physics_process:246")
 	step_ballistic(delta, space)
 
 

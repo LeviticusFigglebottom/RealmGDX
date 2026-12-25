@@ -508,18 +508,28 @@ func _try_remark(slot: int) -> void:
 # ------------------------------------------------------------------ the tick
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null or host == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:513")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:514")
 	for k: Variant in _cool.keys():
 		_cool[k] = maxf(0.0, float(_cool[k]) - dt)
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:516")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:517")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:519")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:520")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:521")
 	resident_home_lot(slot)
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:522")
 	_check_move_in(slot)
+	zzt = LoadTrace.zz(zzt, "valley_weave.gd _physics_process:523")
 	_try_remark(slot)
 
 

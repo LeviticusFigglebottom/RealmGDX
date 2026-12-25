@@ -116,14 +116,21 @@ static func _torch() -> MeshInstance3D:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if lit == 0:
 		return
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:121")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:122")
 	if _acc < 0.5:
 		return
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:124")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:125")
 	var g := PlayerGear.of(host.get(&"session") as Object, int(host.get(&"local_slot")))
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:126")
 	var it := g.item(lit) if g != null else null
+	zzt = LoadTrace.zz(zzt, "we_hand_light.gd _process:127")
 	if it == null or g.ledger.is_away(g.slot, lit):
 		put_out()                                # sold, given or taken: it is not his any more
 	elif _open_flame(it) and _raining():

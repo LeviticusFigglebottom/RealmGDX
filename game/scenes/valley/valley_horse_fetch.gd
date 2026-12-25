@@ -162,11 +162,16 @@ static func pay(vm: ValleyMounts, slot: int) -> Dictionary:
 
 ## A lad on his way for the slot's `hid` comes back with her when his time is up, or turns round when she is no longer lost.
 static func tick(vm: ValleyMounts, slot: int, hid: String, hb: HorseBody) -> void:
+	var zzt := Time.get_ticks_usec()
 	var rec := vm.keep_of(slot, hid)
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:166")
 	if not rec.has("fetch"):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:168")
 	var f: Dictionary = rec["fetch"]
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:169")
 	var nm := {"name": String(MountData.horse(hid).get("name", hid)), "at": String(f["at"]), "price": VoiceWords.money(int(f["cp"]))}
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:170")
 	if hb.mode == &"stabled" or String(vm.riding.get(slot, "")) == hid or not _his(vm, slot, hid):
 		rec.erase("fetch")
 		if int(f["paid"]) == 1:
@@ -177,17 +182,24 @@ static func tick(vm: ValleyMounts, slot: int, hid: String, hb: HorseBody) -> voi
 			rec.erase("fee")
 		vm._keep_tell(slot, hid, word("turned_back" if int(f["paid"]) == 1 else "turned_back_owe", nm))
 		return
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:180")
 	if _now(vm) < int(f["due"]):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:182")
 	var a := vm._actor(slot)
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:183")
 	if a != null and _flat(a.global_position, hb.global_position) < num("not_before_him_m"):
 		return                                              # not from before his eyes: the lad is there when he has gone
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:185")
 	rec.erase("fetch")
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:186")
 	hb.comes = null
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:187")
 	if (f["to"] as Array).is_empty():
 		vm.stall_again(slot, hid)
 	else:
 		_stand_by(vm, hb, Vector3(float(f["to"][0]), float(f["to"][1]), float(f["to"][2])) / 100.0)
+	zzt = LoadTrace.zz(zzt, "valley_horse_fetch.gd tick:191")
 	vm._keep_tell(slot, hid, word("brought", nm))
 
 

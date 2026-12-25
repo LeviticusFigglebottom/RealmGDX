@@ -385,32 +385,51 @@ func _sound_bank() -> SoundBank:
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:390")
 	if _perf.is_empty():
 		perf_reset()
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:392")
 	var t0 := _now_us()
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:393")
 	var tp := t0
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:394")
 	var parts := {}
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:395")
 	script_ticks += 1
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:396")
 	if not _sound_bound and script_ticks % 30 == 1:
 		_bind_sound_clock(true)        # the HUD builds its soundscape lazily
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:398")
 	if rigs != null:
 		rigs.begin_frame()
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:400")
 	clock.advance(dt)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:401")
 	gate.tick(dt)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:402")
 	if nav != null and WalkRound.sync(nav):
 		_nav_warm = false
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:404")
 	if nav != null and not _nav_warm:
 		_nav_warm = not nav.warm(NAV_WARM_US)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:406")
 	if in_dungeon:
 		return
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:408")
 	if weather_life != null:
 		weather_life.tick(dt)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:410")
 	var actors := _players()
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:411")
 	var pts: Array = []
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:412")
 	var threats: Array = []
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:413")
 	var sitters: Array = []
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:414")
 	for a_v: Variant in actors:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
@@ -421,27 +440,41 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
 	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
 	# encounter; this is the fallback for a caller that hands it none.
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:424")
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:426")
 	var tr := tp                       # "residents" is the sum of the four below it
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:427")
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:431")
 	tr = _part(parts, "residents.valley", tr)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:432")
 	if settlements != null:
 		settlements.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:434")
 	tr = _part(parts, "residents.settlements", tr)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:435")
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:437")
 	tr = _part(parts, "residents.roadside", tr)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:438")
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:440")
 	_part(parts, "residents.places", tr)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:441")
 	tp = _part(parts, "residents", tp)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:442")
 	if traffic != null:
 		traffic.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:444")
 	tp = _part(parts, "traffic", tp)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:445")
 	if wildlife != null:
 		var fighting := combat != null and is_instance_valid(combat) and combat.has_method(&"is_player_in_combat") \
 			and bool(combat.call(&"is_player_in_combat"))
@@ -455,31 +488,42 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:458")
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
 		wild.tick(dt, pts)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:461")
 	if yard != null:
 		yard.tick(dt, threats)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:463")
 	if settlement_animals != null:
 		settlement_animals.tick(dt, threats)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:465")
 	if region_fauna != null:
 		region_fauna.tick(dt, threats)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:467")
 	tp = _part(parts, "wildlife", tp)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:468")
 	if voices != null:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
 				break
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:474")
 	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:476")
 	var listener := _listener()
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:477")
 	if not listener.is_empty():
 		if residents != null:
 			residents.tick_barks(dt, listener["pos"] as Vector3, listener["fwd"] as Vector3)
 		if traffic != null:
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:482")
 	tp = _part(parts, "barks", tp)
+	zzt = LoadTrace.zz(zzt, "ai_director.gd tick:483")
 	_perf_record(parts, tp - t0)
 
 

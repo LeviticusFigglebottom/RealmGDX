@@ -157,20 +157,32 @@ func _seen_by_watch(lv: Node, within: float) -> Dictionary:
 # ------------------------------------------------------------------ every frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session(lv)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:161")
 	if s == null or ValleyNight.store_of(s) == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:163")
 	var st := ValleyNight.state(s)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:164")
 	if not is_same(st, _st):
 		_loaded(lv, st)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:166")
 	_tick_watch(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:167")
 	_tick_affair(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:168")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:169")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:171")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:172")
 	_tick_curfew(lv)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:173")
 	_tick_bench(lv)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd on_valley_tick:174")
 	if mode == "" and _abroad(lv) and not bool(lv.call(&"_is_any_modal_open")):
 		_look_out(lv)
 
@@ -740,21 +752,28 @@ func _forget(lv: Node) -> void:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:744")
 	if _session(lv) == null or mode != "":
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:746")
 	var af := affair(lv)
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:747")
 	if af.is_empty():
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:749")
 	if String(af["step"]) in ["work", "carry", "hide", "flee"]:
 		var a := _agent(lv, int(af["who"]))
 		if a != null and _held.has(int(af["who"])) and _flat(a.pos, pos) <= ValleyNight.num("affair", "reach_m", 3.0) + 1.0:
 			out.append({"id": "night:who", "pos": a.pos, "reach": ValleyNight.num("affair", "reach_m", 3.0), "fixed": false, "bias_deg": InteractPick.PRIORITY_DEG, "what": "p_" + String(af["kind"])})
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:753")
 	if bool(af["hidden"]) and String(knows(lv).get("how", "")) == "shown" and now(lv) < (int(af["night"]) + 1) * ValleyNight.DAY + ValleyNight.DAY / 2:
 		var sp := _spots(lv, af)
 		if not sp.is_empty() and _flat(sp["stash"], pos) <= STASH_REACH_M + 1.0:
 			out.append({"id": "night:stash", "pos": Vector3((sp["stash"] as Vector3).x, pos.y, (sp["stash"] as Vector3).z), "reach": STASH_REACH_M, "fixed": true,
 				"bias_deg": InteractPick.PRIORITY_DEG, "what": "p_stash_" + String(af["kind"])})
+	zzt = LoadTrace.zz(zzt, "valley_night_life.gd interact_candidates:758")
 	return out
 
 

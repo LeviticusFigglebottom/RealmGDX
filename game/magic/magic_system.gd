@@ -167,26 +167,36 @@ func _aim(actor_id: int, args: Dictionary, origin: Vector3) -> Vector3:
 # ------------------------------------------------------------------ per tick
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_time += dt
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:171")
 	_window.t = float(_window.t) + dt
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:172")
 	if float(_window.t) >= 1.0:
 		_window = {t = 0.0, cells = 0, discharges = 0, ignitions = 0}
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:174")
 	for id: int in will:
 		var w: Dictionary = will[id]
 		if _time - float(w.last_cast) >= 3.0 and float(w.cur) < float(w.max):
 			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:178")
 	var still: Array[Dictionary] = []
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:179")
 	for c in casts:
 		c.t = float(c.t) - dt
 		if float(c.t) <= 0.0:
 			_release(c)
 		else:
 			still.append(c)
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:185")
 	casts = still
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:186")
 	var flying: Array[Dictionary] = []
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:187")
 	for b in bolts:
 		if not _fly(b, dt):
 			flying.append(b)
+	zzt = LoadTrace.zz(zzt, "magic_system.gd tick:190")
 	bolts = flying
 
 

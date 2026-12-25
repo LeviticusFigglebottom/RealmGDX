@@ -206,14 +206,21 @@ func _at_den(vm: ValleyMounts, slot: int, t: Dictionary) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var vm := mounts(lv)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:210")
 	var b := book(lv)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:211")
 	if vm == null or b == null or vm.terrain == null or AwayTown.is_away(lv):      # the home town's horses stand there, not on another town's ground
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:213")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:214")
 	if vm.is_mounted(slot):
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:216")
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:217")
 	for hid: String in vm.rails:
 		var o := b.other(slot, hid)
 		if owner_name(lv, hid) == "" or _his_own(vm, slot, hid) or AwayTown.is_away(lv):
@@ -228,7 +235,9 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			var rail: Vector3 = vm.rails[hid]["pos"]
 			if _flat(rail, pos) <= NEAR_M and _flat(vm.body(slot, hid).global_position, rail) <= HorseStock.rule("taking", "rail_m", 9.0):
 				out.append({"id": "horses:rail:" + hid, "pos": Vector3(rail.x, pos.y, rail.z), "reach": 2.2, "fixed": true, "what": "tie_back", "horse": hid})
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:231")
 	var t := b.theft(slot)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:232")
 	if not t.is_empty() and not bool(t["found"]):
 		var hid2 := String(t["horse"])
 		var at: Array = t["at"]
@@ -239,6 +248,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var dp := Vector3(float(den[0]), pos.y, float(den[1]))
 		if _fight == "" and _flat(dp, pos) <= NEAR_M:
 			out.append({"id": "horses:den", "pos": dp, "reach": HorseStock.rule("stolen", "den_reach_m", 3.2), "fixed": true, "what": "den", "horse": hid2})
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd interact_candidates:242")
 	return out
 
 
@@ -720,18 +730,29 @@ func buy(lv: Node, slot: int, hid: String) -> Dictionary:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:724")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:726")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:727")
 	var vm := mounts(lv)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:728")
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:729")
 	if vm == null or vm.terrain == null or a == null or not is_instance_valid(a) or book(lv) == null or bool(lv.get(&"_in_dungeon")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:731")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:732")
 	_with_their_owners(lv, vm, slot)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:733")
 	_tick_others(lv, vm, slot, a)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:734")
 	_tick_own(lv, vm, slot, a)
+	zzt = LoadTrace.zz(zzt, "valley_horse_dealings.gd on_valley_tick:735")
 	_tick_den(lv, vm, slot, a)
 
 

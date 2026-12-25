@@ -1399,15 +1399,19 @@ func _player_atlas_grid_coords() -> Vector2i:
 
 
 func _build_valley_music_context() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var in_combat := player_actor != null and is_instance_valid(player_actor) \
 		and player_actor.fsm != null and player_actor.fsm.is_attack()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1404")
 	var in_settlement := false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1405")
 	if not _in_dungeon:
 		if player_actor != null and is_instance_valid(player_actor) and world != null and world.anchors.has("green_centre"):
 			var centre_w := world.world_pos(Vector3(world.anchors.green_centre))
 			in_settlement = Vector2(player_actor.global_position.x - centre_w.x, player_actor.global_position.z - centre_w.z).length() <= 55.0
 		else:
 			in_settlement = true
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _build_valley_music_context:1411")
 	return {
 		"in_combat": in_combat,
 		"threat": 0.85 if in_combat else (0.45 if _in_dungeon else 0.05),
@@ -2188,14 +2192,20 @@ func _bind_lock_on_and_aim_hud() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not _ready_done or session == null or world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2193")
 	_unsaved_s += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2194")
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2197")
 	_dungeon_ahead_tick(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2198")
 	_sync_form_vfx(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2199")
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -2228,34 +2238,49 @@ func _process(dt: float) -> void:
 					near_h,
 					true
 				)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2231")
 	world.pump_streamer(1, 2000)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2232")
 	_look_t += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2233")
 	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
 		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
 		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
 			apply_live_weather_to_scene()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2237")
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2240")
 	_tick_live_combat(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2241")
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2242")
 	if ThemeTown.runs("siege"):
 		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2244")
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	else:
 		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2249")
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2251")
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2253")
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2254")
 	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2255")
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2256")
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2259")
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		# A save falls neither in a defeat nor in its wake: it waits out the grace (ValleyPassage).
 		var combat_busy := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (player_actor != null and is_instance_valid(player_actor) \
@@ -2271,7 +2296,9 @@ func _process(dt: float) -> void:
 				"background": autosave_behind_play,
 			})
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2274")
 	_hud_accum += dt
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _process:2275")
 	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
 		_refresh_hud_if_dirty()
@@ -3496,19 +3523,27 @@ func interact_forward() -> Vector3:
 ## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
 ## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
 func interact_candidates() -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3500")
 	if player_actor == null or world == null or _in_dungeon:
 		return out
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3502")
 	var pos := player_actor.global_position
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3503")
 	var fwd := interact_forward()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3504")
 	if ValleyLife.of(self).room_of(self, pos) != "":        # cloud CT: in a room under the town only what is in it answers
 		return ValleyLife.of(self).candidates(self, pos, fwd)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3506")
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
 			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
 				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3511")
 	var eco := ValleyEconomyBinding.of(self)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3512")
 	if eco != null and eco.session != null:
 		if eco.caravans != null:
 			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
@@ -3518,6 +3553,7 @@ func interact_candidates() -> Array:
 		for rh: Dictionary in eco.rehost_points(pos):
 			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),
 				"reach": ValleyEconomyBinding.REHOST_RADIUS_M, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3521")
 	if show_legacy_kiosk_props:
 		var finds := [
 			["station", activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}],
@@ -3531,54 +3567,80 @@ func interact_candidates() -> Array:
 				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
 				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3534")
 	var tsites := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites   # B5: the active theme's own places
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3535")
 	if tsites != null:
 		out.append_array(tsites.interact_candidates(pos))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3537")
 	var poi := PoiHooks.find(PoiHooks.design_of(self), pos)      # cloud L pois: a place's chest, clue or person (region on only)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3538")
 	if not poi.is_empty():
 		var hp: Vector2 = (poi["poi"] as Dictionary)["hook_pos"]
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3542")
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3544")
 	var door := FlagonDoor.of(self)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3545")
 	if door.on_step(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true,
 			"bias_deg": FlagonDoor.STEP_BIAS_DEG})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3549")
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3550")
 	if not mouth.is_empty():
 		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
 		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(SettlementEntrances.spot(mouth, pos), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3554")
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3555")
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3557")
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3558")
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3559")
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3560")
 	out.append_array(ValleyEarth.of(self).interact_candidates(pos))  # lane DG: out of a pit too deep to climb
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3561")
 	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3562")
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3563")
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3565")
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
 		if not sp.is_empty():
 			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
 				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3570")
 	out.append_array(ValleyLife.of(self).candidates(self, pos, fwd))  # B2 cloud X: life stations (valley_life.gd)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3571")
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3572")
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
 			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3575")
 	var crowd := SettlementTalk.crowd_of(self)      # B1: a region settlement's resident in front (region on only)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3576")
 	if crowd != null and not crowd.drawn_agents().is_empty():
 		var st := SettlementTalk.of(self).nearest(pos, fwd)
 		if not st.is_empty():
 			out.append({"id": "settlement_talk:" + String(st.key), "kind": "settlement_talk", "key": String(st.key),
 				"name": String(st.get("name", "")), "pos": st.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3581")
 	var deeds_v: Variant = session.get(&"deeds") if session != null else null
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3582")
 	if deeds_v != null:
 		var dp := _deeds_presenter()
 		out.append({"id": "deeds:board", "kind": "deeds_board", "pos": _flat_at(ValleyDeeds.NOTICE_BOARD_POS, pos),
@@ -3600,9 +3662,11 @@ func interact_candidates() -> Array:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3603")
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_candidates:3606")
 	return out
 
 
@@ -3623,10 +3687,14 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
 func interact_target() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var cands := interact_candidates()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3627")
 	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
 		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3629")
 	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd interact_target:3630")
 	return last_interact_target
 
 
@@ -3649,16 +3717,24 @@ func interact_prompt() -> String:
 ##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
 ##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
 func key_use() -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	if player_actor == null or world == null or _in_dungeon:
 		return {}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3654")
 	var t := interact_target()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3655")
 	var w := pick_words(t)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3656")
 	if w != "":
 		return {"words": w, "pick": t}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3658")
 	var pos := player_actor.global_position
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3659")
 	var act := legacy_key_action(pos)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3660")
 	if act != &"" and (ValleyKeyGate.fight_on(self) == &"" or act == &"barrow" and ValleyKeyGate.fight_on(self) != &"bout"):
 		return {"words": String(legacy_use(pos).get("words", "")), "act": act}
+	zzt = LoadTrace.zz(zzt, "living_valley.gd key_use:3662")
 	return {}
 
 
@@ -5558,53 +5634,79 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 
 
 func _tick_live_combat(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if player_actor == null or not is_instance_valid(player_actor) or weapon_loadout == null:
 		return
 
 	# Hit-stop freezes the fighters (ActionFSM.hitstop and the encounter tick below), never this function:
 	# the trail, the sparks, the telegraphs and the HUD keep running through it.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5566")
 	var frozen := _hitstop_t > 0.0
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5567")
 	if frozen:
 		_hitstop_t = maxf(0.0, _hitstop_t - dt)
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5570")
 	var fsm := player_actor.fsm
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5571")
 	var active_arch := _active_archetype()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5572")
 	var prof := _active_combat_profile()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5573")
 	var has_shield := bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5574")
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5576")
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
 		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5578")
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5581")
 	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5582")
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5584")
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5585")
 	player_actor.strike_host = _on_hero_strike
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5586")
 	player_actor.throw_judge = _throw_wanted
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5587")
 	player_actor.shot_way = _hero_shot_way
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5588")
 	if player_actor.anim != null and fsm != null:
 		player_actor.anim.casting = active_arch == "spell_staff" and fsm.is_attack() and not _staff_strikes(fsm)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5590")
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5592")
 	_was_blocking = is_blocking
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5594")
 	if player_actor.anim != null:
 		player_actor.anim.shield_raised = is_blocking and has_shield
 
 	# Bow draw, staff charge and melee swings follow the FSM.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5598")
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5599")
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5601")
 	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5602")
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5604")
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
 			hud.show_toast(ScreenWords.w("valley.living.you_are_still_winding_the"))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5608")
 	if fsm != null and not frozen:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
@@ -5645,17 +5747,21 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5648")
 	if active_arch == "recurve_bow" or Throwing.model(_equipped_world_weapon) != "":
 		shot_depth.watch(dt, _shot_marks)
 	else:
 		shot_depth.forget()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5652")
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5653")
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
 		player_ctrl.shot_flies = _active_projectiles.any(func(p: RangedArrowProjectile) -> bool:
 			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5659")
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		weapon_trail_vfx.step_trail(dt)
 		var sm := weapon_trail_vfx.get_sparks_multimesh()
@@ -5663,6 +5769,7 @@ func _tick_live_combat(dt: float) -> void:
 			sm.visible = weapon_trail_vfx.get_active_spark_count() > 0
 
 	# Prune expired player projectiles cleanly
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5666")
 	if not _active_projectiles.is_empty():
 		var live_p: Array[RangedArrowProjectile] = []
 		for p: RangedArrowProjectile in _active_projectiles:
@@ -5672,6 +5779,7 @@ func _tick_live_combat(dt: float) -> void:
 
 	# Downed: 0 HP puts the hero on the ground; after 2.5 s he wakes to what the journey's defeat rules drew
 	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5675")
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if not _bout_lost:
@@ -5689,12 +5797,15 @@ func _tick_live_combat(dt: float) -> void:
 				_hud_last_sig = ""
 			else:
 				_wake_from_defeat()   # _rise_from_defeat ends the down and sets the grace (DEFEAT_WAKE_GRACE_S), clear of the foes
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5692")
 	if on_the_road:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5694")
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
 
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _tick_live_combat:5698")
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
 		if not frozen:
 			# The enemies fight the hero's own body: their swings are swept against his hurtboxes and land through
@@ -6059,14 +6170,20 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 
 
 func _sync_district_banner(force: bool = false) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6064")
 	var dist_name := dungeon_place_name() if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6065")
 	if AwayTown.is_away(session):   # cloud Y: the same ground, another town's name on it
 		dist_name = dist_name.replace(ValleyMap.HOME_NAME, session.settlement_name())
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6067")
 	if not force and dist_name == _last_district_name:
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6069")
 	_last_district_name = dist_name
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _sync_district_banner:6070")
 	return hud.notify_district_change(dist_name, session.chronicle if session != null else null, _in_dungeon)
 
 
@@ -6098,14 +6215,20 @@ func _compute_hud_dirty_signature() -> String:
 
 
 func _refresh_hud_if_dirty() -> bool:
+	var zzt := Time.get_ticks_usec()
 	if hud == null or session == null:
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6103")
 	var sig := _compute_hud_dirty_signature()
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6104")
 	if sig == _hud_last_sig:
 		_hud_skipped_refreshes += 1
 		return false
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6107")
 	_hud_last_sig = sig
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6108")
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	zzt = LoadTrace.zz(zzt, "living_valley.gd _refresh_hud_if_dirty:6109")
 	return true
 
 

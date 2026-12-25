@@ -597,13 +597,19 @@ static func of_world(w: Object) -> SettlementCrowd:
 
 ## `viewers`: Array of Vector3 (every player slot's position; AiDirector passes its pts).
 func tick(dt: float, viewers: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:602")
 	last_frame = {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:603")
 	_route_budget = ROUTES_PER_FRAME
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:604")
 	_day_budget = DAYS_PER_FRAME
 	# Level of detail: O(settlements).
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:606")
 	var changed := false
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:607")
 	for tw: Town in towns:
 		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
 		if want and not tw.live:
@@ -621,22 +627,33 @@ func tick(dt: float, viewers: Array) -> void:
 			_hang_doors(tw, dt)
 		if tw.live and _lay_due(tw):
 			_lay_look(tw)
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:624")
 	if _own_rigs and _rigs != null:
 		_rigs.begin_frame()
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:626")
 	if changed:
 		_rebuild_all(viewers)
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:628")
 	if _all.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:630")
 	var minute := clock.minute_f()
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:631")
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:632")
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:633")
 	_settling = SETTLE_S if _jumped else maxf(0.0, _settling - dt)
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:634")
 	_was_minute = minute
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:635")
 	if sky_since >= 0.0:
 		_sky_left -= maxf(0.0, moved)
 		if _jumped or _sky_left <= 0.0:
 			sky_since = -1.0                   # whoever went in or out for the weather is there
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:639")
 	_viewer_moves.clear()
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:640")
 	for i in viewers.size():
 		if viewers[i] is Vector3:
 			var p := Vector2((viewers[i] as Vector3).x, (viewers[i] as Vector3).z)
@@ -647,7 +664,9 @@ func tick(dt: float, viewers: Array) -> void:
 			_viewer_was[i] = p
 			_viewer_moves.append({"p": p, "v": _viewer_v[i], "player": true})
 	# Round-robin scan: a few residents a frame; a full sweep re-tiers everyone.
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:650")
 	var n := mini(SCAN_PER_FRAME, _all.size())
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:651")
 	for _k in n:
 		var a: Agent = _all[_scan_i]
 		if a.day_rev != a.town.day_rev and _day_budget > 0:
@@ -663,11 +682,13 @@ func tick(dt: float, viewers: Array) -> void:
 			_assign_tiers()
 			break
 	# The drawn ones.
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:666")
 	for a: Agent in _drawn:
 		if a.day_rev != a.town.day_rev and (_day_budget > 0 or _settling > 0.0):      # after a leap all who are seen at once
 			_day_budget -= 1
 			_lay_day(a, minute, _settling <= 0.0)
 		_tick_drawn(a, dt, minute, viewers)
+	zzt = LoadTrace.zz(zzt, "settlement_crowd.gd tick:671")
 	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
 		var g: Agent = _going[i]
 		if g.drawn:

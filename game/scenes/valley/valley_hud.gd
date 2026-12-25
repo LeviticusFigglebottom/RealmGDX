@@ -1203,20 +1203,31 @@ func _eye_over_feedback() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	keep_waits = _toast_keep_s > 0.0 and _is_held()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1207")
 	tick_hud_effects(dt)
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1208")
 	_eye_over_feedback()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1209")
 	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1211")
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1213")
 	_sync_heading()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1214")
 	_ask_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1215")
 	var now := _prompt_state()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1216")
 	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
 		_ask_state = now
 		_sync_prompt()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1219")
 	_update_lock_marker()
+	zzt = LoadTrace.zz(zzt, "valley_hud.gd _process:1220")
 	_update_wind_mark()
 
 
@@ -2606,26 +2617,32 @@ class _VitalBar extends Control:
 		return low_below > 0.0 and ratio < low_below
 
 	func tick(dt: float) -> void:
+		var zzt := Time.get_ticks_usec()
 		var dirty := false
+		zzt = LoadTrace.zz(zzt, "valley_hud.gd tick:2610")
 		if is_low():
 			_low_t += dt
 			dirty = true
 		elif _low_t > 0.0:
 			_low_t = 0.0
 			dirty = true
+		zzt = LoadTrace.zz(zzt, "valley_hud.gd tick:2616")
 		if _refuse_t > 0.0:
 			_refuse_t = maxf(0.0, _refuse_t - dt)
 			dirty = true
+		zzt = LoadTrace.zz(zzt, "valley_hud.gd tick:2619")
 		if _ghost > ratio:
 			if _ghost_hold > 0.0:
 				_ghost_hold -= dt
 			else:
 				_ghost = maxf(ratio, _ghost - dt * 0.9)
 				dirty = true
+		zzt = LoadTrace.zz(zzt, "valley_hud.gd tick:2625")
 		if _recover_t > 0.0:
 			_recover_t -= dt
 			if _recover_t <= 0.0:
 				dirty = true
+		zzt = LoadTrace.zz(zzt, "valley_hud.gd tick:2629")
 		if dirty:
 			queue_redraw()
 
@@ -2695,6 +2712,7 @@ class _PoiseLine extends Control:
 		queue_redraw()
 
 	func tick(dt: float) -> void:
+		var zzt := Time.get_ticks_usec()
 		if ratio == 0.0:
 			_t += dt
 			queue_redraw()

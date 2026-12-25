@@ -78,17 +78,25 @@ func think(base: Vector2, dir: Vector2, speed: float, movers: Array) -> void:
 
 ## One step of the offset toward what think() wants. Returns it.
 func step(dt: float) -> Vector2:
+	var zzt := Time.get_ticks_usec()
 	var to := want
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:82")
 	var quick := hurry
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:83")
 	if shove_s > 0.0:
 		shove_s -= dt
 		to = shove
 		quick = true
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:87")
 	if to == Vector2.ZERO and at.length_squared() < 1e-6 and v.length_squared() < 1e-4:
 		at = Vector2.ZERO
 		v = Vector2.ZERO
 		return at
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:91")
 	var top := HURRY_MPS if quick else PACE_MPS
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:92")
 	v = v.move_toward(((to - at) * 5.0).limit_length(top), (20.0 if quick else 6.0) * dt)
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:93")
 	at += v * dt
+	zzt = LoadTrace.zz(zzt, "step_aside.gd step:94")
 	return at

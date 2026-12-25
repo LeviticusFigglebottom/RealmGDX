@@ -119,17 +119,24 @@ func _sound(kind: StringName, at: Vector3) -> void:
 # ------------------------------------------------------------------ every frame
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_tick_trees(dt)
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:123")
 	_tick_sparks(dt)
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:124")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:125")
 	if _acc < 0.5:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:127")
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:128")
 	if s != null and s.chronicle != null:
 		if not _burnt.is_empty():
 			_tick_burnt(_acc)
 		_tick_waiting(_acc)
 		_tick_sky(s)
+	zzt = LoadTrace.zz(zzt, "valley_weather_fire.gd tick:133")
 	_acc = 0.0
 
 

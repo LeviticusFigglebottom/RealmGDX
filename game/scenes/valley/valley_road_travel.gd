@@ -244,22 +244,33 @@ func _faction_deed(slot: int, deed: String) -> Dictionary:
 # ------------------------------------------------------------------ frame
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd _process:248")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd _process:250")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd _process:251")
 	tick()
 
 
 ## The 0.25 s step: places on the current ground, the road's fights, loans gone to default.
 func tick() -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:258")
 	_hook_session()
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:259")
 	ensure_places()
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:260")
 	_tick_posts()
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:261")
 	var slot := local_slot()
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:262")
 	_tick_fight(slot)
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd tick:263")
 	check_defaults(slot)
 
 
@@ -277,8 +288,11 @@ func ensure_places() -> ValleyTravelPlaces:
 
 ## InteractPick candidates: the counting house, the ferry landing, and the slot's party on the road.
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:281")
 	var tp := ensure_places()
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:282")
 	if tp != null:
 		var near := tp.nearest(pos)
 		if not near.is_empty():
@@ -286,18 +300,23 @@ func interact_candidates(pos: Vector3) -> Array:
 			out.append({"id": "travel:" + String(near["id"]), "kind": "w_travel", "ref": String(near["mech"]),
 				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": ValleyTravelPlaces.INTERACT_RADIUS_M,
 				"fixed": true, "prompt": "[@interact] " + word(key)})
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:289")
 	var post := town_post(_post_near(pos))
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:290")
 	if not post.is_empty():
 		out.append({"id": "travel:post:%d" % int(post["idx"]), "kind": "w_travel", "ref": "road_post",
 			"pos": Vector3((post["pos"] as Vector3).x, pos.y, (post["pos"] as Vector3).z), "reach": ValleyTravelPlaces.INTERACT_RADIUS_M,
 			"fixed": true, "prompt": "[@interact] " + word("post_prompt")})
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:294")
 	var p: Dictionary = pending.get(local_slot(), {})
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:295")
 	if not p.is_empty() and String(p.get("stage", "")) == "open":
 		var at: Vector3 = p["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(cfg("trip").get("party_reach_m", 5.0)):
 			out.append({"id": "travel:road", "kind": "w_travel", "ref": "road", "pos": Vector3(at.x, pos.y, at.z),
 				"reach": float(cfg("trip").get("party_reach_m", 5.0)), "fixed": false,
 				"prompt": "[@interact] " + word("party_prompt_" + String(p["kind"]))})
+	zzt = LoadTrace.zz(zzt, "valley_road_travel.gd interact_candidates:301")
 	return out
 
 

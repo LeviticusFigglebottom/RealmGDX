@@ -129,25 +129,37 @@ func _over_bridge(a: Vector2, b: Vector2) -> Vector2:
 ## One step of `rec` from `was` to `pos`, as the water lets him. `goal`: whom he hunts, or INF. `speed`: his pace. Returns
 ## where he is; `rec.in_water` and the height are set for whoever is in it.
 func step(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vector3, goal: Vector3, speed: float, dt: float) -> Vector3:
+	var zzt := Time.get_ticks_usec()
 	if not on or dt <= 0.0:
 		return pos
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:134")
 	var hunts := goal != Vector3.INF
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:135")
 	if deep(was.x, was.z):
 		return _swim(enc, rec, was, pos, hunts, dt)
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:137")
 	rec.erase("in_water")
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:138")
 	if world.ice == null or world.ice.top_at(was.x, was.z) == -INF:
 		rec["ashore"] = was
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:140")
 	if not hunts:
 		rec.erase("fw_cut")
 		return pos
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:143")
 	rec["fw_look"] = float(rec.get("fw_look", 0.0)) - dt
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:144")
 	if float(rec.fw_look) <= 0.0 or int(rec.get("fw_ice", -1)) != (world.ice.version if world.ice != null else 0):
 		rec["fw_look"] = LOOK_S
 		rec["fw_ice"] = world.ice.version if world.ice != null else 0
 		rec["fw_way"] = way(Vector2(was.x, was.z), Vector2(goal.x, goal.z))
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:148")
 	var to: Vector2 = rec.fw_way
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:149")
 	var far := Vector2(goal.x - was.x, goal.z - was.z).length()
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:150")
 	var shoots := bool(rec.get("ranged", false)) or rec.has("caster")
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:151")
 	if to == Vector2.INF:
 		if far > (SHOOT_M if shoots else REACH_M):   # (who can still reach him from the bank is not cut off)
 			rec["fw_cut"] = float(rec.get("fw_cut", 0.0)) + dt
@@ -159,6 +171,7 @@ func step(enc: ValleyCombatEncounters, rec: Dictionary, was: Vector3, pos: Vecto
 				var s := d.normalized() * minf(d.length(), speed * dt)
 				pos = Vector3(was.x + s.x, pos.y, was.z + s.y)
 				rec["yaw"] = lerp_angle(float(rec.yaw), atan2(s.x, s.y), minf(1.0, 8.0 * dt))
+	zzt = LoadTrace.zz(zzt, "foe_water.gd step:162")
 	return _hold(was, pos)
 
 

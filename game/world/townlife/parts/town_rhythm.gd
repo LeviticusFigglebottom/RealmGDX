@@ -356,43 +356,63 @@ func rhythm_at(tl: Object, lv: Node, sid: String) -> Dictionary:
 ## The bells on the HUD: when the valley clock crosses a bell's hour in the town the player walks (Belorgard), its
 ## words once per bell per day; after a jump (a night's sleep) only the latest bell crossed.
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if tl == null or lv == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:361")
 	var now := TownLife.now_min(lv)
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:362")
 	if _last_min < 0.0 or now < _last_min:
 		_last_min = now
 		return
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:365")
 	if floori(now / 60.0) == floori(_last_min / 60.0):
 		_last_min = now
 		return
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:368")
 	var town: Dictionary = with_feast_rules(tl.call(&"town_of", lv, TownLife.VALLEY_SID) as Dictionary, _JourneyKnobs.overrides_of(lv.get(&"session") as Object) if lv.get(&"session") is Object else {})
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:369")
 	if town.is_empty():
 		_last_min = now
 		return
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:372")
 	var crises: Array = tl.call(&"crises_at", lv, TownLife.VALLEY_SID) as Array
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:373")
 	var s: Object = lv.get(&"session")
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:374")
 	var seed := TownLife._seed(s)
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:375")
 	if String(town.get("culture", "")) == "" and s != null and s.has_method(&"settlement_culture"):
 		town = town.duplicate()
 		town["culture"] = String(s.call(&"settlement_culture"))
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:378")
 	var ring := bells_crossed(seed, town, _last_min, now, crises, _rung, ValleyNight.stands(s))
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:379")
 	_last_min = now
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:380")
 	var today := floori(now / 1440.0)
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:381")
 	for k: String in _rung.keys():
 		if int(k.get_slice(":", 0)) < today - 1:
 			_rung.erase(k)
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:384")
 	if ring.is_empty():
 		return
 	# The first hour's notice budget (docs/cloud/AUDIT1_ORDERS.md item 7): the bells are this system's words, so they
 	# stay silent until the player has first used one of the town's businesses.
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:388")
 	var slot := TownLife._slot(lv)
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:389")
 	if s == null or (TownLifeLog.of(s).slot(slot)["biz"] as Dictionary).is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:391")
 	var hud: Variant = lv.get(&"hud")
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:392")
 	if String(ring["id"]) == "dusk":
 		var eve := eve_words(tl, lv)
 		if eve != "":
 			ring["words"] = eve
+	zzt = LoadTrace.zz(zzt, "town_rhythm.gd tick:396")
 	if hud is Object and hud != null and (hud as Object).has_method(&"show_toast") and String(ring.get("words", "")) != "":
 		(hud as Object).call(&"show_toast", String(ring["words"]))
 

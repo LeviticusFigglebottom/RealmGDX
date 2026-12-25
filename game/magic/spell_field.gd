@@ -1176,37 +1176,55 @@ func _under_card() -> bool:
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_journey()
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1180")
 	var waits := _under_card()
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1181")
 	if _caster() != null:
 		_caster().will_waits = waits
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1183")
 	if waits:                                  # what a load brought back is on them; its time begins when his does
 		return
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1185")
 	var br := bridge()
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1186")
 	if br != null and _was_below and not _below():
 		br.drop_under()
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1188")
 	_was_below = _below()
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1189")
 	var stands := br != null and br.step_world(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1190")
 	if not ice.is_empty():
 		ice.tick(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1192")
 	if not _cast_due.is_empty():
 		_land(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1194")
 	if not stands and not _walls.is_empty():
 		_sync_walls([])
 		_stood = []
 		_runes_out = []
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1198")
 	if not _embers._touches.is_empty():
 		_embers.tick_touches(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1200")
 	if not stands and _st.is_empty() and _flights.is_empty() and _auras.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1202")
 	if dt <= 0.0 or lv() == null:
 		return
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1204")
 	if stands:
 		_tick_ground(br, dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1206")
 	if not _flights.is_empty():
 		_fly(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1208")
 	if not _auras.is_empty():
 		_tick_auras(dt)
+	zzt = LoadTrace.zz(zzt, "spell_field.gd tick:1210")
 	if not _st.is_empty():
 		_tick_bodies(dt)
 

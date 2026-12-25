@@ -48,28 +48,48 @@ func _find() -> bool:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if (_torso == null or not is_instance_valid(_torso)) and not _find():
 		return
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:53")
 	var hand := Transform3D.IDENTITY              # this node in the torso's frame
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:54")
 	for n: Node3D in _chain:
 		hand = hand * n.transform
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:56")
 	hand = hand * transform
 	# a little swing, against the body's own
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:58")
 	var tilt := _torso.transform.basis.get_euler()
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:59")
 	var acc := (tilt - _last) / maxf(dt, 0.004)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:60")
 	_last = tilt
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:61")
 	_sway_v += (-_sway * 60.0 - _sway_v * 7.0 - clampf(acc.y, -3.0, 3.0) * 1.6) * minf(dt, 0.03)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:62")
 	_sway = clampf(_sway + _sway_v * minf(dt, 0.03), -0.25, 0.25)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:63")
 	var fist := hand.origin
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:64")
 	var up := (fist + Vector3(0.0, 1.2 * V, 0.0) - _place).normalized()
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:65")
 	up = (up + Vector3(0.0, 0.9, 0.0)).normalized().rotated(Vector3.BACK, _sway)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:66")
 	var z := Vector3.FORWARD
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:67")
 	var x := up.cross(-z).normalized()
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:68")
 	var b := Basis(x, up, x.cross(up))
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:69")
 	var inv := hand.affine_inverse()
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:70")
 	sack.transform = inv * Transform3D(b.scaled(Vector3.ONE * SIZE), _place)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:71")
 	var top := _place + up * MODEL_H * 0.5 * V * SIZE
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:72")
 	neck.transform = inv * _cloth(top, _shoulder)
+	zzt = LoadTrace.zz(zzt, "back_sack.gd _process:73")
 	neck2.transform = inv * _cloth(_shoulder, fist)
 
 

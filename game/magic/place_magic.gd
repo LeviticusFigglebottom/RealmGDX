@@ -259,12 +259,17 @@ func _call_hangmen(lv: Node, slot: int, id: String, r: Dictionary) -> void:
 
 
 func tick(lv: Node) -> void:
+	var zzt := Time.get_ticks_usec()
 	var c := ValleyMagicLife.craft(lv)
+	zzt = LoadTrace.zz(zzt, "place_magic.gd tick:263")
 	var a := _body(lv)
+	zzt = LoadTrace.zz(zzt, "place_magic.gd tick:264")
 	if c == null or a == null:
 		return
+	zzt = LoadTrace.zz(zzt, "place_magic.gd tick:266")
 	if not fight.is_empty():
 		_tick_fight(lv, c, a)
+	zzt = LoadTrace.zz(zzt, "place_magic.gd tick:268")
 	if c.has_mark(_slot(lv), "bowl") and a.vitals != null:
 		a.vitals.hp = minf(a.vitals.hp, a.vitals.max_hp * float(mark_rule("bowl")["health_max"]))
 

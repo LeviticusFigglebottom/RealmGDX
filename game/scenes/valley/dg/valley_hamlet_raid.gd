@@ -97,8 +97,10 @@ func _dist(slot: int) -> float:
 # ------------------------------------------------------------------ each frame
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if hamlet.host == null or hamlet.world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_raid.gd tick:102")
 	if live.is_empty():
 		_look -= dt
 		if _look > 0.0:
@@ -110,6 +112,7 @@ func tick(dt: float) -> void:
 			if not o.is_empty():
 				_come(slot, o)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_raid.gd tick:113")
 	_run(dt)
 
 

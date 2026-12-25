@@ -207,14 +207,22 @@ func _on_advanced(_from: int, _to: int, _days: int) -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	raid.tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:211")
 	blaze.tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:212")
 	fallen.tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:213")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:214")
 	if _accum < TICK_S or world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:216")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:217")
 	_wire()
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd _process:218")
 	if _dirty:
 		_dirty = false
 		for slot: int in _slots_here():
@@ -686,15 +694,22 @@ func _survey_kept(slot: int) -> Dictionary:
 
 ## LivingValley.interact_candidates: a hearth of the slot's own, once a house stands by it.
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:690")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:691")
 	var sv := _survey_kept(slot)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:692")
 	if sv.is_empty() or (sv["houses"] as Array).is_empty():
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:694")
 	var at: Vector3 = sv["hearth"]
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:695")
 	if Vector2(pos.x - at.x, pos.z - at.z).length() <= rule("hearth_reach_m") and absf(pos.y - at.y) < 3.0:
 		out.append({"id": "hamlet:hearth", "kind": KIND, "ref": "hearth", "pos": Vector3(at.x, pos.y, at.z), "reach": rule("hearth_reach_m"), "fixed": true,
 			"bias_deg": FIRE_BIAS_DEG})
+	zzt = LoadTrace.zz(zzt, "valley_hamlet.gd interact_candidates:698")
 	return out
 
 

@@ -1144,9 +1144,12 @@ func try_interact(slot: int) -> bool:
 ## is where business is done), awake and in the yard.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var t := _own_interact_target(slot)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd interact_target:1148")
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd interact_target:1150")
 	return t
 
 
@@ -1636,9 +1639,12 @@ func _tick_master(dt: float) -> void:
 # ------------------------------------------------------------------ the world around a rider
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if terrain == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1641")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1642")
 	if riding.has(slot):
 		var a := _actor(slot)
 		var hb := body(slot, String(riding[slot]))
@@ -1653,7 +1659,9 @@ func _physics_process(dt: float) -> void:
 			_react_residents(hb)
 			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1656")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _physics_process:1657")
 	if _accum >= TICK_S:
 		var step := _accum
 		_accum = 0.0
@@ -1677,8 +1685,11 @@ func _burn_lantern() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_burn_lantern()
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _process:1681")
 	_drive_camera(_slot(), dt)
+	zzt = LoadTrace.zz(zzt, "valley_mounts.gd _process:1682")
 	if terrain != null:
 		_sync_prompt()      # every frame, after the body has moved: the words never lag the key (ValleyKeyGate.put_words)
 

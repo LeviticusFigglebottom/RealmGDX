@@ -40,20 +40,27 @@ func _on_hit(_info: Dictionary) -> void:
 
 ## Ticks once per frame. `locked`: lock-on held. `lock`: the slot's LockOnTargeter (its candidates are the foes).
 func tick(dt: float, actor: RigActor, locked: bool, lock: LockOnTargeter, tree: SceneTree) -> bool:
+	var zzt := Time.get_ticks_usec()
 	var cue := _hit or locked or cue_now(actor)
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:44")
 	_hit = false
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:45")
 	_scan_t -= dt
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:46")
 	if _scan_t <= 0.0:
 		_scan_t = SCAN_S
 		_foe_near = foe_near(actor, lock, tree)
 		low_carry = room_low(actor)
 		if actor != null and actor.anim != null:
 			actor.anim.low_carry = low_carry
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:52")
 	if cue or _foe_near:
 		_since = 0.0
 	else:
 		_since += dt
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:56")
 	ready = always or _since <= linger_s
+	zzt = LoadTrace.zz(zzt, "combat_readiness.gd tick:57")
 	return ready
 
 

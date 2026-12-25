@@ -102,11 +102,15 @@ static func accept(session: Object, slot: int, qid: String) -> bool:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_poll_t -= dt
+	zzt = LoadTrace.zz(zzt, "any_sword.gd on_valley_tick:106")
 	if _poll_t <= 0.0:
 		_poll_t = POLL_S
 		sync(lv)
+	zzt = LoadTrace.zz(zzt, "any_sword.gd on_valley_tick:109")
 	var hud: Variant = lv.get(&"hud")
+	zzt = LoadTrace.zz(zzt, "any_sword.gd on_valley_tick:110")
 	if _goal != Vector3.INF and hud is Object and is_instance_valid(hud):
 		(hud as Object).set(&"goal_point", _goal)
 

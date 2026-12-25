@@ -51,18 +51,27 @@ static func is_waiting(host: Node) -> bool:
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var w: Variant = _host.get(&"world")
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:55")
 	var sd: ValleySiteDungeons = (w as ValleyWorld).site_dungeons if w is ValleyWorld else null
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:56")
 	if sd == null:                                # the world went while they waited
 		_finish()
 		return
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:59")
 	if _veil == null and Time.get_ticks_msec() - _since >= CARD_AFTER_MS:
 		_raise()
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:61")
 	sd.prefetch(_slot, _level)                    # still wanted (a pack that fell since asks for it afresh)
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:62")
 	sd.advance(BUDGET_US)
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:63")
 	if not sd.is_ready(_slot, _level):
 		return
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:65")
 	_job.call()
+	zzt = LoadTrace.zz(zzt, "site_descent.gd _process:66")
 	_finish()
 
 

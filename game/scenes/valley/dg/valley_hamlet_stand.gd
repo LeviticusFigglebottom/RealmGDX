@@ -50,7 +50,9 @@ func fit() -> Array[ValleyHamletPeople.Folk]:
 
 ## Each frame of a raid (ValleyHamletRaid._run). `hero_m`: how far he is from the hearth.
 func tick(enc: ValleyCombatEncounters, slot: int, men: Array, hero_m: float, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_men = men
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_stand.gd tick:54")
 	if not _called:
 		_wait = _wait + dt if hero_m <= num("near_m") else 0.0
 		if _wait >= num("after_s") and not men.any(func(m: Dictionary) -> bool: return String(m["state"]) == "due"):
@@ -58,10 +60,13 @@ func tick(enc: ValleyCombatEncounters, slot: int, men: Array, hero_m: float, dt:
 			_call_out(enc, men)
 	elif not _due.is_empty():
 		_come_out(enc, slot, _due.pop_front() as ValleyHamletPeople.Folk)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_stand.gd tick:61")
 	if own.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_stand.gd tick:63")
 	for m: Dictionary in men:
 		_blow(enc, enc._targets_by_id.get(String(m["id"]), {}), "b")
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_stand.gd tick:65")
 	for o: Dictionary in own:
 		_lead(enc, o, dt)
 

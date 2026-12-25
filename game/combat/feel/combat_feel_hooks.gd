@@ -237,10 +237,15 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 ## Every combat frame with the host's lock-on rows: wind-up and strike edges, the opening markers over reeling
 ## enemies, and the knockback slides. `frozen` is the hit-stop (nothing slides while the frame is held).
 func tick(dt: float, rows: Array, frozen := false) -> void:
+	var zzt := Time.get_ticks_usec()
 	clock += dt
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:241")
 	var vfx: Variant = _prop("combat_feedback_vfx")
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:242")
 	var vfx_ok := vfx != null and is_instance_valid(vfx)
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:243")
 	var seen: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:244")
 	for r_v: Variant in rows:
 		if not (r_v is Dictionary):
 			continue
@@ -273,9 +278,11 @@ func tick(dt: float, rows: Array, frozen := false) -> void:
 			elif vfx_ok:
 				var feet: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
 				vfx.call("set_opening", id, feet, float(r.get("height", 1.6)), left / maxf(float(o.total), 0.01))
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:276")
 	for id_v: Variant in _openings.keys():
 		if not seen.has(id_v):
 			_openings.erase(id_v)
+	zzt = LoadTrace.zz(zzt, "combat_feel_hooks.gd tick:279")
 	if not frozen:
 		_step_knocks(dt)
 

@@ -60,21 +60,30 @@ static func falls_short(shot: Dictionary, vel: Vector3, accel: Vector3, space: P
 
 ## Every frame of a fight's tick. `ready` {speed, variant} is what he is about to loose, {} when nothing is drawn.
 func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
+	var zzt := Time.get_ticks_usec()
 	if ready.is_empty() or host.aim_hud == null:
 		_clear(host)
 		_t = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:67")
 	_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:68")
 	if _t > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:70")
 	_t = EVERY_S
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:71")
 	var accel := push(host, String(ready["variant"]))
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:72")
 	var thrown := bool(ready.get("thrown", false))
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:73")
 	if accel == Vector3.ZERO and not thrown:
 		_clear(host)
 		return
 	# (asked as the body asks: while the button is down the shot follows the lens)
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:77")
 	var shot := host._solve_shot(float(ready["speed"]), RangedArrowProjectile.GRAVITY, 0.55, not host.player_actor.fsm.charging)
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:78")
 	if thrown:
 		var short := falls_short(shot, host._throw_velocity(shot, String(ready["variant"])), accel, host.player_actor.get_world_3d().direct_space_state, host._player_shot_exclude())
 		if not short.is_empty():
@@ -84,11 +93,15 @@ func tick(host: LivingValley, dt: float, ready: Dictionary) -> void:
 				_told_far = true
 				host.hud.show_toast(UiStrings.new().tr_key("notice.throw_too_far"))
 			return
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:87")
 	mark = landing(shot, accel)
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:88")
 	if (mark["drift"] as Vector3).length() < SHOW_M:
 		_clear(host)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:91")
 	host.aim_hud.set_wind_mark(true, mark["land"])
+	zzt = LoadTrace.zz(zzt, "valley_wind_aim.gd tick:92")
 	if not _told and host.hud != null:
 		_told = true
 		host.hud.show_toast(ScreenWords.w("valley.wind_aim.the_wind_takes_your_shots"))

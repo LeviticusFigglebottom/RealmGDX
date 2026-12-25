@@ -72,6 +72,7 @@ func _exit_tree() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -80,11 +81,15 @@ func _process(dt: float) -> void:
 		if _got[0] is Dictionary and bool((_got[0] as Dictionary)["ok"]):
 			_raise((_got[0] as Dictionary)["desc"] as Dictionary)
 		_got[0] = null
+	zzt = LoadTrace.zz(zzt, "barrow_hero.gd _process:83")
 	if rig == null:
 		set_process(false)
 		return
+	zzt = LoadTrace.zz(zzt, "barrow_hero.gd _process:86")
 	_carve()                            # a mesh for near by comes a little later, with paint on it
+	zzt = LoadTrace.zz(zzt, "barrow_hero.gd _process:87")
 	_seen_s += dt
+	zzt = LoadTrace.zz(zzt, "barrow_hero.gd _process:88")
 	if _seen_s > SETTLE_S:
 		rig.set_process(false)
 		set_process(false)

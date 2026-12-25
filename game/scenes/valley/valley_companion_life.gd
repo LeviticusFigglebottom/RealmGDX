@@ -238,12 +238,18 @@ func _waiting(cp: CompanionParty, slot: int) -> Array[String]:
 # ------------------------------------------------------------------ the ValleyLife contract
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	_lv = lv
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:242")
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:243")
 	var cp := party(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:244")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:245")
 	if cp == null or bool(lv.get(&"_in_dungeon")):
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:247")
 	for cid: String in _cand:
 		var a := _cand[cid] as EncounterActor
 		if a == null or not is_instance_valid(a):
@@ -252,9 +258,12 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(ap.x - pos.x, ap.z - pos.z).length() <= OFFER_RADIUS_M:
 			out.append({"id": "comp:ask:" + cid, "pos": Vector3(ap.x, pos.y, ap.z), "reach": ASK_REACH_M, "fixed": false,
 				"what": "ask", "cid": cid})
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:255")
 	if ValleyBandView.foes_engaged(lv, slot):         # lane N review (item 9): no follower offers E while enemies fight you
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:257")
 	var wb := ValleyWarBand.of(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:258")
 	for m: Dictionary in cp.get_party(slot):
 		var cid := String(m["companion_id"])
 		var bd := wb.body_of(slot, cid)
@@ -265,6 +274,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(ap.x - pos.x, ap.z - pos.z).length() <= OFFER_RADIUS_M:
 			out.append({"id": "comp:card:" + cid, "pos": Vector3(ap.x, pos.y, ap.z), "reach": CARD_REACH_M, "fixed": false,
 				"what": "card", "cid": cid})
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd interact_candidates:268")
 	return out
 
 
@@ -292,11 +302,16 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_lv = lv
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:296")
 	var cp := party(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:297")
 	if cp == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:299")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:300")
 	if cp != _cp_bound:
 		# A new journey or a load: the log already said what it said; speak only what comes after.
 		_cp_bound = cp
@@ -304,29 +319,43 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_cursor = cp.banter_count(slot)
 		_known.clear()
 		_refresh_known(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:307")
 	_bind_deeds(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:308")
 	_bind_combat(lv)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:309")
 	_remark_on_moment(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:310")
 	if _cursor < 0:
 		_cursor = cp.banter_count(slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:312")
 	if cp.banter_count(slot) > _cursor:
 		var fresh := cp.banter_since(slot, _cursor)
 		_cursor += fresh.size()
 		for e: Dictionary in fresh:
 			_voice(lv, slot, e)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:317")
 	_heart_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:318")
 	if _heart_t <= 0.0:
 		_heart_t = ValleyCompanionHeart.TICK_S
 		friends.tick(lv, cp, slot)
 		heart.tick(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:322")
 	_reconcile_departures(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:323")
 	_refresh_known(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:324")
 	_tick_leaving(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:325")
 	_tick_fire(dt)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:326")
 	_sync_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:327")
 	if _sync_t <= 0.0:
 		_sync_t = SYNC_S
 		_sync_candidates(lv, cp, slot)
+	zzt = LoadTrace.zz(zzt, "valley_companion_life.gd on_valley_tick:330")
 	_pose_candidates(lv, dt)
 
 

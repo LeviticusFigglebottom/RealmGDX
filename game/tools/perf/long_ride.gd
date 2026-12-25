@@ -374,6 +374,7 @@ func _run() -> void:
 			print("MINUTE %d | longest frame %d ms at %s (not the machine's %d) | %d over %d ms | longest wait for ground %d ms | memory %d MB | at %s, %d m" % [
 				int(minute["n"]) + 1, minute["long"], (minute["at"] as Vector2).round(), minute["ours"], minute["over"], opt["long"], minute["wait"],
 				OS.get_static_memory_usage() >> 20, here.round(), minute["m"]])
+			_sums(lv, Engine.get_process_frames())
 			minute = {"n": int(minute["n"]) + 1, "long": 0, "ours": 0, "wait": 0, "at": here, "over": 0, "m": 0.0}
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
@@ -530,3 +531,26 @@ func _next(roads: Array, from: Vector2) -> PackedVector2Array:
 	if out[-1].distance_to(from) < out[0].distance_to(from):
 		out.reverse()
 	return out
+
+
+var _sum_at := 0
+var _sum_frame := 0
+
+## What the frames of this minute were made of: milliseconds a second, times a second, a time, the longest, and where.
+func _sums(lv: LivingValley, frame: int) -> void:
+	var now := Time.get_ticks_usec()
+	var secs := (now - _sum_at) / 1.0e6
+	var ac: Dictionary = LoadTrace.AC
+	LoadTrace.AC = {}
+	if _sum_at > 0:
+		var ks: Array = ac.keys()
+		ks.sort_custom(func(x: String, y: String) -> bool: return ac[x][1] > ac[y][1])
+		var cr := SettlementTalk.crowd_of(lv)
+		print("SUMS of %.0f s, %.1f frames a second; clocks read %.0f times a second; people: valley %d, crowd drawn %d of %d" % [secs, (frame - _sum_frame) / secs,
+			ac.values().reduce(func(n: int, r: PackedInt64Array) -> int: return n + r[0], 0) / secs, lv.ai_director.residents.agents.size() if lv.ai_director != null and lv.ai_director.residents != null else -1,
+			cr.drawn_agents().size() if cr != null else 0, (cr.get(&"agents") as Array).size() if cr != null and cr.get(&"agents") is Array else -1])
+		for k: String in ks.slice(0, 70):
+			var r: PackedInt64Array = ac[k]
+			print("SUM %7.1f ms/s %7.1f times/s %8.0f us each, longest %7.1f ms  %s" % [r[1] / 1000.0 / secs, r[0] / secs, float(r[1]) / r[0], r[2] / 1000.0, k])
+	_sum_at = now
+	_sum_frame = frame

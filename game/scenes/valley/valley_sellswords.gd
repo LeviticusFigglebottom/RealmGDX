@@ -96,29 +96,39 @@ func _ground(x: float, z: float, fallback: float) -> float:
 # ------------------------------------------------------------------ every frame
 
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var b := band()
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:105")
 	if b == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:107")
 	if _bound != b:
 		_bound = b
 		if not b.contract_event.is_connected(_on_contract_event):
 			b.contract_event.connect(_on_contract_event)
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:111")
 	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:112")
 	if camp != null:
 		camp.visible = not in_dungeon
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:114")
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
 		captain.targets = []
 		captain.move_speed_now = 0.0
 		captain.encounter_tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:118")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:119")
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
+	zzt = LoadTrace.zz(zzt, "valley_sellswords.gd tick:122")
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 

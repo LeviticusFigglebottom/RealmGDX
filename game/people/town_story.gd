@@ -34,15 +34,21 @@ const NO_LINGER := ["plenty", "want"]
 ## `away` lists player Person ids not in the town now (ValleyDeeds: a slot travelling elsewhere).
 ## Returns the stages that began on this step, [[reason, stage], ...] (the notice board posts them).
 static func step(state: Dictionary, sid: int, here: Array, coming: Array, tick: int, away: Array = []) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var began: Array = []
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:38")
 	if int(state.get("sid", 0)) != sid:
 		state["sid"] = sid
 		state["m"] = {}
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:41")
 	if not state.has("m"):
 		state["m"] = {}
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:43")
 	if not state.has("left"):
 		state["left"] = {}
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:45")
 	var m: Dictionary = state["m"]
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:46")
 	for r_v: Variant in here:
 		var r := String(r_v)
 		var e: Dictionary = m.get(r, {})
@@ -50,6 +56,7 @@ static func step(state: Dictionary, sid: int, here: Array, coming: Array, tick: 
 			var first := int(e.get("from", tick)) if String(e.get("st", "")) == COMING else tick
 			m[r] = {"st": HERE, "at": tick, "from": first}
 			began.append([r, HERE])
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:53")
 	for r_v: Variant in coming:
 		var r := String(r_v)
 		if r in here:
@@ -62,8 +69,11 @@ static func step(state: Dictionary, sid: int, here: Array, coming: Array, tick: 
 		elif st == HERE:
 			m[r] = {"st": EASING, "at": tick, "from": int(e.get("from", tick))}
 			began.append([r, EASING])
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:65")
 	var keys := m.keys()
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:66")
 	keys.sort()
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:67")
 	for r_v: Variant in keys:
 		var r := String(r_v)
 		if r in here or r in coming:
@@ -82,6 +92,7 @@ static func step(state: Dictionary, sid: int, here: Array, coming: Array, tick: 
 		elif st == OVER and since >= OVER_DAYS * DAY:
 			m.erase(r)
 	# who was away while a hard matter was here (kept per town, so a return to this town is remembered)
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:85")
 	if not away.is_empty():
 		var worst := ""
 		for r: String in SEVERITY:
@@ -96,6 +107,7 @@ static func step(state: Dictionary, sid: int, here: Array, coming: Array, tick: 
 				if not left.has(pk):
 					left[pk] = [worst, tick]
 			state["left"][lk] = left
+	zzt = LoadTrace.zz(zzt, "town_story.gd step:99")
 	return began
 
 

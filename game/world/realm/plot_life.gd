@@ -97,20 +97,32 @@ static func role_words(role: String) -> String:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var desk := _desk(lv)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:101")
 	if desk == null or not _ch(lv).has_method(&"plot_people"):
 		return
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:103")
 	var th := thread(lv)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:104")
 	if th.loads != _loads:
 		_after_load(lv, th)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:106")
 	var lw := ValleyLaw.of(lv.get(&"session"))
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:107")
 	var sits := lw != null and lw.serving(_local(lv))
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:108")
 	if _sat and not sits:                         # the guard has let him out: the Chronicle hears of it now, not in an hour
 		_tick = -1
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:110")
 	_sat = sits
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:111")
 	_quiet = _quiet + dt if quiet(lv) else 0.0
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:112")
 	_look_t -= dt
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:113")
 	var now := _now(lv)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:114")
 	if now != _tick or _look_t <= 0.0:
 		_look_t = LOOK_S
 		if now != _tick:
@@ -118,9 +130,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			look(lv)
 		_sync_bodies(lv)
 		_watch_border(lv)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:121")
 	for p: WarMessenger.Person in bodies.duplicate():
 		_walk(lv, p, dt)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:123")
 	_draw(lv, dt)
+	zzt = LoadTrace.zz(zzt, "plot_life.gd on_valley_tick:124")
 	if th.slot(_local(lv)).stage == "news" and String((th.slot(_local(lv)).news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
 		open(lv, "fate")                          # the watch does not wait to be spoken to
 
@@ -1125,12 +1140,16 @@ func _draw(lv: Node, dt: float) -> void:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "plot_life.gd interact_candidates:1129")
 	if card_kind() != "":
 		return out
+	zzt = LoadTrace.zz(zzt, "plot_life.gd interact_candidates:1131")
 	for p: WarMessenger.Person in bodies:
 		if p.state in ["here", "coming", "waiting"] and p.pos.distance_to(pos) <= REACH_M + 1.0:
 			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 200.0, "plot_kind": p.kind, "person": p.key.to_int()})
+	zzt = LoadTrace.zz(zzt, "plot_life.gd interact_candidates:1134")
 	return out
 
 

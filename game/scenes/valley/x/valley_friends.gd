@@ -514,8 +514,11 @@ func stay_on(lv: Node, slot: int, cid: String) -> void:
 ## Every frame's look (twice a second): who has served their days goes home; whoever is out of the party is out of the
 ## road too; and the band is bound for those who leave it unpaid or dead.
 func tick(lv: Node, cp: CompanionParty, slot: int) -> void:
+	var zzt := Time.get_ticks_usec()
 	_bind_band(lv)
+	zzt = LoadTrace.zz(zzt, "valley_friends.gd tick:518")
 	var day := _day(lv)
+	zzt = LoadTrace.zz(zzt, "valley_friends.gd tick:519")
 	for m: Dictionary in cp.get_party(slot):
 		var stay: Dictionary = m.get("stay", {})
 		if stay.is_empty():
@@ -534,6 +537,7 @@ func tick(lv: Node, cp: CompanionParty, slot: int) -> void:
 			_go(lv, cp, slot, cid, "wounded")
 		elif not away_of(lv).has(String(stay["key"])):
 			_send_off(lv, slot, cid, String(stay["key"]))      # a journey saved before the town knew
+	zzt = LoadTrace.zz(zzt, "valley_friends.gd tick:537")
 	for key: String in away_of(lv).keys():
 		var a: Dictionary = away_of(lv)[key]
 		if int(a["slot"]) == slot and cp.get_companion(slot, String(a["cid"])).is_empty():

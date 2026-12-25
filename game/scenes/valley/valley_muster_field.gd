@@ -153,22 +153,30 @@ func _refresh_host() -> void:
 # ------------------------------------------------------------------ every frame
 
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:162")
 	if s == null or s.get(&"chronicle") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:164")
 	var now := int(s.chronicle.call(&"get_tick"))
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:165")
 	if now != _last_tick:
 		_last_tick = now
 		_refresh_host()
 		_keep_march()
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:169")
 	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:170")
 	if field != null:
 		field.visible = not in_dungeon
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:172")
 	if levy_line != null:
 		levy_line.visible = not in_dungeon
 		if not in_dungeon:
@@ -178,10 +186,13 @@ func tick(dt: float) -> void:
 					a.targets = []
 					a.move_speed_now = 0.0
 					a.encounter_tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:181")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:182")
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
+	zzt = LoadTrace.zz(zzt, "valley_muster_field.gd tick:185")
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 

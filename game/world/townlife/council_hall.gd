@@ -87,23 +87,35 @@ static func way_in(lv: Node) -> Dictionary:
 
 ## Down the stairs into the chamber, facing its head, or up again before the hall's door.
 static func step(lv: Node, inward: bool) -> void:
+	var zzt := Time.get_ticks_usec()
 	var r := room(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:91")
 	var w := lv.get(&"world") as ValleyWorld
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:92")
 	var pc := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:93")
 	if r == null or pc == null:
 		return
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:95")
 	var to := r.at(CouncilRoom.ENTER)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:96")
 	var face := Vector3(0, 0, -1)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:97")
 	if not inward:
 		var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits
 		var h: Dictionary = hv.homes(lv).get(String(cfg().get("door", "")), {}) if hv != null else {}
 		face = h.get("out", Vector3(0, 0, 1))
 		to = (h.get("door", r.at(CouncilRoom.DOOR)) as Vector3) + face * STEP_OUT_M
 		to.y = float(w.ground_y_at(to.x, to.z))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:103")
 	w.teleport_player(pc, to + Vector3(0.0, 0.1, 0.0))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:104")
 	pc.velocity = Vector3.ZERO
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:105")
 	pc.face_yaw = atan2(face.x, face.z)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:106")
 	var ctrl: Variant = lv.get(&"player_ctrl")
+	zzt = LoadTrace.zz(zzt, "council_hall.gd step:107")
 	if ctrl is Object and is_instance_valid(ctrl) and (ctrl as Object).get(&"cam_yaw") != null:
 		(ctrl as Object).set(&"cam_yaw", wrapf(pc.face_yaw + PI, -PI, PI))
 
@@ -117,19 +129,29 @@ func holds_player(lv: Node, pos: Vector3) -> bool:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:121")
 	if not holds_player(lv, pos):
 		return out
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:123")
 	var r := room(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:124")
 	var st := state_of(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:125")
 	var floor_at := AssemblyFloor.places("council", "", 0, 0)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:126")
 	out.append(_spot("out", r.at(CouncilRoom.DOOR), 1.2, pos))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:127")
 	if st != "shut":
 		out.append(_spot(KEEPER_ID, r.at(CouncilRoom.KEEPER), 2.3, pos))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:129")
 	if st == "sitting" or st == "risen":
 		out.append(_spot("listen", r.at((floor_at["player_listen"] as Dictionary)["pos"]), 1.3, pos))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:131")
 	if st == "sitting" and _motion_now(lv) != {}:
 		out.append(_spot("speak", r.at((floor_at["player_step_in"] as Dictionary)["pos"]), 1.2, pos))
+	zzt = LoadTrace.zz(zzt, "council_hall.gd interact_candidates:133")
 	return out
 
 
@@ -160,24 +182,37 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_lv = lv
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:164")
 	_move(dt)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:165")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:166")
 	if _acc < 0.25:
 		return
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:168")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:169")
 	var r := room(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:170")
 	var pc := lv.get(&"player_actor") as Node3D
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:171")
 	var c := council(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:172")
 	if r == null or pc == null or c == null:
 		return
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:174")
 	var here := r.holds(pc.global_position)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:175")
 	var st := state_of(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:176")
 	if here and st == "sitting":
 		c.open_sitting()
 	elif here and c.sits_in_days() == 1 and TownLife.hour_of(lv) >= float(cfg().get("to_hour", 22)) and not c.open_motions(c.town_faction()).is_empty():
 		c.sit_tonight()        # with nobody down here to see it, it is the turn of the day's: no frame decides its date
 		result(lv)
+	zzt = LoadTrace.zz(zzt, "council_hall.gd on_valley_tick:181")
 	fill(lv, here or pc.global_position.distance_to(r.at(CouncilRoom.DOOR) + Vector3.UP * CouncilRoom.DEPTH_M) < FILL_M)
 
 

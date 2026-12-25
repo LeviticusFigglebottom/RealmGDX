@@ -629,33 +629,48 @@ func _plan_round(minute: int, dt: float) -> void:
 
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:634")
 	if _own_rigs:
 		_rigs.begin_frame()
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:636")
 	_fs = {"build": 0, "build_us": 0, "begin": 0, "path": 0, "path_us": 0, "settle_us": 0, "pose": 0, "pose_us": 0, "props": 0}
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:637")
 	var pts: Array = players if not players.is_empty() else _player_points()
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:638")
 	if clock.consume_jump():
 		var ts := Time.get_ticks_usec()
 		settle()
 		_fs["settle_us"] = Time.get_ticks_usec() - ts
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:642")
 	var minute := clock.minute_of_day()
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:643")
 	_plan_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:644")
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		if _plan_at < 0:
 			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:650")
 	if _plan_at >= 0:
 		_plan_round(minute, dt)
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:652")
 	_tier_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:653")
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:656")
 	var night := clock.is_night() or gloomy
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:657")
 	var eyes := _eye_points(pts)
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:658")
 	_see_players(dt, pts)
+	zzt = LoadTrace.zz(zzt, "valley_residents.gd tick:659")
 	for a: Agent in agents:
 		_tick_agent(a, dt)
 		if not visuals:

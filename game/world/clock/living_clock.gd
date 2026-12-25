@@ -130,11 +130,15 @@ func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void
 func _process(delta: float) -> void:
 	# P1 perf (round six): the clock is read PUMP_S apart (4 Hz; the Chronicle moves in steps of an hour, 75 s of
 	# play at the default day). Refresh jobs, and the soundscape prewarm while it runs, still take one a frame.
+	var zzt := Time.get_ticks_usec()
 	_pump_wait -= delta
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _process:134")
 	if _pump_wait > 0.0 and _jobs.is_empty() and (_prewarm == null or bool(_prewarm.call(&"is_done"))) \
 			and not _step_due():
 		return
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _process:137")
 	_pump_wait = PUMP_S
+	zzt = LoadTrace.zz(zzt, "living_clock.gd _process:138")
 	pump()
 
 

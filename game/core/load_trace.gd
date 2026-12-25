@@ -68,3 +68,17 @@ static func snapshot() -> Dictionary:
 	for k: String in spans:
 		out[k] = snappedf(float(spans[k]), 0.1)
 	return out
+
+
+static var AC := {}
+static var _main_id := OS.get_main_thread_id()
+
+static func zz(t: int, what: String) -> int:
+	var us := Time.get_ticks_usec() - t
+	if OS.get_thread_caller_id() == _main_id:
+		var r: PackedInt64Array = AC.get(what, PackedInt64Array([0, 0, 0]))
+		r[0] += 1
+		r[1] += us
+		r[2] = maxi(r[2], us)
+		AC[what] = r
+	return Time.get_ticks_usec()

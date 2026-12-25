@@ -209,15 +209,23 @@ func here(tl: Object, lv: Node) -> Dictionary:
 
 ## On the frame, once a game minute: counts what is due, opens what comes, tells the outcome, sets up the hustings.
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s: Object = lv.get(&"session")
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:213")
 	if s == null or lv.get(&"world") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:215")
 	var m := ValleyOrientation.visible_minute(lv)
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:216")
 	var sig := "%d:%d" % [s.get_instance_id(), (s.get(&"election_sim") as Object).get_instance_id() if s.get(&"election_sim") != null else 0]
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:217")
 	if m == _minute and sig == _sig:
 		return
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:219")
 	_minute = m
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:220")
 	_sig = sig
+	zzt = LoadTrace.zz(zzt, "town_election.gd tick:221")
 	refresh(tl, lv)
 
 

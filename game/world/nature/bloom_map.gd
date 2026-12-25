@@ -130,6 +130,7 @@ func bloom_of(list: Array, x: float, z: float, glade: float) -> Color:
 
 ## Main thread, each frame: hands the picture to the ground's materials once it stands, and lets it come up slowly.
 func tick(dt: float, mats: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -143,7 +144,9 @@ func tick(dt: float, mats: Array) -> void:
 				_mats.append(m)
 	elif shown >= 1.0 or _mats.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "bloom_map.gd tick:146")
 	shown = minf(shown + dt / FADE_S, 1.0)
+	zzt = LoadTrace.zz(zzt, "bloom_map.gd tick:147")
 	for m2 in _mats:
 		m2.set_shader_parameter(&"bloom_rect", Vector4(rect.position.x, rect.position.y, float(size) * CELL_M, shown))
 

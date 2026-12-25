@@ -30,9 +30,12 @@ func _u(k: int) -> float:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
+	zzt = LoadTrace.zz(zzt, "nature_voice.gd _process:34")
 	while _wait.size() < focus.size():
 		_wait.append(2.0 + 3.0 * NatureDesign.h2(_wait.size(), 3, seed_val))
+	zzt = LoadTrace.zz(zzt, "nature_voice.gd _process:36")
 	for i in focus.size():
 		_wait[i] = float(_wait[i]) - dt
 		if float(_wait[i]) > 0.0:

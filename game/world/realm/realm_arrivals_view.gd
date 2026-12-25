@@ -109,6 +109,7 @@ func teardown() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	tick(dt)
 
 
@@ -167,27 +168,36 @@ func _player_pos() -> Variant:
 # ------------------------------------------------------------------ the frame
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var rc := collectors()
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:171")
 	if rc == null or _traffic() == null:
 		return
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:173")
 	_refresh_t -= dt
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:174")
 	if _refresh_t <= 0.0:
 		_refresh_t = REFRESH_S
 		_sync(rc)
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:177")
 	var pp: Variant = _player_pos()
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:178")
 	if pp != null:
 		_seek_player(rc, pp as Vector3, dt)
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:180")
 	for w: Walker in walkers.values():
 		if String(w.spec.get("role", "")) in SEEKERS and not w.leaving and pp != null:
 			_seek(w, dt, pp as Vector3)
 		_move(w, dt)
 		_draw(w, dt, pp)
 		_solidify(w, pp)
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:186")
 	for id: String in walkers.keys():
 		var w2: Walker = walkers[id]
 		if w2.leaving and w2.path_i >= w2.path.size():
 			_drop_rig(w2)
 			walkers.erase(id)
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd tick:191")
 	if pp != null:
 		_check_toll(rc, pp as Vector3)
 		_check_ask(rc, pp as Vector3)
@@ -695,12 +705,15 @@ func _solidify(w: Walker, pp: Variant) -> void:
 
 ## InteractPick candidates for the walkers within reach of `pos` (standing or walking).
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd interact_candidates:699")
 	for w: Walker in walkers.values():
 		if w.leaving or Vector2(w.pos.x, w.pos.z).distance_to(Vector2(pos.x, pos.z)) > TALK_REACH_M:
 			continue
 		out.append({"id": "arrival:" + w.id, "kind": "realm_arrival", "ref": w.id, "name": String(w.spec.get("name", "")),
 			"role": String(w.spec.role), "pos": Vector3(w.pos.x, pos.y, w.pos.z), "reach": TALK_REACH_M, "fixed": false})
+	zzt = LoadTrace.zz(zzt, "realm_arrivals_view.gd interact_candidates:704")
 	return out
 
 

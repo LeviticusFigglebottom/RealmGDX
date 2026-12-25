@@ -154,7 +154,9 @@ func _passing(lv: Node, text: String) -> bool:
 
 
 func tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var a := lv.get(&"player_actor") as Node3D
+	zzt = LoadTrace.zz(zzt, "valley_life.gd tick:158")
 	if a != null and is_instance_valid(a):
 		quiet.tick(a.global_position, dt)
 		var ms := WildEncounters.town_edges_m(lv, a.global_position)
@@ -166,7 +168,10 @@ func tick(lv: Node, dt: float) -> void:
 		var hud: Variant = lv.get(&"hud")
 		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
+	zzt = LoadTrace.zz(zzt, "valley_life.gd tick:169")
 	for n: String in _order:
 		var p: Object = _providers[n]
 		if p != null and p.has_method(&"on_valley_tick"):
+			var zp := Time.get_ticks_usec()
 			p.call(&"on_valley_tick", lv, dt)
+			LoadTrace.zz(zp, "PART valley_life " + n)

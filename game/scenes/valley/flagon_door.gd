@@ -263,16 +263,23 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 ## Walking through the open doorway goes in too (the world's hall has no leaf to open): the valley's taproom is the
 ## residents' (and the view through the door); the player's Flagon is the inn scene.
 func _physics_process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not ThemeTown.offers("door:flagon"):
 		return                           # B5: the active theme has no such house to walk into
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:268")
 	if _entering or host == null or bool(host.get("_in_dungeon")) or launcher_of(host) == null:
 		return
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:270")
 	var actor: Variant = host.get("player_actor")
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:271")
 	if not (actor is CharacterBody3D) or not is_instance_valid(actor):
 		return
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:273")
 	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
 		return
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:275")
 	var a := actor as CharacterBody3D
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _physics_process:276")
 	if walking_in(a.global_position, a.velocity):
 		enter()
 
@@ -371,7 +378,9 @@ func _hang_lamp() -> void:
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
+	zzt = LoadTrace.zz(zzt, "flagon_door.gd _process:375")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		_lamp.burn(WeatherActs.lamp_hour(host, (rig as AtmosphereRig).get_hour()))
 

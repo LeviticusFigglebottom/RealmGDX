@@ -418,7 +418,9 @@ func _hold_torches() -> void:
 
 ## Torches wait for their house to wake even while no site steps.
 func tick() -> void:
+	var zzt := Time.get_ticks_usec()
 	if not _embers.is_empty():
 		_blow_on_embers()
+	zzt = LoadTrace.zz(zzt, "valley_works_fire.gd tick:423")
 	if is_instance_valid(caster) and not _torches.is_empty() and caster.sites.is_empty():
 		_hold_torches()

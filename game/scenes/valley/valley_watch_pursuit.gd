@@ -38,31 +38,48 @@ var _prey_at := Vector2.INF
 ## `sight` (cloud WE: the share of his sight the weather and the dark leave him) shortens how far off he keeps you in
 ## view. Returns {pursuing, guard_key, distance}; {pursuing: false, lost: true} when only the weather lost you to him.
 func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sight := 1.0) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var g: Dictionary = deeds.arrest_goal(player_slot) if deeds != null else {}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:42")
 	if g.is_empty() or (crowd == null and (residents == null or not is_instance_valid(residents))) or player_pos == Vector3.INF:
 		release(residents)
 		return {"pursuing": false}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:45")
 	var key := String(g.get("guard_key", ""))
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:46")
 	if key != guard_key:
 		release(residents)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:48")
 	var a := agent(residents, key)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:49")
 	if a == null:
 		return {"pursuing": false}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:51")
 	var townsman := a as SettlementCrowd.Agent
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:52")
 	var here := Vector2((a.pos as Vector3).x, (a.pos as Vector3).z)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:53")
 	var goal := Vector2(player_pos.x, player_pos.z)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:54")
 	var dist := here.distance_to(goal)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:55")
 	if dist > WeatherActs.loses_at(LEASH_M, sight, "watch_loses"):
 		var lost := guard_key != "" and dist <= LEASH_M
 		release(residents)
 		return {"pursuing": false, "lost": lost}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:59")
 	if guard_key == "":
 		_take(residents, a, key)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:61")
 	repath_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:62")
 	if _prey_at != Vector2.INF and dt > 0.0:
 		prey_mps = lerpf(prey_mps, minf(goal.distance_to(_prey_at) / dt, 6.0), clampf(dt * 4.0, 0.0, 1.0))
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:64")
 	_prey_at = goal
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:65")
 	var chasing := prey_mps > CHASE_SPEED_MPS
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:66")
 	if dist <= STOP_M + (0.8 if arrived else 0.0):
 		arrived = true
 		pace = 0.0
@@ -71,7 +88,9 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 			townsman.led = Vector2.ZERO
 		a.yaw = PathWalk.turn(a.yaw, atan2(goal.x - here.x, goal.y - here.y), dt)
 		return {"pursuing": true, "guard_key": key, "distance": dist}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:74")
 	arrived = false
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:75")
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M) or path_bars != HandBars.version:
 		path_bars = HandBars.version
 		if townsman != null:
@@ -84,9 +103,13 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 		path_i = 0
 		path_goal = goal
 		repath_t = REPATH_S
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:87")
 	pace = move_toward(pace, minf(CHASE_MPS if chasing else STRIDE_MPS, maxf(0.5, 2.0 * (dist - STOP_M + 0.3) + (prey_mps if chasing else 0.0))), 4.0 * dt)      # off the mark and up to them at a person's own ease
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:88")
 	var step := pace * dt
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:89")
 	var set_out := here
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:90")
 	while step > 0.0 and path_i < path.size():
 		var wp := path[path_i]
 		var d := here.distance_to(wp)
@@ -104,6 +127,7 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 			step = 0.0
 		if here.distance_to(goal) <= STOP_M:
 			break
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:107")
 	if townsman != null:
 		townsman.pos2 = here
 		townsman.base = here
@@ -111,9 +135,13 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3, sigh
 		townsman.led = (here - set_out) / dt if dt > 0.0 else Vector2.ZERO
 		townsman.speed_now = pace
 		return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:114")
 	var places: Variant = residents.get(&"places")
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:115")
 	a.pos = (places as Object).call(&"ground", here) if places != null else Vector3(here.x, (a.pos as Vector3).y, here.y)
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:116")
 	a.speed_now = pace
+	zzt = LoadTrace.zz(zzt, "valley_watch_pursuit.gd tick:117")
 	return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
 
 

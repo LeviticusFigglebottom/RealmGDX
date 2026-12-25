@@ -327,11 +327,15 @@ func clear() -> void:
 # ------------------------------------------------------------------ the frame
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if patches.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:332")
 	var w := world()
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:333")
 	if w != null and w.ice != self:
 		w.ice = self                                   # (each load builds a world of its own)
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:335")
 	for p: Dictionary in patches.duplicate():
 		var before := float(p.left)
 		p.left = before - dt
@@ -339,13 +343,16 @@ func tick(dt: float) -> void:
 			_melt(p)
 		elif float(p.left) < num("crack_s", 0.0) and floori(before / 3.0) != floori(float(p.left) / 3.0):
 			_crack(p)
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:342")
 	for a: RigActor in _players():
 		var at := a.global_position
 		var c := cell_of(at.x, at.z)
 		var t := float(_top.get(c, -INF))
 		if t > -INF and at.y < t - UNDER_M and at.y + SwimController.BODY_HEIGHT > t - THICK_M - 0.25:
 			break_at(c)
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:348")
 	_keep_t -= dt
+	zzt = LoadTrace.zz(zzt, "river_ice.gd tick:349")
 	if _keep_t <= 0.0:
 		_keep_t = 1.0
 		_keep()

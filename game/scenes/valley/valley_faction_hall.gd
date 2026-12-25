@@ -59,11 +59,16 @@ func hall_pos(v: Node) -> Vector3:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(v: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	lv = v
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd interact_candidates:63")
 	var at := hall_pos(v)
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd interact_candidates:64")
 	if at == Vector3.INF or council() == null or AwayTown.is_away(v):   # cloud Y: the hall stands in the home town
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd interact_candidates:66")
 	var reach := float((ValleyCouncil.data().get("hall", {}) as Dictionary).get("reach_m", 2.6))
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd interact_candidates:67")
 	return [{"id": "faction_hall", "pos": at, "reach": reach, "fixed": true}]
 
 
@@ -85,23 +90,35 @@ func use_interact_target(v: Node, _t: Dictionary) -> bool:
 
 
 func on_valley_tick(v: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	lv = v
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:89")
 	var c := council()
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:90")
 	if c == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:92")
 	if not c.is_clock_bound():
 		c.bind_clock(v.get(&"living_clock") as Object)
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:94")
 	c.apply_effects()
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:95")
 	var rv := c.rank_verbs()
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:96")
 	if rv != null:
 		rv.regard_row(_slot())          # cloud X rank: what the town knows of him begins with the rank he comes with
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:98")
 	var w := v.get(&"world") as ValleyWorld
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:99")
 	if w != null and not w.ground_is_another.is_connected(_on_ground):
 		w.ground_is_another.connect(_on_ground)
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:101")
 	if not _props_built:
 		_build_banner(v)
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:103")
 	if _seen_seq < 0 or c.outcome_seq < _seen_seq:
 		_seen_seq = c.outcome_seq
+	zzt = LoadTrace.zz(zzt, "valley_faction_hall.gd on_valley_tick:105")
 	for o: Variant in c.outcomes:
 		var od: Dictionary = o
 		if int(od.get("seq", 0)) > _seen_seq:

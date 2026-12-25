@@ -113,9 +113,12 @@ static func waiting(c: ValleyWarCampaign, slot: int, key: String) -> Dictionary:
 
 ## Once a Chronicle minute: a new embassy is told and asked in; one that was let wait, again after a day.
 static func step(c: ValleyWarCampaign, slot: int) -> void:
+	var zzt := Time.get_ticks_usec()
 	if c._desk() == null:
 		return
+	zzt = LoadTrace.zz(zzt, "envoy_desk.gd step:118")
 	var told: Dictionary = c.slot_state(slot)["told"]
+	zzt = LoadTrace.zz(zzt, "envoy_desk.gd step:119")
 	for k: Dictionary in c._desk().embassies(slot):
 		var key := _key(k)
 		var shut := int(told.get("embassy_wait|" + key, -1))

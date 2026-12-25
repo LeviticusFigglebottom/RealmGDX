@@ -1471,34 +1471,51 @@ static func _ghost_mat(col: Color) -> StandardMaterial3D:
 # ------------------------------------------------------------------ each frame
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1476")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1477")
 	_since_eval += dt
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1478")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1480")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1481")
 	_doors()
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1482")
 	fire.tick()
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1483")
 	_guard_earth()                         # the earth may come after the works do, and anew with each valley
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1484")
 	if visuals:
 		_poll()
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1486")
 	if not active():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1488")
 	if open_why() != "":
 		var why := open_why()
 		put_away()
 		if why != "-":
 			_toast(why)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1494")
 	if bool(host.call(&"_is_any_modal_open")):
 		return
 	# the land is asked again when the piece moves on its grid, or now and then for whoever walks by
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1497")
 	var look := look_at_ground(int(mode["slot"]))
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1498")
 	if look.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1500")
 	var rec := record_for(int(mode["slot"]), String(mode["piece"]), int(mode["rot"]), look["at"] as Vector3)
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1501")
 	var was: Dictionary = ghost.get("rec", {})
+	zzt = LoadTrace.zz(zzt, "valley_works.gd _physics_process:1502")
 	if was.is_empty() or int(was["x"]) != int(rec["x"]) or int(was["z"]) != int(rec["z"]) or int(was["y"]) != int(rec["y"]) or _since_eval >= REFRESH_S:
 		_eval()
 	else:
@@ -1506,6 +1523,7 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world != null:
 		_sync_prompt()
 
@@ -1675,10 +1693,14 @@ func near_hearth(pos: Vector3) -> bool:
 
 ## The doors, beds and fires in reach, for the interact key (LivingValley.interact_candidates, kind "works").
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_works.gd interact_candidates:1679")
 	if world == null or active():
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_works.gd interact_candidates:1681")
 	out.append_array(fire.water_candidates(_slot(), pos))
+	zzt = LoadTrace.zz(zzt, "valley_works.gd interact_candidates:1682")
 	for s_v: Variant in state.keys():
 		for r: Dictionary in here(int(s_v)):
 			var kind := String(r["kind"])
@@ -1689,6 +1711,7 @@ func interact_candidates(pos: Vector3) -> Array:
 				continue
 			out.append({"id": "works:%d:%d" % [int(s_v), int(r["id"])], "kind": "works", "slot": int(s_v), "ref": int(r["id"]), "pos": Vector3(at.x, pos.y, at.z),
 				"reach": DOOR_REACH_M if kind == "door" else USE_REACH_M, "fixed": true, "prompt": prompt_of(int(s_v), r)})
+	zzt = LoadTrace.zz(zzt, "valley_works.gd interact_candidates:1692")
 	return out
 
 

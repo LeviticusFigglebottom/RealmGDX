@@ -530,28 +530,44 @@ func set_carts(points: Array) -> void:
 ## `threats`: [{pos: Vector3, gait: String, scent (optional): how well a beast finds him in this weather, 0..1}] one
 ## per player slot.
 func tick(p_dt: float, threats: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down:
 		return
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:535")
 	var tr: Dictionary = _doc.get("triggers", {}) as Dictionary
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:536")
 	var re: Dictionary = _doc.get("reactions", {}) as Dictionary
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:537")
 	var calm_after := float((re.get("wary", {}) as Dictionary).get("calm_after_s", 6.0))
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:538")
 	var combat_r := float(tr.get("combat_flee_m", 30.0))
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:539")
 	var cart_r := float(tr.get("cart_wary_m", 10.0))
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:540")
 	var cart_species: Array = tr.get("cart_wary_animals", ["deer"]) as Array
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:541")
 	var fleeing := 0
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:542")
 	var wary := 0
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:543")
 	var ambling := 0
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:544")
 	var bolted: Dictionary = {}     # herd -> position of the first to bolt this tick
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:545")
 	if streamed:
 		_stream_wait -= p_dt
 		if _stream_wait <= 0.0:
 			_stream_wait = 0.2
 			_stream_cells(threats)
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:550")
 	var day := not towns.is_empty() and not twilight()
 	# Out of sight nobody sees it move, and nobody is near enough for it to bolt: it lives on every UNSEEN_S, each in its own turn. A fight or a
 	# shot is heard by all in the frame it falls.
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:553")
 	var calm_all := visuals and not every_frame and _combat_at == Vector3.INF and _noises.is_empty()
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:554")
 	_lived = fposmod(_lived + p_dt, UNSEEN_S)
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:555")
 	for a: Animal in animals:
 		a.owed += p_dt
 		if calm_all and a.state == GRAZE and a.drawn_at == Vector2.INF and a.away != INF and fposmod(_lived + a.turn, UNSEEN_S) >= p_dt:
@@ -673,16 +689,23 @@ func tick(p_dt: float, threats: Array) -> void:
 				if a.species == "birds" or a.species == "crow":
 					a.lift = minf(9.0, a.lift + dt * 5.0) if dist > 8.0 else maxf(0.0, a.lift - dt * 6.0)
 	# The rest of a herd follows the first to bolt, 0.3 s behind.
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:676")
 	if not bolted.is_empty():
 		var follow := float((re.get("flee_deer", {}) as Dictionary).get("herd_follow_s", 0.3))
 		for a: Animal in animals:
 			if a.state != FLEE and bolted.has(a.herd):
 				_bolt(a, bolted[a.herd] as Vector2, follow, re)
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:681")
 	_combat_at = Vector3.INF
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:682")
 	_noises.clear()
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:683")
 	counts["fleeing"] = fleeing
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:684")
 	counts["wary"] = wary
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:685")
 	counts["ambling"] = ambling
+	zzt = LoadTrace.zz(zzt, "wildlife_herds.gd tick:686")
 	if visuals:
 		_draw(threats, p_dt)
 

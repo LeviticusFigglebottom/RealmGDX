@@ -275,14 +275,21 @@ func escort_of(slot: int) -> Dictionary:
 
 ## Advances every escort from the players' positions ({slot: Vector3}). Returns the outcomes that ended.
 func tick(players: Dictionary) -> Array[Dictionary]:
+	var zzt := Time.get_ticks_usec()
 	var ended: Array[Dictionary] = []
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:279")
 	if _escorts.is_empty():
 		return ended
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:281")
 	var by_id: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:282")
 	for p: Dictionary in parties():
 		by_id[int(p["traffic_id"])] = p
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:284")
 	var slots := _escorts.keys()
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:285")
 	slots.sort()
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:286")
 	for sk: Variant in slots:
 		var slot := int(sk)
 		var e: Dictionary = _escorts[slot]
@@ -306,6 +313,7 @@ func tick(players: Dictionary) -> Array[Dictionary]:
 		if float(e["progress_m"]) >= ESCORT_DISTANCE_M:
 			_escorts.erase(slot)
 			ended.append(_finish_escort(slot, p))
+	zzt = LoadTrace.zz(zzt, "valley_caravan_parties.gd tick:309")
 	return ended
 
 

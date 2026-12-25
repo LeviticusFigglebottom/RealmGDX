@@ -51,9 +51,12 @@ func _on_unbind() -> void:
 
 
 func tick(_lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if book == null:
 		return
+	zzt = LoadTrace.zz(zzt, "sk_hooks_lore.gd tick:56")
 	_watch_signals()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_lore.gd tick:57")
 	_look_at_homes()
 
 

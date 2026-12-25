@@ -170,12 +170,18 @@ static func goal(lv: Node) -> String:
 # ------------------------------------------------------------------ the day
 
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if lv == null or lv.get(&"session") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:175")
 	_lv = lv
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:176")
 	_tl = tl
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:177")
 	_t -= dt
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:178")
 	var rec := record(lv)
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:179")
 	if _t <= 0.0:
 		_t = 0.25
 		if rec.is_empty():
@@ -187,8 +193,10 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_want = wanted(lv, rec)
 		if _on_foot(lv, rec) and _step_near(lv, rec, "pass", float(doc().get("pass_reach_m", 6.0))):
 			_step_done(lv, rec)
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:190")
 	if rec.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:192")
 	if String(rec["key"]) == "":
 		var b := KinCaller.of(lv)
 		b.party = {"id": posmod(int(String(rec["pid"])), 4096), "role": String((doc().get("looks", {}) as Dictionary).get(String(rec["role"]), "commoner")), "name": String(rec["caller"])}
@@ -199,6 +207,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 			_toast(word(lv, rec, "waits"))
 		if _on_foot(lv, rec) or not here(lv, rec):
 			b.step(dt, _want, _spot(lv, doc().get("spot", [])))
+	zzt = LoadTrace.zz(zzt, "town_kin.gd tick:202")
 	if String(rec["state"]) == "due" and not _called and _want != "" and _distance(lv, rec) <= CALL_NEAR_M:
 		_called = true
 		_toast(word(lv, rec, "arrive"))

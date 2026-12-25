@@ -44,11 +44,16 @@ func on_loaded(lv: Node) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_lv_ref = weakref(lv)
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd on_valley_tick:48")
 	_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd on_valley_tick:49")
 	if _t > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd on_valley_tick:51")
 	_t = POLL_S
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd on_valley_tick:52")
 	sync(lv)
 
 
@@ -171,13 +176,17 @@ static func _light(on: Node3D) -> Node3D:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd interact_candidates:175")
 	if bool(lv.get(&"_in_dungeon")):
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd interact_candidates:177")
 	for t: Dictionary in things(lv):
 		var at: Vector3 = t["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(t["reach"]) * 2.0:
 			out.append({"id": NAME + ":" + String(t["id"]), "thing": String(t["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": float(t["reach"]), "fixed": true})
+	zzt = LoadTrace.zz(zzt, "valley_town_sights.gd interact_candidates:181")
 	return out
 
 

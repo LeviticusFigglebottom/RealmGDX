@@ -576,13 +576,18 @@ func _traffic() -> RoadTraffic:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_grounded_props.gd _process:580")
 	if _accum < TICK_S or world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_grounded_props.gd _process:582")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_grounded_props.gd _process:583")
 	if is_instance_valid(world) and world.landscape != null and is_instance_valid(world.landscape) \
 			and world.landscape.get_instance_id() != _landscape_id:
 		build(world, visuals)   # the world was rebuilt for another hamlet (travel, quick load)
+	zzt = LoadTrace.zz(zzt, "valley_grounded_props.gd _process:586")
 	sync_caravans()
 
 

@@ -99,9 +99,12 @@ func _on_craft(_cmd: GameCommand, res: Dictionary) -> void:
 # ------------------------------------------------------------------ athletics: the body, polled
 
 func tick(p_lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var a := p_lv.get(&"player_actor") as RigActor if p_lv != null else null
+	zzt = LoadTrace.zz(zzt, "sk_hooks_grit.gd tick:103")
 	if a == null or not is_instance_valid(a) or book == null:
 		return
+	zzt = LoadTrace.zz(zzt, "sk_hooks_grit.gd tick:105")
 	if a != _actor:
 		if _actor != null and is_instance_valid(_actor) and _actor.landed.is_connected(_on_landed):
 			_actor.landed.disconnect(_on_landed)
@@ -109,7 +112,9 @@ func tick(p_lv: Node, _dt: float) -> void:
 		a.landed.connect(_on_landed)
 		_prev = Vector3.INF
 		_steps = -1.0
+	zzt = LoadTrace.zz(zzt, "sk_hooks_grit.gd tick:112")
 	apply_body(a)
+	zzt = LoadTrace.zz(zzt, "sk_hooks_grit.gd tick:113")
 	_stride(a)
 
 

@@ -163,24 +163,34 @@ func holds_player(lv: Node, _pos: Vector3) -> bool:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var lw := law(lv)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:167")
 	var pl := places(lv)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:168")
 	if lw == null or pl.is_empty():
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:170")
 	var slot := int(lv.get(&"local_slot"))
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:171")
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:172")
 	if lw.serving(slot):
 		# In the cell only the cell answers the key.
 		return [{"id": "law:cell", "pos": Vector3(pl.cell.x, pos.y, pl.cell.z), "reach": CELL_REACH_M, "fixed": true, "what": "cell"}]
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:175")
 	if lw.owed_hours(slot) > 0 and _flat(pl.cell_door, pos) <= 6.0:       # cloud SK magic: back of his own will
 		out.append({"id": "law:back", "pos": Vector3(pl.cell_door.x, pos.y, pl.cell_door.z), "reach": COURT_REACH_M, "fixed": true, "what": "back"})
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:177")
 	for k: String in (["court", "fence"] if int(pl.get("sid", 0)) == 0 else ["fence"]):     # elsewhere the court is a row on its house's card
 		var at: Vector3 = pl[k]
 		if _flat(at, pos) <= 6.0:
 			out.append({"id": "law:" + k, "pos": Vector3(at.x, pos.y, at.z), "reach": COURT_REACH_M if k == "court" else FENCE_REACH_M,
 				"fixed": true, "what": k})
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:182")
 	if String(lw.job(slot).get("stage", "")) == "carry" and _flat(pl.drop, pos) <= 6.0:
 		out.append({"id": "law:drop", "pos": Vector3(pl.drop.x, pos.y, pl.drop.z), "reach": DROP_REACH_M, "fixed": true, "what": "drop"})
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd interact_candidates:184")
 	return out
 
 
@@ -589,14 +599,21 @@ func _check_release(lv: Node, force := false) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var lw := law(lv)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:593")
 	if lw == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:595")
 	var slot := int(lv.get(&"local_slot"))
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:596")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:597")
 	lw.raise_hue(slot)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:598")
 	if lv.has_method(&"set_hands_stowed"):
 		lv.call(&"set_hands_stowed", &"lockup", lw.serving(slot))   # lane N cards (review item 29): no sword in the cell
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:600")
 	if lw.serving(slot):
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
@@ -604,11 +621,16 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_place_in_cell(lv)     # the gate is locked (the ways out before the time: rot on the bars, PrisonBars; under them, EarthWaysCell)
 		if lw.minutes_left(slot) <= 0:
 			_check_release(lv)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:607")
 	_draw(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:608")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:609")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:611")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:612")
 	if lw.blaze_burning(slot):
 		var pr: Object = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
 		var body: Variant = lv.get(&"player_actor")
@@ -616,9 +638,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			var saw := lw.watch_blaze(slot, TICK_S, (body as Node3D).global_position, pr.call(&"observers", true), Callable(pr, &"_los"))
 			if not saw.is_empty():
 				_say(lv, ScreenWords.w("valley.law_life.sees_you_by_the_light_of_the", {"lw": String(lw.store().call(&"first_name", int(saw[0])))}))
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:619")
 	lw.decay(slot)                 # first: a crime that comes out after days away does not wear off for the days before it did
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:620")
 	lw.charge_known_live(slot)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:621")
 	lw.carry_warrant(slot)
+	zzt = LoadTrace.zz(zzt, "valley_law_life.gd on_valley_tick:622")
 	lw.sync_warrant(slot)
 
 

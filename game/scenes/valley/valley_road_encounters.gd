@@ -581,13 +581,17 @@ func set_patrol_elapsed_ms(ms: int) -> void:
 
 ## Deterministically advances roadside patrol locomotion and keeps every watchman grounded on terrain.
 func tick_encounters(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down or _world == null or _encounters.is_empty():
 		return
 	# Politely halt patrol movement while the player is speaking with the patrol watchmen.
+	zzt = LoadTrace.zz(zzt, "valley_road_encounters.gd tick_encounters:587")
 	var patrol_conversing := is_modal_open() and _active_encounter_id == "road_patrol"
+	zzt = LoadTrace.zz(zzt, "valley_road_encounters.gd tick_encounters:588")
 	if not patrol_conversing and is_finite(dt) and dt > 0.0:
 		var step_ms := clampi(roundi(dt * 1000.0), 1, 250)
 		_patrol_elapsed_ms = (_patrol_elapsed_ms + step_ms) % PATROL_CYCLE_MS
+	zzt = LoadTrace.zz(zzt, "valley_road_encounters.gd tick_encounters:591")
 	_apply_patrol_kinematics()
 
 

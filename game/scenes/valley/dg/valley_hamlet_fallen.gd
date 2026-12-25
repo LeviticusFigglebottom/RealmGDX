@@ -245,14 +245,20 @@ func lay(lv: Node, slot: int, r: Dictionary) -> String:
 # ------------------------------------------------------------------ the days after
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fallen.gd tick:249")
 	if _t > 0.0 or hamlet.world == null or hamlet.people == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fallen.gd tick:251")
 	_t = 1.0
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fallen.gd tick:252")
 	for slot: int in hamlet.state.keys():
 		if hamlet._in_this_valley(slot):
 			_after(slot)
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fallen.gd tick:255")
 	_guard_ground()
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fallen.gd tick:256")
 	_draw_all()
 
 

@@ -730,20 +730,30 @@ func _hand_over(tl: Object, lv: Node) -> void:
 
 
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if lv != null and lv.get(&"session") != null:
 		_hand_over(tl, lv)
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:735")
 	if lv == null or lv.get(&"session") == null or not _has_rec(lv):
 		return
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:737")
 	_inj_t -= dt
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:738")
 	var day := TownLife.today(lv)
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:739")
 	if _inj_t > 0.0 and day == _last_day:
 		return
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:741")
 	_inj_t = 3.0
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:742")
 	var rec := record(lv)
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:743")
 	if day != _last_day:
 		_last_day = day
 		sync(tl, lv, rec)
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:746")
 	inject(tl, lv, rec)
+	zzt = LoadTrace.zz(zzt, "town_own.gd tick:747")
 	_stand(lv, rec)
 
 

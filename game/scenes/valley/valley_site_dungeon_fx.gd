@@ -183,13 +183,19 @@ func add_light(o: OmniLight3D, kind: String) -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_site_dungeon_fx.gd _process:187")
 	var cam := get_viewport().get_camera_3d()
+	zzt = LoadTrace.zz(zzt, "valley_site_dungeon_fx.gd _process:188")
 	if cam == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_site_dungeon_fx.gd _process:190")
 	var eye := cam.global_position
+	zzt = LoadTrace.zz(zzt, "valley_site_dungeon_fx.gd _process:191")
 	if _air != null:
 		_air.global_position = eye
+	zzt = LoadTrace.zz(zzt, "valley_site_dungeon_fx.gd _process:193")
 	for f: Array in _fires:
 		var o: OmniLight3D = f[0]
 		if o.global_position.distance_squared_to(eye) > 900.0:

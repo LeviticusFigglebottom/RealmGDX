@@ -86,10 +86,14 @@ func _say(lv: Node, text: String) -> void:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd interact_candidates:90")
 	var h := _homes(lv)
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd interact_candidates:91")
 	if h == null or AwayTown.is_away(lv):   # cloud Y: his house and the houses for sale are the home town's
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd interact_candidates:93")
 	for site: String in h.site_ids():
 		var hs := h.house(site)
 		var at: Vector3 = door_point(hs)
@@ -111,6 +115,7 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 				"reach": DOOR_REACH_M + 0.6, "fixed": true, "bias_deg": DOOR_BIAS_DEG})
 			var by := deed_point(f)
 			out.append({"id": "home_deed:" + site, "site": site, "bid": bid, "do": "deed", "pos": Vector3(by.x, pos.y, by.z), "reach": DOOR_REACH_M, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd interact_candidates:114")
 	return out
 
 
@@ -277,6 +282,7 @@ func _use_inside(lv: Node, h: ValleyHomes, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if room.held != "":
 		var hk := _homes(lv)
 		if hk == null or int(hk.store_of(_slot(lv), room.held_bid).get(room.held, 0)) <= 0:
@@ -284,20 +290,30 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		room.carry(lv, room.frame(lv, String(hk.house_by_bid(room.held_bid).get("site", ""))) if hk != null and room.held != "" else {})
 	elif room.has_ghost():
 		room.carry(lv, {})
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:287")
 	_tick_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:288")
 	if _tick_acc < 0.25:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:290")
 	_tick_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:291")
 	var h := _homes(lv)
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:292")
 	if h == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:294")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:295")
 	h.reckon(slot, h.today())
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:296")
 	for line: Variant in h.take_news(slot):
 		_say(lv, String(line))
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:298")
 	for left: Dictionary in h.take_later(slot):
 		_wait_lines.append(left)
 		_wait_s = LATER_S
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:301")
 	if not _wait_lines.is_empty():
 		_wait_s -= 0.25
 		if _wait_s <= 0.0:
@@ -305,8 +321,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				if h.standing_at_door(slot, int(told["bid"])) == String(told["door"]):      # not after a load to before it
 					_say(lv, String(told["text"]))
 			_wait_lines.clear()
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:308")
 	_found_in(lv, h)
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:309")
 	sync_decor(lv)
+	zzt = LoadTrace.zz(zzt, "valley_homes_life.gd on_valley_tick:310")
 	if not AwayTown.is_away(lv):
 		room.sync(lv, h)
 

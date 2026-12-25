@@ -366,19 +366,28 @@ static func _hand(f: Dictionary) -> Vector3:
 
 ## Each tick of his record, whatever he is at: his Will, his burns, the light at his hand, and a spell he was knocked out of.
 func tick(enc: ValleyCombatEncounters, f: Dictionary, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	tick_touches(dt)
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:370")
 	rest(dt)
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:371")
 	var actor := f.get("actor", null) as EncounterActor
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:372")
 	if not casting.is_empty() and String(f["state"]) != "windup":
 		lose()                                            # knocked out of it before it flew
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:374")
 	if casting.is_empty():
 		if actor.anim.cast_charge > 0.0:
 			_show_charge(actor, 0.0)
 			let_go(actor)
 		return
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:379")
 	var frac := clampf(float(f.get("windup_clock", 0.0)) / maxf(float(f["windup_sec"]), 0.01), 0.0, 1.0)
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:380")
 	actor.anim.spell_gesture = StringName(String((rules().get("gestures", {}) as Dictionary).get(String(casting.school), "flame")))
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:381")
 	_show_charge(actor, maxf(frac, 0.02))
+	zzt = LoadTrace.zz(zzt, "foe_caster.gd tick:382")
 	gather(actor, enc.get_parent(), _hand(f), frac, dt)
 
 

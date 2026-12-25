@@ -138,20 +138,30 @@ func _now() -> int:
 # ------------------------------------------------------------------ the frame
 
 func frame(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not auto_tick:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:143")
 	_after_load()
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:144")
 	_step_march()
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:145")
 	var now := _now()
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:146")
 	var vb := _vb()
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:147")
 	var pledged := int(vb.marching.get(local_slot(), 0)) if vb != null else 0
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:148")
 	if now != _last_tick or pledged != _last_pledge:     # the Chronicle steps an hour at a time: a pledge is answered at once
 		_last_tick = now
 		_last_pledge = pledged
 		poll()
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:152")
 	if messenger == null:
 		messenger = WarMessenger.make(self)
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:154")
 	messenger.frame(_dt)
+	zzt = LoadTrace.zz(zzt, "valley_war_campaign.gd frame:155")
 	_show_next()
 
 

@@ -126,12 +126,18 @@ func _director() -> AiDirector:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_sickness.gd _process:130")
 	_up += dt
+	zzt = LoadTrace.zz(zzt, "valley_sickness.gd _process:131")
 	if _t < LOOK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_sickness.gd _process:133")
 	var step := _t
+	zzt = LoadTrace.zz(zzt, "valley_sickness.gd _process:134")
 	_t = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_sickness.gd _process:135")
 	look(step)
 
 

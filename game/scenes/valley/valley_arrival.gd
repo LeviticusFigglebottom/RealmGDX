@@ -190,8 +190,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or (settled and _asked) or not bool(host.get(&"_ready_done")) or _veiled():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_arrival.gd _process:195")
 	if not settled:
 		var ctrl := _ctrl()
 		if ctrl == null:
@@ -203,9 +205,12 @@ func _process(dt: float) -> void:
 		_left = left
 		settled = _t >= 1.0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_arrival.gd _process:206")
 	if _asked:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_arrival.gd _process:208")
 	_ask_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_arrival.gd _process:209")
 	if _ask_t >= ASK_AFTER_S:
 		# A card may stand open this very second (envoys, a fight): the question waits for it, and is never lost (cloud PR).
 		var o := ValleyOrientation.of(host)

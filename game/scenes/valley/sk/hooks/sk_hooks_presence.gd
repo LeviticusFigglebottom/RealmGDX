@@ -48,7 +48,9 @@ func _on_unbind() -> void:
 
 
 func tick(_lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_wire()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_presence.gd tick:52")
 	_poll_attitude()
 
 

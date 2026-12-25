@@ -985,14 +985,18 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	tick(delta)
 
 
 func _process(delta: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var eye := Vector3.ZERO
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd _process:993")
 	if visuals and is_inside_tree():
 		var cam := get_viewport().get_camera_3d()
 		eye = cam.global_position if cam else Vector3.ZERO
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd _process:996")
 	update_views(eye, delta)
 
 
@@ -1023,12 +1027,18 @@ func update_views(eye: Vector3, delta: float) -> void:
 ## Advances the matter at a fixed 30 Hz (sync: at most MAX_STEPS_PER_FRAME steps per call, the rest is dropped;
 ## async: at most one step in flight, at the ladder's step rate).
 func tick(delta: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var t0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1027")
 	_time += delta
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1028")
 	_regen_will(delta)
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1029")
 	_in_tick = true
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1030")
 	if not _pending.is_empty():
 		_poll_pending()
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1032")
 	if prewarm and (not plan_sites.is_empty() or own_sites.is_valid()):
 		_prewarm_t += delta
 		if _prewarm_t >= PREWARM_EVERY_S:
@@ -1037,20 +1047,27 @@ func tick(delta: float) -> void:
 				var g: Callable = players[ps].getter
 				if g.is_valid() and prewarm_near(g.call()) != "":
 					break
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1040")
 	if async_step:
 		_tick_async(delta)
 		_in_tick = false
 		_frame_us += Time.get_ticks_usec() - t0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1045")
 	_acc += delta
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1046")
 	var n := 0
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1047")
 	while _acc >= STEP_DT and n < MAX_STEPS_PER_FRAME:
 		_acc -= STEP_DT
 		step_once()
 		n += 1
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1051")
 	if n >= MAX_STEPS_PER_FRAME:
 		_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1053")
 	_in_tick = false
+	zzt = LoadTrace.zz(zzt, "valley_spell_caster.gd tick:1054")
 	_frame_us += Time.get_ticks_usec() - t0
 
 

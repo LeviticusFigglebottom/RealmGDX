@@ -1453,7 +1453,9 @@ func base_bp(good: StringName) -> int:
 
 ## The places in reach of `pos`, as InteractPick candidates (LivingValley.interact_candidates).
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_land.gd interact_candidates:1457")
 	for id: String in places.keys():
 		var p: Dictionary = places[id]
 		var at: Vector3 = p["pos"]
@@ -1461,6 +1463,7 @@ func interact_candidates(pos: Vector3) -> Array:
 			continue
 		out.append({"id": "land:" + id, "kind": "land", "ref": id, "label": String(p["label"]), "words": words_for(_slot(), id),
 			"pos": Vector3(at.x, pos.y, at.z), "reach": float(p["reach"]), "fixed": true})
+	zzt = LoadTrace.zz(zzt, "valley_land.gd interact_candidates:1464")
 	return out
 
 
@@ -2443,21 +2446,32 @@ func _toast(text: String) -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if angling != null:
 		angling.step(dt)
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2448")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2449")
 	if _accum < TICK_S or world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2451")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2452")
 	_catch_up()
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2453")
 	_apply_market()
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2454")
 	for sk: Variant in slots.keys():
 		_sweep_sim_creel(int(sk), false)      # a cast made through the ledger page lands in the ledger too
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2456")
 	if _keepers != null and is_instance_valid(_keepers):
 		for id: String in _keeper_ids:
 			_keepers.set_person_shown(id, keeper_here(id))
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2459")
 	hands.sync()
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2460")
 	_watch_keeper()
+	zzt = LoadTrace.zz(zzt, "valley_land.gd _process:2461")
 	if slots.has(_slot()):
 		_try_thanks(_slot())
 

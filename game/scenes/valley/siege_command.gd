@@ -356,9 +356,12 @@ func _on_top(outcome: int, lost: Array, _b: Dictionary, slot: int, c: Dictionary
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "siege_command.gd tick:360")
 	if climb.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "siege_command.gd tick:362")
 	if vs.state().siege.is_empty():
 		climb = {}
 	elif _t - float(climb.t) > cfg("climb_s", 90.0):

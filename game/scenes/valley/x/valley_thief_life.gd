@@ -370,9 +370,12 @@ static func picks_left(lv: Node) -> int:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var b := box_at(lv)
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd interact_candidates:374")
 	if b == Vector3.INF or Vector2(pos.x - b.x, pos.z - b.z).length() > 4.0 or box_owner(lv) == 0:
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd interact_candidates:376")
 	return [{"id": "thief:box", "pos": Vector3(b.x, pos.y, b.z), "reach": BOX_REACH_M, "fixed": true}]
 
 
@@ -619,13 +622,20 @@ func _tell(lv: Node, rec: Dictionary, line: String) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_hold_low(lv)
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:623")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:624")
 	if _t < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:626")
 	_t = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:627")
 	_missed(lv)
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:628")
 	_refill(lv)
+	zzt = LoadTrace.zz(zzt, "valley_thief_life.gd on_valley_tick:629")
 	_draw(lv)
 
 

@@ -68,20 +68,29 @@ func _exit_tree() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if hamlet == null or hamlet.host == null or not is_instance_valid(hamlet.host) or hamlet.world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:77")
 	_refresh_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:78")
 	if _refresh_t <= 0.0:
 		_refresh_t = REFRESH_S
 		refresh()
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:81")
 	var me: Variant = hamlet.host.get(&"player_actor")
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:82")
 	var eye := (me as Node3D).global_position if me is Node3D and is_instance_valid(me) else Vector3.INF
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:83")
 	var talk_key := ValleyTalk.of(hamlet.host).talking_key if not folk.is_empty() else ""
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:84")
 	_fire_crew()
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_people.gd tick:85")
 	for f: Folk in folk:
 		f.held = f.key == talk_key
 		_move(f, dt, eye)

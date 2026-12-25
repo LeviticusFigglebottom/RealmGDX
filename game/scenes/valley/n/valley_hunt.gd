@@ -207,15 +207,23 @@ func _clear_away(id: int) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_beat += dt
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:211")
 	if _beat < 0.25 or land == null or land.world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:213")
 	var step := _beat
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:214")
 	_beat = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:215")
 	var w := herds()
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:216")
 	if w == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:218")
 	var culled: Dictionary = land.shared.get("culled", {})
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:219")
 	for a: WildlifeHerds.Animal in w.animals.duplicate():
 		if culled.has(str(a.id)):
 			if land._day() < int(culled[str(a.id)]):
@@ -231,6 +239,7 @@ func _physics_process(dt: float) -> void:
 				_fall(a)
 			elif float(rec["bleed"]) <= 0.0:
 				hp.erase(a.id)              # a graze: it lives
+	zzt = LoadTrace.zz(zzt, "valley_hunt.gd _physics_process:234")
 	for id: int in carcasses.keys():
 		if land.now_minutes() - int(carcasses[id]["at"]) > KEEP_MIN:
 			_clear_away(id)

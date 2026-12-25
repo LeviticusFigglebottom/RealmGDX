@@ -221,9 +221,13 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:225")
 	var hs := homes(lv)
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:226")
 	var here := inside_of(lv, pos)
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:227")
 	if here == "":
 		for site: String in hs.keys():
 			var at := (hs[site]["door"] as Vector3) + (hs[site]["out"] as Vector3) * 0.6
@@ -231,19 +235,26 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				out.append({"id": ID_KNOCK + site, "pos": Vector3(at.x, pos.y, at.z), "reach": DOOR_REACH_M, "fixed": true})
 		out.append_array(_town_candidates(lv, pos))
 		return out
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:234")
 	var h: Dictionary = hs[here]
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:235")
 	var looks: Array = h["looks"]
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:236")
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:241")
 	if _at_work.has(here):
 		var kp: Vector3 = _keeper_spot(h)["pos"]
 		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "bias_deg": NEAR_BIAS_DEG})
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:244")
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:245")
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
 		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
+	zzt = LoadTrace.zz(zzt, "home_visits.gd interact_candidates:247")
 	return out
 
 
@@ -397,7 +408,9 @@ func choose(lv: Node, id: String) -> void:
 
 ## Through the doorway, in or out: the body is set down a step beyond the sill, facing on.
 func step(lv: Node, site: String, inward: bool) -> void:
+	var zzt := Time.get_ticks_usec()
 	var h: Dictionary = homes(lv).get(site, {}) as Dictionary
+	zzt = LoadTrace.zz(zzt, "home_visits.gd step:401")
 	if not h.is_empty():
 		set_down(lv, h["door"], h["out"], inward)
 
@@ -594,17 +607,26 @@ func _seen(lv: Node) -> Dictionary:
 ## Twice a second: a player who walked in on people asleep, however he came in, wakes one, and it is a Trespass, once a
 ## night in each house.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:598")
 	if _acc < 0.5:
 		return
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:600")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:601")
 	var pc := lv.get(&"player_actor") as Node3D
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:602")
 	if pc == null or not is_instance_valid(pc):
 		return
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:604")
 	_keep(lv, pc.global_position)
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:605")
 	var site := inside_of(lv, pc.global_position)
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:606")
 	if site == "" or home_state(lv, site) != "asleep":
 		return
+	zzt = LoadTrace.zz(zzt, "home_visits.gd on_valley_tick:608")
 	for who: Dictionary in household(lv, site):
 		if bool(who["asleep"]):
 			var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds

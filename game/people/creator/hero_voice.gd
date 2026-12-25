@@ -140,14 +140,20 @@ static func bus_of(kind: StringName) -> StringName:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _player.playing:
 		_follow()
+	zzt = LoadTrace.zz(zzt, "hero_voice.gd _process:145")
 	_cool = maxf(0.0, _cool - dt)
+	zzt = LoadTrace.zz(zzt, "hero_voice.gd _process:146")
 	_effort_cool = maxf(0.0, _effort_cool - dt)
+	zzt = LoadTrace.zz(zzt, "hero_voice.gd _process:147")
 	_greet_cool = maxf(0.0, _greet_cool - dt)
+	zzt = LoadTrace.zz(zzt, "hero_voice.gd _process:148")
 	if not _due.is_empty() and WorkerThreadPool.is_task_completed(int(_due.task)):
 		_sound(_due)
 		_due = {}
+	zzt = LoadTrace.zz(zzt, "hero_voice.gd _process:151")
 	_watch_talk(dt)
 
 

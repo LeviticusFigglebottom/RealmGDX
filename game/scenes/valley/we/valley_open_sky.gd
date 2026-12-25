@@ -128,34 +128,51 @@ func on_loaded(_lv: Node) -> void:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_quiet = maxf(0.0, _quiet - dt)
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:132")
 	if not pending.is_empty() and bool(pending["warned"]):
 		pending["left"] = float(pending["left"]) - dt
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:134")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:135")
 	_slow += dt
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:136")
 	if _acc < READ_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:138")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:139")
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:140")
 	var s := lv.get(&"session") as ValleySession
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:141")
 	var design := _design(lv)
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:142")
 	if design == null or a == null or not is_instance_valid(a) or not a.is_inside_tree() or s == null or s.weather_sim == null:
 		_rest(a)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:145")
 	if bool(lv.get(&"_in_dungeon")):
 		_rest(a)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:148")
 	var w := lv.get(&"world") as ValleyWorld
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:149")
 	if w.region != null and w.region.look != null:             # what lies on the lands, to whoever draws them
 		_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), READ_S)
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:151")
 	if w.is_held(a):                                           # set down, and the ground still coming: where he is is said first
 		_quiet = maxf(_quiet, 1.0)
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:153")
 	var open := w.hamlet_containing(a.global_position) < 0
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:154")
 	if _slow >= SLOW_S:
 		_slow = 0.0
 		_look_round(lv, w, a)
 		_heat(lv, s, a)
 		_signs(lv, s, w, a, design, open)
+	zzt = LoadTrace.zz(zzt, "valley_open_sky.gd on_valley_tick:159")
 	_storm(lv, s, w, a, open)
 
 

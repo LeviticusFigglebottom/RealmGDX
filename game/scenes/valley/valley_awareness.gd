@@ -32,13 +32,20 @@ static func of(valley: LivingValley) -> ValleyAwareness:
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_deed_left = maxf(0.0, _deed_left - dt)
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:36")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:37")
 	if _acc < EVERY_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:39")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:40")
 	_look_at_deeds()
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:41")
 	reading = read()
+	zzt = LoadTrace.zz(zzt, "valley_awareness.gd tick:42")
 	if host.hud != null:
 		host.hud.set_awareness(reading)
 

@@ -204,15 +204,23 @@ func go_out(lv: Node, slot: int, pack: bool) -> Dictionary:
 # ------------------------------------------------------------------ the frame
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	var st := EarthWays.state(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:208")
 	var ss := st.of_slot(slot)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:209")
 	var gone: Dictionary = ss.get("gone", {})
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:210")
 	var lw := _law(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:211")
 	if lw == null:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:213")
 	var now := EarthWays.tick_of(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:214")
 	if int(ss.get("no_pick", 0)) == 1 and not lw.serving(slot):
 		ss["no_pick"] = 0                      # let out: his pick comes off the bars with his other things
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:216")
 	if not gone.is_empty() and lw.serving(slot):
 		# taken again: the hours he owes are in the new sentence already (ValleyLaw.start_sentence)
 		ss["gone"] = {}
@@ -224,7 +232,9 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 		var ll := ValleyLawLife.of(lv)
 		lw.charge_break(slot, ll.places(lv).cell)
 		ew.say(lv, EarthWays.word("cell_found"), slot)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:227")
 	var cs := st.part("cell")
+	zzt = LoadTrace.zz(zzt, "earth_ways_cell.gd tick:228")
 	if int(cs.get("found", 0)) == 1 and int(cs.get("paved", 0)) == 0 and now >= int(cs.get("found_tick", 0)) + int(num("pave_days")) * 1440 and not lw.serving(slot):
 		var a: Variant = lv.get(&"player_actor")
 		var g := line_of(lv)

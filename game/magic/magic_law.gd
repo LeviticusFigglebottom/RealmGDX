@@ -125,13 +125,20 @@ static func in_yard(lv: Node, pos: Vector3) -> bool:
 
 ## Once a look: who is in a fight now, so that the blow after it is still the fight's (defending). Seconds since, per slot.
 static func tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var foes: Variant = lv.call(&"_melee_foes") if lv.has_method(&"_melee_foes") else null
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:129")
 	var slot := int(lv.get(&"local_slot")) if lv.get(&"local_slot") != null else 0
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:130")
 	var on := foes != null and is_instance_valid(foes) and bool((foes as Object).call(&"is_player_in_combat", slot))
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:131")
 	if not on and not lv.has_meta(FOUGHT):
 		return
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:133")
 	var since: Dictionary = lv.get_meta(FOUGHT, {})
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:134")
 	since[slot] = 0.0 if on else float(since.get(slot, INF)) + dt
+	zzt = LoadTrace.zz(zzt, "magic_law.gd tick:135")
 	lv.set_meta(FOUGHT, since)
 
 

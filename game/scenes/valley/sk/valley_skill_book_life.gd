@@ -274,6 +274,7 @@ static func weapon_felt(b: SkillBook, player_slot: int, mods: Dictionary) -> Dic
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(_lv: Node, _pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	return []
 
 
@@ -286,9 +287,13 @@ func use_interact_target(_lv: Node, _t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_clock += dt
+	zzt = LoadTrace.zz(zzt, "valley_skill_book_life.gd on_valley_tick:290")
 	_since_toast += dt
+	zzt = LoadTrace.zz(zzt, "valley_skill_book_life.gd on_valley_tick:291")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_skill_book_life.gd on_valley_tick:292")
 	if _acc >= TICK_S:
 		_acc = 0.0
 		if ensure(lv) == null:
@@ -297,6 +302,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			if h.has_method(&"tick"):
 				h.call(&"tick", lv, TICK_S)
 		_watch_rest(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skill_book_life.gd on_valley_tick:300")
 	_pump_toasts(lv)
 
 

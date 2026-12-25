@@ -59,16 +59,24 @@ func _bind_saddle() -> void:
 
 
 func tick(p_lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if p_lv != lv or book == null:
 		return
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:64")
 	_roll_day()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:65")
 	_bind_saddle()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:66")
 	var vm := lv.get_node_or_null(ValleyMounts.NODE_NAME) as ValleyMounts
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:67")
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:68")
 	if vm == null or a == null or not is_instance_valid(a) or not vm.is_mounted(slot):
 		_last_pos = Vector3.INF
 		return
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:71")
 	var p := a.global_position
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:72")
 	if _last_pos.is_finite():
 		var step := Vector2(p.x - _last_pos.x, p.z - _last_pos.z).length()
 		if step <= RIDE_JUMP_M:
@@ -80,6 +88,7 @@ func tick(p_lv: Node, _dt: float) -> void:
 			if _bank >= RIDE_STEP_M:
 				use("riding:ride", _bank)
 				_bank = 0.0
+	zzt = LoadTrace.zz(zzt, "sk_hooks_finesse.gd tick:83")
 	_last_pos = p
 
 

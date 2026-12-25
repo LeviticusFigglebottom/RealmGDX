@@ -265,33 +265,47 @@ func _war_line(row: Dictionary) -> String:
 # ------------------------------------------------------------------ the frame
 
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _ch() == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:275")
 	if not _session().has_meta(META):
 		_session().set_meta(META, weakref(self))
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:277")
 	_after_load()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:278")
 	var in_dungeon := _in_dungeon()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:279")
 	if post != null:
 		post.visible = not in_dungeon
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:281")
 	if serjeant != null and is_instance_valid(serjeant) and not in_dungeon:
 		serjeant.targets = []
 		serjeant.move_speed_now = 0.0
 		serjeant.encounter_tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:285")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:286")
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_post()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:289")
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:290")
 	_watch_line()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:291")
 	var now := _now()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:292")
 	if now != _last_tick:
 		_last_tick = now
 		poll()
+	zzt = LoadTrace.zz(zzt, "valley_service.gd tick:295")
 	_show_next()
 
 

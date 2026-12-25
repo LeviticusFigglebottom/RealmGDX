@@ -184,40 +184,69 @@ func reset() -> void:
 ## Reads the Chronicle and surfaces what changed (see the class notes). `journey_start`: also proclaims what is
 ## already going on (a running war, a host in the field, a recent crowning). Returns a summary for tests.
 func update(journey_start: bool = false) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:188")
 	var s := session
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:189")
 	if s == null or s.get(&"chronicle") == null:
 		return {"ok": false}
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:191")
 	if _adapter != null and _adapter.has_staged:
 		_apply_staged()
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:193")
 	var ch: Object = s.chronicle
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:194")
 	var now := int(ch.call(&"get_tick"))
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:195")
 	if last_day >= 0 and now / TICKS_PER_DAY < last_day:
 		reset()                                    # the Chronicle went back (an older save) and brought no watch
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:197")
 	var first := not started
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:198")
 	started = true
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:199")
 	_ms_bump.clear()
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:200")
 	last_day = now / TICKS_PER_DAY
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:201")
 	var w := _read_world(ch)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:202")
 	var out := {"ok": true, "heralds": 0, "levied": 0, "returned": 0, "refugees": 0, "tick": now}
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:203")
 	var valley_sid := int(s.active_settlement_id)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:204")
 	var vrealm := int((w.setl.get(valley_sid, {}) as Dictionary).get("owner", 0))
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:205")
 	var watched := _watched_realms(w)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:206")
 	var ongoing := journey_start or first
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:207")
 	for rid: int in watched:
 		out.heralds += _watch_realm(w, rid, now, ongoing)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:209")
 	out.heralds += _watch_reach(w, valley_sid, vrealm, now, ongoing, out)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:210")
 	if journey_start and int(out.refugees) == 0:
 		out.refugees = int(out.refugees) + _first_day_refugees(w, valley_sid, now)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:212")
 	var lv := _watch_levy(w, valley_sid, vrealm, now)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:213")
 	out.levied = int(lv.levied)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:214")
 	out.returned = int(lv.returned)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:215")
 	_apply_absence()
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:216")
 	if notice_poll.is_valid() and (int(out.heralds) + int(out.levied) + int(out.returned) + int(out.refugees)) > 0:
 		notice_poll.call(now * 1000)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:218")
 	last_usec = Time.get_ticks_usec() - us0
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:219")
 	max_usec = maxi(max_usec, last_usec)
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:220")
 	out["usec"] = last_usec
+	zzt = LoadTrace.zz(zzt, "realm_watch.gd update:221")
 	return out
 
 

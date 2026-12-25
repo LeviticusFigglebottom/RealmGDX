@@ -337,15 +337,23 @@ func _beside(lv: Node, at: Vector3) -> void:
 
 
 func tick(lv: Node, _slot: int, _ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	if DisplayServer.get_name() == "headless" or (_props != null and is_instance_valid(_props)):
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:342")
 	var h := hoard_pos(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:343")
 	if not h.is_finite():
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:345")
 	_props = Node3D.new()
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:346")
 	_props.name = "EarthWaysCairn"
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:347")
 	lv.add_child(_props)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:348")
 	var mi := AiVoxelModels.make("waycairn", true)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cache.gd tick:349")
 	if mi != null:
 		mi.position = h
 		mi.rotation.z = 0.16

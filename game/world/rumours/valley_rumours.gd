@@ -456,38 +456,62 @@ func hear_event(lv: Node, ev: Dictionary) -> bool:
 # ------------------------------------------------------------------ the frame: walking, seeing, arriving
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd on_valley_tick:460")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd on_valley_tick:462")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd on_valley_tick:463")
 	step(lv)
 
 
 ## One look round (the frame calls it every TICK_S; tests may call it after a walk).
 func step(lv: Node) -> void:
+	var zzt := Time.get_ticks_usec()
 	var actor := lv.get(&"player_actor") as Node3D
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:469")
 	var mk := knowledge(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:470")
 	var b := book(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:471")
 	if actor == null or not is_instance_valid(actor) or mk == null or b == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:473")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:474")
 	var pos := actor.global_position
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:475")
 	var tick := _tick(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:476")
 	var view: Dictionary = _words("view")
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:477")
 	last_walk_m = walk_m(lv, float(view.get("walk_m", 36.0)))   # cloud SK: scouting.walk_reveal_mult
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:478")
 	mk.reveal(slot, pos, last_walk_m)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:479")
 	var rds := roads(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:480")
 	var under := nearest_road(rds, pos, ROAD_UNDERFOOT_M)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:481")
 	if under != "":
 		mk.know_road(slot, under, String((rds[under] as Dictionary)["klass"]), "walked", tick)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:483")
 	_look_out(lv, slot, pos)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:484")
 	_arrive(lv, b, mk, slot, pos)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:485")
 	_correct(lv, mk, slot, pos)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:486")
 	PlaceBook.arrive(lv, slot, pos, tick)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:487")
 	var d := today(lv)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:488")
 	for rid: String in b.fade(slot, d, int(_reg("fade_days", 7)), int(_reg("resolved_keep", 24))):
 		var r := b.rumour(slot, rid)
 		mk.confirm(slot, rid, "faded", RumourMill.fill(String((_words("resolve").get("mark", {}) as Dictionary).get("faded", "{Name}")), {"Name": RumourMill.cap(String(r.get("name", ""))), "name": String(r.get("name", ""))}), tick)
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd step:491")
 	if d * TICKS_PER_DAY == tick or posmod(tick, 60) == 0:
 		mk.prune(slot, tick)
 
@@ -599,14 +623,19 @@ func resolve(lv: Node, rid: String, sb: Dictionary) -> String:
 # ------------------------------------------------------------------ signposts (ValleyLife interact)
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var sg: Dictionary = _words("sign")
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd interact_candidates:603")
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd interact_candidates:604")
 	var i := 0
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd interact_candidates:605")
 	for st: Dictionary in signposts(lv):
 		var at: Vector3 = st["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(sg.get("near_m", 8.0)):
 			out.append({"id": CAND + str(i), "pos": Vector3(at.x, pos.y, at.z), "reach": float(sg.get("reach_m", 3.0)), "fixed": true, "sign_pos": at})
 		i += 1
+	zzt = LoadTrace.zz(zzt, "valley_rumours.gd interact_candidates:610")
 	return out
 
 

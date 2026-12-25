@@ -219,19 +219,26 @@ static func find_ground(lv: Node, near: String, offset: Array, room := 0.0) -> V
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	if state(lv) == null or lv.get(&"world") == null or EarthWaysEarth.node(lv) == null:
 		return []
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:224")
 	var lw := ValleyLaw.of(lv.get(&"session"))
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:225")
 	if lw != null and lw.serving(slot_of(lv)):
 		return []                                 # in the lock-up its own card has the rows
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:227")
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:228")
 	fallen = ValleyHamlet.of(lv).fallen if lv is LivingValley else null
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:229")
 	for nm: String in ["siege", "grave", "cellar", "cache"] + (["fallen"] if fallen != null else []):
 		for c: Dictionary in _part(nm).call(&"candidates", lv, pos):
 			c["part"] = nm
 			c["id"] = "earth_ways:%s:%s" % [nm, String(c.get("ref", ""))]
 			c["fixed"] = true
 			out.append(c)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd interact_candidates:235")
 	return out
 
 
@@ -354,18 +361,30 @@ func _close_on(lv: Node) -> void:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:358")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:360")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:361")
 	if state(lv) == null or lv.get(&"world") == null or lv.get(&"player_actor") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:363")
 	var slot := slot_of(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:364")
 	if not _to_close.is_empty():
 		_close_on(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:366")
 	cell.tick(lv, slot, self)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:367")
 	siege.tick(lv, slot, self)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:368")
 	grave.tick(lv, slot, self)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:369")
 	cache.tick(lv, slot, self)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:370")
 	cellar.tick(lv, slot, self)
+	zzt = LoadTrace.zz(zzt, "earth_ways.gd on_valley_tick:371")
 	ditch.tick(lv, slot, self)

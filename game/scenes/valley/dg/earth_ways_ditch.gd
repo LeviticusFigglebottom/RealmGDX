@@ -80,15 +80,21 @@ func changes() -> int:
 
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	_bind(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:84")
 	if _mesh_task >= 0 and WorkerThreadPool.is_task_completed(_mesh_task):
 		WorkerThreadPool.wait_for_task_completion(_mesh_task)
 		_mesh_task = -1
 		_show_mesh(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:88")
 	if _earth == null:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:90")
 	var st := EarthWays.state(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:91")
 	var w: Object = lv.get(&"world")
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:92")
 	if _seen_load != st.load_seq or _world != w.get_instance_id():
 		_seen_load = st.load_seq
 		_world = w.get_instance_id()
@@ -99,6 +105,7 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 			_columns[Vector2i(int((m as Array)[0]), int((m as Array)[1]))] = true
 		if not _columns.is_empty():
 			flood(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:102")
 	if not _changed.is_empty():
 		var near := false
 		for c: Vector3i in _changed:
@@ -116,6 +123,7 @@ func tick(lv: Node, slot: int, ew: EarthWays) -> void:
 			elif wet.size() < was and not _told_bank:
 				_told_bank = true
 				ew.say(lv, EarthWays.word("ditch_bank"), slot)
+	zzt = LoadTrace.zz(zzt, "earth_ways_ditch.gd tick:119")
 	_watch_fire(lv, slot, ew)
 
 

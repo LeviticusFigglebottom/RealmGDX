@@ -512,20 +512,31 @@ func _settle_debt_at(tl: Object, lv: Node, rec: Dictionary, cfg: Dictionary, sid
 
 ## On the frame: once a valley day, every debt is brought up to date (a debt runs late whether or not you visit).
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session(lv)
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:516")
 	if s == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:518")
 	var log := TownLifeLog.of(s)
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:519")
 	if log == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:521")
 	var raw := log.part(_slot(lv), PART)
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:522")
 	if raw.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:524")
 	var rec := norm(raw)
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:525")
 	var today := int(TownLife.today(lv))
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:526")
 	if int(rec["tick_day"]) == today:
 		return
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:528")
 	rec["tick_day"] = today
+	zzt = LoadTrace.zz(zzt, "town_bank.gd tick:529")
 	for sid: String in (rec["debts"] as Dictionary).keys():
 		var d: Dictionary = (rec["debts"] as Dictionary)[sid]
 		var biz: Dictionary = tl.call(&"business", lv, String(d["bid"])) as Dictionary

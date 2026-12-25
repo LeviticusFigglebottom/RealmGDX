@@ -47,24 +47,38 @@ func _session() -> ValleySession:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd _process:51")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd _process:53")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd _process:54")
 	tick()
 
 
 func tick() -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:59")
 	if s == null or s.weather_sim == null or not bool(host.get(&"_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:61")
 	_drought(s)
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:62")
 	tell_chronicle(s)
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:63")
 	_tell_season(s)
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:64")
 	var slot := int(host.get(&"local_slot"))
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:65")
 	var a := host.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:66")
 	var under := bool(host.get(&"_in_dungeon"))
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:67")
 	var firm := true
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:68")
 	if a != null and is_instance_valid(a):
 		firm = under or _roofed(a)
 		var paved := firm or _paved(a.global_position)
@@ -73,14 +87,18 @@ func tick() -> void:
 		if a.carrier == null:
 			ValleyOpenSky.felt(host, 1.0 if firm else WeOpenSky.gale_pace(host, a.velocity))
 		_say(s, slot, a, firm or paved)
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:76")
 	var foes := host.get(&"combat_encounters") as ValleyCombatEncounters
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:77")
 	if foes != null and is_instance_valid(foes):
 		var share := 1.0 if under else WeatherActs.pace_him(s, WeatherActs.FOOT)
 		for f: Dictionary in foes._fighters:
 			var fa: Variant = f.get("actor")
 			if fa is RigActor and is_instance_valid(fa):
 				(fa as RigActor).ground_pace = share if a == null or a.ground_pace < 1.0 else 1.0     # nobody fights on a better footing than he
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:83")
 	var mounts := ValleyMounts.of(host) if host.has_node(ValleyMounts.NODE_NAME) else null
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:84")
 	if mounts != null:
 		for hv: Variant in (mounts.bodies.get(slot, {}) as Dictionary).values():
 			var hb := hv as HorseBody
@@ -88,7 +106,9 @@ func tick() -> void:
 				hb.ground_pace = 1.0 if under else WeatherActs.pace_him(s, WeatherActs.MOUNT, _paved(hb.global_position)) * ValleyOpenSky.gale_of(host, hb.velocity())
 				if a != null and is_instance_valid(a) and a.carrier == hb:
 					ValleyOpenSky.felt(host, 1.0 if under else WeOpenSky.gale_pace(host, hb.velocity()))
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:91")
 	var ai := host.get(&"ai_director") as AiDirector
+	zzt = LoadTrace.zz(zzt, "valley_we_roads.gd tick:92")
 	if ai != null and is_instance_valid(ai):
 		if ai.traffic != null and is_instance_valid(ai.traffic):
 			ai.traffic.pace_foot = WeatherActs.pace(s, WeatherActs.FOOT)

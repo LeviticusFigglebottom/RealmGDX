@@ -262,9 +262,12 @@ func _lay_down(lv: Node, m: int) -> void:
 
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s: Object = lv.get(&"session")
+	zzt = LoadTrace.zz(zzt, "earth_ways_siege.gd tick:266")
 	if rec(s).is_empty() or EarthWaysEarth.node(lv) == null:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_siege.gd tick:268")
 	if ew.ditch.moved_near(run_at(lv, sap_run()).at as Vector3, 20.0, &"siege"):
 		if _fall(lv, slot):
 			ew.say(lv, EarthWays.word("siege_fallen_self"), slot)

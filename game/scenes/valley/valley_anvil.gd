@@ -334,20 +334,29 @@ func _set_pump(on: bool) -> void:
 # ------------------------------------------------------------------ every tick
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var a := _actor()
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:338")
 	var orch: Variant = host.get(&"hud_orchestrator")
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:339")
 	if _over:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:341")
 	if a == null or host.get(&"session") != _session or tel.is_empty():      # another journey was loaded under him
 		_leave()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:344")
 	if a.is_down() or a.global_position.distance_to(stand_of("anvil")) > float(_cfg["leave_m"]) \
 			or (orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_any_modal_open()):
 		step_back()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:348")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:349")
 	_since += dt
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:350")
 	_blow_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:351")
 	if walking_to != "":
 		_walk(dt)
 	elif at == "trough":
@@ -355,12 +364,17 @@ func _physics_process(dt: float) -> void:
 		if _quench_t >= float(_cfg["quench_s"]):
 			_finish()
 			return
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:358")
 	if _spark_due != "" and _blow_t >= float(_cfg["contact_s"]):
 		_burst(_spark_due)
 		_spark_due = ""
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:361")
 	_pose_body(a)
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:362")
 	_look(dt)
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:363")
 	_draw_things(a)
+	zzt = LoadTrace.zz(zzt, "valley_anvil.gd _physics_process:364")
 	_draw_gauge()
 
 

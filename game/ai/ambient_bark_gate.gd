@@ -128,8 +128,11 @@ func _on_any_caption(_record: Dictionary) -> void:
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	now_s += dt
+	zzt = LoadTrace.zz(zzt, "ambient_bark_gate.gd tick:132")
 	var n := visible_count()
+	zzt = LoadTrace.zz(zzt, "ambient_bark_gate.gd tick:133")
 	if n > max_seen_visible:
 		max_seen_visible = n
 

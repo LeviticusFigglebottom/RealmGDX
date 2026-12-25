@@ -414,14 +414,20 @@ func spots(tl: Object, lv: Node) -> Dictionary:
 
 
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if lv.get(&"session") == null or lv.get(&"world") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_fair.gd tick:419")
 	var f := now(tl, lv)
+	zzt = LoadTrace.zz(zzt, "town_fair.gd tick:420")
 	var at := spots(tl, lv) if not f.is_empty() else {}
+	zzt = LoadTrace.zz(zzt, "town_fair.gd tick:421")
 	var key := "%d:%s" % [int(f.get("day", -1)), str(at)] if not at.is_empty() else ""
+	zzt = LoadTrace.zz(zzt, "town_fair.gd tick:422")
 	if key != _drawn:
 		_draw_games(lv, at)
 		_drawn = key
+	zzt = LoadTrace.zz(zzt, "town_fair.gd tick:425")
 	_tell(tl, lv)
 
 

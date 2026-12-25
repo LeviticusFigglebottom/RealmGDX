@@ -164,20 +164,31 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 # ------------------------------------------------------------------ what stands there
 
 func tick(tl: Object, lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var here := today(tl, lv)
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:168")
 	var key := ",".join(PackedStringArray(here.map(func(b: Dictionary) -> String: return "%s@%s" % [b["bid"], b["pos"]])))
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:169")
 	if key == _drawn:
 		return
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:171")
 	_drawn = key
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:172")
 	look = {}
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:173")
 	var old := lv.get_node_or_null(NODE)
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:174")
 	if old != null:
 		old.name = NODE + "Gone"
 		old.queue_free()
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:177")
 	if here.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:179")
 	var h := StandIns.make(lv, NODE)
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:180")
 	var c := _centre
+	zzt = LoadTrace.zz(zzt, "town_visitors.gd tick:181")
 	for b: Dictionary in here:
 		var at := StandIns.low_ground(lv.get(&"world"), b["pos"], 0.6)
 		var out := Vector3(at.x - c.x, 0.0, at.z - c.z).normalized()      # its back to the middle, the walk before it

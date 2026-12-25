@@ -59,10 +59,14 @@ func _save_path() -> String:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var on := is_on()
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:63")
 	var log := host.session.telemetry if host.session != null else null
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:64")
 	if log == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:66")
 	if on != _was_on:
 		if on:
 			_begin(log)
@@ -70,22 +74,34 @@ func _process(dt: float) -> void:
 			write()                     # what was kept while it was on stays; nothing more is
 			log.set_enabled(false)
 		_was_on = on
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:73")
 	if not on:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:75")
 	log.set_enabled(true)
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:76")
 	var now := Time.get_ticks_msec()
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:77")
 	var gone := now - _last_ms
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:78")
 	_last_ms = now
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:79")
 	log.record_play_time(host.local_slot, gone, "paused" if get_tree().paused or (host.pause_menu != null and host.pause_menu.visible) else "indoors" if gone > AWAY_MS else "play")
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:80")
 	_look += dt
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:81")
 	_coin_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:82")
 	_write_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:83")
 	if _look >= LOOK_EVERY_S:
 		_look = 0.0
 		_watch(log)
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:86")
 	if _coin_t >= COIN_EVERY_S:
 		_coin_t = 0.0
 		log.record_balance(host.local_slot, _sim_s(), _coin())
+	zzt = LoadTrace.zz(zzt, "valley_play_log.gd _process:89")
 	if _write_t >= WRITE_EVERY_S:
 		_write_t = 0.0
 		write()

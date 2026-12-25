@@ -38,17 +38,24 @@ var _child_bodies: StandIns = null
 
 ## {door (the sill), out, side, looks, centre, half, w, h} of the house at `site`; {} for one without an inside here.
 func frame(lv: Node, site: String) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var w := lv.get(&"world") as ValleyWorld if lv != null else null
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:42")
 	if w == null or w.landscape == null or w.landscape.site_plan == null:
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:44")
 	if _frames_of != w.get_instance_id():
 		_frames.clear()
 		_frames_of = w.get_instance_id()
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:47")
 	if _frames.has(site):
 		return _frames[site]
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:49")
 	var h: Dictionary = w.home_inside(site)
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:50")
 	if h.is_empty():
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:52")
 	for st: Dictionary in w.landscape.site_plan.sites:
 		if String(st.get("id", "")) == site:
 			HomeVisits.footprint(h, st)
@@ -56,6 +63,7 @@ func frame(lv: Node, site: String) -> Dictionary:
 			h["side"] = Vector3(-o.z, 0.0, o.x)
 			_frames[site] = h
 			return h
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd frame:59")
 	return {}
 
 
@@ -94,10 +102,14 @@ static func look_at_kind(f: Dictionary, kind: String) -> Vector3:
 
 ## Through the doorway, as into any home of the town.
 func step(lv: Node, site: String, inward: bool) -> bool:
+	var zzt := Time.get_ticks_usec()
 	var f := frame(lv, site)
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd step:98")
 	if f.is_empty():
 		return false
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd step:100")
 	HomeVisits.set_down(lv, f["door"], f["out"], inward)
+	zzt = LoadTrace.zz(zzt, "valley_house_room.gd step:101")
 	return true
 
 

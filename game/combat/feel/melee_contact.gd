@@ -71,21 +71,31 @@ static func boxes_of(row: Dictionary) -> Array:
 ## target the valley's rule picks now; {} = nobody in reach). Returns true on the tick the blow lands: `rec.ct` is the
 ## clip time of the contact pose and `rec.point` where the edge is; the actor is left posed there.
 static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t1: float, a1: float, fp: bool) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if bool(rec.landed) or bool(rec.over):
 		return false
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:76")
 	var last := t1 >= a1 - 0.0005
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:77")
 	if row.is_empty():
 		rec.gap = INF
 		rec.over = last
 		return false
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:81")
 	var c := actor.style.clip(actor.fsm.clip)
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:82")
 	var w := float(c.get("windup", 0.2))
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:83")
 	var ta := clampf(t0, w, a1)
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:84")
 	var tb := clampf(t1, ta, a1)
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:85")
 	if String(row.get("id", "")) != String(rec.target):
 		rec.target = String(row.get("id", ""))
 		rec.gap = INF
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:88")
 	var boxes := boxes_of(row)
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:89")
 	if fp:
 		var tc := fp_contact_t(c, actor.fsm.dir)
 		if tb < tc and not last:
@@ -96,7 +106,9 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 		rec.point = _on_body(row, blade_gap(actor.weapon_segment(), row, boxes)[1])
 		rec.landed = true
 		return true
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:99")
 	var best_ct := -1.0
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:100")
 	for i in range(1, SAMPLES + 1):
 		var ct := lerpf(ta, tb, float(i) / SAMPLES)
 		actor._pose_at(ct)
@@ -117,18 +129,25 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 				continue                      # (from the saddle the blade goes up over him before it comes down)
 			last = true                       # gone by: the blow lands where it passed closest
 			break
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:120")
 	if not last:
 		actor._pose_at(tb)
 		return false
 	# From the saddle he sees his blade pass: what it did not come to is missed (on foot the lunge brings the two together).
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:124")
 	if float(rec.gap) > (NEAR_M if actor.saddle != null and looks_on else MISS_M):
 		actor._pose_at(tb)
 		rec.over = true
 		return false
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:128")
 	rec.ct = best_ct if best_ct >= 0.0 else ta       # closest pass on an earlier tick: hold the pose nearest to it
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:129")
 	actor._pose_at(float(rec.ct))
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:130")
 	rec.point = _on_body(row, rec.point)
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:131")
 	rec.landed = true
+	zzt = LoadTrace.zz(zzt, "melee_contact.gd step:132")
 	return true
 
 

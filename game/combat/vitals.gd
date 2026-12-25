@@ -78,13 +78,20 @@ func spend(cost: float) -> bool:
 
 
 func tick(dt: float, regen_mult := 1.0) -> void:
+	var zzt := Time.get_ticks_usec()
 	_since_spend += dt
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:82")
 	_since_poise += dt
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:83")
 	winded = maxf(0.0, winded - dt)
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:84")
 	limp = maxf(0.0, limp - dt)
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:85")
 	daze = maxf(0.0, daze - dt)
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:86")
 	if _since_spend >= regen_delay and winded <= 0.0:
 		stamina = minf(max_stamina, stamina + regen_per_s * regen_mult * dt)
+	zzt = LoadTrace.zz(zzt, "vitals.gd tick:88")
 	if _since_poise >= poise_delay:
 		poise = minf(max_poise, poise + poise_regen * dt)
 

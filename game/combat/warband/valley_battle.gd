@@ -187,26 +187,38 @@ func march_with(slot: int, army_id: int) -> void:
 
 
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:196")
 	var step := clampf(dt, 0.0, 0.1)
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:197")
 	sim_time += step
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:198")
 	if battle.is_empty():
 		_maybe_trigger()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:201")
 	if _reloaded():
 		abandon_on_load()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:204")
 	if _in_dungeon():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:206")
 	_tick_field(step)
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:207")
 	var us := Time.get_ticks_usec() - us0
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:208")
 	perf.ticks = int(perf.ticks) + 1
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:209")
 	perf.usec_total = int(perf.usec_total) + us
+	zzt = LoadTrace.zz(zzt, "valley_battle.gd tick:210")
 	perf.usec_max = maxi(int(perf.usec_max), us)
 
 

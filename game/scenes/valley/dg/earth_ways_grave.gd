@@ -282,19 +282,28 @@ func _step_back(lv: Node, at: Vector3) -> void:
 # ------------------------------------------------------------------ the days after
 
 func tick(lv: Node, slot: int, ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	_draw_props(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:286")
 	var e := EarthWaysEarth.node(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:287")
 	if e != null and (_guarded == null or _guarded.get_ref() != e):
 		_guarded = weakref(e)
 		_lv = weakref(lv)
 		e.call(&"add_guard", &"earth_ways", guard)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:291")
 	var st := EarthWays.state(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:292")
 	var now := EarthWays.tick_of(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:293")
 	var d := st.part("dead")
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:294")
 	if String(d.get("state", "")) == "buried" and int(d.get("told", 0)) == 0 and now >= int(d.get("tick", 0)) + 360:
 		d["told"] = 1
 		_tell_kin(lv, int(d.by), ew)
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:297")
 	var curse: Dictionary = st.of_slot(slot).get("curse", {})
+	zzt = LoadTrace.zz(zzt, "earth_ways_grave.gd tick:298")
 	if not curse.is_empty() and now / 1440 > int(curse.day):
 		curse["day"] = now / 1440
 		curse["left"] = int(curse.left) - 1

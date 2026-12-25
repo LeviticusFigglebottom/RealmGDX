@@ -295,8 +295,11 @@ func banned(st: Dictionary) -> bool:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "town_life.gd interact_candidates:299")
 	var reach := float(TownCatalog.top().get("reach_m", 3.2))
+	zzt = LoadTrace.zz(zzt, "town_life.gd interact_candidates:300")
 	for b: Dictionary in businesses(lv):
 		var bp: Vector3 = b["pos"]
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach:
@@ -304,11 +307,13 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 			# the ground the player stands on.
 			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
+	zzt = LoadTrace.zz(zzt, "town_life.gd interact_candidates:307")
 	for hn: String in handlers.keys():       # a part's own things to walk up to (the hustings of an election day)
 		if (handlers[hn] as Object).has_method(&"part_candidates"):
 			for m: Dictionary in (handlers[hn] as Object).call(&"part_candidates", self, lv, pos) as Array:
 				out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(m["pos"].x, pos.y, m["pos"].z), "reach": float(m["reach"]), "fixed": true,
 					"bias_deg": float(m.get("bias_deg", TownCatalog.top().get("door_bias_deg", 15.0)))})
+	zzt = LoadTrace.zz(zzt, "town_life.gd interact_candidates:312")
 	return out
 
 
@@ -328,11 +333,15 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_bind_lands(lv)
+	zzt = LoadTrace.zz(zzt, "town_life.gd on_valley_tick:332")
 	for hn: String in handlers.keys():
 		var h: Object = handlers[hn]
 		if h.has_method(&"tick"):
+			var zp := Time.get_ticks_usec()
 			h.call(&"tick", self, lv, dt)
+			LoadTrace.zz(zp, "PART town_life " + hn)
 
 
 ## The session knows each country place by its land, for the prices told of it from afar (LandWorth), as soon as the country lies.

@@ -31,24 +31,35 @@ static func words(blame: int) -> String:
 
 ## `tr` a RoadTraffic. Something changed near a road: its breaks are read anew, at most every half second.
 func tick(tr: Node3D, roads: Dictionary, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_wait -= dt
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:35")
 	if off:
 		by_road.clear()
 		_seen = -1
 		return
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:39")
 	if _seen == HandBars.version or _wait > 0.0 and _seen >= 0:
 		return
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:41")
 	_seen = HandBars.version
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:42")
 	_wait = 0.5
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:43")
 	var t0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:44")
 	world = tr.get(&"world") as Object
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:45")
 	space = tr
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:46")
 	by_road.clear()
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:47")
 	if not HandBars.nothing():
 		for id: String in roads:
 			var list := _read(tr, id, roads[id])
 			if not list.is_empty():
 				by_road[id] = list
+	zzt = LoadTrace.zz(zzt, "road_breaks.gd tick:52")
 	last_us = Time.get_ticks_usec() - t0
 
 

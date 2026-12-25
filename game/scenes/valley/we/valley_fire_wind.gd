@@ -39,13 +39,19 @@ func note_blaze(site_id: String, at: Vector3, agent: int) -> void:
 
 ## After every matter step of `c`; most of the time it only counts.
 func step(c: ValleySpellCaster) -> void:
+	var zzt := Time.get_ticks_usec()
 	_k += 1
+	zzt = LoadTrace.zz(zzt, "valley_fire_wind.gd step:43")
 	if _k < EVERY_STEPS:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_fire_wind.gd step:45")
 	_k = 0
+	zzt = LoadTrace.zz(zzt, "valley_fire_wind.gd step:46")
 	var dt := EVERY_STEPS * ValleySpellCaster.STEP_DT
+	zzt = LoadTrace.zz(zzt, "valley_fire_wind.gd step:47")
 	if blazes.is_empty() and heat.is_empty() and not c.sites.any(func(s: ValleyMatterSite) -> bool: return not s.watch.fires.is_empty()):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_fire_wind.gd step:49")
 	second(c, dt, WeatherActs.ember_reach(c.weather_src) if WeatherActs.thatch_refuses(c.weather_src) == &"" else Vector3.ZERO)
 
 

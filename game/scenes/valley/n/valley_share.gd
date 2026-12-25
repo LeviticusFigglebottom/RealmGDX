@@ -944,12 +944,18 @@ func capture_slot(slot: int) -> Dictionary:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_share.gd _process:948")
 	if _accum < TICK_S or _session() == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_share.gd _process:950")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_share.gd _process:951")
 	_tick_ride()
+	zzt = LoadTrace.zz(zzt, "valley_share.gd _process:952")
 	for sk: Variant in slots.keys():
 		settle(int(sk))
+	zzt = LoadTrace.zz(zzt, "valley_share.gd _process:954")
 	if slots.has(_slot()):
 		_try_tell(_slot())

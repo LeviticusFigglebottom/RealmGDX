@@ -97,14 +97,21 @@ func local_slot() -> int:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:101")
 	_grumble_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:102")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:104")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:105")
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:107")
 	refresh()
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd _process:108")
 	_tick_grumble()
 
 
@@ -313,8 +320,11 @@ func levy_positions() -> Array[Vector3]:
 # ------------------------------------------------------------------ the interact rule and the cards
 
 func interact_candidates(pos: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd interact_candidates:317")
 	var lp := ValleyLordPlaces.find_lord(host)
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd interact_candidates:318")
 	if lp != null:
 		var near := lp.nearest_shown(pos, REACH_M)
 		if not near.is_empty():
@@ -323,11 +333,13 @@ func interact_candidates(pos: Vector3) -> Array:
 			var line := ValleyCourt.of(host).prompt(model, local_slot()) if model in COURT_MODELS else word(key)
 			out.append({"id": "lord:" + String(near["id"]), "kind": "w_lord", "ref": model,
 				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[@interact] " + line})
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd interact_candidates:326")
 	for lpos: Vector3 in levy_positions():
 		if Vector2(lpos.x - pos.x, lpos.z - pos.z).length() <= REACH_M:
 			out.append({"id": "lord:levy", "kind": "w_lord", "ref": "levy", "pos": Vector3(lpos.x, pos.y, lpos.z), "reach": REACH_M,
 				"fixed": false, "prompt": "[@interact] " + word("levy_prompt")})
 			break
+	zzt = LoadTrace.zz(zzt, "valley_lord_works.gd interact_candidates:331")
 	return out
 
 

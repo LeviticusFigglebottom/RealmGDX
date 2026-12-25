@@ -176,6 +176,7 @@ func _overworld() -> Node:
 
 ## The town chunk's patches in flight move on each frame (worker threads; a short swap on the main thread).
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_poll_patches()
 
 
@@ -191,18 +192,28 @@ func _poll_patches() -> bool:
 
 ## ValleySiege.tick (every 0.2 s): checks the town against the siege and starts what must change.
 func step() -> void:
+	var zzt := Time.get_ticks_usec()
 	_register_console()
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:195")
 	var busy := _poll_patches()
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:196")
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:197")
 	if s == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:199")
 	var want := besieged(s)
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:200")
 	var want_shut := stalls_shut(s)
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:201")
 	_bare_t -= 1
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:202")
 	var want_bare := bare
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:203")
 	if _bare_t <= 0:                       # who lives here changes by the month: asked every ten seconds
 		_bare_t = 50
 		want_bare = bare_stalls(s)
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:206")
 	if _first or want != on or want_shut != shut or want_bare != bare:
 		bare = want_bare
 		var changed := not _first or want
@@ -214,6 +225,7 @@ func step() -> void:
 			_mark(s)
 		_place_watch()
 		_place_shutters()
+	zzt = LoadTrace.zz(zzt, "valley_siege_look.gd step:217")
 	if not busy:
 		_sync_sites()
 

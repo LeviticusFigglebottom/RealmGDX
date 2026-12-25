@@ -104,12 +104,16 @@ func _modal() -> bool:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or not is_instance_valid(host):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd _process:109")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd _process:110")
 	if _acc >= FOCUS_TICK_S:
 		tick_focus(_acc)
 		_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd _process:113")
 	tick_panel(dt)
 
 
@@ -117,15 +121,23 @@ func _process(dt: float) -> void:
 
 ## Who the hero is meeting: the interact key's pick (its point) once he has stood still_s, or while its card is open.
 func tick_focus(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var hero := _hero()
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:121")
 	if hero == null:
 		focus_active = false
 		return
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:124")
 	var hp := hero.global_position
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:125")
 	var sp := Vector2(hp.x - _last_hero.x, hp.z - _last_hero.z).length() / maxf(dt, 0.001) if _last_hero.is_finite() else 0.0
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:126")
 	_last_hero = hp
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:127")
 	still_t = still_t + dt if sp < place_f("still_speed", 0.6) else 0.0
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:128")
 	var modal := _modal()
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:129")
 	if not modal:
 		_pick_pos = Vector3.INF
 		_pick_id = ""
@@ -135,13 +147,16 @@ func tick_focus(dt: float) -> void:
 			if t.get("pos") is Vector3:
 				_pick_pos = t["pos"]
 				_pick_id = String(t.get("id", ""))
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:138")
 	if modal and not _was_modal:
 		focus = _pick_pos                          # the card just opened: the one it was opened on
 		focus_id = _pick_id
 	elif not modal:
 		focus = _pick_pos
 		focus_id = _pick_id
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:144")
 	_was_modal = modal
+	zzt = LoadTrace.zz(zzt, "valley_band_view.gd tick_focus:145")
 	focus_active = focus.is_finite() and (modal or still_t >= place_f("still_s", 0.4))
 
 

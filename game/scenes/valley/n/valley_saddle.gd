@@ -407,26 +407,36 @@ func _on_rider_hit(info: Dictionary, slot: int) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:412")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:413")
 	var a := _actor(slot)
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:414")
 	if a != null and not _hit_cb.has(a.get_instance_id()):
 		var cb := _on_rider_hit.bind(slot)
 		_hit_cb[a.get_instance_id()] = cb
 		a.hit_taken.connect(cb)
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:418")
 	var vm := _mounts()
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:419")
 	if vm == null or not vm.is_mounted(slot):
 		run_up[slot] = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:422")
 	var hb := _horse(slot)
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:423")
 	if hb == null or a == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:425")
 	if can_fight(slot):
 		_arm_rider(slot, a, hb)
 	elif a.saddle != null:
 		a.saddle.drop()
 		a.saddle = null
+	zzt = LoadTrace.zz(zzt, "valley_saddle.gd _physics_process:430")
 	run_up[slot] = a.saddle.run_up if a.saddle != null else 0.0
 
 

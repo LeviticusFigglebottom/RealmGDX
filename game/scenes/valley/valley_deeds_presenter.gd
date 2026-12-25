@@ -1140,15 +1140,23 @@ func _in_a_fight() -> bool:
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var dl := _deeds()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1144")
 	if dl == null or dl.store == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1146")
 	var work := _board() as ValleyQuestBoard
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1147")
 	if work != null:
 		work.roads_shut = ValleyRoadTravel.of(valley).roads_shut() != ""
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1149")
 	var pos := _player_pos()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1150")
 	dl.eyes[player_slot] = _look_round
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1151")
 	var pid: int = dl.person_of(player_slot)
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1152")
 	if pos != Vector3.INF and pid != 0 and dl.barks != null:
 		var speakers := {}
 		for o: Dictionary in observers():
@@ -1160,7 +1168,9 @@ func tick(dt: float) -> void:
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1163")
 	var law_hold := _law_holds(dl, pos, dt)
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1164")
 	if law_hold:
 		pursuit.release(_residents())
 	else:
@@ -1169,17 +1179,25 @@ func tick(dt: float) -> void:
 		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
 			var in_what := we.air() if we != null else ""
 			_toast(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"))        # cloud WE: fog, rain or the dark took you out of his sight
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1172")
 	_resist_grace = maxf(0.0, _resist_grace - dt)
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1173")
 	_tick_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1174")
 	if _tick_acc < 0.5:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1176")
 	_tick_acc = 0.0
 	# The Chronicle may have been moved by something that does not call sync_all (ws4's living clock steps it hourly):
 	# the people follow it, and on a new day the board settles its proclamations and the M5 director its day.
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1179")
 	var now: int = dl.chronicle_tick()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1180")
 	if now > int(dl.store.tick):
 		dl.sync()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1182")
 	var bd := _board()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1183")
 	if bd != null and now / 1440 != _board_day:
 		var first := _board_day < 0
 		_board_day = now / 1440
@@ -1190,30 +1208,40 @@ func tick(dt: float) -> void:
 		# the board's (each some 50 ms: together they were a frame of over 0.1 s at every midnight).
 		_pages_due = false
 		valley.call(&"_refresh_orchestrator_context")
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1193")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
 			_last_proclaim_head = head
 			# Cloud Z first hour: news, not the player's act: through the pacing gate (held to the first morning).
 			ValleyFirstHour.tell(valley, ScreenWords.w("valley.deeds_presenter.a_proclamation_is_nailed_to_the", {"bd": String((bd.proclamations[0] as Dictionary).title)}), "proclamation")
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1199")
 	var g: Dictionary = dl.arrest_goal(player_slot)
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1200")
 	var agent: Object = _body_of(String(g.guard_key)) if not g.is_empty() else null
 	# The arrest card is a word with the guard at your side: with no warrant left, or once you have walked off from
 	# him, it is put away (he comes after you again).
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1203")
 	if _card_kind == "arrest" and is_card_open() and pos != Vector3.INF \
 			and (g.is_empty() or (agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) > ARREST_CARD_LEAVE_M)):
 		close_card()
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1206")
 	if g.is_empty() or not ThemeTown.offers("card:arrest"):      # B5: a theme's own town rights a wrong in its own way
 		_announced_arrest = 0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1209")
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
 		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1212")
 	var bench := ValleyLawLife.of(valley)
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1213")
 	if bench != null and bench.card_kind() == "court":
 		return                      # he stands before the bench: the watch waits for what it says
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1215")
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_deeds_presenter.gd tick:1217")
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined
 			return

@@ -1906,10 +1906,13 @@ func _keep_in_level(a: CharacterBody3D) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not _holds.is_empty():
 		_tick_holds(dt)
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _physics_process:1911")
 	if legacy_no_collision or fall_net == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _physics_process:1913")
 	for a in players:
 		if is_instance_valid(a):
 			var at := a.global_position
@@ -2048,15 +2051,21 @@ func _draw_levels() -> void:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_sim_time += dt
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _process:2052")
 	_draw_levels()
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _process:2053")
 	_clear_fight(dt)
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _process:2054")
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _process:2056")
 	if granary_mesh != null:
 		granary_mesh.poll()
 
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
+	zzt = LoadTrace.zz(zzt, "valley_world.gd _process:2060")
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
 
@@ -2133,6 +2142,7 @@ func run_granary_arson_matter_sim() -> Dictionary:
 ## Zero-cost compatibility shim: the continuous 512 m valley + 2 km horizon vista replaces per-frame
 ## TerrainStreamer CPU stalls completely while keeping `living_valley.gd` calls 100% compatible!
 func pump_streamer(_frames := 1, _budget_usec := 3000) -> void:
+	var zzt := Time.get_ticks_usec()
 	pass
 
 

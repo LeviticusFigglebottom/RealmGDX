@@ -217,11 +217,13 @@ func settled() -> bool:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _build_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_build_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_build_task)
 		_build_task = -1
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:225")
 	if not _built.is_empty():
 		for k: String in _built:
 			var am := ArrayMesh.new()
@@ -230,14 +232,20 @@ func _process(dt: float) -> void:
 			_meshes[k] = am
 			_tris[k] = (_built[k][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		_built = {}
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:233")
 	if not is_visible_in_tree():
 		return
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:235")
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:237")
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:238")
 	if focus.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:240")
 	_push(focus, dt)
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:241")
 	if weather_fn.is_valid():
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
@@ -249,21 +257,31 @@ func _process(dt: float) -> void:
 			calm = move_toward(calm, want, dt * 0.12)
 			_air_mat.set_shader_parameter(&"calm", calm)
 			_shaft_mat.set_shader_parameter(&"calm", calm)
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:252")
 	_gather()
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:253")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:254")
 	var dark := overworld != null and overworld.night_t > 0.12
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:255")
 	if dark != _dark:
 		_dark = dark
 		_dirty = true
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:258")
 	if _t < REFRESH_S and not (_jobs.is_empty() and _dirty):
 		return
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:260")
 	_t = 0.0
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:261")
 	var q := float(GraphicsQuality.PRESETS[GraphicsQuality.current_preset]["foliage_density_scale"]) * flora_k
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:262")
 	var rk: float = REACH[clampi(GraphicsQuality.current_preset, 0, 3)]
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:263")
 	if rk != _rk:
 		_rk = rk
 		for kind: String in _nodes:
 			(_nodes[kind]["mi"] as GeometryInstance3D).set_instance_shader_parameter(&"reach", _reach_of(kind))
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:267")
 	if not is_equal_approx(q, _q):
 		_q = q
 		if _jobs.is_empty():
@@ -272,7 +290,9 @@ func _process(dt: float) -> void:
 		else:
 			_q = -1.0                                   # the running cells are the old density's: wait for them
 			return
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:275")
 	_want(focus)
+	zzt = LoadTrace.zz(zzt, "ground_carpet.gd _process:276")
 	if _dirty and _pack_task < 0 and _todo.is_empty():
 		_dirty = false
 		var sets: Array = []

@@ -119,10 +119,12 @@ var _wall_t0 := Time.get_ticks_msec()
 
 ## A runtime error would leave the script without quit(): the wall clock ends the run anyway.
 func _process(_d: float) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if Time.get_ticks_msec() - _wall_t0 > int(_wall_s * 1000.0):
 		push_error("fight_log: wall clock limit")
 		_write()
 		quit(3)
+	zzt = LoadTrace.zz(zzt, "fight_log.gd _process:126")
 	return false
 
 

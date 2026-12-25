@@ -116,9 +116,12 @@ func trainer_pos(lv: Node) -> Vector3:
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var at := trainer_pos(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd interact_candidates:120")
 	if not at.is_finite() or Vector2(at.x - pos.x, at.z - pos.z).length() > 8.0:
 		return []
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd interact_candidates:122")
 	return [{"id": TRAINER_ID, "pos": Vector3(at.x, pos.y, at.z), "reach": TRAINER_REACH_M, "fixed": true}]
 
 
@@ -139,18 +142,27 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_lv = lv
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:143")
 	_clock += dt
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:144")
 	_since_toast += dt
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:145")
 	_bind_surfaces(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:146")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:147")
 	if _acc >= APPLY_EVERY_S:
 		_acc = 0.0
 		apply_felt_mods(lv)
 		_watch_levels(lv)
 		_watch_post(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:152")
 	_pump_toasts(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:153")
 	_stand_trainer(lv)
+	zzt = LoadTrace.zz(zzt, "valley_skills_life.gd on_valley_tick:154")
 	_pay_owed_time(lv)
 
 

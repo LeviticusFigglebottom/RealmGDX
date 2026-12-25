@@ -54,39 +54,63 @@ static func of(live: DbBossLive) -> BossCaster:
 
 
 static func tick(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var b := of(live)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd tick:58")
 	if b != null:
 		b.step(live, rec, who, now)
 
 
 func step(live: DbBossLive, rec: Dictionary, who: Dictionary, now: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var dt := clampf(now - _was, 0.0, 0.25) if _was >= 0.0 else 0.0
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:64")
 	_was = now
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:65")
 	caster.rest(dt)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:66")
 	caster.tick_touches(dt)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:67")
 	_fly(live, dt)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:68")
 	if next_at < 0.0:
 		next_at = now + float(caster.row.get("first_s", 4.0))
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:70")
 	if ends_at >= 0.0:
 		_winding(live, rec, who, now, dt)
 		return
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:73")
 	if now < next_at or who.is_empty() or not _free(live, rec):
 		return
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:75")
 	var hero := who.get("actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:76")
 	if hero == null or hero.is_down() or bool(who.get("untouchable", false)):
 		return
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:78")
 	var me := live.best.cell_to_world(rec.cell)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:79")
 	var sp := caster.pick(Vector2(hero.global_position.x - me.x, hero.global_position.z - me.z).length())
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:80")
 	if sp.is_empty() or live.best.wall_between(Vector3(rec.cell), live.best.world_to_cell(hero.global_position)) or not caster.begin(sp):
 		return
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:82")
 	var s := FoeCaster.windup_s(sp)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:83")
 	_windup0 = float(rec.windup_s)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:84")
 	rec.windup_s = s + HOLD_ON_S                        # (held a breath past it, so no blow of his begins on the tick it flies)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:85")
 	rec.hold_t = rec.windup_s
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:86")
 	ends_at = now + s
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:87")
 	_aim = Vector3.INF
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:88")
 	rec["guard_break_blow"] = false                     # (his last stroke may have been one no guard holds: this one a guard does)
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:89")
 	live._say(FoeCaster.word("tell", String(sp.school), {"name": String(rec.display_name)}))
+	zzt = LoadTrace.zz(zzt, "boss_caster.gd step:90")
 	live._cue(live.fight.phase if live.fight != null else 0, "cast_" + String(sp.school))
 
 

@@ -197,16 +197,24 @@ static func shown(lv: Node) -> bool:
 
 
 func tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:201")
 	if a == null or not is_instance_valid(a) or a.vitals == null:
 		return
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:203")
 	var slot := int(lv.get(&"local_slot"))
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:204")
 	_wounds(lv, slot, a)
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:205")
 	_water(lv, slot, a, dt)
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:206")
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:207")
 	if _t >= LOOK_EVERY_S:
 		_t = 0.0
 		_look_again(lv, slot)
+	zzt = LoadTrace.zz(zzt, "body_marks.gd tick:210")
 	_show(lv, a)
 
 

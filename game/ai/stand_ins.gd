@@ -169,14 +169,21 @@ func _culture() -> StringName:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if not shown():
 		return
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:174")
 	_tick += 1
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:175")
 	var pa: Variant = host.get(&"player_actor") if host != null and is_instance_valid(host) else null
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:176")
 	var cam := get_viewport().get_camera_3d()
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:177")
 	var pp: Vector3 = (pa as Node3D).global_position if pa is Node3D and is_instance_valid(pa) else (cam.global_position if cam != null else global_position)
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:178")
 	for id: String in _people:
 		_draw_person(id, _people[id], dt, pp)
+	zzt = LoadTrace.zz(zzt, "stand_ins.gd _process:180")
 	for sp: String in _beasts:
 		var crowd: CreatureCrowd = _beasts[sp]["crowd"]
 		crowd.begin()

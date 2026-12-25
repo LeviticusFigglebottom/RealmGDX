@@ -55,27 +55,40 @@ func on_loaded() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd _physics_process:59")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd _physics_process:61")
 	tick(_accum)
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd _physics_process:62")
 	_accum = 0.0
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:67")
 	var rg := _region()
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:68")
 	if s == null or rg == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:70")
 	var want := WeatherActs.river01(s)
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:71")
 	if want != level:
 		level = want if level < 0.0 or absf(want - level) > LEAP else move_toward(level, want, EASE_S * dt)
 		var w := WeatherActs.river_ways(level)
 		rg.set_river(float(w["rise"]), float(w["quick"]), float(w["silt"]))
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:75")
 	_balk_in = maxf(0.0, _balk_in - dt)
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:76")
 	if not bool(host.get(&"_ready_done")) or bool(host.get(&"_in_dungeon")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:78")
 	var a := host.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_we_water.gd tick:79")
 	if a != null and is_instance_valid(a):
 		_say_what_it_is(s, rg, a)
 

@@ -535,27 +535,45 @@ func moving_share(minute: float) -> float:
 # ------------------------------------------------------------------ tick
 
 func tick(dt: float, players: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:540")
 	_time_s += dt
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:541")
 	if _own_rigs:
 		_rigs.begin_frame()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:543")
 	_fs = {"build": 0, "build_us": 0, "place_us": 0, "draw_us": 0}
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:544")
 	var tpl := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:545")
 	var minute := clock.minute_f()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:546")
 	var share := moving_share(minute)
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:547")
 	var night := clock.is_night()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:548")
 	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:549")
 	for o: String in _mule_mm:
 		(_mule_mm[o] as CreatureCrowd).begin()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:551")
 	for f: String in _veh_n.keys():
 		_veh_n[f] = 0
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:553")
 	var carts := 0
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:554")
 	var mules := 0
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:555")
 	var people := 0
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:556")
 	var shadows := 0
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:557")
 	var order: Array = []
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:558")
 	breaks.tick(self, roads, dt)
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:559")
 	for g: Group in groups:
 		g.t += dt
 		g.moving = g.moving_rank < share
@@ -572,11 +590,16 @@ func tick(dt: float, players: Array) -> void:
 		if g.stop_i >= 0:
 			c["stopped"] += 1
 		order.append(g)
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:575")
 	if dt > 0.0:
 		_were = players.duplicate()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:577")
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:578")
 	_fs["place_us"] = Time.get_ticks_usec() - tpl
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:579")
 	tpl = Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:580")
 	for g: Group in order:
 		var lim := _despawn if g.drawn else _spawn_ring
 		var want := visuals and g.dist <= lim and people + g.people <= _max_people
@@ -664,6 +687,7 @@ func tick(dt: float, players: Array) -> void:
 			mules += 1
 		g.mule_at = g.travel
 		g.beasts_fresh = false
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:667")
 	if visuals:
 		for f: String in _veh_mm.keys():
 			var vmi := _veh_mm[f] as MultiMeshInstance3D
@@ -671,10 +695,15 @@ func tick(dt: float, players: Array) -> void:
 			vmi.visible = int(_veh_n[f]) > 0
 		for o: String in _mule_mm:
 			(_mule_mm[o] as CreatureCrowd).finish()
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:674")
 	_fs["draw_us"] = Time.get_ticks_usec() - tpl - int(_fs["build_us"])
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:675")
 	c["drawn_people"] = people
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:676")
 	c["drawn_carts"] = carts
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:677")
 	c["drawn_mules"] = mules
+	zzt = LoadTrace.zz(zzt, "road_traffic.gd tick:678")
 	counts = c
 
 

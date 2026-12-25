@@ -440,9 +440,12 @@ func post_at(lv: Node, ground: String) -> Vector3:
 
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd interact_candidates:444")
 	if places(lv) == null or _law(lv) == null:
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd interact_candidates:446")
 	for g: String in (doc()["grounds"] as Dictionary):
 		var c := _ground_pos(lv, g)
 		if c == Vector3.INF or _flat(c, pos) > 70.0:
@@ -453,8 +456,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var f := forester_at(lv, g, ValleyPlaces.today(lv), ValleyPlaces.hour(lv))
 		if f != Vector3.INF and not bribed(lv, _slot(lv)) and _flat(f, pos) <= 5.0:
 			out.append({"id": "hunting:forester", "pos": Vector3(f.x, pos.y, f.z), "reach": 2.8, "fixed": false, "what": "talk"})
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd interact_candidates:456")
 	if not _carcass.is_empty() and _flat(_carcass["pos"], pos) <= 4.0:
 		out.append({"id": "hunting:dress", "pos": Vector3((_carcass["pos"] as Vector3).x, pos.y, (_carcass["pos"] as Vector3).z), "reach": 2.4, "fixed": true, "what": "dress"})
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd interact_candidates:458")
 	return out
 
 
@@ -534,24 +539,35 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 # ------------------------------------------------------------------ the frame
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:538")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:540")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:541")
 	var a := lv.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:542")
 	if a == null or not is_instance_valid(a) or places(lv) == null or places(lv).nest_list.is_empty() or _law(lv) == null or bool(lv.get(&"_in_dungeon")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:544")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:545")
 	_look_for_carcass(lv, slot)
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:546")
 	_watch_the_herd(lv, slot)
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:547")
 	if not _carcass.is_empty():
 		_carcass["left"] = float(_carcass["left"]) - TICK_S
 		if float(_carcass["left"]) <= 0.0:
 			_carcass.clear()
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:551")
 	if not _in_bowshot(lv, a.global_position):
 		_warned = false
 	elif not _warned:
 		_warn(lv, slot)
+	zzt = LoadTrace.zz(zzt, "valley_hunting_law.gd on_valley_tick:555")
 	_draw(lv, slot, a)
 
 

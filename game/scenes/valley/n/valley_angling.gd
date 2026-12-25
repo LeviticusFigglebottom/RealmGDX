@@ -114,20 +114,29 @@ func begin(p_slot: int, p_place: String) -> Dictionary:
 
 ## Real time while the line is out; `at` the angler's place.
 func step(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if slot < 0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:119")
 	var a := land._actor(slot)
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:120")
 	var from := land.place_pos(place_id)
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:121")
 	if a == null or not from.is_finite() or Vector2(a.global_position.x - from.x, a.global_position.z - from.z).length() > float(cfg()["leave_m"]):
 		_end("left")
 		return
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:124")
 	t += dt
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:125")
 	var now := state_at(plan, t)
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:126")
 	if now != _heard:
 		_heard = now
 		if now == BITE:
 			_sound(&"water_splash")
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:130")
 	_move_float(now)
+	zzt = LoadTrace.zz(zzt, "valley_angling.gd step:131")
 	if t >= float(plan["end"]):
 		_end("late" if float(plan["bite"]) >= 0.0 else "none")
 

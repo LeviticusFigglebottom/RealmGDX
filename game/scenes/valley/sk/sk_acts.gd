@@ -132,27 +132,41 @@ func _report(act: StringName, ok: bool, id: String, why := "") -> bool:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_clock += dt
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:136")
 	var a := _actor()
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:137")
 	if a == null:
 		return
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:139")
 	if not a.shove_host.is_valid():
 		a.shove_host = _on_shove
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:141")
 	var enc := host.get(&"combat_encounters") as ValleyCombatEncounters
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:142")
 	if enc != null and not enc.combat_hit.is_connected(_on_hit):
 		enc.combat_hit.connect(_on_hit)
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:144")
 	var sp: Variant = host.get(&"_spells")
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:145")
 	if sp != null and is_instance_valid(sp) and not (sp.blood_fn as Callable).is_valid():
 		sp.blood_fn = _pay_blood
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _physics_process:147")
 	_hold_point(a, dt)
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or not host.has_method(&"interact_target"):
 		return
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _process:153")
 	var m := _to_dress()
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _process:154")
 	var txt := "[@interact] %s" % words(host.get(&"session"), "act.medicine.dress.prompt", {"name": String(m.get("name", ""))}) if not m.is_empty() else ""
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _process:155")
 	_prompt_own = ValleyKeyGate.put_words(host, txt, _prompt_last, _prompt_own)
+	zzt = LoadTrace.zz(zzt, "sk_acts.gd _process:156")
 	_prompt_last = txt
 
 

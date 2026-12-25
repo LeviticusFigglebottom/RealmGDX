@@ -105,21 +105,31 @@ func is_ranged() -> bool:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if actor == null or not is_instance_valid(actor) or actor.fsm == null or not in_hand():
 		return
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:110")
 	if not _vm_bound:
 		_bind_vm()
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:112")
 	var view := &"tp"
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:113")
 	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:114")
 	if CombatProfiles.has_archetype(archetype):
 		CombatProfiles.bind(actor.fsm, archetype, view)
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:116")
 	if not is_ranged():
 		return
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:118")
 	var fsm := actor.fsm
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:119")
 	if actor.anim != null:
 		actor.anim.casting = archetype == STAFF and fsm.is_attack()
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:121")
 	if fsm.is_attack():
 		actor.shot_dir = _way(maxf(0.45, _draw), cam).velocity        # he draws along the way it will fly (RigAim)
+	zzt = LoadTrace.zz(zzt, "inn_discipline.gd _physics_process:123")
 	if fsm.state == ActionFSM.State.WINDUP:
 		_draw = fsm.draw_amount() if fsm.is_ranged_draw() else clampf(_draw + dt * 1.8, 0.0, 1.0)
 		_set_draw(_draw)

@@ -195,15 +195,21 @@ func _siege() -> ValleySiege:
 
 
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_look_t -= dt
+	zzt = LoadTrace.zz(zzt, "war_messenger.gd frame:199")
 	if _look_t <= 0.0 or campaign._now() != _looked:
 		_look_t = LOOK_S
 		_looked = campaign._now()
 		_look_over()
+	zzt = LoadTrace.zz(zzt, "war_messenger.gd frame:203")
 	var p := walker()
+	zzt = LoadTrace.zz(zzt, "war_messenger.gd frame:204")
 	if p != null and not campaign.away_below():
 		_walk(p, dt)
+	zzt = LoadTrace.zz(zzt, "war_messenger.gd frame:206")
 	_draw(dt)
+	zzt = LoadTrace.zz(zzt, "war_messenger.gd frame:207")
 	_sync_prompt()
 
 

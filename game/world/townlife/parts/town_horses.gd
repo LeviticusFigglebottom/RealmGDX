@@ -297,40 +297,66 @@ static func _open_ground(rec: Dictionary, p: Vector2) -> bool:
 
 ## On a market day they are seen from the street, while he is within a stone's throw.
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_wait -= dt
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:301")
 	if _wait > 0.0 or not (lv is LivingValley):
 		return
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:303")
 	_wait = LOOK_S
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:304")
 	var t := tl as TownLife
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:305")
 	var at := TownCity._where(lv)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:306")
 	var sid := ""
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:307")
 	var design := SettlementServices.design_of(lv)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:308")
 	if at.is_finite() and design != null:
 		for rec: Dictionary in design.settlement_recs:
 			if at.distance_to(rec.get("arrival", rec["pos"])) < num("seen_m") and not _today(t, lv, "s%d" % int(rec["settlement_id"])).is_empty():
 				sid = "s%d" % int(rec["settlement_id"])
 				break
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:313")
 	_here = sid
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:314")
 	var got: Array = _rec(lv)["got"] if sid != "" else []
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:315")
 	var key := "" if sid == "" else "%s|%d|%s" % [sid, TownLife.today(lv), str(got)]
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:316")
 	if key == _drawn:
 		return
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:318")
 	_drawn = key
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:319")
 	at_rail = []
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:320")
 	var old := (lv as Node).get_node_or_null(NODE)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:321")
 	if old != null:
 		old.free()
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:323")
 	if key == "":
 		return
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:325")
 	var vm := _mounts(lv)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:326")
 	var rows := _today(t, lv, sid)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:327")
 	var places := rail_of(_record(lv, sid), rows.size(), posts(lv))
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:328")
 	if vm == null or places.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:330")
 	var mine: Dictionary = vm.owned.get(TownLife._slot(lv), {})
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:331")
 	var hold := Node3D.new()
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:332")
 	hold.name = NODE
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:333")
 	lv.add_child(hold)
+	zzt = LoadTrace.zz(zzt, "town_horses.gd tick:334")
 	for i in rows.size():
 		var hid := String(rows[i]["hid"])
 		var p2: Vector2 = places[i]["pos"]

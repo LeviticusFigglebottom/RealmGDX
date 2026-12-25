@@ -260,9 +260,14 @@ func _on_repair(cmd: GameCommand, result: Dictionary) -> void:
 # ------------------------------------------------------------------ the frame
 
 func tick(_lv: Node, _dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if book == null:
 		return
+	zzt = LoadTrace.zz(zzt, "sk_hooks_wits.gd tick:265")
 	_bind_signals()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_wits.gd tick:266")
 	_poll_underworld()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_wits.gd tick:267")
 	_poll_scouting()
+	zzt = LoadTrace.zz(zzt, "sk_hooks_wits.gd tick:268")
 	_poll_battles()

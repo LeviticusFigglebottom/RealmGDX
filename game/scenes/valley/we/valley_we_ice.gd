@@ -142,15 +142,21 @@ func _top() -> float:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host == null or not bool(host.get(&"_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_ice.gd _physics_process:147")
 	settle()
+	zzt = LoadTrace.zz(zzt, "valley_we_ice.gd _physics_process:148")
 	var a := host.get(&"player_actor") as RigActor
+	zzt = LoadTrace.zz(zzt, "valley_we_ice.gd _physics_process:149")
 	if a != null and is_instance_valid(a) and _lands(a, dt):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_ice.gd _physics_process:151")
 	if a == null or not is_instance_valid(a) or not is_whole() or a.carrier != null or not over_pond(a.global_position) or not carries(a.global_position):
 		cracked = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "valley_we_ice.gd _physics_process:154")
 	_under(a, dt)
 
 
@@ -269,6 +275,7 @@ func _opened() -> bool:
 
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if host != null and bool(host.get(&"_ready_done")):
 		_open_s += dt
 

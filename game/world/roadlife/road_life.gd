@@ -78,21 +78,28 @@ var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, plac
 # ------------------------------------------------------------------ ValleyLife provider
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:82")
 	var reach := float(_talk_doc().get("reach_m", 4.0))
 	# A road encounter waiting right here (cloud Y) keeps the interact key: the travellers step back from it.
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:84")
 	var vl := ValleyLife.of(lv)
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:85")
 	var wild: Object = vl.provider("wild") if vl != null else null
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:86")
 	if wild != null and wild.has_method(&"live_of"):
 		var e: Dictionary = wild.call(&"live_of", _slot(lv))
 		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
 			return out
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:90")
 	for p: Dictionary in _near:
 		if String(p.get("state", "")) == "flee":
 			continue
 		var bp := _body_pos(p)
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:
 			out.append({"id": ID_PREFIX + String(p["sid"]), "pos": bp, "reach": reach, "fixed": false})
+	zzt = LoadTrace.zz(zzt, "road_life.gd interact_candidates:96")
 	return out
 
 
@@ -117,24 +124,36 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s: Object = lv.get(&"session")
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:121")
 	var pa: Variant = lv.get(&"player_actor")
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:122")
 	if s == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:124")
 	_real_t += dt
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:125")
 	var pos: Vector3 = (pa as Node3D).global_position
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:126")
 	var T := now_min(lv)
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:127")
 	var ai: Variant = lv.get(&"ai_director")
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:128")
 	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
 		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:131")
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)
 		if vel != Vector3.ZERO:
 			p["pos"] = (p["pos"] as Vector3) + vel * dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:136")
 	var mins := dt * RoadLifeMix.time_scale() / 60.0
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:137")
 	var halt_m := float(_talk_doc().get("halt_m", 3.0))
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:138")
 	for p: Dictionary in _near:
 		var sid := String(p["sid"])
 		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
@@ -148,7 +167,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_halts[sid + ":now"] = true
 		else:
 			_halts.erase(sid + ":now")
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:151")
 	_t_acc += dt
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:152")
 	if _t_acc >= TICK_S:
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
@@ -160,7 +181,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear(lv, pos, T)
 		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
 		_dangers(lv, pos, T)
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:163")
 	_ensure_view(lv)
+	zzt = LoadTrace.zz(zzt, "road_life.gd on_valley_tick:164")
 	if view != null:
 		var fwd := _look_fwd(lv)
 		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H

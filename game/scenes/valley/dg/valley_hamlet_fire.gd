@@ -88,21 +88,28 @@ func on_now(slot: int) -> bool:
 # ------------------------------------------------------------------ each frame
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if hamlet.host == null or hamlet.world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:93")
 	if not _fall.is_empty():
 		_fall_t -= dt
 		if _fall_t <= 0.0:
 			_fall_t = num("fall_s")
 			var r: Dictionary = _fall.pop_front()
 			ValleyWorks.of(hamlet.host).burn_down(int(r["slot"]), int(r["id"]))
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:99")
 	if not live.is_empty():
 		_run(dt)
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:102")
 	_look -= dt
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:103")
 	if _look > 0.0:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:105")
 	_look = 1.0
+	zzt = LoadTrace.zz(zzt, "valley_hamlet_fire.gd tick:106")
 	for slot: int in hamlet.state.keys():
 		_see_to(slot)
 		if not live.is_empty():

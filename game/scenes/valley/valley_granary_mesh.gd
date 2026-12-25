@@ -29,18 +29,25 @@ static func state_of(world: Node) -> StringName:
 ## Starts (or, with `now`, runs to the end) the patch that makes the town chunk draw the wanted state. Returns 1 when
 ## a chunk is being rebuilt, 0 when it already draws that state or there is no town chunk (headless without craft).
 func update(world: Node, now: bool = false) -> int:
+	var zzt := Time.get_ticks_usec()
 	var ow: Node = world.get(&"overworld")
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:33")
 	if ow == null or CraftCellPatch.site_index(ow, SITE_ID) < 0:
 		return 0
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:35")
 	wanted = state_of(world)
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:36")
 	if patch != null and not patch.is_done():
 		if now:
 			poll(true)
 		else:
 			return 1                     # poll() starts the next one when this lands
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:41")
 	if wanted == applied:
 		return 0
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:43")
 	var target := wanted
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:44")
 	if target == &"intact":
 		patch = CraftCellPatch.restore_site(ow, SITE_ID)
 	else:
@@ -51,9 +58,12 @@ func update(world: Node, now: bool = false) -> int:
 		patch = CraftCellPatch.replace_site(ow, SITE_ID, func(vol: VoxelVolume, _meta: Dictionary) -> void:
 			burn(vol, target, sd, mats))
 		patch.light_scale = light_scale_for(target)
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:54")
 	patch.set_meta(&"state", target)
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:55")
 	if now:
 		poll(true)
+	zzt = LoadTrace.zz(zzt, "valley_granary_mesh.gd update:57")
 	return 1
 
 

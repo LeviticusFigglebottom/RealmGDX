@@ -2081,19 +2081,30 @@ func tick_encounters(
 	player_parry_window: bool,
 	player_sprinting: bool = false
 ) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var safe_dt := clampf(dt, 0.0, 0.1)
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2085")
 	sim_time += safe_dt
 
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2087")
 	var active_ai_count := 0
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2088")
 	var culled_ai_count := 0
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2089")
 	_events = []
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2090")
 	_damage_applied = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2091")
 	_proxy_damage = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2092")
 	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2093")
 	_player_targets = []
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2094")
 	_rows = rows
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2097")
 	for d: Dictionary in _dummies:
 		var pivot: Node3D = d.get("pivot", null) as Node3D
 		var ang := float(d["wobble_angle"])
@@ -2110,6 +2121,7 @@ func tick_encounters(
 			pivot.basis = Basis.IDENTITY
 
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2113")
 	for f: Dictionary in _fighters:
 		_tick_thrown(f, safe_dt)
 		if not bool(f["alive"]):
@@ -2124,7 +2136,9 @@ func tick_encounters(
 		_tick_humanoid_fighter(f, safe_dt, rows)
 
 	# 3. Step Deepwood Wolves with <= 95 m culling
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2127")
 	var beasts_moved := false
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2128")
 	for w: Dictionary in _wolves:
 		if not bool(w["alive"]):
 			if float(w.get("corpse_t", -1.0)) > 0.0:
@@ -2141,6 +2155,7 @@ func tick_encounters(
 		_tick_wolf(w, safe_dt, rows)
 
 	# 4. Step Woodland Red Stags with <= 95 m culling
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2144")
 	for s: Dictionary in _stags:
 		if not bool(s["alive"]):
 			if float(s.get("corpse_t", -1.0)) > 0.0:
@@ -2156,11 +2171,14 @@ func tick_encounters(
 		beasts_moved = true
 		_tick_stag(s, safe_dt, near)
 
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2159")
 	_tick_recruits(safe_dt, rows)
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2160")
 	if visuals_built and beasts_moved:
 		_sync_wildlife_multimeshes(safe_dt)
 
 	# 5. Step active enemy arrows fired by Watchtower Marksman
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2164")
 	if not _enemy_arrows.is_empty():
 		var keep_arrows: Array[Dictionary] = []
 		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
@@ -2184,6 +2202,7 @@ func tick_encounters(
 		_enemy_arrows = keep_arrows
 
 	# 6. Gently rotate & hover unclaimed Lootable Weapon Drops
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2187")
 	for d_rec: Dictionary in _loot_drops:
 		if bool(d_rec.get("picked_up", false)):
 			continue
@@ -2193,6 +2212,7 @@ func tick_encounters(
 			ln.position = base_p + Vector3(0.0, 0.36 + sin(sim_time * 2.4 + float(d_rec["drop_id"])) * 0.06, 0.0)
 			ln.rotation.y = fmod(sim_time * 1.1 + float(d_rec["drop_id"]), TAU)
 
+	zzt = LoadTrace.zz(zzt, "valley_combat_encounters.gd tick_encounters:2196")
 	return {
 		"active_ai": active_ai_count,
 		"culled_ai": culled_ai_count,

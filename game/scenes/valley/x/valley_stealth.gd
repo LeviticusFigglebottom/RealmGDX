@@ -198,16 +198,24 @@ static func step_of(level: int) -> int:
 
 ## ValleyLife provider: the first time the eye opens, one line says what it is.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:202")
 	if _t < EYE_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:204")
 	_t = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:205")
 	var hud: Variant = lv.get(&"hud")
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:206")
 	if not (hud is ValleyHUD) or not is_instance_valid(hud) or (hud as ValleyHUD).awareness_eye == null \
 			or not (hud as ValleyHUD).awareness_eye.is_visible_in_tree():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:209")
 	var law := ValleyLaw.of(lv.get(&"session"))
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:210")
 	var th: Dictionary = law.thief(int(lv.get(&"local_slot"))) if law != null else {"eye_told": true}
+	zzt = LoadTrace.zz(zzt, "valley_stealth.gd on_valley_tick:211")
 	if not bool(th.get("eye_told", false)):
 		th["eye_told"] = true
 		(hud as ValleyHUD).show_toast(word("eye_first"), 7.0)

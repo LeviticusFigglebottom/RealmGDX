@@ -78,15 +78,20 @@ func open_now(lv: Node, place: String) -> bool:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd interact_candidates:82")
 	if not _magic_on(lv):
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd interact_candidates:84")
 	var pl := places(lv)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd interact_candidates:85")
 	for id: String in pl:
 		var p: Vector3 = pl[id]
 		if Vector2(p.x - pos.x, p.z - pos.z).length() <= SEEN_M and open_now(lv, id):
 			out.append({"id": "magic:" + id, "pos": Vector3(p.x, pos.y, p.z), "fixed": true, "place": id,
 				"reach": float(((SpellCraft.rules()["places"] as Dictionary)[id] as Dictionary).get("reach_m", 2.0))})
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd interact_candidates:90")
 	return out
 
 
@@ -138,14 +143,21 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 
 ## The valley's frame (ValleyLife; underground LivingValley calls it itself): what spells left on bodies and on the ground.
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	SpellField.of(lv).tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:142")
 	MagicLaw.tick(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:143")
 	_blade_t -= dt
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:144")
 	if _blade_t <= 0.0:
 		_blade_t = SpellBinding.mind(lv)
 		OldRites.shine(lv)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:147")
 	BodyMarks.of(lv).tick(lv, dt)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:148")
 	place_magic.tick(lv)
+	zzt = LoadTrace.zz(zzt, "valley_magic_life.gd on_valley_tick:149")
 	if String(lv.call(&"_active_archetype")) == "spell_staff":
 		var c := craft(lv)
 		if c != null:
@@ -513,6 +525,7 @@ func card() -> InteractionCardPresenter:
 
 
 func step() -> String:
+	var zzt := Time.get_ticks_usec()
 	return _step
 
 

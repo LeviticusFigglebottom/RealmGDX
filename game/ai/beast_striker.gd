@@ -85,10 +85,14 @@ static func jaw(pos: Vector3, yaw: float) -> Array:
 
 ## Advances the FSM (call before moving the wolf for this tick).
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var was := fsm.state
+	zzt = LoadTrace.zz(zzt, "beast_striker.gd tick:89")
 	fsm.tick(dt)
+	zzt = LoadTrace.zz(zzt, "beast_striker.gd tick:90")
 	if fsm.state == ActionFSM.State.WINDUP or (was == ActionFSM.State.WINDUP and fsm.state == ActionFSM.State.ACTIVE):
 		windup_clock += dt
+	zzt = LoadTrace.zz(zzt, "beast_striker.gd tick:92")
 	if was == ActionFSM.State.WINDUP and fsm.state == ActionFSM.State.ACTIVE:
 		last_windup_s = windup_clock
 		_prev = []

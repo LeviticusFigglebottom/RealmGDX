@@ -105,11 +105,16 @@ static func _by_day(lv: Node) -> bool:
 # ------------------------------------------------------------------ the interact key
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var zzt := Time.get_ticks_usec()
 	var out: Array = []
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:109")
 	var st := lives(lv)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:110")
 	if st.is_empty() or AwayTown.is_away(lv) or _residents(lv) == null:
 		return out
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:112")
 	var slot := _slot(lv)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:113")
 	for g: Dictionary in st["graves"]:
 		var at := grave_at(lv, int(g["at"]))
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > NEAR_M:
@@ -117,12 +122,14 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var now := burying(lv, st, int(g["n"]), slot)
 		out.append({"id": "lives:grave:%d" % int(g["n"]), "what": "burial" if now else "grave", "n": int(g["n"]),
 			"pos": Vector3(at.x, pos.y, at.z), "reach": REACH_BURIAL if now else REACH_GRAVE, "fixed": true, "bias_deg": 60.0 if now else 0.0})
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:120")
 	if _by_day(lv):
 		for b: Dictionary in st["babies"]:
 			var at := cradle_at(lv, b)
 			if Vector2(at.x - pos.x, at.z - pos.z).length() <= NEAR_M:
 				out.append({"id": "lives:cradle:%d" % int(b["n"]), "what": "cradle", "n": int(b["n"]), "pos": Vector3(at.x, pos.y, at.z),
 					"reach": REACH_CRADLE, "fixed": true})
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd interact_candidates:126")
 	return out
 
 
@@ -225,18 +232,27 @@ func visit(lv: Node, b: Dictionary) -> void:
 # ------------------------------------------------------------------ every half second
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:229")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:231")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:232")
 	var r := _residents(lv)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:233")
 	var st := lives(lv)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:234")
 	if r == null or AwayTown.is_away(lv):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:236")
 	if st.is_empty():
 		open_town(lv, r.table)                  # a load of a save from before the town had lives
 		return
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:239")
 	st["spare"] = _spare(lv)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:240")
 	if int(st["rev"]) != _rev or r.get_instance_id() != _res_id:
 		_rev = int(st["rev"])
 		_res_id = r.get_instance_id()
@@ -245,8 +261,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				r.recast(a)
 				if r.gate != null:
 					r.gate.reserve_names([a.speaker])
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:248")
 	_draw(lv, st)
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:249")
 	_quiet -= TICK_S
+	zzt = LoadTrace.zz(zzt, "valley_lives_life.gd on_valley_tick:250")
 	if _quiet <= 0.0:
 		_tell(lv, st)
 

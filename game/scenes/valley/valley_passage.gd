@@ -122,16 +122,21 @@ func _covered() -> bool:
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _over:                              # a card of its own goes with it; the launcher's looks after itself
 		if _veil == null or not is_instance_valid(_veil) or not _veil.visible:
 			if is_instance_valid(_veil):
 				_veil.queue_free()
 			queue_free()
 		return
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:131")
 	if not _covered():
 		return
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:133")
 	var clock: Variant = _move.get("clock")
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:134")
 	var us0 := Time.get_ticks_usec()
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:135")
 	if _waking:
 		if not _save.is_valid():
 			_finish()
@@ -147,7 +152,9 @@ func _process(_dt: float) -> void:
 		while not (clock as LivingClock).step_passage():
 			if Time.get_ticks_usec() - us0 > BUDGET_US:
 				break
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:150")
 	frames += 1
+	zzt = LoadTrace.zz(zzt, "valley_passage.gd _process:151")
 	max_frame_usec = maxi(max_frame_usec, Time.get_ticks_usec() - us0)
 
 

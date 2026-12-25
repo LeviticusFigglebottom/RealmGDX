@@ -273,27 +273,39 @@ func old_shaft(lv: Node) -> Array[Vector3i]:
 
 
 func tick(lv: Node, _slot: int, _ew: EarthWays) -> void:
+	var zzt := Time.get_ticks_usec()
 	var st := EarthWays.state(lv).part("old_cellar")
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:277")
 	if int(st.get("made", 0)) == 1:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:279")
 	var a := lv.get(&"player_actor") as Node3D
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:280")
 	var p := old_pos(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:281")
 	var e := EarthWaysEarth.node(lv) as ValleyEarth
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:282")
 	if not p.is_finite() or e == null or e.world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:284")
 	if _lay.is_empty():
 		if Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() > num("lay_m"):
 			return
 		_lay = old_cells(lv)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:288")
 	var took: Array[Vector3i] = []
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:289")
 	for r: Array in _lay.slice(0, LAY_CELLS):
 		if int(r[1]) == EarthStrata.AIR:
 			took.append(r[0])
 		elif e.ledger.set_cell(r[0], int(r[1])):
 			e._touch(r[0])
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:294")
 	if not took.is_empty():
 		EarthWaysEarth.dig(lv, -1, took, &"")
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:296")
 	_lay = _lay.slice(LAY_CELLS)
+	zzt = LoadTrace.zz(zzt, "earth_ways_cellar.gd tick:297")
 	if _lay.is_empty():
 		st["made"] = 1
 

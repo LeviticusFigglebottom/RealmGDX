@@ -350,28 +350,41 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------------ the tick
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null or host == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:355")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:356")
 	_move_pets(slot, dt)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:357")
 	_tick_set(dt)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:358")
 	_sync_prompt()      # every frame: the prompt never lags the key's decision (a running hound crosses reach fast)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:359")
 	if _death_pending >= 0.0:
 		_death_pending += dt
 		if _death_pending >= 2.7:   # after LivingValley's own 2.5 s get-up, so the heir stands whole at home
 			_death_pending = -1.0
 			succeed_on_death(slot)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:364")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:365")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:367")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:368")
 	var d := day()
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:369")
 	if d != _day_seen:
 		var from := _day_seen
 		_day_seen = d
 		if from >= 0 and d > from:
 			on_new_day(slot, d)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:374")
 	_keep_spouse_home(slot)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd _physics_process:375")
 	_name_lineage(slot)
 
 
@@ -1195,13 +1208,18 @@ func _input(event: InputEvent) -> void:
 ## "wedding", "ref", "distance_m"}; {} for nothing.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var t := _own_interact_target(slot)
+	zzt = LoadTrace.zz(zzt, "valley_family.gd interact_target:1199")
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_family.gd interact_target:1201")
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_family.gd interact_target:1203")
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_family.gd interact_target:1205")
 	return t
 
 

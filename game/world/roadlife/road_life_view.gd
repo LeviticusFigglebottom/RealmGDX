@@ -106,16 +106,24 @@ static func choose(v: Dictionary, parties: Array, eye: Vector3) -> Array:
 ## One frame: `parties` carry pos (Vector3, where the head of the party stands), yaw, state, and the RoadParties
 ## fields. `eye`/`fwd`: where the player is and looks.
 func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
+	var zzt := Time.get_ticks_usec()
 	var by_sid: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:110")
 	for p_v: Variant in parties:
 		by_sid[String((p_v as Dictionary)["sid"])] = p_v
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:112")
 	var want := choose(_v, parties, eye)
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:113")
 	var want_set: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:114")
 	for sid: String in want:
 		want_set[sid] = true
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:116")
 	var c := {"drawn_parties": 0, "people": 0, "animals": 0, "riders": 0, "ghosts": 0, "deferred": 0, "built": int(counts["built"])}
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:117")
 	var build_ring := float(_v.get("build_ring_m", 150.0))
 	# New bodies.
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:119")
 	for sid: String in want:
 		if _bodies.has(sid):
 			continue
@@ -136,6 +144,7 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		b.yaw = float(p.get("yaw", 0.0))
 		_bodies[sid] = b
 	# Bodies whose party is gone or out of the caps.
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:139")
 	for sid: String in _bodies.keys():
 		var b: Body = _bodies[sid]
 		if want_set.has(sid):
@@ -150,12 +159,17 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 			continue                             # still there, only out of the caps: keep it while seen
 		_free(b)
 		_bodies.erase(sid)
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:153")
 	_known = {}
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:154")
 	for sid: String in by_sid.keys():
 		_known[sid] = true
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:156")
 	for o: String in _crowds:
 		(_crowds[o] as CreatureCrowd).begin()
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:158")
 	var shadows := 0
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:159")
 	for sid: String in _bodies.keys():
 		var b: Body = _bodies[sid]
 		_ensure_people(b)
@@ -170,8 +184,10 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		if b.ghost:
 			c["ghosts"] += 1
 		c["animals"] += _draw_animals(b, dt)
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:173")
 	for o: String in _crowds:
 		(_crowds[o] as CreatureCrowd).finish()
+	zzt = LoadTrace.zz(zzt, "road_life_view.gd update:175")
 	counts = c
 
 

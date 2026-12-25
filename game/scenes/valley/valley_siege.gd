@@ -304,26 +304,36 @@ func is_besieged() -> bool:
 
 ## LivingValley._process (one line).
 func frame(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if auto_tick:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	var s := _session()
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:313")
 	if s == null or s.get(&"chronicle") == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:315")
 	var now := _tick_of(s)
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:316")
 	var here := int(s.get(&"active_settlement_id"))
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:317")
 	if now != _last_tick or here != _last_sid:
 		_last_tick = now
 		_last_sid = here                    # he walked into another town of the country between two minutes
 		_poll(s)
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:321")
 	command.tick(dt)
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:322")
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:323")
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_props()
 		ValleySiegeLook.of(host).step()   # lane N item 26: the town looks and acts besieged (bunting, stalls, people, watch)
+	zzt = LoadTrace.zz(zzt, "valley_siege.gd tick:327")
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
 
 

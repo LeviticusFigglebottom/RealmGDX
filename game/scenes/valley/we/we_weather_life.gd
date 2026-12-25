@@ -83,19 +83,30 @@ func _minute() -> float:
 # ------------------------------------------------------------------ the look at the sky
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_t += dt
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:87")
 	_cover_t += dt
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:88")
 	_leapt = maxf(0.0, _leapt - dt)
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:89")
 	if _clock_leapt():
 		_leapt = LEAP_S
 		_t = READ_S                  # before the people are put where the new hour has them
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:92")
 	if _t < READ_S:
 		return
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:94")
 	var step := _t
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:95")
 	_t = 0.0
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:96")
 	read()
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:97")
 	_tell_hidden()
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:98")
 	_call_out(step)
+	zzt = LoadTrace.zz(zzt, "we_weather_life.gd tick:99")
 	if _cover_t >= COVER_S:
 		_cover_t = 0.0
 		_cover_stalls()

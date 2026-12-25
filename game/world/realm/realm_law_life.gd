@@ -220,31 +220,47 @@ func _night(b: RealmLawBook, slot: int, now: float) -> Dictionary:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_acc += dt
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:224")
 	if _acc < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:226")
 	var step := _acc
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:227")
 	_acc = 0.0
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:228")
 	var b := book(lv)
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:229")
 	if b == null or not b.stands("curfew") or bool(lv.get(&"_in_dungeon")):
 		_out_s = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:232")
 	var now := TownLife.now_min(lv)
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:233")
 	if not is_after_bell(now, b.n_of("curfew", "from_hour"), b.n_of("curfew", "until_hour")):
 		_out_s = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:236")
 	var slot := int(lv.get(&"local_slot"))
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:237")
 	var cf := _night(b, slot, now)
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:238")
 	if int(cf.clear) != 0 or not _abroad(lv):
 		_out_s = 0.0
 		return
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:241")
 	if int(cf.bell) == 0:
 		cf["bell"] = 1
 		ValleyFirstHour.tell(lv, b.line("curfew_bell", "curfew"), "curfew")
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:244")
 	if now < float(int(cf.home_by)) or _busy(lv, slot):
 		return
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:246")
 	var g := _guard_near(lv)
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:247")
 	_out_s = _out_s + step if not g.is_empty() else 0.0
+	zzt = LoadTrace.zz(zzt, "realm_law_life.gd on_valley_tick:248")
 	if _out_s >= OUT_S:
 		_out_s = 0.0
 		stop(lv, slot, String(g.name))

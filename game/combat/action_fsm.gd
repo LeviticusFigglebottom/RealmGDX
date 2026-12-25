@@ -426,22 +426,30 @@ func windup_left() -> float:
 
 
 func tick(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	clip_t_prev = clip_t
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:430")
 	if hitstop > 0.0:
 		hitstop -= dt
 		return
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:433")
 	state_t += dt
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:434")
 	block_stun = maxf(0.0, block_stun - dt)
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:435")
 	if drop_guard and block_stun <= 0.0:
 		drop_guard = false
 		if state == State.BLOCK:
 			_enter(State.IDLE)
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:439")
 	dodge_cd = maxf(0.0, dodge_cd - dt)
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:440")
 	if charging:
 		hold += dt
 		# A drawn bow is held as long as the player likes (spec 4.3 E); everything else auto-releases.
 		if hold >= MAX_CHARGE and not is_ranged_draw() and not patient:
 			release_attack()
+	zzt = LoadTrace.zz(zzt, "action_fsm.gd tick:445")
 	match state:
 		State.WINDUP, State.ACTIVE, State.RECOVER:
 			var c := style.clip(clip)

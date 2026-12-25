@@ -654,16 +654,24 @@ func _toast(text: String) -> void:
 # ------------------------------------------------------------------ the clock, the save
 
 func _process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:658")
 	if _accum < TICK_S or _session() == null or not bool(host.get("_ready_done")):
 		return
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:660")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:661")
 	var slot := _slot()
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:662")
 	var o := over(slot)
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:663")
 	if _roads() != null:
 		_roads().held_sid = String(o["sid"]) if not o.is_empty() and String(o["stage"]) == "woken" and String(o["src"]) == "road" else ""
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:665")
 	if o.is_empty() or WildEncounterLog.of(_session()).has_loaded(slot):
 		return                                             # a load's own encounter stands up first (WildEncounters)
+	zzt = LoadTrace.zz(zzt, "valley_waking.gd _process:667")
 	if String(o["stage"]) == "fight":
 		_tick_fight(slot, o)
 	elif not card_open() and not bool(host.call(&"_is_any_modal_open")):

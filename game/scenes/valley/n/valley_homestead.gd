@@ -1211,9 +1211,12 @@ func _tell(slot: int, line: String) -> void:
 ## What the interact key reaches from where `slot` stands: {"kind": "table" | "door", "distance_m"}, {} for nothing.
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var zzt := Time.get_ticks_usec()
 	var t := _own_interact_target(slot)
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd interact_target:1215")
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "land"):
 		return {}
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd interact_target:1217")
 	return t
 
 
@@ -1491,19 +1494,27 @@ func _react_residents(dt: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world == null:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1496")
 	_accum += dt
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1497")
 	if _accum < TICK_S:
 		return
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1499")
 	var step := _accum
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1500")
 	_accum = 0.0
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1501")
 	_poll_houses()
+	zzt = LoadTrace.zz(zzt, "valley_homestead.gd _physics_process:1502")
 	_react_residents(step)
 
 
 ## The words follow the body every frame, after it has moved (ValleyKeyGate.put_words).
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	if world != null:
 		_sync_prompt()
 

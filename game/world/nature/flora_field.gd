@@ -329,17 +329,23 @@ func _exit_tree() -> void:
 
 
 func _process(_dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_far_step()
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:333")
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_show()
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:339")
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:340")
 	if focus.is_empty() or _cells.is_empty():
 		return
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:342")
 	var rk: float = REACH[clampi(GraphicsQuality.current_preset, 0, 3)]
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:343")
 	if rk != reach_k:
 		reach_k = rk
 		_dirty = true
@@ -349,21 +355,31 @@ func _process(_dt: float) -> void:
 					(_nodes[v1][1]["mi"] as GeometryInstance3D).set_instance_shader_parameter(&"lod_hide", _hide_of(v1))
 		for id0: Array in _far_nodes:
 			(_far_nodes[id0] as GeometryInstance3D).set_instance_shader_parameter(&"lod_hide", Vector2(FAR_HIDE * rk, 0.0))
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:352")
 	var moved := _dirty or focus.size() != _at.size()
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:353")
 	if not moved:
 		for i in focus.size():
 			if Vector2(focus[i].x - _at[i].x, focus[i].z - _at[i].z).length() > REFRESH_M:
 				moved = true
 				break
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:358")
 	if not moved:
 		return
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:360")
 	_dirty = false
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:361")
 	_at = focus.duplicate()
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:362")
 	var jobs: Array = []                      # [variant, mid buffers, near buffers]
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:363")
 	var half := CELL_M * 0.7072
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:364")
 	var dug := {}
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:365")
 	for dk: Vector2i in GroundCarpet.cells_of(_bare, CELL_M):
 		dug[dk] = true
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:367")
 	for v: String in _cells:
 		var mid: Array = []
 		var near: Array = []
@@ -384,7 +400,9 @@ func _process(_dt: float) -> void:
 				if d < (SHADE_M if tree else NEAR_M) * reach_k + half * 0.3:
 					dusk.append_array(row)
 		jobs.append([v, mid, near, bank.call(&"shade_of", v), bank.call(&"mid_of", v), dusk])
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:387")
 	_out = {}
+	zzt = LoadTrace.zz(zzt, "flora_field.gd _process:388")
 	_task = WorkerThreadPool.add_task(_fill.bind(jobs, _at.duplicate(), NEAR_M * reach_k, _out), true, "flora field")
 
 

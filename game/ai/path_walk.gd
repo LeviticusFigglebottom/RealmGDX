@@ -105,23 +105,33 @@ func rounded(at: float) -> Vector2:
 
 ## Walks on for `dt` at `want` m/s (eased). False once the end is reached.
 func step(dt: float, want: float) -> bool:
+	var zzt := Time.get_ticks_usec()
 	if dt <= 0.0:
 		return not done()
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:110")
 	if _asked != HandBars.version and not _plan.is_empty():
 		ask_again()
 		if _asked != HandBars.version and HandBars.crosses(pos, pos + dir * 0.7, hands):
 			v = 0.0                            # the others are thinking about it first: not into the new wall meanwhile
 			speed = 0.0
 			return true
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:116")
 	if HandBars.at(pos) == HandBars.CLIMB:
 		want = minf(want, HandBars.CLIMB_MPS)
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:118")
 	if hands and HandBars.about(pos):
 		HandBars.knock(pos, dir)
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:120")
 	var left := length - s
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:121")
 	var top := minf(want, maxf(CREEP, sqrt(2.0 * BRAKE * maxf(left, 0.0))))
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:122")
 	v = move_toward(v, top, (ACCEL if top > v else BRAKE * 1.6) * dt)
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:123")
 	s = minf(length, s + v * dt)
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:124")
 	_at(dt)
+	zzt = LoadTrace.zz(zzt, "path_walk.gd step:125")
 	return not done()
 
 

@@ -453,19 +453,28 @@ func _run_from(b: Beast, from: Vector2) -> void:
 
 ## `threats`: [{pos: Vector3, gait: String}], one a player slot (the same rows WildlifeHerds takes).
 func tick(dt: float, threats: Array) -> void:
+	var zzt := Time.get_ticks_usec()
 	if _torn_down:
 		return
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:458")
 	var greeting := 0
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:459")
 	var asleep := 0
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:460")
 	var night := _is_night()
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:461")
 	var near_of: Dictionary = {}
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:462")
 	_horses.clear()
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:463")
 	if is_inside_tree():
 		for h: Node in get_tree().get_nodes_in_group(&"horses"):
 			var hp := (h as Node3D).global_position
 			_horses.append(Vector2(hp.x, hp.z))
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:467")
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:469")
 	for b in beasts:
 		var d := INF
 		var who := Vector2.ZERO
@@ -485,14 +494,19 @@ func tick(dt: float, threats: Array) -> void:
 		greeting += 1 if b.mode == Mode.GREET else 0
 		asleep += 1 if night and b.mode == Mode.DO else 0
 		_show(b, dt, b.pos.distance_to(was))
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:488")
 	var total := 0
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:489")
 	for sp: String in _crowds:
 		var c := _crowds[sp] as CreatureCrowd
 		total += c.finish()
 		var casts := float(near_of.get(sp, INF)) < float(_shadow_of.get(sp, _shadow_m))
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:494")
 	counts["drawn"] = total
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:495")
 	counts["greeting"] = greeting
+	zzt = LoadTrace.zz(zzt, "yard_animals.gd tick:496")
 	counts["asleep"] = asleep
 
 

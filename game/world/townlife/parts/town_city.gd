@@ -47,10 +47,14 @@ static func doc() -> Dictionary:
 # ------------------------------------------------------------------ the day of the towns near him
 
 func tick(tl: Object, lv: Node, dt: float) -> void:
+	var zzt := Time.get_ticks_usec()
 	_wait -= dt
+	zzt = LoadTrace.zz(zzt, "town_city.gd tick:51")
 	if _wait > 0.0 or tl == null or lv == null:
 		return
+	zzt = LoadTrace.zz(zzt, "town_city.gd tick:53")
 	_wait = LOOK_S
+	zzt = LoadTrace.zz(zzt, "town_city.gd tick:54")
 	look(tl as TownLife, lv)
 
 
