@@ -6,6 +6,7 @@ Taken by GT6, 25 December 01:59 UTC: test_config_live_people, test_config_live_q
 
 ## Whose the reds are
 - **test_config_live_people: not the switch's.** The same row alone is red with the country off: `dialogue.quirk_tics` at 0.0 and at 1.0 give the same talk. Every newest earlier row of the suite on the hub was green, so something in next6 did it. It also prints 13 script errors, at `valley_deeds.gd:140`: `int(s.get(&"active_settlement_id"))` where the test's stand-in session has no such field. The game's own session has it, so that is the test's; whether it is also why the tics no longer show is not tried.
+- **test_config_live_quests: not the switch's.** The same row alone is red with the country off: `quests.complication_rate` at 2.0 and at 1.0 give the same quests over 14 days (6 quests, 1 nudge, 6 spawned).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
