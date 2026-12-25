@@ -1242,9 +1242,8 @@ func _cloak_on_foot(dt: float) -> void:
 				here = Transform3D(held, at - held * at)
 		var d := here.basis * rest_d
 		var up := ((global_transform.basis if is_inside_tree() else Basis.IDENTITY) * trunk.basis).orthonormalized().inverse() * Vector3.UP
-		var plumb := w
-		var want := d.lerp(Quaternion(Vector3.UP, up) * d, plumb)
-		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * plumb
+		var want := d.lerp(Quaternion(Vector3.UP, up) * d, w)
+		want += (s.free as Vector3) * maxf(0.0, rest_d.dot(s.free) - want.dot(s.free)) * w
 		var turn := Basis(Quaternion(d.normalized(), want.normalized()))
 		var hung := Transform3D(turn, at - turn * at) * here
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
