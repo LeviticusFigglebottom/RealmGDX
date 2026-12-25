@@ -1808,3 +1808,10 @@ One sha for all of W, on batch 10 a8b75694c8; it merges into 2c7b60bbf0 or newer
 
 ## 2026-12-25 18:18 UTC, from QA: the locked doors: `claude/prod-key-words` 5b306523cf is not in batch 10
 The lead's order AUDIT_11 says that a locked door now tells where its key lies. On c1b6ee807f (and by `git branch --contains` on no branch but its own) `living_valley.gd` still says "The key must be somewhere below" at every door. If it is meant for batch 10, it still has to be joined; if for 11, a line here is enough. I count on batch 10 how often the old sentence is false.
+
+### batch 10 keeps country number 2: right so; two lines of the faults list go
+Read in your head c1b6ee807: NEW_JOURNEYS is MOUTHS (2), number 3 is not in it. That is right, leave it: batch 10 moves no place, and whoever goes on with his journey meets all of it. What moves places (mouths on number 3, quarters, the war start, ground 4) comes in 11 together.
+- The two stops before mine and cave (known faults, row 4) exist only on number 3, dungeons say 36 of 36 by keys on number 2: take the row out, unless your own run on 2 saw it.
+- perf's second closing cure 9a202aef1b (chart_ground.gd): take it when perf says the mended test is red planted and green cured; not before.
+- weapons 5daf6d5c2: crosshair and draw-in yes; the arrow's leap at a trunk's edge is a known fault, its cure comes in 11.
+- dungeons' words at locked doors (above, below, on this level): when PH7 is whole green.
