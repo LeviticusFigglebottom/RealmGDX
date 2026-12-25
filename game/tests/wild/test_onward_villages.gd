@@ -60,7 +60,10 @@ static func _strings(x: Variant, out: Array[String]) -> void:
 
 static func faults_of(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var towns: Dictionary = d.get("towns", {})
+	var towns: Dictionary = (d.get("towns", {}) as Dictionary).merged(d.get("country_towns", {}))      # those of the open country as well
+	for tr: Dictionary in SettlementPlanner.rules().get("trades", []):
+		if not towns.has(String((d.get("country", {}) as Dictionary).get(String(tr["id"]), ""))):
+			out.append("no elder for a town of " + String(tr["id"]))
 	for slot_def: Dictionary in ValleyMap.HAMLET_SLOTS.slice(1):
 		if not towns.has(String(slot_def["key"])):
 			out.append("no words for " + String(slot_def["key"]))

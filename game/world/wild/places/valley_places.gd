@@ -229,7 +229,7 @@ static func _country_places(p_wp: WildPlaces, t: WildCountry.RegionTerrain, worl
 		var dens := n.plan(world_seed, t, list)              # where the dens would lie if no beast had its lair yet: they keep their room
 		c.add_scenic(world_seed, t, list, dens, float(n.rules.get("place_clear_m", 260.0)))
 		CampRounds.plan(world_seed, t, c, list)
-		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+		_country_kept = {"design": id, "seed": world_seed, "list": list, "dens": nest_bodies(null, dens), "nests": dens.map(func(n: Dictionary) -> Vector3: return n["pos"]), "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
 	return (_country_kept["list"] as Array).duplicate(true)
 
 
@@ -274,6 +274,8 @@ static func hold_country(landscape: Object, region: Object, hamlets: Array, s: V
 	var bh := PoiBodyStand.ground_held(WildCountry.RegionTerrain.new(region.get(&"design"), hamlets), CampRounds.all_grounds(list) + (_country_kept["dens"] as Array))
 	(held[0] as Array).append_array(bh[0])
 	(held[1] as Array).append_array(bh[1])
+	for at: Vector3 in _country_kept.get("nests", []):       # a den or a ground without a body of its own is found in the open too, not in a thicket (T)
+		(held[0] as Array).append(Vector3(at.x, at.z, NEST_CLEAR_M))
 	woods.call(&"hold", held[0], held[1])
 
 
@@ -757,6 +759,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const AT_THING_M := 1.0
+const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
 const LandOf := preload("res://world/region/land_of.gd")
 
