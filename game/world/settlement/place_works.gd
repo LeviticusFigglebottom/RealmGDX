@@ -43,6 +43,8 @@ static func _strings(v: Variant, out: Dictionary) -> void:
 ## `rows` [{type, role, ...}] as the old lists made them, now this people's, this trade's and this purse's.
 static func apply(rows: Array, r: Dictionary, culture: String, tier: String, trade: String, wealth: int, s: int, ent: int) -> Array:
 	var pw: Dictionary = r["place_works"]
+	if not (pw["must"] as Dictionary).has(tier):             # a hamlet, a farm: as they were, until quarters make them
+		return rows
 	var fps: Dictionary = r["footprints"]
 	var own: Dictionary = (pw["peoples"] as Dictionary).get(culture, {})
 	var order: Array = r["tiers"]["order"]

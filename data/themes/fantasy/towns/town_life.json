@@ -50,6 +50,12 @@
   "stay_away": ["siege", "plague"],
   "words": {"eve": "Tomorrow is market day. Coming to the cross: {who}.", "and": "%s and %s"}
  },
+ "duties_quarters": {
+  "doc": "The same for a place laid in quarters (settlement record quarters, docs/cloud/TOWNS_PLAN.md; the lead, 25 December): a village of ten to twenty houses keeps bed, shop and hall; healer and shrine live in a home or the hall; smith, stable and watch come with its niche or not at all, and the board names the nearest.",
+  "hamlet": [],
+  "village": [["general_shop"], ["inn"], ["apothecary", "hospital"], ["temple"]],
+  "town": [["general_shop"], ["inn"], ["smith"], ["apothecary", "hospital"], ["temple"], ["guard_tower"], ["stable"], ["gaol"], ["courthouse"]]
+ },
  "own_house_kinds": ["arena", "theatre", "academy", "town_hall", "bank", "barracks", "gaming_house", "library", "hospital", "bathhouse"],
  "names_by_people": {
   "town_hall": {

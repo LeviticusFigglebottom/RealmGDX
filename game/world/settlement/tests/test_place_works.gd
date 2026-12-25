@@ -9,7 +9,9 @@ extends SceneTree
 ##        fourteen public houses, and homes for four in ten of its houses (they give way to its own houses: no place grows)
 ##   PW6  every type the lists may ask for is one a builder raises
 ##   PW7  a journey begun before (RegionSwitch.MOUTHS) has its towns to the last house as without these rules
-##   PW8  a place has as many houses with these lists as without (two more or less)
+##   PW8  a place has as many houses with these lists as without (one in ten more or less: a home does not always find its plot, a public house does)
+##   PW9  a village laid in quarters (record key `quarters`) has bed, shop, healer and shrine whatever stands there, and smith, watch and stable only
+##        where a house of theirs does; laid as before it has all seven
 ##   planted: with the old lists PW1 to PW4 fail
 ##   godot --headless --path game --script res://world/settlement/tests/test_place_works.gd [-- half=0|1]    (0, 1: five peoples each)
 
@@ -103,8 +105,9 @@ func _run() -> void:
 			if here.has(key):
 				twins.append(name)
 			here[key] = true
-			lists[key] = (lists.get(key, []) as Array) + [p]
-			for w: String in astray(e):
+			if tier != "hamlet":                       # a hamlet keeps its old list
+				lists[key] = (lists.get(key, []) as Array) + [p]
+			for w: String in (astray(e) if tier != "hamlet" else []):
 				bad.append(name + ": " + w)
 			if tier == "village" and not (e["list"] as Array).has(GREAT[p]):
 				no_great.append(name)
@@ -144,6 +147,14 @@ func _old(bel: ValleyLandscapeBuilder, a: String, b: String) -> void:
 	var marks := one.any(func(e: Dictionary) -> bool: return bool(e["rec"].get("own_houses", false)))
 	var same: bool = one[0]["list"] == two[0]["list"] and one[1]["list"] == two[1]["list"]
 	var home := astray(one[1].merged({"rec": one[1]["rec"]}))
+	var rec: Dictionary = (one[0]["rec"] as Dictionary).duplicate()
+	rec["buildings"] = (rec["buildings"] as Array).filter(func(b2: Dictionary) -> bool: return String(b2["role"]) == "home")
+	var kinds := func(r2: Dictionary) -> Array: return TownModel.plan_town(1, as_met(r2, 1)).map(func(z: Dictionary) -> String: return String(z["kind"]))
+	var before: Array = kinds.call(rec)
+	var after: Array = kinds.call(rec.merged({"quarters": []}))
+	var none := ["smith", "guard_tower", "stable"]
+	_ok("PW9", none.all(func(k: String) -> bool: return before.has(k) and not after.has(k)) and ["general_shop", "inn", "temple"].all(func(k: String) -> bool: return after.has(k)) and (after.has("apothecary") or after.has("hospital")),
+		"a village in quarters keeps bed, shop, healer and shrine; smith, watch and stable come with a house of their own", "%s, before %s" % [after, before])
 	var grown: Array = []
 	var now := laid(bel, 1, a, [1, 2], RegionSwitch.GROUNDED)
 	var bare: Dictionary = SettlementPlanner.shaped_rules()["place_works"]
@@ -151,7 +162,7 @@ func _old(bel: ValleyLandscapeBuilder, a: String, b: String) -> void:
 	var without := laid(bel, 1, a, [1, 2], RegionSwitch.GROUNDED)
 	SettlementPlanner.shaped_rules()["place_works"] = bare
 	for i in 2:
-		if absi((now[i]["rec"]["buildings"] as Array).size() - (without[i]["rec"]["buildings"] as Array).size()) > 2:
+		if absi((now[i]["rec"]["buildings"] as Array).size() - (without[i]["rec"]["buildings"] as Array).size()) * 10 > (without[i]["rec"]["buildings"] as Array).size():
 			grown.append([(now[i]["rec"]["buildings"] as Array).size(), (without[i]["rec"]["buildings"] as Array).size()])
 	_ok("PW8", grown.is_empty(), "no place grows by its own houses: they take the place of homes", str(grown))
 	_ok("PW7", not marks and same and not home.is_empty(), "a journey begun before keeps the old lists (planted: with them two peoples are the same, and public things live in homes)", str(home))

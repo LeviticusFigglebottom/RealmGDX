@@ -147,7 +147,7 @@ static func _keep_the_rest(seed: int, town: Dictionary, bs: Array, used_b: Dicti
 ## The kinds this town may not be without (town_life.json duties, those of the largest tier not above its own), less what it `have`s.
 static func duties_of(seed: int, town: Dictionary, have := {}) -> Array[String]:
 	var out: Array[String] = []
-	var all: Dictionary = TownCatalog.top().get("duties", {}) as Dictionary
+	var all: Dictionary = TownCatalog.top().get("duties_quarters" if bool(town.get("quarters", false)) else "duties", {}) as Dictionary
 	var ti := TownCatalog.tier_index(String(town.get("tier", "village")))
 	var rows: Array = []
 	for t: String in all:

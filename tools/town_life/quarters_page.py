@@ -48,6 +48,11 @@ def tables() -> dict[str, str]:
                 other.append(f"**{q.get('label', w(qid))}**: {', '.join(bits)}")
         out.append(f"| **{w(p)}** | {c.get('label', '')}: round {', '.join(w(x) for x in c.get('common', d['quarters']['clan']['common']))} | {must(c['must'])}{'; may: ' + ', '.join(w(x) for x in c['may+']) if 'may+' in c else ''} | {'. '.join(other) or '-'} |")
     t["peoples"] = "\n".join(out)
+    out = ["| Quarter | Wanted |", "| --- | --- |"]
+    out += [f"| {q['label']} | {'; '.join(q['wants'])} |" for q in d["quarters"].values() if q.get("wants")]
+    t["wants"] = "\n".join(out)
+    out = ["| Niche or trade | Work quarters |", "| --- | --- |"] + [f"| {n} | {', '.join(d['quarters'][q]['label'] for q in v)} |" for n, v in d["niches"].items()]
+    t["niches"] = "\n".join(out)
     out = ["| Business | Its house | Quarters | Sign | Front |", "| --- | --- | --- | --- | --- |"]
     own = load("towns/town_life.json").get("own_house_kinds", [])
     for k in load("towns/town_life.json")["kinds_order"]:

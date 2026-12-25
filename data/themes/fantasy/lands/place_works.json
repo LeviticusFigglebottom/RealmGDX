@@ -1,5 +1,5 @@
 {
- "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md): which public houses a place has, by its size, its people, its trade and its wealth, for a country with grounded places (RegionSwitch.GROUNDED): laid over settlement_rules.json as village_shapes.json is; a journey with a lower number keeps the old lists (classic_works, duties). Read by PlaceWorks (game/world/settlement/place_works.gd). must: rows of which one stands there, the first where none does; trade: trade_n of them that are not there yet; wealth: by 0 to 3, wealth_n of them; peoples: `must` before the size's own, `some` one of them by the seed, `instead` this people's house for a type, `only_from` no such house below that size. Every type is one a builder raises. swap: forms these peoples give the new types.",
+ "doc": "Cloud CT (docs/cloud/ct/BUILDINGS.md): which public houses a place has, by its size, its people, its trade and its wealth, for a country with grounded places (RegionSwitch.GROUNDED): laid over settlement_rules.json as village_shapes.json is; a journey with a lower number keeps the old lists (classic_works, duties). Read by PlaceWorks (game/world/settlement/place_works.gd). A size that has no row in must keeps its old list whole (a hamlet: quarters.json will make it). must: rows of which one stands there, the first where none does; trade: trade_n of them that are not there yet; wealth: by 0 to 3, wealth_n of them; peoples: `must` before the size's own, `some` one of them by the seed, `instead` this people's house for a type, `only_from` no such house below that size. Every type is one a builder raises. swap: forms these peoples give the new types.",
  "settlement": {
   "place_works": {
    "must": {
@@ -181,10 +181,6 @@
       "brewery",
       "windmill",
       "corn_kiln"
-     ],
-     "hamlet": [
-      "corn_kiln",
-      "windmill"
      ]
     },
     "fish": {
@@ -212,10 +208,6 @@
       "fishery",
       "cooperage",
       "warehouse"
-     ],
-     "hamlet": [
-      "cooperage",
-      "salt_works"
      ]
     },
     "timber": {
@@ -248,10 +240,6 @@
       "cooperage",
       "bowyer",
       "charcoal_camp"
-     ],
-     "hamlet": [
-      "charcoal_camp",
-      "hunting_lodge"
      ]
     },
     "stone": {
@@ -279,10 +267,6 @@
       "quarry",
       "kiln_works",
       "pottery"
-     ],
-     "hamlet": [
-      "quarry",
-      "kiln_works"
      ]
     },
     "iron": {
@@ -310,10 +294,6 @@
       "armourer",
       "bellows_house",
       "charcoal_camp"
-     ],
-     "hamlet": [
-      "charcoal_camp",
-      "mine_head"
      ]
     },
     "cloth": {
@@ -341,10 +321,6 @@
       "weaver",
       "dyeworks",
       "tannery"
-     ],
-     "hamlet": [
-      "weaver",
-      "dyeworks"
      ]
     },
     "trade": {
@@ -377,10 +353,6 @@
       "caravanserai",
       "posting_house",
       "merchant_house"
-     ],
-     "hamlet": [
-      "posting_house",
-      "toll_house"
      ]
     }
    },
@@ -389,8 +361,7 @@
     "town": 2,
     "city": 2,
     "metropolis": 3,
-    "capital": 3,
-    "hamlet": 1
+    "capital": 3
    },
    "wealth": {
     "village": [
@@ -492,16 +463,6 @@
       "goldsmith",
       "glassworks"
      ]
-    ],
-    "hamlet": [
-     [],
-     [],
-     [
-      "manor_house"
-     ],
-     [
-      "manor_house"
-     ]
     ]
    },
    "wealth_n": {
@@ -509,8 +470,7 @@
     "town": 1,
     "city": 2,
     "metropolis": 3,
-    "capital": 3,
-    "hamlet": 1
+    "capital": 3
    },
    "peoples": {
     "hearthfolk": {
@@ -577,9 +537,6 @@
       "capital": [
        "brewery",
        "printing_house"
-      ],
-      "hamlet": [
-       "watermill"
       ]
      },
      "instead": {}
@@ -661,10 +618,6 @@
       "capital": [
        "stone_circle",
        "hillfort"
-      ],
-      "hamlet": [
-       "corn_kiln",
-       "holy_well"
       ]
      },
      "instead": {
@@ -742,9 +695,6 @@
       ],
       "capital": [
        "shipyard",
-       "stabbur"
-      ],
-      "hamlet": [
        "stabbur"
       ]
      },
@@ -845,9 +795,6 @@
        "library",
        "academy",
        "barracks"
-      ],
-      "hamlet": [
-       "columbarium"
       ]
      },
      "instead": {
@@ -936,9 +883,6 @@
       "capital": [
        "shipyard",
        "printing_house"
-      ],
-      "hamlet": [
-       "windmill"
       ]
      },
      "instead": {
@@ -1027,9 +971,6 @@
       "capital": [
        "sky_burial_tower",
        "mystery_sanctum"
-      ],
-      "hamlet": [
-       "cistern"
       ]
      },
      "instead": {
@@ -1120,9 +1061,6 @@
       "capital": [
        "sky_altar",
        "bowyer"
-      ],
-      "hamlet": [
-       "herder_camp"
       ]
      },
      "instead": {
@@ -1206,9 +1144,6 @@
       ],
       "capital": [
        "temple_citadel"
-      ],
-      "hamlet": [
-       "ancestor_hall"
       ]
      },
      "instead": {
@@ -1297,9 +1232,6 @@
       "capital": [
        "mystery_sanctum",
        "alchemist"
-      ],
-      "hamlet": [
-       "stone_circle"
       ]
      },
      "instead": {
@@ -1413,9 +1345,6 @@
       "capital": [
        "glassworks",
        "goldsmith"
-      ],
-      "hamlet": [
-       "bellows_house"
       ]
      },
      "instead": {
