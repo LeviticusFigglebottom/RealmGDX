@@ -114,8 +114,12 @@ func _grain(n: int) -> int:
 		if v.session.surfaces.goods_of(slot, &"grain") >= n:
 			break
 		var st := await _manned_stall(func(_r: Dictionary) -> float: return 1.0)
-		if st.is_empty():
-			break
+		if st.is_empty() or _t >= 3:                      # nobody at the stalls yet, or nothing left there: a while later
+			print("  no grain yet at %02d:%02d (stall %s, price %d, purse %d)" % [posmod(tick(), 1440) / 60, posmod(tick(), 60), str(st.get("i", -1)), v.session.surfaces.buy_price_for(slot, &"grain"), purse()])
+			ValleyLawLife.pass_minutes(v, 40)
+			await _frames(40)
+			if st.is_empty():
+				continue
 		var kp: Vector3 = st.front
 		for o: Dictionary in st.obs:
 			if int(o.id) == int(st.keeper):
