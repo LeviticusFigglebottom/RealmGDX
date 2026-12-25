@@ -2,8 +2,8 @@ extends SceneTree
 ## A horse's step asks for what it needs once:
 ##   HA1  ridden straight on and round, at every pace, from her second step on she asks the ground and the water of no spot twice in one step (what may have
 ##        changed between two steps she asks anew). Planted: without her note of where she stands she does
-##   HA2  a number a pack or a setting changes in the mounts' document reaches her at the next step. Planted: a horse who keeps to the
-##        document she knows goes on as before
+##   HA2  a number a pack or a setting changes in the mounts' document reaches her at the next step. Planted: with nobody told that it
+##        is another one (AiData.version) she goes on as before
 ## Run: godot --headless --path game --script res://mounts/tests/test_horse_asks.gd
 
 var fails := 0
@@ -39,12 +39,6 @@ class Forgets extends HorseBody:
 		super(p)
 
 
-class Keeps extends HorseBody:
-	func _read_rules() -> void:
-		if _doc.is_empty():
-			super()
-
-
 func _ok(c: bool, what: String) -> void:
 	print(("ok   " if c else "FAIL ") + what)
 	fails += 0 if c else 1
@@ -77,7 +71,7 @@ func _twice(hb: HorseBody, ter: Counted) -> Array:
 
 
 ## The speed she comes to in four seconds when the document changes under her.
-func _pace_after(hb: HorseBody) -> float:
+func _pace_after(hb: HorseBody, told := true) -> float:
 	hb.mode = &"ridden"
 	for _i in 10:
 		hb._step(hb.forward(), false, false, 1.0 / 60.0, true)
@@ -86,6 +80,8 @@ func _pace_after(hb: HorseBody) -> float:
 	(other["ride"] as Dictionary)["accel"] = 50.0
 	AiData.clear_cache()
 	AiData._cache["mounts"] = other
+	if not told:
+		AiData.version -= 1
 	for _i in 240:
 		hb._step(hb.forward(), false, false, 1.0 / 60.0, true)
 	AiData.clear_cache()
@@ -99,7 +95,7 @@ func _run() -> void:
 	var plant := _twice(_horse(Forgets.new(), ter2), ter2)
 	_ok(int(got[0]) == 0 and int(plant[0]) > 0, "HA1 spots asked twice in a step: %d of 400 steps, %.1f questions a step; planted %d, %.1f a step" % [got[0], got[1], plant[0], plant[1]])
 	var a := _pace_after(_horse(HorseBody.new(), Counted.new()))
-	var b := _pace_after(_horse(Keeps.new(), Counted.new()))
-	_ok(a < 2.6 and b > 3.0, "HA2 the trot made 2 m/s in the document: she goes %.2f; planted, keeping the old one, %.2f" % [a, b])
+	var b := _pace_after(_horse(HorseBody.new(), Counted.new()), false)
+	_ok(a < 2.6 and b > 3.0, "HA2 the trot made 2 m/s in the document: she goes %.2f; planted, nobody told that it is another one, %.2f" % [a, b])
 	print("HORSE ASKS: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)

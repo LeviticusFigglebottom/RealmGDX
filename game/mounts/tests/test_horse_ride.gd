@@ -416,6 +416,36 @@ func _gate_wall() -> void:
 			_ok("WALL", "planted: as she did it before, the whole gallop is gone in one", worst > 6.0, "%.2f m/s" % worst)
 		hb.free()
 	house.free()
+	# Round a corner at the gallop, and there is a wall across her way: she meets it no later for looking ahead at every third tick only.
+	var corner := _wall(Vector3(20.0, 2.0, 6.5), Vector3(32.0, 4.0, 8.0))            # (it hides the wall until she is round it)
+	for across: float in [14.0, 17.0, 20.0]:
+		var end := _wall(Vector3(48.0, 2.0, across), Vector3(24.0, 4.0, 0.5))
+		var stood := {}
+		for run: Array in [["each", false, 0], ["a", true, 0], ["b", true, 1], ["c", true, 2]]:
+			var hb := _horse("flat")
+			hb.spares_looks = run[1]
+			hb._look_n = run[2]
+			await physics_frame
+			await physics_frame
+			var hard := 0.0
+			var quick := 0.0
+			for i in roundi(11.0 / DT):
+				var was := hb.speed
+				hb._step(X if hb.global_position.x < 36.0 else Vector3(0, 0, 1), true, false, DT, true)
+				quick = maxf(quick, was)
+				hard = maxf(hard, was - hb.speed)
+			stood[run[0]] = [across - 0.25 - hb.global_position.z, hard, quick, hb.speed]
+			hb.free()
+		var each: Array = stood["each"]
+		var worse := ""
+		for k: String in ["a", "b", "c"]:
+			var s: Array = stood[k]
+			if float(s[0]) < float(each[0]) - 0.02 or float(s[1]) > float(each[1]) + 0.05:
+				worse += " %s" % k
+		_ok("WALL", "a wall %.0f m round the corner, from the gallop: she meets it no later than looking at every tick" % across, worse == "" and float(each[2]) > 9.0 and float(each[3]) < 0.05,
+			"every tick: %.2f m from it, %.2f m/s in the hardest step, %.1f at the most; every third: %s%s" % [each[0], each[1], each[2], [stood["a"], stood["b"], stood["c"]].map(func(s: Array) -> String: return "%.2f m, %.2f m/s" % [s[0], s[1]]), worse])
+		end.free()
+	corner.free()
 	var side := _wall(Vector3(60.0, 2.0, 1.6), Vector3(100.0, 4.0, 0.4))
 	var hb := _horse("flat")
 	await physics_frame

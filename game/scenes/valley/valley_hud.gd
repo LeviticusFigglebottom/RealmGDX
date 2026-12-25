@@ -134,6 +134,9 @@ var _target_locked: bool = false
 
 var refresh_count: int = 0
 var _last_district_name: String = ""
+var _places_near: Array[Dictionary] = []      # the few wild places on the compass, asked for every PLACES_EVERY_MS
+var _places_next := 0
+var _places_slot := -1
 
 var _prompt_panel: PanelContainer
 var _prompt_key: _KeyCap
@@ -340,7 +343,8 @@ func is_goal_visible() -> bool:
 var _goal_on_card := false            # the guided road's card is open and says the same step
 
 
-## The goal is told once: while the card with the followed step is open the line steps aside.
+## The goal is told once: while the card with the followed step is open the line steps aside. And it rests while he fights
+## a dungeon's master, and below ground when the goal is not down there.
 func set_goal_on_card(on: bool) -> void:
 	if on != _goal_on_card:
 		_goal_on_card = on
@@ -353,12 +357,28 @@ func set_goal(text: String) -> void:
 		return
 	_goal_text = t
 	_goal_lbl.text = t
-	var font := _goal_lbl.get_theme_font(&"font")
-	var fs := _goal_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 360.0
-	_goal_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 60.0, 380.0), 0.0)
-	_goal_panel.reset_size()
+	_fit_goal()
 	_sync_ambient_visibility()
+
+
+## The goal's plate as large as its words: a wrapped label tells its height only once it has its width.
+func _fit_goal() -> void:
+	_goal_lbl.custom_minimum_size = Vector2(maxf(60.0, _snug(_goal_lbl, 380.0)), 0.0)
+	_goal_lbl.size = Vector2(_goal_lbl.custom_minimum_size.x, 0.0)
+	_goal_lbl.update_minimum_size()
+	_goal_panel.reset_size()
+
+
+## As wide as the longest of its lines when they wrap at `widest`: no bare strip is left where a word went to the next line.
+static func _snug(l: Label, widest: float) -> float:
+	var p := TextParagraph.new()
+	p.width = widest
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.add_string(l.text, l.get_theme_font(&"font"), l.get_theme_font_size(&"font_size"))
+	var w := 0.0
+	for i in p.get_line_count():
+		w = maxf(w, p.get_line_width(i))
+	return minf(ceilf(w) + 2.0, widest)
 
 
 func is_location_banner_visible() -> bool:
@@ -833,6 +853,9 @@ func set_target_poise(ratio: float) -> void:
 const LANDMARK_SIGNS := {"tavern_door": "mug", "smithy_yard": "craft", "barrow_mouth": "arch"}
 const _QuestGoal := preload("res://quests/quest_goal.gd")
 const _GoalMark := preload("res://ui/kit/goal_mark.gd")
+const _PlaceBook := preload("res://ui/map/place_book.gd")
+const _PlaceSign := preload("res://ui/map/place_sign.gd")
+const PLACES_EVERY_MS := 1000
 const QUEST_MARKS_PREF := "gameplay.quest_marks"
 const GOAL_EVERY_S := 0.1
 const LEVEL_M := 2.5                   # this much higher or lower the goal is on another floor
@@ -1009,12 +1032,16 @@ func update_state(state: Dictionary) -> void:
 ## Action feedback line (save, rest, deed), bottom centre above the caption.
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
-## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK
-## lines) and the panel stays up for the longer of the two; nothing is erased unread.
+## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
+## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## the longer of the two.
 const TOAST_READ_S := 1.0
 var _toast_keep_s := 0.0
 var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
+const TOAST_LINES := 5
+const TOAST_WIDE_DU := 520.0
+const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
 var toasts_shown := 0
@@ -1044,21 +1071,32 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			text = "\n".join(PackedStringArray(lines.slice(0, TOAST_STACK)))
+			lines = lines.slice(0, TOAST_STACK)
+			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
+				lines.pop_back()
+			text = "\n".join(PackedStringArray(lines))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
+	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
 	_toast_dur = duration
 	_status_toast_lbl.text = text
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
-	var font := _status_toast_lbl.get_theme_font(&"font")
-	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 320.0
-	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, 520.0), 0.0)
+	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_WIDE_DU)), 0.0)
 	_status_toast_timer = duration
 	_sync_ambient_visibility()
+
+
+## How many written lines `text` takes in the toast's widest panel.
+func _toast_rows(text: String) -> int:
+	var font := _status_toast_lbl.get_theme_font(&"font")
+	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
+	var n := 0
+	for one: String in text.split("\n"):
+		n += maxi(1, roundi(font.get_multiline_string_size(one, HORIZONTAL_ALIGNMENT_LEFT, TOAST_WIDE_DU, fs).y / font.get_height(fs)))
+	return n
 
 
 func tick_hud_effects(dt: float) -> void:
@@ -1250,6 +1288,17 @@ func _sync_heading() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
+	if not underground and known != null and world_v is ValleyWorld:
+		var from := Vector2(actor.global_position.x, actor.global_position.z)
+		if Time.get_ticks_msec() >= _places_next or _places_slot != active_slot:
+			_places_next = Time.get_ticks_msec() + PLACES_EVERY_MS
+			_places_slot = active_slot
+			_places_near = _PlaceBook.near(p, active_slot, from)
+		for r: Dictionary in _places_near:
+			var to: Vector2 = r["at"]
+			if [goal, goal_pin].any(func(g: Dictionary) -> bool: return not g.is_empty() and to.distance_to(Vector2(g["pos"].x, g["pos"].z)) < 14.0):
+				continue
+			landmarks.append({"bearing": compass_bearing(Vector3(to.x - from.x, 0.0, to.y - from.y)), "kind": "wild", "sign": _PlaceSign.sign_of(String(r["poi"]), String(r["family"])), "state": r["state"]})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
 		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
@@ -1552,8 +1601,9 @@ func _build_hud() -> void:
 	_target_poise_bar = _PoiseLine.new(300.0)
 	_target_poise_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tv.add_child(_target_poise_bar)
-	_target_sub_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_target_sub_lbl = _hud_label(18, _Art.FONT_BODY, _Metrics.FLOOR_BODY)      # "Blocked": his only word on whether the arrow counted
 	_target_sub_lbl.name = "TargetNote"
+	_target_sub_lbl.set_meta(&"hud_font_full_scale", true)
 	_target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_sub_lbl.visible = false
 	tv.add_child(_target_sub_lbl)
@@ -1660,7 +1710,6 @@ func _build_hud() -> void:
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_toast_lbl.custom_minimum_size = Vector2(320, 0)
-	_status_toast_lbl.max_lines_visible = 3
 	srow.add_child(_status_toast_lbl)
 
 	# 8b. The goal line, top left under the captions: the step the player is on (ValleyFirstHour)
@@ -1673,7 +1722,7 @@ func _build_hud() -> void:
 	_goal_lbl.name = "GoalWords"
 	_goal_lbl.set_meta(&"hud_font_full_scale", true)
 	_goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_goal_lbl.max_lines_visible = 2
+	_goal_lbl.max_lines_visible = 4            # the longest goal at the largest text (ValleyFirstHour cuts at 96 letters)
 	_goal_panel.add_child(_goal_lbl)
 
 	# 8c. The awareness eye (ValleyAwareness feeds it): who sees the player while he sneaks or does wrong
@@ -1743,10 +1792,11 @@ func _apply_skins() -> void:
 	# muted "Chilled" was unreadable over the yard at every resolution).
 	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
-	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
-	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22, 7, 22, 7)}))
+	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 10, 38, 12)}))
+	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
+	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
 	_goal_sign.gilt = gilt
 	_goal_sign.h = 19.0 * s
@@ -2266,7 +2316,7 @@ class _ArtPiece extends Control:
 			return
 		var r := Rect2(Vector2.ZERO, size)
 		if flip_h:
-			r = Rect2(Vector2(size.x, 0.0), Vector2(-size.x, size.y))
+			r = Rect2(Vector2.ZERO, Vector2(-size.x, size.y))      # mirrored where it stands: the engine does not move it
 		draw_texture_rect(_Art.tex(art), r, false)
 
 
@@ -2433,6 +2483,10 @@ class _CompassRibbon extends Control:
 			if not goal.is_empty():             # the banner stands before it
 				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
 				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			if lm.has("sign"):
+				var wh := 17.0 * _s
+				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
+				continue
 			_GoalMark.place(self, String(lm.get("kind", "")), Vector2(x, blade_y + 2.0 * _s), 11.0 * _s, _ink, 0.85 * fade)
 
 		var f := _font

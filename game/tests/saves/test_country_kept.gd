@@ -4,7 +4,9 @@ extends SceneTree
 ## by the game of today, every hamlet, house and door, road, river, bridge, site, wild place, den and lair is where it was, what he took
 ## is taken, and he, his horse and what he dropped stand on the ground, with a way to go.
 ##   godot --headless --path game --script res://tests/saves/test_country_kept.gd [-- seed=2] [-- plant=shifted]
-## plant=shifted: a place he knows is a metre off. The test fails.
+## [-- well]: only the well travelled journeys (country_known_lib.gd, live_well): a companion, something laid down at every place of the
+## valley, a dungeon half done; seed 2 was saved inside it.
+## plant=shifted: a place he knows is a metre off. plant=valley: the valley's places get their bodies whoever has been there. The test fails.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const Basin := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -148,6 +150,8 @@ func _well(lv: LivingValley, name: String, want: Dictionary) -> void:
 	var heaps: Array = Known.his(lv)["heaps"]
 	var gone: Array = (want["his"]["heaps"] as Array).filter(func(h: Array) -> bool: return not heaps.any(func(q: Array) -> bool: return Vector2(q[0], q[2]).distance_to(Vector2(h[0], h[2])) < 0.3))
 	_ok(gone.is_empty(), "%s: what he laid down lies where he laid it %s" % [name, str(gone)])
+	var first := String(d["valley"][0])                     # half emptied
+	_ok(int((Known.his(lv)["places"].get(first, {}) as Dictionary).get("looted_until", 0)) == 100000, "%s: %s is still emptied" % [name, first])
 	var dun := Known.dungeons(lv)
 	var other := {}
 	for id: String in want["dungeons"]:
@@ -162,8 +166,12 @@ func _well(lv: LivingValley, name: String, want: Dictionary) -> void:
 		var st: Dictionary = lv.world.site_dungeons.state(slot) if slot > 0 else {}
 		var best := st.get("bestiary") as DungeonBestiary
 		var dead: Array = want["dungeons"][d["dungeon"]]["state"]["packs_slain"]
-		var up: Array = (best.occupants as Array).filter(func(r: Dictionary) -> bool: return String(r.get("pack_key", "")) in dead) if best != null else ["no bestiary"]
-		_ok(String(st.get("site_id", "")) == String(d["dungeon"]) and up.is_empty() and lv.world.dungeon_stand_ok(lv.player_actor.global_position), "%s: he stands in %s where one can stand, and none of the dead stands again %s" % [name, str(d["dungeon"]), str(up)])
+		var up: Array = (best.occupants as Array).filter(func(r: Dictionary) -> bool: return String(r.get("pack_key", "")) in dead) if best != null else []
+		var due := (st.get("occupants", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("species", "")) != "" and not String(r.get("pack_key", "")) in dead).size()
+		var stand := best.occupants.size() if best != null else 0
+		var at := lv.player_actor.global_position
+		_ok(String(st.get("site_id", "")) == String(d["dungeon"]) and up.is_empty() and stand == due and lv.world.dungeon_stand_ok(at),
+			"%s: he stands in %s (%s) at %s where one can stand (%s), none of the dead stands again %s, of the living %d of %d" % [name, str(d["dungeon"]), str(st.get("site_id")), str(at), str(lv.world.dungeon_stand_ok(at)), str(up), stand, due])
 
 
 func _on_ground(lv: LivingValley, name: String) -> void:
@@ -184,6 +192,7 @@ func _run() -> void:
 	var tmp := OS.get_user_data_dir().path_join("country_kept")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var args: Array = Array(OS.get_cmdline_user_args())
+	ValleyPlaces.keeps_valley = not args.has("plant=valley")
 	for which: String in ["seed1", "seed2", "seed3", "well_seed1", "well_seed2", "well_seed3"]:
 		var seed_v := which.right(1).to_int()
 		var well := which.begins_with("well")
@@ -228,7 +237,9 @@ func _run() -> void:
 			_ok((off["by"] as Dictionary).is_empty(), "%s: all %d things of the country he knows are where they were, %d are new %s" % [here, was.size(), off["new"], str([off["by"], off["first"]])])
 			var his := Known.his(lv)
 			var found: Array = did["found_ids"] if well else [String(want["did"]["place"])]
-			_ok(_wild(his["places"]) == _wild(did["places"]) and _wild(did["places"]) != "{}" and his["found_ids"] == found, "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(found)])
+			found.sort()
+			(his["found_ids"] as Array).sort()
+			_ok(_wild(his["places"]) == _wild(did["places"]) and (_wild(did["places"]) != "{}" or well) and his["found_ids"] == found, "%s: what he found and took is as he left it: %s, found %s (was %s, %s)" % [here, _wild(his["places"]), str(his["found_ids"]), _wild(did["places"]), str(found)])
 			_ok((his["heaps"] as Array).size() == (did["heaps"] as Array).size(), "%s: %d heaps lie there" % [here, (his["heaps"] as Array).size()])
 			_ok(["hero", "horse"].all(func(k: String) -> bool: return Vector2(his[k][0], his[k][2]).distance_to(Vector2(did[k][0], did[k][2])) < 0.3),
 				"%s: he stands at %s and she at %s" % [here, str(his["hero"]), str(his["horse"])])
