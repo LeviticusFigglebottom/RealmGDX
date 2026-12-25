@@ -165,6 +165,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 		out.mats[&"metal"] = out.mats[&"iron"]
 	_kit(look, kit, rd)
 	out.role_ruler = String(look.recipe.get(&"role", "")) == "ruler"
+	out.soft_hands = str(out.age) == "child" or String(look.recipe.get(&"wealth", "")) in ["wealthy", "noble"] or String(look.recipe.get(&"role", "")) in ["ruler", "noble", "official", "scholar", "priest", "healer"]
 	FigureGarb.dress(self, look, kit if rd.get("kit_def", {}).is_empty() and rd.get("worn_kit", {}).is_empty() else &"own")
 	_face(look, hero)
 	var won: Dictionary = rd.get("body_marks", {})        # cloud SK: the scars his own fights left (BodyMarks)
