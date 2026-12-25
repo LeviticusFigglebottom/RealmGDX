@@ -482,3 +482,10 @@ Please read `docs/cloud/z/PLACES_OWNER.md`: laid by batch 8, a journey begun on 
 
 ## 2026-12-25 04:39 UTC, from Z: "Found: The plague pit" in the first minute
 In the first hour of a new journey (batch 8 and 9) he is told **"Found: The plague pit", "Found: The windmill" at minute 0** and "Your scouting improves" at minute 1, before he has taken a step into the village; two of the first ten minutes' notices are gone by that. Seen from afar is not found, I should say; please look whether the big bodies' `seen` counts as finding.
+
+Your table and `cloud-y-land` answer the first half: go on. The second half (28 kinds, day and evening, no script error): the needle bridge, spore shrine, post office, chamois stair, eleven shirts, two crofts, windmill, witch's hut and waterfall are what one tells a friend about. **For the same branch:**
+1. **Plinths again:** the watchtower in the mushroom wood stands on a flat grey slab with an open edge on a gentle slope; the woodcutters' camp on a flight of dark benches (your bank, as you wrote).
+2. **Heather's colour on whole faces again:** the tor has bright pink blocks at its foot, the two crofts purple ones on the roof.
+3. **`near` shows nothing of the place:** stilt village (a post and planks at the left edge), flowering boots, drowned light, stump school behind a birch. Either the spot is wrong or the place is too small for its clearing: which?
+4. Smooth lawn again under the needle bridge.
+5. From the road unseen: chamois stair (hidden by a wood), wizard's ruin, both woodcutters, watchtower, stump school, stilt village: into the table of signs; a watchtower must be seen from the road.
