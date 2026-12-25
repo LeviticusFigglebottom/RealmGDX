@@ -56,6 +56,7 @@ var _prompt_owned := false
 var _seen_load := 0
 var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
 var drowned: Dictionary = {}         # slot -> where the water beat him, until he is told what came of it
+var _fight_told: Dictionary = {}     # slot -> true while the fight he was told of goes on
 var _gasp_lock: Dictionary = {}      # slot -> true until breath is back
 var _post_node: Node3D = null
 
@@ -738,8 +739,12 @@ func _tick_swim(slot: int, dt: float) -> void:
 		a.swim_rest = 0.0 if goes or sess.swim.fight_of(slot) > 0.0 else rf("swim", "rest_regen", 0.15) * maxf(0.0, 1.0 - load / REST_LOAD)
 		if kg >= rf("swim", "warn_load_kg", 3.0):
 			_warn(slot, "load", prompt("load"))
-		if sess.swim.fight_of(slot) > 0.0:
-			_warn(slot, "fight", prompt("fight"))
+		if sess.swim.fight_of(slot) <= 0.0:
+			_fight_told.erase(slot)
+		elif not _fight_told.has(slot):                    # one line for one fight, by what it began with
+			_fight_told[slot] = true
+			var air := float(sst.get("breath", 100.0)) <= 0.0 and a.vitals.stamina > 30.0      # held under with wind to spare: it is up he must
+			_warn(slot, "choke" if air else "fight", prompt("choke" if air else "fight"))
 		if a.vitals.stamina <= 30.0:
 			_warn(slot, "tired", prompt("tired"))
 	var breath := float(sst.get("breath", 100.0))
@@ -768,9 +773,6 @@ func _tick_swim(slot: int, dt: float) -> void:
 func _choke(slot: int, a: RigActor, dt: float, hp_s: float) -> void:
 	if not _gasp_lock.has(slot):
 		_gasp_lock[slot] = true
-		var s := _session()
-		if s == null or s.swim.fight_of(slot) <= 0.0:
-			_warn(slot, "choke", prompt("choke"))
 	a.vitals.hp -= hp_s * dt
 	if a.vitals.hp > 0.0:
 		return

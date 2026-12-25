@@ -157,7 +157,7 @@ func _stands(a: RigActor, y: float) -> bool:
 func _run() -> void:
 	_root3 = Node3D.new()
 	root.add_child(_root3)
-	_swim = SwimController.new(func(p: Vector3) -> float: return WATER if p.y < WATER and fposmod(p.x, 20.0) >= 12.0 and p.x < 379.0 else -INF)
+	_swim = SwimController.new(func(p: Vector3) -> float: return WATER if p.y < WATER and fposmod(p.x, 20.0) >= 12.0 and p.x < 419.0 else -INF)
 	# ponds lie 20 m apart, their walls at x = 20, 40, ...; the water is the 8 m before each
 	var x := 0.0
 	for c: Array in [[0.5, 0.0], [0.5, KG], [1.0, 0.0], [1.0, KG], [0.1, 0.0], [0.1, KG]]:
@@ -192,11 +192,14 @@ func _run() -> void:
 				break
 			await _go(gone, DT)
 		var was_at := gone.climbing()
-		gone.global_position = Vector3(x + 4.5, WATER + 0.72, 0)
+		gone.global_position = Vector3(x - 6.0, WATER - 1.07, 0)
 		if planted:
 			gone._climb_at = gone.global_position
-		await _go_on(gone, 2.0)
-		var off := Vector2(gone.global_position.x - (x + 4.5), gone.global_position.z).length()
+		for i in 90:
+			gone.move_dir = Vector3.ZERO
+			gone.tick(DT)
+			await physics_frame
+		var off := Vector2(gone.global_position.x - (x - 6.0), gone.global_position.z).length()
 		if planted:
 			_ok("CO16", was_at and off > 2.0, "planted, not knowing it, he is drawn back to the edge: %.2f m" % off)
 		else:
