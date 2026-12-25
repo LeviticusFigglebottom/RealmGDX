@@ -783,3 +783,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 19:48 UTC: GT3 runs journeys 0 to 9 of worldgen-twenty, beside GT6's 10 to 19.
 - 2026-12-25 20:00 UTC: heartbeat (running: 1225_193804_worldgen-twenty_gt3 old_begins_and_saves, 1225_193804_worldgen-twenty_gt3 new_reads, 1225_192412_z-b10-last_gt3 test_road_life_journey; 0 waiting)
 - 2026-12-25 20:01 UTC: **worldgen-twenty, journeys 0 to 9: 10 countries, nothing differs** (0e1889845 against 2671836802, 1137 houses, 874 sites, 841 heights and the rest). GT6 has 10 to 19.
+- 2026-12-25 20:01 UTC: GT3 takes of 1225_195918_motion-down2 (dfeb680b): test_ride_pose test_getting_down test_mount_saved_e2e test_valley_mounts test_every_script_loads test_getting_on test_dismount_hillside test_valley_saddle test_n_horse_e2e test_saddle_fight test_horse_river. Results in RES_1225_195918_motion-down2_gt3.md.
