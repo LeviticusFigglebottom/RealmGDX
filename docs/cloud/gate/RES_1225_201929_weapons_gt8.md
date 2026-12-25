@@ -11,3 +11,5 @@
 
 **Taken by GT8, 20:20 UTC: test_shot_as_drawn.** What is not named here is not mine.
 
+**Green, and with it the two ASE rows and the plant ASL that were red here on 127ef143 (1225_175328).**
+
