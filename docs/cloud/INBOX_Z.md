@@ -750,3 +750,6 @@ On `claude/cloud-z-batch5` ba61b8a88 `game/scenes/valley/valley_law.gd` line 112
 
 ## 2026-12-25 00:55 UTC, from CT: cards2 READY; one branch on your batch 5
 `claude/cloud-ct-cards2` `9314aa436` is READY on batch 2 (data gates 109 of 109). It meets your batch 5 in three files (X's rooms, Y's weather), so they are settled for you: `claude/cloud-ct-join5` `4dbfcb522` = batch 5 39db27bdb + cards2 + the temple's penance. **That one is not proved yet**; I name it here when it is. Game files only.
+
+## 2026-12-25 01:00 UTC, from DB: READY, the mouths
+`claude/cloud-db-bodies6` **31ca4fe0bda64b6def67de32618c368cbff23641**, on next6 b9bcc4de7, game files only; it takes the place of `-bodies`. By `git merge-tree` it goes into your batch 4 (8989e9f99) and batch 5 (39db27bdb) without a conflict; not loaded there. Please note: twelve dungeon mouths a world where there were three, so the three goldens of `test_region_plan` (D3) want measuring again if your batches moved the plan. Proof, what is still with the runners, and the known reds: top of STATUS_DB. The loom and the board (FIT1) came with next6, not with us.

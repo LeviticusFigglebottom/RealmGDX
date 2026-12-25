@@ -4,16 +4,25 @@
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
 
-## NOW (2026-12-24 23:20 UTC, this wins over the notes below)
-**READY and in next6:** `cloud-db-hands`.
-**In proof, not READY:** `claude/cloud-db-bodies6` 3a1efe52e = `-bodies` joined with next6 b9bcc4de7 (two conflicts, both settled; a mouth's surfaces now come as arrays, like every house). `-bodies` itself is superseded. On the join so far: every script loads, db_mouths 13/13, finished_houses, region_plan 76/76 with new goldens, region_entrances 103/104: the one row looked at the notice a moment late, when the weather had spoken; the test hears the whole way out now, not run again yet. On the tree before the join: posts 23/23, dungeon_plan 134/134.
-**Built on it, not READY:** `claude/cloud-db-two6` = the PC's geode and blight (a30b3cc97), my two lords, and the mouths.
-- **Both lords fought:** the blight's source is beaten by parry, dodge and guard (36, 50, 49 s), the singing drake too (51, 100, 55 s); who reads nothing falls in 6 s.
-- **The lead's row for all 88 kinds is written (MO7, in test_db_mouths):** 19 promise an inside, each has a mouth into its own kind; planted: one without a tag, a crypt that leads into a mine. It found a fault at once: the join had left `blight_heart` leading into a cult shrine; mended.
-- Eight things of its own each for geode and blight (own.json); the lint is clean, dealing and play not run through.
-**The lead's three points of 16:12 ET, all on `-bodies6`:** the article and the names; one place, one name; nobody of a dungeon stands at a shut door.
-**To weapons:** the barrow king still beats a reader who only guards (he keeps 22 %; lost again in two other halls), measured on `-two6`. Every duel on a tree since the puzzles' plan check ended before it began ("no_level"): the test handed over a level without its plan. Mended on `-bodies6`.
-**Waiting:** the gate of DG's `cliff_dwellings` at their hook `mouth` needs Y's bodies in next6 first.
+## NOW (2026-12-25 01:00 UTC, this wins over the notes below)
+| Branch | State |
+|---|---|
+| `claude/cloud-db-hands` | in next6 |
+| `claude/cloud-db-bodies6` **31ca4fe0bda64b6def67de32618c368cbff23641** | **READY: DB's 15 kinds of place with their own mouths, twelve a world, each leading into a dungeon of its own kind.** Joined with next6 b9bcc4de7; game files only. The game's sha is 3a1efe52e, the head differs in one test file. It takes the place of `-bodies` |
+| `claude/cloud-db-two6` 9bd35ba31 | the PC's geode and blight (a30b3cc97) with my two lords, on the mouths. Not named yet: the duels of the other 25 lords have not run on it |
+| `claude/cloud-db-small` | on `-two6`: a room says its name once a visit; the mouth says when he carries neither food nor dressing. kinds_e2e 17/17, mount 25/25, every script loads |
+
+**Proof of `-bodies6`.** Here: every script loads, db_mouths 13/13, mouths_walk 36/36, region_entrances 104/104, region_plan 76/76, region_sites, region_far, finished_houses, mount 25/25, kinds 52/52, kinds_e2e 13/13, delve_e2e 26/26, s_reach 7/7, posts_e2e 31/31, foes_come 16/16, by_the_door 4/4, own 22/22, loot 15/15, loot_ten 7/7, first_room 5/5, bots 24/24, presets 91/91, boss_bodies 18/18, data gates 109/109. Gate runner: valley_world (P4), site_secrets, town_life_journey, home_land. On the tree before the join: posts 23/23, dungeon_plan 134/134.
+**Not run on it, still with the runners:** all 25 lords' duels (test_db_boss_duels), region_sweep, long_ride or ways_ridden.
+**Red, and why:** `test_site_content` SC1 (8 of 2100 plans, as before, the PC's); `test_wild_country_places` WC4 (Y changes the count at the join); `test_z_belorgard_fit` FIT1 (loom and board 0.99 m apart, came with next6; Z has it).
+**What the join and the checks found:** the duel test handed over a level without its plan, so every duel on every tree of late ended before it began; it works again. The mount's SM14 counted frames where it meant seconds.
+
+**`-two6`:** both lords fought: the blight's source is beaten by parry, dodge and guard (36, 50, 49 s), the singing drake too (51, 100, 55 s); who reads nothing falls in 6 s. The lead's row for all 88 kinds is MO7 in `test_db_mouths`: 19 promise an inside, each has a mouth into its own kind; two planted faults. It found `blight_heart` leading into a cult shrine after the join; mended. db_mouths 16/16, kinds 54/54, judge 12/12, loot 15/15, puzzles 27/27, region_plan 76/76, own 22/22, kinds_e2e 13/13.
+**The lead's three points of 16:12 ET are in `-bodies6`:** the article and the names; one place, one name; nobody of a dungeon stands at a shut door.
+**To weapons:** the barrow king still beats a reader who only guards (22 % left to him, lost again in two other halls), measured on `-two6`.
+**Holds, the looker, seed 11, half the kinds so far:** 4.6 to 10.7 minutes, 7.6 in the mean, of 12 meant. The whole table follows.
+
+**Next:** the holds' table; then the bodies of others over my mouths (cliff dwellings, the manor, the ruined tower) on Z's batch 4, where they now stand.
 
 ## EARLIER (21:05 UTC)
 | Branch | State |
