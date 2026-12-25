@@ -1745,7 +1745,7 @@ func _aim_along(dt: float) -> void:
 		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
 		_aim_owed.x = 0.0 if is_equal_approx(_aim_yaw, yaw) else maxf(0.0, _aim_owed.x + slide.x - absf(angle_difference(was, _aim_yaw)))
 		_aim_owed.y = 0.0
-		# no more is owed than he is behind by. (Turned across the south the bow's angle counts past PI and never equals the mark's: what was
+		# no more is owed than he is behind by. (Turned across the north the bow's angle counts past PI and never equals the mark's: what was
 		# owed grew by a slide with every tick, and the next leap was paid at once.)
 		if not aim_owes:
 			_aim_owed.x = minf(_aim_owed.x, absf(angle_difference(_aim_yaw, yaw)))

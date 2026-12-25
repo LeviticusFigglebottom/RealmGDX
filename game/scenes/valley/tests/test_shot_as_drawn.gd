@@ -501,14 +501,14 @@ func _trunks() -> void:
 		var r := await _past(home, hold)
 		_ok("ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("step", 99.0)) <= TRUNK_STEP and float(r.loose) >= 0.0 and float(r.loose) <= OFF + 0.5,
 			"past three trunks, let go after %d ticks: the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame, %.1f off at the loose" % [hold, r.get("leap", 0.0), r.get("step", 99.0), r.loose])
-	# he turns across the south with the bow drawn, and then walks past them (the owner's window: there the arrow still leapt)
+	# he turns across the north with the bow drawn, and then walks past them (the owner's window: there the arrow still leapt)
 	for owes: bool in [false, true]:
 		RigActor.aim_owes = owes
 		var r := await _round(home)
 		RigActor.aim_owes = false
 		var step := float(r.get("step", 0.0))
 		_ok("ASL" if owes else "ASE", float(r.get("leap", 0.0)) > OFF and float(r.get("round", 0.0)) > PI and (step > TRUNK_STEP * 1.5 if owes else step <= TRUNK_STEP),
-			"%sturned across the south first (the bow's angle counts %.2f): the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame" % ["planted, more is owed than he is behind by, " if owes else "", r.get("round", 0.0), r.get("leap", 0.0), step])
+			"%sturned across the north first (the bow's angle counts %.2f): the mark leaps by %.1f degrees, the arrow turns by at most %.1f in a frame" % ["planted, more is owed than he is behind by, " if owes else "", r.get("round", 0.0), r.get("leap", 0.0), step])
 	RigActor.aim_leaps = true
 	var old := await _past(home, 172)
 	RigActor.aim_leaps = false
@@ -519,7 +519,7 @@ func _trunks() -> void:
 	await _go(30)
 
 
-## Past them after a turn: he draws looking away, turns with the string drawn the way that leads over the south, and only then walks.
+## Past them after a turn: he draws looking away, turns with the string drawn the way that leads over the north, and only then walks.
 func _round(home: Vector3) -> Dictionary:
 	lv.world.teleport_player(a, home + Vector3.UP * 0.05)
 	var lane := yaw
