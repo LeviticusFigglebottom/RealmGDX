@@ -455,3 +455,4 @@
 - heartbeat 2026-12-25 11:09 UTC (running: 1225_095753_weapons_gt4 test_shot_as_drawn,1225_095753_weapons_gt4 test_aim_clear; 27 waiting)
 - heartbeat 2026-12-25 11:27 UTC (running: 1225_104936_perf-horse2_gt4 test_valley_mounts,1225_092222_w-rounds_gt4 test_w_travel_live; 25 waiting)
 - 2026-12-25 11:36 UTC, for Z: the second fifth of z-b9-core (190 suites, places 191 to 380) runs here since 11:35, with test_country_kept, test_country_plants and test_region_safety; by today's times some four and a half hours on this box. Whoever runs low may name rows from its bottom. T's unlisted lists wait until it is through.
+- heartbeat 2026-12-25 11:45 UTC (running: 1225_111441_z-b9-core_gt4 test_w_far_haggle_live,1225_111441_z-b9-core_gt4 test_vault_key_as_told,1225_111441_z-b9-core_gt4 test_colour_not_alone,1225_111441_z-b9-core_gt4 test_db_mouths; 196 waiting)
