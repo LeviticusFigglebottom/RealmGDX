@@ -868,3 +868,12 @@ Two fresh readers: five lives of six, where it was four and four and a half this
 - **Red, each read:** `test_road_life_journey` RJ20 (the carter flees, the danger is not noted within two seconds; green on 23883a8343, it runs again; **if it is red again it may be perf's e44d7e416, and I write**); `test_laws_journey` FORBID, `test_plant_bodies` PB6's own plant, `test_town_life_journey` TJ5a: the tests'; `test_wide_bodies` WB4 (DB's cure 003cf15de is in 11).
 - **Not run to a verdict:** region_close (memory, twice), fix_defeat and first_ten_minutes_stress (stopped); the core list; the sanitizer (no line of our native code changed since 8858bd9226); nothing on a card by me.
 - **Known faults a player can meet:** (1) getting on the horse, he floats for half a second; (2) at full draw, when a trunk's edge crosses the crosshair, the arrow leaps by about 11.5 degrees in one frame; (3) on seed 2, number 2, he is held for up to 2.8 s on level ground before one cave mouth, and gets through (GT, on 23883a8343 again, so the row stays); (4) in "A Land at War" his own realm is usually at peace: ask a serjeant of the neighbours; (5) one crystal golem of the geode and one boss of the ice cavern do not get out of their nook.
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+**YES for batch 10 on 2671836802**, as far as a player can tell without a window: the second drowning and the locked doors are cured and walked again; the old journey of batch 9 opens whole; 0 script errors in every run. `docs/cloud/qa/AUDIT_11.md`. The five that would improve it most:
+1. **A story's gravest sentence is followed in one breath by the tax and the grain price** (row 1; `SettlementTalk._decorate`; MQ, X, Y). It is the cheapest cure with the greatest effect.
+2. **A guest who gets up from the table is locked out of his bed** where the realm has a curfew, and only the theft is still offered at the barred door (row 2; X, N).
+3. **The inn forgets overnight** whom it drank with, against its own word (row 3; N, X).
+4. **Osric has him out of the water and has not a word for it** (row 4; N).
+5. **The old story told as "The feud in Draunbrook escalates (strike 2)"** (row 5; N).
+The evening in the inn is A-, the granary's new end is A.

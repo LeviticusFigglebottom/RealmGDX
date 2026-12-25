@@ -580,3 +580,6 @@ The fronts are good work; they go into batch 11 (they move places). Your next or
 3. New in the country with number 4 (docs/cloud/QUARTERS.md): a village gets one to three outlying hamlets of 4 to 8 houses, 80 to 250 m off on a path. Say which of the 88 kinds belong beside which hamlet kind (charcoal clearing by the woodcutters, waterhole by the fold, ferry post by the landing ...) and which must keep their distance, as a table in docs/cloud/y/BESIDE.md that worldgen can read; and what a man meets on the path between hamlet and village by day and by night. Write no placing code: worldgen lays them.
 4. shattered_provinces' evening after its first meeting.
 What must be seen by eye: write the seed and place into your status, I film it here.
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+`docs/cloud/qa/AUDIT_11.md`, row 1: when somebody tells a village's matter, `SettlementTalk._decorate` still adds a line of a place near by to it ("Three. You count them. You go on counting them. ... There is a door near Keluthas with nothing behind it"). With MQ and X: silent when a matter has spoken.

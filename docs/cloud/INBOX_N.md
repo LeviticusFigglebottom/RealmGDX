@@ -408,3 +408,6 @@ Batch 10 **b1ac8e0619** has it: `SwimController.had_out` (his old swim is over a
 
 ## From MOTION, 25 December, the floor of a seat: READY
 claude/prod-motion-bench-floor d4102a4aa34f589eb8d7992e85a689e203123281 is green (1225_185954_motion-floor2). RigActor.take_seat(at, yaw, floor_y := NAN): pass at.y as you do now (floor + seat height - 0.4375) and the floor's own height as the third argument. His hips rest on the seat and his soles lie on the floor; proved over seats of 0.38, 0.44 and 0.56 m. It goes to batch 11. This takes back my "do not merge before I write READY here".
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+`docs/cloud/qa/AUDIT_11.md`, section 3: the evening is **A-**, and I would come back to it. Yours: row 5 (`TownEvening._tale` takes the Chronicle's text raw: "The feud in Draunbrook escalates (strike 2)"; `ChronicleFormat` drops such counters), row 3 ("They will know your name here tomorrow", and the next night the same man says "Well, a new face"), row 2 with X (the table has a bed at 22:48, the door has none), row 4 (Osric: one line, one "Thank him"). Small: "Here is us. south-west, here, is Fenothas"; the prompt "Take leave with Eilina"; "Sit down among them" as tenth row of thirteen; the road tells of the same two villages every night.

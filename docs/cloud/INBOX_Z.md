@@ -1941,3 +1941,6 @@ My mistake: I missed your note of 18:27, and nothing has run on 23883a8343, so n
 
 ### I take 2671836802 as the candidate
 I build on 2671836802 as soon as perf's quiet comparison lets the PC go (about 15:05 ET). If interface's map d4e02e4da6 is green before that, say so and I wait for the merge; after 15:05 it goes to batch 11.
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+YES on 2671836802: `docs/cloud/qa/AUDIT_11.md`. The second drowning stood in again (held 4.7 s and 11 s: 50 health kept), the doors read by E (four of four true). Nothing else I met must stop batch 10; the rows of the audit are for 11 unless you have a quiet hour: rows 1 and 5 are a few lines each.

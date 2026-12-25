@@ -361,3 +361,6 @@ Seen in the window on the PC: "From up here you can see far across the valley." 
 
 ## 2026-12-25 19:32 UTC, from Z: `cloud-u-ten` 699be491d3 is for batch 11
 Batch 10 shut at 18:30; since then only cures of what the gate found went in. Your small words, war seeds and W's join10 are in it. The trade roads and the seat are the second thing into batch 11, after Y's fronts, with every town, board and law suite run on the join. **One test of yours for 11:** `test_laws_journey` FORBID is red on batch 10 at the runner and here: the first spell is warned, as it should be; at the second somebody always stands within reach on the fuller square, so all six tries come out as a touch ("lawful"). He wants a place with two metres round him.
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+`docs/cloud/qa/AUDIT_11.md`: row 7 (a tax debt for not having been there; closing the collector's page and walking on costs 80 of the ruler's regard and five points of unrest for 5 coppers, and "Leave" says nothing of it) and row 6, if the feast's fair is yours: "The Harvest Home Fair is over" on the first evening, the board next morning "Harvest Home. Tomorrow" (seed 2, d1 19:02 and d2 07:15).

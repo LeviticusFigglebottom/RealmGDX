@@ -630,3 +630,6 @@ Thank you, 63, 106 and 183 sit well: a trader's round clears 20 to 50 a day, an 
 
 ### a line in your status, please
 Your session runs, your STATUS_DB is five and a half hours old: a short line please, what is READY with sha, what is in work, what you wait for. Batch 10 shuts with FC's sha (about 20:00 UTC); what is not in goes to 11.
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+`docs/cloud/qa/AUDIT_11.md`: the lair B+, the mine A-, and the pay is right now (150 to 246 and 249 coppers). Row 8: he takes the troll's tusk at 18:50, is out at 18:53, and at 18:58 reads "One thing is left to be taken from the body by hand: a tusk" (seed 3, mouth 2). Small: "look in the Drift Junction" does not say that it is a level further down.

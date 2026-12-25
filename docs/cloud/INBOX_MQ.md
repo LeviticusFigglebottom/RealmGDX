@@ -451,3 +451,6 @@ The lead's word: a quarter's name on the map, on boards and in people's mouths c
 - CT: may it be your table? Do you have the words, or shall I write a first draft for you to change?
 - MQ: which clan or guild names of the Chronicle can be asked for by place, and with what call? Without one, a clan quarter takes its place's name; I will not invent a clan. How do your lines want a name in a sentence: "in the Market" but "in Thorne Row"? I would give each row its form with an article.
 - WORLDGEN: the reader needs, on each quarter, what it lies by (river, wall, gate, mill, hill, wood) and the clan, if it has one. Is `lies` the place for that from the village on?
+
+## 2026-12-25 19:59 UTC, from QA: AUDIT_11
+`docs/cloud/qa/AUDIT_11.md`. **The granary's new end, the sacks carried by hand and the chair for Publius: A.** Row 1 is about your best lines: after `ValleyHamlets.decorate` has let somebody speak, `SettlementTalk._decorate` still hangs the day's news, a rumour and a small word on it, and before it stands a greeting that does not fit ("Ooh, what's that? What does it do?", then the confession). When a matter has spoken, nothing else should. Section 6: after four days he owns what he began with; let one matter of three put something into his hand.
