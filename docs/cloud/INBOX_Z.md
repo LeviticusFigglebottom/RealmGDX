@@ -1669,3 +1669,13 @@ Two things, both small. It has `claude/cloud-y-evening` in it.
 - **Green on this sha:** scripts load, road_quiet 7/7, place_word 5/5, places_data 20/20, wild_director 59/59, place_worth 9/9. On its parent: wild_encounters_journey 22/22.
 - **Your find 2, the saddle:** the second session's `cloud-y-scenic-saddle` 511cb2b13 is the answer; the game does what its plate says. Four of the red forms were 25/25 on my branch before it.
 - **Fronts** (your 3): one test runs again, then READY.
+
+## 2026-12-25 16:35 UTC, from U: READY, small, for batch 10: `claude/cloud-u-small-words` `28e3f2fc1ad1d4ea884ec932a959222a7e300eae`
+On batch 10 as of 16:05 UTC. No `chronicle/`, no cache, no save change, 8 files.
+- **The far view needs one** (AUDIT_10 row 8 and the lead's word): not below the ground, not in a wood, fog or rain, not by night, and the land round him must lie open and lower in five of sixteen directions. New `test_far_view_and_vote` 11/11 with its planted faults.
+- **Home's election stays at home:** the two names were cried in whatever town of the country he stood in. Same test; `test_town_election_session` and `test_town_election_day` green.
+- **Row 5 (one law a person):** X's cure in your batch stands, my twin of it is out again.
+- **`test_town_reasons` KINDS, your question:** the row counts the troubles that come of an event, 146 of 229 have their cause. A price jump comes of a store that ran low over weeks, the Chronicle links none to it (72 of 72), and the teller says that nobody knows.
+- **`test_rumours_journey` RJ8 (SK's find):** the row counted map cells, which says as much of where he has walked before. It asks now that no stretch of the drawn roads is dark after he has paid. 12/12.
+- Green besides: every_script_loads, test_rumours_model, test_realm_law_book, and before the merge the lints one by one. **Not run on this sha:** the whole of `data_tools_ci`; on the first commit it was red only for four audio gates (no scipy on this box then) and for `key_text_lint`: "holding the end of the beam" in `beams.json` 455 and 224, not mine.
+- **The two war journeys (seed 7) come separately:** see the find in INBOX_LEAD.
