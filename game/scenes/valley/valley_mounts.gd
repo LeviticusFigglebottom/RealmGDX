@@ -765,11 +765,13 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hb := body(slot, hid)
 	if hb == null:
 		return Vector3.INF
-	var c := hb.global_position
 	var f := hb.forward()
 	var r := Vector3(f.z, 0.0, -f.x)
-	if toward.dot(r) > 0.0:
-		r = -r
+	return _spot_by(hb, hb.global_position, f, -r if toward.dot(r) > 0.0 else r)
+
+
+## The same, were she at `c` with her head toward `f`.
+func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
 		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
@@ -787,6 +789,36 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 			continue
 		return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+const PLACE_M := 12
+const PLACE_WAYS := 16
+
+
+## Where she stands he cannot get down: the nearest place where he could that she can walk straight to. {way: &"ahead" | &"left" |
+## &"right" | &"behind", dir: Vector3, dist: m}, or {} when there is none within PLACE_M.
+func place_near(hb: HorseBody) -> Dictionary:
+	var best := {}
+	var kept := [hb._wet_at, hb.balked, hb._last_grade, hb._last_front]
+	for k in PLACE_WAYS:
+		var a := TAU * float(k) / PLACE_WAYS
+		var d := Vector3(sin(hb.heading + a), 0.0, cos(hb.heading + a))
+		var r := Vector3(d.z, 0.0, -d.x)
+		var p := hb.global_position
+		for m in range(1, PLACE_M + 1):
+			if m >= int(best.get("dist", PLACE_M + 1)) or hb._blocked_along(d, 1.0, p) != &"":
+				break
+			p += d
+			p.y = terrain.ground_y(p.x, p.z)
+			if _spot_by(hb, p, d, r) != Vector3.INF:
+				var off := wrapf(a, -PI, PI)
+				best = {"way": &"ahead" if absf(off) < 0.8 else &"behind" if absf(off) > 2.35 else &"left" if off > 0.0 else &"right", "dir": d, "dist": m}
+				break
+	hb._wet_at = kept[0]
+	hb.balked = kept[1]
+	hb._last_grade = kept[2]
+	hb._last_front = kept[3]
+	return best
 
 
 static var hillside := true           # (a test sets it to false to show what it was: the hill itself took the room)
@@ -823,7 +855,8 @@ func dismount(slot: int, force := false) -> Dictionary:
 	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
-			_toast(MountData.prompt("no_room"))
+			var there := place_near(hb)
+			_toast(MountData.prompt("no_room" if there.is_empty() else "no_room_%s" % there["way"]))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
 	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
