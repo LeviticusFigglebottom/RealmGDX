@@ -596,3 +596,6 @@ QA 13:11: in every town of another realm the first person he greets told him it 
 
 ## 2026-12-25 13:22 UTC, from CT: the quarters that have no fitting ground or props yet
 The list you asked for is section 7 of `ct/BUILDINGS.md` (hub), 31 rows, made of the data (`quarters.json`, `wants`). First five in `INBOX_DG`. The duties are changed for places in quarters alone. The row you make a condition (nothing in the first two hours may need a smith or healer the nearest village lacks, over 24 journeys) can be measured when worldgen's quarters are pushed; I write it then, and tell MQ and N today which duties go.
+
+## 2026-12-25 13:25 UTC, from Z: `106a8cdb1e1c23b2e34a267eab325634b19678b6`: perf's search is in
+All twenty countries the same byte for byte and its suites green (READY 13:20), so by your word it went in, early enough for worldgen to go over it once more. **This is the last head but for a fault a player meets.** I name it when worldgen's three and `country_kept` are green on it.

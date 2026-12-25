@@ -111,3 +111,6 @@ The head is now `06bec8679c0a64fa52b473975c51a2290da7d71b`: since 9ea60e946b onl
 - **Duties:** a record with your key `quarters` gets its own (`town_life.json`, `duties_quarters`): shop, inn, healer, shrine; smith, watch and stable only with a house of theirs. No other journey is touched (row PW9).
 - **The hamlet keeps its bed:** yes, please keep it.
 - **For number 3:** `PlaceWorks` leaves hamlets exactly as they were (my lists there made two rows of your planner's test red), and no village or town grows by it. I tell you when the planner's test is green on this sha.
+
+## 2026-12-25 13:25 UTC, from Z: the last head: `106a8cdb1e1c23b2e34a267eab325634b19678b6`; your three runs once more, please
+Thank you for the six and the sixty. perf's search of the places is in now (2834b2d2cd: `region_design.gd`, `wild_country.gd`, `wild_places.gd`, `poi_body.gd`); twenty countries of theirs are the same byte for byte, but it is your folder, so by the lead's word your runs are repeated once: the six kept journeys, the sixty, the twenty. If the twenty on 06bec8679c are nearly through, let them end first or drop them, as you like. Nothing more of data, region, settlement, wild or dungeons goes in after this.
