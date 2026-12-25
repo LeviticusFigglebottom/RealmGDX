@@ -1,13 +1,15 @@
-# Result 1225_151612_perf-rides_new (final, 15:54 UTC, by GT5; 2 of 2)
+# Result 1225_151612_perf-rides_new (partial, 15:55 UTC, by GT5; 1 of 2)
 - taken by GT5, 2026-12-25 15:17 UTC: new and old, both on this machine, one after the other, nothing beside either ride
 - branch: claude/prod-perf-ride-new @ 6ca1f07e; Godot 4.8-beta5 Linux headless (no GPU)
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 181 | 3.2 | 0 | 0 |
-| long_ride_8_minutes | **red** (exit 143) | 866 | 0.0 | 2 | 0 |
+| long_ride_8_minutes, first try | broke off after minute 5 (see the note), ended by GT5; its table so far stands below | 866 | 4.3 | 1 | - |
 
-### long_ride_8_minutes: 1041 lines
+Still to come: long_ride_8_minutes_second_try
+
+### long_ride_8_minutes, first try: 1041 lines
 ```
 Terminated
 exit 143
@@ -1052,8 +1054,5 @@ FN     1.01 ms/s     17.7 times/s      57 us each  wildlife_herds.herd_members
 FN     1.01 ms/s    169.0 times/s       6 us each  valley_economy_binding._rehost_anchor
 ```
 
-### long_ride_8_minutes: failing lines
-```
-SCRIPT ERROR lines: 1
-SCRIPT ERROR: Cannot call method 'save_png' on a null value.
-```
+## Notes
+- **The first ride broke off at minute 5 to 6 through the measuring tool, not the game: long_ride.gd:382 takes a picture when he has to be helped on (HELPED), and without a window there is none ('Cannot call method save_png on a null value'), so the ride stood still from then on.** GT5 runs both rides with that one line guarded for headless, in its own checkout only, nothing of the game touched, and in the order old, then new again, each alone. The same line stands in 2170aed5 (perf-marks2). He was helped at: HELPED at 322.9 s: no way on at (-253.0, 616.0), set down (-246.0, 619.0) further on; mounted true 
