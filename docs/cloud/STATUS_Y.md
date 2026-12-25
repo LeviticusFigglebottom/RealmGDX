@@ -1,9 +1,10 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-**2026-12-25 19:30 UTC. Two of the four are written, nothing has run yet (the toolchain is still building here).**
-- **`docs/cloud/y/BESIDE.md` is there** for worldgen: beside, away, and the path by day and by night. From data and code; no such hamlet stands in a batch, so nobody has walked it.
-- **Thin spots:** `claude/cloud-y-grotto` (on batch 10's 10290b429), all 69 kinds with a card at once: a deed of its own and one find that lies nowhere else, once. Table in `WORTH.md`, "One of each". Data, and nine lines of code.
-- **WC5 is the row's fault, not the grotto's:** since CT's rule the bare ledge is a shut button that says why, and the row pressed it. Perf had mended the row (ae86ecad7); taken, and it now also reads the button's words. GT9's other sight in that log, that he goes under on the way there, I look at next.
+**2026-12-25 19:47 UTC. The four of the order: three done, the thin spots in their last runs.** `claude/cloud-y-grotto`, on batch 10's 10290b429; not READY yet.
+- **1. WC5 green.** The fault was the row's, not the grotto's: since CT's rule the bare ledge is a shut button that says why, and the row pressed it. Perf had mended the row (ae86ecad7); taken, and it now also reads the button's words. **He goes under on the way there** (GT9 saw it, I see it too): the test's walker goes in a straight line from the wallow to the falls, so by night and tired from two fights he swims the millpond. Read from the log and the map, not proved by a second way round. That he choked on once more on dry land is mended in batch 10 (b1ac8e061).
+- **2. Thin spots:** all 69 kinds with a card at once: each has one find that lies nowhere else, once; 43 have a new deed, the others hang it on an act they had. Table in `WORTH.md`, "One of each". Green: places_data 21/21 (new row WD21, two faults planted), place_word 5/5, 3,544 scripts load, datalint, theme, voice and loot lint. Running: `test_place_bodies`, and four kinds by keys with save and load (new row WO9).
+- **3. `docs/cloud/y/BESIDE.md`** for worldgen: beside, away, and the path by day and by night. From data and code; no such hamlet stands in a batch, so nobody has walked it.
+- **4. `shattered_provinces`' evening: 10/10** (seed 11): the two drums met first, every answer by its button, F5 and F9 after each, then the next people on the road tell of it once, after a load too. No change was needed.
 
 **2026-12-25 19:15 UTC. New session started** on the lead's order of 19:10 UTC ("the wild round the outlying hamlets, and the thin spots"). Base: batch 10's head 10290b429. Order of work: WC5; `docs/cloud/y/BESIDE.md`; the thin spots; `shattered_provinces`' evening. If another Y session is awake: write here before you take one of the four.
 
