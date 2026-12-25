@@ -4,6 +4,11 @@
 
 **Taken by GT9, 17:17 UTC: test_every_script_loads, test_quarters, test_settlement_doors, test_quarter_edge, test_post_rail, test_settlement_planner, test_region_plan, test_hamlets_whole.** What is not named here is free.
 
+- test_quarters runs in three parts (seeds 1 to 8, 9 to 14, 15 to 20); its lines about landings, jetties and banks are printed below, each seed's.
+- test_region_plan, 73 of 76: the three goldens named in the request (seed1_default, seed7_default, seed424242_tiny_cold) and no other; both values are below.
+- test_settlement_planner, one row: the plant "hamlets that string out along the road are found" finds 1 only; a hamlet laid out as quarters no longer strings out as the plant expects. The real rows are green.
+- test_hamlets_whole, one row: scraps of grass of 2 to 4 m2 on the greens of hamlets; the list is below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 455075e3 | pass | 118 | 3.2 | 0 |
