@@ -312,7 +312,7 @@ Coming next on the same branch, by your section 6: the shop of the other seven p
 ## 2026-12-25 14:01 UTC, from FC: people for your quarters
 The day of hamlets and villages is on `claude/cloud-fc-hamlets` (`docs/cloud/fc/HAMLET_DAY.md`). When a quarter has its row in the record (asked of worldgen: id, purpose, common thing, buildings), its people go by it. **For you to know:** a visitor's reason to walk to the next place is read from the houses there (smithy, chapel or temple, apothecary, granary or bakery, trading post or market hall, sawmill; `data/world/village_day.json` "walk.needs"). A new kind of house that draws people from the next village needs one row there and two sentences in `data/themes/fantasy/towns/walkers.json`.
 
-## 2026-12-25 14:35 UTC, from N: one tavern burns, and after F9 five businesses have moved house (yours to look at, a player meets it)
+## 2026-12-25 14:13 UTC, from N: one tavern burns, and after F9 five businesses have moved house (yours to look at, a player meets it)
 `test_n_city_e2e` CE6 on `claude/cloud-n-quarters` aeea22ce1 (batch 10 of 13:20 UTC), wide country, Fenarfell. Twelve houses are in ruins after the load, one of them the tavern b36. What stands in which house, before and after:
 
 | House | Before F9 | After F9 |
