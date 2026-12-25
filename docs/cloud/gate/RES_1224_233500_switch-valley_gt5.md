@@ -1,4 +1,4 @@
-# Result 1224_233500_switch-valley_gt5 (partial, 00:43 UTC, by GT5; 31 of 38)
+# Result 1224_233500_switch-valley_gt5 (partial, 00:43 UTC, by GT5; 32 of 38)
 - taken by GT5, 2026-12-24 23:28 UTC
 - branch: claude/cloud-t-switch @ d7bfed25; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -35,8 +35,9 @@
 | test_ws5c_one_purse | PASS | 270 | 3.8 | 0 | 2 |
 | test_sellsword_muster_journey | **red** (exit 7) | 1881 | 4.1 | 1 | 1 |
 | test_war_band_journey_REGION_0 | **red** (exit 4) | 1125 | 3.7 | 0 | 1 |
+| test_ws5c_granary_lights | **red** (exit 5) | 234 | 5.4 | 0 | 0 |
 
-Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_ws5c_granary_lights, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
+Still to come: test_ws5b_granary_mesh_alone, test_overhaul_p6b_live_combat, test_living_valley_integrated, test_awareness_eye, test_we_poaching_e2e, test_waystone_stones
 
 ### test_overhaul_p4_valley_world: failing lines
 ```
@@ -117,6 +118,15 @@ SCRIPT ERROR: Invalid access to property or key 'choice_selected' on a base obje
   [FAIL] BATTLE :: the slot marches with the host — {  }
   [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
   [FAIL] BATTLE :: a battle of the realm's real hosts is on the field around the player (dev entry fallback)
+```
+
+### test_ws5c_granary_lights: failing lines
+```
+  [FAIL] ARSON: the granary is drawn burnt
+  [FAIL] ARSON: no light of the granary site is enabled (not drawn, no energy) — [[true, 1.5], [true, 1.5], [true, 1.5]]
+  [FAIL] ARSON: the patch switched exactly the granary's lights
+  [FAIL] ARSON: no overworld light within 6 m of the granary is lit any more — 3 -> 3
+  [FAIL] ARSON: one extra draw (the replacement granary), no light added — lights 78 -> 79 (ValleyLighting's fire glow over the ash: true)
 ```
 
 ## Notes
