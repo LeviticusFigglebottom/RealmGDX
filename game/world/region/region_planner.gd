@@ -2881,7 +2881,7 @@ func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
 		var most := limit
 		var a := 0
 		for b in range(1, pos.size()):
-			while a < b - 1 and _strays(pos, a, b) > 5.0:
+			while a < b - 1 and _strays(pos, a, b) > 7.5:
 				a += 1
 			var l := pos[a].distance_to(pos[b])
 			if l > most and not stuck.has(a * 65536 + b):
@@ -2904,28 +2904,41 @@ func _bow_straights(pos: Array[Vector2], chain: PackedInt32Array) -> void:
 		if to - from < 3:
 			stuck[key] = true
 			continue
-		most = pos[from].distance_to(pos[to])
-		var along := pos[to] - pos[from]
-		var nrm := _unit(float(along.y), -float(along.x))
 		var side := 1.0 if _f01(RealmRng.STREAM_WG_ROADS, chain[0] + 7, 31, turn) < 0.5 else -1.0
 		var done := false
-		for try: Array in [[side, 0.1], [-side, 0.1], [side, 0.06], [-side, 0.06]]:
-			var bow := most * float(try[1]) * float(try[0])
-			var next: Array[Vector2] = []
-			var room := true
-			for i in range(from, to + 1):
-				var t := pos[from].distance_to(pos[i]) / most
-				var up := 4.0 * t * (1.0 - t)
-				var p := pos[i] + nrm * (bow * up * up * (3.0 - 2.0 * up))
-				next.append(p)
-				room = room and (i == from or i == to or _room_for_road(p, own, pos[i]))
-			if room:
-				for q in next.size():
-					pos[from + q] = next[q]
-				done = true
+		# The whole stretch, or the part of it that has room (a town's ground at one end kept all of it straight).
+		for part: Array in [[0.0, 1.0], [0.0, 0.7], [0.3, 1.0], [0.0, 0.5], [0.5, 1.0], [0.25, 0.75]]:
+			var a1 := from + int(roundf(float(to - from) * float(part[0])))
+			var b1 := from + int(roundf(float(to - from) * float(part[1])))
+			if b1 - a1 < 3:
+				continue
+			done = _bow(pos, a1, b1, side, own)
+			if done:
 				break
 		if not done:
 			stuck[key] = true
+
+
+## Bows the road between two of its points to one side, if there is room for it.
+func _bow(pos: Array[Vector2], from: int, to: int, side: float, own: Dictionary) -> bool:
+	var most := pos[from].distance_to(pos[to])
+	var along := pos[to] - pos[from]
+	var nrm := _unit(float(along.y), -float(along.x))
+	for try: Array in [[side, 0.1], [-side, 0.1], [side, 0.06], [-side, 0.06]]:
+		var bow := most * float(try[1]) * float(try[0])
+		var next: Array[Vector2] = []
+		var room := true
+		for i in range(from, to + 1):
+			var t := pos[from].distance_to(pos[i]) / most
+			var up := 4.0 * t * (1.0 - t)
+			var p := pos[i] + nrm * (bow * up * up * (3.0 - 2.0 * up))
+			next.append(p)
+			room = room and (i == from or i == to or _room_for_road(p, own, pos[i]))
+		if room:
+			for q in next.size():
+				pos[from + q] = next[q]
+			return true
+	return false
 
 
 static func _strays(pos: Array[Vector2], a: int, b: int) -> float:
