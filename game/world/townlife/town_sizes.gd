@@ -136,7 +136,7 @@ static func people_of(cast: Dictionary) -> Dictionary:
 			(out.get_or_add(String(r["work"]), []) as Array).append(String(r.get("name", "")))
 	for r_v2: Variant in (cast.get("residents", []) as Array):
 		var r2: Dictionary = r_v2
-		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)):
+		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)) and not r2.has("watch"):
 			(out.get_or_add(String(r2.get("home", "")), []) as Array).append(String(r2.get("name", "")))
 	return out
 

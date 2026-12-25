@@ -116,6 +116,7 @@ func _plan(sd: int) -> void:
 	_ok(n_sites > 0 and specs.size() == n_sites and slots == range(1, n_sites + 1) and bool(d.dungeon_roster.get("ok", false)),
 		"seed %d: N0 the roster has one spec per dungeon site, slots %s" % [sd, slots])
 	var good := 0
+	var heads := SiteMouths.heads(plan, d.dungeon_roster)
 	for sp: Dictionary in specs:
 		var mine: Array = d.entrances.filter(func(e: Dictionary) -> bool: return String(e["plan_site"]) == String(sp.id))
 		if mine.size() != 1:
@@ -130,7 +131,7 @@ func _plan(sd: int) -> void:
 		var allowed := not pads.is_empty()
 		for k in range(0, pads.size(), 8):
 			allowed = allowed and RegionSites.pad_allowed(d, pads, k)
-		var piece := RegionSites.entrance_piece(sp)
+		var piece := RegionSites.entrance_piece(sp, heads.get(String(sp.id), {}))
 		var part: Dictionary = (st.get("parts", [{}]) as Array)[0]
 		var ok := int(e["slot"]) == int(sp.slot) and String(st.get("kind", "")) == "entrance" and allowed \
 			and _pad_holding(pads, e["mouth"]) >= 0 and _pad_holding(pads, e["pos"]) >= 0 \
@@ -205,6 +206,12 @@ func _region_on() -> void:
 				and inside.distance_to(vw.dungeon_entry(want_slot).origin) < 2.0,
 			"N1 %s: the key takes the player into its own dungeon, slot %d (at %s)" % [e["id"], want_slot, inside])
 		var place := SettlementEntrances.place_name(lv, e)
+		var said: Array[String] = []          # every line shown on the way out: the sky may have the last word (weather_words)
+		var hear := func() -> void:
+			var now := _toast(lv)
+			if now != "" and (said.is_empty() or said.back() != now):
+				said.append(now)
+		process_frame.connect(hear)
 		lv.action_context_interact()          # in a dungeon the key is the way out
 		await _frames(5)
 		var rel2 := await _held_out(lv)
@@ -212,13 +219,18 @@ func _region_on() -> void:
 		var out := lv.player_actor.global_position
 		var out_dir: Vector2 = e["out"]
 		var facing := Vector2(sin(lv.player_actor.face_yaw), cos(lv.player_actor.face_yaw))
-		var toast := _toast(lv)
+		process_frame.disconnect(hear)
+		var toast := " / ".join(said)
 		print("     out at %s (%.2f m from the mouth), facing %s, toast '%s'" % [out, Vector2(out.x, out.z).distance_to(m), facing, toast])
 		_ok(rel2 and not lv._in_dungeon and not ValleyWorld.in_dungeon(out) and Vector2(out.x, out.z).distance_to(m) < 1.0 and vw.respawns == 0
 				and facing.dot(out_dir) > 0.98,
 			"N1 %s: the way out is the same mouth (%.2f m), facing out" % [e["id"], Vector2(out.x, out.z).distance_to(m)])
 		_ok(place != "" and not place.contains(home) and not place.contains(bel_name) and (toast == "" or (toast.contains(place) and not toast.contains(home))),
 			"N1 %s: the way out names the place, '%s' (toast '%s')" % [e["id"], place, toast])
+
+	# a dungeon he has left behind is put away: only what lies near him stands (it was every one he had been in)
+	var standing: Array = vw.site_dungeons.slots.keys() if vw.site_dungeons != null else []
+	_ok(standing.size() <= 2, "N1 after %d dungeons only those near him stand: slots %s" % [ents.size(), standing])
 
 	# N2: a save inside the last dungeon slot loads inside it, and still knows its mouth.
 	var e2: Dictionary = ents[ents.size() - 1]

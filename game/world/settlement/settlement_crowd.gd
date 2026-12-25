@@ -33,6 +33,11 @@ const TIER_A_CAP := 12
 const TIER_B_CAP := 16
 const SHADOW_CASTERS := 3
 const SCAN_PER_FRAME := 16
+## Lane N: residents a frame who take up their town's new day (CityDay; it is laid out for all of them on a worker, _lay_town).
+const DAYS_PER_FRAME := 8
+const SETTLE_S := 4.0
+## Every so often a living town with houses that were not grown when it woke asks for their doorways again.
+const DOORS_S := 3.0
 ## Main-thread microseconds a frame for the residents of a town that is waking (_wake_some).
 const WAKE_US := 800
 ## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
@@ -80,6 +85,20 @@ class Town extends RefCounted:
 	var root: Node3D = null
 	var plague := false            # cloud WE: the Chronicle has a plague on it (ValleySickness, `ail`)
 	var sick := {}                 # and who is sick of it today: key -> the day they are well
+	var ctx := {}                  # lane N: what its people's hours hang on (CityDay.context), {} while nobody has given it a day
+	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
+	var day_rev := 0               # counts the days laid out
+	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
+	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
+	var door_task := -1
+	var door_wait := DOORS_S
+	var new_doors := {}
+	var lay_task := -1             # the worker that lays it, for `lay_rev` of `day_asked`
+	var laying: Array = []
+	var day_asked := 0
+	var lay_rev := 0
+	var pieces := {}               # building id -> its record, while live
+	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 
 
 class Agent extends RefCounted:
@@ -97,10 +116,15 @@ class Agent extends RefCounted:
 	var hours := PackedInt32Array()     # by_hour as the weather has it now (sky): out of doors becomes under a roof
 	var hours_was := PackedInt32Array() # and as it had it before it turned
 	var under_roof := -1                # the schedule entry they shelter at: home, else the inn; -1: they have none
+	var within := {}                    # lane N: the entry before his own shop -> the one within it
 	var on_duty := false                # stays out in any weather
 	var idle := false                   # goes in already for plain rain or snow
 	var ill := false                    # cloud WE: sick today (Town.sick)
-	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
+	var ri := 0                         # which of the cast's residents
+	var day_rev := 0                    # lane N: the Town.day_rev their hours are laid out for
+	var turn := -1.0                    # the clock minute the town's day turned them elsewhere (-1: it did not),
+	var turn_from := 0                  # and the spot they were at
+	var routes: Dictionary = {}         # entry pair (from * 1024 + to) -> {pts: PackedVector2Array, cum: PackedFloat32Array}
 	var phase: StringName = &"indoors"
 	var place_kind := "home"
 	var entry := 0
@@ -117,7 +141,7 @@ class Agent extends RefCounted:
 	var held := false
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
-	var walk_key := ""                  # the route it is on ("from>to")
+	var walk_key := -1                  # the route it is on (from * 1024 + to)
 	var walk_to := -1                   # the schedule entry it leads to
 	var synced := false                 # drawn: standing or walking where the clock had them when they came into view
 	var aside := StepAside.new()
@@ -152,6 +176,9 @@ var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
 var _design: Object = null
+var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
+var _day_budget := 0
+var _settling := SETTLE_S     # so long after a leap of the clock (a sleep, a load) a new day finds people where they are due
 ## Cloud WE: what the weather asks of whoever is out of doors (WeatherActs.shelter), what it asked before, and the clock
 ## minute it turned (-1: as it is now since long ago). WeWeatherLife tells it (sky); nothing of it is saved.
 var sky_asks: StringName = &""
@@ -191,6 +218,8 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		var mine: Array = notables.filter(func(n: Variant) -> bool:
 			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
+		if CityDay.has_day(rec):
+			CityDay.appoint(rec, tw.cast, seed_val)
 		towns.append(tw)
 		var cul := String(rec.get("culture", "hearthfolk"))
 		if visuals and not warmed.has(cul):
@@ -199,11 +228,159 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			warmed[cul] = true
 			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
 				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	_invite()
 	if visuals and _rigs == null:
 		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
 		_own_rigs = true
 	if visuals:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+
+
+## Lane N: who comes to a town's market day from the villages about it stands in the town's cast too (CityDay.visitors); `guests`
+## says whom each village misses then.
+func _invite() -> void:
+	guests.clear()
+	for tw: Town in towns:
+		if not CityDay.has_day(tw.rec):
+			continue
+		var near: Array = []
+		for o: Town in towns:
+			if String(o.rec.get("tier", "")) in ["village", "hamlet"]:
+				near.append([(o.rec["pos"] as Vector2).distance_to(tw.rec["pos"]), o.rec, o.cast])
+		for v: Dictionary in CityDay.visitors(tw.rec, near, seed_val):
+			(tw.cast["residents"] as Array).append(v["resident"])
+			((guests.get_or_add(tw.idx, {}) as Dictionary).get_or_add(v["village"], {}) as Dictionary)[v["of"]] = true
+
+
+## Lane N: the day of the settlement `idx` (CityDay's `st`), and what its hours hang on (`ctx`, kept when {}). It is laid out on a
+## worker while they live; its people take it up as the round comes to them, DAYS_PER_FRAME a frame, and walk from where they are.
+func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
+	var tw: Town = towns[idx]
+	if not ctx.is_empty():
+		tw.ctx = ctx
+	if tw.day == st and ctx.is_empty():
+		return
+	tw.day = st
+	tw.day_asked += 1
+	if tw.live:
+		_lay_begin(tw)
+
+
+func _lay_begin(tw: Town) -> void:
+	if tw.lay_task >= 0:
+		return                            # the one under way is let finish; _lay_look asks again
+	tw.lay_rev = tw.day_asked
+	tw.laying = []
+	if not _threads():
+		_lay_town(tw, tw.day, tw.laying)
+		_lay_done(tw)
+		return
+	tw.lay_task = WorkerThreadPool.add_task(_lay_town.bind(tw, tw.day, tw.laying), false, "a town's day")
+
+
+func _lay_done(tw: Town) -> void:
+	tw.laid = tw.laying
+	tw.laying = []
+	tw.day_rev += 1
+
+
+func _lay_due(tw: Town) -> bool:
+	return tw.lay_task >= 0 or tw.lay_rev != tw.day_asked
+
+
+## Whether the day asked for is laid out; asked each frame while one is not. `wait`: until it is.
+func _lay_look(tw: Town, wait := false) -> bool:
+	while true:
+		if tw.lay_task >= 0:
+			if not wait and not WorkerThreadPool.is_task_completed(tw.lay_task):
+				return false
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		if tw.lay_rev == tw.day_asked:
+			return true
+		_lay_begin(tw)
+	return true
+
+
+func _threads() -> bool:
+	return visuals and _rigs != null and _rigs.threaded
+
+
+## Worker: the day `st` for everybody of the town, in the cast's order, so that each has the same place to stand after every load.
+## It reads the record, the cast and the doorways, which stay as they are while the town lives.
+func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
+	var mine := Town.new()
+	mine.rec = tw.rec
+	mine.doors = tw.doors
+	mine.arms = tw.arms.duplicate()
+	mine.ctx = tw.ctx
+	var pieces: Array = tw.rec.get("centre_pieces", [])
+	var residents: Array = tw.cast["residents"]
+	for ri in residents.size():
+		var r: Dictionary = residents[ri]
+		var plan := CityDay.hours_of_day(r, ri, tw.ctx, st)
+		var spots: Array = []
+		var at := {}
+		var by_hour := PackedInt32Array()
+		by_hour.resize(24)
+		for h in 24:
+			var k := "%s|%s" % [plan[h][0], plan[h][1]]
+			if not at.has(k):
+				at[k] = spots.size()
+				spots.append(_spot(mine, null, ri, String(plan[h][0]), String(plan[h][1]), tw.pieces, pieces, spots.size()))
+			by_hour[h] = int(at[k])
+		var within := {}                       # his stand before the shop -> his place in it, for foul weather
+		for i0 in spots.size():
+			if String((spots[i0] as Dictionary)["kind"]) == "work" and String((spots[i0] as Dictionary)["anchor"]) == "b:" + CityDay.work_of(r, tw.ctx):
+				var ki := "inside|%s" % CityDay.work_of(r, tw.ctx)
+				if not at.has(ki):
+					at[ki] = spots.size()
+					spots.append(_spot(mine, null, ri, "inside", CityDay.work_of(r, tw.ctx), tw.pieces, pieces, spots.size()))
+				within[i0] = int(at[ki])
+		var roof := -1
+		for i in spots.size():
+			if roof < 0 and bool((spots[i] as Dictionary)["indoors"]):
+				roof = i
+		if roof < 0 and String(r["home"]) != "":
+			roof = spots.size()
+			spots.append(_spot(mine, null, ri, "home", String(r["home"]), tw.pieces, pieces, roof))
+		out.append({"by_hour": by_hour, "spots": spots, "roof": roof, "within": within})
+
+
+## `a` takes up their town's day as it is laid out. `lived`: they are seen or counted already, so they walk to where they are due.
+func _lay_day(a: Agent, minute: float, lived: bool) -> void:
+	var tw := a.town
+	a.day_rev = tw.day_rev
+	if a.ri >= tw.laid.size():
+		return
+	var d: Dictionary = tw.laid[a.ri]
+	var was: Dictionary = a.spots[a.entry] if lived else {}
+	a.spots = (d["spots"] as Array).duplicate()
+	a.by_hour = d["by_hour"]
+	a.under_roof = int(d["roof"])
+	a.within = d["within"]
+	if not tw.ctx.is_empty():
+		a.idle = CityDay.work_of(a.r, tw.ctx) == "" or a.age == "child"
+	a.routes = {}
+	a.hours = _hours_under(a, sky_asks)
+	a.hours_was = _hours_under(a, sky_asked)
+	a.hour_at = -1
+	a.turn = -1.0
+	if not lived:
+		a.synced = false                       # put there, not walked there
+		a.walk = null
+		return
+	var due := a.hours[int(fposmod(minute, 1440.0) / 60.0)]
+	if String((a.spots[due] as Dictionary)["anchor"]) == String(was["anchor"]) and ((a.spots[due]["pt"] as Vector2).distance_to(was["pt"]) < 0.05 or (bool(a.spots[due]["indoors"]) and bool(was["indoors"]))):
+		a.entry = due
+		a.walk_to = due if a.walk != null else -1
+		return
+	a.turn_from = a.spots.size()
+	a.spots.append(was)
+	a.entry = a.turn_from
+	a.walk_to = a.turn_from if a.walk != null else -1
+	a.turn = fposmod(minute, 1440.0)
 
 
 func teardown() -> void:
@@ -232,6 +409,7 @@ func tick(dt: float, viewers: Array) -> void:
 		return
 	last_frame = {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
 	_route_budget = ROUTES_PER_FRAME
+	_day_budget = DAYS_PER_FRAME
 	# Level of detail: O(settlements).
 	var changed := false
 	for tw: Town in towns:
@@ -242,11 +420,15 @@ func tick(dt: float, viewers: Array) -> void:
 			# for no threads (threaded_rigs false: the checks), all at once.
 			if not tw.waking:
 				_wake_begin(tw)
-			if _wake_some(tw, WAKE_US if visuals and _rigs != null and _rigs.threaded else -1):
+			if _wake_some(tw, WAKE_US if _threads() else -1):
 				changed = true
 		elif not want and (tw.live or tw.waking):
 			changed = changed or tw.live
 			_sleep(tw)
+		if tw.live and tw.unhung > 0:
+			_hang_doors(tw, dt)
+		if tw.live and _lay_due(tw):
+			_lay_look(tw)
 	if _own_rigs and _rigs != null:
 		_rigs.begin_frame()
 	if changed:
@@ -256,6 +438,7 @@ func tick(dt: float, viewers: Array) -> void:
 	var minute := clock.minute_f()
 	var moved := fposmod(minute - _was_minute + 720.0, 1440.0) - 720.0
 	_jumped = absf(moved) > 3.0 + clock.time_scale / 60.0 * dt * 3.0      # the time was set, not lived through
+	_settling = SETTLE_S if _jumped else maxf(0.0, _settling - dt)
 	_was_minute = minute
 	if sky_since >= 0.0:
 		_sky_left -= maxf(0.0, moved)
@@ -275,6 +458,9 @@ func tick(dt: float, viewers: Array) -> void:
 	var n := mini(SCAN_PER_FRAME, _all.size())
 	for _k in n:
 		var a: Agent = _all[_scan_i]
+		if a.day_rev != a.town.day_rev and _day_budget > 0:
+			_day_budget -= 1
+			_lay_day(a, minute, _settling <= 0.0)
 		if not a.drawn and not _going.has(a):
 			_eval(a, minute, true)
 		a.dist = _dist(a, viewers)
@@ -286,6 +472,9 @@ func tick(dt: float, viewers: Array) -> void:
 			break
 	# The drawn ones.
 	for a: Agent in _drawn:
+		if a.day_rev != a.town.day_rev and (_day_budget > 0 or _settling > 0.0):      # after a leap all who are seen at once
+			_day_budget -= 1
+			_lay_day(a, minute, _settling <= 0.0)
 		_tick_drawn(a, dt, minute, viewers)
 	for i in range(_going.size() - 1, -1, -1):      # out of the picture, at a doorway or the far edge
 		var g: Agent = _going[i]
@@ -388,7 +577,9 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 		if a.phase != PH_INDOORS:
 			if a.tier == TIER_A and (Engine.get_process_frames() + a.eid) % 4 == 0:
 				_look_round(a)
-			a.pos2 = a.base + a.aside.step(dt)
+			a.pos2 = HandBars.or_else(a.base + a.aside.step(dt), a.base)
+			if a.walk == null and HandBars.barred(a.base):
+				a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them
 		a.vel = (a.pos2 - was) / dt if dt > 0.0 and a.synced and was.distance_to(a.pos2) < 1.0 else Vector2.ZERO
 		a.speed_now = a.vel.length()
 		if a.speed_now < 0.03:
@@ -456,7 +647,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 		a.base = a.pos2
 		a.synced = true
 		a.walk = null
-		a.walk_key = ""
+		a.walk_key = -1
 		var p0 := _plan(a, minute, false)
 		if p0.has("route"):
 			_set_out(a, p0, a.pos2)
@@ -474,7 +665,7 @@ func _follow(a: Agent, dt: float, minute: float) -> void:
 		_set_out(a, plan, a.base)
 	if a.walk != null:
 		var want := spd
-		if plan.has("route") and a.walk_key == String(plan["key"]):
+		if plan.has("route") and a.walk_key == int(plan["key"]):
 			# behind the clock: brisker; ahead of it (it stands still, or runs slow): easing down to a stop
 			want = spd * clampf(1.0 + 0.5 * (float(plan["walked"]) - (a.walk.s - (a.walk.length - float(plan["length"])))), 0.0, 1.25)
 		else:
@@ -512,7 +703,7 @@ func _set_out(a: Agent, plan: Dictionary, from: Vector2) -> void:
 	if a.walk == null:
 		a.walk = PathWalk.new()
 	a.walk.start(path, from)
-	a.walk_key = String(plan.get("key", ""))
+	a.walk_key = int(plan.get("key", -1))
 	a.walk_to = to
 
 
@@ -544,8 +735,8 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
-		if not bool((a.spots[out[h]] as Dictionary)["indoors"]):
-			out[h] = a.under_roof
+		if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and String((a.spots[out[h]] as Dictionary)["kind"]) != "queue":      # hunger and a fire do not wait for the sun
+			out[h] = int(a.within.get(out[h], a.under_roof))
 	return out
 
 
@@ -576,6 +767,12 @@ func _plan(a: Agent, minute: float, budgeted: bool) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var h := int(m / 60.0)
 	var cur := a.hours[h]
+	if a.turn >= 0.0:                             # lane N: the town's day turned: on from where they were
+		var gone := fposmod(m - a.turn, 1440.0)
+		if _jumped or gone >= SKY_WALK_MIN or a.turn_from == cur or a.hours[int(a.turn / 60.0)] != cur:      # (an hour that calls them elsewhere)
+			a.turn = -1.0
+		else:
+			return _walk_plan(a, a.turn_from, cur, gone - float(a.eid % (SKY_STAGGER_MIN + 1)), budgeted)
 	if sky_since >= 0.0:                          # the weather turned a while ago: in or out from where they were then
 		var since := fposmod(m - sky_since, 1440.0)
 		var was := a.hours_was[int(sky_since / 60.0)]
@@ -606,7 +803,7 @@ func _walk_plan(a: Agent, prev: int, cur: int, gone_min: float, budgeted: bool) 
 	var length := cum[cum.size() - 1]
 	if walked >= length:
 		return {"entry": cur}
-	return {"entry": cur, "key": "%d>%d" % [prev, cur], "route": rt, "walked": walked, "length": length}
+	return {"entry": cur, "key": prev * 1024 + cur, "route": rt, "walked": walked, "length": length}
 
 
 ## The hour in which the entry of hour `h` began, going back round the clock; -1 when it is the same all day.
@@ -672,8 +869,51 @@ func _wake_lay(tw: Town, kit: Object) -> void:
 	_build_graph(tw)
 	# SETTLEMENTS.md 16: the doorways of the grown buildings (the region's kit has grown them by the time a viewer
 	# is this near); a building whose prefab is not known yet keeps the planner's door.
+	tw.unhung = _doors(tw, kit, tw.doors)
+
+
+## Worker: the doorways as the kit has them now, into `into`; how many are the planner's guess yet (0 without a kit: they stay so).
+func _doors(tw: Town, kit: Object, into: Dictionary) -> int:
+	var guessed := 0
 	for dr: Dictionary in SettlementDoors.doors_of(_design, tw.rec, kit):
-		tw.doors[String(dr["id"])] = dr
+		into[String(dr["id"])] = dr
+		guessed += int(String(dr["source"]) != "prefab")
+	return guessed if is_instance_valid(kit) else 0
+
+
+## A town that woke while its houses were still growing had the planner's doors for good, up to two metres beside the doorway: they
+## are asked again until no more come, and its people's places laid out by them.
+func _hang_doors(tw: Town, dt: float) -> void:
+	if tw.door_task < 0:
+		tw.door_wait -= dt
+		if tw.door_wait > 0.0:
+			return
+		tw.door_wait = DOORS_S
+		tw.new_doors = {}
+		if not _threads():
+			_ask_doors(tw, _kit(), tw.new_doors)
+		else:
+			tw.door_task = WorkerThreadPool.add_task(_ask_doors.bind(tw, _kit(), tw.new_doors), false, "a town's doorways")
+			return
+	elif not WorkerThreadPool.is_task_completed(tw.door_task) or tw.lay_task >= 0:
+		return
+	else:
+		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		tw.door_task = -1
+	var left: int = int(tw.new_doors.get("", tw.unhung))
+	tw.new_doors.erase("")
+	if left >= tw.unhung:
+		return
+	tw.unhung = left
+	tw.doors = tw.new_doors
+	tw.anchors.clear()                 # the ways begin and end at the doors
+	tw.trees.clear()
+	tw.day_asked += 1
+
+
+func _ask_doors(tw: Town, kit: Object, into: Dictionary) -> void:
+	var left := _doors(tw, kit, into)
+	into[""] = left
 
 
 ## The residents, from where the last call left off, for at most `budget_us` (-1: all of them, waiting for the worker).
@@ -687,6 +927,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 	var t0 := Time.get_ticks_usec()
 	var rec := tw.rec
 	var bmap := tw.wake_pieces
+	tw.pieces = bmap
 	var pieces: Array = rec.get("centre_pieces", [])
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	for ri in range(tw.agents.size(), (tw.cast["residents"] as Array).size()):
@@ -696,6 +937,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 		var a := Agent.new()
 		a.town = tw
 		a.r = r
+		a.ri = ri
 		a.key = String(r["id"])
 		a.name = String(r["name"])
 		a.eid = AiData.key_id(a.key)
@@ -714,7 +956,7 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 			a.spots.append(_spot(tw, a, ri, String(sched[i][1]), String(sched[i][2]), bmap, pieces, i))
 			if a.under_roof < 0 and bool((a.spots[i] as Dictionary)["indoors"]):
 				a.under_roof = i
-		a.on_duty = String(r.get("role", "")) in ON_DUTY
+		a.on_duty = String(r.get("role", "")) in ON_DUTY or r.has("watch") or r.has("visitor")
 		a.idle = String(r.get("work", "")) == "" or a.age == "child"
 		a.ill = tw.sick.has(a.key)
 		a.hours = _hours_under(a, sky_asks)
@@ -723,8 +965,14 @@ func _wake_some(tw: Town, budget_us: int) -> bool:
 		_at(a, a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
 		tw.agents.append(a)
 		tw.by_key[a.key] = a
-		if visuals:
+		if visuals and not r.has("visitor"):      # a villager is dressed when he comes (_build_rig)
 			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+	if _lay_due(tw) and not _lay_look(tw, budget_us < 0):      # lane N: the town's day before anybody is seen
+		return false
+	for a2: Agent in tw.agents:
+		if a2.day_rev != tw.day_rev:
+			_lay_day(a2, clock.minute_f(), false)
+			_at(a2, a2.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
 	tw.waking = false
 	tw.wake_pieces = {}
 	tw.live = true
@@ -737,6 +985,16 @@ func _sleep(tw: Town) -> void:
 	if tw.wake_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(tw.wake_task)
 		tw.wake_task = -1
+	if tw.lay_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+		tw.lay_task = -1
+	if tw.door_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(tw.door_task)
+		tw.door_task = -1
+	tw.unhung = 0
+	tw.laid = []
+	tw.laying = []
+	tw.lay_rev = 0                 # to be laid out again when they wake
 	tw.waking = false
 	tw.wake_pieces = {}
 	tw.live = false
@@ -748,6 +1006,7 @@ func _sleep(tw: Town) -> void:
 		a.look = null
 	tw.agents.clear()
 	tw.stood.clear()
+	tw.pieces = {}
 	tw.by_key.clear()
 	tw.trees.clear()
 	tw.anchors.clear()
@@ -814,11 +1073,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			_stand(tw, "piece:%d" % pick, pt)
 			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
+	if kind == "post" or kind == "away":
+		return _post(tw, a, ri, kind, id, bmap, pieces, i)
 	var b: Dictionary = bmap.get(id, {})
 	if b.is_empty():
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
 	var door: Vector2 = b["door"]
-	if kind == "work" and String(b.get("role", "")) == "work":
+	if kind == "work" and (String(b.get("role", "")) == "work" or (tw.ctx.get("shops", {}) as Dictionary).has(id)):
 		var out := door - Vector2(b["pos"])
 		out = out.normalized() if out.length() > 0.01 else Vector2(0, 1)
 		var side := Vector2(-out.y, out.x)
@@ -831,6 +1092,15 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			pt = door + out * (1.6 + 0.9 * float(turn2 / 3)) + side * lat
 		_stand(tw, "b:" + id, pt)
 		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+	if kind == "queue":                     # lane N: in line along the front of the house, the first at the door
+		var fro := door - Vector2(b["pos"])
+		fro = fro.normalized() if fro.length() > 0.01 else Vector2(0, 1)
+		var al := Vector2(-fro.y, fro.x)
+		var n := (tw.stood.get_or_add("q:" + id, []) as Array).size()
+		var qp := door + fro * (1.3 + 0.25 * float(n % 2)) + al * (float(n) * float(CityDay._r("queue").get("gap_m", 0.8)))
+		_stand(tw, "q:" + id, qp)
+		var look := -al if n > 0 else -fro
+		return {"anchor": "b:" + id, "apt": door, "pt": qp, "yaw": atan2(look.x, look.y), "indoors": false, "kind": kind}
 	var dr: Dictionary = tw.doors.get(id, {})
 	if String(dr.get("source", "")) == "prefab":
 		# In by the doorway: up to the step before it, then onto its threshold, where the resident is last drawn.
@@ -840,6 +1110,76 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		return {"anchor": "b:" + id, "apt": Vector2(o3.x, o3.z), "pt": Vector2(t3.x, t3.z), "via": [Vector2(o3.x, o3.z)],
 			"yaw": atan2(-od.x, -od.z), "indoors": true, "kind": kind}
 	return {"anchor": "b:" + id, "apt": door, "pt": door, "yaw": 0.0, "indoors": true, "kind": kind}
+
+
+## Lane N: where one of the watch stands ("gate:<i>" just inside it, "b:<building>" before its door, "square"), and the place down
+## the road from gate <i> where a villager comes into the picture and leaves it.
+func _post(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
+	var c: Vector2 = tw.rec["pos"]
+	var side := 1.1 * (1.0 if ri % 2 == 0 else -1.0)
+	if id.begins_with("b:") and bmap.has(id.substr(2)):
+		var b: Dictionary = bmap[id.substr(2)]
+		var door: Vector2 = b["door"]
+		var out := (door - Vector2(b["pos"])).normalized()
+		return {"anchor": id, "apt": door, "pt": door + out * 2.6 + Vector2(-out.y, out.x) * side, "yaw": atan2(out.x, out.y), "indoors": false, "kind": kind}
+	var gates := CityDay.gates_of(tw.rec)
+	var gi := int(id.trim_prefix("gate:")) if id != "square" else -1
+	if gi < 0 or gi >= gates.size():
+		if not pieces.is_empty():
+			return _spot(tw, a, ri, "centre", String(pieces[0]["type"]), bmap, pieces, i)
+		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
+	var gp: Vector2 = gates[gi]["pos"]
+	var to_c := (c - gp).normalized()
+	var lat := Vector2(-to_c.y, to_c.x)
+	var inner := gp + to_c * 3.0
+	if kind == "post":
+		return {"anchor": "gate:%d" % gi, "apt": inner, "pt": gp + to_c * 3.4 + lat * (side * 2.0), "yaw": atan2(-to_c.x, -to_c.y), "indoors": false, "kind": kind}
+	var road := _road_out(tw, gi, gp, -to_c)
+	var via: Array = road.duplicate()
+	via.resize(maxi(0, via.size() - 1))
+	return {"anchor": "gate:%d" % gi, "apt": inner, "pt": road[road.size() - 1], "via": [gp] + via, "yaw": atan2(to_c.x, to_c.y), "indoors": true, "kind": kind}
+
+
+## The road outside gate `gi`, from the gate outward for market.road_m metres (straight out where the plan has none).
+func _road_out(tw: Town, gi: int, gp: Vector2, out: Vector2) -> Array:
+	if tw.arms.has(gi):
+		return tw.arms[gi]
+	var far := float(CityDay._r("market").get("road_m", 48.0))
+	var way: Array = [gp + out * far]
+	var pl: Variant = _design.get(&"plan") if is_instance_valid(_design) else null
+	var best := 8.0
+	for hm: Dictionary in ((pl as Dictionary).get("hamlets", []) as Array) if pl is Dictionary else []:
+		if String(hm.get("id", "")) != String(tw.rec.get("hamlet_id", "?")):
+			continue
+		for arm: Dictionary in SettlementPlanner.road_arms(_design as RegionDesign, hm):
+			var pts: PackedVector2Array = arm["points"]
+			var at := 0
+			var near := INF
+			for k in pts.size():
+				if pts[k].distance_to(gp) < near:
+					near = pts[k].distance_to(gp)
+					at = k
+			if near >= best or at >= pts.size() - 1:
+				continue
+			best = near
+			way = []
+			var gone := 0.0
+			var last := gp
+			for k2 in range(at + 1, pts.size()):
+				var p := pts[k2]
+				if p.distance_to(gp) < 2.0:
+					continue
+				var step := last.distance_to(p)
+				if gone + step >= far:
+					way.append(last.lerp(p, (far - gone) / maxf(step, 0.001)))
+					break
+				way.append(p)
+				gone += step
+				last = p
+	if way.is_empty():
+		way = [gp + out * far]
+	tw.arms[gi] = way
+	return way
 
 
 ## The region's grown prefabs (RegionPager.sites_kit), or null (tests, region without a kit).
@@ -901,7 +1241,7 @@ func _at(a: Agent, e: int) -> void:
 ## The walk from schedule entry `from` to `to`: spot, the street from the anchor, the graph, the street to the next
 ## anchor, the spot. {} while the search waits for budget.
 func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
-	var k := "%d>%d" % [from, to]
+	var k := from * 1024 + to
 	if a.routes.has(k):
 		return a.routes[k]
 	var sa: Dictionary = a.spots[from]
@@ -921,7 +1261,9 @@ func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 			tw.trees[String(sa["anchor"])] = tree
 		mid = _path_between(tw, pa, pb, tree)
 	var pts := PackedVector2Array([sa["pt"]])
-	for p: Vector2 in (sa.get("via", []) as Array) + Array(mid) + (sb.get("via", []) as Array):
+	var back: Array = (sa.get("via", []) as Array).duplicate()
+	back.reverse()                               # out by the way he would come in
+	for p: Vector2 in back + Array(mid) + (sb.get("via", []) as Array):
 		if p.distance_to(pts[pts.size() - 1]) > 0.05:
 			pts.append(p)
 	if (sb["pt"] as Vector2).distance_to(pts[pts.size() - 1]) > 0.05 or pts.size() == 1:
@@ -1327,7 +1669,12 @@ func roster_at(minute: float) -> Array:
 	for tw: Town in towns:
 		if not tw.live:
 			continue
+		if tw.day_asked > 0:
+			_lay_look(tw, true)
 		for a: Agent in tw.agents:
+			if a.day_rev != tw.day_rev:
+				_lay_day(a, minute, false)
+			a.turn = -1.0
 			_eval(a, minute, false)
 			a.synced = false
 			out.append({"key": a.key, "name": a.name, "settlement": String(tw.rec["id"]), "phase": String(a.phase),

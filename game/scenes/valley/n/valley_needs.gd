@@ -103,6 +103,24 @@ const L := {
 	"symptoms_seen": "You feel the fever coming on: %s",
 }
 
+
+
+## `text` with the healer's name as it is now (TownLives: Edyth may have died, and another taken the post).
+func healer_said(text: String) -> String:
+	var dl := _deeds_of_town()
+	return TownLives.renamed(dl.store.lives, HEALER_KEY, text) if dl != null and dl.store != null else text
+
+
+func _healer_gone() -> bool:
+	var dl := _deeds_of_town()
+	return dl != null and dl.store != null and (dl.store.lives.get("empty", {}) as Dictionary).has(HEALER_KEY)
+
+
+func _deeds_of_town() -> ValleyDeeds:
+	var s := _session()
+	return s.deeds if s != null else null
+
+
 var host: Node = null
 var world: ValleyWorld = null
 var visuals := true
@@ -198,7 +216,7 @@ func say(key: String, home := false) -> String:
 	if not _there.is_empty() and not home:
 		var w := ValleyTownHouse.word("healer", key, _there)
 		return w if w != "" else ValleyTownHouse.fill(String(L[key]), _there)
-	return ValleyTownHouse.fill(String(L[key]), home_names())
+	return healer_said(ValleyTownHouse.fill(String(L[key]), home_names()))      # Edyth may have died: whoever has her post
 
 
 ## True when `slot` has something for the healer: hurt (a dressing to pay for) or a fever they can feel.
@@ -760,7 +778,7 @@ func _watch_outbreak(slot: int, a: RigActor) -> void:
 			_near_sick[slot] = true
 			if cool <= 0.0:
 				_remark_cool[ag.eid] = 20.0
-				var line := ValleyTownHouse.fill(SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())], home_names())
+				var line := healer_said(ValleyTownHouse.fill(SICK_LINES[posmod(ag.eid + remarks_said, SICK_LINES.size())], home_names()))
 				remarks_said += 1
 				last_remark = "%s: %s" % [ag.speaker, line]
 				if res.gate != null:
@@ -837,6 +855,8 @@ func interact_candidates(pos: Vector3) -> Array:
 		var pt: Dictionary = _points[id]
 		if not full and String(pt["kind"]) != "healer":
 			continue     # needs not full: only the healer (she dresses wounds in every journey)
+		if String(pt["kind"]) == "healer" and _healer_gone():
+			continue     # nobody has the post today
 		var at: Vector3 = pt["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M + 0.5:
 			continue
@@ -901,7 +921,7 @@ func prompt_of(kind: String) -> String:
 
 
 func prompt_for(slot: int) -> String:
-	return prompt_of(String(interact_target(slot).get("kind", "")))
+	return healer_said(prompt_of(String(interact_target(slot).get("kind", ""))))
 
 
 ## The valley's key on a candidate of ours (LivingValley.use_interact_target).
@@ -1001,6 +1021,20 @@ func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 			_warned.erase("%d:dis:%s" % [slot, String(did)])
 	_after_drain(slot)
 	return {"ok": bool(r.get("ok", false)), "slept_min": int(d.get("minutes", 0))}
+
+
+## Cloud MQ: days lived along with others (a march, a night in their tent: ValleyStories.go_along). They fed him what they
+## had and he slept as they did: the last night is drained as sleep, then he has eaten, drunk and rested, none of it well.
+func lived_along(slot: int) -> void:
+	var s := _session()
+	if s == null or not active():
+		return
+	_pending_min = mini(_pending_min, 8 * 60)
+	drain_to_now(slot, true)
+	s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 60.0})
+	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 60.0})
+	s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 0.7, "near_hearth": false})
+	_after_drain(slot)
 
 
 func buy_remedy(slot: int, remedy_id: String) -> Dictionary:

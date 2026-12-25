@@ -16,6 +16,7 @@ var visuals := true
 var hour := 12.0
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
 var cleared: Dictionary = {}           # cell id -> true: every one of them is dead
+var visitors: Dictionary = {}          # name -> WildBestiary: bodies that are no lair of this land (HungryNight), kept by whoever set them down
 var slain: Dictionary = {}             # cell id -> {uid: true} dead of a lair that has gone out of reach
 var plans: Dictionary = {}             # cell id -> the plan ({} for none), made once
 var knobs: Dictionary = {}
@@ -50,6 +51,10 @@ func teardown() -> void:
 	_torn = true
 	for id: int in lairs.keys():
 		_drop(id)
+	for b: Variant in visitors.values():
+		if b != null and is_instance_valid(b):
+			(b as WildBestiary).prepare_for_teardown()       # freed with this node, as its child
+	visitors.clear()
 	world = null
 
 
@@ -273,6 +278,32 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	return true
 
 
+## The beasts of a den that has a body (BeastLairs): `bodies` [{species, pos, yaw, leads}] stand as a lair of their own, let go when
+## the den says so or nobody is near. Null where the country has no monsters or its ground is not in yet.
+func raise_home(id: int, species: String, lair: String, bodies: Array, c: Vector3) -> WildBestiary:
+	if not enabled() or bodies.is_empty() or not bool(world.call(&"is_walkable", c)):
+		return null
+	drop_home(id)
+	cleared.erase(id)
+	var res := _data().resolve_species(species)
+	if not bool(res.get("ok", false)) or not MonsterLook.has(DungeonBestiary.creature_of(species)):
+		return null
+	var b := WildBestiary.new()
+	b.species = species
+	b.lair = lair
+	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(res.get("size", "medium")), 15.0))
+	add_child(b)
+	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
+	lairs[id] = b
+	return b
+
+
+func drop_home(id: int) -> void:
+	if lairs.has(id):
+		_drop(id)
+		slain.erase(id)
+
+
 const CORPSE_GONE_S := 1.0e6
 
 
@@ -296,8 +327,7 @@ func _drop(id: int) -> void:
 func foes_at(p: Vector3, within := 34.0) -> WildBestiary:
 	var best: WildBestiary = null
 	var bd := within
-	for id: int in lairs:
-		var b := lairs[id] as WildBestiary
+	for b: WildBestiary in all():
 		var d := b.nearest_m(p)
 		if d < bd:
 			bd = d
@@ -306,7 +336,7 @@ func foes_at(p: Vector3, within := 34.0) -> WildBestiary:
 
 
 func all() -> Array:
-	return lairs.values()
+	return lairs.values() + visitors.values().filter(func(b: Variant) -> bool: return b != null and is_instance_valid(b))
 
 
 ## Draw calls in use now (telemetry).

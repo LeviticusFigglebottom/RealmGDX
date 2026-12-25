@@ -113,8 +113,8 @@ func _test_inputmap_and_rebinding() -> void:
 	for rec: Dictionary in ib.actions_ordered:
 		if InputMap.has_action(StringName(String(rec["id"]))):
 			registered_count += 1
-	ok(ib.action_count() == 131 and registered_count == 131,
-		"PlayerController/InputBinder registers all 131 canonical actions into InputMap",
+	ok(ib.action_count() == 133 and registered_count == 133,
+		"PlayerController/InputBinder registers all 133 canonical actions into InputMap",
 		"registered=%d/%d" % [registered_count, ib.action_count()])
 
 	# Lead input decision (2026-12-16): call_horse on H. Stage 3: the developer hints toggle is gone.
