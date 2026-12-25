@@ -452,7 +452,7 @@
           "id": "stop",
           "text": "It can't be done by dark. Leave it.",
           "hint": "The timber lies where it is, and the gap is open.",
-          "result": "{comer} nods, and goes on holding the end of the beam for a while.",
+          "result": "{comer} nods, and goes on carrying one side of the beam for a while.",
           "next": "b10"
         }
       ],
@@ -556,7 +556,7 @@
       "who": "watch",
       "hours": "night",
       "title": "The First Quiet One",
-      "body": "The north side of the town, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+      "body": "Where the gap was there's a wall, and it smells of the saw. {watch} is sitting with an ear against it. On the other side something goes along it, slowly, from post to post, and stops at each, like somebody trying doors. \"That's the third time round,\" says {watch}, very quietly. \"I keep wanting to tell them that it's no good.\"",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {
@@ -579,7 +579,7 @@
       "who": "watch",
       "hours": "night",
       "title": "The Third Night",
-      "body": "The north side of the town, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+      "body": "From here you can see both of them: a bit of light under a new roof, a long way back, and in front of you the gap, with nothing in it but {watch} and a fire. \"It's a nice roof,\" says {watch}. \"I went and looked at it, so as to know.\" On the far side of the fire there is a place where the dark is thicker than it should be, and now there are two. \"Good evening,\" says {watch} to them.",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {

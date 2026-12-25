@@ -11,7 +11,8 @@ extends SceneTree
 ##   OS07 0 SCRIPT ERROR
 ##   OS09 who is waited for after dark by a story may say so to the watch, where there is a curfew
 ##   OS08 a last meeting he let go by: its end is told to him once on a card, also after a save
-##   godot --headless --path game --script res://tests/pr/test_own_story.gd [-- --preset=frontier_colonies]   (exit = failures)
+##   godot --headless --path game --script res://tests/pr/test_own_story.gd [-- --preset=frontier_colonies] [--want=why,stand,bed,front,strike]   (exit = failures)
+##   --want=: another way through, by these choices where they are offered
 
 const U := preload("res://people/tests/t_util.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
@@ -39,7 +40,11 @@ func _go() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--preset="):
 			preset = a.trim_prefix("--preset=")
-	var row: Dictionary = OF[preset]
+	var row: Dictionary = (OF[preset] as Dictionary).duplicate(true)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--want="):
+			row["want"] = Array(a.trim_prefix("--want=").split(","))
+			row["avoid"] = (row["avoid"] as Array).filter(func(x: String) -> bool: return not (x in (row["want"] as Array)))
 	var line := String(row["line"])
 	u = U.new("own_story " + preset)
 	p = SP.new(self, "own_" + preset)

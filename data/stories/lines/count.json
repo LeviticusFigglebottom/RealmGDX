@@ -554,8 +554,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "timber_stack",
         "prompt": "Look at the woodpile",
@@ -617,8 +617,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "timber_stack",
         "prompt": "Look at the woodpile",
@@ -684,8 +684,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "old_spears",
         "prompt": "Look at the axes",
@@ -752,8 +752,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "pail",
         "prompt": "Look at the pail",
@@ -820,8 +820,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "stool",
         "prompt": "Look at the stool",
@@ -878,8 +878,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "rubble",
         "prompt": "Look at the place where the wood was",
@@ -950,8 +950,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "empty_frame",
         "prompt": "Look at the wood shavings",
@@ -1004,8 +1004,8 @@
       "mark": {
         "at": "granary",
         "off": [
-          -6.0,
-          3.0
+          -2.0,
+          2.0
         ],
         "prop": "empty_frame",
         "prompt": "Look at the wood shavings",

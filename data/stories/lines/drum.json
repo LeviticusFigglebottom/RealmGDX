@@ -535,10 +535,10 @@
         "They're very proud in {home} just now. We say good morning to them carefully."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "old_spears",
         "prompt": "Look at the spears",
@@ -607,10 +607,10 @@
         "The mill's gone over to the others, we hear. The bread's the same. I looked for the difference."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "stool",
         "prompt": "Look at the shoes",
@@ -665,10 +665,10 @@
         "We grind for {home} just now, and for the others. They come in on the same cart."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "sack",
         "prompt": "Look at the two sacks",
@@ -728,10 +728,10 @@
         "There was somebody went home from the middle of it, down at {home}. They tell it without the name. That's decent."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "stool",
         "prompt": "Look at the stool",
@@ -782,10 +782,10 @@
         "They've no mill, now, at {home}. Neither have the others. They're agreed upon that, at last."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "rubble",
         "prompt": "Look at the black stones",
@@ -845,10 +845,10 @@
         "Somebody in {home} gave their own name to a lord's man, and spelt it for him. We've been trying to think who we've got like that."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "tax_notice",
         "prompt": "Look at the paper",
@@ -908,10 +908,10 @@
         "There's a mill down there that nobody fights about. Something to do with a list. I'd like to have seen the lord's face."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "ledger_desk",
         "prompt": "Look at the list",
@@ -980,10 +980,10 @@
         "Something was said on the green at {home}, about some braid. Our lord's messenger goes about in a plain coat now."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "crate",
         "prompt": "Look at the box",
@@ -1048,10 +1048,10 @@
         "One name was wanted, and they got one. They're quiet about it in {home}. Don't ask whose."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "crate",
         "prompt": "Look at the coat",
@@ -1112,10 +1112,10 @@
         "They had a great victory down by you. The others had one too. We're thinking of having one."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "barrel",
         "prompt": "Look at the barrel",
@@ -1169,10 +1169,10 @@
         "It's the others who have the mill now. The flour still comes. It says something else on the sack."
       ],
       "mark": {
-        "at": "green",
+        "at": "stakes",
         "off": [
-          11.4,
-          7.2
+          3.5,
+          2.5
         ],
         "prop": "sack",
         "prompt": "Look at the sack",
