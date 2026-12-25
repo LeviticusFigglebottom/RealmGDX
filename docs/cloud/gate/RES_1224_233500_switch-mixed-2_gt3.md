@@ -1,5 +1,7 @@
-# Result 1224_233500_switch-mixed-2_gt3 (part, 19 to come, 02:10 UTC, by GT3)
+# Result 1224_233500_switch-mixed-2_gt3 (part, 1 to come, 02:14 UTC, by GT3)
 - branch: claude/pc-country-on @ 4d04747b0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: test_wayside_journey.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/cloud-t-switch 080afce9 (tests only, among them qa_play_lib.gd); the game itself is 4d04747b0.
 
@@ -7,7 +9,7 @@ Rows on 4d04747b0 begun after 00:43 UTC use T's mended test files of claude/clou
 
 **test_z_belorgard_fit: 8 of 9; one row, by a centimetre.** FIT1 "no two systems share one spot (< 1.0 m)": the weaver's loom (rehost:prop:weavers_loom) and the villains' board (villains:board) stand 0.99 m apart. The tree's own, not the switch's: the same two at the same 0.99 m were red before the switch in 1224_193459_cloud-n-next6 (GT5) and 1224_230524_dungeons-db-bodies6 (GT8); so not run again with REALM_REGION=0. Nothing a player would meet: both give their words, the nearer takes the key.
 
-**Shares:** GT8 and GT9 have the lower part (their files name it); GT3 keeps the upper part, and finishes test_wayside_journey and test_story_play_crown, which were running when they claimed. test_story_play_war and the rest of that part are theirs.
+**Shares:** GT4 (upper eighteen), GT8 and GT9 (lower part) have all the rest; their files name it. GT3 only finishes test_wayside_journey and test_story_play_crown, which were running when they claimed. test_story_play_war and the rest of that part are theirs.
 
 **test_story_anchor_reach: SA1 red, the test's own, no fault of the game and not the switch's** (GT8 has it with REALM_REGION=0 too). At (-43.5, 5.9), on the way to the bridge, the card of the bridge toll opens: "Hold there." Bridge-warden Edwin stands in your way ... Toll 4 coppers (probe_stuck.run2 prints what is open). The walker of qa_play_lib does not go on while a card is open and nobody answers it, so all eleven places after it count as not reached. The mend: `go` answers the toll (pay, or turn round) before it walks on, as it does the road's question.
 
