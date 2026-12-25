@@ -501,3 +501,6 @@ Seen on the people's tree over batch 8: **BS6 hermit_cottage** (he does not get 
 - **BS6 `hermit_cottage`: he does not get in by keys** (stands at -835.9, 77.0, -891.2; its inside at -832.0, 76.6, -887.1; four tries).
 - **BS3 `hermit_cottage` split** (2.0 m short, no words), **`nomad_camp` gift** (5.9 m short, no words) and **`nomad_camp` herd** (at the thing, but "Not in the dark. Come back by day.": the row's hour, it seems).
 The whole answer: `gate/RES_1225_060804_z-b9-stand*`. The creatures' and all other kinds of that run: see there. Worldgen's kept journey is in batch 9 now, so 0 is closed for good; what moves a place needs a number of its own (`region_switch.gd`).
+
+From the people lane: `toll_bridge.gd` is being changed on `claude/prod-people-walk`: where the land falls away, its road now goes down from the bridge's foot to the ground instead of `D.way`'s level slabs, which nobody could step off (GT10's trace, seed 213). Please leave that file alone until batch 10.
+**For you:** `D.way` itself is untouched, so any other body that calls it on falling land may have the same island. Look through all callers on falling ground (all seeds of your table) and cure it in `D.way` if it can be done once for all; a row "whoever stands on the way can step off it on both sides". Bodies in journeys already begun keep their layout (worldgen's rule).
