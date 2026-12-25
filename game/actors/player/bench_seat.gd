@@ -17,6 +17,7 @@ const WALK_S := 2.0               # no longer than this on the way, whatever sta
 const NEAR := 0.12
 const DOWN_S := 1.05
 const UP_S := 0.85
+const OVER_S := 0.45               # longer, over the bench
 const UP_STRUCK_S := 0.4
 const TAKEN := 0.8                # m in a tick that were not his: something else has set him down elsewhere
 const SEAT_VOX := 7.0             # the seat's height (SCALE.md), as the people's
@@ -40,6 +41,7 @@ var _from := Vector3.ZERO
 var _from_yaw := 0.0
 var _from_k := 0.0
 var _over := 0.0
+var _way := 0.0                   # how far over it he is, 0 .. 1
 var _put := Vector3.INF
 var _hit: Dictionary = {}
 var _let_go := false              # the key he came with is up: from now on a step is a step
@@ -95,8 +97,9 @@ func step(a: RigActor, dt: float) -> bool:
 	var u := clampf(_t / _long, 0.0, 1.0)
 	match phase:
 		DOWN:
-			k = lerpf(_from_k, 1.0, smoothstep(0.2, 1.0, u))
-			_hold(a, _from.lerp(at, smoothstep(0.0, 0.8, u)) + Vector3(0.0, _over * sin(PI * smoothstep(0.0, 0.8, u)), 0.0),
+			k = lerpf(_from_k, 1.0, smoothstep(0.2 + 0.25 * _over / OVER_M, 1.0, u))
+			_way = smoothstep(0.0, 0.85, u)
+			_hold(a, _from.lerp(at, _way) + Vector3(0.0, _over * sin(PI * _way), 0.0),
 				_turned(yaw, smoothstep(0.0, 0.75, u)), dt)
 			if u >= 1.0:
 				phase = SITS
@@ -106,6 +109,7 @@ func step(a: RigActor, dt: float) -> bool:
 		UP:
 			k = _from_k * (1.0 - smoothstep(0.0, 0.8, u))
 			var w := smoothstep(0.15, 1.0, u)
+			_way = w
 			_hold(a, _from.lerp(spot, w) + Vector3(0.0, _over * sin(PI * w), 0.0), _turned(a.face_yaw, w), dt)
 			if u >= 1.0:
 				k = 0.0
@@ -125,11 +129,11 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 	spot = free[0] if not free.is_empty() else came_from
 	phase = UP
 	_t = 0.0
-	_long = (UP_STRUCK_S if struck else UP_S) * maxf(0.35, k)
 	_from = a.global_position
 	_from_yaw = a.rotation.y
 	_from_k = k
 	_over = _lift(spot)
+	_long = (UP_STRUCK_S if struck else UP_S + OVER_S * _over / OVER_M) * maxf(0.35, k)
 	a.sitting = &""
 
 
@@ -148,7 +152,7 @@ func _walk(a: RigActor, dt: float) -> bool:
 	_from_k = 0.0
 	spot = _from
 	_over = _lift(_from)
-	_long = DOWN_S
+	_long = DOWN_S + OVER_S * _over / OVER_M
 	a.face_yaw = yaw
 	a.sitting = &"sit"
 	return true
@@ -212,11 +216,21 @@ func _spots(a: RigActor, toward: Vector3) -> Array[Vector3]:
 
 ## The pose on the way down and up: the trunk goes forward over the feet, as anybody's does; and the thighs lie on the seat.
 func lay(pose: Dictionary, rig: VoxelRig) -> void:
-	if k <= 0.0:
+	if k <= 0.0 and _over <= 0.0:
 		return
 	var hip := (rig.rest[&"hips"] as Vector3).y + (rig.rest[&"upper_leg_l"] as Vector3).y      # (the thigh hangs on the hips)
 	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
 	pose[&"hips_offset"] = ho.lerp(Vector3(0.0, ((SEAT_VOX + 0.6) * RigActor.S / maxf(rig.scale.y, 0.01) - hip) / maxf(rig.leg_k, 0.01), -2.0 * RigActor.S / maxf(rig.leg_k, 0.01)), k)
 	var lean := deg_to_rad(24.0) * sin(PI * k)
 	pose[&"torso"] = (pose.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(lean, 0.0, 0.0)
+	if _over > 0.0 and phase != SITS:      # one leg over the bench after the other
+		_leg_over(pose, &"_r", sin(PI * clampf(_way / 0.62, 0.0, 1.0)) * _over / OVER_M)
+		_leg_over(pose, &"_l", sin(PI * clampf((_way - 0.34) / 0.62, 0.0, 1.0)) * _over / OVER_M)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
+
+
+func _leg_over(pose: Dictionary, side: StringName, w: float) -> void:
+	for row: Array in [["upper_leg", -98.0], ["lower_leg", 104.0]]:
+		var b := StringName(String(row[0]) + String(side))
+		var v: Vector3 = pose.get(b, Vector3.ZERO)
+		pose[b] = Vector3(lerpf(v.x, deg_to_rad(float(row[1])), w), v.y, v.z)

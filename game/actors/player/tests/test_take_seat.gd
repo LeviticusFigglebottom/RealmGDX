@@ -10,6 +10,7 @@ extends SceneTree
 ##   TS7  set down elsewhere he sits there no more; beaten down he lies on the floor and not in the bench
 ##   TS8  what a save writes is a place he can stand
 ##   TS9  refused: down, and in the middle of a blow
+##   TS11 from behind he swings one leg over after the other: neither foot goes through the bench
 ##   TS10 planted: held by the ordinary step instead, he does not stay on the seat
 ##   godot --headless --path game --script res://actors/player/tests/test_take_seat.gd
 
@@ -17,6 +18,7 @@ const DT := 1.0 / 60.0
 const SEAT_H := 7.0 / 16.0
 const MOST_M := 0.05            # m his body goes in a tick (3 m/s)
 const MOST_EYE := 0.06
+const PLANK := 0.05             # m a knee, a shin or a foot may be in the bench on the way over it
 
 var _fails := 0
 var _n := 0
@@ -140,6 +142,23 @@ func _run() -> void:
 		await _wait(a, 1.4)
 		_ok("TS4", sat and _clear(a) and (what != "struck" or a.vitals.hp < hp), "%s: sat %s, stands at %s, hp %.0f of %.0f" % [what, sat, a.global_position - seat, a.vitals.hp, hp])
 		a.queue_free()
+	var over := _room(true)
+	var o := _man(over + Vector3(0, 0, -0.8))
+	await _wait(o, 0.3)
+	o.take_seat(over, 0.0)
+	var deep := 0.0
+	for up in 2:
+		for i in 150:
+			o.tick(DT)
+			for side: StringName in [&"foot_r", &"foot_l"]:
+				var p := (o.rig.bones[side] as Node3D).global_position - over
+				if o.on_seat() and p.z > -0.3 and p.z < 0.06:
+					deep = maxf(deep, SEAT_H - p.y)
+			await physics_frame
+		if up == 0:
+			o.leave_seat()
+	_ok("TS11", _clear(o) and deep < PLANK, "over the bench and back: a foot %.3f m under its top at most" % deep)
+	o.queue_free()
 	var held := _room(false)
 	var h := _man(held + Vector3(0, 0, 1.5))
 	await _wait(h, 0.2)
@@ -185,7 +204,10 @@ func _run() -> void:
 	f.queue_free()
 	var g := _room(false)
 	var k := await _seated(g, g + Vector3(0, 0, 1.4))
-	k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 900.0, dir = &"right", heavy = true, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99})
+	for i in 60:                               # (no single blow fells a player)
+		if not k.is_down():
+			k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 40.0, dir = &"right", heavy = true, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99 + i})
+		await _wait(k, 0.05)
 	await _wait(k, 1.6)
 	_ok("TS7", k.is_down() and k.bench == null and absf(k.global_position.y) < 0.08 and k.global_position.distance_to(g) > 0.4, "beaten down: %s, at %s" % [k.is_down(), k.global_position - g])
 	_ok("TS9", not k.take_seat(g, 0.0), "down he takes no seat")
