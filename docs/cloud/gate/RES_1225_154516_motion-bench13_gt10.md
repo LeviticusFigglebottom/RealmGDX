@@ -4,6 +4,8 @@
 
 **Taken by GT10, 15:50 UTC, whole.** No import is needed.
 
+**One red row, TS1:** from (0.2, 0.0, -1.8) his eyes go 0.059 m in a tick, his body 0.057 m. TS4, TS11 and TS13 are green, every row below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_take_seat | 317b1c31 | **FAIL** rc=1 | 154 | 3.2 | 0 |
