@@ -6,6 +6,7 @@ extends SceneTree
 ## the Worldline (F8, the release key).
 ##   godot --headless --path game --script res://scenes/valley/tests/test_m_deeds_live.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
@@ -83,7 +84,23 @@ func _talk(lv: LivingValley, key: String) -> String:
 	return line
 
 
+## Somebody may have come to him while the hours went by (a card, a talk): the back key leaves it, as a player would, since
+## F8 rightly does nothing under it.
+func _leave_what_is_open(lv: LivingValley) -> void:
+	for _i in 4:
+		if not (lv._is_any_modal_open() or lv.back_is_taken()):
+			return
+		print("  [INFO] open when F8 is wanted: encounter %s, site %s, orchestrator %s, talk %s" % [lv.is_road_encounter_open(),
+			lv.is_wilderness_site_open(), lv.hud_orchestrator != null and lv.hud_orchestrator.is_any_modal_open(), lv._exchange_open()])
+		var back := InputEventAction.new()
+		back.action = &"ui_cancel"
+		back.pressed = true
+		root.push_input(back)
+		await _settle(2)
+
+
 func _worldline_f8(lv: LivingValley) -> String:
+	await _leave_what_is_open(lv)
 	var ev := InputEventAction.new()
 	ev.action = &"open_worldline"
 	ev.pressed = true
@@ -125,6 +142,7 @@ func _run() -> void:
 	await _settle(2)
 	lv.action_context_interact()
 	await _settle(2)
+	LJ.dry_sky(lv)                    # this is of what a fire does, not of rain: the home land has weather of its own, and wet thatch goes out
 	u.check(_press(lv, "burn"), "E at the granary: the card offers to set the thatch alight")
 	await _settle(2)
 	var hist: Array = s.deed_history.filter(func(d): return String(d.deed) == "burn_granary")
@@ -165,7 +183,7 @@ func _run() -> void:
 	site = _home_site(lv)
 	u.check(cp2 > cp0 and famine_row and "FAMINE" in (site.get("badges", []) as Array),
 		"next day: grain still dear (%d cp), the Chronicle's famine flag and the map's famine badge are up" % cp2, site.get("badges", []))
-	var wl := _worldline_f8(lv)
+	var wl := await _worldline_f8(lv)
 	u.check(wl.contains("You put the granary to the torch") and wl.contains("from %d coppers to %d coppers" % [cp0, cp1]) and wl.contains("today it is %d copper" % cp2),
 		"WORLDLINE (F8): the arson with the price before, after and today", wl.left(600))
 	u.check(wl.contains("shortage opened") and wl.to_lower().contains("on the map"), "WORLDLINE (F8): the arson links to the shortage and the map's badges")
@@ -213,7 +231,7 @@ func _run() -> void:
 	u.check(line.contains("crag road clear") and line.begins_with("Since you"), "DIALOGUE: the watch captain, told by the player, says the road is clear", line)
 	book = _book(lv)
 	u.check(book.to_lower().contains("raiders"), "BOOK: the captain's death is in the annals")
-	wl = _worldline_f8(lv)
+	wl = await _worldline_f8(lv)
 	u.check(wl.contains("You slew the bandit captain") and wl.contains("crag road clear") and wl.contains("You brought grain to the hungry") and wl.contains("shortage in %s is lifted" % town),
 		"WORLDLINE (F8): all three deeds, each with its consequences", wl.left(900))
 	u.check(String(s.deeds.granary_voxels().state) == "scorched", "VOXELS: the granary keeps its state across two midnights")
