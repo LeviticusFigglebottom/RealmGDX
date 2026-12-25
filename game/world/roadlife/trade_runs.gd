@@ -1,8 +1,8 @@
 class_name TradeRuns
 extends RefCounted
 ## Cloud U (the lead, 25 December: "places that need each other"; docs/cloud/u/TRADE_ROADS.md): the carters who bring what one place of
-## this country makes to the one that lacks it. Pure: who serves whom follows from the places' niches (cloud W, TownNiches: goods, wares,
-## lacks) and where a cart is from the seed and the minute, so it is the same after a load and nothing is saved.
+## this country makes to the one that lacks it. Pure: who serves whom follows from the places' niches (cloud W, TownNiches: a record's
+## `makes`, `wares`, `lacks`) and where a cart is from the seed and the minute, so it is the same after a load and nothing is saved.
 ##
 ##   pairs(recs, home)          [{i, good, ware, back, from, to (settlement ids), from_name, to_name}], each maker and buyer once
 ##   on_the_road(...)           {id: its record on every road of its way (RoadRoutes.on_roads)} at minute T
@@ -35,25 +35,27 @@ static func good_word(good: String) -> String:
 
 ## What people call `good` where it is made: the place's own ware for the good it lives by, else the plain word.
 static func ware_of(rec: Dictionary, good: String) -> String:
-	var n: Dictionary = rec.get("niche", {}) if rec.get("niche") is Dictionary else {}
-	var goods: Array = n.get("goods", [])
-	var wares: Array = n.get("wares", [])
-	return String(wares[0]) if not goods.is_empty() and String(goods[0]) == good and not wares.is_empty() else good_word(good)
+	var goods: Array = rec.get("makes", [])
+	var wares: Array = rec.get("wares", [])
+	if goods.is_empty() or String(goods[0]) != good or wares.is_empty() or String(wares[0]) in (doc().get("not_a_load", []) as Array):
+		return good_word(good)
+	return String(wares[0])
 
 
-## `recs`: the settlement records of the country ({settlement_id, hamlet_id, name, pos, niche}); `home` {settlement_id, name, pos}: the
+## `recs`: the settlement records of the country ({settlement_id, name, pos, makes, wares, lacks}); `home` {settlement_id, name, pos}: the
 ## journey's home, which has no niche: it sells what `doc.home` says and sends to the nearest for what they live by.
 static func pairs(recs: Array, home: Dictionary) -> Array:
 	if planted == "none":
 		return []
 	var by := {}
 	for r: Dictionary in recs:
-		if int(r.get("settlement_id", 0)) != 0 and not (r.get("niche", {}) as Dictionary).is_empty():
-			by[String(r.get("hamlet_id", ""))] = r
+		if int(r.get("settlement_id", 0)) != 0 and not (r.get("makes", []) as Array).is_empty():
+			by[int(r["settlement_id"])] = r
 	var keys: Array = by.keys()
 	keys.sort()
 	var hd: Dictionary = doc().get("home", {})
 	var hgoods: Array = hd.get("goods", [])
+	var hwares: Array = hd.get("wares", hgoods)
 	var out: Array = []
 	var add := func(maker: Dictionary, buyer: Dictionary, good: String, ware: String) -> void:
 		for p: Dictionary in out:
@@ -61,27 +63,29 @@ static func pairs(recs: Array, home: Dictionary) -> Array:
 				return                               # one carter for a pair: he takes what is needed most
 		out.append({"good": good, "ware": ware, "from": int(maker["settlement_id"]), "to": int(buyer["settlement_id"]),
 			"from_name": String(maker["name"]), "to_name": String(buyer["name"]), "back": "", "back_good": ""})
-	for k: String in keys:
+	for k: int in keys:
 		var r: Dictionary = by[k]
 		if planted == "anywhere":
-			add.call(r, by[keys[(keys.find(k) + 1) % keys.size()]], String((r["niche"]["goods"] as Array)[0]), ware_of(r, String((r["niche"]["goods"] as Array)[0])))
+			var g0 := String((r["makes"] as Array)[0])
+			add.call(r, by[keys[(keys.find(k) + 1) % keys.size()]], g0, ware_of(r, g0))
 			continue
-		for l: Dictionary in (r["niche"] as Dictionary).get("lacks", []):
+		for l: Dictionary in r.get("lacks", []):
 			var good := String(l["good"])
-			if by.has(String(l.get("from", ""))) and String(l["from"]) != k:
-				add.call(by[String(l["from"])], r, good, ware_of(by[String(l["from"])], good))
+			var from := int(l.get("from", 0))
+			if by.has(from) and from != k:
+				add.call(by[from], r, good, ware_of(by[from], good))
 			elif not home.is_empty() and good in hgoods:
-				add.call(home, r, good, String((hd.get("wares", [good]) as Array)[mini(hgoods.find(good), (hd.get("wares", [good]) as Array).size() - 1)]))
+				add.call(home, r, good, String(hwares[mini(hgoods.find(good), hwares.size() - 1)]))
 	if not home.is_empty() and planted != "anywhere":
 		var near := keys.duplicate()
-		near.sort_custom(func(a: String, b: String) -> bool:
+		near.sort_custom(func(a: int, b: int) -> bool:
 			var da := (by[a]["pos"] as Vector2).distance_to(home["pos"])
 			var db := (by[b]["pos"] as Vector2).distance_to(home["pos"])
 			return da < db or (da == db and a < b))
 		var got: Array = hgoods.duplicate()
-		for k: String in near:
-			var g := String(((by[k]["niche"] as Dictionary).get("goods", [""]) as Array)[0])
-			if g != "" and not g in got and got.size() < hgoods.size() + int(hd.get("wants", 2)):
+		for k: int in near:
+			var g := String((by[k]["makes"] as Array)[0])
+			if not g in got and got.size() < hgoods.size() + int(hd.get("wants", 2)):
 				got.append(g)
 				add.call(by[k], home, g, ware_of(by[k], g))
 	# A cart does not go home empty where the one it came from lacks what the other makes. That pair then needs no carter of its own.

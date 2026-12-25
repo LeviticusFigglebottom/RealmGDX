@@ -2,7 +2,7 @@
 
 The lead's order of 25 December: a village makes one thing and lacks another; on the roads this must be seen and told.
 
-**Who brings what.** `TradeRuns.pairs` (`game/world/roadlife/trade_runs.gd`, pure) reads each place's niche (cloud W, `rec["niche"]`: `goods`, `wares`, `lacks`).
+**Who brings what.** `TradeRuns.pairs` (`game/world/roadlife/trade_runs.gd`, pure) reads each place's niche (cloud W, on the settlement's record: `makes`, `wares`, `lacks`).
 Every maker and the buyer who sends to it have one carter of their own. He goes out in the morning, arrives, and goes home the next day, with what the other place makes
 if his own lacks it, else empty. The journey's home has no niche: it sells flour and sends for what its two nearest neighbours live by (`home` in the data).
 A place without a niche record has no carters, so nothing changes in a country that knows none.

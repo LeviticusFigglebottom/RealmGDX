@@ -571,7 +571,7 @@ func trades() -> Dictionary:
 ## The road's everyday carter between two places of this country has the one's goods on his mules, and he says so where the other lacks them.
 func _load_carter(p: Dictionary) -> void:
 	var a: Dictionary = _places_by_name.get(String(p.get("from", "")), {})
-	var goods: Array = (a.get("niche", {}) as Dictionary).get("goods", []) if a.get("niche") is Dictionary else []
+	var goods: Array = a.get("makes", [])
 	if goods.is_empty():
 		return
 	p["load"] = TradeRuns.ware_of(a, String(goods[0]))

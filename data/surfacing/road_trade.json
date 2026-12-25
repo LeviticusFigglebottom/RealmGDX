@@ -1,6 +1,6 @@
 {
   "format": "road-trade/1",
-  "doc": "Cloud U (docs/cloud/u/TRADE_ROADS.md): places that need each other, on the road. One carter serves each pair of places of this country of which one makes what the other lacks (TownNiches: goods, wares, lacks): out with the load, home with what the other makes or empty. TradeRuns reads it. home: what the journey's home sells and sends for (it has no niche of its own). held: why no cart sets out, by the town's trouble (TownLife.crises_at) and the river. Words: {ware} the load, {from} where it is made, {to} who lacks it, {place} the town of the matter, {name} the carter.",
+  "doc": "Cloud U (docs/cloud/u/TRADE_ROADS.md): places that need each other, on the road. One carter serves each pair of places of this country of which one makes what the other lacks (TownNiches: a record's makes, wares, lacks): out with the load, home with what the other makes or empty. TradeRuns reads it. home: what the journey's home sells and sends for (it has no niche of its own). held: why no cart sets out, by the town's trouble (TownLife.crises_at) and the river. Words: {ware} the load, {from} where it is made, {to} who lacks it, {place} the town of the matter, {name} the carter.",
   "home": {"goods": ["grain"], "wares": ["flour"], "wants": 2},
   "from_h": 7,
   "jitter_min": 90,
@@ -8,6 +8,7 @@
   "rest_days": 0,
   "most_pairs": 12,
   "stock": 3,
+  "not_a_load": ["everything", "what the carters leave"],
   "goods": {"grain": "grain", "meat_fish": "salt meat", "timber": "timber", "stone": "stone", "iron": "iron", "tools_weapons": "tools", "cloth": "cloth", "luxury": "fine wares"},
   "party": {"words": "carter", "people": [1, 2], "animals": {"species": "mule", "outfit": "pack_load", "count": [2, 3]}, "speed_mps": 1.0, "role": "merchant", "teller": "traveller", "trades": true},
   "stops": {"maker": ["siege", "plague", "famine", "unrest", "fire"], "buyer": ["siege", "plague"]},
