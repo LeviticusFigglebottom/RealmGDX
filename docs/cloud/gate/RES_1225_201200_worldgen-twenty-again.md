@@ -1,6 +1,6 @@
-# Result 1225_201200_worldgen-twenty-again (part, 4 to come, by GT6)
+# Result 1225_201200_worldgen-twenty-again (part, 3 to come, by GT6)
 - branch: claude/cloud-z-batch10 @ 9a202aef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 20:14 UTC, before all else, by the lead's word in the INBOX ("twenty once more"): begun and saved on OLD = 9a202aef1b (the owner's build of this afternoon), read by OLD and by NEW = 2671836802.** Four strands of five, as before; of your country_by_setting.gd only the loop's bounds come from outside, no other line is changed. The proof of the number stands below: each row "journey" has to end in 2.
 
@@ -16,5 +16,26 @@ The others follow.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| again_0_4 | 9a202aef | pass | 567 | 3.5 | 0 |
 
-
+again_0_4 @ 9a202aef, lines asked for:
+```
+== OLD 9a202aef, journeys 0 to 4
+WAY 0 ["old_empire", 104729, "", 2] things 321 54196 ms
+WAY 1 ["dark_age", 110880, "deepwood", 2] things 467 60815 ms
+WAY 2 ["free_cities", 117031, "highland_moor", 2] things 633 47243 ms
+WAY 3 ["frontier_colonies", 123182, "steppe", 2] things 452 40499 ms
+WAY 4 ["shattered_provinces", 129333, "taiga", 2] things 417 30687 ms
+rc 0
+== NEW 26718368
+WAY 0 ["old_empire", 104729, "", 2] things 321 50357 ms
+WAY 1 ["dark_age", 110880, "deepwood", 2] things 467 47642 ms
+WAY 2 ["free_cities", 117031, "highland_moor", 2] things 633 43603 ms
+WAY 3 ["frontier_colonies", 123182, "steppe", 2] things 452 33450 ms
+WAY 4 ["shattered_provinces", 129333, "taiga", 2] things 417 45549 ms
+rc 0
+== compare
+5 countries {'bridge': 6, 'dungeon': 76, 'ground': 412, 'hamlet': 21, 'house': 634, 'journey': 5, 'nest': 16, 'place': 175, 'river': 5, 'road': 205, 'site': 521, 'wayside': 214}
+differ: {}
+compare rc 0
+```
