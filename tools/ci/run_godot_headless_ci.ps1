@@ -683,6 +683,7 @@ $godotSuites = @(
     # Cloud X roles (docs/cloud/x/roles.md), the country on: the law by role in a village and a town; a house bought in each.
     @{ Name = "test_life_law_country"; Script = "res://tests/life/test_life_law_country.gd" },
     @{ Name = "test_life_home_country"; Script = "res://tests/life/test_life_home_country.gd" },
+    @{ Name = "test_town_voices_live"; Script = "res://tests/life/test_town_voices_live.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
@@ -1227,6 +1228,7 @@ $godotSuites = @(
     @{ Name = "test_settlement_people"; Script = "res://world/settlement/tests/test_settlement_people.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
     @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
+    @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
