@@ -251,7 +251,13 @@ func warm_and_dry(player_slot: int) -> bool:
 	return true
 
 
-## Cloud WE: hours out in the snow: he comes in at least so cold (0..100), never down from it.
+## Cloud WE: hours out in the rain, or dry under a roof, leave him so wet (0..100).
+func soak(player_slot: int, wet: float) -> void:
+	if is_valid_slot(player_slot):
+		ensure_slot(player_slot)["wetness"] = clampf(wet, 0.0, 100.0)
+
+
+## ... and in the snow or the wind: he comes in at least so cold (0..100), never down from it.
 func chill(player_slot: int, cold: float) -> void:
 	if is_valid_slot(player_slot):
 		var st := ensure_slot(player_slot)

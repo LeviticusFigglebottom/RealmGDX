@@ -16,8 +16,9 @@ extends SceneTree
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 const DAYS := {
-	"plain": {}, "rest": {"rest": true}, "market": {"market": true}, "feast": {"feast": true}, "winter": {"season": 3}, "rain": {}, "storm": {}}
-const SKY := {"rain": &"wet", "storm": &"hard"}
+	"plain": {}, "rest": {"rest": true}, "market": {"market": true}, "feast": {"feast": true}, "winter": {"season": 3}, "rain": {}, "snow": {}, "storm": {}}
+const SKY := {"rain": &"pour", "snow": &"wet",      # as WeWeatherLife.asks says them
+	 "storm": &"hard"}
 const FROM := 5
 const UNTIL := 18
 
@@ -137,7 +138,7 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 				if x["phase"] == "at" and String((sc.agent(x["key"]).spots[x["entry"]] as Dictionary)["anchor"]) == "centre" and not x["kind"] in ["mourn", "rite"]:
 					bad[1].append("%s, %s day %d:40: %s (%s) stands on the bare middle" % [who, day, h, x["name"], x["kind"]])
 			var land := rows.filter(func(x: Dictionary) -> bool: return x["phase"] == "at" and x["kind"] in ["field", "meal"]).size()
-			if day in ["plain", "market", "rain"] and h >= 9 and h < 17 and not fields.is_empty() and land == 0:
+			if day in ["plain", "market", "rain", "snow"] and h >= 9 and h < 17 and not fields.is_empty() and land == 0:
 				bad[3].append("%s, %s day %d:40" % [who, day, h])
 			if day == "rest" and h >= 7 and h < 17 and land > 0:
 				bad[4].append("%s: %d in the fields at %d:40" % [who, land, h])

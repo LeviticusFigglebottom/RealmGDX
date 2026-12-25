@@ -350,4 +350,4 @@ static func stays_out(kind: String, asks: StringName, r: Dictionary, ctx: Dictio
 		return false
 	if kind == "beasts" or kind == "abroad":      # (on the road there is no roof)
 		return true
-	return asks == &"wet" and kind in ["field", "meal", "work"] and _eats_out(ctx, String(r["id"]), float((ctx["land"] as Dictionary).get(String(r["id"]), 2.0)), float(_r("field")["wet_p"]))
+	return (asks == &"wet" or asks == &"pour") and kind in ["field", "meal", "work"] and _eats_out(ctx, String(r["id"]), float((ctx["land"] as Dictionary).get(String(r["id"]), 2.0)), float(_r("field")["wet_p"]))
