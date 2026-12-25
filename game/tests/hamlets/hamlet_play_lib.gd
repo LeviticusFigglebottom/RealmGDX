@@ -25,8 +25,11 @@ func _lay_roads() -> void:
 	var d: RegionDesign = v.world.region.design
 	var ends: Array = []
 	var n := 0
-	for id: String in d.road_splines:
-		var poly: PackedVector2Array = d.road_splines[id]
+	var ways: Array = d.road_splines.values()
+	for rec: Dictionary in recs():               # and the streets of the villages
+		for st: Dictionary in rec["streets"]:
+			ways.append(st["points"])
+	for poly: PackedVector2Array in ways:
 		for i in poly.size():
 			roads.add_point(n, poly[i])
 			if i > 0:
@@ -151,12 +154,27 @@ func talk_with(aid: String) -> bool:
 	return false
 
 
-## Waits by the wait key until it is day enough to meet people.
+## Waits by the wait key until it is day enough to meet people: of the waits offered the longest that lands in the span, else on to
+## the morning, else an hour.
 func to_daytime(from := 8.5, until := 16.5) -> void:
-	for _i in 12:
+	for _i in 20:
 		var h := WildEncounters.hour_of(v)
 		if h >= from and h < until:
 			return
 		await close_all()
-		if await wait_key() == "":
+		var now := chron()
+		var best := "wait_hour"
+		var most := 0
+		for o: Dictionary in ValleyRest.wait_options(now):
+			var there := float(posmod(now + int(o["minutes"]), 1440)) / 60.0
+			if (there >= from and there < until and int(o["minutes"]) > most) or (h >= until and String(o["id"]) == "wait_dawn"):
+				best = String(o["id"])
+				most = int(o["minutes"]) if best != "wait_dawn" else 9999
+		await key(KEY_N)
+		await frames(8)
+		var chose := await _press_rest([best, "wait_hour", "wait_dawn"])
+		await LJ.through_night(tree, v)
+		await idle(2.0)
+		if chose == "":
+			await close_all()
 			await idle(3.0)
