@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Branch | **`claude/cloud-fc-hamlets10` 02c5f17b1c** = batch 10 e116c71274 + N's quarters a29a9835fe + mine. No C++, no baked data; `--import`. **READY for Z.** And `claude/cloud-fc-residents` 2b784c59c2, READY, on batch 9 |
+| Branch | **`claude/cloud-fc-hamlets10` 02c5f17b1c** = batch 10 e116c71274 + N's quarters a29a9835fe + mine. No C++, no baked data; `--import`. **Taken back at 16:57 UTC: HO4b red by my work, cured, the suites run on a new sha.** And `claude/cloud-fc-residents` 2b784c59c2, READY, on batch 9 |
 | **The day of the hamlets** | built, `docs/cloud/fc/HAMLET_DAY.md`; headless only, nobody has seen it on a card |
 | **Quarters (TOWNS_PLAN)** | not begun: the people can go by quarter once the settlement's record names them (asked of WORLDGEN, INBOX_WORLDGEN) |
 | Before | `claude/cloud-fc-hours` **5d02a06c5d** = batch 9 e6a20152c9 + N's `cloud-n-keepers` cc4cfb92e + mine. No C++, no baked data. **READY for Z.** It merges into batch 9 6b9bfaaad4 without a clash (tried, not run there); `--import` for new scripts |
