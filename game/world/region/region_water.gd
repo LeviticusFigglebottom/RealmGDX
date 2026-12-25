@@ -33,6 +33,24 @@ static func level(d: RegionDesign, x: float, z: float, w: float) -> float:
 	return d.river_fall(x, z, w) if w > -999.0 and is_instance_valid(d) else w
 
 
+## `level` as the sheet has it at a point within its half metre: between the cell's corners, over the two triangles WaterSurface.mesh lays
+## there. Where the stream bends sharply over a riffle that is a hand off the level asked for at the point itself.
+static func drawn(d: RegionDesign, x: float, z: float, w: float) -> float:
+	if w < -999.0 or not is_instance_valid(d):
+		return w
+	var x0 := floorf(x * 2.0) * 0.5
+	var z0 := floorf(z * 2.0) * 0.5
+	var u := (x - x0) * 2.0
+	var v := (z - z0) * 2.0
+	var a := d.river_fall(x0, z0, w)
+	var c := d.river_fall(x0 + 0.5, z0 + 0.5, w)
+	if u > v:
+		var b := d.river_fall(x0 + 0.5, z0, w)
+		return a + (b - a) * u + (c - b) * v
+	var e := d.river_fall(x0, z0 + 0.5, w)
+	return a + (c - e) * u + (e - a) * v
+
+
 ## Water top (m) of lattice cell (li, lj) of the page (terrain cells 2li..2li+1), or DRY.
 static func top(f: RegionPageField, li: int, lj: int) -> float:
 	var x := (float(li) + 0.5) * 0.5 + f.x0

@@ -589,7 +589,7 @@ func bend_nodes_gd() -> PackedFloat32Array:
 				hgt += (_node_hash(wx + (a2 - 2) * BL, wz + (b - 2) * BL) - 0.5) * 2.0 * ROCK_ROUGH * float(rock) / float(m)
 			out[b * BN + a2] = hgt
 	var nodes := out.duplicate()
-	out.resize(BN * BN + BC * BC)
+	out.resize(BN * BN + 2 * BC * BC)
 	var rw := BC + 2
 	var raw := PackedInt32Array()
 	raw.resize(rw * rw)
@@ -602,7 +602,9 @@ func bend_nodes_gd() -> PackedFloat32Array:
 			var near := 0
 			for o: int in [-rw - 1, -rw, -rw + 1, -1, 1, rw - 1, rw, rw + 1]:
 				near += int(raw[q + o] == 1)
-			out[BN * BN + b4 * BC + a4] = 1.0 if raw[q] == 2 or (raw[q] == 1 and near >= CRAG_KIN) else 0.0
+			var stands := raw[q] == 2 or (raw[q] == 1 and near >= CRAG_KIN)
+			out[BN * BN + b4 * BC + a4] = 1.0 if stands else 0.0
+			out[BN * BN + BC * BC + b4 * BC + a4] = 1.0 if not stands and near >= 2 else 0.0      # at a crag's rim (hang_at)
 	return out
 
 
@@ -617,6 +619,25 @@ func bend_at(cx: float, cz: float) -> float:
 	if fz == 0.0:
 		return lo
 	return lerpf(lo, bends[k + BN] if fx == 0.0 else lerpf(bends[k + BN], bends[k + BN + 1], fx), fz)
+
+
+## At a crag's rim the bend hangs down over the wall like a cloth cut in teeth, for its nodes are the mean of what lies above and
+## below. Where it falls steeper than HANG there it is DRAWN as the crag itself, in blocks of half a metre that follow it; what one
+## walks on stays the bend. The height (units) the mesh gives such a cell of the bend, or NO_HANG.
+const HANG := 1.7
+const NO_HANG := -(1 << 30)
+func hang_at(ci: int, cj: int) -> int:
+	if bends[BN * BN + BC * BC + (int(floor(float(cj) / float(BL))) + 1) * BC + int(floor(float(ci) / float(BL))) + 1] == 0.0:
+		return NO_HANG
+	var i := ci & ~1
+	var j := cj & ~1
+	var h00 := bend_at(i, j)
+	var h10 := bend_at(i + 2, j)
+	var h01 := bend_at(i, j + 2)
+	var h11 := bend_at(i + 2, j + 2)
+	var gx := (h10 + h11 - h00 - h01) * 0.25
+	var gz := (h01 + h11 - h00 - h10) * 0.25
+	return int(floor((h00 + h10 + h01 + h11) * 0.25 + 0.5)) if gx * gx + gz * gz > HANG * HANG else NO_HANG
 
 
 ## Whether cell (ci, cj) lies on the bend.
@@ -1593,6 +1614,15 @@ func _spray_reach(x: float, z: float, s: int) -> float:
 	return 1.5 + 11.0 * ValleyLandscapeBuilder._vnoise(x * 0.17 + 4.0, z * 0.17 - 1.0, s + 83) + 5.0 * ValleyLandscapeBuilder._vnoise(x * 0.61 - 2.0, z * 0.61 + 5.0, s + 89)
 
 
+## Where the shore's sand lies: in bays and tongues, a metre wide in one place and three in another (RegionPageField._page_material).
+func _sandy(x: float, z: float, h: float, river: float, s: int) -> bool:
+	if river >= 4.0 or h >= water_level + 1.3:
+		return false
+	var fr := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
+	var ff := ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5
+	return river < 1.0 + 2.6 * fr + 0.7 * ff and h < water_level + 0.2 + 0.9 * fr + 0.3 * ff
+
+
 func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
 	# Shade: soft 5-9 m fields drifting over ~30 m, with cell-stepped edges (never a per-patch checkerboard).
 	var pi := ci >> 3
@@ -1604,6 +1634,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 	var mat := Mat.MEADOW
 	var vr := sqrt(x * x + z * z)
 	var wet := river > 0.5 and h < water_level + 0.1
+	var by_shore := river < 2.5 and h < water_level + 0.6
 	if _in_falls(x, z) and h > water_level - 0.3 and river < _spray_reach(x, z, s) and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 4.0:
 		# Spray-soaked rock round the falls: dark, with moss in broad patches away from the water.
 		mat = Mat.WET
@@ -1625,8 +1656,10 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 				shade = 0
 				if absf(lat - hw * 0.36) < 0.13:
 					shade = 1                                 # wheel lines
-				elif road > -1.0 and edge > 0.56:
+				elif land_rev < SPRAY_REV and road > -1.0 and edge > 0.56:
 					shade = 2                                 # moss creeping in from the kerb
+				elif land_rev >= SPRAY_REV and edge > 0.5 and road > -0.3 - 3.6 * (edge - 0.5) - 0.9 * (ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5):
+					shade = 2                                 # as far as it is damp, not to a line a metre in
 		elif kind == 1:
 			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
 			var fray := ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911)
@@ -1661,14 +1694,14 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 		else:
 			mat = Mat.COBBLE if az > ax else Mat.COBBLE_Z
 			shade = 2 if (sw < 0.2 and blob > 0.6) else 0
-	elif wet or (river < 2.5 and h < water_level + 0.6):
+	elif wet or (by_shore if land_rev < SPRAY_REV else (by_shore or slope <= 0.42) and _sandy(x, z, h, river, s)):
 		mat = Mat.SAND if (h > water_level + 0.3 or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
 	elif slope > 0.42 and (river > 12.0 or slope > 1.25 or _in_falls(x, z)) and slope + (ValleyLandscapeBuilder._vnoise(x * 0.21 + 2.0, z * 0.21 - 6.0, s + 9) - 0.5) * 0.7 + (ValleyLandscapeBuilder._vnoise(x * 1.1 + z * 0.8, z * 1.1 - x * 0.8, s + 10) - 0.5) * 0.30 > 0.72:
 		# Rock comes through where it is steep, in ribs with ragged edges, moss in what they leave between them and loose stone at
 		# their rim. (It lay in squares of four metres, rock and moss by turns, a quilt on every bank.)
 		var rib := ValleyLandscapeBuilder._vnoise(x * 0.17 - 8.0, z * 0.17 + 3.0, s + 11) * 0.7 + ValleyLandscapeBuilder._vnoise(x * 0.8 + z * 0.6, z * 0.8 - x * 0.6, s + 12) * 0.3
-		mat = Mat.ROCK if slope > 1.1 or rib > 0.43 else (Mat.SCREE if rib > 0.38 else Mat.MOSS)
+		mat = Mat.ROCK if (slope > 1.1 or rib > 0.43) and not by_shore else (Mat.SCREE if rib > 0.38 else Mat.MOSS)
 	elif river > 0.5 and road < (0.9 if land_rev < SPRAY_REV else 0.3 + 1.1 * ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61) + 0.5 * (ValleyLandscapeBuilder._vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5)):      # (it ran along the road in a ruled band)
 		mat = Mat.VERGE
 	else:
@@ -1692,8 +1725,8 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 			var blotch := ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517)
 			if forest > 0.3 + blotch * 0.45:
 				mat = Mat.FOREST
-			elif slope > 0.4:
-				mat = Mat.DRY
+			elif slope > 0.4 and (land_rev < SPRAY_REV or river > 18.0 or slope + (blotch - 0.5) * 1.6 + (drift - 0.5) * 0.8 > 1.0):
+				mat = Mat.DRY                                 # by the water a slope is as green as its foot, with dry places in it
 			elif drift > 0.62:
 				mat = Mat.LUSH
 			elif drift < 0.3:
