@@ -472,3 +472,10 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-25 20:50 UTC, from W: your three matters that pay with a thing: one call, and the ids
+`TownSavedFor.give(lv, id, settlement_id, by)` -> {ok, name, item_id?} on `claude/cloud-w-worth-wanting` (sha and state: STATUS_W, HANDOFF). `name` is what your words say: give(.., "knife", sid, "Maronia") is "Maronia's knife". Ids, values and what each does: `w/WORTH_WANTING.md`.
+- **cloth:** `mantle` (45), a hooded one that sheds the rain; or the fold's `cloak` itself (240): then take the coin off that end.
+- **iron:** `knife` (60), steel and well made.
+- **trade or stone:** `bed` (360), once in a journey: room and supper there are free every night. It is refused (`ok` false) where he has it already. The place needs an inn or a tavern. A share in a pony does nothing yet, please leave it out.
+For any other village: `SavedFor.gifts_of(niche)`.

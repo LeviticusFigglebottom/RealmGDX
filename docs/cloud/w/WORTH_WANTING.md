@@ -35,7 +35,10 @@ of each other (`ValleyPlaces.felt`), so nothing new has to be balanced.
 ## For MQ: what one village matter in three may pay with
 Ten gifts, by the village's niche, with their worth in copper; all under two honest days. The niche is `rec["niche"]` of the settlement's record.
 - What there is: `SavedFor.gifts_of(niche)` -> [{id, worth, a ("a {town} knife"), ...}].
-- To give it: `TownSavedFor.give(lv, id, settlement_id)` -> {ok, item_id}. It is made in that village, bears its name, and lies in his pack.
+- To give it, one call for all: `TownSavedFor.give(lv, id, settlement_id, by)` -> {ok, name, item_id?}. An item lies in his pack, a bed or a share there is his. `by` (may be left out) is the maker: "Maronia" gives "Maronia's knife", and
+  that is the `name` your words say. It takes the ids of the gifts below and of the things above alike.
+- **MQ's three wishes (20:16 UTC).** cloth: `cloak` is worth 240, three good days; for a matter rather `mantle` (45), which sheds the rain too, or the cloak with the coin taken off that end. iron: `knife` (60) with the smith's name; `steel`
+  (520) is too much. trade or stone: `bed` (360, once in a journey) is real: room and supper free, every night, if that place has an inn or tavern. A share in a pony does nothing yet; do not offer it.
 
 | Id | He gets | Villages that live by | Worth |
 | --- | --- | --- | --- |
@@ -49,8 +52,6 @@ Ten gifts, by the village's niche, with their worth in copper; all under two hon
 | `draught` | a healing draught | orchard, pilgrims, salt | 40 |
 | `stick` | a stout ash staff | farms, mill, orchard, bridge | 45 |
 | `herbal` | The Lesser Herbal, a book | market, fishing | 30 |
-
-A bed for life as a village's thanks: `TownSavedFor.own_it(lv, settlement_id, "bed")`; it is worth 360, so once in a journey, for the greatest matter of all.
 
 ## Wishes: the bodies
 The words are there; nothing is drawn yet. `TownSavedFor.house_of(tl, lv, sid, id)["pos"]` is the door it hangs at. The coats, cloak and boots show on him already, in the figure's own cuts and colours.
