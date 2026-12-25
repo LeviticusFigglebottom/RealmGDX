@@ -42,7 +42,8 @@ Then: guild, court, theatre, changer each done by keys in the city; save in the 
 | 4 the city's state | in: hunger's line (stand in it, buy for all, push in front), curfew, siege, feast, crier (new crown, war, peace, a town taken; hear it, ask why), a house on fire (carry water). Plague is WE's |
 | 5 quarters | in: 15 per cent dearer in the fine quarter, 8 cheaper in the poor, 5 outside; a line of manners each. A thing that is one of the market's goods never sells under the stalls, so nothing is earned by carrying it across the street |
 | guild, court, changer, theatre | there (CT); one thing done in each by keys in Fenarfell |
-**Not done:** the watch does not stop him under a curfew; where a quest points at a townsman by the hour it still uses the plain day (`SettlementPlaces.where`); a horse market; carts of the villagers.
+**Also in:** the watch under a curfew tells him once and takes a fine an hour later.
+**Not done:** whom a quest points at by the hour still goes by the plain day (`SettlementPlaces.where`); a horse market; carts of the villagers.
 
 ## 4. How it stays cheap
 - A resident's day is still a pure function of clock, day and state. A change of day costs nothing at midnight: each is asked again when the round comes to him (16 a frame, as now).
