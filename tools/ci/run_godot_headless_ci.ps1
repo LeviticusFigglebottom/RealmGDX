@@ -1237,6 +1237,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_save_long_war"; Script = "res://tests/saves/test_save_long_war.gd" },
         @{ Name = "test_pages_after_load"; Script = "res://tests/saves/test_pages_after_load.gd" },
         @{ Name = "test_home_land"; Script = "res://tests/saves/test_home_land.gd" },
+        @{ Name = "test_country_rim"; Script = "res://tests/saves/test_country_rim.gd" },
         @{ Name = "test_region_switch"; Script = "res://tests/saves/test_region_switch.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_valley_save_behind_play"; Script = "res://scenes/valley/tests/test_valley_save_behind_play.gd" },
