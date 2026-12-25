@@ -154,7 +154,7 @@ static func _give_lantern(ctx: Dictionary, rec: Dictionary, residents: Array) ->
 		var r: Dictionary = residents[ri]
 		if String(r.get("age_band", "")) == "adult" and String(r.get("work", "")) == "" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") \
 				and not (ctx["sellers"] as Dictionary).has(String(r["id"])) and not String(r["id"]) in (ctx["regulars"] as Array) and not (ctx["water"] as Dictionary).has(String(r["id"])):
-			var u := _f(ctx, ri, 14)
+			var u := _f(ctx, ri, 21)
 			if u < best:
 				best = u
 				ctx["lantern"] = String(r["id"])
@@ -256,9 +256,9 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ta := _r("evening")
 	if band != "child" and not keeper:
 		var u := _f(ctx, ri, 8)
-		var lot := int(st.get("lot", 0))                     # not the same people every night, but for the regulars (CityDay._tonight)
-		if lot != 0:
-			var u2 := RealmRng.draw_f01(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 15, lot)
+		var nth := int(st.get("lot", 0))                     # not the same people every night, but for the regulars (CityDay._tonight)
+		if nth != 0:
+			var u2 := RealmRng.draw_f01(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + 22, nth)
 			if u < float(ta["p"]) and u2 >= float(ta["wont_p"]):
 				u = 1.0
 			elif u >= float(ta["p"]) and u2 < float(ta["other_p"]):
