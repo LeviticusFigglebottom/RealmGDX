@@ -3,7 +3,7 @@ extends SceneTree
 ##   Godot --path game --fixed-fps 60 --script res://tools/motion/bench_film.gd -- out=<dir> [eyes=own,tp,side] [seat=table_1]
 ## Writes bench_<eye>_<n>.jpg, a picture every third tick.
 
-const S := 5.6
+const S := 7.2
 var _lv: Variant
 var _a: RigActor
 var _pc: PlayerController
@@ -77,9 +77,9 @@ func _film(eye: String, at: Vector3, yaw: float) -> void:
 	var cam: Camera3D = null
 	if eye == "side":
 		cam = Camera3D.new()
-		cam.fov = 60.0
+		cam.fov = 50.0
 		root.add_child(cam)
-		cam.look_at_from_position(at + fwd * 0.5 + fwd.cross(Vector3.UP) * 2.2 + Vector3(0, 1.3, 0), at + Vector3(0, 0.7, 0) - fwd * 0.3)
+		cam.look_at_from_position(at + fwd * 0.5 + fwd.cross(Vector3.UP) * 2.3 + Vector3(0, 1.0, 0), at + Vector3(0, 0.6, 0) - fwd * 0.15)
 		cam.make_current()
 	for i in 60:
 		await process_frame
@@ -87,9 +87,9 @@ func _film(eye: String, at: Vector3, yaw: float) -> void:
 	for i in int(S * 60.0):
 		if i == 12:
 			print("  %s takes: %s" % [eye, _a.take_seat(at, yaw)])
-		if i == 230:
+		if i == 270:
 			_press(&"move_back", true)
-		if i == 236:
+		if i == 276:
 			_press(&"move_back", false)
 		if i % 3 == 0:
 			await RenderingServer.frame_post_draw

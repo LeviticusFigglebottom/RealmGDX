@@ -17,11 +17,18 @@ const WALK_S := 2.0               # no longer than this on the way, whatever sta
 const NEAR := 0.12
 const DOWN_S := 1.05
 const UP_S := 0.85
-const OVER_S := 0.45               # longer, over the bench
+const OVER_S := 1.05              # longer, over the bench
+## Over the bench from behind it, 0 (stands behind it) .. 1 (sits): the seat comes nearly to the top of his legs, so the one
+## goes over it, he stands astride, and the other follows. Getting up is the same backwards. Rows [when, value]; of a leg
+## [when, thigh, knee] in degrees, and it is his own pose before the first row and the seat's after the last.
+const OVER_GO: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.1), Vector2(0.22, 0.35), Vector2(0.42, 0.85), Vector2(0.66, 0.9), Vector2(1, 1)]
+const OVER_LIFT: Array[Vector2] = [Vector2(0, 0), Vector2(0.12, 0.02), Vector2(0.22, 0.04), Vector2(0.42, 0), Vector2(0.5, 0.04), Vector2(0.58, 0.12),
+	Vector2(0.66, 0.08), Vector2(0.8, 0.02), Vector2(1, 0)]
+const FIRST_LEG: Array[Vector3] = [Vector3(0.12, -60, 140), Vector3(0.22, -135, 137), Vector3(0.42, -135, 137), Vector3(0.55, -30, 10), Vector3(0.66, -30, 10)]
+const OTHER_LEG: Array[Vector3] = [Vector3(0.22, 6, 4), Vector3(0.42, 28, 8), Vector3(0.5, 15, 130), Vector3(0.58, -60, 150), Vector3(0.66, -135, 137), Vector3(0.8, -85, 80)]
 const UP_STRUCK_S := 0.4
 const TAKEN := 0.8                # m in a tick that were not his: something else has set him down elsewhere
 const SEAT_VOX := 7.0             # the seat's height (SCALE.md), as the people's
-const OVER_M := 0.22              # how far he lifts himself over the bench when he comes from behind it
 const FLOOR_M := 0.35             # the floor he stands up on is within this of the seat's
 ## Where he can stand by a seat: m to his left and before him, the best first.
 const SPOTS: Array[Vector2] = [Vector2(0, 0.62), Vector2(0.5, 0.62), Vector2(-0.5, 0.62), Vector2(0.72, 0), Vector2(-0.72, 0),
@@ -40,8 +47,9 @@ var _long := 1.0
 var _from := Vector3.ZERO
 var _from_yaw := 0.0
 var _from_k := 0.0
-var _over := 0.0
-var _way := 0.0                   # how far over it he is, 0 .. 1
+var _over := false                # the bench is between him and the seat
+var _from_x := 1.0
+var _x := 0.0                     # where in OVER_* he is
 var _put := Vector3.INF
 var _hit: Dictionary = {}
 var _let_go := false              # the key he came with is up: from now on a step is a step
@@ -97,20 +105,23 @@ func step(a: RigActor, dt: float) -> bool:
 	var u := clampf(_t / _long, 0.0, 1.0)
 	match phase:
 		DOWN:
-			k = lerpf(_from_k, 1.0, smoothstep(0.2 + 0.25 * _over / OVER_M, 1.0, u))
-			_way = smoothstep(0.0, 0.85, u)
-			_hold(a, _from.lerp(at, _way) + Vector3(0.0, _over * sin(PI * _way), 0.0),
-				_turned(yaw, smoothstep(0.0, 0.75, u)), dt)
+			_x = u
+			k = lerpf(_from_k, 1.0, smoothstep(0.66 if _over else 0.2, 1.0, u))
+			_hold(a, _from.lerp(at, _along(OVER_GO, u)) + Vector3(0.0, _along(OVER_LIFT, u), 0.0) if _over else _from.lerp(at, smoothstep(0.0, 0.8, u)),
+				_turned(yaw, smoothstep(0.0, 0.15 if _over else 0.75, u)), dt)
 			if u >= 1.0:
 				phase = SITS
 		SITS:
 			k = 1.0
 			_hold(a, at, yaw, dt)
 		UP:
-			k = _from_k * (1.0 - smoothstep(0.0, 0.8, u))
+			_x = _from_x * (1.0 - u)
+			k = smoothstep(0.66, 1.0, _x) if _over else _from_k * (1.0 - smoothstep(0.0, 0.8, u))
 			var w := smoothstep(0.15, 1.0, u)
-			_way = w
-			_hold(a, _from.lerp(spot, w) + Vector3(0.0, _over * sin(PI * w), 0.0), _turned(a.face_yaw, w), dt)
+			if _over:
+				_hold(a, spot.lerp(_from, _along(OVER_GO, _x)) + Vector3(0.0, _along(OVER_LIFT, _x), 0.0), _turned(a.face_yaw, smoothstep(0.14, 0.0, _x)), dt)
+			else:
+				_hold(a, _from.lerp(spot, w), _turned(a.face_yaw, w), dt)
 			if u >= 1.0:
 				k = 0.0
 				a.held_still = false
@@ -125,15 +136,21 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 	if phase == GOES:
 		_t = WALK_S * 2.0
 		return
-	var free := _spots(a, toward)
-	spot = free[0] if not free.is_empty() else came_from
+	_from_x = 1.0
+	if phase == DOWN and _over:                # he has a leg over it: back the way he came
+		_from_x = _x
+		spot = _from
+		_from = at
+	else:
+		var free := _spots(a, toward)
+		spot = free[0] if not free.is_empty() else came_from
+		_from = a.global_position
 	phase = UP
 	_t = 0.0
-	_from = a.global_position
 	_from_yaw = a.rotation.y
 	_from_k = k
-	_over = _lift(spot)
-	_long = (UP_STRUCK_S if struck else UP_S + OVER_S * _over / OVER_M) * maxf(0.35, k)
+	_over = _behind(spot)
+	_long = (UP_STRUCK_S if struck else UP_S + (OVER_S if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
 	a.sitting = &""
 
 
@@ -151,8 +168,8 @@ func _walk(a: RigActor, dt: float) -> bool:
 	_from_yaw = a.rotation.y
 	_from_k = 0.0
 	spot = _from
-	_over = _lift(_from)
-	_long = DOWN_S + OVER_S * _over / OVER_M
+	_over = _behind(_from)
+	_long = DOWN_S + (OVER_S if _over else 0.0)
 	a.face_yaw = yaw
 	a.sitting = &"sit"
 	return true
@@ -172,8 +189,15 @@ func _turned(to: float, w: float) -> float:
 
 
 ## Beside and before a bench he has nothing to get over.
-func _lift(p: Vector3) -> float:
-	return OVER_M * smoothstep(0.1, 0.5, -(p - at).dot(Vector3(sin(yaw), 0.0, cos(yaw))))
+func _behind(p: Vector3) -> bool:
+	return (p - at).dot(Vector3(sin(yaw), 0.0, cos(yaw))) < -0.4
+
+
+static func _along(rows: Array[Vector2], x: float) -> float:
+	for i in range(1, rows.size()):
+		if x <= rows[i].x:
+			return lerpf(rows[i - 1].y, rows[i].y, smoothstep(rows[i - 1].x, rows[i].x, x))
+	return rows[rows.size() - 1].y
 
 
 ## Where he can stand by the seat now, the best first: those on the way he wants to go before the others.
@@ -216,21 +240,31 @@ func _spots(a: RigActor, toward: Vector3) -> Array[Vector3]:
 
 ## The pose on the way down and up: the trunk goes forward over the feet, as anybody's does; and the thighs lie on the seat.
 func lay(pose: Dictionary, rig: VoxelRig) -> void:
-	if k <= 0.0 and _over <= 0.0:
+	if k <= 0.0 and not _over:
 		return
 	var hip := (rig.rest[&"hips"] as Vector3).y + (rig.rest[&"upper_leg_l"] as Vector3).y      # (the thigh hangs on the hips)
 	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
 	pose[&"hips_offset"] = ho.lerp(Vector3(0.0, ((SEAT_VOX + 0.6) * RigActor.S / maxf(rig.scale.y, 0.01) - hip) / maxf(rig.leg_k, 0.01), -2.0 * RigActor.S / maxf(rig.leg_k, 0.01)), k)
 	var lean := deg_to_rad(24.0) * sin(PI * k)
 	pose[&"torso"] = (pose.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(lean, 0.0, 0.0)
-	if _over > 0.0 and phase != SITS:      # one leg over the bench after the other
-		_leg_over(pose, &"_r", sin(PI * clampf(_way / 0.62, 0.0, 1.0)) * _over / OVER_M)
-		_leg_over(pose, &"_l", sin(PI * clampf((_way - 0.34) / 0.62, 0.0, 1.0)) * _over / OVER_M)
+	if _over and phase != SITS:      # one leg over the bench after the other
+		_leg_over(pose, &"upper_leg_r", &"lower_leg_r", FIRST_LEG)
+		_leg_over(pose, &"upper_leg_l", &"lower_leg_l", OTHER_LEG)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
 
 
-func _leg_over(pose: Dictionary, side: StringName, w: float) -> void:
-	for row: Array in [["upper_leg", -98.0], ["lower_leg", 104.0]]:
-		var b := StringName(String(row[0]) + String(side))
-		var v: Vector3 = pose.get(b, Vector3.ZERO)
-		pose[b] = Vector3(lerpf(v.x, deg_to_rad(float(row[1])), w), v.y, v.z)
+func _leg_over(pose: Dictionary, thigh: StringName, shin: StringName, rows: Array[Vector3]) -> void:
+	var t: Vector3 = pose.get(thigh, Vector3.ZERO)
+	var s: Vector3 = pose.get(shin, Vector3.ZERO)
+	var was := Vector2(t.x, s.x)
+	var from := was
+	var before := 0.0
+	for r: Vector3 in rows + [Vector3(1.0, NAN, 0.0)] as Array[Vector3]:
+		var to := was if is_nan(r.y) else Vector2(deg_to_rad(r.y), deg_to_rad(r.z))
+		if _x <= r.x:
+			var now := from.lerp(to, smoothstep(before, r.x, _x))
+			pose[thigh] = Vector3(now.x, t.y, t.z)
+			pose[shin] = Vector3(now.y, s.y, s.z)
+			return
+		from = to
+		before = r.x

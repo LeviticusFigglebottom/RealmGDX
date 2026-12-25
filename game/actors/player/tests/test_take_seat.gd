@@ -18,7 +18,7 @@ const DT := 1.0 / 60.0
 const SEAT_H := 7.0 / 16.0
 const MOST_M := 0.05            # m his body goes in a tick (3 m/s)
 const MOST_EYE := 0.06
-const PLANK := 0.05             # m a knee, a shin or a foot may be in the bench on the way over it
+const PLANK := 0.0              # m an ankle may be under the seat's top on the way over it
 
 var _fails := 0
 var _n := 0
@@ -89,7 +89,7 @@ func _seated(seat: Vector3, from: Vector3) -> RigActor:
 	var a := _man(from)
 	await _wait(a, 0.2)
 	a.take_seat(seat, 0.0)
-	await _wait(a, 3.4)
+	await _wait(a, 4.4)
 	return a
 
 
@@ -106,7 +106,7 @@ func _run() -> void:
 		var a := _man(seat + from)
 		await _wait(a, 0.3)
 		var took := a.take_seat(seat, 0.0)
-		var r := await _wait(a, 3.4)
+		var r := await _wait(a, 4.4)
 		_ok("TS1", took and a.bench != null and a.bench.phase == BenchSeat.SITS and a.global_position.distance_to(seat) < 0.002 and absf(angle_difference(a.rotation.y, 0.0)) < 0.01 and float(r.most) < MOST_M and float(r.eye) < MOST_EYE,
 			"from %s: at %s, turned %.2f, in a tick %.3f m, his eyes %.3f m" % [from, a.global_position - seat, a.rotation.y, r.most, r.eye])
 		var thigh := (a.rig.bones[&"upper_leg_l"] as Node3D).global_position.y
@@ -134,7 +134,7 @@ func _run() -> void:
 			"step":
 				a.move_dir = Vector3(1, 0, 0)
 			"struck":
-				a.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 6.0, dir = &"right", heavy = false, zone = &"torso", dtype = "cut", point = seat + Vector3.UP, attacker_id = 99})
+				a.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 6.0, dir = Vector3(1, 0, 0), heavy = false, zone = &"torso", dtype = "cut", point = seat + Vector3.UP, attacker_id = 99})
 			_:
 				a.command(StringName(what), {"dir": Vector3(0, 0, 1)} if what == "dodge" else ({"pose": &""} if what == "sit" else {}))
 		await _wait(a, 0.2)
@@ -148,7 +148,7 @@ func _run() -> void:
 	o.take_seat(over, 0.0)
 	var deep := 0.0
 	for up in 2:
-		for i in 150:
+		for i in 240:
 			o.tick(DT)
 			for side: StringName in [&"foot_r", &"foot_l"]:
 				var p := (o.rig.bones[side] as Node3D).global_position - over
@@ -159,6 +159,19 @@ func _run() -> void:
 			o.leave_seat()
 	_ok("TS11", _clear(o) and deep < PLANK, "over the bench and back: a foot %.3f m under its top at most" % deep)
 	o.queue_free()
+	for at_s: float in [0.3, 0.9, 1.4]:
+		var mid := _room(true)
+		var q := _man(mid + Vector3(0, 0, -0.8))
+		await _wait(q, 0.3)
+		q.take_seat(mid, 0.0)
+		await _wait(q, at_s)
+		var knee := (q.rig.bones[&"upper_leg_r"] as Node3D).rotation.x
+		q.leave_seat()
+		q.tick(DT)
+		var jump := absf(angle_difference(knee, (q.rig.bones[&"upper_leg_r"] as Node3D).rotation.x))
+		var r2 := await _wait(q, 2.2)
+		_ok("TS11", _clear(q) and jump < 0.35 and float(r2.most) < MOST_M, "called back %.1f s after he began: stands at %s, his thigh turned %.2f in that tick, %.3f m in a tick" % [at_s, q.global_position - mid, jump, r2.most])
+		q.queue_free()
 	var held := _room(false)
 	var h := _man(held + Vector3(0, 0, 1.5))
 	await _wait(h, 0.2)
@@ -177,7 +190,7 @@ func _run() -> void:
 	var sat_b := b.on_seat()
 	var safe := b.stand_place()
 	b.leave_seat()
-	await _wait(b, 1.4)
+	await _wait(b, 2.4)
 	_ok("TS6", sat_b and _clear(b) and b.global_position.z < t.z - 0.3, "before a table: sat %s, stands at %s" % [sat_b, b.global_position - t])
 	b.queue_free()
 	var probe := _man(safe)
@@ -193,7 +206,7 @@ func _run() -> void:
 	_box(Vector3(_at - 2.5, 0, 0.8), Vector3(_at + 2.5, 2.2, 1.7))
 	await physics_frame
 	d.leave_seat()
-	await _wait(d, 1.4)
+	await _wait(d, 2.4)
 	_ok("TS6", _clear(d) and d.global_position.distance_to(was) < 0.1, "hemmed in: stands at %s, came from %s" % [d.global_position - c, was - c])
 	d.queue_free()
 	var e := _room(false)
@@ -206,7 +219,7 @@ func _run() -> void:
 	var k := await _seated(g, g + Vector3(0, 0, 1.4))
 	for i in 60:                               # (no single blow fells a player)
 		if not k.is_down():
-			k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 40.0, dir = &"right", heavy = true, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99 + i})
+			k.receive_hit({kind = &"swing", push = Vector3(0, 0, -1), damage = 40.0, dir = Vector3(1, 0, 0), heavy = true, zone = &"torso", dtype = "cut", point = g + Vector3.UP, attacker_id = 99 + i})
 		await _wait(k, 0.05)
 	await _wait(k, 1.6)
 	_ok("TS7", k.is_down() and k.bench == null and absf(k.global_position.y) < 0.08 and k.global_position.distance_to(g) > 0.4, "beaten down: %s, at %s" % [k.is_down(), k.global_position - g])
