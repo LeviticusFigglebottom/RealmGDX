@@ -4226,7 +4226,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.loot_dropped.connect(_on_loot_dropped)
 	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
 		combat_encounters.spar_completed.connect(_on_spar_completed)
-		combat_encounters.pupil_fn = func() -> bool: return ValleyOrientation.of(self).step_now() == "straw"
+		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
 				hud.show_toast(t)
@@ -4561,6 +4561,11 @@ func _active_archetype() -> String:
 var _staff_blow_id := -1
 var _staff_blow := false
 const STAFF_BLOW_HALF_ARC_COS := 0.7071
+
+
+## Whether the lesson on the straw men is open (CombatEncounters.pupil_fn).
+func _at_the_straw() -> bool:
+	return ValleyOrientation.of(self).step_now() == "straw"
 
 
 func staff_blow_wanted(heavy: bool) -> bool:
