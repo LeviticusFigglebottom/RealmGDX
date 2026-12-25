@@ -117,8 +117,8 @@ func _run() -> void:
 	await c.seconds(2.0)
 	var a: RigActor = c.v.player_actor
 	# ---- a robber who was told nothing
-	var idle := await _robber(false)
-	var hp0 := a.vitals.health
+	var idle: String = await _robber(false)
+	var hp0: float = a.vitals.health
 	await c.seconds(8.0)
 	c.gate("CF8", idle != "" and a.vitals.health >= hp0 - 0.01, "planted: one who has nothing against him strikes no blow")
 	# ---- the first

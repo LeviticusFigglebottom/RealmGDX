@@ -6,8 +6,10 @@ extends SceneTree
 ##   CH2  by the W key she carries him towards the town: she and he on the ground all the way, never in the earth or the air
 ##   CH3  F5 and F9 in the saddle: he sits in it there, not at home
 ##   CH4  down by E; she stays where he left her, beside him
-##   CH5  a night at the town's inn: in the morning she is where he left her or in that town, whole, and her keep has a word for it
+##   CH5  a night at the town's inn: in the morning she stands where he left her, and nobody has led her off
 ##   CH6  he calls her: she comes to him there
+##   CH5b by the town's houses no thief may come for her, a field away he may (ValleyHorseDealings.town_m); PLANTED: with Belorgard
+##        for the only town she stood "in the wild" at the inn's own door, and was led off
 ##   CH7  PLANTED: a mare a metre in the ground fails CH2's look
 ##   godot --headless --path game --script res://tests/country/test_country_horse.gd
 
@@ -94,6 +96,16 @@ func _run() -> void:
 	var left := hb.global_position
 	c.gate("CH4", not _mo().is_mounted(c.slot()) and left.distance_to(c.pos()) < 4.0 and c.grounded(), "down by E, she stands beside him", "%.1f m" % left.distance_to(c.pos()))
 	var b: Dictionary = c.serves(town, "bed")
+	var door: Vector3 = b["pos"]
+	var safe := HorseStock.rule("stolen", "town_m", 42.0)
+	var out2 := mid + (from - mid).normalized() * (float(_radius(town)) + safe + 40.0)
+	var afield := Vector3(out2.x, 0.0, out2.y)
+	var at_door := ValleyHorseDealings.town_m(c.v.world, door)
+	var in_field := ValleyHorseDealings.town_m(c.v.world, afield)
+	ValleyHorseDealings.planted_home_only = true
+	var blind := ValleyHorseDealings.town_m(c.v.world, door)
+	ValleyHorseDealings.planted_home_only = false
+	c.gate("CH5b", at_door < safe and in_field >= safe and blind >= safe, "at the inn's door she is in town, afield she is not; planted: with one town in the world she is not", "%.0f, %.0f, planted %.0f; the rule %.0f" % [at_door, in_field, blind, safe])
 	var t0 := TownLife.now_min(c.v)
 	if await c.D.to_dusk() and await c.knock(b):
 		if String(b["kind"]) in ["inn", "slum_lodging"]:
@@ -110,8 +122,8 @@ func _run() -> void:
 	await c.seconds(2.0)
 	var at := hb.global_position
 	var hs := _mo().horse_state(c.slot())
-	var here := Vector2(at.x, at.z).distance_to(mid) < 120.0
-	c.gate("CH5", TownLife.now_min(c.v) - t0 > 240.0 and here and absf(_lift(at)) < 0.6 and String(hs["state"]) != "stolen", "after the night she is in that town", "%.0f m from where he left her, %s, keep %s" % [at.distance_to(left), str(hs).left(160), str(_mo().keep_of(c.slot())).left(200)])
+	var here := at.distance_to(left) < 12.0
+	c.gate("CH5", TownLife.now_min(c.v) - t0 > 240.0 and here and absf(_lift(at)) < 0.6 and not _mo().is_gone(c.slot(), "bramble"), "after the night she stands where he left her", "%.0f m from where he left her, %s, keep %s" % [at.distance_to(left), str(hs).left(160), str(_mo().keep_of(c.slot())).left(200)])
 	await c.D.run_to(LJ.ground(c.v, Vector3(mid.x, 0.0, mid.y)))
 	await c.D.press(&"call_horse")
 	var near := INF
@@ -122,6 +134,13 @@ func _run() -> void:
 			break
 	c.gate("CH6", near < 6.0 or String(_mo().horse_state(c.slot())["state"]) == "stabled", "called, she comes to him there", "%.1f m, %s" % [near, str(_mo().horse_state(c.slot())).left(160)])
 	quit(await c.end("COUNTRY HORSE"))
+
+
+func _radius(town: Dictionary) -> float:
+	for h: Dictionary in c.v.world.hamlet_places:
+		if (h["pos"] as Vector2).distance_to(town["pos"]) < 1.0:
+			return float(h["radius_m"])
+	return 0.0
 
 
 ## The country's own road into `town` from outside: {at: a point some 160 m out on it, on: its points from there on to the town's edge}.
