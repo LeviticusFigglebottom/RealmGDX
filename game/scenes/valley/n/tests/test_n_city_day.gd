@@ -355,6 +355,13 @@ func _run() -> void:
 	var idle_out := out_at(15 * 60.0).size()
 	give(st_on(pd, ["unrest"]))
 	var late_ones := out_at(22.0 * 60.0).size() - want * 2
+	var from_where := {}
+	for x9: Dictionary in out_at(22.0 * 60.0):
+		if not watch.has(x9["key"]):
+			var a9 := sc.agent(x9["key"])
+			var was := String(a9.spots[a9.hours[20]]["kind"]) + ">" + String(a9.spots[a9.hours[21]]["kind"]) + ">" + String(a9.spots[a9.hours[22]]["kind"])
+			from_where[was] = int(from_where.get(was, 0)) + 1
+	print("NOTE on the road at ten under the curfew, by what they did at eight, nine and ten: %s; the curfew is from %d" % [str(from_where), int(tw.day.get("curfew_from", -1))])
 	var broke := out_at(23.0 * 60.0).filter(func(x: Dictionary) -> bool: return not watch.has(x["key"]))
 	var curfew := broke.size()
 	for x2: Dictionary in broke.slice(0, 5):
