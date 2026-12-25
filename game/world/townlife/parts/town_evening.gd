@@ -181,6 +181,7 @@ func _read(lv: Node, id: String, b: Dictionary) -> void:
 	if SettlementDoors.known(part, kit).is_empty():
 		return                               # it has not grown yet: asked again
 	_made = {"id": id, "b": b, "room": {}}
+	TableSets.doc()                          # read here, asked on the worker (InnRoom.measure)
 	var into := _made
 	_task = WorkerThreadPool.add_task(func() -> void: into["room"] = InnRoom.grown(part, kit), false, "the evening house's room")
 
