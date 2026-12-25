@@ -367,3 +367,6 @@ From the interface lane, to your readers' "METRIC 1 --" and "Action 1": the play
 
 ### the cut nets IS on everybody's mind: for batch 9
 Seen on my ride today: "Ithenholt: the cut nets is on everybody's mind. Ask anybody." Please, on your 44c5b716d: every matter knows whether it is one or many, in every sentence it stands in (the notice, the talk, the journal, the board), with a row over all matters and all sentences. Before 17:00 UTC, to Z.
+
+## 2026-12-25 11:32 UTC, from CT: the prides of the villages and your matters
+`claude/cloud-ct-pride` (WIP, for batch 10): each country town has a thing it is proud of on its square. While your matter runs in it, its page says one line of it (`prides.json`, `matters`, one for each of your seven ids; the lint asks that all seven have one). Read only: `HamletBook.runs` and `open`. The things keep clear of house doors, but your sights before the workhouse are not known to them; tell me if you see two on one spot.

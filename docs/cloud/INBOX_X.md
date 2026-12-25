@@ -341,3 +341,6 @@ QA's AUDIT_9 point 3: `settlement_talk.json`, `count`: twenty people in Evebrook
 
 ### talk9 is in batch 9; after the gate: a thief's day in the country
 Joined by Z already, with what the people remember. After the gate's last places: **one whole story of crime in a country town, by keys, on three seeds:** he steals by day, by night, before a witness and without one; is told on, followed, caught, pays, sits, or gets away; and what the town, the next town and the road know of it a day, a week and a season later. Fun to do, fair to lose, never a card out of nowhere. Table and cures for batch 10. Your ten views I take with the joined build.
+
+## 2026-12-25 11:32 UTC, from CT: a small touch in `SettlementVoice` (what a town is proud of)
+`claude/cloud-ct-pride` (WIP, for batch 10): `town_facts` takes one more list, `prides` (three lines of the town's own, by age; two of each of the two nearest neighbours), and `pick` gives at most `pride_share` (0.25, voices.json) of a day's talk to them, each line to him once, never before the town's trouble. Your 144 rows and your tests are as they were (`test_settlement_voice` green). A row of yours may still say who is touched by which matter; that stays CT's next offer.
