@@ -49,6 +49,8 @@ const RIM_PEAK_M := 110.0             # ... with peaks up to this much higher,
 const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_EVEN := 14                 # stations (0.5 m) to each side its drawn fall is evened over
+const REACH_SLIDE := 0.5               # metres down a metre: the steepest it lies
+const REACH_UNDER_M := 0.15
 const REACH_JOIN_M := 8.0              # to each side of Belorgard's border the drawn fall sets in over this
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
@@ -660,15 +662,19 @@ func _setup_bel_reach() -> void:
 	for k in sx.size():
 		r = r.expand(Vector2(sx[k], sz[k]))
 	# The same fall without its steps, for the water that is drawn and swum in (river_fall): each station the mean of its
-	# neighbours, fewer of them toward the ends, which keep their own level: the border's and the lip's.
+	# neighbours, fewer of them toward the ends, which keep their own level: the border's and the lip's. Where the bed drops by a
+	# metre at a time the water slides down after it (REACH_SLIDE at most), and nowhere lies it REACH_UNDER_M under the level.
+	var slid := level.duplicate()
+	for k in range(1, slid.size()):
+		slid[k] = maxf(slid[k], slid[k - 1] - REACH_SLIDE * 0.5)
 	var fall := PackedFloat64Array()
 	fall.resize(sx.size())
 	for k in sx.size():
 		var m := mini(REACH_EVEN, mini(k, sx.size() - 1 - k))
 		var sum := 0.0
 		for q in range(k - m, k + m + 1):
-			sum += level[q]
-		fall[k] = sum / float(2 * m + 1)
+			sum += slid[q]
+		fall[k] = maxf(sum / float(2 * m + 1), slid[k] - REACH_UNDER_M)
 	bel_reach = {"x": sx, "z": sz, "level": level, "fall": fall, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
 
 

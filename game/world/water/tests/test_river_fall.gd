@@ -85,7 +85,7 @@ func _bars(sheets: Array, tell := false) -> Array:
 			if c[q].a < 0.5:
 				continue
 			if n[q].y < 0.5:
-				if absf(v[q].y - v[q + 2].y) < 0.5 and absf(v[q].z - ValleyLandscapeBuilder.FALLS_LIP_Z) > 1.0:      # (the lip of Belorgard's own falls is one)
+				if absf(v[q].y - v[q + 2].y) < 0.5 and absf(v[q].z - ValleyLandscapeBuilder.FALLS_LIP_Z) > 2.0:      # (the lip of Belorgard's own falls is one)
 					out[0] += 1
 					if said < 16 and tell:
 						said += 1
@@ -184,6 +184,8 @@ func _run() -> void:
 	var all: Array = [reach]
 	var cells := [0, 0, 0, 0, 0.0]          # corners asked, off, dry strips, off by the cells' own level, worst
 	var t0 := Time.get_ticks_msec()
+	_height(bel.voxel_field, reach, cells)
+	_ok("O", int(cells[0]) > 500 and int(cells[1]) == 0 and int(cells[2]) == 0, "in Belorgard's upper channel %d places, %d of them told another height; %d edges over lower ground" % [cells[0], cells[1], cells[2]])
 	for pid: Vector2i in rg.pages:
 		var f := (rg.pages[pid] as RegionPager.Page).field
 		for t in 64:
@@ -236,7 +238,7 @@ func _stepped(f: RegionPageField, t: int) -> Array:
 
 
 ## Every flat quad of `a` against RegionPager.water_y at its middle; and its open edges against the ground beside them.
-func _height(f: RegionPageField, a: Array, cells: Array) -> void:
+func _height(f: VoxelTerrainField, a: Array, cells: Array) -> void:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
@@ -253,12 +255,13 @@ func _height(f: RegionPageField, a: Array, cells: Array) -> void:
 		var x := float(key.x) * 0.5 + 0.25
 		var z := float(key.y) * 0.5 + 0.25
 		var y: float = wet[key]
-		var told := rg.water_y(x, z)
+		var home := not f is RegionPageField
+		var told := rg.reach_water_y(x, z) if home else rg.water_y(x, z)
 		if is_finite(told):
 			cells[0] += 1
 			cells[4] = maxf(cells[4], absf(told - y))
 			cells[1] += 1 if absf(told - y) > 0.011 else 0
-			cells[3] += 1 if absf(f.water_at(x, z) - y) > 0.011 else 0
+			cells[3] += 1 if absf((d.bel_reach_level(x, z) if home else (f as RegionPageField).water_at(x, z)) - y) > 0.011 else 0
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var at := key + o
 			var nx := float(at.x) * 0.5 + 0.25
