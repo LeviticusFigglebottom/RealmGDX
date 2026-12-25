@@ -1,3 +1,26 @@
-# Result 1225_165552_dungeons_gt8 (taken by GT8, 17:01 UTC)
+# Result 1225_165552_dungeons_gt8 (part, 3 to come, 17:24 UTC, by GT8)
+- branch: claude/cloud-z-batch9@8858bd92; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
+
+| part | verdict | rc | s | SCRIPT ERROR | leak lines |
+|---|---|---|---|---|---|
+| byhand_s10_ | PASS | 0 | 1164 | 0 | 0 |
+| byhand_s8_ | PASS | 0 | 991 | 0 | 0 |
+
+**byhand_s10_** (rc=0, 1164 s)
+```
+PASS lines: 35
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 35/35 PASS, 0 FAIL
+```
+
+**byhand_s8_** (rc=0, 991 s)
+```
+PASS lines: 35
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+=== PUZZLES BY HAND ===
+SUMMARY: 35/35 PASS, 0 FAIL
+```
 
 **Taken by GT8, 16:59 UTC: test_site_puzzles_by_hand with REALM_PZ_ONLY=s8_, s9_, s10_, then s11_ and s12_ (s5_ to s7_ are GT5's).** What is not named here is not mine.
+
