@@ -1,10 +1,11 @@
-# Result 1225_015909_dungeons_gt8 (part, 19 to come, 03:13 UTC, by GT8)
+# Result 1225_015909_dungeons_gt8 (part, 18 to come, 03:23 UTC, by GT8)
 - branch: claude/prod-places@e523e50c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
 |---|---|---|---|---|---|
 | build_1 | **FAIL** | 1 | 407 | 0 | 0 |
 | build_2 | **FAIL** | 1 | 396 | 0 | 0 |
+| build_3 | PASS | 0 | 423 | 0 | 0 |
 
 **build_1** (rc=1, 407 s)
 ```
@@ -26,6 +27,11 @@ SUMMARY: 23/24 PASS, 1 FAIL
   [FAIL] [W:blight] 4 seeds, 10 levels walk clean (styles { "rootwork": 10 }) -- seed 24757 tier 4 L0: ["HEADROOM_LOW:28<32@(828, 44, 22)"]
   [FAIL] [W:dragon_roost] 4 seeds, 10 levels walk clean (styles { "den": 8, "organic": 2 }) -- seed 24757 tier 4 L2: ["HEADROOM_LOW:29<32@(403, 34, 52)"]
 SUMMARY: 22/24 PASS, 2 FAIL
+```
+
+**build_3** (rc=0, 423 s)
+```
+SUMMARY: 20/20 PASS, 0 FAIL
 ```
 
 **Taken by GT8, 02:42 UTC: test_lord_halls, test_wide_bodies, test_site_dungeon_build, test_site_presets, test_site_dungeon_plan, test_site_content, test_site_puzzles, test_room_blueprints, test_site_kept, test_site_closed, test_barrow_ways_round, test_db_kinds, test_db_judge, test_db_bosses_unit, test_db_loot_rules, test_db_site_after, test_dungeon_space.** What is not named here is not mine.
