@@ -6,7 +6,10 @@ extends RefCounted
 ## Workers read heights, the water's edge and the woods into two small images, and one of them makes the penman's strokes
 ## (hachures, trees, walls, roads, bridges, houses) as one coloured mesh in sheet metres. The main thread only hands
 ## both over; chart_ground.gdshader lays paper, relief, water and fields under the strokes in a SubViewport.
-## Names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
+## The quarters of a place (`rec["quarters"]`, docs/cloud/QUARTERS.md) lie under its ways and houses: each a pale wash, in a place of
+## several with a broken line round it and its name across it, on the finest sheets alone. Drawn into the sheet, they are hidden
+## with it where he has not been. A hamlet is one quarter: its ground is tinted, its name says the rest.
+## Other names, the hero, the goal and what he has not seen are drawn live over it (chart_canvas.gd).
 
 const Towns := preload("res://world/settlement/settlement_planner.gd")
 const NODE := "ChartGround"
@@ -23,6 +26,8 @@ static var _inks := {}
 const FINER_M: Array[float] = [2304.0, 768.0]
 const KEPT := 6
 const LANDS := &"chart_lands"
+const NAME_FONT := "res://fonts/IMFellEnglishSC-Regular.ttf"
+const NAMES_M: Array[float] = [13.0, 11.0, 9.5, 8.0, 7.0, 6.0]      # how tall a quarter's name may be written, the best first
 
 signal drawn
 
@@ -34,8 +39,11 @@ var heights := PackedFloat32Array()          # N x N
 var waters := PackedFloat32Array()           # N x N: metres to the water's edge, negative in it
 var roads: Array[Dictionary] = []            # {pts: PackedVector2Array, half, rank (1 highroad, 2 lane or trail)}
 var houses: Array[Rect2] = []                # footprints, world metres
+var quarters: Array[Dictionary] = []         # {id, kind, place, poly, name, font_m, at, turn}: what lies on this sheet; no `at`: no room for its name
 var build_ms := 0.0                          # from its beginning until the workers are done
 var hand_ms := 0.0                           # on the main thread
+var _washes := {}                            # a quarter's kind -> its wash, "" for all others
+var _name_font: Font = null
 var _col: Dictionary[String, Color] = {}     # the inks, looked up before the worker starts
 var _world: ValleyWorld = null               # the main thread's: it may be gone before the worker is done
 var _ls: ValleyLandscapeBuilder = null       # the worker's own hold on what it reads, let go in _forget
@@ -53,6 +61,7 @@ var _field := PackedFloat32Array()
 var _v := PackedVector2Array()
 var _c := PackedColorArray()
 var _i := PackedInt32Array()
+var _split := 0                              # the strokes before it lie under the quarters' names, those after it over them
 
 
 ## `colour(id)`, looked up once.
@@ -134,8 +143,10 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 	_world = world
 	_ls = world.landscape
 	_design = world.region.design if kind != "valley" else null
-	for id: String in ["road", "hedge", "roof", "thatch", "leaf"]:
+	for id: String in ["road", "hedge", "roof", "thatch", "leaf", "quarter_ink"]:
 		_col[id] = colour(id)
+	_washes = ThemeData.table(TABLE).get("quarters", {})
+	_name_font = load(NAME_FONT)
 	if kind == "country":
 		var h := world.region.design.half
 		rect = Rect2(-h, -h, h * 2.0, h * 2.0)
@@ -203,7 +214,7 @@ func _read() -> void:
 		_mask[k * 3 + 2] = int(_field[k] * 255.0)
 	_relief = heights.to_byte_array()
 	_read_ways(ls, design)
-	for step: Callable in [_draw_fields.bind(ls), _draw_hachures, _draw_roads, _draw_houses.bind(ls, design), _draw_trees]:
+	for step: Callable in [_draw_fields.bind(ls), _draw_hachures, _draw_quarters.bind(design), _draw_roads, func() -> void: _split = _i.size(), _draw_houses.bind(ls, design), _draw_trees]:
 		if _gone:
 			return
 		step.call()
@@ -397,6 +408,113 @@ func _house(c: Vector2, half: Vector2, big: bool, rot := 0.0) -> void:
 	_stroke(c - along, c + along, _px(1.8), _px(1.8), Color(INK, 0.8))           # the ridge
 
 
+## The quarters: wash, line and where their names go.
+func _draw_quarters(design: RegionDesign) -> void:
+	if design == null or rect.size.x > FINER_M[-1]:
+		return
+	for rec: Dictionary in design.settlement_recs:
+		var all: Array = rec.get("quarters", [])
+		if all.is_empty() or not rect.grow(float(rec.get("max_reach", rec["radius"]))).has_point(rec["pos"]):
+			continue
+		for q: Dictionary in all:
+			var edge := rounded(q["edge"])
+			if edge.size() < 3:
+				continue
+			_fill(edge, Color(Color(String(_washes.get(String(q["kind"]), _washes.get("", "#96a05f")))), 0.26))
+			var row := {"id": q["id"], "kind": q["kind"], "place": rec["hamlet_id"], "poly": edge, "name": String(q.get("name", "")) if all.size() > 1 else ""}
+			if all.size() > 1:
+				var ring := edge.duplicate()
+				ring.append(edge[0])
+				_line(ring, _px(2.6), Color(_col["quarter_ink"], 0.75), _px(9.0))
+			if row["name"] != "" and _name_font != null:
+				var wide := _name_font.get_string_size(row["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x / 100.0
+				row.merge(name_place(edge, _ways_of(rec), wide), true)
+			quarters.append(row)
+
+
+## What no name may lie on: the streets of the place and the roads through it, [{pts, half}].
+func _ways_of(rec: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for st: Dictionary in rec.get("streets", []):
+		out.append({"pts": st["points"], "half": float(st["half_width"])})
+	for r: Dictionary in roads:
+		if (r["box"] as Rect2).grow(float(rec["radius"])).has_point(rec["pos"]):
+			out.append({"pts": r["pts"], "half": float(r["half"])})
+	return out
+
+
+## Corners cut twice (Chaikin): the line round plots, as a pen would go round them.
+static func rounded(poly: PackedVector2Array) -> PackedVector2Array:
+	var out := poly
+	for _n in 2:
+		var next := PackedVector2Array()
+		for i in out.size():
+			var a := out[i]
+			var b := out[(i + 1) % out.size()]
+			next.append(a.lerp(b, 0.25))
+			next.append(a.lerp(b, 0.75))
+		out = next
+	return out
+
+
+## Where a name lies in the quarter `edge`: the tallest writing whose box is wholly inside and touches no way, near the middle, level
+## or turned with the quarter's own length. `wide`: its breadth for a height of one. {} where there is no such place. Pure.
+static func name_place(edge: PackedVector2Array, ways: Array[Dictionary], wide: float) -> Dictionary:
+	var box := Rect2(edge[0], Vector2.ZERO)
+	var mid := Vector2.ZERO
+	for p: Vector2 in edge:
+		box = box.expand(p)
+		mid += p / edge.size()
+	var turns: Array[float] = [0.0]
+	var longest := 0.0
+	var own := 0.0
+	for p: Vector2 in edge:
+		for q: Vector2 in edge:
+			if p.x < q.x and p.distance_to(q) > longest:
+				longest = p.distance_to(q)
+				own = (q - p).angle()
+	if absf(own) > 0.05 and absf(own) < 0.9:
+		turns.append(own)
+	for tall: float in NAMES_M:
+		var half := Vector2(tall * wide, tall * 0.72) * 0.5
+		var best := {}
+		var best_d := INF
+		for turn: float in turns:
+			var y := box.position.y
+			while y <= box.end.y:
+				var x := box.position.x
+				while x <= box.end.x:
+					var c := Vector2(x, y)
+					var d := c.distance_to(mid) + absf(turn) * 6.0
+					if d < best_d and _lies_free(c, half, turn, edge, ways):
+						best_d = d
+						best = {"at": c, "turn": turn, "font_m": tall}
+					x += 2.0
+				y += 2.0
+		if not best.is_empty():
+			return best
+	return {}
+
+
+static func _lies_free(c: Vector2, half: Vector2, turn: float, edge: PackedVector2Array, ways: Array[Dictionary]) -> bool:
+	var corners: Array[Vector2] = []
+	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(-0.5, -1), Vector2(0, -1), Vector2(0.5, -1), Vector2(-0.5, 1), Vector2(0, 1), Vector2(0.5, 1)]:
+		var p := c + (q * half).rotated(turn)
+		if not Geometry2D.is_point_in_polygon(p, edge):
+			return false
+		if corners.size() < 4:
+			corners.append(p)
+	for w: Dictionary in ways:
+		var pts: PackedVector2Array = w["pts"]
+		for i in pts.size() - 1:
+			var a := (pts[i] - c).rotated(-turn)
+			var b := (pts[i + 1] - c).rotated(-turn)
+			var room := Rect2(-half, half * 2.0).grow(float(w["half"]) + 0.3)
+			if room.has_point(a) or room.has_point(b) or not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), PackedVector2Array([room.position, Vector2(room.end.x, room.position.y), room.end, Vector2(room.position.x, room.end.y)])).is_empty():
+				return false
+	return true
+
+
 func _draw_houses(ls: ValleyLandscapeBuilder, design: RegionDesign) -> void:
 	var br := ValleyLandscapeBuilder.BRIDGE_CENTER
 	var bl := maxf(ValleyLandscapeBuilder.BRIDGE_HALF_LEN, _px(16.0))
@@ -549,16 +667,39 @@ func _hand_over() -> void:
 	mat.set_shader_parameter("reach_m", _reach())
 	paper.material = mat
 	_vp.add_child(paper)
+	var named := quarters.filter(func(q: Dictionary) -> bool: return q.has("at"))
+	if named.is_empty():
+		_vp.add_child(_pen_of(_i))
+	else:
+		_vp.add_child(_pen_of(_i.slice(0, _split)))
+		var writer := Node2D.new()
+		writer.draw.connect(_write_quarters.bind(writer, named, _name_font, _col["quarter_ink"]))
+		_vp.add_child(writer)
+		_vp.add_child(_pen_of(_i.slice(_split)))
+	_world.add_child(_vp)
+
+
+func _pen_of(idx: PackedInt32Array) -> MeshInstance2D:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _v
 	arrays[Mesh.ARRAY_COLOR] = _c
-	arrays[Mesh.ARRAY_INDEX] = _i
+	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var pen := MeshInstance2D.new()
 	pen.mesh = mesh
 	pen.scale = Vector2.ONE * (TEX / rect.size.x)
 	pen.position = -rect.position * pen.scale
-	_vp.add_child(pen)
-	_world.add_child(_vp)
+	return pen
+
+
+## Large and pale, under the houses.
+func _write_quarters(on: Node2D, named: Array, font: Font, col: Color) -> void:
+	var k := TEX / rect.size.x
+	for q: Dictionary in named:
+		var px := int(roundf(float(q["font_m"]) * k))
+		var ts := font.get_string_size(q["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+		on.draw_set_transform(((q["at"] as Vector2) - rect.position) * k, float(q["turn"]), Vector2.ONE)
+		on.draw_string(font, Vector2(-ts.x * 0.5, px * 0.3), q["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(col, 0.62))
+	on.draw_set_transform(Vector2.ZERO)
