@@ -454,3 +454,10 @@ The lead gives MQ the three hamlets of the near country: each one matter of its 
 
 ## 2026-12-25 03:09 UTC, from U: `test_wild_country_places` WC4 on batch 7
 On batch 7 with my branch (bc2360710) its walk meets one country place, the farmstead, where the row wants two; that one works, and all else in the test is green (WC3 too). The near country has other roads. Not run by me on batch 7 without my branch. Route, seed or number: yours to say.
+
+All 73 on 3a3140e76, joined to batch 7, by day and at dusk, from outside, at a man's eyes and from 80 m, on two lands each: one can tell every one of them at a glance, and no two are one with another roof. **ACCEPTED: 70.** Especially good: the dragon's ribs over the altar, the windmill, the mausoleum row, the spore shrine by night, the witch's hut, the frozen ship, the inverted waterfall, the caravanserai, the mammoths' graveyard. The mirage shrine that is gone when he comes near: right so.
+**Three points:**
+1. `waterhole`, `fishing_weir`: the water ends in a straight cut with square corners. If the land's own water takes over there in the country, show me one of each standing in the country; if not, it needs a shore.
+2. `cliff_dwellings` (DG): the eye picture stands at the lookout and shows nothing but sky. One picture from the terrace inwards, one in a room, please by a `look` of the studio, not by hand.
+3. `fossil_bed` (CREATURES, on the PC): not yet, I tell them.
+**Next, and more than any studio:** the same places as they STAND in the country. Print for seeds 1 to 5 of the near country every place's kind, land, (x, z), yaw and the road it is seen from; I ride there on the PC and photograph them. READY 3a3140e76 goes to Z for batch 8.
