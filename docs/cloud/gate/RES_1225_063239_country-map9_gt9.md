@@ -6,7 +6,7 @@
 
 **test_town_three_days, red at its first row, TD0:** the New Journey comes up, but this seed's country has no village any more, and the suite wants one: Quenarbrook 169 buildings, Morowyn 71, Corathas 88. On 5ab585d8 it was green (GT4). **Batch 9 itself, dca0b2f0, is red in the same way (row "base"): not the map's.** For CT and Z: the suite should take a seed with a village, or ask for the smallest town there is.
 
-**test_kin_greets, 6 of 12, with 3 SCRIPT ERRORs of the test (test_kin_greets.gd:88, `_card_text`, no card to read):** for each of the three he greets (history_forged, market_craft, culture_kin; seed 11) KG02 and KG03 are red: no card stands where the test reads one, so the want is never met. It runs on batch 9 dca0b2f0 too (row "base").
+**test_kin_greets, 6 of 12, with 3 SCRIPT ERRORs of the test (test_kin_greets.gd:88, `_card_text`, no card to read):** for each of the three he greets (history_forged, market_craft, culture_kin; seed 11) KG02 and KG03 are red: no card stands where the test reads one, so the want is never met. **Batch 9 itself, dca0b2f0, has all six rows and the three errors (row "base"): not the map's.** For PR: what he hears no longer opens a card where line 88 looks for it.
 
 test_quest_where, test_merchant_shop, test_town_matter, test_town_home_journey and test_story_play_past are green.
 
