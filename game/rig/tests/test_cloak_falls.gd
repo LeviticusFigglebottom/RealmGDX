@@ -34,7 +34,7 @@ func _initialize() -> void:
 func _ok(id: String, cond: bool, what: String) -> void:
 	_n += 1
 	_bad += int(not cond)
-	print("  [%s] %s %s" % ["PASS" if cond else "FAIL", id, what])
+	print("  [%s] %s %s" % ["FAIL", id, ("ok   " if cond else "BAD  ") + what])
 
 
 func _run() -> void:
@@ -87,7 +87,7 @@ func _run() -> void:
 			var t := _boots(b, WAYS[way])
 			_ok("CF8", t.deep <= BOOT_CM and t.seen > 0 and t.hem <= HEM_FRAME, "shield on his back, %s: a boot %.1f cm through the cloth at %s, frame %d, in %d of %d looks; %d corners met cloth; the hem goes %.0f mm in a frame at most" % [way, t.deep, t.at, t.f, t.looks, t.of, t.seen, t.hem * 1000.0])
 			_ok("CF8", t.board <= BOARD_CM and t.boards > 0 and t.tips <= TIPS, "... and the cloth is %.1f cm before the board at most (%d places looked at); it tips by %.1f degrees at most" % [t.board, t.boards, t.tips])
-			_ok("CF9", t.fore <= FORE_CM, "... no cloth further forward than %.1f cm before the middle of his hips" % t.fore)
+			_ok("CF9", t.fore <= FORE_CM, "... no cloth further forward than %.1f cm before the middle of his hips, at %s" % [t.fore, t.fore_at])
 			_ok("CF10", t.rest <= CALF_CM, "... and at rest its hem hangs %.1f cm behind his calf" % t.rest)
 		_ok("CF9", stiff.fore > FORE_CM, "planted, one stiff piece: %.1f cm" % stiff.fore)
 		_ok("CF10", _open_hem(b) > CALF_CM, "planted, the hem held out: %.1f cm" % _open_hem(b))
@@ -125,10 +125,11 @@ const FORE_CM := 12.0
 const CALF_CM := 12.0        # a hand's breadth and the cloth
 const LOOKS: Array[Vector3] = [Vector3(0, 0, 1), Vector3(0.7071, 0, 0.7071), Vector3(-0.7071, 0, 0.7071)]
 func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
-	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0, hem = 0.0, fore = -INF, rest = INF}
+	var r := {deep = 0.0, at = Vector3.ZERO, f = 0, looks = 0, of = 0, seen = 0, board = 0.0, boards = 0, tips = 0.0, hem = 0.0, fore = -INF, fore_at = Vector3.ZERO, rest = INF}
 	var was := NAN
 	var skin := cloth_and_boots(a.rig)
 	var v := Vector3.ZERO
+	a.rig._cloak_off.x = -1.0             # it hangs as it does when he has long stood
 	for f in 330:
 		v = v.move_toward(way if f >= 60 and f < 270 else Vector3.ZERO, GAIN * DT)
 		a.anim.speed = v.length()
@@ -144,7 +145,8 @@ func _boots(a: RigActor, way: Vector3, flat := false) -> Dictionary:
 		if f < 54 or f % 3 != 0:
 			continue
 		var t := boots_through(a.rig, skin, flat)
-		r.fore = maxf(r.fore, t[6])
+		if t[6] > r.fore:
+			r.merge({fore = t[6], fore_at = t[8]}, true)
 		if f < 60:
 			r.rest = minf(r.rest, t[7])
 			continue
@@ -253,13 +255,14 @@ static func boots_through(rig: VoxelRig, skin: Array, flat := false) -> Array:
 		faces.append(at[i])
 	var cloth := TriangleMesh.new()
 	cloth.create_from_faces(faces)
-	var out := [0.0, Vector3.ZERO, 0, 0.0, 0, 0.0, -INF, INF]
+	var out := [0.0, Vector3.ZERO, 0, 0.0, 0, 0.0, -INF, INF, Vector3.ZERO]
 	var hips := (inv * rig.drawn_bone(0)).affine_inverse()
 	var low := INF
 	for p in at:                          # how far forward of the middle of his hips the cloth is, from his belt down (cm)
 		low = minf(low, p.y)
-		if (hips * p).y < 0.0:
-			out[6] = maxf(out[6], (hips * p).z * 100.0)
+		if (hips * p).y < 0.0 and (hips * p).z * 100.0 > out[6]:
+			out[6] = (hips * p).z * 100.0
+			out[8] = (hips * p * 16.0).snapped(Vector3.ONE * 0.1)
 	for c: Array in skin[3]:              # how near his calves it hangs at its hem (cm)
 		var p := _skinned(c, xf)
 		if p.y > low + 0.02 and p.y < low + 0.14:

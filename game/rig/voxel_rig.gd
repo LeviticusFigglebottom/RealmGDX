@@ -973,7 +973,7 @@ const BOOT := [Vector3(-1.1, 0.5, -1.4), Vector3(1.1, 0.5, -1.4), Vector3(-1.1, 
 const BOOT_CLEAR := 0.5
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
-const BOARD_TIPS := deg_to_rad(9.5)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
+const BOARD_TIPS := deg_to_rad(8.3)        # what is strapped over it goes out with it so far at its lower end; there the cloth bends, and hangs out below (_strap)
 const CLOAK_OUT := 18.0                    # ... and its lower bone no further than this
 var astride := false                       # he sits a horse (RigAnimator)
 var _blow := 0.0                           # 0..1: he strikes, and his hips and legs go every way under the cloth (RigAnimator)
@@ -981,6 +981,7 @@ var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
 const CLOAK_FALLS_S := 0.9
+const CLOAK_HELD_OPENS := 1.8              # ... the hem more, where the rest is held to his back
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 var _cloak_now := Transform3D()            # its lower bone, as handed to the renderer (tests)
 var _hem_now := Transform3D()              # ... and its hem's
@@ -1041,6 +1042,11 @@ func _cloak_hangs(dt: float) -> void:
 		_cloak_turn += 1
 		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.x < 0.0:
 			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
+			if not cloak_in_one and up.y > 0.3:                # he leans back: from the bend down it hangs plumb, not along his back
+				var free: Vector3 = s.free
+				var long := (at.y - 2.0 * S - (s.tip as Vector3).y) * (1.0 - CLOAK_BEND)
+				var plumb := minf(long * (-up.dot(free) / up.y - (rest_d.dot(free)) / maxf(-rest_d.y, 0.01)), CLOAK_HEM * S)
+				_cloak_want.x = maxf(_cloak_want.x, (minf(_cloak_want.z, _strap_at.y) if _strap_at.x > 0.0 else _cloak_want.z) + plumb)
 		# Who gets going has it open before his heel is at it, or the first long step kicks it out in one frame.
 		if dt > 0.0 and is_inside_tree():
 			var gone := global_position.distance_to(_cloak_at)
@@ -1054,7 +1060,7 @@ func _cloak_hangs(dt: float) -> void:
 				to += Vector3.ONE * maxf(0.0, _cloak_want.x - _cloak_had) / dt * CLOAK_AHEAD_S
 				to = to.min(_cloak_off + Vector3.ONE * CLOAK_RISE * dt)
 			var falls := _cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / (MOUNT_FALLS_S if _mounts and not cloak_flies else CLOAK_FALLS_S)))
-			_cloak_off = to.max(Vector3.ONE * opens).max(falls)
+			_cloak_off = to.max(Vector3(opens * (CLOAK_HELD_OPENS if _strap_at.x > 0.0 else 1.0), opens, opens)).max(falls)
 		else:
 			_cloak_off = _cloak_want
 		_cloak_had = _cloak_want.x
@@ -1160,12 +1166,19 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector3:
 			var at := minf(n.x / CLOAK_BEND, 1.0)
 			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - mid * at) / maxf(1.0 - at, 0.25))
 	out = minf(out, CLOAK_OUT * S)
-	# Below the bend it hangs down from there, but over a boot that is kicked up behind.
+	# Below the bend it hangs down from there, but over a boot that is kicked up behind. One that comes right under the bend carries all
+	# of the cloth with it, one at the hem only the hem and a little of the rest: a lever that short would throw the hem up.
+	if _strap_at.x <= 0.0:
+		for n in needs:
+			if n.x > CLOAK_BEND + 0.02:
+				mid = maxf(mid, n.y * lerpf(1.0, 0.5, (n.x - CLOAK_BEND) / (1.0 - CLOAK_BEND)))
+		mid = minf(mid, CLOAK_HEM * S)
+		out = maxf(out, mid)
 	var from := minf(mid, _strap_at.y) if _strap_at.x > 0.0 else mid
 	var hem := from
 	for n in needs:
 		if n.x > CLOAK_BEND + 0.02 and n.y > from:
-			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.12))
+			hem = maxf(hem, from + (n.y - from) * (1.0 - CLOAK_BEND) / maxf(n.x - CLOAK_BEND, 0.08))
 	return Vector3(minf(hem, CLOAK_HEM * S), out, mid)
 
 
