@@ -173,6 +173,17 @@ func set_armour_mass(player_slot: int, mass_kg: float) -> bool:
 	return true
 
 
+## Somebody has had him out of the water: the swim he was in is over, his breath and his strokes with it. What he wears stays on him.
+func had_out(player_slot: int) -> void:
+	if not _states.has(player_slot):
+		return
+	var old: Dictionary = _states[player_slot]
+	var st := _new_state(player_slot, float(old.get("armour_mass_kg", 0.0)))
+	for k: String in ["enter_count", "exit_count"]:
+		st[k] = old.get(k, 0)
+	_states[player_slot] = st
+
+
 func state_of(player_slot: int) -> Dictionary:
 	if not is_valid_slot(player_slot):
 		return {}
