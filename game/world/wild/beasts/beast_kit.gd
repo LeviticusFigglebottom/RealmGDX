@@ -181,7 +181,7 @@ func mouth(at_p: Vector3, yaw: float, w: float, h: float, role: String, rim := 0
 
 ## A hill of clay: `prof` = [radius, height] from the foot up, `flutes` buttresses round it as deep as `cut` of its radius,
 ## fading upward; leans by `lean` at its top.
-func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: Vector2, role: String, sides := 26, tone := 1.0) -> void:
+func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: Vector2, role: String, sides := 26, tone := 1.0, flat := 1.0) -> void:
 	if lod != NEAR:
 		sides = maxi(8, sides / 2)
 	var rings: Array = []
@@ -195,7 +195,7 @@ func clay(o: Vector3, prof: PackedVector2Array, flutes: int, cut: float, lean: V
 			var wave := cos((a + ph) * float(flutes) + sin(a * 2.0 + ph) * 0.8 + t * 1.3)
 			var k := 1.0 + cut * (1.0 - t * 0.55) * wave * (0.6 + 0.8 * VoxelVolume.hash3(int(a * 1.7), 3, sd + 7)) + (VoxelVolume.hash3(s, i, sd + 21) - 0.5) * 0.10
 			var y := prof[i].y * (1.0 + (VoxelVolume.hash3(s, i + 9, sd + 22) - 0.5) * 0.05 * minf(1.0, float(i)))
-			ring.append(o + Vector3(cos(a) * prof[i].x * k + lean.x * t * t, y, sin(a) * prof[i].x * k + lean.y * t * t))
+			ring.append(o + Vector3(cos(a) * prof[i].x * k + lean.x * t * t, y, sin(a) * prof[i].x * k * flat + lean.y * t * t))
 		rings.append(ring)
 	for i in prof.size() - 1:
 		var lo: PackedVector3Array = rings[i]

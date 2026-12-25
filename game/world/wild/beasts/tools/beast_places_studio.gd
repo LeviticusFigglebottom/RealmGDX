@@ -1,7 +1,7 @@
 extends SceneTree
 ## The beasts' places by themselves, for judging before anyone walks to them: a sloping ground of their land, a grown man for size, the
 ## living where they stand. Needs a display. Four views a form: from 80 m, from the way in, at his eyes, and from above.
-##   godot --path game --script res://world/wild/beasts/tools/beast_places_studio.gd -- out=<dir> [only=a,b] [key=7,8,9] [hour=day|dusk|night]
+##   godot --path game --script res://world/wild/beasts/tools/beast_places_studio.gd -- out=<dir> [only=a,b] [key=7,8,9 or 7p2: by its third plan] [hour=day|dusk|night]
 ##     [state={'cleared':true}] [land=temperate|dry|cold|ash] [slope=0.08] [views=far,way,eye,top] [size=1280x720] [tag=x]
 
 const FLOOR := {"dragon_skeleton": "#66793f", "termite_cathedral": "#a89455", "wolf_den": "#57703a"}
@@ -46,7 +46,10 @@ func _run() -> void:
 	var views := String(a.get("views", "far,way,eye,top")).split(",")
 	for id: String in (String(a["only"]).split(",") if a.has("only") else PackedStringArray(BeastPlaces.IDS)):
 		for ks: String in String(a.get("key", "7")).split(","):
-			await _one(id, int(ks), g, st if st is Dictionary else {}, a, views, out, mats, stand, hour)
+			var with: Dictionary = (st as Dictionary).duplicate() if st is Dictionary else {}
+			if ks.contains("p"):                              # key=7p2: by its third plan (BeastPlaces.PLANS)
+				with["plan"] = int(ks.get_slice("p", 1))
+			await _one(id, int(ks.get_slice("p", 0)), g, with, a, views, out, mats, stand, hour)
 	stand.free()
 	ow.free()
 	quit()
@@ -110,7 +113,7 @@ func _one(id: String, key: int, g: Callable, st: Dictionary, a: Dictionary, view
 		for _f in 6:
 			await process_frame
 		RenderingServer.force_draw()
-		root.get_texture().get_image().save_png(out.path_join("%s_%d%s_%s.png" % [id, key, String(a.get("tag", "")), vw]))
+		root.get_texture().get_image().save_png(out.path_join("%s_%d%s%s_%s.png" % [id, key, "p%d" % int(st["plan"]) if st.has("plan") else "", String(a.get("tag", "")), vw]))
 	node.queue_free()
 	await process_frame
 

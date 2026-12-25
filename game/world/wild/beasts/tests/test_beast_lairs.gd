@@ -5,6 +5,7 @@ extends SceneTree
 ##   BL3  each that falls is one fewer in the den, told once; the body does not change before his eyes meanwhile
 ##   BL4  "go in after them" rouses every one; "drive them off" leaves none live, and the runners are gone at the end of a way
 ##   BL5  he goes and comes back: they are no more than the den has left
+##   BL7  a week later, in another season, the den is what it has become meanwhile: more grown ones, no young in the snow
 ##   BL6  planted: a den with nobody at home has no lair; a dead one counted twice is seen
 ## Run: godot --headless --path game --script res://world/wild/beasts/tests/test_beast_lairs.gd
 
@@ -29,9 +30,10 @@ class FakeWorld extends Node3D:
 class FakePlaces extends ValleyPlaces:
 	var left := 6
 	var fell := 0
+	var season := "summer"
 	func body_state(id: String, _lv: Node) -> Dictionary:
 		var k := dens.held(id)
-		return {"state": "intact", "marks": k if not k.is_empty() else {"did": {}, "cleared": left < 1, "n": left}, "facts": {"season": "summer"}}
+		return {"state": "intact", "marks": k if not k.is_empty() else {"did": {}, "cleared": left < 1, "n": left}, "facts": {"season": season}}
 	func beast_fell(_lv: Node, _id: String) -> void:
 		fell += 1
 		left -= 1
@@ -131,6 +133,22 @@ func _den(w: FakeWorld, wm: WildMonsters, id: String, kind: String, hour: float)
 		gone = gone and not bool(was[mini(i, was.size() - 1)]["shown"])
 	vp.dens.tick(null, vp, at, hour, "summer")
 	_gate("BL4 " + kind, up and not vp.dens.is_live(id) and gone and steps, "roused all at once; driven off they run, and are gone")
+	# he is away a week and more: it is winter, two have grown up and the rest have come back
+	vp.dens.tick(null, vp, at + Vector3(200, 0, 0), hour, "summer")
+	vp.bodies.tend([at + Vector3(900, 0, 0)] as Array[Vector3], hour, 0.0)
+	vp.left = 7
+	vp.season = "winter"
+	await _up(vp, id, at, hour)
+	vp.dens.tick(null, vp, at, hour, "winter")
+	form = vp.bodies.made_of(id)["form"]
+	var winter := BeastLife.now(kind, form, hour, BeastLairs.HOUR_S, "winter", 0.0)
+	var young := [0, 0]                                      # there in winter; there in summer
+	for i in winter.size():
+		if String(form["beasts"][i]["role"]) == "young":
+			young[0] += 1 if bool(winter[i]["shown"]) else 0
+			young[1] += 1 if bool(BeastLife.now(kind, form, hour, BeastLairs.HOUR_S, "summer", 0.0)[i]["shown"]) else 0
+	var many := (wm.lairs[BeastLairs.lair_id(id)] as WildBestiary).alive_count() if vp.dens.is_live(id) else -1
+	_gate("BL7 " + kind, many == 7 and young[0] == 0 and (young[1] > 0 or kind == "bone_pit"), "a week later it is what it has become: more of them, no young in the snow (planted: summer has them)", "%d live, young %s" % [many, str(young)])
 	vp.dens.tick(null, vp, at + Vector3(200, 0, 0), hour, "summer")
 	vp.left = 0
 	await _up(vp, id, at, hour)
