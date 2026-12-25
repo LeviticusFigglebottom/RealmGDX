@@ -265,7 +265,8 @@ func _journey_town() -> void:
 		await _day_and_night()
 		nights += 1
 		await _frames(10)
-	_ok("TOWN", "their host rings the player's own town", _vs().is_besieged() and _vs().command.side(v.local_slot) == "town", "after %d nights: %s" % [nights, str(_vs().state().siege)])
+	_ok("TOWN", "their host rings the player's own town", _vs().is_besieged() and _vs().command.side(v.local_slot) == "town", "after %d nights: %s; wars %d, day %d; what he was told: %s" % [nights, str(_vs().state().siege), int(_pol().get("wars", 0)), int(v.session.chronicle.call(&"get_tick")) / 1440,
+		str(_wc().log_lines.map(func(l: Dictionary) -> String: return "%s: %s" % [l.kind, String(l.text).left(160)])).right(900)])
 	if not _vs().is_besieged():
 		await _quit_journey()
 		return
