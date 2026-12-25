@@ -1,12 +1,13 @@
-# Result 1225_final-ad-on-86ae5988_gt9 (complete, by GT9)
+# Result 1225_final-ad-on-86ae5988_gt9 (part, 2 to come, by GT9)
 - branch: claude/cloud-z-final @ 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **2 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
 **Taken by GT9, 21:07 UTC, from the parts a and d of cloud-z-final, by the lead's word: test_hamlet_play, and after it , test_wide_bodies; on 86ae59887.** What is not named here is free.
 
 f1d0b415 is not in 86ae59887 either: test_town_life_journey is run plain first, and then with that one line laid over it in my own tree, so that its verdict on the game is known.
 test_n_evening_e2e and test_town_life_journey: GT6 has them; test_wide_bodies: GT10. Not begun here.
 21:38 UTC: test_town_life_journey plain is taken here after all, GT6 has freed it.
+21:48 UTC: test_valley_mounts twice, alone on the box, for its PERF row (GT8 had 135 us beside other suites, no judgement).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
