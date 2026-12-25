@@ -1201,7 +1201,7 @@
       "if": [
        "found"
       ],
-      "say": "\"Square ones, that's right, those are mine.\" {smith} turns the spike over. \"Two pails. I remember it, because nobody ever wants two pails. {sawyer} came over for them, from your {village}. Paid at once and forgot the change.\" Slowly {smith} puts the spike down. \"Why? What did you build with them?\"",
+      "say": "\"Square ones, that's right, I sold those.\" {smith} turns the spike over. \"Two pails. I remember it, because nobody ever wants two pails. {sawyer} came over for them, from your {village}. Paid at once and forgot the change.\" Slowly {smith} puts the spike down. \"Why? What did you build with them?\"",
       "marks": [
        "bought"
       ]
@@ -1329,7 +1329,7 @@
     },
     {
      "who": "smith",
-     "why": "somebody in {other} makes square spikes",
+     "why": "somebody in {other} sells square spikes",
      "if": [
       "found"
      ]
@@ -1499,7 +1499,7 @@
      "road": "Buy your boards in {village} now. In a month there won't be any, nor a tree to make them from.",
      "week": {
       "who": "sawyer",
-      "say": "\"Look at that yard! Full to the fence!\" {sawyer} laughs, and stops when {mate} walks by. \"Here. That's your part.\" The voice drops. \"Did the smith over there ever say who bought the spikes? No? No. Good.\"",
+      "say": "\"Look at that yard! Full to the fence!\" {sawyer} laughs, and stops when {mate} walks by. \"Here. That's your part.\" The voice drops. \"Did {smith}, over there, ever say who bought the spikes? No? No. Good.\"",
       "give": 40
      },
      "greet": "Boards! Cheap boards!",
