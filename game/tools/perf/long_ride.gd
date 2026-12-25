@@ -132,6 +132,7 @@ func _tell_who() -> void:
 	print("WHO %d frames, %.2f ms each: %.2f ms of them told below" % [_who_n, _who_us / n / 1000.0, named / n / 1000.0])
 	for k: String in ks.slice(0, 70):
 		print("WHO %7.3f ms a frame, %6.2f turns a frame  %s" % [_who[k][0] / n / 1000.0, _who[k][1] / n, k])
+	Lap.tell(n)
 	for k: String in _mon:
 		print("MON %12.2f  %s" % [_mon[k] / maxf(_mon_n, 1.0), k])
 
@@ -295,6 +296,7 @@ func _run() -> void:
 	var card_most := 0
 	var worst := {}                          # whose turn -> [times over `long`, ms together, the longest, where]
 	var unhorsed := 0
+	Lap.us.clear()
 	print("RIDE BEGINS %.3f" % Time.get_unix_time_from_system())
 	while Time.get_ticks_usec() - t0 < int(opt["minutes"] * 60.0e6):
 		own.append((Time.get_ticks_usec() - tool_from) / 1000.0)

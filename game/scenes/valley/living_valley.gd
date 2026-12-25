@@ -2188,14 +2188,20 @@ func _bind_lock_on_and_aim_hud() -> void:
 
 
 func _process(dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if not _ready_done or session == null or world == null:
 		return
+	zz_t = Lap.at("living_valley._process | if not _ready_done or session == null or world == null:", zz_t)
 	_unsaved_s += dt
+	zz_t = Lap.at("living_valley._process | _unsaved_s += dt", zz_t)
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	zz_t = Lap.at("living_valley._process | if _in_dungeon:", zz_t)
 	_dungeon_ahead_tick(dt)
+	zz_t = Lap.at("living_valley._process | _dungeon_ahead_tick(dt)", zz_t)
 	_sync_form_vfx(dt)
+	zz_t = Lap.at("living_valley._process | _sync_form_vfx(dt)", zz_t)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -2228,34 +2234,49 @@ func _process(dt: float) -> void:
 					near_h,
 					true
 				)
+	zz_t = Lap.at("living_valley._process | if player_actor != null and is_instance_valid(player_actor):", zz_t)
 	world.pump_streamer(1, 2000)
+	zz_t = Lap.at("living_valley._process | world.pump_streamer(1, 2000)", zz_t)
 	_look_t += dt
+	zz_t = Lap.at("living_valley._process | _look_t += dt", zz_t)
 	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
 		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
 		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
 			apply_live_weather_to_scene()
+	zz_t = Lap.at("living_valley._process | if _look_t > 2.0 and not _in_dungeon and world.region != null and worl", zz_t)
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
+	zz_t = Lap.at("living_valley._process | if not _in_dungeon and road_encounters != null and is_instance_valid(r", zz_t)
 	_tick_live_combat(dt)
+	zz_t = Lap.at("living_valley._process | _tick_live_combat(dt)", zz_t)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	zz_t = Lap.at("living_valley._process | ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, or", zz_t)
 	if ThemeTown.runs("siege"):
 		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	zz_t = Lap.at("living_valley._process | if ThemeTown.runs('siege'):", zz_t)
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	else:
 		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
+	zz_t = Lap.at("living_valley._process | if not _in_dungeon:", zz_t)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	zz_t = Lap.at("living_valley._process | if ai_director != null and is_instance_valid(ai_director):", zz_t)
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	zz_t = Lap.at("living_valley._process | if not _in_dungeon:", zz_t)
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	zz_t = Lap.at("living_valley._process | ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation que", zz_t)
 	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
+	zz_t = Lap.at("living_valley._process | ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye", zz_t)
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
+	zz_t = Lap.at("living_valley._process | ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on s", zz_t)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	zz_t = Lap.at("living_valley._process | _sync_district_banner(false)", zz_t)
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		# A save falls neither in a defeat nor in its wake: it waits out the grace (ValleyPassage).
 		var combat_busy := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (player_actor != null and is_instance_valid(player_actor) \
@@ -2271,7 +2292,9 @@ func _process(dt: float) -> void:
 				"background": autosave_behind_play,
 			})
 
+	zz_t = Lap.at("living_valley._process | if autosave_manager != null and enable_autosave and not is_automated_m", zz_t)
 	_hud_accum += dt
+	zz_t = Lap.at("living_valley._process | _hud_accum += dt", zz_t)
 	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
 		_refresh_hud_if_dirty()
@@ -2287,6 +2310,7 @@ func _process(dt: float) -> void:
 				hud_orchestrator.acoustics_director.tick(0.25)
 				if was_m or DisplayServer.get_name() == "headless":
 					AudioServer.set_bus_mute(0, true)
+	zz_t = Lap.at("living_valley._process | if _hud_accum >= 0.25:", zz_t)
 
 
 func toggle_camera_view() -> void:
@@ -5558,53 +5582,79 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 
 
 func _tick_live_combat(dt: float) -> void:
+	var zz_t := Time.get_ticks_usec()
 	if player_actor == null or not is_instance_valid(player_actor) or weapon_loadout == null:
 		return
 
 	# Hit-stop freezes the fighters (ActionFSM.hitstop and the encounter tick below), never this function:
 	# the trail, the sparks, the telegraphs and the HUD keep running through it.
+	zz_t = Lap.at("living_valley._tick_live_combat | if player_actor == null or not is_instance_valid(player_actor) or weap", zz_t)
 	var frozen := _hitstop_t > 0.0
+	zz_t = Lap.at("living_valley._tick_live_combat | var frozen := _hitstop_t > 0.0", zz_t)
 	if frozen:
 		_hitstop_t = maxf(0.0, _hitstop_t - dt)
 
+	zz_t = Lap.at("living_valley._tick_live_combat | if frozen:", zz_t)
 	var fsm := player_actor.fsm
+	zz_t = Lap.at("living_valley._tick_live_combat | var fsm := player_actor.fsm", zz_t)
 	var active_arch := _active_archetype()
+	zz_t = Lap.at("living_valley._tick_live_combat | var active_arch := _active_archetype()", zz_t)
 	var prof := _active_combat_profile()
+	zz_t = Lap.at("living_valley._tick_live_combat | var prof := _active_combat_profile()", zz_t)
 	var has_shield := bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	zz_t = Lap.at("living_valley._tick_live_combat | var has_shield := bool(weapon_loadout.get_active_loadout().get('has_sh", zz_t)
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
+	zz_t = Lap.at("living_valley._tick_live_combat | var view: StringName = player_ctrl.view if (player_ctrl != null and is", zz_t)
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
 		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
+	zz_t = Lap.at("living_valley._tick_live_combat | if fsm != null and CombatProfiles.has_archetype(active_arch):", zz_t)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
+	zz_t = Lap.at("living_valley._tick_live_combat | var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK", zz_t)
 	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
+	zz_t = Lap.at("living_valley._tick_live_combat | _combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, p", zz_t)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
+	zz_t = Lap.at("living_valley._tick_live_combat | _parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local", zz_t)
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
+	zz_t = Lap.at("living_valley._tick_live_combat | player_actor.parry_judge = _player_parry_open if combat_sys != null el", zz_t)
 	player_actor.strike_host = _on_hero_strike
+	zz_t = Lap.at("living_valley._tick_live_combat | player_actor.strike_host = _on_hero_strike", zz_t)
 	player_actor.throw_judge = _throw_wanted
+	zz_t = Lap.at("living_valley._tick_live_combat | player_actor.throw_judge = _throw_wanted", zz_t)
 	player_actor.shot_way = _hero_shot_way
+	zz_t = Lap.at("living_valley._tick_live_combat | player_actor.shot_way = _hero_shot_way", zz_t)
 	if player_actor.anim != null and fsm != null:
 		player_actor.anim.casting = active_arch == "spell_staff" and fsm.is_attack() and not _staff_strikes(fsm)
+	zz_t = Lap.at("living_valley._tick_live_combat | if player_actor.anim != null and fsm != null:", zz_t)
 	if not player_actor.anim_event.is_connected(_on_hero_beat):
 		player_actor.anim_event.connect(_on_hero_beat)
+	zz_t = Lap.at("living_valley._tick_live_combat | if not player_actor.anim_event.is_connected(_on_hero_beat):", zz_t)
 	_was_blocking = is_blocking
 
+	zz_t = Lap.at("living_valley._tick_live_combat | _was_blocking = is_blocking", zz_t)
 	if player_actor.anim != null:
 		player_actor.anim.shield_raised = is_blocking and has_shield
 
 	# Bow draw, staff charge and melee swings follow the FSM.
+	zz_t = Lap.at("living_valley._tick_live_combat | if player_actor.anim != null:", zz_t)
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
+	zz_t = Lap.at("living_valley._tick_live_combat | var ranged := active_arch == 'recurve_bow' or active_arch == 'spell_st", zz_t)
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
+	zz_t = Lap.at("living_valley._tick_live_combat | var drawing := false", zz_t)
 	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
+	zz_t = Lap.at("living_valley._tick_live_combat | _reload_t = maxf(0.0, _reload_t - dt) if active_arch == 'recurve_bow' ", zz_t)
 	if player_actor.anim != null:
 		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	zz_t = Lap.at("living_valley._tick_live_combat | if player_actor.anim != null:", zz_t)
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
 			hud.show_toast(ScreenWords.w("valley.living.you_are_still_winding_the"))
+	zz_t = Lap.at("living_valley._tick_live_combat | if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WI", zz_t)
 	if fsm != null and not frozen:
 		_note_press(fsm, dt)             # (a thrown thing is aimed the same way)
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
@@ -5645,17 +5695,21 @@ func _tick_live_combat(dt: float) -> void:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
 		drawing = true
+	zz_t = Lap.at("living_valley._tick_live_combat | if fsm != null and not frozen:", zz_t)
 	if active_arch == "recurve_bow" or Throwing.model(_equipped_world_weapon) != "":
 		shot_depth.watch(dt, _shot_marks)
 	else:
 		shot_depth.forget()
+	zz_t = Lap.at("living_valley._tick_live_combat | if active_arch == 'recurve_bow' or Throwing.model(_equipped_world_weap", zz_t)
 	wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))
+	zz_t = Lap.at("living_valley._tick_live_combat | wind_aim.tick(self, dt, _shot_in_hand(drawing, active_arch))", zz_t)
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.ranged_aiming = drawing
 		player_ctrl.shot_flies = _active_projectiles.any(func(p: Variant) -> bool:      # untyped: one freed meanwhile is no RangedArrowProjectile any more
 			return is_instance_valid(p) and p.is_flying() and p.flight_time < SHOT_WATCHED_S)
 		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t if active_arch == "spell_staff" else clampf(fsm.hold / 0.5, 0.0, 1.0)) if drawing else 0.0
 
+	zz_t = Lap.at("living_valley._tick_live_combat | if player_ctrl != null and is_instance_valid(player_ctrl):", zz_t)
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		weapon_trail_vfx.step_trail(dt)
 		var sm := weapon_trail_vfx.get_sparks_multimesh()
@@ -5663,6 +5717,7 @@ func _tick_live_combat(dt: float) -> void:
 			sm.visible = weapon_trail_vfx.get_active_spark_count() > 0
 
 	# Prune expired player projectiles cleanly
+	zz_t = Lap.at("living_valley._tick_live_combat | if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):", zz_t)
 	if not _active_projectiles.is_empty():
 		var live_p: Array[RangedArrowProjectile] = []
 		for p: RangedArrowProjectile in _active_projectiles:
@@ -5672,6 +5727,7 @@ func _tick_live_combat(dt: float) -> void:
 
 	# Downed: 0 HP puts the hero on the ground; after 2.5 s he wakes to what the journey's defeat rules drew
 	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
+	zz_t = Lap.at("living_valley._tick_live_combat | if not _active_projectiles.is_empty():", zz_t)
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if not _bout_lost:
@@ -5689,12 +5745,15 @@ func _tick_live_combat(dt: float) -> void:
 				_hud_last_sig = ""
 			else:
 				_wake_from_defeat()   # _rise_from_defeat ends the down and sets the grace (DEFEAT_WAKE_GRACE_S), clear of the foes
+	zz_t = Lap.at("living_valley._tick_live_combat | if _downed_t >= 0.0:", zz_t)
 	if on_the_road:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
+	zz_t = Lap.at("living_valley._tick_live_combat | if on_the_road:", zz_t)
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
 
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
+	zz_t = Lap.at("living_valley._tick_live_combat | if _revive_grace_t > 0.0:", zz_t)
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
 		if not frozen:
 			# The enemies fight the hero's own body: their swings are swept against his hurtboxes and land through
@@ -5735,6 +5794,9 @@ func _tick_live_combat(dt: float) -> void:
 
 ## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
 ## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
+	zz_t = Lap.at("living_valley._tick_live_combat | if not _in_dungeon and combat_encounters != null and is_instance_valid", zz_t)
+
+
 func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
 	if player_actor == null or player_actor.rig == null:
 		return fallback
@@ -6098,14 +6160,20 @@ func _compute_hud_dirty_signature() -> String:
 
 
 func _refresh_hud_if_dirty() -> bool:
+	var zz_t := Time.get_ticks_usec()
 	if hud == null or session == null:
 		return false
+	zz_t = Lap.at("living_valley._refresh_hud_if_dirty | if hud == null or session == null:", zz_t)
 	var sig := _compute_hud_dirty_signature()
+	zz_t = Lap.at("living_valley._refresh_hud_if_dirty | var sig := _compute_hud_dirty_signature()", zz_t)
 	if sig == _hud_last_sig:
 		_hud_skipped_refreshes += 1
 		return false
+	zz_t = Lap.at("living_valley._refresh_hud_if_dirty | if sig == _hud_last_sig:", zz_t)
 	_hud_last_sig = sig
+	zz_t = Lap.at("living_valley._refresh_hud_if_dirty | _hud_last_sig = sig", zz_t)
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	zz_t = Lap.at("living_valley._refresh_hud_if_dirty | hud.refresh(session, world, current_camera_label(), _in_dungeon)", zz_t)
 	return true
 
 
