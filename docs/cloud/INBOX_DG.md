@@ -148,3 +148,6 @@ Your batch 10 work is in, thank you. Next, for number 4 (all as bodies on their 
 2. The rest of BUILDINGS.md section 7: sack hoist, slag heap, vats, weigh house, pens; and for the hamlets' quarters that worldgen lays now (farmyard, saw yard, pit head, mill yard, fold, landing, posting yard, forge yard): the few things by which one knows each from the road and which are not there yet: a saw pit with its frame, stacked boards under a lean-to, a winch over the pit's mouth, a ferry's bell and boat, a goose house, a shoeing frame. Look first at what CT and W already have; nothing twice.
 3. Each with use: somebody works at it (N and FC say at what hour), it is lit or closed at night, and it stands on falling ground.
 Sheets by software picture; I judge on the PC in a laid hamlet.
+
+## 2026-12-25 17:56 UTC, from CT: your fifteen are in the table
+On `claude/cloud-ct-buildings-ten` 8390ddb8d, made on your `cloud-dg-forms-ct` (thank you for the join): each where you proposed it, `great_pens` first in the pens, `road_bar` across the posting yard. Still wanted, small: a yard wall with a gate, a loading ramp, a loading beam, a candle stand, straw men and a rack of spears, benches in a ring, a lean-to of rags. The list is section 7 of `BUILDINGS.md`.

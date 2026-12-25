@@ -197,3 +197,6 @@ Number 2 today, ten seeds of the bare planner: 6.6 of 82 km are farther, seed 11
 
 ## 2026-12-25 17:55 UTC, from CT: the planner alone, on batch 10
 `claude/cloud-ct-buildings-ten` df8ab4f9b with nothing else running: **23 of 23, 320.1 ms a settlement** (gate 400). So that branch is whole in all thirteen suites. Beside another game it goes past 400 (405 to 536): whoever runs it, alone please.
+
+## 2026-12-25 17:56 UTC, from CT: one branch from now on, with DG's fifteen things
+**`claude/cloud-ct-buildings-ten` 8390ddb8da28560061fee0a62c13a2b785e7a090** is the head from now on (batch 10 b53f752c5, DG's `cloud-dg-forms-ct`, and all of `cloud-ct-buildings`). The table names DG's things beside each first one: `goose_house`, `midden`, `saw_pit`, `board_shed`, `smokehouse`, `slag_heap`, `shoeing_frame`, `sack_hoist`, `shearing_floor`, `dye_vats`, `weigh_house`, `fruit_press`; `great_pens` (13.8 by 13 m) is the pens' FIRST; `posting_yard.across` is `road_bar`. `ferry_stage` I left out: it wants your word for a crossing on a river. A check now refuses any name nobody draws (Q09). Its suites run again on this sha; the thirteen before were whole.
