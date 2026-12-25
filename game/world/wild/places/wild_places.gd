@@ -28,6 +28,7 @@ const KIND_NEST := "nest"
 const STREAM_PLACE := RealmRng.STREAM_WG_POI
 
 static var _cache: Dictionary = {}
+static var _cache_mutex := Mutex.new()       # the country's places are laid on a worker
 
 var data: Dictionary = {}
 var places: Dictionary = {}      # poi id -> entry
@@ -37,11 +38,19 @@ var rules: Dictionary = {}
 
 
 static func load_json(rel: String) -> Dictionary:
-	if _cache.has(rel):
-		return _cache[rel]
+	_cache_mutex.lock()
+	var had: Variant = _cache.get(rel)
+	_cache_mutex.unlock()
+	if had is Dictionary:
+		return had
 	var d: Variant = DataRoot.load_json(rel)
 	var out: Dictionary = d if d is Dictionary else {}
-	_cache[rel] = out
+	_cache_mutex.lock()
+	if _cache.has(rel):                          # another was first: one copy for all
+		out = _cache[rel]
+	else:
+		_cache[rel] = out
+	_cache_mutex.unlock()
 	return out
 
 

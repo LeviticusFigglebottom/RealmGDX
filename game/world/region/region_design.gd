@@ -1711,8 +1711,10 @@ func cave_mouths() -> Array:
 			continue
 		keep.append({"pos": Vector2(px[k], pz[k]) + d * 7.0, "y": hf[ci * 2], "facing": d, "relief": rel})
 	keep.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if a["relief"] != b["relief"]:
-			return float(a["relief"]) > float(b["relief"])
+		var ra: float = a["relief"]
+		var rb: float = b["relief"]
+		if ra != rb:
+			return ra > rb
 		var pa: Vector2 = a["pos"]
 		var pb: Vector2 = b["pos"]
 		return pa.x < pb.x if pa.x != pb.x else pa.y < pb.y)

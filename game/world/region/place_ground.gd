@@ -100,8 +100,10 @@ func fit(kind: String, near: Vector2, reach := 0.0, over := {}) -> Dictionary:
 		_:
 			spots = _on_land(row, near, rch)
 	spots.sort_custom(func(a: Array, b: Array) -> bool:
-		if a[0] != b[0]:
-			return float(a[0]) < float(b[0])
+		var ca: float = a[0]
+		var cb: float = b[0]
+		if ca != cb:
+			return ca < cb
 		var pa: Vector2 = a[1]
 		var pb: Vector2 = b[1]
 		return pa.x < pb.x if pa.x != pb.x else pa.y < pb.y)
@@ -177,25 +179,28 @@ func seasons(first: Dictionary) -> Array:
 	if found.size() < 2:
 		return found
 	# A camp drinks: a ground far from water is taken only where there is no other.
-	var dry := func(g: Dictionary) -> float: return 6.0 if float(g["water_m"]) < 0.0 else 0.0
 	var out: Array = [first]
 	var rest := found.slice(1)
 	var hi: Dictionary = rest[0]
 	var lo: Dictionary = rest[0]
 	for g3: Dictionary in rest:
-		if float(g3["open_m"]) - dry.call(g3) > float(hi["open_m"]) - dry.call(hi):
+		if float(g3["open_m"]) - _dry(g3) > float(hi["open_m"]) - _dry(hi):
 			hi = g3
-		if float(g3["open_m"]) + dry.call(g3) < float(lo["open_m"]) + dry.call(lo):
+		if float(g3["open_m"]) + _dry(g3) < float(lo["open_m"]) + _dry(lo):
 			lo = g3
 	out.append(hi)
-	if lo != hi:
+	if not is_same(lo, hi):
 		out.append(lo)
 	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["open_m"]) > float(q["open_m"]))
 	for i in out.size():
 		out[i]["season"] = "summer" if i == 0 else ("winter" if i == out.size() - 1 else "between")
-		if out[i] != first:
+		if not is_same(out[i], first):
 			take(out[i])
 	return out
+
+
+static func _dry(g: Dictionary) -> float:
+	return 6.0 if float(g["water_m"]) < 0.0 else 0.0
 
 
 ## Metres to the nearest water of any kind, within `most`; -1: none.
@@ -218,14 +223,28 @@ func _road_m(p: Vector2) -> float:
 	return maxf(Poi._road_dist(_roads, p), 0.0)
 
 
+var _stretches: Array = []              # the roads in lengths of 24 points: [id, from, to, middle, how far it reaches]
+
 ## The nearest point of a road and its id: [point, id, metres from the road's middle].
 func road_near(p: Vector2, most := 400.0) -> Array:
 	var best := most
 	var at := Vector2.INF
 	var id := ""
-	for rid: String in design.road_splines:
+	if _stretches.is_empty():
+		for rid0: String in design.road_splines:
+			var poly0: PackedVector2Array = design.road_splines[rid0]
+			for from in range(1, poly0.size(), 24):
+				var to := mini(from + 24, poly0.size())
+				var box := Rect2(poly0[from - 1], Vector2.ZERO)
+				for k in range(from, to):
+					box = box.expand(poly0[k])
+				_stretches.append([rid0, from, to, box.get_center(), box.size.length() * 0.5])
+	for st: Array in _stretches:
+		if (st[3] as Vector2).distance_to(p) - float(st[4]) > best:      # none of it is nearer
+			continue
+		var rid := String(st[0])
 		var poly: PackedVector2Array = design.road_splines[rid]
-		for i in range(1, poly.size()):
+		for i in range(int(st[1]), int(st[2])):
 			if poly[i].distance_to(p) > best + poly[i].distance_to(poly[i - 1]):
 				continue
 			var q := Geometry2D.get_closest_point_to_segment(p, poly[i - 1], poly[i])
@@ -251,6 +270,11 @@ func _lh(row: Dictionary) -> Vector2:
 	return Vector2(float(h[0]), float(h[1]))
 
 
+var _asked_at := Vector2.INF
+var _asked_h: Dictionary = {}           # lattice half width -> its heights
+var _asked_over: Dictionary = {}        # point -> how far it stands over the ground round it
+var _asked_woods: Dictionary = {}       # point -> RegionDesign.woods
+
 ## Level plots, open land, woods, rises, banks and mires: a lattice of heights round `near`, once, and each word's own liking.
 func _on_land(row: Dictionary, near: Vector2, rch: float) -> Array:
 	var g := String(row["ground"])
@@ -266,7 +290,14 @@ func _on_land(row: Dictionary, near: Vector2, rch: float) -> Array:
 		for i in w:
 			xs.append(o.x + i * STEP)
 			zs.append(o.y + j * STEP)
-	var h := design.design_heights(xs, zs)
+	if near != _asked_at:                               # several kinds are tried on one spot: what the land is there is asked once
+		_asked_at = near
+		_asked_h.clear()
+		_asked_over.clear()
+		_asked_woods.clear()
+	if not _asked_h.has(n):
+		_asked_h[n] = design.design_heights(xs, zs)
+	var h: PackedFloat64Array = _asked_h[n]
 	var out: Array = []
 	for j in range(m, w - m):
 		for i in range(m, w - m):
@@ -286,15 +317,18 @@ func _on_land(row: Dictionary, near: Vector2, rch: float) -> Array:
 			var extra := {}
 			match g:
 				"rise":
-					var sum := 0.0
-					var top := true
-					for a in RING:
-						var q := Vector2.from_angle(TAU * a / RING) * 6.0
-						sum += h[(j + roundi(q.y)) * w + i + roundi(q.x)]
-					for d: int in [1, -1, w, -w]:
-						top = top and h[k] >= h[k + d] - 0.6
-					var over := h[k] - sum / RING
-					if not top or over < float(row["over"]):
+					var top := h[k] >= h[k + 1] - 0.6 and h[k] >= h[k - 1] - 0.6 and h[k] >= h[k + w] - 0.6 and h[k] >= h[k - w] - 0.6
+					if not top:
+						continue
+					var over: float = _asked_over.get(p, INF)
+					if is_inf(over):
+						var sum := 0.0
+						for a in RING:
+							var q := Vector2.from_angle(TAU * a / RING) * 6.0
+							sum += h[(j + roundi(q.y)) * w + i + roundi(q.x)]
+						over = h[k] - sum / RING
+						_asked_over[p] = over
+					if over < float(row["over"]):
 						continue
 					cost -= minf(over, 9.0) * 0.6
 					extra = {"over_m": over}
@@ -317,7 +351,11 @@ func _on_land(row: Dictionary, near: Vector2, rch: float) -> Array:
 	if g == "wood":                                     # the woods and the mires are asked of the likeliest spots only
 		out.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 		out = out.slice(0, 160).filter(func(s: Array) -> bool:
-			var wd := design.woods((s[1] as Vector2).x, (s[1] as Vector2).y)
+			var wp: Vector2 = s[1]
+			var wd: float = _asked_woods.get(wp, INF)
+			if is_inf(wd):
+				wd = design.woods(wp.x, wp.y)
+				_asked_woods[wp] = wd
 			s[0] = float(s[0]) - wd * 2.0
 			return wd >= float(row["woods"]))
 	elif g == "mire":
@@ -603,6 +641,12 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 	var dug := g in ["bank", "cliff"]
 	if g == "channel":
 		return _banks(kind, row, c, yaw, lh, x, by_road)
+	if not dug and g != "shallow":                       # most spots fall here, and their heights are known: before water and roads are asked of each point
+		for h0: float in hs:
+			lo = minf(lo, h0)
+			hi = maxf(hi, h0)
+		if hi - lo > float(row["relief"]):
+			return _no(g + ":relief")
 	var back := 0.0
 	var wet_n := 0
 	for k in xs.size():

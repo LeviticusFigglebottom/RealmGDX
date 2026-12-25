@@ -23,6 +23,9 @@ const SOURCE := "country"
 const FARM_POI := "site:farmstead"
 ## In the design (`design_rows`) a kind stands on ground of its own (PlaceGround): each row has it as `ground`, and `pos` is where
 ## one who comes to it stands. That is the only time ground can be made level, so the rows are the design's (RegionDesign.places).
+## Where no kind finds ground the road is walked on so far and asked again, till the next place's own turn (tests: INF, once only).
+static var walk_on_m := 120.0
+const ASKED := 3                  # spots asked round a hamlet and in an empty page
 const DRAWS := 10                 # how many kinds of the deck are tried on a spot before it stays empty
 
 
@@ -186,6 +189,7 @@ static var only: Array = []
 var wp: WildPlaces
 var rules: Dictionary = {}
 var _grounded := false
+var _none_near: Dictionary = {}  # kind -> [where it found no ground], while the country is laid
 var _known: Dictionary = {}      # kinds Belorgard's own valley already has
 var stats: Dictionary = {}       # what the last plan did: {roads_m, by_source, tried, ms}
 
@@ -307,13 +311,28 @@ func _settle(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: i
 		deck.remove_at(i)
 		if out.any(func(o: Dictionary) -> bool: return String(o["poi"]) == poi and at.distance_to(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z)) < float(_r("repeat_m", 650.0))):
 			continue
+		var none: Array = _none_near.get(poi, [])            # it found nothing close by just now: the same ground is not searched twice
+		if is_finite(walk_on_m) and none.any(func(o2: Vector2) -> bool: return o2.distance_to(at) < float(PlaceGround.row_of(poi).get("reach_m", 0.0)) * 0.5):
+			continue
 		var g := t.ground_for(poi, at)
+		if g.is_empty():
+			_none_near[poi] = none + [at]
 		if g.is_empty() or not _spaced(g["pos"], poi, out):
 			continue
 		var c: Vector2 = g["call"]
 		out.append(_row(poi, Vector3(c.x, float(g["call_y"]), c.y), how, extra.merged({"ground": g})))
 		t.took(g)
 		return true
+	return false
+
+
+## One place between `r0` and `r1` metres from `c`: a spot without ground for any kind is not the last word.
+func _ask_round(world_seed: int, t: CountryTerrain, c: Vector2, r0: float, r1: float, out: Array, key: int, how: String) -> bool:
+	for n in ASKED if is_finite(walk_on_m) else 1:
+		var k := key + n * 100000
+		var q := _near(t, c, r0, r1, k, world_seed)
+		if q.is_finite() and _settle(world_seed, t, Vector2(q.x, q.z), out, k, how):
+			return true
 	return false
 
 
@@ -435,6 +454,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 	var t0 := Time.get_ticks_usec()
 	stats = {"roads_m": 0.0, "by_source": {}, "tried": 0}
 	_grounded = t.grounded()
+	_none_near.clear()
 	var out: Array = []
 	var max_n := int(_r("max_places", 40))
 	# the farmstead (and any later site of the kind): its own small act, first so nothing crowds it
@@ -450,6 +470,7 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 	for rd: Dictionary in t.roads():
 		var pts: PackedVector2Array = rd["points"]
 		var along := 0.0
+		var after := 0.0                                 # where the next place has its turn, whatever becomes of this one
 		var next := float(_r("road_first_m", 120.0)) + RealmRng.draw_f01(world_seed, RealmRng.hash_string(String(rd["id"])) & 0x7FFFFFFF, STREAM_PLACE, 1) * step * 0.5
 		for i in range(1, pts.size()):
 			var a := pts[i - 1]
@@ -459,11 +480,14 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 			while seg > 0.01 and along + seg >= next and out.size() < max_n:
 				var at := a.lerp(b, (next - along) / seg)
 				key += 1
+				if _grounded:
+					if after <= next:
+						after = next + _gap(world_seed, key)
+					var stood := not ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"] and _settle(world_seed, t, at, out, key, "road", {"road": String(rd["id"])})
+					next = after if stood else minf(next + walk_on_m, after)
+					continue
 				next += _gap(world_seed, key)
 				if ground_ok(t, at.x, at.y) in ["edge", "basin", "town", "keep_out"]:
-					continue
-				if _grounded:
-					_settle(world_seed, t, at, out, key, "road", {"road": String(rd["id"])})
 					continue
 				var poi := _pick(world_seed, t, at, out, key)
 				if poi == "":
@@ -480,11 +504,11 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 		key += 1
 		var c: Vector2 = tw["pos"]
 		var r0 := float(tw["radius"]) + float(ring[0])
+		if _grounded:
+			_ask_round(world_seed, t, c, r0, float(tw["radius"]) + float(ring[1]), out, key, "hamlet")
+			continue
 		var q := _near(t, c, r0, float(tw["radius"]) + float(ring[1]), key, world_seed)
 		if not q.is_finite():
-			continue
-		if _grounded:
-			_settle(world_seed, t, Vector2(q.x, q.z), out, key, "hamlet")
 			continue
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):
@@ -502,11 +526,11 @@ func plan(world_seed: int, t: CountryTerrain, known: Array = []) -> Array:
 				break
 		if not empty or not t.playable().grow(-float(_r("edge_m", 40.0))).intersects(pg):
 			continue
+		if _grounded:
+			_ask_round(world_seed, t, mid, 40.0, float(_r("page_reach_m", 200.0)), out, key, "page")
+			continue
 		var q := _near(t, mid, 40.0, float(_r("page_reach_m", 200.0)), key, world_seed)
 		if not q.is_finite():
-			continue
-		if _grounded:
-			_settle(world_seed, t, Vector2(q.x, q.z), out, key, "page")
 			continue
 		var poi := _pick(world_seed, t, Vector2(q.x, q.z), out, key)
 		if poi != "" and _spaced(Vector2(q.x, q.z), poi, out):
