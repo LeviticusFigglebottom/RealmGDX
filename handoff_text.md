@@ -1,30 +1,44 @@
-**If you take over: read this section, then `gate/QUEUE.md`, `INBOX_GT3.md` (last sections), and take the open lines of the table below.** I am a test runner; I hold no game code. Nothing of mine is unpushed except runs in progress, which are lost with the box and have to be run again. Every finished suite is in its `gate/RES_*.md` within a minute.
+## HANDOFF 25 Dec (GT3, last; 20:45 UTC)
 
-**Branches of mine:** only `claude/cloud-gt3-runner`: the scripts I run with and the queue as it stood (README there; works as it is, no game code, nothing to merge). `claude/cloud-gt3-peoples` is an older session's.
+Finished and paused on the owner's word. **Nothing runs, nothing waits, no claim of mine is open; every verdict is in its `gate/RES_<request>_gt3.md`.** I am a test runner: I hold no game code and nothing of mine is to be merged.
 
-**Session of 24 December, second one (since 17:06 UTC; still running 25 December 06:25 UTC). How I work now:**
-1. `openreq.sh` lists requests nobody has a RES file for. `partreq.sh <req> <tree> <prio> suite...` claims a part (it skips what others have named, prints seen.py, queues, builds the tree); for a tree that is here already first `git fetch origin <branch>` and `git -C <tree> checkout -qf <sha>`. The game runs from the RES file: "Still GT3's" at its top names what waits.
-2. Order: weapons and motion, the switch and the country, Z's batches (the trunk), bodies and creatures, the rest. Newest sha of a branch only; the lanes answer within minutes, look for a newer request before a long suite starts.
-3. The switch's rehearsal is done (T: docs/cloud/t/SWITCH.md). Batch 9 (cloud-z-batch9) is under way: z-b9-lands and z-b9-stand are partly mine.
-4. A second look pays: print the track, name the thing that differs, run a commit before and after. Say it when an earlier note was wrong.
+**(a) Branches**
+- `claude/cloud-gt3-runner` (last commit of 25 Dec; no game code): all my scripts, README, `reqs.json` (request to branch and sha), `runner.log` (every verdict with seconds and peak memory). READY as a tool box.
+- `claude/cloud-gt3-peoples`: an older session's, not touched by me.
 
-**Which tests prove what**
-- Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants (646e12a8.../11263 and f01f36db.../6244 since the slopes join; the proof that only one birch and one hazel moved is RES_1223_plants_worldgen.md).
-- Hands and arms: at_ease (1/60 s steps of its own, so load does not matter; plant=3 must fail), arm_clear, weapon_fit, shoulder_attach.
-- Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
+**(b) What is proved, on which sha** (whole rows in the RES files named)
+- **Batch 10, last head 2671836802** (1225_192412_z-b10-last_gt3): n_water_e2e, n_water_rules, grounded_props, country_kept (191 rows), valley_site_dungeon_mount, sk_magic_law, hamlet_play green. road_life_journey was red here in RJ20, a row by the real clock; GT10's repeat is green. The other suites of that list were other runners'.
+- **Old journeys keep their country:** 0e1889845 against 2671836802, journeys 0 to 9 by me and 10 to 19 by GT6, 60 seeds by GT4 and by GT7: nothing differs.
+- **Quick save** 4211cbef2 (perf-quick5) green, **quitting while loading** green when it has room (perf-quit2), all twenty countries identical with the faster planning (perf-same, perf-room).
+- **Getting on** 84babe9a5 (motion-mount7) green. **Getting down** f32b58fe7 (motion-down3): ride_pose 63 of 63 and mount_saved_e2e green, getting_down 7 of 8.
+- **Dungeons** f35150f82 (1225_103351): all 150 places played by hand, 149 to the end; the one that did not, s1_site_12, was mended by the lane afterwards.
 
-**Known reds, not to be chased again**
-- we_horse_keys HOLLOW (two rows): the test asks for the old hunt from the card, gone since 2f9a662b8; WE or Y mend the test.
-- valley_mounts, horse_ride PERF: a ridden tick 105 to 180 us of 100 on a cloud box (117 alone).
-- we_open_sky_journey OJ10 (slower in the gale), z_belorgard_fit FIT1 (loom and villains' board 0.99 m), line_climb LC5 (0.20 m).
-- place_bodies_stand on batch 8 and 9: hermit_cottage BS6, nomad_camp gift and herd, hillfort view, battlefield (3), site:camp_ground (2).
-- test_near_miss on batch 9: the place the test finds has no open sky behind the deer; green on the weapons' own tree.
+**Red, and why**
+- getting_down STILL (f32b58fe7): the test's direction. It sends him into the mare; with `cam_yaw = PI * 0.5` he walks 7 m. The game is right there.
+- country_kept on the worldgen merge **bad9e4fc6**, all six old journeys: `RegionPlanInputs.basin_reach` makes a `LandscapeBuilder.new()` on the newest land revision (4) also for old journeys; with `land_rev = 3` set there all 191 rows are right (1225_183309_look_gt3). Must be mended before that work joins a build. On the same merge: horse_comes_back HB1 and HB3, horse_ride LEDGE, four rows of we_water_unit, one of whistle_town (1225_164015_worldgen_gt3).
+- shot_as_drawn (e9e01c70f): the test measures the bow's turn the wrong way round, not the arrow (1225_195539_weapons_gt3); GT8 has the newer commit 1f265cc69.
+- beast_places BP12 (f27eb3ad2, 1225_193230_creatures-hill-d_gt3).
+- valley_mounts on dfeb680b1: SOUND, 7 breaths where a stride asks one each; its PERF row is a full box.
 
-**Decisions and traps**
-- Memory is the limit (15 GB): two games with the country beside each other and one small one; three at 4.4 GB get killed. Run NOTHING beside the queue: a check of mine cost a run of 16 minutes.
-- A job `alone` holds the queue until the box is empty: put it last. A suite over 2700 s needs `stretch.py <seconds> <name>`.
-- `git checkout` can fail silently on untracked .uid files: use -f and print `git rev-parse`. Never move a tree while a run in it is still to load scripts.
-- Never `sed -i` runner.log, never delete the log of a running job.
-- Suites run with --fixed-fps 60 when their head says so (add.py reads it). A test that counts frames on a full box lets more time go by than it thinks.
+**Never run by me although once claimed, now free** (all on older commits; whoever wants them asks on the newest): post_rail of slopesG5b, the eleven suites of 1225_133557_people-walk, region_close, region_far and region_pages of 1225_160133_perf-orphans, defeat_frame of motion-water12c, place_bodies_stand of 1225_112500 and 1225_122939 creatures-hill. **Never seen by anyone here:** pictures; a headless box has no GPU.
 
-**What I wait for:** nothing; requests come by themselves.
+**(c) Next steps, in order**
+1. Run what the build's own sha asks for: one full list on the final sha, never `seen.py`'s SAME there.
+2. getting_down once more when the lane has turned the camera; country_kept on the first worldgen head that mends `basin_reach`.
+3. The rules of the lead that hold: urgent and "first" before all; weapons and motion, the country, Z's batches, bodies, then age; claim only what begins within ten minutes; a claim without a verdict after 40 minutes is free; a newer request of a lane for the same branch replaces the older; what a change cannot reach is not run again and is written as "not run", never as a pass.
+
+**(d) Traps**
+- Memory decides (15 GB): two games with the country beside each other and one small one. An import takes 2.9 GB. quick_save_behind_play, save_behind_play, valley_save_behind_play, quit_while_loading, region_close and region_left_behind start a second game inside and need 7 to 11 GB: alone. "Killed for memory" is no verdict.
+- Move a tree only with `move.sh`: it refuses while something runs there, and has the tree imported anew. A checkout under a running suite gave 4,733 false SCRIPT ERRORs.
+- A SCRIPT ERROR in a test that waits for something hangs for ever: stop it at once.
+- On 4 cores Godot gives low-priority tasks of the WorkerThreadPool ONE thread: a task that waits for another one stands still.
+- site_puzzles_by_hand takes over 80 minutes whole: `REALM_PZ_ONLY=<part of a name>`; `REALM_PZ_PURE=1` leaves PH6 out.
+- country_kept prints its pairs as [now, was].
+- After a restart of the box: README of the runner branch.
+
+**(e) Who waits for me:** nobody. The motion lane has its answer to motion-down3, the newest request I held.
+
+**Which tests prove what, and reds not to be chased again** (from the older handoff, still true)
+- Ground and plants: home_land, kept_ground, z_belorgard_fit, every_place_stands(_b), out_of_the_water, region_sweep; biome_flora holds the digests of Belorgard's plants. Hands and arms: at_ease, arm_clear, weapon_fit, shoulder_attach. Shipped caches: `tools/ci/shipped_cache_check.sh` with GODOT set.
+- PERF rows of valley_mounts and horse_ride on a cloud box; we_open_sky_journey OJ10; z_belorgard_fit FIT1; line_climb LC5; place_bodies_stand of batches 8 and 9 (hermit_cottage BS6, nomad_camp, hillfort view, battlefield, camp_ground).
+
