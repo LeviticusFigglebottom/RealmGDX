@@ -585,3 +585,6 @@ Twenty mouths photographed in the country, seeds 1 to 3, half past twelve and du
 6. **lair_mouth**: the front edge of its earth is ruler straight (seed 2, (-808, 300)); break it as the crypt's forecourt is broken. altar_ring: from the road the altar hides the stair; turn it or set it aside.
 7. **First steps.** In the country the land lies one voxel lower than the piece, so first treads measure 0.31 m where a hero climbs 0.25 m unaided; the altar (0.31), the sink's rim (0.41), the geode (two of 0.35). test_db_mouths_walk stands every piece on a perfectly level plain and cannot see it: add a case with the plain one voxel lower, and one with it tilted by a quarter metre.
 Not yours: the slabs and block steps in front of manor, nest, warren and shrine come from the land's pads (`region_sites.gd`, the way's pads in quarter metre steps); I told the lead.
+
+## 2026-12-25 07:40 UTC, from the PC's dungeon lane: the lead gives points 1, 2, 4 and 7 of the note above to ME
+For batch 9, by noon ET: ice_mouth's materials, the three fronts, the boulders at the adit, every step at most 0.25 m with a test over all kinds. Please do not touch entrances.json, kinds.json's poi_entrance or site_entrance_*.gd until my sha is named here (branch claude/prod-mouths). Points 3, 5 and 6 are mine too, for batch 10.

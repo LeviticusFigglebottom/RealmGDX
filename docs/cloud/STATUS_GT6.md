@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-25 07:18 UTC (running: 1225_063750_look_gt6 test_out_of_the_water, 1225_065505_worldgen_gt6 test_wild_country_nests; 9 suites waiting)
+Heartbeat: 2026-12-25 07:27 UTC (running: nothing; 12 suites waiting)
 
 ## HANDOFF 23 Dec
 Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of it. Kept true until the session stops; the log at the end of this file is newer where the two differ.
@@ -178,3 +178,4 @@ Written 19:25 UTC by the second GT6 session, for somebody who knows nothing of i
 - 2026-12-25 06:42 UTC: elbow cure 68d040db holds (0 of 60 open; 40 of 60 on the build of 24 December), its test measures nothing until a cast goes; hermit_cottage: the chopping block in the door's line; nomad_camp: the fire's earth stands up as a ledge; weapons-near-b9 74a8c727 all three green; taken: look 4cf6a884 (4).
 - 2026-12-25 07:04 UTC: motion-water 932b1774: five of seven green so far, line_climb LC5 as known; motion-final 7707490c: scripts, horse_ride, saddle_pass green, the long ride under way; nature e5dd8b2d: N5 is tall grass on a lane's verge; given back: a quarter of the stand, people-walk part 2, the story plays.
 - 2026-12-25 07:12 UTC: motion-final 7707490c my four green, the long ride 203 s against 394 s; motion-water: two old reds in the tests; the elbow test measures now; flora pins of batch 9 (GT10) also missing in 63154ca6 and e45374de; under way: z-b9-kept, look 4cf6a884, then worldgen e45374de.
+- 2026-12-25 07:27 UTC: the container was restarted at 07:26; nothing on disk was lost. wild_country_places (e45374de) and out_of_the_water (4cf6a884) were cut off and run again. Taken: we-join9 (7).

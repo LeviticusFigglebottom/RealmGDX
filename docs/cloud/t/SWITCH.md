@@ -45,7 +45,7 @@ Tree since 00:08 UTC: `claude/pc-country-on` 4d04747b0 (yours, with this switch 
 - **A tree's crown was a roof** (found by `test_we_sickness_journey`, mended by WE on `cloud-we-ice` b2555545f): under every branch no snow, no mud and no lightning reached him.
 - **F9** holds him under the loading card until the ground is live; a key pressed under it is not taken. Several tests pressed on after 8 frames; the shared driver waits now.
 
-## Suites, 05:11 UTC
+## Suites, 07:27 UTC
 **539 asked of the runners, on d7bfed25c and since 00:08 UTC on `claude/pc-country-on` 4d04747b0, REALM_REGION unset: 464 green, 71 not green, 0 to come.** "Without the country" is the same suite with REALM_REGION=0.
 
 | not green | by | without the country | whose | why |
