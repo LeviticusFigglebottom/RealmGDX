@@ -54,3 +54,6 @@
   [FAIL] RIDE :: the rider is carried at her speed (what the wildlife reads) — sneak
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 422.4 us, idle 22.3 us, live average 497.2 us
 ```
+
+## Notes
+- **The answer: no. Without the ride (c667554d) every SWING row is green, bare and with --fixed-fps 60, twelve rows each.** It is close, though: the hips turn 0.147 rad in a frame at most, bare, and 0.143 at 60, where 0.15 is allowed. Two other games ran beside. Not asked, but seen: in the bare run the gallop's four RIDE rows are red, the horse with sprint held stands before water ({water: 431}); with fixed 60 they are green.
