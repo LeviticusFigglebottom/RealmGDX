@@ -2528,16 +2528,22 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 
 
 ## The stretches of post and rail along a run's line (PostRail.lay): it breaks at a road, at the water, on a step of the ground, at the
-## barrow's mouth and where a boundary stands already (`seen`: 0.5 m cells taken, filled as it goes).
-static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dictionary) -> Array[Dictionary]:
+## barrow's mouth and where a boundary stands already (`seen`: 0.5 m cells taken, filled as it goes). It stands only where the way needs
+## it, before a drop (guards_drop): a rail along an even wood keeps nothing in and nobody back.
+static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dictionary, everywhere := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var needed := PackedByteArray()
+	needed.resize(pts.size())
+	for i in pts.size():
+		needed[i] = 1 if everywhere or guards_drop(pts[i], pts[maxi(i - 1, 0)], pts[mini(i + 1, pts.size() - 1)], f) else 0
+	needed = _in_stretches(needed)
 	var cur := PackedVector2Array()
 	var mine := {}
 	var ground := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
 	for i in pts.size() * 2 - 1:
 		var p := pts[i / 2] if i % 2 == 0 else (pts[i / 2] + pts[i / 2 + 1]) * 0.5
 		var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
-		var free := (not seen.has(c) or mine.has(c)) and f.road_edge_at(p.x, p.y) >= 1.2 and f.river_edge_at(p.x, p.y) >= 1.5 \
+		var free := needed[i / 2] == 1 and needed[(i + 1) / 2] == 1 and (not seen.has(c) or mine.has(c)) and f.road_edge_at(p.x, p.y) >= 1.2 and f.river_edge_at(p.x, p.y) >= 1.5 \
 			and Vector2(p.x + 14.0, p.y - 136.0).length() >= SitePlan.BARROW_OPEN_M
 		if free:
 			var hr := f.height_range(p.x, p.y, 0.25, 0.25)
@@ -2551,6 +2557,49 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 			if not (laid["bays"] as Array).is_empty():
 				out.append(laid)
 			cur = PackedVector2Array()
+	return out
+
+
+const DROP_M := 1.5                    # so far down within DROP_REACH_M of the rail, on the side away from the way: a man falls, a cart goes over
+const DROP_REACH_M := 3.0
+const RAIL_LEAST := 5                  # a rail's stretch in metres: less is a post by itself
+const RAIL_BRIDGE := 6                 # ... and a break in the drop so short is railed too
+
+
+## Whether the ground falls away beyond `p`, on a rail's line from `a` to `b` beside a way.
+static func guards_drop(p: Vector2, a: Vector2, b: Vector2, f: VoxelTerrainField) -> bool:
+	var out := (b - a).normalized().orthogonal()
+	if f.road_edge_at(p.x + out.x, p.y + out.y) < f.road_edge_at(p.x - out.x, p.y - out.y):
+		out = -out
+	var here := f.height_at(p.x, p.y)
+	for m: float in [1.0, 2.0, DROP_REACH_M]:
+		if here - f.height_at(p.x + out.x * m, p.y + out.y * m) >= DROP_M:
+			return true
+	return false
+
+
+## `need` (a mark a metre) in whole stretches: short breaks filled, a metre more at either end, what is still short left out.
+static func _in_stretches(need: PackedByteArray) -> PackedByteArray:
+	var n := need.size()
+	var out := PackedByteArray()
+	out.resize(n)
+	var i := 0
+	while i < n:
+		if need[i] == 0:
+			i += 1
+			continue
+		var last := i
+		var k := i
+		while k < n and k - last <= RAIL_BRIDGE:
+			if need[k] == 1:
+				last = k
+			k += 1
+		var from := maxi(i - 1, 0)
+		var to := mini(last + 1, n - 1)
+		if to - from >= RAIL_LEAST:
+			for q in range(from, to + 1):
+				out[q] = 1
+		i = last + 1
 	return out
 
 

@@ -224,7 +224,7 @@ static var _wattle_mutex := Mutex.new()
 ## behind the next, the next course the other way), the courses in the planks' warm browns so they read as bands, a
 ## few withy ends standing above the top course. Along local X. `variant` 0..2 shifts the weave. {arrays}, cached.
 static func wattle(craft: Craft, variant: int) -> Array:
-	var key := "wattle2|%d" % variant
+	var key := "wattle3|%d" % variant
 	_wattle_mutex.lock()
 	var hit: Variant = _wattle.get(key)
 	_wattle_mutex.unlock()
@@ -239,10 +239,10 @@ static func wattle(craft: Craft, variant: int) -> Array:
 	const TOP := 16                                         # stakes 18 voxels (1.1 m), as tall as a rail fence post
 	for sx: int in [1, 5]:                                  # the stakes, a little proud of the weave
 		p.vol.fill_box(Vector3i(sx, p.gy, 3), Vector3i(sx, p.gy + TOP + 1, 4), oaks[0])
-	for k in range(0, TOP / 2):
+	for k in range(-4, TOP / 2):                            # woven on into the ground: where it falls between two stakes no daylight shows
 		var y0 := 1 + k * 2
-		var shade: int = planks[(k + variant) % 2]
-		var front := (k + variant) % 2 == 0                 # in front of the first stake, behind the second; then the other way
+		var shade: int = planks[posmod(k + variant, 2)]
+		var front := posmod(k + variant, 2) == 0                 # in front of the first stake, behind the second; then the other way
 		for x in 8:
 			var z := 3
 			if x == 1 or x == 5:

@@ -344,6 +344,8 @@ $godotSuites = @(
     # Out of every water: every reachable bank by a man in cloth and in plate, as a player steers him (planted: walls, a pier, no jump; about 28 min on a shared box: give --timeout 2400).
     @{ Name = "test_out_of_the_water"; Script = "res://tests/world/test_out_of_the_water.gd" },
     @{ Name = "test_old_jetty"; Script = "res://tests/world/test_old_jetty.gd" },
+    @{ Name = "test_leap_out"; Script = "res://surfaces/tests/test_leap_out.gd" },
+    @{ Name = "test_own_stoop"; Script = "res://surfaces/tests/test_own_stoop.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).

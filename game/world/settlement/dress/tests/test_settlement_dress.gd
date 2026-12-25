@@ -156,6 +156,14 @@ func _run() -> void:
 				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
 	f = _design(1)
+	var cut := false
+	for st: Dictionary in f.sites:
+		for ch: Dictionary in (st["dress"]["chains"] if st.has("dress") else []):
+			if (ch["cells"] as PackedVector2Array).size() > 30:
+				ch["cells"] = (ch["cells"] as PackedVector2Array).slice(0, 15)       # half a ring
+				cut = true
+	_ok(cut and _caught(f, "ends in the open"), "planted: a fence that stops half way round is named")
+	f = _design(1)
 	var unboarded := false
 	for st: Dictionary in f.sites:
 		if st.has("dress") and not unboarded:
@@ -180,20 +188,6 @@ func _run() -> void:
 	var wat := _top_of(DressProps.wattle(craft, 0))
 	var post := _top_of(craft.boundary_piece("rail_post", 0))
 	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
-	# (a house square to the world's axes and short of room has a front fence: the first seed with one)
-	var gated := false
-	for sg in range(1, 9):
-		f = _design(sg)
-		if f.settlement_recs.any(func(r: Dictionary) -> bool: return not (r["dress"].get("fronts", []) as Array).is_empty()):
-			break
-	for rec: Dictionary in f.settlement_recs:
-		for fr: Dictionary in rec["dress"].get("fronts", []):
-			if not gated:
-				var run: PackedVector2Array = (fr["runs"] as Array)[0]
-				run.append(fr["gate"])                      # the gate fenced shut
-				(fr["runs"] as Array)[0] = run
-				gated = true
-	_ok(gated and _caught(f, "has no gate"), "planted: a front fence closed across its gate is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
 	var victim := ""

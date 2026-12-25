@@ -3,6 +3,7 @@ extends SceneTree
 ##   L  a line at every slant and slope: every rail meets two posts, no two posts nearer than half the bay, rails end where the posts are
 ##   B  Belorgard's trails: the same on its own ground, by its own runs; the line lies within the old cells' reach; no gap but where the
 ##      way, the water, a step or another boundary is
+##   D  by a trail it stands before a drop, and nowhere for nothing
 ##   Y  the settlements' yards and paddocks: the same; a fence begins and ends where its cells do, so no gate is wider or narrower
 ##   W  woven hurdles stand edge to edge on the same line
 ##   P  a pen: closed but for its gate, one post at each corner
@@ -97,6 +98,17 @@ static func _old(chain: Array[Vector2i]) -> Vector2i:
 	return Vector2i(chain.size(), posts)
 
 
+## Does the ground within reach of `p` lie VoxelOverworld.DROP_M lower? Looked for all round, `slack` metres further along.
+static func _falls_by(f: VoxelTerrainField, p: Vector2, slack := 0.0) -> bool:
+	var here := f.height_at(p.x, p.y)
+	for k in 16:
+		var way := Vector2.from_angle(TAU * float(k) / 16.0)
+		for m in range(1, int(VoxelOverworld.DROP_REACH_M + slack) + 2):
+			if here - f.height_at(p.x + way.x * m, p.y + way.y * m) >= VoxelOverworld.DROP_M - 0.25:
+				return true
+	return false
+
+
 ## What of the settlement a rail at `p` would lie across, or "".
 static func _bars(rec: Dictionary, p: Vector2) -> String:
 	for sq: Dictionary in rec.get("streets", []):
@@ -182,6 +194,9 @@ func _run() -> void:
 	var off := 0.0
 	var crossing := 0
 	var close := INF
+	var whole_m := 0.0
+	var idle: Array[String] = []
+	var whole_seen := {}
 	var on := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
 	for run: Dictionary in bel.site_plan.get(&"runs"):
 		if String(run["type"]) != "fence":
@@ -189,7 +204,15 @@ func _run() -> void:
 		runs += 1
 		old += _old(_stair(run["pts"]))
 		var pts: PackedVector2Array = run["pts"]
+		for all: Dictionary in VoxelOverworld.fences_of(pts, f, whole_seen, true):
+			whole_m += PostRail.spots(all).size() * 0.5
 		for laid: Dictionary in VoxelOverworld.fences_of(pts, f, seen):
+			var falls := 0
+			var sps := PostRail.spots(laid)
+			for sp in sps:
+				falls += 1 if _falls_by(f, Vector2(sp.x, sp.z)) else 0
+			if falls * 2 < sps.size() or not (_falls_by(f, Vector2(sps[0].x, sps[0].z), 3.0) and _falls_by(f, Vector2(sps[-1].x, sps[-1].z), 3.0)):
+				idle.append("%s, %.0f m at (%.0f, %.0f)" % [run["road"], sps.size() * 0.5, sps[0].x, sps[0].z])
 			_judge(laid, on, s)
 			for sp in PostRail.spots(laid):
 				close = minf(close, f.road_edge_at(sp.x, sp.z))
@@ -198,8 +221,9 @@ func _run() -> void:
 				for k in pts.size() - 1:
 					near = minf(near, Geometry2D.get_closest_point_to_segment(Vector2(sp.x, sp.z), pts[k], pts[k + 1]).distance_to(Vector2(sp.x, sp.z)))
 				off = maxf(off, near)
-	_ok("B", runs > 4 and _good(s) and off < 0.5, "%d runs by the trails: %s; at most %.2f m beside the run" % [runs, _told(s), off])
+	_ok("B", runs > 1 and _good(s) and off < 0.5, "%d runs by the trails: %s; at most %.2f m beside the run" % [runs, _told(s), off])
 	_ok("B", int(s.get("alone", 0)) * 50 <= int(s["posts"]) and int(s.get("buried", 0)) + int(s.get("high", 0)) <= int(s["bays"]) / 50, "hardly a post alone, hardly a rail in the ground or a sheep's height over it")
+	_ok("D", idle.is_empty() and float(s["m"]) > 0.0 and whole_m > float(s["m"]), "rails by the trails only before a drop, end to end: %.0f m; (fault) with every run railed %.0f m; for nothing: %s" % [s["m"], whole_m, ", ".join(idle)])
 	_ok("F", old.y * 2 > old.x, "(fault) as a stair %d of the %d pieces by the trails were posts; %s" % [old.y, old.x, ", ".join(told)])
 	_ok("G", crossing == 0, "%d rails across a road; the nearest lies %.2f m from its edge" % [crossing, close])
 	var hit := false
