@@ -9,8 +9,8 @@ extends RefCounted
 ## to that place, FULL_DEG round it, and past that the distance goes over to the background's (GONE_DEG) without a step.
 ## Of several the one nearest the crosshair counts, again without a step from one to the next.
 
-const FULL_DEG := 2.0
-const GONE_DEG := 5.0
+const FULL_DEG := 1.5
+const GONE_DEG := 3.5
 const REACH_M := 90.0             # further off nobody is asked about
 const LATE_S := 3.0               # nor where he will be later than this
 const SAMPLE_S := 0.1
