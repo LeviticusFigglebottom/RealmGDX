@@ -12,7 +12,7 @@ const TOP_KEYS := {
 	"river": TYPE_DICTIONARY, "hamlets": TYPE_ARRAY, "nodes": TYPE_ARRAY, "roads": TYPE_ARRAY,
 	"bridges": TYPE_ARRAY, "sites": TYPE_ARRAY, "stats": TYPE_DICTIONARY, "digest": TYPE_STRING,
 }
-const PARISH_M := 260.0               # so far from its village an outlying hamlet may lie
+const PARISH_M := 320.0               # so far from its village an outlying hamlet may lie
 const HAMLET_KEYS := {
 	"id": TYPE_STRING, "kind": TYPE_STRING, "hub": TYPE_BOOL, "settlement_id": TYPE_INT, "name": TYPE_STRING,
 	"synthetic": TYPE_BOOL, "pos": TYPE_VECTOR2, "radius_m": TYPE_FLOAT, "ground_y": TYPE_FLOAT,

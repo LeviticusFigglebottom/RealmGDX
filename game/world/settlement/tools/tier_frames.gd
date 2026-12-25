@@ -300,7 +300,27 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 				for pq: Vector2 in qr["poly"]:
 					far2 = maxf(far2, (pq - in_at).dot(al))
 				from2 = in_at + al * (far2 + 9.0)
+			var rim: Array = (rec["space"] as Dictionary).get("edge_at", [])
+			if not rim.is_empty() and Geometry2D.get_closest_point_to_segment(rim[0], from2, in_at).distance_to(rim[0]) < 9.0:      # not from behind the fold
+				var sd := Vector2(-op.y, op.x)
+				from2 += sd * (16.0 if (from2 - (rim[0] as Vector2)).dot(sd) >= 0.0 else -16.0)
 			out.append(["across", from2, in_at, EYE_M, 2.0])
+		var ac: Array = (rec["space"] as Dictionary).get("acres", [])
+		if not ac.is_empty():                             # from the road beyond them: the fields on one hand, the farm on the other
+			var am := Vector2.ZERO
+			for a1: Dictionary in ac:
+				am += (a1["pos"] as Vector2) / float(ac.size())
+			var best := Vector2.INF
+			for st1: Dictionary in rec["streets"]:
+				var sp1: PackedVector2Array = st1["points"]
+				var k1 := 0.0
+				while bool(st1["real"]) and k1 < SettlementPlanner.poly_len(sp1):
+					var pr: Vector2 = SettlementPlanner.poly_at(sp1, k1)[0]
+					k1 += 2.0
+					if pr.distance_to(am) < 48.0 and (not best.is_finite() or pr.distance_to(in_at) > best.distance_to(in_at)):
+						best = pr
+			if best.is_finite():
+				out.append(["fields", best, am.lerp(in_at, 0.55), EYE_M, 1.6])
 		var jt: Dictionary = (rec["space"] as Dictionary).get("jetty", {})
 		if not jt.is_empty():                             # as he sees it who comes over the water in a boat
 			var jd: Vector2 = jt["dir"]

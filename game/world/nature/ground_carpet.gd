@@ -790,6 +790,14 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
+		for jt: Dictionary in region.design.jetties:            # a boat goes in and out there: no reeds about a jetty's head
+			if (jt["pos"] as Vector2).distance_to(rect.get_center()) < CELL + 12.0:
+				var jl := float(jt["half_len"])
+				var jk := -jl
+				while jk <= jl + 2.0:
+					var jp: Vector2 = (jt["pos"] as Vector2) + (jt["dir"] as Vector2) * jk
+					clear.append(Vector3(jp.x, jp.y, 2.7))
+					jk += 1.5
 		src = [ko[0], clear]
 	var near := rect.grow(2.0)
 	for rc: Rect2 in src[0]:

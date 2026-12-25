@@ -85,7 +85,7 @@ static func over() -> Dictionary:
 	if not (v is Dictionary):
 		return {}
 	var t := table()
-	return {"quarters": {"tiers": v["tiers"], "reasons": v["reasons"], "lays": v["lays"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+	return {"quarters": {"tiers": v["tiers"], "reasons": v["reasons"], "lays": v["lays"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
@@ -175,6 +175,7 @@ static func name_it(r: Dictionary, rec: Dictionary, hm: Dictionary, before: Arra
 	rec["name"] = names[-1]
 
 
+const CORE_ROAD_M := 95.0             # so far from its middle a village lines its road
 const WHEEL_M := 40.0                 # so near the water a mill has a wheel
 const SAILS_M := 1.5                  # ... and on so high a knoll it has sails
 
@@ -215,7 +216,7 @@ static func houses(r: Dictionary, ru: Dictionary, q: Dictionary, asked: int, pf:
 				has[String(w["type"])] = true
 				works.append(w)
 	for row: Array in q["must"]:
-		if row.any(func(x: String) -> bool: return has.has(x)):
+		if row.any(func(x: String) -> bool: return has.has(x)) or row.has("inn") and works.any(func(w1: Dictionary) -> bool: return String(w1["role"]) == "inn"):  # theme-lint: ok (a role id of the record)
 			continue
 		var by: Array = row.duplicate()
 		if by.has("watermill") and water <= WHEEL_M:       # theme-lint: ok (a building type id)
@@ -233,7 +234,10 @@ static func houses(r: Dictionary, ru: Dictionary, q: Dictionary, asked: int, pf:
 	for i in may.size():
 		if works.size() >= most:
 			break
-		add.call(String(may[(from + i) % may.size()]), "work")
+		var more := String(may[(from + i) % may.size()])
+		if (r["quarters"].get("sea", []) as Array).has(more) and float((pf["fit"] as Dictionary).get("sea", 0.0)) <= 0.0:
+			continue                                         # no lighthouse on a river in the woods
+		add.call(more, "work")
 	return {"works": works, "homes": maxi(all - works.size(), 2)}
 
 
@@ -456,6 +460,7 @@ static func _free(g: SettlementCity.Ground, first: Vector2, side: Vector2, hl: f
 
 
 const DECK_M := 0.6                   # a jetty's boards lie so far over the water,
+const WAY_FALL := 0.5                 # the way down to it falls no steeper than this,
 const BOAT_M := 0.7                   # ... and a boat floats at its head in at least this much
 
 
@@ -487,10 +492,10 @@ static func jetty(b: SettlementCity.Build, place: Dictionary, gy: float) -> Dict
 			var river := d._query_river_info((poly[i] + out * k).x, (poly[i] + out * k).y).y * 2.0
 			var head := k + 1.5
 			var deep := 0.0
-			while head < k + maxf(river * 0.4, 3.0):
+			while head < k + maxf(river * 0.45, 3.5):
 				var h := poly[i] + out * head
 				deep = wy - d.sample_height(h.x, h.y)
-				if deep >= BOAT_M and head >= k + 3.0:
+				if deep >= BOAT_M and head >= k + 4.5:
 					break
 				head += 0.5
 			var score := head - foot + foot * 0.6 + absf(turn) * 4.0 + (20.0 if deep < BOAT_M else 0.0) + (20.0 if absf(cx.lay_y(poly[i] + out * foot) - deck) > 0.45 else 0.0)
@@ -505,9 +510,12 @@ static func jetty(b: SettlementCity.Build, place: Dictionary, gy: float) -> Dict
 	var q := -1.0
 	while q <= float(best["foot"]) + 0.8:
 		var p := (at + dir * q).snapped(Vector2(0.25, 0.25))
-		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, 0.0), PackedFloat64Array([p.x, p.y, 1.4, MarketPlace._y(cx, p, gy), float(F.Mat.DIRT), 0.0, 0.0, 0.5]))
+		var fall := WAY_FALL * maxf(float(best["foot"]) - q, 0.0)       # a high bank is cut down to the boards, a low one made up to them
+		var py := clampf(MarketPlace._y(cx, p, gy), float(best["deck"]) - fall, float(best["deck"]) + fall)
+		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, 0.0), PackedFloat64Array([p.x, p.y, 1.4, py, float(F.Mat.DIRT), 0.0, 0.0, 0.5]))
 		way.append(p)
 		q += 1.0
+	place["shore"] = [at + dir * float(best["foot"]), dir]           # where nets dry and barrels wait
 	var half := (float(best["head"]) - float(best["foot"])) * 0.5
 	var mid := at + dir * (float(best["foot"]) + half)
 	b.g.take_all(SettlementCity.foot_rects(at + dir * float(best["head"]) * 0.5, Vector2(1.9, float(best["head"]) * 0.5), dir, 0.3))
@@ -599,7 +607,7 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 	var fronts := _fronts(b, place)
 	var on_row := fronts.filter(func(f: Array) -> bool: return bool(f[4]))
 	var on_ground := fronts.filter(func(f: Array) -> bool: return not bool(f[4]))
-	var on_road := _along(b, place, 95.0 if bool(kind.get("core", false)) else 62.0)       # where the ground is too narrow, as in a fork, the rest stand on the road
+	var on_road := _along(b, place, CORE_ROAD_M if bool(kind.get("core", false)) else 62.0)       # where the ground is too narrow, as in a fork, the rest stand on the road
 	var this_bank := on_road.filter(func(f: Array) -> bool: return not bool(f[5]))
 	var small := _homes(b)
 	var mid := SettlementCity.poly_mid(poly)
@@ -650,6 +658,8 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 			stands = _put(b, where, place, m, "home", m, cost2, said) or _put(b, fronts, place, m, "home", m, cost2, said) or _put(b, on_road, place, m, "home", m, cost2, said)
 			if stands:
 				break
+		if not stands and b.buildings.size() < int(kind["houses"][0]):      # fewer than make a quarter: further along the road
+			stands = _put(b, _along(b, place, CORE_ROAD_M), place, String(small[0]), "home", String(small[0]), cost2, {"quarter": "q0"})
 		if not stands:
 			cx.miss("quarter_home")
 			break
@@ -756,20 +766,22 @@ static func at_the_edge(b: SettlementCity.Build, place: Dictionary, type: String
 				if [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)].all(func(s: Vector2) -> bool: return Geometry2D.is_point_in_polygon(a2 + ex * h.x * s.x + e * h.y * s.y, poly)):
 					return [a2, -e]
 		return []
-	var most := 0.0
-	for p: Vector2 in poly:
-		most = maxf(most, (p - mid).dot(o))
-	for off: float in ([h.y + 5.0, h.y + 6.5, h.y + 8.0] if over else [0.0, 1.5, 3.0, h.y + 1.0]):
-		for i in 15:
-			var along := float((i + 1) / 2) * 2.0 * (1.0 if (i & 1) == 0 else -1.0)
-			var at := (mid + o * (most + off) + x * along).snapped(Vector2(0.125, 0.125))
-			if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o, h, 0.8) \
-					or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
-				continue
-			if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
-				continue
-			b.g.take_all(SettlementCity.foot_rects(at, h, -o, 1.5))
-			return [at, -o]
+	for o1: Vector2 in [o, x, -x]:                 # on the open side; where the land gives no room there, at an end of the ground
+		var x1 := Vector2(-o1.y, o1.x)
+		var most := 0.0
+		for p: Vector2 in poly:
+			most = maxf(most, (p - mid).dot(o1))
+		for off: float in ([h.y + 5.0, h.y + 6.5, h.y + 8.0, h.y + 11.0] if over and o1 == o else [0.0, 1.5, 3.0, h.y + 1.0, h.y + 4.0]):
+			for i in 15:
+				var along := float((i + 1) / 2) * 2.0 * (1.0 if (i & 1) == 0 else -1.0)
+				var at := (mid + o1 * (most + off) + x1 * along).snapped(Vector2(0.125, 0.125))
+				if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o1, h, 0.8) \
+						or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
+					continue
+				if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
+					continue
+				b.g.take_all(SettlementCity.foot_rects(at, h, -o1, 1.5))
+				return [at, -o1]
 	return []
 
 
@@ -1071,8 +1083,8 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 	var common := {}
 	for want: String in q["common"]:                           # the thing itself, else the next of its row, else its well
 		for pc: Dictionary in pieces:
-			if common.is_empty() and String(pc["type"]) == want:
-				common = {"type": want, "pos": pc["pos"], "rot": int(pc["rot"]), "dir": pc["dir"], "first": want == String((q["common"] as Array)[0])}
+			if common.is_empty() and (String(pc["type"]) == want or MarketPlace.WELLS.has(want) and MarketPlace.WELLS.has(String(pc["type"]))):      # (each people has a well of its own)
+				common = {"type": pc["type"], "pos": pc["pos"], "rot": int(pc["rot"]), "dir": pc["dir"], "first": want == String((q["common"] as Array)[0])}
 	for pc2: Dictionary in pieces:
 		if common.is_empty() and MarketPlace.WELLS.has(String(pc2["type"])):
 			common = {"type": pc2["type"], "pos": pc2["pos"], "rot": int(pc2["rot"]), "dir": pc2["dir"], "first": false}

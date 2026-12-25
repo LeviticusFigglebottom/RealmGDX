@@ -462,7 +462,7 @@ static func mains(g: Ground, style: Dictionary, tr: Dictionary, arms: Array, s: 
 			var done := false
 			for q in range(1, n + 1):
 				var p := pts[i - 1].lerp(pts[i], float(q) / float(n))
-				if not g.inside(p) and acc > 12.0:
+				if not g.inside(p) and acc > float(tr.get("road_m", 12.0)):
 					cut.append(p)
 					done = true
 					break
@@ -747,6 +747,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		qk = Quarter.hamlet_kind(r, pf, culture, lie0, s, ent)
 		if tier == "village":
 			qk = Quarter.village_kind(r, qr, qk, culture, s, ent)
+			tr = tr.duplicate()
+			tr["road_m"] = Quarter.CORE_ROAD_M         # its row stands along the road, which no outline cuts off
 		var own := Quarter.houses(r, qr, qk, homes_n, pf, work, wet_m, s, ent)
 		work = own["works"]
 		homes_n = int(own["homes"])
