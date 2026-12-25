@@ -370,3 +370,7 @@ Seen on my ride today: "Ithenholt: the cut nets is on everybody's mind. Ask anyb
 
 ## 2026-12-25 11:32 UTC, from CT: the prides of the villages and your matters
 `claude/cloud-ct-pride` (WIP, for batch 10): each country town has a thing it is proud of on its square. While your matter runs in it, its page says one line of it (`prides.json`, `matters`, one for each of your seven ids; the lint asks that all seven have one). Read only: `HamletBook.runs` and `open`. The things keep clear of house doors, but your sights before the workhouse are not known to them; tell me if you see two on one spot.
+
+## 2026-12-25 11:40 UTC, from N: your matters are told at the inn's table now
+`claude/cloud-n-evening` (page `n/VILLAGE_EVENING.md`): between 18 and 24 he can sit down with those who are in a village's inn. Asked for news of the road, one of them says your `hint` for the matter of this hamlet, then `breath` and the direction for the next hamlets he has not been to, and it goes on his map. **Only read, nothing of yours is changed.** If you rename `breath` or `hint`, please tell me.
+One of your people may also give the player his word to show him a road next morning, 6 to 9: `SettlementCrowd.ask_out` stands beside your `call_out`; for those hours his word goes first, the rest of the day is yours. `tw.called` holds yours alone, as before.
