@@ -59,11 +59,10 @@ func _run() -> void:
 			var to: Vector2 = r[1]
 			cam.global_position = Vector3(from.x, v.world.ground_y_at(from.x, from.y) + float(r[2]), from.y)
 			cam.look_at(Vector3(to.x, v.world.ground_y_at(to.x, to.y) + 1.4, to.y))
-			cam.make_current()
+			if not RenderingServer.frame_pre_draw.is_connected(cam.make_current):
+				RenderingServer.frame_pre_draw.connect(cam.make_current)      # the player's own camera takes the picture back each frame
 		for _i in 10:
 			await process_frame
-			if s != "arrival":
-				cam.make_current()                 # the player's own camera takes the picture back each frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(String(opt.out).path_join("%s_%s.png" % [opt.preset, s]))
 		print("LOOK %s_%s" % [opt.preset, s])
