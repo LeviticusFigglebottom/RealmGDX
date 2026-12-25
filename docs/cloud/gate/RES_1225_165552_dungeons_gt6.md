@@ -1,6 +1,6 @@
 # Result 1225_165552_dungeons_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-batch9 @ 8858bd92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT6, 16:57 UTC, on 8858bd92: test_site_puzzles_by_hand with REALM_PZ_ONLY=s1_, s2_, s3_, s4_.** What is not named here is free: s5_ to s12_ and the six hand-made places. (Half an hour each by GT8's times.)
 
@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | test_site_puzzles_by_hand (s1_) | 8858bd92 | **FAIL** rc=1 | 1628 | 4.6 | 0 |
 | test_site_puzzles_by_hand (s2_) | 8858bd92 | **FAIL** rc=1 | 1496 | 4.5 | 0 |
+| test_site_puzzles_by_hand (s3_) | 8858bd92 | **FAIL** rc=1 | 1616 | 4.4 | 0 |
 | test_site_puzzles_by_hand (s1_site_12_why) | 8858bd92 | **FAIL** rc=1 | 311 | 4.1 | 0 |
 
 **test_site_puzzles_by_hand (s1_)** @ 8858bd92 (rc=1, 1628 s)
@@ -104,6 +105,52 @@ test_site_puzzles_by_hand (s2_) @ 8858bd92, lines asked for:
   [PASS] PH6 s2_site_10 crypt: 1 puzzles, 4 rooms, 1 min -- []  (9286 ms)
   [PASS] PH6 s2_site_11 haunted_manor: 2 puzzles, 9 rooms, 5 min -- []  (51030 ms)
   [PASS] PH6 s2_site_12 cult_shrine: 2 puzzles, 10 rooms, 3 min -- []  (30390 ms)
+SUMMARY: 34/35 PASS, 1 FAIL
+```
+
+**test_site_puzzles_by_hand (s3_)** @ 8858bd92 (rc=1, 1616 s)
+```
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+SUMMARY: 34/35 PASS, 1 FAIL
+```
+
+test_site_puzzles_by_hand (s3_) @ 8858bd92, lines asked for:
+```
+  [PASS] PH0 150 places, 410 puzzles, 13 families -- { "mirror_beam": 41, "star_dials": 44, "bell_chime": 56, "water_channels": 30, "history_seal": 27, "counterweight_scales": 22, "ancestor_bones": 28, "statue_push": 31, "brazier_ring": 37, "sluice_pools": 27, "many_way_lock": 34, "lever_bank": 19, "pressure_plates": 14 }
+  [FAIL] PH1 9825 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+  [PASS] PH2 410 old bolts give -- []
+  [PASS] PH3 how a puzzle stands is read back as written -- []
+  [PASS] PH3 the save keeps one line a puzzle -- {"plans":{"a":{"rev":3}},"schema_version":1,"sites":{"a":{"boss_slain":0,"cleared":0,"locks_opened":[],"oneways_opened":[],"packs_slain":[],"puzzle_marks":["pz0=2;0;3","pz1=1,1;1;0"],"rewards_looted":[],"secrets_opened":[],"shortcut_opened":0,"traps_sprung":[]}}}
+  [PASS] PH3 an untouched puzzle writes nothing
+  [PASS] PH4 138 things of 13 families have words and a shape -- []
+  [PASS] PH5 the key is for what he looks at (the bells, 119 places, 1 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 planted: with the elbow counting as before, another bell than the one he looks at rings -- 7 places
+  [PASS] PH5 a blow rings the bell before him -- pz0/bell3 { &"v": [1], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a blow the other way rings nothing
+  [PASS] PH5 a wrong bell begins the verse again and says so -- Emmon is called. 0 / 5 names are told in their order.
+  [PASS] PH5 an arrow rings it too -- pz0/bell3
+  [PASS] PH5 what the other did stands, also after the level was left -- { &"v": [2], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a save loaded in the middle has it as it was
+  [PASS] PH5 the verse rung through solves it
+  [PASS] PH4 planted: one bell without a prompt is found -- ["pz0/bell0"]
+  [PASS] PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither -- s1_site_7
+  [PASS] PH5 planted: the torch put out, the words are the old ones -- [@interact] Strike a light to it
+  [PASS] PH5 with a torch in his hand he lights it from the torch -- [@interact] Strike a light to it / [@interact] Light it from your torch
+  [PASS] PH5 a thing let fall sinks the next plate; a foe on a sunken one gets the darts and all come up -- s2_site_3 2,6;0;0
+  [PASS] PH5 the key is for what he looks at (levers of s2_site_2, 112 places, 8 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 the needle stays where the last try left it, for whoever comes later -- s2_site_2 4 of 5, at -0.66
+  [PASS] PH6 s3_site_1 barrow: 2 puzzles, 9 rooms, 3 min -- []  (36632 ms)
+  [PASS] PH6 s3_site_2 mine: 3 puzzles, 13 rooms, 6 min -- []  (40931 ms)
+  [PASS] PH6 s3_site_3 lair: 2 puzzles, 7 rooms, 2 min -- []  (25380 ms)
+  [PASS] PH6 s3_site_4 fey_hollow: 2 puzzles, 7 rooms, 3 min -- []  (19005 ms)
+  [PASS] PH6 s3_site_5 sunken_temple: 4 puzzles, 37 rooms, 12 min -- []  (108778 ms)
+  [PASS] PH6 s3_site_6 spire: 4 puzzles, 24 rooms, 10 min -- []  (75854 ms)
+  [PASS] PH6 s3_site_7 crypt: 4 puzzles, 27 rooms, 10 min -- []  (128355 ms)
+  [PASS] PH6 s3_site_8 ice_cavern: 3 puzzles, 26 rooms, 9 min -- []  (134190 ms)
+  [PASS] PH6 s3_site_9 warren: 3 puzzles, 21 rooms, 8 min -- []  (70589 ms)
+  [PASS] PH6 s3_site_10 barrow: 3 puzzles, 14 rooms, 6 min -- []  (57359 ms)
+  [PASS] PH6 s3_site_11 beast_nest: 5 puzzles, 15 rooms, 8 min -- []  (67668 ms)
+  [PASS] PH6 s3_site_12 barrow: 2 puzzles, 12 rooms, 5 min -- []  (40242 ms)
 SUMMARY: 34/35 PASS, 1 FAIL
 ```
 
