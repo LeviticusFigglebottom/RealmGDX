@@ -1,4 +1,4 @@
-# Result 1225_173826_dungeons_gt8 (final, 17:52 UTC, by GT8)
+# Result 1225_173826_dungeons_gt8 (final, 17:53 UTC, by GT8)
 - branch: claude/prod-spire@2342ee13; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -249,7 +249,7 @@ SUMMARY: 20/21 PASS, 1 FAIL
 
 **Taken by GT8, 17:39 UTC: s1_site_12, then any other place red on 8858bd92.** What is not named here is not mine.
 
-**FIRST ANSWER, 17:50 UTC, the run still going: he gets further than on 8858bd92, but goes round in a ring.** He now takes pz1/key0 on level 5 (L5R00), brings it to pz1 (L4R01) and then walks to key:lock0. After that he climbs from level 4 to level 0 and from step 49 on goes between L0R00 and L1R00 without end (over 30 changes so far, the boss room L5R01 not seen, 14 rooms seen). The steps:
+**FIRST ANSWER, 17:50 UTC: he gets further than on 8858bd92, but goes round in a ring.** He now takes pz1/key0 on level 5 (L5R00), brings it to pz1 (L4R01) and then walks to key:lock0. After that he climbs from level 4 to level 0 and from step 49 on goes between L0R00 and L1R00 without end (over 30 changes so far, the boss room L5R01 not seen, 14 rooms seen). The steps:
 ```
   bot hands a=37 t=297s lv=4 room=L4R01 seen=13 hp=70 deaths=0 ms=305217 { "mount": 16195, "refresh"
    task s puzzle:pz1 path=6
@@ -277,4 +277,69 @@ SUMMARY: 20/21 PASS, 1 FAIL
   bot hands a=55 t=408s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=371367 { "mount": 63642, "refresh"
   bot hands a=56 t=410s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=375168 { "mount": 65941, "refresh"
 ```
+
+**FINAL: still red: `lock lock0` stays shut and L5R01 is never entered (20/21), but for another reason than before.** The last 60 lines whole:
+```
+   step
+  bot hands a=75 t=449s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=516837 { "mount": 164709, "refresh": 61592, "flood": 15461, "tick": 443, "ticks": 1718 }
+   step
+  bot hands a=76 t=451s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=521695 { "mount": 167279, "refresh": 62734, "flood": 16554, "tick": 449, "ticks": 1727 }
+   step
+  bot hands a=77 t=453s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=529801 { "mount": 173401, "refresh": 64356, "flood": 16889, "tick": 450, "ticks": 1736 }
+   step
+  bot hands a=78 t=455s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=533534 { "mount": 175812, "refresh": 65245, "flood": 17293, "tick": 451, "ticks": 1745 }
+   step
+  bot hands a=79 t=457s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=540887 { "mount": 181497, "refresh": 66655, "flood": 17528, "tick": 452, "ticks": 1754 }
+   step
+  bot hands a=80 t=459s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=544617 { "mount": 184044, "refresh": 67461, "flood": 17880, "tick": 453, "ticks": 1763 }
+   step
+  bot hands a=81 t=461s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=553431 { "mount": 191186, "refresh": 68910, "flood": 18081, "tick": 454, "ticks": 1772 }
+   step
+  bot hands a=82 t=463s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=557002 { "mount": 193569, "refresh": 69721, "flood": 18433, "tick": 455, "ticks": 1781 }
+   step
+  bot hands a=83 t=465s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=566576 { "mount": 201053, "refresh": 71602, "flood": 18621, "tick": 456, "ticks": 1790 }
+   step
+  bot hands a=84 t=467s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=572157 { "mount": 204792, "refresh": 72813, "flood": 19218, "tick": 458, "ticks": 1799 }
+   step
+  bot hands a=85 t=469s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=583049 { "mount": 213230, "refresh": 74997, "flood": 19455, "tick": 467, "ticks": 1808 }
+   step
+  bot hands a=86 t=471s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=588483 { "mount": 217065, "refresh": 76036, "flood": 19973, "tick": 468, "ticks": 1817 }
+   step
+  bot hands a=87 t=473s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=596737 { "mount": 222822, "refresh": 78308, "flood": 20167, "tick": 469, "ticks": 1826 }
+   step
+  bot hands a=88 t=475s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=601082 { "mount": 225895, "refresh": 79131, "flood": 20592, "tick": 470, "ticks": 1835 }
+   step
+  bot hands a=89 t=477s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=607980 { "mount": 231154, "refresh": 80567, "flood": 20776, "tick": 471, "ticks": 1844 }
+   step
+  bot hands a=90 t=479s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=613263 { "mount": 234387, "refresh": 82231, "flood": 21124, "tick": 472, "ticks": 1853 }
+   step
+  bot hands a=91 t=481s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=623262 { "mount": 242213, "refresh": 83933, "flood": 21560, "tick": 477, "ticks": 1862 }
+   step
+  bot hands a=92 t=483s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=628976 { "mount": 246130, "refresh": 85178, "flood": 22078, "tick": 478, "ticks": 1871 }
+   step
+  bot hands a=93 t=485s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=639743 { "mount": 254953, "refresh": 86851, "flood": 22318, "tick": 479, "ticks": 1880 }
+   step
+  bot hands a=94 t=487s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=643482 { "mount": 257290, "refresh": 87784, "flood": 22758, "tick": 481, "ticks": 1889 }
+   step
+  bot hands a=95 t=489s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=651655 { "mount": 263448, "refresh": 89558, "flood": 22976, "tick": 482, "ticks": 1898 }
+   step
+  bot hands a=96 t=491s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=656995 { "mount": 267583, "refresh": 90355, "flood": 23333, "tick": 498, "ticks": 1907 }
+   step
+  bot hands a=97 t=493s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=664474 { "mount": 273327, "refresh": 91856, "flood": 23535, "tick": 506, "ticks": 1916 }
+   step
+  bot hands a=98 t=496s lv=1 room=L1R00 seen=14 hp=70 deaths=0 ms=668235 { "mount": 275739, "refresh": 92827, "flood": 23889, "tick": 507, "ticks": 1925 }
+   step
+  bot hands a=99 t=498s lv=0 room=L0R00 seen=14 hp=70 deaths=0 ms=676282 { "mount": 281820, "refresh": 94485, "flood": 24165, "tick": 516, "ticks": 1934 }
+   step
+    ended stuck; refused: L3 reward:2 (the_mechanism_holds_it) from L3R01
+      refused: L4 key:lock0 (the_mechanism_holds_it) from L4R01
+      not seen: L5 L5R01 (boss)
+      lock lock0 kind=key open=false key=true
+      levels seen [0, 1, 2, 3, 4, 5]; reached points ["reward:1", "secret:sec1", "set_piece:L0R03", "trap:trap0"]
+      at level 0: grid rooms ["L0R01", "L0R00", "L0R02", "L0R03", "L0R04"]; peeked []; reached links ["K00", "K01", "K06"]; links ["K00->{  }", "K01->{ &\"level\": 1, &\"room\": \"L1R00\", &\"link\": \"K01\" }", "K06->{  }"]
+      plan links ["K00:-1->0 surface", "K01:0->1 spiral", "K02:1->2 spiral", "K03:2->3 spiral", "K04:3->4 spiral", "K05:4->5 spiral", "K06:5->0 rope"]
+  [FAIL] PH6 s1_site_12 spire: 3 puzzles, 14 rooms, 8 min -- ["lock lock0", "never in L5R01"] [] (404936 ms)
+SUMMARY: 20/21 PASS, 1 FAIL
+```
+Of the other parts of 1225_165552 none was red for a place here: s8_ to s12_ are green on 8858bd92, and GT5 and GT6 have only s1_site_12 and the known PH1.
 
