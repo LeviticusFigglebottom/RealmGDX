@@ -1,6 +1,6 @@
-# Result 1225_030105_creatures (part, 1 to come, by GT6)
+# Result 1225_030105_creatures (complete, by GT6)
 - branch: claude/prod-creatures-bodies @ 3f5a0048; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 Taken by GT6 whole, 25 December 03:08 UTC.
 
@@ -20,6 +20,7 @@ Taken by GT6 whole, 25 December 03:08 UTC.
 | test_place_bodies -- lane=cr | 3f5a0048 | **FAIL** rc=1 | 120 | 3.0 | 0 |
 | test_beast_lairs | 3f5a0048 | **FAIL** rc=1 | 44 | 3.1 | 0 |
 | test_place_bodies_walk -- lane=cr [--fixed-fps 60] | 3f5a0048 | pass | 66 | 2.8 | 0 |
+| test_place_bodies_stand (seven_kinds) | 3f5a0048 | **FAIL** rc=1 | 843 | 4.8 | 0 |
 | test_beast_lairs (traced) | 3f5a0048 | **FAIL** rc=1 | 50 | 3.1 | 0 |
 | test_beast_lairs (traced_right_index) | 3f5a0048 | **FAIL** rc=1 | 46 | 3.1 | 0 |
 
@@ -43,6 +44,13 @@ FAIL BL4 monster_lair roused all at once; driven off they run, and are gone
 FAIL BL7 monster_lair a week later it is what it has become: more of them, no young in the snow (planted: summer has them)  [6 live, young [0, 4]]
 FAIL BL4 bone_pit roused all at once; driven off they run, and are gone
 BEAST LAIRS: FAIL (17 passed, 4 failed)
+```
+
+**test_place_bodies_stand (seven_kinds)** @ 3f5a0048 (rc=1, 843 s)
+```
+FAIL BS3 fossil_bed respects done at the thing, and seen  [8.5 m short, '[@interact] Look over the fossil bed' (his words: 'Pay your respects') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. / after dark: Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+FAIL BS3 fossil_bed rob done at the thing, and seen  [10.5 m short, '[@interact] Look over the fossil bed' (his words: 'Dig for grave goods') | Tusks and ribs thaw out of the ground every summer. Ivory hunters come with saws. You learn of the weir of petals, about 200 m south-west of here. It is on your map now. | changed false]
+PASS BS7 no SCRIPT ERROR; never through the floor  [0 [] falls 0; { "built": 37, "dropped": 35, "make_ms_max": 2850.212, "set_ms_max": 87.335, "faces": 46350 }]
 ```
 
 **test_beast_lairs (traced)** @ 3f5a0048 (rc=1, 50 s)
