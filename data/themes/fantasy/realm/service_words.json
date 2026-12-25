@@ -115,7 +115,7 @@
     "after_pay": "The serjeant pays on the drumhead: %d copper.",
     "after_late": "No pay chest came up with the baggage: %d copper is owed you.",
     "after_men": "%d of your file did not get up again.",
-    "after_up": "You are made %s: %d copper a day%s.",
+    "after_up": "You are made %s: %d coppers a day%s.",
     "after_up_men": ", and %d men take their orders from you",
     "after_up_voice": "; when the pay is late the serjeants speak for the men, and you with them",
     "after_go": "Go home",
