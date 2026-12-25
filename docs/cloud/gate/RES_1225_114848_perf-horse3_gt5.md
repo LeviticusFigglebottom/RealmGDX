@@ -16,3 +16,6 @@ Still to come: test_whistle_town
 ```
   [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 305.6 us, idle 12.2 us, live average 270.0 us
 ```
+
+## Notes
+- test_valley_mounts: only PERF, a time (306 us ridden, two games beside); on this box, alone, it read 231 to 350 this morning on three other commits. All else in it is green. 1225_122508_perf-hbench, old against new, runs here later with nothing beside it.
