@@ -423,9 +423,9 @@ func _collar_cut(cm: int) -> void:
 
 # ---------- arms and hands ----------
 
-## So far (body voxels) above the elbow, as a height on the board. The upper arm is 0.35 high on the board of a grown body and
-## 1.35 on an elder's, and both are drawn some 3.5 long: a sleeve that ended "0.2 over the elbow" on the board ended in the
-## middle of a grown arm, with 3 to 9 cm of air above the forearm (test_elbows).
+## So far (body voxels) above the elbow, as a height on the board. The upper arm is 0.35 high on most bodies' board (1.35 on some)
+## and is drawn some 3.4 long on every grown one: a sleeve that ended "0.2 over the elbow" on the board ended in the middle of the
+## arm, with up to 9 cm of air above the forearm (test_elbows).
 func _up_arm(over: float) -> float:
 	var k: Array = o.physique.get("arms", [])
 	if k.is_empty():
@@ -457,7 +457,7 @@ func _arms() -> void:
 			op = {pat = FigureOps.MAIL, pf = 4.0, ps = 0.55}
 			sleeve = m(&"mail")
 		# shoulder to elbow in one taper; joined plainly, for two skins that nearly agree must not be blended
-		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, _up_arm(0.2), 0), 0.77 * r, op)
+		o.cone(up, sleeve, sh + Vector3(0, 0.15, 0), 1.0 * r, el + Vector3(0, _up_arm(0.1), 0), 0.77 * r, op)
 		if bare:
 			o.ell(up, sleeve, (sh + el) * 0.5 + Vector3(0, 0.1, 0.35), Vector3(0.75, 0.95, 0.68) * r, {k = 0.4})
 		var fore := sleeve
@@ -498,7 +498,7 @@ func _arms() -> void:
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
 		if not bare and kind == "" and fore != m(&"skin"):
 			# the cloth bunches in the crook of the arm (a rolled sleeve has it in the roll: a bent bare forearm would
-			# come through the bunch): shares of the upper arm, as an elder's board has it
+			# come through the bunch): shares of the upper arm, or they lay on the shoulder
 			var bunch := (tt - 1.65 - elbow) / 1.35
 			_fold(up, sleeve, Vector3(x - side * 0.85 * r, elbow + 0.05 * bunch, az + 0.4), Vector3(x + side * 0.2, elbow + 0.55 * bunch, az + 0.6 * r), 0.2)
 			_fold(up, sleeve, Vector3(x - side * 1.0 * r, elbow + 0.5 * bunch, az + 0.25), Vector3(x, elbow + 0.95 * bunch, az + 0.6 * r), 0.17)
