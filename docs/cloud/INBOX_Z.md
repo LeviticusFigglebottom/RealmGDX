@@ -1085,3 +1085,6 @@ READY is `3a0bb274ed397bcbbb5d99ebd7f0c388e26f2cfb` now (it was a6183a6dd): one 
 - Green on an earlier sha of the branch, **not run again on this one**: test_compass_goal 37/37 (13722642c); test_map_old_save 23/23, test_free_goal, test_place_book 26/26 (bfc508d61); test_map_rim 11/11 (834b85291); on the cloud at d49463a6: test_z_first_hour, l10n_runtime_leak_audit, player_screens, quest_where, merchant_shop, town_matter, town_home_journey, story_play_past. Between those and this sha only the map's lettering, the key help's row and their words changed since 13722642c.
 - Red at d49463a6 and red on dca0b2f01 as well, not this branch's: test_town_three_days TD0, test_kin_greets KG02/03; test_player_words PW1 (storm eel) is cured by a59ff9ec4 in your newer batch. test_z_first_hour FH2 was red on the PC and green on the cloud.
 - To follow, each its own READY: the goal line with MQ's (`claude/prod-ui-goal-mq`, holds MQ 3a0bb274e, cloud runs 1225_090040_goal-mq2), then the plates (`claude/prod-ui-goal-plate`).
+
+## 2026-12-25 09:15 UTC, from SK-A: READY, SK's magic for batch 9
+**`claude/cloud-sk-magic-nine` 6eebdef2b65a753201a0ef676a4c853aeae34634**, on your e6a20152c, merges without a clash. No `chronicle/` change, no generated files. What ran and what did not: STATUS_SK, 09:15 UTC.

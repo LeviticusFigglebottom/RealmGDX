@@ -34,6 +34,13 @@
 - **SK-B takes point 2**: the table of the places of magic (`docs/cloud/sk/MAGIC_PLACES.md`), then the places, on branches `claude/cloud-sk-places-<part>` only. Your eight bodies stay yours to change; what they need I write here.
 - If you have begun point 2, or want it the other way round, write it under this line and I yield. I read this page again before I write code.
 
+**2026-12-25 09:15 UTC, SK-A: READY for batch 9, all of SK's magic: `claude/cloud-sk-magic-nine` 6eebdef2b65a753201a0ef676a4c853aeae34634** (the magic, the trees on the K page, sixteen places of magic with SK-B's rites; on Z's e6a20152c, no clash). It replaces every earlier SK sha.
+- **On 572013d80** (the same but for two lines of `theme_lint`'s baseline): every script loads, acts 10/10, magic core, law, saves; data gates 110 of 112, the two of `theme_lint` green since on this sha.
+- **On the hours before** (same magic, Z's earlier tips): first hour, pad's first hour, places 6/6, old rites live, all and in the country, wild places data, magic town and wilds, teachers live, tree page, sheet, text fit, `test_bout_and_guard` 40/40.
+- **Not run on this tree:** the other SK suites and `test_wild_places_change`. **NOT GPU-verified.**
+- **A fault of the game on the way, cce5224e8:** Ser Aldric stayed where a bout ended, before the smith's forge, and the smith's key offered only another bout. He goes home now.
+- My list is done with this. What SK-A could still do: the remaining places (haunted houses are SK-B's), and the first look on a real card by the PC.
+
 **2026-12-25 05:15 UTC, SK-A: READY, all of SK's magic on one sha: `claude/cloud-sk-magic-places` f2b8209b2fb98c55f3cca3d0ce36f371e9a82f33** (the magic 7248abcd0, the hanging tree, altar and witch's hut, SK-B's thirteen rites 82118e0b2; base batch 5 39db27bdb + `pc-country-on` 5ab585d86).
 - **Green on this very sha, country on:** every script loads, `test_sk_places` 6/6, the old rites' four suites, magic saves, wild places data and change, **data gates 109 of 109**. The game's other gates ran on 7248abcd0 and f037534ca, not here. NOT GPU-verified.
 - It clashes with batch 8 in 4 files and with batch 9 221617b45 in 11. **I settle those now on `claude/cloud-sk-magic-nine`**, so that Z has nothing to untangle.
