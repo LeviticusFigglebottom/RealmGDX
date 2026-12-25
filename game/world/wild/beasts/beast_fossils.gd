@@ -34,6 +34,7 @@ func _fossil_bed() -> void:
 	var tent := Vector2(-s * 6.4, 0.6)
 	sunk = face
 	drawn = 0.5
+	var deep := rr(2.6, 4.2)                            # how far the hill reaches back into the land (half of it), its front where the cut is
 	match _plan(4):
 		0:                                              # a long terrace across the back
 			high = rr(2.9, 5.3)
@@ -42,13 +43,13 @@ func _fossil_bed() -> void:
 			var w := rr(6.4, 9.4)
 			var x1 := rr(-1.4, 1.4) * clampf(9.4 - w, 0.0, 1.0)      # a shorter one lies more to one hand
 			cx = clampf(cx, x1 - w + half, x1 + w - half)             # the cut stays within the rock
-			stack(Vector2(x1, -7.6), Vector2(w, 3.4), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
+			stack(Vector2(x1, -4.2 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.34, dip, _cutter(cx, half, face), 0.5)
 			var x2 := -s * rr(3.0, 5.0)
 			var w2 := rr(3.0, 4.0)
 			var h2 := high + rr(0.6, 1.4)
-			stack(Vector2(x2, -9.0), Vector2(w2, 2.2), rr(-0.2, 0.2), _sea_beds(h2), 83 + sd, 0.20, dip, Callable(), 0.4)
-			_lap([[Vector2(x1, -7.6), Vector2(w, 3.4), high], [Vector2(x2, -9.0), Vector2(w2, 2.2), h2]], 0.86, Vector2(cx, half))
-			hill = Vector2(-s * 4.0, -8.8)
+			stack(Vector2(x2, -5.6 - deep), Vector2(w2, 2.2), rr(-0.2, 0.2), _sea_beds(h2), 83 + sd, 0.20, dip, Callable(), 0.4)
+			_lap([[Vector2(x1, -4.2 - deep), Vector2(w, deep), high], [Vector2(x2, -5.6 - deep), Vector2(w2, 2.2), h2]], 0.86, Vector2(cx, half))
+			hill = Vector2(-s * 4.0, -5.4 - deep)
 		1:                                              # a corner: the hill comes round on one hand
 			high = rr(2.8, 4.6)
 			beds = _sea_beds(high)
@@ -56,7 +57,7 @@ func _fossil_bed() -> void:
 			var w := rr(6.0, 7.9)
 			var x1 := -s * rr(0.3, 1.2)
 			cx = clampf(cx, x1 - w + half, x1 + w - half)
-			stack(Vector2(x1, -7.8), Vector2(w, 3.4), 0.0, beds, 41 + sd, 0.26, dip, _cutter(cx, half, face), 0.5)
+			stack(Vector2(x1, -4.4 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.26, dip, _cutter(cx, half, face), 0.5)
 			var long := rr(3.0, 6.0)
 			var wide := rr(2.3, 3.0)
 			var side := beds.slice(0, maxi(beds.size() - posmod(sd / 5, 4), 3))      # the same layers, worn down further by the seed
@@ -64,8 +65,8 @@ func _fossil_bed() -> void:
 			for b: Array in side:
 				h3 += float(b[0])
 			stack(Vector2(s * 6.7, -4.4), Vector2(wide, long), 0.0, side, 83 + sd, 0.22, dip, Callable(), 0.5)
-			_lap([[Vector2(x1, -7.8), Vector2(w, 3.4), high], [Vector2(s * 6.7, -4.4), Vector2(wide, long), h3]], 0.86, Vector2(cx, half))
-			hill = Vector2(s * 3.0, -8.4)
+			_lap([[Vector2(x1, -4.4 - deep), Vector2(w, deep), high], [Vector2(s * 6.7, -4.4), Vector2(wide, long), h3]], 0.86, Vector2(cx, half))
+			hill = Vector2(s * 3.0, -4.7 - deep)
 			tent = Vector2(-s * rr(7.2, 8.2), rr(0.4, 1.6))
 		2:                                              # it stands alone, all else washed away from about it
 			high = rr(4.8, 6.2)
@@ -74,14 +75,14 @@ func _fossil_bed() -> void:
 			half = 4.3
 			drawn = 0.34
 			var w := rr(5.2, 6.0)
-			stack(Vector2(cx, -7.6), Vector2(w, 3.5), 0.0, beds, 41 + sd, 0.13, dip, _cutter(cx, half, face), 0.5)
-			_lap([[Vector2(cx, -7.6), Vector2(w, 3.5), high]], 0.62, Vector2(cx, half))
+			stack(Vector2(cx, -4.1 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.13, dip, _cutter(cx, half, face), 0.5)
+			_lap([[Vector2(cx, -4.1 - deep), Vector2(w, deep), high]], 0.62, Vector2(cx, half))
 			for i in 1 + posmod(sd / 7, 3):                    # needles, each with its hard cap
 				var tall := rr(1.8, 4.2)
 				var few := _sea_beds(tall)
 				few.append([0.34, "beddark", 0.42])
 				stack(Vector2(-s * (4.8 + 2.3 * float(i)) + rr(-0.4, 0.4), rr(-10.5, -6.8)), Vector2(rr(0.95, 1.5), rr(0.9, 1.4)), r(), few, 127 + sd + i * 7, 0.10, dip, Callable(), 0.24)
-			hill = Vector2(cx, -8.0)
+			hill = Vector2(cx, -4.3 - deep)
 		_:                                              # two hills with a gully washed out between
 			high = rr(3.2, 5.8)
 			beds = _sea_beds(high)
@@ -89,15 +90,15 @@ func _fossil_bed() -> void:
 			half = 4.1
 			drawn = 0.36
 			var w := rr(5.0, 5.5)
-			stack(Vector2(cx, -7.7), Vector2(w, 3.5), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
+			stack(Vector2(cx, -4.2 - deep), Vector2(w, deep), 0.0, beds, 41 + sd, 0.24, dip, _cutter(cx, half, face), 0.5)
 			var h2 := rr(2.4, high)                              # the lesser one is as high as it likes
-			var c2 := Vector2(-s * rr(6.7, 7.3), rr(-7.8, -7.0))
-			var r2 := Vector2(rr(2.6, 3.2), rr(2.8, 3.4))
+			var c2 := Vector2(-s * rr(6.7, 7.3), rr(-8.2, -6.6))
+			var r2 := Vector2(rr(2.6, 3.2), rr(2.3, 3.4))
 			stack(c2, r2, rr(-0.3, 0.3), _sea_beds(h2), 83 + sd, 0.30, dip, Callable(), 0.5)
-			_lap([[Vector2(cx, -7.7), Vector2(w, 3.5), high], [c2, r2, h2]], 0.86, Vector2(cx, half))
+			_lap([[Vector2(cx, -4.2 - deep), Vector2(w, deep), high], [c2, r2, h2]], 0.86, Vector2(cx, half))
 			patch(-s * 1.8, -5.4, 1.7, 4.6, "bedrose", 0.03, 4, 24, 0.25)
 			fallen(Vector2(-s * 1.8, -9.0), Vector2(-s * 1.8, -1.6), 9, 0.6, ["bedcream", "bedslate"])
-			hill = Vector2(cx, -8.2)
+			hill = Vector2(cx, -4.4 - deep)
 	sunk = NAN
 	drawn = 0.0
 	# what it was
