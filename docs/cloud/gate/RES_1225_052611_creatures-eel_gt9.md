@@ -4,6 +4,8 @@
 
 **Taken by GT9, 05:28 UTC: test_player_words.** What is not named here is free.
 
+**test_player_words, one row red, PW1: the eel's thin page is mended, three others stand.** 929 entries, 0 words, 3 thin: biome:olive_terraces, biome:laurel_forest and biome:cactus_scrub have nothing under "What lives there". bestiary:storm_eel, the one thin page seen before (1 of 926), is no longer among them. The base was not run, so I cannot say whether the three come with this branch or with the tree it stands on.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_player_words | a59ff9ec | **FAIL** rc=1 | 179 | 4.1 | 0 |
