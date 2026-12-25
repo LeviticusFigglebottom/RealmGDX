@@ -43,7 +43,7 @@ static func known(lv: LivingValley) -> Dictionary:
 			out["site:" + String(s["id"])] = _v2(s["pos"]) + [snappedf(float(s.get("yaw", 0.0)), 0.01), snappedf(float(s.get("y", 0.0)), 0.01), String(s.get("kind", ""))]
 	for it: Dictionary in lv.world.region.roadside.items:
 		out["wayside:%s:%.1f:%.1f" % [it["kind"], (it["pos"] as Vector2).x, (it["pos"] as Vector2).y]] = _v2(it["pos"]) + [snappedf(float(it.get("yaw", 0.0)), 0.01)]
-	var vp := ValleyPlaces.of(lv)
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	vp.ensure_plan(lv)
 	for p: Dictionary in vp.country_list:
 		out["place:" + String(p["id"])] = _v3(p["pos"]) + [String(p["poi"]), snappedf(float(p.get("yaw", 0.0)), 0.01), String(p.get("how", ""))]
@@ -73,7 +73,7 @@ static func ground(lv: LivingValley) -> PackedFloat64Array:
 
 ## What is his, and what he did.
 static func his(lv: LivingValley) -> Dictionary:
-	var vp := ValleyPlaces.of(lv)
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	var heaps: Array = []
 	for h: Dictionary in lv.valley_gear.gear.heaps():
 		heaps.append(_v3(ValleyGear._heap_at(h)))
@@ -126,7 +126,7 @@ static func _go(lv: LivingValley, at: Vector3) -> void:
 ## He rides out: to a wild place, half empties it, drops something by the river, leaves the horse there and goes on into a gorge or a pass.
 static func live(lv: LivingValley) -> Dictionary:
 	var slot := lv.local_slot
-	var vp := ValleyPlaces.of(lv)
+	var vp := ValleyLife.of(lv).provider("places") as ValleyPlaces
 	var d: RegionDesign = lv.world.region.design
 	vp.ensure_plan(lv)
 	var here: Dictionary = vp.country_list.filter(func(r: Dictionary) -> bool: return String(r.get("how", "")) == "road")[0]
@@ -146,7 +146,7 @@ static func live(lv: LivingValley) -> Dictionary:
 	ValleyMounts.of(lv).body(slot).place(bank, 0.4)
 	var mine: Array = lv.valley_gear.gear.ledger.list_items(slot) if lv.valley_gear.gear.ledger != null else []
 	if not mine.is_empty():
-		lv.valley_gear.drop(int(mine[0]))
+		lv.valley_gear.drop(int((mine[0] as ItemModel).item_id))
 	var far := Vector2.ZERO                     # the end of the longest way out of the country
 	for id: String in d.road_splines:
 		for p in d.road_splines[id]:

@@ -14,6 +14,9 @@ func _initialize() -> void:
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "")
 	var lib: GDScript = load(OS.get_cmdline_user_args()[0])
+	if lib == null or not lib.can_instantiate():
+		quit(1)
+		return
 	var out := OS.get_cmdline_user_args()[1]
 	DirAccess.make_dir_recursive_absolute(out)
 	for seed_v: int in SEEDS:
