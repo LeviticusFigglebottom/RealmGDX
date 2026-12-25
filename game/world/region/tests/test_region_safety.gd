@@ -359,8 +359,61 @@ func _world_gates() -> void:
 	_ok(w5.released and w5.ms >= 900 and w5.ms < 5000 and w5.margin >= -0.02, "W5 with the pager stopped the hold gives up after its time (%d ms), never having dropped" % w5.ms)
 	_ok(_stands(vw, a) and not rg.collision_live(p1.x, p1.z) and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() > 1.0 and vw.arrival_log.size() >= lines + 3,
 		"W5 the body is set down on the nearest live ground (%s), not where it was bound, and that is logged" % a.global_position)
+	# W5b: ground that comes slowly, a step in 0.4 s, far longer in all than the limit: he waits, and stands where he was bound. Planted: with
+	# the count of the work deaf the same ground is taken for stuck, and he is moved.
+	var moves: Array = []
+	vw.arrival_moved.connect(func(who: Node3D, wanted: Vector3, to: Vector3, why: StringName) -> void: moves.append([who, wanted, to, why]))
+	var alone := rg.held_alone
+	var budget := rg.frame_budget_us
+	for deaf: bool in [true, false]:
+		rg.set_process(true)
+		vw.arrive(a, home.call(0))
+		t0 = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < WAIT_MS and not gone.call():
+			await physics_frame
+		moves.clear()
+		rg.set_process(false)
+		rg.held_alone = false
+		rg.frame_budget_us = 0
+		rg.count_work = not deaf
+		vw.arrival_timeout_s = 6.0
+		vw.arrive(a, p1)
+		t0 = Time.get_ticks_msec()
+		var last := 0
+		while vw.is_held(a) and Time.get_ticks_msec() - t0 < WAIT_MS:
+			if Time.get_ticks_msec() - last >= 400:
+				last = Time.get_ticks_msec()
+				rg._process(0.0)
+			await physics_frame
+		var slow_ms := Time.get_ticks_msec() - t0
+		if deaf:
+			_ok(moves.size() == 1 and moves[0][3] == &"stuck" and not vw.is_held(a), "W5b planted: with the work unseen, slow ground is taken for stuck and he is moved (%d ms)" % slow_ms)
+		else:
+			await _frames(30)
+			_ok(moves.is_empty() and slow_ms > 6000 and rg.collision_live(p1.x, p1.z) and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() < 4.0,
+				"W5b slow ground is waited for past the limit (%d ms, limit 6000) and he stands where he was bound (%s)" % [slow_ms, a.global_position])
+	rg.count_work = true
+	rg.held_alone = alone
+	rg.frame_budget_us = budget
 	rg.set_process(true)
 	vw.arrival_timeout_s = 60.0
+	# W5c: the build of his very ground breaks off, twice: he does not wait the minute, he is set down close by, on firm ground, and it is told why.
+	vw.arrive(a, home.call(0))
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS and not gone.call():
+		await physics_frame
+	moves.clear()
+	var his: RegionPager.Block = rg.block_at(p1.x, p1.z)
+	rg.fail_rect = his.rect.grow(-1.0)
+	vw.arrive(a, p1)
+	var w5c: Watch = (await _watch(vw, [a]))[0]
+	await _frames(60)
+	var off := Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length()
+	_ok(w5c.released and w5c.margin >= -0.02 and moves.size() == 1 and moves[0][3] == &"failed" and (moves[0][1] as Vector3).distance_to(p1) < 5.0,
+		"W5c ground that was given up: he is moved after %d ms, and the world says so (%s)" % [w5c.ms, moves])
+	_ok(_stands(vw, a) and off > 1.0 and off <= 175.0, "W5c he stands on firm ground %.0f m from where he was bound" % off)
+	rg.fail_rect = Rect2()
+	his.failed = 0
 
 	# W6: hamlets are places: the plan's own hamlets (no session: the plan is the roster, so idx is the plan's index).
 	var ph: Array = rg.design.plan["hamlets"]
