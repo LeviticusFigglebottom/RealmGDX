@@ -1,10 +1,10 @@
 class_name KeptPlaces
-## A journey saved by a game with other plants is opened by this one: Belorgard's trees and shrubs may stand elsewhere than they did
+## A journey saved by a game with other plants is opened by this one: trees and shrubs, Belorgard's and the country's, may stand elsewhere than they did
 ## when he laid his things down. Where he stood, where his horse stood and where his things lie, no plant takes root in that
 ## journey, not later either (ValleySession.kept_places, in the save). One's own plants of today need none of it.
-## Whoever changes where Belorgard's plants stand raises REV by one.
+## Whoever changes where Belorgard's or the country's plants stand raises REV by one.
 
-const REV := 1
+const REV := 2                    # 2 (25 December): the country asks too; clearings, reeds and bodies of places came
 const BODY_M := 0.4
 const MOVED_M := 1.9             # as far as ValleyWorld.settled may set him down from where he was
 const TREE_M := 2.6              # from the middle of a trunk: a metre to walk, and an old oak's foot
@@ -18,8 +18,17 @@ static func take_up(session: ValleySession, ground: Object) -> void:
 	session.plants_rev = REV
 	for p: Vector3 in of_save(session):
 		var moved: bool = bool(ground.call(&"ground_moved_since", p.x, p.z))
-		session.kept_places.append(Vector3(p.x, p.z, BODY_M + (MOVED_M if moved else 0.0)))
-	session.kept_places.append_array(_grounds(session, int(ground.get(&"settlement_id"))))
+		_keep(session, Vector3(p.x, p.z, BODY_M + (MOVED_M if moved else 0.0)))
+	for g: Vector3 in _grounds(session, int(ground.get(&"settlement_id"))):
+		_keep(session, g)
+
+
+## Once each, though the same thing has lain there since an older game took it up.
+static func _keep(session: ValleySession, k: Vector3) -> void:
+	for had: Vector3 in session.kept_places:
+		if Vector2(had.x - k.x, had.y - k.y).length() + k.z <= had.z + 0.02:
+			return
+	session.kept_places.append(k)
 
 
 ## Every place in the save where a hero, a horse or a laid-down thing is, in the valley.
