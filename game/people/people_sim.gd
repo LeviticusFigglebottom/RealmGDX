@@ -238,7 +238,7 @@ static func fear_days(traits: Array) -> int:
 static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 		return false
-	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)]):
+	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)], s.token(int(ev.get("subkind", 0))) if is_instance_valid(s) else &""):
 		return false
 	# A blow against an outlaw is no crime: nobody reports it and the watch does not act on it.
 	if is_instance_valid(s):
@@ -577,7 +577,7 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			s.silence(victim, int(q), 0 if kname == &"Bribe" else int(s.tick) + fear_days(s.persons[victim].traits) * 1440)
 		if kname == &"Threaten" and not about.is_empty():
 			s.silence(victim, ev_id, int(s.tick) + fear_days(s.persons[victim].traits) * 1440)   # nor of the threat itself
-	if agent != 0 and s.is_player(agent) and Judge.is_crime(kname) and witnesses.size() > 0:
+	if agent != 0 and s.is_player(agent) and Judge.is_crime(kname, StringName(d.get("subkind", ""))) and witnesses.size() > 0:
 		s.persons[agent].infamy = int(s.persons[agent].infamy) + mag / 4
 		s._touch("persons", agent)
 	if agent != 0 and s.is_player(agent) and kname in [&"Rescue", &"Heal", &"Gift", &"Extinguish"] and witnesses.size() > 0:

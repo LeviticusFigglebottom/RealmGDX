@@ -22,6 +22,11 @@ extends RefCounted
 ## the cast enemy, the realm's ruler changed -> the line's adapt rule if it has one. Bounded: MAX_ACTIVE runs per slot,
 ## one lead offered at a time (LEAD_GAP_DAYS apart), history and songs capped, the shared mood and price terms clamped.
 ##
+## A line of the town itself (cloud PR, data/stories/lines/halls.json): "requires" ["guild_town"] offers it only where a
+## council or a free city rules and the guilds are many; its lead may be posted on the notice board (lead.notice), and what
+## nobody took up comes out by itself (lead.settles {days, end}); "sets" are casts of words of which this world has one
+## (the two guilds and what they fight over); "town_talk" lets the townsfolk speak of it (town_facts, TownWorld).
+##
 ## Lasting changes (endings) are shared world state: marks (key -> value, read by the other systems and the cast's
 ## words), the town's mood term (TownPressure "story"), the market's price term, the songs the inn sings, and the
 ## Chronicle effects the provider submits (deeds, deaths, trait nudges, plots).
@@ -47,6 +52,7 @@ const MAX_SONGS := 12
 const MAX_CATCHUP_DAYS := 400
 const MOOD_CAP := 30             # the town's story mood term stays within +-MOOD_CAP
 const PRICE_CAP_BP := 2500       # the market's story price term stays within +-25%
+const TALK_DAYS := 20            # how long the townsfolk speak of a settled matter of the town ("town_talk")
 const STAGES_MIN := 8
 const STAGES_MAX := 12
 const ENDINGS_MIN := 3
@@ -56,7 +62,7 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 ## Effects this model applies itself; every other kind is handed to the provider (purse, deed, kill, nudge,
 ## bounty, rumour, notice, proclaim, pin, plot, fight).
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
-const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat", "standing", "expose"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
 const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost"]
 ## The first hour of a new journey (AUDIT1_ORDERS item 7): game minutes from the slot's first day in the stories
@@ -73,6 +79,7 @@ var endings: Array = []           # shared [{line, ending, day, slot, names}]
 var songs: Array = []             # shared [{line, ending, day}] newest first
 var mood := 0                     # shared town mood term (sum of endings' "mood")
 var price_bp := 0                 # shared market price term in basis points
+var good_bp: Dictionary = {}      # the same for one good: {good: basis points}
 var names: Dictionary = {}        # {home, realm}: the snapshot's names (for words)
 var slots: Dictionary = {}        # slot -> {runs: {line: run}, lead: line id or "", next_lead_day, renown, outbox: [], you,
                                   #          quiet_until (game minute; -1 not begun), asked}
@@ -187,7 +194,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
@@ -348,6 +355,19 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			errs.append("%s: role %s has unknown rule %s" % [id, r, rule])
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		known_args.append(k)
+	var sets: Array = def.get("sets", [])
+	if not sets.is_empty():
+		known_args.append("good")
+	for i in sets.size():
+		var sa: Dictionary = (sets[i] as Dictionary).get("args", {})
+		if String((sets[i] as Dictionary).get("id", "")) == "" or sa.is_empty():
+			errs.append("%s: set %d has no id or no args" % [id, i])
+		for k: String in sa:
+			if i == 0:
+				known_args.append(k)
+		if i > 0 and sa.keys().any(func(k: Variant) -> bool: return not ((sets[0] as Dictionary).get("args", {}) as Dictionary).has(k)) \
+				or sa.size() != ((sets[0] as Dictionary).get("args", {}) as Dictionary).size():
+			errs.append("%s: set %d names other words than the first" % [id, i])
 	var check_text := func(where: String, t: String) -> void:
 		for ph: String in _placeholders(t):
 			if not (ph in known_args):
@@ -373,7 +393,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			for k: String in ["on", "role"]:
 				if ef.has(k) and not roles.has(String(ef[k])):
 					errs.append("%s: %s effect %s names unknown role %s" % [id, where, kind, String(ef[k])])
-			for k: String in ["text"]:
+			for k: String in ["text", "good"]:
 				if ef.has(k):
 					check_text.call(where, String(ef[k]))
 	var refusable := false
@@ -449,6 +469,16 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			errs.append("%s: lead first_hour is not true/false" % id)
 		elif bool((lead_spec as Dictionary)["first_hour"]) and (stages.get(String(def.get("start", "")), {}) as Dictionary).has("hours"):
 			errs.append("%s: a first-hour lead's start stage keeps hours" % id)
+		var nt: Dictionary = (lead_spec as Dictionary).get("notice", {})
+		for k: String in ["title", "text", "objective"]:
+			if not nt.is_empty() and String(nt.get(k, "")) == "":
+				errs.append("%s: the lead's notice has no %s" % [id, k])
+			check_text.call("lead notice", String(nt.get(k, "")))
+		var stl: Dictionary = (lead_spec as Dictionary).get("settles", {})
+		if not stl.is_empty():
+			if int(stl.get("days", 0)) <= 0:
+				errs.append("%s: the lead settles in no days" % id)
+			check_target.call("lead settles", "end:" + String(stl.get("end", "")))
 	for en: String in ends.keys():
 		var e: Dictionary = ends[en]
 		for k: String in ["title", "text"]:
@@ -494,6 +524,9 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				elif stages.has(t) and not reach.has(t):
 					reach[t] = true
 					queue.append(t)
+		var by_itself := String(((def.get("lead", {}) as Dictionary).get("settles", {}) as Dictionary).get("end", "")) if def.get("lead", {}) is Dictionary else ""
+		if by_itself != "":
+			ends_hit[by_itself] = true
 		for t: String in _adapt_targets(def):
 			if t.begins_with("end:"):
 				ends_hit[t.substr(4)] = true
@@ -578,11 +611,21 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 	var def := line(String(run.get("line", "")))
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		a[k] = String((def["args"] as Dictionary)[k])
+	a.merge(set_args(run), true)
 	for r: String in (run.get("cast", {}) as Dictionary).keys():
 		a[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
 	if a["you"] == "":
 		a["you"] = word("you")
 	return a
+
+
+## The words of the run's own set ({} for a line without sets).
+static func set_args(run: Dictionary) -> Dictionary:
+	var sets: Array = line(String(run.get("line", ""))).get("sets", [])
+	if sets.is_empty():
+		return {}
+	var got: Dictionary = sets[posmod(int(run.get("set", 0)), sets.size())]
+	return (got.get("args", {}) as Dictionary).merged({"good": String(got.get("good", ""))})      # the good's id is no word: a theme leaves it
 
 
 func fmt(s: int, run: Dictionary, text: String, extra: Dictionary = {}) -> String:
@@ -599,7 +642,7 @@ static func begin_well(text: String, args: Dictionary) -> String:
 		var j := text.find("}", i)
 		if j < 0:
 			break
-		var nm := String(args.get(text.substr(i + 1, j - i - 1), ""))
+		var nm := str(args.get(text.substr(i + 1, j - i - 1), ""))
 		var before := text.substr(0, i).rstrip("\"'")                 # an opening quote belongs to the sentence
 		var opens := before.strip_edges() == "" or (before.ends_with(" ") or before.ends_with("\n")) and before.strip_edges().right(1) in [".", "!", "?"] \
 			or (before.ends_with(" ") and before.strip_edges().right(2) in [".\"", "?\"", "!\"", ".'", "?'", "!'"])
@@ -672,6 +715,9 @@ static func requires_met(snap: Dictionary, def: Dictionary) -> bool:
 					return false
 			"war":
 				if not StoryCast.at_war(snap, ours, StoryCast.enemy_realm(snap)):
+					return false
+			"guild_town":                   # a council or a free city, and many guilds (rules, never a preset's name)  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+				if int(snap.get("guilds", 2)) < 3 or not VillainRoll.trade_rule(StoryCast.realm_row(snap, ours)):  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 					return false
 			_:
 				return false
@@ -847,6 +893,9 @@ func step_day(snap: Dictionary, d: int) -> void:
 			if not (String(run.get("state", "")) in ["lead", "active"]):
 				continue
 			_watch(snap, s, run, d)
+			var alone: Dictionary = (line(lid).get("lead", {}) as Dictionary).get("settles", {}) if _untouched(run) else {}
+			if not alone.is_empty() and d >= int(run.get("started", d)) + int(alone["days"]):
+				_finish(s, run, String(alone["end"]), d)        # nobody took it up, or only off the board: it came out without the player
 			if String(run.get("state", "")) == "active":
 				_tick_clock(s, run, d)
 		_offer_lead(snap, s, d)
@@ -1015,6 +1064,7 @@ func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	var past: Dictionary = snap.get("past", {})
 	var vars := {"past": String(past.get("preset", "")), "tie": String(past.get("tie", "")), "family": String(past.get("family", ""))}
 	var run := {"line": best, "state": "lead", "stage": String(def["start"]), "cast": cast, "vars": vars, "started": d, "stage_day": d,
+		"set": posmod(RealmRng.hash_string("%d:%s:set" % [seed_v, best]), maxi(1, (def.get("sets", []) as Array).size())),
 		"clock_due": -1, "history": [], "ending": "", "notes": [], "world": _watch_state(snap, cast), "seen": d}
 	runs(s)[best] = run
 	sl["lead"] = best
@@ -1122,6 +1172,9 @@ func _apply_pure(s: int, run: Dictionary, effects: Array) -> Array:
 				marks[String(ef.get("key", lid))] = ef.get("value", true)
 			"mood":
 				mood = clampi(mood + int(ef.get("by", 0)), -MOOD_CAP, MOOD_CAP)
+			"price" when ef.has("good"):
+				var g := String(ef["good"]).format(args_of(s, run))      # an id, not a word: fmt would write it large
+				good_bp[g] = clampi(int(good_bp.get(g, 0)) + int(ef.get("by", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
 			"price":
 				price_bp = clampi(price_bp + int(ef.get("by", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
 			"song":
@@ -1343,6 +1396,68 @@ func leave(s: int, line_id: String) -> Dictionary:
 	return {"ok": true, "state": String(run["state"])}
 
 
+# ------------------------------------------------------------------ the town's own matter: the board and the talk
+
+## The leads and open lines of a slot that hang on the notice board (lead.notice): [{line, title, offer, objective, days, taken}].
+func board(s: int) -> Array:
+	var out: Array = []
+	var ids: Array = runs(s).keys()
+	ids.sort()
+	for lid: String in ids:
+		var run: Dictionary = runs(s)[lid]
+		var lead: Dictionary = line(lid).get("lead", {})
+		var nt: Dictionary = lead.get("notice", {})
+		if nt.is_empty() or not (String(run.get("state", "")) in ["lead", "active"]):
+			continue
+		var by := int(run.get("started", day)) + int((lead.get("settles", {}) as Dictionary).get("days", 0))
+		if not _untouched(run):
+			by = int(run.get("clock_due", -1)) if int(run.get("clock_due", -1)) >= 0 else day
+		out.append({"line": lid, "title": fmt(s, run, String(nt["title"])), "offer": fmt(s, run, String(nt["text"])), "objective": fmt(s, run, String(nt["objective"])),
+			"days": maxi(0, by - day), "taken": String(run["state"]) == "active"})
+	return out
+
+
+## A lead, or a line taken off the board whose first meeting has not been had yet.
+static func _untouched(run: Dictionary) -> bool:
+	return String(run.get("state", "")) == "lead" or (String(run.get("state", "")) == "active" and String(run.get("stage", "")) == String(line(String(run["line"])).get("start", "")))
+
+
+## The player takes a posted lead off the board: the line is open and its first meeting still to come. False when none waits.
+func take_up(s: int, line_id: String) -> bool:
+	var run := run_of(s, line_id)
+	if String(run.get("state", "")) != "lead" or ((line(line_id).get("lead", {}) as Dictionary).get("notice", {}) as Dictionary).is_empty():
+		return false
+	run["state"] = "active"
+	run["started"] = day
+	var sl := _slot(s)
+	if String(sl.get("lead", "")) == line_id:
+		sl["lead"] = ""
+	sl["next_lead_day"] = day + LEAD_GAP_DAYS
+	_hist(run, day, String(run["stage"]), "board")
+	_enter(s, run, String(run["stage"]), day)
+	return true
+
+
+## What the whole town knows of a matter of its own (a line with "town_talk"): {quarrel: open | settled, quarrel_a, quarrel_b,
+## quarrel_over, quarrel_end}, the first slot's that has one; {} without one, and TALK_DAYS after it was settled.
+func town_facts() -> Dictionary:
+	var slot_ids: Array = slots.keys()
+	slot_ids.sort()
+	for s_v: Variant in slot_ids:
+		for lid: String in line_ids():
+			var run: Dictionary = (((slots[s_v] as Dictionary)["runs"]) as Dictionary).get(lid, {})
+			if run.is_empty() or not bool(line(lid).get("town_talk", false)):
+				continue
+			var st := String(run.get("state", ""))
+			var open := st in ["lead", "active"]
+			if not open and (st != "done" or day - int(run.get("ended", day)) > TALK_DAYS):
+				continue
+			var a := args_of(int(s_v), run)
+			return {"quarrel": "open" if open else "settled", "quarrel_a": String(a.get("guild_a", "")), "quarrel_b": String(a.get("guild_b", "")),  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+				"quarrel_over": String(a.get("matter", "")), "quarrel_end": "" if open else String(run.get("ending", ""))}
+	return {}
+
+
 # ------------------------------------------------------------------ the journal
 
 ## One entry per line the slot has met: {line, title, who, where, why, state, stage, clock_days, ending, ending_text,
@@ -1374,7 +1489,7 @@ func journal(s: int) -> Array:
 
 ## What the world looks like after the stories (the bots' "a year later" and the doc): marks, mood, price, songs.
 func world_report() -> Dictionary:
-	return {"marks": marks.duplicate(true), "mood": mood, "price_bp": price_bp, "songs": songs.size(), "endings": endings.size()}
+	return {"marks": marks.duplicate(true), "mood": mood, "price_bp": price_bp, "good_bp": good_bp.duplicate(), "songs": songs.size(), "endings": endings.size()}
 
 
 # ------------------------------------------------------------------ save (LAIR, mixed; docs/SAVES.md)
@@ -1397,7 +1512,7 @@ func on_leave_slot(slot_i: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "day": day, "seed": seed_v, "marks": marks.duplicate(true),
-		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "names": names.duplicate(), "now_min": now_min}, false)
+		"endings": endings.duplicate(true), "songs": songs.duplicate(true), "mood": mood, "price_bp": price_bp, "good_bp": good_bp.duplicate(), "names": names.duplicate(), "now_min": now_min}, false)
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
@@ -1420,6 +1535,9 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 			(sg as Dictionary)["day"] = int((sg as Dictionary).get("day", 0))
 	mood = clampi(int(dd.get("mood", 0)), -MOOD_CAP, MOOD_CAP)
 	price_bp = clampi(int(dd.get("price_bp", 0)), -PRICE_CAP_BP, PRICE_CAP_BP)
+	good_bp = {}
+	for g: Variant in (dd.get("good_bp", {}) as Dictionary):         # absent in an older save: no good has a price of its own
+		good_bp[String(g)] = clampi(int(dd["good_bp"][g]), -PRICE_CAP_BP, PRICE_CAP_BP)
 	names = (dd.get("names", {}) as Dictionary).duplicate()
 	now_min = int(dd.get("now_min", -1))
 	return {"ok": true, "error": ""}
@@ -1434,7 +1552,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false))}, false)
 
 
-const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen"]
+const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "set"]
 
 
 func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:

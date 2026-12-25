@@ -63,6 +63,7 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 			if road.get("history") is Dictionary:
 				SiteHistory.mark_told(session, road["history"] as Dictionary, SiteHistory.VAULT)
 				_toast(host, SiteHistory.sentence(road["history"] as Dictionary))
+		WaysDown.been(session, p_slot, "vault")      # cloud PR: whoever asked him to go and look
 	_bring_falls_home(host, session, p_slot, road.get("falls", []) as Array)
 	ValleyUpland.come_home(host, p_slot, road)      # lane N: what he did with his pines above Halungard
 	var gone := int(road.get("minutes", 0))

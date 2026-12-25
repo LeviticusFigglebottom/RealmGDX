@@ -621,7 +621,7 @@ func _week(eid: int) -> Dictionary:
 		elif String(n) == "neglect_warning":
 			extra += "; neglect: the hall is cold or the roof failing"
 	if _levy_active(eid):
-		extra += "; the levy stands guard until day %d" % int(m["levy_until_day"])
+		extra += "; the levy stands guard until %s" % PlayerWords.day_words(int(m["levy_until_day"]))
 	var tax := int(rep.get("crown_tax_cp", 0)) + int(rep.get("church_tithe_cp", 0))
 	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
 		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
@@ -710,7 +710,7 @@ func card(slot: int) -> Dictionary:
 			staff.append("%s (%s, %s a week)" % [String(rr["name"]), String(rr["role"]), VoiceWords.money(int(rr["weekly_wage_cp"]))])
 	facts.append({"k": "Household", "v": ", ".join(staff) if not staff.is_empty() else "no one"})
 	if _levy_active(eid):
-		facts.append({"k": "Levy", "v": "garrison until day %d (defence %d)" % [int(m["levy_until_day"]), int(m["levy_defence"])]})
+		facts.append({"k": "Levy", "v": "garrison until %s (defence %d)" % [PlayerWords.day_words(int(m["levy_until_day"])), int(m["levy_defence"])]})
 	for role: String in ["steward", "watchman", "cook", "groom"]:
 		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
 			continue
