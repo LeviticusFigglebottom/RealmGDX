@@ -705,3 +705,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-25 12:59 UTC: GT3 takes of 1225_125231_motion-water12c (00f62329): test_n_water_e2e test_defeat_frame. Results in RES_1225_125231_motion-water12c_gt3.md.
 - 2026-12-25 12:59 UTC: GT3 takes of 1225_125444_weapons (58eec4e2): test_cloak_falls. Results in RES_1225_125444_weapons_gt3.md.
 - 2026-12-25 13:00 UTC: GT3 takes of 1225_122939_creatures-hill (b06cd622): test_place_bodies:lane=cr test_place_bodies:kinds=fossil_bed layouts=1 from=901 test_place_bodies:kinds=fossil_bed layouts=1 from=1301 test_place_bodies:kinds=fossil_bed layouts=1 from=1701 test_place_bodies:kinds=fossil_bed layouts=1 from=2101 test_beast_places test_place_bodies_walk:lane=cr test_place_bodies_stand. Results in RES_1225_122939_creatures-hill_gt3.md.
+- 2026-12-25 13:14 UTC: heartbeat (running: 1225_102226_worldgen_gt3 test_place_bodies_stand, 1225_125231_motion-water12c_gt3 test_n_water_e2e; 14 waiting)
