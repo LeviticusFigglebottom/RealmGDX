@@ -183,6 +183,13 @@ func region_towns(lv: Node) -> Array:
 			if t.has("fallen"):
 				t["fallen"] = (t["fallen"] as Array).filter(func(bl: Dictionary) -> bool: return not vacant.has(String(bl["id"])))
 			t["people"] = TownSizes.people_of(cast)
+			if r.has("of"):                          # a hamlet of a village's parish: its houses and keepers are the village's, one ledger for all
+				for home: Dictionary in out:
+					if String(home["sid"]) == String(t["sid"]):
+						(home["buildings"] as Array).append_array(t["buildings"])
+						(home["people"] as Dictionary).merge(t["people"])
+						break
+				continue
 			out.append(t)
 	return out
 

@@ -896,6 +896,8 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 				for r: Variant in roster:
 					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
 						nm = String((r as Dictionary).get("name", ""))
+				if h.has("of"):                          # an outlying hamlet of a village: "Draunbrook Mill"
+					nm = String(SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(h)).get("name", nm))
 				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)

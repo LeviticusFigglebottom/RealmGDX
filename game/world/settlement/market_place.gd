@@ -14,6 +14,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 enum { K_FORM = 91, K_STALLS = 92, K_SIDE = 93 }
 const LANE_HALF := 1.75                 # the lane before its fronts
 const GREEN_M2 := 600.0                 # a village's square smaller than this is trodden, not grass
+const SNAP_M := 0.13                    # two things put on their eighths of a metre come so much nearer
 const CART_M := 3.0                     # what a cart needs between two things
 const WELLS := ["village_well", "roadside_well", "market_fountain"]
 const HALLS := ["market_hall", "moot_hall", "council_hall", "guildhall", "granary", "warehouse", "trading_post"]  # theme-lint: ok (building type ids)
@@ -368,7 +369,7 @@ class Stand:
 					return false
 		if on_way(p, dir, h, way_m):
 			return false
-		if type != "market_stall" and carts.any(func(q: Array) -> bool: return SettlementCity.crosses(p, dir, h, q[0], q[1], q[2], 0.0)):
+		if type != "market_stall" and carts.any(func(q: Array) -> bool: return SettlementCity.crosses(p, dir, h, q[0], q[1], q[2], SNAP_M)):
 			return false
 		for s: Array in stood:
 			if (s[0] as Vector2).distance_to(p) < h.length() + (s[2] as Vector2).length() + apart and SettlementCity.crosses(p, dir, h, s[0], s[1], s[2], apart):
@@ -383,7 +384,7 @@ class Stand:
 			var a := dr - p
 			var c2 := a + f * 2.2
 			var rb := Vector2(absf(x.x) * h.x + absf(dir.x) * h.y, absf(x.y) * h.x + absf(dir.y) * h.y)      # as the audit measures it: upright round a turned thing
-			if SettlementCity.rect_seg_dist(Rect2(p - rb, rb * 2.0), dr, dr + f * 1.2) < (0.5 if sp.has("common") else 0.4):      # (`put` moves it by up to a sixteenth of a metre)
+			if SettlementCity.rect_seg_dist(Rect2(p - rb, rb * 2.0), dr, dr + f * 1.2) < 0.5:      # (`put` moves it by up to a sixteenth of a metre)
 				return false
 			if SettlementCity.rect_seg_dist(Rect2(-h, h * 2.0), Vector2(a.dot(x), a.dot(dir)), Vector2(c2.dot(x), c2.dot(dir))) < 0.9:
 				return false
@@ -663,7 +664,7 @@ static func _cart_before(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
 	var at := p + d * (h.y + CART_M * 0.5)
 	var box := Vector2(h.x, CART_M * 0.5)
 	for s: Array in st.stood:
-		if SettlementCity.crosses(at, d, box, s[0], s[1], s[2], 0.0):
+		if SettlementCity.crosses(at, d, box, s[0], s[1], s[2], SNAP_M):
 			return false
 	for bd: Dictionary in st.b.buildings:
 		if (bd["pos"] as Vector2).distance_to(at) < 20.0 and SettlementCity.crosses(at, d, box, bd["pos"], SettlementPlanner.in_world(bd, Vector2(0, 1)), SettlementPlanner.own_half(bd), 0.0):

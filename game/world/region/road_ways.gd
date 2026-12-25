@@ -37,7 +37,7 @@ static func between(plan: Dictionary, off_road := 1.4) -> Dictionary:
 			(at[e[0]] as Array).append([e[1], e[2]])
 	var towns: Array[Dictionary] = []
 	for h: Dictionary in plan.get("hamlets", []):
-		if int(h.get("settlement_id", 0)) != 0:
+		if int(h.get("settlement_id", 0)) != 0 and not h.has("of"):
 			towns.append(h)
 	var out := {}
 	for h: Dictionary in towns:

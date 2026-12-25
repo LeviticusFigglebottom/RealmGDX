@@ -257,7 +257,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		tw.rec = rec
 		var sid := int(rec.get("settlement_id", 0))
 		var mine: Array = notables.filter(func(n: Variant) -> bool:
-			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
+			return sid != 0 and not rec.has("of") and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
 		if CityDay.has_day(rec) or VillageDay.has_day(rec):      # (in a village: who keeps the chapel and the churchyard, no watch)
 			CityDay.appoint(rec, tw.cast, seed_val)
