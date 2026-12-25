@@ -219,5 +219,17 @@
  "1224_234836_worldgen_gt3": {
   "branch": "claude/prod-worldgen-country",
   "commit": "e3c1bbae2"
+ },
+ "1224_235524_joinec5_gt3": {
+  "branch": "claude/pc-country-pt3",
+  "commit": "ec5216f17"
+ },
+ "1224_233500_switch-config_gt3": {
+  "branch": "claude/pc-country-on",
+  "commit": "4d04747b0"
+ },
+ "1224_000708_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-country",
+  "commit": "85cb80fd4"
  }
 }

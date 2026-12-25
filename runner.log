@@ -274,3 +274,10 @@
 23:53:37 1224_234417_worldgen_gt3 {'name': 'test_no_read_back', 'verdict': 'PASS', 'rc': 0, 'sec': 134, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:53'}
 23:54:02 1224_234533_motion-ride_gt3 {'name': 'test_horse_river_country', 'verdict': 'red', 'rc': 1, 'sec': 264, 'peak': 3.7, 'se': 0, 'leak': True, 'beside': 1, 'end': '23:54'}
 23:55:12 1224_234417_worldgen_gt3 {'name': 'test_n_home_e2e', 'verdict': 'PASS', 'rc': 0, 'sec': 214, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '23:55'}
+00:00:16 1224_233500_switch-first-a_gt3 {'name': 'test_pad_first_hour', 'verdict': 'PASS', 'rc': 0, 'sec': 373, 'peak': 4.4, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:00'}
+00:01:11 1224_234836_worldgen_gt3 {'name': 'test_biome_flora', 'verdict': 'red', 'rc': 1, 'sec': 454, 'peak': 3.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:01'}
+00:07:39 1224_233500_switch-first-a_gt3 {'name': 'test_save_memory', 'verdict': 'red', 'rc': 1, 'sec': 353, 'peak': 4.2, 'se': 0, 'leak': True, 'beside': 2, 'end': '00:07'}
+00:10:23 1224_233500_switch-first-a_gt3 {'name': 'test_config_menu_offer.on_4d04747b', 'verdict': 'red', 'rc': 1, 'sec': 78, 'peak': 2.5, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:10'}
+00:10:51 1224_233500_switch-first-a_gt3 {'name': 'test_we_horse_keys', 'verdict': 'red', 'rc': 3, 'sec': 579, 'peak': 4.1, 'se': 0, 'leak': True, 'beside': 1, 'end': '00:10'}
+00:12:07 1224_000708_worldgen_gt3 {'name': 'test_biome_flora.c73faba80', 'verdict': 'PASS', 'rc': 0, 'sec': 80, 'peak': 3.0, 'se': 0, 'leak': False, 'beside': 2, 'end': '00:12'}
+00:12:10 1224_233500_switch-first-a_gt3 {'name': 'test_save_memory.run2_after_settling', 'verdict': 'red', 'rc': 1, 'sec': 2, 'peak': 0, 'se': 1, 'leak': False, 'beside': 2, 'end': '00:12'}
