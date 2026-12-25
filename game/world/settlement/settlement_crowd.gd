@@ -856,6 +856,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 
 ## Lane N: what his hands do where he stands: the land's work, a cry over the counter, a bowed head. &"": nothing of its own.
 func _busy_with(a: Agent) -> StringName:
+	if a.tool_held == &"lantern" and not a.ill:
+		return &"lantern"                     # held up before him, walking and standing
 	if a.phase == PH_WALK and a.tool_held != &"":
 		return &"shoulder"
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
@@ -873,10 +875,33 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif has_lantern(a):
+		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
 		return
+	if a.tool_held != &"":
+		a.rig.hold(&"weapon_l" if a.tool_held == &"lantern" else &"weapon_r", null)
 	a.tool_held = want
-	a.rig.hold(&"weapon_r", AiProps.make_prop(want) if want != &"" else null)
+	if want == &"":
+		return
+	a.rig.hold(&"weapon_l" if want == &"lantern" else &"weapon_r", AiProps.make_prop(want))
+	if want == &"lantern" and a.rig.held(&"weapon_l") != null:
+		var glow := OmniLight3D.new()                                # as Belorgard's people carry theirs (ValleyResidents._sync_props)
+		glow.name = "LanternLight"
+		var li: Dictionary = VillageDay._r("round")["light"]
+		glow.light_color = Color(float(li["rgb"][0]), float(li["rgb"][1]), float(li["rgb"][2]))
+		glow.light_energy = float(li["energy"])
+		glow.omni_range = float(li["range_m"])
+		glow.shadow_enabled = false
+		glow.position = Vector3(0.0, -5.5 / 16.0, 1.0 / 16.0)
+		a.rig.held(&"weapon_l").add_child(glow)
+
+
+## Whether `a` is out with the village's lantern now: on his round, and on the way home from it.
+func has_lantern(a: Agent) -> bool:
+	if String(a.town.ctx.get("lantern", "")) != a.key or a.phase == PH_INDOORS or a.held and a.place_kind != "post":
+		return false
+	return a.place_kind == "post" or clock.minute_f() / 60.0 < float(VillageDay._r("round")["until"]) + 1.0
 
 
 ## Moves a drawn resident's own place (`base`) on by `dt`: along the route the clock has them on, at their walk speed,

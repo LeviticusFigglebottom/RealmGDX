@@ -13,7 +13,7 @@ const DATA_REL := "world/village_day.json"
 const SALT := 0x4E80
 
 ## Planted faults for the tests: "idle" (nobody in the fields), "deaf" (no feast and no sorrow is kept), "green" (whoever goes to
-## the inn is sent to the middle of the green, as it was).
+## the inn is sent to the middle of the green, as it was), "dark" (nobody has the lantern).
 static var planted := ""
 
 
@@ -90,10 +90,35 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 			sits.append([_f(ctx, ri3, 8), String(r3["id"])])
 	sits.sort()
 	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[1]))
+	_give_lantern(ctx, rec, residents)
 	ctx["land"] = {}
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
 	return ctx
+
+
+## Who has the lantern in a village, and the doors he looks at by night: ctx.lantern (his id, "" in a smaller place), ctx.round (building ids).
+static func _give_lantern(ctx: Dictionary, rec: Dictionary, residents: Array) -> void:
+	var ro := _r("round")
+	ctx["lantern"] = ""
+	ctx["round"] = []
+	if not String(rec.get("tier", "")) in (ro["tiers"] as Array):
+		return
+	var doors: Array = [String(ctx["tap"])] if String(ctx["tap"]) != "" else []
+	for k: String in ro["kinds"]:
+		for b: Dictionary in rec.get("buildings", []):
+			if String(b["type"]).contains(k) and not String(b["id"]) in doors and String(b.get("role", "")) != "ruin":
+				doors.append(String(b["id"]))
+	var best := INF
+	for ri in residents.size():
+		var r: Dictionary = residents[ri]
+		if String(r.get("age_band", "")) == "adult" and String(r.get("work", "")) == "" and String(r.get("role", "")) != "innkeep" and int(r.get("person", 0)) == 0 and not r.has("visitor") \
+				and not (ctx["sellers"] as Dictionary).has(String(r["id"])) and not String(r["id"]) in (ctx["regulars"] as Array) and not (ctx["water"] as Dictionary).has(String(r["id"])):
+			var u := _f(ctx, ri, 14)
+			if u < best:
+				best = u
+				ctx["lantern"] = String(r["id"])
+	ctx["round"] = doors
 
 
 ## The house the place sits in of an evening: its first inn that stands, by building id ("" for none). (The record's own `inn` is a sort of
@@ -192,9 +217,18 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		for h8 in range(int(fe["from"]), in_by):
 			if not keeper:
 				out[h8] = green
+	# ---- the lantern's round
+	var doors: Array = ctx["round"]
+	if String(ctx["lantern"]) == id and not doors.is_empty() and planted != "dark":
+		var ro := _r("round")
+		for h12 in 24:
+			if CityDay._in(h12, int(ro["from"]), int(ro["until"])):
+				out[h12] = ["post", "b:" + String(doors[posmod(h12 - int(ro["from"]), 24) % doors.size()])]
+			elif CityDay._in(h12, int(ro["until"]), int(ro["sleep_until"])):
+				out[h12] = home
 	if hard:
 		for h9 in 24:
-			if String((out[h9] as Array)[0]) in ["field", "centre", CityDay.INN, "mourn"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
+			if String((out[h9] as Array)[0]) in ["field", "centre", CityDay.INN, "mourn", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
 				out[h9] = home
 	return out
 
