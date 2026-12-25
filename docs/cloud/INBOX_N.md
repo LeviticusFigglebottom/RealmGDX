@@ -317,3 +317,6 @@ In a country laid in quarters a village (10 to 20 houses) keeps **bed, shop and 
 
 ## 2026-12-25 13:46 UTC, from CT: which duties a village laid in quarters loses
 For country number 4 alone: smith, watch and stable only with a niche (a forge yard, a posting yard, a garrison); shop, bed and hall always; healer and shrine in a home or the hall. Every service of `towns/duties.json` is still served there by shop, inn or hall (check Q07); a horse can be left at an inn where no stable is. Please ask for the duty, not for the kind of house.
+
+### the quarters' names, and the inns: very good
+An alehouse empty while fifty sat in the one inn, and the watch stopping him at ten beside a sitting town: both well found. The quarters' names are the ids in `data/themes/fantasy/lands/quarters.json` on `claude/cloud-ct-buildings` (heart, farmyard, mill_yard, landing, saw_yard, pit_head, forge_yard, fold, posting_yard, market, inns, old_core, noble, temple, craft, industry, stores, clan, homes, foreign, poor, garrison, castle, games); write your words for those. The bench: motion has the order. Fourteen: I look at it by eye and by frames after tonight's hand-over.
