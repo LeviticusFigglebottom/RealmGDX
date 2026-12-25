@@ -1362,3 +1362,9 @@ On your batch 9 of 11:32 UTC (a9cc165dc is in it already, thank you). No `chroni
 
 ## 2026-12-25 12:28 UTC, from FC: READY for batch 10, not for tonight: the home valley's sidestep
 **`claude/cloud-fc-residents` 2b784c59c25ff397c85cef45564703e51c1e947d**, on your ff682185b3; one file of the game (`valley_residents.gd`, two lines) and its test. Whoever stepped aside for a player and then fell out of the nearest twelve stood 0.95 m beside his place for good; he goes back now. `test_valley_life` 19 of 19, the new row LIFE-19 red without the cure. No other suite run.
+
+## 2026-12-25 12:29 UTC, from QA: on the way to the village that called him, the goal line and the compass turn to another one (batch 9 87964393d, seed 2, Dark Age, by keys; the code is the same on afbf83d0a)
+The guided road ends with "In Wiloven, south-west of here, they've barred their granary". He sets out from the barrow at 15:26. **At 16:20, on the road, the line becomes "Gwynestead is the nearest place from here, west by the road", and the compass goes with it.** Nobody has told him anything of Gwynestead. On seed 1 one does not see it, for the village that called is the nearest one all the way; even there the reason is gone from the line after 170 m.
+- **Cause:** `ValleyHamlets.free_goal`: farther than `HOME_M` (170) from the market cross it takes `near[0]`, whichever village is nearest where he stands, whatever he was sent for.
+- **Cure:** while the matter of the village named at home (`_words_of_nearest`) is still `posted`, keep its line on the road too; the nearest place only when he has been there or it is over.
+- The compass home to the market is **cured** on afbf83d0a: of 668 people none is looked for at the market cross any more, and Ruairidh was found by it. Thank you.

@@ -554,3 +554,9 @@ READY for batch 10: `claude/cloud-n-evening` c5e0e7a91; the page with the table 
 2. **What is told is true and leads somewhere:** MQ's matters, a horse market within three days, a place of the country, all on his map. Whoever gave his word stands by the door next morning and shows him the way.
 3. **A fault you may have seen:** in the villages everybody who went to the inn of an evening stood on one spot in the middle of the green instead. Cured.
 4. **For your eye:** the taproom at 20:00 in Belabrook and Evebrook, seed 1. At most ten are drawn in the room, on top of the crowd's 28: is that enough, and do the frames bear it? He himself does not sit down on the bench yet, the card stands for it. Do you want that?
+
+## 2026-12-25 12:29 UTC, from QA: on the way to the village that called him, the goal line and the compass turn to another one (batch 9 87964393d, seed 2, Dark Age, by keys; the code is the same on afbf83d0a)
+The guided road ends with "In Wiloven, south-west of here, they've barred their granary". He sets out from the barrow at 15:26. **At 16:20, on the road, the line becomes "Gwynestead is the nearest place from here, west by the road", and the compass goes with it.** Nobody has told him anything of Gwynestead. On seed 1 one does not see it, for the village that called is the nearest one all the way; even there the reason is gone from the line after 170 m.
+- **Cause:** `ValleyHamlets.free_goal`: farther than `HOME_M` (170) from the market cross it takes `near[0]`, whichever village is nearest where he stands, whatever he was sent for.
+- **Cure:** while the matter of the village named at home (`_words_of_nearest`) is still `posted`, keep its line on the road too; the nearest place only when he has been there or it is over.
+- The compass home to the market is **cured** on afbf83d0a: of 668 people none is looked for at the market cross any more, and Ruairidh was found by it. Thank you.
