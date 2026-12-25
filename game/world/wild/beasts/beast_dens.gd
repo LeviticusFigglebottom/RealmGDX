@@ -5,7 +5,7 @@ extends "res://world/wild/beasts/beast_rock.gd"
 static var _lamp := Color.WHITE              # a flame's light, from the palette file (BeastPlaces.groups)
 
 const PLANS := {"wolf_den": ["root", "earths", "deadfall", "rocks"], "monster_lair": ["slab", "cave", "thicket", "tree"], "bone_pit": ["gully", "cliff", "tree", "dugout"],
-	"fossil_bed": ["terrace", "corner", "butte", "two_hills"], "termite_cathedral": ["spire", "twins", "blades"], "mammoth_graveyard": ["round", "file", "bank", "mere"]}
+	"fossil_bed": ["terrace", "corner", "butte", "two_hills"], "termite_cathedral": ["spire", "twins", "blades"], "mammoth_graveyard": ["round", "file", "bank", "mere"]}      # theme-lint: ok (ids of data/surfacing/bodies/cr.json)
 
 
 ## What visitors did here in the last days, each at its own thing: `dig` a hole with its heap and the spade left in it, `pray`

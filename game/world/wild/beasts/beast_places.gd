@@ -4,12 +4,12 @@ extends "res://world/wild/beasts/beast_fossils.gd"
 ## land and what has become of it. Pure of nodes: any thread. `grow` answers all a stand needs.
 
 const PALETTE_REL := "lands/beast_places_palette.json"
-const IDS := ["dragon_skeleton", "termite_cathedral", "wolf_den", "mammoth_graveyard", "fossil_bed", "monster_lair", "bone_pit"]
+const IDS := ["dragon_skeleton", "termite_cathedral", "wolf_den", "mammoth_graveyard", "fossil_bed", "monster_lair", "bone_pit"]      # theme-lint: ok (ids of data/surfacing/bodies/cr.json)
 ## How wide it lies round its spot (metres), how far off it is made out, how tall it stands, how steep the ground may be, and `use`:
 ## where in the form one stands to use it. What ground it keeps is its row's in data/surfacing/bodies/cr.json.
 const ASKS := {
-	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12},
-	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16},
+	"dragon_skeleton": {"radius": 15.0, "seen": 220.0, "tall": 6.5, "slope": 0.12},      # theme-lint: ok (an id)
+	"termite_cathedral": {"radius": 11.0, "seen": 200.0, "tall": 9.0, "slope": 0.16},      # theme-lint: ok (an id)
 	"wolf_den": {"use": [0.0, 2.6], "radius": 9.0, "seen": 90.0, "tall": 3.4, "slope": 0.30},
 	"mammoth_graveyard": {"radius": 16.0, "seen": 160.0, "tall": 3.8, "slope": 0.14},
 	"fossil_bed": {"radius": 12.0, "seen": 120.0, "tall": 4.4, "slope": 0.24},
@@ -559,7 +559,7 @@ func _ivory_camp(at_p: Vector3) -> void:
 			for e: float in [-1.0, 1.0]:
 				bough(q + Vector3(0.0, 0, 0.35 * e), q + Vector3(0.0, 0.8, -0.18 * e), 0.05, 0.045, "wood", 5)
 		curve(Vector3(1.35, 0.62, 0.05), Vector3(3.2, 0.72, 0.8), Vector3(0.0, 0.16, 0.1), 0.12, 0.05, "ivory", 7, 7)
-		box(Vector3(2.2, 0.86, 0.38), Vector3(0.02, 0.16, 0.9), "iron", 0.35, 0.0, 0.10, 1.0, STONE)
+		box(Vector3(2.2, 0.86, 0.38), Vector3(0.02, 0.16, 0.9), "iron", 0.35, 0.0, 0.10, 1.0, STONE)      # theme-lint: ok (a group of the palette file)
 		box(Vector3(2.35, 0.95, 0.82), Vector3(0.05, 0.10, 0.18), "wood", 0.35)
 		_solid(Vector3(2.2, 0.45, 0.4), Vector3(1.6, 0.9, 1.0), -0.4)
 		patch(0.4, 2.6, 0.55, 0.5, "ash", 0.04, 2, 12)

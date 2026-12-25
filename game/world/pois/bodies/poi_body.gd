@@ -441,7 +441,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	if bank > 0.0:
-		_bank(c, land)
+		_bank(c, land, float(spec["water"]))
 	c.clear_border()
 	c.sweep_floaters(land)
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
@@ -536,7 +536,8 @@ static func _fray(c: PoiCanvas, land: PackedInt32Array, open: bool) -> void:
 
 ## Earth heaped against a level floor all round, one voxel down for one and a half out, till it meets the land: wherever he comes from he
 ## walks up. Only over columns where the kind drew nothing (its pits and pools stay).
-static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
+static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
+	var wet := c.gy + int(floorf(water * PoiCanvas.INV)) if is_finite(water) else -1      # no earth is heaped into the water: it ends at the shore
 	var from := PackedInt32Array()
 	var seen := PackedByteArray()
 	seen.resize(c.sx * c.sz)
@@ -573,7 +574,7 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 				seen[i + k * c.sx] = 1
 				var lean := 0.54 + 0.3 * VoxelVolume.value_noise(float(i) / 19.0, float(k) / 19.0, c.seed_v + 401)
 				var top := c.gy - 1 - int(float(d - 1) * lean + 1.6 * VoxelVolume.value_noise(float(i) / 6.0, float(k) / 6.0, c.seed_v + 402) * minf(float(d) / 8.0, 1.0))
-				if top < land[i + k * c.sx]:
+				if top < land[i + k * c.sx] or land[i + k * c.sx] < wet:
 					continue
 				high[i + k * c.sx] = top
 				laid.append(i + k * c.sx)
@@ -589,7 +590,7 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array) -> void:
 				var k := q / c.sx
 				if taken[q] != 0 or i < PoiCanvas.BORDER or k < PoiCanvas.BORDER or i >= c.sx - PoiCanvas.BORDER or k >= c.sz - PoiCanvas.BORDER:
 					continue
-				if high[q] == 0 and high[at] - 1 > land[q]:
+				if high[q] == 0 and high[at] - 1 > land[q] and land[q] >= wet:
 					laid.append(q)
 				elif high[q] == 0 or high[q] >= high[at] - 1:
 					continue

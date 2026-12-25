@@ -72,8 +72,6 @@ func _run() -> void:
 			var made := PoiBody.make(spec)
 			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind), ow.tree_material())
 			var node: Node3D = u["node"]
-			for h: Node in node.find_children("*", "BeastHome", true, false):      # nobody tells it the hour here
-				h.set(&"hour", {"night": 23.0, "dusk": 18.8}.get(hour, 8.0))
 			root.add_child(node)
 			node.position.y = PoiBodyStand.LIFT_M
 			_ground(node, spec, slope, half)
@@ -152,6 +150,8 @@ func _light(rig: AtmosphereRig, ow: VoxelOverworld, u: Dictionary, hour: String)
 	rig.set_hour(float(HOURS.get(hour, hour.to_float())), true)
 	var night := rig.get_night_factor()
 	ow.set_night(night, true)
+	for h: Node in (u["node"] as Node3D).find_children("*", "BeastHome", true, false):      # nobody else tells the beasts the hour here
+		h.set(&"hour", float(HOURS.get(hour, hour.to_float())))
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
 		om.visible = night > 0.02

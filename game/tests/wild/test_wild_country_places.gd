@@ -432,7 +432,7 @@ func _run() -> void:
 				passive[rid] = {"from": str(at.round()), "dist": snappedf(Vector2(rp.x - at.x, rp.z - at.z).length(), 0.1), "found_there": found.has(rid),
 					"ground_ignored_would_find": bool(fault2["seen"])}
 		# WC3: a place ahead not yet found, with a spot where a rise hides it
-		if hidden_res.is_empty() or not bool(hidden_res.get("done", false)):
+		if hidden_res.size() < 5 and not bool(hidden_res.get("done", false)):      # four tries: a walker of straight lines does not get everywhere
 			for r: Dictionary in pl.plan_list:
 				var rp: Vector3 = r["pos"]
 				var rid := String(r["id"])
@@ -476,8 +476,11 @@ func _run() -> void:
 					print("  WC3 %s found on the way to its hidden spot; next" % rid)
 					continue
 				var hidden_ok := String(s_now["why"]) == "hidden" and Vector2(rp.x - here.x, rp.z - here.z).length() < pl.sight_m_of(rid)
-				await approach(p, rp, pl.reach_of(rid))
+				var off := await approach(p, rp, pl.reach_of(rid))
 				await p.frames(45)
+				if off > pl.reach_of(rid) + 3.0 and not found.has(rid):      # a ridge between: he never came up to it, and it says nothing of finding
+					print("  WC3 could not walk up to %s (%.0f m short); next" % [rid, off])
+					continue
 				hidden_res["done"] = true
 				hidden_res["ok"] = hidden_ok and found.has(rid) and bool(fault["seen"])
 				var me3: Vector3 = v.player_actor.global_position

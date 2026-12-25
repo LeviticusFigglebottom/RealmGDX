@@ -1,6 +1,6 @@
 {
  "format": "realm-place-bodies/1",
- "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_A.md says what each is). `fray` false: the kind thins its own earth out, and its ramps begin with steps of one voxel the common pass would eat. A hook `dig` marks bare ground for the player's own spade.",
+ "doc": "Lane DG's kinds of place (docs/cloud/y/BODIES.md has every key; docs/cloud/dg/BODIES_A.md and BODIES_B.md say what each is). `fray` false: the kind thins its own earth out, and its ramps begin with steps of one voxel the common pass would eat. A hook `dig` marks bare ground for the player's own spade.",
  "kinds": {
   "kurgan": {
    "half": [18.0, 18.0], "height": 10.0, "lay": "open", "ground": "rise", "spot": [0.0, 10.4], "seen": 420.0, "passes": [], "fray": false,
@@ -43,6 +43,62 @@
   "cliff_dwellings": {
    "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "seen": 700.0, "passes": [], "fray": false,
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
+  },
+  "shipwreck": {
+   "half": [15.0, 12.5], "height": 12.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
+   "spot": [0.0, 9.0], "seen": 420.0,
+   "people": [
+    {"hook": "person:salvager", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [6.0, 20.0], "states": ["occupied"]}
+   ]
+  },
+  "drowned_village": {
+   "half": [15.0, 15.5], "height": 14.75, "lay": "open", "ground": "shallow", "deep": 2.5, "passes": [],
+   "spot": [0.0, 12.5], "seen": 600.0,
+   "people": [
+    {"hook": "person:fisher", "look": {"role": "fisher", "sex": "f"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}
+   ]
+  },
+  "bandit_camp": {
+   "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "passes": [],
+   "spot": [0.0, 7.0], "seen": 380.0, "found": 60.0,
+   "people": [
+    {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "m"}, "does": "idle_look", "hours": [7.0, 1.0]},
+    {"hook": "person:outlaw", "look": {"role": "guard", "gear_kit": "outlaw"}, "does": "idle_look", "hours": [9.0, 3.0]},
+    {"hook": "person:lookout", "look": {"role": "guard", "gear_kit": "outlaw"}, "holds": "spear", "does": "idle_look", "hours": [0.0, 24.0]}
+   ],
+   "beasts": [
+    {"hook": "beast:horse", "species": "horse", "clip": "stand"}
+   ]
+  },
+  "frozen_ship": {
+   "half": [14.0, 11.5], "height": 11.0, "lay": "level", "ground": "shore", "passes": [],
+   "spot": [0.0, 8.0], "seen": 420.0
+  },
+  "stilt_village_ruin": {
+   "half": [14.5, 14.5], "height": 11.75, "lay": "open", "ground": "shallow", "deep": 1.5, "passes": [],
+   "spot": [0.0, 11.5], "seen": 420.0,
+   "people": [
+    {"hook": "person:fisher", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [5.0, 21.0], "states": ["occupied"]}
+   ]
+  },
+  "sand_swallowed_caravan": {
+   "half": [14.0, 12.0], "height": 8.5, "lay": "level", "ground": "open", "passes": [],
+   "spot": [0.0, 8.5], "seen": 300.0
+  },
+  "smugglers_cove": {
+   "half": [12.0, 13.0], "height": 14.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
+   "spot": [0.0, 10.0], "seen": 320.0, "found": 50.0,
+   "people": [
+    {"hook": "person:leader", "look": {"role": "guard", "gear_kit": "outlaw", "sex": "f"}, "does": "idle_look", "hours": [0.0, 24.0]},
+    {"hook": "person:hand", "look": {"role": "fisher", "sex": "m"}, "holds": "sack", "does": "idle_look", "hours": [18.0, 6.0]}
+   ]
+  },
+  "wreckers_light": {
+   "half": [11.0, 11.0], "height": 14.5, "lay": "open", "ground": "headland", "deep": 2.0, "passes": [],
+   "spot": [0.0, 7.5], "seen": 500.0,
+   "people": [
+    {"hook": "person:wrecker", "look": {"role": "fisher", "sex": "m"}, "does": "idle_look", "hours": [16.0, 8.0]}
+   ]
   }
  }
 }
