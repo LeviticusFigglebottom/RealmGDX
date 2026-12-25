@@ -43,7 +43,6 @@
   "posted": "From {village}",
   "out_there": "In {village}, {dir} of here, {breath}. Their notice hangs on the board.",
   "free_home": "{village}, {dir} of here: {breath}. Ask on the board, or go and see.",
-  "free_here": "{village}: {about} is on everybody's mind. Ask anybody.",
   "free_here_done": "{village}: talk to people, or go through the doors that stand open.",
   "free_road": "{village} is the nearest place from here, {dir} by the road.",
   "errand_objective": "{who}, in {village}: {why}.",
@@ -595,7 +594,8 @@
     "title": "Who can open a barred door?",
     "offer": "The granary of {village} is barred, the harvest was good, and nobody will say why. We ask for somebody with two legs and no cousins here. {mother}, {village}, {dir} of Belorgard."
    },
-   "breath": "they've barred their granary, and nobody says why"
+   "breath": "they've barred their granary, and nobody says why",
+   "arrive": "{village}: {mother} keeps looking from the barred granary to you, and back."
   },
   {
    "id": "cut_nets",
@@ -1006,7 +1006,8 @@
     "title": "Three nets in three nights",
     "offer": "Cut, not torn. Everybody in {village} knows who did it, and everybody knows somebody different. We ask for a stranger. {fisher}, {village}, {dir} of Belorgard."
    },
-   "breath": "somebody cuts the nets there, every night"
+   "breath": "somebody cuts the nets there, every night",
+   "arrive": "{village}: {fisher} holds up a cut net, for anybody who'll look."
   },
   {
    "id": "hung_saw",
@@ -1416,7 +1417,8 @@
     "title": "The saw of {village} hangs still",
     "offer": "There's iron in our trees, and it didn't grow there. It has had two blades and three fingers. Whoever isn't afraid of a wood: {sawyer}, {village}, {dir} of Belorgard."
    },
-   "breath": "there's iron in the trees there, and it didn't grow"
+   "breath": "there's iron in the trees there, and it didn't grow",
+   "arrive": "{village}: {sawyer} stands beside a saw that isn't going."
   },
   {
    "id": "sent_back",
@@ -1866,7 +1868,8 @@
     "title": "A load of stone, returned",
     "offer": "Whoever knows something about stone, or about people: come to {village}, {dir} of Belorgard, and have a look at what stands before our door. Nobody here will touch it. {hewer}."
    },
-   "breath": "a load of stone came back there, and nobody will touch it"
+   "breath": "a load of stone came back there, and nobody will touch it",
+   "arrive": "{village}: {quarrier} walks round a heap of stone and won't touch it."
   },
   {
    "id": "night_hammer",
@@ -2309,7 +2312,8 @@
     "title": "For the love of sleep",
     "offer": "In {village} a hammer goes all night. We've asked. We were told horseshoes. We've counted our horses. Somebody should come and ask better: {neighbour}, {village}, {dir} of Belorgard."
    },
-   "breath": "a hammer goes there all night, and nobody knows at what"
+   "breath": "a hammer goes there all night, and nobody knows at what",
+   "arrive": "{village}: {smith} is asleep on both feet, with a hammer in one hand."
   },
   {
    "id": "eleven_sheep",
@@ -2698,7 +2702,8 @@
     "title": "Found: eleven sheep",
     "offer": "Come in with the fog, it's said, and with their ears cut fresh. {village}, {dir} of Belorgard. Whoever has lost them, or can count, may ask {lender}."
    },
-   "breath": "eleven sheep came in there with the fog, and nobody has lost any"
+   "breath": "eleven sheep came in there with the fog, and nobody has lost any",
+   "arrive": "{village}: {shepherd} is counting sheep, and doesn't care for the answer."
   },
   {
    "id": "no_driver",
@@ -3172,7 +3177,8 @@
     "title": "One cart, one mule, no driver",
     "offer": "It came into {village} by itself. Does nobody miss him? Whoever knows the roads {dir} of Belorgard is asked to come and look. {porter}, {village}."
    },
-   "breath": "a cart came in there by itself, and nobody asks after the driver"
+   "breath": "a cart came in there by itself, and nobody asks after the driver",
+   "arrive": "{village}: {trader} is unloading a cart that nobody came with."
   }
  ]
 }

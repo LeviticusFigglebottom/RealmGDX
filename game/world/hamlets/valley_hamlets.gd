@@ -397,8 +397,8 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 	return ""
 
 
-## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, one
-## of the two who speak of the matter. INF when it is none of these lines.
+## Where the free goal line leads (ValleyStories._wayfind: the compass): into the village it names; once he is in it, the
+## one the line names, who speaks to him at once. INF when it is none of these lines.
 static func free_point(lv: Node, goal: String) -> Vector3:
 	var words := free_goal(lv)
 	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns if words != "" else []:
@@ -408,13 +408,7 @@ static func free_point(lv: Node, goal: String) -> Vector3:
 		if String(t.rec["hamlet_id"]) != of(lv)._in:
 			return _ground(lv, t.rec["pos"])          # its middle: the edge lies outside of what counts as being there
 		var run := book(lv).run_of(_slot(lv), of(lv)._in)
-		if not HamletBook.open(run):
-			return Vector3.INF
-		for x: Dictionary in run["talkers"]:                       # somebody who speaks of it, and not a door with a card of its own
-			var a := agent(lv, String(x["key"]))
-			if a != null and a.phase != SettlementCrowd.PH_INDOORS:
-				return a.pos
-		return person_pos(lv, run, String((run["people"] as Dictionary).keys()[0]))
+		return person_pos(lv, run, HamletBook.first_of(run)) if HamletBook.open(run) else Vector3.INF
 	return Vector3.INF
 
 
@@ -433,7 +427,7 @@ static func free_goal(lv: Node) -> String:
 		var run := book(lv).run_of(_slot(lv), vh._in)
 		for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
 			if String(t.rec["hamlet_id"]) == vh._in:
-				return HamletBook.word("free_here" if HamletBook.open(run) else "free_here_done", {"village": t.rec["name"], "about": HamletBook.def(run).get("about", "")})
+				return HamletBook.fill(run, String(HamletBook.def(run)["arrive"])) if HamletBook.open(run) else HamletBook.word("free_here_done", {"village": t.rec["name"]})
 	if at.distance_to(HOME) < HOME_M:
 		return _words_of_nearest(lv, "free_home")
 	var near := _by_nearness(lv, at)
@@ -531,6 +525,12 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 	for run: Dictionary in _runs_here(b, slot, rec_id):
 		var role := HamletBook.role_of(run, key)
 		if HamletBook.open(run):
+			# Whoever it concerns begins of themselves, the first time he stands before them (two fresh readers: "make arrival deliver").
+			if opening and not narrow and role != "" and not HamletBook.has(run, "met_" + role) and not _trouble_first(lv, slot, run) \
+					and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked"):
+				lines.append({"who": int(resp.get("npc", 0)), "text": HamletBook.ask(run, role), "kind": "deed"})
+				vh.log.append({"day": day, "hid": run["hid"], "what": "asked", "role": role})
+				vh._journal(lv, run)
 			if role != "" and (int(run["people"][role]["far"]) == 0 or not (run["marks"] as Array).is_empty()):
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id):
@@ -683,7 +683,8 @@ static func wanted(lv: Node) -> Array:
 		if String(run["state"]) == "asked":
 			for p: Dictionary in (run["people"] as Dictionary).values():
 				out.append(String(p["key"]))
-		if HamletBook.open(run):                              # the two he hears talking of it
+		if HamletBook.open(run):                              # the one who waits for somebody to ask, and the two he hears talking of it
+			out.append(String(run["people"][HamletBook.first_of(run)]["key"]))
 			out.append_array((run["talkers"] as Array).map(func(x: Dictionary) -> String: return String(x["key"])))
 		var w := HamletBook.after(run, today(lv))
 		if not w.is_empty():
