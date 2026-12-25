@@ -18,7 +18,7 @@ Six worlds, three days each, on their first seeds, with the own stories of The O
 | The Wide Country | half / half | D | "The lamp is still down there. Good hook, no story." |
 
 ## How far to trust it
-- **The Provinces' paper stops after the second day: that play of mine was cut off and I gave it to the readers unnoticed.** Its half life and its C- are not a fair grade. It is played again whole.
+- **The Provinces' paper stops after the second day: that play of mine was cut off and I gave it to the readers unnoticed.** Its half life and its C- are not a fair grade. Played again whole since (7d69ebfb2, no script error), not read by anybody blind: he signs, answers the roll, and no drum beats in three days. So the readers' complaint stands; the grade I leave open.
 - The papers come from different states of the branch: the Provinces 74855c1ba, Free Cities and the Empire later, the Frontier last. The Frontier was played four times, because its night meeting was missed; the player now waits for the hour he was told, and the game was mended between (below).
 - One play a world, an automatic player who takes the first answer; two readers. Compare the direction, not the half points.
 - In the Wide Country he never goes down: that is his routine as much as the game. `test_wide_country_down` goes down and up by keys.
@@ -41,7 +41,7 @@ Six worlds, three days each, on their first seeds, with the own stories of The O
 | "7 days left; it simmers. reward for news"; "The Frey of Gwynarmere Wagons" | MQ |
 | "1 battles"; "Nothing is due before tomorrow", yet he is marked present; "They're hungry there" said of the town one stands in | U |
 | The copy paid for and the bribe refused are not named at the hearing; two Hamons | PR |
-| No bed at 20:26 to 20:37 in Dark Age, four times, and no word why | PR, to be looked into |
+| No bed at 20:26 to 20:37 in Dark Age: he who had called his name stood at the Flagon's door, and the key was his. Speak to him first and the bed is there; my player did not | no fault of the game |
 
 ## What both ask for
 A story that ends inside three days for the other three worlds: **Dark Age** (missing at dusk, and whose log is spared), **the Provinces** (the drum on the second day and one decision in the line), **the Wide Country** (the first descent made to happen). And not every story two talks and a speech.
