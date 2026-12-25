@@ -41,3 +41,5 @@ test_wild_country_places: 7/8 passed, 0 skipped
 
 **Taken by GT8, 04:09 UTC: test_region_switch, test_region_switch_released, test_save_released_formats, test_pages_after_load, test_owned_places, test_wild_country_places.** What is not named here is not mine.
 
+**test_wild_country_places, WC0 alone, is the old one:** 2 places along the roads where 3 are wanted (37 places in all), red on the nature, bodies and places branches of 24 December too. WC1 to WC7 are green. Not run again: the plan is the same every time.
+
