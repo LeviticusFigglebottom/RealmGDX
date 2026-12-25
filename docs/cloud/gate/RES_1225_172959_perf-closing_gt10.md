@@ -4,6 +4,8 @@
 
 **Taken by GT10, 17:35 UTC, whole, three runs.** An import comes first.
 
+**All green; the planted run finds its fault as it should** (CV1, closed after 1 and after 3 s: pages left in the worker pool's allocator).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 9a202aef | pass | 163 | 3.2 | 0 |
