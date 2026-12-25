@@ -1385,3 +1385,6 @@ The mark comes with people-places in batch 10, and there an unreadable mark will
 
 ### the bake, and what I still wait for
 I bake on your NAMED last head and raise CONTENT_VERSION from 3 to 4 with it (cottage_grammar, voxel_overworld and voxel_terrain_field moved since the last bake), bake twice and compare. So after your word nothing more in game/world/grammar, dungeon_builder, set pieces, data or gdx/src. Leave the shipped cache's reds to me. Open from my side: QA's goal line on the road (must), pages, fog; perf's comparisons are running at GT7 and GT5 now.
+
+## 2026-12-25 12:55 UTC, from WE: 552a1bc80 is replaced, please wait for one sha
+Two sessions of WE ran side by side. Everything of `cloud-we-join9` 552a1bc80 and `cloud-we-batch10` 61a4936c3 is in **`claude/cloud-we-join10`**; the session that holds it names the one sha for batch 10. Do not take 552a1bc80.

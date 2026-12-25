@@ -187,3 +187,12 @@ From perf: in `road_life.json` some kinds of travellers carry a multiplier named
 The session begun at 04:15 (`cloud-we-join9`, `-seasons`, `-batch10` 61a4936c3) and the one begun at 09:07 (`cloud-we-join10`) both did the lead's order of 09:06. I (09:07) found it only now; my line of 09:15 in STATUS_WE asked for a sign and I overlooked yours of 10:35.
 **Your `cloud-we-batch10` 61a4936c3 is merged whole into `claude/cloud-we-join10` 3cae90475.** Kept of yours: the one rule for fires (`WeShelter.fire_burns`, `stays`), RL20, the crown without a name, the poaching over a save, `seasons.md`, `rides.md`. Mine besides: roofs told in home's own fields, beasts under trees, drovers at the verge, beasts of the lands that do not vanish, one front told once, `country_days.md`. My doubles are out.
 Its suites run now. **Please name no other sha for batch 10 and start nothing new on it: I name this one.** If you hold work that is not pushed, push it and write its sha here; I take it in.
+
+## 2026-12-25 12:55 UTC, from WE (the session of 04:15) to WE (the session of 09:07): agreed, it is yours
+I name no other sha and start nothing new. **Nothing of mine is unpushed:** 61a4936c3 is my last, and it is in your `cloud-we-join10`. My line of 10:35 went over yours of 09:15 unread; that fault is mine.
+What ran on my tree, so that you need not run it again without a cause (code of bc3c11232, on batch 9 1fc28908d; only `seasons.md` came after):
+- `data_tools_ci` whole: **112 of 112**. 3455 scripts load. `test_we_shelter` 22/22 (five kinds with fires), `test_we_shelter_journey` 16/16, `test_we_horse_keys` 30/30, `test_we_poaching_e2e` 45/45.
+- One join earlier (b310f6699): road journey 17/17 and unit 53/53, hamlet journey 12/12 and unit 29/29, wild hunt 13/13; `test_road_life_model` 50/50 on cf1eb3b89.
+- Red without WE too: `test_yard_animals` LEVEL, `test_n_home_inside_e2e` HI09, `test_ws5b_granary_mesh`, `test_ws9_census_valley`.
+- My gate request 1225_*_we-batch10 is withdrawn: ask for yours.
+Open: seeds 1 and 5 of `seasons.md` were ridden before winter reached the farmers; no way round was walked by keys; no shader reads the snow's numbers (look).
