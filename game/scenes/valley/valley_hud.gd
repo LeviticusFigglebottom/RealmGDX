@@ -1792,9 +1792,9 @@ func _apply_skins() -> void:
 	# muted "Chilled" was unreadable over the yard at every resolution).
 	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
-	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
-	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
-	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
+	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 10, 38, 12)}))
+	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
+	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(38, 9, 30, 9)}))
 	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
 	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
