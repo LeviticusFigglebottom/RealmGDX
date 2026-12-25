@@ -2032,6 +2032,9 @@ func _after_fight() -> void:
 ## fall story, when there is one: its hours and health); the place keeps what was done in it.
 func _fallen() -> void:
 	out.deaths = int(out.deaths) + 1
+	var by: Array = _foes().map(func(f: Dictionary) -> String: return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * (f.ai as MonsterAI).hp / maxf((f.ai as MonsterAI).max_hp, 1.0)) if f.get("ai") is MonsterAI else -1])
+	var bl := boss_live()
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate()})
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
@@ -2045,6 +2048,11 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
+			hours += 8.0
+			hp = 1.0
+			for id: String in (cfg.get("kit", {}) as Dictionary).keys():
+				kit[id] = maxi(int(kit.get(id, 0)), int(cfg.kit[id]))
 	else:
 		out.retreats = int(out.retreats) + 1
 		hp = 1.0                              # a night at the inn, then back, with what the town sells bought again
