@@ -15,3 +15,14 @@
 
 **Taken by GT8, 17:58 UTC: test_take_seat, test_take_seat_e2e.** What is not named here is not mine.
 
+TS13 and TS14 of test_take_seat (test_take_seat: 38 checks, 4 failed):
+```
+  [PASS] TS13 :: one foot is on the floor all the way over and back, or he is on the seat: 0.017 m over it at worst (getting up at 0.45), 0.022 m in it
+  [FAIL] TS14 :: a seat of 0.38 m: on the way 0.017 m over the floor at worst and 0.022 m in it; as he sits his soles are 0.036 m from it, his hip 0.038 m over the seat
+  [FAIL] TS14 :: a seat of 0.44 m: on the way 0.017 m over the floor at worst and 0.022 m in it; as he sits his soles are 0.039 m from it, his hip 0.038 m over the seat
+  [FAIL] TS14 :: a seat of 0.56 m: on the way 0.017 m over the floor at worst and 0.022 m in it; as he sits his soles are 0.036 m from it, his hip 0.038 m over the seat
+  [FAIL] TS14 :: planted, legs that do not bend are seen on a seat of 0.38 m: 0.021 m
+  [PASS] TS14 :: planted, legs that do not bend are seen on a seat of 0.56 m: 0.159 m
+  [PASS] TS13 :: planted, he floats, and the row sees it: 0.220 m
+```
+
