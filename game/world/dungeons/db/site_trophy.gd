@@ -243,8 +243,12 @@ static func _no(why: String) -> Dictionary:
 
 # ------------------------------------------------------------------ until it is drawn
 
-## A plain small thing that catches the light, for a body whose file names no piece.
-static func stand_in() -> Node3D:
+## The thing itself (DbLordThing), or for one without a form a plain small thing that catches the light: for a body whose file names no piece.
+static func stand_in(item := "") -> Node3D:
+	var own := DbLordThing.node(item, true)
+	if own != null:
+		own.name = "SiteTrophy"
+		return own
 	var mi := MeshInstance3D.new()
 	mi.name = "TrophyStandIn"
 	var m := BoxMesh.new()

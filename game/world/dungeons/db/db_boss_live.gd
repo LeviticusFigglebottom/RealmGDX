@@ -67,6 +67,8 @@ var _rng: SiteRng = null
 var _burn_acc := 0.0
 var _burn_at := -1.0
 var _left_line := ""                  # "one thing is left ...": taken back when he takes it (QA AUDIT_11 row 8: it had to wait and came minutes later)
+var _worn: Node3D = null              # his own thing, seen on him (DbLordThing)
+var _worn_item := ""
 var _tell_line := ""                  # the tell of the stroke now on his body: said late it would be a false one
 var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
 var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
@@ -229,8 +231,43 @@ func _take_body() -> void:
 		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
 			_adds_called = true
 	_hold_escort()
+	_wear(rec)
 	if hosted:
 		rec["db_seated"] = true          # he keeps his seat until somebody comes into his hall, or strikes him there
+
+
+## His one own thing is seen on him in the fight (a body that draws its own piece needs nothing of ours).
+func _wear(rec: Dictionary) -> void:
+	var item := SiteTrophy.item_for(plan, String(card.id))
+	if String(SiteTrophy.body_row(SiteTrophy.figure_of(plan)).get("piece", "")) != "":
+		return
+	_worn = DbLordThing.node(item)
+	if _worn == null:
+		return
+	_worn.name = "LordThing"
+	add_child(_worn)
+	_worn_item = item
+	_worn_follows()
+
+
+## It goes where his drawn body goes, and off him when he has fallen (then it lies there: _show_trophy).
+func _worn_follows() -> void:
+	if _worn == null:
+		return
+	var rec := boss_rec()
+	if finished or rec.is_empty() or not bool(rec.alive):
+		_worn.queue_free()
+		_worn = null
+		return
+	var high := best._height_of(rec)
+	var at: Vector3 = best.cell_to_world(rec.cell)                    # as his body is drawn, not where the rules have it this tenth of a second
+	if rec.get("drawn_at") is Vector3:
+		at = best.world_base + (rec.drawn_at as Vector3)
+	elif rec.get("drawn") is Vector3:
+		at = rec.drawn
+	var basis := Basis(Vector3.UP, float(rec.get("drawn_yaw", (rec.get("body", {}) as Dictionary).get("yaw", rec.yaw))))
+	var p := DbLordThing.hang(_worn_item, high, float(rec.radius), maxf(float(rec.radius), float(rec.front_m)))
+	_worn.global_transform = Transform3D(basis.scaled(Vector3.ONE * DbLordThing.size_on(high)), at + basis * p)
 
 
 ## The escort waits, at most adds_max of them.
@@ -366,6 +403,7 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	_worn_follows()
 	if (_trophy_seen != null or not _trophy_rec.is_empty()) and not SiteTrophy.is_open(_session(), site_id):   # taken, by whoever took it
 		if _trophy_seen != null:
 			_trophy_seen.queue_free()
@@ -689,7 +727,7 @@ func _show_trophy() -> void:
 		c = SiteTrophy.spot(reach, c, built.get("origin", Vector3i.ZERO) as Vector3i, _others())   # the place was built anew since
 	points["trophy"] = {kind = "trophy", cell = c}
 	if String(t.piece) == "":
-		_trophy_seen = SiteTrophy.stand_in()
+		_trophy_seen = SiteTrophy.stand_in(String(t.item))
 		add_child(_trophy_seen)
 		_trophy_seen.position = sd._stand_world(slot, c)      # (this node has no place of its own: its child stands in the world's frame)
 
