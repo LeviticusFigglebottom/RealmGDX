@@ -132,6 +132,21 @@ static func small_hosts(ch: Object, owner: int, men: int, few := 40) -> void:
 			ch.call(&"debug_set_host_troops", int(p.id), men if int(towns.get(int(p.owner), 9999)) <= least + 1 else few)
 
 
+## SETUP: of the enemies of `owner` only the `nth` smallest realm's hosts count `men`, all others `few`.
+static func one_host(ch: Object, owner: int, men: int, nth: int, few := 40) -> void:
+	var towns := {}
+	for t: Dictionary in ch.call(&"get_settlements"):
+		towns[int(t.owner)] = int(towns.get(int(t.owner), 0)) + 1
+	var armies: Array = (ch.call(&"get_parties") as Array).filter(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner)
+	var realms: Array = []
+	for p: Dictionary in armies:
+		if not int(p.owner) in realms:
+			realms.append(int(p.owner))
+	realms.sort_custom(func(a: int, b: int) -> bool: return [int(towns.get(a, 0)), a] < [int(towns.get(b, 0)), b])
+	for p: Dictionary in armies:
+		ch.call(&"debug_set_host_troops", int(p.id), men if not realms.is_empty() and int(p.owner) == int(realms[nth % realms.size()]) else few)
+
+
 static func row_of(ch: Object, sid: int) -> Dictionary:
 	for t: Dictionary in ch.call(&"get_settlements"):
 		if int(t.id) == sid:
