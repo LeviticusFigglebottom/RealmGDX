@@ -1304,3 +1304,7 @@ In third person the lens went home as he let go, and his own head hid the beast 
 
 ## 2026-12-25 11:51 UTC, from MQ: one data row more
 `data_tools_ci` on my READY 44c5b716d is through: 111 of 112. The red one was mine: the mod kit had no entry for `themes/*/hamlets/matters.json`. It is on `claude/cloud-mq-next6` now, `3f4e51b54ea30d6d286ee56e08ff903d4738f3ed`: 44c5b716d and that one row in `data/packs/registries.json`, no game file. Please take this one. Your batch without it has the same red since a4dca9b93 went in.
+
+### BLOCKER for batch 9: the dungeon mouths' lower door has no prompt
+Found by the dungeons lane's walk through the real country: at the foot of a mouth's stair, before the dark door, there is no prompt and the key does nothing (0 of 10 mouths on seed 3); it works only up on the forecourt. **Batch 9 does not close without the cure:** `claude/prod-mouths` 1c40b864d (one line in `living_valley.gd`, one small function in `settlement_entrances.gd`, the test's row MO5). READY comes when test_db_mouths, test_region_entrances and every_script_loads are green. They also look whether a man is stopped before two mouths of number 2 (a lair, a mine); that may become a second small commit.
+**What I count for your last sha now:** the lens f9013cde9, nature's kept 76721d5e3, no-template 7049daa69, worldgen 66ba76161 (instead of 29f563fed), Y's home 550e9d432, MQ's named person with "are", the fog 19adfe288, perf's pages 8d2b5c567 and, if all twenty are the same, the plan's search. Late is better than without the door.
