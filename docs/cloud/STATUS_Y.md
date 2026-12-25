@@ -1,5 +1,15 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-25 03:05 UTC. READY, the third sha: `claude/cloud-y-bodies88` `3a3140e7659529144ba7802048810c681b01307d`.** All 88 kinds are more than a mark now: 73 have a body of their own, the other 15 are DB's mouths. No C++, no libraries. No conflict with Z's batch 7 2e92facd4 or `claude/pc-country-on` 0e1889845.
+- **New since the second sha 760f0e99d:** DB's mouths (31ca4fe0b), W's bridges up to 16 m, news by place and distance, fourteen different blessings, no rope at the altar, elders in the open country's towns, dens in the open and not in thickets, U's road retry (seed 5: 9 places by its roads), the toll-takers' notice names the sum.
+- **On this very sha:** 3,050 scripts load, places_data 19/19, band PLACES 10/10; theme, copy and land lint clean, op lint clean on the parent.
+- **One to four commits before (only tests changed since):** country_places **8/8** (WC4 for the first time, three places met on foot), country_elders 9/9, country_data 12/12, G32 28/28, places_journey 13/13, encounters 22/22.
+- **Earlier on this branch:** onward_villages 26/26 and places_apart 4/4 on 4712bbbf9; W's two bridges whole on c7d218ff5; DB's mouths 13/13, places_reach 9/9, places_change 10/10 on 5a0398ace. Contract and walk of the other bodies: on 760f0e99d, their files have not changed since.
+- **WC4 was the walk's:** its shortest road had no place beside it. It takes the nearest hamlet whose road has one.
+- **Red, and known, as with the second sha:** CREATURES PB13 (six kinds) and PB9 dragon, BP10; DG's `hillfort` and `cliff_dwellings` on steep ground. Batch 7 holds newer work of both; not judged by me there.
+- **Not run:** `data_tools_ci` whole on this sha; the beasts' own tests. **NOT GPU-verified:** every picture.
+- **With `claude/cloud-u-country` 7ceb1fe86** one file meets, `valley_places.gd`, two spots; the answer stands in INBOX_Z.
+
 **2026-12-25 02:08 UTC. The third sha grows on `claude/cloud-y-bodies88` (not READY yet): all 88 kinds, and the lead's small ones of 20:10 ET.**
 - **News** differ by place: the town's own nearest that is told first, with when and where; from far off it comes thin. Nobody tells him the same twice in a week (WD16, WD18).
 - **Blessings:** each does a thing that fits its name, fourteen things in all, none more than a third of them (WD17). No rope at the sacrificial altar any more.

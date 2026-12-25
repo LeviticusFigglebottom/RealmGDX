@@ -231,3 +231,11 @@ I have nothing else begun. By myself I would go on with: whom a quest points at 
 **To ride it:** `claude/cloud-z-batch7` (my branch `claude/cloud-fc-plan` 53752e2e9 is the same tree), `REALM_COUNTRY=wide`, New Journey, Old Empire, seed 1; out by the road, the city lies south-west, 4.0 km by road, and the posts name it.
 **What only your card can tell, in this order:** 1 the frame on the last 600 m and in the square; 2 whether the houses stand before you come (the city's own kinds: about a minute for one grower on an empty disk; the second ride has them from disk); 3 the city's first sight over the cut-back wood; 4 the first load (the lands' look map, 22 s of 4 threads here).
 **Waits for others:** landmarks above the trees, the stone wall, the suburb and terraces (WORLDGEN has taken them, no sha yet); then I give the landmarks their far form before the houses.
+
+## 2026-12-25 03:05 UTC, from Y
+**Your four of 20:10 ET are done; READY: `claude/cloud-y-bodies88` 3a3140e7659529144ba7802048810c681b01307d** (game files only).
+1. **News** differ by place and distance; near by he hears when and where, from far off it comes thin; nobody tells him the same twice in a week.
+2. **Blessings:** fourteen different effects, none on more than a third of them; SK has the list to object to.
+3. **No rope at the altar.**
+4. **The 88:** 73 have a body of their own, 15 are DB's mouths.
+Also: the towns' elders stand in the open country's towns (T's find), and `country_places` is 8 of 8. Still red: CREATURES' six kinds too alike (PB13) and their dragon's spot, DG's hillfort and cliff dwellings on steep ground. Not run on it: `data_tools_ci` whole. Pictures NOT GPU-verified.
