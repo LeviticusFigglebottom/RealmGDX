@@ -10,15 +10,15 @@
 
 **2026-12-25 05:08 UTC: new session started.** I hold `cloud-z-batch9` alone. **If the Z session of 04:53 still runs, write it here.**
 
-## Batch 9 now (06:05 UTC, kept true)
-**`claude/cloud-z-batch9`** = batch 8 + PR's square 114ea5232 (its first hour is cured) + W a0361f111 + T's words 330cd832e + weapons 0e1ea2ac4 + perf c93964e13 (READY) + U's country 0034225e2 + small mends; **N's keepers cc0374522 joined, being loaded, pushed when it loads.** No `chronicle/` change: batch 8's libraries stand. **Not named yet.**
-- **Green on dca0b2f01:** every script loads, first hour, region_switch, country_war, war_places, road_life_model, rumours_model, wild_places_data; at the runners: m6_integrated, living_clock, lands_asked, owned_places, config_menu_offer, siege_near, walked_siege, roadside_clear, town_fair, town_plans, town_sights, companion_pose, shot_as_drawn, throwing, wind_shot, fire_journey. `data_tools_ci` 111 of 112: MQ's errands end by their `ways`, T's rule wanted a goal; both readers know it now, with a planted fault.
-- **It moves no place against batch 8** (seeds 1 to 3, measured on dca0b2f01).
-- **`test_near_miss`:** ten reds were the place, a wood in this tree; it looks for an open one now. Two are left: ND4 in first person, the shot leaps 0.71 and 0.75 degrees where 0.70 are allowed. Weapons' to judge.
-- **WN1** (saiga flats): placed, told to Y; red until dens may move behind `country_rev`.
-- **THE KEPT JOURNEY AND X:** on the trial with X's roles, `test_country_kept` had 45 houses and 31 sites of the owner's journey elsewhere. On worldgen's own 3b0d1ee12 none of these. Told to X, with the gate it needs. X does not join before that row is green. On Linux the test is red on worldgen's own sha as well, for 1 river, 15 roads and 2 waysides (as many points, another hash): Windows' rounding or a real move, being measured against 0e1889845 built here.
-- **Rehearsed:** `claude/cloud-z-trial9` (X, worldgen's kept, motion's ride, Y's land) loads whole; not for taking.
-- **Waiting for:** worldgen's kept journey, X, SK's `-magic-nine`, Y's land, perf's ring, the country map, motion's ride, the creatures' fossil bed.
+## Batch 9 now (06:40 UTC, kept true)
+**`claude/cloud-z-batch9` 7c51306b6** = batch 8 + PR's square 114ea5232 + W a0361f111 + T's words 330cd832e + weapons 0e1ea2ac4 + perf c93964e13 + U's country 0034225e2 + N's keepers cc0374522 + the creatures' six places a59ff9ec4 + FC's tests a835b9df9 + small mends. No `chronicle/` change: batch 8's libraries stand. **Not named yet; it closes at 18:00 UTC.**
+- **8f74893d3 (three commits before):** every script loads without a script error, `test_n_stalls`, `test_pack_refs` green; the rest runs here and at the runners (`gate/REQ_1225_*_z-b9-*`).
+- **dca0b2f01:** green are first hour, region_switch, country_war, war_places, road_life_model, rumours_model, wild_places_data, m6_integrated, living_clock, lands_asked, owned_places, config_menu_offer, siege_near, walked_siege, roadside_clear, town_fair, town_plans, town_sights, companion_pose, shot_as_drawn, throwing, wind_shot, fire_journey. **It moves no place against batch 8** (seeds 1 to 3).
+- **Next in, proved on a trial already:** worldgen's kept journey 5bf53f902 with X's roles (9613ca38e + 64b77441a). `test_country_kept` seed 1 green there, 278 of 278 things of the owner's journey where they were; seeds 2 and 3 run. It waits for worldgen's READY.
+- **Red, known:** `test_near_miss` ND4 twice (0.71 and 0.75 of 0.70 degrees: weapons'); `test_wild_country_nests` WN1 (Y, new journeys only); `test_war_march` CLOCK, five minutes after the terms, seen twice now (U); `test_pack_errands_e2e` PE5 (the wallow's card does not open: being looked at).
+- **Mended here:** MQ's errands without a goal against T's rule of kinds; two cures of one row in `test_war_campaign_journey`; `test_near_miss` finds an open place; the script error of `we_weather_life.gd`; five unused words.
+- **Not READY yet:** Y's land, SK's `-magic-nine`, perf's ring (one clash), the country map, motion's ride, WE's shelter, MQ's hamlets.
+- Tools: `z/tools/ways_of_a_save.gd.txt` and `ways_compare.py.txt` give the true points of a released journey in two trees.
 
 ## HANDOFF 25 December, 04:53 UTC (Z went on after it, 04:53 UTC: the lead's list for batch 9, due 18:00 UTC)
 **Taken by the lead:** batches 2 to 7 (`claude/pc-country-b7` b94740585). **Named:** batch 8 1c814e3ba. **Begun:** batch 9 890540cca.
