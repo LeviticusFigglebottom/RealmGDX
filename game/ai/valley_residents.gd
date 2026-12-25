@@ -93,6 +93,10 @@ class Agent extends RefCounted:
 	var glide_to := Vector3.INF   # held: where the holder walks them (glide), at glide_v
 	var glide_v := 0.0
 	var glide_yaw := NAN
+	var short_v := -1              # lane DG: HandBars.version at which there was no way to their place
+	var shut_v := -1               # ... at which it was last asked whether they are walled in,
+	var shut_in := false           # ... and they were: they call out, and stay where they are
+	var call_t := 99.0
 	var mood_now := -1000
 	var near_last := false
 	var bark_t := 0.0
@@ -463,7 +467,7 @@ func _route(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
 	var tp := Time.get_ticks_usec()
-	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
+	a.path = nav.plain_path(from, target) if nav != null else PackedVector2Array([target])
 	if not _fs.is_empty():
 		_fs["path"] = int(_fs["path"]) + 1
 		_fs["path_us"] = int(_fs["path_us"]) + Time.get_ticks_usec() - tp
@@ -750,9 +754,13 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits
 		a.aside.shove_s = 0.0
 	var off := a.aside.step(dt)
-	var now := a.base + off
-	if now != was:
+	if a.phase == PH_AT and a.seat_id == "" and HandBars.barred(a.base):
+		a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them, or the ground was dug away
+	var now := HandBars.or_else(a.base + off, a.base)
+	if now != was or HandBars.about(now):
+		var y := a.pos.y
 		a.pos = places.ground(now)
+		a.pos.y = HandBars.height(y, a.pos.y, now, dt)
 	a.put = a.pos
 	if dt > 0.0 and now.distance_to(was) < 1.0:
 		a.vel = (now - was) / dt
@@ -824,7 +832,7 @@ func _live(a: Agent, dt: float) -> void:
 		a.hidden_as_duelist = true
 	if a.seat_id != "":
 		a.base = a.base.move_toward((places.seats[a.seat_id] as Dictionary)["pos"] as Vector2, 0.8 * dt)      # onto the bench
-	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
+	elif a.base.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty() and a.short_v != HandBars.version:
 		_route(a, a.target)      # moved off their place: walk back
 		return
 	if bool(a.act.get("patrol", false)):
@@ -877,10 +885,11 @@ func _live(a: Agent, dt: float) -> void:
 
 
 func _arrive(a: Agent) -> void:
+	a.short_v = HandBars.version if a.base.distance_to(a.target) > 0.6 else -1
 	a.path = PackedVector2Array()
 	a.path_i = 0
 	a.speed_now = 0.0
-	if a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY:
+	if (a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY) and not (a.short_v >= 0 and HandBars.shut_in(a.base)):      # lane DG: nobody goes home through a wall
 		a.phase = a.final_phase
 		return
 	a.phase = PH_AT
@@ -1156,6 +1165,25 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
 
 
+## lane DG: whoever is walled in with no door calls to be let out (words: data/progression/works.json). True while they are.
+func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_forward: Vector3) -> bool:
+	if a.shut_v != HandBars.version:
+		if a.phase == PH_WALK and a.tier == TIER_A and HandBars.about(a.base) and not a.shut_in:
+			return false                      # on their way: asked when they stand
+		if d > 40.0 or not HandBars.may_ask():
+			return a.shut_in
+		a.shut_v = HandBars.version
+		a.shut_in = HandBars.shut_in(a.base)
+	if not a.shut_in:
+		return false
+	a.call_t += dt
+	if a.call_t >= ValleyWorks.num("shut_call_s", 20.0) and d <= ValleyWorks.num("shut_call_m", 11.0):
+		if gate.say(a.speaker, ValleyWorks.shut_line("shut_call", a.eid + int(a.t)), {"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
+				"head_node": a.rig if (a.drawn and a.rig != null) else null, "head_height": a.rig.height if a.rig != null else 1.7}):
+			a.call_t = 0.0
+	return true
+
+
 # ------------------------------------------------------------------ barks
 
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
@@ -1173,6 +1201,8 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
+		if _calls_out(a, dt, d, listener_pos, listener_forward):
+			continue
 		var near := d <= float(pass_r.get("range_m", 3.0))
 		var fire := false
 		if near and not a.near_last:

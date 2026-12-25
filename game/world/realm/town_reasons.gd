@@ -11,9 +11,9 @@ const BACK := 6000
 const MOST := 3
 const KNOWING: Array[String] = ["role.merchant", "role.official", "role.noble", "role.guard", "role.priest"]     # theme-lint: ok (compiled role tokens)
 ## Trouble kinds, the gravest first: one line for each kind at most.
-const TROUBLE: Array[String] = ["SiegeLaid", "Sacked", "WarDeclared", "FireStarted", "BuildingBurned", "Famine", "Plague", "CaravanLost", "CaravanDelayed", "MonsterRaid", "PriceShock", "Revolt"]
+const TROUBLE: Array[String] = ["SiegeLaid", "Sacked", "WarDeclared", "Succession", "PlotRevealed", "FireStarted", "BuildingBurned", "Famine", "Plague", "CaravanLost", "CaravanDelayed", "MonsterRaid", "PriceShock", "Revolt"]
 ## A trouble of the whole realm, not of the town's own ground.
-const REALM_WIDE: Array[String] = ["WarDeclared", "Revolt"]
+const REALM_WIDE: Array[String] = ["WarDeclared", "Revolt", "Succession", "PlotRevealed"]
 
 
 static func knows(role: String, building: String) -> bool:
@@ -39,7 +39,7 @@ static func rows(ch: Object, sid: int, teller := 0) -> Array:
 		if now - int(ev.get("tick", 0)) > DAYS * 1440:
 			continue
 		var kind := String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0))))
-		if not TROUBLE.has(kind):
+		if not TROUBLE.has(kind) or (kind == "Succession" and int(ev.get("subkind", 0)) == 0):      # a crown that passed by right is no trouble
 			continue
 		var here := int(ev.get("place", 0)) == sid
 		var actors: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return ValleyWarCampaign._actor_id(a))
