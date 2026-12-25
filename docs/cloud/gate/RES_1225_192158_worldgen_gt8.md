@@ -1,4 +1,4 @@
-# Result 1225_192158_worldgen_gt8 (part, 7 to come, 19:39 UTC, by GT8)
+# Result 1225_192158_worldgen_gt8 (part, 6 to come, 19:44 UTC, by GT8)
 - branch: claude/prod-worldgen-shapes-ten@34aef738; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, up to 4 jobs on 4 cores; run directly
 
 | part | verdict | rc | s | SCRIPT ERROR | leak lines |
@@ -10,6 +10,7 @@
 | test_quarters_seeds_5_7 | PASS | 0 | 173 | 0 | 0 |
 | test_quarters_seeds_9_10 | **FAIL** | 1 | 181 | 0 | 0 |
 | test_settlement_doors | **FAIL** | 1 | 172 | 0 | 0 |
+| test_settlement_planner | PASS | 0 | 383 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 139 s)
 ```
@@ -68,6 +69,11 @@ ok   region off: no doors
 ok   region off: no settlement crowd
 SETTLEMENT DOORS: 1 FAILED
 SUMMARY 15/16
+```
+
+**test_settlement_planner** (rc=0, 383 s)
+```
+SUMMARY 23/23
 ```
 
 **Taken by GT8, 19:26 UTC: test_every_script_loads, test_settlement_doors, test_settlement_planner, test_hamlets_whole, test_quarter_edge, test_quarters (three runs), and the count of house_overlaps.** What is not named here is not mine.
