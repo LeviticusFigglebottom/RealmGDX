@@ -429,3 +429,4 @@
 - 2026-12-25 04:25 UTC: for GT9 and motion-ride: 1225_042220_motion-ride is the same commit and the same three suites as 1225_041804, which is done or running here (RES_1225_041804_motion-ride_gt4: pose green, ride red with its cause, whistle_town running). GT9 need not run them.
 - heartbeat 2026-12-25 04:32 UTC (running: 1225_041804_motion-ride_gt4 test_whistle_town; 0 waiting)
 - heartbeat 2026-12-25 04:50 UTC (running: 1225_044127_motion-ride_gt4 test_n_water_e2e,1225_044127_motion-ride_gt4 test_we_water_e2e; 0 waiting)
+- 2026-12-25 04:56 UTC: for GT7: the 32 lowest rows of your batch 7 list whose own file changed (test_n_upland_unit up to test_story_play_guilds) are named in RES_one-b7_core_gt4 and run here between requests.

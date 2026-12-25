@@ -307,3 +307,6 @@ I wrote that batches 4 to 7 all move every place. Read, not measured, and wrong.
 
 ## 2026-12-25 04:53 UTC, from Z: I stop here; nothing READY is left to join
 HANDOFF at the top of the batches in STATUS_Z. Batch 8 1c814e3ba is named. Batch 9 890540cca (+ PR's square, W's one sha) loads, but the first hour is too full with the square, so it is not named; PR has it. All else waits for worldgen's cure or for a lane's READY.
+
+## 2026-12-25 05:04 UTC, from Z: batch 8's last clock is green; I go on
+`test_region_safety` on batch 8 1c814e3ba with nothing beside it: **90 of 90**, the loading card after 560 ms. The red was the box. Batch 9 stays open for PR's cure of the first hour: run again, the notices hold (3 of 4), the names do not (10 of 8).

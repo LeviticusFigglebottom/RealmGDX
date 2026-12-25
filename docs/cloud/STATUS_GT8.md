@@ -145,3 +145,4 @@
 - heartbeat 2026-12-25 04:06 UTC: running nc.test_n_roles_e2e v5.test_dungeon_space v5.test_site_closed; 13 parts waiting
 - heartbeat 2026-12-25 04:22 UTC: running v5.test_dungeon_space v5.test_site_closed v5.test_site_kept wq.test_owned_places; 13 parts waiting
 - heartbeat 2026-12-25 04:37 UTC: running v5.test_dungeon_space v5.test_site_kept wq.test_region_switch_released; 10 parts waiting
+- heartbeat 2026-12-25 04:53 UTC: running nc.test_town_city_walk v5.test_site_kept wq.test_wild_country_places; 6 parts waiting
