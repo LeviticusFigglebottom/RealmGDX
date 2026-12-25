@@ -16,7 +16,7 @@ extends RefCounted
 ## Pure and worker-safe.
 
 const TABLE := "dungeons/mouth_pieces.json"
-const VERSION := 5                     # part of the prefab's key: raise it when a piece's look changes
+const VERSION := 6                     # part of the prefab's key: raise it when a piece's look changes
 const S := 1.0 / 16.0
 const KS := 3                          # so many of a kind, band and tier, in size, plan and wear
 const BANDS := {"den": [1, 1], "hold": [1, 2], "delve": [3, 4], "deep_delve": [5, 6]}
@@ -24,6 +24,7 @@ const HIDE := 18                       # the piece's own ground kept whole round
 const COVER := 34                      # and so far it frays out
 const FOOT := 8                        # how deep what stands on open ground is let into it
 const LIFT := 1                        # the piece stands a voxel proud, so that its ground and the land's never share a plane
+const CLIMB := 4                       # what a hero walks up by himself (LocomotionTuning's quarter of a metre), in voxels
 const STEP_IN := 14                    # the mouth lies so far before the way's first step
 const CUT_OUT := 20                    # and so far outside a cut
 const CUT_CELL := 8                    # pads are measured on a lattice of half a metre
@@ -190,8 +191,8 @@ static func _columns(b: Dictionary) -> Dictionary:
 
 
 ## Takes the open ground off a grown piece. What is left: all that is built, let FOOT voxels into the land, and round a cut the
-## piece's own earth to its full depth.
-static func strip(b: Dictionary) -> void:
+## piece's own earth to its full depth. Its first steps get their sills (`lay_sills`) unless `sills` is false. Returns the cut.
+static func strip(b: Dictionary, sills := true) -> Rect2i:
 	var m := _columns(b)
 	var vol: VoxelVolume = b.volume
 	var W := int(b.size.x)
@@ -218,6 +219,68 @@ static func strip(b: Dictionary) -> void:
 				vol.fill_column(x, z, 0, G - 1, 0)
 			else:
 				vol.fill_column(x, z, 0, G - 1 - FOOT, 0)
+	if sills:
+		lay_sills(b, dug)
+	return dug
+
+
+## The floor of the way at (x, z), for one who stands at `from`: the land's where nothing of the piece is; -1 where nothing carries him.
+static func floor_at(b: Dictionary, dug: Rect2i, x: int, z: int, from: int) -> int:
+	var land := int(b.ground_y) - LIFT
+	if x < 0 or z < 0 or x >= int(b.size.x) or z >= int(b.size.z):
+		return land
+	var vol: VoxelVolume = b.volume
+	var y := mini(from + 12, int(b.size.y) - 1)
+	while y > 0 and vol.get_voxel(x, y - 1, z) == 0:
+		y -= 1
+	return y if y >= land or (y > 0 and dug.has_point(Vector2i(x, z))) else land
+
+
+## Every rise and drop of the way in that he cannot walk up by himself, from the land before the mouth to the door:
+## [[z, floor before, floor behind]].
+static func steps(b: Dictionary, dug: Rect2i) -> Array:
+	var cx := int(b.size.x) / 2
+	var h := int(b.ground_y) - LIFT
+	var out: Array = []
+	for z in range(int(b.size.z) + 2, (b.door_pos as Vector3i).z - 1, -1):
+		var f := -1
+		for x in range(cx - 4, cx + 5):
+			f = maxi(f, floor_at(b, dug, x, z, h))
+		if f < 0:
+			continue
+		if absi(f - h) > CLIMB:
+			out.append([z, h, f])
+		h = f
+	return out
+
+
+## Such a step gets a sill before it, half as high, as broad as the step itself and worn at its edge: the piece stands a voxel
+## proud of the land, so a first tread of four voxels is five to him who comes from the road.
+static func lay_sills(b: Dictionary, dug: Rect2i) -> void:
+	var vol: VoxelVolume = b.volume
+	var W := int(b.size.x)
+	var Dz := int(b.size.z)
+	var cx := W / 2
+	for st: Array in steps(b, dug):
+		var z0 := int(st[0])
+		var lo := mini(int(st[1]), int(st[2]))
+		var hi := maxi(int(st[1]), int(st[2]))
+		var out := 1 if int(st[2]) > int(st[1]) else -1          # the low side: before the step, or behind it
+		var z_hi := z0 if out == 1 else z0 + 1
+		for sd: int in [-1, 1]:
+			for i in W:
+				var x := cx + sd * i - (1 if sd < 0 else 0)
+				if absi(floor_at(b, dug, x, z_hi, lo) - hi) > 1 or absi(floor_at(b, dug, x, z_hi + out, lo) - lo) > 1:
+					if i > 4:
+						break
+					continue
+				var g := vol.get_voxel(x, hi - 1, z_hi)
+				if g == 0:
+					continue
+				for d in range(1, 7 if VoxelVolume.hash3(x / 3, z0, 11) < 0.6 else 6):
+					var z := z_hi + out * d
+					if z >= 0 and z < Dz and floor_at(b, dug, x, z, lo) <= lo + 1:
+						vol.fill_column(x, z, maxi(lo - FOOT, 0), lo + (hi - lo) / 2 - 1, g)
 
 
 # ------------------------------------------------------------------ the prefab (RegionSites.prefab)

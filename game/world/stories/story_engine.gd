@@ -1748,6 +1748,8 @@ func load_shared_dict(d_in: Variant) -> Dictionary:
 		if e is Dictionary:
 			(e as Dictionary)["day"] = int((e as Dictionary).get("day", 0))
 			(e as Dictionary)["slot"] = int((e as Dictionary).get("slot", 0))
+			if (e as Dictionary).has("set"):
+				e["set"] = int(e["set"])
 	songs = (dd.get("songs", []) as Array).duplicate(true)
 	for sg: Variant in songs:
 		if sg is Dictionary:

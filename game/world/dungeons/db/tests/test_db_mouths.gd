@@ -10,6 +10,8 @@ extends SceneTree
 ##   MO5 the prompt is at the mouth and at the foot of the stair, and not over the stair on the piece's roof
 ##   MO6 what has become of a place is seen at its mouth: every state of SiteAfter has its own things, each model exists, none
 ##       stands in the way in; as a place's state changes its things change with it, and far from it they are taken down
+##   MO7 every kind of the 88 that promises an inside has one: a place the country calls an `entrance` (surfacing/wild_places.json),
+##       DB's fifteen and all that is tagged leads below (dungeon_entry) into a kind of its own row (poi_kind), by a piece that exists
 ##   F*  planted: a row out of date, a head that names another kind, land left uncut, a floor taken out: each is caught
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_mouths.gd
 
@@ -36,6 +38,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_table()
+	_promises()
 	var designs := {}
 	for s: int in SEEDS:
 		var bel := ValleyLandscapeBuilder.new()
@@ -88,6 +91,68 @@ func _table() -> void:
 	var off := last.duplicate(true)
 	off.mouth = int(off.mouth) + 1
 	_ok(not _same(last, off), "F1 planted: a row one voxel out is caught")
+
+
+## The fifteen kinds of place whose bodies and dungeons are DB's (docs/cloud/PLACE_BODIES.md), and what lies below each most
+## often: said here a second time, so that a wrong row in kinds.json cannot vouch for itself.
+const FIFTEEN := {"abandoned_mine": "mine", "cave_mouth": "cave", "ice_cave": "ice_cavern", "lava_tube": "lava_depth", "sinkhole": "flooded_depth",
+	"buried_city": "sewer", "sunken_temple": "sunken_temple", "overgrown_ziggurat": "ziggurat", "geode_grotto": "geode", "crypt": "crypt",
+	"ossuary": "catacomb", "barrow": "barrow", "necromancer_tower": "spire", "sacrificial_altar": "cult_shrine", "blight_heart": "blight"}
+
+
+static func _json(rel: String) -> Dictionary:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/" + rel)))
+	return v if v is Dictionary else {}
+
+
+## What is broken of the promises: {of: how many kinds promise, bad: [words]}. `pois` {id: tags}, `places` wild_places' rows.
+static func _broken(pois: Dictionary, places: Dictionary, TH: Dictionary) -> Dictionary:
+	var bad: Array = []
+	var of := 0
+	var pieces: Dictionary = SiteDungeonEntrance.data().get("entrances", {})
+	for id: String in pois:
+		var tagged: bool = (pois[id] as Array).has("dungeon_entry")
+		if not (tagged or FIFTEEN.has(id) or String((places.get(id, {}) as Dictionary).get("template", "")) == "entrance"):
+			continue
+		of += 1
+		if not tagged:
+			bad.append("%s promises an inside and has no mouth" % id)
+			continue
+		var row: Dictionary = (TH.poi_kind as Dictionary).get(id, {})
+		if row.is_empty():
+			bad.append("%s leads nowhere of its own" % id)
+		var most := ""
+		for kind: String in row:
+			if most == "" or float(row[kind]) > float(row[most]):
+				most = kind
+			if not (TH.kinds as Dictionary).has(kind):
+				bad.append("%s leads into an unknown kind %s" % [id, kind])
+			elif not pieces.has(SiteDungeonPlanner.entrance_of(TH, kind, id)):
+				bad.append("%s into %s has no piece" % [id, kind])
+		if FIFTEEN.has(id) and most != String(FIFTEEN[id]):
+			bad.append("%s leads most often into a %s, not a %s" % [id, most, FIFTEEN[id]])
+		for s in 6:
+			var h := SiteDungeonPlanner.head(SiteDungeonRecord.from_dict({site_id = "mo7", poi = id, seed = 7001 + 977 * s, tier = 1 + s, biome = "mixed_forest"}))
+			if not row.is_empty() and not row.has(String(h.kind)):
+				bad.append("%s, seed %d, leads into a %s" % [id, s, h.kind])
+	return {of = of, bad = bad}
+
+
+func _promises() -> void:
+	var doc: Dictionary = _json("biomes/_pois.json")
+	var pois := {}
+	for p: Dictionary in doc.pois:
+		pois[String(p.id)] = p.get("tags", [])
+	var places: Dictionary = _json("surfacing/wild_places.json").get("places", {})
+	var TH := SiteDungeonPlanner.theme_kinds()
+	var now := _broken(pois, places, TH)
+	_ok(pois.size() == 88 and int(now.of) >= FIFTEEN.size() and (now.bad as Array).is_empty(), "MO7 of %d kinds of place %d promise an inside, and each has its mouth into its own kind" % [pois.size(), now.of], str((now.bad as Array).slice(0, 6)) if not (now.bad as Array).is_empty() else "")
+	var untagged := pois.duplicate(true)
+	(untagged["geode_grotto"] as Array).erase("dungeon_entry")
+	_ok((_broken(untagged, places, TH).bad as Array).size() == 1, "F7 planted: a kind without the tag is caught")
+	var astray: Dictionary = TH.duplicate(true)
+	(astray.poi_kind as Dictionary)["crypt"] = {"mine": 1}
+	_ok(not (_broken(pois, places, astray).bad as Array).is_empty(), "F7 planted: a crypt whose row says mine is caught")
 
 
 func _heads(designs: Dictionary) -> void:
