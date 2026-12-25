@@ -248,6 +248,8 @@ static func _place(d: Dictionary, road: Dictionary, spec: Dictionary, kind: Stri
 		pauses = pauses.filter(func(x: Array) -> bool: return x.size() > 2 and bool(x[2]))
 		shelters = hard_now or not pauses.is_empty()
 		rain_now = hard_now
+	if camps and camp_now and bool(spec.get("indoors", false)):
+		return {}                                        # behind a door till morning; then it goes on from there
 	var a := moving_min(d, tau, T, camps, shelters, pauses, halt, spec)
 	var place := pick_place(road, spec, seed, ent, n)
 	var rt := bool(spec.get("round_trip", false))

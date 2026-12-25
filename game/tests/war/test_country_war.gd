@@ -114,7 +114,28 @@ func _run() -> void:
 	await _day()
 	_gate("CW5", _of("siege_lines").filter(func(q: Dictionary) -> bool: return int(q["site"]["town"]) == town).is_empty() and not pl.bodies.is_up(id), "the siege lifted, the lines are gone, body and all",
 		"%d days on, besieged %s; %s" % [gone, str(WW.row_of(ch, town).get("besieged")), str(_war_rows().map(func(q: Dictionary) -> String: return String(q["id"])))])
+	_far()
 	await _end(j)
+
+
+## A siege beyond the country's last road post is told, not offered: a card with a ride to it promised a road there is none of (lane T).
+func _far() -> void:
+	var wc := ValleyWarCampaign.of(v)
+	var here: Dictionary = rl.net()["sids"]
+	var far := 0
+	for st: Dictionary in v.session.chronicle.call(&"get_settlements"):
+		if far == 0 and not here.has(int(st["id"])) and int(st["id"]) != int(v.session.active_settlement_id) and bool((v.session.call(&"plan_settlement_travel", v.local_slot, int(st["id"]), "trot") as Dictionary).get("ok", false)):
+			far = int(st["id"])
+	var war := {"key": "test", "upkeep_day": 1}
+	var n0 := wc.log_lines.size()
+	for _i in 2:
+		wc._offer_ride(v.local_slot, war, far, v.session.settlement_name(far), true)
+	var said: Array = wc.log_lines.slice(n0)
+	_gate("CW6", far != 0 and not wc.pending().has("siege") and said.size() == 1 and String(said[0]["text"]).contains("beyond the last road post"), "a siege no road leads to is told once, with no ride on offer", str(said))
+	var r := wc.ride(v.local_slot, far)
+	_gate("CW6", not bool(r["gone"]) and int(v.session.active_settlement_id) != far, "and nobody is set down there", str(r))
+	wc._offer_ride(v.local_slot, war, town, v.session.settlement_name(town), true)
+	_gate("CW6p", wc.pending().has("siege"), "planted: for a town of this country the ride is offered", str(wc.pending()))
 
 
 func _war_rows() -> Array:

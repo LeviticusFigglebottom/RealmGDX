@@ -38,9 +38,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	y.draw("fire", c, 0.0, 0.5, 0, {"r": 0.8})
 	for q in 3:
 		var a := TAU * q / 3.0
-		c.beam("iron", Vector3(c.vi(cos(a) * 0.9), c.gy, c.vk(0.5 + sin(a) * 0.9)), Vector3(c.cx, c.gy + 13, c.vk(0.5)), 1)
-	c.disc("iron", c.cx, c.vk(0.5), 2.6, c.gy + 5, c.gy + 8, 1)
-	c.light(Vector3(0.0, 0.7, 0.5), Color("#ffb060"), 1.8, 9.0)
+		c.beam("iron", Vector3(c.vi(cos(a) * 0.9), c.gy, c.vk(0.5 + sin(a) * 0.9)), Vector3(c.cx, c.gy + 13, c.vk(0.5)), 1)      # theme-lint: ok (a palette role of PoiStyle)
+	c.disc("iron", c.cx, c.vk(0.5), 2.6, c.gy + 5, c.gy + 8, 1)      # theme-lint: ok (a palette role of PoiStyle)
+	c.light(Vector3(0.0, 0.7, 0.5), Color(String(PoiBody.row("war_camp").get("ember", "white"))), 1.8, 9.0)
 	var helped := PoiBody.did(spec, "help")
 	for n in (9 if helped else 3):
 		var lvl := n / 5
@@ -57,8 +57,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.post("timber", c.vi(hx), c.vk(0.4), c.gy + 9, 2)
 	c.beam("rope", Vector3(c.vi(hx), c.gy + 8, c.vk(6.6)), Vector3(c.vi(hx), c.gy + 8, c.vk(0.4)), 1)
 	c.blob("straw", Vector3(c.vi(hx + side * 1.4), c.gy + 2, c.vk(3.4)), Vector3(4.0, 3.0, 7.0), 0.3)
-	c.hook("beast:horse_a", Vector3(hx - side * 1.6, 0.0, 5.0), side * PI * 0.5)
-	c.hook("beast:horse_b", Vector3(hx - side * 1.6, 0.0, 2.2), side * PI * 0.5)
+	c.hook("beast:horse_a", Vector3(hx - side * 1.6, 0.0, 5.0), side * PI * 0.5)      # theme-lint: ok (hook names of its row)
+	c.hook("beast:horse_b", Vector3(hx - side * 1.6, 0.0, 2.2), side * PI * 0.5)      # theme-lint: ok (hook names of its row)
 	y.draw("crates", c, -side * 10.6, -2.0, 0, {"n": 3})
 	y.draw("barrels", c, side * 10.4, -4.4, 0, {"n": 3})
 	y.draw("weapons", c, 3.4, 8.3, 0, {})

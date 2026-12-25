@@ -2,7 +2,7 @@
  "format": "realm-place-bodies/1",
  "doc": "Lane U's kinds: the places war makes (docs/cloud/y/BODIES.md has every key; docs/cloud/u/WAR_PLACES.md, where they stand and why).",
  "kinds": {
-  "war_camp": {
+  "war_camp": {"ember": "#ffb060", 
    "half": [13.0, 12.0], "height": 7.0, "lay": "open", "ground": "roadside", "spot": [0.0, 10.6], "seen": 500.0,
    "by_card": ["ask", "news"],
    "people": [
@@ -15,7 +15,7 @@
     {"hook": "beast:horse_b", "species": "horse", "clip": "stand"}
    ]
   },
-  "siege_lines": {
+  "siege_lines": {"ember": "#ffb060", 
    "half": [14.0, 8.5], "height": 6.0, "lay": "open", "ground": "roadside", "spot": [0.0, 5.0], "seen": 500.0,
    "by_card": ["ask", "news"],
    "people": [
@@ -24,7 +24,7 @@
     {"hook": "person:man", "look": {"role": "guard"}, "holds": "", "does": "idle_look", "hours": [18.0, 8.0]}
    ]
   },
-  "border_post": {
+  "border_post": {"ember": "#ff9a50", "lamp": "#ffb868", 
    "half": [7.5, 6.0], "height": 6.5, "lay": "level", "ground": "roadside", "spot": [0.0, 4.4], "seen": 350.0,
    "by_card": ["ask", "news"],
    "people": [

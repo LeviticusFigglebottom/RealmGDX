@@ -38,18 +38,18 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	y.draw("menhir", c, side * 5.6, 2.6, 0, {"h": 1.4})
 	if war:
 		y.draw("stakes", c, -side * 1.6, 4.5, 0, {"len": 3.4})
-		c.ring("iron", c.vi(side * 1.2), c.vk(1.6), 2.6, 1.6, c.gy + 5, c.gy + 8)
+		c.ring("iron", c.vi(side * 1.2), c.vk(1.6), 2.6, 1.6, c.gy + 5, c.gy + 8)      # theme-lint: ok (a palette role of PoiStyle)
 		c.disc("ember", c.vi(side * 1.2), c.vk(1.6), 1.6, c.gy + 6, c.gy + 7, 1)
 		for q2 in 3:
 			var a := TAU * q2 / 3.0
-			c.beam("iron", Vector3(c.vi(side * 1.2) + int(roundf(cos(a) * 3.0)), c.gy, c.vk(1.6) + int(roundf(sin(a) * 3.0))), Vector3(c.vi(side * 1.2) + int(roundf(cos(a) * 2.0)), c.gy + 5, c.vk(1.6) + int(roundf(sin(a) * 2.0))), 1)
-		c.light(Vector3(side * 1.2, 1.3, 1.6), Color("#ff9a50"), 1.7, 8.0)
+			c.beam("iron", Vector3(c.vi(side * 1.2) + int(roundf(cos(a) * 3.0)), c.gy, c.vk(1.6) + int(roundf(sin(a) * 3.0))), Vector3(c.vi(side * 1.2) + int(roundf(cos(a) * 2.0)), c.gy + 5, c.vk(1.6) + int(roundf(sin(a) * 2.0))), 1)      # theme-lint: ok (a palette role of PoiStyle)
+		c.light(Vector3(side * 1.2, 1.3, 1.6), Color(String(PoiBody.row("border_post").get("ember", "white"))), 1.7, 8.0)
 	else:
 		y.draw("bench", c, -side * 3.6, 0.6, 0, {})
-		c.light(Vector3(-side * 1.6, 1.9, -0.2), Color("#ffb868"), 1.3, 6.0)
+		c.light(Vector3(-side * 1.6, 1.9, -0.2), Color(String(PoiBody.row("border_post").get("lamp", "white"))), 1.3, 6.0)
 	if c.h(9, 9) < 0.5:
 		y.draw("logpile", c, -side * 5.4, -2.0, 1, {})
 	else:
-		y.draw("cart", c, -side * 5.4, -1.6, 0, {})
+		y.draw("cart", c, -side * 5.4, -1.6, 0, {})      # theme-lint: ok (a body's name in Y's symbols)
 	c.hook("person:guard", Vector3(side * 0.2, 0.0, 2.2), 0.0)
 	c.hook("person:second", Vector3(-side * 0.4, 0.0, 0.4), 0.3)

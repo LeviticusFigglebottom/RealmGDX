@@ -227,9 +227,8 @@ static func _through_town(net: Dictionary, way: Array, nodes: Dictionary, a: int
 
 ## How far a siege has come (the Chronicle's own measure, 0 to 1), as a digger tells it.
 static func _how_far(p: float) -> String:
-	if p < 0.2:
-		return "The walls are as good as new."
-	return "There are cracks in the wall now, and bread is short in there." if p < 0.6 else "The wall will not stand much longer, nor will they."
+	var said: Array = WildPlaces.load_json(ACTS_REL).get("how_far", ["", "", ""])
+	return String(said[0 if p < 0.2 else (1 if p < 0.6 else 2)])
 
 
 static func _ago(n: int) -> String:

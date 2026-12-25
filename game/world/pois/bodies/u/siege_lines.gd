@@ -40,7 +40,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		for s: float in [-1.0, 1.0]:
 			y.draw("lean_to", c, s * 6.6 + gap * 0.2, 1.6, 2, {"w": 3.6, "d": 2.2, "h": 1.7})
 		y.draw("fire", c, 0.0, 1.0, 0, {"r": 0.6})
-		c.light(Vector3(0.0, 0.6, 1.0), Color("#ffb060"), 1.6, 8.0)
+		c.light(Vector3(0.0, 0.6, 1.0), Color(String(PoiBody.row("siege_lines").get("ember", "white"))), 1.6, 8.0)
 		y.draw("barrels", c, -side * 10.4, 1.2, 0, {"n": 2})
 		y.draw("weapons", c, -side * 3.4, 3.4, 0, {})
 		y.draw("banner", c, -side * 11.2, -1.6, 0, {"h": 4.4})
@@ -93,8 +93,8 @@ static func _mantlet(c: PoiCanvas, x: float, z: float) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
 	c.bands("plank", i - 8, c.gy + 3, k, i + 8, c.gy + 16, k + 1, 3)
-	c.fill("iron", i - 8, c.gy + 6, k - 1, i + 8, c.gy + 6, k - 1)
-	c.fill("iron", i - 8, c.gy + 13, k - 1, i + 8, c.gy + 13, k - 1)
+	c.fill("iron", i - 8, c.gy + 6, k - 1, i + 8, c.gy + 6, k - 1)      # theme-lint: ok (a palette role of PoiStyle)
+	c.fill("iron", i - 8, c.gy + 13, k - 1, i + 8, c.gy + 13, k - 1)      # theme-lint: ok (a palette role of PoiStyle)
 	c.beam("timber", Vector3(i, c.gy + 13, k + 2), Vector3(i, c.gy, k + 11), 2)
 	c.beam("timber", Vector3(i - 8, c.gy + 4, k + 4), Vector3(i + 8, c.gy + 4, k + 4), 2)
 	for s: int in [-1, 1]:

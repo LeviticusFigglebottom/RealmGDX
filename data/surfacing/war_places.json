@@ -2,6 +2,7 @@
  "format": "realm-war-places",
  "schema_version": 1,
  "doc": "Cloud U (docs/cloud/u/WAR_PLACES.md): the cards of the places war makes in the open country, joined to wild_places.json as nature_acts.json is (WildPlaces.with_acts). Where they stand and why: game/world/realm/war_places.gd. {lore_text} is the row's own story: whose men, how many, since when. The fresh battlefield uses wild_places.json's own battlefield.",
+ "how_far": ["The walls are as good as new.", "There are cracks in the wall now, and bread is short in there.", "The wall will not stand much longer, nor will they."],
  "reach_m": {"war_camp": 9.0, "siege_lines": 10.0, "border_post": 7.0},
  "places": {
   "war_camp": {"template": "war_camp", "title": "the host's camp", "prompt": "Go up to the host's pickets", "line": "Tents in rows, horse lines, cook fires. A picket has seen you long before you saw him.", "pay": 6, "lore": "story",

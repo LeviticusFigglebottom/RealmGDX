@@ -40,6 +40,7 @@ var last_card: Dictionary = {}       # what the card last showed (title, body, c
 var view: RoadLifeView = null
 var visuals := true
 
+var _aside: Dictionary = {}          # sid -> the real second until which it walks further to its right
 var _place_plan: Array = []       # ValleyPlaces.plan_list the grounds below were worked out from
 var _place_grounds: Array = []
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
@@ -134,7 +135,10 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var sid := String(p["sid"])
 		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
 		var bp := _body_pos(p)
-		var blocked := Vector2(bp.x - pos.x, bp.z - pos.z).length() < halt_m and String(p.get("state", "")) == "moving"
+		var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
+		var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < float(_talk_doc().get("halt_side_m", 1.2))
+		if way.x >= 0.0 and way.x < float(_talk_doc().get("aside_from_m", 14.0)) and absf(way.y) < 2.5:
+			_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
 		if talking or blocked:
 			_halts[sid] = float(_halts.get(sid, 0.0)) + mins
 			_halts[sid + ":now"] = true
@@ -762,6 +766,9 @@ func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
 	match String(p.get("state", "")):
 		"camp": off = float(vd.get("camp_m", 6.0))
 		"shelter": off = float(vd.get("verge_m", 4.5))
+		"moving", "halt":
+			if float(_aside.get(String(p.get("sid", "")), -INF)) > _real_t:
+				off += float(_talk_doc().get("aside_m", 1.0))
 	var q: Vector2 = (rp["p"] as Vector2) + right * off
 	if String(p.get("state", "")) in ["camp", "shelter"]:      # not on a wild place's own ground, where the road's other side is free
 		var other := (rp["p"] as Vector2) - right * off
@@ -774,6 +781,13 @@ func _world_place(lv: Node, r: Dictionary, p: Dictionary) -> void:
 		"moving": sp = float(p.get("speed_mps", 1.0))     # valley metres per valley minute x valley minutes per real second
 		"flee": sp = float(_talk_doc().get("flee_speed_mps", 2.6))
 	p["vel"] = Vector3(dir.x, 0.0, dir.y) * sp
+
+
+## Where the player stands as party `p` sees him: (metres before it, metres to its right).
+static func _in_its_way(p: Dictionary, bp: Vector3, pos: Vector3) -> Vector2:
+	var to := Vector2(pos.x - bp.x, pos.z - bp.z)
+	var dir := Vector2(sin(float(p.get("yaw", 0.0))), cos(float(p.get("yaw", 0.0))))
+	return Vector2(to.dot(dir), to.dot(Vector2(-dir.y, dir.x)))
 
 
 ## Whether `q` lies on a wild place's own ground (WaysideLife.ground_of), worked out once for each day's plan of the places.
