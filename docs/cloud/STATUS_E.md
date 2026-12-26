@@ -2,11 +2,11 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-25 ~16:20 UTC)
+## Handoff (2026-12-26 ~13:45 UTC)
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, a batch, the hub's CI or a lane branch.
 
-**Update 16:20 UTC:** the fix is now `2f4d3745cb7075cd17e7288690d0dd331cb65354` = batch 10 at `9d19765f` + 1e0e6639 (merges cleanly; doccounts 95 tagged, 0 stale; datalint 0 errors locally). Take that sha into batch 10 (fast-forward if batch 10 is still at 9d19765f). The rest below still holds.
+**Update Dec 26:** the fix is now `ccfab41f1569ffd1245abd6e0504aeb96638eecf` = `claude/cloud-z-final` at `86ae5988` + the checks fix (ffmpeg for the audio gates, DIALOGUE.md counts) + data_tools `timeout-minutes: 45`. Fast-forward of cloud-z-final. GitHub: datalint, chronicle, overhaul_checks success; data_tools was still running at 13:45 UTC. Locally datalint 0 errors, doccounts 95 tagged 0 stale. Batch 10 lane reds listed below (beams.json "the end of", living_valley.gd lambdas) may still stand.
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
