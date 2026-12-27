@@ -2,11 +2,11 @@
 
 Cloud E is a cloud thread working from the user's main channel. It never pushes integration, main or a lane branch.
 
-## Handoff (2026-12-26 ~13:45 UTC)
+## Handoff (2026-12-27 ~13:45 UTC)
 
 Read this first. Everything below "## Now" is history. Cloud E never pushes a trunk, a batch, the hub's CI or a lane branch.
 
-**Update Dec 26:** the fix is now `ccfab41f1569ffd1245abd6e0504aeb96638eecf` = `claude/cloud-z-final` at `86ae5988` + the checks fix (ffmpeg for the audio gates, DIALOGUE.md counts) + data_tools `timeout-minutes: 45`. Fast-forward of cloud-z-final. GitHub: datalint, chronicle, overhaul_checks success; data_tools was still running at 13:45 UTC. Locally datalint 0 errors, doccounts 95 tagged 0 stale. Batch 10 lane reds listed below (beams.json "the end of", living_valley.gd lambdas) may still stand.
+**Update Dec 27:** the fix is now `ddcd5457774277663ce3c831316707c1bcae273e` = `claude/fix-playtest3-logic` at `95fd850f` + the checks fix (ffmpeg for the audio gates, DIALOGUE.md counts, data_tools `timeout-minutes: 45`). Fast-forward of fix-playtest3-logic. Locally datalint 0 errors, doccounts 95 tagged 0 stale. On ccfab41f (the same fix on cloud-z-final) GitHub ran data_tools 110/112 in 2,327 s; the two left were test_list_guard, which 95fd850f fixes. Still red on fix-playtest3-logic, its own: l10n literal_lint L401, five new player-facing strings in game/scenes/inn/inn_bubble.gd:1174 and game/scenes/valley/valley_errand_talk.gd:192, 212, 217 (put them in game/ui/strings/en_ui.json).
 
 ### Branches (all pushed; full shas)
 | Branch | Sha | Base | State |
