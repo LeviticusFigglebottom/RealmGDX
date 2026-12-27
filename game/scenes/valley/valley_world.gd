@@ -429,6 +429,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.view_fn = _player_view
 			ValleyPlaces.hold_country(landscape, region, hamlet_places, session, self)   # cloud Y: the woods keep off the scenic places
 			region.bodies_fn = free_bodies
+			var lv := get_parent()
+			if lv != null and lv.has_method(&"_is_any_modal_open"):
+				region.modal_fn = Callable(lv, &"_is_any_modal_open")
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
