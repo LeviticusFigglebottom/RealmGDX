@@ -273,7 +273,9 @@ func _look_ahead(lv: Node, pos: Vector3, T: float, radius_m: float) -> void:
 	_to_draw.clear()
 	if not draws_ahead:
 		return
-	if _facts_ahead.is_empty() and _real_t - _facts_t >= FACTS_S - AHEAD_S:
+	if _real_t - _facts_t < FACTS_S - AHEAD_S:
+		_facts_ahead = {}
+	elif _facts_ahead.is_empty():
 		_facts_ahead = _world_read(lv, T)["facts"]
 	var key := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts)
 	var turned := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts_ahead) if not _facts_ahead.is_empty() else key
