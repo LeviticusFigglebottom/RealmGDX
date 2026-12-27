@@ -119,6 +119,16 @@ func record_defeat(slot: int, sim_s: int, outcome_id: String, lethal: bool = fal
 	_push_event(slot, "defeat", sim_s, {"outcome": outcome_id, "lethal": lethal})
 
 
+## Playtest 3 F1: records a long frame (>50 ms) with scene and brief context when play_log is enabled.
+func record_frame_spike(slot: int, sim_s: int, ms: float, scene: String, cause: String = "") -> void:
+	if not enabled or ms <= 0.0:
+		return
+	var s := _ensure_slot(slot)
+	s["frame_spikes"] = int(s.get("frame_spikes", 0)) + 1
+	s["max_frame_ms"] = maxf(float(s.get("max_frame_ms", 0.0)), ms)
+	_push_event(slot, "frame_spike", sim_s, {"ms": snappedf(ms, 0.1), "scene": scene, "cause": cause})
+
+
 func record_deed_consequence(slot: int, sim_s: int, deed_kind: String, consequence_kind: String) -> void:
 	if not enabled:
 		return

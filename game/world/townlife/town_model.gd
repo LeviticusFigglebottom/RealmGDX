@@ -640,6 +640,9 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 		if a.get("crises", null) is Array and not _any_in(a["crises"] as Array, ctx.get("crises", []) as Array):
 			continue
 		var why := ""
+		# QA AUDIT_11 row 2: do not offer rifling a sleeping guest's pack from behind a barred outer door.
+		if role == "thief" and String(a.get("id", "")) == "lift_purse" and not bool(ctx.get("open", true)) and not bool(ctx.get("inside", false)):
+			continue
 		if bool(a.get("open_only", true)) and not bool(ctx.get("open", true)):
 			if role == "thief":
 				continue   # a hand in the till wants a till that is minded: behind a barred door there is only the break-in

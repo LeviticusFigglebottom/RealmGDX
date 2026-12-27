@@ -394,6 +394,51 @@ func _new_boat(slot: int, boat_name: String) -> int:
 	return bid
 
 
+func _today_day() -> int:
+	var s := _session()
+	if s != null and s.chronicle != null and s.chronicle.has_method(&"get_tick"):
+		@warning_ignore("integer_division")
+		return int(s.chronicle.call(&"get_tick")) / 1440
+	return TownLife.today(host) if host is LivingValley else 0
+
+
+## True on the day Osric Wade pulled `slot` out of the millpond (QA AUDIT_11 row 4).
+func wade_rescued_today(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
+	var rec: Variant = s.journey.get("wade_rescue", {})
+	if not (rec is Dictionary):
+		return false
+	var d: Dictionary = (rec as Dictionary).get(str(slot), {})
+	return not d.is_empty() and int(d.get("day", -1)) == _today_day()
+
+
+func _wade_thanked(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
+	var rec: Dictionary = s.journey.get("wade_rescue", {}) if s.journey.get("wade_rescue", {}) is Dictionary else {}
+	var d: Dictionary = rec.get(str(slot), {})
+	return bool(d.get("thanked", false))
+
+
+## One neighbour remark on the day Osric Wade pulled `slot` out of the water (called by ValleyTalk).
+static func neighbour_rescue_line(p_host: Node, slot: int) -> String:
+	var w := p_host.get_node_or_null(NODE_NAME) as ValleyWater if p_host != null else null
+	if w == null or not w.wade_rescued_today(slot):
+		return ""
+	var s := w._session()
+	var rec: Dictionary = s.journey.get("wade_rescue", {})
+	var d: Dictionary = rec.get(str(slot), {})
+	if bool(d.get("heard", false)):
+		return ""
+	d["heard"] = true
+	rec[str(slot)] = d
+	s.journey["wade_rescue"] = rec
+	return line("neighbour_heard")
+
+
 ## The card's offers for `slot`: [{id, text, hint, enabled}].
 func card_choices(slot: int) -> Array:
 	var card := section("card")
@@ -402,6 +447,9 @@ func card_choices(slot: int) -> Array:
 	var open := boatwright_open()
 	var out: Array = []
 	var purse_hint := String(card.get("purse", "")).format({"have": have})
+	if wade_rescued_today(slot) and not _wade_thanked(slot):
+		out.append({"id": "thank", "text": String(card.get("thank", "Thank him for pulling you out")),
+			"hint": String(card.get("thank_hint", "")), "enabled": true})
 	if hires.has(slot):
 		var bid := int((hires[slot] as Dictionary)["boat_id"])
 		var at_jetty := is_at_jetty(bid)
@@ -422,6 +470,15 @@ func card_choices(slot: int) -> Array:
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var sk := skiff()
 	match choice_id:
+		"thank":
+			var s := _session()
+			if s != null:
+				var rec: Dictionary = s.journey.get("wade_rescue", {}) if s.journey.get("wade_rescue", {}) is Dictionary else {}
+				var d: Dictionary = rec.get(str(slot), {"day": _today_day()})
+				d["thanked"] = true
+				rec[str(slot)] = d
+				s.journey["wade_rescue"] = rec
+			return {"ok": true, "line": line("thanked")}
 		"hire":
 			if not boatwright_open():
 				return {"ok": false, "line": line("shut")}
@@ -489,10 +546,11 @@ func card_open() -> bool:
 func _present_card(notice: Dictionary) -> void:
 	var card := section("card")
 	var sk := skiff()
+	var greet_body := line("rescued_greet") if wade_rescued_today(_card_slot) and not _wade_thanked(_card_slot) else (line("greet") if boatwright_open() else line("shut"))
 	_card.present({
 		"title": String(card.get("title", "")),
 		"subtitle": String(card.get("subtitle", "")),
-		"body": line("greet") if boatwright_open() else line("shut"),
+		"body": greet_body,
 		"facts": [{"k": String(sk.get("name", "")), "v": "%d / %d" % [int(sk.get("hire_cp", 6)), int(sk.get("price_cp", 90))]}],
 		"notice": notice,
 		"choices": card_choices(_card_slot),
@@ -860,6 +918,11 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = prompt("rescue_wade")
 		out["wake_at"] = w.beside_wade()
 		out["wake_toward"] = w.wade_pos()
+		var sess := w._session()
+		if sess != null:
+			var rec: Dictionary = sess.journey.get("wade_rescue", {}) if sess.journey.get("wade_rescue", {}) is Dictionary else {}
+			rec[str(slot)] = {"day": w._today_day(), "thanked": false, "heard": false}
+			sess.journey["wade_rescue"] = rec
 	else:
 		out["text"] = prompt("rescue_far")
 	if String(out.get("wound_text", "")) != "":
@@ -945,8 +1008,11 @@ func _own_interact_target(slot: int) -> Dictionary:
 				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
-		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
-			best = {"kind": "post", "distance_m": dp}
+		var wp := wade_pos()
+		var dw := Vector2(a.global_position.x - wp.x, a.global_position.z - wp.z).length()
+		var d_wade := minf(dp, dw)
+		if d_wade <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and d_wade < best_d:
+			best = {"kind": "post", "distance_m": d_wade}
 	return best
 
 

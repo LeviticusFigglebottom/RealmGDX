@@ -86,7 +86,7 @@
     "collector_walked": "You walk off without an answer. {collector} calls after you that by the {law} this is a refusal.",
     "collector_hold": "{collector} comes across to you with the roll under one arm.",
     "collector_silent": "Say nothing",
-    "collector_silent_hint": "Walk off without an answer and it is written down as a refusal",
+    "collector_silent_hint": "Walk off without an answer and it is written down as a refusal (arrears, unrest, and the realm's displeasure)",
     "toll_quote": "Bridge toll {amount} copper by the {law}: {why}",
     "toll_why_base": "the realm's base toll {base} copper",
     "toll_why_more": "{ruler} asks more: +{greed}",

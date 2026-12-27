@@ -56,6 +56,7 @@ static func mount(p_host: Node, p_bank: SoundBank, p_bridge: WorldAudioBridge, p
 	ws.conductor = VoiceConductor.new()
 	if p_bank != null:
 		p_bank.voice_conductor = ws.conductor
+		p_bank._owns_conductor = false
 	p_host.add_child(ws)
 	for key: StringName in LAYERS:
 		if only.is_empty() or only.has(key):

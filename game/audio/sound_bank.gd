@@ -106,8 +106,9 @@ var _pool_3d_cues: Array[StringName] = []
 ## The mix desk's say (game/audio/world/mix_desk.gd): (pool, cues, cue, bus, at, volume_db, reach) -> the player's index, or
 ## -1: not begun. Without it the first free player, else the oldest.
 var voice_fn := Callable()
-## Playtest 3 item E: centralized speech & ambient chatter arbiter (attached by WorldSound when mounted).
-var voice_conductor: VoiceConductor = null
+## Playtest 3 item E: centralized speech & ambient chatter arbiter (default owned until WorldSound attaches its shared instance).
+var voice_conductor: VoiceConductor = VoiceConductor.new()
+var _owns_conductor := true
 var _pool_ui: Array[AudioStreamPlayer] = []
 var _pool_ui_next: int = 0
 var _voice_player: AudioStreamPlayer = null
@@ -158,6 +159,8 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if _warm_task >= 0:
 		_take_warm(false)
+	if _owns_conductor and voice_conductor != null:
+		voice_conductor.advance(delta, voice_conductor.talking)
 	tick_crossfade(delta)
 
 

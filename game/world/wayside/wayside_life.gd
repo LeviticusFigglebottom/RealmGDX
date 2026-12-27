@@ -820,6 +820,8 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 
 
 func _pose_bodies(dt: float) -> void:
+	if _bodies.is_empty():
+		return
 	var by_id := {}
 	for s: Dictionary in _res.get("scenes", []):      # as they were worked out at the last thought: the day's facts are not asked again for every body
 		by_id[String(s["id"])] = s
@@ -981,10 +983,19 @@ func _riders(lv: Node) -> Array:
 	var vl := ValleyLife.of(lv)
 	var rl: Object = vl.provider("roadlife") if vl != null else null
 	var pa: Variant = lv.get(&"player_actor")
-	if rl != null and rl.has_method(&"parties_near") and pa is Node3D:
-		for p: Variant in rl.call(&"parties_near", lv, (pa as Node3D).global_position, 120.0):
-			if p is Dictionary and (p as Dictionary).get("pos") is Vector3:
-				out.append((p as Dictionary)["pos"])
+	if rl != null and pa is Node3D:
+		var pp := (pa as Node3D).global_position
+		if rl is RoadLife and (rl as RoadLife)._real_t > 0.0:
+			# Reuse RoadLife's already-extrapolated 200 m ring instead of rebuilding RoadParties every frame.
+			for p_v: Variant in (rl as RoadLife)._near:
+				if p_v is Dictionary and (p_v as Dictionary).get("pos") is Vector3:
+					var pos3 := (p_v as Dictionary)["pos"] as Vector3
+					if Vector2(pos3.x - pp.x, pos3.z - pp.z).length_squared() <= 14400.0:
+						out.append(pos3)
+		elif rl.has_method(&"parties_near"):
+			for p: Variant in rl.call(&"parties_near", lv, pp, 120.0):
+				if p is Dictionary and (p as Dictionary).get("pos") is Vector3:
+					out.append((p as Dictionary)["pos"])
 	return out
 
 
@@ -992,13 +1003,15 @@ func _herd_centre(lv: Node, herd: int) -> Vector3:
 	var wl := _wildlife(lv)
 	if wl == null:
 		return Vector3.INF
-	var ms: Array = wl.herd_members(herd)
-	if ms.is_empty():
+	var sum := Vector3.ZERO
+	var count := 0
+	for a: WildlifeHerds.Animal in wl.animals:
+		if a.herd == herd:
+			sum += Vector3(a.pos.x, a.y + a.lift, a.pos.y)
+			count += 1
+	if count == 0:
 		return Vector3.INF
-	var c := Vector3.ZERO
-	for m: Dictionary in ms:
-		c += m["pos"] as Vector3
-	return c / float(ms.size())
+	return sum / float(count)
 
 
 func _crossing_of(lv: Node, herd: int) -> Dictionary:

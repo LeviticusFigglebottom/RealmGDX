@@ -296,6 +296,11 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
 		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
+		var rescue_note := ValleyWater.neighbour_rescue_line(host, player_slot)
+		if rescue_note != "":
+			var wlines: Array = out.get("lines", [])
+			wlines.append({"who": npc, "text": rescue_note, "kind": "rumour"})
+			out["lines"] = wlines
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:

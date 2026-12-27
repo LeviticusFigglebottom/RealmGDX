@@ -12,11 +12,18 @@ const COIN_EVERY_S := 60.0
 const WRITE_EVERY_S := 60.0
 const LOOK_EVERY_S := 0.5
 const AWAY_MS := 1500                  # no frame for this long: the valley stood parked behind a door
+const SPIKE_MS := 50.0                 # Playtest 3 F1: capture hitches >= 50 ms
+const FREEZE_LOG_MS := 250.0           # print one compact line to session log on >= 250 ms freezes
+const MAX_SPIKES := 64
+
+static var recent_spikes: Array[Dictionary] = []
 
 var host: LivingValley = null
 var file := ""                         # this sitting's save path (its log stands beside it); "" until the first writing
 var _was_on := false
 var _last_ms := -1
+var _spike_last_ms := -1
+var _warmup_frames := 0
 var _look := 0.0
 var _coin_t := 0.0
 var _write_t := 0.0
@@ -58,7 +65,44 @@ func _save_path() -> String:
 	return file
 
 
+## Lightweight in-memory frame-spike recorder (zero allocation below SPIKE_MS, zero disk I/O when play_log is off).
+static func note_spike(ms: float, scene: String, cause: String = "", print_freeze := true) -> void:
+	if ms < SPIKE_MS:
+		return
+	var entry := {"t_ms": Time.get_ticks_msec(), "ms": snappedf(ms, 0.1), "scene": scene, "cause": cause}
+	recent_spikes.append(entry)
+	if recent_spikes.size() > MAX_SPIKES:
+		recent_spikes.remove_at(0)
+	if print_freeze and ms >= FREEZE_LOG_MS and DisplayServer.get_name() != "headless":
+		print("[FRAME_SPIKE] scene=%s ms=%.1f cause=%s" % [scene, ms, cause])
+
+
+func _spike_context() -> String:
+	if host == null:
+		return ""
+	var tags: PackedStringArray = []
+	if host.pause_menu != null and host.pause_menu.visible:
+		tags.append("pause")
+	var ce: Variant = host.get(&"combat_encounters")
+	if ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") and bool((ce as Object).call(&"is_player_in_combat", host.local_slot)):
+		tags.append("combat")
+	if bool(host.get(&"_in_dungeon")):
+		tags.append("dungeon")
+	return ",".join(tags) if not tags.is_empty() else "roam"
+
+
 func _process(dt: float) -> void:
+	var now_all := Time.get_ticks_msec()
+	_warmup_frames += 1
+	if _spike_last_ms >= 0 and _warmup_frames > 5:
+		var frame_ms := float(now_all - _spike_last_ms)
+		if frame_ms >= SPIKE_MS and frame_ms <= float(AWAY_MS):
+			var cause := _spike_context()
+			note_spike(frame_ms, "valley", cause)
+			var log_sp := host.session.telemetry if host.session != null else null
+			if log_sp != null and log_sp.enabled:
+				log_sp.record_frame_spike(host.local_slot, _sim_s(), frame_ms, "valley", cause)
+	_spike_last_ms = now_all
 	var on := is_on()
 	var log := host.session.telemetry if host.session != null else null
 	if log == null:
@@ -73,9 +117,8 @@ func _process(dt: float) -> void:
 	if not on:
 		return
 	log.set_enabled(true)
-	var now := Time.get_ticks_msec()
-	var gone := now - _last_ms
-	_last_ms = now
+	var gone := now_all - _last_ms
+	_last_ms = now_all
 	log.record_play_time(host.local_slot, gone, "paused" if get_tree().paused or (host.pause_menu != null and host.pause_menu.visible) else "indoors" if gone > AWAY_MS else "play")
 	_look += dt
 	_coin_t += dt

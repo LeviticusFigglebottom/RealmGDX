@@ -27,7 +27,7 @@ static func park(w: Node) -> int:
 	var st := {
 		"process_mode": w.process_mode,
 		"visible": (w as Node3D).visible if w is Node3D else true,
-		"modes": [], "groups": [], "canvas": [], "envs": [], "cams": [], "listeners": [], "nav": [],
+		"modes": [], "groups": [], "canvas": [], "envs": [], "cams": [], "listeners": [], "nav": [], "audio": [],
 	}
 	var stack: Array[Node] = [w]
 	while not stack.is_empty():
@@ -51,6 +51,8 @@ static func park(w: Node) -> int:
 			(st["listeners"] as Array).append(n)
 		elif n is NavigationRegion3D and (n as NavigationRegion3D).enabled:
 			(st["nav"] as Array).append(n)
+		elif n is AudioStreamPlayer or n is AudioStreamPlayer2D or n is AudioStreamPlayer3D:
+			(st["audio"] as Array).append([n, bool(n.get(&"stream_paused"))])
 	for e: Array in st["groups"]:
 		(e[0] as Node).remove_from_group(e[1])
 	for e: Array in st["modes"]:
@@ -64,6 +66,8 @@ static func park(w: Node) -> int:
 		l.clear_current()
 	for r: NavigationRegion3D in st["nav"]:
 		r.enabled = false
+	for e: Array in st["audio"]:
+		e[0].set(&"stream_paused", true)
 	for e: Array in st["envs"]:
 		(e[1] as Node).remove_child(e[0])
 	if w is Node3D:

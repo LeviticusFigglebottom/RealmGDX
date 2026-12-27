@@ -2843,9 +2843,18 @@ func _on_lock_on_missed(_sl: int) -> void:
 		sound_bank.play_ui(&"ui_refuse", 0x5EED, local_slot)
 
 
+var _inn_spike_frames := 0
+
+
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	_inn_spike_frames += 1
+	if _inn_spike_frames > 5:
+		var dt_ms := delta * 1000.0
+		if dt_ms >= ValleyPlayLog.SPIKE_MS and dt_ms <= float(ValleyPlayLog.AWAY_MS):
+			var cause := "talk" if (panel != null and bool(panel.visible)) else ("combat" if (pc.actor != null and pc.actor.fsm != null and pc.actor.fsm.is_busy()) else "roam")
+			ValleyPlayLog.note_spike(dt_ms, "inn", cause)
 	_unsaved_s += delta
 	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor

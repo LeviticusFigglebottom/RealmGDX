@@ -173,6 +173,13 @@ func tick(dt: float) -> void:
 	_refresh_t -= dt
 	if _refresh_t <= 0.0:
 		_refresh_t = REFRESH_S
+		var p_here: Variant = _player_pos()
+		var home_sid := AwayTown.home_of(host) if host != null else 0
+		var in_home := true
+		if p_here is Vector3:
+			var pv := p_here as Vector3
+			in_home = Vector2(pv.x, pv.z).length() <= 260.0 and (_town_now() == 0 or home_sid == 0 or _town_now() == home_sid)
+		rc.set_slot_in_valley(local_slot(), in_home)
 		_sync(rc)
 	var pp: Variant = _player_pos()
 	if pp != null:
