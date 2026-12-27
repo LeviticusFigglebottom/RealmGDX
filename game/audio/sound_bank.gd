@@ -106,6 +106,8 @@ var _pool_3d_cues: Array[StringName] = []
 ## The mix desk's say (game/audio/world/mix_desk.gd): (pool, cues, cue, bus, at, volume_db, reach) -> the player's index, or
 ## -1: not begun. Without it the first free player, else the oldest.
 var voice_fn := Callable()
+## Playtest 3 item E: centralized speech & ambient chatter arbiter (attached by WorldSound when mounted).
+var voice_conductor: VoiceConductor = null
 var _pool_ui: Array[AudioStreamPlayer] = []
 var _pool_ui_next: int = 0
 var _voice_player: AudioStreamPlayer = null
@@ -866,7 +868,7 @@ func _ensure_players() -> void:
 		_voice_player = AudioStreamPlayer.new()
 		_voice_player.name = "VoicePlayer"
 		_voice_player.bus = BUS_VOICE
-		_voice_player.max_polyphony = 4
+		_voice_player.max_polyphony = 1
 		add_child(_voice_player)
 	if _amb_players.is_empty():
 		for i in 2:
@@ -1150,10 +1152,19 @@ func play_voice(
 		src_tag = String(info["source"])
 
 	_voice_player.bus = _normalize_bus(BUS_VOICE)
-	_voice_player.stream = stream
-	_voice_player.volume_db = clampf(_trimmed(&"voice", volume_db), SILENT_DB, 12.0)
-	if _voice_player.is_inside_tree() and stream != null:
-		_voice_player.play()
+	var play_allowed := true
+	if voice_conductor != null:
+		if is_dialogue:
+			voice_conductor.begin_dialogue_voice(stream.get_length() if stream != null else 1.2)
+		else:
+			play_allowed = voice_conductor.request_ambient(speaker, 1 if _voice_player.playing else 0, false)
+	if play_allowed:
+		if _voice_player.playing:
+			_voice_player.stop()
+		_voice_player.stream = stream
+		_voice_player.volume_db = clampf(_trimmed(&"voice", volume_db), SILENT_DB, 12.0)
+		if _voice_player.is_inside_tree() and stream != null:
+			_voice_player.play()
 
 	var cap_sent := false
 	if text.strip_edges() != "":
