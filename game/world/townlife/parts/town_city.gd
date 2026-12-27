@@ -394,9 +394,13 @@ static func news(lv: Node, sid: int) -> Array:
 
 ## The crier of the town he stands in, while he cries: {agent, town index}, {} else.
 func _crier(lv: Node) -> Dictionary:
+	if _news.is_empty():
+		return {}
 	var crowd := SettlementTalk.crowd_of(lv)
+	if crowd == null:
+		return {}
 	for ti: int in _news.keys():
-		if crowd == null or (_news[ti] as Array).is_empty() or ti >= crowd.towns.size() or not (crowd.towns[ti] as SettlementCrowd.Town).live:
+		if (_news[ti] as Array).is_empty() or ti >= crowd.towns.size() or not (crowd.towns[ti] as SettlementCrowd.Town).live:
 			continue
 		var tw: SettlementCrowd.Town = crowd.towns[ti]
 		for a: SettlementCrowd.Agent in tw.agents:

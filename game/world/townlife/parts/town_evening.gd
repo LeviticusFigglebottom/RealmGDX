@@ -318,7 +318,7 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 # ------------------------------------------------------------------ the inn's own card
 
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
-	var inside_inn := String(biz.get("kind", "")) == "inn" and not room.is_empty() and _room_of == String(biz.get("building_id", ""))
+	var inside_inn := String(biz.get("kind", "")) == "inn" and not room.is_empty() and _room_of == String(biz.get("building_id", ""))  # theme-lint: ok (catalog kind id)
 	if not _evening(lv) or not is_tap(lv, biz) or (not (tl as TownLife).is_open_now(lv, biz) and not inside_inn) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
 		return []
 	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))

@@ -489,10 +489,13 @@ func _build_steps() -> Array:
 		_sync_interior_clock()
 		bubble.people_hold = is_interior()
 		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
-		_build_audio_bridge()
 		_col_split = staged_build
 		if not _col_split:
+			_build_audio_bridge()
 			_start_collision()])
+	st.append(["inn.p.audio_bridge", func() -> void:
+		if _col_split:
+			_build_audio_bridge()])
 	st.append(["inn.p.start_collision", func() -> void:
 		if _col_split:
 			_start_collision()])

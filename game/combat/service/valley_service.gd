@@ -47,6 +47,8 @@ var _acc := 0.0
 var _last_tick := -1
 var _loads_seen := 0
 const META := &"valley_service"        # on the session: this node (war_word_of)
+var _post_ground := 0
+var _post_at := Vector3.INF
 var _watch: Dictionary = {}          # the battle being fought in the line: {seq, falls, far} (not saved: a battle is not)
 
 
@@ -999,11 +1001,19 @@ func _journal(slot: int, title: String, body: String) -> void:
 # ------------------------------------------------------------------ the post
 
 func post_pos() -> Vector3:
+	var w: Variant = host.get(&"world") if host != null else null
+	var ls: Variant = (w as Object).get(&"landscape") if w != null and is_instance_valid(w) else null
+	var lid := (ls as Object).get_instance_id() if ls is Object else 0
+	if lid != 0 and lid == _post_ground and _post_at != Vector3.INF:
+		return _post_at
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
 	var off: Array = ServiceTerms.sub("post").get("offset_from_yard", [17.0, 0.0, 9.5])
 	var p := yard + Vector3(float(off[0]), float(off[1]), float(off[2]))
 	p.y = _ground(p.x, p.z, yard.y)
+	if lid != 0:
+		_post_ground = lid
+		_post_at = p
 	return p
 
 

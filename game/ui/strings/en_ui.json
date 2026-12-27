@@ -10003,6 +10003,12 @@
     "screen.map.matter.opportunity": "There is work to be had there.",
     "screen.map.matter.raid_threat": "Raiders threaten it.",
     "screen.map.matter.raiders_cleared": "The raiders are gone from its roads.",
-    "screen.map.matter.siege": "It lies under siege."
+    "screen.map.matter.siege": "It lies under siege.",
+    "inn.bubble.watch_bursts": "{who} bursts through the Flagon door with steel drawn!",
+    "valley.errand.rusk_ask_slate": "Ask where {garren} can be found about Marta's slate",
+    "valley.errand.rusk_reply_slate": "{garren}? The sergeant keeps his rounds out in the square by the watch post once you step through the Flagon door. Tell him I stayed out of it.",
+    "valley.errand.rusk_note_slate": "Watchman Rusk says {garren} keeps his rounds outside in the town square by the watch post.",
+    "valley.errand.default_title": "Errand",
+    "town.evening.met_prompt": "[@interact] Set out with {who}"
   }
 }

@@ -349,7 +349,9 @@ func _combat(_dt: float) -> void:
 		if t1 > t0 and t1 > a0 and t0 < a1:
 			if not _sweep_targets(maxf(t0, a0 - 0.0001), minf(t1, a1), a1):
 				_pose_at(t1)
-	_seg_prev = _segment()
+		_seg_prev = _segment()
+	elif fsm.state == ActionFSM.State.WINDUP:
+		_seg_prev = _segment()
 
 
 ## RigActor._sweep_substeps against the hurtboxes of `targets`: the blade's arc from clip time ta to tb in steps of at

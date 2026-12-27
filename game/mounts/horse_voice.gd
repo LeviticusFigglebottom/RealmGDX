@@ -87,7 +87,9 @@ func hoof_pos(beat: int, gait: StringName) -> Vector3:
 	var arr: Array = HOOVES.get(gait, [Vector3.ZERO])
 	var local: Vector3 = arr[clampi(beat, 0, arr.size() - 1)]
 	var p := body.global_transform * local
-	if body.terrain != null:
+	if body._step_vf != null:
+		p.y = body._step_vf.surface_at(p.x, p.z)
+	elif body.terrain != null:
 		p.y = body.terrain.ground_y(p.x, p.z)
 	return p
 
@@ -127,7 +129,7 @@ func _note(d: Dictionary) -> void:
 
 
 func _on_footfall(beat: int, gait: StringName) -> void:
-	if body == null or not body.is_inside_tree():
+	if body == null or not body._in_tree:
 		return
 	var p := hoof_pos(beat, gait)
 	var kind := ground_kind(p)
@@ -139,19 +141,25 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 	_play(cue, p, db, HOOF_REACH_M)
 	var puffed := 0
 	var fast := gait == &"canter" or gait == &"gallop"
+	var bf := Vector3.ZERO
+	var has_bf := false
 	if fast and not wet and (beat == 0 or beat == 2) and (kind == &"dirt" or kind == &"stone" or kind == &"turf"):
 		var dust: Variant = _vm.dust_node if _vm != null else (ctx.call(&"dust") if (ctx != null and ctx.has_method(&"dust")) else null)
 		if dust is HoofDust:
-			var strength := clampf(absf(body.speed) / maxf(MountData.gait_speed(&"gallop"), 0.1), 0.4, 1.2)
-			puffed = (dust as HoofDust).puff(p, -body.forward(), kind, strength)
+			bf = Vector3(sin(body.heading), 0.0, cos(body.heading))
+			has_bf = true
+			var strength := clampf(absf(body.speed) / maxf(MountData._speed[4], 0.1), 0.4, 1.2)
+			puffed = (dust as HoofDust).puff(p, -bf, kind, strength)
 			if puffed > 0:
 				dust_puffs += 1
 	_note({"cue": String(cue), "gait": String(gait), "beat": beat, "kind": String(kind), "wet": wet, "dust": puffed,
-		"frame": body.frame(), "phase": snappedf(fposmod(body.stride_phase(), 1.0), 0.001)})
+		"frame": body._frame, "phase": snappedf(fposmod(body._phase, 1.0), 0.001)})
 	if beat == 0 and fast:
 		breaths += 1
 		var bcue: StringName = BREATH_CUES[breaths % 2]
-		_play(bcue, body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" or body.winded else -9.0, HOOF_REACH_M)
+		if not has_bf:
+			bf = Vector3(sin(body.heading), 0.0, cos(body.heading))
+		_play(bcue, body.global_position + bf * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" or body.winded else -9.0, HOOF_REACH_M)
 		_note({"cue": String(bcue), "gait": String(gait), "beat": beat})
 
 

@@ -20,8 +20,24 @@ var last_outcome: Dictionary = {}
 var name_clashes: PackedStringArray = []      # names two parts asked for (must stay empty: test_w_duties_live TD0)
 var handlers: Dictionary = {}      # handler name -> Object with handle(tl, lv, biz, act, ctx) -> Dictionary, card_rows(...)
 var _towns: Array = []             # [{town, businesses}]
+var _town_cx := PackedFloat32Array()
+var _town_cz := PackedFloat32Array()
+var _town_r := PackedFloat32Array()
+var _town_biz_n := PackedInt32Array()
 var _lands_key := ""
+var _bl_sid := 0
+var _bl_vmid := 0
+var _bl_did := 0
 var _towns_key := ""
+var _tk_seed := 0
+var _tk_did := 0
+var _tk_crid := 0
+var _tk_away := -1
+var _handlers_n := -1
+var _tick_keys: Array[String] = []
+var _tick_objs: Array[Object] = []
+var _cand_keys: Array[String] = []
+var _cand_objs: Array[Object] = []
 var _region_rows: Array = []       # the region's own rows of `_towns`, kept while the records they were planned from are the same
 var _region_recs: Array = []       # those records, as they were before TownIdentity wrote on them
 var _region_key := ""
@@ -48,24 +64,93 @@ func add_handler(name: String, h: Object) -> void:
 		if handlers.has(name):      # the later one would silently take the earlier one's rows off every card
 			name_clashes.append(name)
 		handlers[name] = h
+		_handlers_n = -1
+
+
+func _rebuild_handler_caches() -> void:
+	_handlers_n = handlers.size()
+	_tick_keys.clear()
+	_tick_objs.clear()
+	_cand_keys.clear()
+	_cand_objs.clear()
+	for hn: String in handlers.keys():
+		var h: Object = handlers[hn]
+		if h == null:
+			continue
+		if h.has_method(&"tick"):
+			_tick_keys.append(hn)
+			_tick_objs.append(h)
+		if h.has_method(&"part_candidates"):
+			_cand_keys.append(hn)
+			_cand_objs.append(h)
+
+
+func _rebuild_town_bounds() -> void:
+	var n := _towns.size()
+	_town_cx.resize(n)
+	_town_cz.resize(n)
+	_town_r.resize(n)
+	_town_biz_n.resize(n)
+	for i in n:
+		_update_town_bound(i)
+
+
+func _update_town_bound(i: int) -> void:
+	var bs: Array = (_towns[i] as Dictionary)["businesses"]
+	var m := bs.size()
+	_town_biz_n[i] = m
+	if m == 0:
+		_town_cx[i] = 0.0
+		_town_cz[i] = 0.0
+		_town_r[i] = -1.0
+		return
+	var min_x := INF
+	var max_x := -INF
+	var min_z := INF
+	var max_z := -INF
+	for b: Dictionary in bs:
+		var bp: Vector3 = b["pos"]
+		if bp.x < min_x: min_x = bp.x
+		if bp.x > max_x: max_x = bp.x
+		if bp.z < min_z: min_z = bp.z
+		if bp.z > max_z: max_z = bp.z
+	var cx := 0.5 * (min_x + max_x)
+	var cz := 0.5 * (min_z + max_z)
+	var hx := max_x - cx
+	var hz := max_z - cz
+	_town_cx[i] = cx
+	_town_cz[i] = cz
+	_town_r[i] = sqrt(hx * hx + hz * hz)
 
 
 # ------------------------------------------------------------------ the towns in the world
 
 ## [{town, businesses}] for the walked world: Belorgard's, then the region's settlements when it is on.
 func towns(lv: Node) -> Array:
-	var key := _towns_key_of(lv)
+	var s: Object = lv.get(&"session")
+	var seed := _seed(s)
+	var d := SettlementServices.design_of(lv)
+	var did := d.get_instance_id() if d != null else 0
+	var cr: Object = SettlementTalk.crowd_of(lv) if d != null else null
+	var crid := cr.get_instance_id() if cr != null else 0
+	var away := AwayTown.sid_of(lv)
+	if not _towns.is_empty() and seed == _tk_seed and did == _tk_did and crid == _tk_crid and away == _tk_away:
+		return _towns
+	var key := "%d:%d:%d:%d" % [seed, did, crid, away]
+	_tk_seed = seed
+	_tk_did = did
+	_tk_crid = crid
+	_tk_away = away
 	if key == _towns_key and not _towns.is_empty():
 		return _towns
 	_towns = []
 	_towns_key = key
-	var s: Object = lv.get(&"session")
-	var seed := _seed(s)
 	_prides_kept = TownPrides.kept(s)
 	var vt := valley_town(lv)
 	if not vt.is_empty():
 		_towns.append({"town": vt, "businesses": TownModel.plan_town(seed, vt)})
-	_towns.append_array(_region_planned(seed, key.get_slice(":", 0) + ":" + key.get_slice(":", 1) + ":" + key.get_slice(":", 2), region_towns(lv)))
+	_towns.append_array(_region_planned(seed, "%d:%d:%d" % [seed, did, crid], region_towns(lv)))
+	_rebuild_town_bounds()
 	return _towns
 
 
@@ -108,6 +193,7 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 func replan() -> void:
 	_towns = []
 	_towns_key = ""
+	_tk_away = -1
 	_region_rows = []
 	_region_recs = []
 	_region_key = ""
@@ -206,7 +292,12 @@ func business(lv: Node, bid: String) -> Dictionary:
 
 
 func town_of(lv: Node, sid: String) -> Dictionary:
-	for t: Dictionary in towns(lv):
+	var ts := towns(lv)
+	if not ts.is_empty():
+		var t0: Dictionary = (ts[0] as Dictionary)["town"]
+		if String(t0["sid"]) == sid:
+			return t0
+	for t: Dictionary in ts:
 		if String((t["town"] as Dictionary)["sid"]) == sid:
 			return t["town"]
 	return {}
@@ -315,19 +406,57 @@ func banned(st: Dictionary) -> bool:
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
-	var reach := float(TownCatalog.top().get("reach_m", 3.2))
-	for b: Dictionary in businesses(lv):
-		var bp: Vector3 = b["pos"]
-		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach:
-			# A business's door answers before a settlement's own bed or stall at the same door (one card per door).
-			# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
-			# the ground the player stands on.
-			out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, pos.y, bp.z), "reach": reach, "fixed": true, "bias_deg": float(TownCatalog.top().get("door_bias_deg", 15.0))})
-	for hn: String in handlers.keys():       # a part's own things to walk up to (the hustings of an election day)
-		if (handlers[hn] as Object).has_method(&"part_candidates"):
-			for m: Dictionary in (handlers[hn] as Object).call(&"part_candidates", self, lv, pos) as Array:
-				out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(m["pos"].x, pos.y, m["pos"].z), "reach": float(m["reach"]), "fixed": true,
-					"bias_deg": float(m.get("bias_deg", TownCatalog.top().get("door_bias_deg", 15.0)))})
+	var top := TownCatalog.top()
+	var reach := float(top.get("reach_m", 3.2))
+	var reach2 := reach * reach
+	var door_bias := float(top.get("door_bias_deg", 15.0))
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
+	var ts := towns(lv)
+	if _town_biz_n.size() != ts.size():
+		_rebuild_town_bounds()
+	for ti in ts.size():
+		var bs: Array = (ts[ti] as Dictionary)["businesses"]
+		if bs.size() != _town_biz_n[ti]:
+			_update_town_bound(ti)
+		var tr := _town_r[ti]
+		if tr < 0.0:
+			continue
+		var dcx := px - _town_cx[ti]
+		var dcz := pz - _town_cz[ti]
+		var lim := tr + reach
+		if dcx * dcx + dcz * dcz > lim * lim:
+			continue
+		for b: Dictionary in bs:
+			var bp: Vector3 = b["pos"]
+			var dx := bp.x - px
+			var dz := bp.z - pz
+			if dx * dx + dz * dz <= reach2:
+				# A business's door answers before a settlement's own bed or stall at the same door (one card per door).
+				# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
+				# the ground the player stands on.
+				out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, py, bp.z), "reach": reach, "fixed": true, "bias_deg": door_bias})
+	var vis: Object = handlers.get("visitors", null)
+	if vis != null:
+		for b: Dictionary in (vis.call(&"today", self, lv) as Array):
+			var bp: Vector3 = b["pos"]
+			var dx := bp.x - px
+			var dz := bp.z - pz
+			if dx * dx + dz * dz <= reach2:
+				out.append({"id": ID_PREFIX + String(b["bid"]), "pos": Vector3(bp.x, py, bp.z), "reach": reach, "fixed": true, "bias_deg": door_bias})
+	if handlers.size() != _handlers_n:
+		_rebuild_handler_caches()
+	for i in _cand_keys.size():       # a part's own things to walk up to (the hustings of an election day)
+		var hn := _cand_keys[i]
+		var h: Object = handlers.get(hn, null)
+		if h != _cand_objs[i]:
+			_rebuild_handler_caches()
+			break
+		for m: Dictionary in h.call(&"part_candidates", self, lv, pos) as Array:
+			var mp: Vector3 = m["pos"]
+			out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(mp.x, py, mp.z), "reach": float(m["reach"]), "fixed": true,
+				"bias_deg": float(m.get("bias_deg", door_bias))})
 	return out
 
 
@@ -348,18 +477,37 @@ func open_part_page(lv: Node, who: Dictionary, page: String, spec: Dictionary) -
 ## Each part's handler that lives on the frame (bells, a bank's due loans, a business's takings) has `tick(tl, lv, dt)`.
 func on_valley_tick(lv: Node, dt: float) -> void:
 	_bind_lands(lv)
-	for hn: String in handlers.keys():
-		var h: Object = handlers[hn]
-		if h.has_method(&"tick"):
-			h.call(&"tick", self, lv, dt)
+	if handlers.size() != _handlers_n:
+		_rebuild_handler_caches()
+	for i in _tick_keys.size():
+		var h: Object = handlers.get(_tick_keys[i], null)
+		if h != _tick_objs[i]:
+			_rebuild_handler_caches()
+			for hn: String in handlers.keys():
+				var h2: Object = handlers[hn]
+				if h2 != null and h2.has_method(&"tick"):
+					h2.call(&"tick", self, lv, dt)
+			return
+		h.call(&"tick", self, lv, dt)
 
 
 ## The session knows each country place by its land, for the prices told of it from afar (LandWorth), as soon as the country lies.
 func _bind_lands(lv: Node) -> void:
 	var s: Object = lv.get(&"session")
+	if s == null:
+		return
+	var sid := s.get_instance_id()
+	var vm: Variant = s.get(&"valley_map")
+	var vmid := (vm as Object).get_instance_id() if vm is Object and vm != null else 0
 	var d := SettlementServices.design_of(lv)
-	var key := "%d:%d:%d" % [s.get_instance_id(), (s.get(&"valley_map") as Object).get_instance_id() if s.get(&"valley_map") is Object else 0, d.get_instance_id() if d != null else 0] if s != null else ""
-	if s != null and key != _lands_key:
+	var did := d.get_instance_id() if d != null else 0
+	if sid == _bl_sid and vmid == _bl_vmid and did == _bl_did and _lands_key != "":
+		return
+	_bl_sid = sid
+	_bl_vmid = vmid
+	_bl_did = did
+	var key := "%d:%d:%d" % [sid, vmid, did]
+	if key != _lands_key:
 		_lands_key = key
 		LandWorth.bind(s, d)
 
@@ -450,7 +598,7 @@ func present_main(lv: Node, extra: String) -> Dictionary:
 
 ## Inns keep a night porter and let a bed even when curfew bars the outer door (QA AUDIT_11 row 2).
 func _late_bed_ok(lv: Node, b: Dictionary, st: Dictionary) -> bool:
-	return String(b.get("kind", "")) == "inn" and not banned(st) and manner_of(lv, b) != "refuse"
+	return String(b.get("kind", "")) == "inn" and not banned(st) and manner_of(lv, b) != "refuse"  # theme-lint: ok (catalog kind id)
 
 
 func _is_inside_evening(b: Dictionary) -> bool:

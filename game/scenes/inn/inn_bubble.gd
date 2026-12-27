@@ -1171,7 +1171,7 @@ func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 				_bind_actor(rusk)
 			rusk.engage(killer, 60.0)
 			barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
-			caption.emit("%s bursts through the Flagon door with steel drawn!" % store.first_name(rusk_id), "crime")
+			caption.emit(ScreenWords.w("inn.bubble.watch_bursts", {"who": store.first_name(rusk_id)}), "crime")
 
 
 ## A harmful spell that lands on a regular is an attack on them, as a blow is: they turn on the caster (Bold /

@@ -26,6 +26,34 @@ var _held: Dictionary = {}                 # state -> seconds it still holds
 var _rays := 0
 var _weights: Dictionary = {}               # bus -> {cue -> dB}
 var _wall_ray: PhysicsRayQueryParameters3D = null
+var _cfg_cached: Dictionary = {}
+var _silent_below_db := -52.0
+var _same_max := 4
+var _aud_max := 24
+var _open_hz := 5000.0
+var _rays_max := 3
+var _from_sq := 6.25
+var _behind_db := -6.0
+var _behind_hz := 900.0
+var _last_ear := Vector3.INF
+var _last_ear_fresh := false
+
+
+func _sync_cfg_cache() -> void:
+	if is_same(_cfg_cached, cfg) and not cfg.is_empty():
+		return
+	_cfg_cached = cfg
+	var v: Dictionary = cfg.get("voices", {})
+	_silent_below_db = float(v.get("silent_below_db", -52.0))
+	_same_max = int(v.get("same_cue_max", 4))
+	_aud_max = int(v.get("audible_max", 24))
+	var w: Dictionary = cfg.get("walls", {})
+	_open_hz = float(w.get("open_cutoff_hz", 5000.0))
+	_rays_max = int(w.get("rays_a_frame", 3))
+	var fm := float(w.get("from_m", 2.5))
+	_from_sq = fm * fm
+	_behind_db = float(w.get("behind_db", -6.0))
+	_behind_hz = float(w.get("behind_cutoff_hz", 900.0))
 
 
 func setup(p_ws: WorldSound) -> void:
@@ -145,15 +173,23 @@ func weight_db(cue: StringName, bus: StringName) -> float:
 
 ## SoundBank.voice_fn: which player of `pool` the sound may have, -1 for none. `cues` is what each last played.
 func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue: StringName, bus: StringName, at: Vector3, volume_db: float, reach: float) -> int:
-	var v: Dictionary = cfg.get("voices", {})
+	if not is_same(_cfg_cached, cfg):
+		_sync_cfg_cache()
 	var ear := _ear(pool)
+	_last_ear = ear
+	_last_ear_fresh = true
 	var has_ear := ear.is_finite()
-	var mine := heard_db(volume_db, 2.5, ear.distance_to(at), reach) if has_ear else volume_db
-	if mine < float(v.get("silent_below_db", -52.0)):
+	var mine: float
+	if has_ear:
+		var d0 := ear.distance_to(at)
+		mine = -80.0 if (reach > 0.0 and d0 >= reach) else volume_db - 20.0 * log(maxf(d0 * 0.4, 0.35)) * INV_LN10
+	else:
+		mine = volume_db
+	if mine < _silent_below_db:
 		refused += 1
 		return -1
-	var same_max := int(v.get("same_cue_max", 4))
-	var aud_max := int(v.get("audible_max", 24))
+	var same_max := _same_max
+	var aud_max := _aud_max
 	var free := -1
 	var busy := 0
 	var same := 0
@@ -168,7 +204,8 @@ func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue
 				same += 1
 	if same < same_max and free >= 0 and busy < aud_max:
 		return free
-	mine += weight_db(cue, bus)
+	var cue_w := weight_db(cue, bus)
+	mine += cue_w
 	if same >= same_max:
 		var least_same := INF
 		var least_same_i := -1
@@ -178,7 +215,13 @@ func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue
 			var p := pool[i]
 			if not p.playing:
 				continue
-			var h := (heard_db(p.volume_db, p.unit_size, ear.distance_to(p.global_position), p.max_distance) if has_ear else p.volume_db) + weight_db(cue, p.bus)
+			var h: float
+			if has_ear:
+				var dp := ear.distance_to(p.global_position)
+				var pr := p.max_distance
+				h = (-80.0 if (pr > 0.0 and dp >= pr) else p.volume_db - 20.0 * log(maxf(dp / maxf(p.unit_size, 0.01), 0.35)) * INV_LN10) + (cue_w if p.bus == bus else weight_db(cue, p.bus))
+			else:
+				h = p.volume_db + (cue_w if p.bus == bus else weight_db(cue, p.bus))
 			if h < least_same:
 				least_same = h
 				least_same_i = i
@@ -193,7 +236,13 @@ func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue
 		var p := pool[i]
 		if not p.playing:
 			continue
-		var h := (heard_db(p.volume_db, p.unit_size, ear.distance_to(p.global_position), p.max_distance) if has_ear else p.volume_db) + weight_db(cues[i], p.bus)
+		var h: float
+		if has_ear:
+			var dp := ear.distance_to(p.global_position)
+			var pr := p.max_distance
+			h = (-80.0 if (pr > 0.0 and dp >= pr) else p.volume_db - 20.0 * log(maxf(dp / maxf(p.unit_size, 0.01), 0.35)) * INV_LN10) + weight_db(cues[i], p.bus)
+		else:
+			h = p.volume_db + weight_db(cues[i], p.bus)
 		if h < least:
 			least = h
 			least_i = i
@@ -221,15 +270,16 @@ func _ear_node(node: Node) -> Vector3:
 
 ## Called by the SoundBank as a sound begins: how it reaches the ear through what stands between.
 func reach_ear(p: AudioStreamPlayer3D) -> void:
-	var w: Dictionary = cfg.get("walls", {})
-	var open_hz := float(w.get("open_cutoff_hz", 5000.0))
-	if p.attenuation_filter_cutoff_hz != open_hz:
-		p.attenuation_filter_cutoff_hz = open_hz
-	if _rays >= int(w.get("rays_a_frame", 3)):
+	if not is_same(_cfg_cached, cfg):
+		_sync_cfg_cache()
+	if p.attenuation_filter_cutoff_hz != _open_hz:
+		p.attenuation_filter_cutoff_hz = _open_hz
+	if _rays >= _rays_max:
+		_last_ear_fresh = false
 		return
-	var ear := _ear_node(p)
-	var from_m := float(w.get("from_m", 2.5))
-	if not ear.is_finite() or ear.distance_squared_to(p.global_position) < from_m * from_m:
+	var ear := _last_ear if _last_ear_fresh else _ear_node(p)
+	_last_ear_fresh = false
+	if not ear.is_finite() or ear.distance_squared_to(p.global_position) < _from_sq:
 		return
 	_rays += 1
 	var space := p.get_world_3d().direct_space_state
@@ -242,5 +292,5 @@ func reach_ear(p: AudioStreamPlayer3D) -> void:
 	_wall_ray.from = ear
 	_wall_ray.to = to + (ear - to).normalized() * 0.6      # not the thing itself
 	if not space.intersect_ray(_wall_ray).is_empty():
-		p.volume_db += float(w.get("behind_db", -6.0))
-		p.attenuation_filter_cutoff_hz = float(w.get("behind_cutoff_hz", 900.0))
+		p.volume_db += _behind_db
+		p.attenuation_filter_cutoff_hz = _behind_hz

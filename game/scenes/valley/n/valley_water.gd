@@ -448,7 +448,7 @@ func card_choices(slot: int) -> Array:
 	var out: Array = []
 	var purse_hint := String(card.get("purse", "")).format({"have": have})
 	if wade_rescued_today(slot) and not _wade_thanked(slot):
-		out.append({"id": "thank", "text": String(card.get("thank", "Thank him for pulling you out")),
+		out.append({"id": "thank", "text": String(card.get("thank", "")),
 			"hint": String(card.get("thank_hint", "")), "enabled": true})
 	if hires.has(slot):
 		var bid := int((hires[slot] as Dictionary)["boat_id"])

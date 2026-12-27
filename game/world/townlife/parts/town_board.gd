@@ -50,9 +50,18 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 		_boards_of = d.get_instance_id()
 		_boards = boards(d)
 	var reach := float(doc().get("reach_m", 2.6))
-	var at := Vector2(pos.x, pos.z)
-	return _boards.filter(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(at) <= reach) \
-		.map(func(b: Dictionary) -> Dictionary: return {"id": b["sid"], "pos": Vector3(b["pos"].x, pos.y, b["pos"].y), "reach": reach, "bias_deg": 0.0})
+	var r2 := reach * reach
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
+	var out: Array = []
+	for b: Dictionary in _boards:
+		var bp: Vector2 = b["pos"]
+		var dx := bp.x - px
+		var dz := bp.y - pz
+		if dx * dx + dz * dz <= r2:
+			out.append({"id": b["sid"], "pos": Vector3(bp.x, py, bp.y), "reach": reach, "bias_deg": 0.0})
+	return out
 
 
 func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:

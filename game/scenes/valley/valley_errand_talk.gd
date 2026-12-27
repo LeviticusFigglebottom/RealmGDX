@@ -5,6 +5,7 @@ extends RefCounted
 ## in hand. The rules and the state are ValleyErrands' (data/quests/errands.json). Per player slot; no state of its own.
 
 const PREFIX := "errand:"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 
 
 static func _book(talk: Object) -> ValleyErrands:
@@ -189,7 +190,7 @@ static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
 		var menu: Array = (out.get("menu", []) as Array).duplicate(true)
 		if not menu.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == SLATE_HINT_CHOICE):
 			var garren := book.named("{garren_pike}")
-			menu.push_front({"id": SLATE_HINT_CHOICE, "label": "Ask where %s can be found about Marta's slate" % garren})  # l10n: ok
+			menu.push_front({"id": SLATE_HINT_CHOICE, "label": ScreenWords.w("valley.errand.rusk_ask_slate", {"garren": garren})})
 			out["menu"] = menu
 		_inn_said = out
 		return out
@@ -209,12 +210,12 @@ static func inn_answer(inn: Node, npc: int, choice: String) -> Dictionary:
 	var ikey := _inn_npc_key(inn, npc)
 	if choice == SLATE_HINT_CHOICE and ikey == "rusk":
 		var garren := book.named("{garren_pike}")
-		var reply := "%s? The sergeant keeps his rounds out in the square by the watch post once you step through the Flagon door. Tell him I stayed out of it." % garren  # l10n: ok
+		var reply := ScreenWords.w("valley.errand.rusk_reply_slate", {"garren": garren})
 		var ql: PlayerQuestLog = inn.get(&"quest_log") as PlayerQuestLog
 		if ql != null:
 			var entry := ql.accepted_entry(slot, ValleyErrands.quest_id_of("the_slate"))
 			if not entry.is_empty():
-				var note := "Watchman Rusk says %s keeps his rounds outside in the town square by the watch post." % garren  # l10n: ok
+				var note := ScreenWords.w("valley.errand.rusk_note_slate", {"garren": garren})
 				var notes: Array = entry.get("notes", [])
 				if not (note in notes):
 					notes.append(note)
@@ -238,7 +239,7 @@ static func inn_answer(inn: Node, npc: int, choice: String) -> Dictionary:
 			var r := book.row(eid)
 			var hud_v: Variant = inn.get(&"hud")
 			if hud_v != null and is_instance_valid(hud_v) and hud_v.has_method(&"add_caption"):
-				hud_v.call(&"add_caption", "%s — %s" % [String(r.get("title", "Errand")), book.named(String(r.get("objective", "")))], "deed")  # l10n: ok
+				hud_v.call(&"add_caption", "%s — %s" % [String(r.get("title", ScreenWords.w("valley.errand.default_title"))), book.named(String(r.get("objective", "")))], "deed")
 	var out := _inn_said.duplicate(true)
 	out["lines"] = [{"who": npc, "text": _bare(String(got["text"])), "kind": "errand"}]
 	out["menu"] = _rows(book, slot, vkey, out.get("menu", []), String(got["asked"]))

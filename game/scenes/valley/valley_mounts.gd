@@ -79,6 +79,8 @@ var _last_surface := -1
 var _audio_bridge: WorldAudioBridge = null
 var _we_ice: ValleyWeIce = null
 var _we_ice_checked := false
+var _host_cached: Node = null
+var _host_lv: LivingValley = null
 
 ## mount-b: collision for the stable from its own voxels (as polish-r4's grounded props): every voxel standing between
 ## STABLE_SOLID_LO and STABLE_SOLID_HI voxels above its floor, in columns of STABLE_SOLID_COL x STABLE_SOLID_COL
@@ -532,12 +534,15 @@ func _paved(p: Vector3) -> bool:
 ## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
 ## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
 func ground_kind(p: Vector3, on_road := false) -> StringName:
-	var s := int(VoxelPalette.Surface.SOIL)
-	var sess := _session()
+	if _host_cached != host:
+		_host_cached = host
+		_host_lv = host as LivingValley
+	var lv := _host_lv
+	var sess: ValleySession = lv.session if lv != null else _session()
 	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
 	var snow := float(wsim.ground_snow_bps) / 10000.0 if (wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0) else 0.0
-	if host is LivingValley and world != null:
-		var lv := host as LivingValley
+	var s := int(VoxelPalette.Surface.SOIL)
+	if lv != null and world != null:
 		if lv._in_dungeon:
 			s = int(VoxelPalette.Surface.STONE)
 		else:
@@ -549,17 +554,21 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
 				var under: int
-				if terrain != null and terrain._step_clear_vf != null and (world.overworld == null or not world.overworld._has_ice):
+				var vf_fast: VoxelTerrainField = terrain._step_clear_vf if terrain != null else null
+				if vf_fast == null and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0 and world.landscape != null and world.landscape.voxel_field != null and (world.ice == null or world.ice._top.is_empty()) and (world.earth == null or world.earth.ledger.clear_at(p.x, p.z)):
+					if (p.x < -80.5 or p.x > -51.5 or p.z < -29.5 or p.z > -22.5) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
+						vf_fast = world.landscape.voxel_field
+				if vf_fast != null and (world.overworld == null or not world.overworld._has_ice):
 					if ValleyGround._mat_lut.is_empty():
 						ValleyGround._ensure_mat_lut()
-					var m := terrain._step_clear_vf.mat_at(p.x, p.z)
+					var m := vf_fast.mat_at(p.x, p.z)
 					under = int(ValleyGround._mat_lut[m]) if (m >= 0 and m < 32) else int(VoxelPalette.Surface.SOIL)
 				else:
 					under = ValleyGround.surface_at(world, probe)
 				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
 					if snow >= ValleyWeRoads.SNOW_FELT:
 						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
-					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mud01(wsim) >= ValleyWeRoads.MUD_FELT:
+					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.ground_soak_bps > 0 and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mud01(wsim) >= ValleyWeRoads.MUD_FELT:
 						s = int(VoxelPalette.Surface.MUD)
 					else:
 						s = under
@@ -588,7 +597,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 func ground_wet(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
-	var s := _session()
+	var s: ValleySession = _host_lv.session if (_host_lv != null and _host_cached == host) else _session()
 	if s == null:
 		return false
 	var w: WeatherClimateSim = s.weather_sim

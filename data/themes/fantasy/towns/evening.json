@@ -82,7 +82,7 @@
   "dice_lost": "{who} has it with {sum}, and stacks the coppers into a small tower.",
   "dice_all_out": "Everybody threw his one. The table roars, and each takes his own back.",
   "met_title": "{who}, by the door",
-  "met_prompt": "[@interact] Set out with {who}",
+  "met_prompt": "[@interact] Take leave with {who}",
   "met_go": "Shake hands and go",
   "met_said": "{who} walks with you as far as the last house and points with the whole arm. \"{way}. You can't miss it. Well, you can. My cousin did.\" There is a heel of bread in your hand that was not there before.",
   "met_pin": "{place}, as {who} showed it",

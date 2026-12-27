@@ -763,7 +763,7 @@ func stand_y_at(x: float, z: float) -> float:
 		var top: float = ice.top_at(x, z)
 		if top > -INF:
 			return top
-	if earth != null and is_instance_valid(earth) and earth.ledger._has_tops:
+	if earth != null and is_instance_valid(earth) and not earth.ledger.clear_at(x, z):
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey

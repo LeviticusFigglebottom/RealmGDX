@@ -103,25 +103,34 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var th := thread(lv)
 	if th.loads != _loads:
 		_after_load(lv, th)
+	var slot_i := _local(lv)
 	var lw := ValleyLaw.of(lv.get(&"session"))
-	var sits := lw != null and lw.serving(_local(lv))
+	var sits := lw != null and lw.serving(slot_i)
 	if _sat and not sits:                         # the guard has let him out: the Chronicle hears of it now, not in an hour
 		_tick = -1
 	_sat = sits
-	_quiet = _quiet + dt if quiet(lv) else 0.0
 	_look_t -= dt
 	var now := _now(lv)
-	if now != _tick or _look_t <= 0.0:
+	var need_sync := now != _tick or _look_t <= 0.0
+	if now != _tick:
+		_tick = now
+		look(lv)
+	var t := th.slot(slot_i)
+	var stage := String(t.stage)
+	if stage == "offer" or stage == "warn" or stage == "news":
+		_quiet = _quiet + dt if quiet(lv) else 0.0
+	else:
+		_quiet = 0.0
+	if need_sync:
 		_look_t = LOOK_S
-		if now != _tick:
-			_tick = now
-			look(lv)
 		_sync_bodies(lv)
 		_watch_border(lv)
-	for p: WarMessenger.Person in bodies.duplicate():
-		_walk(lv, p, dt)
-	_draw(lv, dt)
-	if th.slot(_local(lv)).stage == "news" and String((th.slot(_local(lv)).news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
+	if not bodies.is_empty():
+		for p: WarMessenger.Person in bodies.duplicate():
+			_walk(lv, p, dt)
+	if not bodies.is_empty() or (_view != null and is_instance_valid(_view)):
+		_draw(lv, dt)
+	if stage == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
 		open(lv, "fate")                          # the watch does not wait to be spoken to
 
 

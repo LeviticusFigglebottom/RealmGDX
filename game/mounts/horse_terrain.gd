@@ -11,6 +11,7 @@ var world: Object = null:
 		_cached_reg = null
 		_cached_vf = null
 		_cached_d_river = PackedFloat32Array()
+		_clear_move_sq = -1.0
 var _valley: ValleyWorld = null      # `world`, when it is the valley: asked by its own type, without looking for each question
 
 # Cached immutable landscape/region references (rebuilt only when _valley.landscape or _valley.region changes).
@@ -45,6 +46,11 @@ var _wb_x0 := -254.0
 var _wb_x1 := 254.0
 var _wb_z0 := -254.0
 var _wb_z1 := 254.0
+var _clear_cx := 0.0
+var _clear_cz := 0.0
+var _clear_move_sq := -1.0
+var _clear_for_r := 0.0
+var _clear_earth_ver := -1
 
 
 func _init(p_world: Object = null) -> void:
@@ -55,6 +61,7 @@ func _sync_valley_cache() -> void:
 	var ls := _valley.landscape
 	if ls != _cached_ls:
 		_cached_ls = ls
+		_clear_move_sq = -1.0
 		if ls != null:
 			_cached_vf = ls.voxel_field
 			_cached_d_river = _cached_vf.d_river if _cached_vf != null else PackedFloat32Array()
@@ -75,6 +82,7 @@ func _sync_valley_cache() -> void:
 	var reg := _valley.region
 	if reg != _cached_reg or (reg != null and reg.design != _cached_reach_design):
 		_cached_reg = reg
+		_clear_move_sq = -1.0
 		if reg != null:
 			if reg._bel_reach_design != reg.design:
 				reg._sync_bel_reach()
@@ -101,20 +109,42 @@ func prepare_step(px := INF, pz := INF, clear_r := 18.0) -> void:
 		_sync_valley_cache()
 	_step_active = true
 	_step_no_ice = _valley.ice == null or _valley.ice._top.is_empty()
-	_step_no_earth = _valley.earth == null or not _valley.earth.ledger._has_tops
+	var el: EarthLedger = _valley.earth.ledger if _valley.earth != null else null
+	var ever := el._top_ver if el != null else 0
+	_step_no_earth = el == null or not el._has_tops
 	_step_no_ditch = not _valley._ditch_active
 	_step_vf = _cached_vf
 	_step_d_river = _cached_d_river
 	_step_bel_ground = _step_no_ice and _step_no_earth and _step_vf != null
 	_step_bel_water = _step_no_ice and _step_no_ditch and not _step_d_river.is_empty()
 	_step_bel_foot = _step_bel_ground and _step_no_ditch
-	_step_clear_vf = null
-	if _step_bel_foot and _step_bel_water and px >= -254.0 + clear_r and px < 254.0 - clear_r and pz >= -254.0 + clear_r and pz < 254.0 - clear_r:
-		if (px < -80.5 - clear_r or px > -51.5 + clear_r or pz < -29.5 - clear_r or pz > -22.5 + clear_r) \
-				and (not _step_decks or px < _sdx0 - clear_r or px >= _sdx1 + clear_r or pz < _sdz0 - clear_r or pz >= _sdz1 + clear_r) \
-				and (not _step_has_reach or px < _srx0 - clear_r or px >= _srx1 + clear_r or pz < _srz0 - clear_r or pz >= _srz1 + clear_r) \
-				and _step_d_river[int(pz + 256.0) * 513 + int(px + 256.0)] > clear_r + 3.5:
-			_step_clear_vf = _step_vf
+	if _step_no_ice and _step_no_ditch and _step_vf != null and not _step_d_river.is_empty():
+		if _clear_move_sq > 0.0 and clear_r <= _clear_for_r and ever == _clear_earth_ver:
+			var cdx := px - _clear_cx
+			var cdz := pz - _clear_cz
+			if cdx * cdx + cdz * cdz <= _clear_move_sq:
+				_step_clear_vf = _step_vf
+				return
+		_step_clear_vf = null
+		if px >= -254.0 + clear_r and px < 254.0 - clear_r and pz >= -254.0 + clear_r and pz < 254.0 - clear_r:
+			var m_edge := minf(minf(px + 254.0, 254.0 - px), minf(pz + 254.0, 254.0 - pz))
+			var m_br := maxf(maxf(-80.5 - px, px - -51.5), maxf(-29.5 - pz, pz - -22.5))
+			var m_dk := maxf(maxf(_sdx0 - px, px - _sdx1), maxf(_sdz0 - pz, pz - _sdz1)) if _step_decks else INF
+			var m_rc := maxf(maxf(_srx0 - px, px - _srx1), maxf(_srz0 - pz, pz - _srz1)) if _step_has_reach else INF
+			var m_rv := _step_d_river[int(pz + 256.0) * 513 + int(px + 256.0)] - 3.5
+			var m_ea := INF if _step_no_earth else el.clearance_from(px, pz, clear_r)
+			var m_all := minf(minf(minf(m_edge, m_br), minf(m_dk, m_rc)), minf(m_rv, m_ea))
+			if m_all > clear_r:
+				_step_clear_vf = _step_vf
+				var slack := m_all - clear_r - 1.0
+				if slack > 0.5:
+					_clear_cx = px
+					_clear_cz = pz
+					_clear_move_sq = slack * slack
+					_clear_for_r = clear_r
+					_clear_earth_ver = ever
+	else:
+		_step_clear_vf = null
 
 
 func finish_step() -> void:
@@ -134,7 +164,7 @@ func ground_y(x: float, z: float) -> float:
 				return _step_vf.surface_at(x, z)
 		return _valley.stand_y_at(x, z)
 	if _valley != null and is_instance_valid(_valley):
-		if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0 and (_valley.ice == null or _valley.ice._top.is_empty()) and (_valley.earth == null or not _valley.earth.ledger._has_tops):
+		if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0 and (_valley.ice == null or _valley.ice._top.is_empty()) and (_valley.earth == null or _valley.earth.ledger.clear_at(x, z)):
 			var ls := _valley.landscape
 			if ls != null and ls.voxel_field != null and (x < -80.5 or x > -51.5 or z < -29.5 or z > -22.5) and (not ls._has_decks or x < ls._decks_x0 or x >= ls._decks_x1 or z < ls._decks_z0 or z >= ls._decks_z1):
 				return ls.voxel_field.surface_at(x, z)
@@ -191,7 +221,7 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 			var w := _valley.query_water_y(Vector3(x, g, z))
 			return maxf(g, w - swim_draft_m) if is_finite(w) else g
 	elif _valley != null and is_instance_valid(_valley):
-		if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0 and not _valley._ditch_active and (_valley.ice == null or _valley.ice._top.is_empty()) and (_valley.earth == null or not _valley.earth.ledger._has_tops):
+		if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0 and not _valley._ditch_active and (_valley.ice == null or _valley.ice._top.is_empty()) and (_valley.earth == null or _valley.earth.ledger.clear_at(x, z)):
 			var ls := _valley.landscape
 			if ls != null and ls.voxel_field != null:
 				var vf := ls.voxel_field

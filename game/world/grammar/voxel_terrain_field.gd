@@ -470,7 +470,11 @@ func road_edge_at(x: float, z: float) -> float:
 	var tx := fx - float(ix)
 	var tz := fz - float(iz)
 	var r := iz * dg + ix
-	return lerpf(lerpf(d_road[r], d_road[r + 1], tx), lerpf(d_road[r + dg], d_road[r + dg + 1], tx), tz)
+	var r0 := d_road[r]
+	var r1 := d_road[r + dg]
+	var lo := r0 + (d_road[r + 1] - r0) * tx
+	var hi := r1 + (d_road[r + dg + 1] - r1) * tx
+	return lo + (hi - lo) * tz
 
 
 func river_edge_at(x: float, z: float) -> float:
@@ -666,8 +670,7 @@ func surface_at(x: float, z: float) -> float:
 	var ci := floori(u)
 	var cj := floori(w)
 	if ci >= 0 and cj >= 0 and ci < N and cj < N:
-		var is_bent := (bent[cj * N + ci] != 0) if _has_bent else cell_bends_gd(ci, cj)
-		if is_bent:
+		if bent[cj * N + ci] != 0 if _has_bent else cell_bends_gd(ci, cj):
 			var sx := u * INV_BL
 			var sz := w * INV_BL
 			var a := floori(sx)
@@ -676,11 +679,10 @@ func surface_at(x: float, z: float) -> float:
 			var fz := sz - float(b)
 			var k := (b + 2) * BN + a + 2
 			var b0 := bends[k]
-			var lo := b0 if fx == 0.0 else lerpf(b0, bends[k + 1], fx)
-			if fz == 0.0:
-				return lo * CELL
 			var b2 := bends[k + BN]
-			return lerpf(lo, b2 if fx == 0.0 else lerpf(b2, bends[k + BN + 1], fx), fz) * CELL
+			var lo := b0 + (bends[k + 1] - b0) * fx
+			var hi := b2 + (bends[k + BN + 1] - b2) * fx
+			return (lo + (hi - lo) * fz) * CELL
 		return float((tiles_h[(cj >> 8) * TILES + (ci >> 8)] as PackedInt32Array)[(cj & 255) * TILE + (ci & 255)]) * CELL
 	return float(cell_h(ci, cj)) * CELL
 

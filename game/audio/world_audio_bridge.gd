@@ -886,7 +886,7 @@ func _shove_sound(by: RigActor, pos: Vector3, slot: int) -> void:
 ## than a footfall. Recorded as category &"mount" with the cue.
 func on_mount_sound(cue: StringName, pos: Vector3, slot: int = -1, vol_db: float = 0.0, max_distance: float = 24.0,
 		pitch: float = 1.0, jitter: float = 0.04) -> Dictionary:
-	var bank := _ensure_sound_bank()
+	var bank := sound_bank if (sound_bank != null and not sound_bank._entries.is_empty()) else _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
 	var p := _next_mount_pitch(cue, eff_slot, pitch, jitter)
 	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance)

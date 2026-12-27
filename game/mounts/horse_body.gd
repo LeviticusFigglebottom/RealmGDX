@@ -154,6 +154,8 @@ var _frame := ""
 var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
+var _hip_h_rider: RigActor = null
+var _hip_h_rig: Object = null
 var _friend: Node3D = null
 var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
 var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
@@ -206,6 +208,15 @@ var _last_slide := -1.0
 var _k_slide := 0.0
 var _k_y := 0.0
 var _k_pitch := 0.0
+var _last_ny_vf: VoxelTerrainField = null
+var _last_ny_x := INF
+var _last_ny_z := INF
+var _last_ny_g := 0.0
+var _last_road_vf: VoxelTerrainField = null
+var _last_road_x := INF
+var _last_road_z := INF
+var _last_road_d := 0.0
+var _last_road_on := false
 
 
 func _init() -> void:
@@ -468,16 +479,22 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		_k_y = 1.0 - exp(-16.0 * dt)
 		_k_pitch = 1.0 - exp(-10.0 * dt)
 	var v_abs := absf(speed)
-	var max_turn_base := MountData._turn[0]
-	var prev_s := 0.0
-	for ti in 5:
-		var ts := MountData._speed[ti]
-		var tt := MountData._turn[ti]
-		if v_abs <= ts:
-			max_turn_base = tt if ts <= prev_s + 0.0001 else lerpf(max_turn_base, tt, (v_abs - prev_s) / (ts - prev_s))
-			break
-		prev_s = ts
-		max_turn_base = tt
+	var max_turn_base: float
+	if v_abs >= MountData._speed[4]:
+		max_turn_base = MountData._turn[4]
+	elif v_abs <= 0.0001:
+		max_turn_base = MountData._turn[0]
+	else:
+		max_turn_base = MountData._turn[0]
+		var prev_s := 0.0
+		for ti in 5:
+			var ts := MountData._speed[ti]
+			var tt := MountData._turn[ti]
+			if v_abs <= ts:
+				max_turn_base = tt if ts <= prev_s + 0.0001 else lerpf(max_turn_base, tt, (v_abs - prev_s) / (ts - prev_s))
+				break
+			prev_s = ts
+			max_turn_base = tt
 	var max_turn := max_turn_base * gear_turn * breed_turn
 	var pos := global_position
 	_here_at = Vector2.INF
@@ -495,16 +512,20 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if _ray == null:
 		_ray = PhysicsRayQueryParameters3D.new()
 		_ray.collision_mask = 1
+		_ray.hit_back_faces = false
 	var ex_n := exclude.size()
 	if ex_n != _ray_spares.size() or (ex_n > 0 and _ray_spares != exclude):
 		_ray_spares = exclude.duplicate()
 		_ray.exclude = _ray_spares
-	if dir.length_squared() > 0.01:
-		dir = dir.normalized()
+	var d_len_sq := dir.x * dir.x + dir.z * dir.z
+	if d_len_sq > 0.01:
+		if absf(d_len_sq - 1.0) > 1e-4:
+			var inv_d := 1.0 / sqrt(d_len_sq)
+			dir = Vector3(dir.x * inv_d, 0.0, dir.z * inv_d)
 		_bank_t = maxf(0.0, _bank_t - dt)
-		if ridden and (_bank_t > 0.0 or water_depth > MountData.deep_m) and (ahead or dir.dot(fwd) > -0.7):
+		if ridden and (_bank_t > 0.0 or water_depth > MountData.deep_m) and (ahead or dir.x * sh + dir.z * ch > -0.7):
 			dir = _around(dir, dt)           # coming out of the river she finds herself the place where the bank lets her up
-		var along := dir.dot(fwd)
+		var along := dir.x * sh + dir.z * ch
 		# Back, or the view turned round and forward pressed? The direction is the same; for forward she comes about (she
 		# crept backwards at 0.8 m/s for as long as it was held).
 		if ridden and along < -0.7 and not ahead:
@@ -525,11 +546,11 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 						dir = _fan(dir, dt)
 			if ridden and comes == null:
 				_look_n += 1
-				_turns = dir.dot(fwd) < TURNS_COS
-				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or dir.dot(_looked) < LOOKED_COS:
+				_turns = along < TURNS_COS
+				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or (dir.x * _looked.x + dir.z * _looked.z) < LOOKED_COS:
 					_looked = dir
 					dir = _past(pos, dir)
-			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
+			var err := atan2(dir.x * ch - dir.z * sh, dir.x * sh + dir.z * ch)
 			var gi := 2 # trot
 			if collect:
 				gi = 1 # walk
@@ -578,10 +599,29 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	# The ground and water where she is.
 	if _step_vf != null:
 		_here_at = Vector2(pos.x, pos.z)
-		_here_g = _step_vf.surface_at(pos.x, pos.z)
+		if _step_vf == _last_ny_vf and pos.x == _last_ny_x and pos.z == _last_ny_z:
+			_here_g = _last_ny_g
+		else:
+			_here_g = _step_vf.surface_at(pos.x, pos.z)
 		_here_w = -INF
 		water_depth = 0.0
-		on_road = _step_vf.road_edge_at(pos.x, pos.z) <= 0.0
+		var r_hit := false
+		if _step_vf == _last_road_vf:
+			var r_mar := absf(_last_road_d) - 1.0
+			if r_mar > 0.0:
+				var rdx := pos.x - _last_road_x
+				var rdz := pos.z - _last_road_z
+				if rdx * rdx + rdz * rdz < r_mar * r_mar:
+					on_road = _last_road_on
+					r_hit = true
+		if not r_hit:
+			var rd_val := _step_vf.road_edge_at(pos.x, pos.z)
+			_last_road_vf = _step_vf
+			_last_road_x = pos.x
+			_last_road_z = pos.z
+			_last_road_d = rd_val
+			_last_road_on = rd_val <= 0.0
+			on_road = _last_road_on
 	else:
 		_ask_here(pos)
 		var gy := _here_g
@@ -633,24 +673,39 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	sh = sin(heading)
 	ch = cos(heading)
 	fwd = Vector3(sh, 0.0, ch)
-	travel = travel.lerp(fwd, _k_slide)
-	travel.y = 0.0
-	travel = travel.normalized() if travel.length_squared() > 1e-6 else fwd
-	var np := pos + travel * speed * dt
+	var tx := travel.x + (sh - travel.x) * _k_slide
+	var tz := travel.z + (ch - travel.z) * _k_slide
+	var t_sq := tx * tx + tz * tz
+	if t_sq > 1e-6:
+		var inv_t := 1.0 / sqrt(t_sq)
+		tx *= inv_t
+		tz *= inv_t
+		travel = Vector3(tx, 0.0, tz)
+	else:
+		tx = sh
+		tz = ch
+		travel = fwd
+	var step_d := speed * dt
+	var np := Vector3(pos.x + tx * step_d, pos.y, pos.z + tz * step_d)
 	if water_depth > MountData.wade_m:
 		np = _carried(np, dt)
 	var ny: float
 	if _step_vf != null:
 		ny = _step_vf.surface_at(np.x, np.z)
+		_last_ny_vf = _step_vf
+		_last_ny_x = np.x
+		_last_ny_z = np.z
+		_last_ny_g = ny
 	else:
 		if not terrain.inside(np.x, np.z):
 			np = pos
 			speed = 0.0
 		ny = terrain.foot_y(np.x, np.z, MountData.swim_draft_m)
+		_last_ny_vf = null
 	var y := pos.y
 	# With the slope she is on, then eased onto what is left of the way: eased alone she ran into a hill to her hocks at speed.
 	if hill:
-		y += tan(clampf(_pitch, -0.7, 0.7)) * speed * travel.dot(fwd) * dt
+		y += tan(clampf(_pitch, -0.7, 0.7)) * step_d * (tx * sh + tz * ch)
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, _k_y)
 	var new_pos := Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
@@ -795,7 +850,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		var w_reach := BODY_HALF + 0.6
 		if _clear_ray_ok and up_f == 0.0 and w_reach <= _clear_ray_reach and absf(d.x - _clear_ray_dx) < 1e-4 and absf(d.z - _clear_ray_dz) < 1e-4:
 			var wy_here := _step_vf.surface_at(p.x + d.x * w_reach, p.z + d.z * w_reach) + WALL_RAY_Y
-			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.02:
+			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.10:
 				return &""
 		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
 	if not terrain.inside(bx, bz):
@@ -897,6 +952,7 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 		if _ray == null:
 			_ray = PhysicsRayQueryParameters3D.new()
 			_ray.collision_mask = 1
+			_ray.hit_back_faces = false
 		if not (exclude.is_empty() and _ray_spares.is_empty()) and _ray_spares != exclude:
 			_ray_spares = exclude.duplicate()
 			_ray.exclude = _ray_spares
@@ -1258,7 +1314,10 @@ func _beats(was: float, now: float) -> void:
 		return
 	var pat: Array = BEATS_BY_IDX[_gait_i]
 	var b0 := floori(was)
-	for cyc in range(b0, floori(now) + 1):
+	var b1 := floori(now)
+	if b0 == b1 and (was - float(b0)) >= float(pat[pat.size() - 1]):
+		return
+	for cyc in range(b0, b1 + 1):
 		var fcyc := float(cyc)
 		for i in pat.size():
 			var at := fcyc + float(pat[i])
@@ -1366,12 +1425,15 @@ func _place_rider() -> void:
 		return
 	# Where the rider's hips rest above his feet, from the rig's rest pose (not the posed hips: the rise of the
 	# posting trot, the forward seat and the climb into the saddle are the animator's, and must not be undone).
-	var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
-	if hips is Node3D and rider.rig.rest.has(&"hips"):
-		var par := (hips as Node3D).get_parent() as Node3D
-		var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
-		if h > 0.1 and h < 1.2:
-			_hip_h = h
+	if rider != _hip_h_rider or rider.rig != _hip_h_rig:
+		var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
+		if hips is Node3D and rider.rig.rest.has(&"hips"):
+			var par := (hips as Node3D).get_parent() as Node3D
+			var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
+			if h > 0.1 and h < 1.2:
+				_hip_h = h
+				_hip_h_rider = rider
+				_hip_h_rig = rider.rig
 	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait
 	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
 	rider.velocity = velocity()
