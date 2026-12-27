@@ -295,6 +295,11 @@ func caption_speaker_names_enabled(slot: int) -> bool:
 # Manifest Loading & Lookup (sounds.json + data/audio/sound_requests.json)
 # ==============================================================================
 
+static var _manifest_bundle_cache: Dictionary = {}   # "sounds|req|root|ver" -> compiled read-only bundle
+static var _add_manifest_json_cache: Dictionary = {} # path -> parsed sounds Array
+static var _sfx_dir_cache: Dictionary = {}           # sfx_dir -> PackedStringArray
+
+
 func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel_path: String = DEFAULT_REQUESTS_REL) -> Dictionary:
 	_entries.clear()
 	_existing_order.clear()
@@ -304,6 +309,26 @@ func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel
 	_stream_cache.clear()
 	_disk_cache.clear()
 	_disk_fast.clear()
+
+	_hook_shared_exit()
+	var bkey := "%s|%s|%s|%d" % [sounds_json_path, requests_rel_path, DataRoot.dir(), DataRoot.shared_version]
+	var cached_b: Variant = _manifest_bundle_cache.get(bkey, null)
+	if cached_b is Dictionary:
+		var cb := cached_b as Dictionary
+		_entries = (cb["entries"] as Dictionary).duplicate(false)
+		_existing_order.assign(cb["existing_order"])
+		_request_order.assign(cb["request_order"])
+		var src_v: Dictionary = cb["variants"]
+		for bk: Variant in src_v:
+			var arr_v: Array[StringName] = []
+			arr_v.assign(src_v[bk])
+			_variants[bk] = arr_v
+		var src_c: Dictionary = cb["covers"]
+		for ck: Variant in src_c:
+			var arr_c: Array[StringName] = []
+			arr_c.assign(src_c[ck])
+			_cover_index[ck] = arr_c
+		return (cb["res"] as Dictionary).duplicate(false)
 
 	# 1. Existing studio manifest: game/audio/sounds.json
 	var existing_ok := false
@@ -335,7 +360,7 @@ func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel
 		var carr: Array = _cover_index[ck]
 		carr.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 
-	return {
+	var res := {
 		"ok": existing_ok and requests_ok,
 		"existing_loaded": existing_ok,
 		"requests_loaded": requests_ok,
@@ -345,18 +370,40 @@ func load_manifests(sounds_json_path: String = DEFAULT_SOUNDS_JSON, requests_rel
 		"base_cues": _variants.size(),
 		"cover_tags": _cover_index.size(),
 	}
+	if existing_ok and requests_ok:
+		var snap_v := {}
+		for bk2: Variant in _variants:
+			snap_v[bk2] = (_variants[bk2] as Array).duplicate()
+		var snap_c := {}
+		for ck2: Variant in _cover_index:
+			snap_c[ck2] = (_cover_index[ck2] as Array).duplicate()
+		_manifest_bundle_cache[bkey] = {
+			"entries": _entries.duplicate(false),
+			"existing_order": _existing_order.duplicate(),
+			"request_order": _request_order.duplicate(),
+			"variants": snap_v,
+			"covers": snap_c,
+			"res": res.duplicate(false),
+		}
+	return res
 
 
 ## Takes in a manifest that lies beside sounds.json (place_sounds.json, people_sounds.json ...): same schema, its kinds,
 ## variants and covers are known from then on. The pinned catalogue of sounds.json is not touched. Before warm().
 func add_manifest(path: String) -> int:
-	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if not (doc is Dictionary and (doc as Dictionary).get("sounds") is Array):
-		return 0
+	var items: Variant = _add_manifest_json_cache.get(path, null)
+	if not (items is Array):
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		if not (doc is Dictionary and (doc as Dictionary).get("sounds") is Array):
+			return 0
+		items = (doc as Dictionary)["sounds"] as Array
+		_hook_shared_exit()
+		_add_manifest_json_cache[path] = items
 	var before := _entries.size()
-	for item: Variant in ((doc as Dictionary)["sounds"] as Array):
+	var fname := path.get_file()
+	for item: Variant in (items as Array):
 		if item is Dictionary:
-			_register_entry(item as Dictionary, path.get_file())
+			_register_entry(item as Dictionary, fname)
 	for bk: Variant in _variants:
 		(_variants[bk] as Array).sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return _entries.size() - before
@@ -583,12 +630,37 @@ func clear_cache() -> void:
 
 
 var warm_unlisted := true                 # (test_audio_bank's plant)
+static var _shared_disk: Dictionary = {}  # path -> AudioStream (default asset_base_dir only, cleared on tree_exiting)
+static var _shared_lock := Mutex.new()
+static var _shared_exit_hooked := false
+
+
+static func clear_shared_cache() -> void:
+	_shared_lock.lock()
+	_shared_disk.clear()
+	_shared_lock.unlock()
+	_manifest_bundle_cache.clear()
+	_add_manifest_json_cache.clear()
+	_sfx_dir_cache.clear()
+
+
+static func _hook_shared_exit() -> void:
+	if _shared_exit_hooked:
+		return
+	var ml := Engine.get_main_loop()
+	if ml is SceneTree:
+		var rt := (ml as SceneTree).root
+		if rt != null and not rt.tree_exiting.is_connected(clear_shared_cache):
+			rt.tree_exiting.connect(clear_shared_cache)
+			_shared_exit_hooked = true
+
 
 ## Reads every effect and loop of the manifest, and every effect without a row, on a worker (9 MB in all), so that no sound is read from the disk in the
 ## frame that first needs it: the first blow of a journey stood still for it.
 func warm(only := "") -> void:                    # `only`: the cues of one manifest ("deed_sounds.json")
 	if _warm_task >= 0:
 		return
+	_hook_shared_exit()
 	var want: Array[String] = []
 	for n: StringName in _entries:
 		var kind := String((_entries[n] as Dictionary).get("kind", ""))
@@ -599,15 +671,25 @@ func warm(only := "") -> void:                    # `only`: the cues of one mani
 			_warm_out[String(n)] = {"kind": kind}
 	# The effects that lie in the folder and have no row (a hundred: every animal's voice): each held the frame that first needed it 30 to 50 ms.
 	if warm_unlisted:
-		for f: String in ResourceLoader.list_directory(asset_base_dir.path_join("sfx")):
+		var sfx_dir := asset_base_dir.path_join("sfx")
+		var listing: PackedStringArray
+		if sfx_dir.begins_with("res://") and _sfx_dir_cache.has(sfx_dir):
+			listing = _sfx_dir_cache[sfx_dir]
+		else:
+			listing = ResourceLoader.list_directory(sfx_dir)
+			if sfx_dir.begins_with("res://"):
+				_sfx_dir_cache[sfx_dir] = listing
+		for f: String in listing:
 			var n2 := f.get_basename()
 			if "." + f.get_extension() in ASSET_EXTS and not _warm_out.has(n2) and not _stream_cache.has("disk:%s" % n2):
 				want.append(n2)
 				_warm_out[n2] = {"kind": _infer_kind(n2)}
+	# Load directly via AudioStreamMP3/Ogg/WAV on the worker thread (prefer_raw=true) rather than ResourceLoader.load(),
+	# avoiding Godot 4.8 worker-thread ResourceLoader LoadToken ObjectDB leaks and ResourceCache lock contention.
 	_warm_task = WorkerThreadPool.add_task(func() -> void:
 		for n: String in want:
 			var row: Dictionary = _warm_out[n]
-			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop"), false, "SoundBank.warm")
+			row["got"] = _try_load_disk_asset(n, String(row["kind"]), String(row["kind"]) == "loop", true), false, "SoundBank.warm")
 
 
 ## A layer that reads its own files on a worker (WorldSound's) hands them over: play_3d then never reads them itself.
@@ -759,7 +841,7 @@ func resolve_stream_info(cue: StringName, seed: int = 0, slot: int = 0, seq: int
 	}
 
 
-func _try_load_disk_asset(name_str: String, kind: String, is_loop: bool) -> Dictionary:
+func _try_load_disk_asset(name_str: String, kind: String, is_loop: bool, prefer_raw := false) -> Dictionary:
 	if name_str == "":
 		return {"stream": null, "path": ""}
 	var folders: Array[String] = []
@@ -770,22 +852,41 @@ func _try_load_disk_asset(name_str: String, kind: String, is_loop: bool) -> Dict
 			folders.append(f)
 
 	var roots: Array[String] = []
-	if override_asset_dir.strip_edges() != "":
+	var has_override := override_asset_dir.strip_edges() != ""
+	if has_override:
 		roots.append(override_asset_dir.strip_edges())
 	if asset_base_dir.strip_edges() != "" and not (asset_base_dir.strip_edges() in roots):
 		roots.append(asset_base_dir.strip_edges())
 
+	var use_shared := not has_override and not DataPacks.is_active()
 	for root_dir: String in roots:
 		for folder: String in folders:
 			for ext: String in ASSET_EXTS:
 				var path := root_dir.path_join(folder).path_join(name_str + ext)
-				var s := _load_audio_file(path, is_loop)
+				if use_shared:
+					var sk := "%s|%d" % [path, 1 if is_loop else 0]
+					_shared_lock.lock()
+					var hit: Variant = _shared_disk.get(sk, null)
+					_shared_lock.unlock()
+					if hit is AudioStream and is_instance_valid(hit):
+						return {"stream": hit, "path": path}
+				var s := _load_audio_file(path, is_loop, prefer_raw)
 				if is_instance_valid(s):
+					if use_shared:
+						var sk2 := "%s|%d" % [path, 1 if is_loop else 0]
+						_shared_lock.lock()
+						_shared_disk[sk2] = s
+						_shared_lock.unlock()
 					return {"stream": s, "path": path}
 	return {"stream": null, "path": ""}
 
 
-func _load_audio_file(path: String, is_loop: bool) -> AudioStream:
+func _load_audio_file(path: String, is_loop: bool, prefer_raw := false) -> AudioStream:
+	if prefer_raw and FileAccess.file_exists(path):
+		var raw_s := _load_raw_audio(path, is_loop)
+		if is_instance_valid(raw_s):
+			return raw_s
+
 	# 1. Imported project resource (e.g. res://audio/sfx/*.mp3 with .import)
 	if path.begins_with("res://") and ResourceLoader.exists(path):
 		var res: Resource = ResourceLoader.load(path)
@@ -797,6 +898,10 @@ func _load_audio_file(path: String, is_loop: bool) -> AudioStream:
 	# 2. Raw on-disk file (e.g. freshly dropped ElevenLabs .ogg/.wav/.mp3 without editor reimport)
 	if not FileAccess.file_exists(path):
 		return null
+	return _load_raw_audio(path, is_loop)
+
+
+func _load_raw_audio(path: String, is_loop: bool) -> AudioStream:
 	var low := path.to_lower()
 	if low.ends_with(".wav"):
 		var wav := _load_raw_wav(path)
@@ -1056,13 +1161,13 @@ func play_3d(
 ) -> Dictionary:
 	if _pool_3d.is_empty():
 		_ensure_players()
-	var sseq := _next_slot_seq(slot)
+	var sseq: int = int(_slot_seq.get(slot, 0)) + 1
+	_slot_seq[slot] = sseq
 	var resolved_name: StringName = cue if _entries.has(cue) else resolve_cue_name(cue, seed, slot, sseq)
 	var stream: AudioStream
 	var src_str: String
 	var path_str: String
 	var kind_str: String
-	var info: Dictionary
 	var cached_f: Variant = _disk_fast.get(resolved_name)
 	if cached_f is Array:
 		var cf := cached_f as Array
@@ -1071,14 +1176,14 @@ func play_3d(
 		path_str = cf[2]
 		kind_str = cf[3]
 	else:
-		info = resolve_stream_info(cue, seed, slot, sseq)
+		var info := resolve_stream_info(cue, seed, slot, sseq)
 		resolved_name = info["resolved_name"]
 		stream = info["stream"]
 		src_str = info["source"]
 		path_str = info["path"]
 		kind_str = info["kind"]
-	var safe_bus := _normalize_bus(bus)
-	if _should_throttle_cue(cue):
+	var safe_bus := bus if (_buses_ready and (bus == BUS_SFX or bus == BUS_MUSIC or bus == BUS_VOICE or bus == BUS_AMBIENCE or bus == BUS_MASTER)) else _normalize_bus(bus)
+	if cue_cooldown_sec > 0.0 and (not _is_headless or enforce_cue_cooldown_in_headless) and _should_throttle_cue(cue):
 		return {
 			"ok": stream != null,
 			"mode": &"3d",
@@ -1105,10 +1210,10 @@ func play_3d(
 			"pos": pos, "slot": slot, "slot_seq": sseq, "player_index": -1, "playing": false, "refused": true, "caption_emitted": said, "stream": stream}
 	_pool_3d_cues[p_idx] = cue
 	var p := _pool_3d[p_idx]
-	if p.playing:
-		p.stop()
 	var target_stream := _once({"source": src_str, "path": path_str, "kind": kind_str}, stream) if (kind_str == "loop" or kind_str == "amb" or kind_str == "music") else stream
 	if p.stream != target_stream:
+		if p.playing:
+			p.stop()
 		p.stream = target_stream
 	if p.bus != safe_bus:
 		p.bus = safe_bus

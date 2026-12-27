@@ -639,6 +639,7 @@ func teardown() -> void:
 	for tw: Town in towns:
 		_sleep(tw)
 	towns.clear()
+	_all.clear()
 	if _own_rigs and _rigs != null:
 		_rigs.close()
 	_rigs = null
@@ -1445,6 +1446,7 @@ func _sleep(tw: Town) -> void:
 		a.rig = null
 		a.anim = null
 		a.look = null
+		a.town = null
 	tw.agents.clear()
 	for b: Variant in tw.boards.values():
 		if is_instance_valid(b):
