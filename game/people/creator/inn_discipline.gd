@@ -62,27 +62,27 @@ static func mount(player_actor: RigActor, slot_id: int) -> InnDiscipline:
 
 func equip(creator: Dictionary) -> void:
 	_loadout = SceneGear.loadout(SceneGear.for_slot(slot))
+	sync_from_loadout(_loadout, null)
+
+
+## Syncs this discipline driver with an externally managed WeaponLoadoutController (e.g. InnEvening Q / 1-4 swap).
+func sync_from_loadout(lo: WeaponLoadoutController, pc: PlayerController = null) -> void:
+	if lo == null or actor == null or not is_instance_valid(actor):
+		return
+	_loadout = lo
 	var st := _loadout.get_active_loadout()
 	var mv := _loadout.get_active_moveset()
 	archetype = String(st.get("archetype", ""))
 	tier = String(st.get("material_tier", "iron"))
 	shield = String(st.get("shield_kind", ""))
-	var fam := SceneGear.family_of(_loadout)
-	actor.family = fam
-	if actor.fsm != null:
-		actor.fsm.family = fam if fam != &"" else &"blade"
-	if actor.anim != null:
-		actor.anim.family = fam
-		actor.anim.bow_draw_weight = 0.0
-	actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-	if actor.weapon != null and is_instance_valid(actor.weapon):
-		actor.weapon.queue_free()
-	_wpn = _loadout.build_active_weapon_node()
-	var sh := _loadout.build_active_shield_node()
-	if actor.rig != null:
-		actor.rig.hold(&"weapon_r", _wpn)
-		actor.rig.hold(&"weapon_l", sh)
-	actor.weapon = _wpn
+	_wpn = SceneGear.arm(actor, pc, _loadout)
+	if pc != null and pc.vm != null and is_instance_valid(pc.vm):
+		vm_weapon = pc.vm.weapon
+		_vm_bound = true
+	else:
+		_vm_bound = false
+	_draw = 0.0
+	_set_draw(0.0)
 
 
 ## True while the discipline's weapon is the one in hand (Q to the inn's blade or axe ends it).

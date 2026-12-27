@@ -189,6 +189,7 @@ var _glow: Material
 var _auto_swing := false      # simple style: this swing was an attack_press {dir: auto}
 var _chain := 0
 var _last_attack_clock := -10.0
+var _paid_swing := -1         # swing_id whose base light stamina cost was paid
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
 ## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
@@ -241,6 +242,7 @@ var work_at := Vector3.INF    # what his hands work on, in the world (the iron o
 var led: LedWalk = null        # he goes somewhere by himself (lead_to)
 var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
+var _air_grace_t := 0.0       # A8: suppresses false falling T-pose over tiny bench/stair micro-hops when vy ~ 0
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -281,6 +283,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	add_child(rig)
 	rig.build(rig_desc, mat, glow)
 	fsm = ActionFSM.new(s)
+	fsm.can_start_attack = _can_chain_attack
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
 	anim.fit(rig)
@@ -319,6 +322,8 @@ func set_family(f: StringName) -> void:
 	if f != &"":
 		weapon = WeaponKit.make(f, _mat, _glow)
 		rig.hold(&"weapon_r", weapon)
+	if rig != null:
+		rig.sling(&"heavy_2h" if f == &"heavy" else &"")
 	_seg_prev = []
 
 
@@ -450,6 +455,23 @@ func command(op: StringName, args := {}) -> void:
 	execute(GameCommand.make(actor_id, op, args))
 
 
+func _can_start_swing(d: StringName, _is_heavy := false) -> bool:
+	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
+		return false
+	if not fsm.tuning.is_empty():
+		var cost := fsm.tuned_stamina(false)
+		return vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5)))
+	return vitals.stamina > 0.0
+
+
+func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
+	if not _can_start_swing(d, is_heavy):
+		anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+		noise.emit(&"winded", global_position)
+		return false
+	return true
+
+
 func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
@@ -468,16 +490,22 @@ func _press_attack(d: StringName) -> void:
 		d = chain[_chain % chain.size()] if not chain.is_empty() else &"right"
 		_chain += 1
 	var cost := CombatRules.attack_stamina(family, d, false, stance)
+	var starts_now := fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or (fsm.state == ActionFSM.State.RECOVER and fsm._chain_open())
 	if not fsm.tuning.is_empty():
 		# A profiles.json table is in use: its stamina, behind the 50% gate (spec 4.4 item 2).
 		cost = fsm.tuned_stamina(false)
-		if fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] and not vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
+		if starts_now and not vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
 			anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)      # the "winded" shake
 			noise.emit(&"winded", global_position)
 			return
+	elif starts_now and vitals.stamina <= 0.0:
+		anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+		noise.emit(&"winded", global_position)
+		return
 	if fsm.begin_attack(d, true):
 		throwing = fsm.swing_id if throws else -1
 		fsm.patient = throws
+		_paid_swing = fsm.swing_id
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
@@ -574,6 +602,13 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	if fsm.is_attack() and _paid_swing != fsm.swing_id:
+		_paid_swing = fsm.swing_id
+		if not (fsm.planted_free_chain and fsm._popped_queued):
+			var sk_l := float(skill_mods.get("stamina_mult", 1.0))
+			var base_cost := fsm.tuned_stamina(false) if not fsm.tuning.is_empty() else CombatRules.attack_stamina(family, fsm.dir, false, stance)
+			vitals.spend(base_cost * sk_l)
+		_last_attack_clock = _clock
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
 		var sk_m := float(skill_mods.get("stamina_mult", 1.0))
@@ -1669,7 +1704,13 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null or held_still or climbing() or is_swimming
+	var grounded_now := is_on_floor() or carrier != null or held_still or climbing() or is_swimming
+	if grounded_now:
+		_air_grace_t = 0.0
+	else:
+		_air_grace_t += dt
+	var truly_air := (not grounded_now) and (velocity.y > 1.2 or velocity.y < -1.8 or (_air_grace_t > 0.24 and absf(velocity.y) > 0.35))
+	anim.on_floor = not truly_air
 	_line_fade = maxf(0.0, _line_fade - dt / LINE_FADE_S)
 	anim.line_w = on_line.held() if on_line != null else smoothstep(0.0, 1.0, _line_fade)
 	if on_line != null:
@@ -2767,7 +2808,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
-	if target == null or target == self or target.is_down():
+	if target == null or target == self or target.dead or (target.is_down() and (target.is_player() or fsm.state == ActionFSM.State.SHOVE or family in [&"", &"unarmed", &"blunt"])):
 		return false
 	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
 	if seen.has(target):
@@ -2863,6 +2904,22 @@ func caught_on() -> Dictionary:
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
+		if dead or is_player():
+			return &"dead"
+		# B1: an edged/piercing/heat/charge blow against a downed non-player NPC finishes them (coup de grâce).
+		var dtype_d := String(info.get("dtype", "cut"))
+		var fam_d: StringName = info.get("family", &"")
+		if info.get("kind", &"swing") != &"shove" and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
+			var att_d: RigActor = info.get("attacker")
+			var ag_d := att_d.actor_id if att_d != null else 0
+			var push_d: Vector3 = info.get("push", Vector3.ZERO)
+			die(push_d)
+			var share_d := _damage_share(ag_d)
+			deeds.emit(CombatDeeds.KILL, ag_d, [actor_id], global_position, {witnesses = _witnesses([ag_d]), instruments = share_d,
+				attribution = &"DamageShare" if not share_d.is_empty() else &"Direct",
+				payload = [0, CombatDeeds.FLAG_DISHONOUR], magnitude = maxf(float(info.get("damage", 20.0)), 20.0)})
+			hit_taken.emit(info)
+			return &"killed"
 		return &"dead"
 	if fsm.invulnerable():
 		_guard_broken_row = 0
@@ -3122,6 +3179,8 @@ func die(push := Vector3.ZERO) -> void:
 	fsm.die()
 	if downed_t < 0.0:
 		_topple(push)
+	for hb in _hurt_areas():
+		hb.monitorable = false
 	downed_t = -1.0
 	died.emit()
 
@@ -3138,8 +3197,9 @@ func _topple(push: Vector3) -> void:
 	else:
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
-	for hb in _hurt_areas():
-		hb.monitorable = false
+	if dead or is_player():
+		for hb in _hurt_areas():
+			hb.monitorable = false
 
 
 ## Back on the feet after being downed (the host / sim decides when: rescued, woke up, recovered).

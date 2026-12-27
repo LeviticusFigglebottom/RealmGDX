@@ -2137,6 +2137,49 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 	var wf := _wild_foes()
 	if wf != null:
 		rows = rows + wf.get_lock_on_candidates(p_slot)
+	# A3: include nearby living townsfolk/guards as non-hostile lock-on candidates (LockOnTargeter always prioritizes hostiles first,
+	# and ValleyKeyGate ignores hostile=false/aggro=false so peaceful townsfolk never suppress world interaction prompts).
+	if player_actor != null and is_instance_valid(player_actor):
+		var hero_pos := player_actor.global_position
+		if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null and is_instance_valid(ai_director.residents):
+			for ag: ValleyResidents.Agent in ai_director.residents.agents:
+				if ag == null or ag.phase not in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+					continue
+				if hero_pos.distance_to(ag.pos) > LockOnTargeter.BREAK_RANGE_M:
+					continue
+				rows.append({
+					"id": "resident:%d" % ag.eid,
+					"name": ag.speaker,
+					"point": ag.pos + Vector3(0.0, 1.05 if ag.seat_id != "" else 1.35, 0.0),
+					"feet": ag.pos,
+					"height": 1.2 if ag.seat_id != "" else 1.7,
+					"radius": RigActor.RADIUS,
+					"valid": true,
+					"hostile": false,
+					"aggro": false,
+				})
+		var crowd := SettlementTalk.crowd_of(self)
+		if crowd != null:
+			for tw: SettlementCrowd.Town in crowd.towns:
+				if not tw.live:
+					continue
+				for ca: SettlementCrowd.Agent in tw.agents:
+					if ca == null or not ca.drawn or ca.rig == null or not is_instance_valid(ca.rig):
+						continue
+					var cpos := ca.rig.global_position
+					if hero_pos.distance_to(cpos) > LockOnTargeter.BREAK_RANGE_M:
+						continue
+					rows.append({
+						"id": "crowd:%d" % ca.eid,
+						"name": ca.name,
+						"point": cpos + Vector3(0.0, 1.35, 0.0),
+						"feet": cpos,
+						"height": 1.7,
+						"radius": RigActor.RADIUS,
+						"valid": true,
+						"hostile": false,
+						"aggro": false,
+					})
 	return rows
 
 
@@ -2212,9 +2255,24 @@ func _on_foe_stirring(id: String, at: Vector3) -> void:
 			return
 
 
+var _modal_blocked_input := false
+var _lock_miss_ms := -10000
+
+
+func _on_valley_lock_on_missed(_sl: int) -> void:
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _lock_miss_ms < 600:
+		return
+	_lock_miss_ms = now_ms
+	if hud_orchestrator != null and is_instance_valid(hud_orchestrator):
+		hud_orchestrator.play_ui_foley(&"ui_refuse")
+
+
 func _bind_lock_on_and_aim_hud() -> void:
 	if player_ctrl != null and player_ctrl.lock != null:
 		player_ctrl.lock.add_provider(Callable(self, &"_lock_on_candidates"))
+		if not player_ctrl.lock_on_missed.is_connected(_on_valley_lock_on_missed):
+			player_ctrl.lock_on_missed.connect(_on_valley_lock_on_missed)
 	if aim_hud == null or not is_instance_valid(aim_hud):
 		aim_hud = AimHudAdapter.new(local_slot)
 		add_child(aim_hud)
@@ -2233,6 +2291,20 @@ func _process(dt: float) -> void:
 		return
 	_unsaved_s += dt
 	_play_s += dt
+	# A9 watchdog: if any modal had disabled input and all modals are now closed, guarantee input/cursor/focus recovery.
+	var modal_now := _is_any_modal_open()
+	if modal_now:
+		if not _modal_blocked_input:
+			_modal_blocked_input = true
+			sync_modal_input_state(false)
+	elif _modal_blocked_input:
+		_modal_blocked_input = false
+		if player_ctrl != null and not player_ctrl.input_enabled:
+			push_warning("LivingValley: recovered player_ctrl.input_enabled after all modals closed (A9 watchdog)")
+		var vp_w := get_viewport()
+		if vp_w != null and vp_w.gui_get_focus_owner() != null:
+			vp_w.gui_release_focus()
+		sync_modal_input_state(true)
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()

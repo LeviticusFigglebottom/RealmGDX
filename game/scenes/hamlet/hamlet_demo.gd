@@ -677,6 +677,7 @@ func load_history(p_ignite_year: int) -> bool:
 
 	player_ctrl = PlayerController.new()
 	player_ctrl.cameras = DisplayServer.get_name() != "headless"
+	player_ctrl.host_owns_weapon_swap = true          # A4: no phantom legacy demo Q axe
 	add_child(player_ctrl)
 	player_ctrl.attach(player_actor, null, local_slot, {
 		"prefs_store": prefs_store,

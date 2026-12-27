@@ -216,6 +216,9 @@ var _respawns_seen := 0
 var talk_npc := 0                                # who the open conversation is with (presentation)
 var dialogue_cam: Camera3D                       # the two-shot camera while a conversation is open
 var _view_before_talk := &""              # palette id -> 1 if collision-solid (does not sway)
+var player_gear: PlayerGear = null               # canonical per-slot equipment authority (A4: no phantom Q axe)
+var weapon_loadout: WeaponLoadoutController = null
+var _lock_miss_ms := -10000                      # rate limit subtle feedback when lock-on finds no target
 
 
 func _ready() -> void:
@@ -608,6 +611,7 @@ func prepare_for_teardown() -> void:
 		sound_bank.set_ambience(&"", 0.0)
 		sound_bank.set_music(&"", 0.0)
 		sound_bank.unbridge_all_material_audio()
+	_free_gore_pool()
 	if world_hud != null and is_instance_valid(world_hud):
 		world_hud.close_screens()
 		world_hud.set_dev_console_open(false)
@@ -1745,6 +1749,10 @@ func _blp_join_control() -> void:
 		"prefs_store": prefs.store,
 		"input_binder": input_binder,
 	})
+	pc.host_owns_weapon_swap = true
+	if pc.lock != null:
+		pc.lock.add_provider(Callable(self, &"_lock_on_candidates"))
+	pc.lock_on_missed.connect(_on_lock_on_missed)
 	bubble.players[local_slot].source = pc.source     # one CommandSource (one client_seq) per slot
 	pc.cam.make_current()
 	if prefs.camera == "third_person":
@@ -1895,6 +1903,7 @@ func _blp_binds() -> void:
 
 func _blp_finish() -> void:
 	var p: Dictionary = _blp_p
+	_sync_inn_gear_and_loadout()
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
@@ -2051,6 +2060,7 @@ func _mwh_data(p: Dictionary) -> void:
 			"clock": {"clock_kind": "standard", "days_remaining": 1, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.35},
 			"surfaces": {"title": ScreenWords.w("inn.evening.one_evening_at_the_sunken"), "objective": hook_txt},
 		}, cur_tick)
+	ValleyErrandTalk.sync_inn_quest_log(self)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
@@ -2295,12 +2305,14 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 
 func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = false
+	MouseCaptureOwner.hold(self, &"station", false)
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	if not talking and not pause_open and not world_modal and not is_inn_tales_gear_open():
-		if pc != null:
-			pc.input_enabled = not (bubble != null and bool(bubble.resting))
 		if caption_strip != null:
 			caption_strip.set_suppressed(false)
 		if hud != null:
@@ -2312,8 +2324,8 @@ func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		MouseCaptureOwner.hold(self, &"station", false)
 	_help_before_activity_modal = false
+	sync_modal_input_state()
 
 
 func _build_patron_tales_gear(visuals := true) -> void:
@@ -2405,12 +2417,14 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 
 func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = false
+	MouseCaptureOwner.hold(self, &"tales_gear", false)
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	if not talking and not pause_open and not world_modal and not is_inn_activity_open():
-		if pc != null:
-			pc.input_enabled = not (bubble != null and bool(bubble.resting))
 		if caption_strip != null:
 			caption_strip.set_suppressed(false)
 		if hud != null:
@@ -2422,8 +2436,8 @@ func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		MouseCaptureOwner.hold(self, &"tales_gear", false)
 	_help_before_tales_modal = false
+	sync_modal_input_state()
 
 
 func _enforce_activity_modal_hud_suppression() -> void:
@@ -2705,6 +2719,130 @@ func save_before_leaving() -> Dictionary:
 	return quicksave()
 
 
+func _is_world_hud_modal_open() -> bool:
+	return world_hud != null and (
+		world_hud.is_screens_open()
+		or world_hud.is_dev_console_open()
+		or world_hud.is_photo_mode_open()
+		or world_hud.is_codex_open()
+		or world_hud.is_notice_board_open()
+		or world_hud.is_atlas_open()
+		or world_hud.is_interaction_card_open()
+	)
+
+
+## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
+func sync_modal_input_state() -> void:
+	if pc == null:
+		return
+	var talking: bool = panel != null and bool(panel.visible)
+	var pause_open: bool = menu != null and bool(menu.visible)
+	var world_modal := _is_world_hud_modal_open()
+	var activity_open := is_inn_activity_open()
+	var tales_open := is_inn_tales_gear_open()
+	var resting_now := bubble != null and bool(bubble.resting)
+	var any_modal := talking or pause_open or world_modal or activity_open or tales_open or resting_now
+	pc.input_enabled = not any_modal
+	MouseCaptureOwner.hold(self, &"dialogue", talking)
+	MouseCaptureOwner.hold(self, &"station", activity_open)
+	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
+	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
+	if not any_modal and is_inside_tree():
+		var vp := get_viewport()
+		if vp != null and vp.gui_get_focus_owner() != null:
+			vp.gui_release_focus()
+
+
+## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
+func _sync_inn_gear_and_loadout() -> void:
+	if pc == null or pc.actor == null or not is_instance_valid(pc.actor):
+		return
+	player_gear = SceneGear.for_slot(local_slot, item_ledger)
+	weapon_loadout = SceneGear.loadout(player_gear)
+	_apply_inn_loadout()
+
+
+func _apply_inn_loadout() -> void:
+	if pc == null or pc.actor == null or not is_instance_valid(pc.actor) or weapon_loadout == null:
+		return
+	var disc := pc.actor.get_node_or_null(^"InnDiscipline") as InnDiscipline
+	if disc != null:
+		disc.sync_from_loadout(weapon_loadout, pc)
+	else:
+		SceneGear.arm(pc.actor, pc, weapon_loadout)
+	if hud != null and is_instance_valid(hud):
+		hud._sync_weapons(pc.actor)
+
+
+## Cycles only among weapons the player actually carries in PlayerGear (never conjures a phantom axe).
+func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
+	if pc == null or pc.actor == null or pc.actor.fsm.is_busy():
+		return {}
+	if player_gear == null or weapon_loadout == null:
+		_sync_inn_gear_and_loadout()
+	if player_gear == null or weapon_loadout == null:
+		return {}
+	if player_gear.cycle(delta) != 0:
+		player_gear.sync_loadout(weapon_loadout)
+		_apply_inn_loadout()
+	return weapon_loadout.get_active_loadout()
+
+
+func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	if pc == null or pc.actor == null or pc.actor.fsm.is_busy():
+		return {}
+	if player_gear == null or weapon_loadout == null:
+		_sync_inn_gear_and_loadout()
+	if player_gear == null or weapon_loadout == null:
+		return {}
+	var c := QuickBar.cell(player_gear, slot_num)
+	if c.is_empty():
+		return weapon_loadout.get_active_loadout()
+	var iid := int(c.get("item_id", 0))
+	if iid > 0 and bool(player_gear.equip(iid, "main_hand").get("ok", false)):
+		player_gear.sync_loadout(weapon_loadout)
+		_apply_inn_loadout()
+	return weapon_loadout.get_active_loadout()
+
+
+## Lock-on candidates inside the Sunken Flagon (A3): live present non-down patrons & watch; hostiles prioritized by LockOnTargeter.
+func _lock_on_candidates(_p_slot: int = 0) -> Array:
+	var rows: Array = []
+	if bubble == null or pc == null or pc.actor == null:
+		return rows
+	for id: int in bubble.npcs:
+		var n: RigActor = bubble.npcs[id]
+		if n == null or not is_instance_valid(n) or not n.is_present() or n.is_down():
+			continue
+		var n_mode: Variant = n.get(&"mode")
+		var n_foe: Variant = n.get(&"foe")
+		var hostile: bool = (n_mode is StringName and (n_mode as StringName) == &"fight") \
+			or (n_foe is RigActor and is_instance_valid(n_foe) and n_foe == pc.actor)
+		rows.append({
+			"id": "inn_npc:%d" % id,
+			"name": bubble.store.first_name(id) if bubble.store != null else n.name,
+			"point": n.global_position + Vector3(0.0, 1.05 if n.sitting != &"" else 1.35, 0.0),
+			"feet": n.global_position,
+			"height": 1.2 if n.sitting != &"" else 1.7,
+			"radius": RigActor.RADIUS,
+			"valid": true,
+			"hostile": hostile,
+			"aggro": hostile,
+			"hp": n.vitals.hp if n.vitals != null else 100.0,
+			"max_hp": n.vitals.max_hp if n.vitals != null else 100.0,
+		})
+	return rows
+
+
+func _on_lock_on_missed(_sl: int) -> void:
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _lock_miss_ms < 600:
+		return
+	_lock_miss_ms = now_ms
+	if sound_bank != null:
+		sound_bank.play_ui(&"ui_refuse", 0x5EED, local_slot)
+
+
 func _process(delta: float) -> void:
 	if pc == null:
 		return
@@ -2713,11 +2851,10 @@ func _process(delta: float) -> void:
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
-	pc.input_enabled = not talking and not pause_open and not world_modal and not activity_open and not tales_open and not bubble.resting
-	MouseCaptureOwner.hold(self, &"dialogue", talking or activity_open or tales_open)
+	sync_modal_input_state()
 	_dialogue_camera(talking)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
@@ -2757,8 +2894,13 @@ const TALK_PANEL_TOP := 0.57                     # the panel's top edge down the
 const TALK_TURN_RAD_S := 4.5
 const SEATED_TURN := deg_to_rad(85.0)            # how far a seated speaker's face comes round (neck and waist)
 
+const SHOT_RECOMPOSE_M := 0.75                   # D4: distance hysteresis so idle sway never re-cuts the dialogue lens
+
 var _shot := {}                                  # TalkLens.compose's answer for the open conversation
 var _shot_key := ""
+var _shot_actor_id := 0
+var _shot_npc_pos := Vector3.INF
+var _shot_player_pos := Vector3.INF
 var _turned: RigActor = null                     # whose rig is turned for the talk
 var _put_down: StringName = &""                  # what their hands were at: the cup, the spoon, the pipe
 
@@ -2768,6 +2910,9 @@ func _dialogue_camera(talking: bool) -> void:
 	_turn_speakers(n)
 	if n == null:
 		_shot_key = ""
+		_shot_actor_id = 0
+		_shot_npc_pos = Vector3.INF
+		_shot_player_pos = Vector3.INF
 		_shot = {}
 		if dialogue_cam != null and dialogue_cam.current:
 			(dialogue_cam as TalkLens).leave(pc.cam)
@@ -2782,11 +2927,16 @@ func _dialogue_camera(talking: bool) -> void:
 		_view_before_talk = pc.view
 		pc.set_view(&"tp")                         # the player's own body is in the world, not a pair of hands
 		(dialogue_cam as TalkLens).enter(pc.cam, pc.actor)
-	var key := "%d %s %s" % [n.actor_id, n.global_position.snapped(Vector3.ONE * 0.4), pc.actor.global_position.snapped(Vector3.ONE * 0.4)]
-	if key != _shot_key:
-		_shot_key = key
+	var speaker_changed := _shot.is_empty() or _shot_actor_id != n.actor_id
+	var moved_far := speaker_changed or n.global_position.distance_to(_shot_npc_pos) > SHOT_RECOMPOSE_M or pc.actor.global_position.distance_to(_shot_player_pos) > SHOT_RECOMPOSE_M
+	if moved_far:
+		_shot_actor_id = n.actor_id
+		_shot_npc_pos = n.global_position
+		_shot_player_pos = pc.actor.global_position
+		_shot_key = "%d %s %s" % [n.actor_id, n.global_position.snapped(Vector3.ONE * 0.4), pc.actor.global_position.snapped(Vector3.ONE * 0.4)]
 		_shot = compose_shot(pc.actor, n)
-		(dialogue_cam as TalkLens).cut()
+		if speaker_changed:
+			(dialogue_cam as TalkLens).cut()
 	(dialogue_cam as TalkLens).frame(_shot.at, face_point(n), float(_shot.face_yaw), _panel_top(), head_top(n))
 
 
@@ -3199,6 +3349,7 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
 		jp.seed_from(cfg["journey_purse"] as Dictionary, item_ledger, bubble.store, jp.person, local_slot)
+	_sync_inn_gear_and_loadout()
 	OrientationInteriorCard.reset(self)
 	var a: RigActor = pc.actor if pc != null else null
 	if a != null and is_instance_valid(a):
@@ -3447,6 +3598,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif String(it.get("kind", "")) == "strongbox":
 			send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"swap_weapon"):
+		action_cycle_weapon_slot(1)
+		get_viewport().set_input_as_handled()
+	elif QuickBar.cell_of_event(event) != 0:
+		action_select_weapon_slot(QuickBar.cell_of_event(event))
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
 		get_viewport().set_input_as_handled()
@@ -3516,42 +3673,100 @@ func _actor_noise(kind: StringName, at: Vector3) -> void:
 
 ## content.gore (off / low / full): blood on a landed hit. Presentation only; nothing persists past a few seconds
 ## at low (STYLE_RULES), drops stay on the floor for a while at full.
+## F2 perf: shared BoxMesh/StandardMaterial3D + ring pools of CPUParticles3D and floor drops eliminate per-hit
+## allocations and shader-compile hit-freeze spikes while preserving identical visual look (A2 left to Claude).
+const GORE_PARTICLE_POOL_SIZE := 6
+const GORE_DROP_POOL_SIZE := 24
+var _gore_mat_full: StandardMaterial3D = null
+var _gore_mat_low: StandardMaterial3D = null
+var _gore_cube_full: BoxMesh = null
+var _gore_cube_low: BoxMesh = null
+var _gore_drop_mesh: BoxMesh = null
+var _gore_particles: Array[CPUParticles3D] = []
+var _gore_particle_idx := 0
+var _gore_drops: Array[MeshInstance3D] = []
+var _gore_drop_idx := 0
+
+
+func _ensure_gore_pool() -> void:
+	if _gore_mat_full != null:
+		return
+	_gore_mat_full = StandardMaterial3D.new()
+	_gore_mat_full.albedo_color = Color("#6e0f0c")
+	_gore_mat_full.roughness = 0.4
+	_gore_mat_low = StandardMaterial3D.new()
+	_gore_mat_low.albedo_color = Color("#4a1612")
+	_gore_mat_low.roughness = 0.4
+	_gore_cube_full = BoxMesh.new()
+	_gore_cube_full.size = Vector3.ONE * S * 0.8
+	_gore_cube_full.material = _gore_mat_full
+	_gore_cube_low = BoxMesh.new()
+	_gore_cube_low.size = Vector3.ONE * S * 0.8
+	_gore_cube_low.material = _gore_mat_low
+	_gore_drop_mesh = BoxMesh.new()
+	_gore_drop_mesh.size = Vector3(0.18, 0.01, 0.14)
+	_gore_drop_mesh.material = _gore_mat_full
+	for i in GORE_PARTICLE_POOL_SIZE:
+		var p := CPUParticles3D.new()
+		p.name = "GorePool_%d" % i
+		p.one_shot = true
+		p.emitting = false
+		p.explosiveness = 0.95
+		p.spread = 50.0
+		p.initial_velocity_min = 0.8
+		p.gravity = Vector3(0, -9.0, 0)
+		p.mesh = _gore_cube_full
+		p.top_level = true
+		p.visible = false
+		add_child(p)
+		_gore_particles.append(p)
+	for i in GORE_DROP_POOL_SIZE:
+		var drop := MeshInstance3D.new()
+		drop.name = "GoreDrop_%d" % i
+		drop.mesh = _gore_drop_mesh
+		drop.visible = false
+		add_child(drop)
+		_gore_drops.append(drop)
+
+
+func _free_gore_pool() -> void:
+	for p: CPUParticles3D in _gore_particles:
+		if is_instance_valid(p):
+			p.queue_free()
+	_gore_particles.clear()
+	for d: MeshInstance3D in _gore_drops:
+		if is_instance_valid(d):
+			d.queue_free()
+	_gore_drops.clear()
+	_gore_mat_full = null
+	_gore_mat_low = null
+	_gore_cube_full = null
+	_gore_cube_low = null
+	_gore_drop_mesh = null
+
+
 func _gore(a: RigActor, info: Dictionary) -> void:
 	if headless_mode() or prefs == null or prefs.gore == "off" or a.last_hit != info or float(info.get("damage", 0.0)) <= 0.0:
 		return
+	_ensure_gore_pool()
 	var full: bool = prefs.gore == "full"
 	var at: Vector3 = info.get("point", a.global_position + Vector3(0, 1.1, 0))
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.emitting = true
+	var p: CPUParticles3D = _gore_particles[_gore_particle_idx % _gore_particles.size()]
+	_gore_particle_idx += 1
 	p.amount = 28 if full else 8
 	p.lifetime = 0.9 if full else 0.45
-	p.explosiveness = 0.95
 	p.direction = (info.get("dir", Vector3.UP) as Vector3) + Vector3.UP * 0.6
-	p.spread = 50.0
-	p.initial_velocity_min = 0.8
 	p.initial_velocity_max = 2.6 if full else 1.4
-	p.gravity = Vector3(0, -9.0, 0)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE * S * 0.8
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#6e0f0c") if full else Color("#4a1612")
-	m.roughness = 0.4
-	cube.material = m
-	p.mesh = cube
-	p.top_level = true
-	add_child(p)
+	p.mesh = _gore_cube_full if full else _gore_cube_low
 	p.global_position = at
-	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+	p.visible = true
+	p.restart()
+	p.emitting = true
 	if full:
-		var drop := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.18, 0.01, 0.14)
-		pm.material = m
-		drop.mesh = pm
-		add_child(drop)
+		var drop: MeshInstance3D = _gore_drops[_gore_drop_idx % _gore_drops.size()]
+		_gore_drop_idx += 1
 		drop.global_position = Vector3(at.x, a.global_position.y + 0.02, at.z)
-		get_tree().create_timer(30.0).timeout.connect(drop.queue_free)
+		drop.visible = true
 
 
 func headless_mode() -> bool:

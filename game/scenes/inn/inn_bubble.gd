@@ -1036,7 +1036,9 @@ func _deed(d: Dictionary, source: String) -> void:
 	elif pl is Vector3:
 		pos = pl
 	var victim: int = targets[0] if not targets.is_empty() else 0
-	var wit: Array = witnesses_of(agent, victim, pos) if agent != 0 else []
+	var kname: StringName = E.DEED_KINDS[kind] if kind >= 0 and kind < E.DEED_KINDS.size() else &"None"
+	var loud_crime := kname in LOUD_CRIMES
+	var wit: Array = witnesses_of(agent, victim, pos, loud_crime) if agent != 0 else []
 	var mag := clampf(float(d.get("magnitude", 1.0)), 0.05, 2.0)
 	if source == "matter" and kind == MatterDeeds.Kind.WOUND:
 		mag = clampf(mag / 20.0, 0.1, 1.5)
@@ -1048,6 +1050,7 @@ func _deed(d: Dictionary, source: String) -> void:
 	if kind == E.deed_kind(&"Theft"):
 		rec.payload = [int(payload[0]), 0]
 	store.submit_deed(rec)
+	store.advance_ticks(0)           # apply deed immediately to store (B1: alive/outlaw/warrant state live this tick)
 	var said := rec.duplicate()
 	said.kind = E.DEED_KINDS[kind] if kind >= 0 and kind < E.DEED_KINDS.size() else &"None"
 	barks.on_deed(said)              # BarkDirector reads token kinds
@@ -1059,12 +1062,24 @@ func _deed(d: Dictionary, source: String) -> void:
 	deed_log.append(logged)
 	if arrival_director != null and int(logged.slot) >= 0:
 		arrival_director.observe_deed(int(logged.slot), logged)
+	if kname == &"Kill" and agent != 0 and store.is_player(agent):
+		_on_inn_murder(agent, victim, pos, wit)
 	deed_recorded.emit(logged)
 
 
+const LOUD_CRIMES: Array[StringName] = [&"Kill", &"Assault", &"Wound", &"Arson"]
+const INN_LOUD_HEAR_MULT := 4.5          # 4.0 m * 4.5 = 18.0 m: covers the entire lit taproom for loud violence
+
+
 ## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
-func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
-	return Witness.witnesses(store, agent, victim, act_pos, observers(), _los)
+## Loud violent crimes (Kill / Assault / Wound / Arson) carry across the taproom so seated patrons cannot sit
+## oblivious 5 m from a murder; stealth / pickpocketing keeps normal 4 m hearing.
+func witnesses_of(agent: int, victim: int, act_pos: Vector3, loud := false) -> Array:
+	var obs := observers()
+	if loud:
+		for o: Dictionary in obs:
+			o["hear"] = INN_LOUD_HEAR_MULT
+	return Witness.witnesses(store, agent, victim, act_pos, obs, _los)
 
 
 ## The room's eyes, as CrimeWitness reads them (also the awareness eye's: InnHud).
@@ -1094,15 +1109,69 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 	var a: RigActor = info.get("attacker")
 	if a == null:
 		return
-	# Friends and the watch join in when a player starts a fight in the inn.
+	# Friends and the watch join in when a player starts a fight in the inn; timid nearby patrons stand and flee
+	# instead of sitting calmly drinking beside a brawl (B1).
 	if store.is_player(a.actor_id):
 		for id: int in npcs:
 			var n = npcs[id]
 			if n == npc or not n.is_present() or n.is_down():
 				continue
-			if (n.guard or store.opinion(id, npc.actor_id) >= 40) and n.global_position.distance_to(npc.global_position) < 12.0 and n.mode != &"fight":
+			var dist: float = (n as Node3D).global_position.distance_to(npc.global_position)
+			if (n.guard or store.opinion(id, npc.actor_id) >= 40) and dist < 14.0 and n.mode != &"fight":
 				n.engage(a, 30.0)
 				barks.say(id, "bark.crime.assault", 88, 0, "crime")
+			elif not n.guard and dist < 10.0 and n.mode in [&"seat", &"stand", &"talk"]:
+				if n.retaliate and store.opinion(id, npc.actor_id) >= 15:
+					n.engage(a, 24.0)
+				else:
+					n.foe = a
+					n._stand_off_bench()
+					n.anim.action = &""
+					n.anim.authored_w = 0.0
+					n.talk_to = null
+					n.mode = &"flee"
+					n.fight_t = 14.0
+				barks.say(id, "bark.crime.assault", 80, 0, "crime")
+
+
+## B1: A killing inside the Sunken Flagon breaks the room open immediately — every witness reacts (watch & bold
+## patrons engage, timid patrons stand and flee shouting alarm), and Watchman Rusk rushes through the door if away.
+func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
+	var killer: RigActor = actors_by_id.get(agent)
+	if killer == null or not is_instance_valid(killer):
+		return
+	var guard_engaged := false
+	for id: int in npcs:
+		var n = npcs[id]
+		if id == victim or not n.is_present() or n.is_down():
+			continue
+		if not (id in wit) and (n as Node3D).global_position.distance_to(killer.global_position) > 16.0:
+			continue
+		if n.guard or n.retaliate or store.opinion(id, victim) >= 20:
+			n.engage(killer, 60.0)
+			if n.guard:
+				guard_engaged = true
+			barks.say(id, "bark.crime.kill", 98, 0, "crime")
+		else:
+			n.foe = killer
+			n._stand_off_bench()
+			n.anim.action = &""
+			n.anim.authored_w = 0.0
+			n.talk_to = null
+			n.mode = &"flee"
+			n.fight_t = 25.0
+			barks.say(id, "bark.crime.kill", 94, 0, "crime")
+	# Summon Watchman Rusk through the Flagon door if no watchman was already inside when blood was spilled.
+	if not guard_engaged:
+		var rusk_id := int(store.person_by_key(&"rusk"))
+		var rusk = npcs.get(rusk_id)
+		if rusk != null and not rusk.is_down() and not rusk.dead:
+			if not rusk.is_present():
+				rusk.arrive(door_at, killer.global_position, 0.0, &"watch", true)
+				_bind_actor(rusk)
+			rusk.engage(killer, 60.0)
+			barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
+			caption.emit("%s bursts through the Flagon door with steel drawn!" % store.first_name(rusk_id), "crime")
 
 
 ## A harmful spell that lands on a regular is an attack on them, as a blow is: they turn on the caster (Bold /

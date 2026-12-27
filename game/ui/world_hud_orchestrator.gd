@@ -2489,8 +2489,12 @@ func _on_photo_mode_toggled(sl: int, active_now: bool) -> void:
 		if _photo_ctrl_touched:
 			var pctrl := _find_parent_player_controller()
 			if pctrl != null and is_instance_valid(pctrl) and not is_any_modal_open():
-				pctrl.set("input_enabled", _photo_prev_ctrl_enabled)
+				# Never leave gameplay input stuck false when no modal remains open (A9: opening Photo Mode from Pause Menu).
+				pctrl.set("input_enabled", true)
 			_photo_ctrl_touched = false
+		var vp_pm_exit := get_viewport() if is_inside_tree() else null
+		if vp_pm_exit != null:
+			vp_pm_exit.gui_release_focus()
 		MouseCaptureOwner.hold(self, &"photo", false, player_slot)
 	_sync_suppression()
 	photo_mode_toggled.emit(player_slot, active_now)

@@ -809,6 +809,9 @@ func open() -> void:
 func close() -> void:
 	_show_settings(false)
 	_leave_q.stay()
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	visible = false
 	get_tree().paused = false
 	if scene != null and scene.get("hud") != null:
@@ -817,6 +820,8 @@ func close() -> void:
 			(scene.hud as CanvasLayer).visible = true
 	BarkLabel.set_all_visible(true)
 	MouseCaptureOwner.hold(self, &"pause", false)
+	if scene != null and scene.has_method(&"sync_modal_input_state"):
+		scene.call(&"sync_modal_input_state")
 
 
 ## Live preference update entry point for UI widgets and tests; accepts both canonical ClientPrefsStore

@@ -130,7 +130,7 @@ func register_player(slot: int, person_id: int, opening_res: Dictionary) -> Dict
 		"showcase_greeted": false,
 		"quirk_events": [],          # [{t, speaker_id, speaker_name, key, cue, text, kind}]
 		"distinct_quirk_ids": [],    # Array[int]
-		"tie_line_delivered": false,
+		"tie_line_delivered": partner_id == 0,
 		"tie_first_line": "",
 		"harl_hook_seen": false,
 		"harl_hook_line": "",
@@ -621,15 +621,18 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"completed_count": 5,
 			"total_count": 5,
 		}
+	var tie: Dictionary = st["tie"]
+	var has_partner := int(tie.get("partner", 0)) != 0
 	var p1 := (st["distinct_quirk_ids"] as Array).size() >= MIN_DISTINCT_QUIRK_BARKS
-	var p2 := bool(st["tie_line_delivered"])
+	var p2 := (not has_partner) or bool(st["tie_line_delivered"])
 	var p3 := bool(st["harl_hook_seen"]) or bool(st["price_cause_seen"])
 	var p4 := bool(st["dark_poi_verified"]) and bool(st["matter_props_verified"])
 	var p5 := bool(st["first_deed_done"])
 	var done_n := (1 if p1 else 0) + (1 if p2 else 0) + (1 if p3 else 0) + (1 if p4 else 0) + (1 if p5 else 0)
 
-	var tie: Dictionary = st["tie"]
-	var pname := String(tie.get("partner_name", "a familiar face"))
+	var pname := String(tie.get("partner_name", "")).strip_edges()
+	if pname == "":
+		pname = "Someone Here"
 	if not p1:
 		return {
 			"visible": true,

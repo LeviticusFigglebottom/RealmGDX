@@ -162,6 +162,7 @@ var ranged_aiming := false        # a host sets this while the bow is drawn or t
 var shot_flies := false           # ... and this while what he has shot or thrown is on its way
 var probe_exclude: Array[RID] = []   # bodies the spring arm ignores (a host lists fighters that sit on layer 1)
 var host_owns_weapon_swap := false   # a host with a weapon loadout handles swap_weapon itself
+signal lock_on_missed(slot: int)
 var _tp_lift_cur := 0.0
 var body_scale := 1.0             # the rig's height scale; the third-person numbers are multiplied by it
 var tp_profile := &"explore"      # explore | locked | aim | tight (what the camera is blending toward)
@@ -646,6 +647,7 @@ func press_lock_on() -> void:
 	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
 	var faces := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw)) if in_interior_view() and absf(_int_walk_off) > 0.35 else Vector3.ZERO
 	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude(), faces):
+		lock_on_missed.emit(slot)
 		if view == &"tp":
 			_recentre_yaw = actor.face_yaw + PI
 			_recentre_t = 0.2 if not in_interior_view() else 0.7      # in a room the view walks round: slower

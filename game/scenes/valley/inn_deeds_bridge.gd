@@ -111,9 +111,16 @@ static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dict
 			wit, 2 if not wit.is_empty() else 1, [0, int(d.get("flags", 0))], slot, String(d.get("subkind", "")), vd.next_seq())
 		store.call(&"submit_deed", dd)
 		store.call(&"advance_ticks", 0)
+		var ev_id := int(vd.call(&"_last_deed_event", agent, E.deed_kind(StringName(kind))))
 		var rec := {"ok": true, "slot": slot, "kind": kind, "subkind": String(d.get("subkind", "")), "agent": agent,
-			"victim": victim, "witnesses": wit.duplicate(), "place": place, "tick": int(store.get("tick")), "from": "inn",
+			"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "identified": true, "identified_by": wit.duplicate(),
+			"place": place, "tick": int(store.get("tick")), "from": "inn",
 			"inn_victim": String((d.get("victim", {}) as Dictionary).get("name", ""))}
 		vd.remember(rec)
+		# B1: forward witnessed inn crimes into Belorgard's ValleyLaw so bounties and watch warrants follow the player out the door.
+		var law := ValleyLaw.of(session)
+		if law != null:
+			law.on_deed(slot, rec, [])
+			law.raise_hue(slot)
 		recorded.append(rec)
 	return {"ok": true, "recorded": recorded}

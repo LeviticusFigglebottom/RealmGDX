@@ -450,7 +450,7 @@ func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> v
 	# is the new one taken. It waits unseen in the hand's socket, so that it leaves with the view if the view goes.
 	var other := weapon != null and custom_weapon != weapon and (custom_weapon == null \
 		or GearHolds.model(custom_weapon) != GearHolds.model(weapon))
-	if other and player != null and is_inside_tree() and fp_kit != &"bow":
+	if other and enabled and player != null and is_inside_tree() and fp_kit != &"bow":
 		_next = custom_weapon
 		_next_family = family_name
 		_has_next = true
@@ -600,7 +600,7 @@ func _length() -> float:
 ## Lead's ruling 12-18: a strapped shield goes on the back (out of this view) while the bow is drawn or the staff
 ## is held for casting; a buckler stays on the left fist for the staff and goes to the belt for the bow (VoxelRig.SLING).
 func _shield_slung() -> bool:
-	return shield != null and (fp_kit == &"bow" or (fp_kit == &"staff" and shield.get_meta(&"gear_mount", &"shield_l") == &"shield_l"))
+	return shield != null and (fp_kit in [&"bow", &"two_hand", &"polearm", &"crossbow"] or (fp_kit == &"staff" and shield.get_meta(&"gear_mount", &"shield_l") == &"shield_l"))
 
 
 ## Which ViewStances.OFF row the left arm uses (&"" = it follows the weapon's GripL).

@@ -83,13 +83,49 @@ func provoked_after(a: RigActor, delay: float) -> void:
 	_provoke_in = delay
 
 
+## Steps a seated regular cleanly backward away from their table/bench onto open floor so their capsule never wedges
+## onto the table or bench collider and gets stuck airborne in a falling T-pose when provoked or fleeing (A8).
+func _stand_off_bench() -> void:
+	if sitting == &"":
+		return
+	sitting = &""
+	anim.action = &""
+	anim.authored_w = 0.0
+	var fwd := Vector3(sin(seat_yaw), 0.0, cos(seat_yaw))
+	var right := Vector3(fwd.z, 0.0, -fwd.x)
+	var chosen := seat_pos - fwd * 0.65
+	if is_inside_tree() and get_world_3d() != null:
+		var space := get_world_3d().direct_space_state
+		var offsets: Array[Vector3] = [-fwd * 0.70, right * 0.70, -right * 0.70, -fwd * 1.05, right * 1.05, -right * 1.05]
+		var found := false
+		for off: Vector3 in offsets:
+			var cand := Vector3(seat_pos.x + off.x, seat_pos.y, seat_pos.z + off.z)
+			var q_dn := PhysicsRayQueryParameters3D.create(cand + Vector3(0.0, 0.8, 0.0), cand + Vector3(0.0, -0.5, 0.0), 1)
+			var hd := space.intersect_ray(q_dn)
+			if hd.is_empty():
+				continue
+			var fy := (hd.position as Vector3).y
+			if absf(fy - seat_pos.y) > 0.35:
+				continue
+			var q_up := PhysicsRayQueryParameters3D.create(Vector3(cand.x, fy + 0.25, cand.z), Vector3(cand.x, fy + 1.55, cand.z), 1)
+			if space.intersect_ray(q_up).is_empty():
+				chosen = Vector3(cand.x, fy + 0.02, cand.z)
+				found = true
+				break
+		if not found and safe_pos != Vector3.INF:
+			chosen = seat_pos.move_toward(safe_pos, 0.85)
+	global_position = chosen
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+
+
 ## Someone attacked this person (a blow, or a spell that landed on them): the Bold / Hot and the watch turn on
 ## them, the rest back away.
 func provoked(a: RigActor) -> void:
 	_provoke_in = -1.0
 	_provoke_by = null
 	foe = a
-	sitting = &""
+	_stand_off_bench()
 	anim.action = &""
 	anim.authored_w = 0.0
 	talk_to = null
@@ -106,7 +142,7 @@ func engage(target: RigActor, seconds := 40.0) -> void:
 	foe = target
 	alert = seconds
 	fight_t = seconds
-	sitting = &""
+	_stand_off_bench()
 	anim.action = &""
 	anim.authored_w = 0.0
 	talk_to = null
@@ -172,7 +208,7 @@ func _show(on: bool) -> void:
 	visible = on
 	collision_layer = ACTOR_LAYER if on and not is_down() else 0
 	for hb in _hurt_areas():
-		hb.monitorable = on and not is_down()
+		hb.monitorable = on and not dead
 
 
 func is_present() -> bool:

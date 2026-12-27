@@ -144,11 +144,15 @@ static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float
 
 
 ## The acquire rule. Returns the winning candidate or {}.
+## Hostile candidates (`hostile != false`) always take priority over peaceful bystanders when any hostile
+## is valid, in range, in cone, and in sight; otherwise the best peaceful candidate wins.
 func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
 		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
-	var best: Dictionary = {}
-	var best_score := INF
+	var best_hostile: Dictionary = {}
+	var best_hostile_score := INF
+	var best_other: Dictionary = {}
+	var best_other_score := INF
 	for r: Dictionary in rows:
 		if not bool(r.get("valid", true)) or String(r["id"]) == skip_id:
 			continue
@@ -162,10 +166,15 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 		if not _in_sight(space, cam_pos, r, exclude):
 			continue
 		var score := ang + 2.0 * dist
-		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
-			best = r
-			best_score = score
-	return best
+		if bool(r.get("hostile", true)):
+			if score < best_hostile_score - 0.0001 or (absf(score - best_hostile_score) <= 0.0001 and String(r["id"]) < String(best_hostile.get("id", "~"))):
+				best_hostile = r
+				best_hostile_score = score
+		else:
+			if score < best_other_score - 0.0001 or (absf(score - best_other_score) <= 0.0001 and String(r["id"]) < String(best_other.get("id", "~"))):
+				best_other = r
+				best_other_score = score
+	return best_hostile if not best_hostile.is_empty() else best_other
 
 
 ## `lock_on` pressed with no target. True if something was locked.

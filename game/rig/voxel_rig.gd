@@ -57,7 +57,7 @@ const SHIELD_MOUNT := Vector3(-0.40, -1.9, 0.0)
 ## (kite, heater) hangs on the back, face out, its top edge below the helmet's rim, on a strap across the chest; a
 ## buckler stays on the left fist for the staff and hangs at the left of the belt for the bow. It goes back to the arm
 ## (or fist) when the stance does. Snapped at the stance change (combat-anim may give it a short move later).
-const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel"]
+const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel", &"blade_2h", &"heavy_2h", &"polearm"]
 const SLING_GAP := 0.6           # voxels between the back (or hip) and the shield's back
 const SLING_DROP := 0.5          # voxels from the top of the back down to the shield's top edge
 ## Degrees the shield hangs across the back, its top toward his left shoulder blade, along the strap. The kite more
@@ -2000,7 +2000,7 @@ func sling(stance: StringName) -> void:
 	var to := home
 	if stowed:
 		to = &"shield_back"
-	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	elif stance in [&"bow_draw", &"blade_2h", &"heavy_2h", &"polearm"] or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home

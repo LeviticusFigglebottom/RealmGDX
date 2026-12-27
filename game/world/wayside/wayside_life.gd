@@ -964,12 +964,17 @@ func _tick_crossings(lv: Node, slot: int, pos: Vector3, _dt: float) -> void:
 	_crossings[slot] = keep
 
 
-## Riders, carts and parties on the road (RoadTraffic's roster, part 1's roadlife parties): what a crossing herd bolts from.
+## Riders, carts and parties on the road (RoadTraffic's live groups, part 1's roadlife parties): what a crossing herd
+## bolts from. Reads RoadTraffic.groups directly without allocating a roster Dictionary per group every frame (F2 perf).
 func _riders(lv: Node) -> Array:
 	var out: Array = []
 	var ad: Variant = lv.get(&"ai_director")
 	var tr: Variant = (ad as Object).get(&"traffic") if ad is Object and ad != null and is_instance_valid(ad) else null
-	if tr is Object and tr != null and is_instance_valid(tr) and (tr as Object).has_method(&"roster"):
+	if tr is RoadTraffic and is_instance_valid(tr):
+		for g: RoadTraffic.Group in (tr as RoadTraffic).groups:
+			if g.moving:
+				out.append(g.pos)
+	elif tr is Object and tr != null and is_instance_valid(tr) and (tr as Object).has_method(&"roster"):
 		for g: Variant in (tr as Object).call(&"roster"):
 			if g is Dictionary and bool((g as Dictionary).get("moving", false)):
 				out.append((g as Dictionary)["pos"])

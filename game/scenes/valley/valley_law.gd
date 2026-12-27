@@ -47,6 +47,7 @@ const BOUNTY_DECAY_CP := 6
 const GRANARY_MIN_CP := 160
 const GRANARY_MAX_CP := 300
 const ARSON_CP := 80
+const MURDER_CP := 200
 ## A fire lights the face of whoever set it while it catches: from BLAZE_GRACE_S to BLAZE_S real seconds after, anyone
 ## awake and out of doors with a clear line who sees you within BLAZE_LIT_M of it, from no farther than BLAZE_SEEN_M,
 ## saw you at it and can name you. After that a crowd has gathered (the town comes to a fire) and who stands there
@@ -412,9 +413,10 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 ## out of doors the bell gets the watch captain up.
 func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Array) -> void:
 	post_bounty(slot, ev)
-	var fire := String(rec.get("kind", "")) == "Arson"
-	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if fire else HUE_M)
-	if guard == "" and fire:
+	var k := String(rec.get("kind", ""))
+	var grave := k == "Arson" or k == "Kill" or String(rec.get("from", "")) == "inn"
+	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if grave else HUE_M)
+	if guard == "" and grave:
 		guard = captain_key(ev)
 	if guard != "":
 		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
@@ -684,6 +686,8 @@ func _usual_fine(ev: int) -> int:
 	var e: Dictionary = s.events.get(ev, {})
 	if String(s.token(int(e.get("subkind", 0)))) == SiegeTurncoat.SUBKIND:
 		return SiegeTurncoat.fine_cp()
+	if int(e.get("deed_kind", -1)) == E.deed_kind(&"Kill"):
+		return MURDER_CP
 	if int(e.get("deed_kind", -1)) == E.deed_kind(&"Arson"):
 		if String(s.token(int(e.get("subkind", 0)))) != "granary":
 			return ARSON_CP
@@ -731,7 +735,7 @@ func cap_of(slot: int) -> int:
 static func _grave_cp(rows: Array) -> int:
 	var sum := 0
 	for ch: Dictionary in rows:
-		if String(ch.kind) == "Arson" or String(ch.get("subtype", "")) == SiegeTurncoat.SUBKIND:
+		if String(ch.kind) in ["Arson", "Kill"] or String(ch.get("subtype", "")) == SiegeTurncoat.SUBKIND:
 			sum += int(ch.bounty)
 	return sum
 

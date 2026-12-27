@@ -866,8 +866,16 @@ func _set_spell(idx: int, stance: String, weapon := "") -> void:
 
 
 ## The four weapons the hero came in with (the journey's valley waits at the door with them; without a journey the
-## creator's own), the one in hand lit. The room has no weapon keys, so the sockets show none.
+## creator's own), the one in hand lit. Synced directly from InnEvening.weapon_loadout when present (A4).
 func _sync_weapons(a: RigActor) -> void:
+	var scene_lo: Variant = scene.get("weapon_loadout") if scene != null else null
+	var scene_gear: Variant = scene.get("player_gear") if scene != null else null
+	if scene_lo is WeaponLoadoutController:
+		_loadout = scene_lo as WeaponLoadoutController
+		if scene_gear is PlayerGear:
+			_plates.gear = scene_gear as PlayerGear
+		_plates.set_loadout(_loadout, false, _loadout.get_active_slot())
+		return
 	if _loadout == null:
 		# The journey's own things: the inn's ledger holds them from the door (InnJourneyPurse), else the character's.
 		var led: Variant = scene.get("item_ledger") if scene != null else null

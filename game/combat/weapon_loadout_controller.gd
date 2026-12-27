@@ -444,7 +444,8 @@ func carried_shield_slot() -> Dictionary:
 
 
 func _slung_stance() -> bool:
-	return String(get_active_moveset().get("stance_id", "")) in ["bow_draw", "staff_channel"]
+	var mv := get_active_moveset()
+	return String(mv.get("stance_id", "")) in ["bow_draw", "staff_channel"] or int(mv.get("hands", 1)) >= 2
 
 
 func export_state_dict() -> Dictionary:

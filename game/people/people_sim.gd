@@ -562,6 +562,18 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			_on_defeat(s, ev_id, agent, victim, d)
 		&"Yield":
 			_on_yield(s, ev_id, agent, victim)
+		&"Kill":
+			if victim != 0 and s.persons.has(victim) and not s.is_player(victim):
+				s.persons[victim].flags = int(s.persons[victim].flags) & ~E.P_ALIVE
+				s._touch("persons", victim)
+			if agent != 0 and s.is_player(agent) and witnesses.size() > 0:
+				s.persons[agent].flags = int(s.persons[agent].flags) | E.P_OUTLAW
+				s._touch("persons", agent)
+				for w: Variant in witnesses:
+					var wid := int(w)
+					if wid != 0 and _is_guard(s, wid) and (s.goals.get(wid, {}) as Dictionary).is_empty():
+						_apply_goal(s, {"issuer": wid, "target": agent, "event": ev_id})
+						break
 	# A witness silenced (DialogueService): the crimes the coin or the threat was about. Coin is for good, fear for days.
 	if s.persons.has(victim) and (kname == &"Threaten" or (kname == &"Bribe" and coin > 0)):
 		var about: Array = d.get("silences", [])
