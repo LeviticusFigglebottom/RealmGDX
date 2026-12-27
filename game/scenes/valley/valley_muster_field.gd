@@ -175,9 +175,7 @@ func tick(dt: float) -> void:
 			for a_v: Variant in levy_bodies:
 				var a := a_v as EncounterActor
 				if a != null and is_instance_valid(a):
-					a.targets = []
-					a.move_speed_now = 0.0
-					a.encounter_tick(dt)
+					a.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0

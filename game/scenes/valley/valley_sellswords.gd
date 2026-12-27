@@ -116,13 +116,20 @@ func tick(dt: float) -> void:
 	if camp != null:
 		camp.visible = not in_dungeon
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
-		captain.targets = []
-		captain.move_speed_now = 0.0
-		# Out of sight he stands on in longer steps, by all the time since.
-		_captain_owed += dt
-		if _captain_owed >= UNSEEN_S or _near_anyone(captain.global_position):
-			captain.encounter_tick(_captain_owed)
-			_captain_owed = 0.0
+		# Out of sight or far from every player he stands on in longer steps, catching up seamlessly on view.
+		if not _near_anyone(captain.global_position):
+			captain.targets = []
+			captain.move_speed_now = 0.0
+			_captain_owed += dt
+			if _captain_owed >= UNSEEN_S:
+				captain.encounter_tick(_captain_owed)
+				_captain_owed = 0.0
+		else:
+			if _captain_owed > 0.0:
+				captain.stand_tick(_captain_owed + dt)
+				_captain_owed = 0.0
+			else:
+				captain.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
