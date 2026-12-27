@@ -1455,13 +1455,17 @@ func _passing(slot: int) -> bool:
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
 	var a := _actor(slot)
-	if a != null and a.anim != null and a.anim.mount_active():
-		return ""                                # on his way up, or down
+	var mounting_now := a != null and a.anim != null and a.anim.mount_active()
 	if riding.has(slot):
+		if mounting_now:
+			return ""                                # on his way up, or down
 		var by := _place_beside()
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
-	match String(t.get("kind", "")):
+	var kind := String(t.get("kind", ""))
+	if mounting_now and (a.anim._mclip == &"mount" or kind in ["mount", "bags"]):
+		return ""
+	match kind:
 		"mount":
 			return "[@interact] %s%s" % [_horse_line(slot, "mount", String(t["horse"])), _keep_tag(slot, String(t["horse"]))]
 		"bags":
@@ -2195,6 +2199,9 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		_release_rider(slot)
 		riding.erase(slot)
 		_restore_camera(slot)
+	var a0 := _actor(slot)
+	if a0 != null and a0.anim != null:
+		a0.anim.mount_off()
 	owned.erase(slot)
 	for k0: Variant in _keep.keys():
 		if String(k0).begins_with("%d:" % slot):

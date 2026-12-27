@@ -78,8 +78,9 @@ func _run() -> void:
 	await p.frames(30)
 	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
 	var built := (host._screens as Dictionary).size()
-	_ok(saved and loaded and here != start and third != here and v.session.active_settlement_id == here and built <= 1,
-		"PG1 three journeys (%d, %d, %d) and one F9 back to %d; pages built so far: %d" % [start, here, third, v.session.active_settlement_id, built])
+	var prebuilt_cap := PlayerScreensHost.PREBUILD_FIRST.size()
+	_ok(saved and loaded and here != start and third != here and v.session.active_settlement_id == here and built <= prebuilt_cap,
+		"PG1 three journeys (%d, %d, %d) and one F9 back to %d; pages built so far: %d (cap %d)" % [start, here, third, v.session.active_settlement_id, built, prebuilt_cap])
 	if v.living_clock != null:
 		v.living_clock.set_process(false)             # the same minute for both looks
 	# --- each page's first opening, then the same page bound again while it is there

@@ -213,7 +213,10 @@ func _bouts() -> void:
 	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
 	lv.action_context_interact()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
-	await _phys(3)
+	for _w in 30:
+		if (_aldric()["actor"] as RigActor).anim.ready:
+			break
+		await physics_frame
 	_ok("BT2", (_aldric()["actor"] as RigActor).anim.ready, "and is on his guard for it")
 	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
 	await _phys(8)

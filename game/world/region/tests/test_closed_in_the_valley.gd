@@ -76,13 +76,21 @@ func _closed(after: float) -> void:
 	while not bool(v.get(&"_ready_done")):
 		await process_frame
 	await create_timer(after).timeout
+	await process_frame
 	var home: Object = ChartGround.of(v.world, "valley")
 	var whole: Object = ChartGround.of(v.world, "country")
+	var kept: Array = v.world.landscape.get_meta(ChartGround.LANDS, [])
 	var last: RefCounted = ChartGround.new()
 	last.call(&"_start", v.world, "land:768:0:0")
-	var kept: Array = v.world.landscape.get_meta(ChartGround.LANDS, [])
 	kept.append(last)
 	v.world.landscape.set_meta(ChartGround.LANDS, kept)
+	if ChartGround.planted_left:
+		# Let worker rows finish before quit() so Main::cleanup does not deadlock on live GDScript
+		# worker threads, while leaving the un-waited GroupTask in WorkerThreadPool's allocator.
+		var sid := int(last.get(&"_samples"))
+		var t0 := Time.get_ticks_msec()
+		while sid >= 0 and not WorkerThreadPool.is_group_task_completed(sid) and Time.get_ticks_msec() - t0 < 15000:
+			OS.delay_msec(5)
 	var sheets: Array = kept + [home, whole]
 	var at_work := sheets.filter(func(g: Object) -> bool: return g != null and not g.get(&"ready")).size()
 	root.tree_exiting.connect(func() -> void:

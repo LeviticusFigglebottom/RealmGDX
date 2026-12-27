@@ -2079,6 +2079,8 @@ func _down_layer(p: Dictionary, dt: float) -> void:
 func mount_off() -> void:
 	_mclip = &""
 	getting_on = null
+	getting_down = null
+	down_walks = false
 	sit_w = 0.0
 	ride_w = 0.0
 
