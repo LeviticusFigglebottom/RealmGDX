@@ -559,6 +559,7 @@ $godotSuites = @(
     # tick cost); and in the valley: Harrow's Stable, buying with the one purse or earning her, mount/ride/dismount,
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
+    @{ Name = "test_horse_asks"; Script = "res://mounts/tests/test_horse_asks.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
     @{ Name = "test_horse_river_country"; Script = "res://mounts/tests/test_horse_river_country.gd" },
     @{ Name = "test_horse_gaits"; Script = "res://mounts/tests/test_horse_gaits.gd" },

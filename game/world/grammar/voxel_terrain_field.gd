@@ -416,7 +416,9 @@ func cell_r(ci: int, cj: int) -> int:
 
 
 func mat_at(x: float, z: float) -> int:
-	return cell_m(int(floor((x - x0) * INV_CELL)), int(floor((z - z0) * INV_CELL))) >> 2
+	var ci := clampi(floori((x - x0) * INV_CELL), 0, N - 1)
+	var cj := clampi(floori((z - z0) * INV_CELL), 0, N - 1)
+	return (tiles_m[(cj >> 8) * TILES + (ci >> 8)] as PackedByteArray)[(cj & 255) * TILE + (ci & 255)] >> 2
 
 
 ## True when every cell under the rectangle (centre, half extents in m) has one height: a plateau a prop can sit on.
@@ -461,11 +463,25 @@ func design(arr: PackedFloat32Array, x: float, z: float) -> float:
 
 
 func road_edge_at(x: float, z: float) -> float:
-	return design(d_road, x, z)
+	var fx := clampf(x - dx0, 0.0, d_max)
+	var fz := clampf(z - dz0, 0.0, d_max)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var r := iz * dg + ix
+	return lerpf(lerpf(d_road[r], d_road[r + 1], tx), lerpf(d_road[r + dg], d_road[r + dg + 1], tx), tz)
 
 
 func river_edge_at(x: float, z: float) -> float:
-	return design(d_river, x, z)
+	var fx := clampf(x - dx0, 0.0, d_max)
+	var fz := clampf(z - dz0, 0.0, d_max)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var r := iz * dg + ix
+	return lerpf(lerpf(d_river[r], d_river[r + 1], tx), lerpf(d_river[r + dg], d_river[r + dg + 1], tx), tz)
 
 
 func slope_at(x: float, z: float) -> float:
@@ -489,6 +505,7 @@ const ROCK_ROUGH := 1.6                  # units a node of bare rock is moved, u
 var bends := PackedFloat32Array()        # (BN x BN) node heights in units, node (a, b) at [(b + 2) * BN + a + 2]; NAN: too little natural ground
 
 var bent := PackedByteArray()            # (N x N) cell_bends of every cell, from the kernel; empty: asked cell by cell
+var _has_bent := false
 
 
 ## The bend's cell flag for a material off pads and water: 2 it slopes, 3 bare rock, 0 it keeps its steps.
@@ -514,8 +531,10 @@ func make_bends() -> void:
 	if ClassDB.class_exists(&"RegionKernel") and ClassDB.class_has_method(&"RegionKernel", &"bend_nodes"):
 		bends = ClassDB.class_call_static(&"RegionKernel", &"bend_nodes", kernel_dict())
 		bent = ClassDB.class_call_static(&"RegionKernel", &"bent_cells", kernel_dict()) if ClassDB.class_has_method(&"RegionKernel", &"bent_cells") else PackedByteArray()
+		_has_bent = not bent.is_empty()
 		return
 	bends = bend_nodes_gd()
+	_has_bent = not bent.is_empty()
 
 
 func bend_nodes_gd() -> PackedFloat32Array:
@@ -585,11 +604,14 @@ func bend_nodes_gd() -> PackedFloat32Array:
 
 
 ## The bend's height (units) at a point in cells; NAN where one of its nodes has no ground to speak of.
+const INV_BL := 1.0 / float(BL)
 func bend_at(cx: float, cz: float) -> float:
-	var a := int(floor(cx / float(BL)))
-	var b := int(floor(cz / float(BL)))
-	var fx := cx / float(BL) - float(a)
-	var fz := cz / float(BL) - float(b)
+	var sx := cx * INV_BL
+	var sz := cz * INV_BL
+	var a := floori(sx)
+	var b := floori(sz)
+	var fx := sx - float(a)
+	var fz := sz - float(b)
 	var k := (b + 2) * BN + a + 2
 	var lo := bends[k] if fx == 0.0 else lerpf(bends[k], bends[k + 1], fx)
 	if fz == 0.0:
@@ -641,10 +663,25 @@ func _crag(nodes: PackedFloat32Array, a: int, b: int) -> int:
 func surface_at(x: float, z: float) -> float:
 	var u := (x - x0) * INV_CELL
 	var w := (z - z0) * INV_CELL
-	var ci := int(floor(u))
-	var cj := int(floor(w))
-	if ci >= 0 and cj >= 0 and ci < N and cj < N and cell_bends(ci, cj):
-		return bend_at(u, w) * CELL
+	var ci := floori(u)
+	var cj := floori(w)
+	if ci >= 0 and cj >= 0 and ci < N and cj < N:
+		var is_bent := (bent[cj * N + ci] != 0) if _has_bent else cell_bends_gd(ci, cj)
+		if is_bent:
+			var sx := u * INV_BL
+			var sz := w * INV_BL
+			var a := floori(sx)
+			var b := floori(sz)
+			var fx := sx - float(a)
+			var fz := sz - float(b)
+			var k := (b + 2) * BN + a + 2
+			var b0 := bends[k]
+			var lo := b0 if fx == 0.0 else lerpf(b0, bends[k + 1], fx)
+			if fz == 0.0:
+				return lo * CELL
+			var b2 := bends[k + BN]
+			return lerpf(lo, b2 if fx == 0.0 else lerpf(b2, bends[k + BN + 1], fx), fz) * CELL
+		return float((tiles_h[(cj >> 8) * TILES + (ci >> 8)] as PackedInt32Array)[(cj & 255) * TILE + (ci & 255)]) * CELL
 	return float(cell_h(ci, cj)) * CELL
 
 

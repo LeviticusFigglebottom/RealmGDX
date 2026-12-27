@@ -2788,15 +2788,17 @@ func _ice_at(x: float, z: float) -> float:
 	return 0.5 * smoothstep(0.50, 0.56, u) + 0.5 * smoothstep(1.02, 1.08, u)
 
 
+var _has_ice := false
+
 ## Does the ice under a foot at `at` bear it? (Its slab's top, a hand over or under.)
 func on_ice(at: Vector3) -> bool:
-	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
+	return _has_ice and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
 			and field.height_at(at.x, at.z) < field.water_level
 
 
 ## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
 func thin_ice(x: float, z: float) -> bool:
-	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+	if not _has_ice or field.height_at(x, z) >= field.water_level:
 		return false
 	var u := _ice_at(x, z)
 	return u > 0.3 and u <= 0.75
@@ -2830,6 +2832,7 @@ func _build_ice() -> void:
 			n += 1
 	_ice_rects = []
 	stats["ice_boxes"] = n
+	_has_ice = n > 0
 	add_child(body)
 
 

@@ -17,6 +17,7 @@ const JOIN := 3                         # columns of wet bank a ditch still draw
 ## Who asks for water may be a worker (the residents' ground, a page): what stands wet is handed over under a lock.
 static var _lock := Mutex.new()
 static var _stands: Dictionary[int, Dictionary] = {}      # ValleyWorld instance id -> {Vector2i column: level}
+static var _active_world: WeakRef = null
 
 var wet: Dictionary[Vector2i, float] = {}
 var bared := 0                          # tests: matter cells taken away for dug ground
@@ -56,9 +57,17 @@ static func water_y(world: Object, x: float, z: float) -> float:
 static func _hand_over(world: Object, cols: Dictionary) -> void:
 	_lock.lock()
 	_stands.clear()                      # one walked world at a time
-	if not cols.is_empty():
+	var has_wet := not cols.is_empty()
+	if has_wet:
 		_stands[world.get_instance_id()] = cols
 	_lock.unlock()
+	if _active_world != null:
+		var prev := _active_world.get_ref() as ValleyWorld
+		if prev != null and is_instance_valid(prev) and prev != world:
+			prev._ditch_active = false
+	if world is ValleyWorld:
+		(world as ValleyWorld)._ditch_active = has_wet
+		_active_world = weakref(world) if has_wet else null
 
 
 ## True when ground has changed within `r` of `p` since `who` last asked (the first asking counts as a change).

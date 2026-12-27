@@ -42,6 +42,19 @@ const MAT_SURFACE := {
 }
 
 
+static var _mat_lut: PackedByteArray = PackedByteArray()
+
+static func _ensure_mat_lut() -> void:
+	if not _mat_lut.is_empty():
+		return
+	var lut := PackedByteArray()
+	lut.resize(32)
+	lut.fill(int(VoxelPalette.Surface.SOIL))
+	for k: int in MAT_SURFACE:
+		if k >= 0 and k < 32:
+			lut[k] = int(MAT_SURFACE[k])
+	_mat_lut = lut
+
 ## The surface (VoxelPalette.Surface) a foot at world position `at` stands on, by world position (any page, loaded or
 ## not): water when the foot is under the water's surface, Belorgard's stone bridge, a plank deck (the jetty, a region
 ## bridge), else the ground's own material (ValleyWorld.ground_mat_at). The dungeon and a swimmer are the caller's.
@@ -53,17 +66,25 @@ static func surface_at(world: ValleyWorld, at: Vector3) -> int:
 	var wy := world.query_water_y(at)
 	if is_finite(wy) and at.y < wy:
 		return VoxelPalette.Surface.SEEP
-	if world.overworld != null and world.overworld.on_ice(at):
+	if world.overworld != null and world.overworld._has_ice and world.overworld.on_ice(at):
 		return VoxelPalette.Surface.GLASS              # hard and clear underfoot
 	var ls := world.landscape
-	if ls != null and ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(Vector2(x, z)):
-		var by := ls.sample_bridge_deck_y(x, z)
-		if is_finite(by) and at.y >= by - DECK_REACH_M:
-			return VoxelPalette.Surface.STONE          # the three-arch stone bridge
-		if ls.site_plan != null:
+	if ls != null and x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if absf(x - ValleyLandscapeBuilder.BRIDGE_CENTER.x) <= ValleyLandscapeBuilder.BRIDGE_HALF_LEN and absf(z - ValleyLandscapeBuilder.BRIDGE_CENTER.y) <= ValleyLandscapeBuilder.BRIDGE_HALF_W:
+			var by := ls.sample_bridge_deck_y(x, z)
+			if is_finite(by) and at.y >= by - DECK_REACH_M:
+				return VoxelPalette.Surface.STONE          # the three-arch stone bridge
+		if ls.site_plan != null and not ls.site_plan.decks.is_empty():
 			for d: Dictionary in ls.site_plan.decks:
-				if (d["rect"] as Rect2).has_point(Vector2(x, z)) and at.y >= float(d["y"]) - DECK_REACH_M:
+				var r: Rect2 = d["rect"]
+				if x >= r.position.x and x < r.end.x and z >= r.position.y and z < r.end.y and at.y >= float(d["y"]) - DECK_REACH_M:
 					return VoxelPalette.Surface.WOOD   # the jetty's planks
+		var vf := ls.voxel_field
+		if vf != null:
+			if _mat_lut.is_empty():
+				_ensure_mat_lut()
+			var m := vf.mat_at(x, z)
+			return int(_mat_lut[m]) if (m >= 0 and m < 32) else VoxelPalette.Surface.SOIL
 	elif world.region != null and world.region.design != null:
 		var dy := world.region.design.deck_y_at(x, z)
 		if is_finite(dy) and at.y >= dy - DECK_REACH_M:

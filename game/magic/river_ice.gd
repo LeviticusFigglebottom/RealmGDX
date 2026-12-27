@@ -52,12 +52,17 @@ func is_empty() -> bool:
 
 ## The ice's top over a point of the ground plan, or -INF where the water is open.
 func top_at(x: float, z: float) -> float:
-	return float(_top.get(cell_of(x, z), -INF))
+	if _top.is_empty():
+		return -INF
+	return float(_top.get(Vector2i(floori(x), floori(z)), -INF))
 
 
 ## Whether ice lies between this point and the air as far as the water's own question goes: above or in it, not under it.
 func covers(p: Vector3) -> bool:
-	return p.y > top_at(p.x, p.z) - UNDER_M and _top.has(cell_of(p.x, p.z))
+	if _top.is_empty():
+		return false
+	var k := Vector2i(floori(p.x), floori(p.z))
+	return _top.has(k) and p.y > float(_top[k]) - UNDER_M
 
 
 func cells() -> Dictionary:

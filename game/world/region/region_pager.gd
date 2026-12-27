@@ -469,13 +469,33 @@ func ground_y(x: float, z: float) -> float:
 	return maxf(y, design.deck_y_at(x, z))
 
 
+var _bel_reach_design: Object = null
+var _has_bel_reach := false
+var _bel_reach_x0 := 0.0
+var _bel_reach_x1 := 0.0
+var _bel_reach_z0 := 0.0
+var _bel_reach_z1 := 0.0
+
+func _sync_bel_reach() -> void:
+	_bel_reach_design = design
+	_has_bel_reach = design != null and not design.bel_reach.is_empty()
+	if _has_bel_reach:
+		var r: Rect2 = design.bel_reach["rect"]
+		_bel_reach_x0 = r.position.x
+		_bel_reach_x1 = r.end.x
+		_bel_reach_z0 = r.position.y
+		_bel_reach_z1 = r.end.y
+
+
 ## The surface of the region's water in Belorgard's own upper channel over a point (RegionDesign.bel_reach), or -INF
 ## where its mesh draws none: the same rule the mesh is made by (RegionWater.reach_top), by world position.
 func reach_water_y(x: float, z: float) -> float:
-	if design.bel_reach.is_empty() or not (design.bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+	if _bel_reach_design != design:
+		_sync_bel_reach()
+	if not _has_bel_reach or x < _bel_reach_x0 or x >= _bel_reach_x1 or z < _bel_reach_z0 or z >= _bel_reach_z1:
 		return -INF
 	var f: VoxelTerrainField = bel.voxel_field
-	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+	var w := Water.reach_top(design, f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
 	return w if w > -999.0 else -INF
 
 

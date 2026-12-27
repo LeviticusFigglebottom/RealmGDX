@@ -32,9 +32,13 @@ static func rules() -> Dictionary:
 static func sim_of(from: Variant) -> WeatherClimateSim:
 	if from is WeatherClimateSim:
 		return from as WeatherClimateSim
+	if from is ValleySession:
+		return (from as ValleySession).weather_sim
 	if not (from is Object) or not is_instance_valid(from):
 		return null
 	var ses: Variant = (from as Object).get(&"session")
+	if ses is ValleySession:
+		return (ses as ValleySession).weather_sim
 	if ses is Object and is_instance_valid(ses):
 		return sim_of(ses)
 	var ws: Variant = (from as Object).get(&"weather_sim")
@@ -218,7 +222,7 @@ static func lightning_chance_h(from: Variant) -> float:
 ## Mud on an unpaved way, 0..1 (0 until the ground is properly wet; frozen ground is hard).
 static func mud01(from: Variant) -> float:
 	var ws := sim_of(from)
-	if ws == null or strength(ws) <= 0.0 or ws.ground_ice_bps > 4000:
+	if ws == null or ws.ground_soak_bps <= 0 or strength(ws) <= 0.0 or ws.ground_ice_bps > 4000:
 		return 0.0
 	var lo := float(rules().get("mud_from", 0.25))
 	return clampf((float(ws.ground_soak_bps) / 10000.0 - lo) / maxf(0.01, 1.0 - lo), 0.0, 1.0)

@@ -76,6 +76,9 @@ var _lantern: HungLanternT = null    # prod-first-look: the light on the stable'
 var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
 var _master_goal := ""
 var _last_surface := -1
+var _audio_bridge: WorldAudioBridge = null
+var _we_ice: ValleyWeIce = null
+var _we_ice_checked := false
 
 ## mount-b: collision for the stable from its own voxels (as polish-r4's grounded props): every voxel standing between
 ## STABLE_SOLID_LO and STABLE_SOLID_HI voxels above its floor, in columns of STABLE_SOLID_COL x STABLE_SOLID_COL
@@ -519,25 +522,57 @@ func _world_seed() -> int:
 
 ## Whether the ground drawn at `p` is laid stone (the overworld's terrain field), and `p` is on it, not on a bridge.
 func _paved(p: Vector3) -> bool:
-	var ls: Variant = world.get(&"landscape") if world != null and is_instance_valid(world) else null
-	var f: Variant = (ls as Object).get(&"voxel_field") if ls is Object else null
+	var f: VoxelTerrainField = world.landscape.voxel_field if (world != null and world.landscape != null) else null
 	if f == null or absf(terrain.ground_y(p.x, p.z) - p.y) > 0.4:
 		return false
-	return int((f as Object).call(&"mat_at", p.x, p.z)) in PAVED
+	var m := f.mat_at(p.x, p.z)
+	return m == Field.Mat.COBBLE or m == Field.Mat.COBBLE_Z or m == Field.Mat.FLAG or m == Field.Mat.KERB
 
 
 ## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
 ## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
 func ground_kind(p: Vector3, on_road := false) -> StringName:
 	var s := int(VoxelPalette.Surface.SOIL)
-	if host != null and host.has_method(&"_resolve_valley_surface"):
+	var sess := _session()
+	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
+	var snow := float(wsim.ground_snow_bps) / 10000.0 if (wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0) else 0.0
+	if host is LivingValley and world != null:
+		var lv := host as LivingValley
+		if lv._in_dungeon:
+			s = int(VoxelPalette.Surface.STONE)
+		else:
+			if not _we_ice_checked or (_we_ice != null and not is_instance_valid(_we_ice)):
+				_we_ice = lv.get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
+				_we_ice_checked = true
+			var probe := Vector3(p.x, p.y + 0.05, p.z)
+			if _we_ice != null and _we_ice.carries(probe):
+				s = int(VoxelPalette.Surface.GLASS)
+			else:
+				var under: int
+				if terrain != null and terrain._step_clear_vf != null and (world.overworld == null or not world.overworld._has_ice):
+					if ValleyGround._mat_lut.is_empty():
+						ValleyGround._ensure_mat_lut()
+					var m := terrain._step_clear_vf.mat_at(p.x, p.z)
+					under = int(ValleyGround._mat_lut[m]) if (m >= 0 and m < 32) else int(VoxelPalette.Surface.SOIL)
+				else:
+					under = ValleyGround.surface_at(world, probe)
+				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
+					if snow >= ValleyWeRoads.SNOW_FELT:
+						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
+					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mud01(wsim) >= ValleyWeRoads.MUD_FELT:
+						s = int(VoxelPalette.Surface.MUD)
+					else:
+						s = under
+				else:
+					s = under
+	elif host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
-	if s in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)] and _paved(p):
-		s = int(VoxelPalette.Surface.STONE)      # the lookup above knows no setts: the valley's roads came out as earth
+		if (s == int(VoxelPalette.Surface.SOIL) or s == int(VoxelPalette.Surface.GRASS)) and _paved(p):
+			s = int(VoxelPalette.Surface.STONE)
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
-			if WeatherActs.snow01(_session()) >= ValleyWeRoads.SNOW_FELT:
+			if snow >= ValleyWeRoads.SNOW_FELT:
 				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
 			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
@@ -554,13 +589,16 @@ func ground_wet(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
 	var s := _session()
-	if WeatherActs.mud01(s) > 0.0 or WeatherActs.snow01(s) >= ValleyWeRoads.SNOW_FELT:
-		return true                              # cloud WE: the rain is over and the road still wet
-	var ws: Variant = s.get(&"weather_sim") if s != null else null
-	if ws is WeatherClimateSim:
-		var w := ws as WeatherClimateSim
-		return w.weather_state in ["rain", "storm", "snow", "blizzard"] or w.precipitation_bps >= 1500
-	return false
+	if s == null:
+		return false
+	var w: WeatherClimateSim = s.weather_sim
+	if w == null:
+		return false
+	if w.ground_snow_bps >= int(ValleyWeRoads.SNOW_FELT * 10000.0):
+		return true
+	if w.systems_weather_enabled and not w.surface_precipitation_blocked and w.knob_consequences > 0.0 and w.ground_ice_bps <= 4000 and WeatherActs.mud01(w) > 0.0:
+		return true
+	return w.precipitation_bps >= 1500 or w.weather_state == "rain" or w.weather_state == "storm" or w.weather_state == "snow" or w.weather_state == "blizzard"
 
 
 func listener_pos() -> Vector3:
@@ -569,9 +607,11 @@ func listener_pos() -> Vector3:
 
 
 func play_mount(cue: StringName, p: Vector3, slot: int, db: float, reach: float, pitch := 1.0) -> Dictionary:
-	var br: Variant = host.get("audio_bridge") if host != null else null
-	if br is WorldAudioBridge and is_instance_valid(br):
-		return (br as WorldAudioBridge).on_mount_sound(cue, p, slot, db, reach, pitch)
+	if _audio_bridge == null or not is_instance_valid(_audio_bridge):
+		var br: Variant = host.get("audio_bridge") if host != null else null
+		_audio_bridge = br as WorldAudioBridge if br is WorldAudioBridge else null
+	if _audio_bridge != null:
+		return _audio_bridge.on_mount_sound(cue, p, slot, db, reach, pitch)
 	return {}
 
 

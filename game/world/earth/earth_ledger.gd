@@ -19,6 +19,7 @@ var field_fn := Callable()
 var height_fn := Callable()           # (x, z) -> float, the ground's height where no field is built yet
 var plots := {}                       # Vector2i -> {int key: int material}
 var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
+var _has_tops := false                # fast check under _lock updates: zero mutex lock when no column is altered
 var count := 0
 var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
 var live := {}                        # Vector2i plot -> EarthSnap: what plot_copy hands out, kept up to date cell by cell
@@ -144,6 +145,8 @@ func top(cx: int, cz: int) -> int:
 
 ## `top` where a hand has changed it, else NONE. Any thread may ask.
 func changed_top(cx: int, cz: int) -> int:
+	if not _has_tops:
+		return NONE
 	_lock.lock()
 	var t: int = tops.get(Vector2i(cx, cz), NONE)
 	_lock.unlock()
@@ -152,7 +155,7 @@ func changed_top(cx: int, cz: int) -> int:
 
 ## True where the ground's surface is no longer nature's (a tunnel under whole turf does not count).
 func altered(cx: int, cz: int) -> bool:
-	return tops.has(Vector2i(cx, cz))
+	return _has_tops and tops.has(Vector2i(cx, cz))
 
 
 func _retop(cx: int, cz: int) -> void:
@@ -178,6 +181,7 @@ func _retop(cx: int, cz: int) -> void:
 		tops.erase(col)
 	else:
 		tops[col] = y + 1
+	_has_tops = not tops.is_empty()
 	_lock.unlock()
 
 
@@ -185,6 +189,7 @@ func retop_all() -> void:
 	live.clear()
 	_lock.lock()
 	tops.clear()
+	_has_tops = false
 	_lock.unlock()
 	count = 0
 	for p: Vector2i in plots:
