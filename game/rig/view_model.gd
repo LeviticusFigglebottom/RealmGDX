@@ -826,7 +826,7 @@ func _lower_hands(dt: float) -> void:
 		# Bare hands come up for his balance as he falls, and catch him at the landing.
 		var a: RigAnimator = body.anim
 		var lands := a.land_k * smoothstep(0.0, 0.25, a.land_t / a.style.t(&"land_time", 0.3)) if a.on_floor and a.land_t > 0.0 else 0.0
-		_catch = move_toward(_catch, maxf(lands, 0.6 * clampf(a.air_lag, 0.0, 1.0) * a.air_w) if heaves else 0.0, dt / (0.10 if lands > _catch else 0.28))
+		_catch = move_toward(_catch, maxf(minf(1.0, 1.7 * lands), 0.85 * clampf(a.air_lag, 0.0, 1.0) * a.air_w) if heaves else 0.0, dt / (0.10 if lands > _catch else 0.28))
 		if body.weapon != null:
 			_bare_hands(away and _catch > 0.0)
 		if body.weapon == null or _bare:
@@ -911,6 +911,8 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	if player != null and player.get("anim") != null and not exact and state in [&"ready", &"relaxed"] and fp_kit != &"bow":
 		tipped = smoothstep(0.5, 1.0, float(player.anim.run_w)) * float(player.anim.gait_w)
 		target = _between(target, _kit_pose(&"sprint"), tipped)
+	if fp_kit == &"fists" and state == &"relaxed" and _catch > 0.0:
+		target = _between(target, _kit_pose(&"ready"), smoothstep(0.0, 1.0, _catch))      # (at rest they are under the picture)
 	var k := 1.0 if (exact or dt <= 0.0) else (1.0 - exp(-16.0 * dt))
 	_out_t = 1.0 if exact or dt <= 0.0 or state_override != &"" else minf(_out_t + dt / ViewStances.DRAW_T, 1.0)
 	if _out_t < 1.0 and fp_kit != &"bow":
@@ -980,7 +982,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	var busy := player != null and player.get("fsm") != null and off == &"empty" and (player.fsm as ActionFSM).is_attack()
 	var casts := busy and fp_kit == &"staff"
 	if fp_kit == &"fists" or (weapon == null and shield != null):
-		main_shape = &"thin"             # a closed fist (beside a shield too: it struck with an open palm)
+		main_shape = &"easy" if fp_kit == &"fists" and _catch > 0.05 else &"thin"             # open to catch himself; else a closed fist (beside a shield too: it struck with an open palm)
 	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
 		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else main_shape if fp_kit == &"fists" else &"easy")
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
