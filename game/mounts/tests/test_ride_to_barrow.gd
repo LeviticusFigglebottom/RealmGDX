@@ -45,6 +45,27 @@ func _until(c: Callable, s: float) -> bool:
 	return bool(c.call())
 
 
+func _to(a: RigActor, p: Vector3) -> void:
+	v.world.teleport_player(a, Vector3(p.x, v.world.ground_y_at(p.x, p.z) + 0.1, p.z))
+	await _ticks(10)
+
+
+## Where he stands so that the prompt names her: he steps round her till it does, as a player would (the rail is nearer on one side).
+func _beside(vm: ValleyMounts, slot: int, hb: HorseBody, anchor: Vector3) -> Vector3:
+	var a := v.player_actor
+	var out := Vector3.INF
+	var n := {}
+	for k in 12:
+		var p := hb.global_position + hb.forward().rotated(Vector3.UP, TAU * k / 12.0) * 1.7
+		await _to(a, p)
+		var kind := String(vm.interact_target(slot).get("kind", "nothing"))
+		n[kind] = int(n.get(kind, 0)) + 1
+		if kind == "mount" and (out == Vector3.INF or p.distance_to(anchor) > out.distance_to(anchor)):
+			out = p
+	print("      round her, 1.7 m off, the key means: %s" % n)
+	return out if out.is_finite() else hb.global_position
+
+
 ## {near, s, turns, swam, bridge, way: [points]}
 func _ride(hb: HorseBody, to: Vector3) -> Dictionary:
 	var pc := v.player_ctrl
@@ -101,12 +122,16 @@ func _run() -> void:
 	var hb := vm.body(slot)
 	var from := hb.global_position
 	var heading := hb.heading
-	var beside := from + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.2
-	v.world.teleport_player(a, Vector3(beside.x, v.world.ground_y_at(beside.x, beside.z) + 0.1, beside.z))
-	await _ticks(10)
+	var beside := await _beside(vm, slot, hb, anchor)
+	await _to(a, beside)
+	var said := vm.prompt_for(slot)
 	await _key(&"interact")
 	var up := await _until(func() -> bool: return vm.is_mounted(slot) and vm._getting_on(slot) == null, 15.0)
-	_ok("RB1", saddled and up, "up by the key beside her at the stable %s (saddled %s, prompt '%s')" % [from.snappedf(0.1), saddled, vm.prompt_for(slot)])
+	_ok("RB1", saddled and up, "up by the key beside her at the stable %s (saddled %s, the rail at %s, prompt '%s')" % [from.snappedf(0.1), saddled, anchor.snappedf(0.1), said])
+	if not up:
+		print("RIDE TO BARROW: not up, the rest says nothing")
+		quit(1)
+		return
 	var mark: Vector3 = ValleyOrientation.of(v)._places()["barrow"]
 	var r := await _ride(hb, mark)
 	print("      the mark at %s, %.0f m off; his way: %s" % [mark.snappedf(0.1), from.distance_to(mark), r.way])
@@ -130,8 +155,7 @@ func _run() -> void:
 		b.global_position = from + u * 9.0
 		b.rotation.y = TAU * k / 24.0
 	hb.place(from, heading)
-	v.world.teleport_player(a, Vector3(beside.x, v.world.ground_y_at(beside.x, beside.z) + 0.1, beside.z))
-	await _ticks(10)
+	await _to(a, beside)
 	await _key(&"interact")
 	up = await _until(func() -> bool: return vm.is_mounted(slot) and vm._getting_on(slot) == null, 15.0)
 	r = await _ride(hb, mark)

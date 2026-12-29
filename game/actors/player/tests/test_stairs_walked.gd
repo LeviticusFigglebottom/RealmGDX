@@ -1,6 +1,6 @@
 extends SceneTree
 ## Every stair the game builds inside its walls, walked up and down by the hero's own body with its real collision, HeroWay on: the
-## stairs of homes (straight, boxed, turned), the flights and spirals of the dungeons. (The inn's: test_m2_fixes; The steps to every house's door are
+## stairs of homes (straight, boxed, turned), the flights and spirals of the dungeons. (The inn's is fall_sweep; the steps to every house's door are
 ## test_house_entries, the towers and other places test_place_bodies_walk, the dungeons' mouths test_db_mouths_walk.)
 ##   SW1  up at a walk, up at a run, up with somebody a step behind, and down at a walk: whoever comes there without HeroWay comes there
 ##        with it, and loses less than LATE of the time
