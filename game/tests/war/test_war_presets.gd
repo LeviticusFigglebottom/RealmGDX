@@ -110,9 +110,11 @@ func _march(gate: String) -> void:
 	var got := await _pledge()
 	_ok(gate, "MARCH: the muster rail takes the pledge", got.begins_with("march:") and got != "march:0", got)
 	await _flagon("sleep")
-	await _close_cards()
+	if _wc().card_kind() != "march":            # he slept past eight: the host's card is what he wakes to
+		await _close_cards()
 	await _hours_until(func() -> bool: return _wc().card_kind() == "march", 3)
-	_ok(gate, "MARCH: at 08:00 the host asks him to fall in", _wc().card_kind() == "march", _card_text().left(300))
+	_ok(gate, "MARCH: at 08:00 the host asks him to fall in", _wc().card_kind() == "march", "hour %d, card '%s', waiting %s, told %s, marching %s; %s" % [_hour(), _wc().card_kind(), str(_wc().pending()),
+		str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))), str(ValleyBattle.of(v).marching), _card_text().left(300)])
 	await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:
