@@ -224,7 +224,7 @@
     "toast_push": "A tie: the stakes go back.",
     "toast_tips": "An hour on the barrel: %d copper in tips from a crowd of %d.",
     "toast_wed": "You and %s are wed. %s moves in with you at %s.",
-    "toast_child": "A child is born: %s.",
+    "toast_child_taken": "You have taken in a child without a home: %s.", "notice_child_taken": "%s, a child without a home, is taken in by %s and %s.", "toast_child": "A child is born: %s.",
     "toast_heir": "%s takes up the family's road. %s is remembered.",
     "toast_heir_named": "%s is your heir.",
     "notice_wed": "%s and %s were wed on the green at Belorgard.",

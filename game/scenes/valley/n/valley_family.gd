@@ -414,11 +414,21 @@ func on_new_day(slot: int, d: int) -> void:
 	var full := "%s %s" % [nm, String(live.get("surname", ""))]
 	var note := word("notice_child") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))]
 	var hm := _home_node()
-	if hm != null and hm.has_method(&"child_notice"):  # lane N weave: born in the family's own house
+	var old := takes_in(slot)
+	if old:
+		note = word("notice_child_taken") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))]
+	elif hm != null and hm.has_method(&"child_notice"):  # lane N weave: born in the family's own house
 		var at_home := String(hm.call(&"child_notice", slot, full, String(live.get("full_name", "")), String(sp.get("name", ""))))
 		note = at_home if at_home != "" else note
 	_notice(slot, "event.Birth", note)
-	_toast(word("toast_child") % full)
+	_toast(word("toast_child_taken" if old else "toast_child") % full)
+
+
+## Whether the one he is wed to is old: no child is born to them, one without parents is taken in, and is as much their own.
+func takes_in(slot: int) -> bool:
+	var store: Object = _store()
+	var id := int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0))
+	return store != null and id != 0 and String((store.call(&"person", id) as Dictionary).get("age_band", "adult")) == "elder"
 
 
 ## The child as one of Belorgard's people (a Person row, the parent's kin), so the town's store knows them.

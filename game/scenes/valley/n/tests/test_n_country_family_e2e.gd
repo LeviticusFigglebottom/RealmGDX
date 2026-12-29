@@ -5,7 +5,7 @@ extends "res://scenes/valley/n/tests/test_n_known_e2e.gd"
 ##   CW2 COURT    a walk and a gift a day, once each; after some days the question may be asked, and is answered
 ##   CW3 WED      the next morning before all the village: the prompt names the place, the card, the vows; the one store knows them as wed
 ##   CW4 KEPT     after F5 and F9 the talk with husband or wife has "Our family"; nobody else is to be courted
-##   CW5 CHILD    in the days after a child is born to them
+##   CW5 CHILD    in the days after a child is born to them, or taken in where husband or wife is old
 ## Planted: N_COUNTRY_PLANT=couples (nobody asks who is wed): CW1 red
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_country_family_e2e.gd [-- seed=1]
 
@@ -196,4 +196,6 @@ func _play() -> void:
 	for _d in 3:
 		await morrow()
 		await D.frames(30)
-	_ok("CW5", (vf.state(slot).get("children", []) as Array).size() == 1, "a child is born to them in the days after", str(vf.state(slot).get("children", [])).left(200))
+	var old := String((v.session.deeds.store.call(&"person", int((vf.state(slot)["spouse"] as Dictionary)["npc_id"])) as Dictionary).get("age_band", "")) == "elder"
+	var told := v.session.notice_feed != null and str(v.session.notice_feed.to_dict(slot)).contains(String(ValleyFamily.word("notice_child_taken" if old else "notice_child")).get_slice("%s", 1).strip_edges())
+	_ok("CW5", (vf.state(slot).get("children", []) as Array).size() == 1 and told and vf.takes_in(slot) == old, "a child comes to them in the days after: born, or taken in where one of them is old (%s)" % str(old), str(vf.state(slot).get("children", [])).left(200))
