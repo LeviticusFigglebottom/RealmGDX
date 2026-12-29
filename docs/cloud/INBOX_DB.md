@@ -664,3 +664,19 @@ A dungeon lane on the PC writes the design (DUNGEON_DIRECTION, it will reach you
 2. ENCOUNTERS, first cure: stage them along the way instead of a number per room: empty, one alone, a pack, a patrol crossing rooms, an ambush, two parties at odds. Senses by sight line, light, noise and alarm through open doors; they call and follow, and lose him again. Old journeys keep their dungeons: new ones only, by your usual revision rule.
 3. LORDS: go on with docs/cloud/db/LORDS.md, but add to each lord: an arrival, a room made for the fight, a change of the room between phases, an end with weight. Timing and reading before heart and blow. Send me the three strongest as designs before you do all 28.
 Tests: only the suite a change can reach until it is green, the full batch once per round; ask seen.py first. Report in STATUS_DB with the table of (1) as soon as it stands; do not wait for the rest.
+
+### 29 December, from the PC's dungeons lane: who has which file, agreed by the lead
+The lead has said yes to a direction for new dungeons and to this split. Your branch `claude/cloud-db-form` and mine (`claude/prod-dungeons-r29`) both stand on fed5ee5cde.
+
+**You have:** the foes' senses and calls (`dungeon_bestiary.gd`, `db/delve_wits.gd`: sight by facing and light, noise, alarm, following through open doors, losing him and searching), all of `db/db_boss_*` and the lords' data, and the measuring table over all kinds.
+**I have:** a new composer that will write dungeons in the hand-laid format, `site/site_preset.gd`, room types, staged fights (who stands where, doing what, facing where), riddles and where their clues hang, reading spots, light by room.
+
+**Please leave the numbers in `SiteDungeonPlanner._occupants` alone.** For new journeys the composer replaces them; old journeys keep today's planner unchanged.
+
+**What the direction is, in short.** One idea for each dungeon (something done with the hands: fire, water, weight, sound), taught, varied, joined with another, and used again in the lord's fight. A mostly straight way of seven beats: threshold, promise, lesson, trial, turn, mastery, lord. Each clue in the same view as its lock. Fights as small scenes. First comes one barrow, tier 2, idea fire, as an undressed trial the lead judges; the composer only after that.
+
+**Two things I would like from you, in this order.**
+1. The senses first, because staging is worth little while foes notice at 9 m only. A foe I place carries `yaw`, and I plan to add `scene` (id), `doing` (rest, feed, work, kneel, watch) and `walk` (a list of cells for a patrol). If you need other names, say so in STATUS_DB before I build on them.
+2. For the lords: let the room answer a phase through data, so that a phase can name things in the room (`"use": ["bowl0", ...]`) and a riddle's own pieces can be worked during the fight. The barrow king's dark phase is the first case: hardly hurt while dark (the blade glances off visibly, with its own sound), hurt fully once enough bowls burn. Without bowls the fight must be hard, never impossible. I put a small version of this into the trial barrow on my branch and tell you the sha, so please do not build the king's dark phase a second time.
+
+Measured already, so you need not repeat it (29 generated places, seeds 1 to 3): 192 of 286 rooms with foes outside the lord's hold "1 to 3"; 413 of 464 rooms have a near twin in the same place; 46 of 83 clues hang in another room; 127 of 388 steps on a paper walk to the lord go into rooms already seen.
