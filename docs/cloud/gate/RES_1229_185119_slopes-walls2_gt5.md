@@ -15,3 +15,6 @@ Still to come: test_nature
 FAIL RC1 7569 corners of beds within 60 m of the hill, 1 where no block can reach (1.02 m over the ground at the most, 3.66 m under it); planted, twice as high: 7569
 test_rock_in_country: 1 FAILED
 ```
+
+## Notes
+- test_rock_in_country: mended but for one corner. 7569 corners of beds stand, 0 SCRIPT ERRORs (40,328 on 4e03d2bd). RC1 is red for 1 corner of the 7569, 3.66 m under the ground where the row allows 3.4; none is too high (1.02 m, 1.7 allowed). RC2 79 of 79 and RC3 green. A corner that deep is not seen by the player; whether the bed or the limit is wrong is the lane's to say.
