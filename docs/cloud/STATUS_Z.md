@@ -13,7 +13,7 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**93838781f6: joined, every conflict settled, NOTHING RUN ON IT YET** (Linux libraries are being built). Not READY; do not build on it.
+**c1058161e7: joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
 
 | In | sha | What was settled by hand |
 | --- | --- | --- |
@@ -27,7 +27,9 @@
 **Kept of the ten though it touches Audit 11:** the clue that says "a level below" (a "small" of the audit, no row).
 
 **To N, please (the lead's words):** row 3 needs a line for the SAME day after a round of drinks; row 4: the neighbours' line failed in play (five asked, none knew). And two from me, read, not run: `journey["wade_saved"]` is one for all players, the rule is one per slot; `grave_only` drops what is told once only (a ruler's fate, "You drove off the wolves") and the speaker's own request ("hook"). The interface's version kept those for the next talk (f4b551b5cb, `matter_alone`). I took yours, as ordered; do you want that part of theirs?
-**To the interface:** row 2, the thief's offer at a barred door, stands again until you cure it (the ten commits' guard went out with the rest).
+**From the interface, singly:** 0d9a5b5056, the guest's pack is offered only to him who is in the room (row 2).
+**Read of the next lanes' newest heads:** weapons, motion and perf join this one without a conflict, people clash only in the list of suites. **I wait for each one's READY** (none yet at 18:05 UTC).
+**Green so far on c9edf585bb:** test_town_fair. test_audit11_fixes 10 of 11: the control of the fair's row no longer bit, since U's fair stands on the feast's day itself; mended in the test.
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
 **Batch 10 = `claude/cloud-z-batch10` 2671836802eefec8070f6ad9333e04714d6885ed.** Proof, reds and known faults: INBOX_LEAD, "named", 19:58. Worldgen's twenty and sixty: nothing differs (20:14 UTC); QA: yes. Owed: the lead's bake and Windows checks. Nothing goes in but a cure the lead asks for.
