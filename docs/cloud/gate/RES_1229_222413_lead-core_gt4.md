@@ -1,11 +1,12 @@
-# Result 1229_222413_lead-core_gt4 (part, 22:47 UTC, 173 to come)
+# Result 1229_222413_lead-core_gt4 (part, 22:48 UTC, 173 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 7 pass, 1 not green; SCRIPT ERROR 0
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
 
-**Reds so far:** none.
+**Reds so far:**
+- **OLD** row 32 test_bare_foes_aim, nine rows (BF1 to BF4) of the staff's spell: the same nine with the same figures on 86ae59887d and fed5ee5cde; the test's, not the game's: GT3 has shown why (RES_1229_181704_weapons_gt3).
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
