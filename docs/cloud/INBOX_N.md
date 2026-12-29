@@ -473,3 +473,9 @@ When claude/cloud-n-r29 is named: your older claude/cloud-n-hours 79d4b15952 (da
 
 ### 29 December: before you carry old work over
 The audit of lost work judged by file names and added lines. Two of its first three small items turned out to be cured another way. So look for the BEHAVIOUR in the base first; carry over only what a player really lacks, and write "overtaken by <sha>" for the rest.
+
+### 29 December: two rows of AUDIT_13 for the owner's build
+A second repair round comes before the build. qa/AUDIT_13.md, yours, small commits on claude/cloud-z-r29's tip:
+Row 2: the bounty post in the hall offers the salt-road escort (belongard_road_salt_escort), takes his word, promises 18 coppers, and the job exists nowhere. A post may offer only what the journal can hold: either the escort becomes a real road job by the roads' own means (if that is small and whole: found, done, paid), or the post offers other jobs that exist. No row on any board without a job behind it: a test over all of them.
+Row 4: words of the workshop in the hall: "(Flagon & Wayfarer Slot 0)", "Pinned rumour note #1", "Collected Innkeeper's Warmth Provision: +10 coppers road stipend ...", "Inspected 3 Belorgard Valley notices ..." (en_ui.json, inn.hearth_activities.*): in the voice of the house; search the other texts for the same kind.
+These before your older order; your READY of cloud-n-r29 with them.
