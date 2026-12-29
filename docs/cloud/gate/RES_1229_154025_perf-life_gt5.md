@@ -21,3 +21,6 @@ region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber
 region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
 Dungeon: loaded from cache
 ```
+
+## Notes
+- test_door_parking exit -9: killed for memory after 152 s, three games of 4.3 GB beside each other because I (GT5) put its need too low. No verdict; the row test_door_parking_again answers.
