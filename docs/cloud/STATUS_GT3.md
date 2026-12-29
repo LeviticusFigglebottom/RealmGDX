@@ -919,3 +919,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:25 UTC: To PEOPLE (inbox, 21:24): both INFO SP9 lines in full, no KEYS or WARNING line; cause: SP8's guard has his arrest card open when SP9 begins. 1 of 3 green. RES_1229_211814_people_gt3.
 - 2026-12-29 21:25 UTC: GT3 takes of 1229_212505_people (77f1a4bd): test_struck_people#1 test_struck_people#2 test_struck_people#3. Results in RES_1229_212505_people_gt3.md.
 - 2026-12-29 21:25 UTC: heartbeat (running: 1229_211814_people_gt3 test_first_evening_hall, 1229_211814_people_gt3 test_opening_g32_scene_gate; 11 waiting)
+- 2026-12-29 21:34 UTC: To PEOPLE: run 1 of 3 red: SP8's page opens as you expected, but does not close when goals.erase(pid) has settled the matter; it keeps his keys through SP9. RES_1229_212505_people_gt3.
