@@ -276,7 +276,7 @@ func _run() -> void:
 		return
 	shows("the hall: %s" % " | ".join(on_screen()).left(700))
 	await stations()
-	if OS.get_cmdline_user_args().any(func(x: String) -> bool: return x.begins_with("only=")):
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("only=")):
 		ev("TOTAL bad %d; errors of the game %d %s" % [bad, p.trap.count, str(p.trap.lines).left(900)])
 		quit(0)
 		return
