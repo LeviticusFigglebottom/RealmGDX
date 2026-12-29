@@ -3,8 +3,8 @@ extends "res://scenes/valley/n/tests/test_n_evening_e2e.gd"
 ## a place's inn and beside the people he asks (code: the road is other suites'), and E, the card's buttons, F5, F9, W and the crouch key are his.
 ##   KN1 GUEST   he stands the table a drink, gets up, and speaks with one who drank, the same evening: no greeting for a stranger; the same after F5 and F9
 ##   KN2 TALK    somebody he has only spoken with, after F5 and F9 (their talk is laid out anew): no stranger either. One he never met still says so
-##   KN3 HOUSE   a house of the place takes fire after he has spoken with somebody there that day: of five asked within hours at least two speak of it, in
-##               other words each
+##   KN3 HOUSE   a house of the place takes fire after he has spoken with somebody there that day: of up to five asked within hours who have no matter of their own
+##               on their heart at least three speak of it (both, where only two are to be found), in other words each
 ##   KN4 POND    he goes under in the pond until it has beaten him, wakes beside Osric Wade; of five neighbours asked the same day at least three have
 ##               heard, no two in the same words
 ## Planted: N_KNOWN_PLANT=stranger (nobody knows him the same day, nor after a load, as it was): KN1, KN2 red. =deaf (the day's matters are those of its first talk): KN3 red.
@@ -234,7 +234,7 @@ func _house(rec: Dictionary) -> void:
 	var lines := {}
 	var fire_rows := (SettlementVoice.doc()["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r.get("matter", "")) == "fire")
 	var asked := 0
-	for _round in 3:
+	for _round in 8:
 		for a: SettlementCrowd.Agent in out_of_doors(rec):
 			if asked >= 5 or lines.has("?" + a.key):
 				continue
@@ -242,6 +242,8 @@ func _house(rec: Dictionary) -> void:
 			if said.is_empty() or lines.has("?" + answered):
 				continue
 			lines["?" + answered] = true
+			if not greets(said):                          # a matter of their own weighs on them, and is said alone (the lead's rule)
+				continue
 			asked += 1
 			for l: Array in said:
 				for r: Dictionary in fire_rows:
@@ -251,7 +253,7 @@ func _house(rec: Dictionary) -> void:
 					if String(l[1]).contains(part):
 						lines[String(l[1])] = true
 	var spoke := lines.keys().filter(func(k: String) -> bool: return not k.begins_with("?"))
-	_ok("KN3", greets(before) and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
+	_ok("KN3", greets(before) and lit and TownLife.today(v) == day and asked >= 2 and spoke.size() >= mini(3, asked), "a house of %s burns, and the same day most of the %d asked who have no trouble of their own speak of it, each in other words" % [rec["name"], asked], str(spoke))
 
 
 func secs(n: float) -> void:
