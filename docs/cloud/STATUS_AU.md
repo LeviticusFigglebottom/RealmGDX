@@ -2,6 +2,15 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 29 December: repairs (this wins over everything below)
+Base `claude/cloud-z-r29` 72b32358a7, branch `claude/cloud-au-r29`. Nobody has listened to anything.
+
+| Order | State | What is known |
+| --- | --- | --- |
+| 1 `test_world_audio_bridge` | in work | - |
+| 2 `test_places_voice` | in work | three lands and three dungeon kinds have no recipe: they sound like the meadow and like a cave |
+| 3 list of what is silent | in work | - |
+
 ## HANDOFF 23 Dec
 For whoever takes over with no memory of this session. Nobody has ever listened to any of this: all is measured.
 
