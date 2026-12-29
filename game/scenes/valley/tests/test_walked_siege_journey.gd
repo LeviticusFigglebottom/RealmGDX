@@ -241,16 +241,17 @@ func _run() -> void:
 	# The most a stall may ask is four times the usual (GAME_PLAN 4.4): a town whose bread stands there already cannot make it dearer.
 	var most := int(ValleySurfaces.BASE_PRICES[&"grain"]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
 	var dear := func(p: int) -> bool: return p > chron_grain or p == most
-	_ok("SHORTAGE", "food costs more than the Chronicle's own price under the siege, at the town's stalls and on the Market page",
-		dear.call(g1) and dear.call(page) and ValleySiege.severity(lv.session) > 0.2,
-		"stall %d, page %d (Chronicle %d, before %d), severity %.2f, %s" % [g1, page, chron_grain, g0, ValleySiege.severity(lv.session), str(vs.state().siege)])
+	# The stalls' own plain price has the season in it, which the Chronicle's board has not: they are held against themselves without a siege.
+	var blind := g1
 	if _mid(lv, town) != &"":
 		ValleySiege.planted_blind_stalls = true
 		ValleySiege.apply_market(lv.session)
-		var blind := surf.buy_price(&"grain", _mid(lv, town))
+		blind = surf.buy_price(&"grain", _mid(lv, town))
 		ValleySiege.planted_blind_stalls = false
 		ValleySiege.apply_market(lv.session)
-		_ok("SHORTAGE", "planted: stalls that know nothing of the siege, as they were, fail that row", chron_grain == most or not dear.call(blind), "stall %d" % blind)
+	_ok("SHORTAGE", "food costs more than the Chronicle's own price under the siege, at the town's stalls and on the Market page",
+		dear.call(g1) and (_mid(lv, town) == &"" or g1 > blind or g1 == most) and dear.call(page) and ValleySiege.severity(lv.session) > 0.2,
+		"stall %d (plain %d), page %d (Chronicle %d, before %d), severity %.2f, %s" % [g1, blind, page, chron_grain, g0, ValleySiege.severity(lv.session), str(vs.state().siege)])
 	if _mid(lv, town) != &"":
 		var why := surf.submit(slot, &"buy", {source = &"market", good = &"grain", qty = 1, market = _mid(lv, town)})
 		surf.flush()

@@ -191,7 +191,7 @@ func _truce(pt: Dictionary, good: String) -> void:
 	await _shut()
 	var plain := _plain(good)
 	under = now
-	var top := ValleySurfaces.BASE_PRICES[StringName(good)] * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
+	var top: int = int(ValleySurfaces.BASE_PRICES[StringName(good)]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
 	var dear := func(p: int) -> bool: return p >= mini(top, plain + maxi(1, plain / 5))
 	_gate("SS5", at and b and paid > 0 and sev >= 0.2 and dear.call(now) and now > 0, "under the truce he bought the stall trades, and food is dear",
 		"ransom %d, severity %.2f, %s at %d, plain %d" % [paid, sev, good, now, plain])
