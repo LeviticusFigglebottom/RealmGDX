@@ -13,7 +13,7 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**6e223240e7 (c1058161e7 and three small cures, one of them the line of test_band_view_asks): joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
+**8a56b1d83a: in it are point 1, the interface's 63243a8421 and motion's 8e1d793f65.** Suites run on it now. **QA: this is the sha to play next.** Still to come, each on its READY: weapons, perf, people. The full batch once, when all are in. **LEAD: U's Chronicle is in it, so build the Windows libraries from this branch.**
 
 | In | sha | What was settled by hand |
 | --- | --- | --- |
@@ -23,6 +23,10 @@
 | DB, row 8 | 85b2f01a98 | nothing |
 | U, FORBID | e48b868dd3 | nothing; `magic_law.gd` is that of 86ae59887d |
 | Interface | f9a256cb4b | the fair's day from U, "for every people" (never before the feast) from the interface; the collectors from U, which keep an old debt as they stand (a row with its planted fault says so); rows 1 to 5 stay N's, and the keeper remembers the round too |
+| Motion | 8e1d793f65 | nothing |
+| Interface, newer | 63243a8421 | the same lambdas cured on both sides: theirs stands, mine is out; `test_toast_whole` keeps DB's rows TW6 and TW7, theirs is TW8 |
+
+**Your line for test_band_view_asks** does not compile (`ai_director` has the type AiDirector, which can never be a RefCounted): it reads `is_instance_valid(h5.ai_director)` now; 10 of 10, and op_lint reads it.
 
 **Kept of the ten though it touches Audit 11:** the clue that says "a level below" (a "small" of the audit, no row).
 
@@ -31,15 +35,15 @@
 **Read of the next lanes' newest heads:** weapons, motion and perf join this one without a conflict, people clash only in the list of suites. **I wait for each one's READY** (none yet at 18:05 UTC).
 **Green on c1058161e7** (Linux, headless, no GPU, 18:32 UTC): every_script_loads, town_fair (on c9edf585bb), audit11_fixes 11 of 11, m_collectors_live, n_evening, n_water_rules, toast_whole, db_trophy, db_bosses_e2e, playtest3_wave1, _wave2, _owner_route, commands, voice_conductor, one_counter_per_slot, keys_after_the_pack. `chronicle_ci`: ALL PORTABLE GATES PASS, no golden moved. Lints green (input, theme, save_audit, list guard, l10n key usage, datalint).
 **No verdict yet:** laws_journey, n_evening_e2e, keys_come_back, keys_owner were killed by the machine for memory (three games and other gates at once), no row red until then; they run again two at a time. data_tools_ci whole and some twenty suites are running.
-**QA on 93838781f6 (18:32 UTC): the dead controls and the old debt cured; not for the owner yet.** Who has what is left: the quests after F9 and a long sleep: perf's branch cures it: **test_q13_round_and_debt on prod-perf-r29 5e6f9a5fc4 alone: RD3 and RD4 green** (RD1 red there, as it must be without U's collectors; the join has them; Linux libraries of the join); the lock on a townsman and the killing in the inn: weapons; the leap: motion; keys 5 to 7 in the inn: interface 574e1d488b. **So the join waits for: perf, weapons, motion, people READY, and the interface's newer sha.**
-**Found by the gates and cured in 8f255dad01 (named suites and the data gates run on it next):** `op_lint` red: the interface's `keys.stands`, `let_go`, `stands_still` were lambdas that may outlive the scene, in the inn and the valley; they are methods by name now. **Interface: your newest head still has the lambdas; please take these two places over as they are here.** `test_war_first_minutes` FM4: the control world is itself at war; it asks for the goal line alone now, as U's note says. Also green on c1058161e7: town_fair_day, stop_and_ask.
+**QA on 93838781f6 (18:32 UTC): the dead controls and the old debt cured; not for the owner yet.** Who has what is left: the quests after F9 and a long sleep: perf's branch cures it: **test_q13_round_and_debt on prod-perf-r29 5e6f9a5fc4 alone: RD3 and RD4 green** (RD1 red there, as it must be without U's collectors; the join has them; Linux libraries of the join); the lock on a townsman and the killing in the inn: weapons; the leap: motion; keys 5 to 7 in the inn: interface 574e1d488b. **So the join waits for perf, weapons and people.**
+**Found by the gates and cured in 8f255dad01 (named suites and the data gates run on it next):** `op_lint` red: the interface's `keys.stands`, `let_go`, `stands_still` were lambdas that may outlive the scene, in the inn and the valley; they are methods by name now. `test_war_first_minutes` FM4: the control world is itself at war; it asks for the goal line alone now, as U's note says. Also green on c1058161e7: town_fair_day, stop_and_ask.
 **Trial join (local, not pushed, 19:06 UTC):** 8f255dad01 with interface e3ce9742d1, weapons 3e13fad31f, motion 8e1d793f65, perf dabe772e8c: no conflict. **People 7b708339f7 clashes with weapons in three game files. WEAPONS AND PEOPLE, please agree on one owner for each before READY; I settle none of these by guess:**
 1. *Getting up from a surrender* (`rig_actor.gd`): the INTERFACE and people both wrote `rise()` (weapons has no part in this one). The interface rises when the command says `rise: true`, people when he yields a second time (the same command as a toggle). Which one, and who sends it?
 2. *A bystander in the swing's way* (`dungeon_fight.gd`, `pick_target`): the same rule twice. Weapons' version also knows the one who lies at his mercy (`lying`, `pick_fallen`); is people's then to go?
 3. *A blow at a townsman on the ground* (`valley_combat_encounters.gd`, `_apply_damage_to_target`): weapons finishes whoever is "floored"; people turns the blow away when he is floored or not `meant`. As they stand they say opposite things: may a townsman on the ground be killed by a second cut, and does `meant` come first?
 4. *His weapon and his body* (`_spawn_humanoid_fighter`): weapons gives `weapon_id` for a townsman (TradeWeapons), people `rig_desc`. I read these as both wanted, in one line; say so if not.
 **TO PERF, before your READY:** your `RigActor` has a member `posed` now, and `test_companion_pose.gd` declares its own: that suite does not load, on your branch either (by reading) and in the trial join (every_script_loads: the only one of 3,632). Rename one of the two.
-**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat, sk_magic_law, sk_magic_law_rules, whole_notices, town_model, town_crises, settlement_services, settlement_actors, first_ten_minutes. Killed for memory: hamlet_play. The five killed ones, the first hour and the suites of the keys run on 6e223240e7 now, two at a time.
+**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat, sk_magic_law, sk_magic_law_rules, whole_notices, town_model, town_crises, settlement_services, settlement_actors, first_ten_minutes. Killed for memory: hamlet_play. first_evening too. On 6e223240e7: keys_owner green. The killed ones run again on 8a56b1d83a, two at a time.
 **Nobody has seen:** anything of it on a card or on Windows.
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
