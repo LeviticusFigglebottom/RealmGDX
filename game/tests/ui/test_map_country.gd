@@ -14,6 +14,7 @@ extends SceneTree
 ##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
 ##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
 ##   CM19 his own arrow lies over everything, also over the banner of his quest
+##   CM22 a house's name stands by its own sign or is led to it; planted: led from the edge of the whole pile
 ##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
 ##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
@@ -73,6 +74,40 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
+
+
+## He stands at the inn's door, in the middle of the town: its name stands by its own sign, or a line leads to that very sign.
+func _names_at_their_signs(page: MapScreen, canvas: Control) -> void:
+	var inn: Array = ((page.get(&"_chart") as Dictionary)["places"] as Array).filter(func(p: Dictionary) -> bool: return String(p.get("sign", "")) == "mug")
+	u.check(inn.size() == 1, "CM22: the inn is on his map", inn.size())
+	if inn.size() != 1:
+		return
+	var script := canvas.get_script() as GDScript
+	var adrift := {false: [], true: []}
+	var named := {false: 0, true: 0}
+	for old: bool in [false, true]:
+		script.set(&"planted_pile", old)
+		for shape: Vector2 in SHAPES:
+			for span: float in [330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"goal", &"pins", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				c.set(&"hero", {"at": (inn[0]["at"] as Vector2) + Vector2(4, 4), "yaw": 0.0})
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", inn[0]["at"])
+				for r: Dictionary in c.call(&"layout"):
+					if int(r["id"]) == int(inn[0]["id"]) and (r["label"] as Rect2).has_area():
+						named[old] += 1
+						var l: Rect2 = r["label"]
+						var line: PackedVector2Array = script.call(&"lead_of", r)
+						var from: Vector2 = line[0] if not line.is_empty() else (r["at"] as Vector2).clamp(l.position, l.end)
+						if from.distance_to(r["at"]) > float(r["h"]) * 0.8 + 12.0:
+							adrift[old].append([shape, span, snappedf(from.distance_to(r["at"]), 0.1)])
+				c.free()
+	script.set(&"planted_pile", false)
+	u.check(adrift[false].is_empty() and named[false] >= 5, "CM22: the inn's name belongs to its own sign: named on %d of 9 sheets" % named[false], adrift[false])
+	u.check(not adrift[true].is_empty(), "CM22 planted: led from the edge of all that lies there it is adrift", adrift[true])
 
 
 ## The whole country is the largest picture of the map: the title and the tabs leave it the window, the column folds away.
@@ -453,6 +488,8 @@ func _go() -> void:
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
 	# CM18, CM19, CM20
 	await _the_task(page, canvas, mk)
+	# CM22
+	await _names_at_their_signs(page, canvas)
 	# CM21
 	await _unfolded(host, page, canvas)
 	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)

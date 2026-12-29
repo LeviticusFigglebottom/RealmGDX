@@ -11,6 +11,7 @@ signal held_changed                    # his hand is on the chart, or off it
 const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const PlaceSign := preload("res://ui/map/place_sign.gd")
 const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a wild place (place_book.gd)
+static var planted_pile := false
 const LAST: Array[String] = ["goal", "hero"]      # drawn over everything else, in this order
 const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
 const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
@@ -411,7 +412,8 @@ func _lay_out() -> Array[Dictionary]:
 		out.append(w)
 	for w: Dictionary in out:
 		w["label"] = Rect2()
-		w["pile"] = _pile(w, out)
+		# A house's name belongs to its own sign: led from the edge of all that lies there, it began at the town's far side, in the road.
+		w["pile"] = w["mark"] if w["what"] == "landmark" and not planted_pile else _pile(w, out)
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
