@@ -291,7 +291,7 @@ func _pond() -> void:
 	var heard: Array = []
 	var asked := {}
 	var talk := v.get_node_or_null("ValleyTalk") as ResidentTalk
-	for _round in 4:
+	for _round in 10:                                   # (people walk on while he comes up: he tries the next, and them again)
 		var near: Array = talk._candidates()
 		near.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return a.global_position.distance_squared_to(x["pos"]) < a.global_position.distance_squared_to(y["pos"]))
 		for c: Dictionary in near:
