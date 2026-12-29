@@ -116,6 +116,15 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	step["bias_deg"] = InteractPick.HARD_DEG
 	_ok(_id(InteractPick.choose([chest, step], o, fwd)) == "step", "a hard word still goes first")
 	_ok(_id(InteractPick.choose([door, _c("res", Vector3(0, 0, -0.6), false, 2.8)], o, fwd)) == "door", "a passer-by before the door he looks at does not take the key")
+	# A person or a body he looks straight at, a box or a board 15 degrees beside it: not the fixed thing for standing still.
+	var body := _c("body", Vector3(0, 0, -1.3), false, 2.8)
+	var box := _c("box", Vector3(sin(deg_to_rad(15.0)), 0, -cos(deg_to_rad(15.0))) * 1.2, true)
+	InteractPick.planted_fixed = true
+	var kept := _id(InteractPick.choose([body, box], o, fwd))
+	InteractPick.planted_fixed = false
+	_ok(_id(InteractPick.choose([body, box], o, fwd)) == "body" and _id(InteractPick.choose([body, box], o, fwd, "box")) == "body" and kept == "box",
+		"he looks at the body, not the box beside it, the box held or not (planted: %s)" % kept)
+	_ok(_id(InteractPick.choose([body, box], o, box["pos"])) == "box", "turned to the box: the box")
 	# Two stalls, two people in reach: the services and the talk choose by the same look.
 	var near_stall := {"id": "near", "pos": Vector3(1.0, 0, 0)}
 	var seen_stall := {"id": "seen", "pos": Vector3(0, 0, -2.0)}

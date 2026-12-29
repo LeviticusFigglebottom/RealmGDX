@@ -22,6 +22,7 @@ extends RefCounted
 ##   7. While he looks straight at a thing (within LOOK_DEG), the lesser wishes of other places (a bias under HARD_DEG) are not heard:
 ##      not for what lies outside the middle of his view (CENTRE_DEG) or farther off than that thing, and what is fixed and lies behind a fixed thing he looks at
 ##      is not to be had at all (the fire beyond the door he stands before). So nearer is not enough to take the key.
+##      Nor is standing still: beside a person or a body he looks straight at, a fixed thing he does not look at has no bonus (4).
 
 const MAX_RISE_M := 2.5
 const CLOSE_M := 1.3
@@ -38,6 +39,8 @@ const LOOK_DEG := 12.0
 const BEHIND_M := 0.4
 ## Tests only: the lesser wishes count wherever he looks, as before.
 static var planted_wishes := false
+## Tests only: a fixed thing beside the one he looks at keeps its bonus, as before.
+static var planted_fixed := false
 
 ## The id chosen last time ("" when nothing was in reach).
 var held_id := ""
@@ -81,7 +84,8 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 			if beyond and fixed and ang <= LOOK_DEG and bool(seen["fixed"]):
 				continue
 		var s := ang + d * DEG_PER_M
-		if fixed and ang <= CENTRE_DEG:
+		var beside := not planted_fixed and not seen.is_empty() and not bool(seen["fixed"]) and ang > LOOK_DEG
+		if fixed and ang <= CENTRE_DEG and not beside:
 			s -= FIXED_BONUS_DEG
 		s -= bias
 		var id := String(c.get("id", ""))
