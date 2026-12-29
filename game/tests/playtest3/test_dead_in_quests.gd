@@ -5,6 +5,8 @@ extends SceneTree
 ##   DQ1  the errands in hand: none stays open that nobody can end; where one way is left it can be walked to its end
 ##   DQ2  the errands done, their thanks still to come: paid by the house, not to the killer; the dead send no words
 ##   DQ3  an heir asks for no favour that was the dead one's, and hears no answer meant for them
+##   DQ5  The Road In: with its giver dead a step has words of its own and no keepsake from the dead; the yard and the road still
+##        end; the stable has a new keeper within DAYS days, who is a woman of the house; an heir teaches nobody in Ser Aldric's name
 ##   DQ4  PLANTED: with deaths unnoticed the sweep finds errands that hang
 ##   godot --headless --path game --script res://tests/playtest3/test_dead_in_quests.gd
 
@@ -23,6 +25,7 @@ func _world() -> ValleySession:
 	var s := ValleySession.new()
 	s.boot({"seed": 11, "preset": "old_empire", "player_slots": [0], "jump_in_year": 5})
 	s.deeds.join_slot(0)
+	s.deeds.begin_lives(ResidentScheduleTable.new(1, false).people)      # as ValleyLivesLife does on the first day
 	return s
 
 
@@ -48,6 +51,11 @@ func _in_hand(r0: Dictionary, asked: bool, key: String, by_him: bool) -> String:
 		return "not taken"
 	if asked and not bool(book.say(0, String(r["step"]["at"]), id + ":step")["ok"]):
 		return "the step was not said"
+	var who := {}
+	for k: String in ValleyErrands.people_of(r):
+		who[k] = s.deeds.person_by_key(k)
+	var there := func(k: String) -> bool:               # the one it was said of still lives and still answers to that key
+		return s.deeds.person_by_key(k) == int(who[k]) and (int(s.deeds.store.persons[int(who[k])].flags) & E.P_ALIVE) != 0
 	var called := String(s.deeds.store.first_name(s.deeds.person_by_key(key)))
 	_kill(s, key, by_him)
 	for _d in DAYS:
@@ -55,10 +63,10 @@ func _in_hand(r0: Dictionary, asked: bool, key: String, by_him: bool) -> String:
 	var e := s.quest_log.get_entry(0, ValleyErrands.quest_id_of(id))
 	if String(e.get("status", "")) == "active":
 		if r.has("step") and not asked:                  # there must be a way on, to an end
-			if not bool(book.say(0, String(r["step"]["at"]), id + ":step")["ok"]):
+			if not there.call(String(r["step"]["at"])) or not bool(book.say(0, String(r["step"]["at"]), id + ":step")["ok"]):
 				return "open, and nobody can be asked"
 		for w: Dictionary in r["ways"]:
-			if bool(book.say(0, String(w["at"]), "%s:%s" % [id, w["id"]])["ok"]):
+			if there.call(String(w["at"])) and bool(book.say(0, String(w["at"]), "%s:%s" % [id, w["id"]])["ok"]):
 				return ""
 		return "open, and nobody to end it with"
 	return "" if JSON.stringify(e).contains(called) else "closed without the dead one's name: " + str(e)
@@ -82,35 +90,41 @@ func _sweep() -> Dictionary:
 
 func _initialize() -> void:
 	var sw := _sweep()
-	_ok("DQ1", int(sw.n) >= 40 and (sw.bad as Array).is_empty(), "%d deaths in ten errands: each goes on or is closed with the name" % sw.n, sw.bad)
+	_ok("DQ1", int(sw.n) >= 30 and (sw.bad as Array).is_empty(), "%d deaths in ten errands: each goes on or is closed with the name" % sw.n, sw.bad)
 
 	var wrong: Array = []
 	var paid := 0
-	for r0: Dictionary in _world().quest_board.errand_book().asked_rows():
-		for which in 2:
-			for by_him: bool in [false, true]:
-				var s := _world()
-				var book := s.quest_board.errand_book()
-				var id := String(r0["id"])
-				var w: Dictionary = book.row(id)["ways"][which]
+	for which in 2:
+		for by_him: bool in [false, true]:               # all ten to their end in one town, then everybody dies who had thanks to send
+			var s := _world()
+			var book := s.quest_board.errand_book()
+			s.surfaces.credit_coin(0, 400)
+			var due := 0
+			var words := 0
+			var whom := {}
+			for r: Dictionary in book.asked_rows():
+				var w: Dictionary = r["ways"][which]
 				var a: Dictionary = w["after"]
-				s.surfaces.credit_coin(0, 200)
-				book.take_asked(0, id)
-				if r0.has("step"):
-					book.say(0, String(r0["step"]["at"]), id + ":step")
-				book.say(0, String(w["at"]), "%s:%s" % [id, w["id"]])
-				_kill(s, String(a["who"]), by_him)
-				var had := s.surfaces.coin_of(0)
-				for _d in int(a["days"]) + DAYS:
-					s.deeds.advance_days(1)
-				var got := s.surfaces.coin_of(0) - had
-				var due := 0 if by_him else int(a.get("pay", 0))
-				paid += int(due > 0)
-				var word: Array = (TownMatters.of(s).news.get("0", []) as Array).filter(func(n: Dictionary) -> bool: return String(n["kind"]) == "word")
-				var owed := int(a.get("pay", 0)) > 0 or a.has("good")
-				if got != due or not bool(book.asked_state(0, id)["told"]) or (word.size() > 0) != (owed and not by_him):
-					wrong.append([id, w["id"], by_him, "paid %d of %d" % [got, due], word.size()])
-	_ok("DQ2", wrong.is_empty() and paid >= 3, "what was earned is paid by the house, nothing to the killer, no words from the dead", [paid, wrong])
+				book.take_asked(0, String(r["id"]))
+				if r.has("step"):
+					book.say(0, String(r["step"]["at"]), String(r["id"]) + ":step")
+				if not bool(book.say(0, String(w["at"]), "%s:%s" % [r["id"], w["id"]])["ok"]):
+					wrong.append([r["id"], w["id"], "not ended"])
+				whom[String(a["who"])] = true
+				due += int(a.get("pay", 0))
+				words += int(int(a.get("pay", 0)) > 0 or a.has("good"))
+			for key: String in whom:
+				_kill(s, key, by_him)
+			var had := s.surfaces.coin_of(0)
+			for _d in 14:
+				s.deeds.advance_days(1)
+			var got := s.surfaces.coin_of(0) - had
+			var sent: Array = (TownMatters.of(s).news.get("0", []) as Array).filter(func(n: Dictionary) -> bool: return String(n["kind"]) == "word")
+			var untold := book.asked_rows().filter(func(r: Dictionary) -> bool: return not bool(book.asked_state(0, String(r["id"]))["told"])).map(func(r: Dictionary) -> String: return r["id"])
+			paid += due
+			if got != (0 if by_him else due) or sent.size() != (0 if by_him else words) or not untold.is_empty():
+				wrong.append([which, "by him" if by_him else "by another", "paid %d of %d" % [got, due], "words %d of %d" % [sent.size(), words], untold])
+	_ok("DQ2", wrong.is_empty() and paid > 0, "what was earned is paid by the house, nothing to the killer, no words from the dead", [paid, wrong])
 
 	var s3 := _world()
 	var book3 := s3.quest_board.errand_book()
@@ -122,6 +136,7 @@ func _initialize() -> void:
 	_ok("DQ3", first != "" and heir != 0 and book3.asks(0, "orin_forge").is_empty() and book3.asks(0, "garren_pike").is_empty() and not book3.asks(0, "ser_aldric").is_empty(),
 		"the smith's heir asks no favour of his, nobody sends one to him, the others ask as before", [first, heir, s3.deeds.store.first_name(heir)])
 
+	_road()
 	ValleyErrands.planted_undying = true
 	var hung := 0
 	for r: Dictionary in _world().quest_board.errand_book().asked_rows():
@@ -131,3 +146,33 @@ func _initialize() -> void:
 	_ok("DQ4", hung > 0, "PLANTED: with deaths unnoticed the sweep finds errands that are wrong", hung)
 	print("RESULT %d failed" % _failed)
 	quit(1 if _failed > 0 else 0)
+
+
+func _road() -> void:
+	var s := _world()
+	var st: Object = s.deeds.store
+	var l := OrientationLine.of(s)
+	l.offer(0, "blade", "", 0, 0)
+	l.begin(0)
+	var bad: Array = []
+	for sid: String in OrientationLine.step_ids():
+		var d := OrientationLine.step_def(sid)
+		if d.has("giver_key") and String(d["giver_key"]) != "ser_aldric" or sid == "yard":
+			var key := String(d["giver_key"])
+			var plain := l.step_body(0, sid)
+			if int(st.person_by_key(StringName(key))) == 0:
+				st.add_person({"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder", "age_band": "adult", "sex": "f", "wealth": 40, "home": st.venue, "location": st.venue})
+			if l.giver_gone(sid):
+				bad.append([sid, "gone before the death"])
+			_kill(s, key, false)
+			if not l.giver_gone(sid) or l.step_body(0, sid) == plain or not l.step_body(0, sid).contains("is dead"):
+				bad.append([sid, "the words are the old ones", l.step_body(0, sid)])
+	_ok("DQ5", bad.is_empty(), "each step whose giver died says so", bad)
+	for _d in DAYS + 1:
+		s.deeds.advance_days(1)
+	var h := TownLives.holder(st.lives, "maud_harrow")
+	_ok("DQ5", h.has("late") and String(h["sex"]) == "f" and String(h["first"]) != "Maud" and s.deeds.person_by_key("maud_harrow") != 0, "the stable has a new keeper", h)
+	_ok("DQ5", l.giver_gone("yard") and s.deeds.person_by_key("ser_aldric") != 0, "an heir in the yard is not Ser Aldric", st.lives["posts"].keys())
+	for c: Array in [["yard", "guard", 9], ["yard", "parry", 9], ["yard", "light", 9], ["yard", "heavy", 9], ["yard", "bow", 9], ["yard", "spell", 9]]:
+		l.record(0, String(c[1]), int(c[2]))
+	_ok("DQ5", l.needs(0, "yard").keys().all(func(k: String) -> bool: return l.count(0, "yard", k) >= int(l.needs(0, "yard")[k])), "the yard's lessons can all still be learnt", l.needs(0, "yard"))

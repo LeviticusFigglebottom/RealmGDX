@@ -116,10 +116,9 @@ func _talk_marta() -> Dictionary:
 
 
 func _go() -> void:
-	FlagonDoor.new_journeys_get_the_hall = true
+	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	p = QP.new(self, "evening_hall")
 	var booted: bool = await p.boot_clicks("guided", 1)
-	FlagonDoor.new_journeys_get_the_hall = false
 	if not booted:
 		_ok("EH1", false, "New Journey by its buttons", p.boot_info)
 		quit(1)

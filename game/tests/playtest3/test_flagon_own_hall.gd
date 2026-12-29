@@ -4,6 +4,7 @@ extends SceneTree
 ##   FH2  he walks through the open door and stands in the hall, in the same valley: no other scene, no card, no "Enter"
 ##   FH3  a bed is asked for at the bar, not at the door; on the first visit by day the bed is not offered before Marta's word
 ##   FH6  dice and songs are in the hall, with room to stand at them; in a journey from before they stand before the door
+##   FH7  the pot, the cask and the guest book of the old room are in the hall and do what they did, and the book keeps
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
@@ -42,11 +43,8 @@ func _room_at(v: LivingValley, at: Vector3) -> int:
 
 
 func _run() -> void:
-	FlagonDoor.new_journeys_get_the_hall = true
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	var j: Dictionary = await LJ.begin(self, "own_hall")
-	FlagonDoor.new_journeys_get_the_hall = false
-	var plain := {}
-	FlagonDoor.begin(plain)
 	var v: LivingValley = j.get("v")
 	if not bool(j.ok):
 		ok("FH1", false, "the journey opens", j.get("error"))
@@ -55,10 +53,10 @@ func _run() -> void:
 	for _i in 20:
 		await physics_frame
 	var door := FlagonDoor.of(v)
-	ok("FH1", door.own_hall() and plain.is_empty(), "marked with the switch on, not with it off", [v.session.journey.get(FlagonDoor.HALL_KEY), plain])
+	ok("FH1", door.own_hall() and v.session.rooms_rev == RoomsSwitch.NEW_JOURNEYS, "a new journey has the hall", v.session.rooms_rev)
 	var path := String(j["tmp"]).path_join("own_hall.rlmsav")
 	var saved := v.session.save_valley(path, {}, {})
-	v.session.journey.erase(FlagonDoor.HALL_KEY)
+	v.session.rooms_rev = RoomsSwitch.OLD
 	var back := v.session.load_valley(path)
 	ok("FH1", bool(saved.get("ok", false)) and bool(back.get("ok", false)) and door.own_hall(), "the mark comes back with the save", [saved.get("error", ""), back.get("error", "")])
 	var store: Object = v.session.deeds.ensure()
@@ -92,6 +90,7 @@ func _run() -> void:
 	var launcher: RealmLauncher = j["launcher"]
 	ok("FH2", bool(v.world.landscape.call(&"in_tavern", here)) and is_instance_valid(v) and launcher.active_world == v and v.get_instance_id() == world_before and door.last_enter.is_empty(),
 		"he stands in the hall, in the same valley", [here - (e["room_center"] as Vector3), door.last_enter])
+	ok("FH2", TownKin._busy(v), "nobody calls him across the street while he is in here", "")
 	var bar := door.rest_point(Vector3.ZERO)
 	ok("FH3", bool(v.world.landscape.call(&"in_tavern", bar)) and bar.distance_to(d) > 3.0, "the bed is asked for inside, at the bar", bar - (e["room_center"] as Vector3))
 	FlagonDoor.one_verb = true
@@ -106,7 +105,46 @@ func _run() -> void:
 	for g: Array in [["dice", fam.table_pos], ["songs", fam.stage_pos]]:
 		ok("FH6", bool(v.world.landscape.call(&"in_tavern", g[1])), "in the hall: " + String(g[0]), (g[1] as Vector3) - (e["room_center"] as Vector3))
 		ok("FH6", _room_at(v, g[1]) >= 2, "a man can stand at them within reach, clear of walls and benches: " + String(g[0]), _room_at(v, g[1]))
-	v.session.journey.erase(FlagonDoor.HALL_KEY)
+	var hall := FlagonHall.of(v)
+	for id: String in ["kettle", "cask", "book"]:
+		var p := hall.at(id)
+		var c := hall.interact_candidates(p + (e["room_center"] as Vector3 - p).normalized())
+		ok("FH7", c.any(func(x: Dictionary) -> bool: return String(x["ref"]) == id) and hall.prompt_for({"ref": id}) != "", "in the hall and in the key's reach: " + id, [p - (e["room_center"] as Vector3), c.size()])
+	var hero := v.player_actor
+	hero.vitals.hp = hero.vitals.max_hp * 0.5
+	var purse := v.session.surfaces.coin_of(0)
+	v.session.surfaces.credit_coin(0, 100 - purse)
+	v.session.purse.reconcile(0)
+	var hp := hero.vitals.hp
+	var stew := hall.choose("stew")
+	ok("FH7", bool(stew["ok"]) and hero.vitals.hp > hp and v.session.surfaces.coin_of(0) == 100 - ValleyNeeds.MEAL_PRICE, "a bowl of stew: paid once, and it mends him", [stew, hp, hero.vitals.hp, v.session.surfaces.coin_of(0)])
+	var ale := hall.choose("ale")
+	ok("FH7", bool(ale["ok"]) and v.session.surfaces.coin_of(0) == 97 - ValleyNeeds.MEAL_PRICE, "a mug of ale", [ale, v.session.surfaces.coin_of(0)])
+	hero.rig.wetness = 1.0
+	var t0 := ValleyOrientation.visible_minute(v)      # what the sky shows him: a save read by itself, as above, leaves the Chronicle behind it
+	ok("FH7", bool(hall.choose("warm")["ok"]) and hero.rig.wetness == 0.0 and ValleyOrientation.visible_minute(v) == t0 + 30, "warm and dry after half an hour", [hero.rig.wetness, t0, ValleyOrientation.visible_minute(v)])
+	var res := v.ai_director.residents
+	var guest: ValleyResidents.Agent = res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return int(store.person_by_key(StringName(a.key))) != 0)[0]
+	var me := int(v.session.deeds.person_of(0))
+	guest.pos = e["room_center"]
+	guest.phase = ValleyResidents.PH_AT
+	var pid := int(store.person_by_key(StringName(guest.key)))
+	var liked := int((store.rels.get(pid, {}).get(me, {}) as Dictionary).get("opinion", 0))
+	var stood := hall.choose("round")
+	var again := hall.choose("round")
+	ok("FH7", bool(stood["ok"]) and int((store.rels[pid][me] as Dictionary)["opinion"]) > liked and not bool(again["ok"]), "a round for the house: they like him the better, once a day", [stood, again])
+	var wrote := hall.choose("sign")
+	var twice_signed := hall.choose("sign")
+	v.session.save_valley(path, {}, {})
+	store.lives.erase("hall")
+	v.session.load_valley(path)
+	var signed: Array = hall.state().get("signed", [])
+	ok("FH7", bool(wrote["ok"]) and not bool(twice_signed["ok"]) and signed.size() == 1 and String(signed[0][1]) != "" and String(hall.card_spec("book")["body"]).contains(String(signed[0][1])), "his name stands in the book, once, after a save and a load", signed)
+	hall.open_card("cask")
+	ok("FH7", hall.card_open() and v._is_any_modal_open(), "the card opens and has the screen", "")
+	hall._on_choice("leave")
+	v.session.rooms_rev = RoomsSwitch.OLD
+	ok("FH7", hall.interact_candidates(e["room_center"]).is_empty(), "none of it in a journey from before", "")
 	fam.build(v.world, false)
 	ok("FH6", not bool(v.world.landscape.call(&"in_tavern", fam.table_pos)) and not bool(v.world.landscape.call(&"in_tavern", fam.stage_pos)), "a journey from before has both before the door", "")
 	ok("FH4", door.on_step(d) and door.rest_point(Vector3.ZERO).distance_to(d) < 0.1, "PLANTED: a journey from before has its door as it was", door.on_step(d))

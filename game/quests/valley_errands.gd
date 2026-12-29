@@ -627,7 +627,7 @@ func asks(slot: int, key: String) -> Dictionary:
 ## Is this resident alive and the one the errands were written of, not an heir under the same key?
 func _as_ever(key: String) -> bool:
 	var pid := int(session.deeds.person_by_key(key))
-	return planted_undying or pid == 0 or _lives(pid) and not ((session.deeds.store.lives as Dictionary).get("posts", {}) as Dictionary).has(key)
+	return planted_undying or pid == 0 or not TownLives.first_gone(session.deeds.store, key)
 
 
 func take_asked(slot: int, id: String) -> bool:

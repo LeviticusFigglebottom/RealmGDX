@@ -18,7 +18,6 @@ const NOWHERE := Vector3i(9999, 0, 0)
 const FAR := 44                  # as far as a piece is carried (2.75 m)
 const NUDGE := 12                # as far off the ground floor (upstairs, in the yard): only out of what it stands in
 const BY := 26                   # a moved piece stands within this of a way
-const JOURNEYS_HAVE_IT := false  # until RoomsSwitch says which journey does
 
 var vol: VoxelVolume
 var led: RoomPieces
@@ -30,7 +29,7 @@ var _lay := 0
 
 ## Whether the journey being played has its rooms set out.
 static func on() -> bool:
-	return JOURNEYS_HAVE_IT
+	return RoomsSwitch.at(RoomsSwitch.FIRST_PASS)
 
 
 static func takes(kind: String) -> bool:

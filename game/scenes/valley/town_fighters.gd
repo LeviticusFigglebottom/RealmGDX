@@ -10,7 +10,8 @@ extends RefCounted
 ##   his blow must be MEANT: they are locked on, or it is a heavy one, or the second within WARN_S. A first light cut, punch or
 ##   shove they start back from, turn to him and say so; it does no harm. While a foe is at him, nobody of the town is in the
 ##   way of his blade unless he has locked on them. No child is ever a target.
-##   struck: the bold, the hot-headed and the watch strike back; the others run home. Who goes down comes to again.
+##   struck: the bold, the hot-headed and the watch strike back; the others run home, and whoever is caught up with and struck
+##   again gives up: hands up, head down, till he lets them be. Who goes down comes to again.
 ##   those who saw it: kin and friends who are bold help (two at most), one runs for the watch when no guard was in earshot, the
 ##   rest get out of the way and look back. A guard who comes (ValleyWatchPursuit, on foot) while blows still fall fights; whoever
 ##   lowers his hands and stands still is spoken to instead (the arrest card).
@@ -24,9 +25,12 @@ const RAISE_COS := 0.62               # this far (52 degrees) before him, is lif
 const LOCK_RAISE_M := 4.5
 const WARN_S := 10.0
 const FOE_NEAR_M := 9.0
+const FOE_LEFT_S := 3.0               # so long after the last foe near him his blows are still that fight's
 const DOWN_S := 40.0
 const UP_S := 1.3
 const CALM_S := 7.0                   # nothing more has come: they go back to their day
+const BEG_S := 6.0                    # struck again as they ran: they beg this long after the last blow,
+const BEG_M := 4.5                    # or till he is this far off; then they run on
 const GIVE_UP_M := 18.0
 const FIGHT_S := 25.0                 # as long after the last blow the angry stay angry
 const FLEE_MPS := 4.3
@@ -55,12 +59,17 @@ var runs: Dictionary = {}             # eid -> {a, way, i, what: "watch" | "away
 var _swing := -1
 var _blow_at := -1000.0               # his last blow that was meant and landed
 var _still_s := 0.0
+var _foe_seen := -1000.0              # when a foe was last at him
 var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
 var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
+var _eyed: ValleyResidents.Agent = null      # whoever stands within a blow before him: their body is described before he strikes
+var _eye_t := 0.0
+const EYE_S := 0.2
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
+var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
 static var planted_all_meant := false # tests only (test_struck_people): every blow counts as meant
 
 
@@ -82,6 +91,11 @@ func _res() -> ValleyResidents:
 	return lv.ai_director.residents if lv != null and is_instance_valid(lv.ai_director) and is_instance_valid(lv.ai_director.residents) else null
 
 
+## Is this one struck, fighting, down or running from him now? Then nobody asks them for a talk or a remedy.
+func in_a_fight(a: ValleyResidents.Agent) -> bool:
+	return rows.has(a.eid) or runs.has(a.eid)
+
+
 func row_of(key: String) -> Dictionary:
 	for e: int in rows:
 		if (rows[e]["a"] as ValleyResidents.Agent).key == key:
@@ -98,6 +112,11 @@ func tick(dt: float) -> void:
 	if lv == null or res == null or _enc() == null or lv.player_actor == null:
 		return
 	var hero := lv.player_actor
+	_eye_t -= dt
+	if _eye_t <= 0.0:
+		_eye_t = EYE_S
+		_look_ahead(hero)
+		_in_a_fight_now(hero)
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
 		_swing = hero.fsm.swing_id
 		raised(hero, hero.fsm.heavy)
@@ -121,7 +140,7 @@ func _strikes() -> bool:
 func raised(hero: RigActor, heavy: bool) -> void:
 	var lv := valley()
 	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
-	var busy := _foe_at(hero.global_position)
+	var busy := _in_a_fight_now(hero)
 	for e: int in rows:                  # with a foe at him, what he meant a minute ago he does not mean now
 		if busy and _id(e) != locked:
 			(rows[e]["f"] as Dictionary)["meant"] = bool((rows[e]["f"] as Dictionary).get("aggro", false))
@@ -138,6 +157,24 @@ func raised(hero: RigActor, heavy: bool) -> void:
 	_try_body(hero)
 
 
+## The describing takes the worker some 20 ms, and a slow frame has none to wait in: it is asked for as soon as somebody stands
+## within a blow's reach before him, or is locked on (the weapon may be drawn and swung in one press). Measured: 1.5 to 5 ms
+## in the frame of the change instead of 20 to 27.
+func _look_ahead(hero: RigActor) -> void:
+	var lv := valley()
+	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
+	var a: ValleyResidents.Agent = _before(hero, locked) if hero.rig != null else null
+	if a != null and rows.has(a.eid):
+		a = null
+	if a == _eyed or not _wait.is_empty():
+		return
+	if _eyed != null and _res()._rigs != null:
+		_res()._rigs.forget("fight:%d" % _eyed.eid)
+	_eyed = a
+	if a != null:
+		_described_soon(a)
+
+
 func _described_soon(a: ValleyResidents.Agent) -> bool:
 	return _res().look_again_soon(a, "fight:%d" % a.eid)
 
@@ -145,6 +182,7 @@ func _described_soon(a: ValleyResidents.Agent) -> bool:
 func _drop_wait() -> void:
 	if not _wait.is_empty() and _res()._rigs != null:
 		_res()._rigs.forget("fight:%d" % (_wait["a"] as ValleyResidents.Agent).eid)
+		_eyed = null
 	_wait = {}
 
 
@@ -192,10 +230,11 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	var face := Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
 	var best: ValleyResidents.Agent = null
 	var best_d := INF
+	var warrant := _warrant_key()        # the guard who comes for him is on an errand, and may be struck on it
 	for a: ValleyResidents.Agent in res.agents:
 		if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 			continue
-		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)):
+		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)) and a.key != warrant:
 			continue
 		var to := a.pos - at
 		if absf(to.y) > 1.8:
@@ -208,6 +247,14 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 			best = a
 			best_d = d
 	return best
+
+
+## Is he fighting somebody else? Also for a moment after: a foe that reels, turns to another or has just gone down is no reason
+## for the next cut of the same flurry to be meant for whoever stands beside.
+func _in_a_fight_now(hero: RigActor) -> bool:
+	if _foe_at(hero.global_position):
+		_foe_seen = _t
+	return _t - _foe_seen <= FOE_LEFT_S
 
 
 ## A foe or a beast that is at him, near.
@@ -240,15 +287,21 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	var res := _res()
 	var guard := _is_guard(a)
 	var most := GUARD_HP if guard else float(HP.get(a.age, 46.0))
+	var us := Time.get_ticks_usec()
+	var look: Variant = made["look"] if made.has("look") else res.look_again(a)
+	last_parts = [made.has("look"), (Time.get_ticks_usec() - us) / 1000.0]
+	us = Time.get_ticks_usec()
 	var spec := {
 		"id": _id(a.eid), "brain_id": "townsman", "kind": ValleyCombatEncounters.TOWNSMAN, "display_name": a.speaker, "faction": "belorgard",
-		"pos": a.pos, "look": made["look"] if made.has("look") else res.look_again(a), "rig_desc": made.get("desc"), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
+		"pos": a.pos, "look": look, "rig_desc": made.get("desc"), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
 		"hostile": false, "at_ease": true, "hp": most, "poise": 40.0 if guard else 22.0, "attack_damage": 9.0 if guard else 5.0, "attack_poise": 8.0,
 		"move_speed": 3.2, "armor_type": "leather" if guard else "cloth", "armor_dr": 0.15 if guard else 0.0, "person_key": a.key,
 	}
 	var f := enc.spawn_battle_fighter(spec)
 	if f.is_empty():
 		return {}
+	last_parts.append((Time.get_ticks_usec() - us) / 1000.0)
+	us = Time.get_ticks_usec()
 	var was: Dictionary = _hurt.get(a.key, {})
 	if int(was.get("day", -1)) == res.clock.day():
 		f["hp"] = maxf(1.0, most * float(was["frac"]))
@@ -261,6 +314,7 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	if a.rig != null and is_instance_valid(a.rig):
 		actor.take_over(a.rig)
 		a.rig.visible = false
+	last_parts.append((Time.get_ticks_usec() - us) / 1000.0)
 	res.places.release_seat(a.key)
 	a.seated = false
 	var r := {"a": a, "f": f, "last_at": _t, "told": false, "guard": guard, "going": ""}
@@ -325,6 +379,14 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 			_run_home(r, WALK_MPS)
 		return
 	if state == "startled":
+		return
+	if bool(r.get("begs", false)):
+		if far > BEG_M or _t - float(r["last_at"]) > BEG_S:
+			r["begs"] = false
+			_run_home(r, FLEE_MPS)
+		elif not (state in ["begs", "staggered"]):
+			f["state"] = "begs"
+			f["state_t"] = 0.0
 		return
 	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
@@ -407,6 +469,9 @@ func on_hit(hit: Dictionary) -> void:
 	if String(f["state"]) == "floored" or bool(f["aggro"]):
 		return
 	if String(r["going"]) == "home":
+		if not bool(r.get("begs", false)):
+			r["begs"] = true
+			_say(a, "begs", 2)
 		return
 	var tr: Array = _store().persons[_pid(a)].traits if _pid(a) != 0 else [0, 0, 0, 0, 0, 0, 0, 0]
 	if bool(r["guard"]) or E.pole(tr, &"bold") >= 30 or E.pole(tr, &"hot") >= 50:

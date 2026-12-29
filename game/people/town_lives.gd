@@ -83,6 +83,32 @@ static func rows_of(table_people: Array) -> Array:
 	return out
 
 
+## People of the town who are drawn and scheduled elsewhere (the stable's keeper): they join these lives with their death, so that
+## they are buried and somebody takes their post like any other. A town where nobody touched them stays as it was.
+static func admit_dead(st: Dictionary, store: Object, day: int) -> void:
+	var rows: Dictionary = (cfg()["outside"] as Dictionary)["people"]
+	for key: String in rows:
+		var id := int(store.person_by_key(StringName(key)))
+		if id == 0 or (st["base"] as Dictionary).has(key) or (int(store.persons[id].flags) & E.P_ALIVE) != 0:
+			continue
+		var r: Dictionary = (rows[key] as Dictionary).duplicate()
+		var age := int(r["age"])
+		r.erase("age")
+		r["key"] = key
+		(st["base"] as Dictionary)[key] = r
+		(st["born"] as Dictionary)[key] = day - age * YEAR
+
+
+## The first holder of `key` is dead: nobody has the post, or somebody else.
+static func first_gone(store: Object, key: String) -> bool:
+	if store == null:
+		return false
+	if ((store.lives as Dictionary).get("posts", {}) as Dictionary).has(key) or ((store.lives as Dictionary).get("empty", {}) as Dictionary).has(key):
+		return true
+	var id := int(store.person_by_key(StringName(key)))
+	return id != 0 and (int(store.persons[id].flags) & E.P_ALIVE) == 0
+
+
 static func _draw(seed: int, what: String, day: int, n: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(seed, AiData.key_id("lives:" + what), RealmRng.STREAM_DEM_DEATH, day, n, lo, hi)
 
@@ -450,6 +476,9 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 		family = _surname(String(g["name"]))
 		sex = String(g["sex"])
 		born = int(g["born"])
+	if (cfg()["outside"] as Dictionary)["people"].has(key) and sex != String(late["sex"]):      # her yard is spoken of as a woman's
+		sex = String(late["sex"])
+		first = ""
 	if first == "":
 		first = _pick_name(st, store, seed, sex, day, 2)
 	if family == "":
