@@ -1,14 +1,14 @@
-# Result 1229_181704_weapons_gt3 (part, 2 to come, 18:47 UTC, by GT3)
+# Result 1229_181704_weapons_gt3 (part, 1 to come, 18:48 UTC, by GT3)
 - branch: claude/prod-weapons-r29 @ 0e6080646; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_bare_foes_aim.on_fed5ee5c, test_yard_lessons_near.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_bare_foes_aim.on_fed5ee5c.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 Run on 0e6080646, the newest commit of the branch.
 
 **test_sk_finesse_keys: red FINK6, and NOT yours: it came with the ten audited commits.** 9 of 9 on 86ae59887, 8 of 9 with two SCRIPT ERRORs on fed5ee5cd and on your 0e6080646. horse_body.gd:796 (`_stamina`) reads the table `MountData._drain[_gait_i]` directly, where 86ae59887 asked MountData for the gait and so had it load its file. The table is empty until something loads mounts data; the test makes a bare HorseBody and calls `_stamina`. In a journey the data is loaded long before she runs, so I have seen no fault in play; the guard that was there is gone all the same.
 The commit: 8126f7c5a2 (perf: fast-path terrain, water, mounts ...). Cure: `MountData.gait_drain(gait)`, which looks whether the data is fresh, or `MountData.fresh()` where a HorseBody is made.
 
-2 pass, 3 not; SCRIPT ERROR lines 4; leaks at exit: none
+3 pass, 3 not; SCRIPT ERROR lines 4; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ The commit: 8126f7c5a2 (perf: fast-path terrain, water, mounts ...). Cure: `Moun
 | test_sk_finesse_keys | **red** | 49 | 3.2 | 0 |
 | test_sk_finesse_keys.on_86ae5988 | PASS | 46 | 3.1 | 2 |
 | test_sk_finesse_keys.on_fed5ee5c | **red** | 47 | 3.2 | 2 |
+| test_yard_lessons_near | PASS | 322 | 4.3 | 2 |
 
 test_bare_foes_aim:
 ```
