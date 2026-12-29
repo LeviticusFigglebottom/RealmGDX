@@ -10,6 +10,7 @@ extends "res://tests/w_travel/test_w_far_haggle_live.gd"
 ##   SS6  forty men do not offer battle to nine hundred round the town he stands in; six hundred do (planted: the old rule)
 ##   SS7  the town falls: the camp is gone, the stall trades, food is still dearer than plain; people are out again
 ##   SS8  what the siege did to the prices is there after a quick save and load
+##   SS9  the console's `siege` (debug builds, for a film) does the same in a town of the country: the stall shut, the people in; `siege lift` ends it
 ##   godot --headless --path game --script res://tests/war/test_siege_seen.gd
 
 const WW := preload("res://tests/war/war_worlds.gd")
@@ -381,3 +382,25 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	await _frames(40)
 	sf = v.session.surfaces
 	_gate("SS8", press != "{}" and str(sf.siege_press) == press, "quick save and load keep what the siege did to the prices", "%s, then %s" % [press, str(sf.siege_press)])
+	await _by_console(pt)
+
+
+func _by_console(pt: Dictionary) -> void:
+	await _hour_to(HOUR)
+	var free := _out()
+	var lk := ValleySiegeLook.of(v)
+	var none: Array[String] = []
+	var said: Dictionary = lk._console_siege(none, null)
+	await _hour_to(HOUR)
+	for _i in 200:
+		if _vs().props != null:
+			break
+		await _frames(1)
+	var told := await _refused(pt)
+	var ringed := _out()
+	var stood := _vs().props != null
+	var word: Array[String] = ["lift"]
+	var lifted: Dictionary = lk._console_siege(word, null)
+	await _frames(30)
+	_gate("SS9", bool(said.get("ok", false)) and stood and told.contains("under siege") and int(ringed[0]) < int(free[0]) and bool(lifted.get("ok", false)) and _vs().props == null,
+		"a siege by the console is seen in the country too", "%s; out %s, then %s; '%s'" % [str(said), str(free), str(ringed), told.left(160)])
