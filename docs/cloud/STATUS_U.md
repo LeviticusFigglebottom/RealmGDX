@@ -1,5 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 29 December: new U session, `claude/cloud-u-r29` (this one counts; kept true)
+**19:32 UTC: started.** Base: `claude/cloud-z-r29` 8f255dad01 (it holds 02d743e6b3 and e48b868dd3). The Linux libraries are being built. In order: (1) `test_walked_siege_journey`, the fields at Gwynendor at 2 instead of 28 and the food's price; (2) what was unfinished in 02d743e6b3, rows 6 and 7 of AUDIT_11 by keys; then the handoff's list, repairs first.
+
 ## HANDOFF 25 Dec, 21:09 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
 
 **(a) Branches, newest first**
