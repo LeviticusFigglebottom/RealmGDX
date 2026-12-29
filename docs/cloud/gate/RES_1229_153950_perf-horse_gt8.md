@@ -1,15 +1,24 @@
-# Result 1229_153950_perf-horse_gt8 (10 answered, 4 to come, 29 December 16:26 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (10 answered, 4 to come, 29 December 16:27 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: test_horse_river_country. Waiting: test_houses_ahead, test_mix_desk, test_valley_mounts.
 
-Taken whole by GT8, 15:50 UTC. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
+Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
-The PLANTED rows are runs with the planted fault: there a FAIL is the right answer (ST2 and RG2 must be red), a PASS would be the finding.
+The PLANTED rows are runs with the planted fault: there a FAIL is the right answer, a PASS is a finding. test_stand_tick's plant bites (ST2, ST3).
 
-**test_riding_growers proves nothing about RG2 on this box, and its plant does not bite here.** Four runs (4 cores, others beside): with the plant RG2 PASSES both times (at most 1 grower at once, 1 kind begun in 12 s, so "as many as standing" is never reached); without the plant see the rows below. As soon as he stands, 4 grow at once and 76 to 97 kinds are begun in 12 s. So while he rides hardly any kind ahead is ASKED for here; the cap of 2 is never what holds it back.
-What I looked at: a scratch copy of the test (rows PROBE_*, only counters added) says `_short` true in 0 of 1740 frames and `_all_held` in 0, so it is not the "ground first" branch of `most`. Not measured, a place to look: `_want_ahead` is only called with `_ground_whole`, and returns early while a nearer kind is unfinished.
-The test needs a row that at least 3 kinds were waiting ahead while he rode; without it RG2 says nothing.
+**test_riding_growers: RG2 comes out by chance on this box, and its plant does not bite here.** Four runs, 4 cores, others beside; the PROBE rows are a scratch copy with nothing but counters added:
+
+| run | RG2, while he rides, 12 s | verdict |
+|---|---|---|
+| test | at most 0 at once, 0 kinds | red (it asks for 1 or 2) |
+| probe | at most 3 at once, 3 kinds | red |
+| test, planted | at most 1 at once, 1 kind | green, should be red |
+| probe, planted | at most 1 at once, 1 kind | green, should be red |
+
+As soon as he stands, 4 grow at once and 76 to 97 kinds are begun in 12 s. So on the ride 0 to 3 kinds are begun in all: too few for RG2 to say anything about the cap of 2, or for the plant to show.
+Measured: `_short` and `_all_held` are true in no frame of the watch, so it is not the "ground first" branch of `most`. Not measured, only read in the code: the cap binds only kinds farther than load_m + HOLD_MORE_M, so the 3 at once may be nearer ones that his circle brought in and need not be a fault of the game; and `_want_ahead` runs only with `_ground_whole` and returns early while a nearer kind is unfinished, which may be why so few are asked for.
+Proposal: count only the kinds beyond that distance, and demand first that at least 3 of them wait while he rides.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
