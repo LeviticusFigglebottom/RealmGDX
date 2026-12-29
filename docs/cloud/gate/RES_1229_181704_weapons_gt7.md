@@ -1,9 +1,10 @@
 # RES 1229_181704_weapons_gt7
-- **in work, 3 to go**, GT7, 2026-12-29 18:35 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-29 18:37 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **10 green, 1 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 1 suites.
+- **10 green, 2 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 2 suites.
 
-- **A fault of the game, new on this branch: no blow and no arrow lands on a training post any more.** `valley_combat_encounters.gd:1210` and `:1425` (both new in e642390ab) read `tgt["state"] == "floored"`, but the three straw men (`dummy_timber`, `dummy_mail`, `dummy_plate`, :355 on) are Dictionaries without a `state`: SCRIPT ERROR and the function ends, 11 times in `test_sk_finesse` (melee over dungeon_fight.gd:356, arrows over register_projectile_hit). For a player: Ser Aldric's yard does nothing and gives no practice. Mend: `String(tgt.get("state", ""))` and `String(target.get("state", ""))`. A scratch checkout with those two words changed runs `test_sk_finesse` next (REPAIRED_COPY), and 86ae59887d too, to see what else of its reds is new.
+- **A fault of the game, new on this branch: no blow and no arrow lands on a training post any more.** `valley_combat_encounters.gd:1210` and `:1425` (both new in e642390ab) read `tgt["state"] == "floored"`, but the three straw men (`dummy_timber`, `dummy_mail`, `dummy_plate`, :355 on) are Dictionaries without a `state`: SCRIPT ERROR and the function ends, 11 times in `test_sk_finesse` (melee over dungeon_fight.gd:356, arrows over register_projectile_hit). For a player: Ser Aldric's yard does nothing and gives no practice. Mend: `String(tgt.get("state", ""))` and `String(target.get("state", ""))`. **Proved: with only those two words changed FIN1, FIN2, FIN5 and FIN7 are green and no SCRIPT ERROR is left** (`test_sk_finesse:repaired`).
+- FIN4 of the same suite is older: red with the same words on 86ae59887d (`:base_zf`), where every other row is green.
 
 ## Red
 - `test_sk_finesse` rc 1, 327 s, 11 SCRIPT ERROR, peak 4938 MB, 1 beside at start
@@ -21,6 +22,8 @@
     - SCRIPT ERROR: Invalid access to property or key 'state' on a base object of type 'Dictionary'.
     - FAIL FIN5 planted fault (no perk): a dagger stab 75 degrees off the post's back is a plain blow; the arrow's speed, damage at its draw and head shot are the table's  [front 0.0 side 0.0 backstab=false; arrow draw 0.33 speed 32.67 dmg 13.1 ap 0.25 head x1.50]
     - SCRIPT ERROR: Invalid access to property or key 'state' on a base object of type 'Dictionary'.
+- `test_sk_finesse:base_zf` rc 1, 359 s, 0 SCRIPT ERROR, peak 4647 MB, 1 beside at start
+    - FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
