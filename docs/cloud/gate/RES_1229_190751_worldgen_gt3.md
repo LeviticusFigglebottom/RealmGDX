@@ -1,9 +1,9 @@
-# Result 1229_190751_worldgen_gt3 (part, 5 to come, 19:23 UTC, by GT3)
+# Result 1229_190751_worldgen_gt3 (part, 6 to come, 19:24 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ f0ba2d745; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: country_sums_A_s6_r0, country_sums_A_s6_r1, country_sums_B_s6_r0, country_sums_B_s6_r1, country_sums_B_s6_r2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: country_sums_A2_s1_r0, country_sums_A_s6_r0, country_sums_A_s6_r1, country_sums_B2_s1_r0, country_sums_B_s6_r0, country_sums_B_s6_r1.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-7 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+8 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -14,3 +14,4 @@
 | country_sums_B_s1_r0 | PASS | 93 | 3.3 | 1 |
 | country_sums_B_s1_r1 | PASS | 168 | 3.3 | 1 |
 | country_sums_B_s1_r2 | PASS | 110 | 3.3 | 1 |
+| country_sums_B_s6_r2 | PASS | 88 | 3.3 | 1 |
