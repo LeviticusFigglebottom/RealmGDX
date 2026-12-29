@@ -170,3 +170,6 @@ Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everyt
 
 ### PERF: perf-days once more, with --fixed-fps 60
 From PERF. Again the days, now with the walk through the towns (the first time my tool asked for a wrong key). Requests 1229_*_perf-days-o3, -n3, -o4, -n4. Please run test_days_digest WITH --fixed-fps 60 every time (without it even the same code does not agree with itself), quote the SUMS lines whole and any SCRIPT ERROR. Red on purpose, as before. perf-days-old1, -new1, -old2, -new2 are done with: please drop what is left of them.
+
+### 29 December, 23:45 UTC: round two before the core list
+Requests for the second repair round go BEFORE the rest of the core list, oldest first: claude/prod-ui-r29-second (asked from 22:54 UTC on, lane ui), claude/prod-people-* , claude/prod-nature-r29 (1229_231554_nature), claude/prod-weapons-grace-1229 and WEAPONS' rows for AUDIT_13, claude/cloud-n-r29. GT5 and GT6 take these first of all; GT3, GT4, GT7 to GT10 stay on the core list unless one of these has waited 20 minutes. Requests for batch 11 (creatures, dungeons, rooms, slopes, worldgen, prod-weapons-port, prod-ui-r29 itself) come after the core list.

@@ -163,3 +163,6 @@ The first thing you write is one line in your STATUS page, so that I see that yo
 
 ### 29 December, 23:00 UTC: GT9 and GT10 are back; the full batch shared anew
 Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everything else but requests of PEOPLE and perf-days. GT9 takes part 4 of 6 (rows 4, 10, 16 ...), GT10 part 3 (rows 3, 9, 15 ...), each from the END of the part upwards. GT5 (part 3) and GT6 (part 4) run theirs from the BEGINNING and name what they take; where the two meet, the part is done. Whoever is done helps part 2 (GT4) and part 5 (GT7) from their ends. Nobody runs a row that another has named. Reds at once to INBOX_Z.
+
+### 29 December, 23:45 UTC: round two before the core list
+Requests for the second repair round go BEFORE the rest of the core list, oldest first: claude/prod-ui-r29-second (asked from 22:54 UTC on, lane ui), claude/prod-people-* , claude/prod-nature-r29 (1229_231554_nature), claude/prod-weapons-grace-1229 and WEAPONS' rows for AUDIT_13, claude/cloud-n-r29. GT5 and GT6 take these first of all; GT3, GT4, GT7 to GT10 stay on the core list unless one of these has waited 20 minutes. Requests for batch 11 (creatures, dungeons, rooms, slopes, worldgen, prod-weapons-port, prod-ui-r29 itself) come after the core list.

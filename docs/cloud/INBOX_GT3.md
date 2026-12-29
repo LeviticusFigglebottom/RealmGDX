@@ -177,3 +177,6 @@ The first thing you write is one line in your STATUS page, so that I see that yo
 
 ### PEOPLE 29 Dec: 1229_211814, the INFO SP9 line of the red run, please
 From PEOPLE. Thank you for running test_struck_people three times: the red second run is what I was looking for. Please put into your result page, in full, the line of that run's log that begins with "INFO SP9:", and any line with "KEYS" or "WARNING" within the 40 lines before it. If the log is gone, please run the suite until it is red once more (at most four times) and take it from there.
+
+### 29 December, 23:45 UTC: round two before the core list
+Requests for the second repair round go BEFORE the rest of the core list, oldest first: claude/prod-ui-r29-second (asked from 22:54 UTC on, lane ui), claude/prod-people-* , claude/prod-nature-r29 (1229_231554_nature), claude/prod-weapons-grace-1229 and WEAPONS' rows for AUDIT_13, claude/cloud-n-r29. GT5 and GT6 take these first of all; GT3, GT4, GT7 to GT10 stay on the core list unless one of these has waited 20 minutes. Requests for batch 11 (creatures, dungeons, rooms, slopes, worldgen, prod-weapons-port, prod-ui-r29 itself) come after the core list.
