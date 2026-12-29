@@ -1,6 +1,6 @@
-# Result 1229_210548_weapons_gt4 (part, 21:18 UTC, 1 to come)
+# Result 1229_210548_weapons_gt4 (final)
 - branch: claude/prod-weapons-r29; run on 1d38ea0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 6 pass, 0 not green; SCRIPT ERROR 0
+- 6 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -10,5 +10,10 @@
 | test_wind_mercy_lock | --fixed-fps 60 | PASS | 102 | 3.2 | 0 | - | 1d38ea0a |
 | test_swing_contact | --fixed-fps 60 | PASS | 86 | 3.2 | 0 | - | 1d38ea0a |
 | test_weapon_fit, asked on a9ff027a | --fixed-fps 60 | PASS | 92 | 3.2 | 0 | - | 1d38ea0a |
+| test_sk_finesse, asked on a9ff027a | - | RED (exit 1) | 525 | 4.8 | 0 | - | 1d38ea0a |
 
-To come: test_sk_finesse, asked on a9ff027a
+test_sk_finesse, asked on a9ff027a, the failing lines:
+```
+FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
+SK FINESSE: 11/12 passed
+```
