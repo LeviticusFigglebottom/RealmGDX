@@ -2,12 +2,12 @@ extends SceneTree
 ## Lane creatures: monsters of one group in a line beside a man of the game's own people, all at one scale, under the
 ## valley's kind of daylight; then the same line as black shapes against the sky; then what they do. For judging looks.
 ##   godot --path game --script res://tools/creatures/monster_sheet.gd -- out=<dir> job=<name>:<species[:coat]>,<...> [job=...]
-##       [mode=line,shape,acts,face,strip,felt,deaths] [baked=1] [size=1920x1080] [dark=0] [people=1]
+##       [mode=line,shape,acts,face,strip,felt,deaths] [clips=<clip>:<phase>,...] [baked=1] [size=1920x1080] [dark=0] [people=1]
 ## A species may say its age (salamander_drake:slag@young). Human foes are drawn as the game draws them near: the people's
 ## figures (PersonFoe); people=0 shows the crowd bodies that stand in for them far off.
 ## Writes <dir>/<name>_<mode>.png.
 
-const ACTS := [["stand", 0.1], ["walk", 0.12], ["run", 0.2], ["notice", 0.5], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.58], ["hurt", 0.35], ["dead", 1.0], ["rest", 0.0], ["feed", 0.0]]
+var _moments := [["stand", 0.1], ["walk", 0.12], ["run", 0.2], ["notice", 0.5], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.58], ["hurt", 0.35], ["dead", 1.0], ["rest", 0.0], ["feed", 0.0]]
 
 var _a := {"out": "user://", "mode": "line,shape", "baked": "1", "size": "1920x1080", "dark": "0", "yaw": "28", "people": "1"}
 var _near_mesh := false
@@ -27,6 +27,8 @@ func _initialize() -> void:
 				_jobs.append([s.substr(i + 1).get_slice(":", 0), Array(s.substr(i + 1).substr(s.substr(i + 1).find(":") + 1).split(","))])
 			else:
 				_a[s.substr(0, i)] = s.substr(i + 1)
+	if _a.has("clips"):
+		_moments = Array(String(_a["clips"]).split(",")).map(func(m: String) -> Array: return [m.get_slice(":", 0), float(m.get_slice(":", 1))])
 	_run.call_deferred()
 
 
@@ -414,7 +416,7 @@ func _line(j: Array, mode: String) -> void:
 ## A row a species: every act of it.
 func _acts(j: Array) -> void:
 	var cell := Vector2i(320, 300)
-	var sheet := Image.create_empty(cell.x * ACTS.size(), cell.y * (j[1] as Array).size(), false, Image.FORMAT_RGB8)
+	var sheet := Image.create_empty(cell.x * _moments.size(), cell.y * (j[1] as Array).size(), false, Image.FORMAT_RGB8)
 	var was := _vp.size
 	_vp.size = cell
 	for r in (j[1] as Array).size():
@@ -422,8 +424,8 @@ func _acts(j: Array) -> void:
 		var st := MonsterLook.stature(w.get_slice(":", 0))
 		var span := maxf(float(st.get("height", 1.4)) * 1.5, float(st.get("length", 1.0)) * 1.05)
 		var dist := span * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) + 0.5
-		for c in ACTS.size():
-			var f := _figure(w, String(ACTS[c][0]), float(ACTS[c][1]))
+		for c in _moments.size():
+			var f := _figure(w, String(_moments[c][0]), float(_moments[c][1]))
 			f.rotation.y = deg_to_rad(-58.0)
 			_cam.position = Vector3(0.0, span * 0.36 + dist * 0.12, dist)
 			_cam.look_at(Vector3(0.0, span * 0.34, 0.0))

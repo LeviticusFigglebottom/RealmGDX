@@ -3559,7 +3559,11 @@ func _sync_crowds(dt: float) -> void:
 		if lord and float(rec.reel_t) <= 0.0:
 			rec["reel_all"] = 0.0
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
-		if not bool(rec.alive) and mends and bool(rec.get("dormant", false)):
+		var shown := LordShow.event(shows, rec, sim_time) if lord else []
+		if not shown.is_empty():
+			clip = String(shown[0])
+			phase = float(shown[1])
+		elif not bool(rec.alive) and mends and bool(rec.get("dormant", false)):
 			clip = "heap"
 		elif not bool(rec.alive) and mends and float(rec.rise_at) >= 0.0 and not bool(rec.bones_broken):
 			clip = "dead"                                 # waiting to knit: it lies as it fell, and does not sink
@@ -3647,7 +3651,10 @@ func _sync_crowds(dt: float) -> void:
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
 		if bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
 			clip += "_2h"
-		if lord:
+		var held := LordShow.carrying(shows, rec, clip) if lord and shown.is_empty() else ""
+		if held != "":
+			clip = held
+		elif lord and shown.is_empty():
 			if clip in ["rear", "strike"]:
 				var st := LordShow.stroke(shows, String(rec.get("tell", "")), float(rec.get("turns_s", 0.0)), clip, phase, float(rec.hold_t), _cur_windup(rec), OccupantBody.STRIKE_S)
 				clip = String(st[0])
@@ -3685,6 +3692,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["lies_at"] = Transform3D(basis, at)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
+			if not bool(rec.get("taken", false)) and LordShow.has_it(shows, rec, clip, play.phase):
+				wears = maxi(wears, (shows["coats"] as Dictionary).keys().find("carries"))
 		crowd.add(Transform3D(basis, at), play, wears if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()

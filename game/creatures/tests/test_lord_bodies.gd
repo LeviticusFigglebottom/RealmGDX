@@ -12,6 +12,11 @@ extends SceneTree
 ##           from the body in the coat `taken`, and is all there is in the coat `alone`
 ##   LIES    nobody takes a dead lord for one asleep: his bones end far from where they are at rest, however one turns him
 ##           (planted: one that only sinks down where it stands, as the basilisk first did)
+##   ROW     the shader reads back the clip, the one before it, the blend and the coat it was given, for every clip a body may
+##           have (planted: the row as it was, of 16 clips, does not)
+##   EVENT   what the hall makes of a lord is shown (LordShow.event): once and held, or going on; before a stagger, not after
+##           death, but for the way he ends; with the pillar in his hand he goes and strikes with it and wears it, live in a
+##           bestiary (planted: the same body with nothing told shows none of it)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_bodies.gd
 
 var _passed := 0
@@ -47,6 +52,8 @@ func _run() -> void:
 	_far_planted()
 	_phases(lords)
 	_after_the_fall()
+	_rows()
+	_events()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -418,3 +425,106 @@ func _after_the_fall() -> void:
 	crowd.advance(play, "stand", 0.05, 0.0)
 	_ok("END", "and one that stands again has its eyes", play.over == 0.0)
 	crowd.free()
+
+
+## As creature_body.gdshaderinc reads INSTANCE_CUSTOM: [clip, last, blend, coat].
+func _read(c: Color) -> Array:
+	var code := int(c.a + 0.5)
+	var over := int(c.b * 0.5 + 0.0005)
+	return [(code & 15) + 16 * (over & 1), ((code >> 4) & 15) + 16 * (over >> 1), c.b - 2.0 * float(over), code >> 8]
+
+
+func _rows() -> void:
+	var bad := 0
+	var old := 0
+	for clip in CreatureLibrary.MAX_CLIPS:
+		for last in CreatureLibrary.MAX_CLIPS:
+			for fade: float in [0.0, 0.31, 1.0]:
+				var p := CreatureCrowd.Play.new()
+				p.clip = clip
+				p.last = last
+				p.fade = fade
+				var got := _read(CreatureCrowd.row(p, 3))
+				bad += int(got[0] != clip or got[1] != last or absf(float(got[2]) - smoothstep(0.0, 1.0, fade)) > 0.001 or got[3] != 3)
+				var was := _read(Color(0.0, 0.0, smoothstep(0.0, 1.0, fade), float(clip + 16 * last + 256 * 3)))
+				old += int(was[0] != clip or was[1] != last or was[3] != 3)
+	_ok("ROW", "every clip of %d is read back as it was given, with its blend and its coat" % CreatureLibrary.MAX_CLIPS, bad == 0 and old > 500, "%d wrong; planted, as it was: %d" % [bad, old])
+
+
+class Level extends Node3D:
+	var region: Variant = null
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 0.0
+	func is_walkable(_p: Vector3) -> bool:
+		return true
+
+
+func _events() -> void:
+	const TROLL := "boss_pillar_troll"
+	var sp := CreatureLibrary.spec_of(TROLL)
+	var clips := sp["clips"] as Dictionary
+	var missing := ["pillar", "rise", "scrape", "charge", "tear", "stand_c", "walk_c", "run_c", "rear_c", "strike_c", "rear2_c", "strike2_c", "hurt_c", "reel_c", "to_stone"].filter(func(n: String) -> bool: return not clips.has(n))
+	_ok("EVENT", "the pillar troll has what his hall asks of him", missing.is_empty() and (sp["coats"] as Dictionary).has("carries"), str(missing))
+	# the dragon: what his hall plays, how long (lord_roost.gd counts by it), and what goes on by itself; the breath is drawn in one and let out in the next
+	var dragon := CreatureLibrary.spec_of("boss_roost_dragon")
+	var wrong := PackedStringArray()
+	for row: Array in [["glide", 0.0], ["land", 1.4], ["offer", 0.0], ["breath_in", 1.8], ["breath_out", 2.5], ["open", 0.0], ["up", 1.2], ["lie_down", 8.0]]:
+		var c := (dragon["clips"] as Dictionary).get(row[0], {}) as Dictionary
+		if c.is_empty() or bool(c.get("once", false)) != (float(row[1]) > 0.0) or (float(row[1]) > 0.0 and not is_equal_approx(float(c["cycle_s"]), float(row[1]))):
+			wrong.append(String(row[0]))
+	_ok("EVENT", "the dragon has what his hall asks of him, as long as it asks", wrong.is_empty(), str(wrong))
+	_ok("EVENT", "his fire is drawn up in one and goes out in the next, and he may lie down dead", dragon.get("draws", []) == ["breath_in"] and dragon.get("cools", []) == ["breath_out"] and not (dragon.get("hot", []) as Array).has("breath_in")
+		and LordShow.event(dragon, {"alive": false, "show": {"clip": "lie_down", "from": 0.0, "s": 8.0}}, 4.0) == ["lie_down", 0.5] and LordShow.event(dragon, {"alive": false, "show": {"clip": "up"}}, 4.0).is_empty())
+	var w := Level.new()
+	get_root().add_child(w)
+	var b := WildBestiary.new()
+	get_root().add_child(b)
+	b.setup_wild(w, "l_troll", [{"species": TROLL, "pos": Vector3(0, 0, 0), "yaw": 0.0, "leads": false}], Vector3.ZERO, 5, true, MonsterData.new())
+	if b.occupants.is_empty():
+		_ok("EVENT", "he stands in a bestiary", false)
+		return
+	var rec: Dictionary = b.occupants[0]
+	rec.awake = true
+	var coats := (sp["coats"] as Dictionary).keys()
+	var see := func(secs: float) -> Array:
+		b.sim_time += secs
+		b._sync_visuals(0.05)
+		var p := rec.play as CreatureCrowd.Play
+		return [String(rec.clip), p.phase]
+	var plain: Array = see.call(0.0)
+	rec["show"] = {"clip": "pillar"}
+	var stone: Array = see.call(0.0)
+	rec["show"] = {"clip": "rise", "from": b.sim_time, "s": 2.0}
+	var half: Array = see.call(1.0)
+	rec.reel_t = 1.0
+	var still: Array = see.call(3.0)
+	rec.reel_t = 0.0
+	_ok("EVENT", "he stands as a pillar, gets up once over the time he is given and holds the end, whatever staggers him",
+		plain[0] != "pillar" and stone[0] == "pillar" and half[0] == "rise" and absf(float(half[1]) - 0.5) < 0.01 and still[0] == "rise" and is_equal_approx(float(still[1]), 1.0), "%s %s %s %s" % [plain, stone, half, still])
+	rec["show"] = {"clip": "tear", "from": b.sim_time, "s": 1.6}
+	see.call(0.3)
+	var before := LordShow.has_it(sp, rec, "tear", 0.2)
+	var after := LordShow.has_it(sp, rec, "tear", 0.6)
+	rec.erase("show")
+	rec["in_hand"] = "pillar"
+	var stands: Array = see.call(0.1)
+	rec["tell"] = "club"
+	rec.hold_t = 0.6
+	var up: Array = see.call(0.05)
+	rec.hold_t = 0.05
+	var hits: Array = see.call(0.05)
+	rec["tell"] = "sweep"
+	var low: Array = see.call(0.05)
+	rec.hold_t = 0.0
+	rec.attack_t = -1.0
+	_ok("EVENT", "the pillar comes into his hands as it breaks, and he stands and strikes with it", not before and after and stands[0] == "stand_c" and up[0] == "rear_c" and hits[0] == "strike_c" and low[0] == "strike2_c", "%s %s %s %s" % [stands[0], up[0], hits[0], low[0]])
+	rec.erase("in_hand")
+	var bare: Array = see.call(0.1)
+	rec.alive = false
+	rec["show"] = {"clip": "charge", "from": b.sim_time}
+	var dead: Array = see.call(0.1)
+	rec["show"] = {"clip": "to_stone", "from": b.sim_time, "s": 3.0}
+	var kneels: Array = see.call(9.0)
+	_ok("EVENT", "without it he is as he was; killed in his run he falls; his own end is shown and stays", not String(bare[0]).ends_with("_c") and dead[0] == "dead" and kneels[0] == "to_stone" and is_equal_approx(float(kneels[1]), 1.0) and coats.find("carries") > 0, "%s %s %s" % [bare[0], dead[0], kneels])
+	b.free()
+	w.free()

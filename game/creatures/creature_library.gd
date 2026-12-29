@@ -10,7 +10,7 @@ const BAKED := "res://creatures/baked"
 const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6, "cloth": 7, "veil": 8, "slime": 9, "flame": 10,
 	"water": 11, "leaf": 12, "scale": 13, "membrane": 14, "chitin": 15, "air": 16, "ember": 17, "crystal": 18, "stone": 19}
 const VEILS := {"veil": true, "slime": true, "water": true, "air": true}      # one sees through these: a surface of their own
-const MAX_CLIPS := 16
+const MAX_CLIPS := 31            # a bit each in the shader's masks, and two in the row of a body (CreatureCrowd.row)
 
 static var use_baked := true
 static var _models: Dictionary = {}

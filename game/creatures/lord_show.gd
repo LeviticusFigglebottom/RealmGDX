@@ -101,6 +101,34 @@ static func face(spec: Dictionary, now: int, n: int) -> int:
 	return i if n > 0 and i >= 0 else now
 
 
+## What the hall makes of him besides his blows: `show` {clip, from, s} in his record is played before everything, once over `s`
+## seconds from the fight's time `from`, and holds its last moment till it is taken away; a clip that loops goes on by itself.
+## A dead one shows only the way he ends (`ends` in his file). [clip, phase], phase -1: it runs by itself; []: nothing.
+static func event(spec: Dictionary, rec: Dictionary, now: float) -> Array:
+	var sh := rec.get("show", {}) as Dictionary
+	var clip := String(sh.get("clip", ""))
+	var c := (spec.get("clips", {}) as Dictionary).get(clip, {}) as Dictionary
+	if c.is_empty() or (not bool(rec.get("alive", true)) and not (spec.get("ends", []) as Array).has(clip)):
+		return []
+	if not bool(c.get("once", false)):
+		return [clip, -1.0]
+	return [clip, clampf((now - float(sh.get("from", now))) / maxf(float(sh.get("s", c.get("cycle_s", 1.0))), 0.05), 0.0, 1.0)]
+
+
+## With a piece of the hall in his hand (`in_hand` in his record) he stands, goes and strikes otherwise: the clip `clip`_c.
+## Only what the tell says counts then: `sweep` low and all round, anything else down before him.
+static func carrying(spec: Dictionary, rec: Dictionary, clip: String) -> String:
+	if String(rec.get("in_hand", "")) == "":
+		return ""
+	var c := clip + ("2" if clip in ["rear", "strike"] and String(rec.get("tell", "")) == "sweep" else "") + "_c"
+	return c if (spec.get("clips", {}) as Dictionary).has(c) else ""
+
+
+## Whether the piece is on his body now: while he has it, and from the moment it breaks out of the floor (`tears` in his file).
+static func has_it(spec: Dictionary, rec: Dictionary, clip: String, phase: float) -> bool:
+	return String(rec.get("in_hand", "")) != "" or (spec.has("tears") and clip == "tear" and phase >= float(spec["tears"]))
+
+
 ## The coat of a lord's body: whole, without what was taken from it, or only that.
 static func coat(spec: Dictionary, now: int, taken: bool, alone: bool) -> int:
 	if not taken and not alone:

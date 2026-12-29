@@ -105,8 +105,8 @@ def main():
     ids = [s for s in sp if not want or s in want]
     with ProcessPoolExecutor(min(10, max(1, len(ids)))) as ex:
         for sid, text in zip(ids, ex.map(one, ids)):
-            if len(json.loads(text).get("clips", {})) > 16:
-                print("%s: more than 16 clips" % sid)
+            if len(json.loads(text).get("clips", {})) > 31:
+                print("%s: more than 31 clips" % sid)
                 bad += 1
             path = os.path.join(OUT, sid + ".json")
             if check:

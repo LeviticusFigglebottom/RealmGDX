@@ -51,7 +51,7 @@ func feel(uid: int, creature: String, clip: String, phase: float, at: Vector3, y
 	var h := float(kind.h) * size
 	var heavy := h >= HEAVY_M and not bool(kind.up)
 	var sheds := (kind.leaf as Color).a > 0.0
-	var base := clip.trim_suffix("2")
+	var base := clip.trim_suffix("_c").trim_suffix("2")
 	var comes_down := base == "dead" and h >= FALLS_M and not (kind.falls as Array).is_empty()
 	if not heavy and not sheds and not comes_down or not _near(at, ears):
 		_seen.erase(uid)

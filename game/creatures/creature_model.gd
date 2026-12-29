@@ -51,6 +51,14 @@ func clip_image() -> Image:
 	return Image.create_from_data(bone_count * 3, clip_names.size() * CreatureLibrary.SAMPLES, false, Image.FORMAT_RGBAH, clip_rows)
 
 
+## A bit for each of these clips that the body has.
+func _mask(names: Array) -> int:
+	var out := 0
+	for i in clip_names.size():
+		out |= int(names.has(String(clip_names[i]))) << i
+	return out
+
+
 func _material(crowd: bool, through := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://creatures/creature_veil.gdshader") if through else preload("res://creatures/creature.gdshader")
@@ -64,7 +72,18 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 		if String(clip_names[i]) in ["rear", "strike", "rear2", "strike2", "breath", "signature"] or (spec.get("hot", []) as Array).has(String(clip_names[i])):
 			hot |= 1 << i
 	m.set_shader_parameter(&"hot_mask", hot)
-	m.set_shader_parameter(&"dead_clip", clip_names.find("dead"))
+	var still := spec.get("still", {}) as Dictionary       # {clip: 1 | -1}: he is stone in it; 1 with a clip that ends: it comes over him, -1: he wakes
+	var stone := [0, 0, 0]
+	for n: String in still:
+		var at := clip_names.find(n)
+		if at >= 0:
+			stone[2 if int(still[n]) < 0 else (0 if (clip_loop >> at) & 1 else 1)] |= 1 << at
+	m.set_shader_parameter(&"stone_whole", stone[0])
+	m.set_shader_parameter(&"stone_comes", stone[1])
+	m.set_shader_parameter(&"stone_goes", stone[2])
+	m.set_shader_parameter(&"end_mask", _mask(["dead"] + (spec.get("ends", []) as Array)))
+	m.set_shader_parameter(&"draw_mask", _mask(spec.get("draws", []) as Array))
+	m.set_shader_parameter(&"cool_mask", _mask(spec.get("cools", []) as Array))
 	for k: Variant in (spec.get("look", {}) as Dictionary):      # {"rim", "eye_shine"}: a beast of the dark woods
 		m.set_shader_parameter(StringName(String(k)), float(spec["look"][k]))
 	if crowd:

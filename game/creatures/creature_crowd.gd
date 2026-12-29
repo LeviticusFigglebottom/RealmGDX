@@ -99,7 +99,7 @@ func begin() -> void:
 
 ## What the shader is told of one body: phase, the phase it comes from (or 2 + the seconds since its fall ended), fade, clip.
 static func row(p: Play, coat: int) -> Color:
-	return Color(p.phase, 2.0 + p.over if p.over > 0.0 and p.fade <= 0.0 else p.last_phase, smoothstep(0.0, 1.0, p.fade), float(p.clip + 16 * p.last + 256 * coat))
+	return Color(p.phase, 2.0 + p.over if p.over > 0.0 and p.fade <= 0.0 else p.last_phase, smoothstep(0.0, 1.0, p.fade) + 2.0 * float(p.clip >> 4) + 4.0 * float(p.last >> 4), float((p.clip & 15) + 16 * (p.last & 15) + 256 * coat))
 
 
 func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:

@@ -15,7 +15,12 @@ uniform bool crowd = false;
 uniform int samples = 32;
 uniform int loop_mask = 0;
 uniform int hot_mask = 0;        // the clips in which an ember brightens ...
-uniform int dead_clip = -1;      // the clip it dies in: a while after it has ended the light goes out of its eyes, and of whatever glowed
+uniform int end_mask = 0;        // the clips it dies in: a while after such a one has ended the light goes out of its eyes, and of whatever glowed
+uniform int draw_mask = 0;       // the clips that end in full glow, for the next to begin with
+uniform int cool_mask = 0;       // the clips that begin in full glow and cool: what was drawn in goes out as fire
+uniform int stone_whole = 0;     // the clips in which he is a thing of the hall, grey from head to foot ...
+uniform int stone_comes = 0;     // ... in which that comes over him, from his raised hands down ...
+uniform int stone_goes = 0;      // ... and in which he wakes out of it, from the head down
 uniform float hot_peak = 1.0;    // ... till this far through them (where a blow lands), and dies down after
 uniform float glow_energy = 1.7;
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
@@ -37,6 +42,7 @@ varying flat float ghost;                 // how far this one is faded for the l
 varying float loose;
 varying float heat;
 varying float gone;              // 0 alive .. 1 out
+varying flat vec2 stone_line;     // (height, 1: he is stone above it, -1: below it, 0: nowhere)
 varying flat float own;          // 0..1, its own number: no two in step
 varying float v_sheen;
 varying float v_spec;
@@ -74,10 +80,10 @@ mat4 bone_at(int bone, int clip, float phase) {
 	return bone_row(bone, clip * samples + i) * (1.0 - t) + bone_row(bone, clip * samples + j) * t;
 }
 
-mat4 posed(int bone, int code, vec4 play) {
-	mat4 m = bone_at(bone, code & 15, play.x);
-	if (play.z > 0.002) {
-		m = m * (1.0 - play.z) + bone_at(bone, (code >> 4) & 15, play.y) * play.z;
+mat4 posed(int bone, int clip, int last, float blend, vec4 play) {
+	mat4 m = bone_at(bone, clip, play.x);
+	if (blend > 0.002) {
+		m = m * (1.0 - blend) + bone_at(bone, last, play.y) * blend;
 	}
 	return m;
 }
@@ -124,15 +130,20 @@ void vertex() {
 	own = fract(dot(MODEL_MATRIX[3].xyz, vec3(0.131, 0.0, 0.173)));
 	heat = 0.0;
 	gone = 0.0;
+	stone_line = vec2(0.0);
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
-		mat4 m = posed(int(UV2.x + 0.5), code, INSTANCE_CUSTOM);
+		int over = int(INSTANCE_CUSTOM.z * 0.5 + 0.0005);          // z = the blend + 2 (its clip is past the 16th) + 4 (the one before is)
+		float blend = INSTANCE_CUSTOM.z - 2.0 * float(over);
+		int clip = (code & 15) + 16 * (over & 1);
+		int last = ((code >> 4) & 15) + 16 * (over >> 1);
+		mat4 m = posed(int(UV2.x + 0.5), clip, last, blend, INSTANCE_CUSTOM);
 		vec3 v = (m * vec4(VERTEX, 1.0)).xyz;
 		vec3 n = mat3(m) * NORMAL;
 		if (fine) {
 			float share = fract(CUSTOM0.w + 0.0005) / 0.96;
 			if (share > 0.01) {
-				mat4 m2 = posed(int(CUSTOM0.w + 0.0005), code, INSTANCE_CUSTOM);
+				mat4 m2 = posed(int(CUSTOM0.w + 0.0005), clip, last, blend, INSTANCE_CUSTOM);
 				v = mix(v, (m2 * vec4(VERTEX + CUSTOM0.xyz, 1.0)).xyz, share);
 				n = mix(n, mat3(m2) * NORMAL, share);
 			}
@@ -142,18 +153,30 @@ void vertex() {
 		layer = float(code >> 8);
 		tinted = COLOR.rgb;
 		ghost = max(fade, 1.0 - COLOR.a);
-		if (((hot_mask >> (code & 15)) & 1) == 1) {
+		if (((cool_mask >> clip) & 1) == 1) {
+			heat = 1.0 - smoothstep(0.62, 1.0, INSTANCE_CUSTOM.x);
+		} else if (((draw_mask >> clip) & 1) == 1) {
+			heat = smoothstep(0.0, 0.92, INSTANCE_CUSTOM.x);
+		} else if (((hot_mask >> clip) & 1) == 1) {
 			float ph = clamp(INSTANCE_CUSTOM.x, 0.0, 1.0);
-			heat = (ph <= hot_peak ? smoothstep(0.0, 1.0, ph / hot_peak) : 1.0 - smoothstep(hot_peak, 1.0, ph)) * (1.0 - INSTANCE_CUSTOM.z);
-		} else if (((hot_mask >> ((code >> 4) & 15)) & 1) == 1) {
-			heat = INSTANCE_CUSTOM.z;
+			heat = (ph <= hot_peak ? smoothstep(0.0, 1.0, ph / hot_peak) : 1.0 - smoothstep(hot_peak, 1.0, ph)) * (1.0 - blend);
+		} else if (((hot_mask >> last) & 1) == 1) {
+			heat = blend;
 		}
-		if (dead_clip >= 0 && (code & 15) == dead_clip && INSTANCE_CUSTOM.y >= 2.0) {       // 2 + the seconds since the fall ended
+		if (((end_mask >> clip) & 1) == 1 && INSTANCE_CUSTOM.y >= 2.0) {       // 2 + the seconds since the fall ended
 			float since = INSTANCE_CUSTOM.y - 2.0 - (int(kind) == 5 ? 0.35 : 0.5 + loose * 2.2);   // an ember from its root to its tip
 			gone = smoothstep(0.0, int(kind) == 5 ? 0.9 : 1.1, since);
 		}
+		// stone above this height or below it; the line runs down him while he turns, and while he wakes out of it
+		if (((stone_whole >> clip) & 1) == 1) {
+			stone_line = vec2(-9.0, 1.0);
+		} else if (((stone_comes >> clip) & 1) == 1) {
+			stone_line = vec2(mix(span * 1.9, -0.4, smoothstep(0.42, 0.97, INSTANCE_CUSTOM.x)), 1.0);
+		} else if (((stone_goes >> clip) & 1) == 1 && INSTANCE_CUSTOM.x < 0.5) {
+			stone_line = vec2(mix(span * 1.9, -0.4, smoothstep(0.02, 0.46, INSTANCE_CUSTOM.x)), -1.0);
+		}
 	}
-	if (loose > 0.001) {
+	if (loose > 0.001 && (stone_line.y == 0.0 || (VERTEX.y - stone_line.x) * stone_line.y < 0.0)) {
 		VERTEX += stir(VERTEX, NORMAL, int(kind), loose, own);
 	}
 	body_pos = VERTEX;
@@ -300,6 +323,23 @@ void fragment() {
 		} else if (k == 6 || k == 10 || k == 17) {
 			EMISSION *= 1.0 - gone;
 			ALBEDO = mix(ALBEDO, c.rgb * 0.10 + vec3(0.015), gone);      // slag, dead glass
+		}
+	}
+	if (stone_line.y != 0.0) {
+		vec3 grain = floor(body_pos * 16.0);
+		float ragged = (vnoise(body_pos * 3.0) - 0.5) * 0.7 + (h1(grain) - 0.5) * 0.12;
+		float past = (body_pos.y + ragged - stone_line.x) * stone_line.y;
+		if (past > 0.0) {
+			float lum = dot(c.rgb, vec3(0.3, 0.6, 0.1));
+			vec3 grey = vec3(0.35, 0.34, 0.315) * (0.55 + 1.25 * sqrt(lum)) * (0.84 + 0.3 * h1(grain + 7.0));
+			ALBEDO = mix(grey, c.rgb * tinted, k == 12 ? 0.35 : 0.08);      // the moss on him stays a little green
+			EMISSION = vec3(0.0);
+			rough = 0.9;
+			spec = 0.2;
+			v_sheen = 0.0;
+			v_through = 0.0;
+		} else if (past > -0.09) {
+			ALBEDO *= 0.5;               // where it creeps on, a dark seam
 		}
 	}
 	ROUGHNESS = rough;

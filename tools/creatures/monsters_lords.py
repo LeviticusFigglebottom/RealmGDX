@@ -6,6 +6,7 @@ the other (`feint` in the file says when: `turn` it changes, `end` it is ready, 
 or the rest of this one). `blow` is the plain stroke between them, wound up and struck in one clip; it has none of the
 three shapes. `reel` is how it staggers. After its fall comes its end: AFTER writes on what lies there."""
 from lord_kit import *                                              # noqa: F401,F403
+import lord_event_clips
 import copy
 
 from beast_kit import beast_clips, on_head, ridge, topline
@@ -702,8 +703,10 @@ def boss_pillar_troll():
     k.tint("inner", .55, ["abacus"], spots={"scale": 1.4, "min": .60, "seed": 37})
     k.tint("rust", .6, mats=["iron"], spots={"scale": 1.0, "min": .45, "seed": 6})
     k.life["points"]["weapon_r"] = {"bone": "hand_r", "at": [r(v) for v in top]}
-    k.coats = {"moss": {}}
+    lord_event_clips.troll_drum(k)
+    k.coats = {"moss": {"paint": [{"mode": "cut", "parts": ["drum*"]}]}, "carries": {}}
     leaves(k, ["tusk_whole", "tusk_band"], "jaw", [hw * 1.15, my + 3.0, mz + 2.2])
+    k.coats["taken"]["paint"][0]["parts"] += ["drum*"]
     k.look = {"rim": .3, "eye_shine": .7}
     k.extra.update(grand=True, hot=["rear"], falls_right=True)
     _troll_clips(k)
@@ -770,7 +773,7 @@ def _troll_clips(k):
                                                   more({"body": [4, -3, -4, 0, -1.6 * u, 0], "spine": [5, 0, 0], "chest": [6, -4, -7], "head": [20, 0, -6], "jaw": [10, 0, 0]}, t=1, L=(-2.0, 11.0, 14.5))])
     k.once("dead", [(0, k.clips["stand"]["pose"], up), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
     k.clips["dead"]["before"] = rows
-    k.reach_bad = P.bad
+    k.reach_bad = P.bad + lord_event_clips.troll(k, stand, high, osc)
 
 
 @end_of("boss_pillar_troll")
@@ -799,7 +802,7 @@ def grown(k):
     return k.size or 1.0
 
 
-def under_roof(k, high, skip=("dead", "fly", "rest")):
+def under_roof(k, high, skip=("dead", "fly", "rest", "glide", "land", "up")):
     """No wing goes through the roof of its hall, on the way from one pose to the next neither: what reaches over `high`
     voxels is let down at the shoulder in the keys on both sides of that moment."""
     P = Poser(k)
@@ -827,7 +830,7 @@ def under_roof(k, high, skip=("dead", "fly", "rest")):
             ks = c["keys"]
             j = max(i for i in range(len(ks)) if ks[i]["t"] <= t + 1e-9)
             bone, best = "wing0" + side, None
-            mine = [q for i, q in enumerate(ks) if j <= i <= j + 1 and i > 0 and (i < len(ks) - 1 or n == "rear") and (abs(q["t"] - t) < .09 or i == j)]
+            mine = [q for i, q in enumerate(ks) if j <= i <= j + 1 and (i > 0 or n == "breath_out") and (i < len(ks) - 1 or n in ("rear", "breath_in", "breath_out", "lie_down")) and (abs(q["t"] - t) < .09 or i == j)]
             if not mine:                                              # both ends belong to others as well: a moment of its own between them
                 a, z = ks[j], ks[j + 1]
                 u = (t - a["t"]) / (z["t"] - a["t"])
@@ -866,7 +869,7 @@ def wing_on_floor(k, side="l", most=.5):
     def low(M):
         return float((np.einsum("nj,nj->n", M[b][:, 1, :3], v) + M[b][:, 1, 3]).min()) * 16
     for n, c in k.clips.items():
-        if n in ("dead", "fly", "rest"):
+        if n in ("dead", "fly", "rest", "glide", "land", "up"):
             continue
         if "keys" in c:
             for q in c["keys"]:
@@ -1056,6 +1059,7 @@ def _dragon_clips(k):
     for n in ("rest", "dead"):
         for q in C[n].get("keys", [C[n]]):
             q["pose"].update({b: list(v) for b, v in rest_w.items() if n == "rest" or b not in q["pose"]})
+    lord_event_clips.dragon(k, once, s0, both, {"up": up, "half": half, "show": show, "flat": flat, "fold": fold, "trail": trail, "spread": {n: [r(x * .25 + y * .75, 1) for x, y in zip(trail[n], (k.wing["show"][n] + [0, 0, 0])[:3])] for n in trail}}, blow, over, draw, lf)
     for n in ("feed", "idle", "notice"):      # of notice there is room for none: the call serves
         C.pop(n, None)
     under_roof(k, 17.6 / grown(k) * 16)                               # the roost has 18 m of clear air (site_dressing_roost.gd)
