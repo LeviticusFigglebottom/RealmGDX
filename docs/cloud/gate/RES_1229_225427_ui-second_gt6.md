@@ -1,6 +1,6 @@
-# Result 1229_225427_ui-second_gt6 (part, 1 to come, by GT6)
+# Result 1229_225427_ui-second_gt6 (complete, by GT6)
 - branch: claude/prod-ui-r29-second @ fa65f3d6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -23,6 +23,7 @@ What is given back is GT3s.
 | test_every_script_loads | fa65f3d6 | pass | 122 | 3.2 | 0 |
 | test_valley_interact_pick | fa65f3d6 | pass | 124 | 4.5 | 0 |
 | test_fight_prompts | fa65f3d6 | **NOT RUN** | 0 |  | 0 |
+| test_valley_mounts | fa65f3d6 | pass | 247 | 4.7 | 0 |
 
 **test_key_by_the_look** @ fa65f3d6 (rc=1, 311 s)
 ```
