@@ -850,6 +850,7 @@ $godotSuites = @(
     @{ Name = "test_stand_tick"; Script = "res://ai/tests/test_stand_tick.gd" },
     # Cloud U part 1: traffic from New Journey by player commands (meet kinds, prompt, card, news, trade, help, save, flight).
     @{ Name = "test_road_life_journey"; Script = "res://tests/roadlife/test_road_life_journey.gd" },
+    @{ Name = "test_road_round"; Script = "res://tests/roadlife/test_road_round.gd" },
     # Cloud U war (AUDIT_2 #1): a declared war from New Journey: price, march, battle, terms; win, stay, lose; F5/F9 (about 8 min).
     # Cloud U war: the decree desk and the realm battle chain onto the command bus once each, in any order (seconds).
     @{ Name = "test_sink_chain"; Script = "res://tests/war/test_sink_chain.gd" },

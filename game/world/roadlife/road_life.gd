@@ -53,6 +53,11 @@ var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
+var _round := {}                       # the roads being looked at for the next `_near`, one a frame (_begin_round)
+var _whole_next := false               # the next look takes them all in its own frame
+var _look_t := -INF                    # the valley minute of the last look, and where he stood
+var _look_at := Vector3.INF
+static var planted_no_walk := false    # tests: who was found early in a round stands still until it is whole
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
@@ -149,10 +154,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
 		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
-	for p: Dictionary in _near:
-		var vel: Vector3 = p.get("vel", Vector3.ZERO)
-		if vel != Vector3.ZERO:
-			p["pos"] = (p["pos"] as Vector3) + vel * dt
+	_walk_on(_near, dt)
+	if not _round.is_empty() and not planted_no_walk:
+		_walk_on(_round["out"], dt)
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
 	if not _near.is_empty():
 		var mins := dt * RoadLifeMix.time_scale() / 60.0
@@ -176,8 +180,16 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				_halts.erase(sid + ":now")
 	_t_acc += dt
 	if _t_acc < TICK_S:
-		_draw_ahead(lv, dt)
+		if not _round.is_empty():
+			_go_round(lv, pos, T, ceili(float(_round["n"]) * dt / TICK_S))
+		else:
+			_draw_ahead(lv, dt)
 	else:
+		# (hours passed at once, a frame as long as three looks, the fled read anew: nobody is left where he was for the length of a round)
+		var whole := _whole_next or _t_acc >= TICK_S * 3.0 or absf(T - _look_t) > WATCHED_MIN or pos.distance_to(_look_at) > ROUND_LEAP_M or not one_a_frame
+		_whole_next = false
+		_look_t = T
+		_look_at = pos
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
 			_facts_t = _real_t
@@ -189,11 +201,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear_t = 1.0
 			_hear(lv, pos, T)
 		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
-		_near = parties_near(lv, pos, reach)
 		_look_ahead(lv, pos, T, reach)
 		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
 			_draw_ahead(lv, dt)
-		_dangers(lv, pos, T)
+		_round = _begin_round(lv, pos, reach)
+		_go_round(lv, pos, T, int(_round["n"]) if whole else 1)
 	_ensure_view(lv)
 	if view != null:
 		var fwd := _look_fwd(lv)
@@ -209,55 +221,75 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 ## ...}] (RoadParties records with their place in the world).
 ## `at`: the valley minute asked for (now by default): the model answers for later tonight as it does for now (lane N waking).
 func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
+	var g := _begin_round(lv, pos, radius_m)
+	for id: String in g["ids"]:
+		_look_at_road(lv, g, id, at if at > -INF else now_min(lv))
+	return g["out"]
+
+
+## Looking at every road near in one frame was two to three thousandths of a second, four times in each. So a look is a round: one road a
+## frame, those found walking on by their own speed (_walk_on), and only the whole list takes the place of the last one.
+var one_a_frame := true
+
+
+func _begin_round(lv: Node, pos: Vector3, radius_m: float) -> Dictionary:
 	_ensure_roads(lv)
-	var out: Array = []
-	var d := RoadLifeMix.doc()
-	var px := pos.x
-	var pz := pos.z
-	var p2 := Vector2(px, pz)
-	var r2 := radius_m * radius_m
-	var s: Object = lv.get(&"session")
-	var slot := _slot(lv)
-	var log := RoadLifeLog.of(s)
-	var T := at if at > -INF else now_min(lv)
-	var seed_v := _seed(s)
-	var knob := knob_of(s)
-	var doc_h := _hash_of_doc()
-	var clk := _clock(lv)
-	var m_every := clk.market_day_every if clk != null else 7
-	var m_off := clk.market_day_offset if clk != null else 6
-	var fl: Dictionary = log.slot(slot)["fled"]
-	var has_fled := not fl.is_empty()
-	var pauses := _pauses.duplicate() if _rain_open >= 0.0 else _pauses
-	if _rain_open >= 0.0:
-		pauses.append([_rain_open, INF, _hard_now])
 	if _road_ids.size() != _roads.size():
 		_sync_road_ids()
+	var p2 := Vector2(pos.x, pos.z)
+	var ids: Array[String] = []
 	for id: String in _road_ids:
-		var r: Dictionary = _roads[id]
-		var bb: Rect2 = r["bbox"]
-		if not bb.grow(radius_m).has_point(p2):
-			continue
-		var fled: Dictionary = {}
-		if has_fled:
-			for fsid: String in fl.keys():
-				if String((fl[fsid] as Dictionary).get("road", "")) == id:
-					fled[fsid] = fl[fsid]
-		var ctx := {"doc_hash": doc_h, "seed": seed_v, "T": T, "knob": knob, "facts": _facts,
-			"market_every": m_every, "market_offset": m_off, "danger": log.danger_reports(slot, id),
-			"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts,
-			"fled": fled, "chronicle": _chron.get(id, [])}
-		for p_v: Variant in RoadParties.parties_on(d, r, ctx):
-			var p: Dictionary = p_v
-			_world_place(lv, r, p)
-			var pp: Vector3 = p["pos"]
-			var dx := pp.x - px
-			var dz := pp.z - pz
-			if dx * dx + dz * dz <= r2:
-				if String(p["kind"]) == "carter":
-					_load_carter(p)
-				out.append(p)
-	return out
+		if (_roads[id]["bbox"] as Rect2).grow(radius_m).has_point(p2):
+			ids.append(id)
+	return {"for": _roads_for, "ids": ids, "k": 0, "n": ids.size(), "pos": pos, "r": radius_m, "out": []}
+
+
+func _go_round(lv: Node, pos: Vector3, T: float, roads_now: int) -> void:
+	if _round["for"] != _roads_for or absf(T - _look_t) > WATCHED_MIN or pos.distance_to(_round["pos"]) > ROUND_LEAP_M:
+		_round = {}                                     # other roads, another hour, set down elsewhere: at the next frame, all of them
+		_t_acc = TICK_S
+		_whole_next = true
+		return
+	var ids: Array[String] = _round["ids"]
+	var k := int(_round["k"])
+	var to := mini(k + maxi(1, roads_now), ids.size())
+	while k < to:
+		_look_at_road(lv, _round, ids[k], T)
+		k += 1
+	_round["k"] = k
+	if k < ids.size():
+		return
+	_near = _round["out"]
+	_round = {}
+	_dangers(lv, pos, T)
+
+
+const ROUND_LEAP_M := 9.0              # (the look reaches 10 m past where anybody is drawn)
+
+
+static func _walk_on(parties: Array, dt: float) -> void:
+	for p: Dictionary in parties:
+		var vel: Vector3 = p.get("vel", Vector3.ZERO)
+		if vel != Vector3.ZERO:
+			p["pos"] = (p["pos"] as Vector3) + vel * dt
+
+
+func _look_at_road(lv: Node, g: Dictionary, id: String, T: float) -> void:
+	var r: Dictionary = _roads[id]
+	var pos: Vector3 = g["pos"]
+	var out: Array = g["out"]
+	var r2 := float(g["r"]) * float(g["r"])
+	var ctx := ctx_for(lv, r, T)
+	for p_v: Variant in RoadParties.parties_on(RoadLifeMix.doc(), r, ctx):
+		var p: Dictionary = p_v
+		_world_place(lv, r, p)
+		var pp: Vector3 = p["pos"]
+		var dx := pp.x - pos.x
+		var dz := pp.z - pos.z
+		if dx * dx + dz * dz <= r2:
+			if String(p["kind"]) == "carter":
+				_load_carter(p)
+			out.append(p)
 
 
 func _sync_road_ids() -> void:
@@ -848,6 +880,7 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	for q: Dictionary in _near:
 		if String(q["sid"]) == String(p["sid"]):
 			q["state"] = "flee"
+	_round = {}                                        # (whoever was found in this round was found before it)
 	if key == "" or _fled_enc.has(key):
 		return
 	_fled_enc[key] = true
@@ -1248,12 +1281,15 @@ func answer(lv: Node, p: Dictionary, choice_id: String) -> Dictionary:
 func off_the_road(lv: Node, p: Dictionary) -> void:
 	RoadLifeLog.of(lv.get(&"session")).set_fled(_slot(lv), String(p["sid"]), {"road": String(p["road"]), "t": now_min(lv), "s": -1.0e6, "heading": -1.0})
 	_near = _near.filter(func(q: Dictionary) -> bool: return String(q["sid"]) != String(p["sid"]))
+	_round = {}
 
 
 ## Lane N waking: the world's facts and the Chronicle's parties are read again now (after hours that passed at once).
 func read_now(lv: Node, pos: Vector3) -> void:
 	_ensure_roads(lv)
 	_facts_t = _real_t
+	_round = {}
+	_whole_next = true
 	_read_world(lv, pos, now_min(lv))
 
 
