@@ -6,6 +6,8 @@ extends SceneTree
 ##   SE3 whoever finds him calls: its room at once, one in earshot after the sound has come, one past earshot never; nobody calls twice
 ##   SE4 out of sight and still he is lost, it looks where it last knew him and goes home; planted: one that never forgets does not
 ##   SE5 those who lie in wait hold until he is well in, warn, and come
+##   SE7 one struck from the dark cries while it lives; who sees it struck comes, who has his back to it or sleeps does not when it falls
+##       dead at once; an arrow does so in every place, a blade only where there are senses; planted: deaf
 ##   SE6 two packs at odds fight while he is by, one falls, and the place is told; nobody by: they stand
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_senses.gd
 
@@ -255,6 +257,7 @@ func _parts(lv: int, rooms: Array) -> void:
 	_tick(1.5)
 	_ok(held and warned[0] == 1 and not_yet and best.occupants.all(func(r: Dictionary) -> bool: return bool(r.awake)), "SE5 the ambush waits until he is well in, warns him, and comes",
 		"%.2f in: held %s; then warned %d, not at once %s, all up %s" % [at_door, held, warned[0], not_yet, best.occupants.map(func(r: Dictionary) -> bool: return bool(r.awake))])
+	_struck(lv, rooms)
 	# at odds
 	_field([{room = rooms[0], species = "bandit", scene = {odds = "a"}}, {room = rooms[0], species = "skeleton", scene = {odds = "b"}, role = "wander"}], lv)
 	var told: Array = []
@@ -271,3 +274,32 @@ func _parts(lv: int, rooms: Array) -> void:
 	root.remove_child(best)
 	best.free()
 	best = null
+
+
+func _struck(lv: int, rooms: Array) -> void:
+	for how: String in ["shot dead", "shot", "stabbed dead", "no senses, shot", "no senses, stabbed", "deaf"]:
+		_field([{room = rooms[0], species = "bandit", count = [3, 3]}], lv)
+		_at(Vector3(5000, 0, 5000))
+		var a: Dictionary = best.occupants[0]
+		var sees: Dictionary = best.occupants[1]
+		var back: Dictionary = best.occupants[2]
+		var n := 0
+		for k: Dictionary in [sees, back]:              # both in the open beside him, one looks at him and one away
+			n += 1
+			for ang in 24:
+				var c := Vector3(a.cell) + Vector3(sin(TAU * (ang + 12 * n) / 24.0), 0, cos(TAU * (ang + 12 * n) / 24.0)) * 40.0
+				if best._stand_at(c).x >= 0 and not best.parted(Vector3(a.cell), c):
+					k.cell = c
+					break
+			var to := Vector3(a.cell) - Vector3(k.cell)
+			k.yaw = atan2(to.x, to.z) + (0.0 if k == sees else PI)
+		if how.begins_with("no senses"):
+			for r: Dictionary in best.occupants:
+				r.erase("sense")
+		SiteSense.planted_deaf = how == "deaf"
+		var dmg := 1.0e6 if how.ends_with("dead") else 4.0
+		best._damage_occupant(a, dmg, "pierce", 0, Vector3.FORWARD, 0, "melee" if how.contains("stabbed") else "arrow")
+		SiteSense.planted_deaf = false
+		var came := [int(sees.get("called_slot", -1)) == 0, int(back.get("called_slot", -1)) == 0]
+		var want: Array = {"shot dead": [true, false], "shot": [true, true], "stabbed dead": [true, false], "no senses, shot": [true, true], "no senses, stabbed": [false, false], "deaf": [false, false]}[how]
+		_ok(came == want, "SE7 %s: who looks comes %s, whose back is turned %s" % [how, want[0], want[1]], str(came))

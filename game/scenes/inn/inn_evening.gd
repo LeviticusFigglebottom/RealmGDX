@@ -2734,6 +2734,8 @@ func _is_world_hud_modal_open() -> bool:
 	)
 
 
+var _had_modal := false
+
 ## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
 func sync_modal_input_state() -> void:
 	if pc == null:
@@ -2744,16 +2746,24 @@ func sync_modal_input_state() -> void:
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	var resting_now := bubble != null and bool(bubble.resting)
-	var any_modal := talking or pause_open or world_modal or activity_open or tales_open or resting_now
-	pc.input_enabled = not any_modal
+	var keys := KeysOwner.of(pc)
+	if not keys.stands.is_valid():
+		keys.stands = func(n: StringName) -> bool: return world_hud == null or world_hud.page_stands(n)
+		keys.let_go = func(n: StringName) -> void: world_hud.forget_page(n)
+		keys.stands_still = func() -> bool: return menu != null and menu.visible
+	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
+	if world_hud != null:
+		claims.merge(world_hud.pages_open())
+	var any_modal := keys.hold(claims)
 	MouseCaptureOwner.hold(self, &"dialogue", talking)
 	MouseCaptureOwner.hold(self, &"station", activity_open)
 	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
 	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
-	if not any_modal and is_inside_tree():
+	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
 		if vp != null and vp.gui_get_focus_owner() != null:
 			vp.gui_release_focus()
+	_had_modal = any_modal
 
 
 ## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
@@ -3521,10 +3531,28 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 
+## Playtest 3, A9: a rest ("Rest until evening" in the pause menu, or N beside the keys of the pages) held the keys until
+## the next evening with one line of text to say so, and stood still under every page he opened to find out why. Now any
+## key a player tries ends it: walking, E, jump, Esc, N.
+const REST_ENDS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact", &"pause", &"rest_wait"]
+
+func _rest_broken_by(event: InputEvent) -> bool:
+	if bubble == null or not bool(bubble.resting) or event.is_echo() or (menu != null and menu.visible) or _is_world_hud_modal_open():
+		return false
+	for a: StringName in REST_ENDS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			bubble.break_rest()
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if _quick_key_over_a_page(event):
+		return
+	if _rest_broken_by(event):
+		get_viewport().set_input_as_handled()
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \

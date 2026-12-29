@@ -1268,7 +1268,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
-	if source != "melee" and source != "room" and source != "matter":
+	var from_afar := source != "melee" and source != "room" and source != "matter"
+	var knew := bool(rec.awake)
+	if from_afar:
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
@@ -1304,6 +1306,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
 		loot = _roll_loot(rec, slot)
 		_schedule_rise(rec, dtype)
+	if not knew:
+		SiteSense.struck(self, rec, slot, from_afar)       # cloud DB: it cries, and who sees it struck comes
 	_hit_seq += 1
 	var h := _height_of(rec)
 	var res := {

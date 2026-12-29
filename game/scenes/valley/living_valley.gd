@@ -2494,7 +2494,18 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open or station_open or encounter_open or wild_open)
 
 	if player_ctrl != null:
-		player_ctrl.input_enabled = not any_modal
+		var keys := KeysOwner.of(player_ctrl)
+		if not keys.stands.is_valid():
+			keys.stands = func(n: StringName) -> bool: return hud_orchestrator == null or hud_orchestrator.page_stands(n)
+			keys.let_go = func(n: StringName) -> void:
+				hud_orchestrator.forget_page(n)
+				sync_modal_input_state()
+			keys.stands_still = func() -> bool: return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
+		var claims := {&"anvil": anvil_on, &"the road": on_the_road, &"exchange": exchange_open, &"pause": pause_open, &"overlay": valley_overlay_open,
+			&"station": station_open, &"encounter": encounter_open, &"wild site": wild_open, &"start choice": choice_open}
+		if hud_orchestrator != null:
+			claims.merge(hud_orchestrator.pages_open())
+		keys.hold(claims)
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 

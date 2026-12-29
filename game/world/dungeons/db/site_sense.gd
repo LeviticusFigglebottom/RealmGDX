@@ -6,6 +6,7 @@ extends RefCounted
 ##   sight   a line of sight before it, as far as his gait and his light let it
 ##   hearing by the way sound goes: round corners, through open doors, not through a shut one
 ##   alarm   whoever finds him calls; its party comes at once, others when the sound has reached them
+##   struck  a body that knew of nobody is hit: it cries, and who sees it comes
 ##   lost    neither seen nor heard for lose_s: it goes to where it last knew him (not to where he is), looks about, and home again
 ## Node-free, one body at a time, no raw RNG.
 
@@ -167,6 +168,43 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 	if heard > 0:
 		best._say("alarm", line("alarm/" + voice(rec)))
 	return n + heard
+
+
+## A body that knew of nobody is struck. While it lives it cries out as one that has found him; whoever sees it struck comes, dead or
+## alive: a room is not shot empty one by one, the others standing by. (The weapons lane's rule, e642390ab2, taken over: for an arrow
+## it holds in every place; where there are senses a blade from behind is seen too, and a sentinel felled out of sight falls unheard.)
+const STRUCK_SEEN_M := 9.0
+static var planted_deaf := false       # (tests)
+
+static func struck(best: DungeonBestiary, rec: Dictionary, slot: int, from_afar: bool) -> int:
+	var minds := rec.has("sense")
+	if planted_deaf or slot < 0 or not (minds or from_afar):
+		return 0
+	if minds:
+		(rec.sense as Dictionary)["known"] = best.sim_time
+		if bool(rec.alive):
+			alarm(best, rec, slot)
+	else:
+		DelveWits.call_for_help(best.occupants, rec, slot, S, "wake")
+	var n := 0
+	for o: Dictionary in best.occupants:
+		if o == rec or not bool(o.alive) or bool(o.awake) or bool(o.get("lurk", false)) or bool(o.get("asleep", false)) or int(o.get("called_slot", -1)) >= 0 \
+				or bool(o.get("db_held", false)) or bool(o.get("db_seated", false)) \
+				or Vector3(o.cell).distance_to(Vector3(rec.cell)) * S > STRUCK_SEEN_M or best.parted(Vector3(rec.cell), Vector3(o.cell)):
+			continue
+		if minds and not _faces(o, Vector3(rec.cell)):
+			continue
+		o["called_slot"] = slot
+		if o.has("sense"):
+			(o.sense as Dictionary)["known"] = best.sim_time
+		n += 1
+	return n
+
+
+## Is `c` before it or beside it, not behind its back?
+static func _faces(o: Dictionary, c: Vector3) -> bool:
+	var to := (c - Vector3(o.cell)) * Vector3(1, 0, 1)
+	return to.length() < 8.0 or to.normalized().dot(Vector3(sin(float(o.yaw)), 0.0, cos(float(o.yaw)))) >= float(rules("sense").get("side", -0.2))
 
 
 ## How it calls: "folk" with words, "hollow" with what it has, else a beast's.

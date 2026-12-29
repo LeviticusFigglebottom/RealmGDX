@@ -386,6 +386,8 @@ func _night(rec: Dictionary) -> void:
 	await D.click("evening:drinks")
 	await D.frames(4)
 	var stood := p1 - purse()
+	var mind: Dictionary = TownMemory.of(v.session).town(TownLife._slot(v), int(String(bz["sid"]).trim_prefix("s")))
+	_ok("EV6m", stood > 0 and mind.has(String(bz["keeper"])) and not mind.has(TownMemory.ALL) and not ev.last_said.is_empty(), "who drank with him will know him, the keeper too, and nobody who was not there", "%s of %s" % [str(mind.keys()), str(bz["keeper"])])
 	var again := on_now().has("song") or on_now().has("drinks")
 	stamp("before the save")
 	# ---- F5, F9

@@ -13,7 +13,8 @@
   "noun": "inn",
   "verb": "Take a room at",
   "names": ["The {owner} Arms", "The Weary Boot", "{owner}'s Rest", "The Lamp and Pillow", "The Crossed Keys", "The Drover's Bed", "The {town} House"],
-  "greet": ["\"A bed, a bowl, a fire. Which first?\"", "\"Boots off at the hearth, if you please. The floor was scrubbed this morning.\"", "\"You've the look of the road on you. Supper's on.\"", "\"Rooms upstairs, the tub out back, the cat by the fire. Don't sit on the cat.\""],
+  "known": ["\"There you are. The corner by the fire is as you left it.\"", "\"You again, and welcome. They asked after you.\"", "\"In you come. I know the name, I know the face, and I know what you drink.\""],
+   "greet": ["\"A bed, a bowl, a fire. Which first?\"", "\"Boots off at the hearth, if you please. The floor was scrubbed this morning.\"", "\"You've the look of the road on you. Supper's on.\"", "\"Rooms upstairs, the tub out back, the cat by the fire. Don't sit on the cat.\""],
   "crisis": {
    "siege": "\"Every bed's full of folk from outside the walls. Floor space, if you're not proud.\"",
    "fire": "\"The east wing's gone. We've the common room and what blankets we saved.\"",

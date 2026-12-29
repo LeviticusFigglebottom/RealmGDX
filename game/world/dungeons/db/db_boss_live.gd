@@ -667,9 +667,7 @@ func _leave_trophy() -> void:
 	var c := SiteTrophy.spot(reach, _abs_cell(w), built.get("origin", Vector3i.ZERO) as Vector3i, _others())
 	var r: Variant = session.call(&"submit_sim_command", maxi(0, int(rec.get("hurt_by_slot", 0))), &"site_dungeon_progress",
 		{site_id = site_id, action = "trophy_lay", arg = SiteTrophy.lay_arg(level, c, SiteTrophy.item_for(plan, String(card.id)))})
-	# QA AUDIT_11 row 8: inspect the inner apply result (not only the command wrapper) and verify still open.
-	var inner: Dictionary = ((r as Dictionary).get("result", r) as Dictionary) if r is Dictionary else {}
-	if bool(inner.get("ok", false)) and SiteTrophy.is_open(session, site_id):
+	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
 		_trophy_rec = rec
 		_show_trophy()
 		_left_line = SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near))

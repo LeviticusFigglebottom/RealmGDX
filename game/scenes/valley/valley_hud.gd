@@ -1432,6 +1432,9 @@ func _sync_prompt() -> void:
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
 			_apply_prompt("")           # on the ground there is nothing to use until he is up
+	elif SettledLine.text(actor) != "":
+		if SettledLine.text(actor) != _prompt_text:
+			_apply_prompt(SettledLine.text(actor))
 	elif not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:

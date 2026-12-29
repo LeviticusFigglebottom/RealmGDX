@@ -104,8 +104,14 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 		got = _seats(top, under, seen, w, d, lo, fy, way)
 	out["seats"] = got
 	var mid := Vector2.ZERO
+	var a := Vector2(INF, INF)
+	var z1 := Vector2(-INF, -INF)
 	for i3: int in seen:
-		mid += _at(i3, lo, w)
+		var c3 := _at(i3, lo, w)
+		mid += c3
+		a = a.min(c3)
+		z1 = z1.max(c3)
+	out["ground"] = PackedVector2Array([a, Vector2(z1.x, a.y), z1, Vector2(a.x, z1.y)])      # what he can walk on, from the door in
 	mid /= seen.size()
 	var keys: Array = seen.keys()
 	keys.sort()
@@ -310,7 +316,10 @@ static func world_of(b: Dictionary, room: Dictionary) -> Dictionary:
 		var q: Vector2 = Vector2(b["pos"]) + SettlementPlanner.in_world(b, Vector2(p.x, p.z))
 		var f: Vector2 = SettlementPlanner.in_world(b, Vector2(sin(float(t["yaw"])), cos(float(t["yaw"]))))
 		return t.merged({"pos": Vector3(q.x, float(b["y"]) + p.y, q.y), "yaw": atan2(f.x, f.y), "top": float(b["y"]) + float(t["top"])}, true)
-	return {"floor": float(b["y"]) + float(room["floor"]), "tables": (room.get("tables", []) as Array).map(table), "seats": (room["seats"] as Array).map(put), "stands": (room["stands"] as Array).map(put), "cells": room["cells"]}
+	var ground := PackedVector2Array()
+	for c: Vector2 in room.get("ground", PackedVector2Array()):
+		ground.append(Vector2(b["pos"]) + SettlementPlanner.in_world(b, c))
+	return {"floor": float(b["y"]) + float(room["floor"]), "ground": ground, "tables": (room.get("tables", []) as Array).map(table), "seats": (room["seats"] as Array).map(put), "stands": (room["stands"] as Array).map(put), "cells": room["cells"]}
 
 
 ## Worker: the room of the house `part` as the region's kit has it (what stands in the world has let its shapes go: the kit reads them again).

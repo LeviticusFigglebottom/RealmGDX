@@ -823,6 +823,8 @@
     "puzzle.statue_push.solved": "The statue settles on the plate with a deep click.",
     "puzzle.far.elsewhere": "Nothing here says how it is done. The answer was written down in another room: look in the {room}.",
     "puzzle.far.key": "There is no key here. It hangs in another room: look in the {room}.",
+    "puzzle.far.below": "{room} (a level below)",
+    "puzzle.far.above": "{room} (a level above)",
     "puzzle.far.read": "You remember what you read.",
     "puzzle.skip.opens": "You force a way through.",
     "puzzle.skip.opens_reward_lost": "You force a way through, and something of worth breaks in the doing.",
