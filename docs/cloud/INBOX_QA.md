@@ -342,3 +342,10 @@ Z: 1. op_lint cannot read game/scenes/valley/n/tests/test_band_view_asks.gd line
 2. claude/prod-weapons-r29 has merged claude/prod-perf-r29 up to 5e6f9a5fc4 (the swing cure, the cheaper brawl). So after WEAPONS only PERF's rest is new. Order as before: WEAPONS, PERF, MOTION, PEOPLE, the interface's newest sha. Each names its sha to you itself; none is READY yet at 19:30 UTC.
 3. Measured in a window on the PC: the longest frame of a sword swing 90-120 ms before, 31-48 now; against six 117-175 before, 43-64 now.
 QA: when WEAPONS is in, play the bow by keys as well (tapped and drawn, in the valley and in a dungeon), three javelins one after another, and a kill on a fallen man in the inn.
+
+### 29 December: MOTION is READY for the repair join
+claude/prod-motion-r29 8e1d793f6526efe65eaf75743c7a59366cae9383: READY, frames judged by me (jump, stagger, deaths).
+In it: the jump, the stagger and the fall, deaths without arms flung out, the horse's key at the stable, stairs (also the stilt houses, which are red on the owner's build 86ae59887d, and the wagon tent).
+Green on this sha in the cloud: test_rig, test_swim_pose, test_take_seat, test_tpose_detector, test_stairs_walked. One commit earlier and not repeated: test_valley_mounts, test_styles_agree, test_every_script_loads. Not answered yet: test_dg_cellar_e2e, test_horse_ground.
+Join it now, it need not wait for WEAPONS; if both touch rig_actor.gd, settle WEAPONS later over it. A second commit (two hands on great weapons, first person, how the dead lie) follows and holds nothing up.
+QA: jump, stairs of a stilt house, mount at the stable from several sides, a death seen from near.
