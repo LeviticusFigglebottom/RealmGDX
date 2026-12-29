@@ -811,3 +811,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 15:54 UTC: heartbeat (running: 1229_151730_gem-a_gt3 data_tools, 1229_151730_gem-a_gt3 test_place_worth, 1229_154444_motion-r29c_gt3 test_rig.again; 18 waiting)
 - 2026-12-29 16:01 UTC: FINDING for motion and the lead (in the last build 86ae59887 too): HeroWay takes an open flight of steps for a post and leads the player off its side; test_rig stairs red, right with HeroWay.on = false. Trace in RES_1229_154444_motion-r29c_gt3. gem-a so far on fed5ee5cd: every_script_loads, country_kept, country_settings, place_worth green.
 - 2026-12-29 16:06 UTC: GT3 takes of 1229_152609_weapons (82f27f5f): test_life_inheritance test_swing_contact test_bout_and_guard. Results in RES_1229_152609_weapons_gt3.md.
+- 2026-12-29 16:12 UTC: heartbeat (running: 1229_152609_weapons_gt3 test_lock_sight, 1229_154444_motion-r29c_gt3 test_horse_ride.again; 9 waiting)
