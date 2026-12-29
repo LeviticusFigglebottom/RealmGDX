@@ -68,11 +68,14 @@ func do_stable() -> void:
 		p.look_at(hb.global_position)
 		await p.idle(0.6)
 		var pr := p.hud_prompt()
+		var md := Vector2(m.master_pos.x - a.global_position.x, m.master_pos.z - a.global_position.z).length()
+		var row := "she %.0f deg off his look; Maud %.1f m, %.0f deg off; rail %.1f m; reach %.2f; own target %s; can_mount %s" % [ValleyMounts._look_off(a, hb.global_position), md, ValleyMounts._look_off(a, m.master_pos), Vector2(m.stable_anchor().x - a.global_position.x, m.stable_anchor().z - a.global_position.z).length(), ValleyMounts._reach(a.global_position, hb), str(m.interact_target(0)), str(m.can_mount(0))]
 		var d := a.global_position.distance_to(hb.global_position)
 		await p.key("E")
 		await p.idle(3.5)
 		var up := m.is_mounted(0)
 		ok += int(up)
+		o_("  " + row)
 		o_("from %d deg (0 her head, 90 her left) set %.1f m off the wish, walked to %.2f m (%.2f): prompt '%s' -> %s%s" % [deg, there, d, left, pr, "IN THE SADDLE" if up else "NOT", "" if up else "; panel '%s', card %s, toasts %s" % [p.panel(), p.card_text().left(160), str(p.toasts.slice(-2).map(func(x: Dictionary) -> String: return String(x.text)))]])
 		if up:
 			var h0 := hb.global_position
@@ -96,8 +99,20 @@ func do_stable() -> void:
 func do_stairs() -> void:
 	var dz: RegionDesign = w.region.design
 	var all: Array = []
+	var kit: Object = w.region.get(&"sites_kit")
 	for rec: Dictionary in dz.settlement_recs:
-		for dr: Dictionary in SettlementDoors.doors_of(dz, rec):
+		var types := {}
+		for st: Dictionary in dz.sites:
+			if String(st.get("settlement", "")) == String(rec["id"]):
+				for q: Dictionary in st.get("parts", []):
+					types[String(q["type"])] = int(types.get(String(q["type"]), 0)) + 1
+		o_("%s: %s" % [rec["id"], str(types).left(900)])
+		if OS.get_cmdline_user_args().has("only=list"):
+			continue
+		var c: Vector2 = rec["pos"]
+		await down(Vector3(c.x, w.ground_y_at(c.x, c.y) + 0.1, c.y))          # (HARNESS: there, so that its houses are grown and their doors known)
+		await p.idle(6.0)
+		for dr: Dictionary in SettlementDoors.doors_of(dz, rec, kit):
 			var rise := float(dr["floor_y"]) - float(dr["ground_y"])
 			if rise > 0.5:
 				all.append([rise, dr, String(rec["id"])])
@@ -306,21 +321,32 @@ func do_door() -> void:
 			if pr.containsn("step out") or pr.containsn("leave") or pr.containsn("outside") or pr.containsn("square") or pr.containsn("go out"):
 				break
 		print("[door] the words at the way out: '%s'" % pr)
-		await key_("E")
-		for _i in 40:
+		p.raw_key(KEY_E, true)
+		await physics_frame
+		await physics_frame
+		p.raw_key(KEY_E, false)
+		var up := false
+		for _i in 60:
 			await process_frame
-		if la.active_scene_id == "inn" and not la.is_veiled():
+			if la.is_veiled() or la.active_scene_id != "inn":
+				up = true
+				break
+		if not up:
 			print("[door] HARNESS lets him out (he stands %.1f m from where he came in)" % a.global_position.distance_to(sc.bubble.spawn_at))
 			la.leave_interior_veiled({})
 		t = Time.get_ticks_msec()
 		spam = 0
-		while Time.get_ticks_msec() - t < 120000 and (la.is_veiled() or not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done)):
-			p.raw_key(KEY_E, true)                                       # the impatient man
+		var there := 0
+		while Time.get_ticks_msec() - t < 120000 and (there < 90 or la.is_veiled()):          # the impatient man: E all the while, and 90 frames after
+			if la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done and la.active_scene_id != "inn":
+				there += 1
+			p.raw_key(KEY_E, true)
 			await process_frame
 			p.raw_key(KEY_E, false)
 			await process_frame
 			spam += 1
-		await process_frame
+			if there > 0 and la.active_scene_id == "inn":
+				break
 		print("[door] the card fell after %d ms and %d presses of E under it; now in '%s'" % [Time.get_ticks_msec() - t, spam, la.active_scene_id])
 		for _i in 120:
 			await process_frame
