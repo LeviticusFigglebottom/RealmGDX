@@ -4,6 +4,7 @@
 12 of 14. The two reds, read against the test's own limits:
 - BP6, calmly: all five throws fly and each costs 5 breath, back before the next; the row wants less than 95.0 and the breath is 95 exactly. A limit missed by nothing, not a fault of the throw.
 - BP3 at 30 m: every shot hits (3 of 3), but he looses only three where the row wants four; the last at 1.9 s with 70 breath, and then none for the rest of the twelve seconds. At 10 m the same twelve seconds gave ten. Why he stops is worth a look: his arrows may be used up by the rows before it, or the draw is not taken up again.
+The repeat: the same two rows with the same numbers.
 
 0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
