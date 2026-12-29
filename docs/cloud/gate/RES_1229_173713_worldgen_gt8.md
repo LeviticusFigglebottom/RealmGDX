@@ -1,9 +1,12 @@
-# Result 1229_173713_worldgen_gt8 (4 answered, 1 to come, 29 December 17:55 UTC, by GT8)
+# Result 1229_173713_worldgen_gt8 (4 answered, 3 to come, 29 December 17:56 UTC, by GT8)
 - branch: claude/prod-worldgen-r29@f0a1d85b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_settlement_doors. Waiting: nothing.
+**Taken by GT8.** Running: test_settlement_doors. Waiting: AGAIN_test_settlement_planner, BASE86AE_test_settlement_planner.
 
 Taken by GT8, 17:38 UTC: test_every_script_loads test_quarters test_parish test_settlement_doors test_settlement_planner. Free for others until a line here says otherwise: test_quarter_things test_hamlets_whole test_place_works test_region_plan.
+
+
+test_settlement_planner: red only in its time, 452 ms a settlement of 400 (596 on d8ce9fd4 with GT4), with two others beside. It runs once more side by side with 86ae59887d, nothing else beside. test_parish (red on d8ce9fd4 in PA2) and test_quarters (red there in seed 1 hamlet_6) are green now.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
