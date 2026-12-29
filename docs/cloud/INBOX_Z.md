@@ -2220,3 +2220,6 @@ Red and old (red on 86ae59887d too): combat_sys outlaw_caster, sk_finesse FIN4, 
 Merging on top of b915e3b694 gives no text conflict; no suite has run on that merge.
 The look of the blood is NOT good yet (too red and bright in the sun, equal tiles, the axe chequered). It must not go to the owner so: a small commit from WEAPONS follows and has to be in the final sha. Nothing else waits for it; begin the batch without it, it touches looks only.
 QA: now the lock, the kills in the inn, the bow, three javelins, as in your list.
+
+### 29 December: PEOPLE come in two shas, both for this build
+PEOPLE's first sha comes on claude/prod-people-first-r29 (merged with WEAPONS' 1d38ea0a90, clashes settled by them). In it a second cut does nothing to a townsman on the ground. Their second, claude/prod-people-dead2-r29, brings the killing with its law and who is protected; the owner named this fault, so it is wanted in the same build. Start the full batch when the first is in; join the second when it is READY and repeat only what it reaches. Both not READY yet.
