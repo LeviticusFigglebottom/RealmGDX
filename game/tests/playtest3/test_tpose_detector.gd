@@ -191,6 +191,13 @@ func _run() -> void:
 	for n in folk:
 		_blow(n, hero, 500.0)
 	_rows("FELLED", folk.size(), await _watch(folk, 2.0))
+	await _back()
+	RigAnimator.death_eases = false
+	for n in folk:
+		_blow(n, hero, 500.0)
+	was = await _watch(folk, 0.3)
+	RigAnimator.death_eases = true
+	_ok("PLANT", "felled, the pose changed in one tick: their hips leap", not (was.leap as Dictionary).is_empty(), str(was.leap).left(160))
 	var bad := {}
 	hero.command(&"block", {"on": true, "dir": &"right"})
 	bad = await _watch([hero] as Array[RigActor], 0.4)

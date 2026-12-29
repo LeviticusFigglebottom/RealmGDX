@@ -1026,6 +1026,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 				_add(p, b, (sp[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0) * (1.0 - sit_w))
 
 
+const DEATH_IN_S := 0.14           # s in which the legs and the hips go from where they were into the fall
+static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick
+
+
 func _clip_layer(p: Dictionary, dt: float) -> void:
 	_high_step(dt)
 	var name := fsm.clip if fsm else &""
@@ -1067,7 +1071,9 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 						cp = _scaled(cp, 1.0 + deeper * tc.z, _on_line())
 				var fade := float(c.get("fade", 0.0))
 				var w := 1.0
-				if fade > 0.0 and name != &"death":
+				if name == &"death":                 # from how he stood or sat into the fall, and he stays in it
+					w = smoothstep(0.0, DEATH_IN_S, fsm.clip_t) if death_eases else 1.0
+				elif fade > 0.0:
 					w = clampf(fsm.clip_t / fade, 0.0, 1.0) * clampf((float(c.length) - fsm.clip_t) / fade, 0.0, 1.0)
 				if c.get("mask", &"upper") == &"upper":
 					_overlay(p, cp, w)
