@@ -132,15 +132,26 @@ func _run() -> void:
 	RenderingServer.frame_post_draw.connect(func() -> void: _draw_us = Time.get_ticks_usec() - _draw_at)
 	for i in 900:
 		await process_frame
-	for i in 600:                         # the opening card and the talk are over before anything is measured
-		if not v.card_hold():
+	for i in 12:                          # the opening card and the talk are over before anything is measured
+		if not v.card_hold() and not v._is_any_modal_open():
 			break
-		await process_frame
+		for down: bool in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_ESCAPE
+			e.physical_keycode = KEY_ESCAPE
+			e.pressed = down
+			Input.parse_input_event(e)
+			for k in 20:
+				await process_frame
+	if v.card_hold():
+		print("TS FAIL a card still holds the world")
+		quit(1)
+		return
 	if o["beat"] == "0":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	v.player_ctrl.set(&"force_captured_input_for_test", true)
 	v.player_ctrl.set(&"mouse_owner", null)
-	print("TS begins: residents %d, held by a card %s, screen's beat %d, fps cap %d" % [v.ai_director.residents.agents.size(), v.card_hold(), DisplayServer.window_get_vsync_mode(), Engine.max_fps])
+	print("TS begins: residents %d, a page open %s, screen's beat %d, fps cap %d" % [v.ai_director.residents.agents.size(), v._is_any_modal_open(), DisplayServer.window_get_vsync_mode(), Engine.max_fps])
 	var enc := v.combat_encounters
 	var here := v.player_actor.global_position
 	var secs := float(o["secs"])
@@ -177,5 +188,7 @@ func _run() -> void:
 			v.apply_live_weather_to_scene()
 			print("TS weather laid on the scene afresh: %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
 			await process_frame
+	var sh: Object = v.hud_orchestrator.screens_host
+	print("TS pages built (ms): ", sh.get(&"page_build_ms") if sh != null else "-")
 	print("TS DONE")
 	OS.kill(OS.get_process_id())
