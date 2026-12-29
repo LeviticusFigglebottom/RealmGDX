@@ -1,6 +1,6 @@
-# Result 1229_204310_weapons_gt4 (part, 20:52 UTC, 1 to come)
+# Result 1229_204310_weapons_gt4 (final)
 - branch: claude/prod-weapons-r29; run on a95d2953; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 4 pass, 1 not green; SCRIPT ERROR 0
+- 4 pass, 2 not green; SCRIPT ERROR 1
 
 **test_combat_sys, 122 of 123, an old red:** the telegraphs of outlaw_caster (cast, strike) against combat_enemies.json x 60. The same row is red on 86ae59887d, fed5ee5cde and e642390a (GT6, RES_1229_181704_weapons_gt6).
 
@@ -11,6 +11,7 @@
 | test_bow_draw_pose | - | PASS | 81 | 3.1 | 0 | - | a95d2953 |
 | test_projectile_aim | - | PASS | 91 | 3.2 | 0 | - | a95d2953 |
 | test_combat_sys | - | RED (exit 1) | 74 | 3.1 | 0 | - | a95d2953 |
+| test_every_script_loads | - | RED (exit 1) | 248 | 3.2 | 1 | - | a95d2953 |
 
 test_combat_sys, the failing lines:
 ```
@@ -28,4 +29,8 @@ test_combat_sys, the failing lines:
 COMBAT SYS: 123 checks, 1 failed
 ```
 
-To come: test_every_script_loads
+test_every_script_loads, the failing lines:
+```
+SCRIPT ERROR: Parse Error: The member "posed" already exists in parent class RigActor.
+FAIL ES0 3634 scripts load  [res://scenes/valley/tests/test_companion_pose.gd]
+```
