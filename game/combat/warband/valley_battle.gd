@@ -433,6 +433,8 @@ func _spawn(enc: ValleyCombatEncounters, sid: String, side_i: int, k: int, spot:
 	}
 	if side_i == 1:
 		spec["culture"] = cult_b
+	if not levy.is_empty():
+		spec["temper_key"] = String(levy[0])      # a neighbour fights the same way in every battle
 	var f := enc.spawn_battle_fighter(spec)
 	if f.is_empty():
 		return

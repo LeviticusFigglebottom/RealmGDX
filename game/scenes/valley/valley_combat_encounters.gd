@@ -116,6 +116,7 @@ var peak_simultaneous_swings := 0
 ## Enemy blows that touched a body, by how the body answered: hit, blocked, guard_broken, parry, dodged.
 var swept_blows := 0
 var swing_results: Dictionary = {}
+var _shoved: Dictionary = {}      # player body -> his shove in hand: {swing, at: whom it is for, done}
 var _player_targets: Array = []
 ## P5 war band: () -> Array of target rows for the allied fighters (ValleyWarBand.encounter_rows). Enemies may strike
 ## them as they strike a player; each row has a member's own `slot` (WarBand.row_slot) and `ally = true`.
@@ -752,6 +753,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"swings": 0,
 	}
 	actor.hit_dealt.connect(_on_fighter_blow.bind(f))
+	FoeTemper.give(f, spec, world_seed)
 	return f
 
 
@@ -1474,7 +1476,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		guard_break = true                          # cloud SK act: heavy.act_split: the shield is in two, and gone
 		sk_p["shield_split"] = true
 	if guarded and String(target.get("state", "")) != "staggered":
-		if guard_break or poise_dmg >= 28.0:
+		if guard_break or poise_dmg >= 28.0 or not FoeTemper.holds(target, raw_dmg):
 			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)) + sk_stagger)
 			guard_broken = true
 		else:
@@ -1517,7 +1519,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 
 	if kind != "dummy":
 		target["hp"] = maxf(0.0, float(target["hp"]) - final_dmg)
-		target["poise"] = float(target["poise"]) - poise_dmg
+		target["poise"] = float(target["poise"]) - poise_dmg / FoeTemper.mod(target, "poise")
 		# Who did it: the enemy turns on the slot that hurt it (spec 5.2).
 		var by_slot := int(params.get("attacker_slot", -1))
 		if by_slot < 0 and not _rows.is_empty():
@@ -1584,6 +1586,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			target["fell_at"] = sim_time
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
@@ -1942,6 +1945,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		src["said_press"] = true
 		duelist_said.emit(ScreenWords.w("valley.combat_encounters.twice_i_have_beaten_that_guard"), false)
 	src["attack_connected"] = true
+	FoeTemper.landed(src, target, res)
 	if res == "parry":
 		_parry_seq += 1
 		if not src.is_empty() and bool(src.get("alive", false)) and source == "":
@@ -2255,6 +2259,7 @@ func tick_encounters(
 	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
 	_player_targets = []
 	_rows = rows
+	_player_shoves(rows)
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
 	for d: Dictionary in _dummies:
@@ -2354,6 +2359,45 @@ func tick_encounters(
 		"events": _events,
 		"in_combat": is_player_in_combat(),
 	}
+
+
+## The player's shove (RigActor SHOVE) on the foe before him: a raised guard is thrown open, an open man loses poise. The
+## foes' hurtboxes are off the physics layers, so the body's own sweep never meets them.
+func _player_shoves(rows: Array) -> void:
+	for r: Dictionary in rows:
+		var a := r.get("actor") as RigActor
+		if a == null or bool(r.get("ally", false)) or bool(r.get("proxy", false)) or a.fsm.state != ActionFSM.State.SHOVE:
+			continue
+		# He is taken as the shove begins, and it lands on him unless he has got clear of it since.
+		var mine: Dictionary = _shoved.get(a.get_instance_id(), {})
+		if int(mine.get("swing", -1)) != a.fsm.swing_id:
+			mine = {"swing": a.fsm.swing_id, "at": "", "done": false}
+			_shoved[a.get_instance_id()] = mine
+		if bool(mine.done):
+			continue
+		var by: Dictionary = FoeTemper.doc().get("opened_by", {})
+		var ahead := Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y))
+		var best: Dictionary = {}
+		var best_m := float(by.get("shove_reach_m", 1.75))
+		for f: Dictionary in _fighters:
+			if not bool(f["alive"]) or not bool(f.get("present", true)) or bool(f.get("friendly", false)) or not (bool(f["aggro"]) or bool(f["spar_active"])):
+				continue
+			var to := ((f["pos"] as Vector3) - a.global_position) * Vector3(1, 0, 1)
+			var gap := to.length() - (float(by.get("shove_give_m", 0.5)) if String(f["id"]) == String(mine.at) else 0.0)
+			if gap <= best_m and absf((f["pos"] as Vector3).y - a.global_position.y) < 1.2 \
+					and to.normalized().dot(ahead) >= cos(deg_to_rad(float(by.get("shove_arc_deg", 100.0)) * 0.5)):
+				best = f
+				best_m = gap
+		if best.is_empty():
+			continue
+		mine.at = String(best["id"])
+		if not a.fsm.is_active():
+			continue
+		mine.done = true
+		var sh := CombatData.shove()
+		_apply_damage_to_target(best, {"raw_damage": float(sh.get("dmg_crush", 2.0)), "armor_pierce": 0.0, "poise_damage": float(sh.get("poise", 1.5)) * 10.0,
+			"guard_break": bool(best.get("blocking", false)), "hit_stop_ms": 40, "hit_dir": ahead, "attacker_slot": int(r["slot"]), "attacker_pos": a.global_position, "source": "melee"})
+		nudge_target(String(best["id"]), ahead * float(by.get("shove_knock_m", 0.35)))
 
 
 ## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
@@ -2573,10 +2617,12 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	if not pool.request(String(f["id"]), String(f.get("attack_token", "melee")), sim_time):
 		return false
 	var spec := _attack_spec(f)
+	FoeTemper.shape(f, spec)
 	var began := actor.begin(spec) if actor != null else (striker.begin(spec) if striker != null else false)
 	if not began:
 		pool.release(String(f["id"]), sim_time)
 		return false
+	FoeTemper.begun(f, spec)
 	f["state"] = "windup"
 	f["state_t"] = 0.0
 	f["windup_clock"] = 0.0
@@ -2700,7 +2746,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
-	var speed := float(f["move_speed"]) * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
+	FoeTemper.look(f, dt, sim_time, engaged, rows, _fighters)
+	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed") * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
 	var closing := false
 
 	if _set_spear(f, actor, rows, dt):
@@ -2795,7 +2842,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 			if String(f.get("attack_token", "melee")) == "ranged" and actor.windup_clock >= float(f["windup_sec"]) - dt * 0.5:
 				actor.loose()
 		elif state == "active" or state == "recover":
-			pass                                     # the facing is fixed while the blow lands and while it is recovered
+			var after := FoeTemper.step_in(f, dt)    # the facing is fixed while the blow lands and while it is recovered
+			if after > 0.0:
+				pos += Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"]))) * after
+				move_speed_actual = after / dt
 		else:
 			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
 			var left := false
@@ -2824,7 +2874,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				move_speed_actual = went[1]
 				closing = went[2]
 			elif is_ranged:
-				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
+				var keep: Array = (beh.get("keep_m", [10.0, 22.0]) as Array).map(func(m: float) -> float: return m * float(FoeTemper.row(f).get("keep_mult", 1.0)))
 				var kick_m := float(beh.get("kick_within_m", 2.5))
 				var tangent_r := Vector3(-dir_p.z, 0.0, dir_p.x) * float(f["strafe_sign"])
 				if float(f["relocate_t"]) > 0.0:
@@ -2867,7 +2917,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					f["strafe_sign"] = -float(f["strafe_sign"])
 				# P3: one at a time leaves the ring to strike; whoever waits keeps his distance and his own side of the
 				# player, so every fighter is a separate figure and the one stepping in is the one to watch.
-				var ready := float(f["cooldown_t"]) <= 0.0 and pool.may_step_in(id, sim_time)
+				var ready := float(f["cooldown_t"]) <= 0.0 and not FoeTemper.unready(f) and pool.may_step_in(id, sim_time)
 				var apart := _bearing_push(f, pos, player_pos)
 				# Nobody waits behind the player's back, where he reads as nothing (or stands in the lens): round to a flank.
 				var hero := row.get("actor", null) as RigActor
@@ -2879,8 +2929,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
 				elif ready:
-					pos += (dir_p + Vector3(-dir_p.z, 0.0, dir_p.x) * apart * 0.5).normalized() * speed * dt
-					move_speed_actual = speed
+					pos += (dir_p + Vector3(-dir_p.z, 0.0, dir_p.x) * apart * 0.5).normalized() * speed * FoeTemper.mod(f, "forward_speed") * dt
+					move_speed_actual = speed * FoeTemper.mod(f, "forward_speed")
 					closing = true
 				else:
 					# Between attacks: back to his ring, circle, shield up. The cleaver and the teacher wait closer in.
@@ -2889,11 +2939,14 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if pushes or kind == "duelist":
 						lo = reach + 0.55
 						hi = reach + 1.0
+					var way := FoeTemper.ring(f, lo, hi, reach)
+					lo = way.x
+					hi = way.y
 					var radial := 0.0
-					var pace := 0.45
+					var pace := 0.45 * float(FoeTemper.row(f).get("circle", 1.0))
 					if dist < lo:
 						radial = -1.6
-						pace = 0.9
+						pace = 0.9 * float(FoeTemper.row(f).get("back", 1.0))
 					elif dist > hi:
 						radial = 1.2
 						pace = 0.8
@@ -2904,7 +2957,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
 					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
-						f["blocking"] = true
+						f["blocking"] = FoeTemper.shields(f)
 		pos = _brain_separate(f, pos, _fighters)
 		# Never into the body it is fighting.
 		if has_target and (closing or move_speed_actual > 0.0):
@@ -3188,6 +3241,7 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				var beh: Dictionary = _brain.behaviour(id)
 				f["cooldown_t"] = float(EncounterTuning.fighter_row(id).get("cooldown_s",
 					0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
+				f["cooldown_t"] = FoeTemper.rest(f, float(f["cooldown_t"]))
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")
@@ -3218,6 +3272,10 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 			return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
 		"yielded":
 			return {&"torso": Vector3(24.0, 0.0, 0.0) * D, &"head": Vector3(18.0, 0.0, 0.0) * D}
+		"chase":
+			if FoeTemper.blown(f):               # out of wind: bent over his weapon, his shoulders going
+				var heave := sin(sim_time * 7.0) * 4.0
+				return {&"torso": Vector3(20.0 + heave, 0.0, 0.0) * D, &"head": Vector3(6.0 - heave, 0.0, 0.0) * D}
 	return {}
 
 
@@ -3664,7 +3722,7 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 		aim_vel,
 		"arrow",
 		"steel",
-		float(f.get("attack_damage", 16.0)) * float(f.get("sf_deal", 1.0)),   # cloud SK magic: a weakened arm
+		float(f.get("attack_damage", 16.0)) * FoeTemper.mod(f, "damage") * float(f.get("sf_deal", 1.0)),   # cloud SK magic: a weakened arm
 		0.15,
 		9000 + _fighters.find(f)
 	)

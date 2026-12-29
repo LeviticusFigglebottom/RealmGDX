@@ -4278,6 +4278,11 @@
    "collections": []
   },
   {
+   "id": "ai.foe_tempers",
+   "match": "ai/foe_tempers.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_hands",
    "match": "ai/valley_hands.json",
    "collections": []

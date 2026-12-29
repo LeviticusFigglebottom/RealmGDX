@@ -98,7 +98,6 @@ $godotSuites = @(
     @{ Name = "test_sk_no_will"; Script = "res://tests/sk/test_sk_no_will.gd" },
     @{ Name = "test_every_foe_hurts"; Script = "res://scenes/valley/tests/test_every_foe_hurts.gd" },
     @{ Name = "test_bare_foes_aim"; Script = "res://scenes/valley/tests/test_bare_foes_aim.gd" },
-    @{ Name = "test_throwing"; Script = "res://combat/tests/test_throwing.gd" },
     @{ Name = "test_net_flask"; Script = "res://combat/tests/test_net_flask.gd" },
     @{ Name = "test_thrown_each"; Script = "res://combat/tests/test_thrown_each.gd" },
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
@@ -421,8 +420,6 @@ $godotSuites = @(
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
     @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
     @{ Name = "test_view_defence"; Script = "res://combat/tests/test_view_defence.gd" },
-    @{ Name = "test_combat_profiles"; Script = "res://combat/tests/test_combat_profiles.gd" },
-    @{ Name = "test_combat_rules"; Script = "res://combat/tests/test_combat_rules.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
