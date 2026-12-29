@@ -91,6 +91,8 @@ func _wrongs(at: Dictionary) -> Array:
 				var centred := float(got.get("angle_deg", 180.0)) <= InteractPick.CENTRE_DEG
 				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
 					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
+				if id.begins_with("home_look:") and String(got.get("id", "")).begins_with("home_keeper:") and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG:
+					continue                       # he looks at both, the keeper over the counter: the keeper (HomeVisits)
 				if String(got.get("id", "")) != id:
 					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
 	return [n, bad]
@@ -121,6 +123,14 @@ func _run() -> void:
 	var feet := _wrongs(at)
 	LivingValley.planted_feet_look = false
 	u.check((feet[1] as Array).size() > 20, "KL1 planted: by his feet it is often another's", (feet[1] as Array).size())
+	var indoors := {}                              # the pieces of the open houses and who keeps them
+	for id: String in at:
+		if id.get_slice(":", 0) in ["home_look", "home_keeper"]:
+			indoors[id] = at[id]
+	HomeVisits.planted_keeper_first = true
+	var kept := _wrongs(indoors)
+	HomeVisits.planted_keeper_first = false
+	u.check((kept[1] as Array).size() > 5, "KL1 planted: the keeper before the thing beside him that one looks at", [kept[0], (kept[1] as Array).size()])
 	_two()
 	KeyChoice.planted_elbow = true
 	var near := _pair()
@@ -184,6 +194,7 @@ func _fallen() -> void:
 	_stand(from, Vector3.LEFT)
 	t = lv.interact_target()
 	u.check(String(t.get("kind", "")) == "combat", "KL3 looked at, they have it", [t, drop])
+	(ce.get(&"_loot_drops") as Array).clear()      # or they lie in line behind the horse of KL5
 
 
 ## Him between two people, the view on one and his feet to the other; the controller runs, so in first person his body comes round.
