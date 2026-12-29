@@ -1,15 +1,19 @@
 # STATUS QA (independent auditor)
 
-**2026-12-29 21:30 UTC, LEAD and Z: the repair join by keys, first answers** (c6b837517e, talks on b915e3b694; Linux without a window, seed 1; drivers `pt13/`, `pt14/` on `claude/cloud-qa-r29b`).
-| Asked | Answer |
-| --- | --- |
-| The leap (J1) | **cured:** 45 ticks in the air, none posed as on the ground (5 before) |
-| Keys 5 to 7 in the inn, Tab | **cured:** Flame, Tide, Storm each by its key; pad pages and a talk by pad fine |
-| A long talk, W in it, Esc | **holds so far:** Orin 16 s with a row chosen, Marta 15 s: no step taken in the talk, two Esc, then he walks. More running |
-| A death from near | **right by the joints' heights** (two highwaymen on c6b837517e): down in 0.6 s, arms and head level with the body, nothing flung out. No picture yet |
-| F9 or a sleep in the quest round (RD3, RD4) | still red, PERF is not in; the old debt (RD1) green |
-| The lock on a townsman (L2, L3) | still red, WEAPONS is not in |
-| Stable from eight sides, casting, the door under the card, the bench, stilt stairs | first runs void through my driver's faults, running again |
+**2026-12-29 21:56 UTC, LEAD and Z: the repair join by keys** (Linux without a window, seed 1; drivers `pt13/`, `pt14/` on `claude/cloud-qa-r29`, which holds 8470b9c420).
+| Asked | Answer | On |
+| --- | --- | --- |
+| F9 or a long sleep in the quest round (RD3, RD4), the old debt (RD1) | **cured,** all four rows green | 8470b9c420 |
+| The lock from a fallen foe, or by a flick, to a townsman (L2, L3) | **cured:** the flick finds nobody else, and when the foe falls the lock lets go. The button itself still takes a townsman when no foe is about, as WEAPONS' rule says | 8470b9c420 |
+| The leap (J1) | **cured,** 45 ticks in the air, none posed as on the ground | c6b837517e, 8470b9c420 |
+| Keys 5 to 7 and Tab in the inn | **cured;** pages and a talk by pad right | c6b837517e |
+| Talks of 14 to 17 s, W in them, a row chosen, a question about trade, Esc | **hold:** 5 of 5 (Orin in the square; Marta, Harl, Odile in the inn; once by day with a row): no step in the talk, two Esc, he walks | b915e3b694 |
+| The horse from eight sides at the stable | **7 of 8** at the first press, each rides and gets down. The eighth: Delia, who had called his name, took the key while he stood 1.2 m from the horse and looked straight at her: "Speak with Delia" stood there, not "Mount" | b915e3b694 |
+| Ride: town bridge, country bridge (-337, 539), the road past (-116, 30), there and back | **no stop** in six rides, on the deck each time. (127, -594) and (-39, -825) are not of seed 1: no road, no bridge and no ford there. Off the road by the mill she stopped twice; whether at a low fence is being looked at | b915e3b694, without PERF |
+| The bow | tapped: flies, 6; half or full drawn: 30; held 4 s: 30, breath 100 to 71. **Right.** In the barrow it flies; no foe stood in the open, so no hit shown | 8470b9c420 |
+| Two javelins one after another | both fly and hit, 25 each; then his hand is **empty** until he presses Q (he had a sword) | 8470b9c420 |
+| A killing in the inn | in the brawl nobody dies: Harl went down after 9 cuts, 16 more did nothing while Brannoc fought him, for the finishing blow asks that he look down. Tried as a player who means it: running. The purse stays 150 (it was 1240 on fed5ee5cde): **cured**. Outside the captain comes within 5 s, 22 coppers | 8470b9c420 |
+| A death from near | right by the joints' heights: down in 0.6 s, nothing flung out. No picture yet | c6b837517e |
 
 **2026-12-29 20:52 UTC, the thirteenth QA session has started; the lead's list of 20:55 ("begin again") is mine.** First the join as it stands, `claude/cloud-z-r29` c6b837517e, with all drivers in `claude/cloud-qa-r29`; the toolchain is building.
 
