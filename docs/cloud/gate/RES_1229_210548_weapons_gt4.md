@@ -2,6 +2,8 @@
 - branch: claude/prod-weapons-r29; run on 1d38ea0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 1 not green; SCRIPT ERROR 0
 
+**All green but one old red: the branch loads whole again, and test_companion_pose passes.** test_sk_finesse, 11 of 12: FIN4 is red in the same words on 86ae59887d (GT7, RES_1229_181704_weapons_gt7). test_weapon_fit and test_sk_finesse were asked on a9ff027a and run here on the newer sha.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 217 | 3.2 | 0 | - | 1d38ea0a |
