@@ -1,10 +1,25 @@
-# Result 1229_152609_weapons_gt3 (part, 5 to come, 15:40 UTC, by GT3)
+# Result 1229_152609_weapons_gt3 (part, 4 to come, 15:41 UTC, by GT3)
 - branch: claude/prod-weapons-r29 @ 82f27f5f3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_camera_lock_mouse, test_lock_sight, test_playtest3_wave1, test_playtest3_wave2, test_wind_mercy_lock.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_camera_lock_mouse, test_lock_sight, test_playtest3_wave1, test_playtest3_wave2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+1 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_combat_rules | PASS | 54 | 3.2 | 3 |
+| test_wind_mercy_lock | **red** | 109 | 3.2 | 2 |
+
+test_wind_mercy_lock:
+```
+  FAIL WS1: great_dane_axe, tp: 4 swings at 5 spend 100 of 20 due, 0 after the wind was gone
+  FAIL WS1: ash_spear, tp: 5 swings at 10 spend 100 of 50 due, 0 after the wind was gone
+  FAIL WS1: rondel_dagger, tp: 10 swings at 6 spend 100 of 60 due, 0 after the wind was gone
+  FAIL WS1: unarmed, tp: 14 swings at 3 spend 98 of 42 due, 0 after the wind was gone
+  FAIL WS1: recurve_bow, tp: 8 swings at 2 spend 96 of 16 due, 0 after the wind was gone
+  FAIL WS1: spell_staff, fp: 10 swings at 10 spend 60 of 100 due, 0 after the wind was gone
+  FAIL LK1: the button takes the foe behind the baker ()
+  FAIL LK1: he falls: the lock goes to the other foe, 7 m off, not to the baker at 2 m ()
+  FAIL LK2: asked for by the button he is locked
+  FAIL LK2: a flick to the right finds the foe there, past the baker ()
+```
