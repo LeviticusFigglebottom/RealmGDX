@@ -12,9 +12,9 @@
   },
   "hear_m": {
    "sneak": 1.6,
-   "walk": 5.0,
-   "run": 10.0,
-   "sprint": 14.0
+   "walk": 7.5,
+   "run": 12.0,
+   "sprint": 16.0
   },
   "dark_k": 0.7,
   "side_k": 0.45,

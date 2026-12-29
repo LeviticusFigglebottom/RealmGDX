@@ -381,15 +381,27 @@ func _asked(best: DungeonBestiary, L: Dictionary, rooms: Dictionary, org: Vector
 		if d > maxf(best.wake_radius(r, row), 0.0) or not best._knows_of(r, row, w):
 			still.append(r)
 			continue
-		var here := _room_at(rooms, org, c)
-		var its := _room_at(rooms, org, r.cell as Vector3)
-		if its == "":
-			its = String(r.room_id)
-		if here == its:
-			out.append(["in", snappedf(d, 0.1), "", String(r.species), 0.0])
-		else:
-			out.append(["out", snappedf(d, 0.1), _between(L, here, its), String(r.species), snappedf(_from_room(rooms, org, its, c), 0.1)])
+		_note(best, L, rooms, org, c, r, d, out)
+		if r.has("sense"):                                # whoever he calls knows of him too, from where the hero is now
+			r["quiet_until"] = -1.0
+			SiteSense.alarm(best, r, 0)
+	if best.occupants.any(func(o: Dictionary) -> bool: return o.has("sense")):
+		for o: Dictionary in still.duplicate():
+			if int(o.get("called_slot", -1)) == 0 or o.has("hark"):
+				still.erase(o)
+				_note(best, L, rooms, org, c, o, w.distance_to(best.cell_to_world(o.cell as Vector3)), out)
 	return still
+
+
+func _note(_best: DungeonBestiary, L: Dictionary, rooms: Dictionary, org: Vector3i, c: Vector3, r: Dictionary, d: float, out: Array) -> void:
+	var here := _room_at(rooms, org, c)
+	var its := _room_at(rooms, org, r.cell as Vector3)
+	if its == "":
+		its = String(r.room_id)
+	if here == its:
+		out.append(["in", snappedf(d, 0.1), "", String(r.species), 0.0])
+	else:
+		out.append(["out", snappedf(d, 0.1), _between(L, here, its), String(r.species), snappedf(_from_room(rooms, org, its, c), 0.1)])
 
 
 static func _room_at(rooms: Dictionary, org: Vector3i, c: Vector3) -> String:
