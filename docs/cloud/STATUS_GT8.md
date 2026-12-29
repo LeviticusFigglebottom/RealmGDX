@@ -261,3 +261,4 @@
 - heartbeat 2026-12-29 17:35 UTC: running pa.test_keys_come_back_pairs_2 wp.test_life_inheritance; 2 parts waiting
 - heartbeat 2026-12-29 17:49 UTC: running uo.test_keys_random_walk_3 wg.test_quarters wg.test_settlement_planner; 4 parts waiting
 - heartbeat 2026-12-29 18:05 UTC: running uo.test_keys_random_walk_3 wg.BASE86AE_test_settlement_planner; 7 parts waiting
+- heartbeat 2026-12-29 18:22 UTC: running rg.test_world_key_receivers uo.test_keys_random_walk_3; 11 parts waiting
