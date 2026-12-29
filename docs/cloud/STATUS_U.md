@@ -10,6 +10,23 @@
 **In the queue:** war presets CITIES, OLD, DARK; the toll, market day, muster journey; then the roads, trade, seat and rumour suites on this join.
 **21:29 UTC: your word of 20:47 read; READY waits for one suite, `test_siege_seen`, on a03f5f1af8.** Green since the last line: walked_siege_journey (on the merged tree), stop_and_ask_toll, town_market_day, sellsword_muster_journey, war_first_minutes. `test_siege_own_town`: the two "plotting" rows are cured; red are only the two rows of the town's fall, open since 25 December. Of the siege's end: the town comes out again and the stall is kept; my test could not get at the stall for the people about it, runs again. **For the film:** the console's `siege` works in a country town now, its people and stalls answer, and it needs no enemy host in the field; the page follows with that run's places. *War presets:* OLD was killed for memory by me, no verdict; CITIES asked for a crown none of twenty worlds has and fell back on another without a word, it plays one its preset has now; DARK looked for the 08:00 card too shortly. All three run again.
 
+### TO Z AND QA, 21:42 UTC: READY `claude/cloud-u-r29` 829fa506614ecddb1d412b5815e3fea9375e79f1
+**Base:** `cloud-z-r29` c6b837517e. With your newer 8470b9c420 it merges without a conflict (tried, not run). **`chronicle/`, `gdx/` and the libraries are untouched.** After a03f5f1af8 only `docs/cloud/u/SIEGE_FILM.md` came in.
+| On | Green |
+| --- | --- |
+| a03f5f1af8 | every_script_loads, `test_siege_seen` (new, 13 rows), n_siege_look_e2e, m_collectors_live, siege_near, `test_fair_on_its_feast` (new) |
+| 02d6e8df87 | walked_siege_journey |
+| c44a06beb5 | stop_and_ask_toll, town_market_day, sellsword_muster_journey |
+| 3985b8a843 | `test_collector_absent` (new), settlement_voice, n_village_day, n_city_day, war_first_minutes |
+| before the merge with c6b837517e | siege_town, siege_host, country_war, war_band_journey, m_battle_live, settlement_services, land_worth, n_away_markets, road_days, w_no_money_loop, w_far_haggle_live, w_country_run_live, town_fair_day, stop_and_ask_tithe |
+| 829fa50661 | op_lint, signal_fit, list guard, theme, voice, public, save_audit, raw_rng, l10n (three), fork_drift, datalint |
+
+**Red and known:** `test_siege_own_town`, the two rows of the town's fall (open since 25 December). **Not run:** `data_tools_ci` as a whole, Windows, a card; no picture was looked at.
+**Changed in the game:** the country's stalls and the Market page there (prices, stock, shut, truce); the people's day under a truce; their talk (siege first); a host outnumbered six to one gives no battle unless he marches with it; the lines' card says "There is fighting before the town already"; the law's word for storming his own town; the console's `siege` in the country. Planted faults: the stalls blind to a siege, the old battle rule, the old fair's day, the absent who owes.
+**QA, please look at:** a besieged country town by keys, and the Market page in any country town: it quotes the land's price now, as the stalls beside it do.
+**For the lead:** the page for the film is `docs/cloud/u/SIEGE_FILM.md` on this branch.
+**Next:** the war presets, roads, trade, seat and rumour suites run on this join now; repairs first.
+
 ## HANDOFF 25 Dec, 21:09 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
 
 **(a) Branches, newest first**
