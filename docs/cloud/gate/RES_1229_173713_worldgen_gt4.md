@@ -1,3 +1,9 @@
-# Result 1229_173713_worldgen_gt4 (part)
-- branch: claude/prod-worldgen-r29 @ f0a1d85b
-- taken by GT4: test_quarter_things, test_hamlets_whole, test_place_works, test_region_plan. What is not named here is not mine, 17:40 UTC
+# Result 1229_173713_worldgen_gt4 (part, 18:25 UTC, 3 to come)
+- branch: claude/prod-worldgen-r29; run on f0a1d85b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_quarter_things | - | PASS | 138 | 3.1 | 0 | - | f0a1d85b |
+
+To come: test_hamlets_whole, test_place_works, test_region_plan
