@@ -268,12 +268,11 @@ func execute(cmd: GameCommand) -> Dictionary:
 
 
 ## Convenience: builds the command and executes it.
-func submit(slot: int, op: StringName, args: Dictionary = {}, actor_id: int = 0) -> Dictionary:
-	var st := ensure_slot(slot)
-	var seq := int(st.get("seq", 0)) + 1 if not st.is_empty() else 0
-	if not st.is_empty():
-		st["seq"] = seq
-	return execute(GameCommand.make(actor_id, op, args, slot, seq))
+## `client_seq`: the number the slot's row gave the command that asks for this; 0, as everywhere, when the host itself asks. The band
+## keeps no count of its own: a second counter for one slot is what took the player's keys at the inn (CommandSource).
+func submit(slot: int, op: StringName, args: Dictionary = {}, actor_id: int = 0, client_seq: int = 0) -> Dictionary:
+	ensure_slot(slot)
+	return execute(GameCommand.make(actor_id, op, args, slot, client_seq))
 
 
 func _order(slot: int, order: String, at: Variant, yaw: float, now: float) -> Dictionary:

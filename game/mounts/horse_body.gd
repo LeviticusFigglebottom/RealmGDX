@@ -154,8 +154,6 @@ var _frame := ""
 var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
-var _hip_h_rider: RigActor = null
-var _hip_h_rig: Object = null
 var _friend: Node3D = null
 var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
 var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
@@ -367,6 +365,8 @@ func tick(dt: float) -> void:
 		_place_rider()
 	if not (solid and rider == null and (mode == &"idle" or mode == &"stabled") and absf(speed) < 0.05):
 		_update_solid(dt)
+	elif _solid_body.global_transform != global_transform:
+		_solid_body.global_transform = global_transform      # (it does not hang on her: a start turns her where she stands)
 	tick_usec += Time.get_ticks_usec() - t0
 
 
@@ -510,9 +510,8 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	else:
 		_step_vf = null
 	if _ray == null:
-		_ray = PhysicsRayQueryParameters3D.new()
+		_ray = PhysicsRayQueryParameters3D.new()      # (it sees back faces, as it must: the walls of houses are wound that way, RigWorld.add_collision)
 		_ray.collision_mask = 1
-		_ray.hit_back_faces = false
 	var ex_n := exclude.size()
 	if ex_n != _ray_spares.size() or (ex_n > 0 and _ray_spares != exclude):
 		_ray_spares = exclude.duplicate()
@@ -850,7 +849,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		var w_reach := BODY_HALF + 0.6
 		if _clear_ray_ok and up_f == 0.0 and w_reach <= _clear_ray_reach and absf(d.x - _clear_ray_dx) < 1e-4 and absf(d.z - _clear_ray_dz) < 1e-4:
 			var wy_here := _step_vf.surface_at(p.x + d.x * w_reach, p.z + d.z * w_reach) + WALL_RAY_Y
-			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.10:
+			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.02:
 				return &""
 		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
 	if not terrain.inside(bx, bz):
@@ -952,7 +951,6 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 		if _ray == null:
 			_ray = PhysicsRayQueryParameters3D.new()
 			_ray.collision_mask = 1
-			_ray.hit_back_faces = false
 		if not (exclude.is_empty() and _ray_spares.is_empty()) and _ray_spares != exclude:
 			_ray_spares = exclude.duplicate()
 			_ray.exclude = _ray_spares
@@ -1425,15 +1423,12 @@ func _place_rider() -> void:
 		return
 	# Where the rider's hips rest above his feet, from the rig's rest pose (not the posed hips: the rise of the
 	# posting trot, the forward seat and the climb into the saddle are the animator's, and must not be undone).
-	if rider != _hip_h_rider or rider.rig != _hip_h_rig:
-		var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
-		if hips is Node3D and rider.rig.rest.has(&"hips"):
-			var par := (hips as Node3D).get_parent() as Node3D
-			var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
-			if h > 0.1 and h < 1.2:
-				_hip_h = h
-				_hip_h_rider = rider
-				_hip_h_rig = rider.rig
+	# Asked at every step: kept from the first one it held whatever he was doing as he took hold of her (a stair's edge, a roll).
+	var hips := rider.rig.bones.get(&"hips") as Node3D if rider.rig != null else null
+	if hips != null and rider.rig.rest.has(&"hips"):
+		var h := ((hips.get_parent() as Node3D).global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
+		if h > 0.1 and h < 1.2:
+			_hip_h = h
 	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait
 	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
 	rider.velocity = velocity()

@@ -6,7 +6,8 @@ extends SceneTree
 ##   FM3  it does not all come at once: what is told in any one minute can be read in it
 ##   FM5  the goal line says what he can do about it: it names the serjeant; planted: the words as they were, with this world's names,
 ##        lost him where the line is full
-##   FM4  planted: an open world at peace read by the same eyes has neither
+##   FM4  control: in the open world, where the war is not his, no goal line calls him to it. (Seed 11 is itself at war, so refugee and
+##        serjeant stand there too: U's note in STATUS_U on 02d743e6b3.)
 ## Run: godot --headless --path game --script res://tests/war/test_war_first_minutes.gd -- seed=2
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
@@ -124,6 +125,6 @@ func _run() -> void:
 	if peace:
 		var q := await _play("sandbox", 11)
 		var says: Array = (q.get("goals", []) as Array).filter(says_war)
-		_gate("FM4", not q.is_empty() and says.is_empty() and not (q.seen as Dictionary).has("serjeant"), "planted: at peace the same eyes find no call to war", "%s, %s" % [says, q.get("seen", {})])
+		_gate("FM4", not q.is_empty() and says.is_empty(), "control: in the open world no goal line calls him to war", "%s, %s" % [says, q.get("seen", {})])
 	print("war_first_minutes: %d/%d checks pass" % [checks - fails, checks])
 	quit(1 if fails > 0 or checks == 0 else 0)

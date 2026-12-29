@@ -41,6 +41,11 @@ func _alone() -> void:
 		await _check("KP%d" % (k + 1), "after \"%s\" from the pack" % did)
 		_ok("KP%d" % (k + 1), _refusals() == "", "the bus refuses him nothing", _refusals())
 		_row += 1
+	await _shut()
+	for k5 in 3:
+		w.spell = (k5 + 1) % 3
+		await _key([KEY_5, KEY_6, KEY_7][k5])
+		_ok("KP4", int(w.spell) == k5, "key %d readies the spell that stands there" % (k5 + 5), str(w.spell))
 	var who := 0
 	for id: int in w.bubble.npcs.keys():
 		if (w.bubble.npcs[id] as Node).call(&"is_present"):
