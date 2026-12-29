@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (17 answered, 14 to come, 29 December 19:51 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (19 answered, 12 to come, 29 December 19:54 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: FED5EE5C_build_beast_nest, build_part7, byhand_PH6_seed1. Waiting: byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
+**Taken by GT8.** Running: byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11. Waiting: byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
@@ -17,6 +17,7 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| FED5EE5C_build_beast_nest | **FAIL** | 1 | 96 | 0 | 0 |
 | FED5EE5C_test_site_puzzles | PASS | 0 | 312 | 0 | 0 |
 | build_part1 | PASS | 0 | 325 | 0 | 0 |
 | build_part2 | PASS | 0 | 389 | 0 | 0 |
@@ -24,6 +25,7 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 | build_part4 | PASS | 0 | 546 | 0 | 0 |
 | build_part5 | **FAIL** | 1 | 388 | 0 | 0 |
 | build_part6 | PASS | 0 | 425 | 0 | 0 |
+| build_part7 | PASS | 0 | 388 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 386 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 385 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 321 | 0 | 0 |
@@ -34,6 +36,19 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 | test_last_procession | PASS | 0 | 56 | 0 | 0 |
 | test_site_presets | PASS | 0 | 291 | 0 | 0 |
 | test_site_puzzles | **FAIL** | 1 | 249 | 43 | 0 |
+
+**FED5EE5C_build_beast_nest** (rc=1, 96 s)
+```
+  [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+SUMMARY: 3/4 PASS, 1 FAIL
+(tail)
+  [PASS] [O:beast_nest] every pack placed reachable in its room (or the nearest standable one), deterministic -- 69 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 789 ms
+  [PASS] [D:beast_nest] same plan same voxel_hash, next seed differs -- b5d4913cb656 / 6424909a6e09
+  [PASS] [X:beast_nest] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 5243 ms (95579 cells) vs fast 896 ms (95579 stands)
+levels built and walked: 10
+time 41.9 s
+SUMMARY: 3/4 PASS, 1 FAIL
+```
 
 **FED5EE5C_test_site_puzzles** (rc=0, 312 s)
 ```
@@ -74,6 +89,11 @@ SUMMARY: 15/16 PASS, 1 FAIL
 ```
 
 **build_part6** (rc=0, 425 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**build_part7** (rc=0, 388 s)
 ```
 SUMMARY: 16/16 PASS, 0 FAIL
 ```
