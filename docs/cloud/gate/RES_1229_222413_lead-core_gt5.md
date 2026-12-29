@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 23:02 UTC, by GT5; 9 of 41)
+# Result 1229_222413_lead-core_gt5 (partial, 23:03 UTC, by GT5; 10 of 41)
 - taken by GT5, 2026-12-29 22:52 UTC
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): in the riding saddle the attack is not refused and a heavy blow throws him; in the war saddle the light and the heavy blow do nothing. Whether the test strikes while he is still getting on is being tried now (RES_1229_224505_motion-dry_gt5).
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
@@ -14,8 +14,9 @@
 | test_shots_and_shrubs | PASS | 112 | 4.3 | 0 | 0 |
 | test_aldric_sweep | PASS | 178 | 4.3 | 0 | 0 |
 | test_mod_pack_multi_layer_stress | PASS | 1 | 0.0 | 0 | 1 |
+| test_q13_round_and_debt | PASS | 75 | 3.0 | 0 | 0 |
 
-Still to come: test_camp_e2e, test_pack_refs, test_world_grammar, test_q13_round_and_debt, test_config_live_combat, test_preset_rules_reach, test_town_feast, test_kin_greets, test_kin_greets_ruler, test_we_wood_night, test_town_sights, test_barrow_by_world, test_preset_rules_by_rule, test_config_region_reach, test_config_live_wave7b_gameplay_rules, test_audio_bank, test_heard_gauge, test_score_in_vault, test_hud_layout, test_full_production_slice_skeleton_e2e, test_pack_dungeon_e2e, test_world_days_follow, test_pad_reach_in_world, test_input_prompt_words, test_text_fit_world_cards, test_every_place_page_vault, test_windup_pose_face, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky, test_we_underfoot
+Still to come: test_camp_e2e, test_pack_refs, test_world_grammar, test_config_live_combat, test_preset_rules_reach, test_town_feast, test_kin_greets, test_kin_greets_ruler, test_we_wood_night, test_town_sights, test_barrow_by_world, test_preset_rules_by_rule, test_config_region_reach, test_config_live_wave7b_gameplay_rules, test_audio_bank, test_heard_gauge, test_score_in_vault, test_hud_layout, test_full_production_slice_skeleton_e2e, test_pack_dungeon_e2e, test_world_days_follow, test_pad_reach_in_world, test_input_prompt_words, test_text_fit_world_cards, test_every_place_page_vault, test_windup_pose_face, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky, test_we_underfoot
 
 ## Notes
 - GT5 has part 3 of 6 from the beginning upwards: rows 3, 9, 15 and so on. Named now: rows 3 to 243 (41 rows, those under 'Still to come' and in the table). From row 249 on part 3 is GT10's, from the end down, until I name more here. Each suite as the CI runs it, with its --fixed-fps where its header asks; a SCRIPT ERROR counts as red whatever the exit. A red runs once more, then on 86ae5988, and stands here: my orders let me push to RES pages and STATUS_GT5 only, not to INBOX_Z. Row 3 (mouse_capture_lint check): 0 errors.
