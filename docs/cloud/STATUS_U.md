@@ -27,6 +27,8 @@
 **For the lead:** the page for the film is `docs/cloud/u/SIEGE_FILM.md` on this branch.
 **Next:** the war presets, roads, trade, seat and rumour suites run on this join now; repairs first.
 
+**22:08 UTC: 829fa50661 is in Z's join (1433d83e9b), thank you.** Repairs since, tests only, on `claude/cloud-u-r29` 6abcd91d01 (for batch 11, nothing the repair join needs): **the roads, trade, seat and rumours are green on this join** (a03f5f1af8): region_ride, road_life_model, road_life_journey, trade_met, seat_ways, rumours_model, rumours_journey, town_reasons; war_start_own and crown_kept too. **War presets: CITIES green, for the first time since batch 9** (it asked for a crown no world of twenty has, and fell back on another without a word). DARK and OLD run once more: DARK's test shut the host's card he woke to, by my reading; OLD took a crown attacked only after its card was shown. `test_war_worlds_same` (new): the worlds the wars' tests pick are the menu's own, to the hash. After them `data_tools_ci` whole.
+
 ## HANDOFF 25 Dec, 21:09 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
 
 **(a) Branches, newest first**
