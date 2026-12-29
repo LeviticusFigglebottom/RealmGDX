@@ -411,6 +411,8 @@ class Stand:
 	## A strip of paving underfoot.
 	func path(a: Vector2, c: Vector2, r: float, mat: int) -> void:
 		var cx := b.g.cx
+		if cx.land_m > 0.0 and bool(sp.get("core", false)):
+			return                                      # (Quarter.worn treads a village's own)
 		var n := maxi(1, int(ceilf(a.distance_to(c) / maxf(r, 0.75))))
 		for i in n + 1:
 			var p := a.lerp(c, float(i) / float(n)).snapped(Vector2(0.25, 0.25))
@@ -589,6 +591,9 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 						if st.pieces.all(func(o2: Dictionary) -> bool: return o2["type"] != lamp or (o2["pos"] as Vector2).distance_to(lp) > 9.0) and st.can(lamp, lp, -out, 0.3, 0.2, true):
 							st.put(lamp, lp, -out, "way")
 							break
+	if cx.land_m > 0.0 and bool(sp.get("core", false)):
+		sp["people"] = String(pf["culture"])
+		Quarter.on_green(st)
 	return st.pieces
 
 
@@ -879,7 +884,7 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 				var a := pts[k - 1] - at
 				var c := pts[k] - at
 				on_way = minf(on_way, SettlementCity.rect_seg_dist(own, Vector2(a.dot(x), a.dot(d)), Vector2(c.dot(x), c.dot(d))) - float(st["half_width"]))
-		if near > 0.0 and on_way > NEAR_WAY:
+		if near > 0.0 and on_way > NEAR_WAY and String(p["by"]) != "worn":      # (that one stands by a line trodden to it: Quarter.on_green)
 			out.append("square: %s at %s stands alone, %.1f m from any way" % [p["type"], at, on_way])
 		if on_way < -0.8:
 			out.append("square: %s at %s stands in a way" % [p["type"], at])

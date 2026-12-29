@@ -247,6 +247,7 @@
    ]
   }
  },
+ "green": {"stone": {"fjordfolk": "rune_stone", "clanfolk": "rune_stone", "else": "bench_tree"}, "things": ["bench", "washing_line", "handcart", "hay_rick_and_wain"]},
  "empty_plot": 0.5,
  "region": {
   "hamlets": {

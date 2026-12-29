@@ -509,6 +509,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 		if bool(row.get("ring", row.get("pen", false))) and row.get("at") is Vector2:
 			pens.append(row)
 	var summary := {"yards": [], "paddocks": [], "styles": {}, "repeats": 0, "entrance": Vector2.INF, "rails": 0, "ring_why": {}}
+	if fences_before(design):
+		summary["fronts"] = []
 	_styles(cx, summary)
 	_entrance(cx, summary)
 	_quarters(cx)
@@ -767,7 +769,10 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	if String(b["role"]) != "home" or cx.lined.has(String(b.get("quarter", ""))):      # a close, a clan's court: its line is the fence, the gardens lie open in it
 		return
 	if b.has("dir") and maxf(absf((b["dir"] as Vector2).x), absf((b["dir"] as Vector2).y)) < 0.999:
-		_back_yard(cx, b, summary)
+		if fences_before(cx.design):
+			_back_yard_before(cx, b, summary)
+		else:
+			_back_yard(cx, b, summary)
 		return
 	var yd: Dictionary = cx.doc.get("yard", {})
 	var bp: Vector2 = b["pos"]
@@ -789,6 +794,8 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	var tally: Dictionary = summary["ring_why"]
 	tally[why if why != "" else "ok"] = int(tally.get(why if why != "" else "ok", 0)) + 1
 	if why != "":                                # no room for a ring: a house on the street has no garden before it
+		if fences_before(cx.design) and _front_before(cx, b, summary, kind):
+			tally["front_fence"] = int(tally.get("front_fence", 0)) + 1
 		return
 	var open := [1, 2, 3, 0]
 	while not open.is_empty():
@@ -813,6 +820,8 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	var chain := open_ring(cells, gate, float(yd.get("gate_half_m", 1.0)))
 	if chain.is_empty() or gd > 0.5:
 		tally["gate"] = int(tally.get("gate", 0)) + 1
+		if fences_before(cx.design) and _front_before(cx, b, summary, kind):
+			tally["front_fence"] = int(tally.get("front_fence", 0)) + 1
 		return
 	(cx.dress_of(bp)["chains"] as Array).append({"kind": kind, "cells": chain, "seed": cx.k})
 	(summary["yards"] as Array).append({"building": id, "rect": rc, "kind": kind, "gate": gate, "cells": chain})
@@ -863,6 +872,123 @@ static func _whole(cx: _Cx, b: Dictionary, line: PackedVector2Array) -> PackedVe
 			return PackedVector2Array()
 		cells.append(q)
 	return cells
+
+
+## A journey begun before the country's number 3 keeps the fences it was laid out with, those with an end in the open too: the ground worn
+## beside them and what stands clear of them hang on them, and an old journey's country stays as it is, bit for bit (tools/country_sums.gd).
+static func fences_before(design: RegionDesign) -> bool:
+	return design.country_rev < RegionSwitch.GROUNDED
+
+
+static func _back_yard_before(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
+	var id := String(b["id"])
+	var hl := SettlementPlanner.own_half(b)
+	var kind := _pick_weighted(cx, _boundary_weights(cx))
+	var deep := cx.span((cx.doc.get("yard", {}) as Dictionary).get("back_m", [4.0, 8.0]))
+	var side := 1.0 if cx.f() < 0.5 else -1.0
+	var line := PackedVector2Array()
+	for v: Vector2 in [Vector2(-(hl.x - 0.4) * side, -hl.y - 0.3), Vector2(-(hl.x - 0.4) * side, -hl.y - deep), Vector2((hl.x - 0.4) * side, -hl.y - deep), Vector2((hl.x - 0.4) * side, -hl.y - 1.8)]:
+		line.append((b["pos"] as Vector2) + SettlementPlanner.in_world(b, v))
+	var cells := PackedVector2Array()
+	var seen := {}
+	var L := SettlementPlanner.poly_len(line)
+	var k := 0.0
+	var all := 0
+	while k <= L:
+		var p: Vector2 = SettlementPlanner.poly_at(line, k)[0]
+		k += 0.25
+		var c := Vector2i(floori(p.x * 2.0), floori(p.y * 2.0))
+		if seen.has(c):
+			continue
+		seen[c] = true
+		all += 1
+		var q := (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
+		var here := Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
+		if in_house(b, here, Vector2.ZERO, Vector2.ZERO, -0.5):
+			continue                                         # the house's own corner: the fence starts where it comes out of the wall
+		if cx.clear(here, 0.25, id) and (cells.is_empty() or q.distance_to(cells[-1]) < 0.75):      # and it goes on from the last one
+			cells.append(q)
+		elif cells.size() > 0:
+			break                                            # what is in the way ends it: no loose piece beyond
+	if cells.size() * 2 < all:
+		return
+	(cx.dress_of(b["pos"])["chains"] as Array).append({"kind": kind, "cells": cells, "seed": cx.k})
+	(summary["yards"] as Array).append({"building": id, "kind": kind, "cells": cells, "gate": line[line.size() - 1], "line": true})
+	for q2 in cells:
+		cx.add_solid(Rect2(q2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
+
+
+## A home whose full ring has no room: a fence along its front, its gate where the door path crosses it (fences_before).
+static func _front_before(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) -> bool:
+	if b.has("dir") and maxf(absf((b["dir"] as Vector2).x), absf((b["dir"] as Vector2).y)) < 0.999:
+		return false
+	var id := String(b["id"])
+	var yd: Dictionary = cx.doc.get("yard", {})
+	var rot := int(b["rot"])
+	var wh: Vector2 = b["half"]
+	var hl := wh if (rot & 1) == 0 else Vector2(wh.y, wh.x)
+	var bp: Vector2 = b["pos"]
+	var door: Vector2 = b["door"]
+	var fdir := _facing(b)
+	var lat := Vector2(-fdir.y, fdir.x)
+	var path_end: Vector2 = door
+	for pa: Array in cx.paths:
+		if String(pa[2]) == id:
+			path_end = pa[1]
+	var room := door.distance_to(path_end) - 0.5 - float(yd.get("street_m", 0.75)) - 0.5
+	if room < 0.5:
+		return false
+	var df := clampf(room, 0.5, float(yd.get("front_fence_m", 2.0)))
+	var gate_half := float(yd.get("gate_half_m", 1.0))
+	var out := float(yd.get("front_side_m", 1.0))
+	# The straight way from the step before the door to the nearest point of its street stays open too (where the door
+	# path bends, a fence beside the gate stood across it).
+	var step0 := door + fdir * 0.75
+	var street_pt := step0
+	var sd0 := INF
+	if int(b.get("street", -1)) >= 0 and int(b["street"]) < (cx.rec["streets"] as Array).size():
+		var spts: PackedVector2Array = cx.rec["streets"][int(b["street"])]["points"]
+		for q0 in range(1, spts.size()):
+			var cp := Geometry2D.get_closest_point_to_segment(step0, spts[q0 - 1], spts[q0])
+			if cp.distance_to(step0) < sd0:
+				sd0 = cp.distance_to(step0)
+				street_pt = cp
+	# The line's cells on the 0.5 m lattice, local x from one corner past the house to the other.
+	var pts: Array[Vector2] = []
+	var x := -hl.x - out
+	while x <= hl.x + out + 0.01:
+		pts.append(bp + SitePlan.turn(rot, Vector2(x, hl.y + df)))
+		x += 0.5
+	var runs: Array = []
+	var cur := PackedVector2Array()
+	var gate := Vector2.INF
+	for p: Vector2 in pts:
+		var c := Vector2(floorf(p.x * 2.0) * 0.5 + 0.25, floorf(p.y * 2.0) * 0.5 + 0.25)
+		var on_path := absf((c - door).dot(lat)) <= gate_half + 0.25
+		var on_line := Geometry2D.get_closest_point_to_segment(c, step0, street_pt).distance_to(c) <= 0.75
+		var rc := Rect2(c - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
+		var free := not on_path and not on_line and not cx.solid_hit(rc.grow(0.1), id) and not cx.path_hit(rc, PATH_R, id) and cx.off_streets(rc, 0.25)
+		if on_path and (gate == Vector2.INF or absf((c - door).dot(lat)) < absf((gate - door).dot(lat))):
+			gate = c                                  # the gate's middle: the cell nearest the door's line
+		if free and (cur.is_empty() or cur[cur.size() - 1].distance_to(c) <= 0.75):
+			if cur.is_empty() or cur[cur.size() - 1] != c:
+				cur.append(c)
+		else:
+			if cur.size() >= 3:
+				runs.append(cur)
+			cur = PackedVector2Array()
+			if free:
+				cur.append(c)
+	if cur.size() >= 3:
+		runs.append(cur)
+	if runs.is_empty() or gate == Vector2.INF:
+		return false
+	for run: PackedVector2Array in runs:
+		(cx.dress_of(bp)["chains"] as Array).append({"kind": kind, "cells": run, "seed": cx.k})
+		for c2: Vector2 in run:
+			cx.add_solid(Rect2(c2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
+	(summary["fronts"] as Array).append({"building": id, "runs": runs, "gate": gate, "kind": kind})
+	return true
 
 
 ## The inn's pen kit (rail, trough, hay, mounting block) in the settlement's style: its wealth, moved a step by its culture
@@ -1341,6 +1467,10 @@ static func audit(design: RegionDesign) -> Array:
 		for yd0: Dictionary in sum.get("yards", []):
 			for yc: Vector2 in yd0["cells"]:
 				yard_cells[yc] = String(yd0["building"])
+		for fr0: Dictionary in sum.get("fronts", []):
+			for run0: PackedVector2Array in fr0["runs"]:
+				for fc: Vector2 in run0:
+					yard_cells[fc] = String(fr0["building"])
 		for th: Array in things:
 			var rc: Rect2 = th[1]
 			var mid := rc.get_center()
@@ -1397,7 +1527,19 @@ static func audit(design: RegionDesign) -> Array:
 				closed = false
 			if not closed:
 				out.append("%s: the ring of %s is not closed" % [id, nm])
-		out.append_array(free_ends(rec, by_set.get(id, [])))
+		for fr1: Dictionary in sum.get("fronts", []):
+			# A front fence: unbroken runs, and its gate where the door path crosses (no run within the gate's half).
+			for run1: PackedVector2Array in fr1["runs"]:
+				for q1 in range(1, run1.size()):
+					if run1[q1].distance_to(run1[q1 - 1]) > 0.51:
+						out.append("%s: the front fence of %s is broken" % [id, String(fr1["building"])])
+						break
+				for c1: Vector2 in run1:
+					if c1.distance_to(fr1["gate"]) < gate_half:
+						out.append("%s: the front fence of %s has no gate" % [id, String(fr1["building"])])
+						break
+		if not fences_before(design):
+			out.append_array(free_ends(rec, by_set.get(id, [])))
 		for q9: Dictionary in rec.get("quarters", []):
 			var pl9: Dictionary = q9.get("line", {})
 			if not pl9.is_empty():

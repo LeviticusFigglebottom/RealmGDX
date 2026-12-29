@@ -11,7 +11,7 @@ const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const TABLE := "lands/quarters.json"
 const GROUND := "lands/quarter_ground.json"
-enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108, K_WORN = 109 }
+enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108, K_WORN = 109, K_GREEN = 110 }
 const BIG_M := 2.5                    # half of a common thing that would fill a small ground: it stands at the open side's edge
 const STRIP_M := 3.0
 const ROAD_YARD_M := 2.0
@@ -91,7 +91,7 @@ static func over() -> Dictionary:
 	var tiers: Dictionary = (v["tiers"] as Dictionary).duplicate(true)
 	for k: String in ["houses", "must"]:                      # CT's table says what a village's core has
 		(tiers["village"] as Dictionary)[k] = t["sizes"]["village"][k]
-	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
@@ -1056,12 +1056,15 @@ static func common(cx: SettlementPlanner._Ctx, place: Dictionary, mat: int) -> v
 		z += 2.0
 
 
-const WORN_HALF := 0.8
+const WORN_HALF := 1.1
+const LANE_M := 1.6                    # half a village's lane: a cart, and one who walks by it
+const CARTS_M := 2.2                   # and before its hall and its inn, where carts pass
 
 ## Where a village walks: from every door on its green and from every way that comes to it to the well, a trodden line, never quite straight; and
 ## stone only where feet and buckets make a mire of the turf, round the well and before the hall.
 static func worn(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> void:
 	var cx := b.g.cx
+	banks(b)
 	if not bool(place.get("core", false)):
 		return
 	var poly: PackedVector2Array = place["poly"]
@@ -1070,16 +1073,36 @@ static func worn(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> v
 		if String(pc["type"]).contains("well"):
 			well = pc["pos"]
 	var to := well if well.is_finite() else SettlementCity.poly_mid(poly)
-	var from: Array = []
 	for h: Dictionary in b.buildings:
 		if MarketPlace.looks_on(h, poly):
-			from.append((h["door"] as Vector2) + SettlementPlanner.in_world(h, Vector2(0, 1)) * 1.0)
 			if String(h["role"]) == "landmark":
 				var f := SettlementPlanner.in_world(h, Vector2(0, 1))
 				var x := SettlementPlanner.in_world(h, Vector2(1, 0))
 				for i in 3:
 					var pp := (h["door"] as Vector2) + f * 2.2 + x * (float(i) - 1.0) * 1.8
 					SettlementPlanner._pad(cx, "c", PackedFloat64Array([pp.x, pp.y, 1.9, cx.lay_y(pp), float(F.Mat.COBBLE) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+	for line: PackedVector2Array in worn_lines(b, place, pieces):
+		for i2 in line.size():
+			var q := line[i2]
+			if b.buildings.any(func(h: Dictionary) -> bool: return SettlementCity.crosses(q, Vector2(0, 1), Vector2(0.9, 0.9), h["pos"], SettlementPlanner.in_world(h, Vector2(0, 1)), SettlementPlanner.own_half(h), 0.2)):
+				continue
+			SettlementPlanner._pad(cx, "c", PackedFloat64Array([q.x, q.y, WORN_HALF, cx.lay_y(q), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+	if well.is_finite():
+		SettlementPlanner._pad(cx, "c", PackedFloat64Array([well.x, well.y, 3.4, cx.lay_y(well), float(F.Mat.COBBLE) + RegionPageField.LAND, 0.0, 0.0, 1.0]))
+
+
+## The lines a village treads over its green: from the doors that look on it and from each road that passes, to the well; a point a metre.
+static func worn_lines(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> Array[PackedVector2Array]:
+	var cx := b.g.cx
+	var poly: PackedVector2Array = place["poly"]
+	var to := SettlementCity.poly_mid(poly)
+	for pc: Dictionary in pieces:
+		if String(pc["type"]).contains("well"):
+			to = pc["pos"]
+	var from: Array = []
+	for h: Dictionary in b.buildings:
+		if MarketPlace.looks_on(h, poly):
+			from.append((h["door"] as Vector2) + SettlementPlanner.in_world(h, Vector2(0, 1)) * 1.0)
 	for st: Dictionary in b.streets:
 		if bool(st.get("real", false)):
 			var near := Vector2.INF
@@ -1091,22 +1114,183 @@ static func worn(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> v
 				k += 2.0
 			if near.distance_to(to) < 45.0:
 				from.append(near)
+	from.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_squared_to(to) < q.distance_squared_to(to) if p.distance_squared_to(to) != q.distance_squared_to(to) else p < q)
+	var out: Array[PackedVector2Array] = []
+	var taken: Array[Vector2] = []
 	for n in from.size():
 		var a: Vector2 = from[n]
 		var m := a.distance_to(to)
-		if m < 4.0:
+		var toward := (a - to).normalized()
+		if m < 4.0 or taken.any(func(o: Vector2) -> bool: return o.dot(toward) > 0.72):      # who comes from the same side goes in the same tread
 			continue
+		taken.append(toward)
 		var side := Vector2(-(to - a).y, (to - a).x) / m
 		var bend := (RealmRng.draw_f01(cx.s, cx.ent, K_WORN, n) - 0.5) * minf(m * 0.16, 4.0)
+		var line := PackedVector2Array()
 		var k2 := 0.0
 		while k2 < m - 2.0:
-			var q := a.lerp(to, k2 / m) + side * bend * sin(k2 / m * PI)
+			line.append(a.lerp(to, k2 / m) + side * bend * sin(k2 / m * PI))
 			k2 += 1.0
-			if b.buildings.any(func(h: Dictionary) -> bool: return SettlementCity.crosses(q, Vector2(0, 1), Vector2(0.9, 0.9), h["pos"], SettlementPlanner.in_world(h, Vector2(0, 1)), SettlementPlanner.own_half(h), 0.2)):
+		out.append(line)
+	return out
+
+
+## What a village keeps on its green (quarter_ground.json, green): each thing at the edge of a line that is trodden to it, none in a way, none
+## within a few metres of another.
+static func on_green(st: MarketPlace.Stand) -> void:
+	var b := st.b
+	var cx := b.g.cx
+	var ru: Dictionary = b.r["quarters"].get("green", {})
+	var lines := worn_lines(b, st.sp, st.pieces)
+	if ru.is_empty() or lines.is_empty():
+		return
+	for line: PackedVector2Array in lines:
+		st.near_lanes.append([line, 0.7])
+	var folk := String(st.sp.get("people", ""))
+	var want: Array = [(ru["stone"] as Dictionary).get(folk, ru["stone"]["else"])]
+	want.append_array(ru["things"])
+	for n in want.size():
+		var type := String(want[n])
+		if n > 0 and st.pieces.any(func(o: Dictionary) -> bool: return String(o["type"]) == type):
+			continue
+		var h := st.half(type)
+		var at0 := int(RealmRng.draw_f01(cx.s, cx.ent, K_GREEN, n) * float(lines.size()))
+		var done := false
+		for q in lines.size():
+			var line2: PackedVector2Array = lines[(at0 + q) % lines.size()]
+			for step in range(line2.size() / 4, line2.size() - 2):
+				var p := line2[step]
+				var tg := (line2[step + 1] - p).normalized()
+				for sg: float in [1.0, -1.0]:
+					var out := Vector2(-tg.y, tg.x) * sg
+					var at := p + out * (0.7 + 0.45 + h.y)
+					if done or st.stood.any(func(s0: Array) -> bool: return (s0[0] as Vector2).distance_to(at) < 5.0 + h.x) or not st.can(type, at, -out, 0.6):
+						continue
+					st.put(type, at, -out, "worn")
+					done = true
+				if done:
+					break
+			if done:
+				break
+
+
+## The ways of a village as its ground draws them (RegionPageField._trodden): its roads a lane wide while they are its own, broader before the
+## hall and the inn; the yard's own lane; the lines over its green; and from every door to the way it stands on.
+static func lanes(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> Array:
+	var out: Array = []
+	var doors: Array = b.buildings.filter(func(h: Dictionary) -> bool: return ["landmark", "inn"].has(String(h["role"]))).map(func(h: Dictionary) -> Vector2: return h["door"])      # theme-lint: ok (role ids of the record)
+	var ways: Array = []
+	for st: Dictionary in b.streets:
+		var real := bool(st.get("real", false))
+		var pts: PackedVector2Array = st["points"]
+		var m := SettlementPlanner.poly_len(pts)
+		if m < 1.0:
+			continue
+		var n := maxi(int(m / 2.0), 1)
+		var line := PackedVector2Array()
+		var half := PackedFloat32Array()
+		var warm := PackedFloat32Array()
+		var far := [SettlementPlanner.poly_dist(pts[0], place["poly"]) > 14.0, SettlementPlanner.poly_dist(pts[pts.size() - 1], place["poly"]) > 14.0]
+		for i in n + 1:
+			var k := m * float(i) / float(n)
+			var p: Vector2 = SettlementPlanner.poly_at(pts, k)[0]
+			var own := 1.0
+			if real and far[0]:
+				own = minf(own, k / 16.0)
+			if real and far[1]:
+				own = minf(own, (m - k) / 16.0)
+			var by := INF
+			for d0: Vector2 in doors:
+				by = minf(by, d0.distance_to(p))
+			if not real and by_road(b.streets, p, float(st["half_width"])):      # there the road is the lane (SettlementCity.Build.lay_streets)
+				if line.size() > 1:
+					ways.append(line)
+					out.append(_lane_rec(line, half, warm, float(st["half_width"]) + 0.9, false))
+				line = PackedVector2Array()
+				half = PackedFloat32Array()
+				warm = PackedFloat32Array()
 				continue
-			SettlementPlanner._pad(cx, "c", PackedFloat64Array([q.x, q.y, WORN_HALF + 0.35 * RealmRng.draw_f01(cx.s, cx.ent, K_WORN, 100 + n * 60 + int(k2)), cx.lay_y(q), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
-	if well.is_finite():
-		SettlementPlanner._pad(cx, "c", PackedFloat64Array([well.x, well.y, 3.4, cx.lay_y(well), float(F.Mat.COBBLE) + RegionPageField.LAND, 0.0, 0.0, 1.0]))
+			line.append(p)
+			warm.append(own)
+			half.append(lerpf(float(st["half_width"]), lerpf(CARTS_M, minf(LANE_M, float(st["half_width"])), smoothstep(7.0, 14.0, by)), own))
+		if line.size() > 1:
+			ways.append(line)
+			out.append(_lane_rec(line, half, warm, float(st["half_width"]) + 0.9, real))
+	for w: PackedVector2Array in worn_lines(b, place, pieces):
+		if w.size() > 1:
+			out.append(_even_lane(w, 0.55))
+	for h2: Dictionary in b.buildings:
+		var door: Vector2 = h2["door"]
+		var to := Vector2.INF
+		for l2: PackedVector2Array in ways:
+			for i2 in range(1, l2.size()):
+				var c := Geometry2D.get_closest_point_to_segment(door, l2[i2 - 1], l2[i2])
+				if c.distance_to(door) < to.distance_to(door):
+					to = c
+		if to.is_finite() and to.distance_to(door) < 14.0 and to.distance_to(door) > 1.0:
+			out.append(_even_lane(PackedVector2Array([door, to]), 0.5))
+	return out
+
+
+## Does a lane so wide run here along a road that does its work?
+static func by_road(streets: Array, p: Vector2, hw: float) -> bool:
+	return streets.any(func(o: Dictionary) -> bool: return bool(o.get("real", false)) and SettlementPlanner.poly_dist(p, o["points"]) < float(o["half_width"]) + hw + 1.5)
+
+
+const BANK_M := 4.0
+
+## A house on a slope stands on a bank of turf that runs out evenly to the land. (The strips under a turned house each had a skirt of their own,
+## laid one after the other: they lay across the slope as level bands.)
+static func banks(b: SettlementCity.Build) -> void:
+	var cx := b.g.cx
+	const R := 1.5
+	for h: Dictionary in b.buildings:
+		var half := SettlementPlanner.own_half(h)
+		var f := SettlementPlanner.in_world(h, Vector2(0, 1))
+		var x := SettlementPlanner.in_world(h, Vector2(1, 0))
+		var pos: Vector2 = h["pos"]
+		var y := float(h["y"])
+		var ring: Array = []
+		var most := 0.0
+		var i := -half.x - BANK_M
+		while i <= half.x + BANK_M:
+			var j := -half.y - BANK_M
+			while j <= half.y + BANK_M:
+				var d := Vector2(maxf(absf(i) - half.x, 0.0), maxf(absf(j) - half.y, 0.0)).length()
+				if d >= R + 0.45 and d <= BANK_M:
+					var p := pos + x * i + f * j
+					var land := cx.lay_y(p)
+					most = maxf(most, absf(land - y))
+					ring.append([p, lerpf(y, land, smoothstep(0.4, BANK_M, d))])
+				j += 1.25
+			i += 1.25
+		if most < 0.4:
+			continue
+		for at: Array in ring:
+			var q: Vector2 = at[0]
+			if b.streets.any(func(s: Dictionary) -> bool: return SettlementPlanner.poly_dist(q, s["points"]) < float(s["half_width"]) + R + 0.3) \
+					or b.buildings.any(func(o: Dictionary) -> bool: return (o["pos"] as Vector2).distance_to(q) < 24.0 and (SettlementCity.crosses(q, Vector2(0, 1), Vector2(R, R), o["pos"], SettlementPlanner.in_world(o, Vector2(0, 1)), SettlementPlanner.own_half(o), 0.4) \
+						or (o["path"] as PackedVector2Array).size() > 1 and SettlementPlanner.poly_dist(q, o["path"]) < R + 1.0 or (o["yard"] as Rect2).grow(R).has_point(q))) \
+					or b.fields.any(func(r: Rect2) -> bool: return r.grow(R).has_point(q)):
+				continue
+			SettlementPlanner._pad(cx, String(h["group"]), PackedFloat64Array([q.x, q.y, R, float(at[1]), float(F.Mat.MEADOW) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+
+
+static func _even_lane(line: PackedVector2Array, hw: float) -> Dictionary:
+	var half := PackedFloat32Array()
+	half.resize(line.size())
+	half.fill(hw)
+	var warm := PackedFloat32Array()
+	warm.resize(line.size())
+	warm.fill(1.0)
+	return _lane_rec(line, half, warm, hw + 0.7, false)
+
+
+static func _lane_rec(line: PackedVector2Array, half: PackedFloat32Array, warm: PackedFloat32Array, reach: float, ruts: bool) -> Dictionary:
+	var box := Rect2(line[0], Vector2.ZERO)
+	for p in line:
+		box = box.expand(p)
+	return {"points": line, "half": half, "warm": warm, "reach": reach, "ruts": ruts, "box": box.grow(reach)}
 
 
 static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs: Array, away: Vector2, gy: float) -> void:
@@ -1137,7 +1321,7 @@ static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs
 			var r01 := RealmRng.draw_f01(cx.s, cx.ent, K_ACRE, 1000 + n * 400 + i * 40 + int(k / 1.5))
 			var corn := (i + n) % 2 != 0
 			var off := x * (r01 - 0.5) * 0.5
-			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, k), PackedFloat64Array([p.x + off.x, p.y + off.y, 1.3 + 0.35 * r01, cx.lay_y(p) + (0.2 if corn else 0.0), float(F.Mat.STUBBLE if corn else F.Mat.SOIL) + RegionPageField.LAND, 0.0, 0.0, 0.5]))
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, k), PackedFloat64Array([p.x + off.x, p.y + off.y, 1.3 + 0.35 * r01, cx.lay_y(p) + (0.2 if corn else 0.0), float(F.Mat.SILT if corn else F.Mat.SOIL) + RegionPageField.LAND, 0.0, 0.0, 0.5]))
 			k += 1.5
 	var mid := ((runs[0][0] as Vector2) + (runs[-1][0] as Vector2)) * 0.5 + away * long * 0.5
 	var half := Vector2(float(runs.size()) * STRIP_M * 0.5, long * 0.5)
@@ -1332,6 +1516,7 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 		"space": {"acres": place["acres"], "edge_at": place.get("edge_at", []), "edge_half": SettlementCity._square_half(String((q["common"] as Array)[0]), 0), "watering": place.get("watering", PackedVector2Array()), "jetty": place.get("jetty", {})}}
 	if bool(q.get("core", false)):
 		out["core"] = true
+		out["lanes"] = lanes(b, place, pieces)
 		out["asks"] = {"houses": q["houses"], "must": q["must"], "common": q["common"]}
 	return out
 

@@ -2983,6 +2983,8 @@ class Build:
 			while k <= L + step * 0.5:
 				var at: Vector2 = SettlementPlanner.poly_at(pts, minf(k, L))[0]
 				k += step
+				if not real and cx.land_m > 0.0 and Quarter.by_road(streets, at, hw):
+					continue                               # where a yard's own lane runs along the road, the road is the lane
 				if real and (own_ground.size() < 3 or not Geometry2D.is_point_in_polygon(at, own_ground)):
 					continue                               # past its gate it is the region's road again
 				# Better paving in the market and the great streets, mud in the poor quarter.

@@ -651,16 +651,12 @@ static func gate_piece(craft: Craft, form: String, wide: float) -> Array:
 						vol.fill_box(Vector3i(s + int(half[0]), c, 2), Vector3i(s + int(half[1]), c + 2, 9), st[int(VoxelVolume.hash3(s + int(half[0]), c, 3) * 97.0) % st.size()])
 				vol.fill_box(Vector3i(s - 1, DEEP + 24, 1), Vector3i(s + 8, DEEP + 25, 10), g[&"dstone"][0])
 				vol.fill_box(Vector3i(s + 1, DEEP + 26, 3), Vector3i(s + 6, DEEP + 28, 8), g[&"dstone"][0]))
-	# By a fence, a hurdle or a hedge: two oaks set in a ring of field stones, their edges hewn off, a band of notches cut round the neck
+	# By a fence, a hurdle or a hedge: two oaks set deep in the earth, their edges hewn off, a band of notches cut round the neck
 	# and a beast's head looking down the way.
 	return _made(craft, "posts%d" % w, Vector3i(w + 20, DEEP + 42, 16), func(vol: VoxelVolume, g: Dictionary) -> void:
 		var oak: Array = g[&"plank"]
 		var dark: int = g[&"dark"][0]
-		var st: Array = g[&"cobble"]
 		for s: int in [2, w + 10]:
-			for q in 8:                                  # field stones round its foot, no two as high
-				var at: Vector2i = [Vector2i(-2, 3), Vector2i(-1, 10), Vector2i(3, 12), Vector2i(7, 10), Vector2i(8, 5), Vector2i(6, 2), Vector2i(2, 2), Vector2i(-1, 6)][q]
-				vol.fill_box(Vector3i(maxi(s + at.x - 1, 0), DEEP - 20, maxi(at.y - 1, 0)), Vector3i(s + at.x + 2, DEEP + int(VoxelVolume.hash3(s, q, 7) * 3.0), at.y + 1 + (q & 1)), st[int(VoxelVolume.hash3(s, q, 9) * 97.0) % st.size()])
 			vol.fill_box(Vector3i(s + 1, 0, 5), Vector3i(s + 6, DEEP + 27, 10), oak[0])
 			vol.fill_box(Vector3i(s, 0, 6), Vector3i(s + 7, DEEP + 27, 9), oak[1 % oak.size()])
 			vol.fill_box(Vector3i(s + 2, 0, 4), Vector3i(s + 5, DEEP + 27, 11), oak[1 % oak.size()])
