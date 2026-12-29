@@ -1210,6 +1210,7 @@ $godotSuites = @(
     @{ Name = "test_keys_after_the_pack"; Script = "res://tests/ui/test_keys_after_the_pack.gd" },
     @{ Name = "test_keys_owner"; Script = "res://tests/ui/test_keys_owner.gd" },
     @{ Name = "test_one_counter_per_slot"; Script = "res://tests/ui/test_one_counter_per_slot.gd" },
+    @{ Name = "test_quick_taps"; Script = "res://tests/ui/test_quick_taps.gd" },
     @{ Name = "test_settled_line"; Script = "res://tests/ui/test_settled_line.gd" },
     @{ Name = "test_settled_line_valley"; Script = "res://tests/ui/test_settled_line_valley.gd" },
     @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },

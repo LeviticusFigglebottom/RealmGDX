@@ -4,6 +4,7 @@ extends SceneTree
 ##   OC1  the hero's source is heard after a page has sent (and `planted`: a source that counts for itself is not)
 ##   OC2  the valley's spell caster is heard after its player was joined anew (a new body, a load)
 ##   OC3  every script that puts a player's command on a bus takes the number from the row, or is on the list with its reason
+##   OC4  the war band keeps no count of its own: a command carries the number its slot's row gave it
 ##   godot --headless --path game --script res://tests/ui/test_one_counter_per_slot.gd
 
 ## Senders whose number comes from the caller or from the wire.
@@ -16,6 +17,14 @@ const KNOWN := {
 	"res://scenes/inn/inn_bubble.gd": "hands an accepted command on to the store",
 }
 var fails := 0
+
+
+class HeardBand extends WarBand:
+	var heard: Array[int] = []
+
+	func execute(cmd: GameCommand) -> Dictionary:
+		heard.append(cmd.client_seq)
+		return super(cmd)
 
 
 func ok(id: String, good: bool, what: String) -> void:
@@ -49,6 +58,12 @@ func _init() -> void:
 	why += c.bus.submit(GameCommand.make(88, &"jump", {}, 0, c._next_seq(0)))
 	ok("OC2", why == "", "the caster is heard after the slot was joined anew: %s" % why)
 	c.free()
+
+	var band := HeardBand.new(1)
+	band.submit(0, &"warband_muster", {}, 0, 41)
+	band.submit(0, &"warband_muster", {}, 0, 45)
+	band.submit(0, &"warband_muster")
+	ok("OC4", band.heard == ([41, 45, 0] as Array[int]) and not band.ensure_slot(0).has("seq"), "the band's numbers are the row's: %s" % [band.heard])
 
 	var loose: Array[String] = []
 	var n := _scan("res://", loose)
