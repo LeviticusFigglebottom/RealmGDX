@@ -1143,7 +1143,7 @@ func poll(dt: float) -> void:
 	var yield_active := _hold_action_active(&"yield")
 	if yield_active:
 		_yield_t += dt
-		if _yield_t >= YIELD_HOLD and not actor.yielded:
+		if _yield_t >= YIELD_HOLD:           # on his knees already: the same key has him up again
 			_send(&"yield", {})
 			_yield_t = -99.0
 			if input_binder != null and input_binder.is_toggle_mode(slot, "yield"):
