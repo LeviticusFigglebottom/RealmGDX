@@ -6,6 +6,8 @@ taken by GT6: suites test_every_foe_hurts, test_ws8b_ranged_spells, test_db_arch
 
 GT6 takes besides, 20:55 UTC: test_orientation_live; test_db_posts_e2e; test_overhaul_p6b_live_combat; .
 
+- **test_orientation_live OQ11** and **test_overhaul_p6b_live_combat P6B-03**: the two old reds, the same on 86ae5988 and fed5ee5c; not from this branch.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_foe_hurts [--fixed-fps 60] | a95d2953 | pass | 169 | 4.6 | 0 |
