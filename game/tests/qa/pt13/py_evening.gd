@@ -427,6 +427,8 @@ func violence() -> void:
 		if fell == "" and vic.is_down():
 			fell = "%s down after %.1f s and %d swings, blows %s, dead %s" % [nm(vic), (Engine.get_physics_frames() - t0) / 60.0, swings, str(hits), vic.dead]
 			ev(fell)
+			await fr(20)
+			ev("   may die %s; the screen then: %s" % [vic.call(&"may_die") if vic.has_method(&"may_die") else "?", " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 22)).left(600)])
 			t0 = Engine.get_physics_frames() - 60 * 55
 	p.raw_key(KEY_W, false)
 	if vic.is_down() and not vic.dead:
