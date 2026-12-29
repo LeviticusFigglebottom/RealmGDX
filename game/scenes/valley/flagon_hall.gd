@@ -5,6 +5,7 @@ extends Node3D
 ## InnHearthActivities and InnPatronTalesAndGear. Only in a journey whose evening is in the hall (FlagonDoor.own_hall).
 ## What lasts (who signed, the day a round was stood) rides in the people's store, `lives.hall`, and saves with it.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const KIND := "flagon_hall"
 const NODE_NAME := "FlagonHall"
 
