@@ -8,7 +8,7 @@ extends SceneTree
 ##   QS5  a round nothing disturbs still ends, one share after another
 ##   godot --headless --path game --script res://tests/world/test_quest_slice.gd [-- --planted]
 
-const BOOT := {"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0]}
+const BOOT := {"preset": "old_empire", "seed": 1, "jump_in_year": 60, "player_slots": [0]}
 var fails := 0
 
 
@@ -43,6 +43,7 @@ func _shares(c: LivingClock, n := -1) -> int:
 func _clock(s: ValleySession) -> LivingClock:
 	var c := LivingClock.new()
 	c.session = s
+	c.quests_a_frame = 1                      # (so that the middle of a round is met on any machine)
 	c.call(&"_queue", &"quests")
 	return c
 
@@ -105,7 +106,7 @@ func _run() -> void:
 	while closed == 0 and tries < 400:
 		tries += 1
 		c.call(&"_queue", &"quests")
-		_shares(c, 1)
+		_shares(c, 2)
 		var was: int = s.chronicle.call(&"view").call(&"get_active_situations", 0).size()
 		var t := int(s.chronicle.call(&"get_tick"))
 		s.chronicle.call(&"run_to_tick", t + 60)
@@ -123,6 +124,7 @@ func _run() -> void:
 	var saved: Dictionary = s.save_valley(path)
 	var s2 := _boot()
 	var c2 := LivingClock.new(s2)
+	c2.quests_a_frame = 1
 	c2.call(&"_queue", &"quests")
 	_shares(c2, 2)                       # and in the middle of one of its own
 	var loaded: Dictionary = s2.load_valley(path)
