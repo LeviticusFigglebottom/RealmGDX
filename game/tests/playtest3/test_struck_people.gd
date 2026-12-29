@@ -150,6 +150,7 @@ func _warned() -> void:
 	await _blow()
 	ok("SP2", _hp(a) < 1.0 and _assaults() == n0 + 1, "the second blow lands and is an Assault", [_hp(a), _assaults() - n0])
 	ok("SP2", String(r["going"]) == "home" and not bool(f["aggro"]), "the timid run home", [r["going"], f["state"]])
+	ok("SP2", not ValleyTalk.of(v)._candidates().any(func(c: Dictionary) -> bool: return String(c["key"]) == a.key), "nobody asks them for a talk now")
 	f["hp"] = f["max_hp"]
 	var from: Vector3 = f["pos"]
 	await _physics(60)

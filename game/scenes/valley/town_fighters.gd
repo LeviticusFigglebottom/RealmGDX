@@ -86,6 +86,11 @@ func _res() -> ValleyResidents:
 	return lv.ai_director.residents if lv != null and is_instance_valid(lv.ai_director) and is_instance_valid(lv.ai_director.residents) else null
 
 
+## Is this one struck, fighting, down or running from him now? Then nobody asks them for a talk or a remedy.
+func in_a_fight(a: ValleyResidents.Agent) -> bool:
+	return rows.has(a.eid) or runs.has(a.eid)
+
+
 func row_of(key: String) -> Dictionary:
 	for e: int in rows:
 		if (rows[e]["a"] as ValleyResidents.Agent).key == key:

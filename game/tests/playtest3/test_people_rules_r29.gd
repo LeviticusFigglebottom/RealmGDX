@@ -13,11 +13,13 @@ extends SceneTree
 ##        last one; an old journey's mark with nothing behind it goes on the next day; one banished keeps it
 ##   PR9  a brawl fills nobody's purse by itself: twelve beaten by him move no coin, jail nobody and owe him nothing; PLANTED: as
 ##        it was, they do; beaten himself he can still be robbed
+##   PR10 the one struck cries out for themselves, the onlookers for them; whoever is dead cries nothing
 ##   godot --headless --path game --script res://tests/playtest3/test_people_rules_r29.gd
 
 const U := preload("res://people/tests/t_util.gd")
 const E := preload("res://people/people_enums.gd")
 const Seed := preload("res://people/inn_seed.gd")
+const Barks := preload("res://dialogue/bark_director.gd")
 const OpeningT := preload("res://people/opening.gd")
 const DirectorT := preload("res://people/opening_director.gd")
 const PEOPLE_STEPS := ["showcase_notable", "personal_tie", "boiling_situation"]
@@ -40,6 +42,7 @@ func _initialize() -> void:
 	_dead_stay_dead()
 	_way_back()
 	_spoils()
+	_cries()
 	quit(u.finish())
 
 
@@ -258,3 +261,18 @@ func _spoils() -> void:
 	u.check(before.coin > 0, "PR9 PLANTED: as it was, their purses came to him unasked", before)
 	var lost := _brawls(false, false)
 	u.check(lost.coin < 0, "PR9 beaten himself he is robbed as before", lost)
+
+
+func _cries() -> void:
+	var s: Object = _town(1)
+	var me: int = s.player_join(0, "Traveller", {"location": s.venue})
+	var ids: Array = s.persons.keys().filter(func(i: int) -> bool: return i != me)
+	ids.sort()
+	var got := {}
+	for kind: String in ["Assault", "Kill"]:
+		var b: Object = Barks.new(s)
+		b.on_deed({"kind": kind, "agent": me, "targets": [ids[0]], "witnesses": [ids[0], ids[1]]})
+		got[kind] = b._queue.map(func(q: Dictionary) -> Array: return [ids.find(int(q.speaker)), String(q.symbol)])
+	u.check([0, "bark.combat.hurt"] in got.Assault and not [0, "bark.crime.assault"] in got.Assault
+		and got.Assault.any(func(q: Array) -> bool: return int(q[0]) == 1), "PR10 the one struck cries for themselves, an onlooker for them", got.Assault)
+	u.check(got.Kill.size() > 0 and got.Kill.all(func(q: Array) -> bool: return int(q[0]) == 1), "PR10 the dead cry nothing", got.Kill)

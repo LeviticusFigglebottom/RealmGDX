@@ -883,7 +883,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		out.append(c)
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
-	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+	if ed != null and not (host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(ed)) and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
 		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
 			"bias_deg": bias})
