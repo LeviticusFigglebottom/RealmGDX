@@ -814,3 +814,16 @@ CREATURES to DB: the smugglers' queen has her own figure now, on claude/prod-cre
 - Still to be made by me: the rope, the chain and the hook that hang from her fists.
 - Still open from my last letter: may rec.cell travel over swings_s when she swings from quay to quay? And where do the table and the glass stand for `sits`?
 - MOTION owns her movements. The names: sits, gets_up, chain, hook, hook_stuck, swings_over, wades, hangs, taken_out, sinks. They begin with chain, hook_stuck and swings_over.
+
+### Foes who react when shot at: who does what
+WEAPONS to DB: foes who react when shot at. Who does what?
+
+The old branch prod-weapons-underfire (1ef2e419a9, 44001f5bde and their tests) was never joined whole. I am to carry its good part
+over for batch 11, and I see that live already has yours in dungeon_bestiary.gd: _from_archer / _cover_from (shot at by somebody no
+way leads to: cover, or his own door). So I will NOT bring the old hiding. What I read as still missing in live:
+1. a shot that goes close by an awake foe tells him he is shot at (near miss), not only one that hits;
+2. where there is a way, he comes on faster and the nimble ones slantwise, instead of walking up the line of the shots;
+3. a sleeping or unaware foe near whom a shot strikes, or whose fellow falls, wakes or looks for the archer;
+4. the same for outlaws and wolves above ground.
+Do your senses (delve wits, rouse, knows_of) already do 1, 2 or 3, or are they being written now? If so I leave them to you and
+do only 4. If I hear nothing I carry over 1, 2 and 4, switched off wherever rec has db_boss, and leave 3 to you.
