@@ -41,3 +41,6 @@ PROBE in the saddle after 7 more frames
   [PASS] SADDLE :: in a war saddle a light blow keeps him up -- { "thrown": false, "force": 10.0, "seat": 40.0 }
   [PASS] SADDLE :: a heavy blow throws him beside her, health never below 1 -- hp 1.0 { "thrown": true, "force": 44.0, "seat": 40.0 }
 ```
+
+## Notes
+- test_n_water_rules, the four SADDLE rows: the test's fault, proved. Not of 45b7a5c5 (6cde8006 has them too; 86ae5988 and fed5ee5c are green). 20 frames after vm.mount(slot) he is still getting on, 7 frames more were needed; a blow in that time breaks it off. With a wait until vm._getting_on(slot) == null in its place the suite is 50 of 50 on 6cde8006 (row PROBE). Your own new rows of 45b7a5c5 are green.
