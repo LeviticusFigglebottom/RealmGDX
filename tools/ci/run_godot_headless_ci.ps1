@@ -1182,6 +1182,7 @@ $godotSuites = @(
     # Cloud U parts 4/5: the teller table, rumour regulation and decay, the map's fog, danger, filters and save (pure, seconds).
     @{ Name = "test_rumours_model"; Script = "res://tests/rumours/test_rumours_model.gd" },
     @{ Name = "test_map_country"; Script = "res://tests/ui/test_map_country.gd" },
+    @{ Name = "test_map_quarters"; Script = "res://tests/ui/test_map_quarters.gd" },
     @{ Name = "test_map_place_signs"; Script = "res://tests/ui/test_place_signs.gd" },
     @{ Name = "test_map_old_save"; Script = "res://tests/ui/test_map_old_save.gd" },
     @{ Name = "test_pages_ahead"; Script = "res://tests/ui/test_pages_ahead.gd" },
