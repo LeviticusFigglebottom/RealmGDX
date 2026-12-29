@@ -482,7 +482,7 @@ static func _runner(b: Variant, rm: Dictionary, q: Array) -> void:
 		for z in range(int(q[2]), int(q[4])):
 			var side := mini(z - int(q[2]), int(q[4]) - 1 - z)
 			var worn := absf(z - mid) < 5.0 + 3.0 * VoxelVolume.value_noise(x / 9.0, z / 9.0, 4) and VoxelVolume.value_noise(x / 6.0, z / 5.0, 9) > 0.35
-			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not b.solid(x, fy - 1, z):
+			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not bool(b.solid(x, fy - 1, z)):
 				continue
 			var diamond := absi(posmod(x, 28) - 14) + absi(roundi(z - mid))
 			b.put(x, fy - 1, z, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
