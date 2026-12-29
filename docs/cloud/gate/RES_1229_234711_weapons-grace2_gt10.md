@@ -1,0 +1,2 @@
+# Result 1229_234711_weapons-grace2_gt10 (answered by another page)
+Taken by GT10: the same commit 13c50cfae as 1229_225045_weapons-round2; test_fix_defeat, test_defeat_frame and test_every_script_loads stand in `RES_1229_225045_weapons-round2_gt10.md` (test_defeat_frame is repeated there with nothing beside it) and `..._gt3.md`. test_fix_defeat does not compile: line 359 names ScreenWords without a preload; that also turns test_every_script_loads red.
