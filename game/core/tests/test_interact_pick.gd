@@ -125,6 +125,12 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	_ok(_id(InteractPick.choose([body, box], o, fwd)) == "body" and _id(InteractPick.choose([body, box], o, fwd, "box")) == "body" and kept == "box",
 		"he looks at the body, not the box beside it, the box held or not (planted: %s)" % kept)
 	_ok(_id(InteractPick.choose([body, box], o, box["pos"])) == "box", "turned to the box: the box")
+	var caller := _c("caller", Vector3(0.35, 0, -0.9), false, 3.0)
+	caller["bias_deg"] = 120.0
+	var hard := _id(InteractPick.choose([horse, caller], o, fwd))
+	caller["waits"] = true
+	_ok(_id(InteractPick.choose([horse, caller], o, fwd)) == "horse" and hard == "caller", "who has called his name waits while he looks at another thing (planted: %s)" % hard)
+	_ok(_id(InteractPick.choose([_c("near", Vector3(-0.7, 0, -0.7), true), caller], o, Vector3(-0.05, 0, -1))) == "caller", "looking at nothing else, he hears the caller first")
 	# Two stalls, two people in reach: the services and the talk choose by the same look.
 	var near_stall := {"id": "near", "pos": Vector3(1.0, 0, 0)}
 	var seen_stall := {"id": "seen", "pos": Vector3(0, 0, -2.0)}
