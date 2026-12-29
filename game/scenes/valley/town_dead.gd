@@ -64,6 +64,18 @@ static func needs(s: ValleySession, key: String) -> String:
 	return ""
 
 
+## Everybody of the town whom something needs: their name -> its title.
+static func all_needed(s: ValleySession) -> Dictionary:
+	var out := {}
+	var st: Object = s.deeds.store
+	for id: int in (st.get(&"extra") as Dictionary):
+		var key := String(((st.get(&"extra") as Dictionary)[id] as Dictionary).get("key", ""))
+		var what := needs(s, key) if key != "" else ""
+		if what != "":
+			out[String(st.call(&"display_name", id))] = what
+	return out
+
+
 ## The steps of the first evening (`evening` in orientation.json) want the one who keeps the house; the yard, the road, the stable and the barrow go on or are
 ## closed with words when their giver is dead (OrientationLine.giver_gone), and so do the townspeople's errands (ValleyErrands).
 const EVENING_KEY := "marta_quillfeather"

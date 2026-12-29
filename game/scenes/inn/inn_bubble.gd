@@ -268,6 +268,9 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 		actors_by_id[id] = npc
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
+		npc.downed.connect(func(info: Dictionary) -> void:
+			if npc.needed != "" and store.is_player(int(info.get("attacker_id", 0))):      # why no further blow will end them
+				caption.emit(ScreenWords.w("valley.town_fighters.cannot", {"name": store.display_name(id), "quest": npc.needed}), "crime"))
 		npc.go_away()
 
 
