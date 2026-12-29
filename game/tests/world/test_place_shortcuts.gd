@@ -263,6 +263,7 @@ func _run() -> void:
 	var ea := _earth() if lv.world.earth != null else [0, ["no earth"], 0]
 	_ok("PS5", int(ea[2]) > 10 and (ea[1] as Array).is_empty(), "dug ground is never called clear", "%d asked, %d holes, %d wrong: %s" % [ea[0], ea[2], (ea[1] as Array).size(), str((ea[1] as Array).slice(0, 3))])
 
+	wild._speed = 0.0                       # (running, nobody hears farther than a step)
 	wild._plan_reach[0] += 1.0
 	var p1 := (_tables(wild)[1] as Array).size()
 	var p2 := (_places(wild)[1] as Array).size()
