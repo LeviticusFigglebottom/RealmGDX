@@ -185,6 +185,7 @@ var input_enabled := true:
 	set(on):
 		input_enabled = on
 		if not on:
+			_tapped.clear()
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -193,6 +194,7 @@ var hosted := false               # a host calls poll() in its fixed order; else
 var vm: ViewModel                 # the 1st-person arm and weapon (single-pass ViewModel)
 var _cam_root: Node3D
 var _prev := {}
+var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
 var _sent := {}
 var _yield_t := 0.0
@@ -465,16 +467,23 @@ static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_
 			InputMap.action_add_event(aname, gp_ev)
 
 
-func _send(op: StringName, args := {}) -> void:
+func _send(op: StringName, args := {}) -> bool:
 	if actor == null:
-		return
-	if source != null:
-		source.send(op, args)
-	else:
+		return false
+	if source == null:
 		actor.command(op, args)
+		return true
+	var why := source.send(op, args)
+	if why == "":
+		return true
+	if Time.get_ticks_msec() - _refused_ms > 5000:       # his keys go nowhere: never again without a word in the log
+		_refused_ms = Time.get_ticks_msec()
+		push_warning("KEYS refused: %s for slot %d: %s" % [op, slot, why])
+	return false
 
 
 ## State ops (move / look / block / crouch) are sent only when their value changes.
+var _refused_ms := -5000
 var _guard_asked := false            # the block button is down (as the actor was told)
 var _was_free := true
 
@@ -482,8 +491,8 @@ var _was_free := true
 func _state(op: StringName, args: Dictionary) -> void:
 	if _sent.get(op, null) == args:
 		return
-	_sent[op] = args
-	_send(op, args)
+	if _send(op, args):
+		_sent[op] = args                 # a refused one is asked again on the next tick
 
 
 func set_view(v: StringName) -> void:
@@ -935,6 +944,7 @@ func _input(event: InputEvent) -> void:
 	_bind_mouse_owner()
 	if not input_enabled or camera_override:
 		return
+	_note_tap(event)
 	if event is InputEventMouseMotion:
 		if _is_mouse_captured():
 			_apply_mouse_motion(event as InputEventMouseMotion)
@@ -975,7 +985,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pressed(a: StringName) -> bool:
-	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and Input.is_action_pressed(a)
+	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and (Input.is_action_pressed(a) or _tapped.has(a))
+
+
+## What the polls below read by its edge or as a held button. At 85 ms a frame (blows in the inn) a quick click is pressed and let
+## go between two polls, and `Input` says nothing of it any more.
+const TAPS: Array[StringName] = [&"toggle_view", &"lock_on", &"lock_on_switch_left", &"lock_on_switch_right", &"swap_weapon", &"toggle_style",
+	&"sit", &"stance_cycle", &"stance_guard", &"stance_flow", &"stance_press", &"heavy_attack", &"shove", &"dodge", &"jump", &"attack", &"block",
+	&"crouch", &"sprint"]
+
+
+func _note_tap(event: InputEvent) -> void:
+	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+		return
+	for a: StringName in TAPS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			_tapped[a] = true
 
 
 func _strength(a: StringName) -> float:
@@ -989,7 +1014,7 @@ func _edge(a: StringName) -> bool:
 	var now := _pressed(a)
 	var was: bool = _prev.get(a, false)
 	_prev[a] = now
-	return now and not was
+	return now and (not was or _tapped.has(a))
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1253,6 +1278,7 @@ func poll(dt: float) -> void:
 		rate = 10.0
 	var pitch := cam_pitch if (first_person_picture() or fighting or ranged_aiming) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
+	_tapped.clear()
 	_update_camera_feel(dt)
 
 

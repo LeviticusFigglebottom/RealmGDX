@@ -18,7 +18,7 @@ func _holders() -> Array[String]:
 	var out: Array[String] = []
 	var on := {"pause": _menu().visible, "screens": h.is_screens_open(), "console": h.is_dev_console_open(), "photo": h.is_photo_mode_open(),
 		"codex": h.is_codex_open(), "notices": h.is_notice_board_open(), "atlas": h.is_atlas_open(), "card": h.is_interaction_card_open(),
-		"signpost": la.realm_travel_signpost.is_overlay_open()}
+		"signpost": la.realm_travel_signpost.is_overlay_open(), "the bus refuses him": _refusals() != ""}
 	if where == "flagon":
 		on.merge({"talk": w.panel.visible, "activity": w.is_inn_activity_open(), "tales": w.is_inn_tales_gear_open(), "rest": w.bubble.resting})
 	for k: String in on:
@@ -42,7 +42,7 @@ func _step(r: RandomNumberGenerator) -> String:
 	var names := PAGES.keys()
 	var a: String = names[r.randi_range(0, names.size() - 1)]
 	var b: String = names[r.randi_range(0, names.size() - 1)]
-	match r.randi_range(0, 11):
+	match r.randi_range(0, 13):
 		0, 1, 2:
 			await _key(PAGES[a])
 			return a
@@ -93,9 +93,38 @@ func _step(r: RandomNumberGenerator) -> String:
 		10:
 			await _key(KEY_E)
 			return "E"
+		11:                                              # pressed and let go inside one frame
+			_put(PAGES[a], true)
+			_put(PAGES[a], false)
+			await _frames(4)
+			return "%s tapped" % a
+		12:                                              # he puts something on, takes it off, eats it
+			return await _use_a_thing(r)
 		_:
 			await _key(KEY_TAB)
 			return "Tab"
+
+
+## The pack, a thing in it, and the first button of its tag: real clicks.
+func _use_a_thing(r: RandomNumberGenerator) -> String:
+	if _open():
+		return "nothing"
+	await _key(KEY_I)
+	await _frames(4)
+	var inv: InventoryScreen = _hud().screens_host.inventory_screen
+	if not _hud().is_screens_open() or inv == null or not inv.is_visible_in_tree():
+		return "I, no pack"
+	var things: Array = (inv.get(&"_bag_list") as Node).get_children().filter(func(n: Node) -> bool: return n is BaseButton and not n.is_queued_for_deletion())
+	if things.is_empty():
+		return "I, the pack is empty"
+	await _press_at((things[r.randi_range(0, things.size() - 1)] as Control).get_global_rect().get_center())
+	var act := inv.find_child("EquipActionButton", true, false) as BaseButton
+	if act == null or act.disabled:
+		return "I and a thing without a use"
+	var what := String((act as Button).text)
+	act.pressed.emit()
+	await _frames(4)
+	return "I and \"%s\"" % what
 
 
 ## Buttons that end the game or the journey, save, load, or take a rest.
@@ -148,12 +177,14 @@ func _alone() -> void:
 				print("  LOST step %d, will not shut: %s after %s" % [i, str(_holders()), str(_last)])
 				_right()
 		stuck = 0
+		await _on_his_feet()
 		var who := _holders()
 		var why := await _walks()
 		walked += 1
 		if why == "":
 			continue
 		await _ticks(30)
+		await _on_his_feet()
 		if await _walks() == "":                      # he was only slow: a page's last frame, a stumble
 			continue
 		var k := str(who)
@@ -161,17 +192,7 @@ func _alone() -> void:
 		print("  LOST step %d, held by %s: %s after %s" % [i, k, why, str(_last)])
 		_right()
 		await _frames(6)
+	_row += walked
 	_ok("KR1", walked > steps / 5, "he was free to walk often enough for the search to mean something", "%d of %d steps" % [walked, steps])
 	_ok("KR2", lost.is_empty(), "seed %d, %d steps: whenever nothing stands open he walks" % [seed_, steps], str(lost))
 
-
-func _pairs() -> void:
-	pass
-
-
-func _ways() -> void:
-	pass
-
-
-func _over() -> void:
-	pass
