@@ -290,13 +290,18 @@ func _below() -> void:
 	var ai: MonsterAI = foe.ai
 	var mark := b.cell_to_world(foe.cell) + Vector3(0.0, b._height_of(foe) * 0.6, 0.0)
 	var lost: Array[float] = []
+	var took := [0.0]
+	b.combat_hit.connect(func(h: Dictionary) -> void:
+		if String(h.get("target_id", "")) == String(foe.id):
+			took[0] += float(h.get("damage", 0.0)))
 	var shots: Array[int] = []
 	for tap: bool in [true, false]:
 		ai.max_hp = 9000.0
 		ai.hp = 9000.0
 		await _stand(from + Vector3(0.0, 0.05, 0.0), mark)
+		took[0] = 0.0
 		var r := await _spell(mark, tap)
-		lost.append(9000.0 - ai.hp)
+		lost.append(took[0])
 		shots.append(int(r.shots))
 	print("  the barrow, %s, 6 m, 12 s: tapped %d arrows, %.0f damage; drawn %d arrows, %.0f damage" % [foe.display_name, shots[0], lost[0], shots[1], lost[1]])
 	_ok("BP2", shots[1] >= 6 and lost[1] > 100.0 and lost[0] < 0.35 * lost[1], "below, tapping is worth %.0f, drawing %.0f" % [lost[0], lost[1]])

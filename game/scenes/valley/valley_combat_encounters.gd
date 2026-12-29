@@ -1207,7 +1207,7 @@ func apply_player_melee_hit(
 		var dist := to.length()
 		if want_id != "":
 			# The caller chose: only that one, with a little slack for the frame between its test and this call.
-			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + (1.2 if String(tgt["state"]) == "floored" else 0.35):      # (he lies along the ground)
+			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + (1.2 if String(tgt.get("state", "")) == "floored" else 0.35):      # (he lies along the ground)
 				if friend:
 					best_friend = tgt
 				else:
@@ -1422,7 +1422,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_dir: Vector3 = params.get("hit_dir", Vector3.FORWARD) as Vector3
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
-	if String(target["state"]) == "floored":
+	if String(target.get("state", "")) == "floored":
 		return _finish_floored(target, params, raw_dmg, hit_pos, hit_dir)
 	if kind == "duelist" and not bool(target.get("present", true)):
 		return {"hit": false, "target_id": tid, "reason": "away"}
