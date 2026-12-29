@@ -1,6 +1,6 @@
-# Result 1229_172413_ui-before_gt4 (part, 17:55 UTC, 2 to come)
+# Result 1229_172413_ui-before_gt4 (part, 18:12 UTC, 1 to come)
 - branch: claude/prod-ui-r29-before; run on 6f16614b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 5 not green; SCRIPT ERROR 10
+- 0 pass, 6 not green; SCRIPT ERROR 10
 
 **These suites are meant to be red here:** 6f16614b is fed5ee5cde with the interface lane's tests and without its cures (its own message says so). What matters is which rows bite, and that they are the lane's new ones.
 
@@ -19,6 +19,7 @@
 | test_audit11_fixes | - | RED (exit 1) | 3 | 0 | 10 | - | 6f16614b |
 | test_settled_line | - | killed for memory, no verdict | 400 | 4.2 | 0 | - | 6f16614b |
 | test_closed_in_the_valley | - | RED (exit 4) | 1108 | 7.1 | 0 | - | 6f16614b |
+| test_settled_line, alone on the box | - | RED (exit 1) | 222 | 5.1 | 0 | - | 6f16614b |
 
 test_commands, the failing lines:
 ```
@@ -68,4 +69,13 @@ FAIL CV2
 FAIL CV2 at the tree's end the sheets have tasks and groups open: nothing said
 ```
 
-To come: test_settled_line, alone on the box, test_closed_in_the_valley, alone on the box
+test_settled_line, alone on the box, the failing lines:
+```
+  [FAIL] SL1 :: "hud.settled.sitting" stands there at once and after four seconds -- "Read the bounty notices", then "Read the bounty notices"
+  [FAIL] SL2 :: "hud.settled.yielded" stands there at once and after four seconds -- "Read the bounty notices", then "Read the bounty notices"
+  [FAIL] SL2 :: and he walks -- went 0.00 m; { "input": true, "paused": false, "muted": [], "sit": &"", "yielded": true, "down": false, "refused": "1, last Cmd(72057594037927946 s0 #2 prefs { \"assist\": 0.5 }): prefs: missing arg style", "bench": false, "fsm": 11, "override": false, "cursor": [], "focus": "<Object#null>", "resting": false }
+  [FAIL] SL3 :: "hud.settled.resting" stands there at once and after four seconds -- "Talk to Mags", then "Talk to Mags"
+  [FAIL] SL3 :: and he walks -- went 0.00 m; { "input": false, "paused": false, "muted": [], "sit": &"", "yielded": false, "down": false, "refused": "1, last Cmd(72057594037927946 s0 #2 prefs { \"assist\": 0.5 }): prefs: missing arg style", "bench": false, "fsm": 0, "override": false, "cursor": [], "focus": "<Object#null>", "resting": true }
+```
+
+To come: test_closed_in_the_valley, alone on the box
