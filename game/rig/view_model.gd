@@ -807,6 +807,7 @@ const LOWER_S := 0.45
 const RAISE_S := 0.22
 const LOWER_M := 0.75
 var _lowered := 0.0
+static var left_catches := true    # a planted fault (test_view_heave VH6): only his right hand comes up
 var _catch := 0.0                  # 0..1: his bare hands come into the picture (a fall, a landing)
 
 
@@ -990,7 +991,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var row := off if off == &"bow" else &"empty"
 		var lt := ViewStances.off(row, &"cast" if casts else state)
 		if fp_kit == &"fists":
-			lt = _left_fist(_hook if not _hook.is_empty() else _kit_pose(state))
+			var bare := _kit_pose(state)
+			if state == &"relaxed" and _catch > 0.0 and left_catches:
+				bare = _between(bare, _kit_pose(&"ready"), smoothstep(0.0, 1.0, _catch))
+			lt = _left_fist(_hook if not _hook.is_empty() else bare)
 		if off == &"bow" and loosed >= 0.0 and draw <= 0.0:
 			# the arm stays out for a moment after the arrow, then the bow sinks
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), 1.0 - smoothstep(0.34, 0.68, loosed))
@@ -1075,7 +1079,26 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			if -below.z < OFF_NEAR and bd.z < -0.05:
 				var slide := minf((OFF_NEAR + below.z) / -bd.z, _upper() * 0.8)
 				below += bd * slide
+			elif hands_seen and (fp_kit == &"two_hand" or ViewStances.HOLD_AS.has(StringName(String(weapon.get_meta(&"archetype", ""))))):
+				# On guard and at rest both his fists are seen on it: the left takes the haft as high as the picture needs.
+				var fist := arm_r.transform * (arm_r.get_node("Socket") as Node3D).position
+				var way := below - fist
+				var share := 1.0
+				while share > LEFT_NEAR and _screen_y(fist + way * share) > LEFT_SEEN:
+					share -= 0.05
+				_left_up = share if dt <= 0.0 else lerpf(_left_up, 1.0 if exact else share, 1.0 - exp(-12.0 * dt))
+				below = fist + way * _left_up
 			_place(arm_l, below, blade_dir, below + ViewStances.FORE_L)
+
+
+const LEFT_NEAR := 0.42            # of the way to its own place on the haft: no nearer to the right fist ...
+const LEFT_SEEN := 0.93            # ... than it takes to bring it so high into the picture (0 top, 1 bottom)
+static var hands_seen := true      # a planted fault (test_view_heave TV): it stays where the haft has it, under the picture
+var _left_up := 1.0
+
+
+static func _screen_y(p: Vector3) -> float:
+	return 0.5 - p.y / maxf(-p.z, 0.02) / ViewStances.TY * 0.5
 
 
 ## Which working side of the weapon goes first in a blow: the war hammer's hammer (the item's +Z, its form's striking
@@ -1281,6 +1304,9 @@ func _guard_side() -> StringName:
 	return (a as RigAnimator).guard_side if a is RigAnimator else &""
 
 
+static var holds_on := true        # a planted fault (test_view_heave VT): the weapon alone hangs at the edge of the picture
+
+
 ## The pose the FSM asks for (anchor space).
 func _target() -> Dictionary:
 	var fsm: ActionFSM = player.fsm
@@ -1290,6 +1316,8 @@ func _target() -> Dictionary:
 		return _sample(fsm)
 	if fsm.state == ActionFSM.State.BLOCK:
 		return _kit_pose(&"block")
+	if fsm.state == ActionFSM.State.STAGGER and holds_on and weapon != null and fp_kit != &"bow":
+		return ViewStances.lay(ViewStances.THROWN.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.THROWN.one, _length())
 	if fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 		return _kit_pose(&"lowered")
 	if _relaxed():
