@@ -640,6 +640,10 @@ static func _arrester_of(s: Object, who: int) -> int:
 	return 0
 
 
+## Tests only, the planted fault: a brawl fills his purse by itself, as it did.
+static var planted_spoils := false
+
+
 ## Defeat (combat/defeat.json): the sim draws the outcome on TRV_Defeat; the outcome opens a Situation.
 static func _on_defeat(s: Object, ev_id: int, victor: int, loser: int, d: Dictionary) -> void:
 	if loser == 0:
@@ -654,6 +658,8 @@ static func _on_defeat(s: Object, ev_id: int, victor: int, loser: int, d: Dictio
 		s.persons[victor].flags = int(s.persons[victor].flags) | E.P_OUTLAW
 		s._touch("persons", victor)
 		return
+	if s.is_player(victor) and not planted_spoils:
+		return           # what becomes of whoever he beats is his own doing: no purse moves, nobody is jailed or in his debt by a draw
 	var vk := StringName(d.get("subkind", "brawl"))
 	_defeat_outcome(s, ev_id, victor, loser, vk)
 

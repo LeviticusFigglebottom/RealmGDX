@@ -46,6 +46,9 @@ func _journey() -> Dictionary:
 	return {"ok": w != null and w.session != null, "launcher": launcher, "v": w}
 
 
+var only_the_way := false      ## test_life_led_to_cell: the way to the lock-up alone, to be repeated
+
+
 func court() -> ValleyCourt:
 	return ValleyCourt.of(v)
 
@@ -104,6 +107,8 @@ func _live() -> void:
 	var d2 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
 	_gate("LS1c", d2 < 6.0 and a.phase == ValleyResidents.PH_INDOORS and seen.is_empty(), "and there they stay, behind the door", "%.1f m, %s, %s" % [d2, a.phase, seen])
 
+	if only_the_way:
+		return
 	# ---- LS2: the bench ----
 	await _to(9, 0)
 	var bench: Dictionary = ValleyLordPlaces.find_lord(v).placed["court_bench"]
