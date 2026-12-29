@@ -428,7 +428,8 @@ func pick_fallen(beset: bool) -> RigActor:
 	return _fallen[0] if _fallen[0] != null or beset else _fallen[1]
 
 
-const UNDERFOOT_M := 0.95
+const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
 
 
 static func _middle_of(a: RigActor) -> Vector3:
@@ -606,9 +607,10 @@ func _press_attack(d: StringName) -> void:
 		d = &"overhead"                        # every other cut goes over one who lies on the ground
 		var off: Vector3 = _middle_of(_fallen[0]) - global_position
 		off.y = 0.0
-		if family == &"heavy" and off.length() < UNDERFOOT_M and is_on_floor() and not fsm.is_attack():
-			# He stands over him: a step back, or the long axe comes down beyond him.
-			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (UNDERFOOT_M - off.length()) / 0.19
+		var room := UNDERFOOT_M if family == &"heavy" else UNDERFOOT_BLADE_M
+		if off.length() < room and is_on_floor() and not fsm.is_attack():
+			# He stands over him: a step back first.
+			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())

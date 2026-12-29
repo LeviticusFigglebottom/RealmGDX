@@ -247,7 +247,7 @@ func _mercy() -> void:
 	# He looks down at the one before his feet and strikes by the button, whichever cut is next, in both views.
 	for fam: StringName in [&"blade", &"heavy"]:
 		for v: StringName in [&"tp", &"fp"]:
-			for gap: float in [0.7, 1.1]:
+			for gap: float in [0.2, 0.7, 1.1]:
 				var pd := await _pair(fam, gap)
 				var p: RigActor = pd[0]
 				var d: RigActor = pd[1]
