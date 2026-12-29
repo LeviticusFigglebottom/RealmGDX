@@ -162,17 +162,10 @@ static func witness_radius(c: SpellCraft, recipe: Dictionary) -> float:
 
 
 ## The town's observers for a spell at `pos`: whoever stands beyond its witness radius cannot tell what they saw (they
-## stay in the list, so the hue and cry still finds a guard farther off). A loud destructive spell (`loud`) carries by
-## sound within the square (up to min(radius, 12 m)) so casting a bolt 5 m from a townsman does not slip past unseen
-## merely because they turned their head.
-static func eyes(rows: Array, pos: Vector3, radius: float, loud := false) -> Array:
-	var hear_mult := clampf(radius / CrimeWitness.HEAR_RANGE, 1.0, 3.0) if loud else 1.0
+## stay in the list, so the hue and cry still finds a guard farther off).
+static func eyes(rows: Array, pos: Vector3, radius: float) -> Array:
 	return rows.map(func(o: Dictionary) -> Dictionary:
 		if (o["pos"] as Vector3).distance_to(pos) <= radius:
-			if loud and bool(o.get("awake", true)):
-				var near := o.duplicate()
-				near["hear"] = maxf(float(o.get("hear", 1.0)), hear_mult)
-				return near
 			return o
 		var far := o.duplicate()
 		far["awake"] = false
@@ -214,7 +207,7 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	dl.ensure()
 	dl.sync()                                    # the same minute `record` will ask its own witnesses at
 	var crime := String(out["crime"])
-	var obs := eyes(pr.observers() if planted_eyes.is_empty() else planted_eyes, pos, witness_radius(c, recipe), harmful(recipe))
+	var obs := eyes(pr.observers() if planted_eyes.is_empty() else planted_eyes, pos, witness_radius(c, recipe))
 	var los := Callable(pr, &"_los")
 	var wit := CrimeWitness.witnesses(dl.store, dl.join_slot(slot), 0, pos, obs, los)
 	if wit.is_empty():

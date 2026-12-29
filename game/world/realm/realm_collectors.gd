@@ -360,25 +360,8 @@ func _pick_official(rid: int, day: int) -> Dictionary:
 	return {"name": nm, "id": 0, "role": "reeve"}
 
 
-## Whether `slot` is currently inside the collector's valley (defaults true when unreported, e.g. headless tests).
-var slot_present: Dictionary = {}
-
-
-func set_slot_in_valley(slot: int, in_valley: bool) -> void:
-	slot_present[slot] = in_valley
-	if in_valley and collector_here():
-		var seen: Dictionary = visit.get("seen_slots", {})
-		seen[slot] = true
-		visit["seen_slots"] = seen
-
-
 func _open_visit(now: int) -> void:
 	visit["open"] = true
-	var seen := {}
-	for slot: int in _slots_here():
-		if not slot_present.has(slot) or bool(slot_present[slot]):
-			seen[slot] = true
-	visit["seen_slots"] = seen
 	var vars := _visit_vars()
 	var key := "tithe_coming_war" if int(visit.wars) > 0 else "tithe_coming"
 	var text := _fill(_line(key), vars)
@@ -392,15 +375,10 @@ func _open_visit(now: int) -> void:
 func _close_visit(now: int) -> void:
 	visit["open"] = false
 	visit["closed"] = true
-	var seen: Dictionary = visit.get("seen_slots", {})
 	for slot: int in slots.keys():
 		var st: Dictionary = slots[slot]
 		var due: Dictionary = st.get("due", {})
 		if due.is_empty() or int(due.get("day", -1)) != int(visit.day) or String(due.get("outcome", "")) != "":
-			continue
-		# QA AUDIT_11 row 7: do not levy absent arrears on a player who was away from the valley for the whole visit.
-		if slot_present.has(slot) and not bool(slot_present[slot]) and not bool(seen.get(slot, false)):
-			due["outcome"] = "away"
 			continue
 		var left := int(due.get("amount", 0))
 		due["outcome"] = "absent"

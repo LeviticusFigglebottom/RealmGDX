@@ -607,9 +607,6 @@ static func _bones_whole(rec: Dictionary) -> bool:
 ## The slain boss's body leaves its trophy (SiteTrophy) where it lies: at the body file's `trophy` point when it has one
 ## (life.points, the standing figure's, turned as he faced), else where he fell; on the nearest floor a player can stand
 ## on, clear of the level's other points.
-var _trophy_left_text := ""
-
-
 func _leave_trophy() -> void:
 	var rec := boss_rec()
 	var session := _session()
@@ -622,13 +619,10 @@ func _leave_trophy() -> void:
 	var c := SiteTrophy.spot(reach, _abs_cell(w), built.get("origin", Vector3i.ZERO) as Vector3i, _others())
 	var r: Variant = session.call(&"submit_sim_command", maxi(0, int(rec.get("hurt_by_slot", 0))), &"site_dungeon_progress",
 		{site_id = site_id, action = "trophy_lay", arg = SiteTrophy.lay_arg(level, c, SiteTrophy.item_for(plan, String(card.id)))})
-	# QA AUDIT_11 row 8: inspect the inner apply result (not only the command wrapper) and verify still open.
-	var inner: Dictionary = ((r as Dictionary).get("result", r) as Dictionary) if r is Dictionary else {}
-	if bool(inner.get("ok", false)) and SiteTrophy.is_open(session, site_id):
+	if r is Dictionary and bool((r as Dictionary).get("ok", false)):
 		_trophy_rec = rec
 		_show_trophy()
-		_trophy_left_text = SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near))
-		_say(_trophy_left_text)
+		_say(SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near)))
 
 
 ## The place built again after he was slain: SiteTrophy.with_alone had his body fielded so that his figure can show the
@@ -1063,12 +1057,6 @@ func use(pid: String, player_slot: int) -> Dictionary:
 				SiteTrophy.state(session, site_id, plan, near))
 			if out.ok:
 				points.erase(pid)
-				if _trophy_left_text != "":
-					var vh: Variant = sd.get(&"host") if sd != null else null
-					var hud: Variant = (vh as Object).get(&"hud") if vh is Object and is_instance_valid(vh) else null
-					if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"drop_toast"):
-						(hud as Object).call(&"drop_toast", _trophy_left_text)
-					_trophy_left_text = ""
 		"record", "survivor":
 			var src := String(p.kind)
 			var save := _save()

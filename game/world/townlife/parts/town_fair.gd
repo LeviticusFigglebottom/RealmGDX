@@ -150,12 +150,7 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 					title = word("named", {"feast": _big(nm.trim_prefix("the ").trim_prefix("The "))})
 		var d := year * dpy + target
 		var off := posmod(TownRhythm.market_offset(seed, town) - d, every)      # the next market day on or after the feast
-		# QA AUDIT_11 row 6: keep the fair on or after the feast so it is never "over" before the feast begins.
-		var fd := d + off
-		@warning_ignore("integer_division")
-		if fd >= (year + 1) * dpy or (fd - year * dpy) / dps != si:
-			fd -= every
-		out.append({"day": fd, "season": si, "name": title})
+		out.append({"day": d + off if off * 2 <= every else d + off - every, "season": si, "name": title})
 	return out
 
 

@@ -596,16 +596,6 @@ func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
 
 
-## Inns keep a night porter and let a bed even when curfew bars the outer door (QA AUDIT_11 row 2).
-func _late_bed_ok(lv: Node, b: Dictionary, st: Dictionary) -> bool:
-	return String(b.get("kind", "")) == "inn" and not banned(st) and manner_of(lv, b) != "refuse"  # theme-lint: ok (catalog kind id)
-
-
-func _is_inside_evening(b: Dictionary) -> bool:
-	var ev := handlers.get(TownEvening.PART, null) as TownEvening
-	return ev != null and not ev.room.is_empty() and ev._room_of == String(b.get("building_id", ""))
-
-
 func _present_main(lv: Node, extra: String) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
@@ -635,22 +625,16 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	var who := keeper_by(lv, b)
 	if who != "":
 		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": String(b["keeper"]).get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
-	if (open or _late_bed_ok(lv, b, st)) and not banned(st) and not refuses:
-		var beds := _beds(lv, b, st, crises)
-		if not beds.is_empty():               # cloud X (QA AUDIT_10 / AUDIT_11 row 2): a room is on the first page, including after curfew at an inn
-			choices.append(beds)
-	# QA AUDIT_11 small: promote "Sit down among them" near the top of an evening inn card, never below theft.
-	var ev_h: Object = handlers.get(TownEvening.PART, null)
-	if ev_h != null and ev_h.has_method(&"extra_choices"):
-		choices.append_array(ev_h.call(&"extra_choices", self, lv, b, st) as Array)
 	if open and not banned(st) and not refuses:
+		var beds := _beds(lv, b, st, crises)
+		if not beds.is_empty():               # cloud X (QA AUDIT_10): who comes in for a room finds it on the first page
+			choices.append(beds)
 		if TownModel.rows_of(b, crises).any(func(r: Dictionary) -> bool: return not TownModel.sleeps(r.get("use", {}))):
 			choices.append({"id": "buy", "text": TownCatalog.word("buy"), "enabled": true, "hint": TownCatalog.word("buy_hint")})
 		if not (TownCatalog.kind(String(b["kind"])).get("buys", []) as Array).is_empty():
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st) and not refuses:
 		var ctx := act_ctx(lv, b, st)
-		ctx["inside"] = _is_inside_evening(b)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))
@@ -666,8 +650,6 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 		choices.append({"id": "settle", "text": TownModel.fill(TownCatalog.word("settle"), dv), "enabled": money >= int(st["debt"]),
 			"hint": TownModel.fill(TownCatalog.word("settle_hint"), dv)})
 	for hn: String in handlers.keys():
-		if hn == TownEvening.PART:
-			continue
 		var h: Object = handlers[hn]
 		if h.has_method(&"extra_choices"):
 			choices.append_array(h.call(&"extra_choices", self, lv, b, st) as Array)
@@ -880,8 +862,7 @@ func buy(lv: Node, b: Dictionary, row_id: String) -> Dictionary:
 	var crises := crises_at(lv, String(b["sid"]))
 	var r := TownModel.row_of(b, row_id, crises)
 	var mw := String(TownCatalog.top().get("money_word", ""))
-	var bed_late := TownModel.sleeps(r.get("use", {})) and _late_bed_ok(lv, b, st)
-	if r.is_empty() or (not is_open_now(lv, b) and not bed_late) or banned(st):
+	if r.is_empty() or not is_open_now(lv, b) or banned(st):
 		return {"ok": false, "text": ""}
 	var left := int((st["stock"] as Dictionary).get(row_id, 0))
 	if left <= 0:

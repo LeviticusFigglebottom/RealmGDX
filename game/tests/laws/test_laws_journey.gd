@@ -194,9 +194,8 @@ func _cast_in_square() -> bool:
 		await p.close_all()
 		var best := Vector3(2.0, 0.0, -9.0)
 		for o: Dictionary in v._deeds_presenter().observers():
-			var op: Vector3 = o.pos
-			if bool(o.get("awake", true)) and op.length() < 40.0 and not MagicLaw.in_yard(v, op):
-				best = op + (o.facing as Vector3) * 3.0
+			if (o.pos as Vector3).length() < 40.0:
+				best = (o.pos as Vector3) + (o.facing as Vector3) * 5.0
 				break
 		await p.run_to(best)
 		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)

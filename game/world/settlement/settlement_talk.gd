@@ -190,31 +190,9 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
 		return resp
-	var pre_lines := (resp.get("lines", []) as Array).size()
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
-	var post_lines: Array = resp.get("lines", [])
-	var matter_spoke := opening and post_lines.size() > pre_lines and post_lines.slice(pre_lines).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
-	if matter_spoke:
-		# QA AUDIT_11 row 1: when a village matter speaks on arrival, do not glue casual quirk greetings,
-		# town prices, or gossip onto the same breath.
-		var kept: Array = []
-		for i in post_lines.size():
-			var ln: Dictionary = post_lines[i]
-			if i < pre_lines and String(ln.get("kind", "")) in ["greet", "quirk", "smalltalk"]:
-				continue
-			kept.append(ln)
-		var ag_m := crowd().agent(talking_key) if crowd() != null else null
-		var sess_m: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
-		if ag_m != null and sess_m is Object:
-			TownMemory.note(sess_m as Object, player_slot, _here_sid(), ag_m.name, "met")
-		var ll_m := ValleyLawLife.of(host) if host is LivingValley else null
-		var saw_m := ll_m.towns_of(host).what_saw(talking_key) if ll_m != null else ""
-		if saw_m != "":
-			kept.append({"who": npc, "text": saw_m, "kind": "witness", "place": _cur, "feel": "stern"})
-		resp["lines"] = kept
-		return resp
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():

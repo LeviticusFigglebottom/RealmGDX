@@ -318,8 +318,7 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 # ------------------------------------------------------------------ the inn's own card
 
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
-	var inside_inn := String(biz.get("kind", "")) == "inn" and not room.is_empty() and _room_of == String(biz.get("building_id", ""))  # theme-lint: ok (catalog kind id)
-	if not _evening(lv) or not is_tap(lv, biz) or (not (tl as TownLife).is_open_now(lv, biz) and not inside_inn) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
+	if not _evening(lv) or not is_tap(lv, biz) or not (tl as TownLife).is_open_now(lv, biz) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
 		return []
 	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))
 	var text := TavernEvening.word("row_none") if who.is_empty() else (TavernEvening.word("row_one", {"who": who[0]["name"]}) if who.size() == 1 else TavernEvening.word("row", {"n": who.size()}))
@@ -562,15 +561,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t.pay(lv, -cost)
 				TownLifeLog.of(lv.get(&"session")).add_fame(TownLife._slot(lv), String(biz["sid"]), 2)
 				var st := t.state_of(lv, biz)
-				# QA AUDIT_11 row 3: standing a round crosses the "as a regular" mark (10) and leaves them knowing your name tomorrow.
-				t._friend(st, 10)
+				t._friend(st, 2)
 				TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(biz["bid"]), st)
-				var sess_d: Object = lv.get(&"session")
-				var sid_num := int(String(biz["sid"]).trim_prefix("s"))
-				if sess_d != null and sid_num > 0:
-					for s_d: Dictionary in who:
-						TownMemory.note(sess_d, TownLife._slot(lv), sid_num, String(s_d["name"]), "met")
-					TownMemory.note(sess_d, TownLife._slot(lv), sid_num, TownMemory.ALL, "met")
 				t._needs(lv, TownLife._slot(lv), {"kind": "drink", "amount": 25.0})
 				out["text"] = TavernEvening.word("drinks_said", {"keeper": _first(String(biz["keeper"])), "n": who.size() + 1})
 			_page(t, lv, biz, String(out["text"]))
@@ -786,7 +778,7 @@ func _tell_road(tl: TownLife, lv: Node, biz: Dictionary, tw: SettlementCrowd.Tow
 			"source": String(teller["name"]), "truth": "true", "state": "rumoured", "tick": ValleyRumours._tick(lv)})
 	if place != "" and not bool(teller["keeper"]) and pos.is_finite() and pos.distance_to(tw.rec["pos"]) < TavernEvening.num("guide_far_m") and String(teller["age"]) != "elder":
 		rec["offer"] = {"house": String(biz["building_id"]), "key": teller["key"], "name": teller["name"], "place": place, "pos": [roundi(pos.x), roundi(pos.y)]}
-	return {"ok": true, "text": ChronicleFormat.capitalize_sentences(TavernEvening.line("road", String(r["kind"]), int(rec["night"]), args)), "kind": r["kind"], "place": place, "pos": pos}
+	return {"ok": true, "text": TavernEvening.line("road", String(r["kind"]), int(rec["night"]), args), "kind": r["kind"], "place": place, "pos": pos}
 
 
 ## A line without the marks of speech round it: it stands in somebody's speech already.
@@ -805,9 +797,6 @@ func _promise(lv: Node, rec: Dictionary) -> String:
 	g.merge({"sid": String(rec["sid"]), "day": TownLife.today(lv) + (0 if h < TavernEvening.num("guide_from") else 1), "done": false})
 	rec["guide"] = g
 	rec.erase("offer")
-	var sid_g := int(String(g["sid"]).trim_prefix("s"))
-	if sid_g > 0 and lv.get(&"session") != null:
-		TownMemory.note(lv.get(&"session"), TownLife._slot(lv), sid_g, String(g["name"]), "met")
 	_keep_word(lv)
 	return TavernEvening.word("guide_said", {"who": g["name"], "from": ValleyRest.clock_text(int(TavernEvening.num("guide_from")) * 60), "until": ValleyRest.clock_text(int(TavernEvening.num("guide_until")) * 60)})
 
@@ -926,7 +915,7 @@ func _tale(lv: Node, tw: SettlementCrowd.Town, teller: Dictionary, night: int) -
 	var years := int(r[1]) / 360
 	var when: Dictionary = TavernEvening.doc()["tale_when"]
 	var said := TavernEvening.list("tale_said" if at == own else "tale_there")
-	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": ChronicleFormat.told(String(r[3])), "village": where,
+	return VoiceWords.fill(String(said[posmod(night, said.size())]), {"who": teller["name"], "text": ValleyWarCampaign._sentence(DirectiveDesk._body(String(r[3]), int(r[4]))), "village": where,
 		"when": VoiceWords.fill(String(when["season" if years < 1 else ("year" if years < 45 else "life")]), {"years": years})})
 
 
