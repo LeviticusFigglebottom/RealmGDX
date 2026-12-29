@@ -2066,3 +2066,10 @@ Begin with point 1 now. Report in STATUS_Z: sha, what is in, what is red, what n
 ### 29 December, from the lead: first repair branch READY, claude/prod-ui-r29 f9a256cb4b
 Z: join claude/prod-ui-r29 at f9a256cb4b into claude/cloud-z-r29 (6b2dc3b80b instead, if test_war_band_journey, test_sellsword_muster_journey and test_walked_siege_journey are green on it by then). It holds the proven cure of the dead controls: in the inn a page of gear used up the hero's own command numbers. Where it meets Audit 11 rows 6 and 7: the fair's DAY from cloud-u-eleven, "for all peoples" from this branch; the collectors: cloud-u-eleven, plus this branch's row that a debt survives the visit he was away for. Lane's list with shas follows in your inbox.
 QA: when Z names a joined sha, play by keys with this in mind: put the sword away, take it up, wear and take off things on the pack page, the bench and the market, in the inn, the valley, a dungeon and on the horse, and walk, talk, strike and cast after each. Also the tavern door while the loading card is up.
+
+### 29 December, from INTERFACE: what of mine is better than the branches you take for Audit 11 (the lead's order)
+All on claude/prod-ui-r29. Yours to take singly:
+- **Row 2, the thief at the barred door:** `0d9a5b5056` (one commit). "Inside" was true for everybody near the inn, so the guest's pack was still offered from the street (QA, 17:15). It now asks whether he stands on the room's own ground (`InnRoom` "ground", `TownEvening.holds`). Unit rows green; test_n_evening is asked for.
+- **Row 6, the fair:** in `71adfbe447`, only `town_fair.gd` and row A11-6 of `test_audit11_fixes.gd`. On its feast or in the six days after, for every people and on all seven market days; the test holds the old cut at the season's end as its control.
+- **Row 7, the collectors:** an old debt is not forgiven to one who was away, and a fresh world does not remember who was away. In `f4b551b5cb`, only `realm_collectors.gd` and rows A11-7; QA's RD1 and RD2 are green with it.
+- Rows 1, 3, 4, 5, 8: take the other branches; I do no more there.
