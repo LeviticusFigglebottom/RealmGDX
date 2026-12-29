@@ -1,4 +1,4 @@
-# Result 1229_154604_worldgen_gt4 (part, 16:26 UTC, 2 to come)
+# Result 1229_154604_worldgen_gt4 (part, 16:28 UTC, 2 to come)
 - branch: claude/prod-worldgen-r29; run on 86ae5988, d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 4 not green; SCRIPT ERROR 15
 
@@ -8,7 +8,7 @@
 1. **SCRIPT ERROR, 15 times, the game's: `open` is read before it is set.** Quarter.lay calls side_lane at quarter.gd:361 for a village's core of more than 14; side_lane asks is_open (:389), which reads `place["open"]` (:532). For a place that no form gave an "open" the default is only laid at :373-374, after the call. All 15 lines come this way. Cure by reading, not tried: move those two lines above the side lane's block. It came with 69b1544f01.
 2. **PA2, five rows: hamlets of a village bear the village's bare name:** seed 1 Draunbrook (three places of one name, one hamlet beside is rightly "Draunbrook Landing") and Ithenholt; seed 3 Rosenfell, Draagard. Where the suffix is lost I have not looked for.
 
-**test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. The form itself is unchanged since 86ae59887d; the same suite runs on that commit now (a row of its own below), to say whether it is new.
+**test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. **New on this branch: the same suite is green on 86ae59887d, 39 of 39 in seed 2, 40 of 40 in seed 1** (row below). The form `_stilt_long` (culture_forms.gd:1118) and its `steps` call read the same on both, so either 86ae59887d has no stilt_long among its 39 doors of seed 2 (not looked up; its log names none), or what lies before the steps has changed.
 
 **test_settlement_planner, one row red, a time:** 595.7 ms a settlement, gate 400 ms, measured beside other suites and an import, so a number and no verdict. It runs once more alone on the box, and alone on 86ae59887d (two rows below). On 25 December this lane's rows were at 558 and 536 ms (RES_1225_104637_worldgen_gt5).
 
