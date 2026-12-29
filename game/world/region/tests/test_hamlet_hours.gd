@@ -12,6 +12,7 @@ extends SceneTree
 ##   HH9  where the place has a bench, the old sit on it before noon, two to a bench and nobody in another's lap (planted: "standing")
 ##   HH10 a day laid out twice before anybody is looked at again: each of them still knows which of his places he is at
 ##   HH11 whom a matter has called is drawn at 90 m, however many stand nearer (planted: "crowded")
+##   HH12 at a quarter's working thing stand so many as have something to do, and no three make one gesture (planted: "crowded_yard")
 ##   HH8  whoever comes into view while he walks stands where the clock has him, not somewhere behind (planted: "twice")
 ##   godot --headless --path game --script res://world/region/tests/test_hamlet_hours.gd [-- seeds=1,2,3] [table=1] [plant=still]
 ## Planted: VillageDay.planted "still" (the village's day without its beasts, its trade's hands, its rest and its walkers): HH3 to HH7 red.
@@ -58,6 +59,39 @@ func _give(tw: SettlementCrowd.Town, day: String, d := 3) -> void:
 	sc.sky(SKY.get(day, &""), 0.0, true)
 
 
+var yards_seen := 0
+
+
+## How many stand at each working thing, and at what.
+func _at_yards(rows: Array, when: String, bad: Dictionary) -> void:
+	var there := {}
+	for x: Dictionary in rows:
+		if x["phase"] == "at" and x["kind"] == "yard":
+			var spot: Dictionary = sc.agent(x["key"]).spots[x["entry"]]
+			(there.get_or_add(String(spot["anchor"]), []) as Array).append(spot.get("does", &""))
+	for yard: String in there:
+		yards_seen += 1
+		var does: Array = there[yard]
+		if does.size() > SettlementCrowd.YARD_MOST or does.any(func(d: StringName) -> bool: return d != &"" and does.count(d) > 2):
+			bad[12].append("%s: %d at %s: %s" % [when, does.size(), yard, does])
+
+
+## The towns of today's country have no quarters yet: the same place with all its trades in one quarter round one working thing.
+func _one_quarter(tw: SettlementCrowd.Town, who: String, bad: Dictionary) -> void:
+	var was: Array = tw.rec["buildings"]
+	tw.rec["buildings"] = was.map(func(b: Dictionary) -> Dictionary: return b.merged({"quarter": "q0"}, true))
+	tw.rec["quarters"] = [{"id": "q0", "common": {"pos": (tw.rec["pos"] as Vector2) + Vector2(11.0, 0.0), "dir": Vector2(0.0, 1.0)}}]
+	sc._wake(tw)
+	for day: String in ["plain", "winter"]:
+		_give(tw, day)
+		for h in range(FROM, UNTIL + 1):
+			clock.set_minute(h * 60.0 + 40.0)
+			_at_yards(sc.roster_at(h * 60.0 + 40.0), "%s in one quarter, %s day %d:40" % [who, day, h], bad)
+	sc._sleep(tw)
+	tw.rec.erase("quarters")
+	tw.rec["buildings"] = was
+
+
 ## kind -> how many, of those out of doors; "walk" for whoever is on his way.
 func _count(rows: Array) -> Dictionary:
 	var c := {}
@@ -75,7 +109,7 @@ func _run() -> void:
 	VillageDay.planted = String(args.get("plant", ""))
 	SettlementCrowd.planted = String(args.get("plant", ""))
 	var bad := {}
-	for k in range(1, 12):
+	for k in range(1, 13):
 		bad[k] = PackedStringArray()
 	var places := 0
 	for sv: int in Array(String(args.get("seeds", "1,2,3")).split(",")).map(func(x: String) -> int: return int(x)):
@@ -96,6 +130,7 @@ func _run() -> void:
 			sc._wake(tw)
 			_place(tw, "s%d %s" % [sv, tw.rec["name"]], sv, bad, args.has("table"))
 			sc._sleep(tw)
+			_one_quarter(tw, "s%d %s" % [sv, tw.rec["name"]], bad)
 		sc.free()
 		w.free()
 	_ok(places >= 1, "%d places looked at" % places)
@@ -110,6 +145,7 @@ func _run() -> void:
 	_ok(bad[9].is_empty(), "HH9 a bench has people on it before noon", bad[9])
 	_ok(bad[10].is_empty(), "HH10 a day laid out twice in a row leaves everybody at a place of his", bad[10])
 	_ok(bad[11].is_empty(), "HH11 whom a matter has called is among the drawn", bad[11])
+	_ok(bad[12].is_empty() and yards_seen > 0, "HH12 so many work at a quarter's thing as have something to do, and not in one gesture (%d looks)" % yards_seen, bad[12])
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -150,6 +186,7 @@ func _place(tw: SettlementCrowd.Town, who: String, sv: int, bad: Dictionary, tab
 				for x: Dictionary in rows:
 					if x["phase"] == "at" and x["kind"] == "work" and (tw.ctx["rests"] as Dictionary).has(String((sc.agent(x["key"]).spots[x["entry"]] as Dictionary)["anchor"]).trim_prefix("b:")):
 						bad[4].append("%s: %s is at his trade at %d:40" % [who, x["name"], h])
+			_at_yards(rows, "%s, %s day %d:40" % [who, day, h], bad)
 			if day in ["plain", "winter"] and not herds.is_empty() and h == 7:
 				var early := _near_beasts(tw, herds, [6 * 60 + 20, 6 * 60 + 50, 7 * 60 + 20, 7 * 60 + 50, 8 * 60 + 40])
 				var late := _near_beasts(tw, herds, [16 * 60 + 50, 17 * 60 + 20, 17 * 60 + 50, 18 * 60 + 25, 18 * 60 + 50])

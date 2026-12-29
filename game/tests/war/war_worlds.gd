@@ -31,7 +31,9 @@ static func grow(preset: String, seed_val: int, way := "ruler", wait := true) ->
 static func _born(m: M6SchemaConfig, preset: String, seed_val: int) -> Object:
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	ch.call(&"set_threads", 2)
-	ch.call(&"create_with", DataRoot.preset_path(preset), seed_val, DataRoot.schema_path(), m.build_chronicle_sets())
+	# As WatchMode.start_world makes the menu's, to the last rule: the live cadence, and the peoples of this preset (test_war_worlds_same).
+	var tell := CultureRegistry.told(preset, LiveCadence.with_live_sets(m.build_chronicle_sets()), DataRoot.schema_path())
+	ch.call(&"create_with", DataRoot.preset_path(preset), seed_val, String(tell["schema"]), tell["sets"])
 	ch.call(&"run_years", Knobs.prologue_years(m))
 	return ch
 
