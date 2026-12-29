@@ -296,11 +296,12 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
 		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
-		var rescue_note := ValleyWater.neighbour_rescue_line(host, player_slot)
-		if rescue_note != "":
-			var wlines: Array = out.get("lines", [])
-			wlines.append({"who": npc, "text": rescue_note, "kind": "rumour"})
-			out["lines"] = wlines
+		if rescue_fits(out.get("lines", [])):
+			var rescue_note := ValleyWater.neighbour_rescue_line(host, player_slot)
+			if rescue_note != "":
+				var wlines: Array = out.get("lines", [])
+				wlines.append({"who": npc, "text": rescue_note, "kind": "rumour"})
+				out["lines"] = wlines
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:
@@ -859,6 +860,11 @@ func host_node() -> Node:
 # ------------------------------------------------------------------ talk-face: stop, face the player, resume
 
 ## The resident key of Person `npc` (a conversation opened by id: tests, the frames tool).
+## The remark on his rescue is small talk: it is made where nothing but a greeting was said, else by the next he meets.
+static func rescue_fits(lines: Array) -> bool:
+	return lines.all(func(l: Dictionary) -> bool: return String(l.get("kind", "")) in ["greet", "tic", "quirk", "smalltalk"])
+
+
 func _resident_key(npc: int) -> String:
 	var st := _store()
 	if st == null:

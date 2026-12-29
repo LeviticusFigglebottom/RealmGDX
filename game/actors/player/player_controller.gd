@@ -115,6 +115,8 @@ const TP_PROFILES := {
 	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
 }
 const AIM_CROUCH_M := 0.42
+var _settled_s := 0.0                    # how long he has sat on the ground, or yielded
+var _way_let_go := false                 # ... and the walking keys were up once since
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
@@ -1199,6 +1201,7 @@ func poll(dt: float) -> void:
 		ax *= 0.55 if az > 0.0 else 1.0
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
+	_rise_by_walking(move_dir, dt)
 	var sprint := sprint_active and az > 0.0
 	var swimming := actor.is_swimming
 	_state(&"move", {"dir": move_dir.snapped(Vector3.ONE * 0.0001), "sprint": sprint, "ahead": az > 0.0})
@@ -1251,6 +1254,24 @@ func poll(dt: float) -> void:
 	var pitch := cam_pitch if (first_person_picture() or fighting or ranged_aiming) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
 	_update_camera_feel(dt)
+
+
+## Playtest 3, A9. Whoever sat down on the ground (X) or yielded (Y held) gets up by walking. Nobody in the game ever spares a
+## player, and nothing told him of X, so either key pressed by mistake beside those of the pages took his legs for good.
+## A way still held from before does not count: he lets go first, and a surrender stands for half a second at least.
+func _rise_by_walking(way: Vector3, dt: float) -> void:
+	if not (actor.yielded or actor.sitting == &"sit_ground") or actor.is_down():
+		_settled_s = 0.0
+		_way_let_go = false
+		return
+	_settled_s += dt
+	if way == Vector3.ZERO:
+		_way_let_go = true
+	elif _way_let_go and _settled_s >= (0.5 if actor.yielded else 0.0):
+		if actor.yielded:
+			_send(&"yield", {"rise": true})
+		if actor.sitting == &"sit_ground":
+			_send(&"sit", {"pose": &""})
 
 
 ## Turns the view softly until it looks along `yaw` (a body's yaw): in the saddle, where she looks. It stops where it is when

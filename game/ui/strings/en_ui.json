@@ -8965,6 +8965,8 @@
     "inn.bubble.theft": "Theft",
     "inn.bubble.you_lift_from": "You lift {sum} from {store}.",
     "inn.bubble.you_take_of_s_takings": "You take {sum} of {store}'s takings.",
+    "inn.bubble.resting_move_to_get_up": "You are resting. Take a step to get up.",
+    "inn.bubble.you_get_up_before_evening": "You get up before the evening.",
     "inn.bubble.you_rest_until_tomorrow_evening": "You rest until tomorrow evening…",
     "inn.bubble.you_rest_it_is_evening_again": "You rest. It is evening again, {when}.",
     "inn.bubble.your_hits": "Your {spell} hits {who}.",

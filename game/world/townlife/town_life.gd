@@ -681,7 +681,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	var facts: Array = [
 		{"k": TownCatalog.word("fact_keeper"), "v": String(b["keeper"])},
 		{"k": TownCatalog.word("fact_hours"), "v": hours_w},
-		{"k": TownCatalog.word("fact_friend"), "v": TownModel.friend_words(int(st.get("friend", 0)))},
+		{"k": TownCatalog.word("fact_friend"), "v": known_as(lv, b, int(st.get("friend", 0)))},
 		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},  # theme-lint: ok (a key into the theme's words)
 	]
 	var blessing := TownBlessing.line_now(lv)
@@ -1222,6 +1222,19 @@ static func _buff_arg(v: Dictionary) -> Dictionary:
 		return {"cooked_buff": {"id": String(bd.get("id", "")), "label": String(bd.get("label", "")), "stamina_bonus": float(bd.get("stamina", 0.05)),
 			"warmth_bonus": float(bd.get("warmth", 0.05)), "remaining_hours": float(bd.get("hours", 4.0)), "slot": TableRules.MEAL}}
 	return {}
+
+
+## How the house thinks of him, in words. One the keeper has met (TownMemory: a round stood, a talk) is no stranger to
+## him, though he is no regular yet either.
+func known_as(lv: Node, b: Dictionary, friend: int) -> String:
+	var word := TownModel.friend_words(friend)
+	var by_name := TownCatalog.word("friend_by_name")
+	var s: Object = lv.get(&"session") if lv != null else null
+	if by_name == "" or word != TownModel.friend_words(0) or s == null:
+		return word
+	var mem := TownMemory.of(s)
+	var met := mem != null and (mem.town(_slot(lv), int(String(b["sid"]).trim_prefix("s"))).get(String(b["keeper"]), {}) as Dictionary).has("met")
+	return by_name if met else word
 
 
 func _friend(st: Dictionary, n: int) -> void:

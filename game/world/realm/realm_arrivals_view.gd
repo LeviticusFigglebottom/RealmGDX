@@ -19,6 +19,7 @@ extends Node3D
 const NODE_NAME := "RealmArrivals"
 const WALK_SPEED := 1.4
 const REFRESH_S := 0.5
+const HOME_REACH_M := 260.0      # so far from the square he is in the home valley: he can hear of the collector and come
 const TALK_REACH_M := 3.2
 const DRAW_M := 180.0
 const KEEPER_SEES_M := 6.5       # the warden's post to a player who comes up to the bridge
@@ -178,7 +179,7 @@ func tick(dt: float) -> void:
 		var in_home := true
 		if p_here is Vector3:
 			var pv := p_here as Vector3
-			in_home = Vector2(pv.x, pv.z).length() <= 260.0 and (_town_now() == 0 or home_sid == 0 or _town_now() == home_sid)
+			in_home = Vector2(pv.x, pv.z).length() <= HOME_REACH_M and (_town_now() == 0 or home_sid == 0 or _town_now() == home_sid)
 		rc.set_slot_in_valley(local_slot(), in_home)
 		_sync(rc)
 	var pp: Variant = _player_pos()

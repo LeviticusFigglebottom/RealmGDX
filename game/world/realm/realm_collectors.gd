@@ -150,6 +150,7 @@ func reset() -> void:
 	market_bump = {}
 	log.clear()
 	slots.clear()
+	slot_present.clear()
 	last_tick = -1
 
 
@@ -401,6 +402,7 @@ func _close_visit(now: int) -> void:
 		# QA AUDIT_11 row 7: do not levy absent arrears on a player who was away from the valley for the whole visit.
 		if slot_present.has(slot) and not bool(slot_present[slot]) and not bool(seen.get(slot, false)):
 			due["outcome"] = "away"
+			st["arrears"] = int(due.get("arrears", 0))      # what he owed from before is still owed: `assess` had moved it into the due
 			continue
 		var left := int(due.get("amount", 0))
 		due["outcome"] = "absent"

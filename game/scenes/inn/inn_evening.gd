@@ -3521,10 +3521,28 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 
+## Playtest 3, A9: a rest ("Rest until evening" in the pause menu, or N beside the keys of the pages) held the keys until
+## the next evening with one line of text to say so, and stood still under every page he opened to find out why. Now any
+## key a player tries ends it: walking, E, jump, Esc, N.
+const REST_ENDS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact", &"pause", &"rest_wait"]
+
+func _rest_broken_by(event: InputEvent) -> bool:
+	if bubble == null or not bool(bubble.resting) or event.is_echo() or (menu != null and menu.visible) or _is_world_hud_modal_open():
+		return false
+	for a: StringName in REST_ENDS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			bubble.break_rest()
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if _quick_key_over_a_page(event):
+		return
+	if _rest_broken_by(event):
+		get_viewport().set_input_as_handled()
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \

@@ -394,6 +394,11 @@ func _new_boat(slot: int, boat_name: String) -> int:
 	return bid
 
 
+func _now_tick() -> int:
+	var s := _session()
+	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null and s.chronicle.has_method(&"get_tick") else 0
+
+
 func _today_day() -> int:
 	var s := _session()
 	if s != null and s.chronicle != null and s.chronicle.has_method(&"get_tick"):
@@ -411,6 +416,8 @@ func wade_rescued_today(slot: int) -> bool:
 	if not (rec is Dictionary):
 		return false
 	var d: Dictionary = (rec as Dictionary).get(str(slot), {})
+	if d.has("tick"):                  # a day and a night from the rescue: he may be pulled out at eleven and wake after midnight
+		return _now_tick() - int(d["tick"]) <= 1440 and _now_tick() >= int(d["tick"])
 	return not d.is_empty() and int(d.get("day", -1)) == _today_day()
 
 
@@ -921,7 +928,7 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		var sess := w._session()
 		if sess != null:
 			var rec: Dictionary = sess.journey.get("wade_rescue", {}) if sess.journey.get("wade_rescue", {}) is Dictionary else {}
-			rec[str(slot)] = {"day": w._today_day(), "thanked": false, "heard": false}
+			rec[str(slot)] = {"day": w._today_day(), "tick": w._now_tick(), "thanked": false, "heard": false}
 			sess.journey["wade_rescue"] = rec
 	else:
 		out["text"] = prompt("rescue_far")

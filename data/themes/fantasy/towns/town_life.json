@@ -102,6 +102,7 @@
   "hours_fmt": "{open} to {close}",
   "always_open": "day and night",
   "friend_words": ["a thief", "with distrust", "as a stranger", "as a regular", "as a friend", "as family"],
+  "friend_by_name": "as somebody they know by name",
   "friend_cuts": [-40, -10, 10, 30, 60],
   "buy": "Buy",
   "buy_hint": "See what is for sale.",

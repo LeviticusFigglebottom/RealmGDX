@@ -277,9 +277,13 @@ func _ambient_utter(who: Dictionary, line: String, at: Vector3, urgent := false)
 		if vc.now_s < now:
 			vc.now_s = now
 		var spk: Variant = who.get("id", who.get("key", ""))
-		if not vc.request_ambient(spk, _active_mouth_count(), urgent):
+		if not vc.may_speak(spk, _active_mouth_count(), urgent):
 			refused["full"] += 1
 			return false
+		if not utter(who, line, at, urgent):          # too far, not loaded yet: the turn is still free
+			return false
+		vc.spoke(spk)
+		return true
 	return utter(who, line, at, urgent)
 
 

@@ -86,7 +86,7 @@ static func _draw(seed: int, ent: int, key: int, day: int) -> float:
 
 # ------------------------------------------------------------------ the day (pure)
 
-## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the market day nearest
+## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the first market day on or after
 ## its feast (the culture's first holiday there with one of `calendar.activities`), or nearest the season's middle where it has none.
 static func _fairs_of_year_ro(seed: int, town: Dictionary, cid: String, day: int) -> Array:
 	var rh := TownRhythm.doc()

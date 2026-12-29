@@ -115,6 +115,17 @@ static func sitters(tw: SettlementCrowd.Town, bid := "") -> Array:
 	return out if not out.is_empty() or host.is_empty() else [host]
 
 
+## The names of those who had a drink of him: all who sit there and the keeper, each once.
+static func stood_a_drink(who: Array, keeper: String) -> Array[String]:
+	var out: Array[String] = []
+	for w: Dictionary in who:
+		if not out.has(String(w["name"])):
+			out.append(String(w["name"]))
+	if keeper != "" and not out.has(keeper):
+		out.append(keeper)
+	return out
+
+
 static func _first(name: String) -> String:
 	return name.get_slice(" ", 0)
 
@@ -562,15 +573,14 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t.pay(lv, -cost)
 				TownLifeLog.of(lv.get(&"session")).add_fame(TownLife._slot(lv), String(biz["sid"]), 2)
 				var st := t.state_of(lv, biz)
-				# QA AUDIT_11 row 3: standing a round crosses the "as a regular" mark (10) and leaves them knowing your name tomorrow.
-				t._friend(st, 10)
+				t._friend(st, 2)
 				TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(biz["bid"]), st)
 				var sess_d: Object = lv.get(&"session")
 				var sid_num := int(String(biz["sid"]).trim_prefix("s"))
+				# QA audit 11 row 3: who drank with him knows him tomorrow, and so does the keeper; nobody who was not there.
 				if sess_d != null and sid_num > 0:
-					for s_d: Dictionary in who:
-						TownMemory.note(sess_d, TownLife._slot(lv), sid_num, String(s_d["name"]), "met")
-					TownMemory.note(sess_d, TownLife._slot(lv), sid_num, TownMemory.ALL, "met")
+					for name: String in stood_a_drink(who, String(biz["keeper"])):
+						TownMemory.note(sess_d, TownLife._slot(lv), sid_num, name, "met")
 				t._needs(lv, TownLife._slot(lv), {"kind": "drink", "amount": 25.0})
 				out["text"] = TavernEvening.word("drinks_said", {"keeper": _first(String(biz["keeper"])), "n": who.size() + 1})
 			_page(t, lv, biz, String(out["text"]))

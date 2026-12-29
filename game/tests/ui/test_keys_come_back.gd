@@ -206,6 +206,39 @@ func _ways() -> void:
 		await _key(PAGES[a])
 		await _pad(JOY_BUTTON_B)
 		await _check("KB3", "%s and the pad's B" % a)
+		await _key(PAGES[a])
+		var x := _cross()
+		if _open() and x != null:
+			await _click(x.get_global_rect().get_center())
+			await _check("KB3", "%s and a click on %s" % [a, x.name])
+		else:
+			await _shut()
+
+
+## The button that shuts the page before him, by its name or its sign.
+func _cross() -> BaseButton:
+	for n: Node in root.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		var sign_ := String((b as Button).text).strip_edges() if b is Button else ""
+		if b.is_visible_in_tree() and not b.disabled and (String(b.name).containsn("close") or sign_ in ["×", "✕", "X", "x"]):
+			return b
+	return null
+
+
+func _click(at: Vector2) -> void:
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	root.push_input(mv, true)
+	for down: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = down
+		ev.position = at
+		ev.global_position = at
+		root.push_input(ev, true)
+		await _frames(2)
+	await _frames(4)
 
 
 func _over() -> void:
