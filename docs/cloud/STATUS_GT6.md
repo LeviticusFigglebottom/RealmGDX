@@ -2,6 +2,11 @@
 
 Heartbeat: 2026-12-29 20:17 UTC (running: 1229_192435_people_gt6 test_life_bond, 1229_192435_people_gt6 test_life_bond; 31 suites waiting)
 
+**29 December, new session (goes before everything below).**
+- **The audit of the ten commits (fed5ee5c against 86ae5988):** gem-d and gem-h whole, 21 suites: **no row red on fed5ee5c that is not red on 86ae5988 as well.** The one red, test_town_life_journey, is the test's (`f1d0b415` mends it, one line, in neither tree); green with it.
+- Old reds seen again, the same on 86ae5988 and fed5ee5c, not to be chased in a lane's branch: test_rig stairs (y 0.509), test_vault_crypt_walk VK3, test_combat_sys (telegraphs of outlaw_caster), test_ws8b_valley_barrow L3, test_sk_finesse FIN4, test_inn_town IT2, test_overhaul_p6b_live_combat P6B-03, test_orientation_live OQ11.
+- Trap: test_town_every_house takes 1545 s here; a clock of 1500 s cuts it.
+
 **25 December, evening session, all on cloud-z-final 86ae59887d (this goes before the handoff below):** the twenty of number 2, OLD 9a202aef1b: journeys 0 to 9 differ in nothing (4,605 things, `RES_1225_final_twenty_gt6`), 10 to 19 are GT4's. Part d: 7 suites run here, all green (`RES_1225_205119_final-d-gt6_gt6`): town_nav, town_model, town_sights, hamlet_hours, hamlet_day_e2e, hamlet_board, n_evening_e2e. town_kinds1 to 3 green at GT10 (on d2183722), hamlet_play green at GT9; **test_town_life_journey as it stands is still to come at GT9** (green there with f1d0b415's one test line laid over). No red row in part d so far. No code changed, no branch of its own.
 
 ## HANDOFF 25 Dec, 20:40 UTC (newest; read this one, all below is older)
