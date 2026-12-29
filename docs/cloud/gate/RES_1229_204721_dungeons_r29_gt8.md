@@ -1,7 +1,5 @@
-# Result 1229_204721_dungeons_r29_gt8 (31 answered, 2 to come, 29 December 22:41 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (final, 29 December 22:46 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: build_part4, byhand_PH6_seed9. Waiting: nothing.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -23,6 +21,7 @@ Build parts 5, 6 and 7 are not run: 1229_214629 brings a newer commit, which GT6
 | build_part1 | PASS | 0 | 413 | 0 | 0 |
 | build_part2 | PASS | 0 | 347 | 0 | 0 |
 | build_part3 | PASS | 0 | 368 | 0 | 0 |
+| build_part4 | **FAIL** | 127 | 369 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 66 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 172 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 70 | 0 | 0 |
@@ -38,6 +37,7 @@ Build parts 5, 6 and 7 are not run: 1229_214629 brings a newer commit, which GT6
 | byhand_PH6_seed6 | PASS | 0 | 741 | 0 | 0 |
 | byhand_PH6_seed7 | PASS | 0 | 920 | 0 | 0 |
 | byhand_PH6_seed8 | PASS | 0 | 700 | 0 | 0 |
+| byhand_PH6_seed9 | **FAIL** | 127 | 916 | 0 | 0 |
 | byhand_PH6_tower_downward | PASS | 0 | 118 | 0 | 0 |
 | byhand_PH6_widows_light | PASS | 0 | 102 | 0 | 0 |
 | byhand_all_but_PH6 | **FAIL** | 1 | 633 | 0 | 0 |
@@ -94,6 +94,18 @@ SUMMARY: 16/16 PASS, 0 FAIL
 **build_part3** (rc=0, 368 s)
 ```
 SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**build_part4** (rc=127, 369 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
+(tail)
+  [PASS] [D:warren] same plan same voxel_hash, next seed differs -- e0de09945f32 / 8bb56ca2f260
+  [PASS] [X:warren] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 16261 ms (207524 cells) vs fast 2007 ms (207512 stands)
+levels built and walked: 40
+time 330.8 s
+SUMMARY: 16/16 PASS, 0 FAIL
+/home/user/gt8/g.sh: line 9: he/realmgdx-cloud/godot/godot: No such file or directory
 ```
 
 **byhand_PH6_borrowed_supper** (rc=0, 66 s)
@@ -169,6 +181,18 @@ SUMMARY: 13/13 PASS, 0 FAIL
 **byhand_PH6_seed8** (rc=0, 700 s)
 ```
 SUMMARY: 13/13 PASS, 0 FAIL
+```
+
+**byhand_PH6_seed9** (rc=127, 916 s)
+```
+SUMMARY: 13/13 PASS, 0 FAIL
+(tail)
+  [PASS] PH6 s9_site_9 fey_hollow: 2 puzzles, 7 rooms, 3 min -- []  (18519 ms)
+  [PASS] PH6 s9_site_10 cult_shrine: 2 puzzles, 10 rooms, 4 min -- []  (27952 ms)
+  [PASS] PH6 s9_site_11 crypt: 2 puzzles, 14 rooms, 5 min -- []  (39640 ms)
+  [PASS] PH6 s9_site_12 barrow: 2 puzzles, 10 rooms, 4 min -- []  (40030 ms)
+SUMMARY: 13/13 PASS, 0 FAIL
+/home/user/gt8/g.sh: line 9: he/realmgdx-cloud/godot/godot: No such file or directory
 ```
 
 **byhand_PH6_tower_downward** (rc=0, 118 s)
