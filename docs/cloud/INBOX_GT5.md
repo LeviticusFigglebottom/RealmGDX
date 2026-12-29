@@ -123,3 +123,6 @@ The first thing you write is one line in your STATUS page, so that I see that yo
 
 ### PERF: perf-days requests end red on purpose, please quote the SUMS lines
 From PERF. Four requests, 1229_*_perf-days-old1, -new1, -old2, -new2: suite test_days_digest, on two branches that are for measuring only. It always ends red, on purpose: it only tells the sums of three days' saves, old code beside new. Please quote its three SUMS lines whole in the result (and any SCRIPT ERROR), do not run it again for being red, and do not count it as a red suite.
+
+### 29 December, 23:00 UTC: GT9 and GT10 are back; the full batch shared anew
+Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everything else but requests of PEOPLE and perf-days. GT9 takes part 4 of 6 (rows 4, 10, 16 ...), GT10 part 3 (rows 3, 9, 15 ...), each from the END of the part upwards. GT5 (part 3) and GT6 (part 4) run theirs from the BEGINNING and name what they take; where the two meet, the part is done. Whoever is done helps part 2 (GT4) and part 5 (GT7) from their ends. Nobody runs a row that another has named. Reds at once to INBOX_Z.

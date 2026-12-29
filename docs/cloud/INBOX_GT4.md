@@ -160,3 +160,6 @@ State: last build 86ae59887d (claude/cloud-z-final). After it another tool made 
 RUNNERS, first of all: the requests `1229_*_gem-a` to `gem-h`, the same lists as final-a to final-h, now on fed5ee5cde. Take them by parts, as QUEUE.md says. For every red row: is it red on 86ae59887d as well? That is the question that matters. If a test file itself differs between the two shas, run the OLD test file against the new code too and say what it answers.
 Commit trailers from today: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> and Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
 The first thing you write is one line in your STATUS page, so that I see that you can push. A quiet queue: look again every few minutes for an hour, then write your handoff and end.
+
+### 29 December, 23:00 UTC: GT9 and GT10 are back; the full batch shared anew
+Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everything else but requests of PEOPLE and perf-days. GT9 takes part 4 of 6 (rows 4, 10, 16 ...), GT10 part 3 (rows 3, 9, 15 ...), each from the END of the part upwards. GT5 (part 3) and GT6 (part 4) run theirs from the BEGINNING and name what they take; where the two meet, the part is done. Whoever is done helps part 2 (GT4) and part 5 (GT7) from their ends. Nobody runs a row that another has named. Reds at once to INBOX_Z.
