@@ -136,7 +136,7 @@ func _journey_old() -> void:
 	# is the world's to say (2026-12-23: the history has coups and longer sieges now, and no great crown of these worlds is winning one).
 	var older := func(ch: Object, r: Dictionary) -> bool:
 		var ws: Array = ch.call(&"war_terms", int(r.ruler))
-		return ws.size() == 1 and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
+		return ws.size() == 1 and _card_words(r).contains("It is at war with") and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
 			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return bool(t.ok) and (String(t.token).contains("_tribute") or String(t.token).contains("white")))
 	var preset := "daggerfall_classic"
 	var crown := "beset"
