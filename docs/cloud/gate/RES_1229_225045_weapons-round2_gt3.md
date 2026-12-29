@@ -1,4 +1,4 @@
-# Result 1229_225045_weapons-round2_gt3 (part, 2 to come, 23:56 UTC, by GT3)
+# Result 1229_225045_weapons-round2_gt3 (part, 2 to come, 23:57 UTC, by GT3)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_fix_defeat.on_6cde8006, test_fix_defeat.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -21,6 +21,8 @@ FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 1.2 m off: 0 of 
 - **test_fix_defeat does not load, and so test_every_script_loads is red:** `Parse Error: Identifier "ScreenWords" not declared`, tests/life/test_fix_defeat.gd lines 359 and 364, new in 13c50cfae0. ScreenWords is no global class; each script loads it for itself. test_life_captive, test_life_dungeon_defeat and test_life_permadeath extend this file and do not load either. Cure, one line in test_fix_defeat.gd: `const ScreenWords := preload("res://ui/kit/screen_words.gd")`. I run a copy of the test with this line, so that you have its verdict too: row test_fix_defeat.with_the_line.
 
 - **Given over to GT10**, who has the whole list: test_town_dead, test_defeat_frame.
+
+- **test_fix_defeat with the missing line** (13c50cfa): 15 green, 1 red, 1 skipped. Green are all the new ones: DF6b his own blow ends the grace, DF6c he reads that he is let be and when it is over. **Red: DW1**, standing still at the wolves' den the pack does not down him, so DW2 to DW5 are not asked. Whether that is old: the test runs next on 86ae59887 and on 6cde80064.
 
 1 pass, 4 not; SCRIPT ERROR lines 5; leaks at exit: none
 
