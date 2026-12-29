@@ -2831,6 +2831,7 @@ func _lock_on_candidates(_p_slot: int = 0) -> Array:
 			"valid": true,
 			"hostile": hostile,
 			"aggro": hostile,
+			"bystander": not hostile,
 			"hp": n.vitals.hp if n.vitals != null else 100.0,
 			"max_hp": n.vitals.max_hp if n.vitals != null else 100.0,
 		})

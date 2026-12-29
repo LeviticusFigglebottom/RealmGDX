@@ -2155,6 +2155,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 					"height": 1.2 if ag.seat_id != "" else 1.7,
 					"radius": RigActor.RADIUS,
 					"valid": true,
+					"bystander": true,
 					"hostile": false,
 					"aggro": false,
 				})
@@ -2177,6 +2178,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 						"height": 1.7,
 						"radius": RigActor.RADIUS,
 						"valid": true,
+						"bystander": true,
 						"hostile": false,
 						"aggro": false,
 					})
@@ -5522,6 +5524,8 @@ func action_press_cast() -> void:
 	if _valley_spells().will_short(local_slot):
 		action_cast_spell()                    # refused, and said so
 		return
+	if not player_actor.may_swing():
+		return                                 # out of breath: the shake says so, as with any weapon
 	if player_actor.fsm.begin_attack(&"thrust", false, false):
 		_cast_press_id = player_actor.fsm.swing_id
 
