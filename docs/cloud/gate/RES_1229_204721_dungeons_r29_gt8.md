@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (17 answered, 19 to come, 29 December 21:38 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (18 answered, 18 to come, 29 December 21:38 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: build_part1, build_part3. Waiting: build_part2, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
+**Taken by GT8.** Running: build_part2, build_part3. Waiting: build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -18,6 +18,7 @@ test_db_boss_duels is green (1210 s). test_site_puzzles_by_hand, all but PH6: 25
 | BASE86AE_test_db_barrow_e2e | **FAIL** | 1 | 206 | 0 | 1 |
 | PROBE_test_db_barrow_e2e | PASS | 0 | 183 | 0 | 0 |
 | REGION0_test_db_barrow_e2e | **FAIL** | 1 | 240 | 0 | 0 |
+| build_part1 | PASS | 0 | 413 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 66 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 172 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 70 | 0 | 0 |
@@ -63,6 +64,11 @@ region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrin
   [PASS] BE6 Continue: the hall is without him and his ring is gone from it -- []
   [PASS] BE6 Continue: the hero has what he took, once -- ["Steel Arming Sword (Slew Eadwulf Under-Lord at the Hollowbone Barrow, yr 5)", "heater shield", "iron dagger", "Padded gambeson", "Mail collar and sleeves", "Wool hose", "leather boots", "leather glo
 SUMMARY: 10/11 PASS, 1 FAIL
+```
+
+**build_part1** (rc=0, 413 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
 ```
 
 **byhand_PH6_borrowed_supper** (rc=0, 66 s)
