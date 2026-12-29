@@ -357,6 +357,8 @@ static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: S
 				g.cx.dry_y = design.water_at(wp.x, wp.y) + 0.45
 				break
 			wp += ((lie["water_at"] as Vector2) - g.c).normalized()
+	if not out.has("open"):
+		out["open"] = Vector2.ZERO
 	if bool(q.get("core", false)) and count > 14 and not out.has("row"):
 		var side := side_lane(g, out, s, ent)
 		if side.size() > 2:
@@ -370,8 +372,6 @@ static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: S
 	out["water_m"] = float(lie["water"])
 	out["by_water"] = float(lie["water"]) < 45.0            # who lives by a stream digs no well
 	out["beside"] = (r["quarters"]["beside"] as Dictionary).get(q["kind"], [])
-	if not out.has("open"):
-		out["open"] = Vector2.ZERO
 	return out
 
 

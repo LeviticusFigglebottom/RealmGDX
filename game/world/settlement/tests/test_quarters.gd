@@ -79,6 +79,10 @@ func _run() -> void:
 			var again: RegionDesign = _design(int(sv), bel) if not journeys else JourneyCountry.lay(int(sv), preset)
 			_ok(var_to_str(again.settlement_recs) == var_to_str(d.settlement_recs), "seed %s planned twice is the same" % sv)
 	_ok(farms == 0 or fields >= farms, "%d farms have %d fields" % [farms, fields])
+	var qt: Dictionary = SettlementPlanner.quartered_rules()["quarters"]
+	for kind: String in qt["kinds"]:
+		if (qt["kinds"][kind]["sizes"] as Array).has("hamlet"):  # theme-lint: ok (a size id)
+			_ok((qt["names"] as Dictionary).has(kind) and (qt["reasons"] as Dictionary).has(kind), "a hamlet that is a %s has a name of its own beside its village and a ground" % kind)
 	print("QUARTERS: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 

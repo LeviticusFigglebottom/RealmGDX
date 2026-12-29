@@ -83,7 +83,8 @@
   "posting_yard": [
    "through",
    "fields"
-  ]
+  ], "pens": ["goose", "fields"], "hide_yard": ["goose", "clearing"], "burners": ["clearing"],
+  "orchard_yard": ["fields", "goose"], "salt_pans": ["goose", "clearing"], "pilgrims_close": ["goose", "round"], "post": ["street", "through"]
  },
  "lays": {
   "street": {"when": {"ways": [1, 9]}, "open": "", "long": 1.35, "wide": 0.6, "back": [0.7, 2.6], "gap": [0.5, 2.2]},
@@ -293,7 +294,8 @@
   "pit_head": ["%s Pit", "%s Delf"],
   "forge_yard": ["%s Forge", "%s Smithy"],
   "fold": ["%s Fold", "%s Sheepcote"],
-  "posting_yard": ["%s Cross", "%s Stage"]
+  "posting_yard": ["%s Cross", "%s Stage"], "burners": ["%s Hearths", "%s Coalwood"], "orchard_yard": ["%s Orchard", "%s Garth"], "salt_pans": ["%s Pans", "%s Saltings"],
+  "pilgrims_close": ["%s Shrine", "%s Hallow"], "post": ["%s Ward", "%s Watch"], "pens": ["%s Pens", "%s Drove"], "hide_yard": ["%s Tanyard", "%s Hides"]
  },
  "acres": {
   "farmyard": 3,
