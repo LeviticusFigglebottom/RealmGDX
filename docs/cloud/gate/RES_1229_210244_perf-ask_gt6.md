@@ -1,6 +1,6 @@
-# Result 1229_210244_perf-ask_gt6 (part, 6 to come, by GT6)
+# Result 1229_210244_perf-ask_gt6 (part, 5 to come, by GT6)
 - branch: claude/prod-perf-r29 @ 4e7fda67; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_every_script_loads, test_key_as_told, test_key_as_told_country, test_valley_interact_pick, test_interact_pick, test_z_e_rule, test_pad_pages, test_n_cards_e2e, 21:03 UTC. **What is not named here is free.**
 
@@ -8,4 +8,5 @@ taken by GT6: suites test_every_script_loads, test_key_as_told, test_key_as_told
 |---|---|---|---|---|---|
 | test_every_script_loads | 4e7fda67 | pass | 134 | 3.4 | 0 |
 | test_valley_interact_pick | 4e7fda67 | pass | 135 | 4.5 | 0 |
+| test_interact_pick | 4e7fda67 | pass | 2 | 0.0 | 0 |
 
