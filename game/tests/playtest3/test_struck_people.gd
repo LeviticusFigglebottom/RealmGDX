@@ -431,18 +431,24 @@ func _the_watch() -> void:
 		await _physics(6)
 	await _physics(3)
 	ok("SP8", law.is_card_open() and not v.player_ctrl.input_enabled, "and has his word with him: the page of his arrest", [law.is_card_open(), KeysOwner.of(v.player_ctrl).names()])
-	var charge := ValleyLaw.of(v.session)            # the whole matter is settled: the parts before this one have warrants of their own out
-	charge.answer_charges(0, charge.open_charges(0))
-	var st: Object = v.session.deeds.store
-	for whose: int in (st.goals as Dictionary).keys():
-		if int(st.goals[whose].get("target", 0)) == v.session.deeds.person_of(0):
-			st.goals.erase(whose)
+	# He settles it as a player does: he pays on the page. It goes, the keys are his, and with the guard still beside him no second page comes.
+	v.session.surfaces.credit_coin(0, 5000)
+	v.session.deeds.reconcile_purse(0)
+	law.close_card()
+	law.open_arrest()
+	await _physics(3)
+	var sheet := ValleyLaw.of(v.session).open_charges(0).size()
+	ok("SP8", LJ.press_card(v, "arrest:pay"), "the page takes his coin", LJ.card_ids(v))
+	await _physics(4)
+	ok("SP8", not law.is_card_open() and v.player_ctrl.input_enabled, "paid, the page goes and he has his keys", [sheet, KeysOwner.of(v.player_ctrl).names()])
+	var again: Array = []
 	for _i in 30:
-		if not law.is_card_open():
-			break
+		_place(g, hero.global_position + Vector3(1.8, 0.0, 0.0))
 		await _physics(6)
-	await _physics(6)
-	ok("SP8", not law.is_card_open() and v.player_ctrl.input_enabled, "with the matter settled the page goes and he has his keys", KeysOwner.of(v.player_ctrl).names())
+		if law.is_card_open():
+			again = [LJ.card_ids(v), v.session.deeds.arrest_goal(0), ValleyLaw.of(v.session).open_charges(0)]
+			break
+	ok("SP8", again.is_empty() and v.player_ctrl.input_enabled, "and in three seconds beside the guard no second page comes", again)
 
 
 func _beg() -> void:
