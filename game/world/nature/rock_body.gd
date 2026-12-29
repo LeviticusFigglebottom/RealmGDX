@@ -24,6 +24,7 @@ const LAYER_VARY := 0.80               # ... and how far its top wanders, in met
 const THIN_M := 0.30                   # a thinner one goes with the bed above
 const DIP := Vector2(0.085, -0.05)     # the beds lean: rise a metre along x and z
 const PATCH_M := 13.0                  # beds run on for so far, then a fault shifts them
+const LEAN := 0.09                     # a block's sides lean back: what stands plumb the ground's shader draws as a wall of voxels
 const ROOT_M := 0.45                   # so deep in the hill is a block's back
 const FACE_TILE_M := 16.0              # what is walked on comes in squares of this size
 const FOOT_M := 3.2                    # fallen stones lie so far from the foot
@@ -303,7 +304,7 @@ static func _bed_block(buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: fl
 	for i in N:
 		var front := i < 4
 		var c := _h(kx + i * 13, kz, seed_v + 75)
-		var p0 := m + al * u[i] * half + out * v[i]
+		var p0 := m + al * u[i] * (half + LEAN * high) + out * (v[i] + (LEAN * high if front else 0.0))
 		var p1 := m + al * u[i] * half * (1.0 - 0.02 * c) + out * v[i]
 		var p2 := m + al * u[i] * half * (1.0 - 0.05 * c) + out * (v[i] - (minf(lerpf(0.03, 0.14, c), reach * 0.5) if front else 0.0))
 		pts[i] = Vector3(p0.x, p0.dot(DIP) + y0 - 0.12, p0.y)
