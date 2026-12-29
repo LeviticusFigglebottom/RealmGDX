@@ -18,6 +18,9 @@ static func voxel_m(m: Dictionary) -> float:
 	return float(m.get("voxel_m", S))
 
 static var _meshes: Dictionary = {}
+static var _lock := Mutex.new()          # round _meshes alone, never round the making of one: nobody waits for another's
+static var _warm := -1                  # the worker that makes them ahead
+static var _stop := false
 
 
 static func doc() -> Dictionary:
@@ -65,17 +68,49 @@ static func size_m(model_name: String) -> Vector3:
 
 
 static func clear_cache() -> void:
+	_stop = true
+	if _warm >= 0:
+		while not WorkerThreadPool.is_task_completed(_warm):
+			RenderingServer.force_sync()       # the model it has in hand may be waiting for the renderer, which is this thread's
+			OS.delay_usec(200)
+		WorkerThreadPool.wait_for_task_completion(_warm)
+	_warm = -1
+	_stop = false
+	_lock.lock()
 	_meshes.clear()
+	_lock.unlock()
+
+
+## Makes every model on one worker, behind all other work, once: a mine's mouth, a stable, a banner was made whole in the frame it was
+## first seen (16 to 50 ms). Whoever needs one before its turn makes it himself, as ever; it is the same one either way.
+static func warm() -> void:
+	if _warm >= 0:
+		return
+	_warm = WorkerThreadPool.add_task(func() -> void:
+		for n: String in names():
+			if _stop:
+				return
+			mesh(n), false, "models made ahead")
+
+
+static func is_warm() -> bool:
+	return _warm >= 0 and WorkerThreadPool.is_task_completed(_warm)
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func is_made(model_name: String) -> bool:
-	return _meshes.has(model_name)
+	_lock.lock()
+	var had := _meshes.has(model_name)
+	_lock.unlock()
+	return had
 
 
 static func mesh(model_name: String) -> ArrayMesh:
-	if _meshes.has(model_name):
-		return _meshes[model_name] as ArrayMesh
+	_lock.lock()
+	var known: Variant = _meshes.get(model_name, false)       # (null: it has no mesh)
+	_lock.unlock()
+	if not known is bool:
+		return known as ArrayMesh
 	var m := model(model_name)
 	if m.is_empty():
 		return null
@@ -93,7 +128,12 @@ static func mesh(model_name: String) -> ArrayMesh:
 	var full: ArrayMesh = VoxelGear._volume_mesh(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
 			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
 	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if is_instance_valid(full) else null
-	_meshes[model_name] = out
+	_lock.lock()
+	if _meshes.has(model_name):
+		out = _meshes[model_name]              # another thread was quicker: one mesh for everybody
+	else:
+		_meshes[model_name] = out
+	_lock.unlock()
 	return out
 
 
