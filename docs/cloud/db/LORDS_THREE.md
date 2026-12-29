@@ -1,7 +1,7 @@
 # Three lords as events: designs (DB, 29 December 2026)
 
-**Approved by the lead on 29 December. Built since: the pieces of a hall, the troll, the dragon (rules, data and words; no poses, nobody has seen them; no place in the world has such
-a hall yet). The queen waits for the trial of rising water.** What was built otherwise than written here stands at the end.
+**Approved by the lead on 29 December. Built since: the pieces of a hall, the troll, the dragon, the queen (rules, data and words; no poses, nobody has seen them; no place in the world has such
+a hall yet), and the queen on the trial of rising water, which cost nothing.** What was built otherwise than written here stands at the end.
 
 For the lead to judge before the other lords follow. Asked for: an arrival, a room made for the fight, a change of the room between the
 phases, an end with weight; timing and reading before heart and blow. What exists is said as such; what is new is marked **new**.
@@ -120,8 +120,8 @@ the arrival, each change and the end.
 ---
 ## As built (29 December)
 `game/world/dungeons/db/`: `lord_pieces.gd` (pieces with a state; `square` and `bow` lay them out, `violations` names a bad one), `lord_event.gd` (the troll, and what all have in common), `lord_roost.gd` (the
-dragon). Data: a `hall` in the lord's row of `bosses.json`, words under `hall` in `boss_text.json`. They hold only where the plan's `mission.boss.lord.pieces` has the kind the hall `needs`; everywhere else the lord fights as he did.
-Tests: `test_db_lord_event` 20 rows, `test_db_lord_roost` 11.
+dragon), `lord_sluice.gd` and `lord_tide.gd` (the queen and her water). Data: a `hall` in the lord's row of `bosses.json`, words under `hall` in `boss_text.json`. They hold only where the plan's `mission.boss.lord.pieces` has the kind the hall `needs`; everywhere else the lord fights as he did.
+Tests: `test_db_lord_event` 20 rows, `test_db_lord_roost` 11, `test_db_lord_sluice` 9, `test_db_lord_tide` 5.
 
 **Fought by bots** (`run_db_lords.gd --hall=1 --only=pillar_troll,roost_dragon --styles=hall_reader,plain_reader,stranger`). The reader has never heard of him, reads four signs of five; the hall reader knows besides what the pieces are for; the stranger only swings.
 | | tier | hall reader | plain reader | stranger |
@@ -134,6 +134,10 @@ Tests: `test_db_lord_event` 20 rows, `test_db_lord_roost` 11.
 takes breath; before I change a number I would like one person to play him. **Whoever only swings does not win at his own tier**; that he can when he is better dressed has not been tried.
 Tier 1 has not been fought (no hall that wide falls at tier 1).
 
+**Rising water, the trial:** no mesh is built again. `LordTide` stands before the level's own water field and answers the one question the game asks of water; a sheet goes up with it. 0.002 ms a step, 0.0004 ms a question; a hero is lifted off the floor, swims, and gets onto a quay of a metre by W and Space.
+
+**The queen has been fought by no bot:** they can neither climb a quay nor swim. Her rules are tested stroke by stroke (`test_db_lord_sluice`), how hard she is nobody knows.
+
 **Built otherwise than written:** the troll strikes at a pillar that is kept between them for 1.2 s (two who went round one went round it for ever). His wide swing can be parried. The dragon's bite can be parried, its tail goes all round. The dragon does not
-push him with its wings. The breath, the hot floor and the roof never take the last health, like every harm of a room. Not built: the stones that slow him in snow and rain, the smoke over the villages, the way out over the heap, the dust of his steps on the way there.
+push him with its wings. The queen: quays of a metre instead of a ring and galleries (`LordPieces.quays`); no crew, no crates that float, no wake of the chain; her blind side changes nothing yet; the wheel turns at one press; the ledger on its shelf is what her trophy was before. The breath, the hot floor and the roof never take the last health, like every harm of a room. Not built: the stones that slow him in snow and rain, the smoke over the villages, the way out over the heap, the dust of his steps on the way there.
 **Halls:** a generated boss hall is 13 m across; the troll wants 24 x 18, the dragon 34 x 28 (its largest body is 13 m tall and stands in 13 m today).

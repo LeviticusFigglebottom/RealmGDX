@@ -547,6 +547,7 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 		if float(w.get("false_cone_deg", 0.0)) > 0.0:
 			rec["blow_cone_deg"] = float(w.false_cone_deg)
 			rec["blow_yaw"] = float(rec.yaw)
+	rec["blow_low"] = bool(w.get("low", false))
 	rec["stroke"] = String(w.stroke)
 
 
@@ -1128,8 +1129,8 @@ func prompt(pid: String, player_slot := 0) -> String:
 			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
 		"trophy":
 			return SiteTrophy.words("trophy_prompt", SiteTrophy.state(_session(), site_id, plan, near))
-		"offer":
-			return DbBossBook.line(card, "hall/offer_prompt")
+		"offer", "wheel":
+			return DbBossBook.line(card, "hall/%s_prompt" % pid)
 		"end":
 			var e := DbBossFight.new(card.def).ending(String(p.ending))
 			return DbBossBook.line(card, "endings/%s/prompt" % String(p.ending), {"cost": str(absi(int(e.get("cost_cp", 0))))})
@@ -1180,7 +1181,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			else:
 				out.text = DbBossBook.line(card, "anchor_broken", {"anchor": DbBossBook.line(card, "anchor"), "left": str(fight.anchors_left)})
 			_say(out.text)
-		"offer":
+		"offer", "wheel":
 			points.erase(pid)
 			out.ok = event != null
 			out.text = event.used(pid) if event != null else ""
@@ -1216,7 +1217,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
 func _ended(result: String, forfeit := false) -> void:
 	for id: String in points.keys():
-		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "offer"]:
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "offer", "wheel"]:
 			points.erase(id)
 	if result == "sealed":
 		return

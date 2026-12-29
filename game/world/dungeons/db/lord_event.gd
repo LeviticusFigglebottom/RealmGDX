@@ -36,7 +36,12 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 	var hall: Dictionary = (of_live.card.def as Dictionary).get("event", {})
 	if hall.is_empty():
 		return null
-	var n: LordEvent = LordRoost.new() if String(hall.get("play", "")) == "roost" else LordEvent.new()
+	var n: LordEvent = LordEvent.new()
+	match String(hall.get("play", "")):
+		"roost":
+			n = LordRoost.new()
+		"sluice":
+			n = LordSluice.new()
 	n.live = of_live
 	n.H = hall
 	var saved := read(of_live._save(), of_live.site_id)

@@ -121,7 +121,7 @@ func shape(id: String) -> Dictionary:
 		guard_break = gb, gaze = not named and id == "gaze", read = String(st.get("read", "dodge" if gb else "")),
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
-		windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
+		low = bool(st.get("low", false)), windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
 		tell_min_s = float(st.get("tell_min_s", 0.0))}
 
 

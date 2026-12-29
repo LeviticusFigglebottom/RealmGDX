@@ -227,7 +227,33 @@
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["rumour"]},
-   "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}]
+   "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}],
+   "hall": {
+    "doc": "The sluice hall made for her (docs/cloud/db/LORDS_THREE.md): quays of a metre, a wheel, and a tide that rises by the glass. LordSluice plays it.",
+    "needs": "quay",
+    "play": "sluice",
+    "arrival": {"near": 3.5, "up_s": 1.8, "again_s": 0.8},
+    "strokes": {
+     "chain": {"read": "dodge", "guard_break": true, "low": true, "windup_k": 1.6, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
+     "cutlass": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.2, "damage_k": 0.9, "cone_deg": 60.0, "commit_s": 0.35, "reach_add_m": 0.1},
+     "hook": {"read": "dodge", "guard_break": true, "windup_k": 1.8, "damage_k": 0.8, "cone_deg": 20.0, "commit_s": 0.4, "reach_add_m": 1.0, "big": true}
+    },
+    "phases": [
+     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
+     {"at": 0.65, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
+     {"at": 0.35, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
+    ],
+    "endings": [
+     {"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"},
+     {"id": "take_her_hand", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": true, "result": "gone"}
+    ],
+    "glass_s": 40.0,
+    "rise_mps": 0.14,
+    "falls_mps": 0.5,
+    "wade_k": 0.7,
+    "hook": {"from_m": 3.0, "to_m": 8.0, "every_s": 7.0, "stuck_s": 2.4, "moved_m": 1.0},
+    "quay": {"stays_s": 9.0, "swings_s": 1.1, "every_s": 2.0}
+   }
   },
   {
    "id": "goblin_warchief", "beginner": true, "body": "boss_goblin_warchief", "sim_archetype": "troll_matriarch", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],

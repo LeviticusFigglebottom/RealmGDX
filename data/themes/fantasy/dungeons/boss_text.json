@@ -414,8 +414,22 @@
    },
    "what": "",
    "who": "",
-   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"}},
-   "slain": "{name} goes down in the black water, and the ledger floats away with her."
+   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"},
+    "take_her_hand": {"prompt": "[@interact] Take her hand out of the water", "done": "You take the hand. {name} comes up coughing, and looks at you with the eye she has. \"That will cost me,\" she says, and by the next tide the hall under {place} is empty.", "talk": "They say {name} left {place} in an open boat, at dawn, with nothing. And that somebody could have let her drown.", "deed": "pulled {name} out of the water under {place}"}},
+   "slain": "{name} goes down in the black water, and the ledger floats away with her.",
+   "hall": {
+    "intro": "{name} shuts the ledger, puts it on the highest shelf, and turns the glass over. Then she hauls on the chain.",
+    "greets": "{name} does not get up. \"You're not the watch. That's worse for you, or better. Sit, or don't. The tide turns either way.\"",
+    "phases": ["", "The sand has run through. Black water comes in across the floor, and {name} knows to the finger how high.", "The floor is gone. {name} is on the quay already, her chain in both hands. \"Up here, or under. Choose.\""],
+    "tells": {"chain": "{name} flicks the hook-chain round once, low: it will take your feet.", "cutlass": "{name} reverses the cutlass and steps in close.", "hook": "{name} swings the hook over her head, and looks at the boards you stand on."},
+    "answer": {"chain": "From a step up it goes under your feet.", "cutlass": "She steps in blind on her bad eye side: meet her there.", "hook": "Off the boards! It will stick in the wood, and she will not let go of it."},
+    "cues": [{"sound": "chain_rattle_whirl", "visual": "glass_turned"}, {"sound": "sluice_gate_groan", "visual": "water_sheet_across_floor"}, {"sound": "sluice_gate_groan", "visual": "floor_under_water"}],
+    "sticks": "The hook bites into the wood, and she hangs on to it.",
+    "pulled": "The hook has you, and you go in.",
+    "wheel_prompt": "[@interact] Heave the wheel shut: the water will stand for one turn of the glass",
+    "wheel_done": "The gate groans down. The water stands.",
+    "ebbs": "Somewhere the gate goes up. The water runs out of the hall as if nobody had ever wanted it there."
+   }
   },
   "goblin_warchief": {
    "names": ["Gnashgut", "Skrizz", "Ukka", "Bonegrin", "Snarlrot"],

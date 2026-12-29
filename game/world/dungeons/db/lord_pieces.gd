@@ -9,7 +9,7 @@ extends Node3D
 ## `fall` seconds later, on whoever stands there, friend or foe; the heap stays.
 ## The static half is pure; the node hangs under DbBossLive and is asked with the fight's clock.
 
-const MINE := ["pillar", "stone", "wheel"]
+const MINE := ["pillar", "stone", "wheel", "quay"]
 const S := 0.0625
 const DOWN := "down"
 const HIGH := 112                       # voxels, when neither the piece nor its room says more
@@ -83,6 +83,19 @@ static func bow(room: Dictionary, n := 3, r := 128, half := 16) -> Array:
 	return out
 
 
+## Four quays of a metre round the middle of `room`, `r` voxels from it, and a wheel by the wall beside the first.
+static func quays(room: Dictionary, r := 112) -> Array:
+	var mid: Vector3 = (Vector3(room.lo as Vector3i) + Vector3(room.hi as Vector3i)) * 0.5
+	var out: Array = []
+	for i in 4:
+		var way: Vector2i = [Vector2i(0, -r), Vector2i(r, 0), Vector2i(0, r), Vector2i(-r, 0)][i]
+		var x := int(mid.x) + way.x
+		var z := int(mid.z) + way.y
+		out.append({id = "q%d" % i, kind = "quay", at = [x, z], half = [30, 16] if i % 2 == 0 else [16, 30], high = 16, states = ["stands"], on = {}})
+	out.append({id = "wheel", kind = "wheel", at = [int(mid.x) + 62, int(mid.z) - r], half = [5, 5], high = 20, states = ["runs", "held"], on = {key = "held", glass = "runs"}})
+	return out
+
+
 ## What is wrong with the pieces of `plan` in its boss's room: a piece outside it, two in one another, one in the way of a door, states nobody can reach.
 static func violations(plan: Dictionary) -> Array[String]:
 	var v: Array[String] = []
@@ -96,7 +109,7 @@ static func violations(plan: Dictionary) -> Array[String]:
 		if seen.has(id):
 			v.append("%s:twice" % id)
 		seen[id] = true
-		if (p.get("states", []) as Array).size() < 2 or (p.get("on", {}) as Dictionary).is_empty():
+		if String(p.kind) != "quay" and ((p.get("states", []) as Array).size() < 2 or (p.get("on", {}) as Dictionary).is_empty()):
 			v.append("%s:nothing_happens_to_it" % id)
 		for ev: String in p.get("on", {}):
 			if String(p.on[ev]) != "+" and not (p.states as Array).has(String(p.on[ev])):
