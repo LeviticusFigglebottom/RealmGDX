@@ -410,13 +410,19 @@ static func _walled(a: Vector3i, b: Vector3i, full: Callable) -> bool:
 ## The end from the beginning: from somewhere a hero can stand in the first room, his eye meets the middle of the boss's
 ## room with nothing solid between (iron bars are looked past only where they leave a gap).
 static func view_faults(p: Dictionary, built: Array) -> Array:
-	return [] if sight(p, built[0]) > 0 else ["NO_SIGHT: the boss's room is not seen from the way in"]
+	if sight(p, built[0]) > 0:
+		return []
+	var spine: Array = p.mission.spine            # or from the room after the first, through a window laid out for it
+	for v: Dictionary in ((p.levels as Array)[0] as Dictionary).get("views", []):
+		if spine.size() > 1 and String(v.from) == String(spine[1]) and String(v.to) == String(p.mission.boss.room) and sight(p, built[0], String(v.from)) > 0:
+			return []
+	return ["NO_SIGHT: the boss's room is not seen from the way in"]
 
 
-## How many of the places tried in the first room see the boss's place (his chest, over the dais).
-static func sight(p: Dictionary, b: Dictionary) -> int:
+## How many of the places tried in the first room (or in `rid`) see the boss's place (his chest, over the dais).
+static func sight(p: Dictionary, b: Dictionary, rid := "") -> int:
 	var L: Dictionary = (p.levels as Array)[0]
-	var a: Dictionary = L.rooms[String(L.entry)]
+	var a: Dictionary = L.rooms[rid if rid != "" else String(L.entry)]
 	var o: Vector3i = b.get("origin", Vector3i.ZERO)
 	if not (b.mission_points as Dictionary).has("boss"):
 		return 0

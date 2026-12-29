@@ -74,6 +74,8 @@ static func make(prep: Dictionary, bestiary: DungeonBestiary) -> SiteScenes:
 				rec["asleep"] = true
 		if bool(sc.unaware):
 			rec["unaware"] = true
+		if bool(sc.unaware) or bool(rec.get("asleep", false)):
+			PostHold.first_blow(rec)
 		var pts: Array = [rec.home]
 		for q: Array in sc.walk:
 			pts.append(Vector3(float(q[0]), (rec.cell as Vector3).y, float(q[1])))
@@ -116,7 +118,7 @@ func _lie(rec: Dictionary) -> void:
 
 ## One step of its round, while it knows of nobody and nobody has struck it.
 func _step(rec: Dictionary, r: Dictionary) -> void:
-	if rec.is_empty() or not bool(rec.alive) or bool(rec.awake) or float(rec.reel_t) > 0.0 or not (rec.get("hunt", {}) as Dictionary).is_empty():
+	if rec.is_empty() or not bool(rec.alive) or bool(rec.awake) or rec.has("hark") or float(rec.reel_t) > 0.0 or not (rec.get("hunt", {}) as Dictionary).is_empty():
 		return
 	if float(r.wait) > 0.0:
 		r.wait = float(r.wait) - 1.0 / DungeonBestiary.AI_HZ

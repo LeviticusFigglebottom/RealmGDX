@@ -22,6 +22,9 @@ var _filming := false
 var _was := ""
 var _noticed := {}
 var _names := {}
+var _down := false
+var _falls := 0
+var _drunk := 0
 var _past := false                      # he runs past them to what he wants
 
 
@@ -235,12 +238,21 @@ func _watch() -> void:
 	var best: Variant = _sd.state(SLOT).get("bestiary", null)
 	if not (best is DungeonBestiary) or not is_instance_valid(best):
 		return
+	if a.is_down() and not _down:
+		_falls += 1
+		print("FILM %6.1f s: HE FALLS (%d) in %s" % [_clock, _falls, _name_of(rid)])
+	if _down and not a.is_down():
+		print("FILM %6.1f s: he comes to at %s, in the place: %s, health %d" % [_clock, str(a.global_position), str(_lv.site_dungeon_slot_here() == SLOT), int(a.vitals.hp)])
+		if _lv.site_dungeon_slot_here() != SLOT and _args.has("play"):
+			print("FILM done")
+			OS.kill(OS.get_process_id())
+	_down = a.is_down()
 	for rec: Dictionary in (best as DungeonBestiary).occupants:
 		var key := "%d/%s" % [int(_sd.state(SLOT).level), String(rec.id)]
 		var kind := "dead" if not bool(rec.alive) else ("awake" if bool(rec.awake) else "")
 		if kind != "" and String(_noticed.get(key, "")) != kind:
 			_noticed[key] = kind
-			print("FILM %6.1f s: %s in %s is %s, %.1f m from him" % [_clock, String(rec.display_name), _name_of(String(rec.room_id)), kind,
+			print("FILM %6.1f s: %s in %s is %s%s, %.1f m from him" % [_clock, String(rec.display_name), _name_of(String(rec.room_id)), kind, " (called)" if kind == "awake" and int(rec.get("called_slot", -1)) >= 0 else "",
 				(best as DungeonBestiary).cell_to_world(rec.cell as Vector3).distance_to(a.global_position)])
 
 
@@ -271,6 +283,26 @@ func _his_dark() -> bool:
 	return boss is DbBossLive and not (boss as DbBossLive).finished and (boss as DbBossLive).bowls != null and (boss as DbBossLive).bowls.until >= 0.0
 
 
+## What he has on his quick bar for it: a draught in a fight, a dressing or a bite after it. God needs none.
+func _mend(kind: String) -> void:
+	var a := _lv.player_actor
+	var gear: PlayerGear = _lv.valley_gear.gear
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if it != null and GearCatalog.use_of(it) == kind:
+			var was := a.vitals.hp
+			_lv.action_select_weapon_slot(c)
+			await _frames(90)
+			_drunk += 1
+			print("FILM %6.1f s: he uses %s (%d): health %d, then %d" % [_clock, GearCatalog.title(it), _drunk, int(was), int(a.vitals.hp)])
+			return
+
+
+func _hurt_below(share: float) -> bool:
+	var v := _lv.player_actor.vitals
+	return not _args.has("god") and not _args.has("saves") and v.hp < v.max_hp * share and not _lv.player_actor.is_down()
+
+
 func _fight(limit := 90.0) -> void:
 	var t := _clock
 	var hurt_at := _clock
@@ -278,6 +310,8 @@ func _fight(limit := 90.0) -> void:
 	while _clock - t < limit:
 		if _lv.player_actor.is_down():
 			return
+		if _hurt_below(0.35):
+			await _mend("drink")
 		var f := _foe(6.0)
 		if f.is_empty() or (_his_dark() and not _past and limit > 10.0):
 			break
@@ -365,6 +399,10 @@ func _go(to: Vector3, near := 0.35) -> bool:
 			if a.is_down():
 				Input.action_release(&"move_forward")
 				return false
+			if _hurt_below(0.6) and _foe(9.0).is_empty():
+				Input.action_release(&"move_forward")
+				await _mend("bind")
+				await _mend("eat")
 			if not _past and not _foe(3.6).is_empty():
 				Input.action_release(&"move_forward")
 				await _fight()
@@ -629,7 +667,12 @@ func _play() -> void:
 	if _args.has("god"):
 		a.vitals.max_hp = 1.0e5
 		a.vitals.hp = 1.0e5
-	_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
+	if _args.has("god") or _args.has("weapon"):          # else he goes in as he comes to his first place: his own things, his own health
+		_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
+	if _args.has("sneak"):
+		Input.action_press(&"crouch")
+		await _frames(20)
+	print("FILM he goes in with %s in hand, %d health, %s" % [String(_lv.valley_gear.gear.in_hand().base_id) if _lv.valley_gear.gear.in_hand() != null else "nothing", int(a.vitals.max_hp), "crouched" if a.crouched else "upright"])
 	_filming = true
 	_clock = 0.0
 	await _to_room("nave")
