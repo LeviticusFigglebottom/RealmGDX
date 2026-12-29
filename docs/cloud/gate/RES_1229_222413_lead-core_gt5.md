@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 23:25 UTC, by GT5; 23 of 41)
+# Result 1229_222413_lead-core_gt5 (partial, 23:25 UTC, by GT5; 23 of 42)
 - taken by GT5, 2026-12-29 22:52 UTC
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
@@ -29,7 +29,7 @@
 | test_windup_pose_face | PASS | 61 | 3.2 | 0 | 0 |
 | test_barrow_by_world | PASS | 74 | 3.4 | 0 | 0 |
 
-Still to come: test_preset_rules_by_rule, test_config_region_reach, test_config_live_wave7b_gameplay_rules, test_audio_bank, test_heard_gauge, test_score_in_vault, test_full_production_slice_skeleton_e2e, test_pack_dungeon_e2e, test_world_days_follow, test_pad_reach_in_world, test_input_prompt_words, test_text_fit_world_cards, test_every_place_page_vault, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky, test_we_underfoot
+Still to come: test_hud_layout_on_base_86ae5988, test_preset_rules_by_rule, test_config_region_reach, test_config_live_wave7b_gameplay_rules, test_audio_bank, test_heard_gauge, test_score_in_vault, test_full_production_slice_skeleton_e2e, test_pack_dungeon_e2e, test_world_days_follow, test_pad_reach_in_world, test_input_prompt_words, test_text_fit_world_cards, test_every_place_page_vault, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky, test_we_underfoot
 
 ## Notes
 - GT5 has part 3 of 6 from the beginning upwards: rows 3, 9, 15 and so on. Named now: rows 3 to 243 (41 rows, those under 'Still to come' and in the table). From row 249 on part 3 is GT10's, from the end down, until I name more here. Each suite as the CI runs it, with its --fixed-fps where its header asks; a SCRIPT ERROR counts as red whatever the exit. A red runs once more, then on 86ae5988, and stands here: my orders let me push to RES pages and STATUS_GT5 only, not to INBOX_Z. Row 3 (mouse_capture_lint check): 0 errors.
