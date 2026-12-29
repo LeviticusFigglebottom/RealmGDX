@@ -541,7 +541,7 @@ func _skin(ring_m: float, moss: float) -> void:
 			# A furrow is a narrow cleft that opens and closes again, never a painted bar with square ends.
 			var w := lerpf(0.05, 0.13, wide)
 			var u0 := lerpf(0.05, 0.95 - w, u)
-			var k := 0.56 if tone < 0.6 else 1.32
+			var k := 0.70 if tone < 0.6 else 1.24
 			var cc := Color(base.r * k, base.g * k, base.b * k, 0.8)
 			var tall := lerpf(0.30, 0.95, long) / ring_m
 			var open := at + tall * lerpf(0.30, 0.55, wide)
@@ -571,7 +571,7 @@ func _skin(ring_m: float, moss: float) -> void:
 		var reach := moss * lerpf(0.55, 2.3, shade)
 		var coat := reach * rr(0.42, 0.56)
 		var g0 := col("moss", r(), 0.62)
-		var g1 := wood.lerp(col("moss", r(), 0.84), 0.62)
+		var g1 := wood.lerp(col("moss", r(), 0.84), 0.45)
 		g0.a = 0.62
 		g1.a = 0.8
 		_patch(s, Vector2(0.0, 1.0), Vector2(0.0, 1.0), 0.0, coat / ring_m, g0, g1, 0.014)
