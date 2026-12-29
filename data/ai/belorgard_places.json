@@ -3,6 +3,245 @@
   "id": "belorgard_places",
   "version": 3,
   "doc": "Belorgard schedule zones (AI spec 2.2). Each zone names a landmark from valley_landscape_builder.gd and its (x, z); anchors and seats are offsets in metres from that point, turned by frame_yaw_rad (the building's own yaw) so they follow the building. Authored against the Phase 0 town (docs/visual-audit/ai/README.md has the top-down map). game/ai/belorgard_places.gd reads this, pushes any anchor out of a building's collision box, and builds a plain bench or table for every seat (AI-owned props until World's anchor contract, request W-1, supplies seats). When World moves a building, only this file changes.",
+  "zones_before_doc": "The Flagon's zones as journeys begun before the rooms were set out have them (VoxelCraft._taproom_before, BelorgardPlaces.data); they take the place of the zones of the same name.",
+  "zones_before": {
+    "inn_bar": {
+      "landmark": "tavern",
+      "pos": [
+        -23.0,
+        -23.25
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+      "anchors": {
+        "bar": [
+          [
+            4.15,
+            -0.5
+          ]
+        ],
+        "door": [
+          [
+            0.0,
+            3.9
+          ]
+        ],
+        "serve": [
+          [
+            -1.0,
+            -1.25
+          ],
+          [
+            -1.0,
+            1.6
+          ],
+          [
+            2.2,
+            -0.9
+          ],
+          [
+            -4.35,
+            0.2
+          ]
+        ],
+        "sweep": [
+          [
+            0.0,
+            2.6
+          ],
+          [
+            1.6,
+            1.4
+          ],
+          [
+            -1.4,
+            0.2
+          ]
+        ]
+      },
+      "seats": [],
+      "furniture": "world"
+    },
+    "inn_tables": {
+      "landmark": "tavern",
+      "pos": [
+        -23.0,
+        -23.25
+      ],
+      "frame_yaw_rad": 0.0,
+      "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+      "anchors": {
+        "door": [
+          [
+            0.0,
+            3.9
+          ]
+        ],
+        "stand": [
+          [
+            -1.2,
+            3.0
+          ],
+          [
+            1.8,
+            2.6
+          ],
+          [
+            2.4,
+            -2.6
+          ],
+          [
+            -0.6,
+            -2.9
+          ]
+        ]
+      },
+      "tables": [
+        {
+          "offset": [
+            -2.75,
+            -1.25
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        },
+        {
+          "offset": [
+            -2.75,
+            1.625
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        },
+        {
+          "offset": [
+            0.625,
+            -0.875
+          ],
+          "size": [
+            2.5,
+            0.8
+          ]
+        }
+      ],
+      "seats": [
+        {
+          "id": "table_0",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            -2.0625
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_1",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            -0.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_2",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            -2.0625
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_3",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            -0.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_4",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            0.8125
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_5",
+          "kind": "bench",
+          "offset": [
+            -3.375,
+            2.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_6",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            0.8125
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_7",
+          "kind": "bench",
+          "offset": [
+            -2.125,
+            2.4375
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_8",
+          "kind": "bench",
+          "offset": [
+            0.0,
+            -1.6875
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_9",
+          "kind": "bench",
+          "offset": [
+            0.0,
+            -0.0625
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_10",
+          "kind": "bench",
+          "offset": [
+            1.25,
+            -1.6875
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_11",
+          "kind": "bench",
+          "offset": [
+            1.25,
+            -0.0625
+          ],
+          "yaw_deg": 180
+        }
+      ],
+      "seats_doc": "12 seats on the taproom's six benches, two a bench, facing their table (yaw 0 = local +z). Ids unchanged from the forecourt layout.",
+      "furniture": "world"
+    }
+  },
   "zones": {
     "forge": {
       "landmark": "smithy",

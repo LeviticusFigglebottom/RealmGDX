@@ -2,28 +2,24 @@ extends SceneTree
 ## Every kind of interior the world can grow, measured (RoomAudit, RoomPieces; docs/ROOMS.md). Geometry only: nothing is
 ## meshed, nothing is played.
 ##   godot --headless --path game --script res://tools/rooms/audit_rooms.gd -- [kinds=tavern,smithy] [seeds=3] [shard=0/4]
-##        [out=<file.json>] [verbose=1]
+##        [out=<file.json>] [verbose=1] [map=1: its plan in signs] [before=1: as older journeys have it]
+##        [pieces=1: every piece with its corners, for RoomFit.MENDS]
 ## One row a room: its largest open floor, how much of the floor the furniture takes, and how often each rule is broken.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 
-## Rooms the public comes into: ways of 1.5 m. The rest: 1.0 m.
-const PUBLIC := ["tavern", "wayside_inn", "inn", "coaching_inn", "chapel", "church", "temple", "shrine", "moot_hall", "guildhall", "courthouse", "trading_post", "general_store", "bakery",
-	"apothecary", "armourer", "bathhouse", "gaming_house", "covered_bazaar", "library", "hospital", "theatre", "cathedral", "monastery", "bank", "temple_citadel", "village_hall", "polder_hall",
-	"council_longhouse", "chief_mead_hall", "chief_blackhouse", "stave_hall", "hold_hall", "dome_temple", "podium_temple", "spirit_house", "basilica", "ziggurat_court", "clan_store",
-	"stilt_store", "fjord_store", "taberna", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store", "bank_house", "argentaria", "money_court", "khan_tent", "shop_house",
-	"smithy", "guild_hall", "town_hall", "tavern_hall"]
-const STAFF := ["bar", "work", "shop", "vault", "guard", "store"]
 const SEATS := ["bench", "stool", "chair", "armchair", "pew"]
 const TABLES := ["table", "round_table", "trestle_table", "desk"]
 const BIG := ["table", "round_table", "trestle_table", "desk", "bed", "bunk_bed", "pallet_bed", "chest", "strongbox", "wardrobe", "barrel", "crate", "sack", "counter", "washstand", "bench", "stool", "chair", "pew", "four_poster", "bathtub", "keg"]
 
 
 func _initialize() -> void:
-	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0"}
+	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0", "map": "0", "before": "0", "pieces": "0"}
 	for s: String in OS.get_cmdline_user_args():
 		if s.contains("="):
 			a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	list_pieces = a["pieces"] == "1"
+	rooms = 0 if a["before"] == "1" else 1
 	var kinds := all_kinds() if a["kinds"] == "" else PackedStringArray(String(a["kinds"]).split(","))
 	var me := int(String(a["shard"]).get_slice("/", 0))
 	var of := maxi(int(String(a["shard"]).get_slice("/", 1)), 1)
@@ -32,7 +28,7 @@ func _initialize() -> void:
 		if i % of != me:
 			continue
 		for sd in range(1, int(a["seeds"]) + 1):
-			var r := room(String(kinds[i]), sd)
+			var r := room(String(kinds[i]), sd, a["map"] == "1")
 			rows.append(r)
 			_say(r, a["verbose"] == "1")
 	if a["out"] != "":
@@ -52,8 +48,12 @@ static func all_kinds() -> PackedStringArray:
 	return out
 
 
+static var list_pieces := false
+static var rooms := 1             # as in a journey begun since the rooms were set out; before=1: as before
+
+
 ## {kind, seed, size, seen: a room was found behind its door, largest, dense, bad: {rule: [..]}, pieces}
-static func room(kind: String, sd: int) -> Dictionary:
+static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 	var craft: RefCounted = Craft.new()
 	var led := RoomPieces.new()
 	var vol: VoxelVolume
@@ -64,13 +64,13 @@ static func room(kind: String, sd: int) -> Dictionary:
 	var level := -1
 	var meta := {}
 	if kind == "tavern_hall":
-		var pf: Dictionary = craft.call("build_prop", kind, 11)
+		var pf: Dictionary = craft.call("build_prop", kind, 11, rooms)
 		vol = pf["vol"]
 		pal = craft.get("pal")
 		door = Vector3i(104, int(pf["gy"]) + 1, 88 + 71)
 		uses.append({"kind": "bar", "at": [Vector2i(104 + 38, 96)]})
 	else:
-		var g: Dictionary = craft.call("grow_structure", kind, sd, {"wealth": 1 + sd % 3, "pieces": led})
+		var g: Dictionary = craft.call("grow_structure", kind, sd, {"wealth": 1 + sd % 3, "pieces": led, "rooms": rooms})
 		vol = g["vol"]
 		meta = g["meta"]
 		if int(meta["m"]) == 1:
@@ -81,10 +81,7 @@ static func room(kind: String, sd: int) -> Dictionary:
 			door = Vector3i(int(d[0]), int(d[1]), int(d[2]))
 			var n: Array = meta.get("door_n", [0, 0, 1])
 			out = Vector2i(int(n[0]), int(n[2]))
-			for what: Variant in meta.get("slots", {}):
-				for s: Dictionary in meta["slots"][what]:
-					var p := Vector3i(s["pos"])
-					uses.append({"kind": String(s.get("id", what)), "at": [Vector2i(p.x, p.z)], "y": p.y, "staff": String(what) in STAFF})
+			uses = RoomAudit.uses_of(meta.get("slots", {}))
 		else:
 			pal = VoxelPalette.new(&"cottage")
 			var fd: Array = meta.get("front_door", [])
@@ -92,19 +89,49 @@ static func room(kind: String, sd: int) -> Dictionary:
 				return {"kind": kind, "seed": sd, "seen": false}
 			door = Vector3i(int(fd[0]), int(fd[1]), int(fd[2]))
 			for u: Array in meta.get("uses", []):
-				uses.append({"kind": String(u[0]), "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
-	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal))
-	if not au.stand_in(door, out, level):
+				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
+	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal), int(meta["gy"]) if int(meta.get("m", 0)) == 1 else -1)
+	if not au.stand_in(door, out, level, uses) and list_pieces:
+		for k in range(0, 40, 3):
+			var col := ""
+			for y in range(maxi(door.y - 10, 0), door.y + 20):
+				col += "#" if au.met(door.x - out.x * k, y, door.z - out.y * k) else "."
+			print("      %d in from the door %s, y from %d: %s" % [k, door, maxi(door.y - 10, 0), col])
+	if au.fy < 0:
 		return {"kind": kind, "seed": sd, "seen": false}
 	var big := au.largest()
+	if big == 0 and list_pieces:
+		print("%s: no way in, floor %d, door %s out %s\n%s" % [kind, au.fy, door, out, au.plan([])])
 	var here := uses.filter(func(u: Dictionary) -> bool: return absi(int(u.get("y", au.fy)) - au.fy) <= 6)
-	var bad := au.report(here, kind in PUBLIC)
+	au.pieces = led if int(meta.get("m", 0)) == 1 else null
+	var bad := au.report(here, RoomAudit.is_public(kind))
+	if drawn:
+		print(au.plan(here, RoomAudit.WAY_PUBLIC if RoomAudit.is_public(kind) else RoomAudit.WAY))
+	if bad.has("ghost"):                     # a cat gives way
+		bad["ghost"] = (bad["ghost"] as Array).filter(func(t: String) -> bool:
+			var n := t.trim_prefix("(").get_slice(")", 0).split(", ")
+			return not led.list.any(func(p: Dictionary) -> bool: return String(p["kind"]) == "cat" and (p["vox"] as Dictionary).has(Vector3i(int(n[0]), int(n[1]), int(n[2])))))
+		if (bad["ghost"] as Array).is_empty():
+			bad.erase("ghost")
+	if bad.has("ghost"):
+		for g: StringName in pal.groups:
+			for id: Variant in pal.groups[g]:
+				bad["ghost"] = (bad["ghost"] as Array).map(func(t: String) -> String: return t.replace("of id %d" % int(id), "of " + String(g)) if t.ends_with("of id %d" % int(id)) else t)
+	if list_pieces:
+		for p: Dictionary in led.list:
+			if int(p["n"]) > 0:
+				print("      piece %s %s to %s" % [p["kind"], p["lo"], p["hi"]])
+	var fit: Dictionary = meta.get("fit", {})
+	for m: Variant in fit.get("lost", []):
+		(bad.get_or_add("mend", []) as Array).append("no such piece %s" % str(m))
+	if (fit.get("left", []) as Array).size() * 5 > int(fit.get("loose", 0)):
+		(bad.get_or_add("mend", []) as Array).append("%d of %d sets left out: mend it by hand" % [(fit["left"] as Array).size(), fit["loose"]])
 	for c: Array in led.clips():
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)
 	idle(led, au, bad)
 	var dn := dense(au, bad)
-	return {"kind": kind, "seed": sd, "seen": big > 0, "public": kind in PUBLIC, "largest": big, "dense": float(dn["share"]), "floor": int(dn["floor"]), "uses": here.size(), "pieces": led.list.size(), "bad": bad}
+	return {"kind": kind, "seed": sd, "seen": big > 0, "public": RoomAudit.is_public(kind), "largest": big, "dense": float(dn["share"]), "floor": int(dn["floor"]), "uses": here.size(), "pieces": led.list.size(), "bad": bad, "fit": meta.get("fit", {})}
 
 
 ## Told where furniture stands on more than half of the floor.
@@ -157,6 +184,8 @@ static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			continue
 		var lo: Vector3i = p["lo"]
 		var hi: Vector3i = p["hi"]
+		if not au.roofed(Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)):
+			continue                     # out in the yard
 		var near := false
 		for z in range(maxi(lo.z - 13, 0), mini(hi.z + 14, au.sz.z)):
 			for x in range(maxi(lo.x - 13, 0), mini(hi.x + 14, au.sz.x)):
@@ -165,10 +194,22 @@ static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			(bad.get_or_add("idle", []) as Array).append("%s out of reach at %s" % [kind, lo])
 		elif kind in SEATS and kind != "pew":
 			var box := Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(24)
-			if not led.list.any(func(t: Dictionary) -> bool:
+			if not _board_near(au, Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(10)) and not led.list.any(func(t: Dictionary) -> bool:
 					return int(t["n"]) > 0 and (String(t["kind"]) in TABLES or String(t["kind"]) in ["counter", "interior_hearth"]) and box.intersects(Rect2i((t["lo"] as Vector3i).x,
 						(t["lo"] as Vector3i).z, (t["hi"] as Vector3i).x - (t["lo"] as Vector3i).x + 1, (t["hi"] as Vector3i).z - (t["lo"] as Vector3i).z + 1))):
 				(bad.get_or_add("idle", []) as Array).append("%s before nothing at %s" % [kind, lo])
+
+
+## A board at a table's height (0.6 to 0.95 m) in the rectangle, a builder's own that is no noted piece: 12 columns of it.
+static func _board_near(au: RoomAudit, r: Rect2i) -> bool:
+	var n := 0
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			for y in range(au.fy + 9, au.fy + 15):
+				if au.met(x, y, z) and not au.met(x, y + 1, z) and not au.met(x, y + 2, z):
+					n += 1
+					break
+	return n >= 12
 
 
 func _say(r: Dictionary, verbose: bool) -> void:
@@ -186,7 +227,7 @@ static func told(r: Dictionary) -> String:
 		if r["bad"].has(rule):
 			t.append("%s %d" % [rule, (r["bad"][rule] as Array).size()])
 	return "%-20s %d%s open %2d taken %2d%% uses %d pieces %d | %s" % [r["kind"], r["seed"], " P" if bool(r["public"]) else "  ", r["largest"], roundi(float(r["dense"]) * 100.0),
-		r["uses"], r["pieces"], ", ".join(t)]
+		r["uses"], r["pieces"], ", ".join(t)] + ("" if (r["fit"] as Dictionary).is_empty() else " | loose %d moved %s left %s" % [r["fit"]["loose"], JSON.stringify(r["fit"]["moved"]), JSON.stringify(r["fit"]["left"])])
 
 
 ## A part of all kinds as a gate (tests/world/test_rooms_kinds_*.gd): a row a room, red where a rule is broken. Houses that

@@ -895,7 +895,7 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
-		if host.pieces != null:
+		if is_instance_valid(host.pieces):
 			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
@@ -2103,8 +2103,9 @@ static func _build_cathedral(st: _BuildState) -> void:
 
 	# Interior Nave Furnishings: Twin oak pew rows south of crossing (keeping transept crossing z=48..72 100% open!)
 	for pz in range(74, 102, 12):
-		st.fill_timber_box(Vector3i(nave_x0 + 8, g_y, pz), Vector3i(mid_x - 11, g_y + 7, pz + 4), false, st.mats.timber)
-		st.fill_timber_box(Vector3i(mid_x + 11, g_y, pz), Vector3i(nave_x1 - 8, g_y + 7, pz + 4), false, st.mats.timber)
+		var aisle := 13 if int(st.plan.get("rooms", 0)) >= 1 else 11       # to each side of the middle
+		st.fill_timber_box(Vector3i(nave_x0 + 8, g_y, pz), Vector3i(mid_x - aisle, g_y + 7, pz + 4), false, st.mats.timber)
+		st.fill_timber_box(Vector3i(mid_x + aisle, g_y, pz), Vector3i(nave_x1 - 8, g_y + 7, pz + 4), false, st.mats.timber)
 	st.place_m5(&"altar_stone", Vector3i(mid_x, g_y, 24), {facing = Vector3i(0, 0, 1)})
 	# Golden nave chandeliers hung high >= 48 above floor
 	ceiling_lantern(st, mid_x, wall_top - 2, 84, g_y, false)

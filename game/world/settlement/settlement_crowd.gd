@@ -1687,7 +1687,7 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 	out["indoors"] = kind == "lodging"
 	if int(row["to"]) == NeighbourWalk.HOME:
 		var hc: Dictionary = NeighbourWalk.cfg()["home"]
-		var zones: Dictionary = AiData.load_doc("belorgard_places")["zones"]
+		var zones: Dictionary = BelorgardPlaces.data()["zones"]
 		var slots: Array = hc["slots"]
 		var from: Array = [hc["zone"], hc["anchor"], hc["off_m"]] if kind == "abroad" else hc["bed"]
 		var zone: Dictionary = zones[String(from[0])]

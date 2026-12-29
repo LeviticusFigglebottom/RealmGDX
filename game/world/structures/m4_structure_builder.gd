@@ -519,6 +519,7 @@ class _M4Kit extends PieceKit:
 		super(host_in)
 
 	func cat(c: Vector3i, coat := &"fur") -> void:
+		(b as InteriorHost).open(&"cat")
 		for y in range(0, 5):
 			for dz in range(-5, 6):
 				for dx in range(-7, 8):
@@ -545,8 +546,10 @@ class _M4Kit extends PieceKit:
 			var tz := int(sin(a) * 4.5) + 2
 			b.put(c.x + tx, c.y, c.z + tz, coat, 2 if k < 11 else 0)
 			b.put(c.x + tx, c.y, c.z + tz - 1, coat, 2)
+		(b as InteriorHost).close()
 
 	func table(o: Vector3i, len: int, width: int, top_h: int) -> void:
+		(b as InteriorHost).open(&"table")
 		for i in len:
 			for j in width:
 				var edge := i == 0 or i == len - 1 or j == 0 or j == width - 1
@@ -560,8 +563,10 @@ class _M4Kit extends PieceKit:
 						b.put(o.x + i + 1, o.y + k, o.z + j, &"dtimber", 1)
 		for i in range(3, len - 3):
 			b.put(o.x + i, o.y + 4, o.z + width / 2, &"dtimber", 2)
+		(b as InteriorHost).close()
 
 	func washstand(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+		(b as InteriorHost).open(&"washstand")
 		for i in 12:
 			for j in 8:
 				vox(o, a, d, i, j, 12, &"dplank", 1 if i == 0 or j == 0 else 2)
@@ -591,8 +596,10 @@ class _M4Kit extends PieceKit:
 				vox(o, a, d, -1, j, k, &"linen", 0 if posmod(j, 3) else 1)
 		vox(o, a, d, 3, 3, 5, &"wax", 1)
 		vox(o, a, d, 4, 3, 5, &"wax", 1)
+		(b as InteriorHost).close()
 
 	func chest(o: Vector3i, a: Vector3i, d: Vector3i, open_loot: bool) -> void:
+		(b as InteriorHost).open(&"chest")
 		var w := 14
 		var dep := 9
 		for i in w:
@@ -623,6 +630,7 @@ class _M4Kit extends PieceKit:
 					vox(o, a, d, i, j, 8, &"dplank", 2)
 					vox(o, a, d, i, j, 9, &"dplank", 3 if j > 1 and j < dep - 2 else 2)
 		vox(o, a, d, w / 2, -1, 6, &"brass", 1)
+		(b as InteriorHost).close()
 
 
 ## M4 shell builder subclassing canonical CottageBuilder without modifying game/world/cottage_builder.gd.
@@ -1345,7 +1353,7 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
-		if host.pieces != null:
+		if is_instance_valid(host.pieces):
 			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
@@ -2767,10 +2775,11 @@ static func _build_chapel(st: _BuildState) -> void:
 	var dais_x := cb.x1 - 24
 	_rug(st, cb.x0 + 14, g_y, zc - 4, dais_x - (cb.x0 + 14), 9, 0, 2)
 
+	var aisle := 4 if int(st.plan.get("rooms", 0)) >= 1 else 0            # a metre and a half between the pews
 	for px: int in [cb.x0 + 36, cb.x0 + 47]:
-		for z in range(cb.z0 + 4, zc - 8):
+		for z in range(cb.z0 + 4, zc - 8 - aisle):
 			for y in range(0, 14):
-				if y <= 7 and (z == cb.z0 + 4 or z == zc - 9):
+				if y <= 7 and (z == cb.z0 + 4 or z == zc - 9 - aisle):
 					for dx in 4:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:
@@ -2778,9 +2787,9 @@ static func _build_chapel(st: _BuildState) -> void:
 						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.second(st.mats.plank))
 				if y >= 7:
 					st.put_w(Vector3i(px, g_y + y, z), st.pal.second(st.mats.timber))
-		for z in range(zc + 9, cb.z1 - 4):
+		for z in range(zc + 9 + aisle, cb.z1 - 4):
 			for y in range(0, 14):
-				if y <= 7 and (z == zc + 9 or z == cb.z1 - 5):
+				if y <= 7 and (z == zc + 9 + aisle or z == cb.z1 - 5):
 					for dx in 4:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:
