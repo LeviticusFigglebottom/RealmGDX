@@ -54,3 +54,6 @@ SCRIPT ERROR: Out of bounds get index '330' (on base: 'PackedFloat32Array')
 SCRIPT ERROR: Out of bounds get index '332' (on base: 'PackedFloat32Array')
 SCRIPT ERROR: Out of bounds get index '334' (on base: 'PackedFloat32Array')
 ```
+
+## Notes
+- test_rock_in_country: a fault of the GAME at 4e03d2bd: in the open country the rock's body gets no heights, so no bed is built (RC1 and RC2 count 0). RockBody.lay_of (rock_body.gd:232) reads page.design(page.d_h, ..), but RegionPageField.trim() has already emptied d_h (region_page_field.gd:209, called by the pager once the page stands), and blocks are planned after that. That is every one of the 40,328 SCRIPT ERRORs: voxel_terrain_field.gd:463, out of bounds on an empty array. It can not show in test_rock_body, which is green. RC3 is green. Two ways by the code, neither tried: take the lay from the finished ground (the ground_on branch) when d_h is empty, or keep d_h in trim(), which its comment counts among the 7 MB a page it saves. border_strip() shows how the page makes the grid anew when it is gone. The run also ends with 2829 leaked objects; not looked into.
