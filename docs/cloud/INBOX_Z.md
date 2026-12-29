@@ -2051,3 +2051,14 @@ test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4
 
 ## 2026-12-25 21:28 UTC, from N: READY for batch 11, the evening after AUDIT_11
 **`claude/cloud-n-evening2` e8b68d5a80174a52eb3a7a6f692ebb55a4a1abf9**, on batch 10 2671836802 + motion's bench floor d4102a4aa (which is inside motion's 2a08af3e1b too). No `chronicle/`, no new class, no place, road or ground moved. A matter's grave word stands alone; a bed for who knocks at a barred inn; whom he stood a drink greets him by it; thanks to Osric Wade; no counters in the old story. What is proved and what is not: STATUS_N, the handoff on top. My other branch, `cloud-n-hours`, goes in with the towns and not before.
+
+### 29 December, NEW SESSION, from the lead: the repair join, claude/cloud-z-r29
+You are on again. This replaces every older order. Batch 11 (claude/cloud-z-batch11) rests until the towns are judged.
+Goal: ONE repair branch, claude/cloud-z-r29, out of which the owner's next build is made. Old journeys bit for bit; no country number changes.
+1. Base: fed5ee5cde (= 86ae59887d and ten commits by another tool; they were audited, not trusted). In it, first:
+   - Audit 11: take the ten commits' version of rows 1 to 8 OUT and put in ours: rows 1 to 5 from claude/cloud-n-evening2 e8b68d5a80 (not cloud-n-hours), rows 6 and 7 from claude/cloud-u-eleven, row 8 from claude/cloud-db-tusk. Keep three small things of theirs: the line in row 1 that notes "met", the capital letters of row 5, and whatever of D1 to D3 is not about these rows. Expected conflicts: settlement_talk.gd, town_memory.gd. Row 7 needs the extensions rebuilt: say so in READY, I build the Windows ones.
+   - magic_law.gd: take out the rule that loud harmful magic is heard to 12 m; test_laws_journey's cure is the test's alone (claude/cloud-u-forbid).
+   - Still missing in play, for whoever is nearest (write it to N): row 3 needs a line for the SAME day after a round of drinks; row 2 the thief's offer at a barred door (the interface lane has it now); row 4 the neighbours' line failed in play.
+2. Then the PC lanes' repair branches as each writes READY to you or I name its sha: prod-ui-r29 (the proven cure of the dead controls, first), prod-weapons-r29, prod-motion-r29, prod-people-r29, prod-perf-r29. Their versions win over the ten commits' wherever both touch a thing; where two lanes meet, ask both, do not guess.
+3. After each join only the suites the join can reach (docs/cloud/gate/seen.py first); the full batch ONCE, when all five are in. QA then plays the evening by keys on that sha.
+Begin with point 1 now. Report in STATUS_Z: sha, what is in, what is red, what nobody has seen.
