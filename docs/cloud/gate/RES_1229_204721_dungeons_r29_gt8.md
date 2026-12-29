@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (10 answered, 26 to come, 29 December 21:13 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (11 answered, 25 to come, 29 December 21:17 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_drowned_choir, byhand_all_but_PH6, test_db_boss_duels. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light.
+**Taken by GT8.** Running: byhand_all_but_PH6, test_db_boss_duels. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -17,6 +17,7 @@ test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); 
 | PROBE_test_db_barrow_e2e | PASS | 0 | 183 | 0 | 0 |
 | REGION0_test_db_barrow_e2e | **FAIL** | 1 | 240 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 66 | 0 | 0 |
+| byhand_PH6_drowned_choir | PASS | 0 | 172 | 0 | 0 |
 | test_db_barrow_e2e | **FAIL** | 1 | 173 | 0 | 0 |
 | test_db_bosses_e2e | PASS | 0 | 184 | 0 | 1 |
 | test_db_bosses_unit | **FAIL** | 0 | 55 | 22 | 0 |
@@ -57,6 +58,11 @@ SUMMARY: 10/11 PASS, 1 FAIL
 ```
 
 **byhand_PH6_borrowed_supper** (rc=0, 66 s)
+```
+SUMMARY: 2/2 PASS, 0 FAIL
+```
+
+**byhand_PH6_drowned_choir** (rc=0, 172 s)
 ```
 SUMMARY: 2/2 PASS, 0 FAIL
 ```
