@@ -688,6 +688,7 @@ class _M7Kit extends M4StructureBuilder._M4Kit:
 		super(host_in)
 
 	func bedroll(o: Vector3i, a: Vector3i, d: Vector3i, seed: int) -> void:
+		(b as InteriorHost).open(&"bedroll")
 		for i in 14:
 			for j in range(-3, 4):
 				for k in range(0, 6):
@@ -698,6 +699,7 @@ class _M7Kit extends M4StructureBuilder._M4Kit:
 		# Spiral end-cap spans j=1..5 (strictly 6-connected to cylinder at i=0, zero diagonal floaters!)
 		for j in range(1, 6):
 			vox(o, a, d, -1, j, 2 + (1 if j == 3 else 0), &"canvas", 1)
+		(b as InteriorHost).close()
 
 
 # ===================================================================== build state
@@ -750,6 +752,7 @@ class BuildState:
 		if not ap.groups.has(&"tunic"):
 			ap.groups[&"tunic"] = ap.groups.get(&"rug", ap.groups.get(&"rpaint", [1]))
 		host = InteriorHost.new(v, ap)
+		host.pieces = pl.get("pieces")
 		kit = _M7Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -775,6 +778,8 @@ class BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if is_instance_valid(host.pieces):
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_dark(da: Dictionary, p: Vector3i, id: int) -> void:
@@ -1413,6 +1418,7 @@ static func build_stone_arcade(st: BuildState, lx0: int, lx1: int, lz0: int, lz1
 
 ## Solid wooden counter/workbench (w along X, d along Z, top at y = top_h - 1).
 static func counter(st: BuildState, world_o: Vector3i, w: int, d: int, top_h := 12) -> void:
+	st.host.open(&"counter")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for y in range(0, top_h):
@@ -1424,10 +1430,12 @@ static func counter(st: BuildState, world_o: Vector3i, w: int, d: int, top_h := 
 					var grp := pg if (y == top_h - 1 and not (dx == 0 or dx == w - 1 or dz == 0 or dz == d - 1)) else tg
 					var p := world_o + Vector3i(dx, y, dz)
 					st.put_w(p, st.pal.pick(grp, p.x, p.y, p.z))
+	st.host.close()
 
 
 ## Grounded solid oak trestle banquet / hall table with optional bench alongside.
 static func trestle_table(st: BuildState, world_o: Vector3i, w: int, d: int, with_benches := true) -> void:
+	st.host.open(&"trestle_table")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for sx: int in [2, w - 4]:
@@ -1449,10 +1457,12 @@ static func trestle_table(st: BuildState, world_o: Vector3i, w: int, d: int, wit
 			for dz in range(0, 3):
 				for dx in range(2, w - 2):
 					st.put_wg(world_o + Vector3i(dx, 6, bz + dz), pg, 1)
+	st.host.close()
 
 
 ## Solid grounded wooden chapel/courthouse/assembly pew (w along X, faces -Z or +Z).
 static func pew(st: BuildState, world_o: Vector3i, w: int, back_z := 5) -> void:
+	st.host.open(&"pew")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for sx: int in [0, w - 2]:
@@ -1466,10 +1476,12 @@ static func pew(st: BuildState, world_o: Vector3i, w: int, back_z := 5) -> void:
 			st.put_wg(world_o + Vector3i(dx, 6, dz), pg, 0)
 		for y in range(7, 13):
 			st.put_wg(world_o + Vector3i(dx, y, back_z), pg, 1 if y < 12 else 0)
+	st.host.close()
 
 
 ## Solid iron-bound guild/keep treasury strongbox chest (12x8x8).
 static func strongbox(st: BuildState, world_o: Vector3i) -> void:
+	st.host.open(&"strongbox")
 	var tg: StringName = st.mats.timber
 	for y in range(0, 8):
 		for dz in range(0, 8):
@@ -1477,10 +1489,12 @@ static func strongbox(st: BuildState, world_o: Vector3i) -> void:
 				var strap := dx == 0 or dx == 11 or dx == 4 or dx == 7 or y == 0 or y == 7
 				var lock := dz == 7 and dx >= 5 and dx <= 6 and y >= 4 and y <= 6
 				st.put_wg(world_o + Vector3i(dx, y, dz), &"gold" if lock else (&"iron" if strap else tg), 1 if lock else 0)
+	st.host.close()
 
 
 ## Grounded wooden barracks bunk bed (w=14 along X, d=18 along Z, 2 tiers!).
 static func bunk_bed(st: BuildState, world_o: Vector3i, seed_val: int) -> void:
+	st.host.open(&"bunk_bed")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	var qg: StringName = &"quilt"
@@ -1498,10 +1512,12 @@ static func bunk_bed(st: BuildState, world_o: Vector3i, seed_val: int) -> void:
 					st.put_wg(world_o + Vector3i(dx, by + 1, dz), &"linen" if pillow else qg, 0 if pillow else posmod(seed_val + by, 2))
 					if not pillow and dz >= 6:
 						st.put_wg(world_o + Vector3i(dx, by + 2, dz), qg, posmod(seed_val + by + 1, 2))
+	st.host.close()
 
 
 ## Solid 6-connected grounded tall wooden wall shelf unit stocked with books/jars.
 static func stocked_shelf(st: BuildState, world_o: Vector3i, a: Vector3i, d: Vector3i, w: int, h: int, seed_val: int, items: Array) -> void:
+	st.host.open(&"stocked_shelf")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	var dep := 6
@@ -1529,6 +1545,7 @@ static func stocked_shelf(st: BuildState, world_o: Vector3i, a: Vector3i, d: Vec
 				iw = st.kit.item(kind, world_o + a * cur + d * 1 + Vector3i(0, sy, 0), a, d, seed_val + tier_idx * 17 + k)
 			cur += maxi(iw + 1, 4)
 			k += 1
+	st.host.close()
 
 
 static func open_ledger(st: BuildState, p: Vector3i, a: Vector3i, d: Vector3i) -> void:
@@ -1597,6 +1614,7 @@ static func wall_banner(st: BuildState, top_center: Vector3i, inward: Vector3i, 
 
 
 static func rug(st: BuildState, x0: int, y_floor: int, z0: int, w: int, d: int, primary := 0, border := 2) -> void:
+	st.host.open(&"rug")
 	var rg: Array = st.pal.groups[&"rug"]
 	for dz in range(0, d):
 		for dx in range(0, w):
@@ -1604,6 +1622,7 @@ static func rug(st: BuildState, x0: int, y_floor: int, z0: int, w: int, d: int, 
 			var pat := posmod(dx + dz, 4) == 0 and dx > 1 and dx < w - 2 and dz > 1 and dz < d - 2
 			var idx := border if edge else (1 if pat else primary)
 			st.put_w(Vector3i(x0 + dx, y_floor - 1, z0 + dz), rg[idx % rg.size()])
+	st.host.close()
 
 
 ## Compact H4-compliant hanging lantern attached to ceiling `ceiling_p` (bottom = ceiling_p.y - drop - 4 >= floor + 32!).
@@ -1636,10 +1655,12 @@ static func hanging_lantern_beam(st: BuildState, cb: CottageBuilder, x: int, z: 
 
 
 static func interior_hearth(st: BuildState, wx: int, g_y: int, wz: int, facing: Vector3i, top_h := 34, half_w := 6) -> void:
+	st.host.open(&"interior_hearth")
 	var sg: StringName = st.mats.hearth_stone
 	var tg: StringName = st.mats.timber
 	var r := Vector3i(facing.z, 0, -facing.x)
 	var lp := func(lx: int, ly: int, lz: int) -> Vector3i:
+		st.host.close()
 		return Vector3i(wx, g_y, wz) + r * lx + Vector3i(0, ly, 0) + facing * lz
 	for y in range(-1, top_h):
 		for lz in range(0, 6):
@@ -1661,6 +1682,7 @@ static func interior_hearth(st: BuildState, wx: int, g_y: int, wz: int, facing: 
 			if absi(lx) <= half_w - 3 and lz == 3 and h > 0.3:
 				st.put_w(lp.call(lx, 1, lz), st.pal.groups[&"ember"][0 if h > 0.6 else 1])
 	st.add_light(Vector3(lp.call(0, 6, 4)), &"FIRE", 1.7, 6.5)
+	st.host.close()
 
 
 static func street_lantern_post(st: BuildState, lx: int, ly: int, lz: int, arm_dir := Vector3i(1, 0, 0), cold := false) -> void:
