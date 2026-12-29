@@ -1,5 +1,5 @@
 # RES 1229_181704_weapons_gt7
-- **in work, 1 to go**, GT7, 2026-12-29 19:09 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-29 19:11 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **11 green, 5 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 4 suites.
 
@@ -7,6 +7,7 @@
 - FIN4 of the same suite is older: red with the same words on 86ae59887d (`:base_zf`), where every other row is green.
 - FIN9 (Far Whistle, Long Stride) is red on e642390ab, with the mend too ("rider_speed 1.00, top 0.00 m/s": she was called and he did not get to ride), and green on 86ae59887d. **Green on fed5ee5cde as well (`:base_gem`), so it comes from this branch, and it is not the straw men: red in both runs here, with the mend and without.** Cause not looked for.
 - `test_wild_hunt_journey` HJ6: he shot the deer dead with one arrow and the ground is one short; of the row's conditions only `heard1 == 0` is not in its printed words, so the deer must have heard him on the stalk (at 13 m). Run again here (`:again`) and on 86ae59887d (`:base_zf`).
+- `test_wild_hunt_journey`: green when run again on the same sha (381 s), so HJ6 turns from run to run (whether the deer hears him); no finding against this branch.
 
 ## Red
 - `test_sk_finesse` rc 1, 327 s, 11 SCRIPT ERROR, peak 4938 MB, 1 beside at start
