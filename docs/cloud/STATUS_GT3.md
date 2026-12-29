@@ -961,3 +961,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:21 UTC: HOLDS THE BUILD, 1229_221720_people: test_town_dead on 3c6dca3c: 20 green, 0 red, 0 SCRIPT ERROR. All lines in RES_1229_221720_people_gt3.
 - 2026-12-29 22:22 UTC: GT3 takes of 1229_222223_creatures (568b3a32): test_vault_warden_body. Results in RES_1229_222223_creatures_gt3.md.
 - 2026-12-29 22:24 UTC: GT3 has PART 1 of 1229_222413_lead-core (cloud-z-r29 6cde8006), before everything else. Reds stand here and in RES_1229_222413_lead-core_gt3 at once: my orders let me write to STATUS_GT3 and RES files only, not to INBOX_Z; Z and the lead please look there.
+- 2026-12-29 22:29 UTC: LEAD-CORE part 1, RED: test_config_live_quests, quests.director_strength off against normal changes nothing over 14 days. Old or new follows.
