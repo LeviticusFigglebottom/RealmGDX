@@ -21,7 +21,7 @@ const WOUNDS := 3                      # shown on one body, the newest
 const SLOTS := ["a", "b", "c"]
 const BLADE_S := 90.0                  # a bloody blade is wiped, bit by bit, over this long; at once in water
 
-static var _table: Dictionary = {}
+static var _table: Dictionary = {}      # op_lint: static ok, blood is drawn on the main thread; a worker only calls something else of this name
 
 var level := Callable()                # () -> "off" | "low" | "full"
 var drops: Array[Dictionary] = []

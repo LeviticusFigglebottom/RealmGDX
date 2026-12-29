@@ -6013,7 +6013,14 @@ func _tick_combat_feedback(dt: float) -> void:
 		if not aim_hud.is_forwarding() and hud != null:
 			aim_hud.bind_widget(hud)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
-		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		var close := player_ctrl.ranged_draw
+		var full := false
+		if arch == "recurve_bow" and close > 0.0 and not _mechanical():
+			# the gap is how far the arrow may stray, let go now: it closes as he draws and opens again as his arm tires
+			var stray := BowDraw.stray_deg(close, BowDraw.over_s(player_actor.fsm), player_actor.vitals.stamina)
+			full = close >= 1.0 and stray < 0.05
+			close = clampf(1.0 - stray / maxf(float(BowDraw.row().get("stray_deg", 5.0)), 0.1), 0.02, 1.0)
+		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, close, not fp, full)
 		_show_combat_sides(rows, ranged)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
 	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
