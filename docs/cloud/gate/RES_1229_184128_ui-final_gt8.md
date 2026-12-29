@@ -6,6 +6,8 @@ test_keys_photo_valley: on the newer e3ce9742 instead (RES_1229_184444_ui-final2
 test_keys_photo too runs on e3ce9742, which changes only that test file.
 The five left (test_voice_conductor test_toast_whole test_card_keeps_keys test_awareness_eye test_closed_in_the_valley) taken by GT8 too, 18:57 UTC, on e3ce9742.
 
+test_closed_in_the_valley: red only at its own plant CV3 ("the program hangs": here it ended by itself with 0 after the sheets were left at work). The same row was red on 86ae59887d on 25 December. The rows of the game are green.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_awareness_eye | PASS | 0 | 174 | 0 | 0 |
