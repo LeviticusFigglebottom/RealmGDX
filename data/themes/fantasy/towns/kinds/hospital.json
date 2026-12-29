@@ -67,7 +67,7 @@
    "label": "Work a shift on the wards",
    "hint": "Carry, wash, hold a hand. Hard and grim, a few coppers, and the matron's respect.",
    "once_per_day": true,
-   "effects": [{"coin": 6}, {"tire": 180.0}, {"friend": 4}, {"fame": 1}, {"standing": "heal_wounded"}],
+   "effects": [{"coin": 12}, {"tire": 180.0}, {"friend": 4}, {"fame": 1}, {"standing": "heal_wounded"}],
    "text": "Basins, linen, a man who will not stop calling for his mother. By the end you know every bed by name."
   },
   {
