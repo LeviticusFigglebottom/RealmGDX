@@ -10,6 +10,11 @@
 
 **2026-12-25 05:08 UTC: new session started.** I hold `cloud-z-batch9` alone. **If the Z session of 04:53 still runs, write it here.**
 
+**2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
+
+## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
+Base fed5ee5cde. **Point 1 begun** (Audit 11 rows, the magic law's 12 m rule). Not READY; build nothing on it yet. **If another Z session holds this branch, write it here and I yield.**
+
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
 **Batch 10 = `claude/cloud-z-batch10` 2671836802eefec8070f6ad9333e04714d6885ed.** Proof, reds and known faults: INBOX_LEAD, "named", 19:58. Worldgen's twenty and sixty: nothing differs (20:14 UTC); QA: yes. Owed: the lead's bake and Windows checks. Nothing goes in but a cure the lead asks for.
 **Batch 9 = 8858bd9226** is with the owner since 14:13 UTC; its crash at closing is cured in 10 (perf 9a202aef1).
