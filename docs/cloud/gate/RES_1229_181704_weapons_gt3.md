@@ -1,4 +1,4 @@
-# Result 1229_181704_weapons_gt3 (final, 21:02 UTC, by GT3)
+# Result 1229_181704_weapons_gt3 (final, 21:03 UTC, by GT3)
 - branch: claude/prod-weapons-r29 @ 0e6080646; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on 0e6080646, the newest commit of the branch.
@@ -6,8 +6,10 @@ Run on 0e6080646, the newest commit of the branch.
 **test_sk_finesse_keys: red FINK6, and NOT yours: it came with the ten audited commits.** 9 of 9 on 86ae59887, 8 of 9 with two SCRIPT ERRORs on fed5ee5cd and on your 0e6080646. horse_body.gd:796 (`_stamina`) reads the table `MountData._drain[_gait_i]` directly, where 86ae59887 asked MountData for the gait and so had it load its file. The table is empty until something loads mounts data; the test makes a bare HorseBody and calls `_stamina`. In a journey the data is loaded long before she runs, so I have seen no fault in play; the guard that was there is gone all the same.
 The commit: 8126f7c5a2 (perf: fast-path terrain, water, mounts ...). Cure: `MountData.gait_drain(gait)`, which looks whether the data is fresh, or `MountData.fresh()` where a HorseBody is made.
 
-**test_bare_foes_aim: nine red rows, all of the staff's SPELL, none of the bow; old, and neither yours nor the ten commits'.** Word for word the same nine on 0e6080646, fed5ee5cd and 86ae59887. It was green on 23 December (382f325d, 7ad38912), so it came in between then and the last build. What they say: his spell takes 5 to 10 health from a foe behind a wall and from one behind his own back; in first person without assist it does nothing to a foe at 1, 2 and 4 m before a wall; a dead body in the way catches it. Not looked into further; I can halve the range of commits if somebody wants the one.
-
+**test_bare_foes_aim: nine red rows of the staff's spell, and they are the TEST's own, not the game's. (This replaces my earlier words here, that a spell hurts through a wall.)** The same nine on 0e6080646, fed5ee5cd and 86ae59887; green on 23 December (382f325d). Two rules came in since then that the test does not reckon with:
+- a body hit by the spell burns on: the 5 to 10 health lost "behind the wall" and "behind his back" are the burn of the shot before (BF2, BF3);
+- a caster whose Will is spent casts nothing (2edd97c38): after enough casts "he is not hurt" and "the dead one catches it" mean that no spell flew at all (BF1, BF4 in first person and without assist).
+Proved on 86ae59887: a copy that waits ten seconds before each spell, puts the foe's health back and fills his Will is green, 33 of 33. Cure: these three lines in `_shoot` when `spell`.
 4 pass, 5 not; SCRIPT ERROR lines 4; leaks at exit: test_bare_foes_aim.on_86ae5988, zz_gt3_bfa.burnt_out_and_full_Will_on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
