@@ -814,3 +814,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 16:12 UTC: heartbeat (running: 1229_152609_weapons_gt3 test_lock_sight, 1229_154444_motion-r29c_gt3 test_horse_ride.again; 9 waiting)
 - 2026-12-29 16:14 UTC: GT3 takes of 1229_161323_people (b8175a4b): test_first_evening_keys. Results in RES_1229_161323_people_gt3.md.
 - 2026-12-29 16:14 UTC: GT3 takes of 1229_153535_people (b8175a4b): test_people_rules_r29 test_playtest3_wave2 test_opening test_opening_habits test_opening_g32_scene_gate test_crime_chain test_valley_crime_chain test_laws_journey. Results in RES_1229_153535_people_gt3.md.
+- 2026-12-29 16:18 UTC: GT3 takes of 1229_161731_people (e4ebf845): test_people_rules_r29 test_life_law test_life_sentence test_ws3_bribe_kept test_fix_crime. Results in RES_1229_161731_people_gt3.md.
