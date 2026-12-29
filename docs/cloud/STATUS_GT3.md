@@ -1,5 +1,7 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
+**29 December, 15:23 UTC: new GT3 session has started and can push. Now: toolchain, then gem-a (fed5ee5cde), test_every_script_loads, test_country_kept and test_country_settings first.**
+
 ## HANDOFF 25 Dec (GT3, last; 20:36 UTC)
 
 Finished and paused on the owner's word. **Nothing runs, nothing waits, no claim of mine is open; every verdict is in its `gate/RES_<request>_gt3.md`.** I am a test runner: I hold no game code and nothing of mine is to be merged.
