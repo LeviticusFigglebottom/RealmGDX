@@ -70,7 +70,7 @@ func _tour(d: RefCounted, v: LivingValley, n: int) -> void:
 	var at := Vector2(home.x, home.z)
 	var ts := WildEncounters.towns(v)
 	for k in mini(3, ts.size()):
-		var c: Vector2 = (ts[(n * 3 + k) % ts.size()] as Dictionary)["centre"]
+		var c: Vector2 = (ts[(n * 3 + k) % ts.size()] as Dictionary)["pos"]
 		for to: Vector2 in [at.lerp(c, 0.5), c]:
 			LJ.stand(v, LJ.ground(v, Vector3(to.x, 0.0, to.y)))
 			await d.wait_ground()
