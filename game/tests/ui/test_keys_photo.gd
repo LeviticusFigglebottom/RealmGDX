@@ -53,43 +53,51 @@ func _alone() -> void:
 	_menu().visible = false
 	await _frames(10)
 	_ok("PH3", deaf and _pc().input_enabled, "the pause menu goes without a word: he hears the keys again", "deaf before: %s" % deaf)
-	_right()
-	await _frames(10)
-	var tk: ResidentTalk = null
-	for n: Node in root.find_children("*", "Node", true, false):
-		if n is ValleyTalk and not n is SettlementTalk:
-			tk = n as ResidentTalk
-	var keys := tk._candidates()
-	if not _ok("PH4", not keys.is_empty(), "there is somebody to talk to"):
-		return
+	await _sway()
+
+
+## A talk whose speaker stands still: the valley's people have no bodies without a window. The picture is the game's own.
+class Still extends ResidentTalk:
+	var body: Node3D
+	var face := Vector3.ZERO
+
+	func is_open() -> bool:
+		return true
+
+	func _player_body() -> Node3D:
+		return body
+
+	func _speaker() -> Dictionary:
+		return {"face": face, "yaw": 0.0, "turn": 0.6, "others": [], "skip": [] as Array[RID]}
+
+
+func _sway() -> void:
 	var a := _pc().actor
-	var from := a.global_position
-	keys.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return (p["pos"] as Vector3).distance_to(from) < (q["pos"] as Vector3).distance_to(from))
-	var opened := false
-	for c: Dictionary in keys.slice(0, 6):
-		a.global_position = (c["pos"] as Vector3) + Vector3(1.4, 0.1, 0.0)
-		await _ticks(10)
-		var id := tk._person_for(c)
-		tk.talking_key = String(c["key"])
-		if id != 0 and not tk.talk_to(id).is_empty():
-			await _ticks(12)
-			opened = not tk.shot.is_empty()
-			if opened:
-				break
-	if not _ok("PH4", opened, "a talk is open and has its picture"):
+	var tk := Still.new()
+	tk.set_process(false)
+	tk.body = a
+	tk.face = a.global_position + Vector3(0.0, 1.5, -1.6)
+	tk.talking = 1
+	tk.talking_key = "still"
+	tk.panel = DialoguePanel.new()
+	tk.add_child(tk.panel)
+	w.add_child(tk)
+	tk._tick_lens()
+	if not _ok("PH4", not tk.shot.is_empty(), "a talk has its picture"):
 		return
 	var at: Vector3 = tk.shot["at"]
 	var stood := a.global_position
-	var face := tk._shot_face
-	var most := 0.0
+	var made := 0
+	var was := tk._shot_me
 	for step: float in [-0.28, 0.0, 0.14, -0.14, 0.28]:
 		a.global_position = stood + Vector3(step, 0.0, step)
 		tk._tick_lens()
-		most = maxf(most, at.distance_to(tk.shot["at"]) if tk._shot_face == face else 0.0)
-	_ok("PH4", most < 0.001, "he sways and the picture stands", "%.3f m" % most)
+		made += int(tk._shot_me != was)
+		was = tk._shot_me
+	_ok("PH4", made == 0 and at == tk.shot["at"], "he sways and the picture stands", "made anew %d times" % made)
 	a.global_position = stood + Vector3(1.2, 0.0, 0.0)
 	tk._tick_lens()
 	_ok("PH4", tk._shot_me.distance_to(a.global_position) < 0.01, "control: he goes 1.2 m and it is made anew")
 	a.global_position = stood
-	await _shut()
-	a.global_position = from
+	tk.queue_free()
+	await _frames(3)

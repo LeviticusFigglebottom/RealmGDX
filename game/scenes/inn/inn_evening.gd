@@ -2733,6 +2733,20 @@ func _is_world_hud_modal_open() -> bool:
 
 var _had_modal := false
 
+## KeysOwner's three questions, by method's name: it may outlive this room.
+func _page_stands(n: StringName) -> bool:
+	return world_hud == null or world_hud.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if world_hud != null:
+		world_hud.forget_page(n)
+
+
+func _menu_stands() -> bool:
+	return menu != null and menu.visible
+
+
 ## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
 func sync_modal_input_state() -> void:
 	if pc == null:
@@ -2745,9 +2759,9 @@ func sync_modal_input_state() -> void:
 	var resting_now := bubble != null and bool(bubble.resting)
 	var keys := KeysOwner.of(pc)
 	if not keys.stands.is_valid():
-		keys.stands = func(n: StringName) -> bool: return world_hud == null or world_hud.page_stands(n)
-		keys.let_go = func(n: StringName) -> void: world_hud.forget_page(n)
-		keys.stands_still = func() -> bool: return menu != null and menu.visible
+		keys.stands = _page_stands
+		keys.let_go = _let_page_go
+		keys.stands_still = _menu_stands
 	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
 	if world_hud != null:
 		claims.merge(world_hud.pages_open())
