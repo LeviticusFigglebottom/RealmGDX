@@ -3381,6 +3381,8 @@ func action_cycle_hamlet() -> void:
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
+	if _thrown_works != null and is_instance_valid(_thrown_works):
+		_thrown_works.clear()
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
@@ -5696,6 +5698,8 @@ func _on_hero_beat(kind: StringName, info: Dictionary) -> void:
 func _throw_wanted() -> bool:
 	if weapon_loadout == null or Throwing.model(_equipped_world_weapon) == "" or not _equipped_world_weapon.visible:
 		return false
+	if Throwing.work(Throwing.model(_equipped_world_weapon)) != &"":
+		return true                                   # a net or a flask is good for nothing else
 	return dungeon_fight().pick_target(local_slot, Throwing.NEAR_M, 0.5).is_empty()
 
 
@@ -5712,6 +5716,17 @@ func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	return vel
+
+
+## What a net and a flask do where they come down.
+var _thrown_works: ThrownWorks = null
+func thrown_works() -> ThrownWorks:
+	if _thrown_works == null or not is_instance_valid(_thrown_works):
+		_thrown_works = ThrownWorks.new()
+		_thrown_works.name = "ThrownWorks"
+		_thrown_works.host = self
+		add_child(_thrown_works)
+	return _thrown_works
 
 
 ## It leaves his hand toward the crosshair. The thing itself lies where it comes to rest until somebody takes it up
@@ -5735,6 +5750,8 @@ func action_throw(hard: bool) -> Dictionary:
 	if lies != "":
 		proj.keeps = true
 		proj.rested.connect(func(at: Vector3, turn: Basis, stuck: bool) -> void: valley_gear.thrown_rests(lies, at, turn, stuck))
+	if Throwing.work(name) != &"":
+		thrown_works().expect(proj.projectile_id, lies)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var in_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -6113,9 +6130,9 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 	BodyMarks.on_blow(self, hit_info)
 	PlaceMagic.on_hit(self, hit_info)
 	# cloud SK magic: the second and later bodies of one spell do not wear the staff again, and what burns on in a
-	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his).
+	# body is no blow of the hero's: no wear, no freeze, no kick (a death by it is still his). Burning oil likewise.
 	var sk_src := String(hit_info.get("source", "melee"))
-	if sk_src == SpellField.SRC_TICK:
+	if sk_src in [SpellField.SRC_TICK, "fire"]:
 		_deeds_presenter().on_combat_hit(hit_info)
 		_hud_last_sig = ""
 		return

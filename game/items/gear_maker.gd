@@ -102,6 +102,8 @@ static func _forged(data: CraftingData, base_id: String, ctx: Dictionary, opts: 
 	})
 	var noun := _noun(base_id) if base_id.begins_with("wpn.") else _armour_noun(base_id)
 	it.display_name = "%s %s" % [data.material_noun(String(prof.get("dominant_material", "")), String(spec["culture"])), noun]
+	if base_id in ["wpn.thrown.net", "wpn.thrown.flask"]:
+		it.display_name = noun                        # cord and glass: no "iron net", no "iron flask"
 	return it
 
 
