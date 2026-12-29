@@ -23,6 +23,21 @@ const SALT := 0x4EC0
 static var planted := ""
 
 
+## The creatures' animals by quarter, the flock with its day among them (`land_of` of a design, `plan` with that land): they come with that lane's branch
+## (claude/prod-creatures-quarters). Until SettlementAnimals has them no flock goes out here, and nobody walks behind it.
+static func land_of(design: Variant) -> Callable:
+	var g: GDScript = SettlementAnimals
+	return g.call(&"land_of", design) if _has(g, "land_of") else Callable()
+
+
+static func _beasts(rec: Dictionary, seed_v: int, land: Callable) -> Array:
+	return (SettlementAnimals as GDScript).call(&"plan", rec, seed_v, land) if land.is_valid() else []
+
+
+static func _has(g: GDScript, method: String) -> bool:
+	return g.get_script_method_list().any(func(m: Dictionary) -> bool: return String(m["name"]) == method)
+
+
 static func rules() -> Dictionary:
 	return SettlementPeople._data(DATA_REL)
 
@@ -58,10 +73,9 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 		return
 	var folk: Array = cast.get("residents", [])
 	var flock := {}
-	if land.is_valid():
-		for f: Dictionary in SettlementAnimals.plan(rec, int(ctx["seed"]), land):
-			if flock.is_empty() and String(f["species"]) in ["sheep", "goat"] and f.has("day"):
-				flock = f
+	for f: Dictionary in _beasts(rec, int(ctx["seed"]), land):
+		if flock.is_empty() and String(f["species"]) in ["sheep", "goat"] and f.has("day"):
+			flock = f
 	var hands: Array = []
 	var old: Array = []
 	var stay: Array = []

@@ -314,7 +314,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 	if rows.has("flock"):
 		var id7 := String((rows["flock"] as Dictionary).keys()[0])
 		var f := {}
-		for f0: Dictionary in SettlementAnimals.plan(tw.rec, sc.seed_val, sc.day_opts(tw)["land"]):
+		for f0: Dictionary in QuarterDay._beasts(tw.rec, sc.seed_val, sc.day_opts(tw)["land"]):
 			if f.is_empty() and f0.has("day") and String(f0["species"]) in ["sheep", "goat"]:
 				f = f0
 		if not f.is_empty():
