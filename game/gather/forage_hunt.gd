@@ -18,18 +18,39 @@ const SEASON_FORAGE_MOD: Dictionary = {
 }
 
 const GAME_PROFILES: Dictionary = {
-	"deer": {hp = 35.0, meat_qty = 3, fat_qty = 1, hide_id = "hide.raw", bone_qty = 2, spook_dist = 13.0, sight_m = 15.0, hear_m = 14.0},
-	"red_deer": {hp = 42.0, meat_qty = 4, fat_qty = 2, hide_id = "hide.raw", bone_qty = 2, spook_dist = 14.0, sight_m = 16.0, hear_m = 15.0},
-	"elk": {hp = 55.0, meat_qty = 5, fat_qty = 2, hide_id = "hide.raw", bone_qty = 3, spook_dist = 14.0, sight_m = 15.0, hear_m = 14.0},
-	"boar": {hp = 48.0, meat_qty = 4, fat_qty = 3, hide_id = "hide.raw", bone_qty = 2, spook_dist = 11.0, sight_m = 12.0, hear_m = 13.0},
-	"wild_boar": {hp = 52.0, meat_qty = 4, fat_qty = 3, hide_id = "hide.raw", bone_qty = 2, spook_dist = 11.0, sight_m = 12.0, hear_m = 13.0},
-	"fox": {hp = 20.0, meat_qty = 1, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 15.0, sight_m = 16.0, hear_m = 17.0},
-	"lynx": {hp = 32.0, meat_qty = 2, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 15.0, sight_m = 17.0, hear_m = 17.0},
-	"otter": {hp = 18.0, meat_qty = 1, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 12.0, sight_m = 13.0, hear_m = 14.0},
-	"aurochs": {hp = 75.0, meat_qty = 7, fat_qty = 4, hide_id = "hide.raw", bone_qty = 4, spook_dist = 12.0, sight_m = 13.0, hear_m = 12.0},
-	"wolf": {hp = 40.0, meat_qty = 2, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 2, spook_dist = 13.0, sight_m = 16.0, hear_m = 16.0},
-	"blind_fish": {hp = 12.0, meat_qty = 2, fat_qty = 1, hide_id = "", bone_qty = 1, spook_dist = 8.0, sight_m = 2.0, hear_m = 12.0},
+	"deer": {long_m = 1.5, high_m = 1.1, hp = 35.0, meat_qty = 3, fat_qty = 1, hide_id = "hide.raw", bone_qty = 2, spook_dist = 13.0, sight_m = 15.0, hear_m = 14.0},
+	"red_deer": {long_m = 1.9, high_m = 1.35, hp = 42.0, meat_qty = 4, fat_qty = 2, hide_id = "hide.raw", bone_qty = 2, spook_dist = 14.0, sight_m = 16.0, hear_m = 15.0},
+	"elk": {long_m = 2.4, high_m = 1.8, hp = 55.0, meat_qty = 5, fat_qty = 2, hide_id = "hide.raw", bone_qty = 3, spook_dist = 14.0, sight_m = 15.0, hear_m = 14.0},
+	"boar": {long_m = 1.3, high_m = 0.8, hp = 48.0, meat_qty = 4, fat_qty = 3, hide_id = "hide.raw", bone_qty = 2, spook_dist = 11.0, sight_m = 12.0, hear_m = 13.0},
+	"wild_boar": {long_m = 1.3, high_m = 0.8, hp = 52.0, meat_qty = 4, fat_qty = 3, hide_id = "hide.raw", bone_qty = 2, spook_dist = 11.0, sight_m = 12.0, hear_m = 13.0},
+	"fox": {long_m = 0.8, high_m = 0.42, hp = 20.0, meat_qty = 1, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 15.0, sight_m = 16.0, hear_m = 17.0},
+	"lynx": {long_m = 1.1, high_m = 0.7, hp = 32.0, meat_qty = 2, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 15.0, sight_m = 17.0, hear_m = 17.0},
+	"otter": {long_m = 0.75, high_m = 0.28, hp = 18.0, meat_qty = 1, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 1, spook_dist = 12.0, sight_m = 13.0, hear_m = 14.0},
+	"aurochs": {long_m = 2.6, high_m = 1.7, hp = 75.0, meat_qty = 7, fat_qty = 4, hide_id = "hide.raw", bone_qty = 4, spook_dist = 12.0, sight_m = 13.0, hear_m = 12.0},
+	"wolf": {long_m = 1.4, high_m = 0.85, hp = 40.0, meat_qty = 2, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 2, spook_dist = 13.0, sight_m = 16.0, hear_m = 16.0},
+	"blind_fish": {long_m = 0.5, high_m = 0.2, hp = 12.0, meat_qty = 2, fat_qty = 1, hide_id = "", bone_qty = 1, spook_dist = 8.0, sight_m = 2.0, hear_m = 12.0},
+	"ibex": {long_m = 1.4, high_m = 1.0, hp = 34.0, meat_qty = 3, fat_qty = 1, hide_id = "hide.raw", bone_qty = 2, spook_dist = 15.0, sight_m = 18.0, hear_m = 14.0},
+	"antelope": {long_m = 1.4, high_m = 1.0, hp = 30.0, meat_qty = 3, fat_qty = 1, hide_id = "hide.raw", bone_qty = 2, spook_dist = 17.0, sight_m = 20.0, hear_m = 15.0},
+	"wild_horse": {long_m = 2.2, high_m = 1.55, hp = 70.0, meat_qty = 5, fat_qty = 1, hide_id = "hide.raw", bone_qty = 3, spook_dist = 16.0, sight_m = 18.0, hear_m = 16.0},
+	"brown_bear": {long_m = 1.9, high_m = 1.05, hp = 120.0, meat_qty = 6, fat_qty = 5, hide_id = "fur.pelt", bone_qty = 3, spook_dist = 12.0, sight_m = 12.0, hear_m = 16.0},
+	"jaguar": {long_m = 1.6, high_m = 0.86, hp = 60.0, meat_qty = 2, fat_qty = 1, hide_id = "fur.pelt", bone_qty = 2, spook_dist = 14.0, sight_m = 18.0, hear_m = 17.0},
+	"tapir": {long_m = 1.8, high_m = 0.95, hp = 55.0, meat_qty = 5, fat_qty = 2, hide_id = "hide.raw", bone_qty = 2, spook_dist = 11.0, sight_m = 9.0, hear_m = 15.0},
+	"hare": {net = true, long_m = 0.5, high_m = 0.3, hp = 9.0, meat_qty = 1, fat_qty = 0, hide_id = "fur.pelt", bone_qty = 0, spook_dist = 12.0, sight_m = 14.0, hear_m = 16.0},
+	"fowl": {net = true, long_m = 0.5, high_m = 0.45, hp = 8.0, meat_id = "meat.fowl", meat_qty = 1, fat_qty = 0, hide_id = "", bone_qty = 0, spook_dist = 10.0, sight_m = 14.0, hear_m = 12.0},
+	"swan": {long_m = 0.95, high_m = 0.8, hp = 18.0, meat_id = "meat.fowl", meat_qty = 2, fat_qty = 1, hide_id = "", bone_qty = 1, spook_dist = 10.0, sight_m = 16.0, hear_m = 12.0},
+	"squirrel": {net = true, long_m = 0.25, high_m = 0.18, hp = 4.0, meat_qty = 1, fat_qty = 0, hide_id = "", bone_qty = 0, spook_dist = 8.0, sight_m = 12.0, hear_m = 14.0},
 }
+
+## The beasts of the open country (data/themes/fantasy/lands/fauna.json `kinds`, WildlifeHerds' species) -> their row above;
+## one that is not named and has no row of its own is no game.
+const GAME_OF_KIND: Dictionary = {"wild_goat": "ibex", "highland_cattle": "aurochs", "rabbit": "hare", "marmot": "hare", "fennec": "fox", "heron": "fowl",
+	"gamebird": "fowl", "crow": "fowl"}
+const NAME_OF_KIND: Dictionary = {"red_deer": "stag", "wild_horse": "horse", "highland_cattle": "highland bull", "gamebird": "grouse", "brown_bear": "bear", "wild_goat": "goat"}
+const GOOD_NAMES: Dictionary = {"meat.game": "game meat", "meat.fowl": "fowl", "fat.animal": "lard", "hide.raw": "rawhide", "fur.pelt": "pelt", "mon.bone": "bone", "fish.lean": "fish", "live.catch": "live beast"}
+const HEAL_DAYS := 5                 # a land forgets one kill in so many days
+const REGROW_DAYS := 9               # and another beast stands where one was killed
+const LIES_DAYS := 3                 # an undressed carcass is gone after this (wolves, ravens)
+const DOWN_MAX := 40
 
 const WEAPON_PROFILES: Dictionary = {
 	"bow": {max_range_m = 28.0, base_dmg = 32.0, stealth_mult = 1.85, noise_radius_m = 5.5, noise_loudness = 0.30},
@@ -51,6 +72,11 @@ var tracks: Array[Dictionary] = []            # surface track decals
 var inspected_tracks_by_slot: Dictionary = {} # int -> Array[int]
 var op_serial_by_slot: Dictionary = {}        # int -> int
 var _track_seq: int = 0
+## The open country's hunt (BeastHunt): what lies dead, which beasts of the herds are gone, which lands are hunted.
+var down: Dictionary = {}                     # id -> {key, kind, game, creature, pos, yaw, s, wounds, burnt, slot, day, dressed, seen}
+var fallen: Dictionary = {}                   # beast key -> the day it fell
+var hunted: Dictionary = {}                   # land -> [kills still remembered, on which day]
+var _down_seq: int = 0
 
 
 func _init(p_data: SgData, p_seed: int = 1337, p_season: String = "autumn") -> void:
@@ -550,6 +576,126 @@ func field_dress(
 	}
 
 
+# ==============================================================================
+# THE OPEN COUNTRY'S HERDS (BeastHunt)
+# ==============================================================================
+
+## A beast of the herds has fallen at `at`. Returns the carcass's id.
+func beast_down(key: String, at: Vector3, row: Dictionary) -> int:
+	var today := int(row.get("day", 0))
+	tidy(today)
+	_down_seq += 1
+	down[_down_seq] = {"key": key, "kind": String(row.get("kind", "")), "game": String(row.get("game", "")), "creature": String(row.get("creature", "")), "pos": at,
+		"yaw": float(row.get("yaw", 0.0)), "s": float(row.get("s", 1.0)), "wounds": maxi(1, int(row.get("wounds", 1))), "burnt": bool(row.get("burnt", false)),
+		"slot": int(row.get("slot", 0)), "day": today, "dressed": false, "alive": bool(row.get("alive", false))}
+	fallen[key] = today
+	var land := String(row.get("land", ""))
+	hunted[land] = [hunted_now(land, today) + 1.0, today]
+	while down.size() > DOWN_MAX:
+		down.erase(down.keys()[0])
+	return _down_seq
+
+
+## What the land still remembers of its dead.
+func hunted_now(land: String, today: int) -> float:
+	var h: Array = hunted.get(land, [])
+	return maxf(0.0, float(h[0]) - float(maxi(0, today - int(h[1]))) / HEAL_DAYS) if h.size() == 2 else 0.0
+
+
+func is_fallen(key: String, today: int) -> bool:
+	return fallen.has(key) and today - int(fallen[key]) < REGROW_DAYS
+
+
+## Lets go of what time has mended.
+func tidy(today: int) -> void:
+	for id: int in down.keys():
+		if today - int(down[id].day) >= (1 if bool(down[id].dressed) or bool(down[id].get("alive", false)) else LIES_DAYS):
+			if bool(down[id].get("alive", false)):
+				fallen.erase(down[id].key)       # nobody came for it: it has worked itself free
+			down.erase(id)
+	for k: String in fallen.keys():
+		if today - int(fallen[k]) >= REGROW_DAYS:
+			fallen.erase(k)
+	for l: String in hunted.keys():
+		if hunted_now(l, today) <= 0.0:
+			hunted.erase(l)
+
+
+## Dresses a carcass. A beast killed at one stroke gives everything; every wound more costs meat, the third the hide, and
+## fire the hide at once. One half grown gives half.
+func dress_down(id: int, slot: int, actor_pos: Vector3) -> Dictionary:
+	if slot < 0 or not down.has(id) or not _vec3_finite(actor_pos):
+		return {ok = false, error = "unknown_carcass:%d" % id}
+	var r: Dictionary = down[id]
+	if bool(r.dressed):
+		return {ok = false, error = "already_dressed"}
+	if Vector2(actor_pos.x, actor_pos.z).distance_to(Vector2((r.pos as Vector3).x, (r.pos as Vector3).z)) > 3.5:
+		return {ok = false, error = "too_far"}
+	var prof: Dictionary = GAME_PROFILES.get(String(r.game), {})
+	if prof.is_empty():
+		return {ok = false, error = "no_game"}
+	if bool(r.get("alive", false)):
+		down.erase(id)                       # it goes along, alive
+		return {ok = true, id = id, kind = String(r.kind), drops = [{item_id = "live.catch", qty = 1}], hide = "none", clean = true, alive = true}
+	var part := 0.5 if float(r.s) < 0.7 else 1.0
+	var over := int(r.wounds) - 1
+	var hide := "burnt" if bool(r.burnt) else ("torn" if over >= 2 else "whole")
+	var drops: Array[Dictionary] = []
+	for row: Array in [[String(prof.get("meat_id", "meat.game")), maxi(1, int(ceilf(float(prof.meat_qty) * part)) - over)], ["fat.animal", int(float(prof.fat_qty) * part)],
+			[String(prof.hide_id), 1 if hide == "whole" else 0], ["mon.bone", int(float(prof.bone_qty) * part)]]:
+		if String(row[0]) != "" and int(row[1]) > 0:
+			drops.append({item_id = String(row[0]), qty = int(row[1])})
+	r["dressed"] = true
+	return {ok = true, id = id, kind = String(r.kind), drops = drops, hide = hide if String(prof.hide_id) != "" else "none", clean = over == 0 and not bool(r.burnt)}
+
+
+func _down_out() -> Dictionary:
+	var out := {}
+	for id: int in down:
+		var r: Dictionary = (down[id] as Dictionary).duplicate()
+		var p: Vector3 = r.pos
+		r["pos"] = [p.x, p.y, p.z]
+		r.erase("seen")
+		out[str(id)] = r
+	return out
+
+
+## Reads the three back, one bad row at a time left out: a carcass is not worth a save that will not load.
+func _hunt_in(src: Dictionary) -> void:
+	var d_v: Variant = src.get("down", {})
+	for k: Variant in ((d_v as Dictionary) if d_v is Dictionary else {}):
+		var r_v: Variant = (d_v as Dictionary)[k]
+		if not String(k).is_valid_int() or not r_v is Dictionary:
+			continue
+		var r: Dictionary = r_v
+		var pv := _parse_vec3(r.get("pos", null))
+		var day_p := SgData.as_int(r.get("day", 0))
+		var yaw_p := SgData.as_float(r.get("yaw", 0.0))
+		var s_p := SgData.as_float(r.get("s", 1.0))
+		var w_p := SgData.as_int(r.get("wounds", 1))
+		var sl_p := SgData.as_int(r.get("slot", 0))
+		if not (bool(pv.ok) and bool(day_p.ok) and bool(yaw_p.ok) and bool(s_p.ok) and bool(w_p.ok) and bool(sl_p.ok)) or not GAME_PROFILES.has(String(r.get("game", ""))):
+			continue
+		var id := String(k).to_int()
+		down[id] = {"key": String(r.get("key", "")), "kind": String(r.get("kind", "")), "game": String(r.get("game", "")), "creature": String(r.get("creature", "")),
+			"pos": pv.value, "yaw": float(yaw_p.value), "s": clampf(float(s_p.value), 0.1, 3.0), "wounds": maxi(1, int(w_p.value)), "burnt": bool(r.get("burnt", false)),
+			"slot": maxi(0, int(sl_p.value)), "day": int(day_p.value), "dressed": bool(r.get("dressed", false)), "alive": bool(r.get("alive", false)), "seen": true}
+		_down_seq = maxi(_down_seq, id)
+	var f_v: Variant = src.get("fallen", {})
+	for k: Variant in ((f_v as Dictionary) if f_v is Dictionary else {}):
+		var fp := SgData.as_int((f_v as Dictionary)[k])
+		if bool(fp.ok):
+			fallen[String(k)] = int(fp.value)
+	var h_v: Variant = src.get("hunted", {})
+	for k: Variant in ((h_v as Dictionary) if h_v is Dictionary else {}):
+		var row: Variant = (h_v as Dictionary)[k]
+		if row is Array and (row as Array).size() == 2:
+			var np := SgData.as_float((row as Array)[0])
+			var hp := SgData.as_int((row as Array)[1])
+			if bool(np.ok) and bool(hp.ok):
+				hunted[String(k)] = [maxf(0.0, float(np.value)), int(hp.value)]
+
+
 func advance_ticks(delta_ticks: int) -> void:
 	if delta_ticks <= 0:
 		return
@@ -638,6 +784,9 @@ func to_shared_save_dict() -> Dictionary:
 		forage_nodes_by_id = fn_out,
 		wildlife_by_id = wl_out,
 		tracks = tr_out,
+		down = _down_out(),
+		fallen = fallen.duplicate(),
+		hunted = hunted.duplicate(true),
 	}
 
 
@@ -725,6 +874,10 @@ func from_shared_save_dict(d: Dictionary) -> Dictionary:
 	forage_nodes_by_id = other.forage_nodes_by_id
 	wildlife_by_id = other.wildlife_by_id
 	tracks = other.tracks
+	down = other.down
+	fallen = other.fallen
+	hunted = other.hunted
+	_down_seq = other._down_seq
 	inspected_tracks_by_slot.clear()
 	op_serial_by_slot.clear()
 	return {ok = true, error = ""}
@@ -743,6 +896,10 @@ func from_save_dict(d: Dictionary) -> void:
 	forage_nodes_by_id = other.forage_nodes_by_id
 	wildlife_by_id = other.wildlife_by_id
 	tracks = other.tracks
+	down = other.down
+	fallen = other.fallen
+	hunted = other.hunted
+	_down_seq = other._down_seq
 	inspected_tracks_by_slot = other.inspected_tracks_by_slot
 	op_serial_by_slot = other.op_serial_by_slot
 
@@ -952,4 +1109,5 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 			return {ok = false, error = "invalid_serial_value", kernel = null}
 		fh.op_serial_by_slot[String(sk).to_int()] = int(sv_p.value)
 
+	fh._hunt_in(src)
 	return {ok = true, error = "", kernel = fh}

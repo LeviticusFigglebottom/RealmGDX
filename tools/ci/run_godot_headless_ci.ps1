@@ -455,6 +455,8 @@ $godotSuites = @(
     @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
     @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
     @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
+    @{ Name = "test_light_here"; Script = "res://world/light/tests/test_light_here.gd" },
+    @{ Name = "test_light_temper"; Script = "res://world/dungeons/tests/test_light_temper.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
@@ -1409,6 +1411,20 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    @{ Name = "test_dungeon_roost"; Script = "res://world/dungeons/tests/test_dungeon_roost.gd" },
+    @{ Name = "test_roost_beast"; Script = "res://world/dungeons/tests/test_roost_beast.gd" },
+    @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
+    @{ Name = "test_wild_monsters"; Script = "res://ai/tests/test_wild_monsters.gd" },
+    @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
+    @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
+    @{ Name = "test_lord_bodies"; Script = "res://creatures/tests/test_lord_bodies.gd" },
+    @{ Name = "test_lord_roofs"; Script = "res://world/dungeons/tests/test_lord_roofs.gd" },
+    @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
+    @{ Name = "test_beast_warns"; Script = "res://ai/tests/test_beast_warns.gd" },
+    @{ Name = "test_beast_hunt"; Script = "res://world/fauna/tests/test_beast_hunt.gd" },
+    @{ Name = "test_beast_tracks"; Script = "res://world/fauna/tests/test_beast_tracks.gd" },
+    @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
+    @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
@@ -1946,6 +1962,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
         @{ Name = "test_site_ladders"; Script = "res://scenes/valley/tests/test_site_ladders.gd" },
         @{ Name = "test_ladder_in_play"; Script = "res://scenes/valley/tests/test_ladder_in_play.gd" },
+        @{ Name = "test_dungeon_watch"; Script = "res://world/dungeons/tests/test_dungeon_watch.gd" },
         @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },

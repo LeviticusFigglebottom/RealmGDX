@@ -938,6 +938,462 @@
       "generator": "tools/audio_synth/generate_sfx_pack.py"
     },
     {
+      "name": "seal_bark_1",
+      "kind": "sfx",
+      "seconds": 2.0,
+      "prompt": "A seal barks from the rocks, gruff and wet, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:seal:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "seal_bark_2",
+      "kind": "sfx",
+      "seconds": 2.0,
+      "prompt": "A seal barks from the rocks, gruff and wet, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:seal:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "seal_growl_1",
+      "kind": "sfx",
+      "seconds": 1.3,
+      "prompt": "A bull seal growls at somebody who comes too near, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:seal:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "snake_rattle_1",
+      "kind": "sfx",
+      "seconds": 2.4,
+      "prompt": "A rattlesnake's rattle, dry horn at sixty strokes a second, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:rattlesnake:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "adder_hiss_1",
+      "kind": "sfx",
+      "seconds": 2.2,
+      "prompt": "An adder hisses, out and in and out, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:adder:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "frog_croak_1",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "Frogs croak by still water, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:frog:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "frog_croak_2",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "Frogs croak by still water, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:frog:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "frog_croak_3",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "Frogs croak by still water, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:frog:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "toad_trill_1",
+      "kind": "sfx",
+      "seconds": 1.6,
+      "prompt": "A toad's long slow creak, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:toad:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "toad_trill_2",
+      "kind": "sfx",
+      "seconds": 1.6,
+      "prompt": "A toad's long slow creak, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:toad:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "coyote_yip_1",
+      "kind": "sfx",
+      "seconds": 3.1,
+      "prompt": "A coyote yaps and howls, the howl breaks, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:coyote:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "coyote_yip_2",
+      "kind": "sfx",
+      "seconds": 3.1,
+      "prompt": "A coyote yaps and howls, the howl breaks, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:coyote:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "camel_groan_1",
+      "kind": "sfx",
+      "seconds": 2.2,
+      "prompt": "A camel groans, gargling, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:camel:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "camel_groan_2",
+      "kind": "sfx",
+      "seconds": 2.2,
+      "prompt": "A camel groans, gargling, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:camel:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "musk_ox_roar_1",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "A musk ox roars low in the chest, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:musk_ox:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "musk_ox_roar_2",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "A musk ox roars low in the chest, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:musk_ox:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "elephant_rumble_1",
+      "kind": "sfx",
+      "seconds": 2.9,
+      "prompt": "An elephant's rumble, almost too low to hear, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:elephant:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "elephant_trumpet_1",
+      "kind": "sfx",
+      "seconds": 2.0,
+      "prompt": "An elephant trumpets, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:elephant:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "marten_chatter_1",
+      "kind": "sfx",
+      "seconds": 1.7,
+      "prompt": "A marten chatters and growls, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:pine_marten:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "otter_chirp_1",
+      "kind": "sfx",
+      "seconds": 1.2,
+      "prompt": "An otter whistles to another, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:otter:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "otter_chirp_2",
+      "kind": "sfx",
+      "seconds": 1.2,
+      "prompt": "An otter whistles to another, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:otter:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "squirrel_chatter_1",
+      "kind": "sfx",
+      "seconds": 1.8,
+      "prompt": "A squirrel scolds from a tree, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:squirrel:alarm"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "swan_call_1",
+      "kind": "sfx",
+      "seconds": 1.1,
+      "prompt": "A swan calls twice, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:swan:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "swan_hiss_1",
+      "kind": "sfx",
+      "seconds": 1.3,
+      "prompt": "A swan hisses, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:swan:warn"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hedgehog_snuffle_1",
+      "kind": "sfx",
+      "seconds": 1.6,
+      "prompt": "A hedgehog snuffles in dry leaves, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:hedgehog:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "monkey_howl_1",
+      "kind": "sfx",
+      "seconds": 2.3,
+      "prompt": "A monkey howls from the treetops, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:monkey:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "jaguar_saw_1",
+      "kind": "sfx",
+      "seconds": 2.8,
+      "prompt": "A jaguar's sawing cough in the dark, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:jaguar:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "tapir_whistle_1",
+      "kind": "sfx",
+      "seconds": 1.0,
+      "prompt": "A tapir's thin whistle, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:tapir:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "gull_cry_1",
+      "kind": "sfx",
+      "seconds": 2.4,
+      "prompt": "Gulls cry, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_gull:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "gull_cry_2",
+      "kind": "sfx",
+      "seconds": 2.4,
+      "prompt": "Gulls cry, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_gull:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "owl_hoot_1",
+      "kind": "sfx",
+      "seconds": 2.9,
+      "prompt": "An owl hoots at night, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_owl:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "owl_hoot_2",
+      "kind": "sfx",
+      "seconds": 2.9,
+      "prompt": "An owl hoots at night, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_owl:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hawk_cry_1",
+      "kind": "sfx",
+      "seconds": 1.4,
+      "prompt": "A hawk cries high up, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_kite:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "parrot_squawk_1",
+      "kind": "sfx",
+      "seconds": 1.2,
+      "prompt": "A parrot squawks, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:wild_parrot:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "step_shell_1",
+      "kind": "sfx",
+      "seconds": 0.25,
+      "prompt": "A crab's feet on stones, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:crab:foot"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "step_shell_2",
+      "kind": "sfx",
+      "seconds": 0.25,
+      "prompt": "A crab's feet on stones, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:crab:foot"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "shell_tick_1",
+      "kind": "sfx",
+      "seconds": 0.9,
+      "prompt": "A beetle's joints tick, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:glass_beetle:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "shell_tick_2",
+      "kind": "sfx",
+      "seconds": 0.9,
+      "prompt": "A beetle's joints tick, no music",
+      "category": "creature",
+      "priority": 2,
+      "covers": [
+        "creature:glass_beetle:idle"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
       "name": "step_cloven_1",
       "kind": "sfx",
       "seconds": 0.2,
