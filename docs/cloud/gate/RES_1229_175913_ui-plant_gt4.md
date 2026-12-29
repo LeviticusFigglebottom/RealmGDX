@@ -4,6 +4,8 @@
 
 **test_voice_conductor does not load, so it says nothing about the plant; and the same file is on the head of claude/prod-ui-r29.** Line 206 calls `_ok(tag, condition, text)`; `_ok` in this file is `(tag, what: String, cond: bool, detail)` (line 31): the second and third argument are the wrong way round. It came with 7a1860f50f. Until they change places, the suite is red on your real branch too, and test_every_script_loads with it (by reading; not run there). Give me the new sha and I run it at once.
 
+**test_grammar_fixes: check 10 bites and no other** ("nobody buries himself, nor who was only knocked down": of 52 asked 28 themselves, 12 living, 4 dead). As planted: the cure of 574e1d488b is what this tree lacks.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_voice_conductor | - | RED (exit 1) | 3 | 0 | 3 | - | d6c87d3c |
