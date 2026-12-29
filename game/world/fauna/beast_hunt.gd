@@ -272,11 +272,29 @@ func strike(b: Dictionary, damage: float, dir: Vector3, slot: int, how: String) 
 	elif b.has("g") and _stands(b) and _face_him(b.g, view.fauna.kinds[String(b.kind)], int(b.i), dealt, slot):
 		_hurt.erase(b.key)                # it does not run from this
 		return {"hit": true, "target_id": "beast:" + String(b.key), "damage": dealt, "defeated": false, "species": String(b.kind), "clean": false}
+	if not down and b.has("g"):
+		(((b.g as Dictionary)["m"] as Array)[int(b.i)] as Dictionary)["jolt"] = [0.0, Vector2(dir.x, dir.z).normalized()]
 	if b.has("g") and view != null:
 		view.startle(b.g, from)
 	elif b.has("w") and herds != null:
 		herds.scare(b.w, from)
 	return {"hit": true, "target_id": "beast:" + String(b.key), "damage": dealt, "defeated": down, "species": String(b.kind), "clean": down and int(h.n) == 1 and not bool(h.fire)}
+
+
+## What a blow does to the body that takes it and runs on: thrown over away from it in a moment, and caught again within half
+## a second, whatever its legs are doing. `m`: its row in the herd, which keeps the clock.
+const JOLT_S := 0.5
+const JOLT_LEAN := 0.21                # radians
+static func jolt(m: Dictionary, dt: float) -> Basis:
+	var j: Array = m["jolt"]
+	var t := float(j[0]) + dt
+	var way: Vector2 = j[1]
+	if t >= JOLT_S or way == Vector2.ZERO:
+		m.erase("jolt")
+		return Basis()
+	j[0] = t
+	var k := smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.1, JOLT_S, t))
+	return Basis(Vector3(way.y, 0.0, -way.x), JOLT_LEAN * k)
 
 
 # ------------------------------------------------------------------ the net

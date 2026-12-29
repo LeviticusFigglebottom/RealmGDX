@@ -232,6 +232,50 @@ class Fall:
                 ends.append((best, {n: list(key["pose"][n]) for n in was}))
             key["pose"].update(min(ends, key=lambda e: e[0])[1])
 
+    def lay_head(self, key, neck):
+        """The head of one that lies on its flank is down on its cheek and the neck behind it on the ground: turned at every
+        joint, from more than one side, until all of it is as low as the floor lets it. Not balanced on the tip of its nose."""
+        p = key["pose"]
+        for n in neck:
+            p.setdefault(n, [0.0] * 6)
+        g = self.g
+        nb = [self.names.index(n) for n in neck]
+        hb = [i for i in self.ids("head", "jaw")]
+        body = [i for i in nb if i not in hb and (g.b == i).any()]        # in some a joint of the neck carries nothing
+        was = {n: list(p[n]) for n in neck}
+        moves = [(n, c) for n in neck for c in (1, 0, 2)]
+        most = {0: 34, 1: 58, 2: 50}
+
+        def bad():
+            M = self.M(key)
+            q = 0.0
+            for ids, w in ((hb, 1.6), (body, .7)):
+                if ids:
+                    q += w * g.mean(M, ids) + 7 * max(0.0, -g.low(M, ids) - .4 * self.sink)
+            q += .5 * max(0.0, g.low(M, hb))
+            return q + sum(abs(a - b) for n in neck for a, b in zip(p[n], was[n])) * 2.2e-4 * self.high
+        ends = []
+        for y, r_ in ((0, 0), (25, 0), (-25, 0), (0, 30), (0, -30), (18, 25), (-18, -25)):
+            for n in neck:
+                p[n] = list(was[n])
+                p[n][1] += y
+            p["head"][2] += r_
+            best = bad()
+            for step in (16, 16, 8, 8, 4, 2):
+                for n, c in moves:
+                    for d in (-step, step):
+                        o = p[n][c]
+                        if abs(o + d - was[n][c]) > most[c]:
+                            continue
+                        p[n][c] = o + d
+                        q = bad()
+                        if q < best - 1e-5:
+                            best = q
+                        else:
+                            p[n][c] = o
+            ends.append((best, {n: list(p[n]) for n in neck}))
+        p.update(copy.deepcopy(min(ends, key=lambda e: e[0])[1]))
+
     def lay_legs(self, key, over=0.0):
         """Nor does a dead leg hang in the air: its foot goes down until it lies (the upper of two a little over the other)."""
         R = rot(key["pose"]["body"])
@@ -739,7 +783,7 @@ def beast_fall(f):
     prev = {}
     hand = wing = None
     order = [N - 1] + list(range(N - 1))                               # how it comes to lie is found on the last key
-    keys, end = {}, None
+    keys, end, cheek = {}, None, None
     for i in order:
         t = i / (N - 1)
         p = f.base(t, (.1, .6))
@@ -759,7 +803,7 @@ def beast_fall(f):
             f.add(p, "neck1", [flat * at([(0, 0), (.13, -20, "out"), (.3, -12), (head_at, 58 if breast else 10, "in"), (head_at + .1, 52 if breast else 6, "out")], t), loll * .5 * turn, 0])
             f.add(p, "neck2", [flat * at([(0, 0), (.13, -10, "out"), (.34, -14), (head_at, 20 if breast else -4, "in")], t), loll * turn, 0])
             f.add(p, "head", [flat * at([(0, 0), (.13, 16, "out"), (.45, 26), (head_at, -20 if breast else -30, "in"), (head_at + .08, -12 if breast else -22, "out"), (.96, -16 if breast else -26)], t), loll * .4 * turn, (16 if breast else 4) * turn])
-        f.add(p, "jaw", [(.4 + .6 * flat) * at([(0, 0), (.12, 24, "out"), (.45, 10), (head_at, 20, "in"), (1, 14)], t), 0, 0])
+        f.add(p, "jaw", [(.4 + .6 * flat) * at([(0, 0), (.12, 24, "out"), (.45, 10), (head_at, 20, "in"), (1, 14 if breast else 7)], t), 0, 0])
         for j, n in enumerate(tails):
             f.add(p, n, [at([(0, 0), (.16, -8 if j == 0 else 0, "out"), (.5, -4 if j == 0 else 0), (.86, 0)], t), at([(.3, 0), (.86, (-9 if breast else -5), "soft")], t), 0])
         feet = {}
@@ -784,6 +828,10 @@ def beast_fall(f):
             q = at([(chest_at, 0), (roll_at + .04, 1, "in")], t)
             for n, w in end[0].items():
                 p[n] = [a + (b - a) * q for a, b in zip(p.get(n, [0.0] * 6), w)]
+        if end and cheek:                                             # the neck goes over with the body, the head is the last of it to be down
+            q = at([(hind_at, 0), (head_at, 1, "in")], t)
+            for n, w in cheek.items():
+                p[n] = [a + (b - a) * q for a, b in zip(p[n], w)]
         key = {"t": t, "pose": p, "feet": feet, "attach": att}
         f.drop(key, trunk, -.01 * f.size, only_up=t < chest_at)
         side = 1 if not breast and turn > .6 else 0
@@ -792,6 +840,9 @@ def beast_fall(f):
                 f.lay_legs(key, over=.07 * hip)
             if man:
                 f.lay_arms(key)
+            elif not breast:
+                f.lay_head(key, neck)
+                cheek = {n: list(p[n]) for n in neck}
             end = ({n: list(p[n]) for n in p if n.startswith(("upper_arm", "lower_arm"))}, {n: list(v) for n, v in key["feet"].items()})
         if hand is None and man:
             hand = f.flat_hand(p, key) or [0.0] * 6
@@ -806,7 +857,10 @@ def beast_fall(f):
             if wing is None:
                 wing = f.fold(key, "l")
             f.shut(key, "l", wing, at([(.34, 0), (.8, 1, "in")], t))
-        if not man:
+        if cheek:
+            if t < head_at:                                           # after that it lies as lay_head() left it, an ear or a tusk pressed in
+                f.lay(key, neck, both=False, ch=side)
+        elif not man:
             lies = t >= head_at + .01
             for _ in range(2 if lies else 1):                          # again, now that the head is level at the end of it
                 f.lay(key, neck, both=lies, ch=side)

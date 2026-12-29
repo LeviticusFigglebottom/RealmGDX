@@ -836,6 +836,8 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			y = l.x
 			stood = stood * Basis(Vector3.RIGHT, l.y)
 		m["at"] = Vector3(p.x, y, p.y)
+		if m.has("jolt"):
+			stood = BeastHunt.jolt(m, dt) * stood
 		cr.add(Transform3D(stood.scaled(Vector3(s, s, s)), Vector3(p.x, y, p.y)), play, coat if cr == herd else 0, tint if cr == herd else Color.WHITE)
 		cr = herd
 

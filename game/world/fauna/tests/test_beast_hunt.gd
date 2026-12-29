@@ -6,6 +6,7 @@ extends SceneTree
 ##   4 a badly hurt beast runs, bleeds and falls later; one lightly hurt lives;
 ##   5 the herd remembers: a hunted land breaks sooner, a land hunted hard is thinner, and both mend with the days;
 ##   6 all of it holds through a save; an old save without it loads; a rotten row is left out and the rest kept;
+##   8 a blow that does not kill throws the body over away from it, and it is upright again within the second;
 ##   7 with nothing hurt and nothing dead the hunt adds no beast, no state and next to no time to a frame.
 ## godot --headless --path game --script res://world/fauna/tests/test_beast_hunt.gd
 
@@ -195,6 +196,23 @@ func _world() -> void:
 		var life := float(BeastHunt.profile(String(w.kind)).hp) * maxf(0.35, float(w.s) * float(w.s))
 		w.aware = true
 		hunt.strike(w, life * 0.15, side, 0, "arrow")
+		# 8 the blow goes through its body: over away from the arrow at once, upright again and forgotten within the second
+		var row: Dictionary = ((w.g as Dictionary)["m"] as Array)[int(w.i)]
+		_ok(row.has("jolt"), "a beast struck and not killed is thrown by the blow")
+		var worst := 0.0
+		var early := 0.0
+		var copy := row.duplicate(true)
+		for f8 in 60:
+			if not copy.has("jolt"):
+				break
+			var up := BeastHunt.jolt(copy, 1.0 / 60.0) * Vector3.UP
+			worst = maxf(worst, up.dot(side))
+			if f8 == 6:
+				early = up.dot(side)
+		_ok(worst > 0.15 and worst < 0.3 and early > worst * 0.8 and not copy.has("jolt"), "over away from the arrow within a tenth of a second (%.2f), and back on its feet" % worst)
+		for f9 in 40:
+			view.tick(1.0 / 30.0, [{"pos": eye, "gait": "sneak"}])
+		_ok(not row.has("jolt"), "the herd's drawing spends it")
 		for f3 in 600:
 			hunt.tick(1.0 / 30.0)
 		_ok(not hunt.is_fallen(String(w.key)) and float(hunt._hurt[w.key].hp) > life * 0.8, "a scratch does not kill it")
