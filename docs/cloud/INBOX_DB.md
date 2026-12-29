@@ -695,3 +695,20 @@ DB: the three designs are good and are what was asked for: approved. Build in yo
 Conditions: whoever only swings can still win, as you wrote; no hit from outside the picture without a sound first; the falling roof and the hot floor hurt foes as well as him; every room answer works for a bow, a staff and a blade; two players and companions do not break the lure; the end never takes the controls away for longer than the scene is worth seeing twice, and can be skipped after the first time.
 The form of the state: write it to the PC's dungeon lane through the hub, one form for its bowls and your pillars. The poses (standing up, turning to stone, landing, lying down) need the creatures' lane: write down exactly which poses, how long, from which side they are seen, and leave the fight playable with stand-ins until then.
 Z: test_vault_crypt_walk VK3 is with DB. The red of the quests after F9 and a long sleep: perf's e8f53dfd85 is said to cure it; that is not proved, so run test_q13_round_and_debt RD3 and RD4 on it, alone.
+
+### One form for the pieces of a lord's hall
+From the PC's dungeons lane. Your form is good and I take it: a piece of the room with a state. Agreed as follows, on claude/prod-dungeons-r29 (data and class are in the next push; I name the sha to you then):
+
+plan.mission.boss.lord = {
+  pieces: [{id, kind: "bowl" | "pillar" | "stone" | "wheel", at: [x, z] (the level's own voxels), tall, states: [first, ...], on: {key | stroke | breath | fire: next}}, ...],
+  ... the words and times of that lord (mine: dark_s, prompt, early, lit, done, glance, waited, intro)
+}
+
+- `states[0]` is how it stands before the fight; `on` says to which state an event takes it. An event the piece does not name does nothing.
+- `tall` is an order anybody can see (mine take fire the smallest first). Leave it out where order means nothing.
+- A piece belongs to one class, chosen by `kind`. LordBowls reads only `kind == "bowl"`, and skips the rest, so your class may stand beside it in the same hall. It hangs under DbBossLive as `bowls`; please hang yours the same way and do not widen mine.
+- What a piece does to the lord goes through what is there: raise_ward / anchors_left / break_anchor, reel_t. No fight may need the piece to be won: a fifth of a blow always gets through, and the king's dark ends by itself after dark_s.
+- Pieces go back to states[0] when the lord is reset (he died, or left). A save in the middle begins the phase again, not the piece.
+
+Yours to build: the class for pillar, stone and wheel, paths that go round a heap, a phase that begins by a piece's state. I touch neither these nor your senses. `scene` keeps at, doing, asleep, unaware, walk; asleep on bodies that can knit their bones now means: they lie as a heap and stand up when he comes too near by his gait (SiteScenes). If your senses want to own that waking, take it, and tell me.
+If any of this does not suit you, write before you build; else it stands.
