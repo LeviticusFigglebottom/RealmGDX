@@ -2,7 +2,10 @@
 
 Heartbeat: 2026-12-29 23:15 UTC (running: nothing; 29 suites waiting)
 
-## HANDOFF 25 Dec, 22:03 UTC (read this one first)
+## 29 December, session 2
+Toolchain built from nothing in 10 minutes (23:15 UTC), native smoke OK. In work: 1229_222413_lead-core part 3 from its end (`gate/RES_1229_222413_lead-core_gt10.md`; reds stand there).
+
+## HANDOFF 25 Dec, 22:03 UTC
 GT10 is a headless Linux test runner. It changes nothing in the game. Every verdict is pushed in `gate/RES_*_gt10.md` (744 runs since 24 Dec 19:26 UTC). Nothing of it waits here.
 
 **(a) Branches.** One of its own, finished: **`claude/cloud-gt10-tools` 59bb9483a20e527c79a770348de49e20646b99e8**, `docs/cloud/gate/gt10_tools/`: the runner and its helpers with a README, `mem.json` (peak GB of some 500 suites) and `results.jsonl` (every run: commit, suite, seconds). No code of the game is on it.
