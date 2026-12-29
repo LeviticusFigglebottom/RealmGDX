@@ -133,7 +133,8 @@ static func generate(plan: Dictionary, p_rules: Dictionary = {}, p_theme: Dictio
 				fw[f] = float(kw[f]) / (1.0 + 2.0 * float(used_fam.get(f, 0)))
 		if fw.is_empty():
 			for f: String in (TH.families as Dictionary).keys():
-				fw[f] = 1.0
+				if not bool((TH.families[f] as Dictionary).get("by_hand", false)):
+					fw[f] = 1.0
 		var fam := R.pick_w(fw)
 		used_fam[fam] = int(used_fam.get(fam, 0)) + 1
 		var pz := build(plan, rid, fam, "pz%d" % ix, R.fork(1000 + ix), RU, TH, opens_of)
@@ -237,7 +238,8 @@ static func _family2(plan: Dictionary, rid: String, far: bool, used: Dictionary,
 	var KW: Dictionary = TH.get("kind_weights", {})
 	var all := {}
 	for f: String in (TH.families as Dictionary).keys():
-		all[f] = 1.0
+		if not bool((TH.families[f] as Dictionary).get("by_hand", false)):      # laid out by an author only (SitePreset)
+			all[f] = 1.0
 	var more: Dictionary = TH.get("kind_more", {})
 	var tables: Array = []
 	for k: String in [String(L.get("kind", plan.kind)), String(plan.kind)]:
