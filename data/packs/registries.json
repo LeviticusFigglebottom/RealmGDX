@@ -5054,6 +5054,11 @@
    "collections": []
   },
   {
+   "id": "combat.trade_weapons",
+   "match": "combat/trade_weapons.json",
+   "collections": []
+  },
+  {
    "id": "progression.schools",
    "match": "progression/schools.json",
    "collections": [
