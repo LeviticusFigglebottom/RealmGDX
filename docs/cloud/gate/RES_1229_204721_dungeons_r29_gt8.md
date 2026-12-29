@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (1 answered, 33 to come, 29 December 21:01 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (5 answered, 29 to come, 29 December 21:04 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: REGION0_test_db_barrow_e2e, test_db_boss_duels, test_db_bosses_e2e. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6, test_db_bosses_unit, test_last_procession, test_site_presets, test_site_puzzles.
+**Taken by GT8.** Running: test_db_boss_duels, test_site_presets, test_site_puzzles. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -9,7 +9,24 @@ test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); 
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| REGION0_test_db_barrow_e2e | **FAIL** | 1 | 240 | 0 | 0 |
 | test_db_barrow_e2e | **FAIL** | 1 | 173 | 0 | 0 |
+| test_db_bosses_e2e | PASS | 0 | 184 | 0 | 1 |
+| test_db_bosses_unit | **FAIL** | 0 | 55 | 22 | 0 |
+| test_last_procession | PASS | 0 | 66 | 0 | 0 |
+
+**REGION0_test_db_barrow_e2e** (rc=1, 240 s)
+```
+  [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys, keys
+SUMMARY: 10/11 PASS, 1 FAIL
+(tail)
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 25 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+  [PASS] BE6 Continue: the hall is without him and his ring is gone from it -- []
+  [PASS] BE6 Continue: the hero has what he took, once -- ["Steel Arming Sword (Slew Eadwulf Under-Lord at the Hollowbone Barrow, yr 5)", "heater shield", "iron dagger", "Padded gambeson", "Mail collar and sleeves", "Wool hose", "leather boots", "leather glo
+SUMMARY: 10/11 PASS, 1 FAIL
+```
 
 **test_db_barrow_e2e** (rc=1, 173 s)
 ```
@@ -22,4 +39,41 @@ region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrin
   [PASS] BE6 Continue: the hall is without him and his ring is gone from it -- []
   [PASS] BE6 Continue: the hero has what he took, once -- ["Steel Arming Sword (Slew Eadwulf Under-Lord at the Hollowbone Barrow, yr 5)", "heater shield", "iron dagger", "Padded gambeson", "Mail collar and sleeves", "Wool hose", "leather boots", "leather glo
 SUMMARY: 10/11 PASS, 1 FAIL
+```
+
+**test_db_bosses_e2e** (rc=0, 184 s)
+```
+SUMMARY: 12/12 PASS, 0 FAIL
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+```
+
+**test_db_bosses_unit** (rc=0, 55 s)
+```
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SUMMARY: 42/42 PASS, 0 FAIL
+```
+
+**test_last_procession** (rc=0, 66 s)
+```
 ```
