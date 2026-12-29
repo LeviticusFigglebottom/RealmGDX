@@ -824,3 +824,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 16:42 UTC: GT3 takes of 1229_164148_people (3862896b): test_orientation_live. Results in RES_1229_164148_people_gt3.md.
 - 2026-12-29 16:49 UTC: heartbeat (running: 1229_151730_gem-a_gt3 test_closed_in_the_valley.old_test_file, 1229_161731_people_gt3 test_life_sentence; 26 waiting)
 - 2026-12-29 16:54 UTC: GT3 takes of 1229_165336_weapons (84ea5c1b): test_wind_mercy_lock test_blood test_combat_rules test_camera_lock_mouse test_swing_contact test_every_script_loads. Results in RES_1229_165336_weapons_gt3.md.
+- 2026-12-29 16:57 UTC: gem-a is whole on fed5ee5cd: every_script_loads, country_kept, country_settings, quit_while_loading, closed_in_the_valley, place_worth, wide_bodies, data_tools green, no new red against 86ae59887. Now: weapons 1229_165336 and the people lane's lists (newest commits).
