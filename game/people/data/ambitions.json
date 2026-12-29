@@ -1,9 +1,9 @@
 {
 	"format": "realm-ambitions",
 	"schema_version": 1,
-	"doc": "What people are after, and how they come by it (PeopleAmbitions; GAME_PLAN 4.8, G046). `n` is the number kept in a Person's row: append, never renumber. `drive` says what moves it: coin (laid by at work; a robbery sets it back; `seller` must part with it), gifts (the town gives; the richest may stand in the way), post (standing; whoever has the post stands in the way), heart (the other's liking), justice (the wrongdoer is dead or taken), seat (settled only by the guild seat's own story). `want` is said after 'I mean to have ...' and 'they have ... at last'; `price` is in coins. In cast, `target` is the other person's key.",
+	"doc": "What people are after, and how they come by it (PeopleAmbitions; GAME_PLAN 4.8, G046). `n` is the number kept in a Person's row: append, never renumber. `drive` says what moves it: coin (laid by at work; a robbery sets it back; `seller` must part with it), gifts (the town gives; the richest may stand in the way), post (standing; whoever has the post stands in the way), heart (the other's liking), justice (the wrongdoer is dead or taken), seat (settled only by the guild seat's own story). `want` is said after 'I mean to have ...' and 'they have ... at last'; `price` is in coins. In cast, `target` is the other person's key; who is in the cast wants those things and no other. Nobody has marry_above of themselves (a wedding nobody saw coming would take whom the player courts): a story may give it with settle().",
 	"settings": {
-		"holders_most": 14,
+		"holders_most": 16,
 		"ambitious_from": 30,
 		"start_from": 150,
 		"start_span": 450,
@@ -11,6 +11,7 @@
 		"blocked_after_days": 6,
 		"blocked_open_most": 2,
 		"blocked_due_days": 21,
+		"asked_before_days": 3,
 		"urgency": 0.55,
 		"rest_days": 24,
 		"apart_days": 3,
@@ -43,7 +44,7 @@
 		"day_watch": {"n": 20, "drive": "post", "want": "the day watch"}
 	},
 	"cast": {
-		"orin_forge": [["guild_seat"], ["marry_above", "marta_quillfeather"]],
+		"orin_forge": [["guild_seat"]],
 		"marta_quillfeather": [["guild_seat"]],
 		"lyra_fenwick": [["guild_seat"]],
 		"maelis_coin": [["counting_house"]],

@@ -1803,8 +1803,8 @@
    "mark_at": {
     "at": "terraces",
     "off": [
-     2.8,
-     0.0
+     0.7,
+     2.7
     ]
    }
   },
@@ -1977,8 +1977,8 @@
    "mark_at": {
     "at": "yard",
     "off": [
-     2.8,
-     0.0
+     1.4,
+     2.4
     ]
    }
   },
@@ -2158,8 +2158,8 @@
    "mark_at": {
     "at": "shrine",
     "off": [
-     2.8,
-     0.0
+     1.4,
+     2.4
     ]
    }
   },
@@ -2339,8 +2339,8 @@
    "mark_at": {
     "at": "cottage",
     "off": [
-     2.8,
-     0.0
+     -2.7,
+     -0.7
     ]
    }
   },
@@ -2520,8 +2520,8 @@
    "mark_at": {
     "at": "highroad",
     "off": [
-     2.8,
-     0.0
+     -2.0,
+     2.0
     ]
    }
   },
@@ -2692,8 +2692,8 @@
    "mark_at": {
     "at": "flagon",
     "off": [
-     2.8,
-     0.0
+     1.4,
+     2.4
     ]
    }
   }
@@ -2868,8 +2868,8 @@
   "kind_mule": {
    "at": "granary",
    "off": [
-    0,
-    0
+    -2.7,
+    -0.7
    ],
    "prop": "mule_stand",
    "prompt": "Look at the mule",
@@ -2879,8 +2879,8 @@
   "wide_loom": {
    "at": "green",
    "off": [
-    0,
-    0
+    -1.4,
+    2.4
    ],
    "prop": "loom",
    "prompt": "Look at the loom",
@@ -2890,8 +2890,8 @@
   "second_wagon": {
    "at": "highroad",
    "off": [
-    0,
-    0
+    -2.7,
+    -0.7
    ],
    "prop": "wagon_body",
    "prompt": "Look at the wagon",

@@ -14,6 +14,7 @@ extends SceneTree
 ##   AM9  the dead: one who stood in the way is dead, the situation is over that night and the wish goes on; the holder is dead, nothing
 ##        of theirs stands open; a captain's heir is the one asked next; whoever is married to another is not waited for; no child and
 ##        no visitor wants anything here (planted: while both live it stays open)
+##   AM10 in every world one stopped wish is told in the first week, never two by the tenth day, and not the same one everywhere
 ##   godot --headless --path game --script res://people/tests/test_ambitions.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -78,6 +79,7 @@ func _go() -> void:
 	_settled()
 	_said()
 	_dead()
+	_early()
 	quit(u.finish())
 
 
@@ -290,6 +292,8 @@ func _dead() -> void:
 	var s3 := _store()
 	var orin := _id(s3, "orin_forge")
 	var p: int = s3.player_join(0, "Wren Alder")
+	(s3.persons[orin]["ambitions"][1] as Dictionary).merge({"template": 15, "target": _id(s3, "marta_quillfeather"), "since": s3.tick, "moved": s3.tick, "progress": 0, "cause": 0, "sit": 0}, true)
+	s3.advance_ticks(DAY)
 	var hopes := not _row(s3, "orin_forge", "marry_above").is_empty()
 	s3.nudge_rel(_id(s3, "marta_quillfeather"), p, 300, 80, E.B_SPOUSE)
 	s3.advance_ticks(DAY)
@@ -299,6 +303,27 @@ func _dead() -> void:
 		if String((s3.extra.get(id, {}) as Dictionary).get("age_band", "adult")) in ["child", "youth"] or s3.is_visitor(id):
 			none = none and A.of(s3, id).is_empty()
 	u.check(none, "AM9 the young and the passers-by want nothing here")
+
+
+## AM10: in every world one stopped wish is told in the first week, not always the same one, and never two at once by the tenth day.
+func _early() -> void:
+	var which := {}
+	var bad: Array = []
+	for seed: int in [1, 2, 3, 5, 7, 11, 13, 21]:
+		var s := _store(seed)
+		var on := 0
+		var most := 0
+		for d in range(1, 11):
+			most = maxi(most, _open(s))
+			if on == 0 and _open(s) > 0:
+				on = d
+				for o: Dictionary in s.open_situations():
+					if int(o["kind"]) == E.situation_kind(&"ambition_blocked"):
+						which[String(s.token(int(o["subkind"])))] = int(which.get(String(s.token(int(o["subkind"]))), 0)) + 1
+			s.advance_ticks(DAY)
+		if on < 2 or on > 7 or most > 1:
+			bad.append([seed, on, most])
+	u.check(bad.is_empty() and which.size() >= 2, "AM10 one stopped wish in the first week, never two, not always the same", [bad, which])
 
 
 func _lines(svc: Object, p: int, npc: int, choice: String) -> String:

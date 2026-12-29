@@ -92,6 +92,7 @@ static func nightly(s: Object) -> void:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	var holders := 0
+	var first := not ids.any(func(id: int) -> bool: return (s.persons[id]["ambitions"] as Array).any(func(a: Dictionary) -> bool: return int(a["since"]) > 0))
 	_bury(s)
 	for id: int in ids:
 		if _able(s, id) and not of(s, id).is_empty():
@@ -104,8 +105,28 @@ static func nightly(s: Object) -> void:
 			_begin(s, id)
 			if not had and not of(s, id).is_empty():
 				holders += 1
-		for i in 2:
-			_step(s, id, s.persons[id]["ambitions"][i])
+		if not first:
+			for i in 2:
+				_step(s, id, s.persons[id]["ambitions"][i])
+	if first:
+		_one_is_far_along(s, ids)
+
+
+## The town was not born the day he came: one of those who want what another has is all but there, and has been told no for some days.
+## So he hears of one in his first week, another one in another world. The rest begin as they begin.
+static func _one_is_far_along(s: Object, ids: Array) -> void:
+	var may: Array = []
+	for id: int in ids:
+		for a: Dictionary in s.persons[id]["ambitions"]:
+			if int(a["target"]) != 0 and String(_spec(template_of(a)).get("drive", "")) in ["coin", "post"] \
+					and _in_the_way(s, id, a, String(_spec(template_of(a))["drive"]), _num("seller_at")) != 0:
+				may.append([id, a])
+	if may.is_empty():
+		return
+	var pick: Array = may[R.below(R.rng(s.seed, may.size(), R.PPL_DECISION, 7, 0, 46), may.size())]
+	pick[1]["progress"] = _num("seller_at")
+	pick[1]["moved"] = s.tick - _num("asked_before_days") * DAY
+	s._touch("persons", pick[0])
 
 
 static func _able(s: Object, id: int) -> bool:
@@ -133,7 +154,7 @@ static func _begin(s: Object, id: int) -> void:
 	var rows: Array = s.persons[id]["ambitions"]
 	var key := String((s.extra.get(id, {}) as Dictionary).get("key", ""))
 	var wishes: Array = (c["cast"] as Dictionary).get(key, [])
-	if E.pole(s.persons[id]["traits"], &"ambitious") >= _num("ambitious_from"):
+	if wishes.is_empty() and E.pole(s.persons[id]["traits"], &"ambitious") >= _num("ambitious_from"):
 		wishes = wishes + ((c["by_role"] as Dictionary).get(String(s.token(int(s.persons[id]["role"]))), []) as Array).map(func(t: String) -> Array: return [t])
 	var done: Array = rows[0].get("done", [])
 	for row: Dictionary in rows:
@@ -451,6 +472,10 @@ static func _tell(s: Object, id: int, other: int, template: String, won: bool, p
 	if there and won and String(_spec(template)["drive"]) == "heart":
 		for pair: Array in [[id, other], [other, id]]:
 			s.nudge_rel(pair[0], pair[1], 100, 10, E.B_SPOUSE)
+		s.persons[id]["spouse"] = other                       # whom nobody else may court now (ValleyFamily.court_status)
+		s.persons[other]["spouse"] = id
+		s._touch("persons", id)
+		s._touch("persons", other)
 		s.emit_event(&"Married", [[id, E.R_AGENT], [other, E.R_TARGET]], s.settlement_id, E.FX_ONE / 2, &"", [ev, 0])
 	elif there and won and String(_spec(template)["drive"]) == "coin":
 		s.persons[other]["wealth"] = int(s.persons[other]["wealth"]) + int(_spec(template)["price"]) * E.FX_ONE
