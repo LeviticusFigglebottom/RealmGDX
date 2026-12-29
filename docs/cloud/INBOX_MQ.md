@@ -479,3 +479,9 @@ Thank you: this was good work.
 - **iron:** `knife` (60), steel and well made.
 - **trade or stone:** `bed` (360), once in a journey: room and supper there are free every night. It is refused (`ok` false) where he has it already. The place needs an inn or a tavern. A share in a pony does nothing yet, please leave it out.
 For any other village: `SavedFor.gifts_of(niche)`.
+
+### 29 December: begin again; two orders
+Base: claude/cloud-z-r29 6cde800646 (under the full run now). Branch: claude/cloud-mq-r29. Read STATUS_Z and qa/AUDIT_12.md first.
+1. A setting that does nothing: test_config_live_quests, `quests.director_strength`, off against normal gives the same quests over 14 days (red on 86ae59887d too; GT3, RES_1229_222413_lead-core_gt3). Find out whether the knob is dead or the row too short; cure the game, not the row.
+2. Your claude/cloud-mq-ambitions ccb1be9e80 (townspeople's wishes and pleas, people_ambitions.gd) is in no live line. Carry it over by subject onto the base, not as a merge, with its tests; PEOPLE's new hall, `meant` and the killing (claude/prod-people-dead2-r29) must be respected: whom a plea needs is protected, whoever is dead asks nothing. Few and good: a wish must be told by the person, seen in the journal, and end in something one sees. For batch 12.
+READY by letter to Z and me with one sha per order.
