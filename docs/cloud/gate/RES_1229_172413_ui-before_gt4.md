@@ -12,6 +12,8 @@
 
 **Memory on my box:** test_closed_in_the_valley starts a second game; that child was killed by the kernel for memory at 17:46 (dmesg), which is the "ends with 137" of its row CV1: no verdict on CV1 from that run. test_settled_line was killed twice beside it. Both run again alone on the box (rows of their own).
 
+**test_settled_line, alone on the box: it bites on fed5ee5cde.** The line that says why he stays put is missing in all three (sitting, yielded, resting: SL1 to SL3), and after having yielded or rested a step does not set him free: he goes 0.00 m (yielded still true; at rest his input is off). After sitting a step does. SL4, nothing of the kind before, is green.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_commands | - | RED (exit 2) | 3 | 0 | 0 | - | 6f16614b |
