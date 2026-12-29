@@ -94,7 +94,7 @@ func _ways() -> void:
 						var from := p.weapon_segment()
 						p._pose_at(t0 + len)
 						var to := p.weapon_segment()
-						var room := 0.0 if planted else RigActor.aside(from, to)
+						var room := 0.0 if planted else RigActor.swings_aside(from, to)
 						for j in range(1, 8):
 							p._pose_at(t0 + len * j / 8.0)
 							var seg := p.weapon_segment()
@@ -126,12 +126,12 @@ func _air() -> void:
 			var live := 0
 			var per: Array[int] = []
 			for i in 110:
-				var had := p.posed
+				var had := p.poses_made
 				await physics_frame
 				if p.fsm.state == ActionFSM.State.ACTIVE:
 					live += 1
-				if p.posed > had:
-					per.append(p.posed - had)
+				if p.poses_made > had:
+					per.append(p.poses_made - had)
 				if live > 0 and not p.fsm.is_attack():
 					break
 			per.sort()
@@ -280,10 +280,10 @@ func _their_blow(arch: String, dir: StringName, heavy: bool, at: Array) -> Array
 		out.append("no blow")
 	var per: Array[int] = []
 	for i in 100:
-		var had := e.posed
+		var had := e.poses_made
 		await physics_frame
 		e.encounter_tick(1.0 / 60.0)
-		per.append(e.posed - had)
+		per.append(e.poses_made - had)
 		if i > 3 and not e.fsm.is_attack():
 			break
 	per.sort()

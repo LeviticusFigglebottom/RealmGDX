@@ -440,7 +440,7 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 	while i < n:
 		i += 1
 		if i > fine:
-			fine = mini(i - 1 + STRETCH, n)
+			fine = mini(i - 1 + WAY_STRETCH, n)
 			var ct_far := lerpf(ta, tb, float(fine) / n)
 			_pose_at(ct_far)
 			var far := _segment()
@@ -494,10 +494,10 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 
 
 ## Whether the blade, between two places of it, can come as near to one of `cand` as _sweep_targets asks. On the straight way between them
-## it is never nearer than half of what both places are off, less the way; and it may swing aside of that (RigActor.aside).
+## it is never nearer than half of what both places are off, less the way; and it may swing aside of that (RigActor.swings_aside).
 func _comes_near(cand: Array, seen: Dictionary, from: Array, to: Array, radius: float) -> bool:
 	var way := maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1]))
-	var most := 0.62 + radius + aside(from, to) * wide_mult
+	var most := 0.62 + radius + swings_aside(from, to) * wide_mult
 	for cd: Array in cand:
 		if not seen.has(cd[0]):
 			var a := Geometry3D.get_closest_points_between_segments(from[0], from[1], cd[2], cd[3])

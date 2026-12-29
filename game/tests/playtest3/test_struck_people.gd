@@ -422,6 +422,22 @@ func _the_watch() -> void:
 	tf._go_on(r, res, hero)
 	ok("SP8", not hero.yielded, "and has him stand up when he is beside him", r["going"])
 	_clear()
+	# Nobody fights any more: he has his word with him, and that page holds the keys. (Left standing by chance, it held them through SP9.)
+	var law := v._deeds_presenter()
+	for _i in 60:
+		if law.is_card_open():
+			break
+		_place(g, hero.global_position + Vector3(1.8, 0.0, 0.0))
+		await _physics(6)
+	await _physics(3)
+	ok("SP8", law.is_card_open() and not v.player_ctrl.input_enabled, "and has his word with him: the page of his arrest", [law.is_card_open(), KeysOwner.of(v.player_ctrl).names()])
+	v.session.deeds.store.goals.erase(pid)          # the matter is settled
+	for _i in 30:
+		if not law.is_card_open():
+			break
+		await _physics(6)
+	await _physics(6)
+	ok("SP8", not law.is_card_open() and v.player_ctrl.input_enabled, "with the matter settled the page goes and he has his keys", KeysOwner.of(v.player_ctrl).names())
 
 
 func _beg() -> void:
