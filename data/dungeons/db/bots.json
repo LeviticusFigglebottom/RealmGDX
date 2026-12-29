@@ -60,7 +60,8 @@
    "read_tell": 0.95, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.05,
    "drink_at": 0.45, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.25, "patient": true, "keep_breath": 0.4
   },
-  "styles": {"parry": {"parry_share": 1.0}, "dodge": {"dodge_share": 1.0}, "guard": {}},
+  "styles": {"parry": {"parry_share": 1.0}, "dodge": {"dodge_share": 1.0}, "guard": {}, "plain_reader": {"learns": false, "read_tell": 0.8, "react_jitter_s": 0.1, "dodge_share": 0.25, "drink_at": 0.4, "keep_breath": 0.3, "swing_gap_s": 0.3}},
+  "plain_reader_doc": "A person who has never heard of this lord and reads him as he goes: four tells in five, guards what a guard holds, steps aside from the rest and now and then from the others, strikes when the lord stands open. The table of docs/cloud/db/LORDS.md (tools/run_db_lords.gd): in a place of his tier he wins two of three; the stranger, who only swings, loses.",
   "stranger": {
    "read_tell": 0.0, "parry_share": 0.0, "choose_weapon": 1.0, "dodge_share": 0.0, "react_jitter_s": 0.25,
    "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0, "swing_gap_s": 0.45

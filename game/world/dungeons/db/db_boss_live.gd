@@ -66,6 +66,10 @@ var _lights: Array = []               # [OmniLight3D, energy]
 var _rng: SiteRng = null
 var _burn_acc := 0.0
 var _burn_at := -1.0
+var _left_line := ""                  # "one thing is left ...": taken back when he takes it (QA AUDIT_11 row 8: it had to wait and came minutes later)
+var _worn: Node3D = null              # his own thing, seen on him (DbLordThing)
+var _worn_item := ""
+var _tell_line := ""                  # the tell of the stroke now on his body: said late it would be a false one
 var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
 var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
 var _trophy_rec: Dictionary = {}      # the body it is on, until it is taken
@@ -227,8 +231,43 @@ func _take_body() -> void:
 		if ((ph as Dictionary).get("room", []) as Array).has("adds"):
 			_adds_called = true
 	_hold_escort()
+	_wear(rec)
 	if hosted:
 		rec["db_seated"] = true          # he keeps his seat until somebody comes into his hall, or strikes him there
+
+
+## His one own thing is seen on him in the fight (a body that draws its own piece needs nothing of ours).
+func _wear(rec: Dictionary) -> void:
+	var item := SiteTrophy.item_for(plan, String(card.id))
+	if String(SiteTrophy.body_row(SiteTrophy.figure_of(plan)).get("piece", "")) != "":
+		return
+	_worn = DbLordThing.node(item)
+	if _worn == null:
+		return
+	_worn.name = "LordThing"
+	add_child(_worn)
+	_worn_item = item
+	_worn_follows()
+
+
+## It goes where his drawn body goes, and off him when he has fallen (then it lies there: _show_trophy).
+func _worn_follows() -> void:
+	if _worn == null:
+		return
+	var rec := boss_rec()
+	if finished or rec.is_empty() or not bool(rec.alive):
+		_worn.queue_free()
+		_worn = null
+		return
+	var high := best._height_of(rec)
+	var at: Vector3 = best.cell_to_world(rec.cell)                    # as his body is drawn, not where the rules have it this tenth of a second
+	if rec.get("drawn_at") is Vector3:
+		at = best.world_base + (rec.drawn_at as Vector3)
+	elif rec.get("drawn") is Vector3:
+		at = rec.drawn
+	var basis := Basis(Vector3.UP, float(rec.get("drawn_yaw", (rec.get("body", {}) as Dictionary).get("yaw", rec.yaw))))
+	var p := DbLordThing.hang(_worn_item, high, float(rec.radius), maxf(float(rec.radius), float(rec.front_m)))
+	_worn.global_transform = Transform3D(basis.scaled(Vector3.ONE * DbLordThing.size_on(high)), at + basis * p)
 
 
 ## The escort waits, at most adds_max of them.
@@ -364,6 +403,7 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	_worn_follows()
 	if (_trophy_seen != null or not _trophy_rec.is_empty()) and not SiteTrophy.is_open(_session(), site_id):   # taken, by whoever took it
 		if _trophy_seen != null:
 			_trophy_seen.queue_free()
@@ -411,12 +451,17 @@ func step() -> void:
 		rec.reel_kind = ""
 		if not who.is_empty():
 			best._face(rec, (who.actor as Node3D).global_position)
+	if _tell_line != "" and float(rec.hold_t) <= 0.0:
+		_unsay_tell()
 	# a new wind-up
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
 		swing_n += 1
 		var striker := int(who.get("slot", 0))
+		var was_dark := fight.dark
+		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
 		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
+		fight.dark = was_dark
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
 		rec.windup_s = float(w.s)
@@ -431,13 +476,13 @@ func step() -> void:
 					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 				if known(striker):
 					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
-				_say(ts)
+				_say_tell(ts)
 			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
 			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
-			_say(t)
+			_say_tell(t)
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
@@ -447,7 +492,7 @@ func step() -> void:
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
 		turned_n += 1
-		_say(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
@@ -566,6 +611,7 @@ func _finish(_rec: Dictionary) -> void:
 	if finished:
 		return
 	finished = true
+	_unsay_tell()
 	_say(DbBossBook.line(card, "slain"))
 	_lights_back()
 	hazards.clear()
@@ -607,7 +653,6 @@ static func _bones_whole(rec: Dictionary) -> bool:
 ## The slain boss's body leaves its trophy (SiteTrophy) where it lies: at the body file's `trophy` point when it has one
 ## (life.points, the standing figure's, turned as he faced), else where he fell; on the nearest floor a player can stand
 ## on, clear of the level's other points.
-var _trophy_left_text := ""
 
 
 func _leave_trophy() -> void:
@@ -627,8 +672,8 @@ func _leave_trophy() -> void:
 	if bool(inner.get("ok", false)) and SiteTrophy.is_open(session, site_id):
 		_trophy_rec = rec
 		_show_trophy()
-		_trophy_left_text = SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near))
-		_say(_trophy_left_text)
+		_left_line = SiteTrophy.words("trophy_left", SiteTrophy.state(session, site_id, plan, near))
+		_say(_left_line)
 
 
 ## The place built again after he was slain: SiteTrophy.with_alone had his body fielded so that his figure can show the
@@ -686,7 +731,7 @@ func _show_trophy() -> void:
 		c = SiteTrophy.spot(reach, c, built.get("origin", Vector3i.ZERO) as Vector3i, _others())   # the place was built anew since
 	points["trophy"] = {kind = "trophy", cell = c}
 	if String(t.piece) == "":
-		_trophy_seen = SiteTrophy.stand_in()
+		_trophy_seen = SiteTrophy.stand_in(String(t.item))
 		add_child(_trophy_seen)
 		_trophy_seen.position = sd._stand_world(slot, c)      # (this node has no place of its own: its child stands in the world's frame)
 
@@ -840,9 +885,21 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+const HARMS := {"room/flood_hurt": "water", "room/fire_hurt": "fire", "room/collapse": "stones"}
+
+
+## What of a harm of the room or of his gaze is left to the player `act` (a lord's thing in the pack: SiteLoot.spare_k).
+func _spared(act: RigActor, what: String) -> float:
+	for row: Dictionary in best._rows:
+		if row.get("actor") == act:
+			return SiteLoot.spare_k(_session(), int(row.get("slot", 0)), what)
+	return 1.0
+
+
 func _hurt(act: RigActor, hp: float, line_path: String) -> void:
 	if act.vitals == null or act.is_down():
 		return
+	hp *= _spared(act, String(HARMS.get(line_path, "")))
 	act.vitals.hp = maxf(1.0, act.vitals.hp - hp)
 	_say(DbBossBook.line(card, line_path))
 
@@ -862,9 +919,10 @@ func _gaze(rec: Dictionary) -> void:
 		if to.length() < 0.01 or rad_to_deg(fwd.angle_to(to.normalized())) <= float(g.get("cone_deg", 70.0)) * 0.5:
 			var held := act.fsm != null and act.fsm.state == ActionFSM.State.BLOCK      # behind a raised guard: his wind, not his health
 			if act.vitals != null:
+				var sk := _spared(act, "gaze")
 				if not held:
-					act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)))
-				act.vitals.stamina = act.vitals.stamina * float(g.get("stamina_k", 0.5))
+					act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)) * sk)
+				act.vitals.stamina = act.vitals.stamina * lerpf(1.0, float(g.get("stamina_k", 0.5)), sk)
 			_say(DbBossBook.line(card, "gaze_held" if held else "gaze_hit"))
 		else:
 			_say(DbBossBook.line(card, "gaze_miss"))
@@ -1063,12 +1121,9 @@ func use(pid: String, player_slot: int) -> Dictionary:
 				SiteTrophy.state(session, site_id, plan, near))
 			if out.ok:
 				points.erase(pid)
-				if _trophy_left_text != "":
-					var vh: Variant = sd.get(&"host") if sd != null else null
-					var hud: Variant = (vh as Object).get(&"hud") if vh is Object and is_instance_valid(vh) else null
-					if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"drop_toast"):
-						(hud as Object).call(&"drop_toast", _trophy_left_text)
-					_trophy_left_text = ""
+				if _left_line != "":
+					_unsay(_left_line)
+					_left_line = ""
 		"record", "survivor":
 			var src := String(p.kind)
 			var save := _save()
@@ -1163,6 +1218,25 @@ func _say(t: String) -> void:
 	said.emit(s)
 	if best != null and is_instance_valid(best):
 		best.notice.emit(s)
+
+
+## Line `t` is no longer so: it is taken off the panel (`waiting_only`: read to its end where it stands), and not said later.
+func _unsay(t: String, waiting_only := false) -> void:
+	if best != null and is_instance_valid(best):
+		best.notice_back.emit(t.strip_edges(), waiting_only)
+
+
+## The tell of a stroke: when the next one comes, or this one has landed, it is not said any more.
+func _say_tell(t: String) -> void:
+	_unsay_tell()
+	_tell_line = t
+	_say(t)
+
+
+func _unsay_tell() -> void:
+	if _tell_line != "":
+		_unsay(_tell_line, true)
+	_tell_line = ""
 
 
 func _cue(ph: int, what := "phase") -> void:
