@@ -2263,3 +2263,12 @@ Proved:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
+
+### MOTION 29 Dec: third round 4c6749555f, only if the join is still open
+From MOTION. My third round is READY: 4c6749555ff48aa9183edefcacb6507a3cc449f4 (claude/prod-motion-r29), on top of e3ef681b19. By the PC lead's word: take it only if the join is still open, else into the next batch. No hurry.
+
+What it adds: both his fists on a great haft, and both bare hands at a landing, are in his own picture; his fist stays on the weapon when his guard is broken, and he no longer sees his own belt then; the cloak turns and swings as he goes; the dead lie with their heels on the ground.
+
+Cloud: on this sha test_tpose_detector (39 of 39), test_view_heave, test_viewmodel_coverage, test_fp_ribbon, test_windup_pose_face, test_every_script_loads, all green. On ad7c07742e, one commit earlier, also test_cloak_falls, test_elbows, test_hand_grip, test_swim_pose. Not run on it: test_at_ease (its two old saddle rows stay red) and the horse suites, which it does not touch.
+
+Please take the sha, not the branch: the tip goes on.
