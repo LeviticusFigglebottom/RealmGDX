@@ -56,6 +56,7 @@ var ways: RoomWay = null               # how the floor lies (the bubble's)
 var mourns := false                    # somebody lies dead in the room: no seat, no drink (InnBubble._room_mourns)
 var door_at := Vector3.INF
 var body_at := Vector3.INF             # by whom they kneel
+var _knee_m := 0.4                     # how far the hips sink when they kneel (his shin)
 var no_way := false                    # nothing leads to his foe,
 var _no_way_s := 0.0                   # for so long now
 var left_room := false                 # out by the door: the bubble takes the body away
@@ -73,6 +74,8 @@ static var gets_up := true             # a planted fault (test_tpose_detector): 
 func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
 	person = p_person
 	key = p_key
+	if is_inside_tree() and rig != null and rig.bones.has(&"lower_leg_l"):
+		_knee_m = clampf((rig.bones[&"lower_leg_l"] as Node3D).global_position.y - global_position.y - S, 0.2, 0.5)
 	bold = int(trait_row[0]) if trait_row.size() > 0 else 0
 	hot = int(trait_row[7]) if trait_row.size() > 7 else 0
 	guard = is_guard
@@ -276,7 +279,7 @@ func _pose(pose: Dictionary) -> void:
 	if mode in [&"seat", &"stand", &"talk"] and not is_down():
 		IdleManners.gesture(pose, null, rig)
 	if mode == &"kneel" and not is_down() and Vector2(body_at.x - global_position.x, body_at.z - global_position.z).length() < 1.3 and velocity.length() < 0.1:
-		ResidentPoses.apply(pose, &"kneel", 0.0, rig.leg_drop_m)
+		ResidentPoses.apply(pose, &"kneel", 0.0, _knee_m)
 	super._pose(pose)
 
 

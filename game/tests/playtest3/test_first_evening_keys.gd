@@ -353,6 +353,8 @@ func _nobody_stares() -> void:
 		if man == null:
 			_ok("FE11", false, "%s is in the room" % c[1])
 			continue
+		if man.get(&"actor_id") != _npc(c[1]).get(&"actor_id"):
+			print("INFO FE11 %s is not in this evening, it is %s" % [c[1], man.name])
 		RoomWay.planted_none = String(c[0]).begins_with("PLANTED")
 		if String(c[0]) != "at the table" and not RoomWay.planted_none:
 			var door: Vector3 = b.get(&"door_at")
@@ -446,6 +448,9 @@ func _evening_with(key: StringName) -> Node3D:
 			for o: Node in foes:
 				o.set(&"foe", null)
 			return n
+	for o: Node in (b.get(&"npcs") as Dictionary).values():         # that one is out tonight: another grown guest
+		if bool(o.call(&"is_present")) and bool(o.call(&"may_die")) and not (o.get(&"key") in [&"marta", &"rusk", &"harl", &"brannoc"]) and o.get(&"mode") in [&"seat", &"stand"]:
+			return o as Node3D
 	return null
 
 

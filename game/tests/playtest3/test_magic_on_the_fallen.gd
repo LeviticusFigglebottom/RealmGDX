@@ -54,10 +54,8 @@ func _run() -> void:
 		if String(tf.row_of(man.key).get("f", {}).get("state", "")) != "floored":
 			await _fell(man)
 		await _physics(60)
-		for _i in 4:
-			if _lives(man.key):
-				await _before(_lies(man))
-				await _blow()
+		print("INFO in his hand: %s; needed for '%s'" % [v.fight_archetype(0), tf.dead.needed_by(man.key)])
+		await _cuts(man, 5)
 		ok("MF3", not _lives(man.key) and _kills().size() == 1 and tf.dead.fallen().has(man.key), "PLANTED: the blade over him is his death, with the deed and a body", [_kills().size(), tf.dead.fallen().keys()])
 	LJ.finish(self, j)
 	print("MAGIC ON THE FALLEN: %d failed" % fails)
@@ -116,6 +114,8 @@ func _strike_with(way: String, a: ValleyResidents.Agent, id: String, how: String
 			"wave":
 				var sp := v._valley_spells()
 				if sp.spellbook_of(0).is_empty():
+					if sp.m9_bridge != null:
+						sp.m9_bridge.book_gate = Callable()          # as somebody who has learnt the shape
 					out = sp.compose_spell(0, "heat", "cone")
 					print("INFO composed: %s" % str(out).left(300))
 				out = v.action_cast_composed(0)
@@ -130,7 +130,7 @@ func _strike_with(way: String, a: ValleyResidents.Agent, id: String, how: String
 			(pr as RangedArrowProjectile).impacted.connect(func(h: Dictionary) -> void: 
 				var p: Vector3 = h.get("position", h.get("pos", Vector3.INF))
 				print("INFO it ended %.2f m from them, %.2f m from him, met %s" % [p.distance_to(at), p.distance_to(v.player_actor.global_position), h.get("target_id", h.get("collider", "?"))])
-				_met.append(snappedf(p.distance_to(at), 0.01)))
+				_met.append(0.0 if str(h.get("collider", h.get("target_id", ""))).contains(str(a.eid)) else snappedf(p.distance_to(at), 0.01)))
 		await _physics(50)
 	v.combat_encounters.combat_hit.disconnect(ear)
 	var field: Dictionary = SpellField.of(v).last

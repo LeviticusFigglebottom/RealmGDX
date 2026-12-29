@@ -125,19 +125,6 @@ func _one(where: String) -> void:
 	ok("KH3", sit.is_empty() and _inside(res.agent("marta_quillfeather").pos), "nobody sits on by the dead, and Marta has not left her bar", sit)
 
 
-func _cuts(a: ValleyResidents.Agent, n: int) -> void:
-	for i in n:
-		if not _lives(a.key):
-			return
-		await _before(_lies(a))
-		var f: Dictionary = tf.row_of(a.key).get("f", {})
-		await _blow()
-		var b := f.get("actor") as RigActor
-		if _lives(a.key) and is_instance_valid(b):
-			print("INFO cut %d: state %s, meant %s, off his view %s, cuts %d, he is %.2f m from them, the swing met %s" % [i + 1, f["state"], f.get("meant"), v.player_ctrl._fallen_off(b), b.finish_cuts,
-				v.player_actor.global_position.distance_to(_lies(a)), str(v.last_melee_swing).left(160)])
-
-
 func _youth() -> void:
 	var y: ValleyResidents.Agent = null
 	for a: ValleyResidents.Agent in _here():
