@@ -1,10 +1,10 @@
-# Result 1229_175627_ui-proof_gt6 (part, 9 to come, by GT6)
+# Result 1229_175627_ui-proof_gt6 (part, 8 to come, by GT6)
 - branch: claude/prod-ui-r29 @ 7a1860f5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_keys_after_the_pack, test_keys_photo, test_keys_photo_valley, test_vault_hero, test_playtest3_wave2, test_voice_conductor, test_grammar_fixes, test_audit11_fixes, test_n_evening_e2e, 17:57 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_grammar_fixes | 7a1860f5 | pass | 46 | 3.4 | 0 |
 
