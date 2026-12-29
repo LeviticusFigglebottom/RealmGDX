@@ -420,7 +420,7 @@ func _run() -> void:
 	await _physics(3)
 	var hb: HorseBody = mounts.body(slot)
 	var beside := hb.global_position + Vector3(1.0, 0.0, 0.0)
-	_stand(v, beside)
+	_stand(v, beside, hb.global_position)               # the key means what he looks at: the mare, not the stable
 	await _physics(2)
 	var rode := mounts.try_interact(slot) and await _until(func() -> bool: return mounts.is_mounted(slot) and mounts._getting_on(slot) == null)      # (he walks round to her side and gets up)
 	var mouth := bp2 + Vector3(0.0, 0.0, 8.0)
