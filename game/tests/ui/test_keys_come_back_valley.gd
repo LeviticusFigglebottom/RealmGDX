@@ -1,8 +1,7 @@
 extends "res://tests/ui/test_keys_come_back.gd"
-## test_keys_come_back in the open valley (its rows are told there).
-##   godot --headless --path game --script res://tests/ui/test_keys_come_back_valley.gd
+## The keys alone, in the valley (KB1).
 
 
-func _initialize() -> void:
+func _init() -> void:
 	where = "valley"
-	super()
+	slices = 1

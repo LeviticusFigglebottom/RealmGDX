@@ -7,7 +7,9 @@ extends SceneTree
 ##   KB3  every page shut by each other way: its own key, its cross, the pad's B
 ##   KB4  a page opened over a talk, a card, the pause menu, a rest
 ## Where: `-- where=flagon` (the opening inn, through the tavern's door; default), `where=valley`.
-##   godot --headless --path game --script res://tests/ui/test_keys_come_back.gd -- where=valley
+## In parts, each a few minutes, side by side: this file and test_keys_come_back_*.gd (`part`, `slice` of `slices`). Together: every row.
+## `slow=88`: every frame takes so many milliseconds more, as in the inn after blows.
+##   godot --headless --path game --script res://tests/ui/test_keys_come_back.gd -- where=valley part=pairs slice=0 slices=1
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const PAGES := {"I": KEY_I, "J": KEY_J, "K": KEY_K, "L": KEY_L, "M": KEY_M, "O": KEY_O, "P": KEY_P, "U": KEY_U,
@@ -20,6 +22,12 @@ var _failed := 0
 var la: RealmLauncher
 var w: Node                      # the valley or the inn
 var where := "flagon"
+var part := "alone"              # alone | pairs | ways | over | rest (ways and over) | all
+var slice := 0
+var slices := 2
+var slow := 0                    # ms
+var _row := 0
+var _ended := true            # false while a block runs
 var home := Vector3.INF
 
 
@@ -45,6 +53,12 @@ func _frames(n := 6) -> void:
 func _ticks(n: int) -> void:
 	for _i in n:
 		await physics_frame
+
+
+## Whether this row is this part's.
+func _mine() -> bool:
+	_row += 1
+	return _row % slices == slice
 
 
 func _put(kc: Key, down: bool) -> void:
@@ -108,10 +122,27 @@ func _state() -> String:
 	var o := MouseCaptureOwner.of(w, 0)
 	var fo := root.gui_get_focus_owner()
 	var out := {"input": c.input_enabled, "paused": paused, "muted": c.muted_actions.keys(), "sit": a.sitting, "yielded": a.yielded,
-		"down": a.is_down(), "bench": a.bench != null, "fsm": a.fsm.state, "override": c.camera_override, "cursor": o.reasons(), "focus": str(fo)}
+		"down": a.is_down(), "refused": _refusals(), "bench": a.bench != null, "fsm": a.fsm.state, "override": c.camera_override, "cursor": o.reasons(), "focus": str(fo)}
 	if where == "flagon":
 		out["resting"] = w.bubble.resting
 	return str(out)
+
+
+## What the bus of the room would not take from him, the last of it.
+func _refusals() -> String:
+	var src: CommandSource = _pc().source
+	return "" if src == null or src.bus.reject_log.is_empty() else "%d, last %s" % [src.bus.reject_log.size(), src.bus.reject_log[-1]]
+
+
+## Struck, staggered or on the floor: that is a fight's doing and not a page's. He is given time to get up.
+func _on_his_feet() -> void:
+	var a := _pc().actor
+	var n := 0
+	while n < 900 and (a.is_down() or a.fsm.state in [ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER, ActionFSM.State.DOWNED]):
+		await _ticks(1)
+		n += 1
+	if n > 0:
+		print("      (struck: %d ticks till he stood)" % n)
 
 
 ## He holds W, then S: the body goes somewhere. "" when it does.
@@ -125,9 +156,12 @@ func _walks() -> String:
 	for k: Key in [KEY_W, KEY_S]:
 		var p := a.global_position
 		_put(k, true)
-		await _ticks(24)
+		for _i in 48:
+			await _ticks(1)
+			most = maxf(most, Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length())
+			if most > 0.3:
+				break
 		_put(k, false)
-		most = maxf(most, Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length())
 		await _ticks(2)
 		if most > 0.3:
 			break
@@ -142,7 +176,11 @@ func _check(gid: String, what: String) -> void:
 		_ok(gid, false, what, "still open after %d Esc; %s" % [esc, _state()])
 		_right()
 		return
+	await _on_his_feet()
 	var why := await _walks()
+	if why != "" and _pc().actor.fsm.state != ActionFSM.State.YIELDED and _pc().actor.is_down():
+		await _on_his_feet()
+		why = await _walks()
 	if not _ok(gid, why == "", what, why):
 		var s := 0                      # how long does it last?
 		while s < 20 and why != "":
@@ -174,31 +212,42 @@ func _right() -> void:
 
 
 func _alone() -> void:
+	_ended = false
 	var acts: Array = (JSON.parse_string(FileAccess.get_file_as_string(DataRoot.dir().path_join("input/actions.json"))) as Dictionary)["actions"]
 	for act: Dictionary in acts:
 		var id := String(act["id"])
-		if id in NOT_ALONE or String(act.get("context", "")) not in ["world", "menu", "global", "any", ""] or id.begins_with("debug") or id.begins_with("slice"):
+		if id in NOT_ALONE or str(act.get("context", "")) not in ["world", "menu", "global", "any", ""] or id.begins_with("debug") or id.begins_with("slice"):
 			continue
 		for ks: Variant in act.get("default_keys", []):
 			if not String(ks).begins_with("KEY_"):
 				continue
 			var kc := OS.find_keycode_from_string(String(ks).trim_prefix("KEY_").replace("KP_", "Kp ")) as Key
+			if not _mine():
+				continue
 			for held: int in ([2, 90] if id == "yield" else [2]):
 				await _key(kc, held)
 				await _frames(10)
 				await _check("KB1", "%s (%s)%s" % [id, ks, " held" if held > 2 else ""])
+	_ended = true
 
 
 func _pairs() -> void:
+	_ended = false
 	for a: String in PAGES:
 		for b: String in PAGES:
+			if not _mine():
+				continue
 			await _key(PAGES[a])
 			await _key(PAGES[b])
 			await _check("KB2", "%s then %s" % [a, b])
+	_ended = true
 
 
 func _ways() -> void:
+	_ended = false
 	for a: String in PAGES:
+		if not _mine():
+			continue
 		await _key(PAGES[a])
 		var up := _open()
 		await _key(PAGES[a])
@@ -206,9 +255,44 @@ func _ways() -> void:
 		await _key(PAGES[a])
 		await _pad(JOY_BUTTON_B)
 		await _check("KB3", "%s and the pad's B" % a)
+		await _key(PAGES[a])
+		var x := _cross()
+		if _open() and x != null:
+			await _click(x.get_global_rect().get_center())
+			await _check("KB3", "%s and a click on %s" % [a, x.name])
+		else:
+			await _shut()
+	_ended = true
+
+
+## The button that shuts the page before him, by its name or its sign.
+func _cross() -> BaseButton:
+	for n: Node in root.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		var sign_ := String((b as Button).text).strip_edges() if b is Button else ""
+		if b.is_visible_in_tree() and not b.disabled and (String(b.name).containsn("close") or sign_ in ["×", "✕", "X", "x"]):
+			return b
+	return null
+
+
+func _click(at: Vector2) -> void:
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	root.push_input(mv, true)
+	for down: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = down
+		ev.position = at
+		ev.global_position = at
+		root.push_input(ev, true)
+		await _frames(2)
+	await _frames(4)
 
 
 func _over() -> void:
+	_ended = false
 	var under := {"the pause menu": func() -> void: await _key(KEY_ESCAPE)}
 	if where == "flagon":
 		under["a talk"] = func() -> void:
@@ -224,18 +308,29 @@ func _over() -> void:
 		under["the wait card"] = func() -> void: await _key(KEY_N)
 	for u: String in under:
 		for p: String in PAGES:
+			if not _mine():
+				continue
 			await (under[u] as Callable).call()
 			await _frames(4)
 			await _key(PAGES[p])
 			await _check("KB4", "%s over %s" % [p, u])
+	_ended = true
 
 
 func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("where="):
 			where = s.trim_prefix("where=")
-	print("=== test_keys_come_back, %s ===" % where)
-	var tmp := OS.get_user_data_dir().path_join("keys_back_" + where)
+		if s.begins_with("part="):
+			part = s.trim_prefix("part=")
+		if s.begins_with("slice="):
+			slice = int(s.trim_prefix("slice="))
+		if s.begins_with("slices="):
+			slices = int(s.trim_prefix("slices="))
+		if s.begins_with("slow="):
+			slow = int(s.trim_prefix("slow="))
+	print("=== test_keys_come_back, %s, %s %d of %d ===" % [where, part, slice + 1, slices])
+	var tmp := OS.get_user_data_dir().path_join("keys_back_%s_%s_%d" % [where, part, slice])
 	FD._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	la = FD.make_launcher(self, tmp, "kb")
@@ -265,12 +360,20 @@ func _run() -> void:
 	home = _pc().actor.global_position
 	why = await _walks()
 	_ok("KB0", why == "", "and from his spot again", why)
-	await _alone()
-	await _pairs()
-	await _ways()
-	await _over()
+	if slow > 0:
+		process_frame.connect(func() -> void: OS.delay_msec(slow))
+	var done := _row
+	if part in ["alone", "all"]:
+		await _alone()
+	if part in ["pairs", "all"]:
+		await _pairs()
+	if part in ["ways", "rest", "all"]:
+		await _ways()
+	if part in ["over", "rest", "all"]:
+		await _over()
+	_ok("KB9", _ended and _row > done, "the part ran to its end", "%d rows" % _row)      # a script error ends a function half-way and says nothing
 	la.queue_free()
 	await _frames(4)
 	FD._rm_tree(tmp)
-	print("=== test_keys_come_back, %s: %d passed, %d failed ===" % [where, _passed, _failed])
+	print("=== test_keys_come_back, %s, %s %d of %d: %d passed, %d failed ===" % [where, part, slice + 1, slices, _passed, _failed])
 	quit(1 if _failed > 0 else 0)
