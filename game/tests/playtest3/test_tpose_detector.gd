@@ -11,7 +11,9 @@ extends SceneTree
 ##   T      never more than two ticks with both upper arms out to the sides, falling and lying dead too
 ##   AIR    never the pose of a fall in one who has not come down
 ##   LEAP   he goes nowhere faster than a man in a hurry (a tick on the bench, the next beside it, was the cure of 26 December)
+##          (JAMMED: the same blow while every step takes the machine too long, so that each is helped out of a jam he is not in)
 ##   LIES   (FELLED forward and back, THROWN) at the end he lies: head, hands, knees and feet on the ground, none in it, none in the air
+##          and not with both hands away from his sides; not all alike
 ##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
 ## PLANT    let go in the bench, by the engine's word (25 December): STRUCK is red
 ## Then the hero blocks and strikes: neither T nor AIR.
@@ -19,6 +21,7 @@ extends SceneTree
 
 const INN_SCENE := "res://scenes/inn/inn_evening.tscn"
 const OUT := 0.80               # how far to the side an upper arm points: 53 degrees off his own plumb line
+const LYING_OUT := 0.30         # ... of one who lies, shoulder to hand
 const LEAP_M := 0.12            # m a tick (7 m/s: flung by a blow he does 4)
 const NpcScript := preload("res://scenes/inn/inn_npc.gd")
 
@@ -47,6 +50,17 @@ static func arms_out(a: RigActor) -> bool:
 		var up := (a.rig.bones[StringName("upper_arm" + sd)] as Node3D).global_position
 		var el := (a.rig.bones[StringName("lower_arm" + sd)] as Node3D).global_position
 		if (el - up).normalized().dot(t) * (1.0 if sd == "_l" else -1.0) < OUT:
+			return false
+	return true
+
+
+## One who lies with both hands away from his own sides: the same cross, on the ground.
+static func lying_cross(a: RigActor) -> bool:
+	var across := (a.rig.bones[&"torso"] as Node3D).global_basis.x.normalized()
+	for sd: String in ["_l", "_r"]:
+		var up := (a.rig.bones[StringName("upper_arm" + sd)] as Node3D).global_position
+		var hand := (a.rig.bones[StringName("hand" + sd)] as Node3D).global_position
+		if (hand - up).normalized().dot(across) * (1.0 if sd == "_l" else -1.0) < LYING_OUT:
 			return false
 	return true
 
@@ -146,6 +160,8 @@ func _not_lying(folk: Array[RigActor]) -> Dictionary:
 			most = Vector2(minf(most.x, up), maxf(most.y, up))
 			if up < LIES_IN.x or up > LIES_IN.y:
 				out[n.name] = "%s %s %.2f" % [out.get(n.name, ""), b, up]
+		if lying_cross(n):
+			out[n.name] = "%s like a cross" % out.get(n.name, "")
 	print("      (their joints are %.2f to %.2f m over the ground)" % [most.x, most.y])
 	return out
 
@@ -189,6 +205,23 @@ func _run() -> void:
 	for n in folk:
 		_blow(n, hero, 8.0)
 	_rows("STRUCK", folk.size(), await _watch(folk, 3.0), true)
+	await _back()
+	NpcScript.all_wedged = true
+	for n in folk:
+		_blow(n, hero, 8.0)
+	_rows("JAMMED", folk.size(), await _watch(folk, 2.0))
+	await _back()
+	NpcScript.wedge_looks = false
+	for n in folk:
+		_blow(n, hero, 8.0)
+	var slow := await _watch(folk, 1.0)
+	NpcScript.wedge_looks = true
+	NpcScript.all_wedged = false
+	_ok("PLANT", "only the clock asked whether they are wedged: they leap", not (slow.leap as Dictionary).is_empty(), str(slow.leap).left(300))
+	if "only=jammed" in OS.get_cmdline_user_args():
+		print("%d passed, %d failed" % [passed, failed])
+		quit(1 if failed > 0 else 0)
+		return
 	await _back()
 	for n in folk:
 		_blow(n, null, 6.0)
@@ -245,6 +278,18 @@ func _run() -> void:
 	_ok("THROWN", "T: %d people killed by a heavy blow, no arms out to both sides, falling or lying" % folk.size(), (was.t as Dictionary).is_empty(), str(was.t))
 	lie = _not_lying(folk)
 	_ok("THROWN", "LIES: thrown on their backs", lie.is_empty(), str(lie))
+	var ways := {}
+	for n in folk:
+		ways["%d %s" % [n.anim.lies_as % RigAnimator.LIES_ON_BACK.size(), n.anim.lies_left]] = true
+	_ok("THROWN", "WAYS: they do not all lie alike", ways.size() >= 3, "%d ways" % ways.size())
+	await _back()
+	RigAnimator.lies_alike = true
+	for n in folk:
+		_blow(n, hero, 500.0, true)
+	await _watch(folk, 2.0)
+	RigAnimator.lies_alike = false
+	lie = _not_lying(folk)
+	_ok("PLANT", "both arms along the ground: the lying cross is told", str(lie).contains("cross"), str(lie).left(200))
 	await _back()
 	RigAnimator.death_eases = false
 	for n in folk:
