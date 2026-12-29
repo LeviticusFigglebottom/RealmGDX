@@ -1434,7 +1434,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_dir: Vector3 = params.get("hit_dir", Vector3.FORWARD) as Vector3
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
-	if kind == TOWNSMAN and (not bool(target.get("meant", false)) or String(target["state"]) == "floored"):
+	if kind == TOWNSMAN and not bool(target.get("meant", false)):
 		return {"hit": false, "target_id": tid, "reason": "not_meant"}      # a stray shot, whatever flies about in a fight
 	if String(target.get("state", "")) == "floored":
 		return _finish_floored(target, params, raw_dmg, hit_pos, hit_dir)

@@ -101,7 +101,29 @@ func _giver_rows(giver: String) -> Array:
 ## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
 func away(key: String) -> String:
 	var rw: Variant = session.get(&"realm_watch") if session != null and key != "" else null
-	return String((rw as RealmWatch).absent_keys.get(key, "")) if rw is RealmWatch else ""
+	var gone := String((rw as RealmWatch).absent_keys.get(key, "")) if rw is RealmWatch else ""
+	return "fell" if gone == "" and _post_empty(key) else gone
+
+
+## Dead of a blade or a sickness, and nobody in their place yet (TownLives).
+func _post_empty(key: String) -> bool:
+	if planted_undying or session == null or key == "" or session.get(&"deeds") == null or session.deeds.store == null:
+		return false
+	var st: Dictionary = session.deeds.store.lives
+	return (st.get("empty", {}) as Dictionary).has(key) or (st.get("fallen", {}) as Dictionary).has(key)
+
+
+## Since when the days of a work in hand count: from the hour he took it, or, when its giver died over it, from the day the
+## post had somebody again (whoever comes after them holds him to the work, not to days in which nobody could be told).
+func _counts_from(slot: int, r: Dictionary) -> int:
+	var from := int(_entry(slot, String(r["id"])).get("accepted_tick", 0))
+	var giver := String(r["giver"])
+	if planted_undying:
+		return from
+	if stands_for(giver) == giver and _post_empty(giver):
+		return _tick()
+	var st: Dictionary = session.deeds.store.lives if session.get(&"deeds") != null and session.deeds.store != null else {}
+	return maxi(from, int(((st.get("posts", {}) as Dictionary).get(giver, {}) as Dictionary).get("since", 0)) * 1440)
 
 
 ## Who hands out `giver`'s work now: themselves, or while they are away the first of their deputies who is in town.
@@ -146,7 +168,7 @@ func in_hand(slot: int, giver: String) -> Dictionary:
 		var e := _entry(slot, String(r["id"]))
 		if String(e.get("status", "")) != "active":
 			continue
-		if _tick() - int(e.get("accepted_tick", 0)) > int(r.get("days", DEFAULT_DAYS)) * 1440:
+		if _tick() - _counts_from(slot, r) > int(r.get("days", DEFAULT_DAYS)) * 1440:
 			session.quest_log.fail_quest(slot, quest_id_of(String(r["id"])), _tick(), giver_word("lapsed"))
 			continue
 		return r

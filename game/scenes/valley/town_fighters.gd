@@ -16,7 +16,10 @@ extends RefCounted
 ##   rest get out of the way and look back. A guard who comes (ValleyWatchPursuit, on foot) while blows still fall fights; whoever
 ##   lowers his hands and stands still, or kneels, is spoken to instead (the arrest card): the watch and the town always take a yield.
 ##
-## Local slot; no save of its own: a wound lasts the day (`_hurt`), nobody is killed here yet.
+##   killed: whoever lies there and is struck again with an edge, by a press of its own after they fell, dies of it (TownDead), but
+##   not while the first evening or a running quest without another ending needs them.
+##
+## Local slot; a wound lasts the day (`_hurt`); the dead are in the save (`lives.fallen`).
 
 const HOLD := {"town_fight": true}
 const MOST := 6                       # bodies at once
@@ -52,6 +55,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 
 var _lv: WeakRef = null
+var dead: TownDead = null
 var rows: Dictionary = {}             # eid -> {a: Agent, f: fighter record, warned_at, last_at, told, guard}
 var _warned: Dictionary = {}          # eid -> when he last lifted a hand to them (outlives the body)
 var _hurt: Dictionary = {}            # key -> {day, frac}
@@ -75,6 +79,7 @@ static var planted_all_meant := false # tests only (test_struck_people): every b
 
 func _init(lv: Node) -> void:
 	_lv = weakref(lv)
+	dead = TownDead.new(self)
 
 
 func valley() -> LivingValley:
@@ -125,6 +130,7 @@ func tick(dt: float) -> void:
 		_try_body(hero)
 	_still_s = _still_s + dt if Vector2(hero.velocity.x, hero.velocity.z).length() < 0.6 and hero.fsm != null and hero.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] else 0.0
 	_the_watch_comes(hero)
+	dead.tick(dt)
 	for e: int in rows.keys():
 		_go_on(rows[e], res, hero)
 	for e: int in runs.keys():
@@ -205,7 +211,13 @@ func _try_body(hero: RigActor) -> void:
 func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> void:
 	var lv := valley()
 	var f: Dictionary = r["f"]
-	if String(f["state"]) == "floored":
+	if String(f["state"]) == "floored":              # a press of its own, over one who lies there: that is meant for their life
+		var what := dead.needed_by(a.key)
+		var spared := what != "" or TownDead.young(a.age)
+		f["meant"] = not spared and valley().fight_archetype(0) != "unarmed"
+		(f["actor"] as EncounterActor).set(&"mortal", bool(f["meant"]))
+		if spared:
+			dead.stays(a, what)
 		return
 	var meant := planted_all_meant or sure or _t - float(_warned.get(a.eid, -1000.0)) <= WARN_S or bool(f.get("aggro", false))
 	_warned[a.eid] = _t
@@ -308,6 +320,10 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	f["yaw"] = a.yaw
 	var actor := f["actor"] as EncounterActor
 	actor.place(a.pos, a.yaw)
+	if a.held_r != &"" and a.held_r != &"spear":        # what they had in their hands is still there: the smith's hammer, the tankard
+		actor.rig.hold(&"weapon_r", AiProps.make_prop(a.held_r))
+	if a.held_l != &"":
+		actor.rig.hold(&"weapon_l", AiProps.make_prop(a.held_l))
 	runs.erase(a.eid)
 	res.external_hold[a.eid] = HOLD
 	a.hidden_as_duelist = true
@@ -375,6 +391,8 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 			actor.get_up(1.0)
 			f["hp"] = float(f["max_hp"]) * 0.35
 			f["meant"] = false
+			actor.set(&"mortal", false)
+			r["lay"] = false
 			f["state"] = "idle"
 			_run_home(r, WALK_MPS)
 		return
@@ -463,6 +481,12 @@ func on_hit(hit: Dictionary) -> void:
 	var f: Dictionary = r["f"]
 	r["last_at"] = _t
 	_blow_at = _t
+	if bool(hit.get("finished", false)):
+		dead.died(r)
+		return
+	if String(f["state"]) == "floored" and not bool(r.get("lay", false)):
+		r["lay"] = true
+		f["meant"] = false                   # what felled them is over: the rest of the flurry is not for their life
 	if not bool(r["told"]):
 		r["told"] = true
 		var dp := valley()._deeds_presenter()

@@ -150,6 +150,10 @@ func _go() -> void:
 	_ok("EH1", goal.contains("Flagon") and way == "keys" and way_in == "keys" and _in_hall() and ((p.j["launcher"] as RealmLauncher).active_world as Node).get_instance_id() == valley_id,
 		"by W through the open door into the hall, in the same valley", [goal, way, way_in, p.hud_prompt()])
 	_ok("EH1", _line().current_step_id(0) == "welcome", "the arrival is counted: Marta is next", [_line().current_step_id(0), p.goal()])
+	var words := ValleyOrientation.of(p.v)
+	var card := _line().beat(0)
+	var told := "%s | %s | %s" % [words.goal_line(), card.get("body", ""), card.get("hint_resolved", "")]
+	_ok("EH1", words.goal_line().contains("Speak with Marta") and not told.contains("Go in"), "inside, nobody tells him to go in", told)
 	await _saved_and_back("coming in")
 
 	var m := await _talk_marta()

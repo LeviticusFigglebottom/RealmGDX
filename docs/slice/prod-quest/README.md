@@ -170,11 +170,11 @@ at Harrow's Stable.). Hint: "Walk to the Sunken Flagon to begin. The same choice
 
 *First evening · The Sunken Flagon* · giver: Marta Quillfeather · objective: Go into the Flagon and be welcomed by Marta Quillfeather.
 
-- **default**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will have your name before your coat is off. Go in, warm your hands, and let her look at you.
-- **blade**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your sword hung by the door. Go in, warm your hands, and let her look at you.
-- **bow**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your bow unstrung before you sit. Go in, warm your hands, and let her look at you.
-- **staff**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She has thatch over her head and long memories of sparks. Go in, warm your hands, and let her look at you.
-- **hybrid**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. A sword and a staff will get you two questions instead of one. Go in, warm your hands, and let her look at you.
+- **default**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will have your name before your coat is off. Warm your hands, and let her look at you.
+- **blade**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your sword hung by the door. Warm your hands, and let her look at you.
+- **bow**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your bow unstrung before you sit. Warm your hands, and let her look at you.
+- **staff**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She has thatch over her head and long memories of sparks. Warm your hands, and let her look at you.
+- **hybrid**: Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. A sword and a staff will get you two questions instead of one. Warm your hands, and let her look at you.
 - hint: Step inside ({interact} at the door) and speak with Marta ({interact}).
 - requires: `{"default": {"welcomed": 1}}`
 - done: default: Marta has decided you will do. For tonight.
