@@ -50,6 +50,14 @@ const HOLDS := {
 		block = {fist = [0.66, 0.80, 0.56], blade = Vector3(-0.94, 0.30, -0.16), edge = Vector3(0.30, 0.90, -0.30), fore = Vector3(0.45, -0.72, 0.50)},
 		lowered = {fist = [0.74, 1.12, 0.52], tip = [1.00, 0.34], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
 	},
+	# A great haft lies slantwise across the lower right, the head out at the right, so that both fists are seen on it.
+	&"great": {
+		ready = {fist = [0.64, 0.77, 0.72], tip = [0.95, 0.40], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
+		sprint = {fist = [0.74, 0.92, 0.66], tip = [0.66, 0.44], edge = Vector3(-0.80, -0.30, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
+		relaxed = {fist = [0.68, 0.84, 0.72], tip = [0.98, 0.50], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
+		block = {fist = [0.66, 0.78, 0.60], blade = Vector3(-0.94, 0.30, -0.16), edge = Vector3(0.30, 0.90, -0.30), fore = Vector3(0.45, -0.72, 0.50)},
+		lowered = {fist = [0.74, 1.08, 0.60], tip = [1.00, 0.60], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
+	},
 	# (a leaf's flat is seen when its edge lies across the shaft as the eye sees it)
 	&"polearm": {
 		ready = {fist = [0.86, 0.92, 0.42], tip = [0.60, 0.40], edge = Vector3(0.75, 0.66, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
@@ -128,7 +136,7 @@ const SHOOTERS := {
 	},
 }
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
-const HOLD_AS := {&"halberd": &"two_hand"}
+const HOLD_AS := {&"halberd": &"great", &"great_dane_axe": &"great", &"lucerne_warhammer": &"great"}
 
 ## Where the edge (or the beak) of a weapon with one working side looks in every hold: away from the player, into the world,
 ## turned just enough off the line of sight that the head keeps its shape (the Dane axe 30 degrees: at 0 its broad head was

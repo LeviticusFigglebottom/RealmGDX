@@ -5,6 +5,9 @@ extends SceneTree
 ##   VH3  bare hands come up into the picture at the landing, and go again
 ##   VH4  so they do with the weapon on his back, and it is not in them
 ##   VH5  planted: they stay under the picture
+##   VH6  both bare hands, not the right alone
+##   VB   thrown back by a blow he does not see his own belt; planted: he does
+##   TV   at rest, ready and on guard both his fists on a great weapon are in the picture; planted: the left is not
 ##   TH1  a great axe, a hammer and a longsword that are out are held in both hands: standing, walking, running, in a jump
 ##   TH2  planted: let go by the left hand, it is told
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_view_heave.gd
@@ -67,6 +70,52 @@ func _leap(read: Callable) -> Dictionary:
 	return r
 
 
+func _at(vm: ViewModel, arm: Node3D) -> Vector2:
+	var q := vm.camera.global_transform.affine_inverse() * (arm.get_node("Socket") as Node3D).global_position
+	return Vector2(q.x / -q.z / ViewStances.TX * 0.5 + 0.5, 0.5 - q.y / -q.z / ViewStances.TY * 0.5)
+
+
+## The highest place the lower hand reaches in a leap.
+func _lowest(of: Callable) -> float:
+	pc.actor.command(&"jump")
+	var best := INF
+	for i in 90:
+		await process_frame
+		best = minf(best, of.call())
+	return best
+
+
+## His guard is broken and he is thrown back: his own belt does not come into the picture as he looks straight on.
+func _belt() -> void:
+	var a := pc.actor
+	for right: bool in [true, false]:
+		PlayerController.eye_over_belt = right
+		_arm(a, "great_dane_axe")
+		a.vitals.hp = a.vitals.max_hp
+		a.anim.ready = true
+		for i in 60:
+			await process_frame
+		var on := Vector3(-sin(pc.cam_yaw), 0.0, -cos(pc.cam_yaw))
+		a.receive_hit({"attacker": null, "attacker_id": 0, "target": a, "target_id": a.actor_id, "zone": &"torso", "bone": &"torso", "point": a.global_position + Vector3(0, 1.2, 0) + on * 0.3,
+			"from": a.global_position + on * 1.4, "dir": -on, "push": -on, "swing": &"right", "heavy": true, "family": &"blade", "kind": &"slash",
+			"style": &"simple", "stance": &"press", "from_back": false, "damage": 6.0, "dtype": "cut", "knock": 2.0, "guard_break": true, "poise": 200.0, "riposte": false})
+		var high := INF
+		var where := ""
+		for i in 60:
+			await process_frame
+			var hips: Vector3 = (a.rig.bones[&"hips"] as Node3D).global_position
+			var q := pc.cam.global_transform.affine_inverse() * (hips + on * 0.17 + Vector3.UP * 0.12)
+			if q.z < -0.02:
+				var y := 0.5 - q.y / -q.z / ViewStances.TY * 0.5
+				if y < high:
+					high = y
+					where = "%.2f m ahead of his eye, %.2f under it" % [-q.z, -q.y]
+		_ok("VB", (high > 1.0) == right, "%sthrown back (state %d), his belt comes up to %.2f of the picture's height (%s)" % ["" if right else "planted, ", a.fsm.state, high, where])
+	PlayerController.eye_over_belt = true
+	for i in 120:
+		await process_frame
+
+
 func _run() -> void:
 	var w := Node3D.new()
 	root.add_child(w)
@@ -98,6 +147,13 @@ func _run() -> void:
 	r = await _leap(seen)
 	ViewModel.heaves = true
 	_ok("VH5", maxf(r.fall, r.past) < 0.002, "planted, they stay down: %.3f" % maxf(r.fall, r.past))
+	for both: bool in [true, false]:
+		ViewModel.left_catches = both
+		var hands := func() -> float: return maxf(_at(vm, vm.arm_r).y, _at(vm, vm.arm_l).y)      # the lower one of the two
+		var low := await _lowest(hands)
+		_ok("VH6", (low < 0.98) == both, "%sthe lower of his two bare hands comes up to %.2f of the picture's height (1 = its lower edge)" % ["" if both else "planted, the right alone: ", low])
+	ViewModel.left_catches = true
+	await _belt()
 	_arm(pc.actor, "bastard_longsword")
 	pc.actor.weapon.set_meta(&"gear_voxel", true)
 	pc.actor.rests_arms = true
@@ -115,11 +171,44 @@ func _run() -> void:
 	_ok("VH4", pc.actor.rig.stowed and r.past > 0.5 and r.end < 0.05 and sees[0] == 0 and sees[1] > 5, "the longsword put away (%s): his hands %.2f up at the landing, %.2f after it, %d frames of two empty hands, %d with the sword in them" % [pc.actor.rig.stowed, r.past, r.end, sees[1], sees[0]])
 	_ok("VH4", vm.fp_kit == &"two_hand" and vm.weapon.visible, "and out of the picture it is the sword again")
 	pc.actor.rests_arms = false
+	await _two_seen()
 	for kit: String in KITS:
 		_both("TH1", kit, false)
 	_both("TH2", "great_dane_axe", true)
 	print("VIEW HEAVE: %s" % ("PASS" if _bad == 0 else "%d FAILED" % _bad))
 	quit(_bad)
+
+
+## Both his fists on it are in the picture, at rest, ready and on guard.
+func _two_seen() -> void:
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	for kit: String in ["great_dane_axe", "lucerne_warhammer", "halberd", "bastard_longsword"]:
+		var vm := ViewModel.new(null, pc.actor.rig.desc, null, null)
+		root.add_child(vm)
+		vm.attach_to_camera(cam, true)
+		var w := GearHolds.make(kit)
+		vm.set_weapon(w, w.get_meta(&"family", &"blade"))
+		for i in 40:
+			await process_frame
+		for seen: bool in ([true, false] if kit == "great_dane_axe" else [true]):
+			ViewModel.hands_seen = seen
+			var out: Array = []
+			var low := 0.0
+			for state: StringName in ([&"relaxed", &"ready", &"block"] if kit != "bastard_longsword" else [&"ready", &"block"]):      # (at rest a sword sinks away, both fists with it)
+				vm._cur = {}
+				vm._cur_l = {}
+				vm.update_pose(0.0, {}, state)
+				await process_frame
+				for arm: Node3D in [vm.arm_r, vm.arm_l]:
+					var q := vm.camera.global_transform.affine_inverse() * (arm.get_node("Socket") as Node3D).global_position
+					var at := Vector2(q.x / -q.z / ViewStances.TX * 0.5 + 0.5, 0.5 - q.y / -q.z / ViewStances.TY * 0.5)
+					out.append(at.snappedf(0.01))
+					low = maxf(low, maxf(at.y, at.x))
+			_ok("TV", (low < 1.0) == seen, "%s%s: right and left fist in the picture (0..1), %sready, on guard: %s" % ["" if seen else "planted, ", kit, "at rest, " if kit != "bastard_longsword" else "", out])
+		ViewModel.hands_seen = true
+		vm.queue_free()
+	cam.queue_free()
 
 
 func _both(id: String, kit: String, planted: bool) -> void:
