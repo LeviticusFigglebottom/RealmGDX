@@ -1,7 +1,7 @@
-# Result 1229_153950_perf-horse_gt8 (11 answered, 3 to come, 29 December 16:27 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (12 answered, 2 to come, 29 December 16:30 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_houses_ahead. Waiting: test_mix_desk, test_valley_mounts.
+**Taken by GT8.** Running: nothing. Waiting: test_mix_desk, test_valley_mounts.
 
 Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
@@ -31,6 +31,7 @@ Proposal: count only the kinds beyond that distance, and demand first that at le
 | test_horse_asks | PASS | 0 | 41 | 0 | 0 |
 | test_horse_ride | PASS | 0 | 48 | 0 | 1 |
 | test_horse_river_country | PASS | 0 | 152 | 0 | 1 |
+| test_houses_ahead | PASS | 0 | 168 | 0 | 0 |
 | test_riding_growers | **FAIL** | 1 | 128 | 0 | 0 |
 | test_stand_tick | PASS | 0 | 43 | 0 | 0 |
 
@@ -95,6 +96,11 @@ SUMMARY 96/96
 **test_horse_river_country** (rc=0, 152 s)
 ```
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+```
+
+**test_houses_ahead** (rc=0, 168 s)
+```
+SUMMARY PASS
 ```
 
 **test_riding_growers** (rc=1, 128 s)
