@@ -7,7 +7,7 @@ extends "res://scenes/valley/n/tests/test_n_evening_e2e.gd"
 ##               other words each
 ##   KN4 POND    he goes under in the pond until it has beaten him, wakes beside Osric Wade; of five neighbours asked the same day at least three have
 ##               heard, no two in the same words
-## Planted: N_KNOWN_PLANT=stranger (nobody knows him, as it was): KN1, KN2 red. =deaf (the day's matters are those of its first talk): KN3 red.
+## Planted: N_KNOWN_PLANT=stranger (nobody knows him the same day, nor after a load, as it was): KN1, KN2 red. =deaf (the day's matters are those of its first talk): KN3 red.
 ##   =one_told (one neighbour has heard): KN4 red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_known_e2e.gd [-- seed=1 only=guest,house,pond]
 
@@ -209,7 +209,7 @@ func _house(rec: Dictionary) -> void:
 	var before: Array = []
 	for a: SettlementCrowd.Agent in out_of_doors(rec):
 		before = await ask(a.key, true)
-		if not before.is_empty():
+		if greets(before):                              # (one with a matter on their heart does not read the day's news to him)
 			break
 	var sid := "s%d" % int(rec["settlement_id"])
 	var day := TownLife.today(v)
@@ -243,7 +243,7 @@ func _house(rec: Dictionary) -> void:
 					if String(l[1]).contains(part):
 						lines[String(l[1])] = true
 	var spoke := lines.keys().filter(func(k: String) -> bool: return not k.begins_with("?"))
-	_ok("KN3", not before.is_empty() and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
+	_ok("KN3", greets(before) and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
 
 
 func secs(n: float) -> void:

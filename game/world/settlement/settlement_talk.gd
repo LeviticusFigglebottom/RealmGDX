@@ -23,6 +23,7 @@ var host: Node = null
 var books: Dictionary = {}
 var heard: Dictionary = {}         # rows of SettlementVoice he has heard in any town since this journey was opened
 var _cur := ""
+var _loads := 0
 static var planted := ""           # tests only: "stranger": nobody knows him, as it was; "deaf": the day's matters are those of its first talk
 var _last_choice := ""
 ## A crowd handed in directly (tests); else the host's AiDirector's.
@@ -70,6 +71,11 @@ func crowd() -> SettlementCrowd:
 ## The PersonStore and talk of a live settlement, built on first talk there.
 func book(tw: SettlementCrowd.Town) -> Dictionary:
 	var sid := String(tw.rec["id"])
+	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
+	var loads := TownMemory.of(sess as Object).loads if sess is Object else 0
+	if loads != _loads:                    # F9 in the same valley: whom he spoke with, and what was said, in the time he left behind never was
+		_loads = loads
+		books.clear()
 	if books.has(sid):
 		return books[sid]
 	var sc := crowd()
@@ -397,6 +403,8 @@ func _greeting(npc: int, a: SettlementCrowd.Agent, b: Dictionary, lines: Array) 
 		you = ""
 	var known := mem != null and planted != "stranger" and mem.knows(player_slot, sid, a.name) >= 0
 	for row: Dictionary in (mem.to_tell(player_slot, sid, a.name, _tick()) if mem != null else []):
+		if planted == "stranger" and int(row["days"]) == 0:
+			continue
 		var text := SettlementVoice.recall(v["facts"], a.r, row, day, said, crowd().seed_val, you)
 		if text != "":
 			mem.tell(player_slot, sid, a.name, row, _tick())

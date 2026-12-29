@@ -28,6 +28,7 @@ const FOLK := 40
 const DAY := 1440
 
 var _slots: Dictionary = {}
+var loads := 0                            # how often a journey was read into this one: what was said in the time he left behind is unsaid then
 
 
 static func register(session: Object) -> TownMemory:
@@ -252,6 +253,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if not (s is int):
 		return {"ok": false, "error": "PLYR.town_memory needs a slot"}
 	var si := int(s)
+	loads += 1
 	if not (d is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].town_memory is not a Dictionary" % si}
 	var dd: Dictionary = d
