@@ -1691,7 +1691,7 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 ## presses against a wall, a table or another man: a third of what a brawl in the Flagon cost. Held in by more than the margins a tried
 ## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
 ## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
-const PUSHED := 0.01
+const STEP_PUSHED := 0.01
 static var barred_in := 0.03
 static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
 var _bar_ask: PhysicsShapeQueryParameters3D = null
@@ -1711,7 +1711,7 @@ func _barred(before: Vector3, step: Vector3, reach: int) -> bool:
 		but.append(b.get_rid())
 	_bar_ask.exclude = but
 	var mid := before + Vector3.UP * (reach + 1) * 0.5 * S
-	return _stands_in(mid + step, wide, tall) and not _stands_in(before, _capsule.radius - PUSHED, _capsule.height - 2.0 * PUSHED)
+	return _stands_in(mid + step, wide, tall) and not _stands_in(before, _capsule.radius - STEP_PUSHED, _capsule.height - 2.0 * STEP_PUSHED)
 
 
 ## Whether a capsule of this size would stand in something with his feet at `at`.
@@ -2712,13 +2712,13 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
-var posed := 0             # how often, for test_swing_cost
+var poses_made := 0             # how often, for test_swing_cost
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
 ## swing sub-steps and the contact freeze.
 func _pose_at(ct: float) -> void:
-	posed += 1
+	poses_made += 1
 	fsm.clip_t = ct
 	_pose(anim.evaluate(0.0))
 
@@ -2951,7 +2951,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	var n := clampi(int(ceil(tip_travel / 0.04)), 1, 32)
 	substeps_log.append(n)
 	var ct_prev := ta
-	# Only where the way comes near a body is it gone through step by step: the whole tick is asked first, then STRETCH steps at a time.
+	# Only where the way comes near a body is it gone through step by step: the whole tick is asked first, then WAY_STRETCH steps at a time.
 	# (Not where one tick holds a great part of the cut: then the blade may have gone round between.)
 	var live: Array = style.clip(fsm.clip).active
 	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n       # up to this step the way is gone through
@@ -2964,7 +2964,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	while i < n:
 		i += 1
 		if i > fine:
-			fine = mini(i - 1 + STRETCH, n)
+			fine = mini(i - 1 + WAY_STRETCH, n)
 			var ct_far := lerpf(ta, tb, float(fine) / n)
 			_pose_at(ct_far)
 			var far := _segment()
@@ -3034,14 +3034,14 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 ## Whether anybody he may strike, and has not struck in this swing, could be met between two places of the weapon. The blade's ends go in
 ## arcs between them, less far aside than half the way (a half circle's height; test_swing_cost measures it for every arm and blow): so
 ## much wider is asked. Those who lie, the mounted and the beasts are bodies like any other here: whoever has hurtboxes.
-const STRETCH := 4
+const WAY_STRETCH := 4
 const TICK_PART := 0.4
 static var wide_mult := 1.0         # (the test's planted fault)
 static var way_known := true         # (false: every step is gone through, as it was)
 
 
 func _somebody_in_way(space: PhysicsDirectSpaceState3D, from: Array, to: Array, radius: float) -> bool:
-	var wide := aside(from, to) * wide_mult
+	var wide := swings_aside(from, to) * wide_mult
 	var a := ((from[1] as Vector3) - (from[0] as Vector3)).normalized() * wide
 	var b := ((to[1] as Vector3) - (to[0] as Vector3)).normalized() * wide
 	var there := sweeper.sweep(space, (from[0] as Vector3) - a, (from[1] as Vector3) + a, (to[0] as Vector3) - b, (to[1] as Vector3) + b, (radius + wide) * 1.5, _hurt_rids)
@@ -3060,7 +3060,7 @@ func _somebody_in_way(space: PhysicsDirectSpaceState3D, from: Array, to: Array, 
 
 
 ## How far aside of the straight way between two places the weapon may have been.
-static func aside(from: Array, to: Array) -> float:
+static func swings_aside(from: Array, to: Array) -> float:
 	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
