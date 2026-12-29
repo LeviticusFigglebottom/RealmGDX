@@ -887,3 +887,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 19:50 UTC: GT3 takes of 1229_194958_worldgen (9da8f3e3): test_every_script_loads. Results in RES_1229_194958_worldgen_gt3.md.
 - 2026-12-29 19:50 UTC: GT3 takes of 1229_194958_worldgen (9da8f3e3): test_region_plan test_village_ground test_settlement_dress test_quarter_edge test_quarter_edge_places. Results in RES_1229_194958_worldgen_gt3.md.
 - 2026-12-29 19:51 UTC: GT3 takes 1229_194958_worldgen whole: script check, country_sums on 9da8f3e34 against A's kept sums, the five suites, the planted fault.
+- 2026-12-29 19:53 UTC: heartbeat (running: 1229_173627_people_gt3 test_errands_walked, 1229_194958_worldgen_gt3 test_every_script_loads, 1229_194958_worldgen_gt3 country_sums_B_s1_r0; 18 waiting)
