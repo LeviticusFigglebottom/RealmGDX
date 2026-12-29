@@ -1,11 +1,65 @@
-# Result 1229_194958_worldgen_gt3 (part, 4 to come, 20:00 UTC, by GT3)
+# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:01 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 9da8f3e34; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: country_sums_B_s6_r1, test_quarter_edge_places, test_region_plan.PLANTED_mouths, test_settlement_dress.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_quarter_edge_places, test_settlement_dress.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **One script of 9da8f3e34 does not compile, and it is only a test: game/world/settlement/tests/test_village_ground.gd:8, "Assigned value for constant "F" isn't a constant expression".** It is the only one of all scripts (the whole check has run). You asked to stop in that case; I stopped test_village_ground (it cannot run) and let the rest go on, because no game script and none of the other suites loads that file. If you would rather have the list on the mended commit, say so.
 
-7 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
+**Are old journeys' countries the same bit for bit on B = 9da8f3e34 and A = 86ae59887? STILL NOT.** Closer than f0ba2d745, but in every one of the six countries more differs than the expected `shape` and `own_houses` (A's sums are those of 1229_190751):
+
+```
+s1 r0: A 2461, B 2465 sums; differ 179, only A 2, only B 0 beside 6 shape/own_houses {'site #.dress': 68, 'site #.pads': 55, 'site #.keep_clear': 43, 'page (#, #).ground': 4, 'page (#, #).cover': 4, 'page (#, #).lie': 4, 'place hamlet_#.dress': 3}
+s1 r1: A 5229, B 5241 sums; differ 235, only A 0, only B 0 beside 12 shape/own_houses {'site #.dress': 103, 'site #.keep_clear': 59, 'site #.pads': 51, 'place hamlet_#.dress': 6, 'page (#, #).cover': 6, 'page (#, #).lie': 6, 'page (#, #).ground': 4}
+s1 r2: A 2670, B 2676 sums; differ 90, only A 0, only B 0 beside 6 shape/own_houses {'site #.dress': 48, 'site #.keep_clear': 29, 'site #.pads': 6, 'place hamlet_#.dress': 2, 'page (#, #).cover': 2, 'page (#, #).lie': 2, 'page (#, #).ground': 1}
+s6 r0: A 1659, B 1665 sums; differ 57, only A 0, only B 0 beside 6 shape/own_houses {'site #.dress': 30, 'site #.keep_clear': 18, 'place hamlet_#.dress': 3, 'site #.pads': 2, 'page (#, #).cover': 2, 'page (#, #).lie': 2}
+s6 r1: A 6470, B 6490 sums; differ 289, only A 1, only B 1 beside 20 shape/own_houses {'site #.dress': 121, 'site #.keep_clear': 73, 'site #.pads': 61, 'page (#, #).cover': 11, 'page (#, #).lie': 11, 'place hamlet_#.dress': 10, 'page (#, #).ground': 4}
+s6 r2: A 1908, B 1914 sums; differ 31, only A 0, only B 0 beside 6 shape/own_houses {'site #.dress': 15, 'site #.keep_clear': 7, 'place hamlet_#.dress': 3, 'site #.pads': 2, 'page (#, #).cover': 2, 'page (#, #).lie': 2}
+```
+All names: rows/1229_194958_worldgen_gt3.txt. The first 40:
+```
+differs  s1 r0 place hamlet_1.dress
+differs  s1 r0 place hamlet_2.dress
+differs  s1 r0 place hamlet_3.dress
+differs  s1 r0 site 4.keep_clear
+differs  s1 r0 site 4.pads
+differs  s1 r0 site 4.dress
+differs  s1 r0 site 5.keep_clear
+differs  s1 r0 site 5.pads
+differs  s1 r0 site 5.dress
+differs  s1 r0 site 6.keep_clear
+differs  s1 r0 site 6.pads
+differs  s1 r0 site 6.dress
+differs  s1 r0 site 8.keep_clear
+differs  s1 r0 site 8.pads
+differs  s1 r0 site 8.dress
+differs  s1 r0 site 9.keep_clear
+differs  s1 r0 site 9.pads
+differs  s1 r0 site 9.dress
+differs  s1 r0 site 10.pads
+differs  s1 r0 site 10.dress
+differs  s1 r0 site 11.keep_clear
+differs  s1 r0 site 11.dress
+differs  s1 r0 site 12.pads
+differs  s1 r0 site 12.dress
+differs  s1 r0 site 13.keep_clear
+differs  s1 r0 site 13.pads
+differs  s1 r0 site 13.dress
+differs  s1 r0 site 14.keep_clear
+differs  s1 r0 site 14.pads
+differs  s1 r0 site 14.dress
+differs  s1 r0 site 16.keep_clear
+differs  s1 r0 site 16.pads
+differs  s1 r0 site 16.dress
+differs  s1 r0 site 17.keep_clear
+differs  s1 r0 site 17.pads
+differs  s1 r0 site 17.dress
+differs  s1 r0 site 18.pads
+differs  s1 r0 site 19.pads
+differs  s1 r0 site 20.pads
+differs  s1 r0 site 20.dress
+```
+
+8 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -13,16 +67,25 @@
 | country_sums_B_s1_r1 | PASS | 186 | 3.3 | 2 |
 | country_sums_B_s1_r2 | PASS | 107 | 3.3 | 2 |
 | country_sums_B_s6_r0 | PASS | 112 | 3.3 | 1 |
+| country_sums_B_s6_r1 | PASS | 213 | 3.3 | 2 |
 | country_sums_B_s6_r2 | PASS | 122 | 3.3 | 2 |
 | test_every_script_loads | **red** | 147 | 3.1 | 1 |
 | test_quarter_edge | PASS | 54 | 3.1 | 2 |
 | test_region_plan | PASS | 78 | 3.1 | 2 |
+| test_region_plan.PLANTED_mouths | **red** | 73 | 3.1 | 2 |
 | test_settlement_dress | **red** | 125 | 3.2 | 2 |
 
 test_every_script_loads:
 ```
 SCRIPT ERROR: Parse Error: Assigned value for constant "F" isn't a constant expression.
 FAIL ES0 3607 scripts load  [res://world/settlement/tests/test_village_ground.gd]
+```
+
+test_region_plan.PLANTED_mouths:
+```
+  [FAIL] [RGN-D3] golden digest of country number 2, seed1_default (Linux-measured) -- expected 921b47e2abc3111f00558c515090503b68b3cec232bcd6ccc97273ddd1d472a0 got 966df167936ee57e104df4694004c549ba1a49846eb8a6ec9af7fded42fd0daf
+  [FAIL] [RGN-D3] golden digest of country number 2, seed7_default (Linux-measured) -- expected d87bde7a83472970f8756cd7a0a48cbf00c3c45578191d4f84968c2562f2ee17 got 00fc6d32fb26d9bcc6cd6dfc03934c0c7a771308fa7b67805d9f38e72d19a4b9
+  [FAIL] [RGN-D3] golden digest of country number 2, seed424242_tiny_cold (Linux-measured) -- expected b9f6cf7dc7be973a83898ba1ef796fcdee45d1a85528152bfab29d6e6e4561a2 got 5646cf2bffa9975dbb30c3d988872611409d36eca7b0b6409238d665e8d2111a
 ```
 
 test_settlement_dress:
