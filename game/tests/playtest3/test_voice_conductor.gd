@@ -81,6 +81,17 @@ func _test_conductor_rules() -> void:
 		not during_talk and vc.crowd_loop_duck_db() <= -18.0,
 		"during_talk=%s duck=%.1f dB" % [during_talk, vc.crowd_loop_duck_db()])
 
+	# A line nobody hears spends no turn: asked, refused by the mouth (too far), and the one beside him may speak at once.
+	vc.advance(10.0, false)
+	var asked := vc.may_speak(301, 0, false)
+	var beside := vc.may_speak(302, 0, false)
+	vc.spoke(302)
+	_ok("VC1", "the turn is taken by the voice that sounded, not by the asking", asked and beside and not vc.may_speak(303, 0, false))
+	for sid in range(1000, 1400):
+		vc.advance(2.0, false)
+		vc.request_ambient(sid, 0, false)
+	_ok("VC1", "who may speak again is forgotten (the list does not grow for hours)", vc.last_speaker_at.size() <= 66, "kept=%d" % vc.last_speaker_at.size())
+
 	# Planted fault: with planted_unregulated = true, 5 rapid simultaneous speakers all pass (reproduces Playtest 3 pile-up).
 	vc.planted_unregulated = true
 	var pileup := 0
@@ -127,6 +138,8 @@ func _test_live_soundbank_folk_people() -> void:
 		ws.conductor.now_s = 10.0
 
 	# VC3: Simulate a 5-patron burst arriving through FolkVoices' ambient inn/gate hook within 0.05 s:
+	var far_spoke := fv._ambient_utter({"id": 490, "people": "hearthfolk", "sex": "m", "age": "adult"}, "Over here!", Vector3(400.0, 1.5, 0.0), false)
+	_ok("VC3", "a voice out of earshot does not silence the one beside him", not far_spoke and ws.conductor.may_speak(491, 0, false))
 	var before_said := fv.said.size()
 	for i in 5:
 		fv._ambient_utter({"id": 500 + i, "people": "hearthfolk", "sex": "m" if i % 2 == 0 else "f", "age": "adult"}, "Ale is warm tonight.", Vector3(2.0, 1.5, 0.0), false)

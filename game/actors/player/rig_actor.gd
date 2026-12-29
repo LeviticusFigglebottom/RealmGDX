@@ -435,7 +435,10 @@ func execute(cmd: GameCommand) -> void:
 			input_style = StringName(a.get("style", input_style))
 			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
-			yield_to(int(a.get("to", 0)))
+			if bool(a.get("rise", false)):
+				rise()
+			else:
+				yield_to(int(a.get("to", 0)))
 		&"spare":
 			spare(int(a.get("target", 0)))
 		&"finish":
@@ -3138,6 +3141,13 @@ func yield_to(to: int) -> void:
 		yielded = true
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
 		noise.emit(&"yield", global_position)
+
+
+## Takes the surrender back: on his feet again, and whoever fought him may go on.
+func rise() -> void:
+	if yielded and not dead:
+		yielded = false
+		fsm.revive()
 
 
 ## Spares a downed or yielded actor: a Spared deed; a yielded one gets back up.

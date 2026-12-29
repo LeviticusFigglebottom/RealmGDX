@@ -115,6 +115,8 @@ const TP_PROFILES := {
 	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
 }
 const AIM_CROUCH_M := 0.42
+var _settled_s := 0.0                    # how long he has sat on the ground, or yielded
+var _way_let_go := false                 # ... and the walking keys were up once since
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
@@ -183,6 +185,7 @@ var input_enabled := true:
 	set(on):
 		input_enabled = on
 		if not on:
+			_tapped.clear()
 			_swing_t = _swing_s          # a page is open (the tree may stand still from this frame on): no turn is left over
 var muted_actions: Dictionary = {}    # lane DG: actions another pair of hands has now (ValleyWorks while the tools are out): not read here
 var camera_override := false      # tools place the camera themselves
@@ -191,6 +194,7 @@ var hosted := false               # a host calls poll() in its fixed order; else
 var vm: ViewModel                 # the 1st-person arm and weapon (single-pass ViewModel)
 var _cam_root: Node3D
 var _prev := {}
+var _tapped := {}                 # pressed since the last poll: a key pressed and let go within one slow frame still counts
 var _raw_hold_prev := {}
 var _sent := {}
 var _yield_t := 0.0
@@ -333,7 +337,7 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	var assist := float(prefs_store.get_pref(slot, "gameplay.directional_assist")) if prefs_store.has_pref("gameplay.directional_assist") else -1.0
 	if not is_equal_approx(assist, _assist_pref):
 		_assist_pref = assist
-		_send(&"prefs", {"assist": assist})
+		_send(&"prefs", {"style": combat.style, "assist": assist})      # (the bus wants the style with every `prefs`)
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -463,16 +467,23 @@ static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_
 			InputMap.action_add_event(aname, gp_ev)
 
 
-func _send(op: StringName, args := {}) -> void:
+func _send(op: StringName, args := {}) -> bool:
 	if actor == null:
-		return
-	if source != null:
-		source.send(op, args)
-	else:
+		return false
+	if source == null:
 		actor.command(op, args)
+		return true
+	var why := source.send(op, args)
+	if why == "":
+		return true
+	if Time.get_ticks_msec() - _refused_ms > 5000:       # his keys go nowhere: never again without a word in the log
+		_refused_ms = Time.get_ticks_msec()
+		push_warning("KEYS refused: %s for slot %d: %s" % [op, slot, why])
+	return false
 
 
 ## State ops (move / look / block / crouch) are sent only when their value changes.
+var _refused_ms := -5000
 var _guard_asked := false            # the block button is down (as the actor was told)
 var _was_free := true
 
@@ -480,8 +491,8 @@ var _was_free := true
 func _state(op: StringName, args: Dictionary) -> void:
 	if _sent.get(op, null) == args:
 		return
-	_sent[op] = args
-	_send(op, args)
+	if _send(op, args):
+		_sent[op] = args                 # a refused one is asked again on the next tick
 
 
 func set_view(v: StringName) -> void:
@@ -933,6 +944,7 @@ func _input(event: InputEvent) -> void:
 	_bind_mouse_owner()
 	if not input_enabled or camera_override:
 		return
+	_note_tap(event)
 	if event is InputEventMouseMotion:
 		if _is_mouse_captured():
 			_apply_mouse_motion(event as InputEventMouseMotion)
@@ -973,7 +985,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pressed(a: StringName) -> bool:
-	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and Input.is_action_pressed(a)
+	return input_enabled and InputMap.has_action(a) and not muted_actions.has(a) and (Input.is_action_pressed(a) or _tapped.has(a))
+
+
+## What the polls below read by its edge or as a held button. At 85 ms a frame (blows in the inn) a quick click is pressed and let
+## go between two polls, and `Input` says nothing of it any more.
+const TAPS: Array[StringName] = [&"toggle_view", &"lock_on", &"lock_on_switch_left", &"lock_on_switch_right", &"swap_weapon", &"toggle_style",
+	&"sit", &"stance_cycle", &"stance_guard", &"stance_flow", &"stance_press", &"heavy_attack", &"shove", &"dodge", &"jump", &"attack", &"block",
+	&"crouch", &"sprint"]
+
+
+func _note_tap(event: InputEvent) -> void:
+	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+		return
+	for a: StringName in TAPS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			_tapped[a] = true
 
 
 func _strength(a: StringName) -> float:
@@ -987,7 +1014,7 @@ func _edge(a: StringName) -> bool:
 	var now := _pressed(a)
 	var was: bool = _prev.get(a, false)
 	_prev[a] = now
-	return now and not was
+	return now and (not was or _tapped.has(a))
 
 
 ## Evaluates a toggleable hold action (sprint, crouch, attack, block, yield, spell_radial) via InputBinder
@@ -1199,6 +1226,7 @@ func poll(dt: float) -> void:
 		ax *= 0.55 if az > 0.0 else 1.0
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
+	_rise_by_walking(move_dir, dt)
 	var sprint := sprint_active and az > 0.0
 	var swimming := actor.is_swimming
 	_state(&"move", {"dir": move_dir.snapped(Vector3.ONE * 0.0001), "sprint": sprint, "ahead": az > 0.0})
@@ -1250,7 +1278,26 @@ func poll(dt: float) -> void:
 		rate = 10.0
 	var pitch := cam_pitch if (first_person_picture() or fighting or ranged_aiming) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
+	_tapped.clear()
 	_update_camera_feel(dt)
+
+
+## Playtest 3, A9. Whoever sat down on the ground (X) or yielded (Y held) gets up by walking. Nobody in the game ever spares a
+## player, and nothing told him of X, so either key pressed by mistake beside those of the pages took his legs for good.
+## A way still held from before does not count: he lets go first, and a surrender stands for half a second at least.
+func _rise_by_walking(way: Vector3, dt: float) -> void:
+	if not (actor.yielded or actor.sitting == &"sit_ground") or actor.is_down():
+		_settled_s = 0.0
+		_way_let_go = false
+		return
+	_settled_s += dt
+	if way == Vector3.ZERO:
+		_way_let_go = true
+	elif _way_let_go and _settled_s >= (0.5 if actor.yielded else 0.0):
+		if actor.yielded:
+			_send(&"yield", {"rise": true})
+		if actor.sitting == &"sit_ground":
+			_send(&"sit", {"pose": &""})
 
 
 ## Turns the view softly until it looks along `yaw` (a body's yaw): in the saddle, where she looks. It stops where it is when

@@ -90,7 +90,8 @@ static func _draw(seed: int, ent: int, key: int, day: int) -> float:
 
 ## The fairs of the calendar year that holds `day`, in order: [{day, season (0..3), name}]. Each season's is the first day of its
 ## feast (the culture's first holiday there with one of `calendar.activities`), under the feast's name. Where the season has none, or
-## the town chooses its council on that day or the next, it is the market day nearest it, under the season's own name. Read only.
+## the town chooses its council on that day or the next, it is the first market day from it on, under the season's own name: before the
+## feast it never stands, for no people. Read only.
 static func _fairs_of_year_ro(seed: int, town: Dictionary, cid: String, day: int) -> Array:
 	var rh := TownRhythm.doc()
 	var d := doc()
@@ -159,13 +160,19 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 				out.append({"day": d, "season": si, "name": title})
 				continue
 		var off := posmod(TownRhythm.market_offset(seed, town) - d, every)      # the next market day on or after the feast
-		out.append({"day": d + off if off * 2 <= every else d + off - every, "season": si, "name": title})
+		# A feast in a season's last days (the fjordfolk's winter nights, day 86 of 90) may have its fair in the first days of the next
+		# season; it stays that feast's own.
+		out.append({"day": d + off, "season": si, "name": title})
 	return out
 
 
 ## The first fair on or after `day`: {day, season, name}.
 static func next_fair(seed: int, town: Dictionary, cid: String, day: int) -> Dictionary:
 	var dpy := int((TownRhythm.doc().get("calendar", {}) as Dictionary).get("days_per_year", 360))
+	if posmod(day, dpy) < int((TownRhythm.doc().get("market", {}) as Dictionary).get("every_days", 7)):
+		for f: Dictionary in _fairs_of_year_ro(seed, town, cid, day - dpy):      # last year's winter feast may have its fair now
+			if int(f["day"]) >= day:
+				return f.duplicate()
 	for f: Dictionary in _fairs_of_year_ro(seed, town, cid, day):
 		if int(f["day"]) >= day:
 			return f.duplicate()

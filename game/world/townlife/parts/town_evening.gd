@@ -115,6 +115,17 @@ static func sitters(tw: SettlementCrowd.Town, bid := "") -> Array:
 	return out if not out.is_empty() or host.is_empty() else [host]
 
 
+## The names of those who had a drink of him: all who sit there and the keeper, each once.
+static func stood_a_drink(who: Array, keeper: String) -> Array[String]:
+	var out: Array[String] = []
+	for w: Dictionary in who:
+		if not out.has(String(w["name"])):
+			out.append(String(w["name"]))
+	if keeper != "" and not out.has(keeper):
+		out.append(keeper)
+	return out
+
+
 static func _first(name: String) -> String:
 	return name.get_slice(" ", 0)
 
@@ -572,8 +583,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				t._friend(st, maxi(2, TownModel.REGULAR - int(st.get("friend", 0))))      # they know him here tomorrow, as was said
 				TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(biz["bid"]), st)
 				t._needs(lv, TownLife._slot(lv), {"kind": "drink", "amount": 25.0})
-				for s0: Dictionary in who:                   # they drank to him, and asked his name: tomorrow he is no stranger to them
-					_minds(lv, tw, String(s0["name"]))
+				for name: String in stood_a_drink(who, String(biz["keeper"])):      # they drank to him, and asked his name: tomorrow he is no stranger to them
+					_minds(lv, tw, name)
 				out["text"] = TavernEvening.word("drinks_said", {"keeper": _first(String(biz["keeper"])), "n": who.size() + 1})
 			_page(t, lv, biz, String(out["text"]))
 		"song":

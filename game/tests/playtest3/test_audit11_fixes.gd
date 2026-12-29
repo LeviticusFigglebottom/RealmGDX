@@ -1,6 +1,7 @@
 extends SceneTree
-## QA AUDIT_11 smalls (a sentence begins with a capital, the level a clue points to), the parked world's audio and the frame-spike log.
-## Rows 1 to 8 are proved by the lanes that cured them: test_n_evening, test_n_water_rules, test_town_fair, test_m_collectors_live, test_db_trophy, test_toast_whole.
+## QA AUDIT_11: a sentence begins with a capital, the level a clue points to, the fair of every people, an old debt while he was away;
+## the parked world's audio and the frame-spike log. The rest of rows 1 to 8 is proved by the lanes that cured them: test_n_evening,
+## test_n_water_rules, test_town_fair, test_m_collectors_live, test_db_trophy, test_toast_whole.
 ## Run: godot --headless --path game --script res://tests/playtest3/test_audit11_fixes.gd
 
 var _pass := 0
@@ -23,13 +24,18 @@ func _ok(tag: String, cond: bool, msg: String, detail := "") -> void:
 
 func _run() -> void:
 	print("=== AUDIT 11 & STEP 4 REGRESSION SUITE ===")
-	_test_smalls()
+	_test_row5_and_smalls()
+	_test_row6_fair_not_before_feast()
+	_test_row7_old_debt_while_away()
 	_test_step4_parking_wayside_and_spikes()
 	print("AUDIT11_SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
 
 
-func _test_smalls() -> void:
+func _test_row5_and_smalls() -> void:
+	var tale := TownEvening.told_as("FEUD The feud in Draunbrook escalates (strike 2)", 0)
+	_ok("A11-5", not tale.contains("(strike") and tale.contains("Draunbrook"),
+		"the old story is told without the engine's counter", tale)
 	var cap := ChronicleFormat.capitalize_sentences("\"Here is us. south-west, here, is Fenothas.\"")
 	_ok("A11-SMALL", cap.contains("Here is us. South-west, here, is Fenothas."),
 		"compass direction at sentence start is capitalized", cap)
@@ -46,6 +52,79 @@ func _test_smalls() -> void:
 	var clue_same := SiteLive.elsewhere(plan, pz_same, "r1")
 	_ok("A11-SMALL", clue_below.contains("(a level below)") and not clue_same.contains("(a level"),
 		"multi-level dungeon clue states when target room is a level below", clue_below)
+
+
+## The day of season `si`'s feast a fair may stand on, -1 when this people has none.
+func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
+	for act: Variant in ((TownFair.doc().get("calendar", {}) as Dictionary).get("activities", []) as Array):
+		for h: Dictionary in (TownRhythm._culture(cid).get("holidays", []) as Array):
+			var anchor: Dictionary = h.get("anchor", {})
+			if String(anchor.get("type", "")) != "season" or not (act in (h.get("activities", []) as Array)):
+				continue
+			var at := TownRhythm.anchor_day(anchor, dpy, dps) - 1
+			if at / dps == si:
+				return at
+	return -1
+
+
+## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
+## season's end) would have put before their feast.
+func _test_row6_fair_not_before_feast() -> void:
+	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
+	var dpy := int(cal.get("days_per_year", 360))
+	var dps := int(cal.get("days_per_season", 90))
+	var every := int((TownRhythm.doc().get("market", {}) as Dictionary).get("every_days", 7))
+	var peoples := 0
+	var feasts := 0
+	var cut := 0
+	var wrong: Array[String] = []
+	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("cultures")):
+		var cid := f.trim_suffix(".json")
+		if f.begins_with("_") or not f.ends_with(".json") or (TownRhythm._culture(cid).get("holidays", []) as Array).is_empty():
+			continue
+		peoples += 1
+		var seen := {}
+		for e in 80:
+			var town := {"sid": "t%d" % e, "entity": e, "name": "T", "tier": "village", "culture": cid}
+			var mo := TownRhythm.market_offset(1, town)
+			if seen.has(mo):
+				continue
+			seen[mo] = true
+			for fair: Dictionary in TownFair.fairs_of_year(1, town, cid, dpy):
+				var at := _feast(cid, int(fair["season"]), dpy, dps)
+				if at < 0:
+					continue
+				feasts += 1
+				var d := int(fair["day"]) - dpy
+				if d >= (int(fair["season"]) + 1) * dps:
+					cut += 1
+				if d < at or d > at + every - 1:
+					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
+				for ask: int in [at, d]:
+					if int(TownFair.next_fair(1, town, cid, dpy + ask).get("day", -1)) != dpy + d:
+						wrong.append("%s: asked on day %d, the fair of day %d is not the next" % [cid, ask, d])
+		if seen.size() != every:
+			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
+	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
+		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
+	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
+
+
+## Who never met the collector owes nothing new, and what he owed before stands to the copper (QA audit 12, 1).
+func _test_row7_old_debt_while_away() -> void:
+	var sess := ValleySession.new()
+	sess.boot({"seed": 1})
+	var rc := RealmCollectors.of(sess)
+	for planted: bool in [false, true]:
+		RealmCollectors.planted_absent_owes = planted
+		rc.visit = {"day": 100, "open": true, "closed": false, "realm": 1, "realm_name": "Test Realm", "collector": "Reeve Aldous",
+			"rate_bp": 500, "base_bp": 500, "war_bp": 0, "wars": 0, "enemies": [], "arrive_tick": 100 * 1440 + 540}
+		rc.slots[0] = {"arrears": 0, "due": {"day": 100, "amount": 20, "arrears": 12, "arrears_with": 15, "outcome": ""}}
+		rc._close_visit(100 * 1440 + 1020)
+		var left := int(rc.slots[0]["arrears"])
+		_ok("A11-7", left == (20 if planted else 12), "planted: the old rule writes the whole due down" if planted else "being away neither adds to an old debt nor forgives it", "12 owed before, %d after" % left)
+	RealmCollectors.planted_absent_owes = false
 
 
 func _test_step4_parking_wayside_and_spikes() -> void:
