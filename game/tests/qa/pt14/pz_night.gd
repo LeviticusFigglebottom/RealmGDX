@@ -264,6 +264,11 @@ func _run() -> void:
 		return
 	shows("the hall: %s" % " | ".join(on_screen()).left(700))
 	await stations()
+	await tap("J")
+	await fr(60)
+	shows("his journal in the hall: %s" % " | ".join(on_screen()).left(1500))
+	await tap("ESC")
+	await fr(20)
 	await f5f9("in the hall")
 	if la.active_scene_id != "inn" and not await into_flagon():
 		ev("not back in the hall")
@@ -339,6 +344,11 @@ func _run() -> void:
 		await p.idle(8.0)
 		await p.close_all()
 		await walks("the fight")
+	for k: String in ["J"]:
+		await p.key(k)
+		await p.idle(1.0)
+		shows("his journal in the end: %s" % " | ".join(on_screen()).left(1500))
+		await p.close_all()
 	shows("in the end: %s, hp %d, purse %d, goal '%s', quests %s" % [p.place(), roundi(p.v.player_actor.hp), p.purse(), p.goal(), str(p.quests()).left(400)])
 	ev("TOTAL bad %d; errors of the game %d %s; loads %s" % [bad, p.trap.count, str(p.trap.lines).left(1500), str(p.loads).left(400)])
 	quit(0)

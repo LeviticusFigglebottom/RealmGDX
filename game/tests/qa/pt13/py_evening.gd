@@ -440,6 +440,17 @@ func violence() -> void:
 		modes.append(str(people().map(func(n: RigActor) -> String: return "%s:%s%s %.1fm %s%s" % [nm(n), n.get(&"mode"), "(DEAD)" if n.dead else ("(down)" if n.is_down() else ""), n.global_position.distance_to(a.global_position), "foe=him " if n.get(&"foe") == a else "", "swings %d" % n.fsm.swing_id])) + " || his health %d, panel %s: %s" % [roundi(a.vitals.hp), sc.panel.visible, " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 22)).left(260)])
 	for m: String in modes:
 		ev("room each 5 s: %s" % m)
+	if vic.dead and la.active_scene_id == "inn":
+		ev("who is at him, and what stands between: %s" % between_all())
+		var fr1 := a.global_position                            # he steps out into the open floor, where he came in, and stands there 25 s
+		await walk_open(b.spawn_at)
+		var hp1 := a.vitals.hp
+		for _s in 5:
+			await ph(300)
+			ev("in the open, %.1f m from there: %s || his health %.0f (%.0f before), down %s, arrested or spoken to %s" % [fr1.distance_to(a.global_position), between_all(), a.vitals.hp, hp1, a.is_down(), sc.panel.visible])
+			if a.is_down() or sc.panel.visible:
+				ev("   %s" % " | ".join(on_screen()).left(700))
+				break
 	ev("he has %d health, down %s, scene %s; screen: %s" % [roundi(a.vitals.hp) if is_instance_valid(a) else -1, a.is_down() if is_instance_valid(a) else "?", la.active_scene_id, " | ".join(on_screen()).left(1200)])
 	ev("deeds: %s" % str((b.deed_log as Array).map(func(d: Dictionary) -> String: return "%s w%d" % [d.get("kind_name", "?"), (d.get("witnesses", []) as Array).size()])))
 	if a.is_down():
@@ -608,3 +619,42 @@ func finish_him(vic: RigActor) -> void:
 				var seg := a._segment()
 				tip = minf(tip, Geometry3D.get_closest_point_to_segment(mid, seg[0], seg[1]).distance_to(mid))
 		ev("the fallen, cut %d: between shoulder and trunk: %s; %s -> swings %d %s, the blade came within %.2f m of his middle, cuts on him %d (+%d), dead %s, still down %s, last blow %s" % [k + 1, between, said, a.fsm.swing_id - sw, str(dirs.keys()), tip, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down(), str(vic.last_hit).left(160)])
+
+
+func between_all() -> String:
+	var out: Array = []
+	for n: RigActor in people():
+		if n.get(&"foe") != a or n.is_down():
+			continue
+		var from := n.global_position + Vector3(0, 0.45, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, a.global_position + Vector3(0, 0.45, 0), 1)
+		q.exclude = [n.get_rid(), a.get_rid()]
+		var h := n.get_world_3d().direct_space_state.intersect_ray(q)
+		out.append("%s %s %.1fm speed %.2f swings %d, between: %s" % [nm(n), n.get(&"mode"), n.global_position.distance_to(a.global_position), n.velocity.length(), n.fsm.swing_id, "nothing" if h.is_empty() else "%s/%s at %.1f m" % [(h.collider as Node).get_parent().name, (h.collider as Node).name, from.distance_to(h.position)]])
+	return " ; ".join(out)
+
+
+## By keys toward `at`, feeling round what stands in the way.
+func walk_open(at: Vector3) -> void:
+	var t := Engine.get_physics_frames()
+	var best := INF
+	var bt := t
+	var off := 0.0
+	p.raw_key(KEY_W, true)
+	while Engine.get_physics_frames() - t < 60 * 20 and la.active_scene_id == "inn" and not a.is_down():
+		var to := at - a.global_position
+		var d := Vector2(to.x, to.z).length()
+		if d < 1.2:
+			break
+		if d < best - 0.25:
+			best = d
+			bt = Engine.get_physics_frames()
+			off = 0.0
+		elif Engine.get_physics_frames() - bt > 60:
+			off = {0.0: 65.0, 65.0: -65.0, -65.0: 115.0, 115.0: -115.0, -115.0: 0.0}[off]
+			bt = Engine.get_physics_frames()
+			best = d + 1.0
+		var dir := Vector2(to.x, to.z).rotated(deg_to_rad(off))
+		pc.cam_yaw = atan2(-dir.x, -dir.y)
+		await physics_frame
+	p.raw_key(KEY_W, false)
