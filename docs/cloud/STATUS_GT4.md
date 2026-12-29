@@ -552,3 +552,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-29 18:09 UTC (running: 1229_172413_ui-before_gt4 test_settled_line, alone on the box; 11 waiting)
 - heartbeat 2026-12-29 18:27 UTC (running: 1229_181704_weapons_gt4 test_saddle_fight,1229_172820_motion-r29i_gt4 test_n_home_inside_e2e,1229_173713_worldgen_gt4 test_hamlets_whole; 10 waiting)
 - heartbeat 2026-12-29 18:45 UTC (running: 1229_151800_gem-b_gt4 test_save_behind_play,1229_184103_weapons_gt4 test_bow_in_play; 8 waiting)
+- heartbeat 2026-12-29 19:09 UTC (running: test_overhaul_p6b_live_combat and test_sk_finesse on weapons 0e608064; 10 waiting; the line of 19:03 was lost to a fault in my script)

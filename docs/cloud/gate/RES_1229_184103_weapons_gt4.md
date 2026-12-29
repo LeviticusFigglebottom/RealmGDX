@@ -1,9 +1,9 @@
-# Result 1229_184103_weapons_gt4 (part, 19:05 UTC, 3 to come)
+# Result 1229_184103_weapons_gt4 (part, 19:09 UTC, 3 to come)
 - branch: claude/prod-weapons-r29; run on 0e608064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
 **The straw men can be struck again:** test_orientation_live has no SCRIPT ERROR on 0e608064, and OQ08 to OQ10 are green (seven rows red on e642390a, one here).
-**The one left, OQ11 (Bramble to the barrow's archway), looks like the test's:** it asks "is he mounted" in the very tick he begins to get up, and since 86ae59887d he climbs. Motion mended the test in 31ea09ab (green there); that file runs on this code now, a row of its own, to prove it.
+**OQ11 (Bramble to the barrow's archway) is the test's, proved:** with motion's file of this test (31ea09ab), which waits until he is in the saddle, this code is green, 19 of 19 (row below). Take that file and the suite is green here.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
