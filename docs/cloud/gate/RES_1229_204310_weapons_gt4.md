@@ -4,7 +4,7 @@
 
 **test_combat_sys, 122 of 123, an old red:** the telegraphs of outlaw_caster (cast, strike) against combat_enemies.json x 60. The same row is red on 86ae59887d, fed5ee5cde and e642390a (GT6, RES_1229_181704_weapons_gt6).
 
-**test_every_script_loads: one script of 3634 does not load, a test: `test_companion_pose.gd:18`.** Its class has `var posed`, and its parent RigActor has a member of that name since 31244c3628 (rig_actor.gd:2713, "how often, for test_swing_cost"), which came in with perf's 5e6f9a5f. The game itself loads. Cure: another name for the counter. RigActor on perf's present head bfbdeffb has no such member any more, so taking perf's newer state cures it as well.
+**test_every_script_loads: one script of 3634 does not load, a test: `test_companion_pose.gd:18`.** Its class has `var posed`, and its parent RigActor has a member of that name since 31244c3628 (rig_actor.gd:2713, "how often, for test_swing_cost"), which came in with perf's 5e6f9a5f. The game itself loads. Cure: another name for the counter. Perf has already renamed it (`poses_made`, 5d282e2501, on claude/prod-perf-r29): take that commit.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
