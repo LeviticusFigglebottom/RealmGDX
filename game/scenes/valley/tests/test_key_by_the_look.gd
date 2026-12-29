@@ -7,6 +7,8 @@ extends SceneTree
 ##   KL3  a fallen man's things at his elbow do not take the key from the person he looks at; looked at, they have it
 ##   KL4  body turned wholly away and the view on the person, by the game's own controller: in third person and in first the key
 ##        is theirs; planted, in third person it is not
+##   KL5  beside his horse, his eyes on her and somebody nearer at his back: the key is hers; his eyes on them, theirs. Planted, by nearness:
+##        theirs both times
 ## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_by_the_look.gd
 
@@ -124,6 +126,7 @@ func _run() -> void:
 	u.check(near > 0, "KL2 planted: weighed as before, the neighbour answers", near)
 	_fallen()
 	await _away()
+	_beside_her()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -197,3 +200,28 @@ func _away() -> void:
 		LivingValley.planted_feet_look = false
 		u.check(String(got.get("key", "")) == _a.key and (String(old.get("key", "")) == (_b.key if v == &"tp" else _a.key)),
 			"KL4 %s: his feet to one, his eyes on the other: the other (planted, by his feet: %s)" % [v, "the first" if v == &"tp" else "the same, for there they are one"], [got.get("id", ""), old.get("id", ""), _a.key, _b.key])
+
+
+func _beside_her() -> void:
+	var m := ValleyMounts.of(lv)
+	var slot := lv.local_slot
+	m.grant_horse(slot, "bramble", "earned")
+	m.saddle_horse(slot)
+	var hb := m.body(slot)
+	var at := Vector3(0.0, 0.0, 30.0)
+	at.y = lv.world.ground_y_at(at.x, at.z)
+	hb.place(at, 0.0)
+	var from := at + Vector3(1.4, 0.05, 0.0)
+	_a.pos = from + Vector3(0.6, -0.05, 0.0)
+	_b.pos = at + Vector3(0.0, 0.0, 12.0)
+	(ValleyFirstHour.of(lv) as ValleyFirstHour).set(&"_still_s", 5.0)
+	_stand(from, Vector3.LEFT, 0.0)
+	var hers := m.interact_target(slot)
+	var near := lv.interact_target()
+	ValleyKeyGate.planted_nearer = true
+	var old := m.interact_target(slot)
+	ValleyKeyGate.planted_nearer = false
+	u.check(String(hers.get("kind", "")) == "mount" and String(near.get("key", "")) == _a.key and old.is_empty(), "KL5 his eyes on his horse, somebody nearer at his back: the key is hers; planted, by nearness, it is not",
+		[hers, near.get("id", ""), near.get("distance_m", 0.0), old])
+	_stand(from, Vector3.RIGHT, 0.0)
+	u.check(m.interact_target(slot).is_empty() and String(lv.interact_target().get("key", "")) == _a.key, "KL5 his eyes on them: theirs", [m.interact_target(slot), lv.interact_target().get("id", "")])
