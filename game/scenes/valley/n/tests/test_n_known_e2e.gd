@@ -62,6 +62,8 @@ func _run() -> void:
 
 ## Closes whatever stands open, by Esc.
 func shut() -> void:
+	if SettlementTalk.of(v).is_open():
+		spoken[SettlementTalk.of(v).talking_key] = true
 	for _i in 6:
 		if not v._is_any_modal_open() and not v.back_is_taken():
 			return
@@ -110,6 +112,7 @@ func reload() -> void:
 ## Up to one of a settlement's people, E, and what they say first: [[kind, text], ...], [] when they could not be spoken with.
 ## `any`: whoever stands nearer and answers will do (`answered` has who it was); else he tries again.
 var answered := ""
+var spoken := {}                   # whoever has had his ear already, meant or not
 
 
 func ask(a_key: String, any := false) -> Array:
@@ -164,6 +167,8 @@ func _guest(rec: Dictionary) -> void:
 	for k: String in keys:
 		await sit_down(rec, bz)
 		await leave()
+		if spoken.has(k):                               # (stopped him in the doorway: they have met)
+			continue
 		first = await ask(k)
 		if greets(first):                               # (one with a matter of their own on their heart says that, and greets nobody)
 			who = k
