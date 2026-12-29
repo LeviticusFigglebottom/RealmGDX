@@ -3533,7 +3533,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 ## step on bodies of at most SHAPES_PER_BODY boxes, each body added in a step of its own; its decks; its meshes'
 ## buffers, one mesh or MultiMesh a step within the frame's upload budget; then the root shown in one step.
 ## The body of the rock on the block's steep ground (RockBody): one mesh in the ground's own material, convex shapes for what holds a
-## man. A journey begun before ground 4 keeps its bare slopes.
+## man. The beds are walked on as they are drawn (_step_rock_faces). A journey begun before ground 4 keeps its bare slopes.
 func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Node3D, ups: Array) -> void:
 	if not design.broken_sides or not RockBody.on:
 		return
@@ -3545,12 +3545,20 @@ func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Nod
 	if got.is_empty():
 		return
 	b.out["rock"] = got["shapes"]
+	b.out["rock_faces"] = got["faces"]
 	b.out["rock_told"] = [got["ledges"], got["stones"], got["outcrops"]]
 	if not visuals:
 		return
 	var mi := _mesh_node(got["arrays"] as Array, _page_mat if is_instance_valid(_page_mat) else overworld.terrain_material(), "Rock", Vector3.ZERO, ups)
 	root.add_child(mi)
 	b.relief.append({"mi": mi, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
+
+
+## The beds of one square, walked on as they are drawn.
+func _step_rock_faces(body: StaticBody3D, tris: PackedVector3Array) -> void:
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(tris)
+	body.shape_owner_add_shape(body.create_shape_owner(body), sh)
 
 
 func _step_rock_shapes(body: StaticBody3D, list: Array) -> void:
@@ -3595,6 +3603,14 @@ func _plan_commit(b: Block) -> void:
 				for k in range(0, part.size(), SHAPES_PER_STEP):
 					b.steps.append(_step_flora_shapes.bind(body, part, k))
 				b.steps.append(_step_add_body.bind(b, body))
+	for tris: PackedVector3Array in b.out.get("rock_faces", []):
+		var beds := StaticBody3D.new()
+		beds.name = "Beds"
+		beds.set_meta(SoundFacts.NO_ROOM, true)
+		beds.collision_mask = 0
+		made.append(beds)
+		b.steps.append(_step_rock_faces.bind(beds, tris))
+		b.steps.append(_step_add_body.bind(b, beds))
 	var rock: Array = b.out.get("rock", [])
 	for c0 in range(0, rock.size(), ROCKS_PER_BODY):
 		var stone := StaticBody3D.new()
