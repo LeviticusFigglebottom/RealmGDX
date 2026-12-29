@@ -560,6 +560,8 @@ $godotSuites = @(
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
     @{ Name = "test_horse_asks"; Script = "res://mounts/tests/test_horse_asks.gd" },
+    @{ Name = "test_horse_ground"; Script = "res://mounts/tests/test_horse_ground.gd" },
+    @{ Name = "test_ride_to_barrow"; Script = "res://mounts/tests/test_ride_to_barrow.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
     @{ Name = "test_horse_river_country"; Script = "res://mounts/tests/test_horse_river_country.gd" },
     @{ Name = "test_horse_gaits"; Script = "res://mounts/tests/test_horse_gaits.gd" },
@@ -1517,9 +1519,12 @@ $godotSuites = @(
     @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
     @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
     @{ Name = "test_take_seat"; Script = "res://actors/player/tests/test_take_seat.gd" },
+    @{ Name = "test_in_the_air"; Script = "res://actors/player/tests/test_in_the_air.gd" },
     @{ Name = "test_take_seat_e2e"; Script = "res://scenes/valley/tests/test_take_seat_e2e.gd" },
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
+    @{ Name = "test_styles_agree"; Script = "res://rig/tests/test_styles_agree.gd" },
+    @{ Name = "test_stairs_walked"; Script = "res://actors/player/tests/test_stairs_walked.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
