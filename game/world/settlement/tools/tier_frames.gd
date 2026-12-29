@@ -157,6 +157,15 @@ func _run() -> void:
 		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
 		snap["minute"] = 0
 		var views := views_of(rg.design, rec)
+		if vw.has("way"):                         # the nearest trodden way to a place of the wild (PlaceSigns), from its road
+			var line := PackedVector2Array()
+			for sg: PlaceSigns in root.find_children("*", "PlaceSigns", true, false):
+				for id: String in sg.rows:
+					var w: PackedVector2Array = sg.rows[id]["way"]
+					if w.size() > 24 and (line.is_empty() or w[0].distance_to(c) < line[0].distance_to(c)):
+						line = w
+			if not line.is_empty():
+				views.append(["way", line[0] - (line[8] - line[0]).normalized() * 3.0, line[20], 1.7, 0.2])
 		print("tier_frames: %s has the views %s; its square %s" % [tag, str(views.map(func(v0: Array) -> String: return "%s %s to %s" % [v0[0], v0[1], v0[2]])), (rec.get("space", {}) as Dictionary).get("form", "of the old kind")])
 		var jetty: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
 		if not jetty.is_empty():
@@ -184,6 +193,10 @@ func _run() -> void:
 				cam.make_current()
 				rider.visible = up > 5.0
 				await _seconds(3.0)                       # the crowd finds who is near
+				if args.has("probe") and v[0] == String(args.get("probe_at", "across")):
+					var pa := String(args["probe"]).split_floats(",")
+					for q in range(0, pa.size() - 1, 2):
+						_probe(Vector3(pa[q], world.ground_y_at(pa[q], pa[q + 1]), pa[q + 1]))
 				if DisplayServer.get_name() == "headless":      # a trial of the way there: nothing is drawn
 					print("tier_frames: would save %s_%s" % [tag, v[0]])
 					continue
@@ -197,10 +210,6 @@ func _run() -> void:
 					await _seconds(4.0)
 				if not crowd.is_empty():
 					print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
-				if args.has("probe") and v[0] == String(args.get("probe_at", "across")):
-					var pa := String(args["probe"]).split_floats(",")
-					for q in range(0, pa.size() - 1, 2):
-						_probe(Vector3(pa[q], world.ground_y_at(pa[q], pa[q + 1]), pa[q + 1]))
 				print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
 	OS.kill(OS.get_process_id())
 

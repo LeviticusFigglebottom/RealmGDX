@@ -36,6 +36,7 @@ func _run() -> void:
 		_lanes(rec, d, sd)
 		_green(rec)
 		_land(rec, d)
+		_ways_out(d, sd)
 	print("VILLAGE_GROUND: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 
@@ -118,6 +119,36 @@ func _green(rec: Dictionary) -> void:
 					pc["pos"] = ln["points"][4]
 			break
 	_ok(not _in_the_way(r).is_empty(), "planted: a thing put on a trodden line is seen")
+
+
+## A country that does not know what is tilled.
+class Blind extends WildCountry.RegionTerrain:
+	func tilled() -> Array:
+		return []
+
+
+## The trodden ways to the places of the wild (PlaceSigns) that run through a village, a hamlet or its fields.
+func _through(t: WildCountry.CountryTerrain, list: Array, grounds: Array) -> Array:
+	var out: Array = []
+	for r: Dictionary in list:
+		if PlaceSigns._has_way(r):
+			for p in PlaceSigns.way_of(t, t.roads(), r["pos"], PlaceSigns.salt_of(String(r["id"]))):
+				if grounds.any(func(g: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, g)):
+					out.append(String(r["id"]))
+					break
+	return out
+
+
+func _ways_out(d: RegionDesign, sd: int) -> void:
+	PoiBody.warm()
+	ScenicStand.Forms.warm()
+	var places := RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, [])
+	var t := WildCountry.RegionTerrain.new(d, places)
+	var list := ValleyPlaces._country_places(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL))), t, sd, [])
+	var crossed := _through(t, list, t.tilled())
+	_ok(not t.tilled().is_empty() and crossed.is_empty(), "no way to a place of the wild runs through the %d grounds of its people %s" % [t.tilled().size(), crossed])
+	var blind := _through(Blind.new(d, places), list, t.tilled())
+	_ok(not blind.is_empty(), "planted: a way laid as if nothing were tilled is seen: %s" % [blind])
 
 
 ## The share of the village's fields and green that is not its own land's (by the ground map's texel).

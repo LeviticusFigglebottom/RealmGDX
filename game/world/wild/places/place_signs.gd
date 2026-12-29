@@ -63,11 +63,19 @@ static func way_of(t: WildCountry.CountryTerrain, roads: Array, at: Vector3, sal
 	for i in n + 1:
 		var f := float(i) / float(n)
 		var p := from.lerp(to, f) + side * sin(f * PI)
+		if _in_tilled(t, p):
+			return _far_way(t, roads, to, salt)
 		if t.river_edge(p.x, p.y) < WET_M:
 			return PackedVector2Array()
 		if t.road_edge(p.x, p.y) > -0.3:
 			out.append(p)
 	return out
+
+
+## Whether p lies in a place made of quarters or its fields: nobody treads a way to the wild through a neighbour's corn. Such a way leaves
+## the road outside the place.
+static func _in_tilled(t: WildCountry.CountryTerrain, p: Vector2) -> bool:
+	return t.tilled().any(func(g: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, g))
 
 
 ## The way to a place farther off than that, so that it too has something by the road that says there is one: of the roads' nearest spots
@@ -80,7 +88,7 @@ static func _far_way(t: WildCountry.CountryTerrain, roads: Array, to: Vector2, s
 		var last := Vector2.INF
 		for q in pts:
 			var m := q.distance_to(to)
-			if m < far and (last == Vector2.INF or q.distance_to(last) > FORK_M):
+			if m < far and (last == Vector2.INF or q.distance_to(last) > FORK_M) and not _in_tilled(t, q):
 				from.append([m, q])
 				last = q
 	from.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -98,7 +106,7 @@ static func _far_way(t: WildCountry.CountryTerrain, roads: Array, to: Vector2, s
 			var f := minf(1.0, float(i) / float(n))
 			var p := a.lerp(to, f) + side * sin(f * PI)
 			var h := t.height(p.x, p.y)
-			if absf(h - y) > float(FAR_STEP) * STEEP or t.river_edge(p.x, p.y) < WET_M:
+			if absf(h - y) > float(FAR_STEP) * STEEP or t.river_edge(p.x, p.y) < WET_M or _in_tilled(t, p):
 				cost = INF
 				break
 			cost += float(FAR_STEP) + absf(h - y) * 4.0
@@ -278,7 +286,7 @@ func _earth(p: Vector2) -> Color:
 		var e: Array = part("way")["earth"]      # (a world without its land's looks: a bare test)
 		return Color(float(e[0]), float(e[1]), float(e[2]))
 	var c := look.ground_colour(p.x, float(world.call(&"ground_y_at", p.x, p.y)), p.y, VoxelTerrainField.Mat.DIRT * 4 + 1, false)
-	return Color(c.r, c.g, c.b)
+	return Color(c.r, c.g, c.b) * VoxelOverworld.ALBEDO_GAIN      # as the ground is lit: without it the way lay on dark earth like chalk
 
 
 static func _sky(what: String, at: Vector3, seen: float, salt: int) -> Node3D:

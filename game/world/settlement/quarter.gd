@@ -1494,7 +1494,7 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 	for si in b.streets.size():
 		var st: Dictionary = b.streets[si]
 		var pts: PackedVector2Array = st["points"]
-		if not bool(st.get("real", false)):
+		if not (bool(st.get("real", false)) or bool(st.get("whole", false))):      # a road, or the quarter's own way from one
 			continue
 		for i in range(1, pts.size()):
 			for k in range(1, edge.size()):
@@ -1503,6 +1503,8 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 					ways.append(hit)
 					if not way_streets.has(si):
 						way_streets.append(si)
+		if bool(st.get("whole", false)) and not way_streets.has(si):      # laid within the hull, it still leads in over the fence
+			way_streets.append(si)
 	if ways.is_empty():                                        # its street was cut short of the edge: the road itself
 		for rd: Dictionary in b.g.cx.design.plan.get("roads", []):
 			var rp: PackedVector2Array = rd["points"]

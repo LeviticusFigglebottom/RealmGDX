@@ -383,7 +383,10 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 			(out["through"] as Array).append(gap)
 		elif why[s].begins_with("door"):
 			if String(form["line"]) != "none":
-				(out["gates"] as Array).append({"a": at[s], "b": at[e], "mid": at[s].lerp(at[e], 0.5), "dir": Vector2.ZERO, "width": at[s].distance_to(at[e]), "street": -1})
+				var gd := {"a": at[s], "b": at[e], "mid": at[s].lerp(at[e], 0.5), "dir": Vector2.ZERO, "width": at[s].distance_to(at[e]), "street": -1}
+				if int(why[s].get_slice(" ", 1)) < doors.size():
+					gd["door"] = doors[int(why[s].get_slice(" ", 1))][0]
+				(out["gates"] as Array).append(gd)
 		elif why[s].begins_with("street"):
 			var i := int(why[s].get_slice(" ", 1))
 			var st: Dictionary = streets[i]
@@ -394,6 +397,8 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 			elif a.distance_to(b) > 2.0 * (float(st["half_width"]) + WAY_CLEAR_M) * ALONG:
 				(out["along"] as Array).append(i)
 				(out["faults"] as Array).append("%s: street %d runs along its edge at %s for %.0f m" % [id, i, a.lerp(b, 0.5).snappedf(0.1), a.distance_to(b)])
+			elif a.distance_to(b) < SLIT_M:           # a road's end that only touches the line: no way in, and no gate for nobody
+				(out["through"] as Array).append(PackedVector2Array([at[posmod(s - 1, at.size())], a, at[(e + 1) % at.size()]]))
 			else:
 				var pts: PackedVector2Array = st["points"]
 				var way := Vector2.ZERO
@@ -468,7 +473,20 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 				if c.x + w.x < n.x and c.y + w.y < n.y:
 					seen[(c.y + w.y) * n.x + c.x + w.x] = 1
 	var mid := _middle(q, ring)
-	var open: Array[Vector2i] = [Vector2i(((mid - box.position) * 2.0).floor())]
+	# (the middle of a bent ring can lie outside it, or in a house: one starts from the nearest spot inside where a man can stand)
+	var stands := func(c: Vector2i) -> bool:
+		var p0 := box.position + (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
+		return seen[c.y * n.x + c.x] == 0 and Geometry2D.is_point_in_polygon(p0, ring) and bool(dry.call(p0)) and not near.any(func(b: Dictionary) -> bool: return _in_house(b, p0, 0.25))
+	var start := Vector2i(((mid - box.position) * 2.0).floor())
+	var least := 0.0 if stands.call(start) else INF
+	for cy in (n.y if least > 0.0 else 0):
+		for cx in n.x:
+			var p0 := box.position + (Vector2(cx, cy) + Vector2(0.5, 0.5)) * 0.5
+			var far := p0.distance_squared_to(mid)
+			if far < least and stands.call(Vector2i(cx, cy)):
+				least = far
+				start = Vector2i(cx, cy)
+	var open: Array[Vector2i] = [start]
 	var out: Array = []
 	var reached := {}
 	while not open.is_empty():
@@ -488,6 +506,8 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 		for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			open.append(c + w)
 	for g in gates.size():
+		if gates[g].has("door") and not bars.any(func(r: Array) -> bool: return Geometry2D.segment_intersects_segment(r[0], r[1], gates[g]["door"], gates[g]["mid"]) != null):
+			continue                                 # a front door on the line has its gate to itself: from the door to the gate is all the way there is
 		if not reached.has(g):
 			out.append("%s: nobody comes from its middle to the way in at %s" % [id, (gates[g]["mid"] as Vector2).snappedf(0.1)])
 	return out

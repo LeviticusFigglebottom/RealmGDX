@@ -73,6 +73,7 @@ class _Cx:
 	var lined := {}                # quarter id -> true: it has an edge of its own, its homes no yard rings
 	var rings := {}                # home id -> its yard ring's Rect2 (the rings pass)
 	var n_props := 0
+	var quartered := false         # the place is made of quarters
 	var street_bb: Array[Rect2] = []
 
 	func f() -> float:
@@ -183,6 +184,8 @@ class _Cx:
 			return false
 		var lo := INF
 		var hi := -INF
+		if quartered:                                # on the ground as it is laid: the house's level foot and its bank
+			return SettlementDress._rise(design, rc.get_center(), half if half != Vector2.ZERO else rc.size * 0.5, dir) <= 0.5
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
 			var h := design.design_height(p.x, p.y)
 			lo = minf(lo, h)
@@ -431,6 +434,8 @@ static func plan_all(design: RegionDesign) -> void:
 	var doc := data()
 	if doc.is_empty():
 		return
+	if design.settlement_recs.any(func(q: Dictionary) -> bool: return not (q.get("quarters", []) as Array).is_empty()):
+		design.index_site_pads()                 # (what is set down there stands on the ground as laid: `clear`)
 	for rec: Dictionary in design.settlement_recs:
 		LoadTrace.tick()
 		plan_one(design, rec, doc)
@@ -444,6 +449,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	var cx := _Cx.new()
 	cx.design = design
 	cx.rec = rec
+	cx.quartered = not (rec.get("quarters", []) as Array).is_empty()
 	cx.doc = doc
 	var trade := String(rec.get("trade", ""))
 	cx.tr = (doc.get("default", {}) as Dictionary).duplicate()
@@ -1075,6 +1081,10 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 							cx.put("hitching_rail", sp, SitePlan.quarter(lat * sgn2), id, "", (lat * sgn2) if b.has("dir") else Vector2.ZERO)
 							_kit(cx, sp)
 							summary["rails"] = 1
+		if cx.quartered:                             # still none (it stands on a slope, or askew): by any wall, wherever there is level room for it
+			for off: float in [0.3, 0.8, 1.3, 2.0, 2.8]:
+				if int(summary["rails"]) == 0 and cx.lean("hitching_rail", b, ["right", "left", "front", "back"], 0.3, Rect2(), off, 1.5):
+					summary["rails"] = 1
 		var bh := cx.half_of("bench", int(b["rot"]))
 		for blat: float in [-3.2, 3.2, -4.2, 4.2]:          # against the front wall, beside the door's apron
 			var bench := door + fdir * 0.6 + lat * blat
@@ -1130,6 +1140,10 @@ static func _never_bare(cx: _Cx, b: Dictionary, before: int) -> void:
 		for small: String in ["barrels", "crates", "woodpile", "flower_tubs"]:
 			if cx.n_props == before:
 				cx.lean(small, b, ["back", "right", "left", "front"], 0.2, Rect2(), more, 1.5)
+	if cx.quartered:                                # a house on a slope has no level ground for a pile: a bench by its wall
+		for off: float in [0.0, 0.4, 0.8, 1.2]:
+			if cx.n_props == before:
+				cx.lean("bench", b, ["front", "back", "right", "left"], 0.2, Rect2(), off, 1.0)
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1371,15 +1385,34 @@ static func _trees(cx: _Cx) -> void:
 
 ## Heights, once the pads are indexed: each piece stands on the ground the cell pass will make. A prop on a step
 ## too high for its footing is left out; a ring that would climb more than a footing between cells is left out whole.
+## Where a thing of these half sizes meets the ground, from its middle; `dir`: the way its front looks when it stands at an angle.
+static func _feet(h: Vector2, dir: Vector2) -> Array:
+	var x := (dir.orthogonal() if dir != Vector2.ZERO else Vector2(1, 0)) * h.x * 0.8
+	var y := (dir if dir != Vector2.ZERO else Vector2(0, 1)) * h.y * 0.8
+	return [Vector2.ZERO, x + y, y - x, x - y, -x - y]
+
+
+## How much the ground, as laid, rises under it.
+static func _rise(design: RegionDesign, at: Vector2, h: Vector2, dir: Vector2) -> float:
+	var lo := INF
+	var hi := -INF
+	for o: Vector2 in _feet(h, dir):
+		var y := roundf(design.sample_height(at.x + o.x, at.y + o.y) * 4.0) * 0.25
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	return hi - lo
+
+
 static func _settle(design: RegionDesign, st: Dictionary) -> void:
 	var d: Dictionary = st["dress"]
 	var keep: Array = []
+	var quartered := design.settlement_recs.any(func(rec: Dictionary) -> bool: return String(rec["id"]) == String(st.get("settlement", "")) and not (rec.get("quarters", []) as Array).is_empty())
 	for p: Dictionary in d["props"]:
 		var pos: Vector2 = p["pos"]
 		var h: Vector2 = p["half"]
 		var lo := INF
 		var hi := -INF
-		for o: Vector2 in [Vector2.ZERO, Vector2(h.x, h.y) * 0.8, Vector2(-h.x, h.y) * 0.8, Vector2(h.x, -h.y) * 0.8, Vector2(-h.x, -h.y) * 0.8]:
+		for o: Vector2 in _feet(prop_half(data(), String(p["type"])), p["dir"]) if quartered and p.has("dir") else _feet(h, Vector2.ZERO):
 			var y := roundf(design.sample_height(pos.x + o.x, pos.y + o.y) * 4.0) * 0.25
 			lo = minf(lo, y)
 			hi = maxf(hi, y)
