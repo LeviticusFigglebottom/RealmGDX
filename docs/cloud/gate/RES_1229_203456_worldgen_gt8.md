@@ -1,17 +1,30 @@
-# Result 1229_203456_worldgen_gt8 (2 answered, 1 to come, 29 December 20:49 UTC, by GT8)
+# Result 1229_203456_worldgen_gt8 (final, 29 December 21:01 UTC, by GT8)
 - branch: claude/prod-worldgen-r29@95ae770b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: test_settlement_doors. Waiting: nothing.
 
 GT3 took the list in the same minute. So that GT3 can go straight to the comparison: GT8 runs test_settlement_planner, test_parish and test_settlement_doors, GT3 test_every_script_loads, test_settlement_dress and the countries.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_parish | PASS | 0 | 172 | 0 | 0 |
+| test_settlement_doors | **FAIL** | 1 | 259 | 0 | 0 |
 | test_settlement_planner | PASS | 0 | 291 | 0 | 0 |
 
 **test_parish** (rc=0, 172 s)
 ```
+```
+
+**test_settlement_doors** (rc=1, 259 s)
+```
+FAIL seed 2: the player's body walks in through 30 of 39 doorways and stands on the floor inside, at least 0.90 m in (worst 0.01 m off the floor line, slowest 151 frames)
+SETTLEMENT DOORS: 1 FAILED
+SUMMARY 29/30
+(tail)
+ok   seed 2: at 03:00 all 46 are indoors
+-- region off
+ok   region off: no doors
+ok   region off: no settlement crowd
+SETTLEMENT DOORS: 1 FAILED
+SUMMARY 29/30
 ```
 
 **test_settlement_planner** (rc=0, 291 s)
