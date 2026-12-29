@@ -599,6 +599,9 @@ func _boot() -> void:
 		_event("welcomed")
 		if int(cfg.get("interior_elapsed_min", 0)) >= NIGHT_INSIDE_MIN:
 			_event("rested")
+	elif l.marta_knows(slot) == LineT.MARTA_KNOWS:       # saved in her room after she had welcomed him: the save stood still at that step
+		_event("at_flagon")
+		_event("welcomed")
 
 
 func _should_offer(cfg: Dictionary) -> bool:

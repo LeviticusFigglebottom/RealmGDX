@@ -352,6 +352,9 @@ func _killing() -> void:
 	v = _launcher().active_world as LivingValley
 	law = ValleyLaw.of(v.session)
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
+	var line := ValleyOrientation.of(v).line()
+	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "rest", "saved in her room after her welcome, the journey goes on from there when it is loaded",
+		[line.current_step_id(0), line.marta_knows(0)])
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
 	var again := await _enter()
 	var there: Node3D = _npc(victim) if again else null
