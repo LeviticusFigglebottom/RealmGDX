@@ -64,7 +64,7 @@
   {"id": "singing_drake", "kinds": ["geode"], "factions": ["crystal_brood"], "bodies": ["prism_drake"], "named": false, "hp_k": 2.9, "poise": 60, "phases": [{"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "heavy", "room": []}, {"at": 0.6, "windup_k": 0.95, "damage_k": 1.0, "sig": "gaze", "sig2": "heavy", "room": []}, {"at": 0.3, "windup_k": 0.88, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]}], "weakness": {"dtype": "crush", "open": true, "from": ["record", "survivor"]}, "endings": [{"id": "sound_its_note", "kind": "trick", "needs_known": true, "forfeit_reward": false, "result": "gone"}]},
   {
    "id": "barrow_king", "body": "boss_barrow_king", "sim_archetype": "barrow_wight", "kinds": ["barrow", "catacomb", "crypt"], "factions": ["restless_dead"], "bodies": ["barrow_wight", "draugr", "mummy", "kurgan_guardian"],
-   "named": true, "hp_k": 3.4, "poise": 70,
+   "named": true, "stands_open": {"missed_add_s": 0.8, "heavy_add_s": 0.35}, "hp_k": 3.4, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -108,7 +108,7 @@
     "revenant_soldier",
     "skeleton"
    ],
-   "named": true,
+   "named": true, "stands_open": {"missed_add_s": 0.5, "heavy_add_s": 0.3},
    "sim_archetype": "barrow_wight",
    "hp_k": 3.2,
    "poise": 65,
@@ -373,7 +373,7 @@
   },
   {
    "id": "gaoler", "body": "boss_gaoler", "sim_archetype": "troll_matriarch", "kinds": ["oubliette"], "factions": [], "bodies": ["bandit", "revenant_soldier", "tyrant_guard", "deserters", "rot_hulk"], "any_body": true,
-   "named": true, "hp_k": 3.0, "poise": 70,
+   "named": true, "stands_open": {"missed_add_s": 0.55, "heavy_add_s": 0.35}, "hp_k": 3.0, "poise": 70,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
@@ -384,7 +384,7 @@
   },
   {
    "id": "grey_lady", "band_k": 0.7, "body": "boss_grey_lady", "sim_archetype": "barrow_wight", "kinds": ["haunted_manor", "crypt"], "factions": [], "bodies": ["restless_ghost", "shard_wraith", "echo_spirit", "revenant_soldier"], "any_body": true,
-   "named": true, "hp_k": 2.8, "poise": 30,
+   "named": true, "stands_open": {"missed_add_s": 0.4}, "hp_k": 2.8, "poise": 30,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "sig": "gaze", "sig2": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["dark"]},

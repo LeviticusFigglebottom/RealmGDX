@@ -328,6 +328,11 @@ func _run() -> void:
 	_ok(feints[0] == 0 or feints[1] > 0 or not only.is_empty(), "DD5 false strokes come in the fights (%d in the duels of %d bosses that have one)" % [feints[1], feints[0]])
 	_ok(stares.is_empty(), "DD6 a gaze (%d bosses): met openly it hurts, a raised guard gives up wind and no health, a turned face nothing" % stared, str(stares))
 	_ok(not gazes_fair({open = [20.0, 0.5], guard = [20.0, 0.5], away = [0.0, 1.0]}), "DF3 planted: a gaze that hurts through the guard is named")
+	# whoever steps out of a blow risks the most: these four stand open longer when it met nobody, and the plain ones as before
+	for id: String in ["barrow_king", "house_founder", "gaoler", "grey_lady"]:
+		var r := {recover_s = 0.6, stands_open = DbBossBook.def_of(id).get("stands_open", {}), heavy_blow = true}
+		_ok(DungeonBestiary.opening_s(r, true) >= DungeonBestiary.opening_s(r, false) + 0.35, "DD7 %s stands open longer after a blow that met nobody (%.2f s, else %.2f s)" % [id, DungeonBestiary.opening_s(r, true), DungeonBestiary.opening_s(r, false)])
+	_ok(is_equal_approx(DungeonBestiary.opening_s({recover_s = 0.6}, true), 0.6), "DD7 one without a row recovers as it did")
 	# planted: a boss that cannot hurt, and one that is only health
 	var toy := DbBossBook.def_of("bandit_captain")
 	var pt := plan_for(toy, 1, knobs)

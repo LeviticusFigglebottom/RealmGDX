@@ -218,6 +218,7 @@ func _take_body() -> void:
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
 	rec["opens"] = _open_for
+	rec["stands_open"] = def.get("stands_open", {})
 	base_windup = float(rec.windup_s)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
 	if not seen.is_empty():                                # his own body: he comes as near as his shorter blow needs
@@ -473,6 +474,7 @@ func step() -> void:
 func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["tell"] = String(w.stroke) if String(w.stroke) != "" else String(w.sig)
 	rec["deal_k"] = float(w.deal_k)
+	rec["heavy_blow"] = String(w.sig) == "heavy"
 	rec["guard_break_blow"] = bool(w.guard_break)
 	rec["parry_reel_k"] = float(w.parry_reel_k)
 	rec["blow_cone_deg"] = float(w.cone_deg)
