@@ -895,7 +895,7 @@ func charge_word(ch: Dictionary) -> String:
 		return ScreenWords.w("valley.law.resisting_the_watch")
 	var subtype := String(ch.get("subtype", ""))
 	var kind := String(ch.kind)
-	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, "horse"]) and kind != "IllegalCasting":
+	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, SiegeTurncoat.SUBKIND, "horse"]) and kind != "IllegalCasting":
 		var s: Object = store()
 		if s != null and s.events.has(int(ch.get("ev", 0))):
 			return Judge.charge_word(s, s.events[int(ch.ev)])

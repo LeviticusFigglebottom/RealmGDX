@@ -2626,7 +2626,8 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var tid := StringName(String(gd.get("theme_id", gd.get("core_token", ""))))
 		if not ValleySurfaces.BASE_PRICES.has(tid):
 			continue
-		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		# Cloud U: a country town's page quotes what its stalls and price_board do (LandWorth), not the Chronicle's bare ratio beside them.
+		var ratio := clampf(LandWorth.place_ratio(self, settlement_id, String(tid), float(gd.get("index_ratio", 1.0))), 0.25, 4.0)
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
