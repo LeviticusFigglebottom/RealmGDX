@@ -263,3 +263,4 @@
 - heartbeat 2026-12-29 18:05 UTC: running uo.test_keys_random_walk_3 wg.BASE86AE_test_settlement_planner; 7 parts waiting
 - heartbeat 2026-12-29 18:22 UTC: running rg.test_world_key_receivers uo.test_keys_random_walk_3; 11 parts waiting
 - heartbeat 2026-12-29 18:38 UTC: running mn.test_valley_mounts uo.test_keys_random_walk_3; 4 parts waiting
+- heartbeat 2026-12-29 18:53 UTC: running rg.BASE86AE_test_world_key_receivers uf.test_keys_photo; 1 parts waiting
