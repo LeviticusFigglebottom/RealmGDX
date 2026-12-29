@@ -5,10 +5,17 @@ extends SceneTree
 ##   MA3  a cache put away while the worker is at it stays empty, and the worker is done with
 ##   MA4  a serjeant worked out on a worker is the one worked out here
 ##   MA5  a lair's beasts: not there at the first asking, made on a worker, then in the library and asked for no more
+##   MA6  within sixty metres nobody is waited for: a lair's beasts and the serjeant stand there at the first look
 ##   MAp  PLANTED: a model with one colour a shade off is told from the real one
 ##   godot --headless --path game --script res://ai/tests/test_made_ahead.gd
 
 const LONGEST_MS := 120000
+
+
+class Host extends Node3D:
+	var player_actor: Node3D = null
+	var session: Object = null
+	var world: Object = null
 
 var fails := 0
 
@@ -90,6 +97,33 @@ func _run() -> void:
 	_ok(not at_once and wm.models_of("wolf") and there > 0 and CreatureLibrary._models.size() == there and CreatureLibrary.built == built, "MA5",
 		"%d models of a wolf's lair; ready at once: %s" % [there, at_once])
 	wm.free()
+	# ... and whoever is within sixty metres of a lair, or of the serjeant's post, waits for nobody
+	CreatureLibrary.clear_cache()
+	var by := WildMonsters.new()
+	by.visuals = true
+	var near := by.models_of("wolf", true)
+	by.free()
+	var host := Host.new()
+	host.player_actor = Node3D.new()
+	host.add_child(host.player_actor)
+	root.add_child(host)
+	var stood: Array = []
+	for m_off: float in [WildMonsters.AT_ONCE_M + 40.0, WildMonsters.AT_ONCE_M - 5.0]:
+		var sv := ValleyService.new()
+		sv.host = host
+		sv.auto_tick = false
+		host.add_child(sv)
+		host.player_actor.global_position = sv.post_pos() + Vector3(m_off, 0.0, 0.0)
+		sv._sync_post()
+		stood.append(sv.serjeant != null)
+		t = Time.get_ticks_msec()
+		while sv.serjeant == null and Time.get_ticks_msec() - t < LONGEST_MS:
+			await process_frame
+			sv._sync_post()
+		stood.append(sv.serjeant != null)
+		sv.free()
+	host.free()
+	_ok(near and stood == [false, true, true, true], "MA6", "within 60 m at once: a lair %s; the serjeant from afar (at once, later) and from near: %s" % [near, stood])
 
 	var m := AiVoxelModels.model(last)
 	var mats: Array = m["materials"]

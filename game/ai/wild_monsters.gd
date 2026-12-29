@@ -9,6 +9,7 @@ extends Node3D
 
 const LAIRS_PER_TICK := 1              # a new lair builds its crowds: one a tick is enough
 const TRIES := 14
+const AT_ONCE_M := 60.0
 
 var world: Object = null
 var world_seed := 1
@@ -114,21 +115,22 @@ func tick(dt: float, points: Array) -> void:
 				var pl := plan(cx + dx, cz + dz)
 				if pl.is_empty() or (bool(pl.night_only) and not is_night()):
 					continue
-				var ready := models_of(String(pl.species))       # asked while its lair is still too far to be raised
-				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach or not ready:
+				var far := Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length()
+				var ready := models_of(String(pl.species), far < AT_ONCE_M)       # asked while its lair is still too far to be raised
+				if far > reach or not ready:
 					continue
 				if _raise(id, pl):
 					built += 1
 
 
 ## Whether the models of `species` are made. The first asking has a worker make them: the first lair of a kind made them in the frame it was
-## raised in (17 ms). Without a display nothing is drawn and nobody waits.
-func models_of(species: String) -> bool:
+## raised in (17 ms). Without a display nothing is drawn and nobody waits. `now`: he is so near that nothing may be seen to appear.
+func models_of(species: String, now := false) -> bool:
 	if not visuals:
 		return true
 	if not _models.has(species):
 		_models[species] = WorkerThreadPool.add_task(DungeonBestiary.warm.bind([{"species": species}]), false, "a lair's models")
-	if int(_models[species]) >= 0 and WorkerThreadPool.is_task_completed(int(_models[species])):
+	if int(_models[species]) >= 0 and (now or WorkerThreadPool.is_task_completed(int(_models[species]))):
 		WorkerThreadPool.wait_for_task_completion(int(_models[species]))
 		_models[species] = -1
 	return int(_models[species]) < 0

@@ -1060,12 +1060,19 @@ func _sync_post() -> void:
 	var gear := String(kit.get("gear_kit", "sergeant"))
 	_coming = {"out": out, "at": at, "face": face, "who": who, "gear": gear, "task": WorkerThreadPool.add_task(func() -> void:
 		out[0] = ValleySiegeProps.figure_desc(who, gear), false, "serjeant")}
-	if near_post() or not CrowdRigFactory.primed:
-		_serjeant_step(true)                    # a journey that begins beside the post: he stands there at once
+	_serjeant_step(not CrowdRigFactory.primed)
+
+
+## So near nobody may be seen to appear (a journey that begins by the post): then he is set down at once.
+const AT_ONCE_M := 60.0
 
 
 func _serjeant_step(now := false) -> void:
-	if _coming.is_empty() or not (now or WorkerThreadPool.is_task_completed(int(_coming["task"]))):
+	if _coming.is_empty():
+		return
+	var a: Node3D = host.get(&"player_actor") as Node3D if host != null else null
+	now = now or (is_instance_valid(a) and ValleyBattle._flat(a.global_position, _coming["at"]) < AT_ONCE_M)
+	if not (now or WorkerThreadPool.is_task_completed(int(_coming["task"]))):
 		return
 	WorkerThreadPool.wait_for_task_completion(int(_coming["task"]))
 	var c := _coming
