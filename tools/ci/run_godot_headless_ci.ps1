@@ -95,6 +95,8 @@ $godotSuites = @(
     @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
     @{ Name = "test_boles"; Script = "res://world/nature/tests/test_boles.gd" },
+    @{ Name = "test_rock_body"; Script = "res://world/nature/tests/test_rock_body.gd" },
+    @{ Name = "test_rock_in_country"; Script = "res://world/region/tests/test_rock_in_country.gd" },
     @{ Name = "test_overhaul_p4_valley_world"; Script = "res://scenes/valley/tests/test_overhaul_p4_valley_world.gd" },
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },

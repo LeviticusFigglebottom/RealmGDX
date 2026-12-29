@@ -714,7 +714,10 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if slopes:                                 # the slope ends in a cut over ground that stands lower: it hangs from the slope's own rim
 					edge = fld.bend_at(float(ci) + 0.5 + 0.5 * float(d.x), float(cj) + 0.5 + 0.5 * float(d.y))
 				var drop := int(round(edge - float(_stands(fld, ci + d.x, cj + d.y))))
-				if drop < (1 if slopes else LIP) or drop > 24:
+				# By the falls the bank runs out level with the wet rock, or at the foot of it: no drop, no lip, and the turf ended there in a
+				# ruled line. Stones and fern lie over that line (ground 4 and newer: the rock of older journeys has another edge).
+				var flush := drop < 1 and drop > -24 and slopes and fld.land_rev >= F.SPRAY_REV and not (fld is RegionPageField) and fld.cell_m(ci + d.x, cj + d.y) >> 2 == F.Mat.WET
+				if not flush and (drop < (1 if slopes else LIP) or drop > 24):
 					continue
 				if NatureDesign.h2(ci + c.x * 32 + d.x * 7, cj + c.y * 32 + d.y * 5, seed_val + 9601) > 0.62:
 					continue
@@ -737,6 +740,15 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				var u := NatureDesign.h2(ci + c.x * 32, cj + c.y * 32, seed_val + 9602)
 				var tint := look.ground_colour(x, y, z, mb, false) if is_instance_valid(look) else M.top_color(mb)
 				var yaw := atan2(-float(d.y), float(d.x)) + (u - 0.5) * 0.5
+				if flush:
+					if u < 0.45:
+						var size := lerpf(0.8, 2.1, fposmod(u * 57.0, 1.0))
+						_put(out, "rim_stones", x, y, z, yaw, size, size, M.top_color(int(F.Mat.WET) * 4 + int(u * 7.0)), u)
+					elif u < 0.62:
+						_put(out, "fern", x, y, z, u * 60.0, lerpf(0.6, 1.1, u), lerpf(0.6, 1.1, u), tint, u)
+					else:
+						_put(out, "hang_wood" if hab == "forest" else "hang", x, y, z, yaw, lerpf(0.9, 1.3, u), 0.6, tint, u)
+					continue
 				_put(out, "hang_wood" if hab == "forest" or (drop > 3 and u > 0.5) else "hang", x, y, z, yaw, lerpf(0.85, 1.25, u), clampf(float(drop) * Q / 0.5, 0.55, 2.2), tint, u)
 				if slopes and u > 0.86 or drop >= 3 and u > 0.95:      # a stone or three in the rim, or the cut lies on the bank like a ruler
 					var stone := look.ground_colour(x, y, z, int(F.Mat.ROCK) * 4 + 2, false) if is_instance_valid(look) else M.top_color(int(F.Mat.ROCK) * 4 + 2)

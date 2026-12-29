@@ -35,6 +35,7 @@ const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place st
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
+const ROCK_UNIT := RockBody.NODE    # metres in one unit of _collision_heights
 const ROCKS_PER_BODY := 12          # a stone's shape is a hull the physics server works out for itself
 const SHAPES_PER_STEP := 32
 const PIECE_US := 400               # a step that adds or frees a block's nodes stops after this, the rest in the next
@@ -3541,7 +3542,11 @@ func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Nod
 	for w: Dictionary in design.falls:
 		clear.append(Vector3((w["pos"] as Vector2).x, (w["pos"] as Vector2).y, 14.0))
 	var near: Array = clear.filter(func(c: Vector3) -> bool: return b.rect.grow(c.z + 2.0).has_point(Vector2(c.x, c.y)))
-	var got := RockBody.build(b.page.field, b.rect, heights, NODES, gen.keep_rects, near, seed_val)
+	# The height shape's numbers are in its own cells of half a metre (_plan_commit scales it): taken for metres, the rock hung over the hill.
+	var metres := heights.duplicate()
+	for k in metres.size():
+		metres[k] *= ROCK_UNIT
+	var got := RockBody.build(b.page.field, b.rect, metres, NODES, gen.keep_rects, near, seed_val)
 	if got.is_empty():
 		return
 	b.out["rock"] = got["shapes"]
@@ -3606,6 +3611,7 @@ func _plan_commit(b: Block) -> void:
 	for tris: PackedVector3Array in b.out.get("rock_faces", []):
 		var beds := StaticBody3D.new()
 		beds.name = "Beds"
+		beds.set_meta(&"rock_beds", true)
 		beds.set_meta(SoundFacts.NO_ROOM, true)
 		beds.collision_mask = 0
 		made.append(beds)
