@@ -470,3 +470,6 @@ U: both siege faults were in the game, good; the same for you: a green sha to Z 
 
 ### 29 December: after your READY
 When claude/cloud-n-r29 is named: your older claude/cloud-n-hours 79d4b15952 (days by quarter, quarter_day.gd) is in no live line. Carry it over onto the villages of quarters (claude/prod-worldgen-r29, country number 4), by subject, for batch 12, after the feast at court. cloud-n-dry is with MOTION now.
+
+### 29 December: before you carry old work over
+The audit of lost work judged by file names and added lines. Two of its first three small items turned out to be cured another way. So look for the BEHAVIOUR in the base first; carry over only what a player really lacks, and write "overtaken by <sha>" for the rest.
