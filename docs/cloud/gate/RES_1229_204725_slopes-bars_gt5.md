@@ -1,4 +1,4 @@
-# Result 1229_204725_slopes-bars_gt5 (partial, 21:02 UTC, by GT5; 4 of 9)
+# Result 1229_204725_slopes-bars_gt5 (partial, 21:04 UTC, by GT5; 5 of 9)
 - taken by GT5, 2026-12-29 20:54 UTC
 - branch: claude/prod-slopes-r29 @ 02cf2d38; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_rock_body | PASS | 40 | 2.9 | 0 | 0 |
 | test_rock_bars | PASS | 217 | 4.1 | 0 | 1 |
 | test_falls_rim | PASS | 119 | 4.0 | 0 | 1 |
+| test_every_script_loads | PASS | 145 | 2.9 | 0 | 0 |
 
-Still to come: test_every_script_loads, test_nature, test_horse_ride, test_horse_river, test_herds_unseen
+Still to come: test_nature, test_horse_ride, test_horse_river, test_herds_unseen
 
 ### test_rock_in_country: failing lines
 ```
