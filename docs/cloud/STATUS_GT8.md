@@ -259,3 +259,4 @@
 - heartbeat 2026-12-29 17:01 UTC: running pr.test_z_one_on_the_way uo.test_keys_after_the_pack uo.test_keys_random_walk; 3 parts waiting
 - heartbeat 2026-12-29 17:18 UTC: running ls.test_life_sentence_run1 uo.test_keys_random_walk_2; 5 parts waiting
 - heartbeat 2026-12-29 17:35 UTC: running pa.test_keys_come_back_pairs_2 wp.test_life_inheritance; 2 parts waiting
+- heartbeat 2026-12-29 17:49 UTC: running uo.test_keys_random_walk_3 wg.test_quarters wg.test_settlement_planner; 4 parts waiting
