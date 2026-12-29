@@ -558,3 +558,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-29 19:57 UTC (running: 1229_193750_ui-look_gt4 test_room_words,1229_193750_ui-look_gt4 test_toast_whole,1229_193621_people_gt4 test_every_script_loads; 6 waiting)
 - heartbeat 2026-12-29 20:15 UTC (running: 1229_200950_motion-r29q_gt4 test_take_seat,1229_200950_motion-r29q_gt4 test_viewmodel_coverage,1229_200950_motion-r29q_gt4 test_fp_ribbon; 11 waiting)
 - heartbeat 2026-12-29 20:33 UTC (running: 1229_195352_people_gt4 test_life_bond; 10 waiting)
+- heartbeat 2026-12-29 20:51 UTC (running: 1229_202626_motion-ease8e_gt4 test_at_ease,1229_204310_weapons_gt4 test_combat_sys,1229_204310_weapons_gt4 test_every_script_loads; 8 waiting)
