@@ -1,7 +1,7 @@
-# Result 1229_153950_perf-horse_gt8 (8 answered, 6 to come, 29 December 16:23 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (10 answered, 4 to come, 29 December 16:26 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_band_view_asks. Waiting: test_horse_ride, test_horse_river_country, test_houses_ahead, test_mix_desk, test_valley_mounts.
+**Taken by GT8.** Running: test_horse_river_country. Waiting: test_houses_ahead, test_mix_desk, test_valley_mounts.
 
 Taken whole by GT8, 15:50 UTC. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
@@ -18,7 +18,9 @@ The test needs a row that at least 3 kinds were waiting ahead while he rode; wit
 | PROBE_PLANT_riding_growers | PASS | 0 | 137 | 0 | 0 |
 | PROBE_riding_growers | **FAIL** | 1 | 115 | 0 | 0 |
 | test_audio_bank | PASS | 0 | 51 | 0 | 0 |
+| test_band_view_asks | PASS | 0 | 38 | 0 | 0 |
 | test_horse_asks | PASS | 0 | 41 | 0 | 0 |
+| test_horse_ride | PASS | 0 | 48 | 0 | 1 |
 | test_riding_growers | **FAIL** | 1 | 128 | 0 | 0 |
 | test_stand_tick | PASS | 0 | 43 | 0 | 0 |
 
@@ -65,8 +67,19 @@ SUMMARY 1 FAILED
 AUDIO_BANK_TESTS: passed=126 failed=0 digest=d12aed0bc850e906287abd3c2fae4b75fc3f9d7dae8373a27e240659d046ff98
 ```
 
+**test_band_view_asks** (rc=0, 38 s)
+```
+BAND VIEW ASKS: 10 passed, 0 failed
+```
+
 **test_horse_asks** (rc=0, 41 s)
 ```
+```
+
+**test_horse_ride** (rc=0, 48 s)
+```
+  [PASS] ORPHANS :: no orphan nodes — orphans=0
+SUMMARY 96/96
 ```
 
 **test_riding_growers** (rc=1, 128 s)
