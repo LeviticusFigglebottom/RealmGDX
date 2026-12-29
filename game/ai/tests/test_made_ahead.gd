@@ -4,6 +4,7 @@ extends SceneTree
 ##   MA2  whoever asks before a model's turn has it at once, and everybody has the same one afterwards
 ##   MA3  a cache put away while the worker is at it stays empty, and the worker is done with
 ##   MA4  a serjeant worked out on a worker is the one worked out here
+##   MA5  a lair's beasts: not there at the first asking, made on a worker, then in the library and asked for no more
 ##   MAp  PLANTED: a model with one colour a shade off is told from the real one
 ##   godot --headless --path game --script res://ai/tests/test_made_ahead.gd
 
@@ -75,6 +76,20 @@ func _run() -> void:
 				wrong.append([who, gear])
 	var twins := _told(ValleySiegeProps.figure_desc(7, "sergeant")) == _told(ValleySiegeProps.figure_desc(38, "sergeant"))
 	_ok(wrong.is_empty() and not twins, "MA4", "ten serjeants, other on the worker: %s; two of them alike: %s" % [wrong, twins])
+
+	CreatureLibrary.clear_cache()
+	var wm := WildMonsters.new()
+	wm.visuals = true
+	var at_once := wm.models_of("wolf")
+	var t := Time.get_ticks_msec()
+	while not wm.models_of("wolf") and Time.get_ticks_msec() - t < LONGEST_MS:
+		await process_frame
+	var built := CreatureLibrary.built
+	var there := CreatureLibrary._models.size()
+	DungeonBestiary.warm([{"species": "wolf"}])
+	_ok(not at_once and wm.models_of("wolf") and there > 0 and CreatureLibrary._models.size() == there and CreatureLibrary.built == built, "MA5",
+		"%d models of a wolf's lair; ready at once: %s" % [there, at_once])
+	wm.free()
 
 	var m := AiVoxelModels.model(last)
 	var mats: Array = m["materials"]

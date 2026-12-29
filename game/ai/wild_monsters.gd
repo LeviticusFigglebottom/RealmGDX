@@ -26,6 +26,7 @@ var _towns: Array = []
 var _biomes: Dictionary = {}
 var _wait := 0.0
 var _torn := false
+var _models := {}                      # species -> the worker that makes its models (-1: they are made)
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
@@ -56,6 +57,10 @@ func chance() -> float:
 
 func teardown() -> void:
 	_torn = true
+	for sp: String in _models:
+		if int(_models[sp]) >= 0:
+			WorkerThreadPool.wait_for_task_completion(int(_models[sp]))
+	_models.clear()
 	for id: int in lairs.keys():
 		_drop(id)
 	for b: Variant in visitors.values():
@@ -109,10 +114,24 @@ func tick(dt: float, points: Array) -> void:
 				var pl := plan(cx + dx, cz + dz)
 				if pl.is_empty() or (bool(pl.night_only) and not is_night()):
 					continue
-				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
+				var ready := models_of(String(pl.species))       # asked while its lair is still too far to be raised
+				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach or not ready:
 					continue
 				if _raise(id, pl):
 					built += 1
+
+
+## Whether the models of `species` are made. The first asking has a worker make them: the first lair of a kind made them in the frame it was
+## raised in (17 ms). Without a display nothing is drawn and nobody waits.
+func models_of(species: String) -> bool:
+	if not visuals:
+		return true
+	if not _models.has(species):
+		_models[species] = WorkerThreadPool.add_task(DungeonBestiary.warm.bind([{"species": species}]), false, "a lair's models")
+	if int(_models[species]) >= 0 and WorkerThreadPool.is_task_completed(int(_models[species])):
+		WorkerThreadPool.wait_for_task_completion(int(_models[species]))
+		_models[species] = -1
+	return int(_models[species]) < 0
 
 
 func is_night() -> bool:
