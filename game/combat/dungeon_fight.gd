@@ -91,13 +91,18 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 	var sight_excl: Array[RID] = host.call(&"fight_shot_exclude", slot)
 	var best: Dictionary = {}
 	var best_d := INF
+	var edge := Blood.way_of(String(host.call(&"fight_archetype", slot))) in ["cut", "chop", "pierce"]
+	var beset := false
+	var fallen: Array[Dictionary] = []
 	for row_v: Variant in foes.get_lock_on_candidates(slot, false):
 		var row: Dictionary = row_v
-		if not bool(row.get("valid", false)):
+		var lying := bool(row.get("lying", false))      # one who lies at his mercy: nothing locks him, an edge may meet him
+		if not bool(row.get("valid", false)) and not (lying and edge):
 			continue
 		var feet: Vector3 = row.get("feet", row["point"])
 		var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
 		var dist := to.length()
+		beset = beset or (bool(row.get("aggro", false)) and not lying and dist < 2.6)
 		if dist > reach + float(row.get("radius", 0.45)):
 			continue
 		if absf(feet.y - hero.y) > 1.8:
@@ -106,6 +111,9 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			continue
 		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
 		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
+			continue
+		if lying:
+			fallen.append(row)
 			continue
 		if String(row["id"]) == locked_id:
 			return row
@@ -118,6 +126,12 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 		if dist < best_d:
 			best_d = dist
 			best = row
+	# A foe on his feet is always met first; after him the one on the ground whom he means (RigActor.pick_fallen).
+	if not fallen.is_empty() and (best.is_empty() or bool(best.get("bystander", false))):
+		var who := actor.pick_fallen(beset)
+		for row: Dictionary in fallen:
+			if row.get("node") == who:
+				return row
 	return best
 
 

@@ -52,6 +52,10 @@ func _cut(more := {}) -> Dictionary:
 	return d
 
 
+func _is_marked(rig: VoxelRig) -> bool:
+	return blood.marked.any(func(m: Dictionary) -> bool: return (m["rig"] as WeakRef).get_ref() == rig)
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	arena = RigArena.new()
@@ -90,10 +94,10 @@ func _run() -> void:
 	var g := arena.ground(96, 96, 0.0).y
 	var off := 0
 	for i in blood._stains.size():
-		var at := blood._stain_mm.get_instance_transform(i).origin
+		var at: Vector3 = blood._stains[i]["at"]          # (a headless renderer keeps no instance transforms)
 		if absf(at.y - g) > 0.05 or absf(fposmod(at.x / Blood.VOXEL, 1.0) - 0.5) > 0.01:
 			off += 1
-	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d squares lie on the ground, %d of them off it or off the grid (the first at %s, the ground %.3f)" % [blood._stains.size(), off, blood._stain_mm.get_instance_transform(0).origin, g])
+	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d squares lie on the ground, %d of them off it or off the grid" % [blood._stains.size(), off])
 
 	var d := RigWorld.spawn_dummy(arena, arena.ground(96, 96, 0.5), 0.0, arena.mat, arena.glow, RigWorld.look(3), 3)
 	d.respawn_time = 1e9
@@ -137,12 +141,12 @@ func _run() -> void:
 	_ok("BL6", kept == 0 and blood.drops.size() >= 8 and float(rec.get("blood", 0.0)) > 0.2, "blocked %d drops, home %d, and the wolf's hide is bloody (%.2f)" % [kept, blood.drops.size(), rec.get("blood", 0.0)])
 	var n0 := blood.drops.size()
 	hooks.on_enemy_blow({"result": "hit", "attacker_id": "w", "damage_applied": 18.0}, p.global_position + Vector3.UP)
-	_ok("BL6", blood.drops.size() > n0 and not blood.marked.is_empty(), "the hero bleeds as they do")
+	_ok("BL6", blood.drops.size() > n0 and _is_marked(p.rig), "the hero bleeds as they do")
 
 	await _frames(3)
 	var wet := float((blood.blades.values()[0] as Dictionary).amount) if not blood.blades.is_empty() else 0.0
 	p.rig.wetness = 1.0
 	await _frames(2)
-	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and blood.marked.is_empty(), "his blade had %.2f of it; in the water it is gone, from him too (%d blades, %d bodies)" % [wet, blood.blades.size(), blood.marked.size()])
+	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and not _is_marked(p.rig), "his blade had %.2f of it; in the water it is gone, from him too (%d blades)" % [wet, blood.blades.size()])
 	print("BLOOD: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

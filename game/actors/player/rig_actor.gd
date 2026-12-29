@@ -192,7 +192,8 @@ var _last_attack_clock := -10.0
 var _paid_swing := -1         # swing_id whose base light stamina cost was paid
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
 const MERCY_S := 0.6          # a body that fell this short a while ago is not struck again
-var finish_wear := 0.0        # what edged blows have done to him since he went down (receive_hit)
+var finish_wear := 0.0        # what edged blows have done to him since he went down, and how many (finishing)
+var finish_cuts := 0
 ## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
 ## (reach_add_m, poise_mult, pierce_add).
@@ -359,15 +360,71 @@ func finishable() -> bool:
 	return downed_t >= 0.0 and not dead and not is_player()
 
 
+## A player's edge on him where he lies: what it does adds up. Whether he is dead of it: 30 past his health (15 on the head) as
+## defeat.json has it, or the second cut, however light.
+func finishing(damage: float, dtype: String, zone: StringName, fam: StringName) -> bool:
+	finish_wear += damage
+	finish_cuts += 1
+	return finish_cuts >= 2 or CombatRules.npc_falls(dtype, zone, finish_wear, fam, false) == &"dead"
+
+
 ## Whether a blow of this body's may land on `t` at all. One who is down is struck only by a player, with an edge, once he
-## has lain a moment (the rest of the flurry that felled him is not meant for him), and not over the heads of a fight.
+## has lain a moment (the rest of the flurry that felled him is not meant for him); of several the one he means, and in the
+## midst of a fight nobody he does not look down at: else a cut at the next man would kill the one between them.
 func _may_strike(t: RigActor) -> bool:
 	if t.dead:
 		return false
 	if not t.is_down():
 		return true
 	return is_player() and t.finishable() and t.downed_t >= MERCY_S and fsm.state != ActionFSM.State.SHOVE \
-			and not (family in [&"", &"unarmed", &"blunt"]) and not _beset()
+			and not (family in [&"", &"unarmed", &"blunt"]) and pick_fallen(_beset()) == t
+
+
+var fallen_judge := Callable()     # (body) -> how far from the middle of his view he lies, INF: not looked at (PlayerController)
+var _fallen_at := -1
+var _fallen: Array = [null, null]  # this tick: whom he looks down at, and who lies nearest
+
+
+## Who of those that lie at his mercy a cut is for: the one he looks down at; with `beset` false, looking at none, the nearest.
+func pick_fallen(beset: bool) -> RigActor:
+	if _fallen_at != Engine.get_physics_frames():
+		_fallen_at = Engine.get_physics_frames()
+		_fallen = [null, null]
+		var off := INF
+		var near := INF
+		if is_inside_tree():
+			for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+				var a := n as RigActor
+				if a == null or a == self or not a.finishable() or a.downed_t < MERCY_S or a.global_position.distance_to(global_position) > 4.0:
+					continue
+				var o: float = fallen_judge.call(a) if fallen_judge.is_valid() else INF
+				if o < off:
+					off = o
+					_fallen[0] = a
+				for hb: Hurtbox in a._hurt_areas():
+					var d := hb.centre().distance_to(global_position)
+					if d < near:
+						near = d
+						_fallen[1] = a
+	return _fallen[0] if _fallen[0] != null or beset else _fallen[1]
+
+
+const UNDERFOOT_M := 0.95
+
+
+static func _middle_of(a: RigActor) -> Vector3:
+	for hb: Hurtbox in a._hurt_areas():
+		if hb.zone == &"torso":
+			return hb.centre()
+	return a.global_position
+
+
+## He looks down at one who lies at his mercy, with an edge in his hand.
+func _looks_at_fallen() -> bool:
+	if not is_player() or family in [&"", &"unarmed", &"blunt"]:
+		return false
+	pick_fallen(true)
+	return _fallen[0] != null
 
 
 ## Somebody on his feet is fighting him within a sword's reach.
@@ -516,6 +573,13 @@ func _press_attack(d: StringName) -> void:
 		if saddle.press():
 			return                             # the couched lance is braced
 		d = saddle.pick_dir(d)
+	elif _looks_at_fallen():
+		d = &"overhead"                        # every other cut goes over one who lies on the ground
+		var off: Vector3 = _middle_of(_fallen[0]) - global_position
+		off.y = 0.0
+		if family == &"heavy" and off.length() < UNDERFOOT_M and is_on_floor() and not fsm.is_attack():
+			# He stands over him: a step back, or the long axe comes down beyond him.
+			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (UNDERFOOT_M - off.length()) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -2946,11 +3010,11 @@ func receive_hit(info: Dictionary) -> StringName:
 		var fam_d: StringName = info.get("family", &"")
 		if finishable() and att_d != null and att_d.is_player() and info.get("kind", &"swing") != &"shove" \
 				and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
-			finish_wear += float(info.get("damage", 0.0))
+			var ends := finishing(float(info.get("damage", 0.0)), dtype_d, info.get("zone", &"torso"), fam_d)
 			last_hit = info
 			var ag_d := att_d.actor_id
 			var push_d: Vector3 = info.get("push", Vector3.ZERO)
-			if CombatRules.npc_falls(dtype_d, info.get("zone", &"torso"), finish_wear, fam_d, false) != &"dead":
+			if not ends:
 				noise.emit(&"hit_" + String(info.get("zone", &"torso")), global_position)
 				hit_taken.emit(info)
 				return &"hit"
@@ -3208,6 +3272,7 @@ func _down(push := Vector3.ZERO) -> void:
 		return
 	downed_t = 0.0
 	finish_wear = 0.0
+	finish_cuts = 0
 	vitals.hp = 0.0
 	fsm.down()
 	_topple(push)

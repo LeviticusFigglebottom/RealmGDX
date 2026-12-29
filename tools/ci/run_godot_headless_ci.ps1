@@ -1184,6 +1184,8 @@ $godotSuites = @(
     @{ Name = "test_playtest3_wave2"; Script = "res://tests/playtest3/test_playtest3_wave2.gd" },
     @{ Name = "test_wind_mercy_lock"; Script = "res://tests/playtest3/test_wind_mercy_lock.gd" },
     @{ Name = "test_blood"; Script = "res://tests/playtest3/test_blood.gd" },
+    @{ Name = "test_bow_draw"; Script = "res://tests/playtest3/test_bow_draw.gd" },
+    @{ Name = "test_fight_by_keys"; Script = "res://tests/playtest3/test_fight_by_keys.gd" },
     @{ Name = "test_voice_conductor"; Script = "res://tests/playtest3/test_voice_conductor.gd" },
     @{ Name = "test_tpose_detector"; Script = "res://tests/playtest3/test_tpose_detector.gd" },
     @{ Name = "test_inn_collision_audit"; Script = "res://tests/playtest3/test_inn_collision_audit.gd" },

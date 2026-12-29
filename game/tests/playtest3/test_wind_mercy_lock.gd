@@ -6,10 +6,12 @@ extends SceneTree
 ##   MD1  one who lies knocked out can be killed with an edge, but not by the one cut that strays: it takes a second
 ##   MD2  nobody else's blow finishes him (a foe's, a spell's, lightning), no fist, no club, no shove
 ##   MD3  a body the encounter runs (a companion, a hired blade) is not finished by anything while he is down
-##   MD4  while somebody on his feet is fighting him there, his swings pass over the one who lies
+##   MD4  while somebody on his feet is fighting him there, his swings pass over the one who lies, unless he looks down at him
 ##   MD5  what kills at 0 health is defeat.json's rule for the axe as for the sword
 ##   MD6 one whose spec says `mortal` (a townsman struck down) can be killed where he lies; every trade has a weapon that is made
 ##       and drawn, and the blow tells whether it was meant (locked on this very one)
+##   MD7 the same in the valley's own fights (DungeonFight, ValleyCombatEncounters), by his real swings: a townsman on the ground dies
+##       of a sword, not of a mace, not while a foe is at him, and nothing locks him
 ##   LK1  the lock goes from a foe that fell to the next foe, never to a bystander, and lets go when there is none
 ##   LK2  a shot is not drawn onto a bystander; the button still locks one; a flick away from a foe finds foes only
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_wind_mercy_lock.gd
@@ -42,15 +44,110 @@ func _clear() -> void:
 	await _frames(3)
 
 
+## The valley's fight, as far as a swing needs it.
+class Ground extends Node3D:
+	var actor: RigActor
+	var loadout := WeaponLoadoutController.new(0)
+	var enc: ValleyCombatEncounters
+	var ctrl: PlayerController
+	func fight_actor(_s: int) -> RigActor: return actor
+	func fight_ctrl(_s: int) -> PlayerController: return ctrl
+	func fight_loadout(_s: int) -> WeaponLoadoutController: return loadout
+	func fight_foes(_s: int) -> Object: return enc
+	func fight_profile(_s: int) -> String: return "tp"
+	func fight_archetype(_s: int) -> String: return String(loadout.get_active_loadout().get("archetype", "arming_sword"))
+	func fight_aim_ray(_s: int) -> Dictionary: return {"origin": actor.global_position + Vector3.UP * 1.4, "forward": actor.global_basis.z}
+	func fight_shot_exclude(_s: int) -> Array[RID]: return [actor.get_rid()]
+	func fight_feel(_s: int) -> CombatFeelHooks: return null
+	func fight_trail(_s: int) -> WeaponTrailVfx: return null
+	func fight_weapons(_s: int) -> Array: return [null, null]
+	func fight_combat_sys() -> CombatSys: return null
+	func fight_audio(_s: int) -> WorldAudioBridge: return null
+	func fight_hitstop(_s: int, _t: float) -> void: pass
+
+
+## How many swings of `arch` it takes to kill a townsman who lies before him (0: he lives after six). `foe`: a robber stands at him.
+func _valley_mercy(arch: String, foe := false, pitch := -0.1) -> Dictionary:
+	var pd := await _pair(&"blade", 0.9)
+	var p: RigActor = pd[0]
+	(pd[1] as Node).queue_free()
+	p.global_position += Vector3(4.0, 0.0, 0.0)      # (a body is made at the middle of the world: not in his place, it would lift him)
+	await _frames(2)
+	var g := Ground.new()
+	arena.add_child(g)
+	g.actor = p
+	g.ctrl = pd5_ctrl(p)
+	g.loadout.equip_slot(1, arch, "steel", "")
+	g.loadout.select_slot(1)
+	var enc := ValleyCombatEncounters.new()
+	g.add_child(enc)
+	g.enc = enc
+	enc._brain = CombatBrain.new(3)
+	enc._wolf_tokens = enc._brain.new_token_pool("normal")
+	enc._init_shared_resources()
+	for nm: String in ["_encounters_root", "_projectiles_root", "_loot_root", "_vfx_root"]:
+		var n := Node3D.new()
+		enc.add_child(n)
+		enc.set(nm, n)
+	enc._tokens = enc._pool_for(0)
+	var fight := DungeonFight.new(g)
+	p.strike_host = func(a: RigActor, t0: float, t1: float, a1: float) -> void: fight.on_strike(0, a, t0, t1, a1)
+	CombatProfiles.bind(p.fsm, arch, &"tp")
+	var spec := {"id": "resident:9", "display_name": "Baker", "kind": "soldier", "faction": "town", "role": &"commoner", "archetype": "flanged_mace", "material_tier": "iron",
+		"hp": 40.0, "poise": 20.0, "hostile": false, "mortal": true, "side": "b", "pos": p.global_position + Vector3(0.0, 0.0, -1.0), "person_seed": 77}
+	spec.merge(TradeWeapons.of("baker"), true)
+	var f := enc.spawn_battle_fighter(spec)
+	var body := f["actor"] as EncounterActor
+	body._down(Vector3(0.0, 0.0, -1.0))
+	f["state"] = "floored"
+	for i in 90:
+		body.encounter_tick(1.0 / 60.0)
+		await physics_frame
+	if foe:
+		var s2 := spec.duplicate()
+		s2.merge({"id": "robber", "mortal": false, "hp": 900.0, "pos": p.global_position + Vector3(0.0, 0.0, 1.6), "person_seed": 78}, true)
+		enc.spawn_battle_fighter(s2)["aggro"] = true
+	var locked := g.ctrl.lock != null and enc.get_lock_on_candidates(0).any(func(r: Dictionary) -> bool: return r.id == "resident:9" and bool(r.valid))
+	var hits: Array = []
+	enc.combat_hit.connect(func(r: Dictionary) -> void: hits.append(r))
+	var n_sw := 0
+	g.ctrl.cam_yaw = 0.0
+	g.ctrl.cam_pitch = pitch
+	await _frames(4)
+	for i in 6:
+		p.vitals.stamina = p.vitals.max_stamina
+		p.command(&"attack_press", {"dir": &"right"})
+		await _frames(2)
+		p.command(&"attack_release")
+		n_sw += 1
+		await _frames(75)
+		if body.dead:
+			break
+	var out := {"dead": body.dead, "swings": n_sw, "hits": hits.map(func(r: Dictionary) -> String: return "%s %.0f %s" % [r.target_id, r.damage, r.defeated]), "alive": bool(f["alive"]), "lockable": locked}
+	p.strike_host = Callable()
+	g.queue_free()
+	await _clear()
+	return out
+
+
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	arena = RigArena.new()
 	arena.empty = true
 	root.add_child(arena)
 	await _frames(2)
-	await _wind()
-	await _mercy()
-	_lock()
+	var only := ""                             # only=wind|mercy|valley|lock: one part of it, while mending
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("only="):
+			only = arg.trim_prefix("only=")
+	if only in ["", "wind"]:
+		await _wind()
+	if only in ["", "mercy"]:
+		await _mercy()
+	if only in ["", "valley"]:
+		await _fallen_in_the_valley()
+	if only in ["", "lock"]:
+		_lock()
 	arena.queue_free()
 	await _frames(3)
 	print("WIND MERCY LOCK: %d checks, %d failed" % [checks, fails])
@@ -132,6 +229,13 @@ func _blow(by: RigActor, t: RigActor, dmg: float, fam: StringName, dtype: String
 		knock = 0.5, guard_break = false, poise = 5.0, riposte = false, clip_t = 0.0}
 
 
+func _middle(a: RigActor) -> Vector3:
+	for hb: Hurtbox in a._hurt_areas():
+		if hb.zone == &"torso":
+			return hb.centre()
+	return a.global_position
+
+
 func pd5_ctrl(a: RigActor) -> PlayerController:
 	for n: Node in root.find_children("*", "PlayerController", true, false):
 		if (n as PlayerController).actor == a:
@@ -140,26 +244,37 @@ func pd5_ctrl(a: RigActor) -> PlayerController:
 
 
 func _mercy() -> void:
-	# He strikes down at the one before his feet, by the key, till something comes of it.
+	# He looks down at the one before his feet and strikes by the button, whichever cut is next, in both views.
 	for fam: StringName in [&"blade", &"heavy"]:
-		var pd := await _pair(fam, 0.9)
-		var p: RigActor = pd[0]
-		var d: RigActor = pd[1]
-		d._down(Vector3(0.0, 0.0, -1.0))
-		await _frames(100)
-		var log: Array = []
-		p.hit_dealt.connect(func(i: Dictionary) -> void: log.append("%s %s %.0f" % [i.result, i.zone, i.damage]))
-		p.command(&"look", {"yaw": p.face_yaw, "pitch": -0.9})
-		for i in 8:
-			p.vitals.stamina = p.vitals.max_stamina
-			p.command(&"attack_press", {"dir": &"overhead"})
-			await _frames(2)
-			p.command(&"attack_release")
-			await _frames(75)
-			if d.dead:
-				break
-		_ok("MD1", d.dead and log.size() >= 1, "%s: struck where he lies he is dead after %s" % [fam, log])
-		await _clear()
+		for v: StringName in [&"tp", &"fp"]:
+			for gap: float in [0.7, 1.1]:
+				var pd := await _pair(fam, gap)
+				var p: RigActor = pd[0]
+				var d: RigActor = pd[1]
+				d._down(Vector3(0.0, 0.0, -1.0))
+				await _frames(100)
+				var c := pd5_ctrl(p)
+				c.set_view(v)
+				var log: Array = []
+				p.hit_dealt.connect(func(i: Dictionary) -> void: log.append("%s %s %.0f" % [i.result, i.zone, i.damage]))
+				var how: Array = []
+				var n := 0
+				for i in 5:
+					var at := _middle(d) - (p.global_position + Vector3(0.0, 1.5, 0.0))
+					c.cam_yaw = atan2(-at.x, -at.z)
+					c.cam_pitch = maxf(atan2(at.y, Vector2(at.x, at.z).length()), -1.0 if v == &"tp" else -1.4)
+					await _frames(6)
+					p.vitals.stamina = p.vitals.max_stamina
+					p.command(&"attack_press", {"dir": &"auto"})
+					await _frames(2)
+					p.command(&"attack_release")
+					n += 1
+					how.append("%s %.1f m %.0f deg off, meant %s" % [p.fsm.dir, _middle(d).distance_to(p.global_position), rad_to_deg(angle_difference(p.face_yaw, atan2(_middle(d).x - p.global_position.x, _middle(d).z - p.global_position.z))), p.pick_fallen(true) == d])
+					await _frames(75)
+					if d.dead:
+						break
+				_ok("MD1", d.dead and n <= 3, "%s, %s, he lies %.1f m off: dead %s after %d cuts, landed %s, swings %s" % [fam, v, gap, d.dead, n, log, how])
+				await _clear()
 	var pd2 := await _pair(&"blade")
 	var p2: RigActor = pd2[0]
 	var d2: RigActor = pd2[1]
@@ -196,7 +311,52 @@ func _mercy() -> void:
 	foe.foe = p3
 	foe.alert = 60.0
 	await _frames(3)
-	var beset := p3._may_strike(d3)
+	var c3 := pd5_ctrl(p3)
+	d3.global_position = p3.global_position + Vector3(0.0, 0.0, -0.9)
+	var side := RigWorld.spawn_dummy(arena, p3.global_position + Vector3(-1.1, 0.0, -0.5), 0.0, arena.mat, arena.glow, RigWorld.look(5), 5)
+	side.respawn_time = 1e9
+	side._down()
+	await _frames(60)
+	var beset := false
+	for v: StringName in [&"tp", &"fp"]:
+		c3.set_view(v)
+		var said: Array = []
+		for row: Array in [["ahead", null, -0.1], ["him", d3, 0.0], ["the other", side, 0.0], ["up", d3, 0.3]]:
+			for k in 3:                              # (his own walk and the lens settle)
+				var who: RigActor = row[1]
+				var at := _middle(who) if who != null else p3.global_position + Vector3(0.0, 1.4, -5.0)
+				var from := p3.global_position + Vector3(0.0, 1.5, 0.0)
+				c3.cam_yaw = atan2(-(at.x - from.x), -(at.z - from.z))
+				c3.cam_pitch = atan2(at.y - from.y, Vector2(at.x - from.x, at.z - from.z).length()) if float(row[2]) == 0.0 else float(row[2])
+				if v == &"tp":
+					c3.cam_pitch = maxf(c3.cam_pitch, -0.6)
+				await _frames(4)
+			said.append([p3._may_strike(d3), p3._may_strike(side)])
+		_ok("MD4", said == [[false, false], [true, false], [false, true], [false, false]], "%s, beset, two lie side by side: looking ahead, at him, at the other, up: %s" % [v, said])
+	c3.cam_pitch = -0.6
+	c3.lock.target_id = "x"
+	await _frames(2)
+	_ok("MD4", not p3._may_strike(d3) and not p3._may_strike(side), "with somebody locked he means him, not one who lies there")
+	c3.set_view(&"fp")
+	var dn := _middle(d3) - (p3.global_position + Vector3(0.0, 1.5, 0.0))
+	c3.cam_yaw = atan2(-dn.x, -dn.z)
+	c3.cam_pitch = atan2(dn.y, Vector2(dn.x, dn.z).length())
+	await _frames(12)
+	var judged: Array = []
+	for m: float in [2.0, 9.0]:
+		c3.lock.target_id = "x"
+		c3.lock._current = {"id": "x", "point": p3.global_position + Vector3(0.0, 1.3, -m)}
+		judged.append(is_finite(c3._fallen_off(d3)))
+	c3.set_view(&"tp")
+	c3.cam_pitch = -0.6
+	judged.append(is_finite(c3._fallen_off(d3)))
+	c3.lock.clear()
+	_ok("MD4", judged == [false, true, false], "locked on one 2 m off, 9 m off, and 9 m off in third person, looking down at him: %s" % [judged])
+	await _frames(2)
+	side.queue_free()
+	c3.cam_pitch = 0.0
+	await _frames(4)
+	beset = p3._may_strike(d3)
 	foe.foe = null
 	_ok("MD4", not beset and p3._may_strike(d3), "beset, his blade passes over the fallen (%s); alone it may strike him (%s)" % [not beset, p3._may_strike(d3)])
 	await _clear()
@@ -248,6 +408,18 @@ func _mercy() -> void:
 
 	_ok("MD5", CombatRules.npc_falls("cut", &"torso", 20.0, &"heavy", false) == &"downed" and CombatRules.npc_falls("cut", &"torso", 30.0, &"heavy", false) == &"dead" \
 		and CombatRules.npc_falls("cut", &"head", 15.0, &"heavy", false) == &"dead", "an axe kills at 30 past the last of his health, 15 on the head, as the data says")
+
+
+func _fallen_in_the_valley() -> void:
+	for arch: String in ["arming_sword", "great_dane_axe", "rondel_dagger", "ash_spear"]:
+		var r := await _valley_mercy(arch)
+		_ok("MD7", bool(r.dead) and not bool(r.alive) and not bool(r.lockable) and int(r.swings) <= 3, "%s: a townsman who lies there: %s" % [arch, r])
+	var mace := await _valley_mercy("flanged_mace")
+	_ok("MD7", not bool(mace.dead) and (mace.hits as Array).is_empty(), "a mace does not kill him: %s" % mace)
+	var fought := await _valley_mercy("arming_sword", true)
+	_ok("MD7", not bool(fought.dead), "with a robber at his back his swings pass over the one who lies: %s" % fought)
+	var looked := await _valley_mercy("arming_sword", true, -0.9)
+	_ok("MD7", bool(looked.dead), "unless he looks down at him: %s" % looked)
 
 
 # ------------------------------------------------------------------ the lock

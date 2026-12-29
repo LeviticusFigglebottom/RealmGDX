@@ -240,15 +240,15 @@ func _lay(p: Vector3, n: Vector3, fresh: Color, dry: Color) -> void:
 		return
 	var i := _next
 	_next = (_next + 1) % MAX_STAINS
-	var row := {"key": key, "born": _clock, "fresh": fresh, "dry": dry}
+	var at := (c + Vector3(0.5, 0.5, 0.5)) * VOXEL
+	at[ax] = p[ax] + 0.003 * signf(n[ax])
+	var row := {"key": key, "born": _clock, "fresh": fresh, "dry": dry, "at": at}
 	if i < _stains.size():
 		_cells.erase(_stains[i]["key"])
 		_stains[i] = row
 	else:
 		_stains.append(row)
 	_cells[key] = i
-	var at := (c + Vector3(0.5, 0.5, 0.5)) * VOXEL
-	at[ax] = p[ax] + 0.003 * signf(n[ax])
 	var b := Basis.IDENTITY if ax == 1 else (Basis(Vector3.BACK, PI * 0.5) if ax == 0 else Basis(Vector3.RIGHT, PI * 0.5))
 	_stain_mm.set_instance_transform(i, Transform3D(b, at))
 	_stain_mm.set_instance_color(i, fresh)
