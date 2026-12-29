@@ -131,9 +131,11 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 				print("      piece %s %s to %s" % [p["kind"], p["lo"], p["hi"]])
 	var fit: Dictionary = meta.get("fit", {})
 	for m: Variant in fit.get("lost", []):
-		(bad.get_or_add("mend", []) as Array).append("no such piece %s" % str(m))
+		(bad.get_or_add("mend", []) as Array).append("no such piece, or left hanging: %s" % str(m))
 	if (fit.get("left", []) as Array).size() * 5 > int(fit.get("loose", 0)):
 		(bad.get_or_add("mend", []) as Array).append("%d of %d sets left out: mend it by hand" % [(fit["left"] as Array).size(), fit["loose"]])
+	if rooms > 0 and kind not in RoomsSwitch.KINDS and (RoomFit.MENDS.has(kind) or not (fit.get("moved", []) as Array).is_empty() or not (fit.get("left", []) as Array).is_empty()):
+		bad["switch"] = ["set out, and not in RoomsSwitch.KINDS: no journey would get it"]
 	for c: Array in led.clips() if RoomFit.takes(kind) else []:
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)

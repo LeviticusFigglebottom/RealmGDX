@@ -5,15 +5,21 @@ extends RefCounted
 ## (tools/rooms/audit_rooms.gd) and RoomFit, which moves pieces. Without one nothing is noted. It never changes what is drawn.
 ##
 ## open(kind) .. close(): every voxel written between them is the piece's; pieces opened inside a piece (the jars of a
-## shelf) are part of it. A voxel written over what stood there already is told against both.
+## shelf) are part of it. A voxel written over what stood there already is told against both. What a builder sets loose upon a
+## board (the scales, the open ledger) is noted as "ware" of its own, so that it goes where the board goes.
 
 const FLAT: Array[String] = ["rug", "floor_rug", "rag_rug", "bearskin", "half_timber", "wainscot", "panel", "door", "timber_face", "mouse_hole", "cobweb"]
 const SHELVES: Array[String] = ["wall_shelf", "stocked_shelf"]                      # their back may be let a voxel into the wall
 const IN_WALL: Array[String] = ["hearth", "tapestry", "wall_map", "peg_rail"]      # let into the wall, or hung on it
 
+const BOARDS: Array[String] = ["table", "round_table", "trestle_table", "desk", "counter", "chest", "strongbox", "barrel", "crate", "washstand"]
+const WARE_UP := 14                  # as high as it stands over its board
+
 var list: Array[Dictionary] = []      # {kind, lo, hi, n, vox: {Vector3i: id}, hit: {other piece's index, or -1 for the building: voxels}}
 var owner := {}                       # Vector3i -> index in `list`
 var layers := {}                      # Vector3i -> [[owner, id] ..], first what stood there before any piece
+var _wares := {}                      # board -> its ware
+var _over := {}                       # Vector2i(x, z) -> the board there
 var _depth := 0
 var _cur := -1
 
@@ -34,6 +40,10 @@ func close() -> void:
 ## Before `id` is written at `p`, where `old` stands.
 func note(p: Vector3i, old: int, id: int) -> void:
 	var was := int(owner.get(p, -1))
+	if _cur < 0 and id != 0 and (old == 0 or was >= 0 and String(list[was]["kind"]) == "ware") and _ware(p):
+		note(p, old, id)
+		_cur = -1
+		return
 	if _cur < 0:
 		if layers.has(p):
 			(layers[p] as Array).append([-1, id])
@@ -56,10 +66,65 @@ func note(p: Vector3i, old: int, id: int) -> void:
 		(me["vox"] as Dictionary).erase(p)
 		return
 	owner[p] = _cur
+	if String(me["kind"]) in BOARDS:
+		_over[Vector2i(p.x, p.z)] = _cur
 	me["vox"][p] = id
 	me["lo"] = (me["lo"] as Vector3i).min(p)
 	me["hi"] = (me["hi"] as Vector3i).max(p)
 	me["n"] = int(me["n"]) + (0 if was == _cur else 1)
+
+
+## A voxel nobody told about, into air: is it over a board, or touches what is? Then the board's ware is the piece being drawn.
+func _ware(p: Vector3i) -> bool:
+	var i := int(_over.get(Vector2i(p.x, p.z), -1))
+	if i >= 0 and p.y > (list[i]["hi"] as Vector3i).y and p.y <= (list[i]["hi"] as Vector3i).y + WARE_UP:
+		if not _wares.has(i):
+			_wares[i] = list.size()
+			list.append({"kind": "ware", "lo": Vector3i.ONE * 9999, "hi": Vector3i.ONE * -9999, "n": 0, "vox": {}, "hit": {}, "on": (list[i]["hi"] as Vector3i).y})
+		_cur = int(_wares[i])
+		return true
+	for d: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+		var by := int(owner.get(p + d, -1))
+		if by >= 0 and String(list[by]["kind"]) == "ware" and p.y > int(list[by]["on"]) and p.y <= int(list[by]["on"]) + WARE_UP:
+			_cur = by
+			return true
+	return false
+
+
+## A lantern that hangs low over a board is no ware of it: what does not stand on the board is the building's again. When all is drawn.
+func sort_wares() -> void:
+	for i: int in _wares.values():
+		var vox: Dictionary = list[i]["vox"]
+		var stands := {}
+		var todo: Array[Vector3i] = []
+		for p: Vector3i in vox:
+			if p.y == int(list[i]["on"]) + 1:
+				stands[p] = true
+				todo.append(p)
+		while not todo.is_empty():
+			var c: Vector3i = todo.pop_back()
+			for dy in range(-1, 2):
+				for dz in range(-1, 2):
+					for dx in range(-1, 2):
+						var q := c + Vector3i(dx, dy, dz)
+						if vox.has(q) and not stands.has(q):
+							stands[q] = true
+							todo.append(q)
+		if stands.size() == vox.size():
+			continue
+		list[i]["lo"] = Vector3i.ONE * 9999
+		list[i]["hi"] = Vector3i.ONE * -9999
+		for p: Vector3i in vox.keys():
+			if stands.has(p):
+				list[i]["lo"] = (list[i]["lo"] as Vector3i).min(p)
+				list[i]["hi"] = (list[i]["hi"] as Vector3i).max(p)
+				continue
+			vox.erase(p)
+			owner.erase(p)
+			for l: Array in layers.get(p, []):
+				if int(l[0]) == i:
+					l[0] = -1
+		list[i]["n"] = vox.size()
 
 
 ## What stands at `p` when the pieces in `out` are taken away.

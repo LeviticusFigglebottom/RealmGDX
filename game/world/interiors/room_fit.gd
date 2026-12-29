@@ -18,7 +18,6 @@ const LEAVE: Array[String] = ["granary"]
 ## as built, by how much it goes (OUT: it is taken out)]. What stands on it goes with it. test_rooms_kinds tells a mend that finds nothing.
 const OUT := Vector3i(0, -999, 0)
 const MENDS := {
-	"trading_post": [["counter", Vector3i(71, 21, 40), Vector3i(-6, 0, 0)]],              # a metre behind it for who sells
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
 	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw
 	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
@@ -32,6 +31,7 @@ const MENDS := {
 	"temple": [["pew", Vector3i(60, 18, 34), Vector3i(-9, 0, 0)], ["pew", Vector3i(82, 18, 34), Vector3i(10, 0, 0)],      # they left 0.4 m before the door
 		["pew", Vector3i(82, 18, 70), Vector3i(10, 0, 0)], ["pew", Vector3i(60, 18, 70), OUT]],
 }
+const SMALL := 600               # what hangs together of fewer voxels than this is no building
 const NOWHERE := Vector3i(9999, 0, 0)
 const FAR := 44                  # as far as a piece is carried (2.75 m)
 const NUDGE := 12                # as far off the ground floor (upstairs, in the yard): only out of what it stands in
@@ -60,6 +60,7 @@ static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, d
 	var f := RoomFit.new()
 	f.vol = v
 	f.led = ledger
+	ledger.sort_wares()
 	f._mend(mends)
 	f.ground = ground
 	var probe := RoomAudit.new(v, solid, ground)
@@ -91,6 +92,7 @@ func _mend(mends: Array) -> void:
 			for p: Dictionary in led.list:
 				(p["hit"] as Dictionary).erase(i)
 		var by: Vector3i = m[2]
+		_hanging(g.keys())
 		if by == OUT:
 			for i: int in g:
 				led.list[i]["n"] = 0
@@ -139,12 +141,14 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 		var by := _spot(g)
 		if by == NOWHERE:
 			(told["left"] as Array).append(led.list[g[0]]["kind"])
+			_hanging(g)
 			for i: int in g:
 				led.list[i]["n"] = 0
 				led.list[i]["vox"] = {}
 				led.list[i]["hit"] = {}
 			continue
 		(told["moved"] as Array).append([led.list[g[0]]["kind"], [by.x, by.z]])
+		_hanging(g)
 		_put(g, by)
 	for i in led.list.size():
 		var hit: Dictionary = led.list[i]["hit"]
@@ -243,6 +247,27 @@ func _lift(out: Dictionary) -> void:
 				led.layers[p] = (led.layers[p] as Array).filter(func(l: Array) -> bool: return not out.has(int(l[0])))
 
 
+## `g` is lifted and goes elsewhere: tells what stood on it, was noted by nobody and now hangs in the air.
+func _hanging(g: Array) -> void:
+	for i: int in g:
+		for p: Vector3i in led.list[i]["vox"]:
+			var q := p + Vector3i.UP
+			if vol.get_voxel(q.x, q.y, q.z) == 0 or vol.get_voxel(p.x, p.y, p.z) != 0:
+				continue
+			var seen := {q: true}
+			var todo: Array[Vector3i] = [q]
+			while not todo.is_empty() and seen.size() < SMALL:
+				var c: Vector3i = todo.pop_back()
+				for k in 27:
+					var n := Vector3i(k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1)
+					if not seen.has(c + n) and vol.get_voxel(c.x + n.x, c.y + n.y, c.z + n.z) != 0:
+						seen[c + n] = true
+						todo.append(c + n)
+			if seen.size() < SMALL:
+				(told["lost"] as Array).append(["ware of the " + String(led.list[i]["kind"]), q, "in the air"])
+				return
+
+
 func _draw(g: Array, by: Vector3i) -> void:
 	for i: int in g:
 		var l := led.list[i]
@@ -284,10 +309,8 @@ func _keep_ways(uses: Array, public: bool, built: PackedByteArray) -> void:
 		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not a.of_room(u):
 			continue
 		var most := RoomAudit.WAY if bool(u.get("staff", false)) else need
-		if _way(most, u["at"], built):
-			continue
-		for n: int in [24, 20, 16, 14, 12, 10, 9]:
-			if n <= most and _way(n, u["at"], a.open):
+		for n: int in [24, 20, 16, 14, 12, 10, 9]:         # as wide as the empty room lets, and where it was if it was that wide
+			if n <= most and (_way(n, u["at"], built) or _way(n, u["at"], a.open)):
 				break
 
 
