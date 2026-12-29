@@ -1,5 +1,7 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
+**29 December, 15:26 UTC: new GT5 session has started and can push. Now: the toolchain, then gem-c (fed5ee5cde).**
+
 Heartbeat: 2026-12-25 22:06 UTC: STOPPED, the project is paused (INBOX, 22:04 UTC). Nothing running, nothing queued.
 
 ## HANDOFF 25 December (pause, the owner's word)
