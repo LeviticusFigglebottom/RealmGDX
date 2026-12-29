@@ -220,7 +220,17 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 
 # ------------------------------------------------------------------ ValleyLife provider
 
-func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+## Tests only: the keeper goes before the piece he looks at, as before.
+static var planted_keeper_first := false
+
+
+## He looks straight at `at` from `pos`.
+static func _looks_at(at: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+	var to := Vector2(at.x - pos.x, at.z - pos.z)
+	return to.length() > 0.05 and rad_to_deg(absf(to.angle_to(Vector2(fwd.x, fwd.z)))) <= InteractPick.LOOK_DEG
+
+
+func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
 	var hs := homes(lv)
 	var here := inside_of(lv, pos)
@@ -233,14 +243,17 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	var h: Dictionary = hs[here]
 	var looks: Array = h["looks"]
+	var at_piece := false
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
+			at_piece = at_piece or _looks_at(lp, pos, fwd)
 	if _at_work.has(here):
 		var kp: Vector3 = _keeper_spot(h)["pos"]
-		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "bias_deg": NEAR_BIAS_DEG})
+		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true,
+			"bias_deg": 0.0 if at_piece and not planted_keeper_first and not _looks_at(kp, pos, fwd) else NEAR_BIAS_DEG})      # across the counter the keeper, but not for him who looks at the thing beside
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
 		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
