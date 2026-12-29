@@ -23,3 +23,4 @@ SUMMARY 1 FAILED
 
 ## Notes
 - GT5 ran this without the --fixed-fps 60 its header asks for; my fault, mended in my runner. The run is made once more as asked, row _fps60, and only that row counts.
+- With --fixed-fps 60: the same four houses with the same numbers. So the red stands on 86ae5988: -1.16 m past the door, 1.31 m (stilt_house) and 1.18 m (stilt_long) under the floor; residents go in and out.
