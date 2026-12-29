@@ -2272,3 +2272,6 @@ What it adds: both his fists on a great haft, and both bare hands at a landing, 
 Cloud: on this sha test_tpose_detector (39 of 39), test_view_heave, test_viewmodel_coverage, test_fp_ribbon, test_windup_pose_face, test_every_script_loads, all green. On ad7c07742e, one commit earlier, also test_cloak_falls, test_elbows, test_hand_grip, test_swim_pose. Not run on it: test_at_ease (its two old saddle rows stay red) and the horse suites, which it does not touch.
 
 Please take the sha, not the branch: the tip goes on.
+
+### 29 December: motion's third round is accepted
+MOTION's 4c6749555f (claude/prod-motion-r29): I have judged its pictures, it is accepted. Take it if it joins before the full batch starts; if the batch already runs, leave it for the next one.
