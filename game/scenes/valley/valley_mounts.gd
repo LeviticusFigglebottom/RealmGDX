@@ -553,18 +553,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 			if _we_ice != null and _we_ice.carries(probe):
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
-				var under: int
-				var vf_fast: VoxelTerrainField = terrain._step_clear_vf if terrain != null else null
-				if vf_fast == null and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0 and world.landscape != null and world.landscape.voxel_field != null and (world.ice == null or world.ice._top.is_empty()) and (world.earth == null or world.earth.ledger.clear_at(p.x, p.z)):
-					if (p.x < HorseTerrain.BRIDGE_X0 or p.x > HorseTerrain.BRIDGE_X1 or p.z < HorseTerrain.BRIDGE_Z0 or p.z > HorseTerrain.BRIDGE_Z1) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
-						vf_fast = world.landscape.voxel_field
-				if vf_fast != null and (world.overworld == null or not world.overworld._has_ice):
-					if ValleyGround._mat_lut.is_empty():
-						ValleyGround._ensure_mat_lut()
-					var m := vf_fast.mat_at(p.x, p.z)
-					under = int(ValleyGround._mat_lut[m]) if (m >= 0 and m < 32) else int(VoxelPalette.Surface.SOIL)
-				else:
-					under = ValleyGround.surface_at(world, probe)
+				var under := int(ValleyGround.surface_at(world, probe))
 				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
 					if snow >= ValleyWeRoads.SNOW_FELT:
 						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
