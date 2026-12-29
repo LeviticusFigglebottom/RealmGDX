@@ -62,7 +62,7 @@ var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
 var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
-var _eyed: ValleyResidents.Agent = null      # whoever stands before his drawn weapon: their body is described before he strikes
+var _eyed: ValleyResidents.Agent = null      # whoever stands within a blow before him: their body is described before he strikes
 var _eye_t := 0.0
 const EYE_S := 0.2
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
@@ -155,11 +155,12 @@ func raised(hero: RigActor, heavy: bool) -> void:
 
 
 ## The describing takes the worker some 20 ms, and a slow frame has none to wait in: it is asked for as soon as somebody stands
-## before a drawn weapon, or is locked on.
+## within a blow's reach before him, or is locked on (the weapon may be drawn and swung in one press). Measured: 1.5 to 5 ms
+## in the frame of the change instead of 20 to 27.
 func _look_ahead(hero: RigActor) -> void:
 	var lv := valley()
 	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
-	var a: ValleyResidents.Agent = _before(hero, locked) if hero.rig != null and (not hero.rig.stowed or locked != "") else null
+	var a: ValleyResidents.Agent = _before(hero, locked) if hero.rig != null else null
 	if a != null and rows.has(a.eid):
 		a = null
 	if a == _eyed or not _wait.is_empty():
