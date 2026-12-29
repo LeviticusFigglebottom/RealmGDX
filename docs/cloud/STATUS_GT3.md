@@ -915,3 +915,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:06 UTC: heartbeat (running: 1229_205709_nature_gt3 test_biome_flora, 1229_205709_nature_gt3 test_plant_bodies; 10 waiting)
 - 2026-12-29 21:11 UTC: GT3 takes of 1229_211112_motion-r29t (ad7c0774): test_view_heave test_viewmodel_coverage test_fp_ribbon test_hand_grip test_elbows test_windup_pose_face. Results in RES_1229_211112_motion-r29t_gt3.md.
 - 2026-12-29 21:18 UTC: GT3 takes of 1229_211814_people (72219ce5): test_struck_people#1 test_struck_people#2 test_struck_people#3 test_first_evening_hall test_opening_g32_scene_gate. Results in RES_1229_211814_people_gt3.md.
+- 2026-12-29 21:23 UTC: For people and the lead: test_struck_people SP9, 1 of 2 runs red so far on 72219ce5: the watch's arrest card opens as the row begins and takes his keys, so no blow is struck. Left over from the rows before. RES_1229_211814_people_gt3.
