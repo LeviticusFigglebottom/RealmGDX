@@ -1,11 +1,13 @@
-# Result 1229_204721_dungeons_r29_gt8 (5 answered, 29 to come, 29 December 21:04 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (5 answered, 31 to come, 29 December 21:04 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_db_boss_duels, test_site_presets, test_site_puzzles. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6.
+**Taken by GT8.** Running: test_db_boss_duels, test_site_presets, test_site_puzzles. Waiting: BASE86AE_test_db_barrow_e2e, PROBE_test_db_barrow_e2e, build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
-test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); the row also asks for `lv.world.region == null`, and the open country is on by default since 25 December. So the test is behind the switch, not the barrow broken; with REALM_REGION=0 it runs again (row REGION0).
+test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); the row also asks for `lv.world.region == null`, and the open country is on by default since 25 December. So the test is behind the switch, not the barrow broken; The row REGION0 says nothing: the test sets REALM_REGION to "" itself before it begins, so the country was on there too. A copy that sets it to "0" (row PROBE) and the test on 86ae59887d (row BASE86AE) follow.
+
+**The 22 SCRIPT ERRORs of test_db_bosses_unit (42 of 42 rows green) are the "train" puzzle again:** SitePuzzleModels.goal reads `P.n`, as on f4f250df (1229_190308).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
