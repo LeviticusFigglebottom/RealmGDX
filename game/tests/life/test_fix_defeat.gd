@@ -340,6 +340,32 @@ func _run() -> void:
 	await _frames(3)
 	_gate("DF6b", struck and kept > 7.0 and v._revive_grace_t <= 0.0, "his own blow ends the grace, nothing else does",
 		"struck %s, standing still %.1f s, after the blow %.1f s" % [struck, kept, v._revive_grace_t])
+	# DF6c: with a foe at him he reads that he is let be, and the end of it.
+	var stood := v.player_actor.global_position
+	for f: Dictionary in v.combat_encounters._fighters:
+		if String(f.kind) == "bandit" and bool(f.alive):
+			var p: Vector3 = (f.pos as Vector3) + Vector3(5.0, 0.0, 0.0)
+			p.y = float(v.world.ground_y_at(p.x, p.z)) + 0.1
+			v.world.teleport_player(v.player_actor, p)
+			f["aggro"] = true
+			break
+	await _idle(1.0)
+	v._revive_grace_t = 8.0
+	var hp0 := v.player_actor.hp
+	var told := false
+	var over := false
+	for _i in 180:
+		await _frames(1)
+		told = told or toast().contains(ScreenWords.w("valley.living.they_let_you_be"))
+	var unhurt := v.player_actor.hp >= hp0
+	v.player_actor.fsm.begin_attack(&"right")
+	for _i in 180:
+		await _frames(1)
+		over = over or toast().contains(ScreenWords.w("valley.living.the_grace_is_over"))
+	_gate("DF6c", told and over and unhurt, "with a foe at him he reads that he is let be, and when it is over", "told %s, unhurt %s, its end told %s" % [told, unhurt, over])
+	v._foes_stand_down()
+	v.world.teleport_player(v.player_actor, stood)
+	v._revive_grace_t = 8.0
 	await _idle(1.0)
 	clock_check("DF7", w)
 
