@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (28 answered, 3 to come, 29 December 20:42 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (28 answered, 3 to come, 29 December 20:45 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_seed7, byhand_PH6_seed8. Waiting: byhand_PH6_seed9.
+**Taken by GT8.** Running: byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9. Waiting: nothing.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
