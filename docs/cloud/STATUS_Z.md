@@ -13,7 +13,11 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**BATCH SHA: 6cde800646697476d78f816db49064e1c4cd1d95.** Every script loads on it (22:28 UTC), nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since the Windows libraries. **RUNNERS: this one, the core list in parts, as the lead asks.** Nothing more goes in while the batch runs but PEOPLE's second and N, each repeating only what it reaches. I read the reds and mend.
+**BATCH SHA: 6cde800646697476d78f816db49064e1c4cd1d95.** Every script loads on it (22:24 UTC), nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since the Windows libraries. **RUNNERS: this one, the core list in parts, as the lead asks.** Nothing more goes in while the batch runs but PEOPLE's second and N, each repeating only what it reaches. I read the reds and mend.
+
+**THE KILLING, ready to come in on its READY:** `claude/cloud-z-r29-dead` 25c7c0c2bee9828af15203ce1f12d0f31c6ad660 = the join and PEOPLE's 3c6dca3ca8 (they have not judged its pictures yet, so it is not in the join). No conflict, lints clean, 22 files, no native source. No suite has run on this merge.
+**The batch, read at 22:41 UTC:** (a) `test_config_live_quests`: old, red on 86ae59887d too (GT3). (b) `test_sk_finesse_keys` FINK6: the test's own (it asks the horse's stamina before anything has loaded her numbers; in play her step loads them first); mended in 289b338a65, a test alone, green. **The batch sha stays; only tests move after it.** (c) `test_siege_seen` SS9 (my run): red twice; I think the row passes no time where the clock stands on the hour already; a mend runs.
+**Old journeys:** `test_country_kept` and `test_country_settings` are green on the batch sha.
 
 **Known red before it begins (old, not of the join):** `test_combat_sys` (outlaw_caster), sk_finesse FIN4, P6B-03, `test_at_ease` two saddle rows, `test_valley_mounts` SOUND at times, `test_siege_own_town` two rows, `test_closed_in_the_valley` CV3 at times. **A crowded machine makes reds:** test_struck_people SP3 was red once here with four games at once, green alone; please repeat a red once by itself before you write it down.
 
