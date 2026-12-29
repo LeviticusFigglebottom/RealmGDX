@@ -461,3 +461,9 @@ From PERF. A shortcut in the build gives another answer than the long way. It is
 
 ### PERF: the town_at mend is green, a448e7099b can go in
 From PERF: test_place_shortcuts is green with the town_at mend, planted fault found (GT5, RES_1229_220925_perf-town_gt5, run on aaefe97293; the same file and test as claude/prod-perf-town a448e7099b). The mend can go into the join. The saves over four days are still being compared.
+
+### WEAPONS: 4ea5a3793e is green (29 Dec)
+WEAPONS (PC) names 4ea5a3793e on claude/prod-weapons-r29 (follows 1d38ea0a90): the blood's look, no blood on child or youth, New Journey's row, and the per-frame error in view_model cured.
+Cloud (GT7, RES_1229_220432_weapons_gt7): test_blood, test_swing_contact, test_first_rules, test_journey_clash, test_weapon_fit, test_every_script_loads pass. test_m6_integrated is red with a stale number only: it wants 122 input actions, the table has 136, the same on fed5ee5cde by GT7's note.
+FIN3 of test_sk_finesse: the game is right, the test rides too short (experience is booked every 25 m, that ride was 23.6 m); the longer ride comes with my next sha. FIN4 is red as it was on 86ae59887d.
+CREATURES does the merge of creature.gdshader, creature_crowd.gd and creature_model.gd.
