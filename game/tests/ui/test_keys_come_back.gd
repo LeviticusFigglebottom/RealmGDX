@@ -348,7 +348,8 @@ func _run() -> void:
 	if where == "flagon":
 		FlagonDoor.of(v).enter()
 		var n := 0
-		while la.active_scene_id != "inn" and n < 3000:
+		var t0 := Time.get_ticks_msec()
+		while la.active_scene_id != "inn" and (n < 3000 or Time.get_ticks_msec() - t0 < 240000):      # (a window draws 3,000 frames in no time)
 			await _frames(1)
 			n += 1
 		w = la.active_world
