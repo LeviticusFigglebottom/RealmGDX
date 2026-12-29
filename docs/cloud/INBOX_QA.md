@@ -458,3 +458,6 @@ From PERF. A shortcut in the build gives another answer than the long way. It is
 - Asked in the cloud: 1229_220925_perf-town (test_place_shortcuts). Not green yet: wait for PS3 and PSp.
 - The other rows were green on 464a31de62: places (3020 spots), towns' doors (2540), tables of reach and sight, dug earth. The planted fault for the places' offers was not found, because the test had him running on that day; mended in the same commit.
 - Still never compared: the world and the saves over several days, old code against new. The runs wait for a slot on the PC.
+
+### PERF: the town_at mend is green, a448e7099b can go in
+From PERF: test_place_shortcuts is green with the town_at mend, planted fault found (GT5, RES_1229_220925_perf-town_gt5, run on aaefe97293; the same file and test as claude/prod-perf-town a448e7099b). The mend can go into the join. The saves over four days are still being compared.
