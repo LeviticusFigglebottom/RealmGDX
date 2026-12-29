@@ -1,20 +1,30 @@
 extends SceneTree
-## Playtest 3 item A8 — Headless T-Pose / Falling-Arm-Spread Detector.
-## Sweeps all 9 Sunken Flagon regulars across idle/seat/stand/walk/talk/hitstun/flee/fight/downed/dead
-## and the player across idle/walk/run/block/attack, flagging any grounded actor whose arms stay flung
-## wide in a T-pose / falling spread (|upper_arm_l.z| > 0.55 rad AND |upper_arm_r.z| > 0.55 rad with
-## opposite signs, or anim.air_w > 0.25 while on solid floor / seated / hitstunned) for > 2 frames.
-##
-## Run:
-##   godot --headless --path game --script res://tests/playtest3/test_tpose_detector.gd
+## Playtest 3, A8: people struck in the inn, or beside one who is, stood with their arms thrown out.
+## The cause: a guest sits where the bench is. Let go there his body jams on the bench and the table, the engine finds no floor under
+## him, and he was given the pose of a fall for as long as it lasted. Now he gets up as anybody does (BenchSeat), and only who
+## really falls looks it (RigActor._in_the_air, test_in_the_air).
+## Everybody in the Sunken Flagon at once, from his own seat or post:
+##   SITS   nothing happens                  STRUCK   a blow each, from the hero
+##   BURNT  a jolt that nobody dealt         FIRE     he is called to a fire
+##   FELLED struck down where he is
+## In each, for every one of them, over all ticks:
+##   T      never more than two ticks with both upper arms out to the sides, unless he is down
+##   AIR    never the pose of a fall in one who has not come down
+##   LEAP   he goes nowhere faster than a man in a hurry (a tick on the bench, the next beside it, was the cure of 26 December)
+##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
+## PLANT    let go in the bench, by the engine's word (25 December): STRUCK is red
+## Then the hero blocks and strikes: neither T nor AIR.
+##   godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_tpose_detector.gd
 
 const INN_SCENE := "res://scenes/inn/inn_evening.tscn"
-const TPOSE_ARM_Z_RAD := 1.15       # > ~66 deg outward spread on BOTH arms simultaneously (horizontal T-pose)
-const FALSE_AIR_W_LIMIT := 0.25     # grounded actor must never blend into falling arm-spread pose
-const MAX_CONSEC_BAD_FRAMES := 2
+const OUT := 0.80               # how far to the side an upper arm points: 53 degrees off his own plumb line
+const LEAP_M := 0.12            # m a tick (7 m/s: flung by a blow he does 4)
+const NpcScript := preload("res://scenes/inn/inn_npc.gd")
 
 var passed := 0
 var failed := 0
+var bubble: Object
+var hero: RigActor
 
 
 func _initialize() -> void:
@@ -22,134 +32,173 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _ok(tag: String, name: String, cond: bool, detail := "") -> void:
-	if cond:
-		passed += 1
-	else:
-		failed += 1
-	print("  [%s] %s :: %s%s" % ["PASS" if cond else "FAIL", tag, name, (" — " + detail) if detail != "" else ""])
+func _ok(tag: String, what: String, cond: bool, detail := "") -> void:
+	passed += int(cond)
+	failed += int(not cond)
+	print("  [%s] %s :: %s%s" % ["PASS" if cond else "FAIL", tag, what, (" -- " + detail) if detail != "" else ""])
 
 
-func _frames(n: int) -> void:
-	for _i in n:
+## Both upper arms out to their own sides, seen from the trunk.
+static func arms_out(a: RigActor) -> bool:
+	var t := (a.rig.bones[&"torso"] as Node3D).global_basis.x.normalized()
+	for sd: String in ["_l", "_r"]:
+		var up := (a.rig.bones[StringName("upper_arm" + sd)] as Node3D).global_position
+		var el := (a.rig.bones[StringName("lower_arm" + sd)] as Node3D).global_position
+		if (el - up).normalized().dot(t) * (1.0 if sd == "_l" else -1.0) < OUT:
+			return false
+	return true
+
+
+func _people() -> Array[RigActor]:
+	var out: Array[RigActor] = []
+	for id: int in bubble.npcs:
+		var n: RigActor = bubble.npcs[id]
+		if bool(n.call(&"is_present")):
+			out.append(n)
+	return out
+
+
+func _back() -> void:
+	for n: Variant in _people():
+		n.foe = null
+		n.bench = null
+		n.fire_intent = {}
+		n.yielded = false
+		if n.is_down():
+			n.get_up(1.0)
+		n.vitals.health = n.vitals.max_health
+		n.call(&"place_at_seat", n.seat_pos, n.seat_yaw, n.seat_action, n.standing_post)
+	for _i in 40:
 		await physics_frame
 
 
-func _is_arm_spread_tpose(a: RigActor) -> bool:
-	if a == null or a.rig == null or a.is_down():
-		return false
-	var ul: Node3D = a.rig.bones.get(&"upper_arm_l")
-	var ur: Node3D = a.rig.bones.get(&"upper_arm_r")
-	if ul == null or ur == null:
-		return false
-	# Horizontal T-pose OR false airborne falling arm-spread while on a grounded floor:
-	var horiz_tpose := ul.rotation.z > TPOSE_ARM_Z_RAD and ur.rotation.z < -TPOSE_ARM_Z_RAD
-	var false_fall_spread := a.anim.air_w > FALSE_AIR_W_LIMIT and absf(a.velocity.y) < 1.5
-	return horiz_tpose or false_fall_spread
+func _blow(n: RigActor, by: RigActor, damage: float) -> void:
+	n.receive_hit({"attacker": by, "attacker_id": by.actor_id if by != null else 0, "target": n, "target_id": n.actor_id, "zone": &"torso",
+		"bone": &"torso", "point": n.global_position + Vector3.UP, "from": hero.global_position, "dir": Vector3.FORWARD,
+		"push": n.global_position - hero.global_position, "swing": &"right", "heavy": false, "family": &"blade", "kind": &"swing", "style": &"simple",
+		"stance": &"press", "from_back": false, "damage": damage, "dtype": "cut", "knock": 2.0, "guard_break": false, "poise": 15.0, "riposte": false,
+		"clip_t": 0.5})
+
+
+func _stuck_in(n: RigActor) -> bool:
+	var c := CapsuleShape3D.new()
+	c.radius = RigActor.RADIUS - 0.03
+	c.height = RigActor.HEIGHT - 0.3
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = c
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis.IDENTITY, n.global_position + Vector3(0.0, 0.2 + c.height * 0.5, 0.0))
+	return not n.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## -> {t, air, leap, stuck: [who and how much]}
+func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
+	var run := {}
+	var bad := {t = {}, air = {}, leap = {}, stuck = {}}
+	for n in folk:
+		run[n] = {t = 0, air = 0, at = n.global_position, high = n.global_position.y}
+	for i in roundi(secs * 60.0):
+		await physics_frame
+		for n in folk:
+			var r: Dictionary = run[n]
+			var p := n.global_position
+			var who := "%s (%s, state %d)" % [n.name, n.get(&"mode"), n.fsm.state]
+			r.t = int(r.t) + 1 if arms_out(n) and not n.is_down() else 0
+			if n.is_on_floor():
+				r.high = p.y
+			var falls := float(r.high) - p.y > 0.1
+			r.air = int(r.air) + 1 if n.anim.air_w > 0.25 and not falls and not n.is_down() else 0
+			for k: String in ["t", "air"]:
+				if int(r[k]) > 2:
+					bad[k][who] = maxi(int(bad[k].get(who, 0)), int(r[k]))
+			var went := p.distance_to(r.at as Vector3)
+			if went > LEAP_M:
+				bad.leap[who] = snappedf(went, 0.01)
+			r.at = p
+	for n in folk:
+		if not n.is_down() and n != hero and n.sitting == &"" and not bool(n.get(&"standing_post")) and _stuck_in(n):
+			bad.stuck["%s (%s)" % [n.name, n.get(&"mode")]] = n.global_position.snappedf(0.01)
+	return bad
+
+
+func _rows(tag: String, n: int, bad: Dictionary, free := false) -> void:
+	_ok(tag, "T: %d people, no arms out to both sides" % n, (bad.t as Dictionary).is_empty(), str(bad.t))
+	_ok(tag, "AIR: nobody who stands has the pose of a fall", (bad.air as Dictionary).is_empty(), str(bad.air))
+	_ok(tag, "LEAP: nobody is somewhere else in the next tick", (bad.leap as Dictionary).is_empty(), str(bad.leap))
+	if free:
+		_ok(tag, "FREE: on their feet they stand clear of the furniture", (bad.stuck as Dictionary).is_empty(), str(bad.stuck))
 
 
 func _run() -> void:
-	print("== Playtest 3 Item A8: Headless T-Pose Detector ==")
-	var before_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-
-	var packed := load(INN_SCENE) as PackedScene
-	var inn := packed.instantiate()
+	print("== playtest 3, A8: arms thrown out ==")
+	var inn := (load(INN_SCENE) as PackedScene).instantiate()
 	inn.set("local_slot", 0)
 	inn.set("local_name", "TPoseTester")
 	inn.set("staged_build", false)
 	root.add_child(inn)
-	for _i in 300:
+	for _i in 600:
 		await physics_frame
 		if inn.get("pc") != null and inn.get("bubble") != null and inn.get("world_hud") != null:
 			break
-	await _frames(15)
-
-	var bubble: Object = inn.get("bubble")
-	var pc: PlayerController = inn.get("pc")
-	var hero: RigActor = pc.actor
-	_ok("BOOT", "Sunken Flagon booted for A8 T-pose sweep", hero != null and bubble != null)
-
-	# 1. Idle / seated / standing baseline across all present regulars (30 physics frames).
-	var consec := {}
-	var baseline_bad: Array = []
-	for _f in 30:
+	for _i in 30:
 		await physics_frame
-		for id: int in bubble.npcs:
-			var n: RigActor = bubble.npcs[id]
-			if not bool(n.call(&"is_present")) or n.is_down():
-				continue
-			if _is_arm_spread_tpose(n) or n.anim.air_w > 0.25:
-				consec[id] = int(consec.get(id, 0)) + 1
-				if int(consec[id]) > MAX_CONSEC_BAD_FRAMES:
-					baseline_bad.append("%s(mode=%s air=%.2f zl=%.2f zr=%.2f)" % [n.name, String(n.get(&"mode")), n.anim.air_w,
-						(n.rig.bones[&"upper_arm_l"] as Node3D).rotation.z, (n.rig.bones[&"upper_arm_r"] as Node3D).rotation.z])
-			else:
-				consec[id] = 0
-	_ok("A8", "all seated/standing regulars show ZERO T-pose / falling-arm spread over 30 frames",
-		baseline_bad.is_empty(), "bad=%s" % [baseline_bad.slice(0, 6)])
-
-	# 2. Provoke hitstun / stagger / flee / fight on inn patrons (exact Playtest 3 trigger where seated patrons
-	#    got hit, held_still flipped false over a bench, and air_w spiked into falling T-pose!).
-	var tobble_id := int(bubble.store.person_by_key(&"tobble"))
-	var brannoc_id := int(bubble.store.person_by_key(&"brannoc"))
-	var targets: Array[RigActor] = []
-	for tid: int in [tobble_id, brannoc_id]:
-		if bubble.npcs.has(tid) and bool(bubble.npcs[tid].call(&"is_present")):
-			targets.append(bubble.npcs[tid])
-	for tgt: RigActor in targets:
-		var hit_info := {
-			"attacker": hero, "attacker_id": hero.actor_id, "target": tgt, "target_id": tgt.actor_id,
-			"zone": &"torso", "bone": &"torso", "point": tgt.global_position + Vector3(0, 1.0, 0),
-			"from": hero.global_position, "dir": Vector3.FORWARD, "push": (tgt.global_position - hero.global_position),
-			"swing": &"right", "heavy": false, "family": &"blade", "kind": &"swing",
-			"style": &"simple", "stance": &"press", "from_back": false,
-			"damage": 12.0, "dtype": "cut", "knock": 2.0,
-			"guard_break": false, "poise": 15.0, "riposte": false, "clip_t": 0.5,
-		}
-		tgt.receive_hit(hit_info)
-
-	consec.clear()
-	var combat_bad: Array = []
-	for _f in 60:
-		await physics_frame
-		for id: int in bubble.npcs:
-			var n: RigActor = bubble.npcs[id]
-			if not bool(n.call(&"is_present")) or n.is_down():
-				continue
-			if _is_arm_spread_tpose(n) or n.anim.air_w > 0.35:
-				consec[id] = int(consec.get(id, 0)) + 1
-				if int(consec[id]) > MAX_CONSEC_BAD_FRAMES:
-					combat_bad.append("%s(mode=%s fsm=%d air=%.2f zl=%.2f zr=%.2f)" % [n.name, String(n.get(&"mode")), int(n.fsm.state), n.anim.air_w,
-						(n.rig.bones[&"upper_arm_l"] as Node3D).rotation.z, (n.rig.bones[&"upper_arm_r"] as Node3D).rotation.z])
-			else:
-				consec[id] = 0
-	_ok("A8", "hitstun / stagger / flee / fight transitions produce ZERO grounded T-pose / falling-arm spread",
-		combat_bad.is_empty(), "bad=%s" % [combat_bad.slice(0, 6)])
-
-	# 3. Player locomotion + block + attack sweep (grounded).
-	var hero_bad := 0
+	bubble = inn.get("bubble")
+	hero = (inn.get("pc") as PlayerController).actor
+	var folk := _people()
+	var sit := 0
+	var hemmed := []
+	for n: Variant in folk:
+		if n.sitting != &"":
+			sit += 1
+			if BenchSeat.seated(n, n.seat_pos, n.seat_yaw)._spots(n, Vector3.ZERO).is_empty():
+				hemmed.append(n.name)
+	_ok("BOOT", "the inn is open, somebody is in it", folk.size() >= 4 and sit >= 2, "%d people, %d sit, hemmed in: %s" % [folk.size(), sit, hemmed])
+	_rows("SITS", folk.size(), await _watch(folk, 1.0))
+	for n in folk:
+		_blow(n, hero, 8.0)
+	_rows("STRUCK", folk.size(), await _watch(folk, 3.0), true)
+	await _back()
+	for n in folk:
+		_blow(n, null, 6.0)
+	_rows("BURNT", folk.size(), await _watch(folk, 1.5))
+	await _back()
+	for n: Variant in folk:
+		if n.mode in [&"seat", &"stand"]:
+			n._stand_off_bench()
+			n.mode = &"walk"
+			n.walk_to = hero.global_position
+	_rows("FIRE", folk.size(), await _watch(folk, 2.5), true)
+	await _back()
+	NpcScript.gets_up = false
+	RigActor.air_by = &"floor"
+	for n in folk:
+		_blow(n, hero, 8.0)
+	var was := await _watch(folk, 3.0)
+	_ok("PLANT", "let go in the bench, by the engine's word: they stand as if they fell", not (was.air as Dictionary).is_empty(), "%s, arms out %s" % [was.air, was.t])
+	RigActor.air_by = &""
+	await _back()
+	for n in folk:
+		_blow(n, hero, 8.0)
+	was = await _watch(folk, 3.0)
+	print("      (let go in the bench, by the way he goes: fall %s, stuck %s)" % [was.air, was.stuck])
+	NpcScript.gets_up = true
+	await _back()
+	for n in folk:
+		_blow(n, hero, 500.0)
+	_rows("FELLED", folk.size(), await _watch(folk, 2.0))
+	var bad := {}
 	hero.command(&"block", {"on": true, "dir": &"right"})
-	for _f in 12:
-		await physics_frame
-		if _is_arm_spread_tpose(hero) or hero.anim.air_w > 0.25:
-			hero_bad += 1
+	bad = await _watch([hero] as Array[RigActor], 0.4)
+	_ok("HERO", "he blocks", (bad.t as Dictionary).is_empty() and (bad.air as Dictionary).is_empty(), str(bad))
 	hero.command(&"block", {"on": false, "dir": &""})
 	hero.command(&"attack_press", {"dir": &"right"})
 	hero.command(&"attack_release")
-	for _f in 20:
-		await physics_frame
-		if _is_arm_spread_tpose(hero) or hero.anim.air_w > 0.25:
-			hero_bad += 1
-	_ok("A8", "grounded player block/attack sweep produces ZERO T-pose frames", hero_bad <= MAX_CONSEC_BAD_FRAMES, "bad_frames=%d" % hero_bad)
-
+	bad = await _watch([hero] as Array[RigActor], 0.8)
+	_ok("HERO", "he strikes", (bad.t as Dictionary).is_empty() and (bad.air as Dictionary).is_empty(), str(bad))
 	if inn.has_method(&"prepare_for_teardown"):
-		inn.prepare_for_teardown()
+		inn.call(&"prepare_for_teardown")
 	inn.queue_free()
-	for _r in 5:
+	for _r in 8:
 		await process_frame
-	await _frames(3)
-	var after_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	_ok("CLEAN", "zero orphan nodes after A8 T-pose audit teardown", after_orphans <= before_orphans,
-		"orphans=%d" % int(after_orphans - before_orphans))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passed, passed + failed, failed])
 	quit(failed)

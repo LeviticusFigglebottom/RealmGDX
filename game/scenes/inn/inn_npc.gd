@@ -47,6 +47,7 @@ var _last_pos := Vector3.ZERO
 var _hidden := false
 var _provoke_in := -1.0               # seconds until a delayed reaction (a shock convulses first)
 var _provoke_by: RigActor = null
+static var gets_up := true             # a planted fault (test_tpose_detector): let go in the bench, as until 25 December
 
 
 func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
@@ -83,40 +84,17 @@ func provoked_after(a: RigActor, delay: float) -> void:
 	_provoke_in = delay
 
 
-## Steps a seated regular cleanly backward away from their table/bench onto open floor so their capsule never wedges
-## onto the table or bench collider and gets stuck airborne in a falling T-pose when provoked or fleeing (A8).
+## Up from the bench to where there is room, as anybody gets up in a hurry (BenchSeat): his body is where the bench is, and let go
+## there it jams on the bench or the table.
 func _stand_off_bench() -> void:
 	if sitting == &"":
 		return
-	sitting = &""
 	anim.action = &""
 	anim.authored_w = 0.0
-	var fwd := Vector3(sin(seat_yaw), 0.0, cos(seat_yaw))
-	var right := Vector3(fwd.z, 0.0, -fwd.x)
-	var chosen := seat_pos - fwd * 0.65
-	if is_inside_tree() and get_world_3d() != null:
-		var space := get_world_3d().direct_space_state
-		var offsets: Array[Vector3] = [-fwd * 0.70, right * 0.70, -right * 0.70, -fwd * 1.05, right * 1.05, -right * 1.05]
-		var found := false
-		for off: Vector3 in offsets:
-			var cand := Vector3(seat_pos.x + off.x, seat_pos.y, seat_pos.z + off.z)
-			var q_dn := PhysicsRayQueryParameters3D.create(cand + Vector3(0.0, 0.8, 0.0), cand + Vector3(0.0, -0.5, 0.0), 1)
-			var hd := space.intersect_ray(q_dn)
-			if hd.is_empty():
-				continue
-			var fy := (hd.position as Vector3).y
-			if absf(fy - seat_pos.y) > 0.35:
-				continue
-			var q_up := PhysicsRayQueryParameters3D.create(Vector3(cand.x, fy + 0.25, cand.z), Vector3(cand.x, fy + 1.55, cand.z), 1)
-			if space.intersect_ray(q_up).is_empty():
-				chosen = Vector3(cand.x, fy + 0.02, cand.z)
-				found = true
-				break
-		if not found and safe_pos != Vector3.INF:
-			chosen = seat_pos.move_toward(safe_pos, 0.85)
-	global_position = chosen
-	velocity = Vector3.ZERO
-	reset_physics_interpolation()
+	if gets_up and is_inside_tree():
+		bench = BenchSeat.seated(self, seat_pos, seat_yaw)
+		bench.rise(self, true)
+	sitting = &""
 
 
 ## Someone attacked this person (a blow, or a spell that landed on them): the Bold / Hot and the watch turn on
@@ -230,7 +208,11 @@ func tick(dt: float) -> void:
 
 ## Seated or standing at a post: the body is held exactly on its spot (benches overlap the capsule).
 func _move(dt: float) -> void:
-	if mode in [&"seat", &"stand", &"talk"] and not is_down() and fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+	if is_down():
+		_stand_off_bench()                 # struck down on the bench: he falls beside it
+	# (Burnt or shocked by nobody he jerks where he sits: the bench holds him, he is not let go in it.)
+	if mode in [&"seat", &"stand", &"talk"] and not is_down() and bench == null \
+			and (fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or gets_up and sitting != &""):
 		if _settling and mode != &"talk":
 			global_position = global_position.move_toward(seat_pos, SETTLE_MPS * dt)
 			rotation.y = rotate_toward(rotation.y, seat_yaw, SETTLE_TURN * dt)
@@ -288,7 +270,7 @@ func _brain(dt: float) -> void:
 			else:
 				_state(&"look", {"yaw": snappedf(seat_yaw, 0.001), "pitch": 0.0})
 			if not fire_intent.is_empty() and StringName(fire_intent.get("kind", &"idle")) != &"idle":
-				sitting = &""
+				_stand_off_bench()
 				anim.action = &""
 				anim.authored_w = 0.0
 				mode = &"fire"
@@ -347,7 +329,7 @@ func _brain(dt: float) -> void:
 
 
 func _walk_home() -> void:
-	sitting = &""
+	_stand_off_bench()
 	anim.action = &""
 	anim.authored_w = 0.0
 	walk_to = seat_pos

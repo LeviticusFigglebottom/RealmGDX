@@ -242,7 +242,20 @@ var work_at := Vector3.INF    # what his hands work on, in the world (the iron o
 var led: LedWalk = null        # he goes somewhere by himself (lead_to)
 var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
-var _air_grace_t := 0.0       # A8: suppresses false falling T-pose over tiny bench/stair micro-hops when vy ~ 0
+## In the air (the jump's and the fall's pose, arms out) is who jumped, or has come down further than a step's edge. The engine alone
+## calls it no floor too where a body is jammed on a bench's rim or against a man; its fall is asked for every tick there and never
+## comes, so his speed says nothing: only the way he has really gone does.
+const FALLS_M := 0.12          # m he has come down since a floor bore him
+const RESTS_S := 0.2           # held at one height so long, something bears him (at the top of a jump it is 0.13 s)
+const RESTS_M := 0.015
+const SET_DOWN_M := 0.27       # more in a tick than any fall or step: somebody put him there
+static var air_by := &""       # planted faults: &"floor" whatever the engine calls no floor is a fall; &"speed" by his speed, as on 26 December
+var aloft := false             # what _animate made of it last
+var _off_t := 0.0
+var _left_y := INF             # the highest he was since a floor bore him
+var _rest_y := INF
+var _rest_t := 0.0
+var _was_y := INF
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -1698,19 +1711,36 @@ func _on_anim_beat(kind: StringName, extra: Dictionary) -> void:
 
 # ---------- animation ----------
 
+func _in_the_air(stands: bool, dt: float) -> bool:
+	var y := global_position.y
+	var put := absf(y - _was_y) > SET_DOWN_M
+	_was_y = y
+	_off_t = 0.0 if stands else _off_t + dt
+	if air_by == &"floor":
+		return not stands
+	if air_by == &"speed":
+		return not stands and (velocity.y > 1.2 or velocity.y < -1.8 or (_off_t > 0.24 and absf(velocity.y) > 0.35))
+	if stands or put or absf(y - _rest_y) > RESTS_M:
+		_rest_y = y
+		_rest_t = 0.0
+	else:
+		_rest_t += dt
+	if stands or put or _rest_t >= RESTS_S:
+		_left_y = y
+		return false
+	_left_y = maxf(_left_y, y)
+	return _jumped_this_air or leaping() or _left_y - y > FALLS_M
+
+
 func _animate(dt: float) -> void:
 	if fsm.hitstop > 0.0:
 		return
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	anim.speed = hv.length() if is_on_floor() else 0.0
+	var borne := carrier != null or held_still or climbing() or is_swimming or sitting != &""
+	aloft = _in_the_air(borne or is_on_floor(), dt)
+	anim.speed = hv.length() if is_on_floor() or not (aloft or borne) else 0.0      # (over a step's edge his legs go on)
 	anim.local_vel = global_transform.basis.inverse() * hv
-	var grounded_now := is_on_floor() or carrier != null or held_still or climbing() or is_swimming
-	if grounded_now:
-		_air_grace_t = 0.0
-	else:
-		_air_grace_t += dt
-	var truly_air := (not grounded_now) and (velocity.y > 1.2 or velocity.y < -1.8 or (_air_grace_t > 0.24 and absf(velocity.y) > 0.35))
-	anim.on_floor = not truly_air
+	anim.on_floor = not aloft
 	_line_fade = maxf(0.0, _line_fade - dt / LINE_FADE_S)
 	anim.line_w = on_line.held() if on_line != null else smoothstep(0.0, 1.0, _line_fade)
 	if on_line != null:

@@ -96,6 +96,15 @@ func _init(a: RigActor, at_: Vector3, yaw_: float, floor_ := NAN) -> void:
 			spot = p
 
 
+## Somebody who sits there already (he was set down on it, not led to it).
+static func seated(a: RigActor, at_: Vector3, yaw_: float) -> BenchSeat:
+	var b := BenchSeat.new(a, at_, yaw_)
+	b.phase = SITS
+	b.k = 1.0
+	b._put = a.global_position
+	return b
+
+
 func stand_place(a: RigActor) -> Vector3:
 	return spot if phase != GOES else a.global_position
 
