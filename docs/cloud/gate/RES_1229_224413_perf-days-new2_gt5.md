@@ -16,3 +16,6 @@
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
 ```
+
+## Notes
+- Ended by GT5 at PERF's word (perf-days once more, with --fixed-fps 60): what was left of the first four is dropped. No sums from this run.
