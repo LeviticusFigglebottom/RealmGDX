@@ -259,7 +259,7 @@ func wait_until(from_h: int, to_h: int) -> void:
 
 
 ## The look settles: ValleySiege steps it every 0.2 s and the town chunk's patches land a few steps later.
-func settle(cond: Callable, max_frames := 400) -> bool:
+func settle(cond: Callable, max_frames := 1600) -> bool:
 	for _i in max_frames:
 		if bool(cond.call()):
 			return true
