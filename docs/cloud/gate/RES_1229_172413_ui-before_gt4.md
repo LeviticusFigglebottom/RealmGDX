@@ -6,6 +6,10 @@
 
 **test_commands, 22 of 24: the two new A9 rows bite and no other.** After a page has sent an `equip` for the same slot, the player's own `move` is refused ("and he still walks"), and so is the count of one for one slot. So the fault A9 describes is in fed5ee5cde.
 
+**test_keys_after_the_pack: the owner's fault as he meets it, by keys alone, on fed5ee5cde.** Something is put on from the pack (KP1, KP2), and from then on he goes 0.00 m: input on, not paused, nothing muted, and the bus refuses every command of his ("slot 0 seq 14, expected 15", then 16: one more for every thing put on; 169 refusals by the end of KP1, 323 by KP2). KP3, somebody of the house answers him, is refused for the same reason. Before the pack is touched he walks.
+
+**test_audit11_fixes: does not load here, so no verdict:** the lane's file calls `SettlementTalk.matter_alone()` and `ValleyTalk.rescue_fits()`, which this tree does not have. It cannot serve as the "before" of its rows in this form.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_commands | - | RED (exit 2) | 3 | 0 | 0 | - | 6f16614b |
