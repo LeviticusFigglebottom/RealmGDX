@@ -1639,6 +1639,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	var walled := not bool(rec.get("lurk", false)) and wall_between(Vector3(rec.cell), world_to_cell(_nearest_pos(rec, rows)))
 	if not walled and _begin_special(rec, rows):
 		return false
+	if _under_fire(rec, rows):
+		return false
 	if _go_round(rec, rows):
 		return false
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
@@ -1703,6 +1705,84 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	_consume_events(rec, rows, out, reactor, a_off)
 	_apply_venom(ai, rows)                 # (after the blow is judged: _consume_events takes back what a miss left)
 	return sensed
+
+
+## A shot struck it or went close by it: it knows it is being shot at.
+const SHOT_PAST_M := 14.0            # so far back along its flight a shot was heard going by
+
+func _note_shot(at: Vector3, dir: Vector3, struck: Dictionary) -> void:
+	var near := float(EncounterTuning.under_fire().get("near_miss_m", 0.0))
+	if not struck.is_empty():
+		struck["shot_t"] = sim_time
+	if near <= 0.0:
+		return
+	for r: Dictionary in occupants:
+		if not bool(r.alive) or not bool(r.awake) or is_same(r, struck):
+			continue
+		var c := _body_pos(r) + Vector3.UP * _height_of(r) * 0.5
+		var p := Geometry3D.get_closest_point_to_segment(c, at - dir * SHOT_PAST_M, at)
+		if p.distance_to(c) <= near + float(r.radius) and not parted(world_to_cell(p) * Vector3(1, 0, 1) + Vector3(0, r.cell.y, 0), Vector3(r.cell)):
+			r["shot_t"] = sim_time
+
+
+## Shot at from afar it does not walk up the line of the shots (the bow felled two of three before they came near): it comes
+## on faster, the nimble ones slantwise from side to side. True when it has moved. Whom no way leads to him goes out of his
+## sight (_from_archer). Data: encounter_tuning barrow.under_fire.
+func _under_fire(rec: Dictionary, rows: Array) -> bool:
+	if not rec.has("shot_t") or paths == null or rec.has("db_boss") or bool(rec.get("lurk", false)):
+		return false
+	var cfg := EncounterTuning.under_fire()
+	if cfg.is_empty() or sim_time - float(rec.shot_t) > float(cfg.hold_s):
+		return false
+	var ai: MonsterAI = rec.ai
+	var kind := String(ai.species_data.get("archetype_id", ""))
+	if ai.state in [&"telegraph", &"flee"] or (cfg.heedless as Array).has(kind):
+		return false
+	var q := _nearest_quarry(rec, rows)
+	if q.is_empty():
+		return false
+	var hw := (q.actor as RigActor).global_position
+	var hero := world_to_cell(hw)
+	var me := Vector3(rec.cell)
+	if me.distance_to(hero) * S < float(cfg.near_m) or parted(me, hero):
+		return false
+	var short := (PLAYER_RADIUS_M + _girth(rec, hw) + STAND_OFF_M) / S + 3.0
+	return paths.walk_clear(me, hero, short, _wide(rec)) \
+			and _come_weaving(rec, hero, AI_WALK_MPS * maxf(float(rec.pace), 1.0) * float(cfg.hurry), cfg, (cfg.weave as Array).has(kind))
+
+
+func _come_weaving(rec: Dictionary, hero: Vector3, mps: float, cfg: Dictionary, weaves: bool) -> bool:
+	var me := Vector3(rec.cell)
+	var on := (hero - me) * Vector3(1, 0, 1)
+	if on.length() < 1.0:
+		return false
+	var side := 0.0
+	if weaves:
+		if sim_time >= float(rec.get("weave_until", -1.0)):
+			var n := int(rec.get("weave_n", 0)) + 1
+			var h := absi(hash("%s|%d" % [rec.id, n]))
+			var span: Array = cfg.weave_s
+			rec["weave_n"] = n
+			rec["weave_side"] = -float(rec.weave_side) if rec.has("weave_side") else (1.0 if h % 2 == 0 else -1.0)
+			rec["weave_until"] = sim_time + lerpf(float(span[0]), float(span[1]), float(h % 97) / 96.0)
+		side = float(rec.weave_side)
+	for s: float in [side, -side] if weaves else [0.0]:
+		var dir := on.normalized().rotated(Vector3.UP, s * float(cfg.weave_rad))
+		var at := me
+		var left := mps / AI_HZ / S
+		while left > 0.01:
+			var next := _move_clamped(rec, at, at + dir * minf(left, STRIDE_CELLS))
+			if next.distance_to(at) < 0.01:
+				break
+			at = next
+			left -= STRIDE_CELLS
+		if at.distance_to(me) * S > mps / AI_HZ * 0.5 and at.distance_to(hero) < me.distance_to(hero):
+			rec.cell = at
+			rec.yaw = atan2(at.x - me.x, at.z - me.z)
+			if s != side:
+				rec["weave_side"] = s            # a wall on that side: it goes to the other
+			return true
+	return false
 
 
 ## A body that flees at the last of its health and gets nowhere for BAY_S with him before it turns and fights for BAY_FIGHT_S.
@@ -2791,6 +2871,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			if dd < best_d and not parted(Vector3(from_c.x, float(r.cell.y), from_c.z), Vector3(r.cell)):
 				best_d = dd
 				rec = r
+	_note_shot(hit_pos, dir, rec)
 	var res := {"hit": false, "target_id": "", "damage": 0.0}
 	if not rec.is_empty():
 		var dtype := String(ELEMENT_DTYPE.get(element, "arcane"))
