@@ -30,6 +30,16 @@ var _home_as := {}                    # what stands in Belorgard where another c
 var _snow: Array[PackedFloat64Array] = []      # per biome: its snow (RegionBiomeLook.snow_of)
 var _snow_from := INF                 # no snow lies lower than this
 var _snow_as := {}                    # what stands in a kind's place where the ground is snow (data `snow_as`); a kind that stays is not in it
+## A journey keeps the plants of the country it was begun on: the gathered lands, the wide groves and the clear ground round homes hold
+## from this country number on (RegionSwitch). `from_rev` is moved by pictures alone, which look at the new lands before the number is there.
+const LANDS_FROM := 3
+static var from_rev := LANDS_FROM
+var late := false
+
+static func of_late(d: RegionDesign) -> bool:
+	return is_instance_valid(d) and d.country_rev >= from_rev
+
+
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -53,8 +63,11 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 	var seen := {}
 	var ids: Array = Array(design.biome_ids) if is_instance_valid(design) else []
 	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(data, ids, "its trees and bushes").get("biomes", {})
+	late = of_late(design)
+	_wide = late
+	var rows: Dictionary = data.get("biomes_3", {}) if late else {}
 	for id: Variant in ids:
-		var e: Variant = table.get(String(id))
+		var e: Variant = rows.get(String(id), table.get(String(id)))
 		if e is Dictionary:
 			var ed := _prepare(e)
 			entries.append(ed)
@@ -197,6 +210,8 @@ func in_snow(got: Array, x: float, z: float, y: float, gi: int, gj: int, s: int)
 
 ## The tree or shrub `v` of a settlement's people, as it stands in this land (data `yard`: no spruce in a savanna village) and in its snow.
 func kept_tree(v: String, is_tree: bool, x: float, z: float, y: float) -> String:
+	if not late:
+		return v
 	var gi := int(floor(x * 2.0))
 	var gj := int(floor(z * 2.0))
 	var bi := biome_at(x, z)
@@ -232,7 +247,7 @@ static func _prepare(e: Dictionary) -> Dictionary:
 	var fields: Array = []
 	for g: Dictionary in e.get("gather", []):
 		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), g.get("field", []), float(g.get("group_m", g.get("field_m", 24.0))),
-				float(g.get("band", 0.0)), g.has("group_m")])     # `band`: along the line where the noise is `cut`, that far to both sides. `group_m`: round middles, so wide
+				float(g.get("band", 0.0)), g.has("group_m"), float(g.get("own", 0.0))])     # `band`: along the line where the noise is `cut`, that far to both sides. `group_m`: round middles, so wide. `own`: only where the ground is so much this land's
 	out["gather"] = fields
 	var yd: Dictionary = e.get("yard", {})
 	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
@@ -438,6 +453,17 @@ func _in_field(fd: Array, k: int, x: float, z: float, gi: int, gj: int, s: int, 
 	return "-"
 
 
+## How much of the ground at (x, z) is land `bi`, 0..1.
+func _share_of(bi: int, x: float, z: float) -> float:
+	if not is_instance_valid(design):
+		return 1.0
+	var w := design.biome_weights(x, z)
+	var tot := 0.0
+	for v: float in w:
+		tot += v
+	return w[bi] / maxf(tot, 0.0001) if bi < w.size() else 0.0
+
+
 ## How likely a tree stands at p for the groups near it (data `group_m`): a few close together, then open ground. Every second cell is
 ## asked, so no two grow into each other.
 func _in_group(fd: Array, k: int, p: Vector2, ns: int) -> float:
@@ -499,6 +525,19 @@ var _wide := true                      # false only where a test plants the faul
 
 static func _cell_of(p: Vector2) -> Vector2i:
 	return Vector2i(((p + Vector2(256.0, 256.0)) / VoxelOverworld.SCATTER_M).floor())
+
+
+## By a settlement a dead tree is firewood before it falls: none stands or lies there.
+const HOMES_M := 45.0
+
+
+func _by_homes(x: float, z: float) -> bool:
+	if not is_instance_valid(design):
+		return false
+	for rec: Dictionary in design.settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(Vector2(x, z)) < float(rec.get("radius", 0.0)) + HOMES_M:
+			return true
+	return false
 
 
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
@@ -607,10 +646,10 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			var mu := _h2(gi, gj, s + 507)
 			if mu < md.x * 0.55 and (moods.get("fey_in", []) as Array).has(bid):
 				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.47 else "giant_cap_teal"
-			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
+			elif mu < md.y * 0.12 and (moods.get("stark_in", []) as Array).has(bid) and not (late and _by_homes(x, z)):
 				# A wood that has lost heart: one tree in fifteen is dead, not every third one, and some of those lie.
-				v = "oak_dead" if mu < md.y * 0.07 else ("charred_snag" if mu < md.y * 0.08 else v)
-				if mu >= md.y * 0.08 and mu < md.y * 0.12:
+				v = "oak_dead" if mu < md.y * 0.07 else "charred_snag"
+				if mu >= md.y * 0.08:
 					return ["deadfall", false]
 			if bid != "home" and _dead_as.has(v):
 				v = _draw(_dead_as[v], _h2(gi, gj, s + 511))       # no two dead trunks beside each other are one shape
@@ -621,6 +660,8 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var fd: Array = gathers[k]
 		if not (fd[5] as Array).is_empty():
 			continue                                       # a field with a middle: _in_field
+		if float(fd[9]) > 0.0 and _share_of(bi, x, z) < float(fd[9]):
+			continue                                       # ice stands on ice, not on the meadow the land runs out into
 		if bool(fd[8]):
 			if posmod(gi + gj, 2) == 0 and _h2(gi, gj, s + 541 + k) < _in_group(fd, k, Vector2(x, z), _over(s) + 251 + bi * 13 + k) * flora_k:
 				return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]

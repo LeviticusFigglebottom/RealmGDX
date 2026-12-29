@@ -380,6 +380,27 @@ func _sets() -> void:
 	_ok(lacking.is_empty(), "C the fifteen biomes of the brief all have flora: %s" % [lacking])
 
 
+## A journey begun on an earlier country keeps every plant: what the chooser gives on 40 000 points of all lands, by its digest, taken
+## from the game of 29 December (c6b837517e) before the lands were gathered. Planted: the later rows give another.
+const OLD_LANDS := "61268ee08d7029e7aad79268b23113bb"
+
+func _old_journeys(design: RegionDesign, fs: RefCounted) -> void:
+	var got: Array = []
+	for rev: int in [0, 1, 2, RegionFloraT.LANDS_FROM]:
+		design.country_rev = rev
+		var ch: RefCounted = RegionFloraT.new(design, fs.data)
+		var all := PackedStringArray()
+		for k in 40000:
+			var x := -950.0 + float(k % 200) * 9.5
+			var z := -950.0 + float(k / 200) * 9.5
+			var r: Array = ch.call(&"choose", x, z, int(floor(x / 3.0)), int(floor(z / 3.0)), 77, design.sample_biome(x, z), 30.0, 0.5, 0.5)
+			all.append(str(r))
+		got.append(",".join(all).md5_text())
+	print("     old lands ", got)
+	_ok(got[0] == OLD_LANDS and got[1] == OLD_LANDS and got[2] == OLD_LANDS, "P journeys of country 0, 1 and 2 keep every plant of their lands")
+	_ok(got[3] != OLD_LANDS, "P planted, the later lands give another digest")
+
+
 # ---------------------------------------------------------------- D transitions
 func _transitions(vw: ValleyWorld) -> void:
 	var fs := FloraSet.new()
@@ -388,6 +409,8 @@ func _transitions(vw: ValleyWorld) -> void:
 	var plan := RegionDesign.make_plan(1, [], 0, {"biomes.enabled": want, "biomes.target_count": want.size(), "world.size": "large"})
 	var design := RegionDesign.new()
 	design.setup(vw.landscape, 1, plan, true)
+	_old_journeys(design, fs)
+	design.country_rev = RegionFloraT.LANDS_FROM             # from here on the lands as a journey begun there has them
 	var ch: RefCounted = RegionFloraT.new(design, fs.data)
 	var ch2: RefCounted = RegionFloraT.new(design, fs.data)
 	_ok(design.biome_ids.size() >= 12, "D a plan with %d of the listed biomes: %s" % [design.biome_ids.size(), str(design.biome_ids)])
@@ -442,6 +465,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	_gathers(design, ch)
 	_fields(design, ch)
 	_groups(design, ch)
+	_own_ground(design, ch)
 	_over_edges(design, ch)
 	_yards(design, ch)
 	_pages(vw, design)
@@ -477,7 +501,7 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 					var x2 := at.x + float(k % 8) * 2.0
 					var z2 := at.y + float(k / 8) * 2.0
 					var f := float(fd[1])
-					if not (fd[5] as Array).is_empty():     # a field of stone: in it is within its radius, outside is where none reaches
+					if bool(fd[8]) or not (fd[5] as Array).is_empty():     # a field of stone, a group round a middle: in it is within its radius, outside is where none reaches
 						var near: Array = ch.call(&"fields_near", fd, 0, Vector2(x2, z2), design.seed_val + 251 + b2 * 13)
 						if near.is_empty() or near.any(func(fld: Array) -> bool: return Vector2(x2, z2).distance_to(fld[0]) <= float(fld[1])):
 							var in_it := 0 if near.is_empty() else 1
@@ -497,6 +521,39 @@ func _gathers(design: RegionDesign, ch: RefCounted) -> void:
 			_ok(more < 4.0 if planted else more >= 4.0, ("F planted, no gathering in " if planted else "F ") + what)
 		e["gather"] = full
 	_ok(seen >= 3, "F %d lands gather something" % seen)
+
+
+## What stands only on its own land's ground (data `own`: ice on ice) is not found where that land runs out into another. Planted: with the
+## rule taken out it is.
+func _own_ground(design: RegionDesign, ch: RefCounted) -> void:
+	for b: int in ch.entries.size():
+		if ch.entries[b] == null:
+			continue
+		var gs: Array = (ch.entries[b] as Dictionary)["gather"]
+		for k in gs.size():
+			var need := float((gs[k] as Array)[9])
+			if need <= 0.0:
+				continue
+			for planted: bool in [false, true]:
+				(gs[k] as Array)[9] = 0.0 if planted else need
+				var on := [0, 0]
+				var z := -design.half + 60.0
+				while z < design.half - 60.0:
+					var x := -design.half + 60.0
+					while x < design.half - 60.0:
+						var got: Array = ch.call(&"choose", x, z, int(floor(x / 3.0)), int(floor(z / 3.0)), 77, design.sample_biome(x, z), 30.0, 0.5, 0.5)
+						if got.size() > 1 and got[0] in ((gs[k] as Array)[0] as Array)[0]:
+							var w := design.biome_weights(x, z)
+							var tot := 0.0
+							for v: float in w:
+								tot += v
+							on[1 if w[b] / maxf(tot, 0.0001) < need else 0] += 1
+						x += 9.0
+					z += 9.0
+				(gs[k] as Array)[9] = need
+				if on[0] + on[1] == 0:
+					continue
+				_ok(on[1] > 0 if planted else on[1] == 0 and on[0] > 10, "%s %s: %s on their own ground %d, off it %d" % ["O planted, off its ground is found in" if planted else "O", design.biome_ids[b], ((gs[k] as Array)[0] as Array)[0], on[0], on[1]])
 
 
 ## Between the houses stands what the land bears (data `yard`), whatever tree the culture that built them brings: no spruce in a savanna

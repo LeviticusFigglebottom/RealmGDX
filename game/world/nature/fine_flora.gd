@@ -1927,7 +1927,7 @@ func _drums(foot: Vector3, rad: float, high: float, beds: float, waist: bool) ->
 				nm = nm if nm.dot(side) > 0.0 else -nm
 				var c0 := col("stone", tones[i].x, tones[i].y)
 				var c1 := col("stone", tones[i + 1].x, tones[i + 1].y)
-				tri(half[0], half[1], half[2], nm, c0, c1, c0 if int(half[5]) == 0 else c1, Vector3.ZERO, STONE, Vector2.ZERO)
+				tri(half[0], half[1], half[2], nm, c0, c1, c0 if int(half[5]) == 0 else c1, Vector3.ZERO, STONE, Vector2.ZERO, absf(nm.y) > 0.7)      # a joint's level rim is seen from below and above: one-sided, the sky stood in it
 	var last := rings[-1]
 	var mid := Vector3.ZERO
 	for p in last:
@@ -2016,89 +2016,124 @@ func _shards() -> void:
 ## slabs pushed up on edge along a line with rubble at their feet. The years lie in it as bands, deep blue at the foot and in the cuts,
 ## pale and full of air above; snow on what looks up. Every column is a body of its own.
 func _ice() -> void:
-	stream(200)
 	var count := int(num("blades", 4.0))
 	var tall := num("height", 40.0) / 16.0
 	var thick := num("thick", 12.0) / 16.0
 	var row := num("row", 0.0) / 16.0
-	if has("cap"):                                         # the drift they stand in: trodden on
-		mass(Vector3.ZERO, Vector3(maxf(row * 0.5, thick * 1.7), 0.10, maxf(thick * 1.6, 0.9)), "cap", 0.25, 1.0, 0.0, 0.9, STONE, -0.3)
 	for i in count:
+		stream(200 + i)                                    # each block its own numbers, the same at every distance
 		if row > 0.0:
 			var t := (float(i) + 0.5) / float(count) - 0.5
 			var over := -1.0 if r() < 0.3 else 1.0           # most were pushed the same way
 			var high := tall * rr(0.45, 1.0) * (1.0 - absf(t) * 0.8)
-			_ice_block(Vector3(t * row + rr(-0.15, 0.15), 0, over * rr(-0.1, 0.25)), rr(-0.55, 0.55), row / float(count) * rr(0.75, 1.25), thick * rr(0.30, 0.5),
+			_ice_block(Vector3(t * row + rr(-0.15, 0.15), 0, over * rr(-0.1, 0.25)), rr(-0.55, 0.55), row / float(count) * rr(0.75, 1.25), thick * rr(0.35, 0.6),
 					high, Vector3(rr(-0.35, 0.35), 1.0, -over * rr(0.45, 1.1)).normalized(), 0.5)
 			var c := Vector3(t * row + rr(-0.3, 0.3), 0, -over * rr(0.45, 1.0))
 			_ice_block(c, r() * TAU, rr(0.14, 0.30), rr(0.12, 0.22), rr(0.16, 0.42), Vector3(rr(-0.5, 0.5), 1.0, rr(-0.5, 0.5)).normalized(), 0.4)
 		else:
-			var a := TAU * 0.382 * float(i) + rr(-0.3, 0.3)
+			# One great wall of the broken glacier, and what has fallen from it lies against it and round it, the farther the smaller.
+			var a := TAU * 0.382 * float(i) + rr(-0.5, 0.5)
 			var out := Vector3(cos(a), 0, sin(a))
-			var first := i == 0
-			_ice_block(out * (0.0 if first else thick * rr(0.55, 1.05)), r() * TAU, thick * (rr(0.42, 0.56) if first else rr(0.24, 0.44)), thick * (rr(0.34, 0.46) if first else rr(0.20, 0.36)),
-					tall * (1.0 if first else rr(0.22, 0.86)), (Vector3.UP + out * (rr(0.02, 0.08) if first else rr(0.05, 0.34))).normalized(), 0.9 if first else 0.7)
+			if i == 0:
+				_ice_block(Vector3.ZERO, r() * TAU, thick * rr(0.66, 0.80), thick * rr(0.40, 0.52), tall, (Vector3.UP + out * rr(0.04, 0.13)).normalized(), 0.45)
+			else:
+				var far := float(i) / float(count)
+				var big := lerpf(0.50, 0.16, far) * rr(0.8, 1.25)
+				_ice_block(out * thick * lerpf(0.75, 1.55, far), r() * TAU, thick * big, thick * big * rr(0.6, 0.9), tall * lerpf(0.62, 0.12, far) * rr(0.7, 1.2),
+						(Vector3.UP + out * rr(-0.10, 0.55)).normalized(), 0.8)
 
 
-## One column or slab: an uneven ring of corners drawn up in steps, a ledge where a layer has broken away, and a slanting broken top.
-## `crest`: how much higher than its lowest corner the top's highest stands, in half widths.
+## One block of the glacier: worn round at its edges, layer on layer, some of them broken back to a ledge, with a slanting top under
+## snow and a drift blown against its foot that goes down into the ground whichever way that falls. `crest`: how much higher than its
+## lowest side the top's highest stands, in half widths. Every distance draws the same shape, with fewer corners.
 func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float) -> void:
-	var sides := 4 if lod == FAR else (6 if minf(half_x, half_z) > 0.2 else 5)
-	var steps := 2 if lod == FAR else clampi(int(h / 0.55) + 1, 2, 6)
-	var rings: Array[PackedVector3Array] = []
-	var wide := PackedFloat32Array()
-	var turn := PackedFloat32Array()
-	for q in sides:
-		wide.append(rr(0.78, 1.18))
-		turn.append(TAU * (float(q) + rr(-0.28, 0.28)) / float(sides))
+	var great := h > 1.2
+	var sides: int = [(11 if great else 7), (7 if great else 5), 5][lod]
+	var steps: int = [clampi(int(h / 0.34) + 1, 2, 11), clampi(int(h / 0.7) + 1, 2, 5), 2][lod]
 	var high := r() * TAU                                  # the side its top stands highest on
-	var girth := 1.0
 	var own := r()                                         # the block's own ice
+	var ph := [r() * TAU, r() * TAU, r() * TAU]
+	var girths := PackedFloat32Array([1.08])                 # up its height in eight layers
+	var dark := PackedFloat32Array()
+	for k in 8:
+		girths.append(girths[k] * (rr(0.84, 0.93) if r() < 0.28 else rr(0.96, 1.035)))
+		dark.append(rr(0.74, 0.84) if r() < 0.2 else rr(0.96, 1.05))      # now and then a year of rain or dust, clear and dark
+	var drift := [r() * TAU, rr(0.10, 0.28), rr(0.35, 0.75)]     # the lee side, how high it lies there, how far out
+	var turned := Basis(Vector3.UP, yaw)
+	var at := func(turn: float, up: float) -> Vector3:
+		# (a square with its corners worn off, and no two sides of one length)
+		var wide := 1.0 / pow(pow(absf(cos(turn)), 3.2) + pow(absf(sin(turn)), 3.2), 1.0 / 3.2)
+		wide *= 0.92 + 0.07 * sin(turn * 2.0 + float(ph[0]) + up * 1.4) + 0.06 * sin(turn * 3.0 + float(ph[1]) - up * 2.3) + 0.035 * sin(turn * 7.0 + float(ph[2]) + up * 5.0)
+		var lay := clampf(up, 0.0, 1.0) * 8.0
+		var g0 := mini(int(lay), 7)
+		wide *= lerpf(girths[g0], girths[g0 + 1], smoothstep(0.55, 0.9, lay - float(g0)))
+		var y := (up * h) if up >= 0.0 else -0.45
+		var p := foot + turned * Vector3(cos(turn) * half_x * wide, 0, sin(turn) * half_z * wide) + lean * y
+		if up >= 1.0:
+			p.y += (cos(turn - high) - 1.0) * 0.5 * crest * maxf(half_x, half_z) + 0.018 * h * sin(turn * 3.0 + float(ph[2]))
+		return p
+	var shade := func(turn: float, up: float) -> Color:
+		var u := clampf(up, 0.0, 1.0)
+		var deep := 1.0 - u                                  # deep and blue below, full of air above
+		var hue := clampf(own * 0.25 + u * 0.66, 0.0, 0.999) * 3.0
+		var role: Array = g.get("blade", [])
+		var c := col("blade", 0.0) if role.size() < 4 else (role[int(hue)] as Color).lerp(role[int(hue) + 1], fposmod(hue, 1.0))
+		var k := lerpf(1.14, 0.70, deep) * dark[mini(int(u * 8.0), 7)] * (1.0 + 0.05 * sin(turn * 5.0 + float(ph[1])))
+		return Color(minf(c.r * k, 1.0), minf(c.g * k, 1.0), minf(c.b * k, 1.0), 1.0)
+	var mids := foot + lean * h * 0.5
 	for k in steps + 1:
-		var ring := PackedVector3Array()
-		var up := -0.35 if k == 0 else h * (float(k) + (rr(-0.18, 0.18) if k < steps else 0.0)) / float(steps)
-		if k > 0:
-			girth *= rr(0.80, 0.90) if r() < 0.34 else rr(0.95, 1.03)
+		var u1 := -1.0 if k == 0 else float(k - 1) / float(steps)
+		var u2 := float(k) / float(steps)
 		for q in sides:
-			var along := cos(turn[q]) * half_x * wide[q] * girth * rr(0.93, 1.07)
-			var across := sin(turn[q]) * half_z * wide[q] * girth * rr(0.93, 1.07)
-			var p := foot + Vector3(cos(yaw), 0, sin(yaw)) * along + Vector3(-sin(yaw), 0, cos(yaw)) * across + lean * up
-			if k == steps:
-				p.y += (cos(turn[q] - high) - 1.0) * 0.5 * crest * maxf(half_x, half_z) + rr(-0.06, 0.06) * h * 0.5
-			ring.append(p)
-		rings.append(ring)
-	for k in steps:
-		var deep := 1.0 - (float(k) + 0.5) / float(steps)      # 1 at the foot
-		var band := rr(0.78, 0.88) if r() < 0.18 else rr(0.97, 1.04)      # now and then a year of rain, clear and dark
-		var hue := clampf(own * 0.3 + (1.0 - deep) * 0.62 + rr(-0.05, 0.05), 0.0, 1.0)      # deep and blue below, full of air above
-		for q in sides:
-			var side := rr(0.95, 1.05)
-			var q2 := posmod(q + 1, sides)
-			var mid := foot + lean * (h * (float(k) + 0.5) / float(steps))
-			var a := rings[k][q]
-			var b := rings[k][q2]
-			var e := rings[k + 1][q]
-			var f := rings[k + 1][q2]
-			for half: Array in ([[a, e, b], [b, e, f]] if posmod(q + k, 2) == 0 else [[a, f, b], [a, e, f]]):
+			var t1 := TAU * float(q) / float(sides) + float(ph[0])
+			var t2 := TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0])
+			var a: Vector3 = at.call(t1, u1)
+			var b: Vector3 = at.call(t2, u1)
+			var e: Vector3 = at.call(t1, u2)
+			var f: Vector3 = at.call(t2, u2)
+			var ca: Color = shade.call(t1, u1)
+			var cb: Color = shade.call(t2, u1)
+			var ce: Color = shade.call(t1, u2)
+			var cf: Color = shade.call(t2, u2)
+			for half: Array in ([[a, e, b, ca, ce, cb], [b, e, f, cb, ce, cf]] if posmod(q + k, 2) == 0 else [[a, f, b, ca, cf, cb], [a, e, f, ca, ce, cf]]):
 				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3)).normalized()
-				if nm.dot(((half[0] as Vector3) + (half[1] as Vector3) + (half[2] as Vector3)) / 3.0 - mid) < 0.0:
+				if nm.dot(Vector3((half[0] as Vector3).x + (half[1] as Vector3).x + (half[2] as Vector3).x, 0, (half[0] as Vector3).z + (half[1] as Vector3).z + (half[2] as Vector3).z) / 3.0 - Vector3(mids.x, 0, mids.z)) < 0.0 and absf(nm.y) < 0.8:
 					nm = -nm
-				var c: Color
-				if has("cap") and nm.y > 0.55:
-					c = col("cap", r(), 1.0)
+				if nm.y > 0.62 and has("cap"):               # snow lies on its ledges
+					var w := col("cap", own, 1.0)
+					tri(half[0], half[1], half[2], nm, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
 				else:
-					c = col("blade", hue, band * lerpf(1.18, 0.66, deep) * side * rr(0.98, 1.02))
-				tri(half[0], half[1], half[2], nm, c, c, c, Vector3.ZERO, STONE, Vector2.ZERO)
-	var top := rings[steps]
+					tri(half[0], half[1], half[2], nm, half[3], half[4], half[5], Vector3.ZERO, STONE, Vector2.ZERO)
 	var mid_top := Vector3.ZERO
-	for p: Vector3 in top:
-		mid_top += p / float(sides)
-	mid_top.y += rr(0.0, 0.10) * h * 0.4
 	for q in sides:
-		var u := (top[posmod(q + 1, sides)] - top[q]).cross(mid_top - top[q]).normalized()
+		mid_top += (at.call(TAU * float(q) / float(sides) + float(ph[0]), 1.0) as Vector3) / float(sides)
+	mid_top.y += 0.03 * h
+	for q in sides:
+		var p1: Vector3 = at.call(TAU * float(q) / float(sides) + float(ph[0]), 1.0)
+		var p2: Vector3 = at.call(TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0]), 1.0)
+		var u := (p2 - p1).cross(mid_top - p1).normalized()
 		u = u if u.y > 0.0 else -u
-		var w := col("cap", r(), 1.0) if has("cap") and u.y > 0.6 else col("blade", r(), 1.15)
-		tri(top[q], top[posmod(q + 1, sides)], mid_top, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+		var w := col("cap", own, 1.0) if has("cap") and u.y > 0.5 else (shade.call(0.0, 1.0) as Color)
+		tri(p1, p2, mid_top, u, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
+	if not has("cap") or lod == FAR or not great:
+		return
+	# The drift: it stops nobody (LEAF without sway), so a man wades through it to the ice.
+	for q in sides:
+		var ring: Array[Vector3] = []
+		for t: float in [TAU * float(q) / float(sides) + float(ph[0]), TAU * float(posmod(q + 1, sides)) / float(sides) + float(ph[0])]:
+			var lee := 0.5 + 0.5 * cos(t - float(drift[0]))
+			var wall: Vector3 = at.call(t, 0.0)
+			var way := Vector3(wall.x - foot.x, 0, wall.z - foot.z).normalized()
+			var lies := float(drift[1]) * (0.35 + 0.65 * lee)
+			ring.append(wall - way * 0.06 + Vector3(0, lies, 0))
+			ring.append(wall + way * float(drift[2]) * (0.3 + 0.35 * lee) + Vector3(0, lies * 0.35, 0))
+			ring.append(wall + way * float(drift[2]) * (0.8 + 1.1 * lee) + Vector3(0, -0.5, 0))
+		var w2 := col("cap", 0.99, 1.0)
+		for band in 2:
+			for tr: Array in [[ring[band], ring[band + 1], ring[band + 3]], [ring[band + 1], ring[band + 4], ring[band + 3]]]:
+				var nn := ((tr[1] as Vector3) - (tr[0] as Vector3)).cross((tr[2] as Vector3) - (tr[0] as Vector3)).normalized()
+				nn = nn if nn.y > 0.0 else -nn
+				tri(tr[0], tr[1], tr[2], nn.lerp(Vector3.UP, 0.5).normalized(), w2, w2, w2, Vector3.ZERO, LEAF, Vector2.ZERO)
 
 
 ## A fallen trunk, mossed over, its root plate torn up at one end, with ferns and shelf mushrooms.
