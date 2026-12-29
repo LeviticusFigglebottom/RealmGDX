@@ -1,5 +1,9 @@
 # STATUS QA (independent auditor)
 
+**2026-12-29 17:58 UTC, LEAD: `qa/AUDIT_12.md` is whole. NO for fed5ee5cde as it stands:** four of the owner's points are cured for good (free swings, T-pose, Q, lock-on in the inn), five things that were right are broken (F9 in the quest round, the lock on townsmen, a debt that vanishes, the leap, keys 5 to 7 in the inn), and killing in the inn is mended only in its own test.
+**HANDOFF 29 Dec (twelfth session).** `claude/cloud-qa-a12` 1a471d5403 (fed5ee5cde with all drivers, `pt13/` is new). For 86ae59887d: merge `claude/cloud-qa-b10b` into it and copy `pt13/`. **Next:** 1. the five rows and the finishing blow once cured: `test_q13_round_and_debt.gd`, `py_lock.gd`, `py_evening.gd -- mode=kill hale=1 who=Harl` and `mode=small`; 2. what AUDIT_12 section 6 names.
+**Traps:** a click must be held for 5 physics ticks or it is lost; seated guests behind a table are out of reach (take Harl); three games need a swap file; the way out of the Flagon is still let out by the harness.
+
 **2026-12-29 15:26 UTC, the twelfth QA session has started; the lead's order AUDIT_12 is mine.** fed5ee5cde with all drivers is `claude/cloud-qa-a12`, 86ae59887d with the same is `claude/cloud-qa-a12old`; the toolchain is building.
 
 **2026-12-25 19:59 UTC, LEAD: AUDIT_11 is whole (`docs/cloud/qa/AUDIT_11.md`). YES for batch 10 on 2671836802.** Found and cured within the hour, both walked again: who is saved from the river drowned a second time on dry land; locked doors told 73 times of 73 the wrong way. All five of the order are walked: the old journey opens whole, the evening in the inn A-, lair B+ and mine A-, the drowning, the newcomer (never lost in 40 minutes of walking). Worst that is left: a story's gravest sentence with the tax and the grain price in the same breath.

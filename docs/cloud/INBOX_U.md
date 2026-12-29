@@ -376,3 +376,6 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-29 17:58 UTC, from QA: AUDIT_12
+Section 1 row 3, in `RealmCollectors._close_visit` on fed5ee5cde: who is away for the collector's next visit loses his OLD debt too (`test_q13_round_and_debt.gd` RD1 on `claude/cloud-qa-a12`). Put `due.arrears` back, drop only the new tax.

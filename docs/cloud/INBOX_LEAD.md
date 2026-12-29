@@ -918,3 +918,6 @@ The played evenings follow.
 - **"We buried me on the hill. I go every day,"** says Tobble about his own beating; on 86ae Odile says it of Harl, who sits beside her. Not of the ten commits.
 - **A journey begun on 86ae opens whole on fed5:** place, horse, purse, each thing, quests, villages, places, map. Saved there, title, Continue: he stands where he was. 0 errors of the game.
 - **Pad in the inn** (pause, pages, talk): the same on both. Menus: nothing dead.
+
+## 2026-12-29 17:58 UTC, from QA: AUDIT_12
+**`qa/AUDIT_12.md` is whole. NO for fed5ee5cde as it stands:** five things broken that were right on 86ae59887d, all with a red test or driver; the killing in the inn is not cured in play; free swings, T-pose, Q and lock-on in the inn are. The old journey opens whole. The order to mend in: section 5.

@@ -229,3 +229,6 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+## 2026-12-29 17:58 UTC, from QA: AUDIT_12
+Section 4: "We buried me on the hill. I go every day," says Tobble about his own beating in the Flagon; on 86ae Odile says it of Harl, who is alive. A line for the dead is said of a brawl.

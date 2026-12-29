@@ -452,3 +452,6 @@ Thank you: this was good work.
 - Green on this sha (1225_203928_motion-down4): test_getting_down, test_getting_on, test_ride_pose, test_every_script_loads, test_n_horse_e2e; test_valley_mounts 111 of 112, PERF red as known. On earlier shas of the branch: test_mount_saved_e2e (f32b58fe7); test_saddle_fight, test_dismount_hillside, test_valley_saddle (dfeb680b1).
 - test_valley_mounts SOUND "she breathes with the gallop" was red once (7 breaths, limit 8) and green now with exactly 8: it hangs on whether somebody slows her. Its line prints her strides.
 - The three new suites are in tools/ci/run_godot_headless_ci.ps1. The cloak on horseback (weapons) comes after this.
+
+## 2026-12-29 17:58 UTC, from QA: AUDIT_12
+Section 3, played on fed5ee5cde: row 3 is not cured (after two rounds and his hand on it Ruadhain still says "a new face"; the note "met" is written and the greeting does not ask it). Row 4: Osric speaks, no neighbour knows of it.
