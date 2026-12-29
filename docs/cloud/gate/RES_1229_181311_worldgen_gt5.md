@@ -1,8 +1,13 @@
-# Result 1229_181311_worldgen_gt5 (partial, 18:13 UTC, by GT5; 0 of 1)
+# Result 1229_181311_worldgen_gt5 (final, 18:15 UTC, by GT5; 1 of 1)
 - taken by GT5, 2026-12-29 18:13 UTC
 - branch: claude/cloud-z-final @ 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
+| test_house_entries_types_stilt_long_stilt_house | **red** (exit 1) | 75 | 3.3 | 0 | 0 |
 
-Still to come: test_house_entries_types_stilt_long_stilt_house
+### test_house_entries_types_stilt_long_stilt_house: failing lines
+```
+FAIL the player's body goes in and out of every one of 4 houses by its door ["stilt_house 101: not in: -1.16 m past the door, -1.31 m off its floor", "stilt_house 202: not in: -1.16 m past the door, -1.31 m off its floor", "stilt_long 101: not in: -1.16 m past the door, -1.18 m off its floor", "stilt_long 202: not in: -1.16 m past the door, -1.18 m off its floor"]
+SUMMARY 1 FAILED
+```
