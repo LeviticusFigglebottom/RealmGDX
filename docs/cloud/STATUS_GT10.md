@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-29 23:04 UTC: a new GT10 session started (29 December); toolchain being built, then 1229_222413_lead-core part 3 from its end.
+Heartbeat: 2026-12-29 23:15 UTC (running: nothing; 29 suites waiting)
 
 ## HANDOFF 25 Dec, 22:03 UTC (read this one first)
 GT10 is a headless Linux test runner. It changes nothing in the game. Every verdict is pushed in `gate/RES_*_gt10.md` (744 runs since 24 Dec 19:26 UTC). Nothing of it waits here.
