@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (29 answered, 2 to come, 29 December 20:48 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (30 answered, 1 to come, 29 December 20:51 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_seed8, byhand_PH6_seed9. Waiting: nothing.
+**Taken by GT8.** Running: byhand_PH6_seed9. Waiting: nothing.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
@@ -40,6 +40,7 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 | byhand_PH6_seed5 | PASS | 0 | 671 | 0 | 0 |
 | byhand_PH6_seed6 | PASS | 0 | 698 | 0 | 0 |
 | byhand_PH6_seed7 | PASS | 0 | 771 | 0 | 0 |
+| byhand_PH6_seed8 | PASS | 0 | 539 | 0 | 0 |
 | byhand_PH6_tower_downward | PASS | 0 | 431 | 0 | 0 |
 | byhand_PH6_widows_light | PASS | 0 | 88 | 0 | 0 |
 | byhand_all_but_PH6 | **FAIL** | 1 | 624 | 0 | 0 |
@@ -174,6 +175,11 @@ SUMMARY: 13/13 PASS, 0 FAIL
 ```
 
 **byhand_PH6_seed7** (rc=0, 771 s)
+```
+SUMMARY: 13/13 PASS, 0 FAIL
+```
+
+**byhand_PH6_seed8** (rc=0, 539 s)
 ```
 SUMMARY: 13/13 PASS, 0 FAIL
 ```
