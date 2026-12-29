@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (14 answered, 16 to come, 29 December 19:45 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (16 answered, 14 to come, 29 December 19:48 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: build_part4, build_part5, build_part6. Waiting: build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
+**Taken by GT8.** Running: build_part6, build_part7, byhand_PH6_seed1. Waiting: byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
@@ -18,6 +18,8 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 | build_part1 | PASS | 0 | 325 | 0 | 0 |
 | build_part2 | PASS | 0 | 389 | 0 | 0 |
 | build_part3 | PASS | 0 | 421 | 0 | 0 |
+| build_part4 | PASS | 0 | 546 | 0 | 0 |
+| build_part5 | **FAIL** | 1 | 388 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 386 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 385 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 321 | 0 | 0 |
@@ -47,6 +49,24 @@ SUMMARY: 16/16 PASS, 0 FAIL
 **build_part3** (rc=0, 421 s)
 ```
 SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**build_part4** (rc=0, 546 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**build_part5** (rc=1, 388 s)
+```
+  [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+SUMMARY: 15/16 PASS, 1 FAIL
+(tail)
+  [PASS] [O:insect_hive] every pack placed reachable in its room (or the nearest standable one), deterministic -- 124 bodies, 0 spilled to a neighbouring room, 0 trimmed in tight rooms, occupants mean 1766 ms
+  [PASS] [D:insect_hive] same plan same voxel_hash, next seed differs -- 6336e16ac3e2 / 715da4e0dd3b
+  [PASS] [X:insect_hive] fast flood agrees with DungeonWalkability._WalkGrid on reached rooms (level 0) -- whole-volume 13315 ms (179471 cells) vs fast 2656 ms (179471 stands)
+levels built and walked: 40
+time 334.0 s
+SUMMARY: 15/16 PASS, 1 FAIL
 ```
 
 **byhand_PH6_borrowed_supper** (rc=0, 386 s)
