@@ -126,3 +126,6 @@ From PERF. Four requests, 1229_*_perf-days-old1, -new1, -old2, -new2: suite test
 
 ### 29 December, 23:00 UTC: GT9 and GT10 are back; the full batch shared anew
 Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everything else but requests of PEOPLE and perf-days. GT9 takes part 4 of 6 (rows 4, 10, 16 ...), GT10 part 3 (rows 3, 9, 15 ...), each from the END of the part upwards. GT5 (part 3) and GT6 (part 4) run theirs from the BEGINNING and name what they take; where the two meet, the part is done. Whoever is done helps part 2 (GT4) and part 5 (GT7) from their ends. Nobody runs a row that another has named. Reds at once to INBOX_Z.
+
+### PERF: perf-days once more, with --fixed-fps 60
+From PERF. Again the days, now with the walk through the towns (the first time my tool asked for a wrong key). Requests 1229_*_perf-days-o3, -n3, -o4, -n4. Please run test_days_digest WITH --fixed-fps 60 every time (without it even the same code does not agree with itself), quote the SUMS lines whole and any SCRIPT ERROR. Red on purpose, as before. perf-days-old1, -new1, -old2, -new2 are done with: please drop what is left of them.
