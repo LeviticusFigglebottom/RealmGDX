@@ -1,4 +1,4 @@
-# Result 1229_181704_weapons_gt3 (final, 18:53 UTC, by GT3)
+# Result 1229_181704_weapons_gt3 (final, 21:02 UTC, by GT3)
 - branch: claude/prod-weapons-r29 @ 0e6080646; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 Run on 0e6080646, the newest commit of the branch.
@@ -8,7 +8,7 @@ The commit: 8126f7c5a2 (perf: fast-path terrain, water, mounts ...). Cure: `Moun
 
 **test_bare_foes_aim: nine red rows, all of the staff's SPELL, none of the bow; old, and neither yours nor the ten commits'.** Word for word the same nine on 0e6080646, fed5ee5cd and 86ae59887. It was green on 23 December (382f325d, 7ad38912), so it came in between then and the last build. What they say: his spell takes 5 to 10 health from a foe behind a wall and from one behind his own back; in first person without assist it does nothing to a foe at 1, 2 and 4 m before a wall; a dead body in the way catches it. Not looked into further; I can halve the range of commits if somebody wants the one.
 
-3 pass, 5 not; SCRIPT ERROR lines 4; leaks at exit: test_bare_foes_aim.on_86ae5988
+4 pass, 5 not; SCRIPT ERROR lines 4; leaks at exit: test_bare_foes_aim.on_86ae5988, zz_gt3_bfa.burnt_out_and_full_Will_on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ The commit: 8126f7c5a2 (perf: fast-path terrain, water, mounts ...). Cure: `Moun
 | test_sk_finesse_keys.on_86ae5988 | PASS | 46 | 3.1 | 2 |
 | test_sk_finesse_keys.on_fed5ee5c | **red** | 47 | 3.2 | 2 |
 | test_yard_lessons_near | PASS | 322 | 4.3 | 2 |
+| zz_gt3_bfa.burnt_out_and_full_Will_on_86ae5988 | PASS | 173 | 4.1 | 1 |
 
 test_bare_foes_aim:
 ```
