@@ -1,6 +1,6 @@
-# Result 1229_172413_ui-before_gt4 (part, 17:37 UTC, 2 to come)
+# Result 1229_172413_ui-before_gt4 (part, 17:47 UTC, 1 to come)
 - branch: claude/prod-ui-r29-before; run on 6f16614b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 3 not green; SCRIPT ERROR 10
+- 0 pass, 4 not green; SCRIPT ERROR 10
 
 **These suites are meant to be red here:** 6f16614b is fed5ee5cde with the interface lane's tests and without its cures (its own message says so). What matters is which rows bite, and that they are the lane's new ones.
 
@@ -15,6 +15,7 @@
 | test_commands | - | RED (exit 2) | 3 | 0 | 0 | - | 6f16614b |
 | test_keys_after_the_pack | - | RED (exit 1) | 341 | 5.0 | 0 | - | 6f16614b |
 | test_audit11_fixes | - | RED (exit 1) | 3 | 0 | 10 | - | 6f16614b |
+| test_settled_line | - | killed for memory, no verdict | 400 | 4.2 | 0 | - | 6f16614b |
 
 test_commands, the failing lines:
 ```
@@ -46,4 +47,14 @@ SCRIPT ERROR: Parse Error: Cannot infer the type of "other" variable because the
 SCRIPT ERROR: Parse Error: Cannot infer the type of "now" variable because the value doesn't have a set type.
 ```
 
-To come: test_settled_line, test_closed_in_the_valley
+test_settled_line, the failing lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+=== test_keys_come_back, flagon, alone 1 of 2 ===
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 25 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+```
+
+To come: test_closed_in_the_valley
