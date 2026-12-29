@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pictures of a fight with blood in it, in the game's own places, by the hero's own keys: two cuts and a heavy one that kills,
 ## one picture every 1/15 s round each blow, then the place as it lies some seconds after, from both views.
-## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=stone|meadow|camp|wolf|barrow|inn|bow] [who=skeleton]
+## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=stone|meadow|camp|wolf|barrow|inn|bow] [who=skeleton|mail]
 ##        [kits=arming_sword,great_dane_axe] [level=full] [view=tp|fp] [hour=12] [snow=1]      (needs a window)
 
 var _args := {"place": "camp", "kits": "arming_sword", "level": "full", "view": "tp", "hour": "12", "snow": "0", "who": ""}
@@ -139,6 +139,11 @@ func _victim(kit: String) -> Dictionary:
 	await _settled()
 	at.y = _lv.world.ground_y_at(at.x, at.z)
 	var id := "film:" + kit
+	if _args.who == "mail":                   # one in a sergeant's mail: what steel does on steel
+		_lv.combat_encounters.spawn_battle_fighter({"id": id, "display_name": "Sergeant", "kind": "soldier", "faction": "x", "role": &"guard", "gear_kit": &"sergeant", "archetype": "arming_sword",
+			"material_tier": "iron", "hp": 90.0, "poise": 40.0, "hostile": false, "mortal": true, "side": "b", "pos": at, "person_seed": 77, "impact_material": "metal", "armor_type": "mail"})
+		await _phys(20)
+		return _row(id)
 	_lv.combat_encounters.spawn_battle_fighter({"id": id, "display_name": "Robber", "kind": "bandit", "faction": "bandit", "role": &"commoner", "archetype": "falchion",
 		"material_tier": "iron", "hp": 70.0, "poise": 20.0, "hostile": false, "mortal": true, "side": "b", "pos": at, "person_seed": 77 + kit.length()})
 	await _phys(20)

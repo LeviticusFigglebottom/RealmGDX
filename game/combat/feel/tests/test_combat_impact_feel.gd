@@ -352,6 +352,18 @@ func _run() -> void:
 		"Heavy blows and ripostes: a second, larger burst, a ground dust ring on a hard knockback, and a deeper audio layer; a light blow has none",
 		"burst riposte %.2f heavy %.2f light %.2f; cubes impact %d, heavy burst %d, ground ring %d; heavy hook spawned %d" % [
 			float(f_rip.vfx.burst), float(f_hvy.vfx.burst), float(f_lt.vfx.burst), n_imp, n_hb, n_gr, hook_cubes])
+	# Sparks are metal on metal: a fist or a club on mail raises dust, and dust lies in the place's light.
+	var by := {}
+	for w: Array in [["unarmed", ""], ["club", "wpn.blunt.club"], ["arming_sword", ""]]:
+		vfx.clear_all()
+		hooks.on_player_hit({"hit": true, "target_id": "mail_" + String(w[0]), "damage": 10.0, "max_hp": 100.0, "hp": 60.0, "impact_material": "mail",
+			"spark_pos": Vector3(0, 1, -3)}, {"archetype": w[0], "weapon_id": w[1], "dir": Vector3.FORWARD})
+		var glows := 0
+		for c: Dictionary in vfx._cubes:
+			glows += 0 if bool(c.get("matter", false)) else 1
+		by[w[0]] = [glows, vfx._cubes.size()]
+	_gate("FEEL-17", int(by.unarmed[0]) == 0 and int(by.unarmed[1]) > 0 and int(by.club[0]) == 0 and int(by.club[1]) > 0 and int(by.arming_sword[0]) >= 3,
+		"On mail steel strikes sparks, a fist and a club raise dust that does not glow", str(by))
 	# Round two: caught mid-swing. A blow on the hero while his own attack runs does more and feels heavier.
 	var hero := FakeHero.new()
 	var m_idle := EncounterTuning.counter_mult(hero)

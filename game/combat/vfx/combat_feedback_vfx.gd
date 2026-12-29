@@ -115,6 +115,7 @@ const MATERIAL_COLORS := {
 }
 
 var _burst_mmi: MultiMeshInstance3D
+var _matter_mmi: MultiMeshInstance3D        # the same cubes that are not fire: dust and splinters lie in the place's own light
 var _tele_mmi: MultiMeshInstance3D
 var _cubes: Array[Dictionary] = []          # {pos, vel, life, max_life, size, color, hang}
 var _telegraphs: Dictionary = {}            # id -> {at, progress, heavy, seen}
@@ -138,6 +139,12 @@ func _init() -> void:
 	_burst_mmi = _make_mmi("BurstCubes", MAX_BURST_CUBES)
 	_tele_mmi = _make_mmi("TelegraphCubes", MAX_TELEGRAPH_CUBES)
 	add_child(_burst_mmi)
+	_matter_mmi = _make_mmi("MatterCubes", MAX_BURST_CUBES)
+	var lit := (_matter_mmi.multimesh.mesh as BoxMesh).material as StandardMaterial3D
+	lit.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	lit.disable_receive_shadows = false
+	lit.roughness = 0.9
+	add_child(_matter_mmi)
 	add_child(_tele_mmi)
 	# The flash multiplies what is drawn under it, so it is the same share brighter in a sunlit yard and in a barrow.
 	# An unshaded white was a mild flash in daylight and a white cut-out underground (round seven: the hero's shield
@@ -315,6 +322,7 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 		_fine(first)
 		for i in range(first, _cubes.size()):
 			_cubes[i]["cool"] = COLOR_BLOCK_TIMBER.darkened(0.45)
+			_cubes[i]["matter"] = true
 		return chips
 	_flash_cube(at, 0.8, 0.05)
 	first = _cubes.size()
@@ -490,6 +498,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 		else:
 			c["fine"] = true
 			c["streak"] = material_class == "sparks"
+			c["matter"] = not (material_class in ["sparks", "runes"])
 		if material_class == "dust":
 			c["drag"] = 4.0
 			c["cool"] = Color(0.36, 0.32, 0.28)
@@ -580,7 +589,7 @@ func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, li
 		var d := Vector3(cos(a), 0.0, sin(a))
 		_cubes.append({"pos": at + d * radius * 0.25 + Vector3(0.0, size_vox * VOXEL * 0.5, 0.0),
 			"vel": d * (radius / maxf(life, 0.05)) * 1.8 + Vector3(0.0, 0.5, 0.0), "life": life, "max_life": life,
-			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3)})
+			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3), "matter": true})
 		made += 1
 	return made
 
@@ -635,6 +644,8 @@ func clear_all() -> void:
 		_end_flash(f)
 	_flashes.clear()
 	_burst_mmi.multimesh.visible_instance_count = 0
+	_matter_mmi.multimesh.visible_instance_count = 0
+	_matter_mmi.visible = false
 	_tele_mmi.multimesh.visible_instance_count = 0
 	_burst_mmi.visible = false
 	_tele_mmi.visible = false
@@ -667,7 +678,9 @@ func step(dt: float) -> void:
 	_flashes = kept_f
 
 	# Burst cubes
-	var mm := _burst_mmi.multimesh
+	var glow := _burst_mmi.multimesh
+	var nowhere := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0))
+	var any_matter := false
 	var kept: Array[Dictionary] = []
 	for c: Dictionary in _cubes:
 		c["life"] = float(c["life"]) - dt
@@ -691,8 +704,13 @@ func step(dt: float) -> void:
 	_drawn_col.resize(0)
 	for i in _cubes.size():
 		var c: Dictionary = _cubes[i]
+		# A cube has the same number in both meshes and is drawn by one: fire by its own light, matter by the place's.
+		var matter := bool(c.get("matter", false))
+		any_matter = any_matter or matter
+		var mm := _matter_mmi.multimesh if matter else glow
+		(glow if matter else _matter_mmi.multimesh).set_instance_transform(i, nowhere)
 		if cam != null and cam.global_position.distance_to(c["pos"] as Vector3) < NEAR_CULL_M:
-			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0)))
+			mm.set_instance_transform(i, nowhere)
 			continue
 		var frac := float(c["life"]) / maxf(float(c["max_life"]), 0.001)
 		# Three steps, not a smooth fade: full size and colour, then a voxel smaller and half way to ember,
@@ -738,7 +756,9 @@ func step(dt: float) -> void:
 			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
-	mm.visible_instance_count = _cubes.size()
+	glow.visible_instance_count = _cubes.size()
+	_matter_mmi.multimesh.visible_instance_count = _cubes.size()
+	_matter_mmi.visible = any_matter
 	_burst_mmi.visible = not _cubes.is_empty()
 
 	# Telegraphs

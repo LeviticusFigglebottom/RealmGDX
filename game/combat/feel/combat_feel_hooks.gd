@@ -119,6 +119,10 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"hit_stop_scale": _hit_stop_scale(),
 	}
 	var feel := CombatImpactFeel.resolve(ev)
+	var soft: Array = (CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("not_metal", [])
+	if (source == "spell_bolt" or arch in soft or String(ctx.get("weapon_id", "")) in soft) and String((feel.vfx as Dictionary).get("class", "")) == "sparks":
+		feel.vfx = (feel.vfx as Dictionary).duplicate()
+		(feel.vfx as Dictionary)["class"] = "dust"
 	var tid := String(hit_info.get("target_id", ""))
 	var at: Vector3 = hit_info.get("spark_pos", Vector3.ZERO)
 	var dir: Vector3 = ctx.get("dir", hit_info.get("hit_dir", Vector3.FORWARD))
