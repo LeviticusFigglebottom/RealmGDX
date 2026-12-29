@@ -237,7 +237,7 @@ func prompt(id: String) -> String:
 			key = "niche.held" if int(s.hold) >= 0 else "niche"
 		"lock": key = "lock.key" if int((s.v as Array)[0]) == 1 else "lock"
 		"lever":
-			key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
+			key = "lever.up" if int((s.v as Array)[n + SitePuzzleHands.lever_from(pz)]) == 1 else "lever.down"
 			args = {n = _count("nth", n)}
 		"gate": args = {n = (n & 7) + 1}
 		"tablet": key = "sign" if n < 0 else "clue"
@@ -398,6 +398,9 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 		"discord":
 			_noise(25, at, who)
 		"light": _sound("fire" if int((ev.lit as Array)[int(p.n)]) == 1 else "out", at)
+		"gust":
+			_sound("out", at)
+			told = _own(w.pz, "told", "gust")
 		"tilt":
 			_sound("wood", at)
 			var d := int(ev.diff)

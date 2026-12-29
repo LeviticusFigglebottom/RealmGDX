@@ -54,6 +54,7 @@ var body_hp := 0.0                    # the body's own health before it was made
 var lines: Array[String] = []         # every line said (the HUD gets each by `said`; tests read them)
 var cues: Array = []                  # every cue [kind, sound, visual]
 var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
+var bowls: LordBowls = null              # the bowls his dark is answered with, where his hall has some
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
@@ -541,6 +542,8 @@ func on_hit(hit: Dictionary) -> void:
 		engaged = true
 		_rise(rec, Vector3.INF)
 		_say(DbBossBook.line(card, "intro"))
+	if bowls != null and fight.warded:
+		bowls.glance(best.cell_to_world(rec.cell) + Vector3.UP * 1.2)
 	var ai: MonsterAI = rec.ai
 	for ev: Dictionary in fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)):
 		if bool(hit.get("defeated", false)):
@@ -727,6 +730,13 @@ func _start_room(actions: Array, striker: int) -> void:
 				fight.raise_ward(known(striker))
 				_ward_points()
 				_say(DbBossBook.line(card, "ward_up", {"anchor": DbBossBook.line(card, "anchor")}))
+			"dark" when _bowls() != null:
+				bowls.dark(now)
+				fight.dark = true
+				_lights_down(float(r.get("light_k", 0.12)))
+				_say(DbBossBook.line(card, "room/dark_warn"))
+				_cue(fight.phase, "dark")
+				_room[a] = {next = now}
 			"dark":
 				_room[a] = {next = now + float(r.get("warn_s", 1.5)), warned = true}
 				_say(DbBossBook.line(card, "room/dark_warn"))
@@ -764,6 +774,11 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 					if Vector2(act.global_position.x - dais.x, act.global_position.z - dais.z).length() > float(r.get("safe_m", 2.6)):
 						_hurt(act, float(r.get("hurt", 3.0)), "room/flood_hurt")
 				st.next = now + float(r.get("every_s", 2.0))
+			"dark" when bowls != null:
+				if bowls.until < 0.0:                    # (he lost his dark a while ago, and takes it again)
+					_start_room(["dark"], -1)
+				elif bowls.tick(now):
+					_bowls_burn(now, String(bowls.row.get("waited", "")))
 			"dark":
 				if _dark_until < 0.0:
 					fight.dark = true
@@ -810,6 +825,24 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 						_hurt(act, float(fr.get("hurt", 5.0)), "room/fire_hurt")
 			keep.append(h)
 	hazards = keep
+
+
+## The bowls of his hall, when it was laid out with some (LordBowls); made when first asked for.
+func _bowls() -> LordBowls:
+	if bowls == null and not LordBowls.of(plan).is_empty() and not built.is_empty():
+		bowls = LordBowls.make(self, LordBowls.of(plan))
+		add_child(bowls)
+	return bowls
+
+
+## They burn again: his dark is over, for a while.
+func _bowls_burn(now: float, text: String) -> void:
+	bowls.over()
+	fight.dark = false
+	_lights_back()
+	_say(text)
+	if _room.has("dark"):
+		(_room["dark"] as Dictionary).next = now + LordBowls.AGAIN_S
 
 
 func _stone(h: Dictionary, rec: Dictionary) -> void:
@@ -1037,6 +1070,8 @@ func prompt(pid: String, player_slot := 0) -> String:
 			return DbBossBook.line(card, "record_prompt", {"what": DbBossBook.line(card, "what")})
 		"survivor":
 			return DbBossBook.line(card, "survivor_prompt", {"who": DbBossBook.line(card, "who")})
+		"bowl":
+			return String(bowls.row.get("prompt", ""))
 		"anchor":
 			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
 		"trophy":
@@ -1080,6 +1115,19 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			if first:
 				out.text += " " + DbBossBook.line(card, "learnt_toast", {"known": DbBossBook.line(card, "weakness/known")})
 				_say(DbBossBook.line(card, "learnt"))
+		"bowl":
+			var b := bowls.kindle(int(p.n))
+			out.ok = true
+			out.text = String(b.text)
+			if bool(b.last):
+				_bowls_burn(best.sim_time, out.text)
+				var lord := boss_rec()
+				if not lord.is_empty():
+					lord.hold_t = 0.0
+					lord.reel_t = float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("break_reel_s", 2.0))
+					lord.reel_kind = "staggered"
+			else:
+				_say(out.text)
 		"anchor":
 			points.erase(pid)
 			var last := fight.break_anchor()
@@ -1126,7 +1174,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
 func _ended(result: String, forfeit := false) -> void:
 	for id: String in points.keys():
-		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor"]:
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "bowl"]:
 			points.erase(id)
 	if result == "sealed":
 		return

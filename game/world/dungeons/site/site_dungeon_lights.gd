@@ -43,10 +43,12 @@ static func plan(b: Dictionary) -> Array:
 	var mood: Dictionary = SiteDungeonPlanner.mood(String(b.get("kind", "")))
 	var common := SiteDungeonPlanner.mood_lights()      # the colours of the kinds of light a mood does not name itself
 	var fills: Array = []
+	var own_fill: Array = []                 # {} or {fill = [colour, energy]}: a room laid out by hand may have a soft light of its own
 	var wide: Array = []
 	for rm: Dictionary in (b.get("rooms", {}) as Dictionary).values():
 		var hi_y := float((rm.hi as Vector3i).y)
 		var fl_y := float((rm.centre as Vector3i).y)
+		own_fill.append(rm.get("light", {}))
 		wide.append(clampf(0.5 * minf(float((rm.hi as Vector3i).x - (rm.lo as Vector3i).x), float((rm.hi as Vector3i).z - (rm.lo as Vector3i).z)) / FILL_HALF, 1.0, 3.2))
 		fills.append(Vector3((rm.centre as Vector3i).x, minf(fl_y + 34.0, hi_y - 4.0), (rm.centre as Vector3i).z))
 	an["fill"] = fills
@@ -91,7 +93,11 @@ static func plan(b: Dictionary) -> Array:
 			for ci in hits:
 				load[ci] += 1
 			var g := float(wide[i]) if k == "fill" else 1.0
-			out.append({pos = pos, color = sp[0], energy = float(sp[1]) * sqrt(g) * (1.35 if g > 1.0 else 1.0) * (1.3 if g > 2.6 else 1.0), range = float(sp[2]) * g, kind = k})
+			var col: Color = sp[0]
+			if k == "fill" and (own_fill[i] as Dictionary).has("fill"):
+				col = Color.html(String(own_fill[i].fill[0]))
+			var own_k := float(own_fill[i].fill[1]) if k == "fill" and (own_fill[i] as Dictionary).has("fill") else 1.0
+			out.append({pos = pos, color = col, energy = own_k * float(sp[1]) * sqrt(g) * (1.35 if g > 1.0 else 1.0) * (1.3 if g > 2.6 else 1.0), range = float(sp[2]) * g, kind = k})
 	return out
 
 

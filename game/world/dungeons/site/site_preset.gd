@@ -163,6 +163,9 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 			zone = 0, depth = 0, tags = (r.get("tags", []) as Array).duplicate(), features = ft, cell = Rect2i(n - 1, 0, 1, 1)}
 		if r.has("steps"):               # come down into by steps along one wall: a way in that wall ends at their head
 			rooms[id]["steps"] = {side = String((r.steps as Dictionary).side), rise = int((r.steps as Dictionary).rise)}
+		for k: String in ["bare", "light"]:                 # what it says of its own dressing and light (SiteDungeonBuilder)
+			if r.has(k):
+				rooms[id][k] = r[k]
 		floors[fy] = true
 	var edges: Array = []
 	for e: Dictionary in A.get("edges", []):
@@ -184,12 +187,15 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 	for v: Dictionary in A.get("views", []):
 		views.append({id = "L%dV%02d" % [li, views.size()], kind = String(v.kind), from = String(id_of.get(String(v.from), "")),
 			to = String(id_of.get(String(v.to), "")), lo = _v3(v.lo as Array), hi = _v3(v.hi as Array)})
+	var voids: Array = []
+	for v2: Dictionary in A.get("voids", []):
+		voids.append({lo = _v3(v2.lo as Array), hi = _v3(v2.hi as Array)})
 	var fl: Array = floors.keys()
 	fl.sort()
 	return {size = size, rooms = rooms, edges = edges, entry = String(id_of.get(String(A.get("entry", "")), "")),
 		exit_down = String(id_of.get(String(A.get("exit", "")), "")), boss = "", cols = n, rows = 1, pitch = int(K.get("pitch", 240)),
 		floors = fl, variant = "authored", index = li, kind = kind, style = String(A.get("style", style)), layer = "builder",
-		entries = [], views = views}
+		entries = [], views = views}.merged({voids = voids} if not voids.is_empty() else {})
 
 
 ## The corridor centreline from room `a` to room `b` as the author asks for it. `e`: side_a / side_b (n e s w, default the
@@ -323,6 +329,8 @@ static func _mission(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 	var mission := {spine = [], locks = [], secrets = [], shortcut = {}, boss = {room = boss, level = SiteMission._lvl(boss)}, rewards = [],
 		traps = [], mechanics = [], set_pieces = []}
 	p.mission = mission
+	if M.has("lord"):                        # how his hall answers him (LordBowls)
+		(mission.boss as Dictionary)["lord"] = (M.lord as Dictionary).duplicate(true)
 	((p.levels as Array)[SiteMission._lvl(boss)] as Dictionary)["boss"] = boss
 	for li in (D.levels as Array).size():
 		var AE: Array = ((D.levels as Array)[li] as Dictionary).get("edges", [])
@@ -393,6 +401,8 @@ static func _packs(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 		var rid := String(id_of.get(String(k.room), ""))
 		var line := {role = String(k.role), count = (k.get("count", [1, 1]) as Array).duplicate(), species = String(k.species), room = rid,
 			level = SiteMission._lvl(rid), live_species = String(k.get("escort_species", k.species))}
+		if k.has("scene"):               # who stands where, doing what (SiteScenes)
+			line["scene"] = (k.scene as Dictionary).duplicate(true)
 		if String(k.role) == "boss":
 			line["escort"] = (k.get("escort", [0, 0]) as Array).duplicate()
 		packs.append(line)

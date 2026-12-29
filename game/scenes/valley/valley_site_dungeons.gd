@@ -602,6 +602,9 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
+	if scenes != null:
+		n.add_child(scenes)
 	SiteOwnThings.stand(self, slot)
 	var posts := SitePostsLive.make(self, slot, prep, site, ctx.bestiary)   # cloud DB: prices, posts, fires, what a den asks
 	if posts != null:

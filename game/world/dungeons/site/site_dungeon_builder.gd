@@ -445,6 +445,8 @@ class _B extends RefCounted:
 					(rooms[rid].props as Array).append(eye.grow(4 if String(v.kind) == "well" else 8))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
+		for v: Dictionary in L.get("voids", []):              # an open drop between rooms, laid out by hand: a chasm a bridge goes over
+			carve(v.lo as Vector3i, v.hi as Vector3i)
 		_tick("carve_rooms")
 		for id: String in room_ids:
 			_lay_room(rooms[id])                 # square rooms, whole stones at a time, before the ways are cut through them
@@ -3565,6 +3567,8 @@ class _B extends RefCounted:
 			return
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
+			if bool((rm.r as Dictionary).get("bare", false)):
+				continue
 			var n := mini(9, 1 + int(rm.hx) * int(rm.hz) / 900)
 			for i in n:
 				match R.pick_w(ops):
@@ -3652,7 +3656,9 @@ class _B extends RefCounted:
 		anchors["way"] = ways
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			if natural:
+			if (rm.r as Dictionary).has("light"):      # its author says what burns in it
+				_own_light(rm, (rm.r as Dictionary).light as Dictionary)
+			elif natural:
 				if moist > 0.3 or light < 0.4:
 					for i in 1 + int(rm.hx) * int(rm.hz) / 1200:
 						_fungus_patch(rm)
@@ -3660,6 +3666,19 @@ class _B extends RefCounted:
 				var b := spot(rm, 5, 5, 14, true, 8)
 				if b != NONE:
 					_brazier(b + Vector3i(2, 0, 2))
+
+	## A room's light as its author asks for it (SitePreset): `fires` [[x, z], ...] standing bowls of fire, `sky` [[x, z, half], ...]
+	## a hole in the roof with daylight under it. (`fill`, the room's own soft light, is SiteDungeonLights'.)
+	func _own_light(rm: Dictionary, own: Dictionary) -> void:
+		var fy := int(rm.fy)
+		for q: Array in own.get("fires", []):
+			_brazier(Vector3i(int(q[0]), fy, int(q[1])))
+			(rm.props as Array).append(Rect2i(int(q[0]) - 3, int(q[1]) - 3, 7, 7))
+		for q2: Array in own.get("sky", []):
+			var h := int(q2[2])
+			var s := Rect2i(int(q2[0]) - h, int(q2[1]) - h, h * 2, h * 2)
+			carve(Vector3i(s.position.x, int(rm.top) - int(rm.vault) - 3, s.position.y), Vector3i(s.end.x, _sky_over(rm, s), s.end.y))
+			(anchors.sky as Array).append(Vector3(int(q2[0]), mini(fy + 40, int(rm.top) - 6), int(q2[1])))
 
 	func _life() -> void:
 		var growth := String(amb.get("growth", ""))
@@ -3788,6 +3807,8 @@ class _B extends RefCounted:
 				shape = String(rm.shape), role = String(rm.role), purpose = String(rm.purpose), zone = int(r.get("zone", 0)),
 				depth = int(r.get("depth", 0)), kind = "hero_room" if id == hero else ("vestibule" if id == entry else String(rm.role)),
 				exits = dl, centre = Vector3i(int(rm.c.x), int(rm.fy), int(rm.c.y)) + origin}
+			if (rm.r as Dictionary).has("light"):
+				rooms_out[id]["light"] = rm.r.light
 		var ent_rm: Dictionary = rooms.get(entry, rooms[room_ids[0]])
 		var hero_rm: Dictionary = rooms.get(hero, ent_rm)
 		var ctx := HashingContext.new()

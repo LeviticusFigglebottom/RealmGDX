@@ -25,6 +25,7 @@ const FOOT := {                            # [along the wall, out from it, heigh
 }
 const FIELDS := {"beam": [18, 16, 14], "push": [18, 16, 14], "pipes": [16, 14, 12], "plates": [16, 14, 12, 11]}
 const TABLE_PITCH := 6
+const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 const TABLE_HIGH := 13
 const BODY := 5                            # voxels a man's middle keeps from what stands higher than a step (SiteDungeonWalk's disc)
 
@@ -79,7 +80,13 @@ static func _puzzle(built: Dictionary, plan: Dictionary, level: int, pz: Diction
 		for t0: Dictionary in things:
 			t0["shape"] = shape
 	var feet: Array = []                     # [foot, piece or null]
-	feet.append([FOOT.tablet, {id = "sign", kind = "tablet", n = -1}])
+	var own_at: Dictionary = (pz.get("hands", {}) as Dictionary).get("at", {})      # {thing: [x, z, side it is worked from]}
+	var frieze: Dictionary = (pz.get("hands", {}) as Dictionary).get("frieze", {})
+	feet.append([FOOT.tablet if frieze.is_empty() else [2, 2, 16], {id = "sign", kind = "tablet", n = -1}])
+	if not frieze.is_empty():
+		feet[0][1]["shape"] = "frieze"
+		feet[0][1]["frieze"] = frieze
+		feet[0][1]["order"] = (pz.params as Dictionary).get("order", [])
 	if FIELDS.has(model):
 		_field(built, sp, pz, w, things)
 		for t: Dictionary in things:
@@ -97,7 +104,14 @@ static func _puzzle(built: Dictionary, plan: Dictionary, level: int, pz: Diction
 		for t: Dictionary in things:
 			feet.append([FOOT[String(t.get("shape", t.kind))], t])
 	feet.append([FOOT.heart, {id = "heart", kind = "heart", n = 0}])
-	var spots := sp.along(feet.map(func(f: Array) -> Array: return f[0]), model)
+	var spots: Array = []
+	if own_at.is_empty():
+		spots = sp.along(feet.map(func(f: Array) -> Array: return f[0]), model)
+	else:                                                # its author says where each stands; what is not said finds a wall
+		for f: Array in feet:
+			var q: Array = own_at.get(String(f[1].id), [])
+			spots.append({x = int(q[0]), z = int(q[1]), out = SIDES[String(q[2])]} if q.size() == 3 else (sp.along([f[0]], model)[0] as Dictionary))
+			sp.take_spot(spots.back(), f[0])
 	for i in feet.size():
 		var piece: Dictionary = feet[i][1]
 		_put_piece(built, sp, piece, spots[i], feet[i][0])
@@ -233,6 +247,8 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 	piece.merge({at = Vector3(float(spot.x), float(sp.fy), float(spot.z)), out = out, high = int(foot[2]), w = int(foot[0]), d = int(foot[1])}, true)
 	var b := Bench.new(built, piece)
 	match String(piece.get("shape", piece.kind)):
+		"frieze":
+			_frieze(b, piece)
 		"chair":                                               # its back carved with whose it is
 			for l: Vector2i in [Vector2i(-6, -5), Vector2i(5, -5), Vector2i(-6, 5), Vector2i(5, 5)]:
 				b.box(l.x, 0, l.y, l.x + 1, 7, l.y + 1, &"dtimber")
@@ -343,6 +359,33 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 		"key":
 			b.box(-3, 10, -2, 3, 20, -2, &"dtimber")
 	sp.take_spot(spot, foot)
+
+
+## The bearers of the procession, cut over their bowls and washed in lime so that they are seen from across the room: each
+## carries his flame, and the taller he is the later he comes (piece.order: bowl after bowl). `frieze` {at: [the bearers' places
+## along the wall, from the sign's own], y, scale (voxels to a step of height)}.
+static func _frieze(b: Bench, piece: Dictionary) -> void:
+	var F: Dictionary = piece.frieze
+	var order: Array = piece.order
+	var at: Array = F.at
+	var y0 := int(F.get("y", 26))
+	var k := int(F.get("scale", 5))
+	var lo := int(at.min()) - 11
+	var hi := int(at.max()) + 11
+	var top := y0 + 16 + k * at.size() + 10
+	b.box(lo, y0 - 3, -2, hi, top, -1, &"sbasalt")          # a dark band the pale figures stand on
+	b.box(lo, y0 - 4, -2, hi, y0 - 3, 1, &"sashlar")
+	b.box(lo, top, -2, hi, top + 1, 1, &"sashlar")
+	for i in at.size():
+		var c := int(at[i])
+		var h := 12 + k * order.find(i)                       # to his shoulders
+		b.box(c - 3, y0, 0, c + 3, y0 + h / 2, 0, &"dplaster")
+		b.box(c - 2, y0 + h / 2, 0, c + 2, y0 + h, 0, &"dplaster")
+		b.box(c - 1, y0 + h + 1, 0, c + 1, y0 + h + 4, 0, &"dplaster")
+		b.box(c + 3, y0 + h - 3, 0, c + 6, y0 + h - 2, 0, &"dplaster")      # the arm, and the bowl it holds up
+		b.box(c + 5, y0 + h - 1, 0, c + 8, y0 + h, 1, &"brass")
+		b.box(c + 5, y0 + h + 1, 0, c + 7, y0 + h + 3, 1, &"ember")
+		b.box(c + 6, y0 + h + 4, 0, c + 6, y0 + h + 6, 1, &"ember")
 
 
 ## One of the four who swore, in stone: a robe in folds on a stepped base, and no two alike: the hooded elder with his beard, the
