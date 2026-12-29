@@ -807,3 +807,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 15:43 UTC: GT3 takes of 1229_154246_weapons (55288bf5): test_wind_mercy_lock. Results in RES_1229_154246_weapons_gt3.md.
 - 2026-12-29 15:45 UTC: GT3 takes of 1229_154410_motion-r29b (af0061a4): test_horse_ground test_horse_ride. Results in RES_1229_154410_motion-r29b_gt3.md.
 - 2026-12-29 15:45 UTC: GT3 takes of 1229_153534_motion-r29a (af0061a4): test_in_the_air test_tpose_detector. Results in RES_1229_153534_motion-r29a_gt3.md.
+- 2026-12-29 15:45 UTC: GT3 takes of 1229_154444_motion-r29c (dae86ba3): test_horse_ground test_horse_ride test_horse_asks test_horse_gaits test_ride_pose test_rig. Results in RES_1229_154444_motion-r29c_gt3.md.
