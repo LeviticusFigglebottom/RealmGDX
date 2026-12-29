@@ -1,16 +1,22 @@
-# Result 1229_190308_dungeons_r29_gt8 (6 answered, 24 to come, 29 December 19:29 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (7 answered, 23 to come, 29 December 19:30 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light.
+**Taken by GT8.** Running: byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_tower_downward. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_widows_light.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
 **test_site_puzzles, 25 of 27, 43 SCRIPT ERRORs, all one line:** `SitePuzzleModels.goal` (site_puzzle_models.gd:249), model "train", reads `P.n` and finds no `n`; called from site_puzzles.gd:335 while it builds a puzzle. S1 fails with it or beside it: of 1008 plans, five of the first named are haunted_manor puzzles (tiers 4 and 6) with NO_LOGIC_WAY. P1: the families use 14 models, and the row wants the core rules to hold at least one more than are used, which they do not. On fed5ee5cde, on which the branch stands, the model "train" does not exist yet (13 models) and P1 is green: the new model is not entered in the core rules, and what reads `P.n` meets a puzzle of it without one. The rest of that run: row FED5EE5C.
 
+On fed5ee5cde test_site_puzzles is all green, 27 of 27, no SCRIPT ERROR, S1 with all 3984 puzzles proved: P1, S1 and the errors are this branch's.
+
+**test_site_puzzles_by_hand, everything but PH6 (row byhand_all_but_PH6): 25 of 26.** The red one, PH1 `s3_site_12 pz1 pressure_plates plate4`, is known and mended in 9c8ba4b5, which this branch does not have.
+PH6 (played from the door to the end) comes by place and by seed; from the second half on with a copy of the test that leaves out the rows already answered, nothing else changed.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | FED5EE5C_test_site_puzzles | PASS | 0 | 312 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 386 | 0 | 0 |
+| byhand_PH6_drowned_choir | PASS | 0 | 385 | 0 | 0 |
 | byhand_all_but_PH6 | **FAIL** | 1 | 624 | 0 | 0 |
 | test_last_procession | PASS | 0 | 56 | 0 | 0 |
 | test_site_presets | PASS | 0 | 291 | 0 | 0 |
@@ -22,6 +28,11 @@ Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once
 ```
 
 **byhand_PH6_borrowed_supper** (rc=0, 386 s)
+```
+SUMMARY: 25/25 PASS, 0 FAIL
+```
+
+**byhand_PH6_drowned_choir** (rc=0, 385 s)
 ```
 SUMMARY: 25/25 PASS, 0 FAIL
 ```
