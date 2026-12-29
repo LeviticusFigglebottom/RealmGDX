@@ -201,6 +201,19 @@ func _run() -> void:
 	_ok(high_a["walls"] > 60 and small == 0 and stands > 5.0 and stands < 14.0, "RB8 20 m high: %d parts of walls up to %.1f m over the ground below, %d small blocks in its middle (%d at its foot and brow), %d triangles" % [high_a["walls"], stands, small, high_a["ledges"], (high_a["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3])
 	_ok(by > 100 and other_ == 0 and off > by / 2, "RB8 %d corners of walls within 6 m of the border, %d other than in one square over it; planted, half a metre aside: %d" % [by, other_, off])
 	_ok(open_ == 0 and open_up > 10, "RB8 %d open edges of the walls stand in the air; planted, 3 m higher: %d" % [open_, open_up])
+	# What stands plumb the ground's shader draws as a wall of voxels (world_nrm.y <= 0.04): no wall's front may, but for the underside of a brow.
+	var wv := _wall_of(high_a)
+	var plumb := 0
+	var fronts := 0
+	var leant_back := 0
+	for q in range(0, wv.size(), 3):
+		var nr := (wv[q + 2] - wv[q]).cross(wv[q + 1] - wv[q])
+		if nr.length() < 0.3 or nr.y > nr.length() * 0.5 or nr.y < -nr.length() * 0.3:
+			continue
+		fronts += 1
+		plumb += int(nr.y <= nr.length() * 0.045)
+		leant_back += int(nr.y - nr.length() * RockBody.LEAN <= nr.length() * 0.045)
+	_ok(fronts > 200 and plumb == 0 and leant_back > fronts / 4, "RB8 %d of %d faces of the walls stand plumb; planted, without the lean: %d" % [plumb, fronts, leant_back])
 	print("test_rock_body: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 
