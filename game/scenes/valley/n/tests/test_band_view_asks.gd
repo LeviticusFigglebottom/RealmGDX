@@ -207,7 +207,7 @@ func _run() -> void:
 	h5.player_actor.global_position = Vector3(20.0, 0.0, 0.0)
 	sw.tick(1.0 / 60.0)
 	_ok("AS5", "and nothing is lost when a player comes", absf(man.lived - 61.0 / 60.0) < 0.01, "%.3f s" % man.lived)
-	if h5.ai_director is Object and not (h5.ai_director as Object is RefCounted):
+	if is_instance_valid(h5.ai_director):      # (an AiDirector: never counted by reference)
 		(h5.ai_director as Object).free()
 	h5.queue_free()
 	await process_frame

@@ -62,6 +62,7 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
+const STAIR_M := 0.56          # two steps: with a floor so near under him he goes down a stair, he does not fall
 const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
@@ -244,7 +245,20 @@ var work_at := Vector3.INF    # what his hands work on, in the world (the iron o
 var led: LedWalk = null        # he goes somewhere by himself (lead_to)
 var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
-var _air_grace_t := 0.0       # A8: suppresses false falling T-pose over tiny bench/stair micro-hops when vy ~ 0
+## In the air (the jump's and the fall's pose, arms out) is who jumped, or has come down further than a step's edge. The engine alone
+## calls it no floor too where a body is jammed on a bench's rim or against a man; its fall is asked for every tick there and never
+## comes, so his speed says nothing: only the way he has really gone does.
+const FALLS_M := 0.12          # m he has come down since a floor bore him
+const RESTS_S := 0.2           # held at one height so long, something bears him (at the top of a jump it is 0.13 s)
+const RESTS_M := 0.015
+const SET_DOWN_M := 0.27       # more in a tick than any fall or step: somebody put him there
+static var air_by := &""       # planted faults: &"floor" whatever the engine calls no floor is a fall; &"speed" by his speed, as on 26 December
+var aloft := false             # what _animate made of it last
+var _off_t := 0.0
+var _left_y := INF             # the highest he was since a floor bore him
+var _rest_y := INF
+var _rest_t := 0.0
+var _was_y := INF
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -437,7 +451,7 @@ func execute(cmd: GameCommand) -> void:
 			input_style = StringName(a.get("style", input_style))
 			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
-			if yielded and is_player():
+			if bool(a.get("rise", false)):
 				rise()
 			else:
 				yield_to(int(a.get("to", 0)))
@@ -1605,9 +1619,9 @@ func _low_bank(at: Vector3, dir: Vector3, least: float) -> bool:
 
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
 ## or the tread just below it), not only under the rim (a wall's proud brace or a balustrade rail).
-func _floor_under_centre() -> bool:
+func _floor_under_centre(down := (MAX_STEP + 1.5) * S) -> bool:
 	var from := global_position + Vector3(0, S, 0)
-	var to := global_position - Vector3(0, (MAX_STEP + 1.5) * S, 0)
+	var to := global_position - Vector3(0, down, 0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 	return not hit.is_empty() and (hit.normal as Vector3).y > 0.7
 
@@ -1703,19 +1717,38 @@ func _on_anim_beat(kind: StringName, extra: Dictionary) -> void:
 
 # ---------- animation ----------
 
+func _in_the_air(stands: bool, dt: float) -> bool:
+	var y := global_position.y
+	var put := absf(y - _was_y) > SET_DOWN_M
+	_was_y = y
+	_off_t = 0.0 if stands else _off_t + dt
+	if air_by == &"floor":
+		return not stands
+	if air_by == &"speed":
+		return not stands and (velocity.y > 1.2 or velocity.y < -1.8 or (_off_t > 0.24 and absf(velocity.y) > 0.35))
+	if stands or put or absf(y - _rest_y) > RESTS_M:
+		_rest_y = y
+		_rest_t = 0.0
+	else:
+		_rest_t += dt
+	if stands or put or _rest_t >= RESTS_S:
+		_left_y = y
+		return false
+	_left_y = maxf(_left_y, y)
+	if aloft or _jumped_this_air or leaping():
+		return true
+	return _left_y - y > FALLS_M and not _floor_under_centre(STAIR_M)      # (over the edge of a stair the next steps are under him)
+
+
 func _animate(dt: float) -> void:
 	if fsm.hitstop > 0.0:
 		return
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	anim.speed = hv.length() if is_on_floor() else 0.0
+	var borne := carrier != null or held_still or climbing() or is_swimming or sitting != &""
+	aloft = _in_the_air(borne or is_on_floor(), dt)
+	anim.speed = hv.length() if is_on_floor() or not (aloft or borne) else 0.0      # (over a step's edge his legs go on)
 	anim.local_vel = global_transform.basis.inverse() * hv
-	var grounded_now := is_on_floor() or carrier != null or held_still or climbing() or is_swimming
-	if grounded_now:
-		_air_grace_t = 0.0
-	else:
-		_air_grace_t += dt
-	var truly_air := (not grounded_now) and (velocity.y > 1.2 or velocity.y < -1.8 or (_air_grace_t > 0.24 and absf(velocity.y) > 0.35))
-	anim.on_floor = not truly_air
+	anim.on_floor = not aloft
 	_line_fade = maxf(0.0, _line_fade - dt / LINE_FADE_S)
 	anim.line_w = on_line.held() if on_line != null else smoothstep(0.0, 1.0, _line_fade)
 	if on_line != null:
@@ -1758,7 +1791,7 @@ func _animate(dt: float) -> void:
 		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
-	if on_seat():
+	if on_seat() and not is_down():           # (who dies on it falls from there: held to the seat a while longer, his hips leapt as it let go)
 		bench.lay(pose, rig)
 	_ill_pose(pose, dt)
 	_pose(pose)
@@ -3152,12 +3185,11 @@ func yield_to(to: int) -> void:
 		noise.emit(&"yield", global_position)
 
 
-## Up from his knees by his own will: nobody else may be there to tell him to.
+## Takes the surrender back: on his feet again, and whoever fought him may go on.
 func rise() -> void:
-	if not yielded or is_down():
-		return
-	yielded = false
-	fsm.revive()
+	if yielded and not dead:
+		yielded = false
+		fsm.revive()
 
 
 ## Spares a downed or yielded actor: a Spared deed; a yielded one gets back up.
@@ -3220,6 +3252,7 @@ func _topple(push: Vector3) -> void:
 	if is_swimming and swims_lying:
 		anim.swim_limp = 1.0                    # in the water nobody topples: he goes limp and sinks
 	else:
+		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	if dead or is_player():

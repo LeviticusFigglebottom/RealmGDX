@@ -400,7 +400,8 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 			if String(r["going"]) != "him" or int(f.get("way_i", 0)) >= (f.get("way", PackedVector2Array()) as PackedVector2Array).size():
 				_send(r, "him", Vector2(hero.global_position.x, hero.global_position.z), ValleyWatchPursuit.STRIDE_MPS)
 		else:
-			hero.rise()                          # taken: he is told to get up, and answers standing
+			if not hero.is_down():
+				hero.rise()                      # taken: he is told to get up, and answers standing
 			f["way"] = PackedVector2Array()
 			f["yaw"] = PathWalk.turn(float(f["yaw"]), atan2(hero.global_position.x - a.pos.x, hero.global_position.z - a.pos.z), 1.0 / 60.0)
 		return

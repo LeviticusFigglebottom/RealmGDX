@@ -190,31 +190,21 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	var b := _book()
 	if npc == 0 or b.is_empty() or bool(resp.get("closed", false)):
 		return resp
-	var pre_lines := (resp.get("lines", []) as Array).size()
+	var before := (resp.get("lines", []) as Array).size()
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
-	var post_lines: Array = resp.get("lines", [])
-	var matter_spoke := opening and post_lines.size() > pre_lines and post_lines.slice(pre_lines).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
-	if matter_spoke:
-		# QA AUDIT_11 row 1: when a village matter speaks on arrival, do not glue casual quirk greetings,
-		# town prices, or gossip onto the same breath.
-		var kept: Array = []
-		for i in post_lines.size():
-			var ln: Dictionary = post_lines[i]
-			if i < pre_lines and String(ln.get("kind", "")) in ["greet", "quirk", "smalltalk"]:
-				continue
-			kept.append(ln)
-		var ag_m := crowd().agent(talking_key) if crowd() != null else null
-		var sess_m: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
-		if ag_m != null and sess_m is Object:
-			TownMemory.note(sess_m as Object, player_slot, _here_sid(), ag_m.name, "met")
-		var ll_m := ValleyLawLife.of(host) if host is LivingValley else null
-		var saw_m := ll_m.towns_of(host).what_saw(talking_key) if ll_m != null else ""
-		if saw_m != "":
-			kept.append({"who": npc, "text": saw_m, "kind": "witness", "place": _cur, "feel": "stern"})
-		resp["lines"] = kept
+	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
+		b["said"]["grave:" + talking_key] = true
+		_note_met()
 		return resp
+	if opening:
+		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
+		if not alone.is_empty():
+			resp["lines"] = alone["lines"]
+			resp["grave"] = true                       # (nothing after this adds a word either: ResidentTalk._show)
+			_note_met()
+			return resp
 	var want := 1 if opening else (RUMOUR_LINES if _last_choice == "topic:rumours" else 0)
 	var pool: Array = b["lines"]
 	if want == 0 or pool.is_empty():
@@ -263,6 +253,27 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+## What a matter has laid on somebody is said alone (QA AUDIT_11 row 1: a confession, and in the same breath the grain price and a new bell):
+## no greeting before it, no news, trouble or gossip after it, and none for the rest of that day, when he is only greeted. `lines` with those the
+## matter added from `before` on; `said` the day's book of the place. {} where no matter has spoken with him today: {lines}.
+static func grave_only(lines: Array, before: int, said: Dictionary, key: String) -> Dictionary:
+	var own := lines.slice(before).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed")
+	if not own.is_empty():
+		said["grave:" + key] = true
+		return {"lines": own}
+	if said.has("grave:" + key):
+		return {"lines": lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet").slice(0, 1)}
+	return {}
+
+
+## Whoever laid a matter on him has met him, though no greeting was said: tomorrow he is no stranger to them (`_greeting` notes the others).
+func _note_met() -> void:
+	var a := crowd().agent(talking_key) if crowd() != null else null
+	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
+	if a != null and sess is Object:
+		TownMemory.note(sess as Object, player_slot, _here_sid(), a.name, "met")
 
 
 ## What this one says of their own accord (SettlementVoice): their house, calling and age, the town's matter, a place to go to.

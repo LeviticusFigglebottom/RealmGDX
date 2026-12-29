@@ -188,8 +188,12 @@ func _hear_rumour() -> void:
 			if String(l.get("boss_site", "")) != "":
 				heard = String(l.boss_site)
 				said = String(l.text)
-		if not _talk_button(talk, "farewell"):
+		var bye := _talk_button(talk, "farewell")
+		await _frames(30)
+		if talk.is_open():                      # whoever has another word after the farewell keeps the key to himself: a player reads it and closes
+			print("     still in talk after the farewell (button %s): %s" % [str(bye), str(talk.last_response.get("lines", [])).left(300)])
 			talk.close()
+		await _frames(2)
 		await _frames(3)
 		if heard != "":
 			break

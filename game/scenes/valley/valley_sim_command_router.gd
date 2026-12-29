@@ -685,7 +685,7 @@ func _handle_valley_warband(cmd: GameCommand) -> Dictionary:
 		return {"ok": false, "error": "warband not initialized"}
 	var band := band_v as WarBand
 	var mapped: StringName = VALLEY_WARBAND_OPS[cmd.op]
-	var res: Dictionary = band.submit(cmd.slot, mapped, cmd.args, cmd.actor_id)
+	var res: Dictionary = band.submit(cmd.slot, mapped, cmd.args, cmd.actor_id, cmd.client_seq)
 	_reconcile_slot_purse(cmd.slot)
 	return res
 

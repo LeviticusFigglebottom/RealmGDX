@@ -556,7 +556,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 				var under: int
 				var vf_fast: VoxelTerrainField = terrain._step_clear_vf if terrain != null else null
 				if vf_fast == null and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0 and world.landscape != null and world.landscape.voxel_field != null and (world.ice == null or world.ice._top.is_empty()) and (world.earth == null or world.earth.ledger.clear_at(p.x, p.z)):
-					if (p.x < -80.5 or p.x > -51.5 or p.z < -29.5 or p.z > -22.5) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
+					if (p.x < HorseTerrain.BRIDGE_X0 or p.x > HorseTerrain.BRIDGE_X1 or p.z < HorseTerrain.BRIDGE_Z0 or p.z > HorseTerrain.BRIDGE_Z1) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
 						vf_fast = world.landscape.voxel_field
 				if vf_fast != null and (world.overworld == null or not world.overworld._has_ice):
 					if ValleyGround._mat_lut.is_empty():
@@ -1341,6 +1341,10 @@ func interact_target(slot: int) -> Dictionary:
 	return t
 
 
+var _meant := ""                       # the last choice between them, so that the prompt does not flicker
+static var planted_nearest := false    # tests: the nearer of the two, wherever he looks
+
+
 func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or terrain == null or a.is_down():
@@ -1360,14 +1364,57 @@ func _own_interact_target(slot: int) -> Dictionary:
 			best_d = INF
 	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
-		if dc <= STABLE_REACH_M and dc < best_d:
+		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
 		if master_awake():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone
+## the key opened the stable's card for whoever stood at her left side, where one gets on, looking at her.
+func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) -> bool:
+	if not best.has("horse") or planted_nearest:
+		return rail_d < best_d
+	var hb := body(_slot(), String(best["horse"]))
+	var p := a.global_position
+	var look := Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	var her := hb.global_position                         # of her body, chest to rump, what is most before his eyes
+	for k in range(-2, 3):
+		var q := hb.global_position + hb.forward() * HorseBody.BODY_HALF * k * 0.5
+		if _off_look(q - p, look) < _off_look(her - p, look):
+			her = q
+	# Looking straight at her trunk he means her, though he stands on the very spot the rail is used from.
+	var at_her := _at_horse(a, hb)
+	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0, "bias_deg": 20.0 if at_her else 0.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
+	if c.is_empty():
+		return rail_d < best_d
+	_meant = String(c["id"])
+	return _meant == "rail"
+
+
+## Whether he looks straight at the horse's trunk.
+static func _at_horse(a: RigActor, hb: HorseBody) -> bool:
+	for k in range(-1, 2):
+		if _look_off(a, hb.global_position + hb.forward() * 0.5 * k) < 12.0:
+			return true
+	return false
+
+
+static func _look_off(a: RigActor, at: Vector3) -> float:
+	return rad_to_deg(absf(Vector2(sin(a.face_yaw), cos(a.face_yaw)).angle_to(Vector2(at.x - a.global_position.x, at.z - a.global_position.z))))
+
+
+## Whether he looks past the stable's mistress at his horse: then he does not mean her, however near she stands.
+func _past_her(a: RigActor, best: Dictionary) -> bool:
+	return best.has("horse") and not planted_nearest and _at_horse(a, body(_slot(), String(best["horse"]))) and _look_off(a, master_pos) > 25.0
+
+
+static func _off_look(to: Vector3, look: Vector3) -> float:
+	return Vector2(to.x, to.z).normalized().distance_to(Vector2(look.x, look.z)) * 60.0 + Vector2(to.x, to.z).length() * InteractPick.DEG_PER_M
 
 
 ## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).
