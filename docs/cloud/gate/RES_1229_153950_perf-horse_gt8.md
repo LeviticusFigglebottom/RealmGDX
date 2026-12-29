@@ -1,4 +1,4 @@
-# Result 1229_153950_perf-horse_gt8 (final, 29 December 16:51 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (final, 29 December 16:52 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
@@ -18,7 +18,7 @@ As soon as he stands, 4 grow at once and 76 to 97 kinds are begun in 12 s. So on
 Measured: `_short` and `_all_held` are true in no frame of the watch, so it is not the "ground first" branch of `most`. Not measured, only read in the code: the cap binds only kinds farther than load_m + HOLD_MORE_M, so the 3 at once may be nearer ones that his circle brought in and need not be a fault of the game; and `_want_ahead` runs only with `_ground_whole` and returns early while a nearer kind is unfinished, which may be why so few are asked for.
 Proposal: count only the kinds beyond that distance, and demand first that at least 3 of them wait while he rides.
 
-**test_valley_mounts, three runs with others beside: two different rows, each red once.** PERF, a ridden horse tick: 108.4 us at first (red), 54.0 us in the second run (green); fed5ee5cde 46.1 and 52.1 us. So the first figure was the box's load, and horse_body.gd going back costs nothing that shows here. SOUND, "she breathes with the gallop, once a stride": red in the second run, 7 breaths in 7.8 strides where the row wants at least 8 breaths (green in the first run and twice on fed5ee5cde; GT3 saw the same 7 on dfeb680b1 on 25 December). All four runs have the same 7.8 strides and 31 slowed ticks, only the breaths go 8, 7, 8, 8: 7.8 strides against a floor of 8 breaths leaves the row no room.
+**test_valley_mounts, two runs here and two on fed5ee5cde, all with others beside: here two different rows, each red once.** PERF, a ridden horse tick: 108.4 us at first (red), 54.0 us in the second run (green); fed5ee5cde 46.1 and 52.1 us. So the first figure was the box's load, and horse_body.gd going back costs nothing that shows here. SOUND, "she breathes with the gallop, once a stride": red in the second run, 7 breaths in 7.8 strides where the row wants at least 8 breaths (green in the first run and twice on fed5ee5cde; GT3 saw the same 7 on dfeb680b1 on 25 December). All four runs have the same 7.8 strides and 31 slowed ticks, only the breaths go 8, 7, 8, 8: 7.8 strides against a floor of 8 breaths leaves the row no room.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
