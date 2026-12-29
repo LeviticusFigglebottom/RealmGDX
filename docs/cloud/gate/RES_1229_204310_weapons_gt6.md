@@ -1,6 +1,6 @@
-# Result 1229_204310_weapons_gt6 (part, 3 to come, by GT6)
+# Result 1229_204310_weapons_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-weapons-r29 @ a95d2953; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **3 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_every_foe_hurts, test_ws8b_ranged_spells, test_db_archer, test_weapon_fit, test_saddle_fight, 20:46 UTC. **What is not named here is free.**
 
@@ -8,4 +8,5 @@ taken by GT6: suites test_every_foe_hurts, test_ws8b_ranged_spells, test_db_arch
 |---|---|---|---|---|---|
 | test_every_foe_hurts [--fixed-fps 60] | a95d2953 | pass | 169 | 4.6 | 0 |
 | test_ws8b_ranged_spells | a95d2953 | pass | 62 | 3.8 | 0 |
+| test_saddle_fight [--fixed-fps 60] | a95d2953 | pass | 56 | 3.4 | 0 |
 
