@@ -32,6 +32,12 @@ func _initialize() -> void:
 		var was := audit(f)
 		var now := audit(f, true)
 		_ok(not was.is_empty() and now.is_empty(), "RoomFit cures \"%s\": %s, %s" % [f, str(now), str(_told)])
+	var shut := audit("stair")
+	_ok(shut.has("way") and audit("stair", true).is_empty() and not (_told["moved"] as Array).is_empty(), "a crate that shuts off a stair is told, and cured: %s, %s" % [str(shut), str(_told)])
+	var ware := audit("ware", true)
+	_ok(ware.is_empty() and (_told["lost"] as Array).is_empty() and not (_told["moved"] as Array).is_empty(), "a ledger goes with its table: %s, %s" % [str(ware), str(_told)])
+	audit("hang", true)
+	_ok(not (_told["lost"] as Array).is_empty(), "PLANTED: what nobody noted hangs in the air when its table goes, and is told")
 	var before := grown("", false)
 	_ok(before == grown("", true) and (_told["moved"] as Array).is_empty() and (_told["left"] as Array).is_empty(), "a good room is not touched, to the voxel")
 	_ok(grown("door", true) == grown("door", true), "the same room twice over")
@@ -90,6 +96,16 @@ func _room(f: String, fit: bool) -> Array:
 	match f:
 		"way": piece.call(&"wardrobe", Vector3i(8, FY, 44), Vector3i(56, 30, 8))
 		"door": piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
+		"stair":
+			host.box(Vector3i(8, FY, 74), Vector3i(40, FY + 30, 76), &"dplank")
+			piece.call(&"crate", Vector3i(32, FY, 77), Vector3i(8, 12, 26))
+			led.foot(Vector3i(14, FY, 90))
+		"ware":
+			piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
+			host.box(Vector3i(50, FY + 12, 86), Vector3i(56, FY + 13, 90), &"dplank")
+		"hang":
+			host.box(Vector3i(50, FY + 12, 86), Vector3i(56, FY + 13, 90), &"dplank")
+			piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
 		"head": host.box(Vector3i(8, FY + 30, 70), Vector3i(104, FY + 34, 74), &"dplank")
 		"lintel": host.box(Vector3i(8, FY + 32, 70), Vector3i(104, FY + 36, 74), &"dplank")
 		"low": host.box(Vector3i(8, FY + 33, 60), Vector3i(104, FY + 36, 76), &"dplank")
@@ -108,6 +124,7 @@ func _room(f: String, fit: bool) -> Array:
 	if fit:
 		_told = RoomFit.settle(vol, RoomAudit.solid_of(pal), led, Vector3i(56, FY, 107), Vector2i(0, 1), uses, false)
 	var a := RoomAudit.new(vol, RoomAudit.solid_of(pal))
+	uses.append_array(led.feet)
 	if not a.stand_in(Vector3i(56, FY, 107), Vector2i(0, 1)):
 		return [{"none": ["no floor"]}, vol.get_data()]
 	var bad := a.report(uses, false)
