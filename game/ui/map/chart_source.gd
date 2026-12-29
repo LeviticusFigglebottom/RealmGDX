@@ -48,6 +48,7 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 		out["pins"] = [{"id": pin["id"], "at": Vector2(pin["pos"].x, pin["pos"].z), "label": String(pin["title"]), "kind": "waypoint"}]
 	if w.region != null:
 		out["lands"] = lands(w, mk, slot)
+		out["to_come"] = PlaceBook.spots(lv)
 		if not (out["hero"] as Dictionary).is_empty():
 			var stands: Vector2 = out["hero"]["at"]
 			if maxf(absf(stands.x), absf(stands.y)) > LANDS_FROM_M:

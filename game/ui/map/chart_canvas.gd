@@ -54,6 +54,7 @@ var selected_id := 0
 var text_scale := 1.0
 var name_font: Font = null
 var small_font: Font = null
+var to_come := PackedVector2Array()    # where every wild place lies, known to him or not: a town's name keeps clear of them all, so it stays where it was as he learns
 var lands: Array[Dictionary] = []      # {at, name, road}: the names of the country he has seen something of
 var _land_rows: Array[Dictionary] = []
 var words := {}                        # {scale: "{n} paces"}
@@ -378,8 +379,17 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in want:
 		if w["what"] == "goal" and (w["at"] as Vector2).distance_to(to_canvas(goal["at"])) > 1.0:
 			_step_aside(w, want, taken, sheet)
-	want.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
+	want.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]) if int(a["rank"]) != int(b["rank"]) else int(a["id"]) < int(b["id"]))      # (the sort alone keeps no order among equals)
+	var home := _homes(k, page)
+	var kept: Array[Rect2] = []                       # where the towns' names stand, and the lines to them
+	var kept_lines: Array[PackedVector2Array] = []
+	for id: int in home:
+		if not (home[id] as Array).is_empty():
+			kept.append(Rect2(home[id][0][0] as Vector2, home[id][0][2] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0))
+			kept_lines.append(home[id][0][3])
 	for w: Dictionary in want:
+		if WILD.has(w["what"]) and (int(w["id"]) != selected_id or selected_id == 0):
+			_off_the_name(w, kept, kept_lines, out, page)
 		if WILD.has(w["what"]) and _joined(w, out):
 			continue
 		var h := float(w["h"])
@@ -403,7 +413,7 @@ func _lay_out() -> Array[Dictionary]:
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
-	named.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _first(a) < _first(b))
+	named.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _first(a) < _first(b) if _first(a) != _first(b) else int(a["id"]) < int(b["id"]))
 	for w: Dictionary in named:
 		if String(w["text"]) == "" or name_font == null:
 			continue
@@ -412,9 +422,7 @@ func _lay_out() -> Array[Dictionary]:
 		var ts := name_font.get_string_size(String(w["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fpx)
 		var m: Rect2 = w["pile"]
 		var c := m.get_center()
-		var spots: Array[Vector2] = [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
-				Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
-				Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
+		var spots := _round(m, ts)
 		var must: bool = w["what"] in ["town", "goal", "dungeon"] or (int(w["id"]) == selected_id and selected_id != 0)      # its name stands whatever the crowd
 		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else [16.0, 34.0]):              # no room beside it: a little farther off
 			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, -0.5), Vector2(-1, -0.5), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(0.5, -1), Vector2(-0.5, -1)]:
@@ -426,13 +434,41 @@ func _lay_out() -> Array[Dictionary]:
 					spots.append(c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if w["what"] == "off":
 			spots.push_front(Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0))       # above: the road comes to it from below
+		var tries: Array[Array] = []                      # [corner, size, lines, beside its sign for certain]
+		if w["what"] == "town" and home.has(int(w["id"])):
+			for q: Array in home[int(w["id"])]:
+				tries.append([q[0], ts, [], q[1]])
+		if w["what"] == "goal" and String(w["text"]).contains(" "):      # close by in two lines rather than far off in one
+			var two := in_two(String(w["text"]))
+			var t2 := Vector2(maxf(name_font.get_string_size(two[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x, name_font.get_string_size(two[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x), ts.y * 2.0)
+			for o: Vector2 in spots.slice(0, 8):
+				tries.append([o, ts, [], false])
+			for o: Vector2 in _round(m, t2):
+				tries.append([o, t2, two, false])
+			for q: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				tries.append([c + q * (m.size * 0.5 + t2 * 0.5 + Vector2.ONE * 12.0) - t2 * 0.5, t2, two, false])
+		var close_by := tries.size()
+		if close_by > 0 and w["what"] == "goal":
+			for t: Array in tries.slice(0, close_by):
+				if not (t[2] as Array if t[2] is Array else Array(t[2])).is_empty():      # then two lines a little farther off, before one line far away
+					for far: float in [26.0, 48.0, 76.0, 110.0]:
+						for n in 16:
+							var way := Vector2.DOWN.rotated(n * TAU / 16.0)
+							tries.append([c + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + (t[1] as Vector2) * 0.5 + Vector2.ONE * far) - (t[1] as Vector2) * 0.5, t[1], t[2], false])
+					break
+		for o: Vector2 in spots:
+			tries.append([o, ts, [], false])
+		if w["what"] == "goal" and view().size.y > WILD_NAMES_M and not _free_near(tries.slice(0, close_by), taken, page):
+			_make_room(tries.slice(0, close_by), out, taken, page)
+		if w["what"] == "town" and view().size.y > FAMILIES_FROM_M and not _free_near(tries, taken, page):
+			_make_room(tries, out, taken, page)           # no town without its name
 		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
 		var second_hits := 1 << 20
-		for o: Vector2 in spots:
-			var r := Rect2(o, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+		for t: Array in tries:
+			var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
 			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
 				continue
-			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r})
+			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r, "beside": t[3]})
 			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
 			for o2: Dictionary in out:
 				if o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead):
@@ -443,6 +479,8 @@ func _lay_out() -> Array[Dictionary]:
 					second_hits = hits
 				continue
 			w["label"] = r
+			w["lines"] = t[2]
+			w["beside"] = t[3]
 			break
 		if not (w["label"] as Rect2).has_area():
 			w["label"] = second
@@ -452,7 +490,110 @@ func _lay_out() -> Array[Dictionary]:
 			leads.append(lead_of(w))
 	_lay_lands(taken, page)
 	# A place not yet seen has no name to lose: its sign gives way to a line that had no other way out.
-	return out.filter(func(w: Dictionary) -> bool: return w["what"] != "hint" or not leads.any(func(l: PackedVector2Array) -> bool: return struck((w["mark"] as Rect2).grow(-2.0), l)))
+	return out.filter(func(w: Dictionary) -> bool: return not w.has("gave") and (w["what"] != "hint" or not leads.any(func(l: PackedVector2Array) -> bool: return struck((w["mark"] as Rect2).grow(-2.0), l))))
+
+
+## Far off, a wild place's sign that would lie on a town's name stands at the name's edge, never farther than its own breadth
+## from its spot: the name he has learned to find stays. Nearer, every sign stands on its spot.
+static func _off_the_name(w: Dictionary, kept: Array[Rect2], lines: Array[PackedVector2Array], out: Array[Dictionary], page: Rect2) -> void:
+	var at: Vector2 = w["at"]
+	var half := float(w["h"]) * 0.55
+	var clear := func(q: Vector2) -> bool:
+		var b := Rect2(q - Vector2.ONE * half, Vector2.ONE * half * 2.0)
+		return not kept.any(func(r: Rect2) -> bool: return r.intersects(b)) and not lines.any(func(l: PackedVector2Array) -> bool: return struck(b.grow(-2.0), l))
+	if clear.call(at):
+		return
+	for far: float in [0.35, 0.7, 1.0, 1.35, 1.7, 2.0]:
+		for n in 16:
+			var q := at + Vector2.UP.rotated(n * TAU / 16.0) * half * far
+			var b := Rect2(q - Vector2.ONE * half, Vector2.ONE * half * 2.0)
+			if page.encloses(b) and clear.call(q) and not out.any(func(o: Dictionary) -> bool: return not WILD.has(o["what"]) and (o["mark"] as Rect2).intersects(b)):      # (on another wild place's sign: they are one, as ever)
+				w["at"] = q
+				return
+
+
+static func _free_near(tries: Array[Array], taken: Array[Rect2], page: Rect2) -> bool:
+	return tries.any(func(t: Array) -> bool:
+		var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
+		return page.encloses(r) and not taken.any(func(q: Rect2) -> bool: return q.intersects(r)))
+
+
+## Far off, where signs crowd the banner of his quest, one or two of places he has not been to make room for its name; nearer
+## they are there.
+static func _make_room(tries: Array[Array], out: Array[Dictionary], taken: Array[Rect2], page: Rect2) -> void:
+	var best: Array = []
+	var soft := out.filter(func(o: Dictionary) -> bool: return o["what"] in ["hint", "heard", "seen"] and int(o["rank"]) > 0)
+	for t: Array in tries:
+		var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
+		if not page.encloses(r):
+			continue
+		var on: Array = soft.filter(func(o: Dictionary) -> bool: return (o["mark"] as Rect2).intersects(r))
+		if on.size() <= 2 and taken.filter(func(q: Rect2) -> bool: return q.intersects(r)).size() == on.size() and (best.is_empty() or on.size() < best.size()):
+			best = on
+	for o: Dictionary in best:
+		o["gave"] = true
+		taken.erase(o["mark"])
+
+
+## The places for a name of size `ts` close about the sign `m`, the best first.
+static func _round(m: Rect2, ts: Vector2) -> Array[Vector2]:
+	var c := m.get_center()
+	return [Vector2(c.x - ts.x * 0.5, m.end.y + 1.0), Vector2(m.end.x + 4.0, c.y - ts.y * 0.5), Vector2(m.position.x - 4.0 - ts.x, c.y - ts.y * 0.5),
+		Vector2(c.x - ts.x * 0.5, m.position.y - ts.y - 1.0), Vector2(m.end.x + 2.0, m.end.y - 2.0), Vector2(m.position.x - ts.x - 2.0, m.end.y - 2.0),
+		Vector2(m.end.x + 2.0, m.position.y - ts.y), Vector2(m.position.x - ts.x - 2.0, m.position.y - ts.y)]
+
+
+## A long name in two lines as even as its words allow.
+static func in_two(text: String) -> PackedStringArray:
+	var best := text.find(" ")
+	for i in text.length():
+		if text[i] == " " and absi(i * 2 - text.length()) < absi(best * 2 - text.length()):
+			best = i
+	return PackedStringArray([text.left(best), text.substr(best + 1)]) if best > 0 else PackedStringArray([text, ""])
+
+
+## Far off, the places for each town's name in the order they are to be tried: {id: [[corner, beside its sign, size, its line], ...]}. The
+## order comes from what does not change as he goes about (the towns, every wild place there is, his arrow and the banner as
+## if they stood at each town): first where the fewest places will ever lie. A name he has learned to find stays there until
+## something he has found does lie on it, and never goes back and forth.
+func _homes(k: float, page: Rect2) -> Dictionary:
+	var out := {}
+	if name_font == null or view().size.y < FAMILIES_FROM_M:
+		return out
+	var solid: Array[Rect2] = [_rose_rect(), _scale_rect()]
+	var coming: Array[Rect2] = []
+	for p: Vector2 in to_come:
+		coming.append(Rect2(to_canvas(p) - Vector2.ONE * 6.6 * k, Vector2.ONE * 13.2 * k))
+	var towns: Array[Dictionary] = places.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "town" and sheet_rect().has_point(p["at"]) and page.has_point(to_canvas(p["at"])))
+	towns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	var signs := {}
+	for p: Dictionary in towns:
+		signs[int(p["id"])] = Rect2(to_canvas(p["at"]) - Vector2(14.9, 30.3) * k, Vector2(29.8, 38.6) * k)
+		solid.append(signs[int(p["id"])])
+	for p: Dictionary in towns:
+		var m: Rect2 = signs[int(p["id"])]
+		var ts := name_font.get_string_size(String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, _px(19.0, 13.0))
+		var tries: Array[Array] = []                      # [cost, number, corner, beside]
+		var spots := _round(m, ts)
+		for i in spots.size():
+			tries.append([0.0, i, spots[i], i in [0, 1, 2, 4, 5]])
+		for ring: Array in [[16.0, 1.5], [34.0, 2.5], [56.0, 3.5]]:
+			for n in 16:
+				var way := Vector2.DOWN.rotated(n * TAU / 16.0)
+				tries.append([ring[1], tries.size(), m.get_center() + way / maxf(absf(way.x), absf(way.y)) * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * float(ring[0])) - ts * 0.5, false])
+		var good: Array[Array] = []
+		for t: Array in tries:
+			var r := Rect2(t[2] as Vector2, ts).grow_individual(5.0, 0.0, 5.0, 0.0)
+			if page.encloses(r) and not solid.any(func(q: Rect2) -> bool: return q.intersects(r)):
+				var lead := lead_of({"mark": m, "label": r, "beside": t[3]})      # what will lie on its line moves it as well
+				t[0] = float(t[0]) + coming.filter(func(q: Rect2) -> bool: return q.intersects(r) or struck(q.grow(-2.0), lead)).size()
+				t.append(lead)
+				good.append(t)
+		good.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+		out[int(p["id"])] = good.map(func(t: Array) -> Array: return [t[2], t[3], ts, t[4]])
+		if not good.is_empty():
+			solid.append(Rect2(good[0][2] as Vector2, ts).grow_individual(5.0, 0.0, 5.0, 0.0))
+	return out
 
 
 ## The names of the land lie where nothing else does, and give way to everything.
@@ -542,7 +683,7 @@ static func _pile(w: Dictionary, out: Array[Dictionary]) -> Rect2:
 static func lead_of(w: Dictionary) -> PackedVector2Array:
 	var l: Rect2 = w["label"]
 	var m: Rect2 = w.get("pile", w["mark"])
-	if not l.has_area() or l.grow(11.0).intersects(m):
+	if not l.has_area() or bool(w.get("beside", false)) or l.grow(11.0).intersects(m):
 		return PackedVector2Array()
 	var to := m.get_center().clamp(l.position + Vector2(4.0, 2.0), l.end - Vector2(4.0, 2.0))
 	var way := m.get_center().direction_to(to)
@@ -827,8 +968,12 @@ func _draw_pen() -> void:
 			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
 				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
 				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
-			_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx)), String(w["text"]), fpx,
-				RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
+			var lines := PackedStringArray(w.get("lines", []) as Array if w.get("lines", []) is Array else w["lines"])
+			if lines.is_empty():
+				lines = [String(w["text"])]
+			for i in lines.size():
+				_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx) + l.size.y / lines.size() * i), lines[i], fpx,
+					RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
 	if has_focus():                          # in his hand, or one press away from it
 		_pen.draw_rect(neat.grow(5.0), Color(RUBRIC, 0.9 if held else 0.55), false, 3.0)
 	if held:
