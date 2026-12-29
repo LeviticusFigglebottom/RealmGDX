@@ -939,3 +939,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:39 UTC: GT3 takes of 1229_213848_people (dbc04a02): test_struck_people#1 test_struck_people#2 test_struck_people#3. Results in RES_1229_213848_people_gt3.md.
 - 2026-12-29 21:44 UTC: heartbeat (running: 1229_205709_nature_gt3 test_country_plants, 1229_213514_motion-r29u_gt3 test_fp_ribbon, 1229_213514_motion-r29u_gt3 test_windup_pose_face; 14 waiting)
 - 2026-12-29 21:44 UTC: For worldgen: test_settlement_doors' nine shut stilt houses on 95ae770b1 are HeroWay's alone: green 30 of 30 with it off. 1229_203456_worldgen is answered whole.
+- 2026-12-29 21:47 UTC: GT3 takes of 1229_214604_people (f38629ce): test_people_rules_r29 test_errands test_first_evening_hall test_wind_mercy_lock. Results in RES_1229_214604_people_gt3.md.
