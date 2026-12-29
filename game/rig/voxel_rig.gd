@@ -1376,6 +1376,55 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 	set_pose(pose, dist_m > FAR_M)
 
 
+## Each foot from where the stance has it back round the body's own upright by `by` (radians: right, left) and up by `lift` (metres): it
+## stands where it stood while he turns over it (RigAnimator._turn_round). The knee points half way between him and his foot.
+func _feet_stay(by: Vector3, lift: Vector3) -> void:
+	var hips := (bones[&"hips"] as Node3D).transform
+	for i in 2:
+		var a: float = by[i]
+		if absf(a) < 0.001 and lift[i] <= 0.0:
+			continue
+		var sd := "_r" if i == 0 else "_l"
+		var up := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft := bones[StringName("foot" + sd)] as Node3D
+		var g_up := hips * up.transform
+		var g_lo := g_up * lo.transform
+		var g_ft := g_lo * ft.transform
+		var hip := g_up.origin
+		var thigh := g_lo.origin - hip
+		var shin := g_ft.origin - g_lo.origin
+		var l1 := thigh.length()
+		var l2 := shin.length()
+		var n := (g_ft.origin - hip).normalized()
+		var bow := thigh - n * thigh.dot(n)
+		if bow.length_squared() < 1e-6:
+			bow = Vector3.BACK - n * n.z
+		bow = bow.normalized()
+		var most := (l1 + l2) * 0.998
+		var to := Basis(Vector3.UP, a) * g_ft.origin + Vector3(0.0, lift[i], 0.0) - hip
+		var flat := Vector2(to.x, to.z).limit_length(most * 0.94)
+		to = Vector3(flat.x, maxf(to.y, -sqrt(most * most - flat.length_squared())), flat.y)      # (too far for him: up onto the toe)
+		var d := maxf(to.length(), 0.05)
+		var n2 := to / d
+		var bow2 := Basis(Vector3.UP, a * 0.5) * bow
+		bow2 = (bow2 - n2 * bow2.dot(n2)).normalized()
+		var ca := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+		var thigh2 := (n2 * ca + bow2 * sqrt(1.0 - ca * ca)) * l1
+		var side := bow.cross(n).normalized()
+		var side2 := bow2.cross(n2).normalized()
+		var b_up := _leg_frame(side2, thigh2) * _leg_frame(side, thigh).transposed() * g_up.basis
+		var b_lo := _leg_frame(side2, to - thigh2) * _leg_frame(side, shin).transposed() * g_lo.basis
+		up.basis = hips.basis.inverse() * b_up
+		lo.basis = b_up.inverse() * b_lo
+		ft.basis = b_lo.inverse() * (Basis(Vector3.UP, a) * g_ft.basis)
+
+
+static func _leg_frame(side: Vector3, along: Vector3) -> Basis:
+	var y := -along.normalized()
+	return Basis(side, y, side.cross(y))
+
+
 func set_pose(pose: Dictionary, far := false) -> void:
 	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and TickSmooth.smooths(get_parent()):
 		if _fb != null:
@@ -1392,6 +1441,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_pose_script(pose, far)
 	if far:
 		return
+	if pose.has(&"foot_turn"):
+		_feet_stay(pose[&"foot_turn"], pose.get(&"foot_lift", Vector3.ZERO))
 	_hands_due = true
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")

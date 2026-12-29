@@ -388,6 +388,91 @@ func fit(rig: VoxelRig) -> RigAnimator:
 var _last_steps: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
+## Somebody who turns where they stand. Whoever moves the body gives `heading`, the way it faces in the world, before each
+## evaluate(). The feet stay where they stand until the body has gone TURN_FROM past them; then the one furthest behind is
+## lifted and set down ahead of the turn, and then the other. (Without it the whole figure turned like one on a potter's wheel.)
+const TURN_FROM := 0.30           # rad
+const TURN_ON := 0.16             # ... once under way, and to be done with it
+const TURN_STEP_S := 0.32         # one foot's step in a slow turn; quicker in a quick one
+const TURN_MOST := 1.30           # no hip goes further round than this: past it the foot is dragged
+const TURN_LIFT_M := 0.045
+const TURN_SINK_M := 0.022        # the knees give so much, or the straight legs draw both soles off the ground
+static var turns_feet := true     # a planted fault (test_turns_round)
+var heading := NAN
+var _heading_was := NAN
+var _turn_rate := 0.0
+var _foot_yaw: Array[float] = [0.0, 0.0]      # right, left, in the world
+var _turn_foot := -1
+var _turn_u := 0.0
+var _turn_from := 0.0
+var _turn_to := 0.0
+var _turn_w := 0.0
+var _turning := false
+
+
+## Whether his feet step round as he turns: who stands at his ease, seen near by. A fighter's stance shuffles (_base).
+func _steps_round() -> bool:
+	return turns_feet and not is_nan(heading) and plant_on and ready_w < 0.3 and block_w < 0.1 and not (fsm != null and (fsm.is_attack() or fsm.is_down()))
+
+
+func _turn_round(p: Dictionary, dt: float, dead: bool) -> void:
+	p.erase(&"foot_turn")
+	p.erase(&"foot_lift")
+	if is_nan(heading):
+		return
+	if is_nan(_heading_was) or dt <= 0.0 or absf(angle_difference(_heading_was, heading)) > 1.2:      # set down here
+		_foot_yaw = [heading, heading]
+		_heading_was = heading
+	if dt > 0.0:
+		_turn_rate = lerpf(_turn_rate, angle_difference(_heading_was, heading) / dt, 1.0 - exp(-20.0 * dt))
+	_heading_was = heading
+	var free := (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 - yield_w)
+	if dead or free < 0.9 or crouch_w > 0.5 or _mclip != &"" or not _steps_round():
+		_turn_foot = -1
+		_turning = false
+		_turn_w = maxf(0.0, _turn_w - dt * 8.0)
+		for i in 2:
+			_foot_yaw[i] = heading + angle_difference(heading, _foot_yaw[i]) * exp(-12.0 * dt)
+	else:
+		if _turn_foot < 0:
+			var worst := 0 if absf(angle_difference(heading, _foot_yaw[0])) >= absf(angle_difference(heading, _foot_yaw[1])) else 1
+			if absf(angle_difference(heading, _foot_yaw[worst])) > (TURN_ON if _turning else TURN_FROM):
+				_turn_foot = worst
+				_turn_u = 0.0
+				_turn_from = _foot_yaw[worst]
+				_turning = true
+			else:
+				_turning = false
+		if _turn_foot >= 0:
+			var step_s := TURN_STEP_S / (1.0 + 0.32 * absf(_turn_rate))
+			_turn_u = minf(1.0, _turn_u + dt / step_s)
+			if _turn_u < 0.7:                          # (where it comes down is settled before it is down)
+				_turn_to = heading + clampf(_turn_rate * step_s * (1.2 - _turn_u), -0.6, 0.6)
+			_foot_yaw[_turn_foot] = _turn_from + angle_difference(_turn_from, _turn_to) * smoothstep(0.05, 0.92, _turn_u)
+			if _turn_u >= 1.0:
+				_turn_foot = -1
+		for i in 2:
+			var lag := clampf(angle_difference(heading, _foot_yaw[i]), -TURN_MOST, TURN_MOST)
+			if not _turning:                           # what is left of it he shifts out of unseen
+				lag = move_toward(lag, 0.0, 0.05 * dt)
+			_foot_yaw[i] = heading + lag
+		_turn_w = move_toward(_turn_w, 1.0 if _turning else 0.0, dt * 5.0)
+	var r := angle_difference(heading, _foot_yaw[0])
+	var l := angle_difference(heading, _foot_yaw[1])
+	# Each foot where the stance has it, gone back round him by its own lag, and the one that steps lifted (VoxelRig._feet_stay).
+	if absf(r) + absf(l) > 0.001 or _turn_foot >= 0:
+		p[&"foot_turn"] = Vector3(r, l, 0.0)
+		var up := TURN_LIFT_M * sin(PI * _turn_u)
+		p[&"foot_lift"] = Vector3(up if _turn_foot == 0 else 0.0, up if _turn_foot == 1 else 0.0, 0.0)
+	if _turn_w > 0.002:
+		# The head goes first, the chest with the body, and the hips are drawn after them by the legs.
+		_add(p, &"hips_offset", Vector3(0.0, -TURN_SINK_M * _turn_w, 0.0))
+		var behind := rad_to_deg((r + l) * 0.5) * 0.4 * _turn_w
+		_add(p, &"hips", Vector3(0.0, behind, 0.0))
+		_add(p, &"torso", Vector3(0.0, -behind + clampf(rad_to_deg(_turn_rate) * 0.04, -9.0, 9.0) * _turn_w, 0.0))
+		_add(p, &"head", Vector3(0.0, clampf(rad_to_deg(_turn_rate) * 0.09, -22.0, 22.0) * _turn_w, 0.0))
+
+
 func _step_legs(p: Dictionary, dead: bool) -> void:
 	for k: StringName in [&"step_r", &"step_l", &"step_w"]:
 		p.erase(k)                        # (a cross-fade brings the last pose's along)
@@ -528,6 +613,7 @@ func evaluate(dt: float) -> Dictionary:
 	if fsm != null and fsm.state == ActionFSM.State.STAGGER and fsm.clip == &"laid_out":
 		standing = 0.0                     # flat on his back
 	_step_legs(p, dead)
+	_turn_round(p, dt, dead)
 	if fsm != null and fsm.state == ActionFSM.State.DODGE and dodge_steps and not dead:
 		_dodge_legs(p)
 	if (climb >= 0.0 or line_w > 0.0) and _climb_soles[0].x > 0.0 and not dead:
@@ -669,7 +755,7 @@ func _at_ease(p: Dictionary, br: float, dt: float) -> void:
 func _base(dt: float) -> Dictionary:
 	var g := style
 	var k := 1.0 - exp(-10.0 * dt)
-	var turning := absf(yaw_rate) * g.g(&"turn_step", 0.22)
+	var turning := absf(yaw_rate) * g.g(&"turn_step", 0.22) if not _steps_round() else 0.0
 	var eff := speed + (turning if speed < 0.3 else 0.0)
 	gait_w = lerpf(gait_w, clampf(eff / g.g(&"walk_speed", 1.7), 0.0, 1.0), k)
 	var speed_run := clampf((speed - g.g(&"walk_speed", 1.7)) / maxf(g.g(&"run_speed", 4.6) - g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0)
@@ -2826,7 +2912,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"cloak_heavy":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w" or b == &"foot_turn" or b == &"foot_lift" or b == &"cloak_heavy":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

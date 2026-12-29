@@ -505,6 +505,7 @@ func _draw(f: Folk, dt: float, eye: Vector3) -> void:
 	f.anim.speed = spd
 	f.anim.local_vel = Vector3(0.0, 0.0, spd)
 	f.anim.on_floor = true
+	f.anim.heading = f.yaw
 	var pose := f.anim.evaluate(pdt)
 	if f.look != null:
 		pose = NpcAssembler.apply_posture(pose, f.look, false, 7.0)

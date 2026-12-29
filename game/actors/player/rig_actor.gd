@@ -1771,6 +1771,7 @@ func _animate(dt: float) -> void:
 	anim.saddle = saddle
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
+	anim.heading = rotation.y
 	_swim_look(dt)
 	anim.aim_pitch = aim_pitch
 	_aim_along(dt)

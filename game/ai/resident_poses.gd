@@ -70,6 +70,8 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 		# (people lane) The legs are this loop's: VoxelRig must not plant the feet flat under the stance it inherited
 		# from the animator's idle, or the kneeling feet are turned up into the trouser hems (test_cover, canopy_kin).
 		p.erase(&"plant")
+		p.erase(&"step_w")
+		p.erase(&"foot_turn")
 		p.erase(&"feet")
 		p.erase(&"step")
 	if kind in [&"sweep", &"hoe", &"mow"]:
