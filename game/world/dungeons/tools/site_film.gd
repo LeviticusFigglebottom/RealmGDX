@@ -85,6 +85,7 @@ func _run() -> void:
 	_plan = SitePresetProof.plan_for(String(_args.get("id", "last_procession"))).duplicate(true)
 	_plan["site_id"] = sid
 	(_lv.session.site_dungeon_roster.plans_by_site_id as Dictionary)[sid] = _plan
+	ValleySiteDungeons.on_trial = {sid: _plan}
 	(SiteDungeonSave.of(_lv.session).shared as Dictionary).erase(sid)
 	_sd.unmount(SLOT)
 	_sd._drain(SLOT)
@@ -105,6 +106,10 @@ func _run() -> void:
 		await _riddle(String(_args.riddle))
 	if _args.has("play"):
 		await _play()
+	if _args.has("saves"):
+		await _saves()
+		quit(0 if _bad == 0 else 1)
+		return
 	print("FILM done")
 	OS.kill(OS.get_process_id())
 
@@ -488,6 +493,135 @@ func _riddle(room: String) -> void:
 				_turn(_sd._stand_world(SLOT, ((_sd.state(SLOT).built as Dictionary).mission_points["lock:" + String(lock.id)] as Dictionary).pos as Vector3i))
 				await _frames(60)
 				_shot("riddle_%s_%d_opens" % [room, k])
+
+
+var _bad := 0
+
+
+func _ok(ok: bool, id: String, what: String, got := "") -> void:
+	print("  [%s] [%s] %s%s" % ["PASS" if ok else "FAIL", id, what, (" -- " + got) if got != "" else ""])
+	_bad += 0 if ok else 1
+
+
+## The journey is saved and gone back to; he and the place stand again.
+func _back() -> bool:
+	var saved := _lv.action_quick_save(true)
+	await _frames(3)
+	var loaded := _lv.action_quick_load(true)
+	_sd = _lv.world.site_dungeons
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 90000:
+		await _frames(5)
+		if _sd.state(SLOT).has("built") and not _lv.world.is_held(_lv.player_actor) and _sd.room_at(SLOT, _lv.player_actor.global_position) != "":
+			break
+	await _frames(30)
+	return bool(saved.get("ok", false)) and bool(loaded.get("ok", false))
+
+
+func _pz(room: String) -> Dictionary:
+	for pz: Dictionary in (SiteLive.site(_plan).puzzles as Dictionary).puzzles:
+		if String(pz.room) == String(_names[room]):
+			return pz
+	return {}
+
+
+func _bowl_key(room: String, id: String) -> void:
+	var st := _sd.puzzle_stage(SLOT)
+	var pid := String(_pz(room).id)
+	for p: Dictionary in (st._by_id[pid] as Dictionary).pieces:
+		if String(p.id) == id:
+			await _go(st.thing_at(pid, id) + Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y) * 0.95)
+			_turn(st.thing_at(pid, id))
+			await _frames(4)
+			await _use("%s of %s" % [id, room])
+
+
+## Save and go back in the middle of a beat, and fall and come back.
+##   V1 half a riddle   V2 the gate it opened   V3 in the lord's dark, a bowl lit   V4 beaten down in his hall
+func _saves() -> void:
+	var a := _lv.player_actor
+	a.vitals.max_hp = 1.0e5
+	a.vitals.hp = 1.0e5
+	_lv.action_equip_weapon_in_slot(1, "arming_sword", "iron")
+	var pid := String(_pz("chapel").id)
+	_lv.world.teleport_player(a, _sd.cell_world(SLOT, Vector3(((_sd.state(SLOT).built as Dictionary).rooms[String(_names["chapel"])] as Dictionary).centre as Vector3i) + Vector3(0.5, 0.4, 0.5)))
+	await _frames(30)
+	await _bowl_key("chapel", "fire1")
+	var half := str(_sd.puzzle_stage(SLOT).state_of(pid))
+	var stood := a.global_position
+	_ok(await _back(), "V1", "saved and gone back with one bowl of two lit")
+	a = _lv.player_actor
+	_ok(half.contains("1") and str(_sd.puzzle_stage(SLOT).state_of(pid)) == half, "V1", "the riddle stands as he left it", "%s, was %s" % [str(_sd.puzzle_stage(SLOT).state_of(pid)), half])
+	_ok(((_sd.puzzle_stage(SLOT)._by_id[pid] as Dictionary).nodes["fire1"] as Node3D).visible, "V1", "and its flame is seen to burn")
+	_ok(a.global_position.distance_to(stood) < 1.5, "V1", "he stands where he stood", "%.2f m off" % a.global_position.distance_to(stood))
+	await _bowl_key("chapel", "fire0")
+	_ok(bool(_sd.puzzle_stage(SLOT).state_of(pid).solved), "V2", "the second bowl solves it after the load")
+	await _back()
+	_ok(bool(_sd.puzzle_stage(SLOT).state_of(pid).solved) and await _to_room("last_stair"), "V2", "gone back again, the gate is open and he walks through it")
+	# --- the lord
+	a = _lv.player_actor
+	a.vitals.max_hp = 1.0e5
+	a.vitals.hp = 1.0e5
+	_lv.world.teleport_player(a, _sd.cell_world(SLOT, Vector3(((_sd.state(SLOT).built as Dictionary).rooms[String(_names["king"])] as Dictionary).centre as Vector3i) + Vector3(-60.5, 0.4, 0.5)))
+	await _into_his_dark()
+	_ok(_his_dark(), "V3", "his dark has begun")
+	if not _his_dark():
+		return
+	var live: DbBossLive = _sd.state(SLOT).boss
+	_past = true
+	await _go(_bowl_at(live, 0))
+	await _use("the king's bowl 0")
+	_past = false
+	_ok(live.bowls.lit == 1, "V3", "one bowl of four burns", str(live.bowls.lit))
+	_ok(await _back(), "V3", "saved and gone back in his dark")
+	a = _lv.player_actor
+	a.vitals.max_hp = 1.0e5
+	a.vitals.hp = 1.0e5
+	await _into_his_dark()
+	live = _sd.state(SLOT).boss
+	_ok(_his_dark(), "V3", "the dark is there again", "phase %d" % live.fight.phase)
+	_past = true
+	for _i in 6:
+		if _his_dark():
+			await _go(_bowl_at(live, live.bowls.lit))
+			await _use("the king's bowl %d" % live.bowls.lit)
+	_past = false
+	_ok(not _his_dark() and live.bowls.lit == 4 and not live.fight.warded, "V3", "and the bowls end it", "lit %d" % live.bowls.lit)
+	# --- beaten
+	var where := a.global_position
+	a.vitals.max_hp = 100.0
+	var t := Time.get_ticks_msec()
+	while not a.is_down() and Time.get_ticks_msec() - t < 20000:
+		a.vitals.hp = minf(a.vitals.hp, 0.5)
+		await _frames(2)
+	_ok(a.is_down(), "V4", "he is beaten down in the king's hall")
+	while a.is_down() and Time.get_ticks_msec() - t < 120000:
+		await _frames(5)
+	await _frames(60)
+	_sd = _lv.world.site_dungeons
+	print("FILM he wakes at %s, %.1f m from where he fell, below: %s, room %s, plan %s" % [str(a.global_position), a.global_position.distance_to(where), str(_lv.site_dungeon_slot_here()), _name_of(_sd.room_at(SLOT, a.global_position)), str(_lv.last_defeat).left(400)])
+	_ok(not a.is_down(), "V4", "he comes to")
+	var save := ValleySiteDungeons.save_of(_lv.session)
+	_ok(save.is_puzzle_solved(String(_plan.site_id), pid), "V4", "what he opened stays open")
+	print("RESULT: %s (%d wrong)" % ["PASS" if _bad == 0 else "FAIL", _bad])
+
+
+func _bowl_at(live: DbBossLive, n: int) -> Vector3:
+	var c := _sd._stand_world(SLOT, live.bowls.cells[mini(n, 3)])
+	var mid := live._centre_world()
+	return c + Vector3(mid.x - c.x, 0.0, mid.z - c.z).normalized() * 0.9
+
+
+## He is struck down to where his dark begins; a blow or two brings it.
+func _into_his_dark() -> void:
+	var till := _clock + 60.0
+	while not _his_dark() and _clock < till:
+		var boss: Variant = _sd.state(SLOT).get("boss", null)
+		if boss is DbBossLive and (boss as DbBossLive).engaged and not (boss as DbBossLive).boss_rec().is_empty():
+			var ai: MonsterAI = (boss as DbBossLive).boss_rec().ai
+			ai.hp = minf(ai.hp, ai.max_hp * 0.45)
+		await _fight(6.0)
+		await _frames(5)
 
 
 func _play() -> void:

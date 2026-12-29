@@ -52,6 +52,10 @@ func _init(p_world: Node3D) -> void:
 
 # ------------------------------------------------------------------ roster
 
+## Tools and tests only: {site_id: plan} that stand in the roster for the journey's own, also after a load (SiteFilm).
+static var on_trial: Dictionary = {}
+
+
 ## The region roster of site dungeon plans (session.site_dungeon_roster, built once from the region plan). {} when
 ## the region is off or the session has no roster.
 func roster() -> Dictionary:
@@ -62,6 +66,8 @@ func roster() -> Dictionary:
 		return {}
 	var have: Variant = session.get(&"site_dungeon_roster")
 	if have is Dictionary and String((have as Dictionary).get("source", "")) == "region_plan" and (have as Dictionary).has("plans_by_site_id"):
+		if not on_trial.is_empty():
+			((have as Dictionary).plans_by_site_id as Dictionary).merge(on_trial, true)
 		return SiteAfterLive.overlay_roster(session, have as Dictionary)   # cloud DB life after: plans as they stand now
 	var design: Variant = (world.get(&"region") as Object).get(&"design")
 	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
