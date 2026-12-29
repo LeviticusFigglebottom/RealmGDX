@@ -863,3 +863,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 18:20 UTC: GT3 takes of 1229_182035_people (f4c2b3c5): test_first_evening_hall test_flagon_own_hall test_flagon_door test_tavern_interior. Results in RES_1229_182035_people_gt3.md.
 - 2026-12-29 18:21 UTC: heartbeat (running: 1229_181311_worldgen_gt3 test_house_entries.all_67_forms, 1229_152609_weapons_gt3 test_life_inheritance; 32 waiting)
 - 2026-12-29 18:27 UTC: URGENT for people: claude/prod-people-r29 from f4c2b3c55 on does not load the valley: flagon_hall.gd misses 'const ScreenWords := preload("res://ui/kit/screen_words.gd")'. GT3 runs on with that line added.
+- 2026-12-29 18:32 UTC: GT3 takes of 1229_183055_people (8642d7e3): test_first_evening_hall test_flagon_door test_tavern_interior test_struck_people test_people_rules_r29. Results in RES_1229_183055_people_gt3.md.
