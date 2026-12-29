@@ -3104,8 +3104,8 @@ func _mead_cask(p: Pen) -> void:
 			for cy in range(20, 30):
 				var out_r := Vector2(float(cx) - 52.5, float(cy) - 24.5).length()
 				if out_r <= (4.9 if ring else 4.5):
-					p.set_v(&"iron" if ring and out_r > 3.9 else &"plank", cx, cy, cz3)
-	p.fill(p.one(&"iron", 1), 46, 21, -13, 48, 22, -12)
+					p.set_v(&"iron" if ring and out_r > 3.9 else &"plank", cx, cy, cz3)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"iron", 1), 46, 21, -13, 48, 22, -12)      # theme-lint: ok (a colour group of the palette)
 
 
 ## The taproom's furniture as journeys have it since the rooms were set out (rooms 1): TAVERN_TABLES, a settle, the guest book.
@@ -3134,7 +3134,7 @@ func _taproom(p: Pen) -> void:
 				at.call(post, &"oak", blx, 0, bz - 2, blx + 2, 5, bz + 2)
 		# The boards are bare: what stands on them comes with who sits there (TableSets).
 		_tavern_lantern(p, tx, tz)
-		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)      # theme-lint: ok (the fire's light, as the old hall has it)
 		for su: int in [-10, 10]:
 			for sv: int in [-13, 13]:
 				p.hook("sit", tx + (sv if turned else su), tz + (su if turned else sv))
@@ -3149,7 +3149,7 @@ func _taproom(p: Pen) -> void:
 	p.slab(&"plank", 20, 0, 60, 35, 9, 67, 3)
 	p.box(&"oak", 20, 10, 60, 35, 11, 67)
 	for ix: int in [23, 32]:
-		p.fill(p.one(&"iron", 0), ix, 0, 60, ix, 11, 60)
+		p.fill(p.one(&"iron", 0), ix, 0, 60, ix, 11, 60)      # theme-lint: ok (a colour group of the palette)
 	p.fill(p.one(&"canvas", 0), 24, 12, 61, 31, 12, 66)
 	p.fill(p.one(&"dark", 0), 27, 12, 61, 28, 12, 66)
 	_taproom_walls(p)
@@ -3159,9 +3159,9 @@ func _taproom(p: Pen) -> void:
 ## the slate with what is owed, a pike on a board, herbs over the hearth's end, a mat and a bowl for the dog.
 func _taproom_walls(p: Pen) -> void:
 	# the ship's bell from the joist over the bar's corner, its cord down to the hand
-	p.fill(p.one(&"iron", 0), 53, 44, 33, 53, 51, 33)
-	p.drum(&"iron", 53, 33, 40, 43, 1.6)
-	p.drum(&"iron", 53, 33, 38, 39, 2.6)
+	p.fill(p.one(&"iron", 0), 53, 44, 33, 53, 51, 33)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 40, 43, 1.6)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 38, 39, 2.6)      # theme-lint: ok (a colour group of the palette)
 	p.fill(p.one(&"canvas", 0), 53, 33, 33, 53, 37, 33)
 	# the ledger, open, on the keeper's side of the bar
 	p.fill(p.one(&"dark", 0), 64, 19, 30, 73, 19, 35)
@@ -3172,17 +3172,17 @@ func _taproom_walls(p: Pen) -> void:
 	p.box(&"plank", 54, 21, 22, 54, 29, 30)
 	for kx in 6:
 		if kx == 3:
-			p.fill(p.one(&"iron", 0), 53, 24, 23, 53, 24, 23)       # somebody has that one
+			p.fill(p.one(&"iron", 0), 53, 24, 23, 53, 24, 23)       # somebody has that one  # theme-lint: ok (a colour group of the palette)
 			continue
 		var kz5 := 23 + (kx % 3) * 3
 		var ky := 28 if kx < 3 else 24
-		p.fill(p.one(&"iron", 1), 53, ky - 2, kz5, 53, ky, kz5)
+		p.fill(p.one(&"iron", 1), 53, ky - 2, kz5, 53, ky, kz5)      # theme-lint: ok (a colour group of the palette)
 		p.fill(p.one(&"canvas", kx), 52, ky - 3, kz5, 52, ky - 2, kz5)
 	# an oar along the back wall, west of the fire, and under it the ship in its frame
 	p.box(&"oak", -76, 43, -67, -38, 44, -67)
 	p.box(&"plank", -37, 41, -67, -30, 46, -67)
 	for ix: int in [-68, -46]:
-		p.fill(p.one(&"iron", 0), ix, 42, -68, ix, 45, -66)
+		p.fill(p.one(&"iron", 0), ix, 42, -68, ix, 45, -66)      # theme-lint: ok (a colour group of the palette)
 	p.box(&"oak", -66, 22, -68, -46, 38, -68)
 	p.fill(p.one(&"canvas", 0), -64, 28, -67, -48, 36, -67)
 	p.fill(p.one(&"tunic", 0), -64, 24, -67, -48, 27, -67)
@@ -3193,7 +3193,7 @@ func _taproom_walls(p: Pen) -> void:
 	p.box(&"oak", -31, 34, 67, -14, 35, 67)
 	for c: Array in [[-29, &"tunic", 0, 15], [-23, &"paint", 1, 17], [-17, &"canvas", 1, 27]]:
 		var cx := int(c[0])
-		p.fill(p.one(&"iron", 0), cx, 33, 66, cx, 33, 66)
+		p.fill(p.one(&"iron", 0), cx, 33, 66, cx, 33, 66)      # theme-lint: ok (a colour group of the palette)
 		p.fill(p.one(c[1], int(c[2])), cx - 1, 29, 65, cx + 1, 32, 66)
 		p.fill(p.one(c[1], int(c[2])), cx - 2, int(c[3]), 65, cx + 2, 28, 67)
 	# the slate east of the back window

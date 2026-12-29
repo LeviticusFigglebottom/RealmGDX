@@ -2152,7 +2152,8 @@ static func _build_monastery(st: _BuildState) -> void:
 	var nx0 := 16
 	var nx1 := 124
 	var nz0 := 10
-	var nz1 := 44
+	var fit := int(st.plan.get("rooms", 0)) >= 1
+	var nz1 := 50 if fit else 44                 # a metre of floor beside the stair, where 0.7 m was
 	st.fill_stone_box(Vector3i(nx0, -6, nz0), Vector3i(nx1, g_y - 1, nz1), st_g)
 	st.fill_box_g(Vector3i(nx0 + 3, g_y - 1, nz0 + 3), Vector3i(nx1 - 3, g_y - 1, nz1 - 3), st.mats.floor, -1)
 	st.fill_stone_box(Vector3i(nx0, g_y, nz0), Vector3i(nx1, u_y + 38, nz0 + 2), st_g)
@@ -2164,7 +2165,7 @@ static func _build_monastery(st: _BuildState) -> void:
 	st.fill_box_g(Vector3i(nx0 + 3, u_y - 1, nz0 + 3), Vector3i(nx1 - 3, u_y - 1, nz1 - 3), st.mats.plank, -1)
 	# Pitched Abbey Church Roof + Iconic Stone Bell-Cote on West-Center Ridge (rises to y = 134!)
 	st.fill_stone_box(Vector3i(nx0, u_y + 38, nz0), Vector3i(nx1, u_y + 39, nz1), st_g)
-	for step in 18:
+	for step in (21 if fit else 18):
 		var ry := u_y + 40 + step
 		var rz0 := nz0 - 2 + step
 		var rz1 := nz1 + 2 - step

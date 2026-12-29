@@ -110,23 +110,28 @@ func _sign(x: int, y: int, z: int, rows: Array, key: Dictionary, wood: StringNam
 
 
 func _table(x0: int, z0: int, x1: int, z1: int, y := 1, bench := true) -> void:
+	_piece(&"table")
 	for x: int in [x0 + 1, x1 - 1]:
 		for z: int in [z0 + 1, z1 - 1]:
 			post(x, y, z, y + 9, 0, &"oak")
 	box(x0, y + 10, z0, x1, y + 11, z1, &"plank")
+	_done()
 	if bench:
 		for z2: int in [z0 - 7, z1 + 4]:
 			_bench(x0, z2, x1, z2 + 3, y)
 
 
 func _bench(x0: int, z0: int, x1: int, z1: int, y := 1) -> void:
+	_piece(&"bench")
 	box(x0, y + 5, z0, x1, y + 6, z1, &"plank")
 	for k: Vector2i in [Vector2i(x0, z0), Vector2i(x1, z0), Vector2i(x0, z1), Vector2i(x1, z1)]:
 		post(k.x, y, k.y, y + 4, 0, &"oak")
+	_done()
 
 
 ## Shelves against a wall that looks to +z (`s` 1) or -z (-1), goods on them.
 func _shelves(x0: int, x1: int, z: int, y: int, s: int, rows := 3) -> void:
+	_piece(&"stocked_shelf")
 	var goods: Array[StringName] = [&"straw", &"rpaint", &"linen", &"ochre", &"tunic", &"belt", &"ochre"]
 	for x: int in [x0, x1]:
 		box(x, y, mini(z, z + s * 5), x, y + rows * 10 + 1, maxi(z, z + s * 5), &"oak")
@@ -141,32 +146,41 @@ func _shelves(x0: int, x1: int, z: int, y: int, s: int, rows := 3) -> void:
 			box(x2, y + r * 10 + 2, mini(z + s, z + s * 4), x2 + ww - 1, y + r * 10 + 4 + int(VoxelVolume.hash3(x2, r, 5) * 4.0), maxi(z + s, z + s * 4), goods[posmod(k + x2, goods.size())])
 			x2 += ww + 1
 			k += 1
+	_done()
 
 
 func _barrel(x: int, y: int, z: int, r := 4, hh := 11) -> void:
+	_piece(&"barrel")
 	drum(x, z, y, y + hh, 0.0, float(r) + 0.3, &"plank")
 	for yy: int in [y + 2, y + hh - 2]:
 		drum(x, z, yy, yy, float(r) - 0.6, float(r) + 0.3, IRON)
+	_done()
 
 
 func _sack(x: int, y: int, z: int, g: StringName = &"linen") -> void:
+	_piece(&"sack")
 	for iy in 8:
 		var r := 3.6 - absf(float(iy) - 3.0) * 0.35
 		drum(x, z, y + iy, y + iy, 0.0, r, g)
 	put(x, y + 8, z, &"rope")
+	_done()
 
 
 func _fire(x: int, y: int, z: int, hx: int, hz: int) -> void:
+	_piece(&"interior_hearth")
 	for a in range(-hx, hx + 1):
 		for b in range(-hz, hz + 1):
 			put(x + a, y, z + b, &"cobble" if absi(a) > hx - 2 or absi(b) > hz - 2 else &"ember")
 	rod(Vector3(x - hx + 2, y + 1, z - 1), Vector3(x + hx - 2, y + 2, z + 1), 0.7, &"char")
+	_done()
 
 
 func _bed(x: int, z: int, y: int, cover: StringName) -> void:
+	_piece(&"bed")
 	box(x, y, z, x + 13, y + 4, z + 25, &"plank")
 	box(x + 1, y + 5, z + 1, x + 12, y + 6, z + 24, cover)
 	box(x + 1, y + 7, z + 1, x + 12, y + 8, z + 5, &"linen")
+	_done()
 
 
 ## A lantern on a chain from what is over it.
@@ -884,12 +898,15 @@ func _general_store() -> void:
 
 
 func _sack_low(x: int, y: int, z: int, g: StringName) -> void:
+	_piece(&"small_sack")
 	for iy in 4:
 		drum(x, z, y + iy, y + iy, 0.0, 3.0 - float(iy) * 0.5, g)
+	_done()
 
 
 ## A shop's counter along x: boards on a panelled front, scales and a jar on it.
 func _counter(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
+	_piece(&"counter")
 	for ix in range(x0, x1 + 1):
 		for iy in range(y, y + 13):
 			for iz in range(z0, z1 + 1):
@@ -904,6 +921,7 @@ func _counter(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
 		box(sx + s - 2, y + 16, zm - 1, sx + s + 2, y + 16, zm + 1, &"ochre")
 	drum(x0 + 8, zm, y + 14, y + 20, 0.0, 2.4, &"pot")
 	box(x0 + 18, y + 14, zm - 1, x0 + 26, y + 15, zm + 1, &"linen")
+	_done()
 
 
 ## Clanfolk: a blackhouse that sells: dry stone and roped thatch, a hatch of driftwood boards in the front, creels and peat by the wall.
@@ -1773,7 +1791,7 @@ func _burrow_store() -> void:
 	_shelves(cx - 28, cx + 28, 27, 1, 1, 2)
 	_counter(cx - 26, 40, cx + 26, 44, 1)
 	_fire(cx + 36, 1, 60, 4, 4)
-	_barrel(cx - 38, 1, 50, 4, 9)
+	_barrel(cx - 38, 1, 38 if rooms >= 1 else 50, 4, 9)                  # at the counter's end, off the way in
 	uses.append_array([["counter", [[cx, 56]]], ["window", [[b, 84]]], ["hearth", [[cx + 24, 66]]]])
 
 
@@ -1793,7 +1811,7 @@ func _hold_store() -> void:
 		box(b - 14, 9, 94, b + 14, 12, 108, &"basalt")
 		box(b - 12, 0, 100, b + 12, 8, 105, &"ashlar")
 		for k in 3:
-			_sack_low(b - 8 + k * 8, 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
+			_sack_low(b + (k - 1) * (7 if rooms >= 1 else 8), 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
 		clear(mini(b - s * 14, b), 13, 86, maxi(b - s * 14, b), 28, 94)
 	_vent(cx + 50, 40, 44, 78, 8)
 	box(cx - 14, 40, 103, cx - 14, 50, 104, IRON)

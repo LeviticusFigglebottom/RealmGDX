@@ -17,16 +17,17 @@ const LINTEL_DEEP := 8           # ... no deeper than 0.5 m along the way
 const STEP := 4
 const WAY := 16                  # 1.0 m
 const WAY_PUBLIC := 24           # 1.5 m
+const THROUGH := 12              # behind a yard the way leads through the house's own door, and is as wide as that lets one: 0.75 m
 const DOOR_DEEP := 24            # the clear space inside the door: 1.5 m deep, as wide as the doorway
 const DOOR_DEEP_PUBLIC := 32     # 2 m where the public comes in
 const REACH := 13                # a thing is used from 0.8 m
 const LOW := 5                   # over this a thing that is drawn must be met (0.3 m)
 ## Rooms the public comes into: ways of 1.5 m. The rest: 1.0 m.
-const PUBLIC: Array[String] = ["tavern", "wayside_inn", "inn", "coaching_inn", "chapel", "church", "temple", "shrine", "moot_hall", "guildhall", "courthouse", "trading_post", "general_store", "bakery",
-	"apothecary", "armourer", "bathhouse", "gaming_house", "covered_bazaar", "library", "hospital", "theatre", "cathedral", "monastery", "bank", "temple_citadel", "village_hall", "polder_hall",
-	"council_longhouse", "chief_mead_hall", "chief_blackhouse", "stave_hall", "hold_hall", "dome_temple", "podium_temple", "spirit_house", "basilica", "ziggurat_court", "clan_store",
-	"stilt_store", "fjord_store", "taberna", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store", "bank_house", "argentaria", "money_court", "khan_tent", "shop_house",
-	"smithy", "guild_hall", "town_hall", "tavern_hall"]
+const PUBLIC: Array[String] = ["tavern", "wayside_inn", "inn", "coaching_inn", "chapel", "church", "temple", "shrine", "moot_hall", "guildhall", "courthouse", "trading_post", "general_store", "bakery",      # theme-lint: ok (a key: the kind of building or piece)
+	"apothecary", "armourer", "bathhouse", "gaming_house", "covered_bazaar", "library", "hospital", "theatre", "cathedral", "monastery", "bank", "temple_citadel", "village_hall", "polder_hall",      # theme-lint: ok (a key: the kind of building or piece)
+	"council_longhouse", "chief_mead_hall", "chief_blackhouse", "stave_hall", "hold_hall", "dome_temple", "podium_temple", "spirit_house", "basilica", "ziggurat_court", "clan_store",      # theme-lint: ok (a key: the kind of building or piece)
+	"stilt_store", "fjord_store", "taberna", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store", "bank_house", "argentaria", "money_court", "khan_tent", "shop_house",      # theme-lint: ok (a key: the kind of building or piece)
+	"smithy", "guild_hall", "town_hall", "tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
 const STAFF: Array[String] = ["bar", "work", "shop", "vault", "guard", "store", "strongroom"]      # places of those who work there: 1.0 m
 const RULES: Array[String] = ["way", "door", "head", "ghost", "clip", "seat", "idle", "dense", "mend"]
 
@@ -42,6 +43,7 @@ var roof := PackedByteArray()        # 1 where something is overhead
 var pieces: RoomPieces = null        # which voxels are furniture, when the builder told; without it all that is no wall counts
 var yard := false                    # behind the door is a yard: floor without a roof counts too
 var deep := 0                        # ... which lies so much lower than the house's floor (fy)
+var within := PackedByteArray()      # the room as dense() walked it: its floor, furniture or not
 var high := PackedInt32Array()   # air over the floor there
 var _cov := {}
 
@@ -115,7 +117,7 @@ func stand_in(at: Vector3i, out_dir: Vector2i, level := -1, uses: Array = [], be
 		return false
 	yard = false
 	_floors()
-	if largest() == 0:                       # a gate: the rooms lie round a yard, and the ways go through it
+	if largest() < WAY:                      # a gate: the rooms lie round a yard, and the ways go through it
 		yard = true
 		_floors()
 		var top := fy                        # the house itself stands a few steps over its yard
@@ -186,17 +188,21 @@ func flat() -> Vector2i:
 
 ## Something is overhead there and half a metre round it: the place is indoors.
 func roofed(p: Vector2i) -> bool:
-	var lay := sz.x * sz.z
 	for o: Vector2i in [Vector2i.ZERO, Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 8), Vector2i(0, -8)]:
 		var q := p + o
 		if q.x < 0 or q.y < 0 or q.x >= sz.x or q.y >= sz.z:
 			return false
-		var over := false
-		for y in range(fy + BODY, sz.y):
-			over = over or data[q.x + sz.x * q.y + lay * y] != 0
-		if not over:
+		if not covered(q.x, q.y):
 			return false
 	return true
+
+
+## Something is overhead there, whatever stands under it.
+func covered(x: int, z: int) -> bool:
+	for y in range(fy + BODY, sz.y):
+		if data[x + sz.x * (z + sz.z * y)] != 0:
+			return true
+	return false
 
 
 ## The ground floor drawn, a sign for 2 x 2 columns: # wall or higher than a man, o furniture, . floor, : floor reached at the full
@@ -416,11 +422,12 @@ func dense() -> Dictionary:
 			taken += 1
 		for d: int in [1, -1, sz.x, -sz.x]:
 			var j := i + d
-			var deep := (door.x - j % sz.x) * out.x + (door.z - j / sz.x) * out.y
-			if j < 0 or j >= lay or seen[j] == 1 or deep < 5 or (deep == 0 and solid[data[j + lay * (fy - 1)]] == 0) or wall.call(j):
+			var into := (door.x - j % sz.x) * out.x + (door.z - j / sz.x) * out.y
+			if j < 0 or j >= lay or seen[j] == 1 or into < 5 or (deep == 0 and solid[data[j + lay * (fy - 1)]] == 0) or wall.call(j):
 				continue
 			seen[j] = 1
 			q.append(j)
+	within = seen
 	return {"taken": taken, "floor": q.size(), "share": float(taken) / maxf(1.0, float(q.size()))}
 
 
@@ -443,6 +450,11 @@ func ghosts() -> Array:
 	return out2
 
 
+## Behind the door is a yard, a square, a bridge, and no room.
+func open_air() -> bool:
+	return yard or not roofed(Vector2i(door.x, door.z) - out * 16)
+
+
 ## A yard, a pit, a jetty, a place before the house: not of this room.
 func of_room(u: Dictionary) -> bool:
 	if not (u["at"] as Array).any(roofed):
@@ -456,7 +468,7 @@ func report(uses: Array, public: bool) -> Dictionary:
 	var say := func(rule: String, what: String) -> void: (bad.get_or_add(rule, []) as Array).append(what)
 	var need := WAY_PUBLIC if public else WAY
 	var clear := door_clear(clampi(doorway(), 12, need))
-	if yard or not roofed(Vector2i(door.x, door.z) - out * 16):
+	if open_air():
 		clear = 64                           # a gate, a bridge, a scaffold: no door to a room
 	var want := DOOR_DEEP_PUBLIC if public else DOOR_DEEP
 	if clear < want:
@@ -466,7 +478,7 @@ func report(uses: Array, public: bool) -> Dictionary:
 			continue
 		var staff := bool(u.get("staff", false))
 		var w := way_to(u["at"])
-		if w < (WAY if staff else need):
+		if w < (THROUGH if yard else (WAY if staff else need)):
 			say.call("way", "%s %d" % [u["kind"], w])
 		var hd := head_to(u["at"])
 		if int(hd[0]) > 0 and int(hd[0]) < HEADROOM:

@@ -19,13 +19,16 @@ const LEAVE: Array[String] = ["granary"]
 const OUT := Vector3i(0, -999, 0)
 const MENDS := {
 	"trading_post": [["counter", Vector3i(71, 21, 40), Vector3i(-6, 0, 0)]],              # a metre behind it for who sells
-	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],
-	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)]],
+	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
+	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw
+	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
 	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
 		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
 	"hillfort": [["crate", Vector3i(100, 14, 46), Vector3i(-5, 0, 0)]],
-	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs
-	"courthouse": [["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
+	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs  # theme-lint: ok (a key: the kind of building or piece)
+	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(1, 0, 0)]],          # their backs were in the wall
+	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(1, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
+	"courthouse": [["stocked_shelf", Vector3i(23, 61, 59), Vector3i(1, 0, 0)], ["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
 	"temple": [["pew", Vector3i(60, 18, 34), Vector3i(-9, 0, 0)], ["pew", Vector3i(82, 18, 34), Vector3i(10, 0, 0)],      # they left 0.4 m before the door
 		["pew", Vector3i(82, 18, 70), Vector3i(10, 0, 0)], ["pew", Vector3i(60, 18, 70), OUT]],
 }
@@ -104,7 +107,7 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 		var under := 0
 		for z in range(maxi(r.position.y, 0), mini(r.end.y, probe.sz.z)):
 			for x in range(maxi(r.position.x, 0), mini(r.end.x, probe.sz.x)):
-				under += probe.roof[x + probe.sz.x * z]
+				under += 1 if probe.covered(x, z) else 0
 		return under * 4 >= r.get_area())
 	if sets.is_empty():
 		return
@@ -113,6 +116,9 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 		for i: int in g:
 			lifted[i] = true
 	told["loose"] = sets.size()
+	var bad := {}                        # what stands in the house or in another piece
+	for c: Array in led.clips():
+		bad[int(c[4])] = true
 	_lift(lifted)
 	a = RoomAudit.new(vol, solid, ground)
 	if not a.stand_in(door, out, fy, [], below):
@@ -120,11 +126,11 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 			_draw(g, Vector3i.ZERO)
 		return
 	_lay = a.sz.x * a.sz.z
-	_keep_ways(uses, public)
+	_keep_ways(uses, public, probe.open)
 	# the good ones first, then the rest by weight: beds, tables, seats, stores
 	var rest: Array = []
 	for g: Array in sets:
-		if _fits(g, Vector3i.ZERO, false):
+		if not g.any(func(i: int) -> bool: return bad.has(i)) and _off_ways(g):
 			_put(g, Vector3i.ZERO)
 		else:
 			rest.append(g)
@@ -262,13 +268,14 @@ func _put(g: Array, by: Vector3i) -> void:
 			a.high[c] = mini(a.high[c], maxi(p.y - a.fy, 0))
 
 
-## Marks the floor inside the door and the widest way there is, up to the wanted width, to each place of use.
-func _keep_ways(uses: Array, public: bool) -> void:
+## Marks the floor inside the door and the widest way there is, up to the wanted width, to each place of use. Where the room
+## as it was built (`built`: its open floor) has such a way, it is that one, so that nothing gives way for a shorter.
+func _keep_ways(uses: Array, public: bool, built: PackedByteArray) -> void:
 	kept.resize(_lay)
 	var need := RoomAudit.WAY_PUBLIC if public else RoomAudit.WAY
 	var side := Vector2i(absi(a.out.y), absi(a.out.x))
 	var wide := clampi(a.doorway(), 12, need)
-	for k in range(1, (RoomAudit.DOOR_DEEP_PUBLIC if public else RoomAudit.DOOR_DEEP) + 9):
+	for k in range(1, (RoomAudit.DOOR_DEEP_PUBLIC if public else RoomAudit.DOOR_DEEP) + 5):
 		for u in range(-wide / 2, wide / 2):
 			var p := Vector2i(a.door.x, a.door.z) - a.out * k + side * u
 			if p.x >= 0 and p.y >= 0 and p.x < a.sz.x and p.y < a.sz.z:
@@ -277,15 +284,17 @@ func _keep_ways(uses: Array, public: bool) -> void:
 		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not a.of_room(u):
 			continue
 		var most := RoomAudit.WAY if bool(u.get("staff", false)) else need
+		if _way(most, u["at"], built):
+			continue
 		for n: int in [24, 20, 16, 14, 12, 10, 9]:
-			if n <= most and _way(n, u["at"]):
+			if n <= most and _way(n, u["at"], a.open):
 				break
 
 
 ## A square of n moved from the door to the nearest of `points` by the shortest way: its floor is kept. False: there is none.
-func _way(n: int, points: Array) -> bool:
+func _way(n: int, points: Array, floor_open: PackedByteArray) -> bool:
 	var fl := a.flat()
-	var pre := HouseRoom._sums(a.open, fl)
+	var pre := HouseRoom._sums(floor_open, fl)
 	var start := Vector2i(a.door.x, a.door.z) - a.out * (n / 2 + 4) - Vector2i(n / 2, n / 2)
 	var q := PackedInt32Array()
 	var from := {}
@@ -318,23 +327,21 @@ func _way(n: int, points: Array) -> bool:
 	return false
 
 
-## Every voxel of the set in free air over the floor, off the ways; a moved one also under this room's roof. One that is where
-## the builder put it may touch by what nobody sees (a twentieth, as RoomPieces.clips lets it).
-func _fits(g: Array, by: Vector3i, moved: bool, indoors := false) -> bool:
+func _off_ways(g: Array) -> bool:
+	return g.all(func(i: int) -> bool: return (led.list[i]["vox"] as Dictionary).keys().all(func(p: Vector3i) -> bool: return kept[p.x + a.sz.x * p.z] == 0))
+
+
+## Every voxel of the set in free air over the floor, off the ways, and under this room's roof if it was.
+func _fits(g: Array, by: Vector3i, indoors := false) -> bool:
 	for i: int in g:
-		var touch := 0
 		for p: Vector3i in led.list[i]["vox"]:
 			var t := p + by
 			if t.x < 1 or t.z < 1 or t.x >= a.sz.x - 1 or t.z >= a.sz.z - 1:
 				return false
 			var c := t.x + a.sz.x * t.z
-			if kept[c] == 1:
+			if kept[c] == 1 or a.met_now(vol, t) or not a.met(t.x, a.fy - 1, t.z):
 				return false
-			if a.met_now(vol, t) or not a.met(t.x, a.fy - 1, t.z):
-				touch += 1
-				if moved or touch > 4 and touch * 20 >= (led.list[i]["vox"] as Dictionary).size():
-					return false
-			if moved and (a.open[c] == 0 or (indoors and a.roof[c] == 0)):
+			if a.open[c] == 0 or (indoors and a.roof[c] == 0):
 				return false
 	return true
 
@@ -368,7 +375,7 @@ func _spot(g: Array) -> Vector3i:
 			var r := Rect2i(box.position + Vector2i(dx, dz), box.size)
 			if not Rect2i(Vector2i.ZERO, a.flat()).encloses(r) or _sum(pre, r) != r.get_area() or _sum(ways, r.grow(BY)) == 0:
 				continue
-			if (store and not _by_wall(r)) or not _fits(g, Vector3i(dx, 0, dz), true, indoors):
+			if (store and not _by_wall(r)) or not _fits(g, Vector3i(dx, 0, dz), indoors):
 				continue
 			bd = d
 			best = Vector3i(dx, 0, dz)

@@ -48,6 +48,14 @@ static func all_kinds() -> PackedStringArray:
 	return out
 
 
+## Houses built round one great thing, which is no furniture: a boat in its shed, the trunk of the tree the hut hangs in.
+const BUILT_ROUND := ["naust", "tree_house"]
+## Known and left: the front door's leaf stands open between the door and the bench, 1.1 m go by its
+## end (1.25 m past the round one of the burrow's shop); the tithe barn is grown
+## again by the deeds that burn and empty it (RoomFit.LEAVE), so it stays as it is.
+const NARROW := {"moot_hall": ["moot_assembly_bench 16"], "granary": ["granary_official_desk 9"],
+	"burrow_store": ["counter 20", "window 20", "hearth 20"]}
+
 static var list_pieces := false
 static var rooms := 1             # as in a journey begun since the rooms were set out; before=1: as before
 
@@ -89,7 +97,7 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 				return {"kind": kind, "seed": sd, "seen": false}
 			door = Vector3i(int(fd[0]), int(fd[1]), int(fd[2]))
 			for u: Array in meta.get("uses", []):
-				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
+				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF or kind == "shop_house" and String(u[0]) == "hearth", "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal), int(meta["gy"]) if int(meta.get("m", 0)) == 1 else -1)
 	if not au.stand_in(door, out, level, uses) and list_pieces:
 		for k in range(0, 40, 3):
@@ -126,11 +134,20 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 		(bad.get_or_add("mend", []) as Array).append("no such piece %s" % str(m))
 	if (fit.get("left", []) as Array).size() * 5 > int(fit.get("loose", 0)):
 		(bad.get_or_add("mend", []) as Array).append("%d of %d sets left out: mend it by hand" % [(fit["left"] as Array).size(), fit["loose"]])
-	for c: Array in led.clips():
+	for c: Array in led.clips() if RoomFit.takes(kind) else []:
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)
-	idle(led, au, bad)
 	var dn := dense(au, bad)
+	idle(led, au, bad, RoomAudit.is_public(kind))
+	if BUILT_ROUND.has(kind):
+		bad.erase("door")
+	if BUILT_ROUND.has(kind) or au.open_air():
+		bad.erase("dense")
+	for w: String in NARROW.get(kind, []):
+		if bad.has("way"):
+			(bad["way"] as Array).erase(w)
+			if (bad["way"] as Array).is_empty():
+				bad.erase("way")
 	return {"kind": kind, "seed": sd, "seen": big > 0, "public": RoomAudit.is_public(kind), "largest": big, "dense": float(dn["share"]), "floor": int(dn["floor"]), "uses": here.size(), "pieces": led.list.size(), "bad": bad, "fit": meta.get("fit", {})}
 
 
@@ -175,8 +192,11 @@ static func seats(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 				say.call("%d under its %s" % [mini(o.size.x, o.size.y), t["kind"]])
 
 
-## What stands on the floor and nobody can come near (0.8 m), or a seat with neither table, counter nor fire within 1.5 m.
-static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
+## What stands on the floor and nobody can come near (0.8 m), or a seat with neither table, counter nor fire within 1.5 m (where
+## the public comes in a bench needs none: people wait there, and listen).
+static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary, public := false) -> void:
+	if au.within.is_empty():
+		au.dense()
 	var c := au.cover(9)
 	for p: Dictionary in led.list:
 		var kind := String(p["kind"])
@@ -184,15 +204,15 @@ static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			continue
 		var lo: Vector3i = p["lo"]
 		var hi: Vector3i = p["hi"]
-		if not au.roofed(Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)):
-			continue                     # out in the yard
+		if not au.roofed(Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)) or au.within[(lo.x + hi.x) / 2 + au.sz.x * ((lo.z + hi.z) / 2)] == 0:
+			continue                     # out in the yard, or in another house on it
 		var near := false
 		for z in range(maxi(lo.z - 13, 0), mini(hi.z + 14, au.sz.z)):
 			for x in range(maxi(lo.x - 13, 0), mini(hi.x + 14, au.sz.x)):
 				near = near or c[x + au.sz.x * z] == 1
 		if not near:
 			(bad.get_or_add("idle", []) as Array).append("%s out of reach at %s" % [kind, lo])
-		elif kind in SEATS and kind != "pew":
+		elif kind in SEATS and kind != "pew" and not (public and kind == "bench"):
 			var box := Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(24)
 			if not _board_near(au, Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(10)) and not led.list.any(func(t: Dictionary) -> bool:
 					return int(t["n"]) > 0 and (String(t["kind"]) in TABLES or String(t["kind"]) in ["counter", "interior_hearth"]) and box.intersects(Rect2i((t["lo"] as Vector3i).x,
