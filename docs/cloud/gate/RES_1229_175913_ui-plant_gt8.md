@@ -3,7 +3,7 @@
 
 **Taken by GT8.** Running: test_keys_photo. Waiting: test_keys_photo_valley, test_vault_hero.
 
-Taken by GT8, 18:02 UTC: test_keys_photo test_keys_photo_valley test_vault_hero test_keys_after_the_pack. Free for others until a line here says otherwise: test_playtest3_wave2 test_voice_conductor test_grammar_fixes.
+The branch has the lane's cures taken out: red is the right answer, a suite that is all green would be a finding. test_keys_after_the_pack bites: KB0 (the door asked under a card) and KP4 for keys 5, 6 and 7. Taken by GT8: the four suites named here; the other three are GT4's.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
