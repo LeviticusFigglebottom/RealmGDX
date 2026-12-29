@@ -885,3 +885,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 19:36 UTC: GT3 takes of 1229_193621_people (5bc4dd9e): test_first_evening_hall test_struck_people test_flagon_own_hall test_two_rooms test_flagon_door. Results in RES_1229_193621_people_gt3.md.
 - 2026-12-29 19:42 UTC: GT3 takes of 1229_194204_motion-r29p (3a776265): test_view_heave test_tpose_detector test_rig test_arm_clear test_windup_pose_face test_elbows. Results in RES_1229_194204_motion-r29p_gt3.md.
 - 2026-12-29 19:50 UTC: GT3 takes of 1229_194958_worldgen (9da8f3e3): test_every_script_loads. Results in RES_1229_194958_worldgen_gt3.md.
+- 2026-12-29 19:50 UTC: GT3 takes of 1229_194958_worldgen (9da8f3e3): test_region_plan test_village_ground test_settlement_dress test_quarter_edge test_quarter_edge_places. Results in RES_1229_194958_worldgen_gt3.md.
