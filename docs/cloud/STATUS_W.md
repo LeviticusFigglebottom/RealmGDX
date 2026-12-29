@@ -1,5 +1,12 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-29 23:20 UTC: new session started** (newest; the HANDOFF of 25 December below still holds). Base `claude/cloud-z-r29` 6cde800646, branch `claude/cloud-w-r29`. Order of 29 December:
+| Order | State |
+| --- | --- |
+| 1 one price, two hands | WIP: `ValleySurfaces.settle_prices` is the one writer now; the refugees (realm_collectors), a decree's tax (valley_lord_works, a third hand nobody had named), the season and his own trade (valley_land) are asked. Tests to come |
+| 2 `cloud-w-markets` and `cloud-w-worth-wanting` on the base | next |
+| 3 the economy as a player meets it | after it, findings first |
+
 ## HANDOFF 25 December, 21:07 UTC: finish and pause (newest; read this first)
 **(a) Branches.** Nothing of W lives only in a container.
 | Work | Branch | Sha | Base | State |
