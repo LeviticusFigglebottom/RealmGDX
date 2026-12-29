@@ -705,7 +705,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		r = r.duplicate()
 		r["footprints"] = feet
 	cx.r = r
-	cx.smooth = not small                      # one level ground, its own streets
+	cx.smooth = not small or not Quarter.rule(r, tier).is_empty()      # one ground, its own streets; a quarter follows its land whatever its size
 	cx.rows = is_town                          # houses wall to wall
 	var g := Ground.new()
 	g.cx = cx
@@ -745,6 +745,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		var lie0 := VillageShape.lie(design, c)
 		var wet_m := float(lie0["water"])
 		qk = Quarter.hamlet_kind(r, pf, culture, lie0, s, ent)
+		if String(qk.get("lives_by", "")) != "":      # its village does that already: it lives by what its own work is
+			pf = Quarter.live_by(r, pf, String(qk["lives_by"]))
+			trade = pf["trade_rec"]
 		if tier == "village":
 			qk = Quarter.village_kind(r, qr, qk, culture, s, ent)
 			tr = tr.duplicate()
@@ -839,6 +842,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		sq_rect = place["rect"]
 		if not qk.is_empty():
 			place["common"] = qk["common"]
+			place["keep_off"] = Quarter.keep_off(design, hm, pf.get("parish", []))
 			place["ground"] = qk["ground"]
 			var mid4 := poly_mid(place["poly"])
 			if mid4.distance_to(c) > cx.level_r + 5.0:      # past the level the plan keeps for it, it lies as the land there does

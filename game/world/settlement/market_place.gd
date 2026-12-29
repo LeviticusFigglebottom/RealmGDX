@@ -546,7 +546,9 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	var stock: Array = sp.get("beside", [])
 	for more2: String in stock:                   # what lies about at such work: in a row by the thing itself, a pile by the last pile
 		_by_piece(st, more2, stock + [heart, "water_trough", "village_well", "roadside_well"])
-	for more: String in own.slice(1):              # what else stands round it: by the thing itself, else by the well
+	for more: String in own.slice(1):              # what else stands round it: by the thing itself, else by the well; a boat and nets by the jetty
+		if (b.r["quarters"]["by_shore"] as Array).has(more) and _by_shore(st, more):
+			continue
 		if not st.pieces.any(func(o3: Dictionary) -> bool: return o3["type"] == more):
 			_by_piece(st, more, [heart, "village_well", "roadside_well"])
 	cx.lap("square: paths, beside")

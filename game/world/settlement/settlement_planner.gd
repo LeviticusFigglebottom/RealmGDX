@@ -1030,6 +1030,7 @@ class _Ctx:
 	## compounds' levels (`flats`: [rect, y]) and the beds of the region's roads. Streets, houses and yards all take theirs from
 	## it, so where two meet they agree and no street climbs by more than the smoothed slope.
 	var smooth := false
+	var dry_y := -INF              # a ground on a bank: never laid lower than this over the water beside it
 	var rows := false
 	var flats: Array = []
 	var _lay := {}
@@ -1063,6 +1064,7 @@ class _Ctx:
 		var far := p.distance_to(hm["pos"])
 		if far < level_r + 16.0:
 			h = lerpf(float(hm["ground_y"]), h, RegionDesign._ss(level_r + 3.0, level_r + 16.0, far))
+		h = maxf(h, dry_y)
 		_lay[k] = h
 		return h
 
@@ -1346,6 +1348,9 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var recs: Array = []
 	for pf: Dictionary in profiles(design, facts, knobs):
 		LoadTrace.tick()                 # the loading card moves on between two towns
+		if (pf["hamlet"] as Dictionary).has("of"):
+			var home_id := String(pf["hamlet"]["of"])
+			pf["parish"] = recs.filter(func(o: Dictionary) -> bool: return String(o["hamlet_id"]) == home_id or String(o.get("of", "")) == home_id)
 		var out := plan_one(design, pf, knobs)
 		# A town short of three quarters of its buildings (its lanes ran out on rough or wet ground: every pass walked,
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).
