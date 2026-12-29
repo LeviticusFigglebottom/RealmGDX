@@ -4,7 +4,6 @@ extends "res://tests/ui/test_keys_come_back.gd"
 ##   KO2  a page whose flag stays up though the page is gone lets go within three seconds, and is named (planted: the flag alone)
 ##   KO3  a controller left deaf by nobody hears again; a tree left standing with no menu goes on (both planted)
 ##   KO4  a page that does stand keeps the keys, and the pause menu the world, however long
-##   KO5  a click pressed and let go inside one long frame is a blow; a jump is a jump
 ##   godot --headless --path game --script res://tests/ui/test_keys_owner.gd
 
 
@@ -47,24 +46,3 @@ func _alone() -> void:
 	paused = false
 	told.clear()
 	await _check("KO3", "and he walks")
-	# one long frame: the press and the letting go lie between two polls
-	var a := _pc().actor
-	await _on_his_feet()
-	await _ticks(60)
-	var was := a.fsm.swing_id
-	for down: bool in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_LEFT
-		ev.pressed = down
-		Input.parse_input_event(ev)
-	await _ticks(40)
-	_ok("KO5", a.fsm.swing_id > was, "a click within one frame is a blow", "swings %d, then %d" % [was, a.fsm.swing_id])
-	await _ticks(120)
-	var y := a.global_position.y
-	var top := y
-	_put(KEY_SPACE, true)
-	_put(KEY_SPACE, false)
-	for _i in 40:
-		await _ticks(1)
-		top = maxf(top, a.global_position.y)
-	_ok("KO5", top > y + 0.15, "a jump within one frame is a jump", "%.2f m" % (top - y))

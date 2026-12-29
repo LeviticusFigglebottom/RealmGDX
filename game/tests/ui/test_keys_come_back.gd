@@ -346,9 +346,16 @@ func _run() -> void:
 		return
 	w = v
 	if where == "flagon":
-		FlagonDoor.of(v).enter()
+		while bool(la.get("_veiled_busy")):         # (in a window the journey's own card is still up)
+			await _frames(1)
+		la.set("_veiled_busy", true)
+		var deaf := FlagonDoor.of(v).enter()
+		la.set("_veiled_busy", false)
+		var went := FlagonDoor.of(v).enter()
+		_ok("KB0", not bool(deaf.get("ok", true)) and bool(went.get("ok", false)), "the door asked while a card is up is not shut for good", str([deaf, went]))
 		var n := 0
-		while la.active_scene_id != "inn" and n < 3000:
+		var t0 := Time.get_ticks_msec()
+		while la.active_scene_id != "inn" and (n < 3000 or Time.get_ticks_msec() - t0 < 240000):      # (a window draws 3,000 frames in no time)
 			await _frames(1)
 			n += 1
 		w = la.active_world

@@ -52,6 +52,14 @@ func _physics(n: int) -> void:
 		await physics_frame
 
 
+func _until(what: Callable, ticks := 900) -> bool:
+	for _i in ticks:
+		if bool(what.call()):
+			return true
+		await physics_frame
+	return false
+
+
 func _stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void:
 	var y := float(v.world.landscape.ground_y_at(p.x, p.z)) + 0.1
 	v.world.teleport_player(v.player_actor, Vector3(p.x, y, p.z))
@@ -401,7 +409,7 @@ func _run() -> void:
 	var beside := hb.global_position + Vector3(1.0, 0.0, 0.0)
 	_stand(v, beside)
 	await _physics(2)
-	var rode := mounts.try_interact(slot) and mounts.is_mounted(slot)
+	var rode := mounts.try_interact(slot) and await _until(func() -> bool: return mounts.is_mounted(slot) and mounts._getting_on(slot) == null)      # (he walks round to her side and gets up)
 	var mouth := bp2 + Vector3(0.0, 0.0, 8.0)
 	mouth.y = float(v.world.landscape.ground_y_at(mouth.x, mouth.z))
 	hb.place(mouth, PI)
@@ -425,7 +433,7 @@ func _run() -> void:
 		[on_foot_no, saddled, rode, v.player_actor.global_position.distance_to(bp2), l.status(slot), int(end_st.coin_cp), items])
 
 	# ---- OQ11b and in: the archway is the way down, and the way up again
-	var off_horse := mounts.try_interact(slot) and not mounts.is_mounted(slot)
+	var off_horse := mounts.try_interact(slot) and await _until(func() -> bool: return not mounts.is_mounted(slot))
 	var horse_at := hb.global_position
 	_stand(v, v.world.barrow_way_up()["pos"], bp2)
 	await _physics(4)
