@@ -263,14 +263,15 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 		npc.setup(desc, RigWorld.style(&"brute" if is_guard else &"default"), mat, glow, &"blade" if is_guard else &"")
 		npc.begin(int(id & 0x7fffffff))
 		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
+		npc.young = TownDead.young(String(ex.get("age_band", "adult")))
 		npc.safe_pos = door_at
 		npcs[id] = npc
 		actors_by_id[id] = npc
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
 		npc.downed.connect(func(info: Dictionary) -> void:
-			if npc.needed != "" and store.is_player(int(info.get("attacker_id", 0))):      # why no further blow will end them
-				caption.emit(ScreenWords.w("valley.town_fighters.cannot", {"name": store.display_name(id), "quest": npc.needed}), "crime"))
+			if not npc.may_die() and store.is_player(int(info.get("attacker_id", 0))):      # why no further blow will end them
+				caption.emit(TownDead.why_not(store.display_name(id), npc.needed), "crime"))
 		npc.go_away()
 
 

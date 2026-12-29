@@ -8941,6 +8941,7 @@
     "valley.town_fighters.nothing": "{name} has nothing on them.",
     "valley.town_fighters.purse": "From a body",
     "valley.town_fighters.cannot": "You cannot bring yourself to kill {name}: there is still something between you. ({quest})",
+    "valley.town_fighters.cannot_young": "You cannot bring yourself to kill {name}: they have hardly begun to live.",
     "valley.town_fighters.fights_2": "Come on, then!",
     "valley.combat_encounters.watch_to_the_yard": "\"Watch! To the yard!\"",
     "valley.combat_encounters.search": "[@interact] Search {name}",

@@ -213,9 +213,10 @@ func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> voi
 	var f: Dictionary = r["f"]
 	if String(f["state"]) == "floored":              # a press of its own, over one who lies there: that is meant for their life
 		var what := dead.needed_by(a.key)
-		f["meant"] = what == "" and valley().fight_archetype(0) != "unarmed"
+		var spared := what != "" or TownDead.young(a.age)
+		f["meant"] = not spared and valley().fight_archetype(0) != "unarmed"
 		(f["actor"] as EncounterActor).set(&"mortal", bool(f["meant"]))
-		if what != "":
+		if spared:
 			dead.stays(a, what)
 		return
 	var meant := planted_all_meant or sure or _t - float(_warned.get(a.eid, -1000.0)) <= WARN_S or bool(f.get("aggro", false))

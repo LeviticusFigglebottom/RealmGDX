@@ -319,6 +319,19 @@ func _needed_here() -> void:
 	_ok("FE9", said.any(func(t: String) -> bool: return t.contains("Marta") and t.contains(String(her.get(&"needed")))), "and he is told why", said)
 
 
+	var st := _bubble().get(&"store") as Object
+	var off: Array = []
+	var young: Array = []
+	for id: int in (_bubble().get(&"npcs") as Dictionary):
+		var npc: Node = (_bubble().get(&"npcs") as Dictionary)[id]
+		var age := String((st.get(&"extra") as Dictionary)[id].get("age_band", "adult"))
+		if age in ["child", "youth"]:
+			young.append(npc.name)
+			if bool(npc.call(&"may_die")):
+				off.append(npc.name)
+	_ok("FE9", not young.is_empty() and off.is_empty(), "nobody young dies in her room, by their age", [young, off])
+
+
 ## A journey saved in her room after her welcome stood still at that step when it was loaded. Read back outside with F9, then in again.
 func _stuck_save() -> void:
 	await _key(KEY_F5)

@@ -46,6 +46,12 @@ func needed_by(key: String) -> String:
 	return needs(lv.session, key)
 
 
+## Nobody who is not grown dies of his blade, whatever their size: it is asked of the age they have (a town's children are `youth`
+## from fourteen and nearly as tall as the grown). The town's crowd, its hall and Marta's old room all ask here.
+static func young(age: String) -> bool:
+	return age in ["child", "youth"] and not planted_unneeded
+
+
 static var planted_unneeded := false      # tests only (test_town_dead TD8)
 
 
@@ -95,7 +101,12 @@ static func _names(e: Dictionary, name: String) -> bool:
 func stays(a: ValleyResidents.Agent, what: String) -> void:
 	if not _told.has(a.key):
 		_told[a.key] = true
-		_tf.valley().hud.show_toast(ScreenWords.w("valley.town_fighters.cannot", {"name": a.speaker, "quest": what}))
+		_tf.valley().hud.show_toast(why_not(a.speaker, what))
+
+
+## Why they live: `what` still needs them, or ("") they are young.
+static func why_not(name: String, what: String) -> String:
+	return ScreenWords.w("valley.town_fighters.cannot", {"name": name, "quest": what}) if what != "" else ScreenWords.w("valley.town_fighters.cannot_young", {"name": name})
 
 
 var _told := {}

@@ -122,9 +122,10 @@ func _run() -> void:
 	tf = v.town_fighters()
 	res = v.ai_director.residents
 	await _needed()
+	await _young()
 	await _killed()
 	await _after()
-	for id: String in ["TD1", "TD2", "TD3", "TD4", "TD5", "TD6", "TD7", "TD8"]:
+	for id: String in ["TD1", "TD2", "TD3", "TD4", "TD5", "TD6", "TD7", "TD8", "TD9"]:
 		if not _came.has(id):
 			ok(id, false, "this part was reached (a script error ends a part without a word)")
 	LJ.finish(self, j)
@@ -153,6 +154,36 @@ func _needed() -> void:
 	await LJ.press(self, v, &"interact")
 	await _physics(10)
 	ok("TD1", String(tf.row_of(marta.key).get("f", {}).get("state", "")) != "floored", "a hand, and she is up")
+
+
+## Neither a child nor a youth dies of his blade, whatever their size: the age is asked.
+func _young() -> void:
+	var ages := {}
+	for a: ValleyResidents.Agent in res.agents:
+		ages[a.age] = int(ages.get(a.age, 0)) + 1
+	var y: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in res.agents:
+		if a.age == "youth" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not a.hidden_as_duelist and not res.external_hold.has(a.eid):
+			y = a
+			break
+	print("INFO ages in the town: %s; the youth: %s" % [ages, y.key if y != null else "none out of doors, a grown one is given the age"])
+	if y == null:
+		y = _agent(["tessa_road", "mags", "tobble", "wendel_marsh"])
+		if y == null:
+			ok("TD9", false, "somebody is out of doors")
+			return
+		y.age = "youth"
+	if not await _fell(y):
+		ok("TD9", false, "struck down", y.key)
+		return
+	await _physics(60)
+	for _i in 5:
+		await _before(_lies(y))
+		await _blow()
+	ok("TD9", _lives(y.key) and tf.dead._told.has(y.key), "five cuts over a youth, and they live; it was said why", [y.key, TownDead.why_not(y.speaker, "")])
+	TownDead.planted_unneeded = true
+	ok("TD9", not TownDead.young("youth"), "PLANTED: with the age unasked nothing would spare them")
+	TownDead.planted_unneeded = false
 
 
 func _killed() -> void:
