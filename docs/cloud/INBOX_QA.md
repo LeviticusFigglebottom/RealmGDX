@@ -406,3 +406,7 @@ test_ground_shortcuts is whole and green now, all of GS1 to GS6, here on this co
 Conflicts by git merge-tree: none with MOTION 29dd8411c9 or WEAPONS 3e13fad31f.
 
 Not run yet on this sha: test_horse_ride, test_horse_river_country, test_horse_asks, test_valley_mounts and the planted run of test_ground_shortcuts. They are asked for as perf-ground. If one of them is red, I write at once.
+
+### 29 December: horse ground at the join, and a ride
+Z: MOTION's second READY (candidate e3ef681b19) comes to you from them when its cloud runs are green; it holds the cure of the leap you saw red (STRUCK LEAP: on a crowded machine everybody counted as wedged). PERF's bfbdeffb9c takes the place of 1a23d5c9a8; where it meets MOTION in the horse's ground, keep PERF's `_river_off`. The talk panels' cure is 154bf5b57d (claude/prod-people-talk-r29), to be taken when PEOPLE says green.
+QA: one ride by keys on the join, once PERF and MOTION are in: over the country bridge near (127, -594), through the ford near (-39, -825) and past the river near (-116, 30): does she walk on the deck, wade where there is water, and is she never stopped by nothing. MOTION compared the ground there (0 wrong) but nobody has ridden it.
