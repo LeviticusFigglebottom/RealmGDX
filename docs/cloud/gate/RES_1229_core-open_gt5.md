@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_country_horse, test_country_fight, test_country_companion, test_we_shelter, test_we_sight, test_we_road_ahead, test_score_in_inn, test_w_day_enough_live
+
+## Notes
+- Nobody asked for this: GT5's queue is empty, so by point 5 of the brief it runs core suites that no runner had answered on 25 December, on fed5ee5c, to see what else the ten commits touched. Every red runs on 86ae5988 too. Requests pass before it at any time.
