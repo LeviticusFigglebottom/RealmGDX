@@ -26,6 +26,7 @@ const Source := preload("res://ui/map/chart_source.gd")
 const Ground := preload("res://ui/map/chart_ground.gd")
 const Book := preload("res://ui/map/place_book.gd")
 const Goal := preload("res://quests/quest_goal.gd")
+const UiWindow := preload("res://ui/kit/ui_window.gd")
 const SHAPES: Array[Vector2] = [Vector2(842, 540), Vector2(1200, 560), Vector2(420, 640)]
 const SPANS: Array[float] = [0.0, 1500.0, 700.0, 330.0, 210.0]      # 0: the whole
 
