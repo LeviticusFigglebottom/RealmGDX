@@ -13,6 +13,7 @@ const H := 400
 
 var _own: Camera3D
 var _calm := false
+var _side := ""               # side=right,...: the guard of the directional style; else the plain one
 
 
 func _initialize() -> void:
@@ -44,10 +45,11 @@ func _wait(n: int) -> void:
 
 
 func _run() -> void:
-	var args := {"out": "user://jump_guard", "what": "jump,guard", "body": "masc", "worn": "", "kit": "unarmed,arming_sword+kite_shield,great_axe"}
+	var args := {"out": "user://jump_guard", "what": "jump,guard", "body": "masc", "worn": "", "side": "", "kit": "unarmed,arming_sword+kite_shield,great_axe"}
 	for s: String in OS.get_cmdline_user_args():
 		args[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	_calm = args.has("calm")
+	_side = args.side
 	DirAccess.make_dir_recursive_absolute(String(args.out))
 	var look := {"body": args.body, "build": "broad" if args.body == "masc" else "lean", "height": "average", "skin": "olive", "hair": {"style": "cropped", "colour": "black"}, "beard": {"style": "none"}}
 	var lv: Node = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
@@ -209,7 +211,7 @@ func _guard(pc: PlayerController, a: RigActor, at: Vector3, v: String) -> Array:
 	a.anim.ready = true
 	await _wait(40)
 	out.append(await _shot(a, pc, v))
-	a.command(&"block", {"on": true, "dir": &"right"})
+	a.command(&"block", {"on": true, "dir": StringName(_side)})
 	await _wait(5)
 	out.append(await _shot(a, pc, v))
 	await _wait(40)

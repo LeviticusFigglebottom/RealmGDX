@@ -14,6 +14,7 @@ class Play extends RefCounted:
 	var fade_s := 0.2
 	var over := 0.0                  # seconds since a clip that is played once came to its end
 	var begun := false               # it has been drawn before: what it does now follows on something
+	var blood := 0.0                 # 0 clean .. 1: how bloody its hide is (Blood)
 
 
 var model: CreatureModel = null
@@ -97,9 +98,10 @@ func begin() -> void:
 	_n = 0
 
 
-## What the shader is told of one body: phase, the phase it comes from (or 2 + the seconds since its fall ended), fade, clip.
+## What the shader is told of one body: phase, the phase it comes from (or 2 + the seconds since its fall ended), fade (and
+## in its whole twos the fifth bits of both clips, then eight steps of blood), clip.
 static func row(p: Play, coat: int) -> Color:
-	return Color(p.phase, 2.0 + p.over if p.over > 0.0 and p.fade <= 0.0 else p.last_phase, smoothstep(0.0, 1.0, p.fade) + 2.0 * float(p.clip >> 4) + 4.0 * float(p.last >> 4), float((p.clip & 15) + 16 * (p.last & 15) + 256 * coat))
+	return Color(p.phase, 2.0 + p.over if p.over > 0.0 and p.fade <= 0.0 else p.last_phase, smoothstep(0.0, 1.0, p.fade) + 2.0 * float(p.clip >> 4) + 4.0 * float(p.last >> 4) + 8.0 * roundf(clampf(p.blood, 0.0, 1.0) * 7.0), float((p.clip & 15) + 16 * (p.last & 15) + 256 * coat))
 
 
 func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:

@@ -260,6 +260,7 @@ var _block_stun_prev := 0.0
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
 	a.set_meta(&"controller", self)         # whoever shakes the ground under him finds his lens by it (MonsterPresence)
+	a.fallen_judge = _fallen_off
 	readiness.watch(a)
 	a.rests_arms = true
 	slot = p_slot
@@ -578,6 +579,45 @@ func aim_ray() -> Dictionary:
 	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
 	var at := actor.global_position + Vector3(0.0, 1.34, 0.0) if actor != null else Vector3.ZERO
 	return {"origin": at, "forward": (-cb.z).normalized(), "from_camera": false}
+
+
+const FALLEN_OFF_M := 0.45     # this near the middle of his view (m, at the body)
+const FALLEN_REACH_M := 2.0
+const FALLEN_TP_PITCH := -0.42 # over his shoulder: the camera tilted this far (it stands at TP_INITIAL_PITCH by itself)
+
+## How far from the middle of the view one who lies on the ground is (m), INF when the player does not look down at him: with
+## his own eyes what the crosshair is on, over his shoulder the way the camera is turned and tilted (its line runs through the
+## hero's breast, and comes down metres beyond a man at his feet). Mouse and stick turn the same view. While somebody is
+## locked it is him he means; only in his own view, where the lock does not turn the lens, may he look down at one who lies
+## at his feet while the locked one is far out of his reach (LOCK_FAR_M).
+func _fallen_off(t: RigActor) -> float:
+	var fp := view == &"fp"
+	if actor == null or (lock != null and lock.target_id != "" and not (fp and _locked_far())):
+		return INF
+	var out := INF
+	var way := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	var eye := aim_ray()
+	for hb: Hurtbox in t._hurt_areas():
+		if hb.zone == &"arm":
+			continue
+		var at := hb.centre()
+		var flat := Vector3(at.x - actor.global_position.x, 0.0, at.z - actor.global_position.z)
+		if flat.length() > FALLEN_REACH_M:
+			continue
+		if fp:
+			var to := at - (eye.origin as Vector3)
+			if to.dot(eye.forward) > 0.0:
+				out = minf(out, to.cross(eye.forward).length())
+		elif cam_pitch < FALLEN_TP_PITCH and flat.dot(way) > -0.2:
+			out = minf(out, flat.cross(way).length())
+	return out if out <= FALLEN_OFF_M else INF
+
+
+const LOCK_FAR_M := 4.0
+
+func _locked_far() -> bool:
+	var at: Variant = lock.current().get("point", null)
+	return at is Vector3 and (at as Vector3).is_finite() and (at as Vector3).distance_to(actor.global_position) > LOCK_FAR_M
 
 
 ## A short camera kick for a hit taken or a guard break (feedback.json camera_shake). Nothing under motion

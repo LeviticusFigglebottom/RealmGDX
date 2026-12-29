@@ -431,7 +431,7 @@ func _after_the_fall() -> void:
 func _read(c: Color) -> Array:
 	var code := int(c.a + 0.5)
 	var over := int(c.b * 0.5 + 0.0005)
-	return [(code & 15) + 16 * (over & 1), ((code >> 4) & 15) + 16 * (over >> 1), c.b - 2.0 * float(over), code >> 8]
+	return [(code & 15) + 16 * (over & 1), ((code >> 4) & 15) + 16 * ((over >> 1) & 1), c.b - 2.0 * float(over), code >> 8, over >> 2]
 
 
 func _rows() -> void:
@@ -444,11 +444,12 @@ func _rows() -> void:
 				p.clip = clip
 				p.last = last
 				p.fade = fade
+				p.blood = float((clip + last) % 8) / 7.0
 				var got := _read(CreatureCrowd.row(p, 3))
-				bad += int(got[0] != clip or got[1] != last or absf(float(got[2]) - smoothstep(0.0, 1.0, fade)) > 0.001 or got[3] != 3)
+				bad += int(got[0] != clip or got[1] != last or absf(float(got[2]) - smoothstep(0.0, 1.0, fade)) > 0.001 or got[3] != 3 or got[4] != (clip + last) % 8)
 				var was := _read(Color(0.0, 0.0, smoothstep(0.0, 1.0, fade), float(clip + 16 * last + 256 * 3)))
 				old += int(was[0] != clip or was[1] != last or was[3] != 3)
-	_ok("ROW", "every clip of %d is read back as it was given, with its blend and its coat" % CreatureLibrary.MAX_CLIPS, bad == 0 and old > 500, "%d wrong; planted, as it was: %d" % [bad, old])
+	_ok("ROW", "every clip of %d is read back as it was given, with its blend, its coat and the blood on it" % CreatureLibrary.MAX_CLIPS, bad == 0 and old > 500, "%d wrong; planted, as it was: %d" % [bad, old])
 
 
 class Level extends Node3D:

@@ -84,6 +84,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 	m.set_shader_parameter(&"end_mask", _mask(["dead"] + (spec.get("ends", []) as Array)))
 	m.set_shader_parameter(&"draw_mask", _mask(spec.get("draws", []) as Array))
 	m.set_shader_parameter(&"cool_mask", _mask(spec.get("cools", []) as Array))
+	m.set_shader_parameter(&"blood", Blood.colour_of(String(spec.get("id", ""))))
 	for k: Variant in (spec.get("look", {}) as Dictionary):      # {"rim", "eye_shine"}: a beast of the dark woods
 		m.set_shader_parameter(StringName(String(k)), float(spec["look"][k]))
 	if crowd:

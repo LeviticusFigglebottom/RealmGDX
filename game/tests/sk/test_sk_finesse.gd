@@ -494,8 +494,8 @@ func _run() -> void:
 	var head1 := await _loose(v, post, 18, true)
 	var d0 := float(shot0.get("draw", 1.0))
 	var d1 := float(shot1.get("draw", 1.0))
-	var base_ok := absf(float(shot0.get("speed_mps", 0.0)) - lerpf(28.0, float(shot0.get("vmax", 0.0)), d0)) < 0.05 \
-		and absf(float(shot0.get("damage", 0.0)) - snappedf(float(shot0.get("base_damage", 0.0)) * lerpf(0.65, 1.25, d0), 0.1)) < 0.11 \
+	var base_ok := absf(float(shot0.get("speed_mps", 0.0)) - BowDraw.speed_mps(d0, float(shot0.get("vmax", 0.0)))) < 0.05 \
+		and absf(float(shot0.get("damage", 0.0)) - snappedf(float(shot0.get("base_damage", 0.0)) * BowDraw.damage_mult(d0), 0.1)) < 0.11 \
 		and is_equal_approx(float(head0.get("headshot_mult", 0.0)), 1.5)
 	_gate("FIN5", not bool(side0["swing"].get("backstab", true)) and bool(front0["hit"]) and bool(side0["hit"]) and base_ok,
 		"planted fault (no perk): a dagger stab 75 degrees off the post's back is a plain blow; the arrow's speed, damage at its draw and head shot are the table's",
@@ -504,8 +504,8 @@ func _run() -> void:
 			float(shot0.get("armor_pierce", 0.0)), float(head0.get("headshot_mult", 0.0))])
 	var hi1: Dictionary = head1.get("hit_info", {})
 	var want_ap := clampf(float(shot0.get("armor_pierce", 0.0)) - float(r_mods0.get("pierce_add", 0.0)) + float(r_mods1.get("pierce_add", 0.0)), 0.0, 0.9)
-	_gate("FIN8", absf(float(shot1.get("speed_mps", 0.0)) - lerpf(28.0, float(shot1.get("vmax", 0.0)), d1) * 1.2) < 0.05
-		and absf(float(shot1.get("damage", 0.0)) - snappedf(float(shot1.get("base_damage", 0.0)) * lerpf(0.85, 1.25, d1), 0.1)) < 0.11
+	_gate("FIN8", absf(float(shot1.get("speed_mps", 0.0)) - BowDraw.speed_mps(d1, float(shot1.get("vmax", 0.0))) * 1.2) < 0.05
+		and absf(float(shot1.get("damage", 0.0)) - snappedf(float(shot1.get("base_damage", 0.0)) * BowDraw.damage_mult(d1, 0.2), 0.1)) < 0.11
 		and float(r_mods1.get("pierce_add", 0.0)) - float(r_mods0.get("pierce_add", 0.0)) >= 0.19
 		and absf(float(shot1.get("armor_pierce", 0.0)) - want_ap) < 0.005
 		and is_equal_approx(float(head1.get("headshot_mult", 0.0)), 1.875)

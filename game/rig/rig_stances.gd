@@ -153,7 +153,7 @@ const STANCES := {
 		# (behind the hip the left arm on the grip lay through the chest, test_arm_clear).
 		# (29 December: over the shoulder in one hand, the left arm hung there idle at a walk, a run and in a jump.) Both hands on the
 		# hilt, held low before the belt, the point up and out to the left.
-		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-2.40, 1.00, 5.60), fwd = Vector3(0.62, 0.62, 0.48), up = Vector3(-0.45, 0.55, -0.70), pole = Vector3(-1.00, -0.50, 0.00)}},
+		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-1.90, 1.30, 5.00), fwd = Vector3(0.62, 0.62, 0.48), up = Vector3(-0.45, 0.55, -0.70), pole = Vector3(-1.00, -0.50, 0.00)}},
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -30, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 38, 0), hips_offset = Vector3(0, -0.5, -0.3), feet = _FEET_GREAT,
 			r = {fist = Vector3(-2.00, 2.40, 6.40), fwd = Vector3(-0.45, -0.25, -0.86), up = Vector3(-0.12, 0.97, -0.22), pole = Vector3(-1.00, -0.10, -0.20)}},
 		# Guard: across the body, the hilt by the right hip and the point above the left shoulder (reads from behind).

@@ -8,6 +8,7 @@
 //        14 membrane 15 chitin 16 air 17 ember (brightens as it draws breath) 18 crystal 19 worn stone
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/blood.gdshaderinc"
 
 uniform sampler2DArray coats : source_color, filter_nearest_mipmap, repeat_disable;
 uniform sampler2D clip_tex : filter_nearest, repeat_disable;
@@ -23,6 +24,7 @@ uniform int stone_comes = 0;     // ... in which that comes over him, from his r
 uniform int stone_goes = 0;      // ... and in which he wakes out of it, from the head down
 uniform float hot_peak = 1.0;    // ... till this far through them (where a blow lands), and dies down after
 uniform float glow_energy = 1.7;
+uniform vec3 blood : source_color = vec3(0.36, 0.05, 0.035);   // what this kind bleeds (Blood.colour_of)
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
 uniform bool crisp_cut = false;  // looks share a mesh: what a coat cuts is cut in the full picture, not only in its far mipmaps
 uniform float eye_shine = 0.0;   // eyes give a little light back to whoever they look at
@@ -41,6 +43,8 @@ varying flat vec3 tinted;
 varying flat float ghost;                 // how far this one is faded for the lens (ActorFader)
 varying float loose;
 varying float heat;
+varying flat float bloody;       // 0..1: how much of its hide is bloody
+varying vec3 bind_pos;           // the hide before any pose: the stains do not swim
 varying float gone;              // 0 alive .. 1 out
 varying flat vec2 stone_line;     // (height, 1: he is stone above it, -1: below it, 0: nowhere)
 varying flat float own;          // 0..1, its own number: no two in step
@@ -131,12 +135,15 @@ void vertex() {
 	heat = 0.0;
 	gone = 0.0;
 	stone_line = vec2(0.0);
+	bloody = 0.0;
+	bind_pos = VERTEX;
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
-		int over = int(INSTANCE_CUSTOM.z * 0.5 + 0.0005);          // z = the blend + 2 (its clip is past the 16th) + 4 (the one before is)
+		int over = int(INSTANCE_CUSTOM.z * 0.5 + 0.0005);          // z = the blend + 2 (its clip is past the 16th) + 4 (the one before is) + 8 for each of 7 steps of blood
 		float blend = INSTANCE_CUSTOM.z - 2.0 * float(over);
+		bloody = float(over >> 2) / 7.0;
 		int clip = (code & 15) + 16 * (over & 1);
-		int last = ((code >> 4) & 15) + 16 * (over >> 1);
+		int last = ((code >> 4) & 15) + 16 * ((over >> 1) & 1);
 		mat4 m = posed(int(UV2.x + 0.5), clip, last, blend, INSTANCE_CUSTOM);
 		vec3 v = (m * vec4(VERTEX, 1.0)).xyz;
 		vec3 n = mat3(m) * NORMAL;
@@ -323,6 +330,18 @@ void fragment() {
 		} else if (k == 6 || k == 10 || k == 17) {
 			EMISSION *= 1.0 - gone;
 			ALBEDO = mix(ALBEDO, c.rgb * 0.10 + vec3(0.015), gone);      // slag, dead glass
+		}
+	}
+	if (bloody > 0.0 && (k < 5 || k == 7 || (k > 11 && k < 16) || k == 19)) {       // not on eyes, light, veils, slime, water
+		vec3 cell = floor(bind_pos / 0.035);
+		vec3 patch_of = floor(bind_pos / 0.16);
+		float big = blood_hash(patch_of.xy + patch_of.z * 5.3);
+		float small = blood_hash(cell.xy + cell.z * 2.9);
+		if (big < bloody * 0.75 && small < 0.25 + 0.6 * bloody) {
+			ALBEDO = bloodied(ALBEDO, 1.0, blood);
+			v_sheen = 0.0;
+			rough = 0.6;
+			spec = 0.08;
 		}
 	}
 	if (stone_line.y != 0.0) {
