@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 120 to go**, GT7, 2026-12-29 23:39 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 119 to go**, GT7, 2026-12-29 23:41 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **63 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **64 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -95,3 +95,4 @@
 | test_db_site_after | 6cde80064 | pass | 46 | 3.0 | 0 |
 | test_we_ice_lands | 6cde80064 | pass | 123 | 4.6 | 0 |
 | test_enlist_frontier | 6cde80064 | pass | 360 | 4.8 | 0 |
+| test_we_roads_e2e | 6cde80064 | pass | 201 | 4.7 | 0 |
