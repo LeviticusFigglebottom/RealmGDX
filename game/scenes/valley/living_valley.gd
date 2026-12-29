@@ -2143,8 +2143,8 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 		var hero_pos := player_actor.global_position
 		if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null and is_instance_valid(ai_director.residents):
 			for ag: ValleyResidents.Agent in ai_director.residents.agents:
-				if ag == null or ag.phase not in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
-					continue
+				if ag == null or ag.phase not in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or ag.age == "child" or ag.hidden_as_duelist:
+					continue                          # (no child is ever locked; whoever stands in a fighter's body has that body's row)
 				if hero_pos.distance_to(ag.pos) > LockOnTargeter.BREAK_RANGE_M:
 					continue
 				rows.append({
@@ -2164,7 +2164,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 				if not tw.live:
 					continue
 				for ca: SettlementCrowd.Agent in tw.agents:
-					if ca == null or not ca.drawn or ca.rig == null or not is_instance_valid(ca.rig):
+					if ca == null or ca.age == "child" or not ca.drawn or ca.rig == null or not is_instance_valid(ca.rig):
 						continue
 					var cpos := ca.rig.global_position
 					if hero_pos.distance_to(cpos) > LockOnTargeter.BREAK_RANGE_M:
@@ -5066,6 +5066,16 @@ func fight_hitstop(_slot: int, seconds: float) -> void:
 	_hitstop_t = seconds
 
 
+var _town_fighters: TownFighters = null
+
+
+## Belorgard's people when somebody raises a hand to them.
+func town_fighters() -> TownFighters:
+	if _town_fighters == null:
+		_town_fighters = TownFighters.new(self)
+	return _town_fighters
+
+
 ## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
 func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	return dungeon_fight().pick_target(local_slot, reach, arc_cos)
@@ -5888,6 +5898,7 @@ func _tick_live_combat(dt: float) -> void:
 			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
 			var we := WeWeatherLife.on(self)
+			town_fighters().tick(dt)
 			combat_encounters.set_player_targets([{
 				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,

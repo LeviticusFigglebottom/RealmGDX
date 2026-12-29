@@ -1045,6 +1045,23 @@ func _rig_id(a: Agent) -> String:
 	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
 
 
+## The look of `a` once more, for a second body of the same person (TownFighters): the very same face and clothes, a copy of its own.
+func look_again(a: Agent) -> NpcLook:
+	return NpcAssembler.look_for(_look_person(a), _look_ctx(a))
+
+
+## `a` was taken from their day by another hand and stands somewhere else now: they walk back to what they were at.
+func back_to_day(a: Agent) -> void:
+	external_hold.erase(a.eid)
+	a.hidden_as_duelist = false
+	a.put = a.pos
+	a.base = Vector2(a.pos.x, a.pos.z)
+	a.aside.at = Vector2.ZERO
+	a.aside.v = Vector2.ZERO
+	if a.phase == PH_AT or a.phase == PH_WALK:
+		_route(a, a.target)
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	var gen := int(a.person.get("gen", 0))

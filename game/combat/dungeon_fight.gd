@@ -91,6 +91,8 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 	var sight_excl: Array[RID] = host.call(&"fight_shot_exclude", slot)
 	var best: Dictionary = {}
 	var best_d := INF
+	var by: Dictionary = {}             # one of the town who fights nobody: struck only when no foe is in the swing's way
+	var by_d := INF
 	for row_v: Variant in foes.get_lock_on_candidates(slot, false):
 		var row: Dictionary = row_v
 		if not bool(row.get("valid", false)):
@@ -109,10 +111,15 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			continue
 		if String(row["id"]) == locked_id:
 			return row
+		if bool(row.get("bystander", false)):
+			if dist < by_d:
+				by_d = dist
+				by = row
+			continue
 		if dist < best_d:
 			best_d = dist
 			best = row
-	return best
+	return best if not best.is_empty() else by
 
 
 ## One swing begun and landed in one call (tools and tests that have no swing playing).

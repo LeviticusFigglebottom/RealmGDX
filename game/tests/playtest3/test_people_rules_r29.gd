@@ -212,6 +212,10 @@ func _way_back() -> void:
 	u.check(marked.call() and open.size() == 2, "PR8 two killings before the watch: an outlaw with two charges", [marked.call(), open.size()])
 	law.answer_charges(0, open.filter(func(c: Dictionary) -> bool: return int(c.ev) == int(evs[0])))
 	u.check(marked.call(), "PR8 one of the two answered: an outlaw still")
+	law.decay(0)
+	law._st(0)["decay_day"] = law.today() - 1
+	law.decay(0)
+	u.check(marked.call() and law.open_charges(0).size() == 1, "PR8 a day later, a killing still to answer for: an outlaw still", law.open_charges(0))
 	law.answer_charges(0, law.open_charges(0))
 	u.check(not marked.call() and s.deeds.arrest_goal(0).is_empty(), "PR8 both answered: an outlaw no more", s.deeds.arrest_goal(0))
 	# An old journey: the mark, and nothing behind it.

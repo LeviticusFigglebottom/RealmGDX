@@ -3171,6 +3171,11 @@ func _down(push := Vector3.ZERO) -> void:
 	_topple(push)
 
 
+## Struck down and not killed, by whoever keeps count of this body's health elsewhere (the encounters).
+func knock_down(push := Vector3.ZERO) -> void:
+	_down(push)
+
+
 func die(push := Vector3.ZERO) -> void:
 	if dead:
 		return
