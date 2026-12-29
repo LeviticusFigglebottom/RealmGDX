@@ -1,6 +1,18 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
-**29 December, 15:23 UTC: new GT3 session has started and can push. Now: toolchain, then gem-a (fed5ee5cde), test_every_script_loads, test_country_kept and test_country_settings first.**
+
+## HANDOFF 29 December (GT3; kept true, last at 21:37 UTC)
+
+**At work.** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine, nothing of mine is to be merged.
+
+**What this day has shown**
+- **The ten audited commits (fed5ee5cd), part gem-a: all eight suites green.** One new red against 86ae59887 found on the way: test_sk_finesse_keys FINK6 (8126f7c5a2: horse_body.gd reads `MountData._drain` before anything has loaded it; in the test only).
+- **The last build 86ae59887 has a real fault: HeroWay leads the player off open steps.** test_rig's stairs; the player gets into none of the stilt houses and wagon tents (6 of 134 houses, 3 forms). Mended by d487f9c61 (claude/prod-motion-r29, in cloud-z-r29); proved by test_rig, test_stairs_walked, test_house_entries. Branches without it (prod-worldgen-r29) still show it in test_settlement_doors.
+- **cloud-z-r29 (cefffc1d3a, c6b837517e) shut the player into a talk that Esc does not close.** Cure 154bf5b57d on claude/prod-people-r29, proved (first evening in the hall 10 of 10). Look that it is in before a build.
+- **Old journeys keep their country on prod-worldgen-r29 95ae770b1**, bit for bit (20,397 sums, 0 differ); they did not on f0ba2d745 and 9da8f3e34. Ask the comparison again when that branch moves on.
+
+**Reds that are the test's, not to be chased again:** test_bare_foes_aim (burn of the last shot, spent Will); test_orientation_live OQ11 (must look at the mare: one argument, RES_1229_195352_people_gt3); test_z_audit2 ZC2; test_plant_bodies "PB6 planted"; test_vault_crypt_walk VK3; test_at_ease two rows of the small body in the saddle; test_n_home_inside_e2e HI09 (the hearth's prompt wins at the door: that one may be the game's).
+**Waits for a word of the lead:** test_biome_flora's two pins of Belorgard's plants (red since 25 December with the same digests).
 
 ## HANDOFF 25 Dec (GT3, last; 20:36 UTC)
 
