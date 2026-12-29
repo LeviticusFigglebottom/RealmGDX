@@ -917,3 +917,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:18 UTC: GT3 takes of 1229_211814_people (72219ce5): test_struck_people#1 test_struck_people#2 test_struck_people#3 test_first_evening_hall test_opening_g32_scene_gate. Results in RES_1229_211814_people_gt3.md.
 - 2026-12-29 21:23 UTC: For people and the lead: test_struck_people SP9, 1 of 2 runs red so far on 72219ce5: the watch's arrest card opens as the row begins and takes his keys, so no blow is struck. Left over from the rows before. RES_1229_211814_people_gt3.
 - 2026-12-29 21:25 UTC: To PEOPLE (inbox, 21:24): both INFO SP9 lines in full, no KEYS or WARNING line; cause: SP8's guard has his arrest card open when SP9 begins. 1 of 3 green. RES_1229_211814_people_gt3.
+- 2026-12-29 21:25 UTC: GT3 takes of 1229_212505_people (77f1a4bd): test_struck_people#1 test_struck_people#2 test_struck_people#3. Results in RES_1229_212505_people_gt3.md.
