@@ -1,21 +1,21 @@
-# Result 1229_222413_lead-core_gt3 (part, 78 to come, 23:36 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 75 to come, 23:41 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_inn_town, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_saddle_pass, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_ws3_hamlet_talk_live, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 104 of 183 rows run, 97 green, 7 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 79.
+**Part 1 of 6: 108 of 183 rows run, 100 green, 8 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 75.
 
-To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_valley_player_words (red).
+To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_valley_player_words (red).
 
 ### Reds, each as it comes
 - **test_config_live_quests** (row 11 checks, 1 red): `quests.director_strength`: off against normal gives the same quests over 14 days (2 quests, 0 nudges, 1 spawned). A sister row (`quests.complication_rate`) was red in the same way on 4d04747b, 25 December. **OLD:** red in the same row again alone and on 86ae59887.
-- **test_sk_finesse_keys** FINK6, 8 of 9, 2 SCRIPT ERRORs: **NEW against 86ae59887** (9 of 9 there; proved this afternoon, RES_1229_181704_weapons_gt3; not run again). It came with 8126f7c5a2, one of the ten audited commits: `HorseBody._stamina` reads the table `MountData._drain[_gait_i]` before anything has loaded it. Seen with a bare HorseBody in the test only; in a journey the data is loaded long before. Cure, one line: `MountData.fresh()` at the top of `_stamina`, or ask `MountData.gait_drain(gait)`.
+- **test_sk_finesse_keys** FINK6, 8 of 9, 2 SCRIPT ERRORs: **NEW against 86ae59887** (9 of 9 there; proved this afternoon, RES_1229_181704_weapons_gt3; not run again). It came with 8126f7c5a2, one of the ten audited commits: `HorseBody._stamina` reads the table `MountData._drain[_gait_i]` before anything has loaded it. Seen with a bare HorseBody in the test only; in a journey the data is loaded long before. Cure, one line: `MountData.fresh()` at the top of `_stamina`, or ask `MountData.gait_drain(gait)`. Since then answered in the round-two branches by 289b338a65 (the test asks for the numbers first); it stands red on 6cde80064 only.
 - input_lint --strict-raw: no red. The first call (22:35) failed on my own command line (the script path was cut off, "unknown option"); called rightly by hand on the same commit it ends 0: 136 actions, 0 schema errors, 0 raw-key matches.
 - **test_pad_reach_all_screens**: 1 SCRIPT ERROR, "Trying to assign invalid previously freed instance", in the test itself (`_audit`, line 74: `var start: Control = r["start"]`). It is at the page "New Journey / Where you begin": the control on which the audit began is gone when the walk ends, `_audit` breaks off, and the three P1 rows of that page are NOT checked. The other rows go on. **OLD:** the same error at the same page in the repeat and on 86ae59887. Those three rows have been unchecked since before the last build.
 - **test_valley_player_words** W1, 4 of 5: the row asks for more than 10 toast literals in the scripts of the valley and finds 5; the list of bad words is empty, so nothing is wrong with a text the player reads. The same red with 4 literals stood on 8e72c007 before. Presumably most toasts no longer stand as literals in the scripts (they go through ScreenWords.w). **OLD:** W1 is red in the repeat and on 86ae59887 as well.
-- **test_bout_and_guard** BT4, 40 of 41: "with a foe two metres behind him the Flagon's door is no less a door". **NEW against 86ae59887** (41 of 41 there; red in the repeat alone as well). By the code it is the test that is behind, not the game: in a new journey the Flagon is now the hall in the town with an open door, and `FlagonDoor.on_step` gives no words and no key there on purpose ("an open door: one walks in", 728ba61717, people). The row still waits for the old door's words. A run with the old rooms (`RoomsSwitch.new_journeys = RoomsSwitch.OLD`) is on its way to prove it.
+- **test_bout_and_guard** BT4, 40 of 41: "with a foe two metres behind him the Flagon's door is no less a door". **NEW against 86ae59887** (41 of 41 there; red in the repeat alone as well). It is the test that is behind, not the game: in a new journey the Flagon is now the hall in the town with an open door, and `FlagonDoor.on_step` gives no words and no key there on purpose ("an open door: one walks in", 728ba61717, people). The row still waits for the old door's words. **Proved:** the same test on the same commit with one line more at the top of `_initialize`, `RoomsSwitch.new_journeys = RoomsSwitch.OLD`, is 41 of 41 green. So the test needs that line, or the row a second half for the open door; nothing in the game stands in the way of the build here.
 
-104 pass, 9 not; SCRIPT ERROR lines 5; leaks at exit: test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
+106 pass, 10 not; SCRIPT ERROR lines 5; leaks at exit: test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -52,6 +52,7 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_homes_enter | PASS | 182 | 4.3 | 2 |
 | test_inn_awareness_eye | PASS | 63 | 5.2 | 1 |
 | test_inn_collision_audit | PASS | 55 | 4.9 | 2 |
+| test_inn_town | **red** | 153 | 5.3 | 1 |
 | test_journey_experiences | PASS | 159 | 4.5 | 0 |
 | test_keys_come_back_pairs_2 | PASS | 151 | 5.6 | 1 |
 | test_kin_greets_5 | PASS | 338 | 4.5 | 2 |
@@ -81,6 +82,7 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_realm_laws | PASS | 54 | 3.0 | 2 |
 | test_review_empty_state_refresh | PASS | 37 | 3.1 | 1 |
 | test_road_life_model | PASS | 83 | 3.0 | 2 |
+| test_saddle_pass | PASS | 84 | 3.2 | 1 |
 | test_score_voice | PASS | 50 | 3.2 | 2 |
 | test_screen_jargon_scrub | PASS | 48 | 3.0 | 2 |
 | test_settlement_actors | PASS | 98 | 3.1 | 2 |
@@ -129,6 +131,7 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_works_unit | PASS | 41 | 3.1 | 2 |
 | test_world_furnished_inn | PASS | 101 | 3.8 | 2 |
 | test_world_living_economy | PASS | 46 | 3.1 | 2 |
+| test_ws3_hamlet_talk_live | PASS | 157 | 4.3 | 1 |
 | test_ws5b_market_price | PASS | 51 | 3.3 | 1 |
 | test_ws7_economy | PASS | 134 | 4.3 | 1 |
 | test_ws8b_barrow_save | PASS | 108 | 3.4 | 2 |
@@ -161,6 +164,13 @@ test_config_live_quests.on_86ae5988:
 ```
 CHECK FAIL quests.director_strength: off against normal changes the valley's quests over 14 days 2 quests, 0 nudges, 1 spawned: [["feud", "active", "simmer", 0, "", 3, false, 1038240, "missing_person@1041000", ""], ["lost_item", "active", "simmer", 0, "", 2
 TEST config_live_quests FAIL (11 checks, 1 failed)
+```
+
+test_inn_town:
+```
+CHECK FAIL IT2 no other town and no other lord [[], false, true, "New in town? Then you\'ve not been told what anything costs. Come here first. / Bloody hell, I\'ll save you asking. A chief who loses a fight isn\'t chief. It keeps them honest. / ...Seven. Always seven. / I\'m an innkeeper. / I\'m just ordinary. Painfully ordinary. / I get up earlier than I need to. That\'s how badly I want a cella
+CHECK ok   IT7 0 SCRIPT ERROR []
+TEST inn_town FAIL (8 checks, 1 failed)
 ```
 
 test_pad_reach_all_screens:
