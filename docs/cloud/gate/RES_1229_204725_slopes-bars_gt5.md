@@ -1,4 +1,4 @@
-# Result 1229_204725_slopes-bars_gt5 (partial, 21:05 UTC, by GT5; 7 of 9)
+# Result 1229_204725_slopes-bars_gt5 (partial, 21:06 UTC, by GT5; 8 of 9)
 - taken by GT5, 2026-12-29 20:54 UTC
 - branch: claude/prod-slopes-r29 @ 02cf2d38; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,8 +11,9 @@
 | test_every_script_loads | PASS | 145 | 2.9 | 0 | 0 |
 | test_horse_ride | PASS | 47 | 2.9 | 0 | 1 |
 | test_nature | PASS | 161 | 5.7 | 0 | 0 |
+| test_herds_unseen | PASS | 59 | 2.9 | 0 | 0 |
 
-Still to come: test_horse_river, test_herds_unseen
+Still to come: test_horse_river
 
 ### test_rock_in_country: failing lines
 ```
