@@ -213,6 +213,10 @@ func _far() -> void:
 		"the camp lies round the town and the stall says why it sells nothing", "camp %.0f m out; %s; card '%s'" % [d, str(sells), said.replace("\n", " / ").left(200)])
 	if not _besieged():
 		return
+	print("  PHOTO %s, seed %d, %s: town %s, camp %s, lines %s, works %s, watch %s, stall %s" % [s.settlement_name(sid), int(s.world_seed), str(ch.call(&"get_date")), str(_vs().middle().round()), str(_vs().camp_pos().round()),
+		str(_vs().lines_pos().round()), str(_vs().wall_pos().round()), str(ValleySiegeLook.of(v).look.get("gate", "")), str((stall[0]["pos"] as Vector3).round())])
+	print("  TOLD when it began: %s" % str(_vs().caption_log))
+	print("  TOLD by the realm: %s" % str(s.realm_watch.log.slice(-6).map(func(l: Dictionary) -> String: return String(l.get("text", ""))) if s.realm_watch != null and s.realm_watch.get(&"log") is Array else []).left(1500))
 	var ringed := _out()
 	var empty := func(n: Array) -> bool: return int(n[0]) * 2 <= int(calm[0])
 	_gate("SS3", empty.call(ringed), "hardly anybody is out of doors at the same hour", "%s before, %s now" % [str(calm), str(ringed)])
@@ -226,6 +230,7 @@ func _far() -> void:
 ## SS4: in the hour they fetch water he speaks to those he meets, by the key.
 func _heard() -> void:
 	await _hour_to(10.7)
+	print("  PHOTO the hour they come out: %s of doors" % str(_out()))
 	var lines: Array = []
 	var told := ""
 	var words: Array = (JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("themes/fantasy/settlements/voices.json"))) as Dictionary).values().filter(func(x: Variant) -> bool: return x is Array)
@@ -352,6 +357,7 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	var said := str(_vs().caption_log.slice(-2))
 	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now > plain and sf.closed_reason(StringName(SettlementServices.market_id(pt["rec"]))) == "" and int(out[0]) * 2 > calm,
 		"the siege is over: the camp gone, the stall open, food still dear, people out again", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
+	print("  PHOTO after: works in ruins %s, burnt %s, %s" % [str(_vs()._ruins != null), str(ValleySiege.burnt_sites(v.session, sid)), str(ValleySiege.aftermath(v.session, sid))])
 	var press := str(sf.siege_press)
 	await _press_action(&"quick_save")
 	await _frames(6)
