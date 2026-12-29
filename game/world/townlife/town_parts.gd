@@ -26,6 +26,7 @@ static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "election", TownElection.new())  # cloud CT: the hustings, the ballot and the count (parts/town_election.gd)
 	(tl as Object).call(&"add_handler", "evening", TownEvening.new())  # lane N: the inn of an evening, who sits there and what is told (parts/town_evening.gd)
 	(tl as Object).call(&"add_handler", "fair", TownFair.new())  # cloud CT: the season's fair, its butts and its ring (parts/town_fair.gd)
+	(tl as Object).call(&"add_handler", TownFronts.PART, TownFronts.new())  # cloud CT: signs and counters before the doors of a country town (parts/town_fronts.gd)
 	(tl as Object).call(&"add_handler", "hamlet", TownHamlet.new())  # cloud MQ: prices after a hamlet's matter (parts/town_hamlet.gd)
 	(tl as Object).call(&"add_handler", "horses", TownHorses.new())  # lane N: the horse market on a town's market day (parts/town_horses.gd)      # theme-lint: ok (part id)
 	(tl as Object).call(&"add_handler", "matter", TownMatter.new())  # cloud CT: what is going on in a town, over days; the regular's usual (parts/town_matter.gd)
