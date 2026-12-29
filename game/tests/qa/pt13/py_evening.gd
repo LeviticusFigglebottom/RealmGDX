@@ -5,6 +5,8 @@ extends "res://tests/qa/pt12/px_newcomer.gd"
 ##             goes out by the door and stands in the square for 120 s: who comes, what is owed.
 ## Written down for each thing the owner named on 25 December. seed=N preset=<id> mode=peace|kill arm=N (Q presses first)
 var mode := "peace"
+var hale := false
+var who := ""
 var la: RealmLauncher
 var sc: Node
 var b: Variant
@@ -47,6 +49,13 @@ func btn(i: int, on: bool) -> void:
 	mb.pressed = on
 	Input.parse_input_event(mb)
 	await process_frame
+
+
+func up() -> InputEventMouseButton:
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = false
+	return mb
 
 
 func turn_to(at: Vector3) -> void:
@@ -154,6 +163,10 @@ func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("mode="):
 			mode = s.trim_prefix("mode=")
+		elif s == "hale=1":
+			hale = true
+		elif s.begins_with("who="):
+			who = s.trim_prefix("who=")
 	p = PT.new(self, "py_evening_%s_%d" % [mode, OS.get_process_id()])
 	if not await p.boot_clicks("", 1):
 		quit(1)
@@ -175,7 +188,22 @@ func _run() -> void:
 	ev("he sees: %s" % " | ".join(on_screen()).left(1600))
 	ev("in hand on entering: %s; people in the room: %s" % [hand(), str(people().map(func(n: RigActor) -> String: return "%s %s %.1fm" % [nm(n), n.get(&"mode"), n.global_position.distance_to(a.global_position)]))])
 	await q_round("in the room")
-	if mode == "peace":
+	if mode == "probe":
+		var v0: RigActor = people()[0]
+		await walk_up(v0, 1.5)
+		for k in 12:
+			if k == 5:
+				await lock_try("in the probe")
+			var st: Array = []
+			await btn(MOUSE_BUTTON_LEFT, true)
+			for _q in 20:
+				await physics_frame
+				st.append(a.fsm.state)
+				if _q == 4:
+					Input.parse_input_event(up())
+			ev("click %d: act pressed %s, enabled %s, swallow %s, stance_switch %s, winded %s, yielded %s sitting '%s' climbing %s, stamina %.0f, hp %.0f, swing %d, states %s, %s hp %.0f" % [k, Input.is_action_pressed(&"attack"), pc.input_enabled, pc.mouse_owner.swallowing_buttons() if pc.mouse_owner != null else "-", a._stance_switch, a.vitals.is_winded(), a.yielded, a.sitting, a.climbing(), a.vitals.stamina, a.hp, a.fsm.swing_id, str(st), nm(v0), v0.hp])
+			await ph(20)
+	elif mode == "peace":
 		await peace()
 	else:
 		await violence()
@@ -300,49 +328,64 @@ func violence() -> void:
 		ev("nobody sits here")
 		return
 	var vic: RigActor = c[0]
+	for n: RigActor in people():
+		if nm(n) == who:
+			vic = n
 	ev("he goes for %s, %s, in hand %s" % [nm(vic), vic.get(&"mode"), hand()])
-	await walk_up(vic, 1.5)
+	await walk_up(vic, 1.0, 12000)
 	await lock_try("on the victim")
 	var tpose := {}
 	var worst_air := {}
 	var stam: Array = []
-	var last_id := -1
-	var fell := ""
-	var t0 := Engine.get_physics_frames()
-	var swings := 0
-	var next_click := 0
-	var far := 0
 	var near_n := 0
-	while Engine.get_physics_frames() - t0 < 60 * 45 and not vic.dead and not a.is_down():
-		var d := Vector2(vic.global_position.x - a.global_position.x, vic.global_position.z - a.global_position.z).length()
-		turn_to(vic.global_position)
-		if d > 1.7:
-			p.raw_key(KEY_W, true)
-		else:
-			p.raw_key(KEY_W, false)
-		pc.cam_pitch = -0.6 if vic.is_down() else -0.1
-		if d < 2.2:
-			near_n += 1
-		else:
+	var far := 0
+	var swings := 0
+	var fell := ""
+	var hits: Array = []
+	var last_id := a.fsm.swing_id
+	var t0 := Engine.get_physics_frames()
+	var tries := 0
+	while Engine.get_physics_frames() - t0 < 60 * 75 and not vic.dead and not a.is_down():
+		tries += 1
+		if tries == 9 and hits.is_empty():
+			ev("eight cuts at %s from %.2f m and not a scratch; he turns to whoever stands" % [nm(vic), a.global_position.distance_to(vic.global_position)])
+			for n: RigActor in people():
+				if String(n.get(&"mode")) == "stand" and not n.get(&"guard"):
+					vic = n
+					break
+			pc.lock.clear()
+			await walk_up(vic, 1.0, 12000)
+		if a.global_position.distance_to(vic.global_position) > 1.8:
 			far += 1
-		if Engine.get_physics_frames() >= next_click and d < 2.2:
-			next_click = Engine.get_physics_frames() + 14
-			await btn(MOUSE_BUTTON_LEFT, true)
-			await btn(MOUSE_BUTTON_LEFT, false)
-		await physics_frame
-		if a.fsm.swing_id != last_id and a.fsm.is_attack():
+			await walk_up(vic, 1.1, 2500)
+		near_n += 1
+		turn_to(vic.global_position)
+		var chest := vic.global_position + Vector3(0, 0.15 if vic.is_down() else (0.8 if vic.sitting != &"" else 1.2), 0)
+		pc.cam_pitch = atan2(chest.y - (a.global_position.y + 1.6), maxf(0.4, Vector2(chest.x - a.global_position.x, chest.z - a.global_position.z).length()))
+		var hp0 := vic.hp
+		p.mouse(MOUSE_BUTTON_LEFT, true)
+		for q in 38:
+			await physics_frame
+			if q == 4:
+				p.mouse(MOUSE_BUTTON_LEFT, false)
+			for n: RigActor in people():
+				if not n.is_down() and n.anim.air_w > 0.35:
+					tpose[nm(n)] = int(tpose.get(nm(n), 0)) + 1
+					worst_air[nm(n)] = maxf(float(worst_air.get(nm(n), 0.0)), n.anim.air_w)
+			if a.anim.air_w > 0.35:
+				tpose["HIMSELF"] = int(tpose.get("HIMSELF", 0)) + 1
+		if a.fsm.swing_id != last_id:
+			swings += a.fsm.swing_id - last_id
 			last_id = a.fsm.swing_id
-			swings += 1
 			stam.append(roundi(a.vitals.stamina))
-		for n: RigActor in people():
-			if not n.is_down() and n.anim.air_w > 0.35:
-				tpose[nm(n)] = int(tpose.get(nm(n), 0)) + 1
-				worst_air[nm(n)] = maxf(float(worst_air.get(nm(n), 0.0)), n.anim.air_w)
-		if a.anim.air_w > 0.35:
-			tpose["HIMSELF"] = int(tpose.get("HIMSELF", 0)) + 1
+		if hale:
+			a.vitals.hp = a.vitals.max_hp                  # HARNESS (hale=1): so that the killing is seen to its end
+		if vic.hp < hp0:
+			hits.append(roundi(hp0 - vic.hp))
 		if fell == "" and vic.is_down():
-			fell = "%s down after %.1f s and %d swings, dead %s" % [nm(vic), (Engine.get_physics_frames() - t0) / 60.0, swings, vic.dead]
+			fell = "%s down after %.1f s and %d swings, blows %s, dead %s" % [nm(vic), (Engine.get_physics_frames() - t0) / 60.0, swings, str(hits), vic.dead]
 			ev(fell)
+			t0 = Engine.get_physics_frames() - 60 * 55
 	p.raw_key(KEY_W, false)
 	ev("(ticks within 2.2 m %d, farther %d) the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [near_n, far, swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
 	var modes: Array = []
@@ -374,7 +417,13 @@ func leave() -> void:
 		if Vector2(to.x, to.z).length() < 0.8:
 			break
 	p.raw_key(KEY_W, false)
-	var pr := String(sc.hud.prompt_text())
+	var pr := ""
+	for q in 8:                      # he looks round until the words of the door are there
+		pc.cam_yaw += TAU / 8.0
+		await fr(20)
+		pr = String(sc.hud.prompt_text())
+		if pr.containsn("step out") or pr.containsn("leave") or pr.containsn("outside") or pr.containsn("square"):
+			break
 	await tap("E")
 	await fr(90)
 	if la.active_scene_id == "inn" and not la.is_veiled():
