@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (12 answered, 18 to come, 29 December 19:39 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (13 answered, 17 to come, 29 December 19:42 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: build_part2, build_part3, build_part4. Waiting: build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
+**Taken by GT8.** Running: build_part3, build_part4, build_part5. Waiting: build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
@@ -16,6 +16,7 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 |---|---|---|---|---|---|
 | FED5EE5C_test_site_puzzles | PASS | 0 | 312 | 0 | 0 |
 | build_part1 | PASS | 0 | 325 | 0 | 0 |
+| build_part2 | PASS | 0 | 389 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 386 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 385 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 321 | 0 | 0 |
@@ -33,6 +34,11 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 ```
 
 **build_part1** (rc=0, 325 s)
+```
+SUMMARY: 16/16 PASS, 0 FAIL
+```
+
+**build_part2** (rc=0, 389 s)
 ```
 SUMMARY: 16/16 PASS, 0 FAIL
 ```
