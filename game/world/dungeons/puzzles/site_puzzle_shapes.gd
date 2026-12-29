@@ -54,6 +54,7 @@ static func key_of(w: Dictionary, pz: Dictionary, p: Dictionary) -> Array[String
 	var n := int(p.n)
 	var out: Array[String] = []
 	match String(p.get("shape", p.kind)):
+		"frieze": out.append("flame")
 		"chair": out.append("glass")
 		"face": out.append("wheel:tap")
 		"peg": out.append("hung:%d" % n)
@@ -100,6 +101,9 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 		host.rotation.y = atan2(float(out.x), float(out.y))
 	var nodes: Dictionary = w.nodes
 	var high := float(p.high) * S
+	if String(p.get("shape", "")) == "frieze":
+		_bearers(st, w, p, host)
+		return
 	var at := Vector3.ZERO
 	match String(p.get("shape", p.kind)):
 		"chair": at = Vector3(6.0 * S, 17.0 * S, 4.0 * S)
@@ -157,6 +161,32 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 				n.add_child(body)
 			else:
 				body.free()
+
+
+## The flames the bearers on the wall carry, each over the bowl it stands for.
+static func _bearers(st: SitePuzzleStage, w: Dictionary, p: Dictionary, host: Node3D) -> void:
+	var nodes: Dictionary = w.nodes
+	nodes[String(p.id)] = host
+	var at: Array = (p.frieze as Dictionary).at
+	for i in at.size():
+		var n := _hang(st, "flame", host, SitePuzzlePieces.bearer_flame(p, i) * S)
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color.html(String((SitePuzzleStage.words().get("colours", {}) as Dictionary).get("fire", "ffffff")))
+		lamp.light_energy = 1.1
+		lamp.omni_range = 3.2
+		lamp.position = Vector3(0.0, 0.3, 0.35)
+		n.add_child(lamp)
+		nodes["bearer%d" % i] = n
+
+
+## Which bearers carry fire: those whose bowl burns, and, where the wall is to teach (`tells`), the one whose turn it is.
+static func _procession(p: Dictionary, P: Dictionary, v: Array, N: Dictionary, done: bool) -> void:
+	var lit := 0
+	for i in int(P.n):
+		lit += int(v[i])
+	var next := int((P.order as Array)[lit]) if lit < int(P.n) and bool((p.frieze as Dictionary).get("tells", false)) else -1
+	for i2 in int(P.n):
+		(N["bearer%d" % i2] as Node3D).visible = done or int(v[i2]) == 1 or i2 == next
 
 
 ## What of a field stands still, and what draws its light and water.
@@ -282,6 +312,9 @@ static func pose(st: SitePuzzleStage, w: Dictionary, s: Dictionary, at_once: boo
 			continue
 		var n: Node3D = N[id]
 		var i := int(p.n)
+		if p.has("frieze"):
+			_procession(p, P, v, N, done)
+			continue
 		match String(p.kind):
 			"fire":
 				n.visible = int(v[i]) == 1 or done

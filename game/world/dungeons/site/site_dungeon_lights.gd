@@ -52,6 +52,18 @@ static func plan(b: Dictionary) -> Array:
 		wide.append(clampf(0.5 * minf(float((rm.hi as Vector3i).x - (rm.lo as Vector3i).x), float((rm.hi as Vector3i).z - (rm.lo as Vector3i).z)) / FILL_HALF, 1.0, 3.2))
 		fills.append(Vector3((rm.centre as Vector3i).x, minf(fl_y + 34.0, hi_y - 4.0), (rm.centre as Vector3i).z))
 	an["fill"] = fills
+	var glows: Array = []                    # light.glow [[x, y over the floor, z, colour, energy, range m], ...] of a room laid out by hand: the goal is lit, not the room
+	var o0: Vector3i = b.get("origin", Vector3i.ZERO)
+	for rm0: Dictionary in (b.get("rooms", {}) as Dictionary).values():
+		var L0: Dictionary = rm0.get("light", {})
+		for g0: Array in L0.get("glow", []):
+			glows.append({pos = Vector3(float(g0[0]) + o0.x, float((rm0.centre as Vector3i).y) + float(g0[1]), float(g0[2]) + o0.z), color = Color.html(String(g0[3])),
+				energy = float(g0[4]), range = float(g0[5]), kind = "glow"})
+		if L0.has("link"):                   # over the stair that leaves this room
+			for lp: Vector3i in (b.get("link_points", {}) as Dictionary).values():
+				if lp.x >= (rm0.lo as Vector3i).x and lp.x <= (rm0.hi as Vector3i).x and lp.z >= (rm0.lo as Vector3i).z and lp.z <= (rm0.hi as Vector3i).z \
+						and absi(lp.y - (rm0.centre as Vector3i).y) < 12:
+					glows.append({pos = Vector3(lp) + Vector3(0.5, 22.0, 0.5), color = Color.html(String(L0.link[0])), energy = float(L0.link[1]), range = float(L0.link[2]), kind = "glow"})
 	var centres: Array[Vector3] = []
 	var rids: Array = (b.get("rooms", {}) as Dictionary).keys()
 	rids.sort()
@@ -59,7 +71,7 @@ static func plan(b: Dictionary) -> Array:
 		centres.append(Vector3((b.rooms[rid] as Dictionary).centre as Vector3i))
 	var load := PackedInt32Array()
 	load.resize(centres.size())
-	var out: Array = []
+	var out: Array = glows
 	for k: String in ORDER:
 		var arr: Array = an.get(k, [])
 		var sp: Array = (SPEC[k] as Array).duplicate()

@@ -4,7 +4,8 @@ extends Node
 ## packs laid out by hand have one (SitePreset: `scene` of a pack); every other pack stands as it always did.
 ##   scene {at: [[x, z, degrees], ...]   each body's place (the level's own voxels) and where it looks (0 south, 90 east)
 ##          doing: "rest" | "feed" | ...  the clip it plays until it knows of him
-##          asleep: true                  it lies asleep: only noise and his gait wake it (PostHold)
+##          asleep: true                  it lies asleep: only noise and his gait wake it (PostHold). What can knit its bones
+##                                        together lies as a heap, and stands up when he comes too near
 ##          unaware: true                 its back is turned to its work: it hears him only from near by
 ##          walk: [[[x, z], ...], ...]}   body by body, the round it goes, to and fro ([] : it stays)
 ## `stand` and `lay` are pure (the level's worker); `make` puts one of these under a mounted level, which keeps the bodies to it.
@@ -15,6 +16,7 @@ const PAUSE_S := 1.6                      # at each end of its round it looks ab
 const WALK_MPS := 1.0
 
 var best: DungeonBestiary = null
+var heaps: Array = []                    # the ids of those who lie as bones yet
 var rounds: Dictionary = {}              # body id -> {pts, i, way, wait}
 var _at := 0.0
 
@@ -64,7 +66,12 @@ static func make(prep: Dictionary, bestiary: DungeonBestiary) -> SiteScenes:
 			rec["own_day"] = true
 			rec["doing"] = String(sc.doing)
 		if bool(sc.asleep):
-			rec["asleep"] = true
+			if float(rec.rise_s) > 0.0 and (not bool(rec.alive) and float(rec.rise_at) > DungeonBestiary.DORMANT_AT * 0.5 \
+					or bool(rec.alive) and not bool(rec.awake) and (rec.ai as MonsterAI).hp >= (rec.ai as MonsterAI).max_hp and not bool(rec.risen)):
+				rec.merge({alive = false, dormant = true, waking = false, stir_said = false, corpse_t = 2.0, rise_at = DungeonBestiary.DORMANT_AT}, true)
+				n.heaps.append(String(rec.id))
+			else:
+				rec["asleep"] = true
 		if bool(sc.unaware):
 			rec["unaware"] = true
 		var pts: Array = [rec.home]
@@ -85,6 +92,26 @@ func _physics_process(_dt: float) -> void:
 		_at = maxf(_at + 1.0 / DungeonBestiary.AI_HZ, best.sim_time - 0.5)
 		for id: String in rounds:
 			_step(best.find(id), rounds[id])
+		for id2: String in heaps.duplicate():
+			_lie(best.find(id2))
+
+
+## Bones that lie until a foot falls too near: as near as any sleeper lets him come, by his gait (PostHold).
+func _lie(rec: Dictionary) -> void:
+	if rec.is_empty() or bool(rec.alive) or bool(rec.bones_broken) or not bool(rec.get("dormant", false)):
+		heaps.erase(String(rec.get("id", "")))
+		return
+	if bool(rec.waking):
+		return
+	var at := best.cell_to_world(rec.cell as Vector3)
+	var wake: Dictionary = SitePosts.rules("asleep").get("wake_m", {})
+	for row: Dictionary in best._rows:
+		var a := row.get("actor") as RigActor
+		if a != null and is_instance_valid(a) and not a.is_down() and absf(a.global_position.y - at.y) < 2.0 \
+				and a.global_position.distance_to(at) < float(wake.get(PostHold.gait(row), 2.4)):
+			rec.waking = true
+			rec.rise_at = best.sim_time + DungeonBestiary.STIR_S
+			return
 
 
 ## One step of its round, while it knows of nobody and nobody has struck it.

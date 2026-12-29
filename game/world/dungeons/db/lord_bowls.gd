@@ -5,7 +5,8 @@ extends Node3D
 ## through, never nothing). A bearer stands over each, one taller than the next; they take fire from the smallest to the tallest,
 ## as everywhere in that place. A bowl out of its turn does not hold its flame, and costs nothing but the time. The last one ends
 ## his dark and staggers him; so does waiting: after `dark_s` the dark ends by itself, and nobody is ever stuck.
-##   {bowls: [[x, z], ...] in the order they take fire, dark_s, prompt, early, lit, done, glance, waited}
+##   lord {pieces: [{id, kind: "bowl", at: [x, z], tall, states: ["lit", "cold"], on: {key: "lit"}}, ...] , dark_s, intro,
+##   (the pieces of a hall that have a state: the form is DB's and ours together; here only bowls are read, the smallest `tall` first) prompt, early, lit, done, glance, waited}
 ## DbBossLive owns it: `dark()` as the phase begins, `tick` with the fight's clock, `glance` when a blow slid off him.
 
 const S := 0.0625
@@ -30,6 +31,12 @@ static func of(plan: Dictionary) -> Dictionary:
 	return (((plan.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("lord", {}) as Dictionary)
 
 
+static func bowls_in(spec: Dictionary) -> Array:
+	var out: Array = (spec.get("pieces", []) as Array).filter(func(p: Dictionary) -> bool: return String(p.kind) == "bowl")
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.tall) < int(b.tall))
+	return out
+
+
 static func make(of_live: DbBossLive, spec: Dictionary) -> LordBowls:
 	var n := LordBowls.new()
 	n.name = "LordBowls"
@@ -37,7 +44,8 @@ static func make(of_live: DbBossLive, spec: Dictionary) -> LordBowls:
 	n.row = spec
 	var rm: Dictionary = (of_live.built.rooms as Dictionary).get(String(of_live.card.room), {})
 	var origin: Vector3i = of_live.built.get("origin", Vector3i.ZERO)
-	for q: Array in spec.bowls:
+	for piece: Dictionary in bowls_in(spec):
+		var q: Array = piece.at
 		n.cells.append(Vector3i(int(q[0]) + origin.x, int(rm.floor_y), int(q[1]) + origin.z))
 	return n
 
@@ -122,6 +130,14 @@ func kindle(n: int) -> Dictionary:
 	_show(lit)
 	_points()
 	return {text = String(row.get("done" if lit == cells.size() else "lit", "")), last = lit == cells.size()}
+
+
+## Fire flew into the hall: the bowl it struck, if any, as if by the key.
+func struck_at(at: Vector3, who: int) -> void:
+	for i in range(lit, cells.size()):
+		if until >= 0.0 and (live.sd._stand_world(live.slot, cells[i]) + Vector3(0, 0.9, 0)).distance_to(at) < 0.9:
+			live.use("bowl:%d" % i, who)
+			return
 
 
 ## With the fight's clock. True on the tick his dark runs out by itself.

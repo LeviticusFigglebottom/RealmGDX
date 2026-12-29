@@ -42,8 +42,14 @@ static func ids() -> Array[String]:
 	return out
 
 
+## One that is being tried (`trial` of the index): it can be asked for by name, and stands in no world.
+static func _trial(id: String) -> bool:
+	var v: Variant = SiteDungeonBuilder.data(ThemeData.resolve_rel(INDEX_SUB))
+	return v is Dictionary and ((v as Dictionary).get("trial", []) as Array).has(id)
+
+
 static func doc(id: String) -> Dictionary:
-	if id == "" or not id.is_valid_identifier() or not ids().has(id):
+	if id == "" or not id.is_valid_identifier() or not (ids().has(id) or _trial(id)):
 		return {}
 	var rel := ThemeData.resolve_rel(DOC_SUB % id)
 	_mutex.lock()
@@ -163,7 +169,7 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 			zone = 0, depth = 0, tags = (r.get("tags", []) as Array).duplicate(), features = ft, cell = Rect2i(n - 1, 0, 1, 1)}
 		if r.has("steps"):               # come down into by steps along one wall: a way in that wall ends at their head
 			rooms[id]["steps"] = {side = String((r.steps as Dictionary).side), rise = int((r.steps as Dictionary).rise)}
-		for k: String in ["bare", "light"]:                 # what it says of its own dressing and light (SiteDungeonBuilder)
+		for k: String in ["bare", "light", "skin", "shapes"]:                 # what it says of its own dressing and light (SiteDungeonBuilder)
 			if r.has(k):
 				rooms[id][k] = r[k]
 		floors[fy] = true
@@ -329,6 +335,8 @@ static func _mission(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 	var mission := {spine = [], locks = [], secrets = [], shortcut = {}, boss = {room = boss, level = SiteMission._lvl(boss)}, rewards = [],
 		traps = [], mechanics = [], set_pieces = []}
 	p.mission = mission
+	if bool(D.get("quiet", false)):          # it says one short line a room, no more (LivingValley.site_dungeon_room_tick)
+		p["quiet"] = true
 	if M.has("lord"):                        # how his hall answers him (LordBowls)
 		(mission.boss as Dictionary)["lord"] = (M.lord as Dictionary).duplicate(true)
 	((p.levels as Array)[SiteMission._lvl(boss)] as Dictionary)["boss"] = boss

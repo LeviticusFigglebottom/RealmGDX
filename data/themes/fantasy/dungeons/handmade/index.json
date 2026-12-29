@@ -8,7 +8,9 @@
   "house_that_counts",
   "last_shift",
   "tower_downward",
-  "drowned_choir",
+  "drowned_choir"
+ ],
+ "trial": [
   "last_procession"
  ]
 }

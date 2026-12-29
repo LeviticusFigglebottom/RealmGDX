@@ -361,6 +361,12 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 	sp.take_spot(spot, foot)
 
 
+## Where bearer `i` carries his flame, in voxels from the sign's own place (right, up, out).
+static func bearer_flame(piece: Dictionary, i: int) -> Vector3:
+	var F: Dictionary = piece.frieze
+	return Vector3(int((F.at as Array)[i]) + 6.5, int(F.get("y", 26)) + 13 + int(F.get("scale", 5)) * (piece.order as Array).find(i), 1.5)
+
+
 ## The bearers of the procession, cut over their bowls and washed in lime so that they are seen from across the room: each
 ## carries his flame, and the taller he is the later he comes (piece.order: bowl after bowl). `frieze` {at: [the bearers' places
 ## along the wall, from the sign's own], y, scale (voxels to a step of height)}.
@@ -370,22 +376,18 @@ static func _frieze(b: Bench, piece: Dictionary) -> void:
 	var at: Array = F.at
 	var y0 := int(F.get("y", 26))
 	var k := int(F.get("scale", 5))
-	var lo := int(at.min()) - 11
-	var hi := int(at.max()) + 11
 	var top := y0 + 16 + k * at.size() + 10
-	b.box(lo, y0 - 3, -2, hi, top, -1, &"sbasalt")          # a dark band the pale figures stand on
-	b.box(lo, y0 - 4, -2, hi, y0 - 3, 1, &"sashlar")
-	b.box(lo, top, -2, hi, top + 1, 1, &"sashlar")
 	for i in at.size():
 		var c := int(at[i])
+		b.box(c - 11, y0 - 3, -2, c + 12, top, -1, &"sbasalt")          # a dark field the pale figure stands on
+		b.box(c - 11, y0 - 4, -2, c + 12, y0 - 3, 1, &"sashlar")
+		b.box(c - 11, top, -2, c + 12, top + 1, 1, &"sashlar")
 		var h := 12 + k * order.find(i)                       # to his shoulders
 		b.box(c - 3, y0, 0, c + 3, y0 + h / 2, 0, &"dplaster")
 		b.box(c - 2, y0 + h / 2, 0, c + 2, y0 + h, 0, &"dplaster")
 		b.box(c - 1, y0 + h + 1, 0, c + 1, y0 + h + 4, 0, &"dplaster")
 		b.box(c + 3, y0 + h - 3, 0, c + 6, y0 + h - 2, 0, &"dplaster")      # the arm, and the bowl it holds up
 		b.box(c + 5, y0 + h - 1, 0, c + 8, y0 + h, 1, &"brass")
-		b.box(c + 5, y0 + h + 1, 0, c + 7, y0 + h + 3, 1, &"ember")
-		b.box(c + 6, y0 + h + 4, 0, c + 6, y0 + h + 6, 1, &"ember")
 
 
 ## One of the four who swore, in stone: a robe in folds on a stepped base, and no two alike: the hooded elder with his beard, the

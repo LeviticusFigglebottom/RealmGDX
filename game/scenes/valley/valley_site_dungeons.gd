@@ -884,6 +884,9 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
 	b["moment_line"] = SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
 	b["size_band"] = SiteSize.band(st.plan)
+	if bool((st.plan as Dictionary).get("quiet", false)):
+		b["quiet"] = true
+		b["entry_of"] = title(slot) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
 	return b
 
 

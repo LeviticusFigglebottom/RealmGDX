@@ -350,6 +350,12 @@ func _session() -> Object:
 	return sd.world.get(&"session") if sd != null and sd.world != null else null
 
 
+## What he says as he rises: his own words, or the shorter ones his hall was laid out with (`lord.intro`).
+func _intro() -> String:
+	var L := LordBowls.of(plan)
+	return String(L.intro) if L.has("intro") else DbBossBook.line(card, "intro")
+
+
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
@@ -541,7 +547,7 @@ func on_hit(hit: Dictionary) -> void:
 	if not engaged:
 		engaged = true
 		_rise(rec, Vector3.INF)
-		_say(DbBossBook.line(card, "intro"))
+		_say(_intro())
 	if bowls != null and fight.warded:
 		bowls.glance(best.cell_to_world(rec.cell) + Vector3.UP * 1.2)
 	var ai: MonsterAI = rec.ai
@@ -829,7 +835,7 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 
 ## The bowls of his hall, when it was laid out with some (LordBowls); made when first asked for.
 func _bowls() -> LordBowls:
-	if bowls == null and not LordBowls.of(plan).is_empty() and not built.is_empty():
+	if bowls == null and not LordBowls.bowls_in(LordBowls.of(plan)).is_empty() and not built.is_empty():
 		bowls = LordBowls.make(self, LordBowls.of(plan))
 		add_child(bowls)
 	return bowls

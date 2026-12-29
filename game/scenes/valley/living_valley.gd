@@ -3318,6 +3318,11 @@ func site_dungeon_room_tick(dt: float) -> String:
 			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
 			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+		if bool(b.get("quiet", false)):              # a place that shows what it is: the name of the room, and nothing at its mouth, where its card stands
+			line = "" if String(b.get("entry_of", "")) != "" else String(b.get("room_label", "")).capitalize().left(1) + String(b.get("room_label", "")).substr(1)
+			if line == "":
+				return rid
+			hud.toasts_anew()
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
 		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
@@ -5738,6 +5743,10 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 	var below := site_dungeon_slot_here() if _in_dungeon else -1
 	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	var lord: Variant = world.site_dungeons.state(below).get("boss", null) if below >= 0 else null
+	if is_instance_valid(lord) and lord is DbBossLive and (lord as DbBossLive).bowls != null and hit_info.get("position", null) is Vector3 \
+			and (String(hit_info.get("element", "")) == "fire" or String(hit_info.get("variant", "")) == "fire_arrow"):
+		(lord as DbBossLive).bowls.struck_at(hit_info["position"] as Vector3, local_slot)      # fire thrown at a bowl of his hall
 	if works != null and hit_info.get("position", null) is Vector3:
 		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
 		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
