@@ -4,6 +4,7 @@ extends SceneTree
 ##   VH2  planted: nailed to the lens (ViewModel.heaves) it does neither
 ##   VH3  bare hands come up into the picture at the landing, and go again
 ##   VH4  so they do with the weapon on his back, and it is not in them
+##   VH5  planted: they stay under the picture
 ##   TH1  a great axe, a hammer and a longsword that are out are held in both hands: standing, walking, running, in a jump
 ##   TH2  planted: let go by the left hand, it is told
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_view_heave.gd
@@ -89,8 +90,14 @@ func _run() -> void:
 	ViewModel.heaves = true
 	_ok("VH2", absf(r.push) + absf(r.fall) + absf(r.land) < 0.001, "planted, nailed to the lens: %s" % r)
 	_arm(pc.actor, "")
-	r = await _leap(func() -> float: return vm._catch)
-	_ok("VH3", r.past > 0.5 and r.end < 0.05, "bare hands: %.2f of the way into the picture at the landing, %.2f after it" % [r.past, r.end])
+	var seen := func() -> float: return float(vm.coverage(Vector2i(80, 45)).fraction)
+	pc.actor.anim.ready = false
+	r = await _leap(seen)
+	_ok("VH3", maxf(r.fall, r.past) > 0.01 and r.end < 0.002, "bare hands fill %.3f of the picture in the fall, %.3f at the landing, %.3f after it" % [r.fall, r.past, r.end])
+	ViewModel.heaves = false
+	r = await _leap(seen)
+	ViewModel.heaves = true
+	_ok("VH5", maxf(r.fall, r.past) < 0.002, "planted, they stay down: %.3f" % maxf(r.fall, r.past))
 	_arm(pc.actor, "bastard_longsword")
 	pc.actor.weapon.set_meta(&"gear_voxel", true)
 	pc.actor.rests_arms = true
