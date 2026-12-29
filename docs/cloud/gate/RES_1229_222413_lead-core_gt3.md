@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 81 to come, 23:31 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 78 to come, 23:36 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_border_walk_2, test_bout_and_guard.again, test_bout_and_guard.on_86ae5988, test_config_live_wilds, test_country_fight, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_inn_town, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_saddle_pass, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_talk_face_hamlet, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_ws3_hamlet_talk_live, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_inn_town, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_saddle_pass, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_ws3_hamlet_talk_live, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 104 of 183 rows run, 97 green, 7 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 79.
 
@@ -13,9 +13,9 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 - input_lint --strict-raw: no red. The first call (22:35) failed on my own command line (the script path was cut off, "unknown option"); called rightly by hand on the same commit it ends 0: 136 actions, 0 schema errors, 0 raw-key matches.
 - **test_pad_reach_all_screens**: 1 SCRIPT ERROR, "Trying to assign invalid previously freed instance", in the test itself (`_audit`, line 74: `var start: Control = r["start"]`). It is at the page "New Journey / Where you begin": the control on which the audit began is gone when the walk ends, `_audit` breaks off, and the three P1 rows of that page are NOT checked. The other rows go on. **OLD:** the same error at the same page in the repeat and on 86ae59887. Those three rows have been unchecked since before the last build.
 - **test_valley_player_words** W1, 4 of 5: the row asks for more than 10 toast literals in the scripts of the valley and finds 5; the list of bad words is empty, so nothing is wrong with a text the player reads. The same red with 4 literals stood on 8e72c007 before. Presumably most toasts no longer stand as literals in the scripts (they go through ScreenWords.w). **OLD:** W1 is red in the repeat and on 86ae59887 as well.
-- **test_bout_and_guard** BT4, 40 of 41: "with a foe two metres behind him the Flagon's door is no less a door": no words at the door while a foe stands behind him; they should be there. In a journey: with an enemy at his back the player could be unable to leave the fight through the inn door. Green on every earlier commit, last on a95d29531 today. Repeat and 86ae59887 are queued.
+- **test_bout_and_guard** BT4, 40 of 41: "with a foe two metres behind him the Flagon's door is no less a door". **NEW against 86ae59887** (41 of 41 there; red in the repeat alone as well). By the code it is the test that is behind, not the game: in a new journey the Flagon is now the hall in the town with an open door, and `FlagonDoor.on_step` gives no words and no key there on purpose ("an open door: one walks in", 728ba61717, people). The row still waits for the old door's words. A run with the old rooms (`RoomsSwitch.new_journeys = RoomsSwitch.OLD`) is on its way to prove it.
 
-102 pass, 8 not; SCRIPT ERROR lines 5; leaks at exit: test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
+104 pass, 9 not; SCRIPT ERROR lines 5; leaks at exit: test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -25,6 +25,8 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_beast_lairs | PASS | 54 | 3.1 | 1 |
 | test_blood | PASS | 42 | 3.0 | 2 |
 | test_bout_and_guard | **red** | 196 | 4.8 | 1 |
+| test_bout_and_guard.again | **red** | 196 | 4.7 | 1 |
+| test_bout_and_guard.on_86ae5988 | PASS | 169 | 4.6 | 1 |
 | test_config_chronicle_reach | PASS | 106 | 3.1 | 2 |
 | test_config_live_quests | **red** | 40 | 3.0 | 2 |
 | test_config_live_quests.again | **red** | 41 | 3.0 | 2 |
@@ -95,6 +97,7 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_story_hours | PASS | 43 | 3.0 | 2 |
 | test_story_theme_words | PASS | 39 | 3.0 | 2 |
 | test_take_over_lord | PASS | 197 | 4.2 | 2 |
+| test_talk_face_hamlet | PASS | 154 | 4.3 | 1 |
 | test_town_fair | PASS | 37 | 3.0 | 2 |
 | test_town_home_visits | PASS | 45 | 3.1 | 2 |
 | test_town_matter | PASS | 40 | 3.0 | 2 |
@@ -131,6 +134,12 @@ To look at: test_bout_and_guard (red), test_config_live_quests (red), test_dg_wa
 | test_ws8b_barrow_save | PASS | 108 | 3.4 | 2 |
 
 test_bout_and_guard:
+```
+  [FAIL] [BT4] with a foe two metres behind him the Flagon's door is no less a door ()
+SUMMARY: 40/41 PASS, 1 FAIL
+```
+
+test_bout_and_guard.again:
 ```
   [FAIL] [BT4] with a foe two metres behind him the Flagon's door is no less a door ()
 SUMMARY: 40/41 PASS, 1 FAIL
