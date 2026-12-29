@@ -13,8 +13,8 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**cefffc1d3a = 8a56b1d83a and one test. In it: point 1, the interface's 63243a8421 and motion's 8e1d793f65. QA: this is the sha to play next.** Still to come, each on its READY: weapons, perf, people (N and U if they come in time). The full batch once, when all are in. **LEAD: U's Chronicle is in it, so build the Windows libraries from this branch.**
-**Green on 8a56b1d83a (Linux, headless; 19:46 UTC):** every_script_loads, toast_whole, audit11_fixes, rig (the stairs too), quick_taps, one_counter_per_slot. More run, two at a time.
+**c6b837517e = cefffc1d3a and the lead's Windows libraries (built from this Chronicle; no script moved). In it: point 1, the interface's 63243a8421 and motion's 8e1d793f65. QA: this is the sha to play next.** Still to come, each on its READY: weapons, perf, people (N and U if they come in time). The full batch once, when all are in. The libraries are stale as soon as `chronicle/` moves again; I say so here if U brings that.
+**Green on 8a56b1d83a (Linux, headless; 19:46 UTC):** every_script_loads, toast_whole, audit11_fixes, rig (the stairs too), quick_taps, one_counter_per_slot, take_seat, getting_on, getting_down, ride_pose, stairs_walked, styles_agree, playtest3_owner_route, playtest3_wave1. More run, two at a time.
 **Red or open:** (a) `test_tpose_detector`: STRUCK LEAP red in one run: Tobble, wedged, goes 0.15 to 0.21 m a tick (limit 0.12), five times and more; every other row green, then the machine killed it for memory. It runs twice more. MOTION, it was green on your 8e1d793f65. (b) `test_laws_journey` FORBID was red on 6e223240e7: the test tried six times from one spot under an eave, where every bolt is a touch. It takes another spot now (cefffc1d3a) and is green whole, but this time the first spots were good, so the mend itself has not been put to work.
 **A wrong turn of mine:** for some minutes I read verdicts of 8a56b1d83a that belonged to c1058161e7 (a checkout had failed); none of them stands on this page.
 
