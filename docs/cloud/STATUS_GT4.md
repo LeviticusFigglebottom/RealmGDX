@@ -543,3 +543,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - 2026-12-29 15:26 UTC: GT4 has started again (new session, 29 December); building the toolchain, then the queue.
 - heartbeat 2026-12-29 15:45 UTC (running: nothing; 0 waiting)
 - heartbeat 2026-12-29 16:03 UTC (running: 1229_154604_worldgen_gt4 test_quarters,1229_154604_worldgen_gt4 test_parish; 14 waiting)
+- heartbeat 2026-12-29 16:21 UTC (running: 1229_153553_slopes-beds_gt4 test_every_script_loads,1229_154604_worldgen_gt4 test_settlement_doors on 86ae5988,1229_153510_slopes-river_gt4 test_region_callers; 10 waiting)
