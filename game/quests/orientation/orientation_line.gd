@@ -185,6 +185,8 @@ func done_words(slot: int, sid: String) -> String:
 
 ## Slot -> the present part of its step (ValleyOrientation.step_now), set by the valley every tick; not saved.
 var step_now := {}
+## Slots whose state has just been read from a save (ValleyOrientation looks at them once and takes them out); not saved.
+var read_anew := {}
 
 
 ## Keeps the open step's line in the journal the same as the goal on the screen.
@@ -399,6 +401,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 				st[k] = dc
 	st["flavour"] = normalize_flavour(String(st["flavour"]))
 	_slots[s] = st
+	read_anew[s] = true
 	return {"ok": true, "error": ""}
 
 

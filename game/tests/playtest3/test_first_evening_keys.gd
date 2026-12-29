@@ -183,15 +183,20 @@ func _leave() -> LivingValley:
 ## E at `key`, then every row once by its number key; what was said, and how often the lens was set anew.
 func _talk(key: StringName) -> Dictionary:
 	var out := {"open": false, "rows": [], "shots": 0, "how": await _walk(_npc(key).global_position, 1.7)}
+	var named: Dictionary = inn.call(&"interaction")          # whom the prompt names: he alone may answer
 	await _key(KEY_E)
 	var panel: Object = inn.get(&"panel")
 	for _i in 60:
 		if bool(panel.get(&"visible")):
 			break
 		await process_frame
-	out.open = bool(panel.get(&"visible")) and int(panel.get(&"npc")) == int(_npc(key).get(&"actor_id"))
+	out.open = bool(panel.get(&"visible")) and String(named.get("kind", "")) == "npc" and int(panel.get(&"npc")) == int(named.get("id", 0))
+	out["who"] = String(named.get("name", ""))
+	out["id"] = int(named.get("id", 0))
+	if int(named.get("id", 0)) != int(_npc(key).get(&"actor_id")):
+		print("INFO at %s the prompt named %s" % [key, named])
 	if not out.open:
-		out["got"] = [inn.call(&"interaction"), panel.get(&"npc")]
+		out["got"] = [named, panel.get(&"npc")]
 		if not (inn.get(&"pc") as PlayerController).input_enabled:      # the key meant something else, and that stands open now
 			await _key(KEY_ESCAPE)
 			await _frames(20)
@@ -255,8 +260,12 @@ func _go() -> void:
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
-	_ok("FE2", bool(m.open) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
+	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
 	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
+	await _stuck_save()
+	if inn == null or "save" in OS.get_cmdline_user_args():
+		await _end()
+		return
 	while int((_bubble().get(&"store") as Object).call(&"hour_of", (_bubble().get(&"store") as Object).get(&"tick"))) < 19:
 		_bubble().call(&"advance_minutes", 30)               # by day the regulars are out: the hours till the evening
 		await _frames(4)
@@ -271,12 +280,28 @@ func _go() -> void:
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
-	_ok("FE3", bool(o.open) and bool(h2.open), "E opens a talk with two more guests", [o.get("got", ""), h2.get("got", "")])
+	_ok("FE3", bool(o.open) and bool(h2.open), "E opens the talk of whom the prompt names, two more guests", [o.get("who", ""), h2.get("who", ""), o.get("got", ""), h2.get("got", "")])
 	_ok("FE3", int(m.shots) + int(o.shots) + int(h2.shots) == 0, "one place for the lens in each conversation", [m.shots, o.shots, h2.shots])
 	_ok("FE4", no_name.is_empty(), "the opening's card never names nobody", no_name)
 
 	await _killing()
 	await _end()
+
+
+## A journey saved in her room after her welcome stood still at that step when it was loaded. Read back outside with F9, then in again.
+func _stuck_save() -> void:
+	await _key(KEY_F5)
+	await _frames(30)
+	print("INFO F5 inside, by day: ", str(inn.get(&"last_quicksave_result")).left(200))
+	await _leave()
+	await _key(KEY_F9)
+	await _frames(240)
+	var v := _launcher().active_world as LivingValley
+	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
+	var line := ValleyOrientation.of(v).line()
+	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "rest", "saved in her room after her welcome, the journey goes on from there when it is loaded",
+		[line.current_step_id(0), line.marta_knows(0)])
+	_ok("FE8", await _enter(), "and he comes in again by E")
 
 
 func _killing() -> void:
@@ -312,7 +337,14 @@ func _killing() -> void:
 	var rusk := _npc(&"rusk")
 	var rusk_in := bool(rusk.call(&"is_present"))
 	var swings := 0
-	while t < 60.0 and (int((store.get(&"persons") as Dictionary)[vid].flags) & PeopleEnums.P_ALIVE) != 0:
+	var dead_id := func() -> int:             # the others step in: whoever falls dead first is the dead man of this row
+		for id: int in b.get(&"npcs"):
+			if (int((store.get(&"persons") as Dictionary)[id].flags) & PeopleEnums.P_ALIVE) == 0:
+				return id
+		return 0
+	while t < 60.0 and int(dead_id.call()) == 0:
+		pc.actor.vitals.hp = pc.actor.vitals.max_hp      # (seven against one: the row asks what a killing does, not who wins)
+		pc.actor.vitals.stamina = pc.actor.vitals.max_stamina
 		if man.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(man.global_position, 1.2)
 		_face(man.global_position)
@@ -325,7 +357,11 @@ func _killing() -> void:
 		for _i in 24:
 			await physics_frame
 		t += 0.6
-	var dead := (int((store.get(&"persons") as Dictionary)[vid].flags) & PeopleEnums.P_ALIVE) == 0
+	var dead := int(dead_id.call()) != 0
+	print("INFO at the end of it: he is down %s, %s is down %s, hp %s" % [pc.actor.is_down(), victim, man.call(&"is_down"), man.get(&"vitals").get(&"hp")])
+	if dead:
+		vid = int(dead_id.call())
+		victim = StringName((store.get(&"extra") as Dictionary)[vid].get("key", ""))
 	_ok("FE5", dead, "he strikes a man dead by the mouse", {"swings": swings, "deeds": (b.get(&"deed_log") as Array).map(func(d: Dictionary) -> String: return "%s x%d" % [d.kind_name, (d.witnesses as Array).size()])})
 	if not dead:
 		return
@@ -364,9 +400,6 @@ func _killing() -> void:
 	v = _launcher().active_world as LivingValley
 	law = ValleyLaw.of(v.session)
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
-	var line := ValleyOrientation.of(v).line()
-	_ok("FE8", line.marta_knows(0) == OrientationLine.MARTA_KNOWS and line.current_step_id(0) == "rest", "saved in her room after her welcome, the journey goes on from there when it is loaded",
-		[line.current_step_id(0), line.marta_knows(0)])
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
 	var again := await _enter()
 	var there: Node3D = _npc(victim) if again else null

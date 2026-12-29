@@ -366,6 +366,9 @@ func tick(_dt: float) -> void:
 	var l := line()
 	if l == null:
 		return
+	if l.read_anew.erase(slot) and l.marta_knows(slot) == LineT.MARTA_KNOWS:
+		_event("at_flagon")          # saved in her room after she had welcomed him: the save stood still at that step. Asked at every
+		_event("welcomed")           # reading and not in _boot: a quick load reads it into the session that runs
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
@@ -599,9 +602,6 @@ func _boot() -> void:
 		_event("welcomed")
 		if int(cfg.get("interior_elapsed_min", 0)) >= NIGHT_INSIDE_MIN:
 			_event("rested")
-	elif l.marta_knows(slot) == LineT.MARTA_KNOWS:       # saved in her room after she had welcomed him: the save stood still at that step
-		_event("at_flagon")
-		_event("welcomed")
 
 
 func _should_offer(cfg: Dictionary) -> bool:
