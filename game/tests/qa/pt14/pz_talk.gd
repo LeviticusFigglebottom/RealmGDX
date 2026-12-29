@@ -117,8 +117,9 @@ func _run() -> void:
 	await p.idle(2.0)
 	await p.close_all()
 	var seen := {}
+	var no := 0
 	for _k in 30:
-		if seen.size() >= n:
+		if seen.size() - no >= n:
 			break
 		var h := p.v.player_actor.global_position
 		var best := {}
@@ -140,8 +141,7 @@ func _run() -> void:
 				break
 		var pr := p.hud_prompt()
 		if not (pr.containsn("talk") or pr.containsn("speak")):
-			seen.erase(id)
-			seen[id + " no"] = true
+			no += 1
 			ev("no words for %s: '%s'" % [best.get("name", id), pr])
 			continue
 		await tap("E")
@@ -149,7 +149,7 @@ func _run() -> void:
 		if not open_():
 			ev("'%s' opened nothing" % pr)
 			continue
-		await through("%s, seen %d" % [pr, seen.size()], seen.size() % 2 == 0)
+		await through("%s, seen %d" % [pr, seen.size()], (seen.size() - no) % 2 == 0)
 	await wait_key(18.3)
 	await p.close_all()
 	if await into_flagon():
