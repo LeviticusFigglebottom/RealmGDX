@@ -3545,6 +3545,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.senses_text",
    "match": "themes/*/dungeons/senses_text.json",
    "collections": []
