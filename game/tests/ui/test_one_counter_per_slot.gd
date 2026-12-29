@@ -48,8 +48,7 @@ func _init() -> void:
 	c.slots.join(88, 0, 0)
 	why += c.bus.submit(GameCommand.make(88, &"jump", {}, 0, c._next_seq(0)))
 	ok("OC2", why == "", "the caster is heard after the slot was joined anew: %s" % why)
-	if c is Object and not c is RefCounted:
-		(c as Object).free()
+	c.free()
 
 	var loose: Array[String] = []
 	var n := _scan("res://", loose)

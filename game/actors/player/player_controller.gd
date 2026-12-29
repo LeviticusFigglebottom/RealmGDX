@@ -337,7 +337,7 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	var assist := float(prefs_store.get_pref(slot, "gameplay.directional_assist")) if prefs_store.has_pref("gameplay.directional_assist") else -1.0
 	if not is_equal_approx(assist, _assist_pref):
 		_assist_pref = assist
-		_send(&"prefs", {"assist": assist})
+		_send(&"prefs", {"style": combat.style, "assist": assist})      # (the bus wants the style with every `prefs`)
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
