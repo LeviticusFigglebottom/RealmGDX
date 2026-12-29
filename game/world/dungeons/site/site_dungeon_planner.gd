@@ -264,6 +264,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS), RU)
+	_stage(p, K, TH, RU)
 	SiteJudge.apply(p, {}, TH)   # cloud DB play judge: the kind's own boss, its moment, choice and way out (JUDGE.md)
 	p["rev"] = SitePuzzles.REV   # cloud DB: which riddles it has is said by this mark; a kept plan without one keeps those it had
 	SiteOwn.give(p, seed)
@@ -406,6 +407,13 @@ static func _purposes(p: Dictionary, K0: Dictionary, R: SiteRng, TH: Dictionary 
 
 static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng, RU: Dictionary = {}) -> void:
 	var fac: Dictionary = (TH.get("factions", {}) as Dictionary).get(String(p.faction), {})
+	var tier := int(p.tier)
+	var lists := _people(p, fac, RU)
+	_packs(p, fac, lists, tier, R)
+
+
+## The species of faction `fac` that may stand in `p`: {guard, lair, boss}.
+static func _people(p: Dictionary, fac: Dictionary, RU: Dictionary) -> Dictionary:
 	var swap: Dictionary = (fac.get("biome_swap", {}) as Dictionary).get(String(p.family), {})
 	var lists := {}
 	var tier := int(p.tier)
@@ -417,6 +425,24 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng,
 		lists[role] = swap.get(role, fac.get(role, []))
 		if gate.has(role + "_over"):
 			lists[role] = species_within(lists[role], tier + int(gate[role + "_over"]))
+	return lists
+
+
+## Cloud DB: the packs dealt anew as stages along the way (SiteStage), from the place's own people and whoever else might be here.
+static func _stage(p: Dictionary, K: Dictionary, TH: Dictionary, RU: Dictionary) -> void:
+	var F: Dictionary = TH.get("factions", {})
+	var rivals: Array = []
+	var others: Array = (K.get("factions", {}) as Dictionary).keys()
+	others.sort()
+	for f: String in others:
+		if f != String(p.faction) and F.has(f):
+			for s: Variant in species_within((_people(p, F[f], RU).guard as Array), int(p.tier)):
+				if not rivals.has(String(s)):
+					rivals.append(String(s))
+	SiteStage.apply(p, _people(p, F.get(String(p.faction), {}), RU), rivals)
+
+
+static func _packs(p: Dictionary, fac: Dictionary, lists: Dictionary, tier: int, R: SiteRng) -> void:
 	var packs: Array = []
 	var spine: Array = p.mission.get("spine", [])
 	for L: Dictionary in p.levels:

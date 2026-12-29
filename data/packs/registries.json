@@ -3540,6 +3540,16 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.stage",
+   "match": "dungeons/db/stage.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.stage_text",
+   "match": "themes/*/dungeons/stage_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []

@@ -250,7 +250,7 @@ static func _prices(plan: Dictionary, size: String, G: Dictionary, packs: Dictio
 				continue
 			var w := {}
 			var pk: Dictionary = packs.get(room, {})
-			if not pk.is_empty() and String(pk.get("role", "")) != "boss":
+			if not pk.is_empty() and String(pk.get("role", "")) != "boss" and String(pk.get("stage", "alone")) == "alone":
 				w["sleeper"] = float(kinds_left.get("sleeper", 0.0))
 			var L: Dictionary = (plan.levels as Array)[int(c[2])]
 			if not (P.get("wild", []) as Array).has(String(L.get("style", plan.get("style", "")))) or not w.has("sleeper"):
@@ -285,7 +285,7 @@ static func _held(plan: Dictionary, lv: int, tree: Dictionary, packs: Dictionary
 	for id_v: Variant in ids:
 		var id := String(id_v)
 		var pk: Dictionary = packs.get(id, {})
-		if pk.is_empty() or String(pk.get("role", "")) == "boss" or taken.has(id) or id == String(L.entry) or _is_stairwell(L.rooms[id]):
+		if pk.is_empty() or String(pk.get("role", "")) == "boss" or String(pk.get("stage", "pack")) != "pack" or taken.has(id) or id == String(L.entry) or _is_stairwell(L.rooms[id]):
 			continue
 		var way := _way_in(plan, tree, id)
 		if way.is_empty() or String((way.edge as Dictionary).get("lock", "")) != "" or String((way.edge as Dictionary).get("kind", "")) in ["secret", "oneway", "walled", "bridge"]:
