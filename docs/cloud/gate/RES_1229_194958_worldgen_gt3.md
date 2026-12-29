@@ -1,7 +1,7 @@
-# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:04 UTC, by GT3)
+# Result 1229_194958_worldgen_gt3 (part, 1 to come, 20:04 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 9da8f3e34; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_quarter_edge_places, test_settlement_dress.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_quarter_edge_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **One script of 9da8f3e34 does not compile, and it is only a test: game/world/settlement/tests/test_village_ground.gd:8, "Assigned value for constant "F" isn't a constant expression".** It is the only one of all scripts (the whole check has run). You asked to stop in that case; I stopped test_village_ground (it cannot run) and let the rest go on, because no game script and none of the other suites loads that file. If you would rather have the list on the mended commit, say so.
 
@@ -68,7 +68,7 @@ differs  s1 r0 site 20.dress
 - `trees` of the dressing: site 14 had 7, has 5 (an oak and a thicket gone); site 20 had 1, has 2.
 Read from this, not proved: the props and trees come after the yards, so the yards' fences are the place to look first; site 14 and 20 differ in their trees alone, which may be a second cause.
 
-8 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
+9 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ Read from this, not proved: the props and trees come after the yards, so the yar
 | test_region_plan | PASS | 78 | 3.1 | 2 |
 | test_region_plan.PLANTED_mouths | **red** | 73 | 3.1 | 2 |
 | test_settlement_dress | **red** | 125 | 3.2 | 2 |
+| test_settlement_dress.on_86ae5988 | PASS | 75 | 3.1 | 2 |
 
 test_every_script_loads:
 ```
