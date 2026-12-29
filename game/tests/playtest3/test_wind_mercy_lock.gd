@@ -8,8 +8,10 @@ extends SceneTree
 ##   MD3  a body the encounter runs (a companion, a hired blade) is not finished by anything while he is down
 ##   MD4  while somebody on his feet is fighting him there, his swings pass over the one who lies
 ##   MD5  what kills at 0 health is defeat.json's rule for the axe as for the sword
+##   MD6 one whose spec says `mortal` (a townsman struck down) can be killed where he lies; every trade has a weapon that is made
+##       and drawn, and the blow tells whether it was meant (locked on this very one)
 ##   LK1  the lock goes from a foe that fell to the next foe, never to a bystander, and lets go when there is none
-##   LK2  a shot is not drawn onto a bystander; the button still locks one; a flick prefers a foe
+##   LK2  a shot is not drawn onto a bystander; the button still locks one; a flick away from a foe finds foes only
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_wind_mercy_lock.gd
 
 var arena: RigArena
@@ -130,6 +132,13 @@ func _blow(by: RigActor, t: RigActor, dmg: float, fam: StringName, dtype: String
 		knock = 0.5, guard_break = false, poise = 5.0, riposte = false, clip_t = 0.0}
 
 
+func pd5_ctrl(a: RigActor) -> PlayerController:
+	for n: Node in root.find_children("*", "PlayerController", true, false):
+		if (n as PlayerController).actor == a:
+			return n
+	return null
+
+
 func _mercy() -> void:
 	# He strikes down at the one before his feet, by the key, till something comes of it.
 	for fam: StringName in [&"blade", &"heavy"]:
@@ -205,6 +214,36 @@ func _mercy() -> void:
 		e.receive_hit(_blow(p5, e, 60.0, &"blade", "cut", &"head"))
 		e.receive_hit(_blow(null, e, 60.0, &"ranged", "pierce", &"torso", &"arrow"))
 	_ok("MD3", not e.dead and e.is_down() and not p5._may_strike(e), "a companion who is down is finished by nothing, and the hero's swing does not touch him")
+	e = EncounterActor.new()
+	arena.add_child(e)
+	e.setup_fighter(RigParts.villager(RigWorld.look(6)), RigWorld.style(&"default"), "flanged_mace", "iron", "", 77, "wpn.blunt.club")
+	e.mortal = true
+	e.global_position = arena.ground(100, 90, 0.0)
+	await _frames(4)
+	e._down()
+	var once := e.receive_hit(_blow(p5, e, 18.0, &"blade", "cut"))
+	var twice := e.receive_hit(_blow(p5, e, 18.0, &"blade", "cut"))
+	_ok("MD6", once == &"hit" and twice == &"killed" and e.dead, "a townsman who lies there: %s, then %s" % [once, twice])
+	var unmade: Array = []
+	for trade: String in (TradeWeapons.doc()["trades"] as Dictionary).keys() + ["nobody"]:
+		var w := TradeWeapons.of(trade)
+		var thing: Node3D = null
+		if String(w.weapon_id) != "":
+			var model := WeaponMeshFactory.model_of(w.weapon_id, w.archetype)
+			thing = WeaponMeshFactory.build_item(model, w.archetype, w.material_tier)
+			if not CombatData.weapon(w.weapon_id).has("family") or thing == null:
+				unmade.append(trade)
+		elif w.archetype != "unarmed":
+			unmade.append(trade)
+		if thing != null:
+			thing.free()
+	_ok("MD6", unmade.is_empty(), "every trade's weapon is known and made (%s)" % [unmade])
+	var ctl := pd5_ctrl(p5)
+	ctl.lock.target_id = "ann"
+	var meant := DungeonFight.intent_of(ctl, "ann", false, 7, "cut", "arming_sword")
+	var strayed := DungeonFight.intent_of(ctl, "bob", false, 7, "cut", "arming_sword")
+	ctl.lock.target_id = ""
+	_ok("MD6", bool(meant.locked) and not bool(strayed.locked) and int(meant.swing) == 7, "locked on Ann the blow is meant for Ann, not for Bob")
 	await _clear()
 
 	_ok("MD5", CombatRules.npc_falls("cut", &"torso", 20.0, &"heavy", false) == &"downed" and CombatRules.npc_falls("cut", &"torso", 30.0, &"heavy", false) == &"dead" \
@@ -249,3 +288,9 @@ func _lock() -> void:
 	lock.acquire(null, hero, eye, fwd, null, no)
 	lock.switch_target(null, 1.0, hero, eye, null, no)
 	_ok("LK2", lock.target_id == "wolf", "a flick to the right finds the foe there, past the baker (%s)" % lock.target_id)
+	rows = [row.call("thug", Vector3(0, 0, -6), false), row.call("baker", Vector3(1.0, 0, -5), true)]
+	lock = LockOnTargeter.new(0)
+	lock.add_provider(_all_rows)
+	lock.acquire(null, hero, eye, fwd, null, no)
+	lock.switch_target(null, 1.0, hero, eye, null, no)
+	_ok("LK2", lock.target_id == "thug", "with only the baker on that side a flick changes nothing (%s)" % lock.target_id)

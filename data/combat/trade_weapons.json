@@ -1,0 +1,17 @@
+{
+  "schema": "realm-combat/1",
+  "id": "trade_weapons",
+  "version": 1,
+  "doc": "What somebody who is no fighter takes up when he fights back: the thing his trade has at hand (weapon ids of weapons.json, drawn by their own models). '' is his bare fists. Read by TradeWeapons.of; a trade not named here takes `default`.",
+  "default": "wpn.blunt.club",
+  "trades": {
+    "smith": "wpn.blunt.maul", "blacksmith": "wpn.blunt.maul", "mason": "wpn.blunt.maul", "miner": "wpn.heavy.war_pick",
+    "farmer": "wpn.polearm.pitchfork", "stablehand": "wpn.polearm.pitchfork", "shepherd": "wpn.blunt.staff", "gardener": "wpn.polearm.billhook",
+    "baker": "wpn.blunt.club", "miller": "wpn.blunt.club", "innkeeper": "wpn.blunt.club", "tavernkeep": "wpn.blunt.club", "commoner": "wpn.blunt.club", "laborer": "wpn.blunt.club",
+    "butcher": "wpn.blade.chopper", "cook": "wpn.blade.chopper",
+    "carpenter": "wpn.heavy.hatchet", "artisan": "wpn.heavy.hatchet", "cooper": "wpn.heavy.hatchet", "woodcutter": "wpn.heavy.woodaxe",
+    "merchant": "wpn.short.knife", "tailor": "wpn.short.knife", "fisher": "wpn.short.knife", "hunter": "wpn.short.knife", "leatherworker": "wpn.short.knife", "healer": "wpn.short.sickle", "herbalist": "wpn.short.sickle",
+    "priest": "", "monk": "wpn.blunt.staff", "official": "", "scholar": "",
+    "noble": "wpn.short.dagger", "guard": "wpn.polearm.halberd"
+  }
+}

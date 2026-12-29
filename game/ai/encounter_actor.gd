@@ -317,9 +317,13 @@ func _pose(pose: Dictionary) -> void:
 	rig.set_pose(pose)
 
 
-## The encounter says what becomes of its fallen (a companion or a hired blade gets up again; an outlaw is dead).
+## Whether a player may kill him where he lies. The encounter says what becomes of its fallen (a companion or a hired blade gets
+## up again; an outlaw is dead), so nobody, unless its spec says `mortal`: a townsman who was struck down.
+var mortal := false
+
+
 func finishable() -> bool:
-	return false
+	return mortal and super()
 
 
 func _segment() -> Array:

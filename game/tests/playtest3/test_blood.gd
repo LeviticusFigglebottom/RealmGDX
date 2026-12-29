@@ -19,7 +19,7 @@ class Foes extends Node:
 class Host extends Node3D:
 	var foes := Foes.new()
 	var player_actor: RigActor = null
-	var prefs := {}
+	var _hitstop_t := 0.0
 	func _melee_foes() -> Variant:
 		return foes
 
@@ -93,7 +93,7 @@ func _run() -> void:
 		var at := blood._stain_mm.get_instance_transform(i).origin
 		if absf(at.y - g) > 0.05 or absf(fposmod(at.x / Blood.VOXEL, 1.0) - 0.5) > 0.01:
 			off += 1
-	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d squares lie on the ground, %d of them off it or off the grid" % [blood._stains.size(), off])
+	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d squares lie on the ground, %d of them off it or off the grid (the first at %s, the ground %.3f)" % [blood._stains.size(), off, blood._stain_mm.get_instance_transform(0).origin, g])
 
 	var d := RigWorld.spawn_dummy(arena, arena.ground(96, 96, 0.5), 0.0, arena.mat, arena.glow, RigWorld.look(3), 3)
 	d.respawn_time = 1e9
@@ -143,6 +143,6 @@ func _run() -> void:
 	var wet := float((blood.blades.values()[0] as Dictionary).amount) if not blood.blades.is_empty() else 0.0
 	p.rig.wetness = 1.0
 	await _frames(2)
-	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and blood.marked.is_empty(), "his blade had %.2f of it; in the water it is gone, from him too" % wet)
+	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and blood.marked.is_empty(), "his blade had %.2f of it; in the water it is gone, from him too (%d blades, %d bodies)" % [wet, blood.blades.size(), blood.marked.size()])
 	print("BLOOD: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -647,7 +647,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
-	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
+	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else String(spec.get("weapon_id", ""))   # (a townsman: TradeWeapons.of)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
 	# Cloud X (QA audit 1 round 2 #3): who downs the hero decides what he wakes to (defeat.json victor_kinds). The crag's
 	# outlaws are bandits (robbed, captured), a war's soldiers soldiers; only the yard's sparring partner is a brawl
@@ -656,6 +656,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.victor_kind = &"bandit"
 	elif kind in ["soldier", "chief"]:
 		actor.victor_kind = &"soldier"
+	actor.mortal = bool(spec.get("mortal", false))
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -1261,6 +1262,7 @@ func apply_player_melee_hit(
 		"swing": String(moveset.get("swing", "")),
 		"windup_s": float(moveset.get("windup_s", 1.0)),
 		"sk": sk,
+		"intent": moveset.get("intent", {}),
 	})
 	# cloud SK: after the blow, what the tree's keys do with it: a kill gives stamina back, a landed blow drives the
 	# foe back (walls and ground still hold him, nudge_target).
@@ -1324,6 +1326,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"hit_dir": hit_dir.normalized(),
 		"is_headshot": is_hs,
 		"source": variant,
+		"intent": {"locked": String(hit_info.get("locked_id", "")) == String(target["id"]), "heavy": false, "swing": -1, "way": "" if variant == "spell_bolt" else "pierce", "fists": false},
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
 
@@ -1575,6 +1578,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"impact_material": imp_mat,
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
+		"intent": params.get("intent", {}),       # DungeonFight.intent_of: whether the hero meant it
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)

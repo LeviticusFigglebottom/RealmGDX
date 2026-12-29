@@ -350,7 +350,7 @@ func _show(m: Dictionary) -> bool:
 	if not rig.is_inside_tree():
 		return true
 	var whose := rig.get_parent() as RigActor        # the player's own wounds close as he is healed; washed, they are clean
-	if whose != null and whose.is_player() and (whose.vitals.hp >= whose.vitals.max_hp * 0.97 or rig.wetness > 0.5):
+	if whose != null and whose.is_player() and (whose.vitals.hp >= whose.vitals.max_hp * 0.97 or rig.wetness > 0.98):
 		heal(rig)
 		return false
 	for sk: MeshInstance3D in rig.skins:
@@ -392,7 +392,7 @@ func _wipe(dt: float) -> void:
 			blades.erase(id)
 			continue
 		var by := (row["by"] as WeakRef).get_ref() as VoxelRig if row["by"] != null else null
-		row["amount"] = 0.0 if by != null and by.wetness > 0.5 else maxf(0.0, float(row["amount"]) - dt / BLADE_S)
+		row["amount"] = 0.0 if by != null and by.wetness > 0.98 else maxf(0.0, float(row["amount"]) - dt / BLADE_S)
 		if absf(float(row["amount"]) - float(row["shown"])) > 0.02 or float(row["amount"]) <= 0.0:
 			row["shown"] = row["amount"]
 			var c: Color = row["look"]

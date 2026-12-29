@@ -109,6 +109,12 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			continue
 		if String(row["id"]) == locked_id:
 			return row
+		# Somebody who has no part in it (a `bystander` row) is met only where no foe is.
+		var aside := bool(row.get("bystander", false))
+		if not best.is_empty() and aside != bool(best.get("bystander", false)):
+			if aside:
+				continue
+			best_d = INF
 		if dist < best_d:
 			best_d = dist
 			best = row
@@ -331,6 +337,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	swing_mv["arc_deg"] = float(sw.get("arc_deg", tuned.get("arc_deg", 120.0)))
 	swing_mv["contact_point"] = contact
 	swing_mv["heavy"] = heavy
+	swing_mv["intent"] = intent_of(host.call(&"fight_ctrl", slot), String(row["id"]), heavy, actor.fsm.swing_id, Blood.way_of(arch), arch)
 	var foes: Variant = host.call(&"fight_foes", slot)
 	var res: Dictionary = foes.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, slot)
 	if bool(res.get("hit", false)):
@@ -365,6 +372,14 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		actor.saddle.on_landed(res)
 	last["bound"] = SpellBinding.on_blow(host, slot, res, dir)   # cloud SK magic: the spell bound to the blade
 	return res
+
+
+## What the hero did, told with every blow of his (apply_player_melee_hit `moveset.intent`, combat_hit `intent`), so that whoever
+## stands for a townsman can say whether it was meant: {locked: on this very one, by the button, heavy, swing: the swing's
+## number (one swing is one deed, however many it meets), way: cut | chop | pierce | crush | "" (Blood.way_of), fists}.
+static func intent_of(ctrl: PlayerController, target_id: String, heavy: bool, swing: int, way: String, arch: String) -> Dictionary:
+	var on := ctrl != null and is_instance_valid(ctrl) and ctrl.lock != null and ctrl.lock.target_id != "" and ctrl.lock.target_id == target_id
+	return {"locked": on, "heavy": heavy, "swing": swing, "way": way, "fists": arch == "unarmed"}
 
 
 # ------------------------------------------------------------------ cloud SK: the short-blade tree
