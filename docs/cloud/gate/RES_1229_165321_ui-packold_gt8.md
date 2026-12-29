@@ -6,7 +6,7 @@
 Taken whole by GT8, 16:55 UTC.
 test_keys_after_the_pack was killed for memory here (no verdict) and is not run again on 2ef5c793: 1229_165955 brings the mended test on 695c9131, GT8 runs that (RES_1229_165955_ui-packold2_gt8.md). The two commits differ in that one test file only.
 
-**The old build shows A9 as the test means it to: red is the expected answer here.** Every loss has one holder, "the bus refuses him" (the slot's command number is behind by one, then by more); no other holder in any run. Seed 1: 136 of 500 steps lost, the first at step 57:
+**The old build shows A9 as the test means it to: red is the expected answer here.** Seed 1 is through, the other three are to come. There every loss has one holder, "the bus refuses him" (the slot's command number is behind by one, then by more). 136 of 500 steps lost, the first at step 57:
 ```
 LOST step 57, held by ["the bus refuses him"]: went 0.00 m; { "input": true, "paused": false, "muted": [], "sit": &"", "yielded": false, "down": false, "refused": "9, last Cmd(72057594037927946 s0 #91 look { \"yaw\": 0.314, \"pitch\": 0.0, \"rate\": 40.0 }): slot 0 seq 91, expected 92", "bench": false, "fsm": 0, "override": false, "cursor": [], "focus": "<Object#null>", "resting": false } after ["F8", "Tab", "E", "P with W down", "U, then Esc and \' in one frame", "J+K at once", "Esc", "F8 with Shift down", "no button", "I and \"Put away\"", "F1+P at once", "Esc"]
 ```
