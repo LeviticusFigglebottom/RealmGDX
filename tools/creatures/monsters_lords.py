@@ -782,7 +782,7 @@ def _pillar_breaks(spec, clip, A):
     moment longer than it does, and goes over."""
     A.before(1.5, A.first)
     keys = [(q["t"], q) for q in clip["keys"]]
-    t0 = 1.5 / A.fell
+    t0 = r(1.5 / A.fell, 4)                                           # as the keys have it: unrounded, the first key of the fall was left out and it stood up for a moment
     # it never stands up again: the fall was reckoned from standing, so what it hangs down by goes over into it bit by bit
     hung = {b: [a - c for a, c in zip((list(v) + [0] * 6)[:6], (list(A.spec_stand.get(b, [])) + [0] * 6)[:6])] for b, v in A.first[-1]["pose"].items()}
     for t, q in keys:
