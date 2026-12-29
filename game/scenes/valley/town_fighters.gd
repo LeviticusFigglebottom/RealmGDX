@@ -196,10 +196,11 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	var face := Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
 	var best: ValleyResidents.Agent = null
 	var best_d := INF
+	var warrant := _warrant_key()        # the guard who comes for him is on an errand, and may be struck on it
 	for a: ValleyResidents.Agent in res.agents:
 		if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 			continue
-		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)):
+		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)) and a.key != warrant:
 			continue
 		var to := a.pos - at
 		if absf(to.y) > 1.8:
