@@ -1257,6 +1257,12 @@ func _hold_house() -> void:
 	_crag(2, 2, w - 3, 92, 38, 66)
 	_hold_front(94, 38, 48, 18, 32)
 	_hold_room(24, 90, 26, 36)
+	if rooms >= 1:                                                      # the crag was too low before the hall: one saw the sky over the entry
+		for iz in range(24, 95):
+			for ix in range(cx - 28, cx + 29):
+				for y in range(37, 41):
+					if not filled(ix, y, iz):
+						put(ix, y, iz, &"basalt")
 	clear(cx - 8, 1, 84, cx + 8, 32, 96)
 	_vent(cx + 30, 34, 40, 74, 8)
 	for x: int in [cx - 27, cx + 27]:
@@ -1625,11 +1631,11 @@ func _burrow_front(z: int, half: int, top: int, wall: StringName) -> void:
 					put(ix, y, z + dz, &"cobble" if y < 6 else wall)
 
 
-func _burrow_room(z0: int, z1: int, half: int) -> void:
+func _burrow_room(z0: int, z1: int, half: int, lift := 0) -> void:
 	for iz in range(z0, z1 + 1):
 		for ix in range(cx - half, cx + half + 1):
 			var q := float(ix - cx) / float(half + 1)
-			var top := 14 + int(sqrt(1.0 - q * q) * 24.0)
+			var top := 14 + lift + int(sqrt(1.0 - q * q) * 24.0)
 			for y in range(1, top + 1):
 				gone(ix, y, iz)
 			put(ix, top + 1, iz, &"plank" if posmod(iz, 12) < 2 else &"plast")

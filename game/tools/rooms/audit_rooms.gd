@@ -90,14 +90,33 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 			door = Vector3i(int(fd[0]), int(fd[1]), int(fd[2]))
 			for u: Array in meta.get("uses", []):
 				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
-	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal))
-	if not au.stand_in(door, out, level):
+	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal), int(meta["gy"]) if int(meta.get("m", 0)) == 1 else -1)
+	if not au.stand_in(door, out, level, uses) and list_pieces:
+		for k in range(0, 40, 3):
+			var col := ""
+			for y in range(maxi(door.y - 10, 0), door.y + 20):
+				col += "#" if au.met(door.x - out.x * k, y, door.z - out.y * k) else "."
+			print("      %d in from the door %s, y from %d: %s" % [k, door, maxi(door.y - 10, 0), col])
+	if au.fy < 0:
 		return {"kind": kind, "seed": sd, "seen": false}
 	var big := au.largest()
+	if big == 0 and list_pieces:
+		print("%s: no way in, floor %d, door %s out %s\n%s" % [kind, au.fy, door, out, au.plan([])])
 	var here := uses.filter(func(u: Dictionary) -> bool: return absi(int(u.get("y", au.fy)) - au.fy) <= 6)
+	au.pieces = led if int(meta.get("m", 0)) == 1 else null
 	var bad := au.report(here, RoomAudit.is_public(kind))
 	if drawn:
-		print(au.plan(here))
+		print(au.plan(here, RoomAudit.WAY_PUBLIC if RoomAudit.is_public(kind) else RoomAudit.WAY))
+	if bad.has("ghost"):                     # a cat gives way
+		bad["ghost"] = (bad["ghost"] as Array).filter(func(t: String) -> bool:
+			var n := t.trim_prefix("(").get_slice(")", 0).split(", ")
+			return not led.list.any(func(p: Dictionary) -> bool: return String(p["kind"]) == "cat" and (p["vox"] as Dictionary).has(Vector3i(int(n[0]), int(n[1]), int(n[2])))))
+		if (bad["ghost"] as Array).is_empty():
+			bad.erase("ghost")
+	if bad.has("ghost"):
+		for g: StringName in pal.groups:
+			for id: Variant in pal.groups[g]:
+				bad["ghost"] = (bad["ghost"] as Array).map(func(t: String) -> String: return t.replace("of id %d" % int(id), "of " + String(g)) if t.ends_with("of id %d" % int(id)) else t)
 	if list_pieces:
 		for p: Dictionary in led.list:
 			if int(p["n"]) > 0:
@@ -165,6 +184,8 @@ static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			continue
 		var lo: Vector3i = p["lo"]
 		var hi: Vector3i = p["hi"]
+		if not au.roofed(Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2)):
+			continue                     # out in the yard
 		var near := false
 		for z in range(maxi(lo.z - 13, 0), mini(hi.z + 14, au.sz.z)):
 			for x in range(maxi(lo.x - 13, 0), mini(hi.x + 14, au.sz.x)):
@@ -173,10 +194,22 @@ static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			(bad.get_or_add("idle", []) as Array).append("%s out of reach at %s" % [kind, lo])
 		elif kind in SEATS and kind != "pew":
 			var box := Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(24)
-			if not led.list.any(func(t: Dictionary) -> bool:
+			if not _board_near(au, Rect2i(lo.x, lo.z, hi.x - lo.x + 1, hi.z - lo.z + 1).grow(10)) and not led.list.any(func(t: Dictionary) -> bool:
 					return int(t["n"]) > 0 and (String(t["kind"]) in TABLES or String(t["kind"]) in ["counter", "interior_hearth"]) and box.intersects(Rect2i((t["lo"] as Vector3i).x,
 						(t["lo"] as Vector3i).z, (t["hi"] as Vector3i).x - (t["lo"] as Vector3i).x + 1, (t["hi"] as Vector3i).z - (t["lo"] as Vector3i).z + 1))):
 				(bad.get_or_add("idle", []) as Array).append("%s before nothing at %s" % [kind, lo])
+
+
+## A board at a table's height (0.6 to 0.95 m) in the rectangle, a builder's own that is no noted piece: 12 columns of it.
+static func _board_near(au: RoomAudit, r: Rect2i) -> bool:
+	var n := 0
+	for z in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			for y in range(au.fy + 9, au.fy + 15):
+				if au.met(x, y, z) and not au.met(x, y + 1, z) and not au.met(x, y + 2, z):
+					n += 1
+					break
+	return n >= 12
 
 
 func _say(r: Dictionary, verbose: bool) -> void:

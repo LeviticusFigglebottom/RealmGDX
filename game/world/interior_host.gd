@@ -17,14 +17,14 @@ func _init(target: VoxelVolume, palette: VoxelPalette) -> void:
 
 
 func put(x: int, y: int, z: int, group: StringName, shade := -1) -> void:
-	if pieces != null:
+	if is_instance_valid(pieces):
 		var g: Array = pal.groups[group]
 		pieces.note(Vector3i(x, y, z), volume.get_voxel(x, y, z), g[clampi(shade, 0, g.size() - 1)] if shade >= 0 else pal.pick(group, x, y, z))
 	super(x, y, z, group, shade)
 
 
 func box(lo: Vector3i, hi: Vector3i, group: StringName) -> void:
-	if pieces == null:
+	if not is_instance_valid(pieces):
 		super(lo, hi, group)
 		return
 	var was := {}
@@ -38,12 +38,12 @@ func box(lo: Vector3i, hi: Vector3i, group: StringName) -> void:
 
 
 func open(kind: StringName) -> void:
-	if pieces != null:
+	if is_instance_valid(pieces):
 		pieces.open(kind)
 
 
 func close() -> void:
-	if pieces != null:
+	if is_instance_valid(pieces):
 		pieces.close()
 
 

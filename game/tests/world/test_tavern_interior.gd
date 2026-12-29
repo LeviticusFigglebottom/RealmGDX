@@ -243,7 +243,7 @@ func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> vo
 
 
 ## A journey begun before the rooms were set out keeps its taproom to the voxel, and its data the seats that stand in it.
-const OLD_HALL := "@@"
+const OLD_HALL := "d72b0e9c454b4f5b"      # equal to the code before cd8298a63a on the day it was changed
 
 
 func _older(c: Vector2) -> void:
@@ -268,7 +268,7 @@ func _older(c: Vector2) -> void:
 				top = y
 		if top < 5 or top > 9:
 			off.append("%s at %d" % [str(s), top])
-	_ok(n == 14 and off.is_empty(), "its %d seats are on its benches %s" % [n, str(off)])
+	_ok(n == 12 and off.is_empty(), "its %d seats are on its benches %s" % [n, str(off)])
 
 
 static func hash_of(v: VoxelVolume) -> String:

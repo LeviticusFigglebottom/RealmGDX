@@ -921,7 +921,7 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
-		if host.pieces != null:
+		if is_instance_valid(host.pieces):
 			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 

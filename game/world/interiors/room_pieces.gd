@@ -8,6 +8,7 @@ extends RefCounted
 ## shelf) are part of it. A voxel written over what stood there already is told against both.
 
 const FLAT: Array[String] = ["rug", "floor_rug", "rag_rug", "bearskin", "half_timber", "wainscot", "panel", "door", "timber_face", "mouse_hole", "cobweb"]
+const SHELVES: Array[String] = ["wall_shelf", "stocked_shelf"]                      # their back may be let a voxel into the wall
 const IN_WALL: Array[String] = ["hearth", "tapestry", "wall_map", "peg_rail"]      # let into the wall, or hung on it
 
 var list: Array[Dictionary] = []      # {kind, lo, hi, n, vox: {Vector3i: id}, hit: {other piece's index, or -1 for the building: voxels}}
@@ -90,5 +91,9 @@ func clips(least := 4) -> Array:
 				continue
 			if j < 0 and IN_WALL.any(func(k: String) -> bool: return String(a["kind"]).contains(k)):
 				continue
+			if j < 0 and String(a["kind"]) in SHELVES:
+				var box: Vector3i = (a["hi"] as Vector3i) - (a["lo"] as Vector3i) + Vector3i.ONE
+				if n <= maxi(box.x, box.z) * box.y:
+					continue
 			out.append([a["kind"], "" if j < 0 else list[j]["kind"], n, a["lo"], i])
 	return out

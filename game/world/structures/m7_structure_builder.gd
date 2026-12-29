@@ -688,6 +688,7 @@ class _M7Kit extends M4StructureBuilder._M4Kit:
 		super(host_in)
 
 	func bedroll(o: Vector3i, a: Vector3i, d: Vector3i, seed: int) -> void:
+		(b as InteriorHost).open(&"bedroll")
 		for i in 14:
 			for j in range(-3, 4):
 				for k in range(0, 6):
@@ -698,6 +699,7 @@ class _M7Kit extends M4StructureBuilder._M4Kit:
 		# Spiral end-cap spans j=1..5 (strictly 6-connected to cylinder at i=0, zero diagonal floaters!)
 		for j in range(1, 6):
 			vox(o, a, d, -1, j, 2 + (1 if j == 3 else 0), &"canvas", 1)
+		(b as InteriorHost).close()
 
 
 # ===================================================================== build state
@@ -776,7 +778,7 @@ class BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
-		if host.pieces != null:
+		if is_instance_valid(host.pieces):
 			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 

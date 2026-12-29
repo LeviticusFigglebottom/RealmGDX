@@ -504,9 +504,11 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan["region"] = true
 		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
 		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
-		if fit and pieces == null:
+		if fit and not is_instance_valid(pieces):
 			pieces = RoomPieces.new()
-		if pieces != null:
+		if fit:
+			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
+		if is_instance_valid(pieces):
 			plan["pieces"] = pieces
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
@@ -549,7 +551,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		if fit and res.has("door_world_pos"):
 			var face := Vector3i(res.get("door_facing", Vector3i(0, 0, 1)))
 			var set_out := RoomFit.settle(vol, RoomAudit.solid_of(res["palette"]), pieces, Vector3i(res["door_world_pos"]), Vector2i(face.x, face.z),
-				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []))
+				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy)
 			if ctx.has("pieces"):
 				meta["fit"] = set_out
 		for op: Variant in res.get("ops_placed", []):
