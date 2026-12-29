@@ -684,7 +684,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var gy := float(hm["ground_y"])
 	var wealth := int(pf["wealth"])
 	var culture := String(pf["culture"])
-	var cr := culture_rules(r, culture)
+	var cr := culture_rules(r, culture, tier)
 	var s := cx.s
 	var ent := cx.ent
 	var sid := "settlement_%s" % String(hm["id"])
@@ -752,6 +752,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		var own := Quarter.houses(r, qr, qk, homes_n, pf, work, wet_m, s, ent)
 		work = own["works"]
 		homes_n = int(own["homes"])
+	else:
+		# What a people, a trade and a purse add takes the place of homes: no place grows by it (the owner, TOWNS_PLAN.md).
+		homes_n = maxi(mini(homes_n, 4 if small else 6), homes_n - work.filter(func(x: Dictionary) -> bool: return bool(x.get("own", false))).size())
 	var target := homes_n + work.size()
 	cx.lap("what it holds")
 	# ---- the layout and its style
@@ -1112,7 +1115,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.outside(tr, trade, ms, s, ent, walled)
 	b.lamps_on(plots, wealth)
 	cx.lap("fields, lamps")
-	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "layout": town["layout"], "net": town["net"], "districts": districts,
+	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(func(x: Dictionary) -> Dictionary: return {"id": x["id"], "rect": x["rect"], "rot": x["rot"]}),
 		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
@@ -1126,6 +1129,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	var out: Array = (r.get("crafts", []) as Array).duplicate()
 	out.append_array(tr.get("classic_works", []))
 	out.append_array(tr.get("tier_works", []))
+	out.append_array(PlaceWorks.types(r))
 	for duty: Array in tr.get("duties", []):
 		out.append(String(duty[0]))
 	var rows: Array = (cr.get("homes", []) as Array).duplicate()
@@ -1144,10 +1148,15 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 
 
 ## The town rules of a culture (rules "town_cultures"): its own over "default".
-static func culture_rules(r: Dictionary, culture: String) -> Dictionary:
+## With a `tier`, "swap_from" {tier: {type: form}} too: the forms this people gives a type from that size on (a basilica, no village's court).
+static func culture_rules(r: Dictionary, culture: String, tier := "") -> Dictionary:
 	var tc: Dictionary = r.get("town_cultures", {})
 	var out: Dictionary = (tc.get("default", {}) as Dictionary).duplicate(true)
 	out.merge(tc.get(culture, {}) as Dictionary, true)
+	var order: Array = (r["tiers"] as Dictionary)["order"] if out.has("swap_from") and tier != "" else []
+	for t: String in order:
+		if order.find(t) <= order.find(tier) and (out["swap_from"] as Dictionary).has(t):
+			out["swap"] = (out.get("swap", {}) as Dictionary).merged(out["swap_from"][t], true)
 	return out
 
 
@@ -1224,6 +1233,8 @@ static func _works(r: Dictionary, tr: Dictionary, cplan: Dictionary, pwork: Arra
 		var at := int(RealmRng.draw_f01(s, ent, C_PLACE, 77) * shops.size())
 		for q in crafts:
 			out.append({"type": String(shops[(at + q) % shops.size()]), "role": "work", "district": "craft"})
+	if PlaceWorks.on(r):                         # cloud CT: this people's own houses, its trade's and its purse's
+		return PlaceWorks.apply(out, r, String(pf["culture"]), tier, String(pf["trade"]), wealth, s, ent)
 	return out
 
 

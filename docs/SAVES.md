@@ -543,6 +543,7 @@ folders) to a chunk.
 | `game/tools/audio/dump_loops.gd` | `none:tooling` | - | lane AU: decoded loops for the joint gauge, under the out folder; never player state |
 | `game/tools/audio/heard_gauge.gd` | `none:tooling` | - | lane AU: one JSON line a sound that a session plays, to the path given; never player state |
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
+| `game/world/structures/tools/dump_forms.gd` | `none:tooling` | - | lane DG: forms as raw voxels under the out= folder, for tools/form_sheet.py to draw; never player state |
 | `game/world/region/tools/plant_list.gd` | `none:tooling` | - | the list of Belorgard's plants at a commit, to the out= path given, to compare two commits; never player state |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
 | `game/world/dungeons/db/tools/run_db_fifteen.gd` | `none:tooling` | - | proof bots on real places, run by a developer: one JSON line a run to the --out file; never player state |

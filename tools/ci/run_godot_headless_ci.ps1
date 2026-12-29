@@ -953,6 +953,7 @@ $godotSuites = @(
     @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
     # Cloud CT: what each town of the country is proud of, no two of a country the same (pure).
     @{ Name = "test_town_pride"; Script = "res://world/townlife/tests/test_town_pride.gd" },
+    @{ Name = "test_town_fronts"; Script = "res://world/townlife/tests/test_town_fronts.gd" },
     @{ Name = "test_table_sets"; Script = "res://world/townlife/tests/test_table_sets.gd" },
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
@@ -1061,6 +1062,12 @@ $godotSuites = @(
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
+    @{ Name = "test_quarter_things"; Script = "res://world/structures/tests/test_quarter_things.gd" },
+    @{ Name = "test_quarter_things_walk"; Script = "res://world/structures/tests/test_quarter_things_walk.gd" },
+    # lane DG: the common ground of a village and a town: its things, the player at them, the rules they stand by, the paving.
+    @{ Name = "test_common_things"; Script = "res://world/structures/tests/test_common_things.gd" },
+    @{ Name = "test_common_things_walk"; Script = "res://world/structures/tests/test_common_things_walk.gd" },
+    @{ Name = "test_common_rules"; Script = "res://world/structures/tests/test_common_rules.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },
     @{ Name = "test_region_left_behind"; Script = "res://world/region/tests/test_region_left_behind.gd" },
     @{ Name = "test_closed_in_the_valley"; Script = "res://world/region/tests/test_closed_in_the_valley.gd" },
@@ -1365,6 +1372,9 @@ $godotSuites = @(
     @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
     @{ Name = "test_quarter_edge"; Script = "res://world/settlement/dress/tests/test_quarter_edge.gd" },
     @{ Name = "test_quarter_edge_places"; Script = "res://world/settlement/dress/tests/test_quarter_edge_places.gd" },
+    # Cloud CT (the owner, 25 December): no two peoples and no two villages with one list of public houses, a bank in its own house, no arena in a home.
+    @{ Name = "test_place_works"; Script = "res://world/settlement/tests/test_place_works.gd" },
+    @{ Name = "test_small_village"; Script = "res://world/settlement/tests/test_small_village.gd" },
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
