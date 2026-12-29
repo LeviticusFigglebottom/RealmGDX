@@ -1,12 +1,15 @@
-# Result 1229_210244_perf-ask_gt6 (part, 2 to come, by GT6)
+# Result 1229_210244_perf-ask_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-perf-r29 @ 4e7fda67; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **5 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 taken by GT6: suites test_every_script_loads, test_key_as_told, test_key_as_told_country, test_valley_interact_pick, test_interact_pick, test_z_e_rule, test_pad_pages, test_n_cards_e2e, 21:03 UTC. **What is not named here is free.**
+
+- **test_pad_pages**: see the rows old_build and fed5: red there as well.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_every_script_loads | 4e7fda67 | pass | 134 | 3.4 | 0 |
+| test_key_as_told | 4e7fda67 | **FAIL** rc=1 | 261 | 5.0 | 0 |
 | test_valley_interact_pick | 4e7fda67 | pass | 135 | 4.5 | 0 |
 | test_interact_pick | 4e7fda67 | pass | 2 | 0.0 | 0 |
 | test_z_e_rule | 4e7fda67 | pass | 343 | 4.9 | 0 |
@@ -14,6 +17,11 @@ taken by GT6: suites test_every_script_loads, test_key_as_told, test_key_as_told
 | test_n_cards_e2e | 4e7fda67 | pass | 138 | 4.5 | 0 |
 | test_pad_pages (old_build) | 86ae5988 | **FAIL** rc=1 | 122 | 4.5 | 0 |
 | test_pad_pages (fed5) | fed5ee5c | **FAIL** rc=1 | 125 | 4.4 | 0 |
+
+**test_key_as_told** @ 4e7fda67 (rc=1, 261 s)
+```
+  [FAIL] [KT11] asked a piece a frame he reads what he reads asked all at once, and a piece left out is seen  [112 stands, 53 with words, pieces { 5: 112 }, differ []; planted 0]
+```
 
 **test_pad_pages** @ 4e7fda67 (rc=1, 157 s)
 ```
