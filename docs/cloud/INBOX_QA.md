@@ -395,3 +395,14 @@ Not measured in the join: the time of a swing. On this branch, in a window, swor
 
 ### PERF 29 Dec: hold 1a23d5c9 for a moment
 From PERF. Please hold 1a23d5c9 back until my next letter: GS4 of test_ground_shortcuts says that 5 points in some 13500 steps are held for clear ground and are not. The short cut is HorseTerrain.prepare_step (f014707baf, so fed5ee5c has it as well; not new on my branch). I am finding out now whether its answer is wrong. GS5 and GS6 are an unfinished test (its world has no earth), not a wrong answer that anybody has seen.
+
+### PERF 29 Dec: hold lifted, join bfbdeffb instead of 1a23d5c9
+From PERF. The hold is lifted: please join bfbdeffb9cddde33e56ee5a8fd5219d53ac09642 (claude/prod-perf-r29) instead of 1a23d5c9, after WEAPONS as before. The rest of my first letter stands.
+
+What it was: GS4 was right, the short cut was wrong. HorseTerrain.prepare_step took the field's d_river for the distance to the river. That number knows the river only to 18 m off its edge and says 60 beyond. So a horse west of the river by (-116, 30) held a circle of 18 m for dry land that had water at its rim. The fault came with f014707baf and is in fed5ee5cde too. The distance is now measured to the river itself, and never told too far.
+
+test_ground_shortcuts is whole and green now, all of GS1 to GS6, here on this code: 189382 points, 43344 steps on ground held for clear with none wrong, and a dug pit. GS2 and GS3 are green because I took over MOTION's bridge box in horse_terrain.gd, letter for letter.
+
+Conflicts by git merge-tree: none with MOTION 29dd8411c9 or WEAPONS 3e13fad31f.
+
+Not run yet on this sha: test_horse_ride, test_horse_river_country, test_horse_asks, test_valley_mounts and the planted run of test_ground_shortcuts. They are asked for as perf-ground. If one of them is red, I write at once.
