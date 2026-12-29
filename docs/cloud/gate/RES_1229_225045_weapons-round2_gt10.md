@@ -1,6 +1,6 @@
 # Result 1229_225045_weapons-round2_gt10 (part, 5 to come, by GT10)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 5 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 0
+- **1 pass, 5 red, 5 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 1
 
 1 name(s) not on the branch, not run.
 
@@ -11,6 +11,7 @@
 | test_wind_mercy_lock [--fixed-fps 60] | 13c50cfa | **FAIL** rc=1 | 66 | 3.2 | 0 |
 | test_throwing [--fixed-fps 60] | 13c50cfa | pass | 148 | 4.6 | 0 |
 | test_fix_defeat | 13c50cfa | **FAIL** rc=1 | 2 | 0.0 | 2 |
+| test_defeat_frame | 13c50cfa | **FAIL** rc=1 | 233 | 4.8 | 0 |
 | test_every_script_loads | 13c50cfa | **FAIL** rc=1 | 108 | 3.2 | 5 |
 | test_wind_mercy_lock (once more) [--fixed-fps 60] | 13c50cfa | **FAIL** rc=1 | 72 | 3.2 | 0 |
 | test_wind_mercy_lock (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
@@ -33,6 +34,11 @@ WIND MERCY LOCK: 91 checks, 9 failed
 ```
 SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
 SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+```
+
+**test_defeat_frame** @ 13c50cfa (rc=1, 233 s)
+```
+FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 121 ms, clock 245 ms, an hour's step 4.1 ms]
 ```
 
 **test_every_script_loads** @ 13c50cfa (rc=1, 108 s)
