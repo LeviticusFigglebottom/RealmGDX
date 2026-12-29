@@ -3759,7 +3759,7 @@ func _as_person(rec: Dictionary, sid: String, xf: Transform3D, clip: String, pha
 		return false
 	if not rec.has("person"):
 		var names: Array = (CreatureLibrary.spec_of(String(rec.figure)).get("coats", {}) as Dictionary).keys()
-		rec.person = PersonFoe.make(self, sid, String(names[int(rec.coat)]) if int(rec.coat) < names.size() else "", int(rec.uid), world_seed)
+		rec.person = PersonFoe.make(self, sid, String(rec.get("look_as", names[int(rec.coat)] if int(rec.coat) < names.size() else "")), int(rec.uid), world_seed)      # look_as: one known by name
 	var who := rec.person as PersonFoe
 	if who == null:
 		return false

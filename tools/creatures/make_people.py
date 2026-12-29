@@ -8,6 +8,7 @@ M=dict(
  rust=["#7a4a2a","#5f3920","#452918","#301c11"], sand=["#c0a064","#9a7f4e","#745f3a","#524328"], indigo=["#33427a","#28345f","#1d2646","#141a31"], soot=["#3a3633","#2b2826","#1e1c1b","#141312"], bone=["#d6c9a8","#b3a686","#8b8066","#665d4a"],
  sail=["#b9b09a","#958d79","#706a5a","#4e4a3f"], oil=["#5d5a36","#49472b","#363420","#252416"], grey=["#6e6a64","#565350","#403e3b","#2d2b29"], brown=["#6b4c34","#543b28","#3e2b1e","#2b1e15"], green=["#2f5a3c","#25472f","#1b3423","#132519"], purple=["#45305e","#35254a","#271b37","#1a1226"], white=["#cfc8b8","#a8a294","#7f7a70","#5a564f"], fur=["#6a5a48","#524537","#3c3228","#29221b"], blackfur=["#3c3836","#2b2826","#1e1c1b","#131211"])
 CLOTH,WOOD,METAL=7,3,4
+BY_NAME={"queen"}      # no coat of a band: only a record that asks for it by name wears it (rec.look_as)
 def kit(pieces, over=None, wide=False, surf=None, **ramps):
     assert not set(ramps)-{"tunic","trous","boot","glove","belt","hat","rag","trim","over_","iron","mail","latten","metal","sash_cloth","padding","fur"}, ramps
     k=dict(pieces=pieces, ramps={r:[M[c], (surf or {}).get(r, METAL if r in("iron","latten","metal","mail") else WOOD if r in("boot","belt","glove","leather") else CLOTH)] for r,c in ramps.items()})
@@ -50,7 +51,9 @@ S["smugglers"]=dict(
  boatman=P(kit(j(boots=3,cord=True),tunic="oil",trous="brown",hat="oil"),"ash_spear","hood",person=dict(culture="fenfolk")),
  carrier=P(kit(j(boots=2,jerkin="gear_hide"),tunic="brown",trous="grey",hat="brown"),"flanged_mace","cap",person=dict(culture="fenfolk"),acc=dict(back="sack"),sculpt=dict(stout=0.8,beard="short")),
  lookout=P(kit(j(boots=2,half_mask=True),over="cloak",tunic="grey",trous="soot",over_="soot",hat="soot",rag="soot"),"rondel_dagger","hood",person=dict(sex="f"),sculpt=dict(always_mask=True)),
- leader=P(kit(j(boots=3,sash=True,bracers="gear_leather"),over="cloak",tunic="white",trous="brown",over_="green",sash_cloth="rust",metal="gold"),"arming_sword","",person=dict(sex="f",wealth="wealthy"),sculpt=dict(hair=["#9a4426","#73301a","#4d1f11","#331509"],hair_style="long")))
+ leader=P(kit(j(boots=3,sash=True,bracers="gear_leather"),over="cloak",tunic="white",trous="brown",over_="green",sash_cloth="rust",metal="gold"),"arming_sword","",person=dict(sex="f",wealth="wealthy"),sculpt=dict(hair=["#9a4426","#73301a","#4d1f11","#331509"],hair_style="long")),
+ # no coat of the band: the queen of the smugglers herself, whom a record asks for by name (rec.look_as)
+ queen=P(kit(j(boots=3,sash=True,bracers="gear_leather",jerkin="gear_leather"),over="coat",tunic="white",trous="soot",over_="oil",trim="gold",sash_cloth="blood",metal="gold"),"falchion","",person=dict(sex="f",wealth="wealthy",culture="fenfolk"),sculpt=dict(eyepatch=True,scar=True,hair=["#8d8a83","#6b6862","#4b4945","#33312e"],hair_style="long")))
 S["grave_robbers"]=dict(
  digger=P(kit(j(boots=3,cord=True),over="leather_apron",tunic="grey",trous="brown",over_="brown",hat="soot"),"flanged_mace","cap",tier="iron",person=dict(wealth="poor"),acc=dict(back="spade"),sculpt=dict(beard="short")),
  boy=P(kit(j(boots=2),tunic="brown",trous="grey",hat="grey"),"rondel_dagger","hood",person=dict(age_band="youth",wealth="poor"),off="lantern"),
@@ -97,5 +100,5 @@ if 'monsters.people' not in s:
 import os
 for sp,l in S.items():
     c=json.load(open('data/creatures/%s.json'%sp,encoding='utf8'))
-    assert set(l)==set(c['coats']),(sp,set(l)^set(c['coats']))
+    assert set(l)-BY_NAME==set(c['coats']),(sp,set(l)^set(c['coats']))
 print(sum(len(v) for v in S.values()),'looks')
