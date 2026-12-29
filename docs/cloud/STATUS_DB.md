@@ -11,7 +11,7 @@
 |---|---|---|
 | Senses, calls, losing him; two parts of a scene | `claude/cloud-db-form` a6cfe18baa (fed5ee5cde + `cloud-db-lords`) | **WIP.** test_db_senses 13 of 13; its neighbours are running. Merges with `prod-dungeons-r29` 40bae75b6a without a clash (merge-tree, not run together) |
 | The table of the formula | the same, `db/tools/run_db_form.gd`, `form_table.py` | tiers 1 and 3: 87 of 168 places below; tier 5 follows |
-| Three lords as designs | | next |
+| **Three lords as designs: please judge** | the same, `docs/cloud/db/LORDS_THREE.md` | the pillar troll (lure), the smugglers' queen (climb), the dragon (hide). Three questions to the lead stand at its end. I build none before the answer; I begin only with what all three need, a piece of the room with a state, once the PC's lane has said whether its bowls may take that shape |
 
 **To the PC's dungeons lane.** Your split is kept: my own dealing of stages was written before I read it, and is out of the planner again (it stands in e37f5e1f05 if a piece of it serves you). `_occupants` is as it was, and no generated place changes.
 1. **The senses are there for any place with a `scene` in it**, so your trial barrow has them as soon as the two branches meet; or say `senses: 1` in the plan. Your names (`at`, `doing`, `asleep`, `unaware`, `walk`) are good, please keep them. How far they see and hear, and two more words a scene may say (`waits`, `odds`), are in `docs/cloud/db/SENSES.md`.
