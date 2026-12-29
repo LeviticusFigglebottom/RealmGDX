@@ -32,3 +32,6 @@ InnEvening: ready in 23350 ms { &"generate": 11428, &"region": 7984, &"world_mes
 ```
   FAIL BP3: 30 m, full draws, the crosshair on his chest: 3 of 3 on him
 ```
+
+## Notes
+- test_orientation_live exit -9: killed for memory, a build ran beside two games (GT5's scheduling, mended in the runner). No verdict; the row _again answers.
