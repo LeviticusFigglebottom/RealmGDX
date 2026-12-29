@@ -1,15 +1,49 @@
-# Result 1229_222413_lead-core_gt3 (part, 181 to come, 22:26 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 170 to come, 22:31 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: input_lint, test_ai_round_three, test_any_sword, test_b5_second_theme_journey, test_bandit_captain_notice, test_beast_lairs, test_blood, test_border_walk_2, test_bout_and_guard, test_config_chronicle_reach, test_config_live_quests, test_config_live_wave10_culture_biomes_world, test_config_live_wave6_reach, test_config_live_wilds, test_country_fight, test_crime_notice, test_crown_kept, test_culture_halls, test_days_pass, test_db_barrow_traps, test_db_boss_bodies, test_db_by_the_door, test_db_posts, test_db_purse, test_dead_in_quests, test_defeat_frame, test_delve_settings, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_dg_ways_siege_e2e, test_door_parking, test_drop_words, test_earth_ground, test_enlist_miss, test_envoys, test_errands, test_every_foe_hurts, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_four_slot_lockstep_soak, test_free_goal, test_guided_road_laws, test_hero_way, test_homes_enter, test_inn_awareness_eye, test_inn_collision_audit, test_inn_town, test_journey_experiences, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_random_walk_3, test_kin_greets_5, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_life_stealth, test_line_climb, test_living_clock, test_m12_structure_registry_planner_coverage, test_m_caravan_road, test_map_old_save, test_map_wide, test_merchant_shop, test_mix_desk, test_modkit_pack_e2e, test_n_away_markets, test_n_horse_unit, test_n_mixed_week_e2e, test_n_needs_unit, test_n_rv_plots_e2e, test_n_tavern_unit, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_npc_kits, test_opening, test_own_story_dark, test_pack_preset_e2e, test_pad_layout_routes, test_pad_reach_all_screens, test_place_word, test_pleas_live, test_plot_silent, test_production_slice_models, test_q6_lent_arms, test_quick_taps, test_realm_laws, test_release_readiness, test_review_empty_state_refresh, test_ride_to_barrow, test_road_life_model, test_saddle_pass, test_score_voice, test_screen_jargon_scrub, test_settlement_actors, test_settlement_start, test_shot_as_drawn, test_site_closed, test_site_presets, test_site_secrets, test_sk_bodies, test_sk_finesse_keys, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_might_keys, test_sk_schools, test_sk_sheet_live, test_sk_traces_country, test_sk_trees_live, test_soak_shock, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_fight_fall, test_story_hours, test_story_play_past_2, test_story_play_wild_2, test_story_theme_words, test_take_over_lord, test_talk_face_hamlet, test_town_election_day, test_town_fair, test_town_home_visits, test_town_life_journey, test_town_matter, test_town_sizes, test_trade_runs, test_ui_scale_limit, test_ui_skin, test_valley_matters, test_valley_memory_data, test_valley_mounts, test_valley_player_words, test_valley_town_crisis, test_vault_key_as_told, test_vault_lodgers, test_villain_roll, test_voice_lines, test_w_court_live, test_w_fix_forge_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_stall_row, test_w_table_live, test_war_is_named, test_war_march, test_war_people, test_war_places, test_war_preset_bound, test_water_query_wired, test_waystone_stones, test_we_country_e2e, test_we_fire_weather, test_we_open_sky_journey, test_we_places, test_we_road_meet_e2e, test_we_sickness_journey, test_we_water_unit, test_weather_lands, test_wild_country_places, test_wild_encounters_journey, test_wild_nests, test_wild_scenic_lands, test_works_unit, test_world_furnished_inn, test_world_key_receivers_below, test_world_living_economy, test_ws3_hamlet_talk_live, test_ws5b_market_price, test_ws7_economy, test_ws8b_barrow_save, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: input_lint, test_ai_round_three, test_any_sword, test_b5_second_theme_journey, test_bandit_captain_notice, test_beast_lairs, test_blood, test_border_walk_2, test_bout_and_guard, test_config_chronicle_reach, test_config_live_wave10_culture_biomes_world, test_config_live_wave6_reach, test_config_live_wilds, test_country_fight, test_crown_kept, test_culture_halls, test_days_pass, test_db_barrow_traps, test_db_boss_bodies, test_db_by_the_door, test_db_posts, test_db_purse, test_dead_in_quests, test_defeat_frame, test_delve_settings, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_dg_ways_siege_e2e, test_door_parking, test_drop_words, test_earth_ground, test_enlist_miss, test_envoys, test_errands, test_every_foe_hurts, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_four_slot_lockstep_soak, test_free_goal, test_guided_road_laws, test_hero_way, test_homes_enter, test_inn_awareness_eye, test_inn_collision_audit, test_inn_town, test_journey_experiences, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_random_walk_3, test_kin_greets_5, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_life_stealth, test_line_climb, test_living_clock, test_map_old_save, test_map_wide, test_merchant_shop, test_mix_desk, test_modkit_pack_e2e, test_n_away_markets, test_n_horse_unit, test_n_mixed_week_e2e, test_n_rv_plots_e2e, test_n_tavern_unit, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_opening, test_own_story_dark, test_pack_preset_e2e, test_pad_layout_routes, test_pad_reach_all_screens, test_pleas_live, test_plot_silent, test_q6_lent_arms, test_quick_taps, test_realm_laws, test_release_readiness, test_review_empty_state_refresh, test_ride_to_barrow, test_road_life_model, test_saddle_pass, test_score_voice, test_screen_jargon_scrub, test_settlement_actors, test_settlement_start, test_shot_as_drawn, test_site_closed, test_site_presets, test_site_secrets, test_sk_bodies, test_sk_finesse_keys, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_might_keys, test_sk_schools, test_sk_sheet_live, test_sk_traces_country, test_sk_trees_live, test_soak_shock, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_hours, test_story_play_past_2, test_story_play_wild_2, test_story_theme_words, test_take_over_lord, test_talk_face_hamlet, test_town_election_day, test_town_home_visits, test_town_life_journey, test_town_matter, test_town_sizes, test_trade_runs, test_ui_scale_limit, test_ui_skin, test_valley_matters, test_valley_memory_data, test_valley_mounts, test_valley_player_words, test_valley_town_crisis, test_vault_key_as_told, test_vault_lodgers, test_villain_roll, test_voice_lines, test_w_court_live, test_w_fix_forge_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_stall_row, test_w_table_live, test_war_is_named, test_war_march, test_war_people, test_war_places, test_war_preset_bound, test_waystone_stones, test_we_country_e2e, test_we_fire_weather, test_we_open_sky_journey, test_we_places, test_we_road_meet_e2e, test_we_sickness_journey, test_we_water_unit, test_weather_lands, test_wild_country_places, test_wild_encounters_journey, test_wild_nests, test_wild_scenic_lands, test_works_unit, test_world_furnished_inn, test_world_key_receivers_below, test_world_living_economy, test_ws3_hamlet_talk_live, test_ws5b_market_price, test_ws7_economy, test_ws8b_barrow_save, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 0 of 183 rows run, 0 green, 0 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 183.
+**Part 1 of 6: 10 of 183 rows run, 9 green, 1 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 173.
 
-To look at: none.
+To look at: test_config_live_quests (red).
 
+### Reds, each as it comes
+- **test_config_live_quests** (row 11 checks, 1 red): `quests.director_strength`: off against normal gives the same quests over 14 days (2 quests, 0 nudges, 1 spawned). A sister row (`quests.complication_rate`) was red in the same way on 4d04747b, 25 December. Repeat and 86ae59887 run now.
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+12 pass, 3 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_config_live_quests | **red** | 40 | 3.0 | 2 |
+| test_config_live_quests.again | **red** | 41 | 3.0 | 2 |
+| test_config_live_quests.on_86ae5988 | **red** | 42 | 3.1 | 2 |
+| test_crime_notice | PASS | 39 | 3.0 | 3 |
+| test_m10_second_theme_gate | PASS | 67 | 3.0 | 2 |
+| test_m12_structure_registry_planner_coverage | PASS | 36 | 3.0 | 2 |
+| test_m_caravan_road | PASS | 46 | 3.0 | 2 |
+| test_n_needs_unit | PASS | 39 | 3.0 | 2 |
+| test_npc_kits | PASS | 39 | 3.0 | 2 |
+| test_place_word | PASS | 38 | 3.0 | 2 |
+| test_production_slice_models | PASS | 43 | 3.1 | 2 |
+| test_story_fight_fall | PASS | 39 | 3.0 | 2 |
+| test_town_fair | PASS | 37 | 3.0 | 2 |
 | test_town_own | PASS | 41 | 3.0 | 1 |
+| test_water_query_wired | PASS | 39 | 3.0 | 2 |
+
+test_config_live_quests:
+```
+CHECK FAIL quests.director_strength: off against normal changes the valley's quests over 14 days 2 quests, 0 nudges, 1 spawned: [["feud", "active", "simmer", 0, "", 3, false, 1038240, "missing_person@1041000", ""], ["lost_item", "active", "simmer", 0, "", 2
+TEST config_live_quests FAIL (11 checks, 1 failed)
+```
+
+test_config_live_quests.again:
+```
+CHECK FAIL quests.director_strength: off against normal changes the valley's quests over 14 days 2 quests, 0 nudges, 1 spawned: [["feud", "active", "simmer", 0, "", 3, false, 1038240, "missing_person@1041000", ""], ["lost_item", "active", "simmer", 0, "", 2
+TEST config_live_quests FAIL (11 checks, 1 failed)
+```
+
+test_config_live_quests.on_86ae5988:
+```
+CHECK FAIL quests.director_strength: off against normal changes the valley's quests over 14 days 2 quests, 0 nudges, 1 spawned: [["feud", "active", "simmer", 0, "", 3, false, 1038240, "missing_person@1041000", ""], ["lost_item", "active", "simmer", 0, "", 2
+TEST config_live_quests FAIL (11 checks, 1 failed)
+```
