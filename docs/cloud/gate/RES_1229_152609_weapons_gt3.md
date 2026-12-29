@@ -1,9 +1,10 @@
-# Result 1229_152609_weapons_gt3 (part, 2 to come, 16:42 UTC, by GT3)
+# Result 1229_152609_weapons_gt3 (part, 1 to come, 18:19 UTC, by GT3)
 - branch: claude/prod-weapons-r29 @ 82f27f5f3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_bout_and_guard, test_life_inheritance.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_life_inheritance.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 test_wind_mercy_lock: both runs on 82f27f5f fall by the two faults of the test itself (a weapon bound while the last swing still runs: the cost read is the old weapon's; 'rows = [...]' inside a function never reaches the lambda that caught the empty list). The lane mended them in 55288bf57; that run is in RES_1229_154246_weapons_gt3.
+test_life_inheritance runs on e642390ab, the newest commit; test_bout_and_guard: not run here, another runner has it on e642390ab (1229_181704_weapons).
 
 6 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
@@ -45,5 +46,3 @@ test_wind_mercy_lock.again:
   FAIL LK2: asked for by the button he is locked
   FAIL LK2: a flick to the right finds the foe there, past the baker ()
 ```
-
-**17:25 UTC, GT8:** test_bout_and_guard and test_life_inheritance run with GT8 on 84ea5c1b (RES_1229_152609_weapons_gt8.md).
