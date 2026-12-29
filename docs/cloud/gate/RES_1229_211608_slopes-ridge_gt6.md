@@ -1,6 +1,6 @@
-# Result 1229_211608_slopes-ridge_gt6 (part, 3 to come, by GT6)
+# Result 1229_211608_slopes-ridge_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-slopes-r29 @ 702f2af0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_every_script_loads, test_nature, test_horse_ride, test_herds_unseen, 21:18 UTC. **What is not named here is free.**
 
@@ -8,6 +8,7 @@ taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_
 |---|---|---|---|---|---|
 | test_rock_body | 702f2af0 | **FAIL** rc=1 | 36 | 3.0 | 0 |
 | test_rock_bars | 702f2af0 | **FAIL** rc=1 | 213 | 4.3 | 0 |
+| test_rock_in_country | 702f2af0 | **FAIL** rc=1 | 195 | 4.5 | 0 |
 | test_every_script_loads | 702f2af0 | pass | 135 | 3.0 | 0 |
 | test_horse_ride | 702f2af0 | pass | 44 | 3.0 | 0 |
 
@@ -22,4 +23,10 @@ test_rock_body: 2 FAILED
 ```
 FAIL RW7 487 loose stones told of, at 99 of them something stands over the ground; planted, six metres aside: 23
 test_rock_bars: 1 FAILED
+```
+
+**test_rock_in_country** @ 702f2af0 (rc=1, 195 s)
+```
+FAIL RC1 7923 corners of beds within 60 m of the hill, 1 where no block can reach (0.90 m over the ground at the most, 3.66 m under it); planted, twice as high: 7896
+test_rock_in_country: 1 FAILED
 ```
