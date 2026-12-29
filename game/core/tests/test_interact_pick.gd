@@ -116,3 +116,17 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	step["bias_deg"] = InteractPick.HARD_DEG
 	_ok(_id(InteractPick.choose([chest, step], o, fwd)) == "step", "a hard word still goes first")
 	_ok(_id(InteractPick.choose([door, _c("res", Vector3(0, 0, -0.6), false, 2.8)], o, fwd)) == "door", "a passer-by before the door he looks at does not take the key")
+	# Two stalls, two people in reach: the services and the talk choose by the same look.
+	var near_stall := {"id": "near", "pos": Vector3(1.0, 0, 0)}
+	var seen_stall := {"id": "seen", "pos": Vector3(0, 0, -2.0)}
+	_ok(String(SettlementServices.nearest([near_stall, seen_stall], o, 3.0, fwd).get("id", "")) == "seen", "of two stalls the one he looks at")
+	_ok(String(SettlementServices.nearest([near_stall, seen_stall], o, 3.0).get("id", "")) == "near", "planted, without his look: the nearer")
+	var talk := Two.new()
+	_ok(String(talk.nearest(o, fwd).get("key", "")) == "seen" and is_equal_approx(float(talk.nearest(o, fwd)["distance_m"]), 2.0), "of two people the one he looks at")
+	_ok(String(talk.nearest(o, Vector3.ZERO).get("key", "")) == "near", "planted, without his look: the nearer one")
+	talk.free()
+
+
+class Two extends ResidentTalk:
+	func _candidates() -> Array:
+		return [{"key": "near", "pos": Vector3(1.0, 0, -0.5)}, {"key": "seen", "pos": Vector3(0, 0, -2.0)}]

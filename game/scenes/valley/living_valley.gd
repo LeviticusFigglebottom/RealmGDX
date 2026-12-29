@@ -3694,7 +3694,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
-		var sp := SettlementServices.of(self).point_near(pos)
+		var sp := SettlementServices.of(self).point_near(pos, fwd)
 		if not sp.is_empty():
 			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
 				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
