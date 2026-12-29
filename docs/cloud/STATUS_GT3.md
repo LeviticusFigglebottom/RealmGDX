@@ -835,3 +835,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 17:20 UTC: GT3 takes of 1229_171904_motion-r29h (03c36bde): test_ride_to_barrow. Results in RES_1229_171904_motion-r29h_gt3.md.
 - 2026-12-29 17:20 UTC: GT3 takes of 1229_171950_motion-ride86b (eceebe8e): test_ride_to_barrow. Results in RES_1229_171950_motion-ride86b_gt3.md.
 - 2026-12-29 17:26 UTC: heartbeat (running: 1229_171415_people_gt3 test_life_sentence.3, 1229_171415_people_gt3 test_life_sentence.4; 17 waiting)
+- 2026-12-29 17:29 UTC: GT3 takes of 1229_172824_people (d72e62e4): test_life_sentence test_people_rules_r29 test_struck_people test_every_script_loads. Results in RES_1229_172824_people_gt3.md.
