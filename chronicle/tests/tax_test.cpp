@@ -96,7 +96,7 @@ int main() {
         check(tax_check(w, w.faction(fid).leader, fid, 10, TAX_PAID, cap) == TR_NO_ACTOR, "valid.not_a_player");
         check(tax_check(w, pid, 0, 10, TAX_PAID, cap) == TR_BAD_REALM, "valid.bad_realm");
         check(tax_check(w, pid, fid, 10, 7, cap) == TR_BAD_OUTCOME, "valid.bad_outcome");
-        check(tax_check(w, pid, fid, -5, TAX_PAID, cap) == TR_BAD_AMOUNT && tax_check(w, pid, fid, 5, TAX_REFUSED, cap) == TR_BAD_AMOUNT,
+        check(tax_check(w, pid, fid, -5, TAX_PAID, cap) == TR_BAD_AMOUNT && tax_check(w, pid, fid, 10001, TAX_REFUSED, cap) == TR_BAD_AMOUNT && tax_check(w, pid, fid, 10000, TAX_REFUSED, cap) == TR_OK,
               "valid.bad_amount");
         check(other && tax_check(w, pid, fid, 10, TAX_PAID, w.faction(other).capital) == TR_BAD_SETTLEMENT, "valid.foreign_town");
         check(tax_check(w, pid, fid, 10, TAX_PAID, cap) == TR_OK, "valid.ok");
@@ -148,6 +148,18 @@ int main() {
         check(sb.officers > 0 && sr.ruler == std::max(-1000, sb.ruler - 80) && sh.ruler == std::max(-1000, sb.ruler - 300) &&
               sr.mean < sb.mean && sh.mean < sr.mean, "effect.refusal_standing", b);
         (void)s0;
+        // A small sum refused costs its share of both (a0, 1/10000), not the whole.
+        {
+            Chronicle sm(nullptr, 64);
+            make_world(sm); sm.run_until(T0, nullptr);
+            const EntityId ps = join(sm, cap);
+            tax(sm, ps, 1, fid, 1000, TAX_REFUSED, cap);
+            const TaxStanding ss = tax_standing(sm.world(), fid, ps);
+            const fx us = sm.world().settlement(cap).unrest;
+            std::snprintf(b, sizeof b, "ruler %d -> %d, unrest raw %d -> %d", sb.ruler, ss.ruler, (int)u0, (int)us);
+            check(ss.ruler == std::max(-1000, sb.ruler - 8) && us == fx_min(FX_ONE, fx_add(u0, FXR(5, 100) / 10)) &&
+                  sm.world().faction(fid).treasury == wb.faction(fid).treasury, "effect.refusal_by_its_share", b);
+        }
         // A plea that ends at 0 cp pays nothing; a plea that pays pays.
         Chronicle pl(nullptr, 64);
         make_world(pl); pl.run_until(T0, nullptr);

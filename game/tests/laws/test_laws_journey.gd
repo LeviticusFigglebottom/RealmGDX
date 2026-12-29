@@ -185,19 +185,34 @@ func _sheet() -> Array:
 	return ValleyLaw.of(v.session).open_charges(v.local_slot)
 
 
+## Before somebody's eyes and with the most room round it: 5 to 8 m in front of one of those about, by how far off the nearest of all is.
+func _clear_spot() -> Vector3:
+	var about: Array = (v._deeds_presenter().observers() as Array).filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).length() < 40.0)
+	var best := Vector3(2.0, 0.0, -9.0)
+	var room := -1.0
+	for o: Dictionary in about:
+		for m: float in [5.0, 6.5, 8.0]:
+			for turn: float in [0.0, 0.4, -0.4]:
+				var at := (o.pos as Vector3) + (o.facing as Vector3).rotated(Vector3.UP, turn) * m
+				var near := INF
+				for q: Dictionary in about:
+					near = minf(near, Vector2((q.pos as Vector3).x - at.x, (q.pos as Vector3).z - at.z).length())
+				if near > room:
+					room = near
+					best = at
+	print("     a clear spot %s, the nearest %.1f m off, %d about" % [best, room, about.size()])
+	return best
+
+
 ## A bolt into the open sky from among people (into the ground at his feet it is a touch, and a mild one): he goes to where they
-## are and casts until the law has made something of it, or six tries.
+## are, to a spot with nobody within arm's length (batch 10's square is fuller: whoever stands there turns a bolt into a touch), and
+## casts until the law has made something of it, or six tries.
 func _cast_in_square() -> bool:
 	const J := preload("res://tests/sk/sk_magic_journey.gd")
 	var sent := false
 	for _try in 6:
 		await p.close_all()
-		var best := Vector3(2.0, 0.0, -9.0)
-		for o: Dictionary in v._deeds_presenter().observers():
-			if (o.pos as Vector3).length() < 40.0:
-				best = (o.pos as Vector3) + (o.facing as Vector3) * 5.0
-				break
-		await p.run_to(best)
+		await p.run_to(_clear_spot())
 		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)
 		var end := Time.get_ticks_msec() + 60000
 		while float(pool.cur) < 30.0 and Time.get_ticks_msec() < end:
