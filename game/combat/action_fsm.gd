@@ -246,7 +246,9 @@ func begin_attack(d: StringName, is_charging := false, is_heavy := false) -> boo
 	if state == State.RECOVER and _chain_open():
 		pass
 	elif state != State.IDLE and state != State.BLOCK:
-		if state == State.RECOVER or state == State.ACTIVE:
+		# (The arrow just let go is still on the string: the press that comes then is for the next one. It was lost, and he stood there
+		# with the button held.)
+		if state == State.RECOVER or state == State.ACTIVE or (state == State.WINDUP and not charging and is_ranged_draw()):
 			_queued = [d, is_heavy]          # buffered: starts when the combo window opens
 			_queued_held = is_charging
 			return false

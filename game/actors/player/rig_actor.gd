@@ -127,6 +127,8 @@ const RIVAL_NEAR_M := 0.8
 ## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
 var throw_judge: Callable = Callable()
 var throwing := -1              # the swing_id of the throw in hand; -1 none
+var _throw_next := {}           # a throw asked for while the last blow ran: {held, t}; it waits for the next one like it in his hand
+const THROW_WAIT_S := 0.6
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -504,6 +506,8 @@ func execute(cmd: GameCommand) -> void:
 			_press_attack(StringName(a.get("dir", &"auto")))
 		&"attack_release":
 			fsm.release_attack()
+			if not _throw_next.is_empty():
+				_throw_next["held"] = false
 		&"attack_retarget":
 			fsm.retarget(StringName(a.get("dir", fsm.dir)))
 		&"block":
@@ -567,6 +571,11 @@ func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER] and (throws or throwing == fsm.swing_id):
+		# The empty hand strikes nobody: the press waits until the next one like it is in it. (Buffered as a blow, a second quick press
+		# made him stab the air with his javelins from there on, at full cost.)
+		_throw_next = {"held": true, "t": THROW_WAIT_S}
+		return
 	if throws:
 		d = &"overhead"
 	elif saddle != null:
@@ -608,6 +617,18 @@ func _press_attack(d: StringName) -> void:
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
+
+
+func _throw_on(dt: float) -> void:
+	_throw_next["t"] = float(_throw_next["t"]) - dt
+	var held := bool(_throw_next["held"])
+	if fsm.state != ActionFSM.State.IDLE or float(_throw_next["t"]) <= 0.0:
+		_throw_next = {}
+	elif Throwing.model(weapon) != "" and weapon.visible:
+		_throw_next = {}
+		_press_attack(&"auto")
+		if not held:
+			fsm.release_attack()
 
 
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
@@ -700,6 +721,8 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	if not _throw_next.is_empty() and not fsm.is_attack():
+		_throw_on(dt)
 	if fsm.is_attack() and _paid_swing != fsm.swing_id:
 		_paid_swing = fsm.swing_id
 		if not (fsm.planted_free_chain and fsm._popped_queued):

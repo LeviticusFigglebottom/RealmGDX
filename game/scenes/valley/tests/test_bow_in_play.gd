@@ -5,7 +5,7 @@ extends SceneTree
 ##   BP3  a full draw strikes the straw man at 30 m where the crosshair lies: the shot is laid for its own fall
 ##   BP4  the mark at the crosshair tells him: it closes with the string, a ring says full, both go when his arm tires
 ##   BP5  the marksman of the crag: how often he looses, and that each shot is drawn first
-##   BP6  thrown things: he throws as many as he has, each costs breath
+##   BP6  thrown things: he throws as many as he has, each costs breath; quick presses throw them too, and stab no air
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_bow_in_play.gd
 
 var lv: LivingValley
@@ -68,6 +68,8 @@ func _spell(mark: Vector3, tap: bool, secs := 12.0) -> Dictionary:
 	trace.clear()
 	for i in int(secs * 60.0):
 		_lay_on(mark)
+		if OS.has_environment("BP_TRACE") and i % 30 == 0:
+			print("   ", i, " ", a.fsm.clip, " ", ActionFSM.State.keys()[a.fsm.state], " ", snappedf(a.vitals.stamina, 1.0), " ", lv._active_archetype(), " at ", a.global_position)
 		var ready := a.fsm.state == ActionFSM.State.WINDUP and a.fsm.charging
 		if down == 0:
 			_button(true)
@@ -263,15 +265,17 @@ func _thrown() -> void:
 			_button(i % 120 < 3 if calm else i % 4 < 2)
 			await _both(1)
 			least = minf(least, a.vitals.stamina)
+			if OS.has_environment("BP_TRACE") and i % 6 == 0:
+				print("   ", i, " ", a.fsm.clip, " ", ActionFSM.State.keys()[a.fsm.state], " ", snappedf(a.vitals.stamina, 1.0), " ", Throwing.model(lv._equipped_world_weapon), " ", lv._equipped_world_weapon != null and lv._equipped_world_weapon.visible)
 			var p: Variant = lv.last_projectile_fired.get("projectile", null)
 			if p != last and String(lv.last_projectile_fired.get("variant", "")) == "javelin":
 				last = p
 				times.append("%.1f s (breath %.0f)" % [i / 60.0, a.vitals.stamina])
 		_button(false)
 		if calm:
-			_ok("BP6", times.size() >= 3 and least < 95.0, "one every two seconds: thrown at %s, breath down to %.0f" % [times, least])
+			_ok("BP6", times.size() == 5 and least < 99.0, "one every two seconds: thrown at %s, breath down to %.0f" % [times, least])
 		else:
-			_ok("BP6", times.size() >= 1 and times.size() <= 3 and least < 50.0, "as fast as the button goes, nine seconds: thrown at %s, breath down to %.0f" % [times, least])
+			_ok("BP6", times.size() == 3, "as fast as the button goes, nine seconds: thrown at %s, breath down to %.0f" % [times, least])
 
 
 func _below() -> void:
