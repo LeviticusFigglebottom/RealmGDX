@@ -157,6 +157,10 @@ BLOWS = {"plain": ("blow",), "heavy": ("rear", "strike"), "sweep": ("rear2", "st
 EVENTS = ("pillar", "rise", "scrape", "charge", "tear", "to_stone", "glide", "land", "offer", "breath_in", "breath_out", "open", "up", "lie_down")
 
 
+# what he does of himself: this is how tall and wide he is
+OWN = ("stand", "walk", "run", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly")
+
+
 def needs(spec):
     """{high, half, tall}: his tallest moment and his widest to a side in all he does of himself, metres, for whoever lays out his
     hall; and the tallest moment of every blow, for whoever chooses one under a low roof. What he may take into his hand counts
@@ -169,6 +173,8 @@ def needs(spec):
         away += [any(fnmatch.fnmatchcase(st["part"], n) for names in cut for n in names)] * ((len(st["a"]) - 1) * 4 * (2 if st["two"] else 1))
     bare = ~np.array(away)
     for name in spec["clips"]:
+        if name not in OWN + EVENTS and not name.endswith("_c"):
+            raise SystemExit("%s: is the clip `%s` his own (OWN: it counts into his height) or his hall's (EVENTS)? tools/creatures/tuck.py" % (spec["id"], name))
         if name in ("fly", "run", "hurt", "notice"):
             continue
         with_it = name.endswith("_c") or name == "tear"

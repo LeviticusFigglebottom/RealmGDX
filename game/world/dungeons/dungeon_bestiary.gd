@@ -26,6 +26,7 @@ signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that i
 signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
+const LordFireT := preload("res://creatures/lord_fire.gd")
 const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
@@ -82,6 +83,7 @@ const BURN_DMG := 6.0
 
 var world_seed: int = 1
 var remains: MonsterRemains = null       # what the ones without a body leave where they died
+var _fires: Dictionary = {}              # uid -> the fire of one that breathes it
 var presence: MonsterPresence = null     # dust, shake and leaves, made when first there is somebody to feel them
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
 var _ledge: Dictionary = {}              # a roost's sleeping ledge (RoostBeast.ledge_of); {}: this level is no roost
@@ -288,6 +290,36 @@ func wall_between(a: Vector3, b: Vector3) -> bool:
 		if _walls.get_voxel(x, y + 17, z) != 0 and _walls.get_voxel(x, y + 23, z) != 0:
 			return true
 	return false
+
+
+## Metres free from `a` (a stand cell) along the flat direction `dir`, `far` at most: what holds off a blow holds off fire too.
+func free_along(a: Vector3, dir: Vector3, far: float) -> float:
+	if _walls == null:
+		return far
+	var sz := _walls.get_size()
+	var y := roundi(a.y)
+	for i in range(1, int(far / S) + 1):
+		var x := roundi(a.x + dir.x * i)
+		var z := roundi(a.z + dir.z * i)
+		if x < 0 or z < 0 or y < 0 or x >= sz.x or z >= sz.z or y + 23 >= sz.y:
+			return float(i) * S
+		if _walls.get_voxel(x, y + 17, z) != 0 and _walls.get_voxel(x, y + 23, z) != 0:
+			return float(i) * S
+	return far
+
+
+## The fire of one that breathes it (`breathes` {from, s, far, deg} in its record), and what is left of it in the air after.
+func _breath(rec: Dictionary, spec: Dictionary, at: Transform3D) -> void:
+	var b: Dictionary = rec["breathes"] if rec.get("breathes") is Dictionary and bool(rec.get("alive", true)) else {}
+	var f := _fires.get(int(rec.uid)) as Node3D
+	if f == null:
+		if b.is_empty():
+			return
+		f = LordFireT.new()
+		add_child(f)
+		f.build(spec)
+		_fires[int(rec.uid)] = f
+	f.blow(at, b, sim_time, func(dir: Vector3, far: float) -> float: return free_along(rec.cell as Vector3, dir, far))
 
 
 ## A wall or anything shut between two places: bars too, which one sees and shoots through, but which stop a body.
@@ -715,6 +747,9 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 
 func _spawn_occupants() -> void:
 	occupants.clear()
+	for f: Node in _fires.values():
+		f.queue_free()
+	_fires.clear()
 	cramped.clear()
 	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
 	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
@@ -3721,6 +3756,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["lies_at"] = Transform3D(basis, at)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
+			if shows.has("fire"):
+				_breath(rec, shows, crowd.global_transform * (rec.lies_at as Transform3D))
 			if not bool(rec.get("taken", false)) and LordShow.has_it(shows, rec, clip, play.phase):
 				wears = maxi(wears, (shows["coats"] as Dictionary).keys().find("carries"))
 		crowd.add(Transform3D(basis, at), play, wears if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))

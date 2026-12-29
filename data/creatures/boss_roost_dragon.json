@@ -227,6 +227,7 @@
   "draws": ["breath_in"],
   "cools": ["breath_out"],
   "ends": ["lie_down"],
+  "fire": {"clip": "breath_out", "bone": "head", "lips": [0, -4.9, 10.1]},
   "stature": {"height": 12.78, "radius": 1.5, "length": 23.48, "clear": 0.0},
   "impact": "flesh",
   "voice": {"kin": "dragon", "pitch": 0.45},

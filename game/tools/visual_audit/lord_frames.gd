@@ -7,7 +7,7 @@ const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair
 	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent",
 	"beast_nest": "boss_den_mother", "fey_hollow": "boss_bog_hag", "flooded_depth": "boss_naga_oracle"}
 ## strip=rear,strike films those clips from in front and through his own eyes. body=<id> puts another lord into the hall (a hall has more than one that may hold it); body_<kind>=<id> for each of several kinds).
-## at=pillar:0,rise:.5,tear:.6 films just these moments, what he carries in his hand; baked=0 builds the bodies from their files (after a change, before the bake).
+## at=pillar:0,rise:.5,dead:1:6 films just these moments (the third number: seconds since it ended), what he carries in his hand; baked=0 builds the bodies from their files (after a change, before the bake).
 
 
 func _kind(kind: String) -> void:
@@ -89,6 +89,11 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", feint_t], ["gaze", 0.6], ["signature", 0.4], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]
 	if _args.has("at"):
 		only = ["at"]
+		var fire: Node3D = null
+		if sp.has("fire"):
+			fire = (load("res://creatures/lord_fire.gd") as GDScript).new()
+			best.get_parent().add_child(fire)
+			fire.call("build", sp)
 		var with_it := maxi(0, (sp.get("coats", {}) as Dictionary).keys().find("carries"))
 		for m: String in String(_args.at).split(",", false):
 			var clip := m.get_slice(":", 0)
@@ -96,8 +101,17 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 			if not (sp["clips"] as Dictionary).has(clip):
 				print("LORD %s has no clip %s" % [id, clip])
 				continue
-			show.call(clip, minf(ph, 0.999), with_it if clip.ends_with("_c") or (clip == "tear" and ph >= float(sp.get("tears", 2.0))) else 0)
-			await _shoot(eye, look, "%s_%s_%02d" % [id, clip, roundi(ph * 100.0)])
+			show.call(clip, minf(ph, 0.999), with_it if clip.ends_with("_c") or (clip == "tear" and ph >= float(sp.get("tears", 2.0))) else 0, m.get_slice(":", 2).to_float() if m.count(":") > 1 else 0.0)
+			if fire != null:
+				var blows := clip == String(sp["fire"]["clip"])
+				var s := float((sp["clips"] as Dictionary)[clip].get("cycle_s", 2.5))
+				var open := func(dir: Vector3, far_m: float) -> float:
+					var d := 0.0
+					while d < far_m and _open(b, at + Vector3(0, 17, 0) + dir * d * 16.0):
+						d += 0.0625
+					return d
+				fire.call("blow", crowd.global_transform * Transform3D(Basis(Vector3.UP, yaw), crowd.to_local(here)), {"from": 0.0, "s": s} if blows else {}, ph * s if blows else 1e6, open)
+			await _shoot(eye, look, "%s_%s_%02d%s" % [id, clip, roundi(ph * 100.0), "_after" if m.count(":") > 1 else ""])
 	for q: Array in shots:
 		if (not only.is_empty() and not only.has(q[0])) or not (sp["clips"] as Dictionary).has(q[0]):
 			continue

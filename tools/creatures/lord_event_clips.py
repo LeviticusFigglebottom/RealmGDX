@@ -9,6 +9,28 @@ from monster_kit import mix
 class Holder(Poser):
     """A Poser whose moments may say D=(which way the shaft in the left hand points, which way its face looks)."""
 
+    WRIST = 62.0                                                      # how far the wrist gives to lay the fist round it, degrees
+
+    def grip(self, q, m, d):
+        """Turns the wrist till what the fist is shut round lies along `d`, the thumb to its far end; the arm follows."""
+        pose, h, goal = q["pose"], self.names.index("hand_l"), m.get("L")
+        for _ in range(3):
+            pose["hand_l"] = [0, 0, 0]
+            M = self.M(pose, q.get("feet"), q.get("attach", 0))
+            H = M[h][:, :3]
+            z = H[:, 2] / np.linalg.norm(H[:, 2])
+            axis, c = np.cross(z, d), float(np.clip(z @ d, -1, 1))
+            n = np.linalg.norm(axis)
+            axis = axis / n if n > 1e-6 else H[:, 0]
+            t = min(np.arccos(c), np.radians(self.WRIST))
+            K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+            T = np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
+            pose["hand_l"] = euler_of(H.T @ T @ H)
+            if goal is None:
+                break
+            self.arm(pose, "l", goal, q.get("feet"), q.get("attach", 0), (pose["upper_arm_l"][:3], pose["lower_arm_l"]))
+        q["off"] = round(float(np.degrees(np.arccos(c)) - np.degrees(t)), 1)
+
     def keys(self, name, moments):
         out = super().keys(name, moments)
         for m, q in zip(moments, out):
@@ -17,13 +39,18 @@ class Holder(Poser):
                 d /= np.linalg.norm(d)
                 e = e - d * (e @ d)
                 e /= np.linalg.norm(e)
+                self.grip(q, m, d)
                 M = self.M(q["pose"], q.get("feet"), q.get("attach", 0))
                 q["pose"]["drum"] = euler_of(M[self.names.index("hand_l")][:, :3].T @ np.stack([np.cross(d, e), d, e], 1))
         for a, b in zip(out, out[1:]):                                # the short way round
-            if "drum" in a["pose"] and "drum" in b["pose"]:
-                v, w = b["pose"]["drum"], a["pose"]["drum"]
+            for bone in ("drum", "hand_l"):
+                if bone not in a["pose"] or bone not in b["pose"]:
+                    continue
+                v, w = b["pose"][bone], a["pose"][bone]
                 alts = [[x - 360 * round((x - y) / 360) for x, y in zip(alt, w)] for alt in (v, [180 - v[0], v[1] + 180, v[2] + 180])]
-                b["pose"]["drum"] = [round(x, 2) for x in min(alts, key=lambda q: sum(abs(x - y) for x, y in zip(q, w)))]
+                b["pose"][bone] = [round(x, 2) for x in min(alts, key=lambda q: sum(abs(x - y) for x, y in zip(q, w)))]
+        if any("off" in q for q in out):
+            print(name, "the wrist falls short by", [q.pop("off", 0) for q in out])
         return out
 
 
@@ -45,6 +72,11 @@ def troll_drum(k):
         s, c = np.sin(an), np.cos(an)
         for q, (a, b, w) in enumerate(((5, 16.5, 4.32), (18.5, 29.5, 4.42))):
             k.tube("drum_f%d%d" % (q, i), "stone_deep", "drum", [[x + s * w, y + a, z + c * w, .42, .1], [x + s * w, y + b, z + c * w, .42, .1]], up=[s, 0, c], lopsided=True)
+    # the hand shut round it (its open fingers go while he has it: the coats): four over it from below, the thumb from above
+    for i in range(4):
+        zz = z - 2.65 + 1.77 * i
+        k.tube("grip%d_l" % i, "skin", "hand_l", [[x + 3.0 * np.cos(np.radians(a)), y + 3.0 * np.sin(np.radians(a)), zz, w, w] for a, w in ((22, .95), (-28, .92), (-78, .88), (-128, .84), (-176, .70))], lopsided=True)
+    k.tube("gripthumb_l", "skin", "hand_l", [[x + q * np.cos(np.radians(a)), y + q * np.sin(np.radians(a)), z + dz, w, w] for a, q, dz, w in ((66, 4.6, 2.4, 1.0), (92, 3.5, 3.3, .95), (134, 3.1, 3.2, .85), (172, 3.0, 2.8, .7))], lopsided=True)
     k.tint("stone_deep", .6, ["drum*"], spots={"scale": 1.7, "min": .56, "seed": 41})
     k.tint("stone_lite", .55, ["drum0", "drum1", "drum_ring"], spots={"scale": .9, "min": .64, "seed": 43})
 
@@ -166,4 +198,5 @@ def dragon(k, once, s0, both, w, blow, over, draw, lf):
     bf = {"fore_l": [4.0 * u, 3.2 * u, 5.4 * u], "fore_r": [-3.6 * u, 3.0 * u, 4.0 * u], "hind_l": [2.4 * u, 0, 3.0 * u], "hind_r": [-2.4 * u, 0, 2.0 * u]}
     once("lie_down", [(0, s0, {}), (.10, mix(s0, {"body": [-3, 0, 5, 0, -1.0 * u, -1.0 * u], "neck1": [-10, 8, 0], "head": [8, 0, 6], "jaw": [24, 0, 0]}), {}), (.24, knees, kf), (.31, mix(knees, {"body": [1, 0, 0, 0, -.6 * u, 0]}), kf), (.44, belly, bf), (.56, looks, bf), (.64, looks, bf),
                       (.80, laid, bf), (.87, mix(laid, {"chest": [-2, 0, 0], "jaw": [6, 0, 0]}), bf), (.95, mix(laid, {"chest": [1, 0, 0], "body": [0, 0, 0, 0, -.3 * u, 0]}), bf), (1, mix(laid, {"chest": [1, 0, 0], "body": [0, 0, 0, 0, -.3 * u, 0]}), bf)], 8.0)
-    k.extra.update(draws=["breath_in"], cools=["breath_out"], ends=["lie_down"])
+    k.extra.update(draws=["breath_in"], cools=["breath_out"], ends=["lie_down"],
+                   fire={"clip": "breath_out", "bone": "head", "lips": [0, -4.9, 10.1]})          # LordFire: from here it comes

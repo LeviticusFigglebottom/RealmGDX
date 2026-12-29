@@ -54,6 +54,8 @@ func _run() -> void:
 	_after_the_fall()
 	_rows()
 	_events()
+	_measure_of_all()
+	_breathes()
 	_stone_that_stays()
 	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
@@ -463,6 +465,65 @@ class Level extends Node3D:
 
 
 ## The way he steps goes by where he goes, not by where he looks.
+## A clip more must not make a lord taller, or his halls are too low for him overnight: what he does of himself counts, what his
+## hall calls for stands beside it (needs.shown).
+func _measure_of_all() -> void:
+	const OWN := ["stand", "walk", "run", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly"]
+	var wrong := PackedStringArray()
+	var n := 0
+	for f in DirAccess.get_files_at(DataRoot.path("creatures")):
+		if not f.begins_with("boss_") or f.get_extension() != "json":
+			continue
+		var sp := CreatureLibrary.spec_of(f.get_basename())
+		if not sp.has("needs"):
+			continue
+		n += 1
+		var shown := (sp["needs"] as Dictionary).get("shown", {}) as Dictionary
+		for c: String in (sp["clips"] as Dictionary):
+			if not OWN.has(c) and not c.ends_with("_c") and not shown.has(c):
+				wrong.append("%s: %s" % [f, c])
+		for c: String in shown:
+			if OWN.has(c):
+				wrong.append("%s: %s twice" % [f, c])
+	_ok("EVENT", "a clip his hall calls for never counts into how tall he is", n >= 20 and wrong.is_empty() and is_equal_approx(float(CreatureLibrary.spec_of("boss_pillar_troll")["needs"]["high"]), 3.81)
+		and is_equal_approx(float(CreatureLibrary.spec_of("boss_roost_dragon")["needs"]["high"]), 17.58), "%d lords %s" % [n, wrong])
+
+
+## The dragon's fire comes out of its mouth, ends at the stone that stands in it, gives light while it blows and is out after.
+func _breathes() -> void:
+	const FIRE := preload("res://creatures/lord_fire.gd")
+	var sp := CreatureLibrary.spec_of("boss_roost_dragon")
+	var f := FIRE.new()
+	root.add_child(f)
+	f.build(sp)
+	var low := INF
+	var high := -INF
+	var ahead := INF
+	var mouths: PackedVector3Array = FIRE.mouths_of(sp)
+	for m: Vector3 in mouths.slice(3, 19):                      # its head comes down from on high into it, and sinks to the floor after
+		low = minf(low, m.y)
+		high = maxf(high, m.y)
+		ahead = minf(ahead, m.z)
+	_ok("FIRE", "it comes out of its mouth, over the floor and before its body", low > 1.0 and high < 5.0 and ahead > 7.0 and mouths[0].y > 8.0 and mouths[23].y > 0.0, "%.2f to %.2f m high, %.2f ahead" % [low, high, ahead])
+	var at := Transform3D(Basis(Vector3.UP, 0.7), Vector3(4, 1, -2))
+	var stone := func(dir: Vector3, far: float) -> float: return 6.0 if absf(angle_difference(atan2(dir.x, dir.z), 0.7)) < 0.12 else far
+	var lit := func() -> float:
+		var s := 0.0
+		for l: OmniLight3D in f.find_children("*", "OmniLight3D", true, false):
+			s += l.light_energy if l.visible else 0.0
+		return s
+	f.blow(at, {"from": 10.0, "s": 2.5}, 11.2, stone)
+	var bright := float(lit.call())
+	_ok("FIRE", "what stands in it holds it off, on both sides of it it goes on", f.rays.size() == 24 and is_equal_approx(f.rays[11], 6.0) and is_equal_approx(f.rays[0], 14.0) and is_equal_approx(f.rays[23], 14.0) and f.global_position.is_equal_approx(at.origin), str(f.rays))
+	f.blow(at, {}, 11.4, stone)
+	f.blow(at, {}, 12.3, stone)
+	var embers := float(lit.call())
+	var still := f.visible
+	f.blow(at, {}, 14.5, stone)
+	_ok("FIRE", "it lights the hall, broken off it dies down to its embers, and then it is out", bright > 4.0 and still and embers < 0.6 and embers > 0.0 and not f.visible, "%.2f %.2f" % [bright, embers])
+	f.free()
+
+
 func _gives_ground() -> void:
 	var w := Level.new()
 	root.add_child(w)

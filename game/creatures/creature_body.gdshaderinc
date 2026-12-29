@@ -171,8 +171,8 @@ void vertex() {
 			heat = blend;
 		}
 		if (((end_mask >> clip) & 1) == 1 && INSTANCE_CUSTOM.y >= 2.0) {       // 2 + the seconds since the fall ended
-			float since = INSTANCE_CUSTOM.y - 2.0 - (int(kind) == 5 ? 0.35 : 0.5 + loose * 2.2);   // an ember from its root to its tip
-			gone = smoothstep(0.0, int(kind) == 5 ? 0.9 : 1.1, since);
+			float since = INSTANCE_CUSTOM.y - 2.0 - (int(kind) == 5 ? 2.6 : 0.5 + loose * 2.2);   // an ember from its root to its tip, the eyes slowly and last of all
+			gone = smoothstep(0.0, int(kind) == 5 ? 2.8 : 1.1, since);
 		}
 		// stone above this height or below it; the line runs down him while he turns, and while he wakes out of it
 		if (((stone_whole >> clip) & 1) == 1) {
