@@ -1356,6 +1356,19 @@ static func _strips(cx: _Cx, fr: Rect2) -> bool:
 
 
 ## Trees and shrubs between the plots, and a few at the green's edge. They join the block's own flora (add_trees).
+const TREE_OFF_M := 1.0                  # a trunk so far from a lane's edge
+
+## Whether p lies on one of the trodden lanes of a place of quarters (Quarter.lanes), or nearer to its edge than `m`.
+static func on_lane(rec: Dictionary, p: Vector2, m: float) -> bool:
+	for q: Dictionary in rec.get("quarters", []):
+		for ln: Dictionary in q.get("lanes", []):
+			var pts: PackedVector2Array = ln["points"]
+			for i in range(1, pts.size()):
+				if SettlementPlanner.seg_dist(p, pts[i - 1], pts[i]) < maxf(float(ln["half"][i - 1]), float(ln["half"][i])) + m:
+					return true
+	return false
+
+
 static func _trees(cx: _Cx) -> void:
 	var td: Dictionary = cx.tr.get("trees", {})
 	var kinds: Array = td.get("kinds", ["oak_a"])
@@ -1376,15 +1389,13 @@ static func _trees(cx: _Cx) -> void:
 			var kind: String = "thicket" if bool(job[4]) else String(kinds[int(cx.f() * float(kinds.size())) % kinds.size()])
 			var h := float(job[3])
 			var rc := Rect2(p - Vector2(h, h), Vector2(h, h) * 2.0)
-			if not cx.clear(rc, 1.25):
+			if not cx.clear(rc, 1.25) or on_lane(cx.rec, p, TREE_OFF_M):
 				continue
 			(cx.dress_of(p)["trees"] as Array).append([snappedf(p.x, 0.25), snappedf(p.y, 0.25), kind, int(cx.f() * 4.0) & 3])
 			cx.add_solid(rc.grow(1.0 if not bool(job[4]) else 0.0), "tree")
 			got += 1
 
 
-## Heights, once the pads are indexed: each piece stands on the ground the cell pass will make. A prop on a step
-## too high for its footing is left out; a ring that would climb more than a footing between cells is left out whole.
 ## Where a thing of these half sizes meets the ground, from its middle; `dir`: the way its front looks when it stands at an angle.
 static func _feet(h: Vector2, dir: Vector2) -> Array:
 	var x := (dir.orthogonal() if dir != Vector2.ZERO else Vector2(1, 0)) * h.x * 0.8
@@ -1403,6 +1414,8 @@ static func _rise(design: RegionDesign, at: Vector2, h: Vector2, dir: Vector2) -
 	return hi - lo
 
 
+## Heights, once the pads are indexed: each piece stands on the ground the cell pass will make. A prop on a step
+## too high for its footing is left out; a ring that would climb more than a footing between cells is left out whole.
 static func _settle(design: RegionDesign, st: Dictionary) -> void:
 	var d: Dictionary = st["dress"]
 	var keep: Array = []

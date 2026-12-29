@@ -37,6 +37,7 @@ func _run() -> void:
 		_green(rec)
 		_land(rec, d)
 		_ways_out(d, sd)
+		_trees(rec, d)
 	print("VILLAGE_GROUND: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 
@@ -119,6 +120,26 @@ func _green(rec: Dictionary) -> void:
 					pc["pos"] = ln["points"][4]
 			break
 	_ok(not _in_the_way(r).is_empty(), "planted: a thing put on a trodden line is seen")
+
+
+## The trees of its dressing that stand on a lane.
+func _on_lanes(rec: Dictionary, sites: Array) -> Array:
+	var out: Array = []
+	for st: Dictionary in sites:
+		for t: Array in st["dress"]["trees"]:
+			if SettlementDress.on_lane(rec, Vector2(t[0], t[1]), 0.5):
+				out.append(t)
+	return out
+
+
+func _trees(rec: Dictionary, d: RegionDesign) -> void:
+	var sites := d.sites.filter(func(s: Dictionary) -> bool: return String(s.get("settlement", "")) == String(rec["id"]) and s.has("dress"))
+	var n: int = sites.reduce(func(a: int, s: Dictionary) -> int: return a + (s["dress"]["trees"] as Array).size(), 0)
+	_ok(n > 0 and _on_lanes(rec, sites).is_empty(), "none of its %d trees stands on a lane %s" % [n, _on_lanes(rec, sites)])
+	var bare: Dictionary = (sites[0] as Dictionary).duplicate(true)
+	var on: Vector2 = rec["quarters"][0]["lanes"][0]["points"][3]
+	(bare["dress"]["trees"] as Array).append([on.x, on.y, "pine_a", 0])
+	_ok(not _on_lanes(rec, [bare]).is_empty(), "planted: a tree on a lane is seen")
 
 
 ## A country that does not know what is tilled.
