@@ -42,3 +42,6 @@ From `data/audio/places.json` by `python3 -B tools/audio_synth/place_mix.py year
 | blighted land | 0.13 | 0.57 | flies, blight, still | still, blight, wind dead | moan, rats, bough, murmur |
 | warscar | 0.14 | 0.62 | flies, still, wind dead | wind dead, still, wind snag | chain, crow, rats, moan |
 | underdeep | 0.11 | 0.12 | cave air, deep drone, far water | cave air, deep drone, far water | drip, rats, stone settle, grit |
+| olive terraces | 0.18 | 1.00 | cicadas, still, bees | still, wind needle, wind rock | finch, dove, owlet, gecko |
+| laurel forest | 0.14 | 0.41 | drips, still, river | drips, still, river | warbler, thrush, drip, plop |
+| cactus scrub | 0.21 | 0.89 | cicadas, still, bees | still, wind dune, wind rock | rattler, dove, coyote, grit |
