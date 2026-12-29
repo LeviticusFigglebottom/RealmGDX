@@ -434,9 +434,9 @@ func _the_watch() -> void:
 	var charge := ValleyLaw.of(v.session)            # the whole matter is settled: the parts before this one have warrants of their own out
 	charge.answer_charges(0, charge.open_charges(0))
 	var st: Object = v.session.deeds.store
-	for g: int in (st.goals as Dictionary).keys():
-		if int(st.goals[g].get("target", 0)) == v.session.deeds.person_of(0):
-			st.goals.erase(g)
+	for whose: int in (st.goals as Dictionary).keys():
+		if int(st.goals[whose].get("target", 0)) == v.session.deeds.person_of(0):
+			st.goals.erase(whose)
 	for _i in 30:
 		if not law.is_card_open():
 			break
