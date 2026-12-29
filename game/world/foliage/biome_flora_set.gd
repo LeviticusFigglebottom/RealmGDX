@@ -176,7 +176,7 @@ func _store_fine(v: String, mat: Material, gmat: Material) -> void:
 		ms.append(m)
 	var bx: Array = []
 	var room: Array = []
-	if is_solid(v) and is_tree(v):
+	if is_solid(v) and is_tree(v) and String((variants[v] as Dictionary)["form"]) != "ice":       # a tower of ice has no trunk: every column of it stands in the way
 		bx = Bank.for_shots(v, Fine.boxes(lv[1]["arrays"]), lv[1].get("stout", []))
 	elif is_solid(v):
 		bx = Bank.for_shots(v, Fine.solids(lv[0]["arrays"], String((variants[v] as Dictionary)["form"])))
@@ -351,7 +351,7 @@ func build_variant(v: String, keep := false) -> Dictionary:
 			out["glow"] = garr
 	var arr: Array = Kit.greedy(dm, size, entries, down, pivot, false)
 	if not tree and not arr.is_empty():
-		Bank._strip_bottoms(arr)
+		Bank._strip_bottoms(arr, 0.01 if bool(spec.get("solid", false)) else INF)
 	out["arrays"] = arr
 	if tree:
 		var fd := d.duplicate()
