@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
+- **`test_sk_finesse`: both faults of e642390ab are gone on a95d29531** (blows and arrows land on the posts, no SCRIPT ERROR; FIN9, the whistle, green). FIN4 alone is red, the old row, the same on 86ae59887d (RES_1229_181704_weapons_gt7).
+
 ## Red
 - `test_sk_finesse` rc 1, 391 s, 0 SCRIPT ERROR, peak 4827 MB, 1 beside at start
     - FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
