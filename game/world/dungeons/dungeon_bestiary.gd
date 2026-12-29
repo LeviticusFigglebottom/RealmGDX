@@ -1100,7 +1100,7 @@ func blow_here(rec: Dictionary, tell: String, lies := false) -> String:
 	if _walls == null or not LordShow.is_lord(spec):
 		return tell
 	var reach := float((spec.get("reach", {}) as Dictionary).get("heavy", 1.5)) * float(rec.size_k)
-	return LordShow.under_roof(spec, tell, lies, float(rec.size_k), roof_over(_walls, Vector3i((rec.cell as Vector3).round()), float(rec.yaw), reach))
+	return LordShow.under_roof(spec, tell, lies, float(rec.size_k), roof_over(_walls, Vector3i((rec.cell as Vector3).round()), float(rec.yaw), reach), String(rec.get("in_hand", "")) != "")
 
 
 ## The creature models a roster will be drawn with, made and kept by the library (which holds a lock): on a worker, before
@@ -3575,6 +3575,8 @@ func _sync_crowds(dt: float) -> void:
 		rec.drawn_at = at
 		rec.drawn_yaw = lerp_angle(float(rec.drawn_yaw), float(rec.yaw), minf(1.0, dt * 10.0)) if dt > 0.0 else float(rec.yaw)
 		var basis := Basis(Vector3.UP, float(rec.drawn_yaw))
+		# who gives ground with his face to you steps backwards: the same steps, played the other way (his feet slid forward before)
+		var paces := -metres if metres > 0.0 and basis.z.dot(at - was) < -0.5 * metres else metres
 		var clip := "stand"
 		var phase := -1.0
 		var lunge := 0.0
@@ -3701,7 +3703,7 @@ func _sync_crowds(dt: float) -> void:
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
 		rec["clip"] = clip
-		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
+		crowd.advance(play, clip, dt, paces, 0.05 if clip == "strike" else 0.1)
 		if phase >= 0.0:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:

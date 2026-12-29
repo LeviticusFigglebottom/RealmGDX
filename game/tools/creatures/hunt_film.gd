@@ -2,7 +2,7 @@ extends "res://tools/creatures/wild_frames.gd"
 ## The beasts of the open country as a player meets them, through his own camera: a bear's warning and the way out of it, a
 ## deer brought down with the bow and dressed, and what feet leave in snow, mud and sand.
 ##   REALM_REGION=1 godot --path game --script res://tools/creatures/hunt_film.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir>
-##     [do=bear,hunt,prints,tour,fur,sand] [kinds=seal,crab,...] [seed=<n>]
+##     [do=bear,hunt,prints,tour,fur,sand,pack,hill] [kinds=seal,crab,...] [seed=<n>]
 ## `tour`: the nearest group of each of the kinds in its own land, from where it does not mind him, near, and as he comes on.
 
 ## `fur`: a bear, a wolf and an elephant in the open country's own light, in the sun and in a shadow. `sand`: sand in the wind.
@@ -36,9 +36,67 @@ func _film(lv: Node, world: ValleyWorld, _wm: WildMonsters, rider: RigActor, cam
 		await _sand(lv, world, rider, view, cam)
 	if what.has("pack"):
 		await _pack(lv, world, rider, cam)
+	if what.has("hill"):
+		await _hill(lv, world, rider, cam)
 	if own != null:
 		own.make_current()
 	return true
+
+
+## The common beasts on a real hillside, laid along it as the game lays them: a herd that stands and walks, and one dead of each kind.
+func _hill(lv: Node, world: ValleyWorld, rider: RigActor, cam: Camera3D) -> void:
+	CreatureLibrary.use_baked = false
+	var h := func(x: float, z: float) -> float: return world.region.design.sample_height(x, z)
+	var from := Vector2(rider.global_position.x, rider.global_position.z)
+	var best := Vector2.INF
+	var least := 1e9
+	for i in 4000:                          # an even slope of about seventeen degrees, thirty metres of it
+		var p := from + Vector2.from_angle(i * 2.39996) * (60.0 + i * 0.35)
+		var up := Vector2(h.call(p.x + 8, p.y) - h.call(p.x - 8, p.y), h.call(p.x, p.y + 8) - h.call(p.x, p.y - 8)) / 16.0
+		var bent := 0.0
+		for a in 8:
+			var o := Vector2.from_angle(TAU * a / 8.0) * 11.0
+			bent += absf(h.call(p.x + o.x, p.y + o.y) - h.call(p.x, p.y) - up.dot(o))
+		var bad := absf(up.length() - 0.3) * 20.0 + bent
+		if bad < least:
+			least = bad
+			best = p
+	var c := best
+	var up := Vector2(h.call(c.x + 8, c.y) - h.call(c.x - 8, c.y), h.call(c.x, c.y + 8) - h.call(c.x, c.y - 8)) / 16.0
+	var along := up.normalized().orthogonal()
+	_put(lv, world, rider, c - up.normalized() * 18.0, c)
+	print("FILM hill at %s, rises %.2f, uneven %.1f, there %s" % [c, up.length(), least, await _here(lv, world, rider)])
+	await _seconds(4.0)
+	_clear_cards()
+	(lv.get("ai_director") as AiDirector).set_hour(11.0)
+	cam.make_current()
+	var rows := [["herd", 4.0, ["deer", "deer", "wild_boar", "wolf", "cow", "sheep"], ["stand", "walk", "stand", "run", "stand", "walk"]],
+		["dead", -1.0, ["deer", "wild_boar", "wolf", "cow", "sheep", "dog"], ["dead", "dead", "dead", "dead", "dead", "dead"]]]
+	for row: Array in rows:
+		for i in 6:
+			var id := String((row[2] as Array)[i])
+			var clip := String((row[3] as Array)[i])
+			var p := c + along * (i - 2.5) * 2.9 + up.normalized() * float(row[1])
+			var yaw := atan2(along.x, along.y) + float([0.0, PI, 0.5, -0.4, PI, 0.9][i])
+			var crowd := CreatureCrowd.make("Hill", id, [], 1, true)
+			world.add_child(crowd)
+			var pl := CreatureCrowd.Play.new()
+			pl.clip = maxi(0, crowd.model.clip_index(clip))
+			pl.last = pl.clip
+			pl.phase = 0.999 if clip == "dead" else 0.3
+			var lean := preload("res://creatures/ground_lean.gd").follow({}, p, yaw, 1.0, clip == "dead", 1.0, h)
+			crowd.begin()
+			crowd.add(Transform3D(Basis(Vector3.UP, yaw) * lean, Vector3(p.x, world.ground_y_at(p.x, p.y), p.y)), pl, 0)
+			crowd.finish()
+	for row: Array in rows:
+		for k in 3:
+			var p := c + along * ((k - 1) * 5.8 if k != 1 else 0.0) + up.normalized() * float(row[1])
+			var e := p - up.normalized() * (4.2 if k != 1 else 9.5)
+			cam.global_position = Vector3(e.x, maxf(world.ground_y_at(e.x, e.y), world.ground_y_at(p.x, p.y) - 0.6) + 1.7, e.y)
+			cam.look_at(Vector3(p.x, world.ground_y_at(p.x, p.y) + 0.4, p.y))
+			await _seconds(0.7)
+			await _save("hill_%s_%d" % [row[0], k])
+	CreatureLibrary.use_baked = true
 
 
 ## The dogs' kin in a row beside him, for their coats and their height: three wolves, the farm dog, the fox; sun and shade.

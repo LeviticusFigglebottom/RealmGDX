@@ -7,6 +7,7 @@ const LORDS := {"barrow": "boss_barrow_king", "cave": "boss_pillar_troll", "lair
 	"delve_hold": "boss_forge_thrall", "lava_depth": "boss_obsidian_warden", "sunken_temple": "boss_deep_serpent",
 	"beast_nest": "boss_den_mother", "fey_hollow": "boss_bog_hag", "flooded_depth": "boss_naga_oracle"}
 ## strip=rear,strike films those clips from in front and through his own eyes. body=<id> puts another lord into the hall (a hall has more than one that may hold it); body_<kind>=<id> for each of several kinds).
+## at=pillar:0,rise:.5,tear:.6 films just these moments, what he carries in his hand; baked=0 builds the bodies from their files (after a change, before the bake).
 
 
 func _kind(kind: String) -> void:
@@ -18,6 +19,7 @@ func _kind(kind: String) -> void:
 func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> void:
 	if lv < nl - 1:
 		return
+	CreatureLibrary.use_baked = String(_args.get("baked", "1")) != "0"
 	var st := _lv.world.site_dungeons.state(SLOT)
 	var b: Dictionary = st.built
 	var best: DungeonBestiary = st.bestiary
@@ -85,6 +87,17 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 	var only: Array = Array(String(_args.only).split(",")) if _args.has("only") else []
 	var feint_t := float((sp.get("feint", {}) as Dictionary).get("turn", 0.5))
 	var shots := [["stand", 0.0], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.55], ["blow", 0.5], ["feint", feint_t], ["gaze", 0.6], ["signature", 0.4], ["hurt", 0.35], ["reel", 0.5], ["rest", 0.0], ["dead", 0.25], ["dead", 0.45], ["dead", 0.65], ["dead", 1.0]]
+	if _args.has("at"):
+		only = ["at"]
+		var with_it := maxi(0, (sp.get("coats", {}) as Dictionary).keys().find("carries"))
+		for m: String in String(_args.at).split(",", false):
+			var clip := m.get_slice(":", 0)
+			var ph := m.get_slice(":", 1).to_float()
+			if not (sp["clips"] as Dictionary).has(clip):
+				print("LORD %s has no clip %s" % [id, clip])
+				continue
+			show.call(clip, minf(ph, 0.999), with_it if clip.ends_with("_c") or (clip == "tear" and ph >= float(sp.get("tears", 2.0))) else 0)
+			await _shoot(eye, look, "%s_%s_%02d" % [id, clip, roundi(ph * 100.0)])
 	for q: Array in shots:
 		if (not only.is_empty() and not only.has(q[0])) or not (sp["clips"] as Dictionary).has(q[0]):
 			continue

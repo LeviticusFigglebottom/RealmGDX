@@ -54,6 +54,8 @@ func _run() -> void:
 	_after_the_fall()
 	_rows()
 	_events()
+	_stone_that_stays()
+	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -460,6 +462,45 @@ class Level extends Node3D:
 		return true
 
 
+## The way he steps goes by where he goes, not by where he looks.
+func _gives_ground() -> void:
+	var w := Level.new()
+	root.add_child(w)
+	var b := WildBestiary.new()
+	root.add_child(b)
+	b.setup_wild(w, "l_back", [{"species": "boss_pillar_troll", "pos": Vector3.ZERO, "yaw": 0.0, "leads": false}], Vector3.ZERO, 5, true, MonsterData.new())
+	var rec: Dictionary = b.occupants[0]
+	rec.awake = true
+	var turned := []
+	for way: float in [1.0, -1.0]:
+		var gone := 0.0
+		var last := -1.0
+		for i in 30:
+			rec.yaw = 0.0
+			rec.cell = (rec.cell as Vector3) + Vector3(0, 0, way * 0.04 * 16.0)
+			b._sync_visuals(0.03)
+			var p := (rec.play as CreatureCrowd.Play).phase
+			if i > 10:
+				gone += wrapf(p - last, -0.5, 0.5)
+			last = p
+		turned.append(gone)
+	_ok("EVENT", "he goes forward with his steps forward and gives ground with them backward", float(turned[0]) > 0.2 and float(turned[1]) < -0.2 and String(rec.clip) in ["walk", "run"], "%s %s" % [turned, rec.clip])
+	w.free()
+	b.free()
+
+
+func _stone_that_stays() -> void:
+	var here := Node3D.new()
+	root.add_child(here)
+	here.position = Vector3(3, 0, 0)
+	var stood := LordShow.stand_still(here, "boss_pillar_troll", "to_stone", Vector3(7, 2, -4), 1.0)
+	var crowd := here.get_child(0) as CreatureCrowd if here.get_child_count() == 1 else null
+	var at := crowd.global_transform if crowd != null else Transform3D()
+	_ok("EVENT", "who comes back later finds him in stone where he went to his knees, and nobody who does not end so", stood and at.origin.distance_to(Vector3(7, 2, -4)) < 0.001
+		and not LordShow.stand_still(here, "boss_pillar_troll", "charge", Vector3.ZERO, 0.0) and not LordShow.stand_still(here, "bandit", "to_stone", Vector3.ZERO, 0.0) and here.get_child_count() == 1, "%s" % at.origin)
+	here.free()
+
+
 func _events() -> void:
 	const TROLL := "boss_pillar_troll"
 	var sp := CreatureLibrary.spec_of(TROLL)
@@ -473,6 +514,10 @@ func _events() -> void:
 		var c := (dragon["clips"] as Dictionary).get(row[0], {}) as Dictionary
 		if c.is_empty() or bool(c.get("once", false)) != (float(row[1]) > 0.0) or (float(row[1]) > 0.0 and not is_equal_approx(float(c["cycle_s"]), float(row[1]))):
 			wrong.append(String(row[0]))
+	var bare_m := LordShow.blow_height(sp, "", false, 1.0)
+	_ok("EVENT", "a pillar he may take up makes no hall too low for him before he has it; with it he does not raise it through a roof",
+		bare_m < 2.8 and LordShow.blow_height(sp, "heavy", false, 1.0, true) > 5.0 and float(sp["needs"]["high"]) < 4.0 and float(sp["needs"]["shown"]["pillar"]) > 4.5
+		and LordShow.under_roof(sp, "", false, 1.0, 3.0) == "" and LordShow.under_roof(sp, "", false, 1.0, 4.0, true) == "sweep", "%s" % sp["needs"])
 	_ok("EVENT", "the dragon has what his hall asks of him, as long as it asks", wrong.is_empty(), str(wrong))
 	_ok("EVENT", "his fire is drawn up in one and goes out in the next, and he may lie down dead", dragon.get("draws", []) == ["breath_in"] and dragon.get("cools", []) == ["breath_out"] and not (dragon.get("hot", []) as Array).has("breath_in")
 		and LordShow.event(dragon, {"alive": false, "show": {"clip": "lie_down", "from": 0.0, "s": 8.0}}, 4.0) == ["lie_down", 0.5] and LordShow.event(dragon, {"alive": false, "show": {"clip": "up"}}, 4.0).is_empty())

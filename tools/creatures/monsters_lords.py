@@ -705,6 +705,8 @@ def boss_pillar_troll():
     k.life["points"]["weapon_r"] = {"bone": "hand_r", "at": [r(v) for v in top]}
     lord_event_clips.troll_drum(k)
     k.coats = {"moss": {"paint": [{"mode": "cut", "parts": ["drum*"]}]}, "carries": {}}
+    e = next(q for q in k.parts if q["name"] == "eye_l")["rings"][-1]         # painted it was finer than his skin's grain, and his eyes two lamps
+    k.along("pupil_l", "socket", "head", [(e["s"] - .4, e["x"] - .06, e["v"], .15, .34), (e["s"] + .05, e["x"] - .06, e["v"], .13, .28)])
     leaves(k, ["tusk_whole", "tusk_band"], "jaw", [hw * 1.15, my + 3.0, mz + 2.2])
     k.coats["taken"]["paint"][0]["parts"] += ["drum*"]
     k.look = {"rim": .3, "eye_shine": .7}

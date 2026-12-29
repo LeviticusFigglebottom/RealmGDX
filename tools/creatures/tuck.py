@@ -3,6 +3,7 @@
 The lords' clips are posed by hand, and a hem or a root follows its bone. Where one of them would go into the ground, the
 bone it hangs on is turned (as little as does it) at the moments that show it; only where no such bone helps is the whole
 body raised. The measure is that of game/creatures/tests/test_creatures.gd FLOOR. Deaths are not touched (falls.py)."""
+import fnmatch
 import monster_kit as mk
 from monster_kit import r
 
@@ -152,22 +153,45 @@ def reaches(spec):
 BLOWS = {"plain": ("blow",), "heavy": ("rear", "strike"), "sweep": ("rear2", "strike2"), "gaze": ("gaze",), "false": ("feint",)}
 
 
+# what he does only because of what is in his hall (LordShow.event): a hall is not laid out for it, whoever lets him do it asks `shown`
+EVENTS = ("pillar", "rise", "scrape", "charge", "tear", "to_stone", "glide", "land", "offer", "breath_in", "breath_out", "open", "up", "lie_down")
+
+
 def needs(spec):
-    """{high, half, tall}: his tallest moment and his widest to a side in all he does, metres, for whoever lays out his hall; and
-    the tallest moment of every blow, for whoever chooses one under a low roof."""
+    """{high, half, tall}: his tallest moment and his widest to a side in all he does of himself, metres, for whoever lays out his
+    hall; and the tallest moment of every blow, for whoever chooses one under a low roof. What he may take into his hand counts
+    only while he has it: `carried`, the same blows with it. `shown`: how high each clip goes that the hall calls for."""
     g = mk._Ground(spec)
-    np, top, half, tops = g.np, 0.0, 0.0, {}
+    np, top, half, tops, shown = g.np, 0.0, 0.0, {}, {}
+    cut = [q["parts"] for q in next(iter(spec.get("coats", {}).values()), {}).get("paint", []) if q.get("mode") == "cut"]
+    away = []
+    for st in g.pm.Mesh(spec).strips:                     # parts his first coat does not show: not on him till he takes them up
+        away += [any(fnmatch.fnmatchcase(st["part"], n) for names in cut for n in names)] * ((len(st["a"]) - 1) * 4 * (2 if st["two"] else 1))
+    bare = ~np.array(away)
     for name in spec["clips"]:
-        if name in ("fly", "glide", "run", "hurt", "notice"):
+        if name in ("fly", "run", "hurt", "notice"):
             continue
+        with_it = name.endswith("_c") or name == "tear"
         for i in range(17):
             M = g.pose(name, i / 16)[g.b]
             p = np.einsum("nij,nj->ni", M[:, :, :3], g.v) + M[:, :, 3]
+            p = p if with_it else p[bare]
             tops[name] = max(tops.get(name, 0.0), float(p[:, 1].max()))
-            half = max(half, float(np.abs(p[:, 0]).max()))
-        top = max(top, tops[name])
-    tall = {k: r(max(tops[c] for c in v if c in tops), 2) for k, v in BLOWS.items() if v[0] in tops}
-    return {"high": r(top, 2), "half": r(half, 2), "tall": tall}
+            if not with_it and name not in EVENTS:
+                half = max(half, float(np.abs(p[:, 0]).max()))
+        if name in EVENTS:
+            shown[name] = r(tops[name], 2)
+        elif not with_it:
+            top = max(top, tops[name])
+
+    def of(end):
+        return {k: r(max(tops[c + end] for c in v if c + end in tops), 2) for k, v in BLOWS.items() if v[0] + end in tops}
+    out = {"high": r(top, 2), "half": r(half, 2), "tall": of("")}
+    if of("_c"):
+        out["carried"] = of("_c")
+    if shown:
+        out["shown"] = shown
+    return out
 
 
 def report(spec):

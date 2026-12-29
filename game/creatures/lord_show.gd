@@ -43,8 +43,12 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 
 
 ## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
-## the clips); `lies`: a false stroke. 0 when nobody measured it.
-static func blow_height(spec: Dictionary, tell: String, lies: bool, size_k: float) -> float:
+## the clips); `lies`: a false stroke; `with_it`: with a piece of the hall in his hand (`carrying`), which goes far higher.
+## 0 when nobody measured it.
+static func blow_height(spec: Dictionary, tell: String, lies: bool, size_k: float, with_it := false) -> float:
+	var held := (spec.get("needs", {}) as Dictionary).get("carried", {}) as Dictionary
+	if with_it and not held.is_empty():
+		return float(held.get("sweep" if tell == "sweep" else "heavy", 0.0)) * size_k
 	var tall := (spec.get("needs", {}) as Dictionary).get("tall", {}) as Dictionary
 	var key := "false" if lies else (tell if tell in ["heavy", "sweep", "gaze"] else "plain")
 	return float(tall.get(key, tall.get("plain", 0.0))) * size_k
@@ -55,12 +59,12 @@ static func blow_height(spec: Dictionary, tell: String, lies: bool, size_k: floa
 ## the lowest he has. Never through the roof. Ask as the wind-up begins and let the rules follow the answer.
 const ROOF_GAP_M := 0.1
 
-static func under_roof(spec: Dictionary, tell: String, lies: bool, size_k: float, roof_m: float) -> String:
-	if blow_height(spec, tell, lies, size_k) + ROOF_GAP_M <= roof_m:
+static func under_roof(spec: Dictionary, tell: String, lies: bool, size_k: float, roof_m: float, with_it := false) -> String:
+	if blow_height(spec, tell, lies, size_k, with_it) + ROOF_GAP_M <= roof_m:
 		return tell
-	if blow_height(spec, "", false, size_k) + ROOF_GAP_M <= roof_m or not (spec.get("needs", {}) as Dictionary).has("tall"):
+	if blow_height(spec, "", false, size_k, with_it) + ROOF_GAP_M <= roof_m or not (spec.get("needs", {}) as Dictionary).has("tall"):
 		return ""
-	return "sweep" if blow_height(spec, "sweep", false, size_k) < blow_height(spec, "", false, size_k) else ""
+	return "sweep" if blow_height(spec, "sweep", false, size_k, with_it) < blow_height(spec, "", false, size_k, with_it) else ""
 
 
 ## A body that loses a limb by its false stroke (`mend` {open}: the clip of that name, up to `open` maimed, from there the
@@ -143,3 +147,23 @@ static func trophy_at(spec: Dictionary, at: Transform3D, alone: bool) -> Vector3
 		return at.origin
 	var p := t["at"] as Array
 	return at * Vector3(float(p[0]), float(p[1]) - (float(t["low"]) if alone else 0.0), float(p[2]))
+
+
+## The last moment of `clip`, for good, for who comes back when the fight is long over and its record gone: a body that is
+## stone to the end (`still` in his file). `at` in the world. False: he has no such end, somebody else must stand there.
+static func stand_still(parent: Node3D, species: String, clip: String, at: Vector3, yaw: float, size_k := 1.0) -> bool:
+	var id := DungeonBestiary.creature_of(species)
+	if not CreatureLibrary.has(id) or not (CreatureLibrary.spec_of(id).get("ends", []) as Array).has(clip):
+		return false
+	var crowd := CreatureCrowd.make("StandsStill", id, [], 1, true)
+	crowd.layers |= InteriorView.BODY_LAYER
+	parent.add_child(crowd)
+	crowd.global_transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size_k), at)
+	var play := CreatureCrowd.Play.new()
+	play.clip = int((crowd.motion_clips[clip] as Dictionary)["i"])
+	play.last = play.clip
+	play.phase = 0.9999
+	crowd.begin()
+	crowd.add(Transform3D.IDENTITY, play, 0)
+	crowd.finish()
+	return true

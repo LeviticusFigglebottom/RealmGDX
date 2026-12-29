@@ -80,6 +80,7 @@ S["tyrant_guard"]=dict(
  shieldman=P(kit(dict(hh),tunic="soot",trous="soot",boot="black_steel",glove="black_steel",iron="black_steel",hat="black_steel",mail="soot",latten="gold",metal="gold"),"arming_sword","great_helm",shield="kite_shield",person=dict(culture="imperial"),sculpt=sealed,scale=1.03),
  serjeant=P(kit(dict(hh),over="tabard",tunic="soot",trous="soot",over_="blood",trim="gold",boot="black_steel",glove="black_steel",iron="black_steel",hat="black_steel",mail="soot",latten="gold",metal="gold"),"lucerne_warhammer","great_helm",person=dict(culture="imperial"),sculpt=sealed,scale=1.05),
  tyrant=P(kit(dict(hh),over="fur_cloak",tunic="blood",trous="soot",over_="blood",fur="blackfur",boot="black_steel",glove="black_steel",iron="black_steel",hat="gold",mail="soot",latten="gold",metal="gold"),"great_dane_axe","tyrant_helm",person=dict(culture="imperial",wealth="noble"),sculpt=sealed,scale=1.16))
+S["smugglers"]["queen"].update(by_name=True, line=True, ends=["taken_out","sinks"])      # her chain and her rope (game/creatures/hand_line.gd), and the two ways she goes
 for sp in S.values():
     for r in sp.values():
         k=r["kit"]["ramps"]

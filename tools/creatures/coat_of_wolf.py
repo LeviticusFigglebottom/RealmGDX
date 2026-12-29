@@ -17,10 +17,11 @@ COATS = {"timber": {}, "dark": {"colors": {"coat": "#4c4743", "deep": "#211f1f",
          "tawny": {"colors": {"coat": "#8a6f52", "deep": "#46362a", "light": "#b89c78", "fur": "#775d43", "points": "#a37a52", "cream": "#d8c6a4"}}}
 
 
-def tuft(name, bone, root, tip, w, h, mat="fur", on=None, sag=.0):
+def tuft(name, bone, root, tip, w, h, mat="fur", on=None, sag=.0, under=.0):
     """A clump of long hair: from under the coat at `root` to a point at `tip`; w, h: half its width (x) and thickness."""
     mid = [root[i] + (tip[i] - root[i]) * .5 for i in range(3)]
     mid[1] += sag
+    root = [root[0] - under, root[1], root[2]]                    # it grows out of the coat: no front edge stands off it
     d = {"name": "tuft_" + name, "mat": mat, "bone": bone}
     if on:
         d["on"] = on
@@ -33,13 +34,13 @@ def tuft(name, bone, root, tip, w, h, mat="fur", on=None, sag=.0):
 
 def tufts():
     out = [
-        # the ruff: three rows down each side of the neck, every row lying over the next one behind it
-        tuft("ruff0_l", "neck2", [1.15, 16.0, 8.9], [2.15, 15.5, 6.0], .85, .8),
-        tuft("ruff1_l", "neck2", [1.75, 14.6, 9.2], [2.95, 13.3, 6.4], .75, 1.0),
-        tuft("ruff2_l", "neck2", [1.45, 13.0, 9.4], [2.35, 11.0, 7.2], .75, .9),
-        tuft("ruff3_l", "neck1", [1.75, 15.6, 6.9], [2.55, 15.0, 3.4], .8, .9),
-        tuft("ruff4_l", "neck1", [2.15, 13.6, 7.2], [3.25, 11.7, 4.0], .75, 1.15),
-        tuft("ruff5_l", "neck1", [1.6, 11.6, 7.9], [2.45, 10.1, 5.3], .75, .95),
+        # the ruff: three rows down each side of the neck, every row lying over the next one behind it, its points on the coat and not off it
+        tuft("ruff0_l", "neck2", [1.15, 16.0, 8.9], [1.6, 15.35, 5.6], .95, .8, under=.6),
+        tuft("ruff1_l", "neck2", [1.75, 14.6, 9.2], [2.2, 13.2, 5.9], .8, 1.15, under=.6),
+        tuft("ruff2_l", "neck2", [1.45, 13.0, 9.4], [1.8, 10.9, 6.9], .8, 1.05, under=.6),
+        tuft("ruff3_l", "neck1", [1.75, 15.6, 6.9], [1.95, 14.7, 2.6], .9, 1.0, under=.6),
+        tuft("ruff4_l", "neck1", [2.15, 13.6, 7.2], [2.45, 11.7, 3.2], .8, 1.35, under=.6),
+        tuft("ruff5_l", "neck1", [1.6, 11.6, 7.9], [1.9, 10.1, 4.8], .8, 1.1, under=.6),
         tuft("breast0", "neck1", [0, 11.6, 8.9], [0, 9.5, 7.2], 1.25, .8),
         tuft("breast1", "chest", [0, 10.4, 7.6], [0, 8.8, 5.2], 1.1, .8),
         # the hair that stands along the withers, and lies down behind them
@@ -53,8 +54,8 @@ def tufts():
         tuft("hock_l", "hind_l2", [1.5, 4.5, -7.5], [1.5, 2.4, -8.35], .46, .55),
         tuft("elbow_l", "fore_l1", [1.6, 7.6, 3.2], [1.85, 5.5, 2.2], .5, .7),
         # cheeks, on the head's own frame: long hair behind the jaw, two points
-        tuft("cheek0_l", "head", [1.55, .1, .9], [2.35, -1.0, -1.7], .35, .95, on="head"),
-        tuft("cheek1_l", "head", [1.2, -.9, 1.0], [1.7, -2.5, -1.0], .4, .8, on="head"),
+        tuft("cheek0_l", "head", [1.55, .1, .9], [1.95, -1.0, -1.9], .4, 1.0, on="head", under=.35),
+        tuft("cheek1_l", "head", [1.2, -.9, 1.0], [1.45, -2.3, -1.2], .42, .85, on="head", under=.35),
         # the brush, ragged below
         tuft("brush0", "tail1", [0, 11.6, -10.3], [0, 8.3, -12.6], .85, .7),
         tuft("brush1", "tail1", [0, 11.0, -9.8], [0, 7.5, -9.9], .8, .7),
@@ -81,7 +82,8 @@ def paint():
     t("cream", .8, ["fore_*", "hind_*"], n=[-1, 0, 0], nmin=.45, y=[2.0, 99])
     t("cream", .7, ["neck"], space="part", y=[-9, -.9], soft=1.0)
     t("cream", .85, ["tuft_breast*", "tuft_belly*", "tuft_ruff2*", "tuft_ruff5*"])
-    t("light", .6, ["tuft_ruff1*", "tuft_ruff4*", "tuft_hock*", "tuft_elbow*", "tuft_breech*"])
+    t("light", .3, ["tuft_ruff1*", "tuft_ruff4*"])
+    t("light", .6, ["tuft_hock*", "tuft_elbow*", "tuft_breech*"])
     t("deep", .55, ["fore_*"], n=[0, 0, 1], nmin=.6, y=[1.4, 7.0], ax=[1.2, 1.7], soft=.5)
     t("deep", .82, BODY, n=[0, 1, 0], nmin=.05, y=[12.9, 99], soft=.9)
     t("deep", .7, BODY + ["hind_*"], y=[11.6, 99], spots={"scale": .8, "min": .56, "seed": 12, "stretch": [1, 1, .4]}, soft=1.0)
@@ -116,7 +118,7 @@ KIN = {"dog": ((.62, .60, .66, .72, .74), ("ruff", "breast", "breech", "withers0
 
 
 EYE = {"dog": 1.0, "fox": .74}          # how far out the eyes sit: in the skull, not on it
-FLAT = {"dog": .84, "fox": 1.0}         # how near to the neck the tips of the ruff lie
+FLAT = {"dog": 1.1, "fox": 1.3}         # how near to the neck the tips of the ruff lie
 LIFT = {("dog", "neck2"): (0, 1.45, -.75), ("dog", "neck1"): (0, .55, -.35)}      # the dog carries its neck steeper
 
 

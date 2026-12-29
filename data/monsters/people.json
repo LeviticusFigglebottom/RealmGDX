@@ -1402,7 +1402,13 @@
       "#33312e"
      ],
      "hair_style": "long"
-    }
+    },
+    "by_name": true,
+    "line": true,
+    "ends": [
+     "taken_out",
+     "sinks"
+    ]
    }
   },
   "grave_robbers": {
