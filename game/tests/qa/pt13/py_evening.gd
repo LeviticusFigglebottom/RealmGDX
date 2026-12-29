@@ -560,7 +560,8 @@ func check(what: String) -> void:
 ## One who lies at his feet, killed as a player who means it does it: the lock let go, a step off his middle, the eye on his trunk, an edge
 ## in the hand, breath in the lungs (HARNESS: stamina filled), up to eight cuts.
 func finish_him(vic: RigActor) -> void:
-	for k in 8:
+	var want := [1.2, 1.0, 0.8, 1.2, 1.0, 0.8, 1.2, 1.0, 0.8, 1.0]
+	for k in want.size():
 		if vic.dead or not vic.is_down() or a.is_down():
 			break
 		if pc.lock.target_id != "":
@@ -568,29 +569,37 @@ func finish_him(vic: RigActor) -> void:
 		var mid := RigActor._middle_of(vic)
 		var off := Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
 		var t := 0
-		while (off.length() < 0.95 or off.length() > 1.35) and t < 120:       # by keys: W toward him, S away
-			var back := off.length() < 0.95
+		while absf(off.length() - float(want[k])) > 0.08 and t < 150:       # by keys: W toward him, S away
+			var back := off.length() < float(want[k])
 			pc.cam_yaw = atan2(off.x, off.z)
+			p.raw_key(KEY_W if back else KEY_S, false)
 			p.raw_key(KEY_S if back else KEY_W, true)
 			await physics_frame
-			p.raw_key(KEY_S if back else KEY_W, false)
 			t += 1
 			off = Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
-		for _i in 6:
-			var ray: Dictionary = pc.aim_ray()
-			var fr0: Vector3 = ray.get("from", ray.get("origin", pc.cam.global_position))
-			var d: Vector3 = ray.get("dir", ray.get("forward", Vector3.FORWARD))
-			var to := mid - fr0
-			pc.cam_yaw += wrapf(atan2(-to.x, -to.z) - atan2(-d.x, -d.z), -PI, PI)
-			pc.cam_pitch += atan2(to.y, Vector2(to.x, to.z).length()) - asin(clampf(d.normalized().y, -1.0, 1.0))
-			await fr(2)
+		p.raw_key(KEY_W, false)
+		p.raw_key(KEY_S, false)
+		await ph(6)
+		mid = RigActor._middle_of(vic)
+		pc.cam_yaw = atan2(a.global_position.x - mid.x, a.global_position.z - mid.z)
+		pc.cam_pitch = -0.6
+		await ph(12)
+		off = Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
 		a.vitals.stamina = 100.0
 		if hale:
 			a.vitals.hp = a.vitals.max_hp
 		var c0 := vic.finish_cuts
-		var said := "%.2f m off, looked at %s, beset %s, lies since %.1f s, input %s" % [off.length(), a._looks_at_fallen(), a._beset(), vic.downed_t, pc.input_enabled]
+		var sw := a.fsm.swing_id
+		var said := "%.2f m off his trunk, trunk %.2f m over the hero's feet, looked at %s, may strike %s, lies since %.1f s" % [off.length(), mid.y - a.global_position.y, a._looks_at_fallen(), a._may_strike(vic), vic.downed_t]
 		p.mouse(MOUSE_BUTTON_LEFT, true)
 		await ph(6)
 		p.mouse(MOUSE_BUTTON_LEFT, false)
-		await ph(45)
-		ev("the fallen, cut %d: %s -> cuts on him %d (+%d), dead %s, still down %s" % [k + 1, said, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down()])
+		var dirs := {}
+		var tip := INF
+		for _i in 45:
+			await physics_frame
+			if a.fsm.is_busy():
+				dirs["%s/%s" % [a.fsm.dir, a.fsm.clip]] = true
+				var seg := a._segment()
+				tip = minf(tip, Geometry3D.get_closest_point_to_segment(mid, seg[0], seg[1]).distance_to(mid))
+		ev("the fallen, cut %d: %s -> swings %d %s, the blade came within %.2f m of his middle, cuts on him %d (+%d), dead %s, still down %s, last blow %s" % [k + 1, said, a.fsm.swing_id - sw, str(dirs.keys()), tip, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down(), str(vic.last_hit).left(160)])
