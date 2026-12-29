@@ -130,6 +130,7 @@ func _breathe(bl: DbBossLive) -> void:
 			ev._next_breath = 1.0e9
 		return ev.mode == "ground" and float(bl.boss_rec().reel_t) > 1.0 and String(bl.boss_rec().reel_kind) == "recover")
 	ev._next_breath = 1.0e9
+	bl.set_meta(&"after_breath", LordEvent.clip_of(bl.boss_rec()))
 
 
 func _roost() -> void:
@@ -155,7 +156,14 @@ func _roost() -> void:
 		"RO2 a shadow, and it stands between him and his way out, and asks", "nothing %s, shadow %s, %s, %.1f m from him, between %s" % [none, dark, ev.mode, at.distance_to(mid) * S, between])
 	# RO3
 	var r := bl.use("offer", 0)
-	_tick(bl, 12.0)
+	var clips: Array = [LordEvent.clip_of(rec)]
+	_tick(bl, 0.5)
+	var rises := ev.mode == "leaves" and not bl.use_points().has("offer")
+	_tick(bl, 1.6)
+	clips.append(LordEvent.clip_of(rec))
+	rises = rises and (rec.cell as Vector3).y > mid.y + 2.0 and (rec.cell as Vector3).y < mid.y + 250.0
+	_tick(bl, 10.0)
+	_ok(rises and clips == ["up", "glide"], "RO3 and it is seen to go: up, and out of the roof", "%s, %s" % [clips, ev.mode])
 	var let := String(r.text) != "" and ev.mode == "gone" and not bl.engaged and hero.vitals.hp == hero.vitals.max_hp
 	bl = _mount(false)
 	ev = bl.event as LordRoost
@@ -182,6 +190,7 @@ func _roost() -> void:
 		lost.append(hero.vitals.max_hp - hero.vitals.hp)
 		states.append(String(ev.pieces.state.s0))
 	_ok(lost[0] == 0.0 and lost[1] == 0.0 and lost[2] > 20.0 and states == ["glowing", "down", "down"], "RO4 behind a stone nothing, twice; the third time there is none", "lost %s, the stone %s" % [lost, states])
+	_ok(bl.get_meta(&"after_breath", "") == "open", "RO5 its head lies on the floor for as long as it stands open", str(bl.get_meta(&"after_breath", "")))
 	# RO5
 	var open := float(bl.boss_rec().reel_t)
 	_put(bl, mid - out * 60.0 + Vector3(0, 0, 0))
@@ -263,3 +272,4 @@ func _roost() -> void:
 	bl.boss_rec().cell = mid + Vector3(0, 70, 0)
 	bl.best._damage_occupant(bl.boss_rec(), 1.0e6, "pierce", 0, Vector3.UP, 0, "arrow")
 	_ok(bl.finished and (bl.boss_rec().cell as Vector3).y < mid.y + 10.0, "RO9 shot out of the air it lies on the floor")
+	_ok(LordEvent.clip_of(bl.boss_rec()) == "lie_down" and bool(bl.boss_rec().show.dead), "RO9 and lies down from the last blow on")

@@ -19,6 +19,11 @@ const CRACK := Vector3i(275, DungeonBuilder.FY, 94)
 func _room(p: Vector3i) -> bool:
 	if not super._room(p):
 		return false
+	# and floor under both his feet: the shortest way back up the crypt's stair ran along the outermost voxel of its open side, and he
+	# walked off it at the third tread, every time (cell (337, 16, 29), then (333, 8, 34) beside it)
+	for o: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3)]:
+		if not _floors_at(Vector2i(p.x, p.z) + o).any(func(f: Array) -> bool: return absi(int(f[0]) - p.y) <= 6):
+			return false
 	if not _stood.has(p):
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = _body

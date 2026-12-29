@@ -212,17 +212,41 @@ func _hall() -> void:
 	_put(bl, _on_quay(bl, "q2"))
 	var stood := {}
 	var bad := 0
+	var on_rope := Vector3.INF
+	var leap := 0.0
+	var swung := false
 	for i in 900:
 		hero.vitals.hp = hero.vitals.max_hp
 		if hero.global_position.y < bl.best.cell_to_world(_on_quay(bl, "q2")).y - 0.3:
 			_put(bl, _on_quay(bl, "q2"))
 		_tick(bl, 0.034)
+		if not ev._rope.is_empty():
+			var c0 := rec.cell as Vector3
+			if on_rope.is_finite():
+				leap = maxf(leap, c0.distance_to(on_rope) * S)
+			on_rope = c0
+			swung = swung or LordEvent.clip_of(rec) == "swings_over"
+			continue
+		on_rope = Vector3.INF
 		if ev._perch != "":
 			stood[ev._perch] = true
 			bad += int(ev._perch == "q2" or (rec.cell as Vector3).y < ev.pieces._floor + 15.0)
+	_ok(swung and leap > 0.0 and leap < 1.2, "QU6 she goes over on the rope: nowhere does she jump", "at most %.2f m in a thirtieth of a second" % leap)
+	var early := bl.use_points().has("end:take_her_hand") or bool(bl.use("end:take_her_hand", 0).ok)
+	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.14
+	_tick(bl, 4.0, func() -> bool: return LordEvent.clip_of(rec) == "hangs")
+	_tick(bl, 3.0)
+	var hung := LordEvent.clip_of(rec) == "hangs" and (rec.cell as Vector3).y < ev.pieces._floor + 15.0 and float(rec.hold_t) <= 0.0
+	var let_be := LordEvent.clip_of(rec)
+	_tick(bl, 12.0, func() -> bool: return LordEvent.clip_of(rec) != "hangs")
+	_ok(not early and hung and LordEvent.clip_of(rec) != "hangs" and not bl.use_points().has("end:take_her_hand") and not bl.finished, "QU6 near her end she hangs by its edge: only then is there a hand to take; and nobody takes it, she has herself up again", "early %s, %s" % [early, let_be])
+	ev._hung = -1.0
+	_tick(bl, 6.0, func() -> bool: return LordEvent.clip_of(rec) == "hangs")
 	var hand := bl.use_points().has("end:take_her_hand")
 	var out := bl.use("end:take_her_hand", 0)
 	_ok(stood.size() >= 2 and bad == 0 and hand and bool(out.ok) and bl.finished, "QU6 from quay to quay, never his; and her hand can be taken", "%s, %d times on his or in the water; %s" % [stood.keys(), bad, out.text])
+	_tick(bl, 5.0)
+	_ok(ev.tide.y < 0.05, "QU6 and the water falls behind her as well", "%.2f m" % ev.tide.y)
 	# QU7
 	bl = _on()
 	ev = bl.event as LordSluice

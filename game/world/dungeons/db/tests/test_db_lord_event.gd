@@ -75,6 +75,7 @@ func _run() -> void:
 		root.remove_child(world)
 		world.free()
 		vs.release()
+	LordEvent.has_clip = Callable()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -203,7 +204,7 @@ func _hall() -> void:
 	var open := float(rec.reel_t)
 	_tick(bl, 2.0, func() -> bool: return not fell.is_empty())
 	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 1.0 and float(fell[0][2]) - broke < 1.5 and open > 2.0, "LE5 two strokes break it, he stands with his hands in the stone, and the roof comes 1.2 s after", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
-	_ok(absf(hp0 - ai.hp - ai.max_hp * 0.3) < ai.max_hp * 0.03 and hero.vitals.hp == h0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d" % [hp0 - ai.hp, ai.max_hp, h0 - hero.vitals.hp, bl.fight.phase])
+	_ok(absf(hp0 - ai.hp - ai.max_hp * 0.2) < ai.max_hp * 0.03 and hero.vitals.hp == h0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d" % [hp0 - ai.hp, ai.max_hp, h0 - hero.vitals.hp, bl.fight.phase])
 	rec["db_seated"] = true
 	_put(bl, _by(bl, "p1", 40.0))
 	ev._break(rec, "p1", "stroke")
@@ -224,13 +225,21 @@ func _hall() -> void:
 	print("     phase %d, in his hand %s, falls to come %s" % [bl.fight.phase, rec.get("in_hand", "nothing"), ev.pieces.falls])
 	var third := ev.pieces.count("down")
 	_put(bl, mid)
-	_tick(bl, 7.0)
+	var tore: Array = [0.0, Vector3.INF, 0.0]
+	_tick(bl, 13.0, func() -> bool:
+		if LordEvent.clip_of(rec) == "tear":
+			if not (tore[1] as Vector3).is_finite():
+				tore[1] = rec.cell
+			tore[0] = bl.best.sim_time - float(rec.show.from)          # (he has begun already: the tick before)
+			tore[2] = maxf(float(tore[2]), (rec.cell as Vector3).distance_to(tore[1]) * S)
+		return false)
+	_ok(absf(float(tore[0]) - 1.6) < 0.15 and float(tore[2]) < 0.05 and String(rec.get("in_hand", "")) == "pillar" and LordEvent.clip_of(rec) != "tear", "LE8 he goes to it and stands still for as long as he has his arms round it; then it is in his hand", "%.1f s, moved %.2f m" % [tore[0], tore[2]])
 	for id: String in ev.pieces.standing():
 		rec.cell = _by(bl, id, -28.0)
 		bl.best._face(rec, bl.best.cell_to_world(_at(bl, id)))
 		for n2 in 3:
 			ev._lands(rec, "club")
-	_ok(bl.fight.phase == 2 and third == 3 and ev.pieces.count("down") == 3 and ev.pieces.standing().size() == 1, "LE8 in his last phase he has one in his hand; the fourth stands, whatever he does", str(ev.pieces.state))
+	_ok(bl.fight.phase == 2 and third == 2 and ev.pieces.count("down") == 3 and ev.pieces.standing().size() == 1, "LE8 in his last phase he has one in his hand; the fourth stands, whatever he does", str(ev.pieces.state))
 
 	# LE9
 	var left := ai.hp / ai.max_hp
@@ -299,7 +308,7 @@ func _hall() -> void:
 		if under:
 			rec["db_seated"] = true
 			rec.cell = _by(bl, "p0", -24.0)
-			ai.hp = ai.max_hp * 0.2
+			ai.hp = ai.max_hp * 0.1
 			ev._break(rec, "p0", "tear")
 			_tick(bl, 7.0)
 		else:
@@ -310,5 +319,126 @@ func _hall() -> void:
 		bl = _mount(false)
 		var again := bl != null and bl.event != null and bl.event.pieces.specs.has("lord")
 		_ok(bl.finished and is_stone == not under and again == not under, "LE10 %s" % ("under his roof he lies under his roof" if under else "slain in the open he is a pillar, and is one still when somebody comes again"), "stone %s, again %s, anybody left %s" % [is_stone, again, bl.best != null])
+	_his_ways()
 	if "draw=1" in OS.get_cmdline_user_args():
 		print("     (nothing is drawn headless)")
+
+
+## A fight begun, he at `c` and awake, the hero at `h`.
+func _begun(c: Vector3, h: Vector3) -> DbBossLive:
+	var bl := _mount()
+	bl.engaged = true
+	bl.event._free()
+	bl.boss_rec().awake = true
+	bl.boss_rec().cell = bl.best.paths.roomy(c, bl.best._wide(bl.boss_rec()))
+	_put(bl, h)
+	return bl
+
+
+func _his_ways() -> void:
+	var bl := _mount()
+	var mid := bl.best.world_to_cell(bl._centre_world())
+	var a := _by(bl, "p0", -24.0)
+	# LE12: he goes back from who hews at him, and what lands meanwhile finds his arm
+	for bold: bool in [false, true]:
+		LordEvent.planted_bold = bold
+		bl = _begun(mid, mid + Vector3(18, 0, 0))
+		var ev := bl.event
+		var rec := bl.boss_rec()
+		var went := 0.0
+		var full := 0.0
+		var on_arm := 0.0
+		for n in 25:
+			bl.best._damage_occupant(rec, 10.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+			if n == 0:
+				full = (rec.ai as MonsterAI).max_hp - (rec.ai as MonsterAI).hp
+			_tick(bl, 0.2)
+			var hp: float = (rec.ai as MonsterAI).hp
+			if not ev._back.is_empty():
+				bl.best._damage_occupant(rec, 10.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+				on_arm = hp - (rec.ai as MonsterAI).hp
+				break
+		var off: Array = [0.0]
+		_tick(bl, 1.2, func() -> bool:
+			off[0] = maxf(float(off[0]), (rec.cell as Vector3).distance_to(bl.best.world_to_cell(hero.global_position)) * S)
+			return float(off[0]) > 6.0)
+		went = float(off[0])
+		if bold:
+			_ok(went < 4.0 and on_arm == 0.0, "LE12 planted: one who knows no care is found", "%.1f m" % went)
+		else:
+			_ok(went > 4.5 and on_arm > 0.0 and on_arm < full * 0.6, "LE12 after so many blows he goes back; what lands on him then finds his arm", "%.1f against %.1f, %.1f m off" % [on_arm, full, went])
+	LordEvent.planted_bold = false
+	# LE13: he does not leave his hall
+	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
+	var door := SceneParts._door(plan, bl.built, tree, String(bl.card.room))
+	var outside := Vector3.INF
+	for c: Vector3i in bl.reach:
+		if not bl.event.in_hall(Vector3(c)) and Vector3(c).distance_to(door) > 110.0 and (not outside.is_finite() or Vector3(c).distance_to(door) < outside.distance_to(door)):
+			outside = Vector3(c)
+	for roams: bool in [false, true]:
+		LordEvent.planted_roams = roams
+		bl = _begun(door + ((mid - door) * Vector3(1, 0, 1)).normalized() * 40.0, outside)
+		bl.event._next_charge = 1.0e9
+		var rec := bl.boss_rec()
+		rec.hurt_by_slot = 0
+		var out: Array = [0.0]
+		_tick(bl, 12.0, func() -> bool:
+			if not bl.event.in_hall(rec.cell as Vector3):
+				out[0] = float(out[0]) + 1.0
+			return false)
+		var hid := bl.best.wall_between(rec.cell as Vector3, outside) or bl.event.at_rest(rec)
+		var was_at := rec.cell as Vector3                    # and whatever sets him down outside, he is not there a moment later
+		rec.cell = outside
+		bl.step()
+		if not bl.event.in_hall(rec.cell as Vector3):
+			out[0] = float(out[0]) + 1.0
+		rec.cell = was_at
+		if roams:
+			_ok(float(out[0]) > 0.0, "LE13 planted: one who follows anybody anywhere is found", "%.0f ticks outside" % out[0])
+			continue
+		_ok(float(out[0]) == 0.0 and hid and bool(rec.db_seated), "LE13 drawn to the door he stops in it, and goes back to where nobody outside sees him", "%.0f ticks outside, hidden %s" % [out[0], hid])
+		_put(bl, mid + Vector3(30, 0, 0))
+		_tick(bl, 0.3)
+		_ok(not bool(rec.db_seated) or bl.event.charging != "", "LE13 and comes out again as soon as somebody comes in")
+	LordEvent.planted_roams = false
+	# LE14: his steps are as long whether he is asked ten times a second or sixty
+	var went2: Array = []
+	for hz: float in [10.0, 60.0]:
+		bl = _begun(a, mid)
+		var rec := bl.boss_rec()
+		var from := rec.cell as Vector3
+		var w := {way = bl.best.paths.way(from, _by(bl, "p3", -24.0), bl.best._wide(rec)), i = 0}
+		for i in int(hz):
+			bl.event._goes(rec, w, 3.0, 1.0 / hz)
+		went2.append((rec.cell as Vector3).distance_to(from) * S)
+	_ok(absf(float(went2[0]) - float(went2[1])) < 0.35 and float(went2[1]) > 2.0 and float(went2[1]) < 3.4, "LE14 a second's walk is a second's walk at any rate of frames", "%.2f and %.2f m" % went2)
+	# LE15: what his body is to show, moment by moment; the last of it goes before his death, and stays
+	bl = _mount()
+	var r := bl.boss_rec()
+	var seen: Array = [LordEvent.clip_of(r)]
+	hero.global_position = bl.best.cell_to_world(r.cell as Vector3) + Vector3(6.0, 0, 0)
+	_tick(bl, 0.2)
+	seen.append(LordEvent.clip_of(r))
+	bl.event._free()
+	seen.append(LordEvent.clip_of(r))
+	bl.event._scrape(r, {actor = hero, slot = 0}, bl.best.sim_time)
+	seen.append(LordEvent.clip_of(r))
+	_tick(bl, 4.0, func() -> bool:
+		hero.vitals.hp = hero.vitals.max_hp
+		return bl.event.charging == "run")
+	seen.append(LordEvent.clip_of(r))
+	_tick(bl, 4.0, func() -> bool: return bl.event.charging == "")
+	seen.append(LordEvent.clip_of(r))
+	for drawn: bool in [false, true]:
+		LordEvent.has_clip = (func(_s: String, c: String) -> bool: return c == "to_stone") if drawn else Callable()
+		bl = _begun(mid, mid + Vector3(60, 0, 0))
+		r = bl.boss_rec()
+		var t0 := bl.best.sim_time
+		bl.best._damage_occupant(r, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+		var at_once := LordEvent.clip_of(r) == "to_stone" and bool(r.show.dead) and absf(float(r.show.from) - t0) < 0.1
+		_tick(bl, 6.0)
+		var boxes := (bl.event.pieces._shown["lord"] as Node3D).get_children().filter(func(c: Node) -> bool: return c is VisualInstance3D and (c as VisualInstance3D).visible).size() if bl.event.pieces._shown.has("lord") else -1
+		var body_there := float(r.corpse_t) < 2.0 and LordEvent.clip_of(r) == "to_stone"
+		_ok(at_once and body_there == drawn and (not drawn or boxes <= 0), "LE15 %s" % ("with the clip his own body stays, and no boxes over it" if drawn else "his end begins with the last blow; without the clip the figure stands in"), "body %s, %d boxes seen, corpse_t %.1f" % [body_there, boxes, float(r.corpse_t)])
+	LordEvent.has_clip = Callable()
+	_ok(seen == ["pillar", "rise", "", "scrape", "charge", ""], "LE15 pillar, rise, scrape, charge, each in its time and gone after it", str(seen))

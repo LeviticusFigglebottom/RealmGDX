@@ -428,6 +428,8 @@
     "pulled": "The hook has you, and you go in.",
     "wheel_prompt": "[@interact] Heave the wheel shut: the water will stand for one turn of the glass",
     "wheel_done": "The gate groans down. The water stands.",
+    "fences": "Her blade is there before yours. When she has struck, it is not.",
+    "hangs": "{name} misses the quay. She has it by the edge, with one hand, and the water has the rest of her.",
     "ebbs": "Somewhere the gate goes up. The water runs out of the hall as if nobody had ever wanted it there."
    }
   },
@@ -480,6 +482,7 @@
     "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
     "arrives": "",
     "cracks": "The pillar splits from top to foot.",
+    "careful": "The {body} gives ground, one arm before its face.",
     "breaks": "The roof over it comes loose!",
     "to_stone": "The {body} goes down on one knee under the open roof and looks up. It has not seen the sky for a lifetime.",
     "under_stone": "The stones lie still. One great hand sticks out of them, palm up."
@@ -687,6 +690,11 @@
     "tells": {"bite": "{name} draws its neck back in an S.", "tail": "{name} gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
     "answer": {"bite": "Aside, or turn it with the shield: the neck lies long after.", "tail": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "breath": "Behind a stone. And when it has done breathing its head is low and its wound is bare."},
     "cues": [{"sound": "great_wings_over", "visual": "shadow_crosses"}, {"sound": "great_wings_over", "visual": "takes_wing"}, {"sound": "coin_slide_and_breath", "visual": "lies_on_hoard"}],
+    "weakness": {
+     "record": "A hunter's account: \"I put a spear in it under the left wing, forty years gone, and that wound never closed. My brother had only a cup in his hand. It told him to put it back, and he did, and it let him walk out. It asks once. I was already throwing.\"",
+     "survivor": "\"It stood between me and the way out, and it looked at my hand. I put the thing back. That's all I did. Not one of the others thought of it. They went for its left wing, where the scales are gone, and they got close.\"",
+     "rumour": "Old Tam swears his father speared {name} under the wing, years back, and it never healed. His uncle put back what he'd taken and walked home. Tam tells that half quieter."
+    },
     "offer": "{name} looks at your hand, not at your face. \"Put it back.\"",
     "offer_prompt": "[@interact] Lay down what is not yours, and go",
     "offer_done": "You lay it down. {name} breathes out, and it is only warm. \"Once,\" it says, and goes up. The way behind you is free. It will be here when you come again, and it will not ask then.",
