@@ -2,6 +2,7 @@
 """HOLD file = nobody may start. Reckons each running godot at max(rss, its known peak); room is asked for the next job in the queue."""
 import glob,json,os,re,time,subprocess
 W='/home/user/w'; LIM=12.3
+CP={}
 def peaks():
     pk={}
     for f in glob.glob(W+'/hub/docs/cloud/gate/RES_*_gt3.md'):
@@ -14,7 +15,10 @@ def peaks():
         except Exception: continue
         n=d['name'].split('.')[0]
         if isinstance(d['peak'],(int,float)): pk[n]=max(pk.get(n,0),d['peak'])
-    pk.update(test_first_evening_keys=6.6,country_sums=3.6,test_region_lands=2.0,test_vault_crypt_walk=6.5,test_stairs_walked=8.0,test_region_far=6.5,test_home_land=6.5,test_db_boss_duels=max(3.9,pk.get('test_db_boss_duels',0))); return pk
+    pk.update(test_first_evening_keys=6.6,country_sums=3.6,test_region_lands=2.0,test_vault_crypt_walk=6.5,test_stairs_walked=8.0,test_region_far=6.5,test_home_land=6.5,test_db_boss_duels=max(3.9,pk.get('test_db_boss_duels',0)))
+    try: CP.clear(); CP.update(json.load(open(W+'/core_peaks.json')))
+    except Exception: pass
+    return pk
 pk=peaks(); t0=time.time()
 while True:
     if time.time()-t0>60: pk=peaks(); t0=time.time()
@@ -27,7 +31,7 @@ while True:
             if c!='godot': tot+=r; continue
             a=open(p+'/cmdline').read().replace('\0',' ')
         except OSError: continue
-        m=re.search(r'/([\w]+)\.gd',a); e=3.9 if "--import" in a else max(3.2,pk.get(m[1],4.6)) if m else 3.2
+        m=re.search(r'/([\w]+)\.gd',a); e=3.9 if "--import" in a else (CP[m[1]] if m[1] in CP else max(3.2,pk.get(m[1],4.6))) if m else 3.2
         tot+=max(r,e); n+=1; what.append((m[1] if m else 'import',round(max(r,e),1)))
     q=sorted(glob.glob(W+'/q/*.json')); nx=3.0; imp=any(x[0]=='import' for x in what); part=bool(glob.glob(W+'/tc_*.part'))
     if part and not imp: tot+=3.9; n+=1; what.append(('import to come',3.9))        # built, not yet importing: its room is taken already
