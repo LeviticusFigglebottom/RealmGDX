@@ -4,7 +4,7 @@
 Taken by GT8, 17:38 UTC: test_every_script_loads test_quarters test_parish test_settlement_doors test_settlement_planner. Free for others until a line here says otherwise: test_quarter_things test_hamlets_whole test_place_works test_region_plan.
 
 
-test_settlement_planner: its one red row is the clock. 452 ms a settlement (gate 400) with two others beside; run again with one light one beside 238.9 ms and green; 86ae59887d, also with one beside, 217.8 ms. No verdict against the branch.
+test_settlement_planner: its one red row is the clock. 452 ms a settlement (gate 400) with two others beside; run again with fewer beside 238.9 ms and green; 86ae59887d, run the same way, 217.8 ms. No verdict against the branch.
 test_parish (red on d8ce9fd4 in PA2) and test_quarters (red there in seed 1 hamlet_6) are green now.
 
 test_settlement_doors: the same red as on d8ce9fd4 (GT4: 30 of 39 doorways in seed 2; green on 86ae5988), so it is the branch, and f0a1d85b does not mend it:
