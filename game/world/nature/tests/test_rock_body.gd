@@ -54,19 +54,15 @@ func _run() -> void:
 	var most := 0.0
 	var blocks := _beds_of(got)
 	var level := 0
+	var leant := 0
 	for st: PackedVector3Array in blocks:
 		var o := _over(rect, face, st, 0.0) / sqrt(1.0 + slope * slope)      # square to the face
 		most = maxf(most, o.y)
 		bad += int(o.y < 0.02 or o.y > 0.75 or o.x > -0.10)
 		planted += int((_over(rect, face, st, 0.9 * slope) / sqrt(1.0 + slope * slope)).y > 0.75)
-		var hi := -INF
-		var tread := 0.0
-		for p in st:
-			hi = maxf(hi, p.y - RockBody.DIP.dot(Vector2(p.x, p.z)))
-		for p in st:
-			tread += float(p.y - RockBody.DIP.dot(Vector2(p.x, p.z)) > hi - 0.08) / st.size()
-		level += int(tread > 0.3)
-	_ok(blocks.size() == got["ledges"] and bad == 0 and planted > blocks.size() / 2 and level == blocks.size(), "RB1 %d blocks stand out of the face by %.2f m at the most, %d wrongly, %d with a level top; planted, pushed 0.9 m out: %d told" % [blocks.size(), most, bad, level, planted])
+		level += int(_tread(st, 0.0) > 0.35)
+		leant += int(_tread(st, 0.45) > 0.35)
+	_ok(blocks.size() == got["ledges"] and bad == 0 and planted > blocks.size() / 2 and level == blocks.size() and leant == 0, "RB1 %d blocks stand out of the face by %.2f m at the most, %d wrongly, %d with a level top; planted, pushed 0.9 m out: %d told; planted, leant over by 26 degrees: %d level" % [blocks.size(), most, bad, level, planted, leant])
 	var covered := _covered(rect, face, blocks, slope)
 	_ok(covered > 0.6 and covered < 0.98, "RB1 %.0f%% of the face lies behind a block, the rest is bare" % (covered * 100.0))
 	# RB2
@@ -172,6 +168,21 @@ func _kept(p: Vector3) -> bool:
 ## The beds' blocks alone (they come first in the mesh).
 func _beds_of(b: Dictionary) -> Array[PackedVector3Array]:
 	return _stones(b).slice(0, b.get("ledges", 0))
+
+
+## How much of a block, seen from above, is tread: faces within 9 degrees of the beds' own dip. `lean`: the block turned over so far (planted).
+func _tread(st: PackedVector3Array, lean: float) -> float:
+	var up := Vector3(-RockBody.DIP.x, 1.0, -RockBody.DIP.y).normalized()
+	var flat := 0.0
+	var all := 0.0
+	for k in range(0, st.size(), 3):
+		var nr := (st[k + 2] - st[k]).cross(st[k + 1] - st[k]).rotated(Vector3.RIGHT, lean)
+		if nr.y <= 0.0:
+			continue
+		all += nr.y
+		if nr.normalized().dot(up) > cos(deg_to_rad(9.0)):
+			flat += nr.y
+	return flat / all if all > 0.0 else 0.0
 
 
 ## How much of the steep side has a block in front of it, by a net of points on the face.

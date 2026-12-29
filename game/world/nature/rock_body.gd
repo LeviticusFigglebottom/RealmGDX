@@ -24,6 +24,7 @@ const LAYER_VARY := 0.80               # ... and how far its top wanders, in met
 const THIN_M := 0.30                   # a thinner one goes with the bed above
 const DIP := Vector2(0.085, -0.05)     # the beds lean: rise a metre along x and z
 const PATCH_M := 13.0                  # beds run on for so far, then a fault shifts them
+const OUT_M := 0.62                    # a block's upper edge stands so far before the face at the most, square to it
 const LEAN := 0.09                     # a block's sides lean back: what stands plumb the ground's shader draws as a wall of voxels
 const ROOT_M := 0.45                   # so deep in the hill is a block's back
 const FACE_TILE_M := 16.0              # what is walked on comes in squares of this size
@@ -207,7 +208,7 @@ static func _beds(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep:
 				continue
 			var g := Vector2(h0 + h3 - h1 - h2, h0 + h1 - h2 - h3) / (2.0 * C)
 			var slope := g.length()
-			if slope < 0.8:
+			if slope < STEEP:
 				continue
 			var down := g / slope
 			var at := rect.position + Vector2(float(ti), float(tj)) * NODE
@@ -216,7 +217,7 @@ static func _beds(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep:
 				continue
 			var cx := int(roundf(at.x / C))
 			var cz := int(roundf(at.y / C))
-			var often := smoothstep(0.8, 1.15, slope) * (0.45 + 0.9 * smoothstep(0.2, 0.5, VLB._vnoise(mid.x * 0.13 + 3.0, mid.y * 0.13 - 8.0, seed_v + 7711)))
+			var often := smoothstep(STEEP - 0.05, STEEP + 0.25, slope) * (0.45 + 0.9 * smoothstep(0.2, 0.5, VLB._vnoise(mid.x * 0.13 + 3.0, mid.y * 0.13 - 8.0, seed_v + 7711)))
 			var px := int(floorf((mid.x + 4.0 * VLB._vnoise(mid.y * 0.1, 1.0, seed_v)) / PATCH_M))
 			var pz := int(floorf((mid.y + 4.0 * VLB._vnoise(mid.x * 0.1, 2.0, seed_v)) / PATCH_M))
 			var fault := (_h(px, pz, seed_v + 51) - 0.5) * 0.6
@@ -286,12 +287,12 @@ static func _course(rect: Rect2, col: PackedFloat32Array, side: int, ti: int, tj
 		var reach := clampf(high / slope, 0.12, 0.8) * juts * lerpf(0.75, 1.25, _h(kx, kz, seed_v + 65)) + (hm - y) / slope
 		if is_nan(reach) or reach < 0.08:
 			continue
-		_bed_block(buf, m, al, out, (s1 - s0) * 0.5, minf(reach, 1.1), top, y0, kx, kz, seed_v)
-		got[0] += 1
+		reach = minf(reach, OUT_M * sqrt(1.0 + slope * slope) / slope)
+		got[0] += int(_bed_block(rect, col, side, buf, m, al, out, (s1 - s0) * 0.5, reach, top, y0, kx, kz, seed_v))
 
 
 ## One block: its back in the hill, its front broken in three faces, their upper edges worn. Down to the bed below and a hand into it.
-static func _bed_block(buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: float, reach: float, top: float, y0: float, kx: int, kz: int, seed_v: int) -> void:
+static func _bed_block(rect: Rect2, col: PackedFloat32Array, side: int, buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: float, reach: float, top: float, y0: float, kx: int, kz: int, seed_v: int) -> bool:
 	var skew := (_h(kx, kz, seed_v + 66) - 0.5) * 0.3 * reach
 	var u: Array[float] = [-1.0, -lerpf(0.1, 0.7, _h(kx, kz, seed_v + 69)), lerpf(0.1, 0.6, _h(kx, kz, seed_v + 68)), 1.0, 1.0, -1.0]
 	var v: Array[float] = [reach * 0.9 + skew - 0.12 * _h(kx, kz, seed_v + 71), reach + 0.05 - 0.1 * _h(kx, kz, seed_v + 70), reach + 0.06,
@@ -300,6 +301,8 @@ static func _bed_block(buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: fl
 	var pts := PackedVector3Array()
 	pts.resize(N * 3)
 	var high := top - y0
+	var tilt := (_h(kx, kz, seed_v + 72) - 0.5) * 0.14 * minf(half, 1.0)      # it has settled to one side
+	var shows := -INF
 	var mid := Vector3(m.x, m.dot(DIP) + top - high * 0.5, m.y)
 	for i in N:
 		var front := i < 4
@@ -308,8 +311,13 @@ static func _bed_block(buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: fl
 		var p1 := m + al * u[i] * half * (1.0 - 0.02 * c) + out * v[i]
 		var p2 := m + al * u[i] * half * (1.0 - 0.05 * c) + out * (v[i] - (minf(lerpf(0.03, 0.14, c), reach * 0.5) if front else 0.0))
 		pts[i] = Vector3(p0.x, p0.dot(DIP) + y0 - 0.12, p0.y)
-		pts[N + i] = Vector3(p1.x, p1.dot(DIP) + top - high * (lerpf(0.10, 0.38, c * c) if front else 0.02), p1.y)
-		pts[N * 2 + i] = Vector3(p2.x, p2.dot(DIP) + top - (0.05 * c if front else -0.02), p2.y)
+		pts[N + i] = Vector3(p1.x, p1.dot(DIP) + top + tilt * u[i] - high * (lerpf(0.10, 0.38, c * c) if front else 0.02), p1.y)
+		pts[N * 2 + i] = Vector3(p2.x, p2.dot(DIP) + top + tilt * u[i] - (0.05 * c if front else -0.02), p2.y)
+		var h := ground(rect, col, side, p2.x, p2.y)
+		if not is_nan(h):
+			shows = maxf(shows, pts[N * 2 + i].y - h)
+	if shows < 0.08:                      # the ground swells over it
+		return false
 	var from := buf.v.size()
 	for r in 2:
 		for i in N:
@@ -325,6 +333,7 @@ static func _bed_block(buf: Buf, m: Vector2, al: Vector2, out: Vector2, half: fl
 	buf.faces.erase(sq)                   # else every block would copy the square's whole list
 	had.append_array(buf.v.slice(from))
 	buf.faces[sq] = had
+	return true
 
 
 ## An outcrop, a bed that stands out of the slope at `p`: its top lies level at the bed's height, its root is in the hill, its broken front 20 to 60 cm
