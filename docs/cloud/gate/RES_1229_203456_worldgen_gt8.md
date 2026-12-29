@@ -3,6 +3,8 @@
 
 GT3 took the list in the same minute. So that GT3 can go straight to the comparison: GT8 runs test_settlement_planner, test_parish and test_settlement_doors, GT3 test_every_script_loads, test_settlement_dress and the countries.
 
+test_settlement_doors: the same red for the third commit running, 30 of 39 doorways in seed 2, stilt_long houses of settlement_hamlet_2 (d8ce9fd4 GT4, f0a1d85b, now 95ae770b; green on 86ae59887d). test_parish and test_settlement_planner (228.7 ms of 400) are green.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_parish | PASS | 0 | 172 | 0 | 0 |
