@@ -119,14 +119,14 @@ func do_strike() -> void:
 		var res := tf._res()
 		var held := "?"
 		for ag: ValleyResidents.Agent in res.agents:
-			if ag.pos.distance_to(at) < 0.4:
-				held = "%s phase %s, held by %s, summoned %s, age %s" % [ag.name, ag.phase, str(res.external_hold.get(ag.eid, "nobody")), ag.summoned, ag.age]
+			if Vector2(ag.pos.x - at.x, ag.pos.z - at.z).length() < 0.6:
+				held = "%s phase %s, held by %s, summoned %s, age %s" % [ag.key, ag.phase, str(res.external_hold.get(ag.eid, "nobody")), ag.summoned, ag.age]
 		p.mouse(MOUSE_BUTTON_LEFT, true)
 		for _i in 8:
 			await physics_frame
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		await p.idle(0.8)
-		o_("   (%.1f m off; %s; the town's rule sees before him %s; swings +%d; a foe near: %s)" % [a.global_position.distance_to(at), held, who_.name if who_ != null else "nobody", a.fsm.swing_id - sw, tf._foe_at(a.global_position)])
+		o_("   (%.1f m off; %s; the town's rule sees before him %s; swings +%d; a foe near: %s)" % [a.global_position.distance_to(at), held, who_.key if who_ != null else "nobody", a.fsm.swing_id - sw, tf._foe_at(a.global_position)])
 		o_("blow %d: bodies %s; bounty %d; hp %d; told %s; panel '%s'" % [k + 1, bodies(tf), law.bounty(0), roundi(a.hp), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(110))), p.panel()])
 		n0 = p.toasts.size()
 		if bodies(tf).contains("DOWN") or p.panel() != "":
@@ -163,7 +163,7 @@ func bodies(tf: TownFighters) -> String:
 	for r: Dictionary in tf.rows.values():
 		var f: Dictionary = r.get("f", {})
 		var b: Variant = f.get("actor")
-		out.append("%s%s%s hp %.0f %s" % [(r.a as Object).get("name"), " GUARD" if bool(r.get("guard", false)) else "", " DOWN" if b is RigActor and is_instance_valid(b) and (b as RigActor).is_down() else "", float((b as RigActor).hp) if b is RigActor and is_instance_valid(b) else -1.0, String(f.get("state", ""))])
+		out.append("%s%s%s hp %.0f %s" % [(r.a as Object).get("key"), " GUARD" if bool(r.get("guard", false)) else "", " DOWN" if b is RigActor and is_instance_valid(b) and (b as RigActor).is_down() else "", float((b as RigActor).hp) if b is RigActor and is_instance_valid(b) else -1.0, String(f.get("state", ""))])
 	return str(out)
 
 
@@ -230,19 +230,16 @@ func do_shop() -> void:
 		var it0 := p.items()
 		var pu := p.purse()
 		var hit := ""
-		for x: Button in root.find_children("*", "Button", true, false):
-			if hit == "" and x.is_visible_in_tree() and not x.disabled and x.text.begins_with(want_[0]):
-				hit = x.text
-				x.pressed.emit()
-				await p.idle(1.0)
-				if p.purse() == pu:                                       # (a tab; the row under it)
-					for y: Button in root.find_children("*", "Button", true, false):
-						if y.is_visible_in_tree() and not y.disabled and y != x and (y.text.begins_with(want_[0]) or y.text.containsn("copper")):
-							hit += " > " + y.text
-							y.pressed.emit()
-							await p.idle(1.0)
-							if p.purse() != pu:
-								break
+		for _t in 2:                                                       # (a row; or a tab, and the row under it)
+			var now: Button = null
+			for x: Variant in root.find_children("*", "Button", true, false):
+				if now == null and is_instance_valid(x) and (x as Button).is_visible_in_tree() and not (x as Button).disabled and (x as Button).text.begins_with(want_[0]) and not hit.contains((x as Button).text):
+					now = x
+			if now == null or p.purse() != pu:
+				break
+			hit += now.text + " > "
+			now.pressed.emit()
+			await p.idle(1.0)
 		o_("%s: pressed '%s': purse %d -> %d, %s" % [want_[0], hit.left(300), pu, p.purse(), p._dict_diff(it0, p.items()).left(300)])
 	await p.close_all()
 	var f0 := a.global_position
