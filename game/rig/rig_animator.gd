@@ -2619,7 +2619,7 @@ func _death(p: Dictionary, dt: float) -> void:
 		if _death_t < 0.20:
 			tdt = 0.0                                 # the knees go first; the fall waits for them
 		elif death_unfolds:
-			topple_v = maxf(topple_v, 1.5 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
+			topple_v = maxf(topple_v, 1.15 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
 	if topple < PI * 0.5:
 		topple_v += (g / h) * sin(maxf(topple, 0.08)) * tdt
 		topple += topple_v * tdt

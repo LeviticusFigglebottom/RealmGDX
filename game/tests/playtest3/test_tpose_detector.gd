@@ -76,6 +76,8 @@ func _people() -> Array[RigActor]:
 
 func _back() -> void:
 	for n: Variant in _people():
+		n.alert = 0.0
+		n.fight_t = 0.0
 		n.foe = null
 		n.bench = null
 		n.fire_intent = {}
@@ -84,8 +86,10 @@ func _back() -> void:
 			n.get_up(1.0)
 		n.vitals.hp = n.vitals.max_hp
 		n.call(&"place_at_seat", n.seat_pos, n.seat_yaw, n.seat_action, n.standing_post)
-	for _i in 40:
+	for i in 240:
 		await physics_frame
+		if i >= 40 and _people().all(func(n: RigActor) -> bool: return n.fsm.state == ActionFSM.State.IDLE):      # (none sits there in the middle of a blow)
+			break
 
 
 func _blow(n: RigActor, by: RigActor, damage: float, heavy := false) -> void:
@@ -218,6 +222,7 @@ func _run() -> void:
 	NpcScript.wedge_looks = true
 	NpcScript.all_wedged = false
 	_ok("PLANT", "only the clock asked whether they are wedged: they leap", not (slow.leap as Dictionary).is_empty(), str(slow.leap).left(300))
+	await _back()
 	if "only=jammed" in OS.get_cmdline_user_args():
 		print("%d passed, %d failed" % [passed, failed])
 		quit(1 if failed > 0 else 0)
