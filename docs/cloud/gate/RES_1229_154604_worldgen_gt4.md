@@ -1,4 +1,4 @@
-# Result 1229_154604_worldgen_gt4 (part, 16:10 UTC, 4 to come)
+# Result 1229_154604_worldgen_gt4 (part, 16:11 UTC, 5 to come)
 - branch: claude/prod-worldgen-r29; run on d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 3 not green; SCRIPT ERROR 15
 
@@ -7,6 +7,8 @@
 **test_parish, two causes:**
 1. **SCRIPT ERROR, 15 times, the game's: `open` is read before it is set.** Quarter.lay calls side_lane at quarter.gd:361 for a village's core of more than 14; side_lane asks is_open (:389), which reads `place["open"]` (:532). For a place that no form gave an "open" the default is only laid at :373-374, after the call. All 15 lines come this way. Cure by reading, not tried: move those two lines above the side lane's block. It came with 69b1544f01.
 2. **PA2, five rows: hamlets of a village bear the village's bare name:** seed 1 Draunbrook (three places of one name, one hamlet beside is rightly "Draunbrook Landing") and Ithenholt; seed 3 Rosenfell, Draagard. Where the suffix is lost I have not looked for.
+
+**test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. The form itself is unchanged since 86ae59887d; the same suite runs on that commit now (a row of its own below), to say whether it is new.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -51,4 +53,4 @@ FAIL seed 2: the player's body walks in through 30 of 39 doorways and stands on 
 SUMMARY 29/30
 ```
 
-To come: test_settlement_planner, test_place_works, test_quarter_things, test_common_rules
+To come: test_settlement_planner, test_place_works, test_quarter_things, test_common_rules, test_settlement_doors on 86ae5988
