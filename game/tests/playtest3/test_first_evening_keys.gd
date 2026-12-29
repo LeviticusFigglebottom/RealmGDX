@@ -81,6 +81,26 @@ func _face(to: Vector3) -> void:
 	pc.cam_pitch = 0.0
 
 
+## The free floor nearest to his own side, `stop` from `at`: no table or bench in the body, none between the two.
+func _free_beside(a: RigActor, at: Vector3, away: Vector3, stop: float) -> Vector3:
+	var space := a.get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sh := CapsuleShape3D.new()
+	sh.radius = 0.28
+	sh.height = 1.4
+	q.shape = sh
+	q.exclude = [a.get_rid()]
+	q.collision_mask = a.collision_mask
+	for i in 16:
+		var to := at + away.rotated(Vector3.UP, TAU / 16.0 * float((i + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0)) * stop
+		q.transform = Transform3D(Basis(), to + Vector3.UP * 0.95)
+		if space.intersect_shape(q, 1).is_empty():
+			print("INFO set down at turn %d" % i)
+			return to
+	print("INFO no free floor beside him")
+	return at + away * stop
+
+
 ## W held toward `to`; where a table stops him he is set down beside it, and the row says so.
 func _walk(to: Vector3, stop: float) -> String:
 	var a := (inn.get(&"pc") as PlayerController).actor
@@ -103,7 +123,7 @@ func _walk(to: Vector3, stop: float) -> String:
 		return "keys"
 	var away := a.global_position - to
 	away.y = 0.0
-	a.global_position = Vector3(to.x, a.global_position.y, to.z) + away.normalized() * stop
+	a.global_position = _free_beside(a, Vector3(to.x, a.global_position.y, to.z), away.normalized(), stop)
 	a.velocity = Vector3.ZERO
 	await _frames(6)
 	_face(to)
@@ -217,7 +237,7 @@ func _go() -> void:
 	print("INFO the goal outside: %s | cards %s | prompt %s" % [p.goal(), p.card_ids(), p.hud_prompt()])
 	print("INFO his past, outside: ", ValleyOpening.of(p.v).result_for(0).get("hook", ""))
 	p.close_all()
-	var goal := String(p.goal())
+	var goal := String(p.v.hud.goal_text())      # (the line may be folded away while the evening's card says the same)
 	var in_ok := await _enter()
 	_ok("FE1", in_ok and goal.contains("Flagon"), "from New Journey to the taproom by W and E", goal)
 	if not in_ok:
@@ -267,8 +287,12 @@ func _killing() -> void:
 		if man.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(man.global_position, 1.2)
 		_face(man.global_position)
+		var id0 := pc.actor.fsm.swing_id
 		await _click()
 		swings += 1
+		if swings <= 4:                   # what a click comes to, for whoever reads a red row
+			print("INFO click %d: swing %d -> %d, state %s, %.2f m off, he sits %s, blade out %s, captured %s, open windows %s" % [swings, id0, pc.actor.fsm.swing_id, pc.actor.fsm.state,
+				man.global_position.distance_to(pc.actor.global_position), man.get(&"mode"), pc.actor.get(&"drawn"), Input.mouse_mode, (inn.get(&"panel") as Object).get(&"visible")])
 		for _i in 24:
 			await physics_frame
 		t += 0.6

@@ -3456,6 +3456,7 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
