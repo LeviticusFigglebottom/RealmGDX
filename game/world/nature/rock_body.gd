@@ -381,7 +381,8 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 				walls[c][at] = maxf(minf(WALL_M[c] * (h * 1.14 - 0.14), (back - lay[at]) * 1.15), 0.0)
 				some[c] = true
 			var may := smoothstep(FACE_M[1] * 0.9, FACE_M[1] * 1.15, fall) * smoothstep(0.0, 2.0, room)
-			if may <= 0.13 or walls[0][at] + walls[1][at] >= 0.8:      # (asked first: the search for a place is dear)
+			if may <= 0.13:                       # (asked first: the search for a place is dear. A great wall's field covers nearly all of a face and
+				# shows only near its own beds, fourteen metres apart: it keeps no broken place out, where it stands before one it hides it)
 				continue
 			var broken := may * _broken(p, seed_v)
 			if broken > 0.13:
