@@ -187,5 +187,23 @@ func _test_live_soundbank_folk_people() -> void:
 		not fv.sounding() and fv_talk_blocked and pv_voices_after == pv_voices_before and loop0_db_talk <= loop0_db_open - 17.5 and loop1_db_talk <= loop1_db_open - 17.5,
 		"fv_sounding=%s blocked=%s pv_babble=%d->%d loop0=%.1f->%.1f loop1=%.1f->%.1f" % [fv.sounding(), fv_talk_blocked, pv_voices_before, pv_voices_after, loop0_db_open, loop0_db_talk, loop1_db_open, loop1_db_talk])
 
+	# VC5: the neighbours' babble. (Above, twelve people make a crowd loop, and with a loop nobody is picked out: nothing was asked there.)
+	var babble := func(talks: bool) -> int:
+		f.talking = talks
+		ws.facts = f
+		pv.facts = f
+		ws.conductor.talking = talks
+		var was: int = (pv.said as Array).size()
+		for k in 40:
+			pv.now += 9.0
+			ws.conductor.now_s = pv.now
+			for m: Object in fv.mouths:
+				m.set(&"left", 0.0)
+			pv._someone_speaks({"laugh_in": 1, "throats": 36})
+		return (pv.said as Array).size() - was
+	var loud: int = babble.call(false)
+	var still: int = babble.call(true)
+	_ok("VC5", loud > 0 and still == 0, "while somebody talks with him no neighbour laughs or babbles; before, they do", "%d before, %d in the talk" % [loud, still])
+
 	host.free()
 	await process_frame
