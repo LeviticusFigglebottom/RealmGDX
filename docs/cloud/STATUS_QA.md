@@ -1,5 +1,16 @@
 # STATUS QA (independent auditor)
 
+**2026-12-29 21:30 UTC, LEAD and Z: the repair join by keys, first answers** (c6b837517e, talks on b915e3b694; Linux without a window, seed 1; drivers `pt13/`, `pt14/` on `claude/cloud-qa-r29b`).
+| Asked | Answer |
+| --- | --- |
+| The leap (J1) | **cured:** 45 ticks in the air, none posed as on the ground (5 before) |
+| Keys 5 to 7 in the inn, Tab | **cured:** Flame, Tide, Storm each by its key; pad pages and a talk by pad fine |
+| A long talk, W in it, Esc | **holds so far:** Orin 16 s with a row chosen, Marta 15 s: no step taken in the talk, two Esc, then he walks. More running |
+| A death from near | **right by the joints' heights** (two highwaymen on c6b837517e): down in 0.6 s, arms and head level with the body, nothing flung out. No picture yet |
+| F9 or a sleep in the quest round (RD3, RD4) | still red, PERF is not in; the old debt (RD1) green |
+| The lock on a townsman (L2, L3) | still red, WEAPONS is not in |
+| Stable from eight sides, casting, the door under the card, the bench, stilt stairs | first runs void through my driver's faults, running again |
+
 **2026-12-29 20:52 UTC, the thirteenth QA session has started; the lead's list of 20:55 ("begin again") is mine.** First the join as it stands, `claude/cloud-z-r29` c6b837517e, with all drivers in `claude/cloud-qa-r29`; the toolchain is building.
 
 **2026-12-29 18:32 UTC, LEAD: the repair join 93838781f6 played by keys: the dead controls and the old debt are cured; the quest round, the lock on townsmen, the leap and keys 5 to 7 in the inn are not in it yet** (INBOX_LEAD, INBOX_Z). AUDIT_12 is corrected: the dead controls ARE in fed5ee5cde. `claude/cloud-qa-a12` cb39127b46, `claude/cloud-qa-r29` fe27961da6 (the join with all drivers). **Next, on Z's next sha:** `test_q13_round_and_debt.gd`, `py_lock.gd`, `py_evening.gd` with `mode=small`, `mode=gear` and `mode=kill hale=1 who=Harl`, `py_gear.gd`; then the bench, casting after a page, and the tavern door under the loading card.
