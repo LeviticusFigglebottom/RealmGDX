@@ -1,10 +1,11 @@
-# Result 1229_173713_worldgen_gt8 (final, 29 December 18:08 UTC, by GT8)
+# Result 1229_173713_worldgen_gt8 (final, 29 December 18:12 UTC, by GT8)
 - branch: claude/prod-worldgen-r29@f0a1d85b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 Taken by GT8, 17:38 UTC: test_every_script_loads test_quarters test_parish test_settlement_doors test_settlement_planner. Free for others until a line here says otherwise: test_quarter_things test_hamlets_whole test_place_works test_region_plan.
 
 
-test_settlement_planner: red only in its time, 452 ms a settlement of 400 (596 on d8ce9fd4 with GT4), with two others beside. It runs once more side by side with 86ae59887d, nothing else beside. test_parish (red on d8ce9fd4 in PA2) and test_quarters (red there in seed 1 hamlet_6) are green now.
+test_settlement_planner: its one red row is the clock. 452 ms a settlement (gate 400) with two others beside; run again with one light one beside 238.9 ms and green; 86ae59887d, also with one beside, 217.8 ms. No verdict against the branch.
+test_parish (red on d8ce9fd4 in PA2) and test_quarters (red there in seed 1 hamlet_6) are green now.
 
 test_settlement_doors: the same red as on d8ce9fd4 (GT4: 30 of 39 doorways in seed 2; green on 86ae5988), so it is the branch, and f0a1d85b does not mend it:
 ```
