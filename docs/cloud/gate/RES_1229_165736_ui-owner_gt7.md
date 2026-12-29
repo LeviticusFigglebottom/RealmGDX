@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-- Run on the branch's newest commit, **0177c6f35**, which holds f6e24be31 (QUEUE.md: newest commit only). `test_keys_owner` and `test_one_counter_per_slot` are asked in 1229_165949_ui-pack2 as well: they run once, their rows stand there.
+- Run on the branch's newest commit, **0177c6f35**, which holds f6e24be31 (QUEUE.md: newest commit only). `test_keys_owner` ran on f6e24be31 itself; `test_one_counter_per_slot` is asked in 1229_165949_ui-pack2 as well and runs once, its row stands there.
 
 ## Red
 none
