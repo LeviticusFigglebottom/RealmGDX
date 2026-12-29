@@ -333,13 +333,15 @@ func _odds(_ch: Object) -> void:
 func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	# SETUP: their hosts are made ten times as strong, so that this siege ends soon, and in the common way: the town falls.
 	var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
-	for _d in 80:
+	for d in 90:
 		if not _besieged():
 			break
 		for p: Dictionary in ch.call(&"get_parties"):
 			if String(p.get("kind", "")) == "army" and int(p.owner) != owner:
 				ch.call(&"debug_set_host_troops", int(p.id), 9000)
-		ValleyOrientation.pass_minutes(v, 360)
+		ValleyOrientation.pass_minutes(v, 1440)
+		if d % 10 == 0:
+			print("  day %d of the end: %s" % [d, str(_vs().state().siege)])
 		await _frames(40)
 	await _hour_to(HOUR)
 	await _open(pt)
