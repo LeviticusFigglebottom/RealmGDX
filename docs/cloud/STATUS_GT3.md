@@ -853,3 +853,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 18:01 UTC: GT3 takes of 1229_180009_people (8b32a83b): test_valley_mounts test_n_horse_e2e test_struck_people. Results in RES_1229_180009_people_gt3.md.
 - 2026-12-29 18:03 UTC: heartbeat (running: 1229_174339_motion-r29l_gt3 test_getting_on, 1229_174354_motion-ride86d_gt3 test_ride_to_barrow; 31 waiting)
 - 2026-12-29 18:03 UTC: The HeroWay fault reached open flights only: test_stairs_walked, 136 walks on home and dungeon stairs, none lost or late, with the old fault planted neither (RES_1229_174339_motion-r29l_gt3).
+- 2026-12-29 18:04 UTC: GT3 takes of 1229_180357_people (becc4ebc): test_people_rules_r29 test_struck_people. Results in RES_1229_180357_people_gt3.md.
