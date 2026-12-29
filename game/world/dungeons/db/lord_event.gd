@@ -36,7 +36,7 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 	var hall: Dictionary = (of_live.card.def as Dictionary).get("event", {})
 	if hall.is_empty():
 		return null
-	var n := LordEvent.new()
+	var n: LordEvent = LordRoost.new() if String(hall.get("play", "")) == "roost" else LordEvent.new()
 	n.live = of_live
 	n.H = hall
 	var saved := read(of_live._save(), of_live.site_id)
@@ -47,11 +47,17 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 	if saved.has("stone"):
 		n.stone = String(saved.stone).split_floats("_")
 		n._stand_as_stone()
+	elif not of_live.boss_rec().is_empty() and of_live.resumed > 0 and not of_live.finished:
+		n._goes_on(saved)
 	elif not of_live.boss_rec().is_empty() and of_live.resumed == 0 and not of_live.finished and of_live.fight != null:
-		n.arriving = "still"
-		var rec := of_live.boss_rec()
-		rec["db_seated"] = true
+		n._waits(saved)
 	return n
+
+
+## Before anybody has come: how he is there, or is not.
+func _waits(_saved: Dictionary) -> void:
+	arriving = "still"
+	live.boss_rec()["db_seated"] = true
 
 
 # ------------------------------------------------------------------ what the save knows
@@ -76,11 +82,32 @@ func write() -> void:
 		tags.append("stone=%.1f_%.1f_%.3f" % stone)
 	if live.engaged or seen_before:
 		tags.append("seen=1")
+	tags.append_array(_own_tags())
 	var rec := live.boss_rec()
 	if live.engaged and not live.finished and not rec.is_empty() and live.fight.phase > 0:
 		tags.append("hp=%.3f" % ((rec.ai as MonsterAI).hp / maxf((rec.ai as MonsterAI).max_hp, 1.0)))
 	tags.sort()
 	sess.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = live.site_id, action = "boss_hall", arg = ";".join(PackedStringArray(tags))})
+
+
+## A load in the middle of the fight.
+func _goes_on(_saved: Dictionary) -> void:
+	pass
+
+
+## What else of this lord the save keeps ("<word>=<value>").
+func _own_tags() -> Array:
+	return []
+
+
+## Where a man who knows this lord would stand now, in cells; INF when any place is as good. (For the proof bots; a person sees it.)
+func cover(_me: Vector3) -> Vector3:
+	return Vector3.INF
+
+
+## A point of his own (DbBossLive.use): {text}.
+func used(_pid: String) -> String:
+	return ""
 
 
 # ------------------------------------------------------------------ his arrival

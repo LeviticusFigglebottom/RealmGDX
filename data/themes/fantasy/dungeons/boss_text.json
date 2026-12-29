@@ -3,7 +3,7 @@
  "schema_version": 1,
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.", "hide": "Get behind something that will stand it.",
       "turned": "It was a feint!"}, 
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
@@ -666,7 +666,23 @@
    "what": "an old dragon-hunter's account",
    "who": "a shepherd who was carried off and dropped",
    "endings": {"tribute": {"prompt": "[@interact] Offer {cost} a season as tribute", "done": "{name} considers you, and the coin. \"Bring it each season, little thief, and I will hunt elsewhere.\"", "talk": "{name} is paid off. Paid by us, in every loaf. Still: the flocks come home.", "deed": "bought peace from {name} with tribute"}},
-   "slain": "{name} falls across its hoard and the roost shakes. It is over."
+   "slain": "{name} falls across its hoard and the roost shakes. It is over.",
+   "hall": {
+    "intro": "It goes dark, and then it does not. Something has passed between you and the sky.",
+    "phases": ["", "{name} drops its head, spreads both wings, and is gone from the ground. The wind of it takes your breath.", "{name} comes down on its hoard and draws its tail round it. It will not leave it again."],
+    "tells": {"bite": "{name} draws its neck back in an S.", "tail": "{name} gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
+    "answer": {"bite": "Aside, or turn it with the shield: the neck lies long after.", "tail": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "breath": "Behind a stone. And when it has done breathing its head is low and its wound is bare."},
+    "cues": [{"sound": "great_wings_over", "visual": "shadow_crosses"}, {"sound": "great_wings_over", "visual": "takes_wing"}, {"sound": "coin_slide_and_breath", "visual": "lies_on_hoard"}],
+    "offer": "{name} looks at your hand, not at your face. \"Put it back.\"",
+    "offer_prompt": "[@interact] Lay down what is not yours, and go",
+    "offer_done": "You lay it down. {name} breathes out, and it is only warm. \"Once,\" it says, and goes up. The way behind you is free. It will be here when you come again, and it will not ask then.",
+    "thief": "\"Thief.\"",
+    "stone_glows": "The stone glows and ticks. It has one more breath in it.",
+    "stone_down": "The stone goes to pieces in the heat.",
+    "falls": "{name} comes down hard, one wing under it!",
+    "lands": "",
+    "goes_out": "The glow goes out of {name}, from the tail to the eye, one scale after another."
+   }
   },
   "hive_queen": {
    "names": [],

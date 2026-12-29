@@ -73,6 +73,16 @@ static func square(room: Dictionary, gap := 144, half := 12) -> Array:
 	return out
 
 
+## Standing stones about the middle of `room`, `n` of them on a bow `r` voxels from it, each good for two breaths.
+static func bow(room: Dictionary, n := 3, r := 128, half := 16) -> Array:
+	var mid: Vector3 = (Vector3(room.lo as Vector3i) + Vector3(room.hi as Vector3i)) * 0.5
+	var out: Array = []
+	for i in n:
+		var a := PI * 0.5 + TAU * float(i) / float(n)
+		out.append({id = "s%d" % i, kind = "stone", at = [int(mid.x + cos(a) * r), int(mid.z + sin(a) * r)], half = [half, 7 + half / 4], high = 50, states = ["whole", "glowing", DOWN], on = {breath = "+"}})
+	return out
+
+
 ## What is wrong with the pieces of `plan` in its boss's room: a piece outside it, two in one another, one in the way of a door, states nobody can reach.
 static func violations(plan: Dictionary) -> Array[String]:
 	var v: Array[String] = []
@@ -328,6 +338,14 @@ func _high(p: Dictionary) -> int:
 	return int(p.get("high", _ceil))
 
 
+## The first palette group whose name holds `word`, else the stone.
+func pal_group(word: StringName) -> Array:
+	for g: Variant in (live.built.pal as VoxelPalette).groups:
+		if String(g).contains(String(word)) and not ((live.built.pal as VoxelPalette).groups[g] as Array).is_empty():
+			return (live.built.pal as VoxelPalette).groups[g]
+	return _ids(&"drock")
+
+
 func _ids(group: StringName) -> Array:
 	var pal := live.built.pal as VoxelPalette
 	return pal.groups.get(group, pal.groups[&"drock"])
@@ -380,6 +398,10 @@ func _draw_piece(n: Node3D, p: Dictionary, st: String, b: Array) -> void:
 			k += 1
 		vol.fill_box(Vector3i(1, 0, 1), Vector3i(far.x - 1, 6, far.z - 1), int(rock[1 % rock.size()]))
 		vol.fill_box(Vector3i(0, high - 9, 0), Vector3i(far.x, high - 1, far.z), int(rock[2 % rock.size()]))
+		if st == "glowing":                                       # it has had one breath: molten along its courses
+			var hot: Array = pal_group(&"ember")
+			for gy in range(3, high - 6, 9):
+				vol.fill_box(Vector3i(pad - 1, gy, pad - 1), Vector3i(pad + w.x, gy, pad + w.y), int(hot[gy % hot.size()]))
 		if st == "cracked":
 			var cx := pad + w.x / 2
 			for yy in range(0, high):

@@ -1128,6 +1128,8 @@ func prompt(pid: String, player_slot := 0) -> String:
 			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
 		"trophy":
 			return SiteTrophy.words("trophy_prompt", SiteTrophy.state(_session(), site_id, plan, near))
+		"offer":
+			return DbBossBook.line(card, "hall/offer_prompt")
 		"end":
 			var e := DbBossFight.new(card.def).ending(String(p.ending))
 			return DbBossBook.line(card, "endings/%s/prompt" % String(p.ending), {"cost": str(absi(int(e.get("cost_cp", 0))))})
@@ -1178,6 +1180,10 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			else:
 				out.text = DbBossBook.line(card, "anchor_broken", {"anchor": DbBossBook.line(card, "anchor"), "left": str(fight.anchors_left)})
 			_say(out.text)
+		"offer":
+			points.erase(pid)
+			out.ok = event != null
+			out.text = event.used(pid) if event != null else ""
 		"end":
 			var eid := String(p.ending)
 			var f := fight if fight != null else DbBossFight.new(card.def)
@@ -1210,7 +1216,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
 func _ended(result: String, forfeit := false) -> void:
 	for id: String in points.keys():
-		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor"]:
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "offer"]:
 			points.erase(id)
 	if result == "sealed":
 		return

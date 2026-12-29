@@ -589,8 +589,14 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 					out = c
 			if out.is_finite() and mid.is_finite():
 				return _close_in(b.cell_to_world(out), by * 1.4)
+	var go := bl.event.cover(me)
+	if go.is_finite() and _reads("cover@%d" % int(b.sim_time / 6.0)):
+		if _blocking:
+			hero.command(&"block", {"on": false, "dir": &""})
+			_blocking = false
+		return _close_in(b.cell_to_world(go), by * 1.3)
 	var rec := bl.boss_rec()
-	if not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
+	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
 			or hall.count(LordPieces.DOWN) >= 3:
 		return false
 	var best_id := ""
