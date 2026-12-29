@@ -2,6 +2,8 @@
 - branch: claude/prod-motion-ride86b; run on eceebe8e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
+**test_ride_to_barrow on eceebe8e (86ae59887d and the test, nothing else): four rows red, but only RB1 says something: he never gets up.** The suite saddles her (that works), puts him 1.2 m beside her and presses the interact key; the prompt there is "Harrow's Stable", and in 15 s he is not mounted. So the key does not reach the horse on this build at this place: that the stable takes it is read from the prompt, not traced. RB2, RB3 and RB4 follow from it: his way is one point, (10, 42), for the whole 100 s. **It is no proof that the ride to the barrow fails on 86ae59887d; the ride was never begun.** To compare the ride itself, stand him where the horse's prompt wins, or mount by code and keep RB1 as its own row.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_ride_to_barrow | - | RED (exit 4) | 421 | 4.5 | 0 | 1414 | eceebe8e |
