@@ -242,8 +242,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	elif world.anchors.has("tavern_door"):
 		door = world.world_pos(Vector3(world.anchors.tavern_door))
 	var side := Vector3(-out.z, 0.0, out.x)
-	table_pos = _ground(_off(door, out, side, sec("table").get("offset", [6.0, 4.0])))
-	stage_pos = _ground(_off(door, out, side, sec("stage").get("offset", [6.0, -4.0])))
+	# A journey of the hall has its dice and its songs in the taproom, the others before the door.
+	var where := "hall_offset" if fd.own_hall() else "offset"
+	table_pos = _ground(_off(door, out, side, sec("table").get(where, [6.0, 4.0])))
+	stage_pos = _ground(_off(door, out, side, sec("stage").get(where, [6.0, -4.0])))
 	stray_pos.clear()
 	for s_v: Variant in (sec("pets").get("strays", []) as Array):
 		var sd := s_v as Dictionary
@@ -313,6 +315,8 @@ func _build_visuals() -> void:
 	_pet_bodies.clear()
 	var door: Vector3 = FlagonDoor.of(host).entry().get("door", table_pos)
 	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
+	if FlagonDoor.of(host).own_hall():
+		out = StandIns.yaw_to(Vector3.ZERO, FlagonDoor.of(host).entry()["out_dir"])      # square to the walls, the singer's front to the room
 	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
 	_yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
 	for sid: Variant in stray_pos.keys():

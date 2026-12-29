@@ -3,6 +3,7 @@ extends SceneTree
 ##   FH1  a journey begun with the switch on is marked, and keeps the mark through a save; one begun with it off is not
 ##   FH2  he walks through the open door and stands in the hall, in the same valley: no other scene, no card, no "Enter"
 ##   FH3  a bed is asked for at the bar, not at the door; on the first visit by day the bed is not offered before Marta's word
+##   FH6  dice and songs are in the hall, with room to stand at them; in a journey from before they stand before the door
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
@@ -21,6 +22,23 @@ func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	if not good:
 		fails += 1
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, detail])
+
+
+## Of eight places round `at` (1.2 m, inside the 1.6 m of the key), how many hold a man on his feet.
+func _room_at(v: LivingValley, at: Vector3) -> int:
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.7
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 1
+	var n := 0
+	for k in 8:
+		var way := Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0)) * 1.2
+		q.transform = Transform3D(Basis.IDENTITY, at + way + Vector3(0.0, 0.95, 0.0))
+		if bool(v.world.landscape.call(&"in_tavern", at + way)) and v.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			n += 1
+	return n
 
 
 func _run() -> void:
@@ -84,7 +102,13 @@ func _run() -> void:
 		print("OPEN FH3 not a first visit here", line.status(0) if line != null else "no line")
 	FlagonDoor.one_verb = false
 	ok("FH3", String(v.legacy_use(bar).get("act", "")) == "rest" and String(v.legacy_use(d + od * 1.0).get("act", "")) != "rest", "afterwards the bed is there, and not on the door's step", [v.legacy_use(bar), v.legacy_use(d + od)])
+	var fam := ValleyFamily.of(v)
+	for g: Array in [["dice", fam.table_pos], ["songs", fam.stage_pos]]:
+		ok("FH6", bool(v.world.landscape.call(&"in_tavern", g[1])), "in the hall: " + String(g[0]), (g[1] as Vector3) - (e["room_center"] as Vector3))
+		ok("FH6", _room_at(v, g[1]) >= 2, "a man can stand at them within reach, clear of walls and benches: " + String(g[0]), _room_at(v, g[1]))
 	v.session.journey.erase(FlagonDoor.HALL_KEY)
+	fam.build(v.world, false)
+	ok("FH6", not bool(v.world.landscape.call(&"in_tavern", fam.table_pos)) and not bool(v.world.landscape.call(&"in_tavern", fam.stage_pos)), "a journey from before has both before the door", "")
 	ok("FH4", door.on_step(d) and door.rest_point(Vector3.ZERO).distance_to(d) < 0.1, "PLANTED: a journey from before has its door as it was", door.on_step(d))
 	await LJ.finish(self, j)
 	print("RESULT %d failed" % fails)
