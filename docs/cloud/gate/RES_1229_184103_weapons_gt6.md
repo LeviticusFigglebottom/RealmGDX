@@ -1,6 +1,6 @@
-# Result 1229_184103_weapons_gt6 (part, 1 to come, by GT6)
+# Result 1229_184103_weapons_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-weapons-r29 @ 0e608064; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **0 pass, 4 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_bow_in_play, test_orientation_live, test_overhaul_p6b_live_combat, test_sk_finesse, 18:41 UTC. **What is not named here is free.**
 
@@ -8,6 +8,7 @@ taken by GT6: suites test_bow_in_play, test_orientation_live, test_overhaul_p6b_
 |---|---|---|---|---|---|
 | test_bow_in_play [--fixed-fps 60] | 0e608064 | **FAIL** rc=1 | 211 | 4.6 | 0 |
 | test_orientation_live | 0e608064 | **FAIL** rc=1 | 251 | 5.7 | 0 |
+| test_overhaul_p6b_live_combat | 0e608064 | **FAIL** rc=1 | 165 | 6.7 | 0 |
 | test_sk_finesse | 0e608064 | **FAIL** rc=1 | 391 | 4.9 | 0 |
 
 **test_bow_in_play [--fixed-fps 60]** @ 0e608064 (rc=1, 211 s)
@@ -20,6 +21,11 @@ BOW IN PLAY: 13 checks, 2 failed
 **test_orientation_live** @ 0e608064 (rc=1, 251 s)
 ```
   [FAIL] [OQ11] saddled, Bramble to the archway of the Hollowbone Barrow: the line ends; every step closed in the journal and pinned; 75 cp and three gifts -- [true, true, false, 97.6586837768555, "active", 50, ["orient.flagon_token", "orient.yard_whetstone"]]
+```
+
+**test_overhaul_p6b_live_combat** @ 0e608064 (rc=1, 165 s)
+```
+  [FAIL] [P6B-03] Live 4-slot weapon switching updates RigActor stances & single-pass ViewModel with 0 SubViewports -- archs=["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"] stances=["shield_guard", "heavy_2h", "bow_draw", "staff_channel"] subviewports=1
 ```
 
 **test_sk_finesse** @ 0e608064 (rc=1, 391 s)
