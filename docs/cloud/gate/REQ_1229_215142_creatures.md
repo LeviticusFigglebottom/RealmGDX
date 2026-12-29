@@ -1,0 +1,5 @@
+# Request 1229_215142_creatures
+- lane: creatures
+- branch: claude/prod-creatures-b11
+- commit: 509ab9551113f657df06fe8f9860de2d58fd7c62
+- suites: test_every_script_loads test_creatures test_creature_voices test_lord_bodies test_wild_monsters test_fauna_life test_biome_fauna test_dungeon_watch test_light_here test_light_temper test_dungeon_roost test_roost_beast test_site_kept test_torch_at_brazier test_beast_hunt test_beast_warns test_lord_roofs
