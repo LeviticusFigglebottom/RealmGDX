@@ -11,9 +11,18 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **2026-12-29 19:35 UTC: new session started** (the eleventh). Base `claude/cloud-z-r29` 8f255dad01, branch `claude/cloud-n-r29`. In order: AUDIT_12 row 3 (a new face), row 4 (the neighbours), Z's three questions, the saddle rows of `test_n_water_rules`.
 
 ## Now, eleventh session (29 December, 21:55 UTC; kept true)
-**22:55 UTC: AUDIT_13 rows 2 and 4 taken** (the bounty post's escort, the workshop's words in the hall); before the days by quarter.
+**READY, to Z and QA, in place of the one below: `claude/cloud-n-hall` = `fcfb9e9a77058c5f6e79fd873baf4bc6f9cc6e34`** (23:35 UTC), on the repair join as of d312fbf031. **Take this one alone: 7ebea20158 is inside it,** with its two conflicts against U's siege words settled (`settlement_voice.gd`, `voices.json`: on the day a trouble is new everybody speaks of it; else U's siege comes first). No `chronicle/` change, no new class name.
 
-**READY, to Z and QA: `claude/cloud-n-r29` = `7ebea20158081faade994fd3ca228810786831da`**, on the repair join as of 8470b9c420, merged without a conflict. No `chronicle/` change, no new class name.
+- **AUDIT_13 row 2, the salt-road escort.** The post in the hall kept three jobs of its own that stood in nobody's book. They are gone. It has now up to three bills of the town's own notice board, with the days, the place and the pay; the first is taken there and is the journey's own job. **By keys** (`test_n_hall_keys`): in at the Flagon's door, E at the post, a bill taken, out, it is in the journal, F5 and F9, it is there still. Planted (`own_bill`): all three rows red. **No row on any board without a job:** `test_n_hall_board` takes every notice of four worlds (Old Empire, seeds 1 and 2, years 2 and 8), at home and in the towns of the roster: 52 of 52 stand in the journal.
+- **Row 4, the workshop's words:** some forty lines of the hall's five pages said anew ("Marta counts 10 coppers into your hand, for the road, and puts another log on."); a rule reads all of its lines for slots, numbered notes, "provision", coins in one letter.
+- **Green on it or on its parent before Z's two test commits:** `test_n_hall_board` 7, `test_n_hall_keys` 3, wave8 36, wave10 38, every place's page 393, a house on fire by keys, settlement voice, every script loads, the theme's digest, mod_lint 195, l10n, data, worker, theme and save lints.
+- **For the INTERFACE (row 3, the keys on these pages):** I changed `_refresh_modal` in `inn_hearth_activities.gd` (the second row's words, its hint, and shut when no bill hangs). Please keep that when you give the rows their numbers.
+- **Not seen:** a card, a GPU, Windows. Boards of other presets than the Old Empire were not read.
+- **Seen beside it, not touched:** some sixty lines of other pages still speak of slots, numbers and ticks (screens of companions, council, crime, craft; the lobby). Most are refusals of the simulation; whose they are the lead may say.
+
+**Next:** the courting in a village (`claude/cloud-n-court`, for batch 11), then the days by quarter, looking first for what the base has already.
+
+**Earlier, now inside the one above: `claude/cloud-n-r29` = `7ebea20158081faade994fd3ca228810786831da`**, on the repair join as of 8470b9c420, merged without a conflict. No `chronicle/` change, no new class name.
 
 **Proved on this sha, by keys from New Journey** (`test_n_known_e2e`): greeting, seed 1, 4 of 4 with F5 and F9; the pond, 2 of 2, four of five neighbours; a house on fire, seeds 1 and 2: all five asked who had no trouble of their own spoke of it, no two alike. **Rules:** `test_n_evening` 17, `test_n_water_rules` 54, `test_settlement_voice`, every script loads.
 **Planted faults, red:** `deaf` (the fire) on this sha; `stranger` (the greeting, 3 rows) and `one_told` (the pond) on d7d7e8eda0, before the merge and the fire's last words.
