@@ -7,6 +7,9 @@ extends SceneTree
 ##   SP4  a child is never a target and never on the lock's list
 ##   SP5  a foe at him: five blows with a townsman before him harm nobody of the town
 ##   SP6  at no health they go down, alive; they get up, and the figure goes on with its day
+##   SP7  those who saw it: a bold friend helps (two at most), one runs for the watch when no guard was in earshot and the guard has
+##        the warrant only when he is reached, a child gets away; every step on the way is one legs can do, and all go back after it
+##   SP8  the guard comes on foot and fights while blows fall; hands down and standing, he stops
 ##   godot --headless --path game --script res://tests/playtest3/test_struck_people.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -104,6 +107,8 @@ func _run() -> void:
 	_children()
 	await _with_a_foe()
 	await _down_and_up()
+	await _those_who_saw()
+	await _the_watch()
 	await LJ.finish(self, j)
 	print("RESULT %d failed" % fails)
 	quit(1 if fails > 0 else 0)
@@ -248,3 +253,98 @@ func _down_and_up() -> void:
 	r["f"]["way_i"] = 999
 	await _physics(4)
 	ok("SP6", tf.row_of(a.key).is_empty() and a.phase == ValleyResidents.PH_INDOORS and not res.external_hold.has(a.eid) and not is_instance_valid(actor), "behind the door the figure goes on with its day", [a.phase])
+
+
+func _place(a: ValleyResidents.Agent, at: Vector3) -> void:
+	a.pos = res.places.ground(Vector2(at.x, at.z))
+	a.phase = ValleyResidents.PH_AT
+	res.external_hold.erase(a.eid)
+
+
+func _those_who_saw() -> void:
+	_clear()
+	tf.runs.clear()
+	var store: Object = v.session.deeds.store
+	var grown := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.age != "child" and not tf._is_guard(a) and tf._pid(a) != 0 and not a.hidden_as_duelist and not res.external_hold.has(a.eid))
+	var kids := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.age == "child")
+	var guards := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return tf._is_guard(a) and not res.external_hold.has(a.eid))
+	if grown.size() < 5 or guards.is_empty():
+		ok("SP7", false, "people enough for it", [grown.size(), guards.size()])
+		return
+	var hero := v.player_actor.global_position
+	var victim: ValleyResidents.Agent = grown[0]
+	_place(victim, hero + Vector3(1.2, 0.0, 0.0))
+	var ids: Array = []
+	for i in range(1, 5):
+		var a: ValleyResidents.Agent = grown[i]
+		_place(a, hero + Vector3(3.0 + i, 0.0, 2.0 * i))
+		var id := tf._pid(a)
+		ids.append(id)
+		var friend := i <= 3             # three bold friends (one more than may help), and one who is none
+		store.persons[id].traits[0] = 60 if friend else -60
+		store.nudge_rel(id, tf._pid(victim), 500 if friend else -500, 10)
+	var g: ValleyResidents.Agent = guards[0]
+	for o: ValleyResidents.Agent in guards:
+		if o != g:
+			o.phase = ValleyResidents.PH_INDOORS
+	_place(g, hero + Vector3(30.0, 0.0, 0.0))
+	if not kids.is_empty():
+		_place(kids[0], hero + Vector3(-4.0, 0.0, 0.0))
+	tf._alarm({"event": 7, "witnesses": ids}, victim)
+	var helps := tf.rows.values().filter(func(x: Dictionary) -> bool: return bool(x.get("helps", false)) and bool(x["f"]["aggro"]))
+	ok("SP7", helps.size() == 2, "of three bold friends two help", helps.size())
+	var runners := tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "watch")
+	ok("SP7", runners.size() == 1, "one runs for the watch", runners.size())
+	ok("SP7", kids.is_empty() or tf.runs.has(kids[0].eid), "the child gets away", kids.size())
+	if runners.is_empty():
+		_clear()
+		return
+	var law := ValleyLaw.of(v.session)
+	var run: Dictionary = runners[0]
+	var man: ValleyResidents.Agent = run["a"]
+	var too_far := 0.0
+	var told_from := INF
+	for _i in 1500:
+		var was := man.pos
+		var hue: int = (law._hue.get(0, []) as Array).size()
+		await physics_frame
+		await process_frame
+		too_far = maxf(too_far, Vector2(was.x - man.pos.x, was.z - man.pos.z).length())
+		if String(run["what"]) != "watch" or hue > 0:
+			told_from = man.pos.distance_to(g.pos)
+			break
+	ok("SP7", told_from < 3.5, "the guard hears it when he is reached, not before", told_from)
+	ok("SP7", too_far < 0.6, "and nobody jumps on the way", too_far)
+	_clear()
+	tf._blow_at = -1000.0
+	for x: Dictionary in tf.runs.values():
+		x["left"] = 0.0
+		x["way"] = PackedVector2Array()
+		if String(x["what"]) == "watch":
+			x["what"] = "away"
+	await _physics(3)
+	var held := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return is_same(res.external_hold.get(a.eid), TownFighters.HOLD))
+	ok("SP7", tf.runs.is_empty() and held.is_empty(), "afterwards all have their day again", [tf.runs.size(), held.size()])
+
+
+func _the_watch() -> void:
+	var guards := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return tf._is_guard(a) and not a.hidden_as_duelist)
+	if guards.is_empty():
+		ok("SP8", false, "a guard")
+		return
+	var g: ValleyResidents.Agent = guards[0]
+	_place(g, v.player_actor.global_position + Vector3(4.0, 0.0, 0.0))
+	var pid := tf._pid(g)
+	PeopleSim._apply_goal(v.session.deeds.store, {"issuer": pid, "target": v.session.deeds.person_of(0), "event": v.session.deeds.store.events.keys().back()})
+	ok("SP8", tf._warrant_key() == g.key, "he has the warrant", tf._warrant_key())
+	tf._blow_at = tf._t
+	tf._still_s = 0.0
+	tf._the_watch_comes(v.player_actor)
+	var r := tf.row_of(g.key)
+	ok("SP8", not r.is_empty() and bool(r["f"]["aggro"]), "come up while blows fall, he fights", not r.is_empty())
+	if r.is_empty():
+		return
+	tf._still_s = TownFighters.STILL_S + 1.0
+	tf._go_on(r, res, v.player_actor)
+	ok("SP8", not bool(r["f"]["aggro"]), "hands down and standing, he stops", r["f"]["state"])
+	_clear()

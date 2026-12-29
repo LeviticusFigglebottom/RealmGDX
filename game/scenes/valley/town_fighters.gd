@@ -11,6 +11,9 @@ extends RefCounted
 ##   shove they start back from, turn to him and say so; it does no harm. While a foe is at him, nobody of the town is in the
 ##   way of his blade unless he has locked on them. No child is ever a target.
 ##   struck: the bold, the hot-headed and the watch strike back; the others run home. Who goes down comes to again.
+##   those who saw it: kin and friends who are bold help (two at most), one runs for the watch when no guard was in earshot, the
+##   rest get out of the way and look back. A guard who comes (ValleyWatchPursuit, on foot) while blows still fall fights; whoever
+##   lowers his hands and stands still is spoken to instead (the arrest card).
 ##
 ## Local slot; no save of its own: a wound lasts the day (`_hurt`), nobody is killed here yet.
 
@@ -29,6 +32,15 @@ const FIGHT_S := 25.0                 # as long after the last blow the angry st
 const FLEE_MPS := 4.3
 const WALK_MPS := 1.44
 const UNSEEN_M := 45.0
+const HELPERS := 2
+const FRIEND_PM := 200                # so well they must think of the one struck to step in for them
+const HOT_S := 6.0                    # so long after his last blow a guard who comes up comes to fight
+const STILL_S := 4.0                  # hands down and standing this long: the watch stops
+const GUARD_IN_M := 6.0
+const SEEN_NEAR_M := 13.0             # whoever saw it from nearer than this gets out of the way
+const AWAY_M := 15.0
+const RUN_MPS := 3.9
+const LOOK_BACK_S := 9.0
 const HP := {"adult": 46.0, "youth": 38.0, "elder": 30.0}
 const GUARD_HP := 78.0
 
@@ -39,7 +51,10 @@ var _lv: WeakRef = null
 var rows: Dictionary = {}             # eid -> {a: Agent, f: fighter record, warned_at, last_at, told, guard}
 var _warned: Dictionary = {}          # eid -> when he last lifted a hand to them (outlives the body)
 var _hurt: Dictionary = {}            # key -> {day, frac}
+var runs: Dictionary = {}             # eid -> {a, way, i, what: "watch" | "away", left, ev, teller}: the cheap figures on the run
 var _swing := -1
+var _blow_at := -1000.0               # his last blow that was meant and landed
+var _still_s := 0.0
 var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
@@ -83,8 +98,12 @@ func tick(dt: float) -> void:
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
 		_swing = hero.fsm.swing_id
 		raised(hero, hero.fsm.heavy)
+	_still_s = _still_s + dt if Vector2(hero.velocity.x, hero.velocity.z).length() < 0.6 and hero.fsm != null and hero.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] else 0.0
+	_the_watch_comes(hero)
 	for e: int in rows.keys():
 		_go_on(rows[e], res, hero)
+	for e: int in runs.keys():
+		_run_on(runs[e], res, hero, dt)
 
 
 ## A bow is drawn and a staff casts: their shots are no blow of this kind.
@@ -106,7 +125,8 @@ func raised(hero: RigActor, heavy: bool) -> void:
 	var r: Dictionary = rows.get(a.eid, {})
 	if r.is_empty():
 		r = _step_in(a)
-		if r.is_empty():
+		if r.is_empty():                 # every body is taken: this one runs
+			_get_away(a, hero.global_position)
 			return
 	var f: Dictionary = r["f"]
 	if String(f["state"]) == "floored":
@@ -137,7 +157,7 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	for a: ValleyResidents.Agent in res.agents:
 		if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 			continue
-		if not rows.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)):
+		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)):
 			continue
 		var to := a.pos - at
 		if absf(to.y) > 1.8:
@@ -190,6 +210,7 @@ func _step_in(a: ValleyResidents.Agent) -> Dictionary:
 	f["yaw"] = a.yaw
 	var actor := f["actor"] as EncounterActor
 	actor.place(a.pos, a.yaw)
+	runs.erase(a.eid)
 	res.external_hold[a.eid] = HOLD
 	a.hidden_as_duelist = true
 	if a.rig != null and is_instance_valid(a.rig):
@@ -260,12 +281,23 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 		return
 	if state == "startled":
 		return
+	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
-		if hero.is_down() or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S:
+		if hero.is_down() or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
 			f["aggro"] = false
 			f["state"] = "idle"
 			f["state_t"] = 0.0
 		return
+	if wants_him and far <= GIVE_UP_M:           # the warrant is his: he comes up to him and has his word (the arrest card)
+		if far > 2.3:
+			if String(r["going"]) != "him" or int(f.get("way_i", 0)) >= (f.get("way", PackedVector2Array()) as PackedVector2Array).size():
+				_send(r, "him", Vector2(hero.global_position.x, hero.global_position.z), ValleyWatchPursuit.STRIDE_MPS)
+		else:
+			f["way"] = PackedVector2Array()
+			f["yaw"] = PathWalk.turn(float(f["yaw"]), atan2(hero.global_position.x - a.pos.x, hero.global_position.z - a.pos.z), 1.0 / 60.0)
+		return
+	if String(r["going"]) == "him":
+		r["going"] = ""
 	if String(r["going"]) == "":
 		if _t - float(r["last_at"]) < CALM_S:
 			f["home_pos"] = f["pos"]
@@ -321,11 +353,12 @@ func on_hit(hit: Dictionary) -> void:
 	var a: ValleyResidents.Agent = r["a"]
 	var f: Dictionary = r["f"]
 	r["last_at"] = _t
+	_blow_at = _t
 	if not bool(r["told"]):
 		r["told"] = true
 		var dp := valley()._deeds_presenter()
 		if dp != null:
-			dp.struck_townsman(a.key)
+			_alarm(dp.struck_townsman(a.key), a)
 	if String(f["state"]) == "floored" or bool(f["aggro"]):
 		return
 	if String(r["going"]) == "home":
@@ -341,6 +374,177 @@ func on_hit(hit: Dictionary) -> void:
 	else:
 		_run_home(r, FLEE_MPS)
 		_say(a, "flees", 2)
+
+
+# ------------------------------------------------------------------ those who see it
+
+func _warrant_key() -> String:
+	var lv := valley()
+	var dl: ValleyDeeds = lv.session.deeds if lv != null and lv.session != null else null
+	return String(dl.arrest_goal(lv.local_slot).get("guard_key", "")) if dl != null else ""
+
+
+## `victim` has been struck and it is known who saw it (`rec`, the deed as it was written down).
+func _alarm(rec: Dictionary, victim: ValleyResidents.Agent) -> void:
+	var res := _res()
+	var s := _store()
+	if rec.is_empty() or s == null:
+		return
+	var hero := valley().player_actor.global_position
+	var vid := _pid(victim)
+	var helpers := 0
+	for e: int in rows:
+		helpers += 1 if bool(rows[e].get("helps", false)) else 0
+	var sent := String(rec.get("hue_and_cry", "")) != "" or runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "watch")
+	var saw: Array = rec.get("witnesses", [])
+	var near: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool:
+		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) and not runs.has(x.eid) \
+			and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not _is_guard(x))
+	near.sort_custom(func(x: ValleyResidents.Agent, y: ValleyResidents.Agent) -> bool: return x.pos.distance_squared_to(hero) < y.pos.distance_squared_to(hero))
+	for x: ValleyResidents.Agent in near:
+		var id := _pid(x)
+		var d := x.pos.distance_to(hero)
+		if x.age == "child" or id == 0:
+			if d <= SEEN_NEAR_M:
+				_get_away(x, hero)
+			continue
+		if not (id in saw):
+			continue
+		var tr: Array = s.get(&"persons")[id].traits
+		var close := int(s.call(&"opinion", id, vid)) >= FRIEND_PM or (int(s.call(&"bonds", id, vid)) & (E.B_KIN | E.B_SPOUSE)) != 0
+		if helpers < HELPERS and close and E.pole(tr, &"bold") >= 30 and d <= SEEN_NEAR_M * 1.5:
+			var r := _step_in(x)
+			if not r.is_empty():
+				helpers += 1
+				r["helps"] = true
+				r["told"] = true
+				_turn_on_him(r)
+				_say(x, "helps", 2)
+				continue
+		if not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
+			sent = true
+		elif d <= SEEN_NEAR_M:
+			_get_away(x, hero)
+
+
+func _turn_on_him(r: Dictionary) -> void:
+	var f: Dictionary = r["f"]
+	r["last_at"] = _t
+	f["aggro"] = true
+	f["meant"] = true
+	f["home_pos"] = f["pos"]
+	f["state"] = "chase"
+	f["state_t"] = 0.0
+
+
+## A guard with his warrant has come up on foot while blows still fall: he fights.
+func _the_watch_comes(hero: RigActor) -> void:
+	if _t - _blow_at > HOT_S or hero.is_down():
+		return
+	var key := _warrant_key()
+	var a := _res().agent(key) if key != "" else null
+	if a == null or rows.has(a.eid) or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.pos.distance_to(hero.global_position) > GUARD_IN_M:
+		return
+	var r := _step_in(a)
+	if not r.is_empty():
+		r["told"] = true
+		_turn_on_him(r)
+		_say(a, "watch", 2)
+
+
+func _run(a: ValleyResidents.Agent, to: Vector2, what: String) -> Dictionary:
+	var res := _res()
+	res.external_hold[a.eid] = HOLD
+	res.places.release_seat(a.key)
+	a.seated = false
+	a.pose_kind = &""
+	a.phase = ValleyResidents.PH_WALK
+	var here := Vector2(a.pos.x, a.pos.z)
+	var x := {"a": a, "way": res.nav.find_path(here, to) if res.nav != null else PackedVector2Array([to]), "i": 0, "what": what, "left": LOOK_BACK_S, "v": 0.0}
+	runs[a.eid] = x
+	return x
+
+
+## The nearest guard out of doors hears it from `a`, when `a` has got to him.
+func _run_for_the_watch(a: ValleyResidents.Agent, ev: int, teller: int) -> bool:
+	var best: ValleyResidents.Agent = null
+	for g: ValleyResidents.Agent in _res().agents:
+		if g.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and _is_guard(g) and not rows.has(g.eid) \
+				and (best == null or g.pos.distance_squared_to(a.pos) < best.pos.distance_squared_to(a.pos)):
+			best = g
+	if best == null or ev == 0:
+		return false
+	var x := _run(a, Vector2(best.pos.x, best.pos.z), "watch")
+	x["guard"] = best
+	x["ev"] = ev
+	x["teller"] = teller
+	return true
+
+
+## Out of his reach: straight away from him if the way is free, else the freest of the other ways.
+func _get_away(a: ValleyResidents.Agent, from: Vector3) -> void:
+	var here := Vector2(a.pos.x, a.pos.z)
+	var off := here - Vector2(from.x, from.z)
+	off = off.normalized() if off.length() > 0.05 else Vector2(sin(a.yaw), cos(a.yaw))
+	var best := here + off * AWAY_M
+	var best_d := -1.0
+	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var to := here + off.rotated(turn) * AWAY_M
+		if _res().nav != null and _res().nav.box_index_at(to, 0.4) >= 0:
+			continue
+		var d := to.distance_to(Vector2(from.x, from.z)) - absf(turn)
+		if d > best_d:
+			best = to
+			best_d = d
+	_run(a, best, "away")
+
+
+func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> void:
+	var a: ValleyResidents.Agent = x["a"]
+	if res.agent(a.key) != a:
+		runs.erase(a.eid)
+		return
+	res.external_hold[a.eid] = HOLD
+	var here := Vector2(a.pos.x, a.pos.z)
+	if String(x["what"]) == "watch":
+		var g: ValleyResidents.Agent = x["guard"]
+		var to := Vector2(g.pos.x, g.pos.z)
+		if here.distance_to(to) <= 2.2:
+			var law := ValleyLaw.of(valley().session)
+			if law != null:
+				law.fetch(valley().local_slot, g.key, int(x["ev"]), int(x["teller"]))
+			x["what"] = "away"
+			x["way"] = PackedVector2Array()
+		elif int(x["i"]) >= (x["way"] as PackedVector2Array).size():       # he has walked on: after him
+			x["way"] = res.nav.find_path(here, to) if res.nav != null else PackedVector2Array([to])
+			x["i"] = 0
+	var way: PackedVector2Array = x["way"]
+	if int(x["i"]) >= way.size():
+		x["v"] = 0.0
+		a.speed_now = 0.0
+		x["left"] = float(x["left"]) - dt
+		var at := hero.global_position
+		a.yaw = PathWalk.turn(a.yaw, atan2(at.x - a.pos.x, at.z - a.pos.z), dt)
+		if float(x["left"]) <= 0.0 and _t - _blow_at > LOOK_BACK_S:
+			runs.erase(a.eid)
+			res.back_to_day(a)
+		return
+	x["v"] = move_toward(float(x["v"]), RUN_MPS * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	var step := float(x["v"]) * dt
+	while step > 0.0 and int(x["i"]) < way.size():
+		var wp := way[int(x["i"])]
+		var d := here.distance_to(wp)
+		if d <= step:
+			here = wp
+			step -= d
+			x["i"] = int(x["i"]) + 1
+		else:
+			var dir := (wp - here) / d
+			here += dir * step
+			step = 0.0
+			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
+	a.pos = res.places.ground(here)
+	a.speed_now = float(x["v"])
 
 
 func _say(a: ValleyResidents.Agent, what: String, n: int) -> void:

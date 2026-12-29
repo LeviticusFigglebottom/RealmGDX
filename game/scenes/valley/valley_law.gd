@@ -613,6 +613,13 @@ func raise_hue(slot: int) -> int:
 	return q.size()
 
 
+## Somebody who saw `ev` has run to `guard` and tells him (TownFighters): the cry reaches him now, on his ear and nobody else's.
+func fetch(slot: int, guard: String, ev: int, teller: int) -> void:
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": guard, "ev": ev, "teller": teller})
+
+
 func _nearest_guard(observers: Array, at: Vector3, agent: int, within := HUE_M) -> String:
 	var s: Object = store()
 	var best := ""
