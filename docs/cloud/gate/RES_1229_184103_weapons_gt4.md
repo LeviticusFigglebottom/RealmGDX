@@ -1,6 +1,6 @@
-# Result 1229_184103_weapons_gt4 (part, 19:14 UTC, 1 to come)
+# Result 1229_184103_weapons_gt4 (final)
 - branch: claude/prod-weapons-r29; run on 0e608064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 3 not green; SCRIPT ERROR 0
+- 1 pass, 4 not green; SCRIPT ERROR 0
 
 **The straw men can be struck again:** test_orientation_live has no SCRIPT ERROR on 0e608064, and OQ08 to OQ10 are green (seven rows red on e642390a, one here).
 **OQ11 (Bramble to the barrow's archway) is the test's, proved:** with motion's file of this test (31ea09ab), which waits until he is in the saddle, this code is green, 19 of 19 (row below). Take that file and the suite is green here.
@@ -15,6 +15,7 @@
 | test_orientation_live, motion's file (31ea09ab) on this code | - | PASS | 406 | 5.5 | 0 | - | 0e608064 |
 | test_overhaul_p6b_live_combat | --fixed-fps 60 | RED (exit 1) | 243 | 6.5 | 0 | - | 0e608064 |
 | test_bow_in_play | --fixed-fps 60 | RED (exit 1) | 257 | 4.2 | 0 | - | 0e608064 |
+| test_sk_finesse | - | RED (exit 1) | 499 | 4.7 | 0 | - | 0e608064 |
 
 test_orientation_live, the failing lines:
 ```
@@ -33,4 +34,8 @@ test_bow_in_play, the failing lines:
   FAIL BP6: tapping for ten seconds he throws the 2 he has, 9.27 s between two at the least, breath down to 0
 ```
 
-To come: test_sk_finesse
+test_sk_finesse, the failing lines:
+```
+FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
+SK FINESSE: 11/12 passed
+```
