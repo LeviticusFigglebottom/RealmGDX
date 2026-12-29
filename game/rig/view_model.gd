@@ -538,6 +538,10 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 
 
 func _rekit() -> void:
+	if _bare:
+		_bare = false
+		if weapon != null:
+			weapon.visible = true
 	fp_kit = kit_for(weapon, family, shield != null)
 	if shield != null:
 		shield.visible = not _shield_slung()
@@ -775,12 +779,39 @@ func update(main_cam: Camera3D, dt: float) -> void:
 	_lower_hands(dt)
 
 
+## A leap in his own eyes: what he holds is a weight on springy arms. It dips as he pushes off, comes up as he falls, is driven down
+## by the landing and settles with one small swing past its place (the owner, 23 December: like Skyrim). Metres; under motion reduction none.
+const HEAVE_M := 0.115
+const HEAVE_K := 150.0
+const HEAVE_C := 13.0
+static var heaves := true          # a planted fault (test_view_heave): it is nailed to the lens
+var _heave := 0.0
+var _heave_v := 0.0
+
+
+func _step_heave(anim: RigAnimator, dt: float) -> void:
+	if dt <= 0.0 or not heaves:
+		_heave = 0.0
+		_heave_v = 0.0
+		return
+	var n := ceili(dt * 120.0)
+	var h := minf(dt, 0.1) / n
+	for i in n:
+		_heave_v += ((HEAVE_M * anim.air_lag - _heave) * HEAVE_K - _heave_v * HEAVE_C) * h
+		_heave += _heave_v * h
+
+
 ## His weapons are put away (RigActor._put_away): in his own view the hands go down out of the picture with them, and come up
 ## with them again; for a blow or a guard they are there on the same frame. A rider's are on the reins.
 const LOWER_S := 0.45
 const RAISE_S := 0.22
 const LOWER_M := 0.75
 var _lowered := 0.0
+var _catch := 0.0                  # 0..1: his bare hands come into the picture (a fall, a landing)
+
+
+var _bare := false                 # his empty hands are shown though he has a weapon on him
+var down_now := 1.0                # 0: his hands are where they are in a fight, 1: out of the picture
 
 
 func _lower_hands(dt: float) -> void:
@@ -790,8 +821,37 @@ func _lower_hands(dt: float) -> void:
 		_lowered = 0.0
 	else:
 		_lowered = move_toward(_lowered, 1.0 if away else 0.0, dt / (LOWER_S if away else RAISE_S))
-	if _lowered > 0.0 and is_inside_tree():
-		global_position -= global_basis.y.normalized() * LOWER_M * _lowered * _lowered
+	var down := _lowered * _lowered
+	if body != null and body.anim != null and (body.weapon == null or away and _lowered >= 1.0 or _bare):
+		# Bare hands come up for his balance as he falls, and catch him at the landing.
+		var a: RigAnimator = body.anim
+		var lands := a.land_k * smoothstep(0.0, 0.25, a.land_t / a.style.t(&"land_time", 0.3)) if a.on_floor and a.land_t > 0.0 else 0.0
+		_catch = move_toward(_catch, maxf(minf(1.0, 1.7 * lands), 0.85 * clampf(a.air_lag, 0.0, 1.0) * a.air_w) if heaves else 0.0, dt / (0.10 if lands > _catch else 0.28))
+		if body.weapon != null:
+			_bare_hands(away and _catch > 0.0)
+		if body.weapon == null or _bare:
+			down *= 1.0 - smoothstep(0.0, 1.0, _catch)
+	down_now = down
+	if down > 0.0 and is_inside_tree():
+		global_position -= global_basis.y.normalized() * LOWER_M * down
+
+
+## What he carries hangs at his side or on his back: it is his empty hands that come up. (Taken off and on again out of the picture.)
+func _bare_hands(on: bool) -> void:
+	if on == _bare:
+		return
+	if on:
+		_bare = true
+		fp_kit = &"fists"
+		if weapon != null:
+			weapon.visible = false
+		if shield != null:
+			shield.visible = false
+		if arm_l != null:
+			arm_l.visible = true
+		_cur_l = {}
+	else:
+		_rekit()
 
 
 ## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an
@@ -851,6 +911,8 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	if player != null and player.get("anim") != null and not exact and state in [&"ready", &"relaxed"] and fp_kit != &"bow":
 		tipped = smoothstep(0.5, 1.0, float(player.anim.run_w)) * float(player.anim.gait_w)
 		target = _between(target, _kit_pose(&"sprint"), tipped)
+	if fp_kit == &"fists" and state == &"relaxed" and _catch > 0.0:
+		target = _between(target, _kit_pose(&"ready"), smoothstep(0.0, 1.0, _catch))      # (at rest they are under the picture)
 	var k := 1.0 if (exact or dt <= 0.0) else (1.0 - exp(-16.0 * dt))
 	_out_t = 1.0 if exact or dt <= 0.0 or state_override != &"" else minf(_out_t + dt / ViewStances.DRAW_T, 1.0)
 	if _out_t < 1.0 and fp_kit != &"bow":
@@ -894,6 +956,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		_cur.blade = (_cur.blade as Vector3).normalized().slerp((led * (ln.blade as Vector3)).normalized(), lw)
 	# Standing: breath. Walking: a figure of eight in time with the steps. Sprinting: lowered, tipped and pumping.
 	var bob_off := Vector3.ZERO
+	var bob_rot := Vector3.ZERO
 	if player != null and player.get("anim") != null:
 		var anim: RigAnimator = player.anim
 		var bob := anim.gait_w * (0.75 + 0.25 * anim.run_w) * sway_strength      # the head-bob setting, 0 under motion reduction
@@ -901,13 +964,15 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		bob_off += Vector3(sin(anim.t * 0.8) * 0.004, sin(anim.t * 1.6) * 0.007, 0.0) * (1.0 - 0.6 * anim.gait_w)
 		if tipped > 0.0:
 			bob_off += Vector3(0.016 * sin(anim.phase), 0.050 * sin(anim.phase * 2.0), 0.070 * sin(anim.phase)) * tipped * sway_strength
-		bob_off += Vector3(0.0, 0.045 * anim.air_lag, 0.012 * absf(anim.air_lag)) * sway_strength      # (a leap: it sinks as he goes up, floats as he falls)
+		_step_heave(anim, dt)
+		bob_off += Vector3(0.0, _heave, 0.25 * absf(_heave)) * sway_strength
+		bob_rot = Vector3(1.5 * _heave * sway_strength + 0.022 * cos(anim.phase * 2.0) * bob, 0.018 * sin(anim.phase) * bob, 0.045 * sin(anim.phase) * bob)
 	grip += bob_off
 
 	# Apply damped mouse-look inertia lag and recoil kick
 	grip += sway_offset + recoil_offset
 	var blade_dir: Vector3 = (_cur.blade as Vector3).normalized()
-	var total_rot := sway_rot + recoil_rot
+	var total_rot := sway_rot + recoil_rot + bob_rot
 	if total_rot.length_squared() > 1e-8:
 		blade_dir = (Basis.from_euler(total_rot) * blade_dir).normalized()
 
@@ -917,7 +982,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	var busy := player != null and player.get("fsm") != null and off == &"empty" and (player.fsm as ActionFSM).is_attack()
 	var casts := busy and fp_kit == &"staff"
 	if fp_kit == &"fists" or (weapon == null and shield != null):
-		main_shape = &"thin"             # a closed fist (beside a shield too: it struck with an open palm)
+		main_shape = &"easy" if fp_kit == &"fists" and _catch > 0.05 else &"thin"             # open to catch himself; else a closed fist (beside a shield too: it struck with an open palm)
 	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
 		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else main_shape if fp_kit == &"fists" else &"easy")
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
