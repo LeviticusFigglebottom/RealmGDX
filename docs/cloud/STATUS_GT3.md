@@ -908,3 +908,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 20:44 UTC: GT3 takes of 1229_204310_weapons (a95d2953): test_bow_in_play test_wind_mercy_lock test_blood test_fight_by_keys test_bow_draw test_swing_contact test_rig. Results in RES_1229_204310_weapons_gt3.md.
 - 2026-12-29 20:44 UTC: FREE again, not begun: 1229_200806_rooms test_every_script_loads, test_rooms_audit, test_culture_halls, test_culture_forms. GT3 is on worldgen (old countries), motion r29s and weapons 1229_204310.
 - 2026-12-29 20:45 UTC: PROVED for worldgen and the lead: on claude/prod-worldgen-r29 95ae770b1 old journeys' countries are the last build's bit for bit, all six (seeds 1, 6; numbers 0, 1, 2; 20,397 sums of A, 0 differ). The finding on f0ba2d745 and 9da8f3e34 is settled. RES_1229_203456_worldgen_gt3.
+- 2026-12-29 20:48 UTC: heartbeat (running: 1229_202648_people_gt3 test_keys_come_back_valley, 1229_204310_weapons_gt3 test_bow_in_play; 13 waiting)
