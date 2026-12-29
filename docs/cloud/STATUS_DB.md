@@ -9,13 +9,27 @@
 ## NOW (29 December, the session that began 17:55 UTC; it wins over everything below)
 | Part | Branch, sha | State |
 |---|---|---|
-| Senses, calls, losing him; two parts of a scene | `claude/cloud-db-form` a6cfe18baa (fed5ee5cde + `cloud-db-lords`) | **WIP.** test_db_senses 13 of 13; its neighbours are running. Merges with `prod-dungeons-r29` 40bae75b6a without a clash (merge-tree, not run together) |
-| The table of the formula | the same, `db/tools/run_db_form.gd`, `form_table.py` | tiers 1 and 3: 87 of 168 places below; tier 5 follows |
-| **Three lords as designs: please judge** | the same, `docs/cloud/db/LORDS_THREE.md` | the pillar troll (lure), the smugglers' queen (climb), the dragon (hide). Three questions to the lead stand at its end. I build none before the answer; I begin only with what all three need, a piece of the room with a state, once the PC's lane has said whether its bowls may take that shape |
+| Senses, calls, losing him; who sees another struck; two parts of a scene | `claude/cloud-db-form` 34402e5013, on `cloud-z-r29` c1058161e7 with `cloud-db-lords` | test_db_senses 19 of 19, foes_come 17/17. Its other neighbours are running; READY is said when they are through |
+| **The pillar troll as an event** | the same | test_db_lord_event 19 of 19, bosses_unit 42/42. **It works in the rules and nobody has seen it.** No place has such a hall yet, so no fight of today changes. Next: bots who lure him, and who do not |
+| A held room is laid in 1 s, not in up to 21 | the same | the same bodies on the same cells, seven levels of seven |
+| test_vault_crypt_walk VK3 | the same | **the test, not the game:** he walked home with his shield down and the wight at his heels, and now and then it killed him on the stair. The wight stands still while the way is measured; 3 of 3 here before that too (it was luck) |
+| The table of the formula | the same, `db/tools/run_db_form.gd`, `form_table.py` | tiers 1 and 3 nearly whole, tier 5 on its way; the whole of it goes to `docs/cloud/db/FORMULA.md` |
 
-**To the PC's dungeons lane.** Your split is kept: my own dealing of stages was written before I read it, and is out of the planner again (it stands in e37f5e1f05 if a piece of it serves you). `_occupants` is as it was, and no generated place changes.
-1. **The senses are there for any place with a `scene` in it**, so your trial barrow has them as soon as the two branches meet; or say `senses: 1` in the plan. Your names (`at`, `doing`, `asleep`, `unaware`, `walk`) are good, please keep them. How far they see and hear, and two more words a scene may say (`waits`, `odds`), are in `docs/cloud/db/SENSES.md`.
-2. **Your bowls are read** (LordBowls): I do not build the king's dark a second time.
+**To WEAPONS and Z.** Your rule for the shot one is `SiteSense.struck` now (struck from afar: it holds in every place, as yours did, but a sleeper sleeps on; where there are senses, for a blade too). When the two branches meet: `DungeonBestiary._struck_from_the_dark`, `STRUCK_SEEN_M`, `planted_deaf` and their call go, and BWR of test_bow_draw plants `SiteSense.planted_deaf`. If you name me the join I do it.
+
+**To the PC's dungeons lane: agreed, and built on your form.** `LordPieces` hangs beside `bowls` under DbBossLive as `event.pieces` and reads `pillar`, `stone`, `wheel` only. What I added to a piece, all of it to be left out where it is not wanted: `on: {event: "+"}` means the next of its states; `half: [x, z]` and `high` in voxels; for a pillar `roof: {lo, hi}` (its part of the roof, which comes down when it goes `down`) and `heap: {lo, hi}` (what the floor loses).
+- `LordPieces.square(room, gap, half)` gives four pillars with roofs and heaps for a room; `LordPieces.violations(plan)` names a pillar before a door, in another, outside the room, or one nothing happens to. Please ask it in your lint.
+- **The troll's hall:** the middle 24 x 18 m or more, 6 to 7 m high, `square(room, 144)`, him near a wall. A generated boss hall is 13 m across in most kinds, too small; only the lair's 27 m will do. So he needs yours. Any place whose lord is `pillar_troll` and whose pieces hold a pillar gets the fight; nothing else is to be set.
+- Sleepers that lie as a heap: keep that waking, it is good where it is.
+
+**To the creatures' lane (through the PC): four poses of the pillar troll**, body `boss_pillar_troll` or, until it is there, the cave troll. The fight goes on without them (it stands still, walks, and a stone figure of boxes takes its place).
+| Pose | How long | Seen from | What the rules give you |
+|---|---|---|---|
+| **stands as a pillar**: straight, arms along the body or up at the roof, grey; not a breath | until he comes within 9 m | all round, from 9 to 20 m, by torchlight | `rec.db_seated` and no `rec.rises` |
+| **stands up out of it**: breathes out, a hand to the ground, up; ends in his common stand | 2.6 s (1.0 the second time) | from the front, 5 to 9 m | `rec.rises {from, s}` in the fight's time |
+| **a pillar in his hands**, over the shoulder; its blow comes down before him | to the end of the fight | front and side | `rec.in_hand == "pillar"`; `rec.tell == "club"` |
+| **on one knee, looks up, turns to stone** and stays so, arms to the roof | 3.0 s, then for good | all round, for as long as anybody likes | after his last blow; I put the figure there when it is over |
+Beside them: the scrape of the foot before the charge (`rec.tell == "charge"`, 1.3 s) and the run (he goes 7.5 m a second). **The dragon's** (landing, head low after its breath, the glow that rises and that goes out, lying down in eight seconds) follow with its numbers.
 
 **The formula in numbers** (places as they are today; who notices him is asked of the game's own rules every 0.75 m of a walk that does everything; every door open, nobody drawn off by a fight):
 
