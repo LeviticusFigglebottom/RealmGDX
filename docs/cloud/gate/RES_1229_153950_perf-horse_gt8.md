@@ -1,4 +1,4 @@
-# Result 1229_153950_perf-horse_gt8 (5 answered, 9 to come, 29 December 16:15 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (5 answered, 9 to come, 29 December 16:16 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: PROBE_riding_growers. Waiting: test_audio_bank, test_band_view_asks, test_horse_ride, test_horse_river_country, test_houses_ahead, test_mix_desk, test_stand_tick, test_valley_mounts.
@@ -6,6 +6,10 @@
 Taken whole by GT8, 15:50 UTC. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
 The PLANTED rows are runs with the planted fault: there a FAIL is the right answer (ST2 and RG2 must be red), a PASS would be the finding.
+
+**test_riding_growers proves nothing about RG2 on this box, and its plant does not bite here.** Four runs (4 cores, others beside): with the plant RG2 PASSES both times (at most 1 grower at once, 1 kind begun in 12 s, so "as many as standing" is never reached); without the plant see the rows below. As soon as he stands, 4 grow at once and 76 to 97 kinds are begun in 12 s. So while he rides hardly any kind ahead is ASKED for here; the cap of 2 is never what holds it back.
+What I looked at: a scratch copy of the test (rows PROBE_*, only counters added) says `_short` true in 0 of 1740 frames and `_all_held` in 0, so it is not the "ground first" branch of `most`. Not measured, a place to look: `_want_ahead` is only called with `_ground_whole`, and returns early while a nearer kind is unfinished.
+The test needs a row that at least 3 kinds were waiting ahead while he rode; without it RG2 says nothing.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
