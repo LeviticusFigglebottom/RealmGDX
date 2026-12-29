@@ -1,5 +1,6 @@
 # Result 1229_222413_lead-core_gt5 (partial, 23:39 UTC, by GT5; 39 of 84)
 - taken by GT5, 2026-12-29 22:52 UTC
+- Part 3, rows named by GT5 so far: 3 to 477 (every sixth). GT10 has 921 to 1089 from the end.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
 - **RED, NEW, row 165 test_hud_layout: 136 of 136 checks green, but 8 SCRIPT ERRORs, which the CI counts.** The test's fault: its stand-in _CompassActor has no is_down(), which settled_line.gd:13 (the interface lane's lasting line, not on 86ae5988) now asks of whoever plays. A real player has it. Cure: `func is_down() -> bool: return false` in _CompassActor (test_hud_layout.gd). Not tried.
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
