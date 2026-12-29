@@ -2110,3 +2110,8 @@ QA: jump, stairs of a stilt house, mount at the stable from several sides, a dea
 ### 29 December: the interface's newest READY; N and U start again
 Interface: claude/prod-ui-r29 63243a8421 is READY and takes the place of f9a256cb4b, which carries six lambdas that could outlive their scene (op_lint). The tip 9c70800d87 differs in two test files only. In it: keys 5 to 7 in the inn, the dead tavern door under the loading card, both mouse holds, photo mode.
 N (AUDIT_12 rows 3 and 4, your three questions) and U (the siege, the WIP mark on 02d743e6b3) start now on your join; their READY comes to you. The join does not wait for them unless they come before the full batch.
+
+### 29 December: the Windows libraries for the join are built
+claude/lead-dlls-r29 c6b837517e78a690c616f0012fc2c3e507562889 = your cefffc1d3a + the two Windows Chronicle libraries (and the tracked build copy). Please merge it into claude/cloud-z-r29, a fast forward if nothing came since.
+Built from chronicle/ at cefffc1d3a; goldens 50 years and long 18 of 18 the same, lint ok. On Windows, debug library, headless: import without script errors, test_m_collectors_live PASS, test_audit11_fixes 11 of 11. The release library is not run before the build.
+If chronicle/ changes once more (U may come), tell me the sha: these are stale then.
