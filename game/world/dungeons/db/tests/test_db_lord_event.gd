@@ -1,0 +1,314 @@
+extends SceneTree
+## Cloud DB: a lord's fight as an event (docs/cloud/db/LORDS_THREE.md): the pieces of his hall and the pillar troll among them.
+##   LE1 pure: a piece goes from state to state by what it names and by nothing else; a square of pillars fits a hall; planted: one before a
+##       door, one in another, one nothing happens to are named
+##   LE2 the hall's strokes and phases stand only where the pieces are; a place without them has the fight it had
+##   LE3 a phase begins by a deed, or by his health, whichever is first, and never goes back
+##   LE4 he stands as a pillar until one comes near; then up, to the nearest pillar, and his first stroke splits it; a blow ends that at once
+##   LE5 lured: a stroke of his that meets a pillar breaks it, its roof comes down after a warning, on him who stands under it and nobody
+##       else; his next phase begins; planted: a hero under it is hurt, one beside it is not
+##   LE6 a standing pillar stops blows and ways; the heap closes the floor, and whoever is under it is set beside it
+##   LE7 the charge: he runs into the pillar behind the hero who stepped aside; whoever stays is run down once
+##   LE8 never more than three quarters of the roof; the last pillar stands
+##   LE9 a load in the middle: phase, pillars and his health as they were; whoever leaves finds the hall whole
+##   LE11 he loses patience with whoever keeps a pillar between them
+##   LE10 slain, he is a pillar for good: after a load, and with nobody of the level left; slain by the roof he is not
+## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_event.gd [-- draw=1]
+
+const SLOT := 1
+const S := 0.0625
+
+var fails := 0
+var passes := 0
+var vs: ValleySession
+var world: DelveBotWorld
+var plan: Dictionary
+var hero: RigActor
+
+
+func _ok(c: bool, what: String, more := "") -> void:
+	print(("  [PASS] " if c else "  [FAIL] ") + what + ((" -- " + more) if more != "" else ""))
+	passes += int(c)
+	fails += int(not c)
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(900.0).timeout.connect(func() -> void:
+		print("FAIL watchdog")
+		quit(2))
+	_run.call_deferred()
+
+
+## A lair whose lord is the pillar troll, its hall wide enough (a common one is 13 m across) and four pillars in it.
+static func troll_place(id: String, seed_v := 4131, tier := 2) -> Dictionary:
+	for s in 12:
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = id, seed = seed_v + 131 * s, kind = "lair", tier = tier}), DungeonRoster.resolve_knobs({}))
+		var pk := DbBossBook.boss_pack(p)
+		pk["species"] = "cave_troll"
+		if String(DbBossBook.pick(p).get("id", "")) != "pillar_troll":
+			continue
+		var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
+		var d: Vector3i = (r.hi as Vector3i) - (r.lo as Vector3i)
+		if mini(d.x, d.z) < 300:
+			continue
+		(p.occupants as Dictionary).packs = [pk]
+		pk["escort"] = [0, 0]
+		p.mission.boss["lord"] = {pieces = LordPieces.square(r, 144)}
+		if LordPieces.violations(p).is_empty():
+			p.digest = SiteDungeonPlanner.digest(p)
+			return p
+	return {}
+
+
+func _run() -> void:
+	plan = troll_place("le")
+	_ok(not plan.is_empty(), "a lair with a hall for him")
+	if not plan.is_empty():
+		_pure()
+		vs = DelveBotRun.boot("")
+		world = DelveBotWorld.new()
+		root.add_child(world)
+		world.setup(vs)
+		_hall()
+		world.release()
+		root.remove_child(world)
+		world.free()
+		vs.release()
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
+	quit(0 if fails == 0 else 1)
+
+
+func _pure() -> void:
+	var p: Dictionary = LordPieces.of(plan)[0]
+	_ok(LordPieces.next_of(p, "whole", "stroke") == "cracked" and LordPieces.next_of(p, "cracked", "stroke") == "down" and LordPieces.next_of(p, "down", "stroke") == "down"
+		and LordPieces.next_of(p, "whole", "tear") == "down" and LordPieces.next_of(p, "whole", "breath") == "whole", "LE1 a piece changes by what it names, and by nothing else")
+	var bad := plan.duplicate(true)
+	var ps: Array = bad.mission.boss.lord.pieces
+	var L: Dictionary = bad.levels[int(bad.mission.boss.level)]
+	var e: Dictionary = L.edges.filter(func(x: Dictionary) -> bool: return String(x.a) == String(bad.mission.boss.room) or String(x.b) == String(bad.mission.boss.room))[0]
+	var d: Vector3i = e.path[0] if String(e.a) == String(bad.mission.boss.room) else e.path[-1]
+	ps[0].at = [d.x, d.z]
+	ps[1].at = ps[2].at.duplicate()
+	ps[3].on = {}
+	var v := LordPieces.violations(bad)
+	_ok(LordPieces.violations(plan).is_empty() and ["before_a_door", "too_near_another", "nothing_happens_to_it"].all(func(w: String) -> bool: return v.any(func(x: String) -> bool: return x.contains(w))), "LE1 planted: a pillar in the door, one in another, a dead one are named", str(v))
+	var with := DbBossBook.card(plan)
+	var bare := plan.duplicate(true)
+	bare.mission.boss.erase("lord")
+	var without := DbBossBook.card(bare)
+	_ok((with.def as Dictionary).has("event") and (with.def.phases[0] as Dictionary).has("strokes") and not (without.def as Dictionary).has("event") and without.def == DbBossBook.def_of("pillar_troll"), "LE2 the hall's fight where its pillars are, his old one where they are not")
+	var f := DbBossFight.new(with.def, DbBossBook.rules())
+	var one := f.on_deed({"down": 1})
+	var none := f.on_hp(0.95) + f.on_deed({"down": 0})
+	var two := f.on_hp(0.2)
+	_ok(one.size() == 1 and none.is_empty() and two.size() == 1 and f.phase == 2 and f.on_deed({"down": 3}).is_empty(), "LE3 a phase by a deed, or by health, and none twice")
+
+
+# ------------------------------------------------------------------ in the hall
+
+func _mount(fresh := true) -> DbBossLive:
+	if fresh:
+		plan.site_id = "le_%d" % (passes + fails)
+	world.set_sites([{site_id = plan.site_id, plan = plan, slot = SLOT}])
+	world.site_dungeons.unmount(SLOT)
+	if world.mount(SLOT, int(plan.mission.boss.level)) == null:
+		return null
+	var bl := world.site_dungeons.state(SLOT).get("boss") as DbBossLive
+	if hero == null:
+		var bot := DelveBot.new(world, String(plan.site_id), "steady", DelveBotRun.config(), {}, 7)      # (for his body and his kit)
+		bot._spawn_hero()
+		hero = bot.hero
+		hero.process_mode = Node.PROCESS_MODE_DISABLED
+	hero.vitals.hp = hero.vitals.max_hp
+	return bl
+
+
+func _tick(bl: DbBossLive, secs: float, each := Callable()) -> void:
+	for i in int(secs * 30.0):
+		if hero.vitals.hp < 20.0:
+			hero.vitals.hp = hero.vitals.max_hp
+		if bl.best != null:
+			bl.best.tick_combat(1.0 / 30.0, [{slot = 0, actor = hero, untouchable = false, gait = "walk"}])
+		bl.step()
+		if each.is_valid() and bool(each.call()):
+			return
+
+
+func _put(bl: DbBossLive, c: Vector3) -> void:
+	hero.global_position = bl.best.cell_to_world(c)
+
+
+func _at(bl: DbBossLive, id: String) -> Vector3:
+	return bl.event._middle(id)
+
+
+## On the floor `off` cells from pillar `id`, away from the hall's middle (or toward it).
+func _by(bl: DbBossLive, id: String, off: float) -> Vector3:
+	var m := _at(bl, id)
+	var mid := bl.best.world_to_cell(bl._centre_world())
+	var out := ((m - mid) * Vector3(1, 0, 1)).normalized()
+	return m + out * off
+
+
+func _hall() -> void:
+	# LE4
+	var bl := _mount()
+	if bl == null or bl.event == null:
+		_ok(false, "LE4 the hall stands with its pieces", "no level" if bl == null else "no event")
+		return
+	var rec := bl.boss_rec()
+	var ev := bl.event
+	var mid := bl.best.world_to_cell(bl._centre_world())
+	print("     he stands at %s, the middle %s, pillars %s, %.1f m to a wall" % [Vector3i(rec.cell), Vector3i(mid), ev.pieces.specs.keys().map(func(i: String) -> Vector3i: return Vector3i(_at(bl, i))), float(rec.radius)])
+	var far := Vector3.INF
+	for c: Vector3i in bl.reach:
+		if bl.sd.room_at(SLOT, bl.best.cell_to_world(Vector3(c))) == String(bl.card.room) and (not far.is_finite() or Vector3(c).distance_to(rec.cell) > far.distance_to(rec.cell)):
+			far = Vector3(c)
+	_put(bl, far)
+	_tick(bl, 2.0)
+	var still := not bl.engaged and ev.arriving == "still"
+	hero.global_position = bl.best.cell_to_world(rec.cell as Vector3) + Vector3(7.0, 0, 0)
+	_tick(bl, 0.2)
+	var up := bl.engaged and ev.arriving == "up"
+	_put(bl, far)
+	var t0 := bl.best.sim_time
+	_tick(bl, 14.0, func() -> bool: return ev.arriving == "")
+	_ok(still and up and ev.pieces.count("cracked") == 1 and ev.arriving == "" and bl.best.sim_time - t0 < 10.0, "LE4 a pillar until one comes near; then up, and his first stroke splits the nearest", "still %s up %s, %s after %.1f s, %.1f m to a far place" % [still, up, ev.pieces.state, bl.best.sim_time - t0, far.distance_to(rec.cell) * S])
+	bl = _mount()
+	hero.global_position = bl.best.cell_to_world(bl.boss_rec().cell as Vector3) + Vector3(6.0, 0, 0)
+	_tick(bl, 0.3)
+	bl.best._damage_occupant(bl.boss_rec(), 5.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+	_ok(bl.event.arriving == "" and not bool(bl.boss_rec().db_seated) and bl.event.pieces.count("whole") == 4, "LE4 struck while he rises he fights at once")
+
+	# LE5: the fists meet a pillar
+	rec = bl.boss_rec()
+	ev = bl.event
+	var ai: MonsterAI = rec.ai
+	var fell: Array = []
+	ev.pieces.fell.connect(func(id: String, who: Array) -> void: fell.append([id, who, bl.best.sim_time]))
+	for n in 2:                                           # (the stroke itself is put on him: whether he chooses it is the fight's)
+		rec.cell = _by(bl, "p0", -30.0)
+		rec.reel_t = 0.0
+		_put(bl, _by(bl, "p0", 40.0))                      # behind the pillar: he strikes at him, and at what is between
+		ev._wind_up(rec, "fists", bl.best.sim_time)
+		ev._landing = "fists"
+		rec["db_seated"] = true
+		_tick(bl, 1.5, func() -> bool: return ev._landing == "")
+		rec["db_seated"] = false
+	_put(bl, _by(bl, "p3", 40.0))                          # and away
+	var broke := bl.best.sim_time
+	var hp0 := ai.hp
+	var h0 := hero.vitals.hp
+	var open := float(rec.reel_t)
+	_tick(bl, 2.0, func() -> bool: return not fell.is_empty())
+	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 1.0 and float(fell[0][2]) - broke < 1.5 and open > 2.0, "LE5 two strokes break it, he stands with his hands in the stone, and the roof comes 1.2 s after", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
+	_ok(absf(hp0 - ai.hp - ai.max_hp * 0.3) < ai.max_hp * 0.03 and hero.vitals.hp == h0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d" % [hp0 - ai.hp, ai.max_hp, h0 - hero.vitals.hp, bl.fight.phase])
+	rec["db_seated"] = true
+	_put(bl, _by(bl, "p1", 40.0))
+	ev._break(rec, "p1", "stroke")
+	ev._break(rec, "p1", "stroke")
+	rec.cell = _by(bl, "p2", -20.0)
+	_tick(bl, 1.6)
+	var c1 := bl.best.world_to_cell(hero.global_position)
+	_ok(fell.size() == 2 and h0 - hero.vitals.hp > 5.0 and (fell[1][1] as Array).has("hero") and not (fell[1][1] as Array).has(bl.boss_id), "LE5 planted: a hero under it is hurt, and he who is not, is not", "%.0f health, %s" % [h0 - hero.vitals.hp, fell])
+
+	# LE6
+	var heap := ev.pieces._solid("p1")
+	_ok(not (c1.x > heap[0].x and c1.x < heap[1].x and c1.z > heap[0].y and c1.z < heap[1].y) and bl.best._stand_at(_at(bl, "p1")).x < 0 and bl.best.wall_between(_by(bl, "p2", -40.0), _by(bl, "p2", 40.0))
+		and bl.best._stand_at(_by(bl, "p2", 2.0)).x < 0, "LE6 the heap closes the floor and sets him beside it; a standing pillar stops a blow and a step")
+	var way := bl.best.paths.way(_by(bl, "p2", -50.0), _by(bl, "p2", 34.0))
+	_ok(not way.is_empty() and way[-1].distance_to(_by(bl, "p2", 34.0)) * S < 1.5, "LE6 and the way goes round it", "%.1f m" % (DungeonPaths.length_of(way) * S))
+
+	# LE8: he tears one out; the last stands
+	print("     phase %d, in his hand %s, falls to come %s" % [bl.fight.phase, rec.get("in_hand", "nothing"), ev.pieces.falls])
+	var third := ev.pieces.count("down")
+	_put(bl, mid)
+	_tick(bl, 7.0)
+	for id: String in ev.pieces.standing():
+		rec.cell = _by(bl, id, -28.0)
+		bl.best._face(rec, bl.best.cell_to_world(_at(bl, id)))
+		for n2 in 3:
+			ev._lands(rec, "club")
+	_ok(bl.fight.phase == 2 and third == 3 and ev.pieces.count("down") == 3 and ev.pieces.standing().size() == 1, "LE8 in his last phase he has one in his hand; the fourth stands, whatever he does", str(ev.pieces.state))
+
+	# LE9
+	var left := ai.hp / ai.max_hp
+	ev.write()
+	var state := ev.pieces.state.duplicate()
+	bl = _mount(false)
+	ai = bl.boss_rec().ai
+	_ok(bl.fight.phase == 2 and bl.event.pieces.state == state and absf(ai.hp / ai.max_hp - maxf(left, 0.3)) < 0.02 and bl.event.arriving == "", "LE9 a load in the middle finds him, his health and his hall as they were", "%.2f and %.2f" % [ai.hp / ai.max_hp, left])
+	DbBossLive.forget(vs)
+	bl = _mount(false)
+	_ok(bl.fight.phase == 0 and bl.event.pieces.count("whole") == 4 and bl.event.seen_before, "LE9 whoever leaves finds it whole, and him where he stood")
+
+	# LE7
+	bl = _mount()
+	rec = bl.boss_rec()
+	ev = bl.event
+	bl.engaged = true
+	ev._free()
+	for stay: bool in [false, true]:
+		var s0 := String(ev.pieces.state.p3)
+		var a := _by(bl, "p0", -18.0)                      # across the hall's middle from the first pillar to the last
+		rec.cell = bl.best.paths.roomy(a, bl.best._wide(rec))
+		rec.reel_t = 0.0
+		rec.hold_t = 0.0
+		_put(bl, _by(bl, "p3", -26.0))
+		hero.vitals.hp = hero.vitals.max_hp
+		ev._scrape(rec, {actor = hero, slot = 0}, bl.best.sim_time)
+		var stood: Array = [0.0]
+		_tick(bl, 6.0, func() -> bool:
+			if ev.charging == "run" and not stay:
+				var side := Vector3(ev._dir.z, 0, -ev._dir.x)
+				_put(bl, _by(bl, "p3", -26.0) + side * 40.0)
+			stood[0] = float(rec.reel_t)
+			return ev.charging == "")
+		if stay:
+			_ok(hero.vitals.hp < hero.vitals.max_hp, "LE7 who stays is run down", "%.0f health" % (hero.vitals.max_hp - hero.vitals.hp))
+		else:
+			_ok(s0 == "whole" and String(ev.pieces.state.p3) == "cracked" and hero.vitals.hp == hero.vitals.max_hp and stood[0] > 1.5, "LE7 aside, and he runs on into the pillar behind", "%s, open %.1f s, ran %.1f m" % [ev.pieces.state, stood[0], ev._ran])
+
+	# LE11
+	bl = _mount()
+	rec = bl.boss_rec()
+	ev = bl.event
+	bl.engaged = true
+	ev._free()
+	ev._next_charge = 1.0e9
+	rec.cell = _by(bl, "p1", -34.0)
+	rec.awake = true
+	var from := bl.best.sim_time
+	_tick(bl, 12.0, func() -> bool:                      # he keeps the pillar between them, whatever the troll does
+		var m := _at(bl, "p1")
+		var off := ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized()
+		_put(bl, m + off * 30.0)
+		return ev.pieces.count("cracked") > 0)
+	_ok(ev.pieces.count("cracked") == 1 and bl.best.sim_time - from < 8.0 and not bool(rec.get("db_seated", false)), "LE11 whoever keeps a pillar between them has it broken before him: nobody goes round it for ever", "%.1f s, %s" % [bl.best.sim_time - from, ev.pieces.state])
+
+	# LE10
+	for under: bool in [true, false]:
+		bl = _mount()
+		rec = bl.boss_rec()
+		ev = bl.event
+		_put(bl, _by(bl, "p3", 40.0))
+		bl.engaged = true
+		ev._free()
+		ai = rec.ai
+		if under:
+			rec["db_seated"] = true
+			rec.cell = _by(bl, "p0", -24.0)
+			ai.hp = ai.max_hp * 0.2
+			ev._break(rec, "p0", "tear")
+			_tick(bl, 7.0)
+		else:
+			rec.cell = mid
+			bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+		_tick(bl, 4.0)
+		var is_stone := ev.pieces.specs.has("lord")
+		bl = _mount(false)
+		var again := bl != null and bl.event != null and bl.event.pieces.specs.has("lord")
+		_ok(bl.finished and is_stone == not under and again == not under, "LE10 %s" % ("under his roof he lies under his roof" if under else "slain in the open he is a pillar, and is one still when somebody comes again"), "stone %s, again %s, anybody left %s" % [is_stone, again, bl.best != null])
+	if "draw=1" in OS.get_cmdline_user_args():
+		print("     (nothing is drawn headless)")

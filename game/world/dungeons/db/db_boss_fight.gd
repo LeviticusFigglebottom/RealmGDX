@@ -47,8 +47,23 @@ func phase_at(frac: float) -> int:
 ## Its health is now `frac` of the whole: the phases it passed into, in order, each
 ## {phase, room: [actions it starts (less the ones the arena drops)], reel_s}. Phases never go back.
 func on_hp(frac: float) -> Array:
+	return _on_to(phase_at(frac))
+
+
+## A deed done in his hall ({"down": pillars that lie}): a phase with a `deed` begins when so much of it is done, whatever his health.
+func on_deed(done: Dictionary) -> Array:
+	var to := phase
+	var ph := phases()
+	for i in range(phase + 1, ph.size()):
+		var d: Dictionary = (ph[i] as Dictionary).get("deed", {})
+		if d.is_empty() or not d.keys().all(func(k: String) -> bool: return int(done.get(k, 0)) >= int(d[k])):
+			break
+		to = i
+	return _on_to(to)
+
+
+func _on_to(to: int) -> Array:
 	var out: Array = []
-	var to := phase_at(frac)
 	while phase < to:
 		phase += 1
 		var room: Array = []
@@ -106,7 +121,7 @@ func shape(id: String) -> Dictionary:
 		guard_break = gb, gaze = not named and id == "gaze", read = String(st.get("read", "dodge" if gb else "")),
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
-		windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
+		low = bool(st.get("low", false)), windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
 		tell_min_s = float(st.get("tell_min_s", 0.0))}
 
 

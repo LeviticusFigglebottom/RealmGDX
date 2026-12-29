@@ -560,6 +560,8 @@ $godotSuites = @(
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
     @{ Name = "test_horse_asks"; Script = "res://mounts/tests/test_horse_asks.gd" },
+    @{ Name = "test_horse_ground"; Script = "res://mounts/tests/test_horse_ground.gd" },
+    @{ Name = "test_ride_to_barrow"; Script = "res://mounts/tests/test_ride_to_barrow.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
     @{ Name = "test_horse_river_country"; Script = "res://mounts/tests/test_horse_river_country.gd" },
     @{ Name = "test_horse_gaits"; Script = "res://mounts/tests/test_horse_gaits.gd" },
@@ -907,6 +909,7 @@ $godotSuites = @(
     # rules nothing from New Journey: the terms, the roll, the drum, the march, the line, pay, a rank; deserting, making good.
     @{ Name = "test_service_rules"; Script = "res://tests/war/test_service_rules.gd" },
     @{ Name = "test_war_start_own"; Script = "res://tests/war/test_war_start_own.gd" },
+    @{ Name = "test_war_first_minutes"; Script = "res://tests/war/test_war_first_minutes.gd" },
     @{ Name = "test_enlist_serve"; Script = "res://tests/war/test_enlist_serve.gd" },
     @{ Name = "test_enlist_field"; Script = "res://tests/war/test_enlist_field.gd" },
     @{ Name = "test_enlist_miss"; Script = "res://tests/war/test_enlist_miss.gd" },
@@ -1187,6 +1190,34 @@ $godotSuites = @(
     @{ Name = "test_inn_collision_audit"; Script = "res://tests/playtest3/test_inn_collision_audit.gd" },
     @{ Name = "test_audit11_fixes"; Script = "res://tests/playtest3/test_audit11_fixes.gd" },
     @{ Name = "test_playtest3_owner_route"; Script = "res://tests/playtest3/test_playtest3_owner_route.gd" },
+    # A9: opens and shuts every page by keys, pad and mouse, rests, yields, sits, and walks after each (the inn, the valley).
+    @{ Name = "test_keys_come_back"; Script = "res://tests/ui/test_keys_come_back.gd" },
+    @{ Name = "test_keys_come_back_b"; Script = "res://tests/ui/test_keys_come_back_b.gd" },
+    @{ Name = "test_keys_come_back_pairs_1"; Script = "res://tests/ui/test_keys_come_back_pairs_1.gd" },
+    @{ Name = "test_keys_come_back_pairs_2"; Script = "res://tests/ui/test_keys_come_back_pairs_2.gd" },
+    @{ Name = "test_keys_come_back_pairs_3"; Script = "res://tests/ui/test_keys_come_back_pairs_3.gd" },
+    @{ Name = "test_keys_come_back_pairs_4"; Script = "res://tests/ui/test_keys_come_back_pairs_4.gd" },
+    @{ Name = "test_keys_come_back_pairs_5"; Script = "res://tests/ui/test_keys_come_back_pairs_5.gd" },
+    @{ Name = "test_keys_come_back_ways"; Script = "res://tests/ui/test_keys_come_back_ways.gd" },
+    @{ Name = "test_keys_come_back_over_1"; Script = "res://tests/ui/test_keys_come_back_over_1.gd" },
+    @{ Name = "test_keys_come_back_over_2"; Script = "res://tests/ui/test_keys_come_back_over_2.gd" },
+    @{ Name = "test_keys_come_back_valley"; Script = "res://tests/ui/test_keys_come_back_valley.gd" },
+    @{ Name = "test_keys_come_back_valley_pairs"; Script = "res://tests/ui/test_keys_come_back_valley_pairs.gd" },
+    @{ Name = "test_keys_come_back_valley_rest"; Script = "res://tests/ui/test_keys_come_back_valley_rest.gd" },
+    # The search: 2,000 steps through the pages at random, from four fixed seeds, two of them at slow frames.
+    @{ Name = "test_keys_random_walk"; Script = "res://tests/ui/test_keys_random_walk.gd" },
+    @{ Name = "test_keys_random_walk_2"; Script = "res://tests/ui/test_keys_random_walk_2.gd" },
+    @{ Name = "test_keys_random_walk_3"; Script = "res://tests/ui/test_keys_random_walk_3.gd" },
+    @{ Name = "test_keys_random_walk_4"; Script = "res://tests/ui/test_keys_random_walk_4.gd" },
+    # A9's cause (the pack and the hero's own source count for one slot), the owner of the keys and its watch, quick clicks.
+    @{ Name = "test_keys_after_the_pack"; Script = "res://tests/ui/test_keys_after_the_pack.gd" },
+    @{ Name = "test_keys_owner"; Script = "res://tests/ui/test_keys_owner.gd" },
+    @{ Name = "test_one_counter_per_slot"; Script = "res://tests/ui/test_one_counter_per_slot.gd" },
+    @{ Name = "test_quick_taps"; Script = "res://tests/ui/test_quick_taps.gd" },
+    @{ Name = "test_keys_photo"; Script = "res://tests/ui/test_keys_photo.gd" },
+    @{ Name = "test_keys_photo_valley"; Script = "res://tests/ui/test_keys_photo_valley.gd" },
+    @{ Name = "test_settled_line"; Script = "res://tests/ui/test_settled_line.gd" },
+    @{ Name = "test_settled_line_valley"; Script = "res://tests/ui/test_settled_line_valley.gd" },
     @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },
     @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).
@@ -1385,6 +1416,11 @@ $godotSuites = @(
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
     # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
     # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
+    @{ Name = "test_db_senses"; Script = "res://world/dungeons/db/tests/test_db_senses.gd" },
+    @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
+    @{ Name = "test_db_lord_roost"; Script = "res://world/dungeons/db/tests/test_db_lord_roost.gd" },
+    @{ Name = "test_db_lord_tide"; Script = "res://world/dungeons/db/tests/test_db_lord_tide.gd" },
+    @{ Name = "test_db_lord_sluice"; Script = "res://world/dungeons/db/tests/test_db_lord_sluice.gd" },
     @{ Name = "test_db_posts"; Script = "res://world/dungeons/db/tests/test_db_posts.gd" },
     @{ Name = "test_db_posts_e2e"; Script = "res://scenes/valley/tests/test_db_posts_e2e.gd" },
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
@@ -1488,9 +1524,12 @@ $godotSuites = @(
     @{ Name = "test_line_climb"; Script = "res://actors/player/tests/test_line_climb.gd" },
     @{ Name = "test_ledge"; Script = "res://actors/player/tests/test_ledge.gd" },
     @{ Name = "test_take_seat"; Script = "res://actors/player/tests/test_take_seat.gd" },
+    @{ Name = "test_in_the_air"; Script = "res://actors/player/tests/test_in_the_air.gd" },
     @{ Name = "test_take_seat_e2e"; Script = "res://scenes/valley/tests/test_take_seat_e2e.gd" },
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
+    @{ Name = "test_styles_agree"; Script = "res://rig/tests/test_styles_agree.gd" },
+    @{ Name = "test_stairs_walked"; Script = "res://actors/player/tests/test_stairs_walked.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },

@@ -2239,6 +2239,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 					return                     # one thing is said at a time while he fights a lord, and it is the lord's
 				hud.toasts_anew()
 			hud.show_toast(t))
+		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
+			if hud != null:
+				hud.drop_toast(t, waiting_only))
 	if _load_grace_t > 0.0 and not world.is_held(player_actor):
 		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
@@ -2246,6 +2249,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -2503,7 +2507,16 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open or station_open or encounter_open or wild_open)
 
 	if player_ctrl != null:
-		player_ctrl.input_enabled = not any_modal
+		var keys := KeysOwner.of(player_ctrl)
+		if not keys.stands.is_valid():
+			keys.stands = _page_stands
+			keys.let_go = _let_page_go
+			keys.stands_still = _may_stand_still
+		var claims := {&"anvil": anvil_on, &"the road": on_the_road, &"exchange": exchange_open, &"pause": pause_open, &"overlay": valley_overlay_open,
+			&"station": station_open, &"encounter": encounter_open, &"wild site": wild_open, &"start choice": choice_open}
+		if hud_orchestrator != null:
+			claims.merge(hud_orchestrator.pages_open())
+		keys.hold(claims)
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
@@ -3125,7 +3138,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
@@ -3178,7 +3191,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -3211,7 +3225,13 @@ func site_dungeon_prompt() -> String:
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return ScreenWords.raw(WAY_OUT_WORDS)
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot, ValleyKeyGate.fight_on(self) != &""))
+	var sd := world.site_dungeons
+	var at := player_actor.global_position
+	var hunted := ValleyKeyGate.fight_on(self) != &""
+	var u := sd.nearest_use(slot, at, local_slot, hunted)
+	if u.is_empty() and hunted and String(sd.nearest_use(slot, at, local_slot).get("id", "")).begins_with("h|"):
+		return String((SitePuzzleStage.words().get("say", {}) as Dictionary).get("hunted", ""))     # a bowl, a lever: it is there, and the key says why it waits
+	return sd.use_prompt(slot, u)
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -5460,6 +5480,21 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 
 ## ws6b: the spell HUD for this slot (selected substance, cast keys from the input map), on the HUD orchestrator.
 var spell_hud: ValleySpellHud = null
+
+
+## KeysOwner's three questions, by method's name.
+func _page_stands(n: StringName) -> bool:
+	return hud_orchestrator == null or hud_orchestrator.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if hud_orchestrator != null:
+		hud_orchestrator.forget_page(n)
+	sync_modal_input_state()
+
+
+func _may_stand_still() -> bool:
+	return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
 
 
 func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:

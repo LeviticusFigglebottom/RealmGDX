@@ -20,6 +20,7 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
 signal stirring(id: String, world_pos: Vector3)
@@ -338,6 +339,8 @@ func _way_to(rec: Dictionary, hero: Vector3) -> Dictionary:
 const WAY_ROUND := 1.6
 
 func _knows_of(rec: Dictionary, row: Dictionary, hero_w: Vector3) -> bool:
+	if rec.has("sense") and not bool(rec.get("lurk", false)):
+		return SiteSense.knows(self, rec, row, hero_w)
 	var hero := world_to_cell(hero_w)
 	if paths == null or paths.graph.get_point_count() == 0 or bool(rec.get("lurk", false)) or not wall_between(Vector3(rec.cell), hero):
 		return true
@@ -355,6 +358,8 @@ func _lost_him(rec: Dictionary, rows: Array) -> bool:
 	var q := _nearest_quarry(rec, rows)
 	if q.is_empty() or bool(rec.get("lurk", false)) or paths.graph.get_point_count() == 0:
 		return false
+	if rec.has("sense") and SiteSense.lost(self, rec, q, rows):
+		return true
 	var hero := world_to_cell((q.actor as RigActor).global_position)
 	if wall_between(Vector3(rec.cell), hero):
 		var w := _way_to(rec, hero)
@@ -906,6 +911,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
 	var base := float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
+	if _rec.has("sense"):                            # cloud DB: a place with senses (SiteSense)
+		base = SiteSense.wake(self, _rec, _row, base)
 	return PostHold.wake(self, _rec, _row, base) if _rec.has("asleep") or _rec.has("unaware") or _rec.has("post") else base   # cloud DB: a sleeper, a back turned
 
 
@@ -1261,7 +1268,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["active"] = true
 			arow["alive"] = true
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
-	if source != "melee" and source != "room" and source != "matter":
+	var from_afar := source != "melee" and source != "room" and source != "matter"
+	var knew := bool(rec.awake)
+	if from_afar:
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
@@ -1297,6 +1306,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
 		loot = _roll_loot(rec, slot)
 		_schedule_rise(rec, dtype)
+	if not knew:
+		SiteSense.struck(self, rec, slot, from_afar)       # cloud DB: it cries, and who sees it struck comes
 	_hit_seq += 1
 	var h := _height_of(rec)
 	var res := {
@@ -1574,6 +1585,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
+		if rec.has("sense") and (rec.get("hunt", {}) as Dictionary).is_empty() and SceneParts.idle(self, rec, rows):
+			return false                      # cloud DB: it heard a call, it lies in wait, or it has a quarrel of its own
 		_search(rec)
 		return false
 	rec["hunt"] = {}
@@ -1581,7 +1594,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			and MonsterLook.clips(String(rec.figure)).has("notice"):
 		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
 	if not bool(rec.awake) and first_slot >= 0:
-		DelveWits.call_for_help(occupants, rec, first_slot, S, "wake")   # cloud DB: a cry wakes its kin (call_m 0: none)
+		if rec.has("sense"):
+			SiteSense.alarm(self, rec, first_slot)
+		else:
+			DelveWits.call_for_help(occupants, rec, first_slot, S, "wake")   # cloud DB: a cry wakes its kin (call_m 0: none)
 	rec.awake = true
 	if float(rec.seen_t) >= 0.0:
 		_face(rec, _nearest_pos(rec, rows))
@@ -1848,7 +1864,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	var off_line := cone > 0.0 and dist > 0.01 and absf(angle_difference(float(rec.get("blow_yaw", rec.yaw)), atan2(push.x, push.z))) > deg_to_rad(cone * 0.5)
 	if cone > 0.0:
 		rec.yaw = float(rec.get("blow_yaw", rec.yaw))      # the AI turns to the hero as it strikes: the committed line stands
-	if off_line or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
+	if off_line or (bool(rec.get("blow_low", false)) and tp.y - at.y > 0.6) or dist > float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + _girth(rec, tp) + PLAYER_RADIUS_M + 0.35 \
 			or wall_between(Vector3(rec.cell), world_to_cell(tp)):
 		base["result"] = "missed"
 		base["hp_lost"] = 0.0
