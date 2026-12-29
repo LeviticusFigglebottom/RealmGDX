@@ -60,7 +60,7 @@ func _dungeons() -> Array:
 				for bk: Dictionary in b.get("blockers", []):
 					ValleySiteDungeons.clear_blocker(b, String(bk.id))
 				var o: Vector3i = b.get("origin", Vector3i.ZERO)
-				for st: Dictionary in b.get("stairs", []):
+				for st: Dictionary in b.get("stair_links", []):
 					out.append({id = "%s %d/%d %s" % [row[0], s, lv, st.id], kind = "dungeon, spiral" if bool(st.spiral) else "dungeon, straight", vol = b.volume, solid = _solid(b.pal),
 						foot = Vector3i(st.foot) - o, top = Vector3i(st.top) - o})
 	return out

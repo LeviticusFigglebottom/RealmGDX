@@ -1341,6 +1341,10 @@ func interact_target(slot: int) -> Dictionary:
 	return t
 
 
+var _meant := ""                       # the last choice between them, so that the prompt does not flicker
+static var planted_nearest := false    # tests: the nearer of the two, wherever he looks
+
+
 func _own_interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
 	if a == null or terrain == null or a.is_down():
@@ -1360,7 +1364,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			best_d = INF
 	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
-		if dc <= STABLE_REACH_M and dc < best_d:
+		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
 		if master_awake():
@@ -1368,6 +1372,30 @@ func _own_interact_target(slot: int) -> Dictionary:
 			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone
+## the key opened the stable's card for whoever stood at her left side, where one gets on, looking at her.
+func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) -> bool:
+	if not best.has("horse") or planted_nearest:
+		return rail_d < best_d
+	var hb := body(_slot(), String(best["horse"]))
+	var p := a.global_position
+	var look := Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	var her := hb.global_position                         # of her body, chest to rump, what is most before his eyes
+	for k in range(-2, 3):
+		var q := hb.global_position + hb.forward() * HorseBody.BODY_HALF * k * 0.5
+		if _off_look(q - p, look) < _off_look(her - p, look):
+			her = q
+	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
+	if c.is_empty():
+		return rail_d < best_d
+	_meant = String(c["id"])
+	return _meant == "rail"
+
+
+static func _off_look(to: Vector3, look: Vector3) -> float:
+	return Vector2(to.x, to.z).normalized().distance_to(Vector2(look.x, look.z)) * 60.0 + Vector2(to.x, to.z).length() * InteractPick.DEG_PER_M
 
 
 ## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).

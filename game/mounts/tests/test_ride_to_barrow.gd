@@ -1,6 +1,7 @@
 extends SceneTree
 ## From Harrow's Stable to the Hollowbone Barrow as a player does it: up by the interact key beside her, the forward key held and
 ## the view on the compass mark, a turn aside where she makes no way, and down again by the interact key at the archway.
+##   RB0  beside her at the stable, looking at her, the key means her and not the stable's card; looking at the rail, the card
 ##   RB1  the key puts him in the saddle        RB2  she comes to the mark, without a swim, at a trot
 ##   RB3  the key puts him on his feet beside the archway, on ground, and the prompt there is the barrow's
 ##   RB4  planted: with a wall round the stable's yard she does not come there
@@ -50,20 +51,21 @@ func _to(a: RigActor, p: Vector3) -> void:
 	await _ticks(10)
 
 
-## Where he stands so that the prompt names her: he steps round her till it does, as a player would (the rail is nearer on one side).
-func _beside(vm: ValleyMounts, slot: int, hb: HorseBody, anchor: Vector3) -> Vector3:
+## What the key means to one who stands at `deg` round her (0 her head, 90 her left), `m` from the middle of her, looking at `at`.
+func _means(vm: ValleyMounts, slot: int, hb: HorseBody, deg: float, m: float, at: Vector3) -> String:
 	var a := v.player_actor
-	var out := Vector3.INF
-	var n := {}
-	for k in 12:
-		var p := hb.global_position + hb.forward().rotated(Vector3.UP, TAU * k / 12.0) * 1.7
-		await _to(a, p)
-		var kind := String(vm.interact_target(slot).get("kind", "nothing"))
-		n[kind] = int(n.get(kind, 0)) + 1
-		if kind == "mount" and (out == Vector3.INF or p.distance_to(anchor) > out.distance_to(anchor)):
-			out = p
-	print("      round her, 1.7 m off, the key means: %s" % n)
-	return out if out.is_finite() else hb.global_position
+	var p := hb.global_position + hb.forward().rotated(Vector3.UP, deg_to_rad(deg)) * m
+	await _to(a, p)
+	a.face_yaw = atan2(at.x - a.global_position.x, at.z - a.global_position.z)
+	return String(vm.interact_target(slot).get("kind", "nothing"))
+
+
+## Where he stands so that the prompt names her: her left side if it does there, else he steps round her.
+func _beside(vm: ValleyMounts, slot: int, hb: HorseBody) -> float:
+	for deg: float in [90.0, 110.0, 70.0, 130.0, 270.0, 250.0, 290.0, 180.0]:
+		if await _means(vm, slot, hb, deg, 1.25, hb.global_position) == "mount":
+			return deg
+	return 90.0
 
 
 ## {near, s, turns, swam, bridge, way: [points]}
@@ -122,8 +124,17 @@ func _run() -> void:
 	var hb := vm.body(slot)
 	var from := hb.global_position
 	var heading := hb.heading
-	var beside := await _beside(vm, slot, hb, anchor)
-	await _to(a, beside)
+	var got := {}
+	for deg: float in [60.0, 90.0, 120.0, 240.0, 270.0, 300.0]:
+		for m: float in [1.1, 1.6]:
+			got["%d at %.1f m" % [deg, m]] = await _means(vm, slot, hb, deg, m, hb.global_position)
+	var other := got.keys().filter(func(k: String) -> bool: return got[k] != "mount")
+	_ok("RB0", other.is_empty(), "looking at her from either side, the key means her at %d of %d places %s" % [got.size() - other.size(), got.size(), other])
+	var rail := await _means(vm, slot, hb, 90.0, 1.25, anchor)
+	_ok("RB0", rail == "card", "from her left side, looking at the rail (%s), it means the stable's card: %s" % [anchor.snappedf(0.1), rail])
+	var side := await _beside(vm, slot, hb)
+	await _means(vm, slot, hb, side, 1.25, hb.global_position)
+	print("      he gets on from %d degrees round her (90 is her left)" % side)
 	var said := vm.prompt_for(slot)
 	await _key(&"interact")
 	var up := await _until(func() -> bool: return vm.is_mounted(slot) and vm._getting_on(slot) == null, 15.0)
@@ -155,7 +166,7 @@ func _run() -> void:
 		b.global_position = from + u * 9.0
 		b.rotation.y = TAU * k / 24.0
 	hb.place(from, heading)
-	await _to(a, beside)
+	await _means(vm, slot, hb, side, 1.25, hb.global_position)
 	await _key(&"interact")
 	up = await _until(func() -> bool: return vm.is_mounted(slot) and vm._getting_on(slot) == null, 15.0)
 	r = await _ride(hb, mark)
