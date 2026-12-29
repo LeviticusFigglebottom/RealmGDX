@@ -2243,6 +2243,7 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		"caption_strip": caption_strip,
 		"world_hud": world_hud,
 		"hud": hud,
+		"journey": journey_session,
 	})
 	hearth_activities.register_slot(local_slot, {
 		"person_id": int(p.get("person", 2000 + local_slot)),
@@ -2254,6 +2255,13 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		hearth_activities.activity_opened.connect(cb_open)
 	if not hearth_activities.activity_closed.is_connected(cb_close):
 		hearth_activities.activity_closed.connect(cb_close)
+
+
+## The journey this evening belongs to (its valley waits outside), null in an inn of its own.
+func journey_session() -> ValleySession:
+	var launcher := FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = launcher.get(&"_parked_valley") if launcher != null else null
+	return (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
 
 
 func action_open_inn_activity(station_id: String, slot_id: int = -1) -> Dictionary:
