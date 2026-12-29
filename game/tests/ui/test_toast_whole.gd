@@ -4,6 +4,7 @@ extends SceneTree
 ##   TW2 it stands long enough to be read
 ##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
 ##   TW4 in another place nothing more is said of the one before
+##   TW6 with a blade at work: right of the middle, one line at a time, nothing lost; back in its row when the blade rests
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -84,6 +85,33 @@ func _run() -> void:
 	p = await _panels(hud)
 	HudT.planted_cut = false
 	_ok(_all(p) == "The Hollow: a store of jars", "TW5 planted: pushed off and never told is seen", str(p))
+	var words := ["Nobody else saw you, but Edyth knows your face. Word will reach the watch through the town's talk.", "Found: The windmill"]
+	hud.show_toast("Edyth: Heaven willing, stop it!")
+	hud.tick_hud_effects(0.2)
+	for w2: String in words:
+		hud.show_toast(w2)
+	var stacked := hud._status_toast_lbl.text.split("\n").size()
+	hud.set_blade(true, 0.05)
+	await process_frame
+	await process_frame
+	var panel := hud._status_toast_panel.get_global_rect()
+	var mid := hud._viewport_size().x * 0.5
+	var free := panel.position.x > mid * 1.25 and not panel.intersects(Rect2(mid * 0.8, hud._viewport_size().y * 0.3, mid * 0.4, hud._viewport_size().y * 0.7))
+	p = []
+	for t in 1200:
+		hud.set_blade(true, 0.05)
+		if hud._status_toast_timer <= 0.0:
+			break
+		if p.is_empty() or p[-1] != hud._status_toast_lbl.text:
+			p.append(hud._status_toast_lbl.text)
+		hud.tick_hud_effects(0.05)
+	_ok(stacked > 1 and free, "TW6 in a fight the lines stand beside the fight", "%s, middle %.0f" % [panel, mid])
+	_ok(p.size() == 3 and words.all(func(x: String) -> bool: return p.has(x)), "TW6 one at a time and all of them", str(p))
+	hud.set_blade(false, 99.0)
+	hud.show_toast("Saved.")
+	await process_frame
+	await process_frame
+	_ok(absf(hud._status_toast_panel.get_global_rect().get_center().x - mid) < 40.0, "TW6 the blade rests: they stand in their row again", str(hud._status_toast_panel.get_global_rect()))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

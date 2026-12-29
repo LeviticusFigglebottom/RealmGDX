@@ -203,7 +203,7 @@ func _test_live_soundbank_folk_people() -> void:
 		return (pv.said as Array).size() - was
 	var loud: int = babble.call(false)
 	var still: int = babble.call(true)
-	_ok("VC5", loud > 0 and still == 0, "while somebody talks with him no neighbour laughs or babbles; before, they do", "%d before, %d in the talk" % [loud, still])
+	_ok("VC5", "while somebody talks with him no neighbour laughs or babbles; before, they do", loud > 0 and still == 0, "%d before, %d in the talk" % [loud, still])
 
 	host.free()
 	await process_frame
