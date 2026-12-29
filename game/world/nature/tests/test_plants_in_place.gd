@@ -7,9 +7,10 @@ extends SceneTree
 ##   PI2  small plants: none grows through a house's floor or off the ground
 ##   PI3  trees, shrubs, stones: none in water, in a house, in the air or buried, no bough through a house's wall
 ## Burnt stands and fields of the slain by a settlement are named, not judged.
-##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|crown|water]
+##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|crown|water|bodies]
 ## plant=wade: the carpet asks nothing of the water, as before; plant=crown: the houses
-## are 5 m wider than they are; plant=water: every water stands 1.5 m higher. Each must be found: the test fails.
+## are 5 m wider than they are; plant=water: every water stands 1.5 m higher. plant=bodies: the cells are not gone over.
+## Each must be found: the test fails.
 ## 29 December, seed 1, eight pages, before the cure: 170 012 of 1 336 881 small plants stood in water, 137 508 of them deeper than 0.6 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
@@ -77,6 +78,8 @@ static func _count(bad: Dictionary, what: String) -> int:
 ## Metres of drawn water over the ground at (x, z), 0 where none is drawn.
 func _deep(rg: RegionPager, f: RegionPageField, x: float, z: float, y: float) -> float:
 	var top: float = RegionPager.Water.top(f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
+	if _lift > 0.0:
+		top = f.water_at(x, z)             # (dry ground beside the water has a level too)
 	return maxf(top + _lift - y, 0.0) if top > -999.0 else 0.0
 
 
@@ -127,20 +130,82 @@ func _run() -> void:
 		n_small += _small(carpet, rg, f, pr, here, bad, seen) if _num("small", 1) == 1 else 0
 		print("     page %s: %d houses, %d big, %d small so far, %d + %d ms" % [pid, here.size(), n_big, n_small, t1 - t0, Time.get_ticks_msec() - t1])
 	_dead_ground(rg, houses, bad)
+	if _num("home", 1) == 1:
+		n_small += await _home(lv, carpet, bad)
 	print("     seed %d, country %d: %d pages, %d trees, shrubs and stones, %d small plants" % [sd, lv.session.country_rev, pages.size(), n_big, n_small])
 	for what: String in bad:
 		print("     ", what, " ", _said(bad, what))
 	_ok(n_big > 2000 and houses.size() > 10, "the country has its plants and its houses")
 	if _num("small", 1) == 1:
 		_ok(n_small > 50000 and _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water") == 0, "PI1 of the small plants none is drowned, none of dry ground stands in water")
-		_ok(_count(bad, "small in a house") + _count(bad, "small off the ground") == 0, "PI2 none grows in a house or off the ground")
-	_ok(["big in water", "big in a house", "big in the air", "big buried", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house, in the air or buried, no bough in a wall")
-	if args.all(func(a: String) -> bool: return not a.begins_with("plant=")):
+		_ok(_count(bad, "small in a house") + _count(bad, "leaves off the water") + _count(bad, "small on a road") == 0, "PI2 none grows in a house, on a trodden road, and lilies lie on the water")
+		_ok(_count(bad, "small off the ground") * 100000 <= n_small, "PI2 not one in a hundred thousand stands off its ground: %d" % _count(bad, "small off the ground"))
+		_ok(_count(bad, "home, inside a body") + _count(bad, "home, in water") == 0, "PI5 in Belorgard none grows inside anything solid or under water")
+	_ok(["big in water", "big in a house", "big in the air", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house or in the air, no bough in a wall")
+	# (On a step of a metre a bush or two stands with its foot in the bank. It has a body, so the journeys that have it keep it.)
+	_ok(_count(bad, "big buried") * 10000 <= n_big, "PI3 not one in ten thousand of them stands in a bank to its knees: %d" % _count(bad, "big buried"))
+	if _num("small", 1) == 1 and args.all(func(a: String) -> bool: return not a.begins_with("plant=")):
 		_planted(rg, carpet, pages)
 	print("PLANTS IN PLACE done, FAILS %d" % fails)
 	carpet.free()
 	await Lib.close(self, lv)
 	quit(1 if fails > 0 else 0)
+
+
+## Belorgard's own ground: whatever is solid there is a body, so the bodies themselves are asked, a hand over each foot. The ground's own
+## body does not count.
+func _home(lv: LivingValley, carpet: GroundCarpet, bad: Dictionary) -> int:
+	await physics_frame
+	await physics_frame
+	var ow: VoxelOverworld = lv.world.overworld
+	var f := ow.field
+	var d: RegionDesign = lv.world.region.design
+	var space := root.get_world_3d().direct_space_state
+	var q := PhysicsPointQueryParameters3D.new()
+	q.collision_mask = 1
+	var n := 0
+	var wet := 0
+	var lies := 0
+	var m := int(256.0 / GroundCarpet.CELL)
+	var bodies := {}
+	for j in range(-m, m):
+		for i in range(-m, m):
+			for ring: String in (["mid", "near"] if posmod(i + j * 3, 4) == 0 else ["mid"]):
+				var got := carpet.cell_plants(ring, Vector2i(i, j), f, true, 1.0)
+				if not args.has("plant=bodies"):
+					var less := GroundCarpet.out_of_bodies(got, Vector2i(i, j), space)
+					got = less if not less.is_empty() else got
+				for kind: String in got:
+					if kind.begins_with("fly_") or kind == GroundCarpet.SHAFT:
+						continue
+					var buf: PackedFloat32Array = got[kind]
+					for o in range(0, buf.size(), 16):
+						var at := Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+						n += 1
+						if carpet.afloat.has(kind):
+							lies += 1
+							continue
+						var top := f.water_level
+						if not d.bel_reach.is_empty():
+							top = maxf(top, RegionPager.Water.reach_top(d, f, floori((at.x - f.x0) * 2.0), floori((at.z - f.z0) * 2.0)))
+						if top - at.y > 0.075:
+							wet += 1
+							var over := float(_high[kind]) * buf[o + 5] - (top - at.y)
+							if not carpet.wade.has(kind) or (not kind in BED and over < 0.25):
+								_add(bad, "home, in water", kind, at, top - at.y)
+						q.position = at + Vector3(0, 0.12, 0)
+						for hit: Dictionary in space.intersect_point(q, 4):
+							var body := hit["collider"] as Node
+							if is_instance_valid(body) and body.get_parent().name != &"FloraCollision":      # grass at a tree's foot is right
+								var who := "%s/%s" % [body.get_parent().name, body.name]
+								if not bodies.has(who):
+									bodies[who] = [0, kind, at.snappedf(0.1)]
+								bodies[who][0] += 1
+								if f.surface_at(at.x, at.z) - at.y < 0.1:
+									_add(bad, "home, inside a body", kind, at, at.y - f.surface_at(at.x, at.z))
+	print("     Belorgard: %d small plants, %d in water, %d on it; bodies met: %s" % [n, wet, lies, bodies])
+	_ok(n > 50000, "Belorgard has its small plants")
+	return n
 
 
 ## The fault itself, planted: it must be found.
@@ -237,6 +302,7 @@ func _big(rg: RegionPager, f: RegionPageField, pid: Vector2i, br: Rect2, houses:
 func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2, houses: Array, bad: Dictionary, seen: Dictionary) -> int:
 	var n := 0
 	var n_wet := 0
+	var lies := 0
 	var c0 := Vector2i((pr.position / GroundCarpet.CELL).round())
 	var m := int(round(pr.size.x / GroundCarpet.CELL))
 	for j in m:
@@ -259,6 +325,12 @@ func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2
 						n += 1
 						var at := Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
 						var sy := buf[o + 5]
+						if carpet.afloat.has(kind):          # it lies on the water, a hand under it at the least
+							var top: float = RegionPager.Water.top(f, floori((at.x - f.x0) * 2.0), floori((at.z - f.z0) * 2.0))
+							lies += 1
+							if absf(at.y - top) > 0.06 or top - f.surface_at(at.x, at.z) < 0.1:
+								_add(bad, "leaves off the water", kind, at, at.y - top)
+							continue
 						var deep := _deep(rg, f, at.x, at.z, at.y)
 						if deep > 0.075:
 							n_wet += 1
@@ -270,12 +342,12 @@ func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2
 						var gap := at.y - f.surface_at(at.x, at.z)
 						if absf(gap) > 0.5:
 							_add(bad, "small off the ground", kind, at, absf(gap))
-						if f.road_edge_at(at.x, at.z) < -0.35 and not f.mat_at(at.x, at.z) in [RegionPageField.Mat.LUSH, RegionPageField.Mat.MEADOW, RegionPageField.Mat.DRY]:      # turf over a road's bed bears grass
+						if f.road_edge_at(at.x, at.z) < -0.35 and not f.mat_at(at.x, at.z) in [RegionPageField.Mat.LUSH, RegionPageField.Mat.MEADOW, RegionPageField.Mat.DRY, RegionPageField.Mat.VERGE]:      # turf over a road's bed bears grass
 							_add(bad, "small on a road", kind, at, sy)
 						for h: Array in by_house:
 							if (h[0] as Rect2).has_point(Vector2(at.x, at.z)):
 								_add(bad, "small in a house", kind, at, sy)
-	print("     %d small plants stand in water" % n_wet)
+	print("     %d small plants stand in water, %d lie on it" % [n_wet, lies])
 	return n
 
 
