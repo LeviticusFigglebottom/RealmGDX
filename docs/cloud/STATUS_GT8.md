@@ -11,12 +11,13 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - test_world_key_receivers KR3, `dig_tool`.
 - test_closed_in_the_valley CV3, its own plant.
 - test_site_dungeon_build beast_nest seed 8919 tier 2, stair K00: red on fed5ee5cde too, and on 23 December on another branch.
+- test_db_barrow_e2e BE1: it wants the open country off, which is on by default since 25 December (RES_1229_204721).
 - PH1 `s3_site_12 plate4` on branches without 9c8ba4b5.
 
 **Red and of the branch, open when I last ran them:**
-- claude/prod-dungeons-r29 f4f250df: the new puzzle model "train" (43 SCRIPT ERRORs, P1, S1).
+- claude/prod-dungeons-r29 6079cd95 (and f4f250df): the new puzzle model "train" (43 SCRIPT ERRORs, P1, S1).
 - claude/prod-rooms-r29 ff9efc99: the hall of older journeys is changed (green on people 0eef296b); 79 of 319 rooms in the audit.
-- claude/prod-worldgen-r29 f0a1d85b: test_settlement_doors, 30 of 39 doorways in seed 2, stilt houses.
+- claude/prod-worldgen-r29 95ae770b (and before): test_settlement_doors, 30 of 39 doorways in seed 2, stilt houses.
 - claude/prod-people-r29 0eef296b: test_struck_people SP9, 0 of 50 blows land; test_life_sentence LS1b turned from run to run on 1cddf234.
 - claude/prod-slopes-r29 4498dd1c: RC1, one corner of 7569.
 - Tests that turn by chance: test_riding_growers RG2 and its plant; test_tpose_detector's plant "thrown as before"; test_valley_mounts PERF and SOUND.

@@ -5,9 +5,11 @@
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
-test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); the row also asks for `lv.world.region == null`, and the open country is on by default since 25 December. So the test is behind the switch, not the barrow broken; The row REGION0 says nothing: the test sets REALM_REGION to "" itself before it begins, so the country was on there too. A copy that sets it to "0" (row PROBE) and the test on 86ae59887d (row BASE86AE) follow.
+test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); the row also asks for `lv.world.region == null`, and the open country is on by default since 25 December. So the test is behind the switch, the barrow is not broken: a copy that turns the country off (row PROBE) has BE1 green, and 86ae59887d is red in it with the same words (row BASE86AE). Mend: drop `lv.world.region == null` from the row, or set REALM_REGION to "0" in `_run`, where it sets "" today. (The row REGION0 says nothing: that same line undid my setting.)
 
 **The 22 SCRIPT ERRORs of test_db_bosses_unit (42 of 42 rows green) are the "train" puzzle again:** SitePuzzleModels.goal reads `P.n`, as on f4f250df (1229_190308).
+
+**test_site_puzzles is as on f4f250df:** P1 and S1 red, 43 SCRIPT ERRORs, the same five haunted_manor plans (tiers 4 and 6) with NO_LOGIC_WAY.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
