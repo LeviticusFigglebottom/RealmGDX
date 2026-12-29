@@ -42,6 +42,7 @@ var _lamp: Node3D = null
 var _goal := Vector3.INF
 var _spot_cache: Dictionary = {}
 var _spot_world_id := 0
+var _spot_rev := -1                   # EarthLedger.ground_rev they were asked at
 var _deep_sid := 0
 var _deep_val := 0
 
@@ -106,8 +107,9 @@ func _deep_of(s: Object) -> int:
 func _spot_cached(lv: Node, id: String) -> Vector3:
 	var w: Variant = lv.get(&"world")
 	var wid := (w as Object).get_instance_id() if w is Object and is_instance_valid(w) else 0
-	if wid != _spot_world_id:
+	if wid != _spot_world_id or _spot_rev != EarthLedger.ground_rev:
 		_spot_world_id = wid
+		_spot_rev = EarthLedger.ground_rev
 		_spot_cache.clear()
 	if wid != 0 and _spot_cache.has(id):
 		return _spot_cache[id] as Vector3
