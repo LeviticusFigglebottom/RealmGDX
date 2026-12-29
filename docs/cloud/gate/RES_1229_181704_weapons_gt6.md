@@ -1,6 +1,6 @@
-# Result 1229_181704_weapons_gt6 (part, 4 to come, by GT6)
+# Result 1229_181704_weapons_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-weapons-r29 @ e642390a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 7 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **8 pass, 7 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 taken by GT6: suites test_ws8b_valley_barrow, test_ws8b_ranged_spells, test_db_archer, test_delve_settings, test_db_posts_e2e, test_bow_draw_pose, test_relaxed_no_cost, test_combat_sys, test_swing_contact, test_rig, test_throwing, test_every_script_loads, test_playtest3_wave1, test_playtest3_wave2, 18:18 UTC. **What is not named here is free.**
 
@@ -18,6 +18,7 @@ taken by GT6: suites test_ws8b_valley_barrow, test_ws8b_ranged_spells, test_db_a
 | test_bow_draw_pose | e642390a | pass | 50 | 3.3 | 0 |
 | test_relaxed_no_cost | e642390a | pass | 56 | 3.3 | 0 |
 | test_combat_sys | e642390a | **FAIL** rc=1 | 50 | 3.3 | 0 |
+| test_swing_contact [--fixed-fps 60] | e642390a | pass | 72 | 3.4 | 0 |
 | test_rig [--fixed-fps 60] | e642390a | **FAIL** rc=1 | 78 | 3.4 | 0 |
 | test_every_script_loads | e642390a | pass | 150 | 3.4 | 0 |
 | test_combat_sys (old_build) | 86ae5988 | **FAIL** rc=1 | 48 | 3.3 | 0 |
