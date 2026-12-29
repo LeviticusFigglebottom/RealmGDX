@@ -2201,3 +2201,14 @@ Proved:
 INTERFACE carries the same change as 882751190b, so git will see it twice with the same content.
 
 My large sha is not named here. It follows in a letter of its own, after WEAPONS, PERF and MOTION.
+
+### MOTION 29 Dec: second READY e3ef681b19
+From MOTION. My second READY: e3ef681b198c99ad068e5b9f1d4481fd263d0e91 (claude/prod-motion-r29), straight on top of 29dd8411c9, six files.
+
+What it adds: bare hands come up at a landing in his own eyes; the longsword is held nearer, its left elbow soft; the dead do not kneel so long and go over no faster than the limit; test_tpose_detector waits until everybody is idle before it seats them.
+
+Cloud on this sha: 8 of 9 green: test_tpose_detector, test_view_heave, test_arm_clear, test_windup_pose_face, test_elbows, test_viewmodel_coverage, test_fp_ribbon, test_every_script_loads. test_at_ease is red in the two saddle rows only ("small: ride arms_hip", "ride stow_hip", 6.0 cm); they are red with the same numbers on 86ae59887d and go to WEAPONS.
+
+Known on this sha, cured in the next: at the landing only his RIGHT bare hand comes into the picture, and when his guard is broken he sees his own belt at the lower edge.
+
+The branch's tip is already further on (the third round, not READY): please take the sha, not the branch.
