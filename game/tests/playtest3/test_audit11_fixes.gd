@@ -1,5 +1,7 @@
 extends SceneTree
-## Round 2 regression gate: QA AUDIT_11 rows 1-8 + smalls, WorldParking audio, WaysideLife zero-churn, and F1 spike log.
+## QA AUDIT_11: a sentence begins with a capital, the level a clue points to, the fair of every people, an old debt while he was away;
+## the parked world's audio and the frame-spike log. The rest of rows 1 to 8 is proved by the lanes that cured them: test_n_evening,
+## test_n_water_rules, test_town_fair, test_m_collectors_live, test_db_trophy, test_toast_whole.
 ## Run: godot --headless --path game --script res://tests/playtest3/test_audit11_fixes.gd
 
 var _pass := 0
@@ -20,48 +22,15 @@ func _ok(tag: String, cond: bool, msg: String, detail := "") -> void:
 		print("[FAIL] [%s] %s%s" % [tag, msg, (" (" + detail + ")") if detail != "" else ""])
 
 
-class HostStub extends Node:
-	var session: Object
-	var local_slot := 0
-
-
 func _run() -> void:
 	print("=== AUDIT 11 & STEP 4 REGRESSION SUITE ===")
-	_test_row1_matter_suppresses_gossip()
 	_test_row2_curfew_inn_and_barred_theft()
-	_test_row3_drinks_memory_and_regular()
-	_test_row4_wade_rescue_and_thanks()
 	_test_row5_and_smalls()
 	_test_row6_fair_not_before_feast()
-	_test_row7_collector_away_and_hint()
-	_test_row8_trophy_toast_drop_and_envelope()
+	_test_row7_old_debt_while_away()
 	_test_step4_parking_wayside_and_spikes()
 	print("AUDIT11_SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
-
-
-func _test_row1_matter_suppresses_gossip() -> void:
-	var before: Array = [
-		{"who": 1, "text": "Good day.", "kind": "greet"},
-		{"who": 1, "text": "Grain is dear this week.", "kind": "town"},
-		{"who": 1, "text": "The old king is dead.", "kind": "town", "fate": 7},
-		{"who": 1, "text": "You drove off the wolves.", "kind": "deed"},
-		{"who": 1, "text": "Ooh, what's that? What does it do?", "kind": "tic"},
-		{"who": 1, "text": "I need a pair of hands.", "kind": "hook"},
-	]
-	var matter := {"who": 1, "text": "If I say it aloud we eat nettles till spring.", "kind": "deed"}
-	var p := SettlementTalk.matter_alone(before, before + [matter])
-	var say: Array = (p["say"] as Array).map(func(l: Dictionary) -> String: return l["text"])
-	var later: Array = (p["later"] as Array).map(func(l: Dictionary) -> String: return l["text"])
-	_ok("A11-1", bool(p["spoke"]) and say == ["I need a pair of hands.", matter["text"]],
-		"a village's matter is said without the greeting, the prices and the season round it", str(say))
-	_ok("A11-1", later == ["The old king is dead.", "You drove off the wolves."],
-		"what is told once only waits for the next talk and is not lost", str(later))
-	var q := SettlementTalk.matter_alone(before, before + [{"who": 1, "text": "They are pleased with it.", "kind": "place"}])
-	_ok("A11-1", not bool(q["spoke"]) and (q["say"] as Array).size() == before.size() + 1 and (q["later"] as Array).is_empty(),
-		"where no matter spoke, his own deed told by the service hides nothing")
-	_ok("A11-4", ValleyTalk.rescue_fits([before[0], before[4]]) and not ValleyTalk.rescue_fits([before[0], matter]),
-		"the remark on his rescue is made beside a greeting, never after a matter")
 
 
 func _test_row2_curfew_inn_and_barred_theft() -> void:
@@ -80,96 +49,15 @@ func _test_row2_curfew_inn_and_barred_theft() -> void:
 	ev.room = {"floor": 10.0, "ground": PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(8, 6), Vector2(0, 6)])}
 	_ok("A11-2", ev.holds(Vector3(4, 10, 3), "b1") and ev.holds(Vector3(4, 13.2, 3), "b1") and not ev.holds(Vector3(4, 10, -1), "b1") and not ev.holds(Vector3(4, 10, 3), "b2"),
 		"who stands before the barred door is not in the room, near as it is")
-	var tl := TownLife.new()
-	var late_ok := tl._late_bed_ok(null, inn_biz, {"friend": 0})
-	var late_banned := tl._late_bed_ok(null, inn_biz, {"friend": -60})
-	var shop_biz := inn_biz.merged({"kind": "general_shop"}, true)
-	var late_shop := tl._late_bed_ok(null, shop_biz, {"friend": 0})
-	_ok("A11-2", late_ok and not late_banned and not late_shop,
-		"curfewed inn still lets a bed unless banned; shops stay shut",
-		"inn=%s banned=%s shop=%s" % [late_ok, late_banned, late_shop])
-
-
-func _test_row3_drinks_memory_and_regular() -> void:
-	var sess := ValleySession.new()
-	sess.boot({"seed": 1})
-	var who: Array = [{"name": "Ruadhain", "keeper": false}, {"name": "Eilina", "keeper": false}]
-	for n: String in TownEvening.stood_a_drink(who, "Marta"):
-		TownMemory.note(sess, 0, 42, n, "met")
-	var mem := TownMemory.of(sess)
-	var tomorrow := TownMemory.tick_of(sess) + 1440
-	var knows := func(name: String) -> bool:
-		return mem.to_tell(0, 42, name, tomorrow).any(func(r: Dictionary) -> bool: return String(r["kind"]) == "met" and int(r["days"]) == 1)
-	_ok("A11-3", knows.call("Ruadhain") and knows.call("Eilina") and knows.call("Marta"), "who had a drink of him knows him the next evening, and the keeper too")
-	_ok("A11-3", not knows.call("Hanne"), "who was not there has not seen him before")
-	TownMemory.note(sess, 0, 43, TownMemory.ALL, "met")
-	_ok("A11-3", mem.to_tell(0, 43, "Hanne", tomorrow).size() == 1, "planted: a note to the whole town would have her remember his boots")
-	var host := HostStub.new()
-	host.session = sess
-	var tl := TownLife.new()
-	var biz := {"sid": "s42", "keeper": "Marta"}
-	var named := tl.known_as(host, biz, 2)
-	var other := tl.known_as(host, {"sid": "s42", "keeper": "Orla"}, 2)
-	_ok("A11-3", named == TownCatalog.word("friend_by_name") and named != "" and other == TownModel.friend_words(0) and tl.known_as(host, biz, 12) == TownModel.friend_words(12),
-		"the keeper he drank with no longer thinks of him as a stranger, and he is not a regular for one round", "'%s', another '%s'" % [named, other])
-	host.free()
-
-
-func _test_row4_wade_rescue_and_thanks() -> void:
-	var sess := ValleySession.new()
-	sess.boot({"seed": 1})
-	var dummy_host := Node3D.new()
-	dummy_host.set_script(preload("res://scenes/valley/living_valley.gd"))
-	# Test pure rescue state and card choices directly via ValleyWater node with mock host.
-	dummy_host.free()
-	var vw := ValleyWater.new()
-	vw.name = ValleyWater.NODE_NAME
-	var host := Node.new()
-	host.set_meta(&"s", sess)
-	var mock_script := GDScript.new()
-	mock_script.source_code = "extends Node\nvar session: Object\nvar local_slot: int = 0\n"
-	mock_script.reload()
-	host.set_script(mock_script)
-	host.set(&"session", sess)
-	host.add_child(vw)
-	vw.host = host
-	vw.post_pos = Vector3(10.0, 0.0, 10.0)
-	vw.drowned[0] = Vector3(12.0, 0.0, 12.0)
-	# Seed journey rescue state via rescue() helper with a mock beside_wade fallback (world == null).
-	var day := vw._today_day()
-	sess.journey["wade_rescue"] = {"0": {"day": day, "thanked": false, "heard": false}}
-	_ok("A11-4", vw.wade_rescued_today(0), "wade_rescued_today true on rescue day")
-	var choices := vw.card_choices(0)
-	_ok("A11-4", not choices.is_empty() and String((choices[0] as Dictionary).get("id", "")) == "thank",
-		"Osric Wade card puts 'thank' choice first after rescue", str(choices[0]))
-	var thanked := vw.choose(0, "thank")
-	var choices_after := vw.card_choices(0)
-	_ok("A11-4", bool(thanked.get("ok", false)) and String(thanked.get("line", "")).contains("millrace")
-		and not choices_after.any(func(c: Dictionary) -> bool: return String(c.get("id", "")) == "thank"),
-		"thanking Wade returns rescue line and clears the choice once", String(thanked.get("line", "")))
-	var now := vw._now_tick()
-	sess.journey["wade_rescue"] = {"0": {"day": -5, "tick": now - 240, "thanked": false, "heard": false}}
-	var past_midnight := vw.wade_rescued_today(0)
-	sess.journey["wade_rescue"] = {"0": {"day": day, "tick": now - 1500, "thanked": false, "heard": false}}
-	_ok("A11-4", past_midnight and not vw.wade_rescued_today(0), "pulled out before midnight and awake after it, he can still thank Wade; two days later the matter is over")
-	sess.journey["wade_rescue"] = {"0": {"day": day, "thanked": true, "heard": false}}
-	var n1 := ValleyWater.neighbour_rescue_line(host, 0)
-	var n2 := ValleyWater.neighbour_rescue_line(host, 0)
-	_ok("A11-4", n1.contains("Osric Wade") and n2 == "",
-		"one neighbour remarks on Osric Wade's rescue once that day", "'%s' then '%s'" % [n1, n2])
-	host.free()
 
 
 func _test_row5_and_smalls() -> void:
-	var tale := ChronicleFormat.told("FEUD The feud in Draunbrook escalates (strike 2)")
-	_ok("A11-5", not tale.contains("(strike") and tale.contains("grows more bitter"),
-		"ChronicleFormat.told strips (strike N) and turns FEUD escalates to prose", tale)
+	var tale := TownEvening.told_as("FEUD The feud in Draunbrook escalates (strike 2)", 0)
+	_ok("A11-5", not tale.contains("(strike") and tale.contains("Draunbrook"),
+		"the old story is told without the engine's counter", tale)
 	var cap := ChronicleFormat.capitalize_sentences("\"Here is us. south-west, here, is Fenothas.\"")
 	_ok("A11-SMALL", cap.contains("Here is us. South-west, here, is Fenothas."),
 		"compass direction at sentence start is capitalized", cap)
-	var prompt := TavernEvening.word("met_prompt", {"who": "Eilina"})
-	_ok("A11-SMALL", prompt == "[@interact] Set out with Eilina" and not prompt.contains("Take leave"),
-		"morning guide prompt reads 'Set out with' rather than farewell", prompt)
 	var plan := {
 		"kind": "mine",
 		"levels": [
@@ -199,8 +87,8 @@ func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
 
 
 ## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
-## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
-## season's end) would have put before their feast.
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (the market
+## day nearest the feast) would have put before it.
 func _test_row6_fair_not_before_feast() -> void:
 	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
 	var dpy := int(cal.get("days_per_year", 360))
@@ -228,7 +116,7 @@ func _test_row6_fair_not_before_feast() -> void:
 					continue
 				feasts += 1
 				var d := int(fair["day"]) - dpy
-				if d >= (int(fair["season"]) + 1) * dps:
+				if posmod(mo - dpy - at, every) * 2 > every:
 					cut += 1
 				if d < at or d > at + every - 1:
 					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
@@ -239,52 +127,23 @@ func _test_row6_fair_not_before_feast() -> void:
 			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
 	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
 		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
-	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
+	_ok("A11-6", cut > 0, "control: the market day nearest the feast would have stood before it for some", "%d of %d" % [cut, feasts])
 
 
-func _test_row7_collector_away_and_hint() -> void:
+## Who never met the collector owes nothing new, and what he owed before stands to the copper (QA audit 12, 1).
+func _test_row7_old_debt_while_away() -> void:
 	var sess := ValleySession.new()
 	sess.boot({"seed": 1})
 	var rc := RealmCollectors.of(sess)
-	rc.set_slot_in_valley(0, false)
-	rc.set_slot_in_valley(1, true)
-	rc.visit = {"day": 100, "open": true, "closed": false, "realm": 1, "realm_name": "Test Realm", "collector": "Reeve Aldous",
-		"rate_bp": 500, "base_bp": 500, "war_bp": 0, "wars": 0, "enemies": [], "arrive_tick": 100 * 1440 + 540, "seen_slots": {1: true}}
-	rc.slots[0] = {"arrears": 0, "due": {"day": 100, "amount": 8, "outcome": ""}}
-	rc.slots[1] = {"arrears": 0, "due": {"day": 100, "amount": 8, "outcome": ""}}
-	rc._close_visit(100 * 1440 + 1020)
-	var s0_out := String((rc.slots[0]["due"] as Dictionary).get("outcome", ""))
-	var s0_arr := int(rc.slots[0].get("arrears", -1))
-	var s1_out := String((rc.slots[1]["due"] as Dictionary).get("outcome", ""))
-	var s1_arr := int(rc.slots[1].get("arrears", -1))
-	rc.visit["open"] = true
-	rc.visit["seen_slots"] = {}
-	rc.slots[0] = {"arrears": 0, "due": {"day": 100, "amount": 20, "arrears": 12, "arrears_with": 15, "outcome": ""}}
-	rc._close_visit(100 * 1440 + 1020)
-	_ok("A11-7", int(rc.slots[0]["arrears"]) == 12, "being away forgives no old debt", "12 owed before, %d after" % int(rc.slots[0]["arrears"]))
-	rc.reset()
-	_ok("A11-7", rc.slot_present.is_empty(), "a fresh world does not remember who was away")
-	var hint := rc._line("collector_silent_hint")
-	_ok("A11-7", s0_out == "away" and s0_arr == 0 and s1_out == "absent" and s1_arr == 8,
-		"away player incurs 0 absent arrears while present player incurs arrears",
-		"away=(%s,%d) present=(%s,%d)" % [s0_out, s0_arr, s1_out, s1_arr])
-	_ok("A11-7", hint.contains("refusal") and hint.contains("unrest"),
-		"collector silent/leave hint warns of refusal and unrest", hint)
-
-
-func _test_row8_trophy_toast_drop_and_envelope() -> void:
-	var hud := ValleyHUD.new()
-	var msg := "One thing is left to be taken from the body by hand: a tusk."
-	hud._toasts_waiting.append(msg)
-	hud._toasts_waiting.append("Keep this line.")
-	hud.drop_toast(msg)
-	_ok("A11-8", not hud._toasts_waiting.has(msg) and hud._toasts_waiting.has("Keep this line."),
-		"ValleyHUD.drop_toast purges stale trophy_left lines from waiting toast queue", str(hud._toasts_waiting))
-	hud.free()
-	var outer := {"ok": true, "result": {"ok": false, "why": "already_laid"}}
-	var inner: Dictionary = outer.get("result", outer)
-	_ok("A11-8", not bool(inner.get("ok", false)),
-		"unwrapped submit_sim_command envelope rejects already_laid trophy", str(inner))
+	for planted: bool in [false, true]:
+		RealmCollectors.planted_absent_owes = planted
+		rc.visit = {"day": 100, "open": true, "closed": false, "realm": 1, "realm_name": "Test Realm", "collector": "Reeve Aldous",
+			"rate_bp": 500, "base_bp": 500, "war_bp": 0, "wars": 0, "enemies": [], "arrive_tick": 100 * 1440 + 540}
+		rc.slots[0] = {"arrears": 0, "due": {"day": 100, "amount": 20, "arrears": 12, "arrears_with": 15, "outcome": ""}}
+		rc._close_visit(100 * 1440 + 1020)
+		var left := int(rc.slots[0]["arrears"])
+		_ok("A11-7", left == (20 if planted else 12), "planted: the old rule writes the whole due down" if planted else "being away neither adds to an old debt nor forgives it", "12 owed before, %d after" % left)
+	RealmCollectors.planted_absent_owes = false
 
 
 func _test_step4_parking_wayside_and_spikes() -> void:

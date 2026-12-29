@@ -679,6 +679,13 @@ func set_crosshair_spread(spread: float) -> void:
 		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
 
 
+## The string is at full draw and the arm steady: a gilt ring closes round the mark. It goes when the arm begins to shake.
+func set_crosshair_full(on: bool) -> void:
+	if _crosshair != null and _crosshair.full != on:
+		_crosshair.full = on
+		_crosshair.queue_redraw()
+
+
 ## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
 ## Camera3D every frame and hides it while the point is behind the camera. Call clear_lock_on() to drop it.
 func set_lock_on_world(world_pos: Vector3) -> void:
@@ -1095,6 +1102,7 @@ var _toast_dur := 0.0
 ## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
 const TOAST_WAITING := 4
 static var planted_cut := false      # tests only: what is pushed off the panel is gone
+static var planted_stale := false    # tests only: a line taken back is said all the same when it had to wait
 var _toasts_waiting: Array[String] = []
 
 
@@ -1118,17 +1126,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 
 
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
-func drop_toast(msg: String) -> void:
-	if msg == "":
+## `waiting_only`: what stands there may be read to its end, but it does not come again.
+func drop_toast(msg: String, waiting_only := false) -> void:
+	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
+	if not planted_stale:
+		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
+	if waiting_only or _status_toast_panel == null or _status_toast_timer <= 0.0:
 		return
-	var norm := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
-	_toasts_waiting = _toasts_waiting.filter(func(l: String) -> bool: return l != msg and l != norm)
-	if _status_toast_panel == null or _status_toast_timer <= 0.0:
-		return
-	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != norm)
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != told)
 	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
 	if left.is_empty():
-		_status_toast_timer = 0.0
+		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
@@ -3162,6 +3170,7 @@ class _WindMark extends Control:
 
 class _Crosshair extends Control:
 	var style: StringName = &"none"
+	var full := false
 	var _spread: float = 0.0
 	var _s: float = 1.0
 
@@ -3194,6 +3203,9 @@ class _Crosshair extends Control:
 		if style != &"aim":
 			return
 		var out := _spread * 9.0 * _s
+		if full:
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.05, 0.04, 0.03, 0.6), 3.2 * _s, true)
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.93, 0.78, 0.42, 0.95), 1.6 * _s, true)
 		# four ticks, each a 10 x 8 du strip of the art, pushed out by the spread
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, -14) * _s + Vector2(0, -out), Vector2(8, 10) * _s), Rect2(Vector2(10, 0) * k, Vector2(8, 10) * k))
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, 4) * _s + Vector2(0, out), Vector2(8, 10) * _s), Rect2(Vector2(10, 18) * k, Vector2(8, 10) * k))

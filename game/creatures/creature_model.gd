@@ -56,6 +56,7 @@ func _material(crowd: bool) -> ShaderMaterial:
 	m.set_shader_parameter(&"coats", texture())
 	m.set_shader_parameter(&"crowd", crowd)
 	m.set_shader_parameter(&"crisp_cut", spec.has("stature"))      # a monster: far off, a cut hat left specks over the head
+	m.set_shader_parameter(&"blood", Blood.colour_of(String(spec.get("id", ""))))
 	for k: Variant in (spec.get("look", {}) as Dictionary):      # {"rim", "eye_shine"}: a beast of the dark woods
 		m.set_shader_parameter(StringName(String(k)), float(spec["look"][k]))
 	if crowd:

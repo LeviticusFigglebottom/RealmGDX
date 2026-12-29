@@ -327,6 +327,8 @@ func _fair() -> void:
 	# ---- the next market
 	for _i in 7:
 		await _night()
+		if TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), TownLife.today(v)):
+			break
 	var next := _here()
 	_gate("FD10", next.size() == 3 and TownFair.here_on(tl, v, TownLife.today(v)).is_empty() and next.all(func(b: Dictionary) -> bool: return TownModel.row_of(b, String((TownCatalog.kind(String(b["kind"]))["rare"] as Dictionary)["id"])).is_empty()) and fa.look.is_empty(),
 		"a week on it is a market day like another", str(next.map(func(b: Dictionary) -> String: return b["name"])))
