@@ -596,6 +596,12 @@ func present_main(lv: Node, extra: String) -> Dictionary:
 	return _present_main(lv, extra)
 
 
+## Whether he stands in the room of the house `b` itself, and not before its barred door (interface, QA AUDIT_11 row 2).
+func _is_inside_evening(lv: Node, b: Dictionary) -> bool:
+	var ev := handlers.get(TownEvening.PART, null) as TownEvening
+	return ev != null and ev.holds_him(lv, String(b.get("building_id", "")))
+
+
 func _present_main(lv: Node, extra: String) -> Dictionary:
 	var b := _talk
 	var s: Object = lv.get(&"session")
@@ -640,6 +646,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			choices.append(late)
 	if not banned(st) and not refuses:
 		var ctx := act_ctx(lv, b, st)
+		ctx["inside"] = _is_inside_evening(lv, b)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))

@@ -127,6 +127,10 @@ func _rooms(report: bool, seeds: String) -> void:
 					ms = maxf(ms, (Time.get_ticks_usec() - t0) / 1000.0)
 					var f := faults(rm, dw["at"], dw["n"])
 					benches += int((rm["seats"] as Array).size() >= 2)
+					var g: PackedVector2Array = rm.get("ground", PackedVector2Array())
+					var step := Vector2(dw["at"].x, dw["at"].z) + Vector2(dw["n"].x, dw["n"].z).normalized() * 1.2
+					if g.size() != 4 or Geometry2D.is_point_in_polygon(step, g) or not (rm["seats"] as Array).all(func(s: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(Vector2(s["at"].x, s["at"].z), Geometry2D.offset_polygon(g, 0.8)[0])):
+						bad.append("%s: its ground holds the step before the door, or not its own benches" % key)
 					if not f.is_empty():
 						bad.append("%s %s: %s" % [sv, String(tw.rec["name"]), ", ".join(f)])
 					if report:
