@@ -192,6 +192,55 @@ func _killed() -> void:
 	ok("TD4", seen.is_empty() or law.bounty(0) > 0, "seen, it is charged", [seen.size(), law.bounty(0)])
 
 
+func _shift(body: Dictionary, by: Vector3) -> void:
+	body["pos"] = (body["pos"] as Vector3) + by
+	var actor := body["actor"] as EncounterActor
+	actor.global_position += by
+
+
+## The body beside the town's strongbox, both in reach and fifteen degrees apart: the key does what he looks at, and says so.
+func _beside_the_box(body: Dictionary) -> void:
+	var box := ValleyThiefLife.box_at(v)
+	var stood := false
+	for k in 16:
+		var out := Vector3(sin(k * TAU / 16.0), 0.0, cos(k * TAU / 16.0))
+		var h := Vector3(box.x, v.player_actor.global_position.y, box.z) + out * 1.3
+		LJ.stand(v, h, box)
+		await _physics(4)
+		var p := v.player_actor.global_position
+		if Vector2(p.x - h.x, p.z - h.z).length() > 0.12:
+			continue
+		var there := p + (-out).rotated(Vector3.UP, deg_to_rad(15.0)) * 1.3
+		var mid := TownDead.middle(body)
+		_shift(body, Vector3(there.x - mid.x, p.y - (body["pos"] as Vector3).y, there.z - mid.z))
+		await _physics(3)
+		_look(box)
+		await _physics(3)
+		if String(v.interact_target().get("id", "")) != "":
+			stood = true
+			break
+	ok("TD5", stood, "he stands before the box and the body", v.player_actor.global_position)
+	var cands := v.interact_candidates()
+	var at := v.player_actor.global_position
+	var lie := TownDead.middle(body)
+	var loose: Array = cands.map(func(c: Dictionary) -> Dictionary: return c.merged({"fixed": false}, true) if String(c.get("kind", "")) == TownDead.KIND else c)
+	print("INFO at the box: %s" % [cands.map(func(c: Dictionary) -> String: return "%s %.2f m fixed %s bias %s" % [c.get("id", ""), Vector2(c["pos"].x - at.x, c["pos"].z - at.z).length(), c.get("fixed", false), c.get("bias_deg", 0)])])
+	var words := v.interact_prompt()
+	await LJ.press(self, v, &"interact")
+	await _physics(8)
+	var opened := LJ.card_ids(v)
+	ok("TD5", words.contains("strongbox") and not opened.is_empty() and not bool(tf.dead.fallen()[String(get_meta(&"victim", ""))]["searched"]), "looking at the box, the key is the box's and says so", [words, opened])
+	for _i in 4:
+		if LJ.card_ids(v).is_empty():
+			break
+		await LJ.press(self, v, &"ui_cancel")
+		await _physics(5)
+	_look(lie)
+	await _physics(3)
+	var bare := InteractPick.choose(loose, at, lie - at)
+	print("INFO looking at the body, were it not fixed: the key is for %s" % bare.get("id", ""))
+
+
 func _after() -> void:
 	var key := String(get_meta(&"victim", ""))
 	if key == "" or _lives(key):
@@ -203,7 +252,7 @@ func _after() -> void:
 	if body.is_empty():
 		return
 	var at: Vector3 = body["pos"]
-	await _before(TownDead.middle(body))
+	await _beside_the_box(body)
 	var said := v.interact_prompt()
 	var had := v.session.surfaces.coin_of(0)
 	await LJ.press(self, v, &"interact")
@@ -213,6 +262,7 @@ func _after() -> void:
 	await LJ.press(self, v, &"interact")
 	await _physics(5)
 	ok("TD5", v.session.surfaces.coin_of(0) - had == got and not v.interact_prompt().contains("[@interact]"), "and once only", v.interact_prompt())
+	_shift(body, at - (body["pos"] as Vector3))
 
 	v.action_quick_save(true)
 	await _physics(5)
