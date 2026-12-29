@@ -1,3 +1,16 @@
-# Result 1229_175913_ui-plant_gt4 (part)
-- branch: claude/prod-ui-r29-plant @ d6c87d3c
-- taken by GT4: test_playtest3_wave2, test_voice_conductor, test_grammar_fixes. What is not named here is not mine, 18:12 UTC
+# Result 1229_175913_ui-plant_gt4 (part, 18:24 UTC, 2 to come)
+- branch: claude/prod-ui-r29-plant; run on d6c87d3c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 3
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_voice_conductor | - | RED (exit 1) | 3 | 0 | 3 | - | d6c87d3c |
+
+test_voice_conductor, the failing lines:
+```
+SCRIPT ERROR: Parse Error: Invalid argument for "_ok()" function: argument 2 should be "String" but is "bool".
+SCRIPT ERROR: Parse Error: Cannot pass a value of type "String" as "bool".
+SCRIPT ERROR: Parse Error: Invalid argument for "_ok()" function: argument 3 should be "bool" but is "String".
+```
+
+To come: test_playtest3_wave2, test_grammar_fixes
