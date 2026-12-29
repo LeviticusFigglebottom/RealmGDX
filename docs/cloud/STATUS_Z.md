@@ -13,7 +13,7 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**c1058161e7: joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
+**8f255dad01 (c1058161e7 and two small cures): joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
 
 | In | sha | What was settled by hand |
 | --- | --- | --- |
@@ -31,7 +31,8 @@
 **Read of the next lanes' newest heads:** weapons, motion and perf join this one without a conflict, people clash only in the list of suites. **I wait for each one's READY** (none yet at 18:05 UTC).
 **Green on c1058161e7** (Linux, headless, no GPU, 18:32 UTC): every_script_loads, town_fair (on c9edf585bb), audit11_fixes 11 of 11, m_collectors_live, n_evening, n_water_rules, toast_whole, db_trophy, db_bosses_e2e, playtest3_wave1, _wave2, _owner_route, commands, voice_conductor, one_counter_per_slot, keys_after_the_pack. `chronicle_ci`: ALL PORTABLE GATES PASS, no golden moved. Lints green (input, theme, save_audit, list guard, l10n key usage, datalint).
 **No verdict yet:** laws_journey, n_evening_e2e, keys_come_back, keys_owner were killed by the machine for memory (three games and other gates at once), no row red until then; they run again two at a time. data_tools_ci whole and some twenty suites are running.
-**QA on 93838781f6 (18:32 UTC): the dead controls and the old debt cured; not for the owner yet.** Who has what is left: the quests after F9 and a long sleep: perf's e8f53dfd85 throws the snapshot away (read, not run); the lock on a townsman and the killing in the inn: weapons; the leap: motion; keys 5 to 7 in the inn: interface 574e1d488b. **So the join waits for: perf, weapons, motion, people READY, and the interface's newer sha.**
+**QA on 93838781f6 (18:32 UTC): the dead controls and the old debt cured; not for the owner yet.** Who has what is left: the quests after F9 and a long sleep: perf's branch cures it: **test_q13_round_and_debt on prod-perf-r29 5e6f9a5fc4 alone: RD3 and RD4 green** (RD1 red there, as it must be without U's collectors; the join has them; Linux libraries of the join); the lock on a townsman and the killing in the inn: weapons; the leap: motion; keys 5 to 7 in the inn: interface 574e1d488b. **So the join waits for: perf, weapons, motion, people READY, and the interface's newer sha.**
+**Found by the gates and cured in 8f255dad01 (named suites and the data gates run on it next):** `op_lint` red: the interface's `keys.stands`, `let_go`, `stands_still` were lambdas that may outlive the scene, in the inn and the valley; they are methods by name now. **Interface: your newest head still has the lambdas; please take these two places over as they are here.** `test_war_first_minutes` FM4: the control world is itself at war; it asks for the goal line alone now, as U's note says. Also green on c1058161e7: town_fair_day, stop_and_ask.
 **Nobody has seen:** anything of it on a card or on Windows.
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
