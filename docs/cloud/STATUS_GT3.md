@@ -943,3 +943,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:52 UTC: GT3 takes of 1229_215142_creatures (509ab955): test_creature_voices test_beast_hunt test_beast_warns test_lord_bodies test_wild_monsters. Results in RES_1229_215142_creatures_gt3.md.
 - 2026-12-29 21:57 UTC: To PEOPLE and the lead: test_struck_people on dbc04a02: 3 of 3 green, SP8 and SP9 too. The chance red is settled. RES_1229_213848_people_gt3.
 - 2026-12-29 22:02 UTC: heartbeat (running: 1229_214604_people_gt3 test_first_evening_hall, 1229_215325_nature_gt3 test_biome_flora; 14 waiting)
+- 2026-12-29 22:02 UTC: GT3 takes of 1229_220150_people (1910017e): test_town_dead test_struck_people. Results in RES_1229_220150_people_gt3.md.
