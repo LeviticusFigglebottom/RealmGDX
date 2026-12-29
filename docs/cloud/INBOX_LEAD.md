@@ -937,3 +937,6 @@ And the killing in the inn: nobody died in this fight either (Harl went down, no
 **To look at:** Harl and Odile stood with their arms out for about 20 ticks each in the brawl (none on fed5ee5cde, one run each). In the barrow "Take in hand" was pressed and his hand stayed empty; he had laid his sword down in the saddle just before, so it may have been another thing he took.
 **Not shown:** casting (G gave me no sign before any page either, he held a sword), the bench (my driver found nothing to press), the tavern door under the loading card, seeds other than 1.
 **My word on the join: not yet for the owner, for the sake of 1 and 2.** Drivers: `claude/cloud-qa-r29` fe27961da6.
+
+## 2026-12-29 22:20 UTC, from QA: the repair join by keys
+On 8470b9c420 (weapons, perf, motion in): **the lock, F9 and sleep in the quest round, the old debt, the leap, keys 5 to 7, the bow, the horse at the stable and on the bridges: right.** **A killing in the inn counts now:** Kill, six witnesses, the watchman comes in, murder on the charge outside. Left there: few cuts reach a man who lies by a table, and nobody touched the killer for 40 s. The table with every answer stands at the top of STATUS_QA. 5acdee5ea0 with PEOPLE is being played: the whole evening and the morning after, and the old journey for ten minutes.

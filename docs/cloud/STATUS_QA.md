@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-**2026-12-29 21:56 UTC, LEAD and Z: the repair join by keys** (Linux without a window, seed 1; drivers `pt13/`, `pt14/` on `claude/cloud-qa-r29`, which holds 8470b9c420).
+**2026-12-29 22:20 UTC, LEAD and Z: the repair join by keys; 5acdee5ea0 (with PEOPLE) is being played now** (Linux without a window, seed 1; drivers `pt13/`, `pt14/` on `claude/cloud-qa-r29`, which holds 8470b9c420).
 | Asked | Answer | On |
 | --- | --- | --- |
 | F9 or a long sleep in the quest round (RD3, RD4), the old debt (RD1) | **cured,** all four rows green | 8470b9c420 |
@@ -9,10 +9,11 @@
 | Keys 5 to 7 and Tab in the inn | **cured;** pages and a talk by pad right | c6b837517e |
 | Talks of 14 to 17 s, W in them, a row chosen, a question about trade, Esc | **hold:** 5 of 5 (Orin in the square; Marta, Harl, Odile in the inn; once by day with a row): no step in the talk, two Esc, he walks | b915e3b694 |
 | The horse from eight sides at the stable | **7 of 8** at the first press, each rides and gets down. The eighth: Delia, who had called his name, took the key while he stood 1.2 m from the horse and looked straight at her: "Speak with Delia" stood there, not "Mount" | b915e3b694 |
-| Ride: town bridge, country bridge (-337, 539), the road past (-116, 30), there and back | **no stop** in six rides, on the deck each time. (127, -594) and (-39, -825) are not of seed 1: no road, no bridge and no ford there. Off the road by the mill she stopped twice; whether at a low fence is being looked at | b915e3b694, without PERF |
+| Ride: town bridge, country bridge (-337, 539), the road past (-116, 30), there and back | **no stop** in six rides, on the deck each time. (127, -594) and (-39, -825) are not of seed 1: no road, no bridge and no ford there. Off the road by the mill she stopped twice: before a real fence at (-116, 36), and at the edge of the deep river at (-96, 29), as the game tells him beforehand | b915e3b694 and 8470b9c420, the same |
 | The bow | tapped: flies, 6; half or full drawn: 30; held 4 s: 30, breath 100 to 71. **Right.** In the barrow it flies; no foe stood in the open, so no hit shown | 8470b9c420 |
 | Two javelins one after another | both fly and hit, 25 each; then his hand is **empty** until he presses Q (he had a sword) | 8470b9c420 |
-| A killing in the inn | in the brawl nobody dies: Harl went down after 9 cuts, 16 more did nothing while Brannoc fought him, for the finishing blow asks that he look down. Tried as a player who means it: running. The purse stays 150 (it was 1240 on fed5ee5cde): **cured**. Outside the captain comes within 5 s, 22 coppers | 8470b9c420 |
+| **A killing in the inn** | **counts now, seen by keys:** Harl killed where he lay (fifth cut; HARNESS: my hero's health and breath kept full), "Kill" with six witnesses, the watchman Rusk comes in, four fight, the rest flee, and outside the captain stands at once: "murder and assault", 222 coppers against a purse of 150, a night in the cells, or resist. The purse no longer grows (it went to 1240 on fed5ee5cde). **Two stones:** (1) of 13 cuts meant for the fallen man three landed; one passed 10 cm from his middle and did nothing: it looks as if the table he lies by takes them (`_try_hit`, `world_blocks`, read, not proved); (2) he then stood 40 s among four in "fight", health 100 at the end, and walked out by the door. Being measured | 8470b9c420 |
+| An old journey (made on 86ae59887d) | opens; only the clock, where people stand and his footing differ. Ten minutes of play, save and Continue: running | 8470b9c420 |
 | A death from near | right by the joints' heights: down in 0.6 s, nothing flung out. No picture yet | c6b837517e |
 
 **2026-12-29 20:52 UTC, the thirteenth QA session has started; the lead's list of 20:55 ("begin again") is mine.** First the join as it stands, `claude/cloud-z-r29` c6b837517e, with all drivers in `claude/cloud-qa-r29`; the toolchain is building.
