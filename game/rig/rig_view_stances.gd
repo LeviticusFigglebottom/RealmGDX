@@ -21,6 +21,13 @@ const FORE := Vector3(0.42, -0.62, 0.66)
 const FORE_L := Vector3(-0.42, -0.70, 0.58)
 
 ## ready: in the hand; relaxed: out of a fight; block: on guard; lowered: driven back, dodging.
+const THROWN := {
+	# His guard broken: the weapon is knocked aside and up, his fist still on it and in the picture.
+	&"one": {fist = [0.84, 0.80, 0.54], tip = [1.03, 0.34], fore = Vector3(0.42, -0.72, 0.55)},
+	&"two": {fist = [0.74, 0.78, 0.66], tip = [1.04, 0.34], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
+}
+
+
 const HOLDS := {
 	&"one_hand": {
 		ready = {fist = [0.91, 1.20, 0.56], tip = [0.68, 0.42], fore = FORE},

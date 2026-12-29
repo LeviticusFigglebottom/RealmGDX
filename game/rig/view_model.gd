@@ -1304,6 +1304,9 @@ func _guard_side() -> StringName:
 	return (a as RigAnimator).guard_side if a is RigAnimator else &""
 
 
+static var holds_on := true        # a planted fault (test_view_heave VT): the weapon alone hangs at the edge of the picture
+
+
 ## The pose the FSM asks for (anchor space).
 func _target() -> Dictionary:
 	var fsm: ActionFSM = player.fsm
@@ -1313,6 +1316,8 @@ func _target() -> Dictionary:
 		return _sample(fsm)
 	if fsm.state == ActionFSM.State.BLOCK:
 		return _kit_pose(&"block")
+	if fsm.state == ActionFSM.State.STAGGER and holds_on and weapon != null and fp_kit != &"bow":
+		return ViewStances.lay(ViewStances.THROWN.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.THROWN.one, _length())
 	if fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 		return _kit_pose(&"lowered")
 	if _relaxed():

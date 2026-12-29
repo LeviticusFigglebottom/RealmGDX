@@ -6,6 +6,7 @@ extends SceneTree
 ##   VH4  so they do with the weapon on his back, and it is not in them
 ##   VH5  planted: they stay under the picture
 ##   VH6  both bare hands, not the right alone
+##   VT   his guard broken, his fist is still seen on what he holds; planted: the weapon alone hangs at the edge
 ##   VB   thrown back by a blow he does not see his own belt; planted: he does
 ##   TV   at rest, ready and on guard both his fists on a great weapon are in the picture; planted: the left is not
 ##   TH1  a great axe, a hammer and a longsword that are out are held in both hands: standing, walking, running, in a jump
@@ -85,6 +86,21 @@ func _lowest(of: Callable) -> float:
 	return best
 
 
+## His guard is broken: his fist stays on what he holds, and in the picture with it.
+func _thrown(vm: ViewModel) -> void:
+	for kit: String in ["great_dane_axe", "bastard_longsword"]:
+		for right: bool in ([true, false] if kit == "great_dane_axe" else [true]):
+			ViewModel.holds_on = right
+			_arm(pc.actor, kit)
+			pc.actor.fsm.state = ActionFSM.State.STAGGER
+			vm._cur = {}
+			vm.update_pose(0.0)
+			var at := _at(vm, vm.arm_r)
+			_ok("VT", (maxf(at.x, at.y) < 0.98) == right, "%s%s, guard broken: his right fist at %s of the picture" % ["" if right else "planted, ", kit, at.snappedf(0.01)])
+			pc.actor.fsm.state = ActionFSM.State.IDLE
+	ViewModel.holds_on = true
+
+
 ## His guard is broken and he is thrown back: his own belt does not come into the picture as he looks straight on.
 func _belt() -> void:
 	var a := pc.actor
@@ -154,6 +170,7 @@ func _run() -> void:
 		_ok("VH6", (low < 0.98) == both, "%sthe lower of his two bare hands comes up to %.2f of the picture's height (1 = its lower edge)" % ["" if both else "planted, the right alone: ", low])
 	ViewModel.left_catches = true
 	await _belt()
+	_thrown(vm)
 	_arm(pc.actor, "bastard_longsword")
 	pc.actor.weapon.set_meta(&"gear_voxel", true)
 	pc.actor.rests_arms = true
