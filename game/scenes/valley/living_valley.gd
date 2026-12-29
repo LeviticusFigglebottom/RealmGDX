@@ -3618,17 +3618,80 @@ func interact_forward() -> Vector3:
 ## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
 func interact_candidates() -> Array:
 	var out: Array = []
+	_ask_round = {}                      # (the words' own round begins anew: what waits for the next filter went with this one)
 	if player_actor == null or world == null or _in_dungeon:
 		return out
 	var pos := player_actor.global_position
 	var fwd := interact_forward()
 	if ValleyLife.of(self).room_of(self, pos) != "":        # cloud CT: in a room under the town only what is in it answers
 		return ValleyLife.of(self).candidates(self, pos, fwd)
+	out = _cands_fighters(pos, fwd)
+	out.append_array(_cands_near(pos))
+	out.append_array(_cands_places(pos, fwd))
+	out.append_array(ValleyLife.of(self).candidates(self, pos, fwd))  # B2 cloud X: life stations (valley_life.gd)
+	out.append_array(_cands_people(pos, fwd))
+	return _cands_offered(out)
+
+
+## The words for the prompt, asked a piece a frame: null until the round is whole, then what interact_prompt() says. All of it in one
+## frame took 4 ms and more, ten times a second. The key itself always asks for the whole (key_use).
+const ASK_LIFE := 2                    # ValleyLife's providers are asked in so many pieces
+var _ask_round := {}
+static var planted_ask_short := false  # tests: a piece left out
+
+
+func ask_step() -> Variant:
+	if player_actor == null or world == null or _in_dungeon:
+		_ask_round = {}
+		return interact_prompt()
+	var pos := player_actor.global_position
+	var life := ValleyLife.of(self)
+	if life.room_of(self, pos) != "":
+		return interact_prompt()
+	var fwd := interact_forward()
+	if _ask_round.is_empty():
+		_ask_round = {"k": 0, "out": [], "life": []}
+	var k := int(_ask_round["k"])
+	_ask_round["k"] = k + 1
+	var out: Array = _ask_round["out"]
+	if k == 0:
+		out.append_array(_cands_near(pos))
+	elif k == 1:
+		out.append_array(_cands_places(pos, fwd))
+	elif k < 2 + ASK_LIFE:
+		if not (planted_ask_short and k == 3):
+			(_ask_round["life"] as Array).append_array(life.candidates_part(self, pos, fwd, k - 2, ASK_LIFE))
+	else:
+		var all := _cands_fighters(pos, fwd)          # those who move fast are asked last, so that the words are as fresh as they were
+		all.append_array(out.filter(_still_there))
+		all.append_array(life.quiet.filter((_ask_round["life"] as Array).filter(_still_there), pos))
+		all.append_array(_cands_people(pos, fwd))
+		_ask_round = {}
+		return ValleyThiefLife.with_steal(self, String(key_use(_cands_offered(all)).get("words", "")))
+	return null
+
+
+## A candidate gathered some frames ago may hold somebody who is gone since.
+static func _still_there(c: Dictionary) -> bool:
+	for v: Variant in c.values():
+		if typeof(v) == TYPE_OBJECT and not is_instance_valid(v):
+			return false
+	return true
+
+
+func _cands_fighters(pos: Vector3, fwd: Vector3) -> Array:
+	var out: Array = []
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
 			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
 				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+	return out
+
+
+## The key's candidates, first piece: the caravan, the stations, the places' own things.
+func _cands_near(pos: Vector3) -> Array:
+	var out: Array = []
 	var eco := ValleyEconomyBinding.of(self)
 	if eco != null and eco.session != null:
 		if eco.caravans != null:
@@ -3660,6 +3723,12 @@ func interact_candidates() -> Array:
 		var hp: Vector2 = (poi["poi"] as Dictionary)["hook_pos"]
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
+	return out
+
+
+## The second piece: heaps, doors, mouths, and what the lanes' own places offer.
+func _cands_places(pos: Vector3, fwd: Vector3) -> Array:
+	var out: Array = []
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos))
 	var door := FlagonDoor.of(self)
@@ -3688,7 +3757,12 @@ func interact_candidates() -> Array:
 		if not sp.is_empty():
 			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
 				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
-	out.append_array(ValleyLife.of(self).candidates(self, pos, fwd))  # B2 cloud X: life stations (valley_life.gd)
+	return out
+
+
+## The last piece, after ValleyLife's: who can be talked to, the board, the granary and the stalls.
+func _cands_people(pos: Vector3, fwd: Vector3) -> Array:
+	var out: Array = []
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -3721,6 +3795,12 @@ func interact_candidates() -> Array:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
 					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+	return out
+
+
+## Of all pieces together, what the theme's town has to offer.
+func _cands_offered(out: Array) -> Array:
+	var tsites := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
@@ -3743,8 +3823,8 @@ static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
 
 
 ## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
-func interact_target() -> Dictionary:
-	var cands := interact_candidates()
+func interact_target(gathered: Variant = null) -> Dictionary:
+	var cands: Array = gathered if gathered is Array else interact_candidates()
 	if ValleyKeyGate.fight_on(self) != &"":      # in a fight only what belongs to it is there to be picked (ValleyKeyGate)
 		cands = cands.filter(func(t: Dictionary) -> bool: return ValleyKeyGate.fight_keeps(self, t))
 	last_interact_target = {} if player_actor == null else ValleyFirstHour.of(self).pick(_interact_pick, cands, player_actor.global_position, interact_forward())
@@ -3769,10 +3849,10 @@ func interact_prompt() -> String:
 ## only as far as its words are shown; else nothing. {} when E does nothing: no words, no act.
 ##   {"words": String, "pick": Dictionary}   E uses the pick (use_interact_target)
 ##   {"words": String, "act": StringName}    E does an old use (&"rest", &"forge", &"barrow")
-func key_use() -> Dictionary:
+func key_use(gathered: Variant = null) -> Dictionary:
 	if player_actor == null or world == null or _in_dungeon:
 		return {}
-	var t := interact_target()
+	var t := interact_target(gathered)
 	var w := pick_words(t)
 	if w != "":
 		return {"words": w, "pick": t}

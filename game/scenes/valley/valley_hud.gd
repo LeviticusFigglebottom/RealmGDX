@@ -1295,9 +1295,11 @@ func _process(dt: float) -> void:
 	_sync_heading()
 	_ask_t += dt
 	var now := _prompt_state()
-	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
+	if now != _ask_state or _moved_since_asked(ASK_LEAP_M, ASK_LEAP_TURN):
 		_ask_state = now
 		_sync_prompt()
+	elif _asking or _ask_t >= ASK_EVERY_S or _moved_since_asked():
+		_ask_on()
 	_update_lock_marker()
 	_update_wind_mark()
 
@@ -1309,6 +1311,8 @@ func _process(dt: float) -> void:
 const ASK_EVERY_S := 0.1
 const ASK_STEP_M := 0.5
 const ASK_TURN := 0.2
+const ASK_LEAP_M := 1.5               # so far since the last asking (set down elsewhere, or the frames are slow): the whole at once
+const ASK_LEAP_TURN := 1.2
 var asked := 0                         # how often the world was asked (test_key_as_told KT8)
 var _ask_t := ASK_EVERY_S
 var _ask_state := -1
@@ -1316,13 +1320,13 @@ var _ask_at := Vector3.INF
 var _ask_yaw := 0.0
 
 
-func _moved_since_asked() -> bool:
+func _moved_since_asked(m := ASK_STEP_M, turn := ASK_TURN) -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
 	var yaw: Variant = (a as Node3D).get("face_yaw")
-	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
-		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+	return (a as Node3D).global_position.distance_squared_to(_ask_at) > m * m \
+		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > turn)
 
 
 ## What changes the prompt's rule itself.
@@ -1414,8 +1418,37 @@ func _sync_heading() -> void:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 
-func _sync_prompt() -> void:
+## Standing in the valley he asks a piece a frame (LivingValley.ask_step), five frames for the whole; everywhere else at once.
+var _asking := false
+
+
+func _ask_on() -> void:
+	var p := get_parent()
+	if p == null or not is_instance_valid(p) or not p.has_method(&"ask_step") or _ask_state != 0:
+		_sync_prompt()
+		return
+	if not _asking:
+		var a: Variant = p.get("player_actor")
+		if not (a is Node3D) or not is_instance_valid(a):
+			return
+		_asking = true
+		_note_asked(a as Node3D)
+	var words: Variant = p.call(&"ask_step")
+	if words != null:
+		_asking = false
+		_sync_prompt(words)
+
+
+func _note_asked(actor: Node3D) -> void:
 	_ask_t = 0.0
+	asked += 1
+	_ask_at = actor.global_position
+	var yaw_v: Variant = actor.get("face_yaw")
+	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+
+
+## `words`: what the world has answered already; else it is asked now, for the whole.
+func _sync_prompt(words: Variant = null) -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -1423,16 +1456,15 @@ func _sync_prompt() -> void:
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
 	var actor := actor_v as Node3D
-	asked += 1
-	_ask_at = actor.global_position
-	var yaw_v: Variant = actor.get("face_yaw")
-	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+	if words == null:
+		_asking = false
+		_note_asked(actor)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
 			_apply_prompt("")           # on the ground there is nothing to use until he is up
 	elif not _manual_prompt_active and not _in_dungeon:
-		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
+		var near_prompt := String(words) if words != null else _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)

@@ -161,15 +161,23 @@ func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 					d["provider"] = only
 					out.append(d)
 	else:
-		for i in _cand_list.size():
-			var n := _cand_names[i]
-			for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
-				if c is Dictionary:
-					var d: Dictionary = c
-					d["kind"] = KIND
-					d["provider"] = n
-					out.append(d)
+		out = candidates_part(lv, pos, fwd, 0, 1)
 	return quiet.filter(out, pos)
+
+
+## Piece `k` of `of_n` of the providers' candidates above ground, not yet filtered (LivingValley.ask_step asks a piece a frame).
+func candidates_part(lv: Node, pos: Vector3, fwd: Vector3, k: int, of_n: int) -> Array:
+	var out: Array = []
+	var n_all := _cand_list.size()
+	for i in range(n_all * k / of_n, n_all * (k + 1) / of_n):
+		var n := _cand_names[i]
+		for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
+			if c is Dictionary:
+				var d: Dictionary = c
+				d["kind"] = KIND
+				d["provider"] = n
+				out.append(d)
+	return out
 
 
 func prompt(lv: Node, t: Dictionary) -> String:
