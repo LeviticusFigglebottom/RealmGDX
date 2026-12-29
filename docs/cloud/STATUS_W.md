@@ -3,9 +3,9 @@
 **2026-12-29 23:20 UTC: new session started** (newest; the HANDOFF of 25 December below still holds). Base `claude/cloud-z-r29` 6cde800646, branch `claude/cloud-w-r29`. Order of 29 December:
 | Order | State |
 | --- | --- |
-| 1 one price, two hands | WIP: `ValleySurfaces.settle_prices` is the one writer now; the refugees (realm_collectors), a decree's tax (valley_lord_works, a third hand nobody had named), the season and his own trade (valley_land) are asked. Tests to come |
-| 2 `cloud-w-markets` and `cloud-w-worth-wanting` on the base | next |
-| 3 the economy as a player meets it | after it, findings first |
+| 1 one price, two hands | `test_w_one_price` green for 40 days and 360 are running with 32 neighbours: `ValleySurfaces.settle_prices` is the one writer now; the refugees (realm_collectors), a decree's tax (valley_lord_works, a third hand nobody had named), the season and his own trade (valley_land) are asked. Tests to come |
+| 2 `cloud-w-markets` and `cloud-w-worth-wanting` on the base | `cloud-w-markets` needs nothing: it was superseded by `cloud-w-rounds`, which is in the base. `cloud-w-worth-wanting` is merged on `claude/cloud-w-r29-worth`; its tests are next |
+| 3 the economy as a player meets it | **findings: `w/COIN_FINDINGS.md`.** The next of the brawl's kind: "Walk with them" beside a cart pays 30 and standing, again and again, for the same cart. Cures begun on `claude/cloud-w-r29-coin` |
 
 ## HANDOFF 25 December, 21:07 UTC: finish and pause (newest; read this first)
 **(a) Branches.** Nothing of W lives only in a container.
