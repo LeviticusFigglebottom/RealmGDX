@@ -1,4 +1,4 @@
-# Result 1229_154025_perf-life_gt5 (partial, 16:40 UTC, by GT5; 8 of 13)
+# Result 1229_154025_perf-life_gt5 (partial, 16:44 UTC, by GT5; 9 of 13)
 - taken by GT5, 2026-12-29 16:04 UTC
 - branch: claude/prod-perf-r29 @ e8f53dfd; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_plot_warned | PASS | 738 | 4.7 | 0 | 0 |
 | test_door_parking_again | PASS | 538 | 6.2 | 0 | 3 |
 | test_camp_ground | PASS | 142 | 5.7 | 0 | 0 |
+| test_villains_hear_journey | PASS | 902 | 5.0 | 0 | 1 |
 
-Still to come: test_villains_hear_journey, test_dg_earth_e2e, test_sellsword_muster_journey, test_playtest3_owner_route, test_road_life_journey
+Still to come: test_dg_earth_e2e, test_sellsword_muster_journey, test_playtest3_owner_route, test_road_life_journey
 
 ### test_door_parking: failing lines
 ```
