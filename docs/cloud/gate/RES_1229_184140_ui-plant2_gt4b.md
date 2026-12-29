@@ -1,12 +1,13 @@
-# Result 1229_184140_ui-plant2_gt4b (part, 19:23 UTC, 2 to come)
+# Result 1229_184140_ui-plant2_gt4b (part, 19:24 UTC, 1 to come)
 - branch: claude/prod-ui-r29-plant; run on d8c71fa4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 2 not green; SCRIPT ERROR 0
 
 **test_vault_hero bites on its plant** (dungeon.gd: the shut-off of the hero's keys under a menu taken out): the rows below; the other rows are green.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_vault_hero | - | RED (exit 1) | 101 | 4.8 | 0 | - | d8c71fa4 |
+| test_keys_photo | - | RED (exit 1) | 217 | 5.2 | 0 | - | d8c71fa4 |
 
 test_vault_hero, the failing lines:
 ```
@@ -14,4 +15,11 @@ test_vault_hero, the failing lines:
   [FAIL][keys_shown] the pause menu is shown, the hero hears the keys
 ```
 
-To come: test_keys_photo, test_card_keeps_keys
+test_keys_photo, the failing lines:
+```
+  [FAIL] KB0 :: the door asked while a card is up is not shut for good -- [{ "ok": true, "deferred": true, "minute_of_day": 900 }, { "ok": false, "reason": "already_entering" }]
+  [FAIL] PH2 :: station: it frees the mouse, and then gives it back -- [], then []
+  [FAIL] PH2 :: tales_gear: it frees the mouse, and then gives it back -- [], then []
+```
+
+To come: test_card_keeps_keys
