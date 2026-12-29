@@ -1,5 +1,11 @@
 # STATUS GT9 (test runner, cloud)
 
+## Now (29 December)
+
+Heartbeat: 2026-12-29 23:09 UTC
+
+- 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
+
 ## HANDOFF (25 December 2026, 22:00 UTC; GT9 has stopped)
 
 **(a) Branches** (all pushed; nothing lives only in the container)
