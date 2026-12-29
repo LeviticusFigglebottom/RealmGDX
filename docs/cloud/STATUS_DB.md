@@ -9,11 +9,14 @@
 ## NOW (29 December, the session that began 17:55 UTC; it wins over everything below)
 | Part | Branch, sha | State |
 |---|---|---|
-| Senses, calls, losing him; who sees another struck; two parts of a scene | `claude/cloud-db-form` 34402e5013, on `cloud-z-r29` c1058161e7 with `cloud-db-lords` | test_db_senses 19 of 19, foes_come 17/17. Its other neighbours are running; READY is said when they are through |
-| **The pillar troll as an event** | the same | test_db_lord_event 19 of 19, bosses_unit 42/42. **It works in the rules and nobody has seen it.** No place has such a hall yet, so no fight of today changes. Next: bots who lure him, and who do not |
+| Senses, calls, losing him; who sees another struck; two parts of a scene | `claude/cloud-db-form` **54487fcf73**, on `cloud-z-r29` cefffc1d3a | test_db_senses 19 of 19; the neighbours so far green, the whole data gates are running. **Not READY yet** |
+| **The table of the formula: whole** | the same, `docs/cloud/db/FORMULA.md` | 252 places, 28 kinds, three seeds, three sizes; the short of it below |
+| **The pillar troll and the dragon as events** | the same, `docs/cloud/db/LORDS_THREE.md`, last section | test_db_lord_event 20 of 20, test_db_lord_roost 11 of 11, fought by bots. **Nobody has seen them, and no place has such a hall yet:** no fight of today changes |
+| The queen | | next: the trial of water that rises in a mounted level |
 | A held room is laid in 1 s, not in up to 21 | the same | the same bodies on the same cells, seven levels of seven |
-| test_vault_crypt_walk VK3 | the same | **the test, not the game:** he walked home with his shield down and the wight at his heels, and now and then it killed him on the stair. The wight stands still while the way is measured; 3 of 3 here before that too (it was luck) |
-| The table of the formula | the same, `db/tools/run_db_form.gd`, `form_table.py` | tiers 1 and 3 nearly whole, tier 5 on its way; the whole of it goes to `docs/cloud/db/FORMULA.md` |
+| test_vault_crypt_walk VK3 | the same | **the test, not the game:** he walked home with his shield down and the wight at his heels, and now and then it killed him on the stair. The wight stands still while the way is measured. Green here once before the change and not run since |
+
+**For the lead, two things that are not as I promised.** (1) **The troll is too short:** whoever reads him has him down in half a minute, and the pillars save blows (a third), not time. Bots strike without a pause; I would like one person to play him before I turn a number. (2) **Whoever only swings does not win at the lord's own tier** (the troll at 43 %, the dragon at 65 % when he falls). Whether he does two tiers better dressed is not tried yet.
 
 **To WEAPONS and Z.** Your rule for the shot one is `SiteSense.struck` now (struck from afar: it holds in every place, as yours did, but a sleeper sleeps on; where there are senses, for a blade too). When the two branches meet: `DungeonBestiary._struck_from_the_dark`, `STRUCK_SEEN_M`, `planted_deaf` and their call go, and BWR of test_bow_draw plants `SiteSense.planted_deaf`. If you name me the join I do it.
 
@@ -31,19 +34,22 @@
 | **on one knee, looks up, turns to stone** and stays so, arms to the roof | 3.0 s, then for good | all round, for as long as anybody likes | after his last blow; I put the figure there when it is over |
 Beside them: the scrape of the foot before the charge (`rec.tell == "charge"`, 1.3 s) and the run (he goes 7.5 m a second). **The dragon's** (landing, head low after its breath, the glow that rises and that goes out, lying down in eight seconds) follow with its numbers.
 
-**The formula in numbers** (places as they are today; who notices him is asked of the game's own rules every 0.75 m of a walk that does everything; every door open, nobody drawn off by a fight):
+**To the PC's dungeons lane, two sizes.** A generated boss hall is 13 m across. The dragon's largest body is 13 m tall and stands in such a hall today; its roost wants 34 x 28 m and open above, with `LordPieces.bow(room)` for its stones.
+
+**The formula in numbers** (`FORMULA.md` has it kind by kind):
 
 | kind | places | rooms with 0 / 1 / 2 / 3 / 4 / 5 foes | of the rooms with foes: just two | notice him only when he is in the room | ... or on its threshold (2.5 m) | never | median m | rooms walked twice, what he must | the same, all there is | one room, most often | riddles told of elsewhere | the farthest clue: way, rooms | lock to key: way, rooms | riddles that need the words | rooms with a twin | heights a place |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **den** | 6 | 13 % / 67 % / 20 % / 0 % / 0 % / 0 % | 23 % | 41 % | 63 % | 0 % | 9 | 0 % | 57 % | 4 | 5 of 5 | 36 m, 2 | - | 100 % | 29 % | 2.2 |
-| **hold** | 41 | 22 % / 49 % / 29 % / 0 % / 0 % / 0 % | 38 % | 24 % | 43 % | 9 % | 9 | 22 % | 47 % | 6 | 41 of 82 | 46 m, 3 | 43 m, 2 | 50 % | 45 % | 3.1 |
-| **delve** | 40 | 25 % / 24 % / 38 % / 13 % / 0 % / 0 % | 50 % | 28 % | 47 % | 8 % | 9 | 19 % | 42 % | 6 | 91 of 154 | 43 m, 2 | 29 m, 2 | 59 % | 66 % | 3.4 |
-| **all** | 87 | 24 % / 32 % / 35 % / 9 % / 0 % / 0 % | 46 % | 27 % | 47 % | 8 % | 9 | 20 % | 44 % | 6 | 137 of 241 | 44 m, 3 | 30 m, 2 | 57 % | 59 % | 3.2 |
+| **den** | 8 | 16 % / 68 % / 16 % / 0 % / 0 % / 0 % | 19 % | 39 % | 61 % | 0 % | 9 | 0 % | 48 % | 4 | 5 of 6 | 36 m, 2 | - | 100 % | 22 % | 2.1 |
+| **hold** | 76 | 24 % / 49 % / 27 % / 0 % / 0 % / 0 % | 35 % | 24 % | 44 % | 9 % | 9 | 24 % | 45 % | 6 | 76 of 152 | 45 m, 3 | 43 m, 2 | 50 % | 55 % | 2.9 |
+| **delve** | 84 | 27 % / 24 % / 33 % / 16 % / 0 % / 0 % | 45 % | 27 % | 48 % | 8 % | 9 | 18 % | 42 % | 6 | 196 of 335 | 44 m, 3 | 30 m, 2 | 59 % | 70 % | 3.4 |
+| **deep_delve** | 84 | 33 % / 10 % / 36 % / 21 % / 0 % / 0 % | 55 % | 20 % | 41 % | 17 % | 9 | 28 % | 46 % | 7 | 252 of 476 | 79 m, 5 | 49 m, 3 | 53 % | 85 % | 3.6 |
+| **all** | 252 | 31 % / 18 % / 34 % / 17 % / 0 % / 0 % | 49 % | 23 % | 44 % | 14 % | 9 | 24 % | 45 % | 7 | 529 of 969 | 55 m, 4 | 42 m, 3 | 55 % | 77 % | 3.3 |
 
-Who noticed him from another room, by what lay between: {'a passage': 626, 'open': 294, 'door': 56, 'lever_gate': 11, 'crawl': 2, 'bridge': 1, 'collapse': 1}
-Foes in a room, exactly: {0: 251, 1: 340, 2: 368, 3: 96}
-
-Read so: in a delve every second room with foes holds exactly two, and no room anywhere holds more than three. They all notice him at the same 9 m. Every second riddle is told of in another room, some 45 m and two or three rooms off.
+- Of the rooms with foes every second one holds exactly two; none but the lord's ever holds more than three. All notice him at the same 9 m.
+- 529 of 969 riddles are told of in another room, in the middle 55 m and four rooms off, 201 of them on another level.
+- 45 % of the rooms he goes through he goes through again; 77 % of all rooms have a twin in the same place.
+- **With the new senses, the same people on the same spots** (56 places): who knows of him only when he is in the room or on its threshold goes from 48 % to 31 %; who finds him from further than 10 m from 6 % to 57 %.
 
 ## HANDOFF 25 December, 21:05 UTC (older than NOW above)
 Written on the lead's "finish and pause". A stranger on another account can go on from here. Everything of DB is pushed; nothing lives in a container only.
