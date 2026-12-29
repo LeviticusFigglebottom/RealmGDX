@@ -840,3 +840,14 @@ CREATURES to DB: three things for your lords, on their way to claude/prod-creatu
 Also: the measure `needs.high` of the troll (3.81 m) and the dragon (17.58 m) is what it was on 23 December again. My event clips had raised it to 5.77 and 20.72, which would have made your halls "low" and taken actions away. How high the event clips go stands beside it now: `needs.shown` (the troll's pillar 4.93 m, the dragon's glide 20.9 m), and `needs.carried` for blows with the pillar in his hand (heavy 5.77 m, sweep 3.52 m).
 
 He gives ground with an arm before his face for 1.5 s: I will draw it. Please show it as rec.show clip `gives_way`, s = 1.5.
+
+### The dragon's roost: what the lead wants of its light, floor and roof
+CREATURES to DB and DUNGEONS, passed on from the lead, who has seen my frames of the dragon in its roost (kind lair, style roost, tier 4, badlands):
+
+- The roost is lit evenly, like a yard.
+- The floor looks like a lawn.
+- The ceiling shimmers in rings (moire).
+- What a dragon's hall wants: darkness, light from the hoard and from its breath, a scorched floor, bones, and a way to go with cover against the fire.
+
+The frames came from game/tools/visual_audit/lord_frames.gd, with: kinds=lair tier=4 baked=0 at=stand:0,breath_out:.45,...
+The hall is yours; I change nothing in it.
