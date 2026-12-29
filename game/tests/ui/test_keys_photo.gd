@@ -53,14 +53,31 @@ func _alone() -> void:
 	w.on_the_road = false
 	await _frames(10)
 	_ok("PH3", deaf and _pc().input_enabled, "the road takes him and lets him go without a word: he hears the keys again", "deaf before: %s" % deaf)
-	var told: Callable = w._on_orchestrator_photo_mode_toggled
-	_hud().photo_mode_toggled.disconnect(told)
-	_pc().input_enabled = false
-	_hud().enter_photo_mode()
-	_hud().exit_photo_mode()
-	_ok("PH1", _pc().input_enabled, "opened over a menu, in a scene that does not listen: the keys are on when it shuts")
-	_hud().photo_mode_toggled.connect(told)
+	await _deaf_scene()
 	await _sway()
+
+
+## A scene that hears nothing of its HUD's photo mode and has its keys off when it opens (a menu stands over it).
+class DeafScene extends Node3D:
+	var player_ctrl: PlayerController
+
+
+func _deaf_scene() -> void:
+	var sc := DeafScene.new()
+	sc.player_ctrl = PlayerController.new()
+	sc.add_child(sc.player_ctrl)
+	root.add_child(sc)
+	var h := WorldHudOrchestrator.new()
+	h.allow_photo_mode = true
+	sc.add_child(h)
+	await _frames(3)
+	sc.player_ctrl.input_enabled = false
+	h.enter_photo_mode()
+	var on := h.is_photo_mode_open()
+	h.exit_photo_mode()
+	_ok("PH1", on and not h.is_photo_mode_open() and sc.player_ctrl.input_enabled, "opened over a menu, in a scene that does not listen: the keys are on when it shuts", "it opened: %s" % on)
+	sc.queue_free()
+	await _frames(3)
 
 
 ## A talk whose speaker stands still: the valley's people have no bodies without a window. The picture is the game's own.

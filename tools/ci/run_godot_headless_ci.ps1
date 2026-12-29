@@ -1210,6 +1210,7 @@ $godotSuites = @(
     # A9's cause (the pack and the hero's own source count for one slot), the owner of the keys and its watch, quick clicks.
     @{ Name = "test_keys_after_the_pack"; Script = "res://tests/ui/test_keys_after_the_pack.gd" },
     @{ Name = "test_keys_owner"; Script = "res://tests/ui/test_keys_owner.gd" },
+    @{ Name = "test_keys_owner_valley"; Script = "res://tests/ui/test_keys_owner_valley.gd" },
     @{ Name = "test_one_counter_per_slot"; Script = "res://tests/ui/test_one_counter_per_slot.gd" },
     @{ Name = "test_quick_taps"; Script = "res://tests/ui/test_quick_taps.gd" },
     @{ Name = "test_keys_photo"; Script = "res://tests/ui/test_keys_photo.gd" },
