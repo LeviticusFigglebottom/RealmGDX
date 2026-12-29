@@ -149,7 +149,7 @@ func _edges(wild: ValleyPlaces, enc: WildEncounters) -> Array:
 		n += 1
 		var a := WildEncounters.town_at(lv, pos)
 		var b := _long_town_at(pos)
-		var same := a["in_town"] == b["in_town"] and a["town_idx"] == b["town_idx"] and a["town_sid"] == b["town_sid"] and absf(float(a["town_m"]) - float(b["town_m"])) < 0.001
+		var same: bool = a["in_town"] == b["in_town"] and a["town_idx"] == b["town_idx"] and a["town_sid"] == b["town_sid"] and absf(float(a["town_m"]) - float(b["town_m"])) < 0.001
 		var e := WildEncounters.town_edges_m(lv, pos)
 		var le := [maxf(0.0, Vector2(pos.x, pos.z).length() - float(WildEncounters._pacing().get("town_clear_m", 85.0)))]
 		for t: Dictionary in WildEncounters.towns(lv):
