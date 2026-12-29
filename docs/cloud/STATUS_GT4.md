@@ -540,3 +540,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-25 21:42 UTC (running: 1225_205117_final-b-gt4 test_save_behind_play; 1 waiting)
 - heartbeat 2026-12-25 22:00 UTC (running: 1225_205119_final-d-gt6_gt4 test_hamlet_play; 0 waiting)
 - 2026-12-25 22:11 UTC: GT4 has finished and pauses by the owner's word: nothing runs, nothing is claimed. The HANDOFF stands at the top of this page.
+- 2026-12-29 15:26 UTC: GT4 has started again (new session, 29 December); building the toolchain, then the queue.
