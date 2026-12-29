@@ -80,14 +80,23 @@ func nearest_grown() -> Dictionary:
 func do_strike() -> void:
 	var a := p.v.player_actor
 	var law := ValleyLaw.of(p.v.session)
-	var o := nearest_grown()
+	var o := {}
+	for q: Dictionary in p.v._deeds_presenter().observers():                 # skip=N: the N nearest left out
+		pass
+	var skip := 0
+	for s2: String in OS.get_cmdline_user_args():
+		if s2.begins_with("skip="):
+			skip = int(s2.trim_prefix("skip="))
+	var li: Array = p.v._deeds_presenter().observers().filter(func(q: Dictionary) -> bool: return String(q.get("age", "adult")) != "child")
+	li.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return a.global_position.distance_to(x.pos) < a.global_position.distance_to(y.pos))
+	o = li[mini(skip, li.size() - 1)]
 	var id := str(o.id)
 	await p.go(o.pos, 1.7, true)
 	o_("before %s, in hand %s" % [o.get("name", id), inhand()])
 	var n0 := p.toasts.size()
 	var tf: TownFighters = p.v.town_fighters()
 	var down_at := -1
-	for k in 30:
+	for k in 24:
 		o = {}
 		for q: Dictionary in p.v._deeds_presenter().observers():
 			if str(q.id) == id:
@@ -103,10 +112,21 @@ func do_strike() -> void:
 			await p.walk_keys(at, 1.3, 3.0, true)
 		p.look_at(at)
 		a.vitals.stamina = 100.0                                          # HARNESS
+		for _i in 8:
+			await physics_frame
+		var sw := a.fsm.swing_id
+		var who_ := tf._before(a, "")
+		var res := tf._res()
+		var held := "?"
+		for ag: ValleyResidents.Agent in res.agents:
+			if Vector2(ag.pos.x - at.x, ag.pos.z - at.z).length() < 0.6:
+				held = "%s phase %s, held by %s, summoned %s, age %s" % [ag.key, ag.phase, str(res.external_hold.get(ag.eid, "nobody")), ag.summoned, ag.age]
 		p.mouse(MOUSE_BUTTON_LEFT, true)
-		await p.idle(0.1)
+		for _i in 8:
+			await physics_frame
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		await p.idle(0.8)
+		o_("   (%.1f m off; %s; the town's rule sees before him %s; swings +%d; a foe near: %s)" % [a.global_position.distance_to(at), held, who_.key if who_ != null else "nobody", a.fsm.swing_id - sw, tf._foe_at(a.global_position)])
 		o_("blow %d: bodies %s; bounty %d; hp %d; told %s; panel '%s'" % [k + 1, bodies(tf), law.bounty(0), roundi(a.hp), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(110))), p.panel()])
 		n0 = p.toasts.size()
 		if bodies(tf).contains("DOWN") or p.panel() != "":
@@ -143,7 +163,7 @@ func bodies(tf: TownFighters) -> String:
 	for r: Dictionary in tf.rows.values():
 		var f: Dictionary = r.get("f", {})
 		var b: Variant = f.get("actor")
-		out.append("%s%s%s hp %.0f %s" % [(r.a as Object).get("name"), " GUARD" if bool(r.get("guard", false)) else "", " DOWN" if b is RigActor and is_instance_valid(b) and (b as RigActor).is_down() else "", float((b as RigActor).hp) if b is RigActor and is_instance_valid(b) else -1.0, String(f.get("state", ""))])
+		out.append("%s%s%s hp %.0f %s" % [(r.a as Object).get("key"), " GUARD" if bool(r.get("guard", false)) else "", " DOWN" if b is RigActor and is_instance_valid(b) and (b as RigActor).is_down() else "", float((b as RigActor).hp) if b is RigActor and is_instance_valid(b) else -1.0, String(f.get("state", ""))])
 	return str(out)
 
 
@@ -179,10 +199,12 @@ func do_look() -> void:
 			var words := p.hud_prompt()
 			var t: Dictionary = p.v.interact_target()
 			n += 1
-			var right: bool = str(t.get("id", "")).contains(str(who.id)) or (String(who.get("name", "")) != "" and words.contains(String(who.name).get_slice(" ", 0)))
+			var nm_: String = p.v.session.deeds.store.first_name(int(str(who.id))) if str(who.id).is_valid_int() else str(who.id)
+			var right: bool = words.contains(nm_)
+			var other: String = p.v.session.deeds.store.first_name(int(str((pr[1] if who == pr[0] else pr[0]).id)))
 			ok += int(right)
 			if not right:
-				bad.append("looks at %s (%.1f m): '%s' %s" % [who.get("name", who.id), a.global_position.distance_to(now), words, str(t.get("kind", ""))])
+				bad.append("looks at %s, beside %s (%.1f m): '%s' %s" % [nm_, other, a.global_position.distance_to(now), words, str(t.get("kind", ""))])
 		if n >= 24:
 			break
 	o_("the words follow his eyes %d of %d; else: %s" % [ok, n, str(bad).left(2500)])
@@ -191,10 +213,11 @@ func do_look() -> void:
 func do_shop() -> void:
 	var a := p.v.player_actor
 	var found := 0
-	for k in 12:
-		var ang := k * TAU / 12.0
-		await p.teleport(Vector3(8, 0, -12) + Vector3(sin(ang), 0, cos(ang)) * 3.0)
-		p.look_at(Vector3(8, 0, -12))
+	for k in 24:
+		var ang := k * TAU / 4.0
+		var st: Vector3 = p.v._deeds_presenter().stall_front_at(k / 4, 0.0)
+		await p.teleport(st + Vector3(sin(ang), 0, cos(ang)) * 0.9)
+		p.look_at(st + Vector3(-sin(ang), 0, -cos(ang)))
 		await p.idle(0.7)
 		if p.hud_prompt().containsn("trade") or p.hud_prompt().containsn("stall"):
 			found += 1
@@ -207,19 +230,16 @@ func do_shop() -> void:
 		var it0 := p.items()
 		var pu := p.purse()
 		var hit := ""
-		for x: Button in root.find_children("*", "Button", true, false):
-			if hit == "" and x.is_visible_in_tree() and not x.disabled and x.text.begins_with(want_[0]):
-				hit = x.text
-				x.pressed.emit()
-				await p.idle(1.0)
-				if p.purse() == pu:                                       # (a tab; the row under it)
-					for y: Button in root.find_children("*", "Button", true, false):
-						if y.is_visible_in_tree() and not y.disabled and y != x and (y.text.begins_with(want_[0]) or y.text.containsn("copper")):
-							hit += " > " + y.text
-							y.pressed.emit()
-							await p.idle(1.0)
-							if p.purse() != pu:
-								break
+		for _t in 2:                                                       # (a row; or a tab, and the row under it)
+			var now: Button = null
+			for x: Variant in root.find_children("*", "Button", true, false):
+				if now == null and is_instance_valid(x) and (x as Button).is_visible_in_tree() and not (x as Button).disabled and (x as Button).text.begins_with(want_[0]) and not hit.contains((x as Button).text):
+					now = x
+			if now == null or p.purse() != pu:
+				break
+			hit += now.text + " > "
+			now.pressed.emit()
+			await p.idle(1.0)
 		o_("%s: pressed '%s': purse %d -> %d, %s" % [want_[0], hit.left(300), pu, p.purse(), p._dict_diff(it0, p.items()).left(300)])
 	await p.close_all()
 	var f0 := a.global_position

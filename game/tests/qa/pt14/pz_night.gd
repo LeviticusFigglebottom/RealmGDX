@@ -42,7 +42,7 @@ func purse_in() -> String:
 
 
 ## The way a person sees with his eyes: over a grid of 0.2 m, a body's width kept from everything that stands (his own floor only).
-func way_to(at: Vector3, stop: float) -> Array[Vector3]:
+func way_to(at: Vector3, stop: float, round_people := true) -> Array[Vector3]:
 	var sp := a.get_world_3d().direct_space_state
 	var cap := CapsuleShape3D.new()
 	cap.radius = RigActor.RADIUS
@@ -50,8 +50,9 @@ func way_to(at: Vector3, stop: float) -> Array[Vector3]:
 	var o := a.global_position
 	var step := 0.2
 	var no: Array[RID] = [a.get_rid()]
-	for n0: RigActor in people():                          # (people step aside)
-		no.append(n0.get_rid())
+	for n0: RigActor in people():                          # (round them where there is room, else through where they stand)
+		if not round_people:
+			no.append(n0.get_rid())
 	var was := {Vector2i.ZERO: Vector2i.ZERO}
 	var line: Array[Vector2i] = [Vector2i.ZERO]
 	var i := 0
@@ -91,10 +92,13 @@ func way_to(at: Vector3, stop: float) -> Array[Vector3]:
 func to_point(at: Vector3, stop: float) -> float:
 	for _t in 4:
 		var way := way_to(at, stop)
+		if way.is_empty() or Vector2(way[-1].x - at.x, way[-1].z - at.z).length() > stop + 0.4:
+			ev("   no way round the people to it (as near as %.1f m); he pushes through" % (Vector2(way[-1].x - at.x, way[-1].z - at.z).length() if not way.is_empty() else -1.0))
+			way = way_to(at, stop, false)
 		p.raw_key(KEY_W, true)
 		var k := 0
 		var t := Engine.get_physics_frames()
-		while k < way.size() and Engine.get_physics_frames() - t < 60 * 25 and la.active_scene_id == "inn":
+		while k < way.size() and Engine.get_physics_frames() - t < 60 * 15 and la.active_scene_id == "inn":
 			var to: Vector3 = way[k] - a.global_position
 			if Vector2(to.x, to.z).length() < 0.25:
 				k += 1
@@ -103,6 +107,8 @@ func to_point(at: Vector3, stop: float) -> float:
 			await physics_frame
 		p.raw_key(KEY_W, false)
 		await ph(6)
+		if k < way.size():
+			ev("   stuck at %s before %s: %s" % [str(a.global_position.snappedf(0.1)), str(way[k].snappedf(0.1)), str(people().filter(func(n: RigActor) -> bool: return n.global_position.distance_to(a.global_position) < 1.2).map(func(n: RigActor) -> String: return "%s %.1f m" % [nm(n), n.global_position.distance_to(a.global_position)]))])
 		if Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length() < stop + 0.3:
 			break
 	turn_to(at)
@@ -111,12 +117,18 @@ func to_point(at: Vector3, stop: float) -> float:
 
 
 func stations() -> void:
+	var one := ""
+	for s0: String in OS.get_cmdline_user_args():
+		if s0.begins_with("only="):
+			one = s0.trim_prefix("only=")
 	for host: Variant in [sc.hearth_activities, sc.patron_tales_gear]:
 		if host == null or not is_instance_valid(host):
 			ev("a host of stations is missing")
 			continue
 		var at: Dictionary = host.call(&"get_station_positions")
 		for sid: String in at:
+			if one != "" and not sid.contains(one):
+				continue
 			var d := INF
 			for stop: float in [2.2, 1.5, 1.0]:
 				d = await to_point(at[sid], stop)
@@ -264,6 +276,10 @@ func _run() -> void:
 		return
 	shows("the hall: %s" % " | ".join(on_screen()).left(700))
 	await stations()
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("only=")):
+		ev("TOTAL bad %d; errors of the game %d %s" % [bad, p.trap.count, str(p.trap.lines).left(900)])
+		quit(0)
+		return
 	await tap("J")
 	await fr(60)
 	shows("his journal in the hall: %s" % " | ".join(on_screen()).left(1500))
