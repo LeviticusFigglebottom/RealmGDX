@@ -341,3 +341,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - 2026-12-29 22:31 UTC: GT7 is on part 5 of 6 of the core list for the owner's next build (6cde80064), 182 rows; reds stand at the top of RES_1229_222413_lead-core_gt7.
 - heartbeat 2026-12-29 22:46 UTC. 1229_222413_lead-core_gt7: 5 green, 0 red, 177 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
 - heartbeat 2026-12-29 23:01 UTC. 1229_222413_lead-core_gt7: 20 green, 1 red, 163 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
+- heartbeat 2026-12-29 23:18 UTC. 1229_222413_lead-core_gt7: 34 green, 1 red, 149 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
