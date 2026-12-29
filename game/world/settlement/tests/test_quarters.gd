@@ -97,6 +97,13 @@ func _plants(rec: Dictionary, d: RegionDesign) -> void:
 		var r: Dictionary = rec.duplicate(true)
 		(rows[word] as Callable).call(r)
 		_ok(_says(r, d, word) and not _says(rec, d, word), "planted: '%s' is seen" % word)
+	var was := d.site_pads.duplicate()                    # its whole ground three metres up, as a yard on a shelf is
+	for p in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+		if Vector2(d.site_pads[p], d.site_pads[p + 1]).distance_to(rec["pos"]) < float(rec["radius"]):
+			d.site_pads[p + 3] += 3.0
+	var shelf := _says(rec, d, "off its land")
+	d.site_pads = was
+	_ok(shelf and not _says(rec, d, "off its land"), "planted: a yard on a shelf is seen")
 	for own: Dictionary in d.settlement_recs:
 		var jt: Dictionary = (own["space"] as Dictionary).get("jetty", {})
 		if not jt.is_empty():
