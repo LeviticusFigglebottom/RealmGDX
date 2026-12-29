@@ -874,3 +874,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 18:58 UTC: heartbeat (running: 1229_185055_weapons_gt3 test_bow_in_play.again, 1229_185627_people_gt3 test_first_evening_hall; 13 waiting)
 - 2026-12-29 19:03 UTC: GT3 takes of 1229_153932_weapons (d1a65edf): test_save_released_formats. Results in RES_1229_153932_weapons_gt3.md.
 - 2026-12-29 19:03 UTC: GT3 takes of 1229_184421_people (7b708339): test_n_time_e2e test_n_weave_e2e test_town_sights. Results in RES_1229_184421_people_gt3.md.
+- 2026-12-29 19:04 UTC: GT3 takes of 1229_190412_motion-r29o (8e1d793f): test_rig test_tpose_detector test_take_seat test_swim_pose test_stairs_walked. Results in RES_1229_190412_motion-r29o_gt3.md.
