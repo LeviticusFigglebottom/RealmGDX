@@ -72,8 +72,10 @@ func _before(a: ValleyResidents.Agent, m := 1.25) -> void:
 		LJ.stand(v, a.pos + way * m, a.pos)
 		await _physics(3)
 		var p := v.player_actor.global_position
-		if Vector2(p.x - a.pos.x, p.z - a.pos.z).length() < m + 0.4 and String(v._pick_melee_target(3.0, -1.0).get("id", TownFighters._id(a.eid))) == TownFighters._id(a.eid):
-			break
+		LJ.face(v, a.pos)
+		if Vector2(p.x - a.pos.x, p.z - a.pos.z).length() < m + 0.4 and tf._before(v.player_actor, "") == a \
+				and String(v._pick_melee_target(3.0, -1.0).get("id", TownFighters._id(a.eid))) == TownFighters._id(a.eid):
+			break                        # nobody else stands nearer in the way of this blow
 	LJ.face(v, a.pos)
 	if v.player_ctrl != null:
 		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI          # the lens behind him: he faces where he looks
@@ -183,6 +185,7 @@ func _clear() -> void:
 	for e: int in tf.rows.keys():
 		tf._step_out(tf.rows[e], false)
 	tf._warned.clear()
+	tf._foe_seen = -1000.0
 
 
 func _locked() -> void:
@@ -193,7 +196,7 @@ func _locked() -> void:
 	await _before(a)
 	v.player_ctrl.lock.target_id = TownFighters._id(a.eid)
 	await _blow()
-	ok("SP3", _hp(a) < 1.0, "locked on, the first blow lands", [_hp(a), v.player_ctrl.lock.target_id])
+	ok("SP3", _hp(a) < 1.0, "locked on, the first blow lands", [_hp(a), v.player_ctrl.lock.target_id, tf.row_of(a.key).get("f", {}).get("state", "no body"), tf.row_of(a.key).get("f", {}).get("meant"), a.pos.distance_to(v.player_actor.global_position), v.last_melee_swing])
 	v.player_ctrl.lock.clear()
 	_clear()
 
@@ -411,7 +414,9 @@ func _beg() -> void:
 	if d == null:
 		print("OPEN SP2b nobody timid is out of doors")
 	else:
-		for _i in 3:
+		for _i in 8:                     # they run faster than he turns: a cut at their back may miss
+			if bool(tf.row_of(d.key).get("begs", false)):
+				break
 			await _before(d)
 			await _blow()
 			var hit: Dictionary = tf.row_of(d.key)
@@ -423,6 +428,9 @@ func _beg() -> void:
 		await _physics(60)
 		ok("SP2b", not rd.is_empty() and String(rd["f"]["state"]) == "begs" and not bool(rd["f"]["aggro"]) and stood.distance_to(rd["f"]["pos"]) < 0.1,
 			"caught up with and struck again, they give up", [d.speaker, rd.get("begs"), rd.get("f", {}).get("state"), tf.last_said])
+		if not bool(rd.get("begs", false)):
+			_clear()
+			return
 		await _physics(int(60 * TownFighters.BEG_S))
 		ok("SP2b", tf.row_of(d.key).is_empty() or not bool(rd["begs"]) and String(rd["going"]) == "home" and stood.distance_to(rd["f"]["pos"]) > 0.5,
 			"let be, they run on home", [rd.get("going"), rd.get("f", {}).get("state")])

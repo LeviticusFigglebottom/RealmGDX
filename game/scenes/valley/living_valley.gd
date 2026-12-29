@@ -300,6 +300,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
+	if session_config.has(RoomsSwitch.KEY):
+		opts[RoomsSwitch.KEY] = int(session_config[RoomsSwitch.KEY])
 	if session_config.get("country_rows") is Array and mode == "new_game":
 		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
@@ -354,6 +356,7 @@ func journey_state() -> Dictionary:
 		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
 		out[RegionSwitch.KEY] = session.country_rev
+		out[RoomsSwitch.KEY] = session.rooms_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id

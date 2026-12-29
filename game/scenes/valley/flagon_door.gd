@@ -53,13 +53,9 @@ const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
 
 ## The Flagon of the town itself (lane people, 29 December): a journey with this mark walks through the open door into the
-## hall that stands there and is led nowhere else; a bed is asked for at the bar. The mark is made when a journey begins
-## and saved with it, so a journey from before keeps the room it knows.
-const HALL_KEY := "flagon"
-const HALL_TOWN := "town"
+## hall that stands there and is led nowhere else; a bed is asked for at the bar. The mark is the journey's rooms
+## (RoomsSwitch, saved with it), so a journey from before keeps the room it knows.
 const BAR_FRONT := Vector2(2.7, -0.5)              # the hall's own metres (+z out of the door): before the bar, where Marta stands
-## Whether journeys that begin now get it. Off until the hall holds the whole evening (FLAGON_PLAN, step 7).
-static var new_journeys_get_the_hall := false
 
 var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).
@@ -114,20 +110,13 @@ static func valley_day_tick(valley: Node) -> int:
 	return -1
 
 
-## A journey begins: which Flagon is its own (ValleySession, fresh journeys only).
-static func begin(journey: Dictionary) -> void:
-	if new_journeys_get_the_hall and ThemeTown.offers("door:flagon"):
-		journey[HALL_KEY] = HALL_TOWN
-
-
 ## Whether this journey's Flagon is the hall in the town. The valley's landscape must have it (World's walkable hall).
 func own_hall() -> bool:
 	return marked(host.get("session") if host != null else null) and String(entry().get("source", "")) == "world"
 
 
 static func marked(session: Variant) -> bool:
-	var j: Variant = (session as Object).get("journey") if session is Object and session != null else null
-	return j is Dictionary and String((j as Dictionary).get(HALL_KEY, "")) == HALL_TOWN
+	return session is ValleySession and (session as ValleySession).rooms_rev >= RoomsSwitch.FIRST_PASS and ThemeTown.offers("door:flagon")
 
 
 ## The four who lived only in the old room are people of the town in a journey of the hall (AiDirector, before anybody is drawn).

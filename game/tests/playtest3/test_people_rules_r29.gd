@@ -260,7 +260,7 @@ func _spoils() -> void:
 	var before := _brawls(true, true)
 	u.check(before.coin > 0, "PR9 PLANTED: as it was, their purses came to him unasked", before)
 	var lost := _brawls(false, false)
-	u.check(lost.coin < 0, "PR9 beaten himself he is robbed as before", lost)
+	u.check(lost.open > 0 or lost.coin < 0 or lost.bound > 0, "PR9 beaten himself, what becomes of him is drawn as before (robbed, held, helped up or in debt)", lost)
 
 
 func _cries() -> void:

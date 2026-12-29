@@ -25,6 +25,7 @@ const RAISE_COS := 0.62               # this far (52 degrees) before him, is lif
 const LOCK_RAISE_M := 4.5
 const WARN_S := 10.0
 const FOE_NEAR_M := 9.0
+const FOE_LEFT_S := 3.0               # so long after the last foe near him his blows are still that fight's
 const DOWN_S := 40.0
 const UP_S := 1.3
 const CALM_S := 7.0                   # nothing more has come: they go back to their day
@@ -58,6 +59,7 @@ var runs: Dictionary = {}             # eid -> {a, way, i, what: "watch" | "away
 var _swing := -1
 var _blow_at := -1000.0               # his last blow that was meant and landed
 var _still_s := 0.0
+var _foe_seen := -1000.0              # when a foe was last at him
 var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
@@ -114,6 +116,7 @@ func tick(dt: float) -> void:
 	if _eye_t <= 0.0:
 		_eye_t = EYE_S
 		_look_ahead(hero)
+		_in_a_fight_now(hero)
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
 		_swing = hero.fsm.swing_id
 		raised(hero, hero.fsm.heavy)
@@ -137,7 +140,7 @@ func _strikes() -> bool:
 func raised(hero: RigActor, heavy: bool) -> void:
 	var lv := valley()
 	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
-	var busy := _foe_at(hero.global_position)
+	var busy := _in_a_fight_now(hero)
 	for e: int in rows:                  # with a foe at him, what he meant a minute ago he does not mean now
 		if busy and _id(e) != locked:
 			(rows[e]["f"] as Dictionary)["meant"] = bool((rows[e]["f"] as Dictionary).get("aggro", false))
@@ -244,6 +247,14 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 			best = a
 			best_d = d
 	return best
+
+
+## Is he fighting somebody else? Also for a moment after: a foe that reels, turns to another or has just gone down is no reason
+## for the next cut of the same flurry to be meant for whoever stands beside.
+func _in_a_fight_now(hero: RigActor) -> bool:
+	if _foe_at(hero.global_position):
+		_foe_seen = _t
+	return _t - _foe_seen <= FOE_LEFT_S
 
 
 ## A foe or a beast that is at him, near.

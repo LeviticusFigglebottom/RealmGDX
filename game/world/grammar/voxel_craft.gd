@@ -832,7 +832,7 @@ func prop(kind: String, seed_v: int = 1) -> Dictionary:
 	return _cache[key]
 
 
-func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
+func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 	var out := {}
 	match kind:
 		"milestone": out = _milestone(seed_v)
