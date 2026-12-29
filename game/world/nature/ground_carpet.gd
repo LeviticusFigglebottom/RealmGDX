@@ -246,6 +246,10 @@ func _process(dt: float) -> void:
 			_snow_look = of_land
 			if of_land != null:
 				of_land.dress_plants(_mat)
+				var ground: ShaderMaterial = region.get(&"_page_mat") if is_instance_valid(region) else null
+				if ground != null:               # the pools it paints in a fen's hollows end by a way, so the plants must know the ways too
+					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect"]:
+						_mat.set_shader_parameter(map, ground.get_shader_parameter(map))
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
@@ -665,7 +669,13 @@ func _node(kind: String) -> Dictionary:
 		mi.set_instance_shader_parameter(&"style", FLIERS.find(kind))
 		return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
 	mi.set_instance_shader_parameter(&"reach", _reach_of(kind))
+	mi.set_instance_shader_parameter(&"wades", 1.0 if wet_feet(kind) else 0.0)
 	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+
+
+## Whether a kind may stand in the pools a wet land's ground paints in its hollows (shaders/include/ground_pool.gdshaderinc).
+func wet_feet(kind: String) -> bool:
+	return wade.has(kind) or afloat.has(kind)
 
 
 func _reach_of(kind: String) -> Vector4:

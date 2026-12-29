@@ -140,6 +140,7 @@ func _run() -> void:
 		_ok(n_small > 50000 and _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water") == 0, "PI1 of the small plants none is drowned, none of dry ground stands in water")
 		_ok(_count(bad, "small in a house") + _count(bad, "leaves off the water") + _count(bad, "small on a road") == 0, "PI2 none grows in a house, on a trodden road, and lilies lie on the water")
 		_ok(_count(bad, "small off the ground") * 100000 <= n_small, "PI2 not one in a hundred thousand stands off its ground: %d" % _count(bad, "small off the ground"))
+	if _num("home", 1) == 1:
 		_ok(_count(bad, "home, inside a body") + _count(bad, "home, in water") == 0, "PI5 in Belorgard none grows inside anything solid or under water")
 	_ok(["big in water", "big in a house", "big in the air", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house or in the air, no bough in a wall")
 	# (On a step of a metre a bush or two stands with its foot in the bank. It has a body, so the journeys that have it keep it.)
@@ -222,6 +223,16 @@ func _planted(rg: RegionPager, carpet: GroundCarpet, pages: Array) -> void:
 	carpet.wade = was
 	var n := _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water")
 	_ok(n > 100, "PI1 planted, a carpet that asks nothing of the water: %d are found" % n)
+	_painted(carpet)
+
+
+## The black pools of a fen are painted by the ground's shader, on the graphics card, and no page knows of them. So that no daisy stands in
+## one, the plants' shader must ask the very same function, and the carpet must tell it who has wet feet. (How it looks: only a window shows.)
+func _painted(carpet: GroundCarpet) -> void:
+	var ground := (load("res://world/grammar/voxel_terrain.gdshader") as Shader).code
+	var plant := (load("res://shaders/nature_plant.gdshader") as Shader).code
+	_ok(ground.contains("float low = pool_low(") and plant.contains("pool_low(org.xz") and plant.contains("wades < 0.5"), "PI6 ground and plants ask one function where a painted pool lies")
+	_ok(carpet.wet_feet("reed") and carpet.wet_feet("cattail") and not carpet.wet_feet("daisy") and not carpet.wet_feet("grass"), "PI6 a reed has wet feet, a daisy has not")
 
 
 ## The open pages with the most houses, and those with the most water.
