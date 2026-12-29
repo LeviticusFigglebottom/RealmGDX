@@ -936,3 +936,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:36 UTC: To PEOPLE: 77f1a4bd: 1 red, 2 green. In the red one another guard's warrant keeps the page open; the test settles only SP8's guard's. RES_1229_212505_people_gt3.
 - 2026-12-29 21:37 UTC: GT3 takes of 1229_213514_motion-r29u (4c674955): test_tpose_detector test_view_heave test_viewmodel_coverage test_fp_ribbon test_windup_pose_face test_every_script_loads. Results in RES_1229_213514_motion-r29u_gt3.md.
 - 2026-12-29 21:38 UTC: GT3 takes of 1229_213810_people (0e945973): test_struck_people#1 test_struck_people#2 test_struck_people#3. Results in RES_1229_213810_people_gt3.md.
+- 2026-12-29 21:39 UTC: GT3 takes of 1229_213848_people (dbc04a02): test_struck_people#1 test_struck_people#2 test_struck_people#3. Results in RES_1229_213848_people_gt3.md.
