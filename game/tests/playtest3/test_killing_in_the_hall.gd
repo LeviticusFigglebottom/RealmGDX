@@ -1,0 +1,138 @@
+extends "res://tests/playtest3/test_town_dead.gd"
+## A killing in the Flagon's own hall at eight in the evening, in a new journey: at a table, by the bar, on the open floor.
+##   KH1  he is dead by two cuts of the blade, and the hall knows it
+##   KH2  within ten seconds somebody has struck at the killer, or the watch stands at the door or is on its way; whoever goes for him
+##        does not stand and stare
+##   KH3  nobody sits on by the dead: ten seconds later nobody within HEARS_M is on a bench or talks of the day
+##   KH4  a youth struck down there does not die
+## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
+
+const HEARS_M := 12.0
+var _c := Vector3.ZERO
+var _od := Vector3.ZERO
+var _ex := Vector3.ZERO
+
+
+func _inside(p: Vector3) -> bool:
+	return bool(v.world.get(&"landscape").call(&"in_tavern", p))
+
+
+func _here() -> Array:
+	return res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and _inside(a.pos))
+
+
+func _run() -> void:
+	LJ.FD.rooms = RoomsSwitch.NEW_JOURNEYS
+	var j: Dictionary = await LJ.begin(self, "town_hall_killing")
+	v = j.get("v")
+	if not bool(j.ok):
+		ok("KH0", false, "the journey opens", j.get("error"))
+		quit(1)
+		return
+	await _physics(30)
+	var e := FlagonDoor.of(v).entry()
+	_c = e["room_center"]
+	_od = (e["out_dir"] as Vector3).normalized()
+	_ex = Vector3(_od.z, 0, -_od.x)
+	_c.y = (e["door"] as Vector3).y
+	ValleyOrientation.pass_minutes(v, posmod(20 * 60 - FlagonDoor.valley_minute_of_day(v), 1440))
+	LJ.stand(v, _c + _ex + _od * 1.5, _c)
+	await _physics(500)
+	v.action_quick_save(true)
+	await _physics(10)
+	for where: String in ["at a table", "by the bar", "on the open floor"]:
+		await _back()
+		await _one(where)
+	await _back()
+	await _youth()
+	LJ.finish(self, j)
+	print("KILLING IN THE HALL: %d failed" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+func _back() -> void:
+	v.action_quick_load()
+	await _physics(260)
+	tf = v.town_fighters()
+	res = v.ai_director.residents
+	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+
+
+func _grown() -> Array:
+	return _here().filter(func(a: ValleyResidents.Agent) -> bool: return a.age == "adult" and tf.dead.needed_by(a.key) == "" and a.key != "marta_quillfeather" and not tf._is_guard(a))
+
+
+func _one(where: String) -> void:
+	var all := _grown()
+	print("INFO in the hall: %s" % [_here().map(func(a: ValleyResidents.Agent) -> String: return "%s x %.1f z %.1f %s" % [a.key, (a.pos - _c).dot(_ex), (a.pos - _c).dot(_od), "sits" if a.seated else "stands"])])
+	if all.is_empty():
+		ok("KH1", false, "somebody grown is in the hall")
+		return
+	var a: ValleyResidents.Agent = all[0]
+	var bar := _c + _ex * 2.6
+	for x: ValleyResidents.Agent in all:
+		if where == "at a table" and x.seated and not a.seated or where == "by the bar" and x.pos.distance_to(bar) < a.pos.distance_to(bar):
+			a = x
+	if where == "on the open floor":
+		a.pos = _c + _od * 2.2
+		a.seated = false
+		await _physics(4)
+	var down := await _fell(a)
+	await _physics(20)
+	for _i in 5:
+		if _lives(a.key):
+			await _before(_lies(a))
+			await _blow()
+	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
+	if _lives(a.key):
+		return
+	var at := v.player_actor.global_position
+	var struck := -1.0
+	var watch := -1.0
+	var stare := {}
+	var most := 0.0
+	var was := {}
+	for k in 600:
+		await _physics(1)
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		for r: Dictionary in tf.rows.values():
+			var f: Dictionary = r["f"]
+			if String(f["state"]) == "floored" or not bool(f["aggro"]):
+				continue
+			var off := (f["pos"] as Vector3).distance_to(at)
+			var id := String(f["id"])
+			if struck < 0.0 and off < 2.4 and (f["actor"] as RigActor).fsm.is_attack():
+				struck = k / 60.0
+			var still: bool = off > 2.0 and (f["pos"] as Vector3).distance_to(was.get(id, Vector3.INF)) < 0.004
+			stare[id] = float(stare.get(id, 0.0)) + 1.0 / 60.0 if still else 0.0
+			most = maxf(most, float(stare[id]))
+			was[id] = f["pos"]
+		if watch < 0.0 and (tf.runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "watch") or tf._warrant_key() != ""):
+			watch = k / 60.0
+	var they: Array = _here().map(func(x: ValleyResidents.Agent) -> String: return "%s %s%s" % [x.key, "sits" if x.seated else "stands", " runs" if tf.runs.has(x.eid) else (" fights" if tf.rows.has(x.eid) else "")])
+	ok("KH2", (struck >= 0.0 or watch >= 0.0) and most < 4.0, "a killing %s: within ten seconds he is struck at or the watch is sent for, and nobody stands and stares" % where, {"struck_s": struck, "watch_s": watch, "stared_s": snappedf(most, 0.1), "they": they})
+	var sit: Array = _here().filter(func(x: ValleyResidents.Agent) -> bool: return x.seated and x.pos.distance_to(at) < HEARS_M).map(func(x: ValleyResidents.Agent) -> String: return x.key)
+	ok("KH3", sit.is_empty(), "nobody sits on by the dead", sit)
+
+
+func _youth() -> void:
+	var y: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in _here():
+		if a.age == "youth":
+			y = a
+	if y == null:
+		var g := _grown()
+		if g.is_empty():
+			ok("KH4", false, "somebody is in the hall")
+			return
+		y = g[0]
+		y.age = "youth"
+		print("INFO no youth in the hall: %s is given the age" % y.key)
+	if not await _fell(y):
+		ok("KH4", false, "struck down", y.key)
+		return
+	await _physics(60)
+	for _i in 5:
+		await _before(_lies(y))
+		await _blow()
+	ok("KH4", _lives(y.key) and _kills().is_empty(), "a youth struck down in the hall does not die", y.key)

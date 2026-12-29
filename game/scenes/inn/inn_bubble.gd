@@ -86,6 +86,9 @@ var people_hold := false
 var people_released_frame := -1         # host.frame on which people_hold let go (TM09: the same on every replay)
 var spawn_at := Vector3.ZERO            # the inn door (world)
 var door_at := Vector3.ZERO             # where arrivals come in
+var ways := RoomWay.new()              # the room's floor, for whoever must find round its tables
+var _mourned_till := -1                # store tick; -1: nobody lies dead here
+var _barred := {}                      # guards who have said that they wait at the door
 var strongbox_at := Vector3.ZERO
 var props: Dictionary = {}              # name -> {pos, kind, owner, taken}
 var doors: Array = []                   # DungeonDoor nodes (use op)
@@ -265,6 +268,8 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
 		npc.young = TownDead.young(String(ex.get("age_band", "adult")))
 		npc.safe_pos = door_at
+		npc.door_at = door_at
+		npc.ways = ways
 		npcs[id] = npc
 		actors_by_id[id] = npc
 		host.add_actor(npc)
@@ -825,6 +830,7 @@ func _people_tick(delta: float) -> void:
 					caption.emit("%s: %s" % [String(ev.get("speaker_name", "")), String(ev.get("text", ""))], "tell")
 	barks.update(delta, hearers, spk_map)
 	_do_tells(delta)
+	_tick_mourning()
 	_guard_duty(delta)
 	for s: int in down_t.keys():
 		down_t[s] = float(down_t[s]) + delta
@@ -857,6 +863,8 @@ func speakers() -> Dictionary:
 
 ## Applies the store's schedule to the bodies: who is here, on which seat, doing what.
 func refresh_schedule(instant: bool) -> void:
+	if _room_mourns():
+		return
 	var rows: Array = Presenter.patrons(store)
 	var here := {}
 	for r: Dictionary in rows:
@@ -1158,11 +1166,11 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 			if n == npc or not n.is_present() or n.is_down():
 				continue
 			var dist: float = (n as Node3D).global_position.distance_to(npc.global_position)
-			if (n.guard or store.opinion(id, npc.actor_id) >= 40) and dist < 14.0 and n.mode != &"fight":
+			if _fences(n) and (n.guard or store.opinion(id, npc.actor_id) >= 40) and dist < 14.0 and n.mode != &"fight":
 				n.engage(a, 30.0)
 				barks.say(id, "bark.crime.assault", 88, 0, "crime")
 			elif not n.guard and dist < 10.0 and n.mode in [&"seat", &"stand", &"talk"]:
-				if n.retaliate and store.opinion(id, npc.actor_id) >= 15:
+				if _fences(n) and store.opinion(id, npc.actor_id) >= 15:
 					n.engage(a, 24.0)
 				else:
 					n.foe = a
@@ -1175,14 +1183,21 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 				barks.say(id, "bark.crime.assault", 80, 0, "crime")
 
 
-## B1: A killing inside the Sunken Flagon breaks the room open immediately — every witness reacts (watch & bold
-## patrons engage, timid patrons stand and flee shouting alarm). If the watch is away, one who saw it has him fetched.
+## B1: A killing inside the Sunken Flagon breaks the room open immediately: the watch and the bold go at him, the innkeeper calls out from
+## her bar, who was closest to the dead kneels by them, everybody else makes for the door. If the watch is away he is fetched.
 func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 	var killer: RigActor = actors_by_id.get(agent)
 	if killer == null or not is_instance_valid(killer):
 		return
 	var guard_engaged := false
 	var saw := false
+	ways.stale()
+	_mourned_till = (int(store.day_of(store.tick)) + (1 if store.hour_of(store.tick) >= 6 else 0)) * 1440 + 6 * 60
+	var near := 0
+	for id: int in npcs:
+		if id != victim and npcs[id].is_present() and not npcs[id].is_down() and not _fences(npcs[id]) and npcs[id].key != &"marta" \
+				and store.opinion(id, victim) >= 20 and (near == 0 or store.opinion(id, victim) > store.opinion(near, victim)):
+			near = id
 	for id: int in npcs:
 		var n = npcs[id]
 		if id == victim or not n.is_present() or n.is_down():
@@ -1190,19 +1205,20 @@ func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 		if not (id in wit) and (n as Node3D).global_position.distance_to(killer.global_position) > 16.0:
 			continue
 		saw = true
-		if n.guard or n.retaliate or store.opinion(id, victim) >= 20:
+		if n.key == &"marta":
+			n.call_out(killer)
+			barks.say(id, "bark.crime.call_guard", 99, 0, "crime")
+		elif id == near and actors_by_id.has(victim):
+			n.kneel_by((actors_by_id[victim] as Node3D).global_position)
+		elif _fences(n):
 			n.engage(killer, 60.0)
 			if n.guard:
 				guard_engaged = true
 			barks.say(id, "bark.crime.kill", 98, 0, "crime")
 		else:
-			n.foe = killer
-			n._stand_off_bench()
-			n.anim.action = &""
+			n.foe = null
 			n.anim.authored_w = 0.0
-			n.talk_to = null
-			n.mode = &"flee"
-			n.fight_t = 25.0
+			n.leave_or_hold()
 			barks.say(id, "bark.crime.kill", 94, 0, "crime")
 	if saw and not guard_engaged and _fetching.is_empty():
 		_fetching = {"killer": agent, "s": FETCH_S}
@@ -1261,6 +1277,48 @@ func _provoke(victim: int, agent: int, delay := 0.0) -> void:
 		return
 	n.provoked_after(a, delay)
 	_on_npc_hit(n, {attacker = a})
+
+
+## Somebody lies dead in the room by a player's hand: till six in the morning nobody sits, sings or talks of the day here.
+func _room_mourns() -> bool:
+	return _mourned_till >= 0
+
+
+func _tick_mourning() -> void:
+	if is_inside_tree() and not people_hold and not npcs.is_empty():
+		if not ways.begun():
+			var room := Rect2(Vector2(door_at.x, door_at.z), Vector2.ZERO)
+			for s: Dictionary in Layout.seats().values():
+				var at: Vector3 = scene.vpos(Vector3(s.pos.x, DungeonBuilder.FY, s.pos.y)) if s.pos is Vector2 else scene.vpos(s.pos)
+				room = room.expand(Vector2(at.x, at.z))
+			ways.begin(room.grow(2.0), door_at.y - 0.05)
+		ways.tick(get_world_3d().direct_space_state)
+	for id: int in npcs:
+		var n = npcs[id]
+		n.mourns = _room_mourns()
+		if n.left_room:
+			n.left_room = false
+			n.go_away()
+			mactors.unregister(id)
+		elif _room_mourns() and n.mode in [&"seat", &"walk"] and not n.is_down() and n.key != &"marta":
+			n.leave_or_hold()                   # whoever comes to, or sat with his back to it
+		if n.mode == &"hold" and not _barred.has(id) and (n as Node3D).global_position.distance_to(door_at) < 1.0:
+			_barred[id] = true
+			caption.emit(ScreenWords.w("inn.bubble.watch_waits", {"who": store.first_name(id)}), "crime")
+	if _room_mourns() and store.tick >= _mourned_till:
+		_mourned_till = -1
+		_barred.clear()
+		for id: int in npcs:
+			if npcs[id].dead and npcs[id].is_present():         # taken up in the night
+				npcs[id].go_away()
+				mactors.unregister(id)
+			npcs[id].mourns = false
+		refresh_schedule(true)
+
+
+## Who steps up to a man with a blade: the watch, and who has the heart for it. The innkeeper has her house to think of, and nobody young.
+func _fences(n: RigActor) -> bool:
+	return n.guard or n.retaliate and n.key != &"marta" and not n.young
 
 
 ## Tests only (test_first_evening_keys FE10): whoever fire or shock brings down is booked as killed, as it was until 29 December.
@@ -1390,6 +1448,8 @@ func _do_tells(dt: float) -> void:
 
 
 func _on_bark(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
+	if _room_mourns() and not (kind in ["crime", "fire"]):
+		return                              # no knots and no weather over a dead man
 	var n = npcs.get(sid)
 	if n != null and text.contains("*"):
 		match SaidGestures.at_table(SaidGestures.of(text), n):

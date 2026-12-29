@@ -263,8 +263,15 @@ func _go() -> void:
 	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
 	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
 	await _stuck_save()
+	if inn != null and "room" in OS.get_cmdline_user_args():
+		await _nobody_stares()
+		await _evening_with(&"harl")
+		await _burnt_planted()
+		await _end()
+		return
 	if inn != null and "save" in OS.get_cmdline_user_args():
 		await _needed_here()
+		await _burnt_here()
 	if inn == null or "save" in OS.get_cmdline_user_args():
 		await _end()
 		return
@@ -330,6 +337,184 @@ func _needed_here() -> void:
 			if bool(npc.call(&"may_die")):
 				off.append(npc.name)
 	_ok("FE9", not young.is_empty() and off.is_empty(), "nobody young dies in her room, by their age", [young, off])
+
+
+## FE11: somebody is killed where he sits at the table, by the bar and on the open floor, on three evenings. Within ten seconds one of the
+## others has struck at the killer, or the watch bars the door; nobody who goes for him stands and stares, nobody sits or chats by the dead,
+## and the next evening the room is itself again.
+func _nobody_stares() -> void:
+	var b := _bubble()
+	var pc := inn.get(&"pc") as PlayerController
+	var npcs: Dictionary = b.get(&"npcs")
+	var chat: Array = []
+	b.connect(&"bark_shown", func(_id: int, text: String, _p: int, _at: Vector3) -> void: chat.append(text))
+	for c: Array in [["at the table", &"odile"], ["by the bar", &"mags"], ["on the open floor", &"tobble"], ["PLANTED, no way round", &"brannoc"]]:
+		var man := await _evening_with(c[1])
+		if man == null:
+			_ok("FE11", false, "%s is in the room" % c[1])
+			continue
+		RoomWay.planted_none = String(c[0]).begins_with("PLANTED")
+		if String(c[0]) != "at the table" and not RoomWay.planted_none:
+			var door: Vector3 = b.get(&"door_at")
+			var spot: Vector3 = (_npc(&"marta").global_position if c[1] == &"mags" else door).lerp(door if c[1] == &"mags" else man.global_position, 0.35)
+			spot.y = man.global_position.y
+			man.global_position = _free_beside(man as RigActor, spot, Vector3.FORWARD, 0.1 if c[1] == &"tobble" else 0.9)
+			man.set(&"seat_pos", man.global_position)
+			man.set(&"standing_post", true)
+			man.call(&"_sit_down")
+			await _frames(10)
+		var id := int(man.get(&"actor_id"))
+		var how := await _walk(man.global_position, 1.3)
+		var n := 0
+		while not bool(man.get(&"dead")) and n < 30:
+			n += 1
+			_whole(pc)
+			(man.get(&"vitals") as Object).set(&"hp", minf(float((man.get(&"vitals") as Object).get(&"hp")), 2.0))
+			if man.global_position.distance_to(pc.actor.global_position) > 1.5:
+				await _walk(man.global_position, 1.2)
+			_face(man.global_position)
+			pc.cam_pitch = -0.9 if bool(man.call(&"is_down")) else 0.0
+			await _click()
+			for _k in 24:
+				await physics_frame
+		if not bool(man.get(&"dead")):
+			_ok("FE11", false, "%s is dead %s" % [c[1], c[0]], [how, n])
+			continue
+		chat.clear()
+		var struck := -1.0
+		var barred := -1.0
+		var stare := {}
+		var was := {}
+		var sat: Array = []
+		for k in 60 * 25:
+			_whole(pc)
+			await physics_frame
+			var t := k / 60.0
+			for i: int in npcs:
+				var o := npcs[i] as RigActor
+				if i == id or not bool(o.call(&"is_present")) or o.is_down():
+					continue
+				var off := Vector2(o.global_position.x - pc.actor.global_position.x, o.global_position.z - pc.actor.global_position.z).length()
+				if o.get(&"mode") == &"fight":
+					if off < 2.0 and o.fsm.is_attack() and struck < 0.0:
+						struck = t
+					var still: bool = off > 1.9 and o.global_position.distance_to(was.get(i, Vector3.INF)) < 0.004
+					stare[i] = float(stare.get(i, 0.0)) + 1.0 / 60.0 if still else minf(float(stare.get(i, 0.0)), 0.0)
+					stare["most"] = maxf(float(stare.get("most", 0.0)), float(stare[i]))
+				if o.get(&"mode") == &"hold" and o.global_position.distance_to(b.get(&"door_at")) < 1.0 and barred < 0.0:
+					barred = t
+				was[i] = o.global_position
+				if t > 5.0 and o.get(&"mode") == &"seat" and not (o.name in sat):
+					sat.append(o.name)
+		var first := struck if barred < 0.0 else (barred if struck < 0.0 else minf(struck, barred))
+		var acts: Array = npcs.values().filter(func(o: Node) -> bool: return bool(o.call(&"is_present"))).map(func(o: Node) -> String: return "%s %s" % [o.name, o.get(&"mode")])
+		var row := {"struck_s": struck, "barred_s": barred, "stared_s": snappedf(float(stare.get("most", 0.0)), 0.1), "sat": sat, "said": chat, "they": acts}
+		if RoomWay.planted_none:
+			print("INFO FE11 PLANTED, straight at him as before: ", row)
+			_ok("FE11", float(stare.get("most", 0.0)) > 4.0 or first < 0.0 or first > 10.0, "PLANTED: without ways the row is red", row)
+			RoomWay.planted_none = false
+			continue
+		_ok("FE11", first >= 0.0 and first <= 10.0 and float(stare.get("most", 0.0)) < 4.0, "a killing %s: within ten seconds he is struck at or the door is barred, and nobody stands and stares" % c[0], row)
+		_ok("FE11", sat.is_empty() and not chat.any(func(t: String) -> bool: return t.contains("knot")), "nobody sits down or chats by the dead", [sat, chat])
+
+
+func _whole(pc: PlayerController) -> void:
+	pc.actor.vitals.hp = pc.actor.vitals.max_hp
+	pc.actor.vitals.stamina = pc.actor.vitals.max_stamina
+
+
+## The next evening, everybody else in the room.
+func _evening_with(key: StringName) -> Node3D:
+	var b := _bubble()
+	var st := b.get(&"store") as Object
+	var pc := inn.get(&"pc") as PlayerController
+	(b.get(&"_fetching") as Dictionary).clear()
+	for _i in 60:
+		b.call(&"advance_minutes", 30)
+		_whole(pc)
+		if pc.actor.is_down():
+			pc.actor.get_up(1.0)
+		await _frames(3)
+		if int(st.call(&"hour_of", st.get(&"tick"))) == 19:
+			break
+	for _i in 60:
+		await _frames(30)
+		_whole(pc)
+		var n := _npc(key)
+		if bool(n.call(&"is_present")) and n.get(&"mode") in [&"seat", &"stand"]:
+			var foes: Array = (b.get(&"npcs") as Dictionary).values().filter(func(o: Node) -> bool: return o.get(&"mode") == &"fight")
+			for o: Node in foes:
+				o.set(&"foe", null)
+			return n
+	return null
+
+
+## FE10: flame and storm on Marta, on Pip and on one of the grown guests, at the end of their strength and lying there. Nobody is dead in the
+## journey's books who gets up again, and nobody who must live is dead at all.
+func _burnt_here() -> void:
+	var b := _bubble()
+	var st := b.get(&"store") as Object
+	var pc := inn.get(&"pc") as PlayerController
+	while int(st.call(&"hour_of", st.get(&"tick"))) < 19:
+		b.call(&"advance_minutes", 30)
+		await _frames(4)
+	for _i in 40:
+		await _frames(30)
+		if bool(_npc(&"pip").call(&"is_present")) and bool(_npc(&"harl").call(&"is_present")):
+			break
+	for key: StringName in [&"marta", &"pip", &"harl"]:
+		var n := _npc(key)
+		var id := int(n.get(&"actor_id"))
+		if not bool(n.call(&"is_present")):
+			_ok("FE10", false, "%s is in the room" % key)
+			continue
+		for spell: String in ["ember_dart", "lightning"]:
+			if bool(n.call(&"is_down")):
+				n.call(&"get_up", 1.0)
+			var harm0 := (b.get(&"damage_log") as Array).size()
+			var log0 := (b.get(&"deed_log") as Array).size()
+			for _c in 4:
+				pc.actor.vitals.hp = pc.actor.vitals.max_hp
+				var w: Dictionary = (b.get(&"magic") as MagicSystem).will_of(pc.actor.actor_id)
+				w["cur"] = float(w["max"])
+				await _walk(n.global_position, 2.5)
+				_face(n.global_position)
+				if not bool(n.call(&"is_down")):
+					n.get(&"vitals").set(&"hp", 0.5)
+				inn.call(&"send", &"cast", {"spell": spell, "point": n.global_position + Vector3.UP * (0.3 if bool(n.call(&"is_down")) else 1.1)})
+				await _frames(80)
+			var harm: Array = (b.get(&"damage_log") as Array).slice(harm0).filter(func(h: Dictionary) -> bool: return int(h.id) == id)
+			var alive := (int((st.get(&"persons") as Dictionary)[id].flags) & PeopleEnums.P_ALIVE) != 0
+			var kills := (b.get(&"deed_log") as Array).slice(log0).filter(func(d: Dictionary) -> bool: return String(d.kind_name) == "Kill" and id in (d.targets as Array)).size()
+			_ok("FE10", not harm.is_empty(), "%s reaches %s" % [spell, key], [harm.size(), n.call(&"is_down")])
+			_ok("FE10", alive != bool(n.get(&"dead")) and kills == int(not alive) and (alive or key == &"harl"), "%s on %s: dead in the books only who is dead on the floor, and never who must live" % [spell, key],
+				{"alive": alive, "dead": n.get(&"dead"), "down": n.call(&"is_down"), "kills": kills})
+	await _burnt_planted()
+
+
+## As it was until 29 December: his flame fells Harl, who lies there, and the book has him dead.
+func _burnt_planted() -> void:
+	var b := _bubble()
+	var pc := inn.get(&"pc") as PlayerController
+	var h := _npc(&"harl")
+	var hid := int(h.get(&"actor_id"))
+	if bool(h.call(&"is_down")):
+		h.call(&"get_up", 1.0)
+	b.get_script().set(&"planted_lying_is_dead", true)
+	for _c in 4:
+		if bool(h.call(&"is_down")):
+			break
+		_whole(pc)
+		var w: Dictionary = (b.get(&"magic") as MagicSystem).will_of(pc.actor.actor_id)
+		w["cur"] = float(w["max"])
+		await _walk(h.global_position, 2.5)
+		_face(h.global_position)
+		h.get(&"vitals").set(&"hp", 0.5)
+		inn.call(&"send", &"cast", {"spell": "ember_dart", "point": h.global_position + Vector3.UP * 1.1})
+		await _frames(80)
+	b.get_script().set(&"planted_lying_is_dead", false)
+	var alive := (int(((b.get(&"store") as Object).get(&"persons") as Dictionary)[hid].flags) & PeopleEnums.P_ALIVE) != 0
+	_ok("FE10", not alive and not bool(h.get(&"dead")), "PLANTED: before the cure his flame had Harl dead in the book, who only lies there", [alive, h.get(&"dead")])
 
 
 ## A journey saved in her room after her welcome stood still at that step when it was loaded. Read back outside with F9, then in again.

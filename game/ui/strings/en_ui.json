@@ -10032,6 +10032,7 @@
     "screen.map.matter.raiders_cleared": "The raiders are gone from its roads.",
     "screen.map.matter.siege": "It lies under siege.",
     "inn.bubble.watch_bursts": "{who} bursts through the Flagon door with steel drawn!",
+    "inn.bubble.watch_waits": "{who} bars the door. \"You come out this way or not at all.\"",
     "valley.errand.rusk_ask_slate": "Ask where {garren} can be found about Marta's slate",
     "valley.errand.rusk_reply_slate": "{garren}? The sergeant keeps his rounds out in the square by the watch post once you step through the Flagon door. Tell him I stayed out of it.",
     "valley.errand.rusk_note_slate": "Watchman Rusk says {garren} keeps his rounds outside in the town square by the watch post.",
