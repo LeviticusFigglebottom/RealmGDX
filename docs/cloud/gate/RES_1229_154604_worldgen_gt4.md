@@ -1,4 +1,4 @@
-# Result 1229_154604_worldgen_gt4 (part, 16:18 UTC, 1 to come)
+# Result 1229_154604_worldgen_gt4 (part, 16:18 UTC, 3 to come)
 - branch: claude/prod-worldgen-r29; run on d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 5 pass, 4 not green; SCRIPT ERROR 15
 
@@ -9,6 +9,8 @@
 2. **PA2, five rows: hamlets of a village bear the village's bare name:** seed 1 Draunbrook (three places of one name, one hamlet beside is rightly "Draunbrook Landing") and Ithenholt; seed 3 Rosenfell, Draagard. Where the suffix is lost I have not looked for.
 
 **test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. The form itself is unchanged since 86ae59887d; the same suite runs on that commit now (a row of its own below), to say whether it is new.
+
+**test_settlement_planner, one row red, a time:** 595.7 ms a settlement, gate 400 ms, measured beside other suites and an import, so a number and no verdict. It runs once more alone on the box, and alone on 86ae59887d (two rows below). On 25 December this lane's rows were at 558 and 536 ms (RES_1225_104637_worldgen_gt5).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -63,4 +65,4 @@ FAIL the planner costs 595.7 ms a settlement at load (gate 400 ms)
 SUMMARY 22/23
 ```
 
-To come: test_settlement_doors on 86ae5988
+To come: test_settlement_doors on 86ae5988, test_settlement_planner, alone on the box, test_settlement_planner on 86ae5988, alone on the box
