@@ -203,7 +203,7 @@ func _after() -> void:
 	if body.is_empty():
 		return
 	var at: Vector3 = body["pos"]
-	await _before(at)
+	await _before(TownDead.middle(body))
 	var said := v.interact_prompt()
 	var had := v.session.surfaces.coin_of(0)
 	await LJ.press(self, v, &"interact")

@@ -192,17 +192,28 @@ func candidates(pos: Vector3) -> Array:
 	var out: Array = []
 	for key: String in bodies:
 		if fallen().has(key):
-			_offer(out, "body:" + key, bodies[key]["pos"], pos)
+			_offer(out, "body:" + key, middle(bodies[key]), pos)
 	for e: int in _tf.rows:
 		var f: Dictionary = _tf.rows[e]["f"]
 		if String(f["state"]) == "floored":
-			_offer(out, "help:" + (_tf.rows[e]["a"] as ValleyResidents.Agent).key, f["pos"], pos)
+			_offer(out, "help:" + (_tf.rows[e]["a"] as ValleyResidents.Agent).key, middle(f), pos)
 	return out
+
+
+## The middle of one who lies there: their feet stood a pace away from it, and he looks at the body.
+static func middle(f: Dictionary) -> Vector3:
+	var at: Vector3 = f["pos"]
+	if is_instance_valid(f.get("actor")) and f["actor"] is RigActor:
+		for hb: Hurtbox in (f["actor"] as RigActor)._hurt_areas():
+			if hb.zone == &"torso":
+				var c := hb.centre()
+				return Vector3(c.x, at.y, c.z)
+	return at
 
 
 func _offer(out: Array, ref: String, at: Vector3, pos: Vector3) -> void:
 	if Vector2(at.x - pos.x, at.z - pos.z).length() <= REACH_M + 0.4 and absf(at.y - pos.y) < 1.5:
-		out.append({"id": KIND + ":" + ref, "kind": KIND, "ref": ref, "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": false})
+		out.append({"id": KIND + ":" + ref, "kind": KIND, "ref": ref, "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})      # who lies there stays put: a box or a post beside them does not take the key
 
 
 func prompt_for(t: Dictionary) -> String:
