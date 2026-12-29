@@ -1,4 +1,4 @@
-# Result 1229_190308_dungeons_r29_gt8 (19 answered, 12 to come, 29 December 19:54 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (19 answered, 12 to come, 29 December 19:55 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11. Waiting: byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
@@ -13,7 +13,7 @@ On fed5ee5cde test_site_puzzles is all green, 27 of 27, no SCRIPT ERROR, S1 with
 PH6 (played from the door to the end) comes by place and by seed; from the second half on with a copy of the test that leaves out the rows already answered, nothing else changed.
 
 **The six places laid out by hand are played from the door to the end, all green** (borrowed_supper, drowned_choir, house_that_counts, last_shift, tower_downward, widows_light).
-**test_site_dungeon_build:** one red, `beast_nest` seed 8919 tier 2, level 0: the stair K00 cannot be reached. The same seed and stair were red on claude/prod-content on 23 December (1223_113102); fed5ee5cde follows (row FED5EE5C_build_beast_nest).
+**test_site_dungeon_build:** one red, `beast_nest` seed 8919 tier 2, level 0: the stair K00 cannot be reached. The same seed and stair were red on claude/prod-content on 23 December (1223_113102); and it is red on fed5ee5cde too (row FED5EE5C_build_beast_nest), so not of this branch. All other kinds are green.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
