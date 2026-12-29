@@ -1,11 +1,15 @@
 # RES 1229_214629_dungeons_r29_gt7
-- **in work, 9 to go**, GT7, 2026-12-29 21:55 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
+- **in work, 9 to go**, GT7, 2026-12-29 21:56 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_db_loot_catalog` does not exist on 3606a976d: not run.
 - `test_site_dungeon_build` runs in seven parts, four of the 28 kinds each.
 - **`test_site_puzzles_by_hand` is still free** (over 80 minutes whole).
+- **`test_db_barrow_e2e`: BE1 is the known fault of the test (it asks for no open country; GT8, RES_1229_204721). BE2 and BE4 are new since 6079cd959, where GT8 had only BE1. Both ask for a notice on the HUD, and both came with the join of the ui lane: with a blade at work `valley_hud.gd` now lets one line stand and the others wait (`in_the_thick`, `_toast_waits`, five seconds after the last blow).**
+  - BE2: he reads the tally and knows it; "Learnt: ..." does come, but about three game minutes later, after the row has looked (he had cut the webs with his blade just before). A question of the test's patience.
+  - BE4: he gets the hoard (the row's own words show it), but **no notice "You take The Mound-King's Ring ..." is in the log at any time, before the test ends.** After the king's fall the player is not told what he took, or much too late. That one is worth a look.
+  - Also in the log: Eadwulf's words "rises from the high seat ... Who comes to my hall unbidden?" are said twice, at 15:40 and at 15:47.
 
 ## Red
 - `test_db_barrow_e2e` rc 1, 191 s, 0 SCRIPT ERROR, peak 4861 MB, 1 beside at start
