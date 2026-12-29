@@ -8,7 +8,7 @@
 - **`test_site_puzzles_by_hand` is still free** (over 80 minutes whole).
 - **`test_db_barrow_e2e`: BE1 is the known fault of the test (it asks for no open country; GT8, RES_1229_204721). BE2 and BE4 are new since 6079cd959, where GT8 had only BE1. Both ask for a notice on the HUD, and both came with the join of the ui lane: with a blade at work `valley_hud.gd` now lets one line stand and the others wait (`in_the_thick`, `_toast_waits`, five seconds after the last blow).**
   - BE2: he reads the tally and knows it; "Learnt: ..." does come, but about three game minutes later, after the row has looked (he had cut the webs with his blade just before). A question of the test's patience.
-  - BE4: he gets the hoard (the row's own words show it), but **no notice "You take The Mound-King's Ring ..." is in the log at any time, before the test ends.** After the king's fall the player is not told what he took, or much too late. That one is worth a look.
+  - BE4: he gets the hoard (the row's own words show it), but **no notice "You take The Mound-King's Ring ..." is in the log at any time, before the test ends.** After the king's fall the player is not told what he took, or much too late. That one is worth a look. A likely place: `_toast_waits` keeps the first 4 waiting lines and drops the newest (`slice(0, TOAST_WAITING)`, valley_hud.gd:1237), so after a long fight what matters most, the hoard, falls off the end. Read, not proved.
   - Also in the log: Eadwulf's words "rises from the high seat ... Who comes to my hall unbidden?" are said twice, at 15:40 and at 15:47.
 
 ## Red
