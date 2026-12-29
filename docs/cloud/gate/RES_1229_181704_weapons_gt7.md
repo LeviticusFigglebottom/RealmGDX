@@ -1,7 +1,7 @@
 # RES 1229_181704_weapons_gt7
-- **in work, 3 to go**, GT7, 2026-12-29 18:28 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-29 18:30 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **8 green, 1 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 1 suites.
+- **9 green, 1 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 1 suites.
 
 - **A fault of the game, new on this branch: no blow and no arrow lands on a training post any more.** `valley_combat_encounters.gd:1210` and `:1425` (both new in e642390ab) read `tgt["state"] == "floored"`, but the three straw men (`dummy_timber`, `dummy_mail`, `dummy_plate`, :355 on) are Dictionaries without a `state`: SCRIPT ERROR and the function ends, 11 times in `test_sk_finesse` (melee over dungeon_fight.gd:356, arrows over register_projectile_hit). For a player: Ser Aldric's yard does nothing and gives no practice. Mend: `String(tgt.get("state", ""))` and `String(target.get("state", ""))`. A scratch checkout with those two words changed runs `test_sk_finesse` next (REPAIRED_COPY), and 86ae59887d too, to see what else of its reds is new.
 
@@ -33,3 +33,4 @@
 | test_combat_profiles | e642390ab | pass | 40 | 3.3 | 0 |
 | test_projectile_aim | e642390ab | pass | 44 | 3.3 | 0 |
 | test_shot_as_drawn | e642390ab | pass | 287 | 4.9 | 0 |
+| test_near_miss | e642390ab | pass | 195 | 4.6 | 0 |
