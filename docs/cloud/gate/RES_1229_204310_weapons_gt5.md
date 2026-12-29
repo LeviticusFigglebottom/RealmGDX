@@ -17,3 +17,4 @@ FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; r
 ## Notes
 - test_combat_sys, test_combat_rules, test_combat_profiles, test_projectile_aim: GT4 claimed them first.
 - test_near_miss: GT7 has it green on a95d2953 already; not run again.
+- test_sk_finesse: FIN4 is the old red (same words on 86ae5988 and fed5ee5c, GT7). FIN3 is not known from there: he rode 23.6 m at up to 12.05 m/s and riding stayed at 449.00. The row asks only for 20 m; if riding is credited by a longer stretch than that, a slow start is enough to turn it red. GT7 has the same suite on this commit: his run is the second word on FIN3.
