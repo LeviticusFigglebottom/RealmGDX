@@ -433,11 +433,11 @@ func violence() -> void:
 		await finish_him(vic)
 	ev("(ticks within 2.2 m %d, farther %d) the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [near_n, far, swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
 	var modes: Array = []
-	for _s in 8:
+	for _s in 12:
 		await ph(300)
 		if a.is_down() or la.active_scene_id != "inn":
 			break
-		modes.append(str(people().map(func(n: RigActor) -> String: return "%s:%s%s" % [nm(n), n.get(&"mode"), "(down)" if n.is_down() else ""])))
+		modes.append(str(people().map(func(n: RigActor) -> String: return "%s:%s%s %.1fm %s%s" % [nm(n), n.get(&"mode"), "(DEAD)" if n.dead else ("(down)" if n.is_down() else ""), n.global_position.distance_to(a.global_position), "foe=him " if n.get(&"foe") == a else "", "swings %d" % n.fsm.swing_id])) + " || his health %d, panel %s: %s" % [roundi(a.vitals.hp), sc.panel.visible, " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 22)).left(260)])
 	for m: String in modes:
 		ev("room each 5 s: %s" % m)
 	ev("he has %d health, down %s, scene %s; screen: %s" % [roundi(a.vitals.hp) if is_instance_valid(a) else -1, a.is_down() if is_instance_valid(a) else "?", la.active_scene_id, " | ".join(on_screen()).left(1200)])
