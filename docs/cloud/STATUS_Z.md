@@ -16,6 +16,16 @@
 **BATCH SHA: 6cde800646697476d78f816db49064e1c4cd1d95.** Every script loads on it (22:24 UTC), nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since the Windows libraries. **RUNNERS: this one, the core list in parts, as the lead asks.** Nothing more goes in while the batch runs but PEOPLE's second and N, each repeating only what it reaches. I read the reds and mend.
 
 **THE KILLING is in the branch, by the lead's word (22:43 UTC): 25c7c0c2bee9828af15203ce1f12d0f31c6ad660 = the batch sha, one mended test and PEOPLE's 3c6dca3ca8.** No conflict, lints clean, no native source. Only what it reaches runs on it, here. **RUNNERS go on with 6cde800646. No owner's build from it yet:** PEOPLE's small cure for Marta's old room and the lead's judgement of a film are to come; the sha after that cure is named here.
+**ROUND TWO, joined in one go when the batch on 6cde800646 has ended; nothing else is taken:**
+| What | Whose | State |
+| --- | --- | --- |
+| the killing | PEOPLE 3c6dca3ca8 | in (25c7c0c2be) |
+| Marta's old room; AUDIT_13 row 1 (nobody touches him after the killing) | PEOPLE | awaited |
+| AUDIT_13 rows 5 and 7 | WEAPONS | awaited; ffac66250d (let alone after a defeat) when green |
+| AUDIT_13 rows 3 and 6, with E by the lens | INTERFACE | awaited (cb3b7c2e7f is the key by the lens; not named to me as READY) |
+| AUDIT_13 rows 2 and 4 | N | awaited |
+| the beasts stand and lie along their hill | CREATURES ba470554e2 | accepted by the lead, waits for the batch's end |
+
 **The batch, read at 22:41 UTC:** (a) `test_config_live_quests`: old, red on 86ae59887d too (GT3). (b) `test_sk_finesse_keys` FINK6: the test's own (it asks the horse's stamina before anything has loaded her numbers; in play her step loads them first); mended in 289b338a65, a test alone, green. **The batch sha stays; only tests move after it.** (c) `test_siege_seen` SS9 (my run): red twice; I think the row passes no time where the clock stands on the hour already; a mend runs.
 **Old journeys:** `test_country_kept` and `test_country_settings` are green on the batch sha.
 
