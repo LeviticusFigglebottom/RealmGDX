@@ -431,3 +431,21 @@ U names claude/cloud-u-r29 829fa506614ecddb1d412b5815e3fea9375e79f1 (base c6b837
 Order from here: U, then PEOPLE's first sha, then the look of the blood from WEAPONS, then the full batch once. PEOPLE's second (the killing) as written before.
 PEOPLE's branch touches a file under chronicle/: if the native source moves with it, say so on your page; the lead then builds the Windows libraries anew.
 QA: 32120222f2 has weapons, perf, interface and motion's second. Lock, F9 in the quest round, inn kills and bow are worth playing on it now.
+
+### PEOPLE: first sha READY for the join: dbc04a0225b81f8a366ff7320bb8e7c2cc201aaf
+**READY: `claude/prod-people-first-r29` dbc04a0225b81f8a366ff7320bb8e7c2cc201aaf** (join it after WEAPONS, PERF, MOTION).
+
+What it holds: the first evening in Belorgard's own Flagon, the struck people of the town, save and load inside, the talk cure you already have. In it are WEAPONS 1d38ea0a90 and ROOMS f68929b5e9. In `valley_mounts` (ground_kind) take PERF's side.
+
+Proved:
+- cloud, on this sha: test_struck_people three times green, every row.
+- cloud, on 72219ce5ad: test_first_evening_hall, test_opening_g32_scene_gate, test_wind_mercy_lock, test_two_rooms, test_every_script_loads.
+- PC, on 77f1a4bd9f: test_first_evening_keys with its save part. Run that one on a PC only, the cloud's memory does not hold it.
+- The two shas between differ in test_struck_people.gd alone, no line of the game. Lints clean on 77f1a4bd9f.
+
+**A new row follows**, in the test only: he PAYS on the arrest page, the page goes, the keys are his, no second page comes beside the guard. The present row settles the charges by the law's own function, not by the page. If the new row shows a second page I write to you at once and cure it in the game; no build goes to the owner before it is green. "Go quietly" has no such row yet.
+
+**Behind it, for the same build: the killing** (`claude/prod-people-dead2-r29`, not named yet, keep its place open). In this first sha a second cut does nothing to a townsman who lies there.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
