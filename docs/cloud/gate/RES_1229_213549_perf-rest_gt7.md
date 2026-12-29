@@ -4,6 +4,7 @@
 - **4 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_voxel_rig` does not exist on 0ae06a04e: not run.
+- `test_rig` "stairs" is old: the same words on 86ae59887d and fed5ee5cde (RES_1229_153850_ui-r29a_gt6). The cure is on claude/prod-motion-r29 (d487f9c61), green there; this branch does not have it yet.
 
 ## Red
 - `test_rig` rc 1, 68 s, 0 SCRIPT ERROR, peak 3316 MB, 1 beside at start
