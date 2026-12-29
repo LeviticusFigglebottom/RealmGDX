@@ -1632,6 +1632,8 @@ $godotSuites = @(
     @{ Name = "test_n_hall_board"; Script = "res://scenes/valley/n/tests/test_n_hall_board.gd" }
     # lane N: the bounty post in the hall by keys: a bill taken, in the journal outside, and after F9 (~5 min).
     @{ Name = "test_n_hall_keys"; Script = "res://scenes/valley/n/tests/test_n_hall_keys.gd" }
+    # lane N: who is where by the hour in each kind of quarter, and a hamlet in its village (~4 min).
+    @{ Name = "test_n_quarter_hours"; Script = "res://scenes/valley/n/tests/test_n_quarter_hours.gd" }
     # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
     @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
     # lane N: the horse market: its days, prices and faults, and that nobody lives by it (~20 s).

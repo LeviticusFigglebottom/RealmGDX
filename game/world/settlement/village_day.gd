@@ -41,7 +41,8 @@ static func _i(ctx: Dictionary, ri: int, what: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0, lo, hi)
 
 
-static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
+## `more`: {core: {rec, cast} (the village this hamlet belongs to), land (SettlementAnimals.land_of), mpm (metres walked in a minute of the clock)}, for QuarterDay.
+static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) -> Dictionary:
 	var ctx := {"village": true, "seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "fields": (rec.get("fields", []) as Array).size(), "tap": tap_of(cast)}
 	var pieces := {}
 	for p: Dictionary in rec.get("centre_pieces", []):
@@ -151,6 +152,7 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int) -> Dictionary:
 	for k2 in rank.size():
 		ctx["land"][String((rank[k2] as Array)[1])] = (k2 + 0.5) / rank.size()
 	ctx["first"] = String((rank[0] as Array)[1]) if not rank.is_empty() else ""
+	QuarterDay.context(ctx, rec, cast, more.get("core", {}), more.get("land", Callable()), float(more.get("mpm", 4.32)))
 	return ctx
 
 
@@ -245,6 +247,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		if job and not keeper and not seller and (ctx["yards"][yk]["works"] as Array).has(String(r["work"])):
 			for h20 in range(int(_r("yard")["trade"][0]), int(_r("yard")["trade"][1])):
 				out[h20] = ["yard", str(yk)]
+	QuarterDay.work(out, id, ctx, st, home)          # what his quarter lives by
 	# ---- the well
 	var we := _r("well")
 	if (ctx["water"] as Dictionary).has(id) and String(ctx["well"]) != "" and not seller:
@@ -300,7 +303,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) and not CityDay._any(st, ta["late_spared"] as Array) else int(ta["until"])
-		if regular >= 0 and regular < 2 and not seller:
+		if regular >= 0 and regular < 2 and not seller and String((out[int(ta["from"]) - 1] as Array)[0]) != "part":
 			out[int(ta["from"]) - 1] = [CityDay.INN, String(ctx["tap"])]      # two are there before the rest, whenever he comes
 		for h4 in range(int(ta["from"]), last):
 			if String((out[h4] as Array)[0]) in ["home", "centre", CityDay.INN]:
@@ -343,6 +346,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 		for h8 in range(int(fe["from"]), in_by):
 			if not keeper:
 				out[h8] = green
+	QuarterDay.after(out, r, ri, ctx, st, home)
 	# ---- the lantern's round
 	var doors: Array = ctx["round"]
 	if String(ctx["lantern"]) == id and not doors.is_empty() and planted != "dark":
@@ -361,7 +365,7 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			out[h19] = home if String(trip["leg"]) != "out" else ["lodging", String(trip["key"])]
 	if hard:
 		for h9 in 24:
-			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
+			if String((out[h9] as Array)[0]) in ["field", "meal", "yard", "centre", CityDay.INN, "mourn", "rite", "post", "part", "core"] and not (h9 == 10 and (ctx["water"] as Dictionary).has(id)):
 				out[h9] = home
 	return out
 
@@ -378,8 +382,8 @@ static func yards_of(rec: Dictionary) -> Array:
 	var qs: Array = rec.get("quarters", [])
 	var sp: Dictionary = rec.get("space", {})
 	for q: Dictionary in qs:
-		var at: Vector2 = q["common"]["pos"]
-		var face: Vector2 = q["common"]["dir"]
+		var at := QuarterDay._common(q)
+		var face := QuarterDay._face(q)
 		var jet: Dictionary = sp.get("jetty", {})
 		var edge: Array = sp.get("edge_at", []) if sp.get("edge_at", []) is Array else []
 		if qs.size() == 1 and not jet.is_empty():                       # at the landward end of the boards

@@ -125,6 +125,10 @@ class Town extends RefCounted:
 	var walks := {}                # who walks to the next place today (NeighbourWalk.gone): the town is awake while a player is near one of them
 	var arms := {}                 # gate -> the road outside it: Array of Vector2, nearest first
 	var keeps := {}                # lane N: which of the cast's residents (ri) -> the centre piece that is his stall
+	var lanes: Town = null         # its street graph for those who come in from its hamlets (_in_core): laid once, never changed after
+	var village: Town = null       # and such a hamlet's own look at it, while its day is laid
+	var way_home := PackedVector2Array()      # and from such a hamlet's middle to its village's, by the road (setup)
+	var hamlets: Array = []        # lane N: the outlying places whose people belong to it (rec.of): they sit in its inn of an evening
 	var boards := {}               # that piece -> its SettlementStall in the world, once the site has come
 
 
@@ -210,6 +214,7 @@ var _scan_i := 0
 var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
+var _lanes_lock := Mutex.new()
 var _design: Object = null
 var guests := {}              # lane N: town index -> {village record id: {resident id: true}} who go to its market
 var _errands := {}            # town index -> its errands to the next places (errands_of)
@@ -270,6 +275,15 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 			warmed[cul] = true
 			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
 				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	var net := {}
+	for tw0: Town in towns:
+		var ct := core_of(tw0)
+		if ct != null:
+			ct.hamlets.append(tw0)
+			if _design is RegionDesign:
+				if net.is_empty():
+					net = NeighbourWalk.net(_design as RegionDesign)
+				tw0.way_home = NeighbourWalk.between(net, _node_of(tw0), _node_of(ct))
 	_invite()
 	if visuals and _rigs == null:
 		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
@@ -405,6 +419,17 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 		s = _spot(tmp, null, ri, String(plan[h][0]), String(plan[h][1]), bmap, tw.rec.get("centre_pieces", []), 0)
 		out["pos"] = s["pt"]
 	out["indoors"] = bool(s["indoors"]) and not bool(out["walking"])
+	if s.has("row"):
+		out["row"] = String(s["row"])
+	if String(s["kind"]) == "core" and s.has("what"):       # in the village he belongs to
+		out["what"] = String(s["what"])
+		out["in"] = String(s["in"])
+		var ct := core_of(tw)
+		for b2: Dictionary in (ct.rec["buildings"] if ct != null and String(s["house"]) != "" else []):
+			if String(b2["id"]) == String(s["house"]):
+				out["building"] = String(b2["id"])
+				out["type"] = String(b2["type"])
+				out["y"] = float(b2["y"])
 	out["stall"] = int(s.get("stall", -1))
 	var an := String(s["anchor"])
 	if an.begins_with("b:") and bmap.has(an.substr(2)):
@@ -676,9 +701,9 @@ func errands_ready() -> bool:
 		_errands_asked = true
 		var out := _errands
 		if _threads():
-			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out), false, "who walks to the next place")
+			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out, towns.map(day_opts)), false, "who walks to the next place")
 		else:
-			_lay_errands(out)
+			_lay_errands(out, towns.map(day_opts))
 	if _errand_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_errand_task):
 			return false
@@ -688,7 +713,7 @@ func errands_ready() -> bool:
 
 
 ## Worker: it reads the plan, the records and the casts, which stay as they are.
-func _lay_errands(out: Dictionary) -> void:
+func _lay_errands(out: Dictionary, opts: Array) -> void:
 	if not _design is RegionDesign:
 		return
 	var net := NeighbourWalk.net(_design as RegionDesign)
@@ -699,7 +724,7 @@ func _lay_errands(out: Dictionary) -> void:
 		casts.append(t.cast)
 	for i in recs.size():
 		if VillageDay.has_day(recs[i]):
-			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val))
+			var rows := NeighbourWalk.rows(net, recs, casts, i, VillageDay.context(recs[i], casts[i], seed_val, opts[i]))
 			for row: Dictionary in rows:
 				row["key"] = "%d/%d" % [i, int(row["row"])]
 			out[i] = rows
@@ -1000,6 +1025,7 @@ func _busy_with(a: Agent) -> StringName:
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
 		"yard": return (a.spots[a.entry] as Dictionary).get("does", &"")
+		"part": return StringName(String((a.spots[a.entry] as Dictionary).get("does", "")))
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1010,6 +1036,8 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif a.place_kind == "part" and a.phase == PH_AT and not a.held and a.entry < a.spots.size():
+		want = StringName(String((a.spots[a.entry] as Dictionary).get("tool", "")))
 	elif has_lantern(a):
 		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
@@ -1136,9 +1164,16 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 			if not bool((a.spots[out[h]] as Dictionary)["indoors"]) and not (a.ill and asks == &"" and h >= ILL_OUT_H[0] and h < ILL_OUT_H[1]):
 				out[h] = a.under_roof
 	var only_well := asks == &"pour" and not a.idle          # rain on people at work: they leave the well, not the work
-	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
+	if asks == &"" or a.under_roof < 0 or a.on_duty:
 		return out
 	for h in 24:
+		var his: Dictionary = a.spots[out[h]]
+		if his.has("sky") and not bool(his["indoors"]):      # the quarter's work says itself what weather it bears (QuarterDay)
+			if not _braves(String(his["sky"]), asks):
+				out[h] = int(a.within.get(out[h], a.under_roof))
+			continue
+		if asks == &"wet" and not a.idle:
+			continue
 		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
 			continue
 		var kind := String((a.spots[out[h]] as Dictionary)["kind"])
@@ -1148,6 +1183,11 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 
 
 const ILL_OUT_H := [11, 14]
+
+
+## Whether work of the sort `sky` (QuarterDay's table) goes on in weather that asks `asks`.
+static func _braves(sky: String, asks: StringName) -> bool:
+	return sky == "any" or QuarterDay.planted == "wet" or (sky == "wet" and asks != &"hard")
 
 
 ## Cloud WE: who is sick in the settlement `idx` today ({}: nobody) and whether a plague is on it. They go in, or come
@@ -1274,6 +1314,9 @@ func _ground(a: Agent) -> void:
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
+		var here: Dictionary = a.spots[a.entry] if a.entry < a.spots.size() else {}
+		if here.has("deck_y") and (a.pos2 - (here["apt"] as Vector2)).dot((here["pt"] as Vector2) - (here["apt"] as Vector2)) > 0.0 and a.pos2.distance_to(here["pt"]) <= (here["apt"] as Vector2).distance_to(here["pt"]):
+			a.y = maxf(a.y, float(here["deck_y"]))
 		for s: Dictionary in a.spots:                  # up the steps of a house on piles, and down them
 			var an := String(s.get("anchor", ""))
 			if an.begins_with("b:") and a.town.doors.has(an.substr(2)):
@@ -1612,13 +1655,21 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			# (by the water on the landward side only)
 			var out6 := (-yf).rotated((float(k6 % 8) - 3.5) / 8.0 * PI) if bool(yd["water"]) else yf.rotated(float(k6 % 8) / 8.0 * TAU)
 			yp = ya + out6 * lerpf(float(yr["from_m"]), float(yr["to_m"]), float(k6 % 3) * 0.5)
-			if _room(tw, "yard:" + id, yp) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
+			if _room(tw, "yard:" + id, yp) and not (tw.ctx.get("parts", []) as Array).any(func(p7: Dictionary) -> bool: return p7.has("pt") and (p7["pt"] as Vector2).distance_to(yp) < 0.9) and not (tw.rec["buildings"] as Array).any(func(b6: Dictionary) -> bool: return Rect2((b6["pos"] as Vector2) - (b6["half"] as Vector2), (b6["half"] as Vector2) * 2.0).grow(0.4).has_point(yp)) \
 					and not (tw.rec.get("centre_pieces", []) as Array).any(func(p6: Dictionary) -> bool: return (p6["pos"] as Vector2).distance_to(yp) < 1.1):
 				break
 		_stand(tw, "yard:" + id, yp)
 		var to_it := ya - yp
 		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind,
 			"does": &"" if at_well and hands.find(ri) > 0 else YARD_DOES[hands.find(ri) % YARD_DOES.size()]}
+	if kind == "part" and int(id) < (tw.ctx.get("parts", []) as Array).size():      # lane N: what a quarter lives by (QuarterDay)
+		var pt0: Dictionary = tw.ctx["parts"][int(id)]
+		var own0 := {"sky": pt0["sky"], "does": pt0["does"], "tool": pt0["tool"], "row": pt0["row"]}
+		if pt0.has("ref"):
+			return _spot(tw, a, ri, String(pt0["ref"][0]), String(pt0["ref"][1]), bmap, pieces, i).merged(own0).merged({"kind": kind}, true)
+		return pt0.merged(own0, true).merged({"anchor": "part:" + id, "indoors": false, "kind": kind}, true)
+	if kind == "core":                    # and what a hamlet has in its village
+		return _in_core(tw, ri, id)
 	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
@@ -1718,6 +1769,92 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 	out["via"] = by + inner
 	out["inner"] = inner
 	return out
+
+
+## The streets of `ct` with nobody in them, to find a way by and to stand in. The graph is laid once and shared; what is written goes into the new one.
+func _lanes_of(ct: Town) -> Town:
+	_lanes_lock.lock()
+	if not ct.lanes is Town:
+		var g := Town.new()
+		g.rec = ct.rec
+		_build_graph(g)
+		for b: Dictionary in g.rec["buildings"]:
+			g.pieces[String(b["id"])] = b
+		ct.lanes = g
+	_lanes_lock.unlock()
+	var out := Town.new()
+	out.rec = ct.rec
+	out.doors = ct.doors
+	out.live = true
+	out.pieces = ct.lanes.pieces
+	out.nodes = ct.lanes.nodes
+	out.adj = ct.lanes.adj
+	out.wts = ct.lanes.wts
+	out.segs = ct.lanes.segs
+	return out
+
+
+## Lane N: the settlement a hamlet belongs to (rec.of), null when it stands alone.
+func core_of(tw: Town) -> Town:
+	var of := String(tw.rec.get("of", ""))
+	for t: Town in towns:
+		if of != "" and String(t.rec.get("hamlet_id", "")) == of:
+			return t
+	return null
+
+
+## Its knot in the country's roads.
+func _node_of(tw: Town) -> String:
+	for h: Dictionary in (_design as RegionDesign).plan.get("hamlets", []):
+		if String(h["id"]) == String(tw.rec.get("hamlet_id", "")):
+			return String(h.get("node", h["id"]))
+	return ""
+
+
+## What VillageDay.context is told of a place beside its own record.
+func day_opts(tw: Town) -> Dictionary:
+	var c := core_of(tw)
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": SettlementAnimals.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
+
+
+## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of
+## the other, and through its streets, as its own people would go. On a worker like the rest of a day; the village may be asleep.
+func _in_core(tw: Town, ri: int, what: String) -> Dictionary:
+	var c: Vector2 = tw.rec["pos"]
+	var pa: Dictionary = tw.ctx.get("core", {})
+	var home := {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": true, "kind": "core"}
+	var ct := core_of(tw)
+	if pa.is_empty() or not ct is Town:
+		return home
+	if not tw.village is Town:
+		tw.village = _lanes_of(ct)
+	var there := tw.village
+	var bmap := there.pieces
+	var pieces: Array = there.rec.get("centre_pieces", [])
+	# Its own people stand there already: the hamlet's stand behind them, each beside the next of his own.
+	var mine: Array = tw.stood.get_or_add("core:" + what, [])
+	var kind := "centre"
+	var id := String(pa["green"])
+	match what:
+		"tap":
+			kind = CityDay.INN
+			id = String(pa["tap"])
+		"stall": id = SettlementStall.TYPE
+		"rite":
+			kind = "rite"
+			id = String(pa["holy"])
+			for k in int(ceilf(float(pa["folk"]) * 0.75 / 9.0)) * 9 + mine.size():
+				_stand(there, "mourn", Vector2(INF, INF))
+	if kind == "centre":
+		for pi in pieces.size():
+			for q: Vector2 in mine:
+				_stand(there, "piece:%d" % pi, q)
+	var s := _spot(there, null, 50000 + tw.idx * 1000 + ri, kind, id, bmap, pieces, 0)
+	mine.append(s["pt"])
+	var by: Array = Array(pa["way"] as PackedVector2Array)
+	var inner: Array = Array(way(there, by[by.size() - 1], s["apt"])) + (s.get("via", []) as Array)
+	return {"anchor": "core:" + what, "apt": c, "pt": s["pt"], "yaw": s["yaw"], "via": by + inner, "inner": inner, "inner_of": "core", "indoors": s["indoors"], "kind": "core",
+		"what": what, "in": String(ct.rec["id"]), "house": id if bmap.has(id) else ""}
 
 
 ## Lane N: where one of the watch stands ("gate:<i>" just inside it, "b:<building>" before its door, "square"), and the place down
@@ -1869,7 +2006,7 @@ func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 			tw.trees[String(sa["anchor"])] = tree
 		mid = _path_between(tw, pa, pb, tree)
 	var pts := PackedVector2Array([sa["pt"]])
-	var both := sa.has("inner") and sb.has("inner")      # from the one to the other within the place he has walked to
+	var both := sa.has("inner") and sb.has("inner") and String(sa.get("inner_of", "")) == String(sb.get("inner_of", ""))      # from the one to the other within the place he has walked to
 	var back: Array = (sa["inner" if both else "via"] as Array).duplicate() if both or sa.has("via") else []
 	back.reverse()                               # out by the way he would come in
 	for p: Vector2 in back + (sb["inner"] as Array if both else Array(mid) + (sb.get("via", []) as Array)):
