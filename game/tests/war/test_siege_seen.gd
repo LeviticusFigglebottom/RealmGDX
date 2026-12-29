@@ -14,8 +14,58 @@ extends "res://tests/w_travel/test_w_far_haggle_live.gd"
 
 const WW := preload("res://tests/war/war_worlds.gd")
 const HOUR := 14
+const DAYS := 40
 
 var sid := 0
+
+
+## The parent's journey, in the first world where a town with food on its stalls can be besieged.
+func _run() -> void:
+	print("== what a player sees of a siege ==")
+	_tmp_root = OS.get_user_data_dir().path_join("siege_seen_tmp")
+	_rm_tree(_tmp_root)
+	DirAccess.make_dir_recursive_absolute(_tmp_root)
+	OS.set_environment("REALM_REGION", "1")
+	for sd: int in [3, 5, 7, 11, 2]:
+		var la := _make_launcher("s%d" % sd)
+		await _frames(3)
+		v = await _land_at_war(la, sd)
+		if v != null:
+			await _dismiss_start_question(v)
+			await _frames(10)
+			sf = v.session.surfaces
+			at = _besiegeable(v.session.chronicle)
+			print("  SETUP: seed %d, %s" % [sd, ("%s can be besieged" % v.session.settlement_name(at)) if at != 0 else "no town for it"])
+			if at != 0:
+				_gate("SS0", true, "New Journey boots the valley, the country on")
+				await _far()
+		la.return_to_menu()
+		await _frames(3)
+		if at != 0:
+			break
+		la.queue_free()
+		await _frames(3)
+	_gate("SS0", at != 0, "a world with a town for it")
+	_rm_tree(_tmp_root)
+	print("SIEGE SEEN: %d/%d passed" % [_passed, _passed + _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+var at := 0
+
+
+## New Journey, "A Land at War" (its hosts are in the field: in a realm at peace none comes as far as these towns within weeks).
+func _land_at_war(la: RealmLauncher, sd: int) -> LivingValley:
+	var menu := la.menu_node
+	menu.select_experience("war")
+	menu.set_world_seed(sd)
+	menu.start_watch_world(5)
+	var ch0: Object = menu.watch_mode.ch
+	var gen := menu.spawn_picker.generate_backgrounds(ch0, int((menu.spawn_picker.inspect_settlements(ch0)[0] as Dictionary).id), 0)
+	menu.spawn_picker.select_background(0, String(((gen.get("backgrounds", []) as Array)[0] as Dictionary).id))
+	menu.launch_new_world()
+	await _frames(6)
+	return la.active_world as LivingValley
 
 
 func _vs() -> ValleySiege:
@@ -76,6 +126,27 @@ func _plain(good: String) -> int:
 	return p
 
 
+## No seed promises a siege of a given town, so each is tried on a copy. A town of the country whose stalls sell food and which a copy of `ch` sees besieged within DAYS; 0: none.
+func _besiegeable(ch: Object) -> int:
+	var path := _tmp_root.path_join("try.chr")
+	print("  copy: %s" % str(ch.call(&"save_snapshot", path)))
+	for i in range(1, v.session.valley_map.hamlets.size()):
+		var id := int((v.session.valley_map.hamlets[i] as Dictionary).get("settlement_id", 0))
+		if not v.world.hamlet_in_country(i) or id == 0:
+			continue
+		var shelf: Dictionary = SettlementServices.shelves_of(v, id, ch, v.session).get("goods", {})
+		if not (shelf.has("grain") or shelf.has("meat_fish")):
+			print("  %s sells no food: %s" % [v.session.settlement_name(id), str(shelf.keys())])
+			continue
+		var c2: Object = ClassDB.instantiate("Chronicle")
+		var got: Variant = c2.call(&"load_snapshot", path, DataRoot.schema_path())
+		var d := WW.besiege(c2, id, 900, DAYS)
+		print("  try %s: %s, besieged after %d days" % [v.session.settlement_name(id), str(got), d])
+		if d >= 0:
+			return id
+	return 0
+
+
 func _far() -> void:
 	var s := v.session
 	var slot := v.local_slot
@@ -85,33 +156,25 @@ func _far() -> void:
 	var stall: Array = []
 	var calm := [0, 0]
 	var good := ""
-	# No seed promises a siege of a given town: he goes from one to the next until one of them can be besieged by hand.
 	for i in range(1, s.valley_map.hamlets.size()):
-		if not v.world.hamlet_in_country(i):
+		if at == 0 or int((s.valley_map.hamlets[i] as Dictionary).get("settlement_id", 0)) != at:
 			continue
 		var went := await _trip_via_waystone(v, i)
 		await _settle_road(v, ValleyRoadTravel.find(v), slot)
 		sid = int(s.active_settlement_id)
-		if not bool(went.get("ok", false)) or _town() == null:
+		if sid != at or _town() == null:
 			print("  no way to %d: %s" % [i, str(went.get("error", ""))])
-			continue
+			break
 		await _hour_to(HOUR)
 		stall = await _counter()
 		calm = _out()
-		print("  %s: food %s, out %s" % [s.settlement_name(sid), str(stall.slice(1)), str(calm)])
-		if stall.is_empty() or int(calm[0]) < 4:
-			continue
-		good = String(stall[1])
-		var owner := int(ValleySiege.town_row(s, sid).get("owner", 0))
-		var days := WW.besiege(ch, sid, 900, 60)       # SETUP: war is declared and the hosts made strong until one lies before it
-		print("  SETUP: %s besieged after %d days (its realm %s)" % [s.settlement_name(sid), days, "the same" if owner == int(ValleySiege.town_row(s, sid).get("owner", 0)) else "another now"])
-		s.sync_all()
-		await _frames(60)
-		if days >= 0:
-			break
+		good = String(stall[1]) if not stall.is_empty() else ""
 	_gate("SS1", not stall.is_empty() and int(calm[0]) >= 4, "in %s a stall sells food and people are out of doors" % s.settlement_name(sid), "%s; out %s" % [str(stall.slice(1)), str(calm)])
 	if stall.is_empty():
 		return
+	print("  SETUP: besieged after %d days" % WW.besiege(ch, sid, 900, DAYS))
+	s.sync_all()
+	await _frames(60)
 	await _hour_to(HOUR)
 	for _i in 200:
 		if _besieged() and _vs().props != null:
@@ -185,8 +248,8 @@ func _truce(pt: Dictionary, good: String) -> void:
 	ValleyOrientation.pass_minutes(v, 3 * 1440)       # three days on
 	await _hour_to(HOUR)
 	var sev := ValleySiege.severity(v.session)
-	var at := await _lines_card()
-	var b := _vs()._card.has_method(&"is_open") and at and _vs().choices(v.local_slot).any(func(c: Dictionary) -> bool: return String(c.id) == "bargain" and bool(c.enabled))
+	var card := await _lines_card()
+	var b := _vs()._card.has_method(&"is_open") and card and _vs().choices(v.local_slot).any(func(c: Dictionary) -> bool: return String(c.id) == "bargain" and bool(c.enabled))
 	var c0 := sf.coin_of(v.local_slot)
 	_vs()._card.choice_selected.emit("bargain")
 	await _frames(4)
@@ -200,7 +263,7 @@ func _truce(pt: Dictionary, good: String) -> void:
 	under = now
 	var top: int = int(ValleySurfaces.BASE_PRICES[StringName(good)]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
 	var dear := func(p: int) -> bool: return p >= mini(top, plain + maxi(1, plain / 5))
-	_gate("SS5", at and b and paid > 0 and sev >= 0.2 and dear.call(now) and now > 0, "under the truce he bought the stall trades, and food is dear",
+	_gate("SS5", card and b and paid > 0 and sev >= 0.2 and dear.call(now) and now > 0, "under the truce he bought the stall trades, and food is dear",
 		"ransom %d, severity %.2f, %s at %d, plain %d" % [paid, sev, good, now, plain])
 	ValleySiege.planted_blind_stalls = true
 	v.session.sync_all()
