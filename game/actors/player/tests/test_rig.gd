@@ -1090,6 +1090,7 @@ func t_yield_spare() -> void:
 	Input.action_release(&"yield")
 	check(p.yielded, "holding Y yields")
 	check(p.deeds.last(CombatDeeds.YIELD).is_empty(), "with no foe there it is no fight lost: nobody hears of it")
+	await _frames(5)
 	Input.action_press(&"yield")
 	await _frames(70)
 	Input.action_release(&"yield")

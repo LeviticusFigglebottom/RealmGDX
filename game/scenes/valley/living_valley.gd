@@ -3680,6 +3680,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
+	out.append_array(FlagonHall.of(self).interact_candidates(pos))   # the pot, the cask and the guest book in the Flagon's hall
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -3843,6 +3844,8 @@ func pick_words(t: Dictionary) -> String:
 			return ValleyNeeds.of(self).healer_said(ValleyNeeds.of(self).prompt_of(String(t.get("ref", "")))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).prompt()
+		FlagonHall.KIND:
+			return FlagonHall.of(self).prompt_for(t)
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3937,6 +3940,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyNeeds.of(self).interact(t)
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).interact(t)
+		FlagonHall.KIND:
+			return FlagonHall.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))

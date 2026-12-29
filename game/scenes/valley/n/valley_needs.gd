@@ -1010,10 +1010,18 @@ func eat_meal(slot: int) -> bool:
 	if s == null or not active():
 		return false
 	drain_to_now(slot, false)
+	return serve_stew(slot)
+
+
+## The bowl itself, at every needs setting: with them off it still warms and gives wind for its hours.
+func serve_stew(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": ScreenWords.w("valley.needs.hearty_stew"), "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0, "slot": TableRules.MEAL}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
-	_after_drain(slot)
+	after_meal(slot)
 	return bool(r.get("ok", false))
 
 
