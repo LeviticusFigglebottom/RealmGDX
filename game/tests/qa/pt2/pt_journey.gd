@@ -1,0 +1,111 @@
+extends RefCounted
+## B2 cloud X: shared helpers for the life tests that start from New Journey and drive the walked valley by player
+## commands only (walk, face, press an action, press a card's button). Not a test: preload it, never --script it.
+##
+##   const LJ := preload("res://tests/life/life_journey.gd")
+##   var j := await LJ.begin(self, "tag")          # Title -> New Journey -> the valley; {ok, launcher, v, error}
+##   await LJ.walk_to(self, v, target)             # steps the player's body along the ground at walking pace
+##   await LJ.press(self, v, &"interact")          # the real InputEventAction through LivingValley._unhandled_input
+##   LJ.card_ids(v) / LJ.press_card(v, "choice")   # the open interaction card's buttons, pressed as a click would
+##
+## Walking is honest about what it is: the body is placed on the ground one physics frame at a time at WALK_MPS
+## along a straight line (the same as test_m_warband_live's _walk), not driven by the move keys and the controller.
+
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const WALK_MPS := 4.0
+
+
+static func begin(tree: SceneTree, tag: String, preset := "old_empire", seed_val := 11, family := "market_craft") -> Dictionary:
+	var tmp := OS.get_user_data_dir().path_join("life_tmp_" + tag)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
+	for _i in 3:
+		await tree.process_frame
+	var j: Dictionary = FD.wizard_journey(launcher, preset, seed_val, 0, family)
+	for _i in 4:
+		await tree.process_frame
+	var v := launcher.active_world as LivingValley
+	if not bool(j.get("ok", false)) or v == null or v.session == null:
+		return {"ok": false, "launcher": launcher, "v": v, "error": String(j.get("error", "no valley"))}
+	return {"ok": true, "launcher": launcher, "v": v, "tmp": tmp, "journey": j}
+
+
+static func ground(v: LivingValley, p: Vector3) -> Vector3:
+	return Vector3(p.x, float(v.world.landscape.ground_y_at(p.x, p.z)) + 0.1, p.z)
+
+
+static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void:
+	v.world.teleport_player(v.player_actor, ground(v, p))
+	v.player_actor.velocity = Vector3.ZERO
+	if face_to != Vector3.INF:
+		face(v, face_to)
+
+
+static func face(v: LivingValley, to: Vector3) -> void:
+	var p := v.player_actor.global_position
+	v.player_actor.face_yaw = atan2(to.x - p.x, to.z - p.z)
+
+
+## Walks to `to` (stopping `stop_short` metres before it) and faces it.
+static func walk_to(tree: SceneTree, v: LivingValley, to: Vector3, stop_short := 1.2) -> void:
+	var from := v.player_actor.global_position
+	var flat := Vector2(to.x - from.x, to.z - from.z)
+	var d := maxf(0.0, flat.length() - stop_short)
+	var dir := flat.normalized() if flat.length() > 0.001 else Vector2.ZERO
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var n := maxi(1, ceili(d / (WALK_MPS * dt)))
+	for i in range(1, n + 1):
+		var f := d * float(i) / n
+		stand(v, Vector3(from.x + dir.x * f, 0.0, from.z + dir.y * f), to)
+		await tree.physics_frame
+	face(v, to)
+	await tree.physics_frame
+
+
+static func action_event(action_id: StringName, pressed := true) -> InputEventAction:
+	var ev := InputEventAction.new()
+	ev.action = action_id
+	ev.pressed = pressed
+	ev.strength = 1.0 if pressed else 0.0
+	return ev
+
+
+## One press and release of an action, as the player's key would send it.
+static func press(tree: SceneTree, v: LivingValley, action_id: StringName) -> void:
+	v._unhandled_input(action_event(action_id, true))
+	await tree.process_frame
+	v._unhandled_input(action_event(action_id, false))
+	await tree.process_frame
+
+
+static func card_ids(v: LivingValley) -> PackedStringArray:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card == null or not bool(card.call(&"is_open")):
+		return PackedStringArray()
+	return card.call(&"choice_ids") as PackedStringArray
+
+
+static func press_card(v: LivingValley, id: String) -> bool:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card == null:
+		return false
+	for i in 12:
+		var b: Button = card.call(&"choice_button_at", i) as Button
+		if b != null and String(b.get_meta(&"choice_id", "")) == id:
+			if b.disabled:
+				return false
+			b.pressed.emit()
+			return true
+	return false
+
+
+static func prompt(v: LivingValley) -> String:
+	return v.interact_prompt()
+
+
+static func finish(tree: SceneTree, j: Dictionary) -> void:
+	var launcher: Node = j.get("launcher", null)
+	if launcher != null and is_instance_valid(launcher):
+		launcher.queue_free()
+	for _i in 3:
+		await tree.process_frame
