@@ -8,7 +8,8 @@
 
 - **test_every_script_loads, test_fix_defeat: NEW, one cause.** `game/tests/life/test_fix_defeat.gd` lines 359 and 364 (13c50cfae0) name `ScreenWords`, which is no global class (each script preloads it; GT3 names the one-line cure on its page and runs a copy with it). The test does not compile, and test_life_captive, test_life_dungeon_defeat and test_life_permadeath, which build on it, do not load either.
 - **test_wind_mercy_lock MD8, nine rows: NEW rows of 9237197bf0**, the same nine twice with the same figures: a table BETWEEN him and the one who lies stops the blade although the lock allows it. The suite is not on 86ae59887d.
-- **test_defeat_frame DF3:** 121 ms of CPU against 100 with other games beside it; repeated with nothing beside it, then on 86ae59887d.
+- **test_defeat_frame: pass** with nothing beside it (178 s); the first run, DF3 121 ms of CPU against 100, had other games beside it: load, not the change.
+- **test_town_dead: pass.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
