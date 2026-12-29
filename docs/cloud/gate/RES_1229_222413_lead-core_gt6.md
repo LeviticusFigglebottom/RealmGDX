@@ -1,10 +1,18 @@
-# Result 1229_222413_lead-core_gt6 (part, 16 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 56 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **22 pass, 7 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **22 pass, 7 red, 56 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
+<!--reds-->
+**Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
+- **test_kin_greets_refused** (rc 1): runs again.
+- **test_places_voice** (rc 1): **OLD:** red on 86ae59887d in the same rows.
+- **test_hub_window_rule** (rc 12): **OLD:** red on 86ae59887d in the same rows.
+<!--/reds-->
 
 **Taken by GT6, 22:50 UTC, part 4 from its beginning, rows 10 to 238 of the whole list (every sixth, 39 suites):** test_we_house_unit, test_we_road_ahead, test_we_open_sky, test_pressed_home, test_shots_fly_through, test_overhaul_p4_valley_world, test_commands, test_camp_days_e2e, test_w_ledger_barter, test_valley_load_stress, test_load_paths, test_config_validator_and_calendar_hud, test_config_live_camera, test_town_world, test_household_service, test_kin_greets_2, test_kin_greets_refused, test_free_cities, test_town_sights_walk, test_living_den, test_config_live_defeat, test_config_live_look_knobs, test_config_live_wave8a_magic_history, test_audio_buses, test_places_voice, test_hero_voice_place, test_hub_window_rule, test_all_31_models_multi_theme_and_l10n, test_pack_people_table, test_valley_router_purse_complete, test_controls_remap_page, test_toast_whole, test_text_fit_inn_talk, test_colour_not_alone, test_combat_feedback_vfx, test_w_stray_far_live, test_w_trading_days_live, test_w_travel_live, test_we_hamlet_sky_journey.
 Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
+
+**Taken by GT6, 23:16 UTC, part 4 from its beginning, rows 244 to 478 of the whole list (every sixth, 40 suites):** test_we_ice_e2e, test_arrival_truth, test_w_grain_run_live, test_w_want_behind, test_freed_arrow_regression, test_swing_contact, test_aim_clear, test_figures, test_ws8c_lurk_lock, test_site_kept, test_db_mouths, test_db_own, test_valley_crime_chain, test_m4_proof_live_clock, test_valley_spell_matter, test_valley_spell_granary, test_walked_siege_journey, test_ruler_war, test_town_acts, test_valley_spell_hud, test_ws5b_granary_mesh, test_horse_ride, test_horse_gaits, test_getting_on, test_key_as_told_country, test_journey_forecast, test_flagon_door, test_shipped_cache, test_life_companions, test_life_family_home, test_pack_swim_words, test_sk_book, test_sk_presence, test_sk_acts_rules, test_sk_magic_tutor, test_sk_magic_bodies, test_sk_magic_pouch, test_sk_tree_page, test_sk_magic_town, test_sk_magic_binding_balance.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
