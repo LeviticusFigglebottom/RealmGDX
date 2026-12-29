@@ -14,6 +14,7 @@ extends SceneTree
 ##            and a heavy blow does not throw the rider; in a war saddle a heavy blow throws him beside her, his health
 ##            never below 1, a light one does not
 ##   THANK    who was had out by Osric Wade can say so to him
+##   DRY      had out of the river he does not choke on, on dry land (planted: the old swim goes on)
 ##   CHOKE    without breath the water takes health; at none left a defeat (down, not dead), a rescue and its bounded price
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_water_rules.gd
 
@@ -235,6 +236,25 @@ func _valley() -> void:
 		_ok("CHOKE", "%s: hours, health, wound and purse as after any other fall, told in the water's words" % how, same and String(plan["text"]) != "x" and not String(plan["text"]).contains("{") and not String(plan["wound_text"]).contains("fight"), str(plan))
 		_ok("CHOKE", "%s: he does not wake in the water" % how, (lies == null and how == &"rescued") or (lies is Vector3 and sc.world.query_water_y(lies as Vector3) < (lies as Vector3).y), str(lies))
 		_ok("CHOKE", "%s: told once, the next fall is its own" % how, ValleyWater.rescue(sc, own) == own)
+	# DRY: set down where the land may still be being laid, nobody steps his swim: the one he drowned in is over all the same
+	var dry: Vector3 = sc.world.nearest_haven(a.global_position)
+	dry.y = sc.world.ground_y_at(dry.x, dry.z) + 0.1
+	a.revive(dry, 0.0)
+	for told: bool in [true, false]:                       # by the rescue; and the planted fault: nobody told the swim of it
+		vw._had_out.erase(slot)
+		if told:
+			vw._had_out[slot] = true
+		sc.session.swim.ensure_slot(slot).merge({"in_water": true, "swimming": true, "head_under": true, "breath": 0.0, "fight": 0.0, "armour_mass_kg": 6.0}, true)
+		a.vitals.hp = 50.0
+		a.in_water = true
+		vw._tick_swim(slot, 0.25)
+		var now: Dictionary = sc.session.swim.state_of(slot)
+		if told:
+			_ok("DRY", "had out of the river he chokes no more, swims no more, and what he wears is on him still", a.vitals.hp == 50.0 and not bool(now["swimming"]) and not a.in_water and float(now["breath"]) == 100.0 and float(now["armour_mass_kg"]) == 6.0,
+				"hp %.1f %s" % [a.vitals.hp, str(now)])
+		else:
+			_ok("DRY", "planted: the old swim goes on and chokes him on dry land", a.vitals.hp < 50.0, "hp %.1f" % a.vitals.hp)
+	sc.session.swim.had_out(slot)
 	# THANK: had out by Osric Wade he is met with that and can thank him, once; the day after tomorrow it is over
 	sc.session.journey.erase("wade_saved")
 	var has := func() -> bool: return vw.card_choices(slot).any(func(c: Dictionary) -> bool: return String(c["id"]) == "thank")
