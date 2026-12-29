@@ -389,8 +389,10 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	var said := str(_vs().caption_log.slice(-2))
 	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now > plain and sf.closed_reason(StringName(SettlementServices.market_id(pt["rec"]))) == "" and int(out[0]) * 2 > calm,
 		"the siege is over: the camp gone, the stall open, food still dear, people out again", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
-	var sacks := (ch.call(&"events_since", 0, 0.5, false) as Array).filter(func(ev: Dictionary) -> bool: return String(PeopleEnums.EVENT_KINDS[int(ev.kind)]) == "Sacked"
-		and int(ev.place) == sid and int(ev.tick) >= int(ValleySiege.aftermath(v.session, sid).get("since_tick", 1 << 60))).size()
+	var since := int(ValleySiege.aftermath(v.session, sid).get("since_tick", 1 << 60))
+	var sacks := 0
+	for ev: Dictionary in ch.call(&"events_since", 0, 0.5, false):
+		sacks += int(PeopleEnums.EVENT_KINDS[int(ev.kind)] == &"Sacked" and int(ev.place) == sid and int(ev.tick) >= since)
 	var ended := String(ValleySiege.aftermath(v.session, sid).get("outcome", ""))
 	_gate("SS10", (sacks > 0) == (ended == "sacked") and said.contains("sacked") == (sacks > 0), "how it ended is told as the Chronicle has it", "%d sacks written, '%s'; %s" % [sacks, ended, said])
 	print("  PHOTO after: works in ruins %s, burnt %s, %s" % [str(_vs()._ruins != null), str(ValleySiege.burnt_sites(v.session, sid)), str(ValleySiege.aftermath(v.session, sid))])
