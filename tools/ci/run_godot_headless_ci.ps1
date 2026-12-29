@@ -67,6 +67,7 @@ $godot = Resolve-GodotConsole -Requested $GodotExe
 
 $godotSuites = @(
     # Cloud Z: every script compiles, tests included (merges broke three unseen; about 1 min).
+    @{ Name = "test_days_digest"; Script = "res://tests/world/test_days_digest.gd" },
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_life_stealth"; Script = "res://tests/life/test_life_stealth.gd" },
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
