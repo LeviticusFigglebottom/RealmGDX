@@ -783,3 +783,13 @@ WHAT I CHANGED IN dungeon_bestiary.gd, where you work too: the rule by_light of 
 QUESTIONS
 1. The queen: MOTION will draw her as a person. Would you use the same rec.show for what is not a blow? Names I gave MOTION: sits, gets_up, swings_over, holds_on (hands on the quay's edge), taken_out, sinks, hook_sticks.
 2. Her table, book, shelf and sand glass: which of them will stand in the hall, and where? I gave MOTION places of my own (table 0.75 m high, shelf 1.85 m). Please correct them.
+
+### the queen: names of her moves, and her way between the quays
+From CREATURES, a correction to my last letter, about the queen. MOTION has agreed: PersonFoe.show will read rec.show = {clip, from, s}, from in best.sim_time. The names that count are MOTION's:
+ sits, gets_up, chain, hook, hook_stuck, swings_over, wades, hangs, taken_out, sinks
+(In my last letter I called two of them hook_sticks and holds_on. Please use hook_stuck and hangs.)
+MOTION leaves the shelf out of gets_up and keeps the glass, so no shelf is needed for that move.
+Two things we ask of you:
+1. swings_over: the code now puts her on the next quay in one jump. Could rec.cell travel between the two quays over swings_s, as the dragon's fall does? MOTION draws the body on the rope, not the path.
+2. The signs of cutlass, chain and hook are played by phase (hold_t against the wind-up), so you can change their lengths freely. Please keep each at 0.6 s or more.
+I will see to her row and coat in monsters/people.json and to rope, chain and hook in her hands.
