@@ -28,14 +28,18 @@ void fragment() {
 	float cover = COLOR.b;
 	float veil = COLOR.a;
 	float speed = mix(5.2, 6.8, veil);
-	float x = floor(UV.x * 8.0) / 8.0;
-	float s = floor((UV.y - mod(TIME, 512.0) * speed) * 8.0) / 8.0;
+	// What is finer than a pixel (`px` metres of water) is its own mean: from afar the squares flickered like a chequerboard.
+	float px = max(length(dFdx(UV)), length(dFdy(UV)));
+	float flat_grid = smoothstep(0.06, 0.14, px);
+	float x = mix(floor(UV.x * 8.0) / 8.0, UV.x, flat_grid);
+	float s = UV.y - mod(TIME, 512.0) * speed;
+	s = mix(floor(s * 8.0) / 8.0, s, flat_grid);
 	// Long strands in the flow, broad ones carrying fine ones.
-	float broad = vnoise(vec2(x * 1.3, s * 0.16));
-	float fine = vnoise(vec2(x * 4.3 + 17.0, s * 0.42));
+	float broad = mix(vnoise(vec2(x * 1.3, s * 0.16)), 0.5, smoothstep(0.30, 0.90, px));
+	float fine = mix(vnoise(vec2(x * 4.3 + 17.0, s * 0.42)), 0.5, smoothstep(0.08, 0.24, px));
 	float strand = broad * 0.6 + fine * 0.4;
 	// Boiling water where it lands and along each ledge.
-	float boil = vnoise(vec2(x * 1.9, s * 1.1) + vec2(0.0, TIME * 0.7));
+	float boil = mix(vnoise(vec2(x * 1.9, s * 1.1) + vec2(0.0, TIME * 0.7)), 0.5, smoothstep(0.20, 0.55, px));
 	float white = smoothstep(0.42, 0.78, strand) * mix(0.45, 0.85, fall);
 	float foam = smoothstep(0.92 - land * 0.55, 1.12 - land * 0.45, boil + land * 0.25);
 	vec3 col = mix(deep_color, body_color, smoothstep(0.15, 0.62, strand));
