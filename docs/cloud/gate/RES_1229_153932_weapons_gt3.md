@@ -3,6 +3,8 @@
 
 **Still GT3's, running or waiting: test_blood, test_config_live_combat, test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
+From test_blood on, the runs are on 55288bf57 (the same code, only test_wind_mercy_lock.gd differs).
+
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
