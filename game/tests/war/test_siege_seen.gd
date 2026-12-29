@@ -1,0 +1,256 @@
+extends "res://tests/w_travel/test_w_far_haggle_live.gd"
+## Cloud U (lead, INBOX_U 29 December): what a player sees of a siege, from New Journey, in a town of the open country, by the interact
+## key and the cards' buttons: its prices, its shut stalls, its empty streets and fields, its talk, the camp, and its end.
+##   SS1  before: the stall trades at the town's price, people are out in the early afternoon
+##   SS2  besieged: the camp stands round that town; the stall's card says why nobody trades and sells nothing
+##   SS3  hardly anybody is out of doors at the same hour (planted: the peaceful day's count fails the row)
+##   SS4  whoever is met in the hour they come out speaks of it
+##   SS5  at the lines he buys a truce; the stall opens, and food is dearer than before by more than the price itself moved
+##        (planted: with the country's stalls blind to a siege, as they were, food costs the town's plain price)
+##   SS6  forty men do not offer battle to nine hundred round the town he stands in; six hundred do (planted: the old rule)
+##   SS7  the host goes: the camp is gone, the stall trades, food is still dearer than plain, less than under siege; people are out again
+##   SS8  what the siege did to the prices is there after a quick save and load
+##   godot --headless --path game --script res://tests/war/test_siege_seen.gd
+
+const WW := preload("res://tests/war/war_worlds.gd")
+const HOUR := 14
+
+var sid := 0
+
+
+func _vs() -> ValleySiege:
+	return ValleySiege.of(v)
+
+
+func _hour_to(h: float) -> void:
+	var now := posmod(ValleyOrientation.visible_minute(v), 1440)
+	ValleyOrientation.pass_minutes(v, posmod(int(h * 60.0) - now, 1440))
+	await _frames(90)
+
+
+func _town() -> SettlementCrowd.Town:
+	var c := SettlementTalk.crowd_of(v)
+	for t: SettlementCrowd.Town in (c.towns if c != null else []):
+		if int(t.rec.get("settlement_id", 0)) == sid:
+			return t
+	return null
+
+
+## [out of doors, all] of those who live there, the watch left out.
+func _out() -> Array:
+	var tw := _town()
+	if tw == null:
+		return [0, 0]
+	var folk := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return not a.r.has("watch"))
+	return [folk.filter(func(a: SettlementCrowd.Agent) -> bool: return a.phase != SettlementCrowd.PH_INDOORS).size(), folk.size()]
+
+
+func _besieged() -> bool:
+	return _vs().is_besieged() and int(_vs().state().siege.sid) == sid
+
+
+## The first stall of the town whose card opens by the key; its food (or whatever it sells) and price: [point, good, price].
+func _counter(want := "") -> Array:
+	for pt: Dictionary in _stalls():
+		var ids := await _open(pt)
+		for id: String in ids:
+			var g := id.trim_prefix("buy:")
+			if id.begins_with("buy:") and (g == want or (want == "" and g in ["grain", "meat_fish"])):
+				var w := _ware(id)
+				await _shut()
+				return [pt, g, int(w[1])]
+		await _shut()
+	return []
+
+
+## What the town's price would be without any siege (the Chronicle's and its land's, in season).
+func _plain(good: String) -> int:
+	var was := ValleySiege.planted_blind_stalls
+	ValleySiege.planted_blind_stalls = true
+	ValleySiege.apply_market(v.session)
+	var rec: Dictionary = v.session.place_lands[sid]
+	var p := sf.buy_price_for(v.local_slot, StringName(good), SettlementServices.open_market(sf, rec, v.session.chronicle, v.session))
+	ValleySiege.planted_blind_stalls = was
+	ValleySiege.apply_market(v.session)
+	SettlementServices.open_market(sf, rec, v.session.chronicle, v.session)
+	return p
+
+
+func _far() -> void:
+	var s := v.session
+	var slot := v.local_slot
+	var ch: Object = s.chronicle
+	v.enable_autosave = false
+	_set_purse(v, 3000)
+	var there := {}
+	for i in range(1, s.valley_map.hamlets.size()):
+		if not v.world.hamlet_in_country(i):
+			continue
+		var went := await _trip_via_waystone(v, i)
+		await _settle_road(v, ValleyRoadTravel.find(v), slot)
+		sid = int(s.active_settlement_id)
+		await _hour_to(HOUR)
+		there = {"went": bool(went.get("ok", false)), "stall": await _counter()}
+		print("  %s: %s" % [s.settlement_name(sid), str(there).left(200)])
+		if not (there["stall"] as Array).is_empty():
+			break
+	var stall: Array = there.get("stall", [])
+	var calm := _out()
+	_gate("SS1", not stall.is_empty() and int(calm[0]) >= 4, "in %s a stall sells food and people are out of doors" % s.settlement_name(sid), "%s; out %s" % [str(stall.slice(1)), str(calm)])
+	if stall.is_empty():
+		return
+	var good := String(stall[1])
+
+	# SETUP (no seed promises a siege of the town he picked): war is declared and the hosts are made strong until one lies before it.
+	print("  SETUP: besieged after %d days" % WW.besiege(ch, sid, 900, 60))
+	s.sync_all()
+	await _frames(60)
+	await _hour_to(HOUR)
+	for _i in 200:
+		if _besieged() and _vs().props != null:
+			break
+		await _frames(1)
+	var d := Vector2(_vs().camp_pos().x - _vs().middle().x, _vs().camp_pos().z - _vs().middle().z).length()
+	await _open(stall[0])
+	var said := _card_text(v)
+	var sells := _card_ids(v).filter(func(x: String) -> bool: return x.begins_with("buy:") or x.begins_with("sell:"))
+	await _shut()
+	_gate("SS2", _besieged() and _vs().props != null and d > 40.0 and sells.is_empty() and said.contains("under siege"),
+		"the camp lies round the town and the stall says why it sells nothing", "camp %.0f m out; %s; card '%s'" % [d, str(sells), said.replace("\n", " / ").left(200)])
+	if not _besieged():
+		return
+	var ringed := _out()
+	var empty := func(n: Array) -> bool: return int(n[0]) * 2 <= int(calm[0])
+	_gate("SS3", empty.call(ringed), "hardly anybody is out of doors at the same hour", "%s before, %s now" % [str(calm), str(ringed)])
+	_gate("SS3p", not empty.call(calm), "planted: the peaceful day fails that row")
+	await _heard()
+	await _truce(stall[0], good)
+	await _odds(ch)
+	await _end(ch, stall[0], good, int(calm[0]))
+
+
+## SS4: in the hour they fetch water he speaks to those he meets, by the key.
+func _heard() -> void:
+	await _hour_to(10.7)
+	var lines: Array = []
+	var told := ""
+	var words: Array = (JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("themes/fantasy/settlements/voices.json"))) as Dictionary).values().filter(func(x: Variant) -> bool: return x is Array)
+	var of_siege: Array = []
+	for rows: Array in words:
+		for r: Variant in rows:
+			if r is Dictionary and String((r as Dictionary).get("matter", "")) == "siege":
+				of_siege.append(String(r["t"]).get_slice("{", 0).left(18))
+	var talk := SettlementTalk.of(v)
+	for a: SettlementCrowd.Agent in _town().agents.duplicate():
+		if told != "" or lines.size() >= 24:
+			break
+		if a.phase == SettlementCrowd.PH_INDOORS or a.r.has("watch"):
+			continue
+		await _stand(v, Vector3(a.pos2.x + 1.3, 0.0, a.pos2.y), Vector3(a.pos2.x, 0.0, a.pos2.y))
+		if not v.interact_prompt().contains("Talk"):
+			continue
+		await _press_action(&"interact")
+		await _frames(6)
+		for l: Dictionary in talk.last_response.get("lines", []):
+			var t := String(l.get("text", ""))
+			lines.append(t)
+			if t.to_lower().contains("siege") or of_siege.any(func(w: String) -> bool: return w != "" and t.contains(w)):
+				told = t
+		await _esc_out(v)
+		await _frames(4)
+	_gate("SS4", told != "", "whoever he meets speaks of the siege", told if told != "" else str(lines).left(700))
+
+
+func _lines_card() -> bool:
+	for r: float in [0.8, 0.0, 1.6]:
+		await _stand(v, _vs().lines_pos() + _vs().dir() * r, _vs().camp_pos())
+		for _i in 60:
+			await _frames(1)
+			if _vs().last_prompt != "":
+				await _press_action(&"interact")
+				await _frames(4)
+				if _vs()._card_open():
+					return true
+	return false
+
+
+func _truce(pt: Dictionary, good: String) -> void:
+	ValleyOrientation.pass_minutes(v, 3 * 1440)       # three days on
+	await _hour_to(HOUR)
+	var sev := ValleySiege.severity(v.session)
+	var at := await _lines_card()
+	var b := _vs()._card.has_method(&"is_open") and at and _vs().choices(v.local_slot).any(func(c: Dictionary) -> bool: return String(c.id) == "bargain" and bool(c.enabled))
+	var c0 := sf.coin_of(v.local_slot)
+	_vs()._card.choice_selected.emit("bargain")
+	await _frames(4)
+	_vs()._card.dismiss()
+	await _frames(4)
+	var paid := c0 - sf.coin_of(v.local_slot)
+	await _open(pt)
+	var now := int(_ware("buy:" + good)[1])
+	await _shut()
+	var plain := _plain(good)
+	under = now
+	var top := ValleySurfaces.BASE_PRICES[StringName(good)] * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
+	var dear := func(p: int) -> bool: return p >= mini(top, plain + maxi(1, plain / 5))
+	_gate("SS5", at and b and paid > 0 and sev >= 0.2 and dear.call(now) and now > 0, "under the truce he bought the stall trades, and food is dear",
+		"ransom %d, severity %.2f, %s at %d, plain %d" % [paid, sev, good, now, plain])
+	ValleySiege.planted_blind_stalls = true
+	v.session.sync_all()
+	await _open(pt)
+	var blind := int(_ware("buy:" + good)[1])
+	await _shut()
+	ValleySiege.planted_blind_stalls = false
+	v.session.sync_all()
+	_gate("SS5p", plain >= top or not dear.call(blind), "planted: with stalls that know nothing of a siege it costs the plain price", "%d" % blind)
+
+
+var under := 0
+
+
+## SS6: a small host of the town's own realm (or an ally's) beside the besiegers.
+func _odds(ch: Object) -> void:
+	var rb := ValleyBattle.of(v).realm_battle()
+	var got: Array = []
+	for r: Array in [[40, false], [600, false], [40, true]]:
+		var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
+		for p: Dictionary in ch.call(&"get_parties"):
+			if String(p.get("kind", "")) == "army":
+				ch.call(&"debug_set_host_troops", int(p.id), int(r[0]) if int(p.owner) == owner else 900)
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+		RealmBattle.planted_hopeless = bool(r[1])
+		var m := rb.find_meeting(v.local_slot)
+		got.append(not m.is_empty() and int(m.our_realm) == owner)
+		RealmBattle.planted_hopeless = false
+	print("  meetings of the town's own host with 40, 600, and 40 by the old rule: %s" % str(got))
+	_gate("SS6", RealmBattle.hopeless(40, 900) and not RealmBattle.hopeless(600, 900) and not bool(got[0]) and (bool(got[1]) == bool(got[2])),
+		"forty men offer no battle to nine hundred; what stood in the field before still does at better odds", str(got))
+
+
+func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
+	# SETUP: their hosts melt away, and the lines are struck.
+	var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
+	for _d in 20:
+		if not _besieged():
+			break
+		for p: Dictionary in ch.call(&"get_parties"):
+			if String(p.get("kind", "")) == "army" and int(p.owner) != owner:
+				ch.call(&"debug_set_host_troops", int(p.id), 0)
+		ValleyOrientation.pass_minutes(v, 360)
+		await _frames(40)
+	await _hour_to(HOUR)
+	await _open(pt)
+	var now := int(_ware("buy:" + good)[1])
+	await _shut()
+	var plain := _plain(good)
+	var out := _out()
+	var said := str(_vs().caption_log.slice(-2))
+	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now >= plain and now <= maxi(under, plain) and now > 0 and int(out[0]) * 2 > calm,
+		"the siege is over: the camp gone, the stall open, food easing, people out", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
+	var press := str(sf.siege_press)
+	await _press_action(&"quick_save")
+	await _frames(6)
+	await _press_action(&"quick_load")
+	await _frames(40)
+	sf = v.session.surfaces
+	_gate("SS8", press != "{}" and str(sf.siege_press) == press, "quick save and load keep what the siege did to the prices", "%s, then %s" % [press, str(sf.siege_press)])
