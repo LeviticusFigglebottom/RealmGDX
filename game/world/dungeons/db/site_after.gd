@@ -269,8 +269,6 @@ static func overlay_plan(plan: Dictionary, row: Dictionary, TH: Dictionary = {})
 	p["faction"] = fac
 	var K: Dictionary = (THH.get("kinds", {}) as Dictionary).get(String(plan.get("kind", "")), {})
 	SiteDungeonPlanner._occupants(p, K, THH, SiteRng.new(int(plan.get("seed", 0)), OCC_KEY).fork(int(row.get("occ", 0))))
-	if SiteStage.on(plan):
-		SiteDungeonPlanner._stage(p, K, THH, SiteDungeonPlanner.rules())
 	return p
 
 

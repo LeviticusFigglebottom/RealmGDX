@@ -110,7 +110,6 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
-	occ["occupants"] = SiteStage.lay(plan, level, built, reach, occ.get("occupants", []))   # cloud DB: who waits where along the way (STAGE.md)
 	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
 	occ["occupants"] = posts.rows
 	var fielded := field_roster(occ.get("occupants", []), slain)
@@ -565,8 +564,8 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
-	SiteStageLive.seat(best, here_plan, prep.built)   # cloud DB: their part in their stage, and what they see and hear (STAGE.md)
-	best.set_meta(&"stage_fell", _on_site_hit.bind(slot))
+	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
+	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 

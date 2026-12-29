@@ -1,58 +1,52 @@
-class_name SiteStageLive
+class_name SceneParts
 extends RefCounted
-## Cloud DB: the stages of a site level while he is about (SiteStage deals them, docs/cloud/db/STAGE.md). Asked by DungeonBestiary:
-##   seat(best, plan, built)    the bodies of a level just fielded get their part and their senses (SiteSense)
-##   idle(best, rec, rows)      a body that knows of nobody does what its stage has it do; true when that took its step
-## `fell` (best's meta `stage_fell`: Callable(hit)): one of two parties at odds fell to the other; the place counts it.
+## Cloud DB: what the bodies of a scene do by their own step (docs/cloud/db/SENSES.md), beside where they stand and what they are at
+## (SiteScenes). Asked by DungeonBestiary:
+##   seat(best, plan, built)    a level's bodies just fielded: their senses (SiteSense), and the part a pack's `scene` gives them:
+##                                waits: true | {deep, near_m}   they lie in wait for him
+##                                odds: "a" | "b"                two packs of one room fight each other
+##   idle(best, rec, rows)      a body that knows of nobody turns to a call it heard, waits, or has at the other side; true when that
+##                              took its step
+## `fell` (best's meta `scene_fell`: Callable(hit)): one of two at odds fell to the other; the place counts it.
 
 const S := 1.0 / 16.0
 
 
 static func seat(best: DungeonBestiary, plan: Dictionary, built: Dictionary) -> int:
-	if best == null or not SiteStage.on(plan):
+	if best == null or not SiteSense.on(plan):
 		return 0
 	var lines := {}
 	for pk: Dictionary in (plan.occupants as Dictionary).packs:
-		if pk.has("stage"):
-			lines["site_" + SiteDungeonSave.pack_key(pk)] = pk
+		lines["site_" + SiteDungeonSave.pack_key(pk)] = pk
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
-	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
-	var C := {rooms = built.rooms, origin = origin}
+	var tree := {}
 	var n := 0
 	for rec: Dictionary in best.occupants:
-		var pk: Dictionary = lines.get(String(rec.id).get_slice("#", 0), {})
-		if rec.has("db_boss"):
-			continue
 		SiteSense.give(rec, String(best.delve.get("id", "wayfarer")))
-		if pk.is_empty():
-			continue
-		var room := String(pk.room)
-		var st := {kind = String(pk.stage), room = room, manner = String(pk.get("manner", "")), rival = bool(pk.get("rival", false)), i = 0, dir = 1, wait = 0.0}
-		var rm: Dictionary = (built.rooms as Dictionary).get(room, {})
-		if not rm.is_empty():
-			st["lo"] = Vector3((rm.lo as Vector3i) - origin)
-			st["hi"] = Vector3((rm.hi as Vector3i) - origin)
-			st["door"] = SiteStage.door_of(plan, C, tree, room)
-		if st.kind == "patrol":
-			var way: Array = []
-			for r: String in pk.get("route", []):
-				if (built.rooms as Dictionary).has(r):
-					way.append(Vector3(((built.rooms as Dictionary)[r].centre as Vector3i) - origin))
-			st["way"] = way
-		rec["stage"] = st
-		match String(st.manner):
-			"asleep":
-				rec["asleep"] = true
-				rec["doing"] = "rest"
-				PostHold.first_blow(rec)
-			"back":
-				PostHold.first_blow(rec)
-				rec["unaware"] = true
-				rec["doing"] = "stand"
-			_:
-				rec["doing"] = "stand"
 		n += 1
+		var pk: Dictionary = lines.get(String(rec.id).get_slice("#", 0), {})
+		var sc: Dictionary = pk.get("scene", {})
+		var room := String(pk.get("room", ""))
+		var rm: Dictionary = (built.rooms as Dictionary).get(room, {})
+		if rm.is_empty() or not (sc.has("waits") or sc.has("odds")):
+			continue
+		if tree.is_empty():
+			tree = SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
+		var st := {kind = "odds" if sc.has("odds") else "waits", side = String(sc.get("odds", "")), room = room,
+			lo = Vector3((rm.lo as Vector3i) - origin), hi = Vector3((rm.hi as Vector3i) - origin), door = _door(plan, built, tree, room)}
+		if sc.get("waits") is Dictionary:
+			st["own"] = sc.waits
+		rec["part"] = st
 	return n
+
+
+## Where he comes into `room` from the way in, in cells.
+static func _door(plan: Dictionary, built: Dictionary, tree: Dictionary, room: String) -> Vector3:
+	var C := {rooms = built.rooms, origin = built.get("origin", Vector3i.ZERO)}
+	var from := String(tree.get(room, ""))
+	if from == "" or SiteMission._lvl(from) != SiteMission._lvl(room):
+		return SitePostsLive._mid(C, room)
+	return SitePostsLive._door(plan, C, from, room)
 
 
 static func idle(best: DungeonBestiary, rec: Dictionary, rows: Array) -> bool:
@@ -65,56 +59,28 @@ static func idle(best: DungeonBestiary, rec: Dictionary, rows: Array) -> bool:
 			rec["called_slot"] = int(hark.slot)
 			(rec.sense as Dictionary)["known"] = best.sim_time
 		return true
-	var st: Dictionary = rec.get("stage", {})
+	var st: Dictionary = rec.get("part", {})
 	match String(st.get("kind", "")):
-		"patrol":
-			return _patrol(best, rec, st)
-		"ambush":
-			return _ambush(best, rec, st, rows)
+		"waits":
+			return _waits(best, rec, st, rows)
 		"odds":
 			return _odds(best, rec, st, rows)
 	return false
 
 
-## To the next room of its round, a moment's stand, and on; at the end back the way it came.
-static func _patrol(best: DungeonBestiary, rec: Dictionary, st: Dictionary) -> bool:
-	var way: Array = st.get("way", [])
-	if way.size() < 2 or best.paths == null or best.paths.graph.get_point_count() == 0:
-		return false
-	var P := SiteStage.rules("patrol")
-	st.wait = float(st.wait) - 1.0 / DungeonBestiary.AI_HZ
-	if float(st.wait) > 0.0:
-		return true
-	var leg: Dictionary = st.get("leg", {})
-	if leg.is_empty():
-		var to := int(st.i) + int(st.dir)
-		if to < 0 or to >= way.size():
-			st.dir = -int(st.dir)
-			to = int(st.i) + int(st.dir)
-		st.i = to
-		var side := Vector3(8.0 * float(posmod(int(rec.uid), 3) - 1), 0.0, 14.0 * float(posmod(int(rec.uid), 2)))      # (two do not walk in one another)
-		leg = {way = best.paths.way(Vector3(rec.cell), (way[to] as Vector3) + side, best._wide(rec)), i = 0}
-		st["leg"] = leg
-	if best._along(rec, leg, float(P.get("pace_mps", 1.0))):
-		rec.home = Vector3(rec.cell)
-		return true
-	st["leg"] = {}
-	st.wait = float(P.get("wait_s", 3.5))
-	return true
-
-
-## They stand still beside the door until he is well in, or all but treads on one.
-static func _ambush(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows: Array) -> bool:
+## They stand still until he is well in, or all but treads on one.
+static func _waits(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows: Array) -> bool:
 	if bool(st.get("sprung", false)) or not st.has("lo"):
 		return false
-	var A := SiteStage.rules("ambush")
+	var A := SiteSense.rules("waits")
+	var own: Dictionary = st.get("own", {})
 	if st.has("spring_at"):
 		if best.sim_time >= float(st.spring_at):
 			for o: Dictionary in best.occupants:
-				if o == rec or SiteSense.together(rec, o):
-					(o.stage as Dictionary)["sprung"] = true
+				if o == rec or _with(rec, o):
+					(o.part as Dictionary)["sprung"] = true
 					o["called_slot"] = int(st.slot)
-					o["quiet_until"] = best.sim_time + float(SiteStage.rules("alarm").get("again_s", 40.0))
+					o["quiet_until"] = best.sim_time + float(SiteSense.rules("alarm").get("again_s", 40.0))
 					(o.sense as Dictionary)["known"] = best.sim_time
 		return true
 	for row: Dictionary in rows:
@@ -122,18 +88,23 @@ static func _ambush(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows
 		if a == null or not is_instance_valid(a) or bool(row.get("untouchable", false)):
 			continue
 		var c := best.world_to_cell(a.global_position)
-		var near := a.global_position.distance_to(best.cell_to_world(rec.cell as Vector3)) <= float(A.get("near_m", 2.2))
+		var near := a.global_position.distance_to(best.cell_to_world(rec.cell as Vector3)) <= float(own.get("near_m", A.get("near_m", 1.4)))
 		if not near and not inside(st, c):
 			continue
-		if near or deep(st, c) >= float(A.get("deep", 0.5)):
+		if near or deep(st, c) >= float(own.get("deep", A.get("deep", 0.5))):
 			for o: Dictionary in best.occupants:
-				if (o == rec or SiteSense.together(rec, o)) and not (o.stage as Dictionary).has("spring_at"):
-					(o.stage as Dictionary)["spring_at"] = best.sim_time + float(A.get("warn_s", 0.9))
-					(o.stage as Dictionary)["slot"] = int(row.get("slot", 0))
+				if (o == rec or _with(rec, o)) and not (o.part as Dictionary).has("spring_at"):
+					(o.part as Dictionary)["spring_at"] = best.sim_time + float(A.get("warn_s", 0.9))
+					(o.part as Dictionary)["slot"] = int(row.get("slot", 0))
 			best.stirring.emit(String(rec.id), best._body_pos(rec))
-			best._say("stir", SiteStage.line("ambush"))
+			best._say("stir", SiteSense.line("waits"))
 			return true
 	return true
+
+
+## Another who waits in the same room.
+static func _with(a: Dictionary, b: Dictionary) -> bool:
+	return String((b.get("part", {}) as Dictionary).get("kind", "")) == "waits" and String((b.part as Dictionary).room) == String((a.part as Dictionary).room)
 
 
 static func inside(st: Dictionary, c: Vector3) -> bool:
@@ -153,7 +124,7 @@ static func deep(st: Dictionary, c: Vector3) -> float:
 
 ## Two parties at odds: each has at the nearest of the other, blow for blow, while there is somebody by to see it.
 static func _odds(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows: Array) -> bool:
-	var O := SiteStage.rules("odds")
+	var O := SiteSense.rules("odds")
 	st["at_it"] = false
 	var me := Vector3(rec.cell)
 	var by := false
@@ -165,8 +136,8 @@ static func _odds(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows: 
 	var foe := {}
 	var fd := INF
 	for o: Dictionary in best.occupants:
-		var os: Dictionary = o.get("stage", {})
-		if bool(o.alive) and String(os.get("room", "")) == String(st.room) and String(os.get("kind", "")) == "odds" and bool(os.rival) != bool(st.rival) and Vector3(o.cell).distance_to(me) < fd:
+		var os: Dictionary = o.get("part", {})
+		if bool(o.alive) and String(os.get("room", "")) == String(st.room) and String(os.get("kind", "")) == "odds" and String(os.side) != String(st.side) and Vector3(o.cell).distance_to(me) < fd:
 			fd = Vector3(o.cell).distance_to(me)
 			foe = o
 	if foe.is_empty():
@@ -201,7 +172,7 @@ static func _odds(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows: 
 		foe.awake = false
 		foe.corpse_t = 0.0
 		foe.loot_rolled = true
-		var fell: Variant = best.get_meta(&"stage_fell", null)
+		var fell: Variant = best.get_meta(&"scene_fell", null)
 		if fell is Callable and (fell as Callable).is_valid():
 			(fell as Callable).call({defeated = true, target_id = String(foe.id), target_kind = String(foe.species), slot = 0, source = "odds"})
 	return true

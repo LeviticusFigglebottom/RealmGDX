@@ -3540,13 +3540,13 @@
    "collections": []
   },
   {
-   "id": "dungeons.db.stage",
-   "match": "dungeons/db/stage.json",
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
    "collections": []
   },
   {
-   "id": "themes.dungeons.stage_text",
-   "match": "themes/*/dungeons/stage_text.json",
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
    "collections": []
   },
   {

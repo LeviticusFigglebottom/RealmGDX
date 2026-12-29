@@ -32,7 +32,6 @@ func _run() -> void:
 	kinds.sort()
 	var shard := _arg("shard", "0/1").split("/")
 	var knobs := DungeonRoster.resolve_knobs({})
-	SiteStage.dealt = _arg("staged", "1") != "0"        # 0: as they were before they were staged
 	var f := FileAccess.open(_arg("out"), FileAccess.WRITE) if _arg("out") != "" else null
 	_hero = RigActor.new()
 	root.add_child(_hero)
@@ -47,6 +46,8 @@ func _run() -> void:
 				var t := Time.get_ticks_msec()
 				var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "form", seed = 9100 + 613 * s + 7 * int(tier), kind = kind,
 					tier = int(tier), biome = "mixed_forest"}), knobs)
+				if _arg("senses") == "1":            # how they would notice him with the senses of SiteSense
+					plan["senses"] = 1
 				var row := {kind = kind, tier = int(tier), seed = s, size = String(plan.size), levels = (plan.levels as Array).size()}
 				row.merge(rooms_of(plan))
 				row.merge(ways_of(plan))
@@ -285,7 +286,7 @@ func _met(plan: Dictionary) -> Dictionary:
 		var reach: Dictionary = SiteDungeonWalk.lint(built, plan, li, {keep_reach = true}).get("reach", {})
 		var t2 := Time.get_ticks_msec()
 		var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, 1), li, built, reach)
-		var posts := SitePostsLive.lay(plan, li, built, reach, SiteStage.lay(plan, li, built, reach, occ.get("occupants", [])), delve)
+		var posts := SitePostsLive.lay(plan, li, built, reach, occ.get("occupants", []), delve)
 		var rows: Array = (posts.rows as Array).filter(func(r: Dictionary) -> bool: return String(r.get("role", "")) != "watch")
 		var tb := Time.get_ticks_msec()
 		var by := {}
@@ -308,7 +309,7 @@ func _met(plan: Dictionary) -> Dictionary:
 		best.pre_planned = pre
 		best.delve = delve
 		best.setup(built, reach, sd, Vector3.ZERO, Vector3.ZERO, false, fr.roster)
-		SiteStageLive.seat(best, plan, built)
+		SceneParts.seat(best, plan, built)
 		_as_they_lie(best, posts)
 		var t3 := Time.get_ticks_msec()
 		met.append_array(_walk(best, plan, li, built, way))

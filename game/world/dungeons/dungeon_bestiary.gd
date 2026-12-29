@@ -911,7 +911,7 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 ## How near this player may come before the body notices him.
 func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
 	var base := float(_rec.get("wake_m", WAKE_M))   # cloud DB: a delve setting's wits
-	if _rec.has("sense"):                            # cloud DB: a staged place sees and hears (SiteSense)
+	if _rec.has("sense"):                            # cloud DB: a place with senses (SiteSense)
 		base = SiteSense.wake(self, _rec, _row, base)
 	return PostHold.wake(self, _rec, _row, base) if _rec.has("asleep") or _rec.has("unaware") or _rec.has("post") else base   # cloud DB: a sleeper, a back turned
 
@@ -1581,8 +1581,8 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			rec["astray"] = false
 		rec.awake = false
 		rec["lost_t"] = -1.0
-		if rec.has("sense") and (rec.get("hunt", {}) as Dictionary).is_empty() and SiteStageLive.idle(self, rec, rows):
-			return false                      # cloud DB: its round, its watch by the door, its own quarrel
+		if rec.has("sense") and (rec.get("hunt", {}) as Dictionary).is_empty() and SceneParts.idle(self, rec, rows):
+			return false                      # cloud DB: it heard a call, it lies in wait, or it has a quarrel of its own
 		_search(rec)
 		return false
 	rec["hunt"] = {}

@@ -1,6 +1,7 @@
 class_name SiteSense
 extends RefCounted
-## Cloud DB: who of a staged site dungeon (SiteStage) sees, hears and calls whom (docs/cloud/db/STAGE.md, numbers in stage.json).
+## Cloud DB: who of a site dungeon sees, hears and calls whom (docs/cloud/db/SENSES.md, numbers in senses.json).
+## Only a place that asks for it (`on`): its plan says `senses`, or a pack of it has a scene. Any other keeps what it had.
 ## A body with `sense` in its record is asked here; one without it (the barrow, the lairs, a place begun before) as it always was.
 ##   sight   a line of sight before it, as far as his gait and his light let it
 ##   hearing by the way sound goes: round corners, through open doors, not through a shut one
@@ -9,18 +10,53 @@ extends RefCounted
 ## Node-free, one body at a time, no raw RNG.
 
 const S := 1.0 / 16.0
+const DATA_REL := "dungeons/db/senses.json"
+const TEXT_SUB := "dungeons/senses_text.json"
+
+static var _doc: Dictionary = {}
+static var _text: Dictionary = {}
+static var _text_theme := ""
+
+
+static func doc() -> Dictionary:
+	if _doc.is_empty():
+		var v: Variant = DataRoot.load_json(DATA_REL)
+		_doc = v if v is Dictionary else {}
+	return _doc
+
+
+static func rules(section: String) -> Dictionary:
+	return doc().get(section, {}) as Dictionary
+
+
+## The theme's line at `path` ("alarm/folk"): "" when it has none.
+static func line(path: String) -> String:
+	if _text.is_empty() or _text_theme != ThemeData.active_id():
+		var t: Variant = ThemeData.load_json(TEXT_SUB)
+		_text = t if t is Dictionary else {}
+		_text_theme = ThemeData.active_id()
+	var v: Variant = _text
+	for k: String in path.split("/"):
+		v = (v as Dictionary).get(k, "") if v is Dictionary else ""
+	return String(v) if v is String else ""
+
+
+static func on(plan: Dictionary) -> bool:
+	if int(plan.get("senses", 0)) >= 1:
+		return true
+	return ((plan.get("occupants", {}) as Dictionary).get("packs", []) as Array).any(func(pk: Dictionary) -> bool: return pk.has("scene"))
 
 
 static func give(rec: Dictionary, delve_id: String) -> void:
-	var A := SiteStage.rules("alarm")
+	var A := rules("alarm")
 	rec["sense"] = {call_m = float((A.get("call_m", {}) as Dictionary).get(delve_id, 14.0)), most = int((A.get("most", {}) as Dictionary).get(delve_id, 2)), next = 0.0, known = -1.0}
 
 
 ## How near `row`'s player may come before `rec` could notice him; `base` is the common distance as the delve setting has it.
 static func wake(best: DungeonBestiary, rec: Dictionary, row: Dictionary, base: float) -> float:
 	if lies_in_wait(rec):
-		return 0.0                                      # (SiteStageLive._ambush says when)
-	var N := SiteStage.rules("sense")
+		return 0.0                                      # (SceneParts._waits says when)
+	var N := rules("sense")
 	var g := PostHold.gait(row)
 	var k := base / DungeonBestiary.WAKE_M              # (the setting's wits, and what quiets them)
 	return maxf(sees_m(best, rec, row, g, N), hears_m(rec, g, N)) * k
@@ -48,13 +84,13 @@ static func sees_m(best: DungeonBestiary, rec: Dictionary, row: Dictionary, g: S
 
 
 static func lies_in_wait(rec: Dictionary) -> bool:
-	var st: Dictionary = rec.get("stage", {})
-	return String(st.get("kind", "")) == "ambush" and not bool(st.get("sprung", false))
+	var st: Dictionary = rec.get("part", {})
+	return String(st.get("kind", "")) == "waits" and not bool(st.get("sprung", false))
 
 
 ## It is taken up with somebody else.
 static func busy(rec: Dictionary) -> bool:
-	return bool((rec.get("stage", {}) as Dictionary).get("at_it", false))
+	return bool((rec.get("part", {}) as Dictionary).get("at_it", false))
 
 
 ## Whether it sees or hears him from where it stands (he is within `wake`).
@@ -62,13 +98,13 @@ static func knows(best: DungeonBestiary, rec: Dictionary, row: Dictionary, hero_
 	var st: Dictionary = rec.sense
 	if best.sim_time < float(st.next):                   # a look every so often: a line through the stone costs
 		return false
-	var N := SiteStage.rules("sense")
+	var N := rules("sense")
 	st.next = best.sim_time + float(N.get("every_s", 0.25))
 	return perceives(best, rec, row, hero_w)
 
 
 static func perceives(best: DungeonBestiary, rec: Dictionary, row: Dictionary, hero_w: Vector3) -> bool:
-	var N := SiteStage.rules("sense")
+	var N := rules("sense")
 	var g := PostHold.gait(row)
 	var hero := best.world_to_cell(hero_w)
 	var me := Vector3(rec.cell)
@@ -91,7 +127,7 @@ static func heard_m(best: DungeonBestiary, a: Vector3, b: Vector3) -> float:
 
 
 ## `rec` has just found `slot`'s hero. Its party knows at once; others in earshot turn to the sound when it has come to them
-## (SiteStageLive.idle, `hark`). Returns how many it has roused.
+## (SceneParts.idle, `hark`). Returns how many it has roused.
 static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 	var st: Dictionary = rec.sense
 	st["known"] = best.sim_time
@@ -100,7 +136,7 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 	rec.erase("hark")
 	if best.sim_time < float(rec.get("quiet_until", -1.0)):
 		return 0
-	var A := SiteStage.rules("alarm")
+	var A := rules("alarm")
 	rec["quiet_until"] = best.sim_time + float(A.get("again_s", 40.0))
 	var me := Vector3(rec.cell)
 	var n := 0
@@ -129,7 +165,7 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 		o["quiet_until"] = rec.quiet_until
 		heard += 1
 	if heard > 0:
-		best._say("alarm", SiteStage.line("alarm/" + voice(rec)))
+		best._say("alarm", line("alarm/" + voice(rec)))
 	return n + heard
 
 
@@ -137,16 +173,14 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 static func voice(rec: Dictionary) -> String:
 	var a := SitePosts.archetype(String(rec.species))
 	for v: String in ["folk", "hollow"]:
-		if (SiteStage.rules("alarm").get(v, []) as Array).has(a):
+		if (rules("alarm").get(v, []) as Array).has(a):
 			return v
 	return "beast"
 
 
-## The same stage: they came together.
+## They stand in one room and are not at odds: what one knows the other knows.
 static func together(a: Dictionary, b: Dictionary) -> bool:
-	var x: Dictionary = a.get("stage", {})
-	var y: Dictionary = b.get("stage", {})
-	return not x.is_empty() and not y.is_empty() and String(x.room) == String(y.room) and String(x.kind) == String(y.kind) and bool(x.get("rival", false)) == bool(y.get("rival", false))
+	return String(a.room_id) == String(b.room_id) and String((a.get("part", {}) as Dictionary).get("side", "")) == String((b.get("part", {}) as Dictionary).get("side", ""))
 
 
 ## Awake: has it neither seen nor heard any of them for lose_s? Then it forgets who called and who struck it.
@@ -156,12 +190,12 @@ static func lost(best: DungeonBestiary, rec: Dictionary, q: Dictionary, rows: Ar
 	if row.is_empty():
 		return false
 	if best.sim_time >= float(st.next):
-		st.next = best.sim_time + float(SiteStage.rules("sense").get("every_s", 0.25))
+		st.next = best.sim_time + float(rules("sense").get("every_s", 0.25))
 		var at := (q.actor as RigActor).global_position
 		if float(q.dist) < 2.5 or _still_knows(best, rec, row, at):
 			st["known"] = best.sim_time
 			rec["last_hero"] = best.world_to_cell(at)
-	if best.sim_time - float(st.known) <= float(SiteStage.rules("sense").get("lose_s", 7.0)):
+	if best.sim_time - float(st.known) <= float(rules("sense").get("lose_s", 7.0)):
 		return false
 	forget(rec)
 	return true
@@ -171,7 +205,7 @@ static func lost(best: DungeonBestiary, rec: Dictionary, q: Dictionary, rows: Ar
 static func _still_knows(best: DungeonBestiary, rec: Dictionary, row: Dictionary, at: Vector3) -> bool:
 	if not best.wall_between(Vector3(rec.cell), best.world_to_cell(at)):
 		return true
-	return heard_m(best, Vector3(rec.cell), best.world_to_cell(at)) <= hears_m(rec, PostHold.gait(row), SiteStage.rules("sense")) * 1.5
+	return heard_m(best, Vector3(rec.cell), best.world_to_cell(at)) <= hears_m(rec, PostHold.gait(row), rules("sense")) * 1.5
 
 
 static func forget(rec: Dictionary) -> void:
