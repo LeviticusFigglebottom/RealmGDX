@@ -1,0 +1,23 @@
+{
+  "format": "realm-combat-brace",
+  "schema_version": 1,
+  "doc": "A spear set against a charge (families.json polearm brace, movesets.json polearm special brace; read by game/combat/brace.gd). Which weapons can: those whose row in weapons.json has the verb brace. hold_s: he has stood still behind his guard so long and the point is set. still_mps: faster than this he is walking. arc_deg: the charge must come from inside this arc before him; line_m: and pass no farther than this from him, or it goes by the point. arm_m: what his arms add to the weapon's reach. min_mps: slower than this it is no charge. mult x the weapon's thrust, times the speed over ref_mps held inside speed_k, times what runs onto it (weight); lugs: a lugged spear's mult against beasts and how long it holds one. drain_per_s: wind it costs while a charge is coming at him; catch: when one runs onto it. poise breaks any footing.",
+  "hold_s": 0.4,
+  "still_mps": 0.35,
+  "arc_deg": 60.0,
+  "line_m": 0.7,
+  "arm_m": 0.4,
+  "min_mps": 4.0,
+  "ref_mps": 8.0,
+  "speed_k": [0.7, 1.3],
+  "mult": 2.5,
+  "stagger_s": 1.3,
+  "poise": 400.0,
+  "lugs": {"mult": 3.0, "stagger_s": 2.3},
+  "weight": {"wolf": 0.6, "goblin_tribe": 0.55},
+  "drain_per_s": 4.0,
+  "catch": 14.0,
+  "foe_doc": "A foe with such a weapon sees a horse coming at him from see_m, inside line_deg of her way; react_s later he begins to set it. rider_share: what of the blow the rider feels (the horse takes the rest), never over rider_max; horse_wind: what the shock takes from her stamina.",
+  "foe": {"see_m": 16.0, "line_deg": 24.0, "react_s": 0.35, "turn": 7.0, "rider_share": 0.6, "rider_max": 32.0, "horse_wind": 25.0},
+  "words": {"hint": "A spear stops a charge. Stand still, hold your guard and let it run onto the point."}
+}

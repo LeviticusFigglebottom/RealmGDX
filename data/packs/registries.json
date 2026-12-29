@@ -782,6 +782,11 @@
    ]
   },
   {
+   "id": "combat.brace",
+   "match": "combat/brace.json",
+   "collections": []
+  },
+  {
    "id": "combat.combat_systems",
    "match": "combat/combat_systems.json",
    "collections": []
