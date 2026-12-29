@@ -1,7 +1,7 @@
-# Result 1229_225045_weapons-round2_gt3 (part, 6 to come, 23:41 UTC, by GT3)
+# Result 1229_225045_weapons-round2_gt3 (part, 5 to come, 23:42 UTC, by GT3)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_defeat_frame, test_every_script_loads, test_fix_defeat, test_throwing, test_town_dead, test_wind_mercy_lock.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_defeat_frame, test_fix_defeat.with_the_line, test_throwing, test_town_dead, test_wind_mercy_lock.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 - **test_deaths_valley** is not in the tree of the asked commit, under any folder, and git finds no file of that name in the history I have. Nothing was run for it. Which suite is meant? The other rows run.
 
@@ -18,11 +18,24 @@ FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 0.8 m off: 0 of 
 FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 1.2 m off: 0 of 3 cuts on him ["MISS may true, blade within 0.25, he stands 1.35 off", "MISS may true, blade within 0.25, he stands 1.35 off", "MISS may true, blade within 0.26, he stands 1.35 off"]
 ```
 
-0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+- **test_fix_defeat does not load, and so test_every_script_loads is red:** `Parse Error: Identifier "ScreenWords" not declared`, tests/life/test_fix_defeat.gd lines 359 and 364, new in 13c50cfae0. ScreenWords is no global class; each script loads it for itself. test_life_captive, test_life_dungeon_defeat and test_life_permadeath extend this file and do not load either. Cure, one line in test_fix_defeat.gd: `const ScreenWords := preload("res://ui/kit/screen_words.gd")`. I run a copy of the test with this line, so that you have its verdict too: row test_fix_defeat.with_the_line.
+
+0 pass, 2 not; SCRIPT ERROR lines 5; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_every_script_loads | **red** | 128 | 3.0 | 2 |
 | test_wind_mercy_lock | **red** | 79 | 3.0 | 1 |
+
+test_every_script_loads:
+```
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_defeat.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_defeat.gd".
+SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_defeat.gd".
+FAIL ES0 3669 scripts load  [res://tests/life/test_fix_defeat.gd, res://tests/life/test_life_captive.gd, res://tests/life/test_life_dungeon_defeat.gd, res://tests/life/test_life_permadeath.gd]
+```
 
 test_wind_mercy_lock:
 ```
