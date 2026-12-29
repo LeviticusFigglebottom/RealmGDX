@@ -3228,6 +3228,8 @@ func _topple(push: Vector3) -> void:
 	if is_swimming and swims_lying:
 		anim.swim_limp = 1.0                    # in the water nobody topples: he goes limp and sinks
 	else:
+		anim.lies_as = absi(hash(actor_id * 7919 + roundi(global_position.x * 4.0)))
+		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up

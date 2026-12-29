@@ -775,12 +775,35 @@ func update(main_cam: Camera3D, dt: float) -> void:
 	_lower_hands(dt)
 
 
+## A leap in his own eyes: what he holds is a weight on springy arms. It dips as he pushes off, comes up as he falls, is driven down
+## by the landing and settles with one small swing past its place (the owner, 23 December: like Skyrim). Metres; under motion reduction none.
+const HEAVE_M := 0.115
+const HEAVE_K := 150.0
+const HEAVE_C := 13.0
+static var heaves := true          # a planted fault (test_view_heave): it is nailed to the lens
+var _heave := 0.0
+var _heave_v := 0.0
+
+
+func _step_heave(anim: RigAnimator, dt: float) -> void:
+	if dt <= 0.0 or not heaves:
+		_heave = 0.0
+		_heave_v = 0.0
+		return
+	var n := ceili(dt * 120.0)
+	var h := minf(dt, 0.1) / n
+	for i in n:
+		_heave_v += ((HEAVE_M * anim.air_lag - _heave) * HEAVE_K - _heave_v * HEAVE_C) * h
+		_heave += _heave_v * h
+
+
 ## His weapons are put away (RigActor._put_away): in his own view the hands go down out of the picture with them, and come up
 ## with them again; for a blow or a guard they are there on the same frame. A rider's are on the reins.
 const LOWER_S := 0.45
 const RAISE_S := 0.22
 const LOWER_M := 0.75
 var _lowered := 0.0
+var _catch := 0.0                  # 0..1: his bare hands come into the picture (a fall, a landing)
 
 
 func _lower_hands(dt: float) -> void:
@@ -790,8 +813,15 @@ func _lower_hands(dt: float) -> void:
 		_lowered = 0.0
 	else:
 		_lowered = move_toward(_lowered, 1.0 if away else 0.0, dt / (LOWER_S if away else RAISE_S))
-	if _lowered > 0.0 and is_inside_tree():
-		global_position -= global_basis.y.normalized() * LOWER_M * _lowered * _lowered
+	var down := _lowered * _lowered
+	if body != null and body.weapon == null and body.anim != null:
+		# Bare hands come up for his balance as he falls, and catch him at the landing.
+		var a: RigAnimator = body.anim
+		var lands := a.land_k * smoothstep(0.0, 0.25, a.land_t / a.style.t(&"land_time", 0.3)) if a.on_floor and a.land_t > 0.0 else 0.0
+		_catch = move_toward(_catch, maxf(lands, 0.6 * clampf(a.air_lag, 0.0, 1.0) * a.air_w) if heaves else 0.0, dt / (0.10 if lands > _catch else 0.28))
+		down *= 1.0 - 0.8 * smoothstep(0.0, 1.0, _catch)
+	if down > 0.0 and is_inside_tree():
+		global_position -= global_basis.y.normalized() * LOWER_M * down
 
 
 ## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an
@@ -894,6 +924,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		_cur.blade = (_cur.blade as Vector3).normalized().slerp((led * (ln.blade as Vector3)).normalized(), lw)
 	# Standing: breath. Walking: a figure of eight in time with the steps. Sprinting: lowered, tipped and pumping.
 	var bob_off := Vector3.ZERO
+	var bob_rot := Vector3.ZERO
 	if player != null and player.get("anim") != null:
 		var anim: RigAnimator = player.anim
 		var bob := anim.gait_w * (0.75 + 0.25 * anim.run_w) * sway_strength      # the head-bob setting, 0 under motion reduction
@@ -901,13 +932,15 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		bob_off += Vector3(sin(anim.t * 0.8) * 0.004, sin(anim.t * 1.6) * 0.007, 0.0) * (1.0 - 0.6 * anim.gait_w)
 		if tipped > 0.0:
 			bob_off += Vector3(0.016 * sin(anim.phase), 0.050 * sin(anim.phase * 2.0), 0.070 * sin(anim.phase)) * tipped * sway_strength
-		bob_off += Vector3(0.0, 0.045 * anim.air_lag, 0.012 * absf(anim.air_lag)) * sway_strength      # (a leap: it sinks as he goes up, floats as he falls)
+		_step_heave(anim, dt)
+		bob_off += Vector3(0.0, _heave, 0.25 * absf(_heave)) * sway_strength
+		bob_rot = Vector3(1.5 * _heave * sway_strength + 0.022 * cos(anim.phase * 2.0) * bob, 0.018 * sin(anim.phase) * bob, 0.045 * sin(anim.phase) * bob)
 	grip += bob_off
 
 	# Apply damped mouse-look inertia lag and recoil kick
 	grip += sway_offset + recoil_offset
 	var blade_dir: Vector3 = (_cur.blade as Vector3).normalized()
-	var total_rot := sway_rot + recoil_rot
+	var total_rot := sway_rot + recoil_rot + bob_rot
 	if total_rot.length_squared() > 1e-8:
 		blade_dir = (Basis.from_euler(total_rot) * blade_dir).normalized()
 
