@@ -223,7 +223,8 @@ float crag_shows(vec3 p, float steep, float px) {
 // juts and run together where none does; cleft here and there by a joint through several beds, by finer ones that die out within one;
 // lichen on what is sound. Never courses and never blocks: those read as a wall. rgb = what the stone's colour is multiplied by,
 // a = lichen.
-vec4 crag_stone(vec3 p, vec3 nrm, float px) {
+// `wall` = 1 on the rock's own body (RockBody): it has real edges.
+vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
 	float near = 1.0 - smoothstep(0.08, 0.30, px);
 	float broad = 1.0 - smoothstep(0.35, 1.6, px);
 	vec3 q = floor(p * 16.0 + 0.002) / 16.0;
@@ -259,11 +260,11 @@ vec4 crag_stone(vec3 p, vec3 nrm, float px) {
 	}
 	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
 	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
-	tone *= 1.0 - 0.62 * max(seam * 0.8, joint * near);
+	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall));      // ... and painted joints ran across them as on a cloth
 	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
 	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
 	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
-	return vec4(tone * tint, lich * near * (1.0 - joint));
+	return vec4(tone * tint, lich * near * (1.0 - joint * (1.0 - wall)));
 }
 
 int frayed(vec2 xz, int mat, int state, float px) {
@@ -696,8 +697,9 @@ void fragment() {
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
 		}
 	}
-	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
-		vec4 st = crag_stone(world_pos, world_nrm, px);
+	float body = region_look && fract(face_kind) > 0.05 && fract(face_kind) < 0.07 ? 1.0 : 0.0;      // RockBody.BODY_KIND; its overhangs look down
+	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || (body > 0.5 && world_nrm.y < -0.04)) && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
+		vec4 st = crag_stone(world_pos, world_nrm, px, body);
 		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
 		alb *= mix(vec3(1.0), st.rgb, k);
 		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);

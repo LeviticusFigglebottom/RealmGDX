@@ -859,6 +859,11 @@ func is_walkable(pos: Vector3) -> bool:
 	return hr.y - hr.x <= 1.0
 
 
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
+
+
 func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 

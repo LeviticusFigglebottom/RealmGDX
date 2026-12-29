@@ -20,7 +20,7 @@ const BED_M := 0.9                     # an outcrop's height goes by such beds
 const STEP_M := 1.0                    # one try for what has fallen, and for an outcrop, in every such square
 const LAY_M := 2.0                     # the land's lie is read on this lattice (`lay`), laid over the world ...
 const FALL_R := 2                      # ... the fall is taken over so many nodes either way ...
-const LAY_OUT := 4                     # ... so many nodes beyond the square, so that both sides of a border draw one wall
+const LAY_OUT := 8                     # ... so many nodes beyond the square, so that both sides of a border draw one wall
 const FACE_M: Array[float] = [7.6, 9.8]       # a crag, a mountain's side: the land's fall within four metres either way ...
 const RISE_M: Array[float] = [6.0, 14.0]      # ... how far one thick bed lies over the next ...
 const WALL_M: Array[float] = [4.0, 10.0]      # ... how high its wall stands out of the hill at the most ...
@@ -50,7 +50,15 @@ static var on := true                  # false: the ground stays a bare skin (me
 const ROCK := 12                       # F.Mat.ROCK
 
 
+const BODY_KIND := 0.06                # added to its faces' kind: the ground's shader knows real rock by it, with edges of its own
+const COVER_M := 0.35                  # rock that stands higher over the ground than this bars the way
+
+
 class Buf:
+	var cover := PackedByteArray()         # by the square metre: 1 where rock stands over the ground (who walks without a body asks it)
+	var wide := 0                          # its cells a side
+	var origin := Vector2.ZERO
+	var fallen: Array = []                 # [place, breadth, hash, hash]: what has broken off a wall
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var faces := {}                       # Vector2i square of FACE_TILE_M -> PackedVector3Array, the walls' triangles
@@ -64,9 +72,16 @@ static func build(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep:
 	var buf := Buf.new()
 	var shapes: Array = []
 	var got := [0, 0, 0, 0]
+	buf.wide = int(ceilf(rect.size.x))
+	buf.cover.resize(buf.wide * buf.wide)
+	buf.origin = o
+	var t0 := Time.get_ticks_usec()
 	var falls := _walls(fld, rect, col, side, lay_of(fld, rect, col, side) if lay.is_empty() else lay, keep, clear, seed_v, buf, got)
 	var walled := buf.v.size()
 	_bank(fld, rect, col, side, falls, keep, clear, seed_v, buf, got)
+	var t1 := Time.get_ticks_usec()
+	for f: Array in buf.fallen:
+		_lay_stone(fld, rect, col, side, keep, clear, seed_v, f[0], f[1], f[2], f[3], 1.3, buf, shapes, got)
 	const TILE := 8                                       # nodes: the level country is passed over in squares of 4 m
 	for tj in range(0, side - 1, TILE):
 		for ti in range(0, side - 1, TILE):
@@ -81,7 +96,7 @@ static func build(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep:
 					_try(fld, rect, col, side, keep, clear, seed_v, Vector2(x, z), kx, kz, buf, shapes, got)
 	if buf.v.is_empty():
 		return {}
-	return {"arrays": _arrays(buf), "shapes": shapes, "faces": buf.faces.values(), "ledges": got[0], "stones": got[1], "outcrops": got[2], "walls": got[3], "walled": walled}
+	return {"arrays": _arrays(buf), "shapes": shapes, "faces": buf.faces.values(), "ledges": got[0], "stones": got[1], "outcrops": got[2], "walls": got[3], "walled": walled, "cover": buf.cover, "ms": [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0]}
 
 
 static func _h(a: int, b: int, s: int) -> float:
@@ -159,6 +174,8 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 	if slope < 0.55:
 		return
 	var u := _h(kx, kz, seed_v + 3)
+	if u < 0.80 if slope >= STEEP else u > 0.10:         # most tries come to nothing: before the noise is asked
+		return
 	# Rock breaks in places and lies sheer in others: some metres of steps, then some metres of plain face.
 	var broken := smoothstep(0.28, 0.62, VLB._vnoise(p.x * 0.16 + 3.0, p.y * 0.16 - 8.0, seed_v + 7711))
 	var down: Vector2 = f[0]
@@ -181,23 +198,7 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 		var at := foot + down * (0.25 + far * far * FOOT_M) + out * (_h(kx, kz + k * 37, seed_v + 6) - 0.5) * 3.0
 		var big := _h(kx + k * 17, kz - k * 11, seed_v + 7)
 		var size := lerpf(0.16, 0.42, big) if big < 0.86 else lerpf(0.5, 0.95, (big - 0.86) / 0.14)
-		var fq := fall_at(rect, col, side, at)
-		var y := ground(rect, col, side, at.x, at.y)
-		if is_nan(y) or float(fq[1]) > 0.7 or not _clear(fld, at, keep, clear, size):
-			continue
-		var lie := Basis(Vector3.UP, _h(kx - k * 5, kz, seed_v + 8) * TAU)
-		var tip := Vector3(_h(kx, kz + k, seed_v + 9) - 0.5, 0.0, _h(kx + k, kz, seed_v + 10) - 0.5) * 0.5
-		lie = Basis.from_euler(tip) * lie
-		var high := size * lerpf(0.5, 0.8, _h(kx + k, kz + 3, seed_v + 11))
-		var half := Vector3(size * lerpf(0.42, 0.62, _h(kx + k, kz + 5, seed_v + 12)), high * 0.5, size * 0.5)
-		# A third of it is in the ground: a stone that has lain there has sunk, and none stands on a corner over the grass (_seat).
-		var xf := Transform3D(lie, Vector3(at.x, y + high * 0.14, at.y))
-		var own := _cut(half, 0.72, kx * 7 + k, kz, seed_v)
-		xf.origin.y -= maxf(_highest_foot(rect, col, side, own, xf) + SUNK_M, 0.0)
-		if _stands_out(rect, col, side, own, xf) < SUNK_M:
-			continue
-		_stone(buf, shapes, xf, half, own, false)
-		got[1] += 1
+		_lay_stone(fld, rect, col, side, keep, clear, seed_v, at, size, kx + k, kz - k * 5, 0.7, buf, shapes, got)
 
 
 ## As `ground`; off the square the land is taken to go on as it lies at the rim.
@@ -279,20 +280,24 @@ static func _room(fld: F, p: Vector2, h: float, keep: Array, clear: Array) -> fl
 	return room
 
 
-## Which column of the joints' net a point lies in: 0..1 by the column.
-static func _column(p: Vector2, m: float, seed_v: int) -> float:
+## Which column of the joints' net a point lies in.
+static func _column(p: Vector2, m: float, seed_v: int) -> Vector2i:
 	var a := int(floorf(p.x / m))
 	var b := int(floorf(p.y / m))
 	var near := INF
-	var got := 0.0
+	var got := Vector2i(a, b)
 	for db in range(-1, 2):
 		for da in range(-1, 2):
-			var q := Vector2(float(a + da) + 0.1 + 0.8 * _h(a + da, b + db, seed_v + 81), float(b + db) + 0.1 + 0.8 * _h(a + da, b + db, seed_v + 85)) * m
-			var d := q.distance_squared_to(p)
+			var id := Vector2i(a + da, b + db)
+			var d := _middle(id, m, seed_v).distance_squared_to(p)
 			if d < near:
 				near = d
-				got = _h(a + da, b + db, seed_v + 87)
+				got = id
 	return got
+
+
+static func _middle(id: Vector2i, m: float, seed_v: int) -> Vector2:
+	return Vector2(float(id.x) + 0.1 + 0.8 * _h(id.x, id.y, seed_v + 81), float(id.y) + 0.1 + 0.8 * _h(id.x, id.y, seed_v + 85)) * m
 
 
 ## The walls of the whole square; gives the land's fall at every node of the lattice. All they go by is the lattice `lay` and the place in the world, the same from both sides of a border.
@@ -350,7 +355,7 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 				if h <= 0.0:
 					continue
 				# Along the hill it stands higher and lower, and in places the hill lies bare.
-				h *= smoothstep(0.16, 0.55, VLB._vnoise(p.x * 0.22 / m + 3.0, p.y * 0.22 / m - 8.0, seed_v + 7711 + c)) * smoothstep(0.0, 0.7 * m, room)
+				h *= smoothstep(0.16, 0.55, VLB._vnoise(p.x * 0.14 / m + 3.0, p.y * 0.14 / m - 8.0, seed_v + 7711 + c)) * smoothstep(0.0, 0.7 * m, room)
 				if h < 0.13:
 					continue
 				# ... and never over the brow of the hill: with no ground behind it, it stood there like a castle.
@@ -360,8 +365,8 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 		if some[c]:
 			# A steep spot alone in gentle ground is no cliff: a wall stands no higher than its neighbours bear out, so it also dies away at its ends.
 			var raw := walls[c].duplicate()
-			for j in range(LAY_OUT - 1, n - LAY_OUT + 1):
-				for i in range(LAY_OUT - 1, n - LAY_OUT + 1):
+			for j in range(FALL_R + 1, n - FALL_R - 1):
+				for i in range(FALL_R + 1, n - FALL_R - 1):
 					var at := j * n + i
 					if raw[at] > 0.0:
 						var ring := (raw[at - 1] + raw[at + 1] + raw[at - n] + raw[at + n]) * 0.17 + (raw[at - n - 1] + raw[at - n + 1] + raw[at + n - 1] + raw[at + n + 1]) * 0.08
@@ -374,13 +379,33 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 static func _beds(rect: Rect2, col: PackedFloat32Array, side: int, lay: PackedFloat32Array, wall: PackedFloat32Array, down: PackedVector2Array, c: int, gx: int, gz: int, seed_v: int, buf: Buf, got: Array) -> void:
 	var n := lay_side(rect)
 	var m := MASS_M[c]
-	var jut := PackedFloat32Array()                      # what a joint's column stands before or behind the next, in metres of height
+	# Between two joints the rock breaks along one plane: a column's part of the wall goes by the land's lie at the column's middle, not at every
+	# step, so its face is flat and it meets the next one in an edge. Along the land's every swell the wall bent like rubber.
+	var jut := PackedFloat32Array()                      # what that lays the wall's line higher or lower than the land's own, metres
 	jut.resize(n * n)
+	var stands := wall.duplicate()
+	var known := {}
 	for j in range(LAY_OUT - 1, n - LAY_OUT + 1):
 		for i in range(LAY_OUT - 1, n - LAY_OUT + 1):
 			var at := j * n + i
-			if wall[at] > 0.0:
-				jut[at] = wall[at] * (_column(Vector2(float(gx + i), float(gz + j)) * LAY_M, m, seed_v + c * 9) - 0.5) * 0.7
+			if wall[at] <= 0.0:
+				continue
+			var p := Vector2(float(gx + i), float(gz + j)) * LAY_M
+			var id := _column(p, m, seed_v + c * 9)
+			if not known.has(id):
+				var q := _middle(id, m, seed_v + c * 9)
+				var qi := clampi(int(roundf(q.x / LAY_M)) - gx, 2, n - 3)
+				var qj := clampi(int(roundf(q.y / LAY_M)) - gz, 2, n - 3)
+				var qa := qj * n + qi
+				var u := _h(id.x, id.y, seed_v + c * 9 + 87)
+				var gone := 0.40 if _h(id.x, id.y, seed_v + c * 9 + 88) < 0.16 else 0.0      # a block has fallen out
+				known[id] = [Vector2(float(gx + qi), float(gz + qj)) * LAY_M, lay[qa], Vector2(lay[qa + 2] - lay[qa - 2], lay[qa + 2 * n] - lay[qa - 2 * n]) / (4.0 * LAY_M), wall[qa], (u - 0.5) * 0.5 - gone]
+			var k: Array = known[id]
+			var w := minf(maxf(float(k[3]), wall[at] * 0.6), wall[at] * 1.25)
+			var flat := float(k[1]) + (p - (k[0] as Vector2)).dot(k[2] as Vector2) - lay[at]
+			stands[at] = w
+			jut[at] = clampf(flat, -0.45 * w, 0.45 * w) + float(k[4]) * w
+	wall = stands
 	# The way out of the hill is asked of the wall's own line, its jumps at the joints included: leant along the land's fall alone the face of
 	# such a jump stood plumb, and the ground's shader drew it as a wall of voxels.
 	var way := PackedVector2Array()
@@ -450,7 +475,8 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 			rim.append(pts[ia].lerp(pts[ib], t))
 			out.append(down[at + ks[ia]].lerp(down[at + ks[ib]], t).normalized())
 			high.append(lerpf(wall[at + ks[ia]], wall[at + ks[ib]], t) * bed_share(k, c, seed_v))
-			worn.append(_column(rim[rim.size() - 1], m, seed_v + c * 9 + 3))
+			var id := _column(rim[rim.size() - 1], m, seed_v + c * 9)
+			worn.append(_h(id.x, id.y, seed_v + c * 9 + 96))
 			on_line.append(1 if v1 < 0.0 else 2)             # 1: the line goes from here, 2: comes in here
 	var n := rim.size()
 	if n < 3:
@@ -486,6 +512,30 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 			got[3] += 1
 	if buf.v.size() == from:
 		return
+	for e in 16:                                # every half metre of its top
+		var fx := 0.125 + 0.25 * float(e & 3)
+		var fz := 0.125 + 0.25 * float(e >> 2)
+		var at_ := pts[0] + Vector2(fx, fz) * LAY_M
+		if y + at_.dot(DIP) > ground_on(rect, col, side, at_.x, at_.y) + COVER_M and Geometry2D.is_point_in_polygon(at_, rim):
+			_bar(buf, at_)
+	for q in n:
+		if on_line[q] == 1 and top[q].y > ground_[q] + COVER_M:
+			# ... and of the wall before it, which leans out to its foot.
+			var to := posmod(q + 1, n)
+			for e in 5:
+				var t := float(e) * 0.25
+				var at_ := rim[q].lerp(rim[to], t)
+				var stands := lerpf(top[q].y - ground_[q], top[to].y - ground_[to], t)
+				for s: float in [0.0, 0.3, 0.6, 0.9]:
+					if stands - s / LEAN > COVER_M:
+						_bar(buf, at_ + out[q] * s)
+			var u := _h(gx * 3 + k, gz * 5 - k, seed_v + 120)
+			if top[q].y > ground_[q] + 1.2 and u < 0.42:
+				for e in 1 + int(u * 7.0):                 # what has broken off lies before it, the great ones nearest
+					var big := _h(gx + e * 13, gz + k * 7, seed_v + 121)
+					var size := lerpf(0.35, 1.0, big) if big < 0.8 else lerpf(1.0, 1.9, (big - 0.8) * 5.0)
+					var away := 0.5 + size * 0.5 + 2.6 * pow(_h(gx - e * 7, gz + k, seed_v + 122), 1.5) + LEAN * high[q]
+					buf.fallen.append([rim[q] + out[q] * away + Vector2(-out[q].y, out[q].x) * (_h(gx, gz + e * 11, seed_v + 123) - 0.5) * 2.0, size, gx * 5 + e, gz * 3 + k])
 	var sq := Vector2i(int(floorf(pts[0].x / FACE_TILE_M)), int(floorf(pts[0].y / FACE_TILE_M)))
 	var had: PackedVector3Array = buf.faces.get(sq, PackedVector3Array())
 	buf.faces.erase(sq)                   # else every part would copy the square's whole list
@@ -500,10 +550,12 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 	var full := WALL_M[c]
 	var foot := minf(ground_on(rect, col, side, p.x, p.y), ground_on(rect, col, side, p.x + out.x, p.y + out.y)) - FOOT_IN
 	var soft := y + p.dot(DIP) - full * lerpf(0.26, 0.42, _h(k, 7, seed_v + 94))
-	var thick := full * lerpf(0.05, 0.10, _h(k, 9, seed_v + 95))
+	# From one joint to the next it has gone deep, or hardly, or not at all: an even dark line along a whole face looked drawn.
+	var bite := clampf(worn * 1.8 - 0.65, 0.0, 1.0) * smoothstep(0.30, 0.65, VLB._vnoise(p.x * 0.07 + float(k) * 5.1, p.y * 0.07 - 3.0, seed_v + 7715))
+	var thick := full * (0.02 + 0.09 * bite)
 	# The soft bed is weathered out where the wall goes on well below it, and closes toward the wall's ends.
-	var in_ := 0.0 if bed_share(k, c, seed_v) < 0.7 else full * 0.075 * smoothstep(0.0, full * 0.3, soft - thick * 1.6 - foot - FOOT_IN) * smoothstep(0.30, 0.65, VLB._vnoise(p.x * 0.07 + float(k) * 5.1, p.y * 0.07 - 3.0, seed_v + 7715)) * lerpf(0.5, 1.2, worn)
-	var ys: Array[float] = [brow, soft + 0.08 * thick, soft - 0.15 * thick, soft - thick, soft - thick * 1.6, foot]
+	var in_ := 0.0 if bed_share(k, c, seed_v) < 0.7 else full * 0.14 * bite * smoothstep(0.0, full * 0.3, soft - thick * 1.6 - foot - FOOT_IN)
+	var ys: Array[float] = [brow, soft + 0.08 * thick, soft - 0.5 * thick, soft - thick, soft - thick * 1.6, foot]
 	var outs: Array[float] = [0.0, 0.02 * full * float(in_ > 0.0), -in_, -in_, 0.0, 0.0]
 	var ring := PackedVector3Array([top])
 	var last := top.y
@@ -513,6 +565,35 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 		var e := p + out * (outs[q] + (brow - h) * LEAN)
 		ring.append(Vector3(e.x, h, e.y))
 	return ring
+
+
+## One stone that lies where it fell, `size` across, on ground no steeper than `steepest`.
+static func _lay_stone(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: Array, clear: Array, seed_v: int, at: Vector2, size: float, kx: int, kz: int, steepest: float, buf: Buf, shapes: Array, got: Array) -> void:
+	var y := ground(rect, col, side, at.x, at.y)
+	if is_nan(y) or float(fall_at(rect, col, side, at)[1]) > steepest or not _clear(fld, at, keep, clear, size):
+		return
+	var lie := Basis(Vector3.UP, _h(kx, kz, seed_v + 8) * TAU)
+	var tip := Vector3(_h(kx, kz + 1, seed_v + 9) - 0.5, 0.0, _h(kx + 1, kz, seed_v + 10) - 0.5) * 0.5
+	lie = Basis.from_euler(tip) * lie
+	var high := size * lerpf(0.5, 0.8, _h(kx, kz + 3, seed_v + 11))
+	var half := Vector3(size * lerpf(0.42, 0.62, _h(kx, kz + 5, seed_v + 12)), high * 0.5, size * 0.5)
+	# A third of it is in the ground: a stone that has lain there has sunk, and none stands on a corner over the grass (_seat).
+	var xf := Transform3D(lie, Vector3(at.x, y + high * 0.14, at.y))
+	var own := _cut(half, 0.72, kx * 7, kz, seed_v)
+	xf.origin.y -= maxf(_highest_foot(rect, col, side, own, xf) + SUNK_M, 0.0)
+	if _stands_out(rect, col, side, own, xf) < SUNK_M:
+		return
+	_stone(buf, shapes, xf, half, own, false)
+	if high > COVER_M * 2.0:
+		_bar(buf, at)
+	got[1] += 1
+
+
+static func _bar(buf: Buf, p: Vector2) -> void:
+	var i := int(floorf(p.x - buf.origin.x))
+	var j := int(floorf(p.y - buf.origin.y))
+	if i >= 0 and j >= 0 and i < buf.wide and j < buf.wide:
+		buf.cover[j * buf.wide + i] = 1
 
 
 ## The top of bed `k`, before dip and fault.
@@ -681,6 +762,11 @@ static func _bed_block(rect: Rect2, col: PackedFloat32Array, side: int, buf: Buf
 			shows = maxf(shows, pts[N * 2 + i].y - h)
 	if shows < 0.08:                      # the ground swells over it
 		return false
+	if shows > COVER_M:
+		for e in 5:
+			var s := float(e) * 0.5 - 1.0
+			for q: float in [0.15, 0.55, 0.95]:
+				_bar(buf, m + al * s * half + out * lerpf(r0, r1, s * 0.5 + 0.5) * q)
 	var from := buf.v.size()
 	for r in 2:
 		for i in N:
@@ -862,7 +948,7 @@ static func _arrays(buf: Buf) -> Array:
 	c.fill(M.top_color(MS))
 	var uv := PackedVector2Array()
 	uv.resize(n)
-	uv.fill(Vector2(float(MS), float(M._kind[ROCK])))
+	uv.fill(Vector2(float(MS), float(M._kind[ROCK]) + BODY_KIND))
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = buf.v

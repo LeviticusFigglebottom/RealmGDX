@@ -526,6 +526,8 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
 	if not terrain.inside(b.x, b.z):
 		return &"edge"
+	if (terrain.rock(a.x, a.z) or terrain.rock(b.x, b.z)) and not terrain.rock(p.x, p.z):      # (set down in it, she comes out)
+		return &"wall"
 	var g0 := terrain.ground_y(p.x, p.z)
 	var ga := terrain.ground_y(a.x, a.z)
 	var gb := terrain.ground_y(b.x, b.z)

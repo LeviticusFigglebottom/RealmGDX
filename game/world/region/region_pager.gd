@@ -100,6 +100,7 @@ class Block:
 	var ground_live := false
 	var cover_layer := -1            # its layer in _cover_map while it is shown
 	var relief: Array = []
+	var rock_cover := PackedByteArray()  # by the square metre: 1 where rock stands over the ground (RockBody); empty: none
 	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
 	var packs := {}                  # variant -> {cell: buffer} it handed the FloraField, given back when it goes
@@ -502,8 +503,21 @@ func is_walkable(x: float, z: float) -> bool:
 		return true
 	if f.surface_at(x, z) < f.water_at(x, z) + river_up(x, z) - 0.85:
 		return false
+	if rock_at(x, z):
+		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
+
+
+## Whether a wall or a bed of rock stands over the ground there. Bodies run into it; whoever is moved without one (a beast on its cells, a
+## pedlar set down, a raid's place) learns it here.
+func rock_at(x: float, z: float) -> bool:
+	var b := block_at(x, z)
+	if b == null or b.rock_cover.is_empty():
+		return false
+	var i := clampi(int(floorf(x - b.rect.position.x)), 0, int(RegionGrid.BLOCK_M) - 1)
+	var j := clampi(int(floorf(z - b.rect.position.y)), 0, int(RegionGrid.BLOCK_M) - 1)
+	return b.rock_cover[j * int(RegionGrid.BLOCK_M) + i] != 0
 
 
 func ground_live(x: float, z: float) -> bool:
@@ -3549,6 +3563,7 @@ func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Nod
 	var got := RockBody.build(b.page.field, b.rect, metres, NODES, gen.keep_rects, near, seed_val)
 	if got.is_empty():
 		return
+	b.out["rock_cover"] = got["cover"]
 	b.out["rock"] = got["shapes"]
 	b.out["rock_faces"] = got["faces"]
 	b.out["rock_told"] = [got["ledges"], got["stones"], got["outcrops"]]
@@ -3898,6 +3913,7 @@ func _mark_shown(b: Block, on: bool) -> void:
 
 func _step_show(b: Block) -> void:
 	b.root = b.out["root"]
+	b.rock_cover = b.out.get("rock_cover", PackedByteArray())
 	add_child(b.root)
 	var hash: Dictionary = b.out["hash"]
 	for vname: String in hash:
@@ -3976,6 +3992,7 @@ func _step_hide(b: Block) -> void:
 				keep.append(rec2)
 		overworld._relief_tiles.assign(keep)
 	b.relief = []
+	b.rock_cover = PackedByteArray()
 	if not b.casters.is_empty():
 		var gone2 := {}
 		for rec3: Dictionary in b.casters:
