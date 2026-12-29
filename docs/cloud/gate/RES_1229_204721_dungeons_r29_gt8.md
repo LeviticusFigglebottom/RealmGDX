@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (25 answered, 11 to come, 29 December 22:16 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (26 answered, 10 to come, 29 December 22:19 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5. Waiting: build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
+**Taken by GT8.** Running: byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6. Waiting: build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -30,6 +30,7 @@ test_db_boss_duels is green (1210 s). test_site_puzzles_by_hand, all but PH6: 25
 | byhand_PH6_seed11 | PASS | 0 | 767 | 0 | 0 |
 | byhand_PH6_seed12 | PASS | 0 | 906 | 0 | 0 |
 | byhand_PH6_seed2 | PASS | 0 | 734 | 0 | 0 |
+| byhand_PH6_seed3 | PASS | 0 | 836 | 0 | 0 |
 | byhand_PH6_tower_downward | PASS | 0 | 118 | 0 | 0 |
 | byhand_PH6_widows_light | PASS | 0 | 102 | 0 | 0 |
 | byhand_all_but_PH6 | **FAIL** | 1 | 633 | 0 | 0 |
@@ -129,6 +130,11 @@ SUMMARY: 13/13 PASS, 0 FAIL
 ```
 
 **byhand_PH6_seed2** (rc=0, 734 s)
+```
+SUMMARY: 13/13 PASS, 0 FAIL
+```
+
+**byhand_PH6_seed3** (rc=0, 836 s)
 ```
 SUMMARY: 13/13 PASS, 0 FAIL
 ```
