@@ -133,6 +133,18 @@ func _run() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+func _who_has_the_key(where: String) -> void:
+	var at := v.player_actor.global_position
+	var near: Array = []
+	for c: Dictionary in v.interact_candidates():
+		var d := Vector2(c["pos"].x - at.x, c["pos"].z - at.z).length()
+		if d < 4.0:
+			near.append("%s %.2f m of %.1f" % [c.get("id", ""), d, float(c.get("reach", 0.0))])
+	var foes: Array = v.player_ctrl.lock.candidates(self).filter(func(x: Dictionary) -> bool: return bool(x.get("aggro", false))).map(func(x: Dictionary) -> String: return "%s %s" % [x.get("id", x.get("name", "?")), x.get("state", "")])
+	print("INFO the key %s: fight '%s', picked %s, near %s, aggro %s, keys %s, cards %s, modal %s" % [where, ValleyKeyGate.fight_on(v), v.interact_target().get("id", "nothing"), near, foes,
+		KeysOwner.of(v.player_ctrl).names(), LJ.card_ids(v), v._is_any_modal_open()])
+
+
 func _needed() -> void:
 	var marta := res.agent("marta_quillfeather")
 	var what := tf.dead.needed_by("marta_quillfeather")
@@ -150,6 +162,7 @@ func _needed() -> void:
 		await _before(marta.pos)
 		await _blow()
 	ok("TD3", _lives("marta_quillfeather") and _kills().is_empty() and tf.dead._told.has(marta.key), "five cuts over her, and she lives; it was said why", what)
+	_who_has_the_key("over Marta")
 	ok("TD1", v.interact_prompt().contains(marta.speaker), "the key offers her a hand", v.interact_prompt())
 	await LJ.press(self, v, &"interact")
 	await _physics(10)
@@ -261,11 +274,8 @@ func _beside_the_box(body: Dictionary) -> void:
 	await _physics(8)
 	var opened := LJ.card_ids(v)
 	ok("TD5", words.contains("strongbox") and not opened.is_empty() and not bool(tf.dead.fallen()[String(get_meta(&"victim", ""))]["searched"]), "looking at the box, the key is the box's and says so", [words, opened])
-	for _i in 4:
-		if LJ.card_ids(v).is_empty():
-			break
-		await LJ.press(self, v, &"ui_cancel")
-		await _physics(5)
+	LJ.press_card(v, "leave")
+	await _physics(5)
 	_look(lie)
 	await _physics(3)
 	var bare := InteractPick.choose(loose, at, lie - at)
@@ -285,6 +295,7 @@ func _after() -> void:
 	var at: Vector3 = body["pos"]
 	await _beside_the_box(body)
 	var said := v.interact_prompt()
+	_who_has_the_key("over the body")
 	var had := v.session.surfaces.coin_of(0)
 	await LJ.press(self, v, &"interact")
 	await _physics(5)
