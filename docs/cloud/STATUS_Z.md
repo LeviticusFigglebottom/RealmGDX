@@ -38,6 +38,7 @@
 2. *A bystander in the swing's way* (`dungeon_fight.gd`, `pick_target`): the same rule twice. Weapons' version also knows the one who lies at his mercy (`lying`, `pick_fallen`); is people's then to go?
 3. *A blow at a townsman on the ground* (`valley_combat_encounters.gd`, `_apply_damage_to_target`): weapons finishes whoever is "floored"; people turns the blow away when he is floored or not `meant`. As they stand they say opposite things: may a townsman on the ground be killed by a second cut, and does `meant` come first?
 4. *His weapon and his body* (`_spawn_humanoid_fighter`): weapons gives `weapon_id` for a townsman (TradeWeapons), people `rig_desc`. I read these as both wanted, in one line; say so if not.
+**TO PERF, before your READY:** your `RigActor` has a member `posed` now, and `test_companion_pose.gd` declares its own: that suite does not load, on your branch either (by reading) and in the trial join (every_script_loads: the only one of 3,632). Rename one of the two.
 **`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat. Killed for memory, to run again: hamlet_play.
 **Nobody has seen:** anything of it on a card or on Windows.
 
