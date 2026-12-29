@@ -186,7 +186,8 @@ func _sheet() -> Array:
 
 
 ## Before somebody's eyes and with the most room round it: 5 to 8 m in front of one of those about, by how far off the nearest of all is.
-func _clear_spot() -> Vector3:
+## `spoilt`: where a bolt was a touch whichever way he looked (an eave, a wall); within 3 m of those he does not try again.
+func _clear_spot(spoilt: Array[Vector3] = []) -> Vector3:
 	var about: Array = (v._deeds_presenter().observers() as Array).filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).length() < 40.0)
 	var best := Vector3(2.0, 0.0, -9.0)
 	var room := -1.0
@@ -194,6 +195,8 @@ func _clear_spot() -> Vector3:
 		for m: float in [5.0, 6.5, 8.0]:
 			for turn: float in [0.0, 0.4, -0.4]:
 				var at := (o.pos as Vector3) + (o.facing as Vector3).rotated(Vector3.UP, turn) * m
+				if spoilt.any(func(b: Vector3) -> bool: return Vector2(b.x - at.x, b.z - at.z).length() < 3.0):
+					continue
 				var near := INF
 				for q: Dictionary in about:
 					near = minf(near, Vector2((q.pos as Vector3).x - at.x, (q.pos as Vector3).z - at.z).length())
@@ -210,9 +213,11 @@ func _clear_spot() -> Vector3:
 func _cast_in_square() -> bool:
 	const J := preload("res://tests/sk/sk_magic_journey.gd")
 	var sent := false
+	var spoilt: Array[Vector3] = []
 	for _try in 6:
 		await p.close_all()
-		await p.run_to(_clear_spot())
+		var spot := _clear_spot(spoilt)
+		await p.run_to(spot)
 		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)
 		var end := Time.get_ticks_msec() + 60000
 		while float(pool.cur) < 30.0 and Time.get_ticks_msec() < end:
@@ -228,6 +233,8 @@ func _cast_in_square() -> bool:
 		print("     a spell: %s, %s of it" % [str(ml.last_law.get("form", "?")), str(ml.last_law.get("what", "nothing"))])
 		if String(ml.last_law.get("what", "")) in ["warned", "charged", "lawful"] and String(ml.last_law.get("form", "")) != "touch":
 			break
+		if String(ml.last_law.get("form", "")) == "touch":
+			spoilt.append(spot)
 	return sent
 
 

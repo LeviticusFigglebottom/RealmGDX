@@ -24,12 +24,31 @@ func _ok(tag: String, cond: bool, msg: String, detail := "") -> void:
 
 func _run() -> void:
 	print("=== AUDIT 11 & STEP 4 REGRESSION SUITE ===")
+	_test_row2_curfew_inn_and_barred_theft()
 	_test_row5_and_smalls()
 	_test_row6_fair_not_before_feast()
 	_test_row7_old_debt_while_away()
 	_test_step4_parking_wayside_and_spikes()
 	print("AUDIT11_SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+func _test_row2_curfew_inn_and_barred_theft() -> void:
+	var inn_biz := {"bid": "s2:inn", "kind": "inn", "sid": "s2", "name": "The Sicinia Arms", "keeper": "Marta", "wealth": 1, "culture": "imperial", "family": "", "building_id": "b1", "pos": Vector3.ZERO, "index": 0}
+	var closed_out := TownModel.acts_for(inn_biz, {"open": false, "inside": false, "friend": 0, "rank": 0, "day": 1, "done": {}, "money": 100})
+	var closed_in := TownModel.acts_for(inn_biz, {"open": false, "inside": true, "friend": 0, "rank": 0, "day": 1, "done": {}, "money": 100})
+	var open_acts := TownModel.acts_for(inn_biz, {"open": true, "inside": false, "friend": 0, "rank": 0, "day": 1, "done": {}, "money": 100})
+	var has_lift_out := closed_out.any(func(e: Dictionary) -> bool: return String((e["act"] as Dictionary).get("id", "")) == "lift_purse")
+	var has_lift_in := closed_in.any(func(e: Dictionary) -> bool: return String((e["act"] as Dictionary).get("id", "")) == "lift_purse")
+	var has_lift_open := open_acts.any(func(e: Dictionary) -> bool: return String((e["act"] as Dictionary).get("id", "")) == "lift_purse")
+	_ok("A11-2", not has_lift_out and has_lift_in and has_lift_open,
+		"barred outer inn door omits lift_purse while inside/open inn retains it",
+		"out=%s in=%s open=%s" % [has_lift_out, has_lift_in, has_lift_open])
+	var ev := TownEvening.new()
+	ev._room_of = "b1"
+	ev.room = {"floor": 10.0, "ground": PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(8, 6), Vector2(0, 6)])}
+	_ok("A11-2", ev.holds(Vector3(4, 10, 3), "b1") and ev.holds(Vector3(4, 13.2, 3), "b1") and not ev.holds(Vector3(4, 10, -1), "b1") and not ev.holds(Vector3(4, 10, 3), "b2"),
+		"who stands before the barred door is not in the room, near as it is")
 
 
 func _test_row5_and_smalls() -> void:
@@ -68,8 +87,8 @@ func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
 
 
 ## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
-## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
-## season's end) would have put before their feast.
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (the market
+## day nearest the feast) would have put before it.
 func _test_row6_fair_not_before_feast() -> void:
 	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
 	var dpy := int(cal.get("days_per_year", 360))
@@ -97,7 +116,7 @@ func _test_row6_fair_not_before_feast() -> void:
 					continue
 				feasts += 1
 				var d := int(fair["day"]) - dpy
-				if d >= (int(fair["season"]) + 1) * dps:
+				if posmod(mo - dpy - at, every) * 2 > every:
 					cut += 1
 				if d < at or d > at + every - 1:
 					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
@@ -108,7 +127,7 @@ func _test_row6_fair_not_before_feast() -> void:
 			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
 	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
 		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
-	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
+	_ok("A11-6", cut > 0, "control: the market day nearest the feast would have stood before it for some", "%d of %d" % [cut, feasts])
 
 
 ## Who never met the collector owes nothing new, and what he owed before stands to the copper (QA audit 12, 1).

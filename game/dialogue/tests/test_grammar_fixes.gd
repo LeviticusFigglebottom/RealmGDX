@@ -41,6 +41,7 @@ func _init() -> void:
 	_check_first_person_helpful(u)
 	_check_grievances(u)
 	_check_gifts(u)
+	_check_grief(u)
 	quit(u.finish())
 
 
@@ -180,6 +181,35 @@ func _check_deed_fallback(u: Object) -> void:
 	c.fact = Ctx.fact(s, mags, row, player, svc.grammar)
 	var none_react: String = svc.reaction(mags, s.event(ev_id), c)
 	u.check(none_react == "gossip", "8. unmapped None deed targeting npc triggers neutral 'gossip', never 'thank' (got '%s')" % none_react)
+
+
+## "We buried him on the hill" is said of somebody who died, and never by himself (QA audit 12: a beaten man of his own beating).
+func _check_grief(u: Object) -> void:
+	var s = Seed.build()
+	var player: int = s.player_join(0, "Aaron Wayfarer", {"location": s.venue})
+	var svc = Svc.new(s)
+	var near := 0
+	var said := {"living": 0, "self": 0, "dead": 0, "asked": 0}
+	for npc: int in s.persons:
+		if s.is_player(npc):
+			continue
+		for kind_name: String in ["Assault", "Wound", "Defeat", "Kill"]:
+			for victim: int in [npc] + (s.persons.keys() as Array).filter(func(o: int) -> bool: return o != npc and (int(s.bonds(npc, o)) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER)) != 0).slice(0, 1):
+				s.submit_deed(W.deed(kind_name, player, [victim], s.venue, 0.7, [npc], 2, [0, 0], 0))
+				s.advance_ticks(1)
+				var id: int = (s.events_since(0, {"kind": "Deed"}, 99999) as Array).back()
+				var c: Dictionary = Ctx.build(s, npc, player, svc.memory(player))
+				var grief: bool = svc.reaction(npc, s.event(id), c) == "grief"
+				said["asked"] += 1
+				near += int(victim != npc)
+				if victim == npc:
+					said["self"] += int(grief)
+				elif kind_name == "Kill":
+					said["dead"] += int(grief)
+				else:
+					said["living"] += int(grief)
+	u.check(near >= 4 and said["self"] == 0 and said["living"] == 0, "10. nobody buries himself, nor who was only knocked down", [near, said])
+	u.check(said["dead"] > 0, "10. those close to a killed man still grieve", [said])
 
 
 func _check_first_person_helpful(u: Object) -> void:

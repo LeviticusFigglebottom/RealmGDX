@@ -271,6 +271,19 @@ func _clear() -> void:
 	_room_of = ""
 
 
+## Whether somebody at `pos` is in the room of the house `bid`. (That the room has been read says only that he is near.)
+func holds_him(lv: Node, bid: String) -> bool:
+	var me := lv.get(&"player_actor") as Node3D if lv != null else null
+	return me != null and holds(me.global_position, bid)
+
+
+func holds(pos: Vector3, bid: String) -> bool:
+	if room.is_empty() or _room_of != bid:
+		return false
+	var up := pos.y - float(room["floor"])
+	return up > -1.2 and up < 8.0 and Geometry2D.is_point_in_polygon(Vector2(pos.x, pos.z), room.get("ground", PackedVector2Array()) as PackedVector2Array)
+
+
 # ------------------------------------------------------------------ the key: a neighbour on the bench, the table, him who waits by the door
 
 func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
@@ -329,7 +342,8 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 # ------------------------------------------------------------------ the inn's own card
 
 func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Array:
-	if not _evening(lv) or not is_tap(lv, biz) or not (tl as TownLife).is_open_now(lv, biz) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
+	var inside_inn := String(biz.get("kind", "")) == "inn" and holds_him(lv, String(biz.get("building_id", "")))  # theme-lint: ok (catalog kind id)
+	if not _evening(lv) or not is_tap(lv, biz) or (not (tl as TownLife).is_open_now(lv, biz) and not inside_inn) or (tl as TownLife).banned(st) or (tl as TownLife).manner_of(lv, biz) == "refuse":
 		return []
 	var who := sitters(_town(lv, String(biz["sid"])), String(biz["building_id"]))
 	var text := TavernEvening.word("row_none") if who.is_empty() else (TavernEvening.word("row_one", {"who": who[0]["name"]}) if who.size() == 1 else TavernEvening.word("row", {"n": who.size()}))

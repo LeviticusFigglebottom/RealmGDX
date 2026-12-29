@@ -3,6 +3,12 @@ extends RefCounted
 ## What a horse needs to know about the ground (lane prod-mount): its height, the water over it and whether it is a
 ## road bed. The valley's version reads ValleyWorld (bridge decks included); tests subclass it with made-up ground.
 
+## Where the stone bridge's deck is the ground, and not the river's bed under it (the landscape's own numbers).
+const BRIDGE_X0 := ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+const BRIDGE_X1 := ValleyLandscapeBuilder.BRIDGE_CENTER.x + ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+const BRIDGE_Z0 := ValleyLandscapeBuilder.BRIDGE_CENTER.y - ValleyLandscapeBuilder.BRIDGE_HALF_W
+const BRIDGE_Z1 := ValleyLandscapeBuilder.BRIDGE_CENTER.y + ValleyLandscapeBuilder.BRIDGE_HALF_W
+
 var world: Object = null:
 	set(v):
 		world = v
@@ -128,7 +134,7 @@ func prepare_step(px := INF, pz := INF, clear_r := 18.0) -> void:
 		_step_clear_vf = null
 		if px >= -254.0 + clear_r and px < 254.0 - clear_r and pz >= -254.0 + clear_r and pz < 254.0 - clear_r:
 			var m_edge := minf(minf(px + 254.0, 254.0 - px), minf(pz + 254.0, 254.0 - pz))
-			var m_br := maxf(maxf(-80.5 - px, px - -51.5), maxf(-29.5 - pz, pz - -22.5))
+			var m_br := maxf(maxf(BRIDGE_X0 - px, px - BRIDGE_X1), maxf(BRIDGE_Z0 - pz, pz - BRIDGE_Z1))
 			var m_dk := maxf(maxf(_sdx0 - px, px - _sdx1), maxf(_sdz0 - pz, pz - _sdz1)) if _step_decks else INF
 			var m_rc := maxf(maxf(_srx0 - px, px - _srx1), maxf(_srz0 - pz, pz - _srz1)) if _step_has_reach else INF
 			var m_rv := _step_d_river[int(pz + 256.0) * 513 + int(px + 256.0)] - 3.5
@@ -160,13 +166,13 @@ func finish_step() -> void:
 func ground_y(x: float, z: float) -> float:
 	if _step_active:
 		if _step_bel_ground and x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
-			if (x < -80.5 or x > -51.5 or z < -29.5 or z > -22.5) and (not _step_decks or x < _sdx0 or x >= _sdx1 or z < _sdz0 or z >= _sdz1):
+			if (x < BRIDGE_X0 or x > BRIDGE_X1 or z < BRIDGE_Z0 or z > BRIDGE_Z1) and (not _step_decks or x < _sdx0 or x >= _sdx1 or z < _sdz0 or z >= _sdz1):
 				return _step_vf.surface_at(x, z)
 		return _valley.stand_y_at(x, z)
 	if _valley != null and is_instance_valid(_valley):
 		if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0 and (_valley.ice == null or _valley.ice._top.is_empty()) and (_valley.earth == null or _valley.earth.ledger.clear_at(x, z)):
 			var ls := _valley.landscape
-			if ls != null and ls.voxel_field != null and (x < -80.5 or x > -51.5 or z < -29.5 or z > -22.5) and (not ls._has_decks or x < ls._decks_x0 or x >= ls._decks_x1 or z < ls._decks_z0 or z >= ls._decks_z1):
+			if ls != null and ls.voxel_field != null and (x < BRIDGE_X0 or x > BRIDGE_X1 or z < BRIDGE_Z0 or z > BRIDGE_Z1) and (not ls._has_decks or x < ls._decks_x0 or x >= ls._decks_x1 or z < ls._decks_z0 or z >= ls._decks_z1):
 				return ls.voxel_field.surface_at(x, z)
 		return _valley.stand_y_at(x, z)          # (ice bears her too: cloud SK magic)
 	if world != null and world.has_method(&"stand_y_at"):
@@ -215,7 +221,7 @@ func water_y_xyz(x: float, y: float, z: float) -> float:
 func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 	if _step_active:
 		if _step_bel_foot and x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
-			var g := _step_vf.surface_at(x, z) if ((x < -80.5 or x > -51.5 or z < -29.5 or z > -22.5) and (not _step_decks or x < _sdx0 or x >= _sdx1 or z < _sdz0 or z >= _sdz1)) else _valley.landscape.ground_y_at(x, z)
+			var g := _step_vf.surface_at(x, z) if ((x < BRIDGE_X0 or x > BRIDGE_X1 or z < BRIDGE_Z0 or z > BRIDGE_Z1) and (not _step_decks or x < _sdx0 or x >= _sdx1 or z < _sdz0 or z >= _sdz1)) else _valley.landscape.ground_y_at(x, z)
 			if _step_bel_water and (not _step_has_reach or x < _srx0 or x >= _srx1 or z < _srz0 or z >= _srz1) and _step_d_river[int(z + 256.0) * 513 + int(x + 256.0)] > 3.5:
 				return g
 			var w := _valley.query_water_y(Vector3(x, g, z))
@@ -226,7 +232,7 @@ func foot_y(x: float, z: float, swim_draft_m: float) -> float:
 			if ls != null and ls.voxel_field != null:
 				var vf := ls.voxel_field
 				var g2: float
-				if (x < -80.5 or x > -51.5 or z < -29.5 or z > -22.5) and (not ls._has_decks or x < ls._decks_x0 or x >= ls._decks_x1 or z < ls._decks_z0 or z >= ls._decks_z1):
+				if (x < BRIDGE_X0 or x > BRIDGE_X1 or z < BRIDGE_Z0 or z > BRIDGE_Z1) and (not ls._has_decks or x < ls._decks_x0 or x >= ls._decks_x1 or z < ls._decks_z0 or z >= ls._decks_z1):
 					g2 = vf.surface_at(x, z)
 				else:
 					g2 = ls.ground_y_at(x, z)

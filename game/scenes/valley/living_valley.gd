@@ -2495,11 +2495,9 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if player_ctrl != null:
 		var keys := KeysOwner.of(player_ctrl)
 		if not keys.stands.is_valid():
-			keys.stands = func(n: StringName) -> bool: return hud_orchestrator == null or hud_orchestrator.page_stands(n)
-			keys.let_go = func(n: StringName) -> void:
-				hud_orchestrator.forget_page(n)
-				sync_modal_input_state()
-			keys.stands_still = func() -> bool: return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
+			keys.stands = _page_stands
+			keys.let_go = _let_page_go
+			keys.stands_still = _may_stand_still
 		var claims := {&"anvil": anvil_on, &"the road": on_the_road, &"exchange": exchange_open, &"pause": pause_open, &"overlay": valley_overlay_open,
 			&"station": station_open, &"encounter": encounter_open, &"wild site": wild_open, &"start choice": choice_open}
 		if hud_orchestrator != null:
@@ -5455,6 +5453,21 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 
 ## ws6b: the spell HUD for this slot (selected substance, cast keys from the input map), on the HUD orchestrator.
 var spell_hud: ValleySpellHud = null
+
+
+## KeysOwner's three questions, by method's name.
+func _page_stands(n: StringName) -> bool:
+	return hud_orchestrator == null or hud_orchestrator.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if hud_orchestrator != null:
+		hud_orchestrator.forget_page(n)
+	sync_modal_input_state()
+
+
+func _may_stand_still() -> bool:
+	return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
 
 
 func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
