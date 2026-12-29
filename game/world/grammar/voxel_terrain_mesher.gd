@@ -779,7 +779,7 @@ static func _bare_rock(m: int) -> bool:
 ## Whether the neighbour at `nb` (an offset in the padded tile) of cell (ci, cj) is bare rock: where it stands higher, the face between the
 ## two is its own, no bank of earth.
 static func _rock_by(field: F, ci: int, cj: int, nb: int) -> bool:
-	if field == null:
+	if not is_instance_valid(field):
 		return false
 	var i := ci + (nb if absi(nb) == 1 else 0)
 	var j := cj + (0 if absi(nb) == 1 else signi(nb))

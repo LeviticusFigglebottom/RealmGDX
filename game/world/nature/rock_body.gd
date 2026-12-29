@@ -35,7 +35,7 @@ const PATCH_M := 13.0                  # beds run on for so far, then a fault sh
 const OUT_M := 0.60                    # a block's upper edge stands so far before the face at the most, square to it
 const ROOT_M := 0.45                   # so deep in the hill is a block's back
 const DIP := Vector2(0.125, -0.07)     # the beds lean: rise a metre along x and z; over 0.12 in all, or the ground's shader keeps turf off their tops
-const LEAN := 0.10                     # a wall leans back: what stands plumb the ground's shader draws as a wall of voxels
+const LEAN := 0.13                     # a wall leans back: what stands plumb the ground's shader draws as a wall of voxels
 const BACK_M := 0.6                    # a bed's top goes on into the hill until it lies so deep
 const FOOT_IN := 3.0                   # so far into the ground a wall goes on
 const FACE_TILE_M := 16.0              # what is walked on comes in squares of this size
@@ -50,11 +50,14 @@ static var on := true                  # false: the ground stays a bare skin (me
 const ROCK := 12                       # F.Mat.ROCK
 
 
+const BEHIND_M := 1.6                  # so far behind a bed's front the hill stands over its top
+const DEEP_M := 1.5                    # deeper under the ground no block goes
 const BODY_KIND := 0.06                # added to its faces' kind: the ground's shader knows real rock by it, with edges of its own
 const COVER_M := 0.35                  # rock that stands higher over the ground than this bars the way
 
 
 class Buf:
+	var spots := PackedVector3Array()      # (x, z, radius) of every stone that lies loose
 	var cover := PackedByteArray()         # by the square metre: 1 where rock stands over the ground (who walks without a body asks it)
 	var wide := 0                          # its cells a side
 	var origin := Vector2.ZERO
@@ -96,7 +99,7 @@ static func build(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep:
 					_try(fld, rect, col, side, keep, clear, seed_v, Vector2(x, z), kx, kz, buf, shapes, got)
 	if buf.v.is_empty():
 		return {}
-	return {"arrays": _arrays(buf), "shapes": shapes, "faces": buf.faces.values(), "ledges": got[0], "stones": got[1], "outcrops": got[2], "walls": got[3], "walled": walled, "cover": buf.cover, "ms": [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0]}
+	return {"arrays": _arrays(buf), "shapes": shapes, "faces": buf.faces.values(), "ledges": got[0], "stones": got[1], "outcrops": got[2], "walls": got[3], "walled": walled, "cover": buf.cover, "spots": buf.spots, "ms": [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0]}
 
 
 static func _h(a: int, b: int, s: int) -> float:
@@ -183,7 +186,7 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 		# A few outcrops where the ground is nearly as steep: one small knot of stone in some thirty metres of slope.
 		if u > 0.10 or VLB._vnoise(p.x * 0.09 - 4.0, p.y * 0.09 + 6.0, seed_v + 7712) < 0.80 or not _clear(fld, p, keep, clear, 1.0):
 			return
-		got[2] += int(_ledge(rect, col, side, p, down, slope, kx, kz, seed_v, buf, shapes))
+		_count(got, 2, int(_ledge(rect, col, side, p, down, slope, kx, kz, seed_v, buf, shapes)))
 		return
 	if u < 1.0 - 0.20 * broken:
 		return
@@ -227,7 +230,10 @@ static func lay_of(fld: F, rect: Rect2, col: PackedFloat32Array, side: int) -> P
 	out.resize(n * n)
 	var o := rect.position - Vector2(LAY_OUT, LAY_OUT) * LAY_M
 	var page := fld as RegionPageField
-	var land: RegionDesign = page.landscape as RegionDesign if page != null else null
+	var land: RegionDesign = null
+	if page:
+		land = page.landscape as RegionDesign
+	var known := is_instance_valid(land)
 	var ask: Array[int] = []
 	var xs := PackedFloat64Array()
 	var zs := PackedFloat64Array()
@@ -235,7 +241,7 @@ static func lay_of(fld: F, rect: Rect2, col: PackedFloat32Array, side: int) -> P
 		for i in n:
 			var x := o.x + float(i) * LAY_M
 			var z := o.y + float(j) * LAY_M
-			if land == null:
+			if not known:
 				out[j * n + i] = ground_on(rect, col, side, x, z)
 			elif maxf(absf(x), absf(z)) <= RegionDesign.HALF_B:
 				out[j * n + i] = land.design_height(x, z)
@@ -252,6 +258,11 @@ static func lay_of(fld: F, rect: Rect2, col: PackedFloat32Array, side: int) -> P
 
 static func lay_side(rect: Rect2) -> int:
 	return int(roundf(rect.size.x / LAY_M)) + 1 + LAY_OUT * 2
+
+
+static func _count(got: Array, what: int, more: int) -> void:
+	var n: int = got[what]
+	got[what] = n + more
 
 
 ## The top of thick bed `k` of measure `c`, before the dip.
@@ -272,10 +283,10 @@ static func _room(fld: F, p: Vector2, h: float, keep: Array, clear: Array) -> fl
 		room = minf(room, Vector2(maxf(rc.position.x - p.x, p.x - rc.end.x), maxf(rc.position.y - p.y, p.y - rc.end.y)).clampf(0.0, 1.0e6).length())
 	for c: Vector3 in clear:
 		room = minf(room, Vector2(c.x, c.y).distance_to(p) - c.z)
-	if fld != null:
+	if fld:
 		room = minf(room, fld.road_edge_at(p.x, p.y) - ROAD_M)
 		var page := fld as RegionPageField
-		if page != null and page.water_at(p.x, p.y) > h - WATER_M:
+		if page and page.water_at(p.x, p.y) > h - WATER_M:
 			room = 0.0
 	return room
 
@@ -358,8 +369,13 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 				h *= smoothstep(0.16, 0.55, VLB._vnoise(p.x * 0.14 / m + 3.0, p.y * 0.14 / m - 8.0, seed_v + 7711 + c)) * smoothstep(0.0, 0.7 * m, room)
 				if h < 0.13:
 					continue
-				# ... and never over the brow of the hill: with no ground behind it, it stood there like a castle.
-				walls[c][at] = minf(WALL_M[c] * (h * 1.14 - 0.14), (hi - lay[at]) * 1.15)
+				# ... and never over the brow of the hill: with no ground behind it, it stood there like a castle. Behind it is straight uphill: asked
+				# all round, the higher ground along a ridge let a pillar stand on its tip.
+				var bi := clampf(float(i) - down[at].x * float(FALL_R), 0.0, float(n - 1) - 0.001)
+				var bj := clampf(float(j) - down[at].y * float(FALL_R), 0.0, float(n - 1) - 0.001)
+				var b0 := int(bj) * n + int(bi)
+				var back := lerpf(lerpf(lay[b0], lay[b0 + 1], bi - floorf(bi)), lerpf(lay[b0 + n], lay[b0 + n + 1], bi - floorf(bi)), bj - floorf(bj))
+				walls[c][at] = maxf(minf(WALL_M[c] * (h * 1.14 - 0.14), (back - lay[at]) * 1.15), 0.0)
 				some[c] = true
 	for c in 2:
 		if some[c]:
@@ -509,7 +525,7 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 				var mid := (a[e] + b[e] + a[e + 1] + b[e + 1]) * 0.25 - face.normalized() * 3.0
 				_tri(buf, a[e], b[e], b[e + 1], mid)
 				_tri(buf, a[e], b[e + 1], a[e + 1], mid)
-			got[3] += 1
+			_count(got, 3, 1)
 	if buf.v.size() == from:
 		return
 	for e in 16:                                # every half metre of its top
@@ -586,7 +602,8 @@ static func _lay_stone(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, 
 	_stone(buf, shapes, xf, half, own, false)
 	if high > COVER_M * 2.0:
 		_bar(buf, at)
-	got[1] += 1
+	buf.spots.append(Vector3(at.x, at.y, size * 0.62))
+	_count(got, 1, 1)
 
 
 static func _bar(buf: Buf, p: Vector2) -> void:
@@ -731,7 +748,11 @@ static func _course(rect: Rect2, col: PackedFloat32Array, side: int, sq: Rect2i,
 		var r1 := minf(full * _runs(a + al * cuts[part + 1], k, seed_v) + (hm - y) / slope, most)
 		if is_nan(r0) or maxf(r0, r1) < 0.10:
 			continue
-		got[0] += int(_bed_block(rect, col, side, buf, m, al, out, (s1 - s0) * 0.5, maxf(r0, -0.1), maxf(r1, -0.1), top, y0, kx, kz, seed_v))
+		# On a narrow back there is no hill to come out of: the beds lay along it like kerbstones.
+		var behind := ground(rect, col, side, m.x - out.x * BEHIND_M, m.y - out.y * BEHIND_M) - (m - out * BEHIND_M).dot(DIP)
+		if behind < y - 0.1:
+			continue
+		_count(got, 0, int(_bed_block(rect, col, side, buf, m, al, out, (s1 - s0) * 0.5, maxf(r0, -0.1), maxf(r1, -0.1), top, y0, kx, kz, seed_v)))
 
 
 ## One block: its back in the hill, its front broken in three faces, their upper edges worn. Down to the bed below and a hand into it.
@@ -742,6 +763,11 @@ static func _bed_block(rect: Rect2, col: PackedFloat32Array, side: int, buf: Buf
 	v[1] = lerpf(r0, r1, u[1] * 0.5 + 0.5) + (0.05 - 0.1 * _h(kx, kz, seed_v + 70)) * minf(reach * 2.0, 1.0)
 	v[2] = lerpf(r0, r1, u[2] * 0.5 + 0.5) + 0.05 * minf(reach * 2.0, 1.0)
 	const N := 6
+	for i in range(4, N):                 # at the foot of a sheer step its back need not go in under it
+		var rp := m + al * u[i] * half - out * ROOT_M
+		var hr := ground(rect, col, side, rp.x, rp.y)
+		if not is_nan(hr) and hr > rp.dot(DIP) + top + DEEP_M:
+			v[i] = -0.12
 	var pts := PackedVector3Array()
 	pts.resize(N * 3)
 	var high := top - y0
@@ -754,7 +780,9 @@ static func _bed_block(rect: Rect2, col: PackedFloat32Array, side: int, buf: Buf
 		var p0 := m + al * u[i] * (half + LEAN * high) + out * (v[i] + (LEAN * high if front else 0.0))
 		var p1 := m + al * u[i] * half * (1.0 - 0.02 * c) + out * v[i]
 		var p2 := m + al * u[i] * half * (1.0 - 0.05 * c) + out * (v[i] - (minf(lerpf(0.03, 0.14, c), reach * 0.5) if front else 0.0))
-		pts[i] = Vector3(p0.x, p0.dot(DIP) + y0 - 0.12, p0.y)
+		var low := p0.dot(DIP) + y0 - 0.12
+		var h0 := ground(rect, col, side, p0.x, p0.y)
+		pts[i] = Vector3(p0.x, low if is_nan(h0) else maxf(low, minf(h0 - DEEP_M, low + high * 0.5)), p0.y)
 		pts[N + i] = Vector3(p1.x, p1.dot(DIP) + top + tilt * u[i] - high * (lerpf(0.10, 0.38, c * c) if front else 0.02), p1.y)
 		pts[N * 2 + i] = Vector3(p2.x, p2.dot(DIP) + top + tilt * u[i] - (0.05 * c if front else -0.02), p2.y)
 		var h := ground(rect, col, side, p2.x, p2.y)
@@ -859,7 +887,7 @@ static func _clear(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> b
 	for c: Vector3 in clear:
 		if Vector2(c.x, c.y).distance_to(p) < c.z + r:
 			return false
-	if fld == null:
+	if not is_instance_valid(fld):
 		return true
 	if fld.road_edge_at(p.x, p.y) < ROAD_M + r:
 		return false
@@ -869,7 +897,7 @@ static func _clear(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> b
 	if m != ROCK and not m in F.BENDS or m == F.Mat.GRAVEL:
 		return false
 	var page := fld as RegionPageField
-	return page == null or page.water_at(p.x, p.y) < fld.surface_at(p.x, p.y) - WATER_M
+	return not is_instance_valid(page) or page.water_at(p.x, p.y) < fld.surface_at(p.x, p.y) - WATER_M
 
 
 ## The corners of a broken stone, foot, waist and top one after another: five to seven sides, a waist, a shoulder knocked off and a top

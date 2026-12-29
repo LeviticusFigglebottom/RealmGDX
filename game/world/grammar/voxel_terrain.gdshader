@@ -13,6 +13,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/deck_shade.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
+uniform float real_rock = 0.0;        // 1 where the crags have a body of rock (RegionPager, ground 4): painted joints step back behind its real ones
 global uniform vec3 sky_zenith;
 global uniform vec3 sun_dir;          // toward the sun
 global uniform vec3 sky_horizon;
@@ -260,7 +261,7 @@ vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
 	}
 	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
 	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
-	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall));      // ... and painted joints ran across them as on a cloth
+	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall) * (1.0 - 0.7 * real_rock));      // ... and painted joints ran across them as on a cloth
 	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
 	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
 	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
@@ -568,6 +569,9 @@ void vertex() {
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
+	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && abs(NORMAL.y) < 0.06) {
+		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels
+	}
 	mat_state = UV.x;
 	face_kind = UV.y;
 	corner = COLOR.rgb;

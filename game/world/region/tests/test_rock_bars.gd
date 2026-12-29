@@ -6,6 +6,7 @@ extends SceneTree
 ##   RW4 a horse will not go into it
 ##   RW6 no edge of the rock hangs open over the ground: from behind and above too it is whole
 ##   RW5 a beast that runs at it goes round or stands
+##   RW7 the loose stones' places are told (RegionPager.rock_spots)
 ## Planted in RW6: the rock a metre higher. In RW3 to RW5: the same with the blocks' cover taken away.
 ## godot --headless --path game --script res://world/region/tests/test_rock_bars.gd      (REALM_REGION=1 is set here)
 
@@ -184,6 +185,20 @@ func _run() -> void:
 				if open_ < 12:
 					print("  open at %s, %.2f m over the ground" % [mid, over])
 	_ok(edges.size() > 1000 and open_ == 0 and open_up > 50, "RW6 %d edges, %d open over the ground (%.2f m at the most); planted, a metre higher: %d" % [edges.size(), open_, worst, open_up])
+
+	# RW7 the loose stones are told of, each once and each where a stone lies.
+	var area := Rect2(c - Vector2(50, 50), Vector2(100, 100))
+	var spots_ := w.region.rock_spots(area)
+	var lies := 0
+	var lies_off := 0
+	for s: Vector3 in spots_:
+		for q in 2:
+			var x := s.x + 6.0 * float(q)
+			var hit := _ray(Vector3(x, w.ground_y_at(x, s.y) + 3.0, s.y), Vector3(x, w.ground_y_at(x, s.y) + 0.02, s.y))
+			if not hit.is_empty():
+				lies += int(q == 0)
+				lies_off += int(q == 1)
+	_ok(spots_.size() > 40 and lies >= spots_.size() * 4 / 5 and lies_off < spots_.size() / 2 and w.region.rock_spots(Rect2(1.0e6, 0, 10, 10)).is_empty(), "RW7 %d loose stones told of, at %d of them something stands over the ground; planted, six metres aside: %d" % [spots_.size(), lies, lies_off])
 
 	var t := HorseTerrain.new(w)
 	var horse := HorseBody.new()

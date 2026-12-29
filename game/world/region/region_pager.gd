@@ -100,6 +100,7 @@ class Block:
 	var ground_live := false
 	var cover_layer := -1            # its layer in _cover_map while it is shown
 	var relief: Array = []
+	var rock_spots := PackedVector3Array()      # (x, z, radius) of its loose stones
 	var rock_cover := PackedByteArray()  # by the square metre: 1 where rock stands over the ground (RockBody); empty: none
 	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
@@ -384,6 +385,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
+		_page_mat.set_shader_parameter(&"real_rock", 1.0 if design.broken_sides and RockBody.on else 0.0)
 		var ring := overworld.get_node_or_null(^"MountainHorizonVista2km") as MeshInstance3D
 		if ring != null and overworld.ring_look != null:
 			ring.mesh.surface_set_material(0, _page_mat)       # its cover is told to the ground shader, as the far pages'
@@ -507,6 +509,23 @@ func is_walkable(x: float, z: float) -> bool:
 		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
+
+
+## A block's rock is there: whoever laid something on its ground before looks again. Main thread.
+signal rock_shown(rect: Rect2)
+
+
+## The loose stones of the shown blocks that touch `rect`, each (x, z, radius). Main thread.
+func rock_spots(rect: Rect2) -> Array:
+	var out: Array = []
+	for pg: Page in pages.values():
+		for b in pg.blocks:
+			if b.rock_spots.is_empty() or not b.rect.grow(1.5).intersects(rect):
+				continue
+			for s in b.rock_spots:
+				if rect.grow(s.z).has_point(Vector2(s.x, s.y)):
+					out.append(s)
+	return out
 
 
 ## Whether a wall or a bed of rock stands over the ground there. Bodies run into it; whoever is moved without one (a beast on its cells, a
@@ -3564,6 +3583,7 @@ func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Nod
 	if got.is_empty():
 		return
 	b.out["rock_cover"] = got["cover"]
+	b.out["rock_spots"] = got["spots"]
 	b.out["rock"] = got["shapes"]
 	b.out["rock_faces"] = got["faces"]
 	b.out["rock_told"] = [got["ledges"], got["stones"], got["outcrops"]]
@@ -3914,6 +3934,9 @@ func _mark_shown(b: Block, on: bool) -> void:
 func _step_show(b: Block) -> void:
 	b.root = b.out["root"]
 	b.rock_cover = b.out.get("rock_cover", PackedByteArray())
+	b.rock_spots = b.out.get("rock_spots", PackedVector3Array())
+	if not b.rock_cover.is_empty():
+		rock_shown.emit(b.rect)
 	add_child(b.root)
 	var hash: Dictionary = b.out["hash"]
 	for vname: String in hash:
@@ -3993,6 +4016,7 @@ func _step_hide(b: Block) -> void:
 		overworld._relief_tiles.assign(keep)
 	b.relief = []
 	b.rock_cover = PackedByteArray()
+	b.rock_spots = PackedVector3Array()
 	if not b.casters.is_empty():
 		var gone2 := {}
 		for rec3: Dictionary in b.casters:
