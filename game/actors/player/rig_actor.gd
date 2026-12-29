@@ -1527,6 +1527,8 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
 	# with the reference step).
 	var player := slot >= 0 or step_over
+	if not player and steps_known and _barred(before, flat.normalized() * maxf(flat.length() * dt, 3.0 * S), reach):
+		return
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
 		if test_move(xf, up):
@@ -1573,6 +1575,45 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 				wall_steps += 1
 				vitals.spend(WALL_STAMINA)
 		return
+
+
+## Whether the `step` ends in something at every height up to `reach` voxels: what of his body is in the same place at all of them (the
+## capsule less the heights between) would stand in it. Two questions for up to eight moves tried in vain, each tick, by everybody who
+## presses against a wall, a table or another man: a third of what a brawl in the Flagon cost. Held in by more than the margins a tried
+## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
+## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
+const PUSHED := 0.01
+static var barred_in := 0.03
+static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
+var _bar_ask: PhysicsShapeQueryParameters3D = null
+
+
+func _barred(before: Vector3, step: Vector3, reach: int) -> bool:
+	var tall := _capsule.height - (reach - 1) * S - 2.0 * barred_in
+	var wide := _capsule.radius - barred_in
+	if wide <= 0.0 or tall <= 2.0 * wide:
+		return false
+	if _bar_ask == null:
+		_bar_ask = PhysicsShapeQueryParameters3D.new()
+		_bar_ask.shape = CapsuleShape3D.new()
+	_bar_ask.collision_mask = collision_mask
+	var but: Array[RID] = [get_rid()]
+	for b: PhysicsBody3D in get_collision_exceptions():
+		but.append(b.get_rid())
+	_bar_ask.exclude = but
+	var mid := before + Vector3.UP * (reach + 1) * 0.5 * S
+	return _stands_in(mid + step, wide, tall) and not _stands_in(before, _capsule.radius - PUSHED, _capsule.height - 2.0 * PUSHED)
+
+
+## Whether a capsule of this size would stand in something with his feet at `at`.
+func _stands_in(at: Vector3, wide: float, tall: float) -> bool:
+	var cap := _bar_ask.shape as CapsuleShape3D
+	cap.radius = minf(wide, cap.radius)              # (a capsule keeps its height over twice its radius: narrow first)
+	cap.height = tall
+	cap.radius = wide
+	var xf := Transform3D(global_transform.basis, at) * _shape.transform
+	_bar_ask.transform = xf
+	return not get_world_3d().direct_space_state.intersect_shape(_bar_ask, 1).is_empty()
 
 
 ## The horizontal move onto a step from a raised transform, or Vector3.INF if none is clear. Tries the

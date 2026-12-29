@@ -4,13 +4,14 @@ extends SceneTree
 ## Told: who was struck and where (the table to hold two versions of the code against each other), and the time of a step.
 ##   godot --headless --fixed-fps 60 --path game --script res://tools/perf/inn_fight.gd -- [blows=8] [after=8] [table=<file>]
 
-var opt := {"blows": 8.0, "after": 8.0, "probe": 0.0}
+var opt := {"blows": 8.0, "after": 8.0, "probe": 0.0, "old": 0.0}
 var table := ""
 var rows: Array[String] = []
 var bubble: Object
 var me: RigActor
 var _t0 := 0
 var _landed := 0
+var _places: Array[int] = []           # where everybody stood, every twentieth step
 
 
 func _initialize() -> void:
@@ -21,6 +22,11 @@ func _initialize() -> void:
 		elif k == "table":
 			table = a.substr(6)
 	AudioServer.set_bus_mute(0, true)
+	if opt["old"] > 0.0:
+		for sw: String in ["steps_known", "swing_known"]:
+			if (load("res://actors/player/rig_actor.gd") as Script).get(sw) != null:
+				(load("res://actors/player/rig_actor.gd") as Script).set(sw, false)
+		load("res://scenes/inn/inn_bubble.gd").set("heads_known", false)
 	_run.call_deferred()
 
 
@@ -42,6 +48,9 @@ func _steps(what: String, n: int) -> void:
 		ms.append((Time.get_ticks_usec() - t) / 1000.0)
 		for r: Array in bubble.get(&"slow_ticks"):
 			by[r[1]] = by.get(r[1], 0) + 1
+		if i % 20 == 19:
+			var npcs: Dictionary = bubble.get(&"npcs")
+			_places.append(hash(npcs.values().map(func(n: Node3D) -> Transform3D: return n.global_transform) + [me.global_transform]))
 		(bubble.get(&"slow_ticks") as Array).clear()
 	var so := ms.duplicate()
 	so.sort()
@@ -190,6 +199,8 @@ func _run() -> void:
 		var f := FileAccess.open(table, FileAccess.WRITE)
 		f.store_string("\n".join(rows) + "\n")
 		f.close()
+	print("FIGHT WEDGED ", (bubble.get(&"npcs") as Dictionary).values().map(func(n: Object) -> int: return n.get(&"wedge_resets")))
+	print("FIGHT PLACES ", _places.size(), " ", hash(_places), " ", _places)
 	print("FIGHT TABLE ", rows.size(), " rows ", hash(rows))
 	for r: String in rows:
 		print("   ", r)

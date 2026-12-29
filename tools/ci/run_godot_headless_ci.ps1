@@ -1766,6 +1766,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_quest_sync_place"; Script = "res://tests/world/test_quest_sync_place.gd" },
         @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
         @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
+        @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },
         @{ Name = "test_steampunk_theme_pack"; Script = "res://themes/steampunk/tests/test_steampunk_theme_pack.gd" },
         @{ Name = "test_alpine_hospice_integrated"; Script = "res://travel/alpine/tests/test_alpine_hospice_integrated.gd" },
         @{ Name = "test_market_auctions_integrated"; Script = "res://travel/auctions/tests/test_market_auctions_integrated.gd" },
