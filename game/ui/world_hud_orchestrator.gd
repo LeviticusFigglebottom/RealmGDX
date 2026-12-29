@@ -2556,7 +2556,7 @@ func _on_photo_mode_toggled(sl: int, active_now: bool) -> void:
 			var pctrl := _find_parent_player_controller()
 			if pctrl != null and is_instance_valid(pctrl) and not is_any_modal_open():
 				# Never leave gameplay input stuck false when no modal remains open (A9: opening Photo Mode from Pause Menu).
-				pctrl.set("input_enabled", true)
+				pctrl.set("input_enabled", _photo_prev_ctrl_enabled)
 			_photo_ctrl_touched = false
 		var vp_pm_exit := get_viewport() if is_inside_tree() else null
 		if vp_pm_exit != null:

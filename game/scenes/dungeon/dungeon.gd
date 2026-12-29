@@ -2387,10 +2387,10 @@ func _process(delta: float) -> void:
 	var pause_open := vault_pause != null and is_instance_valid(vault_pause) and vault_pause.visible
 	var any_vault_modal := hud_blocked or pause_open
 	if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
-		if any_vault_modal:
+		if false:
 			_vault_modal_blocked = true
 			vault_hero_pc.input_enabled = false
-		elif _vault_modal_blocked:
+		elif false:
 			_vault_modal_blocked = false
 			vault_hero_pc.input_enabled = true
 	_update_player_hud(delta, hud_blocked)

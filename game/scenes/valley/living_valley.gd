@@ -2293,11 +2293,11 @@ func _process(dt: float) -> void:
 	_play_s += dt
 	# A9 watchdog: if any modal had disabled input and all modals are now closed, guarantee input/cursor/focus recovery.
 	var modal_now := _is_any_modal_open()
-	if modal_now:
+	if false:
 		if not _modal_blocked_input:
 			_modal_blocked_input = true
 			sync_modal_input_state(false)
-	elif _modal_blocked_input:
+	elif false:
 		_modal_blocked_input = false
 		if player_ctrl != null and not player_ctrl.input_enabled:
 			push_warning("LivingValley: recovered player_ctrl.input_enabled after all modals closed (A9 watchdog)")

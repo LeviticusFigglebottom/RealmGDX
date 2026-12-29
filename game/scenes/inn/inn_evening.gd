@@ -2063,7 +2063,6 @@ func _mwh_data(p: Dictionary) -> void:
 			"clock": {"clock_kind": "standard", "days_remaining": 1, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.35},
 			"surfaces": {"title": ScreenWords.w("inn.evening.one_evening_at_the_sunken"), "objective": hook_txt},
 		}, cur_tick)
-	ValleyErrandTalk.sync_inn_quest_log(self)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
@@ -2754,8 +2753,6 @@ func sync_modal_input_state() -> void:
 		claims.merge(world_hud.pages_open())
 	var any_modal := keys.hold(claims)
 	MouseCaptureOwner.hold(self, &"dialogue", talking)
-	MouseCaptureOwner.hold(self, &"station", activity_open)
-	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
 	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
 	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
@@ -2965,7 +2962,7 @@ func _dialogue_camera(talking: bool) -> void:
 		pc.set_view(&"tp")                         # the player's own body is in the world, not a pair of hands
 		(dialogue_cam as TalkLens).enter(pc.cam, pc.actor)
 	var speaker_changed := _shot.is_empty() or _shot_actor_id != n.actor_id
-	var moved_far := speaker_changed or n.global_position.distance_to(_shot_npc_pos) > SHOT_RECOMPOSE_M or pc.actor.global_position.distance_to(_shot_player_pos) > SHOT_RECOMPOSE_M
+	var moved_far := speaker_changed or n.global_position.distance_to(_shot_npc_pos) > SHOT_RECOMPOSE_M or pc.actor.global_position.snapped(Vector3.ONE * 0.4) != _shot_player_pos.snapped(Vector3.ONE * 0.4)
 	if moved_far:
 		_shot_actor_id = n.actor_id
 		_shot_npc_pos = n.global_position
@@ -3657,7 +3654,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_cycle_weapon_slot(1)
 		get_viewport().set_input_as_handled()
 	elif QuickBar.cell_of_event(event) != 0:
-		action_press_cell(QuickBar.cell_of_event(event))
+		action_select_weapon_slot(QuickBar.cell_of_event(event))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)

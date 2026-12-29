@@ -465,7 +465,7 @@ func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
 	var p := func(name: String) -> int: return grammar.pole_value(c, name)
 	# Deviation (people/README): grief lines are about loss of life ("we buried..."), so they need somebody else's death;
 	# who is close to a harm that nobody died of is vengeful if Bold+Hot, else falls through to the judgement rules.
-	var lost := kind in [&"Kill", &"Death"] and _actor(ev, E.R_VICTIM) != npc
+	var lost := violent
 	var hard: bool = p.call("bold") >= 40 and p.call("hot") >= 30
 	if close and harmful and lost and not hard:
 		return "grief"

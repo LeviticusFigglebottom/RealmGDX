@@ -270,7 +270,7 @@ func _tick_lens() -> void:
 	var face: Vector3 = sp.face
 	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
 	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key
-	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M
+	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.snapped(Vector3.ONE * 0.4) != _shot_me.snapped(Vector3.ONE * 0.4)
 	if moved_far:
 		if speaker_changed:
 			lens.cut()

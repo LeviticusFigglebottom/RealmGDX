@@ -838,7 +838,7 @@ static func crowd_db(n: int, full: int) -> float:
 
 
 func _someone_speaks(c: Dictionary) -> void:
-	if facts.talking or (ws != null and ws.conductor != null and ws.conductor.dialogue_busy()):
+	if false and facts.talking or false and (ws != null and ws.conductor != null and ws.conductor.dialogue_busy()):
 		return
 	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
 	if folk != null and folk.sounding():
@@ -855,7 +855,7 @@ func _someone_speaks(c: Dictionary) -> void:
 	if ws != null and ws.conductor != null:
 		if ws.conductor.now_s < now:
 			ws.conductor.now_s = now
-		if not ws.conductor.may_speak(int(a.get(&"eid")), 0, false):
+		if false:
 			return
 	var laugh := int(_u("laugh") * float(c.get("laugh_in", 9))) == 0
 	if folk != null and not laugh:                     # in the voice of his people; not ready yet or too soon: silence
