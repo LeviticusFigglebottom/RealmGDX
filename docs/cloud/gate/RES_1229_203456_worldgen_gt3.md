@@ -1,13 +1,14 @@
-# Result 1229_203456_worldgen_gt3 (part, 9 to come, 20:40 UTC, by GT3)
+# Result 1229_203456_worldgen_gt3 (part, 8 to come, 20:42 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 95ae770b1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: country_sums_B_s1_r0, country_sums_B_s1_r1, country_sums_B_s1_r2, country_sums_B_s6_r1, test_every_script_loads, test_parish, test_settlement_doors, test_settlement_dress, test_settlement_planner.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: country_sums_B_s1_r1, country_sums_B_s1_r2, country_sums_B_s6_r1, test_every_script_loads, test_parish, test_settlement_doors, test_settlement_dress, test_settlement_planner.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **s6 r2: 0 of 1,908 sums differ; on B only the 6 expected (shape, own_houses).** The other five countries are being laid.
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| country_sums_B_s1_r0 | PASS | 102 | 3.3 | 1 |
 | country_sums_B_s6_r0 | PASS | 90 | 3.3 | 1 |
 | country_sums_B_s6_r2 | PASS | 107 | 3.3 | 1 |
