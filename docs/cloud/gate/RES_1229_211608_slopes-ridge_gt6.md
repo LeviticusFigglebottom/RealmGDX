@@ -1,6 +1,6 @@
-# Result 1229_211608_slopes-ridge_gt6 (part, 1 to come, by GT6)
+# Result 1229_211608_slopes-ridge_gt6 (complete, by GT6)
 - branch: claude/prod-slopes-r29 @ 702f2af0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **4 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_every_script_loads, test_nature, test_horse_ride, test_herds_unseen, 21:18 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_
 | test_rock_bars | 702f2af0 | **FAIL** rc=1 | 213 | 4.3 | 0 |
 | test_rock_in_country | 702f2af0 | **FAIL** rc=1 | 195 | 4.5 | 0 |
 | test_every_script_loads | 702f2af0 | pass | 135 | 3.0 | 0 |
+| test_nature | 702f2af0 | pass | 151 | 5.9 | 0 |
 | test_horse_ride | 702f2af0 | pass | 44 | 3.0 | 0 |
 | test_herds_unseen | 702f2af0 | pass | 58 | 3.0 | 0 |
 
