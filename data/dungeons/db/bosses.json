@@ -264,15 +264,16 @@
      "club": {"read": "dodge", "guard_break": true, "windup_k": 1.55, "damage_k": 1.6, "cone_deg": 50.0, "commit_s": 0.5, "reach_add_m": 1.4, "big": true}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
-     {"at": 0.6, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 1.05, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
-     {"at": 0.3, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.1, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
+     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.75, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
+     {"at": 0.6, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
+     {"at": 0.3, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.0, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
     ],
     "endings": [
      {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
     ],
     "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "miss_s": 1.0},
     "stuck_s": 2.2,
+    "patience_s": 1.2,
     "roof": {"warn_s": 1.2, "tear_s": 6.0, "lord": 0.3, "others": 0.8, "hero": 25.0},
     "most_down": 3,
     "end": "stone",

@@ -501,7 +501,7 @@ func step() -> void:
 		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
-	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty() and (event == null or event.arriving == ""):
+	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty() and (event == null or not event.at_stone()):
 		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)

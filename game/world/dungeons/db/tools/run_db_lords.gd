@@ -5,6 +5,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/dungeons/db/tools/run_db_lords.gd -- --out=<file> [--only=<id>,...] [--tiers=1,2,3] [--halls=3] [--swings=1: halls for the stranger] [--styles=plain_reader,stranger] [--part=0/3]
 
 const Duels := preload("res://world/dungeons/db/tests/test_db_boss_duels.gd")
+const Halls := preload("res://world/dungeons/db/tests/test_db_lord_event.gd")      # --hall=1: the troll in the hall made for him (--styles=hall_reader,plain_reader,stranger)
 
 
 func _initialize() -> void:
@@ -39,7 +40,7 @@ func _run() -> void:
 		for ts: String in _arg("tiers", "1,2,3").split(","):
 			for hall in int(_arg("halls", "3")):
 				Duels.shift = hall
-				var p := Duels.plan_for(def, int(ts), knobs)
+				var p := Duels.plan_for(def, int(ts), knobs) if _arg("hall") != "1" else Halls.troll_place("troll", 4131 + 7919 * hall, int(ts))
 				if p.is_empty():
 					f.store_line(JSON.stringify({id = def.id, tier = int(ts), hall = hall, ended = "no_plan"}))
 					continue
@@ -49,7 +50,7 @@ func _run() -> void:
 						continue
 					var r := Duels.duel(world, p, style, cfg, 7 + hall * 101, prep)
 					var row := {id = def.id, body = DbBossBook.boss_pack(p).species, kind = p.kind, tier = int(ts), hall = hall, style = style}
-					for k: String in ["won", "ended", "seconds", "hp", "hero", "used", "phase", "hits", "taken", "turned", "seen"]:
+					for k: String in ["won", "ended", "seconds", "hp", "hero", "used", "phase", "hits", "taken", "turned", "hall", "seen"]:
 						row[k] = r.get(k)
 					f.store_line(JSON.stringify(row))
 					f.flush()

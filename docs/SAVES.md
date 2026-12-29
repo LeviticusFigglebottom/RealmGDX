@@ -546,6 +546,9 @@ folders) to a chunk.
 | `game/tools/audio/heard_session.gd` | `none:tooling` | - | lane AU: the scenes' marks and recordings under the out folder; temp saves and prefs, never the player's |
 | `game/world/region/tools/plant_list.gd` | `none:tooling` | - | the list of Belorgard's plants at a commit, to the out= path given, to compare two commits; never player state |
 | `game/world/dungeons/db/tools/run_db_bots.gd` | `none:tooling` | - | proof bots, measured run: one JSON line a run to the --out file; never player state |
+| `game/world/dungeons/db/tools/run_db_first.gd` | `none:tooling` | - | the first places near a home: one JSON line a row to the --out file; never player state |
+| `game/world/dungeons/db/tools/run_db_form.gd` | `none:tooling` | - | foes, ways, clues and rooms of the generated places in numbers: one JSON line a row to the --out file; never player state |
+| `game/world/dungeons/db/tools/run_db_lords.gd` | `none:tooling` | - | how each lord fares against a reader and one who only swings: one JSON line a row to the --out file; never player state |
 | `game/world/dungeons/db/tools/run_db_fifteen.gd` | `none:tooling` | - | proof bots on real places, run by a developer: one JSON line a run to the --out file; never player state |
 | `game/world/dungeons/db/tools/bake_mouths.gd` | `none:tooling` | - | writes what each entrance piece takes of the land (theme data, `mouth_pieces.json`), run by a developer; never player state |
 | `game/world/dungeons/tools/write_blueprint_sums.gd` | `none:tooling` | - | writes the shipped room blueprints' proofs (theme data), run by a developer; never player state |

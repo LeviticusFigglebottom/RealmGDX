@@ -11,6 +11,7 @@ extends SceneTree
 ##   LE7 the charge: he runs into the pillar behind the hero who stepped aside; whoever stays is run down once
 ##   LE8 never more than three quarters of the roof; the last pillar stands
 ##   LE9 a load in the middle: phase, pillars and his health as they were; whoever leaves finds the hall whole
+##   LE11 he loses patience with whoever keeps a pillar between them
 ##   LE10 slain, he is a pillar for good: after a load, and with nobody of the level left; slain by the roof he is not
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_event.gd [-- draw=1]
 
@@ -268,6 +269,23 @@ func _hall() -> void:
 			_ok(hero.vitals.hp < hero.vitals.max_hp, "LE7 who stays is run down", "%.0f health" % (hero.vitals.max_hp - hero.vitals.hp))
 		else:
 			_ok(s0 == "whole" and String(ev.pieces.state.p3) == "cracked" and hero.vitals.hp == hero.vitals.max_hp and stood[0] > 1.5, "LE7 aside, and he runs on into the pillar behind", "%s, open %.1f s, ran %.1f m" % [ev.pieces.state, stood[0], ev._ran])
+
+	# LE11
+	bl = _mount()
+	rec = bl.boss_rec()
+	ev = bl.event
+	bl.engaged = true
+	ev._free()
+	ev._next_charge = 1.0e9
+	rec.cell = _by(bl, "p1", -34.0)
+	rec.awake = true
+	var from := bl.best.sim_time
+	_tick(bl, 12.0, func() -> bool:                      # he keeps the pillar between them, whatever the troll does
+		var m := _at(bl, "p1")
+		var off := ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized()
+		_put(bl, m + off * 30.0)
+		return ev.pieces.count("cracked") > 0)
+	_ok(ev.pieces.count("cracked") == 1 and bl.best.sim_time - from < 8.0 and not bool(rec.get("db_seated", false)), "LE11 whoever keeps a pillar between them has it broken before him: nobody goes round it for ever", "%.1f s, %s" % [bl.best.sim_time - from, ev.pieces.state])
 
 	# LE10
 	for under: bool in [true, false]:

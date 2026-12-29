@@ -219,6 +219,8 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 	out["hero"] = bot._frac()
 	out["used"] = int(bot.out.supplies_used)
 	out["turned"] = bl.turned_n
+	if bl.event != null:
+		out["hall"] = bl.event.pieces.state.duplicate()
 	out["hits"] = int(bot.out.swing_hits)
 	out["taken"] = int(bot.out.blows_taken)
 	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":

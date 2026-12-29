@@ -199,6 +199,15 @@ func in_the_way(a: Vector3, c: Vector3, r: float) -> String:
 	return ""
 
 
+## Does a standing piece or a heap take the floor at `c`, with `room` cells about it?
+func takes(c: Vector3, room := 5.0) -> bool:
+	for id: String in specs:
+		var b := _solid(id)
+		if not b.is_empty() and _gap(b, c) < room:
+			return true
+	return false
+
+
 static func _gap(b: Array, c: Vector3) -> float:
 	return Vector2(c.x - clampf(c.x, b[0].x, b[1].x), c.z - clampf(c.z, b[0].y, b[1].y)).length()
 
@@ -399,7 +408,7 @@ func _shade(id: String, secs: float) -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.02, 0.02, 0.03, 0.15)
+	m.albedo_color = Color(0.02, 0.02, 0.03, 0.15)          # theme-lint: ok (a shadow)
 	q.material_override = m
 	add_child(q)
 	_place(q, Vector3((b[0].x + b[1].x) * 0.5, _floor + 0.6, (b[0].y + b[1].y) * 0.5))

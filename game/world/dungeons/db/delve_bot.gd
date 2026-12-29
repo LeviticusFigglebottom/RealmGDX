@@ -527,6 +527,8 @@ func _boss_moves(dt: float) -> bool:
 	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
 		return true                                # on his way out from under it already
 	_flee_until = -1.0
+	if bl.event != null and _hall_moves(bl, by):
+		return true
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
 		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
@@ -557,6 +559,55 @@ func _boss_moves(dt: float) -> bool:
 				return true
 			return _close_in(pts[near_id], by)
 	return false
+
+
+## The pieces of the hall the lord of this level was given (LordPieces), null in any other.
+func _hall() -> LordPieces:
+	var bl := boss_live()
+	return bl.event.pieces if bl != null and bl.event != null else null
+
+
+func _hall_changed(_id: String, _was: String, _now: String) -> void:
+	_dirty = true
+
+
+## Out from under a roof that comes loose, as soon as he reads it; and, when he has learnt what the pillars are for (skill `lures`), to the
+## far side of the one nearest the lord, where he waits for the stroke. True while he walks.
+func _hall_moves(bl: DbBossLive, by: float) -> bool:
+	var hall := bl.event.pieces
+	if _dirty:
+		_refresh()
+	var b := bl.best
+	var me := b.world_to_cell(hero.global_position)
+	for f: Dictionary in hall.falls:
+		if LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.id)):
+			var mid := (Vector2(f.roof[0]) + Vector2(f.roof[1])) * 0.5
+			var out := Vector3.INF
+			for k: Vector3i in _room_cells.get(String(bl.card.room), []):
+				var c := Vector3(_nodes[k])
+				if not LordEvent._under(c, [Vector2i(f.roof[0]) - Vector2i(10, 10), Vector2i(f.roof[1]) + Vector2i(10, 10)]) and (not out.is_finite() or c.distance_squared_to(me) < out.distance_squared_to(me)):
+					out = c
+			if out.is_finite() and mid.is_finite():
+				return _close_in(b.cell_to_world(out), by * 1.4)
+	var rec := bl.boss_rec()
+	if not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
+			or hall.count(LordPieces.DOWN) >= 3:
+		return false
+	var best_id := ""
+	var bd := INF
+	for id: String in hall.standing():
+		var d := bl.event._middle(id).distance_to(rec.cell as Vector3) - (40.0 if String(hall.state[id]) == "cracked" else 0.0)
+		if d < bd:
+			bd = d
+			best_id = id
+	if best_id == "":
+		return false
+	var m := bl.event._middle(best_id)
+	var goal := m + ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized() * 30.0
+	# once the pillar is between them he stands and waits for the stroke (he does not dance round it)
+	if goal.distance_to(me) < 14.0 or b.wall_between(rec.cell as Vector3, me) and me.distance_to(m) < 44.0:
+		return false
+	return _close_in(b.cell_to_world(goal), by)
 
 
 ## Is he standing in a patch that burns now?
@@ -788,9 +839,13 @@ func _refresh_now() -> void:
 	for rid: Variant in rids:
 		var rm: Dictionary = built.rooms[rid]
 		rects.append([String(rid), (rm.lo as Vector3i) - origin, (rm.hi as Vector3i) - origin])
+	var hall := _hall()
+	if hall != null and not hall.changed.is_connected(_hall_changed):
+		hall.changed.connect(_hall_changed)
+		hall.fell.connect(func(_id: String, _who: Array) -> void: _dirty = true)
 	for c: Vector3i in (_walk.get("reach", {}) as Dictionary).keys():
 		var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
-		if _nodes.has(k):
+		if _nodes.has(k) or (hall != null and hall.takes(Vector3(c))):
 			continue
 		_nodes[k] = c
 		var rid := ""
@@ -1856,6 +1911,9 @@ func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
 		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
+		var from := _best().find(id) if _best() != null else {}
+		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
+			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
 		if hero.dodge(back):
 			_answer.erase(id)
 			return

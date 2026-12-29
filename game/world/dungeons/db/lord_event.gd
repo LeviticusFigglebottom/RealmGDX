@@ -26,6 +26,8 @@ var _hit: Dictionary = {}                # slots his charge has met
 var _next_charge := 0.0
 var _landing := ""                       # the stroke now on his body, until it lands
 var _was := 0.0
+var _kept_off := 0.0                     # so long a pillar has stood between them, near him
+var _at_stone := false                   # the stroke on him is meant for the pillar
 var _by_stone := false
 var _stone_at := -1.0
 
@@ -109,6 +111,11 @@ func begin(who: Dictionary) -> void:
 	_say_hall("arrives")
 	live._cue(0, "arrival")
 	write()
+
+
+## His stroke is meant for a pillar: he does not turn after the hero.
+func at_stone() -> bool:
+	return arriving != "" or _at_stone
 
 
 ## A blow that lands on him before he is done puts an end to his arrival: he fights.
@@ -201,10 +208,37 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	elif _landing != "" and float(rec.hold_t) <= 0.0:
 		var st := _landing
 		_landing = ""
+		if _at_stone:
+			_at_stone = false
+			rec["db_seated"] = false
 		if String(rec.reel_kind) != "staggered":
 			_lands(rec, st)
+	if _loses_patience(rec, who, now, dt):
+		return
 	if bool(live.fight.phase_row().get("charge", false)) and now >= _next_charge and not who.is_empty() and _may_charge(rec, who):
 		_scrape(rec, who, now)
+
+
+## Whoever keeps a pillar between them: he does not walk round it for ever, he strikes at the pillar. (Two who went round one were at it for good.)
+func _loses_patience(rec: Dictionary, who: Dictionary, now: float, dt: float) -> bool:
+	var st := String((H.get("arrival", {}) as Dictionary).get("first", ""))
+	if who.is_empty() or float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph" \
+			or not ((live.fight.phase_row().get("breaks", []) as Array).has(st)) or pieces.count(LordPieces.DOWN) >= int(H.get("most_down", 3)):
+		_kept_off = 0.0
+		return false
+	var hero := live.best.world_to_cell((who.actor as Node3D).global_position)
+	var to := (hero - (rec.cell as Vector3)) * Vector3(1, 0, 1)
+	var id := pieces.met(rec.cell, atan2(to.x, to.z), _reach(rec), 30.0, "stroke") if to.length() * S < 6.0 and live.best.wall_between(rec.cell, hero) else ""
+	_kept_off = _kept_off + dt if id != "" else maxf(0.0, _kept_off - dt * 0.5)
+	if _kept_off < float(H.get("patience_s", 1.2)) or id == "":
+		return false
+	_kept_off = 0.0
+	_at_stone = true
+	rec["db_seated"] = true
+	live.best._face(rec, live.best.cell_to_world(_middle(id)))
+	_wind_up(rec, st, now)
+	_landing = st
+	return true
 
 
 func _lands(rec: Dictionary, st: String) -> void:
@@ -275,6 +309,9 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_stop_charge(rec)
+	if _at_stone:
+		_at_stone = false
+		rec["db_seated"] = false
 	if bool(live.fight.phase_row().get("tears", false)) and pieces.count(LordPieces.DOWN) < int(H.get("most_down", 3)):
 		var id := _nearest(rec)
 		if id != "":
@@ -399,6 +436,7 @@ func _stop_charge(rec: Dictionary) -> void:
 ## He has had his last blow. Under a roof he stays under it; else the light finds him, and he is a pillar.
 func ended(rec: Dictionary) -> void:
 	_stop_charge(rec)
+	_landing = ""
 	rec["db_seated"] = false
 	if String(H.get("end", "")) == "stone" and not _by_stone:
 		_stone_at = live.best.sim_time + float(H.get("stone_s", 3.0))
