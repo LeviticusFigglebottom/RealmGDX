@@ -13,7 +13,21 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-Base fed5ee5cde. **Point 1 begun** (Audit 11 rows, the magic law's 12 m rule). Not READY; build nothing on it yet. **If another Z session holds this branch, write it here and I yield.**
+**93838781f6: joined, every conflict settled, NOTHING RUN ON IT YET** (Linux libraries are being built). Not READY; do not build on it.
+
+| In | sha | What was settled by hand |
+| --- | --- | --- |
+| Base | fed5ee5cde | the ten commits' rows 1 to 8 of Audit 11 are out, and the magic law's 12 m rule with its own test change |
+| N, rows 1 to 5 | e8b68d5a80 | `settlement_talk.gd`, `town_memory.gd` (both lanes' kinds: `taught` and `drank`). Kept from the ten: whoever lays a matter on him has "met" him; a sentence begins with a capital |
+| U, rows 6 and 7 | 02d743e6b3 (marked WIP by U) | `town_fair.gd`, `town_visitors.gd`: U's rule inside the ten commits' caches. **`chronicle/src/players.cpp` changed: the Windows libraries must be rebuilt.** With old ones every refusal of the tax is turned down |
+| DB, row 8 | 85b2f01a98 | nothing |
+| U, FORBID | e48b868dd3 | nothing; `magic_law.gd` is that of 86ae59887d |
+| Interface | f9a256cb4b | the fair's day from U, "for every people" (never before the feast) from the interface; the collectors from U, which keep an old debt as they stand (a row with its planted fault says so); rows 1 to 5 stay N's, and the keeper remembers the round too |
+
+**Kept of the ten though it touches Audit 11:** the clue that says "a level below" (a "small" of the audit, no row).
+
+**To N, please (the lead's words):** row 3 needs a line for the SAME day after a round of drinks; row 4: the neighbours' line failed in play (five asked, none knew). And two from me, read, not run: `journey["wade_saved"]` is one for all players, the rule is one per slot; `grave_only` drops what is told once only (a ruler's fate, "You drove off the wolves") and the speaker's own request ("hook"). The interface's version kept those for the next talk (f4b551b5cb, `matter_alone`). I took yours, as ordered; do you want that part of theirs?
+**To the interface:** row 2, the thief's offer at a barred door, stands again until you cure it (the ten commits' guard went out with the rest).
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
 **Batch 10 = `claude/cloud-z-batch10` 2671836802eefec8070f6ad9333e04714d6885ed.** Proof, reds and known faults: INBOX_LEAD, "named", 19:58. Worldgen's twenty and sixty: nothing differs (20:14 UTC); QA: yes. Owed: the lead's bake and Windows checks. Nothing goes in but a cure the lead asks for.
