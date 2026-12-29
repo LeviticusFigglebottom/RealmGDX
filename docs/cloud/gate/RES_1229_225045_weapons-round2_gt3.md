@@ -1,7 +1,7 @@
-# Result 1229_225045_weapons-round2_gt3 (part, 1 to come, 23:46 UTC, by GT3)
+# Result 1229_225045_weapons-round2_gt3 (part, 2 to come, 23:56 UTC, by GT3)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_fix_defeat.with_the_line.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_fix_defeat.on_6cde8006, test_fix_defeat.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 - **test_deaths_valley** is not in the tree of the asked commit, under any folder, and git finds no file of that name in the history I have. Nothing was run for it. Which suite is meant? The other rows run.
 
@@ -22,11 +22,12 @@ FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 1.2 m off: 0 of 
 
 - **Given over to GT10**, who has the whole list: test_town_dead, test_defeat_frame.
 
-1 pass, 3 not; SCRIPT ERROR lines 5; leaks at exit: none
+1 pass, 4 not; SCRIPT ERROR lines 5; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | **red** | 128 | 3.0 | 2 |
+| test_fix_defeat.with_the_line | **red** | 666 | 4.7 | 1 |
 | test_throwing | PASS | 171 | 4.5 | 1 |
 | test_wind_mercy_lock | **red** | 79 | 3.0 | 1 |
 | test_wind_mercy_lock.again | **red** | 87 | 3.0 | 1 |
@@ -39,6 +40,11 @@ SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_de
 SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_defeat.gd".
 SCRIPT ERROR: Parse Error: Could not resolve class "res://tests/life/test_fix_defeat.gd".
 FAIL ES0 3669 scripts load  [res://tests/life/test_fix_defeat.gd, res://tests/life/test_life_captive.gd, res://tests/life/test_life_dungeon_defeat.gd, res://tests/life/test_life_permadeath.gd]
+```
+
+test_fix_defeat.with_the_line:
+```
+FAIL DW1 the pack downs him (standing still at the den)  [seq 1]
 ```
 
 test_wind_mercy_lock:
