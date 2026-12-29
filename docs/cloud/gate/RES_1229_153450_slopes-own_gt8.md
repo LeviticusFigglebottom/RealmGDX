@@ -5,7 +5,7 @@
 
 Taken whole by GT8.
 
-**test_own_ground: the 73 red rows are all of the census (OG: which kinds still lay earth in voxels, water, or a bank): 72 kinds and the row over all 77 (64 earth, 10 water, 35 a bank).** Every row of the new ground itself (OG4 to OG8: shepherd_hut, waterhole, windmill on level, 0.125 and 0.250) is green, and so the passage of 35d0f674 breaks none of them. For comparison, 30e06f9d on 25 December: 76 red, 67 earth, 11 water, 43 a bank (1225_151049).
+**test_own_ground: the 73 red rows are all of the census (OG: which kinds still lay earth in voxels, water, or a bank): 73 of 77 kinds; over all 77 it is 64 earth, 10 water, 35 a bank. GT5 had the very same numbers on this sha on 25 December (1225_203845).** Every row of the new ground itself (OG4 to OG8: shepherd_hut, waterhole, windmill on level, 0.125 and 0.250) is green, and so the passage of 35d0f674 breaks none of them. For comparison, 30e06f9d on 25 December: 76 red, 67 earth, 11 water, 43 a bank (1225_151049).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
