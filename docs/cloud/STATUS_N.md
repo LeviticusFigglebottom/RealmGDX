@@ -8,6 +8,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-25 10:20 UTC: new session started** (the ninth; the lead's order: the evening in the three places).
 
+**2026-12-29 19:35 UTC: new session started** (the eleventh). Base `claude/cloud-z-r29` 8f255dad01, branch `claude/cloud-n-r29`. In order: AUDIT_12 row 3 (a new face), row 4 (the neighbours), Z's three questions, the saddle rows of `test_n_water_rules`.
+
 ## HANDOFF, tenth session (25 December, 21:25 UTC): finished and paused. For a new session on another account, start here
 The owner's word to finish and pause reached me at 21:18 UTC; nothing new was begun after it. All I have is pushed; both branches below are whole on origin.
 
