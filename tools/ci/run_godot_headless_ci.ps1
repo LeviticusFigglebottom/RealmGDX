@@ -166,6 +166,8 @@ $godotSuites = @(
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
+    # QA AUDIT_12: a refused debt outlives a visit he was away for; a load or a long sleep in the middle of the quests' round (30 s).
+    @{ Name = "test_q13_round_and_debt"; Script = "res://tests/qa/pt13/test_q13_round_and_debt.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     # Lane c-config (docs/slice/config/README.md): New Journey's rules govern the live world. The menu offers only rules
     # something reads (schema `reach`); each live rule's two values give two results on the valley path; each Chronicle
