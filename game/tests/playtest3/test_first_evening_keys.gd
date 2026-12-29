@@ -197,9 +197,11 @@ func _talk(key: StringName) -> Dictionary:
 			break
 		await _key((KEY_1 + pick) as Key)
 	out["asked"] = asked.keys()
-	if bool(panel.get(&"visible")):
+	out["escs"] = 0
+	while bool(panel.get(&"visible")) and int(out.escs) < 2:       # the first says farewell and shows her answer, the second puts it away
 		await _key(KEY_ESCAPE)
-	await _frames(20)
+		out.escs += 1
+		await _frames(20)
 	out["closed"] = not bool(panel.get(&"visible"))
 	return out
 
@@ -230,7 +232,7 @@ func _go() -> void:
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
-	_ok("FE2", bool(m.open) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", "")])
+	_ok("FE2", bool(m.open) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
 	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
 	var o := await _talk(&"odile")
 	print("INFO odile: ", o)
@@ -312,7 +314,8 @@ func _killing() -> void:
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
 	var again := await _enter()
 	var there: Node3D = _npc(VICTIM) if again else null
-	_ok("FE7", again and (there == null or not bool(there.call(&"is_present"))), "in again: the dead man's seat is empty", again)
+	var lies := there != null and bool(there.get(&"dead")) and bool(there.call(&"is_down"))       # the same evening: his body may still lie there
+	_ok("FE7", again and (there == null or not bool(there.call(&"is_present")) or lies), "in again: he does not sit at his place", [again, there != null and bool(there.call(&"is_present")), lies])
 
 
 func _end() -> void:

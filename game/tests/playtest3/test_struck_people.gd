@@ -5,6 +5,7 @@ extends SceneTree
 ##   SP2  the second within ten seconds lands: an Assault, one for the quarrel; the timid run home, the bold strike back
 ##   SP3  locked on, the first blow lands
 ##   SP4  a child is never a target and never on the lock's list
+##   SP9  fifty blows at a foe with four of the town about him: the foe is hit, they are not, and there is no crime
 ##   SP5  a foe at him: five blows with a townsman before him harm nobody of the town
 ##   SP6  at no health they go down, alive; they get up, and the figure goes on with its day
 ##   SP7  those who saw it: a bold friend helps (two at most), one runs for the watch when no guard was in earshot and the guard has
@@ -109,7 +110,9 @@ func _run() -> void:
 	await _down_and_up()
 	await _those_who_saw()
 	await _the_watch()
+	await _a_fight_among_them()
 	await LJ.finish(self, j)
+	print("INFO the last change of bodies took %.1f ms" % tf.last_build_ms)
 	print("RESULT %d failed" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -124,6 +127,7 @@ func _warned() -> void:
 	var n0 := _assaults()
 	await _blow()
 	var r := tf.row_of(a.key)
+	print("INFO the change of bodies took %.1f ms" % tf.last_build_ms)
 	ok("SP1", not r.is_empty() and tf.warnings == 1, "the lifted blade is seen by %s" % a.speaker, [v.player_actor.global_position.distance_to(a.pos), tf.warnings, v.player_actor.fsm.state])
 	if r.is_empty():
 		return
@@ -164,7 +168,7 @@ func _warned() -> void:
 		await _before(c)
 		await _blow()
 		TownFighters.planted_all_meant = false
-		ok("SP1", _hp(c) < 1.0, "PLANTED: with the rule off the first blow wounds", _hp(c))
+		ok("SP1", _hp(c) < 1.0, "PLANTED: with the rule off the first blow wounds", [c.key, _hp(c), tf.row_of(c.key).get("f", {}).get("state", "no body"), c.pos.distance_to(v.player_actor.global_position), v.last_melee_swing])
 	_clear()
 
 
@@ -229,6 +233,50 @@ func _with_a_foe() -> void:
 	_clear()
 
 
+## The thing itself: a foe before him with three of the town at the foe's sides and one behind him, and fifty blows.
+func _a_fight_among_them() -> void:
+	_clear()
+	used.clear()
+	var near: Array[ValleyResidents.Agent] = []
+	for _i in 4:
+		var x := _somebody()
+		if x != null:
+			near.append(x)
+	if near.size() < 4:
+		ok("SP9", false, "four are out of doors", near.size())
+		return
+	await _before(near[0])
+	var hero := v.player_actor.global_position
+	var to: Vector3 = (near[0].pos - hero)
+	to.y = 0.0
+	to = to.normalized()
+	var side := to.cross(Vector3.UP)
+	var foe := v.combat_encounters.spawn_battle_fighter({"id": "sp9_foe", "brain_id": "bandit_skirmisher", "kind": "bandit", "display_name": "Raider",
+		"faction": "bandits", "side": "b", "archetype": "falchion", "hp": 90000.0, "pos": hero + to * 1.5})
+	foe["aggro"] = true
+	var crimes := _assaults()
+	var h0 := {}
+	for x: ValleyResidents.Agent in res.agents:
+		h0[x.key] = _hp(x)
+	var hit := 0
+	for k in 50:
+		var hp0 := float(foe["hp"])
+		foe["pos"] = hero + to * 1.5
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		_place(near[0], hero + to * 1.7 + side * 0.9)
+		_place(near[1], hero + to * 1.7 - side * 0.9)
+		_place(near[2], hero + to * 2.4)
+		_place(near[3], hero - to * 1.0)
+		LJ.stand(v, hero, hero + to)
+		await _blow()
+		hit += int(float(foe["hp"]) < hp0)
+	var hurt := res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return _hp(x) < float(h0[x.key]))
+	ok("SP9", hit >= 25 and hurt.is_empty() and _assaults() == crimes, "fifty blows at a foe among four of the town: the foe is hit, nobody else, no crime",
+		[hit, hurt.map(func(x: ValleyResidents.Agent) -> String: return x.key), _assaults() - crimes])
+	v.combat_encounters.remove_battle_fighter("sp9_foe")
+	_clear()
+
+
 func _down_and_up() -> void:
 	var a := _somebody(0)
 	if a == null:
@@ -290,7 +338,8 @@ func _those_who_saw() -> void:
 	_place(g, hero + Vector3(30.0, 0.0, 0.0))
 	if not kids.is_empty():
 		_place(kids[0], hero + Vector3(-4.0, 0.0, 0.0))
-	tf._alarm({"event": 7, "witnesses": ids}, victim)
+	var real: int = v.session.deeds.store.events.keys().back()
+	tf._alarm({"event": real, "witnesses": ids}, victim)
 	var helps := tf.rows.values().filter(func(x: Dictionary) -> bool: return bool(x.get("helps", false)) and bool(x["f"]["aggro"]))
 	ok("SP7", helps.size() == 2, "of three bold friends two help", helps.size())
 	var runners := tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "watch")
@@ -311,7 +360,7 @@ func _those_who_saw() -> void:
 		await process_frame
 		too_far = maxf(too_far, Vector2(was.x - man.pos.x, was.z - man.pos.z).length())
 		if String(run["what"]) != "watch" or hue > 0:
-			told_from = man.pos.distance_to(g.pos)
+			told_from = man.pos.distance_to((run["guard"] as ValleyResidents.Agent).pos)
 			break
 	ok("SP7", told_from < 3.5, "the guard hears it when he is reached, not before", told_from)
 	ok("SP7", too_far < 0.6, "and nobody jumps on the way", too_far)

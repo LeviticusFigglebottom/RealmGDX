@@ -58,6 +58,9 @@ var _still_s := 0.0
 var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
+var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
+const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
+var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
 static var planted_all_meant := false # tests only (test_struck_people): every blow counts as meant
 
 
@@ -98,6 +101,9 @@ func tick(dt: float) -> void:
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
 		_swing = hero.fsm.swing_id
 		raised(hero, hero.fsm.heavy)
+	elif not _wait.is_empty():
+		_wait["frames"] = int(_wait["frames"]) + 1
+		_try_body(hero)
 	_still_s = _still_s + dt if Vector2(hero.velocity.x, hero.velocity.z).length() < 0.6 and hero.fsm != null and hero.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] else 0.0
 	_the_watch_comes(hero)
 	for e: int in rows.keys():
@@ -122,16 +128,48 @@ func raised(hero: RigActor, heavy: bool) -> void:
 	var a := _before(hero, locked)
 	if a == null or (busy and _id(a.eid) != locked):
 		return
-	var r: Dictionary = rows.get(a.eid, {})
-	if r.is_empty():
-		r = _step_in(a)
-		if r.is_empty():                 # every body is taken: this one runs
-			_get_away(a, hero.global_position)
-			return
+	if rows.has(a.eid):
+		_lifted_against(a, rows[a.eid], heavy or _id(a.eid) == locked)
+		return
+	_drop_wait()
+	_wait = {"a": a, "sure": heavy or _id(a.eid) == locked, "frames": 0}
+	if rows.size() >= MOST or not _described_soon(a):
+		_wait["frames"] = WAIT_FRAMES
+	_try_body(hero)
+
+
+func _described_soon(a: ValleyResidents.Agent) -> bool:
+	return _res().look_again_soon(a, "fight:%d" % a.eid)
+
+
+func _drop_wait() -> void:
+	if not _wait.is_empty() and _res()._rigs != null:
+		_res()._rigs.forget("fight:%d" % (_wait["a"] as ValleyResidents.Agent).eid)
+	_wait = {}
+
+
+## The body of whom he lifts it against, as soon as it is described, and in time for the blow.
+func _try_body(hero: RigActor) -> void:
+	var a: ValleyResidents.Agent = _wait["a"]
+	var rigs: CrowdRigFactory = _res()._rigs
+	var made: Dictionary = rigs.take_desc("fight:%d" % a.eid) if rigs != null else {}
+	if made.is_empty() and int(_wait["frames"]) < WAIT_FRAMES and hero.fsm.state == ActionFSM.State.WINDUP:
+		return
+	var sure := bool(_wait["sure"])
+	_drop_wait()
+	var r := _step_in(a, made)
+	if r.is_empty():                     # every body is taken: this one runs
+		_get_away(a, hero.global_position)
+	else:
+		_lifted_against(a, r, sure)
+
+
+func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> void:
+	var lv := valley()
 	var f: Dictionary = r["f"]
 	if String(f["state"]) == "floored":
 		return
-	var meant := planted_all_meant or heavy or _id(a.eid) == locked or _t - float(_warned.get(a.eid, -1000.0)) <= WARN_S or bool(f.get("aggro", false))
+	var meant := planted_all_meant or sure or _t - float(_warned.get(a.eid, -1000.0)) <= WARN_S or bool(f.get("aggro", false))
 	_warned[a.eid] = _t
 	r["last_at"] = _t
 	f["meant"] = meant
@@ -188,7 +226,14 @@ func _foe_at(at: Vector3) -> bool:
 
 # ------------------------------------------------------------------ into the other body and back
 
-func _step_in(a: ValleyResidents.Agent) -> Dictionary:
+func _step_in(a: ValleyResidents.Agent, made := {}) -> Dictionary:
+	var us := Time.get_ticks_usec()
+	var r := _new_body(a, made)
+	last_build_ms = (Time.get_ticks_usec() - us) / 1000.0
+	return r
+
+
+func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	if rows.size() >= MOST:
 		return {}
 	var enc := _enc()
@@ -197,7 +242,7 @@ func _step_in(a: ValleyResidents.Agent) -> Dictionary:
 	var most := GUARD_HP if guard else float(HP.get(a.age, 46.0))
 	var spec := {
 		"id": _id(a.eid), "brain_id": "townsman", "kind": ValleyCombatEncounters.TOWNSMAN, "display_name": a.speaker, "faction": "belorgard",
-		"pos": a.pos, "look": res.look_again(a), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
+		"pos": a.pos, "look": made["look"] if made.has("look") else res.look_again(a), "rig_desc": made.get("desc"), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
 		"hostile": false, "at_ease": true, "hp": most, "poise": 40.0 if guard else 22.0, "attack_damage": 9.0 if guard else 5.0, "attack_poise": 8.0,
 		"move_speed": 3.2, "armor_type": "leather" if guard else "cloth", "armor_dr": 0.15 if guard else 0.0, "person_key": a.key,
 	}

@@ -56,9 +56,9 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	_hurt_rids.clear()
 	figure_height = rig.height
 	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", not shield_kind.is_empty(), tier)
-	var fam: StringName = &"fist" if arch == "unarmed" else (&"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade")
+	var fam: StringName = &"" if arch == "unarmed" else (&"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade")
 	family = fam
-	fsm.family = fam
+	fsm.family = fam if fam != &"" else &"blade"       # (as RigActor.set_family: bare hands swing by the blade's clips)
 	anim.family = fam
 	# (items lane) the thing in his hand is his own kind of it: a pitchfork is fought with as a spear and looks like a fork
 	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier) if arch != "unarmed" else null

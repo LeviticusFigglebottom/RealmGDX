@@ -1050,6 +1050,14 @@ func look_again(a: Agent) -> NpcLook:
 	return NpcAssembler.look_for(_look_person(a), _look_ctx(a))
 
 
+## The same, described on the worker's thread under `id` (CrowdRigFactory.take_desc brings it). False without a worker.
+func look_again_soon(a: Agent, id: String) -> bool:
+	if _rigs == null or not _rigs.threaded:
+		return false
+	_rigs.request(id, _look_person(a), _look_ctx(a))
+	return true
+
+
 ## `a` was taken from their day by another hand and stands somewhere else now: they walk back to what they were at.
 func back_to_day(a: Agent) -> void:
 	external_hold.erase(a.eid)
