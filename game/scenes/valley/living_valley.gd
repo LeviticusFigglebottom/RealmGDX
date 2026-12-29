@@ -3318,19 +3318,22 @@ func site_dungeon_room_tick(dt: float) -> String:
 		if _site_told != "" and _site_told != told:
 			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
 		_site_told = told
-		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
+		var more: Array[String] = []
 		if String(b.get("era_line", "")) != "":
-			line += ". " + String(b.era_line)
+			more.append(_full_stop(String(b.era_line)))
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
-				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
+				more.push_front(_full_stop(String(b.kind_label)))   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
-			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
+			more.append(_full_stop(String(b.after_line)))   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
-			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+			more.append(_full_stop(String(b.moment_line)))   # cloud DB judge: the moment to tell about (JUDGE.md)
+		# The place is named at the way in; from then on the room alone is enough.
+		var room := String(b.get("room_label", ""))
+		var line := "%s: %s" % [String(b.get("title", "")), room] if String(b.get("era_line", "")) != "" or String(b.get("after_line", "")) != "" or room == "" else room.left(1).to_upper() + room.substr(1)
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
-		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
-			hud.show_toast(line)
+			hud.room_words(line, more)
 	return rid
 
 

@@ -1145,6 +1145,11 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_toast_keep_s = duration
 	elif not unread:
 		_toast_keep_s = 0.0
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and text != _place_says and not planted_room_stack:
+		_place_words.push_front(_place_says)      # what a place has to say of itself steps back for anything that happens
+		_place_says = ""
+		_status_toast_timer = 0.0
+		unread = false
 	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
 		_toast_waits(text)
 		return
@@ -1236,9 +1241,77 @@ func _toast_waits(line: String, first := false) -> void:
 	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
 
 
+## He walks into a room under ground: its name, one line and at once; what there is to tell of the place, `more`, comes after it line by
+## line, each no longer than one row, when nothing else is being said and no blade is at work. The name of the room before goes.
+var _place_words: Array[String] = []
+var _place_says := ""                 # the line of it that stands there now
+var _room_said := ""
+static var planted_room_stack := false      # tests only: all of it at once, as before
+
+
+func room_words(room: String, more: Array[String]) -> void:
+	if planted_room_stack:
+		show_toast(" ".join(PackedStringArray([room] + more)))
+		return
+	_place_words.erase(_room_said)
+	drop_toast(_room_said)
+	for t: String in more:
+		for row: String in one_rows(t):
+			if row != _place_says and not _place_words.has(row):
+				_place_words.append(row)
+	var rows := one_rows(room)
+	_room_said = rows[0] if not rows.is_empty() else ""
+	if _room_said == "":
+		return
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text != _place_says or in_the_thick() or _alone_s > 0.0:
+		_place_words.push_front(_room_said)
+		return
+	show_toast(_room_said)
+	_place_says = _room_said
+
+
+func _place_goes_on() -> void:
+	if _place_words.is_empty() or _status_toast_timer > 0.0 or not _toasts_waiting.is_empty() or in_the_thick() or _alone_s > 0.0 or _status_toast_panel == null:
+		return
+	var line: String = _place_words.pop_front()
+	_place_says = ""
+	show_toast(line)
+	_place_says = _status_toast_lbl.text
+
+
+## `text` in pieces that each fill one row of the panel at the most: whole sentences where they fit, else broken at a comma, else at a word.
+func one_rows(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var rest := VoiceWords.say(InputPrompt.fill(text.strip_edges()))
+	while rest != "":
+		if _status_toast_lbl == null or _toast_rows(rest) <= 1:
+			out.append(rest)
+			break
+		var at := {"stop": -1, "comma": -1, "word": -1}
+		var i := rest.find(" ")
+		while i > 0 and _toast_rows(rest.left(i)) <= 1:
+			var c := rest[i - 1]
+			at["word"] = i
+			if c in [".", "!", "?"]:
+				at["stop"] = i
+			elif c in [",", ";", ":"]:
+				at["comma"] = i
+			i = rest.find(" ", i + 1)
+		var cut: int = at["stop"] if int(at["stop"]) > 0 else (at["comma"] if int(at["comma"]) > 0 else at["word"])
+		if cut <= 0:
+			out.append(rest)
+			break
+		out.append(rest.left(cut).strip_edges())
+		rest = rest.substr(cut).strip_edges()
+	return out
+
+
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
 	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_room_said = ""
 	_alone_s = 0.0
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
@@ -1262,6 +1335,7 @@ func tick_hud_effects(dt: float) -> void:
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
+	_place_goes_on()
 	var target_on := _target_timer > 0.0 or _target_locked
 	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
