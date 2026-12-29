@@ -1,7 +1,7 @@
-# Result 1229_190308_dungeons_r29_gt8 (5 answered, 25 to come, 29 December 19:26 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (6 answered, 24 to come, 29 December 19:29 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_all_but_PH6. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light.
+**Taken by GT8.** Running: byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
@@ -11,6 +11,7 @@ Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once
 |---|---|---|---|---|---|
 | FED5EE5C_test_site_puzzles | PASS | 0 | 312 | 0 | 0 |
 | byhand_PH6_borrowed_supper | PASS | 0 | 386 | 0 | 0 |
+| byhand_all_but_PH6 | **FAIL** | 1 | 624 | 0 | 0 |
 | test_last_procession | PASS | 0 | 56 | 0 | 0 |
 | test_site_presets | PASS | 0 | 291 | 0 | 0 |
 | test_site_puzzles | **FAIL** | 1 | 249 | 43 | 0 |
@@ -23,6 +24,19 @@ Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once
 **byhand_PH6_borrowed_supper** (rc=0, 386 s)
 ```
 SUMMARY: 25/25 PASS, 0 FAIL
+```
+
+**byhand_all_but_PH6** (rc=1, 624 s)
+```
+  [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+SUMMARY: 25/26 PASS, 1 FAIL
+(tail)
+  [PASS] PH5 planted: the torch put out, the words are the old ones -- [@interact] Strike a light to it
+  [PASS] PH5 with a torch in his hand he lights it from the torch -- [@interact] Strike a light to it / [@interact] Light it from your torch
+  [PASS] PH5 a thing let fall sinks the next plate; a foe on a sunken one gets the darts and all come up -- s1_site_8 3,12;0;0
+  [PASS] PH5 the key is for what he looks at (levers of s2_site_2, 112 places, 8 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 the needle stays where the last try left it, for whoever comes later -- s2_site_2 4 of 5, at -0.66
+SUMMARY: 25/26 PASS, 1 FAIL
 ```
 
 **test_last_procession** (rc=0, 56 s)
