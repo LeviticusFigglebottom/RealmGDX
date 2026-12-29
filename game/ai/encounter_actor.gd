@@ -182,7 +182,7 @@ func stand_tick(dt: float) -> void:
 	stood += 1
 	encounter_tick(_stand_due)
 	if rig != null:
-		rig.may_rest = true            # (nothing hangs on the drawn body of one who fights nobody)
+		rig.may_rest = not VoxelRig.as_before            # (nothing hangs on the drawn body of one who fights nobody)
 	_stand_due = 0.0
 
 

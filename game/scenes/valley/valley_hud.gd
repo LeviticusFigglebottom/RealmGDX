@@ -1420,11 +1420,12 @@ func _sync_heading() -> void:
 
 ## Standing in the valley he asks a piece a frame (LivingValley.ask_step), five frames for the whole; everywhere else at once.
 var _asking := false
+static var ask_whole := false          # measuring: the whole in one frame, as it was
 
 
 func _ask_on() -> void:
 	var p := get_parent()
-	if p == null or not is_instance_valid(p) or not p.has_method(&"ask_step") or _ask_state != 0:
+	if p == null or not is_instance_valid(p) or not p.has_method(&"ask_step") or _ask_state != 0 or ask_whole:
 		_sync_prompt()
 		return
 	if not _asking:

@@ -3,6 +3,8 @@ extends SceneTree
 ## does in its steps, in its turn, in the drawing it hands over, and what is left (the wait for the card or the screen), beside the
 ## card's own time. No waiting for the screen's beat. A build with clocks in its functions (tools/perf/pf.gd) also tells who took the turn.
 ##   godot --path game --script res://tools/perf/tick_split.gd -- [secs=12] [foes=0,6] [weather=1] [beat=1: keep the screen's beat]
+##   ab=all,rest,ask,road,doll: the savings one by one and together, switched off and on every 90 frames in the one journey, so that whatever
+##   else weighs on the machine weighs on both alike
 
 const LJ := preload("res://tests/life/life_journey.gd")
 
@@ -110,6 +112,44 @@ func _watch(what: String, secs: float, fight: Callable = Callable()) -> void:
 	_tell(what)
 
 
+func _as_before(what: String, yes: bool) -> void:
+	if what in ["all", "rest"]:
+		VoxelRig.as_before = yes
+	if what in ["all", "ask"]:
+		v.hud.get_script().set(&"ask_whole", yes)
+	if what in ["all", "road"]:
+		(ValleyLife.of(v).provider("roadlife") as RoadLife).one_a_frame = not yes
+	if what in ["all", "doll"]:
+		(load("res://scenes/menu/creator/hero_preview.gd") as Script).set(&"planted_always", yes)
+
+
+func _ab(what: String, secs: float) -> void:
+	var side := [[], []]
+	var end := Time.get_ticks_msec() + int(secs * 1000.0)
+	var k := 0
+	while Time.get_ticks_msec() < end or k % 2 != 0:
+		_as_before(what, k % 2 == 0)
+		on = false
+		for i in 8:                       # (what was owed at the change is paid)
+			await process_frame
+		rows = []
+		on = true
+		for i in 90:
+			await process_frame
+		(side[k % 2] as Array).append_array(rows)
+		k += 1
+	on = false
+	_as_before(what, false)
+	for s in 2:
+		var line := "TS AB %-5s %s %5d frames" % [what, ["before", "after "][s], (side[s] as Array).size()]
+		for c: Array in [["whole", 0], ["turn", 2]]:
+			var a: Array = (side[s] as Array).map(func(r: Array) -> float: return r[c[1]])
+			a.sort()
+			var n := a.size()
+			line += " | %s mean %.2f middle %.2f 90th %.2f 99th %.2f longest %.1f" % [c[0], a.reduce(func(x: float, y: float) -> float: return x + y, 0.0) / n, a[n / 2], a[n * 9 / 10], a[n * 99 / 100], a[-1]]
+		print(line)
+
+
 func _run() -> void:
 	var o := {"secs": "12", "foes": "0,6", "weather": "1", "beat": "0"}
 	for a: String in OS.get_cmdline_user_args():
@@ -182,6 +222,9 @@ func _run() -> void:
 			enc.remove_battle_fighter("ts_%d" % k)
 		for i in 60:
 			await physics_frame
+	if o.has("ab"):
+		for what: String in String(o["ab"]).split(","):
+			await _ab(what, float(o.get("absecs", "30")))
 	if o.has("who"):                      # the bodies there are, by whose they are: how many, shown, seen by nobody, casting, near
 		var by := {}
 		for n: Node in get_nodes_in_group(&"voxel_rig"):

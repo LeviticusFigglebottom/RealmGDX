@@ -749,6 +749,7 @@ func _process(dt: float) -> void:
 ## Whether this one need not be kept up for the picture now: behind every camera, his shadow with him. Only those whose hits, sounds and
 ## ways do not hang on the drawn body say they may rest (CrowdRig, EncounterActor). The frame somebody turns round, he goes on.
 var may_rest := false
+static var as_before := false          # measuring: only those of the crowd who throw no shadow rest, as it was (tools/perf/tick_split.gd ab=)
 static var planted_asleep := false     # tests: who rests goes on resting when he is looked at
 
 

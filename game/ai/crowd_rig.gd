@@ -43,12 +43,26 @@ func _throws_shadow() -> bool:
 	return _casts
 
 
+## Whether none of a party can be seen (whoever poses them all at one rate).
+static func none_seen(rigs: Array[CrowdRig]) -> bool:
+	for r in rigs:
+		if not r.nobody_sees():
+			return false
+	return not rigs.is_empty() and not as_before
+
+
+func nobody_sees() -> bool:
+	return super.nobody_sees() and not (as_before and _casts)
+
+
 ## What he is owed when he is to be posed now, in seconds; 0 when nobody sees him and he was not long ago (ValleyResidents.OVERLOOKED_S).
 ## The frame he comes into sight he is posed, with all he is owed.
 var _owed := 0.0
 
 
 func pose_due(dt: float) -> float:
+	if as_before:
+		return dt
 	_owed += dt
 	if _owed < ValleyResidents.OVERLOOKED_S and nobody_sees():
 		return 0.0

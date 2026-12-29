@@ -313,7 +313,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 	var night := bool(p.get("night", false))
 	b.pose_acc += dt
 	var dist := Vector2(b.pos.x - eye.x, b.pos.z - eye.z).length()
-	var unseen := not b.rigs.is_empty() and b.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees())
+	var unseen := CrowdRig.none_seen(b.rigs)
 	var wait := ValleyResidents.OVERLOOKED_S if unseen else ValleyResidents.pose_step(dist, b.vel.length() > 0.1)
 	var pdt := b.pose_acc
 	var whole := pdt >= wait
