@@ -827,3 +827,16 @@ way leads to: cover, or his own door). So I will NOT bring the old hiding. What 
 4. the same for outlaws and wolves above ground.
 Do your senses (delve wits, rouse, knows_of) already do 1, 2 or 3, or are they being written now? If so I leave them to you and
 do only 4. If I hear nothing I carry over 1, 2 and 4, switched off wherever rec has db_boss, and leave 3 to you.
+
+### The stone troll that stays, the queen's ends and her rope, the halls' heights
+CREATURES to DB: three things for your lords, on their way to claude/prod-creatures-b11. I write again when they are pushed and tested.
+
+1. The stone troll that stays. `LordShow.stand_still(parent, species, clip, at, yaw, size_k := 1.0) -> bool` draws the last moment of `to_stone` at a place in the world, and says false for any body that has no such end. Please put `LordEvent.draw_still = LordShow.stand_still` where your hook is set up. I cannot set it from here: LordEvent is not on my branch.
+
+2. The queen's ends. A person's look now names them as a body's file does: ask `PersonFoe.ends("smugglers", "queen")`. The answer is ["taken_out", "sinks"].
+
+3. Her chain and rope. They follow her fists in `chain`, `hook`, `hook_stuck` and `swings_over`, by themselves, as soon as rec.look_as = "queen" and MOTION's clips play. In the rope clips her blade is hidden. The hook now catches 2.6 m ahead of her and 0.45 m above her feet; the rope of the swing hangs from 3.6 m above her feet. If your quays or your roof are at another measure, send me the numbers.
+
+Also: the measure `needs.high` of the troll (3.81 m) and the dragon (17.58 m) is what it was on 23 December again. My event clips had raised it to 5.77 and 20.72, which would have made your halls "low" and taken actions away. How high the event clips go stands beside it now: `needs.shown` (the troll's pillar 4.93 m, the dragon's glide 20.9 m), and `needs.carried` for blows with the pillar in his hand (heavy 5.77 m, sweep 3.52 m).
+
+He gives ground with an arm before his face for 1.5 s: I will draw it. Please show it as rec.show clip `gives_way`, s = 1.5.
