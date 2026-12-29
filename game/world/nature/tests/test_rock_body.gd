@@ -7,6 +7,7 @@ extends SceneTree
 ##   RB5 the same ground gives the same rock, and two squares side by side the rock of both
 ##   RB6 what is higher than a knee holds a man: the beds as they are drawn, a loose stone by its hull
 ##   RB7 the beds run on over the border of two squares
+##   RB8 a face of twenty metres stands in a few high walls with no small block in the middle of it, and they too run on over a border
 ## Every row has its planted fault.
 ## godot --headless --path game --script res://world/nature/tests/test_rock_body.gd
 
@@ -30,10 +31,26 @@ func _hill(rect: Rect2, slope: float, high: float) -> PackedFloat32Array:
 	col.resize(SIDE * SIDE)
 	for j in SIDE:
 		for i in SIDE:
-			var x := rect.position.x + i * 0.5
-			var z := rect.position.y + j * 0.5
-			col[j * SIDE + i] = 20.0 + high - clampf((x - 24.0 - sin(z * 0.11) * 3.0) * slope, 0.0, high)
+			col[j * SIDE + i] = _at(rect.position.x + i * 0.5, rect.position.y + j * 0.5, slope, high)
 	return col
+
+
+func _at(x: float, z: float, slope: float, high: float) -> float:
+	return 20.0 + high - clampf((x - 24.0 - sin(z * 0.11) * 3.0) * slope, 0.0, high)
+
+
+## The same hill on the coarse lattice, some metres beyond the square, as the country's page knows it.
+func _lay(rect: Rect2, slope: float, high: float) -> PackedFloat32Array:
+	var n := RockBody.lay_side(rect)
+	var out := PackedFloat32Array()
+	for j in n:
+		for i in n:
+			out.append(_at(rect.position.x + (i - RockBody.LAY_OUT) * RockBody.LAY_M, rect.position.y + (j - RockBody.LAY_OUT) * RockBody.LAY_M, slope, high))
+	return out
+
+
+func _side(rect: Rect2, slope: float, high: float) -> Dictionary:
+	return RockBody.build(null, rect, _hill(rect, slope, high), SIDE, [], [], 5, _lay(rect, slope, high))
 
 
 func _build(rect: Rect2, col: PackedFloat32Array, keep: Array = [], clear: Array = []) -> Dictionary:
@@ -45,9 +62,9 @@ func _run() -> void:
 	var slope := 1.73
 	var face := _hill(rect, slope, 7.0)
 	var t := Time.get_ticks_usec()
-	var got := _build(rect, face)
+	var got := _side(rect, slope, 7.0)
 	var ms := (Time.get_ticks_usec() - t) / 1000.0
-	_ok(not got.is_empty() and got["ledges"] > 150, "RB1 a side of 60 degrees, 64 m long and 7 m high: %s blocks, %s stones, %s outcrops, %d triangles, %.1f ms" % [got.get("ledges"), got.get("stones"), got.get("outcrops"),
+	_ok(not got.is_empty() and got["ledges"] > 60, "RB1 a side of 60 degrees, 64 m long and 7 m high: %s blocks, %s stones, %s outcrops, %d triangles, %.1f ms" % [got.get("ledges"), got.get("stones"), got.get("outcrops"),
 		((got["arrays"] as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3, ms])
 	var bad := 0
 	var planted := 0
@@ -72,7 +89,7 @@ func _run() -> void:
 		soft.get("ledges", 0), soft.get("outcrops", 0), bank.get("ledges", 0), got["ledges"]])
 	# RB3: below the foot of the side (level ground at 20 m) every stone's own lowest point is under the ground, its top over it.
 	var v: PackedVector3Array = (got["arrays"] as Array)[Mesh.ARRAY_VERTEX]
-	var lone := _groups(v)
+	var lone := _groups(v.slice(got["walled"]))
 	var fallen := 0
 	var afloat := 0
 	var far := 0.0
@@ -113,9 +130,9 @@ func _run() -> void:
 		before += int(_kept(p.get_center()))
 	_ok(inside == 0 and before > 10, "RB4 %d stones in a place and a clear circle; planted, nothing kept: %d" % [inside, before])
 	# RB5
-	var again := _build(rect, face)
+	var again := _side(rect, slope, 7.0)
 	var next := Rect2(0, 64, 64, 64)
-	var other := _build(next, _hill(next, slope, 7.0))
+	var other := _side(next, slope, 7.0)
 	_ok((again["arrays"] as Array)[Mesh.ARRAY_VERTEX] == v and other["ledges"] > 25 and (other["arrays"] as Array)[Mesh.ARRAY_VERTEX] != v, "RB5 built twice the same; the square beside it has %d ledges of its own" % other["ledges"])
 	# RB6
 	var solid := {}
@@ -140,8 +157,6 @@ func _run() -> void:
 		hulls += int((sh[0] as Vector3).y < RockBody.FIRM_M)
 	_ok(tall > 40 and soft_n == 0 and hulls == 0, "RB6 of %d stones over 0.8 m high %d hold nobody; %d hulls lower than a knee" % [tall, soft_n, hulls])
 	# RB7: the square laid across the border has the blocks of both, and one drawn 0.5 m aside has not
-	var wave := func(rc: Rect2) -> PackedFloat32Array:
-		return _hill(rc, slope, 7.0)
 	var both := {}
 	for part: Dictionary in [got, other]:
 		for st: PackedVector3Array in _beds_of(part):
@@ -150,13 +165,42 @@ func _run() -> void:
 	var near := 0
 	var missed := 0
 	var aside := 0
-	for st: PackedVector3Array in _beds_of(_build(over, wave.call(over))):
+	for st: PackedVector3Array in _beds_of(_side(over, slope, 7.0)):
 		if absf(st[0].z - 64.0) > 6.0:
 			continue
 		near += 1
 		missed += int(not both.has(st[0].snappedf(0.002)))
 		aside += int(not both.has((st[0] + Vector3(0, 0, 0.5)).snappedf(0.002)))
 	_ok(near > 15 and missed == 0 and aside > 10, "RB7 %d blocks within 6 m of the border of two squares, %d of them missing or other than in one square over it; planted, half a metre aside: %d" % [near, missed, aside])
+	# RB8
+	var high_a := _side(rect, slope, 20.0)
+	var high_b := _side(next, slope, 20.0)
+	var high_o := _side(over, slope, 20.0)
+	var known := {}
+	for part: Dictionary in [high_a, high_b]:
+		for q in _wall_of(part):
+			known[q.snappedf(0.002)] = true
+	var by := 0
+	var other_ := 0
+	var off := 0
+	for q in _wall_of(high_o):
+		if absf(q.z - 64.0) < 6.0:
+			by += 1
+			other_ += int(not known.has(q.snappedf(0.002)))
+			off += int(not known.has((q + Vector3(0.0, 0.0, 0.5)).snappedf(0.002)))
+	# How high the walls stand over the ground before them, and that none of them ends in the air: every line's foot is in the ground.
+	var stands := 0.0
+	var col20 := _hill(rect, slope, 20.0)
+	for q in _wall_of(high_a):
+		stands = maxf(stands, q.y - RockBody.ground_on(rect, col20, SIDE, q.x, q.z))
+	var open_ := _open(rect, col20, _wall_of(high_a), 0.0)
+	var open_up := _open(rect, col20, _wall_of(high_a), 3.0)
+	var small := 0
+	for st: PackedVector3Array in _beds_of(high_a):
+		small += int(st[0].y > 27.0 and st[0].y < 33.0)
+	_ok(high_a["walls"] > 60 and small == 0 and stands > 5.0 and stands < 14.0, "RB8 20 m high: %d parts of walls up to %.1f m over the ground below, %d small blocks in its middle (%d at its foot and brow), %d triangles" % [high_a["walls"], stands, small, high_a["ledges"], (high_a["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3])
+	_ok(by > 100 and other_ == 0 and off > by / 2, "RB8 %d corners of walls within 6 m of the border, %d other than in one square over it; planted, half a metre aside: %d" % [by, other_, off])
+	_ok(open_ == 0 and open_up > 10, "RB8 %d open edges of the walls stand in the air; planted, 3 m higher: %d" % [open_, open_up])
 	print("test_rock_body: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 
@@ -165,7 +209,31 @@ func _kept(p: Vector3) -> bool:
 	return Rect2(0, 10, 64, 20).has_point(Vector2(p.x, p.z)) or Vector2(p.x - 27, p.z - 48).length() < 6.0
 
 
-## The beds' blocks alone (they come first in the mesh).
+## The walls' corners (they come first in the mesh).
+func _wall_of(b: Dictionary) -> PackedVector3Array:
+	return (b["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array).slice(0, b["walled"])
+
+
+## The edges that only one triangle has, away from the square's rim, with their middle over the ground: a gap one could look into.
+func _open(rect: Rect2, col: PackedFloat32Array, v: PackedVector3Array, up: float) -> int:
+	var edges := {}
+	for k in range(0, v.size(), 3):
+		for e in 3:
+			var a := v[k + e].snappedf(0.002)
+			var b := v[k + (e + 1) % 3].snappedf(0.002)
+			var key := [a, b] if a < b else [b, a]
+			edges[key] = int(edges.get(key, 0)) + 1
+	var out := 0
+	for key: Array in edges:
+		var m: Vector3 = ((key[0] as Vector3) + (key[1] as Vector3)) * 0.5
+		if edges[key] == 1 and rect.grow(-0.5).has_point(Vector2(m.x, m.z)) and (key[0] as Vector3).distance_to(key[1]) > 0.05:
+			var over := m.y + up - RockBody.ground_on(rect, col, SIDE, m.x, m.z)
+			if over > 0.05:
+				out += 1
+	return out
+
+
+## The beds' blocks alone (they come after the walls).
 func _beds_of(b: Dictionary) -> Array[PackedVector3Array]:
 	return _stones(b).slice(0, b.get("ledges", 0))
 
@@ -220,7 +288,7 @@ func _stones(b: Dictionary) -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
 	if b.is_empty():
 		return out
-	var v: PackedVector3Array = (b["arrays"] as Array)[Mesh.ARRAY_VERTEX]
+	var v := ((b["arrays"] as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).slice(b.get("walled", 0))
 	var seen := {}
 	var one := PackedVector3Array()
 	for k in range(0, v.size(), 3):

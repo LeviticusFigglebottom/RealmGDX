@@ -3541,7 +3541,7 @@ func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Nod
 	var clear: Array = gen.keep_clear.duplicate()
 	for w: Dictionary in design.falls:
 		clear.append(Vector3((w["pos"] as Vector2).x, (w["pos"] as Vector2).y, 14.0))
-	var near: Array = clear.filter(func(c: Vector3) -> bool: return b.rect.grow(c.z + 2.0).has_point(Vector2(c.x, c.y)))
+	var near: Array = clear.filter(func(c: Vector3) -> bool: return b.rect.grow(c.z + 12.0).has_point(Vector2(c.x, c.y)))      # (its room is asked for beyond the border too)
 	# The height shape's numbers are in its own cells of half a metre (_plan_commit scales it): taken for metres, the rock hung over the hill.
 	var metres := heights.duplicate()
 	for k in metres.size():
