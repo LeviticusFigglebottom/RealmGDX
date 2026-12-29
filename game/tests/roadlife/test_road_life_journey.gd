@@ -243,6 +243,7 @@ func _step_to(v: LivingValley, rl: RoadLife, to: Vector3) -> void:
 				var bp := view.body_pos(sid)
 				if RoadLifeView.in_sight(view._v, pos, fwd, bp) and Vector2(bp.x - pos.x, bp.z - pos.z).length() < float(view._v["hide_m"]) * 0.8:
 					popped += 1
+					print("  popped: %s, %.0f m off, %s" % [sid, Vector2(bp.x - pos.x, bp.z - pos.z).length(), str(rl.party(sid)).left(260)])
 		_prev_bodies = now
 
 
@@ -354,6 +355,8 @@ func _turned(v: LivingValley, rl: RoadLife, weather: String, draws_ahead: bool) 
 		var n := RoadParties.drawn_n
 		await process_frame
 		if float(rl._facts.get("storm", 0.0)) != was:
+			while not rl._round.is_empty():         # (the look the sky turned in: a road a frame)
+				await process_frame
 			rl.draws_ahead = true
 			return [RoadParties.drawn_n - n, before]
 		before += RoadParties.drawn_n - n

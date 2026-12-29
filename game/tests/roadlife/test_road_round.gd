@@ -1,16 +1,16 @@
 extends SceneTree
 ## Who is on the roads near him is looked at one road a frame, not all in one (RoadLife._go_round), and the whole list takes the place
 ## of the last one:
-##   RR1  whenever a round is whole its list is what the old way gives between the moment it was begun and this one: the same parties on
+##   RR1  whenever a round is whole its list is what the old way gave in the moment it was begun, walked on since: the same parties on
 ##        the same roads, doing the same, in the same places; for one who stands, walks, and rides as fast as a horse
 ##   RR2  no frame looks at more than its share of the roads
 ##   RR3  nobody near leaps: from frame to frame no party goes farther than with every road looked at in one frame
 ##   RR4  after hours slept and after he is set down elsewhere the next look is whole in its own frame
-##   RRp  PLANTED: who was found early in a round stands still till it is whole: RR1's look finds it
+##   RRp  PLANTED: each road is looked at at its own minute of the round: RR1's look finds it
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/roadlife/test_road_round.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
-const OFF_M := 0.12                  # (a frame's walk, and a rider's)
+const OFF_M := 0.03
 
 var fails := 0
 var v: LivingValley
@@ -51,7 +51,9 @@ func _along(mps: float, frames: int) -> Dictionary:
 			var hold := pa.global_position
 			await process_frame
 			pa.global_position = hold
-			if not rl._round.is_empty() and int(rl._round["k"]) == 1:
+			for sid: String in begun:
+				begun[sid]["pos"] += (begun[sid] as Dictionary).get("vel", Vector3.ZERO) * dt
+			if not rl._round.is_empty() and int(rl._round["k"]) == 1 and k0 != 1:
 				begun = _old_way(hold)
 			if not rl._round.is_empty() and n0 > 0 and int(rl._round["k"]) > k0:
 				g.most = maxi(g.most, int(rl._round["k"]) - k0)
@@ -68,20 +70,15 @@ func _along(mps: float, frames: int) -> Dictionary:
 			if f < 40:
 				continue
 			g.rounds += 1
-			var now_so := _old_way(hold)
 			for p: Dictionary in rl._near:
 				g.parties += 1
-				var best := INF
-				for was_so: Dictionary in [begun, now_so]:
-					var o: Dictionary = was_so.get(p["sid"], {})
-					if not o.is_empty() and o["road"] == p["road"] and o["state"] == p["state"]:
-						best = minf(best, Vector2(p["pos"].x - o["pos"].x, p["pos"].z - o["pos"].z).length())
-				if best == INF:
+				var o: Dictionary = begun.get(p["sid"], {})
+				if o.is_empty() or o["road"] != p["road"] or o["state"] != p["state"]:
 					(g.missing as Array).append([p["sid"], p["road"], p["state"]])
 				elif Vector2(p["pos"].x - hold.x, p["pos"].z - hold.z).length() < 185.0:
-					g.off = maxf(g.off, best)
-			for sid: String in now_so:
-				if begun.has(sid) and rl.party(sid).is_empty() and Vector2(now_so[sid]["pos"].x - hold.x, now_so[sid]["pos"].z - hold.z).length() < 185.0:
+					g.off = maxf(g.off, Vector2(p["pos"].x - o["pos"].x, p["pos"].z - o["pos"].z).length())
+			for sid: String in begun:
+				if rl.party(sid).is_empty() and Vector2(begun[sid]["pos"].x - hold.x, begun[sid]["pos"].z - hold.z).length() < 185.0:
 					(g.missing as Array).append(["not found", sid])
 	return g
 
@@ -134,7 +131,7 @@ func _run() -> void:
 	_gate("RR1", rounds > 60 and parties > 100 and missing.is_empty() and off < OFF_M, "a whole round is what the old way gives that moment", "%d rounds, %d parties, %d wrong %s, %.3f m off at most" % [rounds, parties, missing.size(), str(missing.slice(0, 3)), off])
 	_gate("RR2", most_over <= 0 and int(paces[1.6].most) >= 1, "a frame looks at its share of the roads and no more", "%d over; most %d" % [most_over, paces[1.6].most])
 	_gate("RR3", float(paces[1.6].leap) <= float(old[1.6].leap) + 0.05 and float(paces[11.0].leap) <= float(old[11.0].leap) + 0.05, "nobody near leaps more than before", "walking %.3f (before %.3f), riding %.3f (before %.3f)" % [paces[1.6].leap, old[1.6].leap, paces[11.0].leap, old[11.0].leap])
-	_gate("RRp", float(plant.off) >= OFF_M or not (plant.missing as Array).is_empty(), "PLANTED: standing still till the round is whole is found", "%.3f m" % plant.off)
+	_gate("RRp", float(plant.off) >= OFF_M or not (plant.missing as Array).is_empty(), "PLANTED: each road at its own minute is found", "%.3f m, %d wrong" % [plant.off, (plant.missing as Array).size()])
 	# hours pass; he is set down elsewhere
 	var bad: Array = []
 	for step in 4:

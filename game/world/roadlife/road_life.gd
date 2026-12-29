@@ -57,7 +57,7 @@ var _round := {}                       # the roads being looked at for the next 
 var _whole_next := false               # the next look takes them all in its own frame
 var _look_t := -INF                    # the valley minute of the last look, and where he stood
 var _look_at := Vector3.INF
-static var planted_no_walk := false    # tests: who was found early in a round stands still until it is whole
+static var planted_no_walk := false    # tests: each road is looked at at its own minute, not at the one the round began
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
@@ -155,8 +155,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
 	_walk_on(_near, dt)
-	if not _round.is_empty() and not planted_no_walk:
+	if not _round.is_empty():
 		_walk_on(_round["out"], dt)
+		_round["dt"] = float(_round["dt"]) + dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
 	if not _near.is_empty():
 		var mins := dt * RoadLifeMix.time_scale() / 60.0
@@ -241,7 +242,7 @@ func _begin_round(lv: Node, pos: Vector3, radius_m: float) -> Dictionary:
 	for id: String in _road_ids:
 		if (_roads[id]["bbox"] as Rect2).grow(radius_m).has_point(p2):
 			ids.append(id)
-	return {"for": _roads_for, "ids": ids, "k": 0, "n": ids.size(), "pos": pos, "r": radius_m, "out": []}
+	return {"for": _roads_for, "ids": ids, "k": 0, "n": ids.size(), "pos": pos, "r": radius_m, "out": [], "T": now_min(lv), "dt": 0.0}
 
 
 func _go_round(lv: Node, pos: Vector3, T: float, roads_now: int) -> void:
@@ -254,7 +255,7 @@ func _go_round(lv: Node, pos: Vector3, T: float, roads_now: int) -> void:
 	var k := int(_round["k"])
 	var to := mini(k + maxi(1, roads_now), ids.size())
 	while k < to:
-		_look_at_road(lv, _round, ids[k], T)
+		_look_at_road(lv, _round, ids[k], T if planted_no_walk else float(_round["T"]))
 		k += 1
 	_round["k"] = k
 	if k < ids.size():
@@ -278,11 +279,14 @@ func _look_at_road(lv: Node, g: Dictionary, id: String, T: float) -> void:
 	var r: Dictionary = _roads[id]
 	var pos: Vector3 = g["pos"]
 	var out: Array = g["out"]
+	var since: float = g["dt"]                         # (all roads are looked at as they were when the round began: who goes from one to the next is missed by neither)
 	var r2 := float(g["r"]) * float(g["r"])
 	var ctx := ctx_for(lv, r, T)
 	for p_v: Variant in RoadParties.parties_on(RoadLifeMix.doc(), r, ctx):
 		var p: Dictionary = p_v
 		_world_place(lv, r, p)
+		if since > 0.0:
+			_walk_on([p], since)
 		var pp: Vector3 = p["pos"]
 		var dx := pp.x - pos.x
 		var dz := pp.z - pos.z
