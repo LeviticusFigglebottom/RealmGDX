@@ -13,7 +13,7 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**NOW: 5acdee5ea046e8ec83d3bd20c906e06606408e71. Not final.** QA: play this one.
+**NOW: 1a866ae00a071ed8c129489bb7cbd22cbc405924 (5acdee5ea0 and motion's third round). Not final.** QA: play this one.
 
 **Missing, in this order:** (1) WEAPONS' small commit for the look of the blood: without it nothing goes to the owner; (2) the full batch, once, on that sha; (3) PEOPLE's second sha, the killing in the inn; without it the join goes as it is, a second cut does nothing to a townsman who lies there; (4) N, if in time.
 **LEAD: the full batch is more than one machine carries** (1,094 rows in the core list; two games fit here). My order lets me write only this page, so please put the request to the runners: `bash tools/ci/run_godot_headless_ci.sh --list --profile core`, part k of 8 = every eighth row from row k on. I name the sha here when (1) is in, and take the part you leave me.
@@ -26,7 +26,7 @@
 | U, rows 6 and 7; FORBID; the siege | 02d743e6b3, e48b868dd3, 829fa50661 | U's fair inside the ten commits' caches; the siege: nothing |
 | DB, row 8 | 85b2f01a98 | nothing |
 | Interface | f9a256cb4b, 63243a8421, 9f67f5f13f | the fair's day from U, "for every people" from the interface; the collectors from U; rows 1 to 5 stay N's, and the keeper remembers the round too; 0d9a5b5056 (row 2, the guest's pack) |
-| Motion | 8e1d793f65, 29dd8411c9, e3ef681b19 | nothing |
+| Motion | 8e1d793f65, 29dd8411c9, e3ef681b19, 4c6749555f | nothing |
 | Weapons | 1d38ea0a90 | nothing |
 | Perf | bfbdeffb9c | nothing |
 | People | 154bf5b57d (the talk's keys), dbc04a0225 | nothing; `valley_mounts` ground is perf's |
@@ -39,7 +39,7 @@
 - `data_tools_ci`, begun on 2fb34dd84d and run while small gate commits came in: 109 of 112. The three reds (client_prefs twice, mod_lint) are cured and green each by itself; the whole list has not run again since.
 - 2fb34dd84d (all but people, U's siege and the interface's second round), 31 suites: 30 green, among them **q13_round_and_debt whole: the quests after F9 and a long sleep, and the old debt, are cured in the join**; tpose_detector, wind_mercy_lock, the bow, the blood, fight_by_keys, horse_ground, valley_mounts, foes_come, every_foe_hurts, crime_seen, first_evening, z_first_hour. Red: `test_combat_sys` 1 of 123, `outlaw_caster`, old (red on 86ae59887d too).
 - 8a56b1d83a and c1058161e7, some fifty suites more; what was red there is cured by a commit that is in: the bench at Belabrook (n_evening_e2e, green on b915e3b694), the leap, the horse's ground. laws_journey green on 6e223240e7 with the mended test; hamlet_play 14 of 14, enlist_journey, n_evening, db_bosses_e2e, stop_and_ask, war_first_minutes.
-- 5acdee5ea0: the short lints; some thirty suites run now, with people's, the siege's, `test_country_kept` and `test_country_settings`.
+- 5acdee5ea0: every_script_loads, toast_whole, whole_notices. `test_struck_people` SP3 red once (locked on, the first blow does not land) with four games on the machine; it runs again. On 1a866ae00a some thirty suites run now, with people's, the siege's, `test_country_kept` and `test_country_settings`.
 
 **Not proved:** the full batch; old journeys against 86ae59887d by worldgen's comparison (people bring other rooms for NEW journeys, `RoomsSwitch`; a save without the number keeps its own, by reading); **nobody has seen any of it on a card or on Windows by me.**
 **Open questions to N** (the lead has passed them on): `journey["wade_saved"]` is one for all players; `grave_only` drops what is told once only and the speaker's own request.
