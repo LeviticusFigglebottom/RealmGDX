@@ -47,7 +47,10 @@ func _assaults() -> int:
 func _somebody(bold := -1) -> ValleyResidents.Agent:
 	var at := v.player_actor.global_position
 	var best: ValleyResidents.Agent = null
+	var straw := v.combat_encounters.get_lock_on_candidates(0, false).filter(func(t: Dictionary) -> bool: return String(t["id"]).begins_with("dummy"))
 	for a: ValleyResidents.Agent in res.agents:
+		if straw.any(func(t: Dictionary) -> bool: return (t["point"] as Vector3).distance_to(a.pos) < 4.0):
+			continue                     # a straw man at their side would take the blow
 		if a.age == "child" or a.key in used or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or a.hidden_as_duelist or res.external_hold.has(a.eid):
 			continue
 		if bold >= 0:

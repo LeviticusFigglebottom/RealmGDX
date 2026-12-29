@@ -82,8 +82,16 @@ func _live() -> void:
 	var cell: Vector3 = ValleyLawLife.of(v).places(v)["cell_door"]
 	var d0 := Vector2(from.x - cell.x, from.z - cell.z).length()
 	var t0 := Time.get_ticks_msec()
+	var trail: Array = []                # each two metres of the way: seconds, how far from the door, from the player, still held, the walk's end
+	var said_at := Vector3.INF
 	while String(af["step"]) == "led" and Time.get_ticks_msec() - t0 < 140000:
+		if said_at == Vector3.INF or a.pos.distance_to(said_at) > 2.0:
+			said_at = a.pos
+			var h: Dictionary = night()._held.get(who, {})
+			trail.append([snappedf((Time.get_ticks_msec() - t0) / 1000.0, 0.1), roundi(Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()),
+				roundi(a.pos.distance_to(v.player_actor.global_position)), not h.is_empty(), h.get("done")])
 		await _frames(10)
+	print("INFO LS1b from %s to the door %s, the step now '%s' after %.0f s of the game, the affair %s, trail %s" % [from, cell, af["step"], night()._at, night().affair(v).get("who", 0) == who, trail])
 	var d1 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
 	_gate("LS1b", String(af["end"]) == "caught" and d1 < 6.0 and d1 < d0, "led to the lock-up on their own feet", "%.0f m, then %.1f m" % [d0, d1])
 
