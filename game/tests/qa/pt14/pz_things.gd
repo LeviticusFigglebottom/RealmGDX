@@ -68,16 +68,27 @@ func do_stable() -> void:
 		p.look_at(hb.global_position)
 		await p.idle(0.6)
 		var pr := p.hud_prompt()
+		var md := Vector2(m.master_pos.x - a.global_position.x, m.master_pos.z - a.global_position.z).length()
+		var row := "she %.0f deg off his look; Maud %.1f m, %.0f deg off; rail %.1f m; reach %.2f; own target %s; can_mount %s" % [ValleyMounts._look_off(a, hb.global_position), md, ValleyMounts._look_off(a, m.master_pos), Vector2(m.stable_anchor().x - a.global_position.x, m.stable_anchor().z - a.global_position.z).length(), ValleyMounts._reach(a.global_position, hb), str(m.interact_target(0)), str(m.can_mount(0))]
 		var d := a.global_position.distance_to(hb.global_position)
 		await p.key("E")
 		await p.idle(3.5)
 		var up := m.is_mounted(0)
 		ok += int(up)
+		o_("  " + row)
 		o_("from %d deg (0 her head, 90 her left) set %.1f m off the wish, walked to %.2f m (%.2f): prompt '%s' -> %s%s" % [deg, there, d, left, pr, "IN THE SADDLE" if up else "NOT", "" if up else "; panel '%s', card %s, toasts %s" % [p.panel(), p.card_text().left(160), str(p.toasts.slice(-2).map(func(x: Dictionary) -> String: return String(x.text)))]])
 		if up:
 			var h0 := hb.global_position
-			await p.walk_keys(h0 + hb.forward() * 6.0, 1.5, 4.0)
-			o_("   she goes %.1f m by W" % h0.distance_to(hb.global_position))
+			var far := 0.0
+			for turn: float in [0.0, 90.0, 180.0, 270.0]:
+				p.look_at(h0 + hb.forward().rotated(Vector3.UP, deg_to_rad(turn)) * 9.0)
+				p.raw_key(KEY_W, true)
+				await p.idle(2.5)
+				p.raw_key(KEY_W, false)
+				far = maxf(far, h0.distance_to(hb.global_position))
+				if far > 2.0:
+					break
+			o_("   she goes %.1f m by W, his seat %s" % [far, m.is_mounted(0)])
 			await p.key("E")
 			await p.idle(2.5)
 			o_("   E again: mounted %s, he stands %.2f m from her, on the floor %s" % [m.is_mounted(0), a.global_position.distance_to(hb.global_position), a.is_on_floor()])
@@ -85,8 +96,10 @@ func do_stable() -> void:
 				await p.close_all()
 				m.dismount(0, true)
 				await p.idle(1.0)
-			m.stall_again(0, "bramble")                          # HARNESS: back to her place
-			await p.idle(1.0)
+			m.stall_again(0, "bramble")                          # HARNESS: back to her place, saddled
+			await p.idle(0.5)
+			m.saddle_horse(0)
+			await p.idle(0.5)
 		else:
 			await p.close_all()
 	o_("%d of 8 sides put him in the saddle at the first press" % ok)
@@ -96,8 +109,20 @@ func do_stable() -> void:
 func do_stairs() -> void:
 	var dz: RegionDesign = w.region.design
 	var all: Array = []
+	var kit: Object = w.region.get(&"sites_kit")
 	for rec: Dictionary in dz.settlement_recs:
-		for dr: Dictionary in SettlementDoors.doors_of(dz, rec):
+		var types := {}
+		for st: Dictionary in dz.sites:
+			if String(st.get("settlement", "")) == String(rec["id"]):
+				for q: Dictionary in st.get("parts", []):
+					types[String(q["type"])] = int(types.get(String(q["type"]), 0)) + 1
+		o_("%s: %s" % [rec["id"], str(types).left(900)])
+		if OS.get_cmdline_user_args().has("only=list"):
+			continue
+		var c: Vector2 = rec["pos"]
+		await down(Vector3(c.x, w.ground_y_at(c.x, c.y) + 0.1, c.y))          # (HARNESS: there, so that its houses are grown and their doors known)
+		await p.idle(6.0)
+		for dr: Dictionary in SettlementDoors.doors_of(dz, rec, kit):
 			var rise := float(dr["floor_y"]) - float(dr["ground_y"])
 			if rise > 0.5:
 				all.append([rise, dr, String(rec["id"])])
@@ -148,15 +173,15 @@ func do_cast() -> void:
 	var said: Array = []
 	sp.cast_submitted.connect(func(_s: int, r: Dictionary) -> void: said.append("%s %s%s" % [r.get("spell", "?"), "ok" if bool(r.get("ok", false)) else "REFUSED", (": " + String(r.get("why", ""))) if String(r.get("why", "")) != "" else ""]))
 	sp.cast_refused.connect(func(_s: int, s2: String, why: String) -> void: said.append("%s refused: %s" % [s2, why]))
-	for hand_: String in ["staff", "sword", "nothing"]:
-		for _q in 8:
-			if inhand().contains(hand_) or (hand_ == "sword" and not inhand().contains("staff") and inhand() != "nothing"):
-				break
-			if hand_ == "nothing":
-				break
-			await p.key("Q")
-			await p.idle(1.0)
-		if hand_ == "nothing":                                          # as a player: the pack, "Put away"
+	var gear: PlayerGear = p.v.valley_gear.gear
+	var cells := {}
+	for c in range(1, 10):
+		var q: Dictionary = gear.quick(c)
+		if not q.is_empty():
+			cells[c] = "%s %s" % [q.get("kind", "?"), q.get("name", q.get("item_id", "?"))]
+	o_("his quick bar: %s" % str(cells))
+	for hand_: String in ["staff", "bare", "sword"]:
+		if hand_ == "bare":                                          # as a player: Q once more on the same, or the pack's "Put away"
 			await p.key("I")
 			await p.idle(1.0)
 			for x: Button in root.find_children("*", "Button", true, false):
@@ -165,17 +190,23 @@ func do_cast() -> void:
 					break
 			await p.idle(0.5)
 			await p.close_all()
-			await p.idle(0.5)
-		o_("in hand: %s" % inhand())
-		for k: Array in [["5", KEY_5], ["6", KEY_6], ["7", KEY_7], ["TAB", KEY_TAB]]:
-			p.raw_key(k[1], true)
+			await p.idle(0.8)
+		else:
+			for _q in 8:
+				if inhand().contains("staff") == (hand_ == "staff") and inhand() != "nothing":
+					break
+				await p.key("Q")
+				await p.idle(1.0)
+		o_("HAND %s: in hand %s, by the bar %s" % [hand_, inhand(), p.v._active_archetype()])
+		for c: int in [5, 6, 7, 8, 9]:
+			cells[c] = str(gear.quick(c)).left(70)
+			p.raw_key(KEY_0 + c, true)
 			await p.frames(3)
-			p.raw_key(k[1], false)
+			p.raw_key(KEY_0 + c, false)
 			await p.idle(0.7)
-			var el := sp.element_of(0)
 			var bits: Array = []
 			for how: String in ["G", "LMB"]:
-				if how == "LMB" and hand_ != "staff":
+				if how == "LMB" and hand_ == "sword":
 					continue
 				said.clear()
 				var a := p.v.player_actor
@@ -186,15 +217,15 @@ func do_cast() -> void:
 					p.raw_key(KEY_G, true)
 				else:
 					p.mouse(MOUSE_BUTTON_LEFT, true)
-				await p.idle(0.2)
+				await p.idle(0.7 if how == "LMB" else 0.2)
 				if how == "G":
 					p.raw_key(KEY_G, false)
 				else:
 					p.mouse(MOUSE_BUTTON_LEFT, false)
 				await p.idle(1.6)
 				bits.append("%s: %s, will %.0f->%.0f, told %s" % [how, str(said), will0, float(sp.will_of(int(a.actor_id)).cur), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(90)))])
-				await p.idle(1.5)
-			o_("   key %s: ready '%s', panel '%s'; %s" % [k[0], el, p.panel(), " || ".join(bits)])
+				await p.idle(4.0)
+			o_("   key %d (%s): ready '%s', in hand %s; %s" % [c, cells[c], sp.element_of(0), inhand(), " || ".join(bits)])
 			await p.close_all()
 	# spent to the last: ten casts at once, a wait, and again
 	for _q in 8:
@@ -306,22 +337,42 @@ func do_door() -> void:
 			if pr.containsn("step out") or pr.containsn("leave") or pr.containsn("outside") or pr.containsn("square") or pr.containsn("go out"):
 				break
 		print("[door] the words at the way out: '%s'" % pr)
-		await key_("E")
-		for _i in 40:
+		p.raw_key(KEY_E, true)
+		await physics_frame
+		await physics_frame
+		p.raw_key(KEY_E, false)
+		var up := false
+		for _i in 60:
 			await process_frame
-		if la.active_scene_id == "inn" and not la.is_veiled():
+			if la.is_veiled() or la.active_scene_id != "inn":
+				up = true
+				break
+		if not up:
 			print("[door] HARNESS lets him out (he stands %.1f m from where he came in)" % a.global_position.distance_to(sc.bubble.spawn_at))
 			la.leave_interior_veiled({})
 		t = Time.get_ticks_msec()
 		spam = 0
-		while Time.get_ticks_msec() - t < 120000 and (la.is_veiled() or not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done)):
-			p.raw_key(KEY_E, true)                                       # the impatient man
+		var there := 0
+		var under := 0
+		while Time.get_ticks_msec() - t < 120000 and (there < 90 or la.is_veiled()):          # the impatient man: E all the while, and 90 frames after
+			if la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done and la.active_scene_id != "inn":
+				there += 1
+				var lv := la.active_world as LivingValley
+				if there == 1:                                        # HARNESS: he stands at the door again already while the card is up
+					var e2 := FlagonDoor.of(lv).entry()
+					var q2: Vector3 = (e2["door"] as Vector3) + (e2["out_dir"] as Vector3) * 1.3
+					lv.world.teleport_player(lv.player_actor, Vector3(q2.x, lv.world.ground_y_at(q2.x, q2.z) + 0.1, q2.z))
+					lv.player_ctrl.cam_yaw = atan2((e2["out_dir"] as Vector3).x, (e2["out_dir"] as Vector3).z)
+				if la.is_veiled():
+					under += 1
+			p.raw_key(KEY_E, true)
 			await process_frame
 			p.raw_key(KEY_E, false)
 			await process_frame
 			spam += 1
-		await process_frame
-		print("[door] the card fell after %d ms and %d presses of E under it; now in '%s'" % [Time.get_ticks_msec() - t, spam, la.active_scene_id])
+			if there > 0 and la.active_scene_id == "inn":
+				break
+		print("[door] after %d ms and %d presses of E, %d of them at the door under the card: now in '%s', veiled %s" % [Time.get_ticks_msec() - t, spam, under, la.active_scene_id, la.is_veiled()])
 		for _i in 120:
 			await process_frame
 		if la.active_world is LivingValley:
