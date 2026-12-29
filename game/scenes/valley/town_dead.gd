@@ -9,7 +9,7 @@ extends RefCounted
 
 const BODY := "fallen:"
 const KIND := "town_dead"
-const REACH_M := 1.9
+const REACH_M := 2.4                 # to the middle of the body, which is a person long: from where he struck them down he can give a hand
 const DRAW_M := 70.0
 const LIES_ON := 1.0e9                # the encounter's own clock for a body: this one is not its to take away
 
