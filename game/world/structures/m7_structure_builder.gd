@@ -1055,6 +1055,8 @@ class BuildState:
 static func build_boxed_stair(st: BuildState, x0: int, x1: int, z0: int, z1: int, rz0: int, rz1: int,
 		g_y: int, u_y: int, foot_x: int, z_lo: int, dir_x: int,
 		from_floor := &"ground", to_floor := &"upper", going := STAIR_GOING) -> Dictionary:
+	if is_instance_valid(st.host.pieces):
+		st.host.pieces.foot(Vector3i(foot_x - dir_x * 8, g_y, z_lo + 8))
 	var rise_total := u_y - g_y
 	var n_risers := ceili(float(rise_total) / float(STAIR_RISER))
 	var riser := float(rise_total) / float(n_risers)

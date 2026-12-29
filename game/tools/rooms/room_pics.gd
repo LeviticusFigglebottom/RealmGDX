@@ -52,6 +52,8 @@ func _run() -> void:
 				part["rooms"] = rev
 			var pf: Dictionary = RegionSites.new().prefab(part)
 			var dw := SettlementDoors.doorway_of(pf)
+			if kind == "tavern_hall":            # a prop has no door on record: the front door
+				dw = {"at": Vector3(0.0, 0.1, 4.5), "n": Vector3(0.0, 0.0, 1.0)}
 			if dw.is_empty() or pf.get("mesh") == null:
 				print("NO DOOR ", kind)
 				break

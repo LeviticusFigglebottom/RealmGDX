@@ -1,5 +1,5 @@
 extends SceneTree
-## Every kind of interior the world can grow, measured (RoomAudit, RoomPieces; docs/ROOMS.md). Geometry only: nothing is
+## Every kind of interior the world can grow, measured (RoomAudit, RoomPieces). Geometry only: nothing is
 ## meshed, nothing is played.
 ##   godot --headless --path game --script res://tools/rooms/audit_rooms.gd -- [kinds=tavern,smithy] [seeds=3] [shard=0/4]
 ##        [out=<file.json>] [verbose=1] [map=1: its plan in signs] [before=1: as older journeys have it]
@@ -99,6 +99,7 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 			for u: Array in meta.get("uses", []):
 				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF or kind == "shop_house" and String(u[0]) == "hearth", "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal), int(meta["gy"]) if int(meta.get("m", 0)) == 1 else -1)
+	uses.append_array(led.feet)
 	if not au.stand_in(door, out, level, uses) and list_pieces:
 		for k in range(0, 40, 3):
 			var col := ""

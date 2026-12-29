@@ -1,5 +1,5 @@
 extends SceneTree
-## People on the seats of a room (docs/ROOMS.md): the smallest and the largest who come there, posed as ValleyResidents and
+## People on the seats of a room: the smallest and the largest who come there, posed as ValleyResidents and
 ## SettlementCrowd pose them, on every recorded seat of the Flagon's hall, against the hall's own voxels.
 ##   SB1  nothing of the body is in the table, the wall or another piece; the thighs press no deeper into the bench than cloth gives
 ##   SB2  they sit on the bench and not over it, and no foot hangs more than a hand over the floor

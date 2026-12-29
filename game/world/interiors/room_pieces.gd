@@ -18,6 +18,7 @@ const WARE_UP := 14                  # as high as it stands over its board
 var list: Array[Dictionary] = []      # {kind, lo, hi, n, vox: {Vector3i: id}, hit: {other piece's index, or -1 for the building: voxels}}
 var owner := {}                       # Vector3i -> index in `list`
 var layers := {}                      # Vector3i -> [[owner, id] ..], first what stood there before any piece
+var feet: Array[Dictionary] = []     # where one stands before a stair, as RoomAudit has places of use
 var _wares := {}                      # board -> its ware
 var _over := {}                       # Vector2i(x, z) -> the board there
 var _depth := 0
@@ -29,6 +30,10 @@ func open(kind: StringName) -> void:
 	if _depth == 1:
 		_cur = list.size()
 		list.append({"kind": String(kind).trim_prefix("_"), "lo": Vector3i.ONE * 9999, "hi": Vector3i.ONE * -9999, "n": 0, "vox": {}, "hit": {}})
+
+
+func foot(p: Vector3i) -> void:
+	feet.append({"kind": RoomAudit.STAIR, "at": [Vector2i(p.x, p.z)], "y": p.y, "staff": true, "yard": false})
 
 
 func close() -> void:

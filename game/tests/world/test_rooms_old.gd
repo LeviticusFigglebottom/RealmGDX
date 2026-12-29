@@ -4,7 +4,8 @@ extends SceneTree
 ##   OR1  the same voxels as then
 ##   OR2  with the number the house is another (so the kind is rightly in RoomsSwitch.KINDS), and twice the same
 ##   OR3  no kind whose rooms the number changes is missing from RoomsSwitch.KINDS
-##   godot --headless --path game --script res://tests/world/test_rooms_old.gd [-- print=1: the table, from old code]
+##   godot --headless --path game --script res://tests/world/test_rooms_old.gd [-- kinds=a,b] [print=1: the table, from old code]
+## A sine or a noise in a builder can round otherwise on another system: the table then has a second row, "<kind>|linux".
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const TABLE := "res://tests/world/rooms_before.json"
@@ -28,12 +29,16 @@ func _initialize() -> void:
 	for k: String in RoomsSwitch.KINDS:
 		if k == "tavern_hall":
 			continue                         # test_tavern_interior has it
-		_ok("OR1", _hash(k, 0) == String(was.get(k, "?")), "%s as before the first pass" % k)
+		if not _asked(k):
+			continue
+		var old := _hash(k, 0)
+		_ok("OR1", old == String(was.get(k, "?")) or old == String(was.get(k + "|linux", "?")), "%s as before the first pass (%s)" % [k, old])
 		var now := _hash(k, RoomsSwitch.FIRST_PASS)
-		_ok("OR2", now != String(was.get(k, "?")) and now == _hash(k, RoomsSwitch.FIRST_PASS), "%s is set out, and each time alike" % k)
+		_ok("OR2", now != old and now == _hash(k, RoomsSwitch.FIRST_PASS), "%s is set out, and each time alike" % k)
 	for k: String in was:
-		if k not in RoomsSwitch.KINDS:
-			_ok("OR3", _hash(k, RoomsSwitch.FIRST_PASS) == String(was[k]), "%s is the same house with the number" % k)
+		if k not in RoomsSwitch.KINDS and _asked(k):
+			var one := _hash(k, RoomsSwitch.FIRST_PASS)
+			_ok("OR3", one == String(was[k]) or one == _hash(k, 0), "%s is the same house with the number" % k)
 	print("ROOMS_OLD_SUMMARY: passed=%d failed=%d total=%d" % [_n - _fails, _fails, _n])
 	quit(1 if _fails > 0 else 0)
 
@@ -42,6 +47,13 @@ func _ok(id: String, c: bool, what: String) -> void:
 	print("  [%s] %s :: %s" % ["PASS" if c else "FAIL", id, what])
 	_n += 1
 	_fails += 0 if c else 1
+
+
+func _asked(kind: String) -> bool:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("kinds="):
+			return kind in a.trim_prefix("kinds=").split(",")
+	return true
 
 
 func _list() -> Array:

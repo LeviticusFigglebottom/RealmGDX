@@ -1178,6 +1178,8 @@ static func build_straight_stair(st: _BuildState, g_y: int, u_y: int, foot_x: in
 		dir_x: int, wall_x0: int, wall_x1: int, wall_z0: int, wall_z1: int,
 		from_floor := &"ground", to_floor := &"upper", going := STAIR_GOING,
 		cut_deck := true, upper_balustrade := true, stone_stair := false) -> Dictionary:
+	if is_instance_valid(st.host.pieces):
+		st.host.pieces.foot(Vector3i(foot_x - dir_x * 8, g_y, z_lo + 8))
 	var rise_total := u_y - g_y
 	var n_risers := ceili(float(rise_total) / float(STAIR_RISER))
 	var riser := float(rise_total) / float(n_risers)
