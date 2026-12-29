@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt4 (part, 23:05 UTC, 159 to come)
+# Result 1229_222413_lead-core_gt4 (part, 23:06 UTC, 159 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 18 pass, 8 not green; SCRIPT ERROR 0
 
@@ -9,6 +9,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **NEW** **row 44 test_data_packs: 28 of its 29 red rows are NOT the bake.** The bake cures one (cache.no_pack_still_hits_the_shipped_files, inn). The 28 are `parity.*` on data/ai (the folder's list, combat_enemies, mounts, belorgard_places): `tools/mod_lint/tests/fixtures/expected.json` was last written on batch 9 and data/ai has changed since (flagon_hall.json and flagon_house.json are new, six files changed). `python3 tools/mod_lint/tests/gen_expected.py --check` says so itself; **cure: run it without --check and commit the file.** Not the game's fault; the Python gate of mod_lint will be red by the same.
 - **OLD** row 32 test_bare_foes_aim, nine rows (BF1 to BF4) of the staff's spell: the same nine with the same figures on 86ae59887d and fed5ee5cde; the test's, not the game's: GT3 has shown why (RES_1229_181704_weapons_gt3).
 - **OLD** row 92 test_news_has_words NW2: the same on 86ae59887d and on a repeat. The lines are good English for a lost caravan ("the wagons never came through", "a line of wheel marks"); the row looks for the words caravan or carts alone. The test's; "wagons" added to it cures it.
+- **OLD** row 56 test_pack_preset_off_e2e, 7 of 8: S7 the notice of a pack that is off: the same on 86ae59887d and on a repeat. By reading, the test's: it takes the FIRST line of the notice that holds "which is off", and that line is now the watchman's ("A watchman calls after the last cart ..."): two notices stand in one. The sentence itself is there, else the row's text would be empty. Let _said_off() take the line that holds the words.
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
