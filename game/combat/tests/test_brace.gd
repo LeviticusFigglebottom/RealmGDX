@@ -219,8 +219,9 @@ func _ride(man: String, aside := 0.0, sees_m := 99.0, sprint := true) -> Diction
 	var seat := MountGear.fall_check({}, 0.0, true)
 	st.rider.hit_taken.connect(func(info: Dictionary) -> void: blow.merge(info, true))
 	st.go(Vector3(0, 0, 1), sprint)
+	st.rider.want_crouch = not sprint          # (held in to a walk: her plain trot is 6.4 m/s by now, and a charge)
 	var t := 0.0
-	while t < (14.0 if sprint else 34.0) and st.hb.global_position.z < 50.0:
+	while t < (14.0 if sprint else 44.0) and st.hb.global_position.z < 50.0:
 		var was := st.hb.speed
 		st.step()
 		var near := st.hb.global_position.distance_to(at) < sees_m
