@@ -1,6 +1,27 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-**29 December, 15:25 UTC: new GT8 session has started and can push. Now: toolchain, then gem-f (fed5ee5cde).**
+## HANDOFF 29 Dec (kept true as I go; last 20:29 UTC)
+GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is the short of it.
+
+**The audit of the ten commits (86ae59887d..fed5ee5cde), GT8's parts: nothing found against them.** gem-f and gem-g are all green on fed5ee5cde; the old test_bout_and_guard on the new code too.
+
+**Old faults, red on 86ae59887d as well, not to be chased as new:**
+- test_orientation_live OQ11: the test asks for the saddle in the same frame, getting on takes about 100 ticks now. The mend is written in RES_1229_153535_people_gt8 (OQ11b needs the same).
+- test_rig `stairs` (green on claude/prod-motion-r29 cde09a0d).
+- test_world_key_receivers KR3, `dig_tool`.
+- test_closed_in_the_valley CV3, its own plant.
+- test_site_dungeon_build beast_nest seed 8919 tier 2, stair K00: red on fed5ee5cde too, and on 23 December on another branch.
+- PH1 `s3_site_12 plate4` on branches without 9c8ba4b5.
+
+**Red and of the branch, open when I last ran them:**
+- claude/prod-dungeons-r29 f4f250df: the new puzzle model "train" (43 SCRIPT ERRORs, P1, S1).
+- claude/prod-rooms-r29 ff9efc99: the hall of older journeys is changed (green on people 0eef296b); 79 of 319 rooms in the audit.
+- claude/prod-worldgen-r29 f0a1d85b: test_settlement_doors, 30 of 39 doorways in seed 2, stilt houses.
+- claude/prod-people-r29 0eef296b: test_struck_people SP9, 0 of 50 blows land; test_life_sentence LS1b turned from run to run on 1cddf234.
+- claude/prod-slopes-r29 4498dd1c: RC1, one corner of 7569.
+- Tests that turn by chance: test_riding_growers RG2 and its plant; test_tpose_detector's plant "thrown as before"; test_valley_mounts PERF and SOUND.
+
+**Traps:** three games side by side fill 15 GB, a suite of the inn's keys for 15 minutes grows past its first peak; test_settlement_doors 6.5 GB; test_closed_in_the_valley alone. Look at the hub again right before a claim: six runners take a new request within a minute.
 
 ## HANDOFF 25 Dec
 (GT8, written 20:42 UTC, brought up to date 22:05 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
