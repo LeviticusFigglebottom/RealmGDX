@@ -2,7 +2,7 @@
 
 **29 December, 15:26 UTC: new GT5 session has started and can push. The toolchain stands since 15:40 UTC (fed5ee5c); gem-c runs, 86ae5988 is being built for comparisons.**
 
-Heartbeat: 2026-12-29 18:16 UTC; running: test_horse_ground; 1 jobs queued or running
+Heartbeat: 2026-12-29 18:30 UTC; running: test_horse_ground_again_on_e0b35b2e test_settlement_people; 3 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
