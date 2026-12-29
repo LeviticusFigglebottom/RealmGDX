@@ -106,7 +106,7 @@ func _run() -> void:
 		ok("FH6", bool(v.world.landscape.call(&"in_tavern", g[1])), "in the hall: " + String(g[0]), (g[1] as Vector3) - (e["room_center"] as Vector3))
 		ok("FH6", _room_at(v, g[1]) >= 2, "a man can stand at them within reach, clear of walls and benches: " + String(g[0]), _room_at(v, g[1]))
 	var hall := FlagonHall.of(v)
-	for id: String in ["kettle", "cask", "book"]:
+	for id: String in ["bed", "kettle", "cask", "book"]:
 		var p := hall.at(id)
 		var c := hall.interact_candidates(p + (e["room_center"] as Vector3 - p).normalized())
 		ok("FH7", c.any(func(x: Dictionary) -> bool: return String(x["ref"]) == id) and hall.prompt_for({"ref": id}) != "", "in the hall and in the key's reach: " + id, [p - (e["room_center"] as Vector3), c.size()])

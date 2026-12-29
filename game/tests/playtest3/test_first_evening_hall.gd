@@ -155,6 +155,8 @@ func _go() -> void:
 	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
 	var t0: int = p.tick()
 	print("INFO to the bar: %s | '%s'" % [await p.go(bar, 0.5, false), p.hud_prompt()])
+	p.look_at(FlagonHall.of(p.v).at("bed"))
+	await p.frames(6)
 	var asked: Array = []
 	for _round in 3:                     # by day the wait for dusk is offered first, then the night
 		await p.key("E")
