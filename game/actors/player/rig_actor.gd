@@ -3071,6 +3071,14 @@ static func swings_aside(from: Array, to: Array) -> float:
 	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
+static var over_tables := true      # (false: the test's planted fault)
+
+## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
+## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body.
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox) -> bool:
+	return over_tables and not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre())
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
@@ -3081,7 +3089,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
