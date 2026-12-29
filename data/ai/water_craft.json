@@ -17,7 +17,7 @@
       "short": "Not enough in your purse for that, friend.",
       "returned": "Back in one piece. Here's your deposit.",
       "shut": "The boat shed is shut. Osric opens at six.",
-      "have_boat": "You already have a boat on the water."
+      "have_boat": "You already have a boat on the water.", "saved": "There you are, and the right way up. I'd a boathook in one hand and my supper in the other. Sit down before you fall down.", "heard": "You're the one Osric fished out. He says you weigh more than you look. He says that of everybody.", "thanked": "He looks at the pond. \"I've had out two sheep, a cart and a priest. You were lighter than the priest. Mind that river, now.\""
     }
   },
   "boats": {
@@ -72,7 +72,7 @@
     "sunk": "Your boat has swamped. Swim for it!"
   },
   "card": {
-    "title": "Wade's Boats",
+    "thank": "Thank him", "thank_hint": "He had you out of the water with a boathook.", "title": "Wade's Boats",
     "subtitle": "Osric Wade, boatwright",
     "hire": "Hire a skiff ({fee} copper, {deposit} deposit)",
     "hire_hint": "Moored back at this jetty, the deposit is returned.",

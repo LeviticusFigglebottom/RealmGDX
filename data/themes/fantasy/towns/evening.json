@@ -82,7 +82,7 @@
   "dice_lost": "{who} has it with {sum}, and stacks the coppers into a small tower.",
   "dice_all_out": "Everybody threw his one. The table roars, and each takes his own back.",
   "met_title": "{who}, by the door",
-  "met_prompt": "[@interact] Take leave with {who}",
+  "met_prompt": "[@interact] Let {who} show you the way",
   "met_go": "Shake hands and go",
   "met_said": "{who} walks with you as far as the last house and points with the whole arm. \"{way}. You can't miss it. Well, you can. My cousin did.\" There is a heel of bread in your hand that was not there before.",
   "met_pin": "{place}, as {who} showed it",
@@ -314,7 +314,7 @@
  },
  "road": {
   "matter_here": ["{who} puts the pot down. \"You've seen it, then. {hint}\"", "\"Since you ask,\" says {who}, and three people find something to look at in their pots. \"{hint}\""],
-  "matter_there": ["\"Go to {village}, {dir} of here,\" says {who}. \"I was there with the cart: {breath}.\"", "{who} draws on the table with a wet finger. \"Here is us. {dir}, here, is {village}, and {breath}.\""],
+  "matter_there": ["\"Go to {village}, {dir} of here,\" says {who}. \"I was there with the cart: {breath}.\"", "{who} draws on the table with a wet finger. \"Here is us. And here, {dir}, is {village}, and {breath}.\""],
   "market": ["\"There's a market in {village} {when}, {dir} of here,\" says {who}. \"With horses at the rail. Feel her legs before you pay, whatever he tells you.\"", "\"{village}, {when}, {dir} of here,\" says {who}. \"Market, and a rail with horses. The dealer cries when he sells one. Watch his eyes: they stay dry.\""],
   "place": ["{who} thinks about how to put it. \"{line}\"", "The talk goes back and forth, and in the end it is {who} who says it. \"{line}\""]
  },

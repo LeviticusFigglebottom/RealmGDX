@@ -135,6 +135,7 @@
   "nothing_to_sell": "You carry nothing {keeper} buys.",
   "closed_body": "The door is barred. {name} opens at {open}.",
   "closed_rest": "The door is barred: it is the day of rest, and {keeper} keeps it. {name} opens again tomorrow at {open}.",
+  "closed_knock": "The door is barred, and there is a light under it. You knock. {keeper} opens by a hand's breadth, looks you up and down, and grumbles that a bed is a bed.",
   "closed_curfew": "The door is barred: the curfew is on, and nobody is served while it stands.",
   "banned_body": "{keeper} will not serve you after what you did.",
   "act_done": "{text}",
