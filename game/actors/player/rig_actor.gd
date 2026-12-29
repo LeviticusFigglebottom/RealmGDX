@@ -173,6 +173,10 @@ var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
+var _edge_cut := ""           # the cut it was chosen for
+## Once a cut (18 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick; taken for a new cut, that had
+## the edge chosen anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
+static var edge_once := true  # (false: as it was)
 var _edge_planning := false    # _plan_edge is posing ahead: no edge roll on those poses
 var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
@@ -2370,8 +2374,10 @@ func _edge_roll() -> void:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
-	if _edge_clip != fsm.clip or ct < _edge_ct - 1e-5:
-		_edge_side = 0                             # a new cut chooses anew
+	var cut := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy, fsm.charging]
+	if cut != _edge_cut if edge_once else (_edge_clip != fsm.clip or ct < _edge_ct - 1e-5):
+		_edge_side = 0                             # a new cut chooses anew (a wind-up held long, when it is let go)
+		_edge_cut = cut
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -2382,6 +2388,8 @@ func _edge_roll() -> void:
 	var ramp := maxf(0.02, (a1 - a0) * 0.2)
 	var w := smoothstep(a0 - ramp, a0, ct) * (1.0 - smoothstep(a1, a1 + ramp * 2.0, ct))
 	if w <= 0.001 or _edge_dir == Vector3.ZERO:
+		if edge_once and ct < a0:
+			_edge_side = 0                         # (posed again from before the cut)
 		return
 	var b := weapon.global_transform.basis.orthonormalized()
 	var axis := b.y
@@ -2458,6 +2466,11 @@ const PLAN_DT := 0.004
 
 func _plan_edge(ct: float, a0: float, a1: float) -> int:
 	_edge_planning = true
+	var was := fsm.state
+	var fade := anim._xfade
+	if edge_once:                                  # (as _plan_haft: planned in the wind-up, but for the live frames)
+		fsm.state = ActionFSM.State.ACTIVE
+		anim._xfade = 0.0
 	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
 	var tip_n := weapon.get_node("Tip") as Node3D
 	var hand := rig.bones[&"hand_r"] as Node3D
@@ -2480,6 +2493,8 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 		var wt := 0.5 + u
 		cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
 		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
+	fsm.state = was
+	anim._xfade = fade
 	_edge_planning = false
 	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
@@ -2589,9 +2604,13 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
+var posed := 0             # how often, for test_swing_cost
+
+
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
 ## swing sub-steps and the contact freeze.
 func _pose_at(ct: float) -> void:
+	posed += 1
 	fsm.clip_t = ct
 	_pose(anim.evaluate(0.0))
 
@@ -2824,7 +2843,31 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	var n := clampi(int(ceil(tip_travel / 0.04)), 1, 32)
 	substeps_log.append(n)
 	var ct_prev := ta
-	for i in range(1, n + 1):
+	# Only where the way comes near a body is it gone through step by step: the whole tick is asked first, then STRETCH steps at a time.
+	# (Not where one tick holds a great part of the cut: then the blade may have gone round between.)
+	var live: Array = style.clip(fsm.clip).active
+	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n       # up to this step the way is gone through
+	if fine == 0 and not _somebody_in_way(space, prev, _segment(), radius):
+		_pose_at(lerpf(ta, tb, float(n - 1) / n))      # (the blade's own way at the end, for _edge_roll)
+		_pose_at(tb)
+		fsm.clip_t = t_end
+		return false
+	var i := 0
+	while i < n:
+		i += 1
+		if i > fine:
+			fine = mini(i - 1 + STRETCH, n)
+			var ct_far := lerpf(ta, tb, float(fine) / n)
+			_pose_at(ct_far)
+			var far := _segment()
+			if not _somebody_in_way(space, prev, far, radius):
+				if fine == n:
+					_pose_at(lerpf(ta, tb, float(n - 1) / n))
+					_pose_at(tb)
+				i = fine
+				prev = far
+				ct_prev = ct_far
+				continue
 		var ct := lerpf(ta, tb, float(i) / n)
 		_pose_at(ct)
 		var seg := _segment()
@@ -2878,6 +2921,39 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 		ct_prev = ct
 	fsm.clip_t = t_end
 	return false
+
+
+## Whether anybody he may strike, and has not struck in this swing, could be met between two places of the weapon. The blade's ends go in
+## arcs between them, less far aside than half the way (a half circle's height; test_swing_cost measures it for every arm and blow): so
+## much wider is asked. Those who lie, the mounted and the beasts are bodies like any other here: whoever has hurtboxes.
+const STRETCH := 4
+const TICK_PART := 0.4
+static var wide_mult := 1.0         # (the test's planted fault)
+static var way_known := true         # (false: every step is gone through, as it was)
+
+
+func _somebody_in_way(space: PhysicsDirectSpaceState3D, from: Array, to: Array, radius: float) -> bool:
+	var wide := aside(from, to) * wide_mult
+	var a := ((from[1] as Vector3) - (from[0] as Vector3)).normalized() * wide
+	var b := ((to[1] as Vector3) - (to[0] as Vector3)).normalized() * wide
+	var there := sweeper.sweep(space, (from[0] as Vector3) - a, (from[1] as Vector3) + a, (to[0] as Vector3) - b, (to[1] as Vector3) + b, (radius + wide) * 1.5, _hurt_rids)
+	if there.size() >= 32:
+		return true                                   # (more than a question tells of)
+	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
+	var asked := {}
+	for r: Dictionary in there:
+		var tgt := (r.hurtbox as Hurtbox).actor as RigActor
+		if tgt == null or tgt == self or asked.has(tgt) or seen.has(tgt):
+			continue
+		asked[tgt] = true
+		if _may_strike(tgt):
+			return true
+	return false
+
+
+## How far aside of the straight way between two places the weapon may have been.
+static func aside(from: Array, to: Array) -> float:
+	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
