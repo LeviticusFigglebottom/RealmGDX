@@ -976,3 +976,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 23:17 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_journey_experiences, 1229_222413_lead-core_gt3 test_keys_come_back_pairs_2; 88 waiting)
 - 2026-12-29 23:27 UTC: LEAD-CORE part 1, RED, green before (last a95d29531): test_bout_and_guard BT4: with a foe two metres behind him the Flagon's door says nothing. Repeat and 86ae59887 are running.
 - 2026-12-29 23:34 UTC: LEAD-CORE part 1: test_bout_and_guard BT4 is NEW against 86ae59887 (41 of 41 there). By the code the test is behind: the Flagon's hall of the town has an open door without words (728ba61717, people). Proof with the old rooms is running.
+- 2026-12-29 23:35 UTC: heartbeat (running: probe_bout test_bout_and_guard.old_rooms, 1229_222413_lead-core_gt3 test_talk_face_hamlet; 78 waiting)
