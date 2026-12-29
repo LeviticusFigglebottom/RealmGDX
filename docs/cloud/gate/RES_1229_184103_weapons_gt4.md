@@ -9,6 +9,8 @@
 
 **test_bow_in_play, 11 of 13:** the same two rows with the same figures as GT6 on this sha; GT3 has the reason on 3e13fad3 (RES_1229_185055_weapons_gt3): at 30 m all three shots hit, but he looses three where the row wants four.
 
+**test_sk_finesse, 11 of 12: FIN4 is an old red**, in the same words on 86ae59887d (GT7, RES_1229_181704_weapons_gt7). So on 0e608064 nothing of my four suites is the branch's own fault but the two rows of the bow's new suite.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_orientation_live | - | RED (exit 1) | 595 | 5.4 | 0 | - | 0e608064 |
