@@ -1189,7 +1189,27 @@ $godotSuites = @(
     @{ Name = "test_playtest3_owner_route"; Script = "res://tests/playtest3/test_playtest3_owner_route.gd" },
     # A9: opens and shuts every page by keys, pad and mouse, rests, yields, sits, and walks after each (the inn, the valley).
     @{ Name = "test_keys_come_back"; Script = "res://tests/ui/test_keys_come_back.gd" },
+    @{ Name = "test_keys_come_back_b"; Script = "res://tests/ui/test_keys_come_back_b.gd" },
+    @{ Name = "test_keys_come_back_pairs_1"; Script = "res://tests/ui/test_keys_come_back_pairs_1.gd" },
+    @{ Name = "test_keys_come_back_pairs_2"; Script = "res://tests/ui/test_keys_come_back_pairs_2.gd" },
+    @{ Name = "test_keys_come_back_pairs_3"; Script = "res://tests/ui/test_keys_come_back_pairs_3.gd" },
+    @{ Name = "test_keys_come_back_pairs_4"; Script = "res://tests/ui/test_keys_come_back_pairs_4.gd" },
+    @{ Name = "test_keys_come_back_pairs_5"; Script = "res://tests/ui/test_keys_come_back_pairs_5.gd" },
+    @{ Name = "test_keys_come_back_ways"; Script = "res://tests/ui/test_keys_come_back_ways.gd" },
+    @{ Name = "test_keys_come_back_over_1"; Script = "res://tests/ui/test_keys_come_back_over_1.gd" },
+    @{ Name = "test_keys_come_back_over_2"; Script = "res://tests/ui/test_keys_come_back_over_2.gd" },
     @{ Name = "test_keys_come_back_valley"; Script = "res://tests/ui/test_keys_come_back_valley.gd" },
+    @{ Name = "test_keys_come_back_valley_pairs"; Script = "res://tests/ui/test_keys_come_back_valley_pairs.gd" },
+    @{ Name = "test_keys_come_back_valley_rest"; Script = "res://tests/ui/test_keys_come_back_valley_rest.gd" },
+    # The search: 2,000 steps through the pages at random, from four fixed seeds, two of them at slow frames.
+    @{ Name = "test_keys_random_walk"; Script = "res://tests/ui/test_keys_random_walk.gd" },
+    @{ Name = "test_keys_random_walk_2"; Script = "res://tests/ui/test_keys_random_walk_2.gd" },
+    @{ Name = "test_keys_random_walk_3"; Script = "res://tests/ui/test_keys_random_walk_3.gd" },
+    @{ Name = "test_keys_random_walk_4"; Script = "res://tests/ui/test_keys_random_walk_4.gd" },
+    # A9's cause (the pack and the hero's own source count for one slot), the owner of the keys and its watch, quick clicks.
+    @{ Name = "test_keys_after_the_pack"; Script = "res://tests/ui/test_keys_after_the_pack.gd" },
+    @{ Name = "test_keys_owner"; Script = "res://tests/ui/test_keys_owner.gd" },
+    @{ Name = "test_one_counter_per_slot"; Script = "res://tests/ui/test_one_counter_per_slot.gd" },
     @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },
     @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },
     # Cloud U parts 4/5: from New Journey, Marta's rumour, walking there resolves it, a signpost, a bought map, save/load (about 3 min).

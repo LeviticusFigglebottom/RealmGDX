@@ -2746,8 +2746,15 @@ func sync_modal_input_state() -> void:
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	var resting_now := bubble != null and bool(bubble.resting)
-	var any_modal := talking or pause_open or world_modal or activity_open or tales_open or resting_now
-	pc.input_enabled = not any_modal
+	var keys := KeysOwner.of(pc)
+	if not keys.stands.is_valid():
+		keys.stands = func(n: StringName) -> bool: return world_hud == null or world_hud.page_stands(n)
+		keys.let_go = func(n: StringName) -> void: world_hud.forget_page(n)
+		keys.stands_still = func() -> bool: return menu != null and menu.visible
+	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
+	if world_hud != null:
+		claims.merge(world_hud.pages_open())
+	var any_modal := keys.hold(claims)
 	MouseCaptureOwner.hold(self, &"dialogue", talking)
 	MouseCaptureOwner.hold(self, &"station", activity_open)
 	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
