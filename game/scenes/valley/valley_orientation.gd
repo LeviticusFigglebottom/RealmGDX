@@ -1051,6 +1051,8 @@ func step_now() -> String:
 		return ""
 	var sid := l.current_step_id(slot)
 	match sid:
+		"welcome":
+			return "within" if _in_the_flagon() and FlagonDoor.of(host).own_hall() else ""      # he need not be told to go in
 		"rest":
 			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
 		"errand":

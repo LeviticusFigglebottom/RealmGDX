@@ -263,6 +263,8 @@ func _go() -> void:
 	_ok("FE2", bool(m.open) and int(m.get("id", 0)) == int(_npc(&"marta").get(&"actor_id")) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
 	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
 	await _stuck_save()
+	if inn != null and "save" in OS.get_cmdline_user_args():
+		await _needed_here()
 	if inn == null or "save" in OS.get_cmdline_user_args():
 		await _end()
 		return
@@ -286,6 +288,48 @@ func _go() -> void:
 
 	await _killing()
 	await _end()
+
+
+## The first evening needs Marta: struck down, she lies there, and no further blow is her death (FE9).
+func _needed_here() -> void:
+	var her := _npc(&"marta")
+	var pc := inn.get(&"pc") as PlayerController
+	var alive := func() -> bool: return (int((_bubble().get(&"store") as Object).get(&"persons")[int(her.get(&"actor_id"))].flags) & PeopleEnums.P_ALIVE) != 0
+	var said: Array = []
+	_bubble().connect(&"caption", func(t: String, _k: String) -> void: said.append(t))
+	print("INFO to Marta: ", await _walk(her.global_position, 1.3), "; she is needed for '", her.get(&"needed"), "'")
+	var down := false
+	var over := 0
+	for _i in 90:
+		pc.actor.vitals.hp = pc.actor.vitals.max_hp
+		pc.actor.vitals.stamina = pc.actor.vitals.max_stamina
+		if her.global_position.distance_to(pc.actor.global_position) > 1.6:
+			await _walk(her.global_position, 1.2)
+		_face(her.global_position)
+		if bool(her.call(&"is_down")):
+			down = true
+			over += 1
+			pc.cam_pitch = -0.9
+		await _click()
+		for _k in 24:
+			await physics_frame
+		if over >= 8 or not bool(alive.call()):
+			break
+	_ok("FE9", down and over >= 8 and bool(alive.call()) and not bool(her.get(&"dead")), "struck down and struck again, Marta lives while the evening needs her", [down, over, alive.call(), her.get(&"dead")])
+	_ok("FE9", said.any(func(t: String) -> bool: return t.contains("Marta") and t.contains(String(her.get(&"needed")))), "and he is told why", said)
+
+
+	var st := _bubble().get(&"store") as Object
+	var off: Array = []
+	var young: Array = []
+	for id: int in (_bubble().get(&"npcs") as Dictionary):
+		var npc: Node = (_bubble().get(&"npcs") as Dictionary)[id]
+		var age := String((st.get(&"extra") as Dictionary)[id].get("age_band", "adult"))
+		if age in ["child", "youth"]:
+			young.append(npc.name)
+			if bool(npc.call(&"may_die")):
+				off.append(npc.name)
+	_ok("FE9", not young.is_empty() and off.is_empty(), "nobody young dies in her room, by their age", [young, off])
 
 
 ## A journey saved in her room after her welcome stood still at that step when it was loaded. Read back outside with F9, then in again.

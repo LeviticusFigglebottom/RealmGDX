@@ -1100,6 +1100,29 @@ func struck_townsman(key: String) -> Dictionary:
 	return rec
 
 
+## One of the town killed (TownDead): Kill, whoever sees it.
+func killed_townsman(key: String) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Kill", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 1.0, "place_key": "market"})
+	_done(rec)
+	return rec
+
+
+## The purse of one who lies dead: a theft like any other to whoever sees it; the dead tell nobody.
+func robbed_the_dead(key: String, coin: int) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Theft", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.6, "coin": coin, "subkind": "purse", "place_key": "market", "by_stealth": true})
+	dl.pocket_coin(rec, coin, ScreenWords.w("valley.town_fighters.purse"), ScreenWords.w("valley.town_fighters.took", {"money": VoiceWords.money(coin), "name": dl.store.first_name(int(rec["victim"]))}))
+	_done(rec)
+	return rec
+
+
 # ------------------------------------------------------------------ matter and magic (WS6's deeds, downstream)
 
 ## A MatterDeeds record (SIM_CONTRACT 10.1 shape: kind int, agent, targets, place: Vector3, magnitude, slot) from
