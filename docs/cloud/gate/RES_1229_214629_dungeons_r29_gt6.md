@@ -1,6 +1,6 @@
-# Result 1229_214629_dungeons_r29_gt6 (part, 1 to come, by GT6)
+# Result 1229_214629_dungeons_r29_gt6 (complete, by GT6)
 - branch: claude/prod-dungeons-r29 @ 3606a976; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 66; leak or orphan lines: 0
+- **8 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 66; leak or orphan lines: 0
 
 taken by GT6: suites test_last_procession, test_last_procession_live, test_site_presets, test_site_puzzles, test_db_senses, test_db_lord_event, test_db_bosses_unit, test_db_bosses_e2e, 21:47 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ taken by GT6: suites test_last_procession, test_last_procession_live, test_site_
 | test_db_senses | 3606a976 | pass | 82 | 3.6 | 0 |
 | test_db_lord_event | 3606a976 | pass | 201 | 4.0 | 0 |
 | test_db_bosses_unit | 3606a976 | pass | 50 | 3.4 | 22 |
+| test_db_bosses_e2e | 3606a976 | **FAIL** rc=1 | 237 | 5.3 | 0 |
 | test_site_puzzles (old_build) | 86ae5988 | pass | 245 | 3.2 | 0 |
 | test_site_puzzles (fed5) | fed5ee5c | pass | 265 | 3.3 | 0 |
 
@@ -58,4 +59,10 @@ SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Di
 SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+```
+
+**test_db_bosses_e2e** @ 3606a976 (rc=1, 237 s)
+```
+  [FAIL] BE5 what he kept is told on the screen: "Physician Maud Harrow the Black Physician falls. You take: blight ichor."
+SUMMARY: 11/12 PASS, 1 FAIL
 ```
