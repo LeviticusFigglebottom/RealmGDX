@@ -25,13 +25,40 @@ func _initialize() -> void:
 	_ok(wall.has("clip"), "PLANTED clip: a crate in the wall is told")
 	var lap := audit("lap")
 	_ok(lap.has("seat"), "PLANTED seat: a table over the sitter's lap is told")
+	_ok(not audit("lintel").has("head"), "a lintel at 2.0 m, 0.25 m deep, is let be")
+	_ok(audit("low").has("head"), "PLANTED head: 2.1 m over a metre of the way is told")
+	# RoomFit cures what is loose, the same way each time, and leaves a good room alone
+	for f: String in ["way", "door", "clip", "wall"]:
+		var was := audit(f)
+		var now := audit(f, true)
+		_ok(not was.is_empty() and now.is_empty(), "RoomFit cures \"%s\": %s, %s" % [f, str(now), str(_told)])
+	var before := grown("", false)
+	_ok(before == grown("", true) and (_told["moved"] as Array).is_empty() and (_told["left"] as Array).is_empty(), "a good room is not touched, to the voxel")
+	_ok(grown("door", true) == grown("door", true), "the same room twice over")
+	var n0 := count(grown("door", false))
+	_ok(n0 == count(grown("door", true)) and (_told["left"] as Array).is_empty(), "nothing lost on the way: %d voxels" % n0)
 	print("ROOMS_AUDIT_TEST_SUMMARY: passed=%d failed=%d total=%d" % [done - fails, fails, done])
 	quit(1 if fails > 0 else 0)
 
 
 ## A room of 96 x 96 columns between walls 4 thick, 44 high, the door in the middle of the front (+z), a bed in the back left
 ## corner, a table with a stool east of the middle, a barrel in the back right corner; and the fault `f`.
-func audit(f: String) -> Dictionary:
+func audit(f: String, fit := false) -> Dictionary:
+	return _room(f, fit)[0]
+
+
+func grown(f: String, fit: bool) -> PackedByteArray:
+	return _room(f, fit)[1]
+
+
+static func count(d: PackedByteArray) -> int:
+	return d.size() - d.count(0)
+
+
+var _told := {}
+
+
+func _room(f: String, fit: bool) -> Array:
 	var pal := VoxelPalette.new(&"cottage")
 	var vol := VoxelVolume.new()
 	vol.create(Vector3i(112, 64, 116))
@@ -64,6 +91,8 @@ func audit(f: String) -> Dictionary:
 		"way": piece.call(&"wardrobe", Vector3i(8, FY, 44), Vector3i(56, 30, 8))
 		"door": piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
 		"head": host.box(Vector3i(8, FY + 30, 70), Vector3i(104, FY + 34, 74), &"dplank")
+		"lintel": host.box(Vector3i(8, FY + 32, 70), Vector3i(104, FY + 36, 74), &"dplank")
+		"low": host.box(Vector3i(8, FY + 33, 60), Vector3i(104, FY + 36, 76), &"dplank")
 		"ghost":
 			for y in range(FY, FY + 20):
 				host.put(50, y, 50, &"leaf")
@@ -75,13 +104,16 @@ func audit(f: String) -> Dictionary:
 				piece.call(&"crate", Vector3i(26, FY, z), Vector3i(38, 8, 12))
 			piece.call(&"crate", Vector3i(8, FY, 42), Vector3i(18, 8, 60))
 			piece.call(&"crate", Vector3i(76, FY, 62), Vector3i(28, 8, 40))
+	var uses := [{"kind": "bed", "at": [Vector2i(27, 24)]}, {"kind": "table", "at": [Vector2i(72, 50)]}]
+	if fit:
+		_told = RoomFit.settle(vol, RoomAudit.solid_of(pal), led, Vector3i(56, FY, 107), Vector2i(0, 1), uses, false)
 	var a := RoomAudit.new(vol, RoomAudit.solid_of(pal))
 	if not a.stand_in(Vector3i(56, FY, 107), Vector2i(0, 1)):
-		return {"none": ["no floor"]}
-	var bad := a.report([{"kind": "bed", "at": [Vector2i(27, 24)]}, {"kind": "table", "at": [Vector2i(72, 50)]}], false)
+		return [{"none": ["no floor"]}, vol.get_data()]
+	var bad := a.report(uses, false)
 	for c: Array in led.clips():
 		(bad.get_or_add("clip", []) as Array).append("%s in %s" % [c[0], c[1]])
 	Tool.seats(led, a, bad)
 	Tool.idle(led, a, bad)
 	Tool.dense(a, bad)
-	return bad
+	return [bad, vol.get_data()]

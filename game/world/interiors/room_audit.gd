@@ -12,6 +12,8 @@ extends RefCounted
 
 const BODY := 27                 # air a body needs over the floor (CottageInterior.CAP_H 26, and one)
 const HEADROOM := 35             # 2.2 m over every way
+const LINTEL := 32               # 2.0 m will do under a lintel or a tie beam ...
+const LINTEL_DEEP := 8           # ... no deeper than 0.5 m along the way
 const STEP := 4
 const WAY := 16                  # 1.0 m
 const WAY_PUBLIC := 24           # 1.5 m
@@ -19,6 +21,13 @@ const DOOR_DEEP := 24            # the clear space inside the door: 1.5 m deep, 
 const DOOR_DEEP_PUBLIC := 32     # 2 m where the public comes in
 const REACH := 13                # a thing is used from 0.8 m
 const LOW := 5                   # over this a thing that is drawn must be met (0.3 m)
+## Rooms the public comes into: ways of 1.5 m. The rest: 1.0 m.
+const PUBLIC: Array[String] = ["tavern", "wayside_inn", "inn", "coaching_inn", "chapel", "church", "temple", "shrine", "moot_hall", "guildhall", "courthouse", "trading_post", "general_store", "bakery",
+	"apothecary", "armourer", "bathhouse", "gaming_house", "covered_bazaar", "library", "hospital", "theatre", "cathedral", "monastery", "bank", "temple_citadel", "village_hall", "polder_hall",
+	"council_longhouse", "chief_mead_hall", "chief_blackhouse", "stave_hall", "hold_hall", "dome_temple", "podium_temple", "spirit_house", "basilica", "ziggurat_court", "clan_store",
+	"stilt_store", "fjord_store", "taberna", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store", "bank_house", "argentaria", "money_court", "khan_tent", "shop_house",
+	"smithy", "guild_hall", "town_hall", "tavern_hall"]
+const STAFF: Array[String] = ["bar", "work", "shop", "vault", "guard", "store"]      # places of those who work there: 1.0 m
 const RULES: Array[String] = ["way", "door", "head", "ghost", "clip", "seat", "idle", "dense"]
 
 var vol: VoxelVolume
@@ -40,6 +49,20 @@ func _init(v: VoxelVolume, s: PackedByteArray) -> void:
 	sz = v.get_size()
 
 
+static func is_public(kind: String) -> bool:
+	return kind in PUBLIC
+
+
+## A builder's room_slots as places of use: {kind, at, y, staff}.
+static func uses_of(slots: Dictionary) -> Array:
+	var out2: Array = []
+	for what: Variant in slots:
+		for s: Dictionary in slots[what]:
+			var p := Vector3i(s["pos"])
+			out2.append({"kind": String(s.get("id", what)), "at": [Vector2i(p.x, p.z)], "y": p.y, "staff": String(what) in STAFF})
+	return out2
+
+
 ## 1 for every id a body meets. Leaves and other things that sway are drawn, and gone through.
 static func solid_of(pal: VoxelPalette) -> PackedByteArray:
 	var s := PackedByteArray()
@@ -52,6 +75,11 @@ static func solid_of(pal: VoxelPalette) -> PackedByteArray:
 
 func met(x: int, y: int, z: int) -> bool:
 	return x >= 0 and y >= 0 and z >= 0 and x < sz.x and y < sz.y and z < sz.z and solid[data[x + sz.x * (z + sz.z * y)]] == 1
+
+
+## The same in `v` as it stands now (`data` is of when this was made).
+func met_now(v: VoxelVolume, p: Vector3i) -> bool:
+	return p.x >= 0 and p.y >= 0 and p.z >= 0 and p.x < sz.x and p.y < sz.y and p.z < sz.z and solid[v.get_voxel(p.x, p.y, p.z)] == 1
 
 
 ## False where no floor is found inside the door.
@@ -108,6 +136,64 @@ func stand_in(at: Vector3i, out_dir: Vector2i, level := -1) -> bool:
 
 func flat() -> Vector2i:
 	return Vector2i(sz.x, sz.z)
+
+
+## Something is overhead there and half a metre round it: the place is indoors.
+func roofed(p: Vector2i) -> bool:
+	var lay := sz.x * sz.z
+	for o: Vector2i in [Vector2i.ZERO, Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 8), Vector2i(0, -8)]:
+		var q := p + o
+		if q.x < 0 or q.y < 0 or q.x >= sz.x or q.y >= sz.z:
+			return false
+		var over := false
+		for y in range(fy + BODY, sz.y):
+			over = over or data[q.x + sz.x * q.y + lay * y] != 0
+		if not over:
+			return false
+	return true
+
+
+## The ground floor drawn, a sign for 2 x 2 columns: # wall or higher than a man, o furniture, . floor, : floor reached by a
+## body, ~ low (under 2.2 m), ? drawn but gone through, D the door, U a place of use; nothing: out of doors.
+func plan(uses: Array) -> String:
+	var c := cover(9)
+	var lay := sz.x * sz.z
+	var loose := ghosts()
+	var rows: Array[String] = []
+	for z in range(0, sz.z - 1, 2):
+		var r := ""
+		for x in range(0, sz.x - 1, 2):
+			var i := x + sz.x * z
+			var s := " "
+			if solid[data[i + lay * (fy + 4)]] == 1 and solid[data[i + lay * (fy + 26)]] == 1:
+				s = "#"
+			elif open[i] == 1:
+				s = "~" if high[i] < HEADROOM else (":" if c[i] == 1 else ".")
+			elif solid[data[i + lay * (fy - 1)]] == 1 and high[i] < BODY and roofed(Vector2i(x, z)):
+				s = "o"
+			if loose.any(func(g: Vector3i) -> bool: return absi(g.x - x) < 2 and absi(g.z - z) < 2):
+				s = "?"
+			if absi(x - door.x) < 2 and absi(z - door.z) < 2:
+				s = "D"
+			for u: Dictionary in uses:
+				if (u["at"] as Array).any(func(p: Vector2i) -> bool: return absi(p.x - x) < 2 and absi(p.y - z) < 2):
+					s = "U"
+			r += s
+		if r.strip_edges() != "":
+			rows.append(r.rstrip(" "))
+	var deep := ""                       # the way in, voxel by voxel: the lowest air across the doorway, - where a column is no floor
+	var side := Vector2i(absi(out.y), absi(out.x))
+	for k in range(0, 44):
+		var low := 99
+		for u in range(-clampi(doorway(), 12, 24) / 2, clampi(doorway(), 12, 24) / 2):
+			var p := Vector2i(door.x, door.z) - out * k + side * u
+			if p.x < 0 or p.y < 0 or p.x >= sz.x or p.y >= sz.z or open[p.x + sz.x * p.y] == 0:
+				low = mini(low, -1 if p.x < 0 or p.y < 0 or p.x >= sz.x or p.y >= sz.z else -high[p.x + sz.x * p.y])
+			else:
+				low = mini(low, high[p.x + sz.x * p.y])
+		deep += " %d" % low
+	rows.append("way in (doorway %d wide):%s" % [doorway(), deep])
+	return "\n".join(rows)
 
 
 ## The floor a square of n voxels covers, moved from the door.
@@ -196,21 +282,41 @@ func head_to(points: Array) -> Array:
 		var i := q2[h]
 		h += 1
 		if goal.has(i):
-			var low := 99
-			var at := i
+			var way := PackedInt32Array()
 			while i >= 0:
-				var deep := (door.x - i % sz.x) * out.x + (door.z - i / sz.x) * out.y
-				if high[i] < low and deep > 6:       # under the door's own lintel the door's height holds
-					low = high[i]
-					at = i
+				if (door.x - i % sz.x) * out.x + (door.z - i / sz.x) * out.y > 6:       # under the front door's own lintel the door's height holds
+					way.append(i)
 				i = from[i]
-			return [low, Vector2i(at % sz.x, at / sz.x)]
+			return _lowest(way)
 		for d: int in [1, -1, sz.x, -sz.x]:
 			var j := i + d
 			if j >= 0 and j < c.size() and c[j] == 1 and not from.has(j):
 				from[j] = i
 				q2.append(j)
 	return [0, Vector2i.ZERO]
+
+
+## [the lowest air on a way, where], a lintel left out where there is something else.
+func _lowest(way: PackedInt32Array) -> Array:
+	var low := 99
+	var at := 0
+	var k := 0
+	while k < way.size():
+		var e := k
+		var run := high[way[k]]
+		if run < HEADROOM:
+			while e + 1 < way.size() and high[way[e + 1]] < HEADROOM:
+				e += 1
+				run = mini(run, high[way[e]])
+			if run >= LINTEL and e - k + 1 <= LINTEL_DEEP:
+				k = e + 1
+				continue
+		for j in range(k, e + 1):
+			if high[way[j]] < low:
+				low = high[way[j]]
+				at = way[j]
+		k = e + 1
+	return [low, Vector2i(at % sz.x, at / sz.x)]
 
 
 ## {taken: floor columns something stands on, floor: all of the room's, share}: the room is what one could walk to from the
@@ -270,6 +376,8 @@ func report(uses: Array, public: bool) -> Dictionary:
 	if clear < want:
 		say.call("door", "%d of %d deep" % [clear, want])
 	for u: Dictionary in uses:
+		if not (u["at"] as Array).any(roofed):
+			continue                         # a yard, a pit, a jetty: not of this room
 		var staff := bool(u.get("staff", false))
 		var w := way_to(u["at"])
 		if w < (WAY if staff else need):
@@ -278,5 +386,5 @@ func report(uses: Array, public: bool) -> Dictionary:
 		if int(hd[0]) > 0 and int(hd[0]) < HEADROOM:
 			say.call("head", "%s %d at %s" % [u["kind"], hd[0], hd[1]])
 	for g: Vector3i in ghosts():
-		say.call("ghost", str(g))
+		say.call("ghost", "%s of id %d" % [g, data[g.x + sz.x * (g.z + sz.z * g.y)]])
 	return bad
