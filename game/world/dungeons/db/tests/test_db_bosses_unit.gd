@@ -385,9 +385,9 @@ func _initialize() -> void:
 							if s < (0.55 if in_dark else 0.51) - 0.001:
 								short.append("%s/%d%s %.2f" % [String(def.id), ph + 1, " dark" if in_dark else "", s])
 		if loose:
-			_ok(not short.is_empty(), "BU41 planted: with 0.45 s allowed it is found", "%d blows" % short.size())
+			_ok(not short.is_empty(), "BU41 planted: with 0.45 s allowed it is found: %d blows" % short.size())
 		else:
-			_ok(short.is_empty() and asked > 300, "BU41 no blow is shown for less than 0.51 s, none in the dark for less than 0.55", "%d asked, %s" % [asked, short.slice(0, 4)])
+			_ok(short.is_empty() and asked > 300, "BU41 no blow is shown for less than 0.51 s, none in the dark for less than 0.55: %d asked, %s" % [asked, short.slice(0, 4)])
 	var short_gaze: Array[String] = []
 	for b_v: Variant in D.bosses:
 		var gf := DbBossFight.new(b_v)

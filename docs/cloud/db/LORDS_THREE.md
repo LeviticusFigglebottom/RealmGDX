@@ -123,7 +123,16 @@ the arrival, each change and the end.
 dragon), `lord_sluice.gd` and `lord_tide.gd` (the queen and her water). Data: a `hall` in the lord's row of `bosses.json`, words under `hall` in `boss_text.json`. They hold only where the plan's `mission.boss.lord.pieces` has the kind the hall `needs`; everywhere else the lord fights as he did.
 Tests: `test_db_lord_event` 30 rows, `test_db_lord_roost` 14, `test_db_lord_sluice` 12, `test_db_lord_tide` 5.
 
-**Fought by bots, second measure (29 December, evening).** TABLE_HERE
+**Fought by bots, second measure (29 December, evening).** Three halls each, by `run_db_lords.gd --hall=1`; "left" is the hero's health. `steps_out` is the lead's measure (bots.json): he swings, steps out of half the signs, never uses the room, has ordinary dress and two draughts.
+
+| | tier | hall reader | plain reader | steps out of half the signs | only swings |
+|---|---|---|---|---|---|
+| troll | 2 | 3 of 3, 42 to 55 s, 31 to 72 % left, 0 to 2 draughts | 3 of 3, 44 to 62 s, 48 to 74 % left, 0 to 1 draughts | 3 of 3, 26 to 42 s, 13 to 47 % left, 0 to 2 draughts | 1 of 3, 25 s, 27 % left, 1 draught; falls after 14, 20 s, the lord at 53, 51 % |
+| troll | 3 | 3 of 3, 43 to 61 s, 43 to 72 % left, 1 to 3 draughts | 3 of 3, 48 to 65 s, 48 to 68 % left, 2 draughts | 3 of 3, 29 to 52 s, 19 to 59 % left, 2 draughts | 0 of 3; falls after 26, 13, 15 s, the lord at 42, 55, 55 % |
+| dragon | 3 | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 74 to 101 s, 1 to 29 % left, 2 draughts | 2 of 3, 47 to 76 s, 1 to 26 % left, 2 to 7 draughts; falls after 25 s, the lord at 65 % |
+| queen | 2 | - | 3 of 3, 35 to 40 s, 59 to 82 % left, no draught | 2 of 3, 59 to 66 s, 60 to 77 % left, 2 draughts; falls after 53 s, the lord at 15 % | 1 of 3, 57 s, 16 % left, 5 draughts; falls after 46, 49 s, the lord at 39, 29 % |
+| queen | 3 | - | 3 of 3, 21 to 26 s, 72 to 97 % left, no draught | 3 of 3, 28 to 47 s, 44 to 59 % left, 1 to 2 draughts | 3 of 3, 36 to 52 s, 23 to 60 % left, 2 to 3 draughts |
+
 
 **What the first measure had wrong.** (1) The bots struck without a pause. The readers now take 0.25 to 0.4 s to see a sign, a breath of 0.6 to 1.4 s after two to five blows, and strike nobody on their way round a pillar. (2) A hall was laid out once and fought in by one after the other, with
 the pillars the last one had broken. (3) **The troll followed the hero out of his hall:** half of those fights were fought in the next room, where no pillar stands.
