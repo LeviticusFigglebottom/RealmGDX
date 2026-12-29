@@ -9,7 +9,7 @@
 | test_orientation_live_again | **red** (exit -15) | 32 | 3.1 | 0 | 0 |
 | test_overhaul_p6b_live_combat | **red** (exit -15) | 127 | 5.7 | 0 | 0 |
 
-Still to come: test_sk_finesse
+Nothing to come here: GT6 has this request.
 
 ### test_orientation_live: failing lines
 ```
