@@ -457,7 +457,19 @@
     "bring_the_roof": {"prompt": "[@interact] Knock the last pillar out from under the roof", "done": "You strike the cracked pillar and run. The roof comes down with a roar and buries the {body}, and whatever lay in its den with it.", "talk": "Someone brought the roof down on the brute in {place}. It's dead, and so is whatever it hoarded.", "deed": "brought the roof down on the {body} of {place}"},
     "seal_it_in": {"prompt": "[@interact] Wedge the way shut and leave it to starve", "done": "You wedge timbers across the way in. The {body} will not get out, and it will not eat. Come back in a few days.", "talk": "They've shut the brute in {place} and are waiting for it to starve.", "deed": "sealed the {body} into {place}"}
    },
-   "slain": "The {body} topples like a felled oak and the floor shakes under it."
+   "slain": "The {body} topples like a felled oak and the floor shakes under it.",
+   "hall": {
+    "intro": "One of the pillars breathes out.",
+    "phases": ["", "The {body} looks at the hole in the roof, and at its hands. It will not strike at the stone again. But it still cannot stop once it runs.", "The {body} puts both arms round a pillar and tears it out of the floor. The roof there groans, and holds, for now."],
+    "tells": {"fists": "The {body} raises both fists over its head.", "swing": "The {body} turns at the hips, one arm out behind it.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} heaves the pillar up over its shoulder."},
+    "answer": {"fists": "Off the line, and let the pillar behind you have it.", "swing": "Meet it with your shield, or put a pillar between you.", "charge": "Stand before a pillar, and at the last do not be there.", "club": "Under the roof it has robbed of its pillar, it cannot stay long."},
+    "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
+    "arrives": "",
+    "cracks": "The pillar splits from top to foot.",
+    "breaks": "The roof over it comes loose!",
+    "to_stone": "The {body} goes down on one knee under the open roof and looks up. It has not seen the sky for a lifetime.",
+    "under_stone": "The stones lie still. One great hand sticks out of them, palm up."
+   }
   },
   "rat_king": {
    "names": [],

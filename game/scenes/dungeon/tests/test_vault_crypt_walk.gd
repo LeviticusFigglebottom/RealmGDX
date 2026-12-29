@@ -144,7 +144,9 @@ func _run() -> void:
 	_go(false)
 	Input.action_release(&"block")
 	_ok("VK2", best.caught and vf.lodgers.said.has(VaultLodgers.line("eel_caught")) and not hero.is_down(), "after %.0f s at the brink and %d breaths the eel is shut in the wight's ice; health %.0f of %.0f" % [t, breaths, _hp(), hp0])
-	# VK3
+	# VK3 asks after the way, not the fight: he climbs with his shield down and the wight at his heels, and in one run of three it
+	# killed him on the stair, whatever the way was like. It stands still from here on (the crack's own fault, `plant=crack`, is found as before).
+	best.hold_still = true
 	var home: Array = []
 	home.append(await _leg("up the stair", func(c: Vector3i) -> bool: return c.x >= 288 and c.x < 299 and c.z > 19 and c.z < 29 and absi(c.y - F) < 5, wet))
 	home.append(await _leg("through the crack", func(c: Vector3i) -> bool: return absi(c.x - CRACK.x) < 14 and c.z > 102 and c.z < 110 and absi(c.y - F) < 5, shun))

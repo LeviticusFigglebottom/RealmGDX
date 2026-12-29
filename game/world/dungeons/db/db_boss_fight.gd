@@ -47,8 +47,23 @@ func phase_at(frac: float) -> int:
 ## Its health is now `frac` of the whole: the phases it passed into, in order, each
 ## {phase, room: [actions it starts (less the ones the arena drops)], reel_s}. Phases never go back.
 func on_hp(frac: float) -> Array:
+	return _on_to(phase_at(frac))
+
+
+## A deed done in his hall ({"down": pillars that lie}): a phase with a `deed` begins when so much of it is done, whatever his health.
+func on_deed(done: Dictionary) -> Array:
+	var to := phase
+	var ph := phases()
+	for i in range(phase + 1, ph.size()):
+		var d: Dictionary = (ph[i] as Dictionary).get("deed", {})
+		if d.is_empty() or not d.keys().all(func(k: String) -> bool: return int(done.get(k, 0)) >= int(d[k])):
+			break
+		to = i
+	return _on_to(to)
+
+
+func _on_to(to: int) -> Array:
 	var out: Array = []
-	var to := phase_at(frac)
 	while phase < to:
 		phase += 1
 		var room: Array = []

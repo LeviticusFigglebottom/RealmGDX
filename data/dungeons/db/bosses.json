@@ -252,7 +252,32 @@
    "endings": [
     {"id": "bring_the_roof", "kind": "trick", "needs_known": true, "forfeit_reward": true, "result": "slain"},
     {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
-   ]
+   ],
+   "hall": {
+    "doc": "The hall made for him (docs/cloud/db/LORDS_THREE.md): four pillars hold the roof. Where a place was laid out with the pieces it `needs` (plan.mission.boss.lord.pieces), these strokes, phases and endings stand in place of his own, and LordEvent plays the rest.",
+    "needs": "pillar",
+    "arrival": {"up_s": 2.6, "again_s": 1.0, "near": 9.0, "to_s": 4.5, "first": "fists"},
+    "strokes": {
+     "fists": {"read": "dodge", "guard_break": true, "windup_k": 1.25, "damage_k": 1.5, "cone_deg": 32.0, "commit_s": 0.45, "reach_add_m": 0.5, "big": true},
+     "swing": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.05, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.4},
+     "charge": {"read": "dodge", "guard_break": true, "windup_k": 1.45, "damage_k": 1.3, "cone_deg": 40.0, "commit_s": 0.45, "reach_add_m": 0.0, "big": true},
+     "club": {"read": "dodge", "guard_break": true, "windup_k": 1.55, "damage_k": 1.6, "cone_deg": 50.0, "commit_s": 0.5, "reach_add_m": 1.4, "big": true}
+    },
+    "phases": [
+     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
+     {"at": 0.6, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 1.05, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
+     {"at": 0.3, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.1, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
+    ],
+    "endings": [
+     {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
+    ],
+    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "miss_s": 1.0},
+    "stuck_s": 2.2,
+    "roof": {"warn_s": 1.2, "tear_s": 6.0, "lord": 0.3, "others": 0.8, "hero": 25.0},
+    "most_down": 3,
+    "end": "stone",
+    "stone_s": 3.0
+   }
   },
   {
    "id": "rat_king", "beginner": true, "body": "boss_rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],

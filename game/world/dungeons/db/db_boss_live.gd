@@ -54,6 +54,7 @@ var body_hp := 0.0                    # the body's own health before it was made
 var lines: Array[String] = []         # every line said (the HUD gets each by `said`; tests read them)
 var cues: Array = []                  # every cue [kind, sound, visual]
 var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
+var event: LordEvent = null            # his hall has pieces with a state: arrival, charge, a phase by a deed, an end (LordEvent)
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
@@ -122,6 +123,10 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
+	if n.level == int(c.level) and not LordPieces.of(n.plan).is_empty():
+		n.best = bestiary
+		n.finished = settled
+		n.event = LordEvent.make(n, not (prep.get("meshes", []) as Array).is_empty())
 	return n
 
 
@@ -146,7 +151,8 @@ func _resume(p: int) -> void:
 	resumed = n
 	fight.phase = n
 	var ai: MonsterAI = rec.ai
-	ai.hp = ai.max_hp * float(fight.phase_row(n).get("at", 1.0))
+	var left := String(LordEvent.read(_save(), site_id).get("hp", ""))      # (a phase that began by a deed: he had more left than its own share)
+	ai.hp = ai.max_hp * maxf(float(fight.phase_row(n).get("at", 1.0)), clampf(left.to_float(), 0.0, 1.0))
 	rec["face"] = n
 
 
@@ -181,6 +187,8 @@ static func forget(session: Object) -> void:
 	for sid: Variant in save.site_ids():
 		if save.boss_phase(String(sid)) > 0:
 			session.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = String(sid), action = "boss_phase", arg = "0"})
+		if not (save.site_state(String(sid)).get("boss_hall", []) as Array).is_empty() and int(save.site_state(String(sid)).get("boss_slain", 0)) == 0 and not save.boss_settled(String(sid)):
+			session.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = String(sid), action = "boss_hall", arg = "seen=1"})      # his hall is whole again too
 
 
 # ------------------------------------------------------------------ the body
@@ -416,6 +424,8 @@ func _process(_dt: float) -> void:
 
 ## One look at the fight (each frame; tests call it after a combat tick).
 func step() -> void:
+	if event != null and finished and best != null and is_instance_valid(best):
+		event.tick(boss_rec(), {}, best.sim_time)      # his end goes on after him
 	if fight == null or finished or best == null or not is_instance_valid(best):
 		return
 	var rec := boss_rec()
@@ -430,6 +440,8 @@ func step() -> void:
 			return
 		if bool(rec.get("unaware", false)) and not bool(rec.awake):
 			return                                 # he came round behind him (SitePostsLive): met when he is noticed, or strikes
+		if event != null and event.holds(who):
+			return
 		engaged = true
 		_rise(rec, (who.actor as Node3D).global_position)
 		rec.awake = true
@@ -443,6 +455,8 @@ func step() -> void:
 			_say(String((DbBarrow.text().get("lines", {}) as Dictionary).get("stand_back", "")))
 		_cue(resumed)
 		_start_room(fight.opening_room() if resumed == 0 else _room_so_far(), int(who.slot))
+		if event != null:
+			event.begin(who)
 	var now := best.sim_time
 	if now < turns_until:                      # his face is turning: whole, whatever strikes him meanwhile
 		rec.hold_t = 0.0
@@ -469,15 +483,7 @@ func step() -> void:
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
 		if String(w.stroke) != "":
-			if not _told.has(w.stroke):
-				_told[w.stroke] = true
-				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
-				if String(w.read) != "":
-					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
-				if known(striker):
-					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
-				_say_tell(ts)
-			_cue(fight.phase, "stroke_" + String(w.stroke))
+			_tell_stroke(String(w.stroke), String(w.read), striker)
 		if String(w.sig) != "":
 			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
@@ -495,7 +501,7 @@ func step() -> void:
 		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
-	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
+	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty() and (event == null or event.arriving == ""):
 		var to := (who.actor as Node3D).global_position - best.cell_to_world(rec.cell)
 		if Vector2(to.x, to.z).length() > 0.05:
 			rec.yaw = atan2(to.x, to.z)
@@ -505,8 +511,23 @@ func step() -> void:
 	if _gaze_at > 0.0 and now >= _gaze_at:
 		_gaze_off(rec)
 		_gaze(rec)
+	if event != null:
+		event.tick(rec, who, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
+
+
+## The sign of the named stroke `st`: told once in a fight, its cue every time.
+func _tell_stroke(st: String, read: String, striker := 0) -> void:
+	if not _told.has(st):
+		_told[st] = true
+		var ts := DbBossBook.line(card, "tells/%s" % st)
+		if read != "":
+			ts += " " + DbBossBook.line(card, "reads/%s" % read)
+		if known(striker):
+			ts += " " + DbBossBook.line(card, "answer/%s" % st)
+		_say_tell(ts)
+	_cue(fight.phase, "stroke_" + st)
 
 
 ## The wind-up now on his body is of shape `w` (DbBossFight.shape): what the blow, the telegraph's colour and the body
@@ -586,10 +607,18 @@ func on_hit(hit: Dictionary) -> void:
 		engaged = true
 		_rise(rec, Vector3.INF)
 		_say(DbBossBook.line(card, "intro"))
+	if event != null:
+		event.struck()
 	var ai: MonsterAI = rec.ai
-	for ev: Dictionary in fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)):
-		if bool(hit.get("defeated", false)):
-			break
+	_phases(fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)) if not bool(hit.get("defeated", false)) else [], int(hit.get("slot", 0)))
+	if bool(hit.get("defeated", false)):
+		_finish(rec)
+
+
+## The phases he has just come into (DbBossFight.on_hp, on_deed), one after another.
+func _phases(evs: Array, striker: int) -> void:
+	var rec := boss_rec()
+	for ev: Dictionary in evs:
 		rec.hold_t = 0.0
 		rec.reel_t = float(ev.reel_s)
 		rec.reel_kind = "staggered"
@@ -602,9 +631,9 @@ func on_hit(hit: Dictionary) -> void:
 		if not _adds_called and (fight.phase_row(int(ev.phase)).get("room", []) as Array).is_empty():
 			acts.append("adds")                   # (a phase that has the room itself against him needs nobody more)
 			_adds_called = true
-		_start_room(acts, int(hit.get("slot", 0)))
-	if bool(hit.get("defeated", false)):
-		_finish(rec)
+		if event != null:
+			event.phase_began(rec)
+		_start_room(acts, striker)
 
 
 func _finish(_rec: Dictionary) -> void:
@@ -612,6 +641,8 @@ func _finish(_rec: Dictionary) -> void:
 		return
 	finished = true
 	_unsay_tell()
+	if event != null:
+		event.ended(_rec)
 	_say(DbBossBook.line(card, "slain"))
 	_lights_back()
 	hazards.clear()
