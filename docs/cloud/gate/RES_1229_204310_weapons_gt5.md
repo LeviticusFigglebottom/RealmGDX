@@ -1,4 +1,4 @@
-# Result 1229_204310_weapons_gt5 (partial, 20:53 UTC, by GT5; 1 of 4)
+# Result 1229_204310_weapons_gt5 (partial, 20:54 UTC, by GT5; 1 of 3)
 - taken by GT5, 2026-12-29 20:45 UTC
 - branch: claude/prod-weapons-r29 @ a95d2953; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | test_sk_finesse | **red** (exit 1) | 369 | 4.7 | 0 | 1 |
 
-Still to come: test_shot_as_drawn, test_near_miss, test_bout_and_guard
+Still to come: test_shot_as_drawn, test_bout_and_guard
 
 ### test_sk_finesse: failing lines
 ```
@@ -16,3 +16,4 @@ FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; r
 
 ## Notes
 - test_combat_sys, test_combat_rules, test_combat_profiles, test_projectile_aim: GT4 claimed them first.
+- test_near_miss: GT7 has it green on a95d2953 already; not run again.
