@@ -406,6 +406,17 @@ func _the_watch() -> void:
 	tf._still_s = TownFighters.STILL_S + 1.0
 	tf._go_on(r, res, v.player_actor)
 	ok("SP8", not bool(r["f"]["aggro"]), "hands down and standing, he stops", r["f"]["state"])
+	var hero := v.player_actor
+	_place(g, hero.global_position + Vector3(4.0, 0.0, 0.0))
+	r["f"]["pos"] = g.pos
+	tf._turn_on_him(r)
+	tf._still_s = 0.0
+	hero.yielded = true
+	tf._go_on(r, res, hero)
+	ok("SP8", not bool(r["f"]["aggro"]) and hero.yielded, "on his knees: the guard takes it at once", r["f"]["state"])
+	r["f"]["pos"] = hero.global_position + Vector3(1.8, 0.0, 0.0)
+	tf._go_on(r, res, hero)
+	ok("SP8", not hero.yielded, "and has him stand up when he is beside him", r["going"])
 	_clear()
 
 

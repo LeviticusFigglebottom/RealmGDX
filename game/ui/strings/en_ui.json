@@ -10027,6 +10027,7 @@
     "town.evening.met_prompt": "[@interact] Set out with {who}",
     "valley.hall.prompt_kettle": "Warm yourself at the pot",
     "valley.hall.prompt_cask": "Draw from the cask",
+    "valley.hall.prompt_bed": "Ask for a bed for the night",
     "valley.hall.prompt_book": "Look into the guest book",
     "valley.hall.kettle_title": "The Pot on the Fire",
     "valley.hall.kettle_body": "Mutton and barley, on since noon. A stack of bowls stands by.",

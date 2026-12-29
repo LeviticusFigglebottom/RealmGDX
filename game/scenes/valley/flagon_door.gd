@@ -55,7 +55,7 @@ const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
 ## The Flagon of the town itself (lane people, 29 December): a journey with this mark walks through the open door into the
 ## hall that stands there and is led nowhere else; a bed is asked for at the bar. The mark is the journey's rooms
 ## (RoomsSwitch, saved with it), so a journey from before keeps the room it knows.
-const BAR_FRONT := Vector2(2.7, -0.5)              # the hall's own metres (+z out of the door): before the bar, where Marta stands
+const BAR_FRONT := Vector2(2.4, 1.6)               # the hall's own metres (+z out of the door): before the bar's end by the door, where the beds are let
 
 var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).

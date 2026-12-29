@@ -84,6 +84,8 @@ func interact_candidates(pos: Vector3) -> Array:
 
 func prompt_for(t: Dictionary) -> String:
 	match String(t.get("ref", "")):
+		"bed":
+			return "[@interact] " + ScreenWords.w("valley.hall.prompt_bed")
 		"kettle":
 			return "[@interact] " + ScreenWords.w("valley.hall.prompt_kettle")
 		"cask":
@@ -94,6 +96,9 @@ func prompt_for(t: Dictionary) -> String:
 
 
 func interact(t: Dictionary) -> bool:
+	if String(t.get("ref", "")) == "bed":        # at the bar's end by the door: the room is asked for on its own card
+		ValleyRest.of(host).ask_inn()
+		return true
 	return open_card(String(t.get("ref", "")))
 
 

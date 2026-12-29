@@ -14,7 +14,7 @@ extends RefCounted
 ##   again gives up: hands up, head down, till he lets them be. Who goes down comes to again.
 ##   those who saw it: kin and friends who are bold help (two at most), one runs for the watch when no guard was in earshot, the
 ##   rest get out of the way and look back. A guard who comes (ValleyWatchPursuit, on foot) while blows still fall fights; whoever
-##   lowers his hands and stands still is spoken to instead (the arrest card).
+##   lowers his hands and stands still, or kneels, is spoken to instead (the arrest card): the watch and the town always take a yield.
 ##
 ## Local slot; no save of its own: a wound lasts the day (`_hurt`), nobody is killed here yet.
 
@@ -390,7 +390,7 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 		return
 	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
-		if hero.is_down() or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
+		if hero.is_down() or hero.yielded or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
 			f["aggro"] = false
 			f["state"] = "idle"
 			f["state_t"] = 0.0
@@ -400,6 +400,7 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 			if String(r["going"]) != "him" or int(f.get("way_i", 0)) >= (f.get("way", PackedVector2Array()) as PackedVector2Array).size():
 				_send(r, "him", Vector2(hero.global_position.x, hero.global_position.z), ValleyWatchPursuit.STRIDE_MPS)
 		else:
+			hero.rise()                          # taken: he is told to get up, and answers standing
 			f["way"] = PackedVector2Array()
 			f["yaw"] = PathWalk.turn(float(f["yaw"]), atan2(hero.global_position.x - a.pos.x, hero.global_position.z - a.pos.z), 1.0 / 60.0)
 		return
@@ -549,7 +550,7 @@ func _turn_on_him(r: Dictionary) -> void:
 
 ## A guard with his warrant has come up on foot while blows still fall: he fights.
 func _the_watch_comes(hero: RigActor) -> void:
-	if _t - _blow_at > HOT_S or hero.is_down():
+	if _t - _blow_at > HOT_S or hero.is_down() or hero.yielded:          # (on his knees he is arrested, not fought)
 		return
 	var key := _warrant_key()
 	var a := _res().agent(key) if key != "" else null
