@@ -10,6 +10,7 @@
   - BE2: he reads the tally and knows it; "Learnt: ..." does come, but about three game minutes later, after the row has looked (he had cut the webs with his blade just before). A question of the test's patience.
   - BE4: he gets the hoard (the row's own words show it), but **no notice "You take The Mound-King's Ring ..." is in the log at any time, before the test ends.** After the king's fall the player is not told what he took, or much too late. That one is worth a look. A likely place: `_toast_waits` keeps the first 4 waiting lines and drops the newest (`slice(0, TOAST_WAITING)`, valley_hud.gd:1237), so after a long fight what matters most, the hoard, falls off the end. Read, not proved.
   - Also in the log: Eadwulf's words "rises from the high seat ... Who comes to my hall unbidden?" are said twice, at 15:40 and at 15:47.
+- **`test_db_boss_duels` DD2 is new: he who does not read the boss, and only swings, now beats two of them, the forge thrall in 28 s and the rime wight in 29 s** (a fight that goes the wrong way is fought twice before it counts). On 6079cd959 the whole suite was green (GT8, RES_1229_204721). DD1, the reader beats every boss, is green. So one of the joins between made these two too easy: the senses, the lord events, or motion's stagger and fall. Which one was not looked for. Took 1075 s.
 
 ## Red
 - `test_db_barrow_e2e` rc 1, 191 s, 0 SCRIPT ERROR, peak 4861 MB, 1 beside at start
