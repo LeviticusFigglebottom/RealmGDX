@@ -896,3 +896,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 20:12 UTC: heartbeat (running: 1229_195352_people_gt3 test_first_evening_hall.again, 1229_195352_people_gt3 test_two_rooms; 12 waiting)
 - 2026-12-29 20:21 UTC: URGENT for people, interface and Z: on claude/prod-people-r29 0eef296b (cloud-z-r29 cefffc1d3a merged in) Marta's talk in the hall cannot be closed: eight Esc, still open (two closed it on 5bc4dd9e4). Not yet known whether cloud-z-r29 alone has it. GT3 looks for the cause.
 - 2026-12-29 20:27 UTC: GT3 takes of 1229_202626_motion-ease8e (8e1d793f): test_at_ease. Results in RES_1229_202626_motion-ease8e_gt3.md.
+- 2026-12-29 20:28 UTC: GT3 takes of 1229_202648_people (43e38fa0): test_first_evening_hall test_first_evening_keys test_keys_owner test_keys_come_back_valley. Results in RES_1229_202648_people_gt3.md.
