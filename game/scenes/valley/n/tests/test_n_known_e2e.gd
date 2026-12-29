@@ -3,8 +3,8 @@ extends "res://scenes/valley/n/tests/test_n_evening_e2e.gd"
 ## a place's inn and beside the people he asks (code: the road is other suites'), and E, the card's buttons, F5, F9, W and the crouch key are his.
 ##   KN1 GUEST   he stands the table a drink, gets up, and speaks with one who drank, the same evening: no greeting for a stranger; the same after F5 and F9
 ##   KN2 TALK    somebody he has only spoken with, after F5 and F9 (their talk is laid out anew): no stranger either. One he never met still says so
-##   KN3 HOUSE   a house of the place takes fire after he has spoken with somebody there that day: of five asked within hours at least two speak of it, in
-##               other words each
+##   KN3 HOUSE   a house of the place takes fire after he has spoken with somebody there that day: of up to five asked within hours who have no matter of their own
+##               on their heart at least three speak of it (both, where only two are to be found), in other words each
 ##   KN4 POND    he goes under in the pond until it has beaten him, wakes beside Osric Wade; of five neighbours asked the same day at least three have
 ##               heard, no two in the same words
 ## Planted: N_KNOWN_PLANT=stranger (nobody knows him the same day, nor after a load, as it was): KN1, KN2 red. =deaf (the day's matters are those of its first talk): KN3 red.
@@ -12,7 +12,7 @@ extends "res://scenes/valley/n/tests/test_n_evening_e2e.gd"
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_known_e2e.gd [-- seed=1 only=guest,house,pond]
 
 const FIRST := ["new face", "Don't know you", "You startled me", "Welcome to ", "You'll be the traveller", "Another wanderer", "a customer!", "clearly someone worth meeting", "look of someone with stories",
-	"If you're selling", "Strange times to be travelling", "Name's ", "By your boots", "Who's this, then", "State your business", "Are you lost", "stranger", "I don't know the face", "New in town", "You're new", "who are you",
+	"If you're selling", "Strange times to be travelling", "Name's ", "By your boots", "Who's this, then", "State your business", "Are you lost", "stranger", "I don't know the face", "New in town", "You're new", "who are you", "Good day to you, traveller",
 	"Not from round here", "You've come in by", "If you're looking for the inn", "You'll want feeding", "Have you come far", "I saw you come in at the gate", "deciding whether to stay", "You walked here", "Whose are you"]
 
 
@@ -62,6 +62,8 @@ func _run() -> void:
 
 ## Closes whatever stands open, by Esc.
 func shut() -> void:
+	if SettlementTalk.of(v).is_open():
+		spoken[SettlementTalk.of(v).talking_key] = true
 	for _i in 6:
 		if not v._is_any_modal_open() and not v.back_is_taken():
 			return
@@ -110,6 +112,7 @@ func reload() -> void:
 ## Up to one of a settlement's people, E, and what they say first: [[kind, text], ...], [] when they could not be spoken with.
 ## `any`: whoever stands nearer and answers will do (`answered` has who it was); else he tries again.
 var answered := ""
+var spoken := {}                   # whoever has had his ear already, meant or not
 
 
 func ask(a_key: String, any := false) -> Array:
@@ -127,8 +130,11 @@ func ask(a_key: String, any := false) -> Array:
 		if talk.is_open() and (talk.talking_key == a_key or any):
 			answered = talk.talking_key
 			a = SettlementTalk.crowd_of(v).agent(answered)
+			var strange := bool(talk._service().call(&"is_first_meeting", talk._player_person(), talk.talking))      # as the game itself has it, beside the words
 			var out := (talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [String(l.get("kind", "")), String(l["text"])])
 			print("SAYS %s | %s" % [a.name, " / ".join(PackedStringArray(out.map(func(l: Array) -> String: return "[%s] %s" % l)))])
+			if strange:
+				out.append(["first", ""])
 			await shut()
 			return out
 		print("NOTE E beside %s (%.1f m) says \"%s\" and opens %s" % [a.name, at.distance_to(v.player_actor.global_position), v.interact_prompt(), talk.talking_key])
@@ -140,7 +146,7 @@ static func greets(said: Array) -> bool:
 
 
 static func to_stranger(said: Array) -> bool:
-	return said.any(func(l: Array) -> bool: return String(l[0]) in ["greet", "remember"] and FIRST.any(func(f: String) -> bool: return String(l[1]).contains(f)))
+	return said.any(func(l: Array) -> bool: return String(l[0]) == "first" or String(l[0]) in ["greet", "remember"] and FIRST.any(func(f: String) -> bool: return String(l[1]).contains(f)))
 
 
 func _guest(rec: Dictionary) -> void:
@@ -164,6 +170,8 @@ func _guest(rec: Dictionary) -> void:
 	for k: String in keys:
 		await sit_down(rec, bz)
 		await leave()
+		if spoken.has(k):                               # (stopped him in the doorway: they have met)
+			continue
 		first = await ask(k)
 		if greets(first):                               # (one with a matter of their own on their heart says that, and greets nobody)
 			who = k
@@ -226,7 +234,7 @@ func _house(rec: Dictionary) -> void:
 	var lines := {}
 	var fire_rows := (SettlementVoice.doc()["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r.get("matter", "")) == "fire")
 	var asked := 0
-	for _round in 3:
+	for _round in 8:
 		for a: SettlementCrowd.Agent in out_of_doors(rec):
 			if asked >= 5 or lines.has("?" + a.key):
 				continue
@@ -234,6 +242,8 @@ func _house(rec: Dictionary) -> void:
 			if said.is_empty() or lines.has("?" + answered):
 				continue
 			lines["?" + answered] = true
+			if not greets(said):                          # a matter of their own weighs on them, and is said alone (the lead's rule)
+				continue
 			asked += 1
 			for l: Array in said:
 				for r: Dictionary in fire_rows:
@@ -243,7 +253,7 @@ func _house(rec: Dictionary) -> void:
 					if String(l[1]).contains(part):
 						lines[String(l[1])] = true
 	var spoke := lines.keys().filter(func(k: String) -> bool: return not k.begins_with("?"))
-	_ok("KN3", greets(before) and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
+	_ok("KN3", greets(before) and lit and TownLife.today(v) == day and asked >= 2 and spoke.size() >= mini(3, asked), "a house of %s burns, and the same day most of the %d asked who have no trouble of their own speak of it, each in other words" % [rec["name"], asked], str(spoke))
 
 
 func secs(n: float) -> void:
@@ -283,7 +293,7 @@ func _pond() -> void:
 	var heard: Array = []
 	var asked := {}
 	var talk := v.get_node_or_null("ValleyTalk") as ResidentTalk
-	for _round in 4:
+	for _round in 10:                                   # (people walk on while he comes up: he tries the next, and them again)
 		var near: Array = talk._candidates()
 		near.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return a.global_position.distance_squared_to(x["pos"]) < a.global_position.distance_squared_to(y["pos"]))
 		for c: Dictionary in near:

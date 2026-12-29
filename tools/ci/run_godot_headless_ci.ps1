@@ -166,6 +166,8 @@ $godotSuites = @(
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
+    # QA AUDIT_12: a refused debt outlives a visit he was away for; a load or a long sleep in the middle of the quests' round (30 s).
+    @{ Name = "test_q13_round_and_debt"; Script = "res://tests/qa/pt13/test_q13_round_and_debt.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     # Lane c-config (docs/slice/config/README.md): New Journey's rules govern the live world. The menu offers only rules
     # something reads (schema `reach`); each live rule's two values give two results on the valley path; each Chronicle
@@ -1185,6 +1187,11 @@ $godotSuites = @(
     # Playtest 3 non-art engineering repairs & audits (A1/A3/A4/A5/A8/A9/A10/B1/C5/D1-D4/E/F2).
     @{ Name = "test_playtest3_wave1"; Script = "res://tests/playtest3/test_playtest3_wave1.gd" },
     @{ Name = "test_playtest3_wave2"; Script = "res://tests/playtest3/test_playtest3_wave2.gd" },
+    @{ Name = "test_wind_mercy_lock"; Script = "res://tests/playtest3/test_wind_mercy_lock.gd" },
+    @{ Name = "test_blood"; Script = "res://tests/playtest3/test_blood.gd" },
+    @{ Name = "test_bow_draw"; Script = "res://tests/playtest3/test_bow_draw.gd" },
+    @{ Name = "test_bow_in_play"; Script = "res://scenes/valley/tests/test_bow_in_play.gd" },
+    @{ Name = "test_fight_by_keys"; Script = "res://tests/playtest3/test_fight_by_keys.gd" },
     @{ Name = "test_voice_conductor"; Script = "res://tests/playtest3/test_voice_conductor.gd" },
     @{ Name = "test_tpose_detector"; Script = "res://tests/playtest3/test_tpose_detector.gd" },
     @{ Name = "test_inn_collision_audit"; Script = "res://tests/playtest3/test_inn_collision_audit.gd" },
@@ -1524,6 +1531,7 @@ $godotSuites = @(
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
     @{ Name = "test_styles_agree"; Script = "res://rig/tests/test_styles_agree.gd" },
+    @{ Name = "test_view_heave"; Script = "res://rig/tests/test_view_heave.gd" },
     @{ Name = "test_stairs_walked"; Script = "res://actors/player/tests/test_stairs_walked.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
@@ -1798,6 +1806,10 @@ if ($Profile -eq "full") {
         @{ Name = "test_m_council_save"; Script = "res://tests/world/test_m_council_save.gd" },
         @{ Name = "test_m_p5_day_slices"; Script = "res://tests/world/test_m_p5_day_slices.gd" },
         @{ Name = "test_quest_sync_place"; Script = "res://tests/world/test_quest_sync_place.gd" },
+        @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
+        @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
+        @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },
+        @{ Name = "test_swing_cost"; Script = "res://tests/world/test_swing_cost.gd" },
         @{ Name = "test_steampunk_theme_pack"; Script = "res://themes/steampunk/tests/test_steampunk_theme_pack.gd" },
         @{ Name = "test_alpine_hospice_integrated"; Script = "res://travel/alpine/tests/test_alpine_hospice_integrated.gd" },
         @{ Name = "test_market_auctions_integrated"; Script = "res://travel/auctions/tests/test_market_auctions_integrated.gd" },

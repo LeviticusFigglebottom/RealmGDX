@@ -937,6 +937,56 @@
    "matter": "fire"
   },
   {
+   "t": "My arms are a foot longer than they were. Buckets. It's always buckets.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "Everybody's asking whose lamp it was. I've looked at mine four times.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "If you smell smoke, it's me. It's all of us.",
+   "who": [
+    "adult",
+    "youth"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "We had a line from the water to the wall before anybody gave an order. I was proud, for about as long as it took to look up.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "That's the third I've seen in {place}. They get no smaller.",
+   "who": [
+    "elder"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I was on the roof with a wet sack. Me! {mate} saw it, you can ask.",
+   "who": [
+    "youth"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "My eyes hurt and I'm not crying. It's the smoke.",
+   "who": [
+    "child"
+   ],
+   "matter": "fire"
+  },
+  {
    "t": "I carried buckets! {mate} said I was in the way, but I carried buckets.",
    "who": [
     "child"
@@ -1173,7 +1223,7 @@
  "see_share": 0.4,
  "pride_share": 0.25,
  "matter_share": 0.3,
- "fresh_share": 0.6,
+ "fresh_share": 1.0,
  "past": {
   "doc": "The Chronicle's events (PeopleEnums.EVENT_KINDS) a place still speaks of, for so many years; the newest of each.",
   "years": 70,
