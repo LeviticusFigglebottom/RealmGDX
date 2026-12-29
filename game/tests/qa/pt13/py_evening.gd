@@ -429,6 +429,8 @@ func violence() -> void:
 			ev(fell)
 			t0 = Engine.get_physics_frames() - 60 * 55
 	p.raw_key(KEY_W, false)
+	if vic.is_down() and not vic.dead:
+		await finish_him(vic)
 	ev("(ticks within 2.2 m %d, farther %d) the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [near_n, far, swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
 	var modes: Array = []
 	for _s in 8:
@@ -553,3 +555,51 @@ func check(what: String) -> void:
 			await tap("ESC")
 			await fr(30)
 	ev("%s: walks %.2f m, %d swings of 2, talk %s, in hand %s, input %s%s" % [what, m, a.fsm.swing_id - s0, talk, hand(), pc.input_enabled, "   <<<<< DEAD" if m < 0.3 else ""])
+
+
+## One who lies at his feet, killed as a player who means it does it: the lock let go, a step off his middle, the eye on his trunk, an edge
+## in the hand, breath in the lungs (HARNESS: stamina filled), up to eight cuts.
+func finish_him(vic: RigActor) -> void:
+	var want := [1.2, 1.0, 0.8, 1.2, 1.0, 0.8, 1.2, 1.0, 0.8, 1.0]
+	for k in want.size():
+		if vic.dead or not vic.is_down() or a.is_down():
+			break
+		if pc.lock.target_id != "":
+			pc.lock.clear()                                                # (the middle button)
+		var mid := RigActor._middle_of(vic)
+		var off := Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+		var t := 0
+		while absf(off.length() - float(want[k])) > 0.08 and t < 150:       # by keys: W toward him, S away
+			var back := off.length() < float(want[k])
+			pc.cam_yaw = atan2(off.x, off.z)
+			p.raw_key(KEY_W if back else KEY_S, false)
+			p.raw_key(KEY_S if back else KEY_W, true)
+			await physics_frame
+			t += 1
+			off = Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+		p.raw_key(KEY_W, false)
+		p.raw_key(KEY_S, false)
+		await ph(6)
+		mid = RigActor._middle_of(vic)
+		pc.cam_yaw = atan2(a.global_position.x - mid.x, a.global_position.z - mid.z)
+		pc.cam_pitch = -0.6
+		await ph(12)
+		off = Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+		a.vitals.stamina = 100.0
+		if hale:
+			a.vitals.hp = a.vitals.max_hp
+		var c0 := vic.finish_cuts
+		var sw := a.fsm.swing_id
+		var said := "%.2f m off his trunk, trunk %.2f m over the hero's feet, looked at %s, may strike %s, lies since %.1f s" % [off.length(), mid.y - a.global_position.y, a._looks_at_fallen(), a._may_strike(vic), vic.downed_t]
+		p.mouse(MOUSE_BUTTON_LEFT, true)
+		await ph(6)
+		p.mouse(MOUSE_BUTTON_LEFT, false)
+		var dirs := {}
+		var tip := INF
+		for _i in 45:
+			await physics_frame
+			if a.fsm.is_busy():
+				dirs["%s/%s" % [a.fsm.dir, a.fsm.clip]] = true
+				var seg := a._segment()
+				tip = minf(tip, Geometry3D.get_closest_point_to_segment(mid, seg[0], seg[1]).distance_to(mid))
+		ev("the fallen, cut %d: %s -> swings %d %s, the blade came within %.2f m of his middle, cuts on him %d (+%d), dead %s, still down %s, last blow %s" % [k + 1, said, a.fsm.swing_id - sw, str(dirs.keys()), tip, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down(), str(vic.last_hit).left(160)])

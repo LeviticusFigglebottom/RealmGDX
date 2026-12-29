@@ -12,6 +12,8 @@ func inhand2() -> String:
 func pull(secs: float) -> void:
 	p.mouse(MOUSE_BUTTON_LEFT, true)
 	await p.idle(secs)
+	if secs > 0.3:
+		await aim(at_())                      # (the lens moves as he draws: a player's eye follows)
 	p.mouse(MOUSE_BUTTON_LEFT, false)
 
 
@@ -33,7 +35,8 @@ func at_() -> Vector3:
 
 func want(archs: Array) -> bool:
 	for _q in 10:
-		if archs.has(p.v._active_archetype()):
+		var ih: ItemModel = p.v.valley_gear.gear.in_hand()
+		if archs.has(p.v._active_archetype()) or (archs.has("thrown") and ih != null and String(ih.base_id).begins_with("wpn.thrown.")):
 			return true
 		await p.key("Q")
 		await p.idle(1.0)
@@ -84,9 +87,8 @@ func _run() -> void:
 		var fired0 := str(p.v.last_projectile_fired)
 		var st0 := a.vitals.stamina
 		await pull(row[1])
-		await p.idle(0.25)
+		await p.idle(1.9)
 		var flew := str(p.v.last_projectile_fired) != fired0
-		await p.idle(1.6)
 		o_("bow %s: an arrow flew %s, hits %s, stamina %.0f->%.0f, state %s%s" % [row[0], flew, str(hits.slice(n0)), st0, a.vitals.stamina, a.fsm.state, "" if flew else "  <<<<< NOTHING; last %s; told %s" % [fired0.left(120), str(p.toasts.slice(-2).map(func(x: Dictionary) -> String: return String(x.text)))]])
 	o_("javelins: %s; %s; he has %d" % [await want(["javelin", "thrown", "throwing_spear"]), inhand2(), things()])
 	for k in 4:
@@ -94,9 +96,10 @@ func _run() -> void:
 		await aim(at_())
 		var n1 := hits.size()
 		var had := things()
+		var h0 := inhand2()
 		await pull(0.8)
 		await p.idle(0.8)
-		o_("javelin %d: in hand before it flew %s, he had %d, has %d, hits %s, now in hand %s, state %s" % [k + 1, inhand2(), had, things(), str(hits.slice(n1)), inhand2(), a.fsm.state])
+		o_("javelin %d: in hand before it flew %s, he had %d, has %d, hits %s, now in hand %s, state %s" % [k + 1, h0, had, things(), str(hits.slice(n1)), inhand2(), a.fsm.state])
 		await p.idle(0.7)
 	await p.key("Q")
 	await p.idle(1.0)
