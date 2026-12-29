@@ -1,9 +1,10 @@
-# Result 1229_210548_weapons_gt4 (part, 21:12 UTC, 6 to come)
+# Result 1229_210548_weapons_gt4 (part, 21:13 UTC, 5 to come)
 - branch: claude/prod-weapons-r29; run on 1d38ea0a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 217 | 3.2 | 0 | - | 1d38ea0a |
+| test_companion_pose | - | PASS | 75 | 3.1 | 0 | - | 1d38ea0a |
 
-To come: test_companion_pose, test_swing_cost, test_wind_mercy_lock, test_swing_contact, test_weapon_fit, asked on a9ff027a, test_sk_finesse, asked on a9ff027a
+To come: test_swing_cost, test_wind_mercy_lock, test_swing_contact, test_weapon_fit, asked on a9ff027a, test_sk_finesse, asked on a9ff027a
