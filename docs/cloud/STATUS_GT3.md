@@ -804,3 +804,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 15:24 UTC: GT3 takes of 1229_151730_gem-a (fed5ee5c): test_every_script_loads test_country_kept test_country_settings test_quit_while_loading test_closed_in_the_valley test_place_worth test_wide_bodies data_tools. Results in RES_1229_151730_gem-a_gt3.md.
 - 2026-12-29 15:36 UTC: GT3 takes of 1229_152609_weapons (82f27f5f): test_wind_mercy_lock test_combat_rules test_playtest3_wave1 test_playtest3_wave2 test_lock_sight test_camera_lock_mouse. Results in RES_1229_152609_weapons_gt3.md.
 - 2026-12-29 15:39 UTC: GT3 takes of 1229_153932_weapons (d1a65edf): test_blood test_every_script_loads test_combat_impact_feel test_combat_feedback_vfx test_config_live_combat. Results in RES_1229_153932_weapons_gt3.md.
+- 2026-12-29 15:43 UTC: GT3 takes of 1229_154246_weapons (55288bf5): test_wind_mercy_lock. Results in RES_1229_154246_weapons_gt3.md.
