@@ -1,6 +1,6 @@
-# Result 1229_172413_ui-before_gt4 (part, 17:37 UTC, 3 to come)
+# Result 1229_172413_ui-before_gt4 (part, 17:37 UTC, 2 to come)
 - branch: claude/prod-ui-r29-before; run on 6f16614b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 2 not green; SCRIPT ERROR 0
+- 0 pass, 3 not green; SCRIPT ERROR 10
 
 **These suites are meant to be red here:** 6f16614b is fed5ee5cde with the interface lane's tests and without its cures (its own message says so). What matters is which rows bite, and that they are the lane's new ones.
 
@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | test_commands | - | RED (exit 2) | 3 | 0 | 0 | - | 6f16614b |
 | test_keys_after_the_pack | - | RED (exit 1) | 341 | 5.0 | 0 | - | 6f16614b |
+| test_audit11_fixes | - | RED (exit 1) | 3 | 0 | 10 | - | 6f16614b |
 
 test_commands, the failing lines:
 ```
@@ -27,4 +28,18 @@ test_keys_after_the_pack, the failing lines:
   [FAIL] KP3 :: and somebody of the house answers him -- slot 0 seq 14, expected 16
 ```
 
-To come: test_settled_line, test_audit11_fixes, test_closed_in_the_valley
+test_audit11_fixes, the failing lines:
+```
+SCRIPT ERROR: Parse Error: Static function "matter_alone()" not found in base "SettlementTalk".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "p" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Static function "matter_alone()" not found in base "SettlementTalk".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "q" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Static function "rescue_fits()" not found in base "ValleyTalk".
+SCRIPT ERROR: Parse Error: Static function "rescue_fits()" not found in base "ValleyTalk".
+SCRIPT ERROR: Parse Error: Static function "stood_a_drink()" not found in base "TownEvening".
+SCRIPT ERROR: Parse Error: Cannot infer the type of "named" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "other" variable because the value doesn't have a set type.
+SCRIPT ERROR: Parse Error: Cannot infer the type of "now" variable because the value doesn't have a set type.
+```
+
+To come: test_settled_line, test_closed_in_the_valley
