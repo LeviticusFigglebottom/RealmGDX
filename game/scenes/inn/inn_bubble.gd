@@ -97,8 +97,6 @@ var _last_hour := -1
 var _picked := {}                       # "player:npc:day" -> true
 var _seat_cache := {}
 var game_min_real_s := 1.25            # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
-const REST_SAY_S := 5.0
-var _rest_said := 0.0
 var _rest_day0 := 0
 var rest_compression := 120.0          # time.rest_compression: a granted rest runs this much faster
 var resting := false                    # a granted rest is running (the clock is compressed)
@@ -778,10 +776,7 @@ func _people_tick(delta: float) -> void:
 		people_released_frame = host.frame
 	if resting:
 		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
-		_rest_said -= delta
-		if _rest_said <= 0.0:                          # he is told for as long as it lasts, and how to end it (A9)
-			_rest_said = REST_SAY_S
-			caption.emit(ScreenWords.w("inn.bubble.resting_move_to_get_up"), "world")
+		# (SettledLine tells him so for as long as it lasts, and which key ends it)
 		_clock_acc += delta * rest_compression
 		while _clock_acc >= game_min_real_s and store.tick < _rest_target:
 			_clock_acc -= game_min_real_s
@@ -988,7 +983,6 @@ func rest_until_evening(instant := false) -> void:
 		target = day * 1440 + EVENING_HOUR * 60
 	_rest_target = target
 	resting = true
-	_rest_said = REST_SAY_S * 0.5
 	_rest_day0 = day
 	_clock_acc = 0.0
 	caption.emit(ScreenWords.w("inn.bubble.you_rest_until_tomorrow_evening"), "world")

@@ -180,34 +180,61 @@ func _test_row5_and_smalls() -> void:
 		"multi-level dungeon clue states when target room is a level below", clue_below)
 
 
+## The day of season `si`'s feast a fair may stand on, -1 when this people has none.
+func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
+	for act: Variant in ((TownFair.doc().get("calendar", {}) as Dictionary).get("activities", []) as Array):
+		for h: Dictionary in (TownRhythm._culture(cid).get("holidays", []) as Array):
+			var anchor: Dictionary = h.get("anchor", {})
+			if String(anchor.get("type", "")) != "season" or not (act in (h.get("activities", []) as Array)):
+				continue
+			var at := TownRhythm.anchor_day(anchor, dpy, dps) - 1
+			if at / dps == si:
+				return at
+	return -1
+
+
+## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
+## season's end) would have put before their feast.
 func _test_row6_fair_not_before_feast() -> void:
-	var town := {"sid": "valley", "entity": 1, "name": "Belorgard", "tier": "village", "culture": "hearthfolk"}
-	var rh: Dictionary = TownRhythm.doc()
-	var cal: Dictionary = rh.get("calendar", {})
+	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
 	var dpy := int(cal.get("days_per_year", 360))
 	var dps := int(cal.get("days_per_season", 90))
-	var my: Dictionary = TownFair.doc().get("calendar", {})
-	var before_feast := 0
-	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial", "clanfolk"]:
-		for seed in [1, 2, 11]:
-			var fs := TownFair.fairs_of_year(seed, town, cid, 360)
-			for f: Dictionary in fs:
-				var si := int(f["season"])
-				var target := -1
-				for act: Variant in (my.get("activities", []) as Array):
-					for h_v: Variant in (TownRhythm._culture(cid).get("holidays", []) as Array):
-						var h: Dictionary = h_v
-						var anchor: Dictionary = h.get("anchor", {})
-						if target >= 0 or String(anchor.get("type", "")) != "season" or not (act in (h.get("activities", []) as Array)):
-							continue
-						var at := TownRhythm.anchor_day(anchor, dpy, dps) - 1
-						if at / dps == si:
-							target = at
-				if target >= 0 and target + 6 < (si + 1) * dps:
-					var fd := int(f["day"]) - 360
-					if fd < target:
-						before_feast += 1
-	_ok("A11-6", before_feast == 0, "no seasonal fair ends before its feast begins", "before_feast=%d" % before_feast)
+	var every := int((TownRhythm.doc().get("market", {}) as Dictionary).get("every_days", 7))
+	var peoples := 0
+	var feasts := 0
+	var cut := 0
+	var wrong: Array[String] = []
+	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("cultures")):
+		var cid := f.trim_suffix(".json")
+		if f.begins_with("_") or not f.ends_with(".json") or (TownRhythm._culture(cid).get("holidays", []) as Array).is_empty():
+			continue
+		peoples += 1
+		var seen := {}
+		for e in 80:
+			var town := {"sid": "t%d" % e, "entity": e, "name": "T", "tier": "village", "culture": cid}
+			var mo := TownRhythm.market_offset(1, town)
+			if seen.has(mo):
+				continue
+			seen[mo] = true
+			for fair: Dictionary in TownFair.fairs_of_year(1, town, cid, dpy):
+				var at := _feast(cid, int(fair["season"]), dpy, dps)
+				if at < 0:
+					continue
+				feasts += 1
+				var d := int(fair["day"]) - dpy
+				if d >= (int(fair["season"]) + 1) * dps:
+					cut += 1
+				if d < at or d > at + every - 1:
+					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
+				for ask: int in [at, d]:
+					if int(TownFair.next_fair(1, town, cid, dpy + ask).get("day", -1)) != dpy + d:
+						wrong.append("%s: asked on day %d, the fair of day %d is not the next" % [cid, ask, d])
+		if seen.size() != every:
+			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
+	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
+		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
+	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
 
 
 func _test_row7_collector_away_and_hint() -> void:

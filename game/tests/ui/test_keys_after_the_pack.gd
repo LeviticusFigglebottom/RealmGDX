@@ -26,15 +26,17 @@ func _tag_button(r: Rect2) -> String:
 
 func _alone() -> void:
 	var inv: InventoryScreen
+	print("  at the start he has: %s" % str((w.item_ledger.slot_state(0) as Dictionary).get("equipment")))
 	for k in 2:
 		await _key(KEY_I)
 		await _frames(6)
 		inv = _hud().screens_host.inventory_screen
 		var did := ""
 		var box := inv.get(&"_bag_list") as Node
-		for n: Node in box.get_children():
-			if n is BaseButton and is_instance_valid(n) and did == "":
-				did = await _tag_button((n as Control).get_global_rect())
+		for i in box.get_child_count():                  # (each click fills the pack anew: ask for the child each time)
+			var n: Control = box.get_child(i) as Control if i < box.get_child_count() else null
+			if did == "" and n is BaseButton and not n.is_queued_for_deletion():
+				did = await _tag_button(n.get_global_rect())
 		_ok("KP%d" % (k + 1), did != "", "something in the pack is put on or changed", did)
 		await _check("KP%d" % (k + 1), "after \"%s\" from the pack" % did)
 		_ok("KP%d" % (k + 1), _refusals() == "", "the bus refuses him nothing", _refusals())

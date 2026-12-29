@@ -372,7 +372,8 @@ func _update_player_hud(delta: float, blocked: bool) -> void:
 		return
 	_vault_prompt_accum = 0.0
 	var w := _vault_prompt_words() if _walking else ""
-	vault_player_hud.set_prompt([[&"interact", w]] if w != "" else [])
+	var settled := SettledLine.of(vault_hero) if _walking else []
+	vault_player_hud.set_prompt([settled] if not settled.is_empty() else ([[&"interact", w]] if w != "" else []))
 
 
 ## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.

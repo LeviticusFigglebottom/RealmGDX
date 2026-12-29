@@ -782,6 +782,9 @@ func update_from(a: RigActor, delta: float) -> void:
 			pairs = []
 	if a.is_down():
 		pairs = [[&"", ScreenWords.w("inn.hud.you_are_down")]]
+	var settled := SettledLine.of(a, bool(b.resting))
+	if not settled.is_empty():
+		pairs = [settled]
 	# World prompts, reticle, story card, help and notice toasts are for the world: never while paused or in a modal.
 	var sup := _prompts_suppressed()
 	if notice_bar != null:

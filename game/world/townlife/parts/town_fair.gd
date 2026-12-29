@@ -150,18 +150,19 @@ static func _work_out_year(seed: int, town: Dictionary, cid: String, day: int) -
 					title = word("named", {"feast": _big(nm.trim_prefix("the ").trim_prefix("The "))})
 		var d := year * dpy + target
 		var off := posmod(TownRhythm.market_offset(seed, town) - d, every)      # the next market day on or after the feast
-		# QA AUDIT_11 row 6: keep the fair on or after the feast so it is never "over" before the feast begins.
-		var fd := d + off
-		@warning_ignore("integer_division")
-		if fd >= (year + 1) * dpy or (fd - year * dpy) / dps != si:
-			fd -= every
-		out.append({"day": fd, "season": si, "name": title})
+		# QA AUDIT_11 row 6: on the feast or after it, for every people. A feast in a season's last days (the fjordfolk's winter
+		# nights, day 86 of 90) has its fair in the first days of the next season; it stays that feast's own.
+		out.append({"day": d + off, "season": si, "name": title})
 	return out
 
 
 ## The first fair on or after `day`: {day, season, name}.
 static func next_fair(seed: int, town: Dictionary, cid: String, day: int) -> Dictionary:
 	var dpy := int((TownRhythm.doc().get("calendar", {}) as Dictionary).get("days_per_year", 360))
+	if posmod(day, dpy) < int((TownRhythm.doc().get("market", {}) as Dictionary).get("every_days", 7)):
+		for f: Dictionary in _fairs_of_year_ro(seed, town, cid, day - dpy):      # last year's winter feast may have its fair now
+			if int(f["day"]) >= day:
+				return f.duplicate()
 	for f: Dictionary in _fairs_of_year_ro(seed, town, cid, day):
 		if int(f["day"]) >= day:
 			return f.duplicate()
