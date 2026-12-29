@@ -2,7 +2,7 @@ extends "res://tools/perf/long_ride.gd"
 ## Where a frame goes in the Flagon, and what the first blow there costs (05_PLAYTEST_3 F1, F2, F5): a new journey from the menu, in by
 ## the door, a while at rest among the people, then blows at people who sit there, each made by the hero's own arm. Every frame over
 ## `long` ms names whose turn it was, how many pipelines were made in it, and which signals' listeners ran how long.
-##   godot --path game --script res://tools/perf/inn_blow.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [long=25] [rest=8] [blows=6]
+##   godot --path game --script res://tools/perf/inn_blow.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [long=25] [rest=8] [blows=6] [hour=20]
 ## For cold shaders give the run a user folder of its own (APPDATA), as whow3.sh does.
 
 const PIPES := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
@@ -66,7 +66,7 @@ func _watch(what: String, s: float) -> Array:
 
 
 func _run() -> void:
-	var opt := {"long": 25.0, "rest": 8.0, "blows": 6.0}
+	var opt := {"long": 25.0, "rest": 8.0, "blows": 6.0, "hour": 20.0}
 	for a: String in OS.get_cmdline_user_args():
 		if opt.has(a.get_slice("=", 0)):
 			opt[a.get_slice("=", 0)] = a.get_slice("=", 1).to_float()
@@ -92,6 +92,15 @@ func _run() -> void:
 			orient.choose("skip")
 		orient.choose("hide")
 	await _seconds(20.0)                      # the inn is built behind play
+	var ck := lv.living_clock as LivingClock         # by day most of the regulars are out: he comes in the evening
+	var wait_min := posmod(roundi(opt["hour"] * 60.0) - ck._tick(), 1440)
+	ck.advance_minutes(wait_min)
+	await _until(func() -> bool: return ck.pending_jobs().is_empty() and not ck.passing(), 60.0)
+	ck.rig.set_hour(posmod(ck._tick(), 1440) / 60.0, false)
+	ck._last_run_minutes = ck.rig.get_run_minutes()
+	ck.settle(0)
+	await _seconds(4.0)
+	print("EVENING day %d, %.2f h" % [ck._tick() / 1440, ck.rig.get_hour()])
 	_mark_all()
 	await _watch("SQUARE at rest", opt["rest"])
 	var door := FlagonDoor.of(lv)
@@ -114,7 +123,9 @@ func _run() -> void:
 	for id: int in npcs:
 		_clock_on((npcs[id] as RigActor).hit_taken, 1)
 	var ids: Array = npcs.keys().filter(func(id: int) -> bool: return npcs[id].call(&"is_present") and not npcs[id].is_down() and StringName(npcs[id].get(&"sitting")) != &"")
-	print("INN BLOW %d people sit there" % ids.size())
+	print("INN BLOW %d people sit there; %s" % [ids.size(), ", ".join(npcs.keys().map(func(id: int) -> String: return "%s %s" % [npcs[id].name, npcs[id].get(&"mode")]))])
+	if ids.is_empty():
+		print("INN BLOW FAIL nobody to strike")
 	for k in mini(int(opt["blows"]), ids.size() * 3):
 		var v: RigActor = npcs[ids[k / 3]]
 		if v.is_down():
