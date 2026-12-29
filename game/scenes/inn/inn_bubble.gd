@@ -400,6 +400,19 @@ func _host_step(dt: float) -> void:
 	_slide_off_heads()
 
 
+## Whether anybody's head is near enough under `a` to be stood on: only then is it worth a look at what is under the feet.
+static var heads_known := true          # (false: always looked, as it was)
+func _over_somebody(a: RigActor) -> bool:
+	if not heads_known:
+		return true
+	for o: Variant in host.actors:
+		if is_instance_valid(o) and o != a:
+			var at := (o as RigActor).global_position
+			if a.global_position.y > at.y + 0.6 and Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() < a._capsule.radius + (o as RigActor)._capsule.radius + 0.1:
+				return true
+	return false
+
+
 ## Nobody stands on another body's head (M2 verifier: a player stood on seated Wendel's and Pip's heads, 1.4 m over
 ## the floor, and slot 0 rode 26 voxels up on slot 1). A body whose floor this frame was another actor slides off
 ## it, away from that actor's middle, and falls to the floor. Host side, in actor order (the same on every replay).
@@ -429,7 +442,7 @@ func _slide_off_heads() -> void:
 		# head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel 49) the frame's
 		# only contact is the ceiling; and a body at rest on a head (velocity 0, kept there by floor snap, which
 		# reports no slide collision: a player dropped on seated Brannoc stayed 1.6 m up for good).
-		if under == null and a.is_on_floor() and not floor_contact:
+		if under == null and a.is_on_floor() and not floor_contact and _over_somebody(a):
 			var kc := KinematicCollision3D.new()
 			if a.test_move(a.global_transform, Vector3(0, -0.05, 0), kc):
 				var o2 = kc.get_collider()
