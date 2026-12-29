@@ -118,6 +118,7 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	for wk: String in _data.get("winter", []):
 		_winter_kinds[wk] = true
 	_kinds = _data.get("kinds", {})
+	wade = _data.get("wade", {})
 	var def: Dictionary = _data.get("default", {})
 	var land: RegionDesign = region.design if is_instance_valid(region) else null
 	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(_data, land.biome_ids if is_instance_valid(land) else [], "what grows on its ground").get("biomes", {})
@@ -629,6 +630,7 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
 
+var wade := {}               # kind -> [deepest water it stands in (m), how high the lowest of its leaves or heads reaches at size 1 (none: it lies on the bed)]
 var _grass_to := {}          # as it was when the job went out; ValleySight puts a new one there, it never changes this one
 
 func _cells_job(list: Array, out: Array, k: float) -> void:
@@ -716,7 +718,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 
 ## Turf, moss and roots over every step the ground makes in earth: the lip of a terrace is grown over, not cut. One hanging at
 ## a lip, turned to the drop and as long as it is high; a fern now and then at its foot.
-func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook) -> void:
+func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook, home: bool) -> void:
 	const Q := 0.25
 	var m := int(CELL / Q)
 	var ci0 := int(round((float(c.x) * CELL - fld.x0) * F.INV_CELL))
@@ -757,7 +759,9 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if drop >= 3 and u < 0.10:
 					var fx := x + float(d.x) * 0.3
 					var fz := z + float(d.y) * 0.3
-					_put(out, "fern", fx, fld.surface_at(fx, fz), fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
+					var fy := fld.surface_at(fx, fz)
+					if wade.is_empty() or _water_over(fld, home, fx, fz, fy) <= WET_M:
+						_put(out, "fern", fx, fy, fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
 
 
 ## Per style: least and most height over the ground, how far it strays (m).
@@ -772,6 +776,24 @@ static func _hollow(design: RegionDesign, x: float, z: float) -> float:
 	const R := 16.0
 	var hs := design.design_heights(PackedFloat64Array([x, x + R, x - R, x, x]), PackedFloat64Array([z, z, z, z + R, z - R]))
 	return clampf(((hs[1] + hs[2] + hs[3] + hs[4]) * 0.25 - hs[0]) / 0.5 + 0.25, 0.02, 1.0)
+
+
+const WET_M := 0.05                   # water no deeper than this over a foot is a wet foot
+const SHOW_M := 0.3                   # so much of a plant that stands in water is seen over it, at the least
+const STRETCH := 1.55                 # ... and no plant grows taller than this for it
+
+## Metres of drawn water over the ground at (x, z), `y` high: the rule the water's own mesh is made by (RegionWater).
+func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
+	var pf := fld as RegionPageField
+	if pf != null:
+		var w := pf.water_at(x, z)
+		if w < -999.0 or w - y < WET_M or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
+			return 0.0
+		return w - y
+	var top := fld.water_level
+	if home and is_instance_valid(region) and not region.design.bel_reach.is_empty():
+		top = maxf(top, RegionPager.Water.reach_top(region.design, fld, floori((x - fld.x0) * 2.0), floori((z - fld.z0) * 2.0)))
+	return maxf(top - y, 0.0)
 
 
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
@@ -862,7 +884,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
-		_lips(out, c, fld, rects, circles, bare, look)
+		_lips(out, c, fld, rects, circles, bare, look, home)
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	for j in n:
@@ -1008,6 +1030,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
 				if ring == "mid" and hr.y - hr.x > 0.2:
 					continue
+			# In water stands only what grows in water, no deeper than its kind wades (data `wade`) and tall enough to be seen over it.
+			var deep := _water_over(fld, home, x, z, hr.x) if not wade.is_empty() else 0.0
+			var wades := false                              # it stands in water and is as tall as that asks
+			if deep > WET_M:
+				var can: Array = wade.get(kind, [])
+				if can.is_empty() or deep > float(can[0]):
+					continue
+				if can.size() > 1:
+					wades = true
+					sy = maxf(sy, (deep + SHOW_M) / float(can[1]))
+					if sy > STRETCH:
+						continue
 			# Where the ground is white only what stands over snow is seen, and here and there a tuft of straw.
 			var straw := false
 			if snowy and hr.x > look.snow_from and look.snow_at(x, hr.x, z, mat * 4 + 1) > lerpf(0.25, 0.5, rnd):
@@ -1037,7 +1071,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
-			if not bare.is_empty() or not let_near.is_empty():
+			if not wades and (not bare.is_empty() or not let_near.is_empty()):
 				var low := _shorter(bare, let_near, x, z)
 				sy *= low
 				sc *= lerpf(1.0, low, 0.4)

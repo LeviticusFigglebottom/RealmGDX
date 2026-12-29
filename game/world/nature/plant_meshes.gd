@@ -494,8 +494,11 @@ func _make(kind: String) -> void:
 				var p := _spot(0.14)
 				var h := rr(1.15, 1.6)
 				var top := p + Vector3(rr(-0.06, 0.06), h, rr(-0.06, 0.06))
-				stem(p, top, 0.009, 0.007, pc("cattail", 2), pc("cattail", 3), 3, 0.45)
-				stem(top - Vector3(0, 0.20, 0), top - Vector3(0, 0.02, 0), 0.026, 0.024, pc("cattail", 4), pc("cattail", 5), 6, 0.45)
+				stem(p, top, 0.012, 0.009, pc("cattail", 2), pc("cattail", 3), 4, 0.45)      # round: a ribbon seen from its edge left the head in the air
+				var up := (top - p).normalized()
+				stem(top - up * 0.225, top - up * 0.19, 0.012, 0.026, pc("cattail", 4), pc("cattail", 4), 6, 0.45)
+				stem(top - up * 0.19, top - up * 0.045, 0.026, 0.025, pc("cattail", 4), pc("cattail", 5), 6, 0.45)
+				stem(top - up * 0.045, top - up * 0.01, 0.025, 0.008, pc("cattail", 5), pc("cattail", 5), 6, 0.45)
 				stem(top - Vector3(0, 0.02, 0), top + Vector3(0, 0.09, 0), 0.006, 0.002, pc("cattail", 6), pc("cattail", 7), 3, 0.45)
 		"wall_moss":                                        # a hanging mat for a wet wall: its back on z = 0, it grows toward +z
 			for i in 26:
