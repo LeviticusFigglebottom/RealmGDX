@@ -234,6 +234,8 @@ var _pending_react := []      # [local_dir, strength] applied when the hit-stop 
 var _clock := 0.0             # local seconds (damage-share window)
 var _damage_by := {}          # attacker actor_id -> [[clock, dmg], ...]
 var _last_hitter := 0
+var _last_hitter_at := -1000000
+const YIELD_FOE_FRAMES := 1800         # half a minute: whoever struck him since is the one he yields to
 # ---- Phase 5 fluid locomotion, landing & damped turning state ----
 var sprint_ramp := 0.0        # linear 0..1 ramp between walk and sprint
 var sprint_blend := 0.0       # smoothstep-eased 0..1 sprint blend
@@ -3276,6 +3278,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		lst.append([_clock, minf(dmg, maxf(before, 0.0))])
 		_damage_by[attacker.actor_id] = lst
 		_last_hitter = attacker.actor_id
+		_last_hitter_at = Engine.get_physics_frames()
 	var local := global_transform.basis.inverse() * (push + (info.dir as Vector3) * 0.5)
 	_pending_react = [local, 0.6 if not info.heavy else 1.2]
 	_pending_knock += push * float(info.knock)
@@ -3396,12 +3399,18 @@ func find_actor(id: int) -> RigActor:
 
 # ---------- yield, spare, finish, down, die ----------
 
-## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe).
+## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe; 0: whoever struck him
+## last). Kneeling with no foe there is no fight lost: nobody hears of it.
 func yield_to(to: int) -> void:
 	if is_down() or yielded:
 		return
 	if fsm.yield_():
 		yielded = true
+		if to == 0 and Engine.get_physics_frames() - _last_hitter_at <= YIELD_FOE_FRAMES:
+			var foe := find_actor(_last_hitter)
+			to = _last_hitter if foe != null and not foe.is_down() else 0
+		if to == 0:
+			return
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
 		noise.emit(&"yield", global_position)
 
@@ -3444,6 +3453,11 @@ func _down(push := Vector3.ZERO) -> void:
 	vitals.hp = 0.0
 	fsm.down()
 	_topple(push)
+
+
+## Struck down and not killed, by whoever keeps count of this body's health elsewhere (the encounters).
+func knock_down(push := Vector3.ZERO) -> void:
+	_down(push)
 
 
 func die(push := Vector3.ZERO) -> void:

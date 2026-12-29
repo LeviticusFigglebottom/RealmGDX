@@ -12,6 +12,7 @@ extends RefCounted
 ## along a straight line (the same as test_m_warband_live's _walk), not driven by the move keys and the controller.
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
 const WALK_MPS := 4.0
 
 
@@ -140,8 +141,10 @@ static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
 
 ## Stands where the HUD offers the Flagon's room: a few spots before its door, again a moment later when somebody in the
 ## way has the key (a player steps aside, or waits; pressing E on the door step without the words walks in). False when
-## the words never came.
+## the words never came. In a journey of the town's own hall the bed is asked for at the bar's end, inside.
 static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> bool:
+	if FlagonDoor.of(v).own_hall():
+		return await _stand_at_the_bar(tree, v, tries)
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -159,6 +162,26 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 				await tree.process_frame
 			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				return true
+		for _f in 60:
+			await tree.process_frame
+	return false
+
+
+static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> bool:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var words := ScreenWordsT.w("valley.hall.prompt_bed").to_lower()
+	for _t in tries:
+		if (v.player_actor.global_position - door).dot(od) > -0.5:         # from the street: in by the door
+			await walk_to(tree, v, door + od * 2.0, 0.0)
+			await walk_to(tree, v, door - od * 1.4, 0.0)
+		await walk_to(tree, v, FlagonDoor.of(v).rest_point(Vector3.ZERO), 0.0)
+		face(v, FlagonHall.of(v).at("bed"))
+		for _f in 45:
+			await tree.process_frame
+		if v.hud.prompt_text().to_lower().contains(words):
+			return true
 		for _f in 60:
 			await tree.process_frame
 	return false

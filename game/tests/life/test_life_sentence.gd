@@ -8,6 +8,7 @@ extends "res://tests/life/test_life_curfew.gd"
 ##   BOOT New Journey, with a seat on the bench
 ##   LS1  a thief met in the dark, the watch called: a watchman comes, takes them by the arm and leads them to the lock-up; the
 ##        record holds them until the bench opens, and the bench's docket has the case with what was taken
+##   LS1c they stay behind the lock-up's door while the record holds them, and the watchman walks away, he does not vanish
 ##   LS2  E at the bench by day, the case, the stocks: the record says what, until when and who judged; the bench's own rows
 ##        read the same; the keeper has his money back
 ##   LS3  the sentenced holds it against who judged and told, and so do his people
@@ -43,6 +44,9 @@ func _journey() -> Dictionary:
 	await _frames(6)
 	var w := launcher.active_world as LivingValley
 	return {"ok": w != null and w.session != null, "launcher": launcher, "v": w}
+
+
+var only_the_way := false      ## test_life_led_to_cell: the way to the lock-up alone, to be repeated
 
 
 func court() -> ValleyCourt:
@@ -82,11 +86,29 @@ func _live() -> void:
 	var cell: Vector3 = ValleyLawLife.of(v).places(v)["cell_door"]
 	var d0 := Vector2(from.x - cell.x, from.z - cell.z).length()
 	var t0 := Time.get_ticks_msec()
+	var trail: Array = []                # each two metres of the way: seconds, how far from the door, from the player, still held, the walk's end
+	var said_at := Vector3.INF
 	while String(af["step"]) == "led" and Time.get_ticks_msec() - t0 < 140000:
+		if said_at == Vector3.INF or a.pos.distance_to(said_at) > 2.0:
+			said_at = a.pos
+			var h: Dictionary = night()._held.get(who, {})
+			trail.append([snappedf((Time.get_ticks_msec() - t0) / 1000.0, 0.1), roundi(Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()),
+				roundi(a.pos.distance_to(v.player_actor.global_position)), not h.is_empty(), h.get("done")])
 		await _frames(10)
+	print("INFO LS1b from %s to the door %s, the step now '%s' after %.0f s of the game, the affair %s, trail %s" % [from, cell, af["step"], night()._at, night().affair(v).get("who", 0) == who, trail])
 	var d1 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
 	_gate("LS1b", String(af["end"]) == "caught" and d1 < 6.0 and d1 < d0, "led to the lock-up on their own feet", "%.0f m, then %.1f m" % [d0, d1])
+	var guard: ValleyResidents.Agent = night()._agent(v, night()._caller)
+	var seen: Array = []
+	for _i in 24:                        # two seconds and more: the record holds them there, and the watchman walks off, he does not vanish
+		await _frames(5)
+		if guard != null and guard.phase == ValleyResidents.PH_INDOORS and Vector2(guard.pos.x - cell.x, guard.pos.z - cell.z).length() < 12.0:
+			seen.append("the watchman is gone")
+	var d2 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
+	_gate("LS1c", d2 < 6.0 and a.phase == ValleyResidents.PH_INDOORS and seen.is_empty(), "and there they stay, behind the door", "%.1f m, %s, %s" % [d2, a.phase, seen])
 
+	if only_the_way:
+		return
 	# ---- LS2: the bench ----
 	await _to(9, 0)
 	var bench: Dictionary = ValleyLordPlaces.find_lord(v).placed["court_bench"]
