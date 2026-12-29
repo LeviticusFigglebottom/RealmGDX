@@ -110,7 +110,6 @@ func _run() -> void:
 	var bubble: Object = inn.get(&"bubble")
 	var me: RigActor = (inn.get(&"pc") as PlayerController).actor
 	var npcs: Dictionary = bubble.get(&"npcs")
-	_clock_on(me.hit_landed, 1)
 	_clock_on(bubble.get(&"deed_recorded"), 1)
 	for id: int in npcs:
 		_clock_on((npcs[id] as RigActor).hit_taken, 1)
