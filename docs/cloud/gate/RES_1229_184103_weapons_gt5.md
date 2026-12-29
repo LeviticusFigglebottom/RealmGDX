@@ -1,12 +1,13 @@
-# Result 1229_184103_weapons_gt5 (partial, 18:46 UTC, by GT5; 1 of 4)
+# Result 1229_184103_weapons_gt5 (partial, 18:48 UTC, by GT5; 2 of 4)
 - taken by GT5, 2026-12-29 18:41 UTC
 - branch: claude/prod-weapons-r29 @ 0e608064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_orientation_live | **red** (exit -9) | 194 | 5.4 | 0 | 0 |
+| test_bow_in_play | **red** (exit 1) | 297 | 4.4 | 0 | 0 |
 
-Still to come: test_bow_in_play, test_overhaul_p6b_live_combat, test_sk_finesse
+Still to come: test_overhaul_p6b_live_combat, test_sk_finesse
 
 ### test_orientation_live: failing lines
 ```
@@ -25,4 +26,9 @@ InnEvening: region collision for 36 of 56 chunks near the spawn and the regulars
 InnEvening: ready in 23350 ms { &"generate": 11428, &"region": 7984, &"world_mesh": 1843, &"set": 826, &"people": 1269, &"total": 23350 }
   [PASS] [OQ03] the compass inside leads to Marta, and for a quest outside to the door -- [true, true]
   [PASS] [OQ03] through the Flagon's door and back: Marta's welcome is counted, and the line came back through the snapshot -- [true, "A Cup at the Sunken Flagon", "rest", ["arrival", "welcome"], "Marta has decided you will do. For tonight."]
+```
+
+### test_bow_in_play: failing lines
+```
+  FAIL BP3: 30 m, full draws, the crosshair on his chest: 3 of 3 on him
 ```
