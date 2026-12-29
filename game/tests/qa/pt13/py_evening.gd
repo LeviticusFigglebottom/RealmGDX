@@ -241,6 +241,8 @@ func _run() -> void:
 		await joy(JOY_BUTTON_B)
 		await fr(60)
 		ev("pad B twice: panel %s, input %s, W moves %.2f" % [sc.panel.visible, pc.input_enabled, await moves()])
+	elif mode == "gear":
+		await gear()
 	elif mode == "peace":
 		await peace()
 	else:
@@ -507,3 +509,47 @@ func square(secs: float) -> void:
 		await p.idle(1.0)
 		ev("page %s: %s" % [k, " | ".join(on_screen()).left(1000)])
 		await p.close_all()
+
+
+## The lead's order of 29 December: the pack's page with something DONE on it, then: does he walk, turn his blade, talk?
+func gear() -> void:
+	await check("before any page")
+	for row: Array in [["Put away"], ["Take in hand", "Wield", "Equip", "Take up"], ["Put away"], ["Take in hand", "Wield", "Equip", "Take up"]]:
+		await tap("I")
+		await fr(50)
+		var texts_: Array = []
+		var hit := ""
+		for x: Button in root.find_children("*", "Button", true, false):
+			if x.is_visible_in_tree() and not x.disabled:
+				texts_.append(x.text)
+				if hit == "" and row.any(func(w: String) -> bool: return x.text.containsn(w)):
+					hit = x.text
+					x.pressed.emit()                                  # (as a click sends it)
+		await fr(50)
+		await tap("ESC")
+		await fr(40)
+		await check("pack: looked for %s, pressed '%s'%s" % [str(row), hit, "" if hit != "" else " of " + str(texts_).left(700)])
+	await tap("Q")
+	await fr(70)
+	await check("after Q")
+
+
+func check(what: String) -> void:
+	var m := await moves()
+	var s0 := a.fsm.swing_id
+	for _k in 2:
+		p.mouse(MOUSE_BUTTON_LEFT, true)
+		await ph(6)
+		p.mouse(MOUSE_BUTTON_LEFT, false)
+		await ph(50)
+	var talk := false
+	var n: RigActor = people()[0]
+	await walk_up(n, 1.5, 6000)
+	await tap("E")
+	await fr(50)
+	talk = bool(sc.panel.visible)
+	for _e in 2:
+		if bool(sc.panel.visible):
+			await tap("ESC")
+			await fr(30)
+	ev("%s: walks %.2f m, %d swings of 2, talk %s, in hand %s, input %s%s" % [what, m, a.fsm.swing_id - s0, talk, hand(), pc.input_enabled, "   <<<<< DEAD" if m < 0.3 else ""])
