@@ -512,6 +512,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if _ray == null:
 		_ray = PhysicsRayQueryParameters3D.new()
 		_ray.collision_mask = 1
+		_ray.hit_back_faces = false
 	var ex_n := exclude.size()
 	if ex_n != _ray_spares.size() or (ex_n > 0 and _ray_spares != exclude):
 		_ray_spares = exclude.duplicate()
@@ -849,7 +850,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		var w_reach := BODY_HALF + 0.6
 		if _clear_ray_ok and up_f == 0.0 and w_reach <= _clear_ray_reach and absf(d.x - _clear_ray_dx) < 1e-4 and absf(d.z - _clear_ray_dz) < 1e-4:
 			var wy_here := _step_vf.surface_at(p.x + d.x * w_reach, p.z + d.z * w_reach) + WALL_RAY_Y
-			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.02:
+			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.10:
 				return &""
 		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
 	if not terrain.inside(bx, bz):
@@ -951,6 +952,7 @@ func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 		if _ray == null:
 			_ray = PhysicsRayQueryParameters3D.new()
 			_ray.collision_mask = 1
+			_ray.hit_back_faces = false
 		if not (exclude.is_empty() and _ray_spares.is_empty()) and _ray_spares != exclude:
 			_ray_spares = exclude.duplicate()
 			_ray.exclude = _ray_spares
@@ -1354,6 +1356,7 @@ func _ensure_solid_body() -> void:
 		return
 	_solid_body = StaticBody3D.new()
 	_solid_body.name = "SolidBody"
+	_solid_body.top_level = true
 	_solid_body.collision_layer = 0
 	_solid_body.collision_mask = 0
 	_solid_shapes.clear()
@@ -1372,6 +1375,8 @@ func _ensure_solid_body() -> void:
 func _set_solid(on: bool) -> void:
 	solid = on
 	if _solid_body != null:
+		if on and is_inside_tree():
+			_solid_body.global_transform = global_transform
 		for cs: CollisionShape3D in _solid_shapes:
 			cs.disabled = not on
 		_solid_body.collision_layer = RigActor.ACTOR_LAYER if on else 0
