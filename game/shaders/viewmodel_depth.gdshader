@@ -39,6 +39,7 @@ uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;
 instance uniform vec4 body_marks = vec4(0.0);   // as rig_voxel.gdshader's
 instance uniform vec4 blood_look = vec4(0.0);   // as rig_voxel.gdshader's
+instance uniform vec4 wound_a0 = vec4(0.0);     // as there: where a weapon's blade is
 varying float v_glow;
 varying vec3 v_own;
 varying flat float v_reach;
@@ -98,10 +99,11 @@ void fragment() {
 		}
 	}
 
-	if (blood_look.a > 0.0 && blade_blood(v_own, blood_look.a) > 0.5) {
-		base_albedo = bloodied(base_albedo, 1.0, blood_look.rgb);
-		eff_metal *= 0.15;
-		eff_rough = 0.42;
+	if (blood_look.a > 0.0 && blade_blood(v_own, blood_look.a, wound_a0, step(abs(v_surface_kind - 4.0), 0.5)) > 0.5) {
+		base_albedo = bloodied(base_albedo, 1.0, blood_look.rgb * 0.85);     // (the hands stand in brighter light than the world)
+		eff_metal = 0.0;
+		eff_rough = 0.6;
+		eff_spec = 0.08;
 	}
 
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);

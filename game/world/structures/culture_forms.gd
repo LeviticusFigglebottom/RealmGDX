@@ -60,6 +60,8 @@ var vol: VoxelVolume
 var pal: VoxelPalette
 var sd := 1
 var wealth := 1
+var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
+var pieces: RoomPieces = null        # which voxels are one piece of furniture (RoomFit, the rooms' audit); null: nobody asks
 var w := 0
 var h := 0
 var d := 0
@@ -79,6 +81,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	if not f.has_method("_" + String(t)):
 		f = (load(HALLS) as GDScript).new() as CultureForms
 	f.sd = seed_v
+	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x
@@ -90,7 +93,17 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.vol.create(Vector3i(lot.x, lot.y + Y0 + 2, lot.z))
 	f.pal = VoxelPalette.new(&"cottage")
 	f.pal.apply_to(f.vol)
+	var fit := f.rooms >= 1 and RoomFit.takes(String(t))
+	f.pieces = ctx.get("pieces")
+	if fit and not is_instance_valid(f.pieces):
+		f.pieces = RoomPieces.new()
 	f.call("_" + String(t))
+	var set_out := {}
+	if fit and not f.door.is_empty() and LOT_SIZES.has(t):
+		var use_at: Array = f.uses.map(func(u: Array) -> Dictionary:
+			return {"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
+		set_out = RoomFit.settle(f.vol, RoomAudit.solid_of(f.pal), f.pieces, Vector3i(int(f.door[0]), int(f.door[1]) + Y0, int(f.door[2])), Vector2i(0, 1), use_at,
+			RoomAudit.is_public(String(t)), RoomFit.MENDS.get(String(t), []))
 	var cut := 0
 	for r: Array in loose_runs(f.vol, Y0):                      # a rope's end, a spoke: what nothing holds is trimmed
 		var x := int(r[0]) % lot.x
@@ -102,6 +115,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		dr = [f.cx, 1, f.d - 1, 40, 50]
 	var meta := {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
 		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}
+	if ctx.has("pieces") and not set_out.is_empty():
+		meta["fit"] = set_out
 	if not f.uses.is_empty():
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
@@ -164,12 +179,29 @@ func rnd(k: int) -> float:
 
 
 func put(x: int, y: int, z: int, g: StringName) -> void:
-	vol.set_voxel(x, y + Y0, z, pal.pick(g, x, y, z))
+	_lay(x, y + Y0, z, pal.pick(g, x, y, z))
+
+
+func _lay(x: int, y: int, z: int, id: int) -> void:
+	if is_instance_valid(pieces) and x >= 0 and y >= 0 and z >= 0 and x < w and z < d and y < h + Y0 + 2:
+		pieces.note(Vector3i(x, y, z), vol.get_voxel(x, y, z), id)
+	vol.set_voxel(x, y, z, id)
+
+
+## What is drawn until `_done` is one piece of furniture.
+func _piece(kind: StringName) -> void:
+	if is_instance_valid(pieces):
+		pieces.open(kind)
+
+
+func _done() -> void:
+	if is_instance_valid(pieces):
+		pieces.close()
 
 
 func shade(x: int, y: int, z: int, g: StringName, i: int) -> void:
 	var ids: Array = pal.groups[g]
-	vol.set_voxel(x, y + Y0, z, int(ids[posmod(i, ids.size())]))
+	_lay(x, y + Y0, z, int(ids[posmod(i, ids.size())]))
 
 
 ## Cloth on a slope: two thick, so that each step of it holds the next.
@@ -179,7 +211,7 @@ func cloth(x: int, y: int, z: int, i: int) -> void:
 
 
 func gone(x: int, y: int, z: int) -> void:
-	vol.set_voxel(x, y + Y0, z, 0)
+	_lay(x, y + Y0, z, 0)
 
 
 func filled(x: int, y: int, z: int) -> bool:
@@ -194,6 +226,12 @@ func box(x0: int, y0: int, z0: int, x1: int, y1: int, z1: int, g: StringName) ->
 
 
 func clear(x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void:
+	if is_instance_valid(pieces) and not pieces.layers.is_empty():
+		for y in range(y0, y1 + 1):
+			for z in range(z0, z1 + 1):
+				for x in range(x0, x1 + 1):
+					gone(x, y, z)
+		return
 	vol.fill_box(Vector3i(x0, y0 + Y0, z0), Vector3i(x1, y1 + Y0, z1), 0)
 
 
@@ -291,6 +329,7 @@ func window(x: int, y: int, z: int, ww: int, hh: int, frame: StringName, axis :=
 
 ## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
 func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
+	_piece(&"interior_hearth")
 	for a in range(-5, 6):
 		for b in range(-5, 6):
 			var r2 := a * a + b * b
@@ -298,16 +337,23 @@ func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 				put(x + a, y, z + b, &"cobble" if r2 > 12 else &"ember")
 	put(x, y + 1, z, &"ember")
 	rod(Vector3(x - 3, y + 1, z - 2), Vector3(x + 3, y + 2, z + 2), 0.6, &"char")
+	_done()
 	# bed against the back, left; a chest, right; a stool: each as far out as the walls let it, so the floor stays open
 	var b0 := shove(Vector3i(x - 18, y, z - 14), Vector3i(12, 9, 23), Vector2i(-1, -1))
+	_piece(&"bed")
 	box(b0.x, y, b0.z, b0.x + 11, y + 4, b0.z + 22, &"plank")
 	box(b0.x + 1, y + 5, b0.z + 1, b0.x + 10, y + 6, b0.z + 21, cloth)
 	box(b0.x + 1, y + 7, b0.z + 1, b0.x + 10, y + 8, b0.z + 5, &"linen")
+	_done()
 	var c0 := shove(Vector3i(x + 7, y, z - 8), Vector3i(13, 9, 9), Vector2i(1, -1))
+	_piece(&"chest")
 	box(c0.x, y, c0.z, c0.x + 12, y + 7, c0.z + 7, &"oak")
 	box(c0.x, y + 4, c0.z + 8, c0.x + 12, y + 4, c0.z + 8, &"iron")
+	_done()
 	var s0 := shove(Vector3i(x + 7, y, z + 3), Vector3i(8, 7, 8), Vector2i(1, 0))
+	_piece(&"block")
 	box(s0.x, y, s0.z, s0.x + 7, y + 5, s0.z + 7, &"plank")
+	_done()
 
 
 ## A piece `size` large, set down at `at` inside the room, pushed out along `way` (across, then along the back) until a wall, the
@@ -1255,6 +1301,12 @@ func _hold_house() -> void:
 	_crag(2, 2, w - 3, 92, 38, 66)
 	_hold_front(94, 38, 48, 18, 32)
 	_hold_room(24, 90, 26, 36)
+	if rooms >= 1:                                                      # the crag was too low before the hall: one saw the sky over the entry
+		for iz in range(24, 95):
+			for ix in range(cx - 28, cx + 29):
+				for y in range(37, 41):
+					if not filled(ix, y, iz):
+						put(ix, y, iz, &"basalt")
 	clear(cx - 8, 1, 84, cx + 8, 32, 96)
 	_vent(cx + 30, 34, 40, 74, 8)
 	for x: int in [cx - 27, cx + 27]:
@@ -1623,11 +1675,11 @@ func _burrow_front(z: int, half: int, top: int, wall: StringName) -> void:
 					put(ix, y, z + dz, &"cobble" if y < 6 else wall)
 
 
-func _burrow_room(z0: int, z1: int, half: int) -> void:
+func _burrow_room(z0: int, z1: int, half: int, lift := 0) -> void:
 	for iz in range(z0, z1 + 1):
 		for ix in range(cx - half, cx + half + 1):
 			var q := float(ix - cx) / float(half + 1)
-			var top := 14 + int(sqrt(1.0 - q * q) * 24.0)
+			var top := 14 + lift + int(sqrt(1.0 - q * q) * 24.0)
 			for y in range(1, top + 1):
 				gone(ix, y, iz)
 			put(ix, top + 1, iz, &"plank" if posmod(iz, 12) < 2 else &"plast")

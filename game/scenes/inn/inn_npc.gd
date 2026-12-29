@@ -41,6 +41,8 @@ var _wedged := 0
 var fire_intent := {}                 # FireResponse.intents[person] (set by the bubble each tick)
 var bold := 0                         # trait poles, -100..100
 var hot := 0
+var needed := ""                      # the matter of the journey's that still needs them alive ("" for none; InnJourneyPurse)
+var young := false                     # a child or a youth (InnBubble.spawn_npc, by the age they have): never dies of a blow
 var guard := false
 var fight_t := 0.0
 var _down_t := 0.0
@@ -193,6 +195,10 @@ func _show(on: bool) -> void:
 	collision_layer = ACTOR_LAYER if on and not is_down() else 0
 	for hb in _hurt_areas():
 		hb.monitorable = on and not dead
+
+
+func may_die() -> bool:
+	return needed == "" and not young
 
 
 func is_present() -> bool:

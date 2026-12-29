@@ -2,7 +2,7 @@ extends "res://tests/war/test_small_crown.gd"
 ## Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms whose wars were never walked, each from New Journey by
 ## buttons (the realm's own card, "Rule a Realm", a crown's card), walking, the interact key and clicks:
 ##   DARK      Dark Age, the great crown: declares war on its strongest neighbour, pledges, marches, stands in the battle
-##   CITIES    Free Cities, the middling crown, whose ruler lives away from the capital: the journey begins where that ruler
+##   CITIES    Free Cities, the great crown (of twenty worlds only great crowns have it now, 29 December), whose ruler lives away from the capital: the journey begins where that ruler
 ##             lives; a neighbour bound by a pact is refused in plain words; war on the other; stays; the news; the terms
 ##   FRONTIER  Frontier Colonies, the great crown: war on another colony; stays; the news; the terms
 ##   WIDE      Daggerfall Classic, the beset crown: it calls a league against the great neighbour, and they fight in his host
@@ -23,8 +23,8 @@ func _run() -> void:
 	if only in ["", "dark"]:
 		await _journey_there("DARK", "dark_age", _seed_where("dark_age", "great", _can_war, 3), "great", true)
 	if only in ["", "cities"]:
-		await _journey_there("CITIES", "free_cities", _seed_where("free_cities", "middling", func(ch: Object, r: Dictionary) -> bool:
-			return _can_war(ch, r) and _card_words(r).contains("lives in another town") and _targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.pacted)).size() == 1, 10), "middling", false)
+		await _journey_there("CITIES", "free_cities", _seed_where("free_cities", "great", func(ch: Object, r: Dictionary) -> bool:
+			return _can_war(ch, r) and _card_words(r).contains("lives in another town") and _targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.pacted)).size() >= 1, 1), "great", false)
 	if only in ["", "frontier"]:
 		await _journey_there("FRONTIER", "frontier_colonies", _seed_where("frontier_colonies", "great", _can_war, 7), "great", false)
 	if only in ["", "old"]:
@@ -62,7 +62,7 @@ func _journey_there(gate: String, preset: String, seed_val: int, crown: String, 
 	if gate == "CITIES":
 		_ok(gate, "BEGIN: the ruler lives away from the capital, the card said so, and the journey begins in that town", String(p.boot_info.get("crown_card", "")).contains("lives in another town than the capital")
 			and v.session.active_settlement_id != int(_pol().get("capital", 0)), "walked town %d, capital %d" % [v.session.active_settlement_id, int(_pol().get("capital", 0))])
-		_ok(gate, "PACT: the neighbour bound by a pact is refused in words that say what can be done", _pact_rows().size() == 1 and String(_pact_rows()[0].reason_text).contains("by marriage or by a league"), str(_pact_rows()).left(300))
+		_ok(gate, "PACT: the neighbour bound by a pact is refused in words that say what can be done", not _pact_rows().is_empty() and _pact_rows().all(func(o: Dictionary) -> bool: return String(o.reason_text).contains("by marriage or by a league")), str(_pact_rows()).left(300))
 	if (await _declare(gate, true)).is_empty():
 		await _quit_journey()
 		return
