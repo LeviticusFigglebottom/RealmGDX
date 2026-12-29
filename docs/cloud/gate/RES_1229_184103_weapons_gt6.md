@@ -1,8 +1,13 @@
-# Result 1229_184103_weapons_gt6 (part, 2 to come, by GT6)
+# Result 1229_184103_weapons_gt6 (complete, by GT6)
 - branch: claude/prod-weapons-r29 @ 0e608064; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **0 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 taken by GT6: suites test_bow_in_play, test_orientation_live, test_overhaul_p6b_live_combat, test_sk_finesse, 18:41 UTC. **What is not named here is free.**
+
+- **test_bow_in_play** on 0e608064: 11 of 13. BP3 "3 of 3 on him" (the row wants ten arrows, it seems, only three flew) and BP6 "throws the 2 he has, 9.27 s between two". The straw men's SCRIPT ERROR of f1a8040f is gone.
+- **test_sk_finesse FIN4** is red in the same words on 86ae5988 and fed5ee5c (rows below); not from this branch.
+- **test_orientation_live OQ11** is known: the test asks for the mount and for being mounted in one frame; red on 86ae5988 and fed5ee5c with the same values (RES_1229_153535_people_gt8), mended on claude/prod-motion-r29 31ea09ab.
+- **test_overhaul_p6b_live_combat**: P6B-05 (the straw men) is green again on 0e608064; only P6B-03 is left (one SubViewport where none is asked).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
