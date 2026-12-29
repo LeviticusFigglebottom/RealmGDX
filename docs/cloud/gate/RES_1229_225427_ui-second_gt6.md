@@ -1,6 +1,6 @@
-# Result 1229_225427_ui-second_gt6 (part, 11 to come, by GT6)
+# Result 1229_225427_ui-second_gt6 (part, 10 to come, by GT6)
 - branch: claude/prod-ui-r29-second @ fa65f3d6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 10 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_key_by_the_look, test_interact_pick, test_hall_pages_by_keys, test_every_script_loads, test_valley_interact_pick, test_fight_prompts, 23:38 UTC. **What is not named here is free.**
 
@@ -8,5 +8,11 @@ GT6 takes besides, 23:38 UTC: test_orientation_live; test_valley_mounts; test_ri
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_key_by_the_look | fa65f3d6 | **FAIL** rc=1 | 311 | 4.6 | 0 |
 
-
+**test_key_by_the_look** @ fa65f3d6 (rc=1, 311 s)
+```
+CHECK FAIL KL1 the key is for what he looks at (166 things, 3093 places) 35 wrong ["home_look:cottage_flagon:2 from 0, 0.8 m: home_keeper:cottage_flagon, 0.86 m, 21 degrees", "home_look:cottage_flagon:2 from 45, 0.8 m: home_keeper:cottage_flagon, 0.62 m, 21 degrees", "home_look:cottage_flagon:2 from 135, 0.8 m: home_keeper:cottage_flagon, 0.62 m, 21 degrees", "home_look:cottage_flagon:2 from 180, 0.8 m: home_keeper:cottage_flagon, 0.86 m, 21 degrees", "home_look:cottage_flagon:2 from 270, 0.8 m: home_keeper:cottage_flagon, 1.11 m, 0 degrees", "home_look:cottage_flagon:2 from 270, 1.1 m: home_k
+CHECK FAIL KL5 his eyes on his horse, somebody nearer at his back: the key is hers; planted, by nearness, it is not [{ "kind": "mount", "horse": "bramble", "distance_m": 1.39999997615814 }, "combat:loot_arming_sword_1", 2.59422469139099, { "kind": "mount", "horse": "bramble", "distance_m": 1.39999997615814 }]
+TEST key_by_the_look FAIL (10 checks, 2 failed)
+```
