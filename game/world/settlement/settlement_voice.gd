@@ -33,7 +33,7 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 	var type_of := {}
 	for b: Dictionary in rec["buildings"]:
 		type_of[String(b["id"])] = b
-	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past, "prides": prides,
+	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "fresh": int(past.get("fire", -1)) == 0, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past, "prides": prides,
 		"doors": (rec["buildings"] as Array).size()}
 	for s: Dictionary in shops:
 		out["work_name"][String(s.get("building_id", ""))] = _the(String(s["name"]))
@@ -49,6 +49,22 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 		if d.length() <= REACH_M and String(w["title"]).begins_with("the "):
 			(out["wild"] as Array).append({"wild": String(w["title"]), "wilddir": _dir(d), "wildfar": _far(d.length())})
 	return out
+
+
+## The house `bid` burns today: whose it is, in words, for the rows with {burnt} (the shop's name, else the family's), and in the facts as `burnt`.
+static func burnt(facts: Dictionary, cast: Dictionary, bid: String) -> void:
+	facts["burnt"] = ""
+	facts["burnt_bid"] = bid
+	if bid == "":
+		return
+	facts["burnt"] = String((facts["work_name"] as Dictionary).get(bid, ""))
+	if String(facts["burnt"]) != "":
+		return
+	for r: Dictionary in cast["residents"]:
+		var fam := String(r["name"]).get_slice(" ", 1)
+		if String(r.get("home", "")) == bid and fam != "" and not String(r["name"]).contains(" of "):
+			facts["burnt"] = "the %s house" % fam
+			return
 
 
 const YEAR := 360
@@ -94,7 +110,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 	var nth := int(said.get("n:" + String(r["id"]), 0))
 	var salt := day * 64 + nth
 	var asked := float(int(said.get("asked", 0)))
-	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("matter_share", 0.3))
+	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("fresh_share" if bool(facts.get("fresh", false)) else "matter_share", 0.3))
 	var see := float(int(said.get("see", 0))) <= asked * float(d.get("see_share", 0.4))
 	var own := _own(facts, r)
 	var rows: Array = []
@@ -142,7 +158,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 
 ## What `r` says first to a player they have had to do with: `mem` one row of TownMemory.to_tell. "" when no line of voices.json "remember" fits
 ## that has not been said here today.
-static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, said: Dictionary, seed: int) -> String:
+static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, said: Dictionary, seed: int, you := "") -> String:
 	var n := int(mem["n"])
 	var days := int(mem["days"])
 	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool:
@@ -150,7 +166,7 @@ static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, 
 		return String(x["kind"]) == String(mem["kind"]) and (x["who"] as Array).has(String(r["age_band"])) and n >= int(x.get("least", 1)) and n <= int(x.get("most", 1000000)) \
 			and days >= int(span[0]) and days <= int(span[1]) and (not x.has("answered") or bool(x["answered"]) == (String(mem["what"]) == TownMemory.ANSWERED)) \
 			and (not x.has("night") or bool(x["night"]) == bool(mem.get("night", false))) and not said.has("m:" + String(x["t"])))
-	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}, day, said, seed)
+	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}.merged({"you": you} if you != "" else {}), day, said, seed)
 
 
 ## What somebody on the road says of a theft in a town (`mem`: TownMemory.on_the_road), "" without words for it.
@@ -165,9 +181,10 @@ static func sore_line(turn: int) -> String:
 	return "" if rows.is_empty() else String(rows[posmod(turn, rows.size())])
 
 
-## How `r` says good day in their own way, "" when every such line has been heard here today (voices.json "greet").
-static func greet(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, said: Dictionary, seed: int) -> String:
-	var rows := (doc().get("greet", []) as Array).filter(func(x: Dictionary) -> bool: return _fits(x, facts, r, now))
+## How `r` says good day in their own way, "" when every such line has been heard here today (voices.json "greet"). To one they have had to do
+## with (`known`) nobody says what is said to a stranger ("new").
+static func greet(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, said: Dictionary, seed: int, known := false) -> String:
+	var rows := (doc().get("greet", []) as Array).filter(func(x: Dictionary) -> bool: return _fits(x, facts, r, now) and not (known and bool(x.get("new", false))))
 	return _first_unsaid(rows, facts, r, {}, day, said, seed)
 
 
@@ -218,6 +235,8 @@ static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictio
 		return false
 	if row.has("matter") and not (facts["crises"] as Array).has(String(row["matter"])):
 		return false
+	if String(row["t"]).contains("{burnt") and String(r["home"]) == String(facts.get("burnt_bid", "?")):
+		return false                # nobody tells of the own house as of another's
 	if row.has("past"):
 		var ago := int((facts["past"] as Dictionary).get(String(row["past"]), -1))
 		if ago < 0 or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
@@ -236,6 +255,8 @@ static func _own(facts: Dictionary, r: Dictionary) -> Dictionary:
 	var out := {"doors": _number(int(facts["doors"]))}
 	if String(rec.get("name", "")) != "":
 		out["place"] = String(rec["name"])
+	if String(facts.get("burnt", "")) != "":
+		out["burnt"] = facts["burnt"]
 	for k: String in ["centre", "goods"]:
 		var w := SettlementPeople._trade_name(rec, "centre") if k == "centre" else SettlementPeople._goods_name(rec)
 		if w != "":
