@@ -2689,8 +2689,9 @@ func _show_drops(dt: float) -> void:
 				add_child(show)
 				_drop_shows[String(rec.id)] = show
 			show.show_at((at + local_off) * S, grown, float(rec.yaw), dt)
-		elif show != null and show.visible:
-			show.away()
+		elif show != null:
+			_drop_shows.erase(String(rec.id))
+			show.queue_free()
 
 
 func _add_lair_box(arena: Dictionary, box: Array) -> void:

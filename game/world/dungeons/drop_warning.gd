@@ -16,7 +16,6 @@ var _shadow: MeshInstance3D
 var _dust: MultiMeshInstance3D
 var _mat: StandardMaterial3D
 var _t := 0.0
-static var _tex: ImageTexture = null
 
 
 func _init() -> void:
@@ -52,8 +51,6 @@ func _init() -> void:
 
 ## A round blot of the world's own grain: dark in the middle, broken at the rim, with eight legs.
 static func _blot() -> ImageTexture:
-	if _tex != null:
-		return _tex
 	var n := 24
 	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
 	for y in n:
@@ -63,8 +60,7 @@ static func _blot() -> ImageTexture:
 			var leg := absf(sin(p.angle() * 4.0)) > 0.86 and r < 0.95
 			var a := 1.0 if r < 0.42 else (0.75 if r < 0.56 else (0.5 if leg else 0.0))
 			img.set_pixel(x, y, Color(0.0, 0.0, 0.0, a))
-	_tex = ImageTexture.create_from_image(img)
-	return _tex
+	return ImageTexture.create_from_image(img)
 
 
 ## `at` the floor where she lands, `grown` 0..1, `yaw` the way her body lies.
@@ -80,8 +76,3 @@ func show_at(at: Vector3, grown: float, yaw: float, dt: float) -> void:
 		var ang := 2.399963 * float(i)
 		var out := 0.12 + 0.42 * sqrt(float(i) / MOTES)
 		_dust.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, ang), Vector3(cos(ang) * out, FROM_M - down, sin(ang) * out)))
-
-
-func away() -> void:
-	visible = false
-	_t = 0.0

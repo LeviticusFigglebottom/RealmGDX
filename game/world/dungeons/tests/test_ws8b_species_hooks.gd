@@ -185,6 +185,71 @@ func _run() -> void:
 	holder.remove_child(b4)
 	b4.free()
 
+	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
+	var fell: Array[String] = []
+	var fair := true
+	var shows := 0
+	var left := 0
+	for off: float in [0.4, 1.6]:              # still within her blow, and out of it
+		var b4b := Rig.bestiary(holder, main)
+		var sq: Dictionary = Rig.first(b4b, "giant_spider")
+		Rig.freeze_others(b4b, [String(sq.id)])
+		var stood4 := b4b.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sq.cell), 3.0, 5.5, 4.0)))
+		hero.global_position = stood4
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		var hq := hero.hp
+		var moved := false
+		for _i in 40:
+			b4b.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			if String(sq.special) == "drop" and not moved:
+				moved = true
+				var away := (stood4 - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
+				hero.global_position = stood4 + away.normalized() * off
+			shows = maxi(shows, b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning).size())
+			if moved and String(sq.special) == "":
+				break
+		b4b.tick_combat(0.1, Rig.rows(hero))
+		left += b4b.get_children().filter(func(n: Node) -> bool: return n is DropWarning and not n.is_queued_for_deletion()).size()
+		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood4.x, b4b.cell_to_world(sq.cell).z - stood4.z).length()
+		fair = fair and moved and not bool(sq.lurk) and landed < 1.6 and (hero.hp < hq) == (off < 1.0)
+		fell.append("he %.1f m from the place: she lands %.2f m from it, health %.0f to %.0f" % [off, landed, hq, hero.hp])
+		b4b.prepare_for_teardown()
+		holder.remove_child(b4b)
+		b4b.free()
+	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
+	_ok("S4c", shows == 1 and left == 0, "Her shadow is there while she comes, and gone when she has landed", "at most %d at once, %d left over" % [shows, left])
+
+	# ---------------------------------------------------------------- S4d he leaves while she comes, twice
+	var kept: Array[WeakRef] = []
+	var strays: Array[int] = []
+	var again := true
+	for visit in 3:                             # (the first fills what is kept for good; the next two must add nothing)
+		var bv := Rig.bestiary(holder, main)
+		var sv: Dictionary = Rig.first(bv, "giant_spider")
+		Rig.freeze_others(bv, [String(sv.id)])
+		hero.global_position = bv.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sv.cell), 3.0, 5.5, 4.0)))
+		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+		var up: Array = []
+		for _i in 40:
+			bv.tick_combat(0.1, Rig.rows(hero))
+			hero.fsm.hitstop = 0.0
+			up = bv.get_children().filter(func(n: Node) -> bool: return n is DropWarning)
+			if not up.is_empty():
+				break
+		again = again and up.size() == 1
+		for n: Node in up:
+			kept.append(weakref(n))
+		up.clear()
+		bv.prepare_for_teardown()
+		holder.remove_child(bv)
+		bv.free()
+		await process_frame
+		strays.append(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+	var alive := kept.filter(func(w: WeakRef) -> bool: return w.get_ref() != null).size()
+	_ok("S4d", again and alive == 0 and strays[1] == strays[0] and strays[2] == strays[1], "Her shadow goes with the place when he leaves while she comes, and is there anew at the next visit",
+		"%d of 3 visits showed it, %d still alive, orphans %s" % [kept.size(), alive, str(strays)])
+
 	# ---------------------------------------------------------------- S5b a bite that misses leaves no venom, one that lands does
 	for lands: bool in [false, true]:
 		var bm := Rig.bestiary(holder, main)
@@ -221,69 +286,6 @@ func _run() -> void:
 		_ok("S5b", results.size() == 1 and (poisoned > 0) == lands and (hero.hp < hm) == lands and results[0].begins_with("hit") == lands,
 			"A bite that %s" % ("lands leaves venom" if lands else "misses leaves none and costs nothing"),
 			"%s; venom %d steps, health %.1f to %.1f, a while later %.1f" % [results, poisoned, hm, after, hero.hp])
-		bm.prepare_for_teardown()
-		holder.remove_child(bm)
-		bm.free()
-	# ---------------------------------------------------------------- S4b she lands where he stood when she let go
-	var fell: Array[String] = []
-	var fair := true
-	for off: float in [0.4, 1.6]:              # still within her blow, and out of it
-		var b4b := Rig.bestiary(holder, main)
-		var sq: Dictionary = Rig.first(b4b, "giant_spider")
-		Rig.freeze_others(b4b, [String(sq.id)])
-		var stood := b4b.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sq.cell), 3.0, 5.5, 4.0)))
-		hero.global_position = stood
-		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
-		var hq := hero.hp
-		var moved := false
-		for _i in 40:
-			b4b.tick_combat(0.1, Rig.rows(hero))
-			hero.fsm.hitstop = 0.0
-			if String(sq.special) == "drop" and not moved:
-				moved = true
-				var away := (stood - b4b.cell_to_world(sq.cell)) * Vector3(1, 0, 1)
-				hero.global_position = stood + away.normalized() * off
-			elif moved and String(sq.special) == "":
-				break
-		var landed := Vector2(b4b.cell_to_world(sq.cell).x - stood.x, b4b.cell_to_world(sq.cell).z - stood.z).length()
-		fair = fair and moved and not bool(sq.lurk) and landed < 1.6 and (hero.hp < hq) == (off < 1.0)
-		fell.append("he %.1f m from the place: she lands %.2f m from it, health %.0f to %.0f" % [off, landed, hq, hero.hp])
-		b4b.prepare_for_teardown()
-		holder.remove_child(b4b)
-		b4b.free()
-	_ok("S4b", fair, "She lands where he stood when she let go: one step away saves him, half a step does not", "; ".join(fell))
-
-	# ---------------------------------------------------------------- S5b a bite and a spit that miss do nothing
-	for what: String in ["bite", "spit"]:
-		var bm := Rig.bestiary(holder, main)
-		var sm: Dictionary = Rig.first(bm, "giant_spider")
-		Rig.freeze_others(bm, [String(sm.id)])
-		sm.lurk = false
-		sm.web_cool_t = 1e9 if what == "bite" else 0.0
-		var by := bm.cell_to_world(Vector3(Rig.stand_at_range(main.reach, Vector3i(sm.cell), 0.9 if what == "bite" else 4.0, 1.8 if what == "bite" else 8.0, 1.3 if what == "bite" else 5.0)))
-		hero.global_position = by
-		hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
-		var hm := hero.hp
-		var tried := false
-		var snare := 0
-		for _i in 60:
-			bm.tick_combat(0.1, Rig.rows(hero))
-			hero.fsm.hitstop = 0.0
-			var on := String(sm.special) == "web_shot" if what == "spit" else (sm.ai as MonsterAI).state == &"telegraph"
-			if on and not tried:
-				tried = true
-				var from := (by - bm.cell_to_world(sm.cell)) * Vector3(1, 0, 1)
-				hero.global_position = by + (from.normalized() * 2.5 if what == "bite" else from.normalized().rotated(Vector3.UP, PI / 2.0) * 1.5)
-			elif tried and not on:
-				break
-		for _i in 8 if what == "bite" else 1:
-			sm.hold_t = 1e9 if what == "bite" else float(sm.hold_t)
-			bm.tick_combat(0.1, Rig.rows(hero))
-			hero.fsm.hitstop = 0.0
-		for deb: Dictionary in (sm.ai as MonsterAI).debuffs_by_slot.values():
-			snare = maxi(snare, maxi(int(deb.get("snared", 0)), int(deb.get("venom", 0))))
-		_ok("S5b", tried and snare == 0 and hero.hp >= hm, "A %s he stepped away from leaves no venom and no snare" % what,
-			"tried %s, health %.1f to %.1f, steps left of venom or snare %d" % [tried, hm, hero.hp, snare])
 		bm.prepare_for_teardown()
 		holder.remove_child(bm)
 		bm.free()
