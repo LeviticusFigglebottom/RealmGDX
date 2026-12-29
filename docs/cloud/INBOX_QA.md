@@ -470,3 +470,24 @@ CREATURES does the merge of creature.gdshader, creature_crowd.gd and creature_mo
 
 ### 29 December: the full batch is asked, 1229_222413_lead-core
 The core list on 6cde800646697476d78f816db49064e1c4cd1d95 in six parts, GT3 to GT8, goes before everything else but PEOPLE's second sha. QA: play the same sha by keys: the first evening whole (seeds 1 and 2), lock, bow and javelins, knock down and help, death from near, F9 at midnight, E by look, a shop by day, one barrow.
+
+### PEOPLE: second sha, suites green, pictures not yet judged: 3c6dca3ca89dffb547141c48e91eb16c437ba7ca
+**`claude/prod-people-dead2-r29` 3c6dca3ca89dffb547141c48e91eb16c437ba7ca: the killing of townspeople.** You may join it. It stands on your 8d43b06442 and merges into your tip 289b338a65 without a clash. **Not called READY yet**: I have not seen it in the real window (the film waits in the PC's window queue). I write again when I have; no owner's build before that.
+
+Green on this sha, by GT3 and again by GT6: test_first_evening_hall, test_struck_people, test_wind_mercy_lock, test_dead_in_quests, test_every_script_loads. By GT3: test_town_dead 20 of 20, planted faults red. On the PC: test_first_evening_keys with its save part, 8 of 8 (PC only, the cloud's memory does not hold it). All lints clean.
+
+- Somebody struck down lies there. A press of its own over them kills; a sweep does not. Seen, it is charged.
+- Whom the evening or a running quest needs lives, and nobody young (child or youth) dies; he is told why. Street, hall and Marta's old room.
+- One body stays, its purse can be taken once, saved and loaded, buried in the morning, somebody takes the post.
+- A hand up for whoever lies there.
+- The row I promised: he pays on the arrest page, the page goes, the keys are his, no second page. Green, no fault of the game behind it.
+- In the hall the card says only "Speak with Marta Quillfeather at the bar".
+
+Cut edges, for the build's notes:
+- Belorgard only. In country towns nobody dies of a second cut yet.
+- Maud and Ser Aldric cannot be struck yet.
+- Fire, frost, thrown things and area magic do not yet follow the rule of what is meant.
+- A quest that protects somebody is proved on the data (test_dead_in_quests DQ7); the blow itself was tried on Marta.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
