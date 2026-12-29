@@ -397,7 +397,9 @@ func is_up() -> bool:
 ## warm-up) and the pipeline sweep (prewarm_pipelines), then fades it off. Input pressed while it was up is dropped.
 func lower(hold_frames: int = 3) -> void:
 	if not _up:
+		_hide_3d(false)
 		return
+	var mine := raised
 	set_progress(1.0)
 	_hide_3d(false)
 	if is_inside_tree():
@@ -407,6 +409,8 @@ func lower(hold_frames: int = 3) -> void:
 			await get_tree().process_frame
 		if sweep_on_lower:
 			await prewarm_pipelines()
+	if raised != mine:
+		return                    # another place is being loaded behind the card already: its own lower() takes it down (the world stayed grey)
 	Input.flush_buffered_events()
 	_release_held_actions()
 	if _tween != null and _tween.is_valid():

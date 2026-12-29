@@ -294,6 +294,8 @@ func enter() -> Dictionary:
 			host.get("hud").call(&"show_toast", ScreenWords.w("valley.flagon_door.barred"))
 			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
+	if bool(launcher.get("_veiled_busy")) or bool(launcher.get("_transitioning")):
+		return {"ok": false, "reason": "busy"}      # it would not hear us, and the door would wait for good
 	_entering = true
 	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))

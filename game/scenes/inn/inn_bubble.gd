@@ -1293,7 +1293,7 @@ func _guard_duty(_dt: float) -> void:
 		var d: float = n.global_position.distance_to(t.global_position)
 		if d > 2.2:
 			if n.mode in [&"seat", &"stand"] or (n.mode == &"walk" and n.walk_then != &"talk"):
-				n.sitting = &""
+				n._stand_off_bench()
 				n.anim.authored_w = 0.0
 				n.walk_to = t.global_position
 				n.walk_then = &"talk"
