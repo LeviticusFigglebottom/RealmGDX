@@ -66,7 +66,7 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 ## is his death, and goes before the bestiary's own as well.
 ## A body without that clip shows its common poses: the fight does not wait for one.
 static var has_clip := Callable()        # (species: String, clip: String) -> bool: a test's; unset: what the body's file says
-static var draw_still := Callable()      # (parent: Node3D, species: String, clip: String, at: Vector3, yaw: float) -> bool: the last moment of a clip, for good
+static var draw_still := Callable()      # (parent: Node3D, body: String, clip: String, at: Vector3, yaw: float) -> bool: a test's; unset: LordShow.stand_still where it is there, else the boxes
 var _show_till := -1.0
 
 func _show(rec: Dictionary, clip: String, s := 0.0, for_s := -1.0, dead := false) -> void:
@@ -85,13 +85,26 @@ static func clip_of(rec: Dictionary) -> String:
 func _drawn_as(rec: Dictionary, clip: String) -> bool:
 	if has_clip.is_valid():
 		return bool(has_clip.call(String(rec.get("species", "")), clip))
-	var f := "creatures/%s.json" % String((live.card.def as Dictionary).get("body", ""))
+	if String(rec.get("look_as", "")) != "":                 # a person: her look names them
+		var of := _theirs(PEOPLE, &"ends")
+		return of.is_valid() and (of.call(String(rec.species), String(rec.look_as)) as Array).has(clip)
+	var f := "creatures/%s.json" % String(rec.get("figure", rec.get("species", "")))
 	if not _ends.has(f):
 		var v: Variant = DataRoot.load_json(f) if FileAccess.file_exists(DataRoot.dir().path_join(f)) else {}
 		_ends[f] = (v as Dictionary).get("ends", []) if v is Dictionary else []
 	return (_ends[f] as Array).has(clip)
 
 static var _ends := {}                   # body file -> its `ends`
+
+const PEOPLE := "res://world/dungeons/person_foe.gd"
+const BODIES := "res://creatures/lord_show.gd"
+
+## A static function of the creatures' lane, invalid where their script is not there or has none of that name (it comes with their batch 11).
+static func _theirs(path: String, fn: StringName) -> Callable:
+	var sc := load(path) as GDScript if ResourceLoader.exists(path) else null
+	if sc == null or not sc.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == fn):
+		return Callable()
+	return Callable(sc, fn)
 
 
 ## May this ending be had now? (Beside what the fight's own rules say.)
@@ -333,7 +346,10 @@ func _holds_his_hall(rec: Dictionary, who: Dictionary, now: float, dt: float) ->
 		_inside = rec.cell
 	elif _inside.is_finite():
 		rec.cell = _inside
-	var there := not who.is_empty() and in_hall(live.best.world_to_cell((who.actor as Node3D).global_position))
+	var there := false                                    # (anybody: of two players one may stand at the door, and nearer)
+	for row: Dictionary in live.best._rows:
+		var a := row.get("actor") as RigActor
+		there = there or a != null and is_instance_valid(a) and not a.is_down() and not bool(row.get("untouchable", false)) and in_hall(live.best.world_to_cell(a.global_position))
 	_out_s = 0.0 if there else _out_s + dt
 	if there or _out_s < 1.5 or float(rec.hold_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph":
 		if not _off_to.is_empty():
@@ -398,6 +414,7 @@ var _hp_was := -1.0
 var _back: Dictionary = {}               # {way, until}
 var _torn := ""                          # the pillar he took in hand
 var _held_until := -1.0                  # the room holds him till then
+const GIVES_WAY_S := 1.5
 static var planted_bold := false         # (test: he never does)
 
 ## Has he an answer to one who runs after him?
@@ -439,6 +456,7 @@ func _gives_ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> b
 		var near := there and not who.is_empty() and live.best.cell_to_world(rec.cell as Vector3).distance_to((who.actor as Node3D).global_position) < float(C.get("meets_m", 5.0))
 		if busy or float(rec.reel_t) > 0.0 or who.is_empty() or now >= float(_back.until) or near and _meets_him():
 			_back = {}
+			_show(rec, "")
 			rec["db_seated"] = false
 			return not busy and float(rec.reel_t) <= 0.0 and _comes_again(rec, who, now)
 		if not there:
@@ -461,6 +479,7 @@ func _gives_ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> b
 		rec.reel_t = 0.0
 		_back = {to = at, way = live.best.paths.way(rec.cell, at, live.best._wide(rec)), i = 0, until = now + float(C.get("for_s", 2.4))}
 		rec["db_seated"] = true
+		_show(rec, "gives_way", GIVES_WAY_S)
 		_say_hall("careful")
 		live._cue(live.fight.phase, "gives_ground")
 		return true
@@ -568,6 +587,7 @@ func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	if not _back.is_empty():
 		_back = {}
+		_show(rec, "")
 		rec["db_seated"] = false
 	_stop_charge(rec)
 	if _at_stone:
@@ -771,8 +791,9 @@ func _stand_as_stone(by_body := false) -> void:
 			if c.is_finite():
 				a.global_position = live.best.cell_to_world(c)
 	shown.set_meta(&"lord_in_stone", true)
-	if not by_body and draw_still.is_valid() and pieces._drawn:
-		by_body = bool(draw_still.call(pieces, String(DbBossBook.boss_pack(live.plan).get("species", "")), "to_stone", live.best.cell_to_world(Vector3(stone[0], pieces._floor, stone[1])), float(stone[2])))
+	var by := draw_still if draw_still.is_valid() else _theirs(BODIES, &"stand_still")
+	if not by_body and by.is_valid() and pieces._drawn:
+		by_body = bool(by.call(pieces, DbBossBook.body_of(live.plan), "to_stone", live.sd.cell_world(live.slot, Vector3(stone[0], pieces._floor, stone[1])), float(stone[2])))
 	if by_body:                                  # the stone is still in the way; only the boxes are not seen
 		for c: Node in shown.get_children():
 			if c is VisualInstance3D:

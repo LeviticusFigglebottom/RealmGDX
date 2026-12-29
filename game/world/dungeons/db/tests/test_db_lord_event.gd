@@ -363,6 +363,8 @@ func _his_ways() -> void:
 			off[0] = maxf(float(off[0]), (rec.cell as Vector3).distance_to(bl.best.world_to_cell(hero.global_position)) * S)
 			return float(off[0]) > 6.0)
 		went = float(off[0])
+		if not bold:
+			_ok(LordEvent.clip_of(rec) == "gives_way", "LE12 and his body is told that he gives ground", LordEvent.clip_of(rec))
 		if bold:
 			_ok(went < 4.0 and on_arm == 0.0, "LE12 planted: one who knows no care is found", "%.1f m" % went)
 		else:
@@ -401,6 +403,22 @@ func _his_ways() -> void:
 		_tick(bl, 0.3)
 		_ok(not bool(rec.db_seated) or bl.event.charging != "", "LE13 and comes out again as soon as somebody comes in")
 	LordEvent.planted_roams = false
+	# LE16: two players. One draws him to the door and stays outside; the other is in the hall: he does not go and hide from him
+	bl = _begun(door + ((mid - door) * Vector3(1, 0, 1)).normalized() * 40.0, outside)
+	var second := DelveBot.new(world, String(plan.site_id), "steady", DelveBotRun.config(), {}, 11)
+	second._spawn_hero()
+	second.hero.process_mode = Node.PROCESS_MODE_DISABLED
+	for both: bool in [true, false]:
+		second.hero.global_position = bl.best.cell_to_world(mid + Vector3(30, 0, 0) if both else outside + Vector3(6, 0, 0))
+		var hides := false
+		for i in 150:
+			for h: RigActor in [hero, second.hero]:
+				h.vitals.hp = h.vitals.max_hp
+			bl.best.tick_combat(1.0 / 30.0, [{slot = 0, actor = hero, untouchable = false, gait = "walk"}, {slot = 1, actor = second.hero, untouchable = false, gait = "walk"}])
+			bl.step()
+			hides = hides or not bl.event._off_to.is_empty()
+		_ok(hides != both, "LE16 of two players %s" % ("one in the hall is enough: he fights on" if both else "both outside: he goes back"), "went back: %s" % hides)
+	second._teardown()
 	# LE14: his steps are as long whether he is asked ten times a second or sixty
 	var went2: Array = []
 	for hz: float in [10.0, 60.0]:
@@ -441,4 +459,16 @@ func _his_ways() -> void:
 		var body_there := float(r.corpse_t) < 2.0 and LordEvent.clip_of(r) == "to_stone"
 		_ok(at_once and body_there == drawn and (not drawn or boxes <= 0), "LE15 %s" % ("with the clip his own body stays, and no boxes over it" if drawn else "his end begins with the last blow; without the clip the figure stands in"), "body %s, %d boxes seen, corpse_t %.1f" % [body_there, boxes, float(r.corpse_t)])
 	LordEvent.has_clip = Callable()
+	# a later visit: whoever draws the lords is asked for him, and the boxes stand in only where nobody does
+	var asked: Array = []
+	LordEvent.draw_still = func(_p: Node3D, _b: String, c: String, at: Vector3, _y: float) -> bool:
+		asked.append([c, at])
+		return true
+	bl = _mount(false)
+	bl.event.pieces._drawn = true
+	bl.event._stand_as_stone()
+	var left := (bl.event.pieces._shown["lord"] as Node3D).get_children().filter(func(c: Node) -> bool: return c is VisualInstance3D and (c as VisualInstance3D).visible).size()
+	LordEvent.draw_still = Callable()
+	_ok(asked.size() == 1 and String(asked[0][0]) == "to_stone" and left == 0 and LordEvent._theirs("res://world/dungeons/db/lord_event.gd", &"read").is_valid() and not LordEvent._theirs("res://world/dungeons/db/lord_event.gd", &"nothing_of_the_kind").is_valid()
+		and not LordEvent._theirs("res://no/such.gd", &"read").is_valid(), "LE15 on a later visit his own stone body is asked for; what is not there yet is not asked", "%s, %d boxes" % [asked, left])
 	_ok(seen == ["pillar", "rise", "", "scrape", "charge", ""], "LE15 pillar, rise, scrape, charge, each in its time and gone after it", str(seen))

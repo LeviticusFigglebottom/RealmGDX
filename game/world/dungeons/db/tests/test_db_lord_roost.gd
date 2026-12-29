@@ -125,7 +125,13 @@ func _breathe(bl: DbBossLive) -> void:
 	bl.boss_rec().hold_t = 0.0
 	bl.boss_rec().reel_t = 0.0
 	(bl.boss_rec().ai as MonsterAI).state = &"idle"
+	ev.pieces._drawn = true                              # (its light is asked for as well)
+	var lit: Array = [0.0, 0.0]
+	bl.set_meta(&"lit", lit)
 	_tick(bl, 6.0, func() -> bool:
+		if ev._glow != null and ev._glow.visible:
+			var j := 0 if ev.mode == "breath_in" else 1
+			lit[j] = maxf(float(lit[j]), ev._glow.light_energy)
 		if ev.mode == "breath_out":
 			ev._next_breath = 1.0e9
 		return ev.mode == "ground" and float(bl.boss_rec().reel_t) > 1.0 and String(bl.boss_rec().reel_kind) == "recover")
@@ -190,6 +196,8 @@ func _roost() -> void:
 		lost.append(hero.vitals.max_hp - hero.vitals.hp)
 		states.append(String(ev.pieces.state.s0))
 	_ok(lost[0] == 0.0 and lost[1] == 0.0 and lost[2] > 20.0 and states == ["glowing", "down", "down"], "RO4 behind a stone nothing, twice; the third time there is none", "lost %s, the stone %s" % [lost, states])
+	var lit: Array = bl.get_meta(&"lit")
+	_ok(float(lit[0]) > 0.5 and float(lit[1]) > float(lit[0]) * 1.5 and not ev._glow.visible, "RO5 its fire is light: it grows as it draws breath, fills the hall, and goes out", "%.1f, %.1f" % lit)
 	_ok(bl.get_meta(&"after_breath", "") == "open", "RO5 its head lies on the floor for as long as it stands open", str(bl.get_meta(&"after_breath", "")))
 	# RO5
 	var open := float(bl.boss_rec().reel_t)
