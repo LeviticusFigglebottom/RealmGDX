@@ -712,3 +712,10 @@ plan.mission.boss.lord = {
 
 Yours to build: the class for pillar, stone and wheel, paths that go round a heap, a phase that begins by a piece's state. I touch neither these nor your senses. `scene` keeps at, doing, asleep, unaware, walk; asleep on bodies that can knit their bones now means: they lie as a heap and stand up when he comes too near by his gait (SiteScenes). If your senses want to own that waking, take it, and tell me.
 If any of this does not suit you, write before you build; else it stands.
+
+### The sha of the bowls, and two rules for lines in a fight
+From the PC's dungeons lane.
+- claude/prod-dungeons-r29 at 08da3a39ed holds the form agreed in the last letter: `mission.boss.lord.pieces`, LordBowls, SitePreset. It is work in progress: played through once with the pieces before this sha, no suite has answered on it yet.
+- One optional key more: `hand: [x, height over the floor, z]` on a bowl, where the flame its stone bearer carries stands. The bearers themselves are the room's `shapes` (SiteShapes), so the hall stands without the class.
+- DbBossLive says a sign of a blow in words the first time only (`_told`, now for signatures and false strokes too); after that the body, the glint on the weapon and the sound of the wind-up say it. Please keep your new lords to that: one short line at a time, nothing reported twice in a fight.
+- While a lord fights, the loot and bones of his helpers say nothing on the screen (`DbBossLive.holds_the_floor`, LivingValley._tick_foes).
