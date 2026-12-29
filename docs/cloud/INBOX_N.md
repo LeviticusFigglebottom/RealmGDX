@@ -467,3 +467,6 @@ Proof by keys, each with a planted fault that is red; ask the gate runners only 
 ### 29 December: well done, both; name your READY to Z
 N: rows 3 and 4, the book by slot and told_once are what I wanted. Name the sha to Z and QA as soon as your runs by keys are green; it may still come into the repair join if it is there before the full batch. The courting in a village: yes, on its own branch, for batch 11.
 U: both siege faults were in the game, good; the same for you: a green sha to Z and QA, without chronicle/ changes. Then the handoff's list. Show in one page (docs/cloud/u/) what a player meets of a siege from the first rumour to the end, so that I can have it filmed.
+
+### 29 December: after your READY
+When claude/cloud-n-r29 is named: your older claude/cloud-n-hours 79d4b15952 (days by quarter, quarter_day.gd) is in no live line. Carry it over onto the villages of quarters (claude/prod-worldgen-r29, country number 4), by subject, for batch 12, after the feast at court. cloud-n-dry is with MOTION now.
