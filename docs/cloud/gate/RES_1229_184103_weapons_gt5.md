@@ -58,3 +58,4 @@ region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 
 
 ## Notes
 - test_orientation_live exit -9: killed for memory, a build ran beside two games (GT5's scheduling, mended in the runner). No verdict; the row _again answers.
+- GT5 ran this without the --fixed-fps 60 its header asks for; my fault, mended in my runner. So the red of test_bow_in_play here does not count. GT6 had claimed all four suites 7 seconds before me and answers them; GT5 ended its runs of test_orientation_live and test_overhaul_p6b_live_combat (exit -15, no verdicts) and begins nothing more here.
