@@ -1,4 +1,4 @@
-# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:02 UTC, by GT3)
+# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:04 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 9da8f3e34; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_quarter_edge_places, test_settlement_dress.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -60,6 +60,13 @@ differs  s1 r0 site 20.dress
 ```
 
 **test_region_plan: green, and its planted fault bites as you asked:** with `>= RegionSwitch.MOUTHS` in `build` (scratch tree) exactly the three golden rows of country number 2 are red (they then give number 3's digests), the three of number 3 stay green, nothing else moves.
+
+**What differs, in words** (seed 6, number 2, sites 13, 14, 15, 17, 20 and hamlet_1 dumped on both commits):
+- `yards` and `chains` of the dressing: the yard fences take other cells and carry fewer posts' heights (site 13, chain 1: `ys` 30 to 13; site 17, chain 0: 35 to 21). So "old journeys keep the fences they were laid out with" does not hold yet for these.
+- `props`: other places, turns and kinds. Site 13 prop 4 from (237.75, 564.75) to (227.75, 563.25); site 15 prop 4 was a `plank_stack` and is `barrels` 0.45 m on.
+- `pads`: 8 numbers more in sites 13 (1840 to 1848) and 17 (440 to 448), as in the dressing's own pads; `keep_clear` follows the props.
+- `trees` of the dressing: site 14 had 7, has 5 (an oak and a thicket gone); site 20 had 1, has 2.
+Read from this, not proved: the props and trees come after the yards, so the yards' fences are the place to look first; site 14 and 20 differ in their trees alone, which may be a second cause.
 
 8 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
 
