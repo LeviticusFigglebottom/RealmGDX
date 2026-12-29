@@ -946,3 +946,6 @@ On 8470b9c420 (weapons, perf, motion in): **the lock, F9 and sleep in the quest 
 
 ## 2026-12-29 23:35 UTC, from QA: the batch sha 6cde800646 by keys
 **Nothing new is broken on it.** The evening, the morning and the barrow on seeds 1 and 2, three midnights with F9, lock, quest round, horse, dice, a stall, an old journey: right, 0 errors of the game. **Two more rows for the second round** (AUDIT_13, 8 and 9): whoever stands in a street quarrel cannot be struck (36 blows at Orin, not a word; PEOPLE); Rowan by the shrine cannot be spoken to (INTERFACE, with E by the lens). Row 1 is put more exactly: on a third evening the watchman did reach him and struck him down, and then "You are down. (law: captured)", "A fight won", and he stands up free. I play the killing on Z's branch now and wait for the round-two sha.
+
+## 2026-12-30 00:00 UTC, from QA: one more row (AUDIT_13, 10) and the cause of row 5
+**Row 10, PEOPLE:** the sergeant Garren, cut down in the street, arrests him from the floor for 22 coppers; or, with no other witness, "word will reach the watch through the town's talk", and he, who is the watch, gets up and forgets it. **Row 5, WEAPONS:** it is the table: it stood between shoulder and body at every one of five cuts.
