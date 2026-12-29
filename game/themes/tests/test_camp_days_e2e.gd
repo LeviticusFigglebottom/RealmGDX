@@ -340,11 +340,11 @@ func _go() -> void:
 	await _do("W2", "it is taken", "bone_lodge", ["take:raise_roof"])
 	var poles := _marked()
 	await _do("W2", "three bundles", "birch_stand", ["gather", "gather", "gather"])
-	var ends := _marked()
+	var bring := _marked()
 	Where.planted_giver = true
 	var old := Goal.goal(d.v, 0)
 	Where.planted_giver = false
-	u.check(poles == "birch_stand" and ends in ["pit_dwelling", "outcast_fire"] and old.is_empty(), "W9: the work in hand has its mark: the poles, then where they go; planted, none", [poles, ends, old])
+	u.check(poles == "birch_stand" and bring in ["pit_dwelling", "outcast_fire"] and old.is_empty(), "W9: the work in hand has its mark: the poles, then where they go; planted, none", [poles, bring, old])
 	await _do("W2", "raised among the clan", "pit_dwelling", ["end:raise_in"])
 	await _talk(2)
 	var now_said: Array = heard.filter(func(x: Dictionary) -> bool: return int(x.day) == _day() and String(x.text).contains("for a day"))
