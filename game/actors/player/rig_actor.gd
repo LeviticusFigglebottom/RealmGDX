@@ -1780,6 +1780,7 @@ func _animate(dt: float) -> void:
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
 	_step_room()
+	anim.tired = 1.0 if vitals.is_winded() else smoothstep(0.45, 0.1, vitals.stamina / maxf(vitals.max_stamina, 1.0))
 	var pose := anim.evaluate(dt)
 	if work_pose != &"":
 		var trunk := (rig.bones[&"torso"] as Node3D).global_position

@@ -202,6 +202,8 @@ var dodge_left := 0.0
 var dodge_steps := true              # false: the legs as the keys have them, soles in the ground (negative control)
 var _bow_wind_t := 0.0        # seconds into a bow wind-up (the nock, then the draw)
 var _bow_hold_t := 0.0        # seconds held at full draw (the tremble grows)
+var tired := 0.0              # 0 fresh .. 1 out of wind (RigActor): the arms that hold a bow drawn shake sooner and more
+static var bow_tires := true  # a planted fault (test_bow_draw_pose)
 var _bow_rel_t := -1.0        # seconds since the arrow left (-1: none): the release and follow-through
 var _bow_prev_draw := 0.0
 var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind-up)
@@ -1814,12 +1816,27 @@ func sling_out() -> float:
 	return smoothstep(0.1, 0.6, bow_draw_weight) if _bow_rel_t < 0.0 else 1.0 - smoothstep(0.1, 0.5, _bow_rel_t)
 
 
+## How his arms strain at the string, 0 .. 1: more the longer it is held at full draw; a tired one shakes from half drawn on.
+func bow_strain() -> float:
+	if _bow_wind_t <= 0.0:
+		return 0.0
+	var spent := tired if bow_tires else 0.0
+	var held := (0.25 + 0.35 * clampf(_bow_hold_t / 2.5, 0.0, 1.0)) if _bow_hold_t > 0.0 else 0.0
+	return minf(1.0, held + spent * 0.65 * smoothstep(0.4, 0.95, _bow_string()))
+
+
+## The shake itself, -1 .. 1 each way: two quick ones that never fall together, on a slow one, as a muscle gives and catches again.
+func bow_shake() -> Vector3:
+	var slow := 0.7 + 0.3 * sin(t * 4.3)
+	return Vector3(sin(t * 41.0) * 0.6 + sin(t * 9.1) * 0.5, sin(t * 53.0 + 0.7) * 0.6 + sin(t * 7.3 + 2.0) * 0.5, sin(t * 33.0 + 1.9)) * slow
+
+
 ## Held at full draw the arms strain: a small tremble that grows the longer the shot is held; the loose kicks
 ## the trunk back a touch.
 func _bow_tremble(p: Dictionary) -> void:
-	if _bow_hold_t > 0.0:
-		var a := 0.35 + 0.55 * clampf(_bow_hold_t / 2.5, 0.0, 1.0)
-		var n := Vector3(sin(t * 29.0), sin(t * 21.0 + 0.7), sin(t * 33.0 + 1.9)) * a
+	var strain := bow_strain()
+	if strain > 0.0:
+		var n := bow_shake() * strain * 1.5
 		_add(p, &"torso", Vector3(n.x * 0.6, 0.0, n.z * 0.5))
 		_add(p, &"upper_arm_l", n * 1.4)
 		_add(p, &"upper_arm_r", n * 0.8)

@@ -44,6 +44,26 @@ func _measure(actor: RigActor, bow: Node3D) -> Dictionary:
 		line = (hl - nock).normalized().dot(fwd)}
 
 
+## How far his bow hand goes to and fro in a second of holding, metres (the way out and back, less where it rests).
+func _shakes(actor: RigActor, how_tired: float) -> float:
+	var hand := actor.rig.bones[&"hand_l"] as Node3D
+	var box := AABB()
+	for i in 90:
+		actor.anim.aim_off = Vector2.ZERO
+		actor.anim.tired = how_tired
+		actor.anim._bow_wind_t = 1.0
+		actor.anim._bow_hold_t = 1.0
+		actor.fsm.state = ActionFSM.State.WINDUP
+		actor.anim.bow_draw_weight = 1.0
+		actor._pose(actor.anim.evaluate(DT))
+		var at := actor.to_local(hand.global_position)
+		if i == 30:
+			box = AABB(at, Vector3.ZERO)
+		elif i > 30:
+			box = box.expand(at)
+	return box.size.length()
+
+
 ## Degrees between the drawn arrow and the way he aims, straight before him and `up` degrees over the level.
 func _aimed(actor: RigActor, bow: Node3D, up: float) -> float:
 	for i in 20:
@@ -98,6 +118,16 @@ func _run() -> void:
 	check(float(bow.get("draw_amount")) >= 0.99, "the bow shows its full-draw frame (draw_amount %.2f)" % float(bow.get("draw_amount")))
 	var arrow: Node3D = bow.get("arrow_node")
 	check(arrow != null and arrow.visible, "an arrow is nocked at full draw")
+	# The arms shake at full draw; more in one who is out of wind, and the arrow still goes where he aims to within a hand
+	actor.fsm.begin_attack(&"right", true)
+	var fresh := _shakes(actor, 0.0)
+	var spent := _shakes(actor, 1.0)
+	RigAnimator.bow_tires = false
+	var lies := _shakes(actor, 1.0)
+	RigAnimator.bow_tires = true
+	check(fresh > 0.0005 and fresh < 0.008, "held at full draw his bow hand moves %.1f mm to and fro" % (fresh * 1e3))
+	check(spent > fresh * 1.5 and spent < 0.03, "out of wind it shakes %.1f mm" % (spent * 1e3))
+	check(lies < fresh * 1.5, "planted fault: one who never tires shakes %.1f mm" % (lies * 1e3))
 	stage.queue_free()
 	await process_frame
 	print("BOW DRAW POSE: %d checks, %d failed" % [checks, fails])
