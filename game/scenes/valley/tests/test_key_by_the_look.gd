@@ -9,6 +9,8 @@ extends SceneTree
 ##        is theirs; planted, in third person it is not
 ##   KL5  beside his horse, his eyes on her and somebody nearer at his back: the key is hers; his eyes on them, theirs. Planted, by nearness:
 ##        theirs both times
+##   KL6  the same before the recruiting serjeant, the boatman's post, the sellswords' captain and the dice: the one rule for every
+##        system that reads the key itself. Planted, by nearness: the neighbour at his back has the key
 ## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_by_the_look.gd
 
@@ -127,6 +129,7 @@ func _run() -> void:
 	_fallen()
 	await _away()
 	_beside_her()
+	_beside_the_others()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()
@@ -225,3 +228,48 @@ func _beside_her() -> void:
 		[hers, near.get("id", ""), near.get("distance_m", 0.0), old])
 	_stand(from, Vector3.RIGHT, 0.0)
 	u.check(m.interact_target(slot).is_empty() and String(lv.interact_target().get("key", "")) == _a.key, "KL5 his eyes on them: theirs", [m.interact_target(slot), lv.interact_target().get("id", "")])
+
+
+func _beside_the_others() -> void:
+	var slot := lv.local_slot
+	var sv := ValleyService.of(lv)
+	var sw := ValleySellswords.of(lv)
+	var fam := ValleyFamily.of(lv)
+	var water := ValleyWater.of(lv)
+	var rows: Array = [["the serjeant", sv.post_pos(), func() -> bool: return sv.near_post()],
+		["the captain", sw.captain_pos(), func() -> bool: return sw.near_captain()],
+		["the boatman's post", water.post_pos, func() -> bool: return String(water.interact_target(slot).get("kind", "")) == "post"],
+		["the dice", fam.table_pos, func() -> bool: return String(fam.interact_target(slot).get("kind", "")) == "table"]]
+	var tried: Array[String] = []
+	var wrong: Array = []
+	var by_nearness := 0
+	for row: Array in rows:
+		var at: Vector3 = row[1]
+		var takes: Callable = row[2]
+		if not at.is_finite():
+			continue
+		for k in 8:                                       # the first side from which it answers with nobody about
+			var way := Vector3(sin(k * PI / 4.0), 0.0, cos(k * PI / 4.0))
+			var from := at + way * 1.2
+			_a.pos = at + Vector3(0.0, 0.0, 40.0)
+			_b.pos = _a.pos + Vector3(2.0, 0.0, 0.0)
+			(ValleyFirstHour.of(lv) as ValleyFirstHour).set(&"_still_s", 5.0)
+			_stand(from, -way, 0.0)
+			if not bool(takes.call()):
+				continue
+			_a.pos = from + way * 0.6
+			_stand(from, way, 0.0)
+			if String(lv.interact_target().get("key", "")) != _a.key:
+				continue                                  # nobody can be spoken with on this side
+			var theirs: bool = not bool(takes.call())
+			_stand(from, -way, 0.0)
+			var its := bool(takes.call())
+			ValleyKeyGate.planted_nearer = true
+			by_nearness += int(not bool(takes.call()))
+			ValleyKeyGate.planted_nearer = false
+			tried.append(String(row[0]))
+			if not theirs or not its:
+				wrong.append([row[0], k * 45, "eyes on the neighbour: theirs %s" % theirs, "eyes on it: its %s" % its])
+			break
+	u.check(tried.size() >= 3 and wrong.is_empty(), "KL6 the key goes with his eyes before %s too" % ", ".join(tried), wrong)
+	u.check(by_nearness > 0, "KL6 planted: by nearness the neighbour at his back has it", by_nearness)

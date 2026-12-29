@@ -152,6 +152,19 @@ static func yields(host: Object, my_distance_m: float, system := "", of_the_figh
 	return false
 
 
+## For `yields`: 1 when the player looks straight at the thing at `at`, `half_m` broad to each side, 0 when he does not. What he
+## stands on, he looks at.
+static func looks_at(host: Object, at: Vector3, half_m := 0.3) -> int:
+	var a := host.get(&"player_actor") as Node3D if host != null else null
+	if a == null or not host.has_method(&"interact_forward"):
+		return -1
+	var look: Vector3 = host.call(&"interact_forward")
+	var to := Vector2(at.x - a.global_position.x, at.z - a.global_position.z)
+	if to.length() < 0.4 or Vector2(look.x, look.z).length() < 0.01:
+		return 1
+	return int(rad_to_deg(absf(Vector2(look.x, look.z).angle_to(to))) <= maxf(InteractPick.LOOK_DEG, rad_to_deg(atan2(half_m, to.length()))))
+
+
 ## He looks straight at the pick `t`, or it is a fight's own prop, which waits for nobody's look.
 static func _is_looked_at(t: Dictionary) -> bool:
 	return float(t.get("bias_deg", 0.0)) >= InteractPick.PRIORITY_DEG or float(t.get("distance_m", 0.0)) > 0.05 and float(t.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG
