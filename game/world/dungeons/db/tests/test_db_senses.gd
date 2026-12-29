@@ -277,6 +277,22 @@ func _parts(lv: int, rooms: Array) -> void:
 
 
 func _struck(lv: int, rooms: Array) -> void:
+	for how: String in ["awake", "asleep", "far", "no senses", "deaf"]:      # SE10: an arrow that strikes the wall beside him
+		_field([{room = rooms[0], species = "bandit", count = [1, 1]}], lv)
+		_at(Vector3(5000, 0, 5000))
+		var o: Dictionary = best.occupants[0]
+		o["asleep"] = how == "asleep"
+		if how == "no senses":
+			o.erase("sense")
+		var by := Vector3(o.cell) + Vector3(0, 0, 1) * (16.0 if how != "far" else 90.0)
+		SiteSense.planted_deaf = how == "deaf"
+		var n := SiteSense.near_shot(best, best.cell_to_world(by), 0)
+		SiteSense.planted_deaf = false
+		var at_once := int(o.get("called_slot", -1)) == 0
+		_tick(2.0)
+		var goes := int(o.get("called_slot", -1)) == 0 or bool(o.awake)
+		var want := how in ["awake", "asleep", "no senses"]
+		_ok((n == 1) == want and (goes or not want) and at_once == (how == "no senses"), "SE10 a shot strikes beside him, %s: he %s" % [how, "turns to it and goes to see" if want else "knows nothing"], "%d, goes %s" % [n, goes])
 	for how: String in ["shot dead", "shot", "stabbed dead", "no senses, shot", "no senses, stabbed", "deaf"]:
 		_field([{room = rooms[0], species = "bandit", count = [3, 3]}], lv)
 		_at(Vector3(5000, 0, 5000))

@@ -227,6 +227,9 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
+	var look := String((def.get("look_as", {}) as Dictionary).get(String(rec.species), ""))
+	if look != "":
+		rec["look_as"] = look                  # (the people's painter: a figure of his own among his kind)
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))

@@ -220,7 +220,7 @@
    ]
   },
   {
-   "id": "smuggler_queen", "body": "boss_smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
+   "id": "smuggler_queen", "body": "boss_smuggler_queen", "look_as": {"smugglers": "queen"}, "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
