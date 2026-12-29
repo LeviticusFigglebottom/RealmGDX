@@ -1,0 +1,5 @@
+# Request 1229_154025_perf-life
+- lane: perf-life
+- branch: claude/prod-perf-r29
+- commit: e8f53dfd854ef5a4ae9c63f99df8cdf2be80625a
+- suites: test_door_parking test_town_market_day test_road_life_journey test_plot_thread test_plot_warned test_villains_hear_journey test_camp_ground test_dg_earth_e2e test_sellsword_muster_journey test_theme_data test_theme_data_layers_ops test_playtest3_owner_route
