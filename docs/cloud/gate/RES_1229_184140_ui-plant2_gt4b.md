@@ -6,6 +6,8 @@
 
 **test_keys_photo, 10 of 13: three rows bite** (the Flagon's door asked under a card; the mouse for the station and for the tales' gear). **PH1 does not:** the orchestrator's old line (`_photo_prev_ctrl_enabled` in _on_photo_mode_toggled) is back in this tree, and "Esc shuts it, and he walks" is green all the same. Your 9ab9e009 has a newer test_keys_photo, not run here: it may cure this already.
 
+**test_card_keeps_keys bites on its plant** (loading_veil.gd: the check of `raised` in lower() taken out): CK5, raised again as it went down, it stays.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_vault_hero | - | RED (exit 1) | 101 | 4.8 | 0 | - | d8c71fa4 |
