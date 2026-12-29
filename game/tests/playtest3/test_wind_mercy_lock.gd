@@ -15,6 +15,7 @@ extends SceneTree
 var arena: RigArena
 var fails := 0
 var checks := 0
+var rows: Array = []
 
 
 func _initialize() -> void:
@@ -83,7 +84,12 @@ func _wind() -> void:
 			_ok("WS1", false, "no table for %s" % arch)
 			continue
 		for view: StringName in [&"tp", &"fp"]:
+			for i in 200:                      # the last weapon's swing over: a table is taken between swings
+				if a.fsm.state == ActionFSM.State.IDLE and not a.fsm.is_attack():
+					break
+				await physics_frame
 			CombatProfiles.bind(a.fsm, arch, view)
+			await _frames(3)
 			var cost := a.fsm.tuned_stamina(false)
 			var r := await _clicks(a, 20, 14)
 			var due := minf(float(r.swings) * cost, a.vitals.max_stamina)
@@ -207,6 +213,10 @@ func _mercy() -> void:
 
 # ------------------------------------------------------------------ the lock
 
+func _all_rows(_slot: int) -> Array:
+	return rows
+
+
 func _lock() -> void:
 	var row := func(id: String, at: Vector3, bystander: bool, more := {}) -> Dictionary:
 		var r := {"id": id, "point": at + Vector3.UP, "feet": at, "height": 1.7, "valid": true, "hostile": not bystander, "aggro": not bystander}
@@ -215,9 +225,8 @@ func _lock() -> void:
 		r.merge(more, true)
 		return r
 	var no: Array[RID] = []
-	var rows: Array = []
 	var lock := LockOnTargeter.new(0)
-	lock.add_provider(func(_s: int) -> Array: return rows)
+	lock.add_provider(_all_rows)
 	var hero := Vector3.ZERO
 	var eye := Vector3(0.0, 1.6, 2.0)
 	var fwd := Vector3.FORWARD
@@ -231,6 +240,7 @@ func _lock() -> void:
 	lock.update(0.02, null, hero, eye, null, no)
 	_ok("LK1", lock.target_id == "", "no foe is left: it lets go (%s)" % lock.target_id)
 	rows = [row.call("baker", Vector3(0.0, 0, -8), true)]
+	_ok("LK2", lock.candidates(null).size() == 1, "the baker is there to be found")
 	var soft := lock.soft_lock(null, eye, fwd, null, no, 5.0)
 	_ok("LK2", soft.is_empty(), "no arrow is drawn onto the baker (%s)" % soft.get("id", "nobody"))
 	_ok("LK2", lock.acquire(null, hero, eye, fwd, null, no) and lock.target_id == "baker", "asked for by the button he is locked")
