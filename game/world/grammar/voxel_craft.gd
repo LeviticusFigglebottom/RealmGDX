@@ -502,6 +502,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
 			plan["region"] = true
+		if ctx.has("pieces"):
+			plan["pieces"] = ctx["pieces"]                  # the rooms' audit: which voxels are one piece (RoomPieces)
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -537,6 +539,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 					var foot := vol.get_voxel(px, gy, pz)
 					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
+		if ctx.has("pieces"):
+			meta["slots"] = res.get("room_slots", {})
+			meta["palette"] = res["palette"]
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
@@ -586,6 +591,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		plan2 = CottageGrammar.plan_for(desc, cctx)
 	var home: Dictionary = ctx.get("home", {})
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
+	if ctx.has("pieces"):
+		plan2.interior["pieces"] = ctx["pieces"]
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -2886,14 +2893,16 @@ func mill_sluice() -> ArrayMesh:
 # ------------------------------------------------------------------ the Sunken Flagon (walkable)
 
 ## Seats of the taproom (local metres, +Z out of the front door; yaw 0 faces +Z). ValleySitePlan and the AI's
-## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench.
-const TAVERN_TABLES: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
+## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench; and a settle by
+## the fire. Each table: its middle, and 1.0 where it stands along z. The ways between them (1.5 m from the door to the bar,
+## the stair's foot, the fire and an end of every table) are measured by tests/world/test_tavern_interior.gd.
+const TAVERN_TABLES: Array[Vector3] = [Vector3(-3.375, -1.25, 0.0), Vector3(-3.375, 1.5, 0.0), Vector3(0.3125, -0.875, 1.0)]
 const TAVERN_HALF := Vector2(6.0, 4.5)
 
 
 ## The Sunken Flagon: a 12 x 9 m two-storey timber hall on a stone plinth, jettied upper floor, steep thatch and a
-## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire, the bar along the east
-## wall with its kegs and shelves, three trestle tables with benches, lanterns from the joists, and a stair along the
+## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire and its kettle, the bar along the east
+## wall with its kegs, shelves and mead cask, three trestle tables with benches, a settle, the guest book on its chest, lanterns from the joists, and a stair along the
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
 func _tavern_hall(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 208, 192, 176, sd)
@@ -2991,12 +3000,12 @@ func _tavern_hall(sd: int) -> Dictionary:
 	p.slab(&"ashlar", -10, 104, -72, 9, 180, -63, 4)
 	p.slab(&"stone", -6, 181, -70, 5, 182, -64, 1)
 	# ---- the bar along the east side, open at its back end; kegs on two racks against the east wall
-	p.slab(&"plank", 50, 1, -30, 56, 16, 34, 3)
-	p.slab(&"oak", 48, 17, -32, 57, 18, 36, 1)
+	p.slab(&"plank", 50, 1, -18, 56, 16, 34, 3)
+	p.slab(&"oak", 48, 17, -20, 57, 18, 36, 1)
 	p.slab(&"plank", 57, 1, 30, 91, 16, 34, 3)
 	p.slab(&"oak", 57, 17, 29, 91, 18, 36, 1)
-	for k2 in 4:
-		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, -22 + k2 * 14, 51, 22, -20 + k2 * 14)
+	for k2 in 3:
+		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, 0 + k2 * 12, 51, 22, 2 + k2 * 12)
 	p.slab(&"plank", 76, 1, -62, 91, 2, 26, 1)
 	p.slab(&"plank", 76, 20, -62, 91, 21, 26, 1)
 	for kz in range(-56, 26, 12):
@@ -3011,36 +3020,61 @@ func _tavern_hall(sd: int) -> Dictionary:
 			p.fill(p.one(&"glass", 0), 88, 42, kz2, 88, 47, kz2)
 		else:
 			p.fill(p.one(&"plank", kz2), 87, 42, kz2, 89, 44, kz2 + 2)
-	_crate(p, 60, 0, 18, 10, sd)
-	_sack(p, 66, 8, 0)
+	# The mead cask lies on the bar's end by the fire, its tap over the edge to the room.
+	for cz2: int in [-17, -10]:
+		p.box(&"oak", 49, 19, cz2, 56, 20, cz2 + 1)
+	for cz3 in range(-19, -6):
+		var ring := cz3 == -17 or cz3 == -9
+		for cx in range(48, 58):
+			for cy in range(20, 30):
+				var out_r := Vector2(float(cx) - 52.5, float(cy) - 24.5).length()
+				if out_r <= (4.9 if ring else 4.5):
+					p.set_v(&"iron" if ring and out_r > 3.9 else &"plank", cx, cy, cz3)
+	p.fill(p.one(&"iron", 1), 46, 21, -13, 48, 22, -12)
 	p.light(p.cx + 70, 40 + p.gy, p.cz + 0, Color(1.0, 0.7, 0.4), 1.2, 6.0)
 	_tavern_lantern(p, 70, 0)
 	# ---- three trestle tables with a bench each side
 	for t in TAVERN_TABLES.size():
-		var tc := TAVERN_TABLES[t] * 16.0
-		var tx := int(tc.x)
-		var tz := int(tc.y)
-		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
-		for lx: int in [tx - 16, tx + 14]:
-			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
-		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
-		for bz: int in [tz - 13, tz + 13]:
-			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
-			for blx: int in [tx - 18, tx + 16]:
-				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
+		var tc := TAVERN_TABLES[t]
+		var tx := roundi(tc.x * 16.0)
+		var tz := roundi(tc.y * 16.0)
+		var turned := tc.z > 0.5
+		# One table's own frame: u along it, v across. `at` lays a box of that frame into the room.
+		var at := func(lay: Callable, group: StringName, u0: int, y0: int, v0: int, u1: int, y1: int, v1: int) -> void:
+			if turned:
+				lay.call(group, tx + v0, y0, tz + u0, tx + v1, y1, tz + u1)
+			else:
+				lay.call(group, tx + u0, y0, tz + v0, tx + u1, y1, tz + v1)
+		var board := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.slab(g, x0, y0, z0, x1, y1, z1, 1)
+		var post := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.box(g, x0, y0, z0, x1, y1, z1)
+		at.call(board, &"plank", -20, 12, -6, 19, 13, 6)
+		for lx: int in [-16, 14]:
+			at.call(post, &"oak", lx, 0, -4, lx + 2, 11, 4)
+		at.call(post, &"oak", -15, 4, -1, 15, 5, 1)
+		for bz: int in [-13, 13]:
+			at.call(board, &"plank", -20, 7, bz - 2, 19, 8, bz + 2)
+			for blx: int in [-18, 16]:
+				at.call(post, &"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
 		# The boards are bare: what stands on them comes with who sits there (TableSets).
 		_tavern_lantern(p, tx, tz)
 		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
-		for sx: int in [-10, 10]:
-			p.hook("sit", tx + sx, tz - 13)
-			p.hook("sit", tx + sx, tz + 13)
-	# A settle and two stools by the fire.
-	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
-	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
-	for sl: int in [-50, -36]:
-		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
-	for st2: Array in [[30, -48], [38, -40]]:
-		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
+		for su: int in [-10, 10]:
+			for sv: int in [-13, 13]:
+				p.hook("sit", tx + (sv if turned else su), tz + (su if turned else sv))
+	# A settle on the east side of the fire, turned to it, its back to the bar's end. Its arms are of the seat's height.
+	p.slab(&"plank", 45, 7, -56, 49, 8, -37, 1)
+	p.slab(&"plank", 50, 0, -56, 50, 24, -37, 3)
+	for sl: int in [-56, -38]:
+		p.box(&"oak", 45, 0, sl, 49, 6, sl + 1)
+	for sz: int in [-51, -42]:
+		p.hook("sit", 47, sz)
+	# The guest book on its chest, under the window east of the door.
+	p.slab(&"plank", 20, 0, 60, 35, 9, 67, 3)
+	p.box(&"oak", 20, 10, 60, 35, 11, 67)
+	for ix: int in [23, 32]:
+		p.fill(p.one(&"iron", 0), ix, 0, 60, ix, 11, 60)
+	p.fill(p.one(&"canvas", 0), 24, 12, 61, 31, 12, 66)
+	p.fill(p.one(&"dark", 0), 27, 12, 61, 28, 12, 66)
 	# ---- the stair along the west wall: 15 steps of 4 up and 6 along, solid underneath, a rail on its open side
 	for k3 in 15:
 		var z0 := 44 - k3 * 6
