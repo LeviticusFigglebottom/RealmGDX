@@ -189,7 +189,7 @@ func _dead_stay_dead() -> void:
 	var before: Array = JourneyPurse.capture(s, 0).get("town_gone", [])
 	u.check(names.all(func(n: String) -> bool: return n in before), "PR6 their seats are empty when he comes in again", before)
 	var kept := ValleyPeopleSave.capture_people(s.deeds)
-	var err := ValleyPeopleSave.restore_people(s.deeds, JSON.parse_string(JSON.stringify(kept)))
+	var err := ValleyPeopleSave.restore_people(s.deeds, RealmRng.parse_json_safe(ValleyPeopleSave.canonical(kept)).get("value", {}))
 	var after: Array = JourneyPurse.capture(s, 0).get("town_gone", [])
 	u.check(err == "" and not kept.is_empty() and names.all(func(n: String) -> bool: return n in after), "PR6 and after a save and a load", [err, after])
 
@@ -200,8 +200,8 @@ func _way_back() -> void:
 		u.check(false, "PR8 the valley session boots")
 		return
 	var law := ValleyLaw.of(s)
-	var st: Object = s.deeds.store
 	var me: int = s.deeds.join_slot(0)
+	var st: Object = s.deeds.ensure()
 	var marked := func() -> bool: return (int(st.persons[me].flags) & E.P_OUTLAW) != 0
 	var watch := _guards(st).slice(0, 2)
 	var evs: Array = []
