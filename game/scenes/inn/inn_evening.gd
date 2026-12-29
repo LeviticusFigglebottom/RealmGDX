@@ -2734,6 +2734,8 @@ func _is_world_hud_modal_open() -> bool:
 	)
 
 
+var _had_modal := false
+
 ## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
 func sync_modal_input_state() -> void:
 	if pc == null:
@@ -2750,10 +2752,11 @@ func sync_modal_input_state() -> void:
 	MouseCaptureOwner.hold(self, &"station", activity_open)
 	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
 	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
-	if not any_modal and is_inside_tree():
+	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
 		if vp != null and vp.gui_get_focus_owner() != null:
 			vp.gui_release_focus()
+	_had_modal = any_modal
 
 
 ## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
