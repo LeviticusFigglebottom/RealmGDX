@@ -1,7 +1,5 @@
-# Result 1229_173713_worldgen_gt8 (6 answered, 1 to come, 29 December 18:05 UTC, by GT8)
+# Result 1229_173713_worldgen_gt8 (final, 29 December 18:08 UTC, by GT8)
 - branch: claude/prod-worldgen-r29@f0a1d85b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: BASE86AE_test_settlement_planner. Waiting: nothing.
 
 Taken by GT8, 17:38 UTC: test_every_script_loads test_quarters test_parish test_settlement_doors test_settlement_planner. Free for others until a line here says otherwise: test_quarter_things test_hamlets_whole test_place_works test_region_plan.
 
@@ -23,6 +21,7 @@ FAIL seed 2: the player's body walks in through 30 of 39 doorways and stands on 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | AGAIN_test_settlement_planner | PASS | 0 | 339 | 0 | 0 |
+| BASE86AE_test_settlement_planner | PASS | 0 | 178 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 122 | 0 | 0 |
 | test_parish | PASS | 0 | 182 | 0 | 0 |
 | test_quarters | PASS | 0 | 206 | 0 | 0 |
@@ -32,6 +31,11 @@ FAIL seed 2: the player's body walks in through 30 of 39 doorways and stands on 
 **AGAIN_test_settlement_planner** (rc=0, 339 s)
 ```
 SUMMARY 23/23
+```
+
+**BASE86AE_test_settlement_planner** (rc=0, 178 s)
+```
+SUMMARY 22/22
 ```
 
 **test_every_script_loads** (rc=0, 122 s)
