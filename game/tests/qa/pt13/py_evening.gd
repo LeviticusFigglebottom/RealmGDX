@@ -51,6 +51,16 @@ func btn(i: int, on: bool) -> void:
 	await process_frame
 
 
+func joy(bi: int) -> void:
+	for on: bool in [true, false]:
+		var je := InputEventJoypadButton.new()
+		je.button_index = bi as JoyButton
+		je.pressed = on
+		je.pressure = 1.0 if on else 0.0
+		Input.parse_input_event(je)
+		await ph(4)
+
+
 func up() -> InputEventMouseButton:
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
@@ -203,6 +213,34 @@ func _run() -> void:
 					Input.parse_input_event(up())
 			ev("click %d: act pressed %s, enabled %s, swallow %s, stance_switch %s, winded %s, yielded %s sitting '%s' climbing %s, stamina %.0f, hp %.0f, swing %d, states %s, %s hp %.0f" % [k, Input.is_action_pressed(&"attack"), pc.input_enabled, pc.mouse_owner.swallowing_buttons() if pc.mouse_owner != null else "-", a._stance_switch, a.vitals.is_winded(), a.yielded, a.sitting, a.climbing(), a.vitals.stamina, a.hp, a.fsm.swing_id, str(st), nm(v0), v0.hp])
 			await ph(20)
+	elif mode == "small":
+		for k: String in ["5", "6", "7", "TAB", "TAB", "4", "3"]:
+			await tap(k)
+			await fr(20)
+			ev("key %s: the readied spell is %s; screen: %s" % [k, sc.SPELLS[sc.spell].name, " | ".join(on_screen()).left(220)])
+		await tap("SPACE")
+		await fr(40)
+		for pb: Array in [["START", JOY_BUTTON_START], ["DOWN", JOY_BUTTON_DPAD_DOWN], ["DOWN", JOY_BUTTON_DPAD_DOWN], ["B", JOY_BUTTON_B], ["BACK", JOY_BUTTON_BACK], ["DOWN", JOY_BUTTON_DPAD_DOWN], ["RB", JOY_BUTTON_RIGHT_SHOULDER], ["B", JOY_BUTTON_B]]:
+			await joy(pb[1])
+			await fr(40)
+			var fo := root.gui_get_focus_owner()
+			ev("pad %s: focus %s, input %s, menu %s, screens %s" % [pb[0], str(fo.name) if fo != null else "none", pc.input_enabled, sc.menu.visible, sc.world_hud.is_screens_open()])
+		await walk_up(people()[0], 1.4)
+		await joy(JOY_BUTTON_X)
+		await fr(60)
+		for _k in 3:
+			var f2 := root.gui_get_focus_owner()
+			ev("pad in a talk: panel %s, focus %s" % [sc.panel.visible, (f2 as Button).text if f2 is Button else str(f2)])
+			await joy(JOY_BUTTON_DPAD_DOWN)
+			await fr(20)
+		await joy(JOY_BUTTON_A)
+		await fr(60)
+		ev("pad A: %s" % texts(sc.panel).left(300))
+		await joy(JOY_BUTTON_B)
+		await fr(60)
+		await joy(JOY_BUTTON_B)
+		await fr(60)
+		ev("pad B twice: panel %s, input %s, W moves %.2f" % [sc.panel.visible, pc.input_enabled, await moves()])
 	elif mode == "peace":
 		await peace()
 	else:
@@ -253,7 +291,8 @@ func lock_try(where: String) -> void:
 
 
 func peace() -> void:
-	await pages()
+	if not OS.get_cmdline_user_args().has("pages=0"):
+		await pages()
 	var near := people()
 	if not near.is_empty():
 		await walk_up(near[0], 2.4)
@@ -302,6 +341,7 @@ func peace() -> void:
 		if sc.menu != null and sc.menu.visible:
 			await tap("ESC")
 		ev("   after the talk W moves him %.2f m; pinned: %s" % [await moves(), pin()])
+	ev("everybody asked; what still stands on the screen: %s" % " | ".join(on_screen()).left(700))
 	ev("journal's quests in here: %s" % quests_in())
 	await leave()
 	await square(25.0)
