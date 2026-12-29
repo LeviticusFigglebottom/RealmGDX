@@ -1,10 +1,14 @@
-# Result 1229_225045_weapons-round2_gt10 (part, 5 to come, by GT10)
+# Result 1229_225045_weapons-round2_gt10 (part, 2 to come, by GT10)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 5 red, 5 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 1
+- **1 pass, 5 red, 2 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 1
 
 1 name(s) not on the branch, not run.
 
-**Taken by GT10, 23:39 UTC: all seven suites.** A red runs once more, then on 86ae59887d.
+**GT3 had the same list at the same time (`RES_1229_225045_weapons-round2_gt3.md`); this page confirms it. GT10 gives the repeats that had not begun to GT3's page.**
+
+- **test_every_script_loads, test_fix_defeat: NEW, one cause.** `game/tests/life/test_fix_defeat.gd` lines 359 and 364 (13c50cfae0) name `ScreenWords`, and no `class_name ScreenWords` is on this branch, on cloud-z-r29 or on the two ui branches. The test does not compile, and test_life_captive, test_life_dungeon_defeat and test_life_permadeath, which build on it, do not load either.
+- **test_wind_mercy_lock MD8, nine rows: NEW rows of 9237197bf0**, the same nine twice with the same figures: a table BETWEEN him and the one who lies stops the blade although the lock allows it. The suite is not on 86ae59887d.
+- **test_defeat_frame DF3:** 121 ms of CPU against 100, with other games beside it: a figure, no verdict.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
