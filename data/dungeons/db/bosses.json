@@ -3,8 +3,9 @@
  "schema_version": 1,
  "doc": "Cloud DB item 2 (docs/cloud/db/BOSSES.md): the boss layer of site dungeons. `rules` are the theme-neutral numbers every boss fight uses (tells, phases, room use, what a known weakness changes, the other ways out, the dragon's reach over a region). `bosses` binds a fight to the plan's boss pack by the plan's kind id, its faction and the pack's body (species id): a boss applies when the kind is listed and the body is one of `bodies`, or when `any_body` is set (its text then names the body the plan fielded); a boss with no kinds applies by faction. First match in this order wins: kind and body, faction and body, kind with any_body. `sim_archetype` (named and region bosses): the BossEncounterSim archetype a live kill is recorded under (game/monsters/bosses: its Chronicle deed, triumph notice and relic). Names, lines and cues are theme text (data/themes/<theme>/dungeons/boss_text.json, by boss id). Read by game/world/dungeons/db/db_boss_book.gd; checked by DbBossBook.lint (planted faults in game/world/dungeons/db/tests/test_db_bosses_unit.gd).",
  "rules": {
-  "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
-  "tell_s": [0.45, 2.6],
+  "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included); in the dark none is shown for less than `tell_dark_min_s`. `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
+  "tell_s": [0.51, 2.6],
+  "tell_dark_min_s": 0.55,
   "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands; reach_m and cone_deg (either may be left out) say how far from his middle and how wide before him the false one lands when he wears his own body, where that is less than the true one (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
@@ -219,7 +220,7 @@
    ]
   },
   {
-   "id": "smuggler_queen", "body": "boss_smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
+   "id": "smuggler_queen", "body": "boss_smuggler_queen", "look_as": {"smugglers": "queen"}, "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
@@ -239,20 +240,23 @@
      "hook": {"read": "dodge", "guard_break": true, "windup_k": 1.8, "damage_k": 0.8, "cone_deg": 20.0, "commit_s": 0.4, "reach_add_m": 1.0, "big": true}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.9, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
-     {"at": 0.65, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
-     {"at": 0.35, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 1.0, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
+     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
+     {"at": 0.65, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
+     {"at": 0.35, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
     ],
     "endings": [
      {"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"},
      {"id": "take_her_hand", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": true, "result": "gone"}
     ],
-    "glass_s": 40.0,
+    "glass_s": 20.0,
     "rise_mps": 0.14,
     "falls_mps": 0.5,
     "wade_k": 0.7,
     "hook": {"from_m": 3.0, "to_m": 8.0, "every_s": 7.0, "stuck_s": 2.4, "moved_m": 1.0},
-    "quay": {"stays_s": 9.0, "swings_s": 1.1, "every_s": 2.0}
+    "quay": {"stays_s": 9.0, "swings_s": 1.1, "every_s": 1.4, "blows": 1},
+    "care": {"blows": [2, 2, 2], "back_m": 6.0, "mps": 6.0, "for_s": 1.8, "looks_s": 1.6, "guard_k": 0.4, "meets_m": 2.8},
+    "fence_k": 0.3, "open_s": 1.1,
+    "hangs": {"at": 0.15, "for_s": 9.0}
    }
   },
   {
@@ -297,10 +301,11 @@
     "endings": [
      {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
     ],
-    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "miss_s": 1.0},
+    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "wall_s": 1.0, "miss_s": 1.0},
     "stuck_s": 2.2,
     "patience_s": 1.2,
-    "roof": {"warn_s": 1.2, "tear_s": 6.0, "lord": 0.3, "others": 0.8, "hero": 25.0},
+    "care": {"blows": [4, 2, 2], "back_m": 9.5, "mps": 6.5, "for_s": 2.2, "looks_s": 1.2, "guard_k": 0.4, "from_m": 2.5},
+    "roof": {"warn_s": 1.2, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
     "most_down": 3,
     "end": "stone",
     "stone_s": 3.0
@@ -419,17 +424,17 @@
     "arrival": {"near": 5.0, "shadow_s": 1.8, "again_s": 0.8, "lands_s": 1.4},
     "offer_s": 9.0,
     "strokes": {
-     "bite": {"read": "parry", "parry_reel_k": 1.6, "windup_k": 0.8, "damage_k": 1.0, "cone_deg": 34.0, "commit_s": 0.4, "reach_add_m": 0.6},
+     "bite": {"read": "parry", "parry_reel_k": 1.6, "windup_k": 1.0, "damage_k": 1.0, "cone_deg": 34.0, "commit_s": 0.4, "reach_add_m": 0.6},
      "tail": {"read": "dodge", "guard_break": true, "windup_k": 1.05, "damage_k": 1.2, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
      "breath": {"read": "hide", "guard_break": true, "windup_k": 1.9, "damage_k": 0.0, "cone_deg": 60.0, "commit_s": 0.5, "reach_add_m": 1.0, "big": true}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["bite", "tail", "bite"], "room": []},
-     {"at": 0.66, "windup_k": 0.95, "damage_k": 0.95, "strokes": ["bite", "bite", "tail"], "flies": true, "room": []},
-     {"at": 0.33, "windup_k": 0.95, "damage_k": 1.0, "strokes": ["tail", "bite"], "keeps": true, "room": []}
+     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.5, "strokes": ["bite", "tail", "bite"], "room": []},
+     {"at": 0.66, "windup_k": 0.95, "damage_k": 0.55, "strokes": ["bite", "bite", "tail"], "flies": true, "room": []},
+     {"at": 0.33, "windup_k": 0.95, "damage_k": 0.6, "strokes": ["tail", "bite"], "keeps": true, "room": []}
     ],
     "breath": {"warn_s": 1.8, "for_s": 2.5, "tick_s": 0.25, "hurt": 7.0, "cone_deg": 60.0, "far_m": 14.0, "near_m": 0.6, "open_s": 2.0, "every_s": 8.0},
-    "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "wide_m": 1.9, "burns_s": 600.0, "hits": 3, "fall_s": 3.0},
+    "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "wide_m": 1.9, "burns_s": 60.0, "hits": 3, "fall_s": 3.0},
     "guard": {"keep_m": 6.0, "every_s": 4.5}
    }
   },

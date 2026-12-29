@@ -230,6 +230,9 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
+	var look := String((def.get("look_as", {}) as Dictionary).get(String(rec.species), ""))
+	if look != "":
+		rec["look_as"] = look                  # (the people's painter: a figure of his own among his kind)
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
@@ -408,7 +411,7 @@ func _intro() -> String:
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
-	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker))
+	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker)) * (event.guard_k() if event != null else 1.0)
 
 
 
@@ -1153,7 +1156,7 @@ func use_points() -> Dictionary:
 		if String(p.kind) == "trophy" and not SiteTrophy.is_open(_session(), site_id):
 			continue
 		if String(p.kind) == "end":
-			if finished or (fight == null and not p.has("cell")):
+			if finished or (fight == null and not p.has("cell")) or (event != null and not event.end_open(String(p.get("ending", "")))):
 				continue
 		if bool(p.get("follow", false)):
 			if rec.is_empty() or not bool(rec.alive):
@@ -1253,6 +1256,8 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			var why := "" if not e.is_empty() else "no_such_ending"
 			if why == "":
 				why = f.ending_why(e, known(player_slot), maxi(0, DbBossEnd.purse(session, player_slot)) if session != null else 0)
+			if why == "" and event != null and not event.end_open(eid):
+				why = "needs_phase"
 			if why != "":
 				out.why = why
 				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "needs_phase": "end_needs_phase", "short_funds": "end_short_funds"}.get(why, "end_needs_phase"),
@@ -1283,6 +1288,8 @@ func _ended(result: String, forfeit := false) -> void:
 	if result == "sealed":
 		return
 	finished = true
+	if event != null:
+		event.let_go(result)
 	_lights_back()
 	hazards.clear()
 	_room.clear()

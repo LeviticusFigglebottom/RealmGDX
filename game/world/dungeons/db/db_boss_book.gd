@@ -187,7 +187,7 @@ static func words_in_hall(tx: Dictionary) -> Dictionary:
 		if h.has(k):
 			out[k] = h[k]
 	out["hall"] = h
-	for k: String in ["tells", "answer"]:
+	for k: String in ["tells", "answer", "weakness"]:
 		out[k] = (tx.get(k, {}) as Dictionary).merged(h.get(k, {}), true)
 	return out
 

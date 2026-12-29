@@ -12,7 +12,8 @@ extends LordEvent
 
 const UP := 260.0                          # cells: out of everybody's sight
 
-var mode := "away"                       # away | shadow | lands | offer | ground | breath_in | breath_out | hover | shade | pass | gone
+const LEAVES_S := 1.6                    # so long it is seen going up through the roof
+var mode := "away"                       # away | shadow | lands | offer | leaves | ground | breath_in | breath_out | hover | shade | pass | gone
 var _t := 0.0                            # when this mode ends
 var _mid := Vector3.ZERO
 var _next_breath := 0.0
@@ -46,6 +47,7 @@ func _goes_on(saved: Dictionary) -> void:
 
 func _away(rec: Dictionary) -> void:
 	mode = "away" if mode != "gone" else "gone"
+	_show(rec, "glide")
 	rec["db_seated"] = true
 	rec.cell = _mid + Vector3(0.0, UP, 0.0)
 	rec["aloft"] = true
@@ -63,7 +65,7 @@ func _offered_elsewhere() -> bool:
 
 
 func _own_tags() -> Array:
-	return ["offered=1"] if _offered and LordEvent.read(live._save(), live.site_id).has("offered") or mode in ["offer", "gone"] else []
+	return ["offered=1"] if _offered and LordEvent.read(live._save(), live.site_id).has("offered") or mode in ["offer", "leaves", "gone"] else []
 
 
 # ------------------------------------------------------------------ it comes
@@ -86,6 +88,7 @@ func begin(_who: Dictionary) -> void:
 	_t = live.best.sim_time + float(A.get("again_s" if seen_before else "shadow_s", 1.6))
 	live.boss_rec()["db_seated"] = true
 	live.boss_rec().rise_anim_t = -1.0
+	_show(live.boss_rec(), "glide")
 	live._cue(0, "shadow_over")
 	write()
 
@@ -117,6 +120,7 @@ func _fights(rec: Dictionary) -> void:
 	live.points.erase("offer")
 	arriving = ""
 	mode = "ground"
+	_show(rec, "")
 	rec["db_seated"] = false
 	rec.erase("aloft")
 	_next_breath = live.best.sim_time + 2.0
@@ -125,13 +129,14 @@ func _fights(rec: Dictionary) -> void:
 
 func used(_pid: String) -> String:
 	var rec := live.boss_rec()
-	mode = "gone"
-	arriving = "still"
-	live.engaged = false
+	mode = "leaves"
 	_offered = true
-	_away(rec)
-	rec.hurt_by_slot = -1
-	rec.awake = false
+	live.points.erase("offer")
+	_t = live.best.sim_time + float((H.get("flight", {}) as Dictionary).get("up_s", 1.2)) + LEAVES_S
+	_line = [rec.cell, rec.cell]
+	rec["aloft"] = true
+	rec["db_seated"] = true
+	_show(rec, "up", float((H.get("flight", {}) as Dictionary).get("up_s", 1.2)))
 	live._cue(0, "goes_up")
 	write()
 	return DbBossBook.line(live.card, "hall/offer_done")
@@ -143,6 +148,8 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	var dt := clampf(now - _was, 0.0, 0.2) if _was > 0.0 else 0.0
 	_was = now
 	pieces.tick(now, func(_id: String, _r: Array) -> Array: return [])
+	if _show_till > 0.0 and now >= _show_till:
+		_show(rec, "")
 	if live.finished or rec.is_empty() or mode in ["away", "gone"]:
 		return
 	_foes_in_fire(now)
@@ -152,9 +159,12 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 				mode = "lands"
 				_t = now + float((H.get("arrival", {}) as Dictionary).get("lands_s", 1.4))
 				_line = [Vector3.ZERO, _landing_place(who, rec)]
+				_show(rec, "land", _t - now)
 				live._cue(0, "wings")
 		"lands":
-			var k := clampf(1.0 - (_t - now) / maxf(float((H.get("arrival", {}) as Dictionary).get("lands_s", 1.4)), 0.1), 0.0, 1.0)
+			var A: Dictionary = H.get("arrival", {})
+			var whole := maxf(float(A.get("lands_s", 1.4)), 0.1)
+			var k := clampf((now - (_t - whole)) / minf(float(A.get("touches_s", 0.8)), whole), 0.0, 1.0)      # its hind feet are down before the clip is over
 			rec.cell = (_line[1] as Vector3) + Vector3(0.0, UP * (1.0 - k) * (1.0 - k), 0.0)
 			_face_him(rec, who)
 			if now >= _t:
@@ -164,16 +174,28 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 					_fights(rec)
 				else:
 					mode = "offer"
+					_show(rec, "offer")
 					_t = now + float(H.get("offer_s", 9.0))
 					live.points["offer"] = {kind = "offer", follow = true}
 					_say_hall("offer")
 					write()
+		"leaves":
+			rec.cell = (_line[0] as Vector3) + Vector3(0.0, UP * pow(clampf(1.0 - (_t - now) / LEAVES_S, 0.0, 1.0), 2.0), 0.0)
+			if now >= _t - LEAVES_S and clip_of(rec) == "up":
+				_show(rec, "glide")
+			if now >= _t:
+				mode = "gone"
+				arriving = "still"
+				live.engaged = false
+				_away(rec)
+				rec.hurt_by_slot = -1
+				rec.awake = false
 		"offer":
 			_face_him(rec, who)
 			if now >= _t:
 				_fights(rec)
 		"ground":
-			_ground(rec, who, now)
+			_ground(rec, who, now, dt)
 		"breath_in":
 			if now < _t - 0.5:
 				_face_him(rec, who)                     # after him, until it lets go
@@ -182,6 +204,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 				_t = now + float(_B().get("for_s", 2.5))
 				_tick_at = now
 				rec["breathes"] = {from = now, s = _t - now}
+				_show(rec, "breath_out", _t - now)
 				live._cue(live.fight.phase, "breath")
 		"breath_out":
 			while _tick_at <= now and _tick_at < _t:
@@ -203,7 +226,9 @@ func _face_him(rec: Dictionary, who: Dictionary) -> void:
 		rec["blow_yaw"] = float(rec.yaw)
 
 
-func _ground(rec: Dictionary, who: Dictionary, now: float) -> void:
+func _ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
+	if _holds_his_hall(rec, who, now, dt):
+		return
 	var G: Dictionary = H.get("guard", {})
 	var keeps := bool(live.fight.phase_row().get("keeps", false))
 	var free := float(rec.hold_t) <= 0.0 and float(rec.reel_t) <= 0.0 and (rec.ai as MonsterAI).state != &"telegraph"
@@ -215,7 +240,7 @@ func _ground(rec: Dictionary, who: Dictionary, now: float) -> void:
 			if sits:
 				var home := live.best.paths.roomy(_mid, live.best._wide(rec))
 				if home.is_finite() and home.distance_to(rec.cell as Vector3) > 6.0:
-					rec.cell = (rec.cell as Vector3).move_toward(home, 3.0)
+					rec.cell = (rec.cell as Vector3).move_toward(home, dt * 2.4 / S)
 				_face_him(rec, who)
 	if free and now >= _next_breath and who.get("actor") is Node3D:
 		rec["db_seated"] = true
@@ -224,6 +249,7 @@ func _ground(rec: Dictionary, who: Dictionary, now: float) -> void:
 		rec.hold_t = float(_B().get("warn_s", 1.8)) + (float((live.fight.R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0)) if live.known(int(who.get("slot", 0))) else 0.0)
 		rec.windup_s = rec.hold_t
 		_t = now + float(rec.hold_t)
+		_show(rec, "breath_in", float(rec.hold_t))
 
 
 ## Is `c` in the fan of the breath now on its way or coming (cells)?
@@ -259,6 +285,7 @@ func _breath_over(rec: Dictionary, now: float) -> void:
 	rec["db_seated"] = false
 	rec.hold_t = 0.0
 	rec.reel_t = float(_B().get("open_s", 2.0))
+	_show(rec, "open", 0.0, float(rec.reel_t))
 	rec.reel_kind = "recover"
 	_next_breath = now + float((H.get("guard", {}) as Dictionary).get("every_s", 4.5) if bool(live.fight.phase_row().get("keeps", false)) else _B().get("every_s", 8.0))
 	write()
@@ -270,6 +297,7 @@ func phase_began(rec: Dictionary) -> void:
 		mode = "ground"
 		rec["db_seated"] = false
 		rec.erase("breathes")
+		_show(rec, "")
 	if bool(live.fight.phase_row().get("flies", false)):
 		var F: Dictionary = H.get("flight", {})
 		_passes = int(F.get("passes", 2))
@@ -280,6 +308,7 @@ func phase_began(rec: Dictionary) -> void:
 		rec.hold_t = 0.0
 		mode = "hover"
 		_t = live.best.sim_time + float(F.get("hover_s", 2.2))
+		_show(rec, "up", float(F.get("up_s", 1.2)))
 		live._cue(live.fight.phase, "goes_up")
 	elif mode in ["hover", "shade", "pass"]:
 		_comes_down(rec, {}, true)
@@ -293,6 +322,8 @@ func _flies(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 		"hover":
 			rec.cell = (rec.cell as Vector3).move_toward(_mid + Vector3(0.0, high, 0.0), dt * 8.0 / S)
 			_face_him(rec, who)
+			if clip_of(rec) == "up" and now >= float(rec.show.from) + float(rec.show.s):
+				_show(rec, "glide")
 			if now < _t:
 				return
 			if _passes <= 0 or not who.get("actor") is Node3D:
@@ -337,6 +368,7 @@ func _flies(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 
 func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 	_drop_shade()
+	_show(rec, "")
 	rec.erase("aloft")
 	rec.erase("flies")
 	mode = "ground"
@@ -397,6 +429,7 @@ func ended(rec: Dictionary) -> void:
 	_drop_shade()
 	rec.erase("aloft")
 	rec.erase("breathes")
+	_show(rec, "lie_down", float(H.get("lies_down_s", 8.0)), -1.0, true)
 	rec["db_seated"] = false
 	if (rec.cell as Vector3).y > _mid.y + 20.0:               # shot out of the air: it lies on the floor
 		rec.cell = Vector3((rec.cell as Vector3).x, _mid.y, (rec.cell as Vector3).z)
@@ -407,12 +440,12 @@ func ended(rec: Dictionary) -> void:
 
 # ------------------------------------------------------------------ where to stand
 
-func cover(me: Vector3) -> Vector3:
+func cover(me: Vector3, by_pieces := true) -> Vector3:
 	var rec := live.boss_rec()
 	var by := me
 	if mode in ["breath_in", "breath_out"] and in_fan(rec, me, 8.0) and not live.best.wall_between(rec.cell as Vector3, me):
 		by = Vector3.INF
-		for id: String in pieces.standing():
+		for id: String in pieces.standing() if by_pieces else []:
 			var m := _middle(id)
 			var c := m + ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized() * 22.0
 			if live.best.paths.room_at(Vector3(c.x, _mid.y, c.z)) and (not by.is_finite() or c.distance_to(me) < by.distance_to(me)):

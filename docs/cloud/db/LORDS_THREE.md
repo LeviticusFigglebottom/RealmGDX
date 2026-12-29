@@ -121,22 +121,36 @@ the arrival, each change and the end.
 ## As built (29 December)
 `game/world/dungeons/db/`: `lord_pieces.gd` (pieces with a state; `square` and `bow` lay them out, `violations` names a bad one), `lord_event.gd` (the troll, and what all have in common), `lord_roost.gd` (the
 dragon), `lord_sluice.gd` and `lord_tide.gd` (the queen and her water). Data: a `hall` in the lord's row of `bosses.json`, words under `hall` in `boss_text.json`. They hold only where the plan's `mission.boss.lord.pieces` has the kind the hall `needs`; everywhere else the lord fights as he did.
-Tests: `test_db_lord_event` 20 rows, `test_db_lord_roost` 11, `test_db_lord_sluice` 9, `test_db_lord_tide` 5.
+Tests: `test_db_lord_event` 30 rows, `test_db_lord_roost` 14, `test_db_lord_sluice` 12, `test_db_lord_tide` 5.
 
-**Fought by bots** (`run_db_lords.gd --hall=1 --only=pillar_troll,roost_dragon --styles=hall_reader,plain_reader,stranger`). The reader has never heard of him, reads four signs of five; the hall reader knows besides what the pieces are for; the stranger only swings.
-| | tier | hall reader | plain reader | stranger |
-|---|---|---|---|---|
-| troll | 2 | 3 of 3, 30 to 36 s, 36 to 63 % health left, 21 blows | 3 of 3, 29 to 35 s, 49 to 75 % left, 21 to 30 blows | falls after 14 s, the troll at 43 % |
-| troll | 3 | 2 of 2, 28 to 30 s | 2 of 2, 26 to 29 s | falls after 13 s, the troll at 51 % |
-| dragon | 3 | 2 of 3, 67 to 173 s, once with 1 % left and seven draughts | not fought | falls after 25 s, the dragon at 65 % |
+**Fought by bots, second measure (29 December, evening).** Three halls each, by `run_db_lords.gd --hall=1`; "left" is the hero's health. `steps_out` is the lead's measure (bots.json): he swings, steps out of half the signs, never uses the room, has ordinary dress and two draughts.
 
-**What this says.** The dragon is a fight. **The troll is too short**: half a minute without his arrival, and the pillars save blows (a third) but no time, so my own measure (two thirds of the time) is **not met**. Bots strike without a pause where a person
-takes breath; before I change a number I would like one person to play him. **Whoever only swings does not win at his own tier**; that he can when he is better dressed has not been tried.
-Tier 1 has not been fought (no hall that wide falls at tier 1).
+| | tier | hall reader | plain reader | steps out of half the signs | only swings |
+|---|---|---|---|---|---|
+| troll | 2 | 3 of 3, 42 to 55 s, 31 to 72 % left, 0 to 2 draughts | 3 of 3, 44 to 62 s, 48 to 74 % left, 0 to 1 draughts | 3 of 3, 26 to 42 s, 13 to 47 % left, 0 to 2 draughts | 1 of 3, 25 s, 27 % left, 1 draught; falls after 14, 20 s, the lord at 53, 51 % |
+| troll | 3 | 3 of 3, 43 to 61 s, 43 to 72 % left, 1 to 3 draughts | 3 of 3, 48 to 65 s, 48 to 68 % left, 2 draughts | 3 of 3, 29 to 52 s, 19 to 59 % left, 2 draughts | 0 of 3; falls after 26, 13, 15 s, the lord at 42, 55, 55 % |
+| dragon | 3 | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 74 to 101 s, 1 to 29 % left, 2 draughts | 2 of 3, 47 to 76 s, 1 to 26 % left, 2 to 7 draughts; falls after 25 s, the lord at 65 % |
+| queen | 2 | - | 3 of 3, 35 to 40 s, 59 to 82 % left, no draught | 2 of 3, 59 to 66 s, 60 to 77 % left, 2 draughts; falls after 53 s, the lord at 15 % | 1 of 3, 57 s, 16 % left, 5 draughts; falls after 46, 49 s, the lord at 39, 29 % |
+| queen | 3 | - | 3 of 3, 21 to 26 s, 72 to 97 % left, no draught | 3 of 3, 28 to 47 s, 44 to 59 % left, 1 to 2 draughts | 3 of 3, 36 to 52 s, 23 to 60 % left, 2 to 3 draughts |
+
+
+**What the first measure had wrong.** (1) The bots struck without a pause. The readers now take 0.25 to 0.4 s to see a sign, a breath of 0.6 to 1.4 s after two to five blows, and strike nobody on their way round a pillar. (2) A hall was laid out once and fought in by one after the other, with
+the pillars the last one had broken. (3) **The troll followed the hero out of his hall:** half of those fights were fought in the next room, where no pillar stands.
+
+**What changed in the lords for it; nobody's health was raised.**
+- *A lord does not leave his hall* (`LordEvent._holds_his_hall`). Who stays outside for 1.5 s sees him go back to where nobody at the door can see him; he comes out when somebody comes in.
+- *He is careful* (`care`): after four blows with the roof whole, two once a piece of it is down or he is in a later phase, he goes back out of reach, his face to the hero and one arm up (a blow is worth 0.4 of itself on it), looks, and whoever ran after him runs into his next charge. What the room holds him with (hands in the stone, head against a pillar, the roof on him) stays open as long as it lasts.
+- *The roof:* the first piece takes 20 %, a later one 25 %, the one over the pillar he tore out 12 %.
+- *He tears a pillar out where it stands:* he goes to it, 1.6 s with his arms round it, then it is in his hand.
+- *The dragon* struck too hard for whoever does not use the stones: its strokes are worth 0.5, 0.55, 0.6 (were 0.85, 0.95, 1.0), its bite is shown a quarter longer, the burning lines go out after a minute (were ten). It is seen to rise when it has been given back what is its own.
+- *The queen fences:* her blade meets a blow (0.3 of it) but for 1.1 s after her own stroke, and while her hook is in the wood. A turn of the glass is 20 s (was 40: it never ran out). She goes between the quays on her rope, 1.1 s. At 15 % on the last water she misses a quay and hangs by its edge for 9 s: only then is there a hand to take.
+- *No blow of any lord is shown for less than 0.51 s, none in the dark for less than 0.55* (taken over from the weapons lane's old branch).
+
+**What their bodies are told** (`rec.show {clip, from, s, dead}`, agreed with the creatures' lane): troll `pillar rise scrape charge tear to_stone`; dragon `glide land offer breath_in breath_out open up lie_down`; queen `sits gets_up hook_stuck swings_over wades hangs taken_out sinks`. A body whose file names the clip among its `ends` stays as it lies; for any other the stand-in does as before.
 
 **Rising water, the trial:** no mesh is built again. `LordTide` stands before the level's own water field and answers the one question the game asks of water; a sheet goes up with it. 0.002 ms a step, 0.0004 ms a question; a hero is lifted off the floor, swims, and gets onto a quay of a metre by W and Space.
 
-**The queen has been fought by no bot:** they can neither climb a quay nor swim. Her rules are tested stroke by stroke (`test_db_lord_sluice`), how hard she is nobody knows.
+**The queen's last water, for the bot:** he goes straight over it at 0.55 of his pace and is up on a quay at once. A person has to climb, so she is harder for him than the table says.
 
 **Built otherwise than written:** the troll strikes at a pillar that is kept between them for 1.2 s (two who went round one went round it for ever). His wide swing can be parried. The dragon's bite can be parried, its tail goes all round. The dragon does not
 push him with its wings. The queen: quays of a metre instead of a ring and galleries (`LordPieces.quays`); no crew, no crates that float, no wake of the chain; her blind side changes nothing yet; the wheel turns at one press; the ledger on its shelf is what her trophy was before. The breath, the hot floor and the roof never take the last health, like every harm of a room. Not built: the stones that slow him in snow and rain, the smoke over the villages, the way out over the heap, the dust of his steps on the way there.

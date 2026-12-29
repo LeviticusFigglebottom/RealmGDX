@@ -5,7 +5,7 @@ extends RefCounted
 ## stands in was laid out with the pieces it `needs` (DbBossBook.card lays the hall's strokes and phases over his own); anywhere else he
 ## fights as he always did. DbBossLive owns it and asks: `holds` before the fight, `begin`, `tick` with the fight's clock, `ended`.
 ##   hall {needs, arrival {up_s, near, to_s, first, again_s}, strokes, phases, charge {from_m, to_m, mps, every_s, slam_s, miss_s},
-##         stuck_s, roof {warn_s, lord, others, hero, tear_s}, most_down, end}
+##         stuck_s, roof {warn_s, arms_s: how long he is at it when he tears one out, lord, lord_first: the first of them, lord_torn: over the pillar he tore out, others, hero, tear_s}, care {blows, back_m, mps, for_s}, most_down, end}
 ##   a phase: strokes [ids], breaks [ids of strokes and "charge" that work on pieces], charge (he may), deed {down: n}, tears (he takes a pillar in hand)
 
 const S := 0.0625
@@ -59,9 +59,55 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 	return n
 
 
+# ------------------------------------------------------------------ what his body is to show
+
+## rec.show {clip, from, s, dead} (agreed with the creatures' lane, 29 December): the clip `clip` once over `s` seconds of the fight's
+## time from `from` on, its last moment held until this is gone or another; a loop has s 0. It goes before every other pose. `dead`: it
+## is his death, and goes before the bestiary's own as well.
+## A body without that clip shows its common poses: the fight does not wait for one.
+static var has_clip := Callable()        # (species: String, clip: String) -> bool: a test's; unset: what the body's file says
+static var draw_still := Callable()      # (parent: Node3D, species: String, clip: String, at: Vector3, yaw: float) -> bool: the last moment of a clip, for good
+var _show_till := -1.0
+
+func _show(rec: Dictionary, clip: String, s := 0.0, for_s := -1.0, dead := false) -> void:
+	_show_till = live.best.sim_time + for_s if for_s > 0.0 else -1.0
+	if clip == "":
+		rec.erase("show")
+	else:
+		rec["show"] = {clip = clip, from = live.best.sim_time, s = s, dead = dead}
+
+
+static func clip_of(rec: Dictionary) -> String:
+	return String((rec.get("show", {}) as Dictionary).get("clip", ""))
+
+
+## Has his body that end of its own? Its file says so (data/creatures/<body>.json, `ends`: the clips a dead one shows).
+func _drawn_as(rec: Dictionary, clip: String) -> bool:
+	if has_clip.is_valid():
+		return bool(has_clip.call(String(rec.get("species", "")), clip))
+	var f := "creatures/%s.json" % String((live.card.def as Dictionary).get("body", ""))
+	if not _ends.has(f):
+		var v: Variant = DataRoot.load_json(f) if FileAccess.file_exists(DataRoot.dir().path_join(f)) else {}
+		_ends[f] = (v as Dictionary).get("ends", []) if v is Dictionary else []
+	return (_ends[f] as Array).has(clip)
+
+static var _ends := {}                   # body file -> its `ends`
+
+
+## May this ending be had now? (Beside what the fight's own rules say.)
+func end_open(_id: String) -> bool:
+	return true
+
+
+## He has gone by an ending, not by a blow.
+func let_go(_result: String) -> void:
+	pass
+
+
 ## Before anybody has come: how he is there, or is not.
 func _waits(_saved: Dictionary) -> void:
 	arriving = "still"
+	_show(live.boss_rec(), "pillar")
 	live.boss_rec()["db_seated"] = true
 
 
@@ -97,7 +143,8 @@ func write() -> void:
 
 ## A load in the middle of the fight.
 func _goes_on(_saved: Dictionary) -> void:
-	pass
+	if bool(live.fight.phase_row().get("tears", false)):
+		live.boss_rec()["in_hand"] = "pillar"
 
 
 ## What else of this lord the save keeps ("<word>=<value>").
@@ -106,7 +153,7 @@ func _own_tags() -> Array:
 
 
 ## Where a man who knows this lord would stand now, in cells; INF when any place is as good. (For the proof bots; a person sees it.)
-func cover(_me: Vector3) -> Vector3:
+func cover(_me: Vector3, _by_pieces := true) -> Vector3:
 	return Vector3.INF
 
 
@@ -137,7 +184,8 @@ func begin(who: Dictionary) -> void:
 	var A: Dictionary = H.get("arrival", {})
 	_until = live.best.sim_time + float(A.get("again_s" if seen_before else "up_s", 2.6))
 	rec["db_seated"] = true
-	rec["rises"] = {from = live.best.sim_time, s = _until - live.best.sim_time}      # (for the body that will show it)
+	rec["rises"] = {from = live.best.sim_time, s = _until - live.best.sim_time}
+	_show(rec, "rise", _until - live.best.sim_time, _until - live.best.sim_time)
 	if not who.is_empty():
 		live.best._face(rec, (who.actor as Node3D).global_position)
 	_say_hall("arrives")
@@ -161,10 +209,17 @@ func _free() -> void:
 	var rec := live.boss_rec()
 	rec["db_seated"] = false
 	rec.erase("rises")
+	_show(rec, "")
 	_next_charge = live.best.sim_time + 4.0
 
 
-func _arrive(rec: Dictionary, now: float) -> void:
+## He walks along `way` at `mps` for `dt` seconds. (The bestiary's own step is a tenth of a second long whoever asks for it, and this is asked every frame.)
+func _goes(rec: Dictionary, way: Dictionary, mps: float, dt: float) -> void:
+	if dt > 0.0:
+		live.best._along(rec, way, mps * dt * DungeonBestiary.AI_HZ)
+
+
+func _arrive(rec: Dictionary, now: float, dt: float) -> void:
 	var A: Dictionary = H.get("arrival", {})
 	match arriving:
 		"up":
@@ -188,7 +243,7 @@ func _arrive(rec: Dictionary, now: float) -> void:
 			else:
 				if _way.is_empty():
 					_way = {way = live.best.paths.way(rec.cell, at, live.best._wide(rec)), i = 0}
-				live.best._along(rec, _way, DungeonBestiary.AI_WALK_MPS * maxf(1.0, float(rec.pace)))
+				_goes(rec, _way, DungeonBestiary.AI_WALK_MPS * maxf(1.0, float(rec.pace)), dt)
 		"first":
 			if now >= _until:
 				_free()
@@ -222,13 +277,20 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	var dt := clampf(now - _was, 0.0, 0.2) if _was > 0.0 else 0.0
 	_was = now
 	pieces.tick(now, _roof_on)
+	if _show_till > 0.0 and now >= _show_till:
+		_show(rec, "")
 	if live.finished:
 		if _stone_at > 0.0 and now >= _stone_at:
 			_stone_at = -1.0
 			_turns_to_stone(rec)
+		if bool((rec.get("show", {}) as Dictionary).get("dead", false)) and _drawn_as(rec, clip_of(rec)):
+			rec.corpse_t = minf(float(rec.corpse_t), 0.5)         # (the floor does not take one who is stone)
 		return
 	if arriving != "":
-		_arrive(rec, now)
+		_arrive(rec, now, dt)
+		return
+	if not _tearing.is_empty():
+		_tears(rec, now, dt)
 		return
 	if charging != "":
 		_charge(rec, who, now, dt)
@@ -245,10 +307,165 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			rec["db_seated"] = false
 		if String(rec.reel_kind) != "staggered":
 			_lands(rec, st)
-	if _loses_patience(rec, who, now, dt):
+	if _holds_his_hall(rec, who, now, dt) or _gives_ground(rec, who, now, dt) or _loses_patience(rec, who, now, dt):
 		return
 	if bool(live.fight.phase_row().get("charge", false)) and now >= _next_charge and not who.is_empty() and _may_charge(rec, who):
 		_scrape(rec, who, now)
+
+
+## A lord does not leave the hall that was made for him, whoever draws him: he stops at its edge. Who stays outside for longer than a
+## moment is not waited for either: he goes back to where nobody at the door sees him, and stands there until somebody comes in.
+var _inside := Vector3.INF
+var _out_s := 0.0
+var _off_to: Dictionary = {}             # {to, way}
+static var planted_roams := false        # (test: he follows anybody anywhere)
+
+func in_hall(c: Vector3) -> bool:
+	var rm: Dictionary = (live.built.rooms as Dictionary)[String(live.card.room)]
+	var o: Vector3i = live.built.get("origin", Vector3i.ZERO)
+	return c.x >= rm.lo.x - o.x and c.x < rm.hi.x - o.x and c.z >= rm.lo.z - o.z and c.z < rm.hi.z - o.z
+
+
+func _holds_his_hall(rec: Dictionary, who: Dictionary, now: float, dt: float) -> bool:
+	if planted_roams:
+		return false
+	if in_hall(rec.cell as Vector3):
+		_inside = rec.cell
+	elif _inside.is_finite():
+		rec.cell = _inside
+	var there := not who.is_empty() and in_hall(live.best.world_to_cell((who.actor as Node3D).global_position))
+	_out_s = 0.0 if there else _out_s + dt
+	if there or _out_s < 1.5 or float(rec.hold_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph":
+		if not _off_to.is_empty():
+			_off_to = {}
+			rec["db_seated"] = false
+			_next_charge = maxf(_next_charge, now + 1.5)
+		return false
+	if _off_to.is_empty():
+		var hero := live.best.world_to_cell((who.actor as Node3D).global_position) if not who.is_empty() else rec.cell as Vector3
+		var at := out_of_sight(rec, hero)
+		_off_to = {to = at, way = live.best.paths.way(rec.cell, at, live.best._wide(rec)) if live.best.paths != null and at.is_finite() else PackedVector3Array(), i = 0}
+		rec["db_seated"] = true
+		live._cue(live.fight.phase, "goes_back")
+	if at_rest(rec):
+		return true
+	rec.reel_t = 0.0
+	_goes(rec, _off_to, 3.0, dt)
+	return true
+
+
+## While he goes back and looks he has his arm before his face: a blow of a hand's weapon finds that, not him.
+func guard_k() -> float:
+	if _back.is_empty():
+		return 1.0
+	_meets_blow(live.boss_rec())
+	return float((H.get("care", {}) as Dictionary).get("guard_k", 0.4))
+
+
+## A blow that is met does not throw him off his feet either (asked just before it is reckoned; `_counts_blows` sets it right again).
+func _meets_blow(rec: Dictionary) -> void:
+	if float(rec.max_poise) > 0.0:
+		rec.poise = float(rec.max_poise) + 1.0e4
+
+
+func at_rest(rec: Dictionary) -> bool:
+	return not _off_to.is_empty() and (not (_off_to.to as Vector3).is_finite() or (_off_to.to as Vector3).distance_to(rec.cell as Vector3) < 6.0)
+
+
+## The nearest place of the hall that nobody at `from` can see, else the one farthest from him.
+func out_of_sight(rec: Dictionary, from: Vector3) -> Vector3:
+	var rm: Dictionary = (live.built.rooms as Dictionary)[String(live.card.room)]
+	var o: Vector3i = live.built.get("origin", Vector3i.ZERO)
+	var best_at := Vector3.INF
+	var least := INF
+	for x in range(rm.lo.x - o.x + 14, rm.hi.x - o.x - 13, 10):
+		for z in range(rm.lo.z - o.z + 14, rm.hi.z - o.z - 13, 10):
+			var c := Vector3(x, (rec.cell as Vector3).y, z)
+			if live.best.paths == null or not live.best.paths.room_at(c, live.best._wide(rec)):
+				continue
+			var cost := c.distance_to(rec.cell as Vector3) if live.best.wall_between(c, from) else 10000.0 - c.distance_to(from)
+			if cost < least:
+				least = cost
+				best_at = c
+	return best_at
+
+
+## He does not stand and be hewn at, and with every piece of roof that has come down he is more careful. After so many blows he goes back
+## out of reach, his face to who struck him, looks a moment, and comes again from there (his charge, while he has it). `hall.care`
+## {blows [with the roof whole, after one fall, after two], back_m, mps, for_s, looks_s, guard_k: what a blow is worth meanwhile, from_m: so near he may still charge, meets_m: so near he does not wait longer}; a phase he was brought to by blows counts for as much as a fall.
+var _bled := 0                           # blows since he last went back
+var _hp_was := -1.0
+var _back: Dictionary = {}               # {way, until}
+var _torn := ""                          # the pillar he took in hand
+var _held_until := -1.0                  # the room holds him till then
+static var planted_bold := false         # (test: he never does)
+
+## Has he an answer to one who runs after him?
+func _meets_him() -> bool:
+	return bool(live.fight.phase_row().get("charge", false))
+
+
+func _comes_again(rec: Dictionary, who: Dictionary, now: float) -> bool:
+	if not _meets_him() or not _may_charge(rec, who, float((H.get("care", {}) as Dictionary).get("from_m", 2.5))):
+		return false
+	_scrape(rec, who, now)
+	return true
+
+
+func _counts_blows(rec: Dictionary) -> void:
+	var hp := (rec.ai as MonsterAI).hp
+	if _hp_was > 0.0 and hp < _hp_was - 0.01:
+		_bled += 1
+	_hp_was = hp
+	rec.poise = minf(float(rec.poise), float(rec.max_poise))
+
+
+func _gives_ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> bool:
+	var C: Dictionary = H.get("care", {})
+	_counts_blows(rec)
+	var care := maxi(pieces.count(LordPieces.DOWN), live.fight.phase)
+	if C.is_empty() or planted_bold:
+		_bled = 0
+		return false
+	# an opening he gave himself ends with the last blow he will stand for; one the room made (his hands in the stone, his head
+	# against a wall, the roof on him) holds as long as it holds
+	var busy := float(rec.hold_t) > 0.0 or now < _held_until or (rec.ai as MonsterAI).state == &"telegraph"
+	if not _back.is_empty():
+		var there := (_back.to as Vector3).distance_to(rec.cell as Vector3) < 6.0
+		if there and not _back.has("looks"):          # there he stands a moment and looks for the next way in
+			_back["looks"] = true
+			_back["until"] = now + float(C.get("looks_s", 1.0))
+		# whoever runs after him runs into his next charge
+		var near := there and not who.is_empty() and live.best.cell_to_world(rec.cell as Vector3).distance_to((who.actor as Node3D).global_position) < float(C.get("meets_m", 5.0))
+		if busy or float(rec.reel_t) > 0.0 or who.is_empty() or now >= float(_back.until) or near and _meets_him():
+			_back = {}
+			rec["db_seated"] = false
+			return not busy and float(rec.reel_t) <= 0.0 and _comes_again(rec, who, now)
+		if not there:
+			_goes(rec, _back, float(C.get("mps", 3.6)), dt)
+		live.best._face(rec, (who.actor as Node3D).global_position)
+		return true
+	var most: Array = C.get("blows", [5, 3, 2])
+	if busy or who.is_empty() or _bled < int(most[mini(care, most.size() - 1)]):
+		return false
+	var hero := live.best.world_to_cell((who.actor as Node3D).global_position)
+	var off := ((rec.cell as Vector3) - hero) * Vector3(1, 0, 1)
+	var far := float(C.get("back_m", 7.5)) / S
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var to := hero + off.normalized().rotated(Vector3.UP, turn) * far
+		to.y = (rec.cell as Vector3).y
+		var at := live.best.paths.roomy(to, live.best._wide(rec)) if live.best.paths != null else Vector3.INF
+		if not at.is_finite() or at.distance_to(hero) < far * 0.75 or live.best.wall_between(at, hero) or not in_hall(at):
+			continue
+		_bled = 0
+		rec.reel_t = 0.0
+		_back = {to = at, way = live.best.paths.way(rec.cell, at, live.best._wide(rec)), i = 0, until = now + float(C.get("for_s", 2.4))}
+		rec["db_seated"] = true
+		_say_hall("careful")
+		live._cue(live.fight.phase, "gives_ground")
+		return true
+	_bled = 0                                # nowhere to go: he stays and fights
+	return false
 
 
 ## Whoever keeps a pillar between them: he does not walk round it for ever, he strikes at the pillar. (Two who went round one were at it for good.)
@@ -288,9 +505,12 @@ func _break(rec: Dictionary, id: String, ev: String) -> void:
 	var R: Dictionary = H.get("roof", {})
 	if not pieces.happens(id, ev, float(R.get("tear_s" if ev == "tear" else "warn_s", 1.2))):
 		return
-	if ev != "tear":
+	if ev == "tear":
+		_torn = id
+	else:
 		rec.reel_t = maxf(float(rec.reel_t), float(H.get("stuck_s", 2.2)))     # his hands are fast in the stone
 		rec.reel_kind = "recover"
+		_held_until = live.best.sim_time + float(rec.reel_t)
 	var st := String(pieces.state[id])
 	_say_hall("cracks" if st != LordPieces.DOWN else "breaks")
 	live._cue(live.fight.phase, "piece_" + st)
@@ -314,13 +534,19 @@ func _roof_on(id: String, roof: Array) -> Array:
 			continue
 		var ai: MonsterAI = o.ai
 		var lord := String(o.id) == live.boss_id
-		var share := float(R.get("lord" if lord else "others", 0.3))
+		var what := "lord" if lord else "others"
+		if lord and id == _torn and R.has("lord_torn"):
+			what = "lord_torn"
+		elif lord and pieces.count(LordPieces.DOWN) <= 1 and R.has("lord_first"):
+			what = "lord_first"
+		var share := float(R.get(what, 0.3))
 		got.append(String(o.id))
 		_by_stone = lord and ai.hp <= ai.max_hp * share
 		if lord:
 			_stop_charge(o)
 		best._damage_occupant(o, ai.max_hp * share / maxf(ai.damage_multiplier("crush") * float(live._taken_k(o, "crush", slot)), 0.05), "crush", slot, Vector3.DOWN, 120, "room")
 		if lord and bool(o.alive):
+			_held_until = best.sim_time + maxf(float(o.reel_t), 1.0)
 			live._say(DbBossBook.line(live.card, "room/collapse_boss"))
 	return got
 
@@ -340,6 +566,9 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 ## A later phase begins (DbBossLive._phases): one that `tears` has him pull the nearest pillar out; its roof holds a while yet.
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
+	if not _back.is_empty():
+		_back = {}
+		rec["db_seated"] = false
 	_stop_charge(rec)
 	if _at_stone:
 		_at_stone = false
@@ -347,19 +576,42 @@ func phase_began(rec: Dictionary) -> void:
 	if bool(live.fight.phase_row().get("tears", false)) and pieces.count(LordPieces.DOWN) < int(H.get("most_down", 3)):
 		var id := _nearest(rec)
 		if id != "":
-			rec["in_hand"] = "pillar"
-			_break(rec, id, "tear")
+			rec["db_seated"] = true
+			_tearing = {id = id, way = live.best.paths.way(rec.cell, _middle(id), live.best._wide(rec)) if live.best.paths != null else PackedVector3Array(), i = 0, until = live.best.sim_time + 5.0, out = -1.0}
+
+
+## He goes to it, puts his arms round it, and has it out: for so long he stands still and strikes nobody.
+var _tearing: Dictionary = {}
+
+func _tears(rec: Dictionary, now: float, dt: float) -> void:
+	var id := String(_tearing.id)
+	rec.hold_t = 0.0
+	live.best._face(rec, live.best.cell_to_world(_middle(id)))
+	if float(_tearing.out) < 0.0:
+		if now < float(_tearing.until) and pieces.met(rec.cell, float(rec.yaw), _reach(rec) * 0.8, 40.0, "tear") != id:
+			_goes(rec, _tearing, 4.2, dt)
+			return
+		var s := float((H.get("roof", {}) as Dictionary).get("arms_s", 1.6))
+		_tearing["out"] = now + s
+		_show(rec, "tear", s, s)
+	elif now >= float(_tearing.out):
+		_tearing = {}
+		rec["db_seated"] = false
+		rec["in_hand"] = "pillar"
+		_break(rec, id, "tear")
 
 
 # ------------------------------------------------------------------ the charge
 
-func _may_charge(rec: Dictionary, who: Dictionary) -> bool:
+func _may_charge(rec: Dictionary, who: Dictionary, from_m := -1.0) -> bool:
 	var C: Dictionary = H.get("charge", {})
+	if who.is_empty():
+		return false
 	if float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph":
 		return false
 	var at := (who.actor as Node3D).global_position
 	var d := live.best.cell_to_world(rec.cell as Vector3).distance_to(at)
-	return d >= float(C.get("from_m", 7.0)) and d <= float(C.get("to_m", 16.0)) and not live.best.wall_between(rec.cell as Vector3, live.best.world_to_cell(at)) \
+	return d >= (from_m if from_m >= 0.0 else float(C.get("from_m", 7.0))) and d <= float(C.get("to_m", 16.0)) and not live.best.wall_between(rec.cell as Vector3, live.best.world_to_cell(at)) \
 		and live.sd.room_at(live.slot, at) == String(live.card.room)
 
 
@@ -368,6 +620,7 @@ func _scrape(rec: Dictionary, who: Dictionary, now: float) -> void:
 	rec["db_seated"] = true
 	_wind_up(rec, "charge", now)
 	_until = now + float(rec.hold_t)
+	_show(rec, "scrape", float(rec.hold_t))
 	live.best._face(rec, (who.actor as Node3D).global_position)
 
 
@@ -396,6 +649,7 @@ func _charge(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 			rec["blow_yaw"] = float(rec.yaw)
 		if now >= _until:
 			charging = "run"
+			_show(rec, "charge")
 			_dir = Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw)))
 			_ran = 0.0
 			_hit = {}
@@ -413,6 +667,7 @@ func _charge(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 			_stop_charge(rec)
 			rec.reel_t = float(C.get("slam_s", 1.8))
 			rec.reel_kind = "recover"
+			_held_until = now + float(rec.reel_t)
 			if (live.fight.phase_row().get("breaks", []) as Array).has("charge") and String(pieces.state[id]) != LordPieces.DOWN \
 					and pieces.count(LordPieces.DOWN) < int(H.get("most_down", 3)):
 				_break(rec, id, "stroke")
@@ -420,7 +675,7 @@ func _charge(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 		var next := live.best._move_clamped(rec, at, to)
 		if (next - at).dot(_dir) < step * 0.5:       # the wall
 			_stop_charge(rec)
-			rec.reel_t = float(C.get("slam_s", 1.8))
+			rec.reel_t = float(C.get("wall_s", 1.0))        # (a wall of the place gives way to nobody, and he has his arms up)
 			rec.reel_kind = "recover"
 			live._cue(live.fight.phase, "wall")
 			return
@@ -458,6 +713,7 @@ func _stop_charge(rec: Dictionary) -> void:
 	if charging == "":
 		return
 	charging = ""
+	_show(rec, "")
 	rec["db_seated"] = false
 	rec.hold_t = 0.0
 	_next_charge = live.best.sim_time + float((H.get("charge", {}) as Dictionary).get("every_s", 9.0))
@@ -468,10 +724,15 @@ func _stop_charge(rec: Dictionary) -> void:
 ## He has had his last blow. Under a roof he stays under it; else the light finds him, and he is a pillar.
 func ended(rec: Dictionary) -> void:
 	_stop_charge(rec)
+	_tearing = {}
+	_show(rec, "")
+	_back = {}
+	_off_to = {}
 	_landing = ""
 	rec["db_seated"] = false
 	if String(H.get("end", "")) == "stone" and not _by_stone:
 		_stone_at = live.best.sim_time + float(H.get("stone_s", 3.0))
+		_show(rec, "to_stone", float(H.get("stone_s", 3.0)), -1.0, true)
 		_say_hall("to_stone")
 	elif _by_stone:
 		_say_hall("under_stone")
@@ -480,14 +741,19 @@ func ended(rec: Dictionary) -> void:
 
 func _turns_to_stone(rec: Dictionary) -> void:
 	stone = [float(rec.cell.x), float(rec.cell.z), float(rec.yaw)]
-	rec.corpse_t = SitePostsLive.GONE_T
-	_stand_as_stone()
+	if _drawn_as(rec, "to_stone"):
+		rec.corpse_t = 0.0                       # his body stays there as it is, in the last moment of that clip
+		_stand_as_stone(true)
+	else:
+		rec.corpse_t = SitePostsLive.GONE_T
+		_stand_as_stone()
 	live._cue(live.fight.phase, "stone")
 	write()
 
 
-## His figure in stone, one knee down and his arms up to the roof, for good. (A stand-in, until the creatures' lane has the pose.)
-func _stand_as_stone() -> void:
+## His figure in stone, one knee down and his arms up to the roof, for good. `by_body`: his own body shows it. Else, on a later visit,
+## whoever draws the lords is asked for it (`draw_still`), and a figure of boxes stands in where nobody does.
+func _stand_as_stone(by_body := false) -> void:
 	if stone.size() != 3:
 		stone = []
 		return
@@ -505,6 +771,12 @@ func _stand_as_stone() -> void:
 			if c.is_finite():
 				a.global_position = live.best.cell_to_world(c)
 	shown.set_meta(&"lord_in_stone", true)
+	if not by_body and draw_still.is_valid() and pieces._drawn:
+		by_body = bool(draw_still.call(pieces, String(DbBossBook.boss_pack(live.plan).get("species", "")), "to_stone", live.best.cell_to_world(Vector3(stone[0], pieces._floor, stone[1])), float(stone[2])))
+	if by_body:                                  # the stone is still in the way; only the boxes are not seen
+		for c: Node in shown.get_children():
+			if c is VisualInstance3D:
+				(c as VisualInstance3D).visible = false
 
 
 ## The hall's own words, once each.

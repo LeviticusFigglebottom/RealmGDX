@@ -201,6 +201,29 @@ static func struck(best: DungeonBestiary, rec: Dictionary, slot: int, from_afar:
 	return n
 
 
+## A shot of `slot` has struck wood or stone at `at` (world) and nobody: whoever knew of nothing within NEAR_SHOT_M of it, on the same
+## side of any wall, turns to it and goes to see; a sleeper takes a moment longer. Whoever ends an arrow's flight calls this. How many.
+const NEAR_SHOT_M := 3.5
+
+static func near_shot(best: DungeonBestiary, at: Vector3, slot: int) -> int:
+	if planted_deaf or slot < 0:
+		return 0
+	var c := best.world_to_cell(at)
+	var n := 0
+	for o: Dictionary in best.occupants:
+		if not bool(o.alive) or bool(o.awake) or bool(o.get("lurk", false)) or int(o.get("called_slot", -1)) >= 0 or o.has("hark") or o.has("db_boss") \
+				or bool(o.get("db_held", false)) or bool(o.get("db_seated", false)) or bool(o.get("dormant", false)) \
+				or Vector3(o.cell).distance_to(c) * S > NEAR_SHOT_M or best.parted(Vector3(o.cell), c):
+			continue
+		if o.has("sense"):
+			o["hark"] = {slot = slot, at = best.sim_time + (1.4 if bool(o.get("asleep", false)) else 0.6), from = c}
+			o["asleep"] = false
+		else:
+			o["called_slot"] = slot
+		n += 1
+	return n
+
+
 ## Is `c` before it or beside it, not behind its back?
 static func _faces(o: Dictionary, c: Vector3) -> bool:
 	var to := (c - Vector3(o.cell)) * Vector3(1, 0, 1)
