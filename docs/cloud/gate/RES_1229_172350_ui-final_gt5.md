@@ -1,4 +1,4 @@
-# Result 1229_172350_ui-final_gt5 (partial, 17:43 UTC, by GT5; 7 of 8)
+# Result 1229_172350_ui-final_gt5 (final, 17:44 UTC, by GT5; 8 of 8)
 - taken by GT5, 2026-12-29 17:24 UTC
 - branch: claude/prod-ui-r29 @ f9a256cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,5 +11,4 @@
 | test_keys_owner | PASS | 155 | 5.3 | 0 | 0 |
 | test_keys_after_the_pack | PASS | 154 | 5.3 | 0 | 0 |
 | test_audit11_fixes | PASS | 48 | 3.1 | 0 | 0 |
-
-Still to come: test_two_players
+| test_two_players | PASS | 67 | 3.2 | 0 | 0 |
