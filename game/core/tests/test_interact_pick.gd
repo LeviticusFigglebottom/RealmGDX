@@ -125,8 +125,18 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	_ok(String(talk.nearest(o, fwd).get("key", "")) == "seen" and is_equal_approx(float(talk.nearest(o, fwd)["distance_m"]), 2.0), "of two people the one he looks at")
 	_ok(String(talk.nearest(o, Vector3.ZERO).get("key", "")) == "near", "planted, without his look: the nearer one")
 	talk.free()
+	var vg := ValleyGear.new()
+	vg.gear = Heaps.new()
+	_ok(String(vg.heap_near(o, fwd).get("id", "")) == "seen", "of two heaps the one he looks at")
+	_ok(String(vg.heap_near(o).get("id", "")) == "near", "planted, without his look: the nearer heap")
+	vg.free()
 
 
 class Two extends ResidentTalk:
 	func _candidates() -> Array:
 		return [{"key": "near", "pos": Vector3(1.0, 0, -0.5)}, {"key": "seen", "pos": Vector3(0, 0, -2.0)}]
+
+
+class Heaps extends PlayerGear:
+	func heaps() -> Array[Dictionary]:
+		return [{"id": "near", "place": {"mm": [900, 0, 0]}, "items": []}, {"id": "seen", "place": {"mm": [0, 0, -1700]}, "items": []}]

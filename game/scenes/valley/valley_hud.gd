@@ -1150,6 +1150,8 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_place_says = ""
 		_status_toast_timer = 0.0
 		unread = false
+	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
+		return
 	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
 		_toast_waits(text)
 		return
@@ -1172,6 +1174,8 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
 	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
+	if in_the_thick():
+		_said_in_fight[text] = true
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	_say_toast(text, duration)
@@ -1199,6 +1203,8 @@ func _toast_rows(text: String) -> int:
 ## With a blade at work the lines stand in the quiet right column, one at a time, and not over the hero and his foe; the others wait.
 const ASIDE_S := 5.0
 var _aside_s := 0.0
+var _said_in_fight := {}                 # what this fight has said: the same line never comes twice while it lasts
+static var planted_fight_again := false  # tests only
 
 
 func in_the_thick() -> bool:
@@ -1209,6 +1215,8 @@ func in_the_thick() -> bool:
 func set_blade(at_work: bool, dt: float) -> void:
 	var was := in_the_thick()
 	_aside_s = ASIDE_S if at_work or _vitals_in_combat else maxf(0.0, _aside_s - dt)
+	if not in_the_thick():
+		_said_in_fight.clear()
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
 	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
@@ -1220,6 +1228,7 @@ func set_blade(at_work: bool, dt: float) -> void:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
 			_toast_waits(lines[i], true)
+		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
 
