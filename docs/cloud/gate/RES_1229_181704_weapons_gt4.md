@@ -1,8 +1,8 @@
-# Result 1229_181704_weapons_gt4 (part, 18:39 UTC, 2 to come)
+# Result 1229_181704_weapons_gt4 (part, 18:39 UTC, 4 to come)
 - branch: claude/prod-weapons-r29; run on e642390a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 2 not green; SCRIPT ERROR 10
 
-**test_overhaul_p6b_live_combat, 8 of 10. P6B-05 is the game's fault and new on this branch: a blow at a training dummy does nothing.** `_apply_damage_to_target` asks `String(target["state"]) == "floored"` (valley_combat_encounters.gd:1425, blame: e642390ab2), and the straw men have no "state": a SCRIPT ERROR at each blow (4 of 4: timber, mail, plate, plate with the hammer), no hit and no damage. Cure by reading, not tried: `String(target.get("state", ""))`, as other lines of the file do. The line where the chosen foe's reach is lengthened (`tgt["state"]`) reads the same way: worth the same change if a dummy can be that foe.
+**test_overhaul_p6b_live_combat, 8 of 10. P6B-05 is the game's fault and new on this branch: a blow at a training dummy does nothing.** `_apply_damage_to_target` asks `String(target["state"]) == "floored"` (valley_combat_encounters.gd:1425, blame: e642390ab2), and the straw men have no "state": a SCRIPT ERROR at each blow (4 of 4: timber, mail, plate, plate with the hammer), no hit and no damage. Cure by reading, not tried: `String(target.get("state", ""))`, as other lines of the file do. The line where the chosen foe's reach is lengthened (`tgt["state"]`, :1210) errs the same way (twice in test_orientation_live). Both suites run here once more with `.get("state", "")` in those two lines, as a trial (rows below); nothing of it is pushed.
 
 **P6B-03: one SubViewport in the tree where the row wants none**; archetypes and stances are right. Whose it is, is not known yet: the suite runs on fed5ee5cde and 86ae59887d now (rows below).
 
@@ -43,4 +43,4 @@ SCRIPT ERROR: Invalid access to property or key 'state' on a base object of type
   [FAIL] [OQ13] a second journey (staff) sets the line aside from the journal's button: the same end state as a full run; Bramble is theirs only if they had a horse -- [true, true, "Set the guided road aside", "skipped", { "finished": true, "rewarded": ["arrival", "barrow", "errand", "rest", "road", "stable", "welcome", "yard"], "coin_cp": 75, "item_kinds": ["orient.barrow_rubbing", "orient.flagon_token", "orient.yard_rowan_charm"], "journal_closed": ["arrival", "welcome", "rest", "errand", "yard", "road", "stable", "barrow"], "pinned": ["arrival", "barrow", "errand", "rest", "road", "stable",
 ```
 
-To come: test_overhaul_p6b_live_combat on 86ae5988, test_overhaul_p6b_live_combat on fed5ee5c
+To come: test_overhaul_p6b_live_combat on 86ae5988, test_overhaul_p6b_live_combat on fed5ee5c, test_overhaul_p6b_live_combat, trial with the two lines cured, test_orientation_live, trial with the two lines cured
