@@ -87,8 +87,8 @@ func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
 
 
 ## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
-## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
-## season's end) would have put before their feast.
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (the market
+## day nearest the feast) would have put before it.
 func _test_row6_fair_not_before_feast() -> void:
 	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
 	var dpy := int(cal.get("days_per_year", 360))
@@ -116,7 +116,7 @@ func _test_row6_fair_not_before_feast() -> void:
 					continue
 				feasts += 1
 				var d := int(fair["day"]) - dpy
-				if d >= (int(fair["season"]) + 1) * dps:
+				if posmod(mo - dpy - at, every) * 2 > every:
 					cut += 1
 				if d < at or d > at + every - 1:
 					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
@@ -127,7 +127,7 @@ func _test_row6_fair_not_before_feast() -> void:
 			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
 	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
 		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
-	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
+	_ok("A11-6", cut > 0, "control: the market day nearest the feast would have stood before it for some", "%d of %d" % [cut, feasts])
 
 
 ## Who never met the collector owes nothing new, and what he owed before stands to the copper (QA audit 12, 1).
