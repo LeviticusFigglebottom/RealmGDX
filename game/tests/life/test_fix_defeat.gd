@@ -31,6 +31,7 @@ extends SceneTree
 ## rest and the log says "step".
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ZJ := preload("res://tests/z/z_journey.gd")
 const _Log := preload("res://ai/tests/ai_test_log.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
