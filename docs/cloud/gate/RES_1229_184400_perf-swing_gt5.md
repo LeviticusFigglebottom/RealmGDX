@@ -1,4 +1,4 @@
-# Result 1229_184400_perf-swing_gt5 (final, 18:55 UTC, by GT5; 7 of 7)
+# Result 1229_184400_perf-swing_gt5 (partial, 18:55 UTC, by GT5; 7 of 8)
 - taken by GT5, 2026-12-29 18:44 UTC
 - branch: claude/prod-perf-r29 @ 5e6f9a5f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,6 +11,8 @@
 | test_weapon_fit | PASS | 62 | 3.1 | 0 | 0 |
 | test_house_back | PASS | 54 | 3.1 | 0 | 0 |
 | test_rig | **red** (exit 1) | 55 | 3.2 | 0 | 0 |
+
+Still to come: test_rig_again
 
 ### test_rig: failing lines
 ```
