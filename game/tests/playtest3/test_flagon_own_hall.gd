@@ -4,6 +4,7 @@ extends SceneTree
 ##   FH2  he walks through the open door and stands in the hall, in the same valley: no other scene, no card, no "Enter"
 ##   FH3  a bed is asked for at the bar, not at the door; on the first visit by day the bed is not offered before Marta's word
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
+##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -42,6 +43,15 @@ func _run() -> void:
 	v.session.journey.erase(FlagonDoor.HALL_KEY)
 	var back := v.session.load_valley(path)
 	ok("FH1", bool(saved.get("ok", false)) and bool(back.get("ok", false)) and door.own_hall(), "the mark comes back with the save", [saved.get("error", ""), back.get("error", "")])
+	var store: Object = v.session.deeds.ensure()
+	var four: Array = ["brannoc", "pip", "mags", "tobble"]
+	var there := four.filter(func(k: String) -> bool: return v.ai_director.residents.agent(k) != null and int(store.person_by_key(StringName(k))) != 0)
+	var twice := ValleyPeople.add_house(store, AiData.load_doc("flagon_house"))
+	ok("FH5", there.size() == 4 and twice == 0, "the four of the old room are people of the town, each once", [there, twice])
+	var table: ResidentScheduleTable = v.ai_director.table
+	var sit := table.people.filter(func(p: Dictionary) -> bool: return String(table.at_person(p, 20 * 60).get("zone", "")) == "inn_tables")
+	print("INFO FH5 at eight in the evening %d want a seat in the hall: %s" % [sit.size(), sit.map(func(p: Dictionary) -> String: return String(p["key"]))])
+	ok("FH5", four.all(func(k: String) -> bool: return sit.any(func(p: Dictionary) -> bool: return String(p["key"]) == k)), "and all four are in the hall at eight", sit.size())
 	var e := door.entry()
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]

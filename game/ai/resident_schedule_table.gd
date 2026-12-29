@@ -60,8 +60,15 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 	var ta: Dictionary = cast.get("town_acts", {}) as Dictionary
 	_town_rules = ta.get("rules", []) as Array
 	_ruin_lot = String(ta.get("ruin_lot", ""))
-	for r_v: Variant in (cast.get("residents", []) as Array):
+	add_rows(cast.get("residents", []) as Array, with_jitter)
+
+
+## People of the table from data rows (belorgard_residents.json `residents`), after those it has; a key it has is left alone.
+func add_rows(rows: Array, with_jitter := true) -> void:
+	for r_v: Variant in rows:
 		var r := r_v as Dictionary
+		if _rows.has(String(r["key"])):
+			continue
 		var key := String(r["key"])
 		_rows[key] = r
 		var spec := {

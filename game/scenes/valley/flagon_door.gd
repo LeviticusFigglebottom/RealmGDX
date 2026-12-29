@@ -116,15 +116,29 @@ static func valley_day_tick(valley: Node) -> int:
 
 ## A journey begins: which Flagon is its own (ValleySession, fresh journeys only).
 static func begin(journey: Dictionary) -> void:
-	if new_journeys_get_the_hall:
+	if new_journeys_get_the_hall and ThemeTown.offers("door:flagon"):
 		journey[HALL_KEY] = HALL_TOWN
 
 
 ## Whether this journey's Flagon is the hall in the town. The valley's landscape must have it (World's walkable hall).
 func own_hall() -> bool:
-	var s: Variant = host.get("session") if host != null else null
-	var j: Variant = (s as Object).get("journey") if s is Object and s != null else null
-	return j is Dictionary and String((j as Dictionary).get(HALL_KEY, "")) == HALL_TOWN and String(entry().get("source", "")) == "world"
+	return marked(host.get("session") if host != null else null) and String(entry().get("source", "")) == "world"
+
+
+static func marked(session: Variant) -> bool:
+	var j: Variant = (session as Object).get("journey") if session is Object and session != null else null
+	return j is Dictionary and String((j as Dictionary).get(HALL_KEY, "")) == HALL_TOWN
+
+
+## The four who lived only in the old room are people of the town in a journey of the hall (AiDirector, before anybody is drawn).
+static func house_into(table: ResidentScheduleTable, valley: Object) -> int:
+	var s: Variant = valley.get("session") if valley != null else null
+	if table == null or not marked(s) or AwayTown.is_away(valley):
+		return 0
+	var doc := AiData.load_doc("flagon_house")
+	table.add_rows(doc.get("residents", []) as Array)
+	var dl: Variant = (s as Object).get("deeds")
+	return ValleyPeople.add_house((dl as ValleyDeeds).ensure(), doc) if dl is ValleyDeeds else 0
 
 
 # ------------------------------------------------------------------ the door contract
