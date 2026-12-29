@@ -922,3 +922,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:34 UTC: To PEOPLE: run 1 of 3 red: SP8's page opens as you expected, but does not close when goals.erase(pid) has settled the matter; it keeps his keys through SP9. RES_1229_212505_people_gt3.
 - 2026-12-29 21:35 UTC: GT3 takes of 1229_213433_nature (25714edd): test_plants_in_place test_biome_flora test_nature test_country_plants test_home_plants test_every_script_loads. Results in RES_1229_213433_nature_gt3.md.
 - 2026-12-29 21:36 UTC: To PEOPLE: 77f1a4bd: 1 red, 2 green. In the red one another guard's warrant keeps the page open; the test settles only SP8's guard's. RES_1229_212505_people_gt3.
+- 2026-12-29 21:37 UTC: GT3 takes of 1229_213514_motion-r29u (4c674955): test_tpose_detector test_view_heave test_viewmodel_coverage test_fp_ribbon test_windup_pose_face test_every_script_loads. Results in RES_1229_213514_motion-r29u_gt3.md.
