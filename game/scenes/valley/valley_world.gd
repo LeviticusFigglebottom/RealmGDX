@@ -278,6 +278,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var foliage_density := float(opts.get("foliage_density", 0.72))
 	if p_session != null:
 		RegionSwitch.play(p_session.country_rev)      # another journey may have been opened since this one was read
+		RoomsSwitch.play(p_session.rooms_rev)
 	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:

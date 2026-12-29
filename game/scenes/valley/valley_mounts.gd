@@ -78,7 +78,6 @@ var _master_goal := ""
 var _last_surface := -1
 var _audio_bridge: WorldAudioBridge = null
 var _we_ice: ValleyWeIce = null
-var _we_ice_checked := false
 var _host_cached: Node = null
 var _host_lv: LivingValley = null
 
@@ -540,31 +539,19 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	var lv := _host_lv
 	var sess: ValleySession = lv.session if lv != null else _session()
 	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
-	var snow := float(wsim.ground_snow_bps) / 10000.0 if (wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0) else 0.0
+	var snow := WeatherActs.snow01(sess)      # lying snow, whether or not the weather has consequences
 	var s := int(VoxelPalette.Surface.SOIL)
 	if lv != null and world != null:
 		if lv._in_dungeon:
 			s = int(VoxelPalette.Surface.STONE)
 		else:
-			if not _we_ice_checked or (_we_ice != null and not is_instance_valid(_we_ice)):
+			if not is_instance_valid(_we_ice):
 				_we_ice = lv.get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
-				_we_ice_checked = true
 			var probe := Vector3(p.x, p.y + 0.05, p.z)
 			if _we_ice != null and _we_ice.carries(probe):
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
-				var under: int
-				var vf_fast: VoxelTerrainField = terrain._step_clear_vf if terrain != null else null
-				if vf_fast == null and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0 and world.landscape != null and world.landscape.voxel_field != null and (world.ice == null or world.ice._top.is_empty()) and (world.earth == null or world.earth.ledger.clear_at(p.x, p.z)):
-					if (p.x < HorseTerrain.BRIDGE_X0 or p.x > HorseTerrain.BRIDGE_X1 or p.z < HorseTerrain.BRIDGE_Z0 or p.z > HorseTerrain.BRIDGE_Z1) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
-						vf_fast = world.landscape.voxel_field
-				if vf_fast != null and (world.overworld == null or not world.overworld._has_ice):
-					if ValleyGround._mat_lut.is_empty():
-						ValleyGround._ensure_mat_lut()
-					var m := vf_fast.mat_at(p.x, p.z)
-					under = int(ValleyGround._mat_lut[m]) if (m >= 0 and m < 32) else int(VoxelPalette.Surface.SOIL)
-				else:
-					under = ValleyGround.surface_at(world, probe)
+				var under := int(ValleyGround.surface_at(world, probe))
 				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
 					if snow >= ValleyWeRoads.SNOW_FELT:
 						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
@@ -1444,7 +1431,7 @@ func talk_to_master(slot: int) -> bool:
 func master_greeting() -> String:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	var act := String(master_entry_at(_clock_minute()).get("activity", ""))
-	return String((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do")))
+	return String(named_now((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do"))))
 
 
 ## Her topics as menu rows (ids "maud:<topic>").
@@ -1460,6 +1447,10 @@ func master_topics() -> Array:
 ## Her answer to topic `topic` for `slot`: {"lines": [String], "trade": bool}. Lines are taken in turn as the topic is
 ## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
 func master_answer(slot: int, topic: String) -> Dictionary:
+	return named_now(_answer(slot, topic))
+
+
+func _answer(slot: int, topic: String) -> Dictionary:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	if _dealings() != null:
 		var k := "%d:%s" % [slot, topic]
@@ -1574,7 +1565,7 @@ func prompt_for(slot: int) -> String:
 
 
 func _sync_prompt() -> void:
-	var txt := prompt_for(_slot())
+	var txt := String(named_now(prompt_for(_slot())))
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
@@ -1607,7 +1598,47 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and not master_dead() and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+
+
+func _people() -> Object:
+	var s := _session()
+	return s.deeds.store if s != null and s.deeds != null else null
+
+
+## She is dead and nobody has taken the stable yet: nothing is sold or earned; his own horse he leads out himself.
+func master_dead() -> bool:
+	var st := _people()
+	if st == null:
+		return false
+	if ((st.lives as Dictionary).get("empty", {}) as Dictionary).has(MASTER_KEY):
+		return true
+	var id := int(st.person_by_key(StringName(MASTER_KEY)))
+	return id != 0 and (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) == 0
+
+
+## The words of the stable with its present keeper's name in them.
+func named_now(v: Variant) -> Variant:
+	var st := _people()
+	if st == null or not ((st.lives as Dictionary).get("posts", {}) as Dictionary).has(MASTER_KEY):
+		return v
+	if v is String:
+		return TownLives.renamed(st.lives, MASTER_KEY, v)
+	if v is Array:
+		return (v as Array).map(named_now)
+	if v is Dictionary:
+		var out := {}
+		for k: Variant in v:
+			out[k] = named_now(v[k])
+		return out
+	return v
+
+
+## Why nobody trades here now.
+func closed_line(hint := false) -> String:
+	if master_dead():
+		return MountData.line("empty_hint" if hint else "empty")
+	return String(named_now(MountData.line("shut_hint" if hint else "asleep")))
 
 
 func card_choices(slot: int) -> Array:
@@ -1616,7 +1647,7 @@ func card_choices(slot: int) -> Array:
 	var price := price_cp(hid)
 	var out: Array = []
 	var awake := master_awake()
-	var shut := MountData.line("shut_hint")
+	var shut := closed_line(true)
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
@@ -1657,7 +1688,7 @@ func _present_card(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var hid := "bramble"
 	master_entry = master_entry_at(_clock_minute())
-	var body_line := MountData.line("asleep") if String(master_entry.get("at", "x")) == "" else \
+	var body_line := closed_line() if master_dead() or String(master_entry.get("at", "x")) == "" else \
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
 	var facts: Array = [{"k": ScreenWords.w("valley.mounts.horse"), "v": ScreenWords.w("valley.mounts.a_bay_mare", {"name": String(MountData.horse(hid).get("name", ""))})},
 		{"k": ScreenWords.w("valley.mounts.price"), "v": VoiceWords.money(price_cp(hid))}]
@@ -1669,9 +1700,9 @@ func _present_card(notice: Dictionary) -> void:
 			{"k": ValleyHorseKeep.word("fact_shoes"), "v": ValleyHorseKeep.word("s_" + ValleyHorseKeep.shoe_word(kr))}]
 		if int(kr["owed"]) > 0:
 			facts.append({"k": ValleyHorseKeep.word("fact_slate"), "v": VoiceWords.money(int(kr["owed"]))})
-		if String(master_entry.get("at", "x")) != "":
+		if String(master_entry.get("at", "x")) != "" and not master_dead():
 			body_line = ValleyHorseKeep.word("slate_full") if int(kr["owed"]) >= ValleyHorseKeep.num("slate_max_cp") else body_line + " " + ValleyHorseKeep.word("keep")
-	_card.present({
+	_card.present(named_now({
 		"title": String(MountData.stable().get("name", ScreenWords.w("valley.mounts.harrows_stable"))),
 		"subtitle": ScreenWords.w("valley.mounts.stablemaster", {"name": String(MountData.master().get("name", ""))}),
 		"body": body_line,
@@ -1680,13 +1711,13 @@ func _present_card(notice: Dictionary) -> void:
 		"choices": card_choices(slot),
 		"show_hints": true,
 		"realm_material": "forge_iron",
-	})
+	}))
 
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
 	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle", "fetch", "fetchpay"] and not master_awake():
-		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
+		return {"ok": false, "error": "closed", "line": closed_line()}
 	if choice_id.begins_with("horse_") and _dealings() != null:
 		return _dealings().stable_choice(host, slot, choice_id)      # cloud WE
 	var hid := choice_id.get_slice(":", 1) if choice_id.contains(":") else "bramble"
@@ -1765,7 +1796,15 @@ func stablemaster_pos() -> Vector3:
 	return master_pos
 
 
+var _master_name := ""
+
+
+func _keeper() -> String:
+	return String(named_now(String(MountData.master().get("name", ""))))
+
+
 func _build_master() -> void:
+	_master_name = _keeper()
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", "master"))
 	master_pos = stable.get(at if at != "" else "stall_l", stable.get("master", Vector3.ZERO))
@@ -1773,7 +1812,8 @@ func _build_master() -> void:
 		return
 	var m := MountData.master()
 	var lk: Dictionary = m.get("look", {})
-	var person := {person_seed = 7919 * 31 + 4421, lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
+	var heir := _master_name != String(m.get("name", ""))
+	var person := {person_seed = 7919 * 31 + 4421 + (_master_name.hash() & 0xFFFF if heir else 0), lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
 		culture = &"hearthfolk", role = StringName(String(lk.get("role", "commoner"))), wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "f"))), age_band = StringName(String(lk.get("age_band", "adult")))}
 	var ctx := {culture = &"hearthfolk", wealth = person.wealth, variety = 1.0, gore = "off"}
@@ -1784,7 +1824,7 @@ func _build_master() -> void:
 	gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
 	var rig := CrowdRig.from_desc(d["desc"], sm, gm)
 	rig.name = "Stablemaster_" + String(m.get("key", "maud_harrow"))
-	rig.set_meta(&"speaker", String(m.get("speaker", "")))
+	rig.set_meta(&"speaker", String(named_now(String(m.get("speaker", "")))))
 	add_child(rig)
 	master_rig = rig
 	_master_anim = RigAnimator.new(RigWorld.style())
@@ -1832,7 +1872,10 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) and not master_dead() else ""
+	if at != "" and master_rig != null and _master_name != _keeper():
+		master_rig.queue_free()                      # somebody else has the stable
+		_build_master()
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():

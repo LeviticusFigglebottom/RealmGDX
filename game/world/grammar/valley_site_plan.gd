@@ -521,6 +521,8 @@ func pads() -> Array:
 func _structure(id: String, type: String, pos: Vector2, rot: int, sd: int, half: Vector2, mat := int(F.Mat.YARD)) -> void:
 	sites.append({"id": id, "kind": "structure", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd,
 		"radius": maxf(half.x, half.y), "half": half, "pad_mat": mat, "vignette": false})
+	if RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+		sites[-1]["rooms"] = RoomsSwitch.for_site(type)
 
 
 func _prop(id: String, type: String, pos: Vector2, rot: int, sd: int, radius: float, mat := -1, vignette := false) -> void:

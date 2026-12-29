@@ -19,6 +19,9 @@ extends RefCounted
 ##   6. A candidate may carry "bias_deg", taken off its score: a scene's hard priority (the valley's combat props
 ##      in the cone, the Flagon's strongbox) is PRIORITY_DEG, which nothing else can outscore once it is in reach
 ##      and in view.
+##   7. While he looks straight at a thing (within LOOK_DEG), the lesser wishes of other places (a bias under HARD_DEG) are not heard:
+##      not for what lies outside the middle of his view (CENTRE_DEG) or farther off than that thing, and what is fixed and lies behind a fixed thing he looks at
+##      is not to be had at all (the fire beyond the door he stands before). So nearer is not enough to take the key.
 
 const MAX_RISE_M := 2.5
 const CLOSE_M := 1.3
@@ -30,6 +33,11 @@ const CENTRE_DEG := 30.0
 const FIXED_BONUS_DEG := 20.0
 const STICKY_DEG := 8.0
 const PRIORITY_DEG := 1000.0
+const HARD_DEG := 200.0           # from here on a bias is a place's hard word: the step he stands on, who waits for his answer
+const LOOK_DEG := 12.0
+const BEHIND_M := 0.4
+## Tests only: the lesser wishes count wherever he looks, as before.
+static var planted_wishes := false
 
 ## The id chosen last time ("" when nothing was in reach).
 var held_id := ""
@@ -49,6 +57,7 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 	f2 = f2.normalized() if f2.length() > 0.01 else Vector2.ZERO
 	var best := {}
 	var best_s := INF
+	var seen := {} if planted_wishes else _looked_at(cands, pos, f2)
 	for c_v: Variant in cands:
 		if not (c_v is Dictionary):
 			continue
@@ -64,10 +73,17 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 		var ang := 0.0 if (f2 == Vector2.ZERO or d < 0.05) else rad_to_deg(acos(clampf(to.normalized().dot(f2), -1.0, 1.0)))
 		if d > (FIXED_CLOSE_M if fixed else CLOSE_M) and ang > (FIXED_CONE_DEG if fixed else FRONT_CONE_DEG):
 			continue
+		var bias := float(c.get("bias_deg", 0.0))
+		if not seen.is_empty() and c != seen["c"] and bias < HARD_DEG:
+			var beyond := d > float(seen["d"]) + BEHIND_M
+			if ang > CENTRE_DEG or beyond:
+				bias = minf(bias, 0.0)
+			if beyond and fixed and ang <= LOOK_DEG and bool(seen["fixed"]):
+				continue
 		var s := ang + d * DEG_PER_M
 		if fixed and ang <= CENTRE_DEG:
 			s -= FIXED_BONUS_DEG
-		s -= float(c.get("bias_deg", 0.0))
+		s -= bias
 		var id := String(c.get("id", ""))
 		if held != "" and id == held:
 			s -= STICKY_DEG
@@ -78,3 +94,24 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 			best["angle_deg"] = ang
 			best["score"] = s
 	return best
+
+
+## The nearest thing he looks straight at: {c, d, fixed}, {} when none. What only wants the key when nothing else does (a bias
+## under 0) is not looked at.
+static func _looked_at(cands: Array, pos: Vector3, f2: Vector2) -> Dictionary:
+	var out := {}
+	if f2 == Vector2.ZERO:
+		return out
+	for c_v: Variant in cands:
+		if not (c_v is Dictionary) or float((c_v as Dictionary).get("bias_deg", 0.0)) < 0.0:
+			continue
+		var p: Vector3 = (c_v as Dictionary).get("pos", Vector3.INF)
+		if not p.is_finite() or absf(p.y - pos.y) > MAX_RISE_M:
+			continue
+		var to := Vector2(p.x - pos.x, p.z - pos.z)
+		var d := to.length()
+		if d < 0.05 or d > float((c_v as Dictionary).get("reach", 0.0)) or d >= float(out.get("d", INF)):
+			continue
+		if rad_to_deg(acos(clampf(to.normalized().dot(f2), -1.0, 1.0))) <= LOOK_DEG:
+			out = {"c": c_v, "d": d, "fixed": bool((c_v as Dictionary).get("fixed", false))}
+	return out

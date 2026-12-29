@@ -10,6 +10,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/body_marks.gdshaderinc"
+#include "res://shaders/include/blood.gdshaderinc"
 
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
@@ -21,6 +22,18 @@ instance uniform vec4 body_marks = vec4(0.0);   // soot, frost, rot, light on ba
 instance uniform float pallor = 0.0;
 // 0 dry .. 1 come out of the water: hair, cloth and leather darker, with a little sheen (VoxelRig.soak)
 instance uniform float wet = 0.0;
+// Wounds that show (Blood.Mark): up to three, three rows each; blood_look.rgb the blood's colour (linear), .a how bloody
+// a held weapon is. All zero on whoever is whole.
+instance uniform vec4 wound_a0 = vec4(0.0);
+instance uniform vec4 wound_a1 = vec4(0.0);
+instance uniform vec4 wound_a2 = vec4(0.0);
+instance uniform vec4 wound_b0 = vec4(0.0);
+instance uniform vec4 wound_b1 = vec4(0.0);
+instance uniform vec4 wound_b2 = vec4(0.0);
+instance uniform vec4 wound_c0 = vec4(0.0);
+instance uniform vec4 wound_c1 = vec4(0.0);
+instance uniform vec4 wound_c2 = vec4(0.0);
+instance uniform vec4 blood_look = vec4(0.0);
 // Wood and leather: a hint of sheen only. At 0.25 the side of a brown boot in a low sun turned as pale as a bare foot.
 // No test sees a highlight: after a change look at rig/figure/tools/heads.gd only=leather.
 uniform float leather_spec = 0.06;
@@ -39,6 +52,7 @@ const float KIND_CLOTH = 7.0;
 const float KIND_SKIN = 8.0;
 
 varying vec3 world_pos;
+varying vec3 own_pos;       // in the body's own space, posed
 varying float kind;
 varying float glow;
 varying flat float reach;  // a hand's faces: how far along the arm (0: not a bare hand)
@@ -51,6 +65,7 @@ void vertex() {
 	kind = UV.y;
 	glow = UV.x;
 	reach = UV.x;
+	own_pos = VERTEX;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -127,6 +142,27 @@ void fragment() {
 		EMISSION *= 1.0 - 0.75 * wet;
 		rough = mix(rough, 0.3, wet);
 		spec = mix(spec, 0.12, wet);      // (more of the sky than this washes the dark cloth grey; the sun's own glint is below)
+	}
+	if (glow < 0.5 && blood_look.r > 0.0) {
+		float how = 0.0;
+		if (blood_look.a > 0.0) {                     // a weapon: wound_a0 says where its blade is
+			how = blade_blood(own_pos, blood_look.a, wound_a0, step(abs(kind - KIND_METAL), 0.5));
+		} else if (wound_a0 != vec4(0.0)) {
+			how = wound_at(own_pos, wound_a0, wound_a1, wound_a2);
+		}
+		if (wound_b0 != vec4(0.0)) {
+			how = max(how, wound_at(own_pos, wound_b0, wound_b1, wound_b2));
+		}
+		if (wound_c0 != vec4(0.0)) {
+			how = max(how, wound_at(own_pos, wound_c0, wound_c1, wound_c2));
+		}
+		if (how > 0.0) {
+			ALBEDO = bloodied(ALBEDO, how, blood_look.rgb);
+			EMISSION *= 0.1;
+			mirror = 0.0;
+			rough = 0.6;
+			spec = 0.08;
+		}
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;
