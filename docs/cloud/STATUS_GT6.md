@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-29 17:56 UTC (running: 1229_153850_ui-r29a_gt6 test_n_evening_e2e; 0 suites waiting)
+Heartbeat: 2026-12-29 18:10 UTC (running: 1229_idle_gem-more_gt6 test_every_card, 1229_idle_gem-more_gt6 test_n_fights_e2e; 26 suites waiting)
 
 **25 December, evening session, all on cloud-z-final 86ae59887d (this goes before the handoff below):** the twenty of number 2, OLD 9a202aef1b: journeys 0 to 9 differ in nothing (4,605 things, `RES_1225_final_twenty_gt6`), 10 to 19 are GT4's. Part d: 7 suites run here, all green (`RES_1225_205119_final-d-gt6_gt6`): town_nav, town_model, town_sights, hamlet_hours, hamlet_day_e2e, hamlet_board, n_evening_e2e. town_kinds1 to 3 green at GT10 (on d2183722), hamlet_play green at GT9; **test_town_life_journey as it stands is still to come at GT9** (green there with f1d0b415's one test line laid over). No red row in part d so far. No code changed, no branch of its own.
 
