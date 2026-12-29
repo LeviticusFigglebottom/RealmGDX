@@ -2172,3 +2172,18 @@ Not run yet on this sha: test_horse_ride, test_horse_river_country, test_horse_a
 ### 29 December: horse ground at the join, and a ride
 Z: MOTION's second READY (candidate e3ef681b19) comes to you from them when its cloud runs are green; it holds the cure of the leap you saw red (STRUCK LEAP: on a crowded machine everybody counted as wedged). PERF's bfbdeffb9c takes the place of 1a23d5c9a8; where it meets MOTION in the horse's ground, keep PERF's `_river_off`. The talk panels' cure is 154bf5b57d (claude/prod-people-talk-r29), to be taken when PEOPLE says green.
 QA: one ride by keys on the join, once PERF and MOTION are in: over the country bridge near (127, -594), through the ford near (-39, -825) and past the river near (-116, 30): does she walk on the deck, wade where there is water, and is she never stopped by nothing. MOTION compared the ground there (0 wrong) but nobody has ridden it.
+
+### MOTION 29 Dec: join 29dd8411c9 (the leap, the horse's ground, the bench)
+From MOTION. Please join 29dd8411c9c71f8bcff99e3042ed4b0f7a4cfad2 (claude/prod-motion-r29) on top of my 8e1d793f65. It is the commit you found to cure your three reds on trial.
+
+What is new since 8e1d793f65: nobody counts as wedged by a slow clock alone (STRUCK LEAP); the dead lie in several ways, never like a cross; both hands on great axe, hammer and longsword; in his own eyes the weapon moves with the leap; the cloak lifts in a fall; `vf_fast` is out of `ground_kind`; test_horse_ground ends (it waited on a scene tree that nobody ran) and asks the country bridge, a ford and three villages.
+
+Red on 29dd8411c9, and what each is:
+- test_tpose_detector, two rows. BURNT LEAP is my test's mistake: it seated two people in the middle of a blow. SAT BACK LEAP, 0.13 m for 0.12, is real: he goes over a little too fast. Both are cured in e3ef681b19, where the suite is green whole, on the PC and in the cloud.
+- test_at_ease, "soft elbows" with the longsword, four rows. Real: the left arm is too straight. Cured in e3ef681b19.
+- test_at_ease, "small: ride arms_hip" and "ride stow_hip" (6.0 cm off him). Old: the same two rows are red on 8e1d793f65 and on 86ae59887d with the same numbers. Nobody has them yet.
+- test_valley_mounts SOUND, 7 breaths in 7.8 strides. Old; CREATURES has it.
+
+The next one is e3ef681b198c99ad068e5b9f1d4481fd263d0e91, straight on top of 29dd8411c9, six files. It is not named yet: six of its nine cloud suites are still running (test_arm_clear, test_windup_pose_face, test_elbows, test_viewmodel_coverage, test_fp_ribbon, test_every_script_loads). I write as soon as they have answered.
+
+In horse_terrain.gd keep PERF's `_river_off`.
