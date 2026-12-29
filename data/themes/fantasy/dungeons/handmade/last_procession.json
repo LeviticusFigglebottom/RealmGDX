@@ -70,39 +70,107 @@
         "ffb468",
         2.2,
         7
+       ],
+       [
+        120,
+        52,
+        110,
+        "dfeaff",
+        6.0,
+        12
+       ],
+       [
+        150,
+        30,
+        60,
+        "cfdcf0",
+        2.2,
+        8
+       ],
+       [
+        130,
+        30,
+        160,
+        "cfdcf0",
+        2.0,
+        8
        ]
       ]
      },
      "shapes": [
       [
-       "block",
-       206,
-       0,
-       52,
-       222,
-       38,
+       "skull",
+       208,
+       70,
+       "w",
+       42
+      ],
+      [
+       "skull",
+       208,
+       150,
+       "w",
+       42
+      ],
+      [
+       "stone",
+       176,
+       46,
+       "w",
+       40
+      ],
+      [
+       "stone",
+       150,
+       40,
+       "s",
+       30
+      ],
+      [
+       "stone",
+       186,
+       176,
+       "w",
+       34
+      ],
+      [
+       "stone",
        62,
-       "sashlar"
+       40,
+       "s",
+       26
       ],
       [
-       "block",
-       150,
-       0,
-       150,
-       186,
-       9,
-       186,
-       "sashlar"
+       "harness",
+       120,
+       180,
+       "n"
       ],
       [
-       "block",
-       154,
+       "mound",
+       34,
+       60,
+       16,
+       10,
+       "ddirt"
+      ],
+      [
+       "mound",
+       46,
+       44,
        9,
-       154,
-       182,
-       13,
-       182,
-       "sashlar"
+       6,
+       "drock"
+      ],
+      [
+       "wax",
+       196,
+       84
+      ],
+      [
+       "wax",
+       197,
+       138
       ]
      ],
      "skin": {
@@ -189,7 +257,7 @@
        430,
        52,
        "s",
-       32,
+       46,
        1
       ],
       [
@@ -197,7 +265,7 @@
        430,
        168,
        "n",
-       32,
+       46,
        1
       ],
       [
@@ -205,7 +273,7 @@
        600,
        52,
        "s",
-       44,
+       54,
        1
       ],
       [
@@ -213,7 +281,7 @@
        600,
        168,
        "n",
-       44,
+       54,
        1
       ],
       [
@@ -221,7 +289,7 @@
        690,
        52,
        "s",
-       58,
+       62,
        1
       ],
       [
@@ -229,8 +297,99 @@
        690,
        168,
        "n",
-       58,
+       62,
        1
+      ],
+      [
+       "runner",
+       266,
+       96,
+       738,
+       124
+      ],
+      [
+       "cloth",
+       375,
+       39,
+       "s",
+       70,
+       9,
+       44
+      ],
+      [
+       "cloth",
+       375,
+       180,
+       "n",
+       70,
+       9,
+       44
+      ],
+      [
+       "cloth",
+       515,
+       39,
+       "s",
+       70,
+       9,
+       44
+      ],
+      [
+       "cloth",
+       515,
+       180,
+       "n",
+       70,
+       9,
+       44
+      ],
+      [
+       "cloth",
+       645,
+       39,
+       "s",
+       70,
+       9,
+       44
+      ],
+      [
+       "cloth",
+       645,
+       180,
+       "n",
+       70,
+       9,
+       44
+      ],
+      [
+       "wax",
+       336,
+       62
+      ],
+      [
+       "wax",
+       336,
+       158
+      ],
+      [
+       "wax",
+       446,
+       62
+      ],
+      [
+       "wax",
+       446,
+       158
+      ],
+      [
+       "wax",
+       616,
+       62
+      ],
+      [
+       "wax",
+       616,
+       158
       ]
      ],
      "skin": {
@@ -266,13 +425,58 @@
        [
         850,
         30,
-        166,
+        196,
         "ffb468",
-        2.4,
-        6
+        5.0,
+        9
        ]
       ]
      },
+     "shapes": [
+      [
+       "inlay",
+       878,
+       88,
+       850,
+       110
+      ],
+      [
+       "inlay",
+       878,
+       132,
+       850,
+       110
+      ],
+      [
+       "inlay",
+       850,
+       170,
+       850,
+       110
+      ],
+      [
+       "crown",
+       850,
+       110,
+       62,
+       20
+      ],
+      [
+       "wax",
+       900,
+       96
+      ],
+      [
+       "wax",
+       899,
+       126
+      ],
+      [
+       "wax",
+       812,
+       84
+      ]
+     ],
      "skin": {
       "wall": [
        "dplaster",
@@ -313,6 +517,38 @@
        9
       ]
      },
+     "shapes": [
+      [
+       "stair",
+       850,
+       270,
+       "n"
+      ],
+      [
+       "fallen",
+       818,
+       262,
+       "n",
+       34
+      ],
+      [
+       "coil",
+       884,
+       246
+      ],
+      [
+       "stone",
+       884,
+       296,
+       "n",
+       30
+      ],
+      [
+       "wax",
+       872,
+       300
+      ]
+     ],
      "skin": {
       "wall": [
        "dcobble",
@@ -349,6 +585,14 @@
        8
       ]
      },
+     "shapes": [
+      [
+       "stair",
+       130,
+       602,
+       "w"
+      ]
+     ],
      "skin": {
       "wall": [
        "sashlar",
@@ -436,20 +680,12 @@
       ],
       "fires": [
        [
-        640,
-        330
+        474,
+        398
        ],
        [
-        430,
-        290
-       ],
-       [
-        430,
-        570
-       ],
-       [
-        640,
-        530
+        474,
+        462
        ]
       ],
       "glow": [
@@ -468,6 +704,14 @@
         "e8c090",
         2.4,
         12
+       ],
+       [
+        470,
+        34,
+        430,
+        "ffc890",
+        3.4,
+        6
        ]
       ]
      },
@@ -503,19 +747,75 @@
        "sashlar"
       ],
       [
+       "block",
+       628,
+       0,
+       366,
+       640,
+       74,
+       378,
+       "sashlar"
+      ],
+      [
+       "block",
+       628,
+       0,
+       482,
+       640,
+       74,
+       494,
+       "sashlar"
+      ],
+      [
+       "bowl",
+       640,
+       330
+      ],
+      [
+       "bowl",
+       430,
+       290
+      ],
+      [
+       "bowl",
+       430,
+       570
+      ],
+      [
+       "bowl",
+       640,
+       530
+      ],
+      [
        "bearer",
-       636,
-       372,
+       662,
+       330,
        "w",
-       56,
+       18,
        0
       ],
       [
        "bearer",
-       636,
-       488,
+       430,
+       268,
+       "s",
+       36,
+       0
+      ],
+      [
+       "bearer",
+       430,
+       592,
+       "n",
+       48,
+       0
+      ],
+      [
+       "bearer",
+       662,
+       530,
        "w",
-       56,
+       60,
        0
       ]
      ],
@@ -631,6 +931,14 @@
        7
       ]
      },
+     "shapes": [
+      [
+       "stair",
+       72,
+       110,
+       "e"
+      ]
+     ],
      "skin": {
       "wall": [
        "ddirt",
@@ -731,6 +1039,22 @@
         "8fb8d8",
         2.2,
         9
+       ],
+       [
+        500,
+        44,
+        56,
+        "cfe2ff",
+        3.0,
+        6
+       ],
+       [
+        500,
+        44,
+        164,
+        "cfe2ff",
+        3.0,
+        6
        ],
        [
         522,
@@ -870,9 +1194,9 @@
      "shapes": [
       [
        "wheel",
-       700,
-       24,
-       "s",
+       738,
+       170,
+       "w",
        26
       ]
      ],
@@ -972,15 +1296,14 @@
        "cage",
        880,
        150,
-       58
+       40
       ],
       [
-       "mound",
+       "drip",
        880,
        150,
-       20,
-       10,
-       "bone"
+       9,
+       30
       ]
      ],
      "skin": {
@@ -1042,31 +1365,31 @@
       [
        "wagon",
        880,
-       344,
+       362,
        "w"
       ],
       [
        "horse",
        808,
-       328,
+       346,
        "w"
       ],
       [
        "horse",
        808,
-       360,
+       378,
        "w"
       ],
       [
        "horse",
        752,
-       328,
+       346,
        "w"
       ],
       [
        "horse",
        752,
-       360,
+       378,
        "w"
       ]
      ],
@@ -1128,30 +1451,30 @@
      "shapes": [
       [
        "coffin",
-       506,
-       414,
-       "s",
+       464,
+       446,
+       "e",
        3
       ],
       [
        "coffin",
-       546,
-       414,
-       "s",
+       464,
+       556,
+       "e",
        2
       ],
       [
        "coffin",
-       586,
-       414,
-       "s",
+       464,
+       592,
+       "e",
        1
       ],
       [
        "coffin",
-       470,
-       560,
-       "s",
+       606,
+       596,
+       "e",
        0
       ],
       [
@@ -1205,22 +1528,22 @@
      "shapes": [
       [
        "block",
-       808,
+       812,
        0,
-       506,
-       852,
-       14,
-       526,
+       512,
+       848,
+       8,
+       528,
        "cstone"
       ],
       [
        "block",
-       804,
-       14,
-       502,
-       856,
-       18,
-       530,
+       809,
+       8,
+       509,
+       851,
+       11,
+       531,
        "sashlar"
       ],
       [
@@ -1275,6 +1598,14 @@
        9
       ]
      },
+     "shapes": [
+      [
+       "stair",
+       300,
+       500,
+       "e"
+      ]
+     ],
      "skin": {
       "wall": [
        "sbrick",
@@ -1462,7 +1793,12 @@
      ],
      "on": {
       "key": "lit"
-     }
+     },
+     "hand": [
+      651,
+      20,
+      330
+     ]
     },
     {
      "id": "bowl1",
@@ -1478,7 +1814,12 @@
      ],
      "on": {
       "key": "lit"
-     }
+     },
+     "hand": [
+      430,
+      38,
+      281
+     ]
     },
     {
      "id": "bowl2",
@@ -1494,7 +1835,12 @@
      ],
      "on": {
       "key": "lit"
-     }
+     },
+     "hand": [
+      430,
+      50,
+      578
+     ]
     },
     {
      "id": "bowl3",
@@ -1510,17 +1856,22 @@
      ],
      "on": {
       "key": "lit"
-     }
+     },
+     "hand": [
+      647,
+      62,
+      530
+     ]
     }
    ],
    "dark_s": 45,
    "intro": "\"Who carries fire to me?\"",
    "prompt": "[@interact] Kindle the bearer's bowl",
-   "early": "The flame will not stand. A smaller bearer is still dark.",
-   "lit": "The flame stands, and the dark draws in its hem.",
-   "done": "The last bearer has his fire. The king throws his arm before his face.",
-   "glance": "The blade slides off him like water. Behind him the stone bearers flare, cold, with their bowls out.",
-   "waited": "The bowls take fire again by themselves, as if the hall had breathed out."
+   "early": "A smaller bearer is still dark.",
+   "lit": "",
+   "done": "The king throws his arm before his face.",
+   "glance": "The blade slides off him. The cold bowls flare.",
+   "waited": "The bowls take fire again by themselves."
   },
   "moment": {
    "type": "procession",
@@ -1741,7 +2092,7 @@
     },
     "at": {
      "sign": [
-      909,
+      902,
       110,
       "w"
      ],
@@ -1766,8 +2117,9 @@
       -22,
       22
      ],
-     "y": 20,
-     "scale": 12,
+     "y": 14,
+     "scale": 10,
+     "back": 12,
      "tells": true
     }
    },
@@ -1787,7 +2139,7 @@
    ],
    "name": "Two bearers",
    "intro": "Two bearers in lime on the wall, a small one and a tall one, and a cold bowl under each.",
-   "solved": "Both flames stand. Somewhere under the floor a weight lets go, and the gate goes up.",
+   "solved": "Somewhere under the floor a weight lets go.",
    "clues": [
     {
      "slot": "order",
@@ -1870,7 +2222,7 @@
    ],
    "name": "Four bearers",
    "intro": "Four bearers stand over four bowls, and no two of them are of a height.",
-   "solved": "The last flame stands, and the bridge comes round on its pin with a groan of stone.",
+   "solved": "The bridge comes round on its pin.",
    "clues": [
     {
      "slot": "order",
@@ -1943,7 +2295,7 @@
    ],
    "name": "The bowls without bearers",
    "intro": "Four bowls, and over them the wall has come down. The same four bearers stood over the bridge.",
-   "solved": "The last flame stands, and the lid of the hoard shifts in its bed.",
+   "solved": "The lid of the hoard shifts in its bed.",
    "clues": [
     {
      "slot": "order",
@@ -2047,7 +2399,7 @@
    ],
    "name": "The bearers in the wind",
    "intro": "Four bearers, and a wind that comes in by two shutters and lies across two of the bowls.",
-   "solved": "No flame moves. The seal on the king's door lets go.",
+   "solved": "No flame moves. The seal lets go.",
    "clues": [
     {
      "slot": "order",

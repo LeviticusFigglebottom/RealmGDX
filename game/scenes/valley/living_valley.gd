@@ -2217,6 +2217,13 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 		_tick_foes(df, dt, frozen)
 
 
+## The lord this player is fighting in the place he stands in, or null.
+func _lord_fighting() -> DbBossLive:
+	var slot := site_dungeon_slot_here()
+	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	return boss as DbBossLive if boss is DbBossLive and (boss as DbBossLive).engaged and not (boss as DbBossLive).finished else null
+
+
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
 func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
@@ -2224,8 +2231,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 		df.stirring.connect(_on_foe_stirring)
 		df.notice.connect(func(t: String) -> void:
-			if hud != null:
-				hud.show_toast(t))
+			if hud == null:
+				return
+			var lord := _lord_fighting()
+			if lord != null:
+				if lord.holds_the_floor():
+					return                     # one thing is said at a time while he fights a lord, and it is the lord's
+				hud.toasts_anew()
+			hud.show_toast(t))
 	if _load_grace_t > 0.0 and not world.is_held(player_actor):
 		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
@@ -2999,7 +3012,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			if not restoring:
+			var goes_in := site_dungeon_slot_here()
+			if not restoring and not (goes_in >= 0 and bool((world.site_dungeons.state(goes_in).get("plan", {}) as Dictionary).get("quiet", false))):
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_lines.clear()

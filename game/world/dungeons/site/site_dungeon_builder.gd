@@ -523,8 +523,11 @@ class _B extends RefCounted:
 		var sx := size.x
 		var lay := size.x * size.z
 		var ytop := size.y - 1
+		var by_hand: Array = rm.get("by_hand", [])
 		for z in range(maxi(lo.z - 2, 0), mini(hi.z + 2, size.z)):
 			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
+				if by_hand.any(func(q: Rect2i) -> bool: return q.has_point(Vector2i(x, z))):
+					continue                           # (a neck, a hoop, a hanging cage: no ceiling)
 				var base := x + sx * z
 				var below := sol[d[base + lay * (fy - 2)]] == 1
 				for y in range(fy - 1, fy + 20):

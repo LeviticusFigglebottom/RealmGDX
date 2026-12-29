@@ -379,14 +379,15 @@ static func _frieze(b: Bench, piece: Dictionary) -> void:
 	var top := y0 + 16 + k * at.size() + 10
 	for i in at.size():
 		var c := int(at[i])
-		b.box(c - 11, y0 - 3, -2, c + 12, top, -1, &"sbasalt")          # a dark field the pale figure stands on
-		b.box(c - 11, y0 - 4, -2, c + 12, y0 - 3, 1, &"sashlar")
-		b.box(c - 11, top, -2, c + 12, top + 1, 1, &"sashlar")
+		var back := -int(F.get("back", 2))                       # how far the wall falls away behind it
+		b.box(c - 13, y0 - 3, back, c + 13, top, -1, &"sbasalt")        # a dark field the pale figure stands on
+		b.box(c - 13, y0 - 4, back, c + 13, y0 - 3, 1, &"sashlar")
+		b.box(c - 13, top, back, c + 13, top + 1, 1, &"sashlar")
 		var h := 12 + k * order.find(i)                       # to his shoulders
-		b.box(c - 3, y0, 0, c + 3, y0 + h / 2, 0, &"dplaster")
-		b.box(c - 2, y0 + h / 2, 0, c + 2, y0 + h, 0, &"dplaster")
-		b.box(c - 1, y0 + h + 1, 0, c + 1, y0 + h + 4, 0, &"dplaster")
-		b.box(c + 3, y0 + h - 3, 0, c + 6, y0 + h - 2, 0, &"dplaster")      # the arm, and the bowl it holds up
+		b.box(c - 5, y0, 0, c + 3, y0 + h / 2, 0, &"bone")
+		b.box(c - 4, y0 + h / 2, 0, c + 2, y0 + h, 0, &"bone")
+		b.box(c - 2, y0 + h + 1, 0, c + 1, y0 + h + 5, 0, &"bone")
+		b.box(c + 3, y0 + h - 3, 0, c + 6, y0 + h - 2, 0, &"bone")      # the arm, and the bowl it holds up
 		b.box(c + 5, y0 + h - 1, 0, c + 8, y0 + h, 1, &"brass")
 
 

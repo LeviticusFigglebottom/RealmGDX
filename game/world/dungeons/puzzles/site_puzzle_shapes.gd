@@ -163,6 +163,32 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 				body.free()
 
 
+## A bowl takes fire and loses it again: a second of flame that shrinks, while the flame on the wall whose turn it is leaps up.
+static func gutter(st: SitePuzzleStage, w: Dictionary, id: String) -> void:
+	var N: Dictionary = w.nodes
+	if not N.has(id) or not st.is_inside_tree():
+		return
+	var n: Node3D = N[id]
+	var lamp: OmniLight3D = N["%s_lamp" % id]
+	n.visible = true
+	lamp.visible = true
+	var e := lamp.light_energy
+	var tw := st.create_tween()
+	tw.tween_property(n, ^"scale", Vector3(1.15, 1.3, 1.15), 0.25)
+	tw.tween_property(n, ^"scale", Vector3(0.7, 0.1, 0.7), 0.9)
+	tw.parallel().tween_property(lamp, ^"light_energy", 0.0, 0.9)
+	tw.tween_callback(func() -> void:
+		n.scale = Vector3.ONE
+		lamp.light_energy = e
+		w["shown"] = ""
+		st._show(w, true))
+	for k: String in N:
+		if k.begins_with("bearer") and (N[k] as Node3D).visible:
+			var t2 := st.create_tween()
+			t2.tween_property(N[k], ^"scale", Vector3.ONE * 2.0, 0.5)
+			t2.tween_property(N[k], ^"scale", Vector3.ONE, 0.9)
+
+
 ## The flames the bearers on the wall carry, each over the bowl it stands for.
 static func _bearers(st: SitePuzzleStage, w: Dictionary, p: Dictionary, host: Node3D) -> void:
 	var nodes: Dictionary = w.nodes

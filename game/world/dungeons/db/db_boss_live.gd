@@ -21,6 +21,8 @@ extends Node
 ## Per player slot (known weaknesses are the striker's own); SiteRng on the plan's seed; no theme nouns.
 
 signal said(text: String)
+
+var speaking := false                 # the notice going out now is this fight's own
 signal cue(kind: String, sound: String, visual: String)
 
 const NODE_NAME := "DbBoss"
@@ -438,13 +440,15 @@ func step() -> void:
 					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 				if known(striker):
 					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
-				_say(ts)
+				_say(ts if not _quiet() else DbBossBook.line(card, "reads/%s" % String(w.read)))
 			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
 			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
-			_say(t)
+			if not _told.has(w.sig):               # the first time in words; after that his body, the sound and the mark over him say it
+				_told[w.sig] = true
+				_say(t if not _quiet() else DbBossBook.line(card, "reads/%s" % String(w.read)))
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
@@ -454,7 +458,9 @@ func step() -> void:
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
 		turned_n += 1
-		_say(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		if not _told.has("turned"):
+			_told["turned"] = true
+			_say(DbBossBook.line(card, "reads/turned") + ("" if _quiet() else " " + DbBossBook.line(card, "reads/%s" % String(_cur.read))))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
@@ -740,7 +746,8 @@ func _start_room(actions: Array, striker: int) -> void:
 				bowls.dark(now)
 				fight.dark = true
 				_lights_down(float(r.get("light_k", 0.12)))
-				_say(DbBossBook.line(card, "room/dark_warn"))
+				if not _quiet():                      # (the phase's own line has said it, and the hall shows it)
+					_say(DbBossBook.line(card, "room/dark_warn"))
 				_cue(fight.phase, "dark")
 				_room[a] = {next = now}
 			"dark":
@@ -1216,7 +1223,19 @@ func _say(t: String) -> void:
 		lines.remove_at(0)
 	said.emit(s)
 	if best != null and is_instance_valid(best):
+		speaking = true
 		best.notice.emit(s)
+		speaking = false
+
+
+## A place that shows what it is (SitePreset `quiet`) says one short line at a time.
+func _quiet() -> bool:
+	return bool(plan.get("quiet", false))
+
+
+## True while he fights: the loot and the bones of lesser foes are not spoken over him then (LivingValley._tick_foes).
+func holds_the_floor() -> bool:
+	return engaged and not finished and not speaking
 
 
 func _cue(ph: int, what := "phase") -> void:

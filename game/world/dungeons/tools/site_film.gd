@@ -261,6 +261,11 @@ func _foe(m: float) -> Dictionary:
 
 
 ## He fights whoever has come for him: guard up on a sign, else a step nearer and the attack key.
+func _his_dark() -> bool:
+	var boss: Variant = _sd.state(SLOT).get("boss", null)
+	return boss is DbBossLive and not (boss as DbBossLive).finished and (boss as DbBossLive).bowls != null and (boss as DbBossLive).bowls.until >= 0.0
+
+
 func _fight(limit := 90.0) -> void:
 	var t := _clock
 	var hurt_at := _clock
@@ -269,7 +274,7 @@ func _fight(limit := 90.0) -> void:
 		if _lv.player_actor.is_down():
 			return
 		var f := _foe(6.0)
-		if f.is_empty():
+		if f.is_empty() or (_his_dark() and not _past and limit > 10.0):
 			break
 		_turn(f.at)
 		var hp := ((f.rec as Dictionary).ai as MonsterAI).hp
@@ -277,7 +282,10 @@ func _fight(limit := 90.0) -> void:
 			heart = hp
 			hurt_at = _clock
 		elif _clock - hurt_at > 5.0:                 # his blade does not reach it from here: a step back and round
-			print("FILM %6.1f s: his blows do not reach it from here (in %s)" % [_clock, _name_of(_sd.room_at(SLOT, _lv.player_actor.global_position))])
+			var b0: DungeonBestiary = _sd.state(SLOT).get("bestiary")
+			var me := _lv.player_actor.global_position
+			print("FILM %6.1f s: his blows do not reach it from here (in %s): %.1f m off, %.1f m up, wall %s, breath %d of %d, it is %s" % [_clock, _name_of(_sd.room_at(SLOT, me)),
+				(f.at as Vector3).distance_to(me), (f.at as Vector3).y - me.y, str(b0.parted(b0.world_to_cell(me), Vector3((f.rec as Dictionary).cell))), int(_lv.player_actor.vitals.stamina), int(_lv.player_actor.vitals.max_stamina), String(((f.rec as Dictionary).ai as MonsterAI).state)])
 			for k: StringName in [&"move_back", &"move_left"]:
 				Input.action_press(k)
 				await _frames(35)
@@ -311,7 +319,8 @@ func _lord(limit: float) -> void:
 		if live.bowls != null and live.bowls.until >= 0.0:
 			var n := live.bowls.lit
 			print("FILM %6.1f s: his dark, %.1f s of it left; bowl %d" % [_clock, live.bowls.until - live.best.sim_time, n])
-			await _fight(4.0)                        # a few blows that slide off him
+			if n == 0:
+				await _fight(4.0)                    # a few blows that slide off him
 			_past = true
 			var c := _sd._stand_world(SLOT, live.bowls.cells[n])
 			var mid := live._centre_world()
@@ -468,6 +477,7 @@ func _play() -> void:
 	if _args.has("god"):
 		a.vitals.max_hp = 1.0e5
 		a.vitals.hp = 1.0e5
+	_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
 	_filming = true
 	_clock = 0.0
 	await _to_room("nave")
