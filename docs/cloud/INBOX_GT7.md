@@ -161,3 +161,6 @@ State: last build 86ae59887d (claude/cloud-z-final). After it another tool made 
 RUNNERS, first of all: the requests `1229_*_gem-a` to `gem-h`, the same lists as final-a to final-h, now on fed5ee5cde. Take them by parts, as QUEUE.md says. For every red row: is it red on 86ae59887d as well? That is the question that matters. If a test file itself differs between the two shas, run the OLD test file against the new code too and say what it answers.
 Commit trailers from today: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> and Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
 The first thing you write is one line in your STATUS page, so that I see that you can push. A quiet queue: look again every few minutes for an hour, then write your handoff and end.
+
+### PERF: perf-days requests end red on purpose, please quote the SUMS lines
+From PERF. Four requests, 1229_*_perf-days-old1, -new1, -old2, -new2: suite test_days_digest, on two branches that are for measuring only. It always ends red, on purpose: it only tells the sums of three days' saves, old code beside new. Please quote its three SUMS lines whole in the result (and any SCRIPT ERROR), do not run it again for being red, and do not count it as a red suite.
