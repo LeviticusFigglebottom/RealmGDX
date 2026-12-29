@@ -414,7 +414,7 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Array) -> void:
 	post_bounty(slot, ev)
 	var k := String(rec.get("kind", ""))
-	var grave := k == "Arson" or k == "Kill" or String(rec.get("from", "")) == "inn"
+	var grave := k == "Arson" or k == "Kill"
 	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if grave else HUE_M)
 	if guard == "" and grave:
 		guard = captain_key(ev)

@@ -566,7 +566,8 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			if victim != 0 and s.persons.has(victim) and not s.is_player(victim):
 				s.persons[victim].flags = int(s.persons[victim].flags) & ~E.P_ALIVE
 				s._touch("persons", victim)
-			if agent != 0 and s.is_player(agent) and witnesses.size() > 0:
+			# Only a crime makes an outlaw: whoever cuts down a robber in self-defence is none (_is_crime_event).
+			if agent != 0 and s.is_player(agent) and witnesses.size() > 0 and _is_crime_event(ev, s):
 				s.persons[agent].flags = int(s.persons[agent].flags) | E.P_OUTLAW
 				s._touch("persons", agent)
 				for w: Variant in witnesses:
@@ -602,13 +603,14 @@ static func _move_coin(s: Object, from: int, to: int, coin: int) -> void:
 		s._touch("persons", to)
 
 
-## The guard already holding an arrest goal for crime `ev_id`, or 0.
+## The guard already holding an arrest goal for crime `ev_id`, or 0. The dead and the captive hold none: another takes it.
 static func _warrant_holder(s: Object, ev_id: int) -> int:
 	var keys: Array = s.goals.keys()
 	keys.sort()
 	for g: int in keys:
 		var gl: Dictionary = s.goals[g]
-		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id:
+		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id and s.persons.has(g) \
+				and (int(s.persons[g].flags) & (E.P_ALIVE | E.P_CAPTIVE)) == E.P_ALIVE:
 			return g
 	return 0
 
