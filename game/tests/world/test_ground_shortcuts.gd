@@ -138,8 +138,8 @@ func _run() -> void:
 	# GS4: walked in small steps, for the disk is kept from one step to the next
 	var held := 0
 	var no: Array = []
-	for lane in 24:
-		var z := -230.0 + lane * 20.0
+	for lane in 77:
+		var z := -230.0 + lane * 6.0
 		var x := -230.0
 		while x < 230.0:
 			t.prepare_step(x, z, 18.0)
@@ -153,6 +153,11 @@ func _run() -> void:
 			x += 0.7
 	t.finish_step()
 	_ok("GS4", held > 2000 and no.is_empty(), "%d steps on ground held for clear, %d points in it that are not (%s)" % [held, no.size(), str(no.slice(0, 2))])
+	var e := ValleyEarth.new()
+	root.add_child(e)
+	e.build(vw, false)
+	e.set_process(false)
+	e.set_physics_process(false)
 	await _dug(t)
 	print("GROUND SHORTCUTS: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)
