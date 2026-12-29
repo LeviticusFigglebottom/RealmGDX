@@ -9405,8 +9405,6 @@
     "valley.living.a_telling_blow": "A telling blow · -{dmg}",
     "valley.living.opponent": "Opponent",
     "valley.living.parried": "PARRIED!",
-    "valley.living.lies_on_the_ground": "{tier} {tier2} {arch} lies on the ground.",
-    "valley.living.an": "An",
     "valley.living.you_let_the_fall_press_to_take": "You let the {tier} {arch} fall. Press {preload} to take it up.",
     "valley.living.ser_aldric_steps_back_and": "Ser Aldric steps back and lowers his blade. \"Enough. Up with you, and get your breath.\"",
     "valley.living.ser_aldric_lowers_his_blade": "Ser Aldric lowers his blade. \"Enough for one bout. Neither of us has the better of it.\"",

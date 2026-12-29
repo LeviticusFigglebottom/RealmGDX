@@ -35,13 +35,20 @@ vec3 bloodied(vec3 c, float how, vec3 look) {
 	return how > 1.5 ? look * 0.38 : mix(c, look, 0.92 * min(how, 1.0));
 }
 
+// The same on steel. `how` is how thick it lies: a thin smear lets the metal through and stains it, a thick clot is nearly black.
+vec3 bloodied_steel(vec3 c, float how, vec3 look) {
+	vec3 film = c * mix(vec3(1.0), look / max(look.r, 0.001), 0.8) * 0.42;
+	return how < 0.5 ? mix(film, look, how * 1.4) : look * mix(0.85, 0.3, (how - 0.5) * 2.0);
+}
+
 // A weapon that has struck (its mesh's own axes: z along it, -y the edge). `steel`: VoxelGear._steel, `amount` 0..1. Metal
 // has streaks that run in from the edge, each its own length, longer toward the point, and specks; a haft only specks.
+// Gives how thick it lies, 0 clean .. 1: thick where the streaks begin, thin where they run out, uneven between.
 float blade_blood(vec3 p, float amount, vec4 steel, float metal) {
 	float along = smoothstep(steel.z - 0.25, mix(steel.z, steel.w, 0.7), p.z);
 	vec3 c = floor(p / 0.007);
 	if (blood_hash(c.xz + c.y * 3.7) < amount * along * mix(0.05, 0.10, metal)) {
-		return 1.0;
+		return 0.6 + 0.4 * blood_hash(c.zy + c.x);
 	}
 	if (metal < 0.5 || p.z < steel.z || steel.x + steel.y < 0.005) {
 		return 0.0;
@@ -52,5 +59,11 @@ float blade_blood(vec3 p, float amount, vec4 steel, float metal) {
 	// clean by what it cut, so the blade keeps its outline)
 	float patch = blood_hash(vec2(floor(p.z / 0.055), side));
 	float reach = 0.72 * patch + 0.28 * blood_hash(vec2(floor(p.z / 0.011), side + 1.0));
-	return step(inward, (reach - 0.66 + amount * 0.62) * along * 2.0) * step(0.07, inward);
+	float runs = (reach - 0.66 + amount * 0.62) * along * 2.0;
+	float row = floor(abs(p.y) / 0.0055);                  // squares across the blade too, so a streak has a body and an end
+	float left = runs - inward - 0.16 * blood_hash(vec2(row, floor(p.z / 0.011)));
+	if (left <= 0.0 || inward < 0.07) {
+		return 0.0;
+	}
+	return clamp(0.12 + left * 1.5 + 0.35 * (blood_hash(vec2(row + 7.0, floor(p.z / 0.022))) - 0.5), 0.05, 1.0);
 }

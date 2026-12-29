@@ -380,7 +380,7 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 		vfx.call("spawn_ground_ring", feet, float(gr.get("radius_m", 0.85)), Color.html(String(gr.get("color", "#a8987c"))),
 			int(gr.get("cubes", 12)), float(gr.get("life_s", 0.5)), float(gr.get("size_vox", 3.0)), src)
 	var ring := String(v.get("ring", ""))
-	if ring != "":
+	if ring != "" and cls == "sparks":
 		var rr: Dictionary = vd.get(ring + "_ring", {})
 		vfx.call("spawn_ring", at - Vector3(0.0, 0.3, 0.0), float(rr.get("radius_m", 0.5)), Color.html(String(rr.get("color", "#ffffff"))),
 			int(rr.get("cubes", 8)), float(rr.get("life_s", 0.35)), src)

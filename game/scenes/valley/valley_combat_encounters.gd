@@ -1590,7 +1590,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				body.fall(Vector3(hit_dir.x, 0.0, hit_dir.z))
 			if kind == "bandit" and not bool(target.get("loot_dropped", false)):
 				target["loot_dropped"] = true
-				drop_info = _spawn_loot_drop(target)
+				drop_info = _spawn_loot_drop(target, Vector3(hit_dir.x, 0.0, hit_dir.z))
 
 	_hit_seq += 1
 	var result := {
@@ -2249,16 +2249,6 @@ func tick_encounters(
 			keep_arrows.append(arec)
 		_enemy_arrows = keep_arrows
 
-	# 6. Gently rotate & hover unclaimed Lootable Weapon Drops
-	for d_rec: Dictionary in _loot_drops:
-		if bool(d_rec.get("picked_up", false)):
-			continue
-		var ln: Node3D = d_rec.get("node", null) as Node3D
-		if ln != null and is_instance_valid(ln):
-			var base_p: Vector3 = d_rec["pos"] as Vector3
-			ln.position = base_p + Vector3(0.0, 0.36 + sin(sim_time * 2.4 + float(d_rec["drop_id"])) * 0.06, 0.0)
-			ln.rotation.y = fmod(sim_time * 1.1 + float(d_rec["drop_id"]), TAU)
-
 	return {
 		"active_ai": active_ai_count,
 		"culled_ai": culled_ai_count,
@@ -2327,6 +2317,8 @@ const _ATTACK_DAMAGE_MULT := {
 const _MIN_GAP_M := 1.45
 ## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
 const _NIP_HOP_M := 0.7
+const PURSE_CELL_M := 1.0 / 64.0     # the purse by a fallen man is 12 cm wide
+const PURSE_ASIDE_M := 0.62          # from the middle of him as he lies: clear of an arm laid along his side
 const _CORPSE_S := 40.0             # P3: a fallen fighter lies this long (its loot beside it), then fades into the ground
 const _CORPSE_STILL_S := 3.0        # after this the fall is over: the body is left as it lies
 const _CORPSE_LEAVE_S := 2.5        # the last of it: it sinks away
@@ -3761,7 +3753,25 @@ func pickup_loot_drop(drop_id: String, _loadout: WeaponLoadoutController = null,
 		"shield_kind": String(d.get("shield_kind", "")), "notice": ""}
 
 
-func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
+## Where his purse lies: on the ground beside his hip, not on him and not in a wall. `at` his feet, `way` how he was thrown.
+func _purse_spot(at: Vector3, way: Vector3) -> Vector3:
+	var along := way.normalized() if way.length_squared() > 0.0001 else Vector3.BACK
+	var hip := at + along * 0.75
+	for side: float in [1.0, -1.0]:
+		var p := hip + along.cross(Vector3.UP) * PURSE_ASIDE_M * side
+		p.y = _ground_y(p.x, p.z, at.y)
+		if absf(p.y - at.y) > 0.4:
+			continue
+		var clear := true
+		if _loot_root != null and _loot_root.is_inside_tree():
+			var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, p + Vector3.UP * 0.3, 1)
+			clear = _loot_root.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+		if clear:
+			return p + Vector3.UP * 0.005
+	return at + Vector3.UP * 0.005
+
+
+func _spawn_loot_drop(bandit: Dictionary, way := Vector3.ZERO) -> Dictionary:
 	_drop_seq += 1
 	# He leaves what he fought with (owner, 2026-12-21: loot that makes sense), and what his pack held.
 	var arch := String(bandit.get("archetype", "arming_sword"))
@@ -3776,9 +3786,9 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 	if visuals_built and _loot_root != null and is_instance_valid(_loot_root):
 		drop_node = Node3D.new()
 		drop_node.name = "Drop_" + drop_id
-		drop_node.position = pos + Vector3(0.0, 0.36, 0.0)
-		drop_node.position = pos + Vector3(0.0, 0.02, 0.0)
-		drop_node.add_child(ValleyGear.bundle_mesh())      # his pack, beside him; the weapon is still in his hand
+		drop_node.position = _purse_spot(pos, way)
+		drop_node.rotation.y = 0.9 + 2.4 * float(_drop_seq)
+		drop_node.add_child(ValleyGear.bundle_mesh(PURSE_CELL_M))      # his purse, beside him; the weapon is still in his hand
 		_loot_root.add_child(drop_node)
 
 	var rec := {

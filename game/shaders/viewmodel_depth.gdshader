@@ -44,6 +44,8 @@ varying float v_glow;
 varying vec3 v_own;
 varying flat float v_reach;
 varying float v_surface_kind;
+varying float v_sheen;
+varying float v_metal;           // 1 on metal: light() gives it the glint it has on the body
 
 void vertex() {
 	v_surface_kind = UV.y;
@@ -78,16 +80,19 @@ void fragment() {
 		base_albedo = marked_skin(base_albedo, v_reach, body_marks.xyz);
 	}
 
+	v_metal = 0.0;
 	float eff_rough = roughness;
 	float eff_metal = metallic;
 	float eff_spec = specular;
 	if (use_voxel_surface_pbr) {
 		int sk = int(v_surface_kind + 0.5);
 		if (sk == 4) {
-			// VoxelPalette.Surface.METAL: steel blades, iron axe heads, brass pommels/guards
-			eff_metal = max(eff_metal, 0.68);
-			eff_rough = min(eff_rough, 0.32);
-			eff_spec = max(eff_spec, 0.58);
+			// VoxelPalette.Surface.METAL: steel blades, iron axe heads, brass pommels/guards. The same numbers as on the body
+			// (rig_voxel.gdshader metal_mirror, metal_polish, metal_spec): brighter ones made a white cut-out of it at noon.
+			eff_metal = max(eff_metal, 0.58);
+			eff_rough = min(eff_rough, 0.36);
+			eff_spec = 0.32;
+			v_metal = 1.0;
 		} else if (sk == 5) {
 			// VoxelPalette.Surface.GLASS / gem inlays
 			eff_rough = min(eff_rough, 0.16);
@@ -99,11 +104,15 @@ void fragment() {
 		}
 	}
 
-	if (blood_look.a > 0.0 && blade_blood(v_own, blood_look.a, wound_a0, step(abs(v_surface_kind - 4.0), 0.5)) > 0.5) {
-		base_albedo = bloodied(base_albedo, 1.0, blood_look.rgb * 0.85);     // (the hands stand in brighter light than the world)
-		eff_metal = 0.0;
-		eff_rough = 0.6;
-		eff_spec = 0.08;
+	if (blood_look.a > 0.0) {
+		float steel = step(abs(v_surface_kind - 4.0), 0.5);
+		float how = blade_blood(v_own, blood_look.a, wound_a0, steel);
+		if (how > 0.0) {
+			base_albedo = steel > 0.5 ? bloodied_steel(base_albedo, how, blood_look.rgb) : bloodied(base_albedo, 1.0, blood_look.rgb);
+			eff_metal *= max(0.0, 1.0 - how * 2.0);
+			eff_rough = 0.6;
+			eff_spec = 0.0;       // (any more and the noon sky turns it to rose paper)
+		}
 	}
 
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
@@ -113,6 +122,7 @@ void fragment() {
 	METALLIC = clamp(eff_metal, 0.0, 1.0);
 	ROUGHNESS = clamp(eff_rough - fresnel_micro * 0.14, 0.04, 1.0);
 	SPECULAR = clamp(eff_spec + fresnel_micro * 0.35, 0.0, 1.0);
+	v_sheen = eff_spec;
 	if (use_voxel_surface_pbr && v_glow > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = COLOR.rgb * glow_energy * glow_boost;
@@ -121,4 +131,15 @@ void fragment() {
 	} else if (emission_energy > 0.0001) {
 		EMISSION = (use_vertex_color ? COLOR.rgb : vec3(1.0)) * emission_color * emission_energy;
 	}
+}
+
+// Lambert, and for the sun's glint what rig_voxel.gdshader does: a flat blade before the eye took the whole sun at once and
+// went white.
+void light() {
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI;
+	vec3 h = normalize(VIEW + LIGHT);
+	float ndh = clamp(dot(NORMAL, h), 0.0, 1.0);
+	float s = pow(ndh, mix(8.0, 64.0, 1.0 - ROUGHNESS)) * (v_metal > 0.5 ? 0.11 : v_sheen * 0.35);
+	SPECULAR_LIGHT += s * ndl * ATTENUATION * LIGHT_COLOR / PI;
 }

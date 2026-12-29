@@ -70,6 +70,8 @@ const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote i
 const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a voxel a metre from the lens was a flat square)
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
+const SPARK_VOX := 0.35                    # a spark is a splinter 2 cm thick, drawn out along its way: never a block (lead, 12-29)
+const FINE_SCREEN := 0.003                # and never thinner than this much of the screen height
 const NEAR_CULL_M := 0.9
 const NEAR_SHRINK_M := 1.4                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
 ## P3 round five: a guard's spark is struck on the far side of the hero, where his own back hides it from a lens behind
@@ -284,11 +286,18 @@ func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
 	return made
 
 
-func _flash_cube(at: Vector3, size_vox := 4.0, life := 0.12) -> void:
+func _flash_cube(at: Vector3, size_vox := 1.0, life := 0.06) -> void:
 	if _cubes.size() >= MAX_BURST_CUBES:
 		return
 	_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": life, "max_life": life, "size": size_vox * VOXEL,
-		"color": COLOR_FLASH, "hang": 1.0})
+		"color": COLOR_FLASH, "hang": 1.0, "fine": true})
+
+
+## The cubes from `first` on are splinters: as thin as their size says, off the grid, each along its own way.
+func _fine(first: int) -> void:
+	for i in range(first, _cubes.size()):
+		_cubes[i]["fine"] = true
+		_cubes[i]["streak"] = true
 
 
 ## A blocked hit: 8 separate motes flying off the point of contact and a small contact flash. (P3, lead review
@@ -299,22 +308,26 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 	if not _event_allowed(source):
 		return 0
 	at = toward_lens(at, SPARK_PULL_M)
-	_flash_cube(at, 2.0, 0.06)
 	var first := _cubes.size()
-	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 150.0, 4.2, 0.34, 2.0, 0.0)
+	# Steel on a timber shield strikes no spark: chips.
+	if timber:
+		var chips := _burst(at, normal + Vector3.UP, COLOR_BLOCK_TIMBER, 6, 110.0, 2.2, 0.34, 0.5, 0.0)
+		_fine(first)
+		for i in range(first, _cubes.size()):
+			_cubes[i]["cool"] = COLOR_BLOCK_TIMBER.darkened(0.45)
+		return chips
+	_flash_cube(at, 0.8, 0.05)
+	first = _cubes.size()
+	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 150.0, 4.2, 0.24, SPARK_VOX, 0.0)
 	for i in range(first, _cubes.size()):
 		var k := i - first
 		var c: Dictionary = _cubes[i]
 		c["color"] = BLOCK_SPARK_RAMP[mini(int(float(k) * float(BLOCK_SPARK_RAMP.size()) / float(BLOCK_SPARK_CUBES)), BLOCK_SPARK_RAMP.size() - 1)]
-		c["size"] = (1.0 if k < 3 or k % 2 == 1 else 2.0) * VOXEL     # the white-hot ones are the smallest
+		c["size"] = SPARK_VOX * (0.7 if k < 3 or k % 2 == 1 else 1.0) * VOXEL     # the white-hot ones are the smallest
 		c["vel"] = (c["vel"] as Vector3) * (1.35 if k < 3 else 1.0)
 		c["life"] = float(c["life"]) * (0.7 if k < 3 else 1.0)
 		c["max_life"] = c["life"]
-		c["min_screen"] = BLOCK_MOTE_SCREEN
-		c["streak"] = true
-	# A timber shield throws two wood chips with it.
-	if timber:
-		n += _burst(at, -normal + Vector3.UP, COLOR_BLOCK_TIMBER, 2, 60.0, 1.6, 0.34, 1.0, 0.04)
+	_fine(first)
 	return n
 
 
@@ -323,33 +336,36 @@ func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
 	at = toward_lens(at, SPARK_PULL_M)
-	_flash_cube(at, 3.0, 0.1)
+	_flash_cube(at, 1.2, 0.07)
 	var first := _cubes.size()
-	var n := 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.6, 0.30, 2.0, 0.0)
+	var n := 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.6, 0.26, SPARK_VOX, 0.0)
 	# P3: separate motes with a falloff, like the block spark: the first two white-hot and small.
 	for i in range(first, _cubes.size()):
 		var k := i - first
 		_cubes[i]["color"] = COLOR_FLASH if k < 2 else (COLOR_PARRY if k < 4 else BLOCK_SPARK_RAMP[2])
-		_cubes[i]["size"] = (1.0 if k < 2 else 2.0) * VOXEL
-		_cubes[i]["min_screen"] = BLOCK_MOTE_SCREEN
-		_cubes[i]["streak"] = true
+		_cubes[i]["size"] = SPARK_VOX * (0.8 if k < 2 else 1.15) * VOXEL
+	_fine(first)
 	return n
 
 
-## A landed hit: 3 cubes in the target's material colour and a contact flash. They fly at once and are gone
-## in HIT_LIFE_S: dark red cubes that hung for 0.3 s read as debris stuck in the air, not as a blow.
+## A landed hit: 3 splinters in the target's material colour, gone in HIT_LIFE_S. On flesh nothing: Blood says it.
 func spawn_hit(at: Vector3, normal: Vector3, material := "flesh", source := "player") -> int:
-	if not _event_allowed(source):
+	if material == "flesh" or not _event_allowed(source):
 		return 0
-	_flash_cube(at)
-	return 1 + _burst(at, normal, MATERIAL_COLORS.get(material, MATERIAL_COLORS["cloth"]) as Color, 3, 70.0, 3.4, HIT_LIFE_S, 1.5, 0.0)
+	var first := _cubes.size()
+	var n := _burst(at, normal, MATERIAL_COLORS.get(material, MATERIAL_COLORS["cloth"]) as Color, 3, 70.0, 3.4, HIT_LIFE_S, SPARK_VOX, 0.0)
+	_fine(first)
+	return n
 
 
 ## A guard break: 8 cubes in a ring.
 func spawn_guard_break(at: Vector3, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
-	return _burst(at, Vector3.UP, COLOR_GUARD_BREAK, 8, 180.0, 2.8, 0.36, 2.0, 0.06)
+	var first := _cubes.size()
+	var n := _burst(at, Vector3.UP, COLOR_GUARD_BREAK, 8, 180.0, 2.8, 0.30, SPARK_VOX * 1.4, 0.0)
+	_fine(first)
+	return n
 
 
 ## A short white flash over every mesh under `root` (the hit-confirm on the target).
@@ -434,10 +450,17 @@ static func glint_point(body: Node3D, at: Vector3, height: float) -> Vector3:
 ## weight scale; `streak_dir` the swing's travel (zero for none). Returns the cubes spawned.
 func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Dictionary, scale := 1.0,
 		streak_dir := Vector3.ZERO, streak: Dictionary = {}, source := "player") -> int:
-	if not _event_allowed(source):
-		return 0
+	if int(spec.get("count", 4)) <= 0 or not _event_allowed(source):
+		return 0                                 # flesh: no light springs from it, Blood says it
 	impacts_spawned += 1
-	var made := _flash_star(at, IMPACT_STAR_SCREEN * (1.0 if scale <= 1.0 else 1.25))
+	var made := 0
+	if material_class == "runes":
+		made = _flash_star(at, IMPACT_STAR_SCREEN * (1.0 if scale <= 1.0 else 1.25))
+	elif material_class == "sparks":
+		_flash_cube(at, 0.8, 0.05)
+		made = 1
+	else:
+		streak = {}                              # the bright line of a cut is steel on steel
 	var cols: Array = spec.get("colors", ["#ffffff"])
 	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - made - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
 	var cone := float(spec.get("cone_deg", 110.0))
@@ -462,7 +485,11 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	for i in range(start, _cubes.size()):
 		var c: Dictionary = _cubes[i]
 		c["grav"] = grav
-		c["min_screen"] = IMPACT_MOTE_SCREEN
+		if material_class == "runes":
+			c["min_screen"] = IMPACT_MOTE_SCREEN
+		else:
+			c["fine"] = true
+			c["streak"] = material_class == "sparks"
 		if material_class == "dust":
 			c["drag"] = 4.0
 			c["cool"] = Color(0.36, 0.32, 0.28)
@@ -490,13 +517,13 @@ func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
 			break
 		var t := (float(i) / maxf(float(n - 1), 1.0) - 0.5) * length
 		# The middle of the streak is the thickest.
-		var sz := 2.0 if absi(i * 2 - (n - 1)) <= 1 else 1.0
+		var sz := SPARK_VOX * (1.0 if absi(i * 2 - (n - 1)) <= 1 else 0.7)
 		# Slivers along the cut, the foremost fastest and each off to its own side, under a mote's cap on the screen
 		# (a contact flash's, and all on one line, made of them a level row of blocks before the lens).
 		var off := side.rotated(dir, 2.4 * float(i))
 		var ahead := float(i) / maxf(float(n - 1), 1.0)
 		_cubes.append({"pos": at + dir * t + off * 0.05, "vel": dir * (2.0 + 3.0 * ahead) + off * (0.8 + 1.2 * ahead), "life": life, "max_life": life,
-			"size": sz * VOXEL, "color": col, "hang": 0.0, "grav": 0.0, "streak": true})
+			"size": sz * VOXEL, "color": col, "hang": 0.0, "grav": 0.0, "streak": true, "fine": true})
 		made += 1
 	return made
 
@@ -512,7 +539,7 @@ func spawn_ring(at: Vector3, radius: float, color: Color, cubes := 8, life := 0.
 		var a := TAU * float(i) / float(cubes)
 		var d := Vector3(cos(a), 0.0, sin(a))
 		_cubes.append({"pos": at + d * radius * 0.35, "vel": d * (radius / maxf(life, 0.05)) * 1.6, "life": life,
-			"max_life": life, "size": 2.0 * VOXEL, "color": color, "hang": 1.0, "grav": 0.0, "drag": 5.0})
+			"max_life": life, "size": SPARK_VOX * VOXEL, "color": color, "hang": 0.0, "grav": 0.0, "drag": 5.0, "streak": true, "fine": true})
 		made += 1
 	return made
 
@@ -521,15 +548,9 @@ func spawn_ring(at: Vector3, radius: float, color: Color, cubes := 8, life := 0.
 ## burst of the material's cubes thrown wider and a big hot flash. `factor` > 1 scales count and size. At most
 ## MAX_HEAVY_CUBES cubes.
 func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: float, source := "player") -> int:
-	if factor <= 1.0 or not _event_allowed(source + ":heavy"):
+	if factor <= 1.0 or int(spec.get("count", 4)) <= 0 or not _event_allowed(source + ":heavy"):
 		return 0
 	var made := 0
-	if _cubes.size() < MAX_BURST_CUBES:
-		# (P3 round three: 4 x factor voxels was a 40 cm white slab over the target's face; the contact star carries
-		# the flash now, this is a short hot core)
-		_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.1, "max_life": 0.1, "size": minf(2.5 * factor, 5.0) * VOXEL,
-			"color": COLOR_FLASH, "hang": 1.0})
-		made += 1
 	var cols: Array = spec.get("colors", ["#ffffff"])
 	var count := clampi(roundi(float(spec.get("count", 4)) * factor), 2, MAX_HEAVY_CUBES - 1)
 	var size := float(spec.get("size_vox", 2.0)) * lerpf(1.0, factor, 0.5)
@@ -543,6 +564,7 @@ func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: f
 	for i in range(start, _cubes.size()):
 		_cubes[i]["grav"] = float(spec.get("gravity", 9.8))
 		_cubes[i]["cool"] = (_cubes[i]["color"] as Color).darkened(0.5)
+	_fine(start)
 	return made
 
 
@@ -690,8 +712,14 @@ func step(dt: float) -> void:
 				var floor_vox := ceilf(ms * 2.0 * dcam * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL)
 				edge_vox = maxf(edge_vox, minf(floor_vox, maxf(1.0, floorf(dcam / NEAR_VOXEL_STEP_M))))
 		var col: Color = (c["color"] as Color).lerp(c.get("cool", COLOR_EMBER) as Color, float(3 - stage) * 0.5)
+		var fine := bool(c.get("fine", false))
 		var edge := edge_vox * VOXEL
 		var at := snap(c["pos"] as Vector3)
+		if fine:
+			at = c["pos"] as Vector3
+			edge = float(c["size"]) * (0.55 + 0.15 * float(stage))
+			if cam != null:
+				edge = maxf(edge, FINE_SCREEN * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5))
 		if cam != null:
 			var from_lens := cam.global_position.distance_to(at)
 			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * from_lens * tan(deg_to_rad(cam.fov) * 0.5)

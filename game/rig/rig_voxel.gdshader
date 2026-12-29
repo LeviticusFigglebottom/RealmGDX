@@ -146,7 +146,14 @@ void fragment() {
 	if (glow < 0.5 && blood_look.r > 0.0) {
 		float how = 0.0;
 		if (blood_look.a > 0.0) {                     // a weapon: wound_a0 says where its blade is
-			how = blade_blood(own_pos, blood_look.a, wound_a0, step(abs(kind - KIND_METAL), 0.5));
+			float steel = step(abs(kind - KIND_METAL), 0.5);
+			float thick = blade_blood(own_pos, blood_look.a, wound_a0, steel);
+			if (thick > 0.0) {
+				ALBEDO = steel > 0.5 ? bloodied_steel(ALBEDO, thick, blood_look.rgb) : bloodied(ALBEDO, 1.0, blood_look.rgb);
+				mirror *= max(0.0, 1.0 - thick * 2.0);
+				rough = 0.6;
+				spec = 0.0;
+			}
 		} else if (wound_a0 != vec4(0.0)) {
 			how = wound_at(own_pos, wound_a0, wound_a1, wound_a2);
 		}

@@ -732,7 +732,7 @@ static func heap_node(items: Array) -> Node3D:
 	return root
 
 
-static func bundle_mesh() -> MeshInstance3D:
+static func bundle_mesh(cell := 1.0 / 24.0) -> MeshInstance3D:
 	var vol := VoxelVolume.new()
 	var pal := VoxelPalette.new(&"people")
 	GearLayers.register_groups(pal)
@@ -751,7 +751,7 @@ static func bundle_mesh() -> MeshInstance3D:
 					vol.set_voxel(x, y, z, int(cord[1]) if y == 4 or x == 3 else int(cloth[(x + z) % 3]))
 	var m := MeshInstance3D.new()
 	m.name = "Bundle"
-	m.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(8, 7), 1.0 / 24.0, Vector3(-4.0, 0.0, -3.5))
+	m.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(8, 7), cell, Vector3(-4.0, 0.0, -3.5))
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95

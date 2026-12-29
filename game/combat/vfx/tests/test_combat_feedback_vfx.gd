@@ -47,8 +47,9 @@ func _run() -> void:
 	check(n_block == CombatFeedbackVfx.BLOCK_SPARK_CUBES + 1 and vfx.live_cube_count() == n_block, "block spark: %d motes and a contact flash (%d)" % [CombatFeedbackVfx.BLOCK_SPARK_CUBES, n_block])
 	var n_parry := vfx.spawn_parry_spark(Vector3(0, 1, 0), Vector3.UP, "a")
 	check(n_parry == 7, "parry spark: 6 cubes and a contact flash (%d)" % n_parry)
-	var n_hit := vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "flesh", "a")
-	check(n_hit == 4, "hit: 3 cubes and a contact flash (%d)" % n_hit)
+	check(vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "flesh", "a") == 0, "a hit on flesh strikes no light")
+	var n_hit := vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "plate", "a")
+	check(n_hit == 3, "a hit on plate: 3 splinters (%d)" % n_hit)
 	check(vfx.spawn_block_spark(Vector3.ZERO, Vector3.UP, false, "a") == 0 and vfx.events_dropped == 1, "a 4th event inside a second from one source is dropped")
 	check(vfx.spawn_guard_break(Vector3.ZERO, "b") == 8, "guard break: 8 cubes, the most one event may throw")
 	for i in 30:
@@ -94,7 +95,7 @@ func _run() -> void:
 	var drawn := 0
 	for dist: float in [0.4, 1.0, 1.4, 2.0]:
 		vfx.spawn_block_spark(Vector3(0, 0, -dist), Vector3.UP, false, "near%.1f" % dist)
-		vfx.spawn_hit(Vector3(0.1, 0, -dist), Vector3.UP, "flesh", "nearhit%.1f" % dist)
+		vfx.spawn_hit(Vector3(0.1, 0, -dist), Vector3.UP, "plate", "nearhit%.1f" % dist)
 	for i in 30:
 		vfx.step(1.0 / 60.0)
 		for row: Dictionary in vfx.debug_drawn_cubes():
@@ -138,7 +139,25 @@ func _run() -> void:
 	var far_max := 0.0
 	for row: Dictionary in vfx.debug_drawn_cubes():
 		far_max = maxf(far_max, float(row["size"]))
-	check(is_equal_approx(far_max, 2.0 * CombatFeedbackVfx.VOXEL), "from 4.2 m the largest spark mote is 2 voxels across, never a blob (%.3f m)" % far_max)
+	check(far_max > 0.0 and far_max <= CombatFeedbackVfx.VOXEL * 2.0, "from 4.2 m the longest spark is no longer than 2 voxels (%.3f m)" % far_max)
+	# Splinters, not blocks: nothing a blow strikes is thicker than 5 cm (planted: a cube of the old size is caught).
+	var thick := {}
+	for planted: bool in [false, true]:
+		vfx.clear_all()
+		vfx.spawn_block_spark(Vector3(0, 0, -3.0), Vector3.UP, false, "thin%s" % planted)
+		vfx.spawn_impact(Vector3(0, 0, -3.0), Vector3.UP, "sparks", CombatImpactFeel.doc().vfx.classes.sparks, 1.5, Vector3.RIGHT, CombatImpactFeel.doc().vfx.streak, "imp%s" % planted)
+		if planted:
+			for c: Dictionary in vfx._cubes:
+				c["size"] = 2.0 * CombatFeedbackVfx.VOXEL
+				c.erase("fine")
+		vfx.step(1.0 / 60.0)
+		thick[planted] = 0.0
+		for s: Vector3 in vfx._drawn_scale:
+			thick[planted] = maxf(thick[planted], minf(s.x, s.y))
+	check(float(thick[false]) <= 0.05 and float(thick[true]) > 0.05, "the thickest spark 3 m off is %.3f m (limit 5 cm; planted %.3f)" % [thick[false], thick[true]])
+	vfx.clear_all()
+	vfx.spawn_block_spark(Vector3(0, 0, -4.2), Vector3.UP, false, "far2")
+	vfx.step(1.0 / 60.0)
 	# P3 (lead review: the block spark read as one flat yellow blob): the motes fly apart at once, on a hot ramp.
 	for i in 4:
 		vfx.step(1.0 / 60.0)
@@ -250,7 +269,7 @@ func _run() -> void:
 	vfx.set_colour_blind_mode("off")
 	# A hit's cubes are gone in HIT_LIFE_S.
 	vfx.clear_all()
-	vfx.spawn_hit(Vector3(0, 0, -4.0), Vector3.UP, "flesh", "hitlife")
+	vfx.spawn_hit(Vector3(0, 0, -4.0), Vector3.UP, "plate", "hitlife")
 	var steps := 0
 	while vfx.live_cube_count() > 0 and steps < 60:
 		vfx.step(1.0 / 60.0)

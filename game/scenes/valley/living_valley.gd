@@ -6189,14 +6189,13 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 	_hud_last_sig = ""
 
 
-## A weapon has fallen: told by whose it was. The hero's own names the key that takes it up; a foe's (`source_id`) is only
-## said to lie there, briefly (by the body the prompt says "Search").
+## A weapon has fallen: the hero's own names the key that takes it up. Of a foe's (`source_id`) nothing is said: it is still
+## in the dead hand, and the prompt by him says "Search".
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
 		if String(drop_info.get("source_id", "")) != "":
-			hud.show_toast(ScreenWords.w("valley.living.lies_on_the_ground", {"tier": ScreenWords.w("valley.living.an") if tier.left(1) in ["a", "e", "i", "o", "u"] else "A", "tier2": tier, "arch": arch}), 2.0)
 			return
 		hud.show_toast(ScreenWords.w("valley.living.you_let_the_fall_press_to_take", {"tier": tier, "arch": arch, "preload": preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())}))
 

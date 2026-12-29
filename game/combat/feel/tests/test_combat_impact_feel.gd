@@ -148,7 +148,7 @@ func _run() -> void:
 			no_red = false
 	_gate("FEEL-05", classes.metal == "sparks" and classes.wood == "chips" and classes.bone == "shards" and classes.leather == "dust"
 			and classes.stone == "grit" and classes.flesh == "flash" and no_red and CombatFeedbackVfx.MATERIAL_COLORS["flesh"].g > 0.5,
-		"Impact VFX by material (sparks on metal, chips on wood, shards on bone, dust on leather, grit on stone); flesh is a flash, no blood red",
+		"Impact VFX by material (sparks on metal, chips on wood, shards on bone, dust on leather, grit on stone); flesh strikes no light",
 		str(classes))
 
 	# Audio: every layer is a real catalogue cue; heavier blows have more layers. The catalogue is sounds.json plus
@@ -224,17 +224,18 @@ func _run() -> void:
 		vfx.clear_all()
 		counts[c2] = vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, c2, cls[c2], 1.5, Vector3.RIGHT, streak, "s_" + c2)
 	var cap_ok := true
-	for v: Variant in counts.values():
-		if int(v) > CombatFeedbackVfx.MAX_IMPACT_CUBES or int(v) < 4:
+	for v: String in counts:
+		if int(counts[v]) > CombatFeedbackVfx.MAX_IMPACT_CUBES or (int(counts[v]) < 4) != (v == "flash"):
 			cap_ok = false
+	cap_ok = cap_ok and int(counts["flash"]) == 0 and vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["flash"], 2.0, "s_flesh") == 0
 	# The slivers of a cut: along the blade's way, never all on one line (as a row they stood like blocks in the air).
 	vfx.clear_all()
-	vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "flash", cls["flash"], 1.5, Vector3.RIGHT, streak, "s_row")
+	vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.5, Vector3.RIGHT, streak, "s_row")
 	var off_line := 0
 	var along := 0
 	var slivers := 0
 	for c3: Dictionary in vfx._cubes:
-		if not bool(c3.get("streak", false)):
+		if (c3["color"] as Color) != Color.html(String(streak.color)):
 			continue
 		slivers += 1
 		var d3: Vector3 = (c3["pos"] as Vector3) - Vector3(0, 1, -4)
@@ -249,7 +250,7 @@ func _run() -> void:
 	var op_cubes := vfx.telegraph_cube_count()
 	vfx.step(1.0 / 60.0)
 	_gate("FEEL-09", cap_ok and r_n == 8 and op_cubes == 8 and vfx.opening_count() == 0,
-		"spawn_impact draws every material class within %d cubes; a ring; an opening wedge that drops when not refreshed" % CombatFeedbackVfx.MAX_IMPACT_CUBES,
+		"spawn_impact draws every material class but flesh within %d cubes; a ring; an opening wedge that drops when not refreshed" % CombatFeedbackVfx.MAX_IMPACT_CUBES,
 		"cubes %s, ring %d, opening boxes %d" % [str(counts), r_n, op_cubes])
 	var steps := 0
 	while vfx.live_cube_count() > 0 and steps < 120:
