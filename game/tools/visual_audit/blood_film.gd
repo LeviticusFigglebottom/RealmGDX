@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pictures of a fight with blood in it, in the game's own places, by the hero's own keys: two cuts and a heavy one that kills,
 ## one picture every 1/15 s round each blow, then the place as it lies some seconds after, from both views.
-## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=camp|wolf|barrow|inn] [who=skeleton]
+## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=camp|wolf|barrow|inn|bow] [who=skeleton]
 ##        [kits=arming_sword,great_dane_axe] [level=full] [view=tp|fp] [hour=12]      (needs a window)
 
 var _args := {"place": "camp", "kits": "arming_sword", "level": "full", "view": "tp", "hour": "12", "who": ""}
@@ -73,6 +73,9 @@ func _valley() -> void:
 		await _phys(60)
 	Blood.on(_host).level = func() -> String: return String(_args.level)
 	_pc.set_view(StringName(String(_args.view)))
+	if _args.place == "bow":
+		await _bow()
+		return
 	for kit: String in String(_args.kits).split(",", false):
 		_lv.action_equip_weapon_in_slot(1, kit, "steel", "")
 		_lv.action_select_weapon_slot(1)
@@ -216,3 +219,40 @@ func _inn() -> void:
 				await physics_frame
 			await _save("inn_%s_after_%s" % [kit, v])
 		_pc.set_view(StringName(String(_args.view)))
+
+
+## The mark at the crosshair as the string is drawn: at rest, half, full, and when his arm shakes.
+func _bow() -> void:
+	_lv.action_equip_weapon_in_slot(1, "recurve_bow", "steel", "")
+	_lv.action_select_weapon_slot(1)
+	var post: Vector3 = _lv.combat_encounters.get_target_status("dummy_timber").pos
+	_lv.world.teleport_player(_a, post + Vector3(0.0, 0.3, 10.0))
+	for v: StringName in [&"tp", &"fp"]:
+		_pc.set_view(v)
+		for i in 60:
+			_look(post, 0.0)
+			await physics_frame
+		await _save("bow_%s_rest" % v)
+		_a.vitals.reset()
+		_a.command(&"attack_press", {"dir": &"auto"})
+		var half := false
+		var full := false
+		for i in 900:
+			_look(post, 0.0)
+			await physics_frame
+			var d := _a.fsm.draw_amount()
+			if not half and d >= 0.5:
+				half = true
+				await _save("bow_%s_half" % v)
+			elif not full and d >= 1.0 and _a.fsm.hold > 0.7:
+				full = true
+				await _save("bow_%s_full" % v)
+			elif full and _a.vitals.stamina <= 0.5:
+				for k in 3:
+					for j in 25:
+						_look(post, 0.0)
+						await physics_frame
+					await _save("bow_%s_shaking" % v)
+				break
+		_a.command(&"attack_release", {})
+		await _phys(90)

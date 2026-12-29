@@ -174,12 +174,11 @@ var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed 
 var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
-var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
-var _edge_cut := ""           # the cut it was chosen for
-## Once a cut (18 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick; taken for a new cut, that had
-## the edge chosen anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
+## The way of an edge is planned once a cut (24 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick;
+## taken for a new cut, that had it planned anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
+static var slip_most := 0.0    # the most a blade has turned in the fist beyond what the wrist gives (swing_table)
 static var edge_once := true  # (false: as it was)
-var _edge_planning := false    # _plan_edge is posing ahead: no edge roll on those poses
+var _edge_planning := false    # _plan_haft is posing ahead: no edge roll on those poses
 var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
@@ -2402,10 +2401,15 @@ const FACE_TURN_S := 0.3
 ## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
+	if _slipped != null and not is_instance_valid(_slipped):
+		_slipped = null
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
+	if _slipped != null and _slipped == weapon:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, -_slip)         # a blade back to its own place in the fist
+	_slipped = null
 	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
@@ -2455,16 +2459,15 @@ func _edge_roll() -> void:
 	if GearHolds.rolls(weapon):
 		_haft_roll()
 		return
+	if edge != &"one":
+		_blade_roll(sock)
+		return
 	var tip := global_transform.affine_inverse() * tip_n.global_position
 	var ct := fsm.clip_t
 	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
-	var cut := "%d|%s|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy, fsm.charging]
-	if cut != _edge_cut if edge_once else (_edge_clip != fsm.clip or ct < _edge_ct - 1e-5):
-		_edge_side = 0                             # a new cut chooses anew (a wind-up held long, when it is let go)
-		_edge_cut = cut
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -2475,8 +2478,6 @@ func _edge_roll() -> void:
 	var ramp := maxf(0.02, (a1 - a0) * 0.2)
 	var w := smoothstep(a0 - ramp, a0, ct) * (1.0 - smoothstep(a1, a1 + ramp * 2.0, ct))
 	if w <= 0.001 or _edge_dir == Vector3.ZERO:
-		if edge_once and ct < a0:
-			_edge_side = 0                         # (posed again from before the cut)
 		return
 	var b := weapon.global_transform.basis.orthonormalized()
 	var axis := b.y
@@ -2487,30 +2488,26 @@ func _edge_roll() -> void:
 	want = want.normalized()
 	var ang := b.z.signed_angle_to(want, axis)
 	var hand := rig.bones[&"hand_r"] as Node3D
-	if edge != &"one":
-		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
-		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
-		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
-		# Round eleven (the lead: the arming sword changed edge after the peak, t18/t19): the edge is chosen as the cut's
-		# ramp begins by looking ahead through the live frames (_plan_edge): the edge the wrist can hold best to the arc's end.
-		if _edge_side == 0:
-			if _edge_planning:
-				return
-			_edge_side = _plan_edge(ct, a0, a1)
-			_pose_at(ct)                           # back to this tick's pose, rolled by the plan's edge (nested call)
-			return
-		# Where the held edge runs past what the wrist can give and the other edge is within it, the other is taken (the
-		# probe, round eleven: the backhand's end key holds the trailing edge forward with a natural wrist, and holding the
-		# planned edge there left the flat leading at 22 m/s and failed the longsword's heavy left, weapon_fit 10 -> 11).
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var mine := ang if _edge_side > 0 else other
-		var theirs := other if _edge_side > 0 else ang
-		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
-		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
-			_edge_side = -_edge_side
-			mine = theirs
-		ang = mine
-	var roll := _wrist_kept(hand, axis, ang * w)
+	_wrist_roll(hand, sock, axis, _wrist_kept(hand, axis, ang * w))
+
+
+## Two edges: either may lead, so the roll that lays one on the travel is planned as one unbroken turn through the cut (_planned_roll),
+## and never by more than a quarter from one place to the next. Chosen tick by tick, the edge that leads was changed two and three times
+## in a cut from the left, each time the wrist came to its end, and the blade was seen to flip. What the wrist lacks the grip gives: the
+## blade turns in the fist, as a haft does.
+func _blade_roll(sock: Node3D) -> void:
+	var ang := _planned_roll()
+	if is_nan(ang) or absf(ang) < 1e-5:
+		return
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var axis := weapon.global_transform.basis.orthonormalized().y
+	var roll := _wrist_kept(hand, axis, ang)
+	slip_most = maxf(slip_most, absf(ang - roll))
+	_let_slip(ang - roll)
+	_wrist_roll(hand, sock, axis, roll)
+
+
+func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void:
 	if absf(roll) < 1e-5:
 		return
 	# The arm follows the hand (VoxelRig.arm_after_hand). What of the roll the wrist cannot make even so, the grip makes in the
@@ -2539,51 +2536,10 @@ func _edge_roll() -> void:
 			bad = share
 		share = good if i == 6 else (good + bad) * 0.5
 	if share < 1.0:
-		weapon.basis = weapon.basis * Basis(Vector3.UP, roll * (1.0 - share))      # (set anew from its base each pose, _face_turn)
+		_let_slip(roll * (1.0 - share))            # (taken back before the next pose, _face_turn: it was left, and blow by blow the blade lay further round)
 
 
-## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
-## frames (no edge roll while planning); at each the tip's travel is read over a short step, and for each edge (+1 the
-## item's +Z, -1 its -Z) the roll it needs is measured against what the wrist can give (_wrist_kept). The edge with the
-## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). The caller re-poses the
-## current tick afterwards.
-const PLAN_STEPS := 9
 const PLAN_DT := 0.004
-
-
-func _plan_edge(ct: float, a0: float, a1: float) -> int:
-	_edge_planning = true
-	var was := fsm.state
-	var fade := anim._xfade
-	if edge_once:                                  # (as _plan_haft: planned in the wind-up, but for the live frames)
-		fsm.state = ActionFSM.State.ACTIVE
-		anim._xfade = 0.0
-	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
-	var tip_n := weapon.get_node("Tip") as Node3D
-	var hand := rig.bones[&"hand_r"] as Node3D
-	var t_from := maxf(ct, a0)
-	for i in PLAN_STEPS:
-		var u := float(i) / float(PLAN_STEPS - 1)
-		var t := lerpf(t_from, a1, u)
-		_pose_at(t + PLAN_DT)
-		var ahead := tip_n.global_position
-		_pose_at(t)
-		var v := ahead - tip_n.global_position
-		var b := weapon.global_transform.basis.orthonormalized()
-		var axis := b.y
-		var want := v - axis * v.dot(axis)
-		if want.length_squared() < 1e-8:
-			continue
-		want = want.normalized()
-		var ang := b.z.signed_angle_to(want, axis)
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var wt := 0.5 + u
-		cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
-		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
-	fsm.state = was
-	anim._xfade = fade
-	_edge_planning = false
-	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
 
 ## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
@@ -2594,21 +2550,41 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 const HAFT_STEPS := 12
 var _haft_key := ""
 var _haft_plan := PackedFloat32Array()
+var _haft_ct := -1.0
+var _slipped: Node3D = null         # the blade that has turned in his fist this pose, and by how much
+var _slip := 0.0
+
+
+func _let_slip(by: float) -> void:
+	weapon.basis = weapon.basis * Basis(Vector3.UP, by)
+	if not GearHolds.rolls(weapon):
+		_slip = by + (_slip if _slipped == weapon else 0.0)
+		_slipped = weapon
 
 
 func _haft_roll() -> void:
+	var roll := _planned_roll()
+	if not is_nan(roll):
+		weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+
+
+## The planned roll at this clip time; NAN when there is none, or when the plan was only just made and the body has been posed by it.
+func _planned_roll() -> float:
 	var c := style.clip(fsm.clip)
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
 	var ct := fsm.clip_t
 	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
-	if key != _haft_key:
+	var back := not edge_once and ct < _haft_ct - 1e-5
+	_haft_ct = ct
+	if key != _haft_key or back:
 		_haft_key = key
 		_haft_plan = _plan_haft(a0, a1)
+		_haft_ct = ct
 		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
-		return
+		return NAN
 	if _haft_plan.is_empty():
-		return
+		return NAN
 	var roll := 0.0
 	if ct <= a0:
 		roll = _haft_plan[0] * smoothstep(a0 * 0.3, a0, ct)
@@ -2618,7 +2594,7 @@ func _haft_roll() -> void:
 		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
 	else:
 		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
-	weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+	return roll
 
 
 func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
@@ -2627,7 +2603,13 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
 	var fade := anim._xfade                        # the cross-fade out of the pose before the blow is over by its live frames
 	anim._xfade = 0.0
+	var reach := anim.reach_t                      # so is the hand that is still drawing it, or a gesture (planned with the hand at his hip,
+	var gesture := anim._gesture                   # a light blow just after the draw led with the flat)
+	anim.reach_t = -1.0
+	anim._gesture = &""
 	var tip_y := (weapon.get_node("Tip") as Node3D).position.y
+	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU        # with two edges half a turn is none
+	var near := PI if GearHolds.rolls(weapon) else turn * 0.5
 	var raw: Array[float] = []
 	for i in HAFT_STEPS:
 		var t := clampf(lerpf(a0, a1, float(i) / float(HAFT_STEPS - 1)), a0 + PLAN_DT * 2.0, a1 - PLAN_DT * 2.0)
@@ -2635,12 +2617,14 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 		var v := weapon.global_transform * Vector3(0.0, tip_y, 0.0)      # on the haft's own line: the roll does not move it
 		_pose_at(t - PLAN_DT)
 		v -= weapon.global_transform * Vector3(0.0, tip_y, 0.0)
-		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base") as Basis)
+		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base", weapon.basis) as Basis)
 		var want := v - b.y * v.dot(b.y)
 		var ang := b.z.signed_angle_to(want.normalized(), b.y) if want.length() > 0.004 else (raw[-1] if not raw.is_empty() else INF)
-		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -PI, PI))
+		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -near, near))
 	fsm.state = was
 	anim._xfade = fade
+	anim.reach_t = reach
+	anim._gesture = gesture
 	_edge_planning = false
 	for i in range(HAFT_STEPS - 2, -1, -1):
 		if raw[i] == INF:
@@ -2649,9 +2633,8 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	if raw[0] == INF:
 		return out
 	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
-	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU
 	var shift := -roundf(raw[0] / turn) * turn
-	for pass_n in 2:
+	for pass_n in (2 if GearHolds.rolls(weapon) else 0):
 		var soft := raw.duplicate()
 		for i in range(1, HAFT_STEPS - 1):
 			soft[i] = (raw[i - 1] + 2.0 * raw[i] + raw[i + 1]) * 0.25

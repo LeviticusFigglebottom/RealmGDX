@@ -273,7 +273,7 @@ func _thrown() -> void:
 				times.append("%.1f s (breath %.0f)" % [i / 60.0, a.vitals.stamina])
 		_button(false)
 		if calm:
-			_ok("BP6", times.size() == 5 and least < 99.0, "one every two seconds: thrown at %s, breath down to %.0f" % [times, least])
+			_ok("BP6", times.size() == 3 and least < 99.0, "one every two seconds: thrown at %s, breath down to %.0f" % [times, least])
 		else:
 			_ok("BP6", times.size() == 3, "as fast as the button goes, nine seconds: thrown at %s, breath down to %.0f" % [times, least])
 

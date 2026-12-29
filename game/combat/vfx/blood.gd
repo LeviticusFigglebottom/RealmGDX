@@ -21,7 +21,8 @@ const WOUNDS := 3                      # shown on one body, the newest
 const SLOTS := ["a", "b", "c"]
 const BLADE_S := 90.0                  # a bloody blade is wiped, bit by bit, over this long; at once in water
 
-static var _table: Dictionary = {}      # op_lint: static ok, blood is drawn on the main thread; a worker only calls something else of this name
+static var _table: Dictionary = {}
+static var _lock := Mutex.new()
 
 var level := Callable()                # () -> "off" | "low" | "full"
 var drops: Array[Dictionary] = []
@@ -43,10 +44,13 @@ var _n := 0
 # ------------------------------------------------------------------ what bleeds
 
 static func table() -> Dictionary:
+	_lock.lock()                              # workers ask as well
 	if _table.is_empty():
 		var v: Variant = DataRoot.load_json("combat/gore.json")
 		_table = (v as Dictionary).get("blood", {}) if v is Dictionary else {}
-	return _table
+	var t := _table
+	_lock.unlock()
+	return t
 
 
 ## The kind of blood of a species: "red", "dark", "ichor", or "" for what has none.

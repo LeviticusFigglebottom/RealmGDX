@@ -1377,14 +1377,21 @@ func blood_of(target_id: String) -> Dictionary:
 	return {"species": String(t.get("kind", "")), "rig": t.get("rig"), "record": t if not (t.get("rig") is VoxelRig) else null}
 
 
+## Whether this blow may be the end of one who lies there. The one place that says so: whoever else must be asked (that it is meant, whom
+## the law keeps) is asked here, by target["kind"] and params["intent"] (DungeonFight.intent_of).
+func _may_finish(target: Dictionary, params: Dictionary) -> bool:
+	var body := target.get("actor", null) as EncounterActor
+	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and String(params.get("source", "")) == "melee" \
+		and Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+
+
 ## The hero's edge on one who lies struck down but alive (state "floored", spec `mortal`): the second cut is his death, a heavy one
 ## may be at once (RigActor.finishing). An arrow, a spell, a club, a fist or an ally's blow does nothing to him.
 func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_pos: Vector3, hit_dir: Vector3) -> Dictionary:
 	var tid := String(target["id"])
 	var body := target.get("actor", null) as EncounterActor
 	var way := Blood.way_of(String(params.get("archetype", "")))
-	if body == null or not body.finishable() or body.downed_t < RigActor.MERCY_S or String(params.get("source", "")) != "melee" \
-			or not (way in ["cut", "chop", "pierce"]):
+	if not _may_finish(target, params):
 		return {"hit": false, "target_id": tid, "damage": 0.0, "hit_stop_ms": 0, "reason": "floored"}
 	var dead := body.finishing(damage, "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
 	if dead:
