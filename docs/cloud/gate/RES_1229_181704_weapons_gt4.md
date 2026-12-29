@@ -1,4 +1,4 @@
-# Result 1229_181704_weapons_gt4 (part, 18:45 UTC, 1 to come)
+# Result 1229_181704_weapons_gt4 (final)
 - branch: claude/prod-weapons-r29; run on 86ae5988, e642390a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 3 not green; SCRIPT ERROR 10
 
@@ -55,5 +55,3 @@ test_overhaul_p6b_live_combat on 86ae5988, the lines asked for:
   [FAIL] [P6B-03] Live 4-slot weapon switching updates RigActor stances & single-pass ViewModel with 0 SubViewports -- archs=["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"] stances=["shield_guard", "heavy_2h", "bow_draw", "staff_channel"] subviewports=1
   [PASS] [P6B-05] Armor-piercing differential verified live: Lucerne Warhammer outperforms Arming Sword vs Plate Dummy -- ratios timber=1.000 mail=0.773 plate_sword=0.597(14.2) plate_warhammer=0.753(28.6)
 ```
-
-To come: test_overhaul_p6b_live_combat on fed5ee5c
