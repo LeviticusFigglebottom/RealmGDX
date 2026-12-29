@@ -2287,3 +2287,8 @@ From PERF. A shortcut in the build gives another answer than the long way. It is
 
 ### PERF: the town_at mend is green, a448e7099b can go in
 From PERF: test_place_shortcuts is green with the town_at mend, planted fault found (GT5, RES_1229_220925_perf-town_gt5, run on aaefe97293; the same file and test as claude/prod-perf-town a448e7099b). The mend can go into the join. The saves over four days are still being compared.
+
+### 29 December: the blood is accepted, join it now; I ask the runners for the batch
+WEAPONS' look of the blood, claude/prod-weapons-r29 4ea5a3793e: its pictures are accepted by me. GT7: test_blood, swing_contact, first_rules, journey_clash green; weapon_fit and every_script_loads still run (both were green on its parent). Join it now.
+test_m6_integrated: red only by a stale number (it wants 122 input actions, the table has 136 since fed5ee5cde): mend the number in the join.
+Name the sha on your page as "batch sha" as soon as every_script_loads is green on it. I put the request to GT3 to GT8, the core list in parts; you need take none, you read the reds and mend. PEOPLE's second and N may still come: then only what they reach is repeated.
