@@ -18,6 +18,9 @@ const BED_M := 0.9                     # the beds of the stone (RegionBiomeLook'
 const STEP_M := 1.0                    # one try in every such square
 const LEDGE_K := 0.62                  # tries that give a ledge, where the face is broken most
 const FOOT_M := 3.2                    # fallen stones lie so far from the foot
+const SUNK_M := 0.03                   # so deep at least lies every corner of a fallen stone's foot, so high at least stands its top
+const BED_MET_M := 0.10                # the face passes the bed's height this closely, or there is no ledge
+const LEDGE_OUT_M := 0.12              # a ledge that shows less is none
 const FIRM_M := 0.45                   # higher than this it holds a man
 const ROAD_M := 2.5
 const WATER_M := 0.7                   # above the water
@@ -157,8 +160,13 @@ static func _try(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, keep: 
 		lie = Basis.from_euler(tip) * lie
 		var high := size * lerpf(0.5, 0.8, _h(kx + k, kz + 3, seed_v + 11))
 		var half := Vector3(size * lerpf(0.42, 0.62, _h(kx + k, kz + 5, seed_v + 12)), high * 0.5, size * 0.5)
-		# A third of it is in the ground: a stone that has lain there has sunk, and none stands on a corner over the grass.
-		_stone(buf, shapes, Transform3D(lie, Vector3(at.x, y + high * 0.14, at.y)), half, 0.72, kx * 7 + k, kz, seed_v, false)
+		# A third of it is in the ground: a stone that has lain there has sunk, and none stands on a corner over the grass (_seat).
+		var xf := Transform3D(lie, Vector3(at.x, y + high * 0.14, at.y))
+		var own := _cut(half, 0.72, kx * 7 + k, kz, seed_v)
+		xf.origin.y -= maxf(_highest_foot(rect, col, side, own, xf) + SUNK_M, 0.0)
+		if _stands_out(rect, col, side, own, xf) < SUNK_M:
+			continue
+		_stone(buf, shapes, xf, half, own, false)
 		got[1] += 1
 
 
@@ -177,12 +185,14 @@ static func _ledge(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, 
 		if absf(gap) < 0.06:
 			break
 		at += down * clampf(gap / maxf(slope, 0.6), -0.5, 0.5)
-	if at.distance_to(p) > 1.6 or is_nan(ground(rect, col, side, at.x, at.y)):
+	# The face may end before it comes to that bed, at its foot or its brow: a ledge laid there all the same lay under the turf.
+	if at.distance_to(p) > 1.6 or not absf(ground(rect, col, side, at.x, at.y) - bed) < BED_MET_M:
 		return false
 	var wide := lerpf(0.9, 2.6, pow(_h(kx, kz, seed_v + 13), 1.4))
 	var high := lerpf(0.42, BED_M, _h(kx, kz, seed_v + 14))
 	var stands := lerpf(0.20, 0.60, _h(kx, kz, seed_v + 15))      # out of the face, square to it
 	var reach := minf(stands * sqrt(1.0 + slope * slope) / maxf(slope, 0.3), 0.75)      # ... and on the level
+	reach = minf(reach, high * 1.1 / maxf(slope, 0.3))      # its broken front reaches down to the face: no drawer pulled out of the hill
 	var deep := reach + maxf(0.55, high / maxf(slope, 0.5))
 	var mid := at + down * (reach - deep * 0.5)
 	var across := Vector3(-down.y, 0.0, down.x)
@@ -195,8 +205,35 @@ static func _ledge(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, 
 		var h := ground(rect, col, side, e.x, e.y)
 		if is_nan(h) or h < bed - high * 0.9:
 			wide *= 0.55
-	_stone(buf, shapes, Transform3D(lie, Vector3(mid.x, bed - high * 0.5, mid.y)), Vector3(wide * 0.5, high * 0.5, deep * 0.5), 0.9, kx, kz, seed_v + 40, true)
+	var half := Vector3(wide * 0.5, high * 0.5, deep * 0.5)
+	var xf := Transform3D(lie, Vector3(mid.x, bed - high * 0.5, mid.y))
+	var own := _cut(half, 0.9, kx, kz, seed_v + 40)
+	if _stands_out(rect, col, side, own, xf) < LEDGE_OUT_M:
+		return false
+	_stone(buf, shapes, xf, half, own, true)
 	return true
+
+
+## How far the highest corner of a stone's foot stands over the ground under it (below nought: all are in the ground).
+static func _highest_foot(rect: Rect2, col: PackedFloat32Array, side: int, own: PackedVector3Array, xf: Transform3D) -> float:
+	var most := -INF
+	for k in int(float(own.size()) / 3.0):
+		var p := xf * own[k]
+		var h := ground(rect, col, side, p.x, p.z)
+		if not is_nan(h):
+			most = maxf(most, p.y - h)
+	return most
+
+
+## How far the stone stands over the ground where it stands out the most.
+static func _stands_out(rect: Rect2, col: PackedFloat32Array, side: int, own: PackedVector3Array, xf: Transform3D) -> float:
+	var most := -INF
+	for q: Vector3 in own:
+		var p := xf * q
+		var h := ground(rect, col, side, p.x, p.z)
+		if not is_nan(h):
+			most = maxf(most, p.y - h)
+	return most
 
 
 ## Whether nothing that people have made, no way and no water is within `r` of `p`.
@@ -220,9 +257,9 @@ static func _clear(fld: F, p: Vector2, keep: Array, clear: Array, r: float) -> b
 	return page == null or page.water_at(p.x, p.y) < fld.surface_at(p.x, p.y) - WATER_M
 
 
-## A broken stone: five to seven sides, a waist, a shoulder knocked off and a top that lies askew; `trim` is how much of the breadth is left
-## on top. `under`: with its underside, for what stands out over the air.
-static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim: float, kx: int, kz: int, seed_v: int, under: bool) -> void:
+## The corners of a broken stone, foot, waist and top one after another: five to seven sides, a waist, a shoulder knocked off and a top
+## that lies askew; `trim` is how much of the breadth is left on top.
+static func _cut(half: Vector3, trim: float, kx: int, kz: int, seed_v: int) -> PackedVector3Array:
 	var n := 5 + int(_h(kx, kz, seed_v + 20) * 2.99)
 	var low := PackedVector3Array()
 	var waist := PackedVector3Array()
@@ -239,10 +276,18 @@ static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim
 		waist.append(Vector3(c.x, lerpf(0.30, 0.86, chip), c.y))
 		var t := trim * lerpf(0.86, 1.0, chip)
 		top.append(Vector3(c.x * t, 1.0 + (c.x * bent.x + c.y * bent.y) * 0.5, c.y * t))
-	var own := low + waist + top
+	var own := PackedVector3Array()
+	for q: Vector3 in low + waist + top:
+		own.append(q * half)
+	return own
+
+
+## Draws the stone of the corners `own`. `under`: with its underside, for what stands out over the air.
+static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, own: PackedVector3Array, under: bool) -> void:
+	var n := int(float(own.size()) / 3.0)
 	var pts := PackedVector3Array()
-	for q in own:
-		pts.append(xf * (q * half))
+	for q: Vector3 in own:
+		pts.append(xf * q)
 	for r in 2:
 		for k in n:
 			var k1 := (k + 1) % n
@@ -254,8 +299,8 @@ static func _stone(buf: Buf, shapes: Array, xf: Transform3D, half: Vector3, trim
 			_tri(buf, pts[0], pts[k], pts[k + 1], xf.origin)
 	if half.y * 2.0 >= FIRM_M:
 		var corners := PackedVector3Array()
-		for q in own:
-			corners.append(q * 0.5)
+		for q: Vector3 in own:
+			corners.append(q / (half * 2.0))
 		shapes.append([half * 2.0, xf, corners])
 
 

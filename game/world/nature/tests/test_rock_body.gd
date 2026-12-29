@@ -97,6 +97,25 @@ func _run() -> void:
 		far = maxf(far, g.get_center().x - foot)
 		afloat += int(g.position.y > 19.99 or g.end.y < 20.03)
 	_ok(fallen >= 8 and afloat == 0 and far < 5.0, "RB3 %d stones lie on the level before the foot, the furthest %.1f m out, %d of them afloat or buried" % [fallen, far, afloat])
+	# ... and so everywhere: other faces, other seeds, a slope at the foot. Each stone shows, and each is rooted; a fallen one with
+	# every corner of its foot. Planted: the same stones lifted by 0.4 m and lowered by a metre.
+	var told := [0, 0, 0, 0, 0]
+	for s in range(1, 7):
+		for f: Vector3 in [Vector3(1.2, 5.0, 0.0), Vector3(1.73, 7.0, 0.3), Vector3(2.2, 3.0, 0.5), Vector3(1.4, 4.0, 0.15)]:
+			var col := _hill(rect, f.x, f.y)
+			for j in SIDE:
+				for i in SIDE:
+					var past := i * 0.5 - 24.0 - sin(j * 0.055) * 3.0 - f.y / f.x
+					col[j * SIDE + i] += 0.25 * (NatureDesign.h2(i >> 2, j >> 2, 9) - 0.5) - maxf(past, 0.0) * f.z
+			var b := RockBody.build(null, rect, col, SIDE, [], [], s)
+			for st: PackedVector3Array in _stones(b):
+				var o := _over(rect, col, st, 0.0)
+				told[0] += 1
+				told[1] += int(o.y < 0.02)
+				told[2] += int(o.x > -0.02)
+				told[3] += int(st.size() > 0 and _over(rect, col, st, -1.0).y < 0.02)
+				told[4] += int(_over(rect, col, st, 0.4).x > -0.02)
+	_ok(told[0] > 500 and told[1] == 0 and told[2] == 0 and told[3] > told[0] / 2 and told[4] > 0, "RB3 %d stones on 24 other faces: %d buried, %d afloat; planted, a metre lower: %d buried; 0.4 m higher: %d afloat" % [told[0], told[1], told[2], told[3], told[4]])
 	# RB4
 	var kept := _build(rect, face, [Rect2(0, 10, 64, 20)], [Vector3(27, 48, 6)])
 	var inside := 0
@@ -136,6 +155,36 @@ func _reach(rect: Rect2, col: PackedFloat32Array, sh: Array, slope: float, push:
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = pts
 	return _out_of(rect, col, a, slope)
+
+
+## The lowest and the highest any corner of a stone stands over the ground, the stone lifted by `up`.
+func _over(rect: Rect2, col: PackedFloat32Array, st: PackedVector3Array, up: float) -> Vector2:
+	var o := Vector2(INF, -INF)
+	for p in st:
+		var g := RockBody.ground(rect, col, SIDE, p.x, p.z)
+		if not is_nan(g):
+			o = Vector2(minf(o.x, p.y + up - g), maxf(o.y, p.y + up - g))
+	return o
+
+
+## The corners of every single stone of a build.
+func _stones(b: Dictionary) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	if b.is_empty():
+		return out
+	var v: PackedVector3Array = (b["arrays"] as Array)[Mesh.ARRAY_VERTEX]
+	var seen := {}
+	var one := PackedVector3Array()
+	for k in range(0, v.size(), 3):
+		if not seen.is_empty() and not (seen.has(v[k]) or seen.has(v[k + 1]) or seen.has(v[k + 2])):
+			out.append(one)
+			one = PackedVector3Array()
+			seen.clear()
+		for p in 3:
+			seen[v[k + p]] = true
+			one.append(v[k + p])
+	out.append(one)
+	return out
 
 
 ## The boxes round the single stones of a mesh: a stone's faces share their corners' places, and stand one after another.
