@@ -1,4 +1,7 @@
-# Three lords as events: designs (DB, 29 December 2026; nothing of this is built)
+# Three lords as events: designs (DB, 29 December 2026)
+
+**Approved by the lead on 29 December. Built since: the pieces of a hall, the troll, the dragon (rules, data and words; no poses, nobody has seen them; no place in the world has such
+a hall yet). The queen waits for the trial of rising water.** What was built otherwise than written here stands at the end.
 
 For the lead to judge before the other lords follow. Asked for: an arrival, a room made for the fight, a change of the room between the
 phases, an end with weight; timing and reading before heart and blow. What exists is said as such; what is new is marked **new**.
@@ -112,3 +115,25 @@ Each of them is done when: `run_db_lords` shows the reader (who has never heard 
 the arrival, each change and the end.
 
 **What I would like to know from the lead:** (a) may a phase begin by a deed, with health as the second way? (b) may the troll stay as a pillar for good (the place keeps a mark)? (c) is "Put it back" allowed to end the dragon's fight before it begins, once in a journey?
+
+
+---
+## As built (29 December)
+`game/world/dungeons/db/`: `lord_pieces.gd` (pieces with a state; `square` and `bow` lay them out, `violations` names a bad one), `lord_event.gd` (the troll, and what all have in common), `lord_roost.gd` (the
+dragon). Data: a `hall` in the lord's row of `bosses.json`, words under `hall` in `boss_text.json`. They hold only where the plan's `mission.boss.lord.pieces` has the kind the hall `needs`; everywhere else the lord fights as he did.
+Tests: `test_db_lord_event` 20 rows, `test_db_lord_roost` 11.
+
+**Fought by bots** (`run_db_lords.gd --hall=1 --only=pillar_troll,roost_dragon --styles=hall_reader,plain_reader,stranger`). The reader has never heard of him, reads four signs of five; the hall reader knows besides what the pieces are for; the stranger only swings.
+| | tier | hall reader | plain reader | stranger |
+|---|---|---|---|---|
+| troll | 2 | 3 of 3, 30 to 36 s, 36 to 63 % health left, 21 blows | 3 of 3, 29 to 35 s, 49 to 75 % left, 21 to 30 blows | falls after 14 s, the troll at 43 % |
+| troll | 3 | 2 of 2, 28 to 30 s | 2 of 2, 26 to 29 s | falls after 13 s, the troll at 51 % |
+| dragon | 3 | 2 of 3, 67 to 173 s, once with 1 % left and seven draughts | not fought | falls after 25 s, the dragon at 65 % |
+
+**What this says.** The dragon is a fight. **The troll is too short**: half a minute without his arrival, and the pillars save blows (a third) but no time, so my own measure (two thirds of the time) is **not met**. Bots strike without a pause where a person
+takes breath; before I change a number I would like one person to play him. **Whoever only swings does not win at his own tier**; that he can when he is better dressed has not been tried.
+Tier 1 has not been fought (no hall that wide falls at tier 1).
+
+**Built otherwise than written:** the troll strikes at a pillar that is kept between them for 1.2 s (two who went round one went round it for ever). His wide swing can be parried. The dragon's bite can be parried, its tail goes all round. The dragon does not
+push him with its wings. The breath, the hot floor and the roof never take the last health, like every harm of a room. Not built: the stones that slow him in snow and rain, the smoke over the villages, the way out over the heap, the dust of his steps on the way there.
+**Halls:** a generated boss hall is 13 m across; the troll wants 24 x 18, the dragon 34 x 28 (its largest body is 13 m tall and stands in 13 m today).

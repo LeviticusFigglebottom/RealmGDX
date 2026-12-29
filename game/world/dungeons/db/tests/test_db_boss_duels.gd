@@ -178,10 +178,16 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		out["gaze"] = _three_gazes(bot, bl)
 		bot._teardown()
 		return out
+	if bl.event is LordRoost:                    # it is not there yet: he goes to the middle, and does not put it back
+		bot.hero.global_position = bl._centre_world()
+		for _i in 600:
+			bot._tick(0.05)
+			if (bl.event as LordRoost).mode == "ground":
+				break
 	bot._force_id = bl.boss_id
 	var w1 := Time.get_ticks_msec()
 	var t0 := bot.t
-	for _round in 12:
+	for _round in (80 if bl.event != null else 12):          # (one that flies breaks the fight off again and again)
 		if bot.hero.is_down() or bl.finished:
 			break
 		bot._ignored.clear()
@@ -189,6 +195,10 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		var dt := float((cfg.get("pace", {}) as Dictionary).get("fight_dt", 0.05))
 		var walk_until := bot.t + 20.0
 		while bot._foes().is_empty() and not bl.finished and not bot.hero.is_down() and bot.t < walk_until:
+			if bl.event is LordRoost and (bl.event as LordRoost).mode != "ground":      # it is in the air
+				bot._hides(dt)
+				bot._tick(dt)
+				continue
 			if not bot._close_in(bl.best.cell_to_world(bl.boss_rec().cell), float((cfg.pace as Dictionary).get("walk_mps", 2.6)) * 1.6 * dt):
 				break
 			bot._tick(dt)

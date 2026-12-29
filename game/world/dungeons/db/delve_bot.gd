@@ -571,6 +571,21 @@ func _hall_changed(_id: String, _was: String, _now: String) -> void:
 	_dirty = true
 
 
+## The dragon breathes or is on its way along its line: he makes for what will stand it, before he thinks of blows.
+func _hides(dt: float) -> bool:
+	var bl := boss_live()
+	if bl == null or not bl.event is LordRoost or bl.finished or (bl.event as LordRoost).mode == "ground":
+		return false
+	var b := bl.best
+	var go := bl.event.cover(b.world_to_cell(hero.global_position))
+	if not go.is_finite() or not _reads("cover@%d" % int(b.sim_time / 6.0)):
+		return false
+	if _blocking:
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
+	return _close_in(b.cell_to_world(go), float(pace.get("walk_mps", 2.6)) * 1.6 * dt)
+
+
 ## Out from under a roof that comes loose, as soon as he reads it; and, when he has learnt what the pillars are for (skill `lures`), to the
 ## far side of the one nearest the lord, where he waits for the stroke. True while he walks.
 func _hall_moves(bl: DbBossLive, by: float) -> bool:
@@ -589,12 +604,6 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 					out = c
 			if out.is_finite() and mid.is_finite():
 				return _close_in(b.cell_to_world(out), by * 1.4)
-	var go := bl.event.cover(me)
-	if go.is_finite() and _reads("cover@%d" % int(b.sim_time / 6.0)):
-		if _blocking:
-			hero.command(&"block", {"on": false, "dir": &""})
-			_blocking = false
-		return _close_in(b.cell_to_world(go), by * 1.3)
 	var rec := bl.boss_rec()
 	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
 			or hall.count(LordPieces.DOWN) >= 3:
@@ -1823,6 +1832,9 @@ func _fight_on() -> void:
 		if tgt.is_empty():
 			break                                 # only a lurker above: he walks on, it drops when it will
 		if _turn_from_gaze():
+			_tick(dt)
+			continue
+		if _hides(dt):                                # from a fire no guard and no roll will do for
 			_tick(dt)
 			continue
 		var incoming := _incoming(foes, pw)
