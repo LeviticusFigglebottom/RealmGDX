@@ -1094,6 +1094,7 @@ var _toast_dur := 0.0
 ## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
 const TOAST_WAITING := 4
 static var planted_cut := false      # tests only: what is pushed off the panel is gone
+static var planted_stale := false    # tests only: a line taken back is said all the same when it had to wait
 var _toasts_waiting: Array[String] = []
 
 
@@ -1117,13 +1118,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 
 
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
-func drop_toast(msg: String) -> void:
-	if _status_toast_panel == null or _status_toast_timer <= 0.0:
+## `waiting_only`: what stands there may be read to its end, but it does not come again.
+func drop_toast(msg: String, waiting_only := false) -> void:
+	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
+	if not planted_stale:
+		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
+	if waiting_only or _status_toast_panel == null or _status_toast_timer <= 0.0:
 		return
-	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg)
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != told)
 	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
 	if left.is_empty():
-		_status_toast_timer = 0.0
+		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
