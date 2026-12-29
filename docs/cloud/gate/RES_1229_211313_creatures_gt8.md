@@ -3,7 +3,7 @@
 
 **Taken by GT8.** Running: nothing. Waiting: test_biome_fauna, test_every_script_loads, test_valley_mounts, test_wild_monsters.
 
-Taken whole by GT8. **test_beast_warns and test_db_senses are not in ba470554, the branch's newest commit, nor under any other name I can see; if they live elsewhere, push them and ask anew.**
+Taken whole by GT8. **Two of the six are not in ba470554: test_beast_warns lives only on the line of c1c18af106 (23 December: claude/cloud-au-creatures, claude/prod-weapons-lords and others), which this branch does not contain; test_db_senses is on no branch I have fetched.** So whatever "beasts warn before they fight" was is not in this branch either, or came another way.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
