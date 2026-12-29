@@ -165,6 +165,7 @@ var agrarian_hub: Object = null
 var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var before_save := Callable()              # set by the clock that runs this session
+var after_load := Callable()               # likewise: a journey was loaded into this session
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -3696,6 +3697,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	for ch_v in env.get("chunks", []):
 		if ch_v is Dictionary:
 			chunk_tags.append(String((ch_v as Dictionary).get("tag", "")))
+	if after_load.is_valid():
+		after_load.call()
 	return {
 		"ok": true,
 		"path": String(res.get("path", save_path)),

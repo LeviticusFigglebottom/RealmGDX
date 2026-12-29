@@ -354,6 +354,15 @@ func _pose(pose: Dictionary) -> void:
 	rig.set_pose(pose)
 
 
+## Whether a player may kill him where he lies. The encounter says what becomes of its fallen (a companion or a hired blade gets
+## up again; an outlaw is dead), so nobody, unless its spec says `mortal`: a townsman who was struck down.
+var mortal := false
+
+
+func finishable() -> bool:
+	return mortal and super()
+
+
 func _segment() -> Array:
 	match StringName(String(spec.get("seg", ""))):
 		SEG_SHIELD:
@@ -419,7 +428,30 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 	if substeps_log.size() > 64:
 		substeps_log = substeps_log.slice(32)
 	var ct_prev := ta
-	for i in range(1, n + 1):
+	# As the hero's (RigActor._sweep_substeps): step by step only where the way comes near one of them.
+	var live: Array = style.clip(fsm.clip).active
+	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n
+	if fine == 0 and not _comes_near(cand, seen, prev, now, radius):
+		_pose_at(lerpf(ta, tb, float(n - 1) / n))
+		_pose_at(tb)
+		fsm.clip_t = t_end
+		return false
+	var i := 0
+	while i < n:
+		i += 1
+		if i > fine:
+			fine = mini(i - 1 + STRETCH, n)
+			var ct_far := lerpf(ta, tb, float(fine) / n)
+			_pose_at(ct_far)
+			var far := _segment()
+			if not _comes_near(cand, seen, prev, far, radius):
+				if fine == n:
+					_pose_at(lerpf(ta, tb, float(n - 1) / n))
+					_pose_at(tb)
+				i = fine
+				prev = far
+				ct_prev = ct_far
+				continue
 		var ct := lerpf(ta, tb, float(i) / n)
 		_pose_at(ct)
 		var seg := _segment()
@@ -458,6 +490,20 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 		prev = seg
 		ct_prev = ct
 	fsm.clip_t = t_end
+	return false
+
+
+## Whether the blade, between two places of it, can come as near to one of `cand` as _sweep_targets asks. On the straight way between them
+## it is never nearer than half of what both places are off, less the way; and it may swing aside of that (RigActor.aside).
+func _comes_near(cand: Array, seen: Dictionary, from: Array, to: Array, radius: float) -> bool:
+	var way := maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1]))
+	var most := 0.62 + radius + aside(from, to) * wide_mult
+	for cd: Array in cand:
+		if not seen.has(cd[0]):
+			var a := Geometry3D.get_closest_points_between_segments(from[0], from[1], cd[2], cd[3])
+			var b := Geometry3D.get_closest_points_between_segments(to[0], to[1], cd[2], cd[3])
+			if ((a[0] as Vector3).distance_to(a[1]) + (b[0] as Vector3).distance_to(b[1]) - way) * 0.5 <= most:
+				return true
 	return false
 
 

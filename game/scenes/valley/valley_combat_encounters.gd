@@ -647,7 +647,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
-	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
+	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else String(spec.get("weapon_id", ""))   # (a townsman: TradeWeapons.of)
 	actor.setup_fighter(spec["rig_desc"] as Dictionary if spec.get("rig_desc") is Dictionary else NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
 	# Cloud X (QA audit 1 round 2 #3): who downs the hero decides what he wakes to (defeat.json victor_kinds). The crag's
 	# outlaws are bandits (robbed, captured), a war's soldiers soldiers; only the yard's sparring partner is a brawl
@@ -656,6 +656,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.victor_kind = &"bandit"
 	elif kind in ["soldier", "chief"]:
 		actor.victor_kind = &"soldier"
+	actor.mortal = bool(spec.get("mortal", false))
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -719,7 +720,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"spar_active": bool(spec.get("spar_active", false)),
 		"aggro": false,
 		"alive": true,
-		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | parted | defeated
+		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | parted | floored (struck down, alive) | defeated
 		"state_t": 0.0,
 		"cooldown_t": 0.65,
 		"stagger_t": 0.0,
@@ -1206,7 +1207,7 @@ func apply_player_melee_hit(
 		var dist := to.length()
 		if want_id != "":
 			# The caller chose: only that one, with a little slack for the frame between its test and this call.
-			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + 0.35:
+			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + (1.2 if String(tgt.get("state", "")) == "floored" else 0.35):      # (he lies along the ground)
 				if friend:
 					best_friend = tgt
 				else:
@@ -1266,6 +1267,7 @@ func apply_player_melee_hit(
 		"swing": String(moveset.get("swing", "")),
 		"windup_s": float(moveset.get("windup_s", 1.0)),
 		"sk": sk,
+		"intent": moveset.get("intent", {}),
 	})
 	# cloud SK: after the blow, what the tree's keys do with it: a kill gives stamina back, a landed blow drives the
 	# foe back (walls and ground still hold him, nudge_target).
@@ -1322,13 +1324,14 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
 		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
-		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else 16.0,   # cloud SK magic
+		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else float(hit_info.get("poise", 16.0)),   # cloud SK magic
 		"guard_break": variant == "spell_bolt" and bool(SpellCraft.known_bolt("breaks_guard", true)),
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
 		"is_headshot": is_hs,
 		"source": variant,
+		"intent": {"locked": String(hit_info.get("locked_id", "")) == String(target["id"]), "heavy": false, "swing": -1, "way": "" if variant == "spell_bolt" else "pierce", "fists": false},
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
 
@@ -1373,6 +1376,51 @@ func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
 	})
 
 
+## Whose blood a blow on this one draws (CombatFeelHooks): {species, rig, record}.
+func blood_of(target_id: String) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(target_id, {})
+	return {"species": String(t.get("kind", "")), "rig": t.get("rig"), "record": t if not (t.get("rig") is VoxelRig) else null}
+
+
+## Whether this blow may be the end of one who lies there. The one place that says so: whoever else must be asked (that it is meant, whom
+## the law keeps) is asked here, by target["kind"] and params["intent"] (DungeonFight.intent_of).
+func _may_finish(target: Dictionary, params: Dictionary) -> bool:
+	var body := target.get("actor", null) as EncounterActor
+	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and String(params.get("source", "")) == "melee" \
+		and Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+
+
+## The hero's edge on one who lies struck down but alive (state "floored", spec `mortal`): the second cut is his death, a heavy one
+## may be at once (RigActor.finishing). An arrow, a spell, a club, a fist or an ally's blow does nothing to him.
+func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_pos: Vector3, hit_dir: Vector3) -> Dictionary:
+	var tid := String(target["id"])
+	var body := target.get("actor", null) as EncounterActor
+	var way := Blood.way_of(String(params.get("archetype", "")))
+	if not _may_finish(target, params):
+		return {"hit": false, "target_id": tid, "damage": 0.0, "hit_stop_ms": 0, "reason": "floored"}
+	var dead := body.finishing(damage, "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
+	if dead:
+		body.die(Vector3(hit_dir.x, 0.0, hit_dir.z))
+		target["alive"] = false
+		target["state"] = "defeated"
+		target["corpse_t"] = _CORPSE_S
+		var col := target.get("collider", null) as StaticBody3D
+		if col != null and is_instance_valid(col):
+			col.collision_layer = 0
+	_hit_seq += 1
+	var result := {
+		"hit": true, "hit_seq": _hit_seq, "target_id": tid, "target_name": String(target["display_name"]), "target_kind": String(target["kind"]),
+		"armor_type": String(target.get("armor_type", "none")), "armor_dr": 0.0, "effective_dr": 0.0, "damage": snappedf(damage, 0.1), "raw_damage": snappedf(damage, 0.1),
+		"damage_ratio": 1.0, "hp": 0.0, "max_hp": float(target["max_hp"]), "blocked": false, "guard_broken": false, "staggered": false, "is_headshot": false,
+		"defeated": dead, "finished": dead, "spar_yielded": false, "hit_stop_ms": int(params.get("hit_stop_ms", 60)), "spark_pos": hit_pos, "sparks_spawned": 0,
+		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": "melee", "intent": params.get("intent", {}),
+	}
+	_last_hit_target_id = tid
+	_last_hit_event = result.duplicate(true)
+	combat_hit.emit(result)
+	return result
+
+
 func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictionary:
 	var tid := String(target["id"])
 	var kind := String(target["kind"])
@@ -1386,8 +1434,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_dir: Vector3 = params.get("hit_dir", Vector3.FORWARD) as Vector3
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
-	if kind == TOWNSMAN and (not bool(target.get("meant", false)) or String(target["state"]) == "floored"):
+	if kind == TOWNSMAN and not bool(target.get("meant", false)):
 		return {"hit": false, "target_id": tid, "reason": "not_meant"}      # a stray shot, whatever flies about in a fight
+	if String(target.get("state", "")) == "floored":
+		return _finish_floored(target, params, raw_dmg, hit_pos, hit_dir)
 	if kind == "duelist" and not bool(target.get("present", true)):
 		return {"hit": false, "target_id": tid, "reason": "away"}
 	# A bout is asked for (start_sparring_duel). A cut at him outside one, a swing still in the air as he yields among
@@ -1585,6 +1635,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"impact_material": imp_mat,
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
+		"intent": params.get("intent", {}),       # DungeonFight.intent_of: whether the hero meant it
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
@@ -1957,6 +2008,13 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 		var pos: Vector3 = t["pos"]
 		var state := String(t.get("state", "idle"))
 		var windup := maxf(float(t.get("windup_sec", 0.0)), 0.0001)
+		var fell := t.get("actor", null) as EncounterActor if state == "floored" else null
+		var lying := fell != null and is_instance_valid(fell) and fell.finishable() and fell.downed_t >= RigActor.MERCY_S
+		if lying:
+			for hb: Hurtbox in fell._hurt_areas():          # his middle is no longer over where his feet were
+				if hb.zone == &"torso":
+					pos = Vector3(hb.centre().x, pos.y, hb.centre().z)
+			h = 0.5
 		out.append({
 			"id": String(t["id"]),
 			"encounter_id": String(t["id"]),
@@ -1965,6 +2023,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"point": pos + Vector3(0.0, h * 0.68, 0.0),
 			"height": h,
 			"valid": bool(t.get("alive", false)) and present and state != "yielded" and state != "floored",
+			"lying": lying,            # at his mercy: an edge may still meet him, nothing locks him
 			"fallen": state == "defeated" and float(t.get("corpse_t", -1.0)) > 0.0,
 			"kind": kind,
 			"name": String(t.get("display_name", kind.capitalize())),

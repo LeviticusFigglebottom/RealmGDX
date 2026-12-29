@@ -78,7 +78,6 @@ var _master_goal := ""
 var _last_surface := -1
 var _audio_bridge: WorldAudioBridge = null
 var _we_ice: ValleyWeIce = null
-var _we_ice_checked := false
 var _host_cached: Node = null
 var _host_lv: LivingValley = null
 
@@ -540,15 +539,14 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	var lv := _host_lv
 	var sess: ValleySession = lv.session if lv != null else _session()
 	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
-	var snow := float(wsim.ground_snow_bps) / 10000.0 if (wsim != null and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0) else 0.0
+	var snow := WeatherActs.snow01(sess)      # lying snow, whether or not the weather has consequences
 	var s := int(VoxelPalette.Surface.SOIL)
 	if lv != null and world != null:
 		if lv._in_dungeon:
 			s = int(VoxelPalette.Surface.STONE)
 		else:
-			if not _we_ice_checked or (_we_ice != null and not is_instance_valid(_we_ice)):
+			if not is_instance_valid(_we_ice):
 				_we_ice = lv.get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
-				_we_ice_checked = true
 			var probe := Vector3(p.x, p.y + 0.05, p.z)
 			if _we_ice != null and _we_ice.carries(probe):
 				s = int(VoxelPalette.Surface.GLASS)

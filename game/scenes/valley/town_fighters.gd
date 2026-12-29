@@ -319,6 +319,10 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	f["yaw"] = a.yaw
 	var actor := f["actor"] as EncounterActor
 	actor.place(a.pos, a.yaw)
+	if a.held_r != &"" and a.held_r != &"spear":        # what they had in their hands is still there: the smith's hammer, the tankard
+		actor.rig.hold(&"weapon_r", AiProps.make_prop(a.held_r))
+	if a.held_l != &"":
+		actor.rig.hold(&"weapon_l", AiProps.make_prop(a.held_l))
 	runs.erase(a.eid)
 	res.external_hold[a.eid] = HOLD
 	a.hidden_as_duelist = true
