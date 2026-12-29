@@ -123,6 +123,8 @@ func find_meeting(slot: int, marching_army: int = 0) -> Dictionary:
 				why = "march"
 			elif _dist(here, a) <= reach_vox and _dist(here, b) <= reach_vox and (d <= meet_vox or same_goal):
 				why = "near"
+			if why == "near" and not planted_hopeless and hopeless(int(a.get("troops", 0)), int(b.get("troops", 0))):
+				continue                    # forty do not offer battle to nine hundred: the Chronicle tells how they fared
 			if why == "":
 				continue
 			var ours := a
@@ -140,6 +142,16 @@ func find_meeting(slot: int, marching_army: int = 0) -> Dictionary:
 				best = {"ours": int(ours.id), "theirs": int(theirs.id), "our_realm": int(ours.owner),
 					"their_realm": int(theirs.owner), "why": why, "dist_m": d / VOX_PER_M}
 	return best
+
+
+## One host so far outnumbers the other that nobody would draw up a line. Who marches with the small one has chosen it (`march`).
+const HOPELESS := 6
+
+static var planted_hopeless := false      # tests: every meeting is a field, as before
+
+
+static func hopeless(ta: int, tb: int) -> bool:
+	return maxi(ta, tb) >= HOPELESS * maxi(1, mini(ta, tb))
 
 
 ## The valley realm's host and one live host of a realm it is at war with ({} if there is none): the dev/test entry's

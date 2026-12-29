@@ -31,6 +31,8 @@ static func mount(valley: Node) -> Node:
 		if cfg is Dictionary and (cfg as Dictionary).has("start_hour"):
 			start_h = clampf(float((cfg as Dictionary)["start_hour"]), 0.0, 23.99)
 		clock.call(&"begin_journey", start_h)
+	else:
+		clock.call(&"refresh_quests")      # the save may be from the middle of a day's round
 	# Lane M: the realm watch follows the clock (two day jobs) and proclaims what is already going on now, so a war
 	# or a host in the field is visible in the first session (GAME_PLAN 4.2).
 	var rw: RealmWatch = sess.realm_watch

@@ -869,6 +869,7 @@ class _BuildState:
 		lot = ls
 		mats = pr.materials
 		host = InteriorHost.new(v, M4BiomeData.aliased_palette(p))
+		host.pieces = pl.get("pieces")
 		kit = M4StructureBuilder._M4Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -894,6 +895,8 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if is_instance_valid(host.pieces):
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_dark(da: Dictionary, p: Vector3i, id: int) -> void:
@@ -1379,6 +1382,7 @@ static func ceiling_lantern(st: _BuildState, lx: int, ceil_y: int, lz: int, floo
 
 
 static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := true) -> void:
+	st.host.open(&"pallet_bed")
 	var frame_g: StringName = st.mats.timber
 	if along_x:
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 15, fy + 1, lz + 8), false, frame_g)
@@ -1388,6 +1392,7 @@ static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := tr
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 8, fy + 1, lz + 15), false, frame_g)
 		st.fill_box_g(Vector3i(lx + 1, fy + 2, lz + 1), Vector3i(lx + 7, fy + 3, lz + 14), &"quilt", 0)
 		st.fill_box_g(Vector3i(lx + 1, fy + 3, lz + 1), Vector3i(lx + 7, fy + 4, lz + 4), &"linen", 0)
+	st.host.close()
 
 
 static func build_ribbed_dome(st: _BuildState, cx: int, base_y: int, cz: int, rad: int, dome_h: int,
@@ -2098,8 +2103,9 @@ static func _build_cathedral(st: _BuildState) -> void:
 
 	# Interior Nave Furnishings: Twin oak pew rows south of crossing (keeping transept crossing z=48..72 100% open!)
 	for pz in range(74, 102, 12):
-		st.fill_timber_box(Vector3i(nave_x0 + 8, g_y, pz), Vector3i(mid_x - 11, g_y + 7, pz + 4), false, st.mats.timber)
-		st.fill_timber_box(Vector3i(mid_x + 11, g_y, pz), Vector3i(nave_x1 - 8, g_y + 7, pz + 4), false, st.mats.timber)
+		var aisle := 13 if int(st.plan.get("rooms", 0)) >= 1 else 11       # to each side of the middle
+		st.fill_timber_box(Vector3i(nave_x0 + 8, g_y, pz), Vector3i(mid_x - aisle, g_y + 7, pz + 4), false, st.mats.timber)
+		st.fill_timber_box(Vector3i(mid_x + aisle, g_y, pz), Vector3i(nave_x1 - 8, g_y + 7, pz + 4), false, st.mats.timber)
 	st.place_m5(&"altar_stone", Vector3i(mid_x, g_y, 24), {facing = Vector3i(0, 0, 1)})
 	# Golden nave chandeliers hung high >= 48 above floor
 	ceiling_lantern(st, mid_x, wall_top - 2, 84, g_y, false)
@@ -2146,7 +2152,8 @@ static func _build_monastery(st: _BuildState) -> void:
 	var nx0 := 16
 	var nx1 := 124
 	var nz0 := 10
-	var nz1 := 44
+	var fit := int(st.plan.get("rooms", 0)) >= 1
+	var nz1 := 50 if fit else 44                 # a metre of floor beside the stair, where 0.7 m was
 	st.fill_stone_box(Vector3i(nx0, -6, nz0), Vector3i(nx1, g_y - 1, nz1), st_g)
 	st.fill_box_g(Vector3i(nx0 + 3, g_y - 1, nz0 + 3), Vector3i(nx1 - 3, g_y - 1, nz1 - 3), st.mats.floor, -1)
 	st.fill_stone_box(Vector3i(nx0, g_y, nz0), Vector3i(nx1, u_y + 38, nz0 + 2), st_g)
@@ -2158,7 +2165,7 @@ static func _build_monastery(st: _BuildState) -> void:
 	st.fill_box_g(Vector3i(nx0 + 3, u_y - 1, nz0 + 3), Vector3i(nx1 - 3, u_y - 1, nz1 - 3), st.mats.plank, -1)
 	# Pitched Abbey Church Roof + Iconic Stone Bell-Cote on West-Center Ridge (rises to y = 134!)
 	st.fill_stone_box(Vector3i(nx0, u_y + 38, nz0), Vector3i(nx1, u_y + 39, nz1), st_g)
-	for step in 18:
+	for step in (21 if fit else 18):
 		var ry := u_y + 40 + step
 		var rz0 := nz0 - 2 + step
 		var rz1 := nz1 + 2 - step

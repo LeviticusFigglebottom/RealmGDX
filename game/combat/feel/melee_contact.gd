@@ -63,6 +63,8 @@ static func blade_gap(seg: Array, row: Dictionary, boxes: Array) -> Array:
 
 ## The target's hurtboxes when it is a rigged fighter, else [].
 static func boxes_of(row: Dictionary) -> Array:
+	if bool(row.get("lying", false)):
+		return []                             # (he stoops to one who lies there, as to a rat: STOOP_M)
 	var n: Variant = row.get("node", null)
 	return (n as RigActor)._hurt_areas() if (n is RigActor and is_instance_valid(n)) else []
 

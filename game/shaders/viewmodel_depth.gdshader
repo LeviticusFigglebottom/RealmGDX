@@ -14,6 +14,7 @@ shader_type spatial;
 render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/body_marks.gdshaderinc"
+#include "res://shaders/include/blood.gdshaderinc"
 
 uniform float depth_scale : hint_range(0.02, 1.0) = 0.12;
 uniform float viewmodel_fov : hint_range(0.0, 110.0) = 62.0;
@@ -37,7 +38,10 @@ uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;
 instance uniform vec4 body_marks = vec4(0.0);   // as rig_voxel.gdshader's
+instance uniform vec4 blood_look = vec4(0.0);   // as rig_voxel.gdshader's
+instance uniform vec4 wound_a0 = vec4(0.0);     // as there: where a weapon's blade is
 varying float v_glow;
+varying vec3 v_own;
 varying flat float v_reach;
 varying float v_surface_kind;
 
@@ -45,6 +49,7 @@ void vertex() {
 	v_surface_kind = UV.y;
 	v_glow = UV.x;
 	v_reach = UV.x;
+	v_own = VERTEX;
 	vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (viewmodel_fov > 1.0) {
 		float cam_cot_y = abs(PROJECTION_MATRIX[1][1]);
@@ -92,6 +97,13 @@ void fragment() {
 			eff_rough = clamp(eff_rough, 0.62, 0.84);
 			eff_spec = max(eff_spec, 0.30);
 		}
+	}
+
+	if (blood_look.a > 0.0 && blade_blood(v_own, blood_look.a, wound_a0, step(abs(v_surface_kind - 4.0), 0.5)) > 0.5) {
+		base_albedo = bloodied(base_albedo, 1.0, blood_look.rgb * 0.85);     // (the hands stand in brighter light than the world)
+		eff_metal = 0.0;
+		eff_rough = 0.6;
+		eff_spec = 0.08;
 	}
 
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);

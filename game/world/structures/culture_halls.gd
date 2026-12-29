@@ -110,23 +110,28 @@ func _sign(x: int, y: int, z: int, rows: Array, key: Dictionary, wood: StringNam
 
 
 func _table(x0: int, z0: int, x1: int, z1: int, y := 1, bench := true) -> void:
+	_piece(&"table")
 	for x: int in [x0 + 1, x1 - 1]:
 		for z: int in [z0 + 1, z1 - 1]:
 			post(x, y, z, y + 9, 0, &"oak")
 	box(x0, y + 10, z0, x1, y + 11, z1, &"plank")
+	_done()
 	if bench:
 		for z2: int in [z0 - 7, z1 + 4]:
 			_bench(x0, z2, x1, z2 + 3, y)
 
 
 func _bench(x0: int, z0: int, x1: int, z1: int, y := 1) -> void:
+	_piece(&"bench")
 	box(x0, y + 5, z0, x1, y + 6, z1, &"plank")
 	for k: Vector2i in [Vector2i(x0, z0), Vector2i(x1, z0), Vector2i(x0, z1), Vector2i(x1, z1)]:
 		post(k.x, y, k.y, y + 4, 0, &"oak")
+	_done()
 
 
 ## Shelves against a wall that looks to +z (`s` 1) or -z (-1), goods on them.
 func _shelves(x0: int, x1: int, z: int, y: int, s: int, rows := 3) -> void:
+	_piece(&"stocked_shelf")
 	var goods: Array[StringName] = [&"straw", &"rpaint", &"linen", &"ochre", &"tunic", &"belt", &"ochre"]
 	for x: int in [x0, x1]:
 		box(x, y, mini(z, z + s * 5), x, y + rows * 10 + 1, maxi(z, z + s * 5), &"oak")
@@ -141,32 +146,41 @@ func _shelves(x0: int, x1: int, z: int, y: int, s: int, rows := 3) -> void:
 			box(x2, y + r * 10 + 2, mini(z + s, z + s * 4), x2 + ww - 1, y + r * 10 + 4 + int(VoxelVolume.hash3(x2, r, 5) * 4.0), maxi(z + s, z + s * 4), goods[posmod(k + x2, goods.size())])
 			x2 += ww + 1
 			k += 1
+	_done()
 
 
 func _barrel(x: int, y: int, z: int, r := 4, hh := 11) -> void:
+	_piece(&"barrel")
 	drum(x, z, y, y + hh, 0.0, float(r) + 0.3, &"plank")
 	for yy: int in [y + 2, y + hh - 2]:
 		drum(x, z, yy, yy, float(r) - 0.6, float(r) + 0.3, IRON)
+	_done()
 
 
 func _sack(x: int, y: int, z: int, g: StringName = &"linen") -> void:
+	_piece(&"sack")
 	for iy in 8:
 		var r := 3.6 - absf(float(iy) - 3.0) * 0.35
 		drum(x, z, y + iy, y + iy, 0.0, r, g)
 	put(x, y + 8, z, &"rope")
+	_done()
 
 
 func _fire(x: int, y: int, z: int, hx: int, hz: int) -> void:
+	_piece(&"interior_hearth")
 	for a in range(-hx, hx + 1):
 		for b in range(-hz, hz + 1):
 			put(x + a, y, z + b, &"cobble" if absi(a) > hx - 2 or absi(b) > hz - 2 else &"ember")
 	rod(Vector3(x - hx + 2, y + 1, z - 1), Vector3(x + hx - 2, y + 2, z + 1), 0.7, &"char")
+	_done()
 
 
 func _bed(x: int, z: int, y: int, cover: StringName) -> void:
+	_piece(&"bed")
 	box(x, y, z, x + 13, y + 4, z + 25, &"plank")
 	box(x + 1, y + 5, z + 1, x + 12, y + 6, z + 24, cover)
 	box(x + 1, y + 7, z + 1, x + 12, y + 8, z + 5, &"linen")
+	_done()
 
 
 ## A lantern on a chain from what is over it.
@@ -267,7 +281,7 @@ func _chief_blackhouse() -> void:
 	var zf := zc + int(half)
 	box(cx - 18, -4, zf - 12, cx + 18, 42, zf + 4, &"ashlar")
 	box(cx - 20, 43, zf - 13, cx + 20, 46, zf + 5, &"drystone")
-	doorway(cx, 1, zf - 13, zf + 4, 20, 34, &"oak")
+	doorway(cx, 1, zf - 13, zf + 4, 20, 34 if rooms < 1 else 37, &"oak")
 	_antlers(cx, 39, zf + 5)
 	for k in 8:
 		var sx: int = cx + (28 + (k / 2) * 14) * (1 if k % 2 == 0 else -1)
@@ -407,6 +421,7 @@ func _water_court() -> void:
 	var a1 := cx + 46
 	var b0 := 66
 	var b1 := z1 - 30
+	var up := 5 if rooms >= 1 else 0            # the arches' shoulders were at a tall one's brow
 	clear(a0, 1, b0, a1, 66, b1)
 	for iz in range(b0 - 4, b1 + 5):
 		for ix in range(a0 - 4, a1 + 5):
@@ -415,7 +430,7 @@ func _water_court() -> void:
 				for y in range(1, 49):
 					var k := posmod((ix - cx + 9) if (iz < b0 or iz > b1) else (iz - (b0 + b1) / 2 + 9), 18)
 					var q := (float(k) - 9.0) / 7.0
-					if absf(q) < 1.0 and y < 26 + int(sqrt(1.0 - q * q) * 10.0):
+					if absf(q) < 1.0 and y < 26 + up + int(sqrt(1.0 - q * q) * 10.0):
 						gone(ix, y, iz)
 					else:
 						put(ix, y, iz, &"bluewash" if y > 42 and posmod(ix + iz + y, 6) < 3 else g)
@@ -453,7 +468,7 @@ func _water_court() -> void:
 	for sx: int in [-1, 1]:                                        # passages to both sides of the court, 
 		var rx: int = cx + sx * 62
 		clear(rx - 9, 1, b0 + 6, rx + 9, 46, b1 - 4)
-		clear(mini(cx + sx * 46, cx + sx * 56), 1, bz - 8, maxi(cx + sx * 46, cx + sx * 56), 30, bz + 8)
+		clear(mini(cx + sx * 46, cx + sx * 56), 1, bz - 8, maxi(cx + sx * 46, cx + sx * 56), 30 + up, bz + 8)
 	# the gate: a pointed arch in tiles as tall as the wall, two lamps
 	box(cx - 22, 0, z1 - 4, cx + 22, 62, z1 + 3, g)
 	for y3 in range(1, 60):
@@ -503,9 +518,9 @@ func _village_hall() -> void:
 	put(x0 + 29, 13, z0 + 30, &"lamp")
 	box(x0 + 27, 13, z0 + 40, x0 + 32, 13, z0 + 46, &"whitewash")
 	for k in 3:
-		_bench(cx - 32 + k * 14, z0 + 8, cx - 29 + k * 14, z0 + 26)
+		_bench(cx - 32 + k * 14, z0 + 8, cx - 29 + k * 14, z0 + (26 if rooms < 1 else 23))
 	for k2 in 2:
-		_bench(cx - 32 + k2 * 14, z1 - 26, cx - 29 + k2 * 14, z1 - 8)
+		_bench(cx - 32 + k2 * 14, z1 - (26 if rooms < 1 else 23), cx - 29 + k2 * 14, z1 - 8)
 	box(x1 - 14, 1, cz_of(z0, z1) - 14, x1 - 4, 44, cz_of(z0, z1) + 14, &"brick")
 	clear(x1 - 14, 1, cz_of(z0, z1) - 8, x1 - 8, 17, cz_of(z0, z1) + 8)
 	_fire(x1 - 11, 1, cz_of(z0, z1), 3, 7)
@@ -658,13 +673,14 @@ func _money_room(x0: int, z0: int, x1: int, z1: int, y: int, deep: int, wall: St
 				stone(ix, iy, zw + t, wall, ix)
 	box(x0, y + 40, z0, x1, y + 42, zw + 3, &"plank")                   # its own ceiling
 	var dx := x0 + 14
-	for iy2 in range(y, y + 28):                                       # the hole, and the door on its hinge into the room
+	var hh := 28 if rooms < 1 else 34                                  # 1.75 m was a door to stoop under
+	for iy2 in range(y, y + hh):                                       # the hole, and the door on its hinge into the room
 		for ix2 in range(dx - 8, dx + 9):
 			for t2 in 4:
 				gone(ix2, iy2, zw + t2)
 		for k in 15:
 			put(dx + 10, iy2, zw + 4 + k, IRON if posmod(iy2, 7) == 0 or posmod(k, 7) == 0 else &"dstone")
-	box(dx - 10, y + 28, zw + 4, dx + 9, y + 30, zw + 4, IRON)
+	box(dx - 10, y + hh, zw + 4, dx + 9, y + hh + 2, zw + 4, IRON)
 	put(dx + 9, y + 13, zw + 14, &"ochre")
 	# within: coffers, and the shelf
 	var x2 := dx + 14
@@ -882,12 +898,15 @@ func _general_store() -> void:
 
 
 func _sack_low(x: int, y: int, z: int, g: StringName) -> void:
+	_piece(&"small_sack")
 	for iy in 4:
 		drum(x, z, y + iy, y + iy, 0.0, 3.0 - float(iy) * 0.5, g)
+	_done()
 
 
 ## A shop's counter along x: boards on a panelled front, scales and a jar on it.
 func _counter(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
+	_piece(&"counter")
 	for ix in range(x0, x1 + 1):
 		for iy in range(y, y + 13):
 			for iz in range(z0, z1 + 1):
@@ -902,30 +921,32 @@ func _counter(x0: int, z0: int, x1: int, z1: int, y: int) -> void:
 		box(sx + s - 2, y + 16, zm - 1, sx + s + 2, y + 16, zm + 1, &"ochre")
 	drum(x0 + 8, zm, y + 14, y + 20, 0.0, 2.4, &"pot")
 	box(x0 + 18, y + 14, zm - 1, x0 + 26, y + 15, zm + 1, &"linen")
+	_done()
 
 
 ## Clanfolk: a blackhouse that sells: dry stone and roped thatch, a hatch of driftwood boards in the front, creels and peat by the wall.
 func _clan_store() -> void:
+	var up := 5 if rooms >= 1 else 0            # one stooped under its eaves
 	var x0 := 8
 	var x1 := w - 9
 	var z0 := 8
 	var z1 := 94
 	var g: StringName = &"straw" if rnd(8) < 0.5 else &"turf"
-	_walls(x0, z0, x1, z1, 30, 66, 0, &"drystone", &"path", true, 9, 0.8)
-	_gable(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 31, 68, 0, g, true, 0.8)
+	_walls(x0, z0, x1, z1, 30 + up, 66 + up, 0, &"drystone", &"path", true, 9, 0.8)
+	_gable(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 31 + up, 68 + up, 0, g, true, 0.8)
 	for x in range(x0 + 12, x1 - 8, 16):                            # ropes over the ridge, a stone at each end
 		for iz in range(z0 + 4, z1 - 3):
 			var q := absf(float(iz - cz_of(z0, z1))) / (float(z1 - z0 - 8) * 0.5)
-			put(x, roundi(lerpf(68.0, 31.0, pow(q, 0.8))) + 1, iz, &"ligger")
+			put(x, roundi(lerpf(68.0, 31.0, pow(q, 0.8))) + 1 + up, iz, &"ligger")
 		for z: int in [z0 + 1, z1 - 2]:
-			box(x - 1, 28, z - 1, x + 1, 33, z + 1, &"drystone")
-	doorway(cx, 1, z1 - 9, z1, 20, 32, &"oak")
+			box(x - 1, 28 + up, z - 1, x + 1, 33 + up, z + 1, &"drystone")
+	doorway(cx, 1, z1 - 9, z1, 20, 32 + up, &"oak")
 	for ix0 in range(cx - 12, cx + 13):                               # the thatch cut back over the door
-		for iy0 in range(1, 33):
+		for iy0 in range(1, 33 + up):
 			for iz0 in range(z1 - 12, z1 + 1):
 				if absi(ix0 - cx) <= 10:
 					gone(ix0, iy0, iz0)
-	box(cx - 14, 33, z1 - 10, cx + 14, 36, z1 + 1, &"ashlar")
+	box(cx - 14, 33 + up, z1 - 10, cx + 14, 36 + up, z1 + 1, &"ashlar")
 	for h2: int in [cx - 42, cx + 42]:                               # two hatches, their shutters down for a board
 		for ix in range(h2 - 12, h2 + 13):
 			for iy in range(12, 27):
@@ -950,7 +971,7 @@ func _clan_store() -> void:
 	_barrel(x0 + 15, 1, z1 - 34)
 	_barrel(x0 + 15, 1, z1 - 22)
 	_sack(x0 + 15, 1, z0 + 28)
-	drum(cx + 40, z1 - 24, 48, 62, 0.0, 2.6, &"soot")
+	drum(cx + 40, z1 - 24, 48, 62 + up, 0.0, 2.6, &"soot")
 	uses.append_array([["counter", [[cx, z0 + 36]]], ["hearth", [[cx + 28, z1 - 24]]]])
 
 
@@ -1146,18 +1167,19 @@ func _hung_sign(x: int, y: int, z: int, rows: Array, key: Dictionary, wood: Stri
 
 ## Clanfolk: a long low byre of dry stone for the garrons, turf over it, a fold of field stones before it.
 func _clan_stable() -> void:
+	var up := 5 if rooms >= 1 else 0            # one stooped under its eaves
 	var x0 := 10
 	var x1 := w - 11
 	var z0 := 8
 	var z1 := 104
-	_walls(x0, z0, x1, z1, 30, 66, 0, &"drystone", &"cobble", true, 9, 0.8)
-	_gable(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 31, 68, 0, &"turf", true, 0.8)
-	doorway(cx, 1, z1 - 9, z1, 30, 32, &"oak")
+	_walls(x0, z0, x1, z1, 30 + up, 66 + up, 0, &"drystone", &"cobble", true, 9, 0.8)
+	_gable(x0 + 4, z0 + 4, x1 - 4, z1 - 4, 31 + up, 68 + up, 0, &"turf", true, 0.8)
+	doorway(cx, 1, z1 - 9, z1, 30, 32 + up, &"oak")
 	for ix0 in range(cx - 15, cx + 16):
-		for iy0 in range(1, 33):
+		for iy0 in range(1, 33 + up):
 			for iz0 in range(z1 - 14, z1 + 1):
 				gone(ix0, iy0, iz0)
-	box(cx - 19, 33, z1 - 10, cx + 19, 36, z1 + 1, &"ashlar")
+	box(cx - 19, 33 + up, z1 - 10, cx + 19, 36 + up, z1 + 1, &"ashlar")
 	_boxes(x0 + 12, 5, 33, z0 + 32, 23)
 	_bed(x0 + 12, z1 - 38, 1, &"rug")
 	_hayrick(x1 - 24, z1 - 24, 9, 20)
@@ -1185,8 +1207,9 @@ func _clan_stable() -> void:
 func _horse_lines() -> void:
 	var zt := 60
 	var r := 52.0
-	_felt(cx, zt, r, 28, 34, 3)
-	_yurt_door(cx, zt, int(r), 32)
+	var up := 5 if rooms >= 1 else 0            # one stooped under its eaves
+	_felt(cx, zt, r, 28 + up, 34, 3)
+	_yurt_door(cx, zt, int(r), 32 + up)
 	for ix in range(0, w):                                                  # packed ground before it
 		for iz in range(zt + int(r) + 1, d - 4):
 			if absi(ix - cx) < 88 and not filled(ix, 0, iz):
@@ -1746,7 +1769,7 @@ func _canopy_store() -> void:
 func _burrow_store() -> void:
 	var wall: StringName = [&"rosewash", &"plast", &"ochre"][int(rnd(13) * 2.99)]
 	_mound(82.0, 58.0, 54, 58, 102)
-	_burrow_room(26, 100, 48)
+	_burrow_room(26, 100, 48, 6 if rooms >= 1 else 0)
 	_burrow_front(102, 68, 44, wall)
 	_hobbit_door(cx - 30, 102)
 	var b := cx + 36                                                     # the shop's own round window, open, and its bench
@@ -1768,7 +1791,7 @@ func _burrow_store() -> void:
 	_shelves(cx - 28, cx + 28, 27, 1, 1, 2)
 	_counter(cx - 26, 40, cx + 26, 44, 1)
 	_fire(cx + 36, 1, 60, 4, 4)
-	_barrel(cx - 38, 1, 50, 4, 9)
+	_barrel(cx - 38, 1, 38 if rooms >= 1 else 50, 4, 9)                  # at the counter's end, off the way in
 	uses.append_array([["counter", [[cx, 56]]], ["window", [[b, 84]]], ["hearth", [[cx + 24, 66]]]])
 
 
@@ -1788,7 +1811,7 @@ func _hold_store() -> void:
 		box(b - 14, 9, 94, b + 14, 12, 108, &"basalt")
 		box(b - 12, 0, 100, b + 12, 8, 105, &"ashlar")
 		for k in 3:
-			_sack_low(b - 8 + k * 8, 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
+			_sack_low(b + (k - 1) * (7 if rooms >= 1 else 8), 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
 		clear(mini(b - s * 14, b), 13, 86, maxi(b - s * 14, b), 28, 94)
 	_vent(cx + 50, 40, 44, 78, 8)
 	box(cx - 14, 40, 103, cx - 14, 50, 104, IRON)
@@ -1836,7 +1859,7 @@ func _basilica() -> void:
 			for y3 in range(46, 96 + int(float(36 - absi(ix2 - cx)) * 0.5)):
 				put(ix2, y3, z2, &"whitewash")
 	_tiles(cx - 42, z0 - 4, cx + 42, z1 + 5, func(ix: int, _iz: int) -> float: return 116.0 - float(absi(ix - cx)) * 0.5)
-	for z3 in range(z0 + 22, z1 - 8, 28):                                 # the two rows of columns
+	for z3 in range(z0 + 22, z1 - 8, 28 if rooms < 1 else 34):                                 # the two rows of columns
 		for s2: int in [-1, 1]:
 			_column(cx + s2 * 34, z3, 6, 46, 3)
 	# the niche and the judge's dais

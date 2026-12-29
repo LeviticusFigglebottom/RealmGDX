@@ -47,6 +47,9 @@ var _own_arms := false
 const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
+const FP_BEHIND_M := 0.22          # his eye is never further behind his hips than this while he is on his feet ...
+const FP_OVER_M := 0.48            # ... and, thrown back that far, no lower over them
+static var eye_over_belt := true   # a planted fault: it is (test_view_heave VB)
 const FP_EYE := Vector3(0.0, 2.7, -2.5) / 16.0  # head-bone space: behind the neck (see update_camera)
 const FP_FOV := 62.0             # used when no prefs store is bound; the pref camera.fov_deg wins (default 62)
 const TP_FOV := 52.0             # third-person vertical FOV (pref camera.tp_fov_deg when the store has it)
@@ -259,6 +262,7 @@ var _block_stun_prev := 0.0
 ## player tools); otherwise commands go through the bus, validated against `p_slot`.
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
+	a.fallen_judge = _fallen_off
 	readiness.watch(a)
 	a.rests_arms = true
 	slot = p_slot
@@ -577,6 +581,45 @@ func aim_ray() -> Dictionary:
 	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
 	var at := actor.global_position + Vector3(0.0, 1.34, 0.0) if actor != null else Vector3.ZERO
 	return {"origin": at, "forward": (-cb.z).normalized(), "from_camera": false}
+
+
+const FALLEN_OFF_M := 0.45     # this near the middle of his view (m, at the body)
+const FALLEN_REACH_M := 2.0
+const FALLEN_TP_PITCH := -0.42 # over his shoulder: the camera tilted this far (it stands at TP_INITIAL_PITCH by itself)
+
+## How far from the middle of the view one who lies on the ground is (m), INF when the player does not look down at him: with
+## his own eyes what the crosshair is on, over his shoulder the way the camera is turned and tilted (its line runs through the
+## hero's breast, and comes down metres beyond a man at his feet). Mouse and stick turn the same view. While somebody is
+## locked it is him he means; only in his own view, where the lock does not turn the lens, may he look down at one who lies
+## at his feet while the locked one is far out of his reach (LOCK_FAR_M).
+func _fallen_off(t: RigActor) -> float:
+	var fp := view == &"fp"
+	if actor == null or (lock != null and lock.target_id != "" and not (fp and _locked_far())):
+		return INF
+	var out := INF
+	var way := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	var eye := aim_ray()
+	for hb: Hurtbox in t._hurt_areas():
+		if hb.zone == &"arm":
+			continue
+		var at := hb.centre()
+		var flat := Vector3(at.x - actor.global_position.x, 0.0, at.z - actor.global_position.z)
+		if flat.length() > FALLEN_REACH_M:
+			continue
+		if fp:
+			var to := at - (eye.origin as Vector3)
+			if to.dot(eye.forward) > 0.0:
+				out = minf(out, to.cross(eye.forward).length())
+		elif cam_pitch < FALLEN_TP_PITCH and flat.dot(way) > -0.2:
+			out = minf(out, flat.cross(way).length())
+	return out if out <= FALLEN_OFF_M else INF
+
+
+const LOCK_FAR_M := 4.0
+
+func _locked_far() -> bool:
+	var at: Variant = lock.current().get("point", null)
+	return at is Vector3 and (at as Vector3).is_finite() and (at as Vector3).distance_to(actor.global_position) > LOCK_FAR_M
 
 
 ## A short camera kick for a hit taken or a guard break (feedback.json camera_shake). Nothing under motion
@@ -1170,8 +1213,8 @@ func poll(dt: float) -> void:
 	var yield_active := _hold_action_active(&"yield")
 	if yield_active:
 		_yield_t += dt
-		if _yield_t >= YIELD_HOLD and not actor.yielded:
-			_send(&"yield", {})
+		if _yield_t >= YIELD_HOLD:           # on his knees already: the same key has him up again
+			_send(&"yield", {"rise": true} if actor.yielded else {})
 			_yield_t = -99.0
 			if input_binder != null and input_binder.is_toggle_mode(slot, "yield"):
 				input_binder.on_action_press(slot, "yield")
@@ -1786,6 +1829,13 @@ func update_camera(dt: float = -1.0) -> void:
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := drawn * head.global_transform * FP_EYE
 		eye.y = _calm_eye(eye.y - body.origin.y, eff_dt) + body.origin.y
+		if eye_over_belt and not actor.is_down() and not actor.is_swimming:
+			# Thrown back by a blow, his head was so far behind his hips that he saw his own belt cut off at the waist.
+			var ahead := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+			var hips := drawn * (actor.rig.bones[&"hips"] as Node3D).global_transform.origin
+			var behind := (hips - eye).dot(ahead)
+			eye += ahead * maxf(0.0, behind - FP_BEHIND_M)
+			eye.y = lerpf(eye.y, maxf(eye.y, hips.y + FP_OVER_M * body_scale), smoothstep(FP_BEHIND_M, FP_BEHIND_M + 0.12, behind))
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
 		# Bow drawn past 60%: a short zoom (spec 2.6).
