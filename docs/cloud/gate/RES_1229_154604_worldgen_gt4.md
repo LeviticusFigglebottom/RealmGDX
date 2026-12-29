@@ -1,4 +1,4 @@
-# Result 1229_154604_worldgen_gt4 (part, 16:28 UTC, 2 to come)
+# Result 1229_154604_worldgen_gt4 (part, 17:40 UTC, 1 to come)
 - branch: claude/prod-worldgen-r29; run on 86ae5988, d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 4 not green; SCRIPT ERROR 15
 
@@ -10,7 +10,7 @@
 
 **test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. **New on this branch: the same suite is green on 86ae59887d, 39 of 39 in seed 2, 40 of 40 in seed 1** (row below). The form `_stilt_long` (culture_forms.gd:1118) and its `steps` call read the same on both, so either 86ae59887d has no stilt_long among its 39 doors of seed 2 (not looked up; its log names none), or what lies before the steps has changed.
 
-**test_settlement_planner, one row red, a time:** 595.7 ms a settlement, gate 400 ms, measured beside other suites and an import, so a number and no verdict. It runs once more alone on the box, and alone on 86ae59887d (two rows below). On 25 December this lane's rows were at 558 and 536 ms (RES_1225_104637_worldgen_gt5).
+**test_settlement_planner, one row red, a time:** 595.7 ms a settlement, gate 400 ms, measured beside other suites and an import, so a number and no verdict. The lane has moved on to f0a1d85be, so this sha is not measured again; 86ae59887d is measured alone on the box (row below), as the number to compare with. On 25 December this lane's rows were at 558 and 536 ms (RES_1225_104637_worldgen_gt5).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -66,4 +66,4 @@ FAIL the planner costs 595.7 ms a settlement at load (gate 400 ms)
 SUMMARY 22/23
 ```
 
-To come: test_settlement_planner, alone on the box, test_settlement_planner on 86ae5988, alone on the box
+To come: test_settlement_planner on 86ae5988, alone on the box
