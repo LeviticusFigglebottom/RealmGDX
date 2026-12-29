@@ -283,7 +283,7 @@ func _on_quays(rec: Dictionary, who: Dictionary, now: float) -> void:
 			_show(rec, "swings_over", float(_rope.s), float(_rope.s))
 			live._cue(live.fight.phase, "swings_over")
 	rec["db_seated"] = true
-	if not _rope.is_empty():                              # on the rope: down through the middle of the way, and up again
+	if not _rope.is_empty():                              # on the rope: a little lift in the middle of the way
 		var k := clampf((now - float(_rope.at)) / float(_rope.s), 0.0, 1.0)
 		var e := smoothstep(0.0, 1.0, k)
 		rec.cell = (_rope.from as Vector3).lerp(_rope.to, e) + Vector3(0.0, sin(k * PI) * 6.0, 0.0)

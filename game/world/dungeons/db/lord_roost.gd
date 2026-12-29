@@ -153,6 +153,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	if live.finished or rec.is_empty() or mode in ["away", "gone"]:
 		return
 	_foes_in_fire(now)
+	_shines(rec, now)
 	match mode:
 		"shadow":
 			if now >= _t:
@@ -382,6 +383,39 @@ func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 	live._cue(live.fight.phase, "falls" if hurt else "lands")
 
 
+## Its fire is light: it grows in its throat while it draws breath, and fills the hall while it breathes (drawn places only).
+var _glow: OmniLight3D = null
+
+func glow_at(now: float) -> float:
+	var left := _t - now
+	match mode:
+		"breath_in":
+			return clampf(1.0 - left / maxf(float(_B().get("warn_s", 1.8)), 0.1), 0.0, 1.0) * 0.45
+		"breath_out", "pass":
+			return 1.0 if mode == "pass" else clampf(left / (maxf(float(_B().get("for_s", 2.5)), 0.1) / 3.0), 0.0, 1.0)      # it dies in the last third
+	return 0.0
+
+
+func _shines(rec: Dictionary, now: float) -> void:
+	if not pieces._drawn:
+		return
+	var k := glow_at(now)
+	if k <= 0.0:
+		if _glow != null:
+			_glow.visible = false
+		return
+	if _glow == null:
+		_glow = OmniLight3D.new()
+		_glow.light_color = Color(1.0, 0.55, 0.22)          # theme-lint: ok (fire)
+		_glow.omni_range = 16.0
+		_glow.shadow_enabled = false
+		pieces.add_child(_glow)
+	_glow.visible = true
+	_glow.light_energy = k * (5.0 + 0.6 * sin(now * 23.0))
+	var ahead := Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * (float(rec.radius) + (3.0 if mode == "breath_out" else 0.6)) / S
+	pieces._place(_glow, (rec.cell as Vector3) + ahead + Vector3(0.0, 1.8 / S, 0.0))
+
+
 ## What lies burning burns its own as well.
 var _foes_at := 0.0
 
@@ -427,6 +461,8 @@ func at_stone() -> bool:
 
 func ended(rec: Dictionary) -> void:
 	_drop_shade()
+	if _glow != null:
+		_glow.visible = false
 	rec.erase("aloft")
 	rec.erase("breathes")
 	_show(rec, "lie_down", float(H.get("lies_down_s", 8.0)), -1.0, true)
