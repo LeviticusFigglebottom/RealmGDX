@@ -18,3 +18,6 @@ FAIL (it always ends so: this run only tells the sums of a save, to be laid besi
 ```
 FAIL (it always ends so: this run only tells the sums of a save, to be laid beside another code's; please quote the SUMS lines)
 ```
+
+## Notes
+- Red on purpose, with --fixed-fps 60; the SUMS lines stand whole above. SCRIPT ERROR 0. Beside perf-days-o4 (GT5, the same box): the lines differ, see both.
