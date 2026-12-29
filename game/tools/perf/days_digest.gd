@@ -9,6 +9,7 @@ extends SceneTree
 
 const TD := preload("res://tests/townlife/town_drive.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const STOP_FRAMES := 600              # a stop of the tour: more than its ground takes to come
 
 
 var fails := 0
@@ -68,13 +69,22 @@ func _tour(d: RefCounted, v: LivingValley, n: int) -> void:
 	for k in mini(3, ts.size()):
 		var c: Vector2 = (ts[(n * 3 + k) % ts.size()] as Dictionary)["pos"]
 		for to: Vector2 in [at.lerp(c, 0.5), c]:
-			LJ.stand(v, LJ.ground(v, Vector3(to.x, 0.0, to.y)))
-			await d.wait_ground()
-			await d.frames(240)
+			await _stop(d, v, LJ.ground(v, Vector3(to.x, 0.0, to.y)))
 		at = c
-	LJ.stand(v, home)
-	await d.wait_ground()
-	await d.frames(240)
+	await _stop(d, v, home)
+
+
+## Every stop is as many frames long, however long the ground was in coming: two runs of the same code live through the same minutes.
+func _stop(d: RefCounted, v: LivingValley, at: Vector3) -> void:
+	LJ.stand(v, at)
+	var till := Engine.get_physics_frames() + STOP_FRAMES
+	while v.world.is_held(v.player_actor) and Engine.get_physics_frames() < till:
+		OS.delay_msec(100)                 # frames run far quicker than the clock here: the workers get their time, and he waits a few of them
+		await physics_frame
+	if Engine.get_physics_frames() >= till:
+		print("DAYS DIGEST: the ground at %s came %d frames late" % [at, Engine.get_physics_frames() - till])
+	while Engine.get_physics_frames() < till:
+		await physics_frame
 
 
 func _write(path: String, dir: String) -> void:
