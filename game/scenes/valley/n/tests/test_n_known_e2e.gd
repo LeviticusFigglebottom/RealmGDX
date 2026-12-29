@@ -108,11 +108,15 @@ func reload() -> void:
 
 
 ## Up to one of a settlement's people, E, and what they say first: [[kind, text], ...], [] when they could not be spoken with.
-func ask(a_key: String) -> Array:
+## `any`: whoever stands nearer and answers will do (`answered` has who it was); else he tries again.
+var answered := ""
+
+
+func ask(a_key: String, any := false) -> Array:
 	for _t in 4:
 		await shut()
 		var a := SettlementTalk.crowd_of(v).agent(a_key)
-		if a == null or not a.drawn:
+		if a == null or not (a.drawn or ev.seated.has(a_key)):
 			return []
 		var at: Vector3 = ev.seated[a_key]["pos"] if ev.seated.has(a_key) else a.pos
 		await D.run_to(Vector3(at.x, 0.0, at.z), at, 1.0)
@@ -120,12 +124,19 @@ func ask(a_key: String) -> Array:
 		await D.press(&"interact")
 		await D.frames(10)
 		var talk := SettlementTalk.of(v)
-		if talk.is_open() and talk.talking_key == a_key:
+		if talk.is_open() and (talk.talking_key == a_key or any):
+			answered = talk.talking_key
+			a = SettlementTalk.crowd_of(v).agent(answered)
 			var out := (talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [String(l.get("kind", "")), String(l["text"])])
 			print("SAYS %s | %s" % [a.name, " / ".join(PackedStringArray(out.map(func(l: Array) -> String: return "[%s] %s" % l)))])
 			await shut()
 			return out
+		print("NOTE E beside %s (%.1f m) says \"%s\" and opens %s" % [a.name, at.distance_to(v.player_actor.global_position), v.interact_prompt(), talk.talking_key])
 	return []
+
+
+static func greets(said: Array) -> bool:
+	return said.any(func(l: Array) -> bool: return String(l[0]) in ["greet", "remember"])
 
 
 static func to_stranger(said: Array) -> bool:
@@ -154,16 +165,16 @@ func _guest(rec: Dictionary) -> void:
 		await sit_down(rec, bz)
 		await leave()
 		first = await ask(k)
-		if not first.is_empty():
+		if greets(first):                               # (one with a matter of their own on their heart says that, and greets nobody)
 			who = k
 			break
-	_ok("KN1", drank and not first.is_empty() and not to_stranger(first), "the same evening, one he stood a drink does not greet a stranger", str(first).left(300))
+	_ok("KN1", drank and greets(first) and not to_stranger(first), "the same evening, one he stood a drink does not greet a stranger", str(first).left(300))
 	await reload()
 	await hour_to(20.6)
 	await sit_down(rec, bz)
 	await leave()
 	var after := await ask(who) if who != "" else []
-	_ok("KN1", not after.is_empty() and not to_stranger(after), "nor after F5 and F9", str(after).left(300))
+	_ok("KN1", greets(after) and not to_stranger(after), "nor after F5 and F9", str(after).left(300))
 	# ---- one he has only spoken with
 	await hour_to(10.0)
 	var met := ""
@@ -177,7 +188,7 @@ func _guest(rec: Dictionary) -> void:
 		return
 	await reload()
 	var again := await ask(met)
-	_ok("KN2", not again.is_empty() and not to_stranger(again), "after F5 and F9 the same one knows him", str(again).left(300))
+	_ok("KN2", greets(again) and not to_stranger(again), "after F5 and F9 the same one knows him", str(again).left(300))
 
 
 func out_of_doors(rec: Dictionary) -> Array:
@@ -197,7 +208,7 @@ func _house(rec: Dictionary) -> void:
 	await D.frames(120)
 	var before: Array = []
 	for a: SettlementCrowd.Agent in out_of_doors(rec):
-		before = await ask(a.key)
+		before = await ask(a.key, true)
 		if not before.is_empty():
 			break
 	var sid := "s%d" % int(rec["settlement_id"])
@@ -219,15 +230,17 @@ func _house(rec: Dictionary) -> void:
 		for a: SettlementCrowd.Agent in out_of_doors(rec):
 			if asked >= 5 or lines.has("?" + a.key):
 				continue
-			var said := await ask(a.key)
-			if said.is_empty():
+			var said := await ask(a.key, true)
+			if said.is_empty() or lines.has("?" + answered):
 				continue
-			lines["?" + a.key] = true
+			lines["?" + answered] = true
 			asked += 1
 			for l: Array in said:
 				for r: Dictionary in fire_rows:
-					var part := String(r["t"]).get_slice("}", String(r["t"]).get_slice_count("}") - 1).strip_edges()
-					if part.length() > 8 and String(l[1]).contains(part):
+					var part := ""                              # the longest piece of the row without a name in it
+					for q: String in String(r["t"]).replace("{", "}").split("}"):
+						part = q if q.length() > part.length() else part
+					if String(l[1]).contains(part):
 						lines[String(l[1])] = true
 	var spoke := lines.keys().filter(func(k: String) -> bool: return not k.begins_with("?"))
 	_ok("KN3", not before.is_empty() and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
