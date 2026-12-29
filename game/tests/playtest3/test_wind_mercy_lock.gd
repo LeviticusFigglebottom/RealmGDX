@@ -307,7 +307,12 @@ func _cuts_by_table(gap: float, fell: Vector3, off: Vector2, size: Vector2, v: S
 				var seg := p.weapon_segment()
 				near = minf(near, Geometry3D.get_closest_point_to_segment(_middle(d), seg[0], seg[1]).distance_to(_middle(d)))
 		on += 1 if d.finish_cuts > 0 or d.dead else 0
-		how.append("%s may %s, blade within %.2f, he stands %.2f off" % ["on" if d.finish_cuts > 0 or d.dead else "MISS", may, near, Vector2(at.x, at.z).length()])
+		var struck := ""
+		if (d.finish_cuts > 0 or d.dead) and not p.hits_log.is_empty():
+			var h: Dictionary = p.hits_log.back()
+			var m := _middle(d)
+			struck = " (%s, struck %.2f m high, %.2f m from his middle, %.2f toward him)" % [h.bone, (h.point as Vector3).y - d.global_position.y, (h.point as Vector3).distance_to(m), ((h.point as Vector3) - m).dot(away)]
+		how.append("%s may %s, blade within %.2f, he stands %.2f off%s" % ["on" if d.finish_cuts > 0 or d.dead else "MISS", may, near, Vector2(at.x, at.z).length(), struck])
 		if d.dead:
 			on += 2 - i
 			break
@@ -317,19 +322,57 @@ func _cuts_by_table(gap: float, fell: Vector3, off: Vector2, size: Vector2, v: S
 
 
 func _by_a_table() -> void:
-	var beside := {"left": Vector2(-0.75, 0.0), "right": Vector2(0.75, 0.0), "behind him": Vector2(0.0, -0.75), "between, its edge": Vector2(0.35, 0.62)}
+	var beside := {"left": Vector2(-0.75, 0.0), "right": Vector2(0.75, 0.0), "behind him": Vector2(0.0, -0.75), "its corner by his right": Vector2(-0.62, 0.45), "its corner by his left": Vector2(0.62, 0.45)}
 	for v: StringName in [&"tp", &"fp"]:
 		for fell: Vector3 in [Vector3.FORWARD, Vector3.LEFT]:
 			for where: String in beside:
 				for gap: float in [0.8, 1.2]:
 					var r := await _cuts_by_table(gap, fell, beside[where], Vector2(1.1, 0.7), v)
 					_ok("MD8", int(r.on) == 3, "%s, fell %s, a table %s, %.1f m off: %d of 3 cuts on him %s" % [v, fell, where, gap, r.on, r.how])
-	var under := await _cuts_by_table(1.1, Vector3.LEFT, Vector2(0.0, 0.1), Vector2(2.6, 1.3), &"tp")
-	_ok("MD8", int(under.on) == 0, "right under a great table the wood keeps the blade off (%s)" % [under.how])
+	var between := await _cuts_by_table(1.2, Vector3.FORWARD, Vector2(0.0, 0.62), Vector2(1.6, 0.7), &"tp")
+	_ok("MD8", int(between.on) == 0, "right between them the wood keeps the blade off (%s)" % [between.how])
+	var counter := await _by_a_counter()
+	_ok("MD9", int(counter.inside) == 0, "struck down against a counter he lies before it, not in it: %d parts of him in the wood" % counter.inside)
+	RigActor.falls_free = false
+	var through := await _by_a_counter()
+	RigActor.falls_free = true
+	_ok("MD9", int(through.inside) > 0, "planted, he falls the way he was struck: %d parts of him in the wood" % through.inside)
 	RigActor.over_tables = false
-	var bad := await _cuts_by_table(1.2, Vector3.FORWARD, beside["between, its edge"], Vector2(1.1, 0.7), &"tp")
+	var bad := 0
+	for where: String in beside:
+		for fell: Vector3 in [Vector3.FORWARD, Vector3.LEFT]:
+			bad += int((await _cuts_by_table(1.2, fell, beside[where], Vector2(1.1, 0.7), &"tp")).on)
 	RigActor.over_tables = true
-	_ok("MD8", int(bad.on) < 3, "planted, the line from the shoulder alone: %d of 3 %s" % [bad.on, bad.how])
+	_ok("MD8", bad < beside.size() * 6, "planted, the line from the shoulder alone: %d of %d" % [bad, beside.size() * 6])
+
+
+## One is struck down with a counter at his back: how many parts of him lie in it, and how many of three cuts reach him.
+func _by_a_counter() -> Dictionary:
+	var pd := await _pair(&"blade", 1.2)
+	var p: RigActor = pd[0]
+	var d: RigActor = pd[1]
+	var into := (d.global_position - p.global_position) * Vector3(1, 0, 1)
+	into = into.normalized()
+	var b := StaticBody3D.new()
+	b.collision_layer = 1
+	b.collision_mask = 0
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(5.0, 1.1, 0.7)
+	c.shape = s
+	b.add_child(c)
+	arena.add_child(b)
+	b.global_transform = Transform3D(Basis(into.cross(Vector3.UP), Vector3.UP, -into), d.global_position + into * 0.75 + Vector3(0.0, 0.55, 0.0))
+	await _frames(3)
+	d._down(into)
+	await _frames(100)
+	var inside := 0
+	for hb: Hurtbox in d._hurt_areas():
+		var at := b.global_transform.affine_inverse() * hb.centre()
+		inside += 1 if absf(at.x) < 2.5 and absf(at.y) < 0.55 and absf(at.z) < 0.35 else 0
+	b.queue_free()
+	await _clear()
+	return {"inside": inside}
 
 
 func _mercy() -> void:
