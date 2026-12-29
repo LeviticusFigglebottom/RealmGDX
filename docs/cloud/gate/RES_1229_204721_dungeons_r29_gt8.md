@@ -11,6 +11,8 @@ test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); 
 
 **test_site_puzzles is as on f4f250df:** P1 and S1 red, 43 SCRIPT ERRORs, the same five haunted_manor plans (tiers 4 and 6) with NO_LOGIC_WAY.
 
+test_db_boss_duels is green (1210 s). test_site_puzzles_by_hand, all but PH6: 25 of 26, the red one again PH1 `s3_site_12 plate4`, which 9c8ba4b5 mends.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | BASE86AE_test_db_barrow_e2e | **FAIL** | 1 | 206 | 0 | 1 |
