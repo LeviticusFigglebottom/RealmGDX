@@ -11,7 +11,7 @@ const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const TABLE := "lands/quarters.json"
 const GROUND := "lands/quarter_ground.json"
-enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108 }
+enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108, K_WORN = 109 }
 const BIG_M := 2.5                    # half of a common thing that would fill a small ground: it stands at the open side's edge
 const STRIP_M := 3.0
 const ROAD_YARD_M := 2.0
@@ -363,6 +363,8 @@ static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: S
 		var side := side_lane(g, out, s, ent)
 		if side.size() > 2:
 			out["row"] = side
+	out["core"] = bool(q.get("core", false))
+	_even(g, out)
 	out["lies"] = id
 	out["back"] = by["back"]
 	out["gap"] = by["gap"]
@@ -373,6 +375,22 @@ static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: S
 	out["by_water"] = float(lie["water"]) < 45.0            # who lives by a stream digs no well
 	out["beside"] = (r["quarters"]["beside"] as Dictionary).get(q["kind"], [])
 	return out
+
+
+## No cart climbs out of the yard: where the land beside it rises or falls faster than a way may (RegionSites.WAY_GRADE) its rim and the lane on it draw in.
+static func _even(g: SettlementCity.Ground, place: Dictionary) -> void:
+	var mid := SettlementCity.poly_mid(place["poly"])
+	var y0 := g.cx.lay_y(mid)
+	for key: String in ["poly", "edge"]:
+		var pts: PackedVector2Array = place[key]
+		for i in pts.size():
+			var arm := pts[i] - mid
+			var t := 1.0
+			while t > 0.55 and absf(g.cx.lay_y(mid + arm * t) - y0) > arm.length() * t * RegionSites.WAY_GRADE * 0.8 + 0.25:
+				t -= 0.05
+			pts[i] = mid + arm * t
+		place[key] = pts
+	_boxed(place)
 
 
 ## A village that is more than its common and its road has a lane behind: from the ground's rim over dry land no road crosses, along the
@@ -560,6 +578,7 @@ static func _free(g: SettlementCity.Ground, first: Vector2, side: Vector2, hl: f
 
 
 const REACH_M := 4.0                   # so near a way a field and a yard begin
+const LAND_M := 0.3                    # so far its ground is smoothed away from the land it lies on,
 const OFF_LAND_M := 1.0               # so far at most a yard or a field is cut into its land or made up over it
 const DECK_M := 0.6                   # a jetty's boards lie so far over the water,
 const WAY_FALL := 0.5                 # the way down to it falls no steeper than this,
@@ -922,7 +941,7 @@ static func acres(b: SettlementCity.Build, place: Dictionary, q: Dictionary, gy:
 				var x := Vector2(-away.y, away.x)
 				var runs: Array = []
 				for i in n:
-					var from: Vector2 = (pa[0] as Vector2) + x * (float(i) - float(n - 1) * 0.5) * STRIP_M + away * (float(st["half_width"]) + 1.6)
+					var from: Vector2 = (pa[0] as Vector2) + x * (float(i) - float(n - 1) * 0.5) * STRIP_M + away * (float(st["half_width"]) + 3.0)
 					var ask := 30.0 + 16.0 * RealmRng.draw_f01(cx.s, cx.ent, K_ACRE, 20 + out.size()) + 4.0 * RealmRng.draw_f01(cx.s, cx.ent, K_ACRE, 40 + out.size() * 8 + i)
 					runs.append([from, _run(b, from, away, ask, pts)])
 				runs = runs.filter(func(rn: Array) -> bool: return float(rn[1]) >= 15.0)
@@ -1020,11 +1039,93 @@ static func watering(b: SettlementCity.Build, place: Dictionary, gy: float) -> P
 	return out
 
 
+## Its common ground follows its land: earth where it is a yard (`mat`), else the turf that grows there, and only what is walked is worn (worn).
+static func common(cx: SettlementPlanner._Ctx, place: Dictionary, mat: int) -> void:
+	if mat < 0 or bool(place.get("core", false)):
+		return
+	var poly: PackedVector2Array = place["poly"]
+	var rc: Rect2 = place["rect"]
+	var z := rc.position.y + 0.75
+	while z < rc.end.y:
+		var x := rc.position.x + 0.75
+		while x < rc.end.x:
+			var p := Vector2(x, z)
+			if Geometry2D.is_point_in_polygon(p, poly):
+				SettlementPlanner._pad(cx, "c", PackedFloat64Array([p.x, p.y, 1.9, cx.lay_y(p), float(mat) + RegionPageField.LAND, 0.0, 0.0, 1.25]))
+			x += 2.0
+		z += 2.0
+
+
+const WORN_HALF := 0.8
+
+## Where a village walks: from every door on its green and from every way that comes to it to the well, a trodden line, never quite straight; and
+## stone only where feet and buckets make a mire of the turf, round the well and before the hall.
+static func worn(b: SettlementCity.Build, place: Dictionary, pieces: Array) -> void:
+	var cx := b.g.cx
+	if not bool(place.get("core", false)):
+		return
+	var poly: PackedVector2Array = place["poly"]
+	var well := Vector2.INF
+	for pc: Dictionary in pieces:
+		if String(pc["type"]).contains("well"):
+			well = pc["pos"]
+	var to := well if well.is_finite() else SettlementCity.poly_mid(poly)
+	var from: Array = []
+	for h: Dictionary in b.buildings:
+		if MarketPlace.looks_on(h, poly):
+			from.append((h["door"] as Vector2) + SettlementPlanner.in_world(h, Vector2(0, 1)) * 1.0)
+			if String(h["role"]) == "landmark":
+				var f := SettlementPlanner.in_world(h, Vector2(0, 1))
+				var x := SettlementPlanner.in_world(h, Vector2(1, 0))
+				for i in 3:
+					var pp := (h["door"] as Vector2) + f * 2.2 + x * (float(i) - 1.0) * 1.8
+					SettlementPlanner._pad(cx, "c", PackedFloat64Array([pp.x, pp.y, 1.9, cx.lay_y(pp), float(F.Mat.COBBLE) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+	for st: Dictionary in b.streets:
+		if bool(st.get("real", false)):
+			var near := Vector2.INF
+			var k := 0.0
+			while k < SettlementPlanner.poly_len(st["points"]):
+				var p: Vector2 = SettlementPlanner.poly_at(st["points"], k)[0]
+				if p.distance_to(to) < near.distance_to(to):
+					near = p
+				k += 2.0
+			if near.distance_to(to) < 45.0:
+				from.append(near)
+	for n in from.size():
+		var a: Vector2 = from[n]
+		var m := a.distance_to(to)
+		if m < 4.0:
+			continue
+		var side := Vector2(-(to - a).y, (to - a).x) / m
+		var bend := (RealmRng.draw_f01(cx.s, cx.ent, K_WORN, n) - 0.5) * minf(m * 0.16, 4.0)
+		var k2 := 0.0
+		while k2 < m - 2.0:
+			var q := a.lerp(to, k2 / m) + side * bend * sin(k2 / m * PI)
+			k2 += 1.0
+			if b.buildings.any(func(h: Dictionary) -> bool: return SettlementCity.crosses(q, Vector2(0, 1), Vector2(0.9, 0.9), h["pos"], SettlementPlanner.in_world(h, Vector2(0, 1)), SettlementPlanner.own_half(h), 0.2)):
+				continue
+			SettlementPlanner._pad(cx, "c", PackedFloat64Array([q.x, q.y, WORN_HALF + 0.35 * RealmRng.draw_f01(cx.s, cx.ent, K_WORN, 100 + n * 60 + int(k2)), cx.lay_y(q), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+	if well.is_finite():
+		SettlementPlanner._pad(cx, "c", PackedFloat64Array([well.x, well.y, 3.4, cx.lay_y(well), float(F.Mat.COBBLE) + RegionPageField.LAND, 0.0, 0.0, 1.0]))
+
+
 static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs: Array, away: Vector2, gy: float) -> void:
 	var cx := b.g.cx
 	var n := out.size()
 	var x := ((runs[1][0] as Vector2) - (runs[0][0] as Vector2)).normalized()
 	var long := 0.0
+	for ie in runs.size():                        # turf round it all: the verge by the road, the balk beside it, and at either end the headland the plough turns on
+		var ke := -1.5
+		while ke <= float(runs[ie][1]) + 2.0:
+			var pe := (runs[ie][0] as Vector2) + away * ke
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, pe, 0, ke), PackedFloat64Array([pe.x, pe.y, 2.9, cx.lay_y(pe), float(F.Mat.MEADOW) + RegionPageField.LAND, 0.0, 0.0, 1.0]))
+			ke += 2.5
+	for i0 in runs.size():                        # and bare earth between the strips
+		var k0 := 1.0
+		while k0 <= float(runs[i0][1]) - 0.5:
+			var p0 := (runs[i0][0] as Vector2) + away * k0
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p0, 0, k0), PackedFloat64Array([p0.x, p0.y, 2.1, cx.lay_y(p0), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+			k0 += 2.0
 	for i in runs.size():
 		var from: Vector2 = runs[i][0]
 		var m: float = runs[i][1]
@@ -1032,7 +1133,11 @@ static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs
 		var k := 1.5
 		while k <= m - 1.5:
 			var p := (from + away * k).snapped(Vector2(0.25, 0.25))
-			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, k), PackedFloat64Array([p.x, p.y, 1.55, MarketPlace._y(cx, p, gy), float(F.Mat.SOIL if (i + n) % 2 == 0 else F.Mat.STUBBLE), 0.0, 0.0, 0.5]))
+			# Ridge and furrow: the standing strip lies a hand higher than the ploughed one, and no plough holds a ruler's line.
+			var r01 := RealmRng.draw_f01(cx.s, cx.ent, K_ACRE, 1000 + n * 400 + i * 40 + int(k / 1.5))
+			var corn := (i + n) % 2 != 0
+			var off := x * (r01 - 0.5) * 0.5
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p, 0, k), PackedFloat64Array([p.x + off.x, p.y + off.y, 1.3 + 0.35 * r01, cx.lay_y(p) + (0.2 if corn else 0.0), float(F.Mat.STUBBLE if corn else F.Mat.SOIL) + RegionPageField.LAND, 0.0, 0.0, 0.5]))
 			k += 1.5
 	var mid := ((runs[0][0] as Vector2) + (runs[-1][0] as Vector2)) * 0.5 + away * long * 0.5
 	var half := Vector2(float(runs.size()) * STRIP_M * 0.5, long * 0.5)
@@ -1044,7 +1149,7 @@ static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs
 		var tp := (t0 + away * k2).snapped(Vector2(0.25, 0.25))
 		if k2 > 1.0 and (not b.g.is_free(Rect2(tp - Vector2(0.6, 0.6), Vector2(1.2, 1.2))) or VillageShape.water_m(cx.design, tp) < 5.0):
 			break
-		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, tp, 0, k2), PackedFloat64Array([tp.x, tp.y, 0.9, MarketPlace._y(cx, tp, gy), float(F.Mat.DIRT), 0.0, 0.0, 0.5]))
+		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, tp, 0, k2), PackedFloat64Array([tp.x, tp.y, 1.2, cx.lay_y(tp), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
 		k2 += 1.0
 	var inner := minf(half.x, 5.5) * 0.72         # the square a turned field holds whatever way it lies
 	b.fields.append(Rect2(mid - Vector2(inner, inner), Vector2(inner, inner) * 2.0))

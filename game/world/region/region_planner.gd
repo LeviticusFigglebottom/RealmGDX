@@ -3310,11 +3310,30 @@ func _round_corners(pts: PackedVector2Array, bridges: Array, own: Array) -> Pack
 			var turn := -(float(a.x) * float(b.x) + float(a.y) * float(b.y)) / maxf(la * lb, 0.001)
 			var ra := minf(la * (1.0 if i == 1 else 0.5), CORNER_M)
 			var rb := minf(lb * (1.0 if i == src.size() - 2 else 0.5), CORNER_M)
+			var land := 0                                    # by a bridge's head: 1 the bank lies before this point, -1 after it
 			for br: Dictionary in bridges:                    # the straight over the water keeps its length
 				if own.has(br["id"]):
 					var d := src[i].distance_to(br["pos"]) - float(br["length_m"]) * 0.5
 					if d < 1.0:
 						ra = 0.0
+						land = 1 if src[i - 1].distance_to(br["pos"]) > src[i + 1].distance_to(br["pos"]) else -1
+			if land != 0 and turn < CORNER_COS and (la if land > 0 else lb) > 8.0:      # the bend is all on the bank: it comes in along the bridge's own line
+				var arm := a if land > 0 else b
+				var deck := b if land > 0 else a
+				var lr := la if land > 0 else lb
+				var ld := lb if land > 0 else la
+				var bend := PackedVector2Array()
+				for k3 in 5:
+					var t3 := float(k3) / 4.0
+					var w0 := (1.0 - t3) * (1.0 - t3) * 0.9
+					var w1 := 2.0 * t3 * (1.0 - t3) * minf(lr * 0.45, 9.0) / ld
+					bend.append(P.qv(Vector2(float(src[i].x) + float(arm.x) * w0 - float(deck.x) * w1, float(src[i].y) + float(arm.y) * w0 - float(deck.y) * w1)))
+				if land < 0:
+					bend.reverse()
+				for q3: Vector2 in bend:
+					if out[out.size() - 1] != q3 and q3 != src[src.size() - 1]:
+						out.append(q3)
+				continue
 			if turn >= CORNER_COS or minf(ra, rb) < 2.0:
 				out.append(src[i])
 				continue

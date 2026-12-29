@@ -1058,9 +1058,6 @@ class _Ctx:
 		design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 14.0:
 			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))
-		if land_m > 0.0:
-			var land := design.design_height(p.x, p.y)
-			h = clampf(h, land - land_m, land + land_m)
 		for f: Array in flats:
 			var d := SettlementCity.rect_pt_dist(f[0], p)
 			if d < 14.0:
@@ -1068,6 +1065,9 @@ class _Ctx:
 		var far := p.distance_to(hm["pos"])
 		if far < level_r + 16.0:
 			h = lerpf(float(hm["ground_y"]), h, RegionDesign._ss(level_r + 3.0, level_r + 16.0, far))
+		if land_m > 0.0:
+			var land := design.design_height(p.x, p.y)
+			h = clampf(h, land - land_m, land + land_m)
 		h = maxf(h, dry_y)
 		_lay[k] = h
 		return h
@@ -1239,7 +1239,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 			else:
 				keep_clear.append(Vector3(pads2[q2], pads2[q2 + 1], rad + 0.5))
 		for fr2: Rect2 in fields:
-			if fr2.has_point(gc) or gc.distance_to(fr2.get_center()) < 40.0:
+			if cx.land_m <= 0.0 and (fr2.has_point(gc) or gc.distance_to(fr2.get_center()) < 40.0):      # (in a quarter the corn stands on it, and its earth keeps the wild off)
 				keep_rects.append(fr2)
 		var door2 := gc
 		for b: Dictionary in buildings:

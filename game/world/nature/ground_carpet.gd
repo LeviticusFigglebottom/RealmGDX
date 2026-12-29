@@ -1005,8 +1005,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				if rc2.grow(0.2).has_point(Vector2(x, z)):
 					ok = false
 					break
+			# (Corn stands where a field is laid as ridge and furrow, in a country of quarters: its own discs do not keep it off.)
+			var sown: bool = (hab == "wheat" or hab == "crop") and not home and is_instance_valid(region) and (Quarter.tool_on or region.design.country_rev >= RegionSwitch.QUARTERED) and fld.cell_r(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL))) == F.LIES_WAY
 			for kc2: Vector3 in circles:
-				if ok and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
+				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
 			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue

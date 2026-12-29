@@ -289,10 +289,13 @@ static func ground(b: SettlementCity.Build, sp: Dictionary, tier: String, wealth
 		mat = own
 	if (rule(b.r, tier) as Dictionary).has("forms") and not paving.is_empty():      # the ways through it are of the same stone
 		mat = String(paving[clampi(wealth + 1, 0, paving.size() - 1)])
-	if sp.has("ground") and (wealth < 3 or tier == "hamlet"):      # a quarter's own (lands/quarters.json); nobody paves a log yard, however rich
+	if sp.has("ground") and (wealth < 3 or tier == "hamlet" or cx.land_m > 0.0):      # a quarter's own (lands/quarters.json); nobody paves a log yard, however rich
 		mat = String(sp["ground"]) if sp["ground"] == "" or F.Mat.has(String(sp["ground"])) else "DIRT"
 	sp["mat"] = mat
 	var m := float(int(F.Mat.get(mat, -1))) if mat != "" else -1.0
+	if cx.land_m > 0.0:
+		Quarter.common(cx, sp, int(m))
+		return
 	var big := (sp["rect"] as Rect2).size.length() > 45.0
 	for rc in strips(sp["poly"], 2.0 if big else 1.0, 8.0 if big else 5.0):
 		var p := rc.get_center()

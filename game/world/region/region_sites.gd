@@ -329,7 +329,7 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	var at := PackedInt32Array()
 	var cells := {}
 	for p in range(0, pads.size(), 8):
-		if RegionPageField.is_way(pads, p):
+		if RegionPageField.is_way(pads, p) and pads[p + 4] - floorf(pads[p + 4]) < 0.8:      # (not RegionPageField.LAND)
 			(cells.get_or_add(Vector2i(floori(pads[p] / 6.5), floori(pads[p + 1] / 6.5)), []) as Array).append(at.size())
 			at.append(p)
 	var n := at.size()

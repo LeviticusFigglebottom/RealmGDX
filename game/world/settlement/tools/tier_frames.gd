@@ -266,7 +266,14 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 		var tw := Vector2(-gd.y, gd.x)
 		out.append(["wall", (gate["pos"] as Vector2) + gd * 16.0 + tw * 34.0, (gate["pos"] as Vector2) - tw * 6.0, EYE_M, 3.0])
 	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(10, 10), Vector2(20, 20)))
-	out.append(["square", sq.position + Vector2(1.0, 1.0), sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
+	var stand := sq.position + Vector2(1.0, 1.0)       # its corner, drawn in to where one can stand: on the common ground, not in a house
+	var ground: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+	for i in 40:
+		var inside := ground.size() < 3 or Geometry2D.is_point_in_polygon(stand, ground)
+		if inside and not (rec["buildings"] as Array).any(func(b: Dictionary) -> bool: return stand.distance_to(b["pos"]) < SettlementPlanner.own_half(b).length() + 1.0):
+			break
+		stand = stand.move_toward(sq.get_center(), 0.5)
+	out.append(["square", stand, sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
 	var spc: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
 	if not arms.is_empty() and spc.size() > 2:
 		var way: PackedVector2Array = arms[0]["points"]

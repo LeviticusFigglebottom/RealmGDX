@@ -526,7 +526,8 @@ static func build(planned: Dictionary, height: Callable, craft: Craft, batch: Ki
 				Vector3(pt.origin.x, floorf(pt.origin.y * 4.0) * 0.25, pt.origin.z) - origin)
 			batch.add_arrays(court(craft, pick % 6) if line == "court" else craft.boundary_piece(line + "_cap" if line == "wall" and pick % 5 == 0 else line, pick % (6 if line == "wall" else 4)), xf)
 	for g: Dictionary in planned["gates"]:
-		_gate(String((planned["form"] as Dictionary)["gate"]) if int(g["street"]) >= 0 else "posts", g, height, craft, batch, faces, origin)
+		var gate := String((planned["form"] as Dictionary)["gate"]) if int(g["street"]) >= 0 else "posts"
+		_gate("piers" if gate == "posts" and (line == "wall" or line == "court") else gate, g, height, craft, batch, faces, origin)
 
 
 ## A way in stands square to its line, on the higher of its two feet; the lower one's goes a metre and a half down.
@@ -557,8 +558,8 @@ const POST_H := 1.6
 ## What of a gate one walks against, from its middle: x across the way.
 static func gate_boxes(form: String, wide: float) -> Array[AABB]:
 	var out: Array[AABB] = []
-	var thick := {"arch": 0.75, "portal": 0.375, "posts": 0.5}[form] as float
-	var high := {"arch": ARCH_FOOT, "portal": PORTAL_H, "posts": POST_H}[form] as float
+	var thick := {"arch": 0.75, "portal": 0.375, "posts": 0.5, "piers": 0.5}[form] as float
+	var high := {"arch": ARCH_FOOT, "portal": PORTAL_H, "posts": POST_H + 0.6, "piers": POST_H}[form] as float
 	for s: float in [-1.0, 1.0]:
 		var x := s * (wide + thick) * 0.5
 		out.append(AABB(Vector3(x - thick * 0.5, -1.5, -thick * 0.5), Vector3(thick, high + 1.5, thick)))
@@ -640,10 +641,38 @@ static func gate_piece(craft: Craft, form: String, wide: float) -> Array:
 				for k in 12:                                 # braces from post to beam
 					vol.fill_box(Vector3i(13 + k, head - 12 + k, 3), Vector3i(14 + k, head - 11 + k, 4), oak[1])
 					vol.fill_box(Vector3i(w + 11 - k, head - 12 + k, 3), Vector3i(w + 12 - k, head - 11 + k, 4), oak[1]))
-	return _made(craft, "posts%d" % w, Vector3i(w + 20, DEEP + 30, 12), func(vol: VoxelVolume, g: Dictionary) -> void:
+	if form == "piers":                              # by a wall: two piers of its own stone, the joints broken course by course
+		return _made(craft, "piers%d" % w, Vector3i(w + 20, DEEP + 30, 12), func(vol: VoxelVolume, g: Dictionary) -> void:
+			var st: Array = g[&"cobble"]
+			for s: int in [2, w + 10]:
+				for c in range(0, DEEP + 24, 3):
+					var cut := 2 + int(VoxelVolume.hash3(s, c, 4) * 4.0)
+					for half: Array in [[0, cut], [cut + 1, 7]]:
+						vol.fill_box(Vector3i(s + int(half[0]), c, 2), Vector3i(s + int(half[1]), c + 2, 9), st[int(VoxelVolume.hash3(s + int(half[0]), c, 3) * 97.0) % st.size()])
+				vol.fill_box(Vector3i(s - 1, DEEP + 24, 1), Vector3i(s + 8, DEEP + 25, 10), g[&"dstone"][0])
+				vol.fill_box(Vector3i(s + 1, DEEP + 26, 3), Vector3i(s + 6, DEEP + 28, 8), g[&"dstone"][0]))
+	# By a fence, a hurdle or a hedge: two oaks set in a ring of field stones, their edges hewn off, a band of notches cut round the neck
+	# and a beast's head looking down the way.
+	return _made(craft, "posts%d" % w, Vector3i(w + 20, DEEP + 42, 16), func(vol: VoxelVolume, g: Dictionary) -> void:
+		var oak: Array = g[&"plank"]
+		var dark: int = g[&"dark"][0]
 		var st: Array = g[&"cobble"]
 		for s: int in [2, w + 10]:
-			for c in range(0, DEEP + 24, 4):
-				vol.fill_box(Vector3i(s, c, 2), Vector3i(s + 7, c + 3, 9), st[int(VoxelVolume.hash3(s, c, 3) * 97.0) % st.size()])
-			vol.fill_box(Vector3i(s - 1, DEEP + 24, 1), Vector3i(s + 8, DEEP + 25, 10), g[&"dstone"][0])
-			vol.fill_box(Vector3i(s + 1, DEEP + 26, 3), Vector3i(s + 6, DEEP + 28, 8), g[&"dstone"][0]))
+			for q in 8:                                  # field stones round its foot, no two as high
+				var at: Vector2i = [Vector2i(-2, 3), Vector2i(-1, 10), Vector2i(3, 12), Vector2i(7, 10), Vector2i(8, 5), Vector2i(6, 2), Vector2i(2, 2), Vector2i(-1, 6)][q]
+				vol.fill_box(Vector3i(maxi(s + at.x - 1, 0), DEEP - 20, maxi(at.y - 1, 0)), Vector3i(s + at.x + 2, DEEP + int(VoxelVolume.hash3(s, q, 7) * 3.0), at.y + 1 + (q & 1)), st[int(VoxelVolume.hash3(s, q, 9) * 97.0) % st.size()])
+			vol.fill_box(Vector3i(s + 1, 0, 5), Vector3i(s + 6, DEEP + 27, 10), oak[0])
+			vol.fill_box(Vector3i(s, 0, 6), Vector3i(s + 7, DEEP + 27, 9), oak[1 % oak.size()])
+			vol.fill_box(Vector3i(s + 2, 0, 4), Vector3i(s + 5, DEEP + 27, 11), oak[1 % oak.size()])
+			for k in 4:                                  # the notches
+				vol.fill_box(Vector3i(s + 2 + (k & 1) * 2, DEEP + 18 + k * 2, 4), Vector3i(s + 3 + (k & 1) * 2, DEEP + 18 + k * 2, 4), dark)
+				vol.fill_box(Vector3i(s + 2 + (k & 1) * 2, DEEP + 18 + k * 2, 11), Vector3i(s + 3 + (k & 1) * 2, DEEP + 18 + k * 2, 11), dark)
+			vol.fill_box(Vector3i(s, DEEP + 28, 4), Vector3i(s + 7, DEEP + 29, 11), oak[0])
+			vol.fill_box(Vector3i(s + 2, DEEP + 30, 5), Vector3i(s + 5, DEEP + 36, 10), oak[1 % oak.size()])      # neck and skull,
+			vol.fill_box(Vector3i(s + 2, DEEP + 32, 1), Vector3i(s + 5, DEEP + 35, 5), oak[0])                        # the snout,
+			vol.fill_box(Vector3i(s + 2, DEEP + 33, 1), Vector3i(s + 5, DEEP + 33, 3), dark)                          # its mouth,
+			for x: int in [s + 1, s + 6]:
+				vol.fill_box(Vector3i(x, DEEP + 36, 8), Vector3i(x, DEEP + 39, 10), oak[0])                        # the ears
+				vol.fill_box(Vector3i(x, DEEP + 35, 6), Vector3i(x, DEEP + 35, 6), dark)                           # and an eye on either side
+			for k2 in 3:                                 # a mane down the back
+				vol.fill_box(Vector3i(s + 3, DEEP + 30 + k2 * 3, 11), Vector3i(s + 4, DEEP + 31 + k2 * 3, 12), oak[0]))

@@ -707,7 +707,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	cx.r = r
 	cx.smooth = not small or not Quarter.rule(r, tier).is_empty()      # one ground, its own streets; a quarter follows its land whatever its size
 	if not Quarter.rule(r, tier).is_empty():
-		cx.land_m = Quarter.OFF_LAND_M - 0.25    # (its pads lie on quarters of a metre)
+		cx.land_m = Quarter.LAND_M
 	cx.rows = is_town                          # houses wall to wall
 	var g := Ground.new()
 	g.cx = cx
@@ -1114,6 +1114,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	cx.lap("square furnished")
 	b.trim_streets(ms)
 	b.lay_streets(tr, lanes, wealth, cr, is_town)
+	if not qr.is_empty():
+		Quarter.worn(b, place, pieces)
 	if walled:
 		b.pockets()
 	cx.lap("streets laid")
@@ -2989,7 +2991,13 @@ class Build:
 				var pw := clampi(w + (1 if lv == 0 or (tier_rules.get("fine_districts", []) as Array).has(d) else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
 				var mat := int(F.Mat.get(String(st.get("pave", paving[pw])), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + RegionPageField.WAY, 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
+				var apron := 3.5 if cx.smooth else float(lanes["apron_m"])
+				if cx.land_m > 0.0:                    # a quarter's lanes are trodden, not built: earth, as the land lies, and the land comes close up to them
+					mat = int(F.Mat.DIRT)
+					apron = 1.25
+					if not st.has("y"):
+						y = cx.lay_y(at)
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.SOFT if cx.land_m > 0.0 else RegionPageField.WAY), 0.0, 0.0, apron])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 

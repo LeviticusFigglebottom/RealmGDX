@@ -426,6 +426,16 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 ## flag, and the mesher draws them as a slope instead of a stair (VoxelTerrainMesher._road_grade). The passes read the
 ## material's whole part, so only this looks at the half.
 const WAY := 0.5
+## A way of a country of quarters: smooth out to its very edge. (WAY leaves its outer half metre in steps of a quarter metre, and those
+## stand beside a trodden lane as loose slabs.)
+const SOFT := 0.75
+## The same, and it lies as its land does: a field, a green, a worn line. No cart's grade is asked of it (RegionSites._ease_ways).
+const LAND := 0.875
+
+
+## How far out from its middle a way pad's cells lie smooth.
+static func smooth_r(pads: PackedFloat64Array, p: int) -> float:
+	return pads[p + 2] - (0.5 if pads[p + 4] - floorf(pads[p + 4]) < 0.7 else 0.0)
 
 
 static func is_way(pads: PackedFloat64Array, p: int) -> bool:
@@ -459,6 +469,7 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 			sy.resize(lw * lh)
 			top.resize(lw * lh)
 		var r := pd[p + 2]
+		var flag_r := smooth_r(pd, p)
 		var hx := pd[p + 5]
 		var hz := pd[p + 6]
 		var cx := (pd[p] - x0) * 2.0 - float(li0) - 0.5   # in lattice steps, from the first node
@@ -484,7 +495,7 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 				var w := way_weight(d, r)
 				sw[k] += w
 				sy[k] += w * y
-				top[k] = top[k] | (3 if d < r - 0.5 else 1)
+				top[k] = top[k] | (3 if d < flag_r else 1)
 	if sw.is_empty():
 		return c
 	var hq: PackedInt32Array = c[0]

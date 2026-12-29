@@ -2895,7 +2895,7 @@ func way_at(x: float, z: float) -> Array:
 	var hit := _pads_at(x, z)
 	for k in range(0, hit.size(), 3):                   # as RegionPageField._ways: whatever lies over the street, its cells are way
 		var p := int(hit[k])
-		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < site_pads[p + 2] - 0.5:
+		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < RegionPageField.smooth_r(site_pads, p):
 			return [true, sample_height(x, z)]
 	var o := PackedFloat64Array()
 	o.resize(O_N)
