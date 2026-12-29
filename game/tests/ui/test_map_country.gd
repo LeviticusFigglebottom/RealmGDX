@@ -12,6 +12,9 @@ extends SceneTree
 ##   CM8  a land's and a highroad's name is on the chart only once he has seen some of it, and out there the words say the land he stands in
 ##   CM15 the whole country fills its frame, the legend beside it; near, the chart has the breadth
 ##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
+##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
+##   CM19 his own arrow lies over everything, also over the banner of his quest
+##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
 ##   godot --headless --path game --script res://tests/ui/test_map_country.gd   (exit = failures)
@@ -69,6 +72,44 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
+
+
+## What he asks of the map first: where he is, what he is to do and where, and who waits for him.
+func _the_task(page: MapScreen, canvas: Control, mk: MapKnowledge) -> void:
+	var here := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	mk.mark(0, {"id": "story:cm18", "kind": "story", "pos": Vector3(here.x + 3.0, 0.0, here.y), "words": "Marta of Aldwick asks for you (What You Left Behind)", "source": "stories", "state": "known", "tick": 3})
+	page.call(&"_read_chart")
+	page.call(&"_render_all")
+	await _frames(4)
+	var chart: Dictionary = page.get(&"_chart")
+	var called: Array = (chart["places"] as Array).filter(func(p: Dictionary) -> bool: return bool(p.get("call", false)) and String(p["name"]).begins_with("Marta of Aldwick"))
+	u.check(called.size() == 1 and not page.where_words().contains("asks for you"), "CM18: somebody who asks for him is not the place he stands by", [called, page.where_words()])
+	var as_place := chart.duplicate(true)
+	for p: Dictionary in as_place["places"]:
+		p.erase("call")
+	u.check(MapScreen.where_of(as_place).contains("asks for you"), "CM18 planted: taken for a place, he stands by a sentence", MapScreen.where_of(as_place))
+	for mode: StringName in [MapScreen.ZOOM_LOCAL, MapScreen.ZOOM_WORLD]:
+		page.set_zoom_mode(mode)
+		await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+		var rows: Array[Dictionary] = canvas.call(&"layout")
+		var order: Array[Dictionary] = (canvas.get_script() as GDScript).call(&"drawn_order", rows)
+		var mine: Array = rows.filter(func(r: Dictionary) -> bool: return String(r["text"]).begins_with("Marta of Aldwick"))
+		u.check(order[-1]["what"] == "hero" and order[-2]["what"] == "goal", "CM19: his arrow lies over all, the banner of his quest under it alone (%s)" % mode, order.slice(-3).map(func(r: Dictionary) -> String: return r["what"]))
+		u.check(mine.size() == 1 and mine[0]["what"] == "call" and mine[0]["text"] == "Marta of Aldwick asks for you", "CM18: who waits has a sign of their own and a short name (%s)" % mode, mine)
+	var box := page.find_child("InspectorBody", true, false) as Control
+	var stands: Array = ["WhereYouStand", "TaskHead", "TaskName", "TaskWay", "TaskLine", "MarksHead", "ChosenRule"].map(func(n: String) -> int:
+		var c := box.find_child(n, true, false) as Control
+		return c.get_index() if c != null and c.visible else -1)
+	var rising := range(1, stands.size()).all(func(i: int) -> bool: return stands[i] > stands[i - 1])
+	var g: Dictionary = chart["goal"]
+	var way := (box.find_child("TaskWay", true, false) as Label).text
+	u.check(stands[0] >= 0 and rising, "CM20: the column has where he stands, his quest (name, way, what to do), his marks, then the chosen place", stands)
+	u.check((box.find_child("TaskName", true, false) as Label).text == String(g["name"]) and (way.contains("pace") and way.ends_with(" of you.") or here.distance_to(g["at"]) < 12.0)
+		and (box.find_child("TaskLine", true, false) as Label).text == ValleyFirstHour.of(v).goal(), "CM20: in the words of the screen", [g, way])
+	u.check(MapScreen._way(Vector2.ZERO, Vector2(0, -10)) == "north" and MapScreen._way(Vector2.ZERO, Vector2(10, 10)) == "south-east", "CM20: north is up the sheet", [MapScreen._way(Vector2.ZERO, Vector2(0, -10))])
+	mk.confirm(0, "story:cm18", "faded", "", 4)
+	page.call(&"_read_chart")
+	page.call(&"_render_all")
 
 
 func _go() -> void:
@@ -365,6 +406,8 @@ func _go() -> void:
 	var dumb: Array = preload("res://people/people_enums.gd").SITUATION_KINDS.filter(func(k: StringName) -> bool:
 		var m := MapScreen.matters_of(String(k).replace("_", " ").capitalize())
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
+	# CM18, CM19, CM20
+	await _the_task(page, canvas, mk)
 	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)
 	host.close()
 	await _frames(3)

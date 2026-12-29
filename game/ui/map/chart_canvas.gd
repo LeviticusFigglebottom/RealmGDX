@@ -11,6 +11,7 @@ signal held_changed                    # his hand is on the chart, or off it
 const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const PlaceSign := preload("res://ui/map/place_sign.gd")
 const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a wild place (place_book.gd)
+const LAST: Array[String] = ["goal", "hero"]      # drawn over everything else, in this order
 const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
 const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
 const WILD_NAMES_M := 800.0            # and names only nearer than this
@@ -373,8 +374,9 @@ func _lay_out() -> Array[Dictionary]:
 		var known := bool(p.get("known", true))
 		if not close and String(p.get("sign", "")) != "" and int(p["id"]) != selected_id:
 			continue                                  # the houses' own signs need the near view
-		want.append({"what": "hint" if not known else ("off" if off else String(p["kind"])), "at": at, "h": ((15.0 if close else 10.0) if String(p["kind"]) == "town" else 13.0) * k,
-			"text": String(p["name"]) if known else "", "id": int(p["id"]) if known else 0, "rank": int(p.get("rank", 3)), "crisis": bool(p.get("crisis", false)),
+		var calls := known and not off and bool(p.get("call", false))
+		want.append({"what": "hint" if not known else ("off" if off else ("call" if calls else String(p["kind"]))), "at": at, "h": ((15.0 if close else 10.0) if String(p["kind"]) == "town" else (20.0 if calls else 13.0)) * k,
+			"text": String(p.get("short", p["name"])) if known else "", "id": int(p["id"]) if known else 0, "rank": int(p.get("rank", 3)), "crisis": bool(p.get("crisis", false)),
 			"sign": String(p.get("sign", "")), "dir": ((p["at"] as Vector2) - sheet_rect().get_center()).normalized()})
 	for w: Dictionary in want:
 		if w["what"] == "goal" and (w["at"] as Vector2).distance_to(to_canvas(goal["at"])) > 1.0:
@@ -399,7 +401,7 @@ func _lay_out() -> Array[Dictionary]:
 				if o["what"] in ["hero", "goal", "mark"] and (o["mark"] as Rect2).intersects(Rect2(at - Vector2.ONE * h * 0.55, Vector2.ONE * h * 1.1)):
 					at.y = (o["mark"] as Rect2).position.y - h * 0.6
 			w["at"] = at
-		var tall: bool = w["what"] in ["goal", "pin"]
+		var tall: bool = w["what"] in ["goal", "pin", "call"]
 		w["mark"] = Rect2(at - Vector2(h * 0.55, h * (1.12 if tall else 0.55)), Vector2(h * 1.1, h * (1.25 if tall else 1.1)))
 		if int(w["id"]) == selected_id and selected_id != 0 or bool(w.get("crisis", false)):
 			w["mark"] = Rect2(at - Vector2.ONE * (h + 2.0), Vector2.ONE * (h + 2.0) * 2.0)       # its ring is part of it
@@ -438,7 +440,7 @@ func _lay_out() -> Array[Dictionary]:
 		if w["what"] == "town" and home.has(int(w["id"])):
 			for q: Array in home[int(w["id"])]:
 				tries.append([q[0], ts, [], q[1]])
-		if w["what"] == "goal" and String(w["text"]).contains(" "):      # close by in two lines rather than far off in one
+		if w["what"] in ["goal", "call"] and String(w["text"]).contains(" "):      # close by in two lines rather than far off in one
 			var two := in_two(String(w["text"]))
 			var t2 := Vector2(maxf(name_font.get_string_size(two[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x, name_font.get_string_size(two[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x), ts.y * 2.0)
 			for o: Vector2 in spots.slice(0, 8):
@@ -844,10 +846,12 @@ func _step_aside(w: Dictionary, want: Array[Dictionary], taken: Array[Rect2], sh
 			w["at"] = Vector2(x, at.y)
 
 
-## The signs as they are drawn: the goal's banner last, so that nothing lies on it.
+## The signs as they are drawn: the goal's banner over every place, and his own arrow over the banner: in the town where his
+## quest waits, the whole country in view, he still sees where he is.
 static func drawn_order(rows: Array[Dictionary]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = rows.filter(func(w: Dictionary) -> bool: return w["what"] != "goal")
-	out.append_array(rows.filter(func(w: Dictionary) -> bool: return w["what"] == "goal"))
+	var out: Array[Dictionary] = rows.filter(func(w: Dictionary) -> bool: return not LAST.has(w["what"]))
+	for what: String in LAST:
+		out.append_array(rows.filter(func(w: Dictionary) -> bool: return w["what"] == what))
 	return out
 
 
@@ -921,6 +925,8 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 			GoalMark.goal(ci, at, h, GILT)
 			if bool(w.get("off", false)):
 				GoalMark.arrow(ci, at + (w.get("dir", Vector2.RIGHT) as Vector2) * h * 0.2 + Vector2(0, h * 0.35), (w.get("dir", Vector2.RIGHT) as Vector2), h * 0.22, GILT)
+		"call":                                       # somebody asks for him: a banner too, but not the one he follows
+			GoalMark.goal(ci, at, h, Ground.ink("halo"))
 		"hero_off":
 			var way: Vector2 = w.get("dir", Vector2.RIGHT)
 			ci.draw_circle(at, h * 0.78, HALO)
@@ -968,12 +974,15 @@ func _draw_pen() -> void:
 			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
 				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
 				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
+			if w["what"] == "goal":                   # a ribbon of the banner's own colour: a town's name is red, his quest's is not
+				_pen.draw_rect(l, Color(GILT, 0.8))
+				_pen.draw_rect(l, Color(INK, 0.8), false, 1.0)
 			var lines := PackedStringArray(w.get("lines", []) as Array if w.get("lines", []) is Array else w["lines"])
 			if lines.is_empty():
 				lines = [String(w["text"])]
 			for i in lines.size():
 				_write(_pen, name_font, Vector2(l.position.x + 2.0, l.position.y + name_font.get_ascent(fpx) + l.size.y / lines.size() * i), lines[i], fpx,
-					RUBRIC if w["what"] in ["town", "goal", "dungeon"] else INK)
+					RUBRIC if w["what"] in ["town", "dungeon"] else INK)
 	if has_focus():                          # in his hand, or one press away from it
 		_pen.draw_rect(neat.grow(5.0), Color(RUBRIC, 0.9 if held else 0.55), false, 3.0)
 	if held:

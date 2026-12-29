@@ -199,6 +199,7 @@ func _keep_where_true() -> void:
 		_render_inspector()
 		return
 	l.text = here
+	_say_task_words()
 	_say_survey()
 
 
@@ -1074,7 +1075,7 @@ func _sync_legend() -> void:
 	_legend_box.set_meta(&"kinds", kinds)
 	_clear_box(_legend_box)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for k: String in ["hero", "goal", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
+	for k: String in ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
 		if not kinds.has(k):
 			continue
 		var row := HBoxContainer.new()
@@ -1093,7 +1094,8 @@ func _sync_legend() -> void:
 
 func _draw_legend_sign(ci: Control, k: String, u: float) -> void:
 	var c := ci.size * 0.5
-	_map_canvas.draw_sign(ci, k, c + Vector2(0, (11.0 if k in ["goal", "pin"] else 0.0) * u), (21.0 if k in ["goal", "pin"] else 15.0) * u)
+	var tall := k in ["goal", "pin", "call"]
+	_map_canvas.draw_sign(ci, k, c + Vector2(0, (11.0 if tall else 0.0) * u), (21.0 if tall else 15.0) * u)
 
 
 func _render_inspector() -> void:
@@ -1120,6 +1122,7 @@ func _render_inspector() -> void:
 func _write_inspector() -> void:
 	_inspector_panel.custom_minimum_size.x = COLUMN_DU * lerpf(1.0, text_scale, 0.22)
 	_say_where()
+	_say_task()
 	_offer_survey()
 
 	if _inspector_box.get_child_count() > 0:
@@ -1298,6 +1301,40 @@ func _say_where() -> void:
 	_inspector_box.add_child(l)
 
 
+## Then the quest he follows: its name, how far and which way, and what is to be done.
+func _say_task() -> void:
+	if task_name() == "":
+		return
+	var head := _said("TaskHead")
+	head.theme_type_variation = "SectionLabel"
+	head.text = _words("task")
+	_said("TaskName", false)
+	_said("TaskWay")
+	_said("TaskLine", false)
+	_say_task_words()
+
+
+func task_name() -> String:
+	return String((_chart.get("goal", {}) as Dictionary).get("name", ""))
+
+
+func _say_task_words() -> void:
+	var name_lbl := _inspector_box.find_child("TaskName", true, false) as Label
+	if name_lbl == null:
+		return
+	var g: Dictionary = _chart["goal"]
+	name_lbl.text = task_name()
+	var way := _inspector_box.find_child("TaskWay", true, false) as Label
+	var hero: Dictionary = _chart.get("hero", {})
+	way.visible = hero.has("at") and not bool(hero.get("below", false))       # underground the compass leads him, not the country's map
+	if way.visible:
+		var m := (g["at"] as Vector2).distance_to(hero["at"])
+		way.text = _words("here") if m < 12.0 else _words("task_way").format({"far": _paces(m), "way": _way(hero["at"], g["at"])})
+	var line := _inspector_box.find_child("TaskLine", true, false) as Label
+	line.text = String(g.get("line", ""))
+	line.visible = line.text != "" and line.text != name_lbl.text
+
+
 func _said(node_name: String, small := true) -> Label:
 	var l := Label.new()
 	l.name = node_name
@@ -1311,7 +1348,7 @@ func _said(node_name: String, small := true) -> Label:
 
 ## What the column is written for: with another set of marks, or down in a barrow, it is written anew.
 func _survey_shape() -> Array:
-	var ids: Array = [_chart.has("sight")]
+	var ids: Array = [_chart.has("sight"), task_name() != ""]
 	for m: Dictionary in _chart.get("marks", []):
 		ids.append(m["id"])
 	return ids
@@ -1409,6 +1446,16 @@ func where_words() -> String:
 	return where_of(_chart)
 
 
+static func _paces(m: float) -> String:
+	return VoiceWords.count(maxi(10, roundi(m / 10.0) * 10), "pace")
+
+
+## Which way `to` lies, seen from `from`: "north-east".
+static func _way(from: Vector2, to: Vector2) -> String:
+	var d := to - from
+	return _words("way.%d" % posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8))
+
+
 ## Where he stands, said by a chart (ui/map/chart_source.gd read()).
 static func where_of(chart: Dictionary) -> String:
 	var hero: Dictionary = chart.get("hero", {})
@@ -1421,7 +1468,7 @@ static func where_of(chart: Dictionary) -> String:
 		var m := (p["at"] as Vector2).distance_to(hero["at"])
 		if String(p["kind"]) == "town" and m < TOWN_M:
 			town = String(p["name"])
-		elif bool(p["known"]) and float(p.get("area", 0.0)) == 0.0 and m < best_m:            # of a place he only heard of he does not know how far it is
+		elif bool(p["known"]) and not bool(p.get("call", false)) and float(p.get("area", 0.0)) == 0.0 and m < best_m:      # somebody who asks for him is no place; of a place he only heard of he does not know how far it is
 			best_m = m
 			best = p
 	if town == "":
@@ -1429,9 +1476,7 @@ static func where_of(chart: Dictionary) -> String:
 	if best.is_empty():
 		return town
 	var key := "stand_below" if bool(hero.get("below", false)) else ("stand_by" if best_m < 14.0 else "stand_from")
-	var d: Vector2 = (hero["at"] as Vector2) - (best["at"] as Vector2)
-	var way := posmod(roundi(atan2(d.x, -d.y) / (TAU / 8.0)), 8)
-	var said := _words(key).format({"place": best["name"], "far": VoiceWords.count(maxi(10, roundi(best_m / 10.0) * 10), "pace"), "way": _words("way.%d" % way)})
+	var said := _words(key).format({"place": best["name"], "far": _paces(best_m), "way": _way(best["at"], hero["at"])})
 	return _words("stand_in").format({"town": town, "where": said}) if town != "" and not bool(hero.get("below", false)) else said
 
 

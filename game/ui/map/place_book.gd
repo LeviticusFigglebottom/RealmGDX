@@ -157,12 +157,14 @@ static func _seed(lv: Node) -> int:
 	return ValleyRumours._seed(lv)
 
 
-## Where a story waits for him, as the story itself words it (StoryEngine's marks): rows like a landmark's.
+## Where a story waits for him, as the story itself words it (StoryEngine's marks): rows like a landmark's. On the sheet its name
+## goes without the story's title in brackets (`short`); the column has the whole of it.
 static func calls(lv: Node, slot: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for m: Dictionary in (MapKnowledge.of(lv.get(&"session")).slot(slot)["marks"] as Dictionary).values():
 		if String(m["kind"]) == "story" and String(m["state"]) == "known":
-			out.append({"id": id_of(String(m["id"])), "name": String(m["words"]), "at": Vector2(float(m["pos"][0]), float(m["pos"][1])), "kind": "landmark", "sign": "", "rank": 1, "known": true, "crisis": false})
+			out.append({"id": id_of(String(m["id"])), "name": String(m["words"]), "at": Vector2(float(m["pos"][0]), float(m["pos"][1])), "kind": "landmark", "sign": "", "rank": 1, "known": true, "crisis": false,
+				"call": true, "short": String(m["words"]).get_slice(" (", 0)})
 	return out
 
 
