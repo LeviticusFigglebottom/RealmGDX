@@ -565,3 +565,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-29 22:03 UTC (running: 1229_211232_rooms_gt4 test_m7_structures_integrated,1229_210244_perf-ask_gt4 test_town_services_gate,1229_213807_ui-mark_gt4 test_every_script_loads; 15 waiting)
 - heartbeat 2026-12-29 22:21 UTC (running: 1229_210244_perf-ask_gt4 test_town_services_gate,1229_213807_ui-mark_gt4 test_wide_country_down; 8 waiting)
 - 2026-12-29 22:27 UTC: LEAD-CORE part 2 of 6 (182 rows on 6cde8006) goes before all else here. Reds stand at the top of RES_1229_222413_lead-core_gt4: my orders do not let me write in INBOX_Z. What I hold of ui-mark, rooms 220240 and creatures 221915 waits behind it: whoever has room may take those.
+- heartbeat 2026-12-29 22:39 UTC (running: 1229_210244_perf-ask_gt4 test_town_services_gate,1229_222413_lead-core_gt4 row 14: test_we_shelter; 192 waiting)
