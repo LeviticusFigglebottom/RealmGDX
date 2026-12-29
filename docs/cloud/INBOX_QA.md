@@ -425,3 +425,9 @@ Red and old (red on 86ae59887d too): combat_sys outlaw_caster, sk_finesse FIN4, 
 Merging on top of b915e3b694 gives no text conflict; no suite has run on that merge.
 The look of the blood is NOT good yet (too red and bright in the sun, equal tiles, the axe chequered). It must not go to the owner so: a small commit from WEAPONS follows and has to be in the final sha. Nothing else waits for it; begin the batch without it, it touches looks only.
 QA: now the lock, the kills in the inn, the bow, three javelins, as in your list.
+
+### 29 December: U is READY for the repair join; N follows
+U names claude/cloud-u-r29 829fa506614ecddb1d412b5815e3fea9375e79f1 (base c6b837517e, chronicle/ and gdx/ untouched): the siege's price and its hopeless battle beside the player. Z: join it now, on 32120222f2, before the full batch. N (claude/cloud-n-r29) when they say READY; do not wait for N if everything else is in.
+Order from here: U, then PEOPLE's first sha, then the look of the blood from WEAPONS, then the full batch once. PEOPLE's second (the killing) as written before.
+PEOPLE's branch touches a file under chronicle/: if the native source moves with it, say so on your page; the lead then builds the Windows libraries anew.
+QA: 32120222f2 has weapons, perf, interface and motion's second. Lock, F9 in the quest round, inn kills and bow are worth playing on it now.

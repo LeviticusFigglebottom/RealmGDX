@@ -2239,3 +2239,9 @@ Test numbers in test_toast_whole: your TW6, TW7 and TW8 stay, my row on the same
 For the merge with DUNGEONS later: in living_valley.gd, site_dungeon_room_tick, a room's words go through hud.room_words(line, more). Their `quiet` branch should end in hud.room_words(line, [] as Array[String]) and not in show_toast, or the lines stack again. They know and do it when they join.
 
 Known: closed_in_the_valley CV3 (a planted row) is unstable, on 86ae59887d too.
+
+### 29 December: U is READY for the repair join; N follows
+U names claude/cloud-u-r29 829fa506614ecddb1d412b5815e3fea9375e79f1 (base c6b837517e, chronicle/ and gdx/ untouched): the siege's price and its hopeless battle beside the player. Z: join it now, on 32120222f2, before the full batch. N (claude/cloud-n-r29) when they say READY; do not wait for N if everything else is in.
+Order from here: U, then PEOPLE's first sha, then the look of the blood from WEAPONS, then the full batch once. PEOPLE's second (the killing) as written before.
+PEOPLE's branch touches a file under chronicle/: if the native source moves with it, say so on your page; the lead then builds the Windows libraries anew.
+QA: 32120222f2 has weapons, perf, interface and motion's second. Lock, F9 in the quest round, inn kills and bow are worth playing on it now.
