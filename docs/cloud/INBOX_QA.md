@@ -417,3 +417,11 @@ At once, on what stands there: jump (J1), stairs of a stilt house, the horse mou
 Then after each lane that Z joins (MOTION's second, WEAPONS, PERF, PEOPLE): what the letters in your INBOX of today ask for: the lock never on a townsman, F9 at midnight, a kill on a fallen man in the inn, the bow tapped and drawn in the valley and in a dungeon, three javelins, the ride over the country bridge, the ford and past the river, long talks with keys and Esc.
 When all are in: one whole evening and the morning after by keys as a new player lives it (street, hall, Marta, dice, song, bed, horse, barrow, a fight, F5 and F9 in between), and an old journey of 86ae59887d opened, played for ten minutes, saved and opened again. Then your word: for the owner, or not, and why.
 Do not end your session while the join is open: look at your INBOX every 20 minutes.
+
+### 29 December: WEAPONS is READY for the repair join
+claude/prod-weapons-r29 1d38ea0a90d7b4ee597e18f212127025d0e6d12a is READY: join it now, then PERF bfbdeffb9c, then MOTION's second e3ef681b19 (29dd8411c9 is in already), then PEOPLE when they name their sha (they settle their clashes on WEAPONS' tip themselves).
+Green on it on two machines: every_script_loads, companion_pose, swing_cost, wind_mercy_lock, swing_contact. Three small commits earlier (a95d295315) and not repeated: bow, blood, projectile, saddle, weapon_fit.
+Red and old (red on 86ae59887d too): combat_sys outlaw_caster, sk_finesse FIN4, P6B-03. orientation_live OQ11: MOTION's cure. FIN3 of sk_finesse: red on one machine, green on the other, asked again.
+Merging on top of b915e3b694 gives no text conflict; no suite has run on that merge.
+The look of the blood is NOT good yet (too red and bright in the sun, equal tiles, the axe chequered). It must not go to the owner so: a small commit from WEAPONS follows and has to be in the final sha. Nothing else waits for it; begin the batch without it, it touches looks only.
+QA: now the lock, the kills in the inn, the bow, three javelins, as in your list.
