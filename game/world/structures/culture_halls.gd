@@ -658,13 +658,14 @@ func _money_room(x0: int, z0: int, x1: int, z1: int, y: int, deep: int, wall: St
 				stone(ix, iy, zw + t, wall, ix)
 	box(x0, y + 40, z0, x1, y + 42, zw + 3, &"plank")                   # its own ceiling
 	var dx := x0 + 14
-	for iy2 in range(y, y + 28):                                       # the hole, and the door on its hinge into the room
+	var hh := 28 if rooms < 1 else 34                                  # 1.75 m was a door to stoop under
+	for iy2 in range(y, y + hh):                                       # the hole, and the door on its hinge into the room
 		for ix2 in range(dx - 8, dx + 9):
 			for t2 in 4:
 				gone(ix2, iy2, zw + t2)
 		for k in 15:
 			put(dx + 10, iy2, zw + 4 + k, IRON if posmod(iy2, 7) == 0 or posmod(k, 7) == 0 else &"dstone")
-	box(dx - 10, y + 28, zw + 4, dx + 9, y + 30, zw + 4, IRON)
+	box(dx - 10, y + hh, zw + 4, dx + 9, y + hh + 2, zw + 4, IRON)
 	put(dx + 9, y + 13, zw + 14, &"ochre")
 	# within: coffers, and the shelf
 	var x2 := dx + 14

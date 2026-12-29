@@ -60,6 +60,7 @@ var vol: VoxelVolume
 var pal: VoxelPalette
 var sd := 1
 var wealth := 1
+var rooms := 0                       # the journey's rooms (RoomsSwitch): 0 as they were
 var w := 0
 var h := 0
 var d := 0
@@ -79,6 +80,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	if not f.has_method("_" + String(t)):
 		f = (load(HALLS) as GDScript).new() as CultureForms
 	f.sd = seed_v
+	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
 	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x

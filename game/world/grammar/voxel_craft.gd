@@ -549,7 +549,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		if fit and res.has("door_world_pos"):
 			var face := Vector3i(res.get("door_facing", Vector3i(0, 0, 1)))
 			var set_out := RoomFit.settle(vol, RoomAudit.solid_of(res["palette"]), pieces, Vector3i(res["door_world_pos"]), Vector2i(face.x, face.z),
-				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind))
+				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []))
 			if ctx.has("pieces"):
 				meta["fit"] = set_out
 		for op: Variant in res.get("ops_placed", []):

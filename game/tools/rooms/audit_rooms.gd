@@ -3,6 +3,7 @@ extends SceneTree
 ## meshed, nothing is played.
 ##   godot --headless --path game --script res://tools/rooms/audit_rooms.gd -- [kinds=tavern,smithy] [seeds=3] [shard=0/4]
 ##        [out=<file.json>] [verbose=1] [map=1: its plan in signs] [before=1: as older journeys have it]
+##        [pieces=1: every piece with its corners, for RoomFit.MENDS]
 ## One row a room: its largest open floor, how much of the floor the furniture takes, and how often each rule is broken.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -13,10 +14,11 @@ const BIG := ["table", "round_table", "trestle_table", "desk", "bed", "bunk_bed"
 
 
 func _initialize() -> void:
-	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0", "map": "0", "before": "0"}
+	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0", "map": "0", "before": "0", "pieces": "0"}
 	for s: String in OS.get_cmdline_user_args():
 		if s.contains("="):
 			a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	list_pieces = a["pieces"] == "1"
 	rooms = 0 if a["before"] == "1" else 1
 	var kinds := all_kinds() if a["kinds"] == "" else PackedStringArray(String(a["kinds"]).split(","))
 	var me := int(String(a["shard"]).get_slice("/", 0))
@@ -46,6 +48,7 @@ static func all_kinds() -> PackedStringArray:
 	return out
 
 
+static var list_pieces := false
 static var rooms := 1             # as in a journey begun since the rooms were set out; before=1: as before
 
 
@@ -86,7 +89,7 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 				return {"kind": kind, "seed": sd, "seen": false}
 			door = Vector3i(int(fd[0]), int(fd[1]), int(fd[2]))
 			for u: Array in meta.get("uses", []):
-				uses.append({"kind": String(u[0]), "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
+				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal))
 	if not au.stand_in(door, out, level):
 		return {"kind": kind, "seed": sd, "seen": false}
@@ -95,6 +98,15 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 	var bad := au.report(here, RoomAudit.is_public(kind))
 	if drawn:
 		print(au.plan(here))
+	if list_pieces:
+		for p: Dictionary in led.list:
+			if int(p["n"]) > 0:
+				print("      piece %s %s to %s" % [p["kind"], p["lo"], p["hi"]])
+	var fit: Dictionary = meta.get("fit", {})
+	for m: Variant in fit.get("lost", []):
+		(bad.get_or_add("mend", []) as Array).append("no such piece %s" % str(m))
+	if (fit.get("left", []) as Array).size() * 5 > int(fit.get("loose", 0)):
+		(bad.get_or_add("mend", []) as Array).append("%d of %d sets left out: mend it by hand" % [(fit["left"] as Array).size(), fit["loose"]])
 	for c: Array in led.clips():
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)

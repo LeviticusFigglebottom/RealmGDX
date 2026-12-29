@@ -14,6 +14,11 @@ const BEDS: Array[String] = ["bed", "pallet_bed", "bunk_bed", "bedroll"]
 const STORES: Array[String] = ["barrel", "crate", "sack", "keg", "chest", "strongbox", "washstand", "chamber_pot", "bathtub", "wardrobe"]
 ## The tithe granary burns and is emptied by deeds that grow it again and compare (ValleyMatterSite, ValleyDeeds).
 const LEAVE: Array[String] = ["granary"]
+## What a builder set wrong and no rule finds a better place for, mended by hand: per kind of building [piece, its lowest corner
+## as built, by how much it goes (OUT: it is taken out)]. What stands on it goes with it. test_rooms_kinds tells a mend that finds nothing.
+const OUT := Vector3i(0, -999, 0)
+const MENDS := {
+}
 const NOWHERE := Vector3i(9999, 0, 0)
 const FAR := 44                  # as far as a piece is carried (2.75 m)
 const NUDGE := 12                # as far off the ground floor (upstairs, in the yard): only out of what it stands in
@@ -23,7 +28,7 @@ var vol: VoxelVolume
 var led: RoomPieces
 var a: RoomAudit
 var kept := PackedByteArray()    # floor of the ways and of the door
-var told := {"loose": 0, "moved": [], "left": []}
+var told := {"loose": 0, "moved": [], "left": [], "lost": []}
 var _lay := 0
 
 
@@ -37,10 +42,11 @@ static func takes(kind: String) -> bool:
 
 
 ## `uses` as RoomAudit.report has them. Moves the pieces in `v` and in `ledger`; returns {loose, moved: [[kind, by]], left: [kind]}.
-static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, door: Vector3i, out: Vector2i, uses: Array, public: bool) -> Dictionary:
+static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, door: Vector3i, out: Vector2i, uses: Array, public: bool, mends: Array = []) -> Dictionary:
 	var f := RoomFit.new()
 	f.vol = v
 	f.led = ledger
+	f._mend(mends)
 	var probe := RoomAudit.new(v, solid)
 	var fy := -99
 	if probe.stand_in(door, out):
@@ -48,6 +54,33 @@ static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, d
 		f._ground(solid, door, out, uses, public, fy)
 	f._elsewhere(solid, fy)
 	return f.told
+
+
+func _mend(mends: Array) -> void:
+	for m: Array in mends:
+		var at := -1
+		for i in led.list.size():
+			if int(led.list[i]["n"]) > 0 and String(led.list[i]["kind"]) == String(m[0]) and (led.list[i]["lo"] as Vector3i) == (m[1] as Vector3i):
+				at = i
+		if at < 0:
+			(told["lost"] as Array).append(m)
+			continue
+		var g := {at: true}
+		for turn in 3:
+			for i in led.list.size():
+				if not g.has(i) and int(led.list[i]["n"]) > 0 and (led.list[i]["lo"] as Vector3i).y > (led.list[at]["lo"] as Vector3i).y and g.keys().any(_on.bind(i, true)):
+					g[i] = true
+		_lift(g)
+		for i: int in g:
+			led.list[i]["hit"] = {}
+			for p: Dictionary in led.list:
+				(p["hit"] as Dictionary).erase(i)
+		if m[2] == OUT:
+			for i: int in g:
+				led.list[i]["n"] = 0
+				led.list[i]["vox"] = {}
+			continue
+		_draw(g.keys(), m[2])
 
 
 func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array, public: bool, fy: int) -> void:
@@ -160,7 +193,9 @@ func _gap(i: int, j: int) -> int:
 
 
 ## `i` stands on `j`: a voxel of its lowest layer is right over one of j's, or in its top.
-func _on(i: int, j: int) -> bool:
+func _on(i: int, j: int, turned := false) -> bool:
+	if turned:                           # for any(): asked the other way round
+		return _on(j, i)
 	if not _rect(i).intersects(_rect(j)):
 		return false
 	var below: Dictionary = led.list[j]["vox"]
@@ -175,6 +210,10 @@ func _lift(out: Dictionary) -> void:
 	for i: int in out:
 		for p: Vector3i in led.list[i]["vox"]:
 			vol.set_voxel(p.x, p.y, p.z, led.beneath(p, out))
+	for i: int in out:
+		for p: Vector3i in led.list[i]["vox"]:
+			if led.layers.has(p):
+				led.layers[p] = (led.layers[p] as Array).filter(func(l: Array) -> bool: return not out.has(int(l[0])))
 
 
 func _draw(g: Array, by: Vector3i) -> void:
@@ -182,8 +221,12 @@ func _draw(g: Array, by: Vector3i) -> void:
 		var l := led.list[i]
 		var to := {}
 		for p: Vector3i in l["vox"]:
-			vol.set_voxel(p.x + by.x, p.y + by.y, p.z + by.z, l["vox"][p])
-			to[p + by] = l["vox"][p]
+			var t := p + by
+			if not led.layers.has(t):
+				led.layers[t] = [[-1, vol.get_voxel(t.x, t.y, t.z)]]
+			(led.layers[t] as Array).append([i, l["vox"][p]])
+			vol.set_voxel(t.x, t.y, t.z, l["vox"][p])
+			to[t] = l["vox"][p]
 		l["vox"] = to
 		l["lo"] = (l["lo"] as Vector3i) + by
 		l["hi"] = (l["hi"] as Vector3i) + by

@@ -27,8 +27,8 @@ const PUBLIC: Array[String] = ["tavern", "wayside_inn", "inn", "coaching_inn", "
 	"council_longhouse", "chief_mead_hall", "chief_blackhouse", "stave_hall", "hold_hall", "dome_temple", "podium_temple", "spirit_house", "basilica", "ziggurat_court", "clan_store",
 	"stilt_store", "fjord_store", "taberna", "spice_store", "trade_tent", "canopy_store", "burrow_store", "hold_store", "bank_house", "argentaria", "money_court", "khan_tent", "shop_house",
 	"smithy", "guild_hall", "town_hall", "tavern_hall"]
-const STAFF: Array[String] = ["bar", "work", "shop", "vault", "guard", "store"]      # places of those who work there: 1.0 m
-const RULES: Array[String] = ["way", "door", "head", "ghost", "clip", "seat", "idle", "dense"]
+const STAFF: Array[String] = ["bar", "work", "shop", "vault", "guard", "store", "strongroom"]      # places of those who work there: 1.0 m
+const RULES: Array[String] = ["way", "door", "head", "ghost", "clip", "seat", "idle", "dense", "mend"]
 
 var vol: VoxelVolume
 var solid: PackedByteArray
