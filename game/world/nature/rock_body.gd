@@ -20,7 +20,7 @@ const BED_M := 0.9                     # an outcrop's height goes by such beds
 const STEP_M := 1.0                    # one try for what has fallen, and for an outcrop, in every such square
 const LAY_M := 2.0                     # the land's lie is read on this lattice (`lay`), laid over the world ...
 const FALL_R := 2                      # ... the fall is taken over so many nodes either way ...
-const LAY_OUT := 8                     # ... so many nodes beyond the square, so that both sides of a border draw one wall
+const LAY_OUT := 11                    # ... so many nodes beyond the square: a joint's column near the border has its middle, and that one's fall, out there
 const FACE_M: Array[float] = [7.6, 9.8]       # a crag, a mountain's side: the land's fall within four metres either way ...
 const RISE_M: Array[float] = [6.0, 14.0]      # ... how far one thick bed lies over the next ...
 const WALL_M: Array[float] = [4.0, 10.0]      # ... how high its wall stands out of the hill at the most ...
@@ -37,7 +37,7 @@ const ROOT_M := 0.45                   # so deep in the hill is a block's back
 const DIP := Vector2(0.125, -0.07)     # the beds lean: rise a metre along x and z; over 0.12 in all, or the ground's shader keeps turf off their tops
 const LEAN := 0.10                     # a wall leans back: what stands plumb the ground's shader draws as a wall of voxels
 const BACK_M := 0.6                    # a bed's top goes on into the hill until it lies so deep
-const FOOT_IN := 0.9                   # so far into the ground a wall goes on
+const FOOT_IN := 3.0                   # so far into the ground a wall goes on
 const FACE_TILE_M := 16.0              # what is walked on comes in squares of this size
 const FOOT_M := 3.2                    # fallen stones lie so far from the foot
 const SUNK_M := 0.03                   # so deep at least lies every corner of a fallen stone's foot, so high at least stands its top
@@ -548,13 +548,13 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 	var m := MASS_M[c]
 	var brow := y + p.dot(DIP) - minf(high * 0.25, m * lerpf(0.03, 0.15, worn))
 	var full := WALL_M[c]
-	var foot := minf(ground_on(rect, col, side, p.x, p.y), ground_on(rect, col, side, p.x + out.x, p.y + out.y)) - FOOT_IN
+	var foot := ground_on(rect, col, side, p.x, p.y) - FOOT_IN      # (at its own place only: a step out may lie in the next square of the country, whose ground is not here)
 	var soft := y + p.dot(DIP) - full * lerpf(0.26, 0.42, _h(k, 7, seed_v + 94))
 	# From one joint to the next it has gone deep, or hardly, or not at all: an even dark line along a whole face looked drawn.
 	var bite := clampf(worn * 1.8 - 0.65, 0.0, 1.0) * smoothstep(0.30, 0.65, VLB._vnoise(p.x * 0.07 + float(k) * 5.1, p.y * 0.07 - 3.0, seed_v + 7715))
 	var thick := full * (0.02 + 0.09 * bite)
 	# The soft bed is weathered out where the wall goes on well below it, and closes toward the wall's ends.
-	var in_ := 0.0 if bed_share(k, c, seed_v) < 0.7 else full * 0.14 * bite * smoothstep(0.0, full * 0.3, soft - thick * 1.6 - foot - FOOT_IN)
+	var in_ := 0.0 if bed_share(k, c, seed_v) < 0.7 else full * 0.14 * bite * smoothstep(0.0, full * 0.3, high - (y + p.dot(DIP) - soft) - thick * 1.6)      # (by its height as laid: the ground's own nodes end at the square's border)
 	var ys: Array[float] = [brow, soft + 0.08 * thick, soft - 0.5 * thick, soft - thick, soft - thick * 1.6, foot]
 	var outs: Array[float] = [0.0, 0.02 * full * float(in_ > 0.0), -in_, -in_, 0.0, 0.0]
 	var ring := PackedVector3Array([top])

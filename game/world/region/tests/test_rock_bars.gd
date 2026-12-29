@@ -110,7 +110,9 @@ func _run() -> void:
 		hero.velocity = Vector3.ZERO
 		var d3 := Vector3(d.x, 0.0, d.y)
 		# ... and a stride beyond it: under an overhang the middle is air, with the wall behind.
-		var shot := _ray(a + Vector3.UP * 1.2, (s[2] as Vector3) + d3 * 2.5)
+		var shot := _ray(a + Vector3.UP * 1.2, s[2])
+		if shot.is_empty():
+			shot = _ray(s[2], (s[2] as Vector3) + d3 * 2.5)
 		rays += int(not shot.is_empty())
 		if shot.is_empty():
 			print("  no rock met from %s to %s, over it %.2f" % [a, s[2], _over(s[2].x, s[2].z)])
@@ -162,8 +164,18 @@ func _run() -> void:
 	var open_ := 0
 	var open_up := 0
 	var worst := 0.0
+	var single := {}                              # where two squares of the country meet the same edge comes out a hair apart
 	for mid: Vector3 in edges:
 		if edges[mid] == 1:
+			var near := mid.snappedf(0.05)
+			single[near] = int(single.get(near, 0)) + 1
+	for mid: Vector3 in edges:
+		if edges[mid] == 1 and Vector2(mid.x, mid.z).distance_to(c) < 66.0:
+			var pair := 0
+			for q in 27:
+				pair += int(single.get(mid.snappedf(0.05) + Vector3(float(posmod(q, 3) - 1), float(posmod(q >> 0, 9) / 3 - 1), float(q / 9 - 1)) * 0.05, 0))
+			if pair > 1:
+				continue
 			var over := mid.y - w.ground_y_at(mid.x, mid.z)
 			open_up += int(over + 1.0 > 0.2)
 			if over > 0.2:

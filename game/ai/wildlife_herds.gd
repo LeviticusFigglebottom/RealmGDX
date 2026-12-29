@@ -758,10 +758,11 @@ func _rock(p: Vector2) -> bool:
 	return world != null and world.has_method(&"rock_at") and bool(world.call(&"rock_at", p.x, p.y))
 
 
-## Rock where `step` leads from `p`, or a little beyond.
+## Rock where `step` leads from `p`, or a little beyond, for a body half a metre broad.
 func _rock_on(p: Vector2, step: Vector2) -> bool:
 	var d := step.normalized() * ROCK_AHEAD_M
-	return _rock(p + step) or _rock(p + d * 0.5) or _rock(p + d)
+	var side := d.orthogonal() * 0.35
+	return _rock(p + step) or _rock(p + d * 0.5) or _rock(p + d) or _rock(p + step + side) or _rock(p + step - side)
 
 
 ## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
