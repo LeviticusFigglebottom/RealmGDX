@@ -1,4 +1,4 @@
-# Result 1229_172350_ui-final_gt5 (partial, 17:36 UTC, by GT5; 4 of 8)
+# Result 1229_172350_ui-final_gt5 (partial, 17:39 UTC, by GT5; 5 of 8)
 - taken by GT5, 2026-12-29 17:24 UTC
 - branch: claude/prod-ui-r29 @ f9a256cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,5 +8,6 @@
 | test_every_script_loads | PASS | 167 | 3.2 | 0 | 0 |
 | test_settled_line | PASS | 168 | 5.4 | 0 | 0 |
 | test_settled_line_valley | PASS | 144 | 4.3 | 0 | 0 |
+| test_keys_owner | PASS | 155 | 5.3 | 0 | 0 |
 
-Still to come: test_keys_owner, test_keys_after_the_pack, test_audit11_fixes, test_two_players
+Still to come: test_keys_after_the_pack, test_audit11_fixes, test_two_players
