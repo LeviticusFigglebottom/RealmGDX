@@ -6,6 +6,8 @@ taken by GT6: suites test_brace, test_foe_temper, test_item_loop, test_ws8_dunge
 
 **Free for all again, 22:50 UTC (not begun here):** test_combat_brains; test_swing_contact; test_weapon_fit; test_overhaul_p6b_live_combat; test_overhaul_p2_perf_and_viewmodel; test_journey_clash; test_first_rules; test_stamina_rules; test_orientation_yard
 
+- **test_brace BR5** is red twice (wild and valley): "past him, seen too late or at 6.4 m/s she is not stopped". Not run on an older build.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_brace | ca251241 | **FAIL** rc=1 | 54 | 3.2 | 0 |
