@@ -830,3 +830,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 17:08 UTC: heartbeat (running: 1229_165336_weapons_gt3 test_every_script_loads, 1229_163703_people_gt3 test_flagon_door, 1229_164117_people_gt3 test_every_script_loads; 17 waiting)
 - 2026-12-29 17:13 UTC: GT3 takes of 1229_171302_motion-r29e (0d035d2a): test_orientation_live. Results in RES_1229_171302_motion-r29e_gt3.md.
 - 2026-12-29 17:14 UTC: GT3 takes of 1229_171358_motion-r29f (31ea09ab): test_rig test_in_the_air test_tpose_detector. Results in RES_1229_171358_motion-r29f_gt3.md.
+- 2026-12-29 17:15 UTC: GT3 takes of 1229_171415_people (1cddf234): test_life_sentence#1 test_life_sentence#2 test_life_sentence#3 test_life_sentence#4. Results in RES_1229_171415_people_gt3.md.
