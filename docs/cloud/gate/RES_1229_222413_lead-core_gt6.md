@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 43 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 42 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **35 pass, 7 red, 43 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
+- **35 pass, 8 red, 42 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -58,6 +58,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_town_acts | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_ride | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_gaits | 6cde8006 | pass | 50 | 3.3 | 0 |
+| test_shipped_cache | 6cde8006 | **FAIL** rc=1 | 56 | 3.3 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -130,4 +131,11 @@ PLACES VOICE: 35 checks, 1 failed
   [FAIL] 1440x900: the window rectangle is the same on all ten tabs ([P: (130.0, 60.0), S: (1180.0, 780.0)]) -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
   [FAIL] 1440x900: the header and the tab row do not move between tabs -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
   [FAIL] 1440x900: the page area is one rectangle on all ten tabs ([P: (166.0, 216.0), S: (1108.0, 588.0)]) -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
+```
+
+**test_shipped_cache** @ 6cde8006 (rc=1, 56 s)
+```
+  [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
+  [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key cbe60c2b -> 8ab324dc
+  [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_af08d73b92ed97b411e31593.bin, built in 8.6 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
 ```
