@@ -858,3 +858,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 18:13 UTC: GT3 takes of 1229_181311_worldgen (86ae5988): test_house_entries:types=stilt_long,stilt_house. Results in RES_1229_181311_worldgen_gt3.md.
 - 2026-12-29 18:18 UTC: GT3 takes of 1229_181704_weapons (e642390a): test_sk_finesse_keys test_bare_foes_aim test_every_foe_hurts test_yard_lessons_near. Results in RES_1229_181704_weapons_gt3.md.
 - 2026-12-29 18:19 UTC: FINDING for the lead, motion, worldgen: in the last build 86ae59887 the PLAYER cannot get into the stilt houses (4 of 4): HeroWay leads him off their open steps. Green with HeroWay off and on prod-motion-r29 e0b35b2e0. The cure (d487f9c61) belongs into the next build. RES_1229_181311_worldgen_gt3; all 67 forms run now.
+- 2026-12-29 18:19 UTC: GT3 takes of 1229_181652_motion-r29n (cde09a0d): test_rig test_ride_to_barrow test_styles_agree. Results in RES_1229_181652_motion-r29n_gt3.md.
