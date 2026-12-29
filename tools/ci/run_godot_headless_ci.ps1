@@ -417,6 +417,7 @@ $godotSuites = @(
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
     @{ Name = "test_guard_held"; Script = "res://combat/tests/test_guard_held.gd" },
+    @{ Name = "test_view_defence"; Script = "res://combat/tests/test_view_defence.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
     @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
     # Bow draw pose and NPC / inn-patron kits (WS10).
@@ -1441,6 +1442,8 @@ $godotSuites = @(
     @{ Name = "test_db_bosses_unit"; Script = "res://world/dungeons/db/tests/test_db_bosses_unit.gd" },
     # Cloud DB play item 3: every boss beaten by a reader who parries, one who dodges and one who guards, and lost by a stranger who reads nothing (~6 min).
     @{ Name = "test_db_boss_duels"; Script = "res://world/dungeons/db/tests/test_db_boss_duels.gd" },
+    # Combat row 6: what each kind of blow of every boss costs one who stands, guards, parries, dodges, walks back or turns away, and the time to see it.
+    @{ Name = "test_db_boss_answers"; Script = "res://world/dungeons/db/tests/test_db_boss_answers.gd" },
     # Cloud DB: a low body (rat, leech, drake, crocodile) can be struck in third person by every weapon; planted: without the stoop none is.
     @{ Name = "test_db_low_foes"; Script = "res://world/dungeons/db/tests/test_db_low_foes.gd" },
     # Cloud DB: a sheer pool can be left by W and Space at every depth; planted: as it was, a pool 1.33 m deep held him for ever.
