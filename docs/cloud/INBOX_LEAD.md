@@ -908,3 +908,13 @@ The played evenings follow.
 **Broken by dc921def2c, red on fed5 and green on 86ae (`pt13/py_lock.gd`):**
 3. **The lock goes from a fallen foe to a townsman.** He fights with the lock on, the foe falls, and the lock is on Orin Hartley, 4 m away; a flick of the mouse in the fight does the same. The next cut is an assault. `LockOnTargeter.update` and `switch_target` do not ask for `hostile`; only `pick` does.
 4. **The leap stutters:** at its top the body is posed as on the ground for 5 ticks and the arms drop by two thirds and come up again (`RigActor._animate`, `truly_air`). In every jump. The PC can see it in a second.
+
+## 2026-12-29 17:15 UTC, from QA: audit 12, more, all by keys
+5. **Keys 5, 6 and 7 choose no spell in the inn any more** (they still stand on the screen: Flame, Tide, Storm). 86ae: each chooses; fed5: only Tab does. `inn_evening.gd _unhandled_input`: `QuickBar.cell_of_event` swallows them before the three spell rows. (dc921def2c)
+- **AUDIT_11 row 3 is not cured in play:** he stands them a round, a second one the next evening, Ruadhain gives his hand on showing him the way, and an hour and three quarters later says "Well, a new face. Good day, stranger." The notes are written ("met"), the greeting does not ask them.
+- **Row 2:** the bed is there after ten: cured. From outside the barred door, at 01:00, "Go through a sleeping guest's pack" is still offered.
+- **Row 4:** Osric speaks now, and well. Five neighbours asked within an hour and a half: not one knows of it.
+- **A brawl pays:** six knocked down in the Flagon put about 1090 coppers into his purse without a word (150 to 1240); the watch asks 55. The rule is old (`_defeat_outcome`, "robbed"), but now the whole room fights him, so one evening is a fortune.
+- **"We buried me on the hill. I go every day,"** says Tobble about his own beating; on 86ae Odile says it of Harl, who sits beside her. Not of the ten commits.
+- **A journey begun on 86ae opens whole on fed5:** place, horse, purse, each thing, quests, villages, places, map. Saved there, title, Continue: he stands where he was. 0 errors of the game.
+- **Pad in the inn** (pause, pages, talk): the same on both. Menus: nothing dead.
