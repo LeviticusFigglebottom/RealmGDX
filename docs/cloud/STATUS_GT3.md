@@ -828,3 +828,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 17:00 UTC: GT3 takes of 1229_165852_people (3bb7fbfa): test_struck_people test_first_evening_keys. Results in RES_1229_165852_people_gt3.md.
 - 2026-12-29 17:04 UTC: GT3 takes of 1229_170412_people (d21b3b2c): test_people_rules_r29 test_flagon_own_hall test_z_one_on_the_way test_n_tavern_e2e test_n_family_e2e. Results in RES_1229_170412_people_gt3.md.
 - 2026-12-29 17:08 UTC: heartbeat (running: 1229_165336_weapons_gt3 test_every_script_loads, 1229_163703_people_gt3 test_flagon_door, 1229_164117_people_gt3 test_every_script_loads; 17 waiting)
+- 2026-12-29 17:13 UTC: GT3 takes of 1229_171302_motion-r29e (0d035d2a): test_orientation_live. Results in RES_1229_171302_motion-r29e_gt3.md.
