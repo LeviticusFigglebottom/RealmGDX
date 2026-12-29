@@ -4,8 +4,8 @@
 - **0 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
 
 - **`test_place_shortcuts` does not compile: line 152, `var same := ...` on values without a type.** `var same: bool = ...` mends it.
-- **With that one word (`zz_fix_place_shortcuts`, REPAIRED_COPY) it runs and finds a real difference, PS3: at 16 of 6192 places the short way names another town than the long way.** In the first one it says town 0 at 1273.09 m, the long way town 2 at 1272.25 m: two towns nearly as far as each other, and the short way takes the farther. "0 offers" of 6192 were made, so the row on offers has seen none.
-- PSp is red: of the four planted faults, three are found (tables 1, doors 19, earth 30), the one on offers is not (0), for the same reason: no offer came up. The test needs places where there are some.
+- **With that one word (`zz_fix_place_shortcuts`, REPAIRED_COPY) it runs and finds a real difference, PS3: at 16 of 6192 places the short way names another town than the long way.** In the first one it says town 0 at 1273.09 m, the long way town 2 at 1272.25 m: two towns nearly as far as each other, and the short way takes the farther.
+- PSp is red: of the four planted faults three are found (tables 1, doors 19, earth 30), the one on offers is not (0), though PS2 saw 448 offers. So the check on what places offer has not shown that it can turn red; why was not looked for.
 - All rows, as printed (cut at 1500 signs):
     - [PASS] [PS1] how far a place is heard and seen, the short way and the long, over 4 days  [204 asked, 0 offers, 0 differ: []]
     - [PASS] [PS2] what the places offer, the short way and the long, over 4 days  [3020 asked, 448 offers, 0 differ: []]
