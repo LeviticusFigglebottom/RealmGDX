@@ -1119,6 +1119,15 @@ func _height_of(rec: Dictionary) -> float:
 	return float(_rig_height.get(rec.species, 1.2))
 
 
+## Whose blood a blow on this one draws (CombatFeelHooks): {species, rig when he is drawn as a person, record}.
+func blood_of(target_id: String) -> Dictionary:
+	for rec: Dictionary in occupants:
+		if String(rec.id) == target_id:
+			var who := rec.get("person") as PersonFoe
+			return {"species": String(rec.species), "rig": who.rig if who != null and who.shown else null, "record": rec}
+	return {}
+
+
 func _impact_of(rec: Dictionary) -> String:
 	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
 
@@ -3333,6 +3342,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
+		play.blood = float(rec.get("blood", 0.0))
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at

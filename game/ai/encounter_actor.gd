@@ -317,6 +317,11 @@ func _pose(pose: Dictionary) -> void:
 	rig.set_pose(pose)
 
 
+## The encounter says what becomes of its fallen (a companion or a hired blade gets up again; an outlaw is dead).
+func finishable() -> bool:
+	return false
+
+
 func _segment() -> Array:
 	match StringName(String(spec.get("seg", ""))):
 		SEG_SHIELD:

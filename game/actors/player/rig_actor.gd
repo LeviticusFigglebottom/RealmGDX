@@ -191,6 +191,8 @@ var _chain := 0
 var _last_attack_clock := -10.0
 var _paid_swing := -1         # swing_id whose base light stamina cost was paid
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
+const MERCY_S := 0.6          # a body that fell this short a while ago is not struck again
+var finish_wear := 0.0        # what edged blows have done to him since he went down (receive_hit)
 ## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
 ## (reach_add_m, poise_mult, pierce_add).
@@ -351,6 +353,33 @@ func is_down() -> bool:
 	return dead or downed_t >= 0.0
 
 
+## Knocked out, alive, and at the mercy of a player's blade. Not a fellow player (DefeatRules has him), and not a body an
+## encounter runs (EncounterActor): whoever is struck down there, a companion above all, gets up again by its rules.
+func finishable() -> bool:
+	return downed_t >= 0.0 and not dead and not is_player()
+
+
+## Whether a blow of this body's may land on `t` at all. One who is down is struck only by a player, with an edge, once he
+## has lain a moment (the rest of the flurry that felled him is not meant for him), and not over the heads of a fight.
+func _may_strike(t: RigActor) -> bool:
+	if t.dead:
+		return false
+	if not t.is_down():
+		return true
+	return is_player() and t.finishable() and t.downed_t >= MERCY_S and fsm.state != ActionFSM.State.SHOVE \
+			and not (family in [&"", &"unarmed", &"blunt"]) and not _beset()
+
+
+## Somebody on his feet is fighting him within a sword's reach.
+func _beset() -> bool:
+	if is_inside_tree():
+		for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+			var a := n as RigActor
+			if a != null and a != self and not a.is_down() and a.get(&"foe") == self and a.global_position.distance_to(global_position) < 2.6:
+				return true
+	return false
+
+
 func _build_hurtboxes() -> void:
 	var zones := {&"head": &"head", &"torso": &"torso", &"hips": &"torso",
 		&"upper_arm_r": &"arm", &"lower_arm_r": &"arm", &"upper_arm_l": &"arm", &"lower_arm_l": &"arm",
@@ -462,6 +491,11 @@ func _can_start_swing(d: StringName, _is_heavy := false) -> bool:
 		var cost := fsm.tuned_stamina(false)
 		return vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5)))
 	return vitals.stamina > 0.0
+
+
+## A host that starts a swing itself (a cast from the staff) asks first; out of breath, the body shakes its head.
+func may_swing() -> bool:
+	return _can_chain_attack(&"thrust", false)
 
 
 func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
@@ -2591,7 +2625,7 @@ func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
 	for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 		var hb: Hurtbox = r.hurtbox
 		var tgt := hb.actor as RigActor
-		if tgt == null or tgt == self or tgt.is_down():
+		if tgt == null or tgt == self or not _may_strike(tgt):
 			continue
 		if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 			continue
@@ -2757,7 +2791,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 		for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 			var hb: Hurtbox = r.hurtbox
 			var tgt := hb.actor as RigActor
-			if tgt == null or tgt == self or tgt.is_down():
+			if tgt == null or tgt == self or not _may_strike(tgt):
 				continue
 			if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 				continue
@@ -2808,7 +2842,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
-	if target == null or target == self or target.dead or (target.is_down() and (target.is_player() or fsm.state == ActionFSM.State.SHOVE or family in [&"", &"unarmed", &"blunt"])):
+	if target == null or target == self or not _may_strike(target):
 		return false
 	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
 	if seen.has(target):
@@ -2904,15 +2938,22 @@ func caught_on() -> Dictionary:
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
-		if dead or is_player():
-			return &"dead"
-		# B1: an edged/piercing/heat/charge blow against a downed non-player NPC finishes them (coup de grâce).
+		# B1: a player's edge on somebody who lies knocked out. What it does adds up, and the measure is the one that says
+		# who dies at 0 health (defeat.json: 30 past it, 15 on the head): one light cut that strays is not a killing, a
+		# second is. Nobody else's blow finishes him, nor lightning or a foe's spell that passes over him.
+		var att_d: RigActor = info.get("attacker")
 		var dtype_d := String(info.get("dtype", "cut"))
 		var fam_d: StringName = info.get("family", &"")
-		if info.get("kind", &"swing") != &"shove" and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
-			var att_d: RigActor = info.get("attacker")
-			var ag_d := att_d.actor_id if att_d != null else 0
+		if finishable() and att_d != null and att_d.is_player() and info.get("kind", &"swing") != &"shove" \
+				and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
+			finish_wear += float(info.get("damage", 0.0))
+			last_hit = info
+			var ag_d := att_d.actor_id
 			var push_d: Vector3 = info.get("push", Vector3.ZERO)
+			if CombatRules.npc_falls(dtype_d, info.get("zone", &"torso"), finish_wear, fam_d, false) != &"dead":
+				noise.emit(&"hit_" + String(info.get("zone", &"torso")), global_position)
+				hit_taken.emit(info)
+				return &"hit"
 			die(push_d)
 			var share_d := _damage_share(ag_d)
 			deeds.emit(CombatDeeds.KILL, ag_d, [actor_id], global_position, {witnesses = _witnesses([ag_d]), instruments = share_d,
@@ -3166,6 +3207,7 @@ func _down(push := Vector3.ZERO) -> void:
 	if is_down():
 		return
 	downed_t = 0.0
+	finish_wear = 0.0
 	vitals.hp = 0.0
 	fsm.down()
 	_topple(push)
@@ -3197,7 +3239,7 @@ func _topple(push: Vector3) -> void:
 	else:
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
-	if dead or is_player():
+	if not finishable():
 		for hb in _hurt_areas():
 			hb.monitorable = false
 

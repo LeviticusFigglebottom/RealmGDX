@@ -1368,6 +1368,12 @@ func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
 	})
 
 
+## Whose blood a blow on this one draws (CombatFeelHooks): {species, rig, record}.
+func blood_of(target_id: String) -> Dictionary:
+	var t: Dictionary = _targets_by_id.get(target_id, {})
+	return {"species": String(t.get("kind", "")), "rig": t.get("rig"), "record": t if not (t.get("rig") is VoxelRig) else null}
+
+
 func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictionary:
 	var tid := String(target["id"])
 	var kind := String(target["kind"])

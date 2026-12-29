@@ -1182,6 +1182,8 @@ $godotSuites = @(
     # Playtest 3 non-art engineering repairs & audits (A1/A3/A4/A5/A8/A9/A10/B1/C5/D1-D4/E/F2).
     @{ Name = "test_playtest3_wave1"; Script = "res://tests/playtest3/test_playtest3_wave1.gd" },
     @{ Name = "test_playtest3_wave2"; Script = "res://tests/playtest3/test_playtest3_wave2.gd" },
+    @{ Name = "test_wind_mercy_lock"; Script = "res://tests/playtest3/test_wind_mercy_lock.gd" },
+    @{ Name = "test_blood"; Script = "res://tests/playtest3/test_blood.gd" },
     @{ Name = "test_voice_conductor"; Script = "res://tests/playtest3/test_voice_conductor.gd" },
     @{ Name = "test_tpose_detector"; Script = "res://tests/playtest3/test_tpose_detector.gd" },
     @{ Name = "test_inn_collision_audit"; Script = "res://tests/playtest3/test_inn_collision_audit.gd" },
