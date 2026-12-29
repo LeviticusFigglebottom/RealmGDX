@@ -29,6 +29,8 @@
 
 **22:08 UTC: 829fa50661 is in Z's join (1433d83e9b), thank you.** Repairs since, tests only, on `claude/cloud-u-r29` 6abcd91d01 (for batch 11, nothing the repair join needs): **the roads, trade, seat and rumours are green on this join** (a03f5f1af8): region_ride, road_life_model, road_life_journey, trade_met, seat_ways, rumours_model, rumours_journey, town_reasons; war_start_own and crown_kept too. **War presets: CITIES green, for the first time since batch 9** (it asked for a crown no world of twenty has, and fell back on another without a word). DARK and OLD run once more: DARK's test shut the host's card he woke to, by my reading; OLD took a crown attacked only after its card was shown. `test_war_worlds_same` (new): the worlds the wars' tests pick are the menu's own, to the hash. After them `data_tools_ci` whole.
 
+**23:07 UTC: `data_tools_ci` whole on fc966d5b59: 112 of 112.** The war presets CITIES, OLD and DARK are green (DARK's hosts meet at his own door before the card can ask; the row says which way it went), test_envoys and war_brought too. **One more a player meets, on e65f0ec3b6, for batch 11 or the join, as Z likes:** a realm that holds all its land allows storms a town and leaves it; the Chronicle writes a sack, and whoever stood there read "The siege is lifted". He is told now ("{town} has been sacked. The host of {realm} goes, and its carts are full."), it leaves a breach, a burnt house and bare stalls. `test_siege_sack` 6/6 with its planted fault; no Chronicle change, two optional fields in the save. The siege suites run on it now; **not READY before they are green.**
+
 ## HANDOFF 25 Dec, 21:09 UTC: finished and paused on the owner's word (this one counts; what stands below it is older)
 
 **(a) Branches, newest first**
