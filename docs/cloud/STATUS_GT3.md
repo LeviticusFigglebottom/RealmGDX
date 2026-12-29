@@ -903,3 +903,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 20:36 UTC: GT3 takes of 1229_203456_worldgen (95ae770b): test_every_script_loads test_settlement_dress test_settlement_planner test_parish test_settlement_doors. Results in RES_1229_203456_worldgen_gt3.md.
 - 2026-12-29 20:36 UTC: GT3 takes 1229_203456_worldgen whole, s6 r2 first.
 - 2026-12-29 20:36 UTC: Proved: 154bf5b57d (on claude/prod-people-r29 43e38fa0) cures the talk that Esc could not close; test_first_evening_hall 10 of 10. cloud-z-r29 still needs it.
+- 2026-12-29 20:38 UTC: For worldgen: on 95ae770b1 seed 6 number 2 is the last build's country bit for bit (0 of 1,908 differ, beside shape and own_houses). The other five follow.
