@@ -3323,19 +3323,22 @@ func site_dungeon_room_tick(dt: float) -> String:
 		if _site_told != "" and _site_told != told:
 			hud.toasts_anew()                       # the words of the place he has left do not stand in this one
 		_site_told = told
-		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
+		var more: Array[String] = []
 		if String(b.get("era_line", "")) != "":
-			line += ". " + String(b.era_line)
+			more.append(_full_stop(String(b.era_line)))
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
-				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
+				more.push_front(_full_stop(String(b.kind_label)))   # cloud DB: the kind and its size, once, at the way in
 		if String(b.get("after_line", "")) != "":
-			line = _full_stop(line) + " " + String(b.after_line)   # cloud DB life after: what the place has become since
+			more.append(_full_stop(String(b.after_line)))   # cloud DB life after: what the place has become since
 		if String(b.get("moment_line", "")) != "":
-			line = _full_stop(line) + " " + String(b.moment_line)   # cloud DB judge: the moment to tell about (JUDGE.md)
+			more.append(_full_stop(String(b.moment_line)))   # cloud DB judge: the moment to tell about (JUDGE.md)
+		# The place is named at the way in; from then on the room alone is enough.
+		var room := String(b.get("room_label", ""))
+		var line := "%s: %s" % [String(b.get("title", "")), room] if String(b.get("era_line", "")) != "" or String(b.get("after_line", "")) != "" or room == "" else room.left(1).to_upper() + room.substr(1)
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
-		if not _site_lines.has(once):               # crossing a threshold again says nothing, unless there is something new
+		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
-			hud.show_toast(line)
+			hud.room_words(line, more)
 	return rid
 
 
@@ -3673,7 +3676,7 @@ func interact_candidates() -> Array:
 		out.append({"id": "poi:" + String(poi["id"]), "kind": "poi_hook", "hook": String((poi["poi"] as Dictionary)["hook"]),
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
 	if valley_gear != null:
-		out.append_array(valley_gear.candidates(pos))
+		out.append_array(valley_gear.candidates(pos, fwd))
 	var door := FlagonDoor.of(self)
 	if door.on_step(pos):
 		var e := door.entry()
@@ -3696,7 +3699,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
-		var sp := SettlementServices.of(self).point_near(pos)
+		var sp := SettlementServices.of(self).point_near(pos, fwd)
 		if not sp.is_empty():
 			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
 				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
@@ -3771,7 +3774,7 @@ var last_interact_target := {}
 ## the player's own spot), from the one rule the key acts by (key_use).
 func interact_prompt() -> String:
 	if _in_dungeon:
-		var lying := valley_gear.candidate(player_actor.global_position) if valley_gear != null and player_actor != null else {}
+		var lying := valley_gear.candidate(player_actor.global_position, interact_forward()) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
 	return ValleyThiefLife.with_steal(self, String(key_use().get("words", "")))      # cloud X stealth: "[T] Lift something" beside it
 
@@ -3966,8 +3969,8 @@ func action_context_interact() -> void:
 	if hud != null:
 		hud.ask_prompt_now()               # the words asked anew in the moment of the key
 	if _in_dungeon:
-		if valley_gear != null and not valley_gear.candidate(pos).is_empty():   # what he laid down below
-			valley_gear.take_heap(String(valley_gear.candidate(pos)["ref"]))
+		if valley_gear != null and not valley_gear.candidate(pos, interact_forward()).is_empty():   # what he laid down below
+			valley_gear.take_heap(String(valley_gear.candidate(pos, interact_forward())["ref"]))
 		elif not site_dungeon_interact() and at_way_out(pos):  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 			action_toggle_dungeon()        # the way out is where he came down; elsewhere no words and no act (dungeon_prompt)
 		return

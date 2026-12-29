@@ -129,7 +129,7 @@ func try_interact(pos: Vector3) -> bool:
 
 ## The stall or bed the interact key would use at `pos`, {} when none is in reach (or the region is off). LivingValley's
 ## InteractPick lists it, so the HUD shows its prompt ("[E] Take a bed at the inn") as it does the Flagon's door.
-func point_near(pos: Vector3) -> Dictionary:
+func point_near(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
 	var d := design_of(host)
 	var s := _session()
 	if d == null or s == null or s.get(&"surfaces") == null:
@@ -142,7 +142,7 @@ func point_near(pos: Vector3) -> Dictionary:
 		_points_at = here
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	return _as_lived(nearest(_points + carts_of(d, _day(), _hour()), pos, float(cfg().get("reach_m", 3.0))))
+	return _as_lived(nearest(_points + carts_of(d, _day(), _hour()), pos, float(cfg().get("reach_m", 3.0)), fwd))
 
 
 func _hour() -> float:
@@ -296,13 +296,16 @@ static func _building(rec: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
-static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
+static func nearest(points: Array, pos: Vector3, reach_m: float, fwd := Vector3.ZERO) -> Dictionary:
 	var best: Dictionary = {}
-	var bd := reach_m
+	var bd := INF
 	for p: Dictionary in points:
 		var at: Vector3 = p["pos"]
-		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
-		if d <= bd and absf(at.y - pos.y) < 4.0:
+		var off := Vector3(at.x - pos.x, 0.0, at.z - pos.z)
+		if off.length() > reach_m or absf(at.y - pos.y) >= 4.0:
+			continue
+		var d := KeyChoice.eyed(off, fwd)          # of two stalls in reach the one he looks at
+		if d <= bd:
 			bd = d
 			best = p
 	return best
