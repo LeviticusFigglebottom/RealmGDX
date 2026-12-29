@@ -3637,7 +3637,7 @@ func interact_candidates() -> Array:
 ## frame took 4 ms and more, ten times a second. The key itself always asks for the whole (key_use).
 const ASK_LIFE := 2                    # ValleyLife's providers are asked in so many pieces
 var _ask_round := {}
-static var planted_ask_short := false  # tests: a piece left out
+static var planted_ask_short := -1     # tests: the piece of ValleyLife's that is left out
 
 
 func ask_step() -> Variant:
@@ -3659,7 +3659,7 @@ func ask_step() -> Variant:
 	elif k == 1:
 		out.append_array(_cands_places(pos, fwd))
 	elif k < 2 + ASK_LIFE:
-		if not (planted_ask_short and k == 3):
+		if not (planted_ask_short == k - 2):
 			(_ask_round["life"] as Array).append_array(life.candidates_part(self, pos, fwd, k - 2, ASK_LIFE))
 	else:
 		var all := _cands_fighters(pos, fwd)          # those who move fast are asked last, so that the words are as fresh as they were

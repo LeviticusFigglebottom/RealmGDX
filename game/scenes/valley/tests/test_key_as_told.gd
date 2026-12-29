@@ -230,6 +230,27 @@ func _pieces(places: Array) -> Dictionary:
 	return r
 
 
+## Places where ValleyLife's providers have something to say, two of each at most: walked for over the town and round it, for a list by hand
+## knew none of the second half of them.
+func _life_places() -> Array:
+	var life := ValleyLife.of(lv)
+	var out: Array = []
+	var had := {}
+	for gx in range(-90, 91, 5):
+		for gz in range(-90, 91, 5):
+			var at := Vector3(gx, lv.world.ground_y_at(gx, gz), gz)
+			for k in LivingValley.ASK_LIFE:
+				for c: Dictionary in life.candidates_part(lv, at, Vector3.FORWARD, k, LivingValley.ASK_LIFE):
+					var who := String(c["provider"])
+					var there: Variant = c.get("pos")
+					if not (there is Vector3) or int(had.get(who, 0)) >= 2 or out.any(func(o: Array) -> bool: return (o[1] as Vector3).distance_to(there) < 1.0):
+						continue
+					had[who] = int(had.get(who, 0)) + 1
+					out.append(["life %d, %s" % [k, who], there])
+	print("  life's places: ", out.map(func(o: Array) -> String: return o[0]))
+	return out
+
+
 ## The places of the valley that hear the key themselves, before the valley's own rule does.
 func _own_key_places() -> Array:
 	var out: Array = [["the board", ValleyDeeds.NOTICE_BOARD_POS], ["the granary", ValleyDeeds.GRANARY_POS],
@@ -365,13 +386,16 @@ func _run() -> void:
 	for id: String in ["smith", "duelist_ser_aldric"]:
 		if lv.combat_encounters._targets_by_id.has(id):
 			all.append([id, lv.combat_encounters._targets_by_id[id]["pos"]])
+	all.append_array(_life_places())
 	var pc := await _pieces(all)
-	LivingValley.planted_ask_short = true
-	var ps := await _pieces(all)
-	LivingValley.planted_ask_short = false
-	_ok("KT11", (pc.differ as Array).is_empty() and int(pc.worded) >= 10 and (pc.steps as Dictionary).keys() == [5] and (ps.differ as Array).size() > 0,
-		"asked a piece a frame he reads what he reads asked all at once, and a piece left out is seen",
-		"%d stands, %d with words, pieces %s, differ %s; planted %d" % [pc.n, pc.worded, pc.steps, (pc.differ as Array).slice(0, 4), (ps.differ as Array).size()])
+	var short: Array[int] = []
+	for k in LivingValley.ASK_LIFE:
+		LivingValley.planted_ask_short = k
+		short.append(((await _pieces(all)).differ as Array).size())
+	LivingValley.planted_ask_short = -1
+	_ok("KT11", (pc.differ as Array).is_empty() and int(pc.worded) >= 10 and (pc.steps as Dictionary).keys() == [5] and short.min() > 0,
+		"asked a piece a frame he reads what he reads asked all at once, and each piece of the life's left out is seen",
+		"%d stands, %d with words, pieces %s, differ %s; planted %s" % [pc.n, pc.worded, pc.steps, (pc.differ as Array).slice(0, 4), short])
 
 	lv.planted_old_reach = true
 	var sw10 := await _sweep(old, [4.5, 5.5])
