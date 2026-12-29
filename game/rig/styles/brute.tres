@@ -231,13 +231,13 @@ poses = {
 },
 &"dead": {
 &"head": Vector3(22, 35, 0),
-&"lower_arm_l": Vector3(-10, 0, 0),
-&"lower_arm_r": Vector3(-25, 0, 0),
+&"lower_arm_l": Vector3(-24, 0, 0),
+&"lower_arm_r": Vector3(-78, 0, 0),
 &"lower_leg_l": Vector3(18, 0, 0),
 &"lower_leg_r": Vector3(8, 0, 0),
 &"torso": Vector3(8, 0, 0),
-&"upper_arm_l": Vector3(-5, 0, 64),
-&"upper_arm_r": Vector3(-15, 0, -72),
+&"upper_arm_l": Vector3(-5, 0, 58),
+&"upper_arm_r": Vector3(-6, 14, -16),
 &"upper_leg_l": Vector3(-12, 0, 12),
 &"upper_leg_r": Vector3(-6, 0, -10)
 },

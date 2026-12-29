@@ -173,6 +173,8 @@ var foot_plant_pulse := 0.0   # 0..1 impulse that spikes on each foot plant and 
 var last_foot_planted := FOOTSTEP_NONE
 var footstep_seq := 0         # monotonic counter incremented on every left/right foot plant
 var _pending_footstep := FOOTSTEP_NONE
+var hips_drawn := Vector3.INF  # how far his hips were from their rest when he was felled (RigActor._topple)
+var _fell_from := {}          # the pose he was in when he was felled
 var _limp := {}               # bone -> [angle Vector3, velocity Vector3] (death spring lag)
 var _was_floor := true
 var _last_clip := &""
@@ -329,6 +331,7 @@ func dodge_kind() -> StringName:
 ## The body starts to fall: `local_dir` the way the blow pushed it (figure frame), `weight` the blow's weight.
 func begin_death(local_dir: Vector3, weight: float) -> void:
 	death_weight = weight
+	_fell_from = _last.duplicate()
 	_death_t = 0.0
 	_fell = false
 	var d := local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
@@ -390,7 +393,7 @@ func _step_legs(p: Dictionary, dead: bool) -> void:
 		p.erase(k)                        # (a cross-fade brings the last pose's along)
 	var w := leg_w * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - yield_w) * (1.0 - swim_w)
 	if dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED]):
-		w = 0.0
+		w = 0.0                           # (one who dies: his hips go on from where they were, _death)
 	if w < 0.002:
 		return
 	var u := fposmod((phase - PI * 0.5) / TAU, 1.0)       # the right foot is set down at phase PI / 2
@@ -541,7 +544,7 @@ func evaluate(dt: float) -> Dictionary:
 			p[&"step_l"] = _climb_soles[2]
 	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 if plant_on else 0.0)
 	if not (fsm != null and fsm.state == ActionFSM.State.DODGE and p.has(&"step_w")):
-		plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
+		plant_w = standing if dt <= 0.0 or dead and death_eases else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
@@ -1027,7 +1030,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 
 const DEATH_IN_S := 0.14           # s in which the legs and the hips go from where they were into the fall
-static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick
+static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick, both arms fly out
 
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
@@ -2594,8 +2597,9 @@ func _death(p: Dictionary, dt: float) -> void:
 	elif heavy and topple < PI * 0.5:
 		# Thrown: the arms fly up and out while the body is in the air.
 		var fl := 1.0 - smoothstep(0.0, 0.5, _death_t)
-		_add(p, &"upper_arm_r", Vector3(-70.0 * fl, 0, -40.0 * fl))
-		_add(p, &"upper_arm_l", Vector3(-70.0 * fl, 0, 40.0 * fl))
+		# (one goes out, the other up before him: both out to the sides he hung there like a cross)
+		_add(p, &"upper_arm_r", Vector3(-88.0 * fl, 0, (6.0 if death_eases else -40.0) * fl))
+		_add(p, &"upper_arm_l", Vector3((-34.0 if death_eases else -70.0) * fl, 0, 40.0 * fl))
 		_add(p, &"upper_leg_r", Vector3(-30.0 * fl, 0, 0))
 	# Falling toward -z (backwards) is a negative turn about x; toward +x a negative turn about z.
 	p[&"root_rot"] = Vector3(d.z * topple, 0, -d.x * topple)
@@ -2606,12 +2610,16 @@ func _death(p: Dictionary, dt: float) -> void:
 		var slide := 0.32 * RigCombatMotion.smootherstep(_death_t / 0.7)
 		var bas := Basis.from_euler(p[&"root_rot"] as Vector3)
 		p[&"hips_offset"] = (p[&"hips_offset"] as Vector3) + bas.inverse() * (Vector3(d.x, 0, d.z) * slide)
+	# What set his hips while he stood or walked (soles on the ground, a step) is gone in this tick: they go on from where they were drawn.
+	if hips_drawn.is_finite() and death_eases:
+		var k := leg_k if hips_drawn.y < 0.0 else 1.0
+		p[&"hips_offset"] = Vector3(hips_drawn.x, hips_drawn.y / k, hips_drawn.z / leg_k).lerp(p[&"hips_offset"], smoothstep(0.0, DEATH_IN_S, _death_t - dt))
 	# Limbs lag the fall on springs, then flop.
 	var lag := style.t(&"limp_lag", 10.0)
 	for b: StringName in LIMP:
 		var target: Vector3 = p.get(b, Vector3.ZERO)
 		if not _limp.has(b):
-			_limp[b] = [target, Vector3.ZERO]
+			_limp[b] = [_fell_from.get(b, target) if death_eases else target, Vector3.ZERO]      # from where they were
 		var st: Array = _limp[b]
 		var lns := _spring_steps(dt)
 		var lh := dt / float(lns)

@@ -57,7 +57,8 @@ func _means(vm: ValleyMounts, slot: int, hb: HorseBody, deg: float, m: float, at
 	var p := hb.global_position + hb.forward().rotated(Vector3.UP, deg_to_rad(deg)) * m
 	await _to(a, p)
 	a.face_yaw = atan2(at.x - a.global_position.x, at.z - a.global_position.z)
-	return String(vm.interact_target(slot).get("kind", "nothing"))
+	var kind := String(vm.interact_target(slot).get("kind", "nothing"))
+	return "maud, before his eyes" if kind == "maud" and ValleyMounts._look_off(a, vm.master_pos) <= 25.0 else kind
 
 
 ## Where he stands so that the prompt names her: her left side if it does there, else he steps round her.
@@ -128,8 +129,8 @@ func _run() -> void:
 	for deg: float in [60.0, 90.0, 120.0, 240.0, 270.0, 300.0]:
 		for m: float in [1.1, 1.6]:
 			got["%d at %.1f m" % [deg, m]] = await _means(vm, slot, hb, deg, m, hb.global_position)
-	var other := got.keys().filter(func(k: String) -> bool: return got[k] != "mount")
-	_ok("RB0", other.is_empty(), "looking at her from either side, the key means her at %d of %d places %s" % [got.size() - other.size(), got.size(), other])
+	var other := got.keys().filter(func(k: String) -> bool: return got[k] != "mount" and got[k] != "maud, before his eyes")
+	_ok("RB0", other.is_empty(), "looking at her from either side, the key means her at %d of %d places %s" % [got.size() - other.size(), got.size(), other.map(func(k: String) -> String: return "%s: %s" % [k, got[k]])])
 	var rail := await _means(vm, slot, hb, 90.0, 1.25, anchor)
 	_ok("RB0", rail == "card", "from her left side, looking at the rail (%s), it means the stable's card: %s" % [anchor.snappedf(0.1), rail])
 	var side := await _beside(vm, slot, hb)

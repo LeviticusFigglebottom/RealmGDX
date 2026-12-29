@@ -148,7 +148,8 @@ static func _default() -> RigStyle:
 		upper_arm_r = _v(18, 0, -18), lower_arm_r = _v(-12), upper_arm_l = _v(10, 0, 22), lower_arm_l = _v(-15),
 		upper_leg_r = _v(-35), lower_leg_r = _v(55), foot_r = _v(-20), upper_leg_l = _v(-20), lower_leg_l = _v(35)}
 	p[&"dead"] = {torso = _v(8), head = _v(22, 35, 0),
-		upper_arm_r = _v(-15, 0, -72), lower_arm_r = _v(-25), upper_arm_l = _v(-5, 0, 64), lower_arm_l = _v(-10),
+		# (one arm lies out, the other over his body)
+		upper_arm_r = _v(-6, 14, -16), lower_arm_r = _v(-78), upper_arm_l = _v(-5, 0, 58), lower_arm_l = _v(-24),
 		upper_leg_r = _v(-6, 0, -10), lower_leg_r = _v(8), upper_leg_l = _v(-12, 0, 12), lower_leg_l = _v(18)}
 	# ---------- blade (one-handed, right hand; the left hand guards) ----------
 	var L_GUARD := {upper_arm_l = _v(-12, 0, 10), lower_arm_l = _v(-35)}

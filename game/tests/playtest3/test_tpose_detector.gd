@@ -6,9 +6,9 @@ extends SceneTree
 ## Everybody in the Sunken Flagon at once, from his own seat or post:
 ##   SITS   nothing happens                  STRUCK   a blow each, from the hero
 ##   BURNT  a jolt that nobody dealt         FIRE     he is called to a fire
-##   FELLED struck down where he is
+##   FELLED struck down where he is, by a light blow; THROWN by a heavy one
 ## In each, for every one of them, over all ticks:
-##   T      never more than two ticks with both upper arms out to the sides, unless he is down
+##   T      never more than two ticks with both upper arms out to the sides, falling and lying dead too
 ##   AIR    never the pose of a fall in one who has not come down
 ##   LEAP   he goes nowhere faster than a man in a hurry (a tick on the bench, the next beside it, was the cure of 26 December)
 ##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
@@ -72,10 +72,10 @@ func _back() -> void:
 		await physics_frame
 
 
-func _blow(n: RigActor, by: RigActor, damage: float) -> void:
+func _blow(n: RigActor, by: RigActor, damage: float, heavy := false) -> void:
 	n.receive_hit({"attacker": by, "attacker_id": by.actor_id if by != null else 0, "target": n, "target_id": n.actor_id, "zone": &"torso",
 		"bone": &"torso", "point": n.global_position + Vector3.UP, "from": hero.global_position, "dir": Vector3.FORWARD,
-		"push": n.global_position - hero.global_position, "swing": &"right", "heavy": false, "family": &"blade", "kind": &"swing", "style": &"simple",
+		"push": n.global_position - hero.global_position, "swing": &"right", "heavy": heavy, "family": &"blade", "kind": &"swing", "style": &"simple",
 		"stance": &"press", "from_back": false, "damage": damage, "dtype": "cut", "knock": 2.0, "guard_break": false, "poise": 15.0, "riposte": false,
 		"clip_t": 0.5})
 
@@ -100,14 +100,14 @@ func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 	var run := {}
 	var bad := {t = {}, air = {}, leap = {}, stuck = {}}
 	for n in folk:
-		run[n] = {t = 0, air = 0, at = _hips(n), high = n.global_position.y, wedge = int(n.get("wedge_resets")) if n != hero else 0}
+		run[n] = {t = 0, air = 0, at = _hips(n), was = n.global_position, high = n.global_position.y, wedge = int(n.get("wedge_resets")) if n != hero else 0}
 	for i in roundi(secs * 60.0):
 		await physics_frame
 		for n in folk:
 			var r: Dictionary = run[n]
 			var p := n.global_position
 			var who := "%s (%s, state %d)" % [n.name, n.get(&"mode"), n.fsm.state]
-			r.t = int(r.t) + 1 if arms_out(n) and not n.is_down() else 0
+			r.t = int(r.t) + 1 if arms_out(n) else 0
 			if n.is_on_floor():
 				r.high = p.y
 			var falls := float(r.high) - p.y > 0.1
@@ -118,8 +118,9 @@ func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 			var h := _hips(n)                  # (what one sees: a step he climbs is eased for the figure, not for the body)
 			var went := h.distance_to(r.at as Vector3)
 			if went > LEAP_M:
-				bad.leap["%s, tick %d" % [who, i]] = "%.2f, body at %s, bench %s, wedged %s" % [went, p.snappedf(0.01), n.bench != null, n != hero and int(n.get("wedge_resets")) > int(r.wedge)]
+				bad.leap["%s, tick %d" % [who, i]] = "%.2f, the body itself %.2f, at %s, bench %s, wedged %s" % [went, p.distance_to(r.was as Vector3), p.snappedf(0.01), n.bench != null, n != hero and int(n.get("wedge_resets")) > int(r.wedge)]
 			r.at = h
+			r.was = p
 	for n in folk:
 		if not n.is_down() and n != hero and n.sitting == &"" and not bool(n.get(&"standing_post")) and _stuck_in(n):
 			bad.stuck["%s (%s)" % [n.name, n.get(&"mode")]] = n.global_position.snappedf(0.01)
@@ -192,11 +193,21 @@ func _run() -> void:
 		_blow(n, hero, 500.0)
 	_rows("FELLED", folk.size(), await _watch(folk, 2.0))
 	await _back()
+	for n in folk:
+		_blow(n, hero, 500.0, true)
+	was = await _watch(folk, 2.0)              # (how fast a heavy blow carries him off is not asked: LEAP is for those who are not thrown)
+	_ok("THROWN", "T: %d people killed by a heavy blow, no arms out to both sides, falling or lying" % folk.size(), (was.t as Dictionary).is_empty(), str(was.t))
+	await _back()
 	RigAnimator.death_eases = false
 	for n in folk:
 		_blow(n, hero, 500.0)
 	was = await _watch(folk, 0.3)
+	await _back()
+	for n in folk:
+		_blow(n, hero, 500.0, true)
+	var cross := await _watch(folk, 0.6)
 	RigAnimator.death_eases = true
+	_ok("PLANT", "thrown as before: their arms fly out to both sides", not (cross.t as Dictionary).is_empty(), str(cross.t))
 	_ok("PLANT", "felled, the pose changed in one tick: their hips leap", not (was.leap as Dictionary).is_empty(), str(was.leap).left(160))
 	var bad := {}
 	hero.command(&"block", {"on": true, "dir": &"right"})

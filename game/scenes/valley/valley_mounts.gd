@@ -1369,7 +1369,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 			best = {"kind": "card", "distance_m": dc}
 		if master_awake():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
 
@@ -1387,11 +1387,30 @@ func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) ->
 		var q := hb.global_position + hb.forward() * HorseBody.BODY_HALF * k * 0.5
 		if _off_look(q - p, look) < _off_look(her - p, look):
 			her = q
-	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
+	# Looking straight at her trunk he means her, though he stands on the very spot the rail is used from.
+	var at_her := _at_horse(a, hb)
+	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0, "bias_deg": 20.0 if at_her else 0.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
 	if c.is_empty():
 		return rail_d < best_d
 	_meant = String(c["id"])
 	return _meant == "rail"
+
+
+## Whether he looks straight at the horse's trunk.
+static func _at_horse(a: RigActor, hb: HorseBody) -> bool:
+	for k in range(-1, 2):
+		if _look_off(a, hb.global_position + hb.forward() * 0.5 * k) < 12.0:
+			return true
+	return false
+
+
+static func _look_off(a: RigActor, at: Vector3) -> float:
+	return rad_to_deg(absf(Vector2(sin(a.face_yaw), cos(a.face_yaw)).angle_to(Vector2(at.x - a.global_position.x, at.z - a.global_position.z))))
+
+
+## Whether he looks past the stable's mistress at his horse: then he does not mean her, however near she stands.
+func _past_her(a: RigActor, best: Dictionary) -> bool:
+	return best.has("horse") and not planted_nearest and _at_horse(a, body(_slot(), String(best["horse"]))) and _look_off(a, master_pos) > 25.0
 
 
 static func _off_look(to: Vector3, look: Vector3) -> float:
