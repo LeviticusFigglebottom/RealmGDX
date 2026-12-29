@@ -561,6 +561,7 @@ $godotSuites = @(
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
     @{ Name = "test_horse_asks"; Script = "res://mounts/tests/test_horse_asks.gd" },
     @{ Name = "test_horse_ground"; Script = "res://mounts/tests/test_horse_ground.gd" },
+    @{ Name = "test_ride_to_barrow"; Script = "res://mounts/tests/test_ride_to_barrow.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
     @{ Name = "test_horse_river_country"; Script = "res://mounts/tests/test_horse_river_country.gd" },
     @{ Name = "test_horse_gaits"; Script = "res://mounts/tests/test_horse_gaits.gd" },

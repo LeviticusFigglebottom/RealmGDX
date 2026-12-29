@@ -2,6 +2,7 @@ extends SceneTree
 ## Lane prod-motion: the hero's jump and his guard in the real valley, by his own camera and from beside him.
 ##   godot --path game --fixed-fps 60 --script res://tools/motion/jump_guard_film.gd -- out=<dir> [what=jump,guard] [body=masc|fem] [worn=|cloak|mail+cloak] [calm=1 (no fight about)] [kit=unarmed,arming_sword+kite_shield,great_axe]
 ## jump_<still|run>_<kit>.jpg: a row for each view (his side, behind him as the game shows him, before him, his own eyes), a picture every few ticks from the push to the landing.
+## jump_ledge_<kit>.jpg: run off a wall; struck_<hard|dead>.jpg (what=struck).
 ## guard_<kit>.jpg: the same rows; at rest, ready, guard going up, up, a blow taken on it, after it, and the guard broken.
 
 const Arms := preload("res://tools/motion/stand_sheet.gd")
@@ -71,7 +72,7 @@ func _run() -> void:
 		(c as CanvasLayer).visible = false
 	await _wait(60)
 	at.y = a.global_position.y
-	print("FILM at ", at)
+	print("FILM at ", at, ", the stable at ", (lv.get("valley_mounts") as ValleyMounts).stable_anchor() if lv.get("valley_mounts") != null else ValleyMounts.of(lv).stable_anchor(), ", the barrow at ", world.barrow_pos)
 	_own = Camera3D.new()
 	_own.fov = 42.0
 	root.add_child(_own)
@@ -86,7 +87,10 @@ func _run() -> void:
 		while not WornLook.dress(a.rig, kit):
 			await process_frame
 		await _wait(300)
-	for arch: String in String(args.kit).split(","):
+	if String(args.what).contains("struck"):
+		for dies: bool in [false, true]:
+			_sheet(await _struck(pc, a, at, dies), "%s/struck_%s.jpg" % [args.out, "dead" if dies else "hard"])
+	for arch: String in String(args.kit).split(",", false):
 		if arch != "unarmed":
 			lv.call("action_equip_weapon_in_slot", 2, arch.get_slice("+", 0), "steel", arch.get_slice("+", 1) if arch.contains("+") else "")
 			lv.call("action_select_weapon_slot", 1)
@@ -99,11 +103,11 @@ func _run() -> void:
 		await _wait(90)
 		print("FILM %s: stance %s, family %s" % [arch, a.anim.weapon_stance, a.family])
 		if String(args.what).contains("jump"):
-			for run: bool in [false, true]:
+			for how: String in ["still", "run", "ledge"]:
 				var rows: Array = []
 				for v: String in VIEWS:
-					rows.append(await _jump(pc, a, at, v, run))
-				_sheet(rows, "%s/jump_%s_%s%s.jpg" % [args.out, "run" if run else "still", arch.get_slice("+", 0), "" if args.worn == "" else "_" + String(args.worn).replace("+", "_")])
+					rows.append(await _jump(pc, a, at, v, how))
+				_sheet(rows, "%s/jump_%s_%s%s.jpg" % [args.out, how, arch.get_slice("+", 0), "" if args.worn == "" else "_" + String(args.worn).replace("+", "_")])
 		if String(args.what).contains("guard") and arch != "unarmed":
 			var rows: Array = []
 			for v: String in VIEWS:
@@ -128,12 +132,36 @@ func _stand(pc: PlayerController, a: RigActor, at: Vector3, v: String) -> void:
 	await _wait(45)
 
 
-func _jump(pc: PlayerController, a: RigActor, at: Vector3, v: String, run: bool) -> Array:
-	await _stand(pc, a, at + (Vector3(0, 0, 3.5) if run else Vector3.ZERO), v)
+## `ledge`: at a run off a wall of 1.6 m, no key pressed.
+func _jump(pc: PlayerController, a: RigActor, at: Vector3, v: String, how: String) -> Array:
+	var run := how != "still"
+	var block: StaticBody3D = null
+	if how == "ledge":
+		block = StaticBody3D.new()
+		var x := BoxShape3D.new()
+		x.size = Vector3(3.0, 1.6, 5.0)
+		var c := CollisionShape3D.new()
+		c.shape = x
+		var m := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = x.size
+		m.mesh = bm
+		block.add_child(c)
+		block.add_child(m)
+		root.add_child(block)
+		block.global_position = at + Vector3(0, 0.78, 2.3)
+	await _stand(pc, a, at + (Vector3(0, 0, 3.5) if how == "run" else Vector3(0, 1.62, 4.0) if how == "ledge" else Vector3.ZERO), v)
 	if run:
 		a.command(&"move", {"dir": Vector3(0, 0, -1), "sprint": true})
-		await _wait(40)
-	a.command(&"jump")
+		if how == "run":
+			await _wait(40)
+	if how == "ledge":
+		for i in 200:
+			await process_frame
+			if not a.is_on_floor():
+				break
+	else:
+		a.command(&"jump")
 	var out: Array = []
 	for i in TICKS[-1] + 1:
 		await process_frame
@@ -141,7 +169,33 @@ func _jump(pc: PlayerController, a: RigActor, at: Vector3, v: String, run: bool)
 			out.append(await _shot(a, pc, v))
 	a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
 	await _wait(30)
+	if block != null:
+		block.free()
 	return out
+
+
+## Somebody of the inn's sort struck: staggered by a heavy blow, or killed by it; from beside, from before, from behind.
+func _struck(pc: PlayerController, hero: RigActor, at: Vector3, dies: bool) -> Array:
+	var rows: Array = []
+	pc.set_view(&"tp")
+	hero.global_position = at + Vector3(0, 0, 9)
+	for v: String in ["side", "front", "eyes"]:
+		var n: RigActor = RigWorld.spawn_actor(root, at, PI, RigBake.material(), RigBake.material(), RigParts.villager(), &"", 9900)
+		n.standalone = false
+		var row: Array = []
+		for i in 100:
+			await process_frame
+			n.tick(1.0 / 60.0)
+			if i == 40:
+				n.receive_hit({"attacker": null, "attacker_id": 0, "target": n, "target_id": n.actor_id, "zone": &"torso", "bone": &"torso", "point": at + Vector3(0, 1.2, -0.3),
+					"from": at + Vector3(0, 0, -1.4), "dir": Vector3(0, 0, 1), "push": Vector3(0, 0, 1), "swing": &"right", "heavy": true, "family": &"blade", "kind": &"swing",
+					"style": &"simple", "stance": &"press", "from_back": false, "damage": 900.0 if dies else 8.0, "dtype": "cut", "knock": 2.0, "guard_break": true, "poise": 200.0, "riposte": false, "clip_t": 0.5})
+			if i in [39, 41, 43, 46, 50, 55, 61, 68, 76, 86, 99]:
+				row.append(await _shot(n, pc, "behind" if v == "eyes" else v))
+		print("   struck %s: state %d" % ["dead" if dies else "hard", n.fsm.state])
+		rows.append(row)
+		n.free()
+	return rows
 
 
 func _guard(pc: PlayerController, a: RigActor, at: Vector3, v: String) -> Array:
@@ -174,8 +228,8 @@ func _guard(pc: PlayerController, a: RigActor, at: Vector3, v: String) -> Array:
 func _shot(a: RigActor, pc: PlayerController, v: String) -> Image:
 	var cam := pc.cam
 	var mid := a.global_position + Vector3(0, 0.95, 0)
-	if v in ["side", "front"]:
-		_own.look_at_from_position(mid + (Vector3(3.1, 0.25, -0.3) if v == "side" else Vector3(1.2, 0.25, -2.8)), mid)
+	if v in ["side", "front", "behind"]:
+		_own.look_at_from_position(mid + (Vector3(3.1, 0.25, -0.3) if v == "side" else Vector3(1.2, 0.25, -2.8) if v == "front" else Vector3(-0.9, 0.35, 2.9)), mid)
 		_own.make_current()
 		cam = _own
 	else:
