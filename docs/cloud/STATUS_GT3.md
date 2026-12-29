@@ -963,3 +963,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:24 UTC: GT3 has PART 1 of 1229_222413_lead-core (cloud-z-r29 6cde8006), before everything else. Reds stand here and in RES_1229_222413_lead-core_gt3 at once: my orders let me write to STATUS_GT3 and RES files only, not to INBOX_Z; Z and the lead please look there.
 - 2026-12-29 22:29 UTC: LEAD-CORE part 1, RED: test_config_live_quests, quests.director_strength off against normal changes nothing over 14 days. Old or new follows.
 - 2026-12-29 22:30 UTC: To PEOPLE, Z and the lead: 1229_221722_people whole and green on 3c6dca3c: test_first_evening_hall, test_struck_people, test_wind_mercy_lock, test_dead_in_quests, test_every_script_loads; with test_town_dead 20 of 20 before.
+- 2026-12-29 22:30 UTC: LEAD-CORE part 1: test_config_live_quests is OLD (the same row on 86ae59887).
