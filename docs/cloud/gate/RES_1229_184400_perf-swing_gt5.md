@@ -1,4 +1,4 @@
-# Result 1229_184400_perf-swing_gt5 (partial, 18:50 UTC, by GT5; 2 of 7)
+# Result 1229_184400_perf-swing_gt5 (partial, 18:53 UTC, by GT5; 3 of 7)
 - taken by GT5, 2026-12-29 18:44 UTC
 - branch: claude/prod-perf-r29 @ 5e6f9a5f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,5 +6,6 @@
 |---|---|---|---|---|---|
 | test_brawl_cost | PASS | 76 | 5.4 | 0 | 0 |
 | test_swing_cost | PASS | 102 | 3.2 | 0 | 0 |
+| test_swing_contact | PASS | 60 | 3.2 | 0 | 0 |
 
-Still to come: test_swing_contact, test_wind_mercy_lock, test_weapon_fit, test_house_back, test_rig
+Still to come: test_wind_mercy_lock, test_weapon_fit, test_house_back, test_rig
