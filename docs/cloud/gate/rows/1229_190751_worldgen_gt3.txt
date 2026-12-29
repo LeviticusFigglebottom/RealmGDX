@@ -1,0 +1,1223 @@
+differs  s1 r0 place hamlet_1.dress
+differs  s1 r0 place hamlet_2.dress
+differs  s1 r0 place hamlet_3.dress
+differs  s1 r0 site 4.dress
+differs  s1 r0 site 5.dress
+differs  s1 r0 site 9.dress
+differs  s1 r0 site 13.dress
+differs  s1 r0 site 14.dress
+differs  s1 r0 site 16.dress
+differs  s1 r0 site 17.dress
+differs  s1 r0 site 23.keep_clear
+differs  s1 r0 site 23.pads
+differs  s1 r0 site 23.dress
+differs  s1 r0 site 24.keep_clear
+differs  s1 r0 site 24.pads
+differs  s1 r0 site 24.dress
+differs  s1 r0 site 25.pads
+differs  s1 r0 site 25.dress
+differs  s1 r0 site 27.keep_clear
+differs  s1 r0 site 27.pads
+differs  s1 r0 site 27.dress
+differs  s1 r0 site 28.keep_clear
+differs  s1 r0 site 28.pads
+differs  s1 r0 site 28.dress
+differs  s1 r0 site 30.keep_clear
+differs  s1 r0 site 30.pads
+differs  s1 r0 site 30.dress
+differs  s1 r0 site 32.keep_clear
+differs  s1 r0 site 32.pads
+differs  s1 r0 site 32.dress
+differs  s1 r0 site 34.keep_clear
+differs  s1 r0 site 34.pads
+differs  s1 r0 site 34.dress
+differs  s1 r0 site 35.keep_clear
+differs  s1 r0 site 35.pads
+differs  s1 r0 site 35.dress
+differs  s1 r0 site 36.keep_clear
+differs  s1 r0 site 36.pads
+differs  s1 r0 site 36.dress
+differs  s1 r0 site 37.keep_clear
+differs  s1 r0 site 37.pads
+differs  s1 r0 site 37.dress
+differs  s1 r0 site 38.keep_clear
+differs  s1 r0 site 38.pads
+differs  s1 r0 site 38.dress
+differs  s1 r0 site 39.keep_clear
+differs  s1 r0 site 39.pads
+differs  s1 r0 site 39.dress
+differs  s1 r0 site 40.keep_clear
+differs  s1 r0 site 40.pads
+differs  s1 r0 site 40.dress
+differs  s1 r0 site 41.keep_clear
+differs  s1 r0 site 41.pads
+differs  s1 r0 site 41.dress
+differs  s1 r0 site 42.keep_clear
+differs  s1 r0 site 42.pads
+differs  s1 r0 site 42.dress
+differs  s1 r0 site 43.keep_clear
+differs  s1 r0 site 43.pads
+differs  s1 r0 site 43.dress
+differs  s1 r0 site 44.keep_clear
+differs  s1 r0 site 44.pads
+differs  s1 r0 site 44.dress
+differs  s1 r0 site 45.keep_clear
+differs  s1 r0 site 45.pads
+differs  s1 r0 site 45.dress
+differs  s1 r0 site 46.keep_clear
+differs  s1 r0 site 46.pads
+differs  s1 r0 site 46.dress
+differs  s1 r0 site 47.keep_clear
+differs  s1 r0 site 47.pads
+differs  s1 r0 site 47.dress
+differs  s1 r0 site 48.keep_clear
+differs  s1 r0 site 48.pads
+differs  s1 r0 site 48.dress
+differs  s1 r0 site 49.keep_clear
+differs  s1 r0 site 49.pads
+differs  s1 r0 site 49.dress
+differs  s1 r0 site 50.keep_clear
+differs  s1 r0 site 50.pads
+differs  s1 r0 site 50.dress
+differs  s1 r0 site 51.keep_clear
+differs  s1 r0 site 51.pads
+differs  s1 r0 site 51.dress
+differs  s1 r0 site 52.keep_clear
+differs  s1 r0 site 52.pads
+differs  s1 r0 site 52.dress
+differs  s1 r0 site 53.keep_clear
+differs  s1 r0 site 53.pads
+differs  s1 r0 site 53.dress
+differs  s1 r0 site 54.keep_clear
+differs  s1 r0 site 54.pads
+differs  s1 r0 site 54.dress
+differs  s1 r0 site 55.keep_clear
+differs  s1 r0 site 55.dress
+differs  s1 r0 site 56.dress
+differs  s1 r0 site 57.dress
+differs  s1 r0 site 59.dress
+differs  s1 r0 site 61.dress
+differs  s1 r0 site 62.dress
+differs  s1 r0 site 64.keep_clear
+differs  s1 r0 site 64.pads
+differs  s1 r0 site 64.dress
+differs  s1 r0 site 65.pads
+differs  s1 r0 site 65.dress
+differs  s1 r0 site 66.keep_clear
+differs  s1 r0 site 66.pads
+differs  s1 r0 site 66.dress
+differs  s1 r0 site 67.dress
+differs  s1 r0 site 68.keep_clear
+differs  s1 r0 site 68.pads
+differs  s1 r0 site 68.dress
+differs  s1 r0 site 69.keep_clear
+differs  s1 r0 site 69.pads
+differs  s1 r0 site 69.dress
+differs  s1 r0 site 70.keep_clear
+differs  s1 r0 site 70.pads
+differs  s1 r0 site 70.dress
+differs  s1 r0 site 71.keep_clear
+differs  s1 r0 site 71.pads
+differs  s1 r0 site 71.dress
+differs  s1 r0 site 72.dress
+differs  s1 r0 site 73.keep_clear
+differs  s1 r0 site 73.pads
+differs  s1 r0 site 73.dress
+differs  s1 r0 site 74.keep_clear
+differs  s1 r0 site 74.pads
+differs  s1 r0 site 74.dress
+differs  s1 r0 site 75.keep_clear
+differs  s1 r0 site 75.pads
+differs  s1 r0 site 75.dress
+differs  s1 r0 site 76.keep_clear
+differs  s1 r0 site 76.pads
+differs  s1 r0 site 76.dress
+differs  s1 r0 site 77.keep_clear
+differs  s1 r0 site 77.pads
+differs  s1 r0 site 77.dress
+differs  s1 r0 site 78.keep_clear
+differs  s1 r0 site 78.pads
+differs  s1 r0 site 78.dress
+differs  s1 r0 site 79.keep_clear
+differs  s1 r0 site 79.pads
+differs  s1 r0 site 79.dress
+differs  s1 r0 site 80.pads
+differs  s1 r0 site 80.dress
+differs  s1 r0 site 81.pads
+differs  s1 r0 site 81.dress
+differs  s1 r0 site 82.keep_clear
+differs  s1 r0 site 82.pads
+differs  s1 r0 site 82.dress
+differs  s1 r0 site 83.keep_clear
+differs  s1 r0 site 83.pads
+differs  s1 r0 site 83.dress
+differs  s1 r0 site 84.keep_clear
+differs  s1 r0 site 84.pads
+differs  s1 r0 site 84.dress
+differs  s1 r0 site 85.keep_clear
+differs  s1 r0 site 85.pads
+differs  s1 r0 site 85.dress
+differs  s1 r0 site 87.dress
+differs  s1 r0 site 88.dress
+differs  s1 r0 site 89.pads
+differs  s1 r0 site 89.dress
+differs  s1 r0 site 90.dress
+differs  s1 r0 site 91.keep_clear
+differs  s1 r0 site 91.pads
+differs  s1 r0 site 91.dress
+differs  s1 r0 site 92.keep_clear
+differs  s1 r0 site 92.pads
+differs  s1 r0 site 92.dress
+differs  s1 r0 page (-1, 0).ground
+differs  s1 r0 page (-1, 0).cover
+differs  s1 r0 page (-1, 0).lie
+differs  s1 r0 page (-1, 1).ground
+differs  s1 r0 page (-1, 1).cover
+differs  s1 r0 page (-1, 1).lie
+differs  s1 r0 page (0, 1).ground
+differs  s1 r0 page (0, 1).cover
+differs  s1 r0 page (0, 1).lie
+only A   s1 r0 site 26.dress
+only A   s1 r0 site 29.dress
+only B   s1 r0 place hamlet_1.shape
+only B   s1 r0 place hamlet_1.own_houses
+only B   s1 r0 place hamlet_2.shape
+only B   s1 r0 place hamlet_2.own_houses
+only B   s1 r0 place hamlet_3.shape
+only B   s1 r0 place hamlet_3.own_houses
+differs  s1 r1 place hamlet_1.dress
+differs  s1 r1 place hamlet_2.dress
+differs  s1 r1 place hamlet_3.dress
+differs  s1 r1 place hamlet_4.dress
+differs  s1 r1 place hamlet_5.dress
+differs  s1 r1 place hamlet_6.dress
+differs  s1 r1 site 35.dress
+differs  s1 r1 site 36.dress
+differs  s1 r1 site 39.dress
+differs  s1 r1 site 41.dress
+differs  s1 r1 site 44.dress
+differs  s1 r1 site 45.dress
+differs  s1 r1 site 48.keep_clear
+differs  s1 r1 site 48.pads
+differs  s1 r1 site 48.dress
+differs  s1 r1 site 49.keep_clear
+differs  s1 r1 site 49.pads
+differs  s1 r1 site 49.dress
+differs  s1 r1 site 50.keep_clear
+differs  s1 r1 site 50.pads
+differs  s1 r1 site 50.dress
+differs  s1 r1 site 51.pads
+differs  s1 r1 site 51.dress
+differs  s1 r1 site 52.pads
+differs  s1 r1 site 52.dress
+differs  s1 r1 site 53.dress
+differs  s1 r1 site 55.pads
+differs  s1 r1 site 55.dress
+differs  s1 r1 site 56.dress
+differs  s1 r1 site 57.keep_clear
+differs  s1 r1 site 57.dress
+differs  s1 r1 site 58.keep_clear
+differs  s1 r1 site 58.dress
+differs  s1 r1 site 59.keep_clear
+differs  s1 r1 site 59.pads
+differs  s1 r1 site 59.dress
+differs  s1 r1 site 61.pads
+differs  s1 r1 site 61.dress
+differs  s1 r1 site 62.pads
+differs  s1 r1 site 62.dress
+differs  s1 r1 site 63.pads
+differs  s1 r1 site 63.dress
+differs  s1 r1 site 64.keep_clear
+differs  s1 r1 site 64.pads
+differs  s1 r1 site 64.dress
+differs  s1 r1 site 65.pads
+differs  s1 r1 site 65.dress
+differs  s1 r1 site 66.dress
+differs  s1 r1 site 67.pads
+differs  s1 r1 site 67.dress
+differs  s1 r1 site 68.pads
+differs  s1 r1 site 68.dress
+differs  s1 r1 site 69.keep_clear
+differs  s1 r1 site 69.pads
+differs  s1 r1 site 69.dress
+differs  s1 r1 site 73.pads
+differs  s1 r1 site 73.dress
+differs  s1 r1 site 74.keep_clear
+differs  s1 r1 site 74.pads
+differs  s1 r1 site 74.dress
+differs  s1 r1 site 75.pads
+differs  s1 r1 site 75.dress
+differs  s1 r1 site 76.keep_clear
+differs  s1 r1 site 76.pads
+differs  s1 r1 site 76.dress
+differs  s1 r1 site 77.keep_clear
+differs  s1 r1 site 77.pads
+differs  s1 r1 site 77.dress
+differs  s1 r1 site 78.keep_clear
+differs  s1 r1 site 78.pads
+differs  s1 r1 site 78.dress
+differs  s1 r1 site 79.keep_clear
+differs  s1 r1 site 79.pads
+differs  s1 r1 site 79.dress
+differs  s1 r1 site 80.keep_clear
+differs  s1 r1 site 80.dress
+differs  s1 r1 site 81.keep_clear
+differs  s1 r1 site 81.pads
+differs  s1 r1 site 81.dress
+differs  s1 r1 site 82.pads
+differs  s1 r1 site 82.dress
+differs  s1 r1 site 83.dress
+differs  s1 r1 site 84.keep_clear
+differs  s1 r1 site 84.pads
+differs  s1 r1 site 84.dress
+differs  s1 r1 site 85.keep_clear
+differs  s1 r1 site 85.pads
+differs  s1 r1 site 85.dress
+differs  s1 r1 site 86.keep_clear
+differs  s1 r1 site 86.pads
+differs  s1 r1 site 86.dress
+differs  s1 r1 site 87.keep_clear
+differs  s1 r1 site 88.keep_clear
+differs  s1 r1 site 88.pads
+differs  s1 r1 site 88.dress
+differs  s1 r1 site 89.dress
+differs  s1 r1 site 90.dress
+differs  s1 r1 site 91.keep_clear
+differs  s1 r1 site 91.pads
+differs  s1 r1 site 91.dress
+differs  s1 r1 site 92.keep_clear
+differs  s1 r1 site 92.pads
+differs  s1 r1 site 92.dress
+differs  s1 r1 site 93.keep_clear
+differs  s1 r1 site 93.pads
+differs  s1 r1 site 93.dress
+differs  s1 r1 site 94.pads
+differs  s1 r1 site 94.dress
+differs  s1 r1 site 95.dress
+differs  s1 r1 site 96.keep_clear
+differs  s1 r1 site 96.dress
+differs  s1 r1 site 97.pads
+differs  s1 r1 site 97.dress
+differs  s1 r1 site 98.keep_clear
+differs  s1 r1 site 98.pads
+differs  s1 r1 site 98.dress
+differs  s1 r1 site 99.dress
+differs  s1 r1 site 101.keep_clear
+differs  s1 r1 site 101.pads
+differs  s1 r1 site 101.dress
+differs  s1 r1 site 102.keep_clear
+differs  s1 r1 site 102.pads
+differs  s1 r1 site 102.dress
+differs  s1 r1 site 103.keep_clear
+differs  s1 r1 site 103.pads
+differs  s1 r1 site 103.dress
+differs  s1 r1 site 104.keep_clear
+differs  s1 r1 site 104.pads
+differs  s1 r1 site 104.dress
+differs  s1 r1 site 105.keep_clear
+differs  s1 r1 site 105.pads
+differs  s1 r1 site 105.dress
+differs  s1 r1 site 106.keep_clear
+differs  s1 r1 site 106.pads
+differs  s1 r1 site 106.dress
+differs  s1 r1 site 107.pads
+differs  s1 r1 site 107.dress
+differs  s1 r1 site 108.keep_clear
+differs  s1 r1 site 108.pads
+differs  s1 r1 site 108.dress
+differs  s1 r1 site 109.keep_clear
+differs  s1 r1 site 109.pads
+differs  s1 r1 site 109.dress
+differs  s1 r1 site 110.keep_clear
+differs  s1 r1 site 110.pads
+differs  s1 r1 site 110.dress
+differs  s1 r1 site 111.pads
+differs  s1 r1 site 111.dress
+differs  s1 r1 site 112.dress
+differs  s1 r1 site 113.pads
+differs  s1 r1 site 113.dress
+differs  s1 r1 site 114.keep_clear
+differs  s1 r1 site 114.pads
+differs  s1 r1 site 114.dress
+differs  s1 r1 site 115.keep_clear
+differs  s1 r1 site 115.pads
+differs  s1 r1 site 115.dress
+differs  s1 r1 site 116.dress
+differs  s1 r1 site 117.keep_clear
+differs  s1 r1 site 117.pads
+differs  s1 r1 site 117.dress
+differs  s1 r1 site 118.keep_clear
+differs  s1 r1 site 118.pads
+differs  s1 r1 site 118.dress
+differs  s1 r1 site 119.keep_clear
+differs  s1 r1 site 119.pads
+differs  s1 r1 site 119.dress
+differs  s1 r1 site 120.pads
+differs  s1 r1 site 120.dress
+differs  s1 r1 site 122.keep_clear
+differs  s1 r1 site 122.pads
+differs  s1 r1 site 122.dress
+differs  s1 r1 site 123.keep_clear
+differs  s1 r1 site 123.pads
+differs  s1 r1 site 123.dress
+differs  s1 r1 site 124.dress
+differs  s1 r1 site 125.dress
+differs  s1 r1 site 126.pads
+differs  s1 r1 site 126.dress
+differs  s1 r1 site 127.keep_clear
+differs  s1 r1 site 127.pads
+differs  s1 r1 site 127.dress
+differs  s1 r1 site 129.dress
+differs  s1 r1 site 132.dress
+differs  s1 r1 site 133.keep_clear
+differs  s1 r1 site 133.dress
+differs  s1 r1 site 135.keep_clear
+differs  s1 r1 site 135.dress
+differs  s1 r1 site 136.keep_clear
+differs  s1 r1 site 136.dress
+differs  s1 r1 site 137.keep_clear
+differs  s1 r1 site 137.dress
+differs  s1 r1 site 138.keep_clear
+differs  s1 r1 site 138.dress
+differs  s1 r1 site 139.keep_clear
+differs  s1 r1 site 139.dress
+differs  s1 r1 site 140.keep_clear
+differs  s1 r1 site 140.dress
+differs  s1 r1 site 141.keep_clear
+differs  s1 r1 site 141.dress
+differs  s1 r1 site 143.keep_clear
+differs  s1 r1 site 143.dress
+differs  s1 r1 site 144.keep_clear
+differs  s1 r1 site 144.dress
+differs  s1 r1 site 147.keep_clear
+differs  s1 r1 site 147.dress
+differs  s1 r1 site 148.keep_clear
+differs  s1 r1 site 148.dress
+differs  s1 r1 site 149.keep_clear
+differs  s1 r1 site 149.dress
+differs  s1 r1 site 151.keep_clear
+differs  s1 r1 site 151.dress
+differs  s1 r1 site 152.keep_clear
+differs  s1 r1 site 152.dress
+differs  s1 r1 site 154.keep_clear
+differs  s1 r1 site 154.dress
+differs  s1 r1 site 155.keep_clear
+differs  s1 r1 site 155.dress
+differs  s1 r1 site 156.dress
+differs  s1 r1 site 157.keep_clear
+differs  s1 r1 site 157.dress
+differs  s1 r1 site 158.keep_clear
+differs  s1 r1 site 158.dress
+differs  s1 r1 site 159.keep_clear
+differs  s1 r1 site 160.keep_clear
+differs  s1 r1 site 160.dress
+differs  s1 r1 site 161.dress
+differs  s1 r1 site 162.keep_clear
+differs  s1 r1 site 162.dress
+differs  s1 r1 site 163.pads
+differs  s1 r1 site 163.dress
+differs  s1 r1 site 164.keep_clear
+differs  s1 r1 site 164.pads
+differs  s1 r1 site 164.dress
+differs  s1 r1 site 165.keep_clear
+differs  s1 r1 site 165.pads
+differs  s1 r1 site 165.dress
+differs  s1 r1 site 166.keep_clear
+differs  s1 r1 site 166.pads
+differs  s1 r1 site 166.dress
+differs  s1 r1 site 167.pads
+differs  s1 r1 site 167.dress
+differs  s1 r1 site 171.dress
+differs  s1 r1 site 172.keep_clear
+differs  s1 r1 site 172.pads
+differs  s1 r1 site 172.dress
+differs  s1 r1 site 173.keep_clear
+differs  s1 r1 site 173.pads
+differs  s1 r1 site 173.dress
+differs  s1 r1 site 174.keep_clear
+differs  s1 r1 site 174.pads
+differs  s1 r1 site 174.dress
+differs  s1 r1 site 175.dress
+differs  s1 r1 site 177.dress
+differs  s1 r1 site 178.keep_clear
+differs  s1 r1 site 178.pads
+differs  s1 r1 site 178.dress
+differs  s1 r1 page (-4, -5).ground
+differs  s1 r1 page (-4, -5).cover
+differs  s1 r1 page (-4, -5).lie
+differs  s1 r1 page (-4, 0).ground
+differs  s1 r1 page (-4, 0).cover
+differs  s1 r1 page (-4, 0).lie
+differs  s1 r1 page (-4, 1).ground
+differs  s1 r1 page (-4, 1).cover
+differs  s1 r1 page (-4, 1).lie
+differs  s1 r1 page (-3, 0).ground
+differs  s1 r1 page (-3, 0).cover
+differs  s1 r1 page (-3, 0).lie
+differs  s1 r1 page (0, 1).ground
+differs  s1 r1 page (0, 1).cover
+differs  s1 r1 page (0, 1).lie
+differs  s1 r1 page (1, 1).ground
+differs  s1 r1 page (1, 1).cover
+differs  s1 r1 page (1, 1).lie
+only A   s1 r1 site 169.dress
+only B   s1 r1 place hamlet_1.shape
+only B   s1 r1 place hamlet_1.own_houses
+only B   s1 r1 place hamlet_2.shape
+only B   s1 r1 place hamlet_2.own_houses
+only B   s1 r1 place hamlet_3.shape
+only B   s1 r1 place hamlet_3.own_houses
+only B   s1 r1 place hamlet_4.shape
+only B   s1 r1 place hamlet_4.own_houses
+only B   s1 r1 place hamlet_5.shape
+only B   s1 r1 place hamlet_5.own_houses
+only B   s1 r1 place hamlet_6.shape
+only B   s1 r1 place hamlet_6.own_houses
+differs  s1 r2 place hamlet_1.dress
+differs  s1 r2 place hamlet_2.dress
+differs  s1 r2 place hamlet_3.dress
+differs  s1 r2 site 13.pads
+differs  s1 r2 site 13.dress
+differs  s1 r2 site 14.keep_clear
+differs  s1 r2 site 14.pads
+differs  s1 r2 site 14.dress
+differs  s1 r2 site 15.keep_clear
+differs  s1 r2 site 15.pads
+differs  s1 r2 site 15.dress
+differs  s1 r2 site 16.pads
+differs  s1 r2 site 16.dress
+differs  s1 r2 site 17.keep_clear
+differs  s1 r2 site 17.pads
+differs  s1 r2 site 17.dress
+differs  s1 r2 site 18.dress
+differs  s1 r2 site 19.keep_clear
+differs  s1 r2 site 19.pads
+differs  s1 r2 site 19.dress
+differs  s1 r2 site 20.keep_clear
+differs  s1 r2 site 20.pads
+differs  s1 r2 site 20.dress
+differs  s1 r2 site 21.keep_clear
+differs  s1 r2 site 21.pads
+differs  s1 r2 site 21.dress
+differs  s1 r2 site 22.keep_clear
+differs  s1 r2 site 22.pads
+differs  s1 r2 site 22.dress
+differs  s1 r2 site 23.keep_clear
+differs  s1 r2 site 23.pads
+differs  s1 r2 site 23.dress
+differs  s1 r2 site 24.keep_clear
+differs  s1 r2 site 24.pads
+differs  s1 r2 site 24.dress
+differs  s1 r2 site 25.pads
+differs  s1 r2 site 25.dress
+differs  s1 r2 site 26.pads
+differs  s1 r2 site 26.dress
+differs  s1 r2 site 27.dress
+differs  s1 r2 site 29.dress
+differs  s1 r2 site 31.dress
+differs  s1 r2 site 32.keep_clear
+differs  s1 r2 site 32.pads
+differs  s1 r2 site 32.dress
+differs  s1 r2 site 33.keep_clear
+differs  s1 r2 site 33.dress
+differs  s1 r2 site 34.pads
+differs  s1 r2 site 34.dress
+differs  s1 r2 site 36.keep_clear
+differs  s1 r2 site 36.dress
+differs  s1 r2 site 37.keep_clear
+differs  s1 r2 site 37.pads
+differs  s1 r2 site 37.dress
+differs  s1 r2 site 39.dress
+differs  s1 r2 site 41.keep_clear
+differs  s1 r2 site 41.pads
+differs  s1 r2 site 41.dress
+differs  s1 r2 site 43.keep_clear
+differs  s1 r2 site 43.dress
+differs  s1 r2 site 45.dress
+differs  s1 r2 site 46.keep_clear
+differs  s1 r2 site 46.dress
+differs  s1 r2 site 47.pads
+differs  s1 r2 site 47.dress
+differs  s1 r2 site 48.keep_clear
+differs  s1 r2 site 48.pads
+differs  s1 r2 site 48.dress
+differs  s1 r2 site 49.keep_clear
+differs  s1 r2 site 49.pads
+differs  s1 r2 site 49.dress
+differs  s1 r2 site 50.keep_clear
+differs  s1 r2 site 50.pads
+differs  s1 r2 site 50.dress
+differs  s1 r2 site 51.pads
+differs  s1 r2 site 51.dress
+differs  s1 r2 site 52.keep_clear
+differs  s1 r2 site 52.pads
+differs  s1 r2 site 52.dress
+differs  s1 r2 site 53.keep_clear
+differs  s1 r2 site 53.pads
+differs  s1 r2 site 53.dress
+differs  s1 r2 site 54.keep_clear
+differs  s1 r2 site 54.pads
+differs  s1 r2 site 54.dress
+differs  s1 r2 site 55.pads
+differs  s1 r2 site 55.dress
+differs  s1 r2 site 56.keep_clear
+differs  s1 r2 site 56.pads
+differs  s1 r2 site 56.dress
+differs  s1 r2 site 57.keep_clear
+differs  s1 r2 site 57.pads
+differs  s1 r2 site 57.dress
+differs  s1 r2 site 58.keep_clear
+differs  s1 r2 site 58.pads
+differs  s1 r2 site 58.dress
+differs  s1 r2 site 59.pads
+differs  s1 r2 site 59.dress
+differs  s1 r2 site 60.keep_clear
+differs  s1 r2 site 60.pads
+differs  s1 r2 site 60.dress
+differs  s1 r2 site 61.pads
+differs  s1 r2 site 61.dress
+differs  s1 r2 site 62.keep_clear
+differs  s1 r2 site 62.pads
+differs  s1 r2 site 62.dress
+differs  s1 r2 site 63.keep_clear
+differs  s1 r2 site 63.pads
+differs  s1 r2 site 63.dress
+differs  s1 r2 site 64.keep_clear
+differs  s1 r2 site 64.pads
+differs  s1 r2 site 64.dress
+differs  s1 r2 site 65.keep_clear
+differs  s1 r2 site 66.keep_clear
+differs  s1 r2 site 66.pads
+differs  s1 r2 site 66.dress
+differs  s1 r2 site 67.dress
+differs  s1 r2 site 69.dress
+differs  s1 r2 site 70.pads
+differs  s1 r2 site 70.dress
+differs  s1 r2 site 72.dress
+differs  s1 r2 site 75.keep_clear
+differs  s1 r2 site 75.pads
+differs  s1 r2 site 75.dress
+differs  s1 r2 site 76.keep_clear
+differs  s1 r2 site 76.pads
+differs  s1 r2 site 76.dress
+differs  s1 r2 site 77.keep_clear
+differs  s1 r2 site 77.pads
+differs  s1 r2 site 77.dress
+differs  s1 r2 site 78.dress
+differs  s1 r2 site 79.pads
+differs  s1 r2 site 79.dress
+differs  s1 r2 site 80.keep_clear
+differs  s1 r2 site 80.pads
+differs  s1 r2 site 80.dress
+differs  s1 r2 site 81.keep_clear
+differs  s1 r2 site 81.pads
+differs  s1 r2 site 81.dress
+differs  s1 r2 site 82.keep_clear
+differs  s1 r2 site 82.pads
+differs  s1 r2 site 82.dress
+differs  s1 r2 site 83.dress
+differs  s1 r2 site 84.keep_clear
+differs  s1 r2 site 84.pads
+differs  s1 r2 site 84.dress
+differs  s1 r2 site 85.pads
+differs  s1 r2 site 85.dress
+differs  s1 r2 site 86.pads
+differs  s1 r2 site 86.dress
+differs  s1 r2 site 87.keep_clear
+differs  s1 r2 site 87.pads
+differs  s1 r2 site 87.dress
+differs  s1 r2 site 88.keep_clear
+differs  s1 r2 site 88.pads
+differs  s1 r2 site 88.dress
+differs  s1 r2 site 89.keep_clear
+differs  s1 r2 site 89.pads
+differs  s1 r2 site 89.dress
+differs  s1 r2 site 90.keep_clear
+differs  s1 r2 site 90.pads
+differs  s1 r2 site 90.dress
+differs  s1 r2 site 91.dress
+differs  s1 r2 site 92.pads
+differs  s1 r2 site 92.dress
+differs  s1 r2 site 93.keep_clear
+differs  s1 r2 site 93.pads
+differs  s1 r2 site 93.dress
+differs  s1 r2 site 94.keep_clear
+differs  s1 r2 site 94.pads
+differs  s1 r2 site 94.dress
+differs  s1 r2 site 95.keep_clear
+differs  s1 r2 site 95.pads
+differs  s1 r2 site 95.dress
+differs  s1 r2 site 96.keep_clear
+differs  s1 r2 site 96.pads
+differs  s1 r2 site 96.dress
+differs  s1 r2 site 97.pads
+differs  s1 r2 site 97.dress
+differs  s1 r2 site 98.dress
+differs  s1 r2 site 99.dress
+differs  s1 r2 site 100.keep_clear
+differs  s1 r2 site 100.dress
+differs  s1 r2 site 101.dress
+differs  s1 r2 site 102.keep_clear
+differs  s1 r2 site 102.pads
+differs  s1 r2 site 102.dress
+differs  s1 r2 site 103.pads
+differs  s1 r2 site 103.dress
+differs  s1 r2 page (-1, 0).ground
+differs  s1 r2 page (-1, 0).cover
+differs  s1 r2 page (-1, 0).lie
+differs  s1 r2 page (-1, 1).ground
+differs  s1 r2 page (-1, 1).cover
+differs  s1 r2 page (-1, 1).lie
+differs  s1 r2 page (0, -1).ground
+differs  s1 r2 page (0, -1).cover
+differs  s1 r2 page (0, -1).lie
+differs  s1 r2 page (0, 1).ground
+differs  s1 r2 page (0, 1).cover
+differs  s1 r2 page (0, 1).lie
+differs  s1 r2 page (1, -1).ground
+differs  s1 r2 page (1, -1).cover
+differs  s1 r2 page (1, -1).lie
+only A   s1 r2 site 74.dress
+only B   s1 r2 place hamlet_1.shape
+only B   s1 r2 place hamlet_1.own_houses
+only B   s1 r2 place hamlet_2.shape
+only B   s1 r2 place hamlet_2.own_houses
+only B   s1 r2 place hamlet_3.shape
+only B   s1 r2 place hamlet_3.own_houses
+only B   s1 r2 site 73.dress
+differs  s6 r0 place hamlet_1.dress
+differs  s6 r0 place hamlet_2.dress
+differs  s6 r0 place hamlet_3.dress
+differs  s6 r0 site 4.pads
+differs  s6 r0 site 4.dress
+differs  s6 r0 site 5.dress
+differs  s6 r0 site 6.keep_clear
+differs  s6 r0 site 6.pads
+differs  s6 r0 site 6.dress
+differs  s6 r0 site 8.keep_clear
+differs  s6 r0 site 8.pads
+differs  s6 r0 site 8.dress
+differs  s6 r0 site 10.dress
+differs  s6 r0 site 11.pads
+differs  s6 r0 site 11.dress
+differs  s6 r0 site 12.keep_clear
+differs  s6 r0 site 12.dress
+differs  s6 r0 site 14.keep_clear
+differs  s6 r0 site 14.pads
+differs  s6 r0 site 14.dress
+differs  s6 r0 site 15.dress
+differs  s6 r0 site 16.keep_clear
+differs  s6 r0 site 16.dress
+differs  s6 r0 site 18.keep_clear
+differs  s6 r0 site 18.dress
+differs  s6 r0 site 21.keep_clear
+differs  s6 r0 site 21.pads
+differs  s6 r0 site 21.dress
+differs  s6 r0 site 22.keep_clear
+differs  s6 r0 site 22.dress
+differs  s6 r0 site 24.keep_clear
+differs  s6 r0 site 24.pads
+differs  s6 r0 site 24.dress
+differs  s6 r0 site 26.keep_clear
+differs  s6 r0 site 26.dress
+differs  s6 r0 site 27.dress
+differs  s6 r0 site 28.pads
+differs  s6 r0 site 28.dress
+differs  s6 r0 site 29.keep_clear
+differs  s6 r0 site 29.dress
+differs  s6 r0 site 30.keep_clear
+differs  s6 r0 site 30.dress
+differs  s6 r0 site 32.keep_clear
+differs  s6 r0 site 32.pads
+differs  s6 r0 site 32.dress
+differs  s6 r0 site 33.keep_clear
+differs  s6 r0 site 33.dress
+differs  s6 r0 site 35.keep_clear
+differs  s6 r0 site 35.dress
+differs  s6 r0 site 36.keep_clear
+differs  s6 r0 site 36.dress
+differs  s6 r0 site 37.dress
+differs  s6 r0 site 41.pads
+differs  s6 r0 site 41.dress
+differs  s6 r0 site 42.keep_clear
+differs  s6 r0 site 42.dress
+differs  s6 r0 site 43.keep_clear
+differs  s6 r0 site 43.dress
+differs  s6 r0 site 44.keep_clear
+differs  s6 r0 site 44.dress
+differs  s6 r0 site 45.dress
+differs  s6 r0 site 48.keep_clear
+differs  s6 r0 site 48.dress
+differs  s6 r0 site 49.keep_clear
+differs  s6 r0 site 49.dress
+differs  s6 r0 site 50.keep_clear
+differs  s6 r0 site 50.dress
+differs  s6 r0 site 51.keep_clear
+differs  s6 r0 site 51.dress
+differs  s6 r0 site 53.keep_clear
+differs  s6 r0 site 53.dress
+differs  s6 r0 page (-1, 1).cover
+differs  s6 r0 page (-1, 1).lie
+differs  s6 r0 page (0, -1).cover
+differs  s6 r0 page (0, -1).lie
+differs  s6 r0 page (0, 1).ground
+differs  s6 r0 page (0, 1).cover
+differs  s6 r0 page (0, 1).lie
+differs  s6 r0 page (1, 1).ground
+differs  s6 r0 page (1, 1).cover
+differs  s6 r0 page (1, 1).lie
+only B   s6 r0 place hamlet_1.shape
+only B   s6 r0 place hamlet_1.own_houses
+only B   s6 r0 place hamlet_2.shape
+only B   s6 r0 place hamlet_2.own_houses
+only B   s6 r0 place hamlet_3.shape
+only B   s6 r0 place hamlet_3.own_houses
+differs  s6 r1 place hamlet_1.dress
+differs  s6 r1 place hamlet_2.dress
+differs  s6 r1 place hamlet_3.dress
+differs  s6 r1 place hamlet_4.dress
+differs  s6 r1 place hamlet_5.dress
+differs  s6 r1 place hamlet_6.dress
+differs  s6 r1 place hamlet_7.dress
+differs  s6 r1 place hamlet_8.dress
+differs  s6 r1 place hamlet_9.dress
+differs  s6 r1 place hamlet_10.dress
+differs  s6 r1 site 42.dress
+differs  s6 r1 site 46.dress
+differs  s6 r1 site 48.keep_clear
+differs  s6 r1 site 48.pads
+differs  s6 r1 site 48.dress
+differs  s6 r1 site 49.pads
+differs  s6 r1 site 49.dress
+differs  s6 r1 site 52.keep_clear
+differs  s6 r1 site 52.dress
+differs  s6 r1 site 56.dress
+differs  s6 r1 site 59.pads
+differs  s6 r1 site 59.dress
+differs  s6 r1 site 61.pads
+differs  s6 r1 site 61.dress
+differs  s6 r1 site 63.pads
+differs  s6 r1 site 63.dress
+differs  s6 r1 site 64.dress
+differs  s6 r1 site 65.keep_clear
+differs  s6 r1 site 65.pads
+differs  s6 r1 site 65.dress
+differs  s6 r1 site 66.keep_clear
+differs  s6 r1 site 66.pads
+differs  s6 r1 site 66.dress
+differs  s6 r1 site 67.dress
+differs  s6 r1 site 68.keep_clear
+differs  s6 r1 site 68.pads
+differs  s6 r1 site 68.dress
+differs  s6 r1 site 69.keep_clear
+differs  s6 r1 site 69.dress
+differs  s6 r1 site 70.pads
+differs  s6 r1 site 70.dress
+differs  s6 r1 site 71.keep_clear
+differs  s6 r1 site 71.pads
+differs  s6 r1 site 71.dress
+differs  s6 r1 site 72.keep_clear
+differs  s6 r1 site 72.pads
+differs  s6 r1 site 72.dress
+differs  s6 r1 site 75.keep_clear
+differs  s6 r1 site 75.pads
+differs  s6 r1 site 75.dress
+differs  s6 r1 site 76.keep_clear
+differs  s6 r1 site 76.pads
+differs  s6 r1 site 76.dress
+differs  s6 r1 site 77.keep_clear
+differs  s6 r1 site 77.pads
+differs  s6 r1 site 77.dress
+differs  s6 r1 site 78.keep_clear
+differs  s6 r1 site 78.pads
+differs  s6 r1 site 78.dress
+differs  s6 r1 site 79.dress
+differs  s6 r1 site 80.dress
+differs  s6 r1 site 81.pads
+differs  s6 r1 site 81.dress
+differs  s6 r1 site 82.keep_clear
+differs  s6 r1 site 82.pads
+differs  s6 r1 site 82.dress
+differs  s6 r1 site 83.keep_clear
+differs  s6 r1 site 83.dress
+differs  s6 r1 site 84.keep_clear
+differs  s6 r1 site 84.pads
+differs  s6 r1 site 84.dress
+differs  s6 r1 site 85.keep_clear
+differs  s6 r1 site 85.dress
+differs  s6 r1 site 86.keep_clear
+differs  s6 r1 site 86.dress
+differs  s6 r1 site 87.keep_clear
+differs  s6 r1 site 87.dress
+differs  s6 r1 site 88.keep_clear
+differs  s6 r1 site 88.dress
+differs  s6 r1 site 89.keep_clear
+differs  s6 r1 site 89.dress
+differs  s6 r1 site 90.dress
+differs  s6 r1 site 92.keep_clear
+differs  s6 r1 site 92.dress
+differs  s6 r1 site 94.keep_clear
+differs  s6 r1 site 94.pads
+differs  s6 r1 site 94.dress
+differs  s6 r1 site 95.keep_clear
+differs  s6 r1 site 95.dress
+differs  s6 r1 site 96.dress
+differs  s6 r1 site 97.keep_clear
+differs  s6 r1 site 97.pads
+differs  s6 r1 site 97.dress
+differs  s6 r1 site 98.keep_clear
+differs  s6 r1 site 98.pads
+differs  s6 r1 site 98.dress
+differs  s6 r1 site 99.dress
+differs  s6 r1 site 100.keep_clear
+differs  s6 r1 site 100.pads
+differs  s6 r1 site 100.dress
+differs  s6 r1 site 101.keep_clear
+differs  s6 r1 site 101.pads
+differs  s6 r1 site 101.dress
+differs  s6 r1 site 102.keep_clear
+differs  s6 r1 site 102.dress
+differs  s6 r1 site 103.keep_clear
+differs  s6 r1 site 103.dress
+differs  s6 r1 site 104.keep_clear
+differs  s6 r1 site 104.dress
+differs  s6 r1 site 105.dress
+differs  s6 r1 site 106.dress
+differs  s6 r1 site 107.keep_clear
+differs  s6 r1 site 107.dress
+differs  s6 r1 site 110.keep_clear
+differs  s6 r1 site 110.dress
+differs  s6 r1 site 111.keep_clear
+differs  s6 r1 site 111.dress
+differs  s6 r1 site 112.keep_clear
+differs  s6 r1 site 112.dress
+differs  s6 r1 site 113.dress
+differs  s6 r1 site 114.keep_clear
+differs  s6 r1 site 114.dress
+differs  s6 r1 site 115.keep_clear
+differs  s6 r1 site 115.dress
+differs  s6 r1 site 116.dress
+differs  s6 r1 site 117.keep_clear
+differs  s6 r1 site 117.dress
+differs  s6 r1 site 119.dress
+differs  s6 r1 site 120.keep_clear
+differs  s6 r1 site 120.dress
+differs  s6 r1 site 121.keep_clear
+differs  s6 r1 site 121.dress
+differs  s6 r1 site 122.keep_clear
+differs  s6 r1 site 122.dress
+differs  s6 r1 site 123.keep_clear
+differs  s6 r1 site 123.dress
+differs  s6 r1 site 124.keep_clear
+differs  s6 r1 site 124.dress
+differs  s6 r1 site 125.dress
+differs  s6 r1 site 126.keep_clear
+differs  s6 r1 site 126.dress
+differs  s6 r1 site 127.keep_clear
+differs  s6 r1 site 127.dress
+differs  s6 r1 site 128.keep_clear
+differs  s6 r1 site 128.dress
+differs  s6 r1 site 129.keep_clear
+differs  s6 r1 site 129.dress
+differs  s6 r1 site 130.dress
+differs  s6 r1 site 131.dress
+differs  s6 r1 site 132.dress
+differs  s6 r1 site 133.keep_clear
+differs  s6 r1 site 133.dress
+differs  s6 r1 site 134.keep_clear
+differs  s6 r1 site 134.dress
+differs  s6 r1 site 135.keep_clear
+differs  s6 r1 site 135.dress
+differs  s6 r1 site 137.dress
+differs  s6 r1 site 138.keep_clear
+differs  s6 r1 site 138.dress
+differs  s6 r1 site 139.keep_clear
+differs  s6 r1 site 139.dress
+differs  s6 r1 site 140.dress
+differs  s6 r1 site 142.keep_clear
+differs  s6 r1 site 142.dress
+differs  s6 r1 site 143.keep_clear
+differs  s6 r1 site 143.dress
+differs  s6 r1 site 144.keep_clear
+differs  s6 r1 site 144.dress
+differs  s6 r1 site 145.dress
+differs  s6 r1 site 146.dress
+differs  s6 r1 site 147.dress
+differs  s6 r1 site 148.keep_clear
+differs  s6 r1 site 148.dress
+differs  s6 r1 site 149.keep_clear
+differs  s6 r1 site 149.dress
+differs  s6 r1 site 150.keep_clear
+differs  s6 r1 site 150.dress
+differs  s6 r1 site 151.dress
+differs  s6 r1 site 152.keep_clear
+differs  s6 r1 site 152.dress
+differs  s6 r1 site 153.dress
+differs  s6 r1 site 154.dress
+differs  s6 r1 site 155.keep_clear
+differs  s6 r1 site 156.keep_clear
+differs  s6 r1 site 156.dress
+differs  s6 r1 site 157.dress
+differs  s6 r1 site 158.keep_clear
+differs  s6 r1 site 158.pads
+differs  s6 r1 site 158.dress
+differs  s6 r1 site 159.keep_clear
+differs  s6 r1 site 159.pads
+differs  s6 r1 site 159.dress
+differs  s6 r1 site 160.keep_clear
+differs  s6 r1 site 160.pads
+differs  s6 r1 site 160.dress
+differs  s6 r1 site 161.pads
+differs  s6 r1 site 161.dress
+differs  s6 r1 site 166.keep_clear
+differs  s6 r1 site 166.pads
+differs  s6 r1 site 166.dress
+differs  s6 r1 site 169.keep_clear
+differs  s6 r1 site 169.pads
+differs  s6 r1 site 169.dress
+differs  s6 r1 site 172.pads
+differs  s6 r1 site 172.dress
+differs  s6 r1 site 173.keep_clear
+differs  s6 r1 site 173.pads
+differs  s6 r1 site 173.dress
+differs  s6 r1 site 174.keep_clear
+differs  s6 r1 site 174.pads
+differs  s6 r1 site 174.dress
+differs  s6 r1 site 175.pads
+differs  s6 r1 site 175.dress
+differs  s6 r1 site 176.keep_clear
+differs  s6 r1 site 176.pads
+differs  s6 r1 site 176.dress
+differs  s6 r1 site 177.pads
+differs  s6 r1 site 177.dress
+differs  s6 r1 site 179.keep_clear
+differs  s6 r1 site 179.pads
+differs  s6 r1 site 179.dress
+differs  s6 r1 site 180.dress
+differs  s6 r1 site 181.keep_clear
+differs  s6 r1 site 181.pads
+differs  s6 r1 site 181.dress
+differs  s6 r1 site 182.keep_clear
+differs  s6 r1 site 182.pads
+differs  s6 r1 site 182.dress
+differs  s6 r1 site 184.dress
+differs  s6 r1 site 185.keep_clear
+differs  s6 r1 site 185.pads
+differs  s6 r1 site 185.dress
+differs  s6 r1 site 186.keep_clear
+differs  s6 r1 site 186.pads
+differs  s6 r1 site 186.dress
+differs  s6 r1 site 190.keep_clear
+differs  s6 r1 site 190.dress
+differs  s6 r1 site 194.keep_clear
+differs  s6 r1 site 194.dress
+differs  s6 r1 site 195.keep_clear
+differs  s6 r1 site 195.dress
+differs  s6 r1 site 197.keep_clear
+differs  s6 r1 site 197.dress
+differs  s6 r1 site 198.keep_clear
+differs  s6 r1 site 198.dress
+differs  s6 r1 site 200.dress
+differs  s6 r1 site 204.keep_clear
+differs  s6 r1 site 204.dress
+differs  s6 r1 site 207.keep_clear
+differs  s6 r1 site 207.dress
+differs  s6 r1 site 208.dress
+differs  s6 r1 site 210.dress
+differs  s6 r1 site 213.keep_clear
+differs  s6 r1 site 213.pads
+differs  s6 r1 site 213.dress
+differs  s6 r1 site 214.keep_clear
+differs  s6 r1 site 214.pads
+differs  s6 r1 site 214.dress
+differs  s6 r1 site 215.keep_clear
+differs  s6 r1 site 215.dress
+differs  s6 r1 site 217.keep_clear
+differs  s6 r1 site 217.dress
+differs  s6 r1 site 218.keep_clear
+differs  s6 r1 site 218.dress
+differs  s6 r1 site 220.keep_clear
+differs  s6 r1 site 220.dress
+differs  s6 r1 site 221.keep_clear
+differs  s6 r1 site 221.dress
+differs  s6 r1 site 225.keep_clear
+differs  s6 r1 site 225.pads
+differs  s6 r1 site 225.dress
+differs  s6 r1 site 226.keep_clear
+differs  s6 r1 site 226.pads
+differs  s6 r1 site 226.dress
+differs  s6 r1 site 228.keep_clear
+differs  s6 r1 site 228.dress
+differs  s6 r1 site 229.keep_clear
+differs  s6 r1 site 229.dress
+differs  s6 r1 site 230.keep_clear
+differs  s6 r1 site 230.pads
+differs  s6 r1 site 230.dress
+differs  s6 r1 site 231.keep_clear
+differs  s6 r1 site 231.dress
+differs  s6 r1 page (-6, -4).ground
+differs  s6 r1 page (-6, -4).cover
+differs  s6 r1 page (-6, -4).lie
+differs  s6 r1 page (-1, 1).cover
+differs  s6 r1 page (-1, 1).lie
+differs  s6 r1 page (-1, 7).cover
+differs  s6 r1 page (-1, 7).lie
+differs  s6 r1 page (0, -3).ground
+differs  s6 r1 page (0, -3).cover
+differs  s6 r1 page (0, -3).lie
+differs  s6 r1 page (0, 1).cover
+differs  s6 r1 page (0, 1).lie
+differs  s6 r1 page (1, 0).ground
+differs  s6 r1 page (1, 0).cover
+differs  s6 r1 page (1, 0).lie
+differs  s6 r1 page (5, -6).cover
+differs  s6 r1 page (5, -6).lie
+only A   s6 r1 site 178.dress
+only B   s6 r1 place hamlet_1.shape
+only B   s6 r1 place hamlet_1.own_houses
+only B   s6 r1 place hamlet_2.shape
+only B   s6 r1 place hamlet_2.own_houses
+only B   s6 r1 place hamlet_3.shape
+only B   s6 r1 place hamlet_3.own_houses
+only B   s6 r1 place hamlet_4.shape
+only B   s6 r1 place hamlet_4.own_houses
+only B   s6 r1 place hamlet_5.shape
+only B   s6 r1 place hamlet_5.own_houses
+only B   s6 r1 place hamlet_6.shape
+only B   s6 r1 place hamlet_6.own_houses
+only B   s6 r1 place hamlet_7.shape
+only B   s6 r1 place hamlet_7.own_houses
+only B   s6 r1 place hamlet_8.shape
+only B   s6 r1 place hamlet_8.own_houses
+only B   s6 r1 place hamlet_9.shape
+only B   s6 r1 place hamlet_9.own_houses
+only B   s6 r1 place hamlet_10.shape
+only B   s6 r1 place hamlet_10.own_houses
+differs  s6 r2 place hamlet_1.dress
+differs  s6 r2 place hamlet_2.dress
+differs  s6 r2 place hamlet_3.dress
+differs  s6 r2 site 13.pads
+differs  s6 r2 site 13.dress
+differs  s6 r2 site 14.dress
+differs  s6 r2 site 15.keep_clear
+differs  s6 r2 site 15.pads
+differs  s6 r2 site 15.dress
+differs  s6 r2 site 17.keep_clear
+differs  s6 r2 site 17.pads
+differs  s6 r2 site 17.dress
+differs  s6 r2 site 20.pads
+differs  s6 r2 site 20.dress
+differs  s6 r2 site 21.keep_clear
+differs  s6 r2 site 21.pads
+differs  s6 r2 site 21.dress
+differs  s6 r2 site 22.keep_clear
+differs  s6 r2 site 22.pads
+differs  s6 r2 site 22.dress
+differs  s6 r2 site 24.keep_clear
+differs  s6 r2 site 24.pads
+differs  s6 r2 site 24.dress
+differs  s6 r2 site 26.dress
+differs  s6 r2 site 27.keep_clear
+differs  s6 r2 site 27.pads
+differs  s6 r2 site 27.dress
+differs  s6 r2 site 28.keep_clear
+differs  s6 r2 site 28.pads
+differs  s6 r2 site 28.dress
+differs  s6 r2 site 32.keep_clear
+differs  s6 r2 site 32.pads
+differs  s6 r2 site 32.dress
+differs  s6 r2 site 33.keep_clear
+differs  s6 r2 site 33.pads
+differs  s6 r2 site 33.dress
+differs  s6 r2 site 35.keep_clear
+differs  s6 r2 site 35.pads
+differs  s6 r2 site 35.dress
+differs  s6 r2 site 36.keep_clear
+differs  s6 r2 site 36.pads
+differs  s6 r2 site 36.dress
+differs  s6 r2 site 37.keep_clear
+differs  s6 r2 site 37.pads
+differs  s6 r2 site 37.dress
+differs  s6 r2 site 38.dress
+differs  s6 r2 site 39.keep_clear
+differs  s6 r2 site 39.pads
+differs  s6 r2 site 39.dress
+differs  s6 r2 site 40.keep_clear
+differs  s6 r2 site 40.pads
+differs  s6 r2 site 40.dress
+differs  s6 r2 site 41.keep_clear
+differs  s6 r2 site 41.pads
+differs  s6 r2 site 41.dress
+differs  s6 r2 site 42.keep_clear
+differs  s6 r2 site 42.pads
+differs  s6 r2 site 42.dress
+differs  s6 r2 site 43.keep_clear
+differs  s6 r2 site 43.pads
+differs  s6 r2 site 43.dress
+differs  s6 r2 site 44.keep_clear
+differs  s6 r2 site 44.pads
+differs  s6 r2 site 44.dress
+differs  s6 r2 site 45.dress
+differs  s6 r2 site 46.keep_clear
+differs  s6 r2 site 46.pads
+differs  s6 r2 site 46.dress
+differs  s6 r2 site 47.keep_clear
+differs  s6 r2 site 47.pads
+differs  s6 r2 site 47.dress
+differs  s6 r2 site 48.keep_clear
+differs  s6 r2 site 48.pads
+differs  s6 r2 site 48.dress
+differs  s6 r2 site 49.keep_clear
+differs  s6 r2 site 49.pads
+differs  s6 r2 site 49.dress
+differs  s6 r2 site 50.dress
+differs  s6 r2 site 51.pads
+differs  s6 r2 site 51.dress
+differs  s6 r2 site 52.pads
+differs  s6 r2 site 52.dress
+differs  s6 r2 site 53.dress
+differs  s6 r2 site 54.pads
+differs  s6 r2 site 54.dress
+differs  s6 r2 site 55.keep_clear
+differs  s6 r2 site 55.pads
+differs  s6 r2 site 55.dress
+differs  s6 r2 site 56.dress
+differs  s6 r2 site 57.dress
+differs  s6 r2 site 58.keep_clear
+differs  s6 r2 site 58.pads
+differs  s6 r2 site 58.dress
+differs  s6 r2 site 59.keep_clear
+differs  s6 r2 site 59.pads
+differs  s6 r2 site 59.dress
+differs  s6 r2 site 60.keep_clear
+differs  s6 r2 site 60.dress
+differs  s6 r2 site 61.keep_clear
+differs  s6 r2 site 61.pads
+differs  s6 r2 site 61.dress
+differs  s6 r2 site 62.dress
+differs  s6 r2 site 63.keep_clear
+differs  s6 r2 site 63.pads
+differs  s6 r2 site 63.dress
+differs  s6 r2 site 64.keep_clear
+differs  s6 r2 site 64.pads
+differs  s6 r2 site 64.dress
+differs  s6 r2 site 65.pads
+differs  s6 r2 site 65.dress
+differs  s6 r2 site 66.dress
+differs  s6 r2 page (-1, 1).ground
+differs  s6 r2 page (-1, 1).cover
+differs  s6 r2 page (-1, 1).lie
+differs  s6 r2 page (0, -1).ground
+differs  s6 r2 page (0, -1).cover
+differs  s6 r2 page (0, -1).lie
+differs  s6 r2 page (0, 1).ground
+differs  s6 r2 page (0, 1).cover
+differs  s6 r2 page (0, 1).lie
+differs  s6 r2 page (1, 1).cover
+differs  s6 r2 page (1, 1).lie
+only B   s6 r2 place hamlet_1.shape
+only B   s6 r2 place hamlet_1.own_houses
+only B   s6 r2 place hamlet_2.shape
+only B   s6 r2 place hamlet_2.own_houses
+only B   s6 r2 place hamlet_3.shape
+only B   s6 r2 place hamlet_3.own_houses

@@ -879,3 +879,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 19:16 UTC: heartbeat (running: 1229_190751_worldgen_gt3 country_sums_A_s1_r2, 1229_190751_worldgen_gt3 country_sums_B_s1_r2; 24 waiting)
 - 2026-12-29 19:26 UTC: GT3 takes of 1229_192356_motion-hi8e (8e1d793f): test_n_home_inside_e2e. Results in RES_1229_192356_motion-hi8e_gt3.md.
 - 2026-12-29 19:26 UTC: GT3 takes of 1229_192354_motion-hi86 (3437dfda): test_n_home_inside_e2e. Results in RES_1229_192354_motion-hi86_gt3.md.
+- 2026-12-29 19:29 UTC: FINDING for worldgen and the lead: on claude/prod-worldgen-r29 f0ba2d745 the countries of OLD journeys (numbers 0, 1, 2; seeds 1, 6) are NOT those of the last build 86ae59887: 81 to 300 sums a country differ (sites' pads, keep_clear, dress; 2 to 7 pages' ground, cover, lie). Must not go into a build so. RES_1229_190751_worldgen_gt3.
