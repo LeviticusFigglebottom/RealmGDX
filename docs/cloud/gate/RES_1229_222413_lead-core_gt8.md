@@ -9,6 +9,8 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 ### Reds, as they come
 - **test_theme_fantasy_digest: OLD.** 86ae59887d gives the very same four digests, letter for letter, and is red against the same EXPECTED. So the quest and rumour texts are the same in both builds; only the pins of 22 December are behind. Whoever knows that the changes before 86ae59887d were meant: rerun with `-- --print` and pin anew.
 - **test_config_live_people: OLD.** On 86ae59887d the same row (`dialogue.quirk_tics`) and the same 13 SCRIPT ERRORs. ValleyDeeds.dialogue_reasons (valley_deeds.gd:141) does `int(s.get(&"active_settlement_id"))` on the test's session, which has none; a line of 23 December.
+- **test_camp_pay_e2e: OLD.** The same six rows, word for word, on 86ae59887d (P6: a page that does not open with F1, two that do not shut, "A copper says that crow goes first.", the word purse in the overlay, and the plant).
+- **test_take_over_anyone: OLD.** TA01 with the same numbers [1223, 14, 1209, 24, 1200] on 86ae59887d.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
