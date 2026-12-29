@@ -78,7 +78,7 @@ func _run() -> void:
 			var mid := here + Vector3(0.0, 0.85, 0.0)
 			_own.look_at_from_position(mid + Vector3(0.0, 0.55, 6.0), mid)
 			await process_frame
-			if n in SHOTS:
+			if n in SHOTS and DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				var im := root.get_texture().get_image()
 				im.convert(Image.FORMAT_RGB8)
@@ -86,9 +86,11 @@ func _run() -> void:
 				im = im.get_region(Rect2i((im.get_width() - w) / 2, 0, w, im.get_height()))
 				im.resize(165, 300, Image.INTERPOLATE_LANCZOS)
 				row.append(im)
-		rows.append(row)
+		if not row.is_empty():
+			rows.append(row)
+		print("DONE ", k)
 		rig.free()
-		if rows.size() == 3 or k == WHO.size() - 1:
+		if rows.size() == 3 or k == WHO.size() - 1 and not rows.is_empty():
 			_sheet(rows, "%s/turn_%d%s.jpg" % [out, k / 3, "_old" if old else ""])
 			rows = []
 	quit()

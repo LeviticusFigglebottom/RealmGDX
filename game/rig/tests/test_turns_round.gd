@@ -5,6 +5,7 @@ extends SceneTree
 ##   TR2  one foot is always on the ground, and each is lifted to be set down
 ##   TR3  afterwards both feet stand under him again and nothing moves
 ##   TR4  from a turn into a walk and back no foot leaps
+##   TR5  ten people of all ages and trades, drawn at 60 and at 30 a second: the same of each; what it costs is printed
 
 const DT := 1.0 / 60.0
 var _bad := 0
@@ -25,8 +26,8 @@ func _foot(rig: VoxelRig, sd: String) -> Transform3D:
 
 
 ## Turns `by` radians at up to `rate`, then stands two seconds; `then_walk`: goes off after it and stops.
-func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: float, then_walk := false) -> Dictionary:
-	var look := NpcAssembler.look_for({person_seed = hash(role) & 0xFFFF, lineage_seed = 5, culture = &"hearthfolk", role = role,
+func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: float, then_walk := false, dt := DT, seed_n := 0) -> Dictionary:
+	var look := NpcAssembler.look_for({person_seed = (hash(role) & 0xFFFF) + seed_n, lineage_seed = 5, culture = &"hearthfolk", role = role,
 		wealth = &"common", sex = sex, age_band = age}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
 	var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
 	root.add_child(rig)
@@ -34,7 +35,6 @@ func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: 
 	an.leg_k = rig.leg_k
 	an.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	an.ready = false
-	print("     hips %.3f, a foot %.3f from the middle" % [an.hips_rest, absf(rig.call(&"_rest_in_body", &"foot_r").origin.x)])
 	an.walk = WalkStyle.of(look, 7, 0.0)
 	var yaw := 0.0
 	var goes := Vector3.ZERO
@@ -44,16 +44,19 @@ func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: 
 	var ground := INF
 	for i in 420:
 		if i >= 60:
-			yaw = PathWalk.turn(yaw, by, DT, rate)
+			yaw = PathWalk.turn(yaw, by, dt, rate)
 		if then_walk:
-			v = move_toward(v, 1.4 if i >= 150 and i < 270 else 0.0, 5.0 * DT)
-			goes += Vector3(sin(yaw), 0.0, cos(yaw)) * v * DT
+			v = move_toward(v, 1.4 if i >= 150 and i < 270 else 0.0, 5.0 * dt)
+			goes += Vector3(sin(yaw), 0.0, cos(yaw)) * v * dt
 		rig.rotation.y = yaw
 		rig.position = goes
 		an.speed = v
 		an.local_vel = Vector3(0, 0, v)
 		an.heading = yaw
-		rig.set_pose(an.evaluate(DT))
+		var us := Time.get_ticks_usec()
+		rig.set_pose(an.evaluate(dt))
+		if i >= 60:
+			r[&"us"] = float(r.get(&"us", 0.0)) + float(Time.get_ticks_usec() - us) / 360.0
 		await process_frame
 		var now: Array[Transform3D] = [_foot(rig, "_r"), _foot(rig, "_l")]
 		if i == 59:
@@ -69,12 +72,12 @@ func _turn(role: StringName, sex: StringName, age: StringName, by: float, rate: 
 				if then_walk:
 					r.leap = maxf(r.leap, went)
 				elif h < 0.004 and was[f].origin.y - ground < 0.004:
-					r.turns = maxf(r.turns, spun / DT)
-					r.slides = maxf(r.slides, went / DT)
-					if (spun / DT > 0.6 or went / DT > 0.12) and (r.why as Array).size() < 4:
-						(r.why as Array).append("tick %d %s %.1f rad/s %.0f mm/s, steps %.2f foot %d" % [i, "rl"[f], spun / DT, went / DT * 1e3, an._turn_w, an._turn_foot])
+					r.turns = maxf(r.turns, spun / dt)
+					r.slides = maxf(r.slides, went / dt)
+					if (spun / dt > 0.6 or went / dt > 0.12) and (r.why as Array).size() < 4:
+						(r.why as Array).append("tick %d %s %.1f rad/s %.0f mm/s, steps %.2f foot %d" % [i, "rl"[f], spun / dt, went / dt * 1e3, an._turn_w, an._turn_foot])
 				if i > 330:
-					r.after = maxf(r.after, spun / DT)
+					r.after = maxf(r.after, spun / dt)
 			r.both_up += int(up > 1)
 		was = now
 	for f in 2:
@@ -94,9 +97,20 @@ func _run() -> void:
 			_ok("TR3", r.lag < 0.45 and r.after < 0.2, "%s: his feet are %.2f rad off his front in the end and turn at %.2f rad/s" % [id, r.lag, r.after])
 	var w := await _turn(&"commoner", &"m", &"adult", PI * 0.5, 4.0, true)
 	_ok("TR4", w.leap < 0.09, "turned, walked off, stopped: a foot goes %.0f mm in a frame at most" % (w.leap * 1e3))
+	var ages: Array[StringName] = [&"adult", &"elder", &"child", &"adult"]
+	var trades: Array[StringName] = [&"commoner", &"farmer", &"priest", &"merchant", &"guard"]
+	var cost := 0.0
+	for k in 10:
+		var age := ages[k % 4]
+		var trade := trades[k % 5] if age != &"child" else &"commoner"
+		var c := await _turn(trade, [&"m", &"f"][k / 5], age, [0.7, 1.4, -2.2, 3.0, -0.5][k % 5], [2.5, 4.0, 5.0][k % 3], false, DT * (1 + k % 2), k * 37)
+		cost += float(c.us) / 10.0
+		_ok("TR5", c.turns < 0.6 and c.slides < 0.12 and c.both_up == 0 and c.lag < 0.45 and c.after < 0.2 and minf(c.lifts[0], c.lifts[1]) > 0.02,
+			"%d %s, %s, at %d a second: turns %.2f rad/s, slides %.0f mm/s, lifts %.0f and %.0f mm, in the end %.2f rad off %s" % [k, trade, age, 60 / (1 + k % 2), c.turns, c.slides * 1e3, c.lifts[0] * 1e3, c.lifts[1] * 1e3, c.lag, c.why])
 	RigAnimator.turns_feet = false
 	var p := await _turn(&"commoner", &"m", &"adult", PI * 0.5, 4.0)
 	RigAnimator.turns_feet = true
+	print("NOTE a pose of one who turns: %.0f us of the ten; %.0f us with the feet left out" % [cost, p.us])
 	_ok("TR1", p.turns > 2.0, "planted, on a potter's wheel: a standing foot turns at %.2f rad/s" % p.turns)
 	print("TURNS ROUND: %s" % ("PASS" if _bad == 0 else "%d FAILED" % _bad))
 	quit(int(_bad > 0))

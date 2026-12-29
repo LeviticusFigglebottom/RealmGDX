@@ -175,6 +175,7 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		anim.speed = going
 		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
+		anim.heading = r.rotation.y
 		var pose := anim.evaluate(dt)
 		if rec.get("look") is NpcLook:
 			pose = NpcAssembler.apply_posture(pose, rec["look"] as NpcLook, false, 7.0)
