@@ -1,14 +1,80 @@
-# Result 1229_190308_dungeons_r29_gt8 (1 answered, 28 to come, 29 December 19:07 UTC, by GT8)
+# Result 1229_190308_dungeons_r29_gt8 (3 answered, 26 to come, 29 December 19:10 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@f4f250df; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_site_presets, test_site_puzzles. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6.
+**Taken by GT8.** Running: nothing. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_borrowed_supper, byhand_PH6_drowned_choir, byhand_PH6_house_that_counts, byhand_PH6_last_shift, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_tower_downward, byhand_PH6_widows_light, byhand_all_but_PH6.
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
+
+**test_site_puzzles, 25 of 27, 43 SCRIPT ERRORs, all one line:** `SitePuzzleModels.goal` (site_puzzle_models.gd:249), model "train", reads `P.n` and finds no `n`; called from site_puzzles.gd:335 while it builds a puzzle. S1 fails with it or beside it: of 1008 plans, five of the first named are haunted_manor puzzles (tiers 4 and 6) with NO_LOGIC_WAY. P1: the families now use a model "push" that the core rules do not know.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_last_procession | PASS | 0 | 56 | 0 | 0 |
+| test_site_presets | PASS | 0 | 291 | 0 | 0 |
+| test_site_puzzles | **FAIL** | 1 | 249 | 43 | 0 |
 
 **test_last_procession** (rc=0, 56 s)
 ```
+```
+
+**test_site_presets** (rc=0, 291 s)
+```
+SUMMARY: 91/91 PASS, 0 FAIL, 257.3 s
+```
+
+**test_site_puzzles** (rc=1, 249 s)
+```
+  [FAIL] [P1] families use >= 12 distinct models, all known to the core rules -- ["pools", "train", "flip_ring", "balance", "beam", "tones", "lineage", "seal", "lock", "plates", "rings", "levers", "pipes", "push"]
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'n' on a base object of type 'Dictionary'.
+  [FAIL] [S1] 1008 plans, 3984 puzzles: every one proved (solvable, shortest, skip, main-way alternative, clues before) -- ["haunted_manor/21362/t4 NO_LOGIC_WAY:pz3", "haunted_manor/37200/t4 NO_LOGIC_WAY:pz3", "haunted_manor/45119/t4 NO_LOGIC_WAY:pz4", "haunted_manor/5786/t6 NO_LOGIC_WAY:pz4", "haunted_manor/45381/t6 NO_LOGIC_WAY:pz4"]
+=== 25 passed, 2 failed ===
+(tail)
+  [PASS] [F4] planted: a puzzle whose only skips need an item is rejected -- ["NO_SKIP:t_beam"]
+  [PASS] [S12] 3320 throws of 12 models: each starts unsolved and has a way -- []
+  [PASS] [F12] planted: two linked rings, one of them moved alone, are rejected (167 of the throws would be so) -- ["NO_LOGIC_WAY:t_dials"]
+  sample: The ancestors' niches | grade 2 | room L1R01 | clue in L1R00: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L1R00: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L1R00: An inscription: 'Eachann, child 
+  [PASS] [T1] the riddles' own runtime under 90 s -- 66561 ms, beside 126610 ms for the plans
+=== 25 passed, 2 failed ===
 ```
