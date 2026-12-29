@@ -1263,11 +1263,18 @@ func _provoke(victim: int, agent: int, delay := 0.0) -> void:
 	_on_npc_hit(n, {attacker = a})
 
 
-## Matter harm (fire, heat, shock) lands on the actor's own vitals; 0 hp goes through the actor's defeat rules.
-func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary) -> void:
+## Tests only (test_first_evening_keys FE10): whoever fire or shock brings down is booked as killed, as it was until 29 December.
+static var planted_lying_is_dead := false
+
+
+## Matter harm (fire, heat, shock) lands on the actor's own vitals; 0 hp goes through the actor's defeat rules. Whether they are dead
+## the actor alone says: who only lies there and gets up again is no killing in the book. False: no harm was taken, nothing to book.
+func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary) -> bool:
 	var a: RigActor = actors_by_id.get(id)
-	if a == null or a.is_down():
-		return
+	if a == null:
+		return true
+	if a.is_down():
+		return false
 	damage_log.append({id = id, amount = amount, kind = kind, agent = int(cause.get("agent", 0)), tick = region.tick})
 	if kind == &"shock" and amount > 1.0 and npcs.has(id):
 		_provoke(id, int(cause.get("agent", 0)), SHOCK_LOCK_S)     # caught by a bolt's reach through the wet
@@ -1281,7 +1288,8 @@ func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary)
 		a._fall(info, Vector3(0, 0, -1), 0)
 		var b := mactors.body(id)
 		if not b.is_empty():
-			b.dead = true
+			b.dead = a.dead or planted_lying_is_dead
+	return true
 
 
 func _on_player_downed(slot: int, info: Dictionary) -> void:
