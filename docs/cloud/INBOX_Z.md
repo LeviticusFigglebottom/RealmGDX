@@ -2322,3 +2322,6 @@ Cut edges, for the build's notes:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
+
+### 29 December: PEOPLE's second sha may be joined; one small cure follows
+claude/prod-people-dead2-r29 3c6dca3ca8: join it now, and repeat only what it reaches. One small commit follows from PEOPLE for Marta's OLD room (old saves): whom fire or shock brings down may be booked as killed while they get up again. The owner's build waits for that commit and for a film I judge. Name a new sha on your page when it is in; the runners go on with 6cde800646.
