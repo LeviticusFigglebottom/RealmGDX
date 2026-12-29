@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 119 to go**, GT7, 2026-12-29 23:41 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 120 to go**, GT7, 2026-12-29 23:42 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **64 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **64 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -10,6 +10,7 @@
 - `test_plant_bodies`: PB6, the planted row only ("planted: one shut in is seen to be held (5)"); the game's own rows are green. Repeat alone and on 86ae59887d at the end of the part.
 - `test_combat_sys`, "valley telegraphs = combat_enemies.json x 60": **partly NEW.** The known old red names `outlaw_caster.cast` and `outlaw_caster.strike` (17 rows); here it names `townsman.strike` as well (18 rows). It came with the townspeople who can be struck (86721ff96): `data` has a townsman's strike and the combat profiles have no telegraph for it. Not repeated: a table against a table, no chance in it.
 - `test_w_country_run_live`: CR6 ("every trip takes the hours the post says": one trip, 363 against 480.0 minutes). Repeat alone and on 86ae59887d follow.
+- `test_w_lord_live`: L4 (the lord's tax decree does not run out in 120 nights; prices stay up: cloth 23, was 20) and L6 (the wall works are not finished after 16 nights, "3 more days"). Repeat alone and on 86ae59887d follow.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -27,6 +28,12 @@
     - 86ae59887d (the owner's build): still to run
 - `test_w_country_run_live` rc 1, 214 s, 0 SCRIPT ERROR, peak 4824 MB, 2 beside at start
     - [FAIL] [CR6] every trip takes the hours the post says -- 2 trips; [[2, 363, 480.0]]
+    - 86ae59887d (the owner's build): still to run
+- `test_w_lord_live` rc 1, 241 s, 0 SCRIPT ERROR, peak 4554 MB, 1 beside at start
+    - [FAIL] [L4] the decree runs out: the crier's notice comes down -- after 120 nights: directive 'raise_taxes', notice 'tax_notice'
+    - [FAIL] [L4] the stall prices are back to the market's own -- [{ "good": "Cloth", "id": "cloth", "now": 23, "was": 20 }, { "good": "Iron", "id": "iron", "now": 23, "was": 20 }, { "good": "Stone", "id": "stone", "now": 20, "was": 17 }]
+    - [FAIL] [L6] the works done, the finished wall and tower stand in the scaffold's place -- works_scaffold after 16 nights
+    - [FAIL] [L6] the town wall's card -- Go on | Masons are raising Belorgard's wall on the realm's coin (the Empire of Osuric's decree): 3 more days of work. The walls stand at 2. | Leave | Belorgard | The wall works
     - 86ae59887d (the owner's build): still to run
 
 ## Green
