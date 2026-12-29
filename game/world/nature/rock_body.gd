@@ -218,18 +218,34 @@ static func ground_on(rect: Rect2, col: PackedFloat32Array, side: int, x: float,
 	return h + ox * (col[j * side + i0 + B] - col[j * side + i0]) / (B * NODE) + oz * (col[(j0 + B) * side + i] - col[j0 * side + i]) / (B * NODE)
 
 
-## The land's height on the world's lattice of LAY_M over `rect` and LAY_OUT nodes round it. From the page's design where there is one.
+## The land's height on the world's lattice of LAY_M over `rect` and LAY_OUT nodes round it: the country's design where there is one (a page that
+## stands has let go of its own copy), the same whichever block asks.
 static func lay_of(fld: F, rect: Rect2, col: PackedFloat32Array, side: int) -> PackedFloat32Array:
 	var n := lay_side(rect)
 	var out := PackedFloat32Array()
 	out.resize(n * n)
-	var page := fld as RegionPageField
 	var o := rect.position - Vector2(LAY_OUT, LAY_OUT) * LAY_M
+	var page := fld as RegionPageField
+	var land: RegionDesign = page.landscape as RegionDesign if page != null else null
+	var ask: Array[int] = []
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
 	for j in n:
 		for i in n:
 			var x := o.x + float(i) * LAY_M
 			var z := o.y + float(j) * LAY_M
-			out[j * n + i] = page.design(page.d_h, x, z) if page != null else ground_on(rect, col, side, x, z)
+			if land == null:
+				out[j * n + i] = ground_on(rect, col, side, x, z)
+			elif maxf(absf(x), absf(z)) <= RegionDesign.HALF_B:
+				out[j * n + i] = land.design_height(x, z)
+			else:                                 # the many in one call
+				ask.append(j * n + i)
+				xs.append(x)
+				zs.append(z)
+	if not ask.is_empty():
+		var hs := land.design_heights(xs, zs)
+		for k in ask.size():
+			out[ask[k]] = hs[k]
 	return out
 
 
@@ -249,7 +265,7 @@ static func bed_share(k: int, c: int, seed_v: int) -> float:
 
 
 ## How much room is left between `p` and what stays free, metres.
-static func _room(fld: F, p: Vector2, keep: Array, clear: Array) -> float:
+static func _room(fld: F, p: Vector2, h: float, keep: Array, clear: Array) -> float:
 	var room := INF
 	for rc: Rect2 in keep:
 		room = minf(room, Vector2(maxf(rc.position.x - p.x, p.x - rc.end.x), maxf(rc.position.y - p.y, p.y - rc.end.y)).clampf(0.0, 1.0e6).length())
@@ -258,7 +274,7 @@ static func _room(fld: F, p: Vector2, keep: Array, clear: Array) -> float:
 	if fld != null:
 		room = minf(room, fld.road_edge_at(p.x, p.y) - ROAD_M)
 		var page := fld as RegionPageField
-		if page != null and page.water_at(p.x, p.y) > page.design(page.d_h, p.x, p.y) - WATER_M:
+		if page != null and page.water_at(p.x, p.y) > h - WATER_M:
 			room = 0.0
 	return room
 
@@ -322,7 +338,7 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 			if slope < STEEP * 0.55:
 				continue
 			var p := o + Vector2(float(i), float(j)) * LAY_M
-			var room := _room(fld, p, keep, clear)
+			var room := _room(fld, p, lay[at], keep, clear)
 			if room <= 0.0:
 				continue
 			for c in 2:
