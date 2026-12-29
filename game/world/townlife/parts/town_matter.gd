@@ -677,6 +677,8 @@ func _end(t: TownLife, lv: Node, biz: Dictionary, st: Dictionary, beat: Dictiona
 			text += " " + String(a["value"])
 	_page(t, lv, biz, String(m["name"]), text, [])
 	_journal(t, lv, TownModel.fill(word("journal_done"), v), String(mark["about"]))
+	if bool(o["won"]):
+		TownMemory.note(lv.get(&"session"), TownLife._slot(lv), int(t.town_of(lv, String(biz["sid"])).get("settlement_id", 0)), TownMemory.ALL, "helped")
 	return {"ok": true, "text": text, "matter": id, "beat": "end", "won": bool(o["won"]), "applied": applied}
 
 

@@ -540,10 +540,30 @@
       "journal": "The council hears {guild_a} and {guild_b} before the hall, by day. {chair} will ask whether anybody has a word to say.",
       "choices": [
         {
+          "id": "name",
+          "text": "Say who set them at each other.",
+          "hint": "It is {hand}'s name against yours. It helps if the halls know already.",
+          "result": "You say the name. It is very quiet, and then it is not.",
+          "hidden": true,
+          "needs": {
+            "var": {
+              "proof": 1
+            }
+          },
+          "check": {
+            "base": 0.5,
+            "vars": {
+              "told": 0.35
+            },
+            "win": "end:named",
+            "lose": "end:unheard"
+          }
+        },
+        {
           "id": "speak_a",
           "text": "Speak for {guild_a}.",
           "hint": "If the council believes you, {good_word} grows cheaper and {guild_b} pay for it. Proof helps.",
-          "result": "You say what you know. It takes less time than you feared.",
+          "result": "You say it, and then you say it again, louder, for the back. {master_b} looks at you the whole time, and not angrily. That is the hard part of it.",
           "hidden": true,
           "needs": {
             "var": {
@@ -596,26 +616,6 @@
               "proof": 0.4
             },
             "win": "end:peace",
-            "lose": "end:unheard"
-          }
-        },
-        {
-          "id": "name",
-          "text": "Say who set them at each other.",
-          "hint": "It is {hand}'s name against yours. It helps if the halls know already.",
-          "result": "You say the name. It is very quiet, and then it is not.",
-          "hidden": true,
-          "needs": {
-            "var": {
-              "proof": 1
-            }
-          },
-          "check": {
-            "base": 0.5,
-            "vars": {
-              "told": 0.35
-            },
-            "win": "end:named",
             "lose": "end:unheard"
           }
         },

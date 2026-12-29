@@ -257,7 +257,8 @@ func observe() -> void:
 		_last_banner = bn
 		_note(bn, "banner")
 	var gl := goal_label()
-	var play_view := not v._is_any_modal_open() and not ValleyOrientation.is_asking(v) and not ValleyArrival.is_arriving(v) \
+	# (once he is through the Flagon's door the valley is parked behind him, and its lines are nobody's to read)
+	var play_view := launcher.active_world == v and not v._is_any_modal_open() and not ValleyOrientation.is_asking(v) and not ValleyArrival.is_arriving(v) \
 			and not v.hud.is_any_overlay_open()
 	if play_view:
 		var b := _bin()

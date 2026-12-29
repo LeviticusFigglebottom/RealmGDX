@@ -562,6 +562,14 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)
 		at = next
 		left -= STRIDE_CELLS
+	if at.distance_to(me) <= 0.05 and _wide(rec) > DungeonPaths.TIGHT and not bool(w.get("crept", false)) and not pts.is_empty() and not paths.room_at(me, _wide(rec)):
+		w["crept"] = true                    # in a nook, stepping to and fro: once a way it feels for a place with room, and goes on from there
+		var out := paths.creep(me, _wide(rec))
+		if not out.is_empty():
+			out.append_array(paths.way(out[-1], pts[-1], _wide(rec)))
+			w["way"] = out
+			w["i"] = 0
+			return true
 	rec.cell = at
 	return at.distance_to(me) > 0.05
 
@@ -1859,6 +1867,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
 	if not guard_break and rec.has("guard_k") and target.fsm != null and target.fsm.state == ActionFSM.State.BLOCK and not behind:
 		dmg *= float(rec.guard_k)                      # cloud DB: a raised guard is an answer to a boss (bosses.json guard_k)
+	if rec.has("blow_max"):
+		dmg = minf(dmg, float(rec.blow_max))           # cloud DB: caught in mid-swing, and from behind, and in his last phase: one stroke is one stroke (bosses.json deal_k_max)
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,

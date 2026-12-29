@@ -2,8 +2,10 @@ class_name WarStart
 extends RefCounted
 ## "A Land at War" begins in a war in every realm of the settings (docs/cloud/u/PRESETS.md). The preset's own years often end in
 ## peace: few realms, bound by marriage. So the history of such a journey runs on, a month at a time, until some town's
-## recruiting serjeant has a banner whose company would be called out now, and the journey begins in that town. The largest
-## town with one comes first, so a world whose largest town already has a war is left as it is.
+## recruiting serjeant has a banner whose company would be called out now, and the journey begins in that town. A town of a
+## realm that is itself at war comes before one where a neighbour's serjeant recruits for his own war (13 of the seeds 1 to 14 began in a
+## realm at peace beside a war, though in each of them a realm with towns was fighting in that very month): only there are the levy's
+## muster, the host and the messenger his own. Among these the largest town.
 ## Read by ValleyService's own rules (banners_of, calls_to). Nothing here draws a number: the same seed, realm and rules
 ## give the same month and town.
 
@@ -12,6 +14,10 @@ const LOOK_AT_MIN := 14 * 60          # the world is looked at in the hour befor
                                       # still a day's march apart would be a battle fought before the player arrives
 const MONTHS_CAP := 240                # twenty years: a world that has no war by then has none to give
 const MIN_PEOPLE := CrownPicker.MIN_PEOPLE
+
+
+## The planted fault (tests): true takes the largest town with any banner, as it was.
+static var planted_any := false
 
 
 class Reader:
@@ -39,13 +45,14 @@ static func town(ch: Object) -> int:
 	towns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.population) > int(b.population) or (int(a.population) == int(b.population) and int(a.id) < int(b.id)))
 	var found := 0
-	for t: Dictionary in towns:
-		w["sid"] = int(t.id)
-		w["here"] = int(t.owner)
-		w["town"] = t
-		if service.banners_of(w).any(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != ""):
-			found = int(t.id)
-			break
+	for own: bool in [not planted_any, false]:
+		for t: Dictionary in towns:
+			w["sid"] = int(t.id)
+			w["here"] = int(t.owner)
+			w["town"] = t
+			var banners := [service.war_of(w, int(t.owner))] if own else service.banners_of(w)
+			if found == 0 and banners.any(func(b: Dictionary) -> bool: return ValleyService.calls_to(b) != ""):
+				found = int(t.id)
 	service.free()
 	reader.free()
 	return found

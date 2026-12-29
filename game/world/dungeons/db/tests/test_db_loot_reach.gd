@@ -115,6 +115,10 @@ func _priced(vw: ValleyWorld, slot: int, room: String) -> bool:
 	return SitePosts.rewards(plan).any(func(r: Dictionary) -> bool: return String(r.room) == room and bool(r.get("priced", false)))
 
 
+func _open_handed(vw: ValleyWorld, slot: int, plan: Dictionary, room: String) -> bool:
+	return not _priced(vw, slot, room) and SiteLive.guard_of(plan, "reward", room) == ""
+
+
 func _db_items(led: ItemLedger, slot: int) -> Dictionary:
 	var out := {}
 	for it: ItemModel in led.list_items(slot):
@@ -165,8 +169,10 @@ func _run() -> void:
 		var has0 := false
 		for id: String in (st.built.mission_points as Dictionary).keys():
 			has0 = has0 or id.begins_with("reward:")
-		if has0 and pick.is_empty():
-			pick = {e = e, plan = st.plan}
+		# the site with most chests on level 0 that open at one press (no price, no riddle over them)
+		var free := (st.plan.mission.rewards as Array).filter(func(rw: Dictionary) -> bool: return int(rw.level) == 0 and _open_handed(vw, s, st.plan, String(rw.room))).size()
+		if has0 and (pick.is_empty() or free > int(pick.free)):
+			pick = {e = e, plan = st.plan, free = free}
 	# (a chest that asks a price takes more than one press: test_db_posts_e2e has those; one a riddle holds is opened below by its solving)
 	keeps = keeps.filter(func(k: Dictionary) -> bool: return not _priced(vw, int(k.e.slot), String(k.room)))
 	for k: Dictionary in keeps:
@@ -195,8 +201,13 @@ func _run() -> void:
 	pids.sort()
 	var reward_pids: Array = []
 	for pid: String in pids:
-		if pid.begins_with("reward:"):
-			reward_pids.append(pid)
+		var room := String((sd.state(slot).built.mission_points[pid] as Dictionary).get("room", ""))
+		if pid.begins_with("reward:") and _open_handed(vw, slot, pick.plan, room):
+			# the lord's first: once a book has taught him another way to end it, the key by the living lord speaks of that
+			if room == String(SiteLoot.manifest_of(sess, pick.plan).get("boss_room", "")):
+				reward_pids.push_front(pid)
+			else:
+				reward_pids.append(pid)
 	for pid: String in reward_pids:
 		var r := await _use(lv, vw, slot, pid)
 		var loot: Dictionary = r.loot

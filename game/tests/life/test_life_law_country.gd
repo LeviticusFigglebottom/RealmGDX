@@ -308,6 +308,16 @@ func _town(rec: Dictionary) -> void:
 	if not c.law().serving(_slot()):
 		return
 	c.life().close_card()
+	# PLANTED: a stall's wares are laid at the bars. In the cell E still calls the guard, and nothing else is offered.
+	var svc := SettlementServices.of(c.v)
+	var near: Dictionary = svc.point_near(c.v.player_actor.global_position)
+	var was: Array = svc._points
+	svc._points = [{"id": "planted", "kind": "stall", "pos": c.v.player_actor.global_position, "seller": "", "settlement": String(rec["id"]), "rec": rec, "stall": {"goods": []}}]
+	svc._points_design = SettlementServices.design_of(c.v)
+	svc._points_ms = Time.get_ticks_msec()
+	var offered: Array = c.v.interact_candidates().map(func(q: Dictionary) -> String: return String(q["id"]))
+	c.gate("LC7b", offered == ["law:cell"] and String(svc.point_near(c.v.player_actor.global_position).get("id", "")) == "planted", "in the cell only the cell answers", "%s; near before: %s" % [str(offered), near.get("id", "-")])
+	svc._points = was
 	var rel := int(c.law().sentence(_slot()).release_tick)
 	await c.save_load()
 	var kept: bool = c.law().serving(_slot()) and int(c.law().sentence(_slot()).release_tick) == rel and int(c.law().sentence(_slot()).sid) == sid \

@@ -37,6 +37,7 @@ extends Node3D
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleySiege"
+const WORKS_HALF_M := 10.0          # half the breadth of the works across the besiegers' way (_wall_at looks so far to each side)
 const META := &"valley_siege_state"
 const SUB_NAME := "valley_siege"
 const SCHEMA_VERSION := 1
@@ -539,8 +540,17 @@ func out_m(told: float, d: Vector3) -> float:
 		return told
 	var c: Vector2 = rec["pos"]
 	var edge := 30.0
-	for g: Vector2 in rec.get("own_ground", PackedVector2Array()):
-		edge = maxf(edge, (g - c).dot(Vector2(d.x, d.z)))
+	# Where the way out crosses the edge of its ground, over the breadth of the works: its farthest corner that way may stand far to one
+	# side, and the breach stood more than forty metres before the wall.
+	var ground: PackedVector2Array = rec.get("own_ground", PackedVector2Array())
+	var way := Vector2(d.x, d.z)
+	var side := Vector2(way.y, -way.x)
+	for off: float in [-WORKS_HALF_M, 0.0, WORKS_HALF_M]:
+		var from := c + side * off
+		for i in ground.size():
+			var hit: Variant = Geometry2D.segment_intersects_segment(from, from + way * 1000.0, ground[i], ground[(i + 1) % ground.size()])
+			if hit is Vector2:
+				edge = maxf(edge, ((hit as Vector2) - c).dot(way))
 	return edge + 4.0 + told - float(doc().get("wall_dist_m", 24.0))
 
 

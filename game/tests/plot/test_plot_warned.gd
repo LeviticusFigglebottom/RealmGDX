@@ -11,12 +11,12 @@ func _run() -> void:
 	print("== a ruler who is warned ==")
 	await _warned()
 	print("plot_warned: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _warned() -> void:
 	p = QP.new(self, "u_plot_warned")
-	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.crown_where("", "great", WW.warned, 88), "great", "old_empire")
+	var b: Dictionary = await p.boot("ruler", int(OS.get_environment("U_PLOT_SEED")) if OS.get_environment("U_PLOT_SEED") != "" else WW.crown_where("", "great", WW.warned, 23), "great", "old_empire")
 	_launcher = p.launcher
 	v = p.v
 	if not _ok2("BOOT", "Rule a Realm boots", bool(b.get("ok", false)) and v != null):

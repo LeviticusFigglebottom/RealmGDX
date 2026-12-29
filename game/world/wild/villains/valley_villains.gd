@@ -584,7 +584,8 @@ func card_spec(lv: Node) -> Dictionary:
 			title = VillainRoll.word("resistance.title", a)
 			var ra := a.duplicate()
 			ra["cost"] = VillainRoll.GIVE_CP
-			ra["support"] = "%d%%" % int(round(float(v.get("support", 0.0)) * 100.0))
+			var have := float(v.get("support", 0.0))
+			ra["support"] = VillainRoll.word("resistance.share." + ("none" if have < 0.02 else "little" if have < 0.2 else "third" if have < 0.42 else "half" if have < 0.6 else "most" if have < 0.95 else "all"))
 			ra["odds"] = "%d%%" % int(round(r.rise_odds(vid) * 100.0))
 			sub = VillainRoll.word("resistance.subtitle", ra)
 			body = VillainRoll.word("resistance.body", ra)

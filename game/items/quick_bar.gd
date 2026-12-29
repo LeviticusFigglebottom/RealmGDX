@@ -20,13 +20,17 @@ static func cell_of_event(event: InputEvent) -> int:
 	return 0
 
 
+static func feeds_or_mends(it: ItemModel) -> bool:
+	return it != null and GearCatalog.use_of(it) in ["eat", "drink", "bind"]
+
+
 ## The cell a pad's one "use" button means: a dressing or draught when hurt, else food, else whatever can be used (0 none).
 static func first_use(gear: PlayerGear, hurt: bool) -> int:
 	var food := 0
 	var mend := 0
 	for c in range(1, ItemLedger.QUICK_CELLS + 1):
 		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
-		if it == null or not GearCatalog.use_of(it) in ["eat", "drink", "bind"]:
+		if not feeds_or_mends(it):
 			continue
 		if float(GearCatalog.thing_row(it.base_id).get("heal", 0.0)) > 0.0 or it.template_kind == "potion":
 			mend = c if mend == 0 else mend

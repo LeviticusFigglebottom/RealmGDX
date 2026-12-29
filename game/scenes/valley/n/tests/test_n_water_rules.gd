@@ -216,15 +216,35 @@ func _valley() -> void:
 	# CHOKE: without breath the water takes his health; at none left it has beaten him, a defeat with rescue and price
 	# (lead's order 2026-12-23: "nobody drowns" gives way). Without permadeath he is down, not dead.
 	a.vitals.hp = 40.0
-	vw._choke(slot, a, sc.world.water_level, 1.0)
+	vw._choke(slot, a, 1.0, 14.0)
 	_ok("CHOKE", "a second without breath costs health and does not yet beat him", a.vitals.hp < 40.0 and a.vitals.hp > 0.0 and not a.is_down() and vw.drowned.is_empty(), "hp %.1f" % a.vitals.hp)
 	a.vitals.hp = 3.0
-	vw._choke(slot, a, sc.world.water_level, 1.0)
+	vw._choke(slot, a, 1.0, 14.0)
 	_ok("CHOKE", "at no health left the water has beaten him: down, not dead", a.is_down() and not a.dead and vw.drowned.has(slot))
-	var own := {"outcome": &"robbed"}
-	var plan := ValleyWater.rescue(sc, own)
-	_ok("CHOKE", "somebody pulls him out, and takes no more than he has", plan.get("outcome") == &"rescued" and int(plan.get("coin_taken", -1)) >= 0
-		and ValleyWater.rescue_price(5) <= 5 and ValleyWater.rescue_price(100000) <= 60 and ValleyWater.rescue(sc, own) == own, str(plan.get("coin_taken")))
+	# what it costs him is what any other fall costs: the same plan, in other words, and on dry land
+	var at: Vector3 = vw.drowned[slot]
+	for how: StringName in [&"rescued", &"robbed", &"left"]:
+		var own := {"outcome": how, "victor": &"environment", "hours": 4, "hp": 0.5, "coin_taken": 40 if how == &"robbed" else 0, "wound": &"minor", "wound_chance": 0.4, "text": "x", "wound_text": "A wound from the fight still aches."}
+		vw.drowned[slot] = at
+		var plan := ValleyWater.rescue(sc, own)
+		var same := true
+		for k: String in ["outcome", "hours", "hp", "coin_taken", "wound", "wound_chance"]:
+			same = same and plan.get(k) == own[k]
+		var lies: Variant = plan.get("wake_at")
+		_ok("CHOKE", "%s: hours, health, wound and purse as after any other fall, told in the water's words" % how, same and String(plan["text"]) != "x" and not String(plan["text"]).contains("{") and not String(plan["wound_text"]).contains("fight"), str(plan))
+		_ok("CHOKE", "%s: he does not wake in the water" % how, (lies == null and how == &"rescued") or (lies is Vector3 and sc.world.query_water_y(lies as Vector3) < (lies as Vector3).y), str(lies))
+		_ok("CHOKE", "%s: told once, the next fall is its own" % how, ValleyWater.rescue(sc, own) == own)
+	# EDGE: told by the picture's edge and his breath; a line only the first time
+	_ok("EDGE", "nothing in the shallows, more with less air, and closing as he goes under", ValleyWater.edge_of(false, false, 100.0, 0.1, 0.0) == 0.0 and ValleyWater.edge_of(true, false, 100.0, 1.0, 0.0) == 0.0
+		and ValleyWater.edge_of(true, false, 100.0, 0.05, 0.0) > 0.2 and ValleyWater.edge_of(true, true, 10.0, 1.0, 0.0) > ValleyWater.edge_of(true, true, 35.0, 1.0, 0.0)
+		and ValleyWater.edge_of(true, true, 0.0, 0.0, 0.1) < ValleyWater.edge_of(true, false, 14.0, 0.0, 0.8) and is_equal_approx(ValleyWater.edge_of(true, true, 0.0, 0.0, 1.0), 1.0))
+	sc.session.journey.erase("water_told")
+	vw.last_toast = ""
+	vw._warn(slot, "tired", ValleyWater.prompt("tired"))
+	var first := vw.last_toast
+	vw.last_toast = ""
+	vw._warn(slot, "tired", ValleyWater.prompt("tired"))
+	_ok("EDGE", "a line the first time in his journey, and not again", first == ValleyWater.prompt("tired") and first != "" and vw.last_toast == "" and (sc.session.journey["water_told"] as Dictionary).size() == 1, first)
 	sc.prepare_for_teardown()
 	sc.queue_free()
 	await _frames(6)

@@ -156,6 +156,29 @@ def test_stations_keep_human_scale():
     assert ring[0] >= 56 and ring[2] >= 56                      # about 4 m across: room for two to spar
 
 
+# What the towns are proud of (aip_prides.py): where a live animal stands on one, clear half-widths (x, z) and height in voxels.
+BEASTS = {"crow_board": (3, 1, 8), "goat_steps": (8, 6, 24), "hog_chair": (14, 9, 7), "dog_stone": (8, 5, 12), "cock_post": (6, 1, 12)}
+
+
+def test_prides_stand_on_the_square_and_leave_room_for_their_beasts():
+    import aip_prides
+    names = [f.__name__ for f in aip_prides.MODELS]
+    assert len(names) == 26 and sorted(n for (_f, _t, row) in aip_prides.SHEETS for n in row) == sorted(names)
+    for n in names:
+        m = MODELS[n]
+        assert m["kind"] == "station" and m["stance"] == "ground" and m["markers"]["use"][2] > 0, n
+        assert m["size"][0] <= (88 if n == "long_plank" else 54) and m["size"][2] <= 38 and len(m["voxels"]) < 9000, n
+        assert ("beast" in m["markers"]) == (n in BEASTS), n
+    for n, (rx, rz, h) in BEASTS.items():
+        m = MODELS[n]
+        o, (bx, by, bz) = m["origin"], m["markers"]["beast"]
+        cells = {(v[0] - o[0], v[1] - o[1], v[2] - o[2]) for v in m["voxels"]}
+        for x in range(bx - rx, bx + rx):
+            for z in range(bz - rz, bz + rz):
+                assert (x, by - 1, z) in cells, (n, "no footing", x, z)
+                assert not any((x, y, z) in cells for y in range(by, by + h)), (n, "not free", x, z)
+
+
 def test_raided_cart_keeps_the_live_carts_hubs():
     assert MODELS["cart_body_raided"]["markers"]["hub_r"] == MODELS["cart_body"]["markers"]["hub_r"]
     raided = {tuple(p["at"]) for p in DOC["assemblies"]["cart_raided"] if p["model"] == "cart_wheel"}

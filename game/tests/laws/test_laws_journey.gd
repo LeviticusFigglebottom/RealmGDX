@@ -123,7 +123,7 @@ func _run() -> void:
 	print("laws_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	p.launcher.queue_free()
 	await _frames(4)
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 # ------------------------------------------------------------------ READ

@@ -566,6 +566,8 @@ func load_places(d: Dictionary) -> void:
 			var m := open_market(StringName(str(mk)), String(md.get("name", "")), md.get("price_mult_bp", {}), md.get("stock", {}), int(md.get("merchant_coin", 0)))
 			if md.has("day"):
 				m["day"] = int(md["day"])
+			if md.has("visit_day"):
+				m["visit_day"] = int(md["visit_day"])
 			if String(md.get("settlement", "")).is_valid_int():
 				m["settlement"] = int(String(md["settlement"]))
 	if d.get("inns") is Dictionary:
@@ -1322,6 +1324,8 @@ func to_dict() -> Dictionary:
 			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
 			if m.has("day"):
 				(mk_out[String(mid)] as Dictionary)["day"] = int(m["day"])
+			if m.has("visit_day"):                        # cloud W: the day the long carts last unloaded there (RoadDays), so that a load does not fill the stalls again
+				(mk_out[String(mid)] as Dictionary)["visit_day"] = int(m["visit_day"])
 			if int(m.get("settlement", 0)) != 0:      # whose stock and whose glut: as words, for an id is longer than JSON's numbers
 				(mk_out[String(mid)] as Dictionary)["settlement"] = str(int(m["settlement"]))
 		out["markets"] = mk_out

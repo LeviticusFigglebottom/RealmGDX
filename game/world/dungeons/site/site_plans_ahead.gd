@@ -8,6 +8,7 @@ extends RefCounted
 static var _task := -1
 static var _key := ""
 static var _got: Dictionary = {}
+static var slow_ms := 0                # tests: the worker takes this much longer
 
 
 static func key_of(region_plan: Dictionary, knobs: Dictionary, overrides: Dictionary) -> String:
@@ -25,7 +26,11 @@ static func start(region_plan: Dictionary, overrides: Dictionary) -> void:
 	_key = key_of(region_plan, knobs, overrides)
 	var box := {}
 	_got = box
+	var slow := slow_ms
+	FigureModel.settle_at_the_end(drop)      # the game may close before anybody takes them
 	_task = WorkerThreadPool.add_task(func() -> void:
+		if slow > 0:
+			OS.delay_msec(slow)
 		box["out"] = SiteDungeonRoster.from_region_plan(part, knobs, {}, ov), false, "the dungeons of the country")
 
 

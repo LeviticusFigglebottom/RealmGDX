@@ -54,6 +54,7 @@ func _man(at: float, kg: float, feet := WATER - 1.07, from := 1.5) -> RigActor:
 	var mat := StandardMaterial3D.new()
 	var a := RigWorld.spawn_actor(_root3, Vector3(at - from, feet, 0), PI * 0.5, mat, mat, RigParts.villager(), &"blade", _ids)
 	a.standalone = false
+	a.climb_out = false               # (the jump alone: where his hands find an edge he climbs, test_climb_out)
 	a.slot = _ids - 7000
 	a.set_swim_controller(_swim)
 	_swim.ensure_slot(a.slot)

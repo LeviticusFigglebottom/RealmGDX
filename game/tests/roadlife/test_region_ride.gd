@@ -349,7 +349,9 @@ func _run() -> void:
 	ov["travel.traffic_density"] = 0.0
 	print("  the same road with the traffic off, %.0f m" % fault_m)
 	var dead := await _ride(pts, fault_m, false)
-	_gate("RR6", int(dead["met"]) == 0 and not judge(dead).is_empty(), "live planted fault: with the traffic off the road is empty and the judge says so", "; ".join(judge(dead)))
+	# The knob is the everyday traffic's. Whom the world itself sends (caravans, hosts, errands, the trade between the towns) still goes.
+	var everyday: Array = (dead["by_kind"] as Dictionary).keys().filter(func(k: String) -> bool: return RoadLifeMix.kinds(RoadLifeMix.doc()).has(k))
+	_gate("RR6", everyday.is_empty() and not judge(dead).is_empty(), "live planted fault: with the traffic off nobody of every day is met, and the judge says so", "%s; %s" % ["; ".join(judge(dead)), str(dead["by_kind"])])
 	await _end(j)
 
 

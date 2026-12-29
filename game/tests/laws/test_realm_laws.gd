@@ -32,7 +32,7 @@ func _init() -> void:
 	_words()
 	_theme()
 	print("realm_laws: %d/%d checks pass" % [_checks - _fails, _checks])
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 func _ok(gate: String, what: String, cond: bool, detail := "") -> void:

@@ -280,6 +280,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyStories.talk_decorate(self, out, npc, opening)  # cloud MQ: what the town says of a great line that has ended; "Anyone need a hand?" at the innkeeper
 	out = ValleyPleas.talk_decorate(self, out, npc, opening)  # cloud MQ: how a notice he left was ended by others (said once: the road, which is spoken of every day, waits)
 	out = ValleyOnward.talk_decorate(self, out, npc, opening)  # cloud Y: what the town says of a thread on the road
+	out = PlaceWord.say(host, out, int(_session().active_settlement_id) if _session() != null else 0, opening)  # cloud Y: what he did at a place near by is spoken of
 	out = ValleyVillains.talk_decorate(self, out, npc, opening)  # cloud Y: how the player answered a villain's messenger
 	out = ValleyMemory.talk_decorate(self, out, npc, opening)  # cloud Y: word carried from the dark place, and what is said of it
 	out = ValleyHorseDealings.of(host).decorate_talk(host, player_slot, _resident_key(npc), npc, out, opening)  # cloud WE: a horse and whose she is
@@ -540,10 +541,10 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 		resp["lines"] = lines
 		return
 	var where := String(n.get("settlement_name", ""))
-	var days := int(n.get("days_remaining", 0))
+	var days := int(n.get("days_said", n.get("days_remaining", 0)))      # cloud PR: -1, it hangs until somebody goes
 	var cb: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
 	cb["board"] = {"title": String(n.title), "where": (" in " + where) if where != "" and not bool(n.get("local", false)) else "",
-		"left": "" if String(n.get("clock", "")) == "" else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
+		"left": "" if String(n.get("clock", "")) == "" or days < 0 else (ScreenWords.w("valley.talk.less_than_a_day_left") if days <= 0 else (ScreenWords.w("valley.talk.a_day_left") if days == 1 else ScreenWords.w("valley.talk.days_left", {"days": VoiceWords.count(days, "day")})))}
 	var work := String(svc.get(&"grammar").call(&"realise", "request.board", cb, svc.call(&"_seed", npc, "board", 0), {"transforms": false, "memory": svc.call(&"memory", pid)}))
 	if String(n.get("way_words", "")) != "":
 		work += " " + String(n["way_words"])      # how it is done from here today (QuestWays)

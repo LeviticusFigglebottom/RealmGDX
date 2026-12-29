@@ -6,7 +6,7 @@
  "war": ["war", "siege"],
  "numbers": {"walked_in": 3, "from": 7, "until": 17, "price_lo_bp": 9000, "price_hi_bp": 11500, "war_bp": 2500, "fault_p": 0.4, "fault_off_bp": 1200, "back_bp": 7000, "feel_min": 15, "seen_m": 90, "reach_m": 2.8},
  "words": {
-  "look": "Look over the horses",
+  "look": "[@interact] Look over the horses",
   "title": "The Horse Market",
   "body": "They stand in a row beside the road, tails to the wind. A man in a leather apron tells everyone the same three things about each of them.",
   "none": "The rail is empty. What was worth having has gone home with somebody.",

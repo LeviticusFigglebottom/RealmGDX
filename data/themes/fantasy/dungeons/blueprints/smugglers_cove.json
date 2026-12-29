@@ -60,7 +60,8 @@
   }
  },
  "programme": {
-  "built_for": "the tide's caves, improved by free-traders with a quay, stores cut into the rock and a stair up to somewhere respectable",
+  "built_for": "free-traders in the tide's own caves, with a quay, stores cut into the rock and a stair up to somewhere respectable",
+  "wild_origin": "The tide cut these caves, and free-traders gave them a quay, stores in the rock and a stair up to somewhere respectable",
   "rooms": [
    {
     "purpose": "cliff_stair",

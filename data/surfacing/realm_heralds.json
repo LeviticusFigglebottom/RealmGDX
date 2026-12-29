@@ -24,6 +24,15 @@
     "battle": "Battle by {valley}",
     "battle_end": "The field by {valley}"
   },
+  "dist": {
+    "few": "a few minutes' walk",
+    "quarter": "a quarter of an hour's walk",
+    "half": "half an hour's walk",
+    "hour": "an hour's walk",
+    "hours": "{n} hours' walk",
+    "day": "a day's walk",
+    "days": "{n} days' walk"
+  },
   "lines": {
     "war_new": "Hear ye! {realm} is at war with {enemy}, declared {date}. {enemy} holds {enemy_settlements} towns and {enemy_pop} souls; {realm} holds {realm_settlements} and {realm_pop}.",
     "war_ongoing": "Hear ye! {realm} has been at war with {enemy} these {days} days, since {date}. {enemy} holds {enemy_settlements} towns and {enemy_pop} souls; {realm} holds {realm_settlements} and {realm_pop}.",

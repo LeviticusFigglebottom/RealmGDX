@@ -12,6 +12,11 @@ const SEG_M := 5.0                       # a piece of the way as the grass is to
 const CELL := 0.5
 const WET_M := 1.0
 const FADE_M := 12.0
+const FORK_M := 25.0                     # how far apart the spots are where a far way may leave its road
+const FORKS := 24
+const FAR_STEP := 6
+const STEEP := 0.75                      # rise over run a far way climbs at the most
+const PIECE := 60                        # metres of a far way that are laid at a time
 const LIVED: Array[String] = ["intact", "occupied"]
 
 var world: Object = null
@@ -49,7 +54,9 @@ static func way_of(t: WildCountry.CountryTerrain, roads: Array, at: Vector3, sal
 			if q.distance_to(to) < best:
 				best = q.distance_to(to)
 				from = q
-	if not from.is_finite() or best < float(part("way").get("from_m", 6.0)):
+	if not from.is_finite():
+		return _far_way(t, roads, to, salt)
+	if best < float(part("way").get("from_m", 6.0)):
 		return out
 	var side := (to - from).orthogonal() * (0.16 * (VoxelVolume.hash3(salt, 3, 7) * 2.0 - 1.0))
 	var n := int(ceilf(best))
@@ -61,6 +68,50 @@ static func way_of(t: WildCountry.CountryTerrain, roads: Array, at: Vector3, sal
 		if t.road_edge(p.x, p.y) > -0.3:
 			out.append(p)
 	return out
+
+
+## The way to a place farther off than that, so that it too has something by the road that says there is one: of the roads' nearest spots
+## the one from which it climbs least, dry and nowhere steeper than one walks; empty where the land lets none through.
+static func _far_way(t: WildCountry.CountryTerrain, roads: Array, to: Vector2, salt: int) -> PackedVector2Array:
+	var far := float(part("way").get("far_m", 850.0))
+	var from: Array = []                       # [metres, spot]
+	for rd: Dictionary in roads:
+		var pts: PackedVector2Array = rd["points"]
+		var last := Vector2.INF
+		for q in pts:
+			var m := q.distance_to(to)
+			if m < far and (last == Vector2.INF or q.distance_to(last) > FORK_M):
+				from.append([m, q])
+				last = q
+	from.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var best := PackedVector2Array()
+	var least := INF
+	for c: Array in from.slice(0, FORKS):
+		if float(c[0]) >= least:                # it can only be dearer: the way costs its metres at the least
+			break
+		var a: Vector2 = c[1]
+		var n := int(ceilf(float(c[0])))
+		var side := (to - a).orthogonal() * (0.16 * (VoxelVolume.hash3(salt, 3, 7) * 2.0 - 1.0))
+		var cost := 0.0
+		var y := t.height(a.x, a.y)
+		for i in range(FAR_STEP, n + FAR_STEP, FAR_STEP):
+			var f := minf(1.0, float(i) / float(n))
+			var p := a.lerp(to, f) + side * sin(f * PI)
+			var h := t.height(p.x, p.y)
+			if absf(h - y) > float(FAR_STEP) * STEEP or t.river_edge(p.x, p.y) < WET_M:
+				cost = INF
+				break
+			cost += float(FAR_STEP) + absf(h - y) * 4.0
+			y = h
+		if cost < least:
+			least = cost
+			best = PackedVector2Array()
+			for i in n + 1:
+				var f2 := float(i) / float(n)
+				var p2 := a.lerp(to, f2) + side * sin(f2 * PI)
+				if best.size() > 0 or t.road_edge(p2.x, p2.y) > -0.3:
+					best.append(p2)
+	return best
 
 
 ## The same as floors without a blade, as NaturePlaces.hold takes them: [middle, yaw, half extents].
@@ -94,14 +145,26 @@ static func _has_way(r: Dictionary) -> bool:
 	return not String(r["poi"]).begins_with("site:") and not String(r["poi"]).ends_with("_bridge") and not String(r["id"]).contains(":ground:")
 
 
-func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: Array, p_visuals: bool) -> void:
+## `mouths`: the country's dungeon mouths (RegionDesign.entrances): the low ones have their crows too, by `kinds`.
+func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: Array, mouths: Array, p_visuals: bool) -> void:
 	world = p_world
 	visuals = p_visuals
 	rows.clear()
 	var roads := t.roads()
 	for r: Dictionary in list:
 		var id := String(r["id"])
-		rows[id] = {"pos": r["pos"], "way": way_of(t, roads, r["pos"], salt_of(id)) if _has_way(r) else PackedVector2Array(), "sign": part("kinds").get(String(r["poi"]), {}), "seed": salt_of(id)}
+		var way := way_of(t, roads, r["pos"], salt_of(id)) if _has_way(r) else PackedVector2Array()
+		var k := 0
+		while way.size() > PIECE + PIECE / 2:              # a far way piece by piece, each a row of its own; the last leads to the spot
+			var piece := way.slice(0, PIECE + 1)
+			rows["%s~%d" % [id, k]] = {"pos": Vector3(piece[PIECE / 2].x, 0.0, piece[PIECE / 2].y), "way": piece, "sign": {}, "seed": salt_of(id) + k + 1}
+			way = way.slice(PIECE)
+			k += 1
+		rows[id] = {"pos": r["pos"], "way": way, "sign": part("kinds").get(String(r["poi"]), {}), "seed": salt_of(id)}
+	for e: Dictionary in mouths:
+		if part("kinds").has(String(e["poi"])):
+			var m: Vector2 = e["mouth"]
+			rows[String(e["id"])] = {"pos": Vector3(m.x, float(e["y"]), m.y), "way": PackedVector2Array(), "sign": part("kinds")[String(e["poi"])], "seed": salt_of(String(e["id"])), "site": "ruined"}
 	for s: Dictionary in sites:
 		for k: String in part("sites"):
 			if String(s["id"]).begins_with("poi_" + k):

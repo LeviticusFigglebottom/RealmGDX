@@ -12,7 +12,10 @@ extends "res://scenes/valley/dg/tests/test_dg_ways_ground_e2e.gd"
 ##   HO6  zero script errors
 ## godot --headless --path game --script res://scenes/valley/dg/tests/test_dg_hold_e2e.gd
 
+const Clock := preload("res://scenes/valley/dg/tests/dg_clock.gd")
+
 var e: ValleyEarth = null
+var _taken: Array[Vector3] = []      # ground that turned out to have something built on it
 
 
 func _run() -> void:
@@ -31,13 +34,14 @@ func _run() -> void:
 	await frames(60)
 	await close_all()
 	await wait_until(9, 16)
-	var at := _open_ground(7.0)
+	ValleyEarth.own_clock = true
+	var at := await _ground(7.0)
 	_ok("BOOT", "there is open ground", at.is_finite(), str(at))
 	if at.is_finite():
 		await _hitch(at)
 		await _shots(at)
 		await _passage(at)
-	at = _open_ground(6.0, at)
+	at = await _ground(6.0, at, 0.55)                  # level: a ledge that rises with the land is more than she can climb
 	if at.is_finite():
 		await _horse(at)
 	await _wet()
@@ -48,22 +52,39 @@ func _run() -> void:
 
 
 ## Level ground nobody minds for `r` metres round, far from `not_near`.
-func _open_ground(r: float, not_near := Vector3.INF) -> Vector3:
+func _ground(r: float, not_near := Vector3.INF, rise := 1.3) -> Vector3:
+	for _i in 12:
+		var at := _open_ground(r, not_near, rise)
+		if not at.is_finite():
+			return at
+		await put(at + Vector3(0, 0.1, 0))
+		await frames(90)
+		if _nothing_built(Vector2(at.x, at.z)):       # what is built has a body only when he has been there a while
+			return at
+		_taken.append(at)
+	return Vector3.INF
+
+
+func _open_ground(r: float, not_near := Vector3.INF, rise := 1.3) -> Vector3:
 	for ring in range(75, 230, 5):
 		for a in 28:
 			var p := Vector2.from_angle(TAU * float(a) / 28.0) * float(ring)
+			if _taken.any(func(t: Vector3) -> bool: return p.distance_to(Vector2(t.x, t.z)) < 6.0):
+				continue
 			if not_near.is_finite() and p.distance_to(Vector2(not_near.x, not_near.z)) < 30.0:
 				continue
 			var hr := v.world.height_range_at(p.x, p.y, r, r)
-			if hr.y - hr.x > 1.3:
+			if hr.y - hr.x > rise:
 				continue
 			var ok := true
+			ValleyWorks.of(v)._keep_at = Vector2(INF, INF)
+			ValleyWorks.of(v)._gather_keep(p)
 			for i in range(-3, 4):
 				for k in range(-3, 4):
 					if ok:
 						var q := p + Vector2(float(i), float(k)) * r / 3.0
 						var c := Vector3i(floori(q.x * 4.0), e.ledger.base_top(floori(q.x * 4.0), floori(q.y * 4.0)) - 1, floori(q.y * 4.0))
-						ok = bool(e.may_dig(slot, c)["ok"])
+						ok = bool(e.may_dig(slot, c)["ok"]) and ValleyWorks.of(v).land_why(slot, q) == ""
 			if ok and _nothing_built(p):
 				return Vector3(p.x, v.world.natural_y_at(p.x, p.y), p.y)
 	return Vector3.INF
@@ -94,6 +115,7 @@ func _box(p: Vector3, hx: float, hz: float, deep: float) -> Array[Vector3i]:
 
 func _hitch(at: Vector3) -> void:
 	await put(at + Vector3(0, 0.1, 0))
+	print("    %s: %s" % [str(at), _under(at)])
 	var from := e._open.size()
 	for i in range(-1, 2):
 		for k in range(-1, 2):
@@ -117,22 +139,25 @@ func _hitch(at: Vector3) -> void:
 		var cells: Array[Vector3i] = []
 		for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
 			cells.append(Vector3i(x + d.x, e.ledger.top(x + d.x, z + d.y) - 1, z + d.y))
-		var t0 := Time.get_ticks_usec()
+		var t0 := Clock.usec()
 		n += (e.dig(slot, cells, &"spade")["cells"] as Array).size()
-		worst = maxi(worst, Time.get_ticks_usec() - t0)
+		worst = maxi(worst, Clock.usec() - t0)
 		await process_frame
 		held.append(maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])))
 		e.stats["swap_us_max"] = 0
 		e.stats["start_us_max"] = 0
 		most = maxi(most, held[-1])
-		t0 = Time.get_ticks_usec()                  # the machine's own noise: the same sum, never the same time
+		t0 = Clock.usec()                  # the machine's own noise: the same sum, never the same time
 		var k := 0
 		for q in 12000:
 			k += q & 7
-		noise = maxi(noise, Time.get_ticks_usec() - t0)
+		noise = maxi(noise, Clock.usec() - t0)
 	while e.busy():
 		await process_frame
 	var ms := float(OS.get_environment("DG_HITCH_MS")) if OS.get_environment("DG_HITCH_MS") != "" else 4.0
+	# Handing a job to the engine's pool waits for the pool's own lock: with the country's workers on every core of a small box
+	# that alone is 0 to 28 ms, whoever asks. It is told, not judged, here; what the digging does itself keeps its 4 ms.
+	print("    the pool took a job in %d us at most" % int(e.stats["pool_us_max"]))
 	_ok("HO4", "opening eight plots and more holds the main thread shortly", opening < ms * 1000.0 and e._open.size() >= 9, "%d us; %d plots, %d were open before" % [opening, e._open.size() - from, from])
 	most = maxi(most, maxi(int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])))
 	held.sort()
@@ -159,10 +184,17 @@ func _shoot(from: Vector3, dir: Vector3) -> Dictionary:
 	return hit
 
 
+func _under(p: Vector3) -> String:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x + 0.1, p.y + 3.0, p.z + 0.1), Vector3(p.x + 0.1, p.y - 8.0, p.z + 0.1), 1)
+	var r := v.world.get_world_3d().direct_space_state.intersect_ray(q)
+	return "none" if r.is_empty() else "%.2f on %s" % [(r["position"] as Vector3).y, str((r["collider"] as Node).get_path()).right(120)]
+
+
 func _shots(at: Vector3) -> void:
 	var c := at + Vector3(0.0, 0.0, -2.0)
-	e.dig(slot, _box(c, 1.0, 1.0, 1.75), &"pick")
+	var dug := e.dig(slot, _box(c, 1.0, 1.0, 1.75), &"pick")
 	await settle_ground()
+	print("    the pit at %s: ok %s '%s', %d cells; ground %.2f, nature's %.2f, the ray's floor %s; busy %s" % [str(c), dug.get("ok"), dug.get("reason", ""), (dug.get("cells", []) as Array).size(), e.ground_y(c.x + 0.1, c.z + 0.1), v.world.natural_y_at(c.x + 0.1, c.z + 0.1), _under(c), e.busy()])
 	var fl := e.ground_y(c.x + 0.1, c.z + 0.1)
 	var from := Vector3(c.x + 0.1, fl + 0.7, c.z + 0.1)
 	var h := await _shoot(from, Vector3(1, 0, 0))
@@ -239,9 +271,10 @@ func _horse(at: Vector3) -> void:
 	hb.terrain = ter
 	_ok("HO2", "a trench two metres deep stops her at its edge", stop < at.x + 0.3 and stop > from.x + 2.0, "%.1f m on, the edge at %.1f" % [stop - from.x, at.x - from.x])
 	_ok("HO2", "planted: by the ground as it was she runs on", on > at.x + 2.0, "%.1f m on" % (on - from.x))
-	# Filled to within a metre of the top.
+	# Filled to within a metre of the ledge before her: the land may rise a little there, and a metre is what she climbs.
+	var lip := e.ground_y(at.x + 2.6, at.z)
 	for c: Vector3i in _box(at + Vector3(1.0, 0, 0), 1.0, 2.5, 2.25):
-		if float(c.y) * 0.25 < at.y - 1.2:
+		if float(c.y + 1) * 0.25 <= lip - 0.75:
 			e.ledger.set_cell(c, EarthStrata.SET_EARTH)
 			e._touch(c)
 	await settle_ground()
@@ -254,7 +287,7 @@ func _horse(at: Vector3) -> void:
 	_ride(hb, Vector3(mid.x, e.ground_y(mid.x, mid.z), mid.z), 9.0)
 	var stuck := hb.global_position.x
 	HorseBody.scramble = true
-	_ok("HO2", "and she scrambles out of it", free > at.x + 2.5, "%.1f m on" % (free - mid.x))
+	_ok("HO2", "and she scrambles out of it", free > at.x + 2.5, "%.1f m on; the floor %.2f, the ledge before her %.2f" % [free - mid.x, e.ground_y(mid.x, mid.z), e.ground_y(at.x + 2.6, mid.z)])
 	_ok("HO2", "planted: without the scramble it is a trap", stuck < at.x + 2.5, "%.1f m on" % (stuck - mid.x))
 	hb.set_physics_process(true)
 

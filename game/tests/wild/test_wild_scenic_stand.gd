@@ -4,7 +4,7 @@ extends "res://tests/wild/test_wild_scenic_reach.gd"
 ## from Belorgard is test_wild_scenic_reach's; here he is set down 45 m off, on the side of the road, and that is written.)
 ##   ST1  the form stands when he is near, on the ground, and no tree grows through it (planted: the same look finds trees in the wood round it)
 ##   ST2  on foot by day: found from farther than a cairn would be, reached, its prompt, its card, an act that changes something
-##   ST3  in the saddle: he rides up to it (or as near as she will go: ST8 counts those), gets down by E, and has its prompt
+##   ST3  in the saddle: he rides up to it (or as near as she will go: ST8 counts those), gets down by E (reined in first while she still goes, as the plate says), and has its prompt
 ##   ST4  by night: reached and read
 ##   ST7  from the road itself (within 16 m along it), looking up the gap: made out and found without leaving it, when it lies within its sight
 ##   ST5  F5 and F9 beside it: it stands again, found, its act as it was left
@@ -292,9 +292,20 @@ func _one(p: Variant, pl: ValleyPlaces, vm: ValleyMounts, r: Dictionary) -> void
 	var rode := vm.is_mounted(v.local_slot)
 	var there: Vector3 = v.player_actor.global_position
 	await p.frames(60)
+	# He does what the plate says: while she still goes it is "Rein in at ..." and the key stops her; the next one, "Dismount at ...",
+	# sets him down (QA AUDIT_8). Standing, one press does it. Never a third, and never a word that is not so.
+	var rein := MountData.prompt("rein_in").get_slice("{", 0)
+	var going := absf(hb.speed) > ValleyMounts.PASSING_MPS
+	var asked: String = p.hud_prompt()
 	await p.key("E")
 	await p.frames(70)
-	var down := not vm.is_mounted(v.local_slot)
+	var honest := asked.contains(rein) == going and vm.is_mounted(v.local_slot) == going
+	if going:
+		honest = honest and not (p.hud_prompt() as String).contains(rein) and absf(hb.speed) < 0.1
+		await p.key("E")
+		await p.frames(70)
+	var down := honest and not vm.is_mounted(v.local_slot)
+	print("  %s: '%s' at %s, then he is %s" % [f, asked, "a walk or more" if going else "a stand", "down" if down else "still up, or the plate was wrong"])
 	hb.place(at + Vector3(sin(yaw), 0, cos(yaw)) * 14.0, yaw)        # she grazes a little way off, so that E is the place's again
 	hb.mode = &"idle"
 	await _come(p, at)

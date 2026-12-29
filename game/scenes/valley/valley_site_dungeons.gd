@@ -596,6 +596,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		slots[slot]["works"] = works
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
+	slots[slot]["lines"] = _put_ladders(n, built, off)
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
@@ -625,6 +626,67 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 			var host: Node3D = works.get_node_or_null("%s_%s" % [String(w.id), String(p.id)]) if works != null else null
 			out.append({box = to_world * AABB((mid + off - half) * S, Vector3(half.x * 2.0, float(p.high) + 14.0, half.z * 2.0) * S), host = host, gone = 0.0})
 	return out
+
+
+## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in built.get("ladders", []):
+		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
+		if float((l.foot as Vector3).y) < 0.0:
+			_put_well(n, built, off, l)
+		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+	return out
+
+
+## The part of a shaft that lies under the level's own volume: its four walls, its foot and its rungs, a small body of its own.
+static func _put_well(n: Node3D, built: Dictionary, off: Vector3, l: Dictionary) -> void:
+	var pal := built.pal as VoxelPalette
+	var sh: Rect2i = l.shaft
+	var deep := -int((l.foot as Vector3).y)
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(sh.size.x + 4, deep + 2, sh.size.y + 4))
+	pal.apply_to(vol)
+	var stone: Array = pal.groups[&"drock"]
+	var foot: Array = pal.groups[&"dmortar"]
+	var iron := int((pal.groups[&"iron"] as Array)[0])
+	var at := l.foot as Vector3
+	var face := l.face as Vector3
+	for x in sh.size.x + 4:
+		for z in sh.size.y + 4:
+			var inside := x >= 2 and z >= 2 and x < sh.size.x + 2 and z < sh.size.y + 2
+			for y in (2 if inside else deep + 2):
+				var ids: Array = foot if inside else stone
+				vol.set_voxel(x, y, z, int(ids[int(VoxelVolume.hash3(floori((x + sh.position.x) / 5.0), floori(y / 4.0), floori((z + sh.position.y) / 5.0)) * 0.999 * ids.size())]))
+	for y2 in range(4, deep, 4):
+		for q in range(-2, 3):
+			var r := Vector3(at.x, 0.0, at.z) + face * 0.5 + face.cross(Vector3.UP) * q
+			vol.set_voxel(floori(r.x) - sh.position.x + 2, y2 + 2, floori(r.z) - sh.position.y + 2, iron)
+	var sz := vol.get_size()
+	var where := (Vector3(sh.position.x - 2, -deep - 2, sh.position.y - 2) + off) * S
+	var body := StaticBody3D.new()
+	body.name = "Well"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = where
+	_as_shape(body, 0, vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
+	var mi := MeshInstance3D.new()
+	mi.mesh = vol.build_mesh_merged(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO)
+	body.add_child(mi)
+	n.add_child(body)
+
+
+## The link whose far end somebody at `w` has reached by climbing, or "".
+func climbed_to(slot: int, w: Vector3) -> String:
+	for l: Array in (slots.get(slot, {}) as Dictionary).get("lines", []):
+		var c := l[0] as ClimbLine
+		if not is_instance_valid(c) or link_target(slot, String(l[1])).is_empty():
+			continue
+		var p := c.of(w)
+		if absf(p.x - float(l[2])) <= 0.35 and absf(p.y) <= 0.6 and p.z > -0.1 and p.z < 1.0:
+			return String(l[1])
+	return ""
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -860,6 +922,8 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			continue                                 # in a fight: doors, gates, the boss's own points and the ways out
 		if not USABLE.has(String(id).split(":", true, 1)[0]):
 			continue
+		if String(id).begins_with("lock:") and _open_already(slot, String(id).trim_prefix("lock:")):
+			continue                                 # the door is gone: no lock is left to try
 		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
 		var d := p.distance_to(w)
 		if d > POINT_REACH_M:
@@ -904,6 +968,9 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			if (bps[id] as Vector3).distance_to(w) <= POINT_REACH_M and d < bd:
 				bd = d
 				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
+	var at_end := climbed_to(slot, w)               # at the far end of a ladder: nothing else is nearer
+	if at_end != "":
+		return {kind = "link", id = at_end, pos = w}
 	# cloud DB: what the level asks him to decide (SitePostsLive.use_points), id "p|<point id>"
 	var pl := SitePostsLive.here(slots[slot])
 	if pl != null:
@@ -1096,6 +1163,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
 	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
+		if out.why == "no_key" and String(out.text) == "":
+			out.text = where_the_key(st.plan, point_id.trim_prefix("lock:"))
 		return out
 	for step: Array in ps.steps:
 		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
@@ -1122,6 +1191,21 @@ static func _puzzle_as_saved(save: SiteDungeonSave, site_id: String, pz: Diction
 	state["force"] = int(s.force)
 	out["state"] = state
 	return out
+
+
+func _open_already(slot: int, lock_id: String) -> bool:
+	var sv := save_of(world.get(&"session"))
+	return sv != null and sv.is_lock_open(String((slots[slot] as Dictionary).site_id), lock_id)
+
+
+## What a locked door tells who has no key: which way to look for it. Every level lies under the one before it
+## (PH7 of test_site_puzzles_by_hand asks the stairs), and "level" is what the stairs call it.
+static func where_the_key(plan: Dictionary, lock_id: String) -> String:
+	for lock: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		if String(lock.get("id", "")) == lock_id and int(lock.get("key_level", -1)) >= 0:
+			var d := int(lock.key_level) - int(lock.get("level", 0))
+			return ScreenWords.w("valley.site_dungeons.the_key_is_above") if d < 0 else (ScreenWords.w("valley.site_dungeons.the_key_is_below") if d > 0 else ScreenWords.w("valley.site_dungeons.the_key_is_on_this_level"))
+	return ScreenWords.w("valley.site_dungeons.the_key_is_in_this_place")
 
 
 ## A key or a lever that a puzzle of this place still holds back.

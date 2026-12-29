@@ -202,9 +202,12 @@ func _build() -> void:
 	_menu_buttons.append(_btn_settings)
 
 	_btn_save = _make_button(ScreenWords.w("valley.pause_menu.save_journey"), func() -> void:
-		var r: Variant = scene.call(&"action_quick_save") if scene != null and scene.has_method(&"action_quick_save") else {}
-		_set_feedback(ScreenWords.w("valley.pause_menu.your_journey_has_been_recorded") if r is Dictionary and bool((r as Dictionary).get("ok", false)) \
-			else (ScreenWords.w("valley.pause_menu.this_journey_keeps_itself") if r is Dictionary and String((r as Dictionary).get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved")))
+		if scene == null or not scene.has_method(&"action_quick_save_behind"):
+			_saved({})
+			return
+		var r: Variant = scene.call(&"action_quick_save_behind", _saved)
+		if r is Dictionary and bool((r as Dictionary).get("started", false)):
+			_set_feedback(LivingValley.saving_words())
 	)
 	_btn_save.name = "QuickSaveMenuButton"
 	_main_view.add_child(_btn_save)
@@ -478,6 +481,12 @@ func refresh() -> void:
 
 
 ## The foot line: `text`, or (when empty) how to get back to the world.
+## The save asked for here is on the disk, or could not be made.
+func _saved(r: Dictionary) -> void:
+	_set_feedback(ScreenWords.w("valley.pause_menu.your_journey_has_been_recorded") if bool(r.get("ok", false)) \
+		else (ScreenWords.w("valley.pause_menu.this_journey_keeps_itself") if String(r.get("code", "")) == "ironman" else ScreenWords.w("valley.pause_menu.the_journey_could_not_be_saved")))
+
+
 func _set_feedback(text: String) -> void:
 	if _feedback_lbl == null:
 		return

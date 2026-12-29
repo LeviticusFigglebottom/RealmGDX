@@ -5,11 +5,12 @@ extends SceneTree
 ## different edges apart), the same record gives the same digest, a different seed a different plan, neighbouring
 ## seeds never give the same first level and each kind takes many shapes, tiers grow the dungeon, and the dungeon.*
 ## knobs change what is planned. Plan level only (no voxels): see test_site_dungeon_build.gd for the voxel gates.
-## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_plan.gd [-- --seeds N]
+## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_plan.gd [-- --seeds N --kinds a,b]
 
 var _pass := 0
 var _fail := 0
 var SEEDS := 200
+var only := PackedStringArray()          # these kinds alone (none named: all)
 
 
 func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
@@ -25,6 +26,9 @@ func _initialize() -> void:
 	var i := args.find("--seeds")
 	if i >= 0 and i + 1 < args.size():
 		SEEDS = int(args[i + 1])
+	var k := args.find("--kinds")
+	if k >= 0 and k + 1 < args.size():
+		only = args[k + 1].split(",", false)
 	call_deferred("_run")
 
 
@@ -41,6 +45,9 @@ func _run() -> void:
 	var knobs := DungeonRoster.resolve_knobs({"dungeon.depth": [1, 6]})
 	var kinds: Array = (TH.kinds as Dictionary).keys()
 	kinds.sort()
+	if not only.is_empty():
+		kinds = kinds.filter(func(x: String) -> bool: return only.has(x))
+		_ok("D1", kinds.size() == only.size(), "every kind asked for is there", str(kinds))
 	var sig_by_kind := {}
 	for kind: String in kinds:
 		var bad := 0

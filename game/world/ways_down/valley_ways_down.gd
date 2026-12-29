@@ -8,7 +8,10 @@ extends RefCounted
 ##   below       in the barrow E takes up the lamp, or reads the stone (BarrowEnd's own); the Sunken Vault counts when he is
 ##               home from it (VaultJourney.come_home)
 ##   the end     a choice before the one who asked; pay, the realm's regard, the board proclaims it, and for two weeks the
-##               townsfolk speak of it, a line a day
+##               townsfolk speak of it: three of them on the first days, then one a day
+##   without him who has not gone by the noon she named finds that she went herself; what comes of an end comes a day later
+##               (WaysDown.overdue): on the screen, in the journal, on the board
+##   folk        the others the work concerns: by the door on the way in, and in the town afterwards; E, and an answer
 ##   the talk    "Are there old places under these hills?" (TownWorld `deep` 2 and more): one way down from each person, with the
 ##               way there; it goes on the map
 ## Nothing of this is met where the world's rules make old places no more than usual. Per player slot (lv.local_slot);
@@ -21,13 +24,17 @@ const ASK := "below:ask"
 const ASK_DEEP := 2
 const LAMP_REACH_M := 2.2
 const LAMP_META := &"ways_down_lamp"
+const SEEN_N := 2
+const SEEN_WAY_M := 21.0           # less than a body's leash by the way it goes (DungeonBestiary.LEASH_M): further off it gives up at once
 const LAMP_ALONG := 0.4            # how far along the way from the stair to the hero's room the lamp stands
 
 var last_text := ""                # the last words a card or the dark told him (tests read it)
+var seen: Array[String] = []       # who saw the light he took up below (their ids, DungeonBestiary)
 var _poll_t := 0.0
 var _card: InteractionCardPresenter = null
 var _lv_ref: WeakRef = null
 var _job := ""                     # the open card's job
+var _folk := ""                    # and which of its folk speaks ("" = the one who asked)
 var _after := {}                   # {title, body}: what was answered, shown before the card goes
 var _bodies: StandIns = null
 var _sig := ""
@@ -66,6 +73,12 @@ func sync(lv: Node) -> void:
 	if WaysDown.state(s, _slot(lv)).is_empty():
 		_goal = Vector3.INF
 		return
+	if not bool(lv.get(&"_in_dungeon")) and not AwayTown.is_away(lv) and not (_card != null and is_instance_valid(_card) and _card.is_open()):      # what comes, comes when he can hear of it
+		for e: Dictionary in WaysDown.overdue(s, _slot(lv), TownWorld.deep_of(s)):
+			last_text = String(e["toast"])
+			WildEncounters._toast_to(lv, last_text, 7.0)
+			_proclaim(s, String(e["job"]), String(e["told"]))
+			ValleyTownSights._journal(s, _slot(lv), last_text, String(e["journal"]))
 	WaysDown.write_journal(s, _slot(lv))
 	_marks(lv)
 	_stand(lv)
@@ -82,6 +95,25 @@ func spots(lv: Node) -> Array:
 	if s == null or AwayTown.is_away(lv):
 		return []
 	return Array(WaysDown.out(s, _slot(lv), TownWorld.deep_of(s))).map(func(id: String) -> Dictionary: return {"id": id, "pos": spot(lv, id)})
+
+
+## The others who stand about because of a job now: [{id, folk, pos, row}]. By a door they stand at its mouth, `door` metres
+## aside and out.
+func folk(lv: Node) -> Array:
+	var s := _session(lv)
+	if s == null or AwayTown.is_away(lv):
+		return []
+	var out: Array = []
+	var w: Object = lv.get(&"world")
+	for f: Dictionary in WaysDown.folk(s, _slot(lv), WildEncounters.hour_of(lv)):
+		var at := Vector3.ZERO
+		if (f["row"] as Dictionary).has("door"):
+			var way: Vector3 = (w as ValleyWorld).barrow_out()
+			at = door_pos(lv, String(WaysDown.job(String(f["job"]))["door"])) + way.cross(Vector3.UP) * float(f["row"]["door"][0]) + way * float(f["row"]["door"][1])
+		else:
+			at = Vector3(float(f["row"]["at"][0]), 0.0, float(f["row"]["at"][1]))
+		out.append({"id": String(f["job"]), "folk": String(f["id"]), "pos": StandIns.low_ground(w, at), "row": f["row"]})
+	return out
 
 
 ## Where a door is above ground: the barrow's arch, or the signpost that shows the Vault's road.
@@ -154,7 +186,7 @@ static func _mark(mk: MapKnowledge, slot: int, id: String, at: Vector3, words: S
 func _stand(lv: Node) -> void:
 	if not StandIns.shown():
 		return
-	var sp := spots(lv)
+	var sp := spots(lv) + folk(lv)
 	var sig := str(sp)
 	if sig == _sig:
 		return
@@ -163,31 +195,34 @@ func _stand(lv: Node) -> void:
 		_bodies.queue_free()
 	_bodies = StandIns.make(lv, "WaysDownPeople")
 	for p: Dictionary in sp:
-		var j := WaysDown.job(String(p["id"]))
+		var j: Dictionary = p.get("row", WaysDown.job(String(p["id"])))
 		var look := {}
 		for k: String in (j["look"] as Dictionary):
 			look[StringName(k)] = StringName(String(j["look"][k]))
-		_bodies.person(String(p["id"]), look, p["pos"], StandIns.yaw_to(p["pos"], Vector3(0.0, 0.0, -2.5)), &"idle_look", StringName(String(j.get("holds", ""))))
+		_bodies.person(String(p["id"]) + String(p.get("folk", "")), look, p["pos"], StandIns.yaw_to(p["pos"], Vector3(0.0, 0.0, -2.5)), &"idle_look", StringName(String(j.get("holds", ""))))
 
 
 # ------------------------------------------------------------------ the interact key above ground
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
-	for p: Dictionary in spots(lv):
+	for p: Dictionary in spots(lv) + folk(lv):
 		var at: Vector3 = p["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= REACH_M * 3.0:
-			out.append({"id": "ways_down:" + String(p["id"]), "job": String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+			out.append({"id": "ways_down:" + String(p["id"]) + (":" + String(p["folk"]) if p.has("folk") else ""), "job": String(p["id"]), "folk": String(p.get("folk", "")), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
 	return out
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if String(t.get("folk", "")) != "":
+		return WaysDown.say(_session(lv), String(t["job"]), String(WaysDown.folk_row(String(t["job"]), String(t["folk"])).get("prompt", "")))
 	return WaysDown.word("prompt", WaysDown.args_of(_session(lv), String(t.get("job", ""))))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	_job = String(t.get("job", ""))
+	_folk = String(t.get("folk", ""))
 	_after = {}
 	if WaysDown.job(_job).is_empty():
 		return false
@@ -201,7 +236,9 @@ func card_spec(lv: Node) -> Dictionary:
 	var s := _session(lv)
 	var slot := _slot(lv)
 	var j := WaysDown.job(_job)
-	var a := WaysDown.args_of(s, _job)
+	if _folk != "":
+		return _folk_spec(s, slot)
+	var a := WaysDown.args_of(s, _job, slot)
 	var state := WaysDown.job_state(s, slot, _job)
 	var close := {"id": "close", "text": WaysDown.word("leave" if not _after.is_empty() or state == "taken" else "later"), "hint": "", "enabled": true}
 	var out := {"subtitle": String(j["title"]), "show_hints": true, "realm_material": "manuscript"}
@@ -212,11 +249,21 @@ func card_spec(lv: Node) -> Dictionary:
 	var part: Dictionary = j["back"] if state == "found" else j["start"]
 	var choices: Array = []
 	if state != "taken":
-		for c: Dictionary in part["choices"]:
-			choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": WaysDown.say(s, _job, String(c.get("hint", ""))), "enabled": true})
+		for c: Dictionary in (WaysDown.back_choices(s, slot, _job) if state == "found" else part["choices"]):
+			choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": WaysDown.say(s, _job, String(c.get("hint", "")), slot), "enabled": true})
 	choices.append(close)
 	return out.merged({"title": String(part["title"]), "body": WaysDown.say(s, _job, String(part["body"])) if state != "taken" else WaysDown.objective(s, slot, _job),
 		"facts": facts, "choices": choices})
+
+
+func _folk_spec(s: Object, slot: int) -> Dictionary:
+	var out := {"title": WaysDown.say(s, _job, String(WaysDown.folk_row(_job, _folk)["title"])), "subtitle": String(WaysDown.job(_job)["title"]), "show_hints": true, "realm_material": "manuscript"}
+	var choices: Array = []
+	if _after.is_empty():
+		for c: Dictionary in WaysDown.folk_choices(s, slot, _job, _folk):
+			choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": WaysDown.say(s, _job, String(c["hint"])), "enabled": true})
+	choices.append({"id": "close", "text": WaysDown.word("later" if not choices.is_empty() else "leave"), "hint": "", "enabled": true})
+	return out.merged({"body": String(_after["body"]) if not _after.is_empty() else WaysDown.folk_body(s, slot, _job, _folk), "choices": choices})
 
 
 func _present(lv: Node) -> void:
@@ -252,6 +299,15 @@ func choose(lv: Node, id: String) -> Dictionary:
 		if lv.has_method(&"sync_modal_input_state"):
 			lv.call(&"sync_modal_input_state", false)
 		return {"ok": true}
+	if _folk != "":
+		var said := WaysDown.folk_answer(s, slot, _job, _folk, id)
+		if bool(said["ok"]):
+			last_text = String(said["text"])
+			_after = {"title": "", "body": last_text}
+			if String(said["journal"]) != "":
+				ValleyTownSights._journal(s, slot, WaysDown.say(s, _job, String(WaysDown.folk_row(_job, _folk)["title"])), String(said["journal"]))
+			_present(lv)
+		return said
 	var back := WaysDown.job_state(s, slot, _job) == "found"
 	var r := WaysDown.settle(s, slot, _job, id) if back else WaysDown.answer(s, slot, _job, id)
 	if not bool(r.get("ok", false)):
@@ -263,7 +319,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			mn.purse_move(slot, int(r["pay"]))
 		if float(r["standing"]) > 0.0:
 			WildEncounters.new()._standing(s, slot, "civic_service", float(r["standing"]))
-		_proclaim(s, String(r["told"]))
+		_proclaim(s, _job, String(r["told"]))
 	_after = {"title": String((WaysDown.job(_job)["back" if back else "start"] as Dictionary)["title"]), "body": last_text}
 	sync(lv)
 	_present(lv)
@@ -272,13 +328,13 @@ func choose(lv: Node, id: String) -> Dictionary:
 	return r
 
 
-func _proclaim(s: Object, text: String) -> void:
+func _proclaim(s: Object, id: String, text: String) -> void:
 	var bd: Variant = s.get(&"quest_board")
 	if not (bd is ValleyQuestBoard):
 		return
 	var tick := int(s.get(&"chronicle").call(&"get_tick"))
 	var procs: Array = (bd as ValleyQuestBoard).proclamations
-	procs.push_front({"quest_id": WaysDown.quest_id(_job), "kind": "below", "source": NAME, "title": String(WaysDown.job(_job)["title"]), "text": text, "tick": tick,
+	procs.push_front({"quest_id": WaysDown.quest_id(id), "kind": "below", "source": NAME, "title": String(WaysDown.job(id)["title"]), "text": text, "tick": tick,
 		"date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": int(s.get(&"active_settlement_id"))})
 	if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
 		procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
@@ -335,6 +391,9 @@ static func below_use(lv: LivingValley) -> bool:
 	if below_prompt(lv) != "":
 		var self_w := of(lv)
 		self_w.last_text = WaysDown.take_up(s, slot, "lamp")
+		self_w.seen = seen_by(lv, slot)
+		if not self_w.seen.is_empty():
+			self_w.last_text += " " + WaysDown.say(s, "lamp", String((WaysDown.job("lamp")["below"] as Dictionary).get("seen", "")))
 		self_w._show_lamp(lv, false)
 		WaysDown.write_journal(s, slot)
 		lv.hud.show_toast(self_w.last_text, 9.0)
@@ -343,6 +402,30 @@ static func below_use(lv: LivingValley) -> bool:
 		WaysDown.been(s, slot, "stone")
 		WaysDown.write_journal(s, slot)
 	return false
+
+
+## Who takes up a light down there is seen by it: the nearest who live in the rooms about (never the lord of the place or his
+## leaders, who keep to their halls), SEEN_N at most and no further off than SEEN_WAY_M by the way they must go, come for him.
+## Their ids ([] = nobody was near).
+static func seen_by(lv: LivingValley, slot: int) -> Array[String]:
+	var out: Array[String] = []
+	var b: DungeonBestiary = lv.world.dungeon_bestiary
+	if b == null or b.paths == null:
+		return out
+	var at := b.world_to_cell(lv.player_actor.global_position)
+	var near: Array = []
+	for rec: Dictionary in b.occupants:
+		if not bool(rec.alive) or bool(rec.get("dormant", false)) or bool(rec.get("lurk", false)) or bool(rec.get("leads", false)) or rec.has("db_boss") or rec.has("post") \
+				or (rec.cell as Vector3).distance_to(at) * DungeonBestiary.S > SEEN_WAY_M:
+			continue
+		var way := b.paths.way(rec.cell, at)
+		if not way.is_empty() and way[-1].distance_to(at) * DungeonBestiary.S < 2.0 and DungeonPaths.length_of(way) * DungeonBestiary.S <= SEEN_WAY_M:
+			near.append([DungeonPaths.length_of(way), String(rec.id), rec])
+	near.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] if x[0] != y[0] else x[1] < y[1])
+	for n: Array in near.slice(0, SEEN_N):
+		(n[2] as Dictionary)["called_slot"] = slot
+		out.append(String(n[1]))
+	return out
 
 
 func _show_lamp(lv: LivingValley, on: bool) -> void:
@@ -368,9 +451,27 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 	if opening:
 		var t := WaysDown.town_line(s, _slot(lv), npc)
 		if t != "":
-			(out["lines"] as Array).append({"who": npc, "text": t, "kind": "town"})
+			var at := 0                                       # said first, straight after the greeting: it is what he is known for today
+			for i in (out["lines"] as Array).size():
+				if String((out["lines"][i] as Dictionary).get("kind", "")) == "greet":
+					at = i + 1
+			(out["lines"] as Array).insert(at, {"who": npc, "text": t, "kind": "town"})
 	if TownWorld.deep_of(s) >= ASK_DEEP:
 		out["menu"] = _with_ask(out.get("menu", []), (WaysDown.state(s, _slot(lv))["known"] as Array).size() > 0)
+	return out
+
+
+## InnEvening hook: at the inn it is spoken of as well, by whoever he greets there (the same count of voices a day).
+static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
+	var lv := ValleyStories._behind_the_door(inn)
+	if lv == null or bool(resp.get("closed", false)) or AwayTown.is_away(lv) or not (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet"):
+		return resp
+	var npc := int(resp.get("npc", 0))
+	var t := WaysDown.town_line(_session(lv), int(inn.get(&"local_slot")), npc)
+	if t == "":
+		return resp
+	var out := resp.duplicate(true)
+	(out["lines"] as Array).append({"who": npc, "text": t, "kind": "town"})
 	return out
 
 

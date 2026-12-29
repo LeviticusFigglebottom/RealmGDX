@@ -253,6 +253,13 @@
     "leave": "Leave",
     "held_town": "{name} sits in the lock-up until {hour}. The case is on the town's roll.",
     "told_free": "The bench has heard {name}, {charge}: nothing held.",
-    "told_guilty": "The bench has heard {name}, {charge}, and found it proved."
+    "told_guilty": "The bench has heard {name}, {charge}, and found it proved.",
+    "comes_out": "A door opens down the street, and a lantern comes out of it. {name} of the watch: \"Who's that?\"",
+    "word_town": [
+      "{name} lifts a lantern at you and lets it sink. \"Late, isn't it?\"",
+      "{name} of the watch nods as you pass. \"Quiet night. Keep it so.\"",
+      "\"Mind the puddles,\" says {name} of the watch. \"There's no light past the well.\"",
+      "{name} looks you over. \"Nothing's open. Off home, wherever that is.\""
+    ]
   }
 }

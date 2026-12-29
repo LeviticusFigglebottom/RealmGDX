@@ -90,6 +90,10 @@ func _far() -> void:
 	if stalls.size() < 2:
 		_gate("FH1", false, "a town with two stalls can be travelled to")
 		return
+	var now := posmod(ValleyOrientation.visible_minute(v), 1440)      # the road took the afternoon: he waits for the stalls to open
+	if now < 8 * 60 or now > 15 * 60:
+		ValleyOrientation.pass_minutes(v, posmod(9 * 60 + 30 - now, 1440))
+		await _frames(60)
 	var ids := await _open(stalls[0])
 	var w0 := _ware()
 	_click(v, "haggle")

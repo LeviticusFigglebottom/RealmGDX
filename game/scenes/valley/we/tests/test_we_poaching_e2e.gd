@@ -21,6 +21,7 @@ var _passed := 0
 var _failed := 0
 var v: LivingValley = null
 var hl: ValleyHuntingLaw = null
+var planted_blind := false
 var slot := 0
 
 
@@ -86,17 +87,30 @@ func _meat() -> int:
 	return hl._game_count(v, slot)
 
 
-## Stalks until a deer falls (a new day's tries when today's are spent). The deed's answer ({} never).
+## One of the ground's own herd falls to his bow where he stands, and he dresses it (WildHunt and ValleyHunt do the rest; how a deer is come up to and
+## shot by keys is test_wild_hunt_journey's). The deed's answer ({} none).
 func _kill() -> Dictionary:
-	var pl := ValleyHuntingLaw.places(v)
-	for i in 24:
-		(pl.store(v).slot(slot)["hunts"] as Dictionary)[G] = [ValleyPlaces.today(v), -i]      # another try each time (the draw is keyed by it)
-		pl.nest_state(v, G)["n"] = 10.0
-		var r := pl._ground_choice(v, G, "stalk")
-		if int(r.get("taken", 0)) == 1:
-			return r.get("law", {}) as Dictionary
-		ValleyLawLife.pass_minutes(v, 3)
-	return {}
+	var h := WildHunt.of(v)
+	var hunt := ValleyLand.of(v).hunt
+	hl.last_kill = {}
+	ValleyHuntingLaw.places(v).nest_state(v, G)["n"] = 10.0
+	for i in 60:
+		if not h.members(hunt.herds(), G).is_empty():
+			break
+		await _frames(10)
+	var ms := h.members(hunt.herds(), G)
+	if ms.is_empty():
+		return {}
+	var me := v.player_actor.global_position
+	ms[0].pos = Vector2(me.x, me.z)                  # HARNESS: it stood before him
+	ms[0].y = me.y
+	hunt._fall(ms[0])
+	if planted_blind:
+		h._seen[ms[0].id] = true                       # as it was: nobody told the law of a herd's beast
+	h.tick(v, 10.0)
+	hunt.dress(slot, hunt.PREFIX + str(ms[0].id))
+	ValleyHuntingLaw.places(v).give(v, [{"id": "beast_meat", "count": 2}])      # HARNESS: fresh meat as the dens leave it, for the stalls
+	return hl.last_kill
 
 
 func _stand_in_hollow() -> void:
@@ -142,12 +156,7 @@ func _know() -> void:
 	await _stand_in_hollow()
 	await _frames(40)
 	_ok("KNOW", "coming into the hollow he is told", hl.last_line.contains("crime"), hl.last_line)
-	_ok("KNOW", "the words on the key say whose deer", _words().contains("Hunt") and _words().contains("Aldric"), _words())
-	await _key(&"interact")
-	var spec := ValleyHuntingLaw.places(v)._nest_spec(v, G, {})
-	var stalk: Dictionary = (spec["choices"] as Array)[0]
-	_ok("KNOW", "before the shot the card says it is poaching", LJ.card_ids(v).has("stalk") and String(stalk["hint"]).contains("poaching") and str(spec["facts"]).contains("you have none"), String(stalk["hint"]))
-	await _press("leave")
+	_ok("KNOW", "the words on the key say whose deer", _words().contains("tracks") and _words().contains("Aldric"), _words())
 	var free := ValleyHuntingLaw.places(v)._nest_spec(v, "east_warren", {})
 	_ok("KNOW", "planted: the warren nobody keeps says nothing of the kind", not str(free).contains("poaching") and hl.prompt_tail(v, "east_warren") == "")
 
@@ -174,7 +183,10 @@ func _seen() -> void:
 	_ok("SEEN", "planted: thirty metres off in fog he does not", fogged == 0, "sight %.2f" % WeatherActs.sight(v, 480.0))
 	ws.knob_consequences = knob
 	_sky("clear")
-	var r := _kill()
+	planted_blind = true
+	_ok("SEEN", "planted: with nobody told of the herd's beasts it is no deed", (await _kill()).is_empty())
+	planted_blind = false
+	var r := await _kill()
 	_ok("SEEN", "a kill before his eyes is a Poach deed with a witness", bool(r.get("seen", false)) and String(hl.last_deed["kind"]) == "Poach", str(r))
 	_ok("SEEN", "it stands on the town's own sheet, by its name", _law().bounty(slot) > 0 and _law().charge_words(slot) == "poaching", "%d %s" % [_law().bounty(slot), _law().charge_words(slot)])
 	f = hl.forester_at(v, G, ValleyPlaces.today(v), ValleyPlaces.hour(v))
@@ -199,7 +211,7 @@ func _found() -> void:
 	await _until(12)
 	await _stand_in_hollow()
 	_sky("clear")
-	var r := _kill()
+	var r := await _kill()
 	_ok("FOUND", "with nobody by, no charge", not bool(r.get("seen", true)) and _law().bounty(slot) == 0, hl.last_line)
 	var row: Dictionary = hl.stall_rows(v, slot, _keeper())[0]
 	_ok("FOUND", "before it is found a stall has heard nothing", String(row["hint"]).contains("Nobody has said"), String(row["hint"]))
@@ -210,7 +222,7 @@ func _found() -> void:
 	_ok("FOUND", "planted: under snow there is nothing to find", not hl.asked(v, slot) and int(hl.page(v, slot)["found"]) == 1)
 	await _until(12)
 	_sky("clear")
-	r = _kill()
+	r = await _kill()
 	_ok("FOUND", "another, unseen", not bool(r.get("seen", true)))
 	hl._look_for_carcass(v, slot)
 	_ok("FOUND", "it is not found at once", not hl.asked(v, slot))
@@ -279,9 +291,13 @@ func _hunger() -> void:
 	var c := hl._ground_pos(v, G)
 	var f := hl.forester_at(v, G, ValleyPlaces.today(v), ValleyPlaces.hour(v))
 	LJ.stand(v, f.lerp(c, 0.4))
-	await _frames(6)
-	var r := _kill()
-	_ok("HUNGER", "the forester sees it in a hungry month too", bool(r.get("seen", false)) and bool(r.get("hungry", false)) and _law().bounty(slot) > 0)
+	for _i in 60:                            # until he has been told whose deer they are: who was not is warned and not charged, and the law looks by its own clock
+		await _frames(6)
+		if hl._warned:
+			break
+	_ok("HUNGER", "he is told whose deer they are when he comes", hl._warned)
+	var r := await _kill()
+	_ok("HUNGER", "the forester sees it in a hungry month too", bool(r.get("seen", false)) and bool(r.get("hungry", false)) and _law().bounty(slot) > 0, str(r))
 	_ok("HUNGER", "but no stall asks", not hl.asked(v, slot) and String((hl.stall_rows(v, slot, _keeper())[0] as Dictionary)["hint"]).contains("this month"))
 	var life := ValleyLawLife.of(v)
 	life.open_court(v)
@@ -306,9 +322,18 @@ func _licence_and_save() -> void:
 	t.close()
 	await _stand_in_hollow()
 	var last := int((v.session.deeds.log as Array).back()["seq"])
-	var r := _kill()
+	var r := await _kill()
 	_ok("LICENCE", "with it a kill is no deed", bool(r.get("licensed", false)) and int((v.session.deeds.log as Array).back()["seq"]) == last)
 	_ok("LICENCE", "and the key says so", hl.prompt_tail(v, G).contains("licence"))
+	# One lies undressed over the save: it is still the lord's, so dressing it is no second deed under the realm's forest law.
+	var st := ValleyHuntingLaw.places(v).store(v)
+	var lie := {"id": 77, "species": "deer", "x": 1.0, "z": 2.0, "yaw": 0.0, "at": 5}
+	var was: Array = st.lies.duplicate(true)
+	st.lies = [WildHunt._lie(77, {"species": "deer", "pos": Vector3(1, 0, 2), "yaw": 0.0, "at": 5, "kept": true}), lie]
+	var copy := WildPlacesStore.new()
+	copy.load_shared_dict(JSON.parse_string(JSON.stringify(st.save_shared_dict())))
+	st.lies = was
+	_ok("SAVE", "whose deer it was is kept with what lies there; one that was nobody's has no such mark (planted)", copy.lies.size() == 2 and int(copy.lies[0].get("kept", 0)) == 1 and not (copy.lies[1] as Dictionary).has("kept"), str(copy.lies))
 	hl.page(v, slot)["asked_until"] = ValleyPlaces.today(v) + 4
 	_ok("LICENCE", "a stall does not ask him", not hl.asked(v, slot))
 	var before := RealmRng.canonical_json(hl.page(v, slot))

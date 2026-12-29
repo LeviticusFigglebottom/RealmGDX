@@ -39,7 +39,7 @@
    "row": "Have your hurts seen to", "hint": "{keeper} looks after cuts and fevers here."},
   {"id": "meal", "home": "inn", "kinds": ["inn", "cookshop", "tavern", "bakery", "general_shop", "mill"]},
   {"id": "bed", "home": "inn", "opens": "bed", "kinds": ["inn", "tavern", "slum_lodging", "temple", "cookshop", "general_shop", "stable", "smith", "mill"], "own": ["inn", "slum_lodging"],
-   "row": "Ask for a bed, or a seat by the fire", "row_own": "Sit by the fire a while", "hint": "One sleep a night, from dusk. Until then there is the bench."},
+   "row": "Ask for a bed, or a seat by the fire", "row_own": "Sit by the fire a while", "hint": "One sleep a night, from dusk. Until then there is the bench.", "hint_own": "Pass an hour or two on the bench by the hearth."},
   {"id": "table", "home": "table", "opens": "table", "kinds": ["tavern", "gaming_house", "inn"],
    "row": "Sit down to dice or cards", "hint": "Two dice each, or a hand of one-and-twenty. {keeper} keeps a share."},
   {"id": "barrel", "home": "barrel", "opens": "barrel", "kinds": ["tavern", "inn"],

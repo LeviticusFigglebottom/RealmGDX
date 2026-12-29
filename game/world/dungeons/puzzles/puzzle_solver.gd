@@ -159,6 +159,7 @@ static func check(plan: Dictionary, doc: Dictionary, max_states := DEFAULT_MAX_S
 	var entrance := String(plan.levels[0].entry) if not (plan.get("levels", []) as Array).is_empty() else ""
 	var used := {}
 	var proved := 0
+	var ways := {}                       # riddle id -> its shortest way by thought (`solve`), so nobody searches for it again
 	for pz: Dictionary in doc.get("puzzles", []):
 		var pid := String(pz.id)
 		var rid := String(pz.room)
@@ -174,6 +175,7 @@ static func check(plan: Dictionary, doc: Dictionary, max_states := DEFAULT_MAX_S
 			v.append("SPINE_NOT_MAIN:%s" % pid)
 		var pr := prove(pz, max_states)
 		v.append_array(pr.violations)
+		ways[pid] = pr.logic
 		if bool(pr.ok):
 			proved += 1
 		var before := before_rooms(plan, rid)
@@ -184,7 +186,7 @@ static func check(plan: Dictionary, doc: Dictionary, max_states := DEFAULT_MAX_S
 		var kr := String((pz.params as Dictionary).get("key_room", ""))
 		if kr != "" and not before.has(kr):
 			v.append("KEY_BEHIND_PUZZLE:%s:%s" % [pid, kr])
-	return {ok = v.is_empty(), violations = v, proved = proved}
+	return {ok = v.is_empty(), violations = v, proved = proved, ways = ways}
 
 
 ## The rooms a player reaches before solving the puzzle in `room`: SiteDungeonLint.solve's walk with that room shut

@@ -30,12 +30,16 @@ const GRID_SPARE_M := 1.0
 var _grid: Dictionary = {}
 var _grid_ok := false
 var _own := -1                 # how many boxes are the town's own; those after them are props (set_props)
+const PROPS_M := 160.0
+var _ground := Rect2()         # what the town's own boxes cover
+var _held: Array = []          # the props it was given last, by place
 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
 func build_from_body(body: Node) -> int:
 	boxes.clear()
 	_own = -1
+	_held = []
 	_corners.clear()
 	_bb.clear()
 	_open_ok = false
@@ -75,18 +79,34 @@ func add_circle(center: Vector2, radius: float) -> void:
 
 ## The things that stand about besides the houses (WalkRound), each [centre, half x, half z, axis x, axis z], in place of
 ## those given before. They are taken by place and not in the order they were put up, so that a way is the same in every session.
-func set_props(props: Array) -> void:
+## A town (it has houses) takes those on its own ground and up to PROPS_M round it, and no others: whoever walks out there
+## asks for the props alone (WalkRound.nav), and a tent put up a mile off no longer throws away every pair of corners asked
+## here. False when nothing it holds has changed.
+func set_props(props: Array) -> bool:
 	if _own < 0:
 		_own = boxes.size()
+		_ground = Rect2()
+		for i in _own:
+			var r := Rect2(_bb[i * 4], _bb[i * 4 + 1], _bb[i * 4 + 2] - _bb[i * 4], _bb[i * 4 + 3] - _bb[i * 4 + 1])
+			_ground = r if i == 0 else _ground.merge(r)
+	var by_place := props.duplicate() if _own == 0 else props.filter(func(p: Array) -> bool: return _ground.grow(PROPS_M).has_point(p[0]))
+	by_place.sort_custom(func(a: Array, b: Array) -> bool: return a < b)
+	if by_place == _held:
+		return false
+	_held = by_place
 	boxes.resize(_own)
 	_bb.resize(_own * 4)
 	_corners.resize(_own * 4)
 	_open_ok = false
 	_grid_ok = false
-	var by_place := props.duplicate()
-	by_place.sort_custom(func(a: Array, b: Array) -> bool: return a < b)
 	for p: Array in by_place:
 		add_box(p[0], p[1], p[2], p[3], p[4])
+	return true
+
+
+## Whether `p` is on this town's ground, or so near it that its houses and what stands about them matter to a walker.
+func is_home(p: Vector2) -> bool:
+	return _own > 0 and _ground.grow(PROPS_M * 0.5).has_point(p)
 
 
 ## Whether every pair of corners has been asked (a prop put up asks for them again).

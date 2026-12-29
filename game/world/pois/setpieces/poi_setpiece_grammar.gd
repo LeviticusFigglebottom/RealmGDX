@@ -140,7 +140,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 			_slot(c, syms, s2, mirror)
 	_hook_object(c, syms, spec)
 	_biome_pass(c, spec)
-	c.footing()
+	c.footing(String(def.get("place", "")) != "river_span")
 	c.clear_border()
 	c.sweep_floaters()
 	return {"canvas": c, "lost": c.lost, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "ms": (Time.get_ticks_usec() - t0) / 1000.0,

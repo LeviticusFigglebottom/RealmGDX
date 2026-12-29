@@ -20,6 +20,7 @@ var planted_crowns := false         # tests: true = a crown is a roof, as it was
 var host: Node = null
 var told := {}                    # what the Chronicle was last told
 var said_day := {}                # slot -> the day and the reason last spoken of
+var thaw_day := {}                # slot -> the days in which the thaw was last spoken of
 var last_word := ""
 var _accum := TICK_S
 var _told_id := 0
@@ -111,6 +112,7 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 
 ## A journey was opened in the same valley: its season is no turn of the year, and the Chronicle is told anew.
 func on_loaded() -> void:
+	thaw_day = {}
 	_season = ""
 	_dry_hour = -1
 	_dry_town = 0
@@ -184,13 +186,15 @@ func _paved(p: Vector3) -> bool:
 func _roofed(a: RigActor, crowns := false) -> bool:
 	if not a.is_inside_tree():
 		return false
+	if not crowns and not planted_crowns:
+		return WeShelter.over(a.get_world_3d().direct_space_state, a.global_position, [a.get_rid()])      # the one rule of what a roof is
 	var from := a.global_position + Vector3(0.0, RigActor.HEIGHT + 0.1, 0.0)
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, ROOF_M, 0.0), 1, [a.get_rid()])
 	for _i in 8:
 		var hit := a.get_world_3d().direct_space_state.intersect_ray(q)
 		if hit.is_empty():
 			return false
-		if crowns or planted_crowns or not (hit["collider"] is Node) or not String((hit["collider"] as Node).name).begins_with(SoundFacts.CROWNS):
+		if crowns or planted_crowns or not SoundFacts._is_crown(hit["collider"]):
 			return true
 		q.exclude = q.exclude + [hit["rid"]]
 	return false
@@ -214,10 +218,18 @@ func _say(s: ValleySession, slot: int, a: RigActor, firm: bool) -> void:
 	if why == &"":
 		return
 	@warning_ignore("integer_division")
-	var key := "%s %d" % [why, s.weather_sim.current_tick / 1440 / 3]
-	if String(said_day.get(slot, "")) == key:
+	var days := s.weather_sim.current_tick / 1440 / 3
+	var key := "%s %d" % [why, days]
+	if why == &"snow" and WeatherActs.thaws(s):        # once for the thaw as well; when it freezes again at night nothing is new
+		said_day[slot] = key
+		if int(thaw_day.get(slot, -1)) == days:
+			return
+		thaw_day[slot] = days
+		why = &"thaw"
+	elif String(said_day.get(slot, "")) == key:
 		return
-	said_day[slot] = key
+	else:
+		said_day[slot] = key
 	last_word = ValleyRoadTravel.word("ground_%s_%s" % [why, who])
 	ValleyRoadTravel.of(host)._toast(last_word)
 

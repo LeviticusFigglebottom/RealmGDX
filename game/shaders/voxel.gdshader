@@ -153,9 +153,12 @@ void fragment() {
 		if (abs(n_s.y) < 0.5 && ((kind > 5.5 && kind < 6.5) || (kind > 8.5 && kind < 10.5))) {
 			holds = max(holds, 0.9 * smoothstep(0.55, 0.75, openness));
 		}
+		if (abs(openness - 0.902) < 0.004) {
+			holds = 0.0;               // a room's floor and shelves, what stands under an awning or a gate (VoxelVolume.mark_cover)
+		}
 		if (holds > 0.0) {
 			vec3 vx = floor(world_pos * 16.0 + 0.01) / 16.0;
-			float lies = look_snow_on(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);
+			float lies = look_snow_roof(world_pos, 0.35) * holds * smoothstep(0.45, 0.65, openness);
 			lies *= step(0.12, lk_n(vx.xz * 3.0 + vx.y) * 0.8 + 0.2 * lk_h(vx.xz + vx.y));        // here and there it has slid off
 			alb = mix(alb, vec3(0.80, 0.85, 0.92) * albedo_gain * (0.94 + 0.06 * lk_h(vx.xz + vx.y)), lies);
 			rough = mix(rough, 0.9, lies);

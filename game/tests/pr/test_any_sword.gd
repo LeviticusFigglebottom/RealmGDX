@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cloud PR gate: Shattered Provinces keeps "work for any sword" and "shifting borders" from the first evening. New Journey by
 ## its buttons, seed 11, played by held keys, E and clicks until his name is on the roll.
-##   AS01 the board on the first evening is not empty: the levy's notice hangs first, names both realms and the way to the serjeant
+##   AS01 the board on the first evening is not empty: the levy's notice hangs first after the town's own story, names both realms and the way to the serjeant
 ##   AS02 taken down by its button it is in the journal, the goal line and on the map at the serjeant's post
 ##   AS03 the townsfolk speak of the serjeant, and of a town that changed hands, by the Chronicle's own names and years
 ##   AS04 by keys to the post; E opens his card; he signs; the errand closes by itself and the notice is gone
@@ -110,15 +110,16 @@ func _board() -> bool:
 	await p.frames(8)
 	var ids: PackedStringArray = p.card_ids()
 	var c := AnySword.call_of(v.session)
-	var words := str((p.card_spec().get("choices", []) as Array).slice(0, 1)) if p.card_open() else ""
+	var nth := 1 if not ids.is_empty() and String(ids[0]).begins_with("accept:story:") and StoryEngine.beside(String(ids[0]).trim_prefix("accept:story:")) else 0
+	var words := str((p.card_spec().get("choices", []) as Array).slice(nth, nth + 1)) if p.card_open() else ""
 	p.step("E at the notice board", "%s %s" % [p.card_line(), words])
-	var there: bool = not ids.is_empty() and String(ids[0]).begins_with("accept:muster:")
+	var there: bool = ids.size() > nth and String(ids[nth]).begins_with("accept:muster:")
 	u.check(there and not c.is_empty() and words.containsn(String(c.get("realm_name", "?"))) and words.containsn(String(c.get("enemy_name", "?"))) and words.contains("training yard")
-		and not p.card_line().contains("Nobody is asking"), "AS01 the levy's notice hangs first on the first evening", [ids, words, c])
+		and not p.card_line().contains("Nobody is asking"), "AS01 the levy's notice hangs first after the town's own story on the first evening", [ids, words, c])
 	if not there:
 		await p.close_all()
 		return false
-	await p.press_card(String(ids[0]))
+	await p.press_card(String(ids[nth]))
 	await p.idle(1.5)
 	await p.close_all()
 	await p.idle(1.5)

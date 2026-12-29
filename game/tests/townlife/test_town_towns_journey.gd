@@ -369,8 +369,8 @@ func _run() -> void:
 			if id.begins_with("act:") and (id.contains("bed") or id.contains("room") or id.contains("sleep")):
 				slept = await D.click(id)
 				break
-		if not slept and Array(D.card_ids()).has("buy"):
-			await D.click("buy")
+		if not slept and Array(D.card_ids()).has("beds"):
+			await D.click("beds")
 			for id2: String in D.card_ids():
 				if id2.begins_with("buy:") and (TownModel.row_of(inn, id2.substr(4)).get("use", {}) as Dictionary).has("sleep"):
 					slept = await D.click(id2)

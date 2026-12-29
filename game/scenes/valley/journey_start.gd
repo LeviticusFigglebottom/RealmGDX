@@ -124,7 +124,7 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	var spec := _Opening.preset(preset_id)
 	var tie_spec: Dictionary = spec.get("tie", {}) if spec.get("tie") is Dictionary else {}
 	var kind := String(tie_spec.get("kind", "heirloom"))
-	var residents := settlement_residents(chronicle, settlement_id, person_id)
+	var residents := LostPeople.without(chronicle, settlement_residents(chronicle, settlement_id, person_id))
 	var partner: Dictionary = {}
 	var source := ""
 	var want_name := ""

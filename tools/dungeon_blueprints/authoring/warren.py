@@ -288,7 +288,8 @@ PROPS = {
 }
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, "props": PROPS,
-  "programme": {"built_for": "a goblin tribe's burrows, dug a family at a time with no plan, to sleep, breed, hoard and raid from",
+  "programme": {"built_for": "a goblin tribe",
+  "wild_origin": "A goblin tribe dug these burrows a family at a time, with no plan, to sleep, breed, hoard and raid from",
     "rooms": [
       {"purpose": "warren_hole", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "sentry_nook", "count": [0, 4], "zone": "entry", "roles": ["side", "junction"]},

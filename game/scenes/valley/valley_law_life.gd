@@ -156,6 +156,12 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 
 # ------------------------------------------------------------------ the interact key (ValleyLife provider)
 
+## Who serves a sentence has only the cell to turn to (ValleyLife.room_of): no stall, shop or horse market beside the pen.
+func holds_player(lv: Node, _pos: Vector3) -> bool:
+	var lw := law(lv)
+	return lw != null and lw.serving(int(lv.get(&"local_slot")))
+
+
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var lw := law(lv)
 	var pl := places(lv)

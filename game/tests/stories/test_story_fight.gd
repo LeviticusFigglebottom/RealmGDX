@@ -5,6 +5,7 @@ extends SceneTree
 ##   SF2  the foe comes at him: he is on guard and engaged
 ##   SF4  after a lost fight the victor is gone, and a second try meets one of him
 ##   SF5  won or lost, it is told
+##   SF6  a line that ends with the fight tells him its end once, on a card; planted: one that goes on does not
 ##   SF3  planted: the same foe as a duelist takes no cut
 ##   godot --headless --path game --script res://tests/stories/test_story_fight.gd
 
@@ -36,6 +37,30 @@ func _blows(v: LivingValley, fid: String, most: int) -> Array:
 		for _i in 12:
 			await process_frame
 	return [n, last.get("reason", ""), v.combat_encounters.get_target_status(fid)]
+
+
+## Puts the hero before the fight of `lid` (its first fight that ends the line with "lose" where `stage` is named, else the first
+## that goes on), loses it, and says whether its end waits to be told.
+func _end_told(v: LivingValley, lid: String, stage: String, choice: String) -> int:
+	var e := StoryEngine.of(v.session)
+	var def := StoryEngine.line(lid)
+	for sid: String in (def["stages"] as Dictionary).keys():
+		for c: Dictionary in def["stages"][sid]["choices"]:
+			if c.has("fight") and stage == "" and choice == "" and not String(c["fight"]["lose"]).begins_with("end:"):
+				stage = sid
+				choice = String(c["id"])
+	var snap := ValleyStories.snapshot(v.session)
+	if e.run_of(v.local_slot, lid).is_empty():
+		e._begin_run(snap, v.local_slot, lid, e.day)
+	var run := e.run_of(v.local_slot, lid)
+	run["state"] = "active"
+	run["stage"] = stage
+	run["fight"] = {"choice": choice, "stage": stage, "win": "", "lose": ""}
+	for c: Dictionary in def["stages"][stage]["choices"]:
+		if String(c["id"]) == choice:
+			(run["fight"] as Dictionary).merge({"win": c["fight"]["win"], "lose": c["fight"]["lose"]}, true)
+	e.fight_over(v.local_slot, lid, false)
+	return int(run.get("untold", 0))
 
 
 func _go() -> void:
@@ -80,6 +105,23 @@ func _go() -> void:
 	_ok("SF4", stood and left == 0 and hobs == 1, "after a lost fight the victor is gone; a second try meets one", [stood, left, hobs])
 	var told := (ValleyFirstHour.of(v).queue.map(func(q: Dictionary) -> String: return String(q["text"])) as Array) + [String(v.hud._status_toast_lbl.text)]
 	_ok("SF5", told.any(func(t: String) -> bool: return t.contains(StoryEngine.word("fight.won")) or t.contains(StoryEngine.word("fight.lost"))), "how a fight went is told", told)
+	var ends := _end_told(v, "drum", "d5", "strike")
+	var goes_on := _end_told(v, "crown", "", "")
+	var up := ""
+	vs._fight = {}                                             # nobody is told anything while he fights: the second Hob goes home
+	for x: Dictionary in v.combat_encounters._fighters.duplicate():
+		if String(x.get("faction", "")) == "story_crown" or String(x["id"]) == "planted_duelist":
+			v.combat_encounters.remove_battle_fighter(String(x["id"]))
+	for _i in 1800:
+		if not v.combat_encounters.is_player_in_combat(v.local_slot):
+			break
+		await process_frame
+	for _i in 400:
+		await process_frame
+		vs._tell_him(v)
+		if up == "" and vs.last_result.get("text", "") == StoryEngine.word("fight.lost") and String(vs._ctx.get("line", "")) == "drum":
+			up = String(vs._ctx["line"])
+	_ok("SF6", ends == 1 and goes_on == 0 and up == "drum" and int(StoryEngine.of(v.session).run_of(v.local_slot, "drum").get("untold", 1)) == 0, "a line that ends with the fight tells its end once", [ends, goes_on, up])
 	await LJ.finish(self, j)
 	print("STORY FIGHT: %d/%d passed" % [_checks - _failed, _checks])
 	quit(1 if _failed > 0 else 0)

@@ -268,7 +268,7 @@
         "speak_a": {
           "text": "Speak for {guild_a}.",
           "hint": "If the elders believe you, {good_word} grows cheaper and {guild_b} bear it. Proof helps.",
-          "result": "You say what you know. It takes less time than you feared."
+          "result": "You say it, and then you say it again, louder, for the back. {master_b} looks at you the whole time, and not angrily. That is the hard part of it."
         },
         "speak_b": {
           "text": "Speak for {guild_b}.",

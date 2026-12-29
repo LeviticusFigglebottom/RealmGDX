@@ -390,6 +390,7 @@ func open_board() -> Dictionary:
 	for k: Dictionary in OldDeeds.customs(s.chronicle, s.active_settlement_id, player_slot):      # cloud PR: the days this town keeps
 		facts.append({"k": String(k.name), "v": ScreenWords.w("valley.deeds_presenter.kept_since", {"when": String(k.when), "why": String(k.why), "years": String(k.years),
 			"today": ScreenWords.w("valley.deeds_presenter.it_is_today") if int(k.days_to) == 0 else ""})})
+	facts.append_array(SeatWays.board_facts(valley, TownLife.VALLEY_SID))                            # cloud U: where the realm sits, and the nearest city
 	var body := ThemeData.word("board.body", ScreenWords.w("valley.deeds_presenter.notices_are_nailed_one_over")) if not rows.is_empty() else ThemeData.word("board.empty", ScreenWords.w("valley.deeds_presenter.old_nail_holes_and_a_torn"))
 	_card_kind = "board"
 	_ensure_card()
@@ -923,14 +924,17 @@ func _reopen_stall() -> void:
 		open_stall(k)
 
 
-func _done(rec: Dictionary) -> void:
+## `quiet`: it belongs to the deed told a moment ago.
+func _done(rec: Dictionary, quiet := false) -> void:
 	if not bool(rec.get("ok", false)):
 		var why := String(rec.get("error", ScreenWords.w("valley.deeds_presenter.nothing_happens")))
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
 	var stand := where_you_stand(rec)
-	if stand != "":
+	if quiet:
+		pass
+	elif stand != "":
 		_toast(stand)
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
@@ -1067,7 +1071,7 @@ func on_combat_hit(hit: Dictionary) -> void:
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
-	if dl == null:
+	if dl == null or not (String(hit.get("target_id", "")) in ValleyDeeds.BANDIT_KEYS):      # robbers elsewhere are no deed of the crag's
 		return
 	var at: Vector3 = hit.get("spark_pos", _player_pos())
 	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
@@ -1185,11 +1189,11 @@ func tick(dt: float) -> void:
 		_board_day = now / 1440
 		bd.on_sync({})
 		_pages_due = not first
-	elif _pages_due and valley.has_method(&"_refresh_orchestrator_context"):
+	elif _pages_due and valley.has_method(&"_turn_orchestrator_day"):
 		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages. On the tick after
 		# the board's (each some 50 ms: together they were a frame of over 0.1 s at every midnight).
 		_pages_due = false
-		valley.call(&"_refresh_orchestrator_context")
+		valley.call(&"_turn_orchestrator_day")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:

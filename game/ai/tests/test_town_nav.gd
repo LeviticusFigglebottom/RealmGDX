@@ -3,10 +3,16 @@ extends SceneTree
 ##   TN1  once every pair of corners has been asked, a search visits only the corners in sight and finds the very same way, point by
 ##        point, as one that asks every corner; a prop put up afterwards is walked round by both; planted: a corner lost from sight
 ##   TN2  a first search asks only for the legs its way may take, not for every pair of corners: of all pairs of a town not a twentieth
+##   TN3  a tent put up a mile off leaves the town's answers as they are and its ways the same; one in the town is taken in at once; whoever
+##        walks by the far one goes round it. Planted: asked as if he stood in the town, he goes through it
 ## Run: godot --headless --path game --script res://ai/tests/test_town_nav.gd
 
 
 func _initialize() -> void:
+	_run.call_deferred()        # (what stands in the tree is asked for its place)
+
+
+func _run() -> void:
 	var apart := 0
 	var ways := 0
 	var bent := 0
@@ -60,6 +66,42 @@ func _initialize() -> void:
 		"PASS" if ok else "FAIL", ways, bent, apart, caught, us[0] / ways, us[1] / ways])
 	var few := legs * 20 < pairs
 	print("%s TN2 a first search asks few legs: %d a way, of %d pairs" % ["PASS" if few else "FAIL", legs / ways, pairs / ways])
-	ok = ok and few
+	ok = _far_props() and ok and few
 	print("RESULT town_nav %s" % ("ALL_PASS" if ok else "FAILED"))
 	quit(0 if ok else 1)
+
+
+func _far_props() -> bool:
+	var town := TownNav.new()
+	for i in 12:
+		town.add_box(Vector2(float(i % 4) * 18.0, float(i / 4) * 16.0), 4.0, 3.0, Vector2(1, 0), Vector2(0, 1))
+	WalkRound.town(town)
+	WalkRound.sync(town)
+	while town.warm(1000000):
+		pass
+	var way := town.find_path(Vector2(-8, -8), Vector2(62, 40))
+	var tent := Node3D.new()
+	root.add_child(tent)
+	tent.global_position = Vector3(1500.0, 0.0, 200.0)
+	WalkRound.stand(tent, Rect2(-3, -3, 6, 6))
+	var told := WalkRound.sync(town)
+	var kept := not told and town.is_warm() and town.find_path(Vector2(-8, -8), Vector2(62, 40)) == way
+	var a := Vector2(1490.0, 200.0)
+	var b := Vector2(1510.0, 200.0)
+	var round_it := WalkRound.nav(a).find_path(a, b).size() > 1
+	var planted := WalkRound.nav().find_path(a, b).size() > 1
+	var stall := Node3D.new()
+	root.add_child(stall)
+	stall.global_position = Vector3(27.0, 0.0, 8.0)
+	WalkRound.stand(stall, Rect2(-2, -2, 4, 4))
+	var near := WalkRound.sync(town) and not town.is_warm() and town.box_index_at(Vector2(27, 8)) >= 0
+	WalkRound.gone(tent.get_instance_id())
+	WalkRound.gone(stall.get_instance_id())
+	WalkRound.sync(town)
+	var bare := town.box_index_at(Vector2(27, 8)) < 0
+	tent.free()
+	stall.free()
+	var ok := kept and round_it and not planted and near and bare
+	print("%s TN3 a tent far off: the town keeps its answers %s, it is walked round %s (planted %s); a stall in the town is taken in %s, and out %s" % [
+		"PASS" if ok else "FAIL", kept, round_it, planted, near, bare])
+	return ok

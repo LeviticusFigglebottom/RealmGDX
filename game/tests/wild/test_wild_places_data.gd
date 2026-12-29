@@ -14,9 +14,13 @@ extends SceneTree
 ##   WD14 running past a place is told from standing at it, a hitch included
 ##   WD12 no act of any place reads "the a ..." or keeps a brace; planted: the old "stow the {item_name}"
 ##   WD13 a Chronicle line is told as a sentence (ValleyPlaces.told)
+##   WD21 each kind with a card has a deed that finds a thing of its own, once: named, worth something, in no other kind; a second time and
+##        after a save it is not there again; planted: a kind without one, and a thing two kinds share, are told
 ##   WD11 a prayer points you on (reveal); a boon's result says what it does
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_places_data.gd
+
+const MOUTHS: Array[String] = ["crypt", "barrow", "ossuary", "necromancer_tower", "sacrificial_altar", "blight_heart"]      # mouths of dungeons: never a place with a card
 
 var checks := 0
 var fails := 0
@@ -244,6 +248,14 @@ func _run() -> void:
 	var shared2 := _shared_words(plant)
 	_gate("WD15", shared.is_empty() and not shared2.is_empty(), "ruins, graves, haunts and working places answer an act in words of their own; planted: a manor without them is told", "%s / %s" % [str(shared.slice(0, 4)), str(shared2.slice(0, 2))])
 
+	# WD21: one thing to find that belongs to the place (docs/cloud/y/WORTH.md, "One of each").
+	var lost := _finds_wrong(wp)
+	var bare := WildPlaces.new(wp.data.duplicate(true))
+	(bare.places["windmill"] as Dictionary).erase("more")
+	(((bare.places["tor"] as Dictionary)["more"] as Array)[0]["effect"]["first"] as Dictionary)["item"] = "root_offering"
+	var lost2 := _finds_wrong(bare)
+	_gate("WD21", lost.is_empty() and lost2.size() == 2, "each kind has one thing to find that is its own, once; planted: a bare mill and a shared thing are told", "%s / %s" % [str(lost.slice(0, 5)), str(lost2)])
+
 
 ## Every act's result text of every place that reads "the a ..." or keeps a brace: ["poi/choice: text"].
 func _slips(wp: WildPlaces, ids: Array[String]) -> Array[String]:
@@ -290,4 +302,44 @@ static func _shared_words(w: WildPlaces) -> Array[String]:
 			for t: Dictionary in (w.templates[tpl] as Dictionary)["choices"]:
 				if String(t["id"]) == id and String(t.get("refused_hours" if id == "listen" else "result", "")) == line:
 					out.append("%s speaks its template's %s" % [poi, id])
+	return out
+
+
+## What is wrong with the one thing each kind with a card has to find: ["kind: why"].
+static func _finds_wrong(w: WildPlaces) -> Array[String]:
+	var out: Array[String] = []
+	var goods: Dictionary = (WildPlaces.load_json("monsters/loot.json") as Dictionary)["items"]
+	var names: Dictionary = (WildPlaces.load_json("themes/fantasy/monsters/items.json") as Dictionary)["items"]
+	var whose := {}
+	for poi: String in w.places:
+		var t := String((w.places[poi] as Dictionary)["template"])
+		if poi.contains(":") or t == WildPlaces.KIND_NEST or t == "entrance" or poi in MOUTHS:
+			continue
+		var n := 0
+		for c: Dictionary in w.choices_of(poi, ["day"] as Array[String]):
+			var first: Dictionary = (c.get("effect", {}) as Dictionary).get("first", {})
+			if first.is_empty():
+				continue
+			n += 1
+			var item := String(first["item"])
+			if whose.has(item):
+				out.append("%s: its %s lies at %s too" % [poi, item, whose[item]])
+			whose[item] = poi
+			if not (w.data["items"] as Dictionary).has(item) or float((goods.get(item, {}) as Dictionary).get("value", 0.0)) <= 0.0 or String((names.get(item, {}) as Dictionary).get("name", "")) == "":
+				out.append("%s: %s has no name or no worth" % [poi, item])
+			var hour := 1.0 if String((c["effect"] as Dictionary).get("hours", "")) == "night" else 12.0
+			var st := {}
+			var ctx := {"day": 10, "hour": hour, "money": 99, "st": st, "slot_st": {"used": {}}, "facts": {"prosperity": 0.5}}
+			var a := w.resolve(poi, String(c["id"]), ctx)
+			st.merge(a.get("set", {}) as Dictionary, true)
+			ctx["day"] = 60
+			var b := w.resolve(poi, String(c["id"]), ctx)
+			ctx["st"] = JSON.parse_string(JSON.stringify(st))
+			var after_load := w.resolve(poi, String(c["id"]), ctx)
+			if not bool(a.get("ok", false)) or String(a.get("find", "")) != item or not String(a["text"]).contains(String(first["text"])):
+				out.append("%s: %s does not find it" % [poi, String(c["id"])])
+			if not bool(b.get("ok", false)) or b.has("find") or after_load.has("find") or String(b["text"]) == "":
+				out.append("%s: it is found twice, or the deed is no deed the second time" % poi)
+		if n != 1:
+			out.append("%s: %d things to find" % [poi, n])
 	return out

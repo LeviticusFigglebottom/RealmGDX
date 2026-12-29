@@ -191,6 +191,7 @@ func _run() -> void:
 		lv.player_ctrl.set_view(how[1])
 		await _settle(20)
 		LivingValley.throws_by_last_look = how[2]
+		PlayerController.watches_shots = how[2]      # (since the lens stays over his shoulder until the throw is down, the old fault needs the old lens)
 		a.command(&"attack_press", {"dir": &"auto"})
 		for i in 60:
 			await physics_frame
@@ -225,6 +226,7 @@ func _run() -> void:
 			var loft := float(Throwing.row("javelin" if String(how[0]).contains("javelin") else "throwing_knife")["loft"])
 			u.check(climb > look + 5.0 and climb < look + loft + 0.5, "FAR %s: sent off %.0f degrees above his look, %.0f are the most, not 45" % [base_id, climb - look, loft], climb)
 		LivingValley.throws_by_last_look = true
+		PlayerController.watches_shots = true
 		for i in 40:
 			await physics_frame
 	lv.player_ctrl.set_view(&"fp")

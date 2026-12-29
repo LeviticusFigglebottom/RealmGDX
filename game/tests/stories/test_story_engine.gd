@@ -235,7 +235,7 @@ func _run() -> void:
 	for ef: Dictionary in fin.get("effects", []):
 		world_effs.append(String(ef.get("do", "")))
 	_gate("SE6a", String(fin.get("ending", "")) == "named" and marked and e4.songs.size() == 1 and int(e4.slots[0]["renown"]) >= 3
-		and "nudge" in world_effs and "proclaim" in world_effs and e4.endings.size() == 1,
+		and "nudge" in world_effs and "proclaim" in world_effs and e4.endings.filter(func(x: Dictionary) -> bool: return String(x["line"]) == "past").size() == 1,      # the town's own story ends by itself beside it
 		"an ending marks the world, sings a song, raises renown and hands the Chronicle's part to the provider", "%s %s" % [str(world_effs), str(e4.marks)])
 	for k in 20:
 		e4._apply_pure(0, e4.run_of(0, "past"), [{"do": "mood", "by": 9}, {"do": "price", "by": 900}])

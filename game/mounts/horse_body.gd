@@ -41,8 +41,28 @@ var _ashore_dir := Vector3.ZERO
 var _ashore_t := 0.0
 var _bank_t := 0.0                   # so long yet she looks along the bank for a way up
 var _wet_at := Vector2.INF           # where she last stood in water
+const BEND_FROM := 0.30              # rad between her way and the way asked: from here she gathers herself for the bend ...
+const BEND_FULL := 0.90              # ... and here she is down to BEND_PACE
+const BEND_PACE := 3.9               # m/s, a short trot: her circle is two and a half metres then, and she can turn in a yard
+const BEND_BRAKE := 6.0              # m/s per second while she does: a turn of 120 degrees where two roads meet, at the full gallop
+const ABOUT_FROM := 1.9              # rad: at more than a short trot asked to go back the way she came (at the end of a lane, or the view turned round) she is pulled up first ...
+const WALL_BRAKE := 5.0              # m/s2 of the pace she keeps before a wall (she brakes with BEND_BRAKE), down to a walk at it
+const WALL_PACE := 1.7
+const PAST_M := 0.7                  # she goes past a post with her middle line so far from it ...
+const PAST_S := 0.7                  # ... and sees it so long before she is there
+const HALF_WIDE := 0.45              # m from her middle line to her side, with his knee
+const ABOUT_DONE := 0.6              # ... comes round at a walk, and strides out again when she looks that way
+const ABOUT_BRAKE := 8.0             # m/s per second; and she hardly turns before she is down to it: at a trot her half turn was five and a half metres wide
+static var hill := true              # tests: false = her height eased onto the ground alone
+const FOLK_PACE := 3.9               # m/s, a short trot: past people on foot, whatever her rider asks ...
+const FOLK_WALK := 1.7               # ... and a walk behind those who are right before her: she never stands still for them
+const FOLK_BRAKE := 5.0              # ... and she takes that long a way to come down to it, m/s per second
+const FOLK_NEAR := 3.0               # m before them she is down to it
+static var gathers := true           # tests: false = as it was, she slows for a bend only past 74 degrees
 static var water_between := true     # tests: false = as it was, one cell before her never asked about
 static var scramble := true          # tests: false = as it was, no way out of a river over its bank
+const ANKLE := 0.08                 # m his ankle is over his sole
+const STRAP := Vector3(0.265, -0.13, 0.11)      # m from the seat: the bar the strap hangs on
 const BALL := 1.15                  # how far before his ankle the ball of the rider's foot is (voxels, his size 1)
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
@@ -91,6 +111,12 @@ var uneasy := false                  # lane N: hungry: she paws more than she re
 var breed_speed := 1.0               # cloud WE: her breed (HorseStock.breed; 1.0 for the plain riding horse)
 var breed_drain := 1.0
 var breed_turn := 1.0
+var folk_pace := INF                 # m/s, the most the people in her way let her go (pace_for; ValleyMounts sets it while she is ridden)
+var winded := false                  # the gallop is out of her until she has her wind back: sprint is a canter, and that she holds
+var spurred := false                 # sprint pressed afresh at that canter: the last of her wind, and only this can leave her blown
+var _about := false                  # she is coming right about
+var _asked := false                  # sprint, as it was held last tick
+var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
 var gait := &"halt"
 var sprint_t := 0.0
@@ -124,7 +150,10 @@ var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
-var _met := 0.0                     # 0 the irons hang .. 1 they are at his feet
+var _met := {"l": 0.0, "r": 0.0, "rein": 0.0}      # 0 an iron hangs .. 1 it is at his foot; the reins and his hands
+var let_off := Callable()           # ends his way into the saddle while a foot is on the ground (ValleyMounts.break_off)
+var lets_off := false               # at his next step (in the middle of a frame his old pose would be seen at the new place)
+var _weighs := false                 # she has felt his weight
 var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
@@ -134,6 +163,21 @@ var _fan_t := 0.0
 var _settled := false
 var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
+var _past_side := 1.0
+var _passing := false
+## Straight on with nothing before her she looks ahead at every third tick. While she turns, at every one: only a turn brings a wall
+## before her that was not in her line already. And at every one once there is something.
+const LOOKS_EVERY := 3
+const LOOKED_COS := 0.9985
+const TURNS_COS := 0.9998            # a degree
+var spares_looks := true             # a test plant: false looks at every tick
+var _look_n := 0
+var _turns := false
+var _looked := Vector3.ZERO
+var _looked_on := Vector3.ZERO
+var _clear := INF
+var along_ground := true            # test_horse_ride plants false: she looks level
+var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
 
 
@@ -156,6 +200,7 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 		breed_turn = float(br.get("turn", 1.0))
 	tack = hd.get("tack", []) as Array
 	rig = CreatureRig.new()
+	rig.long_tail = true
 	rig.name = "Horse"
 	rig.setup(species, tack, String(hd.get("coat", "")), absi(p_id.hash()) % 9973 + 1, visuals)
 	add_child(rig)
@@ -193,6 +238,24 @@ func velocity() -> Vector3:
 	return travel * speed
 
 
+## What a rider's cloak lies on: her croup, her back and the cantle, in the world as she is posed now, each a capsule {a, b, r} (m).
+## [bone, from, to (voxels: her left, up, forward), radius]: along the top of her trunk's rings (data/creatures/horse.json `torso`;
+## its sides fall straight from there), and across the hind edge of the saddle (outfits/riding_tack.json `seat`).
+const CLOTH_LIES: Array[Array] = [["hind", Vector3(0.0, 22.1, -5.5), Vector3(0.0, 21.9, -11.2), 3.9], ["body", Vector3(0.0, 21.7, -5.5), Vector3(0.0, 21.6, 1.0), 3.75],
+	["body", Vector3(-1.3, 27.1, -4.4), Vector3(1.3, 27.1, -4.4), 1.4]]
+
+
+func cloth_bodies() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if rig == null or rig.motion == null:
+		return out
+	var m := rig.voxel_m()
+	for i in CLOTH_LIES.size() if not tack.is_empty() else CLOTH_LIES.size() - 1:
+		var c: Array = CLOTH_LIES[i]
+		out.append({a = rig.on_bone(String(c[0]), c[1] as Vector3), b = rig.on_bone(String(c[0]), c[2] as Vector3), r = float(c[3]) * m})
+	return out
+
+
 # ------------------------------------------------------------------ ticking
 
 func _enter_tree() -> void:
@@ -226,7 +289,8 @@ func tick(dt: float) -> void:
 				if rein_in and (absf(speed) < 0.05 or (rider.move_dir.length_squared() > 0.01 and _rein_dir.length_squared() < 0.01)):
 					rein_in = false
 				_rein_dir = rider.move_dir
-				_step(Vector3.ZERO if rein_in else rider.move_dir, rider.sprint, rider.want_crouch, dt, true, rider.ahead)
+				var stands := rider.anim != null and rider.anim.getting_on != null      # she stands while he gets on
+				_step(Vector3.ZERO if rein_in or stands else rider.move_dir, rider.sprint and not stands, rider.want_crouch, dt, true, rider.ahead)
 		&"called":
 			var on := _call_intent(dt)
 			_step(on, false, false, dt, false)
@@ -347,6 +411,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
+	var bending := false
 	var max_turn := MountData.turn_rate_at(speed) * gear_turn * breed_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
@@ -362,6 +427,20 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
 			sprint_t = 0.0
 		else:
+			# In a brook under a bank she cannot climb she looks for the gap beside it herself, as near his way as there is one. (Deep
+			# water she refuses, and he is told.)
+			if scramble and ridden and not collect and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M:
+				var why_not := _blocked_along(dir, 2.5)
+				if why_not == &"water":
+					_detour_t = 0.0
+				elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
+					dir = _fan(dir, dt)
+			if ridden and comes == null:
+				_look_n += 1
+				_turns = dir.dot(fwd) < TURNS_COS
+				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or dir.dot(_looked) < LOOKED_COS:
+					_looked = dir
+					dir = _past(pos, dir)
 			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
 			var g := &"trot"
 			if collect:
@@ -369,13 +448,35 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				sprint_t = 0.0
 			elif sprint and not blown:
 				sprint_t += dt
-				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
+				if winded and not _asked and gait == &"canter" and stamina > 0.0:
+					spurred = true
+				g = &"gallop" if spurred or not winded and sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
 			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed * keep_speed
-			if absf(err) > 1.3:
+			if gathers and ridden and comes == null and absf(err) > BEND_FROM:
+				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends,
+				# and at the trot wider than a lane.
+				want = lerpf(want, minf(want, BEND_PACE), smoothstep(BEND_FROM, BEND_FULL, absf(err)))
+				bending = true
+				_about = absf(err) > ABOUT_FROM and speed > BEND_PACE or _about and absf(err) > ABOUT_DONE
+				if _about:
+					want = minf(want, MountData.gait_speed(&"walk"))
+			elif absf(err) > 1.3:
+				_about = false
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
-			want_rate = clampf(err * 2.5, -max_turn, max_turn)
+			if ridden and comes == null and folk_pace < want:
+				want = folk_pace
+				bending = true
+			if ridden and comes == null and sees_walls and want > WALL_PACE and speed > WALL_PACE and absf(err) < BEND_FROM:
+				if not spares_looks or _turns or is_finite(_clear) or _look_n % LOOKS_EVERY == 1 or fwd.dot(_looked_on) < LOOKED_COS:
+					_looked_on = fwd
+					_clear = _clear_ahead(pos, fwd)
+				var clear := _clear
+				if clear < want:
+					want = clear
+					bending = true
+			want_rate = clampf(err * 2.5, -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
 			if comes != null:
 				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
@@ -391,6 +492,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
 	water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
 	on_road = terrain.on_road(pos.x, pos.z)
+	if comes == null:
+		pace = move_toward(pace, gear_speed * rider_speed * breed_speed * (MountData.rf("road_bonus", 1.15) if on_road else 1.0), dt * 0.4)
+	else:
+		pace = 1.0
 	if want > 0.0 and on_road and comes == null:
 		want *= MountData.rf("road_bonus", 1.15)
 	if want > 0.0 and comes == null:
@@ -420,7 +525,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	if want > speed:
 		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else MountData.rf("coast", 2.4)
+		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else (ABOUT_BRAKE if _about else BEND_BRAKE) if bending else MountData.rf("coast", 2.4)
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
 	var ta := MountData.rf("turn_accel", 4.0) * dt
@@ -437,10 +542,18 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		speed = 0.0
 	var ny := foot_y(np.x, np.z)
 	var y := pos.y
+	# With the slope she is on, then eased onto what is left of the way: eased alone she ran into a hill to her hocks at speed.
+	if hill:
+		y += tan(clampf(_pitch, -0.7, 0.7)) * speed * travel.dot(fwd) * dt
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
-	gait = MountData.band_of(speed)
+	if not bending:
+		_about = false
+	_asked = sprint
+	if not sprint:
+		spurred = false
+	gait = MountData.band_of(speed / maxf(pace, 0.1), gait)
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
 	_apply_visual(dt)
@@ -492,6 +605,14 @@ func _ashore() -> Vector3:
 	return forward()
 
 
+## The most she goes with somebody on foot `along` m before her middle and `side` m off her line (INF: he is not in her way).
+static func pace_for(along: float, side: float, half: float) -> float:
+	if along <= 0.0 or absf(side) >= half:
+		return INF
+	var low := FOLK_WALK if absf(side) < 0.8 else FOLK_PACE
+	return sqrt(low * low + 2.0 * FOLK_BRAKE * maxf(0.0, along - FOLK_NEAR))
+
+
 func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
 	var drain := float(g.get("drain", 0.0))
@@ -502,8 +623,13 @@ func _stamina(dt: float) -> void:
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
 	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
+	if stamina <= MountData.rf("winded_at", 30.0):
+		winded = true
+	elif winded and stamina >= MountData.rf("fresh_at", 50.0):
+		winded = false
 	if stamina <= 0.0:
 		blown = true
+		spurred = false
 	elif blown and stamina >= MountData.rf("blown_until", 35.0):
 		blown = false
 
@@ -581,14 +707,68 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 
 ## A wall before her chest from `p` along `d`, looked for `up` higher than on the level.
 func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
+	return is_finite(_wall_at(p, d, up, BODY_HALF + 0.6))
+
+
+## How far along `d` a wall stands, looking `reach` metres (INF: none). She looks along the ground, and the ground itself is none (what
+## of it she cannot climb is &"slope"): it climbs in steps of half a metre, and looked at level a hill was a wall to brake and turn
+## aside for, and a steep one she can climb a wall to stand before.
+func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
 	if not is_inside_tree():
-		return false
+		return INF
 	var space := get_world_3d().direct_space_state
 	if space == null:
-		return false
+		return INF
 	var from := p + Vector3(0.0, WALL_RAY_Y + up, 0.0)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.6), 1, exclude))
-	return not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6
+	var to := from + d * reach
+	if along_ground:
+		var there := terrain.ground_y(to.x, to.z) + WALL_RAY_Y
+		to.y = maxf(from.y, there) if up > 0.0 else there      # (over a bank she looks from its top)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, exclude))
+	if hit.is_empty() or (hit["normal"] as Vector3).y >= 0.6:
+		return INF
+	var at := hit["position"] as Vector3
+	if along_ground and maxf(terrain.ground_y(at.x + d.x * 0.3, at.z + d.z * 0.3), terrain.ground_y(at.x, at.z)) > at.y - 0.15:
+		return INF
+	return Vector2(at.x - from.x, at.z - from.z).length()
+
+
+## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began, and
+## so far to the side that all of her clears it. (She stood before a post for as long as the key was held.) What is wider is a wall: she
+## keeps to his line, and stops at it. No way is a gap narrower than she is. With a lance down or a blow in hand she goes where he steers.
+func _past(p: Vector3, dir: Vector3) -> Vector3:
+	var near := BODY_HALF + 0.6
+	var reach := near + maxf(speed, 0.0) * PAST_S
+	var across := Vector3(dir.z, 0.0, -dir.x)
+	var at := _wall_at(p, dir, 0.0, reach)
+	if _passing:
+		at = minf(at, minf(_wall_at(p + across * HALF_WIDE, dir, 0.0, reach), _wall_at(p - across * HALF_WIDE, dir, 0.0, reach)))
+	_passing = is_finite(at)
+	if not _passing:
+		return dir
+	var s: SaddleFight = rider.saddle if rider != null and is_instance_valid(rider) else null
+	if s != null and (s.lance_down > 0.05 or s.hands_busy()):
+		return dir
+	for side: float in [_past_side, -_past_side]:
+		var free := true
+		for off: float in [PAST_M - HALF_WIDE, PAST_M, PAST_M + HALF_WIDE]:
+			if is_finite(_wall_at(p + across * side * off, dir, 0.0, at + 1.0)):
+				free = false
+				break
+		if free:
+			var c := dir.rotated(Vector3.UP, side * clampf(atan2(PAST_M, maxf(at - BODY_HALF, 0.1)), 0.15, 0.8))
+			if at > near or _blocked_along(c, 1.0) == &"":
+				_past_side = side
+				return c
+	return dir
+
+
+## The most she goes with a wall before her: she sees it and gathers herself, instead of stopping dead at it from the gallop.
+func _clear_ahead(p: Vector3, fwd: Vector3) -> float:
+	var stop := BODY_HALF + 0.6
+	var ahead := speed * float(LOOKS_EVERY - 1) / 60.0            # (as far as she comes before the next look)
+	var at := _wall_at(p, fwd, 0.0, stop + ahead + speed * speed / (2.0 * WALL_BRAKE))
+	return INF if not is_finite(at) else sqrt(WALL_PACE * WALL_PACE + 2.0 * WALL_BRAKE * maxf(0.0, at - stop))
 
 
 # ------------------------------------------------------------------ drawing
@@ -596,7 +776,12 @@ func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
 func _apply_frame(dt: float) -> void:
 	var gd := MountData.gait(gait)
 	var was := _phase
-	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
+	# Along the ground, which on a slope is more than on the map: or her hooves slide there.
+	var over := absf(speed) / maxf(cos(_pitch), 0.6)
+	var stride := MountData.stride_of(gait, over)
+	_phase += over * dt / stride
+	if rig != null:
+		rig.stretch = stride / maxf(float(gd.get("stride_m", 1.5)), 0.1)
 	var fr := String(gd.get("frame", "stand"))
 	if fr == "stand":
 		_set_frame("graze" if _idle_clip == "graze" else "stand")
@@ -649,17 +834,21 @@ func animate(dt: float) -> void:
 		_had_rider = rider
 		if rider != null:
 			befriend(rider)
-			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
+			_weighs = false
 		else:
 			rig.let_go()
-			_met = 0.0
+			_met = {"l": 0.0, "r": 0.0, "rein": 0.0}
 			rig.jolt(Vector3(5.0, 3.0, -16.0))
 		_idle_left = 2.5
+	if rider != null and not _weighs and (rider.anim == null or rider.anim.mount_u() >= GettingOn.OFF_FLOOR):
+		_weighs = true
+		var from_right := rider.anim != null and rider.anim.getting_on != null and rider.anim.getting_on.near < 0.0
+		rig.jolt(Vector3(-11.0, -5.0 if from_right else 5.0, 30.0 if from_right else -30.0))     # he swings up: she gives to his side, and steadies
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
-	var winded := clampf(1.0 - stamina / maxf(1.0, MountData.rf("blown_until", 35.0)), 0.0, 1.0)
-	rig.droop = winded if gait in [&"halt", &"walk"] else 0.0
-	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else winded * 0.4)
+	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)
+	rig.droop = spent * (1.0 if gait in [&"halt", &"walk"] else 0.4 if gait != &"gallop" else 0.0)      # out of wind she carries her head low
+	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else spent * 0.4)
 	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
 	var moving := CLIP_OF.has(gait) and speed > 0.0
 	_turning = not moving and (absf(yaw_rate) > 0.12 or absf(speed) > 0.1)
@@ -672,6 +861,8 @@ func animate(dt: float) -> void:
 		rig.play("walk", 0.25)
 	else:
 		_idle(dt, cam)
+	if rider == null:
+		_irons_hang()
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
@@ -770,27 +961,52 @@ func befriend(a: Node3D) -> void:
 	_friend = a
 
 
+## Where the iron's tread hangs with nobody in it (m, her drawn frame): the strap is as long as a rider's leg asks for (RigAnimator.IRON).
+func iron_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return rig.point("seat") + Vector3(RigAnimator.IRON.x * out, RigAnimator.IRON.y - ANKLE, RigAnimator.IRON.z + BALL * S)
+
+
+## ... and the middle of its strap.
+func _strap_hangs(sd: String) -> Vector3:
+	var out := 1.0 if sd == "l" else -1.0
+	return iron_hangs(sd).lerp(rig.point("seat") + Vector3(STRAP.x * out, STRAP.y, STRAP.z), 0.5) + Vector3(0.0, 0.08, 0.0)
+
+
+func _irons_hang() -> void:
+	for sd: String in ["l", "r"]:
+		rig.pull("stirrup_" + sd, iron_hangs(sd), STIRRUP_REACH)
+		rig.pull("leather_" + sd, _strap_hangs(sd), STIRRUP_REACH)
+
+
 ## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
 func _meet_rider(dt: float) -> void:
 	if rider.rig == null:
 		return
-	_met = minf(1.0, _met + dt / 0.35)           # as he swings up they come to him, not in one frame
+	# They come to him, not in one frame, and none before he is there: an iron when his foot is by it, the reins when he sits.
 	var inv := rig.global_transform.affine_inverse()
+	var gets_on := rider.anim != null and rider.anim.mount_active()
+	if not gets_on:
+		_met["rein"] = minf(1.0, float(_met["rein"]) + dt / 0.35)
 	for sd: String in ["l", "r"]:
 		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
 		if f is Node3D:
-			rig.pull("stirrup_" + sd, inv * ((f as Node3D).global_transform * _ball_of(sd)), STIRRUP_REACH)
+			var ball := inv * ((f as Node3D).global_transform * _ball_of(sd))
+			if not gets_on or float(_met[sd]) > 0.0 or ball.distance_to(rig.point("stirrup_" + sd)) < 0.16:
+				_met[sd] = minf(1.0, float(_met[sd]) + dt / 0.2)
+			var comes := smoothstep(0.0, 1.0, float(_met[sd]))
+			rig.pull("stirrup_" + sd, iron_hangs(sd).lerp(ball, comes), STIRRUP_REACH)
 			# The leather runs from the saddle's bar over the outside of his knee and down his calf to the iron's eye, so it is seen.
 			var shin: Variant = rider.rig.bones.get(StringName("lower_leg_" + sd))
 			if shin is Node3D:
 				var calf := inv * (shin as Node3D).global_position.lerp((f as Node3D).global_position, 0.1)
 				calf.x += CALF * S * (1.0 if sd == "l" else -1.0)
-				rig.pull("leather_" + sd, calf, STIRRUP_REACH)
+				rig.pull("leather_" + sd, _strap_hangs(sd).lerp(calf, comes), STIRRUP_REACH)
 		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D
-			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH)
-	rig.meet(smoothstep(0.0, 1.0, _met))
+			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH, smoothstep(0.0, 1.0, float(_met["rein"])))
+	rig.meet()
 
 
 ## The ball of the rider's foot on its sole, from his foot bone (metres). The sole is as far under the ankle as his own
@@ -907,6 +1123,10 @@ func _someone_inside() -> bool:
 
 ## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
 func carry(actor: RigActor, _dt: float) -> void:
+	if lets_off and actor.fsm.hitstop <= 0.0:      # (struck, his body is held for a moment, and is drawn as it was)
+		lets_off = false
+		if actor == rider and let_off.is_valid() and bool(let_off.call()):
+			return
 	if actor == rider:
 		_place_rider()
 

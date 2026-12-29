@@ -3,12 +3,20 @@ extends SceneTree
 ## with the cut the region makes under its stair (the voxels of a stair may look right and hold him all the same).
 ##   MW1  from four metres before the mouth to the foot of the way in, on its floor
 ##   MW2  and up again to the mouth
-##   MW3  planted: land left uncut over a stair, and a wall across the way, are told
+##   MW7  the bodies that hold a mouth themselves (PoiBody.holds_mouth), six seeds each: from their forecourt to the mouth and out again
+##   MW4  by the forward key alone, and never held up: at no place does he stand still for longer than HELD_S
+##   MW5  no rise or drop of the way is higher than he walks up by himself (SiteMouths.steps), one piece of every kind, band and variant
+##   MW6  every material a recipe names is there: one that no palette has comes out as plain stone, and nothing else tells
+##   MW3  planted: land left uncut over a stair, a wall across the way and a piece without its sills are told
 ## godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tests/test_db_mouths_walk.gd [-- ids=mine_adit,... n=2 say=1]
 ## (After Y's test_place_bodies_walk.)
 
 const CASES := [["hold", 1], ["delve", 3], ["den", 1], ["deep_delve", 6]]
 
+const HELD_S := 0.4                    # a hero stopped at a step stands still; one who only slows down does not
+
+var held := 0                          # the longest he stood still on the way, in physics frames
+var held_at := Vector3.ZERO
 var checks := 0
 var fails := 0
 var P: PlayerController
@@ -53,10 +61,43 @@ func _run() -> void:
 			var stood := await _stand(piece)
 			var why := await _walk(piece)
 			_ok(why == "", "MW %s %s %d: down to its door and out again" % [eid, c[0], c[1]], why)
+			_ok(why != "" or held <= int(HELD_S * 60.0), "MW4 %s %s %d: never held up" % [eid, c[0], c[1]], "%.1f s at %s" % [held / 60.0, held_at.snappedf(0.01)])
 			if kept.is_empty() and float((piece.door as Vector3).y) < -1.5 and why == "":
 				kept = piece
 			stood.queue_free()
 			await physics_frame
+	var held := PoiBody.rows().keys().filter(func(k: Variant) -> bool: return PoiBody.holds_mouth(String(k)) and (only.is_empty() or only.has(String(k))))
+	held.sort()
+	for k: String in held:
+		for j in maxi(n, 6):
+			var in_body := _body_piece(k, 4100 + 77 * j)
+			var stood2 := await _stand(in_body)
+			var why2 := await _walk(in_body)
+			_ok(why2 == "", "MW7 %s, seed %d: across its forecourt to the mouth in it and out again" % [k, j], why2)
+			stood2.queue_free()
+			await physics_frame
+	var high: Array = []
+	var proud := 0
+	var lost := {}
+	for eid: String in eids:
+		if not only.is_empty() and not only.has(eid):
+			continue
+		for c: Array in CASES:
+			for j in SiteMouths.KS:
+				var b := SiteMouths.grow(_piece(eid, String(c[0]), int(c[1]), j)["spec"])
+				for g: String in b.lost:
+					lost["%s: %s" % [eid, g]] = true
+				var dug := SiteMouths.strip(b, false)
+				proud += SiteMouths.steps(b, dug).size()
+				SiteMouths.lay_sills(b, dug)
+				for st: Array in SiteMouths.steps(b, dug):
+					high.append("%s %s %d/%d %s" % [eid, c[0], c[1], j, st])
+	_ok(high.is_empty(), "MW5 every step of a way in is one he walks up (%d were higher before their sills)" % proud, "%d: %s" % [high.size(), high.slice(0, 6)])
+	_ok(lost.is_empty(), "MW6 every material of every mouth is there", str(lost.keys()))
+	var bare_rec: Dictionary = SiteDungeonEntrance.data().duplicate(true)
+	((bare_rec.entrances as Dictionary)["ice_mouth"]["materials"] as Dictionary)["rock"] = "no_such_ice"
+	_ok((SiteDungeonEntrance.build({entrance_piece = "ice_mouth", seed = 5, tier = 1, family = "cold", size = "hold", era_layers = []}, bare_rec).lost as Array).has("no_such_ice"), "MW3 planted: a material no palette has is told")
+	_ok(proud > 0 or not only.is_empty(), "MW3 planted: pieces without their sills are told")
 	if not kept.is_empty():
 		var bare := await _stand(kept, true)
 		_ok(await _walk(kept) != "", "MW3 planted: land left uncut over the stair of %s is told" % String(kept.type).get_slice("/", 0))
@@ -78,6 +119,12 @@ static func _piece(eid: String, band: String, tier: int, j: int) -> Dictionary:
 	return {}
 
 
+## A body with a mouth in it, as a piece of this test: its solid, its forecourt's edge and where one stands before the mouth.
+static func _body_piece(kind: String, sd: int) -> Dictionary:
+	var at := PoiBody.mouth_of(kind)
+	return {"col": PoiBody.make(PoiBody.spec_of(kind, sd), false)["faces"], "dug": Rect2(), "mouth_m": PoiBody.half_of(kind).y, "door": Vector3(at.x, 0.125, at.y)}
+
+
 static func _box(body: Node, at: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()
@@ -90,7 +137,7 @@ static func _box(body: Node, at: Vector3, size: Vector3) -> void:
 ## The piece on its land: the ground a plain with the cut in it, as the region's pads lay it (the cut's edge half a metre out).
 func _stand(piece: Dictionary, uncut := false) -> StaticBody3D:
 	var body := StaticBody3D.new()
-	var col: PackedVector3Array = SiteMouths.prefab(piece)["col"]
+	var col: PackedVector3Array = piece["col"] if piece.has("col") else SiteMouths.prefab(piece)["col"]
 	var sh := ConcavePolygonShape3D.new()
 	sh.set_faces(col)
 	sh.backface_collision = true
@@ -138,6 +185,9 @@ func _go(to: Vector3, stop: float, secs := 14.0) -> float:
 			since = 0
 		else:
 			since += 1
+			if since > held:
+				held = since
+				held_at = p
 		if since > 90:
 			break
 		P.cam_yaw = atan2(-(to.x - p.x), -(to.z - p.z))
@@ -152,6 +202,7 @@ func _go(to: Vector3, stop: float, secs := 14.0) -> float:
 
 func _walk(piece: Dictionary) -> String:
 	var door: Vector3 = piece.door
+	held = 0
 	var m := Vector3(0, 0, float(piece.mouth_m))
 	await _put(m + Vector3(0, 0.3, 4.0))
 	var left := await _go(door, 0.5)

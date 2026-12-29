@@ -7,10 +7,13 @@ extends RefCounted
 ## not leave when a realm falls, only its words change. A line of text whose facts are not known here is not said.
 ##
 ## Kept per player slot in WildEncounterLog's record, key "sights" (plain ints and texts, saved with it):
+##   fell (the evening he was beaten down in the dark), fell_said (what has told him of it): in a hungry land only;
 ##   {town: settlement id as text (it is larger than JSON holds whole), kit: id, lost: [names, newest first], lost_n, raids, day (the last day he took part or -1),
 ##    times, did (the choice of that day), tied, been, owed {topic, day}, won, read {thing: times read}}
 ## Pure reads and that record; the valley's side is ValleyTownSights.
 
+const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
+const FALL_DAYS := 3                  # so long the town still speaks of the night it was one short
 const JK := preload("res://core/journey_knobs.gd")
 const SUB := "towns/sights.json"
 const KEY := "sights"
@@ -96,6 +99,10 @@ static func history(ch: Object, sid: int) -> Dictionary:
 	if _name_in == null:
 		_name_in = RegEx.create_from_string("^\\S+\\s+(.+?) is presumed lost")
 	var lost: Array = []
+	var here := {}                                # the Chronicle keeps who is given up for lost alive: nobody on a board walks past it
+	if ch.has_method(&"get_notables"):
+		for n: Dictionary in _JourneyStart.settlement_residents(ch, sid, 0):
+			here[String(n.get("name", ""))] = true
 	var raids := 0
 	for ev: Dictionary in ch.call(&"events_since", maxi(0, int(ch.call(&"event_count")) - HISTORY_EVENTS), HISTORY_MIN, false):
 		if int(ev.get("place", 0)) != sid:
@@ -104,7 +111,7 @@ static func history(ch: Object, sid: int) -> Dictionary:
 			raids += 1
 		elif int(ev["kind"]) == EK_MISSING:
 			var m := _name_in.search(String(ev.get("text", "")))
-			if m != null and not lost.has(m.get_string(1)):      # one may be given up for lost twice
+			if m != null and not lost.has(m.get_string(1)) and not here.has(m.get_string(1)):      # one may be given up for lost twice
 				lost.push_front(m.get_string(1))
 	return {"lost": lost.slice(0, 6), "lost_n": lost.size(), "raids": raids}
 
@@ -132,6 +139,16 @@ static func ended(session: Object, row: Dictionary) -> String:
 	var st: Dictionary = row.get("story", {})
 	var e := StoryEngine.of(session) if not st.is_empty() and session != null and session.get(&"game_session") != null else null
 	return String(e.marks.get(String(st["line"]) + ".ending", "")) if e != null else ""
+
+
+## What `below` ({job, said: {state: words}}) says of a way down's work as it stands (WaysDown.seen_state), "" when it has nothing.
+static func below_words(session: Object, slot: int, below: Dictionary) -> String:
+	if below.is_empty() or session == null:
+		return ""
+	var id := String(below["job"])
+	var now := WaysDown.seen_state(session, slot, id)
+	var t := String((below["said"] as Dictionary).get(now, (below["said"] as Dictionary).get(now.trim_suffix(":next"), "")))
+	return WaysDown.say(session, id, t, slot) if t != "" else ""
 
 
 ## Is it still there? A thing the story used up goes with its end.
@@ -331,6 +348,37 @@ static func again(rec: Dictionary, row: Dictionary, day: int) -> Array:
 	return by.get(String(rec["did"]), by.get("", []))
 
 
+## He was beaten down in the dark of a land that counts its people at dusk: they were one short that night, and it was he.
+static func he_fell(session: Object, slot: int, hour: float) -> void:
+	var rec := record(session, slot) if session != null else {}
+	if not rec.is_empty() and custom_kit_has_fall(rec) and HungryNight.is_dark(hour):
+		rec["fell"] = today(session) - int(hour < 12.0)       # the evening the night began on
+		rec["fell_said"] = ""
+
+
+static func custom_kit_has_fall(rec: Dictionary) -> bool:
+	return not (kit_row(String(rec.get("kit", ""))).get("fall", {}) as Dictionary).is_empty()
+
+
+## What the morning after says of it ({title, text}), once; {} before the morning and when there is nothing.
+static func fall_due(session: Object, slot: int) -> Dictionary:
+	var rec := record(session, slot)
+	if rec.is_empty() or not rec.has("fell") or String(rec.get("fell_said", "")).contains("*") or today(session) <= int(rec["fell"]):
+		return {}
+	rec["fell_said"] = String(rec.get("fell_said", "")) + "*"
+	var f: Dictionary = kit_row(String(rec["kit"])).get("fall", {})
+	var args := args_of(session, slot)
+	return {"title": say(String(f["title"]), args), "text": say(f["text"], args)}
+
+
+## What `row` says of it to him who comes within FALL_DAYS, each thing once.
+static func fall_words(session: Object, rec: Dictionary, row: Dictionary) -> Array:
+	var id := String(row.get("id", ""))
+	if not rec.has("fell") or not row.has("fell") or today(session) <= int(rec["fell"]) or today(session) > int(rec["fell"]) + FALL_DAYS or String(rec.get("fell_said", "")).contains(id + "|"):
+		return []
+	return row["fell"]
+
+
 ## He stands under the hills, or was there: a knot tied before may be undone.
 static func went_below(session: Object, slot: int) -> void:
 	var rec: Variant = WildEncounterLog.of(session).slot(slot).get(KEY) if session != null else null
@@ -383,6 +431,9 @@ static func take(session: Object, slot: int, id: String, purse: int) -> Dictiona
 		rec["times"] = int(rec["times"]) + 1
 		rec["did"] = id
 		out["text"] = say(text, args)
+		var seen := below_words(session, slot, ch.get("after_below", {}))
+		if seen != "":
+			out["text"] = seen
 		out["journal"] = say(ch.get("journal", ""), args)
 		return out
 	return {"ok": false}

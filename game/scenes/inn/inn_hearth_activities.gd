@@ -1802,8 +1802,7 @@ func _ensure_modal_built() -> void:
 		tvb.rotation = 0.0
 		tile.add_child(tvb)
 
-		var kl := Label.new()
-		kl.text = ScreenWords.w("inn.hearth_activities.metric", {"i": int((i + 1))})
+		var kl := Label.new()                       # empty until the card is opened and filled: no template's words
 		kl.add_theme_font_override(&"font", label_font)
 		kl.add_theme_font_size_override(&"font_size", 10)
 		kl.add_theme_color_override(&"font_color", accent_col)
@@ -1811,7 +1810,6 @@ func _ensure_modal_built() -> void:
 		tvb.add_child(kl)
 
 		var vl := Label.new()
-		vl.text = "--"
 		if body_semi != null:
 			vl.add_theme_font_override(&"font", body_semi)
 		vl.add_theme_font_size_override(&"font_size", 14)
@@ -1847,7 +1845,6 @@ func _ensure_modal_built() -> void:
 
 		var btn := Button.new()
 		btn.name = "HearthActionButton%d" % i
-		btn.text = ScreenWords.w("inn.hearth_activities.action_2", {"i": int((i + 1))})
 		btn.custom_minimum_size = Vector2(0.0, 30.0)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT

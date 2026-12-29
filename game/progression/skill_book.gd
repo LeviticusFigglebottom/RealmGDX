@@ -26,6 +26,7 @@ signal skill_rose(slot: int, skill_id: String, level: int)
 signal tier_opened(slot: int, skill_id: String, tier: int)
 signal perk_chosen(slot: int, skill_id: String, tier: int, perk_id: String)
 signal points_gained(slot: int, kind: String, count: int)
+signal used(slot: int, source_id: String)      # a doing the trees know, whatever it taught (ValleySchools: a teacher's drill)
 
 var rules: Dictionary = {}
 var attributes: Array = []                 # [{id, skills:[...]}] in order
@@ -34,6 +35,7 @@ var skill_order: Array[String] = []
 var perks: Dictionary = {}                 # id -> {id, skill, tier, side, effects:[{key, value, scope}]}
 var perk_pairs: Dictionary = {}            # "skill:tier" -> [a_id, b_id]
 var sources: Dictionary = {}               # id -> {skill, xp}
+var steps: Dictionary = {}                 # skill -> {key, value, ..}: what a teacher of the country shows (progression/schools.json)
 var effect_keys: Dictionary = {}           # key -> {op: add|mul, min, max, consumer, scopes}
 var words: Dictionary = {}                 # theme words: {attributes, skills, perks, lines}
 var rate_mult := 1.0                       # setting: how fast skills rise (progression.skill_speed)
@@ -61,6 +63,7 @@ func load_data(data: Variant = null, theme_words: Variant = null) -> bool:
 	attributes = (dd.get("attributes", []) as Array).duplicate(true)
 	effect_keys = (dd.get("effect_keys", {}) as Dictionary).duplicate(true)
 	sources = (dd.get("sources", {}) as Dictionary).duplicate(true)
+	steps = (dd.get("steps", {}) as Dictionary).duplicate(true)
 	_fx_kept.clear()
 	skills.clear()
 	skill_order.clear()
@@ -92,6 +95,8 @@ static func _read_files() -> Variant:
 	var rd: Dictionary = r
 	var out := {"rules": rd.get("rules", {}), "attributes": rd.get("attributes", []), "skills": [], "sources": {},
 		"effect_keys": (rd.get("effect_keys", {}) as Dictionary).duplicate(true), "perks": []}
+	var sch: Variant = DataPacks.load_json(TownSchools.REL)
+	out["steps"] = (sch as Dictionary).get("steps", {}) if sch is Dictionary else {}
 	for a_v: Variant in rd.get("attributes", []):
 		for s_v: Variant in (a_v as Dictionary).get("skills", []):
 			var f: Variant = DataPacks.load_json("%s/%s.json" % [DATA_DIR, String(s_v)])
@@ -368,7 +373,9 @@ func use(slot: int, source_id: String, amount: float = 1.0) -> Dictionary:
 	var cap_amt := float(src.get("max_per_use", 0.0))
 	if cap_amt > 0.0:
 		raw = minf(raw, cap_amt)
-	return practise(slot, skill_id, raw, source_id)
+	var out := practise(slot, skill_id, raw, source_id)
+	used.emit(slot, source_id)
+	return out
 
 
 ## Raw practice XP into a skill; returns {ok, skill, gained, level_before, level, tiers_opened, at_limit}.
@@ -573,7 +580,7 @@ func key_identity(key: String) -> float:
 func fx(slot: int, key: String, scope: String = "self") -> float:
 	if not _slots.has(slot) or not effect_keys.has(key):
 		return key_identity(key)
-	var now := (_slots[slot]["chosen"] as Dictionary).hash()
+	var now := fx_sign(slot)
 	var memo: Array = _fx_kept.get(slot, [])
 	if memo.is_empty() or int(memo[0]) != now:
 		memo = [now, {}]
@@ -585,10 +592,15 @@ func fx(slot: int, key: String, scope: String = "self") -> float:
 	return kept[k]
 
 
-var _fx_kept := {}                         # slot -> [hash of its choices, {"key|scope": value}]
+## What the answers of `fx` hang on: his choices, and the steps he was shown.
+func fx_sign(slot: int) -> int:
+	return (_slots[slot]["chosen"] as Dictionary).hash() * 31 + (_slots[slot].get("steps", []) as Array).hash()
 
 
-## `fx` worked out from the slot's perks.
+var _fx_kept := {}                         # slot -> [hash of its choices and steps, {"key|scope": value}]
+
+
+## `fx` worked out from the slot's perks and the steps its teachers showed it.
 func fx_now(slot: int, key: String, scope: String = "self") -> float:
 	var reg: Dictionary = effect_keys.get(key, {})
 	var mul := String(reg.get("op", "add")) == "mul"
@@ -599,6 +611,10 @@ func fx_now(slot: int, key: String, scope: String = "self") -> float:
 			if String(e.get("key", "")) != key or String(e.get("scope", "self")) != scope:
 				continue
 			v = v * float(e["value"]) if mul else v + float(e["value"])
+	for s: String in (_slots[slot].get("steps", []) if scope == "self" else []):
+		var sr: Dictionary = steps.get(s, {})
+		if String(sr.get("key", "")) == key:
+			v = v * float(sr["value"]) if mul else v + float(sr["value"])
 	return clampf(v, float(reg.get("min", -INF)), float(reg.get("max", INF)))
 
 
@@ -728,6 +744,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		for k_v: Variant in (tg["by"] as Array).slice(0, TAUGHT_MAX):
 			by.append(String(k_v))
 		st["taught"] = {"day": int((tg as Dictionary).get("day", 0)), "by": by}
+	TownSchools.kept(dd, st, steps)          # only once a teacher of the country was asked: older saves keep their bytes
 	var pr := {}
 	for k: Variant in (dd.get("practice", {}) if dd.get("practice") is Dictionary else {}):
 		pr[String(k)] = float(dd["practice"][k])
@@ -840,6 +857,20 @@ func note_taught(slot: int, day: int, who: String) -> void:
 	if not by.has(who):
 		by.append(who)
 	_slots[slot]["taught"] = {"day": day, "by": by}
+
+
+## Whether a teacher has shown this slot the step of `skill_id`, and the showing itself (for good; once).
+func has_step(slot: int, skill_id: String) -> bool:
+	return (state(slot).get("steps", []) as Array).has(skill_id)
+
+
+func give_step(slot: int, skill_id: String) -> bool:
+	if not _slots.has(slot) or not steps.has(skill_id) or has_step(slot, skill_id):
+		return false
+	var got: Array = (_slots[slot].get("steps", []) as Array).duplicate()
+	got.append(skill_id)
+	_slots[slot]["steps"] = got
+	return true
 
 
 ## Whether `slot` would get anything of a book now (data `rules.books`: {id: {skill, xp, attr, min, minutes}}):

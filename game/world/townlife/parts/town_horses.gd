@@ -200,6 +200,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 				_lead_out(lv, vm, slot, hid)
 				ok = true
 				said = word("bought", v)
+				TownMemory.note(lv.get(&"session"), slot, int(t.town_of(lv, String(biz["sid"])).get("settlement_id", 0)), TownMemory.ALL, "mount", String(v.get("name", "")))
 		"sell":
 			if hid in _his_to_sell(lv, vm, slot):
 				t.pay(lv, gives(hid))

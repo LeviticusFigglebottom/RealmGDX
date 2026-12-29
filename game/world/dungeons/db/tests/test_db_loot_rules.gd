@@ -46,6 +46,7 @@ func _initialize() -> void:
 		"a value outside its band": func(r: Dictionary, c: Dictionary) -> void: c.relics.r_jade_figure["value"] = 40.0,
 		"an unknown tool": func(r: Dictionary, c: Dictionary) -> void: c.tools.t_grapnel["tool"] = "teleporter",
 		"a dweller's coin past the room cap": func(r: Dictionary, c: Dictionary) -> void: c.goods.dragon["cp"] = 6.0,
+		"a den paid like a deep delve": func(r: Dictionary, c: Dictionary) -> void: r.caps.bounty["den"] = [150, 100],
 		"more draws than a room holds": func(r: Dictionary, c: Dictionary) -> void: r.rooms.relic["draws"] = 4,
 	}
 	var caught := 0
@@ -57,5 +58,8 @@ func _initialize() -> void:
 		var red := not bad.is_empty()
 		caught += 1 if red else 0
 		_ok(red, "LR2 planted fault caught: %s (%s)" % [name, bad[0] if red else "missed"])
+	var pay := ["den", "hold", "delve", "deep_delve"].map(func(z: String) -> int: return SiteLoot.bounty_cp({size = z}, true, true))
+	_ok(int(pay[1]) >= 75 and int(pay[1]) <= 120 and SiteLoot.bounty_cp({size = "hold"}, false, true) < int(pay[1]) and SiteLoot.bounty_cp({}, true, true) == 250,
+		"LR3 a hold cleared is paid about as a good errand (75), by the size of the place: %s; a place on no roster as before" % str(pay))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)

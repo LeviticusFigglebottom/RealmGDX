@@ -104,7 +104,7 @@ func _run() -> void:
 					for sol: Dictionary in pz.solutions:
 						vias[String(sol.via)] = int(vias.get(String(sol.via), 0)) + 1
 					# replay the solver's own shortest path through act, one player command at a time
-					var sv := SitePuzzleSolver.solve(pz)
+					var sv: Dictionary = (chk.ways as Dictionary)[String(pz.id)]
 					if bool(sv.ok) and not SitePuzzleSolver.replay(pz, sv.path) and replay_bad == "":
 						replay_bad = "%s %s" % [pz.id, pz.family]
 					for c: Dictionary in pz.clues:

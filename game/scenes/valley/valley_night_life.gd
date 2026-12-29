@@ -40,6 +40,7 @@ var _guard := 0
 var _t := 0.0
 var _gone: Dictionary = {}             # answers already used at this stop
 var _dear := 1                         # the fine's factor
+var _far := 0.0                        # how far off he may be while a country town's watchman comes to him (0: the rule's own lost_m)
 
 var _st: Dictionary = {}               # the state last seen (a load puts another one there)
 var _held: Dictionary = {}             # person -> {a, walk, pace, done}
@@ -120,12 +121,15 @@ func _abroad(lv: Node) -> bool:
 	var p := _pos(lv)
 	if law == null or p == Vector3.INF or bool(lv.get(&"_in_dungeon")) or bool(lv.get(&"on_the_road")) or law.serving(_slot(lv)) or ValleyPassage.is_running(lv):
 		return false
-	if p.length() > TOWN_M or ValleyRest.fight_refusal(lv, _slot(lv)) != "" or _dp(lv) == null:
+	var sid := law.here_sid()
+	if (sid == 0 and p.length() > TOWN_M) or ValleyRest.fight_refusal(lv, _slot(lv)) != "" or _dp(lv) == null:
 		return false
 	var pc: Variant = lv.get(&"player_ctrl")
 	var nav: TownNav = residents_of(lv).nav if residents_of(lv) != null else null
 	if (pc is PlayerController and (pc as PlayerController).interior != null) or (nav != null and nav.box_index_at(Vector2(p.x, p.z), 0.0) >= 0):
 		return false                    # under a roof: nobody is asked what he does at home
+	if sid != 0 and (ValleyLife.of(lv).room_of(lv, p) != "" or _under_roof(lv, sid, Vector2(p.x, p.z))):
+		return false
 	return ((_session(lv).get(&"deeds") as ValleyDeeds).arrest_goal(_slot(lv)) as Dictionary).is_empty()
 
 
@@ -134,10 +138,68 @@ static func on_duty(a: ValleyResidents.Agent) -> bool:
 	return String(a.person.get("role", "")) == "guard" and (bool(a.act.get("patrol", false)) or String(a.act.get("anchor", "")) == "watch_post")
 
 
+static func _towns(lv: Node) -> ValleyLawTowns:
+	return ValleyLawLife.of(lv).towns_of(lv) as ValleyLawTowns
+
+
+static func _under_roof(lv: Node, sid: int, p: Vector2) -> bool:
+	var tw := _towns(lv).town(sid)
+	for b: Dictionary in (tw.rec["buildings"] if tw != null else []):
+		var half := SettlementPlanner.own_half(b)
+		var to := p - Vector2(b["pos"])
+		if to.length() < half.length() and absf(to.dot(SettlementPlanner.in_world(b, Vector2(1, 0)))) < half.x and absf(to.dot(SettlementPlanner.in_world(b, Vector2(0, 1)))) < half.y:
+			return true
+	return false
+
+
+## The same in a town of the country: of its own watch, those out of doors. (Cloud X, the lead's thief's day: the curfew was proclaimed for
+## Keluthas and kept in Belorgard's streets.)
+func _seen_in_town(lv: Node, sid: int, within: float) -> Dictionary:
+	var dp := _dp(lv)
+	var towns := _towns(lv)
+	var tw := towns.town(sid)
+	if tw == null:
+		return {}
+	var p := _pos(lv)
+	var watch := dp.observers().filter(func(o: Dictionary) -> bool:
+		var a: SettlementCrowd.Agent = tw.by_key.get(String(o.key), null)
+		return a != null and not a.held and a.phase != SettlementCrowd.PH_INDOORS and towns.is_watch(tw, a.r) and _flat(o.pos, p) <= within)
+	if watch.is_empty():
+		return {}
+	var saw := CrimeWitness.witnesses(_store(lv), (_session(lv).get(&"deeds") as ValleyDeeds).join_slot(_slot(lv)), 0, p, watch, dp._los)
+	var best := {}
+	for o: Dictionary in watch:
+		if int(o.id) in saw and dp._los(o.pos, p) and (best.is_empty() or _flat(o.pos, p) < _flat(best.pos, p)):
+			best = o
+	return {} if best.is_empty() else {"id": towns.enrol(_store(lv), tw, (tw.by_key[String(best.key)] as SettlementCrowd.Agent).r), "key": String(best.key), "pos": best.pos}
+
+
+## Nobody of the watch is in the street of a town with a curfew: the nearest of them gets up and comes out, once he has been abroad OUT_S
+## seconds. {} while nobody does.
+const OUT_S := 25.0
+const OUT_M := 110.0
+var _abroad_s := 0.0
+
+
+func _comes_out(lv: Node, sid: int) -> Dictionary:
+	_abroad_s += TICK_S
+	if _abroad_s < OUT_S:
+		return {}
+	var towns := _towns(lv)
+	var tw := towns.town(sid)
+	var key := towns.watch_key(sid)
+	var a: SettlementCrowd.Agent = tw.by_key.get(key, null) if tw != null else null
+	if a == null or a.held or a.pos2.distance_to(Vector2(_pos(lv).x, _pos(lv).z)) > OUT_M:
+		return {}
+	return {"id": towns.enrol(_store(lv), tw, a.r), "key": key, "pos": a.pos}
+
+
 ## The watchman nearest the player of those who see him now (CrimeWitness: sight line, cone, the weather's and the dark's
 ## share, the notice die), of those on their round or at their post, and with nothing between them (a step heard through a
 ## wall is no man in the street): {id, key, pos} or {}.
 func _seen_by_watch(lv: Node, within: float) -> Dictionary:
+	if law_of(lv).here_sid() != 0:
+		return _seen_in_town(lv, law_of(lv).here_sid(), within)
 	var dp := _dp(lv)
 	var s := _store(lv)
 	var p := _pos(lv)
@@ -171,7 +233,9 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_acc = 0.0
 	_tick_curfew(lv)
 	_tick_bench(lv)
-	if mode == "" and _abroad(lv) and not bool(lv.call(&"_is_any_modal_open")):
+	if not _abroad(lv):
+		_abroad_s = 0.0
+	elif mode == "" and not bool(lv.call(&"_is_any_modal_open")):
 		_look_out(lv)
 
 
@@ -193,14 +257,15 @@ func _loaded(lv: Node, st: Dictionary) -> void:
 func _tick_curfew(lv: Node) -> void:
 	var s := _session(lv)
 	var t := now(lv)
-	var ev := ValleyNight.step_curfew(s, _store(lv).get(&"town_reasons") as Array, t)
+	var home := int(s.get(&"active_settlement_id"))
+	var ev := ValleyNight.step_curfew(s, _store(lv).get(&"town_reasons") as Array, t, home if _towns(lv).town(home) != null else 0)
 	if not ev.is_empty():
 		_post(lv, ev, t)
 		ValleyFirstHour.tell(lv, String(ev.text), "proclamation", 9.0)
 		last_line = String(ev.text)
 		_journal(lv, ValleyNight.word("journal"), String(ev.text))
 	var me := ValleyNight.slot_of(s, _slot(lv))
-	if ValleyNight.stands(s, t) and posmod(t, ValleyNight.DAY) / 60 == ValleyNight.from_hour() - 1 and int(me["bell"]) != ValleyNight.night_of(t):
+	if ValleyNight.stands(s, t) and ValleyNight.town_of(s) == law_of(lv).here_sid() and posmod(t, ValleyNight.DAY) / 60 == ValleyNight.from_hour() - 1 and int(me["bell"]) != ValleyNight.night_of(t):
 		me["bell"] = ValleyNight.night_of(t)
 		ValleyFirstHour.tell(lv, ValleyNight.word("reminder", {"from": ValleyNight.clock(ValleyNight.from_hour())}), "proclamation", 5.0)
 
@@ -227,11 +292,19 @@ func _look_out(lv: Node) -> void:
 	var s := _session(lv)
 	var t := now(lv)
 	var me := ValleyNight.slot_of(s, _slot(lv))
-	if ValleyNight.in_hours(s, t):
+	var here := law_of(lv).here_sid()
+	if ValleyNight.in_hours(s, t) and ValleyNight.town_of(s) == here:
 		if planted_blind_watch or ValleyNight.stopped(s, _slot(lv), t):
 			return
 		var g := _seen_by_watch(lv, INF)
+		var out_of_bed := false
+		if g.is_empty() and here != 0:
+			g = _comes_out(lv, here)
+			out_of_bed = not g.is_empty()
 		if not g.is_empty():
+			_abroad_s = 0.0
+			_far = _flat(g.pos, _pos(lv)) + 12.0 if here != 0 else 0.0
+			_pursuit.crowd = SettlementTalk.crowd_of(lv) if here != 0 else null
 			_guard = int(g.id)
 			_errand.guard_key = String(g.key)
 			_pursuit.player_slot = _slot(lv)
@@ -240,7 +313,7 @@ func _look_out(lv: Node) -> void:
 			mode = "come"
 			_t = 0.0
 			last_stop = ""
-			_say(lv, ValleyNight.word("hail", {"name": _name(lv, _guard)}))
+			_say(lv, ValleyNight.word("comes_out" if out_of_bed else "hail", {"name": _name(lv, _guard)}))
 			return
 	var h := posmod(t, ValleyNight.DAY) / 60
 	if int(me["word"]) != ValleyNight.night_of(t) and (h >= int(ValleyNight.cfg("curfew", "word_from_hour", 22)) or h < int(ValleyNight.cfg("curfew", "word_until_hour", 5))):
@@ -248,7 +321,7 @@ func _look_out(lv: Node) -> void:
 		if not o.is_empty():
 			me["word"] = ValleyNight.night_of(t)
 			var title := ValleyRegard.title(s, _slot(lv))
-			var pool: Array = (ValleyNight.data()["words"] as Dictionary).get("word_rank" if title != "" else "word_calm", [])
+			var pool: Array = (ValleyNight.data()["words"] as Dictionary).get("word_rank" if title != "" else "word_calm" if here == 0 else "word_town", [])
 			var i := int(ValleyNight.throw(s, ValleyNight.night_of(t), int(o.id), _slot(lv), "word") * float(pool.size()))
 			_say(lv, VoiceWords.fill(String(pool[mini(i, pool.size() - 1)]), {"name": _name(lv, int(o.id)), "title": title}))
 
@@ -270,7 +343,7 @@ func _tick_watch(lv: Node, dt: float) -> void:
 		"come":
 			if d <= ValleyNight.num("curfew", "speak_m", 2.6) and not bool(lv.call(&"_is_any_modal_open")):
 				_open_stop(lv, "")
-			elif d > ValleyNight.num("curfew", "lost_m", 32.0) or _t > ValleyNight.num("curfew", "come_s", 50.0):
+			elif d > maxf(ValleyNight.num("curfew", "lost_m", 32.0), _far) or _t > ValleyNight.num("curfew", "come_s", 50.0) * (2.0 if _far > 0.0 else 1.0):
 				_say(lv, ValleyNight.word("lost"))
 				_end_stop(lv, "lost")
 		"wait":              # the card was put away without an answer: he asks again, and walking off is running

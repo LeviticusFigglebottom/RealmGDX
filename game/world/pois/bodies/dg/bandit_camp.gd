@@ -56,6 +56,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	for q in 5:
 		c.take(side * 1.6 * float(q) / 4.0, lerpf(6.4, -4.4, float(q) / 4.0), 1.0, 1.5)
 	_hollow(c, e, spec, way, side, lived, raided)
+	_shelf(c, spec)
 	_lookout(c, e, spec, lx, high, side, lived, gone)
 	_ground(c, spec)
 	_fire(c, e, spec, side, lived, raided, gone)
@@ -99,7 +100,8 @@ static func _hollow(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, way: Array[Vec
 	if lived:
 		D.lantern(c, Vector3(x + 1.0, hv - 0.25, -6.9), true, 5.0, 0.9)
 	c.hook("act:raid", Vector3(x, 0.0, -5.2), PI)
-	c.hook("way", Vector3(x, 0.0, -5.0), PI)
+	for q3: Vector3 in [Vector3(0.0, 0.0, 11.4), Vector3(0.0, 0.0, 7.6), Vector3(side * 0.4, 0.0, 3.0), Vector3(x, 0.0, -2.6), Vector3(x, 0.0, -5.0)]:      # in by the gap, past the fire
+		c.hook("way", q3, PI)
 	c.hook("inside", Vector3(x, 0.0, -6.8), PI)
 	c.take(x, -5.0, 1.8, 1.6)
 
@@ -155,11 +157,59 @@ static func _lookout(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, x: float, hig
 	c.hook("person:lookout", f.w(Vector3(0.1, 0.0, 0.2)))
 
 
+## Where the land lies under the camp's floor the yard is a shelf of earth: whole under everything that stands on it. From its rim it
+## goes down till it meets the land, no steeper than it must: along the whole front one voxel at a time, for there he walks up; elsewhere in
+## ledges as high as a man's chest (every riser costs its whole length in triangles). The contract's own bank (`PoiBody._bank`)
+## finds the ground taken. On level ground there is none of it.
+static func _shelf(c: PoiCanvas, spec: Dictionary) -> void:
+	if (spec.get("relief", PackedFloat32Array()) as PackedFloat32Array).is_empty():
+		return
+	const T := 4                                                  # what is asked of the land is asked by the half metre
+	const LEDGE := 10
+	var soil := c.shade("soil", 1)
+	var out := Vector2(float(c.cx - PoiCanvas.BORDER), float(c.cz - PoiCanvas.BORDER)) * D.S
+	var rim := c.half - Vector2(5.2, 5.2)                         # its corners are round: 4.4 m
+	var way := maxf(minf(out.x - rim.x, out.y - rim.y) - 5.2, 2.0)       # so far it can run before the canvas ends
+	var lay := c.sx * c.sz
+	var was := c.vol.get_data()
+	for kt in range(0, c.sz, T):
+		for it in range(0, c.sx, T):
+			var p := c.at_m(it + T / 2, c.gy, kt + T / 2)
+			var l := PoiBody.land_at(spec, p.x, p.z)
+			if l > -0.06:
+				continue
+			var g := c.gy + int(roundf(l * PoiCanvas.INV))
+			# Its underside, which nobody sees, follows the land in steps of a metre: every contour of it costs what one of the top does.
+			var lb := PoiBody.land_at(spec, (float(it / 8 * 8 + 4 - c.cx)) * D.S, (float(kt / 8 * 8 + 4 - c.cz)) * D.S)
+			var under := maxi(c.gy + int(floorf(lb - 0.5)) * 8, 1)
+			var turf := c.shade("ground", it / 32, kt / 32)
+			var q := Vector2(absf(p.x), absf(p.z)) - rim
+			var n8 := (VoxelVolume.value_noise(float(it / 8) / 5.0, float(kt / 8) / 5.0, c.seed_v + 17) - 0.5) * 1.6 * clampf((absf(p.x) - 2.0) / 3.0, 0.0, 1.0)
+			var far := q.max(Vector2.ZERO).normalized() * (4.4 + way) + rim
+			var fall := -PoiBody.land_at(spec, (minf(far.x, out.x) if q.x > 0.0 else absf(p.x)) * signf(p.x), (minf(far.y, out.y) if q.y > 0.0 else absf(p.z)) * signf(p.z))
+			var lean := clampf(fall / way, 0.5, 0.92)
+			var corner := q.x > 0.0 and q.y > 0.0
+			for k in range(maxi(kt, PoiCanvas.BORDER), mini(kt + T, c.sz - PoiCanvas.BORDER)):
+				for i in range(maxi(it, PoiCanvas.BORDER), mini(it + T, c.sx - PoiCanvas.BORDER)):
+					var at := i + k * c.sx + (c.gy - 1) * lay
+					if was[at] != 0:
+						continue
+					var y := c.gy - 1
+					if was[at + lay] == 0:
+						var e := q if corner else Vector2(absf(float(i - c.cx) + 0.5), absf(float(k - c.cz) + 0.5)) * D.S - rim
+						var d := e.max(Vector2.ZERO).length() - 4.4 + n8
+						if d > 0.0:
+							var n := int(ceilf(d * lean * PoiCanvas.INV))
+							y -= n if e.y >= e.x and p.z > 0.0 else (n + LEDGE - 1) / LEDGE * LEDGE
+					if y < g or y < 2:
+						continue
+					c.vol.fill_column(i, k, mini(under, maxi(y - 8, 1)), y - 1, soil)
+					c.vol.set_voxel(i, y, k, turf)
+
+
 ## Trodden earth, flush with the grass.
 static func _ground(c: PoiCanvas, spec: Dictionary) -> void:
 	for k in range(c.vk(-3.4), c.vk(13.6)):
-		if k > c.vk(10.6) and PoiBody.land_at(spec, 0.0, float(k - c.cz) * D.S) < -0.15:
-			break                                   # here the bank begins
 		for i in range(c.vi(-6.0), c.vi(6.0)):
 			var p := c.at_m(i, c.gy, k)
 			var d := minf(Vector2(p.x / 5.6, (p.z - 1.0) / 4.4).length(), maxf(absf(p.x) / 1.5, absf(p.z - 9.0) / 4.4))

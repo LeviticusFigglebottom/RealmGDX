@@ -3,7 +3,8 @@
  "schema_version": 1,
  "kind": "cave",
  "programme": {
-  "built_for": "nobody: water cut it through the rock, and every creature since has used it for shelter",
+  "built_for": "shelter",
+  "wild_origin": "Nobody built this: water cut it through the rock, and every creature since has used it for shelter",
   "rooms": [
    {
     "purpose": "cave_mouth",

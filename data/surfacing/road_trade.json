@@ -1,0 +1,50 @@
+{
+  "format": "road-trade/1",
+  "doc": "Cloud U (docs/cloud/u/TRADE_ROADS.md): places that need each other, on the road. One carter serves each pair of places of this country of which one makes what the other lacks (TownNiches: a record's makes, wares, lacks): out with the load, home with what the other makes or empty. TradeRuns reads it. home: what the journey's home sells and sends for (it has no niche of its own). held: why no cart sets out, by the town's trouble (TownLife.crises_at) and the river. Words: {ware} the load, {from} where it is made, {to} who lacks it, {place} the town of the matter, {name} the carter.",
+  "home": {"goods": ["grain"], "wares": ["flour"], "wants": 2},
+  "from_h": 7,
+  "jitter_min": 90,
+  "day_min": 720,
+  "rest_days": 0,
+  "most_pairs": 12,
+  "stock": 3,
+  "not_a_load": ["everything", "what the carters leave"],
+  "goods": {"grain": "grain", "meat_fish": "salt meat", "timber": "timber", "stone": "stone", "iron": "iron", "tools_weapons": "tools", "cloth": "cloth", "luxury": "fine wares"},
+  "party": {"words": "carter", "people": [1, 2], "animals": {"species": "mule", "outfit": "pack_load", "count": [2, 3]}, "speed_mps": 1.0, "role": "merchant", "teller": "traveller", "trades": true},
+  "stops": {"maker": ["siege", "plague", "famine", "unrest", "fire"], "buyer": ["siege", "plague"]},
+  "dear": {"doc": "What a place that lacks a good pays against the usual price: the level of the talk.", "levels": [1.2, 1.8, 2.6]},
+  "hear": {"from_h": 9, "to_h": 17},
+  "body": {
+    "out": [
+      "\"{Ware} for {to}.\" {name} slaps the load. \"They have none of their own. They'd never say so, but look at their faces when I turn in.\"",
+      "\"{Ware}, out of {from}. {to} can't do without it, and {from} can't eat it, so here I am in between.\"",
+      "{name} walks beside the mules to spare them. \"{Ware} for {to}. Heavy going there, light going home.\"",
+      "\"If I stay at home one week, {to} runs out of {ware},\" says {name}. \"My wife says that is no reason to look so pleased.\""
+    ],
+    "back": [
+      "\"I took {ware} to {to}, and I'm bringing {load} home. In {from} they've none of it.\"",
+      "\"{Load}, for {from}. Never go home empty, my father said. He was thinking of my mother.\""
+    ],
+    "back_empty": [
+      "The mules step out, unloaded. \"All sold in {to},\" says {name}. \"They'd buy twice as much {ware} if I had the backs to carry it.\"",
+      "\"Empty, and glad of it. {to} has its {ware}, and I'm for {from} and my own bed.\""
+    ]
+  },
+  "news": {
+    "held": {
+      "siege": "\"No {ware} for {to} this week. There is an army round {place}, and it doesn't let mules through.\"",
+      "plague": "\"There's sickness in {place}. I leave my load at the first house and shout. That's how {to} gets its {ware} now, when it gets any.\"",
+      "famine": "\"They're hungry in {place}. A man won't load {ware} on an empty belly, so {to} waits.\"",
+      "unrest": "\"In {place} they are throwing things. {Ware} for {to} can wait until they've thrown them all.\"",
+      "fire": "\"It burned in {place}. They're clearing up, and nobody has a hand free to load {ware} for {to}.\"",
+      "flood": "\"The river's up over the planks. {Ware} for {to} stays on this side until it has thought better of it.\""
+    },
+    "dear": [
+      [],
+      ["\"They are short of {ware} in {to}. It costs more there than it did. Bring some, if you've a strong back.\"", "\"The price of {ware} is up in {to}. Not much. Enough for them to ask me about the road before they ask about my wife.\""],
+      ["\"In {to} they pay nearly double for {ware}. In {from} they fall over it.\"", "\"They ran out of the front door for my {ware} in {to}. I could have asked twice the price. I did, nearly.\""],
+      ["\"Name your price for {ware} in {to}, and they'll pay it, and hate you for it. It comes out of {from}.\"", "\"A man in {to} offered me his good boots for {ware}. I had none left. Go to {from} and load up, that's my advice.\""]
+    ]
+  },
+  "hear_line": "{name} is on the road to {to} with {ware} from {from}."
+}

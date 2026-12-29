@@ -569,6 +569,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	_reconcile(slot)
 	_move_in(slot, bid)
 	book.set_hearth_home(slot, bid)
+	TownMemory.note(session, slot, int(h.get("sid", 0)), TownMemory.ALL, "house", String(h["label"]))
 	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
 
 

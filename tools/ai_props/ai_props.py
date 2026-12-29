@@ -31,8 +31,10 @@ import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_mounts  # noqa: E402
 import aip_places  # noqa: E402
+import aip_prides  # noqa: E402
 import aip_squares  # noqa: E402
 import aip_stations  # noqa: E402
+import aip_table  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
 
@@ -86,6 +88,8 @@ SHEETS = [
     *aip_places.SHEETS,
     # What a square holds because of the world it lies in (aip_squares.py, cloud PR).
     *aip_squares.SHEETS,
+    # The one thing each town is proud of (aip_prides.py, cloud CT).
+    *aip_prides.SHEETS,
 ]
 LINEUP = ["songbird:bird_perch", "crow:crow_perch", "rabbit:rabbit_sit", "fox:fox_stand", "wolf:wolf_stand", "boar:boar_stand",
           "hind:deer_stand", "stag:stag_stand", "mule:mule_stand", "pack mule:mule_pack_stand", "stool:stool", "bench:bench",
@@ -99,6 +103,8 @@ def build_all():
     models.update(aip_stations.build())
     models.update(aip_places.build())
     models.update(aip_squares.build())
+    models.update(aip_prides.build())
+    models.update(aip_table.build())
     models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models

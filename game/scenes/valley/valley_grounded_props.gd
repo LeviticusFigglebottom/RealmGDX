@@ -595,7 +595,7 @@ func sync_caravans() -> void:
 	var traffic := _traffic()
 	var raw: Array = traffic.roster() if traffic != null else []
 	var raided := {}
-	for p: Dictionary in cv.parties():
+	for p: Dictionary in (cv.parties() if cv.raid_or_unbound() else [] as Array[Dictionary]):
 		var tid := int(p["traffic_id"])
 		if String(p["status"]) != "raided":
 			continue

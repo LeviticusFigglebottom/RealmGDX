@@ -256,7 +256,16 @@ func _test_knob_parsing_and_validation() -> void:
 
 # ------------------------------------------------------------------ K1-K4: Live runtime config overrides
 
+var _stage_at := 0
+
+func _stage(what: String) -> void:
+	var now := Time.get_ticks_msec()
+	print("  [stage] %s (the one before took %.1f s)" % [what, (now - _stage_at) / 1000.0])
+	_stage_at = now
+
+
 func _run_knob_world(overrides: Dictionary) -> Dictionary:
+	_stage("an inn, %d settings of its own" % overrides.size())
 	var sc: Node = load(SCENE).instantiate()
 	sc.set("auto_local_player", false)
 	sc.apply_config_overrides(overrides)
@@ -264,6 +273,7 @@ func _run_knob_world(overrides: Dictionary) -> Dictionary:
 	await process_frame
 	while not sc.mview.stream.complete():
 		await frames(2)
+	_stage("drawn; will and the clock")
 	var b = sc.get("bubble")
 	var reg: MatterRegistry = sc.get("registry")
 	var region: MatterRegion = sc.get("region")
@@ -292,6 +302,7 @@ func _run_knob_world(overrides: Dictionary) -> Dictionary:
 	out.ticks_10s = b.store.tick - t0
 
 	# K2: ignite the strongroom door and observe fire response behavior
+	_stage("the strongroom's door burns")
 	var alarms := [0]
 	b.fire.alarm_raised.connect(func(_id: int, _f: Dictionary) -> void: alarms[0] += 1)
 	var sd: Dictionary = sc.get("strong_door")
@@ -303,6 +314,8 @@ func _run_knob_world(overrides: Dictionary) -> Dictionary:
 	var acting := {}
 	for k in 45:
 		await frames(30)
+		if k % 9 == 8:
+			_stage("the fire, %d s of 22" % ((k + 1) / 2))
 		for id in b.fire.intents:
 			var kind := String(b.fire.intents[id].kind)
 			if kind != "idle":

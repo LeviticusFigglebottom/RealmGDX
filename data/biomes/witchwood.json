@@ -260,6 +260,11 @@
       "weight": 3
     },
     {
+      "poi": "blight_heart",
+      "weight": 0.7,
+      "since": 2
+    },
+    {
       "poi": "sacrificial_altar",
       "weight": 1.5
     },

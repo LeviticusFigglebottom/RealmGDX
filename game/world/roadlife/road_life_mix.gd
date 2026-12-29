@@ -125,6 +125,26 @@ static func in_camp_hours(d: Dictionary, hour: float, spec: Dictionary = {}) -> 
 	return (h >= a or h < b) if a > b else (h >= a and h < b)
 
 
+## The facts who sets out hangs on, by name: what `multiplier` and `weights` read. The others (his purse, his name) change nobody.
+const READ_BY_ALL: Array[String] = ["armies_near", "danger", "fair", "market_day", "season_winter", "storm", "war"]
+
+static func facts_read(d: Dictionary) -> Array[String]:
+	var names := {}
+	for k in READ_BY_ALL:
+		names[k] = true
+	var ks := kinds(d)
+	for id: String in ks:
+		var spec: Dictionary = ks[id]
+		names[String(spec.get("needs", ""))] = true
+		for fk: Variant in (spec.get("mult", {}) as Dictionary):
+			names[String(fk)] = true
+	names.erase("")
+	var out: Array[String] = []
+	out.assign(names.keys())
+	out.sort()
+	return out
+
+
 static func is_fair(d: Dictionary, day: int) -> bool:
 	var t: Dictionary = d.get("time", {}) as Dictionary
 	var every := maxi(1, int(t.get("fair_every_days", 28)))

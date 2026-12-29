@@ -59,6 +59,18 @@ func _roster() -> Array:
 	return r if r is Array else []
 
 
+## True when some cart of the road is raided, or one still waits for its caravan (`parties` binds it). While neither is so
+## nothing of `parties` changes the road's wrecks, and the props, which look eleven times a second, need not ask the
+## Chronicle for every caravan of the realm.
+func raid_or_unbound() -> bool:
+	for g: Variant in _roster():
+		if g is Dictionary and String((g as Dictionary).get("type", "")) in CART_TYPES:
+			var st: Dictionary = _state.get(int((g as Dictionary)["id"]), {})
+			if int(st.get("caravan_id", -1)) < 0 or String(st.get("status", "on_road")) == "raided":
+				return true
+	return false
+
+
 func _chronicle_caravans() -> Array:
 	if session == null or session.chronicle == null:
 		return []

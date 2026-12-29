@@ -24,7 +24,7 @@ extends SceneTree
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 ## New Journey worlds (a war seen in the watch world may end before the journey's start date: the valley then lives on,
 ## a day at a time, until its realm is at war again with a host in the field).
-const SEEDS := [7]
+const SEEDS := [11]
 const MAX_WAR_WAIT_D := 240
 const DT := 0.05
 const MAX_WAIT_H := 24 * 30
@@ -89,34 +89,18 @@ func _make_launcher() -> RealmLauncher:
 	return launcher
 
 
-## New Journey: "A Land at War", `seed_v`, the first start town whose realm is at war with a host in the field.
+## New Journey: "A Land at War", `seed_v`, the town whose serjeant calls for men. Of the seeds 1 to 14 it is his own realm's war on 11 alone.
 func _journey(launcher: RealmLauncher, seed_v: int) -> Dictionary:
 	var menu := launcher.menu_node
 	var ex := menu.select_experience("war")
 	menu.set_world_seed(seed_v)
-	var booted := menu.start_watch_world(5)
-	if not bool(booted.get("ok", false)) or not bool(ex.get("ok", false)):
-		return {"ok": false, "error": "watch world: %s / %s" % [String(booted.get("error", "")), String(ex.get("error", ""))]}
+	# As a player's own beginning does: the history runs on until a town calls for men (WarStart), and the journey begins there. (The test
+	# used to grow a world of its own and pick a town at war in it; the journey then began elsewhere, in a realm at peace.)
+	var grown := menu.prepare_spawn_picker()
+	var sid := int(menu._war_town)
+	if not bool(grown.get("ok", false)) or not bool(ex.get("ok", false)) or sid == 0:
+		return {"ok": false, "error": "no town calls for men: %s / %s" % [String(grown.get("error", "")), String(ex.get("error", ""))]}
 	var ch: Object = menu.watch_mode.ch
-	var realms := {}
-	for r_v: Variant in ch.call(&"get_realms"):
-		realms[int((r_v as Dictionary).id)] = r_v
-	var armies := {}
-	for p_v: Variant in ch.call(&"get_parties"):
-		if String((p_v as Dictionary).get("kind", "")) == "army":
-			armies[int((p_v as Dictionary).id)] = p_v
-	var owner_of := {}
-	for s_v: Variant in ch.call(&"get_settlements"):
-		owner_of[int((s_v as Dictionary).id)] = int((s_v as Dictionary).get("owner", 0))
-	var sid := 0
-	for row_v: Variant in menu.spawn_picker.inspect_settlements(ch):
-		var r: Dictionary = realms.get(int(owner_of.get(int((row_v as Dictionary).id), 0)), {})
-		if not Array(r.get("enemies", PackedInt64Array())).is_empty() and armies.has(int(r.get("army", 0))):
-			sid = int((row_v as Dictionary).id)
-			break
-	if sid == 0:
-		return {"ok": false, "error": "no start town at war with a host out"}
-	print("  watch world: start town %d of realm %d (tick %d)" % [sid, int(owner_of.get(sid, 0)), int(ch.call(&"get_tick"))])
 	var gen := menu.spawn_picker.generate_backgrounds(ch, sid, 0)
 	var bgs: Array = gen.get("backgrounds", [])
 	if bgs.is_empty():

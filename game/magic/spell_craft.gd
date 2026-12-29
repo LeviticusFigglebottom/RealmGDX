@@ -218,9 +218,12 @@ func check(slot: int, kind: String, id: String, place: String, terms: Dictionary
 	if place == "tutor":
 		out["owed"] = owed(slot) > 0
 		out["price_cp"] = 0 if bool(out["owed"]) else ceili(float(out["price_cp"]) * float(terms.get("pace", 1.0)))
+	var mine: bool = place == "master" and id in (terms.get("schools", []) as Array)      # a master of the country's towns teaches what his school does (ValleySchools)
+	if mine:
+		out["price_cp"] = ceili(float(out["price_cp"]) * float(terms.get("pace", 1.0)))
 	if knows(slot, kind, id):
 		out["reason"] = "known"
-	elif r.is_empty() or String(r.get("at", "")) != place or (place == "tutor" and terms.is_empty()) or not teaches(place) or (kind == "schools" and not school_on(id)):
+	elif r.is_empty() or (String(r.get("at", "")) != place and not mine) or (place == "tutor" and terms.is_empty()) or not teaches(place) or (kind == "schools" and not school_on(id)):
 		out["reason"] = "not_here"
 	elif String(terms.get("refuses", "")) != "":
 		out["reason"] = String(terms["refuses"])

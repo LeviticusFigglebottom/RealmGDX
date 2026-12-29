@@ -95,7 +95,9 @@ class RegionTerrain extends CountryTerrain:
 	func river_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
-		return bool((d.call(&"sample_biome", x, z) as Dictionary).get("building_clear", true))
+		return (d as RegionDesign).pad_weight(x, z) < 0.5
+	func grounds(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+		return (d as RegionDesign).sample_heights(xs, zs)
 	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
 		var box := PoiBody.corners(mid, half, yaw)
 		var far := half.length() + 90.0
@@ -313,6 +315,8 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
+		if first and row.has("since"):               # a kind this land has offered only since: not in the first country
+			continue
 		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
