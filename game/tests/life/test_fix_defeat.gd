@@ -10,6 +10,7 @@ extends SceneTree
 ##   DF4  he wakes clear of those foes: no live foe within SAFE_M, out of the camp's leash
 ##   DF5  he wakes on his feet with enough health (>= 25 %) and a real grace (>= 5 s, was 1 s)
 ##   DF6  one defeat is one consequence: 25 s later no second defeat, the camp has stood down
+##   DF6b his own blow ends the grace: he does not fight untouchable
 ##   DF7  the clock and the sky agree after the lost hours (lane N's one clock path; SKIP until it is merged)
 ##   DF8  PLANTED FAULT: the DF4 check rejects the spot where he fell (it would catch a wake among the foes)
 ##   wolf den (the deepwood pack):
@@ -331,6 +332,15 @@ func _run() -> void:
 	var ns := await no_second_defeat(w)
 	_gate("DF6", bool(ns.ok) and not bool(ns.fighting), "one defeat, one consequence: no second defeat, the camp stood down",
 		"defeats +%d, hp %.0f lowest %.0f, still fighting %s" % [int(ns.seq), float(ns.hp0), float(ns.lowest), str(ns.fighting)])
+	# DF6b: the grace is for getting away. Whoever strikes gives it up; standing still keeps it (the plant).
+	v._revive_grace_t = 8.0
+	await _frames(4)
+	var kept := v._revive_grace_t
+	var struck := v.player_actor.fsm.begin_attack(&"right")
+	await _frames(3)
+	_gate("DF6b", struck and kept > 7.0 and v._revive_grace_t <= 0.0, "his own blow ends the grace, nothing else does",
+		"struck %s, standing still %.1f s, after the blow %.1f s" % [struck, kept, v._revive_grace_t])
+	await _idle(1.0)
 	clock_check("DF7", w)
 
 	# ---- the wolf den ----
