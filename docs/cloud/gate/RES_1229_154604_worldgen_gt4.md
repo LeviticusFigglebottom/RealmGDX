@@ -1,6 +1,6 @@
-# Result 1229_154604_worldgen_gt4 (part, 16:11 UTC, 5 to come)
+# Result 1229_154604_worldgen_gt4 (part, 16:14 UTC, 4 to come)
 - branch: claude/prod-worldgen-r29; run on d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 3 not green; SCRIPT ERROR 15
+- 3 pass, 3 not green; SCRIPT ERROR 15
 
 **test_quarters, one row red:** seed 1 hamlet_6 (pens, round): the first thing of its row, great_pens, found no place in the middle, so the audit reads the second, a water_trough (`first` is false, quarter.gd:1221 and :1243). All other hamlets of seeds 1, 3 and 4 have no fault, the pens of seed 3 hamlet_3 and seed 4 hamlet_5 too. The suite is new on this branch, so 86ae59887d has nothing to compare. Why the pens did not fit there I have not looked for.
 
@@ -17,6 +17,7 @@
 | test_parish | - | RED (exit 1) | 373 | 3.1 | 15 | - | d8ce9fd4 |
 | test_hamlets_whole | - | PASS | 179 | 3.2 | 0 | - | d8ce9fd4 |
 | test_settlement_doors | --fixed-fps 60 | RED (exit 1) | 401 | 6.4 | 0 | - | d8ce9fd4 |
+| test_place_works | - | PASS | 235 | 3.2 | 0 | - | d8ce9fd4 |
 
 test_quarters, the failing lines:
 ```
@@ -53,4 +54,4 @@ FAIL seed 2: the player's body walks in through 30 of 39 doorways and stands on 
 SUMMARY 29/30
 ```
 
-To come: test_settlement_planner, test_place_works, test_quarter_things, test_common_rules, test_settlement_doors on 86ae5988
+To come: test_settlement_planner, test_quarter_things, test_common_rules, test_settlement_doors on 86ae5988
