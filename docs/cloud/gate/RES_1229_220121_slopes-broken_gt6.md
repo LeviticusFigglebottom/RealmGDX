@@ -1,6 +1,6 @@
-# Result 1229_220121_slopes-broken_gt6 (part, 2 to come, by GT6)
+# Result 1229_220121_slopes-broken_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-slopes-r29 @ 4e013a61; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_herds_unseen, test_wild_monsters, test_walk_round_live, test_every_script_loads, 22:02 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_
 | test_rock_in_country | 4e013a61 | **FAIL** rc=1 | 261 | 4.5 | 0 |
 | test_herds_unseen | 4e013a61 | pass | 62 | 3.0 | 0 |
 | test_wild_monsters | 4e013a61 | pass | 105 | 3.1 | 0 |
+| test_every_script_loads | 4e013a61 | pass | 163 | 3.0 | 0 |
 
 **test_rock_bars** @ 4e013a61 (rc=1, 265 s)
 ```
