@@ -946,3 +946,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:02 UTC: GT3 takes of 1229_220150_people (1910017e): test_town_dead test_struck_people. Results in RES_1229_220150_people_gt3.md.
 - 2026-12-29 22:02 UTC: GT3 takes of 1229_220153_people (1910017e): test_first_evening_hall test_wind_mercy_lock test_keys_owner_valley test_every_script_loads. Results in RES_1229_220153_people_gt3.md.
 - 2026-12-29 22:04 UTC: 1229_220150_people: test_town_dead and test_struck_people on 1910017e run now, everything else of GT3 stands back for them.
+- 2026-12-29 22:07 UTC: HOLDS THE BUILD, 1229_220150_people: test_town_dead on 1910017e has four reds so far: TD1 the key offers her no hand (twice), TD5 what is on the dead is not taken (0), and is offered again. Lines in RES_1229_220150_people_gt3; the rest follows in minutes.
