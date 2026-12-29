@@ -62,6 +62,9 @@ var _t := 0.0
 var last_said := ""                   # tests
 var warnings := 0                     # tests
 var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
+var _eyed: ValleyResidents.Agent = null      # whoever stands before his drawn weapon: their body is described before he strikes
+var _eye_t := 0.0
+const EYE_S := 0.2
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
 var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
@@ -107,6 +110,10 @@ func tick(dt: float) -> void:
 	if lv == null or res == null or _enc() == null or lv.player_actor == null:
 		return
 	var hero := lv.player_actor
+	_eye_t -= dt
+	if _eye_t <= 0.0:
+		_eye_t = EYE_S
+		_look_ahead(hero)
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
 		_swing = hero.fsm.swing_id
 		raised(hero, hero.fsm.heavy)
@@ -147,6 +154,23 @@ func raised(hero: RigActor, heavy: bool) -> void:
 	_try_body(hero)
 
 
+## The describing takes the worker some 20 ms, and a slow frame has none to wait in: it is asked for as soon as somebody stands
+## before a drawn weapon, or is locked on.
+func _look_ahead(hero: RigActor) -> void:
+	var lv := valley()
+	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
+	var a: ValleyResidents.Agent = _before(hero, locked) if hero.rig != null and (not hero.rig.stowed or locked != "") else null
+	if a != null and rows.has(a.eid):
+		a = null
+	if a == _eyed or not _wait.is_empty():
+		return
+	if _eyed != null and _res()._rigs != null:
+		_res()._rigs.forget("fight:%d" % _eyed.eid)
+	_eyed = a
+	if a != null:
+		_described_soon(a)
+
+
 func _described_soon(a: ValleyResidents.Agent) -> bool:
 	return _res().look_again_soon(a, "fight:%d" % a.eid)
 
@@ -154,6 +178,7 @@ func _described_soon(a: ValleyResidents.Agent) -> bool:
 func _drop_wait() -> void:
 	if not _wait.is_empty() and _res()._rigs != null:
 		_res()._rigs.forget("fight:%d" % (_wait["a"] as ValleyResidents.Agent).eid)
+		_eyed = null
 	_wait = {}
 
 
