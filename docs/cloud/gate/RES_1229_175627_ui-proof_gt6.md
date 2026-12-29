@@ -6,6 +6,10 @@ taken by GT6: suites test_keys_after_the_pack, test_keys_photo, test_keys_photo_
 
 GT6 takes besides, 18:04 UTC: test_n_evening; .
 
+- **test_voice_conductor does not compile** on 7a1860f5: line 206 (the new VC5 row) gives `_ok` its words and its condition in the wrong order; the signature is (tag, what, cond, detail). In a copy with the two exchanged the suite is green, VC5 too: the row REPAIRED_COPY below.
+- **test_keys_photo_valley PH4** is red: for the six nearest people no talk opened with a picture (`shot` stayed empty). Which of the two halves fails, the test does not say.
+- test_n_evening_e2e was not asked for (the request says test_n_evening); it ran by my mistake, and both are in the table.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_keys_after_the_pack | 7a1860f5 | pass | 155 | 5.6 | 0 |
