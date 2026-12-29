@@ -44,7 +44,9 @@
 	},
 	"cast": {
 		"orin_forge": [["guild_seat"], ["marry_above", "marta_quillfeather"]],
-		"maelis_coin": [["guild_seat"], ["counting_house"]],
+		"marta_quillfeather": [["guild_seat"]],
+		"lyra_fenwick": [["guild_seat"]],
+		"maelis_coin": [["counting_house"]],
 		"tessa_road": [["second_wagon"], ["avenge_wrong", "bandit_cleaver"]],
 		"dain_copper": [["next_harvest", "wendel_marsh"]],
 		"vela_loom": [["wide_loom"]],

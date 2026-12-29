@@ -552,18 +552,28 @@
      "sum": "{b} gave {a} the far slope, all but the corner where the dog lies.",
      "after": {
       "body": "Ten paces, {b} said. I measured. And every morning somebody's been and pulled the weeds round that stone. It isn't me. I've not said anything. You don't, to somebody on their knees in the mud."
+     },
+     "mark": {
+      "look": "A heap of stones, and nobody digs roots within ten paces of it. Somebody has measured, and somebody else has measured again: there are two pegs, a hand apart. The weeds round the stones have been pulled by hand."
      }
     },
     "bought": {
      "sum": "You put {cost} on top, and {b} gave {a} the far slope.",
      "after": {
       "body": "I always said {b} would come round if I asked nicely. Nine summers I asked nicely. You've to be patient with people. You could learn that from me."
+     },
+     "mark": {
+      "prompt": "Look at the stones on the slope",
+      "look": "A heap of stones in the middle of turned earth. The digging comes up to it, goes round it, and carries on as if nothing had been said."
      }
     },
     "left": {
      "sum": "You told {a} to let the far slope be. {b} keeps it, thistles and all.",
      "after": {
       "body": "I walked past the far slope. The thistles are up to here. I stood there a while. It's a good slope, that's all. I just thought somebody ought to say so."
+     },
+     "mark": {
+      "look": "A heap of stones, up to its shoulders in thistles. The grass beside it is trodden flat in two places, about as far apart as a pair of feet. Somebody comes and looks."
      }
     }
    },
@@ -616,6 +626,11 @@
      "sum": "{a} has all of {b}'s drying next year. If the fish don't come, they both get wet.",
      "after": {
       "body": "{a} came to look at the river. In all those shells. Asked me where the fish were. I said, in there. {a} looked for a long time. Took it quite hard."
+     },
+     "mark": {
+      "prompt": "Look at the seat for two",
+      "title": "For Bad Years",
+      "look": "A log, long enough for two, turned to face the river. One end is worn. The other has a fur on it."
      }
     },
     "vouched": {
@@ -627,12 +642,22 @@
       "no": {
        "body": "About your {cost}. I have it. I don't have it here. I have it in fish, which are in the river, which is the safest place for it, if you think about it. Don't think about it."
       }
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "title": "Watching Them Swim",
+      "look": "A seat turned to face the river, and round it a great many bits of shell. {a} comes to see how the fish are getting on. The fish are getting on."
      }
     },
     "left": {
      "sum": "You told {a} to leave {b}'s racks alone. {b} keeps the fish, and the worry.",
      "after": {
       "body": "I was up before the birds, worrying. Mice, crows, the lot. All mine. I haven't felt so well in years."
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "title": "Up Before the Birds",
+      "look": "A seat, and the ash of a small fire. {b} sits here before the birds are up and worries. The ground is quite hollow. It is a very contented hollow."
      }
     }
    },
@@ -685,18 +710,29 @@
      "sum": "{a} is first spear by night and {b} by day.",
      "after": {
       "body": "I slept. The whole night. I woke up and thought I was dead. {a} had drawn a little face in the ash. I've decided not to have seen it."
+     },
+     "mark": {
+      "prompt": "Look at the first spears' seat"
      }
     },
     "badge": {
      "sum": "You gave {cost}, and the hunters took two first spears: {b} and {a}.",
      "after": {
       "body": "Two first spears. We lift them to each other. Neither of us likes to stop first. Yesterday it took up most of the morning."
+     },
+     "mark": {
+      "prompt": "Look at the first spears' seat",
+      "look": "A seat for two first spears. It is quite new, and nobody has sat on it. Each is waiting for the other to sit first."
      }
     },
     "left": {
      "sum": "You told {a} that {b} is staying. {b} is still first spear.",
      "after": {
       "body": "I said I'd stop walking round at night, and I haven't. There's a loose stone by the water. If I stop, who's going to tell people about the stone?"
+     },
+     "mark": {
+      "prompt": "Look at the light by the path",
+      "look": "Nobody asked for a light here. The path under it is worn deeper than the hunters would wear it. {a} feeds the light every evening, and says somebody ought to."
      }
     }
    },
@@ -754,18 +790,32 @@
      "sum": "{b} gave what was missing. The circle has its drum, and it sounds at high sun.",
      "after": {
       "body": "I was standing on the path when it sounded. And I took my hood off. Nobody told me to. I've been cross about it ever since."
+     },
+     "mark": {
+      "prompt": "Look at the great drum",
+      "title": "At High Sun",
+      "look": "The drum hangs in its frame, and the skin is dark from hands already. One mark is lower than the others, and struck in an old temper: {b} has been allowed to beat it, once."
      }
     },
     "given": {
      "sum": "You gave the last {cost}, and the circle has its drum.",
      "after": {
       "body": "It's up. I had your hand painted on the skin, right where the stick falls. So it hits you, every time. I thought it was a lovely idea when I started."
+     },
+     "mark": {
+      "prompt": "Look at the drum's skin",
+      "look": "There is a hand painted on it, just where the stick falls. It is yours. It is a little flatter than it was."
      }
     },
     "left": {
      "sum": "You told {a} the pot would do. There will be no drum.",
      "after": {
       "body": "I beat the pot this morning, and three people came. One was only bringing back a ladder. We sang for the ladder."
+     },
+     "mark": {
+      "prompt": "Look at the pot",
+      "title": "The Pot",
+      "look": "The pot has a seat of its own, and a stick. It is beaten so thin that you can see your hand through it. There is a ladder beside it that nobody has come back for."
      }
     }
    },
@@ -829,12 +879,19 @@
      "sum": "You gave the last {cost}, and the sick have a long hut.",
      "after": {
       "body": "There's a bed in it with your hand-mark over it. May you never lie in it. It's by the flap. I'd want the flap."
+     },
+     "mark": {
+      "title": "By the Flap"
      }
     },
     "left": {
      "sum": "You told {a} the one fire would have to do. There will be no long hut.",
      "after": {
       "body": "I had a cough, so I went to {a}. There were four of us round that fire, and a goose. {a} never said a word. Just gave me a bowl and made room."
+     },
+     "mark": {
+      "prompt": "Look at the seat by the flap",
+      "look": "A seat outside the hut, for whoever doesn't fit in the hut. There is a goose feather on it, so today it was the goose."
      }
     }
    },
@@ -892,18 +949,30 @@
      "sum": "Ten of the camp stand watch by turns, in {b}'s furs.",
      "after": {
       "body": "The new ones stood last night. They caught an elk. It wasn't doing anything. I've had to let the elk go."
+     },
+     "mark": {
+      "prompt": "Look at the watch's light",
+      "title": "Ten Furs",
+      "look": "Ten pegs under the light and ten furs, all cut for {b}. Nine have been cut short. The tenth has had a bit of goat put on."
      }
     },
     "given": {
      "sum": "You gave the last {cost}. The camp has its ten spears.",
      "after": {
       "body": "One of the new ones walks me home now. I never asked. I've started going the long way round."
+     },
+     "mark": {
+      "look": "Ten new spears, all one length. One of them has a tuft of elk hair tied to it. None of the ten will talk about the elk."
      }
     },
     "left": {
      "sum": "You told {a} it stays at three.",
      "after": {
       "body": "Still three. The one who sings has learned a new one. So there's that."
+     },
+     "mark": {
+      "prompt": "Look at the watch's light",
+      "look": "Three pegs under the light, and a long bare log beside them. Somebody has drawn ten little men along it in ash. {a} hasn't wiped them off."
      }
     }
    },
@@ -953,18 +1022,31 @@
      "sum": "You told {b} the worst of {a}. {a} and {c} are to share a hearth.",
      "after": {
       "body": "You told {b} about the knuckle-bones. I know you did, because {b} asked me for a game. I lost. I've never seen anybody so happy for me."
+     },
+     "mark": {
+      "prompt": "Look at the bone-throwers' board",
+      "look": "A board for two, and a score cut in the edge of it. {b} has won eleven times. {a} has won none, and has cut a small sun after it."
      }
     },
     "table": {
      "sum": "They ate round one fire. {a} and {c} are to share a hearth.",
      "after": {
       "body": "I said I'd say one thing. I said it until the fire was out. {a} listened to all of it. Nobody's ever done that. They can have the good fur."
+     },
+     "mark": {
+      "prompt": "Look at the long board",
+      "title": "One Fire",
+      "look": "Two short boards, tied together to make a long one. You can feel the join. Somebody has spilt something across both halves, so that's settled."
      }
     },
     "left": {
      "sum": "You told {a} to give {c} up.",
      "after": {
       "body": "I saw {c} at the water. We talked about the water. There's a lot to say about water, it turns out."
+     },
+     "mark": {
+      "prompt": "Look at the seat",
+      "look": "A seat with room for two. {a} sits at one end of it, most evenings, for about as long as it takes to talk about water."
      }
     }
    }
@@ -1087,6 +1169,15 @@
     "They've a hungry season in {place}. They sent asking for days. Everybody heard.",
     "{place} sent asking for food, and nobody went. I meant to say something about it to somebody."
    ]
+  }
+ },
+ "own_marks": {
+  "wide_loom": {
+   "look": "{a}'s new loom, out here for the light, and because it won't go through the flap. You could weave a tent on it. So far it is a very wide scarf."
+  },
+  "second_wagon": {
+   "prompt": "Look at the sledge-cart",
+   "look": "{a}'s second cart. It stands where nobody can come into camp without counting."
   }
  }
 }

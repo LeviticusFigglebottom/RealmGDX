@@ -11,6 +11,9 @@ extends SceneTree
 ##   AM7  settle(): a quest's word ends it either way, the seat's loser and winner; nobody is asked twice, and the seat comes back
 ##   AM8  people speak of it: the holder of their own, others by hearsay and of the one in the way; no line with an open slot, none
 ##        that calls the speaker "me has"
+##   AM9  the dead: one who stood in the way is dead, the situation is over that night and the wish goes on; the holder is dead, nothing
+##        of theirs stands open; a captain's heir is the one asked next; whoever is married to another is not waited for; no child and
+##        no visitor wants anything here (planted: while both live it stays open)
 ##   godot --headless --path game --script res://people/tests/test_ambitions.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -74,6 +77,7 @@ func _go() -> void:
 	_way()
 	_settled()
 	_said()
+	_dead()
 	quit(u.finish())
 
 
@@ -206,7 +210,7 @@ func _settled() -> void:
 	var s := _store()
 	var p: int = s.player_join(0, "Wren Alder")
 	var orin := _id(s, "orin_forge")
-	var maelis := _id(s, "maelis_coin")
+	var marta := _id(s, "marta_quillfeather")
 	var dain := _id(s, "dain_copper")
 	s.submit_deed(W.deed("Mediate", p, [orin], s.venue, 1.0, []))
 	s.advance_ticks(1)
@@ -215,16 +219,16 @@ func _settled() -> void:
 		if int(s.events[e]["deed_kind"]) == E.deed_kind(&"Mediate"):
 			deed = maxi(deed, e)
 	var a := A.settle(s, orin, "guild_seat", true, deed)
-	var b := A.settle(s, maelis, "guild_seat", false, deed)
+	var b := A.settle(s, marta, "guild_seat", false, deed)
 	var c := A.settle(s, dain, "guild_seat", false, 0)
 	u.check(E.EVENT_KINDS[int(s.events[a]["kind"])] == &"AmbitionFulfilled" and E.EVENT_KINDS[int(s.events[b]["kind"])] == &"AmbitionThwarted" and c != 0
-		and int(s.events[a]["causes"][1]) == deed and _row(s, "orin_forge", "guild_seat").is_empty() and s.opinion(orin, p) > s.opinion(maelis, p),
+		and int(s.events[a]["causes"][1]) == deed and _row(s, "orin_forge", "guild_seat").is_empty() and s.opinion(orin, p) > s.opinion(marta, p),
 		"AM7 the seat is settled for all three", [s.events[a], s.events[b]])
 	u.check(A.settle(s, orin, "no_such_wish", true) == 0, "AM7 planted, an unknown wish is no event")
 	s.advance_ticks(10 * DAY)
-	var soon := _row(s, "maelis_coin", "guild_seat")
+	var soon := _row(s, "marta_quillfeather", "guild_seat")
 	s.advance_ticks(int(A.cfg()["settings"]["rest_days"]) * DAY)
-	u.check(soon.is_empty() and not _row(s, "maelis_coin", "guild_seat").is_empty(), "AM7 she rests, and later wants it again")
+	u.check(soon.is_empty() and not _row(s, "marta_quillfeather", "guild_seat").is_empty(), "AM7 she rests, and later wants it again")
 
 
 func _said() -> void:
@@ -258,6 +262,43 @@ func _said() -> void:
 	var all := told + me + own + hopes + way
 	u.check(way.contains("the far field") or way.contains("Aldric"), "AM8 and of the one in the way", way.left(500))
 	u.check(not all.contains("{") and not all.contains("}") and not all.contains("#"), "AM8 no line with an open slot")
+
+
+func _dead() -> void:
+	for who: String in ["nobody", "aldric", "wendel"]:
+		var s := _store()
+		_row(s, "wendel_marsh", "far_field")["progress"] = 800
+		s.advance_ticks(8 * DAY)
+		var wendel := _id(s, "wendel_marsh")
+		var stood: bool = s.open_situations().any(func(o: Dictionary) -> bool: return int(o["kind"]) == E.situation_kind(&"ambition_blocked") and wendel in o["wanting"])
+		if who != "nobody":
+			_kill(s, _id(s, "ser_aldric" if who == "aldric" else "wendel_marsh"), 0)
+		s.advance_ticks(DAY)
+		var still: bool = s.open_situations().any(func(o: Dictionary) -> bool: return int(o["kind"]) == E.situation_kind(&"ambition_blocked") and wendel in o["wanting"])
+		u.check(stood and still == (who == "nobody"), "AM9 %s dead: %s" % [who, "it stays open (planted)" if who == "nobody" else "it is over that night"], [stood, still])
+	var s2 := _store()
+	var row := _row(s2, "garren_pike", "captains_post")
+	var late := int(row["target"])
+	_kill(s2, late, 0)
+	s2.lives = {"posts": {}}
+	s2.advance_ticks(DAY)
+	var waits := A.template_of(row) == "captains_post" and int(row["target"]) == late
+	s2.extra[late]["key"] = "late_1_torwald_reed"
+	var heir: int = s2.add_person({"key": "torwald_reed", "name": "Una Reed", "first": "Una", "role": &"role.guard"})
+	A.nightly(s2)
+	u.check(waits and int(row["target"]) == heir, "AM9 the captain is dead: Garren waits for whoever comes after, and asks them", [waits, row, heir])
+	var s3 := _store()
+	var orin := _id(s3, "orin_forge")
+	var p: int = s3.player_join(0, "Wren Alder")
+	var hopes := not _row(s3, "orin_forge", "marry_above").is_empty()
+	s3.nudge_rel(_id(s3, "marta_quillfeather"), p, 300, 80, E.B_SPOUSE)
+	s3.advance_ticks(DAY)
+	u.check(hopes and _row(s3, "orin_forge", "marry_above").is_empty() and not A.lately(s3, orin).is_empty(), "AM9 Marta has married another: Orin gives it up", A.of(s3, orin))
+	var none := true
+	for id: int in s3.persons:
+		if String((s3.extra.get(id, {}) as Dictionary).get("age_band", "adult")) in ["child", "youth"] or s3.is_visitor(id):
+			none = none and A.of(s3, id).is_empty()
+	u.check(none, "AM9 the young and the passers-by want nothing here")
 
 
 func _lines(svc: Object, p: int, npc: int, choice: String) -> String:

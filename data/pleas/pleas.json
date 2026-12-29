@@ -1567,6 +1567,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "waycairn",
+      "prompt": "Look at the stones in the corner",
+      "title": "Ten Paces",
+      "look": "A heap of stones, and no turnips within ten paces of it. Somebody has measured, and somebody else has measured again: there are two pegs, a hand apart. The weeds round the stones have been pulled by hand."
      }
     },
     "bought": {
@@ -1582,6 +1588,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "waycairn",
+      "prompt": "Look at the stones in the field",
+      "title": "Dug Round",
+      "look": "A heap of stones in the middle of turned earth. The furrows come up to it, go round it, and carry on as if nothing had been said."
      }
     },
     "left": {
@@ -1597,8 +1609,21 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "waycairn",
+      "prompt": "Look at the stones in the thistles",
+      "title": "The Monument",
+      "look": "A heap of stones, up to its shoulders in thistles. The grass by the fence is trodden flat in two places, about as far apart as a pair of boots. Somebody comes and looks."
      }
     }
+   },
+   "mark_at": {
+    "at": "terraces",
+    "off": [
+     2.8,
+     0.0
+    ]
    }
   },
   "wish_next_harvest": {
@@ -1716,6 +1741,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the bench by the barley",
+      "title": "For Hail",
+      "look": "A bench at the edge of the field, long enough for two. One end is worn. The other has a cushion on it."
      }
     },
     "vouched": {
@@ -1739,6 +1770,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "stool",
+      "prompt": "Look at the stool by the barley",
+      "title": "Watching It Grow",
+      "look": "A stool, and round it a great many footprints, in good shoes. {a} comes to see how the barley is getting on. The barley is getting on."
      }
     },
     "left": {
@@ -1754,8 +1791,21 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "stool",
+      "prompt": "Look at the stool by the barley",
+      "title": "Up at Four",
+      "look": "A stool, and a lamp burnt dry. {b} sits here from four in the morning and worries. The ground is quite hollow. It is a very contented hollow."
      }
     }
+   },
+   "mark_at": {
+    "at": "terraces",
+    "off": [
+     2.8,
+     0.0
+    ]
    }
   },
   "wish_captains_post": {
@@ -1873,6 +1923,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the captains' bench",
+      "title": "Still Warm",
+      "look": "One end is worn by day and the other by night. Somebody has scratched a little face in the wood at the night end. At the day end, somebody has started on another, and thought better of it."
      }
     },
     "badge": {
@@ -1888,6 +1944,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the captains' bench",
+      "title": "After You",
+      "look": "A bench for two captains. It is quite new, and nobody has sat on it. Each is waiting for the other to sit first."
      }
     },
     "left": {
@@ -1903,8 +1965,21 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "patrol_lantern_pole",
+      "prompt": "Look at the lamp by the path",
+      "title": "One Round More",
+      "look": "Nobody ordered a lamp here. The path under it is worn deeper than the rounds would wear it. {a} fills the lamp every evening, and says somebody ought to."
      }
     }
+   },
+   "mark_at": {
+    "at": "yard",
+    "off": [
+     2.8,
+     0.0
+    ]
    }
   },
   "wish_temple_bell": {
@@ -2026,6 +2101,12 @@
      },
      "regard": {
       "b": 40
+     },
+     "mark": {
+      "prop": "cracked_bell",
+      "prompt": "Look at the bell",
+      "title": "At Noon",
+      "look": "The bell, second-hand, with a voice like a good pan. The rope is dark from hands already. It has a knot in it at the height of an old temper: {b} has been allowed to ring it, once."
      }
     },
     "given": {
@@ -2038,6 +2119,12 @@
      "after": {
       "who": "a",
       "body": "It's up. I had your name put on the inside, where the clapper strikes. So it hits you, every time. I thought it was a lovely idea when I started."
+     },
+     "mark": {
+      "prop": "cracked_bell",
+      "prompt": "Look inside the bell",
+      "title": "Where It Strikes",
+      "look": "You have to put your head in to see it. {you}, it says, just where the clapper falls. The letters are a little flatter than they were."
      }
     },
     "left": {
@@ -2053,6 +2140,12 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "stool",
+      "prompt": "Look at the pan on the stool",
+      "title": "The Pan",
+      "look": "The pan has a stool of its own, and a spoon. The bottom is beaten so thin that you can see your hand through it. There is a ladder against the wall that nobody has come back for."
      }
     }
    },
@@ -2061,7 +2154,14 @@
     "maelis_coin",
     "marta_quillfeather",
     "other"
-   ]
+   ],
+   "mark_at": {
+    "at": "shrine",
+    "off": [
+     2.8,
+     0.0
+    ]
+   }
   },
   "wish_sick_hall": {
    "title": "A Hall for the Sick",
@@ -2182,6 +2282,12 @@
      },
      "regard": {
       "b": 40
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the bench for the sick",
+      "title": "Nine Beds, One Owl",
+      "look": "A bench in the sun, for whoever is well enough to sit up. Somebody has left a mouse at one end, very neatly. It isn't for the sick. It's from the owl."
      }
     },
     "given": {
@@ -2194,6 +2300,12 @@
      "after": {
       "who": "a",
       "body": "There's a bed in it with your name on. May you never lie in it. It's by the window. I'd want the window."
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the bench for the sick",
+      "title": "By the Window",
+      "look": "A bench in the sun, for whoever is well enough to sit up. It is new, like everything here. One place is kept free. They say it's yours, and they hope you never need it."
      }
     },
     "left": {
@@ -2209,6 +2321,12 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "stool",
+      "prompt": "Look at the stool by the door",
+      "title": "Four and a Goose",
+      "look": "A stool outside the kitchen, for whoever doesn't fit in the kitchen. There is a goose feather on it, so today it was the goose."
      }
     }
    },
@@ -2217,7 +2335,14 @@
     "maelis_coin",
     "marta_quillfeather",
     "other"
-   ]
+   ],
+   "mark_at": {
+    "at": "cottage",
+    "off": [
+     2.8,
+     0.0
+    ]
+   }
   },
   "wish_watch_men": {
    "title": "Ten More for the Watch",
@@ -2338,6 +2463,12 @@
      },
      "regard": {
       "b": 40
+     },
+     "mark": {
+      "prop": "patrol_lantern_pole",
+      "prompt": "Look at the watch's lamp",
+      "title": "Ten Cloaks",
+      "look": "Ten pegs under the lamp and ten cloaks, all cut for {b}. Nine have been taken up at the hem. The tenth has been let down."
      }
     },
     "given": {
@@ -2350,6 +2481,12 @@
      "after": {
       "who": "b",
       "body": "One of the new ones walks me home now. I never asked. I've started going the long way round."
+     },
+     "mark": {
+      "prop": "old_spears",
+      "prompt": "Look at the spears",
+      "title": "All One Length",
+      "look": "Ten new spears, all one length. One of them has a cow bell tied to it. Nobody on the watch will talk about the bell."
      }
     },
     "left": {
@@ -2365,6 +2502,12 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "patrol_lantern_pole",
+      "prompt": "Look at the watch's lamp",
+      "title": "Three Pegs",
+      "look": "Three pegs under the lamp, and a long board with nothing on it. Somebody has chalked ten little men along it. {a} hasn't wiped them off."
      }
     }
    },
@@ -2373,7 +2516,14 @@
     "maelis_coin",
     "marta_quillfeather",
     "other"
-   ]
+   ],
+   "mark_at": {
+    "at": "highroad",
+    "off": [
+     2.8,
+     0.0
+    ]
+   }
   },
   "wish_marry_above": {
    "title": "A Matter of the Heart",
@@ -2488,6 +2638,12 @@
      "regard": {
       "a": -80,
       "b": 80
+     },
+     "mark": {
+      "prop": "table",
+      "prompt": "Look at the little table",
+      "title": "Best of Three",
+      "look": "A table for two, and a score cut in the edge of it. {b} has won eleven times. {a} has won none, and has cut a heart after it."
      }
     },
     "table": {
@@ -2503,6 +2659,12 @@
      },
      "regard": {
       "b": 60
+     },
+     "mark": {
+      "prop": "table",
+      "prompt": "Look at the table",
+      "title": "One Table",
+      "look": "Two short tables, nailed together to make a long one. You can feel the join. Somebody has spilt something across both halves, so that's settled."
      }
     },
     "left": {
@@ -2518,8 +2680,21 @@
      },
      "regard": {
       "b": 140
+     },
+     "mark": {
+      "prop": "bench",
+      "prompt": "Look at the bench",
+      "title": "Room for Two",
+      "look": "A bench with room for two. {a} sits at one end of it, most evenings, for about as long as it takes to talk about a well."
      }
     }
+   },
+   "mark_at": {
+    "at": "flagon",
+    "off": [
+     2.8,
+     0.0
+    ]
    }
   }
  },
@@ -2687,6 +2862,41 @@
     "{a} gave it up. {b} won.",
     "{a} and {b}? {b} sat still, and {a} got tired first. That's all it was."
    ]
+  }
+ },
+ "own_marks": {
+  "kind_mule": {
+   "at": "granary",
+   "off": [
+    0,
+    0
+   ],
+   "prop": "mule_stand",
+   "prompt": "Look at the mule",
+   "title": "It Likes {a}",
+   "look": "{a}'s own mule. It looks you over as if you owed it money. There is one carrot by its feet, half eaten. The other half is in the shape of {a}'s teeth."
+  },
+  "wide_loom": {
+   "at": "green",
+   "off": [
+    0,
+    0
+   ],
+   "prop": "loom",
+   "prompt": "Look at the loom",
+   "title": "Wide Enough for a Sail",
+   "look": "{a}'s new loom, out here for the light, and because it won't go through the door. You could weave a sail on it. So far it is a very wide scarf."
+  },
+  "second_wagon": {
+   "at": "highroad",
+   "off": [
+    0,
+    0
+   ],
+   "prop": "wagon_body",
+   "prompt": "Look at the wagon",
+   "title": "The Second One",
+   "look": "{a}'s second wagon. It is parked where nobody can come into town without counting."
   }
  }
 }

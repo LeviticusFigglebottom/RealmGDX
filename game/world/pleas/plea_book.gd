@@ -20,7 +20,7 @@ const SCHEMA_VERSION := 1
 const DATA_PATH := "pleas/pleas.json"
 ## Chronicle kinds with a place of their own already: the granary takes the grain of a shortage (ValleyDeeds.deliver_grain).
 const ELSEWHERE: Array[String] = ["shortage"]
-const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "title", "notice", "taken"]
+const WORD_FIELDS: Array[String] = ["body", "label", "hint", "text", "locked", "why", "sum", "title", "notice", "taken", "prompt", "look"]
 
 static var _data: Dictionary = {}
 static var _data_theme := ""
@@ -218,9 +218,10 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 ## Past endings are kept until their word is said; the oldest go first.
 func _trim(slot: int) -> void:
 	var rs := runs(slot)
-	var done: Array = rs.keys().filter(func(k: String) -> bool: return String(rs[k]["state"]) in ["said", "lapsed"])
+	var stands := WishPleas.standing(rs.values()).map(func(r: Dictionary) -> String: return String(r["qid"]))      # what one of these left in the town is there for good
+	var done: Array = rs.keys().filter(func(k: String) -> bool: return String(rs[k]["state"]) in ["said", "lapsed"] and not (k in stands))
 	done.sort_custom(func(a: String, b: String) -> bool: return int(rs[a]["day"]) < int(rs[b]["day"]) or (int(rs[a]["day"]) == int(rs[b]["day"]) and a < b))
-	while rs.size() > int(rule("kept")) and not done.is_empty():
+	while rs.size() - stands.size() > int(rule("kept")) and not done.is_empty():
 		rs.erase(done.pop_front())
 
 
@@ -440,6 +441,8 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 			for one: Dictionary in ([a["yes"], a["no"]] if a.has("p") else [a]):
 				if not people.has(String(one.get("who", ""))) or (String(one.get("body", "")) == "" and not one.has("if")):
 					errs.append("%s: nobody speaks of %s a week later" % [k, e])
+			if def.has("mark_at") and not (ed.get("mark", {}) as Dictionary).has_all(["prop", "prompt", "title", "look"]):
+				errs.append("%s: end %s leaves nothing to see" % [k, e])
 			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk") and not ed.has("won")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
 	return errs

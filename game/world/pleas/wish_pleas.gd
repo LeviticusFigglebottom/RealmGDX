@@ -144,6 +144,25 @@ static func wishes(s: Object, npc: int) -> bool:
 	return quests(s).any(func(q: Dictionary) -> bool: return int(q["people"]["a"]) == npc)
 
 
+## The title of the wish somebody has given his word on and that needs `key` alive, "" for none: the two it is between, and whose
+## hand it is about (TownDead.needs). One nobody has taken up protects nobody: it ends with whoever dies, in words.
+static func needs(s: Object, key: String) -> String:
+	var st := _store(s)
+	var b := PleaBook.of(s)
+	if st == null or b == null or key == "":
+		return ""
+	var id := int(st.person_by_key(StringName(key)))
+	for slot: int in s.get(&"quest_log").call(&"slot_ids"):
+		for run: Dictionary in b.runs(slot).values():
+			if run.has("wish") and String(run["state"]) == "asked" and (_is_of(st, run, id) or String(run["v"].get("c", "")) == st.first_name(id)):
+				return String(run["title"])
+	return ""
+
+
+static func _is_of(st: Object, run: Dictionary, id: int) -> bool:
+	return id != 0 and (run["people"] as Dictionary).values().any(func(p: Dictionary) -> bool: return String(p["id"]).to_int() == id and _alive(st, id))
+
+
 # ------------------------------------------------------------------ where they are
 
 static func _agent(lv: Node, key: String) -> ValleyResidents.Agent:
@@ -179,8 +198,10 @@ static func _business(lv: Node, key: String) -> Array:
 	var b := ValleyPleas.book(lv)
 	if b == null or key == "" or AwayTown.is_away(s) or planted_none:
 		return out
+	var st := _store(s)
+	var me := int(st.person_by_key(StringName(key))) if st != null else 0
 	for run: Dictionary in b.runs(ValleyPleas._slot(lv)).values():
-		if not run.has("wish"):
+		if not run.has("wish") or not _is_of(st, run, me):      # (whoever has the post of the dead now was no part of it)
 			continue
 		for role: String in PleaBook.present(run):
 			if String(run["people"][role]["key"]) == key and String(quest(s, String(run["qid"])).get("state", "")) == "active":
@@ -282,6 +303,59 @@ static func choose(talk: Object, choice: String) -> Dictionary:
 	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
 	return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": [{"who": npc, "text": text, "kind": "pleas"}],
 		"menu": rows + (svc.call(&"_menu", pid, npc, c, sess) as Array), "closed": false, "outcome": "pleas"}
+
+
+# ------------------------------------------------------------------ what is there to see afterwards
+
+## Of `runs`, the last ended one of each wish: what it left stands in the town for good (PleaBook keeps these).
+static func standing(runs: Array) -> Array:
+	var last := {}
+	for r: Dictionary in runs:
+		if r.has("wish") and String(r["end"]) != "" and int(r["end_day"]) >= int((last.get(r["wish"], {}) as Dictionary).get("end_day", -1)):
+			last[r["wish"]] = r
+	return last.values()
+
+
+## What the townspeople's wishes have come to, for anybody to see: rows as StoryEngine.marks_left gives them (ValleyStories draws
+## them, names them and reads them). By his hand: the end's own `mark`. Of themselves: `own_marks`, the thing they saved for.
+static func marks_left(lv: Node) -> Array:
+	var out: Array = []
+	var s := ValleyPleas._session(lv)
+	var st := _store(s)
+	var b := PleaBook.of(s)
+	if st == null or b == null or planted_none:
+		return out
+	var runs: Array = []
+	var whose := {}
+	for slot: int in s.quest_log.slot_ids():
+		for r: Dictionary in b.runs(slot).values():
+			runs.append(r)
+			whose[r["qid"]] = slot
+	for r: Dictionary in standing(runs):
+		var def := PleaBook.run_def(r)
+		var a := PleaBook.args(r)
+		a["you"] = st.first_name(s.deeds.person_of(int(whose[r["qid"]])))
+		out.append(_mark("%s%s" % [QID, r["wish"]], String(r["end"]), def["mark_at"], def["ends"][String(r["end"])]["mark"], a, String(r["title"])))
+	var own: Dictionary = PleaBook.data().get("own_marks", {})
+	for id: int in _sorted_ids(st):
+		for t: String in own:
+			if PeopleAmbitions.has_got(st, id, t):
+				out.append(_mark("%sown_%s" % [QID, t], "own", own[t], own[t], {"a": st.first_name(id)}, st.first_name(id)))
+				own = own.duplicate()
+				own.erase(t)
+				break
+	return out
+
+
+static func _sorted_ids(st: Object) -> Array:
+	var ids: Array = (st.persons as Dictionary).keys()
+	ids.sort()
+	return ids
+
+
+static func _mark(line: String, ending: String, at: Dictionary, m: Dictionary, args: Dictionary, of: String) -> Dictionary:
+	return {"line": line, "ending": ending, "at": String(at["at"]), "off": at["off"], "prop": String(m["prop"]), "of": of,
+		"prompt": String(m["prompt"]).format(args), "title": String(m["title"]).format(args), "look": String(m["look"]).format(args)}
 
 
 # ------------------------------------------------------------------ the end

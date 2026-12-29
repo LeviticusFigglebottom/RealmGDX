@@ -48,6 +48,10 @@ static func template_of(row: Dictionary) -> String:
 ## The words for what is wanted: said by themselves, or `told` by others.
 static func want(store: Object, template: String, target: int, told := false) -> String:
 	var sp := _spec(template)
+	if ThemeData.active_id() != ThemeData.DEFAULT_ID:
+		var words: Variant = DataRoot.load_json(ThemeData.rel("people/ambitions.json"))      # what they call it in this theme
+		if words is Dictionary and (words as Dictionary).get("wants", {}).has(template):
+			sp = (words as Dictionary)["wants"][template]
 	return String(sp.get("told", sp.get("want", "")) if told else sp.get("want", "")).replace("{target}",
 		String(store.first_name(target)) if target != 0 and store.persons.has(target) else "them")
 
@@ -63,6 +67,12 @@ static func of(store: Object, id: int) -> Array:
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		return int(x["progress"]) > int(y["progress"]) if x["progress"] != y["progress"] else String(x["template"]) < String(y["template"]))
 	return out
+
+
+## Did `id` once come by what `template` names?
+static func has_got(store: Object, id: int, template: String) -> bool:
+	var rows: Array = (store.persons.get(id, {}) as Dictionary).get("ambitions", [])
+	return not rows.is_empty() and int(_spec(template).get("n", -1)) in (rows[0].get("done", []) as Array)
 
 
 ## How the last of their wishes ended, while it is fresh to them (a week): the event, or {}.
@@ -82,6 +92,7 @@ static func nightly(s: Object) -> void:
 	var ids: Array = s.persons.keys()
 	ids.sort()
 	var holders := 0
+	_bury(s)
 	for id: int in ids:
 		if _able(s, id) and not of(s, id).is_empty():
 			holders += 1
@@ -99,7 +110,21 @@ static func nightly(s: Object) -> void:
 
 static func _able(s: Object, id: int) -> bool:
 	var f := int(s.persons[id]["flags"])
-	return f & E.P_ALIVE and not f & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)
+	return f & E.P_ALIVE and not f & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE) and not s.is_visitor(id) \
+		and not String((s.extra.get(id, {}) as Dictionary).get("age_band", "adult")) in ["child", "youth"]      # another town's people and the young want nothing here
+
+
+## Whoever is dead asks nothing and stands in nobody's way: a situation of theirs is over (and makes room for the next).
+static func _bury(s: Object) -> void:
+	for sit: Dictionary in s.open_situations():
+		if int(sit["kind"]) == E.situation_kind(&"ambition_blocked") and [int(sit["wanting"][0]), int(sit["subjects"][0])].any(func(id: int) -> bool:
+				return not s.persons.has(id) or not int(s.persons[id]["flags"]) & E.P_ALIVE):
+			_close(s, int(sit["id"]))
+			for a: Dictionary in (s.persons.get(int(sit["wanting"][0]), {}) as Dictionary).get("ambitions", []):
+				if int(a.get("sit", 0)) == int(sit["id"]):      # who lives on asks again, of whoever stands there now
+					a["sit"] = 0
+					a["moved"] = s.tick
+					s._touch("persons", int(sit["wanting"][0]))
 
 
 ## Fills an empty slot: a named one's own wishes first; then, for the ambitious, what their trade would like.
@@ -157,6 +182,15 @@ static func _single(s: Object, id: int) -> bool:
 	return true
 
 
+## Who has the post of the dead `id` now, 0 while nobody has.
+static func _heir(s: Object, id: int) -> int:
+	var key := String((s.extra.get(id, {}) as Dictionary).get("key", ""))
+	if not key.begins_with(TownLives.LATE):
+		return 0
+	var now := int(s.person_by_key(StringName(key.substr(key.find("_", TownLives.LATE.length()) + 1))))
+	return now if now != id and s.persons.has(now) and int(s.persons[now]["flags"]) & E.P_ALIVE else 0
+
+
 static func _step(s: Object, id: int, a: Dictionary) -> void:
 	var t := template_of(a)
 	var drive := String(_spec(t).get("drive", "seat"))
@@ -167,6 +201,17 @@ static func _step(s: Object, id: int, a: Dictionary) -> void:
 	if drive == "justice":
 		if gone or int(s.persons[target]["flags"]) & E.P_CAPTIVE:
 			_end(s, id, a, true, _last_deed_on(s, target))
+		return
+	if drive == "heart" and not gone and not (_single(s, id) and _single(s, target)):      # one of them has married somebody else
+		_end(s, id, a, false, 0)
+		return
+	if gone and drive == "post" and not (s.lives as Dictionary).is_empty():      # the town's own lives fill a post that has fallen empty (TownLives)
+		var heir := _heir(s, target)
+		if heir == id:
+			_end(s, id, a, true, 0)
+		elif heir != 0:
+			a["target"] = heir
+			s._touch("persons", id)
 		return
 	if gone:                                   # nobody holds it any more, or there is nobody left to win
 		if drive == "heart":
