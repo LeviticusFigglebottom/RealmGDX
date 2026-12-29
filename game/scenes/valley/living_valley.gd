@@ -2158,6 +2158,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 					"height": 1.2 if ag.seat_id != "" else 1.7,
 					"radius": RigActor.RADIUS,
 					"valid": true,
+					"bystander": true,
 					"hostile": false,
 					"aggro": false,
 				})
@@ -2180,6 +2181,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 						"height": 1.7,
 						"radius": RigActor.RADIUS,
 						"valid": true,
+						"bystander": true,
 						"hostile": false,
 						"aggro": false,
 					})
@@ -5134,10 +5136,10 @@ func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dic
 func _bow_shot(draw: float, arrow_variant := "arrow") -> Dictionary:
 	var from_hand := GearHolds.model(_equipped_world_weapon)
 	if from_hand == "sling":
-		return {"speed": lerpf(16.0, 35.0, draw), "variant": "sling_stone"}      # (it loosed an arrow)
+		return {"speed": lerpf(12.0, 35.0, draw), "variant": "sling_stone"}      # (it loosed an arrow)
 	var top := maxf(46.0, float(weapon_loadout.get_active_moveset().get("projectile_speed_mps", 58.0)))
 	var bk := SkillBook.of(session) if session != null else null
-	return {"speed": lerpf(28.0, top, draw) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0),
+	return {"speed": BowDraw.speed_mps(draw, top) * (bk.fx(local_slot, "ranged.arrow_speed_mult") if bk != null else 1.0),
 		"variant": "bolt" if from_hand == "crossbow" else arrow_variant}
 
 
@@ -5147,7 +5149,7 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 	if not drawing or _in_dungeon:
 		return {}
 	if arch == "recurve_bow":
-		return _bow_shot(clampf(maxf(0.45, _bow_draw_t), 0.25, 1.0))
+		return _bow_shot(_counted_draw(_bow_draw_t))
 	if player_actor.fsm != null and player_actor.throwing == player_actor.fsm.swing_id:
 		return {"speed": float(Throwing.force(_throws_hard()).get("speed_mps", 20.0)), "variant": Throwing.model(_equipped_world_weapon), "thrown": true}
 	return {}
@@ -5155,7 +5157,16 @@ func _shot_in_hand(drawing: bool, arch: String) -> Dictionary:
 
 ## How fast what he shoots with sends its shot at this draw (m/s).
 func _bow_speed(draw: float) -> float:
-	return float(_bow_shot(clampf(draw, 0.25, 1.0))["speed"])
+	return float(_bow_shot(_counted_draw(draw))["speed"])
+
+
+## A crossbow in his hand: as strong however briefly the trigger is held.
+func _mechanical() -> bool:
+	return GearHolds.model(_equipped_world_weapon) == "crossbow"
+
+
+func _counted_draw(draw: float) -> float:
+	return BowDraw.counted(draw, _mechanical())
 
 
 const LET_DOWN := 4.0             # draws a second
@@ -5169,7 +5180,7 @@ func _hero_shot_way() -> Vector3:
 		speed = float(Throwing.force(_throws_hard()).get("speed_mps", 20.0))
 		grav = RangedArrowProjectile.GRAVITY
 	elif _active_archetype() == "recurve_bow":
-		speed = _bow_speed(maxf(0.45, _bow_draw_t))
+		speed = _bow_speed(_bow_draw_t)
 		grav = RangedArrowProjectile.GRAVITY
 	# (while the button is down he follows the lens; let go at once, the shot goes where he looked at the press)
 	var shot := _solve_shot(speed, grav, 0.55, not player_actor.fsm.charging)
@@ -5182,22 +5193,21 @@ func _hero_shot_way() -> Vector3:
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
-	var clamped_draw := clampf(draw_amount, 0.25, 1.0)
+	var fsm := player_actor.fsm
+	var clamped_draw := _counted_draw(draw_amount)
 	_set_bow_rig_draw(clamped_draw)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
 	var loosed := _bow_shot(clamped_draw, arrow_variant)
 	var speed := float(loosed["speed"])
 	arrow_variant = String(loosed["variant"])
-	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
 	# cloud SK: the bow tree. A faster arrow, a short draw that still bites, a sharper head shot; and the felt armour
 	# pierce of the bow in hand (RigActor.skill_mods, bounded by FELT_CAPS) is now carried by the arrow itself.
 	var bk := SkillBook.of(session) if session != null else null
 	var sk_snap := bk.fx(local_slot, "ranged.snap_add") if bk != null else 0.0
 	var sk_head := bk.fx(local_slot, "ranged.headshot_mult") if bk != null else 1.0
-	if sk_snap > 0.0:
-		dmg = snappedf(float(mv.get("base_damage", 28.0)) * lerpf(minf(1.25, 0.65 + sk_snap), 1.25, clamped_draw), 0.1)
+	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * BowDraw.damage_mult(clamped_draw, sk_snap), 0.1)
 	if String(player_actor.skill_mods.get("family", "")) == "ranged":
 		ap = clampf(ap + float(player_actor.skill_mods.get("pierce_add", 0.0)), 0.0, 0.9)
 
@@ -5209,6 +5219,8 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		player_actor.anim.bow_draw_weight = 0.0
 		return {"ok": false, "why": "side"}
 	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
+	var stray := 0.0 if _mechanical() else BowDraw.stray_deg(clamped_draw, BowDraw.over_s(fsm), player_actor.vitals.stamina)
+	shot["velocity"] = BowDraw.astray(shot["velocity"], stray, hash([player_actor.actor_id, fsm.swing_id]))
 	var proj := RangedArrowProjectile.create_launched(
 		shot["muzzle"] as Vector3,
 		shot["velocity"] as Vector3,
@@ -5219,6 +5231,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		player_actor.actor_id
 	)
 	proj.headshot_mult = 1.5 * sk_head
+	proj.poise = BowDraw.poise(fsm, clamped_draw)
 	proj.wind = ValleyWindAim.push(self, arrow_variant)
 	for rid: RID in _player_shot_exclude():
 		proj.exclude_rids.append(rid)
@@ -5227,8 +5240,10 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
-	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
-	_reload_s = _reload_t
+	var winding := float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
+	if winding > 0.0:
+		_reload_t = winding
+		_reload_s = winding
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -5255,6 +5270,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"damage": dmg,
 		"armor_pierce": ap,
 		"draw": clamped_draw,
+		"stray_deg": stray,
 		"headshot_mult": proj.headshot_mult,
 		"sk_pin": sk_pin,
 		"projectile": proj,
@@ -5570,6 +5586,8 @@ func action_press_cast() -> void:
 	if _valley_spells().will_short(local_slot):
 		action_cast_spell()                    # refused, and said so
 		return
+	if not player_actor.may_swing():
+		return                                 # out of breath: the shake says so, as with any weapon
 	if player_actor.fsm.begin_attack(&"thrust", false, false):
 		_cast_press_id = player_actor.fsm.swing_id
 
@@ -5779,6 +5797,7 @@ func _set_staff_rig_charge(amount: float) -> void:
 
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
+	hit_info["locked_id"] = player_ctrl.lock.target_id if player_ctrl != null and player_ctrl.lock != null else ""      # (DungeonFight.intent_of)
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
 			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
@@ -5832,10 +5851,13 @@ func _tick_live_combat(dt: float) -> void:
 	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
-	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" and GearHolds.model(_equipped_world_weapon) == "crossbow" else 0.0
+	# (Put away half wound it is half wound when he takes it up again.)
+	var crossbow := active_arch == "recurve_bow" and _mechanical()
+	if crossbow:
+		_reload_t = maxf(0.0, _reload_t - dt)
 	if player_actor.anim != null:
-		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
-	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if crossbow and _reload_t > 0.0 and _reload_s > 0.0 else 0.0
+	if crossbow and _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
 			hud.show_toast(ScreenWords.w("valley.living.you_are_still_winding_the"))
@@ -5849,6 +5871,8 @@ func _tick_live_combat(dt: float) -> void:
 			elif drawn > _bow_draw_t and player_actor.saddle != null:
 				drawn = minf(drawn, _bow_draw_t + dt * LET_DOWN)
 			_bow_draw_t = drawn
+			if not _mechanical():
+				BowDraw.hold(player_actor, dt)
 			_set_bow_rig_draw(_bow_draw_t)
 			if player_actor.anim != null:
 				player_actor.anim.bow_draw_weight = _bow_draw_t
@@ -5868,7 +5892,7 @@ func _tick_live_combat(dt: float) -> void:
 			# (a melee strike is the body's own physics ticks': _on_hero_strike)
 			if active_arch == "recurve_bow":
 				_last_swing_id_resolved = fsm.swing_id
-				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
+				action_fire_recurve_bow(_bow_draw_t)
 			elif not _staff_strikes(fsm):
 				_last_swing_id_resolved = fsm.swing_id
 				action_cast_spell(maxf(0.5, _staff_charge_t))     # a touch up close, else the bolt
@@ -6038,7 +6062,14 @@ func _tick_combat_feedback(dt: float) -> void:
 		if not aim_hud.is_forwarding() and hud != null:
 			aim_hud.bind_widget(hud)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
-		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		var close := player_ctrl.ranged_draw
+		var full := false
+		if arch == "recurve_bow" and close > 0.0 and not _mechanical():
+			# the gap is how far the arrow may stray, let go now: it closes as he draws and opens again as his arm tires
+			var stray := BowDraw.stray_deg(close, BowDraw.over_s(player_actor.fsm), player_actor.vitals.stamina)
+			full = close >= 1.0 and stray < 0.05
+			close = clampf(1.0 - stray / maxf(float(BowDraw.row().get("stray_deg", 5.0)), 0.1), 0.02, 1.0)
+		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, close, not fp, full)
 		_show_combat_sides(rows, ranged)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
 	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
