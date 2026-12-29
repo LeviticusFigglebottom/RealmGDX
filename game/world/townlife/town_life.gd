@@ -601,9 +601,9 @@ func _late_bed_ok(lv: Node, b: Dictionary, st: Dictionary) -> bool:
 	return String(b.get("kind", "")) == "inn" and not banned(st) and manner_of(lv, b) != "refuse"  # theme-lint: ok (catalog kind id)
 
 
-func _is_inside_evening(b: Dictionary) -> bool:
+func _is_inside_evening(lv: Node, b: Dictionary) -> bool:
 	var ev := handlers.get(TownEvening.PART, null) as TownEvening
-	return ev != null and not ev.room.is_empty() and ev._room_of == String(b.get("building_id", ""))
+	return ev != null and ev.holds_him(lv, String(b.get("building_id", "")))
 
 
 func _present_main(lv: Node, extra: String) -> Dictionary:
@@ -650,7 +650,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 			choices.append({"id": "sell", "text": TownCatalog.word("sell"), "enabled": true, "hint": TownCatalog.word("sell_hint")})
 	if not banned(st) and not refuses:
 		var ctx := act_ctx(lv, b, st)
-		ctx["inside"] = _is_inside_evening(b)
+		ctx["inside"] = _is_inside_evening(lv, b)
 		for e: Dictionary in TownModel.acts_for(b, ctx):
 			var a: Dictionary = e["act"]
 			var cost := int(a.get("cost", 0))

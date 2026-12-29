@@ -75,6 +75,11 @@ func _test_row2_curfew_inn_and_barred_theft() -> void:
 	_ok("A11-2", not has_lift_out and has_lift_in and has_lift_open,
 		"barred outer inn door omits lift_purse while inside/open inn retains it",
 		"out=%s in=%s open=%s" % [has_lift_out, has_lift_in, has_lift_open])
+	var ev := TownEvening.new()
+	ev._room_of = "b1"
+	ev.room = {"floor": 10.0, "ground": PackedVector2Array([Vector2(0, 0), Vector2(8, 0), Vector2(8, 6), Vector2(0, 6)])}
+	_ok("A11-2", ev.holds(Vector3(4, 10, 3), "b1") and ev.holds(Vector3(4, 13.2, 3), "b1") and not ev.holds(Vector3(4, 10, -1), "b1") and not ev.holds(Vector3(4, 10, 3), "b2"),
+		"who stands before the barred door is not in the room, near as it is")
 	var tl := TownLife.new()
 	var late_ok := tl._late_bed_ok(null, inn_biz, {"friend": 0})
 	var late_banned := tl._late_bed_ok(null, inn_biz, {"friend": -60})
