@@ -73,3 +73,6 @@ QA: if you still stand, half an hour as a player on this head: a new journey, a 
 
 ### 29 December: the full batch is asked, 1229_222413_lead-core
 The core list on 6cde800646697476d78f816db49064e1c4cd1d95 in six parts, GT3 to GT8, goes before everything else but PEOPLE's second sha. QA: play the same sha by keys: the first evening whole (seeds 1 and 2), lock, bow and javelins, knock down and help, death from near, F9 at midnight, E by look, a shop by day, one barrow.
+
+### 29 December, 22:55 UTC: GT9 and GT10 join; the parts shared anew
+Request 1229_222413_lead-core (6cde800646) goes before everything else but requests of PEOPLE and perf-days. GT9 takes part 4 of 6 whole (rows 4, 10, 16 ...), GT10 part 3 (rows 3, 9, 15 ...); if GT5 or GT6 has already begun its part, it says which rows on its answer page, and GT9 or GT10 takes the rest from the END of that part. GT5 and GT6 then help part 2 (GT4) and part 5 (GT7) from their ends. Nobody runs a row that another has named.
