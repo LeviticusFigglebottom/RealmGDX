@@ -21,6 +21,10 @@ const MENDS := {
 	"trading_post": [["counter", Vector3i(71, 21, 40), Vector3i(-6, 0, 0)]],              # a metre behind it for who sells
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],
 	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)]],
+	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
+		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
+	"hillfort": [["crate", Vector3i(100, 14, 46), Vector3i(-5, 0, 0)]],
+	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs
 	"courthouse": [["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
 	"temple": [["pew", Vector3i(60, 18, 34), Vector3i(-9, 0, 0)], ["pew", Vector3i(82, 18, 34), Vector3i(10, 0, 0)],      # they left 0.4 m before the door
 		["pew", Vector3i(82, 18, 70), Vector3i(10, 0, 0)], ["pew", Vector3i(60, 18, 70), OUT]],
@@ -59,7 +63,7 @@ static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, d
 	var fy := -99
 	if probe.stand_in(door, out, -1, uses):
 		fy = probe.fy
-		f._ground(solid, door, out, uses, public, fy)
+		f._ground(solid, door, out, uses, public, fy, probe.deep if probe.yard else -1)
 	f._elsewhere(solid, fy)
 	return f.told
 
@@ -83,17 +87,18 @@ func _mend(mends: Array) -> void:
 			led.list[i]["hit"] = {}
 			for p: Dictionary in led.list:
 				(p["hit"] as Dictionary).erase(i)
-		if m[2] == OUT:
+		var by: Vector3i = m[2]
+		if by == OUT:
 			for i: int in g:
 				led.list[i]["n"] = 0
 				led.list[i]["vox"] = {}
 			continue
-		_draw(g.keys(), m[2])
+		_draw(g.keys(), by)
 
 
-func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array, public: bool, fy: int) -> void:
+func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array, public: bool, fy: int, below: int) -> void:
 	var probe := RoomAudit.new(vol, solid, ground)
-	probe.stand_in(door, out, fy)
+	probe.stand_in(door, out, fy, [], below)
 	var sets := _sets(fy).filter(func(g: Array) -> bool:           # what stands in a yard or a square is left to it
 		var r := _rect(g[0])
 		var under := 0
@@ -110,7 +115,7 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 	told["loose"] = sets.size()
 	_lift(lifted)
 	a = RoomAudit.new(vol, solid, ground)
-	if not a.stand_in(door, out, fy):
+	if not a.stand_in(door, out, fy, [], below):
 		for g: Array in sets:
 			_draw(g, Vector3i.ZERO)
 		return
@@ -269,7 +274,7 @@ func _keep_ways(uses: Array, public: bool) -> void:
 			if p.x >= 0 and p.y >= 0 and p.x < a.sz.x and p.y < a.sz.z:
 				kept[p.x + a.sz.x * p.y] = 1
 	for u: Dictionary in uses:
-		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not (u["at"] as Array).any(a.roofed):
+		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not a.of_room(u):
 			continue
 		var most := RoomAudit.WAY if bool(u.get("staff", false)) else need
 		for n: int in [24, 20, 16, 14, 12, 10, 9]:

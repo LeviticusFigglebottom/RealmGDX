@@ -41,6 +41,7 @@ var open := PackedByteArray()    # a body can stand in this column, under a roof
 var roof := PackedByteArray()        # 1 where something is overhead
 var pieces: RoomPieces = null        # which voxels are furniture, when the builder told; without it all that is no wall counts
 var yard := false                    # behind the door is a yard: floor without a roof counts too
+var deep := 0                        # ... which lies so much lower than the house's floor (fy)
 var high := PackedInt32Array()   # air over the floor there
 var _cov := {}
 
@@ -68,7 +69,7 @@ static func uses_of(slots: Dictionary) -> Array:
 	for what: Variant in slots:
 		for s: Dictionary in slots[what]:
 			var p := Vector3i(s["pos"])
-			out2.append({"kind": String(s.get("id", what)), "at": [Vector2i(p.x, p.z)], "y": p.y, "staff": String(what) in STAFF})
+			out2.append({"kind": String(s.get("id", what)), "at": [Vector2i(p.x, p.z)], "y": p.y, "staff": String(what) in STAFF, "yard": String(s.get("floor", "")) == "yard"})
 	return out2
 
 
@@ -91,11 +92,17 @@ func met_now(v: VoxelVolume, p: Vector3i) -> bool:
 	return p.x >= 0 and p.y >= 0 and p.z >= 0 and p.x < sz.x and p.y < sz.y and p.z < sz.z and solid[v.get_voxel(p.x, p.y, p.z)] == 1
 
 
-## False where no floor is found inside the door.
-func stand_in(at: Vector3i, out_dir: Vector2i, level := -1, uses: Array = []) -> bool:
+## False where no floor is found inside the door. `below`: behind the door is a yard so much lower than `level`, as an earlier
+## audit of the same house found (`deep`, where `yard`).
+func stand_in(at: Vector3i, out_dir: Vector2i, level := -1, uses: Array = [], below := -1) -> bool:
 	door = at
 	out = out_dir
 	fy = level
+	deep = maxi(below, 0)
+	yard = below >= 0
+	if yard:
+		_floors()
+		return true
 	var k := 6
 	while fy < 0 and k < 30:
 		var p := Vector2i(at.x, at.z) - out * k
@@ -111,6 +118,15 @@ func stand_in(at: Vector3i, out_dir: Vector2i, level := -1, uses: Array = []) ->
 	if largest() == 0:                       # a gate: the rooms lie round a yard, and the ways go through it
 		yard = true
 		_floors()
+		var top := fy                        # the house itself stands a few steps over its yard
+		for u: Dictionary in uses:
+			var y := int(u.get("y", fy))
+			if y > top and y <= fy + 8 and (u["at"] as Array).any(roofed):
+				top = y
+		if largest() > 0 and top > fy:
+			deep = top - fy
+			fy = top
+			_floors()
 	var was := fy
 	for u: Dictionary in uses:               # up a flight of steps: the floor its places of use are on
 		if largest() == 0 and level < 0:
@@ -133,8 +149,9 @@ func _floors() -> void:
 		for x in sz.x:
 			var i := x + sz.x * z
 			open[i] = 0
+			high[i] = 0
 			var f := -1
-			for y in range(mini(fy + STEP, sz.y - 1), maxi(fy - 1, 0), -1):
+			for y in range(mini(fy + STEP, sz.y - 1), maxi(fy - 1 - deep, 0), -1):
 				if solid[data[i + lay * (y - 1)]] == 1 and solid[data[i + lay * y]] == 0:
 					f = y
 					break
@@ -395,12 +412,12 @@ func dense() -> Dictionary:
 	while h < q.size():
 		var i := q[h]
 		h += 1
-		if solid[data[i + lay * (fy + STEP)]] == 1 or high[i] < BODY:
+		if high[i] < BODY:
 			taken += 1
 		for d: int in [1, -1, sz.x, -sz.x]:
 			var j := i + d
 			var deep := (door.x - j % sz.x) * out.x + (door.z - j / sz.x) * out.y
-			if j < 0 or j >= lay or seen[j] == 1 or deep < 5 or solid[data[j + lay * (fy - 1)]] == 0 or wall.call(j):
+			if j < 0 or j >= lay or seen[j] == 1 or deep < 5 or (deep == 0 and solid[data[j + lay * (fy - 1)]] == 0) or wall.call(j):
 				continue
 			seen[j] = 1
 			q.append(j)
@@ -426,6 +443,13 @@ func ghosts() -> Array:
 	return out2
 
 
+## A yard, a pit, a jetty, a place before the house: not of this room.
+func of_room(u: Dictionary) -> bool:
+	if not (u["at"] as Array).any(roofed):
+		return false
+	return yard or not (bool(u.get("yard", false)) or (u["at"] as Array).all(func(p: Vector2i) -> bool: return (p.x - door.x) * out.x + (p.y - door.z) * out.y > 0))
+
+
 ## `uses` [{kind, at: [Vector2i ...]}]. {rule: [String]}; the rules without a fault are left out.
 func report(uses: Array, public: bool) -> Dictionary:
 	var bad := {}
@@ -438,8 +462,8 @@ func report(uses: Array, public: bool) -> Dictionary:
 	if clear < want:
 		say.call("door", "%d of %d deep" % [clear, want])
 	for u: Dictionary in uses:
-		if not (u["at"] as Array).any(roofed):
-			continue                         # a yard, a pit, a jetty: not of this room
+		if not of_room(u):
+			continue
 		var staff := bool(u.get("staff", false))
 		var w := way_to(u["at"])
 		if w < (WAY if staff else need):
