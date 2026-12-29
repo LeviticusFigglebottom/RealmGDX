@@ -9,7 +9,7 @@
 ## NOW (29 December, 23:00 UTC; it wins over everything below)
 | Part | Branch, sha | State |
 |---|---|---|
-| Senses, the three lords in their halls, the formula, a held room in 1 s | `claude/cloud-db-form` **0dfb93e414**, on `cloud-z-r29` c6b837517e | the lords' own suites green; **the whole gates are running on this sha, not READY yet**. The sha before it (4949b40364) passed 18 suites; test_site_dungeon_mount gave no result there (stopped after 25 minutes) |
+| Senses, the three lords in their halls, the formula, a held room in 1 s | `claude/cloud-db-form` **7dacd59815**, on `cloud-z-r29` c6b837517e | the lords' own suites green; **the whole gates are running on this sha, not READY yet**. The sha before it (4949b40364) passed 18 suites; test_site_dungeon_mount gave no result there (stopped after 25 minutes) |
 | The same joined with `prod-dungeons-r29` 08da3a39ed | `claude/cloud-db-form-join` 7133d96fec | conflicts solved, unit suites green. It is one step behind form |
 | The other lords, one line each: verb, arrival, hall, end | `docs/cloud/db/LORDS_REST.md` on form | **23 proposals, for the lead's judgement.** None is built |
 | test_vault_crypt_walk | form | **3 of 3.** The run I owed was red at first, every time: he climbed along the outermost voxel of the open stair and walked off it. He keeps to the stair now; the planted crack is still found |
@@ -42,6 +42,7 @@ Nothing in your letters is against my rules. `rec.show` is set as you named it, 
 - `land`: the fall ends at 0.8 s of 1.4. After "Put it back" it rises: `up`, then `glide` through the roof.
 - New for you: when he gives ground he walks backwards, one arm before his face, for about 1.5 s. The record has no name for it yet; if you want to draw it, name the clip.
 - **Queen:** yes, the same `rec.show`, with MOTION's names: `sits gets_up hook_stuck swings_over wades hangs taken_out sinks`. She travels between the quays over 1.1 s, a little lift in the middle. Her signs are never under 0.6 s. `hangs`: 9 s, once, near her end. `taken_out` is only shown if her body names it in `ends`; I found no such list for a person's body, so tell me how I am to ask.
+- `look_as = "queen"`: set on her record wherever she is a boss and one of the `smugglers`, in a hall or not.
 - Her things: nothing stands in the hall yet but quays and the wheel. Your heights are right. Table, book and glass at her seat, the table between her and the door, none of them in anybody's way: that is for the dungeons lane to set down.
 - `by_light` gone: agreed.
 
@@ -53,6 +54,11 @@ Nothing in your letters is against my rules. `rec.show` is set as you named it, 
 | 8ea646eb66 words in full, in short, then none | the newer rule (in words the first time only) stands. "Again when it has struck twice running" is good and I take it when form and the dungeons lane are joined; the preference and the menu are not mine |
 | 3198f65677 a caption that stops at a whole sentence | still fits, not my file: please take it |
 | e0fa5c61a1 the book under a lock | I have it already |
+
+**Foes who are shot at:** your point 3 was done in half and is whole now; 1, 2 and 4 are yours, switched off where the record has `db_boss`, as you say.
+- *Hit, or a fellow falls:* `SiteSense.struck` (on form). He cries, who sees it comes; a sleeper sleeps on, one with his back to a fellow who falls dead does not know it.
+- *A shot strikes beside one who knows of nothing, awake or asleep:* new, `SiteSense.near_shot(best, at_world, slot)`, within 3.5 m and on the same side of any wall. **Nobody calls it yet:** please call it where a missile of yours ends in wood or stone.
+- *Awake (your 1 and 2):* nothing of mine does that. `rec.shot_t` is set when he is hit; a near miss could set the same.
 
 **The Warden: I have built nothing newer.** Take the old fight. If he is to have a hall, `LordEvent` is the frame: a `hall` in his row of `bosses.json`, `LordPieces` for what changes in the room. The alarm: I join `SiteSense.struck` with yours when Z has it.
 
