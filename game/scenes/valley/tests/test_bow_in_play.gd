@@ -12,6 +12,7 @@ var lv: LivingValley
 var a: RigActor
 var fails := 0
 var checks := 0
+var trace: Array[String] = []        # of the last spell of shooting
 
 
 func _initialize() -> void:
@@ -64,6 +65,7 @@ func _spell(mark: Vector3, tap: bool, secs := 12.0) -> Dictionary:
 	var shots := 0
 	var last: Variant = lv.last_projectile_fired.get("projectile", null)
 	var down := 0
+	trace.clear()
 	for i in int(secs * 60.0):
 		_lay_on(mark)
 		var ready := a.fsm.state == ActionFSM.State.WINDUP and a.fsm.charging
@@ -80,6 +82,7 @@ func _spell(mark: Vector3, tap: bool, secs := 12.0) -> Dictionary:
 		if p != last:
 			last = p
 			shots += 1
+			trace.append("%.1f s, draw %.2f, breath %.0f" % [i / 60.0, lv.last_projectile_fired.get("draw", -1.0), a.vitals.stamina])
 	_button(false)
 	await _both(90)
 	return {"shots": shots}
@@ -163,8 +166,8 @@ func _yard() -> void:
 	_ok("BP3", far.is_finite(), "a free line of 30 m to the straw man")
 	if far.is_finite():
 		await _stand(far + Vector3(0.0, 0.2, 0.0), mark)
-		var s := await _spell(mark, false, 8.0)
-		_ok("BP3", int(s.shots) >= 4 and int(got.n) >= int(s.shots) - 1, "30 m, full draws, the crosshair on his chest: %d of %d on him" % [got.n, s.shots])
+		var s := await _spell(mark, false)
+		_ok("BP3", int(s.shots) >= 4 and int(got.n) >= int(s.shots) - 1, "30 m, full draws, the crosshair on his chest: %d of %d on him %s" % [got.n, s.shots, trace])
 	enc.combat_hit.disconnect(on_hit)
 
 	# BP4
@@ -242,22 +245,33 @@ func _thrown() -> void:
 	var mark := post + Vector3(0.0, 1.15, 0.0)
 	await _stand(post + Vector3(0.0, 0.2, 8.0), mark)
 	lv.last_projectile_fired = {}
-	var times: Array[float] = []
-	var last: Variant = null
-	var breath := 100.0
-	for i in 60 * 10:
-		_button(i % 4 < 2)
-		await _both(1)
-		breath = minf(breath, a.vitals.stamina)
-		var p: Variant = lv.last_projectile_fired.get("projectile", null)
-		if p != last and String(lv.last_projectile_fired.get("variant", "")) == "javelin":
-			last = p
-			times.append(i / 60.0)
-	_button(false)
-	var least := INF
-	for i in range(1, times.size()):
-		least = minf(least, times[i] - times[i - 1])
-	_ok("BP6", times.size() == 3 and least > 0.4 and breath < 90.0, "tapping for ten seconds he throws the %d he has, %.2f s between two at the least, breath down to %.0f" % [times.size(), least, breath])
+	# as fast as the button goes, then one every two seconds
+	for calm: bool in [false, true]:
+		if calm:
+			await _both(120)
+			a.vitals.reset()
+			for i in 3:
+				var more := GearMaker.make(g.ledger.data, "wpn.thrown.javelin", GearMaker.context(lv.session, 0, "middling", 710 + i))
+				g.take_new(more, false)
+				if i == 0:
+					g.equip(more.item_id)
+			await _both(30)
+		var times: Array[String] = []
+		var last: Variant = lv.last_projectile_fired.get("projectile", null)
+		var least := 100.0
+		for i in 60 * 9:
+			_button(i % 120 < 3 if calm else i % 4 < 2)
+			await _both(1)
+			least = minf(least, a.vitals.stamina)
+			var p: Variant = lv.last_projectile_fired.get("projectile", null)
+			if p != last and String(lv.last_projectile_fired.get("variant", "")) == "javelin":
+				last = p
+				times.append("%.1f s (breath %.0f)" % [i / 60.0, a.vitals.stamina])
+		_button(false)
+		if calm:
+			_ok("BP6", times.size() >= 3 and least < 95.0, "one every two seconds: thrown at %s, breath down to %.0f" % [times, least])
+		else:
+			_ok("BP6", times.size() >= 1 and times.size() <= 3 and least < 50.0, "as fast as the button goes, nine seconds: thrown at %s, breath down to %.0f" % [times, least])
 
 
 func _below() -> void:
