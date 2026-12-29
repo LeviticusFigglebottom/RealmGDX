@@ -22,7 +22,8 @@ func _arg(n: String, or_else := "") -> String:
 
 
 func _run() -> void:
-	var cfg := DelveBotRun.config()
+	var cfg := DelveBotRun.config().duplicate(true)
+	cfg["fit_up"] = int(_arg("up", "0"))             # so many tiers better dressed than the place asks
 	var vs := DelveBotRun.boot("")
 	var world := DelveBotWorld.new()
 	root.add_child(world)
