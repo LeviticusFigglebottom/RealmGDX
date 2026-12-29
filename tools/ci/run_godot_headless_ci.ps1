@@ -418,6 +418,7 @@ $godotSuites = @(
     @{ Name = "test_foe_throws"; Script = "res://ai/tests/test_foe_throws.gd" },
     @{ Name = "test_door_way_round"; Script = "res://world/dungeons/tests/test_door_way_round.gd" },
     @{ Name = "test_arrow_stock"; Script = "res://items/tests/test_arrow_stock.gd" },
+    @{ Name = "test_tree_felling"; Script = "res://scenes/valley/tests/test_tree_felling.gd" },
     @{ Name = "test_under_fire"; Script = "res://world/dungeons/tests/test_under_fire.gd" },
     @{ Name = "test_valley_under_fire"; Script = "res://scenes/valley/tests/test_valley_under_fire.gd" },
     @{ Name = "test_brace"; Script = "res://combat/tests/test_brace.gd" },
