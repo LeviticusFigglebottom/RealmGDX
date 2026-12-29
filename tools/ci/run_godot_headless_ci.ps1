@@ -166,6 +166,8 @@ $godotSuites = @(
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
+    # QA AUDIT_12: a refused debt outlives a visit he was away for; a load or a long sleep in the middle of the quests' round (30 s).
+    @{ Name = "test_q13_round_and_debt"; Script = "res://tests/qa/pt13/test_q13_round_and_debt.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     # Lane c-config (docs/slice/config/README.md): New Journey's rules govern the live world. The menu offers only rules
     # something reads (schema `reach`); each live rule's two values give two results on the valley path; each Chronicle
@@ -318,6 +320,7 @@ $godotSuites = @(
     # Controls words (cloud T): sentences name actions; the HUD prompt, a live sign, a toast and the codex read the bound key, follow a rebind and a pad press; planted hard-coded [E] caught (LivingValley, ~2 min).
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
     @{ Name = "test_toast_whole"; Script = "res://tests/ui/test_toast_whole.gd" },
+    @{ Name = "test_room_words"; Script = "res://tests/ui/test_room_words.gd" },
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
     # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
@@ -870,6 +873,7 @@ $godotSuites = @(
     @{ Name = "test_town_reasons"; Script = "res://tests/war/test_town_reasons.gd" },
     @{ Name = "test_envoys"; Script = "res://tests/war/test_envoys.gd" },
     # Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms of the settings that were never walked, one a row.
+    @{ Name = "test_war_worlds_same"; Script = "res://tests/war/test_war_worlds_same.gd" },
     @{ Name = "test_war_preset_dark"; Script = "res://tests/war/test_war_preset_dark.gd" },
     @{ Name = "test_war_preset_cities"; Script = "res://tests/war/test_war_preset_cities.gd" },
     @{ Name = "test_war_preset_frontier"; Script = "res://tests/war/test_war_preset_frontier.gd" },
@@ -878,6 +882,7 @@ $godotSuites = @(
     @{ Name = "test_war_preset_old"; Script = "res://tests/war/test_war_preset_old.gd" },
     @{ Name = "test_siege_host"; Script = "res://tests/war/test_siege_host.gd" },
     @{ Name = "test_siege_near"; Script = "res://tests/war/test_siege_near.gd" },
+    @{ Name = "test_siege_seen"; Script = "res://tests/war/test_siege_seen.gd" },
     @{ Name = "test_siege_town"; Script = "res://tests/war/test_siege_town.gd" },
     # Spec S27: who storms his own town with its besiegers is told so on the card, and a week, a save and a load later has lost standing, is
     # remembered and is wanted; the town fallen, only the law lets go. A planted fault for each part.
@@ -929,6 +934,7 @@ $godotSuites = @(
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
+    @{ Name = "test_collector_absent"; Script = "res://tests/laws/test_collector_absent.gd" },
     # Cloud U plot (docs/cloud/u/PLOT.md): the rules and a real Chronicle's plots (half a minute); then the realm's plot met by keys from
     # New Journey, never by its page: joined and struck, given up, kept quiet, a ruler warned, a notable who takes the seat.
     @{ Name = "test_plot_thread"; Script = "res://tests/plot/test_plot_thread.gd" },
@@ -983,6 +989,7 @@ $godotSuites = @(
     @{ Name = "test_cards_keep_their_word"; Script = "res://tests/townlife/test_cards_keep_their_word.gd" },
     @{ Name = "test_town_market_day"; Script = "res://tests/townlife/test_town_market_day.gd" },
     @{ Name = "test_town_fair_day"; Script = "res://tests/townlife/test_town_fair_day.gd" },
+    @{ Name = "test_fair_on_its_feast"; Script = "res://tests/townlife/test_fair_on_its_feast.gd" },
     @{ Name = "test_town_election_day"; Script = "res://tests/townlife/test_town_election_day.gd" },
     @{ Name = "test_town_givers"; Script = "res://tests/townlife/test_town_givers.gd" },
     # Cloud CT, A40 and V109: a stall of his own founded, staffed and run for two weeks by keys.
@@ -1230,6 +1237,7 @@ $godotSuites = @(
     # A9's cause (the pack and the hero's own source count for one slot), the owner of the keys and its watch, quick clicks.
     @{ Name = "test_keys_after_the_pack"; Script = "res://tests/ui/test_keys_after_the_pack.gd" },
     @{ Name = "test_keys_owner"; Script = "res://tests/ui/test_keys_owner.gd" },
+    @{ Name = "test_keys_owner_valley"; Script = "res://tests/ui/test_keys_owner_valley.gd" },
     @{ Name = "test_one_counter_per_slot"; Script = "res://tests/ui/test_one_counter_per_slot.gd" },
     @{ Name = "test_quick_taps"; Script = "res://tests/ui/test_quick_taps.gd" },
     @{ Name = "test_keys_photo"; Script = "res://tests/ui/test_keys_photo.gd" },
@@ -1542,6 +1550,7 @@ $godotSuites = @(
     @{ Name = "test_dodge_feet"; Script = "res://actors/player/tests/test_dodge_feet.gd" },
     @{ Name = "test_hero_way"; Script = "res://actors/player/tests/test_hero_way.gd" },
     @{ Name = "test_styles_agree"; Script = "res://rig/tests/test_styles_agree.gd" },
+    @{ Name = "test_view_heave"; Script = "res://rig/tests/test_view_heave.gd" },
     @{ Name = "test_stairs_walked"; Script = "res://actors/player/tests/test_stairs_walked.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },

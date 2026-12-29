@@ -3,12 +3,12 @@ extends SceneTree
 ## such a round must not be undone by its end:
 ##   QS1  a night slept in the middle (the realm moves on, everything is synced): no quest reads open whose affair is over
 ##   QS2  time that passes in the middle with nobody syncing (a journey): the round ends on the day it is, not the day it began
-##   QS3  a deed's own sync in the middle, the same day: what it closed stays closed
+##   QS3  one night in the middle in which an affair ends, synced by whoever ended it: what it closed stays closed
 ##   QS4  saved in the middle and loaded, the round of the loaded journey ends as one whole sync does
 ##   QS5  a round nothing disturbs still ends, one share after another
 ##   godot --headless --path game --script res://tests/world/test_quest_slice.gd [-- --planted]
 
-const BOOT := {"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0]}
+const BOOT := {"preset": "old_empire", "seed": 1, "jump_in_year": 60, "player_slots": [0]}
 var fails := 0
 
 
@@ -43,6 +43,7 @@ func _shares(c: LivingClock, n := -1) -> int:
 func _clock(s: ValleySession) -> LivingClock:
 	var c := LivingClock.new()
 	c.session = s
+	c.quests_a_frame = 1                      # (so that the middle of a round is met on any machine)
 	c.call(&"_queue", &"quests")
 	return c
 
@@ -99,22 +100,22 @@ func _run() -> void:
 	_shares(c)
 	bad = _wrong(s)
 	_ok("QS2", bad.is_empty(), "sixty days in the middle, no sync: %d quests wrong (%s)" % [bad.size(), str(bad.slice(0, 3))])
-	# QS3: lists read, then an hour in which something closes, and the sync of whoever closed it
+	# QS3: lists read, then a night in which something closes (affairs end with the day), and the sync of whoever closed it
 	var closed := 0
 	var tries := 0
 	while closed == 0 and tries < 400:
 		tries += 1
 		c.call(&"_queue", &"quests")
-		_shares(c, 1)
+		_shares(c, 2)
 		var was: int = s.chronicle.call(&"view").call(&"get_active_situations", 0).size()
 		var t := int(s.chronicle.call(&"get_tick"))
-		s.chronicle.call(&"run_to_tick", t + 60)
-		if posmod(t, 1440) + 60 < 1440 and s.chronicle.call(&"view").call(&"get_active_situations", 0).size() < was:
+		s.chronicle.call(&"run_to_tick", t + 1440)
+		if s.chronicle.call(&"view").call(&"get_active_situations", 0).size() < was:
 			closed = 1
 			s.sync_all()
 		_shares(c)
 	bad = _wrong(s)
-	_ok("QS3", closed > 0 and bad.is_empty(), "an affair ended in the middle of a round (after %d hours) and was synced: %d quests wrong (%s)" % [tries, bad.size(), str(bad.slice(0, 3))])
+	_ok("QS3", closed > 0 and bad.is_empty(), "an affair ended in the middle of a round (after %d days) and was synced: %d quests wrong (%s)" % [tries, bad.size(), str(bad.slice(0, 3))])
 	# QS4
 	_on(s, 30)
 	c.call(&"_queue", &"quests")
@@ -123,6 +124,7 @@ func _run() -> void:
 	var saved: Dictionary = s.save_valley(path)
 	var s2 := _boot()
 	var c2 := LivingClock.new(s2)
+	c2.quests_a_frame = 1
 	c2.call(&"_queue", &"quests")
 	_shares(c2, 2)                       # and in the middle of one of its own
 	var loaded: Dictionary = s2.load_valley(path)

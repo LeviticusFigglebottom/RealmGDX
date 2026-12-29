@@ -572,6 +572,9 @@ folders) to a chunk.
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/perf/settlement_draw_calls.gd` | `none:tooling` | - | cloud D: settlement views' draw calls by source, before and after, JSON report (docs/slice/b1/DRAW_CALLS.md section 10) |
 | `game/tools/perf/slow_frames.gd` | `none:tooling` | - | perf: who makes the slowest frames, CSV files (frames_<place>.csv) under its out= folder |
+| `game/tools/perf/days_digest.gd` | `none:tooling` | - | perf: the parts of several days' saves written apart, one file each, to compare an old build with a new one |
+| `game/tools/perf/inn_fight.gd` | `none:tooling` | - | perf: a fight in the inn frame by frame, a table as text |
+| `game/tools/perf/swing_table.gd` | `none:tooling` | - | perf: what each cut of each weapon costs, a table as text |
 | `game/tools/perf/long_ride.gd` | `none:tooling` | - | perf: the long ride's own numbers, to the file it is told |
 | `game/world/settlement/tools/tier_frames.gd` | `none:tooling` | - | worldgen: `dump=` writes the parts of a run's towns, for town_lab.gd to grow into the craft cache before pictures |
 | `game/world/settlement/tools/town_lab.gd` | `none:tooling` | - | worldgen: plans of real Chronicle places as JSON, for tools/worldgen/town_plan_draw.py |
