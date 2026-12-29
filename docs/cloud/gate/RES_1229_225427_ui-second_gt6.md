@@ -8,6 +8,11 @@ GT6 takes besides, 23:38 UTC: test_orientation_live; test_valley_mounts; test_ri
 
 **Free for all again, 23:47 UTC (not begun here):** test_orientation_live; test_ride_to_barrow; test_plot_join; test_z_belorgard_fit
 
+What is given back is GT3s.
+- **test_key_by_the_look KL1:** 35 of 3093 places wrong, all named ones at the door of cottage_flagon (home_look asked, home_keeper answered). KL1 at that door was red with 35 places on 23 December too (prod-key-looks).
+- **KL5:** the key is hers, as wished, but the plant "by nearness" gives her as well (the horse stands at 1.4 m, the other at 2.6 m), so the plant proves nothing in this setup.
+- test_fight_prompts is not on fa65f3d6.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_key_by_the_look | fa65f3d6 | **FAIL** rc=1 | 311 | 4.6 | 0 |
