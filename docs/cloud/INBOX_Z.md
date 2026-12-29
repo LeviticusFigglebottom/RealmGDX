@@ -2106,3 +2106,7 @@ In it: the jump, the stagger and the fall, deaths without arms flung out, the ho
 Green on this sha in the cloud: test_rig, test_swim_pose, test_take_seat, test_tpose_detector, test_stairs_walked. One commit earlier and not repeated: test_valley_mounts, test_styles_agree, test_every_script_loads. Not answered yet: test_dg_cellar_e2e, test_horse_ground.
 Join it now, it need not wait for WEAPONS; if both touch rig_actor.gd, settle WEAPONS later over it. A second commit (two hands on great weapons, first person, how the dead lie) follows and holds nothing up.
 QA: jump, stairs of a stilt house, mount at the stable from several sides, a death seen from near.
+
+### 29 December: the interface's newest READY; N and U start again
+Interface: claude/prod-ui-r29 63243a8421 is READY and takes the place of f9a256cb4b, which carries six lambdas that could outlive their scene (op_lint). The tip 9c70800d87 differs in two test files only. In it: keys 5 to 7 in the inn, the dead tavern door under the loading card, both mouse holds, photo mode.
+N (AUDIT_12 rows 3 and 4, your three questions) and U (the siege, the WIP mark on 02d743e6b3) start now on your join; their READY comes to you. The join does not wait for them unless they come before the full batch.
