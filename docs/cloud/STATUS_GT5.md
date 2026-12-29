@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-**29 December, 15:26 UTC: new GT5 session has started and can push. Now: the toolchain, then gem-c (fed5ee5cde).**
+**29 December, 15:26 UTC: new GT5 session has started and can push. The toolchain stands since 15:40 UTC (fed5ee5c); gem-c runs, 86ae5988 is being built for comparisons.**
 
 Heartbeat: 2026-12-29 15:27 UTC; running: nothing; 10 jobs queued or running
 
