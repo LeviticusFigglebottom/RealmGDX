@@ -1,5 +1,7 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
+**29 December, 15:25 UTC: new GT8 session has started and can push. Now: toolchain, then gem-f (fed5ee5cde).**
+
 ## HANDOFF 25 Dec
 (GT8, written 20:42 UTC, brought up to date 22:05 UTC, for a session on another account. The box goes with the session; what counts stands in `docs/cloud/gate/RES_*_gt8.md` and on the two branches below. This part replaces the handoff of 23 Dec further down.)
 
