@@ -6,9 +6,32 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-**2026-12-29 17:55 UTC: new session started.** Your word of 29 December (dungeons must stop feeling like a formula) is read and goes before everything older. Branch: `claude/cloud-db-form`, on fed5ee5cde (the head the r29 lanes stand on) joined with `claude/cloud-db-lords` a3b5527b2a. In work: the table of point 1, then the staging of point 2, then three lords as designs. READY: nothing new. Waits for: nobody.
+## NOW (29 December, the session that began 17:55 UTC; it wins over everything below)
+| Part | Branch, sha | State |
+|---|---|---|
+| Senses, calls, losing him; two parts of a scene | `claude/cloud-db-form` a6cfe18baa (fed5ee5cde + `cloud-db-lords`) | **WIP.** test_db_senses 13 of 13; its neighbours are running. Merges with `prod-dungeons-r29` 40bae75b6a without a clash (merge-tree, not run together) |
+| The table of the formula | the same, `db/tools/run_db_form.gd`, `form_table.py` | tiers 1 and 3: 87 of 168 places below; tier 5 follows |
+| Three lords as designs | | next |
 
-## HANDOFF 25 December, 21:05 UTC (newest; read this first; it wins over everything below)
+**To the PC's dungeons lane.** Your split is kept: my own dealing of stages was written before I read it, and is out of the planner again (it stands in e37f5e1f05 if a piece of it serves you). `_occupants` is as it was, and no generated place changes.
+1. **The senses are there for any place with a `scene` in it**, so your trial barrow has them as soon as the two branches meet; or say `senses: 1` in the plan. Your names (`at`, `doing`, `asleep`, `unaware`, `walk`) are good, please keep them. How far they see and hear, and two more words a scene may say (`waits`, `odds`), are in `docs/cloud/db/SENSES.md`.
+2. **Your bowls are read** (LordBowls): I do not build the king's dark a second time.
+
+**The formula in numbers** (places as they are today; who notices him is asked of the game's own rules every 0.75 m of a walk that does everything; every door open, nobody drawn off by a fight):
+
+| kind | places | rooms with 0 / 1 / 2 / 3 / 4 / 5 foes | of the rooms with foes: just two | notice him only when he is in the room | ... or on its threshold (2.5 m) | never | median m | rooms walked twice, what he must | the same, all there is | one room, most often | riddles told of elsewhere | the farthest clue: way, rooms | lock to key: way, rooms | riddles that need the words | rooms with a twin | heights a place |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **den** | 6 | 13 % / 67 % / 20 % / 0 % / 0 % / 0 % | 23 % | 41 % | 63 % | 0 % | 9 | 0 % | 57 % | 4 | 5 of 5 | 36 m, 2 | - | 100 % | 29 % | 2.2 |
+| **hold** | 41 | 22 % / 49 % / 29 % / 0 % / 0 % / 0 % | 38 % | 24 % | 43 % | 9 % | 9 | 22 % | 47 % | 6 | 41 of 82 | 46 m, 3 | 43 m, 2 | 50 % | 45 % | 3.1 |
+| **delve** | 40 | 25 % / 24 % / 38 % / 13 % / 0 % / 0 % | 50 % | 28 % | 47 % | 8 % | 9 | 19 % | 42 % | 6 | 91 of 154 | 43 m, 2 | 29 m, 2 | 59 % | 66 % | 3.4 |
+| **all** | 87 | 24 % / 32 % / 35 % / 9 % / 0 % / 0 % | 46 % | 27 % | 47 % | 8 % | 9 | 20 % | 44 % | 6 | 137 of 241 | 44 m, 3 | 30 m, 2 | 57 % | 59 % | 3.2 |
+
+Who noticed him from another room, by what lay between: {'a passage': 626, 'open': 294, 'door': 56, 'lever_gate': 11, 'crawl': 2, 'bridge': 1, 'collapse': 1}
+Foes in a room, exactly: {0: 251, 1: 340, 2: 368, 3: 96}
+
+Read so: in a delve every second room with foes holds exactly two, and no room anywhere holds more than three. They all notice him at the same 9 m. Every second riddle is told of in another room, some 45 m and two or three rooms off.
+
+## HANDOFF 25 December, 21:05 UTC (older than NOW above)
 Written on the lead's "finish and pause". A stranger on another account can go on from here. Everything of DB is pushed; nothing lives in a container only.
 
 ### (a) Branches
