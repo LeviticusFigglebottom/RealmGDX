@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt4 (part, 23:16 UTC, 143 to come)
+# Result 1229_222413_lead-core_gt4 (part, 23:19 UTC, 143 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 32 pass, 10 not green; SCRIPT ERROR 5
 
@@ -11,6 +11,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 92 test_news_has_words NW2: the same on 86ae59887d and on a repeat. The lines are good English for a lost caravan ("the wagons never came through", "a line of wheel marks"); the row looks for the words caravan or carts alone. The test's; "wagons" added to it cures it.
 - **OLD** row 56 test_pack_preset_off_e2e, 7 of 8: S7 the notice of a pack that is off: the same on 86ae59887d and on a repeat. By reading, the test's: it takes the FIRST line of the notice that holds "which is off", and that line is now the watchman's ("A watchman calls after the last cart ..."): two notices stand in one. The sentence itself is there, else the row's text would be empty. Let _said_off() take the line that holds the words.
 - **OLD** row 194 test_world_key_receivers_saddle KR3: dig_tool alone, which the row's list of actions unseen for a reason does not hold (it wants a spade in the pack). The sister test_world_key_receivers is red with the same one word on 86ae59887d and fed5ee5cde (GT8, RES_1229_181437_people_gt8). The test's; this saddle half itself was not run on 86ae59887d.
+- **OLD** row 632 test_town_own_card: every row green, exit 0, but 5 SCRIPT ERRORs: the townlife asks ensure_election_sim of the session (town_election.gd:160) and the test's own small Sess has no such function. The same five on 8858bd92, which 86ae59887d holds (GT7, 25 December, RES_1225_111441_z-b9-core_gt7, with test_town_credit beside it). The test's: one line in Sess.
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
