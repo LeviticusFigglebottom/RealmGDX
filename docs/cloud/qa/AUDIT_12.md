@@ -2,7 +2,7 @@
 
 Played by keys on both builds, seed 1 (one walk on seed 2). Linux, no window, two to four games at once: load times here are this machine's. **0 script errors of the game in every run.** Drivers: `claude/cloud-qa-a12` 1a471d5403, `game/tests/qa/pt13/`. HARNESS marks what my driver did and a player cannot.
 
-**In one line: NO for fed5ee5cde as it stands. It mends four of the owner's points for good and breaks five things that were right; all five look like small cures. The killing in the inn is mended only in its own test.**
+**In one line: NO for fed5ee5cde as it stands. The dead controls are still in it. It mends four of the owner's points for good and breaks five things that were right; all five look like small cures. The killing in the inn is mended only in its own test.**
 
 ## 1. What the ten commits broke, the worst first
 Each is red on fed5 and right on 86ae.
@@ -25,7 +25,7 @@ Each is red on fed5 and right on 86ae.
 | Lock-on does nothing | **cured in the inn, worse outside** | row 2 above |
 | T-poses when struck | **cured** | Tobble with his arms out for 1360 ticks on 86ae, 0 on fed5 |
 | Q pulls out a weapon that is not his | **cured** | 86ae: a steel great axe; fed5: his sword and his dagger |
-| Controls dead after closing menus | **nothing dead found** | twelve pages of the inn opened and closed on fed5, he walks after each; pause, pages and talk by pad: the same on both. I did not reproduce the fault on 86ae |
+| Controls dead after closing menus | **not cured** (corrected 18:10 UTC; the first version of this page said "nothing dead found") | He opens the pack in the inn, presses "Put away", closes it: he walks 0.00 m, swings 0 of 2, E opens no talk, for the rest of the run; taking the sword up again and Q do not help. Pages only opened and closed do no harm, and that was all I had tried. `py_evening.gd mode=gear`. The cause was found by the interface lane, the cure is in `claude/cloud-z-r29`. Pause, pages and talk by pad: the same on both |
 | Talk that jumps | **not known** | without a window my measure shows nothing on either build. The PC must look |
 
 ## 3. The rows of audit 11
@@ -48,7 +48,7 @@ Each is red on fed5 and right on 86ae.
 - **Not of the ten, but he will meet them:** a brawl pays: his purse went from 150 to 1240 coppers without a word (I take it for the half purses of the beaten, `_defeat_outcome`), and now the whole room fights him; Tobble says of his own beating "We buried me on the hill. I go every day."
 
 ## 5. The order I would mend in
-Rows 1 to 5 of section 1; then `_sweep_substeps`; then the greeting (row 3 of audit 11); then the brawl's purse. After that I would play the two evenings again, half an hour.
+The dead controls (cure in `claude/cloud-z-r29`); rows 1 to 5 of section 1; then `_sweep_substeps`; then the greeting (row 3 of audit 11); then the brawl's purse. After that I would play the two evenings again, half an hour.
 
 ## 6. Not proved
 Companions who are down and die: I read the paths and found nothing that kills them; not played. A real Kill in the inn, and what the watch does then. The way out of the Flagon by his own feet (my driver was let out each time). A horse at a house wall by keys. Seeds other than 1 and 2, other presets, a window, Windows. **For the PC to look at:** a leap from the side; a talk with Marta while she moves; the lock when Gorm falls beside others.

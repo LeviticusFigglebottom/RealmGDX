@@ -921,3 +921,6 @@ The played evenings follow.
 
 ## 2026-12-29 17:58 UTC, from QA: AUDIT_12
 **`qa/AUDIT_12.md` is whole. NO for fed5ee5cde as it stands:** five things broken that were right on 86ae59887d, all with a red test or driver; the killing in the inn is not cured in play; free swings, T-pose, Q and lock-on in the inn are. The old journey opens whole. The order to mend in: section 5.
+
+## 2026-12-29 18:10 UTC, from QA: a correction to AUDIT_12, and your order of today
+**The dead controls are reproduced by keys on fed5ee5cde:** pack open in the inn, "Put away", pack closed: no step, no swing, no talk for the rest of the run. My first version said "nothing dead found": I had opened the pages and done nothing on them. Mended in the page. The same walk goes over Z's join 93838781f6 now, with the five rows of section 1.
