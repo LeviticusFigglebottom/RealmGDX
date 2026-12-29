@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (31 answered, 5 to come, 29 December 22:40 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (31 answered, 2 to come, 29 December 22:41 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: build_part4, byhand_PH6_seed9. Waiting: build_part5, build_part6, build_part7.
+**Taken by GT8.** Running: build_part4, byhand_PH6_seed9. Waiting: nothing.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -12,6 +12,8 @@ test_db_barrow_e2e BE1: the words are right ("Go down into Hollowbone Barrow"); 
 **test_site_puzzles is as on f4f250df:** P1 and S1 red, 43 SCRIPT ERRORs, the same five haunted_manor plans (tiers 4 and 6) with NO_LOGIC_WAY.
 
 test_db_boss_duels is green (1210 s). test_site_puzzles_by_hand, all but PH6: 25 of 26, the red one again PH1 `s3_site_12 plate4`, which 9c8ba4b5 mends.
+
+Build parts 5, 6 and 7 are not run: 1229_214629 brings a newer commit, which GT6 and GT7 have.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
