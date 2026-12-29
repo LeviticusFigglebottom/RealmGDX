@@ -952,3 +952,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:08 UTC: CORRECTION, 1229_220150_people: the key beside the body is NOT shown to be for thief:box; I misread a what-if line. What is sure: the prompt names the body, and the key never reaches TownDead.search (searched stays false).
 - 2026-12-29 22:10 UTC: GT3 takes of 1229_220927_people (216d902f): test_town_dead. Results in RES_1229_220927_people_gt3.md.
 - 2026-12-29 22:10 UTC: HOLDS THE BUILD, 1229_220927_people: test_town_dead on 216d902f runs now, alone but for the comparison run; answer in about four minutes.
+- 2026-12-29 22:12 UTC: 1229_220150_people: test_town_dead is red in the same five rows before the repair join (1fb454ff), so the join did not do it.
