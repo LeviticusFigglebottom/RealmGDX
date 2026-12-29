@@ -17,7 +17,7 @@ const FIRST_PASS := 1              # the taproom of 29 December, and the first e
 const NEW_JOURNEYS := FIRST_PASS
 const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
-const KINDS: Array[String] = ["tavern_hall"]
+const KINDS: Array[String] = ["tavern_hall"]      # theme-lint: ok (a key: the kind of building or piece)
 
 ## What a journey begun this moment gets. Tests of the old rooms set it to OLD before they begin one.
 static var new_journeys := NEW_JOURNEYS

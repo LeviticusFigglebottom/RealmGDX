@@ -32,7 +32,7 @@ func armchair(o: Vector3i) -> void:
 
 
 func sword(base: Vector3i) -> void:
-	(b as InteriorHost).open(&"sword")
+	(b as InteriorHost).open(&"sword")      # theme-lint: ok (a key: the kind of building or piece)
 	super(base)
 	(b as InteriorHost).close()
 
@@ -68,7 +68,7 @@ func sack(c: Vector3i, r: int) -> void:
 
 
 func armour(base: Vector3i) -> void:
-	(b as InteriorHost).open(&"armour")
+	(b as InteriorHost).open(&"armour")      # theme-lint: ok (a key: the kind of building or piece)
 	super(base)
 	(b as InteriorHost).close()
 

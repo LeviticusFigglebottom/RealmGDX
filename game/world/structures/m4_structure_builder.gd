@@ -2554,10 +2554,11 @@ static func _build_trading_post(st: _BuildState) -> void:
 	_build_boxed_stair(st, cb, cb.x0 + 16, cb.z0 + 2, 1)
 
 	var cnt_o := Vector3i(cb.x1 - 28, g_y, cb.z0 + 20)
-	_counter(st, cnt_o, 10, 18, 12)
+	var cnt_d := 11 if int(st.plan.get("rooms", 0)) >= 1 else 18       # a metre round its end, for who sells behind it
+	_counter(st, cnt_o, 10, cnt_d, 12)
 	_scales6(st, cnt_o + Vector3i(2, 12, 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
 	_open_ledger(st, cnt_o + Vector3i(1, 12, 6), Vector3i(0, 0, 1), Vector3i(1, 0, 0))
-	st.kit.candle(cnt_o + Vector3i(8, 12, 14), 3)
+	st.kit.candle(cnt_o + Vector3i(8, 12, cnt_d - 4), 3)
 
 	_stocked_shelf(st, Vector3i(cb.x1 - 6, g_y, cb.z0 + 20), Vector3i(0, 0, 1), Vector3i(1, 0, 0), 20, 28, int(st.plan.seed),
 			[&"bottle", &"jar", &"scrolls", &"box", &"clock", &"skull_candle"])
