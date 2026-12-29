@@ -267,3 +267,4 @@
 - heartbeat 2026-12-29 19:10 UTC: running dg.test_site_presets dg.test_site_puzzles rm.test_culture_halls; 29 parts waiting
 - heartbeat 2026-12-29 19:26 UTC: running dg.byhand_PH6_drowned_choir dg.byhand_PH6_house_that_counts dg.byhand_all_but_PH6; 22 parts waiting
 - heartbeat 2026-12-29 19:42 UTC: running dg.build_part3 dg.build_part4 dg.build_part5; 14 parts waiting
+- heartbeat 2026-12-29 19:58 UTC: running dg.byhand_PH6_seed1 dg.byhand_PH6_seed10 dg.byhand_PH6_seed11; 15 parts waiting
