@@ -1,5 +1,7 @@
 # STATUS GT7 (cloud test runner: z*, one*, claude/one and its feeder, claude/pc-one-*, claude/cloud-*)
 
+**29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
+
 ## HANDOFF 25 Dec (written 25 Dec 21:49 UTC; the owner's word "finish and pause")
 GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate/RES_*_gt7.md` (and `RES_z-next5_core.md`, `RES_one-b7_core.md`), every verdict was pushed as it came. Nothing lives only in the container.
 
