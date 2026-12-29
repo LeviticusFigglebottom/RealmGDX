@@ -11,6 +11,7 @@ extends SceneTree
 ##   T      never more than two ticks with both upper arms out to the sides, falling and lying dead too
 ##   AIR    never the pose of a fall in one who has not come down
 ##   LEAP   he goes nowhere faster than a man in a hurry (a tick on the bench, the next beside it, was the cure of 26 December)
+##   LIES   (FELLED forward and back, THROWN) at the end he lies: head, hands, knees and feet on the ground, none in it, none in the air
 ##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
 ## PLANT    let go in the bench, by the engine's word (25 December): STRUCK is red
 ## Then the hero blocks and strikes: neither T nor AIR.
@@ -25,6 +26,7 @@ var passed := 0
 var failed := 0
 var bubble: Object
 var hero: RigActor
+var trace := PackedStringArray()    # trace=Npc_Mags,...: how they go down
 
 
 func _initialize() -> void:
@@ -117,6 +119,9 @@ func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 					bad[k][who] = maxi(int(bad[k].get(who, 0)), int(r[k]))
 			var h := _hips(n)                  # (what one sees: a step he climbs is eased for the figure, not for the body)
 			var went := h.distance_to(r.at as Vector3)
+			if String(n.name) in trace and n.is_down() and (i % 6 == 0 or i > 38 and i < 48) or String(n.name) in trace and n.is_down() and went > 0.09:
+				print("      %s %d: went %.2f hips %s body %s topple %.2f v %.2f dir %s root %s fig %s sit %s at %s drop %s body %s yaw %.2f" % [n.name, i, went, (h - p).snappedf(0.01), p.snappedf(0.01), n.anim.topple, n.anim.topple_v, n.anim.topple_dir.snappedf(0.01), (n.rig.bones[&"torso"] as Node3D).global_basis.y.snappedf(0.1), n.rig.position.snappedf(0.01), n.sitting,
+					(n.rig.bones[&"hips"] as Node3D).position.snappedf(0.01), (n.anim._last.get(&"hips_offset", Vector3.ZERO) as Vector3).snappedf(0.01), n.rig._body.transform.origin.snappedf(0.01), n.global_rotation.y])
 			if went > LEAP_M:
 				bad.leap["%s, tick %d" % [who, i]] = "%.2f, the body itself %.2f, at %s, bench %s, wedged %s" % [went, p.distance_to(r.was as Vector3), p.snappedf(0.01), n.bench != null, n != hero and int(n.get("wedge_resets")) > int(r.wedge)]
 			r.at = h
@@ -125,6 +130,24 @@ func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 		if not n.is_down() and n != hero and n.sitting == &"" and not bool(n.get(&"standing_post")) and _stuck_in(n):
 			bad.stuck["%s (%s)" % [n.name, n.get(&"mode")]] = n.global_position.snappedf(0.01)
 	return bad
+
+
+const LIES_IN := Vector2(-0.12, 0.42)       # m over his ground: a joint of one who lies
+const LYING := [&"head", &"torso", &"hand_l", &"hand_r", &"lower_leg_l", &"lower_leg_r", &"foot_l", &"foot_r"]
+
+
+## Who does not lie as the dead lie: {who: the joints that are in the ground or in the air}.
+func _not_lying(folk: Array[RigActor]) -> Dictionary:
+	var out := {}
+	var most := Vector2(INF, -INF)
+	for n in folk:
+		for b: StringName in LYING:
+			var up := (n.rig.bones[b] as Node3D).global_position.y - n.global_position.y
+			most = Vector2(minf(most.x, up), maxf(most.y, up))
+			if up < LIES_IN.x or up > LIES_IN.y:
+				out[n.name] = "%s %s %.2f" % [out.get(n.name, ""), b, up]
+	print("      (their joints are %.2f to %.2f m over the ground)" % [most.x, most.y])
+	return out
 
 
 func _rows(tag: String, n: int, bad: Dictionary, free := false) -> void:
@@ -137,6 +160,9 @@ func _rows(tag: String, n: int, bad: Dictionary, free := false) -> void:
 
 func _run() -> void:
 	print("== playtest 3, A8: arms thrown out ==")
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("trace="):
+			trace = arg.trim_prefix("trace=").split(",")
 	var inn := (load(INN_SCENE) as PackedScene).instantiate()
 	inn.set("local_slot", 0)
 	inn.set("local_name", "TPoseTester")
@@ -191,12 +217,34 @@ func _run() -> void:
 	await _back()
 	for n in folk:
 		_blow(n, hero, 500.0)
-	_rows("FELLED", folk.size(), await _watch(folk, 2.0))
+	_rows("FELLED", folk.size(), await _watch(folk, 2.6))
+	var lie := _not_lying(folk)
+	_ok("FELLED", "LIES: forward off their knees", lie.is_empty(), str(lie))
 	await _back()
 	for n in folk:
+		n.anim.last_hit_strength = 0.9
+		_blow(n, hero, 500.0)
+	_rows("SAT BACK", folk.size(), await _watch(folk, 2.6))
+	lie = _not_lying(folk)
+	_ok("SAT BACK", "LIES: back off their knees", lie.is_empty(), str(lie))
+	await _back()
+	RigAnimator.death_unfolds = false
+	for n in folk:
+		n.anim.last_hit_strength = 0.9 if n.get_index() % 2 == 0 else 0.6
+		_blow(n, hero, 500.0)
+	await _watch(folk, 2.6)
+	RigAnimator.death_unfolds = true
+	lie = _not_lying(folk)
+	_ok("PLANT", "kneeling to the end: they lie on their heads, or rolled up in the air", not lie.is_empty(), str(lie).left(300))
+	await _back()
+	for n in folk:
+		n.anim.last_hit_strength = 0.6
+	for n in folk:
 		_blow(n, hero, 500.0, true)
-	was = await _watch(folk, 2.0)              # (how fast a heavy blow carries him off is not asked: LEAP is for those who are not thrown)
+	was = await _watch(folk, 2.6)              # (how fast a heavy blow carries him off is not asked: LEAP is for those who are not thrown)
 	_ok("THROWN", "T: %d people killed by a heavy blow, no arms out to both sides, falling or lying" % folk.size(), (was.t as Dictionary).is_empty(), str(was.t))
+	lie = _not_lying(folk)
+	_ok("THROWN", "LIES: thrown on their backs", lie.is_empty(), str(lie))
 	await _back()
 	RigAnimator.death_eases = false
 	for n in folk:

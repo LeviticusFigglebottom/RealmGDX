@@ -1,12 +1,13 @@
 extends SceneTree
 ## Every stair the game builds inside its walls, walked up and down by the hero's own body with its real collision, HeroWay on: the
-## stairs of homes (straight, boxed, turned), the flights and spirals of the dungeons. (The inn's is fall_sweep; the steps to every house's door are
+## stairs of homes (straight, boxed, turned), a flight in the open, the flights and spirals of the dungeons. (The inn's is fall_sweep; the steps to every house's door are
 ## test_house_entries, the towers and other places test_place_bodies_walk, the dungeons' mouths test_db_mouths_walk.)
 ##   SW1  up at a walk, up at a run, up with somebody a step behind, and down at a walk: whoever comes there without HeroWay comes there
 ##        with it, and loses less than LATE of the time
 ##   SW2  there were stairs of each kind, and the most of them are walked without HeroWay (else this asks nothing)
-##   SW3  planted: with a stair taken for a post (HeroWay.climbs) some of them are not climbed, or late
-##   godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_stairs_walked.gd [-- say=1]
+##   SW3  who holds one key goes straight up a flight in the open, no more than ASIDE off his line; planted, a stair taken for a post
+##        (HeroWay.climbs), he is led off it
+##   godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_stairs_walked.gd [-- say=1] [open=1]
 
 const S := 0.0625
 const DT := 1.0 / 60.0
@@ -14,11 +15,14 @@ const DISC := 5                     # cells round his middle that are kept free 
 const HIGH := 27
 const RISE := 4
 const LATE := 0.3
+const ASIDE := 0.06                 # m
 const AHEAD := 11                   # he looks so many cells along his way
 const WAYS := ["up", "up, running", "up, one behind", "down"]
 
 var fails := 0
 var say := false
+var only_open := false
+var aside := 0.0                    # the last walk: how far off his line he came at the most (a flight in the open)
 var _mat := StandardMaterial3D.new()
 var _x := 0.0
 
@@ -43,6 +47,23 @@ func _homes() -> Array:
 			var f: Vector2i = (st.foot as Array)[0]
 			var t: Vector2i = st.top
 			out.append({id = "home %d" % sd, kind = "home, %s" % st.kind, vol = pf.vol, solid = _solid(pf.pal), foot = Vector3i(f.x, b.y0 + 7, f.y), top = Vector3i(t.x, b._y_up, t.y)})
+	return out
+
+
+## A flight that stands in the open, no wall beside it to lead him up (steps before a hall, a stage): six risers of a step each.
+func _open() -> Array:
+	var pf := CottageGrammar.prefab(CottageGrammar.plan_for({"type": "cottage", "plan_seed": 20}, {"culture": "hearthfolk", "biome": "temperate_meadow"}))
+	var pal: VoxelPalette = pf.pal
+	var stone: int = pal.groups[&"dirt"][0]
+	var out: Array = []
+	for tread: int in [6, 10]:
+		var vol := VoxelVolume.new()
+		vol.create(Vector3i(160, 80, 200))
+		pal.apply_to(vol)
+		vol.fill_box(Vector3i(0, 0, 0), Vector3i(159, 7, 199), stone)
+		for i in 6:
+			vol.fill_box(Vector3i(69, 8, 60 + tread * i), Vector3i(90, 7 + RISE * (i + 1), 59 + tread * (i + 1) + (40 if i == 5 else 0)), stone)
+		out.append({id = "open flight, treads of %d" % tread, kind = "open", vol = vol, solid = _solid(pal), foot = Vector3i(80, 8, 30), top = Vector3i(80, 8 + RISE * 6, 60 + tread * 6 + 20)})
 	return out
 
 
@@ -120,7 +141,8 @@ static func way(vol: VoxelVolume, solid: PackedByteArray, from: Vector3i, to: Ve
 
 
 ## How long he takes over `cells` (INF: he does not come there).
-func _walk(host: Node3D, at: Vector3, cells: Array[Vector3i], how: String) -> float:
+func _walk(host: Node3D, at: Vector3, cells: Array[Vector3i], how: String, straight := false) -> float:
+	aside = 0.0
 	var pts: Array[Vector3] = []
 	for c: Vector3i in cells:
 		pts.append(at + (Vector3(c) + Vector3(0.5, 0, 0.5)) * S)
@@ -143,6 +165,9 @@ func _walk(host: Node3D, at: Vector3, cells: Array[Vector3i], how: String) -> fl
 				near[i] += 1
 			var to := pts[mini(near[i] + AHEAD, pts.size() - 1)]
 			var d := Vector3(to.x - p.x, 0.0, to.z - p.z)
+			if straight:                                      # (one key held)
+				d = Vector3(0.0, 0.0, signf(end.z - p.z))
+				aside = maxf(aside, absf(p.x - end.x))
 			men[i].move_dir = d.normalized() if d.length() > 0.05 else Vector3.ZERO
 			if d.length() > 0.05:
 				men[i].face_yaw = atan2(d.x, d.z)
@@ -161,14 +186,16 @@ func _walk(host: Node3D, at: Vector3, cells: Array[Vector3i], how: String) -> fl
 func _run() -> void:
 	for s: String in OS.get_cmdline_user_args():
 		say = say or s.begins_with("say")
+		only_open = only_open or s == "open=1"
 	var kinds := {}
 	var lost: Array = []
 	var late: Array = []
-	var red: Array = []
+	var red: Array[float] = []
+	var off: Array[float] = []
 	var plain := 0
 	var asked := 0
 	var none: Array = []
-	var stairs := _homes() + _dungeons()
+	var stairs := _open() + ([] if only_open else _homes() + _dungeons())
 	for st: Dictionary in stairs:
 		if int((kinds.get(st.kind, [0, 0, 0]) as Array)[0]) >= 10:
 			continue
@@ -206,15 +233,18 @@ func _run() -> void:
 				lost.append("%s, %s" % [st.id, how])
 			elif t > bare * (1.0 + LATE) + 0.3:
 				late.append("%s, %s: %.1f s for %.1f" % [st.id, how, t, bare])
-			HeroWay.climbs = false
-			var p := await _walk(host, at, cells, how) if red.size() < 3 else 0.0
-			HeroWay.climbs = true
-			if p > bare * (1.0 + LATE) + 0.3:
-				red.append("%s, %s: %.1f s for %.1f" % [st.id, how, p, bare])
+			if st.kind == "open" and how != "down":
+				await _walk(host, at, cells, how, true)
+				off.append(aside)
+				HeroWay.climbs = false
+				await _walk(host, at, cells, how, true)
+				HeroWay.climbs = true
+				red.append(aside)
 		host.free()
 	print("     kinds [stairs, walks, walked without HeroWay]: %s; no way by the voxels: %s" % [kinds, none])
 	_ok("SW1", lost.is_empty() and late.is_empty(), "of %d walks: %d not up or down any more %s; %d late %s" % [plain, lost.size(), lost.slice(0, 12), late.size(), late.slice(0, 12)])
-	_ok("SW2", kinds.size() >= 4 and plain > asked * 0.85, "%d kinds; %d of %d walks are walked without HeroWay" % [kinds.size(), plain, asked])
-	_ok("SW3", not red.is_empty(), "planted, a stair for a post: %s" % [red])
+	_ok("SW2", kinds.size() >= (1 if only_open else 5) and plain > asked * 0.85, "%d kinds; %d of %d walks are walked without HeroWay" % [kinds.size(), plain, asked])
+	_ok("SW3", off.size() > 0 and off.max() < ASIDE, "one key held, up a flight in the open: %s m off his line" % [off])
+	_ok("SW3", red.size() > 0 and red.max() > 2.0 * ASIDE, "planted, a stair for a post: %s m off it" % [red])
 	print("STAIRS WALKED: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)

@@ -1030,6 +1030,11 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 
 const DEATH_IN_S := 0.14           # s in which the legs and the hips go from where they were into the fall
+const ON_HIS_BACK := {torso = Vector3(-2, 0, 4), head = Vector3(-4, 34, 0), upper_arm_r = Vector3(4, 0, -58), lower_arm_r = Vector3(-8, 0, 0), hand_r = Vector3.ZERO,
+	upper_arm_l = Vector3(6, 0, 22), lower_arm_l = Vector3(-10, 0, 0), hand_l = Vector3.ZERO}
+const ON_HIS_FACE := {torso = Vector3(-2, 0, 4), head = Vector3(-6, 42, 0), upper_arm_r = Vector3(6, 0, -58), lower_arm_r = Vector3(-8, 0, 0), hand_r = Vector3.ZERO,
+	upper_arm_l = Vector3(8, 0, 22), lower_arm_l = Vector3(-8, 0, 0), hand_l = Vector3.ZERO}
+static var death_unfolds := true   # a planted fault (test_tpose_detector LIES): he falls over kneeling and lies so
 static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick, both arms fly out
 
 
@@ -2566,6 +2571,8 @@ func _death(p: Dictionary, dt: float) -> void:
 	var tdt := dt
 	if not heavy:
 		kneel = RigCombatMotion.smootherstep(_death_t / 0.3)
+		if death_unfolds:                             # as he pitches over his knees come open: folded up he lay on his head, or rolled up in the air
+			kneel *= 1.0 - smoothstep(0.35, 1.45, topple)
 		h = lerpf(0.9, 0.55, kneel)
 		if _death_t < 0.32:
 			tdt = 0.0                                 # the knees go first; the fall waits for them
@@ -2598,12 +2605,20 @@ func _death(p: Dictionary, dt: float) -> void:
 		# Thrown: the arms fly up and out while the body is in the air.
 		var fl := 1.0 - smoothstep(0.0, 0.5, _death_t)
 		# (one goes out, the other up before him: both out to the sides he hung there like a cross)
-		_add(p, &"upper_arm_r", Vector3(-88.0 * fl, 0, (6.0 if death_eases else -40.0) * fl))
-		_add(p, &"upper_arm_l", Vector3((-34.0 if death_eases else -70.0) * fl, 0, 40.0 * fl))
+		_add(p, &"upper_arm_r", Vector3(-88.0 * fl, 0, (6.0 if death_eases else -60.0) * fl))
+		_add(p, &"upper_arm_l", Vector3((-34.0 if death_eases else -70.0) * fl, 0, (40.0 if death_eases else 60.0) * fl))
 		_add(p, &"upper_leg_r", Vector3(-30.0 * fl, 0, 0))
 	# Falling toward -z (backwards) is a negative turn about x; toward +x a negative turn about z.
 	p[&"root_rot"] = Vector3(d.z * topple, 0, -d.x * topple)
 	p[&"root_pivot"] = Vector3(d.x, 0, d.z) * 3.0 * S
+	var on_back := d.z < 0.3
+	if death_unfolds:
+		# Nobody lies on his side as he was struck: going over he rolls onto his back, or his face.
+		var lies := Vector3(0, 0, -1.0 if on_back else 1.0)
+		var roll := Basis(Vector3.UP, lies.signed_angle_to(d, Vector3.UP) * smoothstep(0.2, 1.4, topple))
+		p[&"root_rot"] = (Basis(Vector3(d.z, 0, -d.x), topple) * roll).get_euler()
+		var lifts: Vector3 = (p[&"root_pivot"] as Vector3) - roll.inverse() * (p[&"root_pivot"] as Vector3)      # (what bears him is under his back all the while)
+		p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(lifts.x, 0.0, lifts.z / leg_k)
 	p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(0, -sin(topple) * 1.5 * S, 0)
 	if heavy:
 		# The slide: along the ground (undoing the fall's own turn), easing to a stop.
@@ -2614,6 +2629,11 @@ func _death(p: Dictionary, dt: float) -> void:
 	if hips_drawn.is_finite() and death_eases:
 		var k := leg_k if hips_drawn.y < 0.0 else 1.0
 		p[&"hips_offset"] = Vector3(hips_drawn.x, hips_drawn.y / k, hips_drawn.z / leg_k).lerp(p[&"hips_offset"], smoothstep(0.0, DEATH_IN_S, _death_t - dt))
+	# What was before him as he stood would be up in the air on his back, and in the ground on his face: one arm out along the ground,
+	# the other down beside him, the head aside.
+	var flat := smoothstep(0.7, 1.45, topple)
+	if flat > 0.0 and death_unfolds:
+		_blend_into(p, ON_HIS_BACK if on_back else ON_HIS_FACE, flat, false)
 	# Limbs lag the fall on springs, then flop.
 	var lag := style.t(&"limp_lag", 10.0)
 	for b: StringName in LIMP:

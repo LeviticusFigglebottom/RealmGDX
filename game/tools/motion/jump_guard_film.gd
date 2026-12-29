@@ -185,16 +185,16 @@ func _struck(pc: PlayerController, hero: RigActor, at: Vector3, how: String) -> 
 		var n: RigActor = RigWorld.spawn_actor(root, at, PI, RigBake.material(), RigBake.material(), RigParts.villager(), &"", 9900)
 		n.standalone = false
 		var row: Array = []
-		for i in 100:
+		for i in 200 if dies else 100:
 			await process_frame
 			n.tick(1.0 / 60.0)
 			if i == 40:
-				if how == "dead_light":
-					n.vitals.hp = 1.0
+				if how == "dead_firm":                       # (a firm blow before this one: he sits back off his knees)
+					n.anim.last_hit_strength = 0.9
 				n.receive_hit({"attacker": null, "attacker_id": 0, "target": n, "target_id": n.actor_id, "zone": &"torso", "bone": &"torso", "point": at + Vector3(0, 1.2, -0.3),
 					"from": at + Vector3(0, 0, -1.4 * from), "dir": Vector3(0, 0, from), "push": Vector3(0, 0, from), "swing": &"right", "heavy": how in ["hard", "dead_heavy", "dead_behind"], "family": &"blade", "kind": &"swing",
-					"style": &"simple", "stance": &"press", "from_back": from < 0.0, "damage": (4.0 if how == "dead_light" else 900.0) if dies else 8.0, "dtype": "cut", "knock": 2.0, "guard_break": true, "poise": 200.0, "riposte": false, "clip_t": 0.5})
-			if i in [39, 41, 43, 46, 50, 55, 61, 68, 76, 86, 99]:
+					"style": &"simple", "stance": &"press", "from_back": from < 0.0, "damage": 900.0 if dies else 8.0, "dtype": "cut", "knock": 2.0, "guard_break": true, "poise": 200.0, "riposte": false, "clip_t": 0.5})
+			if i in ([39, 41, 45, 51, 60, 70, 82, 96, 112, 135, 199] if dies else [39, 41, 43, 46, 50, 55, 61, 68, 76, 86, 99]):
 				row.append(await _shot(n, pc, ("behind" if v == "eyes" else v) + ("_far" if dies else "")))
 		print("   struck %s: state %d" % [how, n.fsm.state])
 		rows.append(row)
@@ -233,7 +233,8 @@ func _shot(a: RigActor, pc: PlayerController, v: String) -> Image:
 	var cam := pc.cam
 	var mid := a.global_position + Vector3(0, 0.95, 0)
 	if v.ends_with("_far"):                    # (one who falls: the whole of his length, wherever it goes)
-		mid.y -= 0.35
+		mid = a.rig.drawn_world(&"hips").origin if a.rig.has_method(&"drawn_world") else (a.rig.bones[&"hips"] as Node3D).global_position
+		mid.y = a.global_position.y + 0.6
 		_own.look_at_from_position(mid + (Vector3(4.6, 0.6, 0.0) if v == "side_far" else Vector3(1.8, 0.9, -4.2) if v == "front_far" else Vector3(-1.4, 0.9, 4.2)), mid)
 		_own.make_current()
 		cam = _own

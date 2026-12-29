@@ -1786,7 +1786,7 @@ func _animate(dt: float) -> void:
 		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
-	if on_seat():
+	if on_seat() and not is_down():           # (who dies on it falls from there: held to the seat a while longer, his hips leapt as it let go)
 		bench.lay(pose, rig)
 	_ill_pose(pose, dt)
 	_pose(pose)
