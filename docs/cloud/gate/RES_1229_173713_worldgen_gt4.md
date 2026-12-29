@@ -2,6 +2,8 @@
 - branch: claude/prod-worldgen-r29; run on f0a1d85b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
+**test_region_plan, 73 of 76: the three golden digests (RGN-D3), and no old journey is touched.** I planned the same three cases by number on f0a1d85b: **as country number 2 all three give today's goldens to the letter** (921b47e2.., d87bde7a.., b9f6cf7d..); as number 3 they give the three the test got (966df167.., 00fc6d32.., 5646cf2b..). The test asks for the default, and this branch makes new journeys number 3 (`NEW_JOURNEYS := GROUNDED`, region_switch.gd:25). So the plans of number 2 stand; the goldens want three values more for number 3, and the test should ask for both numbers by name. (Measured on Linux, as they are.)
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_quarter_things | - | PASS | 138 | 3.1 | 0 | - | f0a1d85b |
