@@ -55,3 +55,6 @@ Still to come: test_site_kept
   [FAIL] LR2 :: boss_deep_serpent in cave tier 3: room to raise it in 76
   [FAIL] LR3 :: boss_deep_serpent in cave tier 3: a plain blow in 95
 ```
+
+## Notes
+- test_lord_roofs: LR0 (planted) and LR1 (195) all green, no lord strikes through a roof. Red are LR2 112 and LR3 42 times, the known kind (halls too low): on c2fe7b27 it was LR2 99 and LR3 36 times (25 December), so there are more now; some at 0 of a hundred (basilisk in beast_nest tier 3, bog hag in blight). Not run on another commit today by me.
