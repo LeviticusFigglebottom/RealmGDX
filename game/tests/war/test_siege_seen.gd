@@ -114,6 +114,20 @@ func _counter(want := "") -> Array:
 	return []
 
 
+## As the parent's, with whatever card the days brought put away first, and more than one try: people stand about a stall that is kept.
+func _open(pt: Dictionary) -> Array[String]:
+	var seen: Array = []
+	for _try in 4:
+		await _esc_out(v)
+		var ids := await super(pt)
+		if ids.any(func(x: String) -> bool: return x.begins_with("buy:")):
+			return ids
+		seen.append("%s %s" % [v.interact_prompt(), str(ids)])
+		await _frames(120)
+	print("  no trade at %s: %s" % [str((pt["pos"] as Vector3).round()), str(seen)])
+	return []
+
+
 ## What he reads at the stall, by the key, while nobody trades.
 func _refused(pt: Dictionary) -> String:
 	var spot: Vector3 = pt["pos"]
