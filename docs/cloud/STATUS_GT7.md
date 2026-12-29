@@ -338,3 +338,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-29 21:56 UTC. 1229_215250_perf-places_gt7: 0 green, 0 red, 1 to go; 1229_214629_dungeons_r29_gt7: 0 green, 1 red, 9 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
 - heartbeat 2026-12-29 22:13 UTC. 1229_220432_weapons_gt7: 0 green, 0 red, 7 to go; 1229_214629_dungeons_r29_gt7: 2 green, 1 red, 6 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
 - heartbeat 2026-12-29 22:29 UTC. 1229_220240_rooms_gt7: 4 green, 0 red, 1 to go; 1229_214629_dungeons_r29_gt7: 3 green, 2 red, 4 to go; 1229_192435_people_gt7: 6 green, 2 red, 2 to go
+- 2026-12-29 22:31 UTC: GT7 is on part 5 of 6 of the core list for the owner's next build (6cde80064), 182 rows; reds stand at the top of RES_1229_222413_lead-core_gt7.
