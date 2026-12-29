@@ -706,6 +706,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		r["footprints"] = feet
 	cx.r = r
 	cx.smooth = not small or not Quarter.rule(r, tier).is_empty()      # one ground, its own streets; a quarter follows its land whatever its size
+	if not Quarter.rule(r, tier).is_empty():
+		cx.land_m = Quarter.OFF_LAND_M - 0.25    # (its pads lie on quarters of a metre)
 	cx.rows = is_town                          # houses wall to wall
 	var g := Ground.new()
 	g.cx = cx

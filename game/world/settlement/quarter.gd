@@ -1248,6 +1248,8 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 		if plots.size() < int(of["houses"][0]) or plots.size() > int(of["houses"][1]):
 			out.append("%s %d houses round it, %s is right" % [tag, plots.size(), of["houses"]])
 		for row: Array in of["must"]:
+			if row.has("inn") and (rec["buildings"] as Array).any(func(bi: Dictionary) -> bool: return String(bi["role"]) == "inn"):  # theme-lint: ok (a role id of the record)
+				continue                              # whatever its house is called: a tavern keeps guests too
 			if not plots.any(func(p: Dictionary) -> bool: return row.has(String(p["type"]))):
 				out.append("%s no %s" % [tag, " or ".join(PackedStringArray(row))])
 		for p2: Dictionary in plots:

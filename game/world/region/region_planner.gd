@@ -3284,11 +3284,49 @@ func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: Stri
 	var hw := P.q16(float(rr["half_width"].get(kind, 2.5)))
 	var bridge_ids: Array = []
 	pts = _bridge_crossings(net, id, pts, hw, rr, bridge_ids)
+	if (rules["hamlets"] as Dictionary).has("outlying"):      # a country of quarters
+		pts = _round_corners(pts, net["bridges"], bridge_ids)
 	(net["roads"] as Array).append({
 		"id": id, "kind": kind, "half_width": hw, "points": pts, "length_m": P.q16(P.polyline_length(pts)),
 		"from": String(special[chain[0]]["id"]), "to": String(special[chain[m - 1]]["id"]), "basin": false,
 		"bridges": bridge_ids,
 	})
+
+
+const CORNER_COS := 0.94               # a way that turns more than this (20 degrees) at one point has a corner ...
+const CORNER_M := 15.0                 # ... which carts have rounded, from so far before it
+
+## No way turns on the spot: each sharp corner of it becomes a bend. Its ends and what a bridge carries stay as they are.
+func _round_corners(pts: PackedVector2Array, bridges: Array, own: Array) -> PackedVector2Array:
+	var out := pts
+	for _pass in 2:
+		var src := out
+		out = PackedVector2Array([src[0]])
+		for i in range(1, src.size() - 1):
+			var a := src[i - 1] - src[i]
+			var b := src[i + 1] - src[i]
+			var la := sqrt(float(a.x) * float(a.x) + float(a.y) * float(a.y))
+			var lb := sqrt(float(b.x) * float(b.x) + float(b.y) * float(b.y))
+			var turn := -(float(a.x) * float(b.x) + float(a.y) * float(b.y)) / maxf(la * lb, 0.001)
+			var ra := minf(la * (1.0 if i == 1 else 0.5), CORNER_M)
+			var rb := minf(lb * (1.0 if i == src.size() - 2 else 0.5), CORNER_M)
+			for br: Dictionary in bridges:                    # the straight over the water keeps its length
+				if own.has(br["id"]):
+					var d := src[i].distance_to(br["pos"]) - float(br["length_m"]) * 0.5
+					if d < 1.0:
+						ra = 0.0
+			if turn >= CORNER_COS or minf(ra, rb) < 2.0:
+				out.append(src[i])
+				continue
+			for k in 5:
+				var t := float(k) / 4.0
+				var wa := (1.0 - t) * (1.0 - t) * ra / la
+				var wb := t * t * rb / lb
+				var q := P.qv(Vector2(float(src[i].x) + float(a.x) * wa + float(b.x) * wb, float(src[i].y) + float(a.y) * wa + float(b.y) * wb))
+				if out[out.size() - 1] != q and q != src[src.size() - 1]:
+					out.append(q)
+		out.append(src[src.size() - 1])
+	return out
 
 
 ## Finds where a road polyline crosses the river's centre line, straightens the road square across the water

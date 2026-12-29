@@ -1030,6 +1030,7 @@ class _Ctx:
 	## compounds' levels (`flats`: [rect, y]) and the beds of the region's roads. Streets, houses and yards all take theirs from
 	## it, so where two meet they agree and no street climbs by more than the smoothed slope.
 	var smooth := false
+	var land_m := 0.0              # a quarter's ground is cut into its land or made up over it by no more than this (0: as the smoothing has it)
 	var dry_y := -INF              # a ground on a bank: never laid lower than this over the water beside it
 	var rows := false
 	var flats: Array = []
@@ -1057,6 +1058,9 @@ class _Ctx:
 		design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 14.0:
 			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))
+		if land_m > 0.0:
+			var land := design.design_height(p.x, p.y)
+			h = clampf(h, land - land_m, land + land_m)
 		for f: Array in flats:
 			var d := SettlementCity.rect_pt_dist(f[0], p)
 			if d < 14.0:
