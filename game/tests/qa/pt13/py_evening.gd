@@ -13,7 +13,7 @@ var a: RigActor
 var arms := {}
 
 
-func note(t: String) -> void:
+func ev(t: String) -> void:
 	print("[ev %s] %s" % [clk(), t])
 
 
@@ -42,10 +42,10 @@ func tap(k: String, hold := 3) -> void:
 
 
 func btn(i: int, on: bool) -> void:
-	var ev := InputEventMouseButton.new()
-	ev.button_index = i as MouseButton
-	ev.pressed = on
-	Input.parse_input_event(ev)
+	var mb := InputEventMouseButton.new()
+	mb.button_index = i as MouseButton
+	mb.pressed = on
+	Input.parse_input_event(mb)
 	await process_frame
 
 
@@ -126,16 +126,16 @@ func into_flagon() -> bool:
 	var how := await p.go(out_at, 0.5)
 	p.look_at(e["door"])
 	await p.idle(0.6)
-	note("at the Flagon's door (%s): '%s'" % [how, p.hud_prompt()])
+	ev("at the Flagon's door (%s): '%s'" % [how, p.hud_prompt()])
 	await p.key("E")
 	var t := Time.get_ticks_msec()
 	while la.active_scene_id != "inn" and Time.get_ticks_msec() - t < 60000:
 		await process_frame
 	if la.active_scene_id != "inn":
-		note("E did not take him in: %s %s" % [p.panel(), p.card_text()])
+		ev("E did not take him in: %s %s" % [p.panel(), p.card_text()])
 		return false
 	await bind()
-	note("in after %d ms" % (Time.get_ticks_msec() - t))
+	ev("in after %d ms" % (Time.get_ticks_msec() - t))
 	return true
 
 
@@ -166,20 +166,20 @@ func _run() -> void:
 	await p.idle(1.5)
 	await p.close_all()
 	var vop: Dictionary = ValleyOpening.of(p.v).result_for(p.v.local_slot)
-	note("arrived. background %s, tie %s, hook '%s', goal '%s'" % [(p.v.session.journey.get("background", {}) as Dictionary).get("id", ""), JSON.stringify(vop.get("tie", {})).left(160), vop.get("hook", ""), p.goal()])
+	ev("arrived. background %s, tie %s, hook '%s', goal '%s'" % [(p.v.session.journey.get("background", {}) as Dictionary).get("id", ""), JSON.stringify(vop.get("tie", {})).left(160), vop.get("hook", ""), p.goal()])
 	await wait_key(18.2)
 	await p.close_all()
 	if not await into_flagon():
 		quit(1)
 		return
-	note("he sees: %s" % " | ".join(on_screen()).left(1600))
-	note("in hand on entering: %s; people in the room: %s" % [hand(), str(people().map(func(n: RigActor) -> String: return "%s %s %.1fm" % [nm(n), n.get(&"mode"), n.global_position.distance_to(a.global_position)]))])
+	ev("he sees: %s" % " | ".join(on_screen()).left(1600))
+	ev("in hand on entering: %s; people in the room: %s" % [hand(), str(people().map(func(n: RigActor) -> String: return "%s %s %.1fm" % [nm(n), n.get(&"mode"), n.global_position.distance_to(a.global_position)]))])
 	await q_round("in the room")
 	if mode == "peace":
 		await peace()
 	else:
 		await violence()
-	note("==== errors of the game %d %s" % [p.trap.count, str(p.trap.lines).left(2500)])
+	ev("==== errors of the game %d %s" % [p.trap.count, str(p.trap.lines).left(2500)])
 	quit(0)
 
 
@@ -189,13 +189,13 @@ func q_round(where: String) -> void:
 	var own: Array = []
 	for i in range(1, 5):
 		var c := QuickBar.cell(pg, i)
-		own.append(String(c.get("name", c.get("item_id", "-"))) if not c.is_empty() else "-")
+		own.append(String(c.get("title", "-")) if not c.is_empty() else "-")
 	var seen: Array = []
 	for _i in 6:
 		await tap("Q")
 		await fr(70)
 		seen.append(hand())
-	note("%s Q x6: %s || his quick bar: %s" % [where, " > ".join(seen), str(own)])
+	ev("%s Q x6: %s || his quick bar: %s" % [where, " > ".join(seen), str(own)])
 
 
 func pages() -> void:
@@ -213,7 +213,7 @@ func pages() -> void:
 			await tap("ESC")
 			await fr(30)
 		var m := await moves()
-		note("page %s: modal %s, focus '%s', %d new texts: %s || closed: input %s, W moves him %.2f m%s" % [k, modal, fo, opened.size(), " | ".join(opened).left(150), pc.input_enabled, m, "  <<<<< DEAD" if m < 0.3 else ""])
+		ev("page %s: modal %s, focus '%s', %d new texts: %s || closed: input %s, W moves him %.2f m%s" % [k, modal, fo, opened.size(), " | ".join(opened).left(150), pc.input_enabled, m, "  <<<<< DEAD" if m < 0.3 else ""])
 
 
 func lock_try(where: String) -> void:
@@ -221,7 +221,7 @@ func lock_try(where: String) -> void:
 	await fr(3)
 	await btn(MOUSE_BUTTON_MIDDLE, false)
 	await fr(10)
-	note("lock-on %s: target '%s'" % [where, pc.lock.target_id])
+	ev("lock-on %s: target '%s'" % [where, pc.lock.target_id])
 
 
 func peace() -> void:
@@ -244,9 +244,9 @@ func peace() -> void:
 		await fr(40)
 		var pn: Variant = sc.panel
 		if not bool(pn.visible):
-			note("%s at %.1f m: prompt '%s', E opens nothing" % [nm(n), d, pr])
+			ev("%s at %.1f m: prompt '%s', E opens nothing" % [nm(n), d, pr])
 			continue
-		note("%s at %.1f m, prompt '%s': %s" % [nm(n), d, pr, texts(pn).left(700)])
+		ev("%s at %.1f m, prompt '%s': %s" % [nm(n), d, pr, texts(pn).left(700)])
 		var cam := root.get_camera_3d()
 		var last := cam.global_transform
 		var cuts := 0
@@ -262,19 +262,19 @@ func peace() -> void:
 				last = cam.global_transform
 			if la.active_scene_id != "inn" or not is_instance_valid(pn) or not bool(pn.visible):
 				break
-			note("   %s: %s" % [ch, texts(pn).left(520)])
+			ev("   %s: %s" % [ch, texts(pn).left(520)])
 		if la.active_scene_id != "inn":
-			note("the talk led him out of the inn")
+			ev("the talk led him out of the inn")
 			return
-		note("   camera leaps over 25 cm in one frame in this talk: %d" % cuts)
+		ev("   camera leaps over 25 cm in one frame in this talk: %d" % cuts)
 		for _e in 3:
 			if bool(pn.visible):
 				await tap("ESC")
 				await fr(30)
 		if sc.menu != null and sc.menu.visible:
 			await tap("ESC")
-		note("   after the talk W moves him %.2f m; pinned: %s" % [await moves(), pin()])
-	note("journal's quests in here: %s" % quests_in())
+		ev("   after the talk W moves him %.2f m; pinned: %s" % [await moves(), pin()])
+	ev("journal's quests in here: %s" % quests_in())
 	await leave()
 	await square(25.0)
 
@@ -297,10 +297,10 @@ func quests_in() -> String:
 func violence() -> void:
 	var c: Array = people().filter(func(n: RigActor) -> bool: return not n.get(&"guard") and String(n.get(&"mode")) == "seat")
 	if c.is_empty():
-		note("nobody sits here")
+		ev("nobody sits here")
 		return
 	var vic: RigActor = c[0]
-	note("he goes for %s, %s, in hand %s" % [nm(vic), vic.get(&"mode"), hand()])
+	ev("he goes for %s, %s, in hand %s" % [nm(vic), vic.get(&"mode"), hand()])
 	await walk_up(vic, 1.5)
 	await lock_try("on the victim")
 	var tpose := {}
@@ -310,6 +310,9 @@ func violence() -> void:
 	var fell := ""
 	var t0 := Engine.get_physics_frames()
 	var swings := 0
+	var next_click := 0
+	var far := 0
+	var near_n := 0
 	while Engine.get_physics_frames() - t0 < 60 * 45 and not vic.dead and not a.is_down():
 		var d := Vector2(vic.global_position.x - a.global_position.x, vic.global_position.z - a.global_position.z).length()
 		turn_to(vic.global_position)
@@ -318,7 +321,12 @@ func violence() -> void:
 		else:
 			p.raw_key(KEY_W, false)
 		pc.cam_pitch = -0.6 if vic.is_down() else -0.1
-		if (Engine.get_physics_frames() - t0) % 14 == 0 and d < 2.2:
+		if d < 2.2:
+			near_n += 1
+		else:
+			far += 1
+		if Engine.get_physics_frames() >= next_click and d < 2.2:
+			next_click = Engine.get_physics_frames() + 14
 			await btn(MOUSE_BUTTON_LEFT, true)
 			await btn(MOUSE_BUTTON_LEFT, false)
 		await physics_frame
@@ -334,9 +342,9 @@ func violence() -> void:
 			tpose["HIMSELF"] = int(tpose.get("HIMSELF", 0)) + 1
 		if fell == "" and vic.is_down():
 			fell = "%s down after %.1f s and %d swings, dead %s" % [nm(vic), (Engine.get_physics_frames() - t0) / 60.0, swings, vic.dead]
-			note(fell)
+			ev(fell)
 	p.raw_key(KEY_W, false)
-	note("the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
+	ev("(ticks within 2.2 m %d, farther %d) the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [near_n, far, swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
 	var modes: Array = []
 	for _s in 8:
 		await ph(300)
@@ -344,12 +352,12 @@ func violence() -> void:
 			break
 		modes.append(str(people().map(func(n: RigActor) -> String: return "%s:%s%s" % [nm(n), n.get(&"mode"), "(down)" if n.is_down() else ""])))
 	for m: String in modes:
-		note("room each 5 s: %s" % m)
-	note("he has %d health, down %s, scene %s; screen: %s" % [roundi(a.vitals.hp) if is_instance_valid(a) else -1, a.is_down() if is_instance_valid(a) else "?", la.active_scene_id, " | ".join(on_screen()).left(1200)])
-	note("deeds: %s" % str((b.deed_log as Array).map(func(d: Dictionary) -> String: return "%s w%d" % [d.get("kind_name", "?"), (d.get("witnesses", []) as Array).size()])))
+		ev("room each 5 s: %s" % m)
+	ev("he has %d health, down %s, scene %s; screen: %s" % [roundi(a.vitals.hp) if is_instance_valid(a) else -1, a.is_down() if is_instance_valid(a) else "?", la.active_scene_id, " | ".join(on_screen()).left(1200)])
+	ev("deeds: %s" % str((b.deed_log as Array).map(func(d: Dictionary) -> String: return "%s w%d" % [d.get("kind_name", "?"), (d.get("witnesses", []) as Array).size()])))
 	if a.is_down():
 		await ph(60 * 20)
-		note("20 s after he fell: scene %s, screen: %s" % [la.active_scene_id, " | ".join(on_screen()).left(1200)])
+		ev("20 s after he fell: scene %s, screen: %s" % [la.active_scene_id, " | ".join(on_screen()).left(1200)])
 	if la.active_scene_id == "inn":
 		await lock_try("after the killing, with bystanders about")
 		await leave()
@@ -370,10 +378,10 @@ func leave() -> void:
 	await tap("E")
 	await fr(90)
 	if la.active_scene_id == "inn" and not la.is_veiled():
-		note("E at the way out (%s) did nothing; he is %.1f m from it; screen %s. HARNESS lets him out" % [pr, a.global_position.distance_to(b.spawn_at), " | ".join(on_screen()).left(500)])
+		ev("E at the way out (%s) did nothing; he is %.1f m from it; screen %s. HARNESS lets him out" % [pr, a.global_position.distance_to(b.spawn_at), " | ".join(on_screen()).left(500)])
 		la.leave_interior_veiled({})
 	else:
-		note("out by the door: '%s'" % pr)
+		ev("out by the door: '%s'" % pr)
 	t = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 120000 and not (la.active_world is LivingValley and (la.active_world as LivingValley)._ready_done):
 		await process_frame
@@ -383,11 +391,11 @@ func leave() -> void:
 
 func square(secs: float) -> void:
 	if p.v == null or not is_instance_valid(p.v):
-		note("no valley outside")
+		ev("no valley outside")
 		return
 	var law := ValleyLaw.of(p.v.session)
 	var s := p.v.local_slot
-	note("outside: goal '%s'; bounty %d; hp %d; screen: %s" % [p.goal(), law.bounty(s), roundi(p.v.player_actor.hp), " | ".join(on_screen()).left(900)])
+	ev("outside: goal '%s'; bounty %d; hp %d; screen: %s" % [p.goal(), law.bounty(s), roundi(p.v.player_actor.hp), " | ".join(on_screen()).left(900)])
 	var t := Time.get_ticks_msec()
 	var last := ""
 	while Time.get_ticks_msec() - t < int(secs * 1000.0):
@@ -400,13 +408,13 @@ func square(secs: float) -> void:
 		var now := "panel '%s' card '%s' bounty %d down %s near %s" % [p.panel(), p.card_text().left(400), law.bounty(s), p.v.player_actor.is_down(), str(near.slice(0, 5))]
 		if now != last:
 			last = now
-			note("+%d s: %s" % [(Time.get_ticks_msec() - t) / 1000, now])
+			ev("+%d s: %s" % [(Time.get_ticks_msec() - t) / 1000, now])
 		if p.panel() != "":
-			note("somebody has him: %s" % " | ".join(on_screen()).left(900))
+			ev("somebody has him: %s" % " | ".join(on_screen()).left(900))
 			break
-	note("in the end: goal '%s', quests %s, purse %d" % [p.goal(), str(p.quests()).left(500), p.purse()])
+	ev("in the end: goal '%s', quests %s, purse %d" % [p.goal(), str(p.quests()).left(500), p.purse()])
 	for k: String in ["J", "I"]:
 		await p.key(k)
 		await p.idle(1.0)
-		note("page %s: %s" % [k, " | ".join(on_screen()).left(1000)])
+		ev("page %s: %s" % [k, " | ".join(on_screen()).left(1000)])
 		await p.close_all()
