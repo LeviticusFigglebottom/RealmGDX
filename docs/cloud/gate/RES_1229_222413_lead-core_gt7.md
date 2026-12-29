@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 118 to go**, GT7, 2026-12-29 23:46 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 118 to go**, GT7, 2026-12-29 23:48 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **65 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
+- **66 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 7 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -35,6 +35,9 @@
     - [FAIL] [L4] the stall prices are back to the market's own -- [{ "good": "Cloth", "id": "cloth", "now": 23, "was": 20 }, { "good": "Iron", "id": "iron", "now": 23, "was": 20 }, { "good": "Stone", "id": "stone", "now": 20, "was": 17 }]
     - [FAIL] [L6] the works done, the finished wall and tower stand in the scaffold's place -- works_scaffold after 16 nights
     - [FAIL] [L6] the town wall's card -- Go on | Masons are raising Belorgard's wall on the realm's coin (the Empire of Osuric's decree): 3 more days of work. The walls stand at 2. | Leave | Belorgard | The wall works
+    - 86ae59887d (the owner's build): still to run
+- `test_w_collector_live` rc 1, 511 s, 0 SCRIPT ERROR, peak 4839 MB, 1 beside at start
+    - [FAIL] [DC4] refused to his face: it goes on his name  -- ["", 0, { "bounty_coin": 243, "branch_id": 216172782113783817, "call": { "asked": false, "extra": 0, "from": 52140060, "paid": 243, "stage": "settled", "until": 52142940 }, "defaulted_day": 36204, "faction_id": 360287970189639681, "kind": "debt", "loan_id": 40001 }]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
@@ -105,3 +108,4 @@
 | test_enlist_frontier | 6cde80064 | pass | 360 | 4.8 | 0 |
 | test_we_roads_e2e | 6cde80064 | pass | 201 | 4.7 | 0 |
 | test_valley_site_draw | 6cde80064 | pass | 129 | 6.2 | 0 |
+| test_w_lord_live -- REALM_ROOMS=0 | 6cde80064 | pass | 227 | 4.7 | 0 |
