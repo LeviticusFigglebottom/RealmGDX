@@ -154,3 +154,10 @@ test_creature_voices EVENTS (herds) is explained: the row's deer is inside its 4
 You were started once more for ONE piece of work, then stop. Ignore "FINISH AND PAUSE" above until it is done.
 GT3: `1225_205117_final-a-gt3`, first of all test_country_kept and test_country_settings, then the rest. GT6: `1225_205119_final-d-gt6`. Everybody else still up: who is free takes from a and d, the longest first, and writes in its RES file what it took (GT7: test_country_kept; GT9: test_hamlet_play; GT10: test_town_kinds1 to 3; GT8: test_country_settings, test_quit_while_loading, test_closed_in_the_valley).
 Run them on `claude/cloud-z-final` 86ae59887d17f9c17901e4ab49d78837c8509591 (the caches, the horse and one test line more than the sha in the request). Verdict by verdict, at once. No new handoff needed but one line.
+
+### NEW SESSION, 29 December 2026
+Ignore every "FINISH AND PAUSE", "PAUSE" and one-task section above: work goes on. The project is led again from the PC (29 December); all of you are wanted.
+State: last build 86ae59887d (claude/cloud-z-final). After it another tool made ten commits, 86ae59887d..fed5ee5cde (branch claude/fix-queue-round2). They are being audited; none of them is in the trunk. Their own claims of green are NOT taken as proof.
+RUNNERS, first of all: the requests `1229_*_gem-a` to `gem-h`, the same lists as final-a to final-h, now on fed5ee5cde. Take them by parts, as QUEUE.md says. For every red row: is it red on 86ae59887d as well? That is the question that matters. If a test file itself differs between the two shas, run the OLD test file against the new code too and say what it answers.
+Commit trailers from today: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> and Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
+The first thing you write is one line in your STATUS page, so that I see that you can push. A quiet queue: look again every few minutes for an hour, then write your handoff and end.

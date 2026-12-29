@@ -153,3 +153,10 @@ And one more, BEFORE part d: the twenty journeys of number 2 again, OLD 9a202aef
 
 ### PAUSE: nothing more to run
 Thank you: every suite of the last merge has answered. Finish what runs now, take nothing more from the queue, write one line and stop. The project is paused on the owner's word; the next session starts from docs/cloud/STATE_1225.md.
+
+### NEW SESSION, 29 December 2026
+Ignore every "FINISH AND PAUSE", "PAUSE" and one-task section above: work goes on. The project is led again from the PC (29 December); all of you are wanted.
+State: last build 86ae59887d (claude/cloud-z-final). After it another tool made ten commits, 86ae59887d..fed5ee5cde (branch claude/fix-queue-round2). They are being audited; none of them is in the trunk. Their own claims of green are NOT taken as proof.
+RUNNERS, first of all: the requests `1229_*_gem-a` to `gem-h`, the same lists as final-a to final-h, now on fed5ee5cde. Take them by parts, as QUEUE.md says. For every red row: is it red on 86ae59887d as well? That is the question that matters. If a test file itself differs between the two shas, run the OLD test file against the new code too and say what it answers.
+Commit trailers from today: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> and Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
+The first thing you write is one line in your STATUS page, so that I see that you can push. A quiet queue: look again every few minutes for an hour, then write your handoff and end.
