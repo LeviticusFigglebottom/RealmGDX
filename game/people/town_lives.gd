@@ -329,6 +329,7 @@ static func _cause(st: Dictionary, seed: int, ctx: Dictionary, key: String, day:
 ## One of the walked people dies this morning: the post falls empty, the burial is tomorrow.
 static func _die(st: Dictionary, store: Object, seed: int, key: String, day: int, cause: String) -> void:
 	var h := holder(st, key)
+	(st.get("fallen", {}) as Dictionary).erase(key)        # taken up from where they lay
 	st["n"] = int(st["n"]) + 1
 	st["last_cast"] = day
 	st["last_key"] = key
@@ -725,6 +726,8 @@ static func plan(st: Dictionary, key: String, day: int, minute: int) -> Dictiona
 		return {}
 	if (st["empty"] as Dictionary).has(key):
 		return {"zone": "homes", "activity": "asleep", "source": "lives:empty"}
+	if (st.get("fallen", {}) as Dictionary).has(key):      # killed today (TownDead): the post is empty from that hour
+		return {"zone": "homes", "activity": "asleep", "source": "lives:fallen"}
 	var gone: Dictionary = st.get("away", {})          # out on the road with a player (ValleyFriends); somebody may mind the post
 	if gone.has(key):
 		return {"zone": "homes", "activity": "asleep", "source": "lives:away"}

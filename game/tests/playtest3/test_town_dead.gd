@@ -1,0 +1,226 @@
+extends SceneTree
+## One of Belorgard killed by the player's own blade (TownDead; lane people, 29 December). From New Journey, with the attack key.
+##   TD1  struck down, they lie there alive; the rest of the flurry does them nothing, the key offers a hand
+##   TD2  a cut at somebody else beside them does the one who lies there nothing: it was not meant for them
+##   TD3  who is needed (Marta on the first evening) lies there and does not die, however often he strikes; it is said once
+##   TD4  another is struck again where they lie: dead. One Kill in the book, charged when it was seen, none of the town sits on
+##   TD5  the body stays; what is on it can be taken once; taken before eyes it is a theft; the figure is nowhere in the town
+##   TD6  saved and loaded: the body lies where it lay, still dead, not to be searched twice
+##   TD7  the day after the body is gone, there is a burial, and within DAYS days somebody has the post
+##   TD8  PLANTED: with the need for Marta unnoticed she dies of the same blows
+##   godot --headless --path game --script res://tests/playtest3/test_town_dead.gd
+
+const LJ := preload("res://tests/life/life_journey.gd")
+const E := preload("res://people/people_enums.gd")
+const DAYS := 6
+
+var fails := 0
+var v: LivingValley = null
+var tf: TownFighters = null
+var res: ValleyResidents = null
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
+	fails += int(not good)
+	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, str(detail).left(700)])
+
+
+func _physics(n: int) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _kills() -> Array:
+	return (v.session.deeds.get(&"log") as Array).filter(func(r: Dictionary) -> bool: return String(r.get("kind", "")) == "Kill")
+
+
+func _lives(key: String) -> bool:
+	var pid := int(v.session.deeds.person_by_key(key))
+	return pid != 0 and (int(v.session.deeds.store.persons[pid].flags) & E.P_ALIVE) != 0
+
+
+## Before `at`, looking at it (down at whoever lies there).
+func _before(at: Vector3, m := 1.1) -> void:
+	for k in 8:
+		LJ.stand(v, at + Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0)) * m, at)
+		await _physics(3)
+		var p := v.player_actor.global_position
+		if Vector2(p.x - at.x, p.z - at.z).length() < m + 0.3:
+			break
+	_look(at)
+	await _physics(2)
+
+
+func _look(at: Vector3) -> void:
+	LJ.face(v, at)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
+	v.player_ctrl.cam_pitch = -0.5
+
+
+func _blow() -> void:
+	v.player_actor.vitals.stamina = v.player_actor.vitals.max_stamina
+	v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+	Input.action_press(&"attack")
+	await _physics(3)
+	Input.action_release(&"attack")
+	for _i in 120:
+		await _physics(1)
+		if v.player_actor.fsm.state == ActionFSM.State.IDLE:
+			break
+
+
+## `a` struck down by his own blows; true when they lie there.
+func _fell(a: ValleyResidents.Agent) -> bool:
+	for _i in 40:
+		await _before(a.pos, 1.25)
+		await _blow()
+		var r := tf.row_of(a.key)
+		if not r.is_empty():
+			if String(r["f"]["state"]) == "floored":
+				return true
+			r["f"]["hp"] = minf(float(r["f"]["hp"]), 6.0)
+	return false
+
+
+func _agent(keys: Array) -> ValleyResidents.Agent:
+	for key: String in keys:
+		var a := res.agent(key)
+		if a != null and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not a.hidden_as_duelist and not res.external_hold.has(a.eid):
+			return a
+	return null
+
+
+func _run() -> void:
+	var j: Dictionary = await LJ.begin(self, "town_dead")
+	v = j.get("v")
+	if not bool(j.ok):
+		ok("TD0", false, "the journey opens", j.get("error"))
+		quit(1)
+		return
+	await _physics(20)
+	tf = v.town_fighters()
+	res = v.ai_director.residents
+	await _needed()
+	await _killed()
+	await _after()
+	LJ.finish(self, j)
+	print("TOWN DEAD: %d failed" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+func _needed() -> void:
+	var marta := res.agent("marta_quillfeather")
+	var what := tf.dead.needed_by("marta_quillfeather")
+	ok("TD3", what != "", "the first evening still needs Marta", what)
+	if not (marta.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
+		ok("TD3", false, "Marta is about", marta.phase)
+		return
+	var down := await _fell(marta)
+	ok("TD1", down and _lives("marta_quillfeather"), "struck down, she lies there alive", tf.row_of(marta.key).get("f", {}).get("state", ""))
+	if not down:
+		return
+	await _physics(60)
+	for _i in 5:
+		await _before(marta.pos)
+		await _blow()
+	ok("TD3", _lives("marta_quillfeather") and _kills().is_empty() and tf.dead._told.has(marta.key), "five cuts over her, and she lives; it was said why", what)
+	ok("TD1", v.interact_prompt().contains(marta.speaker), "the key offers her a hand", v.interact_prompt())
+	await LJ.press(self, v, &"interact")
+	await _physics(10)
+	ok("TD1", String(tf.row_of(marta.key).get("f", {}).get("state", "")) != "floored", "a hand, and she is up")
+
+
+func _killed() -> void:
+	var a := _agent(["harl_tenpenny", "dain_copper", "vela_loom", "tobble", "mags", "tessa_road", "wendel_marsh", "orin_forge"])
+	if a == null:
+		ok("TD4", false, "somebody is out of doors")
+		return
+	set_meta(&"victim", a.key)
+	ok("TD4", tf.dead.needed_by(a.key) == "", "nothing needs %s" % a.speaker)
+	if not await _fell(a):
+		ok("TD4", false, "struck down", a.key)
+		return
+	await _physics(60)
+	var f: Dictionary = tf.row_of(a.key)["f"]
+	# a cut past them, looking away from where they lie
+	var at := v.player_actor.global_position
+	LJ.face(v, at + (at - a.pos))
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
+	await _physics(2)
+	await _blow()
+	ok("TD2", _lives(a.key) and int(f["actor"].get(&"finish_cuts")) == 0, "a cut that is not for them does them nothing")
+	var n := 0
+	while _lives(a.key) and n < 4:
+		await _before(a.pos)
+		await _blow()
+		n += 1
+	var k := _kills()
+	ok("TD4", not _lives(a.key) and n <= 2 and k.size() == 1, "struck again where they lie, they are dead", [n, k.size()])
+	if k.is_empty():
+		return
+	var law := ValleyLaw.of(v.session)
+	var seen: Array = k[0]["witnesses"]
+	ok("TD4", seen.is_empty() or law.bounty(0) > 0, "seen, it is charged", [seen.size(), law.bounty(0)])
+
+
+func _after() -> void:
+	var key := String(get_meta(&"victim", ""))
+	if key == "" or _lives(key):
+		return
+	var a := res.agent(key)
+	await _physics(30)
+	var body: Dictionary = tf.dead.bodies.get(key, {})
+	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and not a.rig.visible, "one body, and no figure of theirs in the town", a.phase)
+	if body.is_empty():
+		return
+	var at: Vector3 = body["pos"]
+	await _before(at)
+	var said := v.interact_prompt()
+	var had := v.session.surfaces.coin_of(0)
+	await LJ.press(self, v, &"interact")
+	await _physics(5)
+	var got := v.session.surfaces.coin_of(0) - had
+	ok("TD5", said.contains(a.speaker) and got > 0 and bool(tf.dead.fallen()[key]["searched"]), "what is on them is taken", [said, got])
+	await LJ.press(self, v, &"interact")
+	await _physics(5)
+	ok("TD5", v.session.surfaces.coin_of(0) - had == got and not v.interact_prompt().contains("[@interact]"), "and once only", v.interact_prompt())
+
+	v.action_quick_save(true)
+	await _physics(5)
+	v.action_quick_load()
+	for _i in 200:
+		await _physics(1)
+	tf = v.town_fighters()
+	res = v.ai_director.residents
+	LJ.stand(v, at + Vector3(3.0, 0.0, 0.0), at)
+	await _physics(120)
+	var again: Dictionary = tf.dead.bodies.get(key, {})
+	ok("TD6", not again.is_empty() and (again["pos"] as Vector3).distance_to(at) < 0.3 and not _lives(key) and bool(tf.dead.fallen()[key]["searched"]) \
+		and res.agent(key).phase == ValleyResidents.PH_INDOORS, "loaded, the body lies where it lay", again.get("pos", "none"))
+
+	LJ.stand(v, at + Vector3(80.0, 0.0, 0.0), at)
+	v.session.deeds.advance_days(1)
+	await _physics(90)
+	var st: Dictionary = v.session.deeds.store.lives
+	ok("TD7", not tf.dead.fallen().has(key) and not tf.dead.bodies.has(key) and (st["funerals"] as Array).any(func(x: Dictionary) -> bool: return String(x["key"]) == key),
+		"the morning has taken the body up; there is a burial", tf.dead.fallen().keys())
+	for _d in DAYS:
+		v.session.deeds.advance_days(1)
+	ok("TD7", _lives(key), "somebody has the post", TownLives.holder(st, key).get("name", ""))
+
+	TownDead.planted_unneeded = true
+	var marta := res.agent("marta_quillfeather")
+	if marta.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and await _fell(marta):
+		await _physics(60)
+		for _i in 4:
+			if _lives(marta.key):
+				await _before(marta.pos)
+				await _blow()
+	TownDead.planted_unneeded = false
+	ok("TD8", not _lives(marta.key), "PLANTED: with the need unnoticed she dies of it", marta.phase)
