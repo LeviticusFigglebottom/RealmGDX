@@ -1,6 +1,6 @@
-# Result 1229_222005_perf-road_gt6 (part, 2 to come, by GT6)
+# Result 1229_222005_perf-road_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-perf-r29b @ eab816e4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **2 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_road_round, test_road_life_journey, test_road_life_model, test_errand_met, 22:28 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ taken by GT6: suites test_road_round, test_road_life_journey, test_road_life_mod
 |---|---|---|---|---|---|
 | test_road_life_journey | eab816e4 | **FAIL** rc=1 | 480 | 5.3 | 0 |
 | test_road_life_model | eab816e4 | pass | 76 | 3.4 | 0 |
+| test_errand_met | eab816e4 | pass | 278 | 5.1 | 0 |
 
 **test_road_life_journey** @ eab816e4 (rc=1, 480 s)
 ```
