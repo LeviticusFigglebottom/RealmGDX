@@ -212,6 +212,8 @@ func _run() -> void:
 			continue
 		fronts += 1
 		plumb += int(nr.y <= nr.length() * 0.045)
+		if nr.y <= nr.length() * 0.045:
+			print("  plumb: %s %s %s" % [wv[q], wv[q + 1], wv[q + 2]])
 		leant_back += int(nr.y - nr.length() * RockBody.LEAN <= nr.length() * 0.045)
 	_ok(fronts > 200 and plumb == 0 and leant_back > fronts / 4, "RB8 %d of %d faces of the walls stand plumb; planted, without the lean: %d" % [plumb, fronts, leant_back])
 	print("test_rock_body: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))

@@ -119,6 +119,8 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 		_flee[String(a["id"])] = a["flee_m"]
 	var rg: Variant = world.get(&"region") if world != null else null
 	streamed = rg != null
+	if rg is RegionPager:
+		(rg as RegionPager).rock_shown.connect(_rock_came)
 	_place_all(opts.get("landmarks", {}) as Dictionary)
 
 
@@ -750,34 +752,39 @@ func _leave_town(a: Animal) -> void:
 	a.t = 0.0                    # nowhere level to go: looks again in two seconds
 
 
-const ROCK_AHEAD_M := 0.8                # a beast looks so far ahead for a wall of rock ...
-const ROCK_TURNS: Array[float] = [0.6, -0.6, 1.2, -1.2, 1.7, -1.7]      # ... and turns off so far
-
-
 func _rock(p: Vector2) -> bool:
 	return world != null and world.has_method(&"rock_at") and bool(world.call(&"rock_at", p.x, p.y))
 
 
-## Rock where `step` leads from `p`, or a little beyond, for a body half a metre broad.
-func _rock_on(p: Vector2, step: Vector2) -> bool:
-	var d := step.normalized() * ROCK_AHEAD_M
-	var side := d.orthogonal() * 0.35
-	return _rock(p + step) or _rock(p + d * 0.5) or _rock(p + d) or _rock(p + step + side) or _rock(p + step - side)
+## A block's rock has come in (RegionPager.rock_shown): what grazed there stands beside it now, or is gone where there is no room.
+func _rock_came(rect: Rect2) -> void:
+	for a: Animal in animals.duplicate():
+		if a.species in ["birds", "crow"] or not rect.has_point(a.pos) or not _rock(a.pos):
+			continue
+		var to := Vector2.INF
+		for k in 14 * 8:
+			var q := a.pos + Vector2.RIGHT.rotated(TAU * float(k & 7) / 8.0) * float((k >> 3) + 1)
+			if not _rock(q) and _place_ok(q, a.species):
+				to = q
+				break
+		if to == Vector2.INF:
+			animals.erase(a)
+			continue
+		a.pos = to
+		a.home = to
+		a.walk_to = Vector2.INF
+		a.y = _ground(to.x, to.y)
 
 
 ## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
 ## further for a second.
 func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
-	if a.lift <= 1.5 and not (a.species in ["birds", "crow"]) and _rock_on(a.pos, to - a.pos) and not _rock(a.pos):
-		# Along the rock, on the side that leads on; with none open it stands.
-		for off: float in ROCK_TURNS:
-			var side := (to - a.pos).rotated(off)
-			if not _rock_on(a.pos, side):
-				a.pos += side
-				a.pushed = a.pushed + dt * 0.25
-				return a.pushed < 1.0
-		a.pushed += dt
-		return a.pushed < 1.0
+	if a.lift <= 1.5 and not (a.species in ["birds", "crow"]):
+		var past := WalkRound.by_rock(a.pos, to)
+		if past != to:
+			a.pushed += dt * (1.0 if past == a.pos else 0.25)
+			a.pos = past
+			return a.pushed < 1.0
 	if a.lift > 1.5 or a.species in ["birds", "crow"] and a.state == FLEE or not HandBars.about(a.pos):
 		a.pos = to
 		return true

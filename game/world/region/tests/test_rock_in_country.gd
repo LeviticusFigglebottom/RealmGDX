@@ -65,7 +65,9 @@ func _run() -> void:
 				n += 1
 				above = maxf(above, p.y - g)
 				below = maxf(below, g - p.y)
-				off += int(p.y - g > OVER or g - p.y > UNDER)
+				if p.y - g > OVER or g - p.y > UNDER:
+					off += 1
+					print("  out of reach: %s of %s %s %s, ground %.2f" % [p, tris[k], tris[k + 1], tris[k + 2], g])
 				planted += int(p.y * 2.0 - g > OVER)
 			var nr := (tris[k + 2] - tris[k]).cross(tris[k + 1] - tris[k])
 			if nr.length() > 0.25 and nr.normalized().y > 0.98:

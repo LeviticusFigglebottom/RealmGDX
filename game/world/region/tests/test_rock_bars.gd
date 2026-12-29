@@ -3,9 +3,13 @@ extends SceneTree
 ##   RW1 the hero runs at a wall and stays before it; an arrow's and the camera's ray meet it
 ##   RW2 ... and walks away again: he sticks nowhere at a wall's foot
 ##   RW3 where rock stands over the ground nobody is set down (is_walkable), and where none stands the way is not barred
-##   RW4 a horse will not go into it
+##   RW4 a horse knows of it without running her nose at it (her own rays are switched off here: she is not in the tree)
 ##   RW6 no edge of the rock hangs open over the ground: from behind and above too it is whole
 ##   RW5 a beast that runs at it goes round or stands
+##   RW8 whoever walks without a body (WalkRound: bands, fighters, folk on their way) goes past it or stands
+##   RW9 where a road of the country runs nearest under a steep side: no rock on it as far as a cart is broad, a cart's box meets
+##       none, and a man on foot comes past
+##   RW10 a beast that grazed where rock comes in stands beside it afterwards
 ##   RW7 the loose stones' places are told (RegionPager.rock_spots)
 ## Planted in RW6: the rock a metre higher. In RW3 to RW5: the same with the blocks' cover taken away.
 ## godot --headless --path game --script res://world/region/tests/test_rock_bars.gd      (REALM_REGION=1 is set here)
@@ -38,6 +42,82 @@ func _over(x: float, z: float) -> float:
 		return 0.0
 	var b := hit["collider"] as Node
 	return (hit["position"] as Vector3).y - g if b.has_meta(&"rock_beds") else 0.0
+
+
+func _roads(hero: RigActor) -> void:
+	var ds := w.region.design
+	var best := -INF
+	var line := PackedVector2Array()
+	for id: String in ds.road_splines:
+		var pts: PackedVector2Array = ds.road_splines[id]
+		var steps := PackedVector2Array()             # the road by the metre
+		for i in range(1, pts.size()):
+			for m in int(pts[i].distance_to(pts[i - 1])):
+				steps.append(pts[i - 1].move_toward(pts[i], float(m)))
+		for i in range(40, steps.size() - 40, 10):
+			var at := steps[i]
+			if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(40.0).has_point(at) or not w.world_bounds.grow(-60.0).has_point(at):
+				continue
+			var across := (steps[i + 1] - at).normalized().orthogonal()
+			for sgn: float in [-1.0, 1.0]:
+				for far: float in [8.0, 16.0, 24.0, 32.0]:
+					var a := at + across * sgn * far
+					var b := at + across * sgn * (far + 8.0)
+					var rise := ds.design_height(b.x, b.y) - ds.design_height(a.x, a.y)
+					if rise > best:
+						best = rise
+						line = steps.slice(i - 30, i + 31)
+	var c := line[30]
+	w.teleport_player(hero, Vector3(line[0].x, w.ground_y_at(line[0].x, line[0].y) + 0.3, line[0].y))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000 and not (w.region.collision_live(c.x, c.y) and w.region.collision_live(line[0].x, line[0].y) and w.region.collision_live(line[60].x, line[60].y)):
+		await process_frame
+	for _i in 30:
+		await physics_frame
+	var on_road := 0
+	var aside := 0
+	var met := 0
+	var met_aside := 0
+	var box := PhysicsShapeQueryParameters3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(2.0, 1.6, 3.6)
+	box.shape = bx
+	box.collision_mask = 1
+	for i in 60:
+		var d := (line[i + 1] - line[i]).normalized()
+		for e: float in [-1.8, 0.0, 1.8]:
+			var q := line[i] + d.orthogonal() * e
+			on_road += int(w.rock_at(q.x, q.y))
+		for e in range(4, 46):
+			for sgn: float in [-1.0, 1.0]:
+				var q := line[i] + d.orthogonal() * float(e) * sgn
+				aside += int(w.rock_at(q.x, q.y))
+		for off: float in [0.0, 10.0, -10.0, 16.0, -16.0, 24.0, -24.0, 32.0, -32.0]:
+			var q := line[i] + d.orthogonal() * off
+			box.transform = Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), Vector3(q.x, w.ground_y_at(q.x, q.y) + 1.3, q.y))
+			for hit: Dictionary in w.get_world_3d().direct_space_state.intersect_shape(box, 16):
+				if (hit["collider"] as Node).has_meta(&"rock_beds"):
+					met += int(off == 0.0)
+					met_aside += int(off != 0.0)
+					break
+	var went := 0.0
+	hero.sprint = false
+	for _i in 60 * 40:
+		var h := Vector2(hero.global_position.x, hero.global_position.z)
+		var near := 0
+		for i in line.size():
+			if line[i].distance_squared_to(h) < line[near].distance_squared_to(h):
+				near = i
+		went = maxf(went, float(near))
+		if near >= 56:
+			break
+		var d := (line[mini(near + 3, 60)] - h).normalized()
+		hero.move_dir = Vector3(d.x, 0.0, d.y)
+		await physics_frame
+	hero.move_dir = Vector3.ZERO
+	print("the road at %s, the side beside it rises %.1f m in eight" % [c, best])
+	_ok(on_road == 0 and met == 0 and aside > 0, "RW9 60 m of road under rock: %d places of it in rock, a cart's box meets rock %d times; planted, aside: %d places, %d times" % [on_road, met, aside, met_aside])
+	_ok(went >= 56.0, "RW9 a man on foot came %.0f of 56 m along it" % went)
 
 
 func _run() -> void:
@@ -191,24 +271,28 @@ func _run() -> void:
 	var spots_ := w.region.rock_spots(area)
 	var lies := 0
 	var lies_off := 0
+	var great := 0                                # the small ones have no body: a foot goes over them
 	for s: Vector3 in spots_:
+		if s.z < 0.6:
+			continue
+		great += 1
 		for q in 2:
 			var x := s.x + 6.0 * float(q)
 			var hit := _ray(Vector3(x, w.ground_y_at(x, s.y) + 3.0, s.y), Vector3(x, w.ground_y_at(x, s.y) + 0.02, s.y))
 			if not hit.is_empty():
 				lies += int(q == 0)
 				lies_off += int(q == 1)
-	_ok(spots_.size() > 40 and lies >= spots_.size() * 4 / 5 and lies_off < spots_.size() / 2 and w.region.rock_spots(Rect2(1.0e6, 0, 10, 10)).is_empty(), "RW7 %d loose stones told of, at %d of them something stands over the ground; planted, six metres aside: %d" % [spots_.size(), lies, lies_off])
+	_ok(spots_.size() > 40 and great >= 5 and lies >= great - great / 10 and lies_off < great / 2 and w.region.rock_spots(Rect2(1.0e6, 0, 10, 10)).is_empty(), "RW7 %d loose stones told of, %d a stride broad, at %d of these something stands over the ground; planted, six metres aside: %d" % [spots_.size(), great, lies, lies_off])
 
 	var t := HorseTerrain.new(w)
 	var horse := HorseBody.new()
 	horse.setup("bramble", t, false)
-	w.add_child(horse)
 	var herd := WildlifeHerds.new()
 	herd.world = w
 	var no := [0, 0]
 	var beasts := [0, 0]
 	var walk := [0, 0]
+	var folk := [0, 0]
 	var kept := {}
 	for round_ in 2:
 		if round_ == 1:                               # planted: nobody is told
@@ -216,17 +300,24 @@ func _run() -> void:
 				for b: RegionPager.Block in pg.blocks:
 					kept[b] = b.rock_cover
 					b.rock_cover = PackedByteArray()
-		for s: Array in some:
+		for s: Array in spots:
 			var at: Vector2 = s[0]
 			var d: Vector2 = s[1]
 			var p := at
-			for _i in 40:                             # a horse walked on by quarter metres for as long as she will go
+			for _i in 30:                             # a horse walked on by quarter metres: where, but for the cover, she would go in
 				var here := Vector3(p.x, w.ground_y_at(p.x, p.y), p.y)
-				horse.global_position = here
-				if horse._blocked_along(Vector3(d.x, 0.0, d.y), 1.0) != &"":
-					break
+				if _over(p.x + d.x * 1.6, p.y + d.y * 1.6) > 0.6 and _over(p.x, p.y) == 0.0:
+					no[round_] += int(horse._blocked_along(Vector3(d.x, 0.0, d.y), 1.0, here) == &"")
 				p += d * 0.25
-			no[round_] += int(_over(p.x, p.y) > 0.5)
+			var way := WalkRound.new()
+			var f := at
+			for _i in 160:
+				var to := f + d * 0.1
+				var q := way.next(Vector3(f.x, 0.0, f.y), Vector3(to.x, 0.0, to.y), 0.05, Vector3(at.x + d.x * 14.0, 0.0, at.y + d.y * 14.0))
+				f = Vector2(q.x, q.z)
+				if _over(f.x, f.y) > 0.6:
+					folk[round_] += 1
+					break
 			var a := WildlifeHerds.Animal.new()
 			a.species = "deer"
 			a.pos = at
@@ -249,10 +340,36 @@ func _run() -> void:
 	for b: RegionPager.Block in kept:
 		b.rock_cover = kept[b]
 	_ok(barred > 100 and told >= barred - barred / 50 and wrong <= free / 100 and walk[1] > 0, "RW3 rock over a metre high at %d places, %d refused; %d free places, %d refused for rock far off; planted, no cover: %d of %d taken for ground" % [barred, told, free, wrong, walk[1], walk[0]])
-	_ok(no[0] == 0, "RW4 %d of %d horses stood in the rock; without its cover (her own rays only): %d" % [no[0], some.size(), no[1]])
-	_ok(beasts[0] == 0 and beasts[1] > 5, "RW5 %d of %d beasts ran into the rock; planted, without its cover: %d" % [beasts[0], some.size(), beasts[1]])
+	_ok(no[0] == 0 and no[1] > 5, "RW4 before %d walls a horse would go on into the rock at %d places; planted, without its cover: %d" % [spots.size(), no[0], no[1]])
+	_ok(beasts[0] == 0 and beasts[1] > 5, "RW5 %d of %d beasts ran into the rock; planted, without its cover: %d" % [beasts[0], spots.size(), beasts[1]])
+	_ok(folk[0] == 0 and folk[1] > 5, "RW8 %d of %d walkers went into the rock; planted, without its cover: %d" % [folk[0], spots.size(), folk[1]])
+	herd.streamed = true
+	herd._area = w.world_bounds
+	var put := 0
+	for s: Vector3 in spots_:
+		if put < 20 and w.rock_at(s.x, s.y):
+			var a := WildlifeHerds.Animal.new()
+			a.species = "deer"
+			a.pos = Vector2(s.x, s.y)
+			herd.animals.append(a)
+			put += 1
+	for s: Array in some:
+		var a := WildlifeHerds.Animal.new()
+		a.species = "deer"
+		var t2: Vector3 = s[2]
+		a.pos = Vector2(t2.x, t2.z)
+		herd.animals.append(a)
+	var before := herd.animals.size()
+	var inside := herd.animals.filter(func(a: WildlifeHerds.Animal) -> bool: return w.rock_at(a.pos.x, a.pos.y)).size()
+	w.region.rock_shown.connect(herd._rock_came)
+	for b: RegionPager.Block in kept:
+		w.region.rock_shown.emit(b.rect)
+	w.region.rock_shown.disconnect(herd._rock_came)
+	var still := herd.animals.filter(func(a: WildlifeHerds.Animal) -> bool: return w.rock_at(a.pos.x, a.pos.y)).size()
+	_ok(inside > 20 and still == 0 and herd.animals.size() > 0, "RW10 of %d beasts that grazed where rock came in %d are left in it, %d stand beside it; before: %d" % [before, still, herd.animals.size(), inside])
 	herd.free()
-	horse.queue_free()
+	horse.free()
+	await _roads(hero)
 	await Lib.close(self, lv)
 	print("test_rock_bars: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
