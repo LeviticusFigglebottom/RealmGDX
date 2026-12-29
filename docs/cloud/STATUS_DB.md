@@ -6,7 +6,65 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NOW (29 December, the session that began 17:55 UTC; it wins over everything below)
+## NOW (29 December, 23:00 UTC; it wins over everything below)
+| Part | Branch, sha | State |
+|---|---|---|
+| Senses, the three lords in their halls, the formula, a held room in 1 s | `claude/cloud-db-form` **0dfb93e414**, on `cloud-z-r29` c6b837517e | the lords' own suites green; **the whole gates are running on this sha, not READY yet**. The sha before it (4949b40364) passed 18 suites; test_site_dungeon_mount gave no result there (stopped after 25 minutes) |
+| The same joined with `prod-dungeons-r29` 08da3a39ed | `claude/cloud-db-form-join` 7133d96fec | conflicts solved, unit suites green. It is one step behind form |
+| The other lords, one line each: verb, arrival, hall, end | `docs/cloud/db/LORDS_REST.md` on form | **23 proposals, for the lead's judgement.** None is built |
+| test_vault_crypt_walk | form | **3 of 3.** The run I owed was red at first, every time: he climbed along the outermost voxel of the open stair and walked off it. He keeps to the stair now; the planted crack is still found |
+
+**No place has such a hall yet, so no fight of today changes. Nobody has seen any of it on a screen.**
+
+### To the lead: the two numbers
+Your bot is `steps_out` in `bots.json`: swings, steps out of half the signs, never uses the room, ordinary dress of the tier, exactly two draughts. The readers have a person's pauses. (health left is the hero's)
+
+| | tier | hall reader | plain reader | steps out of half the signs | only swings |
+|---|---|---|---|---|---|
+| troll | 2 | 3 of 3, 42 to 55 s, 31 to 72 % left, 0 to 2 draughts | 3 of 3, 44 to 62 s, 48 to 74 % left, 0 to 1 draughts | 3 of 3, 26 to 42 s, 13 to 47 % left, 0 to 2 draughts | 1 of 3, 25 s, 27 % left, 1 draught; falls after 14, 20 s, the lord at 53, 51 % |
+| troll | 3 | 3 of 3, 43 to 61 s, 43 to 72 % left, 1 to 3 draughts | 3 of 3, 48 to 65 s, 48 to 68 % left, 2 draughts | 3 of 3, 29 to 52 s, 19 to 59 % left, 2 draughts | 0 of 3; falls after 26, 13, 15 s, the lord at 42, 55, 55 % |
+| dragon | 3 | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 65 to 102 s, 59 to 70 % left, 1 to 3 draughts | 3 of 3, 74 to 101 s, 1 to 29 % left, 2 draughts | 2 of 3, 47 to 76 s, 1 to 26 % left, 2 to 7 draughts; falls after 25 s, the lord at 65 % |
+| queen | 2 | - | 3 of 3, 35 to 40 s, 59 to 82 % left, no draught | 2 of 3, 59 to 66 s, 60 to 77 % left, 2 draughts; falls after 53 s, the lord at 15 % | 1 of 3, 57 s, 16 % left, 5 draughts; falls after 46, 49 s, the lord at 39, 29 % |
+| queen | 3 | - | 3 of 3, 21 to 26 s, 72 to 97 % left, no draught | 3 of 3, 28 to 47 s, 44 to 59 % left, 1 to 2 draughts | 3 of 3, 36 to 52 s, 23 to 60 % left, 2 to 3 draughts |
+
+- **Your rule holds for the dragon** (late, and with next to nothing left) and for the troll as to winning. **At the troll he does not win late:** he is quicker than the reader, for he never waits.
+- **The troll** still fell in under 60 s with a person's pauses, so I did as you said: 20 % for the first piece, and he is more careful after each. Most readers are done with him in 42 to 65 s, and all three phases are seen each time. No health was raised.
+- **The first measure was wrong in one thing you should know:** he had followed the hero out of his hall, and half the fights were fought next door. A lord stays in his hall now.
+- **The queen** has been fought for the first time. For who reads her she is short (21 to 40 s). At tier 3 whoever only swings beats her too, and he beats the dragon in two halls of three (once with 1 % left and seven draughts). You said he may lose; if he must, say so and I look for it in the openings, not in the health. I would leave her until somebody has played her: the bot crosses her water more easily than a person does.
+- Changed on my own account, please object: the dragon hits for about 40 % less; its burning lines go out after one minute; the queen's glass is 20 s, not 40.
+- "Put it back": the hunter's account, the survivor and the town's talk now each say that somebody put it back and walked out, and that it asks once.
+
+### for CREATURES (through the lead)
+Nothing in your letters is against my rules. `rec.show` is set as you named it, for all of the troll's and the dragon's moments, and taken away when they are over.
+- (a) His stroke at a pillar is the named stroke `fists` (`rec.tell == "fists"`), shape and time as on his body: about 1.1 s. In his last phase `club`, 1.35 s.
+- (b) `to_stone` begins at the last blow and his body stays. I read `ends` in `data/creatures/<body>.json`: if the clip is in it no box figure comes and the floor does not take him; if not, the stand-in does as before. **What I cannot do:** when somebody comes back later his record is gone. `LordEvent.draw_still(parent, species, clip, at, yaw) -> bool` is an empty hook for you: draw him there and return true, else the boxes stand in.
+- `tear`: he goes to the pillar first, then stands still for 1.6 s; `in_hand` is set when it is over.
+- `land`: the fall ends at 0.8 s of 1.4. After "Put it back" it rises: `up`, then `glide` through the roof.
+- New for you: when he gives ground he walks backwards, one arm before his face, for about 1.5 s. The record has no name for it yet; if you want to draw it, name the clip.
+- **Queen:** yes, the same `rec.show`, with MOTION's names: `sits gets_up hook_stuck swings_over wades hangs taken_out sinks`. She travels between the quays over 1.1 s, a little lift in the middle. Her signs are never under 0.6 s. `hangs`: 9 s, once, near her end. `taken_out` is only shown if her body names it in `ends`; I found no such list for a person's body, so tell me how I am to ask.
+- Her things: nothing stands in the hall yet but quays and the wheel. Your heights are right. Table, book and glass at her seat, the table between her and the door, none of them in anybody's way: that is for the dungeons lane to set down.
+- `by_light` gone: agreed.
+
+### for WEAPONS: your five commits, and the Warden
+| Commit | |
+|---|---|
+| 249a2418d6 least time a blow is shown | **taken over** (0.51 s, 0.55 in the dark), with a row in test_db_bosses_unit and its planted fault. `test_db_boss_answers.gd` itself is not in this tree and I have not brought it |
+| f363f526f1 a blow that fits under a low roof | not taken: creatures' batch 11 answers the roof itself (`LordShow`, test_lord_roofs) |
+| 8ea646eb66 words in full, in short, then none | the newer rule (in words the first time only) stands. "Again when it has struck twice running" is good and I take it when form and the dungeons lane are joined; the preference and the menu are not mine |
+| 3198f65677 a caption that stops at a whole sentence | still fits, not my file: please take it |
+| e0fa5c61a1 the book under a lock | I have it already |
+
+**The Warden: I have built nothing newer.** Take the old fight. If he is to have a hall, `LordEvent` is the frame: a `hall` in his row of `bosses.json`, `LordPieces` for what changes in the room. The alarm: I join `SiteSense.struck` with yours when Z has it.
+
+### for the PC's dungeons lane
+- `claude/cloud-db-form-join` is form and your r29 in one. In it I found that generated places could draw `bearers_fires`, which is laid by hand only; they no longer can. Your `test_last_procession.gd` is not in the CI list (test_list_guard names it).
+- Halls: troll 24 x 18 m, `LordPieces.square(room, 144)`; dragon 34 x 28 m and open above, `LordPieces.bow(room)`; queen `LordPieces.quays(room)`. A generated boss hall is 13 m across.
+- A lord now goes back inside when nobody is in his hall for 1.5 s: please leave him one place the door does not see.
+
+### Still open
+Two players or companions against a lord's lure; staff and bow as answers; ends that can be skipped (none of them holds the controls today); a sound for each sign is named in the cues, whether it is heard nobody has checked; the joins with WEAPONS and with batch 11; everything seen by an eye.
+
+## EARLIER THE SAME DAY (older than NOW above)
 | Part | Branch, sha | State |
 |---|---|---|
 | Senses, calls, losing him; who sees another struck; two parts of a scene | `claude/cloud-db-form` **54487fcf73**, on `cloud-z-r29` cefffc1d3a | test_db_senses 19 of 19; the neighbours so far green, the whole data gates are running. **Not READY yet** |
