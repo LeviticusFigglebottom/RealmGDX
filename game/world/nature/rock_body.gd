@@ -380,8 +380,11 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 				var back := lerpf(lerpf(lay[b0], lay[b0 + 1], bi - floorf(bi)), lerpf(lay[b0 + n], lay[b0 + n + 1], bi - floorf(bi)), bj - floorf(bj))
 				walls[c][at] = maxf(minf(WALL_M[c] * (h * 1.14 - 0.14), (back - lay[at]) * 1.15), 0.0)
 				some[c] = true
-			var broken := smoothstep(FACE_M[0] * 0.9, FACE_M[0] * 1.2, fall) * _broken(p, seed_v) * smoothstep(0.0, 2.0, room)
-			if broken > 0.13 and walls[0][at] + walls[1][at] < 0.8:
+			var may := smoothstep(FACE_M[0] * 0.9, FACE_M[0] * 1.2, fall) * smoothstep(0.0, 2.0, room)
+			if may <= 0.13 or walls[0][at] + walls[1][at] >= 0.8:      # (asked first: the search for a place is dear)
+				continue
+			var broken := may * _broken(p, seed_v)
+			if broken > 0.13:
 				walls[2][at] = WALL_M[2] * broken
 				some[2] = true
 	for c in 3:
