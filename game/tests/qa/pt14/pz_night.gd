@@ -41,34 +41,70 @@ func purse_in() -> String:
 	return "%s" % (str(sc.hearth_activities.get_slot_silver(int(sc.local_slot))) if sc.hearth_activities != null else str(jp))
 
 
-## Up to a point of the room by W, round what stands in the way.
-func to_point(at: Vector3, stop: float) -> float:
-	var t := Time.get_ticks_msec()
-	var best := INF
-	var bt := t
-	var off := 0.0
-	var d := INF
-	p.raw_key(KEY_W, true)
-	while Time.get_ticks_msec() - t < 30000 and la.active_scene_id == "inn":
-		var to := at - a.global_position
-		d = Vector2(to.x, to.z).length()
+## The way a person sees with his eyes: over a grid of 0.2 m, a body's width kept from everything that stands (his own floor only).
+func way_to(at: Vector3, stop: float) -> Array[Vector3]:
+	var sp := a.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = RigActor.RADIUS
+	cap.height = 1.3
+	var o := a.global_position
+	var step := 0.2
+	var was := {Vector2i.ZERO: Vector2i.ZERO}
+	var line: Array[Vector2i] = [Vector2i.ZERO]
+	var i := 0
+	var end := Vector2i(9999, 0)
+	var near := INF
+	while i < line.size() and i < 9000:
+		var c := line[i]
+		i += 1
+		var q := o + Vector3(c.x * step, 0, c.y * step)
+		var d := Vector2(q.x - at.x, q.z - at.z).length()
+		if d < near:
+			near = d
+			end = c
 		if d < stop:
 			break
-		if d < best - 0.25:
-			best = d
-			bt = Time.get_ticks_msec()
-			off = 0.0
-		elif Time.get_ticks_msec() - bt > 1000:
-			off = {0.0: 65.0, 65.0: -65.0, -65.0: 115.0, 115.0: -115.0, -115.0: 0.0}[off]
-			bt = Time.get_ticks_msec()
-			best = d + 1.0
-		var dir := Vector2(to.x, to.z).rotated(deg_to_rad(off))
-		pc.cam_yaw = atan2(-dir.x, -dir.y)
-		await physics_frame
-	p.raw_key(KEY_W, false)
+		for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			var k := c + n
+			if was.has(k):
+				continue
+			var qp := PhysicsShapeQueryParameters3D.new()
+			qp.shape = cap
+			qp.collision_mask = 1
+			qp.exclude = [a.get_rid()]
+			qp.transform = Transform3D(Basis.IDENTITY, o + Vector3(k.x * step, 0.32 + cap.height * 0.5, k.y * step))
+			if sp.intersect_shape(qp, 1).is_empty():
+				was[k] = c
+				line.append(k)
+	var out: Array[Vector3] = []
+	if end.x == 9999:
+		return out
+	while end != Vector2i.ZERO:
+		out.push_front(o + Vector3(end.x * step, 0, end.y * step))
+		end = was[end]
+	return out
+
+
+func to_point(at: Vector3, stop: float) -> float:
+	for _t in 4:
+		var way := way_to(at, stop)
+		p.raw_key(KEY_W, true)
+		var k := 0
+		var t := Engine.get_physics_frames()
+		while k < way.size() and Engine.get_physics_frames() - t < 60 * 25 and la.active_scene_id == "inn":
+			var to: Vector3 = way[k] - a.global_position
+			if Vector2(to.x, to.z).length() < 0.25:
+				k += 1
+				continue
+			pc.cam_yaw = atan2(-to.x, -to.z)
+			await physics_frame
+		p.raw_key(KEY_W, false)
+		await ph(6)
+		if Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length() < stop + 0.3:
+			break
 	turn_to(at)
 	await fr(12)
-	return d
+	return Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length()
 
 
 func stations() -> void:
@@ -88,6 +124,7 @@ func stations() -> void:
 			var before := purse_in()
 			if String(sc.interaction().get("station_id", "")) != sid:
 				bad += 1
+				ev("   it stands at %s, he at %s" % [str((at[sid] as Vector3).snappedf(0.1)), str(a.global_position.snappedf(0.1))])
 				shows("%s: at %.1f m the key means '%s' instead   <<<<<" % [sid, d, pr])
 				continue
 			await tap("E")
@@ -95,12 +132,39 @@ func stations() -> void:
 			var said: Array = []
 			var open_now: bool = sc.is_inn_activity_open() or sc.is_inn_tales_gear_open()
 			said.append("open %s: %s" % [open_now, " | ".join(on_screen()).left(500)])
-			for k: String in ["1", "2", "4"]:
-				if sid.contains("guestbook") and k != "1":
+			await tap("1")
+			await fr(40)
+			said.append("key 1 (the row says '1.'): purse %s" % purse_in())
+			var host_n := host as Node
+			for i in 4:
+				if sid.contains("guestbook") and i == 2:
 					break                                        # (its third row sleeps until morning)
-				await tap(k)
-				await fr(50)
-				said.append("key %s -> %s, purse %s" % [k, " | ".join(on_screen()).left(260), purse_in()])
+				var bt: Button = host.call(&"get_action_button", i) if host.has_method(&"get_action_button") else null
+				if bt == null or not is_instance_valid(bt) or not bt.is_visible_in_tree():
+					continue
+				var fo := root.gui_get_focus_owner()
+				var how := "Enter"
+				for _d in 6:                                                 # by the arrows to it, as a player without a mouse
+					fo = root.gui_get_focus_owner()
+					if fo == bt:
+						break
+					p.raw_key(KEY_DOWN, true)
+					await fr(3)
+					p.raw_key(KEY_DOWN, false)
+					await fr(3)
+				if fo != bt:
+					how = "no arrow led to it, clicked"
+				var tx := bt.text
+				if bt.disabled:
+					said.append("'%s' is off" % tx)
+					continue
+				if how == "Enter":
+					await tap("ENTER")
+				else:
+					bt.pressed.emit()
+				await fr(60)
+				var on_ := " | ".join(on_screen())
+				said.append("'%s' by %s -> purse %s: %s" % [tx, how, purse_in(), on_.right(330)])
 			for _e in 3:
 				if sc.is_inn_activity_open() or sc.is_inn_tales_gear_open():
 					await tap("ESC")
