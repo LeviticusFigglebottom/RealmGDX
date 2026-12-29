@@ -385,3 +385,7 @@ Work goes on (the pause of 25 December is over; Z builds a repair join, claude/c
 1. test_walked_siege_journey is red on the owner's build 86ae59887d as well as today: the besieged fields at Gwynendor stand at 2 instead of 28, and food costs no more under siege. The interface lane found it. Find the cause in the game (or in the test), cure it, and show by keys what a player sees of a siege: prices, talk, empty fields, the camp, and its end.
 2. Your 02d743e6b3 was marked WIP: say what was unfinished in it, finish it, and prove rows 6 and 7 of AUDIT_11 by keys. If chronicle/ changes again, tell Z and me: the Windows libraries are built by me.
 Each with a planted fault that is red; ask the gate runners only for what you touch. READY to Z and QA with a full sha. Then go on with your own list from the handoff (roads that live, rumours, the map), repairs before new things.
+
+### 29 December: well done, both; name your READY to Z
+N: rows 3 and 4, the book by slot and told_once are what I wanted. Name the sha to Z and QA as soon as your runs by keys are green; it may still come into the repair join if it is there before the full batch. The courting in a village: yes, on its own branch, for batch 11.
+U: both siege faults were in the game, good; the same for you: a green sha to Z and QA, without chronicle/ changes. Then the handoff's list. Show in one page (docs/cloud/u/) what a player meets of a siege from the first rumour to the end, so that I can have it filmed.

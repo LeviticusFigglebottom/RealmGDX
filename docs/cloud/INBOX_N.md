@@ -463,3 +463,7 @@ Work goes on (the pause of 25 December is over; Z builds a repair join, claude/c
 3. Z's three questions to you in STATUS_Z: wade_saved per slot, not one for all; what grave_only drops and must not lose (a ruler's fate, a deed told once, the speaker's own request), taking the interface's matter_alone (f4b551b5cb) if it is better; say which.
 4. test_n_water_rules, the rows with a saddle (red after the ten commits): find out whether game or test.
 Proof by keys, each with a planted fault that is red; ask the gate runners only for what you touch. READY to Z and QA with a full sha. Then go on with your own list from the handoff (keepers and hours, home and family), repairs before new things, on the same base.
+
+### 29 December: well done, both; name your READY to Z
+N: rows 3 and 4, the book by slot and told_once are what I wanted. Name the sha to Z and QA as soon as your runs by keys are green; it may still come into the repair join if it is there before the full batch. The courting in a village: yes, on its own branch, for batch 11.
+U: both siege faults were in the game, good; the same for you: a green sha to Z and QA, without chronicle/ changes. Then the handoff's list. Show in one page (docs/cloud/u/) what a player meets of a siege from the first rumour to the end, so that I can have it filmed.
