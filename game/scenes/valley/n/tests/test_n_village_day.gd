@@ -11,11 +11,12 @@ extends SceneTree
 ##   VD8 KEEPERS  every house of the village with a card that is no dwelling has a resident of the village to keep it, and at three he is at its door
 ##   VD6 SAME     the same day twice is the same
 ##   VD9 LANTERN  in a village (no smaller place) one man goes from door to door with a lantern from nine to two, seen at three doors at least
-## Planted "dark": VD9. Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
+## Planted "dark": VD9. "last_far" (nobody asks how far the way home is, as it was; N_DAY_PLANT): VD3 on ground with large villages. Planted: VillageDay.planted "idle", "deaf": VD1, VD4 are found red by them.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_village_day.gd [-- seeds=1,2]
 
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 
+var own := OS.get_environment("N_DAY_PLANT")
 var passed := 0
 var failed := 0
 var sc: SettlementCrowd = null
@@ -94,6 +95,7 @@ func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	VillageDay.planted = own
 	var land := PackedStringArray()
 	var dry := PackedStringArray()
 	var night := PackedStringArray()
@@ -162,7 +164,7 @@ func _run() -> void:
 				VillageDay.planted = "dark"
 				give(tw, {})
 				dark += int(of(at(23.7 * 60.0), "post").is_empty())
-				VillageDay.planted = ""
+				VillageDay.planted = own
 				give(tw, {})
 			# ---- the land
 			var hands := of(m9, "field")
@@ -178,7 +180,7 @@ func _run() -> void:
 				VillageDay.planted = "idle"
 				give(tw, {})
 				idle_seen += int(of(at(9.7 * 60.0), "field").is_empty())
-				VillageDay.planted = ""
+				VillageDay.planted = own
 				var free := (tw.cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return String(r["work"]) == "" and String(r["age_band"]) in ["adult", "youth"] and not (tw.ctx["water"] as Dictionary).has(String(r["id"]))).size()      # who keeps the house stays
 				if hands.size() * 2 < free or bad > 0 or near < 0.8 or cold * 2 >= hands.size():
 					land.append("%s: %d hands, %d outside, nearest %.2f m, %d in winter" % [who, hands.size(), bad, near, cold])
@@ -242,7 +244,7 @@ func _run() -> void:
 			VillageDay.planted = "deaf"
 			give(tw, {"sorrow": true})
 			deaf_seen += int(of(at(11.4 * 60.0), "mourn").is_empty())
-			VillageDay.planted = ""
+			VillageDay.planted = own
 			if joy * 2 < people or stood * 3 < people or toil > 0:
 				kept.append("%s: %d of %d at the feast, %d mourn, %d in the fields" % [who, joy, people, stood, toil])
 			# ---- where somebody is

@@ -414,14 +414,17 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 	var early := floori(float(pa["early_h"]))
 	var go := func(kind: String, from: int, until: int) -> void:
 		var off := floori(float(from) - float(pa["early_h"]))
-		while off < from and not bool(free.call(off)):
+		# Of an evening on which he goes to the village's inn he leaves his work an hour sooner than on others: it is a long way (`leaves`).
+		var may := func(h: int) -> bool:
+			return bool(free.call(h)) or (kind == "tap" and planted != "till_six" and h >= int(_r("core")["evening"]["leaves"]) and String((out[posmod(h, 24)] as Array)[0]) in ["work", "part"])
+		while off < from and not bool(may.call(off)):
 			off += 1                                          # he finishes what he is at, and is there later
 		if kind == "tap":                                         # ... and stays the later, or does not go so far for nothing
 			until = maxi(until, ceili(float(off) + float(pa["early_h"])) + 2)
 			if until > 24:
 				return
 		for h in range(off, until):
-			if not bool(free.call(h)):
+			if not bool(may.call(h)):
 				return                                    # there is something he may not leave
 		for h2 in range(off, until):
 			out[posmod(h2, 24)] = ["core", kind]

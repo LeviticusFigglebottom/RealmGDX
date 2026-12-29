@@ -11,8 +11,8 @@ extends SceneTree
 ##   QH7  the shepherd is with his flock where it grazes, by the water when it drinks, and home after it
 ##   QH8  a hamlet's people in their village: at the inn's in the evening, at the stalls on market day, at the feast; and home again by one
 ##   QH9  a place without quarters that is nobody's hamlet has nothing of all this, and the day is the same when it is laid twice
-## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- lay=fold:5,landing:7 (kind of quarter and seed)] [table=1] [plant=alone|one_saw|left|apart|wet]
-## Planted: "alone" makes QH1 red, "one_saw" QH2, "left" QH6, "apart" QH8, "wet" QH4.
+## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_quarter_hours.gd [-- lay=fold:5,landing:7 (kind of quarter and seed)] [table=1] [plant=alone|one_saw|left|apart|wet|till_six]
+## Planted: "alone" makes QH1 red, "one_saw" QH2, "left" QH6, "apart" QH8, "wet" QH4, "till_six" (nobody leaves his work sooner to go, as it was) QH8 with lay=whole:1.
 
 const D := preload("res://world/region/region_design.gd")
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")

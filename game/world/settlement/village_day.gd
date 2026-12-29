@@ -41,6 +41,10 @@ static func _i(ctx: Dictionary, ri: int, what: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0, lo, hi)
 
 
+const LANES := 1.3                 # so much longer than the straight line is the way through the lanes
+const LONG_H := 1.6                # whoever lives farther from the inn than this many hours on foot goes home by day's end, or stays at home
+
+
 ## `more`: {core: {rec, cast} (the village this hamlet belongs to), land (SettlementAnimals.land_of), mpm (metres walked in a minute of the clock)}, for QuarterDay.
 static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) -> Dictionary:
 	var ctx := {"village": true, "seed": seed, "ent": RealmRng.hash_string(String(rec["id"])) % 100000, "fields": (rec.get("fields", []) as Array).size(), "tap": tap_of(cast)}
@@ -104,13 +108,23 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) ->
 		else:
 			rank.append(old.back())
 	# However small the place, a few are always to be found in its inn of an evening, and one of them late: those with the lowest lots.
+	# In a large village the way home is long: those who live near are the regulars, and `inn_h` has everybody's hours on foot.
 	var sits: Array = []
+	var inn_at := Vector2.INF
+	var home_at := {}
+	for b3: Dictionary in rec.get("buildings", []):
+		home_at[String(b3["id"])] = b3["pos"]
+		if String(b3["id"]) == String(ctx["tap"]):
+			inn_at = b3["pos"]
+	ctx["inn_h"] = {}
 	for ri3 in residents.size():
 		var r3: Dictionary = residents[ri3]
 		if String(r3.get("age_band", "")) != "child" and String(r3.get("role", "")) != "innkeep" and not r3.has("visitor") and String(ctx["tap"]) != "":
-			sits.append([_f(ctx, ri3, 8), String(r3["id"])])
+			var far: float = (home_at.get(String(r3["home"]), inn_at) as Vector2).distance_to(inn_at) * LANES / maxf(float(more.get("mpm", 4.32)), 0.01) / 60.0 if inn_at.is_finite() else 0.0
+			ctx["inn_h"][String(r3["id"])] = far
+			sits.append([int(far > LONG_H and planted != "last_far"), _f(ctx, ri3, 8), String(r3["id"])])
 	sits.sort()
-	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[1]))
+	ctx["regulars"] = sits.slice(0, int(_r("evening")["regulars"])).map(func(s2: Array) -> String: return String(s2[2]))
 	_give_lantern(ctx, rec, residents)
 	# The place's beasts, the great ones first, and who sees to them: those who keep the house, the nearest of them, one herd each.
 	ctx["herds"] = []
@@ -303,7 +317,12 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 			u = 0.0 if regular < 2 else minf(u, float(ta["p"]) * 0.99)
 		# The last table: some of those who sit there stay on when the rest go home.
 		var last := int(ta["late_until"]) if String(ctx["tap"]) != "" and u < float(ta["p"]) * float(ta["late_p"]) and not CityDay._any(st, ta["late_spared"] as Array) else int(ta["until"])
-		if regular >= 0 and regular < 2 and not seller and String((out[int(ta["from"]) - 1] as Array)[0]) != "part":
+		var far_h := float((ctx["inn_h"] as Dictionary).get(id, 0.0)) if planted != "last_far" else 0.0
+		if far_h > LONG_H:
+			last = mini(int(ta["until"]), floori(float(ta["until"]) + LONG_H - far_h))
+			if float(last) < float(ta["from"]) + far_h + 1.0:
+				u = 1.0                                   # he would be there for less than an hour
+		if regular >= 0 and regular < 2 and u < 1.0 and not seller and String((out[int(ta["from"]) - 1] as Array)[0]) != "part":
 			out[int(ta["from"]) - 1] = [CityDay.INN, String(ctx["tap"])]      # two are there before the rest, whenever he comes
 		for h4 in range(int(ta["from"]), last):
 			if String((out[h4] as Array)[0]) in ["home", "centre", CityDay.INN]:
