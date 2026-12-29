@@ -964,7 +964,8 @@ static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
 		return {}
 	var d := (g["pos"] as Vector3) - actor.global_position
 	var flat := Vector2(d.x, d.z).length()
-	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y))}
+	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y)),
+		"out": String(g.get("way", "")) == "out", "leads": bool(g.get("leads", false))}
 
 
 ## The restrained sign in the world: the compass's banner, small, over the goal while he is near and can see it.
@@ -2599,8 +2600,13 @@ class _CompassRibbon extends Control:
 	var pin: Dictionary = {}               # the player's own mark, the same
 	var goal_x := NAN                      # where the last drawing put the goal (tests), and whether it stood at the edge
 	var goal_at_edge := false
+	var said: Array[String] = []           # what the last drawing wrote under the blade (tests)
+	var letters: Dictionary = {}           # and the letters of the sky it drew: {label: from x to x}
 	const GOAL_H := 25.0
+	const PIN_H := 17.0
+	const OUT_H := 13.0                    # the way out, when his quest is not down here
 	const NEAR_MIDDLE_DEG := 34.0
+	const LOOKED_AT_DEG := 9.0             # the way out is named to him who looks towards it
 	var _font: Font = null
 	var _s: float = 1.0
 	var _ink: Color = Color("#f2e8d2")
@@ -2655,7 +2661,8 @@ class _CompassRibbon extends Control:
 	static func _moved(a: Dictionary, b: Dictionary) -> bool:
 		if a.is_empty() or b.is_empty():
 			return a.is_empty() != b.is_empty()
-		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] \
+		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] or a.get("out", false) != b.get("out", false) \
+			or a.get("leads", false) != b.get("leads", false) \
 			or distance_words(float(a["dist_m"])) != distance_words(float(b["dist_m"]))
 
 	## A pace is a metre here, as everywhere in the game; rounder the farther it is.
@@ -2671,23 +2678,53 @@ class _CompassRibbon extends Control:
 		var edge := -1 if x < lim else (1 if x > size.x - lim else 0)
 		return {"x": clampf(x, lim, size.x - lim), "edge": edge, "off": off}
 
+	## How tall the goal's mark stands; the way out is no goal, only a small sign.
+	func _goal_h() -> float:
+		return (OUT_H if bool(goal.get("out", false)) else GOAL_H) * _s
+
+	## How much of a letter or a small sign at `x`, `half` wide to each side, is seen beside the marks: 0 under one of them.
+	func _clear_of_marks(x: float, half: float, from: float, to: float) -> float:
+		var out := 1.0
+		for m: Array in [[goal, _goal_h()], [pin, PIN_H * _s]]:
+			if not (m[0] as Dictionary).is_empty():
+				out = minf(out, smoothstep(from * _s, to * _s, absf(x - float(_spot(float(m[0]["bearing"]))["x"])) - half - float(m[1]) * 0.55))
+		return out
+
+	## One mark leads, and the paces stand under that one: the stone a riddle speaks of, else his quest or his
+	## own pin, whichever is nearer to where he looks. The way out has its word only while he looks towards it.
+	func _paces_are_the_pins() -> bool:
+		if pin.is_empty() or goal.is_empty():
+			return goal.is_empty()
+		var to_pin := absf(float(_spot(float(pin["bearing"]))["off"]))
+		var to_goal := absf(float(_spot(float(goal["bearing"]))["off"]))
+		if bool(goal.get("out", false)):
+			return to_goal > LOOKED_AT_DEG or to_pin <= to_goal
+		return bool(pin.get("leads", false)) or to_pin < to_goal
+
 	func _draw_goal(g: Dictionary, blade_y: float, is_pin: bool) -> void:
 		var sp := _spot(float(g["bearing"]))
 		var foot := Vector2(float(sp["x"]), blade_y - 1.0 * _s)
-		var h := (GOAL_H if not is_pin else 17.0) * _s
+		var out := not is_pin and bool(g.get("out", false))
+		var h := (PIN_H * _s) if is_pin else _goal_h()
+		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else _gilt
 		if is_pin:
-			_GoalMark.pin(self, foot, h, _ink)
+			_GoalMark.pin(self, foot, h, col)
 		else:
-			_GoalMark.goal(self, foot, h, _gilt)
+			if out:
+				_GoalMark.place(self, "arch", foot, h, _ink, 0.8)
+			else:
+				_GoalMark.goal(self, foot, h, _gilt)
 			goal_x = foot.x
 			goal_at_edge = int(sp["edge"]) != 0
-		var col := _gilt if not is_pin else _ink
 		if int(sp["edge"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(19.0 * _s * int(sp["edge"]), -h * 0.5), Vector2(int(sp["edge"]), 0.0), 6.0 * _s, col)
 		elif int(g["level"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(17.0 * _s, -h * 0.5), Vector2(0.0, -float(g["level"])), 5.0 * _s, col)
-		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0 and not no_distance:
+		if absf(float(sp["off"])) <= (LOOKED_AT_DEG if out else NEAR_MIDDLE_DEG) and float(g["dist_m"]) > 3.0 and not no_distance and is_pin == _paces_are_the_pins():
 			var words := distance_words(float(g["dist_m"]))
+			if out:
+				words = UiPanelModel.shared_strings().tr_key("hud.goal.way_out", {"far": words})
+			said.append(words)
 			var fsz := _Metrics.font(17.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			var tw := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			var at := Vector2(foot.x - tw * 0.5, size.y + 23.0 * _s)      # clear of the heading notch
@@ -2700,6 +2737,8 @@ class _CompassRibbon extends Control:
 			return
 		goal_x = NAN
 		goal_at_edge = false
+		said.clear()
+		letters.clear()
 		var mid_x := sz.x * 0.5
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
@@ -2727,9 +2766,7 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
-			if not goal.is_empty():             # the banner stands before it
-				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
-				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			fade *= _clear_of_marks(x, 8.0 * _s, 0.0, 8.0)             # the marks stand before it
 			if lm.has("sign"):
 				var wh := 17.0 * _s
 				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
@@ -2751,11 +2788,11 @@ class _CompassRibbon extends Control:
 				col = _gilt
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
-			if not goal.is_empty():             # a letter steps aside for the goal's banner
-				var gap := absf(x - float(_spot(float(goal["bearing"]))["x"])) - tw * 0.5 - GOAL_H * 0.55 * _s
-				var away := smoothstep(2.0 * _s, 12.0 * _s, gap)
-				fade *= away
-				col.a *= away
+			var away := _clear_of_marks(x, tw * 0.5, 2.0, 12.0)        # a letter steps aside for every mark
+			fade *= away
+			col.a *= away
+			if col.a > 0.05:
+				letters[lbl] = Vector2(x - tw * 0.5, x + tw * 0.5)
 			var pos := Vector2(x - tw * 0.5, blade_y - 10.5 * _s)
 			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)

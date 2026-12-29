@@ -86,7 +86,7 @@ static func pin(lv: Node, who: int) -> Dictionary:
 	var at := (lv.get(&"player_actor") as Node3D).global_position
 	var st := _stage(lv, ValleyWorld.dungeon_slot_at(at))
 	var p := mark(st, who, at) if st != null else Vector3.INF
-	return {"id": -1, "title": "", "pos": p} if p != Vector3.INF else {}
+	return {"id": -1, "title": "", "pos": p, "leads": true} if p != Vector3.INF else {}
 
 
 static func _has(st: SitePuzzleStage, who: int, clue: String) -> bool:
