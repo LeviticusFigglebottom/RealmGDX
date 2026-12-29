@@ -1243,33 +1243,44 @@ const BANK_M := 4.0
 ## laid one after the other: they lay across the slope as level bands.)
 static func banks(b: SettlementCity.Build) -> void:
 	var cx := b.g.cx
-	const R := 1.5
+	const R := 1.0
 	for h: Dictionary in b.buildings:
 		var half := SettlementPlanner.own_half(h)
 		var f := SettlementPlanner.in_world(h, Vector2(0, 1))
 		var x := SettlementPlanner.in_world(h, Vector2(1, 0))
 		var pos: Vector2 = h["pos"]
 		var y := float(h["y"])
-		var ring: Array = []
 		var most := 0.0
+		for k in 12:                                # on level ground it needs none
+			var u := Vector2.from_angle(TAU * k / 12.0)
+			var e := pos + x * u.x * (half.x + 2.5) + f * u.y * (half.y + 2.5)
+			most = maxf(most, absf(cx.lay_y(e) - y))
+		if most < 0.4:
+			continue
+		var ring: Array = []
+		var near: Array = []                        # the pieces of ways close by: [a, b, half width]
+		for s: Dictionary in b.streets:
+			var pts: PackedVector2Array = s["points"]
+			for i0 in range(1, pts.size()):
+				if SettlementPlanner.seg_dist(pos, pts[i0 - 1], pts[i0]) < half.length() + BANK_M * 2.0 + float(s["half_width"]):
+					near.append([pts[i0 - 1], pts[i0], float(s["half_width"])])
 		var i := -half.x - BANK_M
 		while i <= half.x + BANK_M:
 			var j := -half.y - BANK_M
 			while j <= half.y + BANK_M:
 				var d := Vector2(maxf(absf(i) - half.x, 0.0), maxf(absf(j) - half.y, 0.0)).length()
-				if d >= R + 0.45 and d <= BANK_M:
+				if d >= R + 0.2 and d <= BANK_M:
 					var p := pos + x * i + f * j
-					var land := cx.lay_y(p)
-					most = maxf(most, absf(land - y))
-					ring.append([p, lerpf(y, land, smoothstep(0.4, BANK_M, d))])
-				j += 1.25
-			i += 1.25
-		if most < 0.4:
-			continue
+					var room := BANK_M                  # down to the way before it, however near that is
+					for w: Array in near:
+						room = minf(room, d + SettlementPlanner.seg_dist(p, w[0], w[1]) - float(w[2]))
+					if room >= d + 0.3:
+						ring.append([p, lerpf(y, cx.lay_y(p), smoothstep(0.6, room, d))])
+				j += 0.75
+			i += 0.75
 		for at: Array in ring:
 			var q: Vector2 = at[0]
-			if b.streets.any(func(s: Dictionary) -> bool: return SettlementPlanner.poly_dist(q, s["points"]) < float(s["half_width"]) + R + 0.3) \
-					or b.buildings.any(func(o: Dictionary) -> bool: return (o["pos"] as Vector2).distance_to(q) < 24.0 and (SettlementCity.crosses(q, Vector2(0, 1), Vector2(R, R), o["pos"], SettlementPlanner.in_world(o, Vector2(0, 1)), SettlementPlanner.own_half(o), 0.4) \
+			if b.buildings.any(func(o: Dictionary) -> bool: return (o["pos"] as Vector2).distance_to(q) < 24.0 and (SettlementCity.crosses(q, Vector2(0, 1), Vector2(R, R), o["pos"], SettlementPlanner.in_world(o, Vector2(0, 1)), SettlementPlanner.own_half(o), 0.4) \
 						or (o["path"] as PackedVector2Array).size() > 1 and SettlementPlanner.poly_dist(q, o["path"]) < R + 1.0 or (o["yard"] as Rect2).grow(R).has_point(q))) \
 					or b.fields.any(func(r: Rect2) -> bool: return r.grow(R).has_point(q)):
 				continue
@@ -1308,7 +1319,7 @@ static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs
 		var k0 := 1.0
 		while k0 <= float(runs[i0][1]) - 0.5:
 			var p0 := (runs[i0][0] as Vector2) + away * k0
-			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p0, 0, k0), PackedFloat64Array([p0.x, p0.y, 2.1, cx.lay_y(p0), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+			SettlementPlanner._pad(cx, SettlementPlanner._group(cx, p0, 0, k0), PackedFloat64Array([p0.x, p0.y, 2.1, cx.lay_y(p0), float(F.Mat.YARD) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
 			k0 += 2.0
 	for i in runs.size():
 		var from: Vector2 = runs[i][0]
@@ -1333,7 +1344,7 @@ static func _plough(b: SettlementCity.Build, place: Dictionary, out: Array, runs
 		var tp := (t0 + away * k2).snapped(Vector2(0.25, 0.25))
 		if k2 > 1.0 and (not b.g.is_free(Rect2(tp - Vector2(0.6, 0.6), Vector2(1.2, 1.2))) or VillageShape.water_m(cx.design, tp) < 5.0):
 			break
-		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, tp, 0, k2), PackedFloat64Array([tp.x, tp.y, 1.2, cx.lay_y(tp), float(F.Mat.DIRT) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
+		SettlementPlanner._pad(cx, SettlementPlanner._group(cx, tp, 0, k2), PackedFloat64Array([tp.x, tp.y, 1.2, cx.lay_y(tp), float(F.Mat.YARD) + RegionPageField.LAND, 0.0, 0.0, 0.75]))
 		k2 += 1.0
 	var inner := minf(half.x, 5.5) * 0.72         # the square a turned field holds whatever way it lies
 	b.fields.append(Rect2(mid - Vector2(inner, inner), Vector2(inner, inner) * 2.0))

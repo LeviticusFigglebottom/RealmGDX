@@ -23,7 +23,6 @@
      "pen": {"at": "beside", "of": ["tavern"], "radius_m": 3.2}},
     {"id": "inn_mule", "when": {"building": ["tavern"], "wealth_min": 1}, "species": "mule", "n": [1, 1], "coats": ["chestnut", "bramble"], "habit": "stable",
      "pen": {"at": "beside", "of": ["tavern"], "radius_m": 3.0}},
-    {"id": "green_goats", "when": {"core": true}, "species": "goat", "n": [2, 3], "coats": ["buff", "brown", "buff"], "habit": "pen_flock", "pen": {"at": "piece", "piece": "hay_rick_and_wain", "offset": [0, 0], "radius_m": 6.0}},
     {"id": "village_dog", "when": {}, "species": "dog", "n": [1, 1], "coats": ["collie", "brindle", "rust"], "habit": "yard_dog",
      "pen": {"at": "centre", "radius_m": 7.0}},
     {"id": "granary_oxen", "when": {"building": ["granary"], "trade": ["grain"]}, "species": "cow", "n": [2, 2], "coats": ["dun", "red", "pied"], "habit": "pen_cattle",
@@ -53,6 +52,7 @@
     {"id": "green_hens", "when": {"centre": ["green"]}, "species": "hen", "n": [2, 3], "coats": ["speckled", "red", "white"], "habit": "yard_fowl",
      "pen": {"at": "piece", "piece": "tree_ring", "offset": [0.0, 0.0], "radius_m": 3.5, "avoid": [[0.0, 0.0, 1.2]]}},
     {"id": "home_cat", "when": {"trade": ["grain", "cloth", "timber", "stone", "iron", "trade"]}, "species": "cat", "n": [1, 1], "coats": ["ginger", "tabby", "black"], "habit": "yard_cat",
-     "pen": {"at": "beside", "of": ["role:home"], "radius_m": 2.5, "per": 1}}
+     "pen": {"at": "beside", "of": ["role:home"], "radius_m": 2.5, "per": 1}},
+    {"id": "green_goats", "when": {"core": true}, "species": "goat", "n": [2, 3], "coats": ["buff", "brown", "buff"], "habit": "pen_flock", "pen": {"at": "piece", "piece": "hay_rick_and_wain", "offset": [0, 0], "radius_m": 6.0}}
   ]
 }

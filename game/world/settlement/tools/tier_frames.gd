@@ -187,11 +187,60 @@ func _run() -> void:
 				if DisplayServer.get_name() == "headless":      # a trial of the way there: nothing is drawn
 					print("tier_frames: would save %s_%s" % [tag, v[0]])
 					continue
-				await _save("%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr])
+				var file := "%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr]
+				for go in 6:
+					await _until(func() -> bool: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME) > 100, 20.0)
+					await _save(file)
+					if not _blank(root.get_texture().get_image()):
+						break
+					print("tier_frames: %s came out blank, once more" % file)
+					await _seconds(4.0)
 				if not crowd.is_empty():
 					print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
+				if args.has("probe") and v[0] == String(args.get("probe_at", "across")):
+					var pa := String(args["probe"]).split_floats(",")
+					for q in range(0, pa.size() - 1, 2):
+						_probe(Vector3(pa[q], world.ground_y_at(pa[q], pa[q + 1]), pa[q + 1]))
 				print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
 	OS.kill(OS.get_process_id())
+
+
+## One colour all over: nothing was drawn yet.
+static func _blank(im: Image) -> bool:
+	var first := im.get_pixel(0, 0)
+	for i in range(1, 400):
+		if im.get_pixel((i * 97) % im.get_width(), (i * 61) % im.get_height()) != first:
+			return false
+	return true
+
+
+## What draws at a spot (probe=x,z,x,z..., in a window: headless a mesh has no extent): each triangle over it, near the ground, with its owner,
+## its colour, its UV (the ground's material and kind) and what paints it.
+func _probe(at: Vector3) -> void:
+	var todo: Array[Node] = [root]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children(true))
+		var g := n as GeometryInstance3D
+		if g == null or not g.is_visible_in_tree() or not (g.global_transform * g.get_aabb()).grow(0.3).has_point(at):
+			continue
+		if not g is MeshInstance3D:
+			print("PROBE %s %s %s" % [at.snappedf(0.01), g.get_path(), g.global_transform * g.get_aabb()])
+			continue
+		var me := (g as MeshInstance3D).mesh
+		var to := g.global_transform.affine_inverse() * at
+		for sf in me.get_surface_count():
+			var a := me.surface_get_arrays(sf)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			for k in range(0, ix.size() - 2, 3):
+				var v0 := vs[ix[k]]
+				var v1 := vs[ix[k + 1]]
+				var v2 := vs[ix[k + 2]]
+				if absf(v0.y - to.y) < 0.6 and Geometry2D.point_is_inside_triangle(Vector2(to.x, to.z), Vector2(v0.x, v0.z), Vector2(v1.x, v1.z), Vector2(v2.x, v2.z)):
+					var m := g.material_override if g.material_override != null else (g as MeshInstance3D).get_active_material(sf)
+					print("PROBE %s %s y %.2f colour %s uv %s normal %s by %s" % [at.snappedf(0.01), g.get_path(), v0.y, a[Mesh.ARRAY_COLOR][ix[k]] if a[Mesh.ARRAY_COLOR] != null else "-",
+						a[Mesh.ARRAY_TEX_UV][ix[k]] if a[Mesh.ARRAY_TEX_UV] != null else "-", (v1 - v0).cross(v2 - v0).normalized().snappedf(0.01), (m as ShaderMaterial).shader.resource_path if m is ShaderMaterial else str(m)])
 
 
 ## A body of his size walks from the yard to the jetty's head by its own feet: does it get there, and does it stand on the boards?

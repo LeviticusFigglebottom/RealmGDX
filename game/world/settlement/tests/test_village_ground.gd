@@ -5,7 +5,6 @@ extends SceneTree
 ##   godot --headless --path game --script res://world/settlement/tests/test_village_ground.gd [-- seed=6]
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
-const F := RegionPageField
 
 var fails := 0
 
@@ -66,7 +65,7 @@ func _too_broad(lanes: Array, d: RegionDesign, sd: int, laid: bool) -> Array:
 					pages[pg] = f
 				var fl: RegionPageField = pages[pg]
 				n += 1
-				if F.EARTHEN.has(fl.cell_m(int(floor((p.x - fl.x0) * F.INV_CELL)), int(floor((p.y - fl.z0) * F.INV_CELL))) >> 2):
+				if RegionPageField.EARTHEN.has(fl.cell_m(int(floor((p.x - fl.x0) * RegionPageField.INV_CELL)), int(floor((p.y - fl.z0) * RegionPageField.INV_CELL))) >> 2):
 					bare += 1
 	return [float(bare) / maxf(n, 1.0), n]
 

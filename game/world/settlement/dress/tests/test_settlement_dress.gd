@@ -158,9 +158,13 @@ func _run() -> void:
 		for yd: Dictionary in rec["dress"]["yards"]:
 			if not holed:
 				var cells: PackedVector2Array = yd["cells"]
-				cells.remove_at(cells.size() / 2)
+				# (a slanting fence goes in steps: one cell out of its corner leaves the two beside it touching, and no hole)
+				for k in range(cells.size() / 2, cells.size() - 1):
+					if not holed and cells[k - 1].distance_to(cells[k + 1]) > 0.99:
+						cells.remove_at(k)
+						holed = true
+						break
 				yd["cells"] = cells
-				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
 	f = _design(1)
 	var cut := false
