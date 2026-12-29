@@ -8,6 +8,7 @@ extends SceneTree
 ##   HP4  Esc shuts the page, the pad's right button too, and no menu opens behind it
 ##   HP5  PLANTED FAULT: a card with the focus taken off is seen by HP1's own look
 ##   godot --headless --path game --script res://scenes/inn/tests/test_hall_pages_by_keys.gd   (exit = failures)
+## In a window nothing is forced: the card is the game's own choice there. `-- one` one page, by keys alone; `out=<dir>` its picture.
 
 const ModalCard := preload("res://ui/kit/modal_card.gd")
 
@@ -53,6 +54,13 @@ func _pad(button: JoyButton) -> void:
 		await _frames(2)
 
 
+func _picture(name_: String) -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("out=") and DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(a.trim_prefix("out=").path_join("hall_%s.png" % name_))
+
+
 func _is_open() -> bool:
 	return sc.is_inn_activity_open() or sc.is_inn_tales_gear_open()
 
@@ -85,7 +93,8 @@ func _focus(card: Control) -> String:
 func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	ModalCard.force = true
+	ModalCard.force = DisplayServer.get_name() == "headless"
+	var one := OS.get_cmdline_user_args().has("one")
 	sc = load("res://scenes/inn/inn_evening.tscn").instantiate()
 	sc.local_preset = "sellsword"
 	root.add_child(sc)
@@ -96,8 +105,10 @@ func _run() -> void:
 	var shut := 0
 	for host: Node in [sc.hearth_activities, sc.patron_tales_gear]:
 		for sid: String in host.call(&"get_station_positions"):
+			if one and pages > 0:
+				continue
 			pages += 1
-			for pad: bool in [false, true]:
+			for pad: bool in ([false] if one else [false, true]):
 				var how := "%s, %s" % [sid, "pad" if pad else "keys"]
 				var card := await _open(host, sid)
 				if card == null:
@@ -110,6 +121,7 @@ func _run() -> void:
 					open_rows += int(not b.disabled)
 					numbered += int(b.text.strip_edges().left(1).is_valid_int())
 				var first := _focus(card)
+				await _picture(sid)
 				if not pad:
 					_ok("HP1", first != "" and numbered == 0, how + ": it opens with the focus on a choice, no row bears a number", "focus '%s', %d open, %d numbered" % [first, open_rows, numbered])
 				if pad:
@@ -138,7 +150,7 @@ func _run() -> void:
 					sc.action_close_inn_activity()
 					sc.action_close_inn_tales_gear()
 				await _frames(3)
-	_ok("HP4", pages >= 5 and shut == pages * 2, "all pages of the hall were gone through", "%d pages" % pages)
+	_ok("HP4", (pages == 1 and shut == 1 if one else pages >= 5 and shut == pages * 2), "all pages of the hall were gone through", "%d pages" % pages)
 	var last := await _open(sc.hearth_activities, String((sc.hearth_activities.call(&"get_station_positions") as Dictionary).keys()[0]))
 	root.gui_release_focus()
 	_ok("HP5", last != null and _focus(last) == "", "PLANTED FAULT: a page without the focus is seen")
