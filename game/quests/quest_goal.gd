@@ -68,7 +68,10 @@ static func sleeps(lv: Node, slot: int) -> String:
 	var w: Variant = lv.get(&"world")
 	if e.is_empty() or not is_instance_valid(w):
 		return ""
-	var who: Dictionary = place(lv, slot, e).get("who", {})
+	var at := place(lv, slot, e)
+	if String(at.get("at_home", "")) != "":
+		return UiPanelModel.shared_strings().tr_key("hud.goal.at_home", {"who": String(at["at_home"]).get_slice(" ", 0)})
+	var who: Dictionary = at.get("who", {})
 	if not bool(who.get("asleep", false)):
 		return ""
 	return UiPanelModel.shared_strings().tr_key("hud.goal.asleep", {"who": String(who["name"]).get_slice(" ", 0), "until": int(who["until"])})

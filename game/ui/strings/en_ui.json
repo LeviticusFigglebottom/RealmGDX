@@ -2119,6 +2119,7 @@
     "hud.aware_seen": "◉ Seen",
     "hud.aware_suspicious": "Suspicious",
     "hud.goal.asleep": "{who} is asleep. Up by {until} o'clock.",
+    "hud.goal.at_home": "{who} is at home now. Try again when they are out.",
     "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.goal.there.ask": "{town} has work for willing hands: ask at {house}.",
     "hud.goal.there.road": "{town} lies {way} of here. Ask there for work.",
