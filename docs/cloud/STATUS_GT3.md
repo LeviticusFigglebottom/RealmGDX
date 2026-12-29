@@ -856,3 +856,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 18:04 UTC: GT3 takes of 1229_180357_people (becc4ebc): test_people_rules_r29 test_struck_people. Results in RES_1229_180357_people_gt3.md.
 - 2026-12-29 18:05 UTC: GT3 takes of 1229_180431_people (24d800a6): test_dead_teachers. Results in RES_1229_180431_people_gt3.md.
 - 2026-12-29 18:13 UTC: GT3 takes of 1229_181311_worldgen (86ae5988): test_house_entries:types=stilt_long,stilt_house. Results in RES_1229_181311_worldgen_gt3.md.
+- 2026-12-29 18:18 UTC: GT3 takes of 1229_181704_weapons (e642390a): test_sk_finesse_keys test_bare_foes_aim test_every_foe_hurts test_yard_lessons_near. Results in RES_1229_181704_weapons_gt3.md.
