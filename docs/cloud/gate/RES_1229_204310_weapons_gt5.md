@@ -1,12 +1,13 @@
-# Result 1229_204310_weapons_gt5 (partial, 20:54 UTC, by GT5; 1 of 3)
+# Result 1229_204310_weapons_gt5 (partial, 20:58 UTC, by GT5; 2 of 3)
 - taken by GT5, 2026-12-29 20:45 UTC
 - branch: claude/prod-weapons-r29 @ a95d2953; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_sk_finesse | **red** (exit 1) | 369 | 4.7 | 0 | 1 |
+| test_shot_as_drawn | PASS | 283 | 4.7 | 0 | 1 |
 
-Still to come: test_shot_as_drawn, test_bout_and_guard
+Still to come: test_bout_and_guard
 
 ### test_sk_finesse: failing lines
 ```
