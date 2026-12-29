@@ -255,3 +255,4 @@
 - heartbeat 2026-12-29 16:00 UTC: running g.test_sk_magic_saves g.test_wild_places_change ph.PLANTED_riding_growers; 12 parts waiting
 - heartbeat 2026-12-29 16:15 UTC: running g.test_place_bodies ph.PROBE_riding_growers; 8 parts waiting
 - heartbeat 2026-12-29 16:30 UTC: running pp.test_inn_purse pp.test_orientation_live so.test_place_bodies_walk; 4 parts waiting
+- heartbeat 2026-12-29 16:47 UTC: running ph.AGAIN_test_valley_mounts ph.FED5EE5C_test_valley_mounts; 1 parts waiting
