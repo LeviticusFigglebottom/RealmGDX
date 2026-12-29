@@ -477,7 +477,7 @@ func _drawn_wall(kind: String) -> Node3D:
 		v.create(Vector3i(24, 66, 194))
 		VoxelPalette.new(&"people").apply_to(v)
 		v.fill_box(Vector3i(1, 1, 1), Vector3i(16, 64, 192), 1)
-		faces = v.build_collision(Vector2i.ZERO, Vector2i(24, 194), 1.0 / 16.0, Vector3(40.0 - 1.0 / 16.0, -1.0 / 16.0, -6.0))
+		faces = v.build_collision(Vector2i.ZERO, Vector2i(24, 194), 1.0 / 16.0, Vector3(40.0 * 16.0 - 1.0, -1.0, -6.0 * 16.0))      # (the offset counts in voxels)
 	else:
 		VoxelOverworld._box_faces(faces, Vector3(40.0, 0.0, -6.0), Vector3(40.5, 4.0, 6.0))
 	RigWorld.add_collision(n, faces)

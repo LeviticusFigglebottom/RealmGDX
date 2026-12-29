@@ -2,7 +2,7 @@ extends SceneTree
 ## Who is in the air, as his body shows it (RigActor._in_the_air; the owner, 25 December: the jump and struck people "T-pose").
 ##   IA1  a jump, standing and running: he is in the air from the tick he leaves the floor to the tick he is on it, the top of it too,
 ##        and the pose never lets go on the way
-##   IA2  jammed where the engine finds no floor under him (on the rims of two benches, his feet over the gap) he stands: no arms
+##   IA2  jammed where the engine finds no floor under him (in a cleft of two slabs) he stands: no arms
 ##        thrown out, however long
 ##   IA3  down a stair of steps he walks on: his legs go and he never falls; from a ledge of a metre he falls
 ##   IA4  set down in the air by somebody he falls from there, and not before
@@ -78,13 +78,13 @@ func _jump(running: bool) -> Dictionary:
 	return r
 
 
-## Two sloping rims, steeper than any floor, his feet over the gap between them.
+## In a cleft between two slabs steeper than any floor.
 func _jam() -> Dictionary:
 	_x += 40.0
 	_box(Vector3(_x - 4, -2, -4), Vector3(_x + 4, -1, 4))
-	_box(Vector3(_x - 1.35, -0.6, -1), Vector3(_x - 0.35, 0.9, 1), -0.35)
-	_box(Vector3(_x + 0.35, -0.6, -1), Vector3(_x + 1.35, 0.9, 1), 0.35)
-	var a := _man(Vector3(_x, 0.75, 0))
+	_box(Vector3(_x - 1.8, 0.9, -1), Vector3(_x + 0.2, 1.1, 1), -1.1)
+	_box(Vector3(_x - 0.2, 0.9, -1), Vector3(_x + 1.8, 1.1, 1), 1.1)
+	var a := _man(Vector3(_x, 1.2, 0))
 	var r := {off = 0, most = 0.0, y = 0.0, t = 0}
 	await _go(a, 3.0, func() -> void:
 		r.t += 1

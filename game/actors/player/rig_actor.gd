@@ -1729,7 +1729,9 @@ func _in_the_air(stands: bool, dt: float) -> bool:
 		_left_y = y
 		return false
 	_left_y = maxf(_left_y, y)
-	return _jumped_this_air or leaping() or _left_y - y > FALLS_M
+	if aloft or _jumped_this_air or leaping():
+		return true
+	return _left_y - y > FALLS_M and not _floor_under_centre()      # (over the edge of a stair the next step is under him)
 
 
 func _animate(dt: float) -> void:

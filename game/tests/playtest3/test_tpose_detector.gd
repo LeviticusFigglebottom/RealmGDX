@@ -66,7 +66,7 @@ func _back() -> void:
 		n.yielded = false
 		if n.is_down():
 			n.get_up(1.0)
-		n.vitals.health = n.vitals.max_health
+		n.vitals.hp = n.vitals.max_hp
 		n.call(&"place_at_seat", n.seat_pos, n.seat_yaw, n.seat_action, n.standing_post)
 	for _i in 40:
 		await physics_frame
@@ -91,12 +91,16 @@ func _stuck_in(n: RigActor) -> bool:
 	return not n.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
+func _hips(n: RigActor) -> Vector3:
+	return (n.rig.bones[&"hips"] as Node3D).global_position
+
+
 ## -> {t, air, leap, stuck: [who and how much]}
 func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 	var run := {}
 	var bad := {t = {}, air = {}, leap = {}, stuck = {}}
 	for n in folk:
-		run[n] = {t = 0, air = 0, at = n.global_position, high = n.global_position.y}
+		run[n] = {t = 0, air = 0, at = _hips(n), high = n.global_position.y, wedge = int(n.get("wedge_resets")) if n != hero else 0}
 	for i in roundi(secs * 60.0):
 		await physics_frame
 		for n in folk:
@@ -111,10 +115,11 @@ func _watch(folk: Array[RigActor], secs: float) -> Dictionary:
 			for k: String in ["t", "air"]:
 				if int(r[k]) > 2:
 					bad[k][who] = maxi(int(bad[k].get(who, 0)), int(r[k]))
-			var went := p.distance_to(r.at as Vector3)
+			var h := _hips(n)                  # (what one sees: a step he climbs is eased for the figure, not for the body)
+			var went := h.distance_to(r.at as Vector3)
 			if went > LEAP_M:
-				bad.leap[who] = snappedf(went, 0.01)
-			r.at = p
+				bad.leap["%s, tick %d" % [who, i]] = "%.2f, body at %s, bench %s, wedged %s" % [went, p.snappedf(0.01), n.bench != null, n != hero and int(n.get("wedge_resets")) > int(r.wedge)]
+			r.at = h
 	for n in folk:
 		if not n.is_down() and n != hero and n.sitting == &"" and not bool(n.get(&"standing_post")) and _stuck_in(n):
 			bad.stuck["%s (%s)" % [n.name, n.get(&"mode")]] = n.global_position.snappedf(0.01)
