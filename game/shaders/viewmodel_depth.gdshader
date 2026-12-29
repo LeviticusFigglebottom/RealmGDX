@@ -93,6 +93,7 @@ void fragment() {
 			eff_rough = min(eff_rough, 0.36);
 			eff_spec = 0.32;
 			v_metal = 1.0;
+			base_albedo = metal_tone(base_albedo);
 		} else if (sk == 5) {
 			// VoxelPalette.Surface.GLASS / gem inlays
 			eff_rough = min(eff_rough, 0.16);
@@ -119,6 +120,11 @@ void fragment() {
 	float fresnel_micro = pow(1.0 - ndv, 4.0) * micro_specular * (1.0 - eff_rough * 0.6);
 
 	ALBEDO = base_albedo;
+	if (v_metal > 0.5) {
+		eff_metal *= metal_aslant(ndv);
+		eff_spec *= metal_aslant(ndv);
+		fresnel_micro = 0.0;
+	}
 	METALLIC = clamp(eff_metal, 0.0, 1.0);
 	ROUGHNESS = clamp(eff_rough - fresnel_micro * 0.14, 0.04, 1.0);
 	SPECULAR = clamp(eff_spec + fresnel_micro * 0.35, 0.0, 1.0);

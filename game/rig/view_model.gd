@@ -171,6 +171,14 @@ static func create_viewmodel_material(
 	return sm
 
 
+var _vm_voxel_mat: ShaderMaterial = null
+
+func _voxel_mat() -> ShaderMaterial:
+	if _vm_voxel_mat == null:
+		_vm_voxel_mat = create_viewmodel_material(null, false, depth_scale, VM_FOV)
+	return _vm_voxel_mat
+
+
 func _ensure_vm_materials() -> void:
 	if _vm_mat == null:
 		_vm_mat = create_viewmodel_material(_mat if _mat is StandardMaterial3D else null, false, depth_scale, VM_FOV)
@@ -389,7 +397,9 @@ func apply_viewmodel_shader(node: Node, p_depth_scale: float = -1.0, p_vm_fov: f
 							target_mat.set_shader_parameter(&"depth_scale", eff_depth)
 							target_mat.set_shader_parameter(&"viewmodel_fov", eff_fov)
 					else:
-						target_mat = _vm_mat
+						# What is drawn on the body with the rig's own shader keeps its steel, wood and skin here too, whatever
+						# plain material the host's ground is made of (the valley's: the blade was matt white paint in the hand).
+						target_mat = _voxel_mat() if existing is ShaderMaterial and (existing as ShaderMaterial).shader == RigBake.SHADER else _vm_mat
 						if target_mat != null:
 							target_mat.set_shader_parameter(&"depth_scale", eff_depth)
 							target_mat.set_shader_parameter(&"viewmodel_fov", eff_fov)
