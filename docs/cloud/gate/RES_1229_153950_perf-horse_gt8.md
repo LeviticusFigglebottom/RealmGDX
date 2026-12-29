@@ -1,7 +1,7 @@
-# Result 1229_153950_perf-horse_gt8 (13 answered, 1 to come, 29 December 16:34 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (14 answered, 2 to come, 29 December 16:47 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_valley_mounts. Waiting: nothing.
+**Taken by GT8.** Running: AGAIN_test_valley_mounts, FED5EE5C_test_valley_mounts. Waiting: nothing.
 
 Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
@@ -35,6 +35,7 @@ Proposal: count only the kinds beyond that distance, and demand first that at le
 | test_mix_desk | PASS | 0 | 72 | 0 | 0 |
 | test_riding_growers | **FAIL** | 1 | 128 | 0 | 0 |
 | test_stand_tick | PASS | 0 | 43 | 0 | 0 |
+| test_valley_mounts | **FAIL** | 1 | 242 | 0 | 2 |
 
 **PLANTED_riding_growers** (rc=0, 163 s)
 ```
@@ -123,4 +124,19 @@ SUMMARY 1 FAILED
 
 **test_stand_tick** (rc=0, 43 s)
 ```
+```
+
+**test_valley_mounts** (rc=1, 242 s)
+```
+  [FAIL] PERF :: a ridden horse tick costs under 100 us in the valley, a standing one under 10 us — ridden 108.4 us, idle 1.5 us, live average 100.7 us
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 111/112
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+region settlement hamlet_3 "Belofell" at (100, -720): fish, strand round well_square, 29 buildings, clanfolk, fen
+  [PASS] SAVE :: a quick save with her stabled loads back stabled —  { "owned": true, "horse_id": "bramble", "name": "Bramble", "state": "stabled", "pos": (18.79456, 2.25, 44.57004), "stamina": 68.2 }
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 111/112
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
