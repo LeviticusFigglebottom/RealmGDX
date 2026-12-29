@@ -155,6 +155,9 @@ var run_w := 0.0
 var crouch_w := 0.0
 var sit_w := 0.0
 var air_w := 0.0
+var air_lag := 0.0            # -1 rising .. +1 falling, eased: how far what he holds lags behind his body (the first person's too)
+var _leap_run := 0.0           # how much of a run he took off at
+var _leap_side := 0            # +1 his right knee leads, -1 his left; 0 not chosen yet
 var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
@@ -219,6 +222,7 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 ## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
+const LAG_VOX := 1.3              # voxels his hands sink or rise with what they hold in a leap
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
 const STEP_BACK_S := 0.24
 const STEP_LIFT_M := 0.07
@@ -671,7 +675,14 @@ func _base(dt: float) -> Dictionary:
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
 	sit_w = lerpf(sit_w, 1.0 if (sit != &"" or ride) else 0.0, 1.0 - exp(-6.0 * dt)) if sit_to < 0.0 else sit_to
 	ride_w = lerpf(ride_w, 1.0 if ride else 0.0, 1.0 - exp(-8.0 * dt))
-	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
+	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-14.0 * dt))
+	if _was_floor and not on_floor:
+		_leap_run = clampf(speed / g.g(&"run_speed", 4.6), 0.0, 1.0)
+		_leap_side = 0
+	# (what he holds lags behind him: it sinks as he goes up, comes up as he falls, and sinks again under the landing)
+	air_lag = lerpf(air_lag, (-1.0 * sin(land_t / style.t(&"land_time", 0.3) * PI) * land_k if on_floor and land_t > 0.0 else 0.0) if on_floor else clampf(-vy / 3.6, -1.0, 1.4), 1.0 - exp(-13.0 * dt))
+	if absf(air_lag) < 0.002:
+		air_lag = 0.0
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):
 		land_t = style.t(&"land_time", 0.3)
 		land_k = clampf(maxf(-vy / 6.0, landing_impact), 0.3, 1.0)
@@ -811,11 +822,8 @@ func _base(dt: float) -> Dictionary:
 			p[&"gear_ik"] = Vector3(0.0, _ride_string, 0.0)      # in the saddle the off hand has the reins, not a haft
 			if not _ride_loose:
 				p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
-	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
-		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)
-		var ap := _lerp_pose(style.pose(&"jump"), style.pose(&"fall"), fall_k)
-		_blend_into(p, ap, air_w, false)
+		_blend_into(p, _leap_pose(p), air_w, false)
 	if land_t > 0.0:
 		# (The knees give over the first LAND_IN seconds: all of it in the tick he touched dropped the whole body 0.3 m.)
 		var whole := style.t(&"land_time", 0.3)
@@ -851,6 +859,15 @@ func _stance_spec(ws: StringName) -> Dictionary:
 		sp = _shooter_spec(sp)
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
+	if air_lag != 0.0 and attack_w < 0.5:
+		sp = sp.duplicate()
+		for sd: String in ["r", "l"]:
+			if sp.has(sd):
+				var arm: Dictionary = (sp[sd] as Dictionary).duplicate()
+				for key: String in ["fist", "wrist"]:
+					if arm.has(key):
+						arm[key] = (arm[key] as Vector3) + Vector3(0.0, air_lag * LAG_VOX, -0.35 * absf(air_lag))
+				sp[sd] = arm
 	return sp
 
 
@@ -2464,6 +2481,18 @@ func _clip_key(name: StringName) -> Dictionary:
 	if name == &"ride":
 		return _ride_pose(0.0)
 	return style.pose(name)
+
+
+## The leap by how fast he goes up or down: the push, the knees drawn up at the top, the reach for the ground.
+func _leap_pose(p: Dictionary) -> Dictionary:
+	if _leap_side == 0:                # the leg that is before him goes on before him
+		_leap_side = -1 if (p.get(&"upper_leg_l", Vector3.ZERO) as Vector3).x < (p.get(&"upper_leg_r", Vector3.ZERO) as Vector3).x - 2.0 else 1
+	var up := smoothstep(0.2, 2.6, vy)
+	var down := smoothstep(0.0, 2.8, -vy)
+	var run := smoothstep(0.35, 0.9, _leap_run)
+	var out := _lerp_pose(style.pose(&"tuck"), _lerp_pose(style.pose(&"jump"), style.pose(&"jump_run"), run), maxf(up, run * 0.5 * (1.0 - down)))
+	out = _lerp_pose(out, _lerp_pose(style.pose(&"fall"), style.pose(&"fall_run"), run), down)
+	return out if _leap_side > 0 else _mirror(out)
 
 
 ## The same pose on the other side: left and right swap, and turns about y and z change sign.

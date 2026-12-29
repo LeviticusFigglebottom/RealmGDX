@@ -47,6 +47,7 @@ var _last_pos := Vector3.ZERO
 var _hidden := false
 var _provoke_in := -1.0               # seconds until a delayed reaction (a shock convulses first)
 var _provoke_by: RigActor = null
+var _pose_goes := false
 static var gets_up := true             # a planted fault (test_tpose_detector): let go in the bench, as until 25 December
 
 
@@ -92,7 +93,7 @@ func _stand_off_bench() -> void:
 			bench = BenchSeat.aside(self)      # (a post by a counter or a post of the house)
 		return
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	if gets_up and is_inside_tree():
 		bench = BenchSeat.seated(self, seat_pos, seat_yaw)
 		bench.rise(self, true)
@@ -107,7 +108,7 @@ func provoked(a: RigActor) -> void:
 	foe = a
 	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	talk_to = null
 	if retaliate:
 		mode = &"fight"
@@ -124,7 +125,7 @@ func engage(target: RigActor, seconds := 40.0) -> void:
 	fight_t = seconds
 	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	talk_to = null
 	retaliate = true
 	mode = &"fight"
@@ -152,6 +153,7 @@ func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool,
 
 
 func _sit_down() -> void:
+	_pose_goes = false
 	mode = &"stand" if standing_post else &"seat"
 	sitting = &"" if standing_post else &"sit"
 	anim.action = &"" if seat_action in [&"watch", &""] else seat_action
@@ -205,6 +207,9 @@ func _pose(pose: Dictionary) -> void:
 func tick(dt: float) -> void:
 	if mode == &"away":
 		return
+	if _pose_goes:                     # out of the pose of his work over a moment, not in one frame
+		anim.authored_w = move_toward(anim.authored_w, 0.0, dt / 0.2)
+		_pose_goes = anim.authored_w > 0.0
 	super.tick(dt)
 
 
@@ -239,7 +244,7 @@ func _move(dt: float) -> void:
 	if _wedged >= WEDGE_FRAMES and safe_pos != Vector3.INF:
 		_wedged = 0
 		wedge_resets += 1
-		bench = BenchSeat.aside(self) if gets_up and wedge_resets % 4 != 0 else null
+		bench = BenchSeat.aside(self) if gets_up and wedge_resets % 10 != 0 else null
 		if bench != null:
 			return                        # he steps free, seen by everybody; only who jams again and again is set down elsewhere
 		global_position = safe_pos
@@ -277,7 +282,7 @@ func _brain(dt: float) -> void:
 			if not fire_intent.is_empty() and StringName(fire_intent.get("kind", &"idle")) != &"idle":
 				_stand_off_bench()
 				anim.action = &""
-				anim.authored_w = 0.0
+				_pose_goes = true
 				mode = &"fire"
 		&"talk":
 			_state(&"move", {"dir": Vector3.ZERO})
@@ -336,7 +341,7 @@ func _brain(dt: float) -> void:
 func _walk_home() -> void:
 	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	walk_to = seat_pos
 	walk_then = &"seat"
 	mode = &"walk"

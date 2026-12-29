@@ -90,12 +90,25 @@ static func _default() -> RigStyle:
 		upper_arm_r = _v(-96, 0, -12), lower_arm_r = _v(-30), upper_arm_l = _v(-90, 0, -22), lower_arm_l = _v(-34)}
 	# The whistle that calls her: two fingers of the free hand to the mouth, the head lifted.
 	p[&"whistle"] = {torso = _v(-4, 6, 0), head = _v(-10, -6, 0)}
-	p[&"jump"] = {torso = _v(6), upper_leg_r = _v(-45), lower_leg_r = _v(70), foot_r = _v(-15),
-		upper_leg_l = _v(-20), lower_leg_l = _v(45), foot_l = _v(-10),
-		upper_arm_r = _v(-55, 0, -22), lower_arm_r = _v(-30), upper_arm_l = _v(-55, 0, 22), lower_arm_l = _v(-30)}
-	p[&"fall"] = {torso = _v(-6), head = _v(6), upper_leg_r = _v(-25, 0, -6), lower_leg_r = _v(30),
-		upper_leg_l = _v(-8, 0, 6), lower_leg_l = _v(18),
-		upper_arm_r = _v(-35, 0, -48), lower_arm_r = _v(-20), upper_arm_l = _v(-35, 0, 48), lower_arm_l = _v(-20)}
+	# The leap (RigAnimator._leap_pose; written with the right knee leading, mirrored by the foot he pushes off with). Rising: the leading
+	# knee driven up, the other leg stretched out behind the push, toes down, the arms against the legs. At the top both knees are
+	# drawn up. Coming down the legs reach for the ground, one before the other, the hands a little out for his balance.
+	p[&"jump"] = {torso = _v(9, 7, 0), head = _v(-8, -5, 0),
+		upper_leg_r = _v(-74, 0, -3), lower_leg_r = _v(88), foot_r = _v(10), upper_leg_l = _v(12, 0, 3), lower_leg_l = _v(20), foot_l = _v(34),
+		upper_arm_r = _v(24, 0, -15), lower_arm_r = _v(-58), upper_arm_l = _v(-58, 0, 10), lower_arm_l = _v(-74)}
+	p[&"tuck"] = {torso = _v(15, 4, 0), head = _v(-12, -3, 0),
+		upper_leg_r = _v(-70, 0, -5), lower_leg_r = _v(98), foot_r = _v(12), upper_leg_l = _v(-36, 0, 4), lower_leg_l = _v(86), foot_l = _v(24),
+		upper_arm_r = _v(-4, 0, -20), lower_arm_r = _v(-62), upper_arm_l = _v(-40, 0, 17), lower_arm_l = _v(-66)}
+	p[&"fall"] = {torso = _v(4, 2, 0), head = _v(8, -2, 0),
+		upper_leg_r = _v(-36, 0, -4), lower_leg_r = _v(34), foot_r = _v(-8), upper_leg_l = _v(-10, 0, 4), lower_leg_l = _v(32), foot_l = _v(10),
+		upper_arm_r = _v(-14, 0, -29), lower_arm_r = _v(-50), upper_arm_l = _v(-26, 0, 27), lower_arm_l = _v(-46)}
+	# Running he goes over it in a stride.
+	p[&"jump_run"] = {torso = _v(13, 10, 0), head = _v(-11, -7, 0),
+		upper_leg_r = _v(-84, 0, -3), lower_leg_r = _v(74), foot_r = _v(4), upper_leg_l = _v(34, 0, 3), lower_leg_l = _v(38), foot_l = _v(36),
+		upper_arm_r = _v(40, 0, -13), lower_arm_r = _v(-72), upper_arm_l = _v(-60, 0, 8), lower_arm_l = _v(-86)}
+	p[&"fall_run"] = {torso = _v(8, 5, 0), head = _v(2, -4, 0),
+		upper_leg_r = _v(-50, 0, -3), lower_leg_r = _v(28), foot_r = _v(-10), upper_leg_l = _v(10, 0, 3), lower_leg_l = _v(52), foot_l = _v(20),
+		upper_arm_r = _v(12, 0, -24), lower_arm_r = _v(-60), upper_arm_l = _v(-36, 0, 22), lower_arm_l = _v(-60)}
 	p[&"land"] = {hips_offset = _v(0, -2.6, -0.6), torso = _v(18), head = _v(-12),
 		upper_leg_r = _v(-62, 0, -5), lower_leg_r = _v(95), foot_r = _v(-33),
 		upper_leg_l = _v(-62, 0, 5), lower_leg_l = _v(95), foot_l = _v(-33),

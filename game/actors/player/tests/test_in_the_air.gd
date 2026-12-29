@@ -2,16 +2,13 @@ extends SceneTree
 ## Who is in the air, as his body shows it (RigActor._in_the_air; the owner, 25 December: the jump and struck people "T-pose").
 ##   IA1  a jump, standing and running: he is in the air from the tick he leaves the floor to the tick he is on it, the top of it too,
 ##        and the pose never lets go on the way
-##   IA2  jammed where the engine finds no floor under him (in a cleft of two slabs) he stands: no arms
-##        thrown out, however long
 ##   IA3  down a stair of steps he walks on: his legs go and he never falls; from a ledge of a metre he falls
 ##   IA4  set down in the air by somebody he falls from there, and not before
 ##   IA5  sitting he is never in the air
-## Planted (RigActor.air_by): by the engine's word alone IA2 is red; by his speed (26 December) IA1 is.
+## Planted (RigActor.air_by): by his speed (26 December) IA1 is red. Jammed on a bench, by the engine's word alone: test_tpose_detector PLANT.
 ##   godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_in_the_air.gd
 
 const DT := 1.0 / 60.0
-const TILT := 1.0              # (57 degrees: he stands on none of it)
 
 var _bad := 0
 var _n := 0
@@ -100,24 +97,6 @@ func _jump(running: bool, on := "level") -> Dictionary:
 	return r
 
 
-## In a cleft between two slabs steeper than any floor.
-func _jam() -> Dictionary:
-	_x += 40.0
-	_box(Vector3(_x - 4, -2, -4), Vector3(_x + 4, -1, 4))
-	_box(Vector3(_x - 1.8, 0.9, -1), Vector3(_x + 0.2, 1.1, 1), -TILT)
-	_box(Vector3(_x - 0.2, 0.9, -1), Vector3(_x + 1.8, 1.1, 1), TILT)
-	var a := _man(Vector3(_x, 1.2, 0))
-	var r := {off = 0, most = 0.0, y = 0.0, t = 0}
-	await _go(a, 3.0, func() -> void:
-		r.t += 1
-		if int(r.t) > 60:
-			r.off += int(not a.is_on_floor())
-			r.most = maxf(r.most, a.anim.air_w)
-			r.y = a.global_position.y)
-	a.free()
-	return r
-
-
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	_w = Node3D.new()
@@ -138,13 +117,6 @@ func _run() -> void:
 		var r := await _jump(true, on)
 		_ok("IA1", int(r.off) > 8 and int(r.told) == 0 and float(r.drops) <= 0.0 and int(r.after) == 0,
 			"running, %s: %d ticks off the floor, %d told as standing, the pose lets go %.2f, %d ticks in the air on the floor" % [on, r.off, r.told, r.drops, r.after])
-	var j := await _jam()
-	_ok("IA2", int(j.off) > 100 and float(j.most) < 0.1, "jammed at y %.2f: %d of 120 ticks the engine finds no floor, the pose of a fall %.2f" % [j.y, j.off, j.most])
-	RigActor.air_by = &"floor"
-	j = await _jam()
-	_ok("IA2", float(j.most) > 0.9, "planted, by the engine's word: %.2f" % j.most)
-	RigActor.air_by = &""
-
 	_x += 40.0
 	for i in 8:
 		_box(Vector3(_x - 2, -6, float(i) * 0.4), Vector3(_x + 2, 2.0 - 0.25 * float(i + 1), float(i + 1) * 0.4))
