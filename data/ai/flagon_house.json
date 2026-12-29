@@ -2,7 +2,7 @@
   "schema": "realm.ai.flagon_house/1",
   "id": "flagon_house",
   "version": 1,
-  "doc": "The four who lived only in the Flagon's old room, as people of Belorgard (FlagonDoor.house_into): journeys whose Flagon is the hall in the town, and no others. `residents`: rows as in belorgard_residents.json. `people` and `relationships`: as in game/people/data/valley_cast.json (theirs from inn_cast.json; Sergeant Rusk's part is Sergeant Garren Pike's). Ages and trades: town_lives.json.",
+  "doc": "The four who lived only in the Flagon's old room, as people of Belorgard (FlagonDoor.house_into): journeys whose Flagon is the hall in the town, and no others. `residents`: rows as in belorgard_residents.json. `people` and `relationships`: as in game/people/data/valley_cast.json (theirs from inn_cast.json; Sergeant Rusk's part is Sergeant Garren Pike's). Ages and trades: town_lives.json. `events`: what they know that the town did not (kept from inn_cast.json; the ale's price and the hanging were left there: the town has live prices, and no gallows).",
   "residents": [
     {
       "key": "brannoc",
@@ -506,5 +506,40 @@
       160,
       []
     ]
+  ],
+  "events": [
+    {
+      "key": "dice_cheat",
+      "deed": "Theft",
+      "ago": 1500,
+      "place": "inn",
+      "actors": [
+        [
+          "brannoc",
+          0
+        ],
+        [
+          "tobble",
+          1
+        ]
+      ],
+      "magnitude": 0.3,
+      "subkind": "loaded_dice",
+      "secret": true,
+      "holders": [
+        [
+          "brannoc",
+          0,
+          255,
+          0
+        ],
+        [
+          "wendel_marsh",
+          0,
+          210,
+          0
+        ]
+      ]
+    }
   ]
 }

@@ -90,6 +90,20 @@ static func add_house(s: Object, doc: Dictionary) -> int:
 				if StringName(E.BOND_NAMES[bit]) == StringName(bn):
 					b |= bit
 		s.set_rel(from, to, int(r[2]), int(r[3]), b)
+	for ev: Dictionary in (doc.get("events", []) if not fresh.is_empty() else []):
+		var actors: Array = []
+		for a: Array in ev["actors"]:
+			actors.append([int(s.person_by_key(StringName(String(a[0])))), int(a[1])])
+		if actors.any(func(a: Array) -> bool: return int(a[0]) == 0):
+			continue
+		var at := int(s.tick) - int(ev["ago"])
+		var id: int = s.emit_event(&"Deed", actors, int(s.place_by_key(StringName(String(ev["place"])))), int(float(ev["magnitude"]) * 65536.0),
+			StringName(String(ev["subkind"])), [0, 0], [0, 0], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
+			E.O_CHRONICLE, E.deed_kind(StringName(String(ev["deed"]))), at)
+		for h: Array in ev["holders"]:
+			var who := int(s.person_by_key(StringName(String(h[0]))))
+			if who != 0:
+				s.add_info(who, id, int(h[1]), int(h[2]), int(h[3]), 0, 200, at)
 	return fresh.size()
 
 

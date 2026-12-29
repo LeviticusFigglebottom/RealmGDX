@@ -1009,6 +1009,8 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		}
 	var held := String(step_now.get(slot, ""))
 	var hint := step_text(sid, "hint_" + held, fl) if held != "" else ""
+	if hint == "" and FlagonDoor.marked(session):
+		hint = step_text(sid, "hint_hall", fl)      # the journey's Flagon is the hall in the town: nothing to press at its door
 	if hint == "":
 		hint = step_text(sid, "hint", fl)
 	var body := step_body(slot, sid)
