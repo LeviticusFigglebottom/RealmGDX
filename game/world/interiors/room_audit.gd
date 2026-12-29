@@ -241,12 +241,19 @@ func doorway() -> int:
 
 ## How deep the floor before the door is clear, `wide` voxels across.
 func door_clear(wide: int) -> int:
+	var best := 0                        # a door's open leaf stands at one jamb: a body goes in a hand's breadth beside the middle
+	for off: int in [0, -2, 2, -4, 4]:
+		best = maxi(best, _door_clear(wide, off))
+	return best
+
+
+func _door_clear(wide: int, off: int) -> int:
 	var side := Vector2i(absi(out.y), absi(out.x))
 	var from := -1
 	for k in range(1, 64):
 		var free := true
 		for u in range(-wide / 2, wide / 2):
-			var p := Vector2i(door.x, door.z) - out * k + side * u
+			var p := Vector2i(door.x, door.z) - out * k + side * (u + off)
 			free = free and HouseRoom._on(open, flat(), p)
 		if free and from < 0:
 			from = k                     # within the wall's thickness the opening is as wide as it is

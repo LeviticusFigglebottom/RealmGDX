@@ -3165,6 +3165,17 @@ func _taproom_walls(p: Pen) -> void:
 	p.fill(p.one(&"dark", 0), 64, 19, 30, 73, 19, 35)
 	p.fill(p.one(&"canvas", 0), 65, 20, 30, 68, 20, 35)
 	p.fill(p.one(&"canvas", 1), 69, 20, 30, 72, 20, 35)
+	# the rooms' keys on their board, at the bar's end by the door, where one asks for a bed
+	p.box(&"oak", 55, 19, 21, 56, 31, 31)
+	p.box(&"plank", 54, 21, 22, 54, 29, 30)
+	for kx in 6:
+		if kx == 3:
+			p.fill(p.one(&"iron", 0), 53, 24, 23, 53, 24, 23)       # somebody has that one
+			continue
+		var kz5 := 23 + (kx % 3) * 3
+		var ky := 28 if kx < 3 else 24
+		p.fill(p.one(&"iron", 1), 53, ky - 2, kz5, 53, ky, kz5)
+		p.fill(p.one(&"canvas", kx), 52, ky - 3, kz5, 52, ky - 2, kz5)
 	# an oar along the back wall, west of the fire, and under it the ship in its frame
 	p.box(&"oak", -76, 43, -67, -38, 44, -67)
 	p.box(&"plank", -37, 41, -67, -30, 46, -67)

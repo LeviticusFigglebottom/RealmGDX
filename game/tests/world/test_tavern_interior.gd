@@ -172,6 +172,7 @@ func _run() -> void:
 			print("  out from %s at [degrees round, up] %s" % [eye, where.slice(0, 40)])
 	_ok(out_at == 0, "no sky is seen from inside the closed hall (%d sight lines out)" % out_at)
 	_room(vol, hgy, places, c)
+	_older(c)
 	if OS.get_cmdline_user_args().has("scan"):
 		_scan()
 	_ok((pf["top"] as Vector3).is_finite(), "its chimney smokes from %s" % str(pf["top"]))
@@ -184,7 +185,7 @@ var _hall_pf: Dictionary = {}
 
 func _hall(sd: int) -> Dictionary:
 	if _hall_pf.is_empty():
-		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd)
+		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd, RoomsSwitch.FIRST_PASS)
 	return _hall_pf
 
 
@@ -230,7 +231,7 @@ func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> vo
 	_ok(low >= RoomAudit.HEADROOM, "%.2f m of air over the stair at its lowest" % (low / 16.0))
 	_ok(_seats_fit(vol, gy, places, c) == "", "each sits on a board, his knees under his table's %s" % _seats_fit(vol, gy, places, c))
 	# planted faults, on a copy of the hall
-	var worse: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11)
+	var worse: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
 	var v2: VoxelVolume = worse["vol"]
 	v2.fill_box(Vector3i(100, gy + 1, 88 + 44), Vector3i(110, gy + 11, 88 + 54), 1)
 	_ok(_audit(v2, gy).report(_uses(), true).has("door"), "PLANTED: a crate before the door is told")
@@ -239,6 +240,42 @@ func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> vo
 	_ok(_audit(v2, gy).report(_uses(), true).has("head"), "PLANTED: a low beam is told")
 	v2.fill_box(Vector3i(104 - 70, gy + 1, 88 + 11), Vector3i(104 - 30, gy + 9, 88 + 17), 0)
 	_ok(_seats_fit(v2, gy, places, c) != "", "PLANTED: a bench gone from under the data is told")
+
+
+## A journey begun before the rooms were set out keeps its taproom to the voxel, and its data the seats that stand in it.
+const OLD_HALL := "@@"
+
+
+func _older(c: Vector2) -> void:
+	var old: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11)
+	var said := hash_of(old["vol"])
+	_ok(said == OLD_HALL, "the older journeys' hall is what it was, to the voxel (%s)" % said)
+	_ok(hash_of(_hall_pf["vol"]) != said, "the new one is another")
+	RoomsSwitch.play(RoomsSwitch.OLD)
+	var d := BelorgardPlaces.data()
+	RoomsSwitch.play(RoomsSwitch.FIRST_PASS)
+	var n := 0
+	var off: Array[String] = []
+	var v: VoxelVolume = old["vol"]
+	for s: Dictionary in ((d["zones"] as Dictionary)["inn_tables"] as Dictionary).get("seats", []):
+		n += 1
+		var p: Array = s.get("pos", s.get("at", [])) if s.has("pos") or s.has("at") else (s["offset"] as Array)
+		var x := floori(float(p[0]) * 16.0) + 104
+		var z := floori(float(p[-1]) * 16.0) + 88
+		var top := 0
+		for y in range(1, 14):
+			if v.get_voxel(x, int(old["gy"]) + y, z) != 0:
+				top = y
+		if top < 5 or top > 9:
+			off.append("%s at %d" % [str(s), top])
+	_ok(n == 14 and off.is_empty(), "its %d seats are on its benches %s" % [n, str(off)])
+
+
+static func hash_of(v: VoxelVolume) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(v.get_data())
+	return h.finish().hex_encode().left(16)
 
 
 ## "" or the first seat that is wrong: a board 0.4 to 0.55 m over the floor under him, and, but for the settle, a table's edge
