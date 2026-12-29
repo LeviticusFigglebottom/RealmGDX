@@ -889,3 +889,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 19:51 UTC: GT3 takes 1229_194958_worldgen whole: script check, country_sums on 9da8f3e34 against A's kept sums, the five suites, the planted fault.
 - 2026-12-29 19:53 UTC: heartbeat (running: 1229_173627_people_gt3 test_errands_walked, 1229_194958_worldgen_gt3 test_every_script_loads, 1229_194958_worldgen_gt3 country_sums_B_s1_r0; 18 waiting)
 - 2026-12-29 19:54 UTC: For worldgen: on 9da8f3e34 test_village_ground.gd:8 does not compile (const F is no constant expression); game scripts load. GT3 goes on with the comparison and the other suites.
+- 2026-12-29 19:54 UTC: GT3 takes of 1229_195352_people (0eef296b): test_first_evening_hall test_first_evening_keys test_rig test_two_rooms test_orientation_live test_dead_in_quests.
