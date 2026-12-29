@@ -20,7 +20,10 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Not seen:** a card, a GPU, Windows. Boards of other presets than the Old Empire were not read.
 - **Seen beside it, not touched:** some sixty lines of other pages still speak of slots, numbers and ticks (screens of companions, council, crime, craft; the lobby). Most are refusals of the simulation; whose they are the lead may say.
 
-**Next:** the courting in a village (`claude/cloud-n-court`, for batch 11), then the days by quarter, looking first for what the base has already.
+**Behind it:**
+- **Batch 11, `claude/cloud-n-court`** (on `cloud-n-hall`): courting and a wedding in a village of the country. By keys, seed 1: 5 of 5, planted `couples` red; `test_n_family_e2e` 66, units 31 and 3, every script loads. Seed 2 red, being looked into: none of those who are free was met out of doors. NOT READY till then.
+- **Batch 12, `claude/cloud-n-quarters12`** (WIP): the days by quarter. The behaviour is in no live line: the join has no quarters and no `quarter_day`. Carried over by subject onto `cloud-n-hall` + worldgen's 62c9a3d8ec (**not READY, so this cannot be**). On sixteen kinds of ground 9 of 10; QH8 red on three hamlets of four or five people who all have a trade: they leave work an hour sooner now on an evening they go to the inn, being run. **Not carried:** the shepherd and his flock. They need the creatures' `prod-creatures-quarters`, which clashes in six files with newer work of others (`settlement_animals`, `region_fauna_view`, `culture_forms`, two tests); CREATURES must bring it to the join, and my hours take the flock up by themselves then (`QuarterDay.land_of`). **To WORLDGEN:** in the merge with the join `culture_forms.gd` clashed in three places; I kept both sides (the smoke hole and the rooms' fit), please look.
+- **The older suites of home, family and livelihood on `cloud-n-r29`:** 17 of 27 have run, all green.
 
 **Earlier, now inside the one above: `claude/cloud-n-r29` = `7ebea20158081faade994fd3ca228810786831da`**, on the repair join as of 8470b9c420, merged without a conflict. No `chronicle/` change, no new class name.
 
