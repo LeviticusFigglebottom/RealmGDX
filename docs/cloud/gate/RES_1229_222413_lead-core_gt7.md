@@ -1,18 +1,28 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 144 to go**, GT7, 2026-12-29 23:20 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 140 to go**, GT7, 2026-12-29 23:21 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **39 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
+- **42 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
 
 **Reds so far**
 - `test_plant_bodies`: PB6, the planted row only ("planted: one shut in is seen to be held (5)"); the game's own rows are green. Repeat alone and on 86ae59887d at the end of the part.
+- `test_combat_sys`, "valley telegraphs = combat_enemies.json x 60": **partly NEW.** The known old red names `outlaw_caster.cast` and `outlaw_caster.strike` (17 rows); here it names `townsman.strike` as well (18 rows). It came with the townspeople who can be struck (86721ff96): `data` has a townsman's strike and the combat profiles have no telegraph for it. Not repeated: a table against a table, no chance in it.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
     - FAIL PB6 planted: one shut in is seen to be held (5)
     - PLANT BODIES FAIL, 1 fails
+    - 86ae59887d (the owner's build): still to run
+- `test_combat_sys` rc 1, 40 s, 0 SCRIPT ERROR, peak 3105 MB, 2 beside at start
+    - no FAIL line; last lines:
+    -     ok then it comes on again
+    -     ok after two rolls the wind-up is held 14 ticks longer
+    -     ok a winded hero is pressed
+    -     ok slot 1's blocks leave its answer to slot 0 alone
+    -     ok a 40-step skeleton fight with answers replays exactly
+    - COMBAT SYS: 123 checks, 1 failed
     - 86ae59887d (the owner's build): still to run
 
 ## Green
@@ -57,3 +67,6 @@
 | test_resident_schedules | 6cde80064 | pass | 40 | 3.2 | 0 |
 | test_valley_quest_board | 6cde80064 | pass | 44 | 3.1 | 0 |
 | test_own_story | 6cde80064 | pass | 443 | 5.3 | 0 |
+| test_w_no_money_loop | 6cde80064 | pass | 109 | 3.2 | 0 |
+| test_valley_spell_deed | 6cde80064 | pass | 44 | 3.3 | 0 |
+| test_cloak_falls | 6cde80064 | pass | 44 | 3.3 | 0 |
