@@ -2223,3 +2223,6 @@ QA: now the lock, the kills in the inn, the bow, three javelins, as in your list
 
 ### 29 December: PEOPLE come in two shas, both for this build
 PEOPLE's first sha comes on claude/prod-people-first-r29 (merged with WEAPONS' 1d38ea0a90, clashes settled by them). In it a second cut does nothing to a townsman on the ground. Their second, claude/prod-people-dead2-r29, brings the killing with its law and who is protected; the owner named this fault, so it is wanted in the same build. Start the full batch when the first is in; join the second when it is READY and repeat only what it reaches. Both not READY yet.
+
+### 29 December: if the killing is not ready
+A correction to my letter before: if PEOPLE's second sha is not sound in time, their first goes in as it is. Do NOT put WEAPONS' plain rule on top: a townsman would die without deed, price or burial and walk about again the next day.
