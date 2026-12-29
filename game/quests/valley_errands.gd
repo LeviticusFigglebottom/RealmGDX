@@ -540,14 +540,75 @@ func asked_state(slot: int, id: String) -> Dictionary:
 	return (session.quest_board.asked_state as Dictionary).get("%d:%s" % [slot, id], {})
 
 
-## `text` with every {resident_key} as that resident's name.
-func named(text: String) -> String:
+## `text` with every {resident_key} as that resident's name; `st` (asked_state): as they were called when he took the errand.
+func named(text: String, st := {}) -> String:
 	var d: ValleyDeeds = session.deeds
 	var args := {}
 	for r: Dictionary in rows():
 		if r.has("giver"):
 			args[String(r["giver"])] = String(d.store.first_name(d.person_by_key(String(r["giver"]))))
+	for key: String in st.get("who", {}):
+		args[key] = String(st["who"][key][1])
 	return text.format(args)
+
+
+# ---- when somebody in it dies (TownLives fills their post within days, and an heir knows nothing of a favour)
+
+## Everybody the errand needs: who asks, who is asked, who is told.
+static func people_of(r: Dictionary) -> Array[String]:
+	var out: Array[String] = [String(r["giver"])]
+	if r.has("step"):
+		out.append(String(r["step"]["at"]))
+	for w: Dictionary in r["ways"]:
+		out.append(String(w["at"]))
+		out.append(String(w["after"]["who"]))
+	return out
+
+
+## Writes down who they are, once: the errand is these people's, not whoever keeps their post later.
+func _know(st: Dictionary, r: Dictionary) -> void:
+	if st.has("who"):
+		return
+	var d: ValleyDeeds = session.deeds
+	st["who"] = {}
+	for key: String in people_of(r):
+		var pid := d.person_by_key(key)
+		st["who"][key] = [pid, String(d.store.first_name(pid))]
+
+
+## Tests only, the planted fault: nobody notices who died.
+static var planted_undying := false
+
+
+## Is this one dead since he took the errand?
+func lost(st: Dictionary, key: String) -> bool:
+	var was: Array = (st.get("who", {}) as Dictionary).get(key, [])
+	return not planted_undying and not was.is_empty() and int(was[0]) != 0 and not _lives(int(was[0]))
+
+
+func _lives(pid: int) -> bool:
+	var s: Object = session.deeds.store
+	return s.persons.has(pid) and (int(s.persons[pid].flags) & ValleyDeeds.E.P_ALIVE) != 0
+
+
+## Did `slot` kill them himself (the people's own record of it, seen or unseen)?
+func _slew(slot: int, pid: int) -> bool:
+	var s: Object = session.deeds.store
+	var me := int(session.deeds.join_slot(slot))
+	var kill := ValleyDeeds.E.deed_kind(&"Kill")
+	for e: Dictionary in s.events.values():
+		if int(e["deed_kind"]) == kill and [me, ValleyDeeds.E.R_AGENT] in e["actors"] and (e["actors"] as Array).any(func(a: Array) -> bool: return int(a[0]) == pid):
+			return true
+	return false
+
+
+## Whose death leaves the errand without an end ("" while there is a way): who must be asked first, or all who could be told.
+func dead_end(st: Dictionary, r: Dictionary) -> String:
+	if r.has("step") and not bool(st["step"]) and lost(st, String(r["step"]["at"])):
+		return String(r["step"]["at"])
+	if (r["ways"] as Array).all(func(w: Dictionary) -> bool: return lost(st, String(w["at"]))):
+		return String(r["ways"][0]["at"])
+	return ""
 
 
 ## The errand resident `key` would ask of `slot` now, {} when none.
@@ -558,15 +619,22 @@ func asks(slot: int, key: String) -> Dictionary:
 		var st := asked_state(slot, String(r["id"]))
 		if not st.is_empty() and not st.has("done"):
 			open += 1
-		elif st.is_empty() and String(r["giver"]) == key:
+		elif st.is_empty() and String(r["giver"]) == key and people_of(r).all(_as_ever):
 			out = r
 	return out if open < MAX_ASKED else {}
+
+
+## Is this resident alive and the one the errands were written of, not an heir under the same key?
+func _as_ever(key: String) -> bool:
+	var pid := int(session.deeds.person_by_key(key))
+	return planted_undying or pid == 0 or _lives(pid) and not ((session.deeds.store.lives as Dictionary).get("posts", {}) as Dictionary).has(key)
 
 
 func take_asked(slot: int, id: String) -> bool:
 	if not asked_state(slot, id).is_empty() or not bool(accept(slot, id).get("ok", false)):
 		return false
 	session.quest_board.asked_state["%d:%s" % [slot, id]] = {"taken": _tick() / TICKS_PER_DAY, "step": false, "told": false}
+	_know(asked_state(slot, id), row(id))
 	session.quest_log.set_objective(slot, quest_id_of(id), named(String(row(id)["objective"])))
 	return true
 
@@ -580,12 +648,12 @@ func sayings(slot: int, key: String) -> Array[Dictionary]:
 			continue
 		var step: Dictionary = r.get("step", {})
 		if not step.is_empty() and not bool(st["step"]):
-			if String(step["at"]) == key:
-				out.append({"id": "%s:step" % r["id"], "label": named(String(step["label"]))})
+			if String(step["at"]) == key and not lost(st, key):
+				out.append({"id": "%s:step" % r["id"], "label": named(String(step["label"]), st)})
 			continue
 		for w: Dictionary in r["ways"]:
-			if String(w["at"]) == key:
-				out.append({"id": "%s:%s" % [r["id"], w["id"]], "label": named(String(w["label"]))})
+			if String(w["at"]) == key and not lost(st, key):
+				out.append({"id": "%s:%s" % [r["id"], w["id"]], "label": named(String(w["label"]), st)})
 	return out
 
 
@@ -599,8 +667,8 @@ func say(slot: int, key: String, saying: String, opts: Dictionary = {}) -> Dicti
 	var st := asked_state(slot, id)
 	if saying.get_slice(":", 1) == "step":
 		st["step"] = true
-		s.quest_log.set_objective(slot, quest_id_of(id), named(String(r["step"]["objective"])))
-		return {"ok": true, "text": named(String(r["step"]["says"])), "ended": false}
+		s.quest_log.set_objective(slot, quest_id_of(id), named(String(r["step"]["objective"]), st))
+		return {"ok": true, "text": named(String(r["step"]["says"]), st), "ended": false}
 	var w: Dictionary = {}
 	for x: Dictionary in r["ways"]:
 		if String(x["id"]) == saying.get_slice(":", 1):
@@ -610,10 +678,10 @@ func say(slot: int, key: String, saying: String, opts: Dictionary = {}) -> Dicti
 	_purse_by(slot, int(w.get("pay", 0)) - int(w.get("cost", 0)))
 	st["way"] = String(w["id"])
 	st["done"] = _tick() / TICKS_PER_DAY
-	s.quest_log.complete_quest(slot, quest_id_of(id), _tick(), named(String(w["did"])))
+	s.quest_log.complete_quest(slot, quest_id_of(id), _tick(), named(String(w["did"]), st))
 	if w.has("deed"):                                    # the town remembers it as what it was, a good turn or a lie
 		s.deeds.record(slot, StringName(String(w["deed"]["kind"])), opts.merged({"victim_key": String(w["deed"]["to"]), "subkind": "errand", "magnitude": 0.6}))
-	return {"ok": true, "text": named(String(w["says"])), "ended": true}
+	return {"ok": true, "text": named(String(w["says"]), st), "ended": true}
 
 
 func _purse_by(slot: int, delta: int) -> void:
@@ -635,13 +703,24 @@ func sequel(slot: int, key: String, late := 0) -> Dictionary:
 			var a: Dictionary = w["after"]
 			if String(w["id"]) != String(st["way"]) or day < int(st["done"]) + int(a["days"]) + late or (key != "" and String(a["who"]) != key):
 				continue
+			var dead := lost(st, String(a["who"]))
+			var owed := int(a.get("pay", 0)) > 0 or a.has("good")
+			if dead and (not owed or _slew(slot, int(st["who"][a["who"]][0]))):      # no words from the dead; and nothing for whoever killed them
+				st["told"] = true
+				continue
+			if dead and late == 0 and not _lives(int(session.deeds.person_by_key(String(a["who"])))):
+				continue                              # their house still mourns: it sends what was earned
 			st["told"] = true
 			_purse_by(slot, int(a.get("pay", 0)))
 			if a.has("good"):
 				session.surfaces.credit_goods(slot, StringName(String(a["good"][0])), int(a["good"][1]))
 				if session.get(&"purse") != null:  # theme-lint: ok (ValleySession member name)
 					session.purse.reconcile(slot)  # theme-lint: ok (ValleySession member name)
-			return {"id": String(r["id"]), "who": String(a["who"]), "text": named(String(a["text"])), "title": String(r["title"]), "way": String(w["id"])}
+			if dead:
+				var late_one := String(st["who"][a["who"]][1])
+				return {"id": String(r["id"]), "who": String(a["who"]), "name": words("house_of", {"who": late_one}), "text": words("kept_word", {"who": late_one}),
+					"title": String(r["title"]), "way": String(w["id"])}
+			return {"id": String(r["id"]), "who": String(a["who"]), "text": named(String(a["text"]), st), "title": String(r["title"]), "way": String(w["id"])}
 	return {}
 
 
@@ -657,6 +736,14 @@ func _tend_asked() -> void:
 			var st := asked_state(slot, String(r["id"]))
 			if st.is_empty() or st.has("done"):
 				continue
+			_know(st, r)                          # (an errand taken before this was written down)
+			var gone := dead_end(st, r)
+			if gone != "":
+				st["done"] = day
+				st["told"] = true
+				var how := "dead_by_him" if _slew(slot, int(st["who"][gone][0])) else "dead"
+				s.quest_log.fail_quest(slot, quest_id_of(String(r["id"])), _tick(), words(how, {"who": st["who"][gone][1]}))
+				continue
 			var left := int(st["taken"]) + int(r["days"]) - day
 			if left < 0:
 				st["done"] = day
@@ -667,4 +754,4 @@ func _tend_asked() -> void:
 		var q := sequel(slot, "", 1)
 		var tm := TownMatters.of(s)
 		if not q.is_empty() and tm != null:
-			tm.add_word(slot, words("title", {"title": q["title"]}), words("sends", {"who": named("{%s}" % q["who"]), "text": q["text"]}))
+			tm.add_word(slot, words("title", {"title": q["title"]}), words("sends", {"who": q.get("name", named("{%s}" % q["who"])), "text": q["text"]}))
