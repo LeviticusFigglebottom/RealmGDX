@@ -3,8 +3,12 @@ extends SceneTree
 ## `days` nights pass; after each the journey is saved and every part of the save is written to out=<dir>/dayN/<part>.json, so that two trees'
 ## folders can be compared part by part. mid=1: the save falls in the middle of the day's round of quests (LivingClock).
 ##   godot --headless --fixed-fps 60 --path game --script res://tools/perf/days_digest.gd -- out=<dir> [days=4] [mid=1]
+##   read=<save> out=<dir>: one save already there is taken apart
 
 const TD := preload("res://tests/townlife/town_drive.gd")
+
+
+var fails := 0
 
 
 func _initialize() -> void:
@@ -13,6 +17,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("read="):                # a save that is there already, taken apart and nothing played
+			_write(a.trim_prefix("read="), String(OS.get_cmdline_user_args()[-1]).trim_prefix("out="))
+			quit(fails)
+			return
 	var out := "user://days_digest"
 	var days := 4
 	var mid := false
@@ -40,13 +49,18 @@ func _run() -> void:
 		print("DAY %d tick %d saved %s" % [n + 1, ck._tick(), res.get("ok")])
 		await d.frames(400)
 	await d.finish()
-	print("DAYS DIGEST DONE")
-	quit(0)
+	print("DAYS DIGEST DONE" if fails == 0 else "DAYS DIGEST: %d DAYS NOT WRITTEN" % fails)
+	quit(fails)
 
 
 func _write(path: String, dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var env := SaveGame.read_envelope(FileAccess.get_file_as_bytes(path))
+	var read := SaveGame.read_envelope(FileAccess.get_file_as_bytes(path))
+	var env: Dictionary = read.get("envelope", {})
+	if not bool(read.get("ok", false)) or (env.get("chunks", []) as Array).is_empty():
+		print("DAYS DIGEST FAIL %s could not be read: %s" % [path, read.get("error", "no parts in it")])
+		fails += 1
+		return
 	for c: Variant in env.get("chunks", []):
 		var ch: Dictionary = c
 		var tag := String(ch.get("tag", "x"))
