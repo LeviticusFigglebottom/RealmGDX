@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_riddle_memory, test_every_script_loads, test_site_puzzles_by_hand, 21:44 UTC. **What is not named here is free.**
 
+- **test_every_script_loads**: game/themes/tests/test_camp_days_e2e.gd does not compile: "There is already a variable named ends declared in this scope".
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_riddle_memory | 95238042 | pass | 179 | 3.5 | 0 |
