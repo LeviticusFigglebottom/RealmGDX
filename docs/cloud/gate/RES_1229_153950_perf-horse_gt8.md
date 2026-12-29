@@ -1,7 +1,7 @@
 # Result 1229_153950_perf-horse_gt8 (11 answered, 3 to come, 29 December 16:27 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: nothing. Waiting: test_houses_ahead, test_mix_desk, test_valley_mounts.
+**Taken by GT8.** Running: test_houses_ahead. Waiting: test_mix_desk, test_valley_mounts.
 
 Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
