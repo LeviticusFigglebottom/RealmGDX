@@ -150,7 +150,8 @@ func _meet(key: String, by_key := false) -> bool:
 		await LJ.press(self, v, &"interact")
 		await process_frame
 		return _talk().is_open() and _talk().talking_key == key
-	return _talk().talk_to_key(key)
+	_talk().talking_key = key
+	return not _talk().talk_to(_id(key)).is_empty()
 
 
 func _ids() -> Array:

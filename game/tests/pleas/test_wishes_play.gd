@@ -136,12 +136,12 @@ func _run() -> void:
 	if qid == "":
 		return
 	await _find("Garren", "Garren")
-	var a: String = await _click("What is it between you")
+	var a: String = await _click("What is it between you and Torwald")
 	await p.close_all()
 	await p.idle(1.5)
 	var moved: bool = not _pin("Torwald").is_empty() and p.v.session.quest_log.get_entry(p.v.local_slot, qid)["objective"].contains("Torwald")
 	await _find("Torwald", "Torwald")
-	var b: String = await _click("What is it between you")
+	var b: String = await _click("What is it between you and Garren")
 	await p.close_all()
 	await p.idle(1.5)
 	_ok("WP2", a.contains("boots") and moved and b.contains("good chair"), "both are found at their work by the pins, and say their side", [a, b])
@@ -151,7 +151,7 @@ func _run() -> void:
 	var money: int = p.purse()
 	# the one way: nobody's pin says so, but he knows Garren by now
 	var one := await _up_to("Garren")
-	await _click("What is it between you")
+	await _click("What is it between you and Torwald")
 	var let := await _click("is staying")
 	await p.close_all()
 	await p.idle(1.5)
@@ -162,7 +162,7 @@ func _run() -> void:
 	await p.idle(1.5)
 	var back := [_status(), p.purse() - money, _ends()]
 	await _find("Torwald", "Torwald")
-	await _click("What is it between you")
+	await _click("What is it between you and Garren")
 	var nights := await _click("Two captains")
 	await p.close_all()
 	await p.idle(1.5)

@@ -164,7 +164,7 @@ static func _begin(s: Object, id: int) -> void:
 			var t := String(w[0])
 			var n := int(_spec(t)["n"])
 			var target := int(s.person_by_key(StringName(String(w[1])))) if w.size() > 1 else 0
-			if rows.any(func(o: Dictionary) -> bool: return int(o["template"]) == n) or (n in done and not bool(_spec(t).get("again", false))) \
+			if rows.any(func(o: Dictionary) -> bool: return int(o["template"]) == n or (int(o.get("last", 0)) == n and s.tick - int(o["since"]) < _num("rest_days") * DAY)) or (n in done and not bool(_spec(t).get("again", false))) \
 					or (w.size() > 1 and not _wishable(s, id, t, target)):
 				continue
 			row["template"] = n
@@ -452,6 +452,7 @@ static func _end(s: Object, id: int, a: Dictionary, won: bool, deed: int, blocke
 	var first: Dictionary = s.persons[id]["ambitions"][0]
 	if won and not int(a["template"]) in first.get("done", []):
 		first["done"] = (first.get("done", []) as Array) + [int(a["template"])]
+	a["last"] = int(a["template"])             # what is just over is not wanted again the next night in the other slot
 	a["template"] = 0
 	a["target"] = 0
 	a["progress"] = 0
