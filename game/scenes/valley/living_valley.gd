@@ -2228,6 +2228,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
+			if hud != null:
+				hud.drop_toast(t, waiting_only))
 	if _load_grace_t > 0.0 and not world.is_held(player_actor):
 		_load_grace_t = 0.0 if player_actor.fsm != null and player_actor.fsm.is_attack() else _load_grace_t - dt
 	var we := WeWeatherLife.on(self) if df is WildBestiary else null      # under the ground there is no weather
@@ -2492,7 +2495,16 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open or station_open or encounter_open or wild_open)
 
 	if player_ctrl != null:
-		player_ctrl.input_enabled = not any_modal
+		var keys := KeysOwner.of(player_ctrl)
+		if not keys.stands.is_valid():
+			keys.stands = _page_stands
+			keys.let_go = _let_page_go
+			keys.stands_still = _may_stand_still
+		var claims := {&"anvil": anvil_on, &"the road": on_the_road, &"exchange": exchange_open, &"pause": pause_open, &"overlay": valley_overlay_open,
+			&"station": station_open, &"encounter": encounter_open, &"wild site": wild_open, &"start choice": choice_open}
+		if hud_orchestrator != null:
+			claims.merge(hud_orchestrator.pages_open())
+		keys.hold(claims)
 	if aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
@@ -5457,6 +5469,21 @@ func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
 
 ## ws6b: the spell HUD for this slot (selected substance, cast keys from the input map), on the HUD orchestrator.
 var spell_hud: ValleySpellHud = null
+
+
+## KeysOwner's three questions, by method's name.
+func _page_stands(n: StringName) -> bool:
+	return hud_orchestrator == null or hud_orchestrator.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if hud_orchestrator != null:
+		hud_orchestrator.forget_page(n)
+	sync_modal_input_state()
+
+
+func _may_stand_still() -> bool:
+	return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
 
 
 func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:

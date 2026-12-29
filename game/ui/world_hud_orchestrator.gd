@@ -1466,8 +1466,19 @@ func connect_dialogue_panel(panel: Node) -> void:
 			if is_instance_valid(panel) and panel.get("visible") is bool:
 				set_dialogue_open(bool(panel.get("visible")))
 		)
+	panel.tree_exiting.connect(_talk_gone, CONNECT_DEFERRED)       # a panel freed while it was open says nothing else
 	if panel.get("visible") is bool:
 		set_dialogue_open(bool(panel.get("visible")))
+
+
+func _talk_gone() -> void:
+	if is_inside_tree() and _dialogue_open and not _shows(_connected_dialogue):
+		set_dialogue_open(false)
+
+
+func _pause_gone() -> void:
+	if is_inside_tree() and _pause_open and not _shows(_connected_pause):
+		set_pause_open(false)
 
 
 ## Connects a scene PauseMenu (CanvasLayer or Control) to automatically drive pause suppression.
@@ -1480,6 +1491,7 @@ func connect_pause_menu(menu: Node) -> void:
 			if is_instance_valid(menu) and menu.get("visible") is bool:
 				set_pause_open(bool(menu.get("visible")))
 		)
+	menu.tree_exiting.connect(_pause_gone, CONNECT_DEFERRED)
 	if menu.get("visible") is bool:
 		set_pause_open(bool(menu.get("visible")))
 
@@ -1599,6 +1611,60 @@ func is_atlas_open() -> bool:
 
 func is_any_modal_open() -> bool:
 	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open or _card_open
+
+
+## Each page of this HUD by name, and whether it is open (KeysOwner's list).
+func pages_open() -> Dictionary:
+	return {&"talk panel": _dialogue_open, &"screens": is_screens_open(), &"console": _dev_console_open, &"photo": is_photo_mode_open(),
+		&"codex": _codex_open, &"notices": _notice_board_open, &"atlas": _atlas_open, &"card": _card_open}
+
+
+## Whether the page whose flag is up is really there. A name this HUD does not know is somebody else's: believed.
+func page_stands(what: StringName) -> bool:
+	match what:
+		&"talk panel":
+			return not is_instance_valid(_connected_dialogue) or _shows(_connected_dialogue)
+		&"console":
+			return _shows(dev_console)
+		&"photo":
+			return photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active
+		&"codex":
+			return _shows(_codex_overlay)
+		&"notices":
+			return _shows(_notice_board_overlay)
+		&"atlas":
+			return _shows(atlas_overlay) or _shows(_atlas_window)
+		&"card":
+			return _shows(interaction_card)
+	return true
+
+
+func _shows(page: Variant) -> bool:
+	return is_instance_valid(page) and bool((page as Node).get(&"visible"))
+
+
+## Takes the flag of a page down that is not there any more.
+func forget_page(what: StringName) -> void:
+	match what:
+		&"talk panel":
+			set_dialogue_open(false)
+		&"console":
+			set_dev_console_open(false)
+		&"photo":
+			exit_photo_mode()
+			_photo_mode_open = false
+		&"codex":
+			close_codex()
+			_codex_open = false
+		&"notices":
+			close_notice_board()
+			_notice_board_open = false
+		&"atlas":
+			close_atlas()
+			_atlas_open = false
+		&"card":
+			close_interaction_card()
+	_sync_suppression()
 
 
 func is_hud_suppressed() -> bool:

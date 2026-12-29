@@ -247,6 +247,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
+		var wet := ValleyWater.heard_line(host)              # lane N: Osric Wade had him out of the pond, and it has gone round
+		if wet != "":
+			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place"})
 		_offer.erase(npc)
 		_ask.erase(npc)
 		_regard_opening(out, npc)
@@ -296,11 +299,6 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
 		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
-		var rescue_note := ValleyWater.neighbour_rescue_line(host, player_slot)
-		if rescue_note != "":
-			var wlines: Array = out.get("lines", [])
-			wlines.append({"who": npc, "text": rescue_note, "kind": "rumour"})
-			out["lines"] = wlines
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:

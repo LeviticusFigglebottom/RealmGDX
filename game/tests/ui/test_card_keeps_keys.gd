@@ -4,6 +4,7 @@ extends SceneTree
 ##   CK2  a key pressed while the card was up is let go
 ##   CK3  a key held before and let go under the card stays up
 ##   CK4  a second raise of a card that is up already forgets nothing of the first
+##   CK5  a card raised anew while the one before still goes down stays up until its own load is done
 ##   godot --headless --path game --script res://tests/ui/test_card_keeps_keys.gd
 
 var fails := 0
@@ -43,5 +44,14 @@ func _go() -> void:
 		_ok("CK4" if again else "CK2", not Input.is_action_pressed(&"attack"), "pressed under the card: let go")
 		_ok("CK4" if again else "CK3", not Input.is_action_pressed(&"sprint"), "let go under the card: stays up")
 		Input.action_release(&"move_forward")
+	veil.call(&"raise", "The Valley")
+	veil.call(&"lower", 4)
+	await process_frame
+	veil.call(&"raise", "The Sunken Flagon")
+	for i in 10:
+		await process_frame
+	_ok("CK5", bool(veil.call(&"is_up")), "raised again as it went down: it stays")
+	await veil.call(&"lower", 1)
+	_ok("CK5", not bool(veil.call(&"is_up")), "and goes with its own load")
 	print("card_keeps_keys: %d failed" % fails)
 	quit(fails)

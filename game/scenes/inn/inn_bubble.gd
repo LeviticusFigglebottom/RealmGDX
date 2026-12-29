@@ -97,6 +97,7 @@ var _last_hour := -1
 var _picked := {}                       # "player:npc:day" -> true
 var _seat_cache := {}
 var game_min_real_s := 1.25            # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
+var _rest_day0 := 0
 var rest_compression := 120.0          # time.rest_compression: a granted rest runs this much faster
 var resting := false                    # a granted rest is running (the clock is compressed)
 var _rest_target := -1
@@ -788,6 +789,7 @@ func _people_tick(delta: float) -> void:
 		people_released_frame = host.frame
 	if resting:
 		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
+		# (SettledLine tells him so for as long as it lasts, and which key ends it)
 		_clock_acc += delta * rest_compression
 		while _clock_acc >= game_min_real_s and store.tick < _rest_target:
 			_clock_acc -= game_min_real_s
@@ -994,12 +996,31 @@ func rest_until_evening(instant := false) -> void:
 		target = day * 1440 + EVENING_HOUR * 60
 	_rest_target = target
 	resting = true
+	_rest_day0 = day
 	_clock_acc = 0.0
 	caption.emit(ScreenWords.w("inn.bubble.you_rest_until_tomorrow_evening"), "world")
 	if instant:
 		while store.tick < target:
 			advance_minutes(mini(60, target - store.tick))
 		_finish_rest()
+
+
+## He gets up before the evening he asked for: the clock stays where it is, and a rest not taken mends nothing.
+func break_rest() -> void:
+	if not resting:
+		return
+	resting = false
+	_rest_target = -1
+	_clock_acc = 0.0
+	_last_hour = store.hour_of(store.tick)
+	refresh_schedule(true)
+	var now_day := int(store.day_of(store.tick))
+	if now_day != _rest_day0:
+		if arrival_director != null:
+			for s_k: int in players.keys():
+				arrival_director.observe_day_advanced(s_k, now_day)
+		day_changed.emit(now_day)
+	caption.emit(ScreenWords.w("inn.bubble.you_get_up_before_evening"), "world")
 
 
 func _finish_rest() -> void:
@@ -1285,7 +1306,7 @@ func _guard_duty(_dt: float) -> void:
 		var d: float = n.global_position.distance_to(t.global_position)
 		if d > 2.2:
 			if n.mode in [&"seat", &"stand"] or (n.mode == &"walk" and n.walk_then != &"talk"):
-				n.sitting = &""
+				n._stand_off_bench()
 				n.anim.authored_w = 0.0
 				n.walk_to = t.global_position
 				n.walk_then = &"talk"

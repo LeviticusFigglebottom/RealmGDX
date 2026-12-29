@@ -416,7 +416,7 @@ func _sync_ambient_visibility() -> void:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if awareness_eye != null:
 		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
-		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
+		awareness_eye.visible = awareness_eye.on and not in_the_thick() and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
 		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card and _alone_s <= 0.0
 	if _crosshair != null:
@@ -1089,6 +1089,7 @@ var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
+const TOAST_ASIDE_DU := 340.0
 const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
@@ -1101,6 +1102,7 @@ var _toast_dur := 0.0
 ## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
 const TOAST_WAITING := 4
 static var planted_cut := false      # tests only: what is pushed off the panel is gone
+static var planted_stale := false    # tests only: a line taken back is said all the same when it had to wait
 var _toasts_waiting: Array[String] = []
 
 
@@ -1124,17 +1126,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 
 
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
-func drop_toast(msg: String) -> void:
-	if msg == "":
+## `waiting_only`: what stands there may be read to its end, but it does not come again.
+func drop_toast(msg: String, waiting_only := false) -> void:
+	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
+	if not planted_stale:
+		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
+	if waiting_only or _status_toast_panel == null or _status_toast_timer <= 0.0:
 		return
-	var norm := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
-	_toasts_waiting = _toasts_waiting.filter(func(l: String) -> bool: return l != msg and l != norm)
-	if _status_toast_panel == null or _status_toast_timer <= 0.0:
-		return
-	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != norm)
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != told)
 	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
 	if left.is_empty():
-		_status_toast_timer = 0.0
+		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
@@ -1151,6 +1153,9 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_toast_keep_s = duration
 	elif not unread:
 		_toast_keep_s = 0.0
+	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
+		_toast_waits(text)
+		return
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
 			toasts_cut += 1
@@ -1170,14 +1175,18 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
 	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
-	_toast_dur = duration
-	_status_toast_lbl.text = text
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
-	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
-	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_WIDE_DU)), 0.0)
-	_status_toast_timer = duration
+	_say_toast(text, duration)
 	_sync_ambient_visibility()
+
+
+func _say_toast(text: String, duration: float) -> void:
+	_toast_dur = duration
+	_status_toast_lbl.text = text
+	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
+	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_ASIDE_DU if in_the_thick() else TOAST_WIDE_DU)), 0.0)
+	_status_toast_timer = duration
 
 
 ## How many written lines `text` takes in the toast's widest panel.
@@ -1188,6 +1197,41 @@ func _toast_rows(text: String) -> int:
 	for one: String in text.split("\n"):
 		n += maxi(1, roundi(font.get_multiline_string_size(one, HORIZONTAL_ALIGNMENT_LEFT, TOAST_WIDE_DU, fs).y / font.get_height(fs)))
 	return n
+
+
+## With a blade at work the lines stand in the quiet right column, one at a time, and not over the hero and his foe; the others wait.
+const ASIDE_S := 5.0
+var _aside_s := 0.0
+
+
+func in_the_thick() -> bool:
+	return _aside_s > 0.0
+
+
+## `at_work`: he strikes, guards or is struck now. Called each frame.
+func set_blade(at_work: bool, dt: float) -> void:
+	var was := in_the_thick()
+	_aside_s = ASIDE_S if at_work or _vitals_in_combat else maxf(0.0, _aside_s - dt)
+	if was == in_the_thick() or _status_toast_panel == null:
+		return
+	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
+	_status_toast_panel.reparent(_holder(id), false)
+	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 0.0 if id == _Layout.HELP else 1.0, Vector2.ZERO)
+	_Layout.tag(_status_toast_panel, id)
+	_layout()
+	if in_the_thick() and _status_toast_timer > 0.0:
+		var lines := _status_toast_lbl.text.split("\n")
+		for i in range(lines.size() - 1, 0, -1):
+			_toast_waits(lines[i], true)
+		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
+	_sync_ambient_visibility()
+
+
+func _hero_at_work() -> bool:
+	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	if not a is RigActor or not is_instance_valid(a) or (a as RigActor).fsm == null:
+		return false
+	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
 
 
 func _toast_waits(line: String, first := false) -> void:
@@ -1280,7 +1324,7 @@ func tick_hud_effects(dt: float) -> void:
 
 ## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
 func _eye_over_feedback() -> void:
-	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
+	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible or in_the_thick():
 		return
 	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
 		- (awareness_eye.get_parent() as Control).size.y * 0.5
@@ -1293,6 +1337,7 @@ func _eye_over_feedback() -> void:
 
 func _process(dt: float) -> void:
 	keep_waits = _toast_keep_s > 0.0 and _is_held()
+	set_blade(_hero_at_work(), dt)
 	tick_hud_effects(dt)
 	_eye_over_feedback()
 	_update_goal_sign()
@@ -1438,6 +1483,9 @@ func _sync_prompt() -> void:
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
 			_apply_prompt("")           # on the ground there is nothing to use until he is up
+	elif SettledLine.text(actor) != "":
+		if SettledLine.text(actor) != _prompt_text:
+			_apply_prompt(SettledLine.text(actor))
 	elif not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:

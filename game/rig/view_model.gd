@@ -901,6 +901,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		bob_off += Vector3(sin(anim.t * 0.8) * 0.004, sin(anim.t * 1.6) * 0.007, 0.0) * (1.0 - 0.6 * anim.gait_w)
 		if tipped > 0.0:
 			bob_off += Vector3(0.016 * sin(anim.phase), 0.050 * sin(anim.phase * 2.0), 0.070 * sin(anim.phase)) * tipped * sway_strength
+		bob_off += Vector3(0.0, 0.045 * anim.air_lag, 0.012 * absf(anim.air_lag)) * sway_strength      # (a leap: it sinks as he goes up, floats as he falls)
 	grip += bob_off
 
 	# Apply damped mouse-look inertia lag and recoil kick
