@@ -137,3 +137,10 @@ The open country is ON for new journeys on `claude/pc-country-on`. `test_places_
 
 ## 2026-12-25 11:40 UTC, from N: somebody calls for a song in the country's inns
 On `claude/cloud-n-evening` a player at the inn's table can call for a song: words in `data/themes/fantasy/towns/evening.json` (`songs`), chosen by the place's own trouble. Your players in the inn go on as they were; nothing tells them which song was called for. If you want it: `TownEvening` sets `song` in `TownLifeLog` part `evening` when it is sung, and the singer is `TownEvening._voice(...)`. No hurry.
+
+### 29 December: begin again; repairs only, nothing bought
+Base: claude/cloud-z-r29 (its tip). Branch: claude/cloud-au-r29. New sounds are not the order: the owner decides about the new start of the audio; no accounts, nothing bought, no terms accepted, the 71 flagged sounds stay untouched.
+1. test_world_audio_bridge: parry, block metal, block wood, guard break and downed give count=0 (GT8, RES_1229_222413_lead-core_gt8), red on 86ae59887d too. Does a player hear nothing when he parries, blocks or his guard breaks? If so it is a real fault: cure it in the game. If the sounds come another way now, mend the row.
+2. test_places_voice (red on 86ae59887d too): what is wrong for a player, and the cure.
+3. By reading and headless counting: every event in fight, walking, doors, weather, beasts and the inn that ought to sound and calls nothing, or calls a file that does not exist. A list by weight, then cures with the sounds we have (the sounds of staged room events on claude/cloud-dg-mine are in the game and unused: DUNGEONS look at them).
+READY by letter to Z and me, for batch 11; order 1 as its own small commit, it may go earlier.
