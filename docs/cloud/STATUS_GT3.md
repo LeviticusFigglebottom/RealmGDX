@@ -970,3 +970,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:39 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_life_stealth, 1229_222413_lead-core_gt3 test_weather_lands, 1229_222413_lead-core_gt3 test_homes_enter; 133 waiting)
 - 2026-12-29 22:58 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_dg_ways_siege_e2e, 1229_222413_lead-core_gt3 test_ws5b_market_price, 1229_222413_lead-core_gt3 test_score_voice; 110 waiting)
 - 2026-12-29 23:05 UTC: LEAD-CORE part 1: test_pad_reach_all_screens has 1 SCRIPT ERROR in the test itself (line 74, a freed start control) at New Journey / Where you begin, so that page's three P1 rows are not checked. Old or new follows.
+- 2026-12-29 23:07 UTC: LEAD-CORE part 1: the SCRIPT ERROR in test_pad_reach_all_screens is OLD: same line, same page in the repeat and on 86ae59887.
