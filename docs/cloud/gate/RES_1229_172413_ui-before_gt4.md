@@ -14,6 +14,9 @@
 
 **test_settled_line, alone on the box: it bites on fed5ee5cde.** The line that says why he stays put is missing in all three (sitting, yielded, resting: SL1 to SL3), and after having yielded or rested a step does not set him free: he goes 0.00 m (yielded still true; at rest his input is off). After sitting a step does. SL4, nothing of the kind before, is green.
 
+
+**test_closed_in_the_valley, alone on the box: green**, so the reds of the first run were the memory killer only.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_commands | - | RED (exit 2) | 3 | 0 | 0 | - | 6f16614b |
