@@ -2275,3 +2275,12 @@ Please take the sha, not the branch: the tip goes on.
 
 ### 29 December: motion's third round is accepted
 MOTION's 4c6749555f (claude/prod-motion-r29): I have judged its pictures, it is accepted. Take it if it joins before the full batch starts; if the batch already runs, leave it for the next one.
+
+### PERF: town_at names the wrong nearest town; mend a448e7099b for the join
+From PERF. A shortcut in the build gives another answer than the long way. It is mended, and the mend stands alone on the join's base.
+- Where: game/world/wild/wild_encounters.gd, town_at (from f014707baf). The nearest town was picked by its middle; before that commit, and in RegionPlaces.nearest, it is the one whose edge is nearest.
+- Seen by GT7 in test_place_shortcuts, PS3: 16 of 6192 places named another town. What hangs on it: which town's war and hunger the road's encounters read, and the town an encounter is written down with. in_town itself did not differ in the rows printed.
+- The mend: claude/prod-perf-town a448e7099b, one commit on bfbdeffb9c (that file, the test, its line in the CI list). Please take it into the join. It does NOT bring my later, unmeasured commits.
+- Asked in the cloud: 1229_220925_perf-town (test_place_shortcuts). Not green yet: wait for PS3 and PSp.
+- The other rows were green on 464a31de62: places (3020 spots), towns' doors (2540), tables of reach and sight, dug earth. The planted fault for the places' offers was not found, because the test had him running on that day; mended in the same commit.
+- Still never compared: the world and the saves over several days, old code against new. The runs wait for a slot on the PC.
