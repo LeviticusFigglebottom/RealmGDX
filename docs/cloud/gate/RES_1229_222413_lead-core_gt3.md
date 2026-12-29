@@ -1,18 +1,18 @@
-# Result 1229_222413_lead-core_gt3 (part, 110 to come, 22:59 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 103 to come, 23:04 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_b5_second_theme_journey, test_border_walk_2, test_bout_and_guard, test_config_live_wilds, test_country_fight, test_crown_kept, test_culture_halls, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_dead_in_quests, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_drop_words, test_enlist_miss, test_envoys, test_every_foe_hurts, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_hero_way, test_inn_town, test_journey_experiences, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_mix_desk, test_modkit_pack_e2e, test_n_mixed_week_e2e, test_n_rv_plots_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pad_reach_all_screens, test_pleas_live, test_plot_silent, test_q6_lent_arms, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_saddle_pass, test_settlement_actors, test_settlement_start, test_shot_as_drawn, test_site_closed, test_site_presets, test_site_secrets, test_sk_bodies, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_sk_trees_live, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_talk_face_hamlet, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_valley_player_words, test_valley_town_crisis, test_voice_lines, test_w_court_live, test_w_fix_forge_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_waystone_stones, test_we_country_e2e, test_we_fire_weather, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_we_water_unit, test_wild_country_places, test_wild_encounters_journey, test_wild_scenic_lands, test_world_furnished_inn, test_world_key_receivers_below, test_ws3_hamlet_talk_live, test_ws7_economy, test_ws8b_barrow_save, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_ai_round_three, test_any_sword, test_b5_second_theme_journey, test_border_walk_2, test_bout_and_guard, test_config_live_wilds, test_country_fight, test_culture_halls, test_db_barrow_traps, test_db_boss_bodies, test_db_posts, test_dead_in_quests, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_foe_hurts, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_inn_town, test_journey_experiences, test_keys_come_back_over_2, test_keys_come_back_pairs_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_modkit_pack_e2e, test_n_mixed_week_e2e, test_n_rv_plots_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pad_reach_all_screens, test_pleas_live, test_plot_silent, test_q6_lent_arms, test_quick_taps, test_release_readiness, test_ride_to_barrow, test_saddle_pass, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_bodies, test_sk_lore, test_sk_magic_foes, test_sk_magic_places, test_sk_magic_seat, test_sk_traces_country, test_sk_trees_live, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_talk_face_hamlet, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_valley_player_words, test_valley_town_crisis, test_voice_lines, test_w_court_live, test_w_fix_forge_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_ledger_chest, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_waystone_stones, test_we_country_e2e, test_we_fire_weather, test_we_open_sky_journey, test_we_places, test_we_sickness_journey, test_we_water_unit, test_wild_country_places, test_wild_encounters_journey, test_wild_scenic_lands, test_world_furnished_inn, test_world_key_receivers_below, test_ws3_hamlet_talk_live, test_ws7_economy, test_ws8b_barrow_save, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 70 of 183 rows run, 68 green, 2 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 113.
+**Part 1 of 6: 80 of 183 rows run, 77 green, 3 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 103.
 
-To look at: test_config_live_quests (red), test_sk_finesse_keys (red, 2 SCRIPT ERROR).
+To look at: test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR).
 
 ### Reds, each as it comes
 - **test_config_live_quests** (row 11 checks, 1 red): `quests.director_strength`: off against normal gives the same quests over 14 days (2 quests, 0 nudges, 1 spawned). A sister row (`quests.complication_rate`) was red in the same way on 4d04747b, 25 December. **OLD:** red in the same row again alone and on 86ae59887.
 - **test_sk_finesse_keys** FINK6, 8 of 9, 2 SCRIPT ERRORs: **NEW against 86ae59887** (9 of 9 there; proved this afternoon, RES_1229_181704_weapons_gt3; not run again). It came with 8126f7c5a2, one of the ten audited commits: `HorseBody._stamina` reads the table `MountData._drain[_gait_i]` before anything has loaded it. Seen with a bare HorseBody in the test only; in a journey the data is loaded long before. Cure, one line: `MountData.fresh()` at the top of `_stamina`, or ask `MountData.gait_drain(gait)`.
 - input_lint --strict-raw: no red. The first call (22:35) failed on my own command line (the script path was cut off, "unknown option"); called rightly by hand on the same commit it ends 0: 136 actions, 0 schema errors, 0 raw-key matches.
 
-71 pass, 4 not; SCRIPT ERROR lines 2; leaks at exit: test_days_pass
+78 pass, 4 not; SCRIPT ERROR lines 2; leaks at exit: test_days_pass
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -27,15 +27,18 @@ To look at: test_config_live_quests (red), test_sk_finesse_keys (red, 2 SCRIPT E
 | test_config_live_wave10_culture_biomes_world | PASS | 45 | 3.0 | 2 |
 | test_config_live_wave6_reach | PASS | 53 | 3.0 | 2 |
 | test_crime_notice | PASS | 39 | 3.0 | 3 |
+| test_crown_kept | PASS | 89 | 3.1 | 2 |
 | test_days_pass | PASS | 40 | 3.0 | 2 |
 | test_db_by_the_door | PASS | 163 | 4.1 | 2 |
 | test_db_purse | PASS | 48 | 3.0 | 1 |
 | test_delve_settings | PASS | 39 | 3.1 | 2 |
 | test_dg_ways_siege_e2e | PASS | 281 | 4.7 | 2 |
+| test_drop_words | PASS | 131 | 4.0 | 2 |
 | test_earth_ground | PASS | 45 | 3.1 | 2 |
 | test_errands | PASS | 50 | 3.0 | 2 |
 | test_four_slot_lockstep_soak | PASS | 42 | 3.1 | 2 |
 | test_guided_road_laws | PASS | 47 | 3.1 | 2 |
+| test_hero_way | PASS | 134 | 3.0 | 2 |
 | test_homes_enter | PASS | 182 | 4.3 | 2 |
 | test_inn_awareness_eye | PASS | 63 | 5.2 | 1 |
 | test_inn_collision_audit | PASS | 55 | 4.9 | 2 |
@@ -47,6 +50,7 @@ To look at: test_config_live_quests (red), test_sk_finesse_keys (red, 2 SCRIPT E
 | test_m12_structure_registry_planner_coverage | PASS | 36 | 3.0 | 2 |
 | test_m_caravan_road | PASS | 46 | 3.0 | 2 |
 | test_map_wide | PASS | 3 | 0.2 | 3 |
+| test_mix_desk | PASS | 42 | 3.0 | 1 |
 | test_n_away_markets | PASS | 43 | 3.0 | 2 |
 | test_n_horse_unit | PASS | 40 | 3.0 | 2 |
 | test_n_needs_unit | PASS | 39 | 3.0 | 2 |
@@ -61,6 +65,9 @@ To look at: test_config_live_quests (red), test_sk_finesse_keys (red, 2 SCRIPT E
 | test_road_life_model | PASS | 83 | 3.0 | 2 |
 | test_score_voice | PASS | 50 | 3.2 | 2 |
 | test_screen_jargon_scrub | PASS | 48 | 3.0 | 2 |
+| test_settlement_actors | PASS | 98 | 3.1 | 2 |
+| test_settlement_start | PASS | 97 | 3.1 | 2 |
+| test_site_secrets | PASS | 108 | 3.0 | 2 |
 | test_sk_finesse_keys | **red** | 45 | 3.1 | 2 |
 | test_sk_might_keys | PASS | 41 | 3.1 | 2 |
 | test_sk_schools | PASS | 45 | 3.1 | 2 |
