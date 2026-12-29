@@ -262,6 +262,7 @@ $godotSuites = @(
     @{ Name = "test_ui_safe_zone"; Script = "res://ui/tests/test_ui_safe_zone.gd" },
     @{ Name = "test_hud_layout"; Script = "res://ui/tests/test_hud_layout.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
+    @{ Name = "test_card_numbers"; Script = "res://ui/tests/test_card_numbers.gd" },
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
     # Track 3b: headless panel models for the Wave 4 screens (M7/M8/M9/M10/M11) on a live two-slot valley.
     @{ Name = "test_panel_models"; Script = "res://ui/models/tests/test_panel_models.gd" },
