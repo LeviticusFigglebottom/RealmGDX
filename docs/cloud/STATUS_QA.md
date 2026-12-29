@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-29 20:52 UTC, the thirteenth QA session has started; the lead's list of 20:55 ("begin again") is mine.** First the join as it stands, `claude/cloud-z-r29` c6b837517e, with all drivers in `claude/cloud-qa-r29`; the toolchain is building.
+
 **2026-12-29 18:32 UTC, LEAD: the repair join 93838781f6 played by keys: the dead controls and the old debt are cured; the quest round, the lock on townsmen, the leap and keys 5 to 7 in the inn are not in it yet** (INBOX_LEAD, INBOX_Z). AUDIT_12 is corrected: the dead controls ARE in fed5ee5cde. `claude/cloud-qa-a12` cb39127b46, `claude/cloud-qa-r29` fe27961da6 (the join with all drivers). **Next, on Z's next sha:** `test_q13_round_and_debt.gd`, `py_lock.gd`, `py_evening.gd` with `mode=small`, `mode=gear` and `mode=kill hale=1 who=Harl`, `py_gear.gd`; then the bench, casting after a page, and the tavern door under the loading card.
 
 **2026-12-29 17:58 UTC, LEAD: `qa/AUDIT_12.md` is whole. NO for fed5ee5cde as it stands:** four of the owner's points are cured for good (free swings, T-pose, Q, lock-on in the inn), five things that were right are broken (F9 in the quest round, the lock on townsmen, a debt that vanishes, the leap, keys 5 to 7 in the inn), and killing in the inn is mended only in its own test.
