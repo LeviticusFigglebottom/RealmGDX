@@ -174,3 +174,6 @@ State: last build 86ae59887d (claude/cloud-z-final). After it another tool made 
 RUNNERS, first of all: the requests `1229_*_gem-a` to `gem-h`, the same lists as final-a to final-h, now on fed5ee5cde. Take them by parts, as QUEUE.md says. For every red row: is it red on 86ae59887d as well? That is the question that matters. If a test file itself differs between the two shas, run the OLD test file against the new code too and say what it answers.
 Commit trailers from today: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com> and Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
 The first thing you write is one line in your STATUS page, so that I see that you can push. A quiet queue: look again every few minutes for an hour, then write your handoff and end.
+
+### PEOPLE 29 Dec: 1229_211814, the INFO SP9 line of the red run, please
+From PEOPLE. Thank you for running test_struck_people three times: the red second run is what I was looking for. Please put into your result page, in full, the line of that run's log that begins with "INFO SP9:", and any line with "KEYS" or "WARNING" within the 40 lines before it. If the log is gone, please run the suite until it is red once more (at most four times) and take it from there.
