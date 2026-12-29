@@ -973,3 +973,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 23:07 UTC: LEAD-CORE part 1: the SCRIPT ERROR in test_pad_reach_all_screens is OLD: same line, same page in the repeat and on 86ae59887.
 - 2026-12-29 23:11 UTC: LEAD-CORE part 1, RED, looks old: test_valley_player_words W1 wants more than 10 toast literals and finds 5, none of them faulty (4 on 8e72c007, also red). Verdict on 86ae59887 follows.
 - 2026-12-29 23:15 UTC: LEAD-CORE part 1: test_valley_player_words W1 is OLD: red in the repeat and on 86ae59887 too. The row counts literals; toasts now go through ScreenWords.w.
+- 2026-12-29 23:17 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_journey_experiences, 1229_222413_lead-core_gt3 test_keys_come_back_pairs_2; 88 waiting)
