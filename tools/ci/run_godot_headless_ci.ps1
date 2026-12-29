@@ -1189,6 +1189,7 @@ $godotSuites = @(
     @{ Name = "test_playtest3_owner_route"; Script = "res://tests/playtest3/test_playtest3_owner_route.gd" },
     @{ Name = "test_people_rules_r29"; Script = "res://tests/playtest3/test_people_rules_r29.gd" },
     @{ Name = "test_struck_people"; Script = "res://tests/playtest3/test_struck_people.gd" },
+    @{ Name = "test_flagon_own_hall"; Script = "res://tests/playtest3/test_flagon_own_hall.gd" },
     @{ Name = "test_first_evening_keys"; Script = "res://tests/playtest3/test_first_evening_keys.gd" },
     @{ Name = "test_place_book"; Script = "res://tests/ui/test_place_book.gd" },
     @{ Name = "test_map_wide"; Script = "res://tests/rumours/test_map_wide.gd" },

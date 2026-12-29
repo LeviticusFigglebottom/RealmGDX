@@ -52,6 +52,15 @@ const IN_STEP_M := 1.05
 const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
 
+## The Flagon of the town itself (lane people, 29 December): a journey with this mark walks through the open door into the
+## hall that stands there and is led nowhere else; a bed is asked for at the bar. The mark is made when a journey begins
+## and saved with it, so a journey from before keeps the room it knows.
+const HALL_KEY := "flagon"
+const HALL_TOWN := "town"
+const BAR_FRONT := Vector2(2.7, -0.5)              # the hall's own metres (+z out of the door): before the bar, where Marta stands
+## Whether journeys that begin now get it. Off until the hall holds the whole evening (FLAGON_PLAN, step 7).
+static var new_journeys_get_the_hall := false
+
 var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).
 var last_enter: Dictionary = {}
@@ -103,6 +112,19 @@ static func valley_day_tick(valley: Node) -> int:
 		var t := int((s as Object).get("chronicle").call(&"get_tick"))
 		return t - posmod(t, 1440)
 	return -1
+
+
+## A journey begins: which Flagon is its own (ValleySession, fresh journeys only).
+static func begin(journey: Dictionary) -> void:
+	if new_journeys_get_the_hall:
+		journey[HALL_KEY] = HALL_TOWN
+
+
+## Whether this journey's Flagon is the hall in the town. The valley's landscape must have it (World's walkable hall).
+func own_hall() -> bool:
+	var s: Variant = host.get("session") if host != null else null
+	var j: Variant = (s as Object).get("journey") if s is Object and s != null else null
+	return j is Dictionary and String((j as Dictionary).get(HALL_KEY, "")) == HALL_TOWN and String(entry().get("source", "")) == "world"
 
 
 # ------------------------------------------------------------------ the door contract
@@ -197,6 +219,8 @@ static var one_verb := true
 
 ## Where the door has the words and the key: in the doorway, or on its step outside.
 func on_step(p: Vector3) -> bool:
+	if own_hall():
+		return false                     # an open door: one walks in
 	if at_door(p):
 		return true
 	var e := entry()
@@ -225,6 +249,10 @@ static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
 ## `legacy` (the old `tavern_door` anchor, which World leaves in place for the wave 7/8 station tests).
 func rest_point(legacy: Vector3) -> Vector3:
 	var e := entry()
+	if not e.is_empty() and own_hall():
+		var c: Vector3 = e["room_center"]
+		var in_room := _SitePlanT.turn(int(e["rot"]), BAR_FRONT)
+		return Vector3(c.x + in_room.x, float(e["floor_y"]), c.z + in_room.y)
 	return e["door"] as Vector3 if not e.is_empty() else legacy
 
 
@@ -273,7 +301,7 @@ func _physics_process(_dt: float) -> void:
 	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
 		return
 	var a := actor as CharacterBody3D
-	if walking_in(a.global_position, a.velocity):
+	if walking_in(a.global_position, a.velocity) and not own_hall():
 		enter()
 
 
