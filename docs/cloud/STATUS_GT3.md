@@ -878,3 +878,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 19:08 UTC: GT3 takes 1229_190751_worldgen (country_sums on 86ae59887 and f0ba2d745).
 - 2026-12-29 19:16 UTC: heartbeat (running: 1229_190751_worldgen_gt3 country_sums_A_s1_r2, 1229_190751_worldgen_gt3 country_sums_B_s1_r2; 24 waiting)
 - 2026-12-29 19:26 UTC: GT3 takes of 1229_192356_motion-hi8e (8e1d793f): test_n_home_inside_e2e. Results in RES_1229_192356_motion-hi8e_gt3.md.
+- 2026-12-29 19:26 UTC: GT3 takes of 1229_192354_motion-hi86 (3437dfda): test_n_home_inside_e2e. Results in RES_1229_192354_motion-hi86_gt3.md.
