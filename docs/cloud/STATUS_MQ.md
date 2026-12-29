@@ -1,5 +1,13 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
+## 29 December (newest; kept true)
+**22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
+
+| Order | State |
+| --- | --- |
+| 1. `quests.director_strength` does nothing (`test_config_live_quests`) | being read |
+| 2. the townspeople's wishes and pleas carried onto the base | being read |
+
 ## HANDOFF, 25 December 20:56 UTC, for a new session on another account (the owner's word: finish and pause)
 Read this, then `docs/cloud/mq/HAMLETS.md` ("What stands") and `docs/cloud/mq/ENDINGS.md` (on `claude/cloud-mq-hamlets11`). Everything older below is history. Nothing of ours lives only in a container.
 
