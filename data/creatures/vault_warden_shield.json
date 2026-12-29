@@ -1,0 +1,57 @@
+{
+  "id": "vault_warden_shield",
+  "doc": "The Warden's shield where he let it fall. Written by tools/creatures/make_monsters.py; do not edit by hand.",
+  "texel": 0.22,
+  "bones": [
+    {"name": "body", "at": [0.0, 8.9, 0.0]}
+  ],
+  "parts": [
+    {"name": "stave0", "mat": "stone", "bone": "body", "smooth": 2, "bulge": 0.22, "lopsided": true, "at": [-0.572, 8.9, -2.6], "rot": [0, 71.8, 0], "c": 0.35, "rings": [{"s": -0.42, "w": 1.5, "h": 8.6}, {"s": 0.42, "w": 1.5, "h": 8.6}]},
+    {"name": "stave1", "mat": "stone", "bone": "body", "smooth": 2, "bulge": 0.22, "lopsided": true, "at": [0.0, 8.9, 0.0], "rot": [0, 90.0, 0], "c": 0.35, "rings": [{"s": -0.42, "w": 1.5, "h": 8.6}, {"s": 0.42, "w": 1.5, "h": 8.6}]},
+    {"name": "stave2", "mat": "stone", "bone": "body", "smooth": 2, "bulge": 0.22, "lopsided": true, "at": [-0.572, 8.9, 2.6], "rot": [0, 108.2, 0], "c": 0.35, "rings": [{"s": -0.42, "w": 1.5, "h": 8.6}, {"s": 0.42, "w": 1.5, "h": 8.6}]},
+    {"name": "shrim00", "mat": "gold", "bone": "body", "lopsided": true, "at": [-0.422, 17.3, -2.6], "rot": [0, 71.8, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shrim01", "mat": "gold", "bone": "body", "lopsided": true, "at": [0.15, 17.3, 0.0], "rot": [0, 90.0, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shrim02", "mat": "gold", "bone": "body", "lopsided": true, "at": [-0.422, 17.3, 2.6], "rot": [0, 108.2, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shrim10", "mat": "gold", "bone": "body", "lopsided": true, "at": [-0.422, 0.5, -2.6], "rot": [0, 71.8, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shrim11", "mat": "gold", "bone": "body", "lopsided": true, "at": [0.15, 0.5, 0.0], "rot": [0, 90.0, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shrim12", "mat": "gold", "bone": "body", "lopsided": true, "at": [-0.422, 0.5, 2.6], "rot": [0, 108.2, 0], "rings": [{"s": -0.52, "w": 1.55, "h": 0.5}, {"s": 0.52, "w": 1.55, "h": 0.5}]},
+    {"name": "shcross_up", "mat": "gold", "bone": "body", "lopsided": true, "at": [0.52, 8.5, 0.0], "rot": [0, 90, 0], "rings": [{"s": -0.2, "w": 0.5, "h": 6.6}, {"s": 0.2, "w": 0.5, "h": 6.6}]},
+    {"name": "shcross_bar", "mat": "gold", "bone": "body", "lopsided": true, "at": [0.5, 11.1, 0.0], "rot": [0, 90, 0], "rings": [{"s": -0.2, "w": 2.5, "h": 0.5}, {"s": 0.2, "w": 2.5, "h": 0.5}]},
+    {"name": "shboss", "mat": "iron", "bone": "body", "c": 0.4, "smooth": 2, "bulge": 0.22, "lopsided": true, "dir": -90, "rings": [{"s": -12.2, "x": 0.7, "v": 0.0, "w": 0.3, "h": 0.7}, {"s": -11.1, "x": 0.85, "v": 0.0, "w": 0.75, "h": 1.35}, {"s": -10.0, "x": 0.7, "v": 0.0, "w": 0.3, "h": 0.7}]},
+    {"name": "shcrack", "mat": "vein", "bone": "body", "loose": [0.1, 0.9], "lopsided": true, "tube": [[0.5, 15.5, 2.6, 0.1, 0.015], [0.62, 13.3, 1.7, 0.1, 0.07], [0.55, 12.3, 2.2, 0.1, 0.05], [0.5, 10.5, 1.9, 0.1, 0.015]]},
+    {"name": "shmoss", "mat": "moss", "bone": "body", "c": 0.2, "lopsided": true, "dir": -90, "rings": [{"s": -2.3, "x": 0.4, "v": -2.0, "w": 0.3, "h": 1.2}, {"s": -1.3, "x": 0.5, "v": -2.2, "w": 0.4, "h": 1.9}, {"s": -0.3, "x": 0.4, "v": -2.2, "w": 0.3, "h": 1.6}]}
+  ],
+  "mats": {
+    "stone": {"kind": "stone", "color": "stone"},
+    "gold": {"kind": "metal", "color": "gold"},
+    "iron": {"kind": "metal", "color": "iron"},
+    "moss": {"kind": "hair", "color": "moss"},
+    "vein": {"kind": "matte", "color": "vein"}
+  },
+  "finish": {
+    "all": {"grain": 0.09, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
+    "stone": {"grain": 0.045, "streak": 7, "top": 0.14, "under": 0.3, "edge": 0.12},
+    "gold": {"grain": 0.14, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
+    "iron": {"grain": 0.1, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05},
+    "moss": {"grain": 0.24, "streak": 2, "top": 0.07, "under": 0.2, "edge": 0.05}
+  },
+  "colors": {"stone": "#87847a", "stone_deep": "#54524b", "stone_lite": "#a8a497", "stone_dark": "#3f3d38", "gold": "#a37d36", "gold_deep": "#5b4620", "verdigris": "#5f8374", "moss": "#5c6b33", "iron": "#70726f", "vein": "#22313a"},
+  "paint": [
+    {"mode": "cut", "parts": ["stave2", "shrim02"], "y": [15.3, 99], "z": [2.7, 99]},
+    {"color": "stone_deep", "a": 0.55, "mats": ["stone"], "spots": {"scale": 3.4, "min": 0.56, "seed": 3}},
+    {"color": "stone_dark", "a": 0.75, "mats": ["stone"], "spots": {"scale": 0.85, "min": 0.8, "seed": 21}},
+    {"color": "verdigris", "a": 0.75, "mats": ["gold"], "spots": {"scale": 1.1, "min": 0.6, "seed": 5}}
+  ],
+  "coats": {
+    "plain": {}
+  },
+  "life": {"body": "body", "head": "head"},
+  "grand": true,
+  "stature": {"height": 1.11, "radius": 0.12, "length": 0.53, "clear": 0.0},
+  "impact": "stone",
+  "clips": {
+    "stand": {"cycle_s": 4.0},
+    "fall": {"once": true, "cycle_s": 0.9, "keys": [{"t": 0}, {"t": 0.3, "pose": {"body": [0, 0, -8]}}, {"t": 0.4, "pose": {"body": [0, 0, 24, 0, 1.0, 0]}}, {"t": 0.62, "pose": {"body": [0, 0, 84, 0, -6.6, 0]}}, {"t": 0.76, "pose": {"body": [0, 0, 78, 0, -5.6, 0]}}, {"t": 0.88, "pose": {"body": [0, 0, 89, 0, -7.4, 0]}}, {"t": 1, "pose": {"body": [0, 0, 88, 0, -7.4, 0]}}]},
+    "down": {"cycle_s": 4.0, "pose": {"body": [0, 0, 88, 0, -7.4, 0]}}
+  }
+}

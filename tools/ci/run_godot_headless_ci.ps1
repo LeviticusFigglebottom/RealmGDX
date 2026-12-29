@@ -420,6 +420,11 @@ $godotSuites = @(
     @{ Name = "test_door_way_round"; Script = "res://world/dungeons/tests/test_door_way_round.gd" },
     @{ Name = "test_arrow_stock"; Script = "res://items/tests/test_arrow_stock.gd" },
     @{ Name = "test_tree_felling"; Script = "res://scenes/valley/tests/test_tree_felling.gd" },
+    # The Vault Warden fought with the sword: his strokes, his words, what is kept of him; his table of answers; his body.
+    @{ Name = "test_vault_warden"; Script = "res://scenes/dungeon/tests/test_vault_warden.gd" },
+    @{ Name = "test_vault_warden_answers"; Script = "res://scenes/dungeon/tests/test_vault_warden_answers.gd" },
+    @{ Name = "test_vault_warden_body"; Script = "res://scenes/dungeon/tests/test_vault_warden_body.gd" },
+    @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     @{ Name = "test_under_fire"; Script = "res://world/dungeons/tests/test_under_fire.gd" },
     @{ Name = "test_valley_under_fire"; Script = "res://scenes/valley/tests/test_valley_under_fire.gd" },
     @{ Name = "test_brace"; Script = "res://combat/tests/test_brace.gd" },

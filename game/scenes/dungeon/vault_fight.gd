@@ -18,6 +18,7 @@ const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room
 const RING_MAX_VOX := 120              # the bones lie within 7.5 m of the altar (and 3 m out: the plan's entrance rule)
 const HERO_CLEAR_M := 3.0              # none stands within this of a hero when they rise
 const HEADROOM_VOX := 28               # a stand cell has this much air above it (1.75 m)
+const ENGAGED_M := 6.0                 # a foe awake this near: the hero is in a fight
 const DOWNED_S := 3.0                  # a downed hero lies this long, then wakes by the way in (`_wake`)
 const WAKE_GRACE_S := 8.0              # and nobody strikes him for this long (LivingValley.DEFEAT_WAKE_GRACE_S)
 const RATTLE := &"bone_rattle"
@@ -43,6 +44,7 @@ var fight: DungeonFight = null
 var lodgers: VaultLodgers = null        # cloud DB (P42, P41): what lives in the gaol; `bestiary` stays the bones alone
 var crypt: VaultCrypt = null            # cloud DB (P43): who keeps the crypt under the chapel
 var foes: VaultFoes = null              # both, as the hero's swing, lock and feel ask for them
+var warden: VaultWardenFight = null    # the statue, when he is taken on
 var _hitstop_t := 0.0
 var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
@@ -552,11 +554,45 @@ func rows() -> Array:
 	return out
 
 
+func foe_near(m: float) -> bool:
+	var h := fight_actor(0)
+	if h == null or bestiary == null:
+		return false
+	for rec: Dictionary in bestiary.occupants:
+		if bool(rec.alive) and bool(rec.awake) and bestiary.cell_to_world(rec.cell).distance_to(h.global_position) <= m:
+			return true
+	return false
+
+
+## A panel is open, or a blow has just landed: the fight stands still.
+func frozen_now() -> bool:
+	return bool(dungeon.call(&"is_reliquary_open")) or bool(dungeon.call(&"is_hazards_panel_open")) \
+		or bool(dungeon.call(&"is_alchemy_alcove_open")) or _hitstop_t > 0.0
+
+
+## The stand cell (volume voxels) nearest world point `p` and at least `clear_m` from `off`; (-1, -1, -1) without one.
+func stand_near(p: Vector3, off: Vector3, clear_m: float) -> Vector3i:
+	var want := bestiary.world_to_cell(p)
+	var from := bestiary.world_to_cell(off)
+	var out := Vector3i(-1, -1, -1)
+	var bd := INF
+	for c_v: Variant in _reach:
+		var c: Vector3i = c_v
+		var d := Vector2(c.x - want.x, c.z - want.z).length()
+		if d < bd and Vector2(c.x - from.x, c.z - from.z).length() * DungeonBestiary.S >= clear_m and DungeonOccupants._has_clearance(_reach, c):
+			bd = d
+			out = c
+	return out
+
+
 func _process(dt: float) -> void:
 	if bestiary == null or dungeon == null:
 		return
-	var frozen := bool(dungeon.call(&"is_reliquary_open")) or bool(dungeon.call(&"is_hazards_panel_open")) \
-		or bool(dungeon.call(&"is_alchemy_alcove_open")) or _hitstop_t > 0.0
+	if warden == null and fight_actor(0) != null:
+		var hw: Variant = dungeon.get(&"hazards_warden")
+		if hw is DungeonHazardsWarden and is_instance_valid(hw):
+			warden = VaultWardenFight.attach(self, hw)
+	var frozen := frozen_now()
 	_hitstop_t = maxf(0.0, _hitstop_t - dt)
 	if fight != null:
 		var hero: Variant = dungeon.get(&"vault_hero")
@@ -589,6 +625,11 @@ func _process(dt: float) -> void:
 		if a.is_down():
 			_downed_t[sl] = float(_downed_t.get(sl, 0.0)) + dt
 			if float(_downed_t[sl]) >= DOWNED_S:
+				if warden != null and is_instance_valid(warden) and warden.wake(sl):
+					bestiary.stand_down(sl)
+					_grace_t[sl] = WAKE_GRACE_S
+					_downed_t.erase(sl)          # the Warden has carried him to the way in
+					continue
 				_downed_t.erase(sl)
 				_wake(a, sl)
 		elif _downed_t.has(sl):
@@ -630,9 +671,14 @@ func _tell(sl: int, text: String, wound: String) -> void:
 func state() -> Dictionary:
 	var up := 0
 	var lying := 0
+	var fallen := 0
 	for rec: Dictionary in bestiary.occupants:
+		if String(rec.id) == VaultWardenFight.BODY_ID:
+			continue
 		if bool(rec.alive):
 			up += 1
 		elif bool(rec.get("dormant", false)):
 			lying += 1
-	return {"skeletons": bestiary.occupants.size(), "up": up, "dormant": lying, "seal_set": seal_set, "woken": woken}
+		else:
+			fallen += 1
+	return {"skeletons": up + lying + fallen, "up": up, "dormant": lying, "seal_set": seal_set, "woken": woken}

@@ -11,14 +11,17 @@ extends Node
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ValleyDefeatT := preload("res://scenes/valley/valley_defeat.gd")
-const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
+const MARK := "vault"                         # session.journey[MARK]: {taken, warden, surety_cp}; saved with the valley
 const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
+const SEAL := "wardens_iron_seal"
 
 var scene: Node3D = null
 var slot := 0
 var taken := false                            # what the saint kept has been carried off, now or on an earlier visit
 var took_now := false
+var warden := ""                               # what became of the Warden: "" he keeps his watch, "beaten", "relieved"
+var surety_cp := 0                            # what he holds of the traveller's purse, from a fight lost to him
 var coin_in := 0
 var ledger_in := {}
 var rules := {}                               # the journey's overrides (its defeat rules)
@@ -44,7 +47,7 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 	var j: Dictionary = session.get("journey") if session.get("journey") is Dictionary else {}
 	var mark: Dictionary = j.get(MARK, {}) if j.get(MARK) is Dictionary else {}
 	var gs: Variant = session.get("game_session")
-	var road := {"purse": purse, "taken": bool(mark.get("taken", false)), "rules": preload("res://core/journey_knobs.gd").overrides_of(session),
+	var road := {"purse": purse, "taken": bool(mark.get("taken", false)), "warden": String(mark.get("warden", "")), "surety_cp": int(mark.get("surety_cp", 0)), "rules": preload("res://core/journey_knobs.gd").overrides_of(session),
 		"falls_before": (j["defeats"] as Array).size() if j.get("defeats") is Array else 0,
 		"ironman": gs is GameSession and AutosaveManager.is_ironman_session(gs as GameSession)}
 	if not bool(road["taken"]):                  # DB (P24): the thing with a true line; the vault has no Chronicle of its own
@@ -59,8 +62,13 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 	var res := {}
 	if road.get("purse_out") is Dictionary and not (road["purse_out"] as Dictionary).is_empty():
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
-		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
-			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+		var mark := mark_of(road)
+		if session.get("journey") is Dictionary:
+			if mark.is_empty():
+				(session.get("journey") as Dictionary).erase(MARK)
+			else:
+				(session.get("journey") as Dictionary)[MARK] = mark
+		if bool(road.get("taken", false)):
 			if road.get("history") is Dictionary:
 				SiteHistory.mark_told(session, road["history"] as Dictionary, SiteHistory.VAULT)
 				_toast(host, SiteHistory.sentence(road["history"] as Dictionary))
@@ -78,6 +86,18 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 	if bool(road.get("ended", false)) and host.has_method(&"fell_elsewhere"):
 		host.call_deferred(&"fell_elsewhere", &"undead", ScreenWords.w("dungeon.vault_journey.in_place", {"place": place_words(String(road.get("from", "dungeon")))}))
 	return res
+
+
+## What is kept of a visit: only what is so. {} when he left everything as it was.
+static func mark_of(road: Dictionary) -> Dictionary:
+	var out := {}
+	if bool(road.get("taken", false)):
+		out["taken"] = true
+	if String(road.get("warden", "")) != "":
+		out["warden"] = String(road["warden"])
+	if int(road.get("surety_cp", 0)) > 0:
+		out["surety_cp"] = int(road["surety_cp"])
+	return out
 
 
 ## Cloud X: what befell him down there goes into the journey's own record of defeats, and his wounds are his at home too.
@@ -150,6 +170,8 @@ func _take_in(road: Dictionary) -> void:
 	falls_before = int(road.get("falls_before", 0)) + (road.get("falls", []) as Array).size()
 	ironman = bool(road.get("ironman", false))
 	history = road.get("history", {}) if road.get("history") is Dictionary else {}
+	warden = String(road.get("warden", ""))
+	surety_cp = int(road.get("surety_cp", 0))
 	if ledger == null:
 		return
 	if purse.get("ledger") is Dictionary and not (purse["ledger"] as Dictionary).is_empty():
@@ -247,6 +269,39 @@ static func relics(data: CraftingData) -> Array[ItemModel]:
 		it.record_event("found", 0, it.crafted_year, 0, "", "The Sunken Vault", String(GearCatalog.thing_row(String(row["item_id"])).get("story", "")))
 		out.append(it)
 	return out
+
+
+## The Warden has struck him down: a part of the purse is laid on the plinth. Returns what he took.
+func lay_surety(share: float, most: int) -> int:
+	var c := mini(floori(coin() * share), most - surety_cp)
+	if c <= 0:
+		return 0
+	_set_coin(coin() - c)
+	_purse_seen = -1
+	surety_cp += c
+	return c
+
+
+## The Warden is done with his watch: "beaten" or "relieved". The seal goes into the pack, what he held of the purse comes
+## back with `more` on top of it. Once in a journey. Returns what he gave back of the traveller's own.
+func warden_done(how: String, more: int) -> int:
+	if warden != "":
+		return 0
+	warden = how
+	var back := surety_cp
+	surety_cp = 0
+	_set_coin(coin() + back + more)
+	_purse_seen = -1
+	if ledger != null and ledger.is_slot_active(slot):
+		var it := GearMaker.make(ledger.data, SEAL, {"seed": 1, "person": 0, "salt": 9, "place": "the Sunken Vault", "wealth": "middling"})
+		if it == null:
+			push_error("VaultJourney: items.json does not know %s" % SEAL)
+		else:
+			it.record_event("found", 0, it.crafted_year, 0, "", "The Sunken Vault", String(GearCatalog.thing_row(SEAL).get("story", "")))
+			var r := ledger.add_item(slot, it)
+			if not bool(r.get("ok", false)):
+				push_error("VaultJourney: the seal did not come into the pack: %s" % String(r.get("error", "")))
+	return back
 
 
 ## One health and one purse. The panels' own fighter carries the hero's health; what the Warden takes from him there, the

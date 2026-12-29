@@ -58,7 +58,8 @@ var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
 var turned_n := 0                      # false strokes shown so far
-var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
+var _told: Dictionary = {}            # blow -> how often its words have come up (_words_for)
+var _hurt_run: Dictionary = {}        # blow -> how often running it has hurt the hero
 var _cur: Dictionary = {}
 var _room: Dictionary = {}            # action -> {next: sim time}
 var _dark_until := -1.0
@@ -362,8 +363,15 @@ func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 # ------------------------------------------------------------------ the frame
 
 func _ready() -> void:
-	if best != null and not best.combat_hit.is_connected(on_hit):
+	if best != null:
+		_listen()
+
+
+func _listen() -> void:
+	if not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
+	if not best.enemy_attack_resolved.is_connected(_on_his_blow):
+		best.enemy_attack_resolved.connect(_on_his_blow)
 
 
 func _process(_dt: float) -> void:
@@ -429,20 +437,10 @@ func step() -> void:
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
 		if String(w.stroke) != "":
-			if not _told.has(w.stroke):
-				_told[w.stroke] = true
-				var ts := DbBossBook.line(card, "tells/%s" % String(w.stroke))
-				if String(w.read) != "":
-					ts += " " + DbBossBook.line(card, "reads/%s" % String(w.read))
-				if known(striker):
-					ts += " " + DbBossBook.line(card, "answer/%s" % String(w.stroke))
-				_say_tell(ts)
+			_say_tell(_words_for(String(w.stroke), String(w.read), striker))
 			_cue(fight.phase, "stroke_" + String(w.stroke))
 		if String(w.sig) != "":
-			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
-			if known(striker):
-				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
-			_say_tell(t)
+			_say_tell(_words_for(String(w.sig), String(w.read), striker))
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
@@ -452,7 +450,7 @@ func step() -> void:
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
 		turned_n += 1
-		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		_say_tell(_words_for("turned", String(_cur.read), int(who.get("slot", 0))))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty():
@@ -1151,6 +1149,44 @@ func _ended(result: String, forfeit := false) -> void:
 
 
 # ------------------------------------------------------------------ words
+
+## Does this player know what answers his blows (a weakness learnt; the Vault Warden tells it himself when he is asked)?
+func _names_answers(striker: int) -> bool:
+	return known(striker)
+
+
+## What is said as `blow` is raised (a stroke, a signature, or "turned": a feint shows itself). Two sentences every time are
+## a lesson and not a fight (lead): the first time the whole line, the second its short half, after that nothing, for the
+## body, the light and the sound say it; but whoever it has hurt twice running is told again. In a journey that calls the
+## blows (DelveWits) the whole line stands every time.
+func _words_for(blow: String, read: String, striker: int) -> String:
+	var n := int(_told.get(blow, 0)) + 1
+	_told[blow] = n
+	var again := bool(boss_rec().get("callout", false)) or int(_hurt_run.get(blow, 0)) >= 2
+	if n == 2 and not again:
+		var short := DbBossBook.line(card, "short/" + blow)
+		var what := DbBossBook.line(card, "short/" + (read if read != "" else "guard"))
+		return (short + " " + what).strip_edges() if blow == "turned" else (short if short != "" else what)
+	if n > 2 and not again:
+		return ""
+	if blow == "turned":
+		return DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/" + read)
+	var t := DbBossBook.told(card, blow, read)
+	if _names_answers(striker):
+		t += " " + DbBossBook.line(card, "answer/" + blow)
+	return t
+
+
+## One of his blows has been dealt with, one way or another.
+func _on_his_blow(info: Dictionary) -> void:
+	if finished or String(info.get("attacker_id", "")) != boss_id or _cur.is_empty():
+		return
+	var blow := String(_cur.get("stroke", ""))
+	if blow == "":
+		blow = String(_cur.get("sig", ""))
+	if blow != "":
+		_hurt_run[blow] = int(_hurt_run.get(blow, 0)) + 1 if String(info.get("result", "")) in ["hit", "downed", "killed", "guard_break"] else 0
+
 
 func _say(t: String) -> void:
 	var s := t.strip_edges()

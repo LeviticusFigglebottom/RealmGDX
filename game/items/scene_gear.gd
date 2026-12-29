@@ -45,8 +45,9 @@ static func family_of(lo: WeaponLoadoutController) -> StringName:
 
 
 ## Puts what `lo` has in hand into `hero`'s hands, and into his first-person view. Returns the weapon node (null = fists).
-static func arm(hero: RigActor, pc: PlayerController, lo: WeaponLoadoutController) -> Node3D:
-	var fam := family_of(lo)
+## `put_up`: his hands are free for a while, whatever the loadout says (as LivingValley.set_hands_stowed).
+static func arm(hero: RigActor, pc: PlayerController, lo: WeaponLoadoutController, put_up := false) -> Node3D:
+	var fam := &"" if put_up else family_of(lo)
 	hero.family = fam
 	if hero.fsm != null:
 		hero.fsm.family = fam if fam != &"" else &"blade"
@@ -54,8 +55,8 @@ static func arm(hero: RigActor, pc: PlayerController, lo: WeaponLoadoutControlle
 		hero.anim.family = fam
 		hero.anim.bow_draw_weight = 0.0
 	hero.set_weapon_stance(StringName(String(lo.get_active_moveset().get("stance_id", ""))))
-	var wpn := lo.build_active_weapon_node()
-	var sh := lo.build_active_shield_node()
+	var wpn := lo.build_active_weapon_node() if not put_up else null
+	var sh := lo.build_active_shield_node() if not put_up else null
 	if hero.rig == null:
 		for n: Node in [wpn, sh]:
 			if n != null:
@@ -70,6 +71,6 @@ static func arm(hero: RigActor, pc: PlayerController, lo: WeaponLoadoutControlle
 				PlayerController._layer_all(n, PlayerController.FP_HIDE_LAYER)
 		pc._weapon_seen = wpn
 		if pc.vm != null and is_instance_valid(pc.vm):
-			pc.vm.set_weapon(lo.build_active_weapon_node(), fam)
-			pc.vm.set_shield(lo.build_active_shield_node())
+			pc.vm.set_weapon(lo.build_active_weapon_node() if not put_up else null, fam)
+			pc.vm.set_shield(lo.build_active_shield_node() if not put_up else null)
 	return wpn
