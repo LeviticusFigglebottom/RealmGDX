@@ -1,0 +1,11 @@
+# Request 1229_194958_worldgen
+- lane: worldgen
+- branch: claude/prod-worldgen-r29
+- commit: 9da8f3e3423ec340b33f97a9c25087decd28177c
+- suites: test_every_script_loads test_region_plan test_village_ground test_settlement_dress test_quarter_edge test_quarter_edge_places
+- on B first the script check; if a script does not compile, stop and say so.
+- And the comparison of REQ_1229_190751 once more, with B = 9da8f3e3423ec340b33f97a9c25087decd28177c: are old journeys' countries the same, bit for bit?
+- A = 86ae59887d17f9c17901e4ab49d78837c8509591 as before: whoever still has its sums (GT3) need not lay them again.
+- On B: `REALM_REGION=1 godot --headless --path game --script res://world/region/tools/country_sums.gd -- seeds=1,6 revs=0,1,2` (split by seed and number as you like), `grep '^SUM' | sort`, diff against A.
+- Expected on B only: every place's `shape` and `own_houses`. Anything else that differs is what we look for: the names of the first 40, and how many for each seed and number.
+- Last, a planted fault for test_region_plan's new rows, in a scratch copy, not committed: in game/world/region/region_plan_inputs.gd `build`, make the line `if country_rev >= RegionSwitch.GROUNDED:` read `if country_rev >= RegionSwitch.MOUTHS:`. The three rows of country number 2 must go red and the three of number 3 stay green.
