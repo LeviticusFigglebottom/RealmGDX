@@ -1,3 +1,13 @@
-# Result 1229_202626_motion-ease8e_gt4 (part)
-- branch: claude/prod-motion-r29 @ 8e1d793f
-- taken by GT4: test_at_ease. What is not named here is not mine, 20:27 UTC
+# Result 1229_202626_motion-ease8e_gt4 (final)
+- branch: claude/prod-motion-r29; run on 8e1d793f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_at_ease | --fixed-fps 60 | RED (exit 1) | 386 | 3.2 | 0 | - | 8e1d793f |
+
+test_at_ease, the failing lines:
+```
+  [FAIL] small: ride arms_hip touches him -- off him 6.0 cm (rondel_dagger tower_shield), into him 0.0 cm (arming_sword heater_shield; hips, -20 cm under the seat's middle)
+  [FAIL] small: ride stow_hip touches him -- off him 6.0 cm (rondel_dagger tower_shield), into him 0.0 cm (battle_axe kite_shield; upper_leg_l, 3 cm under the seat's middle)
+```
