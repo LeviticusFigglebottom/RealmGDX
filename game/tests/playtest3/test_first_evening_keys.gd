@@ -12,7 +12,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/playtest3/test_first_evening_keys.gd
 
 const QP := preload("res://tests/gauges/fun_qa_lib.gd")
-const VICTIM := &"tobble"
+var victim := &"tobble"             # or, when he has gone out, the next of the guests who sits here (_killing)
 
 var _fails := 0
 var _n := 0
@@ -272,7 +272,24 @@ func _killing() -> void:
 	var b := _bubble()
 	var store: Object = b.get(&"store")
 	var pc := inn.get(&"pc") as PlayerController
-	var man := _npc(VICTIM)
+	var in_here: Array = []
+	for _i in 60:                         # by day the regulars are out: whoever comes in first
+		for id: int in b.get(&"npcs"):
+			var n: Node3D = (b.get(&"npcs") as Dictionary)[id]
+			var k := StringName((store.get(&"extra") as Dictionary)[id].get("key", ""))
+			if bool(n.call(&"is_present")) and not (k in [&"marta", &"rusk"]):
+				in_here.append(k)
+		if not in_here.is_empty():
+			break
+		await _frames(60)
+	print("INFO in the room: ", in_here)
+	if &"tobble" not in in_here and not in_here.is_empty():
+		victim = in_here[0]
+	var man := _npc(victim)
+	if in_here.is_empty() or man == null:
+		_ok("FE5", false, "one of the guests is in the room")
+		return
+	print("INFO he goes for ", victim)
 	var vid := int(man.get(&"actor_id"))
 	var said: Array = []
 	b.connect(&"caption", func(t: String, _k: String) -> void: said.append(t))
@@ -337,7 +354,7 @@ func _killing() -> void:
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
 	var again := await _enter()
-	var there: Node3D = _npc(VICTIM) if again else null
+	var there: Node3D = _npc(victim) if again else null
 	var lies := there != null and bool(there.get(&"dead")) and bool(there.call(&"is_down"))       # the same evening: his body may still lie there
 	_ok("FE7", again and (there == null or not bool(there.call(&"is_present")) or lies), "in again: he does not sit at his place", [again, there != null and bool(there.call(&"is_present")), lies])
 

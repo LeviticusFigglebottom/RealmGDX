@@ -1200,6 +1200,8 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
+	if _goes_to_it_in_the_hall(t):
+		return t
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
 		return {}
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
@@ -1207,6 +1209,24 @@ func interact_target(slot: int) -> Dictionary:
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
 	return t
+
+
+## In the Flagon's own hall the dice and the singer's place stand among full benches: a guest is always nearer, and in the first
+## hour the second of the two was held back as one new thing too many (the old room held nothing back). Whoever has stopped there
+## and looks at it has it.
+func _goes_to_it_in_the_hall(t: Dictionary) -> bool:
+	var kind := String(t.get("kind", ""))
+	if not (kind in ["table", "stage"]) or not (host is LivingValley) or not FlagonDoor.of(host).own_hall() \
+			or ValleyKeyGate.fight_on(host) != &"" or not ThemeTown.offers("key:" + String(PACED_AS[kind])):
+		return false
+	var lv := host as LivingValley
+	var fh := ValleyFirstHour.of(lv)
+	var to := (table_pos if kind == "table" else stage_pos) - lv.player_actor.global_position
+	var fwd := lv.interact_forward()
+	if not fh.stands_before_one() or Vector2(to.x, to.z).normalized().dot(Vector2(fwd.x, fwd.z).normalized()) < cos(deg_to_rad(InteractPick.CENTRE_DEG)):
+		return false
+	fh.meet(String(PACED_AS[kind]))
+	return true
 
 
 ## Those who stand there for his sake: whom he is to meet, and who comes to tell him something.

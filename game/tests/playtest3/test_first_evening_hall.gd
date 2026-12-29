@@ -58,7 +58,7 @@ func _saved_and_back(after: String) -> void:
 func _use(at: Vector3, stop: float) -> String:
 	var how: String = await p.go(at, stop, false)
 	p.look_at(at)
-	await p.frames(6)
+	await p.frames(45)                  # (he stops before it: first_hour.json stands_s)
 	var said: String = p.hud_prompt()
 	await p.key("E")
 	await p.frames(20)
