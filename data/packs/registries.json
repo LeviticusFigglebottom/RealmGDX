@@ -5285,6 +5285,11 @@
    "collections": []
   },
   {
+   "id": "world.quarter_day",
+   "match": "world/quarter_day.json",
+   "collections": []
+  },
+  {
    "id": "world.city_day",
    "match": "world/city_day.json",
    "collections": []
