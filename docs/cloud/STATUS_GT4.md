@@ -563,3 +563,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-29 21:27 UTC (running: 1229_210244_perf-ask_gt4 test_key_as_told_country,1229_210244_perf-ask_gt4 a copy of test_key_as_told that leaves out each life piece in turn (trial); 13 waiting)
 - heartbeat 2026-12-29 21:45 UTC (running: 1229_210244_perf-ask_gt4 test_town_services_gate; 7 waiting)
 - heartbeat 2026-12-29 22:03 UTC (running: 1229_211232_rooms_gt4 test_m7_structures_integrated,1229_210244_perf-ask_gt4 test_town_services_gate,1229_213807_ui-mark_gt4 test_every_script_loads; 15 waiting)
+- heartbeat 2026-12-29 22:21 UTC (running: 1229_210244_perf-ask_gt4 test_town_services_gate,1229_213807_ui-mark_gt4 test_wide_country_down; 8 waiting)
