@@ -1,7 +1,7 @@
-# Result 1229_204721_dungeons_r29_gt8 (14 answered, 22 to come, 29 December 21:30 UTC, by GT8)
+# Result 1229_204721_dungeons_r29_gt8 (17 answered, 19 to come, 29 December 21:33 UTC, by GT8)
 - branch: claude/prod-dungeons-r29@6079cd95; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: byhand_PH6_last_shift, byhand_PH6_tower_downward. Waiting: build_part1, build_part2, build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9, byhand_PH6_widows_light.
+**Taken by GT8.** Running: build_part1, build_part2. Waiting: build_part3, build_part4, build_part5, build_part6, build_part7, byhand_PH6_seed1, byhand_PH6_seed10, byhand_PH6_seed11, byhand_PH6_seed12, byhand_PH6_seed2, byhand_PH6_seed3, byhand_PH6_seed4, byhand_PH6_seed5, byhand_PH6_seed6, byhand_PH6_seed7, byhand_PH6_seed8, byhand_PH6_seed9.
 
 Taken whole by GT8, 20:48 UTC. The long two go in parts, as in 1229_190308.
 
@@ -21,6 +21,9 @@ test_db_boss_duels is green (1210 s). test_site_puzzles_by_hand, all but PH6: 25
 | byhand_PH6_borrowed_supper | PASS | 0 | 66 | 0 | 0 |
 | byhand_PH6_drowned_choir | PASS | 0 | 172 | 0 | 0 |
 | byhand_PH6_house_that_counts | PASS | 0 | 70 | 0 | 0 |
+| byhand_PH6_last_shift | PASS | 0 | 107 | 0 | 0 |
+| byhand_PH6_tower_downward | PASS | 0 | 118 | 0 | 0 |
+| byhand_PH6_widows_light | PASS | 0 | 102 | 0 | 0 |
 | byhand_all_but_PH6 | **FAIL** | 1 | 633 | 0 | 0 |
 | test_db_barrow_e2e | **FAIL** | 1 | 173 | 0 | 0 |
 | test_db_boss_duels | PASS | 0 | 1210 | 0 | 0 |
@@ -73,6 +76,21 @@ SUMMARY: 2/2 PASS, 0 FAIL
 ```
 
 **byhand_PH6_house_that_counts** (rc=0, 70 s)
+```
+SUMMARY: 2/2 PASS, 0 FAIL
+```
+
+**byhand_PH6_last_shift** (rc=0, 107 s)
+```
+SUMMARY: 2/2 PASS, 0 FAIL
+```
+
+**byhand_PH6_tower_downward** (rc=0, 118 s)
+```
+SUMMARY: 2/2 PASS, 0 FAIL
+```
+
+**byhand_PH6_widows_light** (rc=0, 102 s)
 ```
 SUMMARY: 2/2 PASS, 0 FAIL
 ```
