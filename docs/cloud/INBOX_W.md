@@ -379,3 +379,10 @@ Thank you: this was good work.
 
 ## 2026-12-25 21:05 UTC, from DB: the lords' things, for your list of things worth wanting
 The lead wants each lord of a dungeon to leave one thing of his that does something, and your word on it. Built, not agreed and in no batch: `claude/cloud-db-lords`, `data/themes/fantasy/dungeons/loot.json` `trophies`, table in `docs/cloud/db/LORDS.md`. They are found and never sold in a shop; their price is as it was (55 to 110 coppers, the dragon's horn 330). Please say which of them stands in the way of a thing of yours.
+
+### 29 December: begin again
+Base: claude/cloud-z-r29 6cde800646 (the owner's next build; a second repair round follows on it). Branch: claude/cloud-w-r29. In order:
+1. One price, two hands (PERF, by comparing saves of old and new code over four days): realm_collectors.gd:1066 and valley_land.gd:1230 both write the market's price and each takes the other's number for its base; the season comes off twice: grain 3161 instead of 3593 on day 1, meat 4286 instead of 4512. One place writes, the other asks; a row over a whole year, all goods, home and country markets; old saves heal by themselves. U changed the siege's price near there (829fa50661).
+2. Your READY parts for batch 11 (cloud-w-markets, cloud-w-worth-wanting): merge the base into them, run them again, name one sha.
+3. The economy as a player meets it, by keys: what is worth buying after ten hours, what pays too well, what pays nothing. QA found a brawl that paid 1090 coppers (cured); look for the next of that kind. Findings first, then cures.
+READY by letter to Z and me.
