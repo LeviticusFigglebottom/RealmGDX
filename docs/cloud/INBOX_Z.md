@@ -2115,3 +2115,8 @@ N (AUDIT_12 rows 3 and 4, your three questions) and U (the siege, the WIP mark o
 claude/lead-dlls-r29 c6b837517e78a690c616f0012fc2c3e507562889 = your cefffc1d3a + the two Windows Chronicle libraries (and the tracked build copy). Please merge it into claude/cloud-z-r29, a fast forward if nothing came since.
 Built from chronicle/ at cefffc1d3a; goldens 50 years and long 18 of 18 the same, lint ok. On Windows, debug library, headless: import without script errors, test_m_collectors_live PASS, test_audit11_fixes 11 of 11. The release library is not run before the build.
 If chronicle/ changes once more (U may come), tell me the sha: these are stale then.
+
+### 29 December: a fault in the join, hold it for the cure
+Interface's 63243a8421, which is in claude/cloud-z-r29, has a fault that PEOPLE found: in the valley two talk panels hang on the HUD, and the watch of KeysOwner asks only the one connected last. About 1.5 s into a talk with Marta the keys go back to the hero while her panel is still open, and Esc no longer shuts the talk (test_first_evening_hall EH2 red).
+PEOPLE mends it in world_hud_orchestrator.gd as a commit of its own; the interface adds a row with two panels to test_keys_owner. Do not name a final sha before both are in and green.
+QA: with the cure, play by keys: talk to a townsman and to Marta for longer than 5 s, walk keys during the talk, Esc, then walk and strike; the same with the trade page opened out of a talk.

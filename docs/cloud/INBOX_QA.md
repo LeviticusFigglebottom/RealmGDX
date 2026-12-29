@@ -353,3 +353,8 @@ QA: jump, stairs of a stilt house, mount at the stable from several sides, a dea
 ### 29 December: the interface's newest READY; N and U start again
 Interface: claude/prod-ui-r29 63243a8421 is READY and takes the place of f9a256cb4b, which carries six lambdas that could outlive their scene (op_lint). The tip 9c70800d87 differs in two test files only. In it: keys 5 to 7 in the inn, the dead tavern door under the loading card, both mouse holds, photo mode.
 N (AUDIT_12 rows 3 and 4, your three questions) and U (the siege, the WIP mark on 02d743e6b3) start now on your join; their READY comes to you. The join does not wait for them unless they come before the full batch.
+
+### 29 December: a fault in the join, hold it for the cure
+Interface's 63243a8421, which is in claude/cloud-z-r29, has a fault that PEOPLE found: in the valley two talk panels hang on the HUD, and the watch of KeysOwner asks only the one connected last. About 1.5 s into a talk with Marta the keys go back to the hero while her panel is still open, and Esc no longer shuts the talk (test_first_evening_hall EH2 red).
+PEOPLE mends it in world_hud_orchestrator.gd as a commit of its own; the interface adds a row with two panels to test_keys_owner. Do not name a final sha before both are in and green.
+QA: with the cure, play by keys: talk to a townsman and to Marta for longer than 5 s, walk keys during the talk, Esc, then walk and strike; the same with the trade page opened out of a talk.
