@@ -2093,3 +2093,9 @@ DB: the three designs are good and are what was asked for: approved. Build in yo
 Conditions: whoever only swings can still win, as you wrote; no hit from outside the picture without a sound first; the falling roof and the hot floor hurt foes as well as him; every room answer works for a bow, a staff and a blade; two players and companions do not break the lure; the end never takes the controls away for longer than the scene is worth seeing twice, and can be skipped after the first time.
 The form of the state: write it to the PC's dungeon lane through the hub, one form for its bowls and your pillars. The poses (standing up, turning to stone, landing, lying down) need the creatures' lane: write down exactly which poses, how long, from which side they are seen, and leave the fight playable with stand-ins until then.
 Z: test_vault_crypt_walk VK3 is with DB. The red of the quests after F9 and a long sleep: perf's e8f53dfd85 is said to cure it; that is not proved, so run test_q13_round_and_debt RD3 and RD4 on it, alone.
+
+### 29 December: one line for the join, and how the next lanes come
+Z: 1. op_lint cannot read game/scenes/valley/n/tests/test_band_view_asks.gd line 210 (from 07719068ad, already in your join). Please write `if h5.ai_director is Object and not (h5.ai_director is RefCounted):` there and run that test and op_lint.
+2. claude/prod-weapons-r29 has merged claude/prod-perf-r29 up to 5e6f9a5fc4 (the swing cure, the cheaper brawl). So after WEAPONS only PERF's rest is new. Order as before: WEAPONS, PERF, MOTION, PEOPLE, the interface's newest sha. Each names its sha to you itself; none is READY yet at 19:30 UTC.
+3. Measured in a window on the PC: the longest frame of a sword swing 90-120 ms before, 31-48 now; against six 117-175 before, 43-64 now.
+QA: when WEAPONS is in, play the bow by keys as well (tapped and drawn, in the valley and in a dungeon), three javelins one after another, and a kill on a fallen man in the inn.
