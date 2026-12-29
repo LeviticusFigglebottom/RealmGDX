@@ -13,6 +13,8 @@ PH6 (played from the door to the end) comes by place and by seed; from the secon
 **The six places laid out by hand are played from the door to the end, all green** (borrowed_supper, drowned_choir, house_that_counts, last_shift, tower_downward, widows_light).
 **test_site_dungeon_build:** one red, `beast_nest` seed 8919 tier 2, level 0: the stair K00 cannot be reached. The same seed and stair were red on claude/prod-content on 23 December (1223_113102); and it is red on fed5ee5cde too (row FED5EE5C_build_beast_nest), so not of this branch. All other kinds are green.
 
+**test_site_puzzles_by_hand, PH6: all twelve seeds and the six places laid out by hand, 150 places, are played from the door to the end, all green.**
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | FED5EE5C_build_beast_nest | **FAIL** | 1 | 96 | 0 | 0 |
