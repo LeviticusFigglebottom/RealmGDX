@@ -149,7 +149,7 @@ func _edges(wild: ValleyPlaces, enc: WildEncounters) -> Array:
 		n += 1
 		var a := WildEncounters.town_at(lv, pos)
 		var b := _long_town_at(pos)
-		var same := a["in_town"] == b["in_town"] and a["town_idx"] == b["town_idx"] and a["town_sid"] == b["town_sid"] and absf(float(a["town_m"]) - float(b["town_m"])) < 0.001
+		var same: bool = a["in_town"] == b["in_town"] and a["town_idx"] == b["town_idx"] and a["town_sid"] == b["town_sid"] and absf(float(a["town_m"]) - float(b["town_m"])) < 0.001
 		var e := WildEncounters.town_edges_m(lv, pos)
 		var le := [maxf(0.0, Vector2(pos.x, pos.z).length() - float(WildEncounters._pacing().get("town_clear_m", 85.0)))]
 		for t: Dictionary in WildEncounters.towns(lv):
@@ -263,6 +263,7 @@ func _run() -> void:
 	var ea := _earth() if lv.world.earth != null else [0, ["no earth"], 0]
 	_ok("PS5", int(ea[2]) > 10 and (ea[1] as Array).is_empty(), "dug ground is never called clear", "%d asked, %d holes, %d wrong: %s" % [ea[0], ea[2], (ea[1] as Array).size(), str((ea[1] as Array).slice(0, 3))])
 
+	wild._speed = 0.0                       # (running, nobody hears farther than a step)
 	wild._plan_reach[0] += 1.0
 	var p1 := (_tables(wild)[1] as Array).size()
 	var p2 := (_places(wild)[1] as Array).size()
