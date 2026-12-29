@@ -49,12 +49,15 @@ func way_to(at: Vector3, stop: float) -> Array[Vector3]:
 	cap.height = 1.3
 	var o := a.global_position
 	var step := 0.2
+	var no: Array[RID] = [a.get_rid()]
+	for n0: RigActor in people():                          # (people step aside)
+		no.append(n0.get_rid())
 	var was := {Vector2i.ZERO: Vector2i.ZERO}
 	var line: Array[Vector2i] = [Vector2i.ZERO]
 	var i := 0
 	var end := Vector2i(9999, 0)
 	var near := INF
-	while i < line.size() and i < 9000:
+	while i < line.size() and i < 30000:
 		var c := line[i]
 		i += 1
 		var q := o + Vector3(c.x * step, 0, c.y * step)
@@ -71,7 +74,7 @@ func way_to(at: Vector3, stop: float) -> Array[Vector3]:
 			var qp := PhysicsShapeQueryParameters3D.new()
 			qp.shape = cap
 			qp.collision_mask = 1
-			qp.exclude = [a.get_rid()]
+			qp.exclude = no
 			qp.transform = Transform3D(Basis.IDENTITY, o + Vector3(k.x * step, 0.32 + cap.height * 0.5, k.y * step))
 			if sp.intersect_shape(qp, 1).is_empty():
 				was[k] = c
