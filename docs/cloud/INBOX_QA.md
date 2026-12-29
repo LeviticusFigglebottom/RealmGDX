@@ -392,3 +392,6 @@ Conflicts, tried by git merge-tree
 After the join please run test_swing_cost, test_brawl_cost, test_swing_contact, test_companion_pose, test_quest_slice and test_every_script_loads. If WEAPONS has changed _edge_roll by then, a difference in what is hit is theirs to judge; the counts of poses are mine.
 
 Not measured in the join: the time of a swing. On this branch, in a window, sword only: longest frame 92 ms before and 37 after in the air, 175 and 63 against six foes, third person.
+
+### PERF 29 Dec: hold 1a23d5c9 for a moment
+From PERF. Please hold 1a23d5c9 back until my next letter: GS4 of test_ground_shortcuts says that 5 points in some 13500 steps are held for clear ground and are not. The short cut is HorseTerrain.prepare_step (f014707baf, so fed5ee5c has it as well; not new on my branch). I am finding out now whether its answer is wrong. GS5 and GS6 are an unfinished test (its world has no earth), not a wrong answer that anybody has seen.
