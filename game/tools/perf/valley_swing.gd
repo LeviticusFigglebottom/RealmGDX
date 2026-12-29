@@ -177,6 +177,8 @@ func _run() -> void:
 	var turns: Array = [["plain", 3]]
 	if EngineDebugger.is_active() and only != "plain":
 		turns.append(["profiled", 2])
+	if only == "fight":
+		turns = []
 	for turn: Array in turns:
 		for view: StringName in [&"tp", &"fp"]:
 			if only in ["tp", "fp"] and String(view) != only:

@@ -514,6 +514,7 @@ func _run_job(job: StringName) -> void:
 
 var _quest_slice: Dictionary = {}       # incremental QuestDirector.sync_slice_begin state
 const QUESTS_FRAME_USEC := 4000
+var quests_a_frame := 8                 # at most, whatever the time says
 
 ## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
 ## already under way begins again).
@@ -534,7 +535,7 @@ func _sync_quests() -> void:
 		if not _quest_slice.is_empty():
 			_jobs.push_front(&"quests")          # materialization starts next frame so ctx build never stacks with it
 		return
-	var done := qd.sync_slice_step(session.chronicle, session.quest_log, _quest_slice, QUESTS_FRAME_USEC, 8)
+	var done := qd.sync_slice_step(session.chronicle, session.quest_log, _quest_slice, QUESTS_FRAME_USEC, quests_a_frame)
 	qd.skip_settled_closed = was
 	if done:
 		_quest_slice = {}
