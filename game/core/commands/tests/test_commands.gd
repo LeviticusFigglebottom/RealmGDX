@@ -53,6 +53,11 @@ func _init() -> void:
 	var rt := GameCommand.decode((got[2] as GameCommand).encode())
 	ok(rt.op == &"attack_press" and rt.args["dir"] == &"right" and rt.slot == 1 and rt.client_seq == 1, "encode/decode round trip")
 	ok(bus.journal.size() == 5, "journal holds every dispatched command")
+	# playtest 3, A9: a page (the pack, the bench, the market) sends for the same slot; the player's own source is heard after it
+	ok(bus.submit(GameCommand.make(1001, &"equip", {"family": &"blade"}, s0, int(slots.row(s0).get("last_client_seq", 0)) + 1)) == "", "a page puts something on")
+	ok(a.send(&"move", {"dir": Vector3(0, 0, 1)}) == "", "and he still walks")
+	ok(a.send(&"jump") == "" and a.seq() == int(slots.row(s0)["last_client_seq"]), "one counter for one slot")
+	bus.flush()
 	slots.leave(s1)
 	ok(b.send(&"jump") != "" and slots.count() == 1, "left slot rejected")
 	ok(CommandOps.register(&"test_op", CommandOps.Route.BUBBLE, ["x"]) and CommandOps.has(&"test_op"), "runtime op register")

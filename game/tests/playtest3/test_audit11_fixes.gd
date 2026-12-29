@@ -20,6 +20,11 @@ func _ok(tag: String, cond: bool, msg: String, detail := "") -> void:
 		print("[FAIL] [%s] %s%s" % [tag, msg, (" (" + detail + ")") if detail != "" else ""])
 
 
+class HostStub extends Node:
+	var session: Object
+	var local_slot := 0
+
+
 func _run() -> void:
 	print("=== AUDIT 11 & STEP 4 REGRESSION SUITE ===")
 	_test_row1_matter_suppresses_gossip()
@@ -36,25 +41,27 @@ func _run() -> void:
 
 
 func _test_row1_matter_suppresses_gossip() -> void:
-	# Verify SettlementTalk._decorate source strips greet/quirk openers and suppresses trailing gossip when ValleyHamlets emits a deed line.
-	var src := FileAccess.get_file_as_string("res://world/settlement/settlement_talk.gd")
-	var has_guard := src.contains("var matter_spoke :=") and src.contains("if matter_spoke:") and src.contains("in [\"greet\", \"quirk\", \"smalltalk\"]")
-	# Also verify the exact line-filtering logic directly.
-	var pre_lines := 2
-	var post_lines: Array = [
-		{"who": 1, "text": "Ooh, what's that? What does it do?", "kind": "quirk"},
+	var before: Array = [
 		{"who": 1, "text": "Good day.", "kind": "greet"},
-		{"who": 1, "text": "If I say it aloud we eat nettles till spring.", "kind": "deed"},
+		{"who": 1, "text": "Grain is dear this week.", "kind": "town"},
+		{"who": 1, "text": "The old king is dead.", "kind": "town", "fate": 7},
+		{"who": 1, "text": "You drove off the wolves.", "kind": "deed"},
+		{"who": 1, "text": "Ooh, what's that? What does it do?", "kind": "tic"},
+		{"who": 1, "text": "I need a pair of hands.", "kind": "hook"},
 	]
-	var kept: Array = []
-	for i in post_lines.size():
-		var ln: Dictionary = post_lines[i]
-		if i < pre_lines and String(ln.get("kind", "")) in ["greet", "quirk", "smalltalk"]:
-			continue
-		kept.append(ln)
-	_ok("A11-1", has_guard and kept.size() == 1 and String((kept[0] as Dictionary)["kind"]) == "deed",
-		"SettlementTalk strips casual quirk/greet openers and skips gossip when a village matter speaks",
-		"kept=%d" % kept.size())
+	var matter := {"who": 1, "text": "If I say it aloud we eat nettles till spring.", "kind": "deed"}
+	var p := SettlementTalk.matter_alone(before, before + [matter])
+	var say: Array = (p["say"] as Array).map(func(l: Dictionary) -> String: return l["text"])
+	var later: Array = (p["later"] as Array).map(func(l: Dictionary) -> String: return l["text"])
+	_ok("A11-1", bool(p["spoke"]) and say == ["I need a pair of hands.", matter["text"]],
+		"a village's matter is said without the greeting, the prices and the season round it", str(say))
+	_ok("A11-1", later == ["The old king is dead.", "You drove off the wolves."],
+		"what is told once only waits for the next talk and is not lost", str(later))
+	var q := SettlementTalk.matter_alone(before, before + [{"who": 1, "text": "They are pleased with it.", "kind": "place"}])
+	_ok("A11-1", not bool(q["spoke"]) and (q["say"] as Array).size() == before.size() + 1 and (q["later"] as Array).is_empty(),
+		"where no matter spoke, his own deed told by the service hides nothing")
+	_ok("A11-4", ValleyTalk.rescue_fits([before[0], before[4]]) and not ValleyTalk.rescue_fits([before[0], matter]),
+		"the remark on his rescue is made beside a greeting, never after a matter")
 
 
 func _test_row2_curfew_inn_and_barred_theft() -> void:
@@ -79,20 +86,28 @@ func _test_row2_curfew_inn_and_barred_theft() -> void:
 
 
 func _test_row3_drinks_memory_and_regular() -> void:
-	var words_2 := TownModel.friend_words(2)
-	var words_10 := TownModel.friend_words(10)
-	_ok("A11-3", words_2 == "as a stranger" and words_10 == "as a regular",
-		"+10 friend from standing a round crosses into 'as a regular'",
-		"2='%s' 10='%s'" % [words_2, words_10])
 	var sess := ValleySession.new()
 	sess.boot({"seed": 1})
-	TownMemory.note(sess, 0, 42, "Ruadhain", "met")
-	TownMemory.note(sess, 0, 42, TownMemory.ALL, "met")
+	var who: Array = [{"name": "Ruadhain", "keeper": false}, {"name": "Eilina", "keeper": false}]
+	for n: String in TownEvening.stood_a_drink(who, "Marta"):
+		TownMemory.note(sess, 0, 42, n, "met")
 	var mem := TownMemory.of(sess)
-	var next_day_tick := TownMemory.tick_of(sess) + 1440
-	var rows := mem.to_tell(0, 42, "Ruadhain", next_day_tick)
-	_ok("A11-3", not rows.is_empty() and String(rows[0].get("kind", "")) == "met" and int(rows[0].get("days", -1)) == 1,
-		"patron remembered via TownMemory on the next evening", str(rows.slice(0, 2)))
+	var tomorrow := TownMemory.tick_of(sess) + 1440
+	var knows := func(name: String) -> bool:
+		return mem.to_tell(0, 42, name, tomorrow).any(func(r: Dictionary) -> bool: return String(r["kind"]) == "met" and int(r["days"]) == 1)
+	_ok("A11-3", knows.call("Ruadhain") and knows.call("Eilina") and knows.call("Marta"), "who had a drink of him knows him the next evening, and the keeper too")
+	_ok("A11-3", not knows.call("Hanne"), "who was not there has not seen him before")
+	TownMemory.note(sess, 0, 43, TownMemory.ALL, "met")
+	_ok("A11-3", mem.to_tell(0, 43, "Hanne", tomorrow).size() == 1, "planted: a note to the whole town would have her remember his boots")
+	var host := HostStub.new()
+	host.session = sess
+	var tl := TownLife.new()
+	var biz := {"sid": "s42", "keeper": "Marta"}
+	var named := tl.known_as(host, biz, 2)
+	var other := tl.known_as(host, {"sid": "s42", "keeper": "Orla"}, 2)
+	_ok("A11-3", named == TownCatalog.word("friend_by_name") and named != "" and other == TownModel.friend_words(0) and tl.known_as(host, biz, 12) == TownModel.friend_words(12),
+		"the keeper he drank with no longer thinks of him as a stranger, and he is not a regular for one round", "'%s', another '%s'" % [named, other])
+	host.free()
 
 
 func _test_row4_wade_rescue_and_thanks() -> void:
@@ -127,6 +142,12 @@ func _test_row4_wade_rescue_and_thanks() -> void:
 	_ok("A11-4", bool(thanked.get("ok", false)) and String(thanked.get("line", "")).contains("millrace")
 		and not choices_after.any(func(c: Dictionary) -> bool: return String(c.get("id", "")) == "thank"),
 		"thanking Wade returns rescue line and clears the choice once", String(thanked.get("line", "")))
+	var now := vw._now_tick()
+	sess.journey["wade_rescue"] = {"0": {"day": -5, "tick": now - 240, "thanked": false, "heard": false}}
+	var past_midnight := vw.wade_rescued_today(0)
+	sess.journey["wade_rescue"] = {"0": {"day": day, "tick": now - 1500, "thanked": false, "heard": false}}
+	_ok("A11-4", past_midnight and not vw.wade_rescued_today(0), "pulled out before midnight and awake after it, he can still thank Wade; two days later the matter is over")
+	sess.journey["wade_rescue"] = {"0": {"day": day, "thanked": true, "heard": false}}
 	var n1 := ValleyWater.neighbour_rescue_line(host, 0)
 	var n2 := ValleyWater.neighbour_rescue_line(host, 0)
 	_ok("A11-4", n1.contains("Osric Wade") and n2 == "",
@@ -159,34 +180,61 @@ func _test_row5_and_smalls() -> void:
 		"multi-level dungeon clue states when target room is a level below", clue_below)
 
 
+## The day of season `si`'s feast a fair may stand on, -1 when this people has none.
+func _feast(cid: String, si: int, dpy: int, dps: int) -> int:
+	for act: Variant in ((TownFair.doc().get("calendar", {}) as Dictionary).get("activities", []) as Array):
+		for h: Dictionary in (TownRhythm._culture(cid).get("holidays", []) as Array):
+			var anchor: Dictionary = h.get("anchor", {})
+			if String(anchor.get("type", "")) != "season" or not (act in (h.get("activities", []) as Array)):
+				continue
+			var at := TownRhythm.anchor_day(anchor, dpy, dps) - 1
+			if at / dps == si:
+				return at
+	return -1
+
+
+## Every people of data/cultures with holidays, a town of each of the seven market days, and every feast: the fair is on the feast's
+## day or within the six days after it, and a week before it is the next one. `cut`: how many of them the old rule (never past the
+## season's end) would have put before their feast.
 func _test_row6_fair_not_before_feast() -> void:
-	var town := {"sid": "valley", "entity": 1, "name": "Belorgard", "tier": "village", "culture": "hearthfolk"}
-	var rh: Dictionary = TownRhythm.doc()
-	var cal: Dictionary = rh.get("calendar", {})
+	var cal: Dictionary = TownRhythm.doc().get("calendar", {})
 	var dpy := int(cal.get("days_per_year", 360))
 	var dps := int(cal.get("days_per_season", 90))
-	var my: Dictionary = TownFair.doc().get("calendar", {})
-	var before_feast := 0
-	for cid: String in ["hearthfolk", "fenfolk", "fjordfolk", "imperial", "clanfolk"]:
-		for seed in [1, 2, 11]:
-			var fs := TownFair.fairs_of_year(seed, town, cid, 360)
-			for f: Dictionary in fs:
-				var si := int(f["season"])
-				var target := -1
-				for act: Variant in (my.get("activities", []) as Array):
-					for h_v: Variant in (TownRhythm._culture(cid).get("holidays", []) as Array):
-						var h: Dictionary = h_v
-						var anchor: Dictionary = h.get("anchor", {})
-						if target >= 0 or String(anchor.get("type", "")) != "season" or not (act in (h.get("activities", []) as Array)):
-							continue
-						var at := TownRhythm.anchor_day(anchor, dpy, dps) - 1
-						if at / dps == si:
-							target = at
-				if target >= 0 and target + 6 < (si + 1) * dps:
-					var fd := int(f["day"]) - 360
-					if fd < target:
-						before_feast += 1
-	_ok("A11-6", before_feast == 0, "no seasonal fair ends before its feast begins", "before_feast=%d" % before_feast)
+	var every := int((TownRhythm.doc().get("market", {}) as Dictionary).get("every_days", 7))
+	var peoples := 0
+	var feasts := 0
+	var cut := 0
+	var wrong: Array[String] = []
+	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("cultures")):
+		var cid := f.trim_suffix(".json")
+		if f.begins_with("_") or not f.ends_with(".json") or (TownRhythm._culture(cid).get("holidays", []) as Array).is_empty():
+			continue
+		peoples += 1
+		var seen := {}
+		for e in 80:
+			var town := {"sid": "t%d" % e, "entity": e, "name": "T", "tier": "village", "culture": cid}
+			var mo := TownRhythm.market_offset(1, town)
+			if seen.has(mo):
+				continue
+			seen[mo] = true
+			for fair: Dictionary in TownFair.fairs_of_year(1, town, cid, dpy):
+				var at := _feast(cid, int(fair["season"]), dpy, dps)
+				if at < 0:
+					continue
+				feasts += 1
+				var d := int(fair["day"]) - dpy
+				if d >= (int(fair["season"]) + 1) * dps:
+					cut += 1
+				if d < at or d > at + every - 1:
+					wrong.append("%s: feast %d, fair %d" % [cid, at, d])
+				for ask: int in [at, d]:
+					if int(TownFair.next_fair(1, town, cid, dpy + ask).get("day", -1)) != dpy + d:
+						wrong.append("%s: asked on day %d, the fair of day %d is not the next" % [cid, ask, d])
+		if seen.size() != every:
+			wrong.append("%s: only %d market days tried" % [cid, seen.size()])
+	_ok("A11-6", peoples >= 5 and wrong.is_empty(), "every people's fair is on its feast or in the six days after, on all seven market days",
+		"%d peoples, %d fairs; %s" % [peoples, feasts, wrong.slice(0, 6)])
+	_ok("A11-6", cut > 0, "control: the old cut at the season's end would have put some before their feast", "%d of %d" % [cut, feasts])
 
 
 func _test_row7_collector_away_and_hint() -> void:
@@ -204,6 +252,13 @@ func _test_row7_collector_away_and_hint() -> void:
 	var s0_arr := int(rc.slots[0].get("arrears", -1))
 	var s1_out := String((rc.slots[1]["due"] as Dictionary).get("outcome", ""))
 	var s1_arr := int(rc.slots[1].get("arrears", -1))
+	rc.visit["open"] = true
+	rc.visit["seen_slots"] = {}
+	rc.slots[0] = {"arrears": 0, "due": {"day": 100, "amount": 20, "arrears": 12, "arrears_with": 15, "outcome": ""}}
+	rc._close_visit(100 * 1440 + 1020)
+	_ok("A11-7", int(rc.slots[0]["arrears"]) == 12, "being away forgives no old debt", "12 owed before, %d after" % int(rc.slots[0]["arrears"]))
+	rc.reset()
+	_ok("A11-7", rc.slot_present.is_empty(), "a fresh world does not remember who was away")
 	var hint := rc._line("collector_silent_hint")
 	_ok("A11-7", s0_out == "away" and s0_arr == 0 and s1_out == "absent" and s1_arr == 8,
 		"away player incurs 0 absent arrears while present player incurs arrears",
