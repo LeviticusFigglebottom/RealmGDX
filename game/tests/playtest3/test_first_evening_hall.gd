@@ -115,6 +115,16 @@ func _talk_marta() -> Dictionary:
 	return out
 
 
+## W held, and turned at the corners the town's own people turn at (a straight line leads into a house).
+func _along_the_street(to: Vector3) -> String:
+	var at: Vector3 = p.v.player_actor.global_position
+	var path: PackedVector2Array = p.v.ai_director.nav.find_path(Vector2(at.x, at.z), Vector2(to.x, to.z))
+	print("INFO the street: from %s by %s" % [at, path])
+	for i in maxi(0, path.size() - 1):
+		await p.walk_keys(Vector3(path[i].x, 0.0, path[i].y), 0.8, 30.0, false)
+	return await p.go(to, 0.6, false)
+
+
 func _go() -> void:
 	QP.FD.rooms = RoomsSwitch.NEW_JOURNEYS
 	p = QP.new(self, "evening_hall")
@@ -128,15 +138,15 @@ func _go() -> void:
 	p.stop_on_prompt = false
 	print("INFO the goal outside: %s | cards %s | prompt %s | step %s" % [p.goal(), p.card_ids(), p.hud_prompt(), _line().current_step_id(0)])
 	p.close_all()
-	var goal := String(p.goal())
+	var goal := String(p.v.hud.goal_text())      # (the line may be folded away while the evening's card says the same)
 	var valley_id: int = p.v.get_instance_id()
 	var e := FlagonDoor.of(p.v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
-	var way: String = await p.go(door + od * 2.0, 0.6, false)
+	var way := await _along_the_street(door + od * 2.0)
 	var way_in: String = await p.go(door - od * 1.6, 0.5, false)
 	await p.frames(30)
-	_ok("EH1", goal.contains("Flagon") and way_in == "keys" and _in_hall() and ((p.j["launcher"] as RealmLauncher).active_world as Node).get_instance_id() == valley_id,
+	_ok("EH1", goal.contains("Flagon") and way == "keys" and way_in == "keys" and _in_hall() and ((p.j["launcher"] as RealmLauncher).active_world as Node).get_instance_id() == valley_id,
 		"by W through the open door into the hall, in the same valley", [goal, way, way_in, p.hud_prompt()])
 	_ok("EH1", _line().current_step_id(0) == "welcome", "the arrival is counted: Marta is next", [_line().current_step_id(0), p.goal()])
 	await _saved_and_back("coming in")

@@ -186,6 +186,7 @@ func _clear() -> void:
 		tf._step_out(tf.rows[e], false)
 	tf._warned.clear()
 	tf._foe_seen = -1000.0
+	tf._blow_at = -1000.0            # (the watch of the part before comes to no blow of this one)
 
 
 func _locked() -> void:
