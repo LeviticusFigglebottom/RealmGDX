@@ -60,7 +60,18 @@ func _before(at: Vector3, m := 1.1) -> void:
 func _look(at: Vector3) -> void:
 	LJ.face(v, at)
 	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
-	v.player_ctrl.cam_pitch = -0.5
+	var eye := v.player_actor.global_position + Vector3.UP * 1.5
+	v.player_ctrl.cam_pitch = -atan2(eye.y - at.y, maxf(Vector2(at.x - eye.x, at.z - eye.z).length(), 0.2))
+
+
+## Where they lie: the middle of the body, which is not where their feet stood.
+func _lies(a: ValleyResidents.Agent) -> Vector3:
+	var f: Dictionary = tf.row_of(a.key).get("f", {})
+	if f.get("actor") is RigActor:
+		for hb: Hurtbox in (f["actor"] as RigActor)._hurt_areas():
+			if hb.zone == &"torso":
+				return Vector3(hb.centre().x, a.pos.y + 0.2, hb.centre().z)
+	return a.pos
 
 
 func _blow() -> void:
@@ -157,9 +168,13 @@ func _killed() -> void:
 	ok("TD2", _lives(a.key) and int(f["actor"].get(&"finish_cuts")) == 0, "a cut that is not for them does them nothing")
 	var n := 0
 	while _lives(a.key) and n < 4:
-		await _before(a.pos)
+		await _before(_lies(a))
 		await _blow()
 		n += 1
+		if _lives(a.key):
+			var fa: RigActor = f["actor"]
+			print("INFO over them, blow %d: state %s, meant %s, mortal %s, down %.1f s, off his view %s, weapon %s, cuts %s, the swing met %s" % [n, f["state"], f.get("meant"), fa.get(&"mortal"), fa.downed_t,
+				v.player_ctrl._fallen_off(fa), v.fight_archetype(0), fa.finish_cuts, v.last_melee_swing])
 	var k := _kills()
 	ok("TD4", not _lives(a.key) and n <= 2 and k.size() == 1, "struck again where they lie, they are dead", [n, k.size()])
 	if k.is_empty():
@@ -220,7 +235,7 @@ func _after() -> void:
 		await _physics(60)
 		for _i in 4:
 			if _lives(marta.key):
-				await _before(marta.pos)
+				await _before(_lies(marta))
 				await _blow()
 	TownDead.planted_unneeded = false
 	ok("TD8", not _lives(marta.key), "PLANTED: with the need unnoticed she dies of it", marta.phase)
