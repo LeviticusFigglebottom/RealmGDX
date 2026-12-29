@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt5 (partial, 23:10 UTC, by GT5; 13 of 41)
 - taken by GT5, 2026-12-29 22:52 UTC
-- **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): in the riding saddle the attack is not refused and a heavy blow throws him; in the war saddle the light and the heavy blow do nothing. Whether the test strikes while he is still getting on is being tried now (RES_1229_224505_motion-dry_gt5).
+- **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
