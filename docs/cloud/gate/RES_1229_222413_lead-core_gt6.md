@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 42 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 41 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **37 pass, 8 red, 42 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **37 pass, 9 red, 41 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -62,6 +62,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_horse_gaits | 6cde8006 | pass | 50 | 3.3 | 0 |
 | test_shipped_cache | 6cde8006 | **FAIL** rc=1 | 56 | 3.3 | 0 |
 | test_pack_swim_words | 6cde8006 | pass | 175 | 4.5 | 0 |
+| test_shipped_cache (again) | 6cde8006 | **FAIL** rc=1 | 58 | 3.3 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -141,4 +142,11 @@ PLACES VOICE: 35 checks, 1 failed
   [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
   [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key cbe60c2b -> 8ab324dc
   [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_af08d73b92ed97b411e31593.bin, built in 8.6 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
+```
+
+**test_shipped_cache (again)** @ 6cde8006 (rc=1, 58 s)
+```
+  [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
+  [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key cbe60c2b -> 8ab324dc
+  [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_af08d73b92ed97b411e31593.bin, built in 9.3 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
 ```
