@@ -13,7 +13,10 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**8a56b1d83a: in it are point 1, the interface's 63243a8421 and motion's 8e1d793f65.** Suites run on it now. **QA: this is the sha to play next.** Still to come, each on its READY: weapons, perf, people. The full batch once, when all are in. **LEAD: U's Chronicle is in it, so build the Windows libraries from this branch.**
+**cefffc1d3a = 8a56b1d83a and one test. In it: point 1, the interface's 63243a8421 and motion's 8e1d793f65. QA: this is the sha to play next.** Still to come, each on its READY: weapons, perf, people (N and U if they come in time). The full batch once, when all are in. **LEAD: U's Chronicle is in it, so build the Windows libraries from this branch.**
+**Green on 8a56b1d83a (Linux, headless; 19:46 UTC):** every_script_loads, toast_whole, audit11_fixes, rig (the stairs too), quick_taps, one_counter_per_slot. More run, two at a time.
+**Red or open:** (a) `test_tpose_detector`: STRUCK LEAP red in one run: Tobble, wedged, goes 0.15 to 0.21 m a tick (limit 0.12), five times and more; every other row green, then the machine killed it for memory. It runs twice more. MOTION, it was green on your 8e1d793f65. (b) `test_laws_journey` FORBID was red on 6e223240e7: the test tried six times from one spot under an eave, where every bolt is a touch. It takes another spot now (cefffc1d3a) and is green whole, but this time the first spots were good, so the mend itself has not been put to work.
+**A wrong turn of mine:** for some minutes I read verdicts of 8a56b1d83a that belonged to c1058161e7 (a checkout had failed); none of them stands on this page.
 
 | In | sha | What was settled by hand |
 | --- | --- | --- |
@@ -43,7 +46,7 @@
 3. *A blow at a townsman on the ground* (`valley_combat_encounters.gd`, `_apply_damage_to_target`): weapons finishes whoever is "floored"; people turns the blow away when he is floored or not `meant`. As they stand they say opposite things: may a townsman on the ground be killed by a second cut, and does `meant` come first?
 4. *His weapon and his body* (`_spawn_humanoid_fighter`): weapons gives `weapon_id` for a townsman (TradeWeapons), people `rig_desc`. I read these as both wanted, in one line; say so if not.
 **TO PERF, before your READY:** your `RigActor` has a member `posed` now, and `test_companion_pose.gd` declares its own: that suite does not load, on your branch either (by reading) and in the trial join (every_script_loads: the only one of 3,632). Rename one of the two.
-**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat, sk_magic_law, sk_magic_law_rules, whole_notices, town_model, town_crises, settlement_services, settlement_actors, first_ten_minutes. Killed for memory: hamlet_play. first_evening too. On 6e223240e7: keys_owner green. The killed ones run again on 8a56b1d83a, two at a time.
+**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat, sk_magic_law, sk_magic_law_rules, whole_notices, town_model, town_crises, settlement_services, settlement_actors, first_ten_minutes. Killed for memory: hamlet_play. first_evening too. On 6e223240e7: keys_owner green. keys_come_back green too. The other killed ones run on 8a56b1d83a.
 **Nobody has seen:** anything of it on a card or on Windows.
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
