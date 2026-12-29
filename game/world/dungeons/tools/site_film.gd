@@ -405,7 +405,21 @@ func _work(room: String, wrong_first := false) -> void:
 					await _go(st.thing_at(pid, id) + o * 0.95)
 					_turn(st.thing_at(pid, id))
 					await _frames(4)
+					var till := _clock + 40.0                      # the key works nothing while something hunts him (ValleyKeyGate)
+					while ValleyKeyGate.fight_on(_lv) != &"" and _clock < till:
+						await _fight()
+						await _frames(10)
+					await _go(st.thing_at(pid, id) + o * 0.95)
+					_turn(st.thing_at(pid, id))
+					await _frames(4)
+					var was := str(st.state_of(pid))
 					await _use("%s of %s" % [id, room])
+					for _again in 3:
+						if str(st.state_of(pid)) != was or id == String(steps[0][0]) and wrong_first:
+							break
+						print("FILM %6.1f s: the key did nothing at %s; he stands %.2f m from it" % [_clock, id, _lv.player_actor.global_position.distance_to(st.thing_at(pid, id))])
+						await _frames(20)
+						await _use("%s of %s" % [id, room])
 		print("FILM %6.1f s: riddle of %s solved %s" % [_clock, room, str(st.state_of(pid).solved)])
 
 
@@ -419,7 +433,11 @@ func _link(from: String) -> void:
 		if String(_names[from]) in [String(lk.from_room), String(lk.to_room)]:
 			var at := _sd._stand_world(SLOT, ((_sd.state(SLOT).built as Dictionary).link_points as Dictionary)[String(lk.id)] as Vector3i)
 			await _go(at)
+			var lv := int(_sd.state(SLOT).get("level", -1))
 			await _use("the way on from %s" % from)
+			var t := Time.get_ticks_msec()
+			while from != "king" and int(_sd.state(SLOT).get("level", -1)) == lv and Time.get_ticks_msec() - t < 30000:
+				await _frames(5)
 			await _frames(60)
 
 

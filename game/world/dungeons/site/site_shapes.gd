@@ -228,7 +228,7 @@ static func _wagon(h: Hand) -> void:
 		for a4 in range(20, 52):
 			var t4 := PI * a4 / 59.0
 			if VoxelVolume.hash3(a4 / 5, v6 / 4, 3) > 0.3:
-				h.dot(roundi(cos(t4) * 15.0), 28 + roundi(sin(t4) * 25.0), v6, &"rug")
+				h.dot(roundi(cos(t4) * 15.0), 28 + roundi(sin(t4) * 25.0), v6, &"rug", 1 if absi(v6) % 12 > 2 else 0)
 	h.box(-9, 18, -24, 9, 24, 24, &"cstone")                  # the bier the king was carried on, empty
 	h.box(-7, 25, -22, 7, 25, 22, &"rug")
 	h.box(-2, 26, -16, 2, 27, 16, &"iron")                    # his sword on it, and his crown
@@ -247,7 +247,7 @@ static func _wagon(h: Hand) -> void:
 			for y8 in range(-7, 8):
 				for w8 in range(-7, 8):
 					if y8 * y8 + w8 * w8 <= 50:
-						h.dot(s5 * (12 if y8 < 0 else 11), 26 + y8, v8 + w8, &"brass" if y8 * y8 + w8 * w8 < 6 or y8 * y8 + w8 * w8 > 36 else &"rug")
+						h.dot(s5 * (12 if y8 < 0 else 11), 26 + y8, v8 + w8, &"brass" if y8 * y8 + w8 * w8 < 6 or y8 * y8 + w8 * w8 > 36 else &"rug", 1 if y8 * y8 + w8 * w8 >= 6 and y8 * y8 + w8 * w8 <= 36 else -1)
 	h.box(-1, 12, 41, 1, 14, 96, &"dtimber")                  # the pole between the horses
 	h.keep(22, 44)
 
@@ -426,7 +426,9 @@ static func _skull(h: Hand, tall: int) -> void:
 	for s: int in [-4, 4]:
 		h.box(s, tall - 24 + s, 9, s, tall - 3, 9, &"rope")
 		h.box(s / 2, tall + 8, -2, s / 2, tall + 10, -1, &"bone")
-	h.box(-3, tall - 14, -2, 2, tall - 1, -2, &"rug")
+	for y9 in range(tall - 14, tall):
+		for u9 in range(-3, 3):
+			h.dot(u9, y9, -2, &"rug", 1 if u9 > -3 and u9 < 2 else 3)
 	h.keep(6, 14)
 
 
@@ -442,12 +444,22 @@ static func _harness(h: Hand) -> void:
 	h.box(-15, 25, 3, -13, 28, 5, &"brass")
 	for u in range(4, 20):                                      # the saddle, thrown over the rail
 		for v in range(-7, 8):
-			h.dot(u, 24 - absi(v) + (3 if u < 6 or u > 17 else 0) + 2, v, &"dtimber")
-			h.dot(u, 23 - absi(v) + 2, v, &"rug")
+			var fall := maxi(0, absi(v) - 2) * 3 / 2               # it lies over the rail and hangs down both sides
+			var bow := 3 if (u < 6 or u > 17) and absi(v) < 4 else 0
+			h.box(u, 24 - fall, v, u, 25 - fall + bow, v, &"dtimber")
+			if absi(v) > 2:
+				h.box(u, 22 - fall, v, u, 23 - fall, v, &"rug")
 	for u2: int in [-4, -1, 22]:
 		for y in range(2 + absi(u2) % 5, 22):
 			h.dot(u2 + (1 if posmod(y, 9) > 5 else 0), y, 3, &"rope")
 	h.keep(30, 9)
+
+
+## The riders' sign on their felts.
+const HORSE := [
+	"............##...", "...........####..", "..........######.", ".........####.##.", "........#####....",
+	"#.############...", "##############...", "#.############...", "#.###########....", "..##.....###.....",
+	"..#.#....#..#....", ".#..#....#...#...", ".#...#..#....#...", "#....#..#.....#.."]
 
 
 static func _cloth(h: Hand, y0: int, wide: int, long: int) -> void:
@@ -457,9 +469,10 @@ static func _cloth(h: Hand, y0: int, wide: int, long: int) -> void:
 		for d in end:
 			if VoxelVolume.hash3(u / 3, d / 4, h.x + 5) > 0.965:
 				continue
-			var ring := Vector2(u, d - long * 0.4).length()
-			var g: StringName = &"brass" if absi(u) == wide - 2 or absf(ring - wide * 0.55) < 0.8 else &"rug"
-			h.dot(u, y0 - d, 0, g)
+			var row := d - 9
+			var at := u + 8
+			var horse := row >= 0 and row < HORSE.size() and at >= 0 and at < 17 and String(HORSE[row])[at] == "#"
+			h.dot(u, y0 - d, 0, &"rug", 3 if horse or absi(u) == wide - 1 else (0 if absi(u) == wide - 2 or d % 30 > 27 else 1))
 
 
 static func _runner(b: Variant, rm: Dictionary, q: Array) -> void:
@@ -471,7 +484,8 @@ static func _runner(b: Variant, rm: Dictionary, q: Array) -> void:
 			var worn := absf(z - mid) < 5.0 + 3.0 * VoxelVolume.value_noise(x / 9.0, z / 9.0, 4) and VoxelVolume.value_noise(x / 6.0, z / 5.0, 9) > 0.35
 			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not b.solid(x, fy - 1, z):
 				continue
-			b.put(x, fy - 1, z, &"brass" if side == 2 or (side > 4 and side < 9 and posmod(x, 24) < 3) else &"rug")
+			var diamond := absi(posmod(x, 28) - 14) + absi(roundi(z - mid))
+			b.put(x, fy - 1, z, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
 
 
 static func _inlay(b: Variant, rm: Dictionary, q: Array) -> void:
