@@ -1,5 +1,21 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## HANDOFF 29 Dec, 23:30 UTC (this one counts)
+**(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
+- *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
+- *Green on e65f0ec3b6* (only the film page came after it): every_script_loads, siege_seen, walked_siege_journey, siege_host, siege_town, siege_near, n_siege_look_e2e; `test_siege_sack` 6/6 with its planted fault (on its own commit). Twelve lints and datalint green on df9fd41997; `data_tools_ci` whole, 112 of 112, on fc966d5b59, before the sack.
+
+**(b) The lead's orders of today**
+1. The siege: both causes were in the game, cured, and played by keys (`test_siege_seen`). For the film: `docs/cloud/u/SIEGE_FILM.md` on this branch.
+2. 02d743e6b3: what was open is closed; rows 6 and 7 of AUDIT_11 and row 3 of AUDIT_12 are played (`test_fair_on_its_feast`, `test_collector_absent`).
+3. The handoff's list: the rows never run on `cloud-u-eleven` and the war presets CITIES, OLD, DARK are green; roads, trade, seat and rumours are green on the join.
+
+**(c) Red and known:** `test_siege_own_town`, two rows: the town never falls in that world, every enemy sacks it and goes. It wants a world where one has room, looked for with the player joined (the finder looks without him).
+**Not run:** Windows, a card, `test_every_card`, `test_text_fit_world_cards`, the presets FRONTIER, WIDE and BOUND, the enlisting and plot rows. **No picture was looked at.**
+**(d) For the lead to decide:** whoever keeps out of the collector's way pays no tax at all, as ordered. After a third missed visit a letter? And: under siege the home square's stalls are packed under crates, a country town's stand bare; do you want them alike (settlement's lane)?
+**(e) Next:** (c)'s runs; the FALL world; then QA's words on 829fa50661.
+**(f) Traps:** three country games at once are killed for memory here, so is a syntax check beside two; a test's finder that finds no world falls back on another without a word (`_boot` with seed 0); a new `.uid` in the join stops a merge while your import has made the same file.
+
 ## 29 December: new U session, `claude/cloud-u-r29` (this one counts; kept true)
 **19:32 UTC: started.** Base: `claude/cloud-z-r29` 8f255dad01 (it holds 02d743e6b3 and e48b868dd3). The Linux libraries are being built. In order: (1) `test_walked_siege_journey`, the fields at Gwynendor at 2 instead of 28 and the food's price; (2) what was unfinished in 02d743e6b3, rows 6 and 7 of AUDIT_11 by keys; then the handoff's list, repairs first.
 **19:53 UTC: order 1, both causes found, both in the game** (`claude/cloud-u-r29`, WIP). (a) *The price:* only the home market's board knew of a siege. The stalls of a country town trade at a market of their own, which asked its usual price and never shut. They feel it now (dear food, thin stock, shut until a truce, easing afterwards), and the Market page there quotes the land's price as the stalls do. (b) *"2 instead of 28"* is no field that lies empty: it is the battle "Slice of 40 vs 900: 2 vs 28". A remnant of 40 men met the 900 besiegers, and that hopeless battle opened round the player as he stood in the town; it also blocked "Man the walls", with the wrong reason on the card. A host outnumbered six to one gives no battle unless he marches with it himself; the card says "There is fighting before the town already" where there is. (c) Which town the test took turned from run to run; it besieges one by hand from the first day now. `test_walked_siege_journey` green at Duniafell but for a wrong yardstick of my own, set right since and not run again yet; `test_siege_seen` (new: prices, stalls, streets, talk, camp and end, by keys) is being run in.
