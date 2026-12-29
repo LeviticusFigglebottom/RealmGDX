@@ -4,6 +4,10 @@
 
 **test_quarters, one row red:** seed 1 hamlet_6 (pens, round): the first thing of its row, great_pens, found no place in the middle, so the audit reads the second, a water_trough (`first` is false, quarter.gd:1221 and :1243). All other hamlets of seeds 1, 3 and 4 have no fault, the pens of seed 3 hamlet_3 and seed 4 hamlet_5 too. The suite is new on this branch, so 86ae59887d has nothing to compare. Why the pens did not fit there I have not looked for.
 
+**test_parish, two causes:**
+1. **SCRIPT ERROR, 15 times, the game's: `open` is read before it is set.** Quarter.lay calls side_lane at quarter.gd:361 for a village's core of more than 14; side_lane asks is_open (:389), which reads `place["open"]` (:532). For a place that no form gave an "open" the default is only laid at :373-374, after the call. All 15 lines come this way. Cure by reading, not tried: move those two lines above the side lane's block. It came with 69b1544f01.
+2. **PA2, five rows: hamlets of a village bear the village's bare name:** seed 1 Draunbrook (three places of one name, one hamlet beside is rightly "Draunbrook Landing") and Ithenholt; seed 3 Rosenfell, Draagard. Where the suffix is lost I have not looked for.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_every_script_loads | - | PASS | 244 | 3.1 | 0 | - | d8ce9fd4 |
