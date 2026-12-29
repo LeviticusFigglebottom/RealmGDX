@@ -1,10 +1,11 @@
 # RES 1229_152915_ui-a9after_gt7
-- **in work, 2 to go**, GT7, 2026-12-29 15:59 UTC. claude/prod-ui-r29 **0318afc0a** (run in a checkout of fed5ee5cde with that commit's files laid in, which is all it adds). **Taken by GT7, 15:34 UTC: test_keys_come_back, test_keys_come_back_valley.**
+- **in work, 2 to go**, GT7, 2026-12-29 16:00 UTC. claude/prod-ui-r29 **0318afc0a** (run in a checkout of fed5ee5cde with that commit's files laid in, which is all it adds). **Taken by GT7, 15:34 UTC: test_keys_come_back, test_keys_come_back_valley.**
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
 
 - **A fault of the test, for ui: KB1 ends early, and the last line still says "0 failed", exit 0.** `test_keys_come_back.gd:180` does `String(act.get("context", ""))`; for `dev_console` the context in `data/input/actions.json` is a list (`["world", "debug"]`), so `_alone` dies there with a SCRIPT ERROR. No key after `menu_scroll_down` in that file is pressed alone: weapon slots 1 to 4, quick item, lock switch, P O U ; ' F7 F8 F11 \, map keys, dig and build. `str(...)` in place of `String(...)` mends it. The line is still the same on d8f7a8e79c.
 - `zz_fix_keys_come_back` and `zz_fix_keys_come_back_valley` are scratch copies with only that word changed (REPAIRED_COPY); their rows are the full answer.
+- **`test_keys_come_back` (the inn), stopped by GT7 before its end, no verdict:** it is slow (about 75 rows in over 15 minutes, 225 pairs still to come) and held the memory gem-e needs. Its rows up to then: 74 pass, 9 red, below. The repaired copy runs after gem-e with a guard of 90 minutes. Reads so far, on both sha: after `rest_wait` (N) he stands with input off and `resting` true for 8 to 9 s; the other reds have input on, and in most of them he is `down` (fsm 10) or in fsm 8, or he went 0.1 to 0.28 m of the 0.3 asked, and it passes in 1 to 6 s. Not looked into further.
 
 ## Red
 - `test_keys_come_back_valley` rc 0, 341 s, 1 SCRIPT ERROR, peak 4772 MB, 1 beside at start
