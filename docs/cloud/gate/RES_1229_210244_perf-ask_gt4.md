@@ -2,7 +2,9 @@
 - branch: claude/prod-perf-r29; run on 4e7fda67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 4 pass, 2 not green; SCRIPT ERROR 0
 
-**test_key_as_told, 13 of 14: what the player meets is right, the planted fault of KT11 is not caught.** Asked a piece a frame he reads the same words as asked all at once at all 112 stands (53 with words, `differ []`, always five pieces). But with a piece left out (`planted_ask_short` drops k = 3, the second half of the life's candidates, living_valley.gd:3662) nothing differs either (`planted 0`), so the row proves less than it says. A guess: at none of the 112 stands does the word come from that half. A copy that leaves out each half in turn runs to show it.
+**test_key_as_told, 13 of 14: what the player meets is right, the planted fault of KT11 is not caught.** Asked a piece a frame he reads the same words as asked all at once at all 112 stands (53 with words, `differ []`, always five pieces). But with a piece left out (`planted_ask_short` drops k = 3, the second half of the life's candidates, living_valley.gd:3662) nothing differs either (`planted 0`), so the row proves less than it says. **Shown by a copy** (last rows; its red is the same KT11 and no verdict of its own): with piece 3 left out 0 of 112 stands differ, with piece 2 left out 2 do ("Cobb's Sundries (shut)" at table_pos 6, "Ask Ser Alden of Oakhaven to join you" at stage_pos 3).
+- So the plant at k = 2 would bite, but on two stands only.
+- And the second half of the life's providers (`_cand_list` from the middle on, valley_life.gd:172) is not asked for a word at any stand of this suite: a fault in that half would pass unseen. Two or three stands where one of those speaks would close the hole; then both halves can be planted.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
