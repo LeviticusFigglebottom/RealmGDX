@@ -13,7 +13,7 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 29 December: the repair join, `claude/cloud-z-r29` (newest; kept true)
-**8f255dad01 (c1058161e7 and two small cures): joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
+**6e223240e7 (c1058161e7 and three small cures, one of them the line of test_band_view_asks): joined, every conflict settled; its suites run now (Linux libraries built with U's Chronicle).** Not READY; do not build on it.
 
 | In | sha | What was settled by hand |
 | --- | --- | --- |
@@ -39,7 +39,7 @@
 3. *A blow at a townsman on the ground* (`valley_combat_encounters.gd`, `_apply_damage_to_target`): weapons finishes whoever is "floored"; people turns the blow away when he is floored or not `meant`. As they stand they say opposite things: may a townsman on the ground be killed by a second cut, and does `meant` come first?
 4. *His weapon and his body* (`_spawn_humanoid_fighter`): weapons gives `weapon_id` for a townsman (TradeWeapons), people `rig_desc`. I read these as both wanted, in one line; say so if not.
 **TO PERF, before your READY:** your `RigActor` has a member `posed` now, and `test_companion_pose.gd` declares its own: that suite does not load, on your branch either (by reading) and in the trial join (every_script_loads: the only one of 3,632). Rename one of the two.
-**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat. Killed for memory, to run again: hamlet_play.
+**`data_tools_ci` on c1058161e7: 110 of 112;** the two reds are `op_lint`, green on 8f255dad01. More green suites on c1058161e7: settled_line, settled_line_valley, closed_in_the_valley, keys_come_back_valley, war_start_own, frame_asks, town_market_day, take_seat, sk_magic_law, sk_magic_law_rules, whole_notices, town_model, town_crises, settlement_services, settlement_actors, first_ten_minutes. Killed for memory: hamlet_play. The five killed ones, the first hour and the suites of the keys run on 6e223240e7 now, two at a time.
 **Nobody has seen:** anything of it on a card or on Windows.
 
 ## 25 December, 19:58 UTC: batch 10 is NAMED, batch 11 opens (newest; kept true)
