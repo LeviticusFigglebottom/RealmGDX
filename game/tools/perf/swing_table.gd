@@ -93,6 +93,9 @@ func _swing(fam: StringName, dir: StringName, heavy: bool, view: StringName, who
 		bodies.append("%s tick %d: %d" % [name_, i, hash(var_to_bytes(stands))])
 		if ran > 0 and not p.fsm.is_attack():
 			break
+	if _cut.size() == 4 and fam != &"fist":
+		var ck := "%s %s" % [fam, dir]
+		cuts[ck] = (cuts.get(ck, []) as Array) + [_cut]
 	rows.append("%s: over after %d ticks, foes %s" % [name_, ran, foes.map(func(f: RigActor) -> String: return "%.4f %s" % [f.vitals.hp, f.dead])])
 	for c: Node in arena.get_children():
 		if c is RigActor or c is VoxelRig:
@@ -103,6 +106,10 @@ func _swing(fam: StringName, dir: StringName, heavy: bool, view: StringName, who
 ## How the leading edge lies to the tip's way this tick (the nearer edge, for an arm with two).
 var _tip_was := Vector3.ZERO
 var _side_was := 0
+var _kept := 0
+var _z_was := Vector3.ZERO
+var _cut := [0, 0, 0, 0]            # this cut: changes of the edge in the live part, outside of it; turns of the blade seen, the same
+var cuts := {}                       # "arm dir" -> every cut's _cut
 var _fast := 0.0
 func _edge(fam: StringName, p: RigActor, first: bool) -> void:
 	var tip_n := p.weapon.get_node_or_null("Tip") as Node3D if p.weapon != null else null
@@ -114,7 +121,21 @@ func _edge(fam: StringName, p: RigActor, first: bool) -> void:
 	if first:
 		_side_was = 0
 		_fast = 0.0
+		_z_was = Vector3.ZERO
+		_cut = [0, 0, 0, 0]
 		return
+	if GearHolds.edge(p.weapon) == &"two" and not GearHolds.rolls(p.weapon) and p.fsm.is_attack():
+		# a change of the leading edge, by the choice kept and by the blade as it is drawn: turned more than a quarter round since the last tick
+		var by := p.weapon.global_transform.basis.orthonormalized()
+		var live := p.fsm.state == ActionFSM.State.ACTIVE
+		var s1 := int(p.get(&"_edge_side"))
+		_cut[0 if live else 1] += int(s1 != 0 and _kept != 0 and s1 != _kept)
+		var z := (_z_was - by.y * _z_was.dot(by.y)).normalized() if _z_was != Vector3.ZERO else by.z
+		_cut[2 if live else 3] += int(z.dot(by.z) < 0.0)
+		_z_was = by.z
+		_kept = s1
+	else:
+		_kept = 0
 	if p.fsm.state != ActionFSM.State.ACTIVE or p.fsm.hitstop > 0.0 or p.fsm.dir == &"thrust" or GearHolds.edge(p.weapon) == &"none":
 		return
 	var b := p.weapon.global_transform.basis.orthonormalized()
@@ -154,6 +175,14 @@ func _run() -> void:
 						await _swing(fam, dir, heavy, view, who)
 	for k: String in us:
 		print("SWING COST %-14s %6.0f us a tick, longest %6d (%d ticks)" % [k, float(us[k][0]) / us[k][1], us[k][2], us[k][1]])
+	for k: String in cuts:
+		var all: Array = cuts[k]
+		var n := func(f: Callable) -> int: return all.filter(f).size()
+		if n.call(func(c: Array) -> bool: return c != [0, 0, 0, 0]) > 0:
+			print("SWING CUTS %-22s %3d cuts: edge changed in %d, twice or more in %d; in the live part in %d (%d times), outside %d times; blade seen to turn in %d cuts, live %d times, outside %d" % [k, all.size(),
+				n.call(func(c: Array) -> bool: return c[0] + c[1] > 0), n.call(func(c: Array) -> bool: return c[0] + c[1] > 1), n.call(func(c: Array) -> bool: return c[0] > 0),
+				all.reduce(func(a: int, c: Array) -> int: return a + c[0], 0), all.reduce(func(a: int, c: Array) -> int: return a + c[1], 0),
+				n.call(func(c: Array) -> bool: return c[2] + c[3] > 0), all.reduce(func(a: int, c: Array) -> int: return a + c[2], 0), all.reduce(func(a: int, c: Array) -> int: return a + c[3], 0)])
 	for k: StringName in edges:
 		var e: Array = edges[k]
 		print("SWING EDGE %-14s %4d live ticks, an edge chosen in %4d, changed in %3d; %.1f deg off its way on the average, worst at the fastest %.0f" % [k, e[0], e[1], e[4], e[2] / e[0], e[3]])
