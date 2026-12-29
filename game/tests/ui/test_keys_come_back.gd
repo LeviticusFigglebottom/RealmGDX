@@ -71,7 +71,10 @@ func _put(kc: Key, down: bool) -> void:
 
 func _key(kc: Key, held := 2) -> void:
 	_put(kc, true)
-	await _frames(held)
+	if held > 10:
+		await _ticks(held)              # a hold is so much time, however quick the frames
+	else:
+		await _frames(held)
 	_put(kc, false)
 	await _frames(4)
 
