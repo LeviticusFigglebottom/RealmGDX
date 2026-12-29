@@ -1,7 +1,5 @@
-# Result 1229_203456_worldgen_gt3 (part, 1 to come, 21:04 UTC, by GT3)
+# Result 1229_203456_worldgen_gt3 (final, 21:41 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 95ae770b1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: zz_gt3_doors.HeroWay_off.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Are old journeys' countries the same, bit for bit, on B = 95ae770b1 and A = 86ae59887? YES, all six** (seeds 1 and 6, numbers 0, 1, 2): 0 sums differ, none stands on A only, and on B only there are the expected `shape` and `own_houses` of every place.
 
@@ -17,7 +15,7 @@ s6 r2: A 1908, B 1914 sums; differ 0, only A 0, only B 0 beside 6 shape/own_hous
 
 **Suites:** test_every_script_loads, test_settlement_dress (its planted ring bites again), test_settlement_planner, test_parish: green. **test_settlement_doors: red on seed 2 alone, 30 of 39 doorways: the nine are all `stilt_long`**, the hero 1.16 m before the door and 1.18 m under its floor. These are the numbers of the last build's fault of HeroWay (RES_1229_181311_worldgen_gt3: he is led off open steps), and your branch does not hold its cure (d487f9c61 on claude/prod-motion-r29, by now in cloud-z-r29). With HeroWay off it runs now, to prove it.
 
-10 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+11 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -32,6 +30,7 @@ s6 r2: A 1908, B 1914 sums; differ 0, only A 0, only B 0 beside 6 shape/own_hous
 | test_settlement_doors | **red** | 262 | 6.4 | 1 |
 | test_settlement_dress | PASS | 114 | 3.2 | 2 |
 | test_settlement_planner | PASS | 316 | 3.2 | 2 |
+| zz_gt3_doors.HeroWay_off | PASS | 256 | 6.3 | 0 |
 
 test_settlement_doors:
 ```
