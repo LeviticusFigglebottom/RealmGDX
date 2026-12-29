@@ -23,7 +23,7 @@ const FALL_R := 2                      # ... the fall is taken over so many node
 const LAY_OUT := 11                    # ... so many nodes beyond the square: a joint's column near the border has its middle, and that one's fall, out there
 const FACE_M: Array[float] = [7.6, 9.8]       # a crag, a mountain's side: the land's fall within four metres either way ...
 const RISE_M: Array[float] = [6.0, 14.0, 2.6]      # ... how far one thick bed lies over the next ...
-const WALL_M: Array[float] = [4.0, 10.0, 2.4]      # ... how high its wall stands out of the hill at the most ...
+const WALL_M: Array[float] = [4.0, 10.0, 3.0]      # ... how high its wall stands out of the hill at the most ...
 const MASS_M: Array[float] = [5.0, 9.0, 3.0]       # ... and how far one joint is from the next
 const BROKEN_M := 26.0                 # the third measure: on a sheer face one broken place in every such square, ledges a man can stand on and niches
 const BANK_M := 8.4                    # what falls further is no bank
@@ -51,7 +51,7 @@ static var on := true                  # false: the ground stays a bare skin (me
 const ROCK := 12                       # F.Mat.ROCK
 
 
-const BEHIND_M := 1.6                  # so far behind a bed's front the hill stands over its top
+const BEHIND_M := 3.0                  # so far behind a bed's front the hill stands over its top
 const DEEP_M := 1.5                    # deeper under the ground no block goes
 const BODY_KIND := 0.06                # added to its faces' kind: the ground's shader knows real rock by it, with edges of its own
 const COVER_M := 0.35                  # rock that stands higher over the ground than this bars the way
@@ -380,7 +380,7 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 				var back := lerpf(lerpf(lay[b0], lay[b0 + 1], bi - floorf(bi)), lerpf(lay[b0 + n], lay[b0 + n + 1], bi - floorf(bi)), bj - floorf(bj))
 				walls[c][at] = maxf(minf(WALL_M[c] * (h * 1.14 - 0.14), (back - lay[at]) * 1.15), 0.0)
 				some[c] = true
-			var may := smoothstep(FACE_M[0] * 0.9, FACE_M[0] * 1.2, fall) * smoothstep(0.0, 2.0, room)
+			var may := smoothstep(FACE_M[1] * 0.9, FACE_M[1] * 1.15, fall) * smoothstep(0.0, 2.0, room)
 			if may <= 0.13 or walls[0][at] + walls[1][at] >= 0.8:      # (asked first: the search for a place is dear)
 				continue
 			var broken := may * _broken(p, seed_v)
@@ -443,7 +443,12 @@ static func _beds(rect: Rect2, col: PackedFloat32Array, side: int, lay: PackedFl
 			var w := minf(maxf(float(k[3]), wall[at] * 0.6), wall[at] * 1.25)
 			var flat := float(k[1]) + (p - (k[0] as Vector2)).dot(k[2] as Vector2) - lay[at]
 			stands[at] = w
-			jut[at] = clampf(flat, -0.45 * w, 0.45 * w) + float(k[4]) * w
+			# The whole of it no higher than the hill behind it bears out: a column higher than its neighbours stood on the ridge like a chimney.
+			var bi := clampf(float(i) - down[at].x * float(FALL_R), 0.0, float(n - 1) - 0.001)
+			var bj := clampf(float(j) - down[at].y * float(FALL_R), 0.0, float(n - 1) - 0.001)
+			var b0 := int(bj) * n + int(bi)
+			var back := lerpf(lerpf(lay[b0], lay[b0 + 1], bi - floorf(bi)), lerpf(lay[b0 + n], lay[b0 + n + 1], bi - floorf(bi)), bj - floorf(bj))
+			jut[at] = minf(clampf(flat, -0.45 * w, 0.45 * w) + float(k[4]) * w, maxf((back - lay[at]) * 1.05, 0.0) - w)
 	wall = stands
 	# The way out of the hill is asked of the wall's own line, its jumps at the joints included: leant along the land's fall alone the face of
 	# such a jump stood plumb, and the ground's shader drew it as a wall of voxels.
@@ -596,9 +601,11 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 	var soft := y + p.dot(DIP) - full * lerpf(0.26, 0.42, _h(k, 7, seed_v + 94))
 	# From one joint to the next it has gone deep, or hardly, or not at all: an even dark line along a whole face looked drawn.
 	var bite := clampf(worn * 1.8 - 0.65, 0.0, 1.0) * smoothstep(0.30, 0.65, VLB._vnoise(p.x * 0.07 + float(k) * 5.1, p.y * 0.07 - 3.0, seed_v + 7715))
+	if c == 2:                            # a broken place is a niche, whatever the noise says: that is what it is for
+		bite = 0.55 + 0.45 * worn
 	var thick := full * (0.02 + (0.09 if c < 2 else 0.24) * bite)
 	# The soft bed is weathered out where the wall goes on well below it, and closes toward the wall's ends.
-	var in_ := 0.0 if bed_share(k, c, seed_v) < 0.7 else full * (0.14 if c < 2 else 0.30) * bite * smoothstep(0.0, full * 0.3, high - (y + p.dot(DIP) - soft) - thick * 1.6)      # (by its height as laid: the ground's own nodes end at the square's border)
+	var in_ := 0.0 if c < 2 and bed_share(k, c, seed_v) < 0.7 else full * (0.14 if c < 2 else 0.30) * bite * smoothstep(0.0, full * 0.3, high - (y + p.dot(DIP) - soft) - thick * 1.6)      # (by its height as laid: the ground's own nodes end at the square's border)
 	if in_ < 0.02 * full:                 # hardly any: between a lip and none lies a face that stands plumb
 		in_ = 0.0
 	var ys: Array[float] = [brow, soft + 0.08 * thick, soft - 0.5 * thick, soft - thick, soft - thick * 1.6, foot]
@@ -780,7 +787,7 @@ static func _course(rect: Rect2, col: PackedFloat32Array, side: int, sq: Rect2i,
 			continue
 		# On a narrow back there is no hill to come out of: the beds lay along it like kerbstones.
 		var behind := ground(rect, col, side, m.x - out.x * BEHIND_M, m.y - out.y * BEHIND_M) - (m - out * BEHIND_M).dot(DIP)
-		if behind < y - 0.1:
+		if behind < y + 0.5:                  # (one alone along a small brow is a kerbstone too: behind a bed the hill goes on rising)
 			continue
 		_count(got, 0, int(_bed_block(rect, col, side, buf, m, al, out, (s1 - s0) * 0.5, maxf(r0, -0.1), maxf(r1, -0.1), top, y0, kx, kz, seed_v)))
 
@@ -862,7 +869,7 @@ static func _ledge(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2, 
 	if at.distance_to(p) > 1.6 or not absf(ground(rect, col, side, at.x, at.y) - bed) < BED_MET_M:
 		return false
 	var behind := ground(rect, col, side, at.x - down.x * BEHIND_M, at.y - down.y * BEHIND_M)
-	if is_nan(behind) or behind < bed + 0.4:      # on a narrow back it stood like a kerbstone, on a skyline like a chimney
+	if is_nan(behind) or behind < bed + 0.5:      # on a narrow back it stood like a kerbstone, on a skyline like a chimney
 		return false
 	var wide := lerpf(0.9, 2.6, pow(_h(kx, kz, seed_v + 13), 1.4))
 	var high := lerpf(0.42, BED_M, _h(kx, kz, seed_v + 14))
