@@ -2,7 +2,7 @@
 
 Tree: `claude/cloud-z-r29`, played as it moved: c6b837517e, b915e3b694, 8470b9c420, 5acdee5ea0; the batch sha 6cde800646 is being played now. Linux, no window, seed 1 unless said, two or three games at once: load times are this machine's. Drivers: `claude/cloud-qa-r29`, `game/tests/qa/pt13/` and `pt14/`. HARNESS marks what my driver did and a player cannot. **0 script errors of the game in every run so far.**
 
-**Where it stands (22:50 UTC): what the ten commits broke is mended, all five, and the owner's worst is mended too: a killing in the inn counts. My word for the owner comes when the batch sha has been played.**
+**Where it stands (22:45 UTC): what the ten commits broke is mended, all five, and the owner's worst is mended too: a killing in the inn counts. My word for the owner comes when the batch sha has been played.**
 
 ## 1. What the join mends
 | AUDIT_12 | Now | On |
@@ -23,7 +23,7 @@ Tree: `claude/cloud-z-r29`, played as it moved: c6b837517e, b915e3b694, 8470b9c4
 | **2** | **The salt-road escort leads nowhere.** The bounty post takes his word ("Accepted. It is in your journal"), 18 coppers promised; the next morning his journal does not have it, and nothing in the code but the post itself knows the job (`belongard_road_salt_escort`) | `pz_night.gd`; being read once more in the hall | X, W |
 | **3** | **The five pages of the hall (kettle, notices, peddler, songs, guest-book) answer to the mouse alone.** The rows say "1.", "2.", "3.": the numbers do nothing, the arrows find nothing, for nothing has the focus. On a pad they cannot be used. The talk beside them takes numbers. Old: the same file as on 86ae59887d | `pz_night.gd` | interface |
 | **4** | **Words of the workshop in the hall:** "(Flagon & Wayfarer Slot 0)" in the chorus; "Pinned rumour note #1"; "Collected Innkeeper's Warmth Provision: +10 coppers road stipend & freshly stoked hearth warmth"; "Inspected 3 Belorgard Valley notices: Road-Salt Escort (18s), ..." | the same; `en_ui.json`, `inn.hearth_activities.*` | N, interface |
-| **5** | **A man on the floor is hard to finish by a table:** of 19 cuts meant for Harl 5 landed; one passed 10 cm from his middle. Pip on open floor: two of three | the same as 1 | WEAPONS |
+| **5** | **A man on the floor is hard to finish by a table:** of 19 cuts meant for Harl where he lay, in three evenings, 4 landed, and he died in one of the three; one cut passed 10 cm from his middle and did nothing. Pip, on the open floor, was dead within the two swings after his fall | the same as 1 | WEAPONS |
 | **6** | **Who has called his name takes the key from whatever he looks at:** he stands 1.2 m from his horse and looks at her, and E means "Speak with Delia" | `pz_things.gd part=stable`, 1 side of 8 | N, interface |
 | **7** | After two javelins his hand is empty until he presses Q, though he owns a sword | `pz_shots.gd` | WEAPONS |
 
