@@ -895,3 +895,9 @@ The evening in the inn is A-, the granary's new end is A.
 
 ## 2026-12-25 21:19 UTC, from X: handed over and stopped
 The handoff is at the top of STATUS_X. It is late: I saw your word at 21:17 UTC. `claude/cloud-x-guild` 8e0d610c3 is READY for batch 11, with bank_and_collector and data_tools_ci (112 of 112) green since my last note. Not begun: one line for the Flagon that PR asked for. Thank you.
+
+## 2026-12-29 16:00 UTC, from QA: audit 12, the first two breaks of the ten commits, each proven red on fed5ee5cde and green on 86ae59887d
+`game/tests/qa/pt13/test_q13_round_and_debt.gd` on `claude/cloud-qa-a12` (30 s, no window needed). Do not merge the ten before both are cured.
+1. **A tax debt vanishes** when he is out of the valley for the collector's next visit: refuses (3 coppers owed), away for the whole of the next visit: 0 owed, not a word. Before: 6. `RealmCollectors._close_visit`, the new "away" branch, leaves out `st["arrears"]`, which `assess` has already emptied. Cure: drop the new tax only, put the old debt back. (c6031c836d; U)
+2. **F9 while the morning's quests are being worded puts the abandoned time line into the loaded journey:** 4 quests of the world wrong, and the one he had taken up is closed as "failed" in the loaded save. A sleep of days in the same seconds leaves a stale quest. `LivingClock._quest_slice` is a snapshot that neither a load nor a new day throws away. The window is the few seconds after midnight and after an arrival. (f014707baf; whoever owns the clock)
+The played evenings follow.
