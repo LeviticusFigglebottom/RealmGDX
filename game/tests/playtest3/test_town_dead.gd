@@ -25,8 +25,12 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+var _came := {}
+
+
 func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	fails += int(not good)
+	_came[id] = true
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, str(detail).left(700)])
 
 
@@ -120,6 +124,9 @@ func _run() -> void:
 	await _needed()
 	await _killed()
 	await _after()
+	for id: String in ["TD1", "TD2", "TD3", "TD4", "TD5", "TD6", "TD7", "TD8"]:
+		if not _came.has(id):
+			ok(id, false, "this part was reached (a script error ends a part without a word)")
 	LJ.finish(self, j)
 	print("TOWN DEAD: %d failed" % fails)
 	quit(1 if fails > 0 else 0)
@@ -129,6 +136,7 @@ func _needed() -> void:
 	var marta := res.agent("marta_quillfeather")
 	var what := tf.dead.needed_by("marta_quillfeather")
 	ok("TD3", what != "", "the first evening still needs Marta", what)
+	print("INFO Marta stands in the hall: %s" % bool(v.world.get(&"landscape").call(&"in_tavern", marta.pos)))
 	if not (marta.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 		ok("TD3", false, "Marta is about", marta.phase)
 		return
@@ -191,7 +199,7 @@ func _after() -> void:
 	var a := res.agent(key)
 	await _physics(30)
 	var body: Dictionary = tf.dead.bodies.get(key, {})
-	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and not a.rig.visible, "one body, and no figure of theirs in the town", a.phase)
+	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and (a.rig == null or not a.rig.visible), "one body, and no figure of theirs in the town", a.phase)
 	if body.is_empty():
 		return
 	var at: Vector3 = body["pos"]

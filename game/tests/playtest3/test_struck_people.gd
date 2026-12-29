@@ -431,7 +431,12 @@ func _the_watch() -> void:
 		await _physics(6)
 	await _physics(3)
 	ok("SP8", law.is_card_open() and not v.player_ctrl.input_enabled, "and has his word with him: the page of his arrest", [law.is_card_open(), KeysOwner.of(v.player_ctrl).names()])
-	v.session.deeds.store.goals.erase(pid)          # the matter is settled
+	var charge := ValleyLaw.of(v.session)            # the whole matter is settled: the parts before this one have warrants of their own out
+	charge.answer_charges(0, charge.open_charges(0))
+	var st: Object = v.session.deeds.store
+	for whose: int in (st.goals as Dictionary).keys():
+		if int(st.goals[whose].get("target", 0)) == v.session.deeds.person_of(0):
+			st.goals.erase(whose)
 	for _i in 30:
 		if not law.is_card_open():
 			break
