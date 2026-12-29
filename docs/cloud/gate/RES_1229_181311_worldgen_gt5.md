@@ -1,10 +1,12 @@
-# Result 1229_181311_worldgen_gt5 (final, 18:15 UTC, by GT5; 1 of 1)
+# Result 1229_181311_worldgen_gt5 (partial, 18:15 UTC, by GT5; 1 of 2)
 - taken by GT5, 2026-12-29 18:13 UTC
 - branch: claude/cloud-z-final @ 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_house_entries_types_stilt_long_stilt_house | **red** (exit 1) | 75 | 3.3 | 0 | 0 |
+
+Still to come: test_house_entries_types_stilt_long_stilt_house_fps60
 
 ### test_house_entries_types_stilt_long_stilt_house: failing lines
 ```
