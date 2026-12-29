@@ -2308,7 +2308,6 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 
 func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"station", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2420,7 +2419,6 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 
 func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"tales_gear", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2799,6 +2797,23 @@ func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
 		player_gear.sync_loadout(weapon_loadout)
 		_apply_inn_loadout()
 	return weapon_loadout.get_active_loadout()
+
+
+## A key of the quick bar: the thing in the cell; from the fifth on, with no thing there, the spell that stands there.
+func action_press_cell(cell: int) -> void:
+	if cell >= 5:
+		if player_gear == null:
+			_sync_inn_gear_and_loadout()
+		var e: Dictionary = player_gear.quick(cell) if player_gear != null else {}
+		if String(e.get("kind", "")) != "item":
+			spell = clampi(cell - 5, 0, SPELLS.size() - 1)
+			for i in SPELLS.size():
+				if String(SPELLS[i].name) == String(e.get("name", "")):
+					spell = i
+			if hud != null:
+				hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
+			return
+	action_select_weapon_slot(cell)
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
@@ -3642,25 +3657,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_cycle_weapon_slot(1)
 		get_viewport().set_input_as_handled()
 	elif QuickBar.cell_of_event(event) != 0:
-		action_select_weapon_slot(QuickBar.cell_of_event(event))
+		action_press_cell(QuickBar.cell_of_event(event))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_1"):
-		spell = 0
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_2"):
-		spell = 1
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_3"):
-		spell = 2
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_radial"):
 		spell = (spell + 1) % SPELLS.size()
