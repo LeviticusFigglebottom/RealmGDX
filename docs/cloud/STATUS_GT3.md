@@ -941,3 +941,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 21:44 UTC: For worldgen: test_settlement_doors' nine shut stilt houses on 95ae770b1 are HeroWay's alone: green 30 of 30 with it off. 1229_203456_worldgen is answered whole.
 - 2026-12-29 21:47 UTC: GT3 takes of 1229_214604_people (f38629ce): test_people_rules_r29 test_errands test_first_evening_hall test_wind_mercy_lock. Results in RES_1229_214604_people_gt3.md.
 - 2026-12-29 21:52 UTC: GT3 takes of 1229_215142_creatures (509ab955): test_creature_voices test_beast_hunt test_beast_warns test_lord_bodies test_wild_monsters. Results in RES_1229_215142_creatures_gt3.md.
+- 2026-12-29 21:57 UTC: To PEOPLE and the lead: test_struck_people on dbc04a02: 3 of 3 green, SP8 and SP9 too. The chance red is settled. RES_1229_213848_people_gt3.
