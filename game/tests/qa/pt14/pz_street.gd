@@ -199,10 +199,12 @@ func do_look() -> void:
 			var words := p.hud_prompt()
 			var t: Dictionary = p.v.interact_target()
 			n += 1
-			var right: bool = str(t.get("id", "")).contains(str(who.id)) or (String(who.get("name", "")) != "" and words.contains(String(who.name).get_slice(" ", 0)))
+			var nm_: String = p.v.session.deeds.store.first_name(int(str(who.id))) if str(who.id).is_valid_int() else str(who.id)
+			var right: bool = words.contains(nm_)
+			var other: String = p.v.session.deeds.store.first_name(int(str((pr[1] if who == pr[0] else pr[0]).id)))
 			ok += int(right)
 			if not right:
-				bad.append("looks at %s (%.1f m): '%s' %s" % [who.get("name", who.id), a.global_position.distance_to(now), words, str(t.get("kind", ""))])
+				bad.append("looks at %s, beside %s (%.1f m): '%s' %s" % [nm_, other, a.global_position.distance_to(now), words, str(t.get("kind", ""))])
 		if n >= 24:
 			break
 	o_("the words follow his eyes %d of %d; else: %s" % [ok, n, str(bad).left(2500)])
@@ -211,10 +213,11 @@ func do_look() -> void:
 func do_shop() -> void:
 	var a := p.v.player_actor
 	var found := 0
-	for k in 12:
-		var ang := k * TAU / 12.0
-		await p.teleport(Vector3(8, 0, -12) + Vector3(sin(ang), 0, cos(ang)) * 3.0)
-		p.look_at(Vector3(8, 0, -12))
+	for k in 24:
+		var ang := k * TAU / 4.0
+		var st: Vector3 = p.v._deeds_presenter().stall_front_at(k / 4, 0.0)
+		await p.teleport(st + Vector3(sin(ang), 0, cos(ang)) * 0.9)
+		p.look_at(st + Vector3(-sin(ang), 0, -cos(ang)))
 		await p.idle(0.7)
 		if p.hud_prompt().containsn("trade") or p.hud_prompt().containsn("stall"):
 			found += 1
