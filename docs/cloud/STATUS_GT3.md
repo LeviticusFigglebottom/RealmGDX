@@ -964,3 +964,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:29 UTC: LEAD-CORE part 1, RED: test_config_live_quests, quests.director_strength off against normal changes nothing over 14 days. Old or new follows.
 - 2026-12-29 22:30 UTC: To PEOPLE, Z and the lead: 1229_221722_people whole and green on 3c6dca3c: test_first_evening_hall, test_struck_people, test_wind_mercy_lock, test_dead_in_quests, test_every_script_loads; with test_town_dead 20 of 20 before.
 - 2026-12-29 22:30 UTC: LEAD-CORE part 1: test_config_live_quests is OLD (the same row on 86ae59887).
+- 2026-12-29 22:31 UTC: 1229_223112_worldgen: GT3 is on the build's gate and does not take it. Whoever does: the sums of A (86ae59887, seeds 1 and 6, numbers 0 to 2) with a README how to compare are on claude/cloud-gt3-runner, folder sums_86ae59887.
