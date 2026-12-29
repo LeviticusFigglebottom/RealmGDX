@@ -333,7 +333,10 @@ func _holds_his_hall(rec: Dictionary, who: Dictionary, now: float, dt: float) ->
 		_inside = rec.cell
 	elif _inside.is_finite():
 		rec.cell = _inside
-	var there := not who.is_empty() and in_hall(live.best.world_to_cell((who.actor as Node3D).global_position))
+	var there := false                                    # (anybody: of two players one may stand at the door, and nearer)
+	for row: Dictionary in live.best._rows:
+		var a := row.get("actor") as RigActor
+		there = there or a != null and is_instance_valid(a) and not a.is_down() and not bool(row.get("untouchable", false)) and in_hall(live.best.world_to_cell(a.global_position))
 	_out_s = 0.0 if there else _out_s + dt
 	if there or _out_s < 1.5 or float(rec.hold_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph":
 		if not _off_to.is_empty():

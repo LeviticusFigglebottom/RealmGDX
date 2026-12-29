@@ -591,6 +591,8 @@ func _nearest_row(rec: Dictionary) -> Dictionary:
 		if a == null or not is_instance_valid(a):
 			continue
 		var d := a.global_position.distance_to(me)
+		if a is RigActor and (a as RigActor).is_down():
+			d += 1000.0                            # one who lies there is nobody to fight while another stands
 		if d < bd:
 			bd = d
 			out = row

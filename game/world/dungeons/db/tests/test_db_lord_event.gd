@@ -401,6 +401,22 @@ func _his_ways() -> void:
 		_tick(bl, 0.3)
 		_ok(not bool(rec.db_seated) or bl.event.charging != "", "LE13 and comes out again as soon as somebody comes in")
 	LordEvent.planted_roams = false
+	# LE16: two players. One draws him to the door and stays outside; the other is in the hall: he does not go and hide from him
+	bl = _begun(door + ((mid - door) * Vector3(1, 0, 1)).normalized() * 40.0, outside)
+	var second := DelveBot.new(world, String(plan.site_id), "steady", DelveBotRun.config(), {}, 11)
+	second._spawn_hero()
+	second.hero.process_mode = Node.PROCESS_MODE_DISABLED
+	for both: bool in [true, false]:
+		second.hero.global_position = bl.best.cell_to_world(mid + Vector3(30, 0, 0) if both else outside + Vector3(6, 0, 0))
+		var hides := false
+		for i in 150:
+			for h: RigActor in [hero, second.hero]:
+				h.vitals.hp = h.vitals.max_hp
+			bl.best.tick_combat(1.0 / 30.0, [{slot = 0, actor = hero, untouchable = false, gait = "walk"}, {slot = 1, actor = second.hero, untouchable = false, gait = "walk"}])
+			bl.step()
+			hides = hides or not bl.event._off_to.is_empty()
+		_ok(hides != both, "LE16 of two players %s" % ("one in the hall is enough: he fights on" if both else "both outside: he goes back"), "went back: %s" % hides)
+	second._teardown()
 	# LE14: his steps are as long whether he is asked ten times a second or sixty
 	var went2: Array = []
 	for hz: float in [10.0, 60.0]:
