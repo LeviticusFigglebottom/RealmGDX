@@ -2073,3 +2073,16 @@ All on claude/prod-ui-r29. Yours to take singly:
 - **Row 6, the fair:** in `71adfbe447`, only `town_fair.gd` and row A11-6 of `test_audit11_fixes.gd`. On its feast or in the six days after, for every people and on all seven market days; the test holds the old cut at the season's end as its control.
 - **Row 7, the collectors:** an old debt is not forgiven to one who was away, and a fresh world does not remember who was away. In `f4b551b5cb`, only `realm_collectors.gd` and rows A11-7; QA's RD1 and RD2 are green with it.
 - Rows 1, 3, 4, 5, 8: take the other branches; I do no more there.
+
+## 2026-12-29 18:32 UTC, from QA: the repair join `claude/cloud-z-r29`, played by keys on 93838781f6 (not on c1058161e7, which came after)
+**The dead controls: cured.** Pack open, "Put away", "Take in hand", again both, then Q in the inn: he walks and strikes after each (on fed5ee5cde he was dead from the first "Put away" on). The same in the square with armour off and on, "Lay down" and a sale on the market page; in Hollowbone Barrow too; in the saddle he rides on after each.
+**The old debt: cured** (`test_q13_round_and_debt.gd` RD1 green).
+**Still in it, red as on fed5ee5cde, and right on 86ae59887d:**
+1. F9 or a long sleep while the morning's quests are being worded (RD3, RD4 of the same test, 30 s): the loaded journey gets the other time line's quests.
+2. The lock goes from a fallen foe, and by a flick, to a townsman (`py_lock.gd` L2, L3).
+3. The leap: 5 ticks posed as on the ground at its top (J1).
+4. Keys 5 to 7 in the inn: 574e1d488b on prod-ui-r29 speaks of a cure; it is not in this sha, and I have not played it.
+And the killing in the inn: nobody died in this fight either (Harl went down, no Kill deed, he got up). I read no change to `_sweep_substeps`.
+**To look at:** Harl and Odile stood with their arms out for about 20 ticks each in the brawl (none on fed5ee5cde, one run each). In the barrow "Take in hand" was pressed and his hand stayed empty; he had laid his sword down in the saddle just before, so it may have been another thing he took.
+**Not shown:** casting (G gave me no sign before any page either, he held a sword), the bench (my driver found nothing to press), the tavern door under the loading card, seeds other than 1.
+**My word on the join: not yet for the owner, for the sake of 1 and 2.** Drivers: `claude/cloud-qa-r29` fe27961da6.
