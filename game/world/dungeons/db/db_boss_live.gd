@@ -21,6 +21,8 @@ extends Node
 ## Per player slot (known weaknesses are the striker's own); SiteRng on the plan's seed; no theme nouns.
 
 signal said(text: String)
+
+var speaking := false                 # the notice going out now is this fight's own
 signal cue(kind: String, sound: String, visual: String)
 
 const NODE_NAME := "DbBoss"
@@ -55,6 +57,7 @@ var lines: Array[String] = []         # every line said (the HUD gets each by `s
 var cues: Array = []                  # every cue [kind, sound, visual]
 var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
 var event: LordEvent = null            # his hall has pieces with a state: arrival, charge, a phase by a deed, an end (LordEvent)
+var bowls: LordBowls = null              # the bowls his dark is answered with, where his hall has some
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
@@ -396,6 +399,12 @@ func _session() -> Object:
 	return sd.world.get(&"session") if sd != null and sd.world != null else null
 
 
+## What he says as he rises: his own words, or the shorter ones his hall was laid out with (`lord.intro`).
+func _intro() -> String:
+	var L := LordBowls.of(plan)
+	return String(L.intro) if L.has("intro") else DbBossBook.line(card, "intro")
+
+
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
@@ -488,7 +497,9 @@ func step() -> void:
 			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
 			if known(striker):
 				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
-			_say_tell(t)
+			if not _told.has(w.sig):               # the first time in words; after that his body, the sound and the mark over him say it
+				_told[w.sig] = true
+				_say_tell(t if not _quiet() else DbBossBook.line(card, "reads/%s" % String(w.read)))
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
@@ -498,7 +509,9 @@ func step() -> void:
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
 		turned_n += 1
-		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		if not _told.has("turned"):
+			_told["turned"] = true
+			_say_tell(DbBossBook.line(card, "reads/turned") + ("" if _quiet() else " " + DbBossBook.line(card, "reads/%s" % String(_cur.read))))
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty() and (event == null or not event.at_stone()):
@@ -526,7 +539,7 @@ func _tell_stroke(st: String, read: String, striker := 0) -> void:
 			ts += " " + DbBossBook.line(card, "reads/%s" % read)
 		if known(striker):
 			ts += " " + DbBossBook.line(card, "answer/%s" % st)
-		_say_tell(ts)
+		_say_tell(ts if not _quiet() else DbBossBook.line(card, "reads/%s" % read))
 	_cue(fight.phase, "stroke_" + st)
 
 
@@ -607,9 +620,11 @@ func on_hit(hit: Dictionary) -> void:
 	if not engaged:
 		engaged = true
 		_rise(rec, Vector3.INF)
-		_say(DbBossBook.line(card, "intro"))
+		_say(_intro())
 	if event != null:
 		event.struck()
+	if bowls != null and fight.warded:
+		bowls.glance(best.cell_to_world(rec.cell) + Vector3.UP * 1.2)
 	var ai: MonsterAI = rec.ai
 	_phases(fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)) if not bool(hit.get("defeated", false)) else [], int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):
@@ -802,6 +817,14 @@ func _start_room(actions: Array, striker: int) -> void:
 				fight.raise_ward(known(striker))
 				_ward_points()
 				_say(DbBossBook.line(card, "ward_up", {"anchor": DbBossBook.line(card, "anchor")}))
+			"dark" when _bowls() != null:
+				bowls.dark(now)
+				fight.dark = true
+				_lights_down(float(r.get("light_k", 0.12)))
+				if not _quiet():                      # (the phase's own line has said it, and the hall shows it)
+					_say(DbBossBook.line(card, "room/dark_warn"))
+				_cue(fight.phase, "dark")
+				_room[a] = {next = now}
 			"dark":
 				_room[a] = {next = now + float(r.get("warn_s", 1.5)), warned = true}
 				_say(DbBossBook.line(card, "room/dark_warn"))
@@ -839,6 +862,11 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 					if Vector2(act.global_position.x - dais.x, act.global_position.z - dais.z).length() > float(r.get("safe_m", 2.6)):
 						_hurt(act, float(r.get("hurt", 3.0)), "room/flood_hurt")
 				st.next = now + float(r.get("every_s", 2.0))
+			"dark" when bowls != null:
+				if bowls.until < 0.0:                    # (he lost his dark a while ago, and takes it again)
+					_start_room(["dark"], -1)
+				elif bowls.tick(now):
+					_bowls_burn(now, String(bowls.row.get("waited", "")))
 			"dark":
 				if _dark_until < 0.0:
 					fight.dark = true
@@ -885,6 +913,24 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 						_hurt(act, float(fr.get("hurt", 5.0)), "room/fire_hurt")
 			keep.append(h)
 	hazards = keep
+
+
+## The bowls of his hall, when it was laid out with some (LordBowls); made when first asked for.
+func _bowls() -> LordBowls:
+	if bowls == null and not LordBowls.bowls_in(LordBowls.of(plan)).is_empty() and not built.is_empty():
+		bowls = LordBowls.make(self, LordBowls.of(plan))
+		add_child(bowls)
+	return bowls
+
+
+## They burn again: his dark is over, for a while.
+func _bowls_burn(now: float, text: String) -> void:
+	bowls.over()
+	fight.dark = false
+	_lights_back()
+	_say(text)
+	if _room.has("dark"):
+		(_room["dark"] as Dictionary).next = now + LordBowls.AGAIN_S
 
 
 func _stone(h: Dictionary, rec: Dictionary) -> void:
@@ -1125,6 +1171,8 @@ func prompt(pid: String, player_slot := 0) -> String:
 			return DbBossBook.line(card, "record_prompt", {"what": DbBossBook.line(card, "what")})
 		"survivor":
 			return DbBossBook.line(card, "survivor_prompt", {"who": DbBossBook.line(card, "who")})
+		"bowl":
+			return String(bowls.row.get("prompt", ""))
 		"anchor":
 			return DbBossBook.line(card, "anchor_prompt", {"anchor": DbBossBook.line(card, "anchor")})
 		"trophy":
@@ -1167,6 +1215,19 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			if first:
 				out.text += " " + DbBossBook.line(card, "learnt_toast", {"known": DbBossBook.line(card, "weakness/known")})
 				_say(DbBossBook.line(card, "learnt"))
+		"bowl":
+			var b := bowls.kindle(int(p.n))
+			out.ok = true
+			out.text = String(b.text)
+			if bool(b.last):
+				_bowls_burn(best.sim_time, out.text)
+				var lord := boss_rec()
+				if not lord.is_empty():
+					lord.hold_t = 0.0
+					lord.reel_t = float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("break_reel_s", 2.0))
+					lord.reel_kind = "staggered"
+			else:
+				_say(out.text)
 		"anchor":
 			points.erase(pid)
 			var last := fight.break_anchor()
@@ -1217,7 +1278,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
 func _ended(result: String, forfeit := false) -> void:
 	for id: String in points.keys():
-		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "offer", "wheel"]:
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor", "offer", "wheel", "bowl"]:
 			points.erase(id)
 	if result == "sealed":
 		return
@@ -1253,7 +1314,19 @@ func _say(t: String) -> void:
 		lines.remove_at(0)
 	said.emit(s)
 	if best != null and is_instance_valid(best):
+		speaking = true
 		best.notice.emit(s)
+		speaking = false
+
+
+## A place that shows what it is (SitePreset `quiet`) says one short line at a time.
+func _quiet() -> bool:
+	return bool(plan.get("quiet", false))
+
+
+## True while he fights: the loot and the bones of lesser foes are not spoken over him then (LivingValley._tick_foes).
+func holds_the_floor() -> bool:
+	return engaged and not finished and not speaking
 
 
 ## Line `t` is no longer so: it is taken off the panel (`waiting_only`: read to its end where it stands), and not said later.

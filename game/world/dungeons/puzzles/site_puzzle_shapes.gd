@@ -54,6 +54,7 @@ static func key_of(w: Dictionary, pz: Dictionary, p: Dictionary) -> Array[String
 	var n := int(p.n)
 	var out: Array[String] = []
 	match String(p.get("shape", p.kind)):
+		"frieze": out.append("flame")
 		"chair": out.append("glass")
 		"face": out.append("wheel:tap")
 		"peg": out.append("hung:%d" % n)
@@ -100,6 +101,9 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 		host.rotation.y = atan2(float(out.x), float(out.y))
 	var nodes: Dictionary = w.nodes
 	var high := float(p.high) * S
+	if String(p.get("shape", "")) == "frieze":
+		_bearers(st, w, p, host)
+		return
 	var at := Vector3.ZERO
 	match String(p.get("shape", p.kind)):
 		"chair": at = Vector3(6.0 * S, 17.0 * S, 4.0 * S)
@@ -157,6 +161,58 @@ static func build(st: SitePuzzleStage, w: Dictionary, p: Dictionary) -> void:
 				n.add_child(body)
 			else:
 				body.free()
+
+
+## A bowl takes fire and loses it again: a second of flame that shrinks, while the flame on the wall whose turn it is leaps up.
+static func gutter(st: SitePuzzleStage, w: Dictionary, id: String) -> void:
+	var N: Dictionary = w.nodes
+	if not N.has(id) or not st.is_inside_tree():
+		return
+	var n: Node3D = N[id]
+	var lamp: OmniLight3D = N["%s_lamp" % id]
+	n.visible = true
+	lamp.visible = true
+	var e := lamp.light_energy
+	var tw := st.create_tween()
+	tw.tween_property(n, ^"scale", Vector3(1.15, 1.3, 1.15), 0.25)
+	tw.tween_property(n, ^"scale", Vector3(0.7, 0.1, 0.7), 0.9)
+	tw.parallel().tween_property(lamp, ^"light_energy", 0.0, 0.9)
+	tw.tween_callback(func() -> void:
+		n.scale = Vector3.ONE
+		lamp.light_energy = e
+		w["shown"] = ""
+		st._show(w, true))
+	for k: String in N:
+		if k.begins_with("bearer") and (N[k] as Node3D).visible:
+			var t2 := st.create_tween()
+			t2.tween_property(N[k], ^"scale", Vector3.ONE * 2.0, 0.5)
+			t2.tween_property(N[k], ^"scale", Vector3.ONE, 0.9)
+
+
+## The flames the bearers on the wall carry, each over the bowl it stands for.
+static func _bearers(st: SitePuzzleStage, w: Dictionary, p: Dictionary, host: Node3D) -> void:
+	var nodes: Dictionary = w.nodes
+	nodes[String(p.id)] = host
+	var at: Array = (p.frieze as Dictionary).at
+	for i in at.size():
+		var n := _hang(st, "flame", host, SitePuzzlePieces.bearer_flame(p, i) * S)
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color.html(String((SitePuzzleStage.words().get("colours", {}) as Dictionary).get("fire", "ffffff")))
+		lamp.light_energy = 1.1
+		lamp.omni_range = 3.2
+		lamp.position = Vector3(0.0, 0.3, 0.35)
+		n.add_child(lamp)
+		nodes["bearer%d" % i] = n
+
+
+## Which bearers carry fire: those whose bowl burns, and, where the wall is to teach (`tells`), the one whose turn it is.
+static func _procession(p: Dictionary, P: Dictionary, v: Array, N: Dictionary, done: bool) -> void:
+	var lit := 0
+	for i in int(P.n):
+		lit += int(v[i])
+	var next := int((P.order as Array)[lit]) if lit < int(P.n) and bool((p.frieze as Dictionary).get("tells", false)) else -1
+	for i2 in int(P.n):
+		(N["bearer%d" % i2] as Node3D).visible = done or int(v[i2]) == 1 or i2 == next
 
 
 ## What of a field stands still, and what draws its light and water.
@@ -282,6 +338,9 @@ static func pose(st: SitePuzzleStage, w: Dictionary, s: Dictionary, at_once: boo
 			continue
 		var n: Node3D = N[id]
 		var i := int(p.n)
+		if p.has("frieze"):
+			_procession(p, P, v, N, done)
+			continue
 		match String(p.kind):
 			"fire":
 				n.visible = int(v[i]) == 1 or done
@@ -301,7 +360,7 @@ static func pose(st: SitePuzzleStage, w: Dictionary, s: Dictionary, at_once: boo
 			"lock":
 				n.visible = int(v[1]) == 1 or done
 				_turn(st, n, ^"rotation:z", QUARTER if n.visible else 0.0, at_once)
-			"lever": _turn(st, n, ^"rotation:x", -0.6 if int(v[i]) == 1 else 0.6, at_once)
+			"lever": _turn(st, n, ^"rotation:x", -0.6 if int(v[i + SitePuzzleHands.lever_from(pz)]) == 1 else 0.6, at_once)
 			"handle":
 				_turn(st, n, ^"rotation:x", 1.0 if done else 0.0, at_once)
 				if N.has("needle"):                      # it stays where the last try left it

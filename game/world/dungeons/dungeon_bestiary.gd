@@ -2147,7 +2147,7 @@ static func _row_for(rows: Array, slot: int) -> Dictionary:
 func _say(kind: String, text: String) -> void:
 	if sim_time < float(_notice_cool.get(kind, -1.0)):
 		return
-	_notice_cool[kind] = sim_time + 6.0
+	_notice_cool[kind] = sim_time + (INF if kind in ["bones", "rise"] else 6.0)      # what bones do is told once a level: after that he sees it
 	notice.emit(text)
 
 

@@ -445,6 +445,8 @@ class _B extends RefCounted:
 					(rooms[rid].props as Array).append(eye.grow(4 if String(v.kind) == "well" else 8))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
+		for v: Dictionary in L.get("voids", []):              # an open drop between rooms, laid out by hand: a chasm a bridge goes over
+			carve(v.lo as Vector3i, v.hi as Vector3i)
 		_tick("carve_rooms")
 		for id: String in room_ids:
 			_lay_room(rooms[id])                 # square rooms, whole stones at a time, before the ways are cut through them
@@ -475,6 +477,8 @@ class _B extends RefCounted:
 		_tick("_dress_first")
 		_style_pass()
 		_tick("_style_pass")
+		for id: String in room_ids:
+			SiteShapes.lay(self, rooms[id])
 		for id: String in room_ids:
 			_sunk_features(rooms[id])
 		_tick("sunk")
@@ -519,8 +523,11 @@ class _B extends RefCounted:
 		var sx := size.x
 		var lay := size.x * size.z
 		var ytop := size.y - 1
+		var by_hand: Array = rm.get("by_hand", [])
 		for z in range(maxi(lo.z - 2, 0), mini(hi.z + 2, size.z)):
 			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
+				if by_hand.any(func(q: Rect2i) -> bool: return q.has_point(Vector2i(x, z))):
+					continue                           # (a neck, a hoop, a hanging cage: no ceiling)
 				var base := x + sx * z
 				var below := sol[d[base + lay * (fy - 2)]] == 1
 				for y in range(fy - 1, fy + 20):
@@ -1090,18 +1097,25 @@ class _B extends RefCounted:
 		if layer == "breach" and int((rm.r as Dictionary).get("depth", 9)) <= 0:
 			rm.wall_g = builder_wall_g
 			rm.wall_pat = builder_pat
+		var own: Dictionary = (rm.r as Dictionary).get("skin", {})      # a room laid out by hand may be of another stone
+		if own.has("wall"):
+			rm.wall_g = StringName(String(own.wall[0]))
+			rm.wall_pat = String(own.wall[1])
 
 	## A square room's floor, walls and roof, laid in one native fill a stone (a voxel at a time this was most of a level's
 	## build). Only before the ways are cut: it paints without asking what is there.
 	func _lay_room(rm: Dictionary) -> void:
 		if bool(rm.blobby) or String(rm.shape) in ["round", "octagon", "tower", "cross"]:
 			return
+		var pat_was := floor_pat
+		floor_pat = String(((rm.r as Dictionary).get("skin", {}) as Dictionary).get("floor", floor_pat))
 		_room_stone(rm)
 		rm["laid"] = true
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
 		lay_floor(lo.x, hi.x, lo.z, hi.z, fy)
+		floor_pat = pat_was
 		for side in 4:
 			var along_x := side < 2
 			var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
@@ -1194,10 +1208,13 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var wg: StringName = rm.wall_g
 		var wp: String = rm.wall_pat
+		var pat_was := floor_pat
+		floor_pat = String(((rm.r as Dictionary).get("skin", {}) as Dictionary).get("floor", floor_pat))
 		for z in range(lo.z - 1, hi.z + 1):
 			for x in range(lo.x - 1, hi.x + 1):
 				if air(x, fy, z) and solid(x, fy - 1, z):
 					put_id(x, fy - 1, z, floor_id(x, z, fy))
+		floor_pat = pat_was
 		if bool(rm.blobby):
 			if wg != wall_g:
 				_seam_paint(rm, wg, wp)
@@ -2027,7 +2044,10 @@ class _B extends RefCounted:
 	func _style_axial() -> void:
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			if String(rm.role) in ["hall", "boss", "set_piece"] or String(rm.shape) == "hall":
+			if ((rm.r as Dictionary).get("skin", {}) as Dictionary).has("niches"):
+				if int(rm.r.skin.niches) > 0:
+					_niches(rm, 13, 11, 8, true, int(rm.r.skin.niches))
+			elif String(rm.role) in ["hall", "boss", "set_piece"] or String(rm.shape) == "hall":
 				_niches(rm, 13, 11, 8, true)
 			else:
 				_niches(rm, 18, 9, 7, false)
@@ -3565,6 +3585,8 @@ class _B extends RefCounted:
 			return
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
+			if bool((rm.r as Dictionary).get("bare", false)):
+				continue
 			var n := mini(9, 1 + int(rm.hx) * int(rm.hz) / 900)
 			for i in n:
 				match R.pick_w(ops):
@@ -3652,7 +3674,11 @@ class _B extends RefCounted:
 		anchors["way"] = ways
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			if natural:
+			if (rm.r as Dictionary).has("skin"):       # (bare walls: what grows there is its author's to say)
+				moist = 0.0
+			if (rm.r as Dictionary).has("light"):      # its author says what burns in it
+				_own_light(rm, (rm.r as Dictionary).light as Dictionary)
+			elif natural:
 				if moist > 0.3 or light < 0.4:
 					for i in 1 + int(rm.hx) * int(rm.hz) / 1200:
 						_fungus_patch(rm)
@@ -3660,6 +3686,19 @@ class _B extends RefCounted:
 				var b := spot(rm, 5, 5, 14, true, 8)
 				if b != NONE:
 					_brazier(b + Vector3i(2, 0, 2))
+
+	## A room's light as its author asks for it (SitePreset): `fires` [[x, z], ...] standing bowls of fire, `sky` [[x, z, half], ...]
+	## a hole in the roof with daylight under it. (`fill`, the room's own soft light, is SiteDungeonLights'.)
+	func _own_light(rm: Dictionary, own: Dictionary) -> void:
+		var fy := int(rm.fy)
+		for q: Array in own.get("fires", []):
+			_brazier(Vector3i(int(q[0]), fy, int(q[1])))
+			(rm.props as Array).append(Rect2i(int(q[0]) - 3, int(q[1]) - 3, 7, 7))
+		for q2: Array in own.get("sky", []):
+			var h := int(q2[2])
+			var s := Rect2i(int(q2[0]) - h, int(q2[1]) - h, h * 2, h * 2)
+			carve(Vector3i(s.position.x, int(rm.top) - int(rm.vault) - 3, s.position.y), Vector3i(s.end.x, _sky_over(rm, s), s.end.y))
+			(anchors.sky as Array).append(Vector3(int(q2[0]), mini(fy + 40, int(rm.top) - 6), int(q2[1])))
 
 	func _life() -> void:
 		var growth := String(amb.get("growth", ""))
@@ -3788,6 +3827,8 @@ class _B extends RefCounted:
 				shape = String(rm.shape), role = String(rm.role), purpose = String(rm.purpose), zone = int(r.get("zone", 0)),
 				depth = int(r.get("depth", 0)), kind = "hero_room" if id == hero else ("vestibule" if id == entry else String(rm.role)),
 				exits = dl, centre = Vector3i(int(rm.c.x), int(rm.fy), int(rm.c.y)) + origin}
+			if (rm.r as Dictionary).has("light"):
+				rooms_out[id]["light"] = rm.r.light
 		var ent_rm: Dictionary = rooms.get(entry, rooms[room_ids[0]])
 		var hero_rm: Dictionary = rooms.get(hero, ent_rm)
 		var ctx := HashingContext.new()

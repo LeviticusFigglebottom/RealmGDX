@@ -35,7 +35,7 @@
   "bell": ["sleep_chime", 1.0, 4.0], "fire": ["matter_ignite", 1.0, 0.0], "out": ["spell_water_impact", 1.3, -8.0], "grind": ["impact_stone", 0.6, -2.0],
   "metal": ["clang_metal", 0.7, -6.0], "wood": ["impact_wood", 0.8, -2.0], "water": ["water_splash", 0.8, -2.0], "lift": ["ui_latch_click", 0.7, 0.0],
   "bones": ["bone_rattle", 1.0, 0.0], "plate": ["land_stone", 0.8, -4.0], "darts": ["wpn_swing_heavy", 1.7, 2.0], "scrape": ["land_stone", 0.45, 2.0],
-  "solved": ["door_open", 0.6, 3.0], "no": ["ui_latch_click", 0.5, -4.0]
+  "solved": ["door_open", 0.6, 3.0], "no": ["ui_latch_click", 0.5, -4.0], "wrong": ["impact_stone", 0.4, 3.0]
  },
  "colours": {"water": "2f6a6a", "beam": "ffe9a8", "fire": "ffa347"}
 }

@@ -237,7 +237,7 @@ func prompt(id: String) -> String:
 			key = "niche.held" if int(s.hold) >= 0 else "niche"
 		"lock": key = "lock.key" if int((s.v as Array)[0]) == 1 else "lock"
 		"lever":
-			key = "lever.up" if int((s.v as Array)[n]) == 1 else "lever.down"
+			key = "lever.up" if int((s.v as Array)[n + SitePuzzleHands.lever_from(pz)]) == 1 else "lever.down"
 			args = {n = _count("nth", n)}
 		"gate": args = {n = (n & 7) + 1}
 		"tablet": key = "sign" if n < 0 else "clue"
@@ -352,6 +352,9 @@ func use(id: String, who: int) -> Dictionary:
 	return out
 
 
+var _caught := ""                             # the bowl whose flame went out again as it was lit
+
+
 func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionary) -> void:
 	var pz: Dictionary = w.pz
 	var pid := String(w.id)
@@ -380,6 +383,9 @@ func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionar
 		_sound("solved", at)
 		happened.emit("solved", pid)
 	out["hurt"] = _hurts
+	if _caught != "":                        # it takes fire, and does not hold it: seen, so that he need not be told
+		SitePuzzleShapes.gutter(self, w, _caught)
+		_caught = ""
 	(out.events as Array).append_array((r.events as Array).map(func(e: Dictionary) -> String: return String(e.kind)))
 	_show(w, false)
 	_ring_out(w, p, r)
@@ -397,7 +403,15 @@ func _event(w: Dictionary, p: Dictionary, ev: Dictionary, who: int, at: Vector3,
 			told = _own(w.pz, "told", "tone", {what = String(whose[int(p.n)]) if int(p.n) < whose.size() else "", n = _count("notches", pitch), of = "%d / %d" % [int(ev.progress), (P.melody as Array).size()]})
 		"discord":
 			_noise(25, at, who)
+			if String((w.pz as Dictionary).model) == "train":
+				_caught = String(p.id)
+				_sound("wrong", at)
 		"light": _sound("fire" if int((ev.lit as Array)[int(p.n)]) == 1 else "out", at)
+		"gust":
+			_sound("out", at)
+			told = _own(w.pz, "told", "gust")
+			_sound("wrong", at)
+			_caught = String(p.id)
 		"tilt":
 			_sound("wood", at)
 			var d := int(ev.diff)

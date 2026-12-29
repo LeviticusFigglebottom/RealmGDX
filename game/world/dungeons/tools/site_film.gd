@@ -1,0 +1,506 @@
+extends SceneTree
+## A dungeon laid out by hand, seen and played in the living valley (region on, seed 1, High), sound off.
+##   godot --path game --script res://world/dungeons/tools/site_film.gd -- out=<dir> id=last_procession rooms [fp]
+##       one frame of each room from the door he comes in by (<out>/room_<nn>_<name>.jpg), with the frame time there
+##   ... -- out=<dir> id=last_procession play [god]
+##       he walks it from mouth to way out by keys alone: move_forward, interact, the attack key; a frame every two seconds,
+##       the riddles by their friezes, foes met on the way fought with the attack key. Prints FILM lines: when he came into each
+##       room, what he pressed and what it said, his health, who noticed him and from how far.
+
+const SLOT := 1
+const Film := preload("res://world/dungeons/tools/puzzle_film.gd")
+
+var _args := {}
+var _out := ""
+var _lv: LivingValley
+var _sd: ValleySiteDungeons
+var _plan: Dictionary
+var _clock := 0.0
+var _shots := 0
+var _next := 0.0
+var _filming := false
+var _was := ""
+var _noticed := {}
+var _names := {}
+var _past := false                      # he runs past them to what he wants
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var p := a.split("=", true, 1)
+		_args[p[0]] = p[1] if p.size() > 1 else "1"
+	_out = String(_args.get("out", "user://site_film"))
+	DirAccess.make_dir_recursive_absolute(_out)
+	OS.set_environment("REALM_REGION", "1")
+	AudioServer.set_bus_mute(0, true)
+	create_timer(float(_args.get("watchdog", "840")), true, false, true).timeout.connect(func() -> void:
+		print("FILM watchdog")
+		OS.kill(OS.get_process_id()))
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await _frame()
+
+
+func _frame() -> void:
+	var t := Time.get_ticks_usec()
+	await process_frame
+	_clock += minf((Time.get_ticks_usec() - t) / 1.0e6, 0.1)
+	if _filming:
+		_watch()
+		if _clock >= _next:
+			_next = _clock + float(_args.get("every", "2.0"))
+			_shot("play_%04d" % _shots)
+			_shots += 1
+
+
+func _shot(n: String) -> void:
+	root.get_texture().get_image().save_jpg(_out.path_join(n + ".jpg"), 0.88)
+
+
+func _run() -> void:
+	root.size = Vector2i(1600, 900)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	_lv.valley_seed = 1
+	_lv.enable_autosave = false
+	var tmp := OS.get_user_data_dir().path_join("site_film")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	_lv.autosave_root = tmp
+	_lv.prefs_dir = tmp
+	root.add_child(_lv)
+	current_scene = _lv
+	await _frames(10)
+	var t0 := Time.get_ticks_msec()
+	while _lv.world.is_held(_lv.player_actor) and Time.get_ticks_msec() - t0 < 200000:
+		await process_frame
+	load("res://polish/graphics_quality.gd").call("apply_preset", String(_args.get("quality", "High")), _lv, root)
+	var vw := _lv.world
+	vw.ensure_dungeon(0)
+	vw.ensure_dungeon(SLOT, vw.roster_spec(SLOT))
+	_sd = vw.site_dungeons
+	var sid := String(_sd.site_for_slot(SLOT).get("site_id", ""))
+	_plan = SitePresetProof.plan_for(String(_args.get("id", "last_procession"))).duplicate(true)
+	_plan["site_id"] = sid
+	(_lv.session.site_dungeon_roster.plans_by_site_id as Dictionary)[sid] = _plan
+	(SiteDungeonSave.of(_lv.session).shared as Dictionary).erase(sid)
+	_sd.unmount(SLOT)
+	_sd._drain(SLOT)
+	for e: Dictionary in vw.region.design.entrances:
+		if int(e.slot) == SLOT:
+			SettlementEntrances.of(_lv).enter(e)
+	for _w in 600:
+		await _frames(1)
+		if _sd.state(SLOT).has("built") and _sd.room_at(SLOT, _lv.player_actor.global_position) != "":
+			break
+	print("FILM he is in \"%s\" at %s" % [_sd.room_at(SLOT, _lv.player_actor.global_position), str(_lv.player_actor.global_position)])
+	_names = SitePreset.names(_plan)
+	if _args.has("fp"):
+		_lv.player_ctrl.call(&"set_view", &"fp")
+	if _args.has("rooms"):
+		await _rooms()
+	if _args.has("riddle"):
+		await _riddle(String(_args.riddle))
+	if _args.has("play"):
+		await _play()
+	print("FILM done")
+	OS.kill(OS.get_process_id())
+
+
+func _level(lv: int) -> void:
+	_sd.unmount(SLOT)
+	_sd._drain(SLOT)
+	var n := _sd.mount(SLOT, _lv.world.get(&"_dungeon_root") as Node3D, ValleyWorld.dungeon_origin(SLOT) - ValleyWorld.dungeon_origin(0), lv)
+	if n == null:
+		print("FILM level %d not mounted" % lv)
+	_lv.call(&"apply_site_mood")
+
+
+func _turn(to: Vector3) -> void:
+	var a := _lv.player_actor
+	var d := to - a.global_position
+	if Vector2(d.x, d.z).length() < 0.05:
+		return
+	a.face_yaw = atan2(d.x, d.z)
+	a.rotation.y = a.face_yaw
+	_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+
+
+## Each room from the door he comes in by, the way he goes.
+func _rooms() -> void:
+	var a := _lv.player_actor
+	a.vitals.max_hp = 1.0e6
+	a.vitals.hp = 1.0e6
+	var k := 0
+	for lv in (_plan.levels as Array).size():
+		for _try in 5:                         # (the world puts a level away when nobody stands in it)
+			_level(lv)
+			var b0: Dictionary = _sd.state(SLOT).get("built", {})
+			if not b0.is_empty():
+				_lv.world.teleport_player(a, _sd.cell_world(SLOT, Vector3(((b0.rooms as Dictionary)[String(_plan.levels[lv].entry)] as Dictionary).centre as Vector3i) + Vector3(0.5, 0.4, 0.5)))
+			await _frames(20)
+			if _sd.state(SLOT).has("built"):
+				break
+			print("FILM level %d was put away again" % lv)
+		var best: DungeonBestiary = _sd.state(SLOT).get("bestiary")
+		if best != null:
+			best.set_physics_process(false)
+			best.set_process(false)
+		await _frames(30)
+		var L: Dictionary = _plan.levels[lv]
+		var reach: Dictionary = SiteDungeonWalk.lint(_sd.state(SLOT).built, _plan, lv, {keep_reach = true}).get("reach", {})
+		var off := _sd.state(SLOT).built.get("origin", Vector3i.ZERO) as Vector3i
+		var ids: Array = (L.rooms as Dictionary).keys()
+		for id: String in ids:
+			var r: Dictionary = L.rooms[id]
+			k += 1
+			var door := Vector3((r.lo as Vector3i).x + 10, r.floor_y, ((r.lo as Vector3i).z + (r.hi as Vector3i).z) * 0.5)
+			var from := _way_in(L, id)
+			for e: Dictionary in L.edges:
+				if from != "" and (String(e.a) == from and String(e.b) == id or String(e.b) == from and String(e.a) == id):
+					door = Vector3((e.path as Array)[-1 if String(e.b) == id else 0] as Vector3i)
+					break
+			var mid := (Vector3(r.lo as Vector3i) + Vector3(r.hi as Vector3i)) * 0.5
+			mid.y = door.y
+			var want := door + (mid - door).normalized() * 14.0
+			var at := Vector3.INF
+			var least := 60.0
+			for c: Vector3i in reach:
+				var d := (Vector3(c) - want).length()
+				if d < least:
+					least = d
+					at = Vector3(c)
+			if not at.is_finite():
+				print("FILM no stand in ", r.get("name", id))
+				continue
+			_lv.world.teleport_player(a, _sd.cell_world(SLOT, at + Vector3(0.5, 0.4, 0.5)))
+			_turn(_sd.cell_world(SLOT, mid))
+			await _frames(45)
+			_turn(_sd.cell_world(SLOT, mid))
+			await _frames(15)
+			var t := Time.get_ticks_usec()
+			await _frames(40)
+			var ms := (Time.get_ticks_usec() - t) / 40000.0
+			print("FILM room %02d %s: %.1f ms a frame, lights %d, tris %d, draws %d" % [k, String(r.get("name", id)), ms, (_sd.state(SLOT).lights as Array).size(),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+			_shot("room_%02d_%s" % [k, String(r.get("name", id))])
+
+
+## The room before `id` on the way from the level's entries (a one-way door is not a way in).
+func _way_in(L: Dictionary, id: String) -> String:
+	var starts: Array = [String(L.entry)] + (L.entries as Array)
+	var q: Array = []
+	var from := {}
+	while not q.is_empty() or not starts.is_empty():
+		if q.is_empty():
+			var s := String(starts.pop_front())
+			if not from.has(s):
+				from[s] = ""
+				q.append(s)
+			continue
+		var at := String(q.pop_front())
+		for e: Dictionary in L.edges:
+			var to := String(e.b) if String(e.a) == at else (String(e.a) if String(e.b) == at else "")
+			if to != "" and not from.has(to) and String(e.kind) != "oneway":
+				from[to] = at
+				q.append(to)
+	return String(from.get(id, ""))
+
+
+# ------------------------------------------------------------------ played by keys
+
+func _press(action: StringName, held := 3) -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await _frames(held)
+
+
+## What happens round him: the room he is in, and who has noticed him from how far.
+func _watch() -> void:
+	var a := _lv.player_actor
+	var rid := _sd.room_at(SLOT, a.global_position)
+	if rid != _was:
+		_was = rid
+		print("FILM %6.1f s: in %s, health %d" % [_clock, _name_of(rid), int(a.vitals.hp)])
+	var best: Variant = _sd.state(SLOT).get("bestiary", null)
+	if not (best is DungeonBestiary) or not is_instance_valid(best):
+		return
+	for rec: Dictionary in (best as DungeonBestiary).occupants:
+		var key := "%d/%s" % [int(_sd.state(SLOT).level), String(rec.id)]
+		var kind := "dead" if not bool(rec.alive) else ("awake" if bool(rec.awake) else "")
+		if kind != "" and String(_noticed.get(key, "")) != kind:
+			_noticed[key] = kind
+			print("FILM %6.1f s: %s in %s is %s, %.1f m from him" % [_clock, String(rec.display_name), _name_of(String(rec.room_id)), kind,
+				(best as DungeonBestiary).cell_to_world(rec.cell as Vector3).distance_to(a.global_position)])
+
+
+func _name_of(rid: String) -> String:
+	for n: String in _names:
+		if String(_names[n]) == rid:
+			return n
+	return rid if rid != "" else "a passage"
+
+
+## The nearest foe that knows of him, and stands within `m`.
+func _foe(m: float) -> Dictionary:
+	var best: Variant = _sd.state(SLOT).get("bestiary", null)
+	var out := {}
+	if best is DungeonBestiary and is_instance_valid(best):
+		for rec: Dictionary in (best as DungeonBestiary).occupants:
+			if bool(rec.alive) and bool(rec.awake) and not bool(rec.get("db_held", false)):
+				var w := (best as DungeonBestiary).cell_to_world(rec.cell as Vector3)
+				if w.distance_to(_lv.player_actor.global_position) < m and absf(w.y - _lv.player_actor.global_position.y) < 1.5:
+					m = w.distance_to(_lv.player_actor.global_position)
+					out = {rec = rec, at = w}
+	return out
+
+
+## He fights whoever has come for him: guard up on a sign, else a step nearer and the attack key.
+func _his_dark() -> bool:
+	var boss: Variant = _sd.state(SLOT).get("boss", null)
+	return boss is DbBossLive and not (boss as DbBossLive).finished and (boss as DbBossLive).bowls != null and (boss as DbBossLive).bowls.until >= 0.0
+
+
+func _fight(limit := 90.0) -> void:
+	var t := _clock
+	var hurt_at := _clock
+	var heart := -1.0
+	while _clock - t < limit:
+		if _lv.player_actor.is_down():
+			return
+		var f := _foe(6.0)
+		if f.is_empty() or (_his_dark() and not _past and limit > 10.0):
+			break
+		_turn(f.at)
+		var hp := ((f.rec as Dictionary).ai as MonsterAI).hp
+		if hp != heart:
+			heart = hp
+			hurt_at = _clock
+		elif _clock - hurt_at > 5.0:                 # his blade does not reach it from here: a step back and round
+			var b0: DungeonBestiary = _sd.state(SLOT).get("bestiary")
+			var me := _lv.player_actor.global_position
+			print("FILM %6.1f s: his blows do not reach it from here (in %s): %.1f m off, %.1f m up, wall %s, breath %d of %d, it is %s" % [_clock, _name_of(_sd.room_at(SLOT, me)),
+				(f.at as Vector3).distance_to(me), (f.at as Vector3).y - me.y, str(b0.parted(b0.world_to_cell(me), Vector3((f.rec as Dictionary).cell))), int(_lv.player_actor.vitals.stamina), int(_lv.player_actor.vitals.max_stamina), String(((f.rec as Dictionary).ai as MonsterAI).state)])
+			for k: StringName in [&"move_back", &"move_left"]:
+				Input.action_press(k)
+				await _frames(35)
+				Input.action_release(k)
+			hurt_at = _clock
+			continue
+		var d := (f.at as Vector3).distance_to(_lv.player_actor.global_position)
+		if float((f.rec as Dictionary).hold_t) > 0.0 and d < 3.0:
+			Input.action_press(&"block")
+			await _frames(6)
+			continue
+		Input.action_release(&"block")
+		if d > 1.7:
+			Input.action_press(&"move_forward")
+			await _frames(3)
+			Input.action_release(&"move_forward")
+		else:
+			await _press(&"attack", 2)
+			await _frames(10)
+	Input.action_release(&"block")
+
+
+## The lord to his end: the blade, and in his dark the bowls, the smallest bearer's first.
+func _lord(limit: float) -> void:
+	var t := _clock
+	while _clock - t < limit and not _lv.player_actor.is_down():
+		var boss: Variant = _sd.state(SLOT).get("boss", null)
+		if not (boss is DbBossLive) or (boss as DbBossLive).finished:
+			return
+		var live: DbBossLive = boss
+		if live.bowls != null and live.bowls.until >= 0.0:
+			var n := live.bowls.lit
+			print("FILM %6.1f s: his dark, %.1f s of it left; bowl %d" % [_clock, live.bowls.until - live.best.sim_time, n])
+			if n == 0:
+				await _fight(4.0)                    # a few blows that slide off him
+			_past = true
+			var c := _sd._stand_world(SLOT, live.bowls.cells[n])
+			var mid := live._centre_world()
+			await _go(c + Vector3(mid.x - c.x, 0, mid.z - c.z).normalized() * 0.9)
+			_past = false
+			_turn(c)
+			await _frames(3)
+			await _use("the king's bowl %d" % n)
+			continue
+		await _fight(6.0)
+		if _foe(6.0).is_empty():
+			var rec := live.boss_rec()
+			if rec.is_empty() or not bool(rec.alive):
+				await _frames(30)
+				continue
+			var at := live.best.cell_to_world(rec.cell as Vector3)
+			await _go(at + (_lv.player_actor.global_position - at).normalized() * 1.6)
+			await _press(&"attack", 2)
+			await _frames(10)
+
+
+## By his own legs along the open floor to `to` (world), fighting whoever comes.
+func _go(to: Vector3, near := 0.35) -> bool:
+	var a := _lv.player_actor
+	var tries := 0
+	while tries < 14:
+		tries += 1
+		var best: DungeonBestiary = _sd.state(SLOT).get("bestiary")
+		var way: PackedVector3Array = best.paths.way(best.world_to_cell(a.global_position), best.world_to_cell(to), DungeonPaths.TIGHT)
+		var pts: Array = []
+		for c: Vector3 in way:
+			pts.append(best.cell_to_world(c))
+		pts.append(to)
+		var stuck := 0.0
+		var i := 0
+		while i < pts.size() and stuck < 1.2:
+			if a.is_down():
+				Input.action_release(&"move_forward")
+				return false
+			if not _past and not _foe(3.6).is_empty():
+				Input.action_release(&"move_forward")
+				await _fight()
+				break
+			var p: Vector3 = pts[i]
+			if Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() < (near if i == pts.size() - 1 else 0.45):
+				i += 1
+				continue
+			_turn(p)
+			Input.action_press(&"move_forward")
+			var was := a.global_position
+			var c0 := _clock
+			await _frame()
+			stuck = stuck + (_clock - c0) if a.global_position.distance_to(was) < 0.004 else 0.0
+		Input.action_release(&"move_forward")
+		if Vector2(a.global_position.x - to.x, a.global_position.z - to.z).length() < near + 0.25:
+			return true
+	print("FILM %6.1f s: could not get to %s (in %s, %.1f m short)" % [_clock, str(to), _name_of(_sd.room_at(SLOT, a.global_position)), a.global_position.distance_to(to)])
+	return false
+
+
+func _use(what: String) -> void:
+	var u := _sd.nearest_use(SLOT, _lv.player_actor.global_position)
+	print("FILM %6.1f s: at %s the key says \"%s\"" % [_clock, what, _sd.use_prompt(SLOT, u)])
+	await _press(&"interact")
+	await _frames(20)
+
+
+func _work(room: String, wrong_first := false) -> void:
+	var st := _sd.puzzle_stage(SLOT)
+	for pz: Dictionary in (SiteLive.site(_plan).puzzles as Dictionary).puzzles:
+		if String(pz.room) != String(_names[room]):
+			continue
+		var pid := String(pz.id)
+		var steps: Array = SitePuzzleHands.way_from(pz, SitePuzzleHands.fresh(pz))
+		if wrong_first and String(pz.model) == "train":
+			steps.push_front(["fire%d" % int((pz.params.order as Array).back()), Vector2.ZERO])
+		for step: Array in steps:
+			var id := String(step[0])
+			for p: Dictionary in (st._by_id[pid] as Dictionary).pieces:
+				if String(p.id) == id:
+					var o := Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y)
+					await _go(st.thing_at(pid, id) + o * 0.95)
+					_turn(st.thing_at(pid, id))
+					await _frames(4)
+					await _use("%s of %s" % [id, room])
+		print("FILM %6.1f s: riddle of %s solved %s" % [_clock, room, str(st.state_of(pid).solved)])
+
+
+func _to_room(nm: String) -> bool:
+	var rid := String(_names[nm])
+	return await _go(_sd.cell_world(SLOT, Vector3(((_sd.state(SLOT).built as Dictionary).rooms[rid] as Dictionary).centre as Vector3i) + Vector3(0.5, 0.2, 0.5)), 1.6)
+
+
+func _link(from: String) -> void:
+	for lk: Dictionary in _plan.links:
+		if String(_names[from]) in [String(lk.from_room), String(lk.to_room)]:
+			var at := _sd._stand_world(SLOT, ((_sd.state(SLOT).built as Dictionary).link_points as Dictionary)[String(lk.id)] as Vector3i)
+			await _go(at)
+			await _use("the way on from %s" % from)
+			await _frames(60)
+
+
+## A riddle as he meets it, from the door: before, a wrong bowl, the right ones, what opens.
+func _riddle(room: String) -> void:
+	var a := _lv.player_actor
+	a.vitals.max_hp = 1.0e6
+	a.vitals.hp = 1.0e6
+	_level(SiteMission._lvl(String(_names[room])))
+	var st := _sd.puzzle_stage(SLOT)
+	for pz: Dictionary in (SiteLive.site(_plan).puzzles as Dictionary).puzzles:
+		if String(pz.room) != String(_names[room]):
+			continue
+		var pid := String(pz.id)
+		var sign := st.thing_at(pid, "sign")
+		var out := Vector3.ZERO
+		for p: Dictionary in (st._by_id[pid] as Dictionary).pieces:
+			if String(p.id) == "sign":
+				out = Vector3((p.out as Vector2i).x, 0.0, (p.out as Vector2i).y)
+		var stand := sign + out * float(_args.get("back", "6.2"))
+		stand.y = _sd.cell_world(SLOT, Vector3(((_sd.state(SLOT).built as Dictionary).rooms[String(_names[room])] as Dictionary).centre as Vector3i)).y + 0.1
+		_lv.world.teleport_player(a, stand)
+		await _frames(60)
+		var steps: Array = [["", 0]]
+		var order: Array = pz.params.order
+		steps.append(["fire%d" % int(order[0]), 1])
+		steps.append(["fire%d" % int(order.back()), 2] if order.size() > 2 else ["", 3])
+		if order.size() <= 2:
+			steps = [["", 0], ["fire%d" % int(order.back()), 2]]
+		for w: Array in SitePuzzleHands.way_from(pz, SitePuzzleHands.fresh(pz)):
+			steps.append([w[0], 3])
+		var k := 0
+		for s: Array in steps:
+			if String(s[0]) != "":
+				await _go(st.thing_at(pid, String(s[0])) + out * 0.95)
+				_turn(st.thing_at(pid, String(s[0])))
+				await _frames(4)
+				await _press(&"interact")
+				await _frames(12)
+				_shot("riddle_%s_%d_at_%s" % [room, k, String(s[0])])
+				await _go(stand, 0.5)
+			_turn(sign)
+			await _frames(40)
+			_shot("riddle_%s_%d_%s" % [room, k, ["before", "first", "wrong", "right"][int(s[1])]])
+			k += 1
+		for lock: Dictionary in _plan.mission.locks:
+			if String(lock.key_room) == String(_names[room]):
+				_turn(_sd._stand_world(SLOT, ((_sd.state(SLOT).built as Dictionary).mission_points["lock:" + String(lock.id)] as Dictionary).pos as Vector3i))
+				await _frames(60)
+				_shot("riddle_%s_%d_opens" % [room, k])
+
+
+func _play() -> void:
+	var a := _lv.player_actor
+	if _args.has("god"):
+		a.vitals.max_hp = 1.0e5
+		a.vitals.hp = 1.0e5
+	_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
+	_filming = true
+	_clock = 0.0
+	await _to_room("nave")
+	await _to_room("chapel")
+	await _work("chapel", true)
+	await _to_room("last_stair")
+	await _link("last_stair")
+	await _to_room("low")
+	await _to_room("near")
+	await _work("near", true)
+	await _to_room("far")
+	await _to_room("well")
+	await _to_room("burial")
+	await _to_room("hoard")
+	await _work("hoard")
+	await _to_room("work")
+	await _to_room("work_stair")
+	await _link("work_stair")
+	await _to_room("draughts")
+	await _work("draughts", true)
+	await _to_room("king")
+	await _lord(400.0)
+	print("FILM %6.1f s: lord dead %s, he is down %s, health %d" % [_clock, str((_sd.state(SLOT).get("boss") as DbBossLive).finished if _sd.state(SLOT).get("boss") != null else null), str(a.is_down()), int(a.vitals.hp)])
+	await _link("king")
+	await _frames(60)
+	_filming = false

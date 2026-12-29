@@ -604,6 +604,9 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
+	if scenes != null:
+		n.add_child(scenes)
 	SiteOwnThings.stand(self, slot)
 	var posts := SitePostsLive.make(self, slot, prep, site, ctx.bestiary)   # cloud DB: prices, posts, fires, what a den asks
 	if posts != null:
@@ -883,6 +886,9 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
 	b["moment_line"] = SiteJudge.moment_line(st, room_id)   # cloud DB judge: the moment to tell about, once a visit
 	b["size_band"] = SiteSize.band(st.plan)
+	if bool((st.plan as Dictionary).get("quiet", false)):
+		b["quiet"] = true
+		b["entry_of"] = title(slot) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
 	return b
 
 
