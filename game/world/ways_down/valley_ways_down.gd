@@ -444,7 +444,7 @@ static func goal_of(lv: Node, id: String) -> Vector3:
 	var w := lv.get(&"world") as ValleyWorld
 	var hero: Variant = lv.get(&"player_actor")
 	var door := String(WaysDown.job(id)["door"])
-	if not planted_only_out and door == "barrow" and is_instance_valid(hero) and ValleyWorld.dungeon_slot_at((hero as Node3D).global_position) == 0:
+	if not planted_only_out and door_pos(lv, door) == w.barrow_pos and is_instance_valid(hero) and ValleyWorld.dungeon_slot_at((hero as Node3D).global_position) == 0:
 		match String(WaysDown.job(id)["goal"]):
 			"lamp":
 				return lamp_pos(w)
