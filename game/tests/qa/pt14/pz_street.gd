@@ -92,11 +92,11 @@ func do_strike() -> void:
 	o = li[mini(skip, li.size() - 1)]
 	var id := str(o.id)
 	await p.go(o.pos, 1.7, true)
-	o_("before %s, in hand %s" % [o.get("name", id), inhand()])
+	o_("before %s, in hand %s" % [p.v.session.deeds.store.first_name(int(id)) if id.is_valid_int() else id, inhand()])
 	var n0 := p.toasts.size()
 	var tf: TownFighters = p.v.town_fighters()
 	var down_at := -1
-	for k in 24:
+	for k in 12:
 		o = {}
 		for q: Dictionary in p.v._deeds_presenter().observers():
 			if str(q.id) == id:
@@ -110,6 +110,9 @@ func do_strike() -> void:
 			at = (body as Node3D).global_position
 		if a.global_position.distance_to(at) > 1.9:
 			await p.walk_keys(at, 1.3, 3.0, true)
+		for q: Dictionary in p.v._deeds_presenter().observers():           # (he has walked on meanwhile)
+			if str(q.id) == id and not (body is Node3D and is_instance_valid(body)):
+				at = q.pos
 		p.look_at(at)
 		a.vitals.stamina = 100.0                                          # HARNESS
 		for _i in 8:
@@ -118,6 +121,12 @@ func do_strike() -> void:
 		var who_ := tf._before(a, "")
 		var res := tf._res()
 		var held := "?"
+		var nd := INF
+		for ag0: ValleyResidents.Agent in res.agents:
+			var dd := Vector2(ag0.pos.x - at.x, ag0.pos.z - at.z).length()
+			if dd < nd:
+				nd = dd
+				held = "nearest agent %s %.1f m from him, phase %s, held by %s" % [ag0.key, dd, ag0.phase, str(res.external_hold.get(ag0.eid, "nobody"))]
 		for ag: ValleyResidents.Agent in res.agents:
 			if Vector2(ag.pos.x - at.x, ag.pos.z - at.z).length() < 0.6:
 				held = "%s phase %s, held by %s, summoned %s, age %s" % [ag.key, ag.phase, str(res.external_hold.get(ag.eid, "nobody")), ag.summoned, ag.age]
@@ -132,7 +141,7 @@ func do_strike() -> void:
 		if bodies(tf).contains("DOWN") or p.panel() != "":
 			down_at = k
 			break
-	for s in 14:
+	for s in 16:
 		await p.idle(5.0)
 		o_("+%d s: bodies %s; runs %s; bounty %d; hp %d; panel '%s'; screen %s" % [(s + 1) * 5, bodies(tf), str(tf.runs.values().map(func(x: Dictionary) -> String: return String(x.get("what", "?")))) if tf != null else "?", law.bounty(0), roundi(a.hp), p.panel(), " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 24)).left(300)])
 		if p.panel() != "":
