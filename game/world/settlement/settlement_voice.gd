@@ -68,6 +68,7 @@ static func burnt(facts: Dictionary, cast: Dictionary, bid: String) -> void:
 
 
 const YEAR := 360
+const FRESH_DAYS := 2              # so long a fire is the matter of the day (rows with "matter"), and only then a thing of the past
 const SAW_AGE := 6                 # who was younger has it from others
 
 static var _read := {}             # the Chronicle's instance -> {n, last, rows}: read on from where it was read to
@@ -239,7 +240,7 @@ static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictio
 		return false                # nobody tells of the own house as of another's
 	if row.has("past"):
 		var ago := int((facts["past"] as Dictionary).get(String(row["past"]), -1))
-		if ago < 0 or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
+		if ago < 0 or (ago < FRESH_DAYS and String(row["past"]) == "fire") or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
 			return false
 	var h := float(now.get("hour", 12.0))
 	match String(row.get("when", "")):

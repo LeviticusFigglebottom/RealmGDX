@@ -195,8 +195,13 @@ func _valley() -> void:
 	sc.world.teleport_player(a, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(20)
 	var m := vm.mount(slot)
-	await _frames(20)
-	_ok("SADDLE", "mounted for the trial", bool(m["ok"]) and vm.is_mounted(slot), str(m))
+	# He gets on with his feet (motion, GettingOn): a stroke or a blow before he sits lets him off again, as test_getting_on asks for. So he is
+	# waited for in ticks of the body, not in pictures: twenty pictures were enough on one build and not on another.
+	var ticks := 0
+	while ticks < 900 and (ticks < 5 or a.anim.getting_on != null):
+		await physics_frame
+		ticks += 1
+	_ok("SADDLE", "mounted for the trial, and he sits", bool(m["ok"]) and vm.is_mounted(slot) and a.anim.getting_on == null, "%s after %d ticks" % [str(m), ticks])
 	var n0 := vm.combat_refusals
 	a.command(&"attack_press", {"dir": &"auto"})
 	await _frames(4)

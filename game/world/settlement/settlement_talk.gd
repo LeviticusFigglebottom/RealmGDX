@@ -14,6 +14,7 @@ extends ResidentTalk
 const NODE_NAME := "SettlementTalk"
 const SvcT := preload("res://dialogue/dialogue_service.gd")
 const E := preload("res://people/people_enums.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const RUMOUR_LINES := 2
 const WAYFARER := "the wayfarer"
 
@@ -351,7 +352,12 @@ func _today(a: SettlementCrowd.Agent, b: Dictionary) -> Dictionary:
 	var life_now := ValleyLife.of(host) if host is LivingValley else null
 	var tl_now := life_now.provider("townlife") as TownLife if life_now != null else null
 	# What befalls the place is spoken of the same day, not from the next one on: the day's facts are read again when its troubles are others.
-	var stamp := "%d|%s|%s" % [day, tl_now.crises_at(host, sid_now) if tl_now != null else [], a.town.day.get("fire_at", "")]
+	# A fire of today or yesterday is a matter still when the last of it is out: whoever lives near has carried water.
+	var troubles: Array = (tl_now.crises_at(host, sid_now) if tl_now != null else []).duplicate()
+	var past := SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0)))
+	if int(past.get("fire", SettlementVoice.FRESH_DAYS)) < SettlementVoice.FRESH_DAYS and not troubles.has("fire"):
+		troubles.append("fire")
+	var stamp := "%d|%s|%s" % [day, troubles, a.town.day.get("fire_at", "")]
 	if planted == "deaf":
 		stamp = str(day)
 	if String((b.get("voice", {}) as Dictionary).get("stamp", "")) != stamp:
@@ -366,8 +372,7 @@ func _today(a: SettlementCrowd.Agent, b: Dictionary) -> Dictionary:
 		var vp := life.provider("places") as ValleyPlaces if life != null else null
 		var said_then: Dictionary = (b.get("voice", {}) as Dictionary).get("said", {})
 		b["voice"] = {"day": day, "stamp": stamp, "said": said_then if same else SettlementVoice.next_day(said_then), "facts": SettlementVoice.town_facts(a.town.rec, a.town.cast, recs, shops,
-			vp.titled(vp.country_list) if vp != null else [], tl.crises_at(host, key) if tl != null else [],
-			SettlementVoice.past_of(ch as Object if ch is Object else null, int(a.town.rec.get("settlement_id", 0))),
+			vp.titled(vp.country_list) if vp != null else [], troubles, past,
 			TownPride.voices(tl.town_of(host, key), TownIdentity.neighbours(tl.town_of(host, key), tl.towns(host), 2)) if tl != null else [])}
 		SettlementVoice.burnt(b["voice"]["facts"], a.town.cast, String(a.town.day.get("fire_at", "")))
 		if same:

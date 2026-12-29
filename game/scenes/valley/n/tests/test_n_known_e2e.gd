@@ -69,6 +69,23 @@ func shut() -> void:
 		await D.frames(8)
 
 
+## In at the inn's door to the table. Somebody who stands nearer has the key: he shuts the talk, steps aside or waits, as a player does.
+func sit_down(rec: Dictionary, bz: Dictionary) -> bool:
+	for i in 8:
+		await at_door(rec, bz)
+		if i > 0:
+			var dr: Dictionary = town(rec).doors[String(bz["building_id"])]
+			var side: Vector3 = (dr["out_dir"] as Vector3).rotated(Vector3.UP, PI * 0.5) * float([0.0, 0.6, -0.6][i % 3])
+			await D.run_to((dr["door"] as Vector3) + (dr["out_dir"] as Vector3) * 0.9 + side, dr["door"])
+			await D.frames(60)
+		if not (await to_table()).is_empty():
+			return true
+		for a: SettlementCrowd.Agent in out_of_doors(rec).slice(0, 2):
+			print("NOTE at the door: %s, %s %s, %.1f m from him, hours %s" % [a.name, a.phase, a.place_kind, a.pos.distance_to(v.player_actor.global_position), str(Array(a.hours).slice(18, 24).map(func(e: int) -> String: return String(a.spots[e]["kind"])))])
+		await shut()
+	return false
+
+
 func reload() -> void:
 	await D.press(&"quick_save")
 	await D.frames(120)
@@ -121,8 +138,7 @@ func _guest(rec: Dictionary) -> void:
 		return
 	var bz := biz_of(rec)
 	await hour_to(20.0)
-	await at_door(rec, bz)
-	await to_table()
+	await sit_down(rec, bz)
 	var drank: bool = await D.click("evening:drinks")
 	await D.frames(6)
 	await leave()
@@ -135,7 +151,7 @@ func _guest(rec: Dictionary) -> void:
 	var first: Array = []
 	var who := ""
 	for k: String in keys:
-		await to_table()
+		await sit_down(rec, bz)
 		await leave()
 		first = await ask(k)
 		if not first.is_empty():
@@ -144,8 +160,7 @@ func _guest(rec: Dictionary) -> void:
 	_ok("KN1", drank and not first.is_empty() and not to_stranger(first), "the same evening, one he stood a drink does not greet a stranger", str(first).left(300))
 	await reload()
 	await hour_to(20.6)
-	await at_door(rec, bz)
-	await to_table()
+	await sit_down(rec, bz)
 	await leave()
 	var after := await ask(who) if who != "" else []
 	_ok("KN1", not after.is_empty() and not to_stranger(after), "nor after F5 and F9", str(after).left(300))
@@ -187,12 +202,15 @@ func _house(rec: Dictionary) -> void:
 			break
 	var sid := "s%d" % int(rec["settlement_id"])
 	var day := TownLife.today(v)
+	var lit := false
 	for _i in 6:
 		v.session.chronicle.call(&"debug_ignite", int(rec["settlement_id"]), 140, 0)      # (code: the Chronicle's own fire, as test_n_city_e2e lights it)
 		ValleyOrientation.pass_minutes(v, 61)
 		await D.frames(4)
-		if "fire" in tl.crises_at(v, sid):
+		lit = "fire" in tl.crises_at(v, sid)
+		if lit:
 			break
+	print("NOTE fire: %s, crises %s, day %d, hour %.1f" % [str(lit), str(tl.crises_at(v, sid)), TownLife.today(v), TownLife.hour_of(v)])
 	await D.frames(120)
 	var lines := {}
 	var fire_rows := (SettlementVoice.doc()["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r.get("matter", "")) == "fire")
@@ -212,7 +230,7 @@ func _house(rec: Dictionary) -> void:
 					if part.length() > 8 and String(l[1]).contains(part):
 						lines[String(l[1])] = true
 	var spoke := lines.keys().filter(func(k: String) -> bool: return not k.begins_with("?"))
-	_ok("KN3", not before.is_empty() and "fire" in tl.crises_at(v, sid) and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
+	_ok("KN3", not before.is_empty() and lit and TownLife.today(v) == day and asked >= 4 and spoke.size() >= 2, "a house of %s burns, and the same day at least two of %d asked speak of it, each in other words" % [rec["name"], asked], str(spoke))
 
 
 func secs(n: float) -> void:
