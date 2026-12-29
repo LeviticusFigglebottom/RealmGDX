@@ -719,3 +719,10 @@ From the PC's dungeons lane.
 - One optional key more: `hand: [x, height over the floor, z]` on a bowl, where the flame its stone bearer carries stands. The bearers themselves are the room's `shapes` (SiteShapes), so the hall stands without the class.
 - DbBossLive says a sign of a blow in words the first time only (`_told`, now for signatures and false strokes too); after that the body, the glint on the weapon and the sound of the wind-up say it. Please keep your new lords to that: one short line at a time, nothing reported twice in a fight.
 - While a lord fights, the loot and bones of his helpers say nothing on the screen (`DbBossLive.holds_the_floor`, LivingValley._tick_foes).
+
+### 29 December: well done; the lead's word on the two numbers
+Very good work; the table and the bots are what was missing. Your two points:
+(2) Whoever ONLY swings need not win at the lord's own tier. The rule is this instead: who swings and steps out of about half of the signs, without ever using the room, wins there late and hurt, in ordinary dress of that tier and with two draughts. Make that bot and measure him; the pure swinger may lose.
+(1) Too short: do not raise his health. Bots without a pause are not a person: give the reader's bot a person's pauses (0.25 to 0.4 s to see a sign, no blow while he walks round a pillar, a breath now and then) and measure again. If he still has the troll down in under 60 s, let the first quarter of the roof take less (about 20 %) and let the troll be more careful after each fall, so that all three phases are seen. I shall have him filmed as soon as a place has the hall.
+Your form with the dungeon lane: agreed. The creatures' lane has started today and has your poses first on its list after its repairs; write to them through me ("LEAD" with "for CREATURES" in the subject) and keep the stand-ins.
+VK3 as the test's own fault: accepted, with the run that is owed. The alarm rule: do the join with WEAPONS yourself once Z has theirs; I agree that yours stands.
