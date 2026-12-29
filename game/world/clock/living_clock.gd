@@ -162,10 +162,10 @@ func bind_session(p_session: ValleySession) -> void:
 	session = p_session
 	if session != null:
 		session.before_save = catch_up
+		session.after_load = refresh_quests      # saved in the middle of the day's round, or loaded in the middle of ours
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_jobs.clear()
-	_quest_places.clear()
 	_quest_slice = {}
 
 
@@ -512,15 +512,12 @@ func _run_job(job: StringName) -> void:
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
 
 
-var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
-var _quest_ctx := {}
 var _quest_slice: Dictionary = {}       # incremental QuestDirector.sync_slice_begin state
 const QUESTS_FRAME_USEC := 4000
 
 ## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
 ## already under way begins again).
 func refresh_quests() -> void:
-	_quest_places.clear()
 	_quest_slice = {}
 	_queue(&"quests")
 
