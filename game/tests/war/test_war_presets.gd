@@ -112,10 +112,14 @@ func _march(gate: String) -> void:
 	await _flagon("sleep")
 	if _wc().card_kind() != "march":            # he slept past eight: the host's card is what he wakes to
 		await _close_cards()
-	await _hours_until(func() -> bool: return _wc().card_kind() == "march", 3)
-	_ok(gate, "MARCH: at 08:00 the host asks him to fall in", _wc().card_kind() == "march", "hour %d, card '%s', waiting %s, told %s, marching %s; %s" % [_hour(), _wc().card_kind(), str(_wc().pending()),
+	var field := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return _wc().card_kind() == "march" or field.is_active(), 3)
+	# Two realms of a dark age can lie so near that the hosts meet at his own door as they set out: he stands in it, pledged, unasked.
+	var door := field.is_active() and _wc().card_kind() != "march"
+	_ok(gate, "MARCH: at 08:00 the host asks him to fall in, or the hosts meet at his door and he, pledged, is in it", _wc().card_kind() == "march" or (door and int(field.marching.get(v.local_slot, 0)) == int(field.battle.get("ours", -1))), "at the door %s; hour %d, card '%s', waiting %s, told %s, marching %s; %s" % [str(door), _hour(), _wc().card_kind(), str(_wc().pending()),
 		str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))), str(ValleyBattle.of(v).marching), _card_text().left(300)])
-	await _click("march_now")
+	if not door:
+		await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:
 		await _frames(1)
