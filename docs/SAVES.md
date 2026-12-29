@@ -572,6 +572,7 @@ folders) to a chunk.
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/perf/settlement_draw_calls.gd` | `none:tooling` | - | cloud D: settlement views' draw calls by source, before and after, JSON report (docs/slice/b1/DRAW_CALLS.md section 10) |
 | `game/tools/perf/slow_frames.gd` | `none:tooling` | - | perf: who makes the slowest frames, CSV files (frames_<place>.csv) under its out= folder |
+| `game/tools/rooms/audit_rooms.gd` | `none:tooling` | - | rooms: every kind of interior measured, a report as JSON to its out= path (docs/ROOMS.md) |
 | `game/tools/perf/days_digest.gd` | `none:tooling` | - | perf: the parts of several days' saves written apart, one file each, to compare an old build with a new one |
 | `game/tools/perf/inn_fight.gd` | `none:tooling` | - | perf: a fight in the inn frame by frame, a table as text |
 | `game/tools/perf/swing_table.gd` | `none:tooling` | - | perf: what each cut of each weapon costs, a table as text |
