@@ -538,6 +538,10 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 
 
 func _rekit() -> void:
+	if _bare:
+		_bare = false
+		if weapon != null:
+			weapon.visible = true
 	fp_kit = kit_for(weapon, family, shield != null)
 	if shield != null:
 		shield.visible = not _shield_slung()
@@ -806,6 +810,10 @@ var _lowered := 0.0
 var _catch := 0.0                  # 0..1: his bare hands come into the picture (a fall, a landing)
 
 
+var _bare := false                 # his empty hands are shown though he has a weapon on him
+var down_now := 1.0                # 0: his hands are where they are in a fight, 1: out of the picture
+
+
 func _lower_hands(dt: float) -> void:
 	var body := player as RigActor
 	var away := body != null and body.rig != null and body.rig.stowed and not body.is_riding()
@@ -814,14 +822,36 @@ func _lower_hands(dt: float) -> void:
 	else:
 		_lowered = move_toward(_lowered, 1.0 if away else 0.0, dt / (LOWER_S if away else RAISE_S))
 	var down := _lowered * _lowered
-	if body != null and body.weapon == null and body.anim != null:
+	if body != null and body.anim != null and (body.weapon == null or away and _lowered >= 1.0 or _bare):
 		# Bare hands come up for his balance as he falls, and catch him at the landing.
 		var a: RigAnimator = body.anim
 		var lands := a.land_k * smoothstep(0.0, 0.25, a.land_t / a.style.t(&"land_time", 0.3)) if a.on_floor and a.land_t > 0.0 else 0.0
 		_catch = move_toward(_catch, maxf(lands, 0.6 * clampf(a.air_lag, 0.0, 1.0) * a.air_w) if heaves else 0.0, dt / (0.10 if lands > _catch else 0.28))
-		down *= 1.0 - 0.8 * smoothstep(0.0, 1.0, _catch)
+		if body.weapon != null:
+			_bare_hands(away and _catch > 0.0)
+		if body.weapon == null or _bare:
+			down *= 1.0 - smoothstep(0.0, 1.0, _catch)
+	down_now = down
 	if down > 0.0 and is_inside_tree():
 		global_position -= global_basis.y.normalized() * LOWER_M * down
+
+
+## What he carries hangs at his side or on his back: it is his empty hands that come up. (Taken off and on again out of the picture.)
+func _bare_hands(on: bool) -> void:
+	if on == _bare:
+		return
+	if on:
+		_bare = true
+		fp_kit = &"fists"
+		if weapon != null:
+			weapon.visible = false
+		if shield != null:
+			shield.visible = false
+		if arm_l != null:
+			arm_l.visible = true
+		_cur_l = {}
+	else:
+		_rekit()
 
 
 ## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an

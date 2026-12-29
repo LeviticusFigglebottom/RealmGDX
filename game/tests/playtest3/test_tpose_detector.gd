@@ -11,6 +11,7 @@ extends SceneTree
 ##   T      never more than two ticks with both upper arms out to the sides, falling and lying dead too
 ##   AIR    never the pose of a fall in one who has not come down
 ##   LEAP   he goes nowhere faster than a man in a hurry (a tick on the bench, the next beside it, was the cure of 26 December)
+##          (JAMMED: the same blow while every step takes the machine too long, so that each is helped out of a jam he is not in)
 ##   LIES   (FELLED forward and back, THROWN) at the end he lies: head, hands, knees and feet on the ground, none in it, none in the air
 ##          and not with both hands away from his sides; not all alike
 ##   FREE   (STRUCK, FIRE) on his feet he stands clear of bench, table and wall
@@ -204,6 +205,23 @@ func _run() -> void:
 	for n in folk:
 		_blow(n, hero, 8.0)
 	_rows("STRUCK", folk.size(), await _watch(folk, 3.0), true)
+	await _back()
+	NpcScript.all_wedged = true
+	for n in folk:
+		_blow(n, hero, 8.0)
+	_rows("JAMMED", folk.size(), await _watch(folk, 2.0))
+	await _back()
+	NpcScript.wedge_looks = false
+	for n in folk:
+		_blow(n, hero, 8.0)
+	var slow := await _watch(folk, 1.0)
+	NpcScript.wedge_looks = true
+	NpcScript.all_wedged = false
+	_ok("PLANT", "only the clock asked whether they are wedged: they leap", not (slow.leap as Dictionary).is_empty(), str(slow.leap).left(300))
+	if "only=jammed" in OS.get_cmdline_user_args():
+		print("%d passed, %d failed" % [passed, failed])
+		quit(1 if failed > 0 else 0)
+		return
 	await _back()
 	for n in folk:
 		_blow(n, null, 6.0)

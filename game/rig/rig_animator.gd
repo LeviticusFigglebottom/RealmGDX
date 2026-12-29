@@ -2612,14 +2612,14 @@ func _death(p: Dictionary, dt: float) -> void:
 	var kneel := 0.0
 	var tdt := dt
 	if not heavy:
-		kneel = RigCombatMotion.smootherstep(_death_t / 0.3)
+		kneel = RigCombatMotion.smootherstep(_death_t / 0.26)
 		if death_unfolds:                             # as he pitches over his knees come open: folded up he lay on his head, or rolled up in the air
 			kneel *= 1.0 - smoothstep(0.35, 1.45, topple)
 		h = lerpf(0.9, 0.55, kneel)
-		if _death_t < 0.30:
+		if _death_t < 0.20:
 			tdt = 0.0                                 # the knees go first; the fall waits for them
 		elif death_unfolds:
-			topple_v = maxf(topple_v, 0.85 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
+			topple_v = maxf(topple_v, 1.5 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
 	if topple < PI * 0.5:
 		topple_v += (g / h) * sin(maxf(topple, 0.08)) * tdt
 		topple += topple_v * tdt

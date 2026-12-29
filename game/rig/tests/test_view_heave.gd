@@ -3,6 +3,7 @@ extends SceneTree
 ##   VH1  what he holds dips as he pushes off, comes up as he falls, is driven down by the landing and settles again
 ##   VH2  planted: nailed to the lens (ViewModel.heaves) it does neither
 ##   VH3  bare hands come up into the picture at the landing, and go again
+##   VH4  so they do with the weapon on his back, and it is not in them
 ##   TH1  a great axe, a hammer and a longsword that are out are held in both hands: standing, walking, running, in a jump
 ##   TH2  planted: let go by the left hand, it is told
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_view_heave.gd
@@ -90,6 +91,23 @@ func _run() -> void:
 	_arm(pc.actor, "")
 	r = await _leap(func() -> float: return vm._catch)
 	_ok("VH3", r.past > 0.5 and r.end < 0.05, "bare hands: %.2f of the way into the picture at the landing, %.2f after it" % [r.past, r.end])
+	_arm(pc.actor, "bastard_longsword")
+	pc.actor.weapon.set_meta(&"gear_voxel", true)
+	pc.actor.rests_arms = true
+	pc.actor.anim.ready = false
+	for i in 900:
+		await physics_frame
+		if pc.actor.rig.stowed and vm._lowered >= 1.0:
+			break
+	var sees := [0, 0]
+	r = await _leap(func() -> float:
+		var up := 1.0 - vm.down_now
+		sees[0] += int(up > 0.2 and vm.weapon != null and vm.weapon.visible)
+		sees[1] += int(up > 0.2 and vm.fp_kit == &"fists" and vm.arm_l.visible)
+		return up)
+	_ok("VH4", pc.actor.rig.stowed and r.past > 0.5 and r.end < 0.05 and sees[0] == 0 and sees[1] > 5, "the longsword put away (%s): his hands %.2f up at the landing, %.2f after it, %d frames of two empty hands, %d with the sword in them" % [pc.actor.rig.stowed, r.past, r.end, sees[1], sees[0]])
+	_ok("VH4", vm.fp_kit == &"two_hand" and vm.weapon.visible, "and out of the picture it is the sword again")
+	pc.actor.rests_arms = false
 	for kit: String in KITS:
 		_both("TH1", kit, false)
 	_both("TH2", "great_dane_axe", true)
