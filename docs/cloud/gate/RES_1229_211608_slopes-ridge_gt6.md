@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_rock_body, test_rock_bars, test_rock_in_country, test_every_script_loads, test_nature, test_horse_ride, test_herds_unseen, 21:18 UTC. **What is not named here is free.**
 
+**The reds are rows of this lane's own tests:** RB1 (0 stand out wrongly, 178 of 179 have a level top; the planted lean is seen), RB8 (1 of 424 faces plumb), RW7 (at 99 of 487 loose stones something stands over the ground), RC1 (1 of 7923 corners out of reach, 0.90 m over the ground). Not run on the older builds.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_rock_body | 702f2af0 | **FAIL** rc=1 | 36 | 3.0 | 0 |
