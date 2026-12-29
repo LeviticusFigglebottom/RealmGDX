@@ -1,10 +1,10 @@
-# Result 1229_181704_weapons_gt4 (part, 18:42 UTC, 1 to come)
+# Result 1229_181704_weapons_gt4 (part, 18:45 UTC, 1 to come)
 - branch: claude/prod-weapons-r29; run on 86ae5988, e642390a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 3 not green; SCRIPT ERROR 10
 
 **test_overhaul_p6b_live_combat, 8 of 10. P6B-05 is the game's fault and new on this branch: a blow at a training dummy does nothing.** `_apply_damage_to_target` asks `String(target["state"]) == "floored"` (valley_combat_encounters.gd:1425, blame: e642390ab2), and the straw men have no "state": a SCRIPT ERROR at each blow (4 of 4: timber, mail, plate, plate with the hammer), no hit and no damage. Cure by reading, not tried: `String(target.get("state", ""))`, as other lines of the file do. The line where the chosen foe's reach is lengthened (`tgt["state"]`, :1210) errs the same way (twice in test_orientation_live). The lane has mended both lines in 0e6080646555; the two suites run on that sha (RES_1229_184103_weapons_gt4).
 
-**P6B-03: one SubViewport in the tree where the row wants none**; archetypes and stances are right. Whose it is, is not known yet: the suite runs on fed5ee5cde and 86ae59887d now (rows below).
+**P6B-03 is an old red, not this branch's:** one SubViewport in the tree where the row wants none, on 86ae59887d as well (row below); archetypes and stances are right. P6B-05 is green there.
 
 **test_orientation_live: the same line 1425.** The first errand sends a new player to the straw men, and his blows there end in the same SCRIPT ERROR, so this stands in the way of everybody's first morning. (Green on motion's 31ea09ab today, which has no such line.)
 
