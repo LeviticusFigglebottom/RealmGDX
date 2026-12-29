@@ -1,7 +1,5 @@
-# Result 1229_153950_perf-horse_gt8 (14 answered, 2 to come, 29 December 16:47 UTC, by GT8)
+# Result 1229_153950_perf-horse_gt8 (final, 29 December 16:51 UTC, by GT8)
 - branch: claude/prod-perf-r29@2aa7ad6b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: AGAIN_test_valley_mounts, FED5EE5C_test_valley_mounts. Waiting: nothing.
 
 Taken whole by GT8. Run on 2aa7ad6b, the branch's newest commit, not on e8f53dfd: between the two only horse_body.gd changed in the game (it goes back to the motion lane's).
 
@@ -22,6 +20,8 @@ Proposal: count only the kinds beyond that distance, and demand first that at le
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| AGAIN_test_valley_mounts | **FAIL** | 1 | 226 | 0 | 2 |
+| FED5EE5C_test_valley_mounts | PASS | 0 | 232 | 0 | 2 |
 | PLANTED_riding_growers | PASS | 0 | 163 | 0 | 0 |
 | PLANTED_stand_tick | **FAIL** | 3 | 48 | 0 | 0 |
 | PROBE_PLANT_riding_growers | PASS | 0 | 137 | 0 | 0 |
@@ -36,6 +36,28 @@ Proposal: count only the kinds beyond that distance, and demand first that at le
 | test_riding_growers | **FAIL** | 1 | 128 | 0 | 0 |
 | test_stand_tick | PASS | 0 | 43 | 0 | 0 |
 | test_valley_mounts | **FAIL** | 1 | 242 | 0 | 2 |
+
+**AGAIN_test_valley_mounts** (rc=1, 226 s)
+```
+  [FAIL] SOUND :: she breathes with the gallop, once a stride — 7 breaths in 7.8 strides; she slowed in 31 of 360 ticks
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 111/112
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+region settlement hamlet_3 "Belofell" at (100, -720): fish, strand round well_square, 29 buildings, clanfolk, fen
+  [PASS] SAVE :: a quick save with her stabled loads back stabled —  { "owned": true, "horse_id": "bramble", "name": "Bramble", "state": "stabled", "pos": (18.79456, 2.25, 44.57004), "stamina": 67.0 }
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 111/112
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**FED5EE5C_test_valley_mounts** (rc=0, 232 s)
+```
+  [PASS] ORPHANS :: no orphan nodes after both valleys are freed — orphans=0
+SUMMARY 112/112
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+```
 
 **PLANTED_riding_growers** (rc=0, 163 s)
 ```
