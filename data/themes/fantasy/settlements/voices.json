@@ -1114,6 +1114,8 @@
  "see_share": 0.4,
  "pride_share": 0.25,
  "matter_share": 0.3,
+ "matter_first": ["siege"],
+ "matter_share_first": 0.6,
  "past": {
   "doc": "The Chronicle's events (PeopleEnums.EVENT_KINDS) a place still speaks of, for so many years; the newest of each.",
   "years": 70,

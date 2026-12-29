@@ -207,6 +207,12 @@ static func market_shut(session: Object, _slot: int = 0) -> bool:
 	return days(session) >= int(doc().get("suspend_after_days", 3))
 
 
+## Town `sid` is the besieged one he is in, and a truce holds there.
+static func under_truce(session: Object, sid: int) -> bool:
+	var st := state_of(session)
+	return st != null and not st.siege.is_empty() and int(st.siege.sid) == sid and st.slots.keys().any(func(sl: Variant) -> bool: return truce_on(session, int(sl)))
+
+
 ## After every Chronicle price sync (ValleySession, one line): the siege's shortage on the town's stall.
 static func apply_market(session: Object) -> void:
 	var sf: Variant = session.get(&"surfaces") if session != null else null

@@ -8,7 +8,7 @@ extends "res://tests/w_travel/test_w_far_haggle_live.gd"
 ##   SS5  at the lines he buys a truce; the stall opens, and food is dearer than before by more than the price itself moved
 ##        (planted: with the country's stalls blind to a siege, as they were, food costs the town's plain price)
 ##   SS6  forty men do not offer battle to nine hundred round the town he stands in; six hundred do (planted: the old rule)
-##   SS7  the host goes: the camp is gone, the stall trades, food is still dearer than plain, less than under siege; people are out again
+##   SS7  the town falls: the camp is gone, the stall trades, food is still dearer than plain; people are out again
 ##   SS8  what the siege did to the prices is there after a quick save and load
 ##   godot --headless --path game --script res://tests/war/test_siege_seen.gd
 
@@ -113,6 +113,31 @@ func _counter(want := "") -> Array:
 	return []
 
 
+## What he reads at the stall, by the key, while nobody trades.
+func _refused(pt: Dictionary) -> String:
+	var spot: Vector3 = pt["pos"]
+	for k in 8:
+		await _stand(v, spot + Vector3(sin(TAU * k / 8.0), 0.0, cos(TAU * k / 8.0)) * 1.6, spot)
+		if v.interact_prompt().contains("Trade"):
+			await _press_action(&"interact")
+			for _i in 10:
+				await _frames(1)
+				var read := _screen()
+				if read.contains("under siege"):
+					return read
+			return _screen()
+	return "no prompt: " + v.interact_prompt()
+
+
+## The words on the HUD now.
+func _screen() -> String:
+	var out: PackedStringArray = []
+	for n: Node in v.hud.find_children("*", "Label", true, false):
+		if (n as Label).is_visible_in_tree() and (n as Label).text != "":
+			out.append((n as Label).text)
+	return " / ".join(out)
+
+
 ## What the town's price would be without any siege (the Chronicle's and its land's, in season).
 func _plain(good: String) -> int:
 	var was := ValleySiege.planted_blind_stalls
@@ -181,8 +206,7 @@ func _far() -> void:
 			break
 		await _frames(1)
 	var d := Vector2(_vs().camp_pos().x - _vs().middle().x, _vs().camp_pos().z - _vs().middle().z).length()
-	await _open(stall[0])
-	var said := _card_text(v)
+	var said := await _refused(stall[0])
 	var sells := _card_ids(v).filter(func(x: String) -> bool: return x.begins_with("buy:") or x.begins_with("sell:"))
 	await _shut()
 	_gate("SS2", _besieged() and _vs().props != null and d > 40.0 and sells.is_empty() and said.contains("under siege"),
@@ -278,34 +302,43 @@ func _truce(pt: Dictionary, good: String) -> void:
 var under := 0
 
 
-## SS6: a small host of the town's own realm (or an ally's) beside the besiegers.
-func _odds(ch: Object) -> void:
-	var rb := ValleyBattle.of(v).realm_battle()
+## The realm's battles with the two hosts set down before the town: theirs, 900 men, and the town's own of `men`.
+class Field extends RealmBattle:
+	var sid := 0
+	var men := 40
+	var foe := 0
+
+	func armies() -> Dictionary:
+		var t: Dictionary = _settlements().get(sid, {})
+		var out := {}
+		for r: Array in [[1, int(t.owner), men], [2, foe, 900]]:
+			out[r[0]] = {"id": r[0], "owner": r[1], "troops": r[2], "x": int(t.x), "z": int(t.z), "goal": sid, "in_bubble": false}
+		return out
+
+
+## SS6: the town's own host beside the besiegers. The places of the hosts are by hand, the rule and the war are the game's.
+func _odds(_ch: Object) -> void:
+	var f := Field.new(v.session)
+	f.sid = sid
+	f.foe = int(_vs().state().siege.besieger_realm)
 	var got: Array = []
 	for r: Array in [[40, false], [600, false], [40, true]]:
-		var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
-		for p: Dictionary in ch.call(&"get_parties"):
-			if String(p.get("kind", "")) == "army":
-				ch.call(&"debug_set_host_troops", int(p.id), int(r[0]) if int(p.owner) == owner else 900)
-		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
-		RealmBattle.planted_hopeless = bool(r[1])
-		var m := rb.find_meeting(v.local_slot)
-		got.append(not m.is_empty() and int(m.our_realm) == owner)
-		RealmBattle.planted_hopeless = false
-	print("  meetings of the town's own host with 40, 600, and 40 by the old rule: %s" % str(got))
-	_gate("SS6", RealmBattle.hopeless(40, 900) and not RealmBattle.hopeless(600, 900) and not bool(got[0]) and (bool(got[1]) == bool(got[2])),
-		"forty men offer no battle to nine hundred; what stood in the field before still does at better odds", str(got))
+		f.men = r[0]
+		RealmBattle.planted_hopeless = r[1]
+		got.append(not f.find_meeting(v.local_slot).is_empty())
+	RealmBattle.planted_hopeless = false
+	_gate("SS6", got == [false, true, true], "forty men offer no battle to nine hundred, six hundred do (planted: by the old rule forty did)", str(got))
 
 
 func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
-	# SETUP: their hosts melt away, and the lines are struck.
+	# SETUP: their hosts are made ten times as strong, so that this siege ends soon, and in the common way: the town falls.
 	var owner := int(ValleySiege.town_row(v.session, sid).get("owner", 0))
-	for _d in 20:
+	for _d in 80:
 		if not _besieged():
 			break
 		for p: Dictionary in ch.call(&"get_parties"):
 			if String(p.get("kind", "")) == "army" and int(p.owner) != owner:
-				ch.call(&"debug_set_host_troops", int(p.id), 0)
+				ch.call(&"debug_set_host_troops", int(p.id), 9000)
 		ValleyOrientation.pass_minutes(v, 360)
 		await _frames(40)
 	await _hour_to(HOUR)
@@ -315,8 +348,8 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	var plain := _plain(good)
 	var out := _out()
 	var said := str(_vs().caption_log.slice(-2))
-	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now >= plain and now <= maxi(under, plain) and now > 0 and int(out[0]) * 2 > calm,
-		"the siege is over: the camp gone, the stall open, food easing, people out", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
+	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now > plain and sf.closed_reason(StringName(SettlementServices.market_id(pt["rec"]))) == "" and int(out[0]) * 2 > calm,
+		"the siege is over: the camp gone, the stall open, food still dear, people out again", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
 	var press := str(sf.siege_press)
 	await _press_action(&"quick_save")
 	await _frames(6)

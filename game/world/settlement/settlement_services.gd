@@ -184,6 +184,11 @@ const NIGHT := [20.0, 6.0]
 
 func shut_line(pt: Dictionary) -> String:
 	var st: Dictionary = pt.get("stall", {})
+	var s := _session()
+	if s != null and s.get(&"surfaces") is ValleySurfaces:      # cloud U: a town under siege, before who stands where
+		var why := (s.get(&"surfaces") as ValleySurfaces).closed_reason(open_market(s.get(&"surfaces"), pt["rec"], _chronicle(), s))
+		if why != "":
+			return why
 	var crowd := SettlementTalk.crowd_of(host)
 	if st.has("building") and crowd != null and crowd.clock != null:
 		var h := crowd.clock.minute_f() / 60.0
