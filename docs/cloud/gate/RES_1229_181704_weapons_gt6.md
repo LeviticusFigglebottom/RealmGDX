@@ -1,13 +1,20 @@
-# Result 1229_181704_weapons_gt6 (part, 12 to come, by GT6)
+# Result 1229_181704_weapons_gt6 (part, 11 to come, by GT6)
 - branch: claude/prod-weapons-r29 @ e642390a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 11 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 taken by GT6: suites test_ws8b_valley_barrow, test_ws8b_ranged_spells, test_db_archer, test_delve_settings, test_db_posts_e2e, test_bow_draw_pose, test_relaxed_no_cost, test_combat_sys, test_swing_contact, test_rig, test_throwing, test_every_script_loads, test_playtest3_wave1, test_playtest3_wave2, 18:18 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_ws8b_valley_barrow | e642390a | **FAIL** rc=1 | 141 | 4.8 | 0 |
 | test_relaxed_no_cost | e642390a | pass | 56 | 3.3 | 0 |
 | test_combat_sys | e642390a | **FAIL** rc=1 | 50 | 3.3 | 0 |
+
+**test_ws8b_valley_barrow** @ e642390a (rc=1, 141 s)
+```
+  [FAIL] [L3] Continue: the barrow then runs on, the slot's record unchanged -- sim_time 0.000
+SUMMARY: 8/9 PASS, 1 FAIL (97588 ms)
+```
 
 **test_combat_sys** @ e642390a (rc=1, 50 s)
 ```
