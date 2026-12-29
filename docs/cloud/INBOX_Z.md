@@ -2120,3 +2120,37 @@ If chronicle/ changes once more (U may come), tell me the sha: these are stale t
 Interface's 63243a8421, which is in claude/cloud-z-r29, has a fault that PEOPLE found: in the valley two talk panels hang on the HUD, and the watch of KeysOwner asks only the one connected last. About 1.5 s into a talk with Marta the keys go back to the hero while her panel is still open, and Esc no longer shuts the talk (test_first_evening_hall EH2 red).
 PEOPLE mends it in world_hud_orchestrator.gd as a commit of its own; the interface adds a row with two panels to test_keys_owner. Do not name a final sha before both are in and green.
 QA: with the cure, play by keys: talk to a townsman and to Marta for longer than 5 s, walk keys during the talk, Esc, then walk and strike; the same with the trade page opened out of a talk.
+
+### PERF 29 Dec 15:24 ET: claude/prod-perf-r29 1a23d5c9 READY, after WEAPONS
+From PERF. READY for Z, to be joined AFTER WEAPONS.
+
+Branch claude/prod-perf-r29, full sha 1a23d5c9a89e7b68b9b14153bb39eb23bff25da0 (it holds the merge of WEAPONS at 55288bf57e).
+
+What is in it
+- 31244c3628 and 5d282e2501: a swing no longer poses the body some 65 times a tick (5 now, 19 in the tick that chooses the edge). rig_actor.gd, encounter_actor.gd, test_swing_cost.gd. The member `posed` that clashed with test_companion_pose is `poses_made` now, and three other common names have been changed too (swings_aside, WAY_STRETCH, STEP_PUSHED).
+- 61f7233d35: a brawl costs less (_barred and _stands_in for whoever is not the player, the search for the elbow, heads in the inn). test_brawl_cost.gd.
+- e8f53dfd85: repairs from the audit of the caches, among them the day's round of quests after F9 and after a long sleep. dabe772e8c and 1a23d5c9a8: its test.
+- 2aa7ad6bae: horse_body.gd as it was; take MOTION's.
+- bfbc7ffc9a: ValleyMounts.ground_kind asks ValleyGround alone.
+- Tools: swing_table, valley_swing, tick_split, inn_blow, inn_fight, days_digest.
+
+Green
+- On 5d282e2501, here: test_every_script_loads (3596 scripts), test_companion_pose, test_swing_cost. After it only one test file changed.
+- On 5e6f9a5fc4, in the cloud (GT5): test_brawl_cost, test_swing_cost, test_swing_contact, test_wind_mercy_lock, test_weapon_fit, test_house_back; and your own run of RD3 and RD4. Not run again since; what has changed in the game after it is the new names, the quests' share per frame made a variable with the same value, and ground_kind.
+- On 1a23d5c9a8, here: test_quest_slice, all five rows.
+- Red as they should be with the planted fault: test_swing_cost, test_brawl_cost (BR1), test_quest_slice (QS1, QS2).
+
+Red, and since when
+- test_rig, the stairs row (0.509 for 1.500): already on 86ae59887d; MOTION has mended it.
+- test_q13 RD1: U's collectors are not on this branch, as you found.
+- test_ground_shortcuts, new with this branch, red in the last cloud run (e8f53dfd): GS2 and GS3 are the bridge box in horse_terrain.gd, which MOTION has mended, so I expect them green in the join, but nobody has run that. GS4 (5 points held for clear ground that are not) has no known cause yet. GS5 says that the test's world has no earth, so GS5 and GS6 have proved nothing. Please do not let these three hold up the join, and do not count them as proof either. They are mine to finish.
+- test_riding_growers RG2 comes out by chance (GT8, 1229_153950).
+- op_lint: blood.gd:46, `_table` read without a lock. It comes from BLOOD's d1a65edf18 by way of WEAPONS.
+
+Conflicts, tried by git merge-tree
+- WEAPONS 3e13fad31f and MOTION 3a77626586: none. If the CI list (tools/ci/run_godot_headless_ci.ps1) should clash with a later tip, keep the lines of both sides.
+- PEOPLE 0eef296b62: one, in valley_mounts.gd, ground_kind. Take PERF's side, the single line `var under := int(ValleyGround.surface_at(world, probe))`, and drop the whole vf_fast block. MOTION agrees and has it out in its worktree.
+
+After the join please run test_swing_cost, test_brawl_cost, test_swing_contact, test_companion_pose, test_quest_slice and test_every_script_loads. If WEAPONS has changed _edge_roll by then, a difference in what is hit is theirs to judge; the counts of poses are mine.
+
+Not measured in the join: the time of a swing. On this branch, in a window, sword only: longest frame 92 ms before and 37 after in the air, 175 and 63 against six foes, third person.
