@@ -2452,6 +2452,19 @@ func _exchange_open() -> bool:
 	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
 
 
+func _keys_page_stands(n: StringName) -> bool:
+	return hud_orchestrator == null or hud_orchestrator.page_stands(n)
+
+
+func _keys_let_go(n: StringName) -> void:
+	hud_orchestrator.forget_page(n)
+	sync_modal_input_state()
+
+
+func _keys_stands_still() -> bool:
+	return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
+
+
 func sync_modal_input_state(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
@@ -2495,11 +2508,9 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if player_ctrl != null:
 		var keys := KeysOwner.of(player_ctrl)
 		if not keys.stands.is_valid():
-			keys.stands = func(n: StringName) -> bool: return hud_orchestrator == null or hud_orchestrator.page_stands(n)
-			keys.let_go = func(n: StringName) -> void:
-				hud_orchestrator.forget_page(n)
-				sync_modal_input_state()
-			keys.stands_still = func() -> bool: return on_the_road or (pause_menu != null and pause_menu.visible) or ValleyPassage.of(self) != null
+			keys.stands = _keys_page_stands      # by name, not as lambdas: they may outlive the valley (tools/op_lint/lambda_lint.py)
+			keys.let_go = _keys_let_go
+			keys.stands_still = _keys_stands_still
 		var claims := {&"anvil": anvil_on, &"the road": on_the_road, &"exchange": exchange_open, &"pause": pause_open, &"overlay": valley_overlay_open,
 			&"station": station_open, &"encounter": encounter_open, &"wild site": wild_open, &"start choice": choice_open}
 		if hud_orchestrator != null:
