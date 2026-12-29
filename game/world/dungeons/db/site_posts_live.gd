@@ -229,6 +229,7 @@ static func _lay_held(h: Dictionary, plan: Dictionary, C: Dictionary, stand: Arr
 	var ids: Array = []
 	var bow := false
 	var k := 0
+	var sees := {}
 	for r: Dictionary in stand:
 		if not _of_room(r, int(h.level), room):
 			continue
@@ -238,8 +239,13 @@ static func _lay_held(h: Dictionary, plan: Dictionary, C: Dictionary, stand: Arr
 			var bd := INF
 			for c_v: Variant in pool:
 				var c := Vector3(c_v as Vector3i)
-				var d := c.distance_squared_to(want) + (0.0 if _sees(C.vol, c, door) else 4000.0)
-				if d < bd and not placed.any(func(q: Vector3) -> bool: return q.distance_to(c) < clear):
+				var d := c.distance_squared_to(want)
+				if d >= bd or placed.any(func(q: Vector3) -> bool: return q.distance_to(c) < clear):
+					continue
+				if not sees.has(c):                      # (asked last, and once: a line through the stone for every cell of a hall took 19 s)
+					sees[c] = _sees(C.vol, c, door)
+				d += 0.0 if bool(sees[c]) else 4000.0
+				if d < bd:
 					bd = d
 					got = c_v as Vector3i
 			if got != NOWHERE:

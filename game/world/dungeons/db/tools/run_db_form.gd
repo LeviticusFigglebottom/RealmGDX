@@ -43,6 +43,8 @@ func _run() -> void:
 				i += 1
 				if i % int(shard[1]) != int(shard[0]):
 					continue
+				if i / int(shard[1]) < int(_arg("from", "0")):      # a run cut short goes on after so many lines
+					continue
 				var t := Time.get_ticks_msec()
 				var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "form", seed = 9100 + 613 * s + 7 * int(tier), kind = kind,
 					tier = int(tier), biome = "mixed_forest"}), knobs)
