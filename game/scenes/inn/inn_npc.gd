@@ -88,6 +88,8 @@ func provoked_after(a: RigActor, delay: float) -> void:
 ## there it jams on the bench or the table.
 func _stand_off_bench() -> void:
 	if sitting == &"":
+		if gets_up and bench == null and standing_post and held_still and BenchSeat.jammed(self):
+			bench = BenchSeat.aside(self)      # (a post by a counter or a post of the house)
 		return
 	anim.action = &""
 	anim.authored_w = 0.0
@@ -212,7 +214,7 @@ func _move(dt: float) -> void:
 		_stand_off_bench()                 # struck down on the bench: he falls beside it
 	# (Burnt or shocked by nobody he jerks where he sits: the bench holds him, he is not let go in it.)
 	if mode in [&"seat", &"stand", &"talk"] and not is_down() and bench == null \
-			and (fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or gets_up and sitting != &""):
+			and (fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or gets_up and (sitting != &"" or standing_post)):
 		if _settling and mode != &"talk":
 			global_position = global_position.move_toward(seat_pos, SETTLE_MPS * dt)
 			rotation.y = rotate_toward(rotation.y, seat_yaw, SETTLE_TURN * dt)
@@ -237,6 +239,9 @@ func _move(dt: float) -> void:
 	if _wedged >= WEDGE_FRAMES and safe_pos != Vector3.INF:
 		_wedged = 0
 		wedge_resets += 1
+		bench = BenchSeat.aside(self) if gets_up and wedge_resets % 4 != 0 else null
+		if bench != null:
+			return                        # he steps free, seen by everybody; only who jams again and again is set down elsewhere
 		global_position = safe_pos
 		velocity = Vector3.ZERO
 		reset_physics_interpolation()

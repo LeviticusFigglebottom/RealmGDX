@@ -107,7 +107,8 @@ static func _default() -> RigStyle:
 	# Stagger (combat-anim): rocked back off the front foot with the arms thrown wide and the head snapped back,
 	# a stumbling step back onto the rear foot that catches the weight bent over, then up again.
 	p[&"stagger_a"] = {hips_offset = _v(0, -0.8, -2.2), hips = _v(-6, 6, 0), torso = _v(-26, 12, 8), head = _v(-22, -10, 0),
-		upper_arm_r = _v(-60, 0, -70), lower_arm_r = _v(-25), upper_arm_l = _v(-40, 0, 65), lower_arm_l = _v(-30),
+		# (one arm goes out for his balance, the other before his body: both thrown out to the sides he looked like a cross, 25 December)
+		upper_arm_r = _v(-58, 0, -34), lower_arm_r = _v(-62), upper_arm_l = _v(-24, 0, 42), lower_arm_l = _v(-48),
 		upper_leg_r = _v(24, 0, -4), lower_leg_r = _v(18), foot_r = _v(-34), upper_leg_l = _v(-22), lower_leg_l = _v(30), foot_l = _v(-8)}
 	p[&"stagger_b"] = {hips_offset = _v(0, -2.2, -1.0), hips = _v(4, -4, 0), torso = _v(18, -8, -6), head = _v(8),
 		upper_arm_r = _v(-35, 0, -45), lower_arm_r = _v(-30), upper_arm_l = _v(-30, 0, 40), lower_arm_l = _v(-30),

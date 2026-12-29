@@ -508,8 +508,8 @@ func _gate_drawn() -> void:
 					hb._step(X, how != "trot", false, DT, true)
 				top = maxf(top, hb.speed)
 				var at := hb.global_position
-				# (her chest is 0.9 m before her middle)
-				inside += int(at.x > 39.4 and at.x < 41.0 and absf(at.z) < 5.8)
+				# (her chest is 0.9 m before her middle: nearer than 0.9 she has it in the wall)
+				inside += int(at.x > 39.15 and at.x < 41.0 and absf(at.z) < 5.8)
 			var tells := "%d ticks in it, at (%.1f, %.1f), %.1f m/s at the most" % [inside, hb.global_position.x, hb.global_position.z, top]
 			if how == "planted":
 				if kind == "house":

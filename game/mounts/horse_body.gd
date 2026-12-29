@@ -849,7 +849,7 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		var w_reach := BODY_HALF + 0.6
 		if _clear_ray_ok and up_f == 0.0 and w_reach <= _clear_ray_reach and absf(d.x - _clear_ray_dx) < 1e-4 and absf(d.z - _clear_ray_dz) < 1e-4:
 			var wy_here := _step_vf.surface_at(p.x + d.x * w_reach, p.z + d.z * w_reach) + WALL_RAY_Y
-			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.10:
+			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.02:
 				return &""
 		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
 	if not terrain.inside(bx, bz):

@@ -11,6 +11,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_in_the_air.gd
 
 const DT := 1.0 / 60.0
+const TILT := 1.0              # (57 degrees: he stands on none of it)
 
 var _bad := 0
 var _n := 0
@@ -56,16 +57,37 @@ func _go(a: RigActor, s: float, each: Callable) -> void:
 		each.call()
 
 
-func _jump(running: bool) -> Dictionary:
+func _jump(running: bool, on := "level") -> Dictionary:
 	_x += 40.0
-	_box(Vector3(_x - 4, -1, -4), Vector3(_x + 4, 0, 14))
+	match on:
+		"a slope up", "a slope down":
+			var tan_ := 0.45 if on == "a slope up" else -0.45
+			var c := ConvexPolygonShape3D.new()
+			c.points = PackedVector3Array([Vector3(-4, -9, -4), Vector3(4, -9, -4), Vector3(-4, -9, 14), Vector3(4, -9, 14),
+				Vector3(-4, -4 * tan_, -4), Vector3(4, -4 * tan_, -4), Vector3(-4, 14 * tan_, 14), Vector3(4, 14 * tan_, 14)])
+			var b := StaticBody3D.new()
+			var s := CollisionShape3D.new()
+			s.shape = c
+			b.add_child(s)
+			_w.add_child(b)
+			b.global_position = Vector3(_x, 0, 0)
+		"steps up", "steps down":
+			for i in 24:
+				_box(Vector3(_x - 4, -9, -4 + 0.75 * i), Vector3(_x + 4, (0.25 if on == "steps up" else -0.25) * (i - 5), -3.25 + 0.75 * i))
+		_:
+			_box(Vector3(_x - 4, -1, -4), Vector3(_x + 4, 0, 14))
+			if on == "a low ceiling":
+				_box(Vector3(_x - 4, 2.05, -4), Vector3(_x + 4, 2.5, 14))
 	var a := _man(Vector3(_x, 0.02, 0))
 	if running:
 		a.command(&"move", {"dir": Vector3(0, 0, 1), "sprint": true})
 	await _go(a, 1.0, func() -> void: pass)
 	var r := {off = 0, told = 0, drops = 0.0, top = 0.0, was = 0.0, after = 0}
 	a.command(&"jump")
+	r.arm = []
 	await _go(a, 1.2, func() -> void:
+		var up_ := ((a.rig.bones[&"lower_arm_l"] as Node3D).global_position - (a.rig.bones[&"upper_arm_l"] as Node3D).global_position).normalized()
+		(r.arm as Array).append(roundi(rad_to_deg(acos(clampf(-up_.y, -1.0, 1.0)))))
 		var up := not a.is_on_floor()
 		r.off += int(up)
 		r.told += int(up and a.anim.on_floor)
@@ -82,8 +104,8 @@ func _jump(running: bool) -> Dictionary:
 func _jam() -> Dictionary:
 	_x += 40.0
 	_box(Vector3(_x - 4, -2, -4), Vector3(_x + 4, -1, 4))
-	_box(Vector3(_x - 1.8, 0.9, -1), Vector3(_x + 0.2, 1.1, 1), -1.1)
-	_box(Vector3(_x - 0.2, 0.9, -1), Vector3(_x + 1.8, 1.1, 1), 1.1)
+	_box(Vector3(_x - 1.8, 0.9, -1), Vector3(_x + 0.2, 1.1, 1), -TILT)
+	_box(Vector3(_x - 0.2, 0.9, -1), Vector3(_x + 1.8, 1.1, 1), TILT)
 	var a := _man(Vector3(_x, 1.2, 0))
 	var r := {off = 0, most = 0.0, y = 0.0, t = 0}
 	await _go(a, 3.0, func() -> void:
@@ -107,9 +129,15 @@ func _run() -> void:
 		_ok("IA1", int(r.off) > 35 and int(r.told) == 0 and float(r.drops) <= 0.0 and float(r.top) > 0.95 and int(r.after) == 0,
 			"%s: %d ticks off the floor, %d told as standing, the pose lets go %.2f, at the most %.2f, %d ticks in the air on the floor" % [how, r.off, r.told, r.drops, r.top, r.after])
 		RigActor.air_by = &"speed"
+		var arm: Array = r.arm
 		r = await _jump(running)
+		print("      his left upper arm, degrees off the plumb line, a tick each: now %s\n      by his speed %s" % [arm, r.arm])
 		_ok("IA1", int(r.told) > 0 and float(r.drops) > 0.1, "planted, by his speed, %s: %d ticks told as standing, the pose lets go %.2f a tick" % [how, r.told, r.drops])
 		RigActor.air_by = &""
+	for on: String in ["a slope up", "a slope down", "steps up", "steps down", "a low ceiling"]:
+		var r := await _jump(true, on)
+		_ok("IA1", int(r.off) > 8 and int(r.told) == 0 and float(r.drops) <= 0.0 and int(r.after) == 0,
+			"running, %s: %d ticks off the floor, %d told as standing, the pose lets go %.2f, %d ticks in the air on the floor" % [on, r.off, r.told, r.drops, r.after])
 	var j := await _jam()
 	_ok("IA2", int(j.off) > 100 and float(j.most) < 0.1, "jammed at y %.2f: %d of 120 ticks the engine finds no floor, the pose of a fall %.2f" % [j.y, j.off, j.most])
 	RigActor.air_by = &"floor"

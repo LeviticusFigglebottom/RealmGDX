@@ -62,6 +62,7 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
+const STAIR_M := 0.56          # two steps: with a floor so near under him he goes down a stair, he does not fall
 const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
@@ -1613,9 +1614,9 @@ func _low_bank(at: Vector3, dir: Vector3, least: float) -> bool:
 
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
 ## or the tread just below it), not only under the rim (a wall's proud brace or a balustrade rail).
-func _floor_under_centre() -> bool:
+func _floor_under_centre(down := (MAX_STEP + 1.5) * S) -> bool:
 	var from := global_position + Vector3(0, S, 0)
-	var to := global_position - Vector3(0, (MAX_STEP + 1.5) * S, 0)
+	var to := global_position - Vector3(0, down, 0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 	return not hit.is_empty() and (hit.normal as Vector3).y > 0.7
 
@@ -1731,7 +1732,7 @@ func _in_the_air(stands: bool, dt: float) -> bool:
 	_left_y = maxf(_left_y, y)
 	if aloft or _jumped_this_air or leaping():
 		return true
-	return _left_y - y > FALLS_M and not _floor_under_centre()      # (over the edge of a stair the next step is under him)
+	return _left_y - y > FALLS_M and not _floor_under_centre(STAIR_M)      # (over the edge of a stair the next steps are under him)
 
 
 func _animate(dt: float) -> void:
