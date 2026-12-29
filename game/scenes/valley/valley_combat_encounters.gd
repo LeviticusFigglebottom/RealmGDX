@@ -2625,6 +2625,11 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		elif float(f["state_t"]) > STARTLE_HOLD_S:
 			f["state"] = "idle"
 			f["state_t"] = 0.0
+	elif state == "begs":
+		# Struck again as they ran (TownFighters): they stand before him with their hands up till he lets them be.
+		_release_tokens(id)
+		f["blocking"] = false
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 6.0 * dt)
 	elif state == "on_foot":
 		# Somebody else says where to (TownFighters): along `way`, at `way_mps`.
 		_release_tokens(id)
@@ -3070,6 +3075,12 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 			return {&"upper_arm_r": Vector3(-62.0 * s, 0.0, -12.0 * s) * D, &"lower_arm_r": Vector3(-80.0 * s, 0.0, 0.0) * D,
 				&"upper_arm_l": Vector3(-62.0 * s, 0.0, 12.0 * s) * D, &"lower_arm_l": Vector3(-80.0 * s, 0.0, 0.0) * D,
 				&"torso": Vector3(-10.0 * s, 0.0, 0.0) * D, &"head": Vector3(-6.0 * s, 0.0, 0.0) * D}
+		"begs":
+			# Hands up before a bowed head, the back bent.
+			var g := clampf(float(f["state_t"]) / 0.3, 0.0, 1.0)
+			return {&"upper_arm_r": Vector3(-95.0 * g, 0.0, -10.0 * g) * D, &"lower_arm_r": Vector3(-70.0 * g, 0.0, 0.0) * D,
+				&"upper_arm_l": Vector3(-95.0 * g, 0.0, 10.0 * g) * D, &"lower_arm_l": Vector3(-70.0 * g, 0.0, 0.0) * D,
+				&"torso": Vector3(20.0 * g, 0.0, 0.0) * D, &"head": Vector3(16.0 * g, 0.0, 0.0) * D}
 		"flee":
 			return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
 		"yielded":

@@ -10,7 +10,8 @@ extends RefCounted
 ##   his blow must be MEANT: they are locked on, or it is a heavy one, or the second within WARN_S. A first light cut, punch or
 ##   shove they start back from, turn to him and say so; it does no harm. While a foe is at him, nobody of the town is in the
 ##   way of his blade unless he has locked on them. No child is ever a target.
-##   struck: the bold, the hot-headed and the watch strike back; the others run home. Who goes down comes to again.
+##   struck: the bold, the hot-headed and the watch strike back; the others run home, and whoever is caught up with and struck
+##   again gives up: hands up, head down, till he lets them be. Who goes down comes to again.
 ##   those who saw it: kin and friends who are bold help (two at most), one runs for the watch when no guard was in earshot, the
 ##   rest get out of the way and look back. A guard who comes (ValleyWatchPursuit, on foot) while blows still fall fights; whoever
 ##   lowers his hands and stands still is spoken to instead (the arrest card).
@@ -27,6 +28,8 @@ const FOE_NEAR_M := 9.0
 const DOWN_S := 40.0
 const UP_S := 1.3
 const CALM_S := 7.0                   # nothing more has come: they go back to their day
+const BEG_S := 6.0                    # struck again as they ran: they beg this long after the last blow,
+const BEG_M := 4.5                    # or till he is this far off; then they run on
 const GIVE_UP_M := 18.0
 const FIGHT_S := 25.0                 # as long after the last blow the angry stay angry
 const FLEE_MPS := 4.3
@@ -326,6 +329,14 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 		return
 	if state == "startled":
 		return
+	if bool(r.get("begs", false)):
+		if far > BEG_M or _t - float(r["last_at"]) > BEG_S:
+			r["begs"] = false
+			_run_home(r, FLEE_MPS)
+		elif not (state in ["begs", "staggered"]):
+			f["state"] = "begs"
+			f["state_t"] = 0.0
+		return
 	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
 		if hero.is_down() or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
@@ -407,6 +418,9 @@ func on_hit(hit: Dictionary) -> void:
 	if String(f["state"]) == "floored" or bool(f["aggro"]):
 		return
 	if String(r["going"]) == "home":
+		if not bool(r.get("begs", false)):
+			r["begs"] = true
+			_say(a, "begs", 2)
 		return
 	var tr: Array = _store().persons[_pid(a)].traits if _pid(a) != 0 else [0, 0, 0, 0, 0, 0, 0, 0]
 	if bool(r["guard"]) or E.pole(tr, &"bold") >= 30 or E.pole(tr, &"hot") >= 50:

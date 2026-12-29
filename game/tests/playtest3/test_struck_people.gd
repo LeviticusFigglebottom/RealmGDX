@@ -3,6 +3,7 @@ extends SceneTree
 ##   SP1  a first light blow, not locked: no harm. They start back from it, turn to him and say so; nothing is recorded. The body is
 ##        that same person's (name, face, clothes, place), and there is one of them, not two. PLANTED: the rule off, and it wounds
 ##   SP2  the second within ten seconds lands: an Assault, one for the quarrel; the timid run home, the bold strike back
+##   SP2b struck again as they run, the timid give up: they stand, strike nobody, and once he lets them be they run on home
 ##   SP3  locked on, the first blow lands
 ##   SP4  a child is never a target and never on the lock's list
 ##   SP9  fifty blows at a foe with four of the town about him: the foe is hit, they are not, and there is no crime
@@ -152,16 +153,37 @@ func _warned() -> void:
 	var from: Vector3 = f["pos"]
 	await _physics(60)
 	ok("SP2", tf.row_of(a.key).is_empty() or from.distance_to(f["pos"]) > 1.5, "and they get away on their own feet", from.distance_to(f["pos"]))
+	var d := _somebody(0)
+	if d == null:
+		print("OPEN SP2b nobody timid is out of doors")
+	else:
+		for _i in 3:
+			await _before(d)
+			await _blow()
+			var hit: Dictionary = tf.row_of(d.key)
+			if not hit.is_empty():
+				hit["f"]["hp"] = hit["f"]["max_hp"]
+		var rd := tf.row_of(d.key)
+		await _physics(45)
+		var stood: Vector3 = rd["f"]["pos"] if not rd.is_empty() else Vector3.ZERO
+		await _physics(60)
+		ok("SP2b", not rd.is_empty() and String(rd["f"]["state"]) == "begs" and not bool(rd["f"]["aggro"]) and stood.distance_to(rd["f"]["pos"]) < 0.1,
+			"caught up with and struck again, they give up", [d.speaker, rd.get("begs"), rd.get("f", {}).get("state"), tf.last_said])
+		await _physics(int(60 * TownFighters.BEG_S))
+		ok("SP2b", tf.row_of(d.key).is_empty() or not bool(rd["begs"]) and String(rd["going"]) == "home" and stood.distance_to(rd["f"]["pos"]) > 0.5,
+			"let be, they run on home", [rd.get("going"), rd.get("f", {}).get("state")])
+		_clear()
 	var b := _somebody(1)
 	if b == null:
 		print("OPEN SP2 nobody bold is out of doors")
 	else:
+		var n1 := _assaults()
 		await _before(b)
 		await _blow()
 		await _before(b)
 		await _blow()
 		var rb := tf.row_of(b.key)
-		ok("SP2", not rb.is_empty() and bool(rb["f"]["aggro"]) and _assaults() == n0 + 2, "the bold strike back; one Assault a quarrel", [b.speaker, _assaults() - n0])
+		ok("SP2", not rb.is_empty() and bool(rb["f"]["aggro"]) and _assaults() == n1 + 1, "the bold strike back; one Assault a quarrel", [b.speaker, _assaults() - n1])
 		if not rb.is_empty():
 			rb["f"]["aggro"] = false
 			tf._step_out(rb, false)
