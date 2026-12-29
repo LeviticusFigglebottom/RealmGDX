@@ -1,4 +1,4 @@
-# Result 1229_172413_ui-before_gt4 (part, 17:47 UTC, 1 to come)
+# Result 1229_172413_ui-before_gt4 (part, 17:47 UTC, 3 to come)
 - branch: claude/prod-ui-r29-before; run on 6f16614b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 4 not green; SCRIPT ERROR 10
 
@@ -9,6 +9,8 @@
 **test_keys_after_the_pack: the owner's fault as he meets it, by keys alone, on fed5ee5cde.** Something is put on from the pack (KP1, KP2), and from then on he goes 0.00 m: input on, not paused, nothing muted, and the bus refuses every command of his ("slot 0 seq 14, expected 15", then 16: one more for every thing put on; 169 refusals by the end of KP1, 323 by KP2). KP3, somebody of the house answers him, is refused for the same reason. Before the pack is touched he walks.
 
 **test_audit11_fixes: does not load here, so no verdict:** the lane's file calls `SettlementTalk.matter_alone()` and `ValleyTalk.rescue_fits()`, which this tree does not have. It cannot serve as the "before" of its rows in this form.
+
+**Memory on my box:** test_closed_in_the_valley starts a second game; that child was killed by the kernel for memory at 17:46 (dmesg), which is the "ends with 137" of its row CV1: no verdict on CV1 from that run. test_settled_line was killed twice beside it. Both run again alone on the box (rows of their own).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -57,4 +59,4 @@ region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber
 region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
 ```
 
-To come: test_closed_in_the_valley
+To come: test_closed_in_the_valley, test_settled_line, alone on the box, test_closed_in_the_valley, alone on the box
