@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 23:37 UTC, by GT5; 37 of 45)
+# Result 1229_222413_lead-core_gt5 (partial, 23:39 UTC, by GT5; 38 of 45)
 - taken by GT5, 2026-12-29 22:52 UTC
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
 - **RED, NEW, row 165 test_hud_layout: 136 of 136 checks green, but 8 SCRIPT ERRORs, which the CI counts.** The test's fault: its stand-in _CompassActor has no is_down(), which settled_line.gd:13 (the interface lane's lasting line, not on 86ae5988) now asks of whoever plays. A real player has it. Cure: `func is_down() -> bool: return false` in _CompassActor (test_hud_layout.gd). Not tried.
@@ -43,13 +43,22 @@
 | test_world_days_follow | PASS | 39 | 3.0 | 0 | 0 |
 | test_pack_dungeon_e2e | **red** (exit 1) | 94 | 4.3 | 0 | 0 |
 | test_pad_reach_in_world | PASS | 142 | 4.2 | 0 | 0 |
+| test_text_fit_world_cards | **red** (exit 4) | 237 | 4.4 | 0 | 0 |
 
-Still to come: test_pack_dungeon_e2e_on_base_86ae5988, test_pack_dungeon_e2e_again, test_text_fit_world_cards, test_every_place_page_vault, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky
+Still to come: test_pack_dungeon_e2e_on_base_86ae5988, test_pack_dungeon_e2e_again, test_every_place_page_vault, test_w_stray_live, test_w_day_enough_winter_live, test_w_duties_live, test_we_hamlet_sky
 
 ### test_pack_dungeon_e2e: failing lines
 ```
   [FAIL] DK1 the region places a site of a kind looked for (-, -, slot -1)
 SUMMARY: 4/5 PASS, 1 FAIL
+```
+
+### test_text_fit_world_cards: failing lines
+```
+  FAIL: 1.00 914x514 TR3 notice board: no cut words at text 1.00 on (914, 514): 1, cut Window/Column/Content/NoticeBoardViewWrapGround/NoticeBoardViewWrapScroll/NoticeBoardViewWrap/NoticeBoardView/Columns/Writs/WritScroll/WritCards/Writ_1359811559071397516/@HBoxContainer@6485/@VBoxContainer@6487/@Label@6488 'Bounty warrant · Open' (196 > 194)
+  FAIL: 1.25 914x514 TR3 notice board: no cut words at text 1.25 on (914, 514): 1, cut Window/Column/Content/NoticeBoardViewWrapGround/NoticeBoardViewWrapScroll/NoticeBoardViewWrap/NoticeBoardView/Columns/Writs/WritScroll/WritCards/Writ_1359811559071397516/@HBoxContainer@11043/@VBoxContainer@11045/@Label@11046 'Bounty warrant · Open' (196 > 194)
+  FAIL: 1.50 914x514 TR3 notice board: no cut words at text 1.50 on (914, 514): 1, cut Window/Column/Content/NoticeBoardViewWrapGround/NoticeBoardViewWrapScroll/NoticeBoardViewWrap/NoticeBoardView/Columns/Writs/WritScroll/WritCards/Writ_1359811559071397516/@HBoxContainer@15137/@VBoxContainer@15139/@Label@15140 'Bounty warrant · Open' (196 > 194)
+  FAIL: 1.75 914x514 TR3 notice board: no cut words at text 1.75 on (914, 514): 1, cut Window/Column/Content/NoticeBoardViewWrapGround/NoticeBoardViewWrapScroll/NoticeBoardViewWrap/NoticeBoardView/Columns/Writs/WritScroll/WritCards/Writ_1359811559071397516/@HBoxContainer@19155/@VBoxContainer@19157/@Label@19158 'Bounty warrant · Open' (196 > 194)
 ```
 
 ## Notes
