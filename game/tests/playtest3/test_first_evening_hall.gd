@@ -111,6 +111,7 @@ func _talk_marta() -> Dictionary:
 		await p.key("ESC")
 		out.escs += 1
 		await p.frames(20)
+		print("INFO after Esc %d: open %s, rows %s, says '%s'" % [out.escs, t.is_open(), (t.panel.get(&"_menu") as Array).map(func(m: Dictionary) -> String: return String(m.get("id", ""))), str(t.panel.get(&"_text").text).right(160)])
 	out["closed"] = not t.is_open()
 	return out
 

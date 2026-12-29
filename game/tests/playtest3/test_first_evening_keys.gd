@@ -192,6 +192,9 @@ func _talk(key: StringName) -> Dictionary:
 	out.open = bool(panel.get(&"visible")) and int(panel.get(&"npc")) == int(_npc(key).get(&"actor_id"))
 	if not out.open:
 		out["got"] = [inn.call(&"interaction"), panel.get(&"npc")]
+		if not (inn.get(&"pc") as PlayerController).input_enabled:      # the key meant something else, and that stands open now
+			await _key(KEY_ESCAPE)
+			await _frames(20)
 		return out
 	var asked := {}
 	var last := Vector3.INF
@@ -254,6 +257,13 @@ func _go() -> void:
 			no_name.append(h)
 	_ok("FE2", bool(m.open) and bool(m.closed) and card0 == "A Cup at the Sunken Flagon", "E opens Marta's talk, the number keys go through it, Esc ends it", [m.how, m.get("asked", []), m.get("got", ""), m.get("escs", 0), m.get("closed", false)])
 	_ok("FE2", _card() != card0, "she has welcomed him: the card asks for something else", [card0, _card()])
+	while int((_bubble().get(&"store") as Object).call(&"hour_of", (_bubble().get(&"store") as Object).get(&"tick"))) < 19:
+		_bubble().call(&"advance_minutes", 30)               # by day the regulars are out: the hours till the evening
+		await _frames(4)
+	for _i in 40:                                            # ... and they come in and sit down
+		await _frames(30)
+		if StringName(_npc(&"odile").get(&"mode")) == &"seat" and StringName(_npc(&"harl").get(&"mode")) == &"seat":
+			break
 	var o := await _talk(&"odile")
 	print("INFO odile: ", o)
 	var h2 := await _talk(&"harl")
@@ -261,6 +271,7 @@ func _go() -> void:
 	for h: Dictionary in [_horizon()]:
 		if String(h.title).begins_with(" ") or String(h.title).contains("Someone Here"):
 			no_name.append(h)
+	_ok("FE3", bool(o.open) and bool(h2.open), "E opens a talk with two more guests", [o.get("got", ""), h2.get("got", "")])
 	_ok("FE3", int(m.shots) + int(o.shots) + int(h2.shots) == 0, "one place for the lens in each conversation", [m.shots, o.shots, h2.shots])
 	_ok("FE4", no_name.is_empty(), "the opening's card never names nobody", no_name)
 
@@ -273,7 +284,7 @@ func _killing() -> void:
 	var store: Object = b.get(&"store")
 	var pc := inn.get(&"pc") as PlayerController
 	var in_here: Array = []
-	for _i in 60:                         # by day the regulars are out: whoever comes in first
+	for _i in 60:
 		for id: int in b.get(&"npcs"):
 			var n: Node3D = (b.get(&"npcs") as Dictionary)[id]
 			var k := StringName((store.get(&"extra") as Dictionary)[id].get("key", ""))
@@ -283,6 +294,7 @@ func _killing() -> void:
 			break
 		await _frames(60)
 	print("INFO in the room: ", in_here)
+	print("INFO the hour: ", store.call(&"hour_of", store.get(&"tick")))
 	if &"tobble" not in in_here and not in_here.is_empty():
 		victim = in_here[0]
 	var man := _npc(victim)
@@ -308,8 +320,8 @@ func _killing() -> void:
 		await _click()
 		swings += 1
 		if swings <= 4:                   # what a click comes to, for whoever reads a red row
-			print("INFO click %d: swing %d -> %d, state %s, %.2f m off, he sits %s, blade out %s, captured %s, open windows %s" % [swings, id0, pc.actor.fsm.swing_id, pc.actor.fsm.state,
-				man.global_position.distance_to(pc.actor.global_position), man.get(&"mode"), pc.actor.get(&"drawn"), Input.mouse_mode, (inn.get(&"panel") as Object).get(&"visible")])
+			print("INFO click %d: swing %d -> %d, state %s, %.2f m off, he sits %s, blade out %s, captured %s, who has the keys %s" % [swings, id0, pc.actor.fsm.swing_id, pc.actor.fsm.state,
+				man.global_position.distance_to(pc.actor.global_position), man.get(&"mode"), pc.actor.get(&"drawn"), Input.mouse_mode, KeysOwner.of(pc).names()])
 		for _i in 24:
 			await physics_frame
 		t += 0.6

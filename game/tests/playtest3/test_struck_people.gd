@@ -281,6 +281,9 @@ func _a_fight_among_them() -> void:
 		LJ.stand(v, hero, hero + to)
 		await _blow()
 		hit += int(float(foe["hp"]) < hp0)
+		if k == 3 and hit == 0:              # for whoever reads a red row: why does nothing land?
+			print("INFO SP9: he at %s (meant %s), input %s, keys %s, cards %s, yielded %s, state %s, swing %s, the last %s, foe %s %s" % [v.player_actor.global_position, hero, v.player_ctrl.input_enabled,
+				KeysOwner.of(v.player_ctrl).names(), LJ.card_ids(v), v.player_actor.yielded, v.player_actor.fsm.state, v.player_actor.fsm.swing_id, v.last_melee_swing, foe["pos"], foe["state"]])
 	var hurt := res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return _hp(x) < float(h0[x.key]))
 	ok("SP9", hit >= 25 and hurt.is_empty() and _assaults() == crimes, "fifty blows at a foe among four of the town: the foe is hit, nobody else, no crime",
 		[hit, hurt.map(func(x: ValleyResidents.Agent) -> String: return x.key), _assaults() - crimes])
