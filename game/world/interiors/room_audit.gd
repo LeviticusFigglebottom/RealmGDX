@@ -490,7 +490,7 @@ func report(uses: Array, public: bool) -> Dictionary:
 			continue
 		var staff := bool(u.get("staff", false))
 		var w := way_to(u["at"])
-		if w < (THROUGH if yard or u["kind"] == STAIR else (WAY if staff else need)):
+		if w < (THROUGH if yard or String(u["kind"]) == STAIR else (WAY if staff else need)):
 			say.call("way", "%s %d" % [u["kind"], w])
 		var hd := head_to(u["at"])
 		if int(hd[0]) > 0 and int(hd[0]) < HEADROOM:

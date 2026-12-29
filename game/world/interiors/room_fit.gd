@@ -20,7 +20,7 @@ const OUT := Vector3i(0, -999, 0)
 const MENDS := {
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
 	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw
-	"manor_house": [["trestle_table", Vector3i(54, 21, 48), Vector3i(24, 0, -9)]],        # before the high seat, off the way in
+	"manor_house": [["trestle_table", Vector3i(54, 21, 48), Vector3i(24, 0, -9)]],        # before the high seat, off the way in  # theme-lint: ok (a key: the kind of building)
 	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
 	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
 		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
@@ -320,7 +320,7 @@ func _keep_ways(uses: Array, public: bool, built: PackedByteArray) -> void:
 	for u: Dictionary in uses:
 		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not a.of_room(u):
 			continue
-		var most := RoomAudit.THROUGH if u["kind"] == RoomAudit.STAIR else (RoomAudit.WAY if bool(u.get("staff", false)) else need)
+		var most := RoomAudit.THROUGH if String(u["kind"]) == RoomAudit.STAIR else (RoomAudit.WAY if bool(u.get("staff", false)) else need)
 		for n: int in [24, 20, 16, 14, 12, 10, 9]:         # as wide as the empty room lets, and where it was if it was that wide
 			if n <= most and (_way(n, u["at"], built) or _way(n, u["at"], a.open)):
 				break
