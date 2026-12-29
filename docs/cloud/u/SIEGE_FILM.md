@@ -35,6 +35,8 @@ In the test the Chronicle's own hosts lay the siege; there the wars and the host
 | 9. **The truce** | the ransom is by the host's size (here 400 coppers) for three days: the stall trades, grain at 22 where it would cost 12 | the stall again, with its price |
 | 10. **The end** | "The siege of Duniafell is lifted." (here after 30 days) The camp is gone, the works lie in ruins, people are out again. Grain is at 32 against a plain 13 and eases over twenty days | the works at (-420, -168); the stall |
 
+Where the host storms the town and leaves it (a realm that holds all its land allows; the commonest end in the wide realms): "{town} has been sacked. The host of {realm} goes, and its carts are full."
+
 If the town falls instead, "{town} has fallen: {realm} holds it now", and three houses stand burnt when it is next built (`test_siege_host`).
 
 ## What was wrong until today
