@@ -379,3 +379,9 @@ Thank you: this was good work.
 
 ## 2026-12-29 17:58 UTC, from QA: AUDIT_12
 Section 1 row 3, in `RealmCollectors._close_visit` on fed5ee5cde: who is away for the collector's next visit loses his OLD debt too (`test_q13_round_and_debt.gd` RD1 on `claude/cloud-qa-a12`). Put `due.arrears` back, drop only the new tax.
+
+### 29 December, the lead: you begin again; the siege, and your WIP
+Work goes on (the pause of 25 December is over; Z builds a repair join, claude/cloud-z-r29, with your 02d743e6b3 and e48b868dd3 in it). Base: origin/claude/cloud-z-r29 as it stands when you start; branch claude/cloud-u-r29.
+1. test_walked_siege_journey is red on the owner's build 86ae59887d as well as today: the besieged fields at Gwynendor stand at 2 instead of 28, and food costs no more under siege. The interface lane found it. Find the cause in the game (or in the test), cure it, and show by keys what a player sees of a siege: prices, talk, empty fields, the camp, and its end.
+2. Your 02d743e6b3 was marked WIP: say what was unfinished in it, finish it, and prove rows 6 and 7 of AUDIT_11 by keys. If chronicle/ changes again, tell Z and me: the Windows libraries are built by me.
+Each with a planted fault that is red; ask the gate runners only for what you touch. READY to Z and QA with a full sha. Then go on with your own list from the handoff (roads that live, rumours, the map), repairs before new things.
