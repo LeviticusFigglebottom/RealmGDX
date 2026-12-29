@@ -36,3 +36,6 @@ FAIL QS5 undisturbed: 2 shares, then nothing wrong ([])
 FAIL QS3 an affair ended in the middle of a round (after 400 hours) and was synced: 0 quests wrong ([])
 QUEST SLICE: 2 FAILED
 ```
+
+## Notes
+- test_ground_shortcuts GS2 and GS3 (733 points each): a fault of the GAME, not of the test. game/mounts/horse_terrain.gd (lines 131, 163, 169, 218, 229 at e8f53dfd) and game/scenes/valley/valley_mounts.gd:557 skip the bridge by a fixed box z -29.5 to -22.5, but the bridge stands at BRIDGE_CENTER (-66, 6), half width 3.1: z 2.9 to 9.1. So HorseTerrain.ground_y gives the river bed under the deck: at (-76.5, 3.0) 0.0 where the deck is 1.856. Came with f014707baf, so it is in fed5ee5c too (read in the code, the test was not run there); 86ae5988 has no such box. Still in the lane's newest head 2aa7ad6bae. Cure: take the box from BRIDGE_CENTER, BRIDGE_HALF_LEN, BRIDGE_HALF_W. No playthrough on horseback was run. GS4 (5 points, by (-101.8, 39) and (-98.7, 30)): cause not traced. GS5: this test's world has no earth (vw.earth is null), so GS5 and GS6 have proved nothing. The planted run is red as it should be, in GS3 water and GS4 beyond the plain run; GS1 and the two GS rows above do not depend on the plant.
