@@ -82,29 +82,36 @@ func _far() -> void:
 	var ch: Object = s.chronicle
 	v.enable_autosave = false
 	_set_purse(v, 3000)
-	var there := {}
+	var stall: Array = []
+	var calm := [0, 0]
+	var good := ""
+	# No seed promises a siege of a given town: he goes from one to the next until one of them can be besieged by hand.
 	for i in range(1, s.valley_map.hamlets.size()):
 		if not v.world.hamlet_in_country(i):
 			continue
 		var went := await _trip_via_waystone(v, i)
 		await _settle_road(v, ValleyRoadTravel.find(v), slot)
 		sid = int(s.active_settlement_id)
+		if not bool(went.get("ok", false)) or _town() == null:
+			print("  no way to %d: %s" % [i, str(went.get("error", ""))])
+			continue
 		await _hour_to(HOUR)
-		there = {"went": bool(went.get("ok", false)), "stall": await _counter()}
-		print("  %s: %s" % [s.settlement_name(sid), str(there).left(200)])
-		if not (there["stall"] as Array).is_empty():
+		stall = await _counter()
+		calm = _out()
+		print("  %s: food %s, out %s" % [s.settlement_name(sid), str(stall.slice(1)), str(calm)])
+		if stall.is_empty() or int(calm[0]) < 4:
+			continue
+		good = String(stall[1])
+		var owner := int(ValleySiege.town_row(s, sid).get("owner", 0))
+		var days := WW.besiege(ch, sid, 900, 60)       # SETUP: war is declared and the hosts made strong until one lies before it
+		print("  SETUP: %s besieged after %d days (its realm %s)" % [s.settlement_name(sid), days, "the same" if owner == int(ValleySiege.town_row(s, sid).get("owner", 0)) else "another now"])
+		s.sync_all()
+		await _frames(60)
+		if days >= 0:
 			break
-	var stall: Array = there.get("stall", [])
-	var calm := _out()
 	_gate("SS1", not stall.is_empty() and int(calm[0]) >= 4, "in %s a stall sells food and people are out of doors" % s.settlement_name(sid), "%s; out %s" % [str(stall.slice(1)), str(calm)])
 	if stall.is_empty():
 		return
-	var good := String(stall[1])
-
-	# SETUP (no seed promises a siege of the town he picked): war is declared and the hosts are made strong until one lies before it.
-	print("  SETUP: besieged after %d days" % WW.besiege(ch, sid, 900, 60))
-	s.sync_all()
-	await _frames(60)
 	await _hour_to(HOUR)
 	for _i in 200:
 		if _besieged() and _vs().props != null:
