@@ -1,6 +1,6 @@
-# Result 1229_225045_weapons-round2_gt10 (part, 2 to come, by GT10)
+# Result 1229_225045_weapons-round2_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 6 red, 2 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 1
+- **3 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 12; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -21,6 +21,7 @@
 | test_wind_mercy_lock (once more) [--fixed-fps 60] | 13c50cfa | **FAIL** rc=1 | 72 | 3.2 | 0 |
 | test_wind_mercy_lock (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
 | test_every_script_loads (once more) | 13c50cfa | **FAIL** rc=1 | 104 | 3.2 | 5 |
+| test_defeat_frame (once more) | 13c50cfa | pass | 178 | 4.9 | 0 |
 
 **test_wind_mercy_lock [--fixed-fps 60]** @ 13c50cfa (rc=1, 66 s)
 ```
