@@ -838,3 +838,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 17:29 UTC: GT3 takes of 1229_172824_people (d72e62e4): test_life_sentence test_people_rules_r29 test_struck_people test_every_script_loads. Results in RES_1229_172824_people_gt3.md.
 - 2026-12-29 17:31 UTC: GT3 takes of 1229_173102_motion-r29j (e7d65d73): test_stairs_walked. Results in RES_1229_173102_motion-r29j_gt3.md.
 - 2026-12-29 17:36 UTC: GT3 takes of 1229_173627_people (8eb2e343): test_dead_in_quests test_errands test_errands_walked test_playtest3_wave2 test_first_evening_hall. Results in RES_1229_173627_people_gt3.md.
+- 2026-12-29 17:37 UTC: GT3 takes of 1229_173712_motion-r29k (eef1ff02): test_ride_to_barrow. Results in RES_1229_173712_motion-r29k_gt3.md.
