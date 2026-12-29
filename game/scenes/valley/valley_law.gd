@@ -807,7 +807,27 @@ func answer_all(slot: int) -> int:
 			_mark_answered(slot, ev)          # served: a late report of it is old news (QA R3-C8)
 	_blaze.erase(slot)
 	_st(slot).erase("word_until")
+	_unmark(slot)
 	return removed
+
+
+## The way back from being an outlaw: the mark a witnessed killing (or a beaten watchman) sets on him is taken off when
+## nothing is left to answer for: no open charge in any town, no guard with a warrant, no banishment by the assize. So it
+## goes with the last fine, the last hour of a sentence's charges, a pardon, or when the bounty has worn off by the day.
+func _unmark(slot: int) -> void:
+	var c := cc(slot)
+	var d := deeds()
+	var s: Object = store()
+	if c == null or d == null or s == null:
+		return
+	var pid := int(d.call(&"person_of", slot))
+	if not s.persons.has(pid) or int(s.persons[pid].flags) & E.P_OUTLAW == 0:
+		return
+	if not open_charges(slot).is_empty() or not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() \
+			or not (c.trials.exiled_factions_by_slot.get(slot, []) as Array).is_empty():
+		return
+	s.persons[pid].flags = int(s.persons[pid].flags) & ~E.P_OUTLAW
+	s._touch("persons", pid)
 
 
 func bounty(slot: int) -> int:
@@ -825,6 +845,7 @@ func forgive(slot: int, ev: int) -> void:
 	if s != null and s.events.has(ev):
 		PeopleSim._close_warrant(s, ev)
 	_mark_answered(slot, ev)
+	_unmark(slot)
 
 
 ## Cloud WE: whether the watch or the court has had its due for deed event `ev` (a fine paid, a sentence begun, a verdict);
@@ -1054,7 +1075,9 @@ func answer_charges(slot: int, charges: Array) -> int:
 		if int(ch.get("ev", 0)) != 0 and s != null:
 			PeopleSim._close_warrant(s, int(ch.ev))
 	_st(slot).erase("word_until")
-	return c.trials.resolve_crimes(slot, ids)
+	var n := c.trials.resolve_crimes(slot, ids)
+	_unmark(slot)
+	return n
 
 
 ## Resisting the watch (the arrest card's "Resist"): an assault on the guard, charged like any crime (on the sheet,
@@ -2186,6 +2209,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 				closed += 1
 	else:
 		c.trials.bounty_by_slot[slot] = mini(int(c.trials.bounty_by_slot.get(slot, 0)), cap)
+	_unmark(slot)
 	var st := _st(slot)
 	st["trials"] = int(st["trials"]) + 1
 	var sent := {}
@@ -2328,6 +2352,7 @@ func decay(slot: int) -> Dictionary:
 		if ev != 0 and s != null:
 			PeopleSim._close_warrant(s, ev)
 			closed += 1
+	_unmark(slot)                                 # (older journeys carry a mark nothing ever took off: gone on their next day)
 	for sid: String in HEAT_FLOOR.keys():
 		var syn: Dictionary = c.underworld.get_syndicate(sid)
 		if not syn.is_empty():

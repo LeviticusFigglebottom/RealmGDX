@@ -9,6 +9,8 @@ extends SceneTree
 ##   PR5  a step whose person has died or gone lets go; an empty room asks for nobody
 ##   PR6  whoever he killed in the Flagon stays dead there, also after the town's people were saved and loaded
 ##   PR7  a killing in the Flagon rouses the watch at once wherever they are; a purse lifted there does not
+##   PR8  the outlaw's mark has a way back: it stays while a charge is open or a guard holds a warrant, and goes with the
+##        last one; an old journey's mark with nothing behind it goes on the next day; one banished keeps it
 ##   godot --headless --path game --script res://tests/playtest3/test_people_rules_r29.gd
 
 const U := preload("res://people/tests/t_util.gd")
@@ -34,6 +36,7 @@ func _initialize() -> void:
 	_openings()
 	_let_go()
 	_dead_stay_dead()
+	_way_back()
 	quit(u.finish())
 
 
@@ -189,3 +192,33 @@ func _dead_stay_dead() -> void:
 	var err := ValleyPeopleSave.restore_people(s.deeds, JSON.parse_string(JSON.stringify(kept)))
 	var after: Array = JourneyPurse.capture(s, 0).get("town_gone", [])
 	u.check(err == "" and not kept.is_empty() and names.all(func(n: String) -> bool: return n in after), "PR6 and after a save and a load", [err, after])
+
+
+func _way_back() -> void:
+	var s := ValleySession.new()
+	if not bool(s.boot({"seed": 1, "player_slots": [0]}).get("ok", false)):
+		u.check(false, "PR8 the valley session boots")
+		return
+	var law := ValleyLaw.of(s)
+	var st: Object = s.deeds.store
+	var me: int = s.deeds.join_slot(0)
+	var marked := func() -> bool: return (int(st.persons[me].flags) & E.P_OUTLAW) != 0
+	var watch := _guards(st).slice(0, 2)
+	var evs: Array = []
+	for k: StringName in [&"wendel_marsh", &"vela_loom"]:
+		evs.append(_kill(st, me, int(st.person_by_key(k)), watch, 0))
+		law.post_bounty(0, int(evs.back()))
+	var open := law.open_charges(0)
+	u.check(marked.call() and open.size() == 2, "PR8 two killings before the watch: an outlaw with two charges", [marked.call(), open.size()])
+	law.answer_charges(0, open.filter(func(c: Dictionary) -> bool: return int(c.ev) == int(evs[0])))
+	u.check(marked.call(), "PR8 one of the two answered: an outlaw still")
+	law.answer_charges(0, law.open_charges(0))
+	u.check(not marked.call() and s.deeds.arrest_goal(0).is_empty(), "PR8 both answered: an outlaw no more", s.deeds.arrest_goal(0))
+	# An old journey: the mark, and nothing behind it.
+	law.decay(0)
+	for banished: bool in [true, false]:
+		st.persons[me].flags = int(st.persons[me].flags) | E.P_OUTLAW
+		law.cc(0).trials.exiled_factions_by_slot[0] = ["crown_watch"] if banished else []
+		law._st(0)["decay_day"] = law.today() - 1
+		law.decay(0)
+		u.check(marked.call() == banished, "PR8 the day after, %s: %s" % (["banished by the assize", "the mark stays"] if banished else ["nothing left to answer for", "the mark is gone"]))
