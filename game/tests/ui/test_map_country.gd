@@ -14,6 +14,7 @@ extends SceneTree
 ##   CM16 the towns' names stay where they were as he learns the country (on the smallest frame most of them), none is without its name; planted: placed by what he knows alone, they go about
 ##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
 ##   CM19 his own arrow lies over everything, also over the banner of his quest
+##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
 ##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
 ##   CM7  what the page costs to open and to read again (told, no limit made up)
@@ -72,6 +73,50 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 			if a != b and ((b > a and la.intersects(rows[b]["label"])) or ((rows[b]["mark"] as Rect2).has_area() and la.intersects((rows[b]["mark"] as Rect2).grow(-0.5)))):
 				out.append("%s on %s" % [rows[a]["text"], rows[b]["text"] if String(rows[b]["text"]) != "" else rows[b]["what"]])
 	return out
+
+
+## The whole country is the largest picture of the map: the title and the tabs leave it the window, the column folds away.
+func _unfolded(host: PlayerScreensHost, page: MapScreen, canvas: Control) -> void:
+	var win := host.get(&"_win") as UiWindow
+	var tabs := win.tab_row.get_parent() as Control
+	var land := func() -> float:
+		var r: Rect2 = canvas.call(&"sheet_rect")
+		return ((canvas.call(&"to_canvas", r.end) as Vector2).y - (canvas.call(&"to_canvas", r.position) as Vector2).y) / win.window_rect().size.y
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(8)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+	var high: float = land.call()
+	var close := page.find_child("MapCloseButton", true, false) as Button
+	var column := page.find_child("SiteInspectorPanel", true, false) as Control
+	u.check(high > 0.74 and not win.header_row.is_visible_in_tree() and not tabs.is_visible_in_tree() and close.is_visible_in_tree(), "CM21: the whole country is as high as the window lets it, and has its own Close", [high, win.window_rect()])
+	host.set_process(false)
+	win.give_page_all(false)
+	await _frames(8)
+	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
+	u.check(float(land.call()) < 0.74, "CM21 planted: under the title and the tabs it is a small picture", land.call())
+	host.set_process(true)
+	await _frames(4)
+	var wide := canvas.size.x
+	page.fold_column(true)
+	await _frames(6)
+	u.check(not column.is_visible_in_tree() and canvas.size.x > wide * 1.2, "CM21: the column folds away and the chart has its breadth", [wide, canvas.size.x])
+	page.select_site(int((page.get(&"_chart") as Dictionary)["places"][0]["id"]))
+	await _frames(4)
+	u.check(column.is_visible_in_tree(), "CM21: a place he chooses brings the column back")
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(4)
+	u.check(win.header_row.is_visible_in_tree() and tabs.is_visible_in_tree() and not close.visible, "CM21: near, title and tabs are there again")
+	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _frames(4)
+	close.pressed.emit()
+	await _frames(3)
+	u.check(not host.is_open(), "CM21: its Close closes the window")
+	host.open_screen(&"journal")
+	await _frames(4)
+	u.check(win.header_row.is_visible_in_tree() and tabs.is_visible_in_tree(), "CM21: and another page has title and tabs")
+	host.open_screen(&"map")
+	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _frames(4)
 
 
 ## What he asks of the map first: where he is, what he is to do and where, and who waits for him.
@@ -408,6 +453,8 @@ func _go() -> void:
 		return m.size() != 1 or m[0].contains("screen.map") or not m[0].ends_with("."))
 	# CM18, CM19, CM20
 	await _the_task(page, canvas, mk)
+	# CM21
+	await _unfolded(host, page, canvas)
 	u.check(dumb.is_empty() and MapScreen.matters_of("Calm").is_empty() and MapScreen.matters_of("Famine, raid threat").size() == 2, "CM13: every matter the realm knows has its sentence", dumb)
 	host.close()
 	await _frames(3)

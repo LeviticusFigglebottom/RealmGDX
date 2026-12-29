@@ -23,6 +23,7 @@ signal land_pinned(player_slot: int, at: Vector2, label: String)
 signal land_unpinned(player_slot: int)
 signal land_surveyed(player_slot: int)   # he looks about him: what he sees goes on the chart
 signal land_marked(player_slot: int, kind: String)
+signal close_asked()                       # its own Close, while the window's is away with the title
 signal land_unmarked(player_slot: int, id: int)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -84,6 +85,9 @@ var _slot_lbl: Label
 var _title_lbl: Label
 var _btn_local: Button
 var _btn_world: Button
+var _btn_fold: Button
+var _btn_close: Button
+var _folded := false                           # the column beside the chart is put away
 var _sky_lbl: Label
 var _error_panel: PanelContainer
 var _error_lbl: Label
@@ -354,6 +358,7 @@ func select_site(site_id: int) -> bool:
 	for s: Dictionary in _sites:
 		if int(s.get("id", 0)) == site_id:
 			_selected_site_id = site_id
+			_folded = false                       # what is known of it stands in the column
 			clear_error()
 			_render_all()
 			_bring(site_id)
@@ -363,6 +368,7 @@ func select_site(site_id: int) -> bool:
 	for p: Dictionary in _chart.get("places", []):
 		if int(p["id"]) == site_id and bool(p["known"]):
 			_selected_site_id = site_id
+			_folded = false
 			clear_error()
 			_render_all()
 			_bring(site_id)
@@ -877,6 +883,10 @@ func _ensure_ui() -> void:
 	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
+	_btn_fold = Button.new()
+	_btn_fold.name = "FoldButton"
+	_btn_fold.pressed.connect(func() -> void: fold_column(not _folded))
+	zoom_row.add_child(_btn_fold)
 	_sky_lbl = Label.new()
 	_sky_lbl.name = "SkyLine"
 	_sky_lbl.theme_type_variation = "SubtitleLabel"
@@ -885,6 +895,12 @@ func _ensure_ui() -> void:
 	_sky_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_sky_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zoom_row.add_child(_sky_lbl)
+	_btn_close = Button.new()                         # the window's own is away with its title while the country has all of it
+	_btn_close.name = "MapCloseButton"
+	_btn_close.text = ScreenWords.w("screen.hub.close")
+	_btn_close.visible = false
+	_btn_close.pressed.connect(func() -> void: close_asked.emit())
+	zoom_row.add_child(_btn_close)
 
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorBanner"
@@ -998,21 +1014,38 @@ func _render_all() -> void:
 	for b: Button in [_btn_local, _btn_world]:
 		b.custom_minimum_size.x = 150.0 * maxf(1.0, text_scale)
 	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
+	Page.toolbar_button(_btn_fold, page_theme(), text_scale, false)
+	Page.toolbar_button(_btn_close, page_theme(), text_scale, false)
+	_btn_fold.text = _words("unfold" if _folded else "fold")
+	_btn_close.visible = wants_window()
 	_btn_world.text = tr_key("screen.map.whole_country" if _chart.has("finer") else "screen.map.whole_valley")
 
 	_sync_canvas()
 	_render_inspector()
 
 
+## The whole country asks for all of the window: the title and the tabs leave it their height.
+func wants_window() -> bool:
+	return _zoom_mode == ZOOM_WORLD and _chart.has("finer")
+
+
+## The column beside the chart folded away, or out again.
+func fold_column(on: bool) -> void:
+	_folded = on
+	_render_all()
+
+
 ## Near, the chart has all the breadth beside the column and its legend below. The whole country is square: its frame is, the
-## legend stands beside it, and what the frame leaves goes to the column.
+## legend stands beside it in a narrow strip, and what the frame leaves goes to the column. With the column folded away the
+## chart has all of it.
 func _shape_page() -> void:
-	var square := _zoom_mode == ZOOM_WORLD and _chart.has("finer")
+	var square := wants_window()
 	if square != _side.visible:
 		_side.visible = square
 		for c: Control in [_legend_box, _keys_lbl]:
 			c.reparent(_side if square else _left)
-	_left.size_flags_horizontal = Control.SIZE_FILL if square else Control.SIZE_EXPAND_FILL
+	_inspector_panel.visible = not _folded
+	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
 	var wide := 0.0
 	if square:
@@ -1020,6 +1053,7 @@ func _shape_page() -> void:
 		for c: Control in _legend_box.get_children():
 			side = maxf(side, c.get_combined_minimum_size().x)
 		_side.custom_minimum_size.x = maxf(side, 120.0)
+	if square and not _folded:
 		wide = maxf(220.0, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
 	if _left.custom_minimum_size.x != wide:
 		_left.custom_minimum_size.x = wide

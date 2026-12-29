@@ -9732,6 +9732,8 @@
     "screen.known_land.tab_near": "The land you know",
     "screen.known_land.take_off": "Take it off",
     "screen.map.btn_atlas": "Survey and sky",
+    "screen.map.fold": "Hide notes",
+    "screen.map.unfold": "Show notes",
     "screen.map.stand": "Where you stand",
     "screen.map.task": "Your quest",
     "screen.map.task_way": "{far} {way} of you.",
