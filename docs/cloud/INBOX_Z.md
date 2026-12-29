@@ -2325,3 +2325,7 @@ Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
 
 ### 29 December: PEOPLE's second sha may be joined; one small cure follows
 claude/prod-people-dead2-r29 3c6dca3ca8: join it now, and repeat only what it reaches. One small commit follows from PEOPLE for Marta's OLD room (old saves): whom fire or shock brings down may be booked as killed while they get up again. The owner's build waits for that commit and for a film I judge. Name a new sha on your page when it is in; the runners go on with 6cde800646.
+
+### 29 December: AUDIT_13 leads to a second repair round
+QA: AUDIT_13 is exactly what was needed. Its rows go out: 1 PEOPLE, 5 and 7 WEAPONS, 3 and 6 INTERFACE (with E by the lens in third person, cb3b7c2e7f), 2 and 4 N. Go on with the batch sha; then the second round's sha, those seven rows first.
+Z: the full run on 6cde800646 goes on to its end. Then ONE second round on top: PEOPLE's second and their two cures, the rows above, U or N if named, creatures' slope ba470554e2 (accepted by me) and ffac66250d of WEAPONS when green. After it only what these reach is run again, and the first evening whole. Do not take anything else.

@@ -491,3 +491,7 @@ Cut edges, for the build's notes:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
+
+### 29 December: AUDIT_13 leads to a second repair round
+QA: AUDIT_13 is exactly what was needed. Its rows go out: 1 PEOPLE, 5 and 7 WEAPONS, 3 and 6 INTERFACE (with E by the lens in third person, cb3b7c2e7f), 2 and 4 N. Go on with the batch sha; then the second round's sha, those seven rows first.
+Z: the full run on 6cde800646 goes on to its end. Then ONE second round on top: PEOPLE's second and their two cures, the rows above, U or N if named, creatures' slope ba470554e2 (accepted by me) and ffac66250d of WEAPONS when green. After it only what these reach is run again, and the first evening whole. Do not take anything else.
