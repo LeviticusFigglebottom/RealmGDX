@@ -7,7 +7,7 @@ extends SceneTree
 ## The table is made of the lines by db/tools/form_table.py. What it does not know: he meets each foe where it first stands (nobody has
 ## been drawn off by a fight), and every door is open.
 
-const STEP_M := 0.5
+const STEP_M := 0.75
 const S := 1.0 / 16.0
 const LINK_M := 8.0               # a stair or a shaft, as so much of a way
 
@@ -263,7 +263,7 @@ static func _hops(F: Dictionary, to: String) -> int:
 
 # ------------------------------------------------------------------ who is met, and where he is when they notice him
 
-## foes: [n in each room, the lord's room and hidden ones left out]; stage: {word: rooms}; met: [[share word, metres, opening]] a foe, where `share`
+## foes: [n in each room, the lord's room and hidden ones left out]; stage: {word: rooms}; met: [[share word, metres, opening, species, metres he still was from its room]] a foe, where `share`
 ## is "in" (he stood in its room), "out" (he did not yet) or "never"; opening: the kind of way between his room and its own, "far" for more than one.
 func _met(plan: Dictionary) -> Dictionary:
 	var foes: Array = []
@@ -276,11 +276,14 @@ func _met(plan: Dictionary) -> Dictionary:
 	for s: Dictionary in plan.mission.get("secrets", []):
 		hidden[String(s.room)] = true
 	for li in (plan.levels as Array).size():
+		var t0 := Time.get_ticks_msec()
 		var built := SiteDungeonBuilder.build_level(plan, li)
 		SiteLive.site(plan)
 		for b: Dictionary in built.get("blockers", []):
 			ValleySiteDungeons.clear_blocker(built, String(b.id))
+		var t1 := Time.get_ticks_msec()
 		var reach: Dictionary = SiteDungeonWalk.lint(built, plan, li, {keep_reach = true}).get("reach", {})
+		var t2 := Time.get_ticks_msec()
 		var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, 1), li, built, reach)
 		var posts := SitePostsLive.lay(plan, li, built, reach, SiteStage.lay(plan, li, built, reach, occ.get("occupants", [])), delve)
 		var rows: Array = (posts.rows as Array).filter(func(r: Dictionary) -> bool: return String(r.get("role", "")) != "watch")
@@ -305,7 +308,10 @@ func _met(plan: Dictionary) -> Dictionary:
 		best.setup(built, reach, sd, Vector3.ZERO, Vector3.ZERO, false, fr.roster)
 		SiteStageLive.seat(best, plan, built)
 		_as_they_lie(best, posts)
+		var t3 := Time.get_ticks_msec()
 		met.append_array(_walk(best, plan, li, built, way))
+		if _arg("time") == "1":
+			print("TIME level %d: build %d, floor %d, bodies %d, walk %d ms" % [li, t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3])
 		root.remove_child(best)
 		best.free()
 	return {foes = foes, met = met}
@@ -375,9 +381,9 @@ func _asked(best: DungeonBestiary, L: Dictionary, rooms: Dictionary, org: Vector
 		if its == "":
 			its = String(r.room_id)
 		if here == its:
-			out.append(["in", snappedf(d, 0.1), "", String(r.species)])
+			out.append(["in", snappedf(d, 0.1), "", String(r.species), 0.0])
 		else:
-			out.append(["out", snappedf(d, 0.1), _between(L, here, its), String(r.species)])
+			out.append(["out", snappedf(d, 0.1), _between(L, here, its), String(r.species), snappedf(_from_room(rooms, org, its, c), 0.1)])
 	return still
 
 
@@ -388,6 +394,15 @@ static func _room_at(rooms: Dictionary, org: Vector3i, c: Vector3) -> String:
 		if c.x >= lo.x and c.x <= hi.x and c.z >= lo.z and c.z <= hi.z and c.y >= lo.y - 24 and c.y <= hi.y:
 			return id
 	return ""
+
+
+## Metres from the wall of room `id`.
+static func _from_room(rooms: Dictionary, org: Vector3i, id: String, c: Vector3) -> float:
+	if not rooms.has(id):
+		return 0.0
+	var lo := (rooms[id].lo as Vector3i) - org
+	var hi := (rooms[id].hi as Vector3i) - org
+	return Vector2(c.x - clampf(c.x, lo.x, hi.x), c.z - clampf(c.z, lo.z, hi.z)).length() * S
 
 
 static func _between(L: Dictionary, a: String, b: String) -> String:

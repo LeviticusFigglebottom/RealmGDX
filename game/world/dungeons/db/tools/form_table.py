@@ -10,14 +10,14 @@ def line(name, R):
     out = [m for m in met if m[0] == 'out']
     rid = [x for r in R for x in r['riddles']]; far = [x for x in rid if x[2]]; keys = [k for r in R for k in r['keys']]
     med = lambda v: f'{statistics.median(v):.0f}' if v else '-'
-    a = [name, len(R), ' / '.join(pc(c[i], len(foes)) for i in range(6)) , pc(c[2], held), pc(inside, len(met)), pc(never, len(met)), med([m[1] for m in met if m[0] != 'never']),
+    a = [name, len(R), ' / '.join(pc(c[i], len(foes)) for i in range(6)) , pc(c[2], held), pc(inside, len(met)), pc(inside + sum(m[4] <= 2.5 for m in out), len(met)), pc(never, len(met)), med([m[1] for m in met if m[0] != 'never']),
          pc(sum(r['need']['twice'] for r in R), sum(r['need']['rooms'] for r in R)), pc(sum(r['whole']['twice'] for r in R), sum(r['whole']['rooms'] for r in R)), max(r['whole']['most'] for r in R),
          f"{len(far)} of {len(rid)}", f"{med([x[3] for x in far])} m, {med([x[4] for x in far])}" if far else '-', f"{med([k[0] for k in keys])} m, {med([k[1] for k in keys])}" if keys else '-',
          pc(sum(not x[6] for x in rid), len(rid)), pc(sum(r['alike'] for r in R), sum(r['rooms'] for r in R)), f"{statistics.mean(r['heights'] for r in R):.1f}"]
     print('| ' + ' | '.join(map(str, a)) + ' |')
     return out
-print('| kind | places | rooms with 0 / 1 / 2 / 3 / 4 / 5 foes | of the rooms with foes: just two | notice him only when he is in the room | never | median m | rooms walked twice, what he must | the same, all there is | one room, most often | riddles told of elsewhere | the farthest clue: way, rooms | lock to key: way, rooms | riddles that need the words | rooms with a twin | heights a place |')
-print('|' + '---|' * 16)
+print('| kind | places | rooms with 0 / 1 / 2 / 3 / 4 / 5 foes | of the rooms with foes: just two | notice him only when he is in the room | ... or on its threshold (2.5 m) | never | median m | rooms walked twice, what he must | the same, all there is | one room, most often | riddles told of elsewhere | the farthest clue: way, rooms | lock to key: way, rooms | riddles that need the words | rooms with a twin | heights a place |')
+print('|' + '---|' * 17)
 kinds = sorted({r['kind'] for r in rows})
 for k in kinds: line(k, [r for r in rows if r['kind'] == k])
 for s in ('den', 'hold', 'delve', 'deep_delve'):
