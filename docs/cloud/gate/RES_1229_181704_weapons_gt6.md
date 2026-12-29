@@ -1,12 +1,14 @@
-# Result 1229_181704_weapons_gt6 (part, 2 to come, by GT6)
+# Result 1229_181704_weapons_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-weapons-r29 @ e642390a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **8 pass, 8 red, 2 to come**; SCRIPT ERROR lines: 8; leak or orphan lines: 5
+- **8 pass, 8 red, 3 to come**; SCRIPT ERROR lines: 8; leak or orphan lines: 5
 
 taken by GT6: suites test_ws8b_valley_barrow, test_ws8b_ranged_spells, test_db_archer, test_delve_settings, test_db_posts_e2e, test_bow_draw_pose, test_relaxed_no_cost, test_combat_sys, test_swing_contact, test_rig, test_throwing, test_every_script_loads, test_playtest3_wave1, test_playtest3_wave2, 18:18 UTC. **What is not named here is free.**
 
 - **test_combat_sys**: the same row (telegraphs of outlaw_caster) is red on 86ae5988 and fed5ee5c; not from this branch.
 - **test_rig**: the stairs, red on 86ae5988 as well (RES_1229_153850_ui-r29a_gt6).
 - **test_ws8b_valley_barrow** L3 ("Continue: the barrow then runs on ... sim_time 0.000") is red in the same words on 86ae5988 and on fed5ee5c; not from this branch.
+
+GT6 takes besides, 19:04 UTC: test_throwing; test_playtest3_wave1; test_playtest3_wave2; .
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
