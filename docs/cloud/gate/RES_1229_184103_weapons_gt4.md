@@ -7,6 +7,8 @@
 
 **test_overhaul_p6b_live_combat, 9 of 10:** P6B-05 is green again, no SCRIPT ERROR. P6B-03 (one SubViewport where none is wanted) is the old red: the same on 86ae59887d.
 
+**test_bow_in_play, 11 of 13:** the same two rows with the same figures as GT6 on this sha; GT3 has the reason on 3e13fad3 (RES_1229_185055_weapons_gt3): at 30 m all three shots hit, but he looses three where the row wants four.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_orientation_live | - | RED (exit 1) | 595 | 5.4 | 0 | - | 0e608064 |
