@@ -253,3 +253,4 @@
 - heartbeat 2026-12-25 21:58 UTC: running za.alone_test_quit_while_loading; 1 parts waiting
 - heartbeat 2026-12-29 15:43 UTC: running f.test_m2_ux_and_knobs f.test_shot_as_drawn f.test_take_seat; 3 parts waiting
 - heartbeat 2026-12-29 16:00 UTC: running g.test_sk_magic_saves g.test_wild_places_change ph.PLANTED_riding_growers; 12 parts waiting
+- heartbeat 2026-12-29 16:15 UTC: running g.test_place_bodies ph.PROBE_riding_growers; 8 parts waiting
