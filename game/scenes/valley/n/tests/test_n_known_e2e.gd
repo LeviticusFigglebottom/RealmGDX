@@ -12,7 +12,7 @@ extends "res://scenes/valley/n/tests/test_n_evening_e2e.gd"
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_known_e2e.gd [-- seed=1 only=guest,house,pond]
 
 const FIRST := ["new face", "Don't know you", "You startled me", "Welcome to ", "You'll be the traveller", "Another wanderer", "a customer!", "clearly someone worth meeting", "look of someone with stories",
-	"If you're selling", "Strange times to be travelling", "Name's ", "By your boots", "Who's this, then", "State your business", "Are you lost", "stranger", "I don't know the face", "New in town", "You're new", "who are you",
+	"If you're selling", "Strange times to be travelling", "Name's ", "By your boots", "Who's this, then", "State your business", "Are you lost", "stranger", "I don't know the face", "New in town", "You're new", "who are you", "Good day to you, traveller",
 	"Not from round here", "You've come in by", "If you're looking for the inn", "You'll want feeding", "Have you come far", "I saw you come in at the gate", "deciding whether to stay", "You walked here", "Whose are you"]
 
 
@@ -130,8 +130,11 @@ func ask(a_key: String, any := false) -> Array:
 		if talk.is_open() and (talk.talking_key == a_key or any):
 			answered = talk.talking_key
 			a = SettlementTalk.crowd_of(v).agent(answered)
+			var strange := bool(talk._service().call(&"is_first_meeting", talk._player_person(), talk.talking))      # as the game itself has it, beside the words
 			var out := (talk.last_response.get("lines", []) as Array).map(func(l: Dictionary) -> Array: return [String(l.get("kind", "")), String(l["text"])])
 			print("SAYS %s | %s" % [a.name, " / ".join(PackedStringArray(out.map(func(l: Array) -> String: return "[%s] %s" % l)))])
+			if strange:
+				out.append(["first", ""])
 			await shut()
 			return out
 		print("NOTE E beside %s (%.1f m) says \"%s\" and opens %s" % [a.name, at.distance_to(v.player_actor.global_position), v.interact_prompt(), talk.talking_key])
@@ -143,7 +146,7 @@ static func greets(said: Array) -> bool:
 
 
 static func to_stranger(said: Array) -> bool:
-	return said.any(func(l: Array) -> bool: return String(l[0]) in ["greet", "remember"] and FIRST.any(func(f: String) -> bool: return String(l[1]).contains(f)))
+	return said.any(func(l: Array) -> bool: return String(l[0]) == "first" or String(l[0]) in ["greet", "remember"] and FIRST.any(func(f: String) -> bool: return String(l[1]).contains(f)))
 
 
 func _guest(rec: Dictionary) -> void:
