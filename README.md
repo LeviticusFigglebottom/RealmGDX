@@ -23,3 +23,12 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - After a restart of the box: remove `xdg.*`, HOLD, PREPWAIT, PREPOK and PAUSE, `echo '[]' > running.json`, start memguard.py, runner.py, pushkeep.sh and saveloop.sh again (each `nohup setsid ... &`), and queue again what was cut off.
 - `saveloop.sh` and `handoff.py` rewrite a section "HANDOFF 23 Dec" of STATUS_GT3.md: that section is gone now, change the name before you start them.
 - `queue/` is empty: nothing was open at the pause of 25 December, 20:36 UTC.
+
+## Added on 29 December
+
+- `boot.sh` starts everything after the toolchain is built; `watch2.sh` replaces `watch.sh` (every new request, inbox, reds, empty queue).
+- `hop.sh <tree> <sha>` moves a tree while jobs WAIT in it (none may run) and imports it anew only when classes, scenes, pictures or C++ came in. A plain checkout without that gave false "not declared" errors once.
+- `newest_people.sh <sha>` and `hopfree.sh <sha> ""` take all waiting jobs of a fast lane to its newest commit.
+- Memory: `memguard.py` and `peaks.py` read peaks only from RES files of GT3 (other runners' tables have other columns: some suites then counted for nothing, and three started at once). Unknown suites count 4.6 GB, an import 3.9, nothing less than 3.2.
+- `cmp3run.py` compares `country_sums` of two commits (the sums of 86ae59887 are res/1229_190751_worldgen_gt3 of that day's box; lay them again: twelve minutes).
+- A probe outside the queue killed a neighbour for memory: put probes into the queue too (`add.py 05 zz_gt3_probe <tree> <copy>`).

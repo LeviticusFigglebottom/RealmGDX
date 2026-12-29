@@ -1,707 +1,274 @@
 {
- "1223_180636_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "2e38a2e42",
-  "keep": "/home/user/w/keep/1223_180636_creatures.md"
- },
- "1224_030402_worldgen": {
-  "branch": "claude/prod-worldgen-shapes",
-  "commit": "9715e9a1b"
- },
- "1224_025705_chart-survey": {
-  "branch": "claude/prod-ui-chart-survey",
-  "commit": "16d80cc18"
- },
- "1224_025722_chart-survey-b": {
-  "branch": "claude/prod-ui-chart-survey",
-  "commit": "16d80cc18"
- },
- "1224_171650_weapons": {
-  "branch": "claude/prod-weapons-aim",
-  "commit": "12bc8e491"
- },
- "1224_171704_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "f9c0508bc"
- },
- "1224_173052_creatures": {
-  "branch": "claude/prod-roost-beast",
-  "commit": "63390e37b"
- },
- "1224_173557_country": {
-  "branch": "claude/pc-country",
-  "commit": "7b80328fc"
- },
- "1224_180226_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "8436e2571"
- },
- "1224_180834_country": {
-  "branch": "claude/pc-country",
-  "commit": "163e5867d"
- },
- "1224_182037_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "8436e2571"
- },
- "1224_182119_worldgen": {
-  "branch": "claude/prod-worldgen-places",
-  "commit": "c63762ad2"
- },
- "1224_182130_worldgen": {
-  "branch": "claude/prod-worldgen-home",
-  "commit": "8436e2571"
- },
- "1224_182215_worldgen": {
-  "branch": "claude/one",
-  "commit": "b7919ac0a"
- },
- "1224_184440_weapons": {
-  "branch": "claude/prod-weapons-aim",
-  "commit": "36c1defc0"
- },
- "1224_174114_nature_gt3": {
-  "branch": "claude/prod-nature-dry",
-  "commit": "20ab51842"
- },
- "1224_171055_perf-one-sha_gt3": {
-  "branch": "claude/prod-perf-arrive",
-  "commit": "118f6fbcc"
- },
- "1224_192352_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "0ba9f26c3"
- },
- "1224_192508_country_gt3": {
-  "branch": "claude/pc-country-ground",
-  "commit": "cd8bfaac5"
- },
- "1224_193057_country_gt3": {
-  "branch": "claude/pc-country-ground",
-  "commit": "8945d9a06"
- },
- "1224_192911_look_gt3": {
-  "branch": "claude/look-ground",
-  "commit": "3144d7e69"
- },
- "1224_193655_weapons_gt3": {
-  "branch": "claude/prod-weapons-aim",
-  "commit": "295be02a1"
- },
- "1224_194741_country_gt3": {
-  "branch": "claude/pc-country-ground",
-  "commit": "da4f449c8"
- },
- "1224_195612_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-water",
-  "commit": "3ff09c795"
- },
- "1224_200001_weapons_gt3": {
-  "branch": "claude/prod-weapons-aim",
-  "commit": "31225babf"
- },
- "1224_200521_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "595082623"
- },
- "1224_202756_perf-way1_gt3": {
-  "branch": "claude/prod-perf-way",
-  "commit": "d21035ecb"
- },
- "1224_180801_cloud-y-join6_b_gt3": {
-  "branch": "claude/cloud-y-join7",
-  "commit": "dfbac0b5d"
- },
- "1224_203826_playtest-bake_gt3": {
-  "branch": "claude/pc-playtest3",
-  "commit": "80000c222"
- },
- "1224_204652_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "dd6ae4374"
- },
- "1224_205607_cloud-y-join8_gt3": {
-  "branch": "claude/cloud-y-join8",
-  "commit": "2d5f2a343"
- },
- "1224_205625_weapons_gt3": {
-  "branch": "claude/prod-weapons-aim",
-  "commit": "dde271ad4"
- },
- "1224_210319_perf-way3_gt3": {
-  "branch": "claude/prod-perf-way",
-  "commit": "e1f196404"
- },
- "1224_212733_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "fc2a37b60"
- },
- "1224_213831_country-pt3_gt3": {
-  "branch": "claude/pc-country-pt3",
-  "commit": "bff5aa4fd"
- },
- "1224_214431_weapons_gt3": {
-  "branch": "claude/prod-weapons-sight",
-  "commit": "030323e50"
- },
- "1224_214316_weapons_gt3": {
-  "branch": "claude/prod-weapons-sight",
-  "commit": "c8cd54c0e"
- },
- "1224_215813_weapons_gt3": {
-  "branch": "claude/prod-weapons-throw",
-  "commit": "04cdc90d6"
- },
- "1224_220525_perf-way4_gt3": {
-  "branch": "claude/prod-perf-way",
-  "commit": "a56ef8ab9"
- },
- "1224_220750_country-map_gt3": {
-  "branch": "claude/prod-ui-country-map",
-  "commit": "b29f773c6"
- },
- "1224_214914_chart-survey_gt3": {
-  "branch": "claude/prod-ui-chart-survey",
-  "commit": "5469db97e"
- },
- "1224_222450_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "67e29b015"
- },
- "1224_222717_weapons_gt3": {
-  "branch": "claude/prod-weapons-throw",
-  "commit": "bed54f79a"
- },
- "1224_224715_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "5d8cfc3be"
- },
- "1224_230216_creatures_gt3": {
-  "branch": "claude/prod-creatures-bodies",
-  "commit": "7f5e40d72"
- },
- "1224_230437_weapons_gt3": {
-  "branch": "claude/prod-weapons-throw",
-  "commit": "747608336"
- },
- "1224_230450_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "7c1619355"
- },
- "1224_230612_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "a206c197c"
- },
- "1224_230801_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "85cb80fd4"
- },
- "1224_231224_look_gt3": {
-  "branch": "claude/look-weather",
-  "commit": "5eadbf686"
- },
- "1224_233500_switch-first-a_gt3": {
-  "branch": "claude/cloud-t-switch",
-  "commit": "d7bfed25c"
- },
- "1224_233151_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "d93db4166"
- },
- "1224_234533_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "f55ae0161"
- },
- "1224_234417_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "e3c1bbae2"
- },
- "1224_234836_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "e3c1bbae2"
- },
- "1224_235524_joinec5_gt3": {
-  "branch": "claude/pc-country-pt3",
-  "commit": "ec5216f17"
- },
- "1224_233500_switch-config_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "4d04747b0"
- },
- "1224_000708_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-country",
-  "commit": "85cb80fd4"
- },
- "1225_002007_actson_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "4d04747b0"
- },
- "1224_233500_switch-mixed-2_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "4d04747b0"
- },
- "1225_011609_switch-bake_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "f3bd0f7e9"
- },
- "1225_012531_switch-mesh_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "f3bd0f7e9"
- },
- "1225_020956_switch-0e18_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "0e1889845"
- },
- "1225_002850_motion-water_gt3": {
-  "branch": "claude/prod-motion-water",
-  "commit": "ed3020681"
- },
- "1225_021923_weapons_gt3": {
-  "branch": "claude/prod-weapons-near",
-  "commit": "73fece245"
- },
- "1225_023500_switch-country_gt3": {
-  "branch": "claude/pc-country-on",
-  "commit": "5ab585d86"
- },
- "1225_023109_weapons_gt3": {
-  "branch": "claude/prod-weapons-near",
-  "commit": "ba217282c"
- },
- "1225_023407_perf-life1_gt3": {
-  "branch": "claude/prod-perf-life",
-  "commit": "ffdf4763c"
- },
- "1225_023705_weapons_gt3": {
-  "branch": "claude/prod-weapons-near",
-  "commit": "7534330be"
- },
- "1225_023946_look_gt3": {
-  "branch": "claude/look-walls",
-  "commit": "d69b0b8fd"
- },
- "1225_023442_perf-life2_gt3": {
-  "branch": "claude/prod-perf-life",
-  "commit": "ffdf4763c"
- },
- "1225_025508_weapons_gt3": {
-  "branch": "claude/prod-weapons-near",
-  "commit": "082be607d"
- },
- "1225_030939_weapons_gt3": {
-  "branch": "claude/prod-weapons-near",
-  "commit": "88aa88190"
- },
- "1225_005743_dungeons-db-two6_gt3": {
-  "branch": "claude/cloud-db-small",
-  "commit": "e2397ce04"
- },
- "1225_034815_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "9eb311342"
- },
- "1225_040651_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "fa1a0af87"
- },
- "1225_041217_creatures_gt3": {
-  "branch": "claude/prod-creatures-bodies",
-  "commit": "f36351e50"
- },
- "1225_042014_weapons-slopesP1_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "857a8862b"
- },
- "1225_043721_perf-life8_gt3": {
-  "branch": "claude/prod-perf-life8",
-  "commit": "c93964e13"
- },
- "1225_044127_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "35658503d"
- },
- "1225_044249_creatures_gt3": {
-  "branch": "claude/prod-creatures-bodies",
-  "commit": "e594adaf0"
- },
- "1225_044526_weapons-slopesP2_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "9992f37c6"
- },
- "1225_045315_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "6c3ea6d11"
- },
- "1225_050938_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "14820ab3f"
- },
- "1225_052629_motion-ride_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "2860be850"
- },
- "1225_052821_z-b9-lands_gt3": {
-  "branch": "claude/cloud-z-batch9",
-  "commit": "dca0b2f01"
- },
- "1225_054408_perf-stops1_gt3": {
-  "branch": "claude/prod-perf-stops",
-  "commit": "57d3abb8f"
- },
- "1225_055737_weapons_gt3": {
-  "branch": "claude/prod-weapons-cloak",
-  "commit": "48b3101b6"
- },
- "1225_060607_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-kept",
-  "commit": "5bf53f902"
- },
- "1225_060804_z-b9-stand_gt3": {
-  "branch": "claude/cloud-z-batch9",
-  "commit": "8f74893d3"
- },
- "1225_064122_motion-final_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "7707490c5"
- },
- "1225_063702_motion-fps15-after_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "7707490c5"
- },
- "1225_065505_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-kept-nine",
-  "commit": "e45374def"
- },
- "1225_073853_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-kept-nine",
-  "commit": "83d5fa033"
- },
- "1225_080434_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-kept-nine",
-  "commit": "997180666"
- },
- "1225_081425_perf-quick1_gt3": {
-  "branch": "claude/prod-perf-quicksave",
-  "commit": "e233425bc"
- },
- "1225_084846_weapons_gt3": {
-  "branch": "claude/prod-weapons-cloak",
-  "commit": "63b780546"
- },
- "1225_090533_perf-quick2_gt3": {
-  "branch": "claude/prod-perf-quicksave",
-  "commit": "ac9583f1d"
- },
- "1225_093002_unlisted-wide_gt3": {
-  "branch": "claude/cloud-z-batch9",
-  "commit": "e6a20152c"
- },
- "1225_095615_perf-quit2_gt3": {
-  "branch": "claude/prod-perf-quit",
-  "commit": "d18853865"
- },
- "1225_095649_people-walk_gt3": {
-  "branch": "claude/prod-people-walk",
-  "commit": "b81eb5058"
- },
- "1225_101415_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "9f332eb28"
- },
- "1225_101454_motion-water8_gt3": {
-  "branch": "claude/prod-motion-water",
-  "commit": "c2766f794"
- },
- "1225_101701_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "e0d308f2b"
- },
- "1225_102607_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "0ce26e182"
- },
- "1225_103351_dungeons_gt3": {
-  "branch": "claude/prod-places",
-  "commit": "f35150f82"
- },
- "1225_102226_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-places",
-  "commit": "20e5aa621"
- },
- "1225_104847_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "5d354ecde"
- },
- "1225_105101_perf-quick5_gt3": {
-  "branch": "claude/prod-perf-quicksave",
-  "commit": "4211cbef2"
- },
- "1225_111153_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "01d5fdbb0"
- },
- "1225_112500_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "947e173b2"
- },
- "1225_114100_motion-water10c_gt3": {
-  "branch": "claude/prod-motion-water",
-  "commit": "82c0bee85"
- },
- "1225_120304_motion-swing2_gt3": {
-  "branch": "claude/prod-motion-ride",
-  "commit": "f3e220c35"
- },
- "1225_120656_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "eda779713"
- },
- "1225_120709_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "3179b5f11"
- },
- "1225_120723_weapons_gt3": {
-  "branch": "claude/prod-weapons-cloak",
-  "commit": "7efccd2c4"
- },
- "1225_121106_weapons_gt3": {
-  "branch": "claude/prod-weapons-mark",
-  "commit": "1858486d9"
- },
- "1225_122107_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "39f583727"
- },
- "1225_123345_weapons_gt3": {
-  "branch": "claude/prod-weapons-mark",
-  "commit": "f78237608"
- },
- "1225_123400_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "5826d1282"
- },
- "1225_115602_perf-same3_gt3": {
-  "branch": "claude/prod-perf-plan-cmp",
-  "commit": "bd52a9de5"
- },
- "1225_125231_motion-water12c_gt3": {
-  "branch": "claude/prod-motion-water",
-  "commit": "00f623297"
- },
- "1225_125444_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "58eec4e2c"
- },
- "1225_122939_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "b06cd6221"
- },
- "1225_132523_motion-water13b_gt3": {
-  "branch": "claude/prod-motion-water",
-  "commit": "fd694dd2a"
- },
- "1225_133004_perf-room3_gt3": {
-  "branch": "claude/prod-perf-room-cmp",
-  "commit": "474d4878c"
- },
- "1225_134221_motion-bench1_gt3": {
-  "branch": "claude/prod-motion-bench",
-  "commit": "2e931c83c"
- },
- "1225_134350_perf-quick6_gt3": {
-  "branch": "claude/prod-perf-quicksave",
-  "commit": "4211cbef2"
- },
- "1225_140002_motion-bench2_gt3": {
-  "branch": "claude/prod-motion-bench",
-  "commit": "b3c16802b"
- },
- "1225_140007_motion-bench3_gt3": {
-  "branch": "claude/prod-motion-bench",
-  "commit": "b3c16802b"
- },
- "1225_141140_motion-bench6_gt3": {
-  "branch": "claude/prod-motion-bench",
-  "commit": "e2b2e0072"
- },
- "1225_133002_perf-room2_gt3": {
-  "branch": "claude/prod-perf-room-cmp",
-  "commit": "474d4878c"
- },
- "1225_142026_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "b9ea7074f"
- },
- "1225_133000_perf-room1_gt3": {
-  "branch": "claude/prod-perf-room-cmp",
-  "commit": "474d4878c"
- },
- "1225_143814_weapons-slopesR2_gt3": {
-  "branch": "claude/prod-slopes-edges",
-  "commit": "ca3a52632"
- },
- "1225_140716_perf-marks3_gt3": {
-  "branch": "claude/prod-perf-marks3",
-  "commit": "f1cde5b82"
- },
- "1225_145151_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-hill",
-  "commit": "7ee4e9547"
- },
- "1225_145413_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "d6361649f"
- },
- "1225_150706_weapons-quarteredge1_gt3": {
-  "branch": "claude/prod-slopes-edges",
-  "commit": "da9ace185"
- },
- "1225_151707_weapons_gt3": {
-  "branch": "claude/prod-weapons-cloak",
-  "commit": "309da7301"
- },
- "1225_151646_weapons_gt3": {
-  "branch": "claude/prod-weapons-probe",
-  "commit": "5e51fa31c"
- },
- "1225_133557_people-walk_gt3": {
-  "branch": "claude/prod-people-walk",
-  "commit": "a2ca4ebe7"
- },
- "1225_152433_z-b10-second_gt3": {
-  "branch": "claude/cloud-z-batch10",
-  "commit": "5c5f66ad8"
- },
- "1225_153322_weapons-slopesJ1_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "522eac8cd"
- },
- "1225_155522_creatures-hill_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "0b357dbc6"
- },
- "1225_160133_perf-orphans_gt3": {
-  "branch": "claude/prod-perf-orphans",
-  "commit": "968301049"
- },
- "1225_161306_motion-mounttrace_gt3": {
-  "branch": "claude/motion-mount-trace",
-  "commit": "f17bae55c"
- },
- "1225_161101_motion-bench15a_gt3": {
-  "branch": "claude/prod-motion-bench",
-  "commit": "6b35775d9"
- },
- "1225_162154_weapons-slopesJ2_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "ec9f9cf1d"
- },
- "1225_161745_perf-orphans-alone_gt3": {
-  "branch": "claude/prod-perf-orphans",
-  "commit": "712f36ba4"
- },
- "1225_162118_motion-ice1_gt3": {
-  "branch": "claude/cloud-z-batch10",
-  "commit": "2ef4cbf08"
- },
- "1225_162603_motion-mounttrace2_gt3": {
-  "branch": "claude/motion-mount-trace",
-  "commit": "660a7aa2b"
- },
- "1225_163311_weapons-slopesG5b_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "a9a18fe6c"
- },
- "1225_163040_weapons-ownground3_gt3": {
-  "branch": "claude/prod-slopes-ground",
-  "commit": "e6fa81ebd"
- },
- "1225_164015_worldgen_gt3": {
-  "branch": "claude/prod-worldgen-horse",
-  "commit": "bad9e4fc6"
- },
- "1225_171451_motion-mount2_gt3": {
-  "branch": "claude/prod-motion-mount",
-  "commit": "3c6699978"
- },
- "1225_173044_motion-mount3_gt3": {
-  "branch": "claude/prod-motion-mount",
-  "commit": "39de4d1c0"
- },
- "1225_173252_z-b10-fourth_gt3": {
-  "branch": "claude/cloud-z-batch10",
-  "commit": "2c7b60bbf"
- },
- "1225_180247_weapons_gt3": {
-  "branch": "claude/prod-weapons-trunk",
-  "commit": "29286e951"
- },
- "1225_180156_creatures-quarters_gt3": {
-  "branch": "claude/prod-creatures-quarters",
-  "commit": "e6f3c75fa"
- },
- "1225_181207_motion-mount7_gt3": {
-  "branch": "claude/prod-motion-mount",
-  "commit": "84babe9a5"
- },
- "1225_183159_motion-strap1_gt3": {
-  "branch": "claude/prod-motion-mount",
-  "commit": "9d35530ec"
- },
- "1225_182500_weapons-slopesG5g_gt3": {
-  "branch": "claude/prod-living-waters",
-  "commit": "1d9088289"
- },
- "1225_182618_creatures-hill-a_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "fbdee0fb9"
- },
- "1225_182624_creatures-hill-b_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "fbdee0fb9"
- },
- "1225_183309_look_gt3": {
-  "branch": "claude/look-trial-kept",
-  "commit": "28987d006"
- },
- "1225_184316_creatures-lands_gt3": {
-  "branch": "claude/prod-creatures-quarters",
-  "commit": "eea259418"
- },
- "1225_190551_creatures-quarters3_gt3": {
-  "branch": "claude/prod-creatures-quarters",
-  "commit": "0fe3ae44d"
- },
- "1225_185823_creatures-hill-c_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "3cb9b2143"
- },
- "1225_190614_dungeons_gt3": {
-  "branch": "claude/prod-places",
-  "commit": "3cd68da85"
- },
- "1225_192412_z-b10-last_gt3": {
-  "branch": "claude/cloud-z-batch10",
-  "commit": "267183680"
- },
- "1225_193230_creatures-hill-d_gt3": {
-  "branch": "claude/prod-creatures-yards",
-  "commit": "f27eb3ad2"
- },
- "1225_193804_worldgen-twenty_gt3": {
-  "branch": "claude/cloud-z-batch10",
-  "commit": "267183680"
- },
- "1225_195918_motion-down2_gt3": {
-  "branch": "claude/prod-motion-getting-down",
-  "commit": "dfeb680b1"
- },
- "1225_195539_weapons_gt3": {
-  "branch": "claude/prod-weapons-trunk",
-  "commit": "e9e01c70f"
- },
- "1225_201703_motion-down3_gt3": {
-  "branch": "claude/prod-motion-getting-down",
-  "commit": "f32b58fe7"
+ "1229_151730_gem-a_gt3": {
+  "branch": "claude/fix-playtest3-logic",
+  "commit": "fed5ee5cd"
+ },
+ "1229_152609_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "82f27f5f3"
+ },
+ "1229_153932_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "d1a65edf1"
+ },
+ "1229_154246_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "55288bf57"
+ },
+ "1229_154410_motion-r29b_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "af0061a41"
+ },
+ "1229_153534_motion-r29a_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "af0061a41"
+ },
+ "1229_154444_motion-r29c_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "dae86ba37"
+ },
+ "1229_161323_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "e4ebf8456"
+ },
+ "1229_153535_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "8b32a83b8"
+ },
+ "1229_161731_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "e4ebf8456"
+ },
+ "1229_162943_people_gt3": {
+  "branch": "claude/prod-people-r29-red",
+  "commit": "3862896bc"
+ },
+ "1229_162945_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0b2d7e387"
+ },
+ "1229_163536_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0b2d7e387"
+ },
+ "1229_163703_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0b2d7e387"
+ },
+ "1229_164117_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0b2d7e387"
+ },
+ "1229_164148_people_gt3": {
+  "branch": "claude/prod-people-r29-red",
+  "commit": "3862896bc"
+ },
+ "1229_165336_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "84ea5c1b7"
+ },
+ "1229_165852_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "d21b3b2cd"
+ },
+ "1229_170412_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "d72e62e46"
+ },
+ "1229_171302_motion-r29e_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "0d035d2a0"
+ },
+ "1229_171358_motion-r29f_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "31ea09ab3"
+ },
+ "1229_171415_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "1cddf234d"
+ },
+ "1229_171904_motion-r29h_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "03c36bdee"
+ },
+ "1229_171950_motion-ride86b_gt3": {
+  "branch": "claude/prod-motion-ride86b",
+  "commit": "eceebe8e8"
+ },
+ "1229_172824_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "d72e62e46"
+ },
+ "1229_173102_motion-r29j_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "e7d65d738"
+ },
+ "1229_173627_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "7b708339f"
+ },
+ "1229_173849_people_gt3": {
+  "branch": "claude/prod-people-r29-red",
+  "commit": "2a435d57e"
+ },
+ "1229_174408_gem-tests_gt3": {
+  "branch": "claude/fix-playtest3-logic",
+  "commit": "fed5ee5cd"
+ },
+ "1229_174410_gem-tests-base_gt3": {
+  "branch": "claude/cloud-z-final",
+  "commit": "86ae59887"
+ },
+ "1229_174339_motion-r29l_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "e0b35b2e0"
+ },
+ "1229_174354_motion-ride86d_gt3": {
+  "branch": "claude/prod-motion-ride86d",
+  "commit": "9fe02f184"
+ },
+ "1229_174541_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0eef296b6"
+ },
+ "1229_175923_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "24d800a69"
+ },
+ "1229_180009_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0eef296b6"
+ },
+ "1229_180357_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "24d800a69"
+ },
+ "1229_180431_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "24d800a69"
+ },
+ "1229_181311_worldgen_gt3": {
+  "branch": "claude/cloud-z-final",
+  "commit": "86ae59887"
+ },
+ "1229_181704_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "0e6080646"
+ },
+ "1229_181652_motion-r29n_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "cde09a0db"
+ },
+ "1229_181437_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "f4c2b3c55"
+ },
+ "1229_182035_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "f4c2b3c55"
+ },
+ "1229_183055_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "8642d7e3f"
+ },
+ "1229_183632_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "f1778dfe2"
+ },
+ "1229_184421_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "7b708339f"
+ },
+ "1229_185055_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "3e13fad31"
+ },
+ "1229_185627_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "7b708339f"
+ },
+ "1229_190412_motion-r29o_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "8e1d793f6"
+ },
+ "1229_190751_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-r29",
+  "commit": "f0ba2d745"
+ },
+ "1229_192356_motion-hi8e_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "8e1d793f6"
+ },
+ "1229_192354_motion-hi86_gt3": {
+  "branch": "claude/prod-motion-s86",
+  "commit": "3437dfdae"
+ },
+ "1229_192435_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "d309edbe8"
+ },
+ "1229_193621_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "5bc4dd9e4"
+ },
+ "1229_194204_motion-r29p_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "3a7762658"
+ },
+ "1229_194958_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-r29",
+  "commit": "9da8f3e34"
+ },
+ "1229_195352_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "0eef296b6"
+ },
+ "1229_202626_motion-ease8e_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "8e1d793f6"
+ },
+ "1229_202648_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "43e38fa0f"
+ },
+ "1229_203456_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-r29",
+  "commit": "95ae770b1"
+ },
+ "1229_203958_motion-r29s_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "e3ef681b1"
+ },
+ "1229_204310_weapons_gt3": {
+  "branch": "claude/prod-weapons-r29",
+  "commit": "a95d29531"
+ },
+ "1229_205709_nature_gt3": {
+  "branch": "claude/prod-nature-b11",
+  "commit": "1a835390e"
+ },
+ "1229_210359_people_gt3": {
+  "branch": "claude/prod-people-r29",
+  "commit": "72219ce5a"
+ },
+ "1229_211112_motion-r29t_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "ad7c07742"
+ },
+ "1229_211814_people_gt3": {
+  "branch": "claude/prod-people-first-r29",
+  "commit": "72219ce5a"
+ },
+ "1229_212505_people_gt3": {
+  "branch": "claude/prod-people-first-r29",
+  "commit": "77f1a4bd9"
+ },
+ "1229_213433_nature_gt3": {
+  "branch": "claude/prod-nature-r29",
+  "commit": "25714eddd"
+ },
+ "1229_213514_motion-r29u_gt3": {
+  "branch": "claude/prod-motion-r29",
+  "commit": "4c6749555"
  }
 }

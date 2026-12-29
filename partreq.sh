@@ -14,4 +14,4 @@ python3 - "$n" "$b" "$c" <<'P'
 import json,sys
 p='/home/user/w/reqs.json'; d=json.load(open(p)); d[sys.argv[1]]=dict(branch=sys.argv[2],commit=sys.argv[3][:9]); json.dump(d,open(p,'w'),indent=1)
 P
-python3 add.py $p $n /home/user/w/$t "$@"; python3 peaks.py; [ -f tc_$t.log ] || (nohup setsid ./prep.sh $t >/dev/null 2>&1 &)
+python3 add.py $p $n /home/user/w/$t "$@"; python3 peaks.py; [ -f tc_$t.log ] || pgrep -f "prep.sh $t" >/dev/null || (nohup setsid ./prep.sh $t >/dev/null 2>&1 &)
