@@ -24,3 +24,6 @@ SCRIPT ERROR: Invalid access to property or key 'centre' on a base object of typ
 SCRIPT ERROR: Invalid access to property or key 'centre' on a base object of type 'Dictionary'.
 FAIL (it always ends so: this run only tells the sums of a save, to be laid beside another code's; please quote the SUMS lines)
 ```
+
+## Notes
+- Red on purpose (PERF's word), not counted as a red suite. The three SUMS lines stand whole above. 3 SCRIPT ERRORs:  at: _tour (res://tests/world/test_days_digest.gd:73), key 'centre' missing on a Dictionary.
