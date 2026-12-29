@@ -869,6 +869,7 @@ class _BuildState:
 		lot = ls
 		mats = pr.materials
 		host = InteriorHost.new(v, M4BiomeData.aliased_palette(p))
+		host.pieces = pl.get("pieces")
 		kit = M4StructureBuilder._M4Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -894,6 +895,8 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if host.pieces != null:
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_dark(da: Dictionary, p: Vector3i, id: int) -> void:
@@ -1379,6 +1382,7 @@ static func ceiling_lantern(st: _BuildState, lx: int, ceil_y: int, lz: int, floo
 
 
 static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := true) -> void:
+	st.host.open(&"pallet_bed")
 	var frame_g: StringName = st.mats.timber
 	if along_x:
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 15, fy + 1, lz + 8), false, frame_g)
@@ -1388,6 +1392,7 @@ static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := tr
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 8, fy + 1, lz + 15), false, frame_g)
 		st.fill_box_g(Vector3i(lx + 1, fy + 2, lz + 1), Vector3i(lx + 7, fy + 3, lz + 14), &"quilt", 0)
 		st.fill_box_g(Vector3i(lx + 1, fy + 3, lz + 1), Vector3i(lx + 7, fy + 4, lz + 4), &"linen", 0)
+	st.host.close()
 
 
 static func build_ribbed_dome(st: _BuildState, cx: int, base_y: int, cz: int, rad: int, dome_h: int,

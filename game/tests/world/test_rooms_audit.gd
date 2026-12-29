@@ -1,0 +1,87 @@
+extends SceneTree
+## The rooms' audit tells each fault it is for (RoomAudit, RoomPieces, tools/rooms/audit_rooms.gd): a good room of 6 x 6 m is
+## told nothing against, and the same room with one fault planted is told that fault. Builds voxels only, no scene.
+
+const Tool := preload("res://tools/rooms/audit_rooms.gd")
+const FY := 5
+var fails := 0
+var done := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	done += 1
+	fails += 0 if c else 1
+	print("  [%s] %s" % ["PASS" if c else "FAIL", what])
+
+
+func _initialize() -> void:
+	var good := audit("")
+	_ok(good.is_empty(), "a good room: nothing is told %s" % str(good))
+	for f: Array in [["way", "a cupboard across the way to the bed"], ["door", "a table before the door"], ["head", "a low beam across the way"], ["ghost", "a bush one walks through"],
+			["clip", "a crate in a barrel"], ["seat", "a stool of a table's height"], ["idle", "a stool before nothing"], ["dense", "crates on half the floor"]]:
+		var bad := audit(f[0])
+		_ok(bad.has(f[0]), "PLANTED %s: %s is told %s" % [f[0], f[1], str(bad.get(f[0], bad))])
+	var wall := audit("wall")
+	_ok(wall.has("clip"), "PLANTED clip: a crate in the wall is told")
+	var lap := audit("lap")
+	_ok(lap.has("seat"), "PLANTED seat: a table over the sitter's lap is told")
+	print("ROOMS_AUDIT_TEST_SUMMARY: passed=%d failed=%d total=%d" % [done - fails, fails, done])
+	quit(1 if fails > 0 else 0)
+
+
+## A room of 96 x 96 columns between walls 4 thick, 44 high, the door in the middle of the front (+z), a bed in the back left
+## corner, a table with a stool east of the middle, a barrel in the back right corner; and the fault `f`.
+func audit(f: String) -> Dictionary:
+	var pal := VoxelPalette.new(&"cottage")
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(112, 64, 116))
+	pal.apply_to(vol)
+	var oak := int((pal.groups[&"oak"] as Array)[0])
+	vol.fill_box(Vector3i(4, 0, 4), Vector3i(107, FY - 1, 107), oak)
+	vol.fill_box(Vector3i(4, FY, 4), Vector3i(107, FY + 44, 107), oak)
+	vol.fill_box(Vector3i(8, FY, 8), Vector3i(103, FY + 40, 103), 0)
+	vol.fill_box(Vector3i(46, FY, 104), Vector3i(65, FY + 35, 107), 0)
+	var led := RoomPieces.new()
+	var host := InteriorHost.new(vol, InteriorHost.aliased(&"cottage"))
+	host.pieces = led
+	var piece := func(kind: StringName, lo: Vector3i, size: Vector3i) -> void:
+		led.open(kind)
+		host.box(lo, lo + size, &"dplank")
+		led.close()
+	piece.call(&"bed", Vector3i(8, FY, 8), Vector3i(16, 9, 32))
+	piece.call(&"barrel", Vector3i(94, FY, 8), Vector3i(10, 13, 10))
+	led.open(&"table")
+	host.box(Vector3i(76, FY + 11, 40), Vector3i(92, FY + 13, 60), &"dplank")
+	host.box(Vector3i(82, FY, 48), Vector3i(86, FY + 11, 52), &"dplank")
+	led.close()
+	if f == "seat":
+		piece.call(&"stool", Vector3i(66, FY, 46), Vector3i(7, 13, 7))
+	elif f == "lap":
+		piece.call(&"stool", Vector3i(72, FY, 40), Vector3i(12, 7, 7))
+	else:
+		piece.call(&"stool", Vector3i(68, FY, 46), Vector3i(7, 7, 7))
+	match f:
+		"way": piece.call(&"wardrobe", Vector3i(8, FY, 44), Vector3i(56, 30, 8))
+		"door": piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
+		"head": host.box(Vector3i(8, FY + 30, 70), Vector3i(104, FY + 34, 74), &"dplank")
+		"ghost":
+			for y in range(FY, FY + 20):
+				host.put(50, y, 50, &"leaf")
+		"clip": piece.call(&"crate", Vector3i(88, FY, 8), Vector3i(12, 10, 10))
+		"wall": piece.call(&"crate", Vector3i(100, FY, 24), Vector3i(8, 8, 8))
+		"idle": piece.call(&"stool", Vector3i(30, FY, 90), Vector3i(7, 7, 7))
+		"dense":
+			for z in [8, 24, 40, 56, 72]:
+				piece.call(&"crate", Vector3i(26, FY, z), Vector3i(38, 8, 12))
+			piece.call(&"crate", Vector3i(8, FY, 42), Vector3i(18, 8, 60))
+			piece.call(&"crate", Vector3i(76, FY, 62), Vector3i(28, 8, 40))
+	var a := RoomAudit.new(vol, RoomAudit.solid_of(pal))
+	if not a.stand_in(Vector3i(56, FY, 107), Vector2i(0, 1)):
+		return {"none": ["no floor"]}
+	var bad := a.report([{"kind": "bed", "at": [Vector2i(27, 24)]}, {"kind": "table", "at": [Vector2i(72, 50)]}], false)
+	for c: Array in led.clips():
+		(bad.get_or_add("clip", []) as Array).append("%s in %s" % [c[0], c[1]])
+	Tool.seats(led, a, bad)
+	Tool.idle(led, a, bad)
+	Tool.dense(a, bad)
+	return bad

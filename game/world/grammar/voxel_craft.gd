@@ -502,6 +502,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
 			plan["region"] = true
+		if ctx.has("pieces"):
+			plan["pieces"] = ctx["pieces"]                  # the rooms' audit: which voxels are one piece (RoomPieces)
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -537,6 +539,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 					var foot := vol.get_voxel(px, gy, pz)
 					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
+		if ctx.has("pieces"):
+			meta["slots"] = res.get("room_slots", {})
+			meta["palette"] = res["palette"]
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
@@ -586,6 +591,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		plan2 = CottageGrammar.plan_for(desc, cctx)
 	var home: Dictionary = ctx.get("home", {})
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
+	if ctx.has("pieces"):
+		plan2.interior["pieces"] = ctx["pieces"]
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
