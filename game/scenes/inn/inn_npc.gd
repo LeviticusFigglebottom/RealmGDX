@@ -29,6 +29,8 @@ var walk_to := Vector3.ZERO
 var walk_then := &"seat"
 var move_ms := 0.0                    # last _move cost (diagnostics)
 const WEDGE_MS := 12.0
+static var wedge_looks := true         # a planted fault (test_tpose_detector JAMMED): only the clock is asked
+static var all_wedged := false         # (test_tpose_detector JAMMED: as on a slow machine, every step takes too long)
 const WEDGE_FRAMES := 8
 const SETTLE_MPS := 1.0          # the last step onto the bench, and the turn on it
 const SETTLE_TURN := 7.0
@@ -240,12 +242,17 @@ func _move(dt: float) -> void:
 	move_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	# A capsule wedged into rough voxel geometry (a bench, a door stub, rock) makes every move_and_slide resolve
 	# hundreds of tiny triangles. When that persists, step out to known open floor.
-	_wedged = _wedged + 1 if move_ms > WEDGE_MS else 0
+	# (The clock alone does not tell it: on a slow machine every step takes so long. Somebody who touches nothing is not wedged, and
+	# who is on his way off a bench goes on: begun again in the middle, his hips leapt 0.4 m.)
+	_wedged = _wedged + 1 if (move_ms > WEDGE_MS or all_wedged) and (bench == null or not wedge_looks) else 0
 	if _wedged >= WEDGE_FRAMES and safe_pos != Vector3.INF:
+		if wedge_looks and not BenchSeat.jammed(self, 0.04):
+			_wedged = 0
+			return
 		_wedged = 0
 		wedge_resets += 1
-		bench = BenchSeat.aside(self) if gets_up and wedge_resets % 10 != 0 else null
-		if bench != null:
+		bench = BenchSeat.aside(self) if gets_up and (wedge_resets % 10 != 0 or wedge_looks and not BenchSeat.jammed(self)) else null
+		if bench != null or wedge_looks and not BenchSeat.jammed(self):
 			return                        # he steps free, seen by everybody; only who jams again and again is set down elsewhere
 		global_position = safe_pos
 		velocity = Vector3.ZERO
