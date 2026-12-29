@@ -45,3 +45,5 @@ test_wind_mercy_lock.again:
   FAIL LK2: asked for by the button he is locked
   FAIL LK2: a flick to the right finds the foe there, past the baker ()
 ```
+
+**17:25 UTC, GT8:** test_bout_and_guard and test_life_inheritance run with GT8 on 84ea5c1b (RES_1229_152609_weapons_gt8.md).
