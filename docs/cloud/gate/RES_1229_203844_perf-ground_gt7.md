@@ -1,7 +1,7 @@
 # RES 1229_203844_perf-ground_gt7
-- **in work, 5 to go**, GT7, 2026-12-29 20:42 UTC. claude/prod-perf-r29 bfbdeffb9. **Taken by GT7, 20:39 UTC: test_ground_shortcuts, test_horse_asks, test_horse_ride, test_horse_river_country, test_valley_mounts.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-29 20:43 UTC. claude/prod-perf-r29 bfbdeffb9. **Taken by GT7, 20:39 UTC: test_ground_shortcuts, test_horse_asks, test_horse_ride, test_horse_river_country, test_valley_mounts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_ground_shortcuts -- --planted` is red in GS3 as it should be: the plant (the river 4 m farther than it is) is caught at 12870 of 42576 points, and nothing else is touched. The plain run stands below it.
 
@@ -14,4 +14,4 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_horse_asks | bfbdeffb9 | pass | 40 | 3.3 | 0 |
