@@ -29,8 +29,14 @@ func _beds(lv: LivingValley) -> Array[PackedVector3Array]:
 	var y := w.ground_y_at(HILL.x - 11.0, HILL.y + 10.0)
 	w.teleport_player(lv.player_actor, Vector3(HILL.x - 11.0, y + 0.2, HILL.y + 10.0))
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 90000 and not w.region.collision_live(HILL.x, HILL.y):
+	# Every square within the 60 m that are measured: with one of them only, a fifth of the beds were looked at and the rest passed unseen.
+	var live := false
+	while Time.get_ticks_msec() - t0 < 90000 and not live:
 		await process_frame
+		live = true
+		for i in 9:
+			live = live and w.region.collision_live(HILL.x + float(posmod(i, 3) - 1) * 60.0, HILL.y + float(int(i / 3.0) - 1) * 60.0)
+	_ok(live, "RC0 all the ground within 60 m of the hill is in after %.0f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	for _i in 60:
 		await physics_frame
 	var out: Array[PackedVector3Array] = []
@@ -67,7 +73,8 @@ func _run() -> void:
 				below = maxf(below, g - p.y)
 				if p.y - g > OVER or g - p.y > UNDER:
 					off += 1
-					print("  out of reach: %s of %s %s %s, ground %.2f" % [p, tris[k], tris[k + 1], tris[k + 2], g])
+					if off <= 3:
+						print("FAIL RC1 out of reach: %s of %s %s %s, ground %.2f" % [p, tris[k], tris[k + 1], tris[k + 2], g])
 				planted += int(p.y * 2.0 - g > OVER)
 			var nr := (tris[k + 2] - tris[k]).cross(tris[k + 1] - tris[k])
 			if nr.length() > 0.25 and nr.normalized().y > 0.98:
