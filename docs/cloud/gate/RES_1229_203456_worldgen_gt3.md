@@ -1,7 +1,7 @@
-# Result 1229_203456_worldgen_gt3 (part, 2 to come, 20:59 UTC, by GT3)
+# Result 1229_203456_worldgen_gt3 (part, 1 to come, 20:59 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 95ae770b1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_settlement_doors, test_settlement_planner.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_settlement_doors.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Are old journeys' countries the same, bit for bit, on B = 95ae770b1 and A = 86ae59887? YES, all six** (seeds 1 and 6, numbers 0, 1, 2): 0 sums differ, none stands on A only, and on B only there are the expected `shape` and `own_houses` of every place.
 
@@ -15,7 +15,7 @@ s6 r2: A 1908, B 1914 sums; differ 0, only A 0, only B 0 beside 6 shape/own_hous
 ```
 0 SCRIPT ERROR, no number refused. The comparison can be red: with the same tool and the same sums of A it found 81 to 300 differing sums a country on f0ba2d745 and 31 to 289 on 9da8f3e34; and on B, s1 r2 against s6 r2 differ in 1,262 of 1,835 common names. Since nothing differs, no dressing was dumped and SettlementAnimals.plan was not compared apart; its rows are not among the sums by name, so if you want that proved by itself, ask.
 
-9 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+10 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -28,3 +28,4 @@ s6 r2: A 1908, B 1914 sums; differ 0, only A 0, only B 0 beside 6 shape/own_hous
 | test_every_script_loads | PASS | 139 | 3.1 | 2 |
 | test_parish | PASS | 163 | 3.1 | 2 |
 | test_settlement_dress | PASS | 114 | 3.2 | 2 |
+| test_settlement_planner | PASS | 316 | 3.2 | 2 |
