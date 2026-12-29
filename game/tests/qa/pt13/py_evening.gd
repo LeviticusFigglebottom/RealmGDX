@@ -596,10 +596,15 @@ func finish_him(vic: RigActor) -> void:
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		var dirs := {}
 		var tip := INF
+		var sh := (a.rig.bones[&"upper_arm_r"] as Node3D).global_position
+		var rq := PhysicsRayQueryParameters3D.create(sh, mid, 1)
+		rq.exclude = [a.get_rid(), vic.get_rid()]
+		var bh := a.get_world_3d().direct_space_state.intersect_ray(rq)
+		var between: String = "nothing" if bh.is_empty() else "%s/%s at %.2f m of %.2f" % [(bh.collider as Node).get_parent().name, (bh.collider as Node).name, sh.distance_to(bh.position), sh.distance_to(mid)]
 		for _i in 45:
 			await physics_frame
 			if a.fsm.is_busy():
 				dirs["%s/%s" % [a.fsm.dir, a.fsm.clip]] = true
 				var seg := a._segment()
 				tip = minf(tip, Geometry3D.get_closest_point_to_segment(mid, seg[0], seg[1]).distance_to(mid))
-		ev("the fallen, cut %d: %s -> swings %d %s, the blade came within %.2f m of his middle, cuts on him %d (+%d), dead %s, still down %s, last blow %s" % [k + 1, said, a.fsm.swing_id - sw, str(dirs.keys()), tip, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down(), str(vic.last_hit).left(160)])
+		ev("the fallen, cut %d: between shoulder and trunk: %s; %s -> swings %d %s, the blade came within %.2f m of his middle, cuts on him %d (+%d), dead %s, still down %s, last blow %s" % [k + 1, between, said, a.fsm.swing_id - sw, str(dirs.keys()), tip, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down(), str(vic.last_hit).left(160)])
