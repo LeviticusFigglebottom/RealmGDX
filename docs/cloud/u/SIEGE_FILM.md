@@ -1,6 +1,6 @@
 # A siege, from the first word to the end: what a player meets, and where to film it
 
-Cloud U, 29 December 2026, for the lead. Walked headless on Linux by `game/tests/war/test_siege_seen.gd` on a03f5f1af8 (a town of the open
+Cloud U, 29 December 2026, for the lead. Walked headless on Linux by `game/tests/war/test_siege_seen.gd` on e65f0ec3b6 (a town of the open
 country, somebody who is no ruler). **Nothing was looked at: no picture, no card.** Quoted words and numbers come out of that run unless a line says "read".
 How a ruler wages one from either side: `SIEGE.md`.
 
@@ -33,9 +33,9 @@ In the test the Chronicle's own hosts lay the siege; there the wars and the host
 | 7. **The lines' card** | man the walls, join the assault, slip through with grain, ask for terms | the card at (-400, -171) |
 | 8. **The assault** | five against five before the works, once a day | "Man the walls", from behind the player |
 | 9. **The truce** | the ransom is by the host's size (here 400 coppers) for three days: the stall trades, grain at 22 where it would cost 12 | the stall again, with its price |
-| 10. **The end** | "The siege of Duniafell is lifted." (here after 30 days) The camp is gone, the works lie in ruins, people are out again. Grain is at 32 against a plain 13 and eases over twenty days | the works at (-420, -168); the stall |
+| 10. **The end** | Here, after about 30 days, the host storms the town and leaves it: "They are over the walls of Duniafell. The host of the Kingdom of Ithemere takes what it can carry.", then "Duniafell has been sacked. The host of the Kingdom of Ithemere goes, and its carts are full." The camp is gone, the works lie in ruins, people are out again. Grain is at 28 against a plain 11 and eases over twenty days | the works at (-420, -168); the stall |
 
-Where the host storms the town and leaves it (a realm that already holds all its land allows): "{town} has been sacked. The host of {realm} goes, and its carts are full."
+Three ends are told apart: sacked (a realm that already holds all its land allows storms a town and does not keep it), fallen, and lifted: "The siege of {town} is lifted."
 
 If the town falls instead, "{town} has fallen: {realm} holds it now", and three houses stand burnt when it is next built (`test_siege_host`).
 
@@ -44,6 +44,7 @@ If the town falls instead, "{town} has fallen: {realm} holds it now", and three 
 - The stalls of a country town knew nothing of a siege: usual prices, open all day. Only the home market did.
 - A truce opened no stall there: the keepers stayed indoors.
 - Whoever tried a stall read that nobody keeps it, not why.
+- A town stormed, robbed and left was told as "the siege is lifted".
 - Forty men of the town's realm "gave battle" to nine hundred round the player (2 against 28), and that shut the walls' own fight off.
 
 ## For the eye, please
