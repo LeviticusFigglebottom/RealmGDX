@@ -5,7 +5,7 @@
 
 Taken whole by GT8. test_site_puzzles_by_hand runs in parts (all but PH6 at once; PH6 by place laid out by hand and by seed), test_site_dungeon_build in seven parts of four kinds.
 
-**test_site_puzzles, 25 of 27, 43 SCRIPT ERRORs, all one line:** `SitePuzzleModels.goal` (site_puzzle_models.gd:249), model "train", reads `P.n` and finds no `n`; called from site_puzzles.gd:335 while it builds a puzzle. S1 fails with it or beside it: of 1008 plans, five of the first named are haunted_manor puzzles (tiers 4 and 6) with NO_LOGIC_WAY. P1: the families use 14 models, and the row wants the core rules to hold at least one more than are used, which they do not. The same suite runs on fed5ee5cde, on which the branch stands (row FED5EE5C).
+**test_site_puzzles, 25 of 27, 43 SCRIPT ERRORs, all one line:** `SitePuzzleModels.goal` (site_puzzle_models.gd:249), model "train", reads `P.n` and finds no `n`; called from site_puzzles.gd:335 while it builds a puzzle. S1 fails with it or beside it: of 1008 plans, five of the first named are haunted_manor puzzles (tiers 4 and 6) with NO_LOGIC_WAY. P1: the families use 14 models, and the row wants the core rules to hold at least one more than are used, which they do not. On fed5ee5cde, on which the branch stands, the model "train" does not exist yet (13 models) and P1 is green: the new model is not entered in the core rules, and what reads `P.n` meets a puzzle of it without one. The rest of that run: row FED5EE5C.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
