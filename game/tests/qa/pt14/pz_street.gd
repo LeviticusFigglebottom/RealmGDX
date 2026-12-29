@@ -80,14 +80,23 @@ func nearest_grown() -> Dictionary:
 func do_strike() -> void:
 	var a := p.v.player_actor
 	var law := ValleyLaw.of(p.v.session)
-	var o := nearest_grown()
+	var o := {}
+	for q: Dictionary in p.v._deeds_presenter().observers():                 # skip=N: the N nearest left out
+		pass
+	var skip := 0
+	for s2: String in OS.get_cmdline_user_args():
+		if s2.begins_with("skip="):
+			skip = int(s2.trim_prefix("skip="))
+	var li: Array = p.v._deeds_presenter().observers().filter(func(q: Dictionary) -> bool: return String(q.get("age", "adult")) != "child")
+	li.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return a.global_position.distance_to(x.pos) < a.global_position.distance_to(y.pos))
+	o = li[mini(skip, li.size() - 1)]
 	var id := str(o.id)
 	await p.go(o.pos, 1.7, true)
 	o_("before %s, in hand %s" % [o.get("name", id), inhand()])
 	var n0 := p.toasts.size()
 	var tf: TownFighters = p.v.town_fighters()
 	var down_at := -1
-	for k in 30:
+	for k in 24:
 		o = {}
 		for q: Dictionary in p.v._deeds_presenter().observers():
 			if str(q.id) == id:
@@ -103,10 +112,21 @@ func do_strike() -> void:
 			await p.walk_keys(at, 1.3, 3.0, true)
 		p.look_at(at)
 		a.vitals.stamina = 100.0                                          # HARNESS
+		for _i in 8:
+			await physics_frame
+		var sw := a.fsm.swing_id
+		var who_ := tf._before(a, "")
+		var res := tf._res()
+		var held := "?"
+		for ag: ValleyResidents.Agent in res.agents:
+			if ag.pos.distance_to(at) < 0.4:
+				held = "%s phase %s, held by %s, summoned %s, age %s" % [ag.name, ag.phase, str(res.external_hold.get(ag.eid, "nobody")), ag.summoned, ag.age]
 		p.mouse(MOUSE_BUTTON_LEFT, true)
-		await p.idle(0.1)
+		for _i in 8:
+			await physics_frame
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		await p.idle(0.8)
+		o_("   (%.1f m off; %s; the town's rule sees before him %s; swings +%d; a foe near: %s)" % [a.global_position.distance_to(at), held, who_.name if who_ != null else "nobody", a.fsm.swing_id - sw, tf._foe_at(a.global_position)])
 		o_("blow %d: bodies %s; bounty %d; hp %d; told %s; panel '%s'" % [k + 1, bodies(tf), law.bounty(0), roundi(a.hp), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(110))), p.panel()])
 		n0 = p.toasts.size()
 		if bodies(tf).contains("DOWN") or p.panel() != "":
