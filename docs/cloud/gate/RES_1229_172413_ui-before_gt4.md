@@ -1,6 +1,6 @@
-# Result 1229_172413_ui-before_gt4 (part, 17:47 UTC, 3 to come)
+# Result 1229_172413_ui-before_gt4 (part, 17:55 UTC, 2 to come)
 - branch: claude/prod-ui-r29-before; run on 6f16614b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 4 not green; SCRIPT ERROR 10
+- 0 pass, 5 not green; SCRIPT ERROR 10
 
 **These suites are meant to be red here:** 6f16614b is fed5ee5cde with the interface lane's tests and without its cures (its own message says so). What matters is which rows bite, and that they are the lane's new ones.
 
@@ -18,6 +18,7 @@
 | test_keys_after_the_pack | - | RED (exit 1) | 341 | 5.0 | 0 | - | 6f16614b |
 | test_audit11_fixes | - | RED (exit 1) | 3 | 0 | 10 | - | 6f16614b |
 | test_settled_line | - | killed for memory, no verdict | 400 | 4.2 | 0 | - | 6f16614b |
+| test_closed_in_the_valley | - | RED (exit 4) | 1108 | 7.1 | 0 | - | 6f16614b |
 
 test_commands, the failing lines:
 ```
@@ -59,4 +60,12 @@ region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber
 region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
 ```
 
-To come: test_closed_in_the_valley, test_settled_line, alone on the box, test_closed_in_the_valley, alone on the box
+test_closed_in_the_valley, the failing lines:
+```
+FAIL CV1 closed 1 s after the valley stands: ends with 137, left in the pool []
+FAIL CV1 closed 3 s after the valley stands: ends with 137, left in the pool []
+FAIL CV2 
+FAIL CV2 at the tree's end the sheets have tasks and groups open: nothing said
+```
+
+To come: test_settled_line, alone on the box, test_closed_in_the_valley, alone on the box
