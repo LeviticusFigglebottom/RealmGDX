@@ -535,6 +535,8 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 			p -= out[q] * minf(high[q] * 0.12, 0.02 * m + 0.07 * m * worn[q])
 		top.append(Vector3(p.x, y + p.dot(DIP) + (_h(int(p.x * 3.0), int(p.y * 3.0), seed_v + 97) - 0.5) * 0.03 * m * float(on_line[q] == 0), p.y))
 		ground_.append(ground_on(rect, col, side, p.x, p.y))
+		if on_line[q] == 0:                       # in rising ground its back end goes no deeper than need be
+			top[q].y = maxf(top[q].y, ground_[q] - DEEP_M - 1.0)
 		bare = bare or top[q].y > ground_[q] - BACK_M
 	if bare:
 		for q in range(1, n - 1):
