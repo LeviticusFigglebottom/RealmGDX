@@ -76,7 +76,6 @@ var upland: ValleyUpland = null         # the second plot, above Halungard (vall
 var angling: ValleyAngling = null       # the rod in hand (valley_angling.gd)
 var hunt: ValleyHunt = null             # the valley's own beasts, hunted (valley_hunt.gd)
 
-var _written_bp: Dictionary = {}     # good -> the multiplier this node last wrote to the market
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _card_place := ""
@@ -271,11 +270,13 @@ func _bind_surfaces() -> void:
 		(_surfaces_bound as ValleySurfaces).command_applied.disconnect(_on_surface_command)
 		(_surfaces_bound as ValleySurfaces).sold_aside.disconnect(_on_sold_aside)
 		(_surfaces_bound as ValleySurfaces).unit_mult = Callable()
+		(_surfaces_bound as ValleySurfaces).own_trade = Callable()
 	_surfaces_bound = sf
 	if sf != null:
 		sf.command_applied.connect(_on_surface_command)
 		sf.sold_aside.connect(_on_sold_aside)
 		sf.unit_mult = unit_bp
+		sf.own_trade = season_and_glut
 
 
 ## Where a landmark (or "prop:<id>", a grounded prop's use point) stands, null when the valley has none.
@@ -802,7 +803,7 @@ func _town_board_bp(here: Dictionary, good: StringName) -> int:
 	var rec := ValleyTownHouse.record(host, int(here["id"]))
 	if rec.is_empty():
 		return BP
-	return int((s.surfaces.market_of(SettlementServices.open_market(s.surfaces, rec, s.chronicle)).get("price_mult_bp", {}) as Dictionary).get(good, BP))
+	return int((s.surfaces.market_of(SettlementServices.open_market(s.surfaces, rec, s.chronicle, s)).get("price_mult_bp", {}) as Dictionary).get(good, BP))
 
 
 func town_order(slot: int, here: Dictionary, what: String) -> Dictionary:
@@ -1226,33 +1227,36 @@ static func path_of(m: Dictionary, g: String, base: int, glut: int, qty: int, bu
 	return out
 
 
-## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
+## The home market's prices settled (ValleySurfaces.settle_prices, the one writer), the board's own kept beside the glut
+## (base_bp: what the town asks before the season and his own trade), and the stalls no fuller than the day's stock.
 func _apply_market() -> void:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return
 	_glut_follow_town(s)
+	s.surfaces.settle_prices()
 	var mk: Dictionary = s.surfaces.market
-	var mult: Dictionary = mk.get("price_mult_bp", {})
-	var base: Dictionary = shared.get("base_bp", {})
-	var glut: Dictionary = shared.get("glut", {})
-	var band := _band()
+	var base := {}
 	for g: StringName in GLUT_GOODS:
-		if not mult.has(g) and int(glut.get(String(g), 0)) == 0 and not _written_bp.has(g):
+		if not (mk["price_mult_bp"] as Dictionary).has(g):
 			continue
-		var cur := int(mult.get(g, BP))
-		if not _written_bp.has(g) or cur != int(_written_bp[g]):
-			base[String(g)] = cur                  # the board (or a load) set it: that is the mean
-		var b := int(base.get(String(g), cur))
-		var eff := glutted_bp(_in_season(b, g), int(glut.get(String(g), 0)), band)
-		mult[g] = eff
-		_written_bp[g] = eff
+		base[String(g)] = s.surfaces.mean_bp(g)
+	shared["base_bp"] = base
+	for g: StringName in GLUT_GOODS:
 		var left := day_stock_left(String(g))
 		if left >= 0 and mk.get("stock") is Dictionary:
 			var stock: Dictionary = mk["stock"]
 			stock[g] = mini(int(stock.get(g, 0)), left)
-	shared["base_bp"] = base
-	mk["price_mult_bp"] = mult
+
+
+## ValleySurfaces.own_trade: what the season and the player's own trade in this town make of a board's price.
+func season_and_glut(good: StringName, bp: int) -> int:
+	if not (good in GLUT_GOODS):
+		return bp
+	var s := _session()
+	if s != null and not shared.is_empty():
+		_glut_follow_town(s)
+	return glutted_bp(_in_season(bp, good), glut_bp(good), _band())
 
 
 ## Cloud W (audit 1 item 5): a glut is the town's own. When the market the player stands in is another town's (the
@@ -1274,7 +1278,6 @@ func _glut_follow_town(s: ValleySession) -> void:
 	shared["glut_away"] = away
 	shared["glut_sid"] = sid
 	shared["base_bp"] = {}
-	_written_bp.clear()
 
 
 ## ValleySurfaces.unit_mult: the board once `k` units of one trade are done, at the market of the town he stands in and at the
@@ -1288,7 +1291,7 @@ func unit_bp(op: StringName, good: StringName, market_id: StringName, mult_bp: i
 	var s := _session()
 	var sid := town_of(market_id) if not home else int(s.active_settlement_id) if s != null else int(shared.get("glut_sid", 0))
 	var base := mult_bp
-	if home and sid == int(shared.get("glut_sid", sid)) and int(_written_bp.get(good, -1)) == mult_bp:
+	if home and sid == int(shared.get("glut_sid", sid)) and s != null and s.surfaces.is_settled(good, mult_bp):
 		base = _in_season(base_bp(good), good)      # as _apply_market wrote the board: the season, then his glut
 	return glutted_bp(base, _glut_after(market_for(String(good), base, sid), String(good), glut_bp_of_town(sid, good), k, op == &"buy"), _band())
 
@@ -2482,17 +2485,10 @@ func capture_shared() -> Dictionary:
 
 
 func apply_restored_shared(d: Dictionary) -> void:
-	_written_bp.clear()
 	if d.is_empty():
 		shared = _new_shared()
 		return
 	shared = ValleyLandSave.read_shared(d)
-	var s := _session()
-	if s != null and s.surfaces != null:
-		var mult: Dictionary = s.surfaces.market.get("price_mult_bp", {})
-		for g: StringName in GLUT_GOODS:
-			if mult.has(g):
-				_written_bp[g] = int(mult[g])      # what the save holds is our own (glutted) price, not a new mean
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
