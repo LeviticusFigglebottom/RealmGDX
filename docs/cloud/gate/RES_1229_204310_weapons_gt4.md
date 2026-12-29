@@ -1,6 +1,8 @@
-# Result 1229_204310_weapons_gt4 (part, 20:51 UTC, 1 to come)
+# Result 1229_204310_weapons_gt4 (part, 20:52 UTC, 1 to come)
 - branch: claude/prod-weapons-r29; run on a95d2953; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 4 pass, 1 not green; SCRIPT ERROR 0
+
+**test_combat_sys, 122 of 123, an old red:** the telegraphs of outlaw_caster (cast, strike) against combat_enemies.json x 60. The same row is red on 86ae59887d, fed5ee5cde and e642390a (GT6, RES_1229_181704_weapons_gt6).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
