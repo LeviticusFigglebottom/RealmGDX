@@ -1179,6 +1179,7 @@ $godotSuites = @(
     @{ Name = "test_map_old_save"; Script = "res://tests/ui/test_map_old_save.gd" },
     @{ Name = "test_pages_ahead"; Script = "res://tests/ui/test_pages_ahead.gd" },
     @{ Name = "test_doll_rests"; Script = "res://tests/ui/test_doll_rests.gd" },
+    @{ Name = "test_unseen_rest"; Script = "res://tests/life/test_unseen_rest.gd" },
     @{ Name = "test_pages_new_day"; Script = "res://tests/ui/test_pages_new_day.gd" },
     # Playtest 3 non-art engineering repairs & audits (A1/A3/A4/A5/A8/A9/A10/B1/C5/D1-D4/E/F2).
     @{ Name = "test_playtest3_wave1"; Script = "res://tests/playtest3/test_playtest3_wave1.gd" },

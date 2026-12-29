@@ -181,6 +181,8 @@ func stand_tick(dt: float) -> void:
 	move_speed_now = 0.0
 	stood += 1
 	encounter_tick(_stand_due)
+	if rig != null:
+		rig.may_rest = true            # (nothing hangs on the drawn body of one who fights nobody)
 	_stand_due = 0.0
 
 
@@ -219,6 +221,8 @@ func afloat(pos: Vector3, dt: float) -> Vector3:
 ## One step: clocks, the FSM, the pose, then the swept hit. Returns the metres the swing stepped forward (the
 ## encounter adds it to where it keeps the fighter).
 func encounter_tick(dt: float) -> Vector3:
+	if rig != null:
+		rig.may_rest = false
 	_clock += dt
 	vitals.tick(dt, 1.0)
 	_riposte = 0.0

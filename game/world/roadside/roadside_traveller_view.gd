@@ -175,7 +175,10 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		anim.speed = going
 		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
-		var pose := anim.evaluate(dt)
+		var due := r.pose_due(dt)
+		if due <= 0.0:
+			continue
+		var pose := anim.evaluate(due)
 		if rec.get("look") is NpcLook:
 			pose = NpcAssembler.apply_posture(pose, rec["look"] as NpcLook, false, 7.0)
 		if String(ag["kind"]) == "patrol":
