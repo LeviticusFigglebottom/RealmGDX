@@ -35,6 +35,7 @@ var _out := {}                    # herd id -> {b: WildBestiary, i, kind, dead_t
 var packs_fn := Callable()        # () -> the valley's own stags and wolves (ValleyCombatEncounters), or null
 var on_kill := Callable()         # (row: Dictionary) -> void, for whoever counts such things
 var _store: ForageHunt = null
+var _bloody := {}                 # fallen beast -> how bloody its hide is; only seen, never saved
 var _hurt := {}                   # beast key -> {hp, max, n, bleeds, slot}
 var _look_wait := 0.0
 var _tidy_day := -1
@@ -267,6 +268,7 @@ func strike(b: Dictionary, damage: float, dir: Vector3, slot: int, how: String) 
 	var down := float(h.hp) <= 0.0
 	if not down and float(h.hp) < float(h.max) * BLEEDS_UNDER:
 		h.bleeds = true
+	_bleed(b, h, dealt, dir, how, down)
 	if down:
 		_fall(b, h)
 	elif b.has("g") and _stands(b) and _face_him(b.g, view.fauna.kinds[String(b.kind)], int(b.i), dealt, slot):
@@ -279,6 +281,25 @@ func strike(b: Dictionary, damage: float, dir: Vector3, slot: int, how: String) 
 	elif b.has("w") and herds != null:
 		herds.scare(b.w, from)
 	return {"hit": true, "target_id": "beast:" + String(b.key), "damage": dealt, "defeated": down, "species": String(b.kind), "clean": down and int(h.n) == 1 and not bool(h.fire)}
+
+
+const WAYS := {"arrow": "pierce", "bolt": "pierce", "blade": "cut"}      # what opens a hide; fire and spells do not
+
+## The drops that fly and what they leave on the ground (Blood, the one of the scene), and the hide that stays bloody.
+func _bleed(b: Dictionary, h: Dictionary, dealt: float, dir: Vector3, how: String, down: bool) -> void:
+	var way := String(WAYS.get(how, ""))
+	if way == "" or Blood.kind_of(_creature(b)) == "":
+		return
+	var share := clampf(dealt / maxf(1.0, float(h.max)), 0.02, 1.0)
+	h["blood"] = minf(1.0, float(h.get("blood", 0.0)) + 0.18 + share)
+	if b.has("g"):
+		(((b.g as Dictionary)["m"] as Array)[int(b.i)] as Dictionary)["blood"] = h.blood
+	var host: Node = self
+	while host.get_parent() != null and not host.get(&"prefs_store") is ClientPrefsStore:
+		host = host.get_parent()
+	var blood := Blood.on(host if host.get(&"prefs_store") is ClientPrefsStore else self)
+	if blood != null:
+		blood.blow({"at": (b.at as Vector3) + Vector3(0.0, (b.size as Vector2).y * 0.55, 0.0), "dir": dir, "way": way, "species": _creature(b), "share": share, "kill": down})
 
 
 ## What a blow does to the body that takes it and runs on: thrown over away from it in a moment, and caught again within half
@@ -482,6 +503,7 @@ func _fall(b: Dictionary, h: Dictionary) -> void:
 		"yaw": float(b.face), "s": float(b.s), "day": day(), "slot": int(h.get("slot", 0)), "land": land_of(at)}
 	row["creature"] = _creature(b)
 	row["id"] = st.beast_down(String(b.key), at, row)
+	_bloody[int(row["id"])] = float(h.get("blood", 0.0))
 	if b.has("w") and herds != null:
 		herds.take_away(b.w)
 	if view != null:
@@ -555,6 +577,7 @@ func draw_fallen(pts: Array[Vector3], dt: float) -> void:
 		if not leans.has(id):
 			leans[id] = {}
 		b = b * GroundLean.follow(leans[id] as Dictionary, Vector2(at.x, at.z), float(r.yaw), 0.0, true, dt, view.fauna.design.sample_height)
+		play.blood = float(_bloody.get(id, 0.0))
 		if bool(r.get("alive", false)):                           # under the net: it keeps low and watches
 			cr.advance(play, "sit" if cr.has_clip("sit") else ("alert" if cr.has_clip("alert") else "stand"), dt, 0.0, 0.1)
 		elif cr.has_clip("dead"):

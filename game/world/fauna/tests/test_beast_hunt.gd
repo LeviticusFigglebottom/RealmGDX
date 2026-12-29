@@ -182,6 +182,7 @@ func _world() -> void:
 	_ok((shot.call(mid) as Dictionary).get("target_id", "") != hit.target_id, "a dead one is not hit again")
 	var at: Vector3 = fh.down.values()[0].pos
 	_ok(absf(at.y - d.sample_height(at.x, at.z)) < 0.2, "it lies on the ground")
+	_ok(float(hunt._bloody.get(int(fh.down.keys()[0]), 0.0)) > 0.9, "in its blood")
 	_ok(hunt.candidates(at + Vector3(1, 0, 0)).size() == 1 and hunt.candidates(at + Vector3(6, 0, 0)).is_empty(), "to be dressed from beside it")
 	var res := hunt.dress(int(fh.down.keys()[0]), 0, null, at + Vector3(1, 0, 0))
 	_ok(bool(res.ok) and String(res.text) != "" and hunt.candidates(at + Vector3(1, 0, 0)).is_empty(), "dressed: %s" % res.text)
@@ -199,6 +200,10 @@ func _world() -> void:
 		# 8 the blow goes through its body: over away from the arrow at once, upright again and forgotten within the second
 		var row: Dictionary = ((w.g as Dictionary)["m"] as Array)[int(w.i)]
 		_ok(row.has("jolt"), "a beast struck and not killed is thrown by the blow")
+		var red := float(row.get("blood", 0.0))
+		_ok(red > 0.18 and red < 0.6 and hunt.get_node_or_null(^"Blood") != null, "and its hide is bloody (%.2f)" % red)
+		hunt._bleed(w, {"max": 10.0}, 5.0, side, "fire", false)
+		_ok(is_equal_approx(float(row.get("blood", 0.0)), red), "fire opens no hide")
 		var worst := 0.0
 		var early := 0.0
 		var copy := row.duplicate(true)
@@ -210,9 +215,18 @@ func _world() -> void:
 			if f8 == 6:
 				early = up.dot(side)
 		_ok(worst > 0.15 and worst < 0.3 and early > worst * 0.8 and not copy.has("jolt"), "over away from the arrow within a tenth of a second (%.2f), and back on its feet" % worst)
+		var herd: Dictionary = w.g
+		var kd: Dictionary = fauna.kinds[String(herd["kind"])]
+		var body := CreatureCrowd.make("T", String(kd["creature"]), [], 32)
+		body.set_meta(&"creature", String(kd["creature"]))
+		var plays: Array = (herd["m"] as Array).map(func(_m: Dictionary) -> CreatureCrowd.Play: return CreatureCrowd.Play.new())
 		for f9 in 40:
-			view.tick(1.0 / 30.0, [{"pos": eye, "gait": "sneak"}])
+			body.begin()
+			view._draw_herd(herd, kd, body, plays, 0, Color.WHITE, 0.75, 1.0 / 30.0, 20.0)
+			body.finish()
+		body.free()
 		_ok(not row.has("jolt"), "the herd's drawing spends it")
+		_ok((plays[int(w.i)] as CreatureCrowd.Play).blood == red and (plays[(int(w.i) + 1) % plays.size()] as CreatureCrowd.Play).blood == 0.0, "and shows the blood on it and on no other")
 		for f3 in 600:
 			hunt.tick(1.0 / 30.0)
 		_ok(not hunt.is_fallen(String(w.key)) and float(hunt._hurt[w.key].hp) > life * 0.8, "a scratch does not kill it")
