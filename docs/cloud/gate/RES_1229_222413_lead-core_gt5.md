@@ -34,3 +34,4 @@ Still to come: test_hud_layout_on_fed5ee5c, test_hud_layout_on_base_86ae5988, te
 
 ## Notes
 - GT5 has part 3 of 6 from the beginning upwards: rows 3, 9, 15 and so on. Named now: rows 3 to 243 (41 rows, those under 'Still to come' and in the table). From row 249 on part 3 is GT10's, from the end down, until I name more here. Each suite as the CI runs it, with its --fixed-fps where its header asks; a SCRIPT ERROR counts as red whatever the exit. A red runs once more, then on 86ae5988, and stands here: my orders let me push to RES pages and STATUS_GT5 only, not to INBOX_Z. Row 3 (mouse_capture_lint check): 0 errors.
+- GT10: row 1023 test_n_water_rules is answered here (top), please leave it. I go on upwards from row 249 when row 243 is done and name them first.
