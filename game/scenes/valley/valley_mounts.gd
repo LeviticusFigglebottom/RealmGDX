@@ -556,7 +556,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 				var under: int
 				var vf_fast: VoxelTerrainField = terrain._step_clear_vf if terrain != null else null
 				if vf_fast == null and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0 and world.landscape != null and world.landscape.voxel_field != null and (world.ice == null or world.ice._top.is_empty()) and (world.earth == null or world.earth.ledger.clear_at(p.x, p.z)):
-					if (p.x < -80.5 or p.x > -51.5 or p.z < -29.5 or p.z > -22.5) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
+					if (p.x < HorseTerrain.BRIDGE_X0 or p.x > HorseTerrain.BRIDGE_X1 or p.z < HorseTerrain.BRIDGE_Z0 or p.z > HorseTerrain.BRIDGE_Z1) and (not world.landscape._has_decks or p.x < world.landscape._decks_x0 or p.x >= world.landscape._decks_x1 or p.z < world.landscape._decks_z0 or p.z >= world.landscape._decks_z1):
 						vf_fast = world.landscape.voxel_field
 				if vf_fast != null and (world.overworld == null or not world.overworld._has_ice):
 					if ValleyGround._mat_lut.is_empty():
