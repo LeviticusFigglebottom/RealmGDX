@@ -2270,6 +2270,11 @@ const GAOL := "gaol"
 const KINDS := [HELD, STOCKS, GAOL]
 
 
+## Is somebody under this behind the lock-up's door (and not in the stocks before everybody)?
+static func is_kept(what: String) -> bool:
+	return what == HELD or what == GAOL
+
+
 func _people() -> Array:
 	return ValleyCourt.state_of(session).get_or_add("sentences", []) as Array
 

@@ -8,6 +8,7 @@ extends "res://tests/life/test_life_curfew.gd"
 ##   BOOT New Journey, with a seat on the bench
 ##   LS1  a thief met in the dark, the watch called: a watchman comes, takes them by the arm and leads them to the lock-up; the
 ##        record holds them until the bench opens, and the bench's docket has the case with what was taken
+##   LS1c they stay behind the lock-up's door while the record holds them, and the watchman walks away, he does not vanish
 ##   LS2  E at the bench by day, the case, the stocks: the record says what, until when and who judged; the bench's own rows
 ##        read the same; the keeper has his money back
 ##   LS3  the sentenced holds it against who judged and told, and so do his people
@@ -94,6 +95,14 @@ func _live() -> void:
 	print("INFO LS1b from %s to the door %s, the step now '%s' after %.0f s of the game, the affair %s, trail %s" % [from, cell, af["step"], night()._at, night().affair(v).get("who", 0) == who, trail])
 	var d1 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
 	_gate("LS1b", String(af["end"]) == "caught" and d1 < 6.0 and d1 < d0, "led to the lock-up on their own feet", "%.0f m, then %.1f m" % [d0, d1])
+	var guard: ValleyResidents.Agent = night()._agent(v, night()._caller)
+	var seen: Array = []
+	for _i in 24:                        # two seconds and more: the record holds them there, and the watchman walks off, he does not vanish
+		await _frames(5)
+		if guard != null and guard.phase == ValleyResidents.PH_INDOORS and Vector2(guard.pos.x - cell.x, guard.pos.z - cell.z).length() < 12.0:
+			seen.append("the watchman is gone")
+	var d2 := Vector2(a.pos.x - cell.x, a.pos.z - cell.z).length()
+	_gate("LS1c", d2 < 6.0 and a.phase == ValleyResidents.PH_INDOORS and seen.is_empty(), "and there they stay, behind the door", "%.1f m, %s, %s" % [d2, a.phase, seen])
 
 	# ---- LS2: the bench ----
 	await _to(9, 0)

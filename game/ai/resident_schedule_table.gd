@@ -201,6 +201,8 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
+	if _kept(String(person.get("key", ""))):
+		return {"zone": "homes", "activity": "asleep", "source": "kept", "brain_state": "", "brain_zone": ""}
 	var other := _lives_plan(person, minute, market_day)
 	if not other.is_empty():
 		return other
@@ -222,6 +224,15 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
+
+
+## Held for the bench or in gaol: the law's one record (ValleyLaw.sentenced) says who and until when.
+func _kept(key: String) -> bool:
+	var src: Variant = town_source.get_ref() if town_source != null else null
+	if key == "" or not (src is ValleySession) or not is_instance_valid(src) or (ValleyCourt.state_of(src).get("sentences", []) as Array).is_empty():
+		return false
+	var law := ValleyLaw.of(src)
+	return law != null and ValleyLaw.is_kept(String(law.sentence_of_key(key).get("what", "")))
 
 
 ## The town's births and deaths (TownLives.plan): a post whose keeper died stands empty, the bereaved stand at the

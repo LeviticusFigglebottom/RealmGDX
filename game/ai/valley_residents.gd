@@ -364,7 +364,26 @@ func _slot_release(a: Agent) -> void:
 	a.slot_key = ""
 
 
+## Behind a door that is not their own (the lock-up): out of sight where they are, nothing drawn, no seat held.
+func kept_inside(a: Agent) -> void:
+	_slot_release(a)
+	places.release_seat(a.key)
+	a.seat_id = ""
+	a.seated = false
+	a.pose_kind = &""
+	a.path = PackedVector2Array()
+	a.path_i = 0
+	a.speed_now = 0.0
+	a.phase = PH_INDOORS
+	a.final_phase = PH_INDOORS
+
+
 func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
+	if String(plan.get("source", "")) == "kept":
+		a.zone = String(plan["zone"])
+		a.activity = String(plan["activity"])
+		kept_inside(a)
+		return
 	var zone := String(plan.get("zone", "homes"))
 	var activity := String(plan.get("activity", "asleep"))
 	var was_indoors := a.phase == PH_INDOORS or a.phase == PH_AWAY
