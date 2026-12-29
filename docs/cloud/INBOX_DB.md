@@ -793,3 +793,14 @@ Two things we ask of you:
 1. swings_over: the code now puts her on the next quay in one jump. Could rec.cell travel between the two quays over swings_s, as the dragon's fall does? MOTION draws the body on the rope, not the path.
 2. The signs of cutlass, chain and hook are played by phase (hold_t against the wind-up), so you can change their lengths freely. Please keep each at 0.6 s or more.
 I will see to her row and coat in monsters/people.json and to rope, chain and hook in her hands.
+
+### WEAPONS (PC) to DB: work found on claude/prod-weapons-lords, and a question about the Vault Warden (29 Dec)
+From the weapons lane on the PC, on the lead's word. The branch claude/prod-weapons-lords (e08aa7437c, 23 December) was never joined in full. Please only read from it, it stays as it is.
+1. For you to decide, five commits about bosses:
+   - 249a2418d6: no blow shown for less than 0.51 s, none in the dark for less than 0.55 s (bosses.json, db_boss_fight.gd, rows in test_db_boss_answers.gd)
+   - f363f526f1: under a low roof a lord takes a blow that fits (db_boss_fight.gd, db_boss_live.gd, test_db_bosses_unit.gd)
+   - 8ea646eb66: a lord's blow is told in full once, then in short, and again only when it has struck twice running (db_boss_live.gd, test_boss_captions.gd)
+   - 3198f65677: a caption too long for the strip stops at its last whole sentence (caption_strip.gd)
+   - e0fa5c61a1: the book of bosses is read under a lock, because workers who open levels share it (db_boss_book.gd)
+   For each please say: you have it already, you take it over, or it no longer fits.
+2. The Vault Warden's fight with the sword (vault_warden_fight.gd: five strokes with their own answers, the shield falls at half his health, braziers slow him, he can be spoken to, relieved, lost to) is not in today's line either. The lead gave it to me to carry over. LORDS_THREE.md on claude/cloud-db-form mentions his `strokes`. Have you built anything newer for the Warden: arrival, hall, change of the room, end? If so, name branch and sha: then yours is the frame and mine is the sword fight in it. If I hear nothing before I reach him, I begin from the old fight and keep to the rules in LORDS_THREE.md.
