@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (35 answered, 153 to come, 29 December 23:12 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (37 answered, 152 to come, 29 December 23:16 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_pack_errands_e2e, test_pad_pages, test_world_key_receivers. Waiting: test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_bow_draw_pose, test_climb_out, test_combat_brains, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_judge_live, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_every_place_page, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_horse_ground, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_mount_saved_e2e, test_mouths_walked, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_next_day, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_pad_creator, test_phase_r0_ui_triage, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_ride_beats_running, test_road_meet, test_room_blueprints, test_rooms_kinds_4, test_ruler_save, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_takeover_anyone, test_talk_face_valley, test_text_fit_largest, test_three_crowns, test_throw_clear, test_toll_takers_strike, test_torch_at_brazier, test_town_at_peace, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_deeds_live, test_valley_fire_crew, test_valley_habits, test_valley_s10_spell_wiring, test_valley_spell_barrow, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_far_haggle_live, test_w_feared_roads, test_w_ledger_land, test_w_one_time_live, test_w_own_trade_live, test_w_place_trade_live, test_w_trade_felt, test_war_preset_wide, test_we_sickness_unit, test_we_water_e2e, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_world_living_politics, test_ws3_valley_talk_live, test_ws5b_watch_pursuit, test_ws8b_ranged_spells, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: test_pack_errands_e2e, test_text_fit_largest, test_world_key_receivers. Waiting: test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_bow_draw_pose, test_climb_out, test_combat_brains, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_judge_live, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_every_place_page, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_horse_ground, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_mount_saved_e2e, test_mouths_walked, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_next_day, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_pad_creator, test_phase_r0_ui_triage, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_ride_beats_running, test_road_meet, test_room_blueprints, test_rooms_kinds_4, test_ruler_save, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_takeover_anyone, test_talk_face_valley, test_three_crowns, test_throw_clear, test_toll_takers_strike, test_torch_at_brazier, test_town_at_peace, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_deeds_live, test_valley_fire_crew, test_valley_habits, test_valley_s10_spell_wiring, test_valley_spell_barrow, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_far_haggle_live, test_w_feared_roads, test_w_ledger_land, test_w_one_time_live, test_w_own_trade_live, test_w_place_trade_live, test_w_trade_felt, test_war_preset_wide, test_we_sickness_unit, test_we_water_e2e, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_world_living_politics, test_ws3_valley_talk_live, test_ws5b_watch_pursuit, test_ws8b_ranged_spells, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -20,8 +20,10 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | BASE86AE_test_config_live_people | **FAIL** | 1 | 38 | 13 | 0 |
 | BASE86AE_test_take_over_anyone | **FAIL** | 1 | 272 | 0 | 1 |
 | BASE86AE_test_theme_fantasy_digest | **FAIL** | 1 | 54 | 0 | 0 |
+| BASE86AE_test_world_audio_bridge | **FAIL** | 5 | 75 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 368 | 0 | 0 |
 | test_config_live_people | **FAIL** | 1 | 51 | 13 | 0 |
+| test_pad_pages | **FAIL** | 1 | 171 | 0 | 1 |
 | test_take_over_anyone | **FAIL** | 1 | 358 | 0 | 0 |
 | test_theme_fantasy_digest | **FAIL** | 1 | 43 | 0 | 0 |
 | test_world_audio_bridge | **FAIL** | 5 | 51 | 0 | 0 |
@@ -156,6 +158,24 @@ THEME DIGEST: FAIL (0/4 sections identical)
 THEME DIGEST: FAIL (0/4 sections identical)
 ```
 
+**BASE86AE_test_world_audio_bridge** (rc=5, 75 s)
+```
+FAIL [combat.live_parry_non_silent]: count=0 log=["swing:wpn_swing_blade", "hit:hit_plate", "hurt:actor_humanoid_hurt"]
+FAIL [combat.live_block_metal_non_silent]: count=0
+FAIL [combat.live_block_wood_non_silent]: count=0
+FAIL [combat.live_guard_break_non_silent]: count=0
+FAIL [combat.live_downed_death_cue]: count=0
+WORLD_AUDIO_BRIDGE_TESTS: passed=80 failed=5 digest=38bfe23b264af2ab138dd01fc4479c59a5ea196a663a4defb2be1d5b0992b8f3
+WARNING: 8449 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+(tail)
+FAIL [combat.live_block_wood_non_silent]: count=0
+FAIL [combat.live_guard_break_non_silent]: count=0
+FAIL [combat.live_downed_death_cue]: count=0
+WORLD_AUDIO_BRIDGE_TESTS: passed=80 failed=5 digest=38bfe23b264af2ab138dd01fc4479c59a5ea196a663a4defb2be1d5b0992b8f3
+WARNING: 8449 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
 **test_camp_pay_e2e** (rc=1, 368 s)
 ```
 CHECK FAIL P6: and every one shuts 
@@ -198,6 +218,21 @@ TEST config_live_people FAIL (27 checks, 1 failed)
               [4] _initialize (res://tests/config_live/test_config_live_people.gd:89)
 CHECK ok   people.schedule_jitter: 2.0 against 1.0 changes the people 3e8d6d016ba05827ea43d1340c518f9f3334fbac223272b6e0b13cb29db4 vs 3ccb3fbd9adee830cd4cf65604cde0afc9d9b8a1ddfb504cd43af5bea94c
 TEST config_live_people FAIL (27 checks, 1 failed)
+```
+
+**test_pad_pages** (rc=1, 171 s)
+```
+CHECK FAIL shut shops: the first open choice is a theft on 0 cards, and none starts the pad on it []
+CHECK FAIL notice board: A takes the focused notice into the journal story:petition
+CHECK ok   zero script errors and zero orphan nodes after teardown errors=0 orphans=0 
+TEST pad_pages FAIL (89 checks, 2 failed)
+(tail)
+CHECK ok   talk: the d-pad moves down the choices /root/LivingValley/ValleyTalk/DialoguePanel/DialogueRoot/DialogueRow/DialogueColumn/DialogueBody/ChoiceColumn/ChoiceScroll/ChoicesList/Choice2
+CHECK ok   talk: A says the focused choice 
+CHECK ok   talk: B says farewell and the panel shuts 
+CHECK ok   every page closed again; nothing left open 
+CHECK ok   zero script errors and zero orphan nodes after teardown errors=0 orphans=0 
+TEST pad_pages FAIL (89 checks, 2 failed)
 ```
 
 **test_take_over_anyone** (rc=1, 358 s)
