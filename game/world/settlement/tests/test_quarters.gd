@@ -110,6 +110,17 @@ func _plants(rec: Dictionary, d: RegionDesign) -> void:
 			var short: Dictionary = own.duplicate(true)
 			short["space"]["jetty"]["pos"] = (jt["pos"] as Vector2) - (jt["dir"] as Vector2) * 5.0
 			_ok(_says(short, d, "does not reach its water") and not _says(own, d, "does not reach its water"), "planted: a jetty five metres short is seen")
+	for far: Dictionary in d.settlement_recs:
+		var acs: Array = far["space"].get("acres", [])
+		if not acs.is_empty():
+			var lone: Dictionary = far.duplicate(true)
+			for st: Array in lone["space"]["acres"][0]["strips"]:
+				st[0] = (st[0] as Vector2) + (acs[0]["dir"] as Vector2) * 12.0
+			_ok(_says(lone, d, "no way comes to the field") and not _says(far, d, "no way comes to"), "planted: a field no way comes to is seen")
+			break
+	var cut: Dictionary = rec.duplicate(true)              # its yard moved away from every way there is
+	cut["quarters"][0]["poly"] = Transform2D(0.0, Vector2(4000.0, 4000.0)) * (cut["quarters"][0]["poly"] as PackedVector2Array)
+	_ok(_says(cut, d, "no way comes to its yard") and not _says(rec, d, "no way comes to"), "planted: a yard no way comes to is seen")
 	for still: Dictionary in d.settlement_recs:
 		if not Quarter.turns(VillageShape.lie(d, still["pos"])):
 			var mill: Dictionary = still.duplicate(true)

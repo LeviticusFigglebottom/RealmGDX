@@ -559,6 +559,7 @@ static func _free(g: SettlementCity.Ground, first: Vector2, side: Vector2, hl: f
 	return out
 
 
+const REACH_M := 4.0                   # so near a way a field and a yard begin
 const OFF_LAND_M := 1.0               # so far at most a yard or a field is cut into its land or made up over it
 const DECK_M := 0.6                   # a jetty's boards lie so far over the water,
 const WAY_FALL := 0.5                 # the way down to it falls no steeper than this,
@@ -1107,6 +1108,14 @@ static func _askew(sp: Dictionary, a: float) -> void:
 	sp["half"] = Vector2(absf(dir.y) * hl.x + absf(dir.x) * hl.y, absf(dir.x) * hl.x + absf(dir.y) * hl.y)
 
 
+## From here to the edge of the nearest road or street.
+static func _to_way(rec: Dictionary, design: RegionDesign, p: Vector2) -> float:
+	var near := INF
+	for w: Dictionary in rec["streets"] + design.plan.get("roads", []):
+		near = minf(near, SettlementPlanner.poly_dist(p, w["points"]) - float(w["half_width"]))
+	return near
+
+
 static func _too_near(place: Dictionary, p: Vector2, r: float) -> bool:
 	return (place.get("keep_off", []) as Array).any(func(k: Array) -> bool: return (k[0] as Vector2).distance_to(p) < float(k[1]) + r)
 
@@ -1129,7 +1138,7 @@ static func _find(b: SettlementCity.Build, fronts: Array, place: Dictionary, mod
 			var f2: Array = c[1]
 			# carts go by on a road: two metres of yard between them and the door
 			var tight := [tight0[0], maxf(tight0[1], ROAD_YARD_M) if bool(b.streets[int(f2[0])].get("real", false)) else tight0[1]]
-			var by_road := bool(f2[4]) and tight0[0] != 0.4      # along a road and a lane everybody built as they liked: farther back or nearer, a little askew
+			var by_road: bool = bool(f2[4]) and float(tight0[0]) != 0.4      # along a road and a lane everybody built as they liked: farther back or nearer, a little askew
 			if by_road:
 				tight = [tight[0], float(tight[1]) + 3.4 * RealmRng.draw_f01(b.g.cx.s, b.g.cx.ent, K_BACK, 100 + n)]
 			var sp := b.spot(int(f2[0]), float(f2[1]), float(f2[2]), model, float(tight[1]))
@@ -1287,6 +1296,19 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 			out.append("quarter: the landing does not reach its water: its head stands %.1f m from it, in %.2f m" % [VillageShape.water_m(design, tip), maxf(deep, 0.0)])
 		if absf(design.sample_height(root.x, root.y) - float(jt["deck_y"])) > 0.5:
 			out.append("quarter: the jetty's foot stands %.2f m off its bank" % (design.sample_height(root.x, root.y) - float(jt["deck_y"])))
+	if design != null:                                         # a cart comes to every field and every yard
+		for ac3: Dictionary in (rec.get("space", {}) as Dictionary).get("acres", []):
+			var foot := INF
+			for sr3: Array in ac3["strips"]:
+				foot = minf(foot, _to_way(rec, design, sr3[0]))
+			if foot > REACH_M:
+				out.append("quarter: no way comes to the field at %s, the nearest passes %.1f m off" % [ac3["pos"], foot])
+		for qw: Dictionary in rec["quarters"]:
+			var rim := INF
+			for pw: Vector2 in qw["poly"]:
+				rim = minf(rim, _to_way(rec, design, pw))
+			if rim > REACH_M:
+				out.append("quarter: no way comes to its yard, the nearest passes %.1f m off" % rim)
 	if design != null:                                         # its ground follows the land: no yard on a shelf, no field on a wall
 		var off := [0.0, Vector2.ZERO, ""]
 		var asked: Array = []
