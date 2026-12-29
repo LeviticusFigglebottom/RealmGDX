@@ -898,3 +898,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 20:27 UTC: GT3 takes of 1229_202626_motion-ease8e (8e1d793f): test_at_ease. Results in RES_1229_202626_motion-ease8e_gt3.md.
 - 2026-12-29 20:28 UTC: GT3 takes of 1229_202648_people (43e38fa0): test_first_evening_hall test_first_evening_keys test_keys_owner test_keys_come_back_valley. Results in RES_1229_202648_people_gt3.md.
 - 2026-12-29 20:28 UTC: For Z and the lead: the fault that shut the player into Marta's talk (the keys' watch asks only the last connected panel) came with cloud-z-r29 (cefffc1d3a has it). Cure: 154bf5b57d on claude/prod-people-r29, being proved now (RES_1229_202648_people_gt3). Take it into z before a build.
+- 2026-12-29 20:30 UTC: heartbeat (running: 1229_195352_people_gt3 zz_gt3_ol.he_looks_at_her, 1229_202626_motion-ease8e_gt3 test_at_ease; 12 waiting)
