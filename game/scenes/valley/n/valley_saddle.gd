@@ -157,7 +157,7 @@ func buy(slot: int, item_id: String) -> Dictionary:
 	if vm == null or not vm.owns_horse(slot):
 		return {"ok": false, "error": "no_horse", "line": MountGear.prompt("no_horse")}
 	if not vm.master_awake():
-		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
+		return {"ok": false, "error": "closed", "line": vm.closed_line()}
 	if owns_item(slot, item_id):
 		return fit(slot, item_id)
 	var price := int(it.get("price_cp", 0))

@@ -214,6 +214,7 @@ func live_on(day: int) -> void:
 	var st: Dictionary = store.lives
 	if st.is_empty() or day <= int(st["day"]):
 		return
+	TownLives.admit_dead(st, store, int(st["day"]))
 	var filled := TownLives.advance(st, store, lives_ctx(), day)
 	var rw: Variant = session.get(&"realm_watch") if is_instance_valid(session) else null
 	for key: String in filled:

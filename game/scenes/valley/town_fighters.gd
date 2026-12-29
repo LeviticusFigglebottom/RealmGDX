@@ -64,6 +64,7 @@ var warnings := 0                     # tests
 var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
+var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
 static var planted_all_meant := false # tests only (test_struck_people): every blow counts as meant
 
 
@@ -243,15 +244,21 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	var res := _res()
 	var guard := _is_guard(a)
 	var most := GUARD_HP if guard else float(HP.get(a.age, 46.0))
+	var us := Time.get_ticks_usec()
+	var look: Variant = made["look"] if made.has("look") else res.look_again(a)
+	last_parts = [made.has("look"), (Time.get_ticks_usec() - us) / 1000.0]
+	us = Time.get_ticks_usec()
 	var spec := {
 		"id": _id(a.eid), "brain_id": "townsman", "kind": ValleyCombatEncounters.TOWNSMAN, "display_name": a.speaker, "faction": "belorgard",
-		"pos": a.pos, "look": made["look"] if made.has("look") else res.look_again(a), "rig_desc": made.get("desc"), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
+		"pos": a.pos, "look": look, "rig_desc": made.get("desc"), "archetype": "ash_spear" if a.held_r == &"spear" else "unarmed",
 		"hostile": false, "at_ease": true, "hp": most, "poise": 40.0 if guard else 22.0, "attack_damage": 9.0 if guard else 5.0, "attack_poise": 8.0,
 		"move_speed": 3.2, "armor_type": "leather" if guard else "cloth", "armor_dr": 0.15 if guard else 0.0, "person_key": a.key,
 	}
 	var f := enc.spawn_battle_fighter(spec)
 	if f.is_empty():
 		return {}
+	last_parts.append((Time.get_ticks_usec() - us) / 1000.0)
+	us = Time.get_ticks_usec()
 	var was: Dictionary = _hurt.get(a.key, {})
 	if int(was.get("day", -1)) == res.clock.day():
 		f["hp"] = maxf(1.0, most * float(was["frac"]))
@@ -264,6 +271,7 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 	if a.rig != null and is_instance_valid(a.rig):
 		actor.take_over(a.rig)
 		a.rig.visible = false
+	last_parts.append((Time.get_ticks_usec() - us) / 1000.0)
 	res.places.release_seat(a.key)
 	a.seated = false
 	var r := {"a": a, "f": f, "last_at": _t, "told": false, "guard": guard, "going": ""}

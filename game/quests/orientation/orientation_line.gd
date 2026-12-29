@@ -148,7 +148,19 @@ func words_key(slot: int, sid: String) -> String:
 	if is_dear(sid):
 		return "dear"
 	var body: Variant = step_def(sid).get("body")
+	if body is Dictionary and (body as Dictionary).has("gone") and giver_gone(sid):
+		return "gone"
 	return "resident" if is_resident(slot) and body is Dictionary and (body as Dictionary).has("resident") else flavour(slot)
+
+
+## Whoever gives step `sid` is dead (somebody else may have the post by now): its `gone` words are said instead.
+func giver_gone(sid: String) -> bool:
+	return is_gone(String(step_def(sid).get("giver_key", "")))
+
+
+func is_gone(key: String) -> bool:
+	var dl: ValleyDeeds = session.get(&"deeds") as ValleyDeeds if session != null and key != "" else null
+	return dl != null and TownLives.first_gone(dl.store, key)
 
 
 ## The slot lives the life of somebody of the town (New Journey's take-over).
@@ -842,7 +854,7 @@ func quest_dict(slot: int, sid: String) -> Dictionary:
 		"state_token": "open",
 		"settlement_id": sett,
 		"settlement_name": sname,
-		"giver_name": String(step_def(sid).get("giver", data().get("giver_default", ""))),
+		"giver_name": "" if giver_gone(sid) else String(step_def(sid).get("giver", data().get("giver_default", ""))),
 		"template_id": String(data().get("line_id", "the_road_in")),
 		"surfaces": {"title": step_text(sid, "title", fl), "objective": step_text(sid, "objective", fl), "journal_full": body},
 		"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"},
@@ -919,7 +931,7 @@ func _pay_reward(slot: int, sid: String, done := false) -> void:
 			(s.get(&"deeds") as Object).call(&"reconcile_purse", slot)   # WS5c: the people's ledger follows the purse
 		st["coin_cp"] = int(st["coin_cp"]) + coin
 	var item_key := String(r.get("item", ""))
-	if item_key != "":
+	if item_key != "" and not giver_gone(sid):         # a keepsake from the hand of the dead is none
 		var iid := _grant_item(slot, item_key)
 		if iid != 0:
 			(st["items"] as Array).append(RealmRng.to_hex64(iid))
@@ -1031,7 +1043,7 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 			note = label + count
 	if next_teach != "":
 		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
-		body = "Ser Aldric: " + next_teach
+		body = next_teach if giver_gone(sid) else "Ser Aldric: " + next_teach
 	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
 	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
 	var card := body if lessons else step_text(sid, "card", words_key(slot, sid))
