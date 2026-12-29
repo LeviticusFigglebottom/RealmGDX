@@ -1,0 +1,8 @@
+# Result 1229_184400_perf-swing_gt5 (partial, 18:44 UTC, by GT5; 0 of 7)
+- taken by GT5, 2026-12-29 18:44 UTC
+- branch: claude/prod-perf-r29 @ 5e6f9a5f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_swing_cost, test_brawl_cost, test_swing_contact, test_wind_mercy_lock, test_weapon_fit, test_house_back, test_rig
