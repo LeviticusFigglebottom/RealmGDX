@@ -13,3 +13,6 @@ Still to come: test_house_entries_types_stilt_long_stilt_house_fps60
 FAIL the player's body goes in and out of every one of 4 houses by its door ["stilt_house 101: not in: -1.16 m past the door, -1.31 m off its floor", "stilt_house 202: not in: -1.16 m past the door, -1.31 m off its floor", "stilt_long 101: not in: -1.16 m past the door, -1.18 m off its floor", "stilt_long 202: not in: -1.16 m past the door, -1.18 m off its floor"]
 SUMMARY 1 FAILED
 ```
+
+## Notes
+- GT5 ran this without the --fixed-fps 60 its header asks for; my fault, mended in my runner. The run is made once more as asked, row _fps60, and only that row counts.
