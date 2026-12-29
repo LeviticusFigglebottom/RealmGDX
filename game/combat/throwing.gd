@@ -105,14 +105,21 @@ static func flying(name: String, tier: String) -> Node3D:
 	var turn := Basis(Quaternion(along, Vector3.BACK))
 	item.transform = Transform3D(turn, turn * (-along * float(row(name).get("mid", 0.0))))
 	pivot.add_child(item)
-	if work(name) == &"fire":
-		var rag := VoxelFlame.new()               # the rag burns in its neck
-		rag.name = "Rag"
-		rag.size = 0.3
-		rag.cubes = 6
-		item.add_child(rag)
-		rag.position = tip.position if tip != null else Vector3(0.0, 0.18, 0.0)
+	kindle_rag(name, item)
 	return pivot
+
+
+## The rag burns in a flask's neck.
+static func kindle_rag(name: String, item: Node3D) -> void:
+	if work(name) != &"fire":
+		return
+	var tip := item.get_node_or_null("Tip") as Node3D
+	var rag := VoxelFlame.new()
+	rag.name = "Rag"
+	rag.size = 0.3
+	rag.cubes = 6
+	item.add_child(rag)
+	rag.position = tip.position if tip != null else Vector3(0.0, 0.18, 0.0)
 
 
 ## Does it stay where it struck? `what`: the matter it met; `normal`: of that face; `dir`, `speed`: how it came.

@@ -754,6 +754,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	}
 	actor.hit_dealt.connect(_on_fighter_blow.bind(f))
 	FoeTemper.give(f, spec, world_seed)
+	FoeThrows.give(f, spec, world_seed)
 	return f
 
 
@@ -2338,6 +2339,8 @@ func tick_encounters(
 				continue
 			if arec.has("spell"):
 				FoeCaster.step_bolt(self, arec, proj, safe_dt, space, rows)   # cloud SK magic: a foe's spell
+			elif arec.has("throw"):
+				FoeThrows.step(proj, safe_dt, space, rows)
 			elif proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
@@ -2591,7 +2594,17 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 		"cast":                                      # cloud SK magic: a spell (FoeCaster), no swing of the staff
 			spec["ranged"] = true
 			spec["dir"] = "thrust"
+		FoeThrows.ATTACK:
+			spec["ranged"] = true
 	return spec
+
+
+## A foe calls out what he does.
+func foe_shouts(f: Dictionary, line: String) -> void:
+	if line == "" or _encounters_root == null:
+		return
+	BarkLabel.spawn(_encounters_root, (f["pos"] as Vector3) + Vector3(0.0, 1.9, 0.0), line, 2.0, 30, int(f["eid"]))
+	WorldSound.utter(self, {"id": int(f["eid"]), "sex": "m"}, line, (f["pos"] as Vector3) + Vector3.UP * 1.55, true)
 
 
 ## From how far the loaded attack is started: the weapon's own reach (capsule centre to tip) for a cut, an arm's
@@ -2708,6 +2721,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		return
 	if f.has("caster"):
 		FoeCaster.of(f).tick(self, f, dt)            # cloud SK magic: his Will, and the light at his hand
+	FoeThrows.tick(f, actor)
 	if f.has("side") and battle_rows_fn.is_valid():
 		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
@@ -2873,6 +2887,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				pos = went[0]
 				move_speed_actual = went[1]
 				closing = went[2]
+			elif FoeThrows.begin(self, f, row, dist, pool):
+				pass                                     # a net, a flask: he stands and throws
 			elif is_ranged:
 				var keep: Array = (beh.get("keep_m", [10.0, 22.0]) as Array).map(func(m: float) -> float: return m * float(FoeTemper.row(f).get("keep_mult", 1.0)))
 				var kick_m := float(beh.get("kick_within_m", 2.5))
@@ -3203,7 +3219,9 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 			min_windup_played_s = minf(min_windup_played_s, actor.last_windup_s)
 			if ranged:
 				var row := _row_for_slot(int(f.get("target_slot", -1)))
-				if f.has("caster"):
+				if String(f["attack_id"]) == FoeThrows.ATTACK:
+					FoeThrows.loose(self, f, row)
+				elif f.has("caster"):
 					FoeCaster.of(f).loose(self, f, row)      # cloud SK magic
 				elif not row.is_empty():
 					_fire_marksman_arrow(f, row["pos"] as Vector3)

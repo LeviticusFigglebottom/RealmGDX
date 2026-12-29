@@ -4670,6 +4670,7 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	player_actor.weapon = world_wpn
 	_equipped_world_weapon = world_wpn
 	_equipped_world_shield = world_sh
+	_tell_how_thrown()
 	_bow_draw_t = 0.0
 	_staff_charge_t = 0.0
 
@@ -5719,6 +5720,17 @@ func _throw_velocity(shot: Dictionary, name: String) -> Vector3:
 	if player_actor.is_riding():
 		vel += player_actor.velocity * 0.5            # her way goes with it, half: he aims for the rest
 	return vel
+
+
+## The first time he has a net or a flask in his hand he reads how it is used.
+var _how_told := {}
+
+func _tell_how_thrown() -> void:
+	var name := Throwing.model(_equipped_world_weapon)
+	if Throwing.work(name) == &"" or _how_told.has(name) or hud == null:
+		return
+	_how_told[name] = true
+	hud.show_toast(Throwing.line(name, "how"))
 
 
 ## What a net and a flask do where they come down.

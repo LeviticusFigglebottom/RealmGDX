@@ -271,6 +271,7 @@
     "wpn.thrown.flask": {
       "name": "flask of lamp oil",
       "lines": {
+        "how": "Hold the attack and let go: it breaks where you aim and burns there. Keep out of it yourself.",
         "wet": "The water takes the oil before it can burn."
       },
       "payload_names": {
@@ -284,6 +285,8 @@
     "wpn.thrown.net": {
       "name": "weighted net",
       "lines": {
+        "how": "Hold the attack and let go: it opens as it flies and holds whoever it falls on.",
+        "on_you": "A net! Strike, or throw yourself against it, to tear free.",
         "held": "The net holds fast. Strike before it is torn off!",
         "strong": "Too strong for a net: it only slows this one.",
         "wary": "Netted once already, and wary of it now: the net is thrown off."

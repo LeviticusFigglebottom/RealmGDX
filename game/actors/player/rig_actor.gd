@@ -480,6 +480,9 @@ func _enter_tree() -> void:
 		TickSmooth.ask(self)
 
 
+var throws_model := ""             # what a foe has in his hand to throw (FoeThrows); "": his weapon itself, as the hero
+
+
 func _physics_process(delta: float) -> void:
 	if fsm == null or not standalone:
 		return
@@ -702,9 +705,39 @@ func _shove() -> void:
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
 
 
+## A foe's net on him: seconds it still holds. He walks at a crawl and cannot roll; every blow he begins and every roll he
+## tries tears NET_TEAR_S off it.
+var net_t := 0.0
+var _net_fought := 0.0
+var _net_swing := -1
+const NET_TEAR_S := 0.8
+const NET_PACE := 0.35
+const NET_FIGHT_STAMINA := 6.0
+
+func fight_net() -> void:
+	net_t = maxf(0.0, net_t - NET_TEAR_S)
+
+
+func _net_tick(dt: float) -> void:
+	if net_t <= 0.0:
+		_net_swing = fsm.swing_id
+		return
+	net_t = maxf(0.0, net_t - dt)
+	if fsm.is_attack() and fsm.swing_id != _net_swing:
+		_net_swing = fsm.swing_id
+		fight_net()
+
+
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
 	if is_down() or yielded or vitals.is_winded() or climbing() or saddle != null:
+		return false
+	if net_t > 0.0:                                  # no rolling in a net: he throws himself against it
+		if _net_fought <= _clock:
+			_net_fought = _clock + 0.35
+			fight_net()
+			vitals.spend(NET_FIGHT_STAMINA)
+			anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -743,6 +776,7 @@ func tick(dt: float) -> void:
 	if fsm.state == ActionFSM.State.BLOCK:
 		_block_t += dt
 	Brace.tick(self, dt)
+	_net_tick(dt)
 	if saddle != null:
 		saddle.tick(dt)
 	# Simple style: a held auto swing turns into the family's heavy direction.
@@ -879,6 +913,8 @@ func _move(dt: float) -> void:
 		move_speed *= float(sm.move_speed) * (float(sm.get("forward_speed", 1.0)) if forwardish else 1.0)
 	if vitals.limp > 0.0:
 		move_speed *= 0.8
+	if net_t > 0.0:
+		move_speed *= NET_PACE
 	var busy_slow := 1.0
 	if fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE]:
 		busy_slow = 0.55 if fsm.heavy else 0.75
@@ -1945,7 +1981,7 @@ func _animate(dt: float) -> void:
 	anim.ride = is_riding()
 	_put_away(dt)
 	anim.saddle = saddle
-	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
+	anim.throwing = Throwing.row(throws_model if throws_model != "" else Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
 	_swim_look(dt)
 	anim.aim_pitch = aim_pitch

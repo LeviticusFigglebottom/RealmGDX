@@ -56,6 +56,18 @@
     "block_share": 1.2,
     "doc": "A foe's wind: each blow costs swing or heavy (x stance attack_stamina), a blow caught on his shield its own weight x block_share (x stance block_stamina); it comes back at regen_mult of the player's rate (x stance stamina_regen). At blown_at he stands off for breath_s with his guard down. A blow he has no wind to hold opens his guard."
   },
+  "throws": {
+    "always": {"bandit_skirmisher": "casting_net"},
+    "chance": {"bandit_skirmisher": {"casting_net": 0.2, "oil_flask": 0.12}, "bandit_cleaver": {"oil_flask": 0.2}},
+    "first_s": 1.0,
+    "near_m": 4.0,
+    "far_m": 9.0,
+    "windup_s": 1.2,
+    "recover_s": 0.9,
+    "spare_friends_m": 2.5,
+    "shouts": {"casting_net": "Hold still, you!", "oil_flask": "Burn!"},
+    "doc": "Now and then a foe has a net or a flask of burning oil and throws it once, from near_m to far_m, when he stands off (game/ai/foe_throws.gd). `always`: by his own name; `chance`: by the way he fights. The arm is up for windup_s with the thing in it and he shouts; a blow breaks it off. No flask where a man of his stands nearer than spare_friends_m to the mark."
+  },
   "opened_by": {
     "shove_reach_m": 1.75,
     "shove_give_m": 0.5,

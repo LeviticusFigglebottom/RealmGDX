@@ -11,12 +11,16 @@ extends Node3D
 
 const MAX_FIRES := 6
 const FLAMES := 11
+const FOE_ID := 70000                 # a missile's shooter from here on is a foe (FoeThrows): his net is for the hero
+const LIES_S := 20.0                  # a foe's net lies about so long
 
 var host: Node = null                 # LivingValley
 var nets: Array[Dictionary] = []      # {heap, on: [{foes, id, node, pos}], t}
 var fires: Array[Dictionary] = []     # {at, r, left, whole, acc, spec, slot, open_sky, rain, low, node, flames, light, steam}
 var _heaps := {}                      # projectile id -> the heap it is in the ledger until it lies somewhere
 var _told := {}
+var _on_hero: NetCords = null
+var _on_hero_t := 0.0
 
 
 func _ready() -> void:
@@ -67,7 +71,7 @@ func _sides() -> Array:
 ## A net that has opened catches a foe it passes close by; anything else asks in vain.
 func projectile_sweep(from: Vector3, to: Vector3, proj: Object = null) -> Dictionary:
 	var p := proj as RangedArrowProjectile
-	if p == null or Throwing.work(p.variant) != &"net" or from.distance_squared_to(to) < 1e-10:
+	if p == null or p.shooter_id >= FOE_ID or Throwing.work(p.variant) != &"net" or from.distance_squared_to(to) < 1e-10:
 		return {}
 	var wide := float((Throwing.data(p.variant)["net"] as Dictionary).get("catch_m", 0.5)) * NetCords.openness(p.flown())
 	var best := {}
@@ -107,6 +111,9 @@ func _took(info: Dictionary) -> String:
 func _net_down(info: Dictionary) -> void:
 	var name := String(info.variant)
 	var spec: Dictionary = Throwing.data(name).get("net", {})
+	if int(info.get("shooter_id", 0)) >= FOE_ID:
+		_net_on_hero(info, spec)
+		return
 	var heap := _took(info)
 	var at: Vector3 = info.position
 	var n: Vector3 = info.normal
@@ -146,6 +153,47 @@ func _net_down(info: Dictionary) -> void:
 		return
 	nets.append({"heap": heap, "on": on, "t": 0.0})
 	_tick_nets(0.0)
+
+
+## A foe's net: it holds the hero when it comes down on him, by what he does against it (RigActor.net_t); else it lies there.
+func _net_on_hero(info: Dictionary, spec: Dictionary) -> void:
+	var at: Vector3 = info.position
+	_sound(&"thud_cloth", at)
+	var hero: RigActor = host.get(&"player_actor")
+	if hero != null and is_instance_valid(hero) and not hero.is_down() and not hero.fsm.invulnerable() and hero.net_t <= 0.0:
+		var feet := hero.global_position
+		if Vector2(at.x - feet.x, at.z - feet.z).length() <= float(spec.get("spread_m", 0.9)) and at.y > feet.y - 0.6 and at.y < feet.y + 2.6:
+			hero.net_t = float(spec.get("hero_s", 3.0))
+			_on_hero_t = 0.0
+			_say(Throwing.line(String(info.variant), "on_you"))
+			return
+	_lies(_floor(at + (info.normal as Vector3) * 0.15))
+
+
+func _lies(at: Vector3) -> void:
+	var cords := NetCords.new()
+	add_child(cords)
+	cords.global_position = at + Vector3(0.0, 0.02, 0.0)
+	cords.lie(int(at.x * 100.0) + int(at.z * 10.0))
+	get_tree().create_timer(LIES_S).timeout.connect(cords.queue_free)
+
+
+func _tick_hero(dt: float) -> void:
+	var hero: RigActor = host.get(&"player_actor")
+	var held := hero != null and is_instance_valid(hero) and hero.net_t > 0.0 and not hero.is_down()
+	if not held:
+		if _on_hero != null:
+			_free(_on_hero)
+			_on_hero = null
+			if hero != null and is_instance_valid(hero):
+				_lies(hero.global_position)
+		return
+	if _on_hero == null:
+		_on_hero = NetCords.new()
+		add_child(_on_hero)
+	_on_hero_t += dt
+	_on_hero.global_position = hero.global_position
+	_on_hero.drape(1.72, 0.34, _on_hero_t)
 
 
 func _tick_nets(dt: float) -> void:
@@ -201,9 +249,11 @@ func _break(info: Dictionary) -> void:
 		_say(Throwing.line(name, "wet"))
 		return
 	_look("heat", at)
-	var slot := int(host.get(&"local_slot"))
+	var slot := int(host.get(&"local_slot")) if int(info.get("shooter_id", 0)) < FOE_ID else -1
 	var ops: Array = spec.get("ops", [])
-	if bool(host.get(&"_in_dungeon")):
+	if slot < 0:
+		pass                                     # a foe's fire takes no house: nobody is to blame for it but he
+	elif bool(host.get(&"_in_dungeon")):
 		for side: Object in _sides():
 			side.call(&"spill", at, Throwing.weapon_id(name), ops, slot)
 	else:
@@ -369,6 +419,7 @@ func _flicker(f: Dictionary) -> void:
 func _process(dt: float) -> void:
 	if host == null or not is_instance_valid(host) or float(host.get(&"_hitstop_t")) > 0.0:
 		return
+	_tick_hero(dt)
 	if not nets.is_empty():
 		_tick_nets(dt)
 	if not fires.is_empty():

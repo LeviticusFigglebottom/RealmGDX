@@ -1486,8 +1486,9 @@
         "hard": {"speed_mps": 13, "dmg": 0.0, "poise": 0}
       },
       "net": {
-        "doc": "Whoever it comes down on stands and struggles for `hold_s` (`big_s` one taller than `big_m` or as broad); each blow that finds him open cuts cords and takes `blow_frees_s` off it. A master of a hall or a band is not held: it slows him to `slow_k` for `slow_s`. One just free is wary of it for `wary_s`. `spread_m`: how far from where it lands it still reaches; `catch_m`: how far beside its way it still catches, once open.",
+        "doc": "Whoever it comes down on stands and struggles for `hold_s` (`big_s` one taller than `big_m` or as broad); `hero_s`: how long a foe's net holds the hero, less what he tears off it himself (RigActor.net_t); each blow that finds him open cuts cords and takes `blow_frees_s` off it. A master of a hall or a band is not held: it slows him to `slow_k` for `slow_s`. One just free is wary of it for `wary_s`. `spread_m`: how far from where it lands it still reaches; `catch_m`: how far beside its way it still catches, once open.",
         "hold_s": 3.0,
+        "hero_s": 3.0,
         "big_s": 1.6,
         "big_m": 2.4,
         "most": 2,

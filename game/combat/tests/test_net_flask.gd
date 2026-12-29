@@ -183,6 +183,7 @@ func _run() -> void:
 		if String(f["id"]) != FOE:
 			f["present"] = false                       # one man at a time
 			f["pos"] = (f["pos"] as Vector3) + Vector3(0.0, -200.0, 0.0)
+	_foe().erase("throws")                              # (his own net is test_foe_throws' affair)
 	await _nets(g)
 	await _flasks(g)
 	await _barrow()
