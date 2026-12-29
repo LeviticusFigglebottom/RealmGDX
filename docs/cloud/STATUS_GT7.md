@@ -313,3 +313,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-25 21:42 UTC. 1225_205119_final-e-gt7_gt7: 10 green, 1 red, 2 to go
 - 2026-12-25 21:49 UTC: **final-e-gt7 on cloud-z-final 4efd5919d: 12 of 12 run, 11 green; test_laws_journey FORBID red in the same five rows on plain 2671836802, so not the join's. GT7 has nothing open and stops here; the HANDOFF of 25 December stands at the top.**
 - heartbeat 2026-12-29 15:43 UTC. 1229_152915_ui-a9after_gt7: 0 green, 0 red, 2 to go; 1229_152416_ui-a9before_gt7: 0 green, 0 red, 2 to go; 1229_151942_gem-e_gt7: 0 green, 0 red, 13 to go
+- heartbeat 2026-12-29 15:59 UTC. 1229_152915_ui-a9after_gt7: 0 green, 2 red, 2 to go; 1229_152416_ui-a9before_gt7: 0 green, 1 red, 3 to go; 1229_151942_gem-e_gt7: 0 green, 0 red, 13 to go
