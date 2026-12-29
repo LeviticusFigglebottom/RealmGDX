@@ -4,6 +4,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   KH2  within ten seconds somebody has struck at the killer, or the watch stands at the door or is on its way; whoever goes for him
 ##        does not stand and stare
 ##   KH3  nobody sits on by the dead: ten seconds later nobody within HEARS_M is on a bench or talks of the day
+##   KH5  PLANTED: the blow for whoever sits nearest, he cannot finish them; told to sit on, they sit on
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
 
@@ -44,6 +45,8 @@ func _run() -> void:
 		await _back()
 		await _one(where)
 	await _back()
+	await _one("planted")
+	await _back()
 	await _youth()
 	LJ.finish(self, j)
 	print("KILLING IN THE HALL: %d failed" % fails)
@@ -59,7 +62,7 @@ func _back() -> void:
 
 
 func _grown() -> Array:
-	return _here().filter(func(a: ValleyResidents.Agent) -> bool: return a.age == "adult" and tf.dead.needed_by(a.key) == "" and a.key != "marta_quillfeather" and not tf._is_guard(a))
+	return _here().filter(func(a: ValleyResidents.Agent) -> bool: return a.age == "adult" and tf._pid(a) != 0 and tf.dead.needed_by(a.key) == "" and a.key != "marta_quillfeather" and not tf._is_guard(a))
 
 
 func _one(where: String) -> void:
@@ -71,18 +74,21 @@ func _one(where: String) -> void:
 	var a: ValleyResidents.Agent = all[0]
 	var bar := _c + _ex * 2.6
 	for x: ValleyResidents.Agent in all:
-		if where == "at a table" and x.seated and not a.seated or where == "by the bar" and x.pos.distance_to(bar) < a.pos.distance_to(bar):
+		if where in ["at a table", "planted"] and x.seated and not a.seated or where == "by the bar" and x.pos.distance_to(bar) < a.pos.distance_to(bar):
 			a = x
 	if where == "on the open floor":
 		a.pos = _c + _od * 2.2
 		a.seated = false
 		await _physics(4)
 	var down := await _fell(a)
-	await _physics(20)
-	for _i in 5:
-		if _lives(a.key):
-			await _before(_lies(a))
-			await _blow()
+	await _physics(60)
+	if where == "planted":
+		tf.planted_nearest = true
+		tf.planted_sit_on = true
+		await _cuts(a, 3)
+		ok("KH5", _lives(a.key), "PLANTED: the blow is for whoever sits nearest, and three cuts over him do not end it")
+		tf.planted_nearest = false
+	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
 		return
@@ -110,9 +116,26 @@ func _one(where: String) -> void:
 		if watch < 0.0 and (tf.runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "watch") or tf._warrant_key() != ""):
 			watch = k / 60.0
 	var they: Array = _here().map(func(x: ValleyResidents.Agent) -> String: return "%s %s%s" % [x.key, "sits" if x.seated else "stands", " runs" if tf.runs.has(x.eid) else (" fights" if tf.rows.has(x.eid) else "")])
-	ok("KH2", (struck >= 0.0 or watch >= 0.0) and most < 4.0, "a killing %s: within ten seconds he is struck at or the watch is sent for, and nobody stands and stares" % where, {"struck_s": struck, "watch_s": watch, "stared_s": snappedf(most, 0.1), "they": they})
 	var sit: Array = _here().filter(func(x: ValleyResidents.Agent) -> bool: return x.seated and x.pos.distance_to(at) < HEARS_M).map(func(x: ValleyResidents.Agent) -> String: return x.key)
-	ok("KH3", sit.is_empty(), "nobody sits on by the dead", sit)
+	if where == "planted":
+		ok("KH5", not sit.is_empty(), "PLANTED: they sit on by the dead", sit)
+		return
+	print("INFO somebody kneels: %s; Marta %s; said '%s'" % [tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "kneel").map(func(x: Dictionary) -> String: return (x["a"] as ValleyResidents.Agent).key), _inside(res.agent("marta_quillfeather").pos), tf.last_said])
+	ok("KH2", (struck >= 0.0 or watch >= 0.0) and most < 4.0, "a killing %s: within ten seconds he is struck at or the watch is sent for, and nobody stands and stares" % where, {"struck_s": struck, "watch_s": watch, "stared_s": snappedf(most, 0.1), "they": they})
+	ok("KH3", sit.is_empty() and _inside(res.agent("marta_quillfeather").pos), "nobody sits on by the dead, and Marta has not left her bar", sit)
+
+
+func _cuts(a: ValleyResidents.Agent, n: int) -> void:
+	for i in n:
+		if not _lives(a.key):
+			return
+		await _before(_lies(a))
+		var f: Dictionary = tf.row_of(a.key).get("f", {})
+		await _blow()
+		var b := f.get("actor") as RigActor
+		if _lives(a.key) and is_instance_valid(b):
+			print("INFO cut %d: state %s, meant %s, off his view %s, cuts %d, he is %.2f m from them, the swing met %s" % [i + 1, f["state"], f.get("meant"), v.player_ctrl._fallen_off(b), b.finish_cuts,
+				v.player_actor.global_position.distance_to(_lies(a)), str(v.last_melee_swing).left(160)])
 
 
 func _youth() -> void:

@@ -48,6 +48,9 @@ const SEEN_NEAR_M := 13.0             # whoever saw it from nearer than this get
 const AWAY_M := 15.0
 const RUN_MPS := 3.9
 const LOOK_BACK_S := 9.0
+const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
+const KNEEL_M := 0.85
+const KNEELS_S := 60.0
 const HP := {"adult": 46.0, "youth": 38.0, "elder": 30.0}
 const GUARD_HP := 78.0
 
@@ -71,6 +74,9 @@ var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it aga
 var _eyed: ValleyResidents.Agent = null      # whoever stands within a blow before him: their body is described before he strikes
 var _eye_t := 0.0
 const EYE_S := 0.2
+var _hall_t := 0.0
+var planted_nearest := false          # tests only: over the fallen the blow is for whoever sits nearest, as until 29 December
+var planted_sit_on := false           # tests only: they sit on by the dead
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
 var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
@@ -131,6 +137,7 @@ func tick(dt: float) -> void:
 	_still_s = _still_s + dt if Vector2(hero.velocity.x, hero.velocity.z).length() < 0.6 and hero.fsm != null and hero.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] else 0.0
 	_the_watch_comes(hero)
 	dead.tick(dt)
+	_empty_the_hall(dt)
 	for e: int in rows.keys():
 		_go_on(rows[e], res, hero)
 	for e: int in runs.keys():
@@ -242,6 +249,15 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	var face := Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
 	var best: ValleyResidents.Agent = null
 	var best_d := INF
+	if locked == "" and not planted_nearest:       # over one who lies there and looking at them, it is for them, whoever sits nearer
+		for e: int in rows:
+			if String(rows[e]["f"]["state"]) == "floored":
+				var off := valley().player_ctrl._fallen_off(rows[e]["f"]["actor"] as RigActor)
+				if off < best_d:
+					best = rows[e]["a"]
+					best_d = off
+		if best != null:
+			return best
 	var warrant := _warrant_key()        # the guard who comes for him is on an errand, and may be struck on it
 	for a: ValleyResidents.Agent in res.agents:
 		if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
@@ -521,7 +537,7 @@ func _warrant_key() -> String:
 
 
 ## `victim` has been struck and it is known who saw it (`rec`, the deed as it was written down).
-func _alarm(rec: Dictionary, victim: ValleyResidents.Agent) -> void:
+func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) -> void:
 	var res := _res()
 	var s := _store()
 	if rec.is_empty() or s == null:
@@ -533,13 +549,25 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent) -> void:
 		helpers += 1 if bool(rows[e].get("helps", false)) else 0
 	var sent := String(rec.get("hue_and_cry", "")) != "" or runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "watch")
 	var saw: Array = rec.get("witnesses", [])
+	var keeper := InnDeedsBridge.keeper(s)
+	var room := killing and _in_hall(victim.pos)
 	var near: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool:
 		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) and not runs.has(x.eid) \
 			and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not _is_guard(x))
 	near.sort_custom(func(x: ValleyResidents.Agent, y: ValleyResidents.Agent) -> bool: return x.pos.distance_squared_to(hero) < y.pos.distance_squared_to(hero))
+	var mourner: ValleyResidents.Agent = null
+	for x: ValleyResidents.Agent in near:
+		var id := _pid(x)
+		if room and id != 0 and id != keeper and x.age != "child" and _in_hall(x.pos) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
+				and (mourner == null or int(s.call(&"opinion", id, vid)) > int(s.call(&"opinion", _pid(mourner), vid))):
+			mourner = x
 	for x: ValleyResidents.Agent in near:
 		var id := _pid(x)
 		var d := x.pos.distance_to(hero)
+		if id != 0 and id == keeper and _in_hall(x.pos):          # her house: she stays behind her bar, and calls
+			if room:
+				_call_out(x, "keeper", 2)
+			continue
 		if x.age == "child" or id == 0:
 			if d <= SEEN_NEAR_M:
 				_get_away(x, hero)
@@ -557,10 +585,52 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent) -> void:
 				_turn_on_him(r)
 				_say(x, "helps", 2)
 				continue
-		if not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
+		if x == mourner:
+			var by := _run(x, _beside(victim.pos, x.pos), "kneel")
+			by["body"] = victim.pos
+		elif not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
 			sent = true
 		elif d <= SEEN_NEAR_M:
 			_get_away(x, hero)
+
+
+## In the Flagon's own hall.
+func _in_hall(at: Vector3) -> bool:
+	var land: Variant = valley().world.get(&"landscape") if valley().world != null else null
+	return land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", at))
+
+
+static func _beside(body: Vector3, from: Vector3) -> Vector2:
+	var off := Vector2(from.x - body.x, from.z - body.z)
+	return Vector2(body.x, body.z) + (off.normalized() if off.length() > 0.05 else Vector2.RIGHT) * KNEEL_M
+
+
+## While somebody lies dead in the hall nobody sits there over a cup: one after another they get up and go home, and whoever's day
+## leads there later turns away. The keeper stays in her house, the watch has its errand, who kneels by the dead is let be.
+func _empty_the_hall(dt: float) -> void:
+	_hall_t -= dt
+	if _hall_t > 0.0 or planted_sit_on:
+		return
+	_hall_t = GET_UP_S
+	var lies := false
+	for key: String in dead.fallen():
+		var p: Array = dead.fallen()[key]["pos"]
+		lies = lies or _in_hall(Vector3(float(p[0]), float(p[1]), float(p[2])))
+	if not lies:
+		return
+	var res := _res()
+	var keeper := InnDeedsBridge.keeper(_store())
+	for a: ValleyResidents.Agent in res.agents:
+		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or rows.has(a.eid) or runs.has(a.eid) or a.hidden_as_duelist \
+				or res.external_hold.has(a.eid) or _is_guard(a) or _pid(a) == keeper and keeper != 0:
+			continue
+		if _in_hall(a.pos) or _in_hall(Vector3(a.target.x, dead_floor_y(), a.target.y)):
+			_run(a, res.places.home(String(a.person.get("home", "")))["door"] as Vector2, "home")
+			return
+
+
+func dead_floor_y() -> float:
+	return (FlagonDoor.of(valley()).entry().get("door", Vector3.ZERO) as Vector3).y + 0.1
 
 
 func _turn_on_him(r: Dictionary) -> void:
@@ -655,6 +725,28 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			x["way"] = res.nav.find_path(here, to) if res.nav != null else PackedVector2Array([to])
 			x["i"] = 0
 	var way: PackedVector2Array = x["way"]
+	if int(x["i"]) >= way.size() and String(x["what"]) == "home":
+		a.speed_now = 0.0
+		a.phase = ValleyResidents.PH_INDOORS
+		a.final_phase = ValleyResidents.PH_INDOORS
+		a.seat_id = ""
+		runs.erase(a.eid)
+		res.back_to_day(a)
+		return
+	if int(x["i"]) >= way.size() and String(x["what"]) == "kneel":
+		var by: Vector3 = x["body"]
+		if x["v"] != 0.0:
+			x["left"] = KNEELS_S
+		x["v"] = 0.0
+		a.speed_now = 0.0
+		a.yaw = PathWalk.turn(a.yaw, atan2(by.x - a.pos.x, by.z - a.pos.z), dt)
+		a.pose_kind = &"kneel"
+		x["left"] = float(x["left"]) - dt
+		if float(x["left"]) <= 0.0:
+			a.pose_kind = &""
+			runs.erase(a.eid)
+			res.back_to_day(a)
+		return
 	if int(x["i"]) >= way.size():
 		x["v"] = 0.0
 		a.speed_now = 0.0
@@ -681,6 +773,14 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
 	a.pos = res.places.ground(here)
 	a.speed_now = float(x["v"])
+
+
+## As _say, for somebody who stands in their own figure.
+func _call_out(a: ValleyResidents.Agent, what: String, n: int) -> void:
+	var lv := valley()
+	last_said = ScreenWords.w("valley.town_fighters.%s_%d" % [what, 1 + posmod(a.eid + int(_t), n)])
+	BarkLabel.spawn(_res(), a.pos + Vector3(0.0, 1.95, 0.0), last_said, 3.4, 90, a.eid)
+	WorldSound.utter(lv, {"id": a.eid, "sex": String((a.person.get("look", {}) as Dictionary).get("sex", "m"))}, last_said, a.pos + Vector3.UP * 1.55, true)
 
 
 func _say(a: ValleyResidents.Agent, what: String, n: int) -> void:
