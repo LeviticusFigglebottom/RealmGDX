@@ -5,7 +5,7 @@ extends RefCounted
 ##   sight   a line of sight before it, as far as his gait and his light let it
 ##   hearing by the way sound goes: round corners, through open doors, not through a shut one
 ##   alarm   whoever finds him calls; its party comes at once, others when the sound has reached them
-##   lost    neither seen nor heard for lose_s: it goes to where it last knew him, looks about, and home again
+##   lost    neither seen nor heard for lose_s: it goes to where it last knew him (not to where he is), looks about, and home again
 ## Node-free, one body at a time, no raw RNG.
 
 const S := 1.0 / 16.0
@@ -18,6 +18,8 @@ static func give(rec: Dictionary, delve_id: String) -> void:
 
 ## How near `row`'s player may come before `rec` could notice him; `base` is the common distance as the delve setting has it.
 static func wake(best: DungeonBestiary, rec: Dictionary, row: Dictionary, base: float) -> float:
+	if lies_in_wait(rec):
+		return 0.0                                      # (SiteStageLive._ambush says when)
 	var N := SiteStage.rules("sense")
 	var g := PostHold.gait(row)
 	var k := base / DungeonBestiary.WAKE_M              # (the setting's wits, and what quiets them)
@@ -43,6 +45,11 @@ static func sees_m(best: DungeonBestiary, rec: Dictionary, row: Dictionary, g: S
 	if turned < float(N.get("front", 0.35)):
 		m *= float(N.get("side_k", 0.45))
 	return m * (float(N.get("at_odds_k", 0.45)) if busy(rec) else 1.0)
+
+
+static func lies_in_wait(rec: Dictionary) -> bool:
+	var st: Dictionary = rec.get("stage", {})
+	return String(st.get("kind", "")) == "ambush" and not bool(st.get("sprung", false))
 
 
 ## It is taken up with somebody else.
@@ -91,10 +98,10 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 	rec["asleep"] = false
 	rec["unaware"] = false
 	rec.erase("hark")
-	if bool(rec.get("cried_wake", false)):
+	if best.sim_time < float(rec.get("quiet_until", -1.0)):
 		return 0
-	rec["cried_wake"] = true
 	var A := SiteStage.rules("alarm")
+	rec["quiet_until"] = best.sim_time + float(A.get("again_s", 40.0))
 	var me := Vector3(rec.cell)
 	var n := 0
 	var far: Array = []
@@ -103,7 +110,8 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 			continue
 		if together(rec, o):
 			o["called_slot"] = slot
-			o["cried_wake"] = true
+			o["quiet_until"] = rec.quiet_until
+			(o.sense as Dictionary)["known"] = best.sim_time
 			o["asleep"] = false
 			n += 1
 		elif not busy(o) and Vector3(o.cell).distance_to(me) * S <= float(st.call_m) and float(o.get("rise_at", -1.0)) < 0.0:
@@ -118,7 +126,7 @@ static func alarm(best: DungeonBestiary, rec: Dictionary, slot: int) -> int:
 		if m > float(st.call_m):
 			continue
 		o["hark"] = {slot = slot, at = best.sim_time + float(A.get("after_s", 0.8)) + m / float(A.get("sound_mps", 14.0)), from = me}
-		o["cried_wake"] = true
+		o["quiet_until"] = rec.quiet_until
 		heard += 1
 	if heard > 0:
 		best._say("alarm", SiteStage.line("alarm/" + voice(rec)))
@@ -169,5 +177,4 @@ static func _still_knows(best: DungeonBestiary, rec: Dictionary, row: Dictionary
 static func forget(rec: Dictionary) -> void:
 	rec["called_slot"] = -1
 	rec["hurt_by_slot"] = -1
-	rec["cried_wake"] = false
 	rec["lost_t"] = -1.0

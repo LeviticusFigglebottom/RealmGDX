@@ -74,7 +74,7 @@ static func apply(plan: Dictionary, lists: Dictionary, rivals: Array) -> void:
 			var w: Dictionary = (rules("set_piece") if String(L.rooms[id].role) == "set_piece" else rules("side")).get("weights", {})
 			w = w.duplicate()
 			if left <= 0.0:
-				w = {"empty": 1.0, "alone": 0.25}
+				w = {"empty": 1.0, "alone": 0.12}
 			if one:
 				w.erase("ambush")
 			var st := LR.pick_w(w)
@@ -129,7 +129,7 @@ static func _deal(_L: Dictionary, main: Array, budget: float, tier: int, R: Site
 			elif _bodies(st, tier) > maxf(budget - spent, 1.0) + 1.0:
 				w.erase(st)
 		if spent >= budget and budget > 0.0 and none < int(M.get("empty_run", 2)):
-			w = {"empty": 1.0, "alone": 0.35} if last != "alone" else {"empty": 1.0}
+			w = {"empty": 1.0, "alone": 0.2} if last != "alone" else {"empty": 1.0}
 		if w.is_empty():
 			w = {"empty": 1.0}
 		var got := R.pick_w(w)
@@ -353,3 +353,52 @@ static func line(path: String) -> String:
 	for k: String in path.split("/"):
 		v = (v as Dictionary).get(k, "") if v is Dictionary else ""
 	return String(v) if v is String else ""
+
+
+# ------------------------------------------------------------------ what is owed
+
+## What the deal of `plan` breaks of its own rules (test_db_stage plants faults).
+static func violations(plan: Dictionary) -> Array[String]:
+	var v: Array[String] = []
+	var by := {}
+	var keys := {}
+	for pk: Dictionary in (plan.occupants as Dictionary).packs:
+		var key := SiteDungeonSave.pack_key(pk)
+		if keys.has(key):
+			v.append("ONE_KEY_TWICE:%s" % key)
+		keys[key] = true
+		if String(pk.role) == "boss":
+			continue
+		if not pk.has("stage"):
+			v.append("NO_STAGE:%s" % key)
+		by[String(pk.room)] = String(pk.get("stage", "?"))
+		if String(pk.get("stage", "")) == "patrol" and (pk.get("route", []) as Array).size() < 2:
+			v.append("PATROL_GOES_NOWHERE:%s" % key)
+	var spine: Array = (plan.mission as Dictionary).get("spine", [])
+	var hidden := {}
+	for s: Dictionary in (plan.mission as Dictionary).get("secrets", []):
+		hidden[String(s.room)] = true
+	for L: Dictionary in plan.levels:
+		var last := ""
+		var none := 0
+		var hard := false
+		var used := {}
+		var main: Array = spine.filter(func(id: String) -> bool: return _may(L, id, hidden))
+		for id: String in main:
+			var st := String(by.get(id, "empty"))
+			if st == last and st != "empty":
+				v.append("TWICE_RUNNING:%s:%s" % [st, id])
+			if last in ["pack", "odds"] and st in ["pack", "odds", "ambush"]:
+				v.append("NO_BREATH:%s" % id)
+			none = none + 1 if st == "empty" else 0
+			if none > int(rules("main").get("empty_run", 2)):
+				v.append("NOBODY_FOR_LONG:%s" % id)
+			hard = hard or st in ["pack", "odds"]
+			used[st] = int(used.get(st, 0)) + 1
+			last = st
+		for st: String in (rules("main").get("most", {}) as Dictionary):
+			if int(used.get(st, 0)) > int((rules("main").most as Dictionary)[st]):
+				v.append("TOO_OFTEN:%s:L%d" % [st, int(L.index)])
+		if main.size() >= 3 and not hard:
+			v.append("NO_FIGHT:L%d" % int(L.index))
+	return v

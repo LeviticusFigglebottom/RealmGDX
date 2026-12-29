@@ -114,7 +114,7 @@ static func _ambush(best: DungeonBestiary, rec: Dictionary, st: Dictionary, rows
 				if o == rec or SiteSense.together(rec, o):
 					(o.stage as Dictionary)["sprung"] = true
 					o["called_slot"] = int(st.slot)
-					o["cried_wake"] = true
+					o["quiet_until"] = best.sim_time + float(SiteStage.rules("alarm").get("again_s", 40.0))
 					(o.sense as Dictionary)["known"] = best.sim_time
 		return true
 	for row: Dictionary in rows:

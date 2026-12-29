@@ -4,7 +4,7 @@
  "doc": "How the dwellers of a generated site dungeon are staged along his way (docs/cloud/db/STAGE.md). game/world/dungeons/db/site_stage.gd deals the stages when a plan is made and sets the bodies down; site_stage_live.gd plays them; site_sense.gd says who sees and hears him. A plan made before this has none of it and is left as it was. Distances in metres, times in seconds. Words: the theme's dungeons/stage_text.json.",
  "main": {
   "doc": "What waits in a room on the way down, by weight. Never the same twice running; after a pack or two parties at odds he has a breath; no more than `empty_run` rooms running with nobody; at most `most` of a stage on one level. budget_k: so many bodies as before, all told, a level.",
-  "weights": {"empty": 3.0, "alone": 2.6, "pack": 2.4, "patrol": 1.4, "ambush": 1.2, "odds": 1.1},
+  "weights": {"empty": 2.6, "alone": 1.4, "pack": 2.6, "patrol": 1.8, "ambush": 1.7, "odds": 1.5},
   "empty_run": 2,
   "most": {"patrol": 1, "ambush": 1, "odds": 1},
   "min_tier": {"odds": 1, "ambush": 1, "patrol": 1},
@@ -12,9 +12,9 @@
  },
  "side": {
   "doc": "The same for a room off the way.",
-  "weights": {"empty": 4.6, "alone": 2.6, "pack": 0.7, "ambush": 0.6}
+  "weights": {"empty": 4.4, "alone": 1.3, "pack": 1.0, "ambush": 0.9}
  },
- "set_piece": {"weights": {"empty": 0.8, "alone": 2.4, "pack": 2.4, "odds": 0.8}},
+ "set_piece": {"weights": {"empty": 0.8, "alone": 1.4, "pack": 2.2, "odds": 1.2}},
  "count": {
   "doc": "Bodies of a stage by tier 1..6: [least, most]. A pack of the heaviest (site_rules crowd) is two of them and, from tier 2, lighter ones beside them. odds: of each party.",
   "pack": [[3, 3], [3, 3], [3, 4], [3, 4], [4, 5], [4, 5]],
@@ -24,7 +24,7 @@
  },
  "alone": {"doc": "What the one alone does: he looks the way one comes, has his back turned, or sleeps.", "manner": {"watch": 3.0, "back": 3.0, "asleep": 1.6}},
  "patrol": {"rooms": [3, 4], "wait_s": 3.5, "pace_mps": 1.0},
- "ambush": {"doc": "They stand beside the door he comes in by and stir when he is so far into the room (a share of its depth), or this near to one of them; a sound first, warn_s before they come.", "deep": 0.5, "near_m": 2.2, "warn_s": 0.9},
+ "ambush": {"doc": "They stand beside the door he comes in by and stir when he is so far into the room (a share of its depth), or this near to one of them; a sound first, warn_s before they come.", "deep": 0.5, "near_m": 1.4, "warn_s": 0.9},
  "odds": {"doc": "Two parties fight each other while he is within watch_m. blow_every: seconds between a body's blows; blow_share: of the other's health a blow takes. Who falls to the other gives him nothing.", "watch_m": 26.0, "apart_m": 3.4, "blow_every": [1.5, 2.6], "blow_share": 0.07, "turn_m": 5.0},
  "sense": {
   "doc": "see_m: how far it sees a hero in the open before it, by his gait; he carries no light: times dark_k; out of the corner of its eye: times side_k; behind its back nothing. hear_m: how far it hears him by the way sound goes, round corners and through open doors, never through a shut one. lose_s: neither seen nor heard so long, it goes to where it last knew him, looks about and goes home.",
@@ -35,15 +35,16 @@
   "front": 0.35,
   "side": -0.2,
   "at_odds_k": 0.45,
-  "lose_s": 7.0,
+  "lose_s": 2.5,
   "every_s": 0.25
  },
  "alarm": {
-  "doc": "Whoever finds him calls: its own party comes at once, others within call_m of way through open doors after the sound has reached them, at most `most` of them, by the delve setting. A call calls nobody who was called.",
+  "doc": "Whoever finds him calls: its own party comes at once, others within call_m of way through open doors after the sound has reached them, at most `most` of them, by the delve setting. Nobody calls again, nor who was called, for again_s.",
   "call_m": {"lantern_lit": 0.0, "wayfarer": 14.0, "old_blood": 20.0, "no_quarter": 28.0},
   "most": {"lantern_lit": 0, "wayfarer": 2, "old_blood": 3, "no_quarter": 5},
   "folk": ["outlaw_band", "cult", "goblinkin", "giant", "troll", "horse_folk", "hag", "trickster_fey"],
   "hollow": ["restless_dead", "barrow_lord", "arch_undead", "haunting", "elemental", "construct", "ooze", "hunger_spirit", "lure_light", "mimic", "plant_horror", "wild_guardian"],
+  "again_s": 40.0,
   "after_s": 0.8,
   "sound_mps": 14.0
  }

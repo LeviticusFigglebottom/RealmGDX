@@ -287,6 +287,7 @@ func _met(plan: Dictionary) -> Dictionary:
 		var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, 1), li, built, reach)
 		var posts := SitePostsLive.lay(plan, li, built, reach, SiteStage.lay(plan, li, built, reach, occ.get("occupants", [])), delve)
 		var rows: Array = (posts.rows as Array).filter(func(r: Dictionary) -> bool: return String(r.get("role", "")) != "watch")
+		var tb := Time.get_ticks_msec()
 		var by := {}
 		for id: String in plan.levels[li].rooms:
 			by[id] = 0
@@ -302,6 +303,7 @@ func _met(plan: Dictionary) -> Dictionary:
 		root.add_child(best)
 		var sd := (int(plan.seed) * 31 + li) & 0x7fffffff
 		var pre := DungeonBestiary.plan_data(built, reach, sd, fr.roster)
+		var tc := Time.get_ticks_msec()
 		pre["layout"] = ValleySiteDungeons.layout_of(rows, [], pre["monster_data"])
 		best.pre_planned = pre
 		best.delve = delve
@@ -311,7 +313,7 @@ func _met(plan: Dictionary) -> Dictionary:
 		var t3 := Time.get_ticks_msec()
 		met.append_array(_walk(best, plan, li, built, way))
 		if _arg("time") == "1":
-			print("TIME level %d: build %d, floor %d, bodies %d, walk %d ms" % [li, t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3])
+			print("TIME level %d: build %d, floor %d, stands %d, ways %d, set up %d, walk %d ms" % [li, t1 - t0, t2 - t1, tb - t2, tc - tb, t3 - tc, Time.get_ticks_msec() - t3])
 		root.remove_child(best)
 		best.free()
 	return {foes = foes, met = met}
