@@ -1,4 +1,4 @@
-# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:01 UTC, by GT3)
+# Result 1229_194958_worldgen_gt3 (part, 2 to come, 20:02 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 @ 9da8f3e34; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_quarter_edge_places, test_settlement_dress.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -58,6 +58,8 @@ differs  s1 r0 site 19.pads
 differs  s1 r0 site 20.pads
 differs  s1 r0 site 20.dress
 ```
+
+**test_region_plan: green, and its planted fault bites as you asked:** with `>= RegionSwitch.MOUTHS` in `build` (scratch tree) exactly the three golden rows of country number 2 are red (they then give number 3's digests), the three of number 3 stay green, nothing else moves.
 
 8 pass, 3 not; SCRIPT ERROR lines 1; leaks at exit: none
 
