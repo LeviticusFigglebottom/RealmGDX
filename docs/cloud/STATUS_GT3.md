@@ -820,3 +820,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 16:31 UTC: heartbeat (running: 1229_151730_gem-a_gt3 test_quit_while_loading; 27 waiting)
 - 2026-12-29 16:36 UTC: GT3 takes of 1229_163536_people (f548ea8b): test_struck_people test_combat_brains test_every_script_loads. Results in RES_1229_163536_people_gt3.md.
 - 2026-12-29 16:37 UTC: GT3 takes of 1229_163703_people (728ba617): test_flagon_own_hall test_flagon_door test_z_one_on_the_way. Results in RES_1229_163703_people_gt3.md.
+- 2026-12-29 16:41 UTC: GT3 takes of 1229_164117_people (0b2d7e38): test_flagon_own_hall test_struck_people test_every_script_loads test_orientation_line. Results in RES_1229_164117_people_gt3.md.
