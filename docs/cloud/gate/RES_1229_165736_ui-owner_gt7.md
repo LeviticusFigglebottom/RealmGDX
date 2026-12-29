@@ -1,7 +1,9 @@
 # RES 1229_165736_ui-owner_gt7
-- **in work, 5 to go**, GT7, 2026-12-29 17:01 UTC. claude/prod-ui-r29 f6e24be31. **Taken by GT7, 16:59 UTC: test_keys_owner, test_one_counter_per_slot, test_valley_spell_matter, test_mouse_capture_modals, test_every_script_loads.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-29 17:02 UTC. claude/prod-ui-r29 f6e24be31. **Taken by GT7, 16:59 UTC: test_keys_owner, test_one_counter_per_slot, test_valley_spell_matter, test_mouse_capture_modals, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+- Run on the branch's newest commit, **0177c6f35**, which holds f6e24be31 (QUEUE.md: newest commit only). `test_keys_owner` and `test_one_counter_per_slot` are asked in 1229_165949_ui-pack2 as well: they run once, their rows stand there.
 
 ## Red
 none
