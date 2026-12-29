@@ -442,7 +442,7 @@ func _draw_quarters(design: RegionDesign) -> void:
 			var edge := rounded(q["edge"])
 			if edge.size() < 3:
 				continue
-			_fill(edge, Color(Color(String(_washes.get(String(q["kind"]), _washes.get("", "#96a05f")))), 0.26))
+			_fill(edge, Color(Color(String(_washes.get(String(q["kind"]), _washes[""]))), 0.26))
 			var row := {"id": q["id"], "kind": q["kind"], "place": rec["hamlet_id"], "poly": edge, "name": String(q.get("name", "")) if all.size() > 1 else ""}
 			if all.size() > 1:
 				var ring := edge.duplicate()

@@ -173,6 +173,11 @@ func _country(v: LivingValley) -> void:
 			await process_frame
 		await _seconds(1.5)
 		await _shoot(String(s[0]))
+		if float(s[1]) < 0.0:                   # the column put away
+			host.map_screen.fold_column(true)
+			await _seconds(1.0)
+			await _shoot("n1_whole_folded")
+			host.map_screen.fold_column(false)
 	c.grab_focus()
 	c.call(&"hold", true)
 	await _seconds(0.5)
@@ -341,6 +346,10 @@ func _riddle(v: LivingValley) -> void:
 				by_it = hit["position"]
 	v.world.teleport_player(v.player_actor, by_it + Vector3.UP * 0.1)
 	v.player_ctrl.cam_yaw = atan2(-(sign_at.x - by_it.x), -(sign_at.z - by_it.z))
-	await _seconds(1.5)
-	_note("told: %s" % RM.line(st, 99, sign_at))
-	await _shoot("i3_told_what_he_read", 4)
+	for i in 6:                                     # the line comes when he has come near, and goes again
+		await _seconds(0.5)
+		_note("after %.1f s, told of: %s" % [(i + 1) * 0.5, (st.get_meta(&"riddles_by", {}) as Dictionary).keys()])
+		if i in [1, 4]:
+			await _shoot("i3_told_what_he_read_%d" % i, 1)
+	st.set_meta(&"riddles_by", {})
+	_note("told: %s" % RM.line(st, v.local_slot, sign_at))
