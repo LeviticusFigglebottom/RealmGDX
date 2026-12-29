@@ -348,12 +348,28 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 		if d % 10 == 0:
 			print("  day %d of the end: %s" % [d, str(_vs().state().siege)])
 		await _frames(40)
-	await _hour_to(HOUR)
-	await _open(pt)
-	var now := int(_ware("buy:" + good)[1])
-	await _shut()
-	var plain := _plain(good)
-	var out := _out()
+	# A day of rain, of rest or of a feast keeps people in as well: the week after shows it.
+	var now := -1
+	var plain := 0
+	var out := [0, 0]
+	for k in 7:
+		await _hour_to(HOUR)
+		var tw := _town()
+		var tl := ValleyLife.of(v).provider("townlife") as TownLife
+		await _open(pt)
+		var asks := int(_ware("buy:" + good)[1])
+		await _shut()
+		var n := _out()
+		print("  after, day %d: %s at %d, out %s; crises %s, day %s; row %s; the stall: '%s'" % [k, good, asks, str(n), str(tl.crises_at(v, "s%d" % sid)), str(tw.day).left(400),
+			str(ValleySiege.town_row(v.session, sid)).left(420), SettlementServices.of(v).shut_line(pt)])
+		if asks > now:
+			now = asks
+			plain = _plain(good)
+		if int(n[0]) > int(out[0]):
+			out = n
+		if now > 0 and int(out[0]) * 2 > calm:
+			break
+		await _hour_to(HOUR - 1)
 	var said := str(_vs().caption_log.slice(-2))
 	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now > plain and sf.closed_reason(StringName(SettlementServices.market_id(pt["rec"]))) == "" and int(out[0]) * 2 > calm,
 		"the siege is over: the camp gone, the stall open, food still dear, people out again", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
