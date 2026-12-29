@@ -58,7 +58,7 @@ func _tithe(_book: RealmLawBook) -> void:
 		"%.0f m off, arrears %d, told '%s'" % [r.far, r.arrears, String(r.told).left(200)])
 	if not _ok("AW2", "the next visit he comes across and asks", await _met()):
 		return
-	var due: Dictionary = _rc().assess(0)
+	var due: Dictionary = _rc().assess(0).duplicate()      # as asked: paid, the sum on the roll is nought
 	var c0 := p.purse()
 	await _click("pay")
 	await p.close_all()
