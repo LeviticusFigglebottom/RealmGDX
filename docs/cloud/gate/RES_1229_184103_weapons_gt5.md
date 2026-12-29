@@ -1,4 +1,4 @@
-# Result 1229_184103_weapons_gt5 (partial, 18:48 UTC, by GT5; 2 of 5)
+# Result 1229_184103_weapons_gt5 (partial, 18:48 UTC, by GT5; 3 of 5)
 - taken by GT5, 2026-12-29 18:41 UTC
 - branch: claude/prod-weapons-r29 @ 0e608064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_orientation_live | **red** (exit -9) | 194 | 5.4 | 0 | 0 |
 | test_bow_in_play | **red** (exit 1) | 297 | 4.4 | 0 | 0 |
+| test_orientation_live_again | **red** (exit -15) | 32 | 3.1 | 0 | 0 |
 
-Still to come: test_orientation_live_again, test_overhaul_p6b_live_combat, test_sk_finesse
+Still to come: test_overhaul_p6b_live_combat, test_sk_finesse
 
 ### test_orientation_live: failing lines
 ```
@@ -31,6 +32,12 @@ InnEvening: ready in 23350 ms { &"generate": 11428, &"region": 7984, &"world_mes
 ### test_bow_in_play: failing lines
 ```
   FAIL BP3: 30 m, full draws, the crosshair on his chest: 3 of 3 on him
+```
+
+### test_orientation_live_again: failing lines
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
 
 ## Notes
