@@ -1,6 +1,6 @@
-# Result 1229_204310_weapons_gt4 (part, 20:50 UTC, 2 to come)
+# Result 1229_204310_weapons_gt4 (part, 20:51 UTC, 1 to come)
 - branch: claude/prod-weapons-r29; run on a95d2953; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 4 pass, 0 not green; SCRIPT ERROR 0
+- 4 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -8,5 +8,22 @@
 | test_combat_profiles | - | PASS | 82 | 3.2 | 0 | - | a95d2953 |
 | test_bow_draw_pose | - | PASS | 81 | 3.1 | 0 | - | a95d2953 |
 | test_projectile_aim | - | PASS | 91 | 3.2 | 0 | - | a95d2953 |
+| test_combat_sys | - | RED (exit 1) | 74 | 3.1 | 0 | - | a95d2953 |
 
-To come: test_combat_sys, test_every_script_loads
+test_combat_sys, the failing lines:
+```
+    ok it strikes with no ai_reaction event
+    ok combat memory stays out of the save dict
+    ok after two blocks the skeleton's telegraph is a guard-breaking grab-bite
+    ok its blow carries guard_break (the barrow passes it to receive_hit)
+    ok after a parry it steps back instead of winding up (8 steps)
+    ok no telegraph during the back-off
+    ok then it comes on again
+    ok after two rolls the wind-up is held 14 ticks longer
+    ok a winded hero is pressed
+    ok slot 1's blocks leave its answer to slot 0 alone
+    ok a 40-step skeleton fight with answers replays exactly
+COMBAT SYS: 123 checks, 1 failed
+```
+
+To come: test_every_script_loads
