@@ -84,3 +84,35 @@ func _run() -> void:
 	p0.pick([l, r], o, Vector3(-0.2, 0, -1))
 	p1.pick([l, r], o, Vector3(0.2, 0, -1))
 	_ok(p0.held_id == "left" and p1.held_id == "right", "each player slot keeps its own last choice")
+	_wishes(o, fwd)
+
+
+## A place's lesser wish (bias) against what he looks at. Planted: the wishes count wherever he looks.
+func _wishes(o: Vector3, fwd: Vector3) -> void:
+	var door := _c("door", Vector3(0, 0, -1.15), true, 1.7)
+	var fire := _c("fire", Vector3(0.1, 0, -2.5), true, 2.6)
+	fire["bias_deg"] = 12.0
+	var chest := _c("chest", Vector3(0, 0, -1.2), true)
+	var out_door := _c("out", Vector3(0.9, 0, 0.3), true)
+	out_door["bias_deg"] = 120.0
+	var horse := _c("horse", Vector3(0, 0, -1.5), false)
+	var friend := _c("friend", Vector3(0.8, 0, -0.5), false)
+	friend["bias_deg"] = 70.0
+	var bed := _c("bed", Vector3(0.1, 0, -1.3), true)
+	var seat := _c("seat", Vector3(-0.7, 0, 0.2), true)
+	seat["bias_deg"] = 120.0
+	var cases := {"the door, not the fire beyond it": [door, fire, "fire"], "the chest, not the way out beside him": [chest, out_door, "out"],
+		"the horse, not the friend at his elbow": [horse, friend, "friend"], "the bed, not the seat at his side": [bed, seat, "seat"]}
+	for words: String in cases:
+		var k: Array = cases[words]
+		var got := _id(InteractPick.choose([k[1], k[0]], o, fwd, String(k[2])))
+		InteractPick.planted_wishes = true
+		var before := _id(InteractPick.choose([k[1], k[0]], o, fwd, String(k[2])))
+		InteractPick.planted_wishes = false
+		_ok(got == String(k[0]["id"]) and before == String(k[2]), "he looks at it: %s (planted: %s)" % [words, before])
+	_ok(_id(InteractPick.choose([chest, out_door], o, Vector3(0.9, 0, 0.3))) == "out", "turned to the way out: the way out")
+	_ok(_id(InteractPick.choose([bed, out_door], o, Vector3(0.6, 0, -1))) == "out", "looking straight at neither: the place's wish counts")
+	var step := _c("step", Vector3(0.5, 0, 0.5), true)
+	step["bias_deg"] = InteractPick.HARD_DEG
+	_ok(_id(InteractPick.choose([chest, step], o, fwd)) == "step", "a hard word still goes first")
+	_ok(_id(InteractPick.choose([door, _c("res", Vector3(0, 0, -0.6), false, 2.8)], o, fwd)) == "door", "a passer-by before the door he looks at does not take the key")
