@@ -44,6 +44,21 @@ func body3() -> Node3D:
 	return ValleyMounts.of(p.v).body(0) if not foot else p.v.player_actor
 
 
+## What stands before HER feet (the rider's rays go over a low wall): knee, chest and a fan of 25 degrees, 3.5 m.
+func before(q: Vector3, to: Vector3) -> String:
+	var out: Array = []
+	var sp := p.v.get_world_3d().direct_space_state
+	var no: Array[RID] = [p.v.player_actor.get_rid()]
+	for deg: float in [0.0, 25.0, -25.0]:
+		var d := Vector3(to.x - q.x, 0, to.z - q.z).normalized().rotated(Vector3.UP, deg_to_rad(deg))
+		for h: float in [0.25, 0.6, 1.1]:
+			var r := PhysicsRayQueryParameters3D.create(q + Vector3(0, h, 0), q + Vector3(0, h, 0) + d * 3.5, 0xFFFFFFFF, no)
+			var hit := sp.intersect_ray(r)
+			if not hit.is_empty():
+				out.append("%d deg h%.2f: %s/%s at %.1f m" % [deg, h, (hit.collider as Node).get_parent().name, (hit.collider as Node).name, (hit.position as Vector3).distance_to(r.from)])
+	return "NOTHING before her" if out.is_empty() else "; ".join(out)
+
+
 func along(name_: String, pts: PackedVector2Array) -> void:
 	var m := ValleyMounts.of(p.v)
 	await down(ground(pts[0]))
@@ -91,7 +106,7 @@ func along(name_: String, pts: PackedVector2Array) -> void:
 		if win.size() == 30 and went and (win[0] as Vector3).distance_to(q) < 0.2:
 			stops += 1
 			slow_n += 1
-			r_("%s: STOP at (%.1f, %.1f, %.1f), %s, water %.2f over her feet, held %s, mounted %s: %s" % [name_, q.x, q.y, q.z, kind, deep, w.is_held(p.v.player_actor), m.is_mounted(0), p._what_blocks(Vector3(pts[k].x, 0, pts[k].y))])
+			r_("%s: STOP at (%.1f, %.1f, %.1f), %s, water %.2f over her feet, held %s, mounted %s: %s" % [name_, q.x, q.y, q.z, kind, deep, w.is_held(p.v.player_actor), m.is_mounted(0), before(q, Vector3(pts[k].x, 0, pts[k].y))])
 			win.clear()
 			if p.v._is_any_modal_open():
 				r_("   a page stands: %s" % p.panel())

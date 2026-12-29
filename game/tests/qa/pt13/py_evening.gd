@@ -429,6 +429,8 @@ func violence() -> void:
 			ev(fell)
 			t0 = Engine.get_physics_frames() - 60 * 55
 	p.raw_key(KEY_W, false)
+	if vic.is_down() and not vic.dead:
+		await finish_him(vic)
 	ev("(ticks within 2.2 m %d, farther %d) the fight: %d swings, stamina at each begin %s; victim dead %s; he has %d health; arms-out frames (air_w>0.35): %s worst %s" % [near_n, far, swings, str(stam), vic.dead, roundi(a.vitals.hp), str(tpose), str(worst_air)])
 	var modes: Array = []
 	for _s in 8:
@@ -553,3 +555,42 @@ func check(what: String) -> void:
 			await tap("ESC")
 			await fr(30)
 	ev("%s: walks %.2f m, %d swings of 2, talk %s, in hand %s, input %s%s" % [what, m, a.fsm.swing_id - s0, talk, hand(), pc.input_enabled, "   <<<<< DEAD" if m < 0.3 else ""])
+
+
+## One who lies at his feet, killed as a player who means it does it: the lock let go, a step off his middle, the eye on his trunk, an edge
+## in the hand, breath in the lungs (HARNESS: stamina filled), up to eight cuts.
+func finish_him(vic: RigActor) -> void:
+	for k in 8:
+		if vic.dead or not vic.is_down() or a.is_down():
+			break
+		if pc.lock.target_id != "":
+			pc.lock.clear()                                                # (the middle button)
+		var mid := RigActor._middle_of(vic)
+		var off := Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+		var t := 0
+		while (off.length() < 0.95 or off.length() > 1.35) and t < 120:       # by keys: W toward him, S away
+			var back := off.length() < 0.95
+			pc.cam_yaw = atan2(off.x, off.z)
+			p.raw_key(KEY_S if back else KEY_W, true)
+			await physics_frame
+			p.raw_key(KEY_S if back else KEY_W, false)
+			t += 1
+			off = Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+		for _i in 6:
+			var ray: Dictionary = pc.aim_ray()
+			var fr0: Vector3 = ray.get("from", ray.get("origin", pc.cam.global_position))
+			var d: Vector3 = ray.get("dir", ray.get("forward", Vector3.FORWARD))
+			var to := mid - fr0
+			pc.cam_yaw += wrapf(atan2(-to.x, -to.z) - atan2(-d.x, -d.z), -PI, PI)
+			pc.cam_pitch += atan2(to.y, Vector2(to.x, to.z).length()) - asin(clampf(d.normalized().y, -1.0, 1.0))
+			await fr(2)
+		a.vitals.stamina = 100.0
+		if hale:
+			a.vitals.hp = a.vitals.max_hp
+		var c0 := vic.finish_cuts
+		var said := "%.2f m off, looked at %s, beset %s, lies since %.1f s, input %s" % [off.length(), a._looks_at_fallen(), a._beset(), vic.downed_t, pc.input_enabled]
+		p.mouse(MOUSE_BUTTON_LEFT, true)
+		await ph(6)
+		p.mouse(MOUSE_BUTTON_LEFT, false)
+		await ph(45)
+		ev("the fallen, cut %d: %s -> cuts on him %d (+%d), dead %s, still down %s" % [k + 1, said, vic.finish_cuts, vic.finish_cuts - c0, vic.dead, vic.is_down()])
