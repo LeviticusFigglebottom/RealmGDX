@@ -956,3 +956,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-29 22:13 UTC: HOLDS THE BUILD, 1229_220927_people: test_town_dead on 216d902f: 18 of 20 green; TD5, TD6, TD8 cured. Left TD1: Marta lies 2.17 m off, the key reaches 1.9 m: he stands 0.27 m too far. All lines in RES_1229_220927_people_gt3.
 - 2026-12-29 22:18 UTC: HOLDS THE BUILD: GT3 takes 1229_221720_people (test_town_dead on 3c6dca3c, next to run) and 1229_221722_people whole.
 - 2026-12-29 22:18 UTC: GT3 takes of 1229_221720_people (3c6dca3c): test_town_dead. Results in RES_1229_221720_people_gt3.md.
+- 2026-12-29 22:18 UTC: GT3 takes of 1229_221722_people (3c6dca3c): test_struck_people test_dead_in_quests test_wind_mercy_lock test_first_evening_hall test_every_script_loads. Results in RES_1229_221722_people_gt3.md.
