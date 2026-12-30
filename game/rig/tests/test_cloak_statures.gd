@@ -6,12 +6,9 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        FROM_GROWN of the grown man's; walking likewise
 ##   CS2  ... and it is not short of the legs under it (the heel and calf as drawn)
 ##   CS3  planted: the grown man's measures for all (VoxelRig.cloak_one_size), and CS1 is red for the children
-##   CS4  walking, it slants from the shoulders to the hem: at the hips it is out no more than SLANTS of what it is at the hem
-##        (planted: VoxelRig.cloak_shelf, as it was until 30 December)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
-const FROM_GROWN := 0.035           # of his height; at the hem as a man of his depth, front to back, would measure (a child is deeper for its height)
-const SLANTS := 0.75
+const FROM_GROWN := 0.035           # of his height
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
 	"boy": {"sex": "m", "person_seed": 41, "age_band": "child"}, "girl": {"sex": "f", "person_seed": 42, "age_band": "child"},
@@ -33,17 +30,12 @@ func _run() -> void:
 		VoxelRig.cloak_one_size = true
 		planted[who] = _hangs(a)
 		VoxelRig.cloak_one_size = false
-		VoxelRig.cloak_shelf = true
-		var shelf := _hangs(a)[1]
-		VoxelRig.cloak_shelf = false
-		var goes: Vector3 = seen[who][1]
-		_ok("CS4", goes.x <= goes.y * SLANTS and shelf.x > shelf.y * SLANTS, "%s, walking: out %.3f at the hips to %.3f at the hem; planted %.3f to %.3f" % [who, goes.x, goes.y, shelf.x, shelf.y])
 		a.queue_free()
 	for who: String in seen:
 		for i in 2:
 			var got: Vector3 = seen[who][i]
 			var man: Vector3 = seen["grown"][i]
-			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
+			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem, of his height (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
 			_ok("CS2", got.z <= 0.0, "%s, %s: short of a leg by %.1f mm" % [who, ["standing", "walking"][i], got.z * 1000.0])
 	for who: String in ["boy", "girl", "girl2"]:
 		if planted.has(who):
@@ -89,7 +81,7 @@ func _one(recipe: Dictionary) -> RigActor:
 func _hangs(a: RigActor) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var tall := _tall(a) * VoxelRig.S
-	for pace: float in [0.0, 1.2 * _tall(a) / 26.0]:          # (the same step for his legs: a child at a man's pace strides)
+	for pace: float in [0.0, 1.2]:
 		var r := Vector3(0.0, 0.0, -INF)
 		a.rig._cloak_off.x = -1.0
 		for f in 240:
@@ -102,7 +94,7 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 			a.rig.sync_skin(DT)
 			if f > 90:
 				r.x = maxf(r.x, a.rig._cloak_off.y / tall)
-				r.y = maxf(r.y, a.rig._cloak_off.x / (float((a.rig.desc.physique as Dictionary).gz) / 0.8 * RigPhysique.REF_H * VoxelRig.S))
+				r.y = maxf(r.y, a.rig._cloak_off.x / tall)
 				r.z = maxf(r.z, _short(a))
 		out.append(r)
 	return out
