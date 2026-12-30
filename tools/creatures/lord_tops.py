@@ -1,0 +1,97 @@
+"""How much air each lord needs, by what he is doing, for the halls that are built for him.
+
+Writes data/dungeons/db/lord_tops.json from data/creatures/boss_*.json: for every lord and every posture the height of
+his body over the floor he stands on, ring by ring (metre by metre from his middle outward, whichever way he faces), and
+the width of his way. game/world/dungeons/tests/test_lord_rooms.gd holds the halls against it.
+
+  python -B tools/creatures/lord_tops.py          write it
+  python -B tools/creatures/lord_tops.py check    exit 1 when it is not what the bodies say
+"""
+import fnmatch
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import tuck  # noqa: E402
+
+OUT = os.path.join(ROOT, "data", "dungeons", "db", "lord_tops.json")
+STEPS = 25
+# what he cannot choose by the roof, first; `_c` (and the tearing): with a pillar of his own place in his hands
+POSTURES = {
+    "stands": ["stand", "notice", "rest", "feed", "idle", "offer"],
+    "walks": ["walk", "run"],
+    "struck": ["hurt"],
+    "reels": ["reel"],
+    "falls": ["dead"],
+    "shows": ["signature", "open", "breath", "breath_in", "breath_out", "lie_down", "rise", "to_stone", "mend"],
+    "flies": ["fly", "glide", "land", "up"],
+    "strikes": ["rear", "strike", "rear2", "strike2", "feint", "blow", "gaze", "charge", "scrape"],
+}
+
+
+def tops(spec):
+    g = tuck.mk._Ground(spec)
+    np = g.np
+    cut = [q["parts"] for q in next(iter(spec.get("coats", {}).values()), {}).get("paint", []) if q.get("mode") == "cut"]
+    away = []
+    for st in g.pm.Mesh(spec).strips:
+        gone = any(fnmatch.fnmatchcase(st["part"], n) for names in cut for n in names)
+        away += [gone] * ((len(st["a"]) - 1) * 4 * (2 if st["two"] else 1))
+    bare = ~np.array(away)
+    out = {}
+    left = set(spec["clips"])
+    for name, clips in list(POSTURES.items()) + [("carries", [c for c in spec["clips"] if c.endswith("_c") or c in ("tear", "pillar")])]:
+        rings = {}
+        for clip in clips:
+            if clip not in spec["clips"]:
+                continue
+            left.discard(clip)
+            for i in range(STEPS):
+                m = g.pose(clip, i / (STEPS - 1))[g.b]
+                p = np.einsum("nij,nj->ni", m[:, :, :3], g.v) + m[:, :, 3]
+                if name != "carries":
+                    p = p[bare]
+                ring = np.floor(np.hypot(p[:, 0], p[:, 2])).astype(int)
+                for r in np.unique(ring):
+                    rings[int(r)] = max(rings.get(int(r), 0.0), float(p[ring == r, 1].max()))
+        if rings:
+            out[name] = [round(max(0.0, rings.get(r, 0.0)), 2) for r in range(max(rings) + 1)]
+    if left:
+        out["other"] = sorted(left)
+    wide = 0.0
+    for clip in ("walk", "run"):
+        if clip in spec["clips"]:
+            for i in range(STEPS):
+                m = g.pose(clip, i / (STEPS - 1))[g.b]
+                p = np.einsum("nij,nj->ni", m[:, :, :3], g.v) + m[:, :, 3]
+                wide = max(wide, float(np.abs(p[bare][:, 0]).max()) * 2.0)
+    out["way_m"] = round(wide, 2)
+    return out
+
+
+def text():
+    lords = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "creatures", "boss_*.json"))):
+        with open(f, encoding="utf8") as h:
+            spec = json.load(h)
+        lords[spec["id"]] = tops(spec)
+        print(spec["id"], {k: (max(v) if k not in ("way_m", "other") else v) for k, v in lords[spec["id"]].items()})
+    doc = ("What air each lord needs: by posture, the height of his body (metres over his floor) in each ring of a metre from his middle outward; "
+           "`carries`: with a pillar of his own place in his hands; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
+    body = ",\n".join('  %s: {\n%s\n  }' % (json.dumps(k), ",\n".join("   %s: %s" % (json.dumps(c), json.dumps(v[c])) for c in v)) for k, v in lords.items())
+    return '{\n "doc": %s,\n "lords": {\n%s\n }\n}\n' % (json.dumps(doc), body)
+
+
+if __name__ == "__main__":
+    new = text()
+    if sys.argv[1:] == ["check"]:
+        with open(OUT, encoding="utf8") as h:
+            same = h.read() == new
+        print("lord_tops: %s" % ("as the bodies say" if same else "STALE: run it"))
+        sys.exit(0 if same else 1)
+    with open(OUT, "w", encoding="utf8", newline="\n") as h:
+        h.write(new)
