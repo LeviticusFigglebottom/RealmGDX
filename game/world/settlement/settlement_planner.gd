@@ -474,6 +474,23 @@ static func poly_at(poly: PackedVector2Array, s: float) -> Array:
 	return [poly[0] if poly.size() > 0 else Vector2.ZERO, Vector2(1, 0)]
 
 
+## poly_at at 0, `step`, 2 * `step` ... to its end, in one walk along it.
+static func poly_steps(poly: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var length := poly_len(poly)
+	var acc := 0.0
+	var i := 1
+	var k := 0.0
+	while k <= length:
+		while i < poly.size() - 1 and acc + poly[i - 1].distance_to(poly[i]) < k:
+			acc += poly[i - 1].distance_to(poly[i])
+			i += 1
+		var l := poly[i - 1].distance_to(poly[i]) if i < poly.size() else 0.0
+		out.append(poly[i - 1] + (poly[i] - poly[i - 1]) * clampf((k - acc) / l, 0.0, 1.0) if l > 0.0 else poly_at(poly, k)[0])
+		k += step
+	return out
+
+
 static func poly_len(poly: PackedVector2Array) -> float:
 	var l := 0.0
 	for i in range(1, poly.size()):
@@ -999,6 +1016,41 @@ class _Ctx:
 			x += minf(step, maxf(rc.size.x, 0.5))
 		return true
 
+	const ROADS_M := 500.0         # so far from the place its list of the country's roads reaches
+	var _road_parts: Array = []    # [box, points, half width]: the roads near here in lengths of sixteen segments
+	var _road_parts_made := false
+
+	## Lies `p` within `m` metres of the edge of any of the plan's roads? Only the lengths near the place are looked at, not the whole country's.
+	func by_road(p: Vector2, m: float) -> bool:
+		for rp: Array in _roads_here(p, m):
+			if (rp[0] as Rect2).grow(float(rp[2]) + m + 0.1).has_point(p) and SettlementPlanner.poly_dist(p, rp[1]) < float(rp[2]) + m:
+				return true
+		return false
+
+	## Metres from `p` to the middle of the nearest of those roads; `most` where none is nearer.
+	func road_m(p: Vector2, most: float) -> float:
+		var out := most
+		for rp: Array in _roads_here(p, most):
+			if (rp[0] as Rect2).grow(out + 0.1).has_point(p):
+				out = minf(out, SettlementPlanner.poly_dist(p, rp[1]))
+		return out
+
+	func _roads_here(p: Vector2, m: float) -> Array:
+		var c: Vector2 = hm["pos"]
+		if not _road_parts_made:
+			_road_parts_made = true
+			for rd: Dictionary in design.plan.get("roads", []):
+				var pts: PackedVector2Array = rd["points"]
+				for from in range(0, pts.size() - 1, 16):
+					var part := pts.slice(from, from + 17)
+					var box := Rect2(part[0], Vector2.ZERO)
+					for q in part:
+						box = box.expand(q)
+					if SettlementCity.rect_pt_dist(box, c) < ROADS_M:
+						_road_parts.append([box, part, float(rd["half_width"])])
+		assert(p.distance_to(c) + m < ROADS_M - 20.0, "asked too far from the place")
+		return _road_parts
+
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
 	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
 	## (test_region_pages) and the plot sits flush with the street.
@@ -1035,6 +1087,7 @@ class _Ctx:
 	var rows := false
 	var flats: Array = []
 	var _lay := {}
+	var _land := {}                # Vector2i (2 m) -> the country's height there, as long as this place is planned
 
 	func lay_y(p: Vector2) -> float:
 		var q := p * 0.5
@@ -1051,7 +1104,12 @@ class _Ctx:
 		var h := 0.0
 		for a in range(-2, 3):
 			for b in range(-2, 3):
-				h += design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
+				var y: Variant = _land.get(at)
+				if y == null:
+					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+					_land[at] = y
+				h += float(y)
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)

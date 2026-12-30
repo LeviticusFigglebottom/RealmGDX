@@ -69,7 +69,10 @@ func _lay(sd: int, rev: int) -> RegionDesign:
 	d.settlement_knobs = given.get("knobs", {})
 	d.variant_of = given.get("variant_of", Callable())
 	d.set("ruined", given.get("ruined", {}))
+	var read := DataRoot.files_read
+	var t0 := Time.get_ticks_msec()
 	d.setup(bel, s.world_seed, plan, true)
+	print("LAID s%d r%d: %d ms, %d files read" % [sd, rev, Time.get_ticks_msec() - t0, DataRoot.files_read - read])
 	if d.country_rev != rev:
 		print("FAIL asked for number %d, was given %d" % [rev, d.country_rev])
 	return d

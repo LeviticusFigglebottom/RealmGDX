@@ -161,10 +161,11 @@ static func _field_runs(ring: PackedVector2Array, all: Array, streets: Array, he
 			for i in n:
 				steps.append(line[j].lerp(line[j + 1], float(i) / n))
 		steps.append(line[line.size() - 1])
+		var ways := _by(streets, steps)
 		for p in steps:
 			var free := bool(dry.call(p)) and not _by_path(path, p) \
 				and not all.any(func(b: Dictionary) -> bool: return _in_house(b, p, 0.4)) \
-				and not streets.any(func(st: Dictionary) -> bool: return SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) + WAY_CLEAR_M) \
+				and not ways.any(func(runs: Array) -> bool: return _on_way(runs, p)) \
 				and not acres.any(func(o: Dictionary) -> bool: return o != ac and _in_acre(o, p, 0.2)) \
 				and (ring.is_empty() or not Geometry2D.is_point_in_polygon(p, ring) and at_least(ring, p) > 0.6) \
 				and (last == Vector2.INF or absf(float(height.call(p.x, p.y)) - float(height.call(last.x, last.y))) <= DROP_M)
@@ -299,6 +300,21 @@ static func _open_side(q: Dictionary, at: PackedVector2Array, own: Array, out_m:
 
 
 ## The edge along `ring`; `along`: the ways that run beside it instead of crossing it.
+## Of each street the stretches about these points: a road of the country is a street of the place too, and has hundreds of pieces.
+static func _by(streets: Array, pts: PackedVector2Array) -> Array:
+	var rc := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		rc = rc.expand(p)
+	return streets.map(func(st: Dictionary) -> Array: return MarketPlace.Stand._near([[st["points"], st["half_width"]]], rc.grow(float(st["half_width"]) + WAY_CLEAR_M + 1.0)))
+
+
+static func _on_way(runs: Array, p: Vector2) -> bool:
+	for w: Array in runs:
+		if SettlementPlanner.poly_dist(p, w[0]) < float(w[1]) + WAY_CLEAR_M:
+			return true
+	return false
+
+
 static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, all: Array, own: Array, streets: Array, height: Callable, dry: Callable, doors: Array, space := {}) -> Dictionary:
 	var out := {"form": form, "ring": ring, "runs": [], "gates": [], "open": [], "through": [], "faults": [], "along": []}
 	var acres: Array = space.get("acres", [])
@@ -316,13 +332,13 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 		for i in n:
 			at.append(a.lerp(b, float(i) / float(n)))
 	var why: Array[String] = []
+	var ways := _by(streets, at)
 	var near := all.filter(func(b: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(b["pos"], ring) or at[_nearest(at, b["pos"])].distance_to(b["pos"]) < 30.0)
 	for k in at.size():
 		var p := at[k]
 		var w := ""
 		for i in streets.size():
-			var st: Dictionary = streets[i]
-			if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) + WAY_CLEAR_M:
+			if _on_way(ways[i], p):
 				w = "street %d" % i
 				if (q.get("way_streets", []) as Array).has(i):      # where two meet, the one that leads in
 					break

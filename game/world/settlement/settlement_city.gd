@@ -874,11 +874,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				continue
 			var inn := PackedVector2Array()
 			var way: PackedVector2Array = prd["points"]
-			var wl := SettlementPlanner.poly_len(way)
-			var wk := 0.0
-			while wk <= wl:
-				var wp: Vector2 = SettlementPlanner.poly_at(way, wk)[0]
-				wk += 4.0
+			for wp in SettlementPlanner.poly_steps(way, 4.0):
 				if g.inside(wp, -6.0):
 					inn.append(wp)
 				elif not inn.is_empty():
@@ -1080,11 +1076,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			if known.has(String(rd3["id"])):
 				continue
 			var on := false
-			var rl := SettlementPlanner.poly_len(rd3["points"])
-			var rk := 0.0
-			while rk <= rl and not on:
-				on = Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(rd3["points"], rk)[0], b.own_ground)
-				rk += 3.0
+			for rp3 in SettlementPlanner.poly_steps(rd3["points"], 3.0):
+				on = Geometry2D.is_point_in_polygon(rp3, b.own_ground)
+				if on:
+					break
 			if on:
 				b.streets.append({"points": rd3["points"], "half_width": float(rd3["half_width"]), "real": true, "ring": false, "lane": false, "from_m": 0.0, "level": 0, "main": true, "road": String(rd3["id"]), "passing": true})
 		for ps: Dictionary in b.streets:                  # a road that passes through is the town's as far as its own ground goes
@@ -1094,11 +1089,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				if String(prd2["id"]) != String(ps["road"]):
 					continue
 				var in2 := PackedVector2Array()
-				var pl2 := SettlementPlanner.poly_len(prd2["points"])
-				var k2 := 0.0
-				while k2 <= pl2:
-					var q2: Vector2 = SettlementPlanner.poly_at(prd2["points"], k2)[0]
-					k2 += 2.0
+				for q2 in SettlementPlanner.poly_steps(prd2["points"], 2.0):
 					if Geometry2D.is_point_in_polygon(q2, b.own_ground):
 						in2.append(q2)
 					elif in2.size() > 5:

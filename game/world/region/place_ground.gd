@@ -34,8 +34,10 @@ var _junctions: Array = []
 var _bridges_used := {}
 
 
+static var tool_reads_anew := false   # tests only: the table from the disk at every question, as it was
+
 static func data() -> Dictionary:
-	return DataRoot.load_json(REL)
+	return DataRoot.load_json(REL) if tool_reads_anew else DataRoot.shared_json(REL)      # asked for every kind and every spot: read once (a wide country read it 25,000 times)
 
 
 ## A kind's ground with its word's common numbers beneath it; {} for a kind that has none.
@@ -300,13 +302,18 @@ func _on_land(row: Dictionary, near: Vector2, rch: float) -> Array:
 		_asked_h[n] = design.design_heights(xs, zs)
 	var h: PackedFloat64Array = _asked_h[n]
 	var out: Array = []
+	var rds: PackedFloat32Array = _roads["d"]           # (_road_m, for thousands of points)
+	var rn := int(_roads["n"])
+	var ro: Vector2 = _roads["o"]
+	var rc := float(_roads["cell"])
+	var less := lh.length() * 0.6
 	for j in range(m, w - m):
 		for i in range(m, w - m):
 			var p := o + Vector2(i, j) * STEP
 			var far := p.distance_to(near)
 			if far > rch or maxf(absf(p.x), absf(p.y)) < RegionDesign.HALF_B + 24.0:
 				continue
-			var rd := _road_m(p) - lh.length() * 0.6
+			var rd := maxf(float(rds[clampi(int(floor((p.y - ro.y) / rc)), 0, rn - 1) * rn + clampi(int(floor((p.x - ro.x) / rc)), 0, rn - 1)]) - 3.0, 0.0) - less
 			if rd < off.x - 16.0 or rd > off.y:
 				continue
 			var k := j * w + i
@@ -620,10 +627,8 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 	var half := Vector2(ca * lh.x + sa * lh.y, sa * lh.x + ca * lh.y)
 	var mine := Rect2(c - half, half * 2.0)
 	var wide := mine.grow(float(cl["site_m"]))
-	for st: Dictionary in design.sites:
-		for kr: Rect2 in st["keep_rects"]:
-			if kr.intersects(wide):
-				return _no(g + ":site")
+	if _near_sites(wide):
+		return _no(g + ":site")
 	# The footprint, each 2 m: roads, water, relief.
 	var xs := PackedFloat64Array()
 	var zs := PackedFloat64Array()
@@ -754,6 +759,31 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 	if (road[0] as Vector2).is_finite() and float(road[2]) < 70.0 and not g in ["bridge"]:
 		x["way"] = PackedVector2Array([c + Poi.turn_yaw(yaw, Vector2(0.0, lh.y)), road[0]])
 	return _record(kind, row, c, y, yaw, lh, pads, x)
+
+
+var _site_rects := {}                   # Vector2i (SITE_CELL_M) -> the kept ground of what the design has laid there; asked for every spot, and no site is added while places are sought
+var _site_rects_of := -1
+const SITE_CELL_M := 64.0
+
+## Does any site keep ground that `rc` would take?
+func _near_sites(rc: Rect2) -> bool:
+	if _site_rects_of != design.sites.size():
+		_site_rects_of = design.sites.size()
+		_site_rects.clear()
+		for st: Dictionary in design.sites:
+			for kr: Rect2 in st["keep_rects"]:
+				for j in range(floori(kr.position.y / SITE_CELL_M), floori(kr.end.y / SITE_CELL_M) + 1):
+					for i in range(floori(kr.position.x / SITE_CELL_M), floori(kr.end.x / SITE_CELL_M) + 1):
+						var key := Vector2i(i, j)
+						if not _site_rects.has(key):
+							_site_rects[key] = []
+						(_site_rects[key] as Array).append(kr)
+	for j in range(floori(rc.position.y / SITE_CELL_M), floori(rc.end.y / SITE_CELL_M) + 1):
+		for i in range(floori(rc.position.x / SITE_CELL_M), floori(rc.end.x / SITE_CELL_M) + 1):
+			for kr: Rect2 in _site_rects.get(Vector2i(i, j), []):
+				if kr.intersects(rc):
+					return true
+	return false
 
 
 ## The two banks of a channel: dry, off the roads, near one level, and made level where a thing stands on them.

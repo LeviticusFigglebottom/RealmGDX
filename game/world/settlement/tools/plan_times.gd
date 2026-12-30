@@ -4,6 +4,9 @@ extends SceneTree
 ## The first country is planned once unsaid (tables read, scripts loaded), then every seed in each revision.
 
 
+const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -26,8 +29,7 @@ func _run() -> void:
 
 
 func _one(sv: int, rev: int, say: bool) -> void:
-	var s := ValleySession.new()
-	s.boot({"seed": sv, "jump_in_year": 2, "player_slots": [0], "preset": "old_empire"})
+	var s: ValleySession = JourneyCountry.begin(sv, "old_empire", rev)
 	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
 	var given: Dictionary = SettlementPlanner.journey_inputs(s, plan, RegionLay.key_of(s.world_seed, s.active_settlement_id))
 	var bel := ValleyLandscapeBuilder.new()

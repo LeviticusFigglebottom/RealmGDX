@@ -367,6 +367,8 @@ class Stand:
 		var h := half(type)
 		var x := Vector2(dir.y, -dir.x)
 		if not off_space:
+			if not (sp["rect"] as Rect2).grow(0.5).has_point(p):
+				return false
 			for c: Vector2 in [Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(h.x, -h.y), Vector2(-h.x, -h.y)]:
 				if not Geometry2D.is_point_in_polygon(p + x * c.x + dir * c.y, sp["poly"]):
 					return false
@@ -934,23 +936,36 @@ static func _holes(rec: Dictionary, design: RegionDesign) -> Array:
 
 ## Pads for what is left of grass where none should be (_holes), when all the ground of the place is laid: it is trodden like the
 ## ground beside it.
+const MEND_M := 40.0
+
 static func mend(rec: Dictionary, design: RegionDesign) -> PackedFloat64Array:
 	var out := PackedFloat64Array()
 	if not (rec.get("space", {}) as Dictionary).has("rect"):
 		return out
 	var name := String(rec["space"].get("mat", ""))
 	var pads: PackedFloat64Array = design.site_pads
+	var by := (rec["space"]["rect"] as Rect2).grow(MEND_M)
+	var near := PackedInt32Array()                 # the pads about the square, in their order: not the whole country's for every hole
+	for q0 in range(0, pads.size(), 8):
+		if pads[q0 + 4] >= 0.0 and by.has_point(Vector2(pads[q0], pads[q0 + 1])):
+			near.append(q0)
 	for one: Array in _patches(rec, design):
 		if name == "" and one.size() * HOLE_S * HOLE_S >= SCRAP_M2:
 			continue
 		for p: Vector2 in one:
 			var y := 0.0
 			var least := INF
-			for q in range(0, pads.size(), 8):
+			for q in near:
 				var far := p.distance_squared_to(Vector2(pads[q], pads[q + 1]))
-				if pads[q + 4] >= 0.0 and far < least:
+				if far < least:
 					least = far
 					y = pads[q + 3]
+			if least > MEND_M * MEND_M * 0.9:         # none so near: one outside may be nearer
+				for q in range(0, pads.size(), 8):
+					var far := p.distance_squared_to(Vector2(pads[q], pads[q + 1]))
+					if pads[q + 4] >= 0.0 and far < least:
+						least = far
+						y = pads[q + 3]
 			out.append_array([p.x, p.y, HOLE_S * 0.75, y, float(F.Mat.get(name, F.Mat.DIRT)), 0.0, 0.0, 0.5])
 	return out
 

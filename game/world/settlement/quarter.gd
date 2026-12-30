@@ -415,8 +415,7 @@ static func side_lane(g: SettlementCity.Ground, place: Dictionary, s: int, ent: 
 				if VillageShape.water_m(design, p) < 22.0:
 					break
 				climb += absf(g.cx.lay_y(p) - g.cx.lay_y(line[k - 1]))
-				for rd: Dictionary in design.plan.get("roads", []):
-					room = minf(room, SettlementPlanner.poly_dist(p, rd["points"]) + maxf(18.0 - float(k) * 4.0, 0.0))
+				room = minf(room, g.cx.road_m(p, room) + maxf(18.0 - float(k) * 4.0, 0.0))
 				line.append(p)
 			if line.size() < 6 or room < 15.0:
 				continue
@@ -798,17 +797,13 @@ static func _passing(b: SettlementCity.Build, mid: Vector2) -> void:
 		if had.has(String(rd["id"])) or SettlementPlanner.poly_dist(mid, rd["points"]) > 34.0:
 			continue
 		var near := PackedVector2Array()
-		var L := SettlementPlanner.poly_len(rd["points"])
-		var k := 0.0
-		while k <= L:
-			var p: Vector2 = SettlementPlanner.poly_at(rd["points"], k)[0]
+		for p in SettlementPlanner.poly_steps(rd["points"], 4.0):
 			if p.distance_to(mid) < 95.0:
 				near.append(p)
 			elif near.size() > 5:
 				break
 			else:
 				near.clear()
-			k += 4.0
 		if near.size() > 5:
 			var st := {"points": near, "half_width": float(rd["half_width"]), "real": true, "ring": false, "lane": false, "from_m": 0.0, "level": 0, "main": true, "road": String(rd["id"]), "passing": true}
 			b.streets.append(st)
@@ -899,7 +894,7 @@ static func at_the_edge(b: SettlementCity.Build, place: Dictionary, type: String
 				if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o1, h, 0.8) \
 						or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
 					continue
-				if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
+				if b.g.cx.by_road(at, h.y + 0.8):
 					continue
 				b.g.take_all(SettlementCity.foot_rects(at, h, -o1, 1.5))
 				return [at, -o1]
@@ -966,10 +961,9 @@ static func _run(b: SettlementCity.Build, from: Vector2, away: Vector2, most: fl
 				or not RegionSites.pad_allowed(cx.design, PackedFloat64Array([p.x, p.y, 2.0, 0.0, -1.0, 0.0, 0.0, 1.0])):
 			cx.miss("acre")
 			break
-		for rd: Dictionary in cx.design.plan.get("roads", []):
-			if SettlementPlanner.poly_dist(p, rd["points"]) < float(rd["half_width"]) + 2.2:
-				cx.miss("acre_road")
-				return got
+		if cx.by_road(p, 2.2):
+			cx.miss("acre_road")
+			return got
 		last = y
 		got += 3.0
 	return got
