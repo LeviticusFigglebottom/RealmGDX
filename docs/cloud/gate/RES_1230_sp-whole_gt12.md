@@ -1,8 +1,8 @@
-# Result 1230_sp-whole_gt12 (part, 29 to come, by GT12, 20:28 UTC)
+# Result 1230_sp-whole_gt12 (part, 28 to come, by GT12, 20:30 UTC)
 - branch: claude/lead-r29-build @ e7710a3ffb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **7 pass, 4 not, 29 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **8 pass, 4 not, 28 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-**GT12 holds: test_z_view_kept, test_life_permadeath, test_sk_river, test_sk_magic_binding, test_camp_days_e2e, test_enlist_serve, test_life_births_deaths, test_n_tavern_e2e, test_play_log, test_sk_bars, test_story_fight, test_town_own_week, test_w_fix_ruler_live, test_war_lose, test_homes_enter, test_kin_greets_ruler, test_n_hunt_e2e, test_town_near_places, test_dg_country_build_e2e, test_life_companion_falls, test_n_cold_e2e, test_siege_own_town_faults, test_w_court_live, test_war_band_journey, test_dg_hamlet_e2e, test_config_live_quests.again, test_sk_acts.again, test_take_over_anyone.again, test_wild_scenic_stand.again.** What is not named here or below is free.
+**GT12 holds: test_sk_river, test_life_permadeath, test_sk_magic_binding, test_camp_days_e2e, test_enlist_serve, test_life_births_deaths, test_n_tavern_e2e, test_play_log, test_sk_bars, test_story_fight, test_town_own_week, test_w_fix_ruler_live, test_war_lose, test_homes_enter, test_kin_greets_ruler, test_n_hunt_e2e, test_town_near_places, test_dg_country_build_e2e, test_life_companion_falls, test_n_cold_e2e, test_siege_own_town_faults, test_w_court_live, test_war_band_journey, test_dg_hamlet_e2e, test_config_live_quests.again, test_sk_acts.again, test_take_over_anyone.again, test_wild_scenic_stand.again.** What is not named here or below is free.
 
 Part 6 of 6 of the whole measure (SP, 18:05 UTC), on e7710a3ffb: d972e8f90c with baked caches. Requests go before it.
 
@@ -22,6 +22,7 @@ Part 6 of 6 of the whole measure (SP, 18:05 UTC), on e7710a3ffb: d972e8f90c with
 | test_take_over_anyone | e7710a3f | **FAIL** rc=1 | 299 | 4.8 | 0 | 1 |
 | test_town_givers | e7710a3f | pass | 300 | 4.7 | 0 | 1 |
 | test_wild_scenic_stand | e7710a3f | **FAIL** rc=1 | 1616 | 5.5 | 0 | 1 |
+| test_z_view_kept | e7710a3f | pass | 253 | 4.7 | 0 | 1 |
 
 **test_config_live_quests** @ e7710a3f (rc=1, 50 s)
 ```
