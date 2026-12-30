@@ -1469,21 +1469,6 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		float(moveset.get("poise_damage", 1.0)) * 18.0, moveset.get("contact_point", null))
 
 
-## An arrow finds a body that had noticed nobody: it cries out as one that has seen him does (it was awake at once, so it never
-## did), and those by it who can see it struck come too. Without this a room was shot empty one by one, the others standing by.
-const STRUCK_SEEN_M := 9.0
-static var planted_deaf := false      # (tests)
-
-func _struck_from_the_dark(rec: Dictionary, slot: int) -> void:
-	if planted_deaf:
-		return
-	DelveWits.call_for_help(occupants, rec, slot, S, "wake")
-	for o: Dictionary in occupants:
-		if o != rec and bool(o.alive) and not bool(o.awake) and not bool(o.get("lurk", false)) and int(o.get("called_slot", -1)) < 0 \
-				and (Vector3(o.cell) - Vector3(rec.cell)).length() * S <= STRUCK_SEEN_M and not parted(Vector3(rec.cell), Vector3(o.cell)):
-			o["called_slot"] = slot
-
-
 func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0, contact: Variant = null) -> Dictionary:
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
@@ -1500,8 +1485,6 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var knew := bool(rec.awake)
 	if from_afar:
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
-		if not bool(rec.awake) and bool(rec.alive):
-			_struck_from_the_dark(rec, slot)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))

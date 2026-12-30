@@ -179,11 +179,16 @@ static func days(session: Object) -> int:
 
 static func severity(session: Object) -> float:
 	var st := state_of(session)
-	if st == null or st.siege.is_empty():
+	return severity_of(session, st.siege) if st != null else 0.0
+
+
+## The shortage of one siege's record: the walked one, or one he rode away from (`away`).
+static func severity_of(session: Object, sg: Dictionary) -> float:
+	if sg.is_empty():
 		return 0.0
 	var d := doc()
-	var eff := float(maxi(0, days(session) - int(st.siege.get("relief_days", 0))))
-	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(st.siege.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
+	var eff := float(maxi(0, maxi(0, (_tick_of(session) - int(sg.since_tick)) / 1440) - int(sg.get("relief_days", 0))))
+	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(sg.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
 
 
 static func truce_on(session: Object, slot: int) -> bool:
@@ -202,6 +207,12 @@ static func market_shut(session: Object, _slot: int = 0) -> bool:
 	return days(session) >= int(doc().get("suspend_after_days", 3))
 
 
+## Town `sid` is the besieged one he is in, and a truce holds there.
+static func under_truce(session: Object, sid: int) -> bool:
+	var st := state_of(session)
+	return st != null and not st.siege.is_empty() and int(st.siege.sid) == sid and st.slots.keys().any(func(sl: Variant) -> bool: return truce_on(session, int(sl)))
+
+
 ## After every Chronicle price sync (ValleySession, one line): the siege's shortage on the town's stall.
 static func apply_market(session: Object) -> void:
 	var sf: Variant = session.get(&"surfaces") if session != null else null
@@ -210,6 +221,7 @@ static func apply_market(session: Object) -> void:
 	var surf := sf as ValleySurfaces
 	var st := state_of(session)
 	var d := doc()
+	_press_country(session, surf, st)
 	var here := int(session.get(&"active_settlement_id"))
 	var on := st != null and not st.siege.is_empty() and int(st.siege.sid) == here
 	var sev := severity(session) if on else after_severity(session, here)
@@ -225,6 +237,41 @@ static func apply_market(session: Object) -> void:
 	for g2: Variant in surf.market.stock.keys():
 		surf.market.stock[g2] = maxi(0, roundi(float(int(surf.market.stock[g2])) * keep) + int(st.siege.get("grain_in", 0)) * (1 if on and String(g2) == "grain" else 0))
 	surf.market_closed_reason = words("market_shut") if on and market_shut(session) else ""
+
+
+## The same shortage for the country's own markets (SettlementServices.open_market reads it): the siege he stands in, those he rode
+## away from, and what the ended ones left. Before, only the board of the walked town knew of a siege: the counters of a besieged
+## country town sold at the usual price.
+static func _press_country(session: Object, surf: ValleySurfaces, st: State) -> void:
+	surf.siege_press = {}
+	if st == null or planted_blind_stalls:
+		return
+	var sieges := {}
+	for a: Dictionary in st.away + ([st.siege] if not st.siege.is_empty() else []):
+		sieges[int(a.sid)] = a
+	for r: Dictionary in st.history:
+		if not sieges.has(int(r.sid)):
+			sieges[int(r.sid)] = {}
+	for sid: int in sieges:
+		var sg: Dictionary = sieges[sid]
+		var sev := severity_of(session, sg) if not sg.is_empty() else after_severity(session, sid)
+		if sg.is_empty() and sev <= 0.0:
+			continue
+		var d := doc()
+		var shut := not sg.is_empty() and (market_shut(session) if sg == st.siege else true)
+		surf.siege_press[sid] = {"food": 1.0 + (float(d.get("food_price_max_mult", 2.5)) - 1.0) * sev,
+			"other": 1.0 + (float(d.get("other_price_max_mult", 1.4)) - 1.0) * sev,
+			"keep": 1.0 - (1.0 - float(d.get("stock_min_frac", 0.3))) * sev, "grain_in": int(sg.get("grain_in", 0)),
+			"shut": words("market_shut") if shut else ""}
+
+
+static var planted_blind_stalls := false      # tests: the country's stalls know nothing of a siege, as before
+
+
+## What the siege of town `sid` makes of a good's price there (1 without one).
+static func press_on(surf: ValleySurfaces, sid: int, good: String) -> float:
+	var p: Dictionary = surf.siege_press.get(sid, {})
+	return float(p.get("food" if good in (doc().get("food_goods", ["grain"]) as Array) else "other", 1.0)) if not p.is_empty() else 1.0
 
 
 # ------------------------------------------------------------------ after the siege
@@ -764,12 +811,14 @@ func choices(slot: int) -> Array:
 	var st := state()
 	var ss := st.slot_state(slot)
 	var truce := truce_on(s, slot)
-	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not ValleyBattle.of(host).is_active()
+	var fighting := ValleyBattle.of(host).is_active()
+	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not fighting
+	var not_now := words("fighting") if fighting else words("once_a_day")
 	var sd: Dictionary = d.get("sneak", {})
 	var bd: Dictionary = d.get("bargain", {})
-	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else words("once_a_day")),
+	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else not_now),
 		"enabled": assault_free})
-	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else words("once_a_day"), "enabled": assault_free})
+	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else not_now, "enabled": assault_free})
 	var sneak_free := int(ss.get("sneak_day", -1)) != today
 	out.append({"id": "sneak", "text": words("sneak") % [int(sd.get("cost_cp", 30)), roundi(sneak_chance(slot) * 100.0)],
 		"hint": "" if sneak_free else words("once_a_day"), "enabled": sneak_free and _coin(slot) >= int(sd.get("cost_cp", 30))})

@@ -66,6 +66,47 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 	return s
 
 
+## More people of the town for a store that stands already (data/ai/flagon_house.json): persons and what they are to each other,
+## each once. Whoever has died, or whose post an heir has, is in the town's lives and is not made again. Returns how many came.
+static func add_house(s: Object, doc: Dictionary) -> int:
+	var base: Dictionary = (s.lives as Dictionary).get("base", {})
+	var fresh: Array = []
+	for p: Dictionary in doc.get("people", []):
+		if int(s.person_by_key(StringName(String(p["key"])))) != 0 or base.has(String(p["key"])):
+			continue
+		var spec := p.duplicate(true)
+		spec.home = int(s.place_by_key(StringName(String(p.get("home", "inn")))))
+		spec.location = s.venue
+		s.add_person(spec)
+		fresh.append(String(p["key"]))
+	for r: Array in doc.get("relationships", []):
+		var from := int(s.person_by_key(StringName(String(r[0]))))
+		var to := int(s.person_by_key(StringName(String(r[1]))))
+		if from == 0 or to == 0 or not (String(r[0]) in fresh or String(r[1]) in fresh):
+			continue
+		var b := 0
+		for bn: String in r[4]:
+			for bit: int in E.BOND_NAMES:
+				if StringName(E.BOND_NAMES[bit]) == StringName(bn):
+					b |= bit
+		s.set_rel(from, to, int(r[2]), int(r[3]), b)
+	for ev: Dictionary in (doc.get("events", []) if not fresh.is_empty() else []):
+		var actors: Array = []
+		for a: Array in ev["actors"]:
+			actors.append([int(s.person_by_key(StringName(String(a[0])))), int(a[1])])
+		if actors.any(func(a: Array) -> bool: return int(a[0]) == 0):
+			continue
+		var at := int(s.tick) - int(ev["ago"])
+		var id: int = s.emit_event(&"Deed", actors, int(s.place_by_key(StringName(String(ev["place"])))), int(float(ev["magnitude"]) * 65536.0),
+			StringName(String(ev["subkind"])), [0, 0], [0, 0], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
+			E.O_CHRONICLE, E.deed_kind(StringName(String(ev["deed"]))), at)
+		for h: Array in ev["holders"]:
+			var who := int(s.person_by_key(StringName(String(h[0]))))
+			if who != 0:
+				s.add_info(who, id, int(h[1]), int(h[2]), int(h[3]), 0, 200, at)
+	return fresh.size()
+
+
 ## The cast as the active theme names it (B5; generic): the theme's `people/names.json` `cast` renames people (name,
 ## first) and places (name) by key; keys it leaves out, and every theme without the file, keep the cast as it is.
 static func themed_cast(cast: Dictionary) -> Dictionary:

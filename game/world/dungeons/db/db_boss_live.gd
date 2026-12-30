@@ -631,7 +631,8 @@ func _phases(evs: Array, striker: int) -> void:
 		_gaze_off(rec)
 		_show_phase(rec, int(ev.phase))
 		_mark_phase(int(ev.phase))
-		_say(DbBossBook.line(card, "phases/%d" % int(ev.phase)))
+		var by_blows := DbBossBook.line(card, "hall/phase_%d_by_blows" % int(ev.phase)) if event != null and not event.by_deed else ""
+		_say(by_blows if by_blows != "" else DbBossBook.line(card, "phases/%d" % int(ev.phase)))      # (what its words speak of has to have happened)
 		_cue(int(ev.phase))
 		var acts: Array = (ev.room as Array).duplicate()
 		if not _adds_called and (fight.phase_row(int(ev.phase)).get("room", []) as Array).is_empty():

@@ -27,6 +27,7 @@
   "command": {"men_per_soldier": 12.0, "field_min": 10, "field_max": 18, "share_min": 0.4, "share_max": 0.6, "wall_worth": 2.0, "breach_worth": 1.2,
     "top_share": 0.4, "climb_s": 90.0, "climb_reach_m": 3.0, "breach_days": 2, "sally_chance": 0.4, "mend_cp": 40},
   "words": {
+    "fighting": "There is fighting before the town already",
     "taken": "%s has fallen: %s holds it now.",
     "men": "%d men",
     "done": "%d in a hundred",

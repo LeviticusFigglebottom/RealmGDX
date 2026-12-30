@@ -127,7 +127,7 @@ func _mount(fresh := true) -> DbBossLive:
 
 func _tick(bl: DbBossLive, secs: float, each := Callable()) -> void:
 	for i in int(secs * 30.0):
-		if hero.vitals.hp < 20.0:
+		if hero.vitals.hp < hero.vitals.max_hp * 0.6:             # (he outlives every row: one who has fallen is nobody to fight)
 			hero.vitals.hp = hero.vitals.max_hp
 		if bl.best != null:
 			bl.best.tick_combat(1.0 / 30.0, [{slot = 0, actor = hero, untouchable = false, gait = "walk"}])
@@ -197,6 +197,8 @@ func _hall() -> void:
 		rec["db_seated"] = true
 		_tick(bl, 1.5, func() -> bool: return ev._landing == "")
 		rec["db_seated"] = false
+	var early := ev.pieces._solid("p0")
+	_ok(ev.pieces.state.p0 == "down" and early.is_empty() and ev.pieces.falls.size() == 1 and not ev.pieces._laid.has("p0"), "LE5 until its roof has come there is a stump and no heap", str(early))
 	_put(bl, _by(bl, "p3", 40.0))                          # and away
 	var broke := bl.best.sim_time
 	var hp0 := ai.hp
@@ -339,6 +341,18 @@ func _his_ways() -> void:
 	var bl := _mount()
 	var mid := bl.best.world_to_cell(bl._centre_world())
 	var a := _by(bl, "p0", -24.0)
+	# LE17: what is said as a phase begins has happened
+	for deed: bool in [true, false]:
+		bl = _begun(mid, mid + Vector3(60, 0, 0))
+		bl.lines.clear()
+		if deed:
+			bl.event.pieces.state["p0"] = LordPieces.DOWN
+			bl.event._roof_down("p0", [])
+		else:
+			var ai: MonsterAI = bl.boss_rec().ai
+			bl.best._damage_occupant(bl.boss_rec(), ai.max_hp * 0.45 / maxf(ai.damage_multiplier("cut"), 0.05), "cut", 0, Vector3.FORWARD, 0, "melee")
+		var of_roof := bl.lines.any(func(l: String) -> bool: return l.contains("hole in the roof"))
+		_ok(bl.fight.phase == 1 and of_roof == deed, "LE17 %s" % ("the roof has come down, and he looks at the hole" if deed else "brought to it by blows nobody speaks of a hole that is not there"), str(bl.lines))
 	# LE12: he goes back from who hews at him, and what lands meanwhile finds his arm
 	for bold: bool in [false, true]:
 		LordEvent.planted_bold = bold
@@ -363,8 +377,6 @@ func _his_ways() -> void:
 			off[0] = maxf(float(off[0]), (rec.cell as Vector3).distance_to(bl.best.world_to_cell(hero.global_position)) * S)
 			return float(off[0]) > 6.0)
 		went = float(off[0])
-		if not bold:
-			_ok(LordEvent.clip_of(rec) == "gives_way", "LE12 and his body is told that he gives ground", LordEvent.clip_of(rec))
 		if bold:
 			_ok(went < 4.0 and on_arm == 0.0, "LE12 planted: one who knows no care is found", "%.1f m" % went)
 		else:

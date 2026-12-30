@@ -13,6 +13,7 @@ const S := 0.0625
 var live: DbBossLive
 var pieces: LordPieces
 var H: Dictionary
+var by_deed := false                      # the phase that begins now begins by what became of the hall, not by blows
 var arriving := ""                       # "" | "still" | "up" | "to" | "first"
 var charging := ""                       # "" | "scrape" | "run"
 var stone: Array = []                    # [x, z, yaw] where he stands as a pillar for good
@@ -414,7 +415,6 @@ var _hp_was := -1.0
 var _back: Dictionary = {}               # {way, until}
 var _torn := ""                          # the pillar he took in hand
 var _held_until := -1.0                  # the room holds him till then
-const GIVES_WAY_S := 1.5
 static var planted_bold := false         # (test: he never does)
 
 ## Has he an answer to one who runs after him?
@@ -456,7 +456,6 @@ func _gives_ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> b
 		var near := there and not who.is_empty() and live.best.cell_to_world(rec.cell as Vector3).distance_to((who.actor as Node3D).global_position) < float(C.get("meets_m", 5.0))
 		if busy or float(rec.reel_t) > 0.0 or who.is_empty() or now >= float(_back.until) or near and _meets_him():
 			_back = {}
-			_show(rec, "")
 			rec["db_seated"] = false
 			return not busy and float(rec.reel_t) <= 0.0 and _comes_again(rec, who, now)
 		if not there:
@@ -479,7 +478,6 @@ func _gives_ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> b
 		rec.reel_t = 0.0
 		_back = {to = at, way = live.best.paths.way(rec.cell, at, live.best._wide(rec)), i = 0, until = now + float(C.get("for_s", 2.4))}
 		rec["db_seated"] = true
-		_show(rec, "gives_way", GIVES_WAY_S)
 		_say_hall("careful")
 		live._cue(live.fight.phase, "gives_ground")
 		return true
@@ -578,7 +576,9 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 	live._cue(live.fight.phase, "roof_down")
 	if live.finished or live.fight == null:
 		return
+	by_deed = true
 	live._phases(live.fight.on_deed({"down": pieces.count(LordPieces.DOWN)}), maxi(0, int(live.boss_rec().get("hurt_by_slot", 0))))
+	by_deed = false
 	write()
 
 
@@ -587,7 +587,6 @@ func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	if not _back.is_empty():
 		_back = {}
-		_show(rec, "")
 		rec["db_seated"] = false
 	_stop_charge(rec)
 	if _at_stone:
