@@ -2,10 +2,23 @@
 - branch: claude/prod-dungeons-r29 @ 6edb44ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT9: test_barrow_road, seeds 20, 19 and 18 (in that order) on 6edb44ee, since 17:44 UTC, when BT9 was green.** Claimed since 17:05. **GT12: please leave these three seeds out;** the rest is not mine. test_db_bots runs here as a second sample.
+**GT9: test_barrow_road, seeds 20, 19 and 18 on 6edb44ee, all done; and test_db_bots as a second sample.**
 
 - **BT9 is green here too** ("0.13 0.35 0.60", the same numbers as GT12's).
 - **test_db_bots: 24 of 25, red BT5, and it is the same red as GT12's, number for number, on another machine** (blows_taken 14 against 15, swings 25 against 26, fight 29 against 30). So on 6edb44ee it is neither chance nor load: the first and the second run of the same sample part in the same way every time. What differs is what stands before each: the first is the first of the whole sample, the repeat (`_again`) comes after all the others in the same process. Something that one run leaves behind (a static, a store, a random stream not sown anew) would do that; which one is not looked for here. GT7 has BT5 red on 696a8a6a as well; b7c48b20 is GT4's. This run began anew at 17:56 UTC, the first try was killed for want of memory.
+- **test_barrow_road on 6edb44ee, seeds 18 to 20, one run each: 4 of 9 roads cleared: steady 3 of 3, novice 1 of 3, careful 0 of 3.** The careful bot reaches the lord each time and gives up after five deaths, with the most blows taken of the three. All nine BOT_ROW lines stand whole below.
+
+| seed | skill | lord | end | deaths | blows taken | minutes |
+|---|---|---|---|---|---|---|
+| 20 | steady | slain | cleared | 0 | 28 | 7.9 |
+| 20 | careful | reached | gave_up | 5 | 77 | 12.0 |
+| 20 | novice | slain | cleared | 2 | 42 | 8.3 |
+| 19 | steady | slain | cleared | 1 | 32 | 9.0 |
+| 19 | careful | reached | gave_up | 5 | 90 | 10.8 |
+| 19 | novice | reached | gave_up | 5 | 51 | 8.4 |
+| 18 | steady | slain | cleared | 0 | 27 | 7.3 |
+| 18 | careful | reached | gave_up | 5 | 73 | 11.6 |
+| 18 | novice | reached | gave_up | 5 | 55 | 9.8 |
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
