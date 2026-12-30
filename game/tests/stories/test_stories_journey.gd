@@ -264,7 +264,7 @@ func _run() -> void:
 	LJ.press_card(v, "drill")
 	await _frames(4)
 	var ways := LJ.card_ids(v)
-	var said := LJ.hint_of(v, "story:along")
+	var row_says := LJ.hint_of(v, "story:along")
 	LJ.press_card(v, "story:along")
 	for _i in 6000:
 		await process_frame
@@ -274,17 +274,17 @@ func _run() -> void:
 	# the first evening: the same day, in the world, before the one who marches beside him
 	var recruit := String(cast["recruit"]["name"])
 	var evening := e.now_min
-	_gate("SJ11a", ways.find("close") == 0 and ways.find("story:along") == 1 and said.contains("rest of the day goes by") and e.day == d0 and e.hour() >= 17.5
-		and LJ.prompt(v).contains(recruit), "his own time stands first, the other row says what it takes, and the same evening he stands in the world beside the recruit", [ways, said, d0, e.day, e.hour(), LJ.prompt(v)])
+	_gate("SJ11a", ways.find("close") == 0 and ways.find("story:along") == 1 and row_says.contains("rest of the day goes by") and e.day == d0 and e.hour() >= 17.5
+		and LJ.prompt(v).contains(recruit), "his own time stands first, the other row says what it takes, and the same evening he stands in the world beside the recruit", [ways, row_says, d0, e.day, e.hour(), LJ.prompt(v)])
 	# another story of his runs out tomorrow: the row says so before he goes
 	e.runs(0)["petition"] = {"line": "petition", "state": "active", "stage": "a2", "cast": e.cast_line(ValleyStories.snapshot(s), "petition"), "vars": {}, "started": e.day, "stage_day": e.day,
 		"clock_due": e.day + 1, "history": [], "ending": "", "notes": [], "world": {}, "seen": e.day}
 	await _talk(v, "highroad")
 	LJ.press_card(v, "pack")
 	await _frames(4)
-	said = LJ.hint_of(v, "story:along")
+	row_says = LJ.hint_of(v, "story:along")
 	var its := String(StoryEngine.line("petition")["title"])
-	_gate("SJ11b", said.contains("The night goes by") and said.contains(its), "what of his own runs out meanwhile stands on the row by its name", said)
+	_gate("SJ11b", row_says.contains("The night goes by") and row_says.contains(its), "what of his own runs out meanwhile stands on the row by its name", row_says)
 	e.runs(0).erase("petition")
 	LJ.press_card(v, "story:along")
 	for _i in 6000:

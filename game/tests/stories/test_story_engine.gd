@@ -339,10 +339,10 @@ func _run() -> void:
 	var stages: Array = w["at"]
 	_gate("SE10", int(w["longest"]) <= 28 * 60 and stages.has("tentless") and stages.has("fires") and stages.size() >= 6 and int(w["days"]) <= 8,
 		"the War by the first answer, always along: no card holds more than 28 hours", w)
-	var def := StoryEngine.line("war")
-	def["stages"]["march"]["wait_days"] = 3
+	var war := StoryEngine.line("war")
+	war["stages"]["march"]["wait_days"] = 3
 	var w2 := _marched(snap)
-	def["stages"]["march"]["wait_days"] = 1
+	war["stages"]["march"]["wait_days"] = 1
 	_gate("SE10p", int(w2["longest"]) > 28 * 60, "planted: a march of three days in one piece is caught", w2)
 	var el := StoryEngine.new()
 	el.join(0)
