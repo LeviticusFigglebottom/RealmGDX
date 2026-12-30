@@ -11,6 +11,10 @@ home town's talk alone (`reach/roles.md`, "Not done").
 | The one store | whoever is courted is entered there as those are who saw a crime (`ValleyLawTowns.enrol`), and is not let go again (`ValleyFamily.keeps`); the suitor's row keeps `town` | saved with the family |
 | Wed | the next morning, 07:00 to 20:00, before the well or cross in the middle of **their** town | `ValleyFamily.wedding_place` |
 | After | the talk with husband or wife has "Our family", and is said as to one's own; children come as at home; they keep their house and their work in their town | `SettlementTalk._acquaint` |
+| Live | he buys an empty house in **their** town: husband or wife lives there from that hour, walks home to it, keeps their work, and meets him at its door; the town is told once. Shut for its upkeep, they sleep in the old house until it is paid. With a house there already they move in on the wedding day | `ValleyFamily.country_house` -> `SettlementCrowd.rehome` -> `SettlementPeople.rehouse` |
 
-**Not done:** husband or wife does not move into a house he buys there: the crowd cannot give somebody another home. They are met where they
-work and live. The child is a row in the family's book, as in the home town.
+A house he has in **another** town is no home for the family: husband or wife stays where their work is (before 30 December the home town's own
+people would have been given a door a day's walk away). Nothing new is saved: where they live follows from the deed and the marriage.
+
+**Not done:** a country house has no room to walk into, so they are met at its door and not beside the hearth. The child is a row in the
+family's book, as in the home town.

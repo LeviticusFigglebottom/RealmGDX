@@ -486,7 +486,33 @@ func _home_node() -> Node:
 	return null
 
 
+## The country house the spouse of `slot` lives in with him: {sid, building, site}, {} where they are of Belorgard or he has none in their town.
+func country_house(slot: int) -> Dictionary:
+	var tw := town_of(spouse_key(slot))
+	var w := _home_node() as ValleyWeave
+	if tw == null or w == null or planted == "stays":
+		return {}
+	var h := w.bought_home(slot)
+	return {"sid": int(h["sid"]), "building": String((h["building"] as Dictionary)["id"]), "site": String(h["site"])} \
+		if h.has("sid") and int(h["sid"]) == int(tw.rec.get("settlement_id", 0)) else {}
+
+
+## Moves them there, and back when it is no longer theirs to live in; the town asked last is let go when they are of another.
+func _keep_country_home(slot: int) -> void:
+	var sc := SettlementTalk.crowd_of(host)
+	if sc == null:
+		return
+	var h := country_house(slot)
+	var sid := int(h.get("sid", 0))
+	if _country_sid != 0 and _country_sid != sid:
+		sc.rehome(_country_sid, {})
+	_country_sid = sid
+	if sid != 0:
+		sc.rehome(sid, {spouse_key(slot): String(h["building"])})
+
+
 func _keep_spouse_home(slot: int) -> void:
+	_keep_country_home(slot)
 	var r := _residents()
 	if r == null:
 		return
@@ -518,6 +544,9 @@ func _keep_spouse_home(slot: int) -> void:
 
 
 func spouse_home(slot: int) -> String:
+	var away := country_house(slot)
+	if not away.is_empty():
+		return ValleyWeave.town_lot(String(away["site"]))
 	var r := _residents()
 	var key := String((state(slot).get("spouse", {}) as Dictionary).get("key", ""))
 	var ag := r.agent(key) if r != null and key != "" else null
@@ -708,8 +737,10 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 
 # ------------------------------------------------------------------ the country's towns (docs/cloud/n/reach/country_family.md)
 
-## Tests only: "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would.
+## Tests only: "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would. "stays": husband or
+## wife stays in the old house whatever he buys in their town.
 static var planted := ""
+var _country_sid := 0          # the settlement whose crowd was last told where his husband or wife lives
 
 
 ## The town that resident `key` lives in, null for one of the home town.
@@ -1086,7 +1117,10 @@ func hold_wedding(slot: int) -> Dictionary:
 	var name := String(sp.get("name", ""))
 	if int(wp["id"]) != 0:
 		_notice(slot, "event.Wedding", word("notice_wed_town") % [String(live.get("full_name", "")), name, String(wp["town"])])
-		_toast(word("toast_wed_town") % [name, _first(npc), String(wp["town"])])
+		if country_house(slot).is_empty():
+			_toast(word("toast_wed_town") % [name, _first(npc), String(wp["town"])])
+		else:
+			_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])      # he has a house there already: they move in
 	else:
 		_notice(slot, "event.Wedding", word("notice_wed") % [String(live.get("full_name", "")), name])
 		_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])

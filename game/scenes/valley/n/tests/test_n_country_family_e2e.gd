@@ -6,6 +6,11 @@ extends "res://scenes/valley/n/tests/test_n_known_e2e.gd"
 ##   CW3 WED      the next morning before all the village: the prompt names the place, the card, the vows; the one store knows them as wed
 ##   CW4 KEPT     after F5 and F9 the talk with husband or wife has "Our family"; nobody else is to be courted
 ##   CW5 CHILD    in the days after a child is born to them, or taken in where husband or wife is old
+##   CW6 HOUSE    he buys the empty house of that village at its door: husband or wife lives there now, goes in there by night, keeps their work,
+##                and meets him at the door; the town is told once
+##   CW7 KEPT     the same after F5 and F9
+##   CW8 SEIZED   the house shut for upkeep: they sleep in the old house again; paid, and they are back (the notice of the bailiff is set by code)
+## Planted: N_COUNTRY_PLANT=stays (husband or wife stays where they were): CW6 to CW8 red.
 ## Planted: N_COUNTRY_PLANT=couples (nobody asks who is wed): CW1 red. =young, with seed=2 (the row is offered to one of 22 who then refuses for being no adult): CW1 red
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_country_family_e2e.gd [-- seed=1]
 
@@ -204,3 +209,86 @@ func _play() -> void:
 	var old := String((v.session.deeds.store.call(&"person", int((vf.state(slot)["spouse"] as Dictionary)["npc_id"])) as Dictionary).get("age_band", "")) == "elder"
 	var told := v.session.notice_feed != null and str(v.session.notice_feed.to_dict(slot)).contains(String(ValleyFamily.word("notice_child_taken" if old else "notice_child")).get_slice("%s", 1).strip_edges())
 	_ok("CW5", (vf.state(slot).get("children", []) as Array).size() == 1 and told and vf.takes_in(slot) == old, "a child comes to them in the days after: born, or taken in where one of them is old (%s)" % str(old), str(vf.state(slot).get("children", [])).left(200))
+	await _own_house(slot, love)
+
+
+## Their house by the crowd's own answer at `hour`: [building he or she is under a roof in, kind].
+func where_at(key: String, hour: float) -> Array:
+	var w := SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key, hour)
+	return [String(w.get("building", "")) if bool(w.get("indoors", false)) else "", String(w.get("kind", ""))]
+
+
+## E at the door of the house `h`; the words of the card that opens.
+func home_door(h: Dictionary) -> String:
+	await shut()
+	for back: float in [0.4, 0.9, 1.4]:
+		await D.run_to(ValleyHomesLife.door_point(h) + (h["out"] as Vector3) * back, h["door"])
+		await D.frames(20)
+		await D.press(&"interact")
+		await D.frames(6)
+		if not LJ.card_ids(v).is_empty():
+			break
+	var out := PackedStringArray()
+	for kind: String in ["Label", "RichTextLabel"]:
+		for n: Node in v.hud_orchestrator.interaction_card.find_children("*", kind, true, false):
+			out.append(String(n.get(&"text")))
+	return " | ".join(out)
+
+
+## How often the town was told since the journey was opened, when what it was told says `part` (0 else).
+func told_times(part: String) -> int:
+	return ValleyWeave.find(v).moved_in if v.session.notice_feed != null and str(v.session.notice_feed.to_dict(v.local_slot)).contains(part) else 0
+
+
+## He lives there: `yes` whether husband or wife should be of the house `bid` tonight and by their own words.
+func _lives(key: String, bld: String) -> Array:
+	var tw := town(rec)
+	var r: Dictionary = (tw.cast["residents"] as Array).filter(func(x: Dictionary) -> bool: return String(x["id"]) == key)[0]
+	var a: SettlementCrowd.Agent = tw.by_key.get(key)
+	return [String(r["home"]) == bld and where_at(key, 2.0) == [bld, "home"], String(r["home"]), where_at(key, 2.0), String(r["work"]), a != null]
+
+
+func _own_house(slot: int, key: String) -> void:
+	var homes := ValleyHomes.of(v.session)
+	var rows := TownDuties.homes_of(v, int(rec["settlement_id"]))
+	if rows.is_empty():
+		_ok("CW6", false, "the village has an empty house", rec["name"])
+		return
+	var h: Dictionary = rows[0]
+	var bld := String((h["building"] as Dictionary)["id"])
+	var bid := int(h["bid"])
+	var before := _lives(key, bld)
+	v.session.surfaces.credit_coin(slot, 1500)          # STAGED: the price is not earned here
+	v.session.purse.reconcile(slot)
+	await hour_to(11.0)
+	await home_door(h)
+	var bought: bool = await D.click("home_buy")
+	await D.frames(60)
+	var after := _lives(key, bld)
+	var town_name := String(h["town"])
+	var words := vf.home_label(slot)
+	_ok("CW6", bought and homes.owner_of(bid) == slot and not bool(before[0]) and bool(after[0]) and after[3] == before[3] and words == String(h["label"]),
+		"he buys %s, and husband or wife lives there now and keeps their work" % h["label"], str([before, after, words]))
+	var tells := told_times("have made their home in %s, in %s" % [h["label"], town_name])
+	await hour_to(22.5)                                  # they walk home to it on their own feet, or are in already
+	await D.frames(240)
+	var w := SettlementTalk.crowd_of(v).whereabouts(int(rec["settlement_id"]), key)
+	var card := await home_door(h)
+	var name := String((vf.state(slot)["spouse"] as Dictionary)["name"])
+	_ok("CW6", String(w.get("building", "")) == bld and bool(w.get("indoors", false)) and card.contains(name) and card.contains("meets you at the door") and tells == 1,
+		"by night they are in it, and meet him at the door; the town is told once", str([w.get("building", ""), w.get("indoors", ""), tells, card.left(200)]))
+	var same := ValleyWeave.find(v).get_instance_id()
+	await reload()
+	vf = ValleyFamily.of(v)
+	homes = ValleyHomes.of(v.session)
+	var so_far := tells if ValleyWeave.find(v).get_instance_id() == same else 0      # (its count goes on where the valley is the same one)
+	await D.frames(90)
+	var kept := _lives(key, bld)
+	_ok("CW7", bool(kept[0]) and told_times("have made their home in") == so_far, "the same after F5 and F9, and not told again", str([kept, told_times("have made their home in")]))
+	homes.home_state(slot, bid)["seized"] = true         # HARNESS: weeks of upkeep owed are test_life_home_country's
+	await D.frames(90)
+	var out := _lives(key, bld)
+	homes.home_state(slot, bid)["seized"] = false
+	await D.frames(90)
+	var back := _lives(key, bld)
+	_ok("CW8", not bool(out[0]) and out[1] == before[1] and out[2] == before[2] and bool(back[0]), "a house shut for its upkeep: they sleep in the old one, and come back when it is open", str([out, back]))
