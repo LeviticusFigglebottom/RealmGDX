@@ -5,6 +5,9 @@ extends SceneTree
 ##   WA3  the dead man goes to the doors by night, knocks once at each and is home by day
 ##   WA6  by daylight somebody speaks of the knock
 ##   WA4  water ends a dust devil at one touch, and so does the rain that comes over it
+##   WA7  who knocks lives alone, who calls in a borrowed voice with one other at most; a snatcher has a snatcher's life and blow, not a griffin's
+##   WA8  who flees and is let be gets away and forgets him; who flees and cannot get away turns on him: none hangs out of reach for good
+##   WA9  what is said to help against the dead man does help
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -71,6 +74,8 @@ func _run() -> void:
 	_water()
 	_talk_of_it()
 	_told()
+	_how_many()
+	_gets_away()
 	_hero.queue_free()
 	_wild.teardown()
 	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
@@ -221,3 +226,70 @@ func _told() -> void:
 			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
 			_ok(said and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is spoken of%s" % [sp, art, " and heard" if heard.has(art) else ""])
 			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)
+
+
+func _how_many() -> void:
+	var most := {}
+	for f: String in DirAccess.get_files_at(DataRoot.path("world/region_biomes")):
+		var doc: Variant = DataRoot.load_json("world/region_biomes/" + f)
+		for m: Dictionary in (doc as Dictionary).get("monsters", []) if doc is Dictionary else []:
+			if String(m.species) in ["vrykolakas", "bone_coyote"]:
+				most[m.species] = maxi(int(most.get(m.species, 0)), int((m.get("n", [1, 99]) as Array)[1]))
+	_ok(int(most.get("vrykolakas", 99)) == 1 and int(most.get("bone_coyote", 99)) == 2, "WA7 the dead man is alone in his crypt, the coyotes are two at most %s" % str(most))
+	var hers := _strength("harpy_flock", 31)
+	var griffin := _strength("griffin", 32)
+	_ok(hers[0] < griffin[0] * 0.7 and hers[1] < griffin[1] and is_equal_approx(hers[2], griffin[2]), "WA7 a snatcher is weaker than a griffin and as quick (life, blow, pace %s against %s)" % [hers, griffin])
+	var rows := (EncounterTuning.doc().encounters as Dictionary).barrow.species as Dictionary
+	var own: Dictionary = rows.harpy_flock
+	rows.erase("harpy_flock")
+	var bare := _strength("harpy_flock", 33)
+	rows["harpy_flock"] = own
+	_ok(bare[0] >= griffin[0] * 0.99, "WA7 planted: without her own row she would have a griffin's life (%.0f)" % bare[0])
+
+
+## [life, blow, pace] of one of them as it stands in the open country.
+func _strength(species: String, key: int) -> Array:
+	var b := _band(species, 1, key)
+	var rec: Dictionary = b.occupants[0]
+	var out := [(rec.ai as MonsterAI).max_hp, float(((rec.ai as MonsterAI).species_data.stats as Dictionary).damage), float(rec.pace)]
+	_wild.send_away(b)
+	return out
+
+
+## Seconds until a wounded one, whose enemy stands where he struck it, no longer minds him; -1 if it never does in a minute.
+func _minds_him(key: int, cure: bool, ground_m := 60.0) -> Dictionary:
+	var b := _band("harpy_flock", 1, key)
+	b.gives_up = cure
+	b.reach_m = ground_m
+	var rec: Dictionary = b.occupants[0]
+	_go(b, 3.0, AT + Vector3(0, 0, 5))
+	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.12
+	rec.hurt_by_slot = 0
+	var out := {forgot = -1.0, far = 0.0, blows = 0, woke = false}
+	var had := _hero.hp
+	_hero.hp = 1.0e6                     # he does not fall: one who lies there is let be anyway
+	b.enemy_attack_resolved.connect(func(_e: Dictionary) -> void: out.blows += 1)
+	_go(b, 60.0, AT + Vector3(0, 0, 5), func(t: float) -> void:
+		out.far = maxf(out.far, b.cell_to_world(rec.cell).distance_to(_hero.global_position))
+		out.woke = out.woke or bool(rec.awake)
+		if out.forgot < 0.0 and out.woke and not bool(rec.awake):
+			out.forgot = t)
+	_hero.hp = had
+	_wild.send_away(b)
+	return out
+
+
+func _gets_away() -> void:
+	var mat := StandardMaterial3D.new()
+	_hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)      # one who has a life to lose
+	var goes := _minds_him(41, true)
+	var hangs := _minds_him(41, false)
+	_ok(goes.woke and goes.forgot >= 0.0 and goes.forgot < 30.0 and goes.far > 15.0, "WA8 a wounded snatcher that is let be gets away and forgets him %s" % str(goes))
+	_ok(hangs.woke and hangs.forgot < 0.0, "WA8 planted: as it was she minds him for good from the edge of her ground %s" % str(hangs))
+	var shut := _minds_him(42, true, 12.0)
+	var shut_was := _minds_him(42, false, 12.0)
+	_ok(shut.forgot >= 0.0 or shut.blows > 0, "WA8 one that cannot get away turns on him or gives it up %s" % str(shut))
+	_ok(shut_was.woke and shut_was.forgot < 0.0 and shut_was.blows == 0, "WA8 planted: as it was she hung there %s" % str(shut_was))
+	var sp: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary).species.vrykolakas
+	var said := (ThemeData.table("monsters/species.json").species.vrykolakas.rumours as Array).any(func(l: String) -> bool: return l.contains("axe") and l.contains("hammer"))
+	_ok(said and float(sp.weak.cut) > 1.0 and float(sp.resist.crush) < 1.0, "WA9 an edge and not a hammer: said, and so")

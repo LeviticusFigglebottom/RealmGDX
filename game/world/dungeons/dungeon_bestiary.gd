@@ -1074,7 +1074,8 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 		t = EncounterTuning.kind(String(ai.species_data.get("archetype_id", "")))
 		if t.is_empty():
 			return
-		rec.pace = maxf(0.1, float(t.get("pace_mps", AI_WALK_MPS)) / AI_WALK_MPS)
+	if t.has("pace_mps"):
+		rec.pace = maxf(0.1, float(t.pace_mps) / AI_WALK_MPS)
 	if t.has("windup_s"):
 		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
 	rec.recover_s = float(t.get("recover_s", rec.recover_s))
