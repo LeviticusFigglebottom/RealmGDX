@@ -26,7 +26,7 @@ static func stone(parent: Node, at: Vector3, wide: Vector2, high: float, secs: f
 	var n := BossSigns.new()
 	n.kind = "stone"
 	n.radius = minf(wide.x, wide.y) * 0.5
-	n._spot(wide, round_spot, 0.15)
+	n._spot(wide, round_spot, 0.32)
 	parent.add_child(n)
 	n.global_position = at + Vector3(0.0, 0.03, 0.0)
 	var m := n._q.material_override as StandardMaterial3D
@@ -34,10 +34,11 @@ static func stone(parent: Node, at: Vector3, wide: Vector2, high: float, secs: f
 	# grit runs out of the roof over all of it, thicker and thicker, and lies pale on the floor: that is seen in the dark as well
 	var many := clampi(int(GRIT * wide.x * wide.y / 62.0), 50, GRIT)
 	var mm := _cubes(n, many, 0.1, Color(0.72, 0.68, 0.6), Color(0.3, 0.28, 0.24))      # theme-lint: ok (dust, with a little light of its own: a warning no lamp decides about)
+	var way_s := sqrt(high / 4.9)             # (the first of it is on the floor as the shadow is, and all of it when the stone is)
 	var falls_at := func(k: float) -> void:
 		var t := k * secs
 		for i in many:
-			var born := secs * pow(VoxelVolume.hash3(i, 1, seed_v), 0.6) * 0.9
+			var born := secs * pow(VoxelVolume.hash3(i, 1, seed_v), 0.75) - way_s
 			var x := (VoxelVolume.hash3(i, 2, seed_v) - 0.5) * wide.x
 			var z := (VoxelVolume.hash3(i, 3, seed_v) - 0.5) * wide.y
 			var y := high - 4.9 * maxf(0.0, t - born) * maxf(0.0, t - born)
