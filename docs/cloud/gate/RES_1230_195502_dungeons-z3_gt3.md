@@ -1,7 +1,7 @@
-# Result 1230_195502_dungeons-z3_gt3 (part, 5 to come, 19:58 UTC, by GT3)
+# Result 1230_195502_dungeons-z3_gt3 (part, 3 to come, 20:00 UTC, by GT3)
 - branch: claude/prod-dungeons-r29-z @ 373f2e84e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MENDED_COPY_of_test_site_made, test_db_mouths, test_every_script_loads, test_site_composer, test_site_way_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_mouths, test_site_composer, test_site_way_out.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_site_made does not load on 373f2e84e9: no row of it has run.**
 
@@ -12,11 +12,21 @@ SCRIPT ERROR: Parse Error: There is already a variable named "bare" declared in 
 
 Line 61 and line 116 both say `var bare :=` in one function. A copy of mine with the second one named otherwise runs next (row MENDED_COPY_of_test_site_made). Only the test is hurt, not the game.
 
-0 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
+**test_every_script_loads: red by that one test alone** (ES0, 3909 scripts); every script of the game loads.
+
+1 pass, 2 not; SCRIPT ERROR lines 2; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| MENDED_COPY_of_test_site_made | PASS | 67 | 3.3 | 2 |
+| test_every_script_loads | **red** | 152 | 3.3 | 2 |
 | test_site_made | **red** | 2 | 0 | 2 |
+
+test_every_script_loads:
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "bare" declared in this scope.
+FAIL ES0 3909 scripts load  [res://world/dungeons/tests/test_site_made.gd]
+```
 
 test_site_made:
 ```
