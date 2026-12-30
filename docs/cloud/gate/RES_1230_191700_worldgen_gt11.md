@@ -1,4 +1,4 @@
-# Result 1230_191700_worldgen_gt11 (part, 1 to come, 19:39 UTC, by GT11)
+# Result 1230_191700_worldgen_gt11 (final, 19:39 UTC, by GT11)
 - branch: claude/prod-worldgen-five-try8 @ 94d2d137; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -241,8 +241,6 @@ DUMP s:7:x settlement_hamlet_4  hamlet of hearthfolk, 5 houses, 1 quarters, rule
 DUMP s:7:x settlement_hamlet_5  hamlet of fjordfolk, 6 houses, 1 quarters, ruled by -, river 68 m, water 68 m, walls 0, wealth 0
 ```
 
-Still to come: test_towns_whole (only=shattered_provinces:1 to :4)
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | zz_plan_dump | 94d2d137 | pass | 182 | 3.2 | 0 | 0 | 1 |
@@ -250,6 +248,7 @@ Still to come: test_towns_whole (only=shattered_provinces:1 to :4)
 | test_towns_whole (only=free_cities:1 to :4) | 94d2d137 | **FAIL** rc=1 | 357 | 3.3 | 0 | 0 | 2 |
 | test_towns_whole (only=frontier_colonies:1 to :4) | 94d2d137 | **FAIL** rc=1 | 310 | 3.3 | 0 | 0 | 2 |
 | test_towns_whole (only=dark_age:1 to :4) | 94d2d137 | **FAIL** rc=1 | 357 | 3.4 | 0 | 0 | 2 |
+| test_towns_whole (only=shattered_provinces:1 to :4) | 94d2d137 | **FAIL** rc=1 | 324 | 3.4 | 0 | 0 | 2 |
 
 **test_towns_whole (only=old_empire:1 to :4)** @ 94d2d137 (rc=1, 324 s)
 ```
@@ -278,4 +277,13 @@ test_towns_whole: FAIL (2)
 FAIL TW1 nothing askew, open or loose: 24 faults
 FAIL TW5 nobody looks out of the town from the market: 3 faults
 test_towns_whole: FAIL (2)
+```
+
+**test_towns_whole (only=shattered_provinces:1 to :4)** @ 94d2d137 (rc=1, 324 s)
+```
+FAIL TW1 nothing askew, open or loose: 13 faults
+FAIL TW3 the wall ends at the water in a tower: 1 faults
+FAIL TW5 nobody looks out of the town from the market: 2 faults
+FAIL P3 planted: a wall's end without its tower is named
+test_towns_whole: FAIL (4)
 ```
