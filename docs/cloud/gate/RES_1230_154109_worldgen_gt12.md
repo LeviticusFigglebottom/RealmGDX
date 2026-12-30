@@ -1,9 +1,11 @@
-# Result 1230_154109_worldgen_gt12 (complete, by GT12, 16:41 UTC)
+# Result 1230_154109_worldgen_gt12 (complete, by GT12, 16:42 UTC)
 - branch: claude/prod-worldgen-four-try2 @ f32e8a6fbc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **4 pass, 3 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 
 Plans are not repeated alone. test_quarter_edge_places: 15 faults in QP1 (19 on 580f8a80, GT11), and one new row QP3, a wall on a door's path (seed 5, hamlet_5).
+
+**test_biome_looks, once more alone: the map builds in 44.3 s on an empty box** (39.7 s beside other games; 7.0 s on the base 62c9a3d8 and 29.7 s on 580f8a80, GT11). So it is not the load. The list of borders is the same in both runs; six are under 20 m (10, 14, 15, 16, 17, 18).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
