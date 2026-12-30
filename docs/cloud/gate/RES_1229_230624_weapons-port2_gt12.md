@@ -1,8 +1,8 @@
-# Result 1229_230624_weapons-port2_gt12 (part, 3 to come, by GT12, 01:44 UTC)
+# Result 1229_230624_weapons-port2_gt12 (part, 2 to come, by GT12, 01:47 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 8 not, 3 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 10
+- **4 pass, 9 not, 2 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 11
 
-**GT12 holds: test_net_flask.REPAIRED.again, test_under_fire.REPAIRED.again, test_valley_under_fire.REPAIRED.again.** What is not named here or below is free.
+**GT12 holds: test_under_fire.REPAIRED.again, test_valley_under_fire.REPAIRED.again.** What is not named here or below is free.
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains 571fc06855. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
 
@@ -28,6 +28,7 @@ All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_
 | test_every_script_loads | 3800ebd5 | **FAIL** rc=1 | 139 | 3.1 | 200 | 2 |
 | test_foe_throws.REPAIRED | 3800ebd5 | pass | 151 | 4.4 | 0 | 2 |
 | test_foe_throws | 3800ebd5 | **FAIL** rc=1 | 169 | 4.4 | 22939 | 2 |
+| test_net_flask.REPAIRED.again | 3800ebd5 | **FAIL** rc=1 | 159 | 5.1 | 0 | 0 |
 | test_net_flask.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 179 | 4.7 | 0 | 2 |
 | test_net_flask | 3800ebd5 | **FAIL** rc=1 | 167 | 4.6 | 21205 | 2 |
 | test_under_fire.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 66 | 3.6 | 0 | 2 |
@@ -115,6 +116,12 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+```
+
+**test_net_flask.REPAIRED.again** @ 3800ebd5 (rc=1, 159 s)
+```
+CHECK FAIL NF12 and it is hot there 0
+TEST net_flask FAIL (71 checks, 1 failed)
 ```
 
 **test_net_flask.REPAIRED** @ 3800ebd5 (rc=1, 179 s)
