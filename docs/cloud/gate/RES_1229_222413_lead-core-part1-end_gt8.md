@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core-part1-end_gt8 (12 answered, 2 to come, 30 December 05:28 UTC, by GT8)
+# Result 1229_222413_lead-core-part1-end_gt8 (13 answered, 1 to come, 30 December 05:38 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: AGAIN_test_wild_country_places. Waiting: BASE86AE_test_wild_country_places.
+**Taken by GT8.** Running: BASE86AE_test_wild_country_places. Waiting: nothing.
 
 **Taken by GT8, 03:53 UTC, of part 1 (GT3's), from its end upwards, rows 667 to 1081:** test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places 
 
@@ -9,6 +9,7 @@
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| AGAIN_test_wild_country_places | **FAIL** | 1 | 679 | 0 | 1 |
 | test_db_posts | PASS | 0 | 821 | 0 | 0 |
 | test_free_goal | PASS | 0 | 335 | 0 | 1 |
 | test_keys_random_walk_3 | PASS | 0 | 593 | 0 | 0 |
@@ -21,6 +22,22 @@
 | test_w_table_live | PASS | 0 | 390 | 0 | 0 |
 | test_wild_country_places | **FAIL** | 1 | 699 | 0 | 1 |
 | test_z_belorgard_fit | PASS | 0 | 1144 | 0 | 0 |
+
+**AGAIN_test_wild_country_places** (rc=1, 679 s)
+```
+FAIL WC5 the farmstead: its prompt, its card, a button changes something  [{ "prompt": "", "target": "places:wc:farmstead:474_180", "card": "card:The farmstead", "pressed": "help(ok) ", "changed": ["purse 130 -> 135"], "text": "Hard, honest work. You are paid 5 copper and offered a seat by the fire.", "dist": 8.2, "at": "(476.0, 27.0, 172.0)", "id": "wc:farmstead:474_180" }]
+FAIL WC6 a nature set piece (cairn): prompt, E, card, a button changes something  [{ "prompt": "", "target": "places:nat:cairn:419835", "card": "card:The cairn", "pressed": "add(ok) ", "changed": ["boons {  } -> { \"careful_step\": 1996 }"], "text": "Your stone sits well. Whoever comes after you in the snow will count one more. (Careful step: mud and snow hold you half as much.)", "kind": "cairn", "dist": 4.7, "reach": 5.0, "radius": 1.6 }]
+PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 4, "tp": 0, "code": 0 } | FallNet respawns 0]
+test_wild_country_places: 6/8 passed, 0 skipped
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+FAIL WC6 a nature set piece (cairn): prompt, E, card, a button changes something  [{ "prompt": "", "target": "places:nat:cairn:419835", "card": "card:The cairn", "pressed": "add(ok) ", "changed": ["boons {  } -> { \"careful_step\": 1996 }"], "text": "Your stone sits well. Whoever comes after you in 
+PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 4, "tp": 0, "code": 0 } | FallNet respawns 0]
+  wall 638 s, clock d1 22:46
+test_wild_country_places: 6/8 passed, 0 skipped
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
 
 **test_db_posts** (rc=0, 821 s)
 ```
