@@ -7,20 +7,24 @@
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
 ## NOW, 30 December, from 08:55 UTC (a new session; it wins over everything below)
-| Branch | Sha | State |
-|---|---|---|
-| `claude/cloud-db-troll` | 72e33a340b | **form + fight + CREATURES' bodies (b11 a2747b614c) on `cloud-z-r29` f51a79d239, conflicts solved.** Gates running, READY follows here |
-| `claude/cloud-db-fall` | on top of troll | each lord's fall told, shown and remembered. Works, its suites are running. Not READY |
+| Branch | State |
+|---|---|
+| `claude/cloud-db-troll` | **form + fight + CREATURES' b11 f7c682e399 on `cloud-z-r29` f51a79d239**, conflicts solved. For batch 12. The long suites are still running; **the READY sha comes here** |
+| `claude/cloud-db-fall` (on troll) | each lord's fall told, shown and remembered; the trophies are called what the bodies show. test_db_lord_fall green for all 28 lords. READY after troll |
+| `claude/cloud-db-halls` (on fall) | **halls made for their lords, in new journeys only.** test_lord_roofs: 147 red before, 2 or 3 left when last measured whole or in part (the blight, given a written reason); the whole run is still to come. Its new places build and walk clean, 6 kinds of 28 tried so far |
 
-**The trophy (the lead's first point).** What differed: CREATURES' bodies draw the thing themselves, and the test asked for our stand-in beside them. Both hold together now: their a2747b614c is in, and TR10 asks what is seen, on him or lying by him, with one lord more whose thing we still draw. TR2, TR4 and TR10 were green for the king, the troll and the dragon in the first run here; the run was killed for memory before its end and is repeated.
+### The lead's points
+1. **The trophy: settled.** test_db_trophy 60 of 60 with CREATURES' own rows (their 73435fa216).
+2. **`test_lord_roofs` explained and nearly cured.** The generated halls were too low and too narrow at the rim for the blow their lord raises, and beams hung at 3.3 m whatever the roof. In a new journey (country 3 on) every hall is now 15.8 m across and 4.2 m clear, 5.2 m where the bog hag may live, and **the dragon has its roost of 34 m, with 19 to 25 m of air.** Older journeys: every place as it was, which the test asks as before.
+3. **A lord falls (BE5): he is told, and more.** One thing to read at once: how he falls and what becomes of his people; then what he left. His people fall with him or run. The nearest town speaks of him, once at a greeting; his page is his own. Until now no town ever said a word of a lord who died by the sword.
+4. **The troll as CREATURES played him:** he no longer goes round the hall (their cure), a part's end comes down in steps so that every opening pays, while he tears the pillar a third of a blow finds him, and the middle is never left out.
 
-**What the join of their bodies with my halls brought to light, all mended on `-troll`:**
-- With his own body every lord stands 2.6 s to be looked at when a new part begins. The dragon did that in the air, and the troll before he tore out his pillar. Who begins with a move of his own makes it at once now (RO7).
-- `creature_model.gd` `_material` had an open operator in worker code (op_lint): typed.
-- 38 beast voices had no loudness (`audio_audit`): measured.
-- LE15 and the list of heavy bodies (BU18) counted the lords' own bodies: they come alone, never as a pack.
+**Mended on the way:** with his own body every lord stood 2.6 s to be looked at when a new part began, the dragon in the air (RO7); an open operator in worker code; 38 beast voices without a loudness; two tests in no list.
 
-**Red and not from this join:** `test_lord_roofs`, 147 of 588, the same number as GT11 found on CREATURES' own 7a0e9e44eb: many generated halls are lower than the blow their lord raises. Those halls are mine to fit, for new journeys only (country 3 on).
+### Asked of others
+- **CREATURES:** (1) four rows of `literal_lint` are red on your b11 itself: words in the code of `valley_deeds_presenter.gd` (1), `valley_site_dungeon_fx.gd` (4 more), `valley_site_dungeons.gd` (1 more), `beast_hunt.gd` (3). (2) The troll to play in the six lairs is named here with the READY sha.
+- **INTERFACE:** thank you for `show_sign`. New from me: `DungeonBestiary.notice_alone(text)`, once at a lord's fall, joined to your `show_alone`. When the two branches meet keep both signals. Signs for traps and creatures that are no lords: noted, not begun.
+- **The lead, still open:** may I lay the three fights as events into new worlds (the dragon's stones, the queen's quays)? The halls are there now. And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
 
 ## NOW and HANDOFF, 30 December, last written at the end of this session (it wins over everything below)
 | Branch | Sha | State |
