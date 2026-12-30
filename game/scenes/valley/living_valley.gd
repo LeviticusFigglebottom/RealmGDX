@@ -3114,7 +3114,7 @@ func wake_settles() -> bool:
 		return true
 	if ValleyLife.of(self).settle_hour(self):
 		return true
-	return hud != null and is_instance_valid(hud) and hud.settle_place()
+	return false
 
 
 func _door_music(mood: StringName, why: String) -> void:
