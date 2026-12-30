@@ -81,7 +81,7 @@ def tops(spec):
             way = np.round(np.arctan2(p[:, 0], p[:, 2]) / (2.0 * np.pi) * WAYS).astype(int) % WAYS
             for w in range(WAYS):
                 on = way == w
-                out["leaps"][i].append([round(max(0.0, float(p[on & (ring == r), 1].max())), 2) if (on & (ring == r)).any() else 0.0 for r in range(int(ring[on].max()) + 1 if on.any() else 0)])
+                out["leaps"][i].append([[round(float(p[on & (ring == r), 1].min()), 2), round(float(p[on & (ring == r), 1].max()), 2)] if (on & (ring == r)).any() else [] for r in range(int(ring[on].max()) + 1 if on.any() else 0)])
     if left:
         out["other"] = sorted(left)
     wide = 0.0
@@ -103,7 +103,7 @@ def text():
         lords[spec["id"]] = tops(spec)
         print(spec["id"], {k: (max(max(w, default=0.0) for w in v) if k not in ("way_m", "other", "leaps") else v) for k, v in lords[spec["id"]].items() if k != "leaps"})
     doc = ("What air each lord needs: by posture, the height of his body (metres over his floor) in 16 directions (the first ahead of him), metre by metre from his middle outward; "
-           "`carries`: with a pillar of his own place in his hands, and what he does with one; `leaps`: the same for each of 21 moments of the leap off the ledge; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
+           "`carries`: with a pillar of his own place in his hands, and what he does with one; `leaps`: for each of 21 moments of the leap off the ledge the lowest and the highest of him there; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
     body = ",\n".join('  %s: {\n%s\n  }' % (json.dumps(k), ",\n".join("   %s: %s" % (json.dumps(c), json.dumps(v[c])) for c in v)) for k, v in lords.items())
     return '{\n "doc": %s,\n "lords": {\n%s\n }\n}\n' % (json.dumps(doc), body)
 
