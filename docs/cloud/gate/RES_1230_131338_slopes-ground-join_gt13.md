@@ -1,7 +1,10 @@
-# Result 1230_131338_slopes-ground-join_gt13 (finished, 13:26 UTC, by GT13)
+# Result 1230_131338_slopes-ground-join_gt13 (finished, 13:27 UTC, by GT13)
 - branch: claude/prod-slopes-ground @ 3664a665e0; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 13:15 UTC: test_own_ground, test_every_script_loads.** What is not named here is free.
 - **1 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+
+
+- **test_own_ground: red as it was, nothing new to see.** Of 77 kinds 64 lay earth in voxels, 10 water, 35 a bank: the same three numbers GT5 had on 25 December (8f9047e5 and 35d0f674, 73 rows red); here 74 FAIL lines. The checks of the skin itself (OG4, OG5, OG6, OG11 at the windmill) are green. test_every_script_loads is green.
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
