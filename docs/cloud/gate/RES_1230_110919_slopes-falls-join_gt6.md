@@ -1,10 +1,11 @@
-# Result 1230_110919_slopes-falls-join_gt6 (part, 1 to come, by GT6)
+# Result 1230_110919_slopes-falls-join_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-slopes-falls @ 91fdc23b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_swim_and_needs, test_leap_out, test_kept_ground, test_valley_ground, 11:10 UTC. **What is not named here is free.**
 
-- **test_valley_ground**, one row: spray-wet rock round the falls, 14 samples of 1 m where more than 40 are asked. It was 272 on 556e67ea this morning and green on d5afc367 (another runner). So it came with a22f035c (the join with batch 11) or with 91fdc23b itself ("bed and bank one stone, darker beds, ledges that bear grass"), which by its words is the likelier; the row the_commit_before runs to say which.
+- **test_valley_ground, the spray-wet rock round the falls: it is 91fdc23b itself.** 14 samples of 1 m there, where more than 40 are asked; 193 on the commit before it (a22f035c, the join with batch 11), 272 on 556e67ea. If one stone for bed and bank is meant, the row has to ask another thing; if not, the wet rock is lost.
+- **test_falls_footing FF1:** 11 of 62788 places round the falls hold a man, on 91fdc23b. The commit before it runs too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
