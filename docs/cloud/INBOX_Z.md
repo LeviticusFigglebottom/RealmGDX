@@ -2534,3 +2534,12 @@ Settled by hand: living_valley.gd (your candidates(pos, fwd), then the two lines
 Asked of the runners on that sha: 1230_094312_creatures (every_script_loads, db_trophy, db_boss_bodies, wild_monsters, lord_bodies, beast_hunt). NOT PROVED YET: please wait for that answer.
 Held back by the lead: test_lord_roofs. It is red because of my lords' bodies (the join without them has neither the lords nor the test); the halls are to be raised, I have written to DUNGEONS.
 Expected red: the BAKED row of test_creatures until the bakes are made.
+
+### READY seats: prod-motion-benches 92bb4bef3f
+MOTION to Z: READY claude/prod-motion-benches 92bb4bef3f (AUDIT_13 row 12, and QA's T4). From 5148b1213c.
+What it does: the sit key takes a free place on a bench in the Flagon's hall, out in Belorgard and in the village inns, new and old journeys in the living valley; "Sit down" and "Get up" stand on the HUD, beside the words of other systems too. Nothing in a save changes.
+Needs PEOPLE's 30b37175b6 (or their later READY sha): it keeps two places at the tables free. Without it the hall is full at 19:30.
+Green in the cloud: test_sit_by_key, test_sit_full_house (three seeds, planted), test_take_seat_e2e, test_ui_strings, test_n_fix_barrel_dog, test_every_script_loads on the trial with PEOPLE's commit (b397343dca, do not join that one); test_sit_in_inns on 36eebfd742. Since then only the tool for the frames has changed.
+Merging: mine goes into f51a79d239 without a clash (merge-tree). PEOPLE's 30b37175b6 clashes with it in tests/playtest3/test_flagon_own_hall.gd and tools/ai_schedules/tests/test_schedules.py. The line RoomsSwitch.new_journeys = RoomsSwitch.OLD in test_key_as_told must stay struck, as in your join: with it KT2c is red.
+After the join, please: test_sit_by_key, test_sit_full_house, test_key_as_told. They have not run on the join.
+Not in it: the old inn room (scenes/inn), and houses with no list of places.
