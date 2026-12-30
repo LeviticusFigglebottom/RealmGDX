@@ -345,6 +345,7 @@ $godotSuites = @(
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
         @{ Name = "test_quality_chosen"; Script = "res://tests/ui/test_quality_chosen.gd" },
+        @{ Name = "test_msaa_told"; Script = "res://tests/perf/test_msaa_told.gd" },
     # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
     @{ Name = "test_ui_scale_limit"; Script = "res://tests/ui/test_ui_scale_limit.gd" },
     # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
@@ -770,6 +771,9 @@ $godotSuites = @(
     # wild lair on foot (REALM_REGION=1 set by the test); the bone lich reached on foot and his spell met (the same); the
     # second seat (--slot=1) learning, casting, judged and saved. Minutes each.
     @{ Name = "test_sk_magic_town"; Script = "res://tests/sk/test_sk_magic_town.gd" },
+    @{ Name = "test_sk_people_harm"; Script = "res://tests/sk/test_sk_people_harm.gd" },
+    @{ Name = "test_sk_street_eyes"; Script = "res://tests/sk/test_sk_street_eyes.gd" },
+    @{ Name = "test_sk_house_burns"; Script = "res://tests/sk/test_sk_house_burns.gd" },
     @{ Name = "test_sk_magic_wilds"; Script = "res://tests/sk/test_sk_magic_wilds.gd" },
     @{ Name = "test_sk_magic_lich"; Script = "res://tests/sk/test_sk_magic_lich.gd" },
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
@@ -1511,6 +1515,7 @@ $godotSuites = @(
     @{ Name = "test_kept_ground_newer"; Script = "res://tests/saves/test_kept_ground_newer.gd" },
     @{ Name = "test_old_fences"; Script = "res://tests/saves/test_old_fences.gd" },
     @{ Name = "test_snow_cover"; Script = "res://world/grammar/tests/test_snow_cover.gd" },
+    @{ Name = "test_one_mark"; Script = "res://world/grammar/tests/test_one_mark.gd" },
     @{ Name = "test_no_lawn"; Script = "res://world/grammar/tests/test_no_lawn.gd" },
     @{ Name = "test_lay_work"; Script = "res://world/region/tests/test_lay_work.gd" },
     @{ Name = "test_pass_pages_kept"; Script = "res://world/region/tests/test_pass_pages_kept.gd" },
