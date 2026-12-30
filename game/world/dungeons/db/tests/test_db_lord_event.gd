@@ -531,6 +531,22 @@ func _shows_it_twice() -> void:
 		stuck.event._shown_own = 0                        # (his move never comes, whatever the reason)
 		return not stuck.event.owes())
 	_ok(held and not stuck.event.owes(), "LE18 and where his move does not come he can be hurt again after %.0f s" % LordEvent.OWES_AT_MOST_S)
+	# LE21: at the last of his health he fights on; planted: one with a beast's heart turns and runs
+	var ran: Array = []
+	for faint: bool in [false, true]:
+		var last := _mount()
+		var m1 := last.best.world_to_cell(last._centre_world())
+		last = _begun(m1, m1 + Vector3(40, 0, 0))
+		var lai := last.boss_rec().ai as MonsterAI
+		lai.hp = lai.max_hp * 0.1
+		if faint:
+			lai.morale = 50.0
+		var fled := [false]
+		_tick(last, 12.0, func() -> bool:
+			fled[0] = fled[0] or lai.state == &"flee"
+			return fled[0])
+		ran.append(fled[0])
+	_ok(ran == [false, true], "LE21 at the last of his health he does not run; planted with a beast's heart he does", str(ran))
 	LordEvent.planted_cut_short = true
 	# LE19
 	var bl := _mount()

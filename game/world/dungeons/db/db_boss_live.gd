@@ -221,6 +221,7 @@ func _take_body() -> void:
 	if sealed:
 		ai.max_hp *= float((DbBossBook.rules().get("endings", {}) as Dictionary).get("sealed_hp_k", 0.55))
 	ai.hp = ai.max_hp
+	ai.morale = 100.0                                      # a lord does not run at the last of his health: his last part is fought (played 30 Dec: the troll fled 21 s)
 	rec.max_poise = maxf(float(def.get("poise", rec.max_poise)), float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("poise_min", 0.0)))
 	rec.poise = rec.max_poise
 	rec.display_name = String(card.name)

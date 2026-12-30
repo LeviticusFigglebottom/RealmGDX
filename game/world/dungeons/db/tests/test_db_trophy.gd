@@ -110,6 +110,12 @@ func _run() -> void:
 		return
 	_catalogue()
 	await _same_visit("pillar_troll")
+	var troll := CreatureLibrary.spec_of(SiteTrophy.figure_of(Duels.plan_for(_def("pillar_troll"), 3, _knobs)))
+	var its: Variant = troll.get("trophy", null)
+	troll.erase("trophy")                                   # a body that shows none: then it is hung on him, and a stand-in lies after
+	await _same_visit("pillar_troll", true)
+	if its != null:
+		troll["trophy"] = its
 	_spares()
 	for id: String in ["barrow_king", "pillar_troll", "roost_dragon"]:
 		await _boss(id)
@@ -149,7 +155,7 @@ func _catalogue() -> void:
 
 
 ## TR9: he cuts it off the body where he has just felled him: the line that it is left is taken back (QA AUDIT_11 row 8).
-func _same_visit(id: String) -> void:
+func _same_visit(id: String, bare := false) -> void:
 	var plan: Dictionary = Duels.plan_for(_def(id), 3, _knobs)
 	plan.site_id = "trophy_now_" + id
 	var vs := DelveBotRun.boot("")
@@ -160,7 +166,8 @@ func _same_visit(id: String) -> void:
 	var back: Array = []
 	live.best.notice.connect(func(t: String) -> void: said.append(t))
 	live.best.notice_back.connect(func(t: String, waiting_only: bool) -> void: back.append([t, waiting_only]))
-	# TR10: it is seen on him while he stands, and off him when he lies
+	# TR10: it is seen on him while he stands, and off him when he lies; his own body shows it where it has one, and then nothing is hung on him besides
+	var own_body := String(SiteTrophy.body_row(SiteTrophy.figure_of(plan)).get("piece", "")) != ""
 	live._process(0.0)
 	var on := live.get_node_or_null(^"LordThing") as Node3D
 	var body := live.best.cell_to_world(live.boss_rec().cell)
@@ -169,7 +176,15 @@ func _same_visit(id: String) -> void:
 	live.step()
 	live._process(0.0)
 	await process_frame
-	_ok(worn and live.get_node_or_null(^"LordThing") == null and live.get_node_or_null(^"SiteTrophy") != null, "TR10 %s: his thing is seen on him in the fight, and lies by him after" % id)
+	var after := _lies_there(live, w, live.use_points().get("trophy", Vector3.INF))
+	if own_body:
+		_ok(on == null and live.get_node_or_null(^"LordThing") == null and after == "body", "TR10 %s: his own body shows his thing, no second one hangs on him, and it lies on it after (%s)" % [id, after])
+	else:
+		_ok(worn and live.get_node_or_null(^"LordThing") == null and after == "stand-in", "TR10 %s: his thing is seen on him in the fight, and lies by him after (%s)" % [id, after])
+	if bare:
+		_end(w)
+		await process_frame
+		return
 	var left := said.filter(func(t: String) -> bool: return t.contains("by hand"))
 	var before := back.size()
 	var p := _press(w, live.use_points().get("trophy", Vector3.INF))

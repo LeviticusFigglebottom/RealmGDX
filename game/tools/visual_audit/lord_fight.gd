@@ -143,6 +143,11 @@ func _kind(kind: String) -> void:
 	print("FIGHT begins: he stands %.1f m off, health %.0f, the hero %.0f; a second thing hung on him: %s" % [far, (rec.ai as MonsterAI).hp, a.vitals.hp, bl._worn != null])
 	await _fight(bl, best, a, pc)
 	_keys([])
+	if not is_instance_valid(bl):
+		print("FIGHT the hero lost it after %.0f s; phases began %s; charges %s" % [_t, _phases, _charges])
+		for k: String in _tally:
+			print("FIGHT tally %s: %s" % [k, _tally[k]])
+		return
 	print("FIGHT phases began %s; charges %s" % [_phases, _charges])
 	for k: String in _tally:
 		print("FIGHT tally %s: %s" % [k, _tally[k]])
@@ -178,7 +183,11 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 	var round_side := 1.0
 	var pillars_was := str(ev.pieces.state)
 	var his_was := (bl.boss_rec().ai as MonsterAI).hp
+	var told := -1.0
 	while _t < secs and (over < 0.0 or _t < over + 9.0):
+		if not is_instance_valid(bl) or not is_instance_valid(best) or bl.boss_rec().is_empty():      # the hero fell: he is carried out and the level is gone
+			print("  %5.1f THE HERO is lost, the lord keeps %.0f" % [_t, his_was])
+			break
 		var rec := bl.boss_rec()
 		var ai := rec.ai as MonsterAI
 		var his := best.cell_to_world(rec.cell as Vector3)
@@ -187,6 +196,11 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 		var dir := to.normalized()
 		pc.cam_yaw = lerp_angle(pc.cam_yaw, wrapf(atan2(dir.x, dir.z) + PI, -PI, PI), 0.14)
 		pc.cam_pitch = lerpf(pc.cam_pitch, -0.12, 0.1)
+		if _args.has("trace") and _t >= told + 1.0:
+			told = _t
+			print("  %5.1f TRACE %.1f m off, hold %.2f, reel %.2f %s, awake %s, arriving %s, charging %s, tearing %s, stroke %s, turns_until %.1f, sim %.1f, owes %s, his %s, mine %s" % [_t, off, float(rec.hold_t),
+				float(rec.reel_t), rec.reel_kind, rec.awake, ev.arriving, ev.charging, not ev._tearing.is_empty(), bl._cur.get("stroke", ""), bl.turns_until, best.sim_time, ev.owes(), his.snapped(Vector3.ONE * 0.1),
+				a.global_position.snapped(Vector3.ONE * 0.1)])
 		# what he sees of him: a stroke wound up, a scraping foot, a run
 		var sg := ""
 		if ev.charging != "":
