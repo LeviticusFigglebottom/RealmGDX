@@ -1,7 +1,7 @@
 # RES 1230_131701_creatures_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 13:39 UTC. claude/prod-creatures-b12-lords ffe5b2422. **Taken by GT7, 13:17 UTC: test_every_script_loads, test_lord_bodies, test_vault_warden_body, test_db_bosses_unit, test_db_boss_duels.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 13:41 UTC. claude/prod-creatures-b12-lords ffe5b2422. **Taken by GT7, 13:17 UTC: test_every_script_loads, test_lord_bodies, test_vault_warden_body, test_db_bosses_unit, test_db_boss_duels.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_lord_bodies`: 374 of 375; red **TOLD, 30 of 71 strokes stand clear for less than the 0.39 s the row takes** (0.4 less a hair). They fall into two sorts:
   - **Six are really too short:** hive_queen rear2 **0.07 s**, rime_wight rear2 **0.07**, ember_wyrm rear2 **0.09**, house_founder rear **0.20**, flood_spirit rear **0.28** (all at 0.63 s), goblin_warchief rear2 0.30 (at 0.74 s).
@@ -27,3 +27,4 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | ffe5b2422 | pass | 121 | 3.2 | 0 |
 | test_vault_warden_body | ffe5b2422 | pass | 36 | 3.2 | 0 |
+| test_db_boss_duels | ffe5b2422 | pass | 880 | 5.7 | 0 |
