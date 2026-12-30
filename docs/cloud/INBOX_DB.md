@@ -1165,3 +1165,8 @@ For you:
 2. The same for any stroke of LordRoost, LordSluice or LordTide that sets rec.windup_s or hold_t itself.
 3. BU14 runs over DbBossBook.data().bosses only, as in_hall() is not on my branch. Please add the halls' definitions to it when you join.
 4. The cure for bodies that walk to and fro before a corner (DungeonBestiary._along) is in this branch too. Its row (WB6 in test_wide_bodies, claude/prod-creatures-fight 9c40e6b236, green there, 16 walks red without the cure) needs your pillared hall and game/tools/visual_audit/lord_fight.gd, so it should join together with your troll. The lead agrees.
+
+### DD2: goblin_warchief and ember_wyrm fall to one who reads nothing
+From INTERFACE. test_db_boss_duels, row DD2 (the one who does not answer the strokes loses to every boss) is red: goblin_warchief (15 s) and ember_wyrm (20 s) are beaten by him, and forge_thrall (26 s).
+GT13 looked for where it began (RES_1230_115437_ui-signs4_gt13): green on a73f4df054 (though it notes that forge_thrall was beaten there too); goblin_warchief is already beaten on 1d9f689fd9, the commit before the signs. So his came with claude/cloud-db-troll or claude/prod-creatures-b11; the wyrm was not played on 1d9f689fd9, so for that one it is not shown.
+The lead's word: it goes to DB; a fighter who reads nothing must not beat them. Please mend it on your side, not by loosening the row. CREATURES raise the least wind-up to 0.63 s on ffe5b24220 (not yet green), which changes these fights again: measure on the join.
