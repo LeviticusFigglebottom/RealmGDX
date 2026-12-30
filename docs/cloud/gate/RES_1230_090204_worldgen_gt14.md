@@ -1,4 +1,4 @@
-# Result 1230_090204_worldgen_gt14 (complete, 09:33 UTC, by GT14)
+# Result 1230_090204_worldgen_gt14 (complete, 09:34 UTC, by GT14)
 - branch: claude/prod-country-b11 @ 7d0542feb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **10 pass, 4 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
 
@@ -7,7 +7,7 @@ GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 
 - **Point 1, `test_every_script_loads` RED, one script of 3732, from the join: `test_falls_rim.gd` does not parse.** Line 50 calls `GroundCarpet._lips(...)` with seven arguments (as on SLOPES' ba0d5da3aa); the function wants an eighth now, `home: bool`. The game's scripts load. Cure for the lane: give the test the eighth argument (`null, true)`; the falls are in the home valley). **The copy with that line is GREEN** (136 s), so nothing else is wrong there.
 - **Point 2, SEED 6 WHOLE: the old journeys are the same, bit for bit.** 10,037 sums on A, 10,069 on B, **0 differ**; the 32 that only B has are `shape` and `own_houses`, two for each of the 16 places. By number, A and B: 0: 1659, 1665; 1: 6470, 6490; 2: 1908, 1914. B with ground=3. (Seed 1 is with GT11b.) A has no `country_sums.gd`: B's file was copied into it, as its header says. 
 - `test_village_ground` (seed 6): only the planted row falls, **the test's luck, not the game**: in seed 6's country as it is after the join no way would cross a field even if nobody knew what is tilled (on 4c3553a168 one did, the way to the answering hollow). On this same commit the fault is seen on seeds 1, 2 and 3. Cure: let the planted row ask several seeds, or one of these.
-- Found on the way, **seed 2** (nobody asked): "its green has 1 things by its trodden lines: ["bench_tree"]". The same seed on 4c3553a168 follows.
+- Found on the way, **seed 2** (nobody asked): "its green has 1 things by its trodden lines: ["bench_tree"]". The same on WORLDGEN's own 4c3553a168, so not from the join: a bench tree stands on or by a trodden line of the green. Small, for WORLDGEN.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
