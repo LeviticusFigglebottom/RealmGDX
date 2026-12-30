@@ -156,11 +156,12 @@ func slot_state(slot: int) -> Dictionary:
 ## Cloud X stealth: the slot's light fingers, live (ValleyThiefLife keeps it): {lifted: person id -> day of the last try,
 ## box_n: which lock the stall's chest wears, box_open, box_empty, box_day: the day it was opened (-1: locked), box_seen:
 ## the lock he was seen at, missing: thefts whose
-## owner has not noticed yet [{ev, who, at, what}], eye_told}.
+## owner has not noticed yet [{ev, who, at, what, by: the owner's name where he is nobody in the people's store}], box_key:
+## the lock whose key he carries (-1: none), eye_told}.
 func thief(slot: int) -> Dictionary:
 	var st := _st(slot)
 	if not st.has("thief"):
-		st["thief"] = {"lifted": {}, "box_n": 0, "box_open": false, "box_empty": false, "box_day": -1, "box_seen": -1, "missing": [], "eye_told": false}
+		st["thief"] = {"lifted": {}, "box_n": 0, "box_open": false, "box_empty": false, "box_day": -1, "box_seen": -1, "box_key": -1, "missing": [], "eye_told": false}
 	return st["thief"]
 
 
@@ -177,9 +178,9 @@ static func _load_thief(v: Variant) -> Dictionary:
 	for m: Variant in ((mv as Array) if mv is Array else []):
 		if m is Dictionary:
 			missing.append({"ev": int((m as Dictionary).get("ev", 0)), "who": int((m as Dictionary).get("who", 0)),
-				"at": int((m as Dictionary).get("at", 0)), "what": String((m as Dictionary).get("what", ""))})
+				"at": int((m as Dictionary).get("at", 0)), "what": String((m as Dictionary).get("what", "")), "by": String((m as Dictionary).get("by", ""))})
 	return {"lifted": lifted, "box_n": int(d.get("box_n", 0)), "box_open": bool(d.get("box_open", false)), "box_empty": bool(d.get("box_empty", false)), "box_day": int(d.get("box_day", -1)),
-		"box_seen": int(d.get("box_seen", -1)), "missing": missing, "eye_told": bool(d.get("eye_told", false))}
+		"box_seen": int(d.get("box_seen", -1)), "box_key": int(d.get("box_key", -1)), "missing": missing, "eye_told": bool(d.get("eye_told", false))}
 
 
 # ------------------------------------------------------------------ the models

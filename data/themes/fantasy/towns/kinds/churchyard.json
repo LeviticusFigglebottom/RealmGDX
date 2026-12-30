@@ -168,6 +168,8 @@
   }
  ],
  "thief": {
+  "handler": "locks",
+  "lock": {"what": "The rich man's vault"},
   "label": "Open the rich man's vault",
   "hint": "They bury them with their rings on. Everybody knows it, and nobody says so.",
   "open_only": false,
