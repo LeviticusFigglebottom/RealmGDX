@@ -114,6 +114,10 @@ func _run() -> void:
 	var ent := {}
 	var place := _arg("place")
 	whole = OS.get_cmdline_user_args().has("--whole")
+	var since := Time.get_ticks_msec()               # (on a slow machine the country is still being laid when the first frames are over)
+	while vw.region != null and vw.region.design.entrances.is_empty() and Time.get_ticks_msec() - since < 240000:
+		await p.frames(10)
+	print("PLAY_MOUTHS after %d s: %s" % [(Time.get_ticks_msec() - since) / 1000, (vw.region.design.entrances.map(func(e: Dictionary) -> String: return "%s %s" % [e["plan_site"], e.get("made", "")]) if vw.region != null else "no country")])
 	for e: Dictionary in vw.region.design.entrances if vw.region != null else []:
 		if int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place):
 			ent = e
