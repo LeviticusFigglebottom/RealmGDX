@@ -1,8 +1,35 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:07 UTC, 6 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:08 UTC, 6 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**Taken by GT4, 16:01 UTC, so that nothing runs twice: what GT11b's page calls free: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters.** The script check, the tool zz_10, the wall grain, the placement, the planner, the services and the dress are GT11b's (GT4 had named some of them two minutes before and leaves them).
+**GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
+
+- test_quarter_edge: green (100 s).
+- **test_settlement_animals: 52 of 53. Both rows that were red on try1 are cured:** seed 1's hamlet_5 (grain; its centre is a green now, no fold) has a cow, and nobody stands in a wall in hamlet_4. Red is one of the same kind elsewhere: seed 2, settlement_hamlet_5, worst 0.00 m past the fence, so one stands in a wall.
+
+Every FAIL line uncut, with the indented lines before it:
+
+### test_settlement_animals
+```
+FAIL seed 2: settlement_hamlet_5: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+FAILED (1)
+```
+
+### test_settlement_animals, its flock lines
+```
+  seed 1 settlement_hamlet_1 (trade, market, tavern, posting_house, trading_post, roundhouse, blackhouse, blackhouse): cat x1, cockerel x1, dog x1, hen x6, horse x2, mule x1
+  seed 1 settlement_hamlet_2 (iron, forge_yard, tavern, smithy, armourer, roundhouse, blackhouse, blackhouse): cat x1, dog x1, hen x7, horse x2
+  seed 1 settlement_hamlet_3 (grain, well_square, tavern, watermill, granary, villa, insula, insula): cat x2, cockerel x1, cow x5, dog x1, hen x6, horse x2, mule x1, pig x1
+  seed 1 settlement_hamlet_4 (timber, timber_yard, tavern, sawmill, burrow_long, hat_house, hat_house): cat x1, cockerel x1, dog x1, goat x2, hen x7, horse x2, mule x2, pig x1
+  seed 1 settlement_hamlet_5 (grain, green, tavern, brewery, barn, burrow_long, burrow): cockerel x1, cow x1, dog x1, hen x8, horse x2, mule x1, pig x1
+  seed 1: slowest steady tick of the director with the crowd and animals 47.10 ms
+  seed 2 settlement_hamlet_1 (timber, timber_yard, tavern, sawmill, burrow_long, hat_house, hat_house): cockerel x1, dog x1, goat x2, hen x8, horse x2, mule x3, pig x2
+  seed 2 settlement_hamlet_2 (grain, well_square, tavern, windmill, stabbur, stilt_long, stilt_house, stilt_house): cat x1, cockerel x1, cow x2, dog x1, hen x7, horse x2, mule x1, pig x2
+  seed 2 settlement_hamlet_3 (cloth, fold, tavern, chapel, weaver, roundhouse, blackhouse, blackhouse, blackhouse): cat x1, dog x1, goat x2, hen x7, horse x1, sheep x6
+  seed 2 settlement_hamlet_4 (fish, fold, tavern, watchtower, farmstead, barn, roundhouse, blackhouse, blackhouse): cockerel x1, dog x1, hen x6, horse x2, mule x1, pig x2, sheep x5
+  seed 2 settlement_hamlet_5 (iron, well_square, tavern, mine_head, kiln_works, roundhouse, blackhouse, blackhouse): cat x1, cockerel x1, dog x1, hen x8, horse x2, mule x2
+  seed 2: slowest steady tick of the director with the crowd and animals 12.70 ms
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
