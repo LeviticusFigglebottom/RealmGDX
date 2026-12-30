@@ -53,8 +53,9 @@ func _by_table(a: RigActor, at: Vector3) -> PackedStringArray:
 			bad.append("%s: %.3f m past the edge, %.3f over the board" % [s, h[0].z - at.z - EDGE_Z, over])
 		for i in 11:
 			var p := h[3].lerp(h[2], i / 10.0)
-			if p.z + 0.03 > at.z + EDGE_Z and p.y < TOP_Y + 0.035:
-				bad.append("%s: the forearm %.3f m in the board" % [s, TOP_Y + 0.035 - p.y])
+			var thick := lerpf(0.035, 0.0205, i / 10.0)              # (half: a sleeve at the elbow, a bare wrist as HandMesh._wrist draws it)
+			if p.z + 0.03 > at.z + EDGE_Z and p.y < TOP_Y + thick:
+				bad.append("%s: the forearm %.3f m in the board, %.3f m past its edge" % [s, TOP_Y + thick - p.y, p.z - at.z - EDGE_Z])
 				break
 	return bad
 
