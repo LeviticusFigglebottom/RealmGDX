@@ -1,6 +1,11 @@
-# Result 1230_015816_dungeons_road_gt11b (by GT11's second session)
-- branch: claude/prod-dungeons-r29 @ 974f45ac39
+# Result 1230_015816_dungeons_road_gt11b (part, 12 to come, 02:20 UTC, by GT11's second session)
+- branch: claude/prod-dungeons-r29 @ 974f45ac39; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with 1230_001214_dungeons_r29 (6347eecd) and 1230_002523_dungeons_r29 (1b989dd7): both commits are in this one. test_site_level_ahead and test_valley_site_dungeon_mount were green today on 22b47333, but native code has changed since: run.
 
-Taken, nothing run yet: test_site_late_ways, test_barrow_road, test_last_procession, test_last_procession_live, test_db_posts, test_site_presets, test_site_composer, test_site_puzzles, test_db_bosses_e2e, test_db_loot_rules, test_db_loot_roller, test_site_level_ahead, test_valley_site_dungeon_mount
+Still to come: test_barrow_road, test_db_bosses_e2e, test_db_loot_rules, test_db_posts, test_last_procession, test_last_procession_live, test_site_composer, test_site_late_ways, test_site_level_ahead, test_site_presets, test_site_puzzles, test_valley_site_dungeon_mount
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_db_loot_roller | 974f45ac39 | pass | 34 | 3.2 | 0 | 0 | 1 |
