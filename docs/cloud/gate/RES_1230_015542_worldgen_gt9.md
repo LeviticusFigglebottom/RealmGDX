@@ -1,14 +1,22 @@
 # Result 1230_015542_worldgen_gt9 (part, 6 to come, by GT9)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 2 red, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 04:49 UTC: test_town_pride, test_town_duties, test_street_net, test_settlement_voice, test_settlement_tiers, test_settlement_start, test_settlement_services, test_settlement_planner.** What is not named here is free. **GT12: these are the eight at the END of your list of 04:52 UTC, none begun by then; please leave them out.** If one runs with you already, both rows count. A red runs on 62c9a3d8e too, as the request asks.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_town_pride | 580f8a80 | **FAIL** rc=1 | 544 | 3.4 | 0 |
 | test_street_net | 580f8a80 | pass | 173 | 3.4 | 0 |
 | test_settlement_services | 580f8a80 | **FAIL** rc=1 | 173 | 3.4 | 0 |
 | test_settlement_services (base) | 62c9a3d8 | pass | 102 | 3.4 | 0 |
+
+**test_town_pride** @ 580f8a80 (rc=1, 544 s)
+```
+FAIL PR2 three places, three sorts, in 0 of 12 countries
+FAIL PR7 its people say it, its neighbours say it otherwise, nobody twice  [["Testhamford: first \'With. There\'s nothing to discuss.\', own 1, near 1 of 6"]]
+RESULT town_pride 2 FAILED
+```
 
 **test_settlement_services** @ 580f8a80 (rc=1, 173 s)
 ```
