@@ -1,19 +1,36 @@
 # Suites that go red by chance: part `clock`
 
-Work in hand (WIP): rows marked "to come" have not been played after the cure.
+Stopped by the lead on 30 December with the proving unfinished. "Merged" is 128df8db33 (cloud-t-chance2 52af92f23a joined; the later commits change this page only); "before" is b7d16d6f23 or e4f35b6f32, before that join. Runs are plain / slowed / hurried, green of all.
 
-| suite, row | how often red, where seen | cause, and how it was shown | G, T or C | cure | runs after the cure | for others |
-|---|---|---|---|---|---|---|
-| test_settlement_planner, cost | 463, 547, 596 ms of 400 on full boxes, 218 to 239 alone (RES_1230_132037_worldgen_gt4) | a clock on a shared box, the worst world of eight decides | C | the reads of the ground and the spots tried are counted; ms printed | to come | not done on any WORLDGEN branch |
-| test_yard_animals GREET | 3 of 9 (RES_1230_idle_z-r29-full_gt13) | the dog walks as it is facing: it left the clear line in an arc, by where the first frames on the real clock had put it (by reading, probe to come) | T | the guest comes from where the dog looks | to come | |
-| test_defeat_frame DF3 | 102 to 127 ms of 100 with games beside it, 69 alone | a clock | C | minutes of the Chronicle and saves in one frame are counted | to come | DF6 on claude/prod-perf-wake counts what the wake still owes: keep both |
-| test_defeat_frame DF1b | RES_1229_235501_weapons-round2b_gt6 | a watchman's last word, by real seconds | T | e4a023a99a, in the base | to come | |
-| test_sleep_frame SF1, SF1b | about every second run | the weather of hours that pass at one go | G | 92cf6851d0 on claude/prod-perf-wake, NOT in the base; no second cure written | not run | join it |
-| test_fix_defeat DW1 | about every second run | by day the pack hunts nobody; he came at dusk | T | 8c6b775f26, in the base | to come | |
-| test_riding_growers RG1, RG2 | RES_1229_153950_perf-horse_gt8 | what grew at once hung on the speed and cores of the box | T | the kinds are held in the making while they are counted; planted row in every run | to come | |
-| test_tpose_detector, planted "thrown as before" | once at cde09a0dbf | the plant's arms reached the limit only just | T | 8e1d793f65, in the base: 112 of 112 bite, 12 to 20 ticks where 3 are asked (probe, 14 moments of 8 people) | to come | |
-| test_another_ground | RES_1230_120238_slopes-another-1_gt13 | bodies still in the making at the load are set down at the other journey's spot | G | another lane's: fe47c37e1a (also 606c77ebc3); none written here | not run | |
-| test_country_parties CP1 | RES_1229_222413_lead-core_gt8 | three frames of physics can pass in one go before any node's turn: old rows beside today's Chronicle (by reading) | T | waits until the roads have been read | to come | |
-| test_road_life_journey RJ5 | RES_1229_222005_perf-road_gt6 | a party that came into being in plain sight was held back for one frame only, then counted as known | G | it waits until he looks away; row RL14b in test_road_life_model | to come | |
-| test_road_life_journey RJ20 | clock | two seconds of the wall for what the game's clock does | T | waits by the road's own time | to come | |
-| test_sk_finesse FIN9 | RES_1229_222413_lead-core_gt8 | open: he did not get into the saddle | open | the row says why, and he is let finish a blow first | to come | a whistled horse can stop 4.6 m short and stay "called", or give up at 128 m (probe, 2 of 5 and 1 of 5) |
+| suite, row | cause, and how it was shown | G, T or C | cure | runs after the cure | state |
+|---|---|---|---|---|---|
+| test_tpose_detector STRUCK LEAP, JAMMED LEAP | a townsperson who steps up a riser is set forward 0.19 m in one tick, and only the height was eased (`RigActor._step_up`). Red 2 of 2 in this base with the same people and ticks | G | `RigActor.step_behind`; row STAIR and its plant | merged: 1/1, 1/1, 1/1 | proved by 3 runs. test_rig and test_stairs_walked NOT run after it |
+| test_tpose_detector, plant "thrown as before" | at cde09a0dbf the planted arms barely reached the limit | T | 8e1d793f65, in the base | it bit for 8 of 8 people at 14 of 14 moments (12 to 20 ticks, more than 2 asked), and in the 3 runs above | proved |
+| test_road_life_model RL14b (new) | who came into being in plain sight was held back one frame, then counted as known | G | `RoadLifeView` keeps him waiting until he looks away; a waiting party has no key | merged: 1/1, 1/1, 1/1 | proved for the model. Red without the cure: by reading |
+| test_road_life_journey RJ5 | the same | G | the same; the test looks at every frame | merged: plain 0/1 (popped 1, a party at 42 m), slowed 1/1, hurried none; both runs were stopped after RJ10 | **STILL RED**: a second cause, or the new frame check itself; not traced |
+| test_road_life_journey RJ7, RJ8, RJ9 | not looked at: the card did not open after a right prompt | open | none | merged: plain 1/1, slowed 0/1 | **RED slowed**; not known whether old |
+| test_road_life_journey RJ20, RJ21 | two and twenty seconds of the wall for what the road's own clock does (by reading) | T | they wait by the road's time | never reached | unproved |
+| test_country_parties CP1 | after a long frame up to four physics frames pass before any node's turn: old rows beside today's Chronicle, where an arrived party reads "Belorgard to Belorgard" (by reading) | T | waits until the roads have been read | none | unproved |
+| test_defeat_frame DF3, DF4 | CPU time on a shared box | C | the Chronicle's minutes in frames without the card, and saves, are counted; both plants bite; ms printed | before: 1/1, 1/1, 1/1 | green 3 of 3 before the join. It asks less than the old row of other long frames: join DF6 of prod-perf-wake with it |
+| test_defeat_frame DF1b | a watchman's last word, by real seconds | T | e4a023a99a, in the base | the 3 runs above | green |
+| test_fix_defeat DW1 | by day the pack hunts nobody; he came at dusk | T | 8c6b775f26, in the base | before: plain 1/1 | green once, slowed and hurried not run |
+| test_yard_animals GREET | the dog walks as it is facing and leaves the clear line in an arc. Planted: 360 places and headings, old way 4 red (3.8 to 5.0 m), new way 0 | T | the guest comes from where the dog looks | before: plain 2/2, hurried 1/1, slowed none | cause and cure proved; slowed not run |
+| test_riding_growers RG1, RG2 | what grew at once hung on the speed and cores of the box | T | the kinds are held in the making while counted; RG4, the plant, in every run | before: plain 1/1 | green once, on 4 cores; the plant bites |
+| test_another_ground, the earth | the lodes' bare stone is asked for in every twentieth frame only. Planted (not asked yet): 12,212 places differ | T | the earth is asked before it is judged | none; the planted case with the cure was not played | unproved |
+| test_another_ground, the memorial | a body still in the making is set down at the other journey's spot | G | another lane's: fe47c37e1a. None written here | - | theirs |
+| test_sk_finesse FIN9 | he was "busy" for over ten seconds with the fighting state idle and full health, at a spot given by where the ride ended. That he swam is an inference: the row did not print it then | T | the whistle is blown where she can stand; the row says why | before: 1/1, 1/1, 1/1 | green 3 of 3; the cause is not shown |
+| test_sk_finesse FIN4 | the words have a second sentence now, about the ostler: red every time, no chance | T | the row asks how they begin | before, with it: plain 1/1, slowed 1/1 | green |
+| test_sk_finesse FIN3 | 21 m ridden give no riding, it is told by twenty-five | T | cd1346cdde on prod-weapons-r29. None written here | red in 1 of 3 here | theirs |
+| test_sleep_frame SF1, SF1b | the weather of hours that pass in one go | G | 92cf6851d0 on prod-perf-wake, not in the base | not run | theirs |
+| test_settlement_planner, cost | a clock | C | WORLDGEN's, a1fdd47d45 and ba3e039f3f | not run | theirs |
+
+test_every_script_loads: green once, before the join.
+
+## The start of the suites that open the valley
+
+By a search over the test files, 656 suites open the valley and 610 of them have no `--fixed-fps` in their usage line, so they run on the real clock from the first frame. A long frame gives the game four physics steps at most (project setting), so `await physics_frame` two or three times can pass before any node has had its turn. No helper can fix the step from inside; the runner can, with `--fixed-fps 60`. 211 of the 610 read the wall's clock, so that needs a trial first. NOT tried: the probe that was to compare the starts gave one hurried run only.
+
+## Seen on the way, not touched
+
+- A whistled horse does not always come: in 5 calls from about 232 m she came once, twice was still under way after 60 s, once stood 4.6 m short of him, still "called", and once gave up 128 m off.
+- A dog that has begun to greet gives up at the first corner of a wall.
