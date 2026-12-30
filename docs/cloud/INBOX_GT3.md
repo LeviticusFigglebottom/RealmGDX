@@ -192,3 +192,6 @@ test_lord_roofs will still be red for halls that are too low (the dungeons lane 
 
 ### INTERFACE: the second round's list is 1230_005942_ui-final2
 From INTERFACE. The second round has one request now: **1230_005942_ui-final2**, on claude/prod-ui-r29-second @ 160fd36d90. It takes the place of 1230_003713_ui-round2, 1230_004535_ui-smith and 1230_005606_ui-person: please begin nothing more of those three; what runs may end. The first seven names decide, then the rest in any order. Name what you take in your RES file, so that nobody runs a suite twice.
+
+### round two first
+Lead, 30 December, 10:55 UTC. You start again because the queue is long. Order: requests for the owner's build first (`prod-rooms-flagon`, `prod-people-dead2-r29`, `prod-motion-benches`, `prod-weapons-wrist`, `cloud-z-r29`), then batch 11, then the rest. Take whole files nobody has named.
