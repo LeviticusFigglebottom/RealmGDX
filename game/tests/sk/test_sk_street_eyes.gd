@@ -67,7 +67,8 @@ func _spot(near: float, far: float) -> Vector3:
 	return best
 
 
-func _cast(spell: String, at: Vector3, to: Vector3) -> Dictionary:
+## `beside`: somebody he steps up to at the last moment, wherever they have gone meanwhile, 2.6 m off, and casts past them.
+func _cast(spell: String, at: Vector3, to: Vector3, beside: ValleyResidents.Agent = null) -> Dictionary:
 	ValleyLaw.of(v.session).answer_all(0)
 	if v._deeds_presenter().is_card_open():
 		v._deeds_presenter().close_card()
@@ -78,11 +79,30 @@ func _cast(spell: String, at: Vector3, to: Vector3) -> Dictionary:
 	await J.staff(self, v)
 	var there := await J.ready(self, v, names.get(spell, spell))
 	J.fill(v)
+	if beside != null:
+		at = _by(beside)
+		to = at + (at - beside.pos).normalized() * 6.0 + Vector3.UP
+		LJ.stand(v, at, to)
+		off0 = beside.pos.distance_to(at)
 	await J.look(self, v, to)
 	var r := await J.cast(self, v, 5000)
 	var out := StreetEyes.of(v).last.duplicate(true)
+	from0 = at
 	out["cast"] = [there, r.get("ok"), ValleyMagicLife.of(v).last_law.get("what")]
 	return out
+
+
+var off0 := 0.0
+var from0 := Vector3.ZERO
+
+
+## Free ground 2.6 m from them, in their sight.
+func _by(x: ValleyResidents.Agent) -> Vector3:
+	for k in 16:
+		var p := LJ.ground(v, x.pos + Vector3(sin(k * TAU / 16.0), 0.0, cos(k * TAU / 16.0)) * 2.6)
+		if v._deeds_presenter()._los(x.pos + Vector3.UP * 1.6, p + Vector3.UP * 1.3) and (res.nav == null or res.nav.box_index_at(Vector2(p.x, p.z), 0.5) < 0):
+			return p
+	return Vector3.INF
 
 
 func _settle() -> void:
@@ -135,35 +155,27 @@ func _run() -> void:
 	var near := Vector3.INF
 	var a: ValleyResidents.Agent = null
 	for x: ValleyResidents.Agent in res.agents:
-		if x.age != "child" and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not tf._is_guard(x) \
+		if x.age != "child" and x.phase == ValleyResidents.PH_AT and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not tf._is_guard(x) \
 				and not MagicLaw.in_yard(v, x.pos) and tf._pid(x) != 0 and not StreetEyes._by(v, x.pos, ["shrine"]):
-			for k in 8:
-				var way := Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0))
-				var p := LJ.ground(v, x.pos + way * 2.6)
-				if v._deeds_presenter()._los(x.pos + Vector3.UP * 1.6, p + Vector3.UP * 1.3) and (res.nav == null or res.nav.box_index_at(Vector2(p.x, p.z), 0.5) < 0):
-					a = x
-					near = p
-					break
+			near = _by(x)
+			a = x if near != Vector3.INF else null
 		if a != null:
 			break
 	if a != null:
 		var past := near + (near - a.pos).normalized() * 6.0 + Vector3.UP
 		StreetEyes.planted_blind = true
-		var blind := await _cast("heat cone", near, past)
+		var blind := await _cast("heat cone", near, past, a)
 		var moved := tf.runs.size()
 		StreetEyes.planted_blind = false
 		ok("SE7", (blind.get("back", []) as Array).is_empty() and (blind.get("fled", []) as Array).is_empty() and moved == 0, "PLANTED: as it was, nobody takes notice", [blind, moved])
 		await _settle()
-		var off0 := a.pos.distance_to(near)
-		d = await _cast("heat cone", LJ.ground(v, near), past)
+		d = await _cast("heat cone", near, past, a)
 		await _physics(60)
-		ok("SE3", a.key in (d.back as Array) + (d.fled as Array) and a.pos.distance_to(near) > off0 + 0.8 and String(d.mood) == "licensed", "Flame beside them: they start back", [a.key, off0, a.pos.distance_to(near), d])
+		ok("SE3", a.key in (d.back as Array) + (d.fled as Array) and a.pos.distance_to(from0) > off0 + 0.8 and String(d.mood) == "licensed", "Flame beside them: they start back", [a.key, off0, a.pos.distance_to(from0), d])
 		await _settle()
-		near = LJ.ground(v, a.pos + (near - a.pos).normalized() * 3.0)
-		off0 = a.pos.distance_to(near)
-		d = await _cast("rot cone", near, near + (near - a.pos).normalized() * 6.0 + Vector3.UP)
+		d = await _cast("rot cone", near, past, a)
 		await _physics(150)
-		ok("SE4", String(d.mood) == "banned" and not (d.fled as Array).is_empty(), "Rot before their eyes: they run", [a.key, off0, a.pos.distance_to(near), d])
+		ok("SE4", String(d.mood) == "banned" and not (d.fled as Array).is_empty(), "Rot before their eyes: they run", [a.key, off0, a.pos.distance_to(from0), d])
 	else:
 		ok("SE3", false, "somebody stands where one can stand by them")
 

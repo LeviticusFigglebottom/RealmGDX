@@ -77,3 +77,9 @@ Set, not played: the purse, the hours (the wait's own rule), running in a straig
 2. The same person in the street: their talk with the row.
 3. Three heavy blows in front of the tower: do the three short lines read well over the fight's HUD?
 4. K, Skills, Blades after the step: the line "Shown to you: The Long Breath".
+
+## The master on the road (30 December; the lead's order of 25 December: nobody is shut out of Frost and Earth)
+Where no place of the near country has the mages' house, one master travels: a week at the inn (or tavern) of each place in turn, one name and one
+id (`road:mages`) wherever that is, so a pupil stays a pupil. He is a row on that house's card like any teacher (60 coppers once, then by the lesson:
+the elements to 100, Frost, Earth, the step of the elements). "Ask about the town" says in which house he is, or in which town this week.
+Rules: `schools.json` `road`; `TownSchools._on_the_road`; `test_sk_schools` SC10. A country none of whose places has an inn has no such master.
