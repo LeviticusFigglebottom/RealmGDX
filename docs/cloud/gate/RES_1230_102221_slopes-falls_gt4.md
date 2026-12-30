@@ -1,3 +1,8 @@
-# Result 1230_102221_slopes-falls_gt4 (part)
-- branch: claude/prod-slopes-falls @ 556e67ea
-- taken by GT4: test_falls_footing, test_falls_rim, test_leap_out, test_swim_and_needs, test_home_plants, test_every_script_loads. What is not named here is not mine, 10:23 UTC
+# Result 1230_102221_slopes-falls_gt4 (part, 10:24 UTC, 4 to come)
+- branch: claude/prod-slopes-falls; run on 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 0 pass, 0 not green; SCRIPT ERROR 0
+
+**Taken by GT4, 10:25 UTC: the first four of the request, test_valley_ground, test_home_land, test_kept_ground, test_kept_ground_newer.** The other seven are GT5's, who named them ten seconds before me.
+
+
+To come: test_valley_ground, test_home_land, test_kept_ground, test_kept_ground_newer
