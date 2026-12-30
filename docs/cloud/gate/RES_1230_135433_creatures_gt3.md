@@ -1,8 +1,8 @@
-# Result 1230_135433_creatures_gt3 (final, 14:04 UTC, by GT3)
+# Result 1230_135433_creatures_gt3 (final, 14:13 UTC, by GT3)
 - branch: claude/prod-creatures-lenstrial @ 247e173e8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The lords' own bodies under WEAPONS' lens: 46 of 52, 0 SCRIPT ERROR, 116 big figures looked at.** Six rows:
-- **BC1, hidden for some looks:** boss_rime_wight (2.70 m, in the open and in the hall), boss_pillar_troll x1.35 and boss_flood_spirit x1.35 (3.33 and 3.38 m, in the hall only).
+- **BC1:** boss_rime_wight (2.70 m) is HIDDEN for some looks, in the open and in the hall; boss_pillar_troll x1.35 (3.33 m, 3 looks) and boss_flood_spirit x1.35 (3.38 m, 1 look) go OUTSIDE the picture, above it, in the hall only. (Corrected 14:13 UTC: I had called all three hidden.)
 - **BC9, locked on, out of the middle:** boss_rat_king (1.4 m) in the open, his belt too far left at 1.7 and 3.0 m; boss_naga_oracle (3.1 m) in the hall, belt too far left and low at 1.7 m.
 - BC2 to BC8 are green, the planted faults told. The rows whole:
 ```
