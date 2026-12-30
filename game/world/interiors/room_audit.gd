@@ -89,6 +89,41 @@ func met(x: int, y: int, z: int) -> bool:
 	return x >= 0 and y >= 0 and z >= 0 and x < sz.x and y < sz.y and z < sz.z and solid[data[x + sz.x * (z + sz.z * y)]] == 1
 
 
+const AT_BOARD := Vector2(3.52, 4.0)      # from who sits to the edge of his table: 22 to 25 cm (SeatedArms.EDGE; his knees reach 25)
+const BOARD_FAR := 14            # voxels: a table farther off is not his
+
+## The table a seat with the corners `lo` and `hi` belongs to: [the way to it, voxels from the seat's middle to the edge of its board],
+## [] without one. A bench is sat on across, a stool any way; the board is felt for at the seat's middle and halfway to its ends.
+func board_of(lo: Vector3i, hi: Vector3i) -> Array:
+	var long_x := hi.x - lo.x > hi.z - lo.z + 3
+	var long_z := hi.z - lo.z > hi.x - lo.x + 3
+	var mid := Vector2(lo.x + hi.x + 1, lo.z + hi.z + 1) * 0.5
+	var best: Array = []
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+		if (long_x and d.x != 0) or (long_z and d.y != 0):
+			continue
+		var half := 0.5 * float(hi.x - lo.x + 1 if d.x != 0 else hi.z - lo.z + 1)
+		var wide := 0.25 * float(hi.z - lo.z + 1 if d.x != 0 else hi.x - lo.x + 1)
+		for turn: float in [0.0, -1.0, 1.0]:
+			var side := Vector2(d.y, d.x) * wide * turn
+			for k in range(-2, BOARD_FAR - floori(half) + 1):
+				var q := mid + side + Vector2(d) * (half + float(k) + 0.5)
+				if not _is_board(floori(q.x), lo.y, floori(q.y)):
+					continue
+				if best.is_empty() or half + float(k) < float(best[1]) - 0.01:
+					best = [d, half + float(k)]
+				break
+	return best
+
+
+## A board at a table's height (0.6 to 0.95 m over `foot`) in this column, with air over it.
+func _is_board(x: int, foot: int, z: int) -> bool:
+	for y in range(foot + 15, foot + 8, -1):
+		if met(x, y, z):
+			return y < foot + 15 and not met(x, y + 1, z) and not met(x, y + 4, z) and not met(x, y + 9, z)
+	return false
+
+
 ## The same in `v` as it stands now (`data` is of when this was made).
 func met_now(v: VoxelVolume, p: Vector3i) -> bool:
 	return p.x >= 0 and p.y >= 0 and p.z >= 0 and p.x < sz.x and p.y < sz.y and p.z < sz.z and solid[v.get_voxel(p.x, p.y, p.z)] == 1

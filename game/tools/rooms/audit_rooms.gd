@@ -3,7 +3,7 @@ extends SceneTree
 ## meshed, nothing is played.
 ##   godot --headless --path game --script res://tools/rooms/audit_rooms.gd -- [kinds=tavern,smithy] [seeds=3] [shard=0/4]
 ##        [out=<file.json>] [verbose=1] [map=1: its plan in signs] [before=1: as older journeys have it]
-##        [pieces=1: every piece with its corners, for RoomFit.MENDS]
+##        [pieces=1: every piece with its corners, for RoomFit.MENDS] [boards=1: how far every seat is from its table]
 ## One row a room: its largest open floor, how much of the floor the furniture takes, and how often each rule is broken.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -14,11 +14,12 @@ const BIG := ["table", "round_table", "trestle_table", "desk", "bed", "bunk_bed"
 
 
 func _initialize() -> void:
-	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0", "map": "0", "before": "0", "pieces": "0"}
+	var a := {"kinds": "", "seeds": "3", "shard": "0/1", "out": "", "verbose": "0", "map": "0", "before": "0", "pieces": "0", "boards": "0"}
 	for s: String in OS.get_cmdline_user_args():
 		if s.contains("="):
 			a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	list_pieces = a["pieces"] == "1"
+	list_boards = a["boards"] == "1"
 	rooms = 0 if a["before"] == "1" else 1
 	var kinds := all_kinds() if a["kinds"] == "" else PackedStringArray(String(a["kinds"]).split(","))
 	var me := int(String(a["shard"]).get_slice("/", 0))
@@ -57,6 +58,7 @@ const NARROW := {"moot_hall": ["moot_assembly_bench 16"], "granary": ["granary_o
 	"burrow_store": ["counter 20", "window 20", "hearth 20"]}
 
 static var list_pieces := false
+static var list_boards := false
 static var rooms := 1             # as in a journey begun since the rooms were set out; before=1: as before
 
 
@@ -137,6 +139,11 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 	for c: Array in led.clips() if RoomFit.takes(kind) else []:
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)
+	if list_boards:
+		var bs := boards(led, au)
+		print("BOARDS %s %d | %s" % [kind, sd, "; ".join(bs[0])])
+		for t: String in bs[1]:
+			print("      no seat at the %s" % t)
 	var dn := dense(au, bad)
 	idle(led, au, bad, RoomAudit.is_public(kind))
 	if BUILT_ROUND.has(kind):
@@ -149,6 +156,29 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 			if (bad["way"] as Array).is_empty():
 				bad.erase("way")
 	return {"kind": kind, "seed": sd, "seen": big > 0, "public": RoomAudit.is_public(kind), "largest": big, "dense": float(dn["share"]), "floor": int(dn["floor"]), "uses": here.size(), "pieces": led.list.size(), "bad": bad, "fit": meta.get("fit", {})}
+
+
+## Every seat that has a table: [its kind, how far its middle is from the board's edge (cm), its corner], and the tables without a seat.
+static func boards(led: RoomPieces, au: RoomAudit) -> Array:
+	var out: Array = []
+	var used: Array = []
+	for p: Dictionary in led.list:
+		if String(p["kind"]) not in SEATS or int(p["n"]) == 0:
+			continue
+		var b := au.board_of(p["lo"], p["hi"])
+		if not b.is_empty():
+			out.append("%s %.1f %s" % [p["kind"], float(b[1]) * 6.25, p["lo"]])
+			var d: Vector2i = b[0]
+			var m := Vector2((p["lo"] as Vector3i).x + (p["hi"] as Vector3i).x + 1, (p["lo"] as Vector3i).z + (p["hi"] as Vector3i).z + 1) * 0.5 + Vector2(d) * (float(b[1]) + 0.5)
+			used.append(m)
+	var bare: Array = []
+	for t: Dictionary in led.list:
+		if String(t["kind"]) in TABLES and int(t["n"]) > 0:
+			var lo: Vector3i = t["lo"]
+			var hi: Vector3i = t["hi"]
+			if not used.any(func(m: Vector2) -> bool: return Rect2(lo.x - 1, lo.z - 1, hi.x - lo.x + 3, hi.z - lo.z + 3).has_point(m)):
+				bare.append("%s at %s to %s" % [t["kind"], lo, hi])
+	return [out, bare]
 
 
 ## Told where furniture stands on more than half of the floor.
@@ -253,6 +283,7 @@ static func told(r: Dictionary) -> String:
 ## A part of all kinds as a gate (tests/world/test_rooms_kinds_*.gd): a row a room, red where a rule is broken. Houses that
 ## a seed changes are grown for seeds 1 to 3; a builder's hand-set room is the same for each and is grown once. Returns reds.
 static func gate(part: int, of: int) -> int:
+	list_boards = true
 	var kinds := all_kinds()
 	var red := 0
 	var n := 0
