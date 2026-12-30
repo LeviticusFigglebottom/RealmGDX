@@ -321,10 +321,10 @@ func day_farm(d: int) -> void:
 		if offered("water"):
 			await work("field", "water", 1.0)
 	await leave()
-	while int(land.slot_state(v.local_slot)["hens"]) < 4 and purse() >= 15 + 30:
+	while int(land.slot_state(v.local_slot)["hens"]) < 4 and purse() >= int(ValleyLand.cfg("pen")["hen_cp"]) + 30:
 		if not await trade("pen", "buy:hen"):
 			break
-	if d >= 2 and int(land.slot_state(v.local_slot)["goats"]) < 2 and purse() >= 60 + 30:
+	if d >= 2 and int(land.slot_state(v.local_slot)["goats"]) < 2 and purse() >= int(ValleyLand.cfg("pen")["goat_cp"]) + 30:
 		await trade("pen", "buy:goat")
 	if await open("pen"):
 		if offered("collect"):
@@ -416,7 +416,11 @@ func _week(trade_id: String) -> void:
 	if trade_id == "farm":
 		var fs := land.slot_state(v.local_slot)
 		herd = int(fs["hens"]) * int(ValleyLand.cfg("pen").get("hen_cp", 15)) + int(fs["goats"]) * int(ValleyLand.cfg("pen").get("goat_cp", 60))
-	_ok("WK01", "a week by '%s' leaves more than it began with" % trade_id, purse() + herd > start, "%d -> %d, and beasts for %d" % [start, purse(), herd])
+		# And so does the strip's rent for the days still to come: he pays a season ahead (90 days), and works it one week. (Since 30
+		# December, with meat at an honest price; before, eggs at four times their worth hid it.)
+		var fc := ValleyLand.cfg("field")
+		herd += int(fc["rent_cp"]) * (int(fc["rent_days"]) - DAYS) / int(fc["rent_days"])
+	_ok("WK01", "a week by '%s' leaves more than it began with" % trade_id, purse() + herd > start, "%d -> %d, and for %d in beasts and rent paid ahead" % [start, purse(), herd])
 	_ok("WK02", "it does not print money", total / DAYS <= EARN_MAX_CP, "%.1f a day" % (total / DAYS))
 	_ok("WK03", "it does not dry up", last >= first * STEADY_MIN and last > 0.0, "first three days %.0f, last three %.0f" % [first, last])
 	_ok("WK04", "no need at its worst", worst.values().all(func(x: float) -> bool: return x < NEED_WORST), str(worst))
