@@ -38,7 +38,7 @@
    "collapse": {"warn_s": 1.8, "every_s": 8.0, "stones": 3, "radius_m": 1.4, "hurt": 16.0, "boss_hurt_frac": 0.08, "ring_m": [1.5, 5.5]},
    "flood": {"every_s": 3.0, "hurt": 3.0, "safe_m": 2.6, "rise_s": 4.0},
    "fire": {"warn_s": 1.4, "every_s": 10.0, "patches": 3, "radius_m": 1.2, "last_s": 8.0, "burn_every_s": 0.5, "hurt": 5.0, "ring_m": [1.5, 5.5]},
-   "ward": {"anchors": 3, "taken_k": 0.2, "ring_m": 4.5, "break_reel_s": 2.0}
+   "ward": {"anchors": 3, "taken_k": 0.2, "ring_m": 4.5, "break_reel_s": 2.0, "kindle_reel_s": 1.4}
   },
   "arena": {"boss_clear_m": 12.0, "boss_h_min_m": 4.0, "reach_share_min": 0.45, "drop_when_tight": ["collapse", "fire"]},
   "endings": {

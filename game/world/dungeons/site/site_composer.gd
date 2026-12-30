@@ -115,6 +115,8 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 				pieces = _hall(String(I.lord), rm, kept, rm.shapes)
 			_great(rm, doors[nm2], kept)
 			_room_to_move(rm, doors[nm2], kept)
+			if F.has("short") and nm2 == String(F.short[0]):
+				_ladder_place(rm, doors[nm2], kept)
 			_dress(rm, doors[nm2], kept, R)
 			_scene(G, nm2, rm, packs, R)
 	for L3: Dictionary in levels:
@@ -372,6 +374,21 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 		rm["shift"] = [-v.x * spare2, -v.y * spare2]
 
 
+## Where the ladder of the short way comes up: by a wall that neither the ways nor the great thing want, and nothing is set before it.
+static func _ladder_place(rm: Dictionary, doors: Array, kept: Array) -> void:
+	var taken := String((rm.great_at as Array)[0]) if rm.has("great_at") else ""
+	for side: String in ["n", "s", "w", "e"]:
+		if side == taken:
+			continue
+		for share: float in [-0.35, 0.35, 0.0, -0.6, 0.6]:
+			var along := int(int(rm.half[0] if side in ["n", "s"] else rm.half[1]) * share)
+			var p := _by_wall(rm, side, along, 10)
+			if _free(doors, side, along, 14) and _clear(kept, int(p[0]), int(p[1]), 14):
+				rm["ladder"] = [p[0], p[1]]
+				kept.append([p[0], p[1], 20])
+				return
+
+
 ## What stays free in every room: a step inside each way in, and the floor a fight wants where somebody is met (DungeonSpace).
 static func _room_to_move(rm: Dictionary, doors: Array, kept: Array) -> void:
 	for d: Array in doors:
@@ -466,7 +483,7 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 					if rm.has("great_at"):
 						var m := _before(rm)
 						for r3 in range(108, 60, -6):
-							if _clear(kept.filter(func(k: Array) -> bool: return not int(k[2]) in [30, 24] and not k in (rm.get("ways", []) as Array)), int(m.x), int(m.y), r3):
+							if _clear(kept.filter(func(k: Array) -> bool: return k.size() < 4 and not int(k[2]) in [30, 24] and not k in (rm.get("ways", []) as Array)), int(m.x), int(m.y), r3):
 								out.append(["sunk", int(m.x), int(m.y), r3, r3, 1, ""])
 								kept.append([int(m.x), int(m.y), r3])
 								break
@@ -712,11 +729,12 @@ static func _hall(play: String, rm: Dictionary, kept: Array, shapes: Array) -> A
 
 static func _bowl_spots(rm: Dictionary, way: String) -> Array:
 	var a := int(minf(rm.half[0], rm.half[1]) * 0.42)
+	var o := a * 7 / 5                                            # (the two on one wall leave the middle of it to what stands there)
 	match way:
-		"n": return [["e", -a], ["w", a / 2], ["s", -a], ["s", a]]
-		"s": return [["w", a], ["e", -a / 2], ["n", a], ["n", -a]]
-		"e": return [["s", a / 2], ["n", -a / 2], ["w", a], ["w", -a]]
-	return [["n", a / 2], ["s", -a / 2], ["e", a], ["e", -a]]
+		"n": return [["e", -a], ["w", a / 2], ["s", -o], ["s", o]]
+		"s": return [["w", a], ["e", -a / 2], ["n", o], ["n", -o]]
+		"e": return [["s", a / 2], ["n", -a / 2], ["w", o], ["w", -o]]
+	return [["n", a / 2], ["s", -a / 2], ["e", o], ["e", -o]]
 
 
 # ------------------------------------------------------------------ who is there

@@ -1492,8 +1492,11 @@ class _B extends RefCounted:
 		var sz := 30 if stairy else 20
 		var r := Rect2i()
 		var in_annex := false
-		var p := spot(rm, sx, sz, HEAD + 6, true, 30)
-		if p != NONE:
+		var said: Array = (rm.r as Dictionary).get("ladder", []) if kind == "ladder" and id.begins_with("W") else []      # a room laid by hand says where the short way comes up
+		var p := NONE if not said.is_empty() else spot(rm, sx, sz, HEAD + 6, true, 30)
+		if not said.is_empty():
+			r = Rect2i(int(said[0]) - sx / 2, int(said[1]) - sz / 2, sx, sz)
+		elif p != NONE:
 			r = Rect2i(p.x, p.z, sx, sz)
 		else:
 			in_annex = true

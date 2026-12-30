@@ -2148,6 +2148,9 @@
      "label": "the gravewright's shop",
      "shapes": [
       [
+       "sunkhall"
+      ],
+      [
        "coffin_hung",
        "c",
        0.5,

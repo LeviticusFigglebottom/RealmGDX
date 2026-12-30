@@ -584,7 +584,7 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 			rec["blow_yaw"] = float(rec.yaw)
 	rec["blow_low"] = bool(w.get("low", false))
 	rec["stroke"] = String(w.stroke)
-	if event != null:                          # in a hall laid by hand his great blow costs him his breath: that is when one strikes him
+	if not LordBowls.of(plan).is_empty():       # in a hall laid by hand his great blow costs him his breath: that is when one strikes him
 		if _recover0 < 0.0:
 			_recover0 = float(rec.recover_s)
 		rec.recover_s = _recover0 + (float(DbBossBook.rules().get("spent_s", 0.0)) if bool(w.get("big", false)) else 0.0)
@@ -1298,6 +1298,12 @@ func use(pid: String, player_slot: int) -> Dictionary:
 					lord.hold_t = 0.0
 					lord.reel_t = float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("break_reel_s", 2.0))
 					lord.reel_kind = "staggered"
+			elif int(p.n) < bowls.lit:                     # one took fire in its turn: he shrinks from it, and that is the breath to run to the next
+				var from := boss_rec()
+				if not from.is_empty():
+					from.hold_t = 0.0
+					from.reel_t = maxf(float(from.reel_t), float(((DbBossBook.rules().get("room", {}) as Dictionary).get("ward", {}) as Dictionary).get("kindle_reel_s", 1.4)))
+					from.reel_kind = "staggered"
 			else:
 				_say(out.text)
 		"anchor":
