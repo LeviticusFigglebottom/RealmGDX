@@ -186,8 +186,8 @@ func _let_go(rec: Dictionary, rows: Array) -> void:
 		return
 	var here := cell_to_world(rec.cell)
 	var d := _nearest_pos(rec, rows).distance_to(here)
-	rec["fled_s"] = float(rec.fled_s) + (step if d > FLED_M else 0.0)
-	rec["held_s"] = float(rec.held_s) + step if here.distance_to(rec.get("fled_at", here) as Vector3) < 0.05 else 0.0
+	rec["fled_s"] = float(rec.get("fled_s", 0.0)) + (step if d > FLED_M else 0.0)
+	rec["held_s"] = float(rec.get("held_s", 0.0)) + step if here.distance_to(rec.get("fled_at", here) as Vector3) < 0.05 else 0.0
 	rec["fled_at"] = here
 	if float(rec.fled_s) > FLED_S:
 		rec.hurt_by_slot = -1
