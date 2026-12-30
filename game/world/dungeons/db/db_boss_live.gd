@@ -408,6 +408,7 @@ const TURN_K := 0.2                      # while he turns the face of a new part
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
+	rec["shut_off"] = fight.warded or best.sim_time < turns_until      # (hardly anything goes through: heard as a blow that does nothing)
 	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker)) * (event.guard_k() if event != null else 1.0) * (TURN_K if best.sim_time < turns_until else 1.0)
 
 
@@ -664,7 +665,7 @@ func _finish(_rec: Dictionary) -> void:
 	finished = true
 	_unsay_tell()
 	_lights_back()
-	hazards.clear()
+	_clear_hazards()
 	_room.clear()
 	# What his last blow brings is one thing to read: how he falls (a hall made for him has its own words) and what becomes of his people.
 	_falling = []
@@ -897,9 +898,15 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 		burn_now = true
 	for h: Dictionary in hazards:
 		if now < float(h.lands):
+			if String(h.kind) == "collapse":
+				if not h.has("voice"):
+					h["warned"] = now
+					h["voice"] = grit_runs(h.at as Vector3)
+				grit_nears(h.voice, float(h.lands) - now, float(h.lands) - float(h.warned))
 			keep.append(h)
 			continue
 		if String(h.kind) == "collapse":
+			grit_ends(h.get("voice"))
 			if not bool(h.hit):
 				h.hit = true
 				_stone(h, rec)
@@ -923,6 +930,7 @@ func _stone(h: Dictionary, rec: Dictionary) -> void:
 	var r: Dictionary = ((DbBossBook.rules().get("room", {}) as Dictionary).get("collapse", {}) as Dictionary)
 	var rad := float(r.get("radius_m", 1.4))
 	var hit_any := false
+	tells("roof.stone", h.at as Vector3)
 	for row: Dictionary in best._rows:
 		var act := row.get("actor") as RigActor
 		if act != null and is_instance_valid(act) and _flat(act.global_position, h.at as Vector3) <= rad and _open_to(act, h.at as Vector3):
@@ -1259,7 +1267,7 @@ func _ended(result: String, forfeit := false) -> void:
 	if event != null:
 		event.let_go(result)
 	_lights_back()
-	hazards.clear()
+	_clear_hazards()
 	_room.clear()
 	if best == null:
 		return
@@ -1321,36 +1329,100 @@ func _unsay_tell() -> void:
 	_tell_line = ""
 
 
-func _cue(ph: int, what := "phase") -> void:
+## `at` (world): where it happens; without one, where he is.
+func _cue(ph: int, what := "phase", at := Vector3.INF) -> void:
 	var cs: Array = (card.get("tx", {}) as Dictionary).get("cues", [])
 	var c: Dictionary = cs[clampi(ph, 0, cs.size() - 1)] if not cs.is_empty() else {}
 	cues.append([what, String(c.get("sound", "")), String(c.get("visual", ""))])
 	if cues.size() > 64:
 		cues.remove_at(0)
 	cue.emit(what, String(c.get("sound", "")), String(c.get("visual", "")))
-	_hear(what, String(c.get("sound", "")))
+	_hear(what, String(c.get("sound", "")), at)
 
 
 const SOUNDS_REL := "dungeons/boss_sounds.json"
 var heard: Array = []                 # [what, the sound of game/audio it is] (tests, the newest last)
 
-## What a moment of his fight sounds like (boss_sounds.json: a deed in his hall by its kind, else the sound his phase names), where he is.
-func _hear(what: String, sound := "") -> void:
+## What a moment of his fight sounds like (boss_sounds.json: a deed in his hall by its kind, else the sound his phase names), where it
+## happens. A deed that names a row of deeds.json is told by that (tells).
+func _hear(what: String, sound := "", at := Vector3.INF) -> void:
 	var v: Variant = ThemeData.load_json(SOUNDS_REL)
 	var D: Dictionary = v if v is Dictionary else {}
 	var row: Variant = (D.get("deeds", {}) as Dictionary).get(what, null)
 	if row == null and (what == "phase" or what.begins_with("tell_") or what.begins_with("stroke_")):
 		row = (D.get("sounds", {}) as Dictionary).get(sound, null)
+	if row is String:
+		tells(String(row), at, 1.0, what)
+		return
 	if not (row is Array) or (row as Array).size() < 3:
 		return
-	heard.append([what, String(row[0])])
+	_note(what, String(row[0]))
+	var bridge := WorldAudioBridge._of(_host())
+	var pos := at if at.is_finite() else _where()
+	if bridge != null and pos.is_finite():
+		bridge.play_deed(StringName(String(row[0])), pos, -1, float(row[1]), float(row[2]), float(D.get("far_m", 40.0)))
+
+
+## Row `when` of data/audio/deeds.json, at `at` (world) or where he is. `as_what`: what the fight calls it.
+func tells(when: String, at := Vector3.INF, pitch := 1.0, as_what := "") -> void:
+	var row: Array = (DataRoot.shared_json("audio/deeds.json") as Dictionary).get(when, [])
+	if row.size() < 3:
+		return
+	_note(when if as_what == "" else as_what, String(row[0]))
+	var bridge := WorldAudioBridge._of(_host())
+	var pos := at if at.is_finite() else _where()
+	if bridge != null and pos.is_finite():
+		bridge.deed(when, pos, -1, pitch)
+
+
+func _note(what: String, cue_name: String) -> void:
+	heard.append([what, cue_name])
 	if heard.size() > 64:
 		heard.remove_at(0)
-	var host: Node = sd.world.get_parent() if is_instance_valid(sd) and is_instance_valid(sd.world) else null
-	var bridge: Variant = host.get(&"audio_bridge") if host != null else null
+
+
+## The scene that has the bridge.
+func _host() -> Node:
+	return sd.world.get_parent() if is_instance_valid(sd) and is_instance_valid(sd.world) else null
+
+
+func _where() -> Vector3:
 	var rec := boss_rec()
-	if bridge is WorldAudioBridge and is_instance_valid(bridge) and not rec.is_empty():
-		(bridge as WorldAudioBridge).play_deed(StringName(String(row[0])), best.cell_to_world(rec.cell) + Vector3(0.0, 1.2, 0.0), -1, float(row[1]), float(row[2]), float(D.get("far_m", 40.0)))
+	return best.cell_to_world(rec.cell) + Vector3(0.0, 1.2, 0.0) if not rec.is_empty() else Vector3.INF
+
+
+# Grit runs out of a roof before its stones come: from the moment the shadow lies there until they fall, where they will fall, and
+# louder as they come nearer. It is the player's sign to step away.
+const GRIT_FROM_DB := -6.0
+
+## Something will come down at `at` (world): its grit runs from now on. null where nobody listens.
+func grit_runs(at: Vector3) -> LoopVoice:
+	_note("roof.grit", "roof_grit")
+	var v := WorldAudioBridge.told_loop(_host(), "roof.grit", self)
+	if v != null:
+		v.position = at + Vector3(0.0, 1.0, 0.0)
+		v.set_meta(&"whole_db", v.db)
+		v.db += GRIT_FROM_DB
+	return v
+
+
+## `left` of `whole` seconds until it falls.
+static func grit_nears(voice: Variant, left: float, whole: float) -> void:
+	if voice is LoopVoice and is_instance_valid(voice):
+		var v := voice as LoopVoice
+		v.db = float(v.get_meta(&"whole_db")) + GRIT_FROM_DB * clampf(left / maxf(whole, 0.05), 0.0, 1.0)
+
+
+static func grit_ends(voice: Variant) -> void:
+	if voice is LoopVoice and is_instance_valid(voice):
+		(voice as LoopVoice).leave()
+
+
+## What hung in the air or burned is over: no stone comes, so no grit runs.
+func _clear_hazards() -> void:
+	for h: Dictionary in hazards:
+		grit_ends(h.get("voice"))
+	hazards.clear()
 
 
 ## What the fight is now (tests, a HUD): {boss, name, phase, hp, warded, anchors, dark, hazards, engaged, finished}.

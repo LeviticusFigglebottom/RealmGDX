@@ -1,5 +1,5 @@
 {
- "_doc": "What hands, axes, horses and great bodies do (trees, shoves, falls, puzzle pieces, ladders, the lantern); made by tools/audio_synth/deed_sounds.py, mono.",
+ "_doc": "What hands, axes, horses and great bodies do (trees, shoves, falls, puzzle pieces, ladders, the lantern, a lord's hall); made by tools/audio_synth/deed_sounds.py, mono.",
  "sounds": [
   {
    "name": "axe_tree_1",
@@ -502,6 +502,105 @@
    "seconds": 0.5,
    "prompt": "A lantern's door, a breath, the wick goes out, no music",
    "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "roof_grit",
+   "kind": "loop",
+   "seconds": 4.1,
+   "prompt": "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "pillar_cracks_1",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "A stone pillar is struck and splits from foot to head, chips drop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "pillar_cracks_2",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "prompt": "A stone pillar is struck and splits from foot to head, chips drop, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "pillar_goes",
+   "kind": "sfx",
+   "seconds": 1.35,
+   "prompt": "A split pillar bursts and its drums strike the floor, no music",
+   "category": "dungeon",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "blow_dead_1",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A weapon stops dead on what does not give and skids off, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "blow_dead_2",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A weapon stops dead on what does not give and skids off, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "blow_dead_3",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "prompt": "A weapon stops dead on what does not give and skids off, no music",
+   "category": "combat",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_leaps_1",
+   "kind": "sfx",
+   "seconds": 1.15,
+   "prompt": "A great beast rakes the stone and throws itself off it, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "beast_leaps_2",
+   "kind": "sfx",
+   "seconds": 1.15,
+   "prompt": "A great beast rakes the stone and throws itself off it, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "wings_great_1",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "One beat of a great leather wing, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "wings_great_2",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "prompt": "One beat of a great leather wing, no music",
+   "category": "actor",
    "ext": "ogg",
    "generator": "tools/audio_synth/deed_sounds.py"
   }

@@ -198,7 +198,7 @@ func happens(id: String, ev: String, fall_s := 1.2) -> bool:
 	state[id] = to
 	var over := to == DOWN and (specs[id] as Dictionary).has("roof")
 	if over:                                       # (before it is stood anew: until its roof has come there is a stump and no heap)
-		falls.append({id = id, at = live.best.sim_time + fall_s, roof = _rect((specs[id] as Dictionary).roof)})
+		falls.append({id = id, at = live.best.sim_time + fall_s, roof = _rect((specs[id] as Dictionary).roof), warned = live.best.sim_time, voice = live.grit_runs(roof_world(id))})
 	_stand(id)
 	if over:
 		_shade(id, fall_s)
@@ -259,11 +259,21 @@ func _solid(id: String) -> Array:
 func tick(now: float, hurt: Callable) -> void:
 	for f: Dictionary in falls.duplicate():
 		if now < float(f.at):
+			DbBossLive.grit_nears(f.get("voice"), float(f.at) - now, float(f.at) - float(f.get("warned", now)))
 			continue
 		falls.erase(f)
+		DbBossLive.grit_ends(f.get("voice"))
 		var got: Array = hurt.call(String(f.id), f.roof)
 		_clear(String(f.id))
 		fell.emit(String(f.id), got)
+
+
+## The middle of the floor (world) on which the roof of `id` comes down; of a piece without one, its own.
+func roof_world(id: String) -> Vector3:
+	var b := _rect((specs[id] as Dictionary).get("roof", {}))
+	if b.is_empty():
+		b = _box(specs[id])
+	return ValleyWorld.dungeon_origin(live.slot) + (Vector3((b[0].x + b[1].x) * 0.5, _floor, (b[0].y + b[1].y) * 0.5) + _off) * S
 
 
 ## The heap is there: whoever stands in it is set beside it.

@@ -22,6 +22,7 @@ var _passes := 0
 var _line: Array = []                    # [from, to] of the pass
 var _laid := 0.0
 var _hits := 0
+var _touched := false                    # its feet are on the floor (heard once)
 var _offered := false
 var _shade: MeshInstance3D = null
 
@@ -137,6 +138,7 @@ func used(_pid: String) -> String:
 	rec["aloft"] = true
 	rec["db_seated"] = true
 	_show(rec, "up", float((H.get("flight", {}) as Dictionary).get("up_s", 1.2)))
+	live.tells("leap.off")
 	live._cue(0, "goes_up")
 	write()
 	return DbBossBook.line(live.card, "hall/offer_done")
@@ -165,6 +167,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			if now >= _t:
 				mode = "lands"
 				_t = now + float((H.get("arrival", {}) as Dictionary).get("lands_s", 1.4))
+				_touched = false
 				_line = [Vector3.ZERO, _landing_place(who, rec)]
 				_show(rec, "land", _t - now)
 				live._cue(0, "wings")
@@ -174,6 +177,9 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			var k := clampf((now - (_t - whole)) / minf(float(A.get("touches_s", 0.8)), whole), 0.0, 1.0)      # its hind feet are down before the clip is over
 			rec.cell = (_line[1] as Vector3) + Vector3(0.0, UP * (1.0 - k) * (1.0 - k), 0.0)
 			_face_him(rec, who)
+			if not _touched and (k >= 1.0 or now >= _t):
+				_touched = true
+				live.tells("fall.great", live.best.cell_to_world(_line[1] as Vector3) + Vector3(0.0, 0.5, 0.0))
 			if now >= _t:
 				rec.cell = _line[1]
 				rec.erase("aloft")
@@ -322,7 +328,7 @@ func _breath_over(rec: Dictionary, now: float) -> void:
 		if in_fan(rec, _middle(id), 6.0) and pieces.happens(id, "breath"):
 			var st := String(pieces.state[id])
 			_say_hall("stone_down" if st == LordPieces.DOWN else "stone_glows")
-			live._cue(live.fight.phase, "piece_" + st)
+			live._cue(live.fight.phase, "piece_" + st, _piece_world(id))
 	mode = "ground"
 	rec["db_seated"] = false
 	rec.hold_t = 0.0
@@ -352,6 +358,7 @@ func phase_began(rec: Dictionary) -> void:
 		mode = "hover"
 		_t = live.best.sim_time + float(F.get("hover_s", 2.2))
 		_show(rec, "up", float(F.get("up_s", 1.2)))
+		live.tells("leap.off")
 		live._cue(live.fight.phase, "goes_up")
 	elif mode in ["hover", "shade", "pass"]:
 		_comes_down(rec, {}, true)

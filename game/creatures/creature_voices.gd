@@ -120,9 +120,12 @@ func watch_fighters(rows: Array) -> void:
 			_say(id, kind, sp, "notice", p, p.distance_to(_ear), "fight")
 		r["aggro"] = aggro
 		var leaping := bool(row.get("leaping", false))
+		if leaping:
+			_leaps(id, kind, r, row)
 		if bool(r.get("leaping", false)) and not leaping:       # it has come down from its ledge
 			_due.append({"t": now, "id": id, "species": kind, "p": row.get("pos", Vector3.ZERO), "h": float(row.get("height", 3.0)), "much": 1.0})
 		r["leaping"] = leaping
+		r["unhurt"] = bool(row.get("unhurt", false))
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
 
 
@@ -200,6 +203,30 @@ func _come_down() -> void:
 		_say(int(q.id), String(q.species), {"fall": row, "mouth_m": 0.1}, "fall", q.p, (q.p as Vector3).distance_to(_ear), "fight")
 
 
+## A great body throws itself off, and beats its wings if its figure can fly (`leap`): the bigger the louder and the lower.
+func _leaps(id: int, kind: String, r: Dictionary, row: Dictionary) -> void:
+	var L: Dictionary = _doc.get("leap", {})
+	var p: Vector3 = row.get("pos", Vector3.ZERO)
+	var h := float(row.get("height", 3.0))
+	if not bool(r.get("leaping", false)):
+		var beats: Array = (L.get("wings_at_s", []) as Array).duplicate() if MonsterLook.clips(DungeonBestiary.creature_of(kind)).has("fly") else []
+		r["beats"] = beats.map(func(s: float) -> float: return now + s)
+		_great(id, kind, "off", L, p, h)
+	var due: Array = r.get("beats", [])
+	if not due.is_empty() and now >= float(due[0]):
+		due.pop_front()
+		_great(id, kind, "wings", L, p + Vector3(0.0, h * 0.5, 0.0), h)
+
+
+func _great(id: int, kind: String, what: String, L: Dictionary, p: Vector3, h: float) -> void:
+	var take: Array = L.get(what, [])
+	if take.size() < 2:
+		return
+	var big := clampf(h / 8.0, 0.0, 1.0)
+	var row := {"cue": String(take[0]), "n": int(take[1]), "reach": 22.0 + 60.0 * big, "db": -5.0 + 7.0 * big, "pitch": lerpf(1.25, 0.9, clampf(h / 12.0, 0.0, 1.0))}
+	_say(id, kind, {what: row, "mouth_m": 0.1}, what, p, p.distance_to(_ear), "fight")
+
+
 ## The fight's own calls: a wind-up as it begins, a hurt when the hp drops (not twice within HURT_GAP_S), a death cry.
 const HURT_GAP_S := 0.45
 func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: String, alive: bool, hp: float, p: Vector3) -> void:
@@ -215,7 +242,8 @@ func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: S
 		_will_fall(id, species, p - Vector3(0.0, float(sp.get("mouth_m", 0.5)), 0.0))
 	elif alive and hp < was_hp - 0.01 and now - float(r.get("hurt_t", -1000.0)) >= HURT_GAP_S:
 		r["hurt_t"] = now
-		_say(id, species, sp, "hurt", p, d, "fight")
+		if not bool(r.get("unhurt", false)):                  # (what hardly went through does not make him cry)
+			_say(id, species, sp, "hurt", p, d, "fight")
 	elif alive and st == "windup" and was_st != "windup" and not told.has(species):
 		_say(id, species, sp, "windup", p, d, "fight")
 
