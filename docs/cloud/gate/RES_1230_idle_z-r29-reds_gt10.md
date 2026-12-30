@@ -8,6 +8,7 @@
 - **test_playtest3_owner_route: green here** (red twice on 6cde800646).
 - **test_first_evening_keys: green here**; it came and went on 6cde800646, so three more runs follow to see how steady it is now, and two of test_life_law (the same question).
 - **test_pleas_play_2: still red, the test's**, like its sister.
+- **test_n_bread_eases_e2e and test_prop_collision: still red**, the same rows as on 86ae59887d: old, untouched by the round.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
