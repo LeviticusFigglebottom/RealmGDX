@@ -29,7 +29,7 @@
 - In the valley no overlap was told (0): seeds 1 and 7 new, saved and reopened; seed 42 new and saved, then the machine stopped the run for memory (rc=137) before it was reopened. **The net is only for this one vector; for all else T's thread sanitizer is wanted.**
 - Your question before: 86 headless runs of mine on the new `gdx`, none died by a signal. No title is drawn in them, so they could not show it.
 
-**BATCH 11 NOW: `claude/cloud-z-b11` fab4e31a8e** (30 December, 19:58 UTC). Added since 557a9ec356:
+**BATCH 11 NOW: `claude/cloud-z-b11` fab4e31a8e** (30 December, 20:11 UTC). Added since 557a9ec356:
 - the cure of the title's crash (1754151af9). **On that sha green: test_one_mark, every script loads, the first evening whole, snow_cover, m6_integrated.**
 - PERF's wake c82f138771 (READY 19:00 UTC): no clash; every line it added or took away was looked for in the joined files, none missing. Its suites run now.
 - W's coin 335baa641e (READY 19:04 UTC): no clash. **For the lead: it wants the caches baked (settlement_rules.json).**
