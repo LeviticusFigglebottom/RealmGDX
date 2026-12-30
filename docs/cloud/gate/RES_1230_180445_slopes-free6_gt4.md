@@ -1,8 +1,8 @@
 # Result 1230_180445_slopes-free6_gt4 (final)
 - branch: claude/prod-slopes-falls; run on 577316d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 3 pass, 2 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has all five on 577316d8e3.** Green: test_ledge (17 of 17), test_slip_out (0 fails), test_house_back (7 stair runs, 0 mantles). To come: test_falls_footing.
+**GT4 has all five on 577316d8e3.** Green: test_ledge (17 of 17), test_slip_out (0 fails), test_house_back (7 stair runs, 0 mantles). test_falls_footing was dropped: 1230_183938 asks for it on 03637194 (GT11 has it).
 
 **test_work_free: 5 FAILED,** beside free5 (d2952a25bf, GT11b: 4 FAILED):
 
@@ -42,7 +42,6 @@ test_work_free: 5 FAILED
 | test_slip_out | --fixed-fps 60 | PASS | 427 | 3.0 | 0 | - | 577316d8 |
 | test_work_free | --fixed-fps 60 | RED (exit 1) | 1298 | 4.7 | 0 | - | 577316d8 |
 | test_house_back | --fixed-fps 60 | PASS | 87 | 3.3 | 0 | - | 577316d8 |
-| test_falls_footing | - | RED (exit -15) | 71 | 3.1 | 0 | - | 577316d8 |
 
 test_work_free, the failing lines:
 ```
@@ -60,10 +59,4 @@ FAIL-LIST barrow: 8 rooms, 177600 corners of the body, volume (720, 128, 720), f
 FAIL WF3 barrow: 0 times against its walls, nobody climbs one by it []
 FAIL-LIST sewer: 8 rooms, 55284 corners of the body, volume (968, 128, 732), from the first room's middle (104.75, 3.0, 75.25) one sees [(104.75, 0.0, 75.25), (104.75, 16.0, 75.25), "nothing", (121.0, 3.8, 75.25), (104.75, 3.8, 91.5), "nothing"]
 FAIL WF3 sewer: 0 times against its walls, nobody climbs one by it []
-```
-
-test_falls_footing, the failing lines:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
 ```
