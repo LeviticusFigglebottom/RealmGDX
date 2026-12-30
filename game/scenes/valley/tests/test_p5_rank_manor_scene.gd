@@ -44,6 +44,12 @@ func _press(lv: LivingValley, id: String) -> bool:
 	return true
 
 
+## S12: a verb the slot has no rank for is a shut button that names the rank, and the press does nothing.
+func _shut(lv: LivingValley, id: String, names: String) -> bool:
+	var b := _choice(lv, id)
+	return b != null and b.disabled and not _press(lv, id) and _card_text(lv).contains(names)
+
+
 func _card_text(lv: LivingValley) -> String:
 	var card: Control = lv.hud_orchestrator.interaction_card
 	var out: PackedStringArray = []
@@ -82,16 +88,17 @@ func _run() -> void:
 	await _settle(2)
 	u.check(bool(op.get("ok", false)) and _choice(lv, "rank_watch_shift") != null and _choice(lv, "rank_volunteer_watch") != null,
 		"the road watch's card offers the rank verbs", op.get("error", ""))
-	u.check(_press(lv, "rank_watch_shift"), "the paid shift is chosen on the card")
-	await _settle(2)
-	var txt := _card_text(lv)
-	u.check(txt.contains("Refused: needs rank Initiate"), "the card shows the refusal naming Initiate", txt.left(160))
+	u.check(_shut(lv, "rank_watch_shift", "Refused: needs rank Initiate"), "the paid shift is shut, naming Initiate", _card_text(lv).left(160))
+	u.check(not bool(rv.perform("rank_watch_shift", slot).get("ok", true)), "and refused past the button")
 	var st0 := int(rv.rep(slot)["standing"])
 	# QA audit 4 item 5: the unpaid watch is a night's; it goes out at dusk, so the scene waits for it (by day it is
 	# refused: test_z_stations_purse SD1).
 	var now := ValleyOrientation.visible_minute(lv)
 	if ValleyRankVerbs.watch_minutes(now) <= 0:
+		lv.action_close_road_encounter()
 		ValleyOrientation.pass_minutes(lv, ValleyRest.minutes_until(now, ValleyRankVerbs.WATCH_FROM_HOUR))
+		lv.action_open_road_encounter("road_patrol")
+		await _settle(2)
 	u.check(_press(lv, "rank_volunteer_watch"), "the unpaid watch is chosen")
 	await _settle(2)
 	u.check(int(rv.rep(slot)["standing"]) > st0, "standing rises from the card", "%d -> %d" % [st0, int(rv.rep(slot)["standing"])])
@@ -102,9 +109,8 @@ func _run() -> void:
 	var op2 := lv.action_open_activity_station("sparring_ring")
 	await _settle(2)
 	u.check(bool(op2.get("ok", false)) and _choice(lv, "rank_requisition_gear") != null, "the drill ring's card offers Requisition gear")
-	u.check(_press(lv, "rank_requisition_gear"), "requisition is chosen")
-	await _settle(2)
-	u.check(_card_text(lv).contains("Refused: needs rank Sworn"), "refused on the card naming Sworn")
+	u.check(_shut(lv, "rank_requisition_gear", "Refused: needs rank Sworn"), "requisition is shut, naming Sworn", _card_text(lv).left(160))
+	u.check(not bool(rv.perform("rank_requisition_gear", slot).get("ok", true)), "and refused past the button")
 	lv.action_close_activity_station()
 	await _settle(2)
 
@@ -117,9 +123,8 @@ func _run() -> void:
 	u.check(bool(ws.get("ok", false)) and _choice(lv, "manor_buy_rustic_cottage") != null and _choice(lv, "manor_buy_hilltop_lord_manor") != null,
 		"the exchequer's card offers the deeds")
 	var p0 := s.purse.coin(slot)
-	u.check(_press(lv, "manor_buy_hilltop_lord_manor"), "the lord's manor is chosen")
-	await _settle(2)
-	u.check(_card_text(lv).contains("Refused: needs rank Sworn") and s.purse.coin(slot) == p0, "refused naming Sworn, nothing paid")
+	u.check(_shut(lv, "manor_buy_hilltop_lord_manor", "Refused: needs rank Sworn"), "the lord's manor is shut, naming Sworn", _card_text(lv).left(160))
+	u.check(not bool(ValleyManor.of(s).acquire(slot, "hilltop_lord_manor").get("ok", true)) and s.purse.coin(slot) == p0, "and refused past the button, nothing paid")
 	u.check(_press(lv, "manor_buy_rustic_cottage"), "the cottage is chosen")
 	await _settle(2)
 	var mn := ValleyManor.of(s)

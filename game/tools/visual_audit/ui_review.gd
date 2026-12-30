@@ -163,6 +163,12 @@ func _title() -> void:
 	for tab: String in m.settings_tab_ids():
 		m.select_settings_tab(tab)
 		await _shoot("t04_settings_" + tab)
+		if tab == "controls":                      # and with a row in focus: what it says of it
+			var w := m.settings_window()
+			var b := w.find_child("Key_lock_on", true, false) as Button if w != null else null
+			if b != null:
+				b.grab_focus()
+				await _shoot("t04_settings_controls_row")
 	for s: String in ["load_game", "coop", "credits"]:
 		m.show_screen(s)
 		await _shoot("t05_" + s)

@@ -20,6 +20,7 @@ extends SceneTree
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const SEED := 1
+const WW := preload("res://tests/war/war_worlds.gd")
 
 
 class ErrorTrap extends Logger:
@@ -258,12 +259,36 @@ func wait_until(from_h: int, to_h: int) -> void:
 
 
 ## The look settles: ValleySiege steps it every 0.2 s and the town chunk's patches land a few steps later.
-func settle(cond: Callable, max_frames := 400) -> bool:
+func settle(cond: Callable, max_frames := 1600) -> bool:
 	for _i in max_frames:
 		if bool(cond.call()):
 			return true
 		await frames(1)
 	return bool(cond.call())
+
+
+## SETUP: the console lays siege with a host another realm really has in the field, and since the longer histories this world may have none on
+## its first morning, though its realm is at war: every other realm is set at war with it, and the days pass until a host has risen.
+func _a_host_in_the_field() -> void:
+	var ch: Object = v.session.chronicle
+	var sid := int(v.session.active_settlement_id)
+	var owner := int(WW.row_of(ch, sid).get("owner", 0))
+	var theirs := func() -> bool: return (ch.call(&"get_parties") as Array).any(func(p: Dictionary) -> bool:
+		return String(p.get("kind", "")) == "army" and int(p.get("owner", 0)) != owner)
+	if theirs.call():
+		return
+	for r: Dictionary in ch.call(&"get_realms"):
+		if bool(r.get("alive", false)) and int(r.id) != owner and int(r.get("leader", 0)) != 0:
+			ch.call(&"debug_declare_war", int(r.id), owner)
+	var days := 0
+	while days < 60 and not theirs.call():
+		ValleyOrientation.pass_minutes(v, 1440)
+		await frames(10)
+		days += 1
+	await close_all()
+	await wait_until(9, 16)
+	await frames(30)
+	print("  SETUP: a host of another realm in the field after %d days" % days)
 
 
 # ------------------------------------------------------------------ the run
@@ -309,6 +334,7 @@ func _run() -> void:
 	_ok("BEFORE", "no siege, nobody kept indoors by one, the keepers at their stalls", not vs.is_besieged() and not ("siege" in reasons())
 		and not (c0.stall as Array).is_empty() and residents().hurry == 1.0, "%s %s" % [str(reasons()), str(c0.stall)])
 
+	await _a_host_in_the_field()
 	# ---- SIEGE by the console
 	var said := await console("siege")
 	_ok("SIEGE", "` siege Enter: a host lays siege to the town", vs.is_besieged(), "console: %s; %s" % [said, str(vs.state().siege)])

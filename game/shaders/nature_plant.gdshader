@@ -12,19 +12,25 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/ground_pool.gdshaderinc"
 
 global uniform float sky_night;
 
 const float TINT_UNPACK = 2.5;
 const int PUSHERS = 16;
+const float SNOW_DEEP = 0.15;
 
 uniform float albedo_gain = 0.5;
 uniform float wind_gain = 1.0;
+uniform bool snowy = false;                  // snow lies somewhere about (RegionBiomeLook.dress_plants)
+uniform vec2 year = vec2(0.0);               // the season (GroundCarpet.year_of): x 0..1 through autumn, from 1 on winter
 uniform vec4 pushers[16];                    // xyz a body's feet, w its reach (m; 0 = empty row)
 uniform int pusher_count = 0;
 uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
 uniform vec2 clear_lens = vec2(0.7, 1.5);    // metres from the lens to a plant (up to 0.8 m of its height): none inside x, all beyond y
 instance uniform vec4 reach = vec4(0.0, 0.0, 50.0, 70.0);
+instance uniform float wades = 0.0;          // 1: a plant of wet feet (ground_plants.json `wade`); only such stand in the pools of a wet land's hollows
 
 varying float v_kind;
 varying float v_up;
@@ -52,6 +58,21 @@ void vertex() {
 			}
 		}
 		s *= 1.0 - gone;
+	}
+	if (UV.y > 0.5 && UV.y < 1.5) {
+		// Petals fall one plant after the other in the last of autumn, and winter has none.
+		s *= 1.0 - smoothstep(0.60 + 0.30 * rnd, 0.68 + 0.30 * rnd, year.x);
+	}
+	if (region_look && wades < 0.5 && s > 0.0) {
+		float damp = 0.0;
+		float frost = 0.0;
+		look_skin(org, damp, frost);
+		if (damp >= 0.3) {
+			if (snowy) {
+				damp *= 1.0 - look_snow(org) * (1.0 - frost);         // as the ground does: snow covers an unfrozen hollow
+			}
+			s *= damp >= 0.3 ? 1.0 - smoothstep(POOL_AT + 0.005, POOL_AT + 0.025, pool_low(org.xz, damp, 0.0, 0.0)) : 1.0;
+		}
 	}
 	float broad = 1.0 + 0.55 * smoothstep(reach.z * 0.5, reach.w, dist);
 	vec3 p = VERTEX * s * vec3(broad, 1.0, broad);
@@ -88,6 +109,19 @@ void vertex() {
 			}
 		}
 	}
+	float laden = 0.0;
+	if (snowy && region_look) {
+		// A flower bows under the first snow and whitens, and soon it is under it; its dry stalk still stands.
+		if (UV.y > 0.5 && UV.y < 2.5) {
+			float much = look_snow_much(org, 0.0) + (rnd - 0.5) * 0.10;
+			laden = smoothstep(0.20, 0.36, much);
+			wp.y = mix(wp.y, mix(org.y, wp.y, 0.72), laden);
+			wp.y = mix(wp.y, org.y - 0.25, smoothstep(0.40, 0.52, much));
+		}
+		// The snow is as deep as a hand: clover and what else lies flat goes under it, and only what stands higher is still seen.
+		// Low fronds are weighed down as well: arched a hand over the ground, they lay on the white like cut leaves.
+		wp.y -= SNOW_DEEP * (2.0 - smoothstep(0.24, 0.50, p.y)) * look_snow(org) * smoothstep(0.30, 0.95, look_snow_much(org, 0.0));
+	}
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	v_world = wp;
 	v_kind = UV.y;
@@ -97,6 +131,7 @@ void vertex() {
 	if (UV.y > 0.5 && UV.y < 1.5) {
 		own *= 0.86 + 0.28 * rnd;                  // no two blooms quite the same
 		own = mix(own, own.gbr, 0.06 * (rnd - 0.5));
+		own = mix(own, vec3(0.80, 0.84, 0.90), laden * 0.72);
 	} else {
 		own *= 0.82 + 0.36 * rnd;
 	}

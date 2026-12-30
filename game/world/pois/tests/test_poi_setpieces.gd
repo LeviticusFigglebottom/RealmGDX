@@ -257,7 +257,7 @@ func _region_checks() -> void:
 		if float(pf.get("grow_ms", 0.0)) > worst:
 			worst = float(pf.get("grow_ms", 0.0))
 			worst_id = st5["id"]
-		_ok((pf.get("mesh") != null or not rg.sites_kit._surfaces(RegionSites.part_key(st5["parts"][0])).is_empty()) and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, pf["grow_ms"]])
+		_ok((pf.get("mesh") != null or not rg.sites_kit._surfaces(RegionSites.part_key(st5["parts"][0])).is_empty()) and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, float(pf.get("grow_ms", 0.0))])
 	print("  worker ms per place (seed 1): %s" % str(ms))
 	_ok(worst < 1000.0, "worker build per place: worst %.0f ms (%s); the main thread only adds the node" % [worst, worst_id])
 	var built := rg.sites_kit.build(PoiSetpiecePlan.records(first)[0], false, null, null)
@@ -292,12 +292,12 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 				by_hook[hk] = st
 				designs[hk] = d
 	_ok(by_hook.has("loot") and by_hook.has("clue") and by_hook.has("person"), "every hook kind stands somewhere (%s)" % str(by_hook.keys()))
-	var hooks := PoiHooks.new()
 	var ledger := ItemLedger.new(null, 77, 100, 2880)
 	ledger.join_player(0, 30001, "Wayfarer_Zero")
 	ledger.join_player(1, 30002, "Wayfarer_One")
 	for key: String in by_hook:
 		var st: Dictionary = by_hook[key]
+		var hooks := PoiHooks.new()          # its own claims: one place may stand for two keys (the first clue of all leads to a dungeon)
 		var d2: RegionDesign = designs[key]
 		var poi: Dictionary = st["poi"]
 		var hp: Vector2 = poi["hook_pos"]
@@ -340,7 +340,8 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 				var txt := String(r0.get("text", ""))
 				var points := true
 				if lead.begins_with("dungeon:"):
-					points = txt.contains("paces")
+					var says := PoiHooks.pointer(d2, st)
+					points = txt.contains(says) and says.contains("paces") and says.left(1) == says.left(1).to_upper()
 				elif lead.begins_with("quest:"):
 					var qt := String((PoiHooks.data()["text"]["quests"] as Dictionary).get(lead.substr(6), "?"))
 					points = txt.contains(qt)
@@ -356,7 +357,7 @@ func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 					var far_n := view.drawn.filter(func(e: Array) -> bool: return String(e[0]) == String(st["id"])).size()
 					_ok(String(st["id"]) in near_ids and far_n == 0, "person: %s stands at %s for a viewer 20 m off (%d people in the valley), gone for one far away" % [poi["hook_detail"], st["id"], view.person_count()])
 					view.free()
-	hooks.free()
+		hooks.free()
 
 
 func _with_knobs(vw: ValleyWorld, rg: RegionPager, knobs: Dictionary) -> Array:

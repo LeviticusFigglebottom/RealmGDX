@@ -89,7 +89,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	_add_furniture_obstacles()
 	WalkRound.town(nav)
 	table = ResidentScheduleTable.new(world_seed, true)
+	FlagonDoor.house_into(table, valley)
 	AwayTown.recast(table, valley)   # cloud Y: another town's posts are kept by its own people
+	ValleyLivesLife.open_town(valley, table)      # cloud X lives: whoever has a post now, with their name and look
 	var gen_names: Array = []
 	for tp: Dictionary in table.people:
 		gen_names.append(String(tp["name"]))
@@ -123,7 +125,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
 		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
 		settlements = SettlementCrowd.new()
-		settlements.sky(weather_life.shelter, clock.minute_f() if clock != null else 720.0, true)   # cloud WE
+		settlements.sky(weather_life.crowd_asks(), clock.minute_f() if clock != null else 720.0, true)   # cloud WE
 		add_child(settlements)
 		settlements.setup(world, clock, des as RegionDesign, s_opts)
 	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() \
@@ -292,6 +294,11 @@ func _read_sky_clock() -> Dictionary:
 		var h := float((rig as Object).call(&"get_hour"))
 		if (rig as Object).has_method(&"get_day"):
 			day = int((rig as Object).call(&"get_day"))
+		# The day is the Chronicle's, as the town's shops keep it (TownLife.today). The rig counts only midnights that pass
+		# while its clock runs, so whoever slept the nights through never saw a market day.
+		var ch: Variant = (session as Object).get(&"chronicle") if session is Object and is_instance_valid(session) else null
+		if ch is Object and is_instance_valid(ch):
+			day = ValleyOrientation.visible_minute(valley) / 1440
 		var len_v: Variant = (rig as Object).get(&"day_length_min")      # real minutes a day: the pace walks are timed at
 		return {"minute": h * 60.0, "day": day, "rate": 1440.0 / maxf(float(len_v), 0.01) if len_v != null else 0.0}
 	if rig is Object and is_instance_valid(rig) and (rig as Object).has_method(&"get_rig_telemetry"):
@@ -463,7 +470,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
-				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat)
+				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat, region_fauna.heard if region_fauna != null else [])
 				break
 	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.

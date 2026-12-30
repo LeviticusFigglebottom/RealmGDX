@@ -18,6 +18,7 @@ const LINES := {
 	&"effort": ["Hah!", "Hup!", "Hyah!"],
 	&"hurt": ["Hngh!", "Agh!", "Ngh!"],
 	&"winded": ["Hah... hah..."],
+	&"panting": ["Hah... hah...", "Hhh... hah...", "Hah..."],
 	&"downed": ["Ahh...!"],
 	&"greet": ["Well met.", "Good day to you.", "A word, if you've time."],
 }
@@ -25,9 +26,9 @@ const LINES := {
 const NO_CAPTION := [&"effort"]
 ## Breath and pain are no speech: they sound among the blows (SFX). On the Voice bus the mix desk would take every third
 ## swing for a talk and turn the fight's music down.
-const BREATH: Array[StringName] = [&"effort", &"hurt", &"winded", &"downed"]
+const BREATH: Array[StringName] = [&"effort", &"hurt", &"winded", &"panting", &"downed"]
 ## What each kind is turned to; a bark comes out of the synthesis at about -16 LUFS, 6 dB over a blow.
-const LEVEL_DB := {&"effort": -11.0, &"hurt": -7.0, &"winded": -12.0, &"downed": -5.0, &"greet": -6.0}
+const LEVEL_DB := {&"effort": -11.0, &"hurt": -7.0, &"winded": -12.0, &"panting": -10.0, &"downed": -5.0, &"greet": -6.0}
 const MOUTH := Vector3(0.0, 1.55, 0.0)
 
 var actor: RigActor
@@ -40,6 +41,7 @@ var _player: AudioStreamPlayer3D
 var _counts: Dictionary[StringName, int] = {}          # how often each kind was said
 var _ahead: Dictionary[StringName, Dictionary] = {}    # the next bark of each kind, made or being made (_make)
 var _due: Dictionary = {}         # said, and not ready yet: it sounds when it is
+var _cut: Array = []              # cut short before they sounded; their workers are let finish
 var _cool := 0.0
 var _effort_cool := 0.0
 var _greet_cool := 0.0
@@ -83,10 +85,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for job: Dictionary in _ahead.values() + [_due]:
+	for job: Dictionary in _ahead.values() + _cut + [_due]:
 		if not job.is_empty():
 			WorkerThreadPool.wait_for_task_completion(int(job.task))
 	_ahead.clear()
+	_cut.clear()
 	_due = {}
 
 
@@ -125,6 +128,8 @@ func _on_noise(kind: StringName, _at: Vector3) -> void:
 	if kind == &"winded" and _cool <= 0.0:
 		_cool = HURT_COOLDOWN
 		speak(&"winded")
+	elif kind == &"panting":                             # he swims with little wind left (RigActor._pants)
+		speak(&"panting")
 
 
 ## This is a plain Node: a 3D player under it does not inherit the body's place and stood at the world's origin, 190 m
@@ -148,6 +153,10 @@ func _process(dt: float) -> void:
 	if not _due.is_empty() and WorkerThreadPool.is_task_completed(int(_due.task)):
 		_sound(_due)
 		_due = {}
+	for i in range(_cut.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(int(_cut[i].task)):
+			WorkerThreadPool.wait_for_task_completion(int(_cut[i].task))        # (it is done: this gives the task back)
+			_cut.remove_at(i)
 	_watch_talk(dt)
 
 
@@ -231,7 +240,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 	else:
 		job = _make(kind, text, n)
 	if not _due.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_due.task))   # (cut short by this one before it sounded)
+		_cut.append(_due)               # cut short by this one before it sounded: nobody waits for it
 		_due = {}
 	if WorkerThreadPool.is_task_completed(int(job.task)):
 		_sound(job)
@@ -240,7 +249,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 	var line := String(job.line)
 	if (sound_bank == null or not is_instance_valid(sound_bank)) and actor != null:
 		sound_bank = _find_bank()
-	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION:
+	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION and not (kind == &"panting" and n > 0):
 		sound_bank.emit_bark_caption(slot, StringName("bark_player_%s" % kind), line, character_name, SoundBank.BUS_VOICE)
 	var row := {"kind": kind, "text": line, "notes": job.notes, "cadence": float(job.cadence), "seed": int(job.seed),
 		"stream_len": ProceduralFoley.bark_seconds((job.notes as Array).size(), float(job.cadence))}

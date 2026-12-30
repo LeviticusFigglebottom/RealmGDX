@@ -335,28 +335,28 @@ static func validate(d: Dictionary) -> String:
 	if not d.has("hands"):
 		return ""
 	if not (d["hands"] is Dictionary):
-		return "hands must be a Dictionary"
+		return "hands must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	var r: Dictionary = d["hands"]
 	for k: String in ["n", "threat"]:
 		if not ValleyLandSave._whole(r.get(k, 0)) or int(r.get(k, 0)) < 0:
-			return "hands.%s must be a whole number" % k
+			return "hands.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	for m: String in ["shed", "gone"]:
 		if not (r.get(m, {}) is Dictionary):
-			return "hands.%s must be a Dictionary" % m
+			return "hands.%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 		for v: Variant in (r.get(m, {}) as Dictionary).values():
 			if not ValleyLandSave._whole(v) or int(v) < 0:
-				return "hands.%s holds a value that is not a whole number" % m
+				return "hands.%s holds a value that is not a whole number" % m  # l10n: ok (a save's fault, for the log)
 	if not (r.get("vouched", {}) is Dictionary) or not (r.get("list", []) is Array):
-		return "hands.list must be an Array"
+		return "hands.list must be an Array"  # l10n: ok (a save's fault, for the log)
 	for h_v: Variant in r.get("list", []):
 		if not (h_v is Dictionary):
-			return "a hand must be a Dictionary"
+			return "a hand must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 		var h: Dictionary = h_v
 		if not (h.get("key") is String) or not (String(h.get("job", "")) in ["land", "stall"]):
-			return "a hand needs a key and a job"
+			return "a hand needs a key and a job"  # l10n: ok (a save's fault, for the log)
 		for c: String in ["wage"] + COUNTERS:
 			if not ValleyLandSave._whole(h.get(c, 0)):
-				return "a hand's %s must be a whole number" % c
+				return "a hand's %s must be a whole number" % c  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

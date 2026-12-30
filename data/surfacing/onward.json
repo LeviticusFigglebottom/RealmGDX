@@ -1,7 +1,7 @@
 {
   "format": "realm-onward/1",
   "schema_version": 1,
-  "doc": "Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): short threads for days two to four and after. OnwardThreads reads this file, ValleyOnward (the ValleyLife provider 'onward') plays it. A thread: a start by a road near the player, a choice, a place not seen yet, a choice, an end that changes something, and the day after somebody in town who says so and points on. Node: prompt, title, body, body_if {var: extra words}, night {prompt, title, body, stand} after dark, stand {person | beast | prop}, choices. Choice: id, label, hint, needs {money, var, not_var}, set {var: 1}, eff (what WildEncounters.apply_effects takes: money, hp, minutes, standing, law, law_report; and boon {id, days}, reveal n, foe {kind, weight, days}), outcome, go ('place', 'end:<id>', 'close'). A thread's high: how much a metre of height above the road counts when its place is picked. Texts fill the thread's names and {home}, {place}, {dir}, {dist}, {road}, {next}.",
+  "doc": "Cloud Y, the land calls him onward (docs/cloud/y/ONWARD.md): short threads for days two to four and after. OnwardThreads reads this file, ValleyOnward (the ValleyLife provider 'onward') plays it. A thread: a start by a road near the player, a choice, a place not seen yet, a choice, an end that changes something, and the day after somebody in town who says so and points on. Node: prompt, title, body, body_if {var: extra words}, night {prompt, title, body, stand} after dark, stand {person | beast | prop}, choices. Choice: id, label, hint, needs {money, var, not_var}, set {var: 1}, eff (what WildEncounters.apply_effects takes: money, hp, minutes, standing, law, law_report; and boon {id, days}, reveal n, foe {kind, weight, days}), outcome, go ('place', 'end:<id>', 'close'). A thread's high: how much a metre of height above the road counts when its place is picked. Texts fill the thread's names and {home}, {place}, {dir}, {dist}, {road}, {next}. A thread's when: it is told only in a world where one of these facts holds (WildWorldRead: war, dead_walk, wild_world, outlaw_world, trade_world; a half or more counts as true); fits: it is told anywhere, and where the fact holds with the world's own. The world's own come before the common ones, so that the first a man meets is his world's.",
   "pacing": {
     "doc": "first_day: days after the journey began before the first thread. One new thread a day at most, never two open. A start nobody has seen moves with him once he is move_m away; unseen or untouched for offer_days it is over; an open thread for open_days. quiet_s: seconds of play the road stays quiet after a start is seen. later_days: the one who tells of it waits that long. talk_days: townsfolk speak of it that long, one line a day.",
     "first_day": 1, "offer_days": 3, "open_days": 4, "later_wait_days": 1, "later_days": 6, "talk_days": 5, "quiet_s": 120.0,
@@ -192,6 +192,7 @@
       }
     },
     "barefoot": {
+      "fits": ["war"],
       "title": "Small Bare Feet",
       "names": {
         "kid": ["Pim", "Dot", "Wick", "Nan"],
@@ -364,6 +365,1291 @@
       "lapsed": {
         "left_alone": {"note": "The light on the hill burns on.", "talk": "Still that light on the hill at night. My gran said it was a dead man looking for his hat."},
         "late": {"note": "The lamp went out before you went up.", "talk": "The light on the hill's gone out. They found old {woman} up there in the morning with the cloth still in her hand. Peaceful, they say."}
+      }
+    },
+    "supper": {
+      "title": "Home for Supper",
+      "when": [
+        "dead_walk"
+      ],
+      "names": {
+        "wife": [
+          "Marged Holt",
+          "Ysolt Pell",
+          "Bet Harrow",
+          "Agna Tull"
+        ],
+        "man": [
+          "Corin",
+          "Edric",
+          "Tobb",
+          "Wystan"
+        ]
+      },
+      "place": [
+        "grave",
+        "haunt",
+        "ruin",
+        "shrine",
+        "wonder",
+        "work",
+        "bridge",
+        "spring",
+        "dweller"
+      ],
+      "tease": "And there's a widow digging by {road}. Only she isn't putting anything in, she says. She's looking whether he's still there.",
+      "start": {
+        "sign": "A woman sits by the road with a spade across her knees and earth to the elbows.",
+        "prompt": "Ask the woman what she is digging for",
+        "title": "The empty one",
+        "body": "\"I buried him on the Tuesday,\" says {wife}. \"On the Thursday he came in and sat down in his place. He doesn't eat. He waits till I have eaten, and then he goes out again, {dir}, and he shuts the door so carefully.\" She looks at the spade. \"I ought to be frightened. I laid a plate.\"",
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "sex": "f",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "coin",
+            "label": "Ask what he was buried without",
+            "hint": "Half an hour. The dead come back for a reason.",
+            "set": {
+              "coin": 1
+            },
+            "eff": {
+              "minutes": 30
+            },
+            "outcome": "\"The coin,\" she says after a while. \"For under the tongue. I had one. I kept it back for flour.\" She has it in her shoe, and now you have it.",
+            "go": "place"
+          },
+          {
+            "id": "go",
+            "label": "Say you will look for him",
+            "hint": "Toward {place}, about {dist} m {dir}.",
+            "outcome": "\"He is not to be hurt,\" she says. \"He's only tired.\"",
+            "go": "place"
+          },
+          {
+            "id": "bar",
+            "label": "Tell her to bar the door tonight",
+            "hint": "It is her door, and her dead.",
+            "outcome": "She nods as people nod who are not going to do it.",
+            "go": "end:barred"
+          }
+        ]
+      },
+      "lead": "A man who was buried on Tuesday, and comes home for supper.",
+      "node": {
+        "sign": "Somebody is sitting there very straight, with his hands on his knees.",
+        "prompt": "Sit down across from him",
+        "title": "{man}",
+        "body": "He has grave earth in his hair, and somebody has combed the rest. He makes room for you. His hands go on mending a net that is not there. He does not seem to know. He seems to think that he is late.",
+        "body_if": {
+          "coin": "When the coin comes out of your pocket the hands stop."
+        },
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "sex": "m",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "pay",
+            "label": "Put the coin under his tongue",
+            "hint": "It is what he has been waiting for.",
+            "needs": {
+              "var": "coin"
+            },
+            "eff": {
+              "minutes": 20
+            },
+            "outcome": "He shuts his mouth on it as a child does on medicine. He looks along the road once, toward home, and then he is only somebody lying down.",
+            "go": "end:rested"
+          },
+          {
+            "id": "tell",
+            "label": "Tell him that he is dead",
+            "hint": "He ought to know. It may not make him lie down.",
+            "needs": {
+              "not_var": "coin"
+            },
+            "eff": {
+              "minutes": 20
+            },
+            "outcome": "It takes him a long time. He looks at his hands, and then he asks who is doing the roof. You say that you do not know. He gets up to see to it.",
+            "go": "end:knows"
+          },
+          {
+            "id": "fire",
+            "label": "Do what the book says, with fire",
+            "hint": "An hour. It is certain, and you will not forget it.",
+            "eff": {
+              "minutes": 60
+            },
+            "outcome": "He lets you gather the wood. He hands you a piece.",
+            "go": "end:burnt"
+          },
+          {
+            "id": "leave",
+            "label": "Leave him to his supper",
+            "hint": "He harms nobody. So far.",
+            "outcome": "You get up. So does he: it is the polite thing.",
+            "go": "end:barred"
+          }
+        ]
+      },
+      "ends": {
+        "rested": {
+          "note": "{man} lies where he was laid, with his coin.",
+          "eff": {
+            "boon": {
+              "id": "quiet_dead",
+              "days": 3
+            },
+            "standing": "help_poor"
+          },
+          "talk": "{wife} ate alone last night, for the first time since. She says that somebody put it right, and she sang a bit, washing up.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "One plate",
+            "body": "\"I laid two,\" says {wife}. \"Then I took one up again.\" She has a net over her arm, and it wants an hour's work. \"It was his. I can't do the knots, and I can't look at it.\" {next}",
+            "choices": [
+              {
+                "id": "take",
+                "label": "Take the net, and sell it for her",
+                "hint": "Ten copper of it are yours.",
+                "eff": {
+                  "money": 10,
+                  "minutes": 20
+                },
+                "outcome": "You bring her the price of it. She counts out some for you and will not be argued with."
+              },
+              {
+                "id": "show",
+                "label": "Sit down and learn the knots with her",
+                "hint": "An hour.",
+                "eff": {
+                  "minutes": 60,
+                  "boon": {
+                    "id": "patience",
+                    "days": 3
+                  }
+                },
+                "outcome": "Neither of you can do it. By the end there is one good knot, and she says that he would have laughed."
+              }
+            ]
+          }
+        },
+        "knows": {
+          "note": "{man} knows that he is dead, and has gone to mend the roof.",
+          "eff": {
+            "foe": {
+              "kind": "ghost",
+              "weight": 1.5,
+              "days": 3
+            }
+          },
+          "talk": "Somebody was up on {wife}'s roof in the night, hammering. It's a good roof now. Nobody will walk past it.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "A dry house",
+            "body": "\"It doesn't drip any more,\" says {wife}. She has not slept. \"He looked in at the window when it was done. He knew. Before, he didn't know, and I could bear it. What did you say to him?\" {next}",
+            "choices": [
+              {
+                "id": "truth",
+                "label": "Say that you told him the truth",
+                "hint": "She asked.",
+                "eff": {
+                  "standing": "civic_service"
+                },
+                "outcome": "\"Yes,\" she says. \"Well. It was his, I suppose.\""
+              },
+              {
+                "id": "coin",
+                "label": "Give her a coin for under his tongue",
+                "hint": "One copper.",
+                "needs": {
+                  "money": 1
+                },
+                "eff": {
+                  "money": -1,
+                  "standing": "help_poor"
+                },
+                "outcome": "She holds it as if it were hot. That evening there are two plates and a coin on the table, and in the morning one of the plates has been washed."
+              }
+            ]
+          }
+        },
+        "burnt": {
+          "note": "You burned {man}. He helped with the wood.",
+          "eff": {
+            "standing": "defend_town"
+          },
+          "talk": "The priest says that it was rightly done, with {man}. He says it a good deal. {wife} has shut up the house.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "What the smoke was",
+            "body": "\"I saw the smoke,\" says {wife}. \"I thought: somebody is burning leaves. I thought, how nice, he always liked that.\" She waits for you to say that it was leaves. {next}",
+            "choices": [
+              {
+                "id": "leaves",
+                "label": "Say that it was leaves",
+                "outcome": "\"Yes,\" she says at once. \"It was the wrong time of year, that was all.\""
+              },
+              {
+                "id": "truth",
+                "label": "Say what it was",
+                "hint": "She will have it from somebody.",
+                "eff": {
+                  "minutes": 20,
+                  "standing": "civic_service"
+                },
+                "outcome": "She takes it standing. Then she asks whether he was cold before, and you find that you can say no."
+              }
+            ]
+          }
+        },
+        "barred": {
+          "note": "{man} still comes home for supper.",
+          "eff": {
+            "foe": {
+              "kind": "ghost",
+              "weight": 1.2,
+              "days": 3
+            }
+          },
+          "talk": "{wife} won't open to anybody now after dark. There's two of them in there, by the voices. There's only the one talks.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "Thinner",
+            "body": "{wife} has grown thin. \"He waits till I have eaten,\" she says. \"So I have stopped eating. Then he need not go out again. Do you see?\" She is quite cheerful. {next}",
+            "choices": [
+              {
+                "id": "bread",
+                "label": "Break your bread, and eat it with her",
+                "hint": "Two copper for a loaf.",
+                "needs": {
+                  "money": 2
+                },
+                "eff": {
+                  "money": -2,
+                  "minutes": 30,
+                  "standing": "help_poor"
+                },
+                "outcome": "She eats like somebody listening at a door. Behind you the latch goes down, very carefully."
+              },
+              {
+                "id": "priest",
+                "label": "Tell her that you will send the priest",
+                "outcome": "\"He won't come,\" she says. \"He was at the burying. He knows about the coin.\""
+              }
+            ]
+          }
+        }
+      },
+      "lapse": {
+        "offer": "alone",
+        "open": "late"
+      },
+      "lapsed": {
+        "alone": {
+          "note": "The widow by the road has gone in and shut the door.",
+          "talk": "{wife} gave up digging. Her chimney smokes, and there's two at the table of an evening. We don't look in."
+        },
+        "late": {
+          "note": "{man} has gone home for good.",
+          "talk": "{man} doesn't go out again after supper any more, they say. Nor does {wife} come to the well."
+        }
+      }
+    },
+    "horn": {
+      "title": "The Ninth Night",
+      "when": [
+        "wild_world"
+      ],
+      "names": {
+        "girl": [
+          "Ebba",
+          "Runa",
+          "Tilly Stroud",
+          "Hild"
+        ],
+        "keeper": [
+          "Old Garrick",
+          "Stig Marrow",
+          "Anselm Rook",
+          "Dunstan"
+        ]
+      },
+      "place": [
+        "work",
+        "haunt",
+        "ruin",
+        "dweller",
+        "wonder",
+        "spring",
+        "grave",
+        "bridge",
+        "shrine"
+      ],
+      "tease": "And nobody's heard the horn since the night before last, out past {road}. It ought to blow at dusk. It has blown at dusk since my grandmother.",
+      "start": {
+        "sign": "A ring of ash as wide as a cart, stone cold, and a girl feeding it wet sticks.",
+        "prompt": "Ask the girl about the fire",
+        "title": "A fire that must not go out",
+        "body": "\"It is not to go out,\" says {girl}. \"It went out.\" There are tracks round the ash, broad ones, and they come closer to it on every side than they ought. \"{keeper} keeps it. He sleeps by day, {dir}, and at dusk he blows the horn and comes down. It is two dusks.\" She has not been home. If she goes home there is nobody at the fire.",
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "age_band": "child",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "light",
+            "label": "Light the fire with her before you go",
+            "hint": "An hour. Then whatever made the tracks has something to think about.",
+            "set": {
+              "lit": 1
+            },
+            "eff": {
+              "minutes": 60
+            },
+            "outcome": "It takes your dry shirt sleeve and most of an hour. When it catches she does not cheer. She sits down as if somebody had cut a string.",
+            "go": "place"
+          },
+          {
+            "id": "go",
+            "label": "Go and look for the old man",
+            "hint": "Toward {place}, about {dist} m {dir}.",
+            "outcome": "\"If he is dead,\" she says, \"bring the horn.\"",
+            "go": "place"
+          },
+          {
+            "id": "home",
+            "label": "Send her home, and leave it",
+            "hint": "A fire is a lot to ask of a child.",
+            "outcome": "She looks at the tracks, and at you, and goes. She goes backwards for the first part.",
+            "go": "end:dark"
+          }
+        ]
+      },
+      "lead": "A cold fire, a child who minds it, and a horn that has not blown for two evenings.",
+      "node": {
+        "sign": "An old man sits with his back against a stone and one leg laid out wrong.",
+        "prompt": "Kneel down by {keeper}",
+        "title": "Nine nights",
+        "body": "\"Don't look round quickly,\" says {keeper}. \"There are four, and they are patient.\" His lips are split: he has been trying the horn with no breath to put in it. \"One keeps the fire nine nights and then another has the nine. This was my ninth. I was going home.\"",
+        "body_if": {
+          "lit": "He sees the smoke behind you, and for a moment he cannot speak. \"She did it with wet wood,\" he says."
+        },
+        "stand": {
+          "person": {
+            "look": {
+              "role": "herder",
+              "sex": "m",
+              "wealth": "poor"
+            },
+            "holds": "staff"
+          }
+        },
+        "choices": [
+          {
+            "id": "blow",
+            "label": "Take the horn, and blow it",
+            "hint": "They know what the horn means, if there is a fire behind it.",
+            "needs": {
+              "var": "lit"
+            },
+            "eff": {
+              "minutes": 60
+            },
+            "outcome": "It is a dreadful noise. Far off, one after another, three other fires answer with theirs. The four get up, all at the same time, and are not there.",
+            "go": "end:kept"
+          },
+          {
+            "id": "carry",
+            "label": "Carry him down through them",
+            "hint": "They are hungry, and there is no fire lit.",
+            "needs": {
+              "not_var": "lit"
+            },
+            "eff": {
+              "hp": -16,
+              "minutes": 60
+            },
+            "outcome": "The four walk with you. One of them tries your arm, to see. You do not run, and you do not drop him.",
+            "go": "end:carried"
+          },
+          {
+            "id": "horn",
+            "label": "Take the horn, and leave him the knife",
+            "hint": "The fire needs a horn more than it needs him. So he says.",
+            "eff": {
+              "minutes": 20
+            },
+            "outcome": "\"Sensible,\" he says. He holds the knife the right way. He has done this before, on the other side of it.",
+            "go": "end:horn"
+          }
+        ]
+      },
+      "ends": {
+        "kept": {
+          "note": "The horn blew at dusk, and three fires answered.",
+          "eff": {
+            "boon": {
+              "id": "shepherds_eye",
+              "days": 3
+            },
+            "standing": "defend_town"
+          },
+          "talk": "Did you hear it? The horn. And the others after it, right down the valley. I'd not heard all four since I was small.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "Her nine nights",
+            "body": "{girl} has the horn round her neck, and it reaches to her knees. \"I have the next nine,\" she says. \"They voted.\" She is not sure whether that is a prize. \"{keeper} says you may have a night of mine. It is an honour. It is mostly cold.\" {next}",
+            "choices": [
+              {
+                "id": "night",
+                "label": "Sit a night of it with her",
+                "hint": "Until the early hours.",
+                "eff": {
+                  "minutes": 240,
+                  "boon": {
+                    "id": "hunters_tip",
+                    "days": 3
+                  },
+                  "standing": "help_poor"
+                },
+                "outcome": "Nothing comes. That, she explains to you toward morning, is what it looks like when it works."
+              },
+              {
+                "id": "no",
+                "label": "Say that she will do it better alone",
+                "outcome": "\"Yes,\" says {girl}, and stands up straighter, and the horn hits her on the knee."
+              }
+            ]
+          }
+        },
+        "carried": {
+          "note": "You carried {keeper} down past the wolves.",
+          "eff": {
+            "standing": "help_poor"
+          },
+          "talk": "{keeper} is in bed with his leg in boards, telling it. There were four of them on the hill. There's seven now, and he's only told it twice.",
+          "later": {
+            "who": "keeper",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "herder",
+                  "sex": "m",
+                  "wealth": "poor"
+                },
+                "holds": "staff"
+              }
+            },
+            "title": "Seven of them",
+            "body": "\"Nine,\" says {keeper}. \"I have thought about it, and there were nine.\" He looks at your arm. \"The fire is lit again. Nobody can say yet who has the next nights. They are all looking at their boots.\" {next}",
+            "choices": [
+              {
+                "id": "wood",
+                "label": "Pay for a winter of dry wood",
+                "hint": "Twelve copper.",
+                "needs": {
+                  "money": 12
+                },
+                "eff": {
+                  "money": -12,
+                  "standing": "defend_town"
+                },
+                "outcome": "\"Then it only wants somebody to sit by it,\" he says. \"I shall be that old man again, I suppose.\""
+              },
+              {
+                "id": "boots",
+                "label": "Tell them what the girl did with wet sticks",
+                "eff": {
+                  "standing": "civic_service"
+                },
+                "outcome": "They look up from their boots. It is not nothing, to be looked at like that by a man who carried him down."
+              }
+            ]
+          }
+        },
+        "horn": {
+          "note": "You brought the horn, and not {keeper}.",
+          "eff": {
+            "foe": {
+              "kind": "beast_on_kill",
+              "weight": 1.6,
+              "days": 3
+            }
+          },
+          "talk": "They've the horn back. There's nobody blows it as he did. You'd think that they'd have fetched him down as well, whoever it was.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "The wrong note",
+            "body": "\"It blows,\" says {girl}. \"It is lower than it was. I think it was partly him.\" She does not ask. She has been up there and seen the knife. {next}",
+            "choices": [
+              {
+                "id": "say",
+                "label": "Say that he told you to",
+                "outcome": "\"He would say that,\" says {girl}. \"You didn't have to do it, though.\""
+              },
+              {
+                "id": "stone",
+                "label": "Go up with her and lay stones",
+                "hint": "Two hours.",
+                "eff": {
+                  "minutes": 120,
+                  "standing": "help_poor"
+                },
+                "outcome": "You bring the big ones, and she puts them where they belong. She does it like somebody building a fire."
+              }
+            ]
+          }
+        },
+        "dark": {
+          "note": "The fire is out.",
+          "eff": {
+            "foe": {
+              "kind": "beast_on_kill",
+              "weight": 2.0,
+              "days": 3
+            }
+          },
+          "talk": "There's no fire on the bank any more, and no horn. They had a calf out of a barn last night. Out of it, with the door shut.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "With the door shut",
+            "body": "{girl} has a stick with a nail in it. \"I went home,\" she says, \"as you said. Now it comes to the houses.\" She is not reproaching you. She is telling you how it works. {next}",
+            "choices": [
+              {
+                "id": "wood",
+                "label": "Buy dry wood for the fire",
+                "hint": "Ten copper.",
+                "needs": {
+                  "money": 10
+                },
+                "eff": {
+                  "money": -10,
+                  "standing": "defend_town"
+                },
+                "outcome": "It burns that night. {girl} sits by it with the stick, and somebody's father sits beside her and does not say that he is there because he is ashamed."
+              },
+              {
+                "id": "door",
+                "label": "Tell her to bar the door and sleep",
+                "outcome": "\"It was barred,\" says {girl}."
+              }
+            ]
+          }
+        }
+      },
+      "lapse": {
+        "offer": "cold",
+        "open": "late"
+      },
+      "lapsed": {
+        "cold": {
+          "note": "Nobody is at the cold fire now.",
+          "talk": "{girl} sat by a dead fire for three nights before her father found out. He sits there himself now, with an axe. He was never brave."
+        },
+        "late": {
+          "note": "The horn has stopped for good.",
+          "talk": "They found the horn up there, and {keeper}'s hat. They've hung the horn in the porch. Nobody has asked to have it."
+        }
+      }
+    },
+    "hat": {
+      "title": "Twenty in the Hat",
+      "when": [
+        "outlaw_world"
+      ],
+      "names": {
+        "wife": [
+          "Sib Larkin",
+          "Joan Copley",
+          "Maud Ferris",
+          "Hesper Dunn"
+        ],
+        "man": [
+          "Aubrey",
+          "Little Jack",
+          "Percy",
+          "Rafe"
+        ]
+      },
+      "place": [
+        "ruin",
+        "haunt",
+        "work",
+        "bridge",
+        "grave",
+        "wonder",
+        "dweller",
+        "spring",
+        "shrine"
+      ],
+      "tease": "And there's a hat nailed to a post by {road}, with a paper on it. Twenty copper or he doesn't come home. It's his own hat.",
+      "start": {
+        "sign": "A good hat is nailed to a post by the road, and there are coins in it.",
+        "prompt": "Read the paper on the hat",
+        "title": "Twenty, or he does not come home",
+        "body": "\"We have {man} Copper in the hat, 20, or You will Not see him.\" There are eleven in it. A woman is sitting under the post with her bonnet off. \"I put in two a day,\" says {wife}. \"I do not sleep. They must be feeding him, mustn't they? He can't do without his dinner.\" The straw round the nail leads off {dir}.",
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "sex": "f",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "hand",
+            "label": "Ask to see something he has written",
+            "hint": "A quarter of an hour. Outlaws who can write are rare.",
+            "set": {
+              "knew": 1
+            },
+            "eff": {
+              "minutes": 15
+            },
+            "outcome": "She has a list of his, for the market. You hold it beside the paper. The same man made that Y, and the same man cannot spell \"copper\" with a small c. She sees it a moment after you do, and then decides that she has not.",
+            "go": "place"
+          },
+          {
+            "id": "go",
+            "label": "Go and get him back",
+            "hint": "Toward {place}, about {dist} m {dir}.",
+            "outcome": "\"There will be a great many of them,\" she says. \"He would never have gone with only a few.\"",
+            "go": "place"
+          },
+          {
+            "id": "take",
+            "label": "Take the eleven out of the hat",
+            "hint": "Eleven copper. She is looking at you.",
+            "eff": {
+              "money": 11,
+              "law": "Theft",
+              "law_report": "torwald_reed",
+              "law_mag": 0.5
+            },
+            "outcome": "\"Are you one of them?\" she asks. \"Tell him that I am trying.\"",
+            "go": "end:hat"
+          }
+        ]
+      },
+      "lead": "A ransom of twenty copper, nailed up in the man's own hat.",
+      "node": {
+        "sign": "It smells of bacon, and a man is singing.",
+        "prompt": "Come round the corner on {man}",
+        "title": "The prisoner",
+        "body": "There are no outlaws. There is one man in his shirt with a frying pan, a jug, a blanket with a cushion on it, and a stool that he has made himself. He sees you and puts his hands behind his back, wrists together, all on his own. \"Help,\" says {man}.",
+        "body_if": {
+          "knew": "You hold up the market list. His hands come out again, slowly."
+        },
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "sex": "m",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "talk",
+            "label": "Ask him what the twenty was for",
+            "hint": "You know his hand. He need not pretend.",
+            "needs": {
+              "var": "knew"
+            },
+            "eff": {
+              "minutes": 20
+            },
+            "outcome": "\"Four days,\" he says. \"It was to be four days. Nobody has asked me for anything since Sunday.\" He turns the bacon. \"It was for a ring. I sold hers in the bad winter, and told her that I had lost it.\"",
+            "go": "end:ring"
+          },
+          {
+            "id": "rope",
+            "label": "Tie his wrists, and march him home",
+            "hint": "He is asking for it, nearly.",
+            "needs": {
+              "not_var": "knew"
+            },
+            "eff": {
+              "minutes": 60
+            },
+            "outcome": "\"Not so loose,\" says {man}. \"She will look.\"",
+            "go": "end:marched"
+          },
+          {
+            "id": "stay",
+            "label": "Eat the bacon, and say you never found him",
+            "hint": "Half an hour, and a lie.",
+            "eff": {
+              "minutes": 30,
+              "hp": 10
+            },
+            "outcome": "It is very good bacon. He tells you what he would do if he were free, and it is all things that he could do at home.",
+            "go": "end:lie"
+          }
+        ]
+      },
+      "ends": {
+        "ring": {
+          "note": "{man} is home, and there is a ring.",
+          "eff": {
+            "boon": {
+              "id": "fair_meeting",
+              "days": 3
+            },
+            "standing": "help_poor"
+          },
+          "talk": "The outlaws let {man} go. Just like that. And gave him a ring for his wife, he says, for the trouble. You don't hear that every day, of outlaws.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "For the trouble",
+            "body": "\"I know, of course,\" says {wife}. She turns the ring round. \"He cannot spell copper. I have been putting in two a day so that he should have four days, and then I thought, he might like a fifth.\" She is entirely happy. {next}",
+            "choices": [
+              {
+                "id": "hat",
+                "label": "Ask what became of the hat",
+                "hint": "Six copper.",
+                "eff": {
+                  "money": 6
+                },
+                "outcome": "\"You have it,\" she says. \"It has a hole, but he says that it was in a fight.\" There are six coppers in the lining, and she has forgotten them, she says."
+              },
+              {
+                "id": "quiet",
+                "label": "Promise to say nothing",
+                "eff": {
+                  "standing": "civic_service"
+                },
+                "outcome": "\"Say what you like,\" says {wife}. \"Only say that there were a great many of them.\""
+              }
+            ]
+          }
+        },
+        "marched": {
+          "note": "You brought {man} home with his hands tied.",
+          "eff": {
+            "standing": "defend_town"
+          },
+          "talk": "You fetched {man} out from the middle of them, single-handed. Fourteen, he says. He showed us his wrists.",
+          "later": {
+            "who": "man",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "m",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "Fourteen of them",
+            "body": "\"It was fourteen in the end,\" says {man}. He has gone rather pale. \"And now there are three lads with pitchforks who want me to show them where.\" He looks at you as one looks at a man with an axe. {next}",
+            "choices": [
+              {
+                "id": "lie",
+                "label": "Tell the lads that you killed them all",
+                "hint": "They will believe it. So will the outlaws who are real.",
+                "eff": {
+                  "hp": 10,
+                  "foe": {
+                    "kind": "highwaymen",
+                    "weight": 1.5,
+                    "days": 3
+                  }
+                },
+                "outcome": "There is a silence. Then somebody buys you a drink, and then everybody does. It gets harder to breathe in there."
+              },
+              {
+                "id": "truth",
+                "label": "Tell him that he must say it himself",
+                "hint": "He will not enjoy it.",
+                "eff": {
+                  "standing": "civic_service"
+                },
+                "outcome": "He goes in. It is quiet for a while, and then there is a noise like a roof coming down, and it is all of them laughing, and she is laughing too."
+              }
+            ]
+          }
+        },
+        "lie": {
+          "note": "{man} has another two days, and you have had bacon.",
+          "eff": {},
+          "talk": "No news of {man}. She's sold the hens now. Twenty in the hat, and nobody's come for it.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "The hens",
+            "body": "\"There is twenty in it,\" says {wife}. \"There has been since yesterday. I sold the hens. Why do they not come?\" You can still taste the bacon. {next}",
+            "choices": [
+              {
+                "id": "tell",
+                "label": "Tell her where he is",
+                "hint": "You will have to say how long you have known.",
+                "eff": {
+                  "standing": "help_poor"
+                },
+                "outcome": "She puts on her bonnet. She does not run. One would rather that she ran."
+              },
+              {
+                "id": "hens",
+                "label": "Buy back the hens, and leave it to him",
+                "hint": "Fifteen copper.",
+                "needs": {
+                  "money": 15
+                },
+                "eff": {
+                  "money": -15,
+                  "standing": "help_poor"
+                },
+                "outcome": "He comes home that night, by the back. He looks at the hens for a long time, he says later, because they were in the wrong order."
+              }
+            ]
+          }
+        },
+        "hat": {
+          "note": "You took eleven copper out of a hat.",
+          "eff": {},
+          "talk": "Somebody robbed the ransom. Robbed it! {wife} is out there again with an empty hat. Even the outlaws must be ashamed.",
+          "later": {
+            "who": "wife",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "From the beginning",
+            "body": "\"I have begun again,\" says {wife}. There are two copper in the hat. She does not know you, or she is being kind. \"Would you put one in? People have been very good.\" {next}",
+            "choices": [
+              {
+                "id": "back",
+                "label": "Put in eleven",
+                "hint": "Eleven copper.",
+                "needs": {
+                  "money": 11
+                },
+                "eff": {
+                  "money": -11,
+                  "standing": "help_poor"
+                },
+                "outcome": "She counts, and looks up, and counts again. \"People have been very good,\" she says, in quite another voice."
+              },
+              {
+                "id": "pass",
+                "label": "Say that you have none to spare",
+                "outcome": "\"No,\" says {wife}. \"Nor had I.\""
+              }
+            ]
+          }
+        }
+      },
+      "lapse": {
+        "offer": "home",
+        "open": "home"
+      },
+      "lapsed": {
+        "home": {
+          "note": "{man} has come home by himself.",
+          "talk": "{man} got away from them, all on his own. He'd run out of bacon, he says. We didn't ask. {wife} did."
+        }
+      }
+    },
+    "pound": {
+      "title": "The Short Pound",
+      "when": [
+        "trade_world"
+      ],
+      "names": {
+        "girl": [
+          "Pia",
+          "Wenna",
+          "Lotte",
+          "Sukey"
+        ],
+        "master": [
+          "Master Crewe",
+          "Master Oddie",
+          "Master Balliol",
+          "Master Fenn"
+        ]
+      },
+      "place": [
+        "work",
+        "bridge",
+        "ruin",
+        "spring",
+        "dweller",
+        "wonder",
+        "shrine",
+        "grave",
+        "haunt"
+      ],
+      "tease": "And somebody's thrown a pound weight in the ditch by {road}. A brass one, with the seal on. Who throws away a pound?",
+      "start": {
+        "sign": "A brass pound weight lies in the ditch, stamped with the seal of the scales.",
+        "prompt": "Pick up the weight",
+        "title": "A pound of what?",
+        "body": "It is stamped, sealed and polished, and it is wrong in the hand. There is a plug of wax in its foot. Behind the wax there is nothing: somebody has bored it out like an apple. Small wooden shoes have run from here {dir}, and somebody in boots has walked up and down looking for them.",
+        "stand": {
+          "prop": "sack"
+        },
+        "choices": [
+          {
+            "id": "try",
+            "label": "Weigh it against a loaf first",
+            "hint": "Half an hour. Then you will know by how much, and whose.",
+            "set": {
+              "whose": 1
+            },
+            "eff": {
+              "minutes": 30
+            },
+            "outcome": "A baker's boy has a loaf that he will swear by. The pound goes up like a feather. \"That's the one from the weigh-house,\" says the boy, and then very much wishes that he had not.",
+            "go": "place"
+          },
+          {
+            "id": "go",
+            "label": "Follow the wooden shoes",
+            "hint": "Toward {place}, about {dist} m {dir}.",
+            "outcome": "She has run well. She has lost only the one shoe.",
+            "go": "place"
+          },
+          {
+            "id": "back",
+            "label": "Carry it back to the weigh-house",
+            "hint": "There will be a finder's fee. There will also be a girl.",
+            "eff": {
+              "money": 12,
+              "minutes": 20
+            },
+            "outcome": "{master} takes it from you with two fingers. \"How honest,\" he says. He pays you at once, and does not weigh the coins.",
+            "go": "end:sold"
+          }
+        ]
+      },
+      "lead": "A pound weight with nothing in it, and one wooden shoe.",
+      "node": {
+        "sign": "A girl with one shoe is sitting on a box as if it might get away.",
+        "prompt": "Set the wooden shoe down before {girl}",
+        "title": "The other box",
+        "body": "\"I polish them,\" says {girl}. \"That is all I do. I dropped one, and it bounced.\" In the box are the true ones, which {master} keeps for the day when the inspector comes. \"I thought that if I took these, he would have to use the others when they come. Then I thought about what he does if he finds me.\" She has not thought any further.",
+        "body_if": {
+          "whose": "You tell her about the loaf. \"Two ounces,\" she says. \"It is two ounces in every pound. I did the sum. It is eleven years.\""
+        },
+        "stand": {
+          "person": {
+            "look": {
+              "role": "commoner",
+              "sex": "f",
+              "age_band": "child",
+              "wealth": "poor"
+            },
+            "holds": ""
+          }
+        },
+        "choices": [
+          {
+            "id": "square",
+            "label": "Weigh the loaf again, in the square, before everybody",
+            "hint": "You know whose it is, and by how much.",
+            "needs": {
+              "var": "whose"
+            },
+            "eff": {
+              "minutes": 90,
+              "law": "Inform",
+              "law_report": "torwald_reed",
+              "law_mag": 0.6
+            },
+            "outcome": "It is very quiet while the pans settle. Then a woman says, \"My husband died in the seventh year of that,\" and it is not quiet any more.",
+            "go": "end:square"
+          },
+          {
+            "id": "swap",
+            "label": "Put the true ones on his shelf by night",
+            "hint": "Two hours after dark. Nobody will ever know, not even {master}.",
+            "eff": {
+              "minutes": 120
+            },
+            "outcome": "She knows which board creaks. In the morning he opens as usual, and gives everybody a pound for a pound, and has no idea.",
+            "go": "end:swapped"
+          },
+          {
+            "id": "sell",
+            "label": "Take her back, and name a price for your silence",
+            "hint": "Thirty-five copper. He is good for it.",
+            "eff": {
+              "money": 35,
+              "minutes": 40
+            },
+            "outcome": "\"Of course,\" says {master}. \"One must be reasonable.\" He is looking at the girl. \"All of us must be.\"",
+            "go": "end:sold"
+          }
+        ]
+      },
+      "ends": {
+        "square": {
+          "note": "The square has seen what a pound weighs.",
+          "eff": {
+            "standing": "defend_town",
+            "boon": {
+              "id": "fair_meeting",
+              "days": 3
+            }
+          },
+          "talk": "They put {master} on his own scales, and somebody put the short pound on the other side and asked him what he thought that he was worth.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "Eleven years",
+            "body": "\"They want it back,\" says {girl}. \"All of it, eleven years, everybody. It is a great deal more than there is.\" She has been set to do the sum, as the only one who knows the book. She has ink on her nose, and both her shoes. \"What do I write for those who have died?\" {next}",
+            "choices": [
+              {
+                "id": "write",
+                "label": "Write it down to their children",
+                "eff": {
+                  "standing": "civic_service"
+                },
+                "outcome": "She bends over the page. \"Then I shall need more paper,\" she says."
+              },
+              {
+                "id": "forgive",
+                "label": "Tell her to write a line under it",
+                "hint": "People have to buy bread tomorrow.",
+                "outcome": "\"There must be a line somewhere,\" she agrees. She rules it very straight, and does not look at it again."
+              }
+            ]
+          }
+        },
+        "swapped": {
+          "note": "{master} gives a pound for a pound, and does not know it.",
+          "eff": {
+            "boon": {
+              "id": "small_wish",
+              "days": 3
+            },
+            "standing": "help_poor"
+          },
+          "talk": "It's a funny thing, but the flour goes further this week. My wife says that it's the new sieve.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "A new sieve",
+            "body": "\"He is worried,\" whispers {girl}. \"He says that the takings are down, and he has counted everything twice. He has weighed the cat.\" She holds her hand over her mouth with both shoes on. \"He will find out, won't he? Some day?\" {next}",
+            "choices": [
+              {
+                "id": "day",
+                "label": "Yes. Have the box somewhere else by then.",
+                "hint": "Better to have thought of it.",
+                "eff": {
+                  "reveal": 1
+                },
+                "outcome": "She thinks. \"The inspector's cart,\" she says. You begin to be a little afraid of her."
+              },
+              {
+                "id": "never",
+                "label": "No. People like him look everywhere but down.",
+                "outcome": "\"He's going to weigh the cat again tonight,\" says {girl}, with deep content."
+              }
+            ]
+          }
+        },
+        "sold": {
+          "note": "{master} is satisfied, and the pound is on the shelf again.",
+          "eff": {},
+          "talk": "There's a new girl polishing at the weigh-house. The old one left, says {master}. You're to be let have things at a price, he says. I didn't ask what price.",
+          "later": {
+            "who": "girl",
+            "stand": {
+              "person": {
+                "look": {
+                  "role": "commoner",
+                  "sex": "f",
+                  "age_band": "child",
+                  "wealth": "poor"
+                },
+                "holds": ""
+              }
+            },
+            "title": "One shoe",
+            "body": "{girl} sells kindling by the wall now. She holds out a bundle. \"It is a full pound,\" she says. \"I had it weighed by the baker.\" She has never had the other shoe back. {next}",
+            "choices": [
+              {
+                "id": "buy",
+                "label": "Pay her what a pound is worth",
+                "hint": "Fourteen copper.",
+                "needs": {
+                  "money": 14
+                },
+                "eff": {
+                  "money": -14,
+                  "standing": "help_poor"
+                },
+                "outcome": "She gives you change. She counts it into your hand, one by one, out loud, so that everybody hears."
+              },
+              {
+                "id": "go",
+                "label": "Say that you need no wood",
+                "outcome": "\"No,\" says {girl}. \"It isn't cold yet.\""
+              }
+            ]
+          }
+        }
+      },
+      "lapse": {
+        "offer": "found",
+        "open": "late"
+      },
+      "lapsed": {
+        "found": {
+          "note": "Somebody else has picked up the weight.",
+          "talk": "{master} found his pound again. In a ditch, of all places. He was so glad that he let nobody touch it."
+        },
+        "late": {
+          "note": "They found the girl before you did.",
+          "talk": "They caught the girl who robbed the weigh-house. A whole box of weights, imagine. {master} says that the odd thing is she took the good ones."
+        }
       }
     }
   }

@@ -249,6 +249,7 @@ func _rebuilt_band(vol: VoxelVolume, c: CottageBuilder, st: BuildingState) -> vo
 ##   - Upper floors/furniture/glass/curtains burn away to an ash floor with low charred rubble off the D4 door zone.
 ##   - 6-connected ground-support BFS prune guarantees ZERO floating voxels or floating iron door hinges.
 func _burn(vol: VoxelVolume, c: CottageBuilder, door: Dictionary) -> void:
+	var metal := String(pal.made_of(&"metal"))
 	var char_ids: Array = pal.groups[&"char"]
 	var ash_ids: Array = pal.groups[&"ash"]
 	var soot_g: StringName = &"soot" if pal.groups.has(&"soot") else &"dstone"
@@ -331,8 +332,8 @@ func _burn(vol: VoxelVolume, c: CottageBuilder, door: Dictionary) -> void:
 						nid = char_ids[(x + y + z) % char_ids.size()]
 				elif g in STONE:
 					nid = dst[(x + y + z) % dst.size()] if y > c.y0 + 3 and h < 0.52 else id
-				elif g == "iron":
-					# Keep iron only if not floating inside burned-out door/lamp openings (final BFS prune guarantees 0 floaters).
+				elif g == metal:
+					# Keep the metal only if not floating inside burned-out door/lamp openings (final BFS prune guarantees 0 floaters).
 					nid = 0 if (y > floor_y + 2 and not near_post) else id
 				else:
 					nid = 0
@@ -373,7 +374,7 @@ func _decay(vol: VoxelVolume, c: CottageBuilder) -> void:
 	var moss: Array = pal.groups[&"moss"]
 	var mud: Array = pal.groups[&"mud"]
 	var ash: Array = pal.groups[&"ash"]
-	var iron: Array = pal.groups[&"iron"]
+	var iron: Array = pal.groups[pal.made_of(&"metal")]
 	var weed: Array = pal.groups[&"weed"]
 	var s16 := _seed32(c.plan.seed) & 0xFFFF
 	for y in range(maxi(0, c.y0 - 8), size.y):
@@ -539,7 +540,7 @@ func _well(plan: BuildingPlan) -> Dictionary:
 		for oz in range(-2, 3):
 			for ox in range(-2, 3):
 				if absi(ox) + absi(oz) <= 3:
-					vol.set_voxel(cx + ox, yy, cz + oz, pal.groups[&"iron"][0] if yy == y + 13 else pal.pick(&"plank", ox, yy, oz))
+					vol.set_voxel(cx + ox, yy, cz + oz, pal.groups[pal.made_of(&"metal")][0] if yy == y + 13 else pal.pick(&"plank", ox, yy, oz))
 	return {vol = vol, size = size, y0 = OY,
 			door = {at = Vector3i(cx, y, cz + 10), w = 16, steps = 0, has_door = false},
 			kind = &"standing", log = ["well"], plan = plan}

@@ -164,7 +164,7 @@ static func play(world: DelveBotWorld, rows: Array, skills: Array, cfg: Dictiona
 	c2["_settings_doc"] = settings_doc()
 	var results: Array = []
 	for row: Dictionary in rows:
-		var base := plan_of(row, knobs)
+		var base: Dictionary = (row.plan as Dictionary) if row.has("plan") else plan_of(row, knobs)
 		var sites: Array = []
 		# every skill's site stands in the roster, each in its own dungeon slot, the same every time (the same place in
 		# the world); a bot's seed is its row's and its skill's, not its turn in this call (a replay of one skill is the same run)

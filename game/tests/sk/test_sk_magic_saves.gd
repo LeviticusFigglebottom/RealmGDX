@@ -10,6 +10,7 @@ extends SceneTree
 ##   MS2  quick save with rot, water and earth on a toll-taker and the caster's Will half spent, quick load: the same
 ##        statuses with the time they had left, his armour as eaten and his arm as weak, the caster's Will not refilled
 ##   MS3  the hero: his spent Will, sanctity's hush, the mantle about him and the burn on him come back
+##   MS6  whatever time he was held under the loading card, none of it is taken from what is on him: burn, mantle, hush, Will
 ##   MS4  planted: the same save without what MS2 and MS3 ask for brings nothing back, and an older save loads
 ##   MS5  one of the barrow's dead, burning, soaked in rot: the same after quick save and quick load
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_saves.gd
@@ -23,6 +24,7 @@ var v: LivingValley
 var field: SpellField
 var slot := 0
 var keep := false
+var under: Array = []                # each load: [seconds under the card, what was on him as it began, as it ended]
 
 
 func _initialize() -> void:
@@ -44,7 +46,7 @@ func _end(j: Dictionary) -> void:
 	keep = false
 	await LJ.finish(self, j)
 	print("sk_magic_saves: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 6 else 0)
+	quit(1 if fails > 0 or checks < 7 else 0)
 
 
 func _fighters() -> Array[Dictionary]:
@@ -75,10 +77,23 @@ func _save() -> void:
 	await J.press(self, &"quick_save")
 
 
+## In the open country a load holds him under the loading card till his ground is live, and a key pressed under it is not taken: he waits before and after.
 func _load() -> void:
+	await _set_down()
 	await J.press(self, &"quick_load")
 	await J.frames(self, 4)
 	field = SpellField.of(v)
+	var a := field.pack_slot(slot)
+	var t0 := Time.get_ticks_msec()
+	await _set_down()
+	var b := field.pack_slot(slot)
+	under.append([snappedf(float(Time.get_ticks_msec() - t0) / 1000.0, 0.1), a, b, int(_caster().stats.begun) if _caster() != null else 0])
+
+
+func _set_down() -> void:
+	var t0 := Time.get_ticks_msec()
+	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
+		await J.frames(self, 1)
 
 
 ## A spell of `school` on one body, from two metres off, as a bolt that has reached him.
@@ -156,9 +171,10 @@ func _road() -> void:
 	var was := field.statuses(id)
 	var marks := [float(r.get("sf_bare", 0.0)), float(r.get("sf_deal", 1.0))]
 	var hero := field.pack_slot(slot)
-	var his := _caster().will
-	await _save()
-	was = field.statuses(id) if not field.statuses(id).is_empty() else was
+	var his := _caster().will                         # read in the very frame the save is taken in: a spell he began meanwhile was in the file and not in the count
+	was = field.statuses(id)
+	v.action_quick_save(true)                         # (by its key in MS1, MS4 and MS5)
+	await J.frames(self, 4)
 	field._st.clear()                                 # (what comes back comes from the file)
 	await _load()
 	r = _plain()
@@ -171,6 +187,12 @@ func _road() -> void:
 		and marks[0] > 0.0 and absf(c.will + begun - his) < c.will_max * 0.25 and c.will < c.will_max * 0.9, "rot, water and earth on a toll-taker, the caster's Will: as they were",
 		"%s -> %s, armour less %.2f -> %.2f, his Will %.1f -> %.1f of %.0f" % [was, now, marks[0], r.get("sf_bare", 0.0), his, c.will, c.will_max])
 	var me := field.pack_slot(slot)
+	var u: Array = under[-1]
+	var lost: Array[String] = []
+	for k: String in (u[1] as Dictionary):
+		if str(u[1][k]) != str((u[2] as Dictionary).get(k)):
+			lost.append("%s %s -> %s" % [k, u[1][k], (u[2] as Dictionary).get(k)])
+	_gate("MS6", (u[1] as Dictionary).size() >= 4 and lost.is_empty() and int(u[3]) == 0 and (float(u[0]) > 0.0 or v.world.region == null), "no time under the loading card is his, and no foe begins a spell at him meanwhile", "%.1f s held; lost %s; spells begun %d" % [u[0], lost, u[3]])
 	_gate("MS3", hero.size() == 4 and absf(float(me.get("will_m", 0)) - float(hero.get("will_m", -99999))) < 2500.0 \
 		and float(me.get("hush_ms", 0)) > 0.0 and float(me.get("hush_ms", 0)) <= float(hero.get("hush_ms", 0)) \
 		and int((me.get("mantle", {}) as Dictionary).get("left_ms", 0)) > 0 and String((me.get("mantle", {}) as Dictionary).get("school", "")) == "sanctity" \
@@ -201,7 +223,7 @@ func _barrow() -> void:
 		_gate("MS5", false, "the barrow", "prompt '%s'" % LJ.prompt(v))
 		return
 	var o: Dictionary = {}
-	for x: Dictionary in df.occupants:
+	for x: Dictionary in df.occupants.slice(0, df.own_count()):      # (its guests the barrow's save leaves out, DB: DbBarrow.guests)
 		if bool(x.alive) and (o.is_empty() or float((x.ai as MonsterAI).max_hp) > float((o.ai as MonsterAI).max_hp)) and (x.ai as MonsterAI).damage_multiplier("fire") > 0.0:
 			o = x
 	var id := String(o.id)

@@ -42,7 +42,7 @@ func _bed(v: LivingValley, inn: Dictionary) -> void:
 		await D.to_dusk()
 		await _go(v, inn)
 		await D.press(&"interact")
-		await D.click("buy")
+		await D.click("beds")
 		for cid: String in LJ.card_ids(v):
 			var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}
 			if (r.get("use", {}) as Dictionary).has("sleep") and await D.click(cid):

@@ -33,18 +33,24 @@ Format 1 cannot be migrated without five retired C++ chunk decoders; no player f
   shown field. Verified against the real bug: with `civic_cards_model.gd` from before ac33abe8 the test fails 5 checks.
   The same audit also reads every screen the two pad-reach tests open (all Title screens, Settings tabs, creator pages,
   Mod Manager, pause menu, every hub tab, Chronicle Book): no key leaks.
-- Static: `tools/l10n_lint/key_usage.py` (data_tools_ci gate; 5 pytest cases incl. planted unused key and stale
-  allow-list). 3008 keys: 1402 read as literals, 1209 through run-time patterns, 397 allow-listed with a reason in
-  `tools/l10n_lint/key_usage_allow.json`. The list may only shrink.
-- Gaps (allow-listed, not fixed; PC lane files):
-  - L10N-GAP-1: the M7 player screens (`game/ui/screens/*`: inventory, map, journal, council, companions, crime, crafting,
-    character, market, chronicle viewer) draw English literals; 240 `screen.*`, `empty.*`, `error.*` keys wait for them.
-  - L10N-GAP-2: Title / New Journey / Settings / pause / save pages (`main_menu.gd`, `settings_window.gd`, pause menu)
-    draw English literals for 70 `new_game.*`, `menu.*`, `settings.*`, `pause.*`, `save.*` keys.
-  - L10N-GAP-3: calendar HUD, world HUD, notice toasts, dialogue panel, onboarding (83 keys).
-  - L10N-GAP-4: 4 keys with no reader found (`atlas.market_line`, `dungeon.stage.done`, `law.syndicate.standing`,
-    `setup.notable.none`).
-  The runtime audit cannot see English literals: those screens leak no keys, they simply are not translatable yet.
+- Static: `tools/l10n_lint/key_usage.py`: every key is used (K001), the allow list is empty and stays so (K002), a key a
+  script asks of `ScreenWords` is in the table (K003, planted).
+- L10N-GAP-1 to 4 are closed (L-292, 23 December 2026). The words a player sees are the ones he saw: the table took the
+  screens' present words, and the keys of the older drafts went. Read a word with `ScreenWords.w("key", {params})`; a
+  table of a screen holds keys and is said with `ScreenWords.said(TABLE)`.
+- `tools/l10n_lint/literal_lint.py` counts the player's words that still stand in code, per file, against
+  `literal_baseline.json`, which can only fall. It says itself what counts and what does not; a literal that is an id is
+  marked `# l10n: ok (<reason>)`.
+- Pseudo tongue: `game/tests/l10n/test_l10n_pseudo_screens.gd` opens the Title, New Journey, Settings, the HUD, the pause
+  menu, every hub page and a talk with every table word accented, and counts the lines still in plain English against
+  `game/tests/l10n/pseudo_leaks.json`.
+  What still shows plain, all of it out of data files and not out of code: the names and notes of New Journey's rules and
+  worlds (`data/config`), the names of actions and buttons on Settings, Controls (`data/input/actions.json`, 164 lines),
+  the credits, the names of places, people, things, materials and techniques, the Chronicle's own lines, what a townsperson
+  says and the choices of a talk (`data/dialogue`). Another tongue needs those files too; the game has no layer for that yet.
+- What still stands in code (840 literals): most are the reasons a save file is refused, the names of developers' pages,
+  ids the lint cannot tell from words, and the lines of simulations no walked place opens. A single word in small letters
+  is not counted.
 
 ## 3. Gamepad reach
 
@@ -118,7 +124,7 @@ UI scale applies one factor per window: with several local players on one screen
 
 ## 6. Left
 
-- English literals on the screens in L10N-GAP-1..3 (PC lane: port to `t()` keys; the allow-list shrinks as they go).
+- The literals of `literal_baseline.json`, and the lines of the pseudo test: names, and sentences out of data files.
 - Dialogue, the interaction cards and the notice board are pad-gated by `test_pad_pages` but not walked exhaustively.
 - Other OptionButton / Slider builders (inn and hamlet pause menus, legacy scenes) are not wired to PadControls.
 - Rebinding by pad (capture of a new button) is not driven headless.

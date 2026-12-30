@@ -349,3 +349,12 @@ def test_branches_gate_catches_planted_branch_and_named_theme(tmp_path, capsys):
 
 def test_branches_gate_is_clean_on_the_repo():
     assert tl.branches(Path(tl.ROOT), TERMS) == []
+
+
+def test_keys_of_the_string_table_are_not_words(tmp_path):
+    """A key names a line a theme can say in its own words; planted: a key the table lacks, and the words themselves."""
+    (tmp_path / "game/ui/strings").mkdir(parents=True)
+    (tmp_path / "game/ui/strings/en_ui.json").write_text(json.dumps({"strings": {"shop.iron_sword": "Iron sword"}}), encoding="utf-8")
+    (tmp_path / "game/ui/a.gd").write_text('var a := W.w("shop.iron_sword")\nvar b := W.w("shop.iron_mace")\nvar c := "Iron sword"\n', encoding="utf-8")
+    hits = [h for scope in tl.scan(tmp_path, TERMS).values() for h in scope.get("game/ui/a.gd", [])]
+    assert sorted({n for n, *_ in hits}) == [2, 3]

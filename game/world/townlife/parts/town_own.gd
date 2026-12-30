@@ -15,7 +15,8 @@ extends RefCounted
 ##          yet settled), markup, till, staff [{name, trait, wage}], rival {name, markup, strength, gone, gone_week,
 ##          bought}, ledger [{week, takings, wages, tax, theft, net, quit}] (newest last, at most ledger_keep),
 ##          bad_run, offer, sab_week, serial, and TownOwnTrade's town_id, pop0, dear0, rent, rent_from, late, seen, stall};
-##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade). A week also keeps `hard`, the crises that thinned its custom (absent in older saves).
+##          a ledger row also has goods, rent, robbed (copper; TownOwnTrade)
+##          and `hard`, the crises that thinned its custom (absent in older saves).
 ## Time is lazy: weeks are settled from TownLife.today(lv) when a card opens, or in tick at most once a day.
 ## Dice: RealmRng STREAM_TWN_ACT, keys 0x0A00.. (this part's namespace), entity from the slot and the business.
 

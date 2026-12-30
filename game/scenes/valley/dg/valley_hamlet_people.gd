@@ -45,6 +45,7 @@ var _by_key: Dictionary = {}
 var _houses: Array = []
 var _fire := Vector3.ZERO
 var _refresh_t := 0.0
+var _souls := 0
 var _sig := ""
 var _style: RigStyle = null
 var _mat: Material = null
@@ -97,7 +98,13 @@ func refresh() -> void:
 	var p := hamlet.place(slot)
 	var here := not p.is_empty() and hamlet._in_this_valley(slot)
 	var rows: Array = p["people"] if here else []
-	var sig := ""
+	var souls := 0
+	for h0: Dictionary in rows:
+		souls += (h0["members"] as Array).size()
+	if here and souls < _souls and hamlet._dirty and hamlet.is_processing():
+		return                                   # somebody is gone and the news not told yet (ValleyHamlet.tell_news, this same half second): who it was says who keeps which name
+	_souls = souls
+	var sig := "%d|" % (hamlet.fallen.of_slot(slot).size() if here else 0)      # a dead one keeps his name: those after him must not take it
 	for h_v: Variant in rows:
 		sig += "%d:%d;" % [int((h_v as Dictionary)["id"]), ((h_v as Dictionary)["members"] as Array).size()]
 	if here:

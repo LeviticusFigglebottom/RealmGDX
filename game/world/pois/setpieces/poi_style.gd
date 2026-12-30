@@ -139,6 +139,7 @@ static func make(culture: String, biome: String) -> Dictionary:
 	var pal := VoxelPalette.new(&"empty")
 	pal._kit = StringName("poi_%s_%s" % [culture, biome])
 	var roles := {}
+	var lost := {}
 	var role_def: Dictionary = r.get("roles", {})
 	var fam := String(bjson.get("family", ""))
 	var stone_fams: Array = r.get("stone_by_family", [])
@@ -156,6 +157,7 @@ static func make(culture: String, biome: String) -> Dictionary:
 				got = g
 				break
 		if got == "":
+			lost[role] = "%s in %s finds none of %s" % [culture, biome, cands]
 			got = "stone"
 		roles[role] = StringName(got)
 	for role2: String in roles:
@@ -183,7 +185,7 @@ static func make(culture: String, biome: String) -> Dictionary:
 		return best
 	var pitch_deg := clampf(float(props.get("roof_pitch_deg", 45.0)), 20.0, 60.0)
 	return {
-		"pal": pal, "roles": roles, "traits": traits_of(bjson), "culture": culture, "biome": biome,
+		"pal": pal, "roles": roles, "lost": lost, "traits": traits_of(bjson), "culture": culture, "biome": biome,
 		"masonry": {"course": clampi(int(ms.get("course", 3)) / 2 + 1, 2, 3), "block": clampi(int(ms.get("block", 6)) / 2 + 1, 3, 6)},
 		"pitch": tan(deg_to_rad(pitch_deg)),
 		"motif": {"finial": top.call(motifs.get("finial"), "none"), "window": top.call(motifs.get("window"), "slit"),

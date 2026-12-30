@@ -1,0 +1,22 @@
+{
+ "format": "realm-town-work/1",
+ "theme": "prehistoric",
+ "schema_version": 1,
+ "layer": "over_default",
+ "doc": "The prehistoric theme's words for the town's own work on the board (quests/town_work.json): merged over the default theme's rules; the rows are its own.",
+ "words": {"late": "The camp found it elsewhere.", "pay_goods": "{n} measures of food", "days_one": "one day", "days_many": "{n} days", "where": "The trading ground has it by day."},
+ "work": [
+  {"id": "timber", "good": "timber", "unit": ["bundle of poles", "bundles of poles"], "title": "Poles for the huts",
+   "none": "By the camp's count there are no poles left.", "short": "By the camp's count there are poles for {days}.", "steady": "There are poles enough for now. The huts will want more before the cold.",
+   "ask": "Bring {n} here to the stone. The camp gives {pay}.", "done": "The poles are laid by the huts, and you are given what was promised."},
+  {"id": "stone", "good": "stone", "unit": ["load of stone", "loads of stone"], "title": "Stone for the hearths",
+   "none": "By the camp's count there is no good stone left.", "short": "By the camp's count there is stone for {days}.", "steady": "There is stone enough for now. The hearths always want more.",
+   "ask": "Bring {n} here to the stone. The camp gives {pay}.", "done": "The stones are set by the long hearth, and you are given what was promised."},
+  {"id": "tools_weapons", "good": "tools_weapons", "unit": ["set of tools", "sets of tools"], "title": "Tools for the hunters",
+   "none": "By the camp's count there are no spare tools left.", "short": "By the camp's count there are tools for {days}.", "steady": "The hunters have tools enough for now, and want spares.",
+   "ask": "Bring {n} here to the stone. The camp gives {pay}.", "done": "A hunter tries the edge, grins, and you are given what was promised."},
+  {"id": "cloth", "good": "cloth", "unit": ["bundle of hides", "bundles of hides"], "title": "Hides for the healer",
+   "none": "By the camp's count there are no soft hides left.", "short": "By the camp's count there are hides for {days}.", "steady": "There are hides enough for now. The healer wants soft ones laid by.",
+   "ask": "Bring {n} here to the stone. The camp gives {pay}.", "done": "The hides are carried to the healer, and you are given what was promised."}
+ ]
+}

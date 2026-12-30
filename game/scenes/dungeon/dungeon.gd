@@ -8,6 +8,7 @@
 ## All player inputs route strictly through `InputBinder` / `InputMap` (`data/input/actions.json`)
 ## with ZERO raw key/mouse tokens, ZERO player singletons, ZERO raw RNG, and ZERO var_to_bytes.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DungeonFallNetT := preload("res://actors/player/fall_net.gd")
 const S := 1.0 / 16.0
 const CHUNK := 64
@@ -33,10 +34,10 @@ const ScenePauseMenuT := preload("res://ui/hud/scene_pause_menu.gd")
 const _DevGate := preload("res://core/dev_gate.gd")
 const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
-const PLACE_TITLE := "The Sunken Vault"
-const PLACE_LINE := "Beneath the drowned stair"
-const PAUSE_LINE := "Your journey is kept from the hour you set out. What you find here is kept when you are home."
-const LEAVE_WORDS := "Nothing is saved down here. Leave now and your journey goes on from the hour you set out, without what you found."
+const PLACE_TITLE := "dungeon.hazards_warden.the_sunken_vault"
+const PLACE_LINE := "dungeon.dungeon.beneath_the_drowned_stair"
+const PAUSE_LINE := "dungeon.dungeon.your_journey_is_kept_from_the"
+const LEAVE_WORDS := "dungeon.dungeon.nothing_is_saved_down_here"
 
 ## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
 signal return_to_menu_requested
@@ -141,7 +142,9 @@ var vault_binder: InputBinder = null
 var player_session_override := -1
 var vault_hero: RigActor = null
 var vault_hero_pc: PlayerController = null
+var vault_gear: PlayerGear = null
 var vault_loadout: WeaponLoadoutController = null
+var _vault_modal_blocked := false
 var _vault_host: Object = null
 var _vault_dev_shortcuts := false
 var _vault_prompt_accum := 0.0
@@ -207,7 +210,7 @@ func _delver_name() -> String:
 		var cr: Variant = HeroLook.creator_for_slot(local_slot).get("name", "")
 		if cr is String and String(cr).strip_edges() != "":
 			return String(cr).strip_edges()
-	return "Delver Slot %d" % local_slot
+	return ScreenWords.w("dungeon.dungeon.delver_slot", {"local_slot": local_slot})
 
 
 func _player_session() -> bool:
@@ -241,7 +244,7 @@ func _mount_player_hud() -> void:
 	vault_binder.apply_slot_to_input_map(local_slot)
 	PlayerController._ensure_actions()
 	vault_player_hud = PlayerHudT.new()
-	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
+	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": ScreenWords.w(PLACE_TITLE), "place_sub": ScreenWords.w(PLACE_LINE)})
 	add_child(vault_player_hud)
 	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
 		if m != null and is_instance_valid(m) and "host_prompt" in m:
@@ -261,8 +264,8 @@ func _mount_player_hud() -> void:
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
 	host.on_back_taken = _panel_takes_back
-	host.leave_words = LEAVE_WORDS
-	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PAUSE_LINE, true)
+	host.leave_words = ScreenWords.w(LEAVE_WORDS)
+	vault_pause = ScenePauseMenuT.new().setup(host, ScreenWords.w(PLACE_TITLE), ScreenWords.w(PAUSE_LINE), true)
 	add_child(vault_pause)
 	_vault_host = host
 	set_view(&"entrance")
@@ -299,11 +302,13 @@ func _mount_hero() -> void:
 		(load(HERO_VOICE_PATH) as Script).call(&"mount", vault_hero, local_slot)
 	vault_hero_pc = PlayerController.new()
 	vault_hero_pc.cameras = DisplayServer.get_name() != "headless"
+	vault_hero_pc.host_owns_weapon_swap = true
 	add_child(vault_hero_pc)
 	vault_hero_pc.attach(vault_hero, null, local_slot, {"prefs_store": vault_prefs, "input_binder": vault_binder})
 	if vault_hero_pc.cam != null:
 		vault_hero_pc.cam.make_current()
-	vault_loadout = SceneGear.loadout(SceneGear.for_slot(local_slot))
+	vault_gear = SceneGear.for_slot(local_slot)
+	vault_loadout = SceneGear.loadout(vault_gear)
 	_vault_equip_active()
 	if _vault_host != null:
 		_vault_host.set(&"player_ctrl", vault_hero_pc)
@@ -319,6 +324,15 @@ func _vault_equip_active() -> void:
 	if vault_loadout == null or vault_hero == null:
 		return
 	SceneGear.arm(vault_hero, vault_hero_pc, vault_loadout)
+
+
+func action_cycle_vault_weapon(delta: int = 1) -> Dictionary:
+	if vault_hero == null or vault_hero.fsm.is_busy() or vault_gear == null or vault_loadout == null:
+		return {}
+	if vault_gear.cycle(delta) != 0:
+		vault_gear.sync_loadout(vault_loadout)
+		_vault_equip_active()
+	return vault_loadout.get_active_loadout()
 
 
 ## The walker proxy and the dungeon's own camera ride the hero: prompts, doors and step traps measure from the
@@ -340,8 +354,8 @@ func _vault_prompt_words() -> String:
 	var d := _door_in_reach()
 	if d != null:
 		if d.locked and not d.is_open:
-			return "The door is locked"
-		return "Close the door" if d.is_open else "Open the door"
+			return ScreenWords.w("dungeon.dungeon.the_door_is_locked")
+		return ScreenWords.w("dungeon.dungeon.close_the_door") if d.is_open else ScreenWords.w("dungeon.dungeon.open_the_door")
 	return ""
 
 
@@ -358,7 +372,8 @@ func _update_player_hud(delta: float, blocked: bool) -> void:
 		return
 	_vault_prompt_accum = 0.0
 	var w := _vault_prompt_words() if _walking else ""
-	vault_player_hud.set_prompt([[&"interact", w]] if w != "" else [])
+	var settled := SettledLine.of(vault_hero) if _walking else []
+	vault_player_hud.set_prompt([settled] if not settled.is_empty() else ([[&"interact", w]] if w != "" else []))
 
 
 ## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.
@@ -463,7 +478,7 @@ func _build_reliquary_bridge() -> void:
 	reliquary_bridge = DungeonReliquaryBridge.new()
 	reliquary_bridge.name = "DungeonReliquaryBridge"
 	add_child(reliquary_bridge)
-	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, DungeonReliquaryBridge.DEFAULT_VAULT_NAME, null, _audio)
+	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, ScreenWords.w(DungeonReliquaryBridge.DEFAULT_VAULT_NAME), null, _audio)
 	reliquary_bridge.register_slot(local_slot, 5001 + local_slot, {
 		"actor_name": _delver_name(),
 		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
@@ -811,7 +826,7 @@ static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
 	var key := _generator_key_for(cfg) + "|" + cfg.config_fingerprint()   # file reads: here, not on the worker
 	var out: Array = [null]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = _generate_builder(cfg, true, key), false, "dungeon prefetch generate")
+		out[0] = _generate_builder(cfg, true, key), false, ScreenWords.w("dungeon.dungeon.dungeon_prefetch_generate"))
 	_gen_pre = {"key": key, "task": task, "out": out}
 
 
@@ -1091,7 +1106,7 @@ func start_visual_tiles() -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		meshes[i] = vol.build_mesh_merged(tiles[i].position, tiles[i].end, sc, off) if merged \
 			else vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
-		tiles.size(), -1, true, "dungeon visual tiles")
+		tiles.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_visual_tiles"))
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.
 	var cols := _xz_tiles(vol.get_size(), cfg.chunk_size)
@@ -1099,7 +1114,7 @@ func start_visual_tiles() -> void:
 	faces.resize(cols.size())
 	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
-		cols.size(), -1, true, "dungeon collision")
+		cols.size(), -1, true, ScreenWords.w("dungeon.dungeon.dungeon_collision"))
 	_tiles_pre = {"grp": grp, "meshes": meshes, "cgrp": cgrp, "faces": faces, "cols": cols}
 
 
@@ -1298,23 +1313,23 @@ func dungeon_out_of_world(pos: Vector3) -> String:
 	if sz == Vector3i.ZERO:
 		return ""
 	if pos.y < dungeon_kill_y():
-		return "below dungeon kill plane (y %.2f < %.2f)" % [pos.y, dungeon_kill_y()]
+		return ScreenWords.w("dungeon.dungeon.below_dungeon_kill_plane_y", {"y": "%.2f" % [pos.y], "dungeon_kill_y": "%.2f" % [dungeon_kill_y()]})
 	var v := (pos / cfg.voxel_scale) - cfg.voxel_offset
 	var x := floori(v.x)
 	var z := floori(v.z)
 	var fy := floori(v.y + 0.05)
 	if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
-		return "outside the dungeon bounds"
+		return ScreenWords.w("dungeon.dungeon.outside_the_dungeon_bounds")
 	var inside := 0
 	for y in range(fy + 1, fy + 5):
 		if dungeon_solid_v(Vector3i(x, y, z)):
 			inside += 1
 	if inside >= 4:
-		return "sunk 0.25 m into solid dungeon voxels"
+		return ScreenWords.w("dungeon.dungeon.sunk_0_25_m_into_solid_dungeon")
 	for y in range(mini(fy, sz.y - 1), -1, -1):
 		if dungeon_solid_v(Vector3i(x, y, z)):
 			return ""
-	return "no solid floor beneath body"
+	return ScreenWords.w("dungeon.dungeon.no_solid_floor_beneath_body")
 
 
 func dungeon_has_floor(pos: Vector3) -> bool:
@@ -2274,6 +2289,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		_use_vault_key()
+	elif _walking and vault_hero != null and InputMap.has_action(&"swap_weapon") and event.is_action_pressed(&"swap_weapon"):
+		action_cycle_vault_weapon(1)
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
 		_use_vault_key()
 	elif vault_player_mode and InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help"):
@@ -2365,6 +2384,15 @@ func _process(delta: float) -> void:
 	_sync_interior_cut()
 	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
 		or (vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open())
+	var pause_open := vault_pause != null and is_instance_valid(vault_pause) and vault_pause.visible
+	var any_vault_modal := hud_blocked or pause_open
+	if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
+		if any_vault_modal:
+			_vault_modal_blocked = true
+			vault_hero_pc.input_enabled = false
+		elif _vault_modal_blocked:
+			_vault_modal_blocked = false
+			vault_hero_pc.input_enabled = true
 	_update_player_hud(delta, hud_blocked)
 	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
 		return

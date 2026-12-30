@@ -532,7 +532,7 @@ func idle(sec: float) -> void:
 
 const KEYS := {"E": KEY_E, "K": KEY_K, "J": KEY_J, "I": KEY_I, "M": KEY_M, "L": KEY_L, "N": KEY_N, "P": KEY_P,
 	"U": KEY_U, "O": KEY_O, "F1": KEY_F1, "F5": KEY_F5, "F7": KEY_F7, "F9": KEY_F9, "ESC": KEY_ESCAPE, "TAB": KEY_TAB,
-	"Y": KEY_Y, "H": KEY_H, "Z": KEY_Z, "T": KEY_T, "Q": KEY_Q, "G": KEY_G, "1": KEY_1, "2": KEY_2, "3": KEY_3,
+	"Y": KEY_Y, "H": KEY_H, "Z": KEY_Z, "T": KEY_T, "Q": KEY_Q, "G": KEY_G, "1": KEY_1, "2": KEY_2, "3": KEY_3, "4": KEY_4, "5": KEY_5, "6": KEY_6, "7": KEY_7, "8": KEY_8, "9": KEY_9,
 	"SEMICOLON": KEY_SEMICOLON, "APOSTROPHE": KEY_APOSTROPHE, "F8": KEY_F8, "F11": KEY_F11, "BACKSLASH": KEY_BACKSLASH}
 
 
@@ -896,7 +896,7 @@ func screen_text(limit := 400) -> String:
 func _collect_text(n: Node, out: Array) -> void:
 	if out.size() > 80:
 		return
-	if n is CanvasItem and not (n as CanvasItem).visible:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible):      # a closed card is on no screen
 		return
 	if n is Label and (n as Label).text.strip_edges() != "":
 		out.append((n as Label).text.strip_edges().replace("\n", " ").left(80))

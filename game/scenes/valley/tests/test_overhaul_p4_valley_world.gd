@@ -174,12 +174,13 @@ func _run() -> void:
 	await _grown(vw)
 
 	# P4-01: 512 m x 512 m Playable Basin & Real Elevation Relief (>= 18 m, NOT a flat slab!)
-	var bounds := vw.world_bounds
+	var bounds := vw.world_bounds                       # with the country on the basin is its middle
+	var basin := ValleyLandscapeBuilder.WORLD_BOUNDS
 	var min_h := vw.landscape.min_height
 	var max_h := vw.landscape.max_height
 	var relief := max_h - min_h
 	_gate("P4-01",
-		bounds.size == Vector2(512.0, 512.0) and relief >= 18.0 and min_h < vw.water_level and max_h >= 18.0,
+		(bounds == basin if vw.region == null else bounds.encloses(basin)) and basin.size == Vector2(512.0, 512.0) and relief >= 18.0 and min_h < vw.water_level and max_h >= 18.0,
 		"Playable 512 m x 512 m valley basin has sweeping elevation relief (>= 18.0 m)",
 		"bounds=%s min=%.2fm max=%.2fm relief=%.2fm build=%dms" % [str(bounds), min_h, max_h, relief, int(run1["build_ms"])],
 		"%.2f|%.2f" % [min_h, max_h])

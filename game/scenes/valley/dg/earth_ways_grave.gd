@@ -6,6 +6,7 @@ extends RefCounted
 ## people have heard of it (the town's own rumours and judgement), until what was taken is put back. The spade is bought
 ## from the box by the post. Places are found on open ground near a landmark, the same for a seed.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const KIN := 21
 const LOOT := 22
 const TELL := 23
@@ -76,7 +77,7 @@ func kin(lv: Node) -> int:
 
 
 func dead_name(lv: Node) -> String:
-	var given: Array = EarthWays.cfg("names").get("given", ["Wat"])
+	var given: Array = EarthWays.cfg("names").get("given", ["Wat"])  # l10n: ok (a name, when the list is empty)
 	var g := String(given[RealmRng.draw_int_range(EarthWays._seed(lv), EarthWays.DRAW_ENTITY + 900, EarthWays.STREAM, KIN, 1, 0, given.size() - 1)])
 	var k := kin(lv)
 	var words := String(EarthWays.deeds(lv).store.display_name(k)).split(" ", false) if k != 0 else PackedStringArray()
@@ -132,7 +133,7 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 		var has := EarthWays.tool_item(EarthWays.ledger(lv), slot, "spade") != null
 		var cp := int(num("spade_cp"))
 		return {"title": EarthWays.word("ground_title"), "subtitle": EarthWays.word("ground_sub"), "body": EarthWays.word("ground_body"),
-			"facts": [{"k": "Your purse", "v": VoiceWords.money(EarthWays.purse(lv, slot))}],
+			"facts": [{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(EarthWays.purse(lv, slot))}],
 			"choices": [{"id": "buy", "text": EarthWays.word("ground_spade") % VoiceWords.money(cp), "enabled": not has and EarthWays.purse(lv, slot) >= cp,
 				"hint": EarthWays.word("ground_spade_have") if has else ""}, leave]}
 	if id == "dead":
@@ -216,7 +217,7 @@ func lay(lv: Node, slot: int) -> String:
 	d["by"] = slot
 	d["tick"] = EarthWays.tick_of(lv)
 	var k := kin(lv)
-	return EarthWays.word("dead_laid") % (String(EarthWays.deeds(lv).store.first_name(k)) if k != 0 else "Somebody")
+	return EarthWays.word("dead_laid") % (String(EarthWays.deeds(lv).store.first_name(k)) if k != 0 else ScreenWords.w("valley.upland.somebody"))
 
 
 ## The earth goes back over whoever lies in it; `slot` is who did it, -1 others than a player.
@@ -370,9 +371,9 @@ func _draw_props(lv: Node) -> void:
 		_props.name = "EarthWaysGraves"
 		lv.add_child(_props)
 		for i in (pl.mounds as Array).size():
-			_model("waycairn", (pl.mounds[i] as Vector3) + Vector3(0.0, 0.0, -1.3), 0.55, "Stone%d" % i, 0.4 * i)
-		_model("hoe", (pl.spade as Vector3), 1.0, "Spade", 0.3)
-		_model("bedroll", (pl.dead as Vector3), 1.0, "Dead", PI * 0.5)
+			_model("waycairn", (pl.mounds[i] as Vector3) + Vector3(0.0, 0.0, -1.3), 0.55, "Stone%d" % i, 0.4 * i)  # l10n: ok (a node's name)
+		_model("hoe", (pl.spade as Vector3), 1.0, "Spade", 0.3)  # l10n: ok (a node's name)
+		_model("bedroll", (pl.dead as Vector3), 1.0, "Dead", PI * 0.5)  # l10n: ok (a node's name)
 	var body := _props.get_node_or_null(^"Dead") as Node3D
 	if body != null:
 		body.visible = String(_dead(lv).state) == "lying"

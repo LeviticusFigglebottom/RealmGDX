@@ -60,7 +60,8 @@
   }
  },
  "programme": {
-  "built_for": "fire: an old lava chamber high in a crag, claimed by a dragon who filled it with everything it ever took",
+  "built_for": "a dragon's hoard",
+  "wild_origin": "This is an old lava chamber high in a crag, which a dragon claimed and filled with everything it ever took",
   "rooms": [
    {
     "purpose": "scorched_ledge",

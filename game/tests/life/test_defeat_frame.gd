@@ -52,7 +52,7 @@ const LOOK_S := 2.5
 const REAL_TIME := ["/needs", "/valley_people", "/valley_player", "/valley_surfaces", "/valley_state", "/line_memory"]
 ## And single fields that do, in sections that must otherwise be the same: the road's own minutes of play and the
 ## sky's minute at which its quiet stretch began (lane Y's pacing).
-const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms", "last_min"]}
+const REAL_TIME_FIELDS := {"wild_encounters": ["play_ms", "last_min"], "notice_feed": ["last_toast_ms"]}      # (the last toast's real millisecond)
 
 var checks := 0
 var fails := 0
@@ -175,7 +175,20 @@ func save_sections() -> Dictionary:
 						part = (part as Dictionary).duplicate()
 						for f: String in REAL_TIME_FIELDS[String(k)]:
 							(part as Dictionary).erase(f)
-					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(part, "", true).hash()
+					if part is Dictionary and String(k) == "valley_court":
+						part = _without_the_watch(part as Dictionary)
+					var text := JSON.stringify(part, "", true)
+					_texts[text.hash()] = text
+					out["%s/%s/%s" % [c["tag"], s[0], k]] = text.hash()
+	return out
+
+
+## The court's section but for the night (`night.slots.<n>.word`) in which a watchman last had a word for him: that is had when
+## one on his round comes within seven metres of him, by the seconds that pass while he stands there.
+static func _without_the_watch(court: Dictionary) -> Dictionary:
+	var out := court.duplicate(true)
+	for s: Variant in ((out.get("night", {}) as Dictionary).get("slots", {}) as Dictionary).values():
+		(s as Dictionary).erase("word")
 	return out
 
 
@@ -184,7 +197,20 @@ static func differing(a: Dictionary, b: Dictionary) -> PackedStringArray:
 	for k: String in a.keys() + b.keys().filter(func(x: Variant) -> bool: return not a.has(x)):
 		if a.get(k) != b.get(k) and not REAL_TIME.any(func(r: String) -> bool: return k.ends_with(r)):
 			out.append(k)
+			_say_apart(k, str(_texts.get(a.get(k), "")), str(_texts.get(b.get(k), "")))
 	return out
+
+
+static var _apart := PackedStringArray()      # where they parted, for the row itself
+static var _texts := {}      # the sections' words by their hash, so that two that differ can be told apart
+
+## Where two sections part, a little before and after it.
+static func _say_apart(k: String, a: String, b: String) -> void:
+	var i := 0
+	while i < mini(a.length(), b.length()) and a[i] == b[i]:
+		i += 1
+	_apart.append("%s: %s / %s" % [k, a.substr(maxi(0, i - 60), 90), b.substr(maxi(0, i - 60), 90)])
+	print("    %s parts at %d:\n      %s\n      %s" % [k, i, a.substr(maxi(0, i - 160), 420), b.substr(maxi(0, i - 160), 420)])
 
 
 # ------------------------------------------------------------------ the fall
@@ -350,7 +376,7 @@ func _run() -> void:
 		diff.append_array(differing(await save_sections(), b_sections[i]))
 		print("    behind the card %d: %d frames, longest %.0f ms (cpu %.0f), hours %.1f ms" % [i, d["frames"], d["wall"], d["cpu"], d["hours_ms"]])
 	_gate("DF1", same and whole, "the hours behind the card leave the world the single call leaves", "; ".join(said))
-	_gate("DF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
+	_gate("DF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff) + ("  " + " | ".join(_apart) if not diff.is_empty() else ""))
 	ValleyOrientation.pass_minutes(v, (HOURS - 1) * 60)
 	var short := world_state()
 	ValleyOrientation.pass_minutes(v, 60)

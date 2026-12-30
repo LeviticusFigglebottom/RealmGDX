@@ -2,7 +2,7 @@ extends SceneTree
 ## Draws any kind's body on any land, by itself, to judge its outline before it is walked to. Needs a display.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path game \
 ##     --script res://world/pois/bodies/tools/body_studio.gd -- kinds=windmill [out=<dir>] [n=3] [lands=temperate_meadow:hearthfolk,taiga:fjordfolk]
-##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [hours=day,dusk,night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
+##     [state=intact|occupied|abandoned|ruined] [did=help,buy] [marks=tended] [rites=wake] [hours=day,dusk,night] [slope=0.08] [prosperity=0.1] [far=1] [size=1280x720]
 ## Each kind: `n` seeds (each on the next of `lands`) from three quarters, from a man's eyes at its spot, and from 80 m (as the
 ## player sees it there: what must tell him what it is); far=1 also draws the half-metre body that stands beyond 110 m, near by.
 ## hours: a word or an hour of the clock, more than one with commas; sun, sky and lamps come from the game's own AtmosphereRig, so a
@@ -63,6 +63,8 @@ func _run() -> void:
 			var marks := {"did": {}}
 			for d: String in String(_a.get("did", "")).split(",", false):
 				marks["did"][d] = 0
+			if _a.has("rites"):                          # what an old rite left (OldRites): rites=wake
+				marks["rites"] = Array(String(_a["rites"]).split(",", false))
 			for m: String in String(_a.get("marks", "")).split(",", false):
 				marks[m] = true
 			var spec := PoiBody.spec_of(kind, hash([kind, 101 + nth]) & 0xFFFFF, land.get_slice(":", 0), land.get_slice(":", 1), {"state": String(_a.get("state", "intact")), "marks": marks, "sky": _sky(), "facts": {"war": false, "famine": false, "prosperity": float(_a.get("prosperity", "1.0")), "years": -1}})
@@ -70,7 +72,7 @@ func _run() -> void:
 			var half := PoiBody.half_of(kind)
 			spec["relief"] = PoiBody.relief(kind, Vector2.ZERO, 0.0, 0.0, func(x: float, _z: float) -> float: return minf(0.0, (x - half.x) * slope))
 			var made := PoiBody.make(spec)
-			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind))
+			var u := PoiBodyStand.build(made, true, ow.material(), ow.glow_material(), PoiBody.seen_m(kind), ow.tree_material())
 			var node: Node3D = u["node"]
 			root.add_child(node)
 			node.position.y = PoiBodyStand.LIFT_M
@@ -150,6 +152,8 @@ func _light(rig: AtmosphereRig, ow: VoxelOverworld, u: Dictionary, hour: String)
 	rig.set_hour(float(HOURS.get(hour, hour.to_float())), true)
 	var night := rig.get_night_factor()
 	ow.set_night(night, true)
+	for h: Node in (u["node"] as Node3D).find_children("*", "BeastHome", true, false):      # nobody else tells the beasts the hour here
+		h.set(&"hour", float(HOURS.get(hour, hour.to_float())))
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
 		om.visible = night > 0.02

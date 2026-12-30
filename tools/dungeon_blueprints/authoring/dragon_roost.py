@@ -8,9 +8,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("dragon_roost", "fire: an old lava chamber high in a crag, claimed by a dragon who filled it with everything it ever took",
+k = Kind("dragon_roost", "a dragon's hoard",
          {"dragon_brood": ["roost_scorch_mark", "bone_pile"], "goblins": ["campfire", "sack_pile"], "cult": ["idol", "candles"]},
-         age_add="rubble", fragile=["candles", "banner"], burnable=["banner", "sack_pile", "bedroll"], soakable=["campfire"])
+         age_add="rubble", fragile=["candles", "banner"], burnable=["banner", "sack_pile", "bedroll"], soakable=["campfire"],
+         wild_origin="This is an old lava chamber high in a crag, which a dragon claimed and filled with everything it ever took")
 k.prop("roost_hoard_slope", [5.0, 2.5, 1.8], cover="high", climb=True)
 k.prop("roost_scorch_mark", [3.0, 0.1, 2.5], blocks=False)
 k.prop("roost_slag_flow", [3.0, 1.2, 0.8], cover="low", climb=True)

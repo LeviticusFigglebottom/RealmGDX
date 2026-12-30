@@ -4,6 +4,7 @@ extends SceneTree
 ## Run headless twice to confirm bit-identical DETERMINISTIC_DIGEST:
 ##   Godot --headless --path game --script res://tests/wave4/test_playable_wave4_wiring.gd
 
+const LandsCount := preload("res://tests/country/lands_count.gd")
 const LauncherScript := preload("res://scenes/launcher.gd")
 
 var _passed := 0
@@ -129,7 +130,7 @@ func _run() -> void:
 	)
 
 	# --------------------------------------------------------------------------
-	# G03: `open_map` opens the one drawn map; the sheet of survey and sky is reached from its own button there
+	# G03: `open_map` opens the one drawn map; the atlas is the builders' console's alone
 	# --------------------------------------------------------------------------
 	print("== 2. Fog-of-War AtlasCompassOverlay, Survey & Astronomy Compass Strip")
 	var open_ev := InputEventAction.new()
@@ -138,12 +139,14 @@ func _run() -> void:
 	var handled_open := orch.dispatch_input_event(open_ev)
 	await _render_frames(2)
 	var one_map := orch.screens_host.is_open() and orch.screens_host.map_screen.is_visible_in_tree() and not orch.is_atlas_open()
-	(orch.screens_host.map_screen.find_child("AtlasButton", true, false) as Button).pressed.emit()
+	one_map = one_map and orch.screens_host.map_screen.find_child("AtlasButton", true, false) == null
+	orch.close_screens()
+	dc.run_command("atlas open")
 	await _render_frames(3)
 	_ok(
 		handled_open and one_map and not orch.screens_host.is_open() and orch.is_atlas_open() and orch.atlas_overlay != null and orch.atlas_overlay.visible
 		and (not pill.visible) and orch.is_all_upright(),
-		"G03 Canonical `open_map` opens the drawn map, its button the AtlasCompassOverlay, which hides the HUD Pill",
+		"G03 Canonical `open_map` opens the one drawn map, the console the AtlasCompassOverlay, which hides the HUD Pill",
 		"open=%s upright=%s" % [str(orch.is_atlas_open()), str(orch.is_all_upright())]
 	)
 
@@ -242,7 +245,7 @@ func _run() -> void:
 	_ok(
 		total_entries >= 540 and ch_order.size() >= 7 and dup_count == 0
 		and seen_ids.size() == total_entries and int(ch_counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)) == 132
-		and int(ch_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == 37,
+		and int(ch_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == LandsCount.many(),
 		"G08 Live WorldCodexModel indexes >= 540 entries across >= 7 chapters with 0 duplicate IDs",
 		"total=%d chapters=%d dupes=%d" % [total_entries, ch_order.size(), dup_count]
 	)
@@ -437,7 +440,7 @@ func _run() -> void:
 	var rdd: Dictionary = r_roads.get("data", {}) as Dictionary
 	_ok(
 		bool(r_roads.get("ok", false)) and int(rdd.get("archetype_count", 0)) == 8
-		and int(rdd.get("biome_count", 0)) == 37 and (rdd.get("weights", {}) as Dictionary).size() == 8
+		and int(rdd.get("biome_count", 0)) == LandsCount.many() and (rdd.get("weights", {}) as Dictionary).size() == 8
 		and String(rdd.get("state_hash", "")) != "",
 		"G25 DevConsole `roads` reports live RoadEncounterDirector 8 archetypes across 37 biomes",
 		"archetypes=%d biomes=%d corridors=%d" % [int(rdd.get("archetype_count", 0)), int(rdd.get("biome_count", 0)), int(rdd.get("corridor_count", 0))]

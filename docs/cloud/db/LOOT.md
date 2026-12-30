@@ -94,7 +94,8 @@ a man hanged), then a battle or a plundered caravan, then a town put to the torc
 Retuned by the ten-dungeon play test (docs/cloud/db/LOOT_TEN.md, `test_db_loot_ten`): ten ordinary dungeons find a
 horse's worth and never a house in town (160..604 cp of coin and market goods over 36 runs); the dragon's road never
 the manor. Room coin 3..16 cp by tier, a site's rooms 9..15 cp, a boss hoard at most 70 cp, the dragon's 400..700 cp
-(ceiling 800; a site with it 900). Room things, uniques and set caps as before.
+(ceiling 800; a site with it 900). Room things, uniques and set caps as before. The town's bounty for clearing a place goes by its size:
+den 50, hold 90, delve 160, deep delve 250 (`caps.bounty`, `test_db_purse`; why: LOOT_TEN.md).
 
 ## The trophy: one thing taken from the body by hand
 

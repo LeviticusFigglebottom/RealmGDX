@@ -1542,7 +1542,9 @@ func claim_relic(
 	# Distribute fair co-op spoil shares across ALL eligible raid participants (once per boss clear!)
 	var shares_paid: Dictionary = {}
 	if not bool(b["spoils_distributed"]):
-		var share_coin := maxi(60, int(b["spoils_coin_cp"]) / maxi(1, eligible.size()))
+		# cloud DB: a lord slain in the flesh has his own hoard (SiteLoot) and the town's bounty; the engine's 240 to 340 more
+		# came unsaid on top of both
+		var share_coin := maxi(60, int(b["spoils_coin_cp"]) / maxi(1, eligible.size())) if String(b.get("live_key", "")) == "" else 0
 		for es_v in eligible:
 			var esi := int(es_v)
 			if slots.has(esi):

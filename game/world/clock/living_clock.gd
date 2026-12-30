@@ -162,10 +162,11 @@ func bind_session(p_session: ValleySession) -> void:
 	session = p_session
 	if session != null:
 		session.before_save = catch_up
+		session.after_load = refresh_quests      # saved in the middle of the day's round, or loaded in the middle of ours
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_jobs.clear()
-	_quest_places.clear()
+	_quest_slice = {}
 
 
 ## Binds the sky clock. With `sync_hour` the rig's hour is set to the Chronicle's time of day (unless the rig holds
@@ -257,27 +258,43 @@ func pump() -> StringName:
 		_last_run_minutes = m
 		if d > 0.0 and enabled:
 			_pending_minutes += d
-	var now_t := _tick()
-	if _known_tick >= 0 and now_t != _known_tick:
-		# Someone else moved the Chronicle (a deed's days, the console). Their news is theirs to surface.
-		_external_jumps += 1
-		# An order or a deed runs the Chronicle on to the minute that takes it, an hour at most. The sky has still to live
-		# those minutes: the next step waits for it. Without this every order set the two further apart (QA ROWS_1: 40
-		# minutes after the terms). Whole days (a deed's own) are the caller's to show.
-		if now_t > _known_tick and now_t - _known_tick <= step_minutes:
-			_pending_minutes = maxf(_pending_minutes - float(now_t - _known_tick), -float(step_minutes))
-		_known_tick = now_t
-		_event_cursor = _event_count()
+	take_external()
 	if not _jobs.is_empty():
 		did = _jobs.pop_front()
 		_run_job(did)
 	elif enabled and _pending_minutes >= float(step_minutes):
-		_pending_minutes -= float(step_minutes)
-		_advance(step_minutes)
+		# What it truly moved: the Chronicle tells the last minute it took a step at, and its steps lie on the hours. After an
+		# order had left it at 09:06, the hour's step went to 10:00 and was booked as sixty minutes: six were lost for good.
+		var r := _advance(step_minutes)
+		_pending_minutes -= float(step_minutes if planted_whole_hours else maxi(1, int(r["to_tick"]) - int(r["from_tick"])))
 		did = &"step"
 	var us := Time.get_ticks_usec() - us0
 	_max_pump_usec = maxi(_max_pump_usec, us)
 	return did
+
+
+static var planted_whole_hours := false   # a planted fault for test_living_clock: every step is booked as the whole hour asked for
+static var planted_sky_jumps := false     # a planted fault for test_living_clock: the sky also takes the minutes that are owed
+
+## Someone else moved the Chronicle (an order, a deed's days, the console): counted once, here. Read before every weather
+## snapshot too (LivingValley.apply_live_weather_to_scene): the rig moves its hour by any tick it was not told of, so an
+## order followed by a change of weather moved the sky by the order's minutes and owed them as well (test_war_march, five
+## minutes apart after the terms).
+func take_external() -> void:
+	var now_t := _tick()
+	if passing() or _known_tick < 0 or now_t == _known_tick:
+		return
+	# Their news is theirs to surface.
+	_external_jumps += 1
+	# An order or a deed runs the Chronicle on to the minute that takes it, an hour at most. The sky has still to live
+	# those minutes: the next step waits for it. Without this every order set the two further apart (QA ROWS_1: 40
+	# minutes after the terms). Whole days (a deed's own) are the caller's to show.
+	if enabled and now_t > _known_tick and now_t - _known_tick <= step_minutes:
+		_pending_minutes = maxf(_pending_minutes - float(now_t - _known_tick), -float(step_minutes))
+		if rig != null and is_instance_valid(rig) and not planted_sky_jumps:
+			rig.acknowledge_tick(now_t)
+	_known_tick = now_t
+	_event_cursor = _event_count()
 
 
 ## The sky was put to a minute `ahead` of the Chronicle's (below 0: behind it, an order ran the Chronicle on). What moved the
@@ -495,35 +512,33 @@ func _run_job(job: StringName) -> void:
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
 
 
-var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
-var _quest_ctx := {}
+var _quest_slice: Dictionary = {}       # incremental QuestDirector.sync_slice_begin state
 const QUESTS_FRAME_USEC := 4000
+var quests_a_frame := 8                 # at most, whatever the time says
 
 ## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
 ## already under way begins again).
 func refresh_quests() -> void:
-	_quest_places.clear()
+	_quest_slice = {}
 	_queue(&"quests")
 
 
-## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
+## The day's quests, a few situations a frame: building the world context gets its own slice and every subsequent slice
+## stays within QUESTS_FRAME_USEC (including place==0 realm/caravan situations, never falling back to a single-frame dump).
 func _sync_quests() -> void:
 	var qd := session.quest_director
 	var was := qd.skip_settled_closed
 	qd.skip_settled_closed = true
-	var us0 := Time.get_ticks_usec()
-	if _quest_places.is_empty():
-		_quest_places = qd.situation_places(session.chronicle)
-		_quest_ctx = qd.world_context(session.chronicle)
-		if _quest_places.is_empty():
-			qd.sync(session.chronicle, session.quest_log, 0)
-	while not _quest_places.is_empty():
-		qd.sync(session.chronicle, session.quest_log, _quest_places.pop_front(), _quest_ctx)
-		if Time.get_ticks_usec() - us0 > QUESTS_FRAME_USEC:
-			break
+	if _quest_slice.is_empty():
+		_quest_slice = qd.sync_slice_begin(session.chronicle)
+		qd.skip_settled_closed = was
+		if not _quest_slice.is_empty():
+			_jobs.push_front(&"quests")          # materialization starts next frame so ctx build never stacks with it
+		return
+	var done := qd.sync_slice_step(session.chronicle, session.quest_log, _quest_slice, QUESTS_FRAME_USEC, quests_a_frame)
 	qd.skip_settled_closed = was
-	if _quest_places.is_empty():
-		_quest_ctx = {}
+	if done:
+		_quest_slice = {}
 	else:
 		_jobs.push_front(&"quests")              # the rest next frame, before anything that reads them
 

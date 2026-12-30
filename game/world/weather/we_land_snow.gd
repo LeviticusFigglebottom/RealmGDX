@@ -19,8 +19,9 @@ var _acc := 0.0
 var _of := 0                             # the look it was told to
 
 
-## `look`: RegionBiomeLook (slot_ids, set_weather); `home`: the slot of the land home lies in. True when something was sent.
-func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float) -> bool:
+## `look`: RegionBiomeLook (slot_ids, set_weather); `home`: the slot of the land home lies in, -1 where it is none of them: then
+## `home_land` is told by itself, one slot past the last. True when something was sent.
+func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float, home_land := "") -> bool:
 	if look == null or ws == null:
 		return false
 	_acc += dt
@@ -29,6 +30,8 @@ func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float) -> bool:
 	var step := _acc * EASE_PER_S
 	_acc = 0.0
 	var ids: Array = look.get(&"slot_ids")
+	if home < 0 and home_land != "":
+		ids = ids + [home_land]
 	var leap := _of != int(look.get_instance_id()) or _tick < 0 or absi(ws.current_tick - _tick) >= LEAP_TICKS
 	_of = int(look.get_instance_id())
 	_tick = ws.current_tick
@@ -37,6 +40,9 @@ func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float) -> bool:
 	if hour != _hour:
 		_hour = hour
 		_next = 0
+		var under := ids.find(ws.surface_land())     # the land he stands in first: its ground is reckoned already
+		if under >= 0:
+			due[under] = lies(ws, String(ids[under]))
 	if leap:
 		shown.clear()
 		due.clear()

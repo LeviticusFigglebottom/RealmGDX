@@ -59,6 +59,10 @@ func configure(p_store: Object, p_world_seed: int = 0x5EED) -> void:
 	world_seed = int(p_store.seed) if (p_store != null and p_store.get("seed") != null) else p_world_seed
 
 
+## Tests only (test_opening_habits: the planted fault): habits asked for after the arrival's half minute, as before.
+var planted_no_window := false
+
+
 func has_slot(slot: int) -> bool:
 	return _slots.has(slot)
 
@@ -126,7 +130,7 @@ func register_player(slot: int, person_id: int, opening_res: Dictionary) -> Dict
 		"showcase_greeted": false,
 		"quirk_events": [],          # [{t, speaker_id, speaker_name, key, cue, text, kind}]
 		"distinct_quirk_ids": [],    # Array[int]
-		"tie_line_delivered": false,
+		"tie_line_delivered": partner_id == 0,
 		"tie_first_line": "",
 		"harl_hook_seen": false,
 		"harl_hook_line": "",
@@ -233,6 +237,8 @@ func step_slot(slot: int, dt: float, barks_obj: Object = null, _hearer_pos: Vect
 		return emitted
 	st["elapsed_s"] = float(st["elapsed_s"]) + dt
 	var t := float(st["elapsed_s"])
+	if t > QUIRK_WINDOW_S and t - dt <= QUIRK_WINDOW_S:
+		_refresh_horizon(slot)                  # the half minute of habits is over: the card goes on to the next step
 
 	# Beat A (~0.6 s): Showcase notable first greeting & tell.
 	if not bool(st["showcase_greeted"]) and t >= 0.6:
@@ -249,8 +255,11 @@ func step_slot(slot: int, dt: float, barks_obj: Object = null, _hearer_pos: Vect
 
 	# Beat B (~3.5 s and ~8.0 s): Ensure >= 2 distinct visible quirk barks/tells within 30 s.
 	var distinct_ids: Array = st["distinct_quirk_ids"]
-	var need_second := distinct_ids.size() < MIN_DISTINCT_QUIRK_BARKS and t >= 3.5
-	var need_third := distinct_ids.size() < 3 and t >= 9.0
+	# Only inside the arrival's half minute: later habits are no longer counted (_record_quirk_event), so the same regular
+	# was asked for his at every step for as long as the player stayed (SP S14: 30 lines from Wendel in 70 s).
+	var arriving := t <= QUIRK_WINDOW_S or planted_no_window
+	var need_second := arriving and distinct_ids.size() < MIN_DISTINCT_QUIRK_BARKS and t >= 3.5
+	var need_third := arriving and distinct_ids.size() < 3 and t >= 9.0
 	if need_second or need_third:
 		var next_id := _next_unseen_quirk_notable(st, speaker_positions)
 		if next_id != 0:
@@ -376,6 +385,9 @@ func enrich_dialogue_response(slot: int, person_id: int, resp: Dictionary) -> Di
 				lines[0] = {"who": npc_id, "text": tie_line, "kind": "personal_tie"}
 			else:
 				lines.insert(insert_idx, {"who": npc_id, "text": tie_line, "kind": "personal_tie"})
+			for l: Dictionary in lines:            # whoever taught him his trade does not call him new here in the same breath
+				if String(l.get("to_known", "")) != "":
+					l["text"] = l["to_known"]
 			out["lines"] = lines
 			out["personal_tie"] = {
 				"kind": String(tie.get("kind", "")),
@@ -447,10 +459,10 @@ func build_personal_tie_line(st: Dictionary) -> String:
 	match kind:
 		"debt_owed":
 			if pkey == "marta":
-				return "Hold up, stranger — I know that face. Twelve crowns you still owe on my slate from last winter, and I have not rubbed a mark off."
-			return "Hold on — I know your face well enough. You still owe me twelve crowns from last we met, and I mean to collect."
+				return "Hold up, stranger — I know that face. A hundred and twenty coppers you still owe on my slate from last winter, and I have not rubbed a mark off."
+			return "Hold on — I know your face well enough. You still owe me a hundred and twenty coppers from last we met, and I mean to collect."
 		"debt_due":
-			return "Easy now — I haven't forgotten the twelve crowns I owe you from the road. Sit, have a drink, and I'll square the tally."
+			return "Easy now — I haven't forgotten the hundred and twenty coppers I owe you from the road. Sit, have a drink, and I'll square the tally."
 		"kin":
 			if pkey == "wendel":
 				return "Well now — kin at my door after all these years! Mags was asking after you not three nights back; pull up a stool by the hearth."
@@ -611,15 +623,19 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"completed_count": 5,
 			"total_count": 5,
 		}
-	var p1 := (st["distinct_quirk_ids"] as Array).size() >= MIN_DISTINCT_QUIRK_BARKS
-	var p2 := bool(st["tie_line_delivered"])
-	var p3 := bool(st["harl_hook_seen"]) or bool(st["price_cause_seen"])
+	var tie: Dictionary = st["tie"]
+	# A step asks only for who can still be asked: the dead and those gone for good let go of theirs (29 December: with the
+	# old teacher or the carter killed, or nobody in the room, the card asked for them for ever).
+	var harl := _may_be_asked(&"harl")
+	var marta := _may_be_asked(&"marta")
+	var p1 := (st["distinct_quirk_ids"] as Array).size() >= MIN_DISTINCT_QUIRK_BARKS or float(st["elapsed_s"]) > QUIRK_WINDOW_S
+	var p2 := bool(st["tie_line_delivered"]) or not _lives(int(tie.get("partner", 0)))
+	var p3 := bool(st["harl_hook_seen"]) or bool(st["price_cause_seen"]) or not (harl or marta)
 	var p4 := bool(st["dark_poi_verified"]) and bool(st["matter_props_verified"])
 	var p5 := bool(st["first_deed_done"])
 	var done_n := (1 if p1 else 0) + (1 if p2 else 0) + (1 if p3 else 0) + (1 if p4 else 0) + (1 if p5 else 0)
 
-	var tie: Dictionary = st["tie"]
-	var pname := String(tie.get("partner_name", "a familiar face"))
+	var pname := String(store.first_name(int(tie["partner"]))) if not p2 else ""
 	if not p1:
 		return {
 			"visible": true,
@@ -646,7 +662,8 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"pillar_id": "boiling_situation",
 			"eyebrow": _eyebrow("III"),
 			"title": "Dear Ale & an Overdue Caravan",
-			"text": "Ask Harl by the bar about the East Road, or ask Marta why the price of drink has climbed.",
+			"text": "Ask Harl by the bar about the East Road, or ask Marta why the price of drink has climbed." if harl and marta \
+				else ("Ask Harl by the bar about the East Road." if harl else "Ask Marta why the price of drink has climbed."),
 			"completed_count": done_n,
 			"total_count": 5,
 		}
@@ -679,6 +696,17 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		"completed_count": done_n,
 		"total_count": 5,
 	}
+
+
+func _may_be_asked(key: StringName) -> bool:
+	return store == null or _lives(int(store.person_by_key(key)))
+
+
+func _lives(id: int) -> bool:
+	if id == 0 or store == null or not store.persons.has(id):
+		return false
+	var f := int(store.persons[id].flags)
+	return (f & PeopleEnumsT.P_ALIVE) != 0 and (f & PeopleEnumsT.P_CAPTIVE) == 0
 
 
 ## The town the inn stands in: the journey's (`place`, by the door's config), else the people's own.

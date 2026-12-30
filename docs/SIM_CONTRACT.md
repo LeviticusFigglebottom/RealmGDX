@@ -1979,13 +1979,15 @@ CommandBus: target = the realm, `a0` = cp paid, `a1` = `TaxOutcome` (`paid 0, pl
   coin (default 10, fixed point, no rounding to whole coin). The cp come out of the GDScript valley purse, which is the
   player's coin; the player Person's Chronicle wealth is not touched.
 - **Paid / pleaded**: the treasury rises by the cp paid (a plea that ends at 0 cp changes nothing).
-- **Refused** (`a0` must be 0): the town's `unrest` rises at once by `politics.tax_refuse_unrest` (default 0.05; it eases
+- **Refused** (`a0` = the share of the cost in 1/10000, 1 to 10000; 0 = the whole, as in every journal before 25 December
+  2026; the collector's script takes it from the sum refused, so that a few pennies do not cost what a manor's tax does):
+  the town's `unrest` rises at once by `politics.tax_refuse_unrest` (default 0.05; it eases
   back toward its daily target, §6.4) and every officer of the realm (its ruler, heir, office holders, nobles and
   officials sworn to it; the same people as §20.8's station) thinks `politics.tax_refuse_opinion` (default 80 of
   +-1000) worse of the refuser (`Rel.opinion`). This is the player's standing with the realm in Chronicle terms;
   `Chronicle.realm_standing(realm, person)` reads it (ruler's opinion, officers' mean).
 - **Validation** (`tax_check`, `players.cpp`): the issuer is a living player, the realm a living `FK_REALM`, the outcome
-  known, `0 <= a0 <= 10^8` (0 when refused), and the town is the realm's. A refusal is logged as
+  known, `0 <= a0 <= 10^8` (at most 10000 when refused), and the town is the realm's. A refusal is logged as
   `{tick, slot, seq, 300 + TaxReject}` (`no_actor 1, bad_realm 2, bad_outcome 3, bad_amount 4, bad_settlement 5`).
 - No draw, no event (the collector's card, notice and rumour tell it), no new state row. A world that never sees
   `OP_P_TAX` is unchanged; the three knobs are staged (§13.1). Tests: `chronicle/tests/tax.sh`.

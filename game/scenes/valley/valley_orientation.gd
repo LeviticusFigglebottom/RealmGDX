@@ -20,6 +20,7 @@ extends Node
 ## Per player slot (the scene's local slot); no singletons; no RNG.
 
 const NODE_NAME := "ValleyOrientation"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const UiKeycapT := preload("res://ui/kit/ui_keycap.gd")
@@ -102,7 +103,7 @@ static func after_rest(valley: Node, rest_count_before: int, then := Callable(),
 	var sl := int(valley.get(&"local_slot"))
 	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
 	if int(ps.get("rest_count", 0)) <= rest_count_before:
-		return {"ok": false, "reason": "no rest"}
+		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	if at_flagon:
 		var o := of(valley)
 		o._event("at_flagon")
@@ -158,15 +159,15 @@ var _marta_heard: Dictionary = {}        # the people (a store's instance id) in
 ## day start; the Chronicle steps in whole hours and may already stand in the next day while the sky reads 23:54, so a
 ## sleep just before midnight woke a day late (+1866 min).
 static func sleep_until_morning(valley: Node, then := Callable()) -> Dictionary:
-	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, SLEEP_LINE, then)
+	return pass_then(valley, sleep_minutes(posmod(visible_minute(valley), 1440)), SLEEP_TITLE, ScreenWords.w(SLEEP_LINE), then)
 
 
 ## The card over a night's sleep, and over hours waited.
-const SLEEP_TITLE := "Night"
-const SLEEP_LINE := "You sleep, and the valley goes on without you."
-const WAIT_TITLE := "Waiting"
-const WORK_TITLE := "Work"
-const WAIT_LINE := "The hours go by."
+const SLEEP_TITLE := "valley.orientation.night"
+const SLEEP_LINE := "valley.orientation.you_sleep_and_the_valley_goes"
+const WAIT_TITLE := "valley.land.waiting"
+const WORK_TITLE := "valley.orientation.work"
+const WAIT_LINE := "valley.orientation.the_hours_go_by"
 
 
 ## Fewer minutes than this need no card, unless they cross midnight (a new day's board and prices).
@@ -184,7 +185,7 @@ static func pass_then(valley: Node, minutes: int, title: String, line: String, t
 	if behind_card(valley) and (minutes >= CARD_FROM_MIN or posmod(visible_minute(valley), 1440) + minutes >= 1440):
 		var t0 := int(((valley.get(&"session") as Object).get(&"chronicle") as Object).call(&"get_tick"))
 		var target := visible_minute(valley) + minutes
-		ValleyPassage.go(valley, minutes, title, line, then)
+		ValleyPassage.go(valley, minutes, ScreenWords.w(title), ScreenWords.w(line), then)
 		return {"ok": true, "passing": true, "from_tick": t0, "to_tick": target, "target_tick": target, "advanced_min": minutes}
 	var res := pass_minutes(valley, minutes)
 	if then.is_valid():
@@ -365,6 +366,9 @@ func tick(_dt: float) -> void:
 	var l := line()
 	if l == null:
 		return
+	if l.read_anew.erase(slot) and l.marta_knows(slot) == LineT.MARTA_KNOWS:
+		_event("at_flagon")          # saved in her room after she had welcomed him: the save stood still at that step. Asked at every
+		_event("welcomed")           # reading and not in _boot: a quick load reads it into the session that runs
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
@@ -505,7 +509,7 @@ func way_words() -> Dictionary:
 
 ## "You answer to Njal. Njal the ruler expects..." names one lord twice: "You answer to Njal, who expects...".
 static func _one_lord(t: String) -> String:
-	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
+	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, ScreenWords.w("valley.orientation.you_answer_to_1_who"))
 
 
 ## One thing he saw on the way in, by the world he picked (cloud PR; "" where nothing marks it).
@@ -562,7 +566,7 @@ func stable_terms(p_slot: int = -1) -> Dictionary:
 	var l := line()
 	var sl := slot if p_slot < 0 else p_slot
 	var earned := l != null and ("road" in (l.state(sl).get("done", []) as Array) or "road" in (l.state(sl).get("set_aside", []) as Array))
-	return {"earned": earned, "reason": "The crag-rats had two of my colts off the south paddock. You put them in the dirt." if earned else ""}
+	return {"earned": earned, "reason": ScreenWords.w("valley.orientation.the_crag_rats_had_two_of_my") if earned else ""}
 
 
 func _boot() -> void:
@@ -690,7 +694,7 @@ func _grant_horse_for_line(p_slot: int) -> bool:
 func _offer_stable(on: bool, p_slot: int = -1) -> void:
 	var m := mounts()
 	if m != null and m.has_method(&"set_quest_offer"):
-		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, "Ask Maud how a stranger might earn her")
+		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, ScreenWords.w("valley.orientation.ask_maud_how_a_stranger_might"))
 
 
 func _on_mount_acquired(p_slot: int, _horse_id: String, _how: String) -> void:
@@ -862,6 +866,8 @@ func _wire_signals() -> void:
 		var l := line()
 		if l != null:
 			l.places = _places()
+			if l.current_step_id(slot) == "yard" and l.needs(slot, "yard").has("throw"):
+				_yard_arms(true)            # a save from the days when the forbidden spell was the lesson here
 	var talk := host.get_node_or_null("ValleyTalk")
 	var lt := line()
 	if talk == null and lt != null and lt.is_active(slot) and host.get(&"hud_orchestrator") != null:
@@ -884,18 +890,25 @@ func _on_combat_hit(h: Dictionary) -> void:
 		_lesson("heavy" if heavy else "light")
 	elif src == "spell_bolt":
 		_lesson("spell")
+	elif Throwing.ROWS.has(src) and line().wants(slot, "throw"):
+		_lesson("throw")
 	else:
 		_lesson("bow")
 
 
 func _on_parry(p: Dictionary) -> void:
-	if _yard_open() and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
+	if _yard_open() and _teaches(String(p.get("attacker_id", ""))) and _for_me(p):
 		_lesson("parry")
 
 
 func _on_enemy_attack(ev: Dictionary) -> void:
-	if _yard_open() and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
+	if _yard_open() and _teaches(String(ev.get("attacker_id", ""))) and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
+
+
+## Guard and parry are Ser Aldric's to teach; with him dead they are learnt from whoever strikes at him.
+func _teaches(attacker: String) -> bool:
+	return attacker == DUELIST_ID or line().giver_gone("yard")
 
 
 ## Ser Aldric's lessons count from the first day on, whatever the card is at.
@@ -914,11 +927,11 @@ func _lesson(lesson: String) -> void:
 	if l == null or not l.wants(slot, lesson):
 		return
 	var fl := l.flavour(slot)
-	var need := int(LineT.requirements("yard", fl).get(lesson, 1))
+	var need := int(l.needs(slot, "yard").get(lesson, 1))
 	var had := l.count(slot, "yard", lesson)
 	_event(lesson)
 	if had + 1 >= need:
-		_toast(LineT.lesson_text(lesson, "done", fl))
+		_toast(LineT.lesson_text(lesson, "done", "gone" if l.giver_gone("yard") else fl))
 
 
 # ------------------------------------------------------------------ talk (WS3's ValleyTalk, when it is there)
@@ -929,7 +942,7 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	if not ThemeTown.runs("road"):
 		return []
 	var l := line()
-	if l == null or not l.is_active(slot):
+	if l == null or not l.is_active(slot) or l.is_gone(speaker_key):      # an heir has not the dead one's words
 		return []
 	var out: Array = []
 	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
@@ -976,8 +989,8 @@ func _resolve_tokens(t: String) -> String:
 	var map := {"{move}": InputPrompt.move_keys(slot), "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt", "{swap_weapon}": "swap_weapon",
 		"{open_market}": "open_market", "{open_ledger}": "open_ledger", "{rest_wait}": "rest_wait"}
-	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "swap_weapon": "Q", "open_market": "the Market page", "open_ledger": "\\", "rest_wait": "N"}
+	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": ScreenWords.w("valley.orientation.right_mouse"), "attack": ScreenWords.w("valley.orientation.left_mouse"),
+		"heavy_attack": ScreenWords.w("valley.orientation.hold_left_mouse"), "cast_bolt": "G", "swap_weapon": "Q", "open_market": ScreenWords.w("valley.orientation.the_market_page"), "open_ledger": "\\", "rest_wait": "N"}
 	var out := t.replace("{horse}", String((LineT.data().get("horse", {}) as Dictionary).get("theirs" if horse_is_theirs() else "not_theirs", "")))
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -1038,6 +1051,8 @@ func step_now() -> String:
 		return ""
 	var sid := l.current_step_id(slot)
 	match sid:
+		"welcome":
+			return "within" if _in_the_flagon() and FlagonDoor.of(host).own_hall() else ""      # he need not be told to go in
 		"rest":
 			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
 		"errand":
@@ -1046,7 +1061,11 @@ func step_now() -> String:
 			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
 			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
 		"yard":
+			if l.giver_gone(sid):
+				return "gone"
 			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
+		"stable":
+			return "gone" if mounts() != null and mounts().master_dead() else ""
 	return ""
 
 
@@ -1117,7 +1136,7 @@ func journal_actions(p_slot: int, entry: Dictionary) -> Array:
 	var l := line()
 	if l == null or p_slot != slot or String(entry.get("quest_kind", "")) != LineT.QUEST_KIND or not l.is_active(slot):
 		return []
-	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", "Set the guided road aside"))}]
+	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", ScreenWords.w("valley.orientation.set_the_guided_road_aside")))}]
 
 
 func _on_journal_action(p_slot: int, _quest_id: String, action_id: String) -> void:
@@ -1235,7 +1254,8 @@ func _yard_arms(lend: bool) -> void:
 	var vg: Variant = host.get(&"valley_gear")
 	if vg is ValleyGear and is_instance_valid(vg):
 		if lend:
-			(vg as ValleyGear).lend_practice_arms("Ser Aldric")
+			(vg as ValleyGear).lend_practice_arms(ScreenWords.w("valley.orientation.ser_aldric"),
+				"throw" if line() != null and line().needs(slot, "yard").has("throw") else "staff")
 		else:
 			(vg as ValleyGear).return_loans()
 
@@ -1245,6 +1265,6 @@ func _on_line_finished(p_slot: int, how: String) -> void:
 		return
 	_offer_stable(false)
 	_yard_arms(false)
-	_toast(_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))))
+	_toast((_resolve_tokens(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, ""))) + " " + ValleyHamlets.way_out(host)).strip_edges())      # cloud MQ: and somewhere to go
 	_beat_sig = ""
 	_sync_card()

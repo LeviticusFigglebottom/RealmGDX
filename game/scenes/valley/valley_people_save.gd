@@ -22,7 +22,7 @@ const TAG := "$v"
 ## PersonStore fields that are data tables loaded by its constructor, not state.
 const STORE_SKIP := ["quirk_reg", "activities"]
 ## Fields of the dialogue and bark objects that point at other objects (rebuilt with them) or at the scene.
-const SVC_SKIP := ["store", "grammar", "witness_fn"]
+const SVC_SKIP := ["store", "grammar", "witness_fn", "skill_book"]      # (the skill book is the session's: SkHooksPresence hands it over)
 
 
 # ------------------------------------------------------------------ the codec
@@ -258,7 +258,7 @@ static func restore_people(deeds: Object, d: Dictionary) -> String:
 
 # ------------------------------------------------------------------ ValleyQuestBoard
 
-const BOARD_FIELDS := ["proclamations", "_seen_closed", "_density_joined", "_open_seen"]
+const BOARD_FIELDS := ["proclamations", "_seen_closed", "_density_joined", "_open_seen", "town_work", "asked_state"]
 
 
 static func capture_board(board: Object) -> Dictionary:
@@ -282,6 +282,8 @@ static func restore_board(board: Object, d: Dictionary) -> String:
 	for f: String in BOARD_FIELDS:
 		if d.has(f):
 			board.set(f, decode(d[f]))
+		elif f in ["town_work", "asked_state"]:
+			board.set(f, {})                 # a save from before them: the town's work is drawn anew
 	if d.has("density"):
 		board.density = null
 		var sess: Object = board.session

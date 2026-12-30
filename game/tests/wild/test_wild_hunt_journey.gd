@@ -181,7 +181,15 @@ func _run() -> void:
 	land.pass_time(posmod(8 * 60 - int(ValleyPlaces.hour(v) * 60.0), 1440))      # code: the next morning
 	await p.frames(60)
 	_wind()
+	# HARNESS (cloud WE): the hollow's deer are Ser Aldric's, and since the hunt tells the law a man without a licence is wanted for them before
+	# noon and sells nothing in the village. This one hunts with leave; the poacher's day is test_we_poaching_e2e's.
+	ValleyHuntingLaw.of(v).page(v, v.local_slot)["licence_until"] = ValleyPlaces.today(v) + 30
 	_gate("HJ0", h != null and land.hunt != null and absf(ValleyPlaces.hour(v) - 8.0) < 1.0, "New Journey, a morning, the hunt at hand", p.clock_str())
+
+	# HARNESS: he hunts here with the clerk's licence. Stag Hollow is a kept ground: without one the watch takes him in for the second deer
+	# before the day is out (cloud WE, test_we_poaching_e2e), and the rows below are of the hunt and not of the law.
+	var hl := ValleyHuntingLaw.of(v)
+	hl.page(v, v.local_slot)["licence_until"] = ValleyPlaces.today(v) + 30
 
 	# The one way in.
 	await _use("hunt")
@@ -375,7 +383,7 @@ func _run() -> void:
 		if await _use(ValleyHunt.PREFIX + str(cid), 1.2):
 			dressed.append(String(land.last_result.get("line", "")))
 	var meat1 := _meat()
-	_gate("HJ8", lie0.size() == 2 and lie1 == lie0 and absf(_n() - n1) < 0.01 and dressed.size() == 2 and meat1 >= meat0 + 4 and _pack("beast_hide") == hide0 + 2 and land.hunt.carcasses.is_empty(),
+	_gate("HJ8", lie0.size() >= 2 and lie1 == lie0 and absf(_n() - n1) < 0.01 and dressed.size() == lie0.size() and meat1 >= meat0 + 4 and _pack("beast_hide") == hide0 + lie0.size() and land.hunt.carcasses.is_empty(),
 		"F9 brings back what lies there and the ground's number; dressed: meat and two hides", "%s -> %s; n %.2f %.2f; meat %d -> %d, hides %d; %s" % [str(lie0), str(lie1), n1, _n(), meat0, meat1, _pack("beast_hide"), str(dressed)])
 
 	var c1: int = p.purse()

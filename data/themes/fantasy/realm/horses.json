@@ -13,7 +13,11 @@
     "sale_cob": {"name": "Barrel", "mark": "a brown and white cob"},
     "own_factor": {"name": "Tally", "mark": "a grey, dark at the knees"},
     "own_knight": {"name": "Constance", "mark": "a chestnut, red as a fox"},
-    "own_caravaner": {"name": "Crumb", "mark": "a black garron with a rough mane"}
+    "own_caravaner": {"name": "Crumb", "mark": "a black garron with a rough mane"},
+    "market_courser": {"name": "Ember", "mark": "a chestnut, long in the leg"},
+    "market_runner": {"name": "Moth", "mark": "a black runner, light in the bone"},
+    "market_vale": {"name": "Pewter", "mark": "a grey, quiet as a wall"},
+    "market_garron": {"name": "Thistle", "mark": "a dun garron, broad in the chest"}
   },
   "traits": {
     "pace": "Pace", "wind": "Wind", "nerve": "Nerve", "load": "Load",

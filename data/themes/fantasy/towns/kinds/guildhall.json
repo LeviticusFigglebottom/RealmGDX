@@ -89,7 +89,7 @@
    "cost": 6,
    "once_per_day": true,
    "chance": {"p": 0.7, "friend_bp": 20,
-    "win": [{"buff": {"id": "guild_journeyman", "label": "A journeyman's task signed off by a master", "hours": 336}}, {"friend": 3}, {"tire": 120.0}],
+    "win": [{"skill": ["engineering", 500]}, {"buff": {"id": "guild_journeyman", "label": "A journeyman's task signed off by a master", "hours": 336}}, {"friend": 3}, {"tire": 120.0}],
     "lose": [{"friend": -2}, {"tire": 120.0}],
     "win_text": "Joints cut true, the glue set square. The master turns the piece over twice and signs your task book.",
     "lose_text": "You cut the mortise a finger too wide. The master sighs, takes the chisel from you and makes you sweep the shop."}

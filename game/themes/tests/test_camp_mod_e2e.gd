@@ -55,6 +55,29 @@ func _do(gid: String, what: String, site: String, ids: Array) -> bool:
 	return bool(r.ok)
 
 
+## The market sets what the shore's string costs, so the hero trades until he has the blades: hides for blades, flint
+## for hides, and when both are gone a bundle of poles from the birches for a hide. Only what the stone offers him.
+func _blades(v: Node, want: int) -> bool:
+	var led := ThemeSitesLedger.of(v.session)
+	for _i in 12:
+		if led.carried(0, "obsidian") >= float(want):
+			return true
+		await d.go_to("barter_ring")
+		await d.open_here()
+		var ids := d.choice_ids()
+		await d.shut()
+		var pick := ""
+		for id: String in ["barter:0", "barter:1", "barter:4"]:
+			if ids.has(id) and pick == "":
+				pick = id
+		if pick != "":
+			if not bool((await d.at_site("barter_ring", [pick])).ok):
+				return false
+		elif not bool((await d.at_site("birch_stand", ["gather", "gather"])).ok):
+			return false
+	return led.carried(0, "obsidian") >= float(want)
+
+
 func _verb(page: Node, key: String) -> Button:
 	for b: Node in page.find_children("*", "Button", true, false):
 		if (b as Button).is_visible_in_tree() and (b as Button).text == UiPanelModel.shared_strings().tr_key(key):
@@ -128,7 +151,9 @@ func _go() -> void:
 	u.check(d.choice_text("barter:%d" % i).contains("From the shore"), "K4: it is on the stone: %s" % d.choice_text("barter:%d" % i), d.choice_ids())
 	await d.shut()
 	u.check(ThemeLife.mention(v.session, 0, "vela_loom", true) != "" and (ThemeLife.doc().mentions as Array).any(func(m: Dictionary) -> bool: return String(m.id) == "shells_worn"), "K4: people have the pack's lines about it")
-	await _do("K4", "flint for a hide, hides for a third blade, three blades for a string of shells", "barter_ring", ["barter:1", "barter:0", "barter:%d" % i])
+	var asks := int(ThemeSitesLedger.of(v.session).quote_offer(v.session.active_settlement_id, i).get("give_qty", 0.0))
+	u.check(asks > 0 and await _blades(v, asks), "K4: hides, flint and poles bring the %d blades the shore asks today" % asks, [ThemeSitesLedger.of(v.session).carried(0, "obsidian"), d.choice_ids()])
+	await _do("K4", "blades for a string of shells", "barter_ring", ["barter:%d" % i])
 	u.check(ThemeSitesLedger.of(v.session).carried(0, "amber") == 1.0, "K4: the pack's good is in the player's hands")
 	u.check(ThemeSitesLedger.of(v.session).good_name(7) == "strung shell beads", "K4: its good is told anew")
 

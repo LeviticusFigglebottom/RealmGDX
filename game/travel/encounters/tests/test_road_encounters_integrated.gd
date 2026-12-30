@@ -229,6 +229,7 @@ func _gate_g2_chronicle_37_biomes_and_dynamic_shifts() -> void:
 	dir.join_slot(0, 91001, "Warden Rowena", 1000)
 
 	var cov := dir.verify_37_biome_coverage()
+	var lands := 37 + ((DataRoot.country_registry().get("add", []) as Array).size() if DataRoot.country_on() else 0)      # the open country has lands of its own
 	var all_37_sum_ok := true
 	var normal_day := _find_normal_clear_day(astro)
 	astro.set_time(normal_day * AstronomyOmensSim.TICKS_PER_DAY + 12 * 60, "clear")
@@ -243,7 +244,7 @@ func _gate_g2_chronicle_37_biomes_and_dynamic_shifts() -> void:
 			all_37_sum_ok = false
 		normal_rev_sum += int(wb.get("blood_moon_revenant", 0))
 	_check(bool(sync_res["ok"]) and bool(sync_res["chronicle_bound"]) and int(sync_res["corridor_count"]) >= 3 \
-			and bool(cov["ok"]) and int(cov["total_biomes"]) == 37 and all_37_sum_ok,
+			and bool(cov["ok"]) and int(cov["total_biomes"]) == lands and all_37_sum_ok,
 		"G2.1: Live C++ Chronicle indexed road corridors & all 37/37 canonical biomes covered (sum=10000 bp each)",
 		"realms=%d setls=%d corridors=%d biomes=%d/37" % [
 			int(sync_res["realm_count"]), int(sync_res["settlement_count"]), int(sync_res["corridor_count"]), int(cov["total_biomes"])])

@@ -30,12 +30,16 @@ const GRID_SPARE_M := 1.0
 var _grid: Dictionary = {}
 var _grid_ok := false
 var _own := -1                 # how many boxes are the town's own; those after them are props (set_props)
+const PROPS_M := 160.0
+var _ground := Rect2()         # what the town's own boxes cover
+var _held: Array = []          # the props it was given last, by place
 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
 func build_from_body(body: Node) -> int:
 	boxes.clear()
 	_own = -1
+	_held = []
 	_corners.clear()
 	_bb.clear()
 	_open_ok = false
@@ -75,18 +79,34 @@ func add_circle(center: Vector2, radius: float) -> void:
 
 ## The things that stand about besides the houses (WalkRound), each [centre, half x, half z, axis x, axis z], in place of
 ## those given before. They are taken by place and not in the order they were put up, so that a way is the same in every session.
-func set_props(props: Array) -> void:
+## A town (it has houses) takes those on its own ground and up to PROPS_M round it, and no others: whoever walks out there
+## asks for the props alone (WalkRound.nav), and a tent put up a mile off no longer throws away every pair of corners asked
+## here. False when nothing it holds has changed.
+func set_props(props: Array) -> bool:
 	if _own < 0:
 		_own = boxes.size()
+		_ground = Rect2()
+		for i in _own:
+			var r := Rect2(_bb[i * 4], _bb[i * 4 + 1], _bb[i * 4 + 2] - _bb[i * 4], _bb[i * 4 + 3] - _bb[i * 4 + 1])
+			_ground = r if i == 0 else _ground.merge(r)
+	var by_place := props.duplicate() if _own == 0 else props.filter(func(p: Array) -> bool: return _ground.grow(PROPS_M).has_point(p[0]))
+	by_place.sort_custom(func(a: Array, b: Array) -> bool: return a < b)
+	if by_place == _held:
+		return false
+	_held = by_place
 	boxes.resize(_own)
 	_bb.resize(_own * 4)
 	_corners.resize(_own * 4)
 	_open_ok = false
 	_grid_ok = false
-	var by_place := props.duplicate()
-	by_place.sort_custom(func(a: Array, b: Array) -> bool: return a < b)
 	for p: Array in by_place:
 		add_box(p[0], p[1], p[2], p[3], p[4])
+	return true
+
+
+## Whether `p` is on this town's ground, or so near it that its houses and what stands about them matter to a walker.
+func is_home(p: Vector2) -> bool:
+	return _own > 0 and _ground.grow(PROPS_M * 0.5).has_point(p)
 
 
 ## Whether every pair of corners has been asked (a prop put up asks for them again).
@@ -227,7 +247,10 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		out.append_array(post)
 		return _dedupe(out)
 
-	# A* over the box corners that are themselves in the open.
+	# A* over the box corners that are themselves in the open. Whether two corners see each other is asked only when the way
+	# over the second is the shortest left: until then the leg is taken as open, and one that proves shut gives way to the next
+	# best (_next_best). So the same corners are visited in the same order as if every leg had been tried first, and of the tens
+	# of thousands of legs of a big town (300 ms and more in one frame) some hundreds are.
 	_open_corners()
 	var m := _open.size()
 	var nodes := PackedVector2Array([start, goal])
@@ -241,11 +264,13 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	came.fill(-1)
 	var closed := PackedByteArray()
 	closed.resize(n)
+	var shut := PackedByteArray()           # legs from the start (by corner), then legs to the goal: 1 clear, 2 not
+	shut.resize(n * 2)
 	g[0] = 0.0
 	var open: Array[int] = [0]
-	var expanded := 0
+	var done := PackedInt32Array()          # the corners visited, in their order
 	var found := false
-	while not open.is_empty() and expanded < MAX_NODES_EXPANDED:
+	while not open.is_empty() and done.size() < MAX_NODES_EXPANDED:
 		var best_k := 0
 		var best_f := INF
 		for k in open.size():
@@ -255,32 +280,32 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 				best_f = fcost
 				best_k = k
 		var cur := open[best_k]
+		if cur != 0 and not _leg(came[cur], cur, nodes, shut, m):
+			_next_best(cur, done, nodes, g, came, shut, m)
+			if came[cur] < 0:
+				open.remove_at(best_k)      # nobody visited so far sees it; one visited later may
+			continue
 		open.remove_at(best_k)
 		if cur == 1:
 			found = true
 			break
-		if closed[cur] == 1:
-			continue
 		closed[cur] = 1
-		expanded += 1
-		for j in n:
+		done.append(cur)
+		var on: Variant = _sees(cur - 2) if cur >= 2 and is_warm() else n       # the corners it sees, else every one, in the same order
+		var from_cur := nodes[cur]
+		var g_cur := g[cur]
+		for j: int in on:
 			if closed[j] == 1 or j == cur:
 				continue
-			var step := nodes[cur].distance_to(nodes[j])
-			var ng := g[cur] + step
+			var ng := g_cur + from_cur.distance_to(nodes[j])
 			if ng >= g[j]:
 				continue
-			if cur >= 2 and j >= 2:
-				var vi := (cur - 2) * m + (j - 2)
-				if _vis[vi] == 0:
-					_vis[vi] = 1 if is_clear(nodes[cur], nodes[j]) else 2      # one way: the same test as before, bit for bit
-				if _vis[vi] == 2:
-					continue
-			elif not is_clear(nodes[cur], nodes[j]):
+			if cur >= 2 and j >= 2 and _vis[(cur - 2) * m + (j - 2)] == 2:
 				continue
+			if is_inf(g[j]):
+				open.append(j)          # once: it is weighed by its g as it is when looked at, and a second entry was only ever passed over
 			g[j] = ng
 			came[j] = cur
-			open.append(j)
 	out.append_array(pre)
 	if found:
 		var chain: Array[int] = []
@@ -295,6 +320,50 @@ func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		out.append(goal)
 	out.append_array(post)
 	return _dedupe(out)
+
+
+## Whether the leg from node `a` to node `b` of plain_path is clear, asked once.
+func _leg(a: int, b: int, nodes: PackedVector2Array, shut: PackedByteArray, m: int) -> bool:
+	if a >= 2 and b >= 2:
+		var vi := (a - 2) * m + (b - 2)
+		if _vis[vi] == 0:
+			_vis[vi] = 1 if is_clear(nodes[a], nodes[b]) else 2      # one way: a to b, and never the other
+		return _vis[vi] == 1
+	var k := b if a == 0 else nodes.size() + a
+	if shut[k] == 0:
+		shut[k] = 1 if is_clear(nodes[a], nodes[b]) else 2
+	return shut[k] == 1
+
+
+## The shortest way to node `j` over the visited ones whose leg to it is not known to be shut; came[j] = -1 without one.
+func _next_best(j: int, done: PackedInt32Array, nodes: PackedVector2Array, g: PackedFloat32Array, came: PackedInt32Array, shut: PackedByteArray, m: int) -> void:
+	var best := INF
+	var who := -1
+	var n := nodes.size()
+	for c: int in done:
+		var d := g[c] + nodes[c].distance_to(nodes[j])
+		if d >= best:
+			continue
+		if (_vis[(c - 2) * m + (j - 2)] if c >= 2 and j >= 2 else shut[j if c == 0 else n + c]) == 2:
+			continue
+		best = d
+		who = c
+	g[j] = best
+	came[j] = who
+
+
+var _seen_from := {}                     # corner -> the nodes of find_path worth a look from it: the goal, and the corners in its sight
+
+
+func _sees(i: int) -> PackedInt32Array:
+	if not _seen_from.has(i):
+		var m := _open.size()
+		var out := PackedInt32Array([0, 1])
+		for k in m:
+			if _vis[i * m + k] == 1:
+				out.append(k + 2)
+		_seen_from[i] = out
+	return _seen_from[i]
 
 
 ## Asks the pairs of corners nobody has asked yet, for about `budget_us`. Called every frame until it says false: the
@@ -323,6 +392,7 @@ func _open_corners() -> void:
 	_vis.resize(_open.size() * _open.size())
 	_open_ok = true
 	_warm_i = 0
+	_seen_from.clear()
 
 
 static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:

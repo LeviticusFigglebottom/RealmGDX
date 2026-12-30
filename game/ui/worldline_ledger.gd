@@ -10,6 +10,7 @@ extends PanelContainer
 ##   event the Chronicle traces back to them, newest first, each with the first links of its "why" chain.
 ## - Parchment page in the ChronicleBook's inks (contrast >= 4.5:1), upright text, no raw keys, no player singletons.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const HubPage := preload("res://ui/screens/hub_page.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
@@ -19,11 +20,11 @@ const DEFAULT_MAX_EVENTS := 24
 const WHY_LINES := 2
 
 const DEED_LINES := {
-	"burn_granary": "You put the granary to the torch",
-	"deliver_grain": "You brought grain to the hungry",
-	"kill_bandit_captain": "You slew the bandit captain",
-	"raid_caravan": "You fell upon a caravan on the road",
-	"escort_caravan": "You saw a caravan safely to market",
+	"burn_granary": "worldline.you_put_the_granary_to_the",
+	"deliver_grain": "worldline.you_brought_grain_to_the_hungry",
+	"kill_bandit_captain": "worldline.you_slew_the_bandit_captain",
+	"raid_caravan": "worldline.you_fell_upon_a_caravan_on_the",
+	"escort_caravan": "worldline.you_saw_a_caravan_safely_to",
 }
 
 const INK := Color("#2a190d")
@@ -60,7 +61,7 @@ static func build_live_report(session: ValleySession, player_slot: int = 0, scan
 		var tick := int(d.get("tick", 0))
 		deeds.append({
 			"deed": kind,
-			"line": String(DEED_LINES.get(kind, kind.replace("_", " ").capitalize())),
+			"line": ScreenWords.w(DEED_LINES.get(kind, kind.replace("_", " ").capitalize())),
 			"place_name": String(names.get(int(d.get("settlement_id", 0)), session.settlement_name(int(d.get("settlement_id", 0))))),
 			"tick": tick,
 			"date": _ChronicleFormat.format_date_short(tick),
@@ -138,12 +139,12 @@ static func export_plain_text(p_report: Dictionary) -> String:
 	if deeds.is_empty():
 		lines.append(empty_line())
 		return "\n".join(lines)
-	lines.append("Your deeds")
+	lines.append(ScreenWords.w("worldline.your_deeds"))
 	for d: Dictionary in deeds:
 		lines.append("%s, %s (%s)" % [String(d["line"]), String(d["place_name"]), String(d["date"])])
 		for fx: Dictionary in d.get("effects", []):
 			lines.append("    " + String(fx["text"]))
-	lines.append("What followed")
+	lines.append(ScreenWords.w("worldline.what_followed"))
 	var evs: Array = p_report.get("events", [])
 	if evs.is_empty():
 		lines.append(quiet_line())
@@ -155,11 +156,11 @@ static func export_plain_text(p_report: Dictionary) -> String:
 
 
 static func empty_line() -> String:
-	return "Nothing you have done has reached beyond its moment yet. The valley's story is still its own."
+	return ScreenWords.w("worldline.nothing_you_have_done_has")
 
 
 static func quiet_line() -> String:
-	return "No ripple has reached the chronicler yet. Give the valley a few days; it remembers."
+	return ScreenWords.w("worldline.no_ripple_has_reached_the")
 
 
 func _ensure_ui() -> void:
@@ -189,13 +190,13 @@ func _render() -> void:
 		said.text = empty_line()
 		_body.add_child(HubPage.empty_state(said))
 		return
-	_body.add_child(_ChronicleBook._ink_label("Your deeds", _px(19), INK))
+	_body.add_child(_ChronicleBook._ink_label(ScreenWords.w("worldline.your_deeds"), _px(19), INK))
 	for d: Dictionary in deeds:
 		_body.add_child(_ChronicleBook._ink_label("%s, at %s. %s" % [String(d["line"]), String(d["place_name"]), String(d["date"])], _px(17), INK, true))
 		for fx: Dictionary in d.get("effects", []):
 			_body.add_child(_ChronicleBook._ink_label("    " + String(fx["text"]), _px(15), INK_SOFT, true))
 	_body.add_child(HSeparator.new())
-	_body.add_child(_ChronicleBook._ink_label("What followed", _px(19), INK))
+	_body.add_child(_ChronicleBook._ink_label(ScreenWords.w("worldline.what_followed"), _px(19), INK))
 	var evs: Array = report.get("events", [])
 	if evs.is_empty():
 		_body.add_child(_ChronicleBook._ink_label(quiet_line(), _px(17), INK_SOFT, true))

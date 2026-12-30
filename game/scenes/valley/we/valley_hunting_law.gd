@@ -25,6 +25,7 @@ var _kind := ""
 var _dead: Dictionary = {}           # stag id -> true: this fall was looked at
 var _carcass: Dictionary = {}        # {pos, until}: a deer the player shot, not dressed yet (seconds of play, not saved)
 var _warned := false
+var last_kill := {}                  # what on_kill said of the last beast of a herd that fell to his bow (tests)
 var _bodies: StandIns = null
 var _body_key := ""
 var last_line := ""
@@ -598,6 +599,17 @@ func _watch_the_herd(lv: Node, slot: int) -> void:
 			_warn(lv, slot)                  # shot from farther off than the post can be known: he is told, not charged
 		elif g != "":
 			on_kill(lv, slot, g, s["pos"])
+
+
+## One of a ground's own herd fell to his bow (WildHunt), wherever it ran before it fell: on kept ground the same deed as any other.
+func on_fallen(lv: Node, slot: int, ground: String, at: Vector3) -> void:
+	last_kill = {}
+	if not kept(ground):
+		return                               # the realm's forest law has it when it is dressed (ValleyHunt.dress)
+	if _warned or licence_days(lv, slot) > 0:
+		last_kill = on_kill(lv, slot, ground, at)
+	else:
+		_warn(lv, slot)                      # he could not know whose they are: he is told, not charged
 
 
 func _draw(lv: Node, slot: int, a: RigActor) -> void:

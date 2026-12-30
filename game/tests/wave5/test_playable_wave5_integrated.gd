@@ -11,6 +11,7 @@ extends SceneTree
 ##   - Quick Save/Load reload validation, PauseMenu wiring, 0 leaked orphan nodes, exact Ambience FX, strict hygiene,
 ##     and bit-identical SHA-256 `WAVE5_DIGEST` across consecutive headless runs.
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const LauncherScript := preload("res://scenes/launcher.gd")
 
 var _passed := 0
@@ -479,6 +480,7 @@ func _run() -> void:
 		inter_ev.pressed = true
 		valley._unhandled_input(inter_ev)
 		await _render_frames(2)
+		await _pay_the_official(valley, wp + Vector3(0.0, 0.1, 1.2), inter_ev)
 		var j_after := nf.get_journal(0).size()
 		var t_after := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
 		# UI overhaul: the waystone opens its interaction card; the codex opens from the card's choice, not uninvited.
@@ -820,3 +822,22 @@ func _run() -> void:
 		for f: String in _failures:
 			printerr("  FAILURE: " + f)
 	quit(0 if _failed == 0 else 1)
+
+
+## The realm's collector may cross the green and put his question first (laws, "stop and ask"): paid, and the stone is asked
+## again, as the travel tests do.
+func _pay_the_official(valley: LivingValley, at: Vector3, key: InputEventAction) -> void:
+	for _i in 3:
+		var ids := LJ.card_ids(valley)
+		if not ("refuse" in ids and "pay" in ids):
+			return
+		print("      the realm's man asks first: paid")
+		LJ.press_card(valley, "pay")
+		await _render_frames(4)
+		var view := valley.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+		if view != null and view._card != null and view._card.is_open():      # his receipt
+			view._card.dismiss()
+		await _render_frames(6)
+		valley.player_actor.global_position = at
+		valley._unhandled_input(key)
+		await _render_frames(2)

@@ -135,6 +135,14 @@ static func after_progress(session: Object, slot: int, site_id: String, action: 
 	return out
 
 
+## What the town pays when a place is cleared for the first time: for its lord, and for its peace, by the size of the place
+## (loot_rules caps.bounty). A place that is on no roster pays what it always paid.
+static func bounty_cp(plan: Dictionary, boss_slain: bool, cleared: bool) -> int:
+	var B: Dictionary = SiteLootCatalog.get_default().caps().get("bounty", {})
+	var row: Array = B.get(String(plan.get("size", "")), B.get("other", [150, 100]))
+	return (int(row[0]) if boss_slain else 0) + (int(row[1]) if cleared else 0)
+
+
 static func _boss(session: Object, slot: int, plan: Dictionary, m: Dictionary, save: SiteDungeonSave, cat: SiteLootCatalog) -> Dictionary:
 	var site_id := String(plan.get("site_id", ""))
 	if SiteLootBook.boss_taken(save, site_id):
@@ -264,7 +272,11 @@ static func _grant(session: Object, slot: int, plan: Dictionary, sl: Dictionary,
 	if int(out.cp) > 0:
 		said.append(_fill(cat.text("took_cp"), {"cp": int(out.cp)}))
 	var gnames: Dictionary = cat.section("text").get("goods_names", {})
+	var one: Dictionary = cat.section("text").get("goods_one", {})
 	for gd: Dictionary in out.goods:
+		if int(gd.count) == 1 and one.has(String(gd.id)):      # "a crate of tools", not "1 tools"
+			said.append(String(one[String(gd.id)]))
+			continue
 		said.append("%d %s" % [int(gd.count), String(gnames.get(String(gd.id), String(gd.id).replace("_", " ")))])
 	if not said.is_empty():
 		(out.lines as Array).push_front(_fill(cat.text("took"), {"list": ", ".join(PackedStringArray(said))}))

@@ -187,8 +187,7 @@ func open_hall() -> Dictionary:
 		var req := {"rank": String(nx["label"]), "standing": int(nx["min_standing"]), "trust": int(nx["min_trust"]),
 			"deeds": int(nx["min_deeds"]), "dues": ValleyCouncil.dues_for(ridx + 1), "realm": realm}
 		facts.append({"k": W("fact_next"), "v": W("fact_next_v", req)})
-		choices.append({"id": "rank", "text": W("join" if ridx == 0 else "promote", req), "hint": W("join_hint" if ridx == 0 else "promote_hint", req),
-			"enabled": true})
+		choices.append(_row("rank", W("join" if ridx == 0 else "promote", req), W("join_hint" if ridx == 0 else "promote_hint", req), c.rank_check(slot)))
 	else:
 		choices.append({"id": "rank", "text": W("promote_max", {"realm": realm}), "hint": "", "enabled": false})
 	facts.append({"k": W("fact_council"), "v": W("fact_council_v", {"when": c.sits_when()})})
@@ -200,16 +199,14 @@ func open_hall() -> Dictionary:
 		facts.append({"k": W("fact_policy"), "v": line})
 	var elder := ValleyCouncil.rank_label(int((FactionLedger.RANK_VERBS["sponsor_decree"] as Dictionary)["min_rank"]))
 	var sworn := ValleyCouncil.rank_label(int((FactionLedger.RANK_VERBS["petition_council"] as Dictionary)["min_rank"]))
-	choices.append({"id": "motion", "text": W("motion"), "hint": W("motion_hint", {"rank": elder, "when": c.sits_when()}), "enabled": true})
-	choices.append({"id": "lobby", "text": W("lobby"), "hint": W("lobby_hint", {"rank": sworn}), "enabled": not open.is_empty()})
+	choices.append(_row("motion", W("motion"), W("motion_hint", {"rank": elder, "when": c.sits_when()}), c.any_motion_refusal(slot)))
+	choices.append(_row("lobby", W("lobby"), W("lobby_hint", {"rank": sworn}), c.lobby_refusal(slot, String(open[0]["motion_id"])) if not open.is_empty()
+		else {"ok": false, "text": W("lobby_none")}))
 	if not open.is_empty() and ridx >= int((FactionLedger.RANK_VERBS["cast_council_vote"] as Dictionary)["min_rank"]):
-		choices.append({"id": "vote", "text": W("vote", {"title": String(open[0].get("title", ""))}), "hint": W("vote_hint"), "enabled": true})
-	var door := c.door_check(slot)
-	var need := ValleyCouncil.rank_label(int(ValleyCouncil.data().get("door_min_rank", 2)))
-	choices.append({"id": "door", "text": W("door"), "hint": W("door_hint_open") if bool(door.get("ok", false)) else W("door_hint_shut", {"rank": need}),
-		"enabled": true})
+		choices.append(_row("vote", W("vote", {"title": String(open[0].get("title", ""))}), W("vote_hint"), c.vote_refusal(slot, String(open[0]["motion_id"]))))
+	choices.append(_row("door", W("door"), W("door_hint_open"), c.door_check(slot)))
 	if ridx > 0:          # cloud X rank: the realm's bread for its own, once a day (page K's requisition, made real)
-		choices.append({"id": "rations", "text": W("rations"), "hint": W("rations_hint"), "enabled": true})
+		choices.append(_row("rations", W("rations"), W("rations_hint"), c.rank_verbs().refusal(slot, "draw_rations")))
 	if not TownCouncilHall.is_inside(lv):
 		choices.push_front(TownCouncilHall.way_in(lv))
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
@@ -220,6 +217,13 @@ func open_hall() -> Dictionary:
 		"facts": facts, "choices": choices})
 
 
+## A choice of the hall: shut, with the hall's own refusal under it, when `check` (what the deed itself asks: {} or
+## {ok true} for yes, else {ok false, text or reason_text}) says no (S12).
+static func _row(id: String, text: String, hint: String, check: Dictionary) -> Dictionary:
+	var ok := bool(check.get("ok", check.is_empty()))
+	return {"id": id, "text": text, "hint": hint if ok else String(check.get("text", check.get("reason_text", ""))), "enabled": ok}
+
+
 func _open_motions_card() -> Dictionary:
 	var c := council()
 	var fid := c.home(_slot())
@@ -227,7 +231,7 @@ func _open_motions_card() -> Dictionary:
 	var choices: Array = []
 	for k: String in ValleyCouncil.wired_motions():
 		var md: Dictionary = FactionLedger.MOTION_CATALOG[k]
-		choices.append({"id": "motion:" + k, "text": W("motion_choice", {"title": String(md["title"])}), "hint": c.motion_summary(k), "enabled": true})
+		choices.append(_row("motion:" + k, W("motion_choice", {"title": String(md["title"])}), c.motion_summary(k), c.propose_refusal(_slot(), k)))
 	choices.append({"id": "back", "text": W("leave"), "enabled": true})
 	return _present({"title": W("motion_pick_title"), "subtitle": W("title", {"realm": c.realm_name(fid)}),
 		"body": W("motion_pick_body", {"realm": c.realm_name(fid)}), "choices": choices})
@@ -309,13 +313,8 @@ func _on_choice(id: String) -> void:
 			open_hall()
 			return
 		"motion":
-			var fl := c.ledger()
-			var fid := c.home(slot)
-			var r := fl.get_faction_rep(slot, fid) if fl != null else {}
-			var need := int((FactionLedger.RANK_VERBS["sponsor_decree"] as Dictionary)["min_rank"])
-			if int(r.get("rank_index", 0)) < need or int(r.get("standing", 0)) < int((FactionLedger.RANK_VERBS["sponsor_decree"] as Dictionary)["min_standing"]):
-				# The ledger is the gate: ask it with the first motion, so the refusal is its own.
-				last_result = c.propose(slot, ValleyCouncil.wired_motions()[0])
+			last_result = c.any_motion_refusal(slot)
+			if not last_result.is_empty():
 				_say("", String(last_result.get("text", "")))
 				open_hall()
 				return

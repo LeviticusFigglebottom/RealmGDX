@@ -163,13 +163,17 @@ static func _house(c: PoiCanvas, side: int, spec: Dictionary) -> void:
 static func _way_up(c: PoiCanvas, tx: int, tz: int, hv: int) -> void:
 	var from := PI * 0.5 + 0.62
 	var end := float(hv - 1) / 27.0 * TAU
-	var pts: Array = [Vector3i(tx, 0, tz + 34), Vector3i(tx, 1, tz + 20), Vector3i(tx - 1, 1, tz + 9)]
+	var pts: Array = [Vector3i(tx, 0, tz + 34), Vector3i(tx, 1, tz + 20), Vector3i(tx - 1, 1, tz + 10)]
 	var a := 0.5
 	while a < end:
-		pts.append(Vector3i(tx + int(cos(from + a) * 9.0), int(a / TAU * 27.0) + 2, tz + int(sin(from + a) * 9.0)))
+		pts.append(Vector3i(tx + int(cos(from + a) * 10.4), int(a / TAU * 27.0) + 2, tz + int(sin(from + a) * 10.4)))
 		a += 0.6
 	var gap := ceilf((from + end + 0.3) / (PI * 0.25)) * PI * 0.25      # between two posts of the lamp house
-	pts.append(Vector3i(tx + int(cos(gap) * 9.0), hv, tz + int(sin(gap) * 9.0)))
+	var b := from + end + 0.3
+	while b < gap - 0.2:                                              # along the lamp house to the gap, not across it into a post
+		pts.append(Vector3i(tx + int(cos(b) * 10.4), hv, tz + int(sin(b) * 10.4)))
+		b += 0.35
+	pts.append(Vector3i(tx + int(cos(gap) * 10.4), hv, tz + int(sin(gap) * 10.4)))
 	pts.append(Vector3i(tx + int(cos(gap) * 19.0), hv, tz + int(sin(gap) * 19.0)))
 	B.way_in(c, pts)
 

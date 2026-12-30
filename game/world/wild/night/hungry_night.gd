@@ -10,6 +10,10 @@ extends RefCounted
 ##   it comes real bodies (NightPack, a WildBestiary), fought with the same hands as any lair;
 ##   ways out a torch or a lantern lit (E, or its key on the quick bar): they circle its light and in the end go; the town's
 ##            lamps; any door; his legs. Or he puts them down.
+## Elsewhere, cloud WE: the wood by night (the data's `wood`; kinds with `in`: wood). At most one thing a night, in some nights none, only
+## under trees: heard first, then seen beside the road. Who keeps to the road is mostly let by; who leaves it is hunted; a light, a fire,
+## a good horse, lamps and doors end it as they end the other.
+##
 ## The most of a night is `night_max`, metres of walking apart. While the road's own encounter waits, or a fight goes on, they
 ## hold off; while they are out nobody else is met.
 ##
@@ -35,6 +39,7 @@ var met: Array = []              # tests and probes: {kind, how it ended, minute
 var _packs: Dictionary = {}      # slot -> NightPack
 var _seen: Dictionary = {}       # slot -> the record he had last tick (a load brings another)
 var _last: Dictionary = {}       # slot -> Vector3
+var wood_on := true              # tests: false = the woods by night as they were, with nothing in them
 var _wait := 0.0
 var _host: WildMonsters = null   # the valley without its country has no WildMonsters: an empty one of our own
 
@@ -57,7 +62,7 @@ static func is_dark(hour: float) -> bool:
 
 
 ## What walks at night under these rules: the kinds of the data whose need is met, sorted.
-static func kinds_for(ov: Dictionary) -> Array[String]:
+static func kinds_for(ov: Dictionary, wood := false) -> Array[String]:
 	var out: Array[String] = []
 	if float(ov.get("monsters.night_bonus", 1.0)) <= 0.0:
 		return out
@@ -65,6 +70,8 @@ static func kinds_for(ov: Dictionary) -> Array[String]:
 	var set_v: Variant = ov.get("monsters.species_set")
 	for k: String in (doc().get("kinds", {}) as Dictionary):
 		var row: Dictionary = doc()["kinds"][k]
+		if String(row.get("in", "")) != ("wood" if wood else ""):
+			continue
 		var fits := true
 		for n: String in row.get("need", {}):
 			fits = fits and int(lv.get(n, 0)) >= int(row["need"][n])
@@ -74,6 +81,22 @@ static func kinds_for(ov: Dictionary) -> Array[String]:
 			out.append(k)
 	out.sort()
 	return out
+
+
+## What is awake in the woods of a land where the night is not hungry: its own kinds, or those that belong to no land.
+static func wood_kinds(ov: Dictionary, biome := "") -> Array[String]:
+	if not kinds_for(ov).is_empty():
+		return []
+	var all := kinds_for(ov, true)
+	if biome == "":
+		return all
+	return all.filter(func(k: String) -> bool:
+		var lands: Array = doc()["kinds"][k].get("lands", [])
+		return biome in lands or lands.is_empty() and not biome in ["witchwood", "blighted_land", "necropolis_plain"])
+
+
+static func wood(key: String, dflt: float) -> float:
+	return float((doc().get("wood", {}) as Dictionary).get(key, dflt))
 
 
 static func of(lv: Node) -> HungryNight:
@@ -124,11 +147,12 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var ov := JK.overrides_of(s)
 	var kinds := kinds_for(ov)
 	var st := WildEncounterLog.of(s).slot(slot)
-	if kinds.is_empty() and not (st.get("night") is Dictionary):
+	var pos := pa.global_position
+	var quiet := kinds.is_empty()             # no hungry night here, but the wood's own
+	if quiet and not (st.get("night") is Dictionary) and (not wood_on or not is_dark(WildEncounters.hour_of(lv)) or in_the_lamps(lv, pos)):
 		_drop(lv, slot)
 		return
 	var n := record(s, slot)
-	var pos := pa.global_position
 	var now := roundi(WildEncounters.now_min(lv))
 	var loaded := not is_same(_seen.get(slot), n)
 	if loaded:                 # a journey begun or loaded: what stands here is of another one
@@ -146,7 +170,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if n.get("live") is Dictionary:
 		_tick_live(lv, slot, n, pa, now, dark, safe)
 		return
-	if kinds.is_empty():
+	if quiet:
+		_tick_wood(lv, slot, n, pa, ov, now, dark, safe, step)
 		return
 	_tell(lv, n, now, dark, safe)
 	if not dark or safe or int(n["told"]) < 0:
@@ -166,6 +191,80 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _busy(lv, slot, pa):
 		return
 	_bring(lv, slot, n, kinds, pos, now)
+
+
+# ------------------------------------------------------------------ the wood by night (cloud WE)
+
+func _tick_wood(lv: Node, slot: int, n: Dictionary, pa: RigActor, ov: Dictionary, now: int, dark: bool, safe: bool, step: float) -> void:
+	if not wood_on or not dark or safe:
+		return
+	if int(n["told"]) < 0:
+		n["told"] = now
+		WildEncounters._toast_to(lv, _w("told_wood_wet" if WeatherActs.damp01(lv) >= WeHandLight.DROWN else "told_wood"), 9.0)
+		return
+	var s: Object = lv.get(&"session")
+	var night := floori(float(now - 720) / 1440.0)
+	if int(n["night"]) != night:
+		n.merge({"night": night, "walked_mm": 0, "n": 0, "out": false}, true)
+		n["next_mm"] = _gap(s, slot, n, ov)
+	var pos := pa.global_position
+	if int(n["n"]) >= int(wood("night_max", 1)) or quiet_night(s, slot, night) or step <= 0.0 or step >= WildEncounters.TELEPORT_M or woods_at(lv, pos) < wood("woods_from", 0.35):
+		return
+	n["walked_mm"] = int(n["walked_mm"]) + roundi(step * 1000.0 * (1.0 if _off_road_m(lv, pos) <= wood("road_m", 9.0) else wood("off_road", 3.0)))
+	if int(n["walked_mm"]) < int(n["next_mm"]) or now - int(n["told"]) < int(pacing("told_min", 18)) or _busy(lv, slot, pa):
+		return
+	var kinds := wood_kinds(ov, WildEncounters.biome_at(lv, pos.x, pos.z))
+	if not kinds.is_empty():
+		_bring(lv, slot, n, kinds, pos, now)
+
+
+## Some nights are only dark (the seed's and the evening's own).
+static func quiet_night(s: Object, slot: int, night: int) -> bool:
+	return RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, night, 40, 0, 9999) < int(wood("quiet_bp", 2000.0))
+
+
+## How wooded it is at `p`, 0..1: the country's plan, or the old valley's own ground.
+static func woods_at(lv: Node, p: Vector3) -> float:
+	var dz := WildEncounters.design_of(lv)
+	if dz != null:
+		return float(dz.call(&"woods", p.x, p.z))
+	var w := lv.get(&"world") as ValleyWorld
+	return float(w.landscape.sample_biome(p.x, p.z).get("forest_weight", 0.0)) if w != null and w.landscape != null else 0.0
+
+
+## Metres from `p` to the middle of the nearest road (INF: none near).
+func _off_road_m(lv: Node, p: Vector3) -> float:
+	var at := (ValleyLife.of(lv).provider("wild") as WildEncounters).place_info(lv, p)
+	return float(at["dist"]) if bool(at.get("on_road", false)) else INF
+
+
+## Beside his road ahead, where the trees are thickest; off it, ahead of him.
+func _wood_spots(lv: Node, pos: Vector3, road: Dictionary, here: Dictionary, sgn: float, ahead: Vector2, ms: Array) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not road.is_empty():
+		var side: Array[Vector2] = []
+		for m: Variant in ms:
+			var to := float(here["s"]) + sgn * float(m)
+			if to <= float(road["s0"]) + 2.0 or to >= float(road["s1"]) - 2.0:
+				continue
+			var a := WildEncounters._road_xz(road, to)
+			var d := (WildEncounters._road_xz(road, to + 1.0) - a).normalized()
+			for off: Variant in (doc()["wood"] as Dictionary)["watch_off_m"]:
+				for k: float in [1.0, -1.0]:
+					side.append(a + Vector2(-d.y, d.x) * k * float(off))
+		side.sort_custom(func(a: Vector2, b: Vector2) -> bool: return woods_at(lv, Vector3(a.x, 0, a.y)) > woods_at(lv, Vector3(b.x, 0, b.y)))
+		out.append_array(side)
+	for i in 12:
+		out.append(Vector2(pos.x, pos.z) + ahead.rotated(PI * float((i + 1) / 2) / 6.0 * (1.0 if i % 2 == 0 else -1.0)) * float(ms[0]))
+	return out.filter(func(q: Vector2) -> bool: return woods_at(lv, Vector3(q.x, 0, q.y)) >= wood("woods_from", 0.35) * 0.7)
+
+
+## A burning light in his hand of a kind that holds these, or a fire he stands at.
+func _held_off(lv: Node, slot: int, n: Dictionary, kind: String) -> bool:
+	var by: Array = doc()["kinds"][kind]["held_by"]
+	if _is_lit(lv, slot) and String(n["lit"]["base"]) in by:
+		return true
+	return "fire" in by and bool(lv.get(&"_last_near_hearth"))
 
 
 # ------------------------------------------------------------------ the road and the lamps
@@ -201,14 +300,14 @@ func _tell(lv: Node, n: Dictionary, now: int, dark: bool, safe: bool) -> void:
 
 ## Metres of dark road until the next of them (drawn from the seed, the night and how many it has been).
 static func _gap(s: Object, slot: int, n: Dictionary, ov: Dictionary) -> int:
-	var band: Array = (doc().get("pacing", {}) as Dictionary).get("first_m" if int(n["n"]) == 0 else "again_m", [60, 140])
+	var band: Array = (doc().get("wood" if kinds_for(ov).is_empty() else "pacing", {}) as Dictionary).get("first_m" if int(n["n"]) == 0 else "again_m", [60, 140])
 	var m := RealmRng.draw_int_range(WildEncounters._seed(s), SALT ^ slot, STREAM, int(n["night"]), 10 + int(n["n"]), int(band[0]), int(band[1]))
 	return int(n["walked_mm"]) + roundi(float(m) * 1000.0 / clampf(float(ov.get("monsters.night_bonus", 1.0)), 0.25, 3.0))
 
 
 ## Where they are set down: on his road ahead, or somewhere round him, on ground they can stand on, outside every town, and
 ## not where he is looking unless it is too far to see by night. INF when there is no such place now.
-func _place(lv: Node, pos: Vector3) -> Vector3:
+func _place(lv: Node, pos: Vector3, in_wood := false) -> Vector3:
 	var w := lv.get(&"world") as ValleyWorld
 	var pa := lv.get(&"player_actor") as RigActor
 	if w == null:
@@ -219,14 +318,21 @@ func _place(lv: Node, pos: Vector3) -> Vector3:
 	var ms: Array = (doc().get("pacing", {}) as Dictionary).get("place_m", [62, 72, 56])
 	var here := wild.place_info(lv, pos)
 	var road: Dictionary = wild.roads(lv).get(String(here.get("road", "")), {})
-	if not road.is_empty():
+	var sgn := 1.0
+	if in_wood:
+		var a := lv.get(&"player_actor") as RigActor          # in the saddle he looks where he likes: his way is his speed's
+		if Vector2(a.velocity.x, a.velocity.z).length() > 1.0:
+			ahead = Vector2(a.velocity.x, a.velocity.z).normalized()
+		sgn = 1.0 if (here["dir"] as Vector2).dot(ahead) >= 0.0 else -1.0
+		at = _wood_spots(lv, pos, road, here, sgn, ahead, ms)
+	elif not road.is_empty():
 		var along := here["dir"] as Vector2
-		var sgn := 1.0 if along.dot(ahead) >= 0.0 else -1.0
+		sgn = 1.0 if along.dot(ahead) >= 0.0 else -1.0
 		for m: Variant in ms:
 			var to := float(here["s"]) + sgn * float(m)
 			if to > float(road["s0"]) + 2.0 and to < float(road["s1"]) - 2.0:
 				at.append(WildEncounters._road_xz(road, to))
-	for i in 12:                                         # off the road, nearest to straight ahead first
+	for i in 0 if in_wood else 12:                       # off the road, nearest to straight ahead first
 		at.append(Vector2(pos.x, pos.z) + ahead.rotated(PI * float((i + 1) / 2) / 6.0 * (1.0 if i % 2 == 0 else -1.0)) * float(ms[0]))
 	for q: Vector2 in at:
 		var p := Vector3(q.x, w.ground_y_at(q.x, q.y), q.y)
@@ -244,7 +350,8 @@ func _place(lv: Node, pos: Vector3) -> Vector3:
 # ------------------------------------------------------------------ they come
 
 func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vector3, now: int) -> void:
-	var at := _place(lv, pos)
+	var in_wood := String(doc()["kinds"][kinds[0]].get("in", "")) == "wood"
+	var at := _place(lv, pos, in_wood)
 	if not at.is_finite():
 		return
 	var s: Object = lv.get(&"session")
@@ -263,6 +370,9 @@ func _bring(lv: Node, slot: int, n: Dictionary, kinds: Array[String], pos: Vecto
 		bodies.append({"at": _mm(_foot(lv, at + Vector3(cos(a), 0.0, sin(a)) * PACK_R))})
 	n["live"] = {"kind": kind, "id": id, "seed": absi(seed * 31 + key * 7 + slot) & 0x7fffffff, "centre": _mm((at + pos) * 0.5), "born": now, "held": 0, "near": false, "rows": bodies,
 		"road": String((ValleyLife.of(lv).provider("wild") as WildEncounters).place_info(lv, pos).get("road", ""))}
+	if in_wood:                                          # whether it goes for him who keeps to the road is settled now, and saved
+		var bp := int(wood("winter_bp" if WeatherActs.sim_of(s) != null and WeatherActs.sim_of(s).season == "winter" else "strike_bp", 3000.0))
+		n["live"]["bold"] = RealmRng.draw_int_range(seed, SALT ^ slot, STREAM, key, 5, 0, 9999) < bp
 	n["n"] = int(n["n"]) + 1
 	var b := _raise(lv, slot, n["live"])
 	if b == null:
@@ -343,12 +453,25 @@ func _tick_live(lv: Node, slot: int, n: Dictionary, pa: RigActor, now: int, dark
 	if gap > pacing("lose_m", 62.0) and (bool(live["near"]) or now - int(live["born"]) > 30):
 		_over(lv, slot, n, "fled", now)
 		return
-	var lit := _is_lit(lv, slot) and String(n["lit"]["base"]) in (doc()["kinds"][kind]["held_by"] as Array)
+	var lit := _held_off(lv, slot, n, kind)
+	var watch := false
+	if live.has("bold") and not lit:                     # the wood's own keep beside the road while he keeps to it
+		if not bool(live["bold"]) and _off_road_m(lv, pos) > wood("road_m", 9.0) and gap < 50.0:
+			live["bold"] = true
+		watch = not bool(live["bold"])
+	if live.has("bold"):
+		if gap < 32.0 and not live.has("seen"):
+			live["seen"] = now
+			WildEncounters._toast_to(lv, _kw(kind, "watch"), 5.0)
+		if live.has("seen") and watch and gap > 34.0:
+			_over(lv, slot, n, "passed", now)
+			return
+		b.stand_off_m = wood("stand_m", 13.0) if watch else pacing("stand_off_m", 7.5)
 	if lit and not b.held and gap < 26.0:
 		WildEncounters._toast_to(lv, _kw(kind, "held"), 5.0)
-	b.held = lit
+	b.held = lit or watch
 	b.seek = pos
-	if lit and gap < 14.0:
+	if b.held and gap < (14.0 if lit else 20.0):
 		if int(live["held"]) == 0:
 			live["held"] = now
 		elif now - int(live["held"]) > int(pacing("bored_min", 40)):
@@ -450,7 +573,7 @@ func _tick_light(lv: Node, slot: int, n: Dictionary, now: int, loaded: bool) -> 
 			n["left"] = {"item": int(was["item"]), "min": int(was["until"]) - now}
 	if on != 0 and not (n.get("lit") is Dictionary):
 		var base := g.item(on).base_id.trim_prefix("kit.") if g.item(on) != null else ""
-		var burns := int(_light_row(base).get("burns_min", 0))
+		var burns := int(_light_row(base).get("burns_min", 0)) if not kinds_for(JK.overrides_of(lv.get(&"session"))).is_empty() else 0
 		if n.get("left") is Dictionary and int(n["left"]["item"]) == on:
 			burns = int(n["left"]["min"])
 		n["lit"] = {"base": base, "item": on, "until": now + burns if burns > 0 else BURNS_ON}

@@ -16,6 +16,7 @@ extends SceneTree
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const AWAY_M := 3.0
+const STRETCHES := 12                  # stretches of road RW9 looks at, at most
 var fails := 0
 var w: ValleyWorld = null
 
@@ -44,29 +45,8 @@ func _over(x: float, z: float) -> float:
 	return (hit["position"] as Vector3).y - g if b.has_meta(&"rock_beds") else 0.0
 
 
-func _roads(hero: RigActor) -> void:
-	var ds := w.region.design
-	var best := -INF
-	var line := PackedVector2Array()
-	for id: String in ds.road_splines:
-		var pts: PackedVector2Array = ds.road_splines[id]
-		var steps := PackedVector2Array()             # the road by the metre
-		for i in range(1, pts.size()):
-			for m in int(pts[i].distance_to(pts[i - 1])):
-				steps.append(pts[i - 1].move_toward(pts[i], float(m)))
-		for i in range(40, steps.size() - 40, 10):
-			var at := steps[i]
-			if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(40.0).has_point(at) or not w.world_bounds.grow(-60.0).has_point(at):
-				continue
-			var across := (steps[i + 1] - at).normalized().orthogonal()
-			for sgn: float in [-1.0, 1.0]:
-				for far: float in [8.0, 16.0, 24.0, 32.0]:
-					var a := at + across * sgn * far
-					var b := at + across * sgn * (far + 8.0)
-					var rise := ds.design_height(b.x, b.y) - ds.design_height(a.x, a.y)
-					if rise > best:
-						best = rise
-						line = steps.slice(i - 30, i + 31)
+## The stretch `line` of road, every metre: [places of it in rock, places beside it in rock, a cart's box on it that meets rock, the same beside it].
+func _by_road(hero: RigActor, line: PackedVector2Array) -> Array[int]:
 	var c := line[30]
 	w.teleport_player(hero, Vector3(line[0].x, w.ground_y_at(line[0].x, line[0].y) + 0.3, line[0].y))
 	var t0 := Time.get_ticks_msec()
@@ -100,6 +80,60 @@ func _roads(hero: RigActor) -> void:
 					met += int(off == 0.0)
 					met_aside += int(off != 0.0)
 					break
+	return [on_road, aside, met, met_aside]
+
+
+func _roads(hero: RigActor) -> void:
+	var ds := w.region.design
+	var best := -INF
+	var line := PackedVector2Array()
+	var steep: Array = []                         # [how far the side beside it rises in eight metres, the stretch]
+	for id: String in ds.road_splines:
+		var pts: PackedVector2Array = ds.road_splines[id]
+		var steps := PackedVector2Array()             # the road by the metre
+		for i in range(1, pts.size()):
+			for m in int(pts[i].distance_to(pts[i - 1])):
+				steps.append(pts[i - 1].move_toward(pts[i], float(m)))
+		for i in range(40, steps.size() - 40, 10):
+			var at := steps[i]
+			if ValleyLandscapeBuilder.WORLD_BOUNDS.grow(40.0).has_point(at) or not w.world_bounds.grow(-60.0).has_point(at):
+				continue
+			var most := 0.0
+			var across := (steps[i + 1] - at).normalized().orthogonal()
+			for sgn: float in [-1.0, 1.0]:
+				for far: float in [8.0, 16.0, 24.0, 32.0]:
+					var a := at + across * sgn * far
+					var b := at + across * sgn * (far + 8.0)
+					var rise := ds.design_height(b.x, b.y) - ds.design_height(a.x, a.y)
+					most = maxf(most, rise)
+			if most > 0.0:
+				steep.append([most, steps.slice(i - 30, i + 31)])
+	steep.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	# From the steepest on, until one has rock beside it: how the country lies, and so where its rock is, changes with its number. On none
+	# that is looked at may rock lie in the road.
+	var seen := PackedVector2Array()
+	var on_road := 0
+	var aside := 0
+	var met := 0
+	var met_aside := 0
+	for rec: Array in steep:
+		if seen.size() >= STRETCHES or (aside > 0 and met_aside > 0):
+			break
+		var mid := (rec[1] as PackedVector2Array)[30]
+		var new := true
+		for q in seen:
+			new = new and q.distance_to(mid) > 100.0
+		if not new:
+			continue
+		seen.append(mid)
+		line = rec[1]
+		best = rec[0]
+		var got := await _by_road(hero, line)
+		print("the road at %s, the side beside it rises %.1f m in eight: rock on it %d, beside it %d" % [mid, best, got[0], got[1]])
+		on_road += got[0]
+		aside = got[1]
+		met += got[2]
+		met_aside = got[3]
 	var went := 0.0
 	hero.sprint = false
 	for _i in 60 * 40:
@@ -115,8 +149,7 @@ func _roads(hero: RigActor) -> void:
 		hero.move_dir = Vector3(d.x, 0.0, d.y)
 		await physics_frame
 	hero.move_dir = Vector3.ZERO
-	print("the road at %s, the side beside it rises %.1f m in eight" % [c, best])
-	_ok(on_road == 0 and met == 0 and aside > 0, "RW9 60 m of road under rock: %d places of it in rock, a cart's box meets rock %d times; planted, aside: %d places, %d times" % [on_road, met, aside, met_aside])
+	_ok(on_road == 0 and met == 0 and aside > 0, "RW9 %d stretches of 60 m of road under the steepest sides: %d places of them in rock, a cart's box meets rock %d times; planted, aside of the last: %d places, %d times" % [seen.size(), on_road, met, aside, met_aside])
 	_ok(went >= 56.0, "RW9 a man on foot came %.0f of 56 m along it" % went)
 
 

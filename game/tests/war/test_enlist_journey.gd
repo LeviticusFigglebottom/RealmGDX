@@ -26,7 +26,7 @@ const PlayerWords := preload("res://ui/kit/player_words.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const STUCK_MAX := 12                      # tries at the inn with no hour gone by before _wait gives up
-const WAR_SEED := 7                   # the town's own realm besieges an enemy town
+const WAR_SEED := 12                  # his own realm besieges an enemy town 1.6 km off: three hours on the road, so F5 falls into the march
 const WW := preload("res://tests/war/war_worlds.gd")
 const CAP_DAYS := 40                 # how long he waits for the drum
 
@@ -132,7 +132,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(c, out)
-	return " / ".join(out)
+	return " / ".join(out).replace("coppers", "copper")      # the cards count "1 copper, 15 coppers"; the rows below ask for the numbers
 
 
 func _texts(n: Node, out: Array) -> void:
@@ -202,7 +202,10 @@ func _flagon(choice: String) -> bool:
 	# Whoever stands by him may hold the key (a passer-by, his own file), and a step nearer the words are "Enter": the key is
 	# pressed only while they offer the room, else he would walk into the Flagon and the valley would stand still behind him.
 	var held := ""
-	for i in 240:
+	var hall := FlagonDoor.of(v).own_hall()      # there the bed is asked for at the bar
+	if hall and not await LJ.stand_for_rest(self, v):
+		return false
+	for i in (0 if hall else 240):
 		await _frames(1)
 		held = v.interact_prompt()
 		if held.to_lower().contains("rest at the tavern"):
@@ -211,7 +214,7 @@ func _flagon(choice: String) -> bool:
 			await _close_cards()
 			LJ.stand(v, door + od * (2.2 + 0.4 * (i / 60)))
 			LJ.face(v, door + od * 6.0)
-	if not held.to_lower().contains("rest at the tavern"):
+	if not hall and not held.to_lower().contains("rest at the tavern"):
 		if held != _last_held:
 			_last_held = held
 			print("  .. the inn's door has not the key (%s): '%s'" % [p.clock(), held])
@@ -254,6 +257,7 @@ func _wait(pred: Callable, cap_h: int, by_the_hour := false) -> int:
 			if why != _last_why:
 				_last_why = why
 				print("  .. no time passed at the inn (%s): %s" % [p.clock(), why])
+				print("     he stands at %s, held %s, below %s, the door at %s, he reads '%s', open: %s" % [v.player_actor.global_position, v.world.is_held(v.player_actor), v._in_dungeon, FlagonDoor.of(v).entry()["door"], v.hud.prompt_text(), v._is_any_modal_open()])
 			await _flagon("wait_hour")
 		if p.tick() == before:
 			await p.idle(1.0)
@@ -480,7 +484,7 @@ func _journey_serve() -> void:
 			print("  after battle %d: %s" % [fights, _card_text().left(500)])
 			await _click("go_on")
 	st = _st()
-	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 copper a day")),
+	_ok("RISE", "made file-leader for what he did in the line: a higher wage", int(st.rank) >= 1 and _told("after").any(func(l: Dictionary) -> bool: return String(l.text).contains("You are made file-leader: 15 coppers a day")),
 		"rank %d after %d battles, %d marks" % [int(st.rank), int(st.battles), int(st.marks)])
 	if int(st.rank) < 1:
 		return
@@ -506,7 +510,10 @@ func _journey_serve() -> void:
 
 
 func _journey_field() -> void:
+	WarStart.planted_any = true          # STAGED: a journey begins in his own realm's war where there is one; this one is of a town that stands aside
+	print("[SETUP] the journey begins in a town whose own realm is at peace")
 	var rid := await _war_boot("field", "FIELD", WW.field_of_others())
+	WarStart.planted_any = false
 	if rid == 0:
 		return
 	_ok("FIELD", "a foreign banner at war in reach takes him, though the town's own realm is at peace", int(_st().realm) != int(_sv()._read().here), String(_st().realm_name))

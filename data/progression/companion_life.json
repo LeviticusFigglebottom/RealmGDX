@@ -184,8 +184,15 @@
     "terms_none": "none: ask",
     "talk_not_yet": "%s has seen nothing of how you go about things yet. Do something, and they will have words for it.",
     "answer_title": "%s",
+    "last_judged": "Last judged",
+    "judged_up": "{what}: they think {n} better of you",
+    "judged_down": "{what}: they think {n} worse of you",
+    "judged_even": "{what}: it changed nothing",
     "bond": "Bond",
     "bond_gives": "What it gives",
+    "wounds": "Hurt",
+    "wounds_1": "Went down once today. A night's rest mends it",
+    "wounds_2": "Badly. Another blade could be the last; a night's rest mends it",
     "bond_felt": "%s, felt now: you stand within fifteen paces of each other",
     "bond_away": "%s, not felt: they must be on their feet and within fifteen paces",
     "bond_locked": "%s, once they are loyal to you (approval 70)"
@@ -262,6 +269,12 @@
       "road": ["Where next?", "A fair road today.", "I'm still with you.", "Long way yet.", {"t": "Good company makes a short road.", "tags": ["warm"]}, {"t": "I'm with you to the end.", "tags": ["loyal"]}, {"t": "I'm watching which way you go.", "tags": ["strained"]}]
     }
   },
+  "deed_names": {
+    "Theft": "Your theft", "Pickpocket": "The purse you lifted", "Gift": "Your gift", "Arson": "The fire you set", "Bribe": "Your bribe", "Kill": "The one you killed",
+    "Spared": "The mercy you showed", "Rescue": "The rescue", "Heal": "The wounds you dressed", "Extinguish": "The fire you put out", "Vandalism": "What you broke",
+    "Assault": "The blow you struck", "Wound": "The wound you gave", "Desecrate": "What you did at the shrine", "Consecrate": "Your offering at the shrine", "Build": "What you built",
+    "Repair": "What you mended", "Mediate": "The quarrel you settled", "Betray": "Your broken faith", "Escort": "The road you guarded", "Poison": "The poison", "other": "What you did"
+  },
   "talk_spent": [
     "%s nods and keeps their own counsel for now.",
     "%s gives you a look that says: later.",
@@ -274,7 +287,7 @@
   "repeat_all": "Your companions",
   "strained_toast": "%s is close to leaving you.",
   "walked_out_toast": "%s leaves your company.",
-  "dismissed_line": "%s nods once and walks off toward town.",
+  "dismissed_line": "%s nods once and sets off home.",
   "fallen_toast": "%s is dead. They will not rise again.",
   "grief": [
     "%s kneels by the body a moment, then rises without a word.",

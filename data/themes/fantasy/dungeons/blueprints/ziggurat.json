@@ -1,0 +1,3724 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "ziggurat",
+ "props": {
+  "ziggurat_stone_jaguar": {
+   "size": [
+    1.4,
+    2.2,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "ziggurat_serpent_rail": {
+   "size": [
+    3.0,
+    0.6,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "ziggurat_calendar_stone": {
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "ziggurat_offering_heap": {
+   "size": [
+    1.6,
+    1.0,
+    0.7
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "ziggurat_sun_disc": {
+   "size": [
+    2.4,
+    2.4,
+    0.1
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "ziggurat_loose_roots": {
+   "size": [
+    1.4,
+    0.8,
+    1.2
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "ziggurat_hung_roots": {
+   "size": [
+    2.4,
+    0.8,
+    3.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "keeping the count of days, and bringing the sun down one shaft on the last of them",
+  "rooms": [
+   {
+    "purpose": "upper_doorway",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "great_stair",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "hall",
+     "junction"
+    ]
+   },
+   {
+    "purpose": "calendar_hall",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "junction"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "jaguar_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "day_keepers_cells",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "offering_terrace",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "rooted_hall",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "ball_court",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "incense_cell",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "jade_store",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "regalia_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "shutter_winch",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "sun_shrine",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "first_shrine",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "terrace_flight",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "under_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "star_shaft",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "day_keepers_cells",
+    "calendar_hall"
+   ],
+   [
+    "offering_terrace",
+    "incense_cell"
+   ],
+   [
+    "shutter_winch",
+    "star_shaft"
+   ],
+   [
+    "jade_store",
+    "sun_shrine"
+   ]
+  ],
+  "far": [
+   [
+    "sun_shrine",
+    "upper_doorway"
+   ],
+   [
+    "first_shrine",
+    "upper_doorway"
+   ]
+  ],
+  "reuse": {
+   "beasts": {
+    "day_keepers_cells": "dry_den",
+    "jaguar_hall": "scratching_place"
+   },
+   "grave_robbers": {
+    "offering_terrace": "sorting_floor"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "ziggurat_doorway",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "upper_doorway"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "ziggurat_hung_roots",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      1.0
+     ],
+     "kind": "daylight_mouth",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "leaning_creepers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Inside the upper doorway the heat stops as if it had been cut. A cold breath comes up the stair, and the creepers at the sill all lean away from it."
+  },
+  {
+   "id": "ziggurat_great_stair",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "great_stair"
+   ],
+   "roles": [
+    "hall",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_serpent_rail",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "ziggurat_serpent_rail",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "sideways_treads"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "The great stair, between two stone serpents whose tails are at the bottom and whose heads you have not reached yet. The treads are too shallow for a foot: one had to climb it sideways, bowing."
+  },
+  {
+   "id": "ziggurat_calendar_hall",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "calendar_hall"
+   ],
+   "roles": [
+    "room",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_calendar_stone",
+     "at": "wall"
+    },
+    {
+     "prop": "ziggurat_calendar_stone",
+     "at": "wall"
+    },
+    {
+     "prop": "tally_board",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "peg_in_today"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Ring within ring of small square faces, each a day, each with its tongue out. A peg stands in one of them. It is today's."
+  },
+  {
+   "id": "ziggurat_jaguar_hall",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "jaguar_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.9,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "empty_plinth"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Stone jaguars lie along both walls with their paws crossed, one for each night of a month. One place is empty, and worn as smooth as the rest."
+  },
+  {
+   "id": "ziggurat_keepers_cells",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "day_keepers_cells"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "cot",
+     "at": "wall",
+     "min_side": 12.0
+    },
+    {
+     "prop": "jar_shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "scroll_rack",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "candles",
+     "h": 1.2
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "fresh_scratch"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Cells for the priests who kept the days, each with a cot, a slit toward one star, and a wall of scratches in fives. The last scratch is fresh."
+  },
+  {
+   "id": "ziggurat_offering_terrace",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "offering_terrace"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_offering_heap",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "ziggurat_offering_heap",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "jar_shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "fire_bowl",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "offering_bowl",
+     "at": [
+      0.5,
+      0.14
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "fire_bowl",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "clay_dogs"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "Maize cobs in rows, honey in stopped jars, small clay dogs. Nothing here has rotted; it is too dry for that, and too cold."
+  },
+  {
+   "id": "ziggurat_rooted_hall",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "rooted_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "root_mass",
+     "at": "wall",
+     "min_side": 11.5
+    },
+    {
+     "prop": "ziggurat_hung_roots",
+     "at": "wall"
+    },
+    {
+     "prop": "rubble",
+     "at": "wall",
+     "min_side": 11.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hanging_kings"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A fig on the terrace above has put its roots through the vault and gone on down through the floor. They have taken the painted plaster with them, so that a row of kings now stands about in pieces, held up in the air."
+  },
+  {
+   "id": "ziggurat_ball_court",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "ball_court"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_serpent_rail",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "carved_relief",
+     "at": "wall"
+    },
+    {
+     "prop": "carved_relief",
+     "at": "wall"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "names_in_the_kerb"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A long court with sloping sides, and a stone ring high on each wall. The scores are cut in the kerb: the losers' names go on a little further than the winners' do."
+  },
+  {
+   "id": "ziggurat_incense_cell",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "incense_cell"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "jar_shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "fire_bowl",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "copal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "soot_shadow"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall"
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A cell black to the roof with incense. It still smells of it, sweet and a little like rain."
+  },
+  {
+   "id": "ziggurat_jade_store",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "jade_store"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "ziggurat_offering_heap",
+     "at": "wall"
+    },
+    {
+     "prop": "plinth",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "jade_maize"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "gaps_in_the_rows"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall"
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "What was given to the sun and never burnt: jade in the shape of ears of maize, laid in rows, and gaps in the rows where somebody could not help himself."
+  },
+  {
+   "id": "ziggurat_regalia_room",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "regalia_room"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "armour_stand",
+     "at": "wall"
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hide_with_hands"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall"
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Cloaks of green feathers on their stands, and a jaguar's hide with the hands left on. The keeper's keys hang from its belt."
+  },
+  {
+   "id": "ziggurat_shutter_winch",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "shutter_winch"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "counterweight",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "rope_grooves"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall"
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A stone on a rope as thick as an arm, and grooves in the wall where the rope has run a thousand times: from here they opened the shaft."
+  },
+  {
+   "id": "ziggurat_sun_shrine",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "sun_shrine"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 16.5
+    },
+    {
+     "prop": "ziggurat_calendar_stone",
+     "at": "wall"
+    },
+    {
+     "prop": "ziggurat_offering_heap",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "fire_bowl",
+     "at": "wall",
+     "min_side": 14.0
+    },
+    {
+     "prop": "ziggurat_sun_disc",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "daylight",
+     "h": 4.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "sun_mask"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "worn_sleeping_place"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 15.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 14.0
+      }
+     ]
+    }
+   ],
+   "doc": "The shrine at the heart of the mount, four-square, with a gold disc let into the floor under the shaft. Beside it someone has slept, on the bare stone, for a very long time."
+  },
+  {
+   "id": "ziggurat_first_shrine",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "first_shrine"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "shrine_niche",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "red_clay_figure"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "pressed_hand"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall"
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall"
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall"
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "crate",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "They built each mount over the last one. Behind this wall is the first of them all: a hut's worth of red clay steps, no higher than your chest, with a child's hand pressed into the top."
+  },
+  {
+   "id": "ziggurat_flights",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "terrace_flight",
+    "under_stair"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_serpent_rail",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.5
+     ],
+     "kind": "sconce",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "red_steps"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A flight between one mount and the older one inside it. The steps change halfway down: smaller, steeper, and painted red."
+  },
+  {
+   "id": "ziggurat_star_shaft",
+   "kinds": [
+    "ziggurat"
+   ],
+   "purposes": [
+    "star_shaft"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "ziggurat_stone_jaguar",
+     "at": "wall",
+     "min_side": 12.5
+    },
+    {
+     "prop": "ziggurat_calendar_stone",
+     "at": "wall"
+    },
+    {
+     "prop": "ziggurat_sun_disc",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "daylight",
+     "h": 4.4
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "square_of_sky"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "ziggurat_offering_heap"
+     ],
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "sack_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "cot",
+      "sack_pile",
+      "ziggurat_offering_heap"
+     ]
+    },
+    "occupant": {
+     "day_keepers": {
+      "add": [
+       {
+        "prop": "ziggurat_offering_heap",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "fire_bowl",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "root_mass",
+        "at": "wall",
+        "min_side": 11.5
+       }
+      ]
+     },
+     "grave_robbers": {
+      "add": [
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "ziggurat_loose_roots",
+       "at": "wall",
+       "min_side": 10.0
+      }
+     ]
+    }
+   ],
+   "doc": "A shaft goes up through every terrace to a square of sky no bigger than your hand. Four stone jaguars sit round the place where the light will fall, and wait for it."
+  }
+ ]
+}

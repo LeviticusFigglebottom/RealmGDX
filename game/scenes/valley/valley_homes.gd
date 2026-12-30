@@ -38,10 +38,16 @@ var session: Object = null
 ## site id -> {site, bid, label, door: Vector3, out: Vector3, side: Vector3, lot: Array}, filled by ensure_houses.
 var houses: Dictionary = {}
 var _order: Array[String] = []
-## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized}}}
+var _country_of := 0                    # the region design whose empty houses are among `houses` (ValleyHomesCountry)
+var _doors_ms := 0
+var _priced_day := {}                   # country site -> the day its price was last looked at
+## slot -> {day0: int, weeks_done: int, homes: {bid(int): {sets, lodger, weeks_late, seized, pieces, store}}}
+## pieces: [{k (room.pieces id), x, y, z (cm from the doorway's sill: along the wall, up, inward), t (quarter turns)}];
+## store: {k: n}, bought and not standing.
 var _slots: Dictionary = {}
 ## The reckoning's lines per slot since the last read (the walked side toasts them): slot -> Array[String].
 var _news: Dictionary = {}
+var _later: Dictionary = {}
 
 
 static func cfg() -> Dictionary:
@@ -159,35 +165,37 @@ func hub_settlement_id() -> int:
 	return maxi(1, int(session.get(&"active_settlement_id")))
 
 
-func standing_of(slot: int) -> int:
+func standing_of(slot: int, bid := 0) -> int:
 	var prog := _progression()
 	if prog == null or prog.faction_ledger == null:
 		return 0
-	return int(prog.faction_ledger.get_settlement_rep(slot, hub_settlement_id()).get("standing", 0))
+	return int(prog.faction_ledger.get_settlement_rep(slot, int(house_by_bid(bid).get("sid", hub_settlement_id()))).get("standing", 0))
 
 
 # ------------------------------------------------------------------ houses
 
 ## Reads the data rows against the valley's site plan and registers each house with PropertyDeeds (once).
-## `world` is the ValleyWorld (its landscape's site plan, voxel size S and offset). Returns the number known.
-func ensure_houses(world: Object) -> int:
+## `world` is the ValleyWorld (its landscape's site plan, voxel size S and offset). `at`: where the player is; the empty houses
+## of a country town come onto the deed roll when he is near. Returns the number known.
+func ensure_houses(world: Object, at := Vector3.INF) -> int:
 	var book := deeds_book()
 	if book == null:
 		return 0
 	if houses.is_empty() and world != null:
 		_read_sites(world)
+	_country(world, at)
 	var base := num("building_id_base", 8000000000)
 	for site: String in _order:
 		var h: Dictionary = houses[site]
 		var bid := int(h["bid"])
-		if book.properties.has(bid):
+		if book.properties.has(bid) or (h.has("sid") and not bool(h.get("near", false))):
 			continue
 		var row: Dictionary = h["row"]
 		var holder := _holder_of(String(row.get("holder", "")))
 		var res := book.register_property({
-			"building_id": bid, "settlement_id": hub_settlement_id(), "settlement_name": String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else "",
+			"building_id": bid, "settlement_id": int(h.get("sid", hub_settlement_id())), "settlement_name": town_name(bid),
 			"label": String(h["label"]), "building_type": "cottage", "lot": h["lot"], "storeys": 1,
-			"plan_seed": bid - base, "condition": "new", "deed_value": int(row.get("price", 200)),
+			"plan_seed": bid - base, "culture": String((h.get("rec", {}) as Dictionary).get("culture", "hearthfolk")), "condition": "new", "deed_value": int(row.get("price", 200)),
 			"upkeep_cp": int(row.get("upkeep", 10)), "min_standing": int(row.get("min_standing", 0)),
 			"available_for_sale": holder.is_empty(), "storage_chest_id": "home_%s" % site,
 			"npc_owner_id": int(holder.get("person_id", 0)), "npc_owner_name": String(holder.get("name", "")),
@@ -195,6 +203,57 @@ func ensure_houses(world: Object) -> int:
 		if bool(res.get("ok", false)) and not holder.is_empty():
 			_settle_old_death(h)
 	return houses.size()
+
+
+## The empty houses of the country's towns, beside the home valley's (ValleyHomesCountry): read once a design, their doorways
+## as the houses grow, and what an unsold one costs today in the town he is near.
+func _country(world: Object, at: Vector3) -> void:
+	var design := ValleyHomesCountry.design_of(world)
+	if design == null:
+		return
+	if _country_of != design.get_instance_id():
+		_country_of = design.get_instance_id()
+		var rows := ValleyHomesCountry.read(world)
+		for site: String in rows:
+			if not houses.has(site):
+				_order.append(site)
+			houses[site] = rows[site]
+	if Time.get_ticks_msec() - _doors_ms > ValleyHomesCountry.DOORS_MS:
+		_doors_ms = Time.get_ticks_msec()
+		ValleyHomesCountry.doors_again(houses, world)
+	if at == Vector3.INF:
+		return
+	for site2: String in _order:
+		var h: Dictionary = houses[site2]
+		if not h.has("sid"):
+			continue
+		h["near"] = at.distance_to(h["centre"]) <= ValleyHomesCountry.NEAR_M
+		if bool(h["near"]) and int(_priced_day.get(site2, -1)) != today():
+			_priced_day[site2] = today()
+			_ask_today(h)
+
+
+## A town in trouble sells its empty houses cheaper, a town at peace at its own price; a house somebody owns keeps the
+## price it was bought at.
+func _ask_today(h: Dictionary) -> void:
+	var crises: Variant = TownSizes.live_crises(session.get(&"chronicle") as Object, int(h["sid"]))
+	var price := ValleyHomesCountry.price_of(h, crises if crises is Array else [])
+	var row: Dictionary = h["row"]
+	row["price"] = price
+	row["upkeep"] = ValleyHomesCountry.upkeep_for(price)
+	var book := deeds_book()
+	if book.properties.has(int(h["bid"])) and owner_of(int(h["bid"])) < 0:
+		var p: Dictionary = book.properties[int(h["bid"])]
+		p["deed_value"] = price
+		p["upkeep_cp"] = int(row["upkeep"])
+
+
+## The town house `bid` stands in, by name.
+func town_name(bid: int) -> String:
+	var h := house_by_bid(bid)
+	if h.has("town"):
+		return String(h["town"])
+	return String(session.call(&"settlement_name")) if session.has_method(&"settlement_name") else ""
 
 
 ## The companion catalogue's row of a house's holder ({}: no holder).
@@ -234,11 +293,11 @@ func on_companion_fallen(slot: int, cid: String, tick: int) -> Dictionary:
 			var pid := int((book.properties[bid] as Dictionary)["npc_owner_id"])
 			book.set_will(pid, slot, "companion")
 			book.record_notable_death(pid, maxi(0, tick))
-			_say(slot, word("told_will", args))
+			_say_later(slot, bid, "will", word("told_will", args))
 			_write(slot, String(args["label"]), word("told_will", args))
 			return {"settled": "will", "bid": bid}
 		book.escheat_to_town(bid, tick)
-		_say(slot, word("told_sale", args))
+		_say_later(slot, bid, "sale", word("told_sale", args))
 		_write(slot, String(args["label"]), word("told_sale", args))
 		return {"settled": "sale", "bid": bid}
 	return {"settled": ""}
@@ -277,6 +336,21 @@ func standing_at_door(slot: int, bid: int) -> String:
 	if bool(p["available_for_sale"]):
 		return "sale"
 	return "held" if bool(p["npc_alive"]) and int(p["npc_owner_id"]) > 0 else "shut"
+
+
+## The house `cid` holds and lives in ({}: none).
+func home_of_holder(cid: String) -> Dictionary:
+	for site: String in _order:
+		var h: Dictionary = houses[site]
+		if cid != "" and String((h["row"] as Dictionary).get("holder", "")) == cid and standing_at_door(-1, int(h["bid"])) == "held":
+			return h
+	return {}
+
+
+## The night hours of the town's homes, for one who has a house here and waits to be asked.
+static func sleeps_at_home(lv: Node, cid: String) -> bool:
+	var s: Variant = lv.get(&"session")
+	return s is Object and HomeVisits.is_night(TownLife.hour_of(lv)) and not of(s as Object).home_of_holder(cid).is_empty()
 
 
 func holder_name(bid: int) -> String:
@@ -404,7 +478,7 @@ func _st(slot: int) -> Dictionary:
 func home_state(slot: int, bid: int) -> Dictionary:
 	var homes: Dictionary = _st(slot)["homes"]
 	if not homes.has(bid):
-		homes[bid] = {"sets": 0, "lodger": "", "weeks_late": 0, "seized": false}
+		homes[bid] = {"sets": 0, "lodger": "", "weeks_late": 0, "seized": false, "pieces": [], "store": {}}
 	return homes[bid]
 
 
@@ -430,6 +504,20 @@ func lodger_name(bid: int) -> String:
 	return String(names[posmod(bid, names.size())]) if not names.is_empty() else "A lodger"
 
 
+## What a death leaves, told when the death itself has been read: the walked side waits before it says these. Not saved:
+## the journal has the line at once. [{bid, door (what its door is to the slot, while the line holds), text}]
+func take_later(slot: int) -> Array:
+	var out: Array = _later.get(slot, [])
+	_later.erase(slot)
+	return out
+
+
+func _say_later(slot: int, bid: int, door: String, text: String) -> void:
+	if not _later.has(slot):
+		_later[slot] = []
+	(_later[slot] as Array).append({"bid": bid, "door": door, "text": text})
+
+
 func take_news(slot: int) -> Array:
 	var out: Array = _news.get(slot, [])
 	_news.erase(slot)
@@ -444,20 +532,25 @@ func _say(slot: int, text: String) -> void:
 
 # ------------------------------------------------------------------ verbs
 
+## An empty house of a country town that burnt and that no player owns: nobody sells a ruin. His own stays his.
+func is_ruin_for_nobody(bid: int) -> bool:
+	return String((house_by_bid(bid).get("building", {}) as Dictionary).get("role", "")) == "ruin" and owner_of(bid) < 0
+
+
 ## Why the town would not sell house `bid` to `slot` now, in its own words ("" when it would): what buy() would answer.
 func buy_refusal(slot: int, bid: int) -> String:
 	var book := deeds_book()
-	if book == null or house_by_bid(bid).is_empty():
+	if book == null or house_by_bid(bid).is_empty() or is_ruin_for_nobody(bid):
 		return word("why_not_for_sale")
 	_reconcile(slot)
-	var no := book.purchase_refusal(slot, bid, standing_of(slot))
+	var no := book.purchase_refusal(slot, bid, standing_of(slot, bid))
 	return "" if no.is_empty() else _refusal_words(slot, bid, no)
 
 
 func _refusal_words(slot: int, bid: int, res: Dictionary) -> String:
 	var err := String(res.get("error", ""))
 	var args := {"price": int(res.get("required_cp", deed(bid).get("deed_value", 0))), "have": int(res.get("available_cp", purse_of(slot))),
-		"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot))), "error": err}
+		"need": int(res.get("required_standing", 0)), "standing": int(res.get("current_standing", standing_of(slot, bid))), "error": err}
 	var key := "why_" + err
 	return word(key, args) if (cfg().get("words", {}) as Dictionary).has(key) else word("why_other", args)
 
@@ -467,7 +560,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	var prog := _progression()
 	var book := deeds_book()
 	var h := house_by_bid(bid)
-	if prog == null or book == null or h.is_empty():
+	if prog == null or book == null or h.is_empty() or is_ruin_for_nobody(bid):
 		return {"ok": false, "error": "no_house", "text": word("why_not_for_sale")}
 	_reconcile(slot)
 	var res := prog.buy_property(slot, bid)
@@ -476,6 +569,7 @@ func buy(slot: int, bid: int) -> Dictionary:
 	_reconcile(slot)
 	_move_in(slot, bid)
 	book.set_hearth_home(slot, bid)
+	TownMemory.note(session, slot, int(h.get("sid", 0)), TownMemory.ALL, "house", String(h["label"]))
 	return {"ok": true, "text": word("bought", {"label": String(h["label"])}), "receipt": res.get("receipt", {})}
 
 
@@ -487,6 +581,8 @@ func _move_in(slot: int, bid: int) -> void:
 	hs["lodger"] = ""
 	hs["weeks_late"] = 0
 	hs["seized"] = false
+	hs["pieces"] = []
+	hs["store"] = {}
 
 
 func _start_weeks(slot: int) -> void:
@@ -498,17 +594,53 @@ func _start_weeks(slot: int) -> void:
 
 ## Takes the house a will leaves to `slot`, for the town's tenth. The hearth stays where it is (a first house becomes it;
 ## sleeping there makes it the hearth, as in any house). {ok, text, error}.
+## Why the owner may not do `act` ("claim" | "furnish" | "let" | "evict" | "pay") at the house now, in the house's own words; ""
+## when they may. The one rule for each deed below and for its button (S12).
+func refusal(slot: int, bid: int, act: String) -> String:
+	var book := deeds_book()
+	if book == null or house_by_bid(bid).is_empty():
+		return word("claim_refused" if act == "claim" else "locked")
+	_reconcile(slot)
+	match act:
+		"claim":
+			var no := book.inheritance_refusal(slot, bid, _tax_rate())
+			if no.is_empty():
+				return ""
+			return word("claim_poor", {"tax": int(no["tax_cp"]), "have": int(no["available_cp"])}) \
+				if String(no["error"]) == "insufficient_coin_for_inheritance_tax" else word("claim_refused")
+		"pay":
+			if owner_of(bid) != slot:
+				return word("locked")
+			var owed := int(deed(bid).get("tax_arrears_cp", 0))
+			return "" if purse_of(slot) >= owed else word("cannot_pay", {"owed": owed, "have": maxi(0, purse_of(slot))})
+		"evict":
+			var hl := home_state(slot, bid)
+			var back := rent_ahead_of(slot, bid, int(hl.get("ahead", 0)))      # cloud SK act: what he paid ahead goes with him
+			return "" if purse_of(slot) >= back else SkActs.words(session, "act.stewardship.ahead.owed", {"lodger": String(hl["lodger"]), "n": back})
+	if not door_open_for(slot, bid):
+		return word("locked")
+	var hs := home_state(slot, bid)
+	if act == "furnish":
+		var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
+		if int(hs["sets"]) >= max_sets_for(skb, slot):
+			return word("furnish_full")
+		var price := furnish_price_for(skb, slot)
+		return "" if purse_of(slot) >= price else word("why_insufficient_coin", {"price": price, "have": maxi(0, purse_of(slot))})
+	if String(hs["lodger"]) != "":
+		return word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})
+	return "" if fit_to_let(slot, bid) else word("let_needs_furnish")
+
+
 func claim(slot: int, bid: int) -> Dictionary:
 	var book := deeds_book()
 	var h := house_by_bid(bid)
 	if book == null or h.is_empty():
 		return {"ok": false, "error": "no_house", "text": word("claim_refused")}
 	_reconcile(slot)
+	var why := refusal(slot, bid, "claim")
 	var res := book.claim_inheritance(slot, bid, _tax_rate(), false, now_tick())
 	if not bool(res.get("ok", false)):
-		var err := String(res.get("error", ""))
-		return {"ok": false, "error": err, "text": word("claim_poor", {"tax": int(res["tax_cp"]), "have": int(res["available_cp"])})
-			if err == "insufficient_coin_for_inheritance_tax" else word("claim_refused")}
+		return {"ok": false, "error": String(res.get("error", "")), "text": why}
 	_reconcile(slot)
 	_move_in(slot, bid)
 	return {"ok": true, "text": word("claimed", {"holder": holder_name(bid), "label": String(h["label"])}), "receipt": res.get("receipt", {})}
@@ -521,31 +653,97 @@ func set_hearth(slot: int, bid: int) -> Dictionary:
 
 ## Buys one furnishing set (bounded by furnish.max_sets). {ok, text}.
 func furnish(slot: int, bid: int) -> Dictionary:
-	if not door_open_for(slot, bid):
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "furnish")
+	if no != "" or not purse_move(slot, -furnish_price_for(LoreSk.book(session), slot)):
+		return {"ok": false, "text": no}
 	var hs := home_state(slot, bid)
-	var skb := LoreSk.book(session)   # cloud SK: stewardship's sets and price
-	if int(hs["sets"]) >= max_sets_for(skb, slot):
-		return {"ok": false, "text": word("furnish_full")}
-	var price := furnish_price_for(skb, slot)
-	var have := purse_of(slot)
-	if not purse_move(slot, -price):
-		return {"ok": false, "text": word("why_insufficient_coin", {"price": price, "have": maxi(0, have)})}
 	hs["sets"] = int(hs["sets"]) + 1
 	return {"ok": true, "text": word("furnished"), "sets": int(hs["sets"])}
 
 
 ## Lets the spare room to a lodger (needs lodger.min_sets furnishing sets; one lodger a house). {ok, text}.
 func let_room(slot: int, bid: int) -> Dictionary:
-	if not door_open_for(slot, bid):
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "let")
+	if no != "":
+		return {"ok": false, "text": no}
 	var hs := home_state(slot, bid)
-	if String(hs["lodger"]) != "":
-		return {"ok": false, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
-	if int(hs["sets"]) < num("lodger.min_sets", 1):
-		return {"ok": false, "text": word("let_needs_furnish")}
 	hs["lodger"] = lodger_name(bid)
 	return {"ok": true, "text": word("lodger_in", {"lodger": String(hs["lodger"]), "rent": rent_of(slot, bid)})}
+
+
+## A lodger looks for a furnished house: its front dressed, or enough pieces standing in it.
+func fit_to_let(slot: int, bid: int) -> bool:
+	return sets_of(slot, bid) >= num("lodger.min_sets", 1) or pieces_of(slot, bid).size() >= num("lodger.min_pieces", 3)
+
+
+# ------------------------------------------------------------------ the pieces inside
+
+## One kind of furniture ({} for an unknown one): {price, model, word, the}.
+static func piece_def(kind: String) -> Dictionary:
+	return ((cfg().get("room", {}) as Dictionary).get("pieces", {}) as Dictionary).get(kind, {})
+
+
+static func piece_kinds() -> Array:
+	return ((cfg().get("room", {}) as Dictionary).get("pieces", {}) as Dictionary).keys()
+
+
+static func room_num(key: String, fallback: float) -> float:
+	return float((cfg().get("room", {}) as Dictionary).get(key, fallback))
+
+
+func pieces_of(slot: int, bid: int) -> Array:
+	return home_state(slot, bid)["pieces"] if owner_of(bid) == slot else []
+
+
+func store_of(slot: int, bid: int) -> Dictionary:
+	return home_state(slot, bid)["store"] if owner_of(bid) == slot else {}
+
+
+## Everything of his in the house, standing or put by (what room.max_pieces bounds).
+func pieces_owned(slot: int, bid: int) -> int:
+	var n := pieces_of(slot, bid).size()
+	for k: Variant in store_of(slot, bid).values():
+		n += int(k)
+	return n
+
+
+## Buys one piece: it lies in the store until it is set down. {ok, text}.
+func buy_piece(slot: int, bid: int, kind: String) -> Dictionary:
+	var d := piece_def(kind)
+	if d.is_empty() or not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	if pieces_owned(slot, bid) >= int(room_num("max_pieces", 12)):
+		return {"ok": false, "text": word("room_full")}
+	var have := purse_of(slot)
+	if not purse_move(slot, -int(d["price"])):
+		return {"ok": false, "text": word("room_poor", {"price": int(d["price"]), "have": maxi(0, have)})}
+	var st := store_of(slot, bid)
+	st[kind] = int(st.get(kind, 0)) + 1
+	return {"ok": true, "text": word("room_bought", {"a": String(d["word"])})}
+
+
+## Sets a stored piece down at `at` (cm from the sill) with `turn` quarter turns. The caller has seen that it fits.
+func put_piece(slot: int, bid: int, kind: String, at: Vector3i, turn: int) -> Dictionary:
+	var st := store_of(slot, bid)
+	if int(st.get(kind, 0)) <= 0 or not door_open_for(slot, bid):
+		return {"ok": false, "text": word("locked")}
+	st[kind] = int(st[kind]) - 1
+	if int(st[kind]) <= 0:
+		st.erase(kind)
+	pieces_of(slot, bid).append({"k": kind, "x": at.x, "y": at.y, "z": at.z, "t": posmod(turn, 4)})
+	return {"ok": true, "text": word("piece_set", {"the": String(piece_def(kind)["the"])})}
+
+
+## Takes piece `i` up into the store. {ok, kind, text}.
+func take_piece(slot: int, bid: int, i: int) -> Dictionary:
+	var ps := pieces_of(slot, bid)
+	if i < 0 or i >= ps.size():
+		return {"ok": false, "kind": "", "text": ""}
+	var kind := String((ps[i] as Dictionary)["k"])
+	ps.remove_at(i)
+	var st := store_of(slot, bid)
+	st[kind] = int(st.get(kind, 0)) + 1
+	return {"ok": true, "kind": kind, "text": word("piece_stored", {"the": String(piece_def(kind).get("the", kind))})}
 
 
 ## cloud SK act (stewardship.act_ahead): AHEAD_WEEKS of the lodger's rent now, for a quarter off; nothing comes in until
@@ -577,9 +775,10 @@ func evict(slot: int, bid: int) -> Dictionary:
 	var who := String(hs["lodger"])
 	if who == "":
 		return {"ok": false, "text": ""}
-	var back := rent_ahead_of(slot, bid, int(hs.get("ahead", 0)))      # cloud SK act: what he paid ahead goes with him
-	if back > 0 and not purse_move(slot, -back):
-		return {"ok": false, "text": SkActs.words(session, "act.stewardship.ahead.owed", {"lodger": who, "n": back})}
+	var no := refusal(slot, bid, "evict")
+	if no != "":
+		return {"ok": false, "text": no}
+	purse_move(slot, -rent_ahead_of(slot, bid, int(hs.get("ahead", 0))))
 	hs["ahead"] = 0
 	hs["lodger"] = ""
 	return {"ok": true, "text": word("lodger_out", {"lodger": who})}
@@ -588,13 +787,13 @@ func evict(slot: int, bid: int) -> Dictionary:
 ## Pays the house's upkeep arrears (PropertyDeeds.settle_arrears) and lifts a repossession notice. {ok, text}.
 func pay_arrears(slot: int, bid: int) -> Dictionary:
 	var book := deeds_book()
-	if book == null or owner_of(bid) != slot:
-		return {"ok": false, "text": word("locked")}
+	var no := refusal(slot, bid, "pay")
+	if no != "":
+		return {"ok": false, "text": no}
 	var owed := int(deed(bid).get("tax_arrears_cp", 0))
-	_reconcile(slot)
 	var r := book.settle_arrears(slot, bid)
 	if not bool(r.get("ok", false)):
-		return {"ok": false, "text": word("cannot_pay", {"owed": owed, "have": maxi(0, purse_of(slot))})}
+		return {"ok": false, "text": word("locked")}
 	_reconcile(slot)
 	var hs := home_state(slot, bid)
 	var was := bool(hs["seized"])
@@ -757,6 +956,7 @@ func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
 func on_leave_slot(slot: int) -> void:
 	_slots.erase(slot)
 	_news.erase(slot)
+	_later.erase(slot)
 
 
 func to_dict(slot: int = -1) -> Dictionary:
@@ -768,7 +968,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 	ks.sort()
 	for k: Variant in ks:
 		var hs: Dictionary = (st["homes"] as Dictionary)[k]
-		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"])}
+		homes[str(int(k))] = {"sets": int(hs["sets"]), "lodger": String(hs["lodger"]), "weeks_late": int(hs["weeks_late"]), "seized": bool(hs["seized"]),
+			"pieces": (hs["pieces"] as Array).duplicate(true), "store": (hs["store"] as Dictionary).duplicate()}
 		if int(hs.get("ahead", 0)) > 0:
 			homes[str(int(k))]["ahead"] = int(hs["ahead"])       # cloud SK act: only when there is any (old saves unchanged)
 	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
@@ -794,9 +995,30 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 			return {"ok": false, "error": "PLYR[%d].valley_homes: bad home" % s}
 		var hd: Dictionary = hv
 		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
-			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS)}
+			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS),
+			"pieces": [], "store": {}}
+		_read_pieces(homes[String(k).to_int()], hd)
 	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}
 	return {"ok": true, "error": ""}
+
+
+## The furniture of a saved home (absent in older saves: a bare room). A kind no longer in the data is let go; never more
+## than the house may hold.
+static func _read_pieces(into: Dictionary, hd: Dictionary) -> void:
+	var left := int(room_num("max_pieces", 12))
+	var ps: Variant = hd.get("pieces")
+	for p_v: Variant in (ps as Array) if ps is Array else []:
+		var p: Dictionary = p_v if p_v is Dictionary else {}
+		if left > 0 and not piece_def(String(p.get("k", ""))).is_empty():
+			(into["pieces"] as Array).append({"k": String(p["k"]), "x": clampi(int(p.get("x", 0)), -2000, 2000), "y": clampi(int(p.get("y", 0)), -200, 1000),
+				"z": clampi(int(p.get("z", 0)), -200, 2000), "t": posmod(int(p.get("t", 0)), 4)})
+			left -= 1
+	var st: Variant = hd.get("store")
+	for k: Variant in (st as Dictionary) if st is Dictionary else {}:
+		var n := mini(left, int((st as Dictionary)[k]))
+		if n > 0 and not piece_def(String(k)).is_empty():
+			(into["store"] as Dictionary)[String(k)] = n
+			left -= n
 
 
 func state_hash() -> String:

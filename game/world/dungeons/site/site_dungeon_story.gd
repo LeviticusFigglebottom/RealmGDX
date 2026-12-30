@@ -227,10 +227,22 @@ static func name(plan: Dictionary, near: Dictionary = {}) -> String:
 		"epithet": _pick(_a(_d(T, "names"), "epithets"), plan, S_NAME, 3, ""),
 		"beast": _pick(_a(_d(T, "names"), "beast_pre"), plan, S_NAME, 4, "") + _pick(_a(_d(T, "names"), "beast_suf"), plan, S_NAME, 5, ""),
 	}
+	for i in adjs.size():                                # no "Dripping Dripping Halls", no "Deep Deeps"
+		if not _echoes(String(vals.Adj), String(vals.Noun)):
+			break
+		vals.Adj = String(adjs[posmod(adjs.find(vals.Adj) + 1, adjs.size())])
 	var out := _fill(pat, vals)
 	if out == "" or _has_token(out):
 		return String(_d(T, "generic").get("name", LAST_RESORT))
 	return out.strip_edges()
+
+
+## Whether a word of `noun` begins as `adj` does.
+static func _echoes(adj: String, noun: String) -> bool:
+	for w: String in noun.replace("-", " ").split(" "):
+		if adj != "" and w.left(4).to_lower() == adj.left(4).to_lower():
+			return true
+	return false
 
 
 ## The name at the start of a line or on a map label ("The Silent Howe of Eskmere").

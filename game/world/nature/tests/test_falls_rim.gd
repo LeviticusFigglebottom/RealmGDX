@@ -58,7 +58,7 @@ func _laid(f: VoxelTerrainField) -> PackedVector3Array:
 	var got := {}
 	for cz in range(int(floorf(FALLS.position.y / G.CELL)), int(ceilf(FALLS.end.y / G.CELL))):
 		for cx in range(int(floorf(FALLS.position.x / G.CELL)), int(ceilf(FALLS.end.x / G.CELL))):
-			cp._lips(got, Vector2i(cx, cz), f, [], [], [], null)
+			cp._lips(got, Vector2i(cx, cz), f, [], [], [], null, true)
 	cp.free()
 	var out := PackedVector3Array()
 	for kind: String in got:

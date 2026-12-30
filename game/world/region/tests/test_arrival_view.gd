@@ -198,6 +198,9 @@ func _run() -> void:
 			continue
 		if rg.site_runs.any(func(r: RegionPager.SiteRun) -> bool: return RegionGrid.rect_distance(r.rect, p2.x, p2.y) <= rg.load_m and _d(r, home) <= rg.unload_m + 10.0):
 			continue                              # (home holds what is round it whole)
+		var under := rg.block_at(p2.x, p2.y)
+		if under == null or RegionGrid.rect_distance(under.rect, home.x, home.z) <= rg.unload_m + 10.0:
+			continue                              # (nor is anyone held where home has the ground live)
 		var e := _eye(p2)
 		var near := rg.site_runs.filter(func(r: RegionPager.SiteRun) -> bool: return _d(r, e) < rg.load_m - 20.0)
 		for a: RegionPager.SiteRun in near:

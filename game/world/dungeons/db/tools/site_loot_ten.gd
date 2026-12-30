@@ -282,7 +282,7 @@ static func run(spec: Dictionary, world_seed: int) -> Dictionary:
 		outs.append(SiteLoot.after_progress(sess, 0, site, "slay", "boss", p, {ok = true, first = true, events = ["boss_slain"]}))
 		if boss_room != "":
 			outs.append(SiteLoot.after_progress(sess, 0, site, "loot_reward", boss_room, p, {ok = true, first = true, events = []}))
-		row.bounty = int(row.bounty) + 250        # ValleyCausalRipples 3B: 150 the boss slain + 100 the site cleared
+		row.bounty = int(row.bounty) + SiteLoot.bounty_cp(p, true, true)
 		var site_cp := 0
 		for o: Dictionary in outs:
 			if o.is_empty():

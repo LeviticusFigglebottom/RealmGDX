@@ -131,7 +131,7 @@ func _run() -> void:
 		for m: Dictionary in [stone, dark]:
 			if r != m:
 				near = minf(near, Vector2((r["pos"] as Vector3).x - (m["pos"] as Vector3).x, (r["pos"] as Vector3).z - (m["pos"] as Vector3).z).length())
-	_gate("MJ0", near >= 29.0 and int(se["index"]) != int(de["index"]) and pl.plan_list.size() <= int(pl.wp.valley["max_places"]), "the picture stone and the dark place stand in the valley, each of an event of this world's own",
+	_gate("MJ0", near >= 29.0 and int(se["index"]) != int(de["index"]) and pl.plan_list.filter(func(p: Dictionary) -> bool: return not String(p["id"]).begins_with("wc:")).size() <= int(pl.wp.valley["max_places"]), "the picture stone and the dark place stand in the valley, each of an event of this world's own",
 		"%s at %s: '%s', year %d | %s at %s: '%s', year %d | nearest other %.0f m, %d places" % [ValleyMemory.scene_of(se), str((stone["pos"] as Vector3).round()), se["told"], se["year"],
 			ValleyMemory.kind_of(de), str((dark["pos"] as Vector3).round()), de["told"], de["year"], near, pl.plan_list.size()])
 

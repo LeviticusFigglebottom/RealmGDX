@@ -51,6 +51,13 @@ static func cells_of(model_name: String) -> Array:
 	return out
 
 
+## A point the model names (where one stands to use it, where its beast sits), in metres from its own zero; zero when it names none.
+static func marker(model_name: String, id: String) -> Vector3:
+	var m := model(model_name)
+	var p: Array = (m.get("markers", {}) as Dictionary).get(id, [0, 0, 0])
+	return Vector3(float(p[0]), float(p[1]), float(p[2])) * voxel_m(m)
+
+
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
@@ -62,6 +69,10 @@ static func clear_cache() -> void:
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
+static func is_made(model_name: String) -> bool:
+	return _meshes.has(model_name)
+
+
 static func mesh(model_name: String) -> ArrayMesh:
 	if _meshes.has(model_name):
 		return _meshes[model_name] as ArrayMesh

@@ -14,7 +14,9 @@ extends SceneTree
 ##   OJ10 no card told a tag, a doubled article or an unfilled word; planted: a brace is caught
 ##   OJ11 no SCRIPT ERROR
 ##   OJ12 the lamp on the hill (seed 11's first thread) burns after dark only, goes dark and comes back, at its place
+##   OJ13 the first thread belongs to this kind of world (the dead walk, a wild land, outlaws, trade, war) where it has one
 ##
+## Env: Y_ONWARD_PRESET (old_empire), Y_COUNTRY_SEED.
 ## Run: godot --headless --path game --script res://tests/wild/test_onward_journey.gd   (a few minutes)
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -55,7 +57,9 @@ func _count() -> Dictionary:
 func _run() -> void:
 	wall = Time.get_ticks_msec()
 	p = QP.new(self, "y_onward")
-	if not await p.boot(true):
+	var preset := OS.get_environment("Y_ONWARD_PRESET")
+	var seed_s := OS.get_environment("Y_COUNTRY_SEED")
+	if not (await p.boot(true, preset if preset != "" else "old_empire", int(seed_s)) if seed_s.is_valid_int() else await p.boot(true, preset if preset != "" else "old_empire")):
 		_gate("OJ0", false, "New Journey boots the valley")
 		await _end()
 		return
@@ -73,6 +77,13 @@ func _run() -> void:
 		await _end()
 		return
 	var id := String(l["id"])
+	var facts: Dictionary = o.on().world_facts(p.v)
+	var called: Array = OnwardThreads.WORLD_FACTS.filter(func(f: String) -> bool: return float(facts.get(f, 0.0)) >= 0.5)
+	var row0 := OnwardThreads.thread(id)
+	var its: Array = (row0.get("when", []) as Array) + (row0.get("fits", []) as Array)
+	var has_own := OnwardThreads.order(0, facts).any(func(x: String) -> bool: return not ((OnwardThreads.thread(x).get("when", []) as Array) + (OnwardThreads.thread(x).get("fits", []) as Array)).is_empty() \
+		and OnwardThreads._holds((OnwardThreads.thread(x).get("when", []) as Array) + (OnwardThreads.thread(x).get("fits", []) as Array), facts))
+	_gate("OJ13", OnwardThreads._holds(its, facts) == has_own, "the first thread is of this kind of world, where the world has one of its own", "'%s' in a world of %s" % [id, called])
 	var begun := {id: int(l["run"]["day"])}
 	var start: Vector3 = o.on().spot_now(p.v)
 	var from: Vector3 = p.v.player_actor.global_position

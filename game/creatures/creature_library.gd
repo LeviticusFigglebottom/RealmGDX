@@ -42,6 +42,8 @@ static func spec_of(id: String, outfits: Array = []) -> Dictionary:
 	if not _specs.has(k):
 		_specs[k] = CreatureSpec.dressed(id, outfits)
 	var d := _specs[k] as Dictionary
+	if d.is_empty():
+		_specs.erase(k)                # its folder may be told of later (CreatureSpec.add_dir)
 	_lock.unlock()
 	return d
 

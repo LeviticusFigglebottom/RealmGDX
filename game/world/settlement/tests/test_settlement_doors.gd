@@ -207,6 +207,8 @@ func _seed(seed: int) -> void:
 			var i3: Vector3 = dr["inside"]
 			if _ray(Vector3(o3.x, fy, o3.z), Vector3(i3.x, fy, i3.z)).is_empty():
 				open_way += 1
+			else:
+				bad.append("%s: the doorway is shut" % dr["id"])
 			if String(dr["kind"]) == "inn":
 				# The walk test's point, 0.8 m past the inside step: nothing at knee or hip height on the way there
 				# (a bench or table straight in from the door stopped the walker, SETTLEMENTS.md 18, settle round three).
@@ -219,8 +221,6 @@ func _seed(seed: int) -> void:
 							Vector2(i3.x, i3.z).distance_to(Vector2(hk["position"].x, hk["position"].z)), str(hk["position"])])
 						break
 				inns += 1
-			else:
-				bad.append("%s: the doorway is shut" % dr["id"])
 	for s: String in bad.slice(0, 6):
 		print("       " + s)
 	_ok(n > 0 and from_prefab == n, "seed %d: %d homes and inns, %d with the grown prefab's doorway (walk-in); the planner door was up to %.1f m off it" % [seed, n, from_prefab, moved])
@@ -321,8 +321,10 @@ func _open_rules(d: RegionDesign, seed: int) -> void:
 	var data_moved := 0
 	var data_try := 0
 	var rules: Dictionary = SettlementPlanner.rules()["doors"]
+	var empty := 0               # cloud X roles: houses for sale: shut to a stranger too, and nobody's own
 	for rec: Dictionary in d.settlement_recs:
 		var cast := SettlementPeople.cast(rec, d.seed_val)
+		empty += (cast["vacant"] as Array).size()
 		for dr: Dictionary in SettlementDoors.doors_of(d, rec):
 			var kind := String(dr["kind"])
 			if kind not in ["house", "inn"]:
@@ -367,7 +369,7 @@ func _open_rules(d: RegionDesign, seed: int) -> void:
 				if not was and now:
 					data_moved += 1
 	var total := homes + inns_morning
-	_ok(night_shut == total and night_key == total, "seed %d: at 03:00 all %d homes and inns are locked to a stranger and open to their own (%d, %d)" % [seed, total, night_shut, night_key])
+	_ok(night_shut == total and night_key == total - empty, "seed %d: at 03:00 all %d homes and inns are locked to a stranger and open to their own (%d, %d; %d for sale)" % [seed, total, night_shut, night_key, empty])
 	_ok(inns_open == inns_morning and inns_morning > 0, "seed %d: %d of %d inns open to a stranger at 08:00 and 20:00 (the keeper is in)" % [seed, inns_open, inns_morning])
 	_ok(day_ok and day_homes_open > 0, "seed %d: at 14:00 a home is open exactly when one of its household is in: %d open, %d shut (nobody home)" % [seed, day_homes_open, day_homes_shut])
 	_ok(data_try > 0 and data_moved == data_try, "seed %d: the data moves the hours: night_from 23 opens %d of %d homes at 22:00 whose household is in" % [seed, data_moved, data_try])

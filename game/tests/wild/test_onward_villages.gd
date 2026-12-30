@@ -60,7 +60,10 @@ static func _strings(x: Variant, out: Array[String]) -> void:
 
 static func faults_of(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var towns: Dictionary = d.get("towns", {})
+	var towns: Dictionary = (d.get("towns", {}) as Dictionary).merged(d.get("country_towns", {}))      # those of the open country as well
+	for tr: Dictionary in SettlementPlanner.rules().get("trades", []):
+		if not towns.has(String((d.get("country", {}) as Dictionary).get(String(tr["id"]), ""))):
+			out.append("no elder for a town of " + String(tr["id"]))
 	for slot_def: Dictionary in ValleyMap.HAMLET_SLOTS.slice(1):
 		if not towns.has(String(slot_def["key"])):
 			out.append("no words for " + String(slot_def["key"]))
@@ -147,6 +150,7 @@ func _survey() -> Dictionary:
 			v.player_actor.global_position = at
 			for yaw: float in [0.0, PI]:
 				v.player_actor.face_yaw = yaw
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 				for c: Dictionary in v.interact_candidates():
 					var w := v.pick_words(c)
 					if w != "":
@@ -333,6 +337,9 @@ func _meet(tag: String, prefer: Array) -> Dictionary:
 
 
 func _run() -> void:
+	# The trip that builds the valley anew as another town is the old valley's: with the country on a road leads to a real town of the same world
+	# (test_town_towns_journey, test_wild_country_*), and nobody is moved. So these rows are of a journey without the country.
+	OS.set_environment("REALM_REGION", "0")
 	_data_checks()
 	p = QP.new(self, "y_villages")
 	var booted: bool = await p.boot(true)

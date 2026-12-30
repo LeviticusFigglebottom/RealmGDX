@@ -28,6 +28,7 @@ var _orch: Object = null
 var _own_layer: CanvasLayer = null
 var _own_card: Control = null
 var _open: bool = false
+var _ids: Array[String] = []     # the choices this presenter's card has
 
 
 func _exit_tree() -> void:
@@ -68,6 +69,10 @@ func _uses_orchestrator() -> bool:
 
 ## Shows `spec` (see InteractionCard.configure_card). Calling it again while open refreshes the card in place.
 func present(spec: Dictionary) -> Dictionary:
+	_ids.clear()
+	for ch: Variant in (spec.get("choices", []) as Array):
+		if ch is Dictionary:
+			_ids.append(String((ch as Dictionary).get("id", "")))
 	if _uses_orchestrator():
 		var with_owner := spec.duplicate()
 		with_owner["owner"] = self

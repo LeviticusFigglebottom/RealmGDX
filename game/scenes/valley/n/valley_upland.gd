@@ -16,6 +16,7 @@ extends RefCounted
 ## carries it on the road (`into_road`, `out_of_road`), and `adopt` puts what he did there into the valley as he comes home.
 ## Record (ValleyLandSave, key `upland`): see new_record. Draws: RealmRng on ValleyLand's stream by the record's day count.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_PATH := "ai/valley_upland.json"
 const EID := 0x5B1A2
 const PLACE := "upland"                    # ValleyLand's card of it at home, opened from the loader's stand
@@ -312,7 +313,7 @@ static func _village(rec: Dictionary, out: Array) -> void:
 
 static func args_of(rec: Dictionary) -> Dictionary:
 	var h: Dictionary = rec["hand"]
-	var a := {"reeve": String(rec["reeve"]), "first": "somebody", "name": "", "who": String((rec["folk"] as Array)[0]) if not (rec["folk"] as Array).is_empty() else "Somebody"}
+	var a := {"reeve": String(rec["reeve"]), "first": "somebody", "name": "", "who": String((rec["folk"] as Array)[0]) if not (rec["folk"] as Array).is_empty() else ScreenWords.w("valley.upland.somebody")}
 	if not h.is_empty():
 		a.merge({"first": String(h["first"]), "name": String(h["name"]), "owed": VoiceWords.money(ValleyHands.owed(h)), "n": int(h["taken"]), "left": int(h["hurt"])}, true)
 	return a
@@ -347,7 +348,7 @@ static func rows(ctx: Dictionary, sub := "") -> Dictionary:
 	var there := String(ctx["where"]) == THERE
 	var a := args_of(rec)
 	if String(a["reeve"]) == "":
-		a["reeve"] = String(ctx.get("reeve", "The reeve"))
+		a["reeve"] = String(ctx.get("reeve", ScreenWords.w("valley.upland.the_reeve")))
 	var purse := int(ctx["purse"])
 	var facts: Array = [{"k": word("fact_purse"), "v": "%d" % purse}]
 	var c: Array = []
@@ -616,43 +617,43 @@ static func validate(d: Dictionary) -> String:
 	if not d.has("upland"):
 		return ""
 	if not (d["upland"] is Dictionary):
-		return "upland must be a Dictionary"
+		return "upland must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	var r: Dictionary = d["upland"]
 	for k: String in INTS:
 		if not ValleyLandSave._whole(r.get(k, 0)):
-			return "upland.%s must be a whole number" % k
+			return "upland.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	for k2: String in ["wood", "till", "purse", "known", "n"]:
 		if int(r.get(k2, 0)) < 0:
-			return "upland.%s must not be negative" % k2
+			return "upland.%s must not be negative" % k2  # l10n: ok (a save's fault, for the log)
 	if not (String(r.get("order", "stack")) in ORDERS) or not (r.get("owner", "") is String) or not (r.get("last", "") is String) or not (r.get("reeve", "") is String):
-		return "upland.order, owner, last or reeve is not known"
+		return "upland.order, owner, last or reeve is not known"  # l10n: ok (a save's fault, for the log)
 	for m: String in ["stack", "gone"]:
 		if not (r.get(m, {}) is Dictionary):
-			return "upland.%s must be a Dictionary" % m
+			return "upland.%s must be a Dictionary" % m  # l10n: ok (a save's fault, for the log)
 		for g: Variant in (r.get(m, {}) as Dictionary):
 			var v: Variant = r[m][g]
 			if not ValleyLandSave._whole(v) or int(v) < 0 or (m == "stack" and not ValleySurfaces.BASE_PRICES.has(StringName(String(g)))):
-				return "upland.%s holds what is no market good, or no whole number" % m
+				return "upland.%s holds what is no market good, or no whole number" % m  # l10n: ok (a save's fault, for the log)
 	if not (r.get("folk", []) is Array) or not (r.get("folk", []) as Array).all(func(x: Variant) -> bool: return x is String):
-		return "upland.folk must be names"
+		return "upland.folk must be names"  # l10n: ok (a save's fault, for the log)
 	if not (r.get("mail", []) is Array) or not (r.get("mail", []) as Array).all(func(x: Variant) -> bool: return x is Array and (x as Array).size() == 2 and ValleyLandSave._whole(x[0]) and x[1] is String):
-		return "upland.mail must be [day, text]"
+		return "upland.mail must be [day, text]"  # l10n: ok (a save's fault, for the log)
 	var a: Variant = r.get("ask", {})
 	if not (a is Dictionary) or (not (a as Dictionary).is_empty() and (not (a.get("id") is String) or not (a.get("who") is String) or not ValleyLandSave._whole(a.get("until")))):
-		return "upland.ask is not well formed"
+		return "upland.ask is not well formed"  # l10n: ok (a save's fault, for the log)
 	var h: Variant = r.get("hand", {})
 	if not (h is Dictionary):
-		return "upland.hand must be a Dictionary"
+		return "upland.hand must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	if (h as Dictionary).is_empty():
 		return ""
 	for w: String in HAND_WORDS:
 		if not (h.get(w) is String):
-			return "upland.hand.%s must be a word" % w
+			return "upland.hand.%s must be a word" % w  # l10n: ok (a save's fault, for the log)
 	for c: String in ["wage"] + ValleyHands.COUNTERS:
 		if not ValleyLandSave._whole(h.get(c, 0)):
-			return "upland.hand.%s must be a whole number" % c
+			return "upland.hand.%s must be a whole number" % c  # l10n: ok (a save's fault, for the log)
 	if not (h.get("traits") is Array) or (h["traits"] as Array).size() != 8 or not (h["traits"] as Array).all(func(x: Variant) -> bool: return ValleyLandSave._whole(x)):
-		return "upland.hand.traits must be eight whole numbers"
+		return "upland.hand.traits must be eight whole numbers"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

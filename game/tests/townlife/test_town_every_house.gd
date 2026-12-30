@@ -113,7 +113,7 @@ func _bed(inn: Dictionary) -> void:
 	for _i in 4:
 		if inn.is_empty() or await _open(inn) != "":
 			return
-		await D.click("buy")
+		await D.click("beds")
 		for cid: String in D.card_ids():
 			if cid.begins_with("buy:") and (TownModel.row_of(inn, cid.substr(4)).get("use", {}) as Dictionary).has("sleep") and await D.click(cid):
 				break
@@ -162,6 +162,27 @@ func _run() -> void:
 	await _end()
 
 
+## The door to go to now: of the open ones not used yet the one that shuts first (a bank keeps short hours, and a city's round takes
+## the day), else one not seen yet; {} when he must wait.
+func _next(bs: Array, tried: Dictionary, met: Dictionary) -> Dictionary:
+	var best := {}
+	var left := INF
+	for b: Dictionary in bs:
+		var bid := String(b["bid"])
+		if tried.has(bid):
+			continue
+		if tl.is_open_now(v, b):
+			var h := TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"])))
+			var till := fposmod(float(h.get("close", 24)) - TownLife.hour_of(v), 24.0)
+			till = 24.0 if till <= 0.0 else till          # open round the clock
+			if till < left:
+				left = till
+				best = b
+		elif not met.has(bid) and best.is_empty():
+			best = b
+	return best
+
+
 func _town(tag: String, rec: Dictionary) -> void:
 	var bs: Array = []
 	var town: Dictionary = {}
@@ -188,10 +209,13 @@ func _town(tag: String, rec: Dictionary) -> void:
 	var rests: Dictionary = {}                    # met on its rest day: the walk may end on the morning after
 	var lap := 0
 	while did.size() < bs.size() and lap < 80 and TownLife.now_min(v) < until:
-		for b: Dictionary in bs:
+		var tried: Dictionary = did.duplicate()   # once a round
+		for _door in bs.size():
+			var b := _next(bs, tried, met)
+			if b.is_empty():
+				break
 			var bid := String(b["bid"])
-			if did.has(bid) or (met.has(bid) and not tl.is_open_now(v, b)):
-				continue
+			tried[bid] = true
 			var why := await _open(b)
 			if bool(TownModel.hours_of(b, tl.crises_at(v, String(b["sid"])), tl.rhythm_at(v, String(b["sid"]))).get("shut", false)):
 				rests[bid] = true

@@ -82,6 +82,7 @@ var season_fixed := ""             # the one season of a journey without seasons
 var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
 var town_story: Dictionary = {}    # TownStory: each matter's stage (coming, here, easing, over) and who left (presentation)
 var town_names: Dictionary = {}    # what the town's talk names: settlement, realm, ruler, enemy, building (Chronicle words)
+var lives: Dictionary = {}         # TownLives: the town's births, deaths and heirs ({}: not begun; old saves begin on the day they load)
 var quirk_reg: Array = []          # u16 quirk id -> registry entry (people/data/quirks.json)
 var activities: Array = []         # people/data/activities.json activities
 
@@ -181,6 +182,27 @@ func place_by_key(key: StringName) -> int:
 		if StringName(places[k].get("key", "")) == key:
 			return k
 	return 0
+
+
+## Whether `id` lives in another town than this store's own (ValleyLawTowns: whoever of a town of the country saw a crime,
+## was robbed, keeps its watch or sits in its court). They keep to their own town: no evening here, no gossip with ours.
+func is_visitor(id: int) -> bool:
+	return persons.has(id) and int((persons[id] as Dictionary).get("residence", settlement_id)) != settlement_id
+
+
+## Lets a person go for good, with all that is held of them (a visitor who knows nothing any more).
+func remove_person(id: int) -> void:
+	for t: Dictionary in [persons, names, extra, info, rels, schedule, goals]:
+		t.erase(id)
+	for k: Variant in rels:
+		(rels[k] as Dictionary).erase(id)
+	for book: Dictionary in [handled, silenced]:
+		for hk: Variant in book.keys():
+			if int(String(hk).get_slice(":", 0)) == id:
+				book.erase(hk)
+	for tb: String in ["persons", "info", "rels", "schedule", "goals"]:
+		if _dirty.has(tb):
+			(_dirty[tb] as Dictionary).erase(id)
 
 
 func person_by_key(key: StringName) -> int:
@@ -957,7 +979,8 @@ func snapshot() -> PackedByteArray:
 	return var_to_bytes({"v": 1, "tick": tick, "seed": seed, "serial": _serial.duplicate(), "tags": Array(tags),
 		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "silenced": silenced.duplicate(), "tables": t,
 		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true),
-			"town": [town_pressure, town_mood, town_reasons.duplicate(), town_story.duplicate(true), town_names.duplicate(true)]}})
+			"town": [town_pressure, town_mood, town_reasons.duplicate(), town_story.duplicate(true), town_names.duplicate(true)],
+			"lives": lives.duplicate(true)}})
 
 
 func load_snapshot(b: PackedByteArray) -> void:
@@ -988,6 +1011,7 @@ func load_snapshot(b: PackedByteArray) -> void:
 	# appended later (TownStory, cloud P): older snapshots carry three entries and open on a town with no story yet
 	town_story = (town[3] as Dictionary).duplicate(true) if town.size() > 3 and town[3] is Dictionary else {}
 	town_names = (town[4] as Dictionary).duplicate(true) if town.size() > 4 and town[4] is Dictionary else {}
+	lives = (meta.get("lives", {}) as Dictionary).duplicate(true)      # TownLives; older snapshots have none
 	persons.clear(); info.clear(); rels.clear(); events.clear(); situations.clear(); slots.clear(); places.clear()
 	schedule.clear(); goals.clear()
 	for table: String in d.tables:

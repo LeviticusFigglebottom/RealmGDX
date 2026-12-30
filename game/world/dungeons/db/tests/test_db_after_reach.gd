@@ -121,6 +121,7 @@ func _to_mouth(lv: LivingValley, e: Dictionary) -> void:
 		await physics_frame
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 
 
@@ -224,7 +225,7 @@ func _play(lv: LivingValley) -> void:
 		if heard != "":
 			break
 	print("     heard: %s" % heard)
-	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.contains(title), "title=%s" % title)
+	_ok("AR5", "a resident tells of the change, naming the place", heard != "" and heard.to_lower().contains(title.to_lower()), "title=%s" % title)
 	# AR6: back at the mouth
 	await _to_mouth(lv, e_pick)
 	var p1 := lv.interact_prompt()

@@ -111,7 +111,8 @@ func _run() -> void:
 	nav.build_from_body(lv.world.get("_arch_col_body"))
 	WalkRound.town(nav)
 	var houses := nav.boxes.size()
-	var before := WalkRound._standing.size()      # what the valley has put up itself
+	WalkRound.sync(nav)
+	var before := nav.boxes.size() - houses       # what the valley has put up itself in the town and about it
 	var dir := Vector3(0, 0, 1)
 	var camp := _field(lv, nav)
 	var lines := camp - dir * 26.0

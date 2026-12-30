@@ -52,7 +52,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "till": [poor, common, well_off, rich],   the keeper's coin
  "from": "...",                           optional: which old realm-house simulation's rules an act or row came from (words, not read by code)
  "acts": [act, act, ...],                 at least two, each fun by itself
- "thief": act, "lord": act (rank_min), "friend": act (min_friend),
+ "thief": act (gone while the door is barred, unless open_only is false; then `break_in` of town_life.json stands instead), "lord": act (rank_min), "friend": act (min_friend),
  "wealth": [4 rows: {"price_bp", "stock_bp", "add": [stock rows], "drop": [row ids]}],
  "culture": {culture id or style family (anglo, norse, latin, fey, mixed): {"add", "drop", "price_bp", "stock_bp", "words": {"greet": [..]}}},
  "crisis": {siege|fire|plague|famine|war|unrest: {"price_bp", "stock_bp", "drop", "hours"}}
@@ -130,6 +130,7 @@ market_day, feast, curfew, bells}`.
 | `bank` | `parts/town_bank.gd` | `kinds/bank.json`, `kinds/money_changer.json` (`bank` objects) | accounts per town with interest, the guarantee, loans and default, letters of credit, ventures, vault robberies (likelier in unrest and war), marks between towns, the weighing game |
 | `brew` | `parts/town_brew.gd` | `kinds/alchemist.json` (an act's `brew` block) | rent the alchemist's bench and brew through StationCraft (simple mode); the item lands in ItemLedger |
 | `blessing` | `parts/town_blessing.gd` | `blessings.json` | what a prayer gives (section 8) |
+| `penance` | `parts/town_penance.gd` | `penance.json` | confession in the temple, and three ways to make a bad name lighter (section 10) |
 | `own` | `parts/town_own.gd` | `own.json` | buy or found a business, markup, staff with traits, the rival, the levy, weekly takings (the first week counts from the day it began), a buyer after a bad run. In Belorgard a founded one stands by the market cross (`found.valley_frontage`, kept free by market day's traders) with the goods of `found.stand`; whoever is hired stands behind it in the kind's hours (`look`). Lint O01, O02 |
 | `rhythm` | `parts/town_rhythm.gd` | `rhythm.json` | market days, rest days, feasts (the culture's calendar), curfew, bells, the watch's shifts; hours overrides; feast and market-stall choices |
 | (sizes) | `town_sizes.gd` | `sizes.json` | a settlement record and its Chronicle row as a town record with facts (water, coast, walls, temple, garrison, war, unrest, prosperity); synthetic towns for tests |
@@ -233,7 +234,8 @@ Lint E01-E07. Proof: `test_town_election` (pure, 200 elections), `test_town_elec
 
 Once in each season Belorgard's market day nearest that season's feast is a fair (`parts/town_fair.gd`, words and numbers `towns/fair.json`). The day is no
 calendar of its own: the culture's holidays (`TownRhythm`, `data/cultures`) give the feast and the name ("the Harvest Home Fair"), the market day is TownRhythm's; a
-season without a feast of its own has its fair at its middle.
+season without a feast of its own has its fair at its middle. It keeps to what the feast does (`TownFair.as_kept`, by `TownFeast.trouble`): none in hunger, fire or
+siege; where the nights are hungry it goes by the season's own name and is told as a thing of the day (FA11).
 
 - **Told**: from three days before by the keepers and the notice board, the evening before with the traders' names and the games (cards and the dusk bell).
 - **The traders**: four instead of three, each with the one rare thing of his file (`rare` in `visitors/<id>.json`), one of it, on no market's table (`TownModel.rows_of`).
@@ -247,3 +249,20 @@ season without a feast of its own has its fair at its middle.
 - Not under siege or in a plague (the traders' `stay_away`). Every draw is of the seed and the day: a load finds the same wind and the same arrows.
 
 Lint F01-F06. Proof: `test_town_fair` (pure), `test_town_fair_day` (from New Journey by player commands; the weeks between pass on the valley's clock as scaffolding).
+
+## 10. Confession (`penance`, ledger row A48)
+
+Who has a bad name in the town's book finds "Confess to ..." on the temple's card. While a charge stands or a sentence runs it is shut and
+says so; an honest man never sees it. The priest names three penances, the easiest counting for least: coin for the bread line, three hours on
+the steps, or going to the last person of the town he harmed and saying so in that person's own talk (seven days to do it; who thinks very ill
+of him gives him less for it). The book's owner is `ValleyLaw.atone` (cloud X): at most 0.10 of 1.0, once in seven days, never a charge, a
+bounty or a sentence. In a tree whose law knows no `atone` the row does not exist. Proof: `test_town_penance`.
+
+## 14. The board of a country square, and what sells where (`board`; the whole account: `NEAR_PLACES.md`)
+`parts/town_board.gd`, words and rules `towns/board.json` (registry `themes.towns.board`). The part's candidates are the `notice_board` pieces of
+`settlement_recs[].centre_pieces`; its two pages, `board:find` and `board:trade`, hang on every country keeper's "Ask about" too, and the second on Belorgard's shop.
+- **find**: `find[]` = {id, label, `duty` (TownDuties' own order) or `kinds`}. A press sets the slot's one map pin (`ChartSource.set_pin`). None here: shut, with the nearest town that has it.
+- **trade**: `TownBoard.prices` is the one reader: a country town by its own market, Belorgard by its board when he stands in it and by `price_board` with season and glut from elsewhere (as the waystone).
+- Prices of the country: `LandWorth` (`game/world/settlement/land_worth.gd`, numbers `land_worth` in `settlement_rules.json`). `TownLife` binds the country to the session (`place_lands`) whenever it is laid anew. Nothing is saved.
+- Lint B01, B02. Proof: `test_land_worth` (pure), `test_town_near_places` (New Journey, by keys).
+

@@ -64,7 +64,7 @@
       "moot_clock_lines": {
         "simmer": "A mark on the speaking stone: #giver#'s gift stands until the #due_day#.",
         "boil": "#good# is dear again. #giver# paces by the barter ring.",
-        "crisis": "#giver# has asked #rival#. You see them run out along the north trail.",
+        "crisis": "#giver# has asked #rival#. You see them run out along the trail.",
         "rival_success": "#rival# drags the sledges in. #giver# hangs a string of beads on their neck by the fire."
       },
       "thanks": ["Every bundle counted! Well. Nearly every bundle."],

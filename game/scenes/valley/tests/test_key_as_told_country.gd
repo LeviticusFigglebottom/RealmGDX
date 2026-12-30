@@ -31,11 +31,19 @@ static func _wordless(rows: Array) -> Array[String]:
 	return out
 
 
+## Until the ground under him is live (the open country holds him till then).
+func _set_down() -> void:
+	var t0 := Time.get_ticks_msec()
+	while lv.world.is_held(lv.player_actor) and Time.get_ticks_msec() - t0 < 90000:
+		await _settle(1)
+
+
 ## Faces `at` from close by and presses E where words stand: what they said and whether anything changed.
 func _use(at: Vector3) -> Dictionary:
 	for r: float in [1.6, 1.0, 2.2, 3.0]:
 		for k in 6:
 			await _stand(at + Vector3(sin(TAU * k / 6.0), 0.0, cos(TAU * k / 6.0)) * r, at)
+			await _set_down()
 			await _settle(18)
 			var w := _words()
 			if w == "":
@@ -43,7 +51,7 @@ func _use(at: Vector3) -> Dictionary:
 			var s0 := _state()
 			var tick0 := Time.get_ticks_msec()
 			await _key(KEY_E)
-			while _state() == s0 and Time.get_ticks_msec() - tick0 < 20000:
+			while _state() == s0 and Time.get_ticks_msec() - tick0 < (90000 if SiteDescent.is_waiting(lv) else 20000):
 				await _settle(2)         # a mouth's level may still be building
 			var changed := _state() != s0
 			await _clear()
@@ -97,7 +105,8 @@ func _run() -> void:
 		if String(u.words) != "":
 			used[st[0]] = bool(used.get(st[0], false)) or bool(u.changed)
 			words[u.words] = u.changed
-		var sw := await _sweep([[st[0], st[1]]], NEAR_RINGS, 5)
+		# Seven to a ring, not five: with more people about the places fewer spots are empty (58 of the 61 asked for, none of them bad).
+		var sw := await _sweep([[st[0], st[1]]], NEAR_RINGS, 7)
 		silent += int(sw.silent)
 		bad.append_array(sw.bad as Array)
 		if not talked and String(st[0]) in ["stall", "bed"]:
@@ -126,16 +135,15 @@ func _run() -> void:
 		if not _words().begins_with("Go down"):
 			continue
 		await _key(KEY_E)
-		for _i in 600:
-			if lv._in_dungeon and lv.site_dungeon_slot_here() >= 0:
-				break
+		var tick1 := Time.get_ticks_msec()
+		while not (lv._in_dungeon and lv.site_dungeon_slot_here() >= 0) and Time.get_ticks_msec() - tick1 < (90000 if SiteDescent.is_waiting(lv) else 10000):
 			await _settle(1)
 		await _settle(20)
 		down = _words() if lv._in_dungeon else "(never got down)"
 		await _key(KEY_E)
 		up = not lv._in_dungeon
 		break
-	_ok("KC3b", LivingValley.WAY_OUT_WORDS.ends_with(down) and down.length() > 6 and up, "in a site's level the HUD names the way out and E takes it", down)
+	_ok("KC3b", UiPanelModel.shared_strings().tr_marked(LivingValley.WAY_OUT_WORDS).ends_with(down) and down.length() > 6 and up, "in a site's level the HUD names the way out and E takes it", down)
 
 	await _clear()
 	var s0 := _state()

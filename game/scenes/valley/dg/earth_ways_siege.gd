@@ -6,6 +6,7 @@ extends RefCounted
 ## of the ground: a run of the palisade falls whenever enough of the earth under it is gone, whoever took it and how.
 ## State: earth_ways shared `siege`, kept for one siege (its since tick) and gone with it.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const HEAR := 11
 const RUNS := ValleySiegeProps.STAKES
 const LAID := &"earth_ways_laid"
@@ -186,7 +187,7 @@ func raid(lv: Node, slot: int) -> String:
 	var c := vs.camp_pos() - vs.dir() * 4.0
 	c.y = EarthWaysEarth.ground_y(lv, c.x, c.z)
 	var them := vs._realm_name(s, int(ws.siege.besieger_realm))
-	var r := ValleyBattle.of(lv).open_local(slot, {"why": "siege_raid", "names": ["the militia of %s" % town, them],
+	var r := ValleyBattle.of(lv).open_local(slot, {"why": "siege_raid", "names": [ScreenWords.w("valley.siege.the_militia_of", {"town": town}), them],
 		"n": [int(num("raid_town_n")), int(num("raid_camp_n"))], "realms": [int(ws.siege.realm), int(ws.siege.besieger_realm)],
 		"center": c, "dir": vs.dir(), "on_battle_over": _on_raid_closed.bind(slot, weakref(lv)),
 		"open_text": EarthWays.word("siege_raid_open") % town})

@@ -27,6 +27,7 @@ var bank: SoundBank = null
 var bridge: WorldAudioBridge = null
 var seed_val := 1
 var facts := SoundFacts.new(0)
+var conductor: VoiceConductor = VoiceConductor.new()
 var layers: Dictionary = {}            # StringName -> Node
 var _wait := 0.0
 
@@ -52,6 +53,10 @@ static func mount(p_host: Node, p_bank: SoundBank, p_bridge: WorldAudioBridge, p
 	ws.bridge = p_bridge
 	ws.seed_val = p_seed
 	ws.facts = SoundFacts.new(slot)
+	ws.conductor = VoiceConductor.new()
+	if p_bank != null:
+		p_bank.voice_conductor = ws.conductor
+		p_bank._owns_conductor = false
 	p_host.add_child(ws)
 	for key: StringName in LAYERS:
 		if only.is_empty() or only.has(key):
@@ -128,5 +133,7 @@ func step(dt: float) -> void:
 		_wait = 1.0 / FACTS_HZ
 		if host != null and host.get(&"player_actor") != null:
 			facts.read(host, 1.0 / FACTS_HZ)
+	if conductor != null:
+		conductor.advance(dt, facts.talking)
 	for key: StringName in layers:
 		(layers[key] as Node).call(&"tick", dt, facts)

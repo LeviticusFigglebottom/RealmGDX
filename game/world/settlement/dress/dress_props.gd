@@ -18,9 +18,11 @@ const HALF := {
 	"fish_barrels": Vector2(1.0, 0.8),
 	"plank_stack": Vector2(1.5, 0.8),
 	"flail_floor": Vector2(1.6, 1.4),
+	"mill_stones": Vector2(1.8, 1.4),
+	"stall_frame": Vector2(2.0, 1.6), "stall_wares": Vector2(2.0, 1.6), "stall_cover": Vector2(2.0, 1.6),
 }
 const KINDS: Array[String] = ["name_post", "drying_rack", "net_poles", "boat", "stumps", "log_pile", "stooks", "fish_barrels",
-	"plank_stack", "flail_floor"]
+	"plank_stack", "flail_floor", "mill_stones"]
 
 
 static func has(kind: String) -> bool:
@@ -39,6 +41,10 @@ static func build(craft: Craft, kind: String, sd: int) -> Dictionary:
 		"fish_barrels": return _fish_barrels(craft, sd)
 		"plank_stack": return _plank_stack(craft, sd)
 		"flail_floor": return _flail_floor(craft, sd)
+		"mill_stones": return _mill_stones(craft, sd)
+		"stall_frame": return _stall_frame(craft, sd)
+		"stall_wares": return _stall_wares(craft, sd)
+		"stall_cover": return _stall_cover(craft)
 	return {}
 
 
@@ -62,11 +68,11 @@ static func _name_post(craft: Craft, sd: int) -> Dictionary:
 	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)       # one plain face: the name is painted on it (SettlementDress._board_names)
 	p.fill(p.one(&"oak", 1), -11, 28, -2, 11, 28, 1)        # a sill under the lettering
 	# The lantern on its arm.
-	p.fill(p.one(&"iron", 0), 15, 40, 0, 22, 40, 0)
-	p.fill(p.one(&"iron", 0), 20, 36, 0, 20, 39, 0)
-	p.fill(p.one(&"iron", 1), 18, 35, -2, 22, 35, 2)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 15, 40, 0, 22, 40, 0)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 20, 36, 0, 20, 39, 0)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 1), 18, 35, -2, 22, 35, 2)
 	p.box(&"lamp", 19, 31, -1, 21, 34, 1)
-	p.fill(p.one(&"iron", 1), 18, 30, -2, 22, 30, 2)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 1), 18, 30, -2, 22, 30, 2)
 	p.light(p.cx + 20, 33 + p.gy, p.cz, Color(1.0, 0.78, 0.46), 1.8, 8.0)
 	return craft._finish(p)
 
@@ -181,7 +187,7 @@ static func _fish_barrels(craft: Craft, sd: int) -> Dictionary:
 	p.fill(p.one(&"lead", 1), -6, 13, 4, -2, 13, 8)
 	p.slab(&"plank", 8, 0, 2, 16, 9, 9, 3)
 	p.fill(p.one(&"lead", 0), 9, 10, 4, 14, 10, 5)
-	p.fill(p.one(&"iron", 0), 15, 10, 6, 15, 11, 8)
+	p.fill(p.one(craft.pal.made_of(&"metal"), 0), 15, 10, 6, 15, 11, 8)
 	return craft._finish(p)
 
 
@@ -209,6 +215,51 @@ static func _flail_floor(craft: Craft, sd: int) -> Dictionary:
 	p.drum(&"hay", 12, 10, 0, 1, 3.5)
 	p.beam(&"plank", Vector3(-2, 0, 14), Vector3(8, 1, 18), 1)
 	p.fill(p.one(&"oak", 0), 9, 1, 18, 14, 1, 19)
+	return craft._finish(p)
+
+
+## The heart of a mill's quarter (cloud CT, quarters.json `mill_yard`): the weigh beam every sack goes over, a full one on its board and stones on
+## the other; two worn millstones laid on each other, where one sits and waits his turn, and the one before them leaned against its stake.
+static func _mill_stones(craft: Craft, sd: int) -> Dictionary:
+	var p := Craft.Pen.new(craft.pal, 72, 56, 56, sd)
+	var iron := p.one(craft.pal.made_of(&"metal"), 0)
+	for px: int in [-26, 4]:                                   # the frame
+		p.slab(&"cobble", px - 2, 0, -15, px + 3, 1, -8, 3)
+		p.box(&"oak", px, 0, -13, px + 1, 39, -11)
+		p.beam(&"oak", Vector3(px, 28, -12), Vector3(px + (6 if px < 0 else -6), 38, -12), 1)
+	p.box(&"oak", -28, 38, -13, 7, 40, -11)
+	p.fill(iron, -11, 33, -12, -11, 37, -12)                   # the hook, the beam and its tongue
+	p.beam(&"plank", Vector3(-22, 30, -12), Vector3(0, 32, -12), 1)
+	p.fill(iron, -11, 29, -13, -11, 33, -11)
+	for side: Array in [[-22, 8, 29], [0, 11, 31]]:            # the two boards on their ropes: the sack's hangs lower
+		var bx: int = side[0]
+		var by: int = side[1]
+		for dx: int in [-3, 3]:
+			p.fill(p.one(&"rope", dx), bx + dx, by, -12, bx + dx, int(side[2]) - 4, -12)
+		p.fill(iron, bx - 3, int(side[2]) - 4, -12, bx + 3, int(side[2]) - 4, -12)      # its yoke, and the ring at the beam's end
+		p.fill(iron, bx, int(side[2]) - 4, -12, bx, int(side[2]) + 1, -12)
+		p.slab(&"plank", bx - 4, by - 1, -16, bx + 4, by - 1, -8, 4)
+	var sack := p.one(&"canvas", 0)
+	p.fill(sack, -25, 8, -14, -19, 13, -10)
+	p.fill(sack, -24, 14, -13, -20, 15, -11)
+	p.fill(p.one(&"rope", 0), -23, 16, -12, -22, 17, -12)
+	p.fill(p.one(&"cobble", 1), -2, 11, -14, 1, 13, -11)
+	p.fill(p.one(&"cobble", 2), 0, 14, -13, 1, 15, -12)
+	for lay: Array in [[0, 4, 11.0, 0], [5, 8, 10.0, 1]]:       # the stones that serve as a seat, the upper with its eye and its furrows
+		p.disc(p.one(&"cobble", int(lay[3])), -10, 9, int(lay[0]), int(lay[1]), float(lay[2]))
+	for k in 8:
+		var a := TAU * float(k) / 8.0 + 0.2
+		for q in range(4, 10):
+			p.fill(p.one(&"cobble", 2), -10 + roundi(cos(a) * q), 8, 9 + roundi(sin(a) * q), -10 + roundi(cos(a) * q), 8, 9 + roundi(sin(a) * q))
+	p.clear(-12, 6, 7, -8, 8, 11)
+	for y in range(-10, 11):                                   # the old one, on its edge
+		for x in range(-10, 11):
+			var r2 := x * x + y * y
+			if r2 <= 106 and r2 > 6:
+				p.fill(p.one(&"cobble", 1 if r2 > 80 else (0 if (x + y) % 5 != 0 else 2)), 18 + x, 10 + y, -4, 18 + x, 10 + y, -1)
+	p.box(&"oak", 17, 0, -7, 18, 17, -5)
+	craft._sack(p, 12, 10, 1)
+	craft._sack(p, 20, 7, 2)
 	return craft._finish(p)
 
 
@@ -258,3 +309,94 @@ static func wattle(craft: Craft, variant: int) -> Array:
 	_wattle[key] = arr
 	_wattle_mutex.unlock()
 	return arr
+
+
+## A market stall in three parts (SettlementStall): what stands there day and night, what its keeper lays out with the lantern he
+## lights, and the cloth over the board when he is away. `sd` 0 the green-grocer's, 1 the cloth merchant's, 2 the potter's: drawn as
+## VoxelCraft._stall draws them, whose collision it keeps.
+static func _stall_frame(craft: Craft, sd: int) -> Dictionary:
+	var p := Craft.Pen.new(craft.pal, 128, 64, 96, sd)
+	var trade := sd % 3
+	for px: int in [-29, 28]:
+		p.box(&"oak", px, 0, -25, px + 1, 46, -24)
+		p.box(&"oak", px, 0, 12, px + 1, 37, 13)
+	p.box(&"oak", -29, 45, -25, 29, 46, -24)
+	p.box(&"oak", -29, 36, 12, 29, 37, 13)
+	# Counter: a board on trestles with a plank skirt to the front.
+	p.slab(&"plank", -27, 13, -5, 27, 14, 4, 1)
+	p.slab(&"plank", -26, 0, 3, 26, 12, 4, 4)
+	for lx: int in [-25, 24]:
+		p.box(&"oak", lx, 0, -4, lx + 1, 12, 2)
+	# Awning: stripes six voxels wide run front to back; the cloth falls from the back posts to the front rail and
+	# ends in a scalloped valance.
+	var cloth_a := p.one(&"paint", trade)
+	var cloth_b := p.one(&"canvas", 2)
+	for z in range(-28, 19):
+		var y := 47 - int(float(z + 28) * 9.0 / 46.0)
+		for band in 11:
+			var x0 := -33 + band * 6
+			p.fill(cloth_a if (band & 1) == 0 else cloth_b, x0, y, z, x0 + 5, y, z)
+	for band in 11:
+		var x0b := -33 + band * 6
+		var c := cloth_a if (band & 1) == 0 else cloth_b
+		p.fill(c, x0b, 35 - (2 if (band & 1) == 0 else 0), 19, x0b + 5, 38, 19)
+	craft._crate(p, 34, 0, -22, 12, sd)
+	craft._crate(p, 36, 12, -20, 9, sd + 1)
+	craft._crate(p, 35, 0, -6, 10, sd + 2)
+	craft._barrel(p, -40, -16)
+	craft._sack(p, -40, 0, 1)
+	craft._sack(p, -44, 9, 2)
+	p.fill(p.one(&"iron", 0), 20, 31, 14, 20, 35, 14)      # theme-lint: ok (a material group of the palette)
+	p.fill(p.one(&"iron", 0), 19, 26, 13, 21, 26, 15)      # theme-lint: ok (a material group of the palette)
+	return craft._finish(p)
+
+
+static func _stall_wares(craft: Craft, sd: int) -> Dictionary:
+	var p := Craft.Pen.new(craft.pal, 128, 64, 96, sd)
+	var trade := sd % 3
+	match trade:
+		0:      # the green-grocer: baskets of cabbages, apples, onions, a sheaf
+			var fills: Array[StringName] = [&"crop", &"flower", &"hay", &"crop"]
+			for k in 4:
+				var bx := -24 + k * 13
+				p.fill(p.one(&"hay", 1), bx, 15, -3, bx + 8, 17, 2)
+				p.fill(p.one(fills[k], k), bx + 1, 18, -2, bx + 7, 18 + (k & 1), 1)
+				p.fill(p.one(fills[k], k + 1), bx + 2, 19 + (k & 1), -1, bx + 5, 19 + (k & 1), 0)
+			p.slab(&"wheat", 30, 0, -20, 33, 20, -17, 5)
+		1:      # the cloth merchant: bolts on the board, lengths hung from the back rail
+			var bolts: Array[StringName] = [&"paint", &"canvas", &"hay", &"paint", &"canvas"]
+			for k in 5:
+				var bx2 := -25 + k * 10
+				p.fill(p.one(bolts[k], k), bx2, 15, -3, bx2 + 6, 18, 2)
+				p.fill(p.one(bolts[k], k + 1), bx2 + 1, 19, -3, bx2 + 5, 20, 2)
+			for k in 4:
+				var hx := -24 + k * 13
+				p.fill(p.one(bolts[k + 1], k + 2), hx, 28, -24, hx + 8, 44, -24)
+		_:      # the potter and tinker: jars, bowls, pans
+			for k in 5:
+				var bx3 := -23 + k * 10
+				var tall := 3 + (k * 7 + sd) % 4
+				p.drum(&"hay" if (k & 1) == 0 else &"plast", bx3, -1, 15, 15 + tall, 2.4)
+				p.drum(&"dark", bx3, -1, 15 + tall, 15 + tall, 1.2)
+			p.fill(p.one(&"iron", 0), -8, 30, -24, -3, 35, -24)      # theme-lint: ok (a material group of the palette, as in VoxelCraft._stall)
+			p.fill(p.one(&"iron", 1), 6, 29, -24, 12, 35, -24)      # theme-lint: ok (a material group of the palette, as in VoxelCraft._stall)
+	p.fill(p.one(&"lamp", 0), 19, 27, 13, 21, 30, 15)
+	p.light(p.cx + 20, 29 + p.gy, p.cz + 16, Color(1.0, 0.76, 0.42), 1.5, 6.0)      # theme-lint: ok (the lantern of VoxelCraft._stall)
+	return craft._finish(p)
+
+
+## The board bare but for a sheet of canvas tied down over it, hanging to the front and the ends.
+static func _stall_cover(craft: Craft) -> Dictionary:
+	var p := Craft.Pen.new(craft.pal, 128, 64, 96, 0)
+	var sheet := p.one(&"canvas", 1)
+	var fold := p.one(&"canvas", 0)
+	p.fill(sheet, -28, 15, -6, 28, 15, 5)
+	for x in range(-28, 29):
+		var low := 7 + int(3.0 * VoxelVolume.hash3(x / 5, 3, 11))
+		p.fill(fold if posmod(x, 9) == 0 else sheet, x, low, 5, x, 14, 5)
+	for k in 3:                                # what is left on the board under it, for a stall is never quite empty
+		p.fill(sheet, -20 + k * 15, 16, -3, -13 + k * 15, 17 + k % 2, 2)
+	for bx: int in [-17, 1, 18]:               # the cords
+		p.fill(p.one(&"dark", 0), bx, 9, 6, bx, 15, 6)
+		p.fill(p.one(&"dark", 0), bx, 16, -6, bx, 16, 5)
+	return craft._finish(p)

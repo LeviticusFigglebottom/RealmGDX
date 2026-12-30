@@ -13,7 +13,7 @@ extends Node
 ##   the shove key, in the saddle            riding.act_ride_down     she shoulders the man before her to the ground
 ##   the guard key, a polearm, standing still  polearm.act_set_point  who walks onto the point is struck and stopped
 ##   an arrow at full draw, crouched         ranged.act_pin           it goes through his foot: he stands where he is
-##   the steal key, crouched, in the street  roguery.act_purse    a purse from behind (ValleyDeeds.pick_purse)
+##   the steal key, crouched, in the street  roguery.act_purse    his hand in a purse is never felt (ValleyThiefLife.odds)
 ##   the interact key by a fallen band member  medicine.act_dress  a dressing from the pack stands him up
 ##   the cast key with the Will gone         elements.act_blood   his own blood pays (ValleySpellCaster.sk_blood)
 ##   a heavy blow with an axe or a mace      heavy.act_split          a raised shield is split for good (read by
@@ -164,33 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode"))) \
 			or (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))):
 		return
-	if event.is_action_pressed(&"steal", false, true) and knows("roguery.act_purse"):
-		pick_purse()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"interact", false, true) and not _to_dress().is_empty():
+	if event.is_action_pressed(&"interact", false, true) and not _to_dress().is_empty():
 		dress_member()
 		get_viewport().set_input_as_handled()
-
-
-## A purse from behind (ValleyDeeds.pick_purse: whose, what it holds, who saw, and what the law makes of it).
-func pick_purse() -> Dictionary:
-	var a := _actor()
-	var s: Variant = host.get(&"session")
-	var dp: ValleyDeedsPresenter = host.call(&"_deeds_presenter") if host.has_method(&"_deeds_presenter") else null
-	if a == null or s == null or dp == null or a.is_riding() or a.is_down():
-		return {"ok": false}
-	if not a.crouched:
-		_report(&"roguery.purse", false, "", "stand")
-		return {"ok": false, "error": "stand"}
-	var r: Dictionary = (s as ValleySession).deeds.pick_purse(_slot(), a.global_position, Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw)), dp.observers(), dp._los)
-	last = {"act": "roguery.purse", "ok": bool(r.get("ok", false)), "why": String(r.get("error", "")), "target_id": str(int(r.get("victim", 0)))}
-	if bool(r["ok"]):
-		done["roguery.purse"] = int(done.get("roguery.purse", 0)) + 1
-		acted.emit(&"roguery.purse", last)
-		dp._done(r)
-	else:
-		_say("act.roguery.purse." + String(r["error"]))
-	return r
 
 
 ## The fallen member of the slot's band within arm's reach whom he may bind up now ({} without the act or a dressing).

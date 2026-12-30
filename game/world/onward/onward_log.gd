@@ -4,7 +4,7 @@ extends RefCounted
 ## subsystem ("onward", chunk PLYR, per slot): to_dict(slot) / from_dict(slot, d), canonical JSON, no var_to_bytes.
 ##
 ## Per slot: first_day (the Chronicle day the journey began, or an older save was first loaded), home (the settlement he
-## set out from: its 64-bit id as text, which JSON numbers would round), begin_day (the day the last thread began), told_day (the last day the town spoke of one), runs {thread id ->
+## set out from: its 64-bit id as text, which JSON numbers would round), begin_day (the day the last thread began), told_day (the last day the town spoke of one), sign_day (the last day a thread's start came to his notice: OneVoice), runs {thread id ->
 ## run}. A run: state, day, open_day, end, end_day, road, vars, seen, arrived, start [x, z] and spot [x, z] in whole
 ## centimetres, place {id, title, dist, dir}, later {at, state, choice}, foe_until. Nothing else is live: a load rebuilds who
 ## stands where from this.
@@ -32,7 +32,7 @@ static func of(session: Object) -> OnwardLog:
 
 
 static func blank() -> Dictionary:
-	return {"first_day": -1, "home": "", "begin_day": -1, "told_day": -1, "runs": {}}
+	return {"first_day": -1, "home": "", "begin_day": -1, "told_day": -1, "sign_day": -1, "runs": {}}
 
 
 func slot(s: int) -> Dictionary:
@@ -85,7 +85,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("runs") is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].onward: bad schema" % si}
 	var st := blank()
-	for k: String in ["first_day", "begin_day", "told_day"]:
+	for k: String in ["first_day", "begin_day", "told_day", "sign_day"]:
 		st[k] = int(dd.get(k, st[k]))
 	st["home"] = str(dd.get("home", ""))
 	for id: Variant in (dd["runs"] as Dictionary).keys():

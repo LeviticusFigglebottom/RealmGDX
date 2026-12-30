@@ -110,7 +110,7 @@ func _bye() -> void:
 
 ## Walks up to `key` and talks; waits by the wait key, an hour at a time, until the day has them out of doors. The words said.
 func _meet(key: String) -> String:
-	var names := Array(_board().errand_book()._name_of(key).split(" ", false)).filter(func(w: String) -> bool: return not w in ["Clerk", "Sister", "Matron", "Ser", "Old", "Warden", "Sergeant", "Captain", "Mastersmith"])
+	var names := Array(_board().errand_book()._name_of(key).split(" ", false)).filter(func(w: String) -> bool: return not w in ["Clerk", "Sister", "Matron", "Ser", "Old", "Warden", "Sergeant", "Captain", "Mastersmith", "Mistress", "Factor", "Broker", "Caravaner"])
 	var first := String(names[0]) if not names.is_empty() else key
 	for _h in 40:
 		var a := _agent(key)

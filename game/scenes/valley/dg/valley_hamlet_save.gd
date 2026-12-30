@@ -21,7 +21,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -82,9 +82,9 @@ static func validate(d: Dictionary) -> String:
 	for k: String in FIELDS:
 		var v: Variant = d.get(k, 0)
 		if not (v is int or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))):
-			return "%s must be a whole number" % k
+			return "%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	if int(d.get("seen_event", 0)) < 0 or int(d.get("town_serial", 0)) < 0 or int(d.get("name_rolls", 0)) < 0:
-		return "counts must be >= 0"
+		return "counts must be >= 0"  # l10n: ok (a save's fault, for the log)
 	var bad := ValleyHamletFallen.bad(d.get("fallen", []))
 	if bad != "":
 		return bad

@@ -12,6 +12,7 @@ extends RefCounted
 ## along a straight line (the same as test_m_warband_live's _walk), not driven by the move keys and the controller.
 
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
 const WALK_MPS := 4.0
 
 
@@ -46,6 +47,7 @@ static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -
 static func face(v: LivingValley, to: Vector3) -> void:
 	var p := v.player_actor.global_position
 	v.player_actor.face_yaw = atan2(to.x - p.x, to.z - p.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Walks to `to` (stopping `stop_short` metres before it) and faces it.
@@ -101,9 +103,17 @@ static func wait_to_night(tree: SceneTree, v: LivingValley) -> void:
 		if rq.card_open():
 			break
 		await tree.process_frame
-	for _n in 4:                           # until the room is let: dusk where it is offered, else the hour before it
-		if not rq.card_open() or rq.choice_ids().has("sleep"):
+	for _n in 7:                           # until the room is let: dusk where it is offered, else the hour before it
+		if rq.card_open() and rq.choice_ids().has("sleep"):
 			return
+		if not rq.card_open():
+			if _n == 0:
+				return
+			await stand_for_rest(tree, v)      # the key went to somebody who stood nearer: he steps up again, as a player does
+			await press(tree, v, &"interact")
+			for _f in 3:
+				await tree.process_frame
+			continue
 		var id := "wait_dusk" if rq.choice_ids().has("wait_dusk") else "wait_hour"
 		if not rq.choice_ids().has(id):
 			return
@@ -132,17 +142,22 @@ static func answer_inn(tree: SceneTree, v: LivingValley) -> bool:
 
 ## Stands where the HUD offers the Flagon's room: a few spots before its door, again a moment later when somebody in the
 ## way has the key (a player steps aside, or waits; pressing E on the door step without the words walks in). False when
-## the words never came.
+## the words never came. In a journey of the town's own hall the bed is asked for at the bar's end, inside.
 static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> bool:
+	if FlagonDoor.of(v).own_hall():
+		return await _stand_at_the_bar(tree, v, tries)
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	for _t in tries:
 		for dist: float in [2.0, 1.5, 2.6]:
 			await walk_to(tree, v, door + od * dist, 0.0)
-			face(v, door + od * (dist + 4.0))
-			for _f in 2:
-				await tree.process_frame
+			for turn: float in [0.0, PI, 2.5, -2.5]:         # what he looks at has the key: with others about him he looks at the door
+				face(v, door + od * dist + od.rotated(Vector3.UP, turn) * 4.0)
+				for _f in 3:
+					await tree.process_frame
+				if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
+					break
 			if not v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				continue
 			# He stands, and whoever he stands before has the key after a moment (first_hour.json stands_s): one who walks
@@ -151,9 +166,95 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 				await tree.process_frame
 			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				return true
+		var who := v.interact_target()
+		print("  no word of the rest at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
 		for _f in 60:
 			await tree.process_frame
 	return false
+
+
+static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> bool:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var words := ScreenWordsT.w("valley.hall.prompt_bed").to_lower()
+	for _t in tries:
+		if (v.player_actor.global_position - door).dot(od) > -0.5:         # from the street: in by the door
+			await walk_to(tree, v, door + od * 2.0, 0.0)
+			await walk_to(tree, v, door - od * 1.4, 0.0)
+		await walk_to(tree, v, FlagonDoor.of(v).rest_point(Vector3.ZERO), 0.0)
+		face(v, FlagonHall.of(v).at("bed"))
+		for _f in 45:
+			await tree.process_frame
+		if v.hud.prompt_text().to_lower().contains(words):
+			return true
+		var who := v.interact_target()
+		print("  no word of the bed at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
+		for _f in 60:
+			await tree.process_frame
+	return false
+
+
+static func _homes_life(v: LivingValley) -> ValleyHomesLife:
+	return ValleyLife.of(v).provider("property") as ValleyHomesLife
+
+
+static func _in_house(v: LivingValley, hs: Dictionary) -> bool:
+	return ValleyHouseRoom.in_house(_homes_life(v).room.frame(v, String(hs["site"])), v.player_actor.global_position)
+
+
+## Out of a house he owns by the key at its doorway (nothing when he stands outside already).
+static func out_of_house(tree: SceneTree, v: LivingValley, hs: Dictionary) -> void:
+	if not _in_house(v, hs):
+		return
+	var f := _homes_life(v).room.frame(v, String(hs["site"]))
+	v.world.teleport_player(v.player_actor, (f["door"] as Vector3) - (f["out"] as Vector3) * 0.6 + Vector3(0.0, 0.1, 0.0))
+	face(v, (f["door"] as Vector3) + (f["out"] as Vector3) * 3.0)
+	for _i in 3:
+		await tree.process_frame
+	await press(tree, v, &"interact")
+	for _i in 4:
+		await tree.process_frame
+
+
+## Uses `what` of a house he owns, by the interact key where he stands for it: "in" (through the door), "bed", "chest",
+## "hearth" (inside; he goes in first), "deed" (on the wall beside the door; he goes out first). True when the key's words
+## were that thing's. Inside he is set down at the piece's own place (ValleyWorld.home_inside), not walked to it.
+static func at_home(tree: SceneTree, v: LivingValley, hs: Dictionary, what: String) -> bool:
+	var life := _homes_life(v)
+	var f := life.room.frame(v, String(hs["site"]))
+	if f.is_empty():
+		return false
+	if what == "deed":
+		await out_of_house(tree, v, hs)
+		await walk_to(tree, v, ValleyHomesLife.door_point(hs), 0.6)
+		face(v, ValleyHomesLife.deed_point(f))
+	elif not _in_house(v, hs):
+		await walk_to(tree, v, ValleyHomesLife.door_point(hs), 0.9)
+		face(v, f["door"] as Vector3)
+		await tree.physics_frame
+		await press(tree, v, &"interact")
+		for _i in 6:
+			await tree.physics_frame
+	if what == "in":
+		return _in_house(v, hs)
+	if what != "deed":
+		var at := ValleyHouseRoom.look_at_kind(f, what)
+		if not at.is_finite():
+			return false
+		v.world.teleport_player(v.player_actor, at + Vector3(0.0, 0.1, 0.0))
+		v.player_actor.velocity = Vector3.ZERO
+		for lk: Dictionary in f["looks"]:
+			if (lk["pos"] as Vector3) == at:
+				v.player_actor.face_yaw = float(lk.get("yaw", 0.0))
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
+	for _i in 4:
+		await tree.physics_frame
+	var right := String(v.interact_target().get("do", "")) == what
+	await press(tree, v, &"interact")
+	for _i in 2:
+		await tree.process_frame
+	return right
 
 
 ## Lane N waking: when a party near his camp has broken the night, he lies still, says nothing if they find him, and
@@ -182,6 +283,16 @@ static func card_ids(v: LivingValley) -> PackedStringArray:
 	return card.call(&"choice_ids") as PackedStringArray
 
 
+## The words under the open card's button `id`: its hint, or, when it is shut, why. "" when it is not there.
+static func hint_of(v: LivingValley, id: String) -> String:
+	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
+	if card != null and bool(card.call(&"is_open")):
+		for c: Variant in (card.get(&"_spec") as Dictionary).get("choices", []):
+			if String((c as Dictionary).get("id", "")) == id:
+				return String((c as Dictionary).get("hint", ""))
+	return ""
+
+
 static func press_card(v: LivingValley, id: String) -> bool:
 	var card: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	if card == null:
@@ -194,6 +305,31 @@ static func press_card(v: LivingValley, id: String) -> bool:
 			b.pressed.emit()
 			return true
 	return false
+
+
+## Somebody of the realm's who walks up and will not let him by without an answer (RealmArrivalsView: the bridge's toll, the
+## tithe): paid, as a man on his way does; what he cannot pay he owes, or refuses. True when there was such a question.
+static func answer_official(tree: SceneTree, v: LivingValley) -> bool:
+	var ids := card_ids(v)
+	if not ids.has("refuse") or not (ids.has("pay") or ids.has("owe")):
+		return false
+	for say: String in ["pay", "owe", "refuse"]:
+		if press_card(v, say):
+			print("  STOPPED by the realm's man => %s" % say)
+			break
+	for _i in 6:
+		await tree.process_frame
+	var view := v.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	if view != null and view._card != null and view._card.is_open():      # his receipt
+		view._card.dismiss()
+	for _i in 4:
+		await tree.process_frame
+	return true
+
+
+## The yes on the forge's card (E there asks first); false when no such card is open.
+static func take_shift(v: LivingValley) -> bool:
+	return card_ids(v).has("shift_yes") and press_card(v, "shift_yes")
 
 
 static func prompt(v: LivingValley) -> String:

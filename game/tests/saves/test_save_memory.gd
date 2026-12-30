@@ -45,6 +45,16 @@ func _run() -> void:
 		quit(1)
 		return
 	await create_timer(3.0).timeout
+	# In the open country the land round him goes on growing in the background for a while; that is not what a save leaves. Until it is still.
+	var was := LIB.static_mb()
+	var still := 0
+	for _s in 180:
+		await create_timer(1.0).timeout
+		still = still + 1 if absf(LIB.static_mb() - was) < 1.0 else 0
+		was = LIB.static_mb()
+		if still >= 8:
+			break
+	print("    memory before the saves: %.1f MB, still for %d s" % [was, still])
 	var good := 0
 	var before := LIB.static_mb()
 	var steps: Array = []

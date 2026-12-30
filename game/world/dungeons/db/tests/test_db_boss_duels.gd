@@ -125,7 +125,7 @@ static func duel(world: DelveBotWorld, plan0: Dictionary, style: String, cfg: Di
 		for k: String in ["roster", "best_pre", "occupants", "pack_bodies"]:
 			if pr.get(k) is Array or pr.get(k) is Dictionary:
 				pr[k] = pr[k].duplicate(true)
-		world.site_dungeons._pending[SLOT] = {lv: {level = lv, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
+		world.site_dungeons._pending[SLOT] = {lv: {level = lv, plan = plan, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
 	if world.mount(SLOT, lv) == null:
 		bot._teardown()
 		return out

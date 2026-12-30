@@ -5,6 +5,7 @@ extends RefCounted
 ## goods in it, the earth goes back over, and he finds the place again, after a load too. Found when the ground over it is
 ## gone, by the card or by his own strokes.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const COIN := 31
 const FISH := "meat_fish"
 
@@ -100,9 +101,11 @@ func candidates(lv: Node, pos: Vector3) -> Array:
 	return out
 
 
-## The holes the other ways speak for: the burying ground, the lock-up, the sap.
+## The holes the other ways speak for: the burying ground, the lock-up, the sap, an old place's own.
 func _others_ground(lv: Node, pos: Vector3) -> bool:
 	var ew := EarthWays.of(lv)
+	if not ew.places.candidates(lv, pos).is_empty():
+		return true
 	var pts: Array = []
 	var g := ew.grave.places(lv)
 	if not g.is_empty():
@@ -168,7 +171,7 @@ func card(lv: Node, slot: int, ref: Dictionary) -> Dictionary:
 		rows.append({"id": "goods", "text": EarthWays.word("cache_put_goods") % goods, "enabled": room, "hint": EarthWays.word("cache_put_hint" if room else "cache_many")})
 	rows.append(leave)
 	return {"title": EarthWays.word("cache_title"), "subtitle": "", "body": EarthWays.word("cache_body"),
-		"facts": [{"k": "Your purse", "v": VoiceWords.money(purse)}], "choices": rows}
+		"facts": [{"k": ScreenWords.w("valley.road_encounters.your_purse"), "v": VoiceWords.money(purse)}], "choices": rows}
 
 
 func choose(lv: Node, slot: int, ref: Dictionary, id: String) -> Dictionary:

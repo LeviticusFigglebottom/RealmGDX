@@ -56,6 +56,16 @@ func _run() -> void:
 		var out: Vector3 = hi["out"]
 		var from := door + out * 1.5
 		from.y = v.world.ground_y_at(from.x, from.z)
+		if bool((homes[id] as Dictionary).get("own", false)):
+			var kept_out: float = await _push(from, door - out * 1.5)
+			var vh := ValleyHomes.of(v.session)
+			var held := vh.standing_at_door(v.local_slot, int(vh.house(id)["bid"])) == "held"      # Alden lives there: on the latch, like any home
+			_ok((kept_out >= 2.95) if held else (kept_out < 1.5), "%s: %s (%.2f m)" % [id, "its holder lives, the door is on the latch" if held else "for sale, the door is shut", kept_out])
+			v.world.teleport_player(v.player_actor, from)
+			# His by code: buying it is test_life_house_inside's.
+			(vh.deeds_book().properties[int(vh.house(id)["bid"])] as Dictionary)["owner_slot"] = v.local_slot
+			for _i in 90:
+				await physics_frame
 		var got: float = await _push(from, door - out * 1.5)
 		_ok(got >= 2.95, "%s: from 1.5 m outside to 1.5 m inside (%.2f m of 3)" % [id, got])
 		var on_floor := absf(v.player_actor.global_position.y - door.y) < 0.35
@@ -76,8 +86,9 @@ func _run() -> void:
 				await physics_frame
 				var held := p.test_move(p.global_transform, Vector3.ZERO)
 				_ok(not held and p.test_move(p.global_transform, Vector3(0, -0.3, 0)), "%s: a body stands at the keeper's place, clear and on the floor" % id)
-		_ok(ground >= 4, "%s: %d things to look at, %d on the ground floor" % [id, (hi["looks"] as Array).size(), ground])
-	_ok(v.world.home_inside("market_cross").is_empty() and v.world.home_inside("cottage_e").is_empty(), "a site without dwellers answers {}")
+		# A house for the player to own is bare by intent: its bed and chest may be up the stair, he furnishes the floor himself.
+		_ok(ground >= (2 if bool((homes[id] as Dictionary).get("own", false)) else 4), "%s: %d things to look at, %d on the ground floor" % [id, (hi["looks"] as Array).size(), ground])
+	_ok(v.world.home_inside("market_cross").is_empty() and v.world.home_inside("granary").is_empty(), "a site without dwellers answers {}")
 	await drive.finish()
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

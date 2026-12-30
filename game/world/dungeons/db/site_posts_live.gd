@@ -41,6 +41,11 @@ var _called: Dictionary = {}          # body id -> {until, call_m (its own)}: th
 
 # ------------------------------------------------------------------ on the worker
 
+## Does the side room of price `x` ask it? Not where a riddle already holds what lies there.
+static func asks_price(plan: Dictionary, x: Dictionary) -> bool:
+	return SiteLive.guard_of(plan, "reward", String(x.room)) == ""
+
+
 ## Where the posts of `level` stand: {points: {id: {...}}, rows: the occupant rows as they are to stand}. Pure.
 static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictionary, rows: Array, delve: Dictionary = {}) -> Dictionary:
 	var P := SitePosts.of(plan)
@@ -48,7 +53,9 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	var rooms: Dictionary = built.get("rooms", {})
 	if rooms.is_empty() or reach.is_empty():
 		return out
-	var mine: Array = ((P.price as Array) + (P.held as Array) + (P.rests as Array)).filter(func(x: Dictionary) -> bool: return int(x.level) == level)
+	# one chest, one keeper: where a riddle lies over a room's prize it asks no price besides (he paid, and went round the riddle)
+	var prices := (P.price as Array).filter(func(x: Dictionary) -> bool: return asks_price(plan, x))
+	var mine: Array = (prices + (P.held as Array) + (P.rests as Array)).filter(func(x: Dictionary) -> bool: return int(x.level) == level)
 	var den: Dictionary = P.den
 	if mine.is_empty() and (den.is_empty() or int(den.level) != level):
 		return out
@@ -69,7 +76,7 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	for r: Variant in rows:
 		stand.append((r as Dictionary).duplicate())
 	out.rows = stand
-	for p: Dictionary in P.price:
+	for p: Dictionary in prices:
 		if int(p.level) == level:
 			_lay_price(p, built, C, stand, out)
 	for h: Dictionary in P.held:

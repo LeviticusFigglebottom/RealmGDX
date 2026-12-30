@@ -11,6 +11,7 @@ extends RefCounted
 ## Only in the country: a dungeon's own pools do not freeze.
 
 signal melted(cells: Dictionary)       # {Vector2i: its top}, before anything stands on nothing
+signal went_in(enc: ValleyCombatEncounters, rec: Dictionary)   # a foe thrown over the edge (FoeWater)
 
 const THICK_M := 0.26
 const OVER_M := 0.05                   # its top above the water
@@ -19,7 +20,7 @@ const UNDER_M := 0.45                  # a point so far below the top is in the 
 var patches: Array[Dictionary] = []    # {id, slot, left, cells: {Vector2i: top}, key, body, view}
 var _top: Dictionary = {}              # Vector2i -> top (m) of every frozen metre
 var version := 0                       # goes up whenever a metre freezes or thaws
-var fell: Array[String] = []           # tests: who went through at the last melt
+var fell: Array[String] = []           # tests: who went in at the last melt, and since
 var _next := 1
 var _lv: WeakRef = null
 var _keep_t := 0.0
@@ -51,12 +52,17 @@ func is_empty() -> bool:
 
 ## The ice's top over a point of the ground plan, or -INF where the water is open.
 func top_at(x: float, z: float) -> float:
-	return float(_top.get(cell_of(x, z), -INF))
+	if _top.is_empty():
+		return -INF
+	return float(_top.get(Vector2i(floori(x), floori(z)), -INF))
 
 
 ## Whether ice lies between this point and the air as far as the water's own question goes: above or in it, not under it.
 func covers(p: Vector3) -> bool:
-	return p.y > top_at(p.x, p.z) - UNDER_M and _top.has(cell_of(p.x, p.z))
+	if _top.is_empty():
+		return false
+	var k := Vector2i(floori(p.x), floori(p.z))
+	return _top.has(k) and p.y > float(_top[k]) - UNDER_M
 
 
 func cells() -> Dictionary:

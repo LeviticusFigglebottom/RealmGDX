@@ -270,6 +270,11 @@ func _go() -> void:
 	var way := _look()
 	var out := v.world.dungeon_entrance_world()
 	u.check(_off_deg(way, out) <= NEAR_DEG and String((v.hud.get(&"goal") as Dictionary)["way"]) == "out", "CG5: in the barrow the mark is the way out", way)
+	v.set(&"_in_dungeon", true)
+	await _a_while()
+	u.check(not v.hud.is_goal_visible(), "CG5: and the line of a goal above rests below ground", v.hud.goal_text())
+	v.set(&"_in_dungeon", false)
+	await _a_while()
 	_put(Vector2(-20, -12))
 	v.player_actor.global_position.y += 9.0
 	var under := int(_look()["level"])
@@ -349,12 +354,13 @@ func _go() -> void:
 	blank.resize(MapKnowledge.FOG_BYTES)
 	fog["fog"] = blank
 	_look()
-	var none: int = (ribbon.get(&"landmarks") as Array).size()
+	var own := func(d: Dictionary) -> bool: return d["kind"] != "wild"       # a wild place he was told of may be there; test_place_book has those
+	var none: int = (ribbon.get(&"landmarks") as Array).filter(own).size()
 	mk.reveal(0, v.world.smithy_pos, 20.0)
 	_look()
-	var some: Array = ribbon.get(&"landmarks")
+	var some: Array = (ribbon.get(&"landmarks") as Array).filter(own)
 	u.check(none == 0 and some.size() >= 1 and some.any(func(d: Dictionary) -> bool: return d["kind"] == "craft"),
-		"CG11: no sign of a place he has not found; the forge once he has", some)
+		"CG11: no sign of a place he has not found; the forge once he has", [none, some, v.world.smithy_pos, v.world.anchors.get("smithy_yard"), v.hud.get(&"goal")])
 
 	# CG12: one goal, told once
 	OrientationLine.of(v.session).set_card_hidden(0, false)

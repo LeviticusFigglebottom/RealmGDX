@@ -47,6 +47,9 @@ var _acc := 0.0
 var _last_tick := -1
 var _loads_seen := 0
 const META := &"valley_service"        # on the session: this node (war_word_of)
+var _post_ground := 0
+var _post_rev := -1                   # EarthLedger.ground_rev when it was asked
+var _post_at := Vector3.INF
 var _watch: Dictionary = {}          # the battle being fought in the line: {seq, falls, far} (not saved: a battle is not)
 
 
@@ -279,9 +282,7 @@ func tick(dt: float) -> void:
 	if post != null:
 		post.visible = not in_dungeon
 	if serjeant != null and is_instance_valid(serjeant) and not in_dungeon:
-		serjeant.targets = []
-		serjeant.move_speed_now = 0.0
-		serjeant.encounter_tick(dt)
+		serjeant.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
@@ -671,6 +672,10 @@ func _pay_out(slot: int, st: Dictionary) -> int:
 	return cp
 
 
+static func _battles(n: int) -> String:
+	return "%d %s" % [n, W("battle" if n == 1 else "battles")]
+
+
 func answer_roll(slot: int) -> Dictionary:
 	var st := state(slot)
 	_accrue(st)
@@ -775,7 +780,7 @@ func muster_out(slot: int) -> Dictionary:
 	var sum := maxi(0, discharge_sum(slot) + int(st.owed))
 	var paid := sum if realm_can_pay(int(st.realm)) else sum / 2
 	_purse(slot, paid)
-	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), int(st.battles), serjeant_name(), paid]
+	var line := W("discharged") % [String(st.realm_name), ServiceTerms.rank_word(int(st.rank)), _battles(int(st.battles)), serjeant_name(), paid]
 	if paid < sum:
 		line += W("discharged_late") % (sum - paid)
 	var d := ServiceTerms.sub("discharge")
@@ -997,11 +1002,20 @@ func _journal(slot: int, title: String, body: String) -> void:
 # ------------------------------------------------------------------ the post
 
 func post_pos() -> Vector3:
+	var w: Variant = host.get(&"world") if host != null else null
+	var ls: Variant = (w as Object).get(&"landscape") if w != null and is_instance_valid(w) else null
+	var lid := (ls as Object).get_instance_id() if ls is Object else 0
+	if lid != 0 and lid == _post_ground and _post_rev == EarthLedger.ground_rev and _post_at != Vector3.INF:
+		return _post_at
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
 	var off: Array = ServiceTerms.sub("post").get("offset_from_yard", [17.0, 0.0, 9.5])
 	var p := yard + Vector3(float(off[0]), float(off[1]), float(off[2]))
 	p.y = _ground(p.x, p.z, yard.y)
+	if lid != 0 and wb != null:
+		_post_ground = lid
+		_post_rev = EarthLedger.ground_rev
+		_post_at = p
 	return p
 
 
@@ -1122,7 +1136,7 @@ func post_spec(slot: int) -> Dictionary:
 	var choices: Array = []
 	if not rules_here(slot) and mult > 0.0:
 		if battles > 0:
-			body += W("body_vet") % battles
+			body += W("body_vet") % _battles(battles)
 		for b: Dictionary in bs:
 			choices.append(_row("terms:%d" % int(b.realm), W("terms") % String(b.name), _war_line(b)))
 	choices.append(_row("stands", ValleyWarCampaign.words("stands.choice")))
@@ -1167,7 +1181,7 @@ func _spec_serving(slot: int, st: Dictionary, name: String) -> Dictionary:
 	var nxt := ""
 	if rank + 1 < ServiceTerms.ranks().size():
 		var nr := ServiceTerms.rank_row(rank + 1)
-		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), int(nr.get("battles", 0))]
+		nxt = W("fact.marks_next") % [ServiceTerms.rank_word(rank + 1), int(nr.get("marks", 0)), _battles(int(nr.get("battles", 0)))]
 	var every := int(ServiceTerms.doc().get("roll_every_days", 3))
 	var facts: Array = [_fact("rank", _cap(ServiceTerms.rank_word(rank))), _fact("wage", W("fact.wage_v") % ServiceTerms.wage(rank, mult)),
 		_fact("owed", W("fact.owed_v") % int(st.owed)), _fact("next", W("fact.next_v") % [PlayerWords.day_words(int(st.roll) + every), PlayerWords.day_words(day)]),

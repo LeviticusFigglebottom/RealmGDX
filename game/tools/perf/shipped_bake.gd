@@ -27,7 +27,8 @@ static func bake(tree: SceneTree) -> Dictionary:
 	var tmp := OS.get_user_data_dir().path_join("bake_shipped_tmp")
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var lv: LivingValley = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
-	lv.apply_session_config({"seed": DEFAULT_SEED})
+	# The old valley, with nothing round it: a country's rim is each journey's own (VoxelOverworld.rim_tiles) and is not shipped.
+	lv.apply_session_config({"seed": DEFAULT_SEED, RegionSwitch.KEY: RegionSwitch.NONE})
 	lv.autosave_root = tmp
 	lv.prefs_dir = tmp
 	lv.enable_autosave = false

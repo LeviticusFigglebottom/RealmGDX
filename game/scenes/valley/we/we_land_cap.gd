@@ -1,23 +1,22 @@
 class_name WeLandCap
 extends Node3D
-## Cloud WE: the weather of another land seen from outside it (ValleyOpenSky.ahead): a cap of voxel cloud over a wet or
-## foggy land, low and white for fog, dark and tall for a storm, a yellow wall for blowing sand, a pale shimmer for heat.
-## One MultiMesh of soft boxes (we_land_cap.gdshader: the colour of the air at that hour, as thick as the eye looks through)
-## that fades in and out over a few seconds; it stands where that land lies.
+## Cloud WE: the weather of another land seen from outside it (ValleyOpenSky.ahead): fog that lies on that land, a dark deck with rain
+## under it, a wall of blowing sand, a shimmer of heat. One box of air (we_land_cap.gdshader), one draw: the eye's way through it is
+## walked in a few steps, so it is one bank with torn edges in the colour of the sky at that hour. It fades in and out over a few
+## seconds; it stands where that land lies.
 
-const BOXES := 90
-const SIZE_M := Vector2(230.0, 130.0)      # how wide it lies along x and z
+const SIZE_M := Vector2(260.0, 160.0)      # how far it reaches along x and z from its middle
 const FADE_S := 6.0
-## state -> [colour, how high over the ground its middle is, how thick (m), how solid]
+## state -> [colour, how high over the ground its middle is, half its thickness (m), how solid, what a metre of it hides, what falls out of it 0..1]
 const LOOK := {
-	"fog": [Color("#d9dedd"), 9.0, 12.0, 0.55], "rain": [Color("#7f8b97"), 95.0, 30.0, 0.7], "storm": [Color("#474d59"), 105.0, 55.0, 0.85],
-	"snow": [Color("#c3ccd6"), 90.0, 30.0, 0.65], "blizzard": [Color("#aeb9c6"), 60.0, 80.0, 0.8],
-	"sandstorm": [Color("#c2a064"), 28.0, 60.0, 0.75], "heatwave": [Color("#f0e2c0"), 4.0, 4.0, 0.2]}
+	"fog": [Color("#e4e8e8"), 0.0, 20.0, 0.85, 0.016, 0.0], "rain": [Color("#8f9aa5"), 105.0, 30.0, 0.8, 0.016, 0.30], "storm": [Color("#525a68"), 115.0, 44.0, 0.92, 0.024, 0.45],
+	"snow": [Color("#cdd5dd"), 100.0, 32.0, 0.7, 0.014, 0.40], "blizzard": [Color("#c4ced9"), 45.0, 80.0, 0.88, 0.014, 0.6],
+	"sandstorm": [Color("#c2a064"), 0.0, 75.0, 0.9, 0.016, 0.0], "heatwave": [Color("#f0e2c0"), 0.0, 9.0, 0.2, 0.012, 0.0]}
 
 var state := ""
 var shown := 0.0
 
-var _mm: MultiMeshInstance3D = null
+var _air: MeshInstance3D = null
 var _mat: ShaderMaterial = null
 var _tint := Color(1, 1, 1, 0)
 
@@ -34,42 +33,33 @@ func put(at: Vector3, p_state: String) -> void:
 	var l: Array = LOOK.get(state, LOOK["rain"])
 	_tint = Color(l[0] as Color, 0.0)
 	_mat.set_shader_parameter(&"tint", _tint)
-	_mm.position.y = float(l[1])
-	_mm.scale = Vector3(1.0, float(l[2]) / 30.0, 1.0)
+	_mat.set_shader_parameter(&"bank", Vector4(at.y + float(l[1]), float(l[2]), float(l[4]), float(l[5])))
+	_mat.set_shader_parameter(&"strands", 1.0 if state in ["rain", "storm"] else 0.0)
+	_mat.set_shader_parameter(&"middle", Vector4(at.x, at.z, SIZE_M.x, SIZE_M.y))
+	# The box holds the bank and what falls from it down to the ground, and some of the land under it: that land is not level.
+	var top := float(l[1]) + float(l[2]) * 1.4
+	(_air.mesh as BoxMesh).size = Vector3(SIZE_M.x * 2.4, top + 40.0, SIZE_M.y * 2.4)
+	_air.position.y = (top - 40.0) * 0.5
 
 
 func _build() -> void:
-	if _mm != null:
+	if _air != null:
 		return
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://scenes/valley/we/we_land_cap.gdshader")
 	var box := BoxMesh.new()
-	box.size = Vector3.ONE
 	box.material = _mat
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = box
-	mm.instance_count = BOXES
-	var eid := RealmRng.hash_string("land_cap")
-	for i in BOXES:
-		var a := RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 0) * TAU
-		var r := sqrt(RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 1))
-		var big := lerpf(44.0, 16.0, r)
-		var y := (RealmRng.draw_f01(1, eid, RealmRng.STREAM_TRV_WEATHER, i, 2) - 0.5) * 30.0 * (1.0 - r * 0.7)
-		var up := clampf(y / 15.0, 0.0, 1.0)      # the upper edge: smaller and flatter, or one of them stands there as a cube
-		big *= 1.0 - 0.45 * up
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(big, big * (0.4 - 0.18 * up), big)), Vector3(cos(a) * r * SIZE_M.x, y, sin(a) * r * SIZE_M.y).snapped(Vector3(4.0, 4.0, 4.0))))
-	_mm = MultiMeshInstance3D.new()
-	_mm.multimesh = mm
-	_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_mm)
+	_air = MeshInstance3D.new()
+	_air.mesh = box
+	_air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_air)
 
 
 func _process(dt: float) -> void:
-	if _mm == null:
+	if _air == null:
 		return
 	shown = move_toward(shown, 0.0 if state == "" else 1.0, dt / FADE_S)
-	_mm.visible = shown > 0.0
+	_air.visible = shown > 0.0
 	var a := shown * float((LOOK.get(state, LOOK["rain"]) as Array)[3]) if state != "" else minf(_tint.a, shown)
 	if a != _tint.a:
 		_tint.a = a

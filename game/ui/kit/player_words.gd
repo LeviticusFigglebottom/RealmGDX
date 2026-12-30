@@ -5,7 +5,8 @@ extends RefCounted
 ## creator), or a player-worded fallback when the journey has none.
 ## Keyed by player_slot (no player singletons); preload it, no class_name.
 
-const FALLBACK := "Traveller"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const FALLBACK := "words.traveller"
 
 static var _names: Dictionary = {}   # player_slot -> hero name
 static var _world_names: Array = []  # [[a name of our own world, what the game's world says], ...]
@@ -37,7 +38,7 @@ static func name_for(slot: int, raw: String = "") -> String:
 	if r != "" and not is_internal(r):
 		return r
 	var n := hero_name(slot)
-	return n if n != "" else FALLBACK
+	return n if n != "" else ScreenWords.w(FALLBACK)
 
 
 ## Replaces every internal handle inside a line of text with the player's name ("By Slot_0 · Belorgard" ->
@@ -84,8 +85,8 @@ static func date_words(raw: String) -> String:
 	var m := re.search(raw)
 	if m == null:
 		return raw
-	var month := String(CalendarHud.MONTH_NAMES[clampi(int(m.get_string(2)) - 1, 0, CalendarHud.MONTH_NAMES.size() - 1)])
-	return "%s%s, Year %d" % [("%d " % int(m.get_string(3))) if m.get_string(3) != "" else "", month, int(m.get_string(1))]
+	var month := String(ChronicleFormat.month_names()[clampi(int(m.get_string(2)) - 1, 0, 11)])
+	return ScreenWords.w("words.year", {"m": ("%d " % int(m.get_string(3))) if m.get_string(3) != "" else "", "month": month, "m2": int(m.get_string(1))})
 
 
 ## Every Chronicle date inside a line, said as people say it ("Y5 M06 — The war ends" -> "Ciderfall, Year 5 — The war ends").

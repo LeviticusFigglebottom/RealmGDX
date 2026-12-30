@@ -19,34 +19,54 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 static func _all(c: PoiCanvas, spec: Dictionary) -> void:
 	var side := 1.0 if c.r01() < 0.5 else -1.0              # the higher houses
 	var worn := D.wear(spec)
-	var y := D.high(c, 0.0, -3.0, 6.0)
+	# On a slope across its front the houses one climbs to stand on the lower side: their stair is not under the hill.
+	var tilt := D.top_m(c, side * 9.0, -2.0) - D.top_m(c, -side * 9.0, -2.0)
+	if tilt > 1.0:
+		side = -side
+	var y := maxi(D.high(c, 0.0, -3.0, 6.0), D.high(c, side * 8.5, -1.5, 3.5))
 	var hw := c.rrange(12.9, 14.5)
 	var top := c.rrange(6.9, 11.0)
+	# From the land to the terrace: its foot is where the land is, before it or aslant. Whoever comes from beside it goes by there.
+	var lip := Vector2(0.0, 0.9)
+	var land := c.stand.duplicate()
+	var foot := D.foot_of(c, lip, y + 1, Rect2(-14.5, -1.0, 29.0, 14.6))
+	var first := c.hooks.size()
+	D.hook(c, "way", foot.x, foot.y)
+	c.hook("way", Vector3(0.0, float(y + 1 - c.gy) * PoiCanvas.S, 0.4))
 	D.on(c, y, func() -> void:
 		_rock(c, hw, top, Vector3(c.rrange(-9.0, 9.0), c.rrange(0.0, 0.5), c.rrange(-1.2, 2.0)), Vector4(minf(hw + c.rrange(1.0, 3.6), 15.7), minf(hw + c.rrange(1.0, 3.6), 15.7), c.rrange(-3.5, 6.0), c.rrange(-3.5, 6.0)))
 		_gate(c)
 		_houses(c, side, hw, worn, spec)
-		_kiva(c, -side * 5.4, -1.2, D.used(spec, "robbed"))
-		_signs(c, side * -(hw - 1.6), D.used(spec, "read")))
-	D.sink(c, -16.0, -8.0, 16.0, 7.0, y, "rubble")
+		_kiva(c, -side * 5.4, -1.2, D.used(spec, "robbed")))
+	var sx := side * -(hw - 1.6)
+	var sy := maxi(y, D.high(c, sx, 3.4, 1.2))
+	D.on(c, sy, func() -> void: _signs(c, sx, D.used(spec, "read")))
+	D.sink(c, sx - 1.4, 1.75, sx + 1.4, 3.1, sy, "stone", land)
+	D.sink(c, -16.0, -8.0, 16.0, 7.0, y, "rubble", land)
 	# The lip of the terrace, and the steps to it from the land.
-	D.steps(c, Vector2(0.0, 1.0), Vector2(0.0, 1.0), y + 1, 2.4, "path")
+	D.grade(c, PackedVector2Array([foot, lip]), 2.4)
+	c.hooks[first]["pos"].y = D.top_m(c, foot.x, foot.y)
 	for q in [1, 3, 8, 10]:
 		if absf((float(q) - 5.5) * 2.4 - side * 5.2) < 1.9:
 			continue                                            # the bare spot for a spade
-		D.stone(c, (float(q) - 5.5) * 2.4 + c.rrange(-0.6, 0.6), c.rrange(4.6, 6.8) + absf(float(q) - 5.5) * 0.1 + (1.2 if absf(float(q) - 5.5) < 1.6 else 0.0), c.rrange(0.35, 0.8), c.rrange(0.3, 0.7), "rubble") if absf(float(q) - 5.5) > 1.2 else null
-	Own.pick(c, ["ring", "masks", "pyre", "well", "wheel", "head", "lamp", "bell"], (side if c.r01() < 0.5 else -side) * c.rrange(7.0, 12.5), c.rrange(8.6, 11.0))
+		var st := Vector2((float(q) - 5.5) * 2.4 + c.rrange(-0.6, 0.6), c.rrange(4.6, 6.8) + absf(float(q) - 5.5) * 0.1)
+		if D.near_way(PackedVector2Array([lip, foot]), st) > 2.1:
+			D.stone(c, st.x, st.y, c.rrange(0.35, 0.8), c.rrange(0.3, 0.7), "rubble")
+	var own := Vector2((side if c.r01() < 0.5 else -side) * c.rrange(7.0, 12.5), c.rrange(8.6, 11.0))
+	if D.near_way(PackedVector2Array([lip, foot]), own) < 3.0:
+		own.x = -own.x
+	Own.pick(c, ["ring", "masks", "pyre", "well", "wheel", "head", "lamp", "bell"], own.x, own.y)
 	# A piece of the brow that came down once, and lies where it lay.
 	if c.h(9, 71) < 0.65:
 		var bx := -side * c.rrange(3.4, 8.4)
 		var bz := c.rrange(6.4, 10.0)
 		var br := c.rrange(0.75, 1.5)
-		if c.is_free(bx, bz, br, br):
+		if c.is_free(bx, bz, br, br) and D.near_way(PackedVector2Array([lip, foot]), Vector2(bx, bz)) > br + 1.8:
 			for t in 3:
 				var w := snappedf(br - float(t) * 0.35, 0.25)
 				D.on(c, c.ground_m(bx, bz), func() -> void: D.box(c, "rubble", snappedf(bx, 0.5) - w, 0.0 if t > 0 else -0.5, snappedf(bz, 0.5) - w, snappedf(bx, 0.5) + w, float(t + 1) * br * 0.55, snappedf(bz, 0.5) + w * 0.8))
 			c.take(bx, bz, br, br)
-	Own.about(c, Vector2(0.0, 7.0), Vector2(5.0, 1.5), Vector2(14.0, 5.0), c.rint(1, 2), PackedVector2Array([Vector2(0.0, 14.0), Vector2(0.0, 0.0), Vector2(-side * (hw - 1.6), 4.0), Vector2(0.0, 3.0), Vector2(side * 5.2, 6.0)]), 1.7)
+	Own.about(c, Vector2(0.0, 7.0), Vector2(5.0, 1.5), Vector2(14.0, 5.0), c.rint(1, 2), PackedVector2Array([Vector2(0.0, 14.0), Vector2(0.0, 0.0), foot, Vector2(0.0, 0.0), Vector2(-side * (hw - 1.6), 4.0), Vector2(0.0, 3.0), Vector2(side * 5.2, 6.0)]), 1.7)
 	D.weather(c, spec, 0.3)
 	D.hook(c, "dig", side * 5.2, 6.0)
 
@@ -150,8 +170,8 @@ static func _houses(c: PoiCanvas, side: float, hw: float, worn: float, spec: Dic
 	c.lamp_light("ember", Vector3(side * 7.4, roof + 1.0, -3.6), 1.5, 14.0)
 	c.flame(Vector3(side * 7.4, roof + 0.375, -3.65), 0.6)
 	c.hook("smoke", Vector3(side * 7.4, roof + 0.6, -3.65))
-	# Up the stair and into a room on the roofs.
-	for w: Vector3 in [Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.45), Vector3(8.6, 1.625, -2.45), Vector3(5.65, roof, -2.45), Vector3(4.9, roof, -4.3)]:
+	# Past the doors (whoever stands in the first room comes out by its own), up the stair and into a room on the roofs.
+	for w: Vector3 in [Vector3(4.6, 0.125, -1.0), Vector3(11.7, 0.125, -1.2), Vector3(11.1, 0.375, -2.45), Vector3(8.6, 1.625, -2.45), Vector3(5.65, roof, -2.45), Vector3(4.9, roof, -4.3)]:
 		c.hook("way", Vector3(side * w.x, w.y, w.z))
 	c.hook("inside", Vector3(side * 4.9, roof, -6.0))
 	# What is to be found: jars set down before the first door.

@@ -1524,7 +1524,7 @@ func _yard_props(box: Rect2i, excl: Rect2i, gate_rect: Rect2i, slot: int) -> voi
 				for ox in range(-5, 6):
 					if ox * ox + oz * oz <= r * r:
 						volume.set_voxel(c.x - 6 + ox, g + yy, c.y + oz,
-								pal.pick(&"iron" if (yy == 3 or yy == 9) else &"plank", ox, yy, oz))
+								pal.pick(pal.made_of(&"metal") if (yy == 3 or yy == 9) else &"plank", ox, yy, oz))
 		for yy in range(1, 9):
 			for oz in range(-3, 5):
 				for ox in range(2, 10):
@@ -2000,12 +2000,12 @@ func _lantern_post(cx: int, cz: int) -> void:
 				volume.set_voxel(cx + ox, yy, cz + oz, pal.pick(&"oak", cx + ox, yy, cz + oz))
 	for dx in range(2, 7):
 		volume.set_voxel(cx + dx, y + 39, cz, pal.pick(&"oak", dx, 39, cz))
-	volume.set_voxel(cx + 5, y + 38, cz, pal.groups[&"iron"][0])
+	volume.set_voxel(cx + 5, y + 38, cz, pal.groups[pal.made_of(&"metal")][0])
 	for yy in range(y + 33, y + 38):
 		for ox in 2:
 			for oz in 2:
 				var cap := yy == y + 33 or yy == y + 37
-				volume.set_voxel(cx + 5 + ox, yy, cz + oz, pal.groups[&"iron"][1] if cap else pal.groups[&"lamp"][0])
+				volume.set_voxel(cx + 5 + ox, yy, cz + oz, pal.groups[pal.made_of(&"metal")][1] if cap else pal.groups[&"lamp"][0])
 	anchors.lamps.append(Vector3i(cx + 5, y + 35, cz))
 
 
@@ -2016,7 +2016,7 @@ func _signpost(cx: int, cz: int) -> void:
 	for yy in range(y - 2, y + 41):
 		for ox in 2:
 			for oz in 2:
-				var g: StringName = &"iron" if yy == y + 39 else &"oak"
+				var g: StringName = pal.made_of(&"metal") if yy == y + 39 else &"oak"
 				volume.set_voxel(cx + ox, yy, cz + oz, pal.pick(g, cx + ox, yy, cz + oz))
 	# Carved stepped post finial cap at y + 41.
 	for ox in 2:

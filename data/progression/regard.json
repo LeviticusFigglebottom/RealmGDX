@@ -878,6 +878,13 @@
    "broken_note": "You said you would stand it, and nobody came."
   }
  },
+ "keepers": {
+  "dear_bp": 15000,
+  "refuse": "{name} puts both hands flat on the wares. \"Not while the watch is asking for you. Answer for it at the assize, and then come back.\"",
+  "dear": "{name} looks at you, and then along the street for the watch. \"I'll serve you. It costs half as much again, and I never saw you.\"",
+  "warn": "{name} speaks low. \"Buy what you came for, and be quick. The watch was here asking after you.\"",
+  "smith": "\"Not today. I'll not have the watch walking into my forge for you. Settle it at the assize first.\""
+ },
  "words": {
   "room_card": "The room is kept at half the price for a {rank} of the realm.",
   "room_said": "Half, for a {rank}. You keep the road quiet, and that's my trade walking in unhurt."

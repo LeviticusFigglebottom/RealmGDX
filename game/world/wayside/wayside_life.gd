@@ -41,6 +41,7 @@ var _sites: Array = []
 var _roads: Dictionary = {}
 var _junctions: Array = []
 var _others: Array = []         # the country's other settlements, Vector3(x, z, radius)
+var _grounds_of: Array = []     # the plan (ValleyPlaces.plan_list) whose grounds the sites keep clear of
 var _for_world := 0
 var _res: Dictionary = {}
 var _res_key := ""
@@ -55,7 +56,6 @@ var _open: Dictionary = {}
 var _last_pos: Dictionary = {}    # slot -> Vector3
 var _next_check: Dictionary = {}  # slot -> walked_m of the next animal check
 var _crossings: Dictionary = {}   # slot -> Array of {herd, species, born, pos, draw, seen}
-var _lv_ref: WeakRef = null
 var _style: RigStyle = null
 
 
@@ -101,8 +101,11 @@ func sites(lv: Node) -> Array:
 func _ensure_sites(lv: Node) -> void:
 	var w: Object = lv.get(&"world")
 	var wid := w.get_instance_id() if w != null else 0
-	if wid == _for_world and not _roads.is_empty():
+	var pl := _places(lv)
+	var plan: Array = pl.plan_list if pl != null else []
+	if wid == _for_world and not _roads.is_empty() and is_same(plan, _grounds_of):
 		return
+	_grounds_of = plan
 	_for_world = wid
 	_roads.clear()
 	_sites.clear()
@@ -127,15 +130,41 @@ func _ensure_sites(lv: Node) -> void:
 			"klass": String(r.get("klass", "")), "biome": String(rb.get(id, hb))}
 	var anchors: Array = []
 	var ls: Object = w.get(&"landscape") if w != null else null
-	var plan: Variant = ls.get(&"site_plan") if ls != null else null
-	var grammar: Variant = (plan as Object).get(&"grammar") if plan is Object else null
+	var site_plan: Variant = ls.get(&"site_plan") if ls != null else null
+	var grammar: Variant = (site_plan as Object).get(&"grammar") if site_plan is Object else null
 	if grammar is Object and (grammar as Object).has_method(&"get_vignette_anchors"):
 		anchors = (grammar as Object).call(&"get_vignette_anchors")
 	var water := Callable()
 	if ls != null and ls.has_method(&"_query_river_info"):
 		water = func(x: float, z: float) -> float: return float((ls.call(&"_query_river_info", x, z) as Vector2).x)
 	_others = _other_towns(w)
-	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others)
+	_sites = WaysideModel.sites_for(d, _roads, anchors, water, _junctions, Vector2.ZERO, _others, grounds_of(pl))
+
+
+static func _places(lv: Node) -> ValleyPlaces:
+	var vl := ValleyLife.of(lv)
+	return vl.provider("places") as ValleyPlaces if vl != null else null
+
+
+## Every wild place's own ground as the road's scenes see it, Vector3(x, z, radius).
+static func grounds_of(pl: ValleyPlaces) -> Array:
+	var out: Array = []
+	if pl != null:
+		for p: Dictionary in pl.plan_list:
+			out.append(ground_of(p, pl.reach_of(String(p["id"]))))
+	return out
+
+
+## One place's ground: as far as its own prompt reaches (or its body stands) and a scene's prompt beyond that, so the two never
+## offer themselves to the same man at the same spot.
+static func ground_of(p: Dictionary, reach_m: float) -> Vector3:
+	var at: Vector3 = p["pos"]
+	return Vector3(at.x, at.z, maxf(reach_m, float(p.get("radius", 0.0))) + scene_reach_m())
+
+
+## How far from its spot a scene by the road is offered.
+static func scene_reach_m() -> float:
+	return float(WaysideModel.dens(WaysideModel.doc()).get("reach_m", 4.5)) + 2.5
 
 
 ## The country's settlements besides the walked one, Vector3(x, z, radius); [] with the country off.
@@ -301,7 +330,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for sc: Dictionary in scenes_now(lv):
 		var sp: Vector2 = sc["pos"]
 		var crowd := bool(sc["unique"])
-		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else float(dd.get("reach_m", 4.5)) + 2.5
+		var reach := float(dd.get("watch_reach_m", 14.0)) if crowd else scene_reach_m()
 		if sp.distance_to(p2) > reach + 1.0:
 			continue
 		var cp := _ground_v3(lv, sp)
@@ -345,7 +374,6 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
-	_lv_ref = weakref(lv)
 	var pa: Variant = lv.get(&"player_actor")
 	if _session(lv) == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
@@ -400,7 +428,11 @@ func open_card(lv: Node, sc: Dictionary) -> Dictionary:
 		title = String(spec.get("title", kind))
 		var night := WaysideModel.is_night(d, float(f["hour"]))
 		var bk := "body_night" if night and spec.has("body_night") else "body_day"
-		if spec.has("body_" + String(f["season"])):
+		var falls := "snow" if String(f["sky_asks"]) == "wet" and WeatherActs.rain01(_session(lv)) <= 0.0 else String(f["sky_asks"])
+		var sky := "body_" + falls + ("_night" if night else "")      # cloud WE: nobody sits barefoot in the rain
+		if String(f["sky_asks"]) != "" and spec.has(sky):
+			bk = sky
+		elif spec.has("body_" + String(f["season"])):
 			bk = "body_" + String(f["season"])
 		body = WaysideModel.fill(d, String(spec.get(bk, spec.get("body_day", ""))), v)
 		choice_ids = spec.get("choices", ["leave"])
@@ -669,6 +701,8 @@ func _sync_bodies(lv: Node, pos: Vector3) -> void:
 		if not _bodies.has(id):
 			_bodies[id] = _make_body(lv, want[id])
 		_fill_body(lv, _bodies[id], want[id], rigs)
+		if bool(want[id]["fire"]) and String(want[id]["kind"]) != "charcoal":
+			camp_fire(_bodies[id]["root"], WeShelter.fire_burns(WeatherActs.state(_session(lv)), WeatherActs.strength(_session(lv))))
 
 
 func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
@@ -687,9 +721,20 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 		fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
 		fire.light_energy = 1.6
 		fire.omni_range = 7.0
+		fire.name = "Fire"
 		fire.position = Vector3(0, 0.5, 0)
 		root.add_child(fire)
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
+
+
+## Cloud WE: a camp's open fire goes down while it rains or snows on it; after it, it is lit again. (A charcoal clamp lies under earth and smokes on.)
+static func camp_fire(root: Node3D, burns: bool) -> void:
+	var light := root.get_node_or_null(^"Fire") as OmniLight3D
+	if light != null:
+		light.visible = burns
+	var smoke := root.get_node_or_null(^"Smoke") as CPUParticles3D
+	if smoke != null:
+		smoke.emitting = burns
 
 
 ## A column of smoke (a charcoal clamp's thick and slow, a camp fire's thin): one CPUParticles3D, a few quads.
@@ -775,9 +820,14 @@ func _fill_body(lv: Node, b: Dictionary, sc: Dictionary, rigs: CrowdRigFactory) 
 
 
 func _pose_bodies(dt: float) -> void:
+	if _bodies.is_empty():
+		return
+	var by_id := {}
+	for s: Dictionary in _res.get("scenes", []):      # as they were worked out at the last thought: the day's facts are not asked again for every body
+		by_id[String(s["id"])] = s
 	for id: String in _bodies.keys():
 		var b: Dictionary = _bodies[id]
-		var sc := {} if _lv_ref == null or _lv_ref.get_ref() == null else scene_by_id(_lv_ref.get_ref() as Node, id)
+		var sc: Dictionary = by_id.get(id, {})
 		if sc.is_empty():
 			continue
 		var cast: Array = sc["cast"]
@@ -916,22 +966,36 @@ func _tick_crossings(lv: Node, slot: int, pos: Vector3, _dt: float) -> void:
 	_crossings[slot] = keep
 
 
-## Riders, carts and parties on the road (RoadTraffic's roster, part 1's roadlife parties): what a crossing herd bolts from.
+## Riders, carts and parties on the road (RoadTraffic's live groups, part 1's roadlife parties): what a crossing herd
+## bolts from. Reads RoadTraffic.groups directly without allocating a roster Dictionary per group every frame (F2 perf).
 func _riders(lv: Node) -> Array:
 	var out: Array = []
 	var ad: Variant = lv.get(&"ai_director")
 	var tr: Variant = (ad as Object).get(&"traffic") if ad is Object and ad != null and is_instance_valid(ad) else null
-	if tr is Object and tr != null and is_instance_valid(tr) and (tr as Object).has_method(&"roster"):
+	if tr is RoadTraffic and is_instance_valid(tr):
+		for g: RoadTraffic.Group in (tr as RoadTraffic).groups:
+			if g.moving:
+				out.append(g.pos)
+	elif tr is Object and tr != null and is_instance_valid(tr) and (tr as Object).has_method(&"roster"):
 		for g: Variant in (tr as Object).call(&"roster"):
 			if g is Dictionary and bool((g as Dictionary).get("moving", false)):
 				out.append((g as Dictionary)["pos"])
 	var vl := ValleyLife.of(lv)
 	var rl: Object = vl.provider("roadlife") if vl != null else null
 	var pa: Variant = lv.get(&"player_actor")
-	if rl != null and rl.has_method(&"parties_near") and pa is Node3D:
-		for p: Variant in rl.call(&"parties_near", lv, (pa as Node3D).global_position, 120.0):
-			if p is Dictionary and (p as Dictionary).get("pos") is Vector3:
-				out.append((p as Dictionary)["pos"])
+	if rl != null and pa is Node3D:
+		var pp := (pa as Node3D).global_position
+		if rl is RoadLife and (rl as RoadLife)._real_t > 0.0:
+			# Reuse RoadLife's already-extrapolated 200 m ring instead of rebuilding RoadParties every frame.
+			for p_v: Variant in (rl as RoadLife)._near:
+				if p_v is Dictionary and (p_v as Dictionary).get("pos") is Vector3:
+					var pos3 := (p_v as Dictionary)["pos"] as Vector3
+					if Vector2(pos3.x - pp.x, pos3.z - pp.z).length_squared() <= 14400.0:
+						out.append(pos3)
+		elif rl.has_method(&"parties_near"):
+			for p: Variant in rl.call(&"parties_near", lv, pp, 120.0):
+				if p is Dictionary and (p as Dictionary).get("pos") is Vector3:
+					out.append((p as Dictionary)["pos"])
 	return out
 
 
@@ -939,13 +1003,15 @@ func _herd_centre(lv: Node, herd: int) -> Vector3:
 	var wl := _wildlife(lv)
 	if wl == null:
 		return Vector3.INF
-	var ms: Array = wl.herd_members(herd)
-	if ms.is_empty():
+	var sum := Vector3.ZERO
+	var count := 0
+	for a: WildlifeHerds.Animal in wl.animals:
+		if a.herd == herd:
+			sum += Vector3(a.pos.x, a.y + a.lift, a.pos.y)
+			count += 1
+	if count == 0:
 		return Vector3.INF
-	var c := Vector3.ZERO
-	for m: Dictionary in ms:
-		c += m["pos"] as Vector3
-	return c / float(ms.size())
+	return sum / float(count)
 
 
 func _crossing_of(lv: Node, herd: int) -> Dictionary:

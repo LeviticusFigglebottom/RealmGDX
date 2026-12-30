@@ -291,9 +291,9 @@ func _place_watch() -> void:
 	var ai: Variant = host.get(&"ai_director")
 	if ai != null and is_instance_valid(ai):
 		nav = (ai as Object).get(&"nav")
-	var gate := ValleySiege.TOWN_ANCHOR + d * float(WATCH_DIST[0])
+	var gate := vs.middle() + d * vs.out_m(float(WATCH_DIST[0]), d)
 	for dist: float in WATCH_DIST:
-		var p := ValleySiege.TOWN_ANCHOR + d * dist
+		var p := vs.middle() + d * vs.out_m(dist, d)
 		if nav == null or int((nav as Object).call(&"box_index_at", Vector2(p.x, p.z), 2.2)) < 0:
 			gate = p
 			break
@@ -392,7 +392,11 @@ func _force_any(vs: ValleySiege, s: Object) -> Dictionary:
 		if d < bd:
 			bd = d
 			best = p
-	if best.is_empty():
+	if best.is_empty():                    # nobody's host is out: the siege is laid in the name of another realm, with none of its men in the Chronicle
+		for r: Dictionary in s.chronicle.call(&"get_realms"):
+			if bool(r.get("alive", false)) and int(r.id) != int(me.get("owner", 0)) and int(r.get("leader", 0)) != 0:
+				vs.begin(s, sid, 0, int(r.id), int(me.get("owner", 0)), Vector2(1.0, 0.0), true)
+				return {"ok": true, "army": 0}
 		return {"ok": false}
 	vs.begin(s, sid, int(best.id), int(best.owner), int(me.get("owner", 0)),
 		Vector2(float(int(best.x) - int(me.get("x", 0))), float(int(best.z) - int(me.get("z", 0)))), true)

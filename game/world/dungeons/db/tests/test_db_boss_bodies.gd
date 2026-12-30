@@ -10,6 +10,7 @@ extends SceneTree
 ##        had; who left the fight finds him whole; a save without the field is as it was, byte for byte
 ##   BB5  a hall too low, for the rule or for him, reads "low" and only drops what needs the height: he fights on in it
 ##   BB6  an arm he lost to his own false stroke (rec.maimed_s) leaves him the plain blow alone (planted beside it: whole)
+##   BX   one stroke is one stroke: in mid-swing, from behind, in his last phase, at most `deal_k_max` plain blows (planted: more)
 ##   planted: BF1 one reach for every blow is caught by BB2's measure; BF2 a boss who turns his face and strikes meanwhile;
 ##        BF3 a load that gives him less health than he was left with
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_boss_bodies.gd
@@ -73,7 +74,7 @@ func _stand(as_saved := false) -> void:
 	for k: String in ["roster", "best_pre", "occupants", "pack_bodies"]:
 		if pr.get(k) is Array or pr.get(k) is Dictionary:
 			pr[k] = pr[k].duplicate(true)
-	world.site_dungeons._pending[SLOT] = {lv: {level = lv, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
+	world.site_dungeons._pending[SLOT] = {lv: {level = lv, plan = plan, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
 	world.mount(SLOT, lv)
 	bot.level = lv
 	bl = bot.boss_live()
@@ -280,6 +281,7 @@ func _run() -> void:
 	DbBossLive.forget(vs)
 	_stand(true)
 	_ok("BB4", bl.fight.phase == 0 and is_equal_approx(float((bl.boss_rec().ai as MonsterAI).hp), full), "who left the fight finds him whole")
+	_cap()
 	bot._teardown()
 	world.release()
 	root.remove_child(world)
@@ -292,3 +294,28 @@ func _run() -> void:
 ## Fair to the boss: no less than he was left with, and no more than whole.
 static func fair(hp: float, left: float, full: float) -> bool:
 	return hp >= left and hp < full
+
+
+## BX: one stroke is one stroke. The hero in mid-swing, his back to the lord, the lord's heaviest shape in his last phase: what
+## lands is no more than bosses.json `deal_k_max` plain blows; with the rule taken off (planted) it is.
+func _cap() -> void:
+	_stand()
+	var rec := bl.boss_rec()
+	var plain := float((rec.ai as MonsterAI).species_data["stats"]["damage"])
+	var most := plain * float((DbBossBook.rules().body_band as Dictionary).deal_k_max)
+	rec["deal_k"] = 2.0
+	rec["blow_cone_deg"] = 0.0
+	var got: Array = []
+	for capped: bool in [true, false]:
+		var was: float = rec.blow_max
+		if not capped:
+			rec.erase("blow_max")
+		var at := bl.best.cell_to_world(rec.cell)
+		bot.hero.global_position = at + Vector3(0.0, 0.0, 1.5)
+		bot.hero.rotation.y = 0.0                      # away from him
+		bot.hero.fsm.state = ActionFSM.State.WINDUP
+		bot.hero.vitals.hp = bot.hero.vitals.max_hp
+		got.append(float(bl.best._blow(rec, bot.hero, plain).get("damage", 0.0)))
+		rec["blow_max"] = was
+	_ok("BX", got[0] > plain and got[0] <= most + 0.01, "a stroke that finds him in mid-swing weighs %.0f, at most %.0f (two plain blows)" % [got[0], most])
+	_ok("BX", got[1] > most + 0.01, "planted: without the rule it weighs %.0f" % got[1])

@@ -88,6 +88,19 @@ func projectile_sweep(from: Vector3, to: Vector3, _shot: Object = null) -> Dicti
 	return best
 
 
+## The beasts within `reach` of `at`, for the distance a shot is meant for (ShotDepth): [{id, mid, half}].
+func shot_marks(at: Vector3, reach: float) -> Array:
+	var out: Array = []
+	var w := herds()
+	if w != null:
+		for a: WildlifeHerds.Animal in w.animals:
+			if absf(a.pos.x - at.x) < reach and absf(a.pos.y - at.z) < reach:
+				var tall := float(kind(a.species).get("tall", 0.0))
+				if tall > 0.0:
+					out.append({"id": "beast:%d" % a.id, "mid": Vector3(a.pos.x, a.y + a.lift + tall * 0.5, a.pos.y), "half": tall * 0.5})
+	return out
+
+
 func register_projectile_hit(info: Dictionary) -> Dictionary:
 	var id := String(info.get("target_id", ""))
 	if not id.begins_with("beast:"):
@@ -182,7 +195,7 @@ func dress(slot: int, place_id: String) -> Dictionary:
 	WildHunt.give_hide(land.host, hide)
 	land.pass_time(int(k["dress_min"]))
 	var said := ValleyLand.line(("stalk_dressed_hide" if hide > 0 else "stalk_dressed") if qty > 0 else "stalk_scraps") % ([String(k["name"]), qty] if qty > 0 else [String(k["name"])])
-	return {"ok": true, "qty": qty, "hide": hide, "line": (said + " " + RealmLawLife.took_game(land.host, slot)).strip_edges()}      # cloud U: the realm's forest law
+	return {"ok": true, "qty": qty, "hide": hide, "line": (said + " " + ("" if bool(c.get("kept", false)) else RealmLawLife.took_game(land.host, slot))).strip_edges()}      # cloud U: the realm's forest law, but for a deer that was somebody's own: one deed, not two
 
 
 func _clear_away(id: int) -> void:

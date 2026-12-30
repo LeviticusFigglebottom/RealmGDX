@@ -2,9 +2,10 @@ extends "res://tools/visual_audit/ui_review.gd"
 ## The compass and the map as a player meets them: a journey begun the guided way through the real launcher, then the
 ## HUD at a few places of the guided day and the map page, near and whole. Windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/compass_map_frames.gd -- out=<dir> only=start begin=guided
-##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map]
+##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening,plates]   (country, opening: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
+const Book := preload("res://ui/map/place_book.gd")
 const STANDS := [["road", Vector2(0, 40), Vector2(0, -20)], ["square", Vector2(-4, -14), Vector2(-23, -24)], ["away", Vector2(-10, -8), Vector2(30, 60)]]
 
 var _shots := PackedStringArray(["hud", "steps", "map"])
@@ -47,8 +48,34 @@ func _world() -> void:
 		v.atmosphere_rig.set_hour(23.0, true)
 		await _go(v, Vector2(30, 40), Vector2(60, 70), 5.0)
 		await _shoot("h3_corners_night", 4)
+	if "plates" in _shots:
+		await _plates(v)
 	if "map" in _shots:
 		await _map(v)
+	if "opening" in _shots:
+		await _opening(v)
+	if "country" in _shots:
+		await _country(v)
+
+
+## The HUD's plates with their words, over a crown of leaves and the sky: the place's name, the goal in two lines, the feedback
+## in two, the prompt; then the target's bar in the name's place.
+func _plates(v: LivingValley) -> void:
+	await _go(v, Vector2(30, 40), Vector2(60, 70), 3.0)
+	ValleyOrientation.of(v).choose("skip")        # with the guide gone the goal has its own line: two lines at home
+	await _seconds(2.0)
+	_note("goal line: %s, shown %s" % [v.hud.goal_text(), v.hud.is_goal_visible() if v.hud.has_method(&"is_goal_visible") else "?"])
+	v.hud.set_process(false)                      # what stands on it now stays
+	v.hud.show_prompt("[@interact] Talk to Marta")
+	for s: Array in [["p1_name", "Northern Pine Uplands & Quarry"], ["p2_target", ""]]:
+		v.hud.show_toast("The ground near Evebrook would not hold. You were set down on firm land, some 220 paces south of it.", 30.0)
+		if String(s[1]) != "":
+			v.hud.show_location_banner(s[1], "Golden Afternoon", 30.0)
+		else:
+			v.hud.set_lock_target(true, "Bandit Cleaver", 0.6, 0.8, "Outlaws of the Quarry")
+		await _seconds(0.6)
+		await _shoot(String(s[0]))
+	v.hud.set_process(true)
 
 
 ## Each step of the guided day from one place on the square, facing its goal, then with it at the side and behind.
@@ -114,6 +141,113 @@ func _where(v: LivingValley) -> void:
 		v.hud.call(&"_sign_at"), (v.hud.get(&"_goal_sign") as Control).position, cam.unproject_position(a.global_position), cam.unproject_position(a.global_position + Vector3.UP * a.figure_height), v.get_viewport().get_visible_rect().size])
 
 
+## The one map from the whole country down to the green, about home, a village far out and bare land.
+func _country(v: LivingValley) -> void:
+	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
+	var mk := MapKnowledge.of(v.session)
+	var towns: Array = v.world.hamlet_places
+	var far: Vector2 = towns[-1]["pos"] if not towns.is_empty() else Vector2(600, 600)
+	for i in 14:                          # as if he had ridden there and seen the road's country
+		var p := far * i / 13.0
+		mk.reveal(0, Vector3(p.x, 0, p.y), 70.0)
+	var heard := _knows(v, mk)
+	host.open_screen(&"map")
+	var c: Control = host.map_screen.get(&"_map_canvas")
+	for s: Array in [["n0_opens", 0.0, Vector2.ZERO], ["n1_whole", -1.0, Vector2.ZERO], ["n2_home_wide", 1500.0, Vector2.ZERO], ["n3_home_700", 700.0, Vector2.ZERO],
+			["n4_village_near", 260.0, far], ["n5_village_wide", 900.0, far]]:
+		host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD if float(s[1]) < 0.0 else MapScreen.ZOOM_LOCAL)
+		if float(s[1]) > 0.0:
+			c.set(&"_free_span", s[1])
+			c.set(&"_free_at", s[2])
+			c.call(&"redraw")
+			c.call(&"ask_finer")
+		await _seconds(0.5)
+		var until := Time.get_ticks_msec() + 25000
+		while Time.get_ticks_msec() < until and v.world.landscape.get_meta(&"chart_lands", []).any(func(g: RefCounted) -> bool: return not g.get(&"ready")):
+			await process_frame
+		await _seconds(1.5)
+		await _shoot(String(s[0]))
+	c.grab_focus()
+	c.call(&"hold", true)
+	await _seconds(0.5)
+	await _shoot("n6_in_his_hand")
+	c.call(&"hold", false)
+	host.map_screen.select_site(heard)
+	await _seconds(2.0)
+	await _shoot("n7_a_rumour_chosen")
+	host.close()
+	var near := _flat(Book.provider(v).country_list[1]["pos"])
+	await _go(v, near + Vector2(70, 40), near, 1.5)
+	var firm := Time.get_ticks_msec() + 90000
+	while bool(v.world.call(&"is_held", v.player_actor)) and Time.get_ticks_msec() < firm:      # the travel card is up until the ground is
+		await process_frame
+	await _seconds(4.0)
+	await _shoot("n8_compass_out_there", 4)
+	await _opening(v)
+	host.open_screen(&"map")
+	host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
+	await _seconds(1.0)
+	await _shoot("n9_every_place_known")
+	host.close()
+
+
+## How long the page takes with every place known, five times (`shots=opening`: the first of them is the first of the journey).
+func _opening(v: LivingValley) -> void:
+	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
+	var pl := Book.provider(v)
+	pl.ensure_plan(v)
+	for r: Dictionary in pl.country_list:
+		pl.discover(v, String(r["id"]), true)
+	await _seconds(1.0)
+	for i in 5:
+		var t := Time.get_ticks_usec()
+		host.open_screen(&"map")
+		var made := Time.get_ticks_usec() - t
+		await process_frame
+		await process_frame
+		_note("the map opens (%d) with %d places known: %.0f ms, %.0f ms to the second frame" % [i + 1, pl.country_list.size(), made / 1000.0, (Time.get_ticks_usec() - t) / 1000.0])
+		await _seconds(0.5)
+		if i == 0 or i == 4:                          # what an opening is made of, each part by itself
+			var page := host.map_screen
+			var parts := {}
+			var sites: Array = page.get(&"_sites")
+			for part: Array in [["chart read", (page.get(&"_chart_source") as Callable).bind(sites)], ["whole page written", Callable(page, &"_render_all")], ["column", Callable(page, &"_render_inspector")]]:
+				t = Time.get_ticks_usec()
+				(part[1] as Callable).call()
+				parts[part[0]] = "%.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0)
+			_note("its parts: %s" % parts)
+		host.close()
+		await _seconds(0.5)
+
+
+static func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+## Of the country's places a third seen, some of these stood at, a third heard of and the rest nothing to him; one heard of.
+func _knows(v: LivingValley, mk: MapKnowledge) -> int:
+	var pl := Book.provider(v)
+	pl.ensure_plan(v)
+	var ru := ValleyRumours._provider(v, "rumours") as ValleyRumours
+	var out := 0
+	for i in pl.country_list.size():
+		var r: Dictionary = pl.country_list[i]
+		var id := String(r["id"])
+		var e: Dictionary = pl.wp.places.get(String(r["poi"]), {})
+		if i % 3 == 1:
+			pl.discover(v, id, true)
+			mk.reveal(0, r["pos"], 60.0)
+			if i % 2 == 1:
+				mk.set_been(0, id, 1)
+		elif i % 3 == 2 and not e.is_empty():
+			var words := "they say %s lies out that way" % String(e["title"])
+			var rid := ru.book(v).add(0, {"subject": "place:" + id, "topic": "wonder", "name": String(e["title"]), "pos": [roundi(r["pos"].x), roundi(r["pos"].z)], "road": "", "claim_topic": "wonder", "claim_level": 1,
+				"intended": "true", "teller_kind": "innkeeper", "teller_id": "marta", "teller_name": "Marta", "day": 0, "tick": 5, "text": words, "way": "", "mark": words}, 0, 64)
+			mk.mark(0, {"id": rid, "kind": "rumour", "pos": r["pos"], "words": words, "source": "Marta", "truth": "true", "state": "rumoured", "tick": 5})
+			out = Book.id_of(id)
+	return out
+
+
 func _map(v: LivingValley) -> void:
 	var host: PlayerScreensHost = v.hud_orchestrator.screens_host
 	var t := Time.get_ticks_usec()
@@ -124,4 +258,10 @@ func _map(v: LivingValley) -> void:
 	host.map_screen.set_zoom_mode(MapScreen.ZOOM_WORLD)
 	await _seconds(0.5)
 	await _shoot("m2_map_whole_valley")
+	for b: String in ["SurveyButton", "Mark_shelter"]:
+		(host.map_screen.find_child(b, true, false) as Button).pressed.emit()
+		await _seconds(0.3)
+	host.map_screen.set_zoom_mode(MapScreen.ZOOM_LOCAL)
+	await _seconds(0.5)
+	await _shoot("m3_looked_about_and_marked")
 	host.close()

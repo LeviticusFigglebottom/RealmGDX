@@ -30,7 +30,7 @@ static func hourly(s: Object) -> void:
 	var cmds: Array = []
 	# INTENT: schedules
 	for id: int in ids:
-		if not _npc_active(s, id):
+		if not _npc_active(s, id) or s.is_visitor(id):       # another town's people keep their own day
 			continue
 		var c := _schedule_intent(s, id, h)
 		if not c.is_empty():
@@ -40,7 +40,7 @@ static func hourly(s: Object) -> void:
 	s.town_mood = TownPressure.ease(int(s.town_mood), int(s.town_pressure) * 10)
 	# needs + mood (per person, order-free)
 	for id: int in ids:
-		if (int(s.persons[id].flags) & E.P_ALIVE) == 0:
+		if (int(s.persons[id].flags) & E.P_ALIVE) == 0 or s.is_visitor(id):
 			continue
 		_needs_and_mood(s, id)
 	# INTENT: rumour exchange at shared tables, guard decisions
@@ -87,6 +87,8 @@ static func nightly(s: Object) -> void:
 			if not keen or keeps_quiet(s, id, int(r.event)):
 				continue
 			for g: int in guards:
+				if int(s.persons[g].residence) != int(s.persons[id].residence):
+					continue                                   # each town's people tell their own watch
 				if s.info_row(g, int(r.event)).is_empty():
 					cmds.append({"op": OP_TELL, "order": OP_TELL, "issuer": id, "seq": int(r.event) & 0xFFFF, "target": g,
 						"event": int(r.event), "extra_dist": 0, "salience": 230})
@@ -202,16 +204,6 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
-## `who` took coin to see nothing (a Bribe that was taken: its payload holds the coin): they neither act on it nor tell it.
-## (QA: the sergeant pocketed ten coppers and fined the player for the bribe next morning.) Whoever else saw it may.
-static func is_bought(ev: Dictionary, who: int) -> bool:
-	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed") or E.DEED_KINDS[int(ev.deed_kind)] != &"Bribe":
-		return false
-	var pay: Variant = ev.get("payload", [])
-	return pay is Array and not (pay as Array).is_empty() and int((pay as Array)[0]) > 0 \
-		and (ev.get("actors", []) as Array).any(func(a: Array) -> bool: return int(a[0]) == who and int(a[1]) != E.R_AGENT and int(a[1]) != E.R_WITNESS)
-
-
 ## Tests only (test_life_silence, the planted faults): the mark is ignored by whoever tells; fear never ends.
 static var planted_mark_ignored := false
 static var planted_fear_forever := false
@@ -222,7 +214,7 @@ const FEAR_MAX_DAYS := 7
 ## `who` says nothing of crime `ev_id`: they took coin over it, or are still afraid to speak (PersonStore.silence).
 ## They neither tell it, nor act on it, nor stand up in court with it; what they know they still know.
 static func keeps_quiet(s: Object, who: int, ev_id: int) -> bool:
-	if is_bought(s.events.get(ev_id, {}), who):
+	if Judge.took_bribe(s, who, s.events.get(ev_id, {})):
 		return true
 	if planted_mark_ignored:
 		return false
@@ -248,7 +240,7 @@ static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	# Nor is a blow in self-defence, when the deed says so (lane N): the road's toll-takers are no Persons of the town, so
 	# the rule above never saw them, and the watch hunted the traveller they had set upon.
 	var pay: Variant = ev.get("payload", [])
-	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & E.DF_SELF_DEFENCE) != 0:
+	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & (E.DF_SELF_DEFENCE | E.DF_SETTLED)) != 0:
 		return false
 	return true
 
@@ -570,6 +562,19 @@ static func apply_deed(s: Object, d: Dictionary) -> void:
 			_on_defeat(s, ev_id, agent, victim, d)
 		&"Yield":
 			_on_yield(s, ev_id, agent, victim)
+		&"Kill":
+			if victim != 0 and s.persons.has(victim) and not s.is_player(victim):
+				s.persons[victim].flags = int(s.persons[victim].flags) & ~E.P_ALIVE
+				s._touch("persons", victim)
+			# Only a crime makes an outlaw: whoever cuts down a robber in self-defence is none (_is_crime_event).
+			if agent != 0 and s.is_player(agent) and witnesses.size() > 0 and _is_crime_event(ev, s):
+				s.persons[agent].flags = int(s.persons[agent].flags) | E.P_OUTLAW
+				s._touch("persons", agent)
+				for w: Variant in witnesses:
+					var wid := int(w)
+					if wid != 0 and _is_guard(s, wid) and (s.goals.get(wid, {}) as Dictionary).is_empty():
+						_apply_goal(s, {"issuer": wid, "target": agent, "event": ev_id})
+						break
 	# A witness silenced (DialogueService): the crimes the coin or the threat was about. Coin is for good, fear for days.
 	if s.persons.has(victim) and (kname == &"Threaten" or (kname == &"Bribe" and coin > 0)):
 		var about: Array = d.get("silences", [])
@@ -598,13 +603,14 @@ static func _move_coin(s: Object, from: int, to: int, coin: int) -> void:
 		s._touch("persons", to)
 
 
-## The guard already holding an arrest goal for crime `ev_id`, or 0.
+## The guard already holding an arrest goal for crime `ev_id`, or 0. The dead and the captive hold none: another takes it.
 static func _warrant_holder(s: Object, ev_id: int) -> int:
 	var keys: Array = s.goals.keys()
 	keys.sort()
 	for g: int in keys:
 		var gl: Dictionary = s.goals[g]
-		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id:
+		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id and s.persons.has(g) \
+				and (int(s.persons[g].flags) & (E.P_ALIVE | E.P_CAPTIVE)) == E.P_ALIVE:
 			return g
 	return 0
 
@@ -634,6 +640,10 @@ static func _arrester_of(s: Object, who: int) -> int:
 	return 0
 
 
+## Tests only, the planted fault: a brawl fills his purse by itself, as it did.
+static var planted_spoils := false
+
+
 ## Defeat (combat/defeat.json): the sim draws the outcome on TRV_Defeat; the outcome opens a Situation.
 static func _on_defeat(s: Object, ev_id: int, victor: int, loser: int, d: Dictionary) -> void:
 	if loser == 0:
@@ -648,6 +658,8 @@ static func _on_defeat(s: Object, ev_id: int, victor: int, loser: int, d: Dictio
 		s.persons[victor].flags = int(s.persons[victor].flags) | E.P_OUTLAW
 		s._touch("persons", victor)
 		return
+	if s.is_player(victor) and not planted_spoils:
+		return           # what becomes of whoever he beats is his own doing: no purse moves, nobody is jailed or in his debt by a draw
 	var vk := StringName(d.get("subkind", "brawl"))
 	_defeat_outcome(s, ev_id, victor, loser, vk)
 

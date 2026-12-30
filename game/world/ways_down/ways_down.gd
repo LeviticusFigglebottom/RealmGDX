@@ -7,6 +7,9 @@ extends RefCounted
 ##
 ##   a job   "" (it hangs) -> heard (taken off the board: go and listen) -> taken (go down) -> found (come back) -> done with
 ##           an end; or refused; or lapsed (nobody took it up for stands_days)
+##   self    a job may say until when the one who asks will wait (`self`): after noon of that day it ends without him, whatever
+##           he had promised (overdue); an end may have a `next`, what comes of it a day later (overdue as well)
+##   folk    who stands about because of a job, and what he said to them; an answer at the telling may `need` what he was told
 ##   been    what this player has seen below: barrow, vault, stone (read), so that work asked for afterwards is not walked twice
 ##   known   the ways down he has been told of, by door
 ##
@@ -70,6 +73,8 @@ static func state(session: Object, slot: int) -> Dictionary:
 	var k := str(slot)
 	if not (all as Dictionary).has(k):
 		(all as Dictionary)[k] = {"first_day": today(session), "jobs": {}, "been": {}, "known": [], "told_day": -1}
+		for j: Dictionary in jobs():
+			due_tick(session, slot, String(j["id"]))
 	return (all as Dictionary)[k]
 
 
@@ -84,6 +89,49 @@ static func run_of(session: Object, slot: int, id: String) -> Dictionary:
 
 static func job_state(session: Object, slot: int, id: String) -> String:
 	return String(run_of(session, slot, id).get("state", ""))
+
+
+## A job's own hour in ticks, "" fields and all: until then the one who asks waits (0 for a job without). It is fixed once, when
+## first asked for: a journey saved before there was any has as long from now on.
+static func due_tick(session: Object, slot: int, id: String) -> int:
+	var own: Dictionary = job(id).get("self", {})
+	var st := state(session, slot)
+	if own.is_empty() or st.is_empty():
+		return 0
+	if not (st.get("due") is Dictionary):
+		st["due"] = {}
+	if not (st["due"] as Dictionary).has(id):
+		st["due"][id] = (today(session) + int(own["days"])) * TICKS_PER_DAY + int(own["hour"]) * 60
+	return int(st["due"][id])
+
+
+static func _now(session: Object) -> int:
+	return int(session.get(&"chronicle").call(&"get_tick"))
+
+
+## Does `cond` hold for this run? said "folk:choice" (what was answered there), was (the state it was in when it ended without
+## him), state (now), next (what comes of the end has come).
+static func holds(run: Dictionary, cond: Dictionary) -> bool:
+	for k: String in cond:
+		var is_so := false
+		match k:
+			"said":
+				is_so = _said(run, String(cond[k]))
+			"next":
+				is_so = bool(run.get("next", false)) == bool(cond[k])
+			_:
+				is_so = String(run.get(k, "")) == String(cond[k])
+		if not is_so:
+			return false
+	return true
+
+
+static func _said(run: Dictionary, need: String) -> bool:
+	return need == "" or String((run.get("said", {}) as Dictionary).get(need.get_slice(":", 0), "")) == need.get_slice(":", 1)
+
+
+static func _open_to(run: Dictionary, choices: Array) -> Array:
+	return choices.filter(func(c: Dictionary) -> bool: return _said(run, String(c.get("need", ""))))
 
 
 static func _turn(session: Object, slot: int, id: String, to: String) -> Dictionary:
@@ -125,13 +173,18 @@ static func out(session: Object, slot: int, deep: int) -> Array[String]:
 
 
 ## The words of a job in this world: who asks, whom they lost, what is paid.
-static func args_of(session: Object, id: String) -> Dictionary:
+static func args_of(session: Object, id: String, slot := 0) -> Dictionary:
 	var j := job(id)
 	var seed_v := int(session.get(&"world_seed")) if session != null else 0
 	var out_ := {"home": String(session.call(&"settlement_name")) if session != null and session.has_method(&"settlement_name") else "", "title": String(j.get("title", "")),
 		"where": String(j.get("where", "")), "pay": int(j.get("pay", 0)), "more": int(j.get("pay", 0)), "place": String(door(String(j.get("door", ""))).get("place", "")),
 		"go": String(j.get("go", ""))}
-	for k: String in ["who", "lost"]:
+	var left := 0
+	if j.has("self") and not state(session, slot).is_empty():
+		left = maxi(0, due_tick(session, slot, id) / TICKS_PER_DAY - today(session))
+	out_["days"] = left
+	out_["when"] = String((doc()["words"] as Dictionary).get("when_%d" % left, String((doc()["words"] as Dictionary).get("when_more", "")).format({"days": left})))
+	for k: String in ["who", "lost", "mate", "other"]:
 		var l: Array = j.get(k, [])
 		if not l.is_empty():
 			out_[k] = String(l[RealmRng.draw_int_range(seed_v, RealmRng.hash_string("ways_down:%s:%s" % [id, k]), RealmRng.STREAM_QST_DIRECTOR, 0, 0, 0, l.size() - 1)])
@@ -141,8 +194,8 @@ static func args_of(session: Object, id: String) -> Dictionary:
 	return out_
 
 
-static func say(session: Object, id: String, text: String) -> String:
-	return begin_well(text, args_of(session, id))
+static func say(session: Object, id: String, text: String, slot := 0) -> String:
+	return begin_well(text, args_of(session, id, slot))
 
 
 # ------------------------------------------------------------------ what he does
@@ -206,13 +259,132 @@ static func settle(session: Object, slot: int, id: String, choice: String) -> Di
 	if job_state(session, slot, id) != "found":
 		return {"ok": false}
 	var j := job(id)
-	for c: Dictionary in (j.get("back", {}) as Dictionary).get("choices", []):
+	for c: Dictionary in back_choices(session, slot, id):
 		if String(c["id"]) == choice:
 			var r := _turn(session, slot, id, "done")
 			r["end"] = String(c["end"])
+			r["tick"] = _now(session)
 			return {"ok": true, "text": say(session, id, String(c.get("result", ""))), "pay": int(c.get("pay", j.get("pay", 0))), "standing": float(c.get("standing", 0.0)),
-				"end": String(c["end"]), "told": word("proclaim", {"home": args_of(session, id)["home"], "told": String(((j["ends"] as Dictionary)[String(c["end"])] as Dictionary)["told"])})}
+				"end": String(c["end"]), "told": _proclaimed(session, id, String(((j["ends"] as Dictionary)[String(c["end"])] as Dictionary)["told"]))}
 	return {"ok": false}
+
+
+static func _proclaimed(session: Object, id: String, told: String) -> String:
+	return word("proclaim", {"home": args_of(session, id)["home"], "told": say(session, id, told)})
+
+
+## The answers open to him at the telling: one may need what somebody told him first.
+static func back_choices(session: Object, slot: int, id: String) -> Array:
+	return _open_to(run_of(session, slot, id), (job(id).get("back", {}) as Dictionary).get("choices", []))
+
+
+# ------------------------------------------------------------------ what happens without him
+
+## What has come due by now, once each: the one who asked has waited long enough and goes (whatever he promised; not when he has
+## the thing already), and what comes of an end a day later. [{job, toast, told, journal}], for the valley to make known.
+static func overdue(session: Object, slot: int, deep: int) -> Array:
+	var out_: Array = []
+	if state(session, slot).is_empty():
+		return out_
+	var now := _now(session)
+	for j: Dictionary in jobs():
+		var id := String(j["id"])
+		var s := job_state(session, slot, id)
+		if j.has("self") and s in ["", "heard", "taken", "refused"] and (s != "" or deep >= int(j["deep"])) and now >= due_tick(session, slot, id):
+			var r := _turn(session, slot, id, "done")
+			r["end"] = String((j["self"] as Dictionary)["end"])
+			r["was"] = s
+			r["tick"] = now
+			out_.append(_news(session, id, (j["ends"] as Dictionary)[r["end"]]))
+			continue
+		var run := run_of(session, slot, id)
+		var next := _next_of(j, run)
+		if not next.is_empty() and not bool(run.get("next", false)) and now >= (int(run["day"]) + int(next["days"])) * TICKS_PER_DAY + int(next["hour"]) * 60:
+			run["next"] = true
+			run["told"] = 0
+			state(session, slot)["told_by"] = []            # news again: whoever spoke of it this morning has more to say
+			out_.append(_news(session, id, next))
+	return out_
+
+
+## What is to come of the end of `run` ({}: nothing, or it ended before there was any of this).
+static func _next_of(j: Dictionary, run: Dictionary) -> Dictionary:
+	return ((j.get("ends", {}) as Dictionary).get(String(run.get("end", "")), {}) as Dictionary).get("next", {}) if String(run.get("state", "")) == "done" and run.has("tick") else {}
+
+
+static func _news(session: Object, id: String, e: Dictionary) -> Dictionary:
+	var told := say(session, id, String(e["told"]))
+	return {"job": id, "toast": say(session, id, String(e.get("toast", ""))), "told": _proclaimed(session, id, String(e["told"])), "journal": say(session, id, String(e["journal"])) if e.has("journal") else _cap(told)}
+
+
+# ------------------------------------------------------------------ who stands about because of it
+
+## The people of the jobs who are there at `hour`: [{job, id, row}].
+static func folk(session: Object, slot: int, hour: float) -> Array:
+	var out_: Array = []
+	for id: String in state(session, slot).get("jobs", {}):
+		var r := run_of(session, slot, id)
+		for f: Dictionary in job(id).get("folk", []):
+			var h: Array = f.get("hours", [0, 24])
+			var there := (f.get("with", []) as Array).has(String(r["state"]))
+			if not there and (f.get("ends", []) as Array).has(String(r.get("end", ""))) and String(r["state"]) == "done" and r.has("tick"):
+				there = (String(f.get("after", "")) != "next" or bool(r.get("next", false))) and today(session) - int(r["day"]) <= int(f.get("days", doc().get("told_days", 14)))
+			if there and hour >= float(h[0]) and hour < float(h[1]):
+				out_.append({"job": id, "id": String(f["id"]), "row": f})
+	return out_
+
+
+static func folk_row(id: String, fid: String) -> Dictionary:
+	for f: Dictionary in job(id).get("folk", []):
+		if String(f["id"]) == fid:
+			return f
+	return {}
+
+
+## What one of them says now: to one they have an answer from, `again` of that answer; else the first body that holds.
+static func folk_body(session: Object, slot: int, id: String, fid: String) -> String:
+	var r := run_of(session, slot, id)
+	var f := folk_row(id, fid)
+	for c: Dictionary in f.get("choices", []):
+		if c.has("again") and _said(r, "%s:%s" % [fid, c["id"]]):
+			return say(session, id, String(c["again"]), slot)
+	for b: Dictionary in f.get("bodies", []):
+		if holds(r, b["if"]):
+			return say(session, id, String(b["text"]), slot)
+	return say(session, id, String(f["body"]), slot)
+
+
+## What he may answer them: once ([] afterwards).
+static func folk_choices(session: Object, slot: int, id: String, fid: String) -> Array:
+	var r := run_of(session, slot, id)
+	return [] if (r.get("said", {}) as Dictionary).has(fid) else _open_to(r, folk_row(id, fid).get("choices", []))
+
+
+static func folk_answer(session: Object, slot: int, id: String, fid: String, choice: String) -> Dictionary:
+	for c: Dictionary in folk_choices(session, slot, id, fid):
+		if String(c["id"]) == choice:
+			var r := run_of(session, slot, id)
+			if not (r.get("said") is Dictionary):
+				r["said"] = {}
+			r["said"][fid] = choice
+			return {"ok": true, "text": say(session, id, String(c["after"]), slot), "journal": say(session, id, String(c.get("journal", "")), slot)}
+	return {"ok": false}
+
+
+## Where a job stands for whoever sees the town (the rail of knots): "open", "found", the end, or the end and ":next"; "" for
+## a job that is not asked for here, or was let lie.
+static func seen_state(session: Object, slot: int, id: String) -> String:
+	if state(session, slot).is_empty():
+		return ""
+	var r := run_of(session, slot, id)
+	match String(r.get("state", "")):
+		"done":
+			return String(r["end"]) + (":next" if bool(r.get("next", false)) else "") if r.has("tick") else ""
+		"found":
+			return "found"
+		"lapsed":
+			return ""
+	return "open" if TownWorld.deep_of(session) >= int(job(id).get("deep", 99)) else ""
 
 
 # ------------------------------------------------------------------ what is told
@@ -223,12 +395,15 @@ static func know(session: Object, slot: int, door_id: String) -> void:
 		(st["known"] as Array).append(door_id)
 
 
-## What the town says of what he brought up, one line a day while it is news ("" = nothing).
+## What the town says of what he brought up while it is news ("" = nothing): on the first days (`told_first`) several people, each
+## with a thing of their own to say, then one a day. Once an end's `next` has come, they speak of that first.
 static func town_line(session: Object, slot: int, npc: int) -> String:
 	var st := state(session, slot)
 	var day := today(session)
-	if st.is_empty() or int(st.get("told_day", -1)) == day:
+	if st.is_empty():
 		return ""
+	if int(st.get("told_day", -1)) != day:
+		st["told_by"] = []
 	var newest := ""
 	for id: String in (st["jobs"] as Dictionary):
 		var r: Dictionary = (st["jobs"] as Dictionary)[id]
@@ -236,9 +411,18 @@ static func town_line(session: Object, slot: int, npc: int) -> String:
 			newest = id
 	if newest == "":
 		return ""
+	var r := run_of(session, slot, newest)
+	var by: Array = st.get("told_by", ["", "", "", ""])          # a save from before: this day's one has been said
+	var early: Dictionary = doc().get("told_first", {})
+	if by.has(str(npc)) or by.size() >= (int(early.get("a_day", 1)) if day - int(r["day"]) <= int(early.get("days", 0)) else 1):
+		return ""
+	by.append(str(npc))
+	st["told_by"] = by
 	st["told_day"] = day
-	var pool: Array = ((job(newest)["ends"] as Dictionary)[String(run_of(session, slot, newest)["end"])] as Dictionary)["town"]
-	return say(session, newest, String(pool[posmod(npc + day, pool.size())]))
+	var pool: Array = ((_next_of(job(newest), r) if bool(r.get("next", false)) else {}) as Dictionary).get("town", []) + (((job(newest)["ends"] as Dictionary)[String(r["end"])] as Dictionary)["town"] as Array)
+	var n := int(r.get("told", 0))
+	r["told"] = n + 1
+	return say(session, newest, String(pool[posmod(n, pool.size())]))
 
 
 # ------------------------------------------------------------------ the board and the journal
@@ -256,15 +440,16 @@ static func notices(session: Object, slot: int) -> Array:
 	for id: String in out(session, slot, TownWorld.deep_of(session)):
 		var n: Dictionary = job(id)["notice"]
 		var s := job_state(session, slot, id)
-		rows.append({"quest_id": quest_id(id), "source": "below", "title": say(session, id, String(n["title"])), "offer": say(session, id, String(n["text"])),
-			"objective": say(session, id, String(n["objective"])), "clock": word("clock" if s == "" else "clock_taken"), "days_remaining": 1, "stage": "simmer",
+		rows.append({"quest_id": quest_id(id), "source": "below", "title": say(session, id, String(n["title"]), slot), "offer": say(session, id, String(n["text"]), slot),
+			"objective": say(session, id, String(n["objective"])), "clock": word("clock_taken") if s != "" else word("clock_self" if job(id).has("self") else "clock", args_of(session, id, slot)), "days_remaining": 1, "stage": "simmer",
+			"days_said": int(args_of(session, id, slot)["days"]) if job(id).has("self") else -1,         # the board's order goes by days_remaining; nobody may say of these "there's a day left"
 			"settlement_id": sid, "settlement_name": String(session.call(&"settlement_name", sid)), "local": true, "accepted": s != ""})
 	return rows
 
 
 ## What the journal says he should do next about it.
 static func objective(session: Object, slot: int, id: String) -> String:
-	var a := args_of(session, id)
+	var a := args_of(session, id, slot)
 	match job_state(session, slot, id):
 		"heard":
 			return word("objective_hear", a)
@@ -294,7 +479,7 @@ static func write_journal(session: Object, slot: int) -> bool:
 				moved = true
 				(ql as Object).call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "below", "settlement_id": int(session.get(&"active_settlement_id")),
 					"giver_name": String(args_of(session, id)["who"]), "player_linked": true, "surfaces": {"title": String(job(id)["title"]), "objective": o,
-					"journal_full": say(session, id, String((job(id)["notice"] as Dictionary)["text"]))}, "clock": {"days_remaining": 30, "stage": "simmer"}}, tick)
+					"journal_full": say(session, id, String((job(id)["notice"] as Dictionary)["text"]), slot)}, "clock": {"days_remaining": 30, "stage": "simmer"}}, tick)
 				(ql as Object).call(&"pin_quest", slot, qid)
 			elif has and String((accepted[qid] as Dictionary).get("objective", "")) != o:
 				moved = true
@@ -302,8 +487,11 @@ static func write_journal(session: Object, slot: int) -> bool:
 				(ql as Object).call(&"pin_quest", slot, qid)
 		elif has:
 			moved = true
-			if s == "done":
-				(ql as Object).call(&"complete_quest", slot, qid, tick, say(session, id, _cap(String(((job(id)["ends"] as Dictionary)[String(run_of(session, slot, id)["end"])] as Dictionary)["told"]))))
+			var alone := run_of(session, slot, id).has("was")
+			if s == "done" and alone:
+				(ql as Object).call(&"mark_moot", slot, qid, tick, "others", _cap(say(session, id, String(((job(id)["ends"] as Dictionary)[String(run_of(session, slot, id)["end"])] as Dictionary)["told"]))))
+			elif s == "done":
+				(ql as Object).call(&"complete_quest", slot, qid, tick, _cap(say(session, id, String(((job(id)["ends"] as Dictionary)[String(run_of(session, slot, id)["end"])] as Dictionary)["told"]))))
 			else:
 				(ql as Object).call(&"mark_moot", slot, qid, tick, "left", word("lapsed", args_of(session, id)))
 	return moved
@@ -318,7 +506,7 @@ static func _cap(t: String) -> String:
 ## Every problem of the file, in words ([] = sound).
 static func validate() -> Array[String]:
 	var errs: Array[String] = []
-	var known := ["home", "title", "where", "pay", "more", "place", "go", "who", "lost"]
+	var known := ["home", "title", "where", "pay", "more", "place", "go", "who", "lost", "mate", "other", "when", "days"]
 	for d: String in (doc().get("doors", {}) as Dictionary):
 		if (door(d).get("said", []) as Array).size() < 4 or String(door(d).get("way", "")) == "" or String(door(d).get("place", "")) == "":
 			errs.append("door %s: a place, a way and four lines said of it" % d)
@@ -334,6 +522,25 @@ static func validate() -> Array[String]:
 		var ends := {}
 		for c: Dictionary in (j.get("back", {}) as Dictionary).get("choices", []):
 			ends[String(c.get("end", ""))] = true
+		var own: Dictionary = j.get("self", {})
+		if not own.is_empty():
+			ends[String(own.get("end", ""))] = true
+			if int(own.get("days", 0)) < 1 or not own.has("hour"):
+				errs.append("%s: she waits until a day and an hour" % id)
+		var answers := {}
+		for f: Dictionary in j.get("folk", []):
+			for c: Dictionary in f.get("choices", []):
+				answers["%s:%s" % [f["id"], c["id"]]] = true
+				if String(c.get("after", "")) == "" or String(c.get("hint", "")) == "":
+					errs.append("%s: %s:%s says nothing, or not what it costs" % [id, f["id"], c["id"]])
+			if not (f.has("prompt") and f.has("title") and f.has("body") and (f.has("at") or f.has("door"))) or not (f.has("with") or f.has("ends")):
+				errs.append("%s: %s has no place, no time or no words" % [id, f.get("id", "?")])
+			for e: String in f.get("ends", []):
+				if not (j["ends"] as Dictionary).has(e) or String(f.get("after", "")) == "next" and not ((j["ends"] as Dictionary)[e] as Dictionary).has("next"):
+					errs.append("%s: %s waits for what never comes (%s)" % [id, f["id"], e])
+		for need: String in _needs_in(j):
+			if not answers.has(need):
+				errs.append("%s: nobody gives the answer %s" % [id, need])
 		for e: String in (j.get("ends", {}) as Dictionary):
 			if not ends.has(e) or (((j["ends"] as Dictionary)[e] as Dictionary).get("town", []) as Array).size() < 3:
 				errs.append("%s: end %s is never come to, or the town has fewer than three things to say of it" % [id, e])
@@ -345,3 +552,14 @@ static func validate() -> Array[String]:
 			if not (m.get_string(1) in known):
 				errs.append("%s: {%s} is no word of a job" % [id, m.get_string(1)])
 	return errs
+
+
+static func _needs_in(j: Dictionary) -> Array[String]:
+	var out_: Array[String] = []
+	var rows: Array = (j.get("back", {}) as Dictionary).get("choices", [])
+	for f: Dictionary in j.get("folk", []):
+		rows = rows + (f.get("choices", []) as Array) + (f.get("bodies", []) as Array).map(func(b: Dictionary) -> Dictionary: return {"need": (b["if"] as Dictionary).get("said", "")})
+	for c: Dictionary in rows:
+		if String(c.get("need", "")) != "":
+			out_.append(String(c["need"]))
+	return out_

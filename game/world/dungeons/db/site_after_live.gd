@@ -224,7 +224,9 @@ static func _fill(tpl: String, session: Object, site_id: String, r: Dictionary) 
 	var ST := SiteDungeonStory.text()
 	var fname := String(((ST.get("factions", {}) as Dictionary).get(fac, {}) as Dictionary).get("name", fac.replace("_", " ")))
 	var kname := String(((ST.get("kinds", {}) as Dictionary).get(String(plan.get("kind", "")), {}) as Dictionary).get("name", ""))
-	var s := tpl.replace("{site}", SiteDungeonStory.title_name(plan, near)).replace("{near}", String(near.get("name", ""))) \
+	if String(near.get("name", "")) == "":                 # no named place near it: nothing is said of one
+		tpl = tpl.replace(", near {near}", "").replace(" near {near}", "")
+	var s := tpl.replace("{site}", SiteDungeonStory.name(plan, near)).replace("{near}", String(near.get("name", "")) if String(near.get("name", "")) != "" else String((SiteAfter.theme().get("text", {}) as Dictionary).get("nobody_near", ""))) \
 		.replace("{faction}", fname).replace("{kind}", kname)
 	return _sentences(s)
 

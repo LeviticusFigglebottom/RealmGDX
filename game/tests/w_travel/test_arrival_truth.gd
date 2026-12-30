@@ -47,7 +47,7 @@ static func date_fault(text: String) -> String:
 	var m := re.search(text)
 	if m == null:
 		return "no calendar date in '%s'" % text
-	if not CalendarHud.MONTH_NAMES.has(m.get_string(2)):
+	if not CalendarHud.month_names().has(m.get_string(2)):
 		return "'%s' is no month of the calendar" % m.get_string(2)
 	return ""
 

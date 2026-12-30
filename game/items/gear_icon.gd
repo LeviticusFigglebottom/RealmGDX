@@ -14,7 +14,7 @@ const KIND_ICON := {
 const BY_SLOT := {"head": "helm", "torso": "tunic", "arms": "glove", "hands": "glove", "legs": "hose", "feet": "boot", "cloak": "cloak", "neck": "ring", "ring_0": "ring", "ring_1": "ring"}
 const BY_THING := {
 	"cheese": "cheese", "apple": "apple", "smoked_venison": "meat", "salted_provisions": "meat", "small_beer": "flask", "waterskin": "flask", "healing_draught": "draught",
-	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book",
+	"bandages": "bandage", "arrow_quiver": "quiver", "bolt_case": "quiver", "torch": "torch", "lantern": "lantern", "rope": "rope", "bedroll": "rope", "ledger": "book", "books": "book", "tome_earth": "book", "tome_sigil": "book", "tome_mantle": "book", "book_drill_manual": "book", "book_ledger_primer": "book", "book_herbal": "book", "book_estate_rolls": "book", "book_field_manual": "book", "book_rune_primer": "book",
 	"ink_quills": "quill", "quill_and_ink": "quill", "herb_satchel": "herb", "papers": "letter", "writ": "letter", "debt_note": "letter", "barony_chronicle_codex": "book", "silver_groat_coffer": "coins", "saint_aldric_reliquary_chalice": "flask", "kin_letter": "letter", "torn_broadsheet": "letter",
 	"lockpicks": "tools", "forge_tongs": "tools", "work_tools": "tools", "whetstone": "tools", "spade": "tools",
 }

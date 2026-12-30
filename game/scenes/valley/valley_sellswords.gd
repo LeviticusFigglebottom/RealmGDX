@@ -14,7 +14,11 @@ extends Node3D
 
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const NODE_NAME := "ValleySellswords"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
+
+const SEEN_M := 150.0                 # farther off nobody sees a standing man move
+const UNSEEN_S := 0.25
 
 var host: Node = null
 var auto_tick := true
@@ -30,6 +34,7 @@ var _card_slot := 0
 var _prompt_owned := false
 var _acc := 0.0
 var _bound: WarBand = null
+var _captain_owed := 0.0              # seconds he has not lived through yet
 
 
 static func of(p_host: Node) -> ValleySellswords:
@@ -71,12 +76,26 @@ func company() -> Dictionary:
 	return SellswordContract.company_for(int(seed_v) if seed_v != null else 1, int(s.get(&"active_settlement_id")))
 
 
+var _camp_ground := 0
+var _camp_rev := -1                   # EarthLedger.ground_rev when it was asked
+var _camp_at := Vector3.INF
+
+
 func camp_pos() -> Vector3:
+	var w: Variant = host.get(&"world") if host != null else null
+	var ls: Variant = (w as Object).get(&"landscape") if w != null and is_instance_valid(w) else null
+	var lid := (ls as Object).get_instance_id() if ls is Object else 0
+	if lid != 0 and lid == _camp_ground and _camp_rev == EarthLedger.ground_rev and _camp_at != Vector3.INF:
+		return _camp_at
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
 	var off: Array = (SellswordContract.doc().get("camp", {}) as Dictionary).get("offset_from_yard", [-9.0, 0.0, 7.5])
 	var p := yard + Vector3(float(off[0]), float(off[1]), float(off[2]))
 	p.y = _ground(p.x, p.z, yard.y)
+	if lid != 0 and wb != null:
+		_camp_ground = lid
+		_camp_rev = EarthLedger.ground_rev
+		_camp_at = p
 	return p
 
 
@@ -111,14 +130,36 @@ func tick(dt: float) -> void:
 	if camp != null:
 		camp.visible = not in_dungeon
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
-		captain.targets = []
-		captain.move_speed_now = 0.0
-		captain.encounter_tick(dt)
+		# Out of sight or far from every player he stands on in longer steps, catching up seamlessly on view.
+		if not _near_anyone(captain.global_position):
+			captain.targets = []
+			captain.move_speed_now = 0.0
+			_captain_owed += dt
+			if _captain_owed >= UNSEEN_S:
+				captain.encounter_tick(_captain_owed)
+				_captain_owed = 0.0
+		else:
+			if _captain_owed > 0.0:
+				captain.stand_tick(_captain_owed + dt)
+				_captain_owed = 0.0
+			else:
+				captain.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
+
+
+## Whether a player stands where he could see a man's stance change.
+func _near_anyone(at: Vector3) -> bool:
+	var ad: Variant = host.get(&"ai_director") if host != null else null
+	if not (ad is AiDirector) or not is_instance_valid(ad):
+		return true
+	for a: Node3D in (ad as AiDirector)._players():
+		if a.global_position.distance_squared_to(at) < SEEN_M * SEEN_M:
+			return true
+	return false
 
 
 ## Another ground under the camp (ValleyWorld.ground_is_another): it is pitched again.
@@ -157,7 +198,7 @@ func _sync_camp() -> void:
 	for i in n:
 		var p := at - fwd * 5.5 + side * ((float(i) - float(n - 1) * 0.5) * 4.2)
 		p.y = _ground(p.x, p.z, at.y)
-		ValleySiegeProps.camp_tent(camp, p, face, "Tent%d" % i)
+		ValleySiegeProps.camp_tent(camp, p, face, ScreenWords.w("valley.sellswords.tent", {"i": int(i)}))
 	var rgb: Array = co.get("banner_rgb", [0.5, 0.5, 0.5])
 	var bp := at - fwd * 1.5 + side * 2.2
 	bp.y = _ground(bp.x, bp.z, at.y)
@@ -275,12 +316,12 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 	var co := company()
 	var nm := String(co.get("name", ""))
 	var ct := SellswordContract.contract(b, slot)
-	var facts: Array = [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}]
+	var facts: Array = [{"k": ScreenWords.w("valley.sellswords.band"), "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}]
 	if not ct.is_empty():
-		facts.append({"k": "Contract", "v": "until %s" % PlayerWords.day_words(int(ct.end_day))})
+		facts.append({"k": ScreenWords.w("valley.sellswords.contract"), "v": ScreenWords.w("valley.sellswords.until_day", {"ct": PlayerWords.day_words(int(ct.end_day))})})
 	var debt := int(SellswordContract.merc_row(b, slot, String(co.get("id", ""))).debt_cp)
 	if debt > 0:
-		facts.append({"k": "Owed them", "v": VoiceWords.money(debt)})
+		facts.append({"k": ScreenWords.w("valley.sellswords.owed_them"), "v": VoiceWords.money(debt)})
 	var body := SellswordContract.words("body") % [String(co.get("captain", "")), nm]
 	if not ct.is_empty() and String(ct.company) == String(co.get("id", "")):
 		body = SellswordContract.words("on_contract") % [SellswordContract._cap(nm), int(ct.end_day)]
@@ -346,7 +387,7 @@ func captain_person(company_id: String) -> int:
 	var key := StringName("sellsword:" + company_id)
 	var pid := int(st.call(&"person_by_key", key))
 	if pid == 0:
-		var nm := String(SellswordContract.company(company_id).get("captain", "the captain"))
+		var nm := String(SellswordContract.company(company_id).get("captain", ScreenWords.w("valley.sellswords.the_captain")))
 		pid = int(st.call(&"add_person", {"name": nm, "first": nm.split(" ")[0], "sex": "x", "role": "role.guard",
 			"traits": [0, 0, 0, 0, 0, 0, 0, 0], "wealth": 20, "key": key, "location": int(st.get(&"venue")),
 			"flags": E.P_ALIVE | E.P_PERMANENT}))
@@ -364,11 +405,11 @@ func _on_contract_event(slot: int, rec: Dictionary) -> void:
 		var at := captain_pos()
 		match ev:
 			"signed":
-				deed = "Recruit"
+				deed = ScreenWords.w("valley.sellswords.recruit")
 				(dl as Object).call(&"record", slot, &"Recruit", {"victim": victim, "pos": at, "magnitude": 0.4, "coin": int(rec.get("advance", 0)),
 					"subkind": "sellsword_contract"})
 			"broken_by_you", "walked":
-				deed = "Betray"
+				deed = ScreenWords.w("valley.sellswords.betray")
 				(dl as Object).call(&"record", slot, &"Betray", {"victim": victim, "pos": at, "magnitude": 0.6, "coin": int(rec.get("debt", 0)),
 					"subkind": "sellsword_contract"})
 	event_log.append({"slot": slot, "event": ev, "company": cid, "line": String(rec.get("line", "")), "deed": deed})

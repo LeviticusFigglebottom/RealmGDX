@@ -16,6 +16,7 @@ extends RefCounted
 ##   seq      the next encounter id
 ##   evening  the world's own meeting: owed, met, still to be told of (WildEvening); absent in older saves: nothing owed
 ##   night    HungryNight's record (plain ints and texts), only in a world whose roads are walked by night
+##   sights   TownSights' record (plain ints and texts): what the square holds and his part in its custom
 ##   bounty_to the id of the last road fight the watch has paid for (bounty_due / bounty_settle)
 ##   live     (the save only) the encounter standing before the player, when one waits or is being fought: pack_live.
 ##            WildEncounters owns it while the valley runs (hold_live: its own Dictionary, read when the save is made)
@@ -328,6 +329,8 @@ func to_dict(s: int = -1) -> Dictionary:
 		out["evening"] = own
 	if st.get("night") is Dictionary and not (st["night"] as Dictionary).is_empty():
 		out["night"] = _plain(st["night"])
+	if st.get("sights") is Dictionary and not (st["sights"] as Dictionary).is_empty():
+		out["sights"] = _plain(st["sights"])
 	return out
 
 
@@ -378,6 +381,8 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 		"last_play_s": float(dd.get("last_play_ms", 0)) / 1000.0}      # absent in older saves: the stretch counts as run
 	if dd.get("night") is Dictionary:                    # absent in older saves and in worlds without such nights
 		_slots[si]["night"] = _whole(dd["night"])
+	if dd.get("sights") is Dictionary:                   # absent in older saves: the square is what the world makes it
+		_slots[si]["sights"] = _whole(dd["sights"])
 	var live: Variant = dd.get("live")                   # absent in older saves and when nobody stands: nobody
 	_loaded[si] = (live as Dictionary).duplicate(true) if live is Dictionary else {}
 	return {"ok": true, "error": ""}

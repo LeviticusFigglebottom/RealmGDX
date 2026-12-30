@@ -35,7 +35,9 @@ extends Node3D
 ##           the TRVL chunk (subsystem `valley_siege`); the camp is rebuilt from the Chronicle after a load.
 ## MULTIPLAYER_READY: answers are per slot (`slots`), the siege is the town's (shared). Draws: RealmRng only.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NODE_NAME := "ValleySiege"
+const WORKS_HALF_M := 10.0          # half the breadth of the works across the besiegers' way (_wall_at looks so far to each side)
 const META := &"valley_siege_state"
 const SUB_NAME := "valley_siege"
 const SCHEMA_VERSION := 1
@@ -50,6 +52,7 @@ var command: SiegeCommand = null
 var _ruins: Node3D = null              # what a siege left (ValleySiegeProps.ruins)
 var _ruins_of := ""
 var _last_tick := -1
+var _last_sid := 0
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _prompt_owned := false
@@ -65,7 +68,7 @@ class State extends RefCounted:
 	var history: Array = []           # closed sieges: {sid, since_tick, end_tick, breaches, outcome, severity_bp, dir_mx, dir_mz}
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a tag of the save file)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -176,11 +179,16 @@ static func days(session: Object) -> int:
 
 static func severity(session: Object) -> float:
 	var st := state_of(session)
-	if st == null or st.siege.is_empty():
+	return severity_of(session, st.siege) if st != null else 0.0
+
+
+## The shortage of one siege's record: the walked one, or one he rode away from (`away`).
+static func severity_of(session: Object, sg: Dictionary) -> float:
+	if sg.is_empty():
 		return 0.0
 	var d := doc()
-	var eff := float(maxi(0, days(session) - int(st.siege.get("relief_days", 0))))
-	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(st.siege.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
+	var eff := float(maxi(0, maxi(0, (_tick_of(session) - int(sg.since_tick)) / 1440) - int(sg.get("relief_days", 0))))
+	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(sg.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
 
 
 static func truce_on(session: Object, slot: int) -> bool:
@@ -199,6 +207,12 @@ static func market_shut(session: Object, _slot: int = 0) -> bool:
 	return days(session) >= int(doc().get("suspend_after_days", 3))
 
 
+## Town `sid` is the besieged one he is in, and a truce holds there.
+static func under_truce(session: Object, sid: int) -> bool:
+	var st := state_of(session)
+	return st != null and not st.siege.is_empty() and int(st.siege.sid) == sid and st.slots.keys().any(func(sl: Variant) -> bool: return truce_on(session, int(sl)))
+
+
 ## After every Chronicle price sync (ValleySession, one line): the siege's shortage on the town's stall.
 static func apply_market(session: Object) -> void:
 	var sf: Variant = session.get(&"surfaces") if session != null else null
@@ -207,6 +221,7 @@ static func apply_market(session: Object) -> void:
 	var surf := sf as ValleySurfaces
 	var st := state_of(session)
 	var d := doc()
+	_press_country(session, surf, st)
 	var here := int(session.get(&"active_settlement_id"))
 	var on := st != null and not st.siege.is_empty() and int(st.siege.sid) == here
 	var sev := severity(session) if on else after_severity(session, here)
@@ -222,6 +237,41 @@ static func apply_market(session: Object) -> void:
 	for g2: Variant in surf.market.stock.keys():
 		surf.market.stock[g2] = maxi(0, roundi(float(int(surf.market.stock[g2])) * keep) + int(st.siege.get("grain_in", 0)) * (1 if on and String(g2) == "grain" else 0))
 	surf.market_closed_reason = words("market_shut") if on and market_shut(session) else ""
+
+
+## The same shortage for the country's own markets (SettlementServices.open_market reads it): the siege he stands in, those he rode
+## away from, and what the ended ones left. Before, only the board of the walked town knew of a siege: the counters of a besieged
+## country town sold at the usual price.
+static func _press_country(session: Object, surf: ValleySurfaces, st: State) -> void:
+	surf.siege_press = {}
+	if st == null or planted_blind_stalls:
+		return
+	var sieges := {}
+	for a: Dictionary in st.away + ([st.siege] if not st.siege.is_empty() else []):
+		sieges[int(a.sid)] = a
+	for r: Dictionary in st.history:
+		if not sieges.has(int(r.sid)):
+			sieges[int(r.sid)] = {}
+	for sid: int in sieges:
+		var sg: Dictionary = sieges[sid]
+		var sev := severity_of(session, sg) if not sg.is_empty() else after_severity(session, sid)
+		if sg.is_empty() and sev <= 0.0:
+			continue
+		var d := doc()
+		var shut := not sg.is_empty() and (market_shut(session) if sg == st.siege else true)
+		surf.siege_press[sid] = {"food": 1.0 + (float(d.get("food_price_max_mult", 2.5)) - 1.0) * sev,
+			"other": 1.0 + (float(d.get("other_price_max_mult", 1.4)) - 1.0) * sev,
+			"keep": 1.0 - (1.0 - float(d.get("stock_min_frac", 0.3))) * sev, "grain_in": int(sg.get("grain_in", 0)),
+			"shut": words("market_shut") if shut else ""}
+
+
+static var planted_blind_stalls := false      # tests: the country's stalls know nothing of a siege, as before
+
+
+## What the siege of town `sid` makes of a good's price there (1 without one).
+static func press_on(surf: ValleySurfaces, sid: int, good: String) -> float:
+	var p: Dictionary = surf.siege_press.get(sid, {})
+	return float(p.get("food" if good in (doc().get("food_goods", ["grain"]) as Array) else "other", 1.0)) if not p.is_empty() else 1.0
 
 
 # ------------------------------------------------------------------ after the siege
@@ -311,8 +361,10 @@ func tick(dt: float) -> void:
 	if s == null or s.get(&"chronicle") == null:
 		return
 	var now := _tick_of(s)
-	if now != _last_tick:
+	var here := int(s.get(&"active_settlement_id"))
+	if now != _last_tick or here != _last_sid:
 		_last_tick = now
+		_last_sid = here                    # he walked into another town of the country between two minutes
 		_poll(s)
 	command.tick(dt)
 	_acc += dt
@@ -438,7 +490,7 @@ func force() -> Dictionary:
 				bd = d
 				best = p
 	if best.is_empty():
-		return {"ok": false, "reason": "no enemy host"}
+		return {"ok": false, "reason": ScreenWords.w("valley.siege.no_enemy_host")}
 	begin(s, sid, int(best.id), int(best.owner), int(me.get("owner", 0)), Vector2(float(int(best.x) - int(me.x)), float(int(best.z) - int(me.z))), true)
 	return {"ok": true, "army": int(best.id)}
 
@@ -446,8 +498,8 @@ func force() -> Dictionary:
 func _realm_name(s: Object, rid: int) -> String:
 	for r_v: Variant in s.chronicle.call(&"get_realms"):
 		if int((r_v as Dictionary).id) == rid:
-			return String((r_v as Dictionary).get("name", "the enemy"))
-	return "the enemy"
+			return String((r_v as Dictionary).get("name", ScreenWords.w("valley.siege.the_enemy")))
+	return ScreenWords.w("valley.siege.the_enemy")
 
 
 func _troops(s: Object) -> int:
@@ -471,17 +523,106 @@ func dir() -> Vector3:
 	var st := state()
 	if st == null or st.siege.is_empty():
 		return Vector3.RIGHT
-	return Vector3(float(int(st.siege.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(st.siege.get("dir_mz", 0))) / 1000.0).normalized()
+	return _way(Vector3(float(int(st.siege.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(st.siege.get("dir_mz", 0))) / 1000.0).normalized())
+
+
+const CAMP_ROOM_M := 9.0
+var _land: WildCountry.RegionTerrain = null      # the open country as it was designed
+var _ways := {}                        # town|direction -> the way out of that town with room for a camp
+
+## The way out of the town the besiegers lie on: theirs; at a town of the open country the nearest to it, on the same side of the town, with
+## clear, fairly level ground for the camp and the lines, and not where their own ditch (WarPlaces' siege_lines) already lies.
+func _way(d: Vector3) -> Vector3:
+	var rec := _country_rec()
+	if rec.is_empty():
+		return d
+	var sid := int(rec.get("settlement_id", 0))
+	var ditch := Vector2.INF
+	var vl := ValleyLife.of(host)
+	var pl := vl.provider("places") as ValleyPlaces if vl != null else null
+	for p: Dictionary in (pl.plan_list if pl != null else []):
+		if String(p["id"]) == "war:siege_lines:%d" % sid:
+			ditch = Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z)
+	var key := "%d|%s" % [sid, str(d)]              # chosen once: the camp that stands does not move when a ditch is dug later
+	if _ways.has(key):
+		return _ways[key]
+	var mid := middle()
+	var best := d
+	var most := -INF
+	for k: int in range(-8, 9) if ditch != Vector2.INF else range(-4, 5):      # on the side they came from, further round only past a ditch
+		var q := d.rotated(Vector3.UP, deg_to_rad(6.0 * float(k)))
+		var score := -float(absi(k)) * 0.15                  # their own way first
+		for m: Array in [["camp_dist_m", 70.0, 3.0], ["lines_dist_m", 44.0, 1.0]]:
+			var c := mid + q * out_m(float(doc().get(m[0], m[1])), q)
+			var lo := INF
+			var hi := -INF
+			for off: Vector3 in [Vector3.ZERO, Vector3(CAMP_ROOM_M, 0, 0), Vector3(-CAMP_ROOM_M, 0, 0), Vector3(0, 0, CAMP_ROOM_M), Vector3(0, 0, -CAMP_ROOM_M)]:
+				var at := c + off
+				score -= 0.0 if _clear_at(at.x, at.z) else float(m[2])
+				lo = minf(lo, _ground(at.x, at.z))
+				hi = maxf(hi, _ground(at.x, at.z))
+			score -= maxf(0.0, hi - lo - 3.0) * float(m[2])
+			if ditch != Vector2.INF and ditch.distance_to(Vector2(c.x, c.z)) < 45.0:
+				score -= 20.0
+		if score > most:
+			most = score
+			best = q
+	_ways[key] = best
+	return best
+
+
+## The middle of the town the siege is about, and what the doc's distances (told for Belorgard, whose edge lies `wall_dist_m` out) come to
+## round it: a town of the open country is besieged where it stands, its camp as far outside its own wall as Belorgard's is outside its.
+func middle() -> Vector3:
+	var rec := _country_rec()
+	if rec.is_empty():
+		return TOWN_ANCHOR
+	var c: Vector2 = rec["pos"]
+	return Vector3(c.x, 0.0, c.y)
+
+
+func out_m(told: float, d: Vector3) -> float:
+	var rec := _country_rec()
+	if rec.is_empty():
+		return told
+	var c: Vector2 = rec["pos"]
+	var edge := 30.0
+	# Where the way out crosses the edge of its ground, over the breadth of the works: its farthest corner that way may stand far to one
+	# side, and the breach stood more than forty metres before the wall.
+	var ground: PackedVector2Array = rec.get("own_ground", PackedVector2Array())
+	var way := Vector2(d.x, d.z)
+	var side := Vector2(way.y, -way.x)
+	for off: float in [-WORKS_HALF_M, 0.0, WORKS_HALF_M]:
+		var from := c + side * off
+		for i in ground.size():
+			var hit: Variant = Geometry2D.segment_intersects_segment(from, from + way * 1000.0, ground[i], ground[(i + 1) % ground.size()])
+			if hit is Vector2:
+				edge = maxf(edge, ((hit as Vector2) - c).dot(way))
+	return edge + 4.0 + told - float(doc().get("wall_dist_m", 24.0))
+
+
+## The record of the besieged town (else of the one he is in) where it lies out in the country; {} for Belorgard.
+func _country_rec() -> Dictionary:
+	var s := _session()
+	var w: Variant = host.get(&"world") if host != null else null
+	if s == null or not (w is ValleyWorld) or not is_instance_valid(w) or (w as ValleyWorld).region == null or (w as ValleyWorld).region.design == null:
+		return {}
+	var st := state()
+	var sid := int(st.siege.sid) if st != null and not st.siege.is_empty() else int(s.get(&"active_settlement_id"))
+	for rec: Dictionary in (w as ValleyWorld).region.design.settlement_recs:
+		if int(rec.get("settlement_id", 0)) == sid and sid != 0:
+			return rec
+	return {}
 
 
 func camp_pos() -> Vector3:
-	var p := TOWN_ANCHOR + dir() * float(doc().get("camp_dist_m", 70.0))
+	var p := middle() + dir() * out_m(float(doc().get("camp_dist_m", 70.0)), dir())
 	p.y = _ground(p.x, p.z)
 	return p
 
 
 func lines_pos() -> Vector3:
-	var p := TOWN_ANCHOR + dir() * float(doc().get("lines_dist_m", 44.0))
+	var p := middle() + dir() * out_m(float(doc().get("lines_dist_m", 44.0)), dir())
 	p.y = _ground(p.x, p.z)
 	return p
 
@@ -492,7 +633,7 @@ func wall_pos() -> Vector3:
 
 
 func _wall_at(d: Vector3) -> Vector3:
-	var out := TOWN_ANCHOR + d * float(doc().get("wall_dist_m", 24.0))
+	var out := middle() + d * out_m(float(doc().get("wall_dist_m", 24.0)), d)
 	var side := Vector3(d.z, 0.0, -d.x)
 	for off: float in [0.0, 5.0, -5.0, 10.0, -10.0]:
 		var p := out + side * off
@@ -508,6 +649,10 @@ func _clear_at(x: float, z: float) -> bool:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w == null or not is_instance_valid(w):
 		return true
+	if w is ValleyWorld and (w as ValleyWorld).region != null and not Rect2(-256.0, -256.0, 512.0, 512.0).has_point(Vector2(x, z)):
+		if _land == null:
+			_land = WildCountry.RegionTerrain.new((w as ValleyWorld).region.get(&"design"), (w as ValleyWorld).hamlet_places)
+		return _land.building_clear(x, z) and _land.river_edge(x, z) > 2.0 and _land.road_edge(x, z) > 0.5
 	var l: Variant = (w as Object).get(&"landscape")
 	if l is ValleyLandscapeBuilder and not (l as ValleyLandscapeBuilder)._is_building_clear(x, z):
 		return false
@@ -537,8 +682,12 @@ func _man_the_camp() -> void:
 
 func _sync_props() -> void:
 	var on := is_besieged()
+	if props != null and on and int(props.get_meta(&"sid", 0)) != int(state().siege.sid):      # another besieged town: its own camp
+		props.queue_free()
+		props = null
 	if on and props == null:
-		props = ValleySiegeProps.build(self, TOWN_ANCHOR, dir(), camp_pos(), lines_pos(), _ground)
+		props = ValleySiegeProps.build(self, middle(), dir(), camp_pos(), lines_pos(), _ground)
+		props.set_meta(&"sid", int(state().siege.sid))
 		ValleySiegeProps.works(props, wall_pos(), dir(), _ground, _clear_at)
 		CampGround.under(props, host.get(&"world"))
 		_man_the_camp()
@@ -559,6 +708,7 @@ func _sync_props() -> void:
 			_ruins = null
 		if key != "":
 			var d := Vector3(float(int(a.get("dir_mx", 1000))) / 1000.0, 0.0, float(int(a.get("dir_mz", 0))) / 1000.0).normalized()
+			d = _way(d)
 			_ruins = ValleySiegeProps.ruins(self, _wall_at(d), d, int(a.get("breaches", 0)), String(a.get("outcome", "")) == "taken", _ground, _clear_at)
 			CampGround.under(_ruins, host.get(&"world"))
 
@@ -661,12 +811,14 @@ func choices(slot: int) -> Array:
 	var st := state()
 	var ss := st.slot_state(slot)
 	var truce := truce_on(s, slot)
-	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not ValleyBattle.of(host).is_active()
+	var fighting := ValleyBattle.of(host).is_active()
+	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not fighting
+	var not_now := words("fighting") if fighting else words("once_a_day")
 	var sd: Dictionary = d.get("sneak", {})
 	var bd: Dictionary = d.get("bargain", {})
-	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else words("once_a_day")),
+	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else not_now),
 		"enabled": assault_free})
-	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else words("once_a_day"), "enabled": assault_free})
+	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else not_now, "enabled": assault_free})
 	var sneak_free := int(ss.get("sneak_day", -1)) != today
 	out.append({"id": "sneak", "text": words("sneak") % [int(sd.get("cost_cp", 30)), roundi(sneak_chance(slot) * 100.0)],
 		"hint": "" if sneak_free else words("once_a_day"), "enabled": sneak_free and _coin(slot) >= int(sd.get("cost_cp", 30))})
@@ -697,8 +849,8 @@ func open_card(slot: int, notice: Dictionary = {}) -> void:
 			host.call(&"sync_modal_input_state", true)
 		return
 	_card.present({"title": words("title"), "subtitle": words("subtitle") % [br, town], "body": words("body") % [br, days(s) + 1],
-		"facts": [{"k": "Breaches", "v": str(int(st.siege.breaches))}, {"k": "Shortage", "v": "%d%%" % roundi(severity(s) * 100.0)},
-			{"k": "Market", "v": "shut" if market_shut(s, slot) else "open"}, {"k": "Purse", "v": VoiceWords.money(_coin(slot))}],
+		"facts": [{"k": ScreenWords.w("valley.siege.breaches"), "v": str(int(st.siege.breaches))}, {"k": ScreenWords.w("valley.deeds_presenter.shortage"), "v": "%d%%" % roundi(severity(s) * 100.0)},
+			{"k": ScreenWords.w("valley.siege.market"), "v": "shut" if market_shut(s, slot) else "open"}, {"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(_coin(slot))}],
 		"notice": notice, "choices": choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -755,13 +907,13 @@ func _assault(slot: int, defend: bool) -> Dictionary:
 	ss["sided"] = "town" if defend else "besiegers"
 	var tn := int(ad.get("town_n", 5))
 	var bn := EarthWaysSiege.besiegers(s, int(ad.get("besieger_n", 5)))   # lane DG ways: fewer with their stakes down
-	var center := TOWN_ANCHOR + dir() * (float(doc().get("lines_dist_m", 44.0)) - 14.0)
+	var center := middle() + dir() * out_m(float(doc().get("lines_dist_m", 44.0)) - 14.0, dir())
 	center.y = _ground(center.x, center.z)
 	var face := dir() if defend else -dir()
-	var d := {"why": "siege_assault", "names": ["the militia of %s" % town, br] if defend else [br, "the militia of %s" % town],
+	var d := {"why": "siege_assault", "names": [ScreenWords.w("valley.siege.the_militia_of", {"town": town}), br] if defend else [br, ScreenWords.w("valley.siege.the_militia_of", {"town": town})],
 		"n": [tn, bn] if defend else [bn, tn], "realms": [int(st.siege.realm), int(st.siege.besieger_realm)] if defend else [int(st.siege.besieger_realm), int(st.siege.realm)],
 		"center": center, "dir": face, "on_battle_over": _on_assault_closed.bind(slot, defend),
-		"open_text": "The besiegers come at the walls of %s." % town if defend else "You go at the walls of %s with the besiegers." % town}
+		"open_text": ScreenWords.w("valley.siege.the_besiegers_come_at_the_walls", {"town": town}) if defend else ScreenWords.w("valley.siege.you_go_at_the_walls_of_with_the", {"town": town})}
 	var r := ValleyBattle.of(host).open_local(slot, d)
 	r["fight"] = bool(r.get("ok", false))
 	if bool(r.fight) and not defend:

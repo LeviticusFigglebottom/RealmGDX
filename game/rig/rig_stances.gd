@@ -151,7 +151,9 @@ const STANCES := {
 		# The owner's direction (12-17): out of the fight the blade rests on the right shoulder, the hand before the chest;
 		# ready, both hands low before the right hip, the point back and down past it, left side toward the foe, knees bent
 		# (behind the hip the left arm on the grip lay through the chest, test_arm_clear).
-		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6), pole = Vector3(-0.35, -1.0, 0.0)}, l = _L_HANG},
+		# (29 December: over the shoulder in one hand, the left arm hung there idle at a walk, a run and in a jump.) Both hands on the
+		# hilt, held low before the belt, the point up and out to the left.
+		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-1.90, 1.30, 5.00), fwd = Vector3(0.62, 0.62, 0.48), up = Vector3(-0.45, 0.55, -0.70), pole = Vector3(-1.00, -0.50, 0.00)}},
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -30, 0), torso = Vector3(0, -8, 0), head = Vector3(0, 38, 0), hips_offset = Vector3(0, -0.5, -0.3), feet = _FEET_GREAT,
 			r = {fist = Vector3(-2.00, 2.40, 6.40), fwd = Vector3(-0.45, -0.25, -0.86), up = Vector3(-0.12, 0.97, -0.22), pole = Vector3(-1.00, -0.10, -0.20)}},
 		# Guard: across the body, the hilt by the right hip and the point above the left shoulder (reads from behind).
@@ -169,7 +171,9 @@ const STANCES := {
 		# foot, head up with the blade's face to the side; the level two-handed hold is for guard and combat.
 		# Round ten (the lead: "two-handers on the shoulder" out of a fight): carried as the longsword rests, the haft over the
 		# right shoulder, head up behind it, the fist before the chest (rest_low under a lintel is unchanged).
-		rest = {r = {fist = Vector3(-4.6, 4.4, 3.4), fwd = Vector3(-0.12, 0.62, -0.78), up = Vector3(-0.25, -0.75, -0.6), pole = Vector3(-0.35, -1.0, 0.0)}, l = _L_HANG},
+		# 29 December (the lead): in one hand over the shoulder the left arm hung idle, walking, running and in a jump. Now both hands
+		# are on the haft whenever it is out: low across the hips, the head up past the left side.
+		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-2.40, 0.40, 5.40), fwd = Vector3(0.84, 0.50, 0.20), up = Vector3(-0.45, 0.61, -0.65), pole = Vector3(-1.00, -0.50, 0.00)}},
 		rest_low = {gear_ik = _STAFF_PLANTED, r = _R_POLE_LOW, l = _L_HANG},   # under a low lintel: tipped forward
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0), feet = _FEET_STAGGER,
 			# Port arms (the lead, 12-17: level across the hips it read as a stick): the rear fist before the right hip, the
@@ -475,7 +479,7 @@ const ATTACKS := {
 	# Throws (Throwing): a javelin over the shoulder, level and pointing at the mark, the whole side drawn back from it; an axe,
 	# a knife or a stone from behind the ear. The mid key is where it leaves the hand. The off hand reaches out before him
 	# and is pulled in as the arm comes over.
-	&"throw_javelin_wind": {hips = Vector3(0, -34, 0), torso = Vector3(-10, -30, 4), head = Vector3(4, 60, 0), hips_offset = Vector3(0, -0.4, -1.0), feet = Vector3(0, -1.2, 0),
+	&"throw_javelin_wind": {hips = Vector3(0, -34, 0), torso = Vector3(-3, -30, 4), head = Vector3(4, 60, 0), hips_offset = Vector3(0, -0.4, -1.0), feet = Vector3(0, -1.2, 0),
 		r = {fist = Vector3(-10.4, 8.6, 0.6), fwd = Vector3(0.80, 0.05, 0.60), up = Vector3(-0.04, 1.0, -0.03), pole = Vector3(-0.9, -0.3, -0.4)},
 		l = {wrist = Vector3(9.2, 3.8, 3.4), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
 	&"throw_javelin_mid": {hips = Vector3(0, -6, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.4), feet = Vector3(0.2, 3.4, 0),
@@ -484,7 +488,7 @@ const ATTACKS := {
 	&"throw_javelin_end": {hips = Vector3(0, 16, 0), torso = Vector3(26, 26, 0), head = Vector3(-18, -34, 0), hips_offset = Vector3(0, -0.6, 1.8), feet = Vector3(0.4, 4.2, 0),
 		r = {fist = Vector3(-1.2, 2.4, 7.2), fwd = Vector3(0.45, -0.40, 0.80), up = Vector3(0.0, 0.9, 0.43), pole = Vector3(-0.8, -0.3, 0.2)},
 		l = {wrist = Vector3(7.2, 1.4, -1.4), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.4, -0.3, -1.0)}},
-	&"throw_hand_wind": {hips = Vector3(0, -22, 0), torso = Vector3(-8, -28, 3), head = Vector3(4, 46, 0), hips_offset = Vector3(0, -0.3, -0.8), feet = Vector3(0, -1.0, 0),
+	&"throw_hand_wind": {hips = Vector3(0, -22, 0), torso = Vector3(2, -28, 3), head = Vector3(4, 46, 0), hips_offset = Vector3(0, -0.3, -0.8), feet = Vector3(0, -1.0, 0),
 		r = {fist = Vector3(-8.6, 9.6, -1.4), fwd = Vector3(-0.15, 0.72, -0.68), up = Vector3(0.0, -0.69, -0.73), pole = Vector3(-1.0, 0.0, -0.3)},
 		l = {wrist = Vector3(8.8, 3.6, 3.6), out = Vector3(0.3, 1.0, 0.0), pole = Vector3(0.6, -0.6, 0.2)}},
 	&"throw_hand_mid": {hips = Vector3(0, -4, 0), torso = Vector3(12, 6, 0), head = Vector3(-8, 0, 0), hips_offset = Vector3(0, -0.3, 1.2), feet = Vector3(0.2, 3.2, 0),

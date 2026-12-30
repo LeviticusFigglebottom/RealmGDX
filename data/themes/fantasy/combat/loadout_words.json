@@ -1,0 +1,19 @@
+{
+ "format": "realm-theme-loadout-words/1",
+ "theme": "fantasy",
+ "doc": "The kind alone, short enough for a weapon socket of the HUD (HeroPlates.short_name), by loadout archetype. An archetype with no row shows its own name. default: the archetype of a slot that names none. bare: what the plate says of an empty hand.",
+ "short": {
+  "arming_sword": "Sword",
+  "bastard_longsword": "Longsword",
+  "great_dane_axe": "Dane Axe",
+  "flanged_mace": "Mace",
+  "lucerne_warhammer": "Hammer",
+  "ash_spear": "Spear",
+  "rondel_dagger": "Dagger",
+  "recurve_bow": "Bow",
+  "spell_staff": "Staff",
+  "unarmed": "Fists"
+ },
+ "default": "arming_sword",
+ "bare": "Bare hands"
+}

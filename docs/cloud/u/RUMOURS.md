@@ -50,6 +50,10 @@ pedlar, priest -> pilgrim, a child (age band) -> child, the rest townsfolk. Part
   words it (`claims`), says the way (`way`: distance band, 8-way bearing from the teller, the road it lies along), and
   on arrival `outcome(claim, truth)`: same topic at or under the real level -> true, above -> exaggerated, another
   topic or nothing there now -> false. RNG: `RealmRng` `STREAM_TRV_NEWS` keyed by seed, teller and day.
+- **In the open country** (`REALM_REGION=1`, 24 December 2026) a teller's reach is `country_reach_m`: a child still 320 m, townsfolk 700, a guard 1000,
+  an innkeeper 1200, a hunter 1600, whoever travels 2000. The way is said in miles, by the country road's own words and the town it lies by ("a good mile
+  north-east along the road to Halafell, by Osundor"). All 88 kinds have a name, a claim true and untrue, and at least two kinds of tellers
+  (`test_rumours_model` RC1, RC2); the war's camps and lines too (topic `host`).
 - **RumourBook** (`rumour_book.gd`, GameSession subsystem `rumours`, PLYR per slot): rumours and their state,
   per-teller-per-day counts, heard events, wares bought.
 - **ValleyRumours** (`valley_rumours.gd`, ValleyLife provider `"rumours"`): `tell`, `hear_event`, the frame (reveal,

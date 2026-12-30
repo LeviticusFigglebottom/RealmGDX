@@ -158,7 +158,9 @@ static func _watch_sees(lv: Node, at: Vector3) -> bool:
 	dl.ensure()
 	var watch := pr.observers().filter(func(o: Dictionary) -> bool:
 		var id := int(o.get("id", 0))
-		return dl.store.persons.has(id) and dl.store.token(int(dl.store.persons[id].role)) == &"role.guard")
+		if not dl.store.persons.has(id):
+			return bool(o.get("watch", false))      # a country town's own watch, not in the store yet (ValleyLawTowns)
+		return dl.store.token(int(dl.store.persons[id].role)) == &"role.guard")
 	return not CrimeWitness.witnesses(dl.store, dl.join_slot(int(lv.get(&"local_slot"))), 0, at, watch, Callable(pr, &"_los")).is_empty()
 
 

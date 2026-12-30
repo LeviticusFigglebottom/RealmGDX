@@ -63,8 +63,11 @@ func _f(id: int, lo: float, hi: float) -> float:
 	return RealmRng.draw_float_range(world_seed, id, RealmRng.STREAM_CNT_TEXT, _n, 0, lo, hi)
 
 
+const COUNTRY_ID := 1 << 52
+
+
 ## One frame. `ear` is where the listener stands; `gait` how he moves (WildlifeHerds.gait_of).
-func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object) -> void:
+func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object, country: Array = []) -> void:
 	now += dt
 	_wait += dt
 	if _wait < POLL_S:
@@ -81,6 +84,8 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 		for a in wild.animals:
 			var bolting := a.state == WildlifeHerds.FLEE and a.delay <= 0.0
 			_watch(a.id, String(WildlifeHerds.CREATURE[a.species]), Vector3(a.pos.x, a.y + a.lift, a.pos.y), a.state, "", bolting, "")
+	for row: Array in country:                    # the country's herds (RegionFaunaView.heard)
+		_watch(COUNTRY_ID | int(row[0]), String(row[1]), row[2], 0, "", bool(row[3]), "")
 	if traffic != null:
 		for g in traffic.groups:
 			if g.mules > 0:

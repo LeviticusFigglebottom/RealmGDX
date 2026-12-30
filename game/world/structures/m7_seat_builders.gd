@@ -535,7 +535,8 @@ static func build_hillfort(st: M7StructureBuilder.BuildState) -> void:
 					st.put_g(rcx + dx, rw_h - 1 + dy, rcz + dz, roof_g, 0 if dy % 4 != 0 else 1)
 
 	# Roundhouse interior: central_hearth firepit, chieftain's dais_throne & grounded tie-beam lantern!
-	st.place_op(&"central_hearth", Vector3i(rcx, 0, rcz + 9), {facing = Vector3i(0, 0, 1)})
+	# in the middle of the house where it is laid out for use: nearer the door it left 0.5 m to go round
+	st.place_op(&"central_hearth", Vector3i(rcx, 0, rcz + (4 if int(st.plan.get("rooms", 0)) >= 1 else 9)), {facing = Vector3i(0, 0, 1)})
 	st.place_op(&"dais_throne", Vector3i(rcx, 0, rcz - 16), {facing = Vector3i(0, 0, 1)})
 	st.fill_timber_box(Vector3i(rcx - 23, rw_h - 1, rcz + 14), Vector3i(rcx + 23, rw_h, rcz + 16), false, tg)
 	M7StructureBuilder.hanging_lantern(st, st.wp(rcx - 19, rw_h - 2, rcz + 15), 0)

@@ -66,7 +66,7 @@ static func wet(design: RegionDesign, x: float, z: float, margin := 0.1) -> bool
 	var h := 0.0
 	var edge := 0.0
 	var w := RegionDesign.NO_WATER
-	if design.native != null:
+	if is_instance_valid(design.native):
 		var nv: PackedFloat64Array = design.native.call(&"node_values", x, z)
 		h = nv[0]
 		edge = nv[RegionDesign.O_EDGE + 1]
@@ -100,6 +100,7 @@ static func plan(design: RegionDesign, knobs: Dictionary, why := {}) -> Array:
 	var kinds: Array = PoiSetpieceGrammar.index()
 	if r.is_empty() or kinds.is_empty():
 		return []
+	r = r.merged((design.plan.get("wide", {}) as Dictionary).get("pois", {}), true)      # the wide country has more of them, and like ones farther apart
 	var s := design.seed_val
 	var pr := design.playable().grow(-40.0)
 	var area_km2 := maxf(pr.get_area() - 512.0 * 512.0, 0.0) / 1.0e6

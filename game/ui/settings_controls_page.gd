@@ -23,21 +23,25 @@ extends VBoxContainer
 ##     View + Start for quick save); Esc cancels; other keys are ignored;
 ##   - both: CAPTURE_TIMEOUT_S with nothing pressed cancels; closing Settings cancels.
 ## A clash or confirm prompt answers ui_cancel / menu_back (Esc, B) as Cancel.
+## The window's footer line says what the thing in focus or under the mouse is for (`_tells`), so that a player with a
+## controller reads it too and it grows with the text size. What the page has just done stays there until he goes on.
 ## Every change goes into the InputMap at once (InputBinder applies the active slot) and is written to
 ## user://bindings_<slot>.cfg when `persist` is on. Hold/Toggle goes through the window's pref writer (input.toggle_*).
 
 signal bindings_changed(action_id: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 
 const CAPTURE_TIMEOUT_S := 8.0
+const NAME_DU := 156.0                 # the least an action's name keeps; more when a single word is longer
 ## Axis travel that counts as a stick or trigger "press" during pad capture.
 const AXIS_CAPTURE := 0.6
 ## Groups in the order a player meets them, with their headings.
 const GROUP_ORDER: Array[String] = ["movement", "camera", "world", "combat", "magic", "ui", "dialogue", "menu"]
 const GROUP_HEADERS := {
-	"movement": "Moving", "camera": "Looking", "world": "Using Things", "combat": "Fighting", "magic": "Magic",
-	"ui": "Screens", "dialogue": "Talking", "menu": "Menus",
+	"movement": "settings.moving", "camera": "settings.looking", "world": "settings.using_things", "combat": "settings.fighting", "magic": "settings.magic",
+	"ui": "settings.screens", "dialogue": "settings.talking", "menu": "settings.menus",
 }
 const ESC_TOKEN := "KEY_ESCAPE"
 const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
@@ -45,6 +49,8 @@ const PAD_CANCEL_TOKEN := "JOY_BUTTON_START"
 const COL_KEYS_W := 124.0
 const CLEAR_W := 62.0
 const MODE_W := 80.0
+const RESET_W := 84.0
+const COL_PAD_W := 130.0
 const MODIFIER_TOKENS := ["KEY_SHIFT", "KEY_CTRL", "KEY_ALT", "KEY_META"]
 
 var binder: InputBinder = null
@@ -73,6 +79,10 @@ var _prompt_ctx: Dictionary = {}
 var _prompt_return: Control = null
 var _top: Container = null
 var last_message := ""
+## (text: String) -> void: the footer line while the player looks round the page ("" = its own line).
+var say := Callable()
+var _below: Label = null
+var _told: Control = null             # what the footer line speaks of; a message about it is not talked over
 
 
 func _init() -> void:
@@ -82,7 +92,8 @@ func _init() -> void:
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			cancel_capture("")
-			_close_prompt())
+			_close_prompt()
+			_told = null)
 
 
 ## opts: persist (bool, default true), prefs (ClientPrefsStore), write_pref (Callable), set_status (Callable).
@@ -93,6 +104,7 @@ func setup(p_binder: InputBinder, p_slot: int, opts: Dictionary = {}) -> void:
 	prefs = opts.get("prefs", null) as ClientPrefsStore
 	write_pref = opts.get("write_pref", Callable())
 	set_status = opts.get("set_status", Callable())
+	say = opts.get("say", Callable())
 	_build()
 
 
@@ -149,20 +161,22 @@ func _build() -> void:
 		remove_child(ch)
 		ch.queue_free()
 	_rows.clear()
+	_told = null
+	_below = null
 	if _timer == null:
 		_timer = Timer.new()
 		_timer.name = "CaptureTimer"
 		_timer.one_shot = true
 		_timer.process_mode = Node.PROCESS_MODE_ALWAYS
-		_timer.timeout.connect(func() -> void: cancel_capture("Nothing was pressed; the binding is kept."))
+		_timer.timeout.connect(func() -> void: cancel_capture(ScreenWords.w("settings.nothing_was_pressed_the_binding")))
 	if _timer.get_parent() == null:
 		add_child(_timer)
 	if binder == null:
 		return
-	_add_heading("Key Bindings", &"SectionLabel")
-	_add_note("Each action can have two keys and one controller button; signs and prompts name the first key. "
-		+ "Press a binding, then the key, mouse button or controller button you want. Esc (or Start on the "
-		+ "controller) stops without changing it.")
+	_add_heading(ScreenWords.w("settings.key_bindings"), &"SectionLabel")
+	_add_note(ScreenWords.w("settings.each_action_can_have_two_keys")
+		+ ScreenWords.w("settings.press_a_binding_then_the_key")
+		+ ScreenWords.w("settings.controller_stops_without"))
 	_top = (load("res://ui/kit/word_row.gd") as GDScript).new() as Container      # the presets wrap on a narrow page
 	_top.name = "ControlsTopRow"
 	_top.set(&"separation", 12)
@@ -172,11 +186,12 @@ func _build() -> void:
 		if pre.is_empty():
 			continue
 		var pb := _button("ControlsPreset_" + pid, String(pre.get("label", pid.capitalize())), 0.0)
-		pb.tooltip_text = String(pre.get("doc", ""))
+		_tells(pb, func() -> String: return String(pre.get("doc", "")))
 		pb.pressed.connect(_ask_preset.bind(pid, pb))
 		_top.add_child(pb)
-	var ra := _button("ControlsResetAll", "Reset All", 0.0)
+	var ra := _button("ControlsResetAll", ScreenWords.w("settings.answer.reset_all"), 0.0)
 	ra.pressed.connect(_ask_reset_all.bind(ra))
+	_tells(ra, func() -> String: return ScreenWords.w("settings.tell.reset_all"))
 	_top.add_child(ra)
 	_build_prompt()
 
@@ -191,7 +206,7 @@ func _build() -> void:
 	for g: String in GROUP_ORDER:
 		if not by_group.has(g):
 			continue
-		_add_heading(String(GROUP_HEADERS.get(g, g.capitalize())), &"HeadingLabel")
+		_add_heading(ScreenWords.w(GROUP_HEADERS.get(g, g.capitalize())), &"HeadingLabel")
 		for a: Dictionary in by_group[g]:
 			_build_row(a)
 	refresh()
@@ -240,12 +255,10 @@ func _build_row(a: Dictionary) -> void:
 	lbl.name = "ActionName"
 	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.custom_minimum_size = Vector2(170, 0)
+	lbl.custom_minimum_size = Vector2(NAME_DU, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# The action's `doc` is for those who build the game; the player reads the string table's sentence, or nothing.
-	var tip := "controls.tip." + aid
-	var words := UiPanelModel.shared_strings()
-	lbl.tooltip_text = words.tr_key(tip) if words.has_key(tip) else ""
+	var about := func() -> String: return sentence_of(aid)
+	_tells(lbl, about)
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
 	var rec := {"row": row}
@@ -259,53 +272,178 @@ func _build_row(a: Dictionary) -> void:
 		var lock := Label.new()
 		lock.name = "Locked"
 		lock.theme_type_variation = &"SubtitleLabel"
-		lock.text = "Fixed"
+		lock.text = ScreenWords.w("settings.fixed")
 		lock.custom_minimum_size = Vector2(200, 0)
 		row.add_child(lock)
 		rec["fixed"] = fixed
 		_rows[aid] = rec
 		return
 	var kb := _button("Key_" + aid, "", COL_KEYS_W)
-	kb.tooltip_text = "First key or mouse button."
 	kb.pressed.connect(_begin_capture.bind(aid, "keys", kb, 0))
 	row.add_child(kb)
+	_tells(kb, about)
 	var kb2 := _button("Key2_" + aid, "", COL_KEYS_W)
-	kb2.tooltip_text = "Second key or mouse button."
 	kb2.pressed.connect(_begin_capture.bind(aid, "keys", kb2, 1))
 	row.add_child(kb2)
-	# Clear and the gap that keeps its place: one of the two shows, so the columns stay in line.
-	var cb := _button("Clear2_" + aid, "Clear", CLEAR_W)
-	cb.tooltip_text = "Take the second key off."
+	_tells(kb2, func() -> String: return ScreenWords.w("settings.tell.second_key"))
+	var cb := _button("Clear2_" + aid, ScreenWords.w("settings.clear"), CLEAR_W)
 	cb.pressed.connect(_clear_second.bind(aid))
+	_tells(cb, func() -> String: return ScreenWords.w("settings.take_the_second_key_off"))
 	row.add_child(cb)
-	var cgap := Control.new()
-	cgap.custom_minimum_size = Vector2(CLEAR_W, 0)
-	cgap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(cgap)
-	var pb := _button("Pad_" + aid, "", 130.0)
+	var pb := _button("Pad_" + aid, "", COL_PAD_W)
 	pb.pressed.connect(_begin_capture.bind(aid, "pad", pb))
 	row.add_child(pb)
+	_tells(pb, about)
 	rec["key"] = kb
 	rec["key2"] = kb2
 	rec["clear"] = cb
-	rec["clear_gap"] = cgap
 	rec["pad"] = pb
 	if _can_toggle(aid):
 		var mb := _button("HoldToggle_" + aid, "", MODE_W)
-		mb.tooltip_text = "Hold: active while held. Toggle: press once to start, again to stop."
+		_tells(mb, func() -> String: return ScreenWords.w("settings.hold_active_while_held_toggle"))
 		mb.pressed.connect(_flip_mode.bind(aid))
 		row.add_child(mb)
 		rec["mode"] = mb
-	else:
-		var gap := Control.new()
-		gap.custom_minimum_size = Vector2(MODE_W, 0)
-		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(gap)
-	var rb := _button("Reset_" + aid, "Default", 84.0)
+	var rb := _button("Reset_" + aid, ScreenWords.w("settings.default"), RESET_W)
 	rb.pressed.connect(_reset_row.bind(aid))
 	row.add_child(rb)
+	_tells(rb, func() -> String: return ScreenWords.w("settings.already_as_at_first") if binder.is_default_binding(slot, aid) else ScreenWords.w("settings.back_to_the_first_binding"))
 	rec["reset"] = rb
 	_rows[aid] = rec
+
+
+## The sentence of an action, for the player; "" where its name says it all. (Its `doc` is for those who build the game.)
+static func sentence_of(aid: String) -> String:
+	var words := UiPanelModel.shared_strings()
+	return words.tr_key("controls.tip." + aid) if words.has_key("controls.tip." + aid) else ""
+
+
+## The longest line the footer may be asked for: the window keeps room for it, so the page does not jump.
+func longest_line() -> String:
+	var out := ""
+	for aid: String in _rows:
+		var t := sentence_of(aid)
+		out = t if t.length() > out.length() else out
+	for pid: String in InputBinder.preset_ids():
+		var d := String(InputBinder.load_preset(pid).get("doc", ""))
+		out = d if d.length() > out.length() else out
+	return out
+
+
+## The sentence about the row he looks at, right below that row; "" takes it away.
+func tell_below(text: String) -> void:
+	if _below == null and text != "":
+		_below = Label.new()
+		_below.name = "TellBelow"
+		_below.theme_type_variation = &"SubtitleLabel"
+		_below.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_below.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_below)
+	if _below == null:
+		return
+	_below.visible = text != ""
+	_below.text = text
+	var row: Node = _told
+	while row != null and row.get_parent() != self:
+		row = row.get_parent()
+	if row != null and text != "":
+		move_child(_below, row.get_index() + (1 if _below.get_index() > row.get_index() else 0))
+		_show_below.call_deferred()
+
+
+## Chosen by the keys or a controller, the words come into view with the button in focus, as many of them as the page has room for.
+func _show_below() -> void:
+	await get_tree().process_frame                # (laid out by then)
+	if not is_inside_tree() or not is_instance_valid(_told) or not _told.has_focus() or not _below.visible:
+		return
+	var up := get_parent()
+	while up != null and not up is ScrollContainer:
+		up = up.get_parent()
+	if up != null:
+		var sees := (up as ScrollContainer).get_global_rect()
+		var by := maxf(0.0, _below.get_global_rect().end.y - sees.end.y)
+		by = minf(by, _told.get_global_rect().position.y - sees.position.y)      # the button in focus never leaves it
+		(up as ScrollContainer).scroll_vertical += int(floorf(by))
+
+
+## `c` in focus or under the mouse: the footer line is what `words` returns.
+func _tells(c: Control, words: Callable) -> void:
+	var tell := func() -> void:
+		if c == _told or is_capturing() or is_prompt_open():
+			return
+		_told = c
+		if say.is_valid():
+			say.call(words.call())
+	c.focus_entered.connect(tell)
+	c.mouse_entered.connect(tell)
+
+
+## One width for each column, whatever the text size, so that the buttons stand in line from row to row. Each is as wide as
+## its widest words want; when they do not all fit beside the names, a long binding goes on to a second line in its button.
+## Where a row has no Clear or no Hold/Toggle the button before it takes that room: its left edge stays in line.
+func _even_columns() -> void:
+	if not is_inside_tree() or is_capturing() or _rows.is_empty() or size.x < 100.0:
+		return
+	var w := {"key": COL_KEYS_W, "key2": COL_KEYS_W, "clear": CLEAR_W, "pad": COL_PAD_W, "mode": MODE_W, "reset": RESET_W}
+	var name_w := NAME_DU
+	for rec: Dictionary in _rows.values():
+		var l := (rec["row"] as Node).get_node("ActionName") as Label
+		for word: String in l.text.split(" "):
+			name_w = maxf(name_w, ceilf(l.get_theme_font(&"font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x) + 2.0)
+	var gap := 0.0
+	var least := {"key": 0.0, "key2": 0.0, "pad": 0.0}        # the longest single word of each
+	for rec: Dictionary in _rows.values():
+		if not rec.has("pad"):
+			continue
+		gap = float((rec["row"] as Control).get_theme_constant(&"h_separation"))
+		for k: String in w:
+			var b := rec.get(k) as Button
+			if b == null:
+				continue
+			var now := b.text
+			b.autowrap_mode = TextServer.AUTOWRAP_OFF
+			b.custom_minimum_size.x = 0.0
+			for t: String in ([now] if k != "mode" else [ScreenWords.w("settings.hold"), ScreenWords.w("settings.toggle")]):      # room for either word
+				b.text = t
+				var need := b.get_minimum_size().x
+				if (k == "pad" and not rec.has("mode")) or (k == "key2" and not (rec["clear"] as Button).visible):
+					need -= gap + float(w["mode" if k == "pad" else "clear"])         # it has the next column's room too
+				w[k] = maxf(w[k], need)
+				if least.has(k):
+					for word: String in t.split(" "):
+						b.text = word
+						least[k] = maxf(least[k], b.get_minimum_size().x)
+			b.text = now
+	var room := size.x - name_w - gap * 6.0 - float(w["clear"]) - float(w["mode"]) - float(w["reset"])
+	for k: String in least:
+		w[k] = maxf(w[k], least[k])
+	var want := float(w["key"]) + float(w["key2"]) + float(w["pad"])
+	var words := float(least["key"]) + float(least["key2"]) + float(least["pad"])
+	if words > room:                                       # no room beside the name: every row's name has a line of its own, the buttons stand below it
+		name_w = size.x
+		room = size.x - gap * 5.0 - float(w["clear"]) - float(w["mode"]) - float(w["reset"])
+	if want > room and words <= room:
+		for k: String in least:
+			w[k] = floorf(float(least[k]) + (float(w[k]) - float(least[k])) * (room - words) / maxf(want - words, 1.0))
+	for rec: Dictionary in _rows.values():
+		((rec["row"] as Node).get_node("ActionName") as Control).custom_minimum_size.x = name_w
+		if not rec.has("pad"):
+			continue
+		for k: String in w:
+			var b := rec.get(k) as Button
+			if b == null:
+				continue
+			b.custom_minimum_size.x = w[k]
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD
+		if not rec.has("mode"):
+			(rec["pad"] as Button).custom_minimum_size.x += gap + float(w["mode"])
+		if not (rec["clear"] as Button).visible:
+			(rec["key2"] as Button).custom_minimum_size.x += gap + float(w["clear"])
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_RESIZED:
+		_even_columns.call_deferred()
 
 
 ## Up and down go to the same column of the next remappable row (locked rows and headings are passed over), and the
@@ -391,33 +529,32 @@ func refresh() -> void:
 			continue
 		if not (is_capturing() and aid == _capture_aid):
 			var keys: Array = eff["keys"]
-			(rec["key"] as Button).text = _token_label(String(keys[0])) if keys.size() > 0 else "Unbound"
-			(rec["key2"] as Button).text = _token_label(String(keys[1])) if keys.size() > 1 else "Add"
-			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else "Unbound"
+			(rec["key"] as Button).text = _token_label(String(keys[0])) if keys.size() > 0 else ScreenWords.w("settings.unbound")
+			(rec["key2"] as Button).text = _token_label(String(keys[1])) if keys.size() > 1 else ScreenWords.w("settings.add")
+			(rec["pad"] as Button).text = _token_label(str(eff["gamepad"])) if eff["gamepad"] != null else ScreenWords.w("settings.unbound")
 		var two := (eff["keys"] as Array).size() > 1
-		if (rec["clear"] as Button).visible != two or (rec["clear_gap"] as Control).visible == two:
+		if (rec["clear"] as Button).visible != two:
 			(rec["clear"] as Button).visible = two
-			(rec["clear_gap"] as Control).visible = not two
 			relink = true
 		if rec.has("mode"):
-			(rec["mode"] as Button).text = "Toggle" if binder.is_toggle_mode(slot, aid) else "Hold"
-		(rec["reset"] as Button).tooltip_text = "Already as at first." if binder.is_default_binding(slot, aid) else "Back to the first binding."
+			(rec["mode"] as Button).text = ScreenWords.w("settings.toggle") if binder.is_toggle_mode(slot, aid) else ScreenWords.w("settings.hold")
 	if relink:
 		_link_focus()
+	_even_columns.call_deferred()
 
 
 static func _keys_text(eff: Dictionary) -> String:
 	var parts: Array[String] = []
 	for k in (eff.get("keys", []) as Array):
 		parts.append(_token_label(String(k)))
-	return " / ".join(parts) if not parts.is_empty() else "Unbound"
+	return " / ".join(parts) if not parts.is_empty() else ScreenWords.w("settings.unbound")
 
 
 ## Key names a player reads, where the binder's own label is the bare token ("PAGEUP").
 const READABLE_TOKENS := {
-	"KEY_UP": "Up", "KEY_DOWN": "Down", "KEY_LEFT": "Left", "KEY_RIGHT": "Right", "KEY_PAGEUP": "Page Up",
-	"KEY_PAGEDOWN": "Page Down", "KEY_BACKSPACE": "Backspace", "KEY_KP_ADD": "Num +", "KEY_KP_SUBTRACT": "Num -",
-	"KEY_KP_MULTIPLY": "Num *", "KEY_KP_DIVIDE": "Num /", "KEY_KP_PERIOD": "Num .", "KEY_KP_ENTER": "Num Enter",
+	"KEY_UP": "settings.up", "KEY_DOWN": "settings.down", "KEY_LEFT": "settings.left", "KEY_RIGHT": "settings.right", "KEY_PAGEUP": "settings.page_up",
+	"KEY_PAGEDOWN": "settings.page_down", "KEY_BACKSPACE": "settings.backspace", "KEY_KP_ADD": "settings.num", "KEY_KP_SUBTRACT": "settings.num_2",
+	"KEY_KP_MULTIPLY": "settings.num_3", "KEY_KP_DIVIDE": "settings.num_4", "KEY_KP_PERIOD": "settings.num_5", "KEY_KP_ENTER": "settings.num_enter",
 	"KEY_COMMA": ",", "KEY_PERIOD": ".", "KEY_SLASH": "/", "KEY_BACKSLASH": "\\", "KEY_SEMICOLON": ";",
 	"KEY_APOSTROPHE": "'", "KEY_MINUS": "-", "KEY_EQUAL": "=",
 }
@@ -431,9 +568,9 @@ static func _token_label(tok: String) -> String:
 			parts.append(_token_label(p))
 		return " + ".join(parts)
 	if READABLE_TOKENS.has(tok):
-		return String(READABLE_TOKENS[tok])
+		return ScreenWords.w(READABLE_TOKENS[tok])
 	if tok.begins_with("KEY_KP_"):
-		return "Num " + tok.substr(7)
+		return ScreenWords.w("settings.num_6") + tok.substr(7)
 	var h := InputBinder.human_label(tok)
 	if tok.begins_with("KEY_") and h.length() > 3 and h == h.to_upper():
 		return h.capitalize()          # "HOME" -> "Home", "INSERT" -> "Insert"
@@ -446,6 +583,7 @@ func _label_of(aid: String) -> String:
 
 func _status(text: String) -> void:
 	last_message = text
+	_told = get_viewport().gui_get_focus_owner() if is_inside_tree() else null      # it stays until he goes on
 	if set_status.is_valid():
 		set_status.call(text)
 
@@ -473,17 +611,17 @@ func _begin_capture(aid: String, kind: String, btn: Button, index := 0) -> void:
 	_capture_btn = btn
 	_pending_mod = ""
 	_pad_layer = ""
-	btn.text = "Press a key..." if kind == "keys" else "Press a button..."
+	btn.text = ScreenWords.w("settings.press_a_key") if kind == "keys" else ScreenWords.w("settings.press_a_button")
 	if kind == "keys":
-		_open_prompt("Press a key or mouse button for %s%s. Esc or Cancel stops." % [_label_of(aid), " (second key)" if index == 1 else ""], ["Cancel"], "capture", {}, btn, false)
+		_open_prompt(ScreenWords.w("settings.press_a_key_or_mouse_button_for", {"label_of": _label_of(aid), "index": ScreenWords.w("settings.second_key") if index == 1 else ""}), ["Cancel"], "capture", {}, btn, false)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 	else:
-		_open_prompt("Press a controller button for %s (hold a shoulder button first for a pair). Start or Esc stops." % _label_of(aid),
-			["Cancel"], "capture", {}, btn, false)
-	_status("Press a %s for %s..." % ["key" if kind == "keys" else "button", _label_of(aid)])
+		_open_prompt(ScreenWords.w("settings.press_a_controller_button_for", {"label_of": _label_of(aid)}),
+			["Cancel"], "capture", {}, btn, false)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
+	_status(ScreenWords.w("settings.press_a_for", {"kind": "key" if kind == "keys" else "button", "label_of": _label_of(aid)}))
 	_timer.start(CAPTURE_TIMEOUT_S)
 
 
-func cancel_capture(msg: String = "Binding kept.") -> void:
+func cancel_capture(msg: String = ScreenWords.w("settings.binding_kept")) -> void:
 	if not is_capturing():
 		return
 	var btn := _capture_btn
@@ -515,7 +653,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if is_prompt_open() and event.is_pressed() and not event.is_echo():
 		if _is_action(event, &"ui_cancel") or _is_action(event, &"menu_back"):
-			_answer("Cancel")
+			_answer(ScreenWords.w("settings.cancel"))
 			get_viewport().set_input_as_handled()
 
 
@@ -544,7 +682,7 @@ func _capture_event(event: InputEvent) -> bool:
 func _capture_keys(event: InputEvent) -> bool:
 	if event is InputEventJoypadButton:
 		if event.is_pressed():
-			cancel_capture("Binding kept.")
+			cancel_capture(ScreenWords.w("settings.binding_kept"))
 		return true
 	if event is InputEventJoypadMotion:
 		return true
@@ -553,7 +691,7 @@ func _capture_keys(event: InputEvent) -> bool:
 		if not mb.pressed:
 			return true
 		if _over_cancel(mb.position):
-			cancel_capture("Binding kept.")
+			cancel_capture(ScreenWords.w("settings.binding_kept"))
 			return true
 		var mt := InputBinder.event_to_token(mb)
 		if mt != "":
@@ -575,7 +713,7 @@ func _capture_keys(event: InputEvent) -> bool:
 		return true
 	if ke.pressed:
 		if base == ESC_TOKEN:
-			cancel_capture("Binding kept.")
+			cancel_capture(ScreenWords.w("settings.binding_kept"))
 			return true
 		if base in MODIFIER_TOKENS:
 			if _pending_mod == "":
@@ -600,12 +738,12 @@ func _capture_pad(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo and InputBinder.event_to_token(ke) == ESC_TOKEN:
-			cancel_capture("Binding kept.")
+			cancel_capture(ScreenWords.w("settings.binding_kept"))
 		return true
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and _over_cancel(mb.position):
-			cancel_capture("Binding kept.")
+			cancel_capture(ScreenWords.w("settings.binding_kept"))
 		return true
 	if event is InputEventJoypadButton:
 		var jb := event as InputEventJoypadButton
@@ -614,7 +752,7 @@ func _capture_pad(event: InputEvent) -> bool:
 			return true
 		if jb.pressed:
 			if tok == PAD_CANCEL_TOKEN and _pad_layer == "":
-				cancel_capture("Binding kept.")
+				cancel_capture(ScreenWords.w("settings.binding_kept"))
 				return true
 			if tok in InputBinder.PAD_CHORD_LAYERS and _pad_layer == "":
 				_pad_layer = tok
@@ -656,7 +794,7 @@ func _offer_keys(tok: String) -> void:
 	var index := _capture_index
 	cancel_capture("")
 	if binder.key_in_slot(slot, aid, index) == tok:
-		_status("%s is already %s." % [_label_of(aid), _token_label(tok)])
+		_status(ScreenWords.w("settings.is_already", {"label_of": _label_of(aid), "token_label": _token_label(tok)}))
 		return
 	var res := binder.set_key_slot(slot, aid, index, tok)
 	if bool(res.get("ok", false)):
@@ -671,7 +809,7 @@ func _say_bound(aid: String, more := "") -> void:
 	var parts: Array[String] = []
 	for k: Variant in keys:
 		parts.append(_token_label(String(k)))
-	_status("%s is now %s%s." % [_label_of(aid), " or ".join(parts), more])
+	_status(ScreenWords.w("settings.is_now", {"label_of": _label_of(aid), "join": " or ".join(parts), "more": more}))
 
 
 func _clear_second(aid: String) -> void:
@@ -686,11 +824,11 @@ func _offer_pad(tok: String) -> void:
 	var btn := _capture_btn
 	cancel_capture("")
 	if str(binder.get_effective_binding(slot, aid)["gamepad"]) == tok:
-		_status("%s is already %s." % [_label_of(aid), _token_label(tok)])
+		_status(ScreenWords.w("settings.is_already", {"label_of": _label_of(aid), "token_label": _token_label(tok)}))
 		return
 	var res := binder.rebind_gamepad(slot, aid, tok, false)
 	if bool(res.get("ok", false)):
-		_status("%s is now %s on the controller." % [_label_of(aid), _token_label(tok)])
+		_status(ScreenWords.w("settings.is_now_on_the_controller", {"label_of": _label_of(aid), "token_label": _token_label(tok)}))
 		_changed(aid)
 		return
 	_clash(aid, tok, res, "pad", btn)
@@ -702,20 +840,19 @@ func _clash(aid: String, tok: String, res: Dictionary, kind: String, btn: Button
 	if code == "conflict" and other != "" and not bool((binder.actions_by_id.get(other, {}) as Dictionary).get("remappable", true)):
 		code = "conflict_locked"
 	if code == "conflict":
-		_status("%s is already used by %s." % [_token_label(tok), _label_of(other)])
+		_status(ScreenWords.w("settings.is_already_used_by", {"token_label": _token_label(tok), "label_of": _label_of(other)}))
 		if kind == "keys" and binder.key_in_slot(slot, aid, index) == "":
-			_open_prompt("%s is already used by %s. Replace takes it from %s." % [_token_label(tok), _label_of(other), _label_of(other)],
-				["Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)
+			_open_prompt(ScreenWords.w("settings.is_already_used_by_replace", {"token_label": _token_label(tok), "label_of": _label_of(other), "label_of2": _label_of(other)}),
+				["Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 			return
-		_open_prompt("%s is already used by %s. Swap gives %s the binding %s had; Replace leaves %s without it."
-			% [_token_label(tok), _label_of(other), _label_of(other), _label_of(aid), _label_of(other)],
-			["Swap", "Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)
+		_open_prompt(ScreenWords.w("settings.is_already_used_by_swap_gives", {"token_label": _token_label(tok), "label_of": _label_of(other), "label_of2": _label_of(other), "label_of3": _label_of(aid), "label_of4": _label_of(other)}),
+			["Swap", "Replace", "Cancel"], "clash", {"aid": aid, "tok": tok, "kind": kind, "index": index}, btn)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 	elif code == "conflict_locked":
-		_status("%s is fixed to %s and cannot be used." % [_token_label(tok), _label_of(other)])
-		_open_prompt("%s is fixed to %s and cannot be used. Pick another." % [_token_label(tok), _label_of(other)],
-			["Cancel"], "locked", {}, btn)
+		_status(ScreenWords.w("settings.is_fixed_to_and_cannot_be_used", {"token_label": _token_label(tok), "label_of": _label_of(other)}))
+		_open_prompt(ScreenWords.w("settings.is_fixed_to_and_cannot_be_used_2", {"token_label": _token_label(tok), "label_of": _label_of(other)}),
+			["Cancel"], "locked", {}, btn)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 	else:
-		_status("That cannot be bound (%s)." % String(res.get("error", code)))
+		_status(ScreenWords.w("settings.that_cannot_be_bound", {"error": String(res.get("error", code))}))
 
 
 func _resolve(answer: String, aid: String, tok: String, kind: String, index: int) -> void:
@@ -726,20 +863,20 @@ func _resolve(answer: String, aid: String, tok: String, kind: String, index: int
 		"Replace":
 			res = binder.set_key_slot(slot, aid, index, tok, "replace") if kind == "keys" else binder.rebind_gamepad_replace(slot, aid, tok)
 		_:
-			_status("Binding kept.")
+			_status(ScreenWords.w("settings.binding_kept"))
 			return
 	if bool(res.get("ok", false)):
 		var other := String(res.get("swapped_with", ""))
 		var taken: Array = res.get("replaced", [])
 		if answer == "Swap" and other != "":
-			_status("%s is now %s; %s took its old binding." % [_label_of(aid), _token_label(tok), _label_of(other)])
+			_status(ScreenWords.w("settings.is_now_took_its_old_binding", {"label_of": _label_of(aid), "token_label": _token_label(tok), "label_of2": _label_of(other)}))
 		elif not taken.is_empty():
-			_status("%s is now %s; %s lost it." % [_label_of(aid), _token_label(tok), _label_of(String(taken[0]))])
+			_status(ScreenWords.w("settings.is_now_lost_it", {"label_of": _label_of(aid), "token_label": _token_label(tok), "label_of2": _label_of(String(taken[0]))}))
 		else:
-			_status("%s is now %s." % [_label_of(aid), _token_label(tok)])
+			_status(ScreenWords.w("settings.is_now_2", {"label_of": _label_of(aid), "token_label": _token_label(tok)}))
 		_changed(aid)
 	else:
-		_status("Not changed: %s" % String(res.get("error", "")))
+		_status(ScreenWords.w("settings.not_changed", {"error": String(res.get("error", ""))}))
 
 
 # ------------------------------------------------------------------ prompt (clash, confirm, capture)
@@ -753,7 +890,7 @@ func _open_prompt(text: String, answers: Array, kind: String, ctx: Dictionary, n
 		ch.queue_free()
 	var btns: Array[Button] = []
 	for a: Variant in answers:
-		var b := _button("Prompt" + String(a).replace(" ", ""), String(a), 120.0)
+		var b := _button("Prompt" + String(a).replace(" ", ""), ScreenWords.choices("settings.answer", [a])[0], 120.0)  # l10n: ok (the name of a node)
 		b.pressed.connect(_answer.bind(String(a)))
 		_prompt_buttons.add_child(b)
 		btns.append(b)
@@ -788,7 +925,7 @@ func _answer(answer: String) -> void:
 	var back := _prompt_return
 	_close_prompt()
 	if is_capturing():
-		cancel_capture("Binding kept.")
+		cancel_capture(ScreenWords.w("settings.binding_kept"))
 		return
 	_dispatch(kind, ctx, answer)
 	if back != null and is_instance_valid(back) and back.is_visible_in_tree():
@@ -811,12 +948,12 @@ func _dispatch(kind: String, ctx: Dictionary, answer: String) -> void:
 			if answer == "Reset All":
 				reset_all()
 			else:
-				_status("Nothing changed.")
+				_status(ScreenWords.w("settings.nothing_changed"))
 		"preset":
 			if answer == "Use It":
 				apply_preset(String(ctx["id"]))
 			else:
-				_status("Nothing changed.")
+				_status(ScreenWords.w("settings.nothing_changed"))
 
 
 # ------------------------------------------------------------------ rows, presets, reset
@@ -824,7 +961,7 @@ func _dispatch(kind: String, ctx: Dictionary, answer: String) -> void:
 func _flip_mode(aid: String) -> void:
 	var want := not binder.is_toggle_mode(slot, aid)
 	_set_mode(aid, want)
-	_status("%s: %s." % [_label_of(aid), "press once to start, again to stop" if want else "active while held"])
+	_status("%s: %s." % [_label_of(aid), ScreenWords.w("settings.press_once_to_start_again_to") if want else ScreenWords.w("settings.active_while_held")])
 	refresh()
 
 
@@ -853,12 +990,12 @@ func _reset_row(aid: String) -> void:
 	if _can_toggle(aid) and binder.is_toggle_mode(slot, aid) != _default_mode(aid):
 		_set_mode(aid, _default_mode(aid))
 		was_default = false
-	_status("%s is %s." % [_label_of(aid), "already as at first" if was_default else "back as at first"])
+	_status("%s is %s." % [_label_of(aid), ScreenWords.w("settings.already_as_at_first_2") if was_default else ScreenWords.w("settings.back_as_at_first")])
 	_changed(aid)
 
 
 func _ask_reset_all(btn: Button) -> void:
-	_open_prompt("Put every control back as it was at first?", ["Reset All", "Cancel"], "reset_all", {}, btn)
+	_open_prompt(ScreenWords.w("settings.put_every_control_back_as_it"), ["Reset All", "Cancel"], "reset_all", {}, btn)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 
 
 func reset_all() -> void:
@@ -866,21 +1003,21 @@ func reset_all() -> void:
 	for aid: String in binder.toggleable_hold_actions:
 		if _can_toggle(aid) and binder.is_toggle_mode(slot, aid) != _default_mode(aid):
 			_set_mode(aid, _default_mode(aid))
-	_status("Every control is back as it was at first.")
+	_status(ScreenWords.w("settings.every_control_is_back_as_it_was"))
 	_changed("")
 
 
 func _ask_preset(pid: String, btn: Button) -> void:
 	var pre := InputBinder.load_preset(pid)
-	_open_prompt("Use the %s layout? It replaces every binding you have set. %s" % [String(pre.get("label", pid)), String(pre.get("doc", ""))],
-		["Use It", "Cancel"], "preset", {"id": pid}, btn)
+	_open_prompt(ScreenWords.w("settings.use_the_layout_it_replaces", {"label": String(pre.get("label", pid)), "doc": String(pre.get("doc", ""))}),
+		["Use It", "Cancel"], "preset", {"id": pid}, btn)  # l10n: ok (ids of answers; the buttons ask settings.answer.*)
 
 
 func apply_preset(pid: String) -> bool:
 	var res := binder.apply_preset(slot, InputBinder.load_preset(pid))
 	if not bool(res.get("ok", false)):
-		_status("That layout cannot be used: %s" % String(res.get("error", "")))
+		_status(ScreenWords.w("settings.that_layout_cannot_be_used", {"error": String(res.get("error", ""))}))
 		return false
-	_status("Layout in use: %s." % String(InputBinder.load_preset(pid).get("label", pid)))
+	_status(ScreenWords.w("settings.layout_in_use", {"label": String(InputBinder.load_preset(pid).get("label", pid))}))
 	_changed("")
 	return true

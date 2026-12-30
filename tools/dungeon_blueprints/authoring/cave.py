@@ -230,7 +230,8 @@ B.append(R("cave_chasm", ["chasm"], ["set_piece"], ([9, 12], [9, 12], [4, 6]),
   change=fch((0.45, 0.0, "wall:n", "s")),
   variants=[{"id": "plain", "weight": 2}, {"id": "bridged", "weight": 1, "add": [W("bridge_deck", "e", 0.5, "w")]}]))
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "nobody: water cut it through the rock, and every creature since has used it for shelter",
+  "programme": {"built_for": "shelter",
+  "wild_origin": "Nobody built this: water cut it through the rock, and every creature since has used it for shelter",
     "rooms": [
       {"purpose": "cave_mouth", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "rising_passage", "count": [0, 1], "zone": "entry", "roles": ["stair_up"]},

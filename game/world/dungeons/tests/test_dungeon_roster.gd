@@ -68,6 +68,10 @@ func _data(kinds: Dictionary) -> void:
 		for f: String in dir.get_files():
 			if f.ends_with(".json") and not f.begins_with("_"):
 				biome_ids.append(f.get_basename())
+	# The country's own three stand in a folder beside, so that a land without the country keeps its lists (745024fc7).
+	for f: String in DirAccess.get_files_at(DataRoot.path("world/region_biomes")):
+		if f.ends_with(".json"):
+			biome_ids.append(f.get_basename())
 	biome_ids.sort()
 	var species_ids: Array = []
 	var sp: Variant = DataRoot.load_json("monsters/species.json")

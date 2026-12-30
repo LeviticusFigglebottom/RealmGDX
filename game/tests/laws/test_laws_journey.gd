@@ -123,7 +123,7 @@ func _run() -> void:
 	print("laws_journey: %d/%d checks pass" % [_checks - _fails, _checks])
 	p.launcher.queue_free()
 	await _frames(4)
-	quit(1 if _fails > 0 else 0)
+	quit(1 if _fails > 0 or _checks == 0 else 0)
 
 
 # ------------------------------------------------------------------ READ
@@ -185,19 +185,39 @@ func _sheet() -> Array:
 	return ValleyLaw.of(v.session).open_charges(v.local_slot)
 
 
+## Before somebody's eyes and with the most room round it: 5 to 8 m in front of one of those about, by how far off the nearest of all is.
+## `spoilt`: where a bolt was a touch whichever way he looked (an eave, a wall); within 3 m of those he does not try again.
+func _clear_spot(spoilt: Array[Vector3] = []) -> Vector3:
+	var about: Array = (v._deeds_presenter().observers() as Array).filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).length() < 40.0)
+	var best := Vector3(2.0, 0.0, -9.0)
+	var room := -1.0
+	for o: Dictionary in about:
+		for m: float in [5.0, 6.5, 8.0]:
+			for turn: float in [0.0, 0.4, -0.4]:
+				var at := (o.pos as Vector3) + (o.facing as Vector3).rotated(Vector3.UP, turn) * m
+				if spoilt.any(func(b: Vector3) -> bool: return Vector2(b.x - at.x, b.z - at.z).length() < 3.0):
+					continue
+				var near := INF
+				for q: Dictionary in about:
+					near = minf(near, Vector2((q.pos as Vector3).x - at.x, (q.pos as Vector3).z - at.z).length())
+				if near > room:
+					room = near
+					best = at
+	print("     a clear spot %s, the nearest %.1f m off, %d about" % [best, room, about.size()])
+	return best
+
+
 ## A bolt into the open sky from among people (into the ground at his feet it is a touch, and a mild one): he goes to where they
-## are and casts until the law has made something of it, or six tries.
+## are, to a spot with nobody within arm's length (batch 10's square is fuller: whoever stands there turns a bolt into a touch), and
+## casts until the law has made something of it, or six tries.
 func _cast_in_square() -> bool:
 	const J := preload("res://tests/sk/sk_magic_journey.gd")
 	var sent := false
+	var spoilt: Array[Vector3] = []
 	for _try in 6:
 		await p.close_all()
-		var best := Vector3(2.0, 0.0, -9.0)
-		for o: Dictionary in v._deeds_presenter().observers():
-			if (o.pos as Vector3).length() < 40.0:
-				best = (o.pos as Vector3) + (o.facing as Vector3) * 5.0
-				break
-		await p.run_to(best)
+		var spot := _clear_spot(spoilt)
+		await p.run_to(spot)
 		var pool: Dictionary = v._valley_spells().will_of(v.player_actor.actor_id)
 		var end := Time.get_ticks_msec() + 60000
 		while float(pool.cur) < 30.0 and Time.get_ticks_msec() < end:
@@ -213,6 +233,8 @@ func _cast_in_square() -> bool:
 		print("     a spell: %s, %s of it" % [str(ml.last_law.get("form", "?")), str(ml.last_law.get("what", "nothing"))])
 		if String(ml.last_law.get("what", "")) in ["warned", "charged", "lawful"] and String(ml.last_law.get("form", "")) != "touch":
 			break
+		if String(ml.last_law.get("form", "")) == "touch":
+			spoilt.append(spot)
 	return sent
 
 
@@ -246,11 +268,13 @@ func _forbid() -> void:
 	_need("magic_license")                          # the pin is the test's own and in no save: set again after each load
 	_ok("FORBID", "F5, F9: still on the sheet", _sheet().size() == due and due >= 1)
 	# The watch comes for it, or he goes to the assize: here he pays the watch when it comes.
-	var t := Time.get_ticks_msec() + 45000
-	while pr._card_kind != "arrest" and Time.get_ticks_msec() < t:
+	# He walks to the player at a man's pace, in the game's own time: counted so, for with three games on one box a second on the wall is far less.
+	var t := Engine.get_physics_frames() + 90 * Engine.physics_ticks_per_second
+	var wall := Time.get_ticks_msec()
+	while pr._card_kind != "arrest" and Engine.get_physics_frames() < t:
 		pr = v._deeds_presenter()
 		await process_frame
-	if _ok("FORBID", "a guard comes for it", pr._card_kind == "arrest"):
+	if _ok("FORBID", "a guard comes for it", pr._card_kind == "arrest", "%s; %d s on the wall, %d s left" % [_guards(), (Time.get_ticks_msec() - wall) / 1000, (t - Engine.get_physics_frames()) / Engine.physics_ticks_per_second]):
 		var said := JSON.stringify(_spec().get("facts", []))
 		_ok("FORBID", "and his sheet names the law", said.contains(_name("magic_license")), said.left(300))
 		var c0 := _have()
@@ -283,6 +307,16 @@ func _hour_to(h: float) -> void:
 
 
 ## Stands by the nearest guard out of doors until he asks, at most `sec` seconds.
+## Who of the watch is about, and how far (for a red row).
+func _guards() -> String:
+	var st: Object = v.session.deeds.store
+	var out: Array = []
+	for o: Dictionary in v._deeds_presenter().observers():
+		if st.token(int(st.persons[int(o.id)].role)) == &"role.guard":
+			out.append("%d m" % roundi((o.pos as Vector3).distance_to(v.player_actor.global_position)))
+	return "hour %.1f, guards about: %s, of %d people; card %s" % [v.hour() if v.has_method(&"hour") else -1.0, str(out), v._deeds_presenter().observers().size(), v._deeds_presenter()._card_kind]
+
+
 func _meet_watch(sec: float) -> bool:
 	var end := Time.get_ticks_msec() + int(sec * 1000.0)
 	while Time.get_ticks_msec() < end:
@@ -309,7 +343,7 @@ func _curfew() -> void:
 	await _frames(60)
 	var cf: Dictionary = _b().slot_state(v.local_slot).curfew
 	_ok("CURFEW", "the bell is told", int(cf.get("bell", 0)) == 1, _b().line("curfew_bell", "curfew"))
-	if not _ok("CURFEW", "a guard who sees him asks", await _meet_watch(60.0), str(_life().stops)):
+	if not _ok("CURFEW", "a guard who sees him asks", await _meet_watch(60.0), "%s; %s" % [str(_life().stops), _guards()]):
 		return
 	_ok("CURFEW", "by the law's name", String(_spec().body).contains(_name("curfew")), String(_spec().body))
 	_ok("CURFEW", "no light, no lie: that answer is shut", not bool((_spec().choices as Array).filter(func(c: Dictionary) -> bool: return c.id == "light")[0].enabled) or RealmLawLife.has_light(v, v.local_slot))

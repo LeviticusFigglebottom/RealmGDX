@@ -44,6 +44,10 @@ Errors (fail the check):
      setting is `realm`, `chronicle` or `crown`; `country` is for settings met only in the wide country
   R11 the first page (`first_page`): eight settings, each offered, met walking, named, with choices that hold its default
      and values it takes
+  R12 a rule key read in code (out of the journey's overrides, through a *KNOB* / *OVERRIDE* constant, or named by a
+     `knob_key` / `override_key` of a data file) that the schema lacks. Those kept on the game's side for now stand in
+     tools/config_reach/off_schema_keys.json with a reason; that list may only shrink (a row nobody reads, or whose key
+     the schema has by now, fails too)
 Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live; not one whose
              `reach_waits_on` begins "never:", which another page already answers).
           W2 a hidden-tier knob without `reach` (counted pending).
@@ -315,6 +319,55 @@ def res_to_path(root: str, res: str) -> str:
     return os.path.join(root, "game", res[len("res://"):]) if res.startswith("res://") else ""
 
 
+_KEY = r'["\']([a-z_]+\.[a-z0-9_]+)["\']'
+_READS = (
+    re.compile(r'\b(?:ov|_ov|\w*overrides\w*|\w*knobs|rules)\b(?:\([^()\n]*\))?(?:\s+as\s+Dictionary\))?\s*(?:\.(?:get|has)\(\s*|\[\s*)' + _KEY),
+    re.compile(r'\bknob(?:_of|_value|_f|_i)?\([^\n]*?' + _KEY),
+    re.compile(r'\bconst\s+\w*(?:KNOB|OVERRIDE)\w*\s*(?::\s*\w+\s*)?:?=\s*&?' + _KEY),
+    re.compile(r'["\'](?:knob_key|override_key)["\']\s*[,:]\s*' + _KEY),
+)
+OFF_SCHEMA = "tools/config_reach/off_schema_keys.json"
+
+
+def read_keys(root: str, texts: dict) -> dict:
+    """{rule key: [files]}: the dotted keys code reads out of a journey's rules, and those data files name for it."""
+    out = {}
+    docs = dict(texts)
+    for dp, dns, fns in os.walk(os.path.join(root, "data")):
+        dns[:] = [d for d in dns if d != "packs"]
+        for fn in fns:
+            if fn.endswith(".json"):
+                p = os.path.join(dp, fn)
+                docs[os.path.relpath(p, root).replace(os.sep, "/")] = open(p, encoding="utf-8", errors="replace").read()
+    for p in sorted(docs):
+        text = docs[p]
+        if p.endswith(".gd"):
+            text = "\n".join(l for l in text.split("\n") if not l.lstrip().startswith("#"))
+        for rx in (_READS if p.endswith(".gd") else _READS[3:]):
+            for m in rx.finditer(text):
+                if p not in out.setdefault(m[1], []):
+                    out[m[1]].append(p)
+    return out
+
+
+def off_schema_errors(root: str, schema: dict, texts: dict) -> list:
+    known = {k["key"] for k in schema.get("knobs", [])} | set(schema.get("renamed") or {}) | set(schema.get("requested_aliases") or {})
+    groups = {k.split(".")[0] for k in known}
+    p = os.path.join(root, "data/config/client_prefs.json")
+    if os.path.isfile(p):
+        known |= {r.get("key") for r in json.load(open(p, encoding="utf-8")).get("prefs", []) if isinstance(r, dict)}
+    p = os.path.join(root, OFF_SCHEMA)
+    kept = json.load(open(p, encoding="utf-8"))["keys"] if os.path.isfile(p) else {}
+    found = {k: v for k, v in read_keys(root, texts).items() if k.split(".")[0] in groups and k not in known}
+    out = [f"R12 {k}: read by {', '.join(v)}, but the schema has no such key" for k, v in sorted(found.items()) if k not in kept]
+    for k, why in sorted(kept.items()):
+        if k not in found:
+            out.append(f"R12 {OFF_SCHEMA}: {k} is read by nothing, or stands in the schema by now; take its row out")
+        elif len(str(why)) < 12:
+            out.append(f"R12 {OFF_SCHEMA}: {k} has no reason")
+    return out
+
+
 def check(root: str) -> dict:
     schema = load_schema(root)
     knobs = schema.get("knobs", [])
@@ -398,6 +451,7 @@ def check(root: str) -> dict:
                 errors.append(f"R8 {OUT_OF_PLAY} {sect}: {key} has no reason")
     if os.path.isfile(os.path.join(root, WORDS)) or os.path.isfile(os.path.join(root, "game/scenes/menu/journey_words.gd")):
         errors.extend(word_errors(words_of(root), knobs, {r["key"]: r["readers"] for r in rows}, oop))
+    errors.extend(off_schema_errors(root, schema, texts))
     counts = {r: sum(1 for x in rows if x["reach"] == r) for r in REACHES}
     counts["offered"] = sum(1 for x in rows if x["offered"])
     counts["options"] = sum(len(x.get("options", [])) for x in rows if x["offered"])

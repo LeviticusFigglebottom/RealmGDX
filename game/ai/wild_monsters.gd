@@ -42,6 +42,27 @@ func enabled() -> bool:
 		and bool(knobs.get("systems.monsters", true)) and chance() > 0.0
 
 
+## The lairs' plan alone, for the country of `p_world` before any beast lives in it (AiDirector makes the living one alike). Free it.
+static func for_plan(p_world: Object, seed_v: int, p_knobs: Dictionary) -> WildMonsters:
+	var m := WildMonsters.new()
+	m.setup(p_world, {"world_seed": seed_v, "visuals": false, "knobs": p_knobs, "towns": WildlifeHerds.country_rings(p_world, AiData.load_doc("wildlife").get("placement", {}))})
+	return m
+
+
+## Where in the country a lair lies, of the whole country.
+func all_lairs() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not enabled():
+		return out
+	var n := ceili((world.get(&"world_bounds") as Rect2).size.x * 0.5 / float(_doc["cell_m"]))
+	for cz in range(-n, n + 1):
+		for cx in range(-n, n + 1):
+			var l := plan(cx, cz)
+			if not l.is_empty():
+				out.append(l["at"])
+	return out
+
+
 ## The share of cells with a lair in them (knob monsters.pressure).
 func chance() -> float:
 	return float((_doc.get("chance", {}) as Dictionary).get(String(knobs.get("monsters.pressure", "low")), 0.42))
@@ -279,6 +300,32 @@ func _raise(id: int, pl: Dictionary) -> bool:
 			rec.loot_rolled = true
 	lairs[id] = b
 	return true
+
+
+## The beasts of a den that has a body (BeastLairs): `bodies` [{species, pos, yaw, leads}] stand as a lair of their own, let go when
+## the den says so or nobody is near. Null where the country has no monsters or its ground is not in yet.
+func raise_home(id: int, species: String, lair: String, bodies: Array, c: Vector3) -> WildBestiary:
+	if not enabled() or bodies.is_empty() or not bool(world.call(&"is_walkable", c)):
+		return null
+	drop_home(id)
+	cleared.erase(id)
+	var res := _data().resolve_species(species)
+	if not bool(res.get("ok", false)) or not MonsterLook.has(DungeonBestiary.creature_of(species)):
+		return null
+	var b := WildBestiary.new()
+	b.species = species
+	b.lair = lair
+	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(res.get("size", "medium")), 15.0))
+	add_child(b)
+	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
+	lairs[id] = b
+	return b
+
+
+func drop_home(id: int) -> void:
+	if lairs.has(id):
+		_drop(id)
+		slain.erase(id)
 
 
 const CORPSE_GONE_S := 1.0e6

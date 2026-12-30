@@ -7,6 +7,8 @@ extends SceneTree
 ##   CR4  the tracks, its people and a traveller name the way and the distance, and it is true
 ##   CR5  worldgen's own grounds are taken as they are
 ##   CR7  the ground it has left: drawn, nothing hanging, the acts of its card at their things
+##   CR8  the ground a camp comes back to is held for it all the year (nobody builds where its tents will stand); planted: held for the
+##        cold hearths alone, part of the tents' ground lies open
 ##   CR6  planted: a camp that stays the year round, a way told wrong: caught
 ## godot --headless --path game --script res://tests/we/test_we_camp.gd
 
@@ -48,6 +50,37 @@ func _moves(rows: Array) -> bool:
 			if String(r["poi"]) == CampRounds.KIND:
 				at[r["pos"]] = true
 	return at.size() >= 2
+
+
+## Of the points a metre apart under every camp's tents on each of its grounds: [how many, how many of them the stand holds in every
+## season, how many it would by the body alone that stands there that season].
+func _held(t: Steppe, wc: WildCountry) -> void:
+	var n := Vector3i.ZERO
+	for s in 6:
+		var list := _rows()
+		CampRounds.plan(s + 1, t, wc, list)
+		for se in CampRounds.SEASONS:
+			var stand := PoiBodyStand.new()
+			stand.setup(null, t, s, false)
+			stand.set_rows(CampRounds.as_of(list, se))
+			for r: Dictionary in stand.rows.values():
+				if String(r["kind"]) != CampRounds.OLD:
+					continue
+				var q: Dictionary = (r["row"] as Dictionary).duplicate()
+				q["poi"] = CampRounds.KIND
+				var lie := PoiBodyStand.lie_of(t, q)
+				var half := PoiBody.half_of(CampRounds.KIND)
+				var alone := r.duplicate()
+				alone.erase("also")
+				var both := PoiBodyStand.held(r)
+				var one := PoiBodyStand.held(alone)
+				for i in range(-int(half.x) + 2, int(half.x) - 1, 2):
+					for j in range(-int(half.y) + 2, int(half.y) - 1, 2):
+						var at: Vector2 = (lie["mid"] as Vector2) + PoiBody.turn(Vector2(i, j), float(lie["yaw"]))
+						var under := func(c: Vector3) -> bool: return Vector2(c.x, c.y).distance_to(at) < c.z
+						n += Vector3i(1, int(both.any(under)), int(one.any(under)))
+			stand.free()
+	_ok("CR8", n.x > 1000 and n.y == n.x and n.z < n.x, "the tents' ground is held in the seasons they are away", "%d points, %d held, by the hearths alone %d" % [n.x, n.y, n.z])
 
 
 func _run() -> void:
@@ -115,6 +148,7 @@ func _run() -> void:
 		var on_card := wc.wp.choices_of(CampRounds.OLD, ["day"] as Array[String]).map(func(c: Dictionary) -> String: return "act:" + String(c["id"]))
 		var hooks: Array = (left["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))
 		_ok("CR7", (left["faces"] as PackedVector3Array).size() > 100 and hooks.size() == 2 and hooks.all(func(h: String) -> bool: return h in on_card) and int(left["floaters"]) == 0, "what it leaves is drawn on a slope of %.2f, each act of its card at its thing" % sl, [hooks, left["floaters"], left["tall"]])
+	_held(t, wc)
 	var stays := _rows()
 	stays[0]["rounds"] = [{"pos": stays[0]["pos"], "seasons": CampRounds.SEASONS}]
 	var lie := CampRounds.tracks(camp, old, dirs)

@@ -1,0 +1,60 @@
+{
+ "format": "realm-magic-words/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Words of the places of magic (game/magic/place_magic.gd; numbers in data/magic/places.json).",
+ "rows": {
+  "cut": {
+   "text": "Cut the hanged man down",
+   "hint": "Whoever hanged him will not like it. A dead man pays what he owes.",
+   "shut": "There is nobody on the rope by day."
+  },
+  "bleed": {
+   "text": "Bleed into the bowl",
+   "hint": "Every foe who falls to you gives you Will. A sixth of your health stays here, and nothing holy knows you, until a vigil at a shrine."
+  },
+  "break": {
+   "text": "Break the altar",
+   "hint": "An hour's work. Nobody bleeds here again."
+  },
+  "thanks": {
+   "text": "Take what was left for you",
+   "hint": "A knotted cloth on the broken stone, and flowers."
+  },
+  "trade": {
+   "text": "Trade a thing you know for one you do not",
+   "hint": "She asks for no practice and no coin. What you give is gone from you.",
+   "none": "\"Learn something first. I cannot take what you do not have.\"",
+   "soon": "\"Not again so soon. Come back in {days} days.\"",
+   "jar": "In the jar on her shelf: {name}."
+  },
+  "give": {
+   "text": "Give her {name}",
+   "hint": "You forget it, and every spell in your book that needs it."
+  },
+  "take": {
+   "text": "Ask for {name}",
+   "hint": "For your {given}."
+  },
+  "back": {
+   "text": "Think again",
+   "hint": ""
+  },
+  "wash": {
+   "text": "Keep a vigil until the bowl lets you go",
+   "hint": "Two hours. What you left in it comes back to you."
+  }
+ },
+ "said": {
+  "cut": "The knife goes through the rope. Behind you somebody says: \"That one was ours.\"",
+  "cut_won": "You lay him under the roots. He owes you a death now.",
+  "cut_lost": "They string him up again.",
+  "debt_pays": "That should have been the end of you. Somebody under a tree has paid for it.",
+  "bleed": "The bowl drinks faster than you bleed. When you look again it is dry.",
+  "break": "The bowl goes first, then the slab. Under it the earth is black a yard down.",
+  "break_free": "The bowl goes first, then the slab. Something lets go of you.",
+  "thanks": "{coin} copper, in a child's knots.",
+  "trade": "She breathes into a jar and stops it with wax. \"{given} is mine. {name} is yours. Mind how you hold it.\"",
+  "wash": "The candle burns down. Your own blood is loud in your ears again."
+ }
+}

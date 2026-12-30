@@ -1,0 +1,551 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "petition",
+ "_doc": "Prehistoric words for data/stories/lines/petition.json (StoryEngine.themed). Words only.",
+ "title": "In Answer to Yours",
+ "summary": "Seven winters ago somebody in {home} asked {realm} to let the camp off forty sleds of flint. The answer has come, and it is the wrong one.",
+ "lead": {
+  "notice": {
+   "title": "An answer has come from the Great Fire",
+   "text": "It hangs on the tall stone, for all to feel. Those who know knots have gone quiet. Ask {writer}, on the dancing ground.",
+   "objective": "Hear what {writer} has to say, on the dancing ground."
+  }
+ },
+ "hook": {
+  "call": "You there! Do you know knots?",
+  "town": {
+   "0": "We've had an answer from the Great Fire. Seven winters, it took. I'd sooner they had taken eight.",
+   "1": "Forty sleds of flint, by the third day. Or {writer} goes with them. That's what it comes to."
+  }
+ },
+ "roles": {
+  "writer": {
+   "label": "the one who tied the asking"
+  },
+  "kin": {
+   "label": "the asker's family"
+  },
+  "clerk": {
+   "label": "the keeper of knots"
+  },
+  "mason": {
+   "label": "the last hand at the quarry"
+  },
+  "officer": {
+   "label": "the runner with the string"
+  }
+ },
+ "stages": {
+  "a1": {
+   "title": "Seven Winters",
+   "body": "There is a crowd at the foot of the tall stone, and a knotted string hung over it. {writer} stands a little apart. \"That's mine,\" says {writer}. \"I sent to them. Seven winters ago. Let {home} off its forty sleds of flint, I tied, and I tied in the reason.\" The crowd feels the string again, in case. \"'Forty sleds of flint,' it says. 'Yes.' They have said yes to the flint. We're to bring it by the third day, or whoever tied the knot is to come instead.\" A pause. \"I tied it very well.\"",
+   "journal": "Seven winters ago {writer} asked {realm} to let {home} off forty sleds of flint. The answer says yes to the forty sleds. By the third day they are wanted here, or the one who asked goes with the spears.",
+   "choices": {
+    "clerk": {
+     "text": "Somebody has tied it wrong. Who keeps the strings?",
+     "hint": "{clerk}, before the chief's lodge.",
+     "result": "\"Before the lodge,\" says {writer}. \"Go in low. I never found out why.\""
+    },
+    "home": {
+     "text": "What do your people say?",
+     "hint": "{kin} is at the back hut.",
+     "result": "\"They're packing,\" says {writer}. \"Quietly, so that I won't notice.\""
+    },
+    "later": {
+     "text": "Let me feel the knots for myself first."
+    },
+    "no": {
+     "text": "I never tied a knot in my life, and I see why.",
+     "hint": "In three days it will be settled without you."
+    }
+   }
+  },
+  "a2": {
+   "title": "The Strings",
+   "body": "{clerk} finds the place at once, which is the worst of it. A finger goes along the string. \"'Begs to be let off forty sleds.' And here, in the Great Fire's own knots: 'Forty sleds. Yes.'\" The finger stops. \"Somebody was tired. One knot. It happens. It can be put right: one sends it back with a gift, and in seven winters...\" {clerk} doesn't finish, and rolls the string up very gently.",
+   "journal": "{clerk} keeps the strings before the chief's lodge, and can feel the mistake as well as anybody.",
+   "clock": {
+    "text": "The third day has come, and the strings are still rolled up."
+   },
+   "choices": {
+    "say": {
+     "text": "Would you say that aloud, on the day?",
+     "hint": "If it goes wrong, it is {clerk}'s neck as well.",
+     "result": "{clerk} looks at the door-hide, and the smoke hole, and then at you. \"Ask me on the day. I may be braver by then. I have been meaning to be.\" The hands go on along the string by themselves. \"There's a knot here. The flint was dug, that winter. Ask {mason}, up at the quarry.\""
+    },
+    "stone": {
+     "text": "What did they want the flint for?",
+     "hint": "Somebody at the quarry may remember.",
+     "result": "{clerk} goes back along a great many knots. \"A hunt. No, for the axes for a hunt. It says the forty sleds were dug that winter.\" Another knot. \"It doesn't say that anybody came for them. How odd. Ask {mason}, up at the quarry.\""
+    },
+    "sheet": {
+     "text": "Give me a clean string, and look away from the big knot.",
+     "hint": "A false answer. It may pass. If it doesn't, it was you.",
+     "result": "The basket is opened. {clerk} goes to see about the fire. The fire is quite well. \"Behind the drying racks, at dusk,\" says {clerk} to the fire. \"Bring your own words.\""
+    }
+   }
+  },
+  "a3": {
+   "title": "What to Pack",
+   "body": "{kin} has a bundle open on the floor with two hides in it, and is taking one of them out again. \"One hide is for a day,\" says {kin}. \"Two is for a moon. If I put in the winter furs, then I know something.\" The furs are on their peg. \"It was about the boy, that asking. The slope came down on him at the quarry, with the last sled. He was nine. We never asked them for shells. We asked them to stop wanting it.\"",
+   "journal": "{kin} is packing for {writer}, at the back hut, and can't decide about the furs.",
+   "clock": {
+    "text": "The third day has come. The bundle stands by the door-hide, and the furs are in it."
+   },
+   "choices": {
+    "try": {
+     "text": "Leave the furs where they are. I'll go up to the quarry.",
+     "hint": "{mason} digs there still. Somebody may know about the old sleds.",
+     "result": "{kin} puts the hide back in, and then sits down on the bundle, as if somebody might take it."
+    },
+    "clerk": {
+     "text": "I'll see what the strings say first.",
+     "hint": "{clerk}, before the chief's lodge.",
+     "result": "\"They say forty,\" says {kin}. \"We had them told to us. Twice.\""
+    },
+    "hide": {
+     "text": "Put in the furs. I'll take {writer} into the deep wood tonight.",
+     "hint": "{writer} lives. The spears will want something for their trouble, and {home} is what is there.",
+     "result": "{kin} takes the furs down and ties every thong, with nobody inside. \"I'll say I was asleep,\" says {kin}."
+    }
+   }
+  },
+  "a4": {
+   "title": "Forty Sleds, in the Grass",
+   "body": "The quarry is a bowl of wind with one old hand in it. {mason} hears you out and walks off, so you follow. Behind the second face the grass is long, and under the grass there are edges. \"Forty sleds,\" says {mason}. \"Dug, split, and marked for {realm}. We had it all ready, that winter, and then we waited for the pullers.\" A heel scrapes the moss off a sun cut in the stone. \"I expect they forgot. It's a big country. I haven't liked to use it.\"",
+   "journal": "{mason} is still at the flint quarry, up the north trail, and may know what became of the forty sleds of seven winters ago.",
+   "clock": {
+    "text": "The third day has come, and nobody has been up to the quarry."
+   },
+   "choices": {
+    "rub": {
+     "text": "Let me take the marks down.",
+     "hint": "Proof that {home} has given already. Whoever comes for the flint must be made to look at it.",
+     "result": "You scratch the mark and the winter on a flat bone, forty times. {mason} watches. \"You'll want to have counted them yourself,\" says {mason}. \"People like it when you've got wet.\""
+    },
+    "carts": {
+     "text": "How many sleds would it take, by the third day?",
+     "hint": "More than the camp has. It would want everybody.",
+     "result": "\"Eleven,\" says {mason}. \"We've four.\" {mason} looks at your hands, front and back. \"There's people, of course. Nobody ever counts them.\""
+    },
+    "leave": {
+     "text": "Let it lie. It's only flint.",
+     "hint": "You go back with nothing.",
+     "result": "\"That's what I've always said,\" says {mason}, and pulls the grass straight."
+    }
+   }
+  },
+  "a5": {
+   "title": "The One Who Carries It Out",
+   "body": "{officer} has six spears and an empty sled, and has sat down on the bank to take the hides off both feet. \"From the camp? Good. Is it to be the flint, or the other thing?\" There is a bundle of strings, tied with another string. \"I've eleven of these this moon. One is about a river. I'm to bring it back.\" A long look at the trail. \"I don't tie them. I bring what it says, and somebody counts it, and it's right or it isn't.\"",
+   "journal": "The spears who bring the string to {home} have stopped on the east trail. {officer} leads them.",
+   "clock": {
+    "text": "The spears have come in off the trail. It is the third day."
+   },
+   "choices": {
+    "ask": {
+     "text": "And if the flint were seven winters old?",
+     "hint": "It is worth knowing before the day.",
+     "result": "{officer} takes out the string and feels it from the top. It takes some time, because so many others have felt it. \"It doesn't say new,\" says {officer} at last, in some surprise."
+    },
+    "purse": {
+     "text": "What does it cost to lose a string?",
+     "hint": "Dear. It buys {home} a winter, perhaps two.",
+     "result": "\"In the river, I should think,\" says {officer}, trying how it sounds. \"I'd have to spear it after all.\""
+    },
+    "carry": {
+     "text": "{home} will carry it. Give us until the day.",
+     "hint": "You will have to ask them. They don't know yet.",
+     "result": "\"Carry it?\" says {officer}. \"All of it? With what?\" The foot-hides go back on, one and then the other. \"I'll walk slowly,\" says {officer}."
+    },
+    "go": {
+     "text": "I'll see you on the day, then.",
+     "hint": "You go to the dancing ground with what you have.",
+     "result": "\"You will,\" says {officer}, not unkindly. \"Everybody does.\""
+    }
+   }
+  },
+  "a6": {
+   "title": "In Their Voice",
+   "body": "There is one small lamp of fat behind the drying racks, and {clerk} holds it so that it lights neither of you. The string is good and the big knot is real. \"It has to sound like them,\" says {clerk}. \"Don't be clear, whatever you do. If it's clear, they'll know.\"",
+   "journal": "{clerk} will be behind the drying racks at dusk with a clean string and the big knot. You are to bring the words.",
+   "clock": {
+    "text": "The lamp behind the drying racks burned down with nobody to tie by it. It is the third day."
+   },
+   "choices": {
+    "plain": {
+     "text": "Tie it short. The forty sleds are forgiven.",
+     "hint": "Kind, and easy to doubt.",
+     "result": "It looks very bare. {clerk} says nothing about it, which is a kindness too."
+    },
+    "grand": {
+     "text": "Tie it long. Name all their grandmothers.",
+     "hint": "Nobody will understand it. That is the idea.",
+     "result": "Half way along you stop understanding it yourself. \"That's it,\" whispers {clerk}. \"Oh, that's exactly it.\""
+    },
+    "burn": {
+     "text": "Burn it. There has to be another way.",
+     "hint": "{mason}, up at the quarry, may know one.",
+     "result": "It takes the flame at once. {clerk} watches it go, and breathes out. \"I'd have been very good at it,\" says {clerk}."
+    }
+   }
+  },
+  "a7": {
+   "title": "Who Will Carry?",
+   "body": "You ask them at dusk, because by day everybody has a reason. {writer} stands beside you and looks at the ground. Forty loads, four sleds, the whole of the night and the next. Somebody at the back says that the Great Fire never warmed them. Somebody else says that {writer} sat up with their mother, the winter she died, and that this isn't the Great Fire.",
+   "journal": "At dusk the camp will be on the dancing ground. Somebody has to ask it to carry forty loads of flint down from the quarry.",
+   "clock": {
+    "text": "The camp stood on the dancing ground until dark and nobody asked it anything. It is the third day."
+   },
+   "choices": {
+    "first": {
+     "text": "Take the first load yourself.",
+     "hint": "It is harder to refuse somebody who is already tired. A full belly helps.",
+     "result": "You put your shoulder under it and walk, and don't look round. That is the hard part."
+    },
+    "names": {
+     "text": "Ask who else has ever tied a knot to it.",
+     "hint": "They may be ashamed. They may only be frightened.",
+     "result": "It is quiet for so long that you can hear the spring. Then a hand goes up, and is looked at, and stays up."
+    },
+    "barrel": {
+     "text": "Send to the long hearth for meat first.",
+     "hint": "Nobody lifts flint on an empty belly.",
+     "result": "They send two haunches, and ask for one."
+    },
+    "no": {
+     "text": "Let them go to their fires.",
+     "hint": "You go to the third day with what you have.",
+     "result": "They go, quickly, before you can change your mind."
+    }
+   }
+  },
+  "a8": {
+   "title": "The Third Day",
+   "body": "Six spears, an empty sled, and {officer} with hides on both feet. The whole of {home} stands round the tall stone and looks up at the face on it, since nobody wants to be seen looking at {writer}. \"Forty sleds, or the one who asked,\" says {officer}. \"It's all one to me. I only need to know which way to load.\"",
+   "journal": "By day, on the dancing ground, {officer} will ask for forty sleds of flint, or for {writer}.",
+   "clock": {
+    "text": "{officer} told the string aloud, twice, as the custom is. Nobody had anything to say."
+   },
+   "choices": {
+    "count": {
+     "text": "Hold up the bone. The flint is dug, and it is theirs.",
+     "hint": "If {officer} can be brought to count it, nobody has to go. It helps to have asked beforehand.",
+     "result": "You tell the mark, the winter and the number. Then you tell them again, for the people at the back."
+    },
+    "order": {
+     "text": "Hand over the new string.",
+     "hint": "It passes, or it doesn't. If it doesn't, they will want to know whose knots they are.",
+     "result": "{officer} feels along it slowly. Nobody breathes. {clerk} is looking at a bird."
+    },
+    "clerk": {
+     "text": "Ask {clerk} to say it.",
+     "hint": "The truth, from the one who can be punished for it.",
+     "result": "You say the name. Everybody looks. It takes {clerk} a while to find out that both feet are moving."
+    },
+    "give": {
+     "text": "Step away from {writer}.",
+     "hint": "It will have been done as the string says. {home} will owe nothing.",
+     "result": "It is only one step. It makes a good deal of room."
+    },
+    "silent": {
+     "text": "Say nothing.",
+     "hint": "It will go as it is tied.",
+     "result": "{officer} waits a little, as one waits at a door."
+    }
+   }
+  }
+ },
+ "endings": {
+  "counted": {
+   "title": "It Doesn't Say New",
+   "text": "{officer} goes up to the quarry with you and counts to forty in the wet grass, aloud. Then a last knot is tied, on a stone, and the string is rolled up. It takes nine sleds, and by evening the first of the flint stands on the dancing ground with moss still on it. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
+   "after": {
+    "title": "The Right Number",
+    "body": "\"They've sent again,\" says {writer}, and holds the string a long way off. \"They thank {home} for its forty sleds, and look forward to next winter's.\" You both feel along it. It is very well tied. \"I'm going to answer,\" says {writer}. \"I thought, in seven winters I shall have all the time there is.\""
+   },
+   "town": {
+    "0": "Seven winters it lay up there, dug for them. We walked past it! I ate my meat on it once.",
+    "1": "{writer} is still here. I looked in this morning, to be sure. I'll look in tomorrow, too."
+   },
+   "abroad": {
+    "0": "{home} was asked for forty sleds of flint, and it was lying dug in the grass the whole time. We've gone out to look in our own grass.",
+    "1": "You're from {home}? They say somebody there made the Great Fire count to forty."
+   },
+   "mark": {
+    "prompt": "Look at the stones",
+    "title": "Forty Sleds",
+    "look": "The last few stones, left here for the sled that didn't come back. Each has a sun on it, a winter, and a number, and moss. Somebody has begun to use them as a seat. The number on that one is worn off already.",
+    "prop": "stone_stack"
+   },
+   "effects": {
+    "4": {
+     "title": "In answer to yours",
+     "text": "{home} has given forty sleds of flint, seven winters early or seven winters late. The count is right."
+    },
+    "5": {
+     "text": "The forty sleds were dug all along. They'd been lying in the grass for seven winters, and nobody from the Great Fire had come for them."
+    },
+    "6": {
+     "text": "Oh, forty stones lay down in the grass, and nobody came, and nobody came."
+    }
+   }
+  },
+  "corrected": {
+   "title": "One Knot",
+   "text": "{clerk} says it, in a voice nobody has heard before. One knot was left out. It was left out at the Great Fire, and {clerk} felt it on the first day, and said nothing. {officer} ties that down with great care, and looks relieved: there is somebody to bring back after all, and it is only a keeper of knots. The sled goes home with one on it, sitting very straight.",
+   "after": {
+    "title": "The Strings",
+    "body": "\"They let me look after the strings until somebody comes,\" says {writer}. \"I've been feeling through them. There's one in here from {clerk}, to the Great Fire. Eleven winters ago. It says the tally is wrong in four places, and may it be put right.\" A string is laid back, carefully. \"There's an answer. It says, 'Four places. Yes.'\""
+   },
+   "town": {
+    "0": "All those winters I called {clerk} a dry stick. I'd like to have that back.",
+    "1": "{clerk} sat up so straight on that sled. I bent my head. I don't know who began it."
+   },
+   "abroad": {
+    "0": "A knot-keeper stood up in {home} and said the Great Fire was wrong. A knot-keeper! They took {clerk} off for it, of course.",
+    "1": "They say {home} has nobody for its strings now. Nobody wants the place. It has got too high."
+   },
+   "mark": {
+    "prompt": "Look at the strings",
+    "title": "One Knot",
+    "look": "The strings of {home}, laid on a flat stone under the open sky, where anybody can feel them. Seven winters back a knot has been tied in between two others, small and dry: 'off'. Someone has put a flower in to keep the place.",
+    "prop": "waycairn"
+   },
+   "effects": {
+    "4": {
+     "title": "In answer to yours",
+     "text": "A knot was found missing in the strings of {home}. The one who found it is to come and explain it."
+    },
+    "5": {
+     "text": "It was one knot left out, and the keeper said so to their faces. The sled didn't go home empty."
+    }
+   }
+  },
+  "carried": {
+   "title": "Hands",
+   "text": "Nobody sleeps. The four sleds go up and down, and between the sleds go people, in pairs, with a stone between them in a hide, not talking. The axe-maker comes. The axe-maker's mother comes. By the third morning there are forty loads on the dancing ground, and {officer} walks round them twice, and doesn't ask how. Half of {home} is asleep on the bare earth.",
+   "after": {
+    "title": "What They Say Now",
+    "body": "\"They nod to me,\" says {writer}. \"Every one of them. I can't cross the camp. I tied one string, and the whole of {home} has a bad back.\" A bowl is pushed about on the ground. \"I said I was sorry to the axe-maker's mother. She said, what for? She said she hadn't been up that late since she was young.\""
+   },
+   "town": {
+    "0": "My back! No, don't be sorry. Feel that. That's flint, that is. I did eleven.",
+    "1": "You took the first one. I was going in, you know. I had my hand on the door-hide."
+   },
+   "abroad": {
+    "0": "{home} carried forty loads down off the hill in two nights. By hand! We could do that. We shouldn't, but we could.",
+    "1": "Is it true about the axe-maker's mother?"
+   },
+   "mark": {
+    "prompt": "Look at the stones",
+    "title": "Hands",
+    "look": "The spears' sled would only take so much. These are left over. Nobody wants to move them, and nobody is able to. On the side of each there are smears, where hands have been, going a little higher every time.",
+    "prop": "stone_stack"
+   },
+   "effects": {
+    "5": {
+     "title": "In answer to yours",
+     "text": "{home} has given forty sleds of flint in two nights. No other camp is to be told how."
+    },
+    "6": {
+     "text": "The whole of {home} went up to the quarry by night and carried the flint down in hides."
+    },
+    "7": {
+     "text": "Take the one end, neighbour, I'll take the other, and mind the slope, and mind your mother."
+    }
+   }
+  },
+  "forged": {
+   "title": "And Her Mother's Mother",
+   "text": "{officer} gets to the third grandmother and gives up. The big knot is good. Nobody has ever made up a string as bad as that one. \"Forgiven, I think it comes to,\" says {officer}. \"For as long as the river. Whatever that is.\" The spears turn the sled round. You find that you have been holding {clerk}'s arm.",
+   "after": {
+    "title": "A Good Hand",
+    "body": "\"I dream in it now,\" says {clerk}. \"The pot, whose mother was. The dog, whose mother was.\" A look round the drying racks. \"Three people have come to me since. A widow. One with a fish weir. They don't ask. They only stand there and say what a pity it is about their string.\" Then, very low: \"Would you do the weir? I thought I might do the widow.\""
+   },
+   "town": {
+    "0": "For as long as the river! That's longer than for ever. I asked.",
+    "1": "Nobody can tell me what that string says. So it must be real."
+   },
+   "abroad": {
+    "0": "{home} has been let off its flint for as long as the river. How do you get let off? Who do you see?",
+    "1": "They've a string in {home} that nobody can find the end of. I'd like one."
+   },
+   "mark": {
+    "prompt": "Feel the string",
+    "title": "And Her Mother's Mother",
+    "look": "The answer, hung up where all may feel it: 'She whose mother was, and hers, the sleds being forty, or not...' It goes on. At the end is the big knot of {realm}. If you know where to feel, one of the grandmothers is yours.",
+    "prop": "waycairn"
+   },
+   "effects": {
+    "4": {
+     "title": "In answer to yours",
+     "text": "The forty sleds of {home} are forgiven for as long as the river, and her mother's mother."
+    },
+    "5": {
+     "text": "There's a new string from the Great Fire, and it lets {home} off for ever. Nobody can say when it came."
+    }
+   }
+  },
+  "caught": {
+   "title": "It Is Clear",
+   "text": "{officer} feels it once. \"This is clear,\" says {officer} sadly. \"I understood it.\" After that there is only the question of whose knots they are, and {writer} says it before you can: \"Mine. It was me. I tie everything.\" They take {writer}, and a share of the camp's shells, and on the way out {officer} gives you back the bone you tied it with.",
+   "after": {
+    "title": "The Bone",
+    "body": "The winter furs are not on their peg. \"The first string said it was to be till the flint is given,\" says {kin}. \"Now it doesn't say till anything.\" One hide has been left behind, folded. \"I know whose knots they were. I'm not going to say it. I only want you to know that I know, when you walk by.\""
+   },
+   "town": {
+    "0": "{writer} said they were {writer}'s knots. {writer} can't tie that well. We all know that. We all kept quiet.",
+    "1": "Clear! That was the trouble. You'd think somebody would have told you."
+   },
+   "abroad": {
+    "0": "Somebody in {home} tried to send to themselves from the Great Fire. They say it was too well put.",
+    "1": "They took one away from {home}, over a string. Don't ask us to tie for that, friend."
+   },
+   "mark": {
+    "prompt": "Look at the bundle",
+    "title": "Two Hides",
+    "look": "A bundle, packed for a moon, that was not allowed on the sled. It has two hides in it. Nobody likes to take it in, because then it would be somebody's. Under the thong there is a knotting bone, and that is yours.",
+    "prop": "sack"
+   },
+   "effects": {
+    "5": {
+     "title": "In answer to yours",
+     "text": "A false string was shown at {home}. The hand has been found. {home} gives shells for it."
+    },
+    "6": {
+     "text": "They took {writer} for a false string. Look who isn't saying anything."
+    }
+   }
+  },
+  "signed": {
+   "title": "Whoever Asked",
+   "text": "{writer} gets on the sled without being told, and moves over, to leave room for the flint, as if there might still be some. {kin} comes with the furs. There is some trouble about the thongs. Then the sled goes, and {home} is even with {realm}, and everybody finds that they had somewhere to be.",
+   "after": {
+    "title": "On Its Peg",
+    "body": "\"A runner came,\" says {kin}. \"It's well. It's a trail they are making. It's stone they are carrying.\" The runner's words are told to you as far as a certain place, and there {kin} stops. \"I was to thank you for trying. I thought that you should hear it said.\" The peg by the door-hide is empty, and has been wiped."
+   },
+   "town": {
+    "0": "It was only the one. It might have been any of us. That's what I keep saying to people.",
+    "1": "We don't owe the Great Fire a thing now. It's very restful. I can't sleep."
+   },
+   "abroad": {
+    "0": "They let one of theirs go off on the sled, down in {home}. For asking. We've stopped asking.",
+    "1": "How is it in {home}? Quiet, I'd think."
+   },
+   "mark": {
+    "prompt": "Look at the bundle",
+    "title": "Two Hides",
+    "look": "A bundle, packed for a moon, that was forgotten beside the sled, or not forgotten. It has two hides in it. It is always dry, even after rain. Somebody must take it in at night, and put it out again.",
+    "prop": "sack"
+   },
+   "effects": {
+    "3": {
+     "title": "In answer to yours",
+     "text": "It has been done with {home} as the string says. {home} owes nothing."
+    },
+    "4": {
+     "text": "{writer} went with the spears. {home} is even with the Great Fire, and nobody will look at the dancing ground."
+    }
+   }
+  },
+  "fled": {
+   "title": "Asleep",
+   "text": "You leave {writer} at a stranger's fire, an hour into the deep wood, with the furs tied to the chin. On the third day {officer} asks {home} for the one who tied the knot, and the whole camp turns out to have been asleep. So the spears take what is there: nine baskets from the racks, two dogs, and the big drum. \"I'll tie down that you were very tired,\" says {officer}.",
+   "after": {
+    "title": "Smoke",
+    "body": "{kin} is standing where the trail begins, with a piece of meat in a leaf, looking at nothing in particular. \"There's a smoke, on clear days,\" says {kin}. \"It might be anybody's.\" The meat is put down on a stump, and a stone on it. \"They want their drum back, in the camp. They've stopped saying it to me. They say it to each other, when I come in.\""
+   },
+   "town": {
+    "0": "I was asleep. We all were. Ask anyone! I was the soundest.",
+    "1": "Nine baskets. I'm not saying anything. I'm only saying nine."
+   },
+   "abroad": {
+    "0": "The whole of {home} slept through a visit from the spears. They took the drum, to make sure of next time.",
+    "1": "If anybody asks us, we haven't seen a stranger tied up in furs."
+   },
+   "mark": {
+    "prompt": "Look at the empty frame",
+    "title": "Where the Drum Was",
+    "look": "The frame of the big drum, without the drum. At midday somebody still comes and stands here for as long as it used to be beaten. A knot has been tied to the post: 'Taken, and counted'.",
+    "prop": "empty_frame"
+   },
+   "effects": {
+    "5": {
+     "title": "In answer to yours",
+     "text": "{home} was found asleep. Nine baskets, two dogs and a drum are kept until it wakes."
+    },
+    "6": {
+     "text": "{writer} is gone, and nobody saw it. The spears took nine baskets and the drum instead."
+    }
+   }
+  },
+  "lost": {
+   "title": "In the River",
+   "text": "There is no third day. {officer} comes to the dancing ground, says in a loud voice that a string has been lost in the river, with great sorrow, and goes off again. {home} waits until dark, in case. Then somebody laughs, and can't stop. The string still hangs on the tall stone. {writer} takes it down, and doesn't seem to know where to put it.",
+   "after": {
+    "title": "A Winter, Perhaps Two",
+    "body": "\"You gave them something, didn't you?\" says {writer}. \"I'm not asking. I'm tying it in somewhere so that I remember.\" The string has been rolled very small. \"They'll find out that they never had their flint. It'll go in at one end again. A winter, two, and it'll come out here, and I'll be older.\" A thumb runs along the roll. \"I'll have said more by then. I'll have said it better.\""
+   },
+   "town": {
+    "0": "Lost in the river! That runner didn't even have wet feet.",
+    "1": "It'll come round again. These things do. But not this winter. This winter I'm mending the roof."
+   },
+   "abroad": {
+    "0": "They say a string for {home} fell in the river. We've a river. How deep has it to be?",
+    "1": "A runner came through here laughing. All alone. We tied the door-hide down."
+   },
+   "mark": {
+    "prompt": "Look at the stool",
+    "title": "In Case",
+    "look": "{writer}'s seat, by the tall stone, facing the east trail. {writer} sits here in the evening, for a while, in case. There is a knotting bone on it, and a stone to keep it from being lost.",
+    "prop": "stool"
+   },
+   "effects": {
+    "2": {
+     "title": "In answer to yours",
+     "text": "A string touching {home} has been lost in the river, with great sorrow."
+    },
+    "3": {
+     "text": "The string was lost in the river. The runner was sorry about it all the way to the long hearth."
+    }
+   }
+  },
+  "alone": {
+   "title": "As It Is Tied",
+   "text": "The string is told aloud, twice, as the custom is. Nobody says anything. {writer} is helped on to the sled by one of the spears, who is gentle about it. Later {clerk} is seen to go to the tall stone and stand before the string for a long time, with a hand up, as if to touch a knot. Then it begins to rain, and {clerk} goes in.",
+   "after": {
+    "title": "The Knot",
+    "body": "\"One knot was left out,\" says {clerk}. \"I felt it on the first day.\" The string is unrolled to the place. \"I waited for somebody to ask me. All three days. I had it ready. I had washed.\" The string is rolled up, gently. \"I've been thinking that it may be the same at the Great Fire. A great many people, who have washed.\""
+   },
+   "town": {
+    "0": "Somebody should have said something. I said so at the time. Not loudly.",
+    "1": "It rained, after. That's all I remember. It came on to rain."
+   },
+   "abroad": {
+    "0": "They took one off the dancing ground in {home}, over a string, and the whole camp watched. We'd have watched as well, I suppose.",
+    "1": "It's all as it should be in {home}, I hear. All of it. As it should be."
+   },
+   "mark": {
+    "prompt": "Look at the bundle",
+    "title": "Two Hides",
+    "look": "A bundle, packed for a moon, left where the sled stood. It has two hides in it. People walk round it. They have begun to walk round the place where it is even on the days when somebody has taken it in.",
+    "prop": "sack"
+   },
+   "effects": {
+    "2": {
+     "title": "In answer to yours",
+     "text": "It has been done with {home} as the string says."
+    },
+    "3": {
+     "text": "They told it aloud and they took {writer}, and that was all. It took less time than a meal."
+    }
+   }
+  }
+ },
+ "adapt": {
+  "ruler_changed": {
+   "note": "There is a new face to be cut in the tall stone. The string stands."
+  }
+ }
+}

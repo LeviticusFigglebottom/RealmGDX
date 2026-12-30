@@ -15,6 +15,7 @@ extends Node
 
 const NODE_NAME := "ValleyBandView"
 const FOCUS_TICK_S := 0.1
+const USED_NEAR_M := 5.0                # a target older than the card lies farther off than any reach
 const INK := Color("#f2e8d2")
 const _Art := preload("res://ui/kit/ui_art.gd")
 
@@ -29,6 +30,7 @@ var show_log: Array = []              # [{why, text}] each time the panel came u
 var _pick_pos := Vector3.INF
 var _pick_id := ""
 var _was_modal := false
+var _asked := false                   # the last look before a card asked what the key would use
 var _last_hero := Vector3.INF
 var _acc := 0.0
 var _show_left := 0.0
@@ -126,10 +128,16 @@ func tick_focus(dt: float) -> void:
 	_last_hero = hp
 	still_t = still_t + dt if sp < place_f("still_speed", 0.6) else 0.0
 	var modal := _modal()
+	var opened := modal and not _was_modal
+	# The answer is some 12 ms of looking round, and only a band that follows a hero who stands reads it.
+	var asks := not modal and still_t >= place_f("still_s", 0.4) and _followed()
+	if opened and not _asked:
+		_pick_used(hp)
 	if not modal:
+		_asked = asks
 		_pick_pos = Vector3.INF
 		_pick_id = ""
-		if host.has_method(&"key_use"):
+		if asks and host.has_method(&"key_use"):
 			var ku: Dictionary = host.call(&"key_use")
 			var t: Dictionary = ku.get("pick", {}) as Dictionary
 			if t.get("pos") is Vector3:
@@ -143,6 +151,21 @@ func tick_focus(dt: float) -> void:
 		focus_id = _pick_id
 	_was_modal = modal
 	focus_active = focus.is_finite() and (modal or still_t >= place_f("still_s", 0.4))
+
+
+## Whether anybody walks with him who could stand aside.
+func _followed() -> bool:
+	var wb := host.get_node_or_null(ValleyWarBand.NODE_NAME) as ValleyWarBand
+	var b := wb.band() if wb != null else null
+	return b != null and not b.living(_slot()).is_empty()
+
+
+## A card opened on the move: the one met is what the key used just now.
+func _pick_used(hp: Vector3) -> void:
+	var t: Variant = host.get(&"last_interact_target")
+	if t is Dictionary and (t as Dictionary).get("pos") is Vector3 and _flat((t as Dictionary)["pos"]).distance_to(_flat(hp)) < USED_NEAR_M:
+		_pick_pos = (t as Dictionary)["pos"]
+		_pick_id = String((t as Dictionary).get("id", ""))
 
 
 static func _flat(v: Vector3) -> Vector2:

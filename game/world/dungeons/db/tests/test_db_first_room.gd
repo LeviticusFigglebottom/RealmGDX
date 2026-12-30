@@ -111,9 +111,11 @@ func _run() -> void:
 			pk.species = "skeleton_host"
 			pk.count = [5, 5]
 	var fair: Dictionary = plan_of("insect_hive", SEEDS[1])
+	DelveNumbers.keep_crowd = false                 # (as strong as the place, so but two of the five would come)
 	var rb := DelveDanger.reading(bad, prof, 1, skill, "", arm)
 	var rf := DelveDanger.reading(fair, prof, 1, skill, "", arm)
 	var g := first(world, bad, cfg)
+	DelveNumbers.keep_crowd = true
 	_ok("FR3", int(rb.band) > int(rf.band), "five of the dead host in a hall are read: \"%s\" (as it is: \"%s\")" % [rb.danger_line, rf.danger_line])
 	_ok("FF2", bool(g.get("fell", false)), "planted: and they fell him", g)
 	world.release()

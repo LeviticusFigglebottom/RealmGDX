@@ -63,7 +63,7 @@ func _chapter_title(chapter_id: String) -> String:
 	if strings.has_key(key):
 		return t(key)
 	if WorldCodexModel.CHAPTER_META.has(cid):
-		return String((WorldCodexModel.CHAPTER_META[cid] as Dictionary).get("title", cid))
+		return t(String((WorldCodexModel.CHAPTER_META[cid] as Dictionary).get("title", cid)))
 	return cid.replace("_", " ").capitalize()
 
 

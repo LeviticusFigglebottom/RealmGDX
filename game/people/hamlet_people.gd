@@ -107,6 +107,7 @@ static func _rules(culture: String) -> Dictionary:
 			return tn
 	var rel := DataPacks.theme_rel("cultures/%s.json" % culture)
 	if not DataPacks.file_exists(D.root().path_join(rel)):
+		CultureRegistry.say_plain(culture, "what its children are called")
 		rel = DataPacks.theme_rel("cultures/hearthfolk.json")
 	var d: Variant = D.data(rel)
 	if not (d is Dictionary) or not ((d as Dictionary).get("names") is Dictionary):

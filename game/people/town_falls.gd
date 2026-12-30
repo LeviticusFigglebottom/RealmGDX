@@ -51,6 +51,12 @@ static func falls(ch: Object) -> Array:
 	return rows
 
 
+## The stamp of the `n`th event, to know whether a history read before is still this one ("" without one).
+static func last_stamp(ch: Object, n: int) -> String:
+	var tail: Array = ch.call(&"events_since", n - 1, 0.0, false).slice(0, 1) if n > 0 else []
+	return _stamp(tail[0]) if not tail.is_empty() else ""
+
+
 static func _stamp(ev: Dictionary) -> String:
 	return "%d|%d|%d|%s" % [int(ev.get("id", 0)), int(ev.get("tick", 0)), int(ev.get("place", 0)), String(ev.get("text", ""))]
 

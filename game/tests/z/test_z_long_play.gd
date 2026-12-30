@@ -131,6 +131,8 @@ func _shift() -> int:
 		wrong_place += 1                           # the press meant for the forge went somewhere else
 		await LJ.press(self, v, &"interact")
 		await _frames(4)
+	LJ.take_shift(v)                               # the smith asks first
+	await _frames(4)
 	await _close_card()
 	return purse() - p0
 
@@ -151,6 +153,8 @@ func _rest() -> int:
 		await _frames(2)
 		if v.hud.prompt_text().containsn("Rest at the tavern"):
 			break
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	await LJ.press(self, v, &"interact")
 	await LJ.wait_to_night(self, v)    # a room is let from dusk: the hours in the common room are no part of the night (LP1)
 	var t0 := tick()

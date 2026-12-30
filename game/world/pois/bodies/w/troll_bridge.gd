@@ -9,7 +9,7 @@ const D := preload("res://world/pois/bodies/w/w_draw.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	var span := D.measure(spec, "span_half", 4.0, 2.0, 7.0)
+	var span := D.span_half(spec)
 	var lane := D.measure(spec, "lane_half", 1.75, 1.25, 2.75)
 	var drop := 0.0 if is_nan(D.water(spec)) else clampf(-D.water(spec), 0.0, 3.25)
 	if is_nan(D.water(spec)):
@@ -27,13 +27,13 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				c.blob("stone", Vector3(c.vi(hx), c.gy + 2 + t0 * 4, c.vk(-span - 2.4)), Vector3(8.0 - float(t0) * 1.6, 3.4, 7.4 - float(t0) * 1.5), 0.3)
 			c.fill("bone", c.vi(hx) - 2, c.gy + 16, c.vk(-span - 2.4) - 2, c.vi(hx) + 1, c.gy + 19, c.vk(-span - 2.4) + 1)
 	_den(c, spec, side * (lane + c.rrange(4.1, 5.0)), span + c.rrange(-0.9, 1.4), side, drop)
-	_warning(c, -side * (lane + c.rrange(1.4, 4.0)), span + c.rrange(4.6, 7.6))
+	_warning(c, -side * (lane + c.rrange(1.4, 4.0)), D.within(c, span + c.rrange(4.6, 7.6), 0.6))
 	for q in 4:
-		var z := span + 4.5 + float(q) * 1.9
+		var z := span + 4.5 + float(q) * minf(1.9, (c.half.y - 1.0 - span - 4.5) / 3.0)
 		_print(c, side * (lane + 0.9) * (1.0 if q % 2 == 0 else 0.7), z)
 	for q0 in c.rint(0, 3):                                  # dead wood on the other bank, somebody's cart, a fallen stone
 		var tx := -side * c.rrange(lane + 3.4, 8.6)
-		var tz := (span + c.rrange(2.6, 7.4)) * (1.0 if q0 != 1 else -1.0)
+		var tz := D.within(c, span + c.rrange(2.6, 7.4), 1.2) * (1.0 if q0 != 1 else -1.0)
 		if c.is_free(tx, tz, 1.0, 1.0):
 			D.put(c, "deadtree", tx, tz)
 	if D.of_seed(spec, 42) < 0.5:
@@ -41,7 +41,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	else:
 		c.blob("stone2", Vector3(c.vi(-side * (lane + 4.4)), c.gy + 4, c.vk(-span - 4.4)), Vector3(18.0, 7.0, 9.0), 0.35)
 		c.take(-side * (lane + 4.4), -span - 4.4, 2.4, 1.3)
-	D.own_thing(c, spec, [Vector2(-side * 8.8, span + 3.0), Vector2(side * 8.6, -span - 4.0), Vector2(-side * 8.8, -span - 7.6), Vector2(side * 7.4, span + 8.4)])
+	D.own_thing(c, spec, [Vector2(-side * 8.8, span + 3.0), Vector2(side * 8.6, -span - 4.0), Vector2(-side * 8.8, D.within(c, -span - 7.6, 1.8)), Vector2(side * 7.4, D.within(c, span + 8.4, 1.8))])
 	c.hook("voice", Vector3(side * (lane + 2.0), -drop * 0.5, span - 0.6))
 	D.act(c, "toll", side * 1.3, span + 4.2, side * 0.6)
 	# The flat stone what is owed is laid on.
@@ -49,7 +49,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if D.did(spec, "toll"):
 		D.box(c, "straw", side * 2.3 - 0.25, 0.375, span + 3.7, side * 2.3 + 0.125, 0.625, span + 4.0)
 		D.box(c, D.BRIGHT, side * 2.3 + 0.2, 0.375, span + 3.7, side * 2.3 + 0.325, 0.5, span + 3.825)
-	D.way(c, spec)
+	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
+		D.way(c, spec)
 
 
 ## Two rough pillars that lean on each other's trunk; hung with charms, skulls and a bell without a tongue.

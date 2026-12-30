@@ -119,6 +119,7 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	if face_to != Vector3.INF:
 		lv.player_actor.face_yaw = ResidentTalk.yaw_toward(p, face_to)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 
 
@@ -305,6 +306,8 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 			break
 		_stand(lv, smithy + Vector3(0.5, 0, 0.5))
 		await _press(&"interact")
+		load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+		await _frames(4)
 	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
 	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
 	# test checks.
@@ -586,6 +589,14 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	var store: Object = lv.session.deeds.store
 	_ok("DEATH", "the town's records name the heir", String(store.call(&"display_name", lv.session.deeds.person_of(slot))) == String(st.get("full_name", "")))
 	_ok("DEATH", "a notice remembers the parent", _noticed(lv, slot, "remembers " + parent))
+	# Since cloud X (docs/cloud/x/defeat.md) the last card stands before the heir until it is read, and he takes up the road
+	# six hours later, by night: the talk is had the next forenoon, when people are about.
+	var end := ValleyJourneysEnd.of(lv)
+	_ok("DEATH", "the last card names parent and heir", end != null and end.is_card_open() and String(end.told.get("name", "")) == parent)
+	if end != null and end.is_card_open():
+		end._card.dismiss()
+	ValleyOrientation.pass_minutes(lv, posmod(10 * 60 - ValleyOrientation.visible_minute(lv), 1440))
+	await _frames(60)
 	# A resident remembers them in talk.
 	var remembered := false
 	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:

@@ -1,0 +1,58 @@
+{
+ "format": "realm-mouth-signs",
+ "schema_version": 1,
+ "doc": "What stands about a dungeon's mouth in the country, by what has become of the place (SiteAfter's states; docs/cloud/db/MOUTHS.md). Each thing: model (data/ai/voxel_props.json), at [metres to the side of the way, metres out from the mouth: negative is towards the piece], yaw in degrees against the way out (0 looks out along it), light (a lantern or fire: colour, energy, range, height). way_clear_m: nothing stands nearer to the way's middle than this. see_m: from how far they are set up. `new`: a place nobody has touched.",
+ "way_clear_m": 1.5,
+ "see_m": 140.0,
+ "drop_m": 170.0,
+ "states": {
+  "new": [],
+  "entered": [
+   {"model": "bedroll", "at": [-2.6, 0.6], "yaw": 70},
+   {"model": "flask", "at": [-2.1, 1.2], "yaw": 10}
+  ],
+  "cleared": [
+   {"model": "patrol_lantern_pole", "at": [2.1, 0.4], "yaw": 0, "light": {"color": "ffc98a", "energy": 1.2, "range": 7.0, "height": 1.9}},
+   {"model": "old_spears", "at": [-3.0, 0.2], "yaw": 25}
+  ],
+  "looted": [
+   {"model": "crate", "at": [2.4, 0.5], "yaw": 40},
+   {"model": "cart_wheel_broken", "at": [-2.7, 1.0], "yaw": 15},
+   {"model": "rubble", "at": [-3.4, -0.4], "yaw": 60},
+   {"model": "sack", "at": [3.0, 1.3], "yaw": 100}
+  ],
+  "resettled": [
+   {"model": "patrol_lantern_pole", "at": [2.1, 0.2], "yaw": 0, "light": {"color": "ffd29a", "energy": 1.5, "range": 8.0, "height": 1.9}},
+   {"model": "barrel", "at": [-2.4, -0.2], "yaw": 0},
+   {"model": "sack", "at": [-3.1, 0.2], "yaw": 35},
+   {"model": "stool", "at": [2.9, 1.2], "yaw": 200},
+   {"model": "pail", "at": [-2.2, 0.7], "yaw": 0},
+   {"model": "basket_goods", "at": [3.4, 0.4], "yaw": 20}
+  ],
+  "guarded": [
+   {"model": "patrol_banner", "at": [-2.2, 0.2], "yaw": 0},
+   {"model": "patrol_lantern_pole", "at": [2.2, 0.2], "yaw": 0, "light": {"color": "ffc98a", "energy": 1.6, "range": 8.0, "height": 1.9}},
+   {"model": "patrol_barrier", "at": [-3.3, 1.8], "yaw": 0},
+   {"model": "bench", "at": [3.5, 0.8], "yaw": 270}
+  ],
+  "quiet": [
+   {"model": "waycairn", "at": [2.5, 0.8], "yaw": 0}
+  ],
+  "reinforced": [
+   {"model": "palisade", "at": [-3.2, 0.9], "yaw": 15},
+   {"model": "palisade", "at": [3.2, 0.9], "yaw": -15},
+   {"model": "old_spears", "at": [2.2, 1.7], "yaw": 180}
+  ],
+  "haunted": [
+   {"model": "candle", "at": [-1.8, 0.4], "yaw": 0, "light": {"color": "9fd8c8", "energy": 0.9, "range": 5.0, "height": 0.4}},
+   {"model": "candle", "at": [1.9, 0.9], "yaw": 0},
+   {"model": "crow_perch", "at": [2.6, 0.3], "yaw": 160}
+  ],
+  "retaken": [
+   {"model": "banner_red", "at": [-2.3, 0.3], "yaw": 0},
+   {"model": "palisade", "at": [3.1, 0.8], "yaw": -20},
+   {"model": "camp_tent", "at": [-5.2, 1.6], "yaw": 80},
+   {"model": "crate", "at": [2.3, 0.1], "yaw": 30}
+  ]
+ }
+}

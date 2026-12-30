@@ -202,7 +202,7 @@ def check_model(name, m):
 def check_frames(models):
     out = []
     for fam, (idle, cycle, others) in ANIMALS.items():
-        have = {family_of(n)[1] for n in models if family_of(n)[0] == fam}
+        have = {family_of(n)[1] for n in models if family_of(n)[0] == fam and models[n].get("kind") != "station"}   # crow_board is no crow
         for f in (idle,) + tuple(cycle) + tuple(others):
             if f not in have:
                 out.append(("%s_%s" % (fam, f), "frames", "missing (the %s needs %s, %s and %s)" % (fam, idle, cycle[0], cycle[1])))

@@ -20,6 +20,10 @@ static var _active := DEFAULT_ID
 ## resolver fills for a pack's theme folder; headless tests point it at a fixture (themes/tests/fixtures/).
 static var _pack_roots: Dictionary = {}
 static var _tables: Dictionary = {}       # "<theme>|<data root>|<sub>" -> parsed document (cached_json)
+static var _fast_theme := ""
+static var _fast_root_ver := -1
+static var _fast_tables: Dictionary = {}  # sub -> parsed document for (_fast_theme, _fast_root_ver)
+static var _fast_ints: Dictionary = {}    # sub -> int_table for (_fast_theme, _fast_root_ver)
 static var _lock := Mutex.new()           # cached_json may be reached from planner worker tasks
 
 
@@ -35,6 +39,11 @@ static func set_active(theme_id: String) -> String:
 	DataPacks.set_active_theme(_active)   # one theme id: its overrides/ layer, and the packs made for it, follow
 	if _active != was:
 		# Documents read once a run and kept: another theme's layer may hold other words for them.
+		_lock.lock()
+		_fast_tables.clear()
+		_fast_ints.clear()
+		_fast_theme = ""
+		_lock.unlock()
 		AiData.clear_cache()
 	ThemeWording.follow(_active)
 	return _active
@@ -132,17 +141,31 @@ static func dir_path(sub: String) -> String:
 	return DataRoot.path(resolve_rel(sub))
 
 
+static func _sync_fast_locked() -> void:
+	if _fast_theme != _active or _fast_root_ver != DataRoot.shared_version:
+		_fast_tables.clear()
+		_fast_ints.clear()
+		_fast_theme = _active
+		_fast_root_ver = DataRoot.shared_version
+
+
 ## `load_json(sub)` parsed once per theme and shared: callers read it, never change it. Planner tables
 ## (quest resolution branches, chronicle tag labels...) come through here.
 static func cached_json(sub: String) -> Variant:
-	var key := "%s|%s|%s" % [_active, DataRoot.dir(), sub]
 	_lock.lock()
+	_sync_fast_locked()
+	if _fast_tables.has(sub):
+		var hit: Variant = _fast_tables[sub]
+		_lock.unlock()
+		return hit
+	var key := "%s|%s|%s" % [_active, DataRoot.dir(), sub]
 	if not _tables.has(key):
 		var v: Variant = load_json(sub)
 		if typeof(v) == TYPE_NIL:
 			push_warning("ThemeData: no %s for theme '%s'" % [sub, _active])
 		_tables[key] = v
 	var res: Variant = _tables[key]
+	_fast_tables[sub] = res
 	_lock.unlock()
 	return res
 
@@ -156,15 +179,25 @@ static func table(sub: String) -> Dictionary:
 ## `table(sub)` with every whole-number float turned back into an int (JSON has one number type), for tables
 ## that were integer-only GDScript constants: same values, same types, so their text and digests do not move.
 static func int_table(sub: String) -> Dictionary:
-	var key := "%s|%s|%s|ints" % [_active, DataRoot.dir(), sub]
 	_lock.lock()
+	_sync_fast_locked()
+	var fhit: Variant = _fast_ints.get(sub, null)
+	if fhit is Dictionary:
+		_lock.unlock()
+		return fhit as Dictionary
+	var key := "%s|%s|%s|ints" % [_active, DataRoot.dir(), sub]
 	var hit: Variant = _tables.get(key)
-	_lock.unlock()
 	if hit is Dictionary:
-		return hit
+		_fast_ints[sub] = hit
+		_lock.unlock()
+		return hit as Dictionary
+	_lock.unlock()
 	var out: Variant = ints(table(sub))
 	_lock.lock()
+	_sync_fast_locked()
 	_tables[key] = out
+	if out is Dictionary:
+		_fast_ints[sub] = out
 	_lock.unlock()
 	return out
 
@@ -199,12 +232,18 @@ static func set_pack_root(theme_id: String, dir: String) -> void:
 	else:
 		_pack_roots[t] = dir.strip_edges()
 	_tables.clear()
+	_fast_tables.clear()
+	_fast_ints.clear()
+	_fast_theme = ""
 	_lock.unlock()
 
 
 static func clear_cache() -> void:
 	_lock.lock()
 	_tables.clear()
+	_fast_tables.clear()
+	_fast_ints.clear()
+	_fast_theme = ""
 	_lock.unlock()
 
 

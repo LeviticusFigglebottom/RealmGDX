@@ -3,7 +3,9 @@ extends SceneTree
 ## every gate of its towns and over every bridge, nothing stands up more than LIP_M, no slope is steeper than a cart climbs, and
 ## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
 ## centimetres and feel what a hoof would meet.
-##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..6] [only=gates]
+##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..6] [only=gates] [part=1/4]
+## part: every fourth way and gate only, beginning with the first; the four parts together are the whole (a New Journey's wide country has
+## some 40 km of them).
 ## A horse's own bulk goes along the middle too (a rail or a leaf that stands too near). A set is a seed and three places; the first four
 ## hold all ten peoples. No way ends short of a dungeon's mouth or of a square's middle: both stand beside it. Belorgard's own bridge has a test of its own (test_hub_bridge_ridden). Through every
 ## gate, both ways, goes a cart's box and a horse with her rider, whether or not a way was felt there.
@@ -211,6 +213,9 @@ static func judge(hs: PackedFloat64Array) -> Array:
 	return out
 
 
+var part := [1, 1]
+
+
 func _run() -> void:
 	var set_i := -1
 	var only := ""
@@ -219,6 +224,8 @@ func _run() -> void:
 			set_i = clampi(a.get_slice("=", 1).to_int(), 0, SETS.size() - 1)
 		elif a.begins_with("only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("part="):
+			part = [maxi(a.get_slice("=", 1).get_slice("/", 0).to_int(), 1), maxi(a.get_slice("/", 1).to_int(), 1)]
 	for i in SETS.size():
 		if set_i < 0 or set_i == i:
 			await _ride(i, only)
@@ -266,6 +273,12 @@ func _ride(set_i: int, only: String) -> void:
 			var st: Dictionary = rec2["streets"][i]
 			if int(st.get("level", 1)) == 0 and not bool(st["real"]):
 				ways.append(["%s street %d" % [rec2["hamlet_id"], i], st["points"]])
+	var all_ways := ways.size()
+	var all_gates := gates.size()
+	ways = range(ways.size()).filter(func(q: int) -> bool: return q % int(part[1]) == int(part[0]) - 1).map(func(q: int) -> Array: return ways[q])
+	var mine: Array = range(gates.size()).filter(func(q: int) -> bool: return q % int(part[1]) == int(part[0]) - 1).map(func(q: int) -> Array: return gates[q])
+	if int(part[1]) > 1:
+		print("       part %d of %d: %d of %d ways, %d of %d gates" % [part[0], part[1], ways.size(), all_ways, mine.size(), all_gates])
 	var faults := {}
 	var looked := 0.0
 	var plant_at := Vector2.INF
@@ -328,7 +341,7 @@ func _ride(set_i: int, only: String) -> void:
 		_close(hs, faults, way, L, d, gates)
 	# ---- through every gate, in and out
 	var through := 0
-	for gt: Array in gates:
+	for gt: Array in mine:
 		var gp: Vector2 = gt[0]
 		var gd: Vector2 = (gt[2] as Vector2).normalized()
 		at[0] = Vector3(gp.x, 5, gp.y)
@@ -361,7 +374,7 @@ func _ride(set_i: int, only: String) -> void:
 				_ok(felt.size() == 2, "%s across a gate stops them going in and going out" % beam[0])
 				body.free()
 				await physics_frame
-	_ok(gates.is_empty() or gate_planted, "a gate stood clear for the planted beams (%d gates gone through)" % through)
+	_ok(mine.is_empty() or gate_planted, "a gate stood clear for the planted beams (%d gates gone through)" % through)
 	var n_bad := 0
 	for kind: String in faults:
 		n_bad += (faults[kind] as Array).size()

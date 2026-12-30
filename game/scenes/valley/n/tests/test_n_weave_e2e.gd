@@ -129,6 +129,7 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 	lv.player_actor.velocity = Vector3.ZERO
 	if face_to != Vector3.INF:
 		lv.player_actor.face_yaw = ResidentTalk.yaw_toward(p, face_to)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	await _frames(3)
 
@@ -157,6 +158,8 @@ func _earn(lv: LivingValley, want: int) -> void:
 	while _coin(lv) < want and n < 80:
 		var c0 := _coin(lv)
 		await _press(&"interact")
+		load("res://tests/life/life_journey.gd").call(&"take_shift", lv)      # the smith asks first
+		await _frames(4)
 		if _coin(lv) <= c0:
 			break
 		n += 1

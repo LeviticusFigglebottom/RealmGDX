@@ -25,9 +25,24 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Re-measured for the lands by climate and seed (was seed1 0b16e02d..., seed7 101ba099..., seed424242_tiny_cold 11388b11...): the
 ## lands are chosen by the ground each seed and climate has, worn back where one took too much, and the home wears one of them.
 const GOLDENS := {
-	"seed1_default": "bca86000741a51e63ddc77abaff807273193395af7be5263760d4632efc3560a",
-	"seed7_default": "62c6e637c508618671066dbb002f7e7833dce5b6ed6cc91506b6c05ca51864e1",
-	"seed424242_tiny_cold": "be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945",
+	# By the country's number: a journey keeps the number it was begun under, so what an older number gives never moves again.
+	RegionSwitch.MOUTHS: {
+		# (24 December 2026: twelve dungeon sites where there were three, eight more kinds of place among them, by the owner's order; measured on the join with
+		# next6 b9bcc4de7, whose lands by climate and seed had moved them to bca86000..., 62c6e637..., be1ebb4b...)
+		# (25 December 2026, batch 7: only inputs.data_digest moved. WE took the words `ice_line` out of region_basin.json and changed its doc line; with
+		# that file as it was at b9bcc4de7 this very tree still gives 8ca0ceaf..., 1f04dbb3..., b5543912..., 76 of 76: no plan is another.)
+		# (25 December 2026: the blight's heart is offered by fen, witchwood and deep wood, for countries laid out from now on; a journey
+		# already begun keeps its plan in its save, test_country_kept)
+		"seed1_default": "921b47e2abc3111f00558c515090503b68b3cec232bcd6ccc97273ddd1d472a0",
+		"seed7_default": "d87bde7a83472970f8756cd7a0a48cbf00c3c45578191d4f84968c2562f2ee17",
+		"seed424242_tiny_cold": "b9f6cf7dc7be973a83898ba1ef796fcdee45d1a85528152bfab29d6e6e4561a2",
+	},
+	# (29 December 2026: new rows, no moved ones; number 3 is in no released build. Measured on Linux at f0a1d85b.)
+	RegionSwitch.GROUNDED: {
+		"seed1_default": "966df167936ee57e104df4694004c549ba1a49846eb8a6ec9af7fded42fd0daf",
+		"seed7_default": "00fc6d32fb26d9bcc6cd6dfc03934c0c7a771308fa7b67805d9f38e72d19a4b9",
+		"seed424242_tiny_cold": "5646cf2bffa9975dbb30c3d988872611409d36eca7b0b6409238d665e8d2111a",
+	},
 }
 
 var _passed := 0
@@ -47,8 +62,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
-func _plan(seed_v: int, overrides: Dictionary = {}) -> Array:
-	var inputs := RegionPlanInputs.build(seed_v, RegionPlanInputs.demo_settlements(), 0, overrides)
+const REV := RegionSwitch.GROUNDED      # the country every row below asks for, but those that name another
+const GROUND := 3                       # the ground under Belorgard its rows were measured on (ValleySession.home_land_rev)
+
+
+func _plan(seed_v: int, overrides: Dictionary = {}, rev := REV) -> Array:
+	var inputs := RegionPlanInputs.build(seed_v, RegionPlanInputs.demo_settlements(), 0, overrides, "?", rev, GROUND)
 	return [RegionPlanner.plan(inputs), inputs]
 
 
@@ -117,7 +136,8 @@ func _run() -> void:
 		if not bool(r["basin"]):
 			region_roads += 1
 	_check(region_roads >= 5, "[RGN-B5] region roads exist beyond the basin's six", "%d region roads, %d region bridges" % [region_roads, region_bridges])
-	_check((plan["sites"] as Array).size() == 3, "[RGN-B6] default density gives 3 dungeon sites on 4 km2", str((plan["sites"] as Array).size()))
+	# (three until 24 December 2026: G014 asks for a country with dungeons in it, region_rules.json dungeons.per_km2 3.0)
+	_check((plan["sites"] as Array).size() == 12, "[RGN-B6] default density gives 12 dungeon sites on 4 km2", str((plan["sites"] as Array).size()))
 	var w := RegionPlan.biome_weights_at(plan, 333.3, -712.25)
 	var wsum := 0.0
 	for v: float in w:
@@ -296,14 +316,19 @@ func _run() -> void:
 	var p7: Dictionary = _plan(7)[0]
 	var p_tiny: Dictionary = _plan(424242, {"world.size": "tiny", "world.climate": "cold"})[0]
 	_check(String(p7["digest"]) != String(plan["digest"]), "[RGN-D2] another seed gives another plan")
-	var got := {"seed1_default": String(plan["digest"]), "seed7_default": String(p7["digest"]), "seed424242_tiny_cold": String(p_tiny["digest"])}
-	for name: String in GOLDENS.keys():
-		print("  GOLDEN %s %s" % [name, String(got[name])])
-		_check(String(GOLDENS[name]) == String(got[name]), "[RGN-D3] golden digest %s (Linux-measured)" % name,
-				"expected %s got %s" % [String(GOLDENS[name]), String(got[name])])
+	for rev: int in GOLDENS:
+		var got := {"seed1_default": plan, "seed7_default": p7, "seed424242_tiny_cold": p_tiny}
+		if rev != REV:
+			got = {"seed1_default": _plan(1, {}, rev)[0], "seed7_default": _plan(7, {}, rev)[0],
+				"seed424242_tiny_cold": _plan(424242, {"world.size": "tiny", "world.climate": "cold"}, rev)[0]}
+		for name: String in GOLDENS[rev]:
+			var digest := String(got[name]["digest"])
+			print("  GOLDEN country %d %s %s" % [rev, name, digest])
+			_check(String(GOLDENS[rev][name]) == digest, "[RGN-D3] golden digest of country number %d, %s (Linux-measured)" % [rev, name],
+					"expected %s got %s" % [String(GOLDENS[rev][name]), digest])
 	var shuffled: Array = RegionPlanInputs.demo_settlements()
 	shuffled.reverse()
-	var p_shuf := RegionPlanner.plan(RegionPlanInputs.build(1, shuffled, 0, {}))
+	var p_shuf := RegionPlanner.plan(RegionPlanInputs.build(1, shuffled, 0, {}, "?", REV, GROUND))
 	_check(String(p_shuf["digest"]) == String(plan["digest"]), "[RGN-D4] the order of the settlement records does not matter")
 
 	# ---------------------------------------------------------------- E. seeds
@@ -367,8 +392,8 @@ func _run() -> void:
 			"[RGN-F4] world.climate changes which biomes the valley has",
 			"cold %s warm %s" % [str(by_name["world.climate cold"]["biomes"]["ids"]), str(by_name["world.climate warm"]["biomes"]["ids"])])
 	_check((by_name["world.dungeon_density 0"]["sites"] as Array).is_empty()
-			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() + int(by_name["world.dungeon_density 2"]["stats"].get("sites_unplaced", 0)) == 6
-			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() >= 5,
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() + int(by_name["world.dungeon_density 2"]["stats"].get("sites_unplaced", 0)) == 24
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() >= 16,
 			"[RGN-F5] world.dungeon_density sets the number of dungeon sites", "%d at density 2" % (by_name["world.dungeon_density 2"]["sites"] as Array).size())
 	_check(_outlying(by_name["settlement.density 2"]) == 4 and _outlying(plan) == 3, "[RGN-F6] settlement.density gives 3 or 4 outlying hamlets")
 	_check((by_name["biomes.target_count 8"]["biomes"]["ids"] as Array).size() == 8 and (by_name["biomes.target_count 3"]["biomes"]["ids"] as Array).size() == 3,
@@ -393,7 +418,7 @@ func _run() -> void:
 			ch.call(&"run_years", 2)
 			var setls: Array = ch.call(&"get_settlements")
 			var focus := int((setls[0] as Dictionary)["id"])
-			var ci := RegionPlanInputs.build(1, setls, focus, {})
+			var ci := RegionPlanInputs.build(1, setls, focus, {}, "?", REV, GROUND)
 			var cp := RegionPlanner.plan(ci)
 			swept.append(["chronicle old_empire", cp])
 			var cr := _valid(cp, ci)
@@ -407,13 +432,13 @@ func _run() -> void:
 				all_real = all_real and names.has(int(h["settlement_id"])) and String(names[int(h["settlement_id"])]) == String(h["name"])
 				listing += "%s=%s " % [String(h["id"]), String(h["name"])]
 			_check(all_real and int(cp["hamlets"][0]["settlement_id"]) == focus, "[RGN-G3] hub and hamlets are the Chronicle's settlements", listing)
-			var cp2 := RegionPlanner.plan(RegionPlanInputs.build(1, ch.call(&"get_settlements"), focus, {}))
+			var cp2 := RegionPlanner.plan(RegionPlanInputs.build(1, ch.call(&"get_settlements"), focus, {}, "?", REV, GROUND))
 			_check(String(cp2["digest"]) == String(cp["digest"]), "[RGN-G4] the Chronicle-fed plan is deterministic", String(cp["digest"]))
 		ch = null
 	else:
 		_check(false, "[RGN-G1] class Chronicle is registered")
-	var empty := RegionPlanner.plan(RegionPlanInputs.build(5, [], 0, {}))
-	var er := RegionPlanValidator.validate(empty, RegionPlanInputs.build(5, [], 0, {}), {})
+	var empty := RegionPlanner.plan(RegionPlanInputs.build(5, [], 0, {}, "?", REV, GROUND))
+	var er := RegionPlanValidator.validate(empty, RegionPlanInputs.build(5, [], 0, {}, "?", REV, GROUND), {})
 	_check(bool(er["ok"]) and bool(empty["hamlets"][1]["synthetic"]) and int(empty["hamlets"][1]["settlement_id"]) == 0,
 			"[RGN-G5] with no settlements the hamlets are marked synthetic and the plan is still valid", str(er["errors"]))
 

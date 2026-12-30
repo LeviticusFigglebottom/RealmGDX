@@ -361,6 +361,15 @@ func key(name: String, hold_frames := 1) -> void:
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await frames(hold_frames if pressed else 2)
+	if name == "F9":
+		await set_down()
+
+
+## After a load in the open country he is held, under the loading card, until the ground below him is live. A player waits; so does this.
+func set_down(most_s := 90.0) -> void:
+	var t0 := Time.get_ticks_msec()
+	while v != null and is_instance_valid(v) and v.player_actor != null and v.world != null and v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < most_s * 1000.0:
+		await frames(1)
 
 
 func click_left(hold := 2) -> void:
@@ -638,7 +647,7 @@ func screen_text(limit := 400) -> String:
 func _collect_text(n: Node, out: Array) -> void:
 	if out.size() > 80:
 		return
-	if n is CanvasItem and not (n as CanvasItem).visible:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible):      # a closed card is on no screen
 		return
 	if n is Label and (n as Label).text.strip_edges() != "":
 		out.append((n as Label).text.strip_edges().replace("\n", " ").left(80))
@@ -674,6 +683,8 @@ func sleep_flagon(note := "") -> int:
 	var via := await go(door + od * 2.0, 0.6)   # under the rest's words: no words, no act (QA audit 1 item 3)
 	look_at(door + od * 10.0)
 	await frames(3)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(tree, v)
 	var t0 := tick()
 	var p0 := purse()
 	var hp_s := hud_prompt()

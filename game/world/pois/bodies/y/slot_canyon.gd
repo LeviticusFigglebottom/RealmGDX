@@ -238,7 +238,8 @@ static func _acts(c: PoiCanvas, spec: Dictionary, p: Dictionary, tn: PackedInt32
 					L.ground_id(c, i, k + t, wet)
 			z += 0.55
 			n += 1
-		var i := c.vi(one.x - d * 0.35)
+		var on := signf((way[2] as Vector2).x - one.x)                             # against the wall the way turns from: in its middle it shut the canyon
+		var i := c.vi(one.x - (on if on != 0.0 else d) * 0.7)
 		var k := c.vk(one.y - 0.35)
 		for q in 4:
 			var r := 2 - q / 2

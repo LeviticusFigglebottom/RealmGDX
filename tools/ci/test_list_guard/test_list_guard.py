@@ -8,10 +8,14 @@ Checks (each a finding, exit 1 if any):
   G3  every chronicle/tests/<name>_test.cpp has a non-empty chronicle/tests/<name>.sh with a command in it
       (chronicle/tests/world_sites.sh was emptied by 44465a7c and ran nothing for three days).
   G4  every python check path in the .ps1 exists.
+  G5  every Godot test script (game/**/test_*.gd that is a SceneTree) stands in a list of the .ps1, or in
+      tools/ci/test_list_guard/unlisted.json with the reason. A test in no list is run by nobody: on 23 December 2026
+      305 of 823 stood in none, and nobody could see which of them had gone red.
+  G6  every entry of unlisted.json names a script that is there, is in no list, and gives a reason.
 
 Usage: test_list_guard.py [--root DIR]
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 
 ROW = re.compile(r'@\{\s*Name\s*=\s*"([^"]+)"\s*;\s*(Script|Args)\s*=\s*(.*?)\s*\}\s*,?\s*$')
 
@@ -57,6 +61,36 @@ def can_quit(path, game, seen=None):
     return False
 
 
+def unlisted(root, game, rows):
+    out = []
+    listed = set()
+    for _, kind, payload in rows:
+        if kind == "Script":
+            listed.update(m[len("res://"):] for m in re.findall(r'"(res://[^"]+)"', payload))
+    p = os.path.join(root, "tools/ci/test_list_guard/unlisted.json")
+    why = json.load(open(p, encoding="utf-8"))["scripts"] if os.path.isfile(p) else {}
+    there = set()
+    for dirpath, dirs, files in os.walk(game):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for f in files:
+            if not (f.startswith("test_") and f.endswith(".gd")):
+                continue
+            full = os.path.join(dirpath, f)
+            rel = os.path.relpath(full, game).replace(os.sep, "/")
+            if re.search(r"^extends\s+(SceneTree\b|\"res://)", open(full, encoding="utf-8-sig").read(), re.M):
+                there.add(rel)
+    for rel in sorted(there - listed - set(why)):
+        out.append("G5 %s stands in no list, so nobody runs it: list it, or give the reason in unlisted.json" % rel)
+    for rel, r in sorted(why.items()):
+        if rel in listed:
+            out.append("G6 unlisted.json: %s is listed now; take it out" % rel)
+        elif rel not in there:
+            out.append("G6 unlisted.json: %s is no test script" % rel)
+        elif len(str(r).strip()) < 10:
+            out.append("G6 unlisted.json: %s without a reason" % rel)
+    return out
+
+
 def check(root):
     out = []
     ps1 = os.path.join(root, "tools/ci/run_godot_headless_ci.ps1")
@@ -86,6 +120,7 @@ def check(root):
     for n, c in names.items():
         if c > 1:
             out.append("G2 suite name %s listed %d times" % (n, c))
+    out += unlisted(root, game, rows)
     tdir = os.path.join(root, "chronicle/tests")
     for f in sorted(os.listdir(tdir)) if os.path.isdir(tdir) else []:
         if f.endswith("_test.cpp"):

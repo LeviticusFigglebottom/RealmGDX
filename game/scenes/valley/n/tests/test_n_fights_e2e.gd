@@ -728,10 +728,10 @@ func _gate_camp() -> void:
 func _camp_in_a_fight(want: String) -> void:
 	var silent := not hud_prompt().contains(want)
 	ValleyKeyGate.planted_fight_talks = true
-	await frames(4)
+	await frames(10)                      # the HUD asks every tenth of a second, six frames: after four it was often too early
 	var talks := hud_prompt().contains(want)
 	ValleyKeyGate.planted_fight_talks = false
-	await frames(4)
+	await frames(10)
 	_ok("CAMP", "they saw him come: at their fire, in the fight, the HUD does not offer the camp", silent, "HUD '%s', %d roused, nearest %.1f m" % [hud_prompt(), camp_roused(), nearest_camp_man()])
 	_ok("CAMP", "planted: without the fight's rule its words (\"%s\") stand there" % want, talks)
 	var hp0 := hp()
@@ -784,7 +784,7 @@ func _gate_fall(e: Dictionary) -> void:
 		await physics_frame
 		low = minf(low, hp())
 	var outcome := StringName(String(woke.get("outcome", "")))
-	var wake_words := String(_Defeat.WAKE_TEXT.get(outcome, "?"))
+	var wake_words := UiPanelModel.shared_strings().tr_key(String(_Defeat.WAKE_TEXT.get(outcome, "?")))
 	var lead := "The toll-takers beat you down on "
 	var told: Array = []
 	for i in range(n_toasts, toasts.size()):
@@ -809,6 +809,6 @@ func _gate_fall(e: Dictionary) -> void:
 
 func _is_wake_text(t: String) -> bool:
 	for k: Variant in _Defeat.WAKE_TEXT.keys():
-		if t.contains(String(_Defeat.WAKE_TEXT[k])):
+		if t.contains(UiPanelModel.shared_strings().tr_key(String(_Defeat.WAKE_TEXT[k]))):
 			return true
 	return false

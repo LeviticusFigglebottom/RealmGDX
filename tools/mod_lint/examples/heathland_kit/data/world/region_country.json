@@ -1,0 +1,15 @@
+{
+ "biomes": {
+  "ember_heath": {
+   "forest": 0.04,
+   "oak": 0.1,
+   "birch": 0.4,
+   "pine": 0.5,
+   "spruce": 0.0,
+   "rock": 0.25,
+   "dry": 0.75,
+   "moss": 0.4,
+   "rough": 0.7
+  }
+ }
+}

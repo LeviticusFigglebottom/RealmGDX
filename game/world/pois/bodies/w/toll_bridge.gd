@@ -6,8 +6,7 @@ extends RefCounted
 ## The pole is a part of its own. With no bridge from worldgen it brings a humped one over a brook.
 
 const D := preload("res://world/pois/bodies/w/w_draw.gd")
-
-
+const PAST := 5.95          # the booth, its landing and stair reach so far past the gate
 
 
 static func _lane(spec: Dictionary) -> float:
@@ -15,16 +14,24 @@ static func _lane(spec: Dictionary) -> float:
 
 
 static func _span(spec: Dictionary) -> float:
-	return D.measure(spec, "span_half", 4.0, 2.0, 7.0)
+	return D.span_half(spec)
 
 
 ## Where the gate stands on the bank.
 static func _tz(spec: Dictionary) -> float:
-	return _span(spec) + 2.75 + 0.5 * floorf(D.of_seed(spec, 8) * 3.999)
+	return minf(_span(spec) + 2.75 + 0.5 * floorf(D.of_seed(spec, 8) * 3.999), PoiBody.half_of("toll_bridge").y - PAST)  # theme-lint: ok (its own kind id)
 
 
+## The booth's side of the road: as the seed has it, unless the land rises into it there and does so less on the other.
 static func _side(spec: Dictionary) -> float:
-	return 1.0 if (int(spec["seed"]) & 1) == 0 else -1.0
+	var s := 1.0 if (int(spec["seed"]) & 1) == 0 else -1.0
+	var here := _booth_land(spec, s)
+	return -s if here > 0.25 and _booth_land(spec, -s) < here else s
+
+
+## How far the land stands over the road at the booth, on that side.
+static func _booth_land(spec: Dictionary, side: float) -> float:
+	return PoiBody.land_at(spec, side * (_lane(spec) + 3.0), _tz(spec) + 3.6)
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
@@ -46,21 +53,21 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	D.box(c, "plank", -side * (lane + 2.6) - 1.0, 0.375, tz + 4.6, -side * (lane + 2.6) + 1.0, 0.5, tz + 5.0)
 	for s: float in [-0.8, 0.7]:
 		D.box(c, "timber", -side * (lane + 2.6) + s, 0.0, tz + 4.6, -side * (lane + 2.6) + s + 0.125, 0.375, tz + 5.0)
-	if D.of_seed(spec, 4) < 0.5:
+	if D.of_seed(spec, 4) < 0.5 and tz + 7.2 < c.half.y:
 		D.hitch(c, -side * (lane + 2.6), tz + 6.4, 2.5)
 	# Where the keeper lives: a house on either bank and either side, or none but his chamber.
 	var home := int(D.of_seed(spec, 5) * 3.999)
 	if home < 3:
 		var hs := side if home == 1 else -side
 		var hz := tz + c.rrange(-0.4, 0.8) if home == 0 else -span - c.rrange(4.0, 6.0)
-		D.put(c, "hut", hs * (lane + 4.4), hz, [0, 2, 1][home], {"w": c.rrange(3.0, 3.6), "d": c.rrange(3.2, 4.2), "h": c.rrange(2.1, 2.6), "walls": ["culture", "stone", "log"][int(D.of_seed(spec, 6) * 2.999)],
+		D.put(c, "hut", hs * (lane + 4.4), D.within(c, hz, 2.4), [0, 2, 1][home], {"w": c.rrange(3.0, 3.6), "d": c.rrange(3.2, 4.2), "h": c.rrange(2.1, 2.6), "walls": ["culture", "stone", "log"][int(D.of_seed(spec, 6) * 2.999)],
 			"chimney": true, "windows": 2, "roof": ["gable", "hip"][int(D.of_seed(spec, 7) * 1.999)]})
-	D.own_thing(c, spec, [Vector2(-side * 6.6, tz + 4.4), Vector2(side * 6.8, -span - 3.0), Vector2(-side * 6.4, -span - 8.0), Vector2(side * 6.8, tz - 1.2)])
+	D.own_thing(c, spec, [Vector2(-side * 6.6, D.within(c, tz + 4.4, 1.8)), Vector2(side * 6.8, -span - 3.0), Vector2(-side * 6.4, D.within(c, -span - 8.0, 1.8)), Vector2(side * 6.8, tz - 1.2)])
 	# What the bank has gathered: a rick, a pile of beams for the next flood, a dead tree, somebody's cart.
 	for q in 1 + int(D.of_seed(spec, 11) * 2.999):
 		for _t in 10:
 			var gx := (1.0 if c.r01() < 0.5 else -1.0) * c.rrange(lane + 3.0, 7.0)
-			var gz := (span + c.rrange(2.5, 9.0)) * (1.0 if c.r01() < 0.5 else -1.0)
+			var gz := D.within(c, span + c.rrange(2.5, 9.0), 1.9) * (1.0 if c.r01() < 0.5 else -1.0)
 			if c.is_free(gx, gz, 1.8, 1.8):
 				D.put(c, ["haystack", "logpile", "deadtree", D.CART][(q + int(D.of_seed(spec, 12) * 3.999)) % 4], gx, gz)
 				break
@@ -77,7 +84,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			D.box(c, "cloth", x + 0.125, 4.4, -span - 2.5, x + 1.0, 5.4, -span - 2.375)
 	D.act(c, "toll", side * (lane + 0.7), tz + 3.6, side * PI * 0.5)
 	D.person(c, "keeper", side * (lane + 3.0), tz + 3.7, -side * PI * 0.5, 0.125)
-	D.way(c, spec, 1.5)
+	if is_nan(D.water(spec)):                                # over the country's bridge the way in is the road itself
+		D.way(c, spec, 1.5)
 
 
 static func _tower(c: PoiCanvas, lane: float, z: float, side: float) -> void:
@@ -206,6 +214,39 @@ static func _booth(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: flo
 		D.glow(c, Vector3(x, 1.8, z), "lamp", 1.0, 5.0)
 	c.add_struct(c.vi(x - hw), c.vk(z - hw), c.vi(x + hw), c.vk(z + hw), c.gy, c.vy(3.8), 0.9)
 	c.take(x, z, hw + 0.4, hw + 0.4)
+	_sill(c, spec, x, z + hw, side)
+
+
+## Under its door: a sill of stone, and where the land falls a landing with a stair along the back wall, away from the road, a
+## voxel a step (0.25 m holds the hero), down to the ground as it lies there.
+static func _sill(c: PoiCanvas, spec: Dictionary, x: float, z: float, side: float) -> void:
+	var deep := 0.875                                                  # of the landing, behind the wall
+	var edge := side * (c.half.x - 0.2)
+	var fall := -minf(PoiBody.land_at(spec, x, z + deep), PoiBody.land_at(spec, edge, z + deep * 0.5))
+	var down := int(ceilf(fall * PoiCanvas.INV))                         # voxels from the floor to the land where a long stair ends
+	var i0 := c.vi(x - 0.625)
+	var i1 := c.vi(x + 0.625) - 1
+	var k0 := c.vk(z)
+	var k1 := c.vk(z + deep) - 1
+	var base := maxi(c.gy - down - 4, 1)
+	if down <= 1:
+		c.fill("stone2", i0, c.gy, k0, i1, c.gy, c.vk(z + 0.375) - 1)
+		c.take(x, z + 0.4, 0.7, 0.5)
+		return
+	c.courses("stone", i0, base, k0, i1, c.gy, k1)
+	var room := int((c.half.x - absf(x) - 0.625) * PoiCanvas.INV)          # voxels to the edge of its ground
+	var at := i1 + 1 if side > 0.0 else i0 - 1
+	var gone := 0.0
+	var each := clampf(float(room) / float(down), 1.0, 1.5)              # 0.19 m a tread; steeper where there is no room for it
+	for n in down:
+		var a := at + int(side) * int(gone)
+		gone += each
+		var b := at + int(side) * (int(gone) - 1)
+		if float(c.gy - 1 - n) < float(c.gy) + PoiBody.land_at(spec, (float(b - c.cx) + 0.5) * PoiCanvas.S, z + deep * 0.5) * PoiCanvas.INV - 1.0:
+			break                                                        # it has met the ground
+		c.fill("stone2" if n % 2 == 0 else "stone", mini(a, b), base, k0, maxi(a, b), c.gy - 1 - n, k1)
+	var w := (1.25 + gone * PoiCanvas.S) * 0.5
+	c.take(x + side * (w - 0.625), z + deep * 0.5, w, deep * 0.5)
 
 
 ## The rates, painted so that nobody need read: a man, a horse, a wheel, each with its coins.

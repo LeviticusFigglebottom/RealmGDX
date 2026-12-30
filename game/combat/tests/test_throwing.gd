@@ -5,6 +5,7 @@ extends SceneTree
 ##   HARD    a held throw is faster and hurts more than a flick
 ##   REST    a javelin stands in the turf, an axe in the straw man's post or beside him; it lies there as his, and he takes it up again
 ##   NEXT    the next like it comes to hand on the same key; after the last the hand is empty
+##   FAR     at a mark out of reach it is not lobbed at 45 degrees, and the feather hangs where it comes down (ValleyWindAim)
 ##   NEAR    a foe at arm's length is struck with it, and it stays in the hand
 ##   SLING   looses a stone, not an arrow, and is whirled faster as it is drawn; a crossbow looses a bolt
 ##   SAVE    what is in the air is in the save, at his feet
@@ -106,7 +107,9 @@ func _run() -> void:
 	lv.player_ctrl.input_enabled = false
 	var g := lv.valley_gear.gear
 	var a := lv.player_actor
-	if g.in_hand() != null:
+	var had := g.in_hand()
+	u.check(had != null and not had.base_id.begins_with("wpn.thrown."), "NEXT he sets out with a weapon that is not for throwing", had)
+	if had != null:
 		g.unequip("main_hand")
 
 	var jav := _give("wpn.thrown.javelin", 3)
@@ -154,7 +157,7 @@ func _run() -> void:
 	await _settle(3)
 	var stuck: Array = _heaps().filter(func(h: Dictionary) -> bool: return bool((h.place as Dictionary).get("stuck", false)))
 	u.check(stuck.size() >= 1, "REST thrown at the ground it stands in the turf", _heaps().map(func(h: Dictionary) -> Variant: return h.place))
-	u.check(g.in_hand() == null and a.weapon == null, "NEXT after the last the hand is empty", g.in_hand())
+	u.check(g.in_hand() == had and a.weapon != null and a.weapon.visible, "NEXT after the last his own weapon comes back to hand", [g.in_hand(), had])
 	u.check(g.ledger.list_items(0).size() == n0 - 1, "REST it is out of his pack")
 	if not stuck.is_empty():
 		var at := ValleyGear._heap_at(stuck[-1])
@@ -165,7 +168,8 @@ func _run() -> void:
 		if String(t.get("kind", "")) == "gear_heap":
 			lv.valley_gear.take_heap(String(t.ref))
 			await _settle(3)
-			u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.javelin", "REST and it is in his hand again")
+			u.check(not g.ledger.list_items(0).filter(func(i: ItemModel) -> bool: return i.base_id == "wpn.thrown.javelin" and not g.ledger.is_away(0, i.item_id)).is_empty() and g.in_hand() == had,
+					"REST and it is his again, his weapon still in hand", g.in_hand())
 
 	# The axe and the knife
 	for base_id: String in ["wpn.thrown.axe", "wpn.thrown.knife", "wpn.thrown.rock"]:
@@ -177,6 +181,58 @@ func _run() -> void:
 		for i in 150:
 			await physics_frame
 		u.check(hits.size() == 1 and float(hits[0].get("damage", 0.0)) > 0.0 and lv.valley_gear._flying.is_empty(), "FLY %s strikes and comes to rest" % base_id, [hits.size(), s.fired.get("variant", "none"), lv.valley_gear._flying])
+
+	# FAR
+	lv.set_live_weather("clear")
+	lv.session.weather_sim.wind_speed_dkts = 0
+	lv.session.weather_sim._recompute_wind_vector()
+	for how: Array in [["wpn.thrown.knife", &"fp", true], ["wpn.thrown.javelin", &"fp", true], ["wpn.thrown.knife", &"tp", true], ["wpn.thrown.knife", &"tp", false]]:
+		var base_id := "%s, %s%s" % [how[0], how[1], "" if how[2] else ", planted, by where the lens is as it leaves"]
+		for it: ItemModel in _give(how[0], 1):
+			await _hold_in_hand(it)
+		await _face_dummy(5.0)
+		lv.player_ctrl.set_view(how[1])
+		await _settle(20)
+		LivingValley.throws_by_last_look = how[2]
+		PlayerController.watches_shots = how[2]      # (since the lens stays over his shoulder until the throw is down, the old fault needs the old lens)
+		a.command(&"attack_press", {"dir": &"auto"})
+		for i in 60:
+			await physics_frame
+		if how[1] == &"fp":                       # (his own eyes were laid on the dummy, not the lens behind him)
+			u.check(lv.wind_aim.mark.is_empty() and not lv.hud.is_wind_mark_visible(), "FAR %s: a mark within reach has no feather in still air" % base_id, lv.wind_aim.mark)
+		lv.player_ctrl.cam_yaw = PI              # away over the open ground, at nothing
+		lv.player_ctrl.cam_pitch = 0.0
+		for i in 60:
+			await physics_frame
+		var m: Dictionary = lv.wind_aim.mark.duplicate()
+		u.check(m.has("short_m") and lv.hud.is_wind_mark_visible(), "FAR %s: beyond it the feather hangs where it will come down" % base_id, m)
+		var look := rad_to_deg(asin((lv._player_aim_ray()["forward"] as Vector3).y))
+		lv.last_projectile_fired = {}
+		a.command(&"attack_release")
+		var met := {}
+		var flat := Vector3.ZERO
+		for i in 400:
+			await physics_frame
+			var p: Variant = lv.last_projectile_fired.get("projectile")
+			if flat == Vector3.ZERO and is_instance_valid(p):
+				flat = lv.last_projectile_fired["velocity"]
+				(p as RangedArrowProjectile).impacted.connect(func(info: Dictionary) -> void:
+					if met.is_empty():
+						met.merge(info))
+			if not met.is_empty():
+				break
+		var down: Vector3 = met.get("position", Vector3.INF)
+		u.check(m.has("land") and (down.distance_to(m["land"]) < 1.2) == bool(how[2]), "FAR %s: and there it comes down" % base_id, "%s on %s, sent %s from %s; the feather %s, reckoned %s from %s" % [down, met.get("collider"),
+			flat, lv.last_projectile_fired.get("muzzle"), m.get("land"), m.get("vel"), m.get("from")])
+		var climb := rad_to_deg(atan2(flat.y, Vector2(flat.x, flat.z).length()))
+		if how[2]:
+			var loft := float(Throwing.row("javelin" if String(how[0]).contains("javelin") else "throwing_knife")["loft"])
+			u.check(climb > look + 5.0 and climb < look + loft + 0.5, "FAR %s: sent off %.0f degrees above his look, %.0f are the most, not 45" % [base_id, climb - look, loft], climb)
+		LivingValley.throws_by_last_look = true
+		PlayerController.watches_shots = true
+		for i in 40:
+			await physics_frame
+	lv.player_ctrl.set_view(&"fp")
 
 	# NEAR
 	var ax := _give("wpn.thrown.axe", 1)[0]

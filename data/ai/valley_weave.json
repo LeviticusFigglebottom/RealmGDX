@@ -83,6 +83,7 @@
       "wait_hour": "Wait an hour",
       "wait_midday": "Wait until midday ({until})",
       "wait_dusk": "Wait until dusk ({until})",
+      "wait_meeting": "Wait until {who} is there ({until})",
       "wait_dawn": "Wait until first light ({until})",
       "wait_hour_inn": "Sit an hour in the common room",
       "wait_dusk_inn": "Sit in the common room until dusk ({until})",
@@ -161,6 +162,8 @@
     "bed": {
       "body": "There is a bench by the fire, and nobody minds who sits on it.",
       "sleep": "Sleep here until {wake} ({rate} copper)",
+      "favour": "Split the evening's wood for it: an hour, then sleep until {wake}",
+      "favour_hint": "No coin needed. {keeper} shows you the axe and the pile.",
       "short": "Your purse is too light for that",
       "wait_hour": "Sit an hour",
       "wait_midday": "Sit until midday ({until})",

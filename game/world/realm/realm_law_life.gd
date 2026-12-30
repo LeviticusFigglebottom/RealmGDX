@@ -250,13 +250,48 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		stop(lv, slot, String(g.name))
 
 
-## Out of doors in the town: near its middle, and no roof over the head.
+## Whose town of the open country the player stands in: one with a watch of its own (CityDay.has_day; a village has none), null out on
+## the road and in Belorgard, which has its own guards. T, 25 December: beyond Belorgard's middle no bell rang for him, no watch stopped
+## him, and a banished man walked the streets of every other town of that realm.
+static func country_town(lv: Node) -> SettlementCrowd.Town:
+	var a: Variant = lv.get(&"player_actor")
+	var crowd := SettlementTalk.crowd_of(lv)
+	if crowd == null or not (a is Node3D) or not is_instance_valid(a):
+		return null
+	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
+	for tw: SettlementCrowd.Town in crowd.towns:
+		if tw.live and CityDay.has_day(tw.rec) and p.distance_to(tw.rec["pos"]) <= float(tw.rec.get("radius", 0.0)) + 10.0:
+			return tw
+	return null
+
+
+## The name of the realm that holds settlement `sid`, "" for nobody's.
+static func realm_of(lv: Node, sid: int) -> String:
+	var ch: Object = lv.get(&"session").get(&"chronicle")
+	var owner := 0
+	for s: Dictionary in ch.call(&"get_settlements"):
+		if int(s["id"]) == sid:
+			owner = int(s.get("owner", 0))
+	for r: Dictionary in ch.call(&"get_realms") if owner != 0 else []:
+		if int(r["id"]) == owner:
+			return String(r["name"])
+	return ""
+
+
+## A town of the country that keeps the law's hour: the book reads the laws of the realm whose town he is in (RealmLawBook.home_realm),
+## so its curfew is that town's own; one in trouble has its own bell and its own fine besides (TownCity), and that goes first.
+func _keeps_the_hour(lv: Node) -> bool:
+	var tw := country_town(lv)
+	return tw != null and int(tw.day.get("curfew_from", -1)) < 0
+
+
+## Out of doors in Belorgard or in a town of the country with a watch, and no roof over the head.
 func _abroad(lv: Node) -> bool:
 	var a: Variant = lv.get(&"player_actor")
 	if not (a is Node3D) or not is_instance_valid(a) or not (a as Node3D).is_inside_tree():
 		return false
 	var p := (a as Node3D).global_position
-	if Vector2(p.x, p.z).length() > RealmLawBook.CAST_TOWN_M:
+	if Vector2(p.x, p.z).length() > RealmLawBook.CAST_TOWN_M and not _keeps_the_hour(lv):
 		return false
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 2.1, 0.0), p + Vector3(0.0, ROOF_M, 0.0), 1)
 	return (a as Node3D).get_world_3d().direct_space_state.intersect_ray(q).is_empty()
@@ -298,6 +333,13 @@ func _guard_near(lv: Node) -> Dictionary:
 		if far <= best and st.persons.has(id) and st.token(int(st.persons[id].role)) == &"role.guard" and pr._los(o.pos, at):
 			best = far
 			out = {"name": String(st.call(&"first_name", id)), "id": id}
+	var tw := country_town(lv) if out.is_empty() else null
+	for a: SettlementCrowd.Agent in tw.agents if tw != null else []:
+		if a.r.has("watch") and a.phase != SettlementCrowd.PH_INDOORS:
+			var eye := Vector3(a.pos2.x, at.y, a.pos2.y)
+			if eye.distance_to(at) <= best and pr._los(eye, at):
+				best = eye.distance_to(at)
+				out = {"name": a.name, "id": 0}
 	return out
 
 
@@ -320,6 +362,9 @@ func stop_card(lv: Node, slot: int, guard: String, again: bool) -> Dictionary:
 	var choices: Array = [{"id": "light", "text": b.line("curfew_light"), "enabled": light, "hint": b.line("curfew_light_hint" if light else "curfew_no_light")}]
 	if String(ServiceLog.of(lv.get(&"session")).slot(slot).status) == ServiceTerms.SERVING:
 		choices.append({"id": "serve", "text": b.line("curfew_serve"), "enabled": true, "hint": b.line("curfew_serve_hint")})
+	var who := ValleyStories.night_call(lv)
+	if who != "":
+		choices.append({"id": "called", "text": b.line("curfew_called", "", {"who": who}), "enabled": true, "hint": b.line("curfew_called_hint")})
 	if not again:
 		choices.append({"id": "home", "text": b.line("curfew_home"), "enabled": true, "hint": b.line("curfew_home_hint")})
 	choices.append({"id": "pay", "text": b.line("curfew_pay", "curfew"), "enabled": b.have(slot) >= fine, "hint": b.line("curfew_pay_hint")})
@@ -344,7 +389,7 @@ static func has_light(lv: Node, slot: int) -> bool:
 	return false
 
 
-## The answer to the watch: light | serve | home | pay | walk. {ok, line, paid, posted}.
+## The answer to the watch: light | serve | called | home | pay | walk. {ok, line, paid, posted}.
 func answer(lv: Node, slot: int, id: String) -> Dictionary:
 	var b := book(lv)
 	var now := TownLife.now_min(lv)
@@ -359,6 +404,12 @@ func answer(lv: Node, slot: int, id: String) -> Dictionary:
 		"serve":
 			cf["clear"] = 1
 			return {"ok": true, "line": b.line("curfew_ok_serve", "curfew", v)}
+		"called":
+			if ValleyStories.night_call(lv) == "":
+				return {"ok": false, "line": ""}
+			cf["clear"] = 1
+			v["who"] = ValleyStories.night_call(lv)
+			return {"ok": true, "line": b.line("curfew_ok_called", "curfew", v)}
 		"home":
 			cf["home_by"] = int(now) + b.n_of("curfew", "grace_min")
 			return {"ok": true, "line": b.line("curfew_ok_home", "curfew", v)}

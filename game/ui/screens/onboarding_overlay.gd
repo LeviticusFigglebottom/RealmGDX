@@ -28,6 +28,7 @@ signal contextual_hint_shown(slot: int, hint_id: String)
 ## The card's buttons while it shows a questline step (`set_quest_beat`): the beat's `next_action` / `dismiss_action`.
 signal quest_beat_action(slot: int, action_id: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -46,41 +47,41 @@ const MAX_SLOT := 254
 const ARRIVAL_BEATS: Array[Dictionary] = [
 	{
 		"id": "arrival_hearth",
-		"eyebrow": "First evening · arrival",
-		"title": "A Warm Door Before the Holiday",
-		"body": "Dusk settles over the yard, and the common room is already loud with dice, song, and hearth-smoke. Watch a moment — folk here tell you who they are before you ask.",
-		"hint_template": "◆ Walk the room ({move}) and listen to the tables.",
+		"eyebrow": "onboarding.beat_arrival_eyebrow",
+		"title": "onboarding.beat_arrival_title",
+		"body": "onboarding.dusk_settles_over_the_yard_and",
+		"hint_template": "onboarding.beat_arrival_hint",
 		"actions": ["move", "look_around", "enter_inn", "hear_bark", "arrival_hearth"],
 	},
 	{
 		"id": "personal_tie",
-		"eyebrow": "First evening · personal tie",
-		"title": "Someone Knows Your Face",
-		"body": "One soul in this hall already carries a thread from your past — a kin-name, an unpaid tally, or a brass compass glinting on a table. Speak before the night turns.",
-		"hint_template": "◆ Approach a notable and speak ({interact}).",
+		"eyebrow": "onboarding.first_evening_personal_tie",
+		"title": "onboarding.beat_tie_title",
+		"body": "onboarding.one_soul_in_this_hall_already",
+		"hint_template": "onboarding.beat_tie_hint",
 		"actions": ["talk", "interact", "dialogue_open", "meet_tie", "personal_tie"],
 	},
 	{
 		"id": "boiling_situation",
-		"eyebrow": "First evening · things owed",
-		"title": "Trouble Turns on a Clock",
-		"body": "Drink runs dear because the east road has gone quiet. What you are told stays in your journal, and every trouble there keeps ticking.",
+		"eyebrow": "onboarding.beat_situation_eyebrow",
+		"title": "onboarding.beat_situation_title",
+		"body": "onboarding.drink_runs_dear_because_the",
 		"hint_template": "◆ Check your Journal ({open_journal}) or Satchel ({open_inventory}).",
 		"actions": ["open_journal", "open_inventory", "accept_quest", "hear_rumour", "boiling_situation"],
 	},
 	{
 		"id": "dark_poi_world",
-		"eyebrow": "First evening · the realm",
-		"title": "Cold Iron on the Hill",
-		"body": "Beyond the warm thatch the gibbet stands on its ridge. Fire catches dry straw, water quenches it, and the realm remembers.",
+		"eyebrow": "onboarding.beat_world_eyebrow",
+		"title": "onboarding.beat_world_title",
+		"body": "onboarding.beyond_the_warm_thatch_the",
 		"hint_template": "◆ Inspect the Map ({open_map}) or Chronicle ({open_chronicle}).",
 		"actions": ["open_map", "open_chronicle", "inspect_dark_poi", "poke_matter", "dark_poi_world"],
 	},
 	{
 		"id": "first_deed",
-		"eyebrow": "First evening · tomorrow's talk",
-		"title": "Give the Town Something to Remember",
-		"body": "Forge a blade, strike a wager, test an unguarded purse. What you dare under watchful eyes is a deed, and strangers will name you for it.",
+		"eyebrow": "onboarding.beat_deed_eyebrow",
+		"title": "onboarding.beat_deed_title",
+		"body": "onboarding.forge_a_blade_strike_a_wager",
 		"hint_template": "◆ Do one deed ({craft}: forge), then rest ({rest_wait}).",
 		"actions": ["submit_deed", "first_deed", "craft", "craft_item", "complete_quest", "steal", "rest_wait"],
 	},
@@ -90,38 +91,38 @@ const ARRIVAL_BEATS: Array[Dictionary] = [
 const CONTEXTUAL_HINTS: Dictionary = {
 	"first_fire": {
 		"id": "first_fire",
-		"eyebrow": "Matter and hearth · note",
-		"title": "Fire Spreads by Material",
-		"body": "Dry thatch, oil, and timber catch quickly; water or cold stone stops a blaze. Watchers remember who struck the spark.",
-		"hint": "◆ Douse it with water, or step well back.",
+		"eyebrow": "onboarding.matter_and_hearth_note",
+		"title": "onboarding.hint_fire_title",
+		"body": "onboarding.dry_thatch_oil_and_timber_catch",
+		"hint": "onboarding.douse_it_with_water_or_step",
 	},
 	"first_theft": {
 		"id": "first_theft",
-		"eyebrow": "Witness and law · note",
-		"title": "Eyes in the Room",
-		"body": "Owned purses and strongboxes carry their holder's mark. Anyone with a line of sight carries word of a theft to the watch by morning.",
-		"hint": "◆ Crouch ({crouch}) out of sight; honest traders refuse stolen marks.",
+		"eyebrow": "onboarding.witness_and_law_note",
+		"title": "onboarding.hint_theft_title",
+		"body": "onboarding.owned_purses_and_strongboxes",
+		"hint": "onboarding.crouch_out_of_sight_honest",
 	},
 	"first_locked_door": {
 		"id": "first_locked_door",
-		"eyebrow": "Locks and keys · note",
-		"title": "Iron Has Two Answers",
-		"body": "Every locked chest or door belongs to someone nearby who carries its key. Picks work quietly; breaking timber draws the whole street.",
-		"hint": "◆ Find the key, pick the lock, or go round.",
+		"eyebrow": "onboarding.locks_and_keys_note",
+		"title": "onboarding.hint_lock_title",
+		"body": "onboarding.every_locked_chest_or_door",
+		"hint": "onboarding.find_the_key_pick_the_lock_or",
 	},
 	"first_craft": {
 		"id": "first_craft",
-		"eyebrow": "Bench and anvil · note",
-		"title": "Metal Remembers the Heat",
-		"body": "Material purity, forge heat, quench medium, and culture style shape weight, edge, and quirks — and stamp your Maker's Tag for good.",
-		"hint": "◆ Each piece carries its history with it.",
+		"eyebrow": "onboarding.bench_and_anvil_note",
+		"title": "onboarding.hint_craft_title",
+		"body": "onboarding.material_purity_forge_heat",
+		"hint": "onboarding.each_piece_carries_its_history",
 	},
 	"first_dark_place": {
 		"id": "first_dark_place",
-		"eyebrow": "Cold light · note",
-		"title": "Beyond the Hearth's Glow",
-		"body": "Crypts, gallows, and blighted hollows answer to cold iron rather than warm vellum. Bring light, mind your footing, and watch for traps.",
-		"hint": "◆ Dark places override local custom — tread softly.",
+		"eyebrow": "onboarding.cold_light_note",
+		"title": "onboarding.hint_dark_title",
+		"body": "onboarding.crypts_gallows_and_blighted",
+		"hint": "onboarding.dark_places_override_local",
 	},
 }
 
@@ -460,7 +461,7 @@ func advance_step(slot: int) -> int:
 	st["step_index"] = next_idx
 	if slot == player_slot:
 		_render_slot()
-	var beat_id := String(ARRIVAL_BEATS[next_idx]["id"])
+	var beat_id := String(ScreenWords.said(ARRIVAL_BEATS[next_idx])["id"])
 	step_changed.emit(slot, next_idx, beat_id)
 	return next_idx
 
@@ -481,7 +482,7 @@ func record_action(slot: int, action_id: String) -> bool:
 	if not bool(st["dismissed"]) and not bool(st["completed"]):
 		var cur_idx: int = int(st["step_index"])
 		if cur_idx >= 0 and cur_idx < ARRIVAL_BEATS.size():
-			var beat: Dictionary = ARRIVAL_BEATS[cur_idx]
+			var beat: Dictionary = ScreenWords.said(ARRIVAL_BEATS[cur_idx])
 			var accepts: Array = beat.get("actions", [])
 			if act in accepts:
 				advance_step(slot)
@@ -546,7 +547,7 @@ func get_current_beat(slot: int) -> Dictionary:
 		return {}
 	var chid := String(st["active_contextual_hint"])
 	if chid != "" and CONTEXTUAL_HINTS.has(chid):
-		var hcopy: Dictionary = (CONTEXTUAL_HINTS[chid] as Dictionary).duplicate(true)
+		var hcopy: Dictionary = (ScreenWords.said(CONTEXTUAL_HINTS[chid]) as Dictionary).duplicate(true)
 		hcopy["is_contextual"] = true
 		hcopy["hint_resolved"] = _resolve_key_tokens(slot, String(hcopy.get("hint", "")))
 		return hcopy
@@ -559,13 +560,13 @@ func get_current_beat(slot: int) -> Dictionary:
 	if bool(st["completed"]):
 		return {}
 	var idx: int = clampi(int(st["step_index"]), 0, ARRIVAL_BEATS.size() - 1)
-	var beat: Dictionary = ARRIVAL_BEATS[idx].duplicate(true)
+	var beat: Dictionary = ScreenWords.said(ARRIVAL_BEATS[idx]).duplicate(true)
 	beat["step_index"] = idx
 	beat["step_count"] = ARRIVAL_BEATS.size()
 	beat["is_contextual"] = false
 	# Inject real Opening.apply personal-tie hook sentence when present on Beat 1!
 	if String(beat["id"]) == "personal_tie" and String(st["opening_hook"]) != "":
-		beat["body"] = "%s Speak with them before the evening turns." % String(st["opening_hook"])
+		beat["body"] = ScreenWords.w("onboarding.speak_with_them_before_the", {"opening_hook": String(st["opening_hook"])})
 	beat["hint_resolved"] = _resolve_key_tokens(slot, String(beat.get("hint_template", "")))
 	return beat
 
@@ -884,7 +885,7 @@ func _ensure_ui() -> void:
 	# Subtle dismiss/next controls: FOCUS_NONE so keyboard movement is NEVER stolen!
 	_next_btn = Button.new()
 	_next_btn.name = "OnboardingNextBtn"
-	_next_btn.text = "Next"
+	_next_btn.text = ScreenWords.w("onboarding.next")
 	_next_btn.focus_mode = Control.FOCUS_NONE
 	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_next_btn.pressed.connect(_on_next_pressed)
@@ -902,7 +903,7 @@ func _ensure_ui() -> void:
 
 	_dismiss_btn = Button.new()
 	_dismiss_btn.name = "OnboardingDismissBtn"
-	_dismiss_btn.text = "Dismiss"
+	_dismiss_btn.text = ScreenWords.w("onboarding.btn_dismiss")
 	_dismiss_btn.focus_mode = Control.FOCUS_NONE
 	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_dismiss_btn.pressed.connect(_on_dismiss_pressed)
@@ -1043,14 +1044,14 @@ func _render_slot() -> void:
 		return
 
 	var is_ctx := bool(beat.get("is_contextual", false))
-	_eyebrow_lbl.text = String(beat.get("eyebrow", "ARRIVAL"))
-	_dismiss_btn.text = "Dismiss"
+	_eyebrow_lbl.text = String(beat.get("eyebrow", ScreenWords.w("onboarding.arrival")))
+	_dismiss_btn.text = ScreenWords.w("onboarding.btn_dismiss")
 	if bool(beat.get("is_quest", false)):
 		var qi: int = int(beat.get("step_index", 0))
 		var qn: int = maxi(1, int(beat.get("step_count", 1)))
 		_progress_lbl.text = "%d of %d" % [qi + 1, qn]
-		_next_btn.text = String(beat.get("next_label", "Journal"))
-		_dismiss_btn.text = String(beat.get("dismiss_label", "Hide"))
+		_next_btn.text = String(beat.get("next_label", ScreenWords.w("onboarding.journal")))
+		_dismiss_btn.text = String(beat.get("dismiss_label", ScreenWords.w("onboarding.hide")))
 		var note := String(beat.get("title_note", ""))      # the yard's lesson, also on the one line
 		_title_lbl.text = String(beat.get("title", "")) + ("  ·  " + note if note != "" else "")
 		var cl := String(beat.get("checklist", "")).strip_edges()
@@ -1063,8 +1064,8 @@ func _render_slot() -> void:
 		_sync_visibility()
 		return
 	if is_ctx:
-		_progress_lbl.text = "✦ Note"
-		_next_btn.text = "Got it"
+		_progress_lbl.text = ScreenWords.w("onboarding.note")
+		_next_btn.text = ScreenWords.w("onboarding.got_it")
 	else:
 		var idx: int = int(beat.get("step_index", 0))
 		var total: int = int(beat.get("step_count", ARRIVAL_BEATS.size()))
@@ -1072,7 +1073,7 @@ func _render_slot() -> void:
 		for i in total:
 			pips.append("●" if i <= idx else "○")
 		_progress_lbl.text = "%s  (%d/%d)" % [" ".join(pips), idx + 1, total]
-		_next_btn.text = "Done" if idx >= total - 1 else "Next"
+		_next_btn.text = ScreenWords.w("onboarding.done") if idx >= total - 1 else ScreenWords.w("onboarding.next")
 
 	_show_parts(true)
 	_title_lbl.text = String(beat.get("title", ""))

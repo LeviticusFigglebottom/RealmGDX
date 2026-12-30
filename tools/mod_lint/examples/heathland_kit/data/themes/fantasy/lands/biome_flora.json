@@ -1,0 +1,31 @@
+{
+ "biomes": {
+  "ember_heath": {
+   "shore": {
+    "rocks": 2,
+    "reed_clump": 2
+   },
+   "trees": {
+    "rowan": 3,
+    "scots_pine": 1
+   },
+   "under": {
+    "gorse": 5,
+    "heather": 5
+   },
+   "rocks": {
+    "granite_tor": 3
+   },
+   "waterside": {
+    "rowan": 1
+   },
+   "cluster": "scattered",
+   "scatter_p": 0.004,
+   "lone_tree": 0.004,
+   "under_mul": 2.6,
+   "under_add": 0.05,
+   "rock_share": 0.06,
+   "rock_rw": 0.12
+  }
+ }
+}

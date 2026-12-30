@@ -1,0 +1,143 @@
+{
+ "schema": "realm-skill-teachers/1",
+ "doc": "Cloud SK: who in the walked town teaches a skill, asked in their own talk (game/progression/skill_teachers.gd, game/scenes/valley/sk/valley_teachers.gd; docs/cloud/sk/reach/teachers.md). who: [[resident key, the level they know it to]..], the first one alive and not away with the levy teaches; in another town whoever holds the same post. price_cp and per_level_cp x his level is what a lesson costs, times the row of pace [[from regard, mult]..] reached (regard: their opinion of him, -1000..1000); regard: the least a row is taught at. Nobody teaches below refuse_below or while the watch wants him. One lesson a day of one person and per_day in all; a day turns at dawn_hour. xp: practice before his own rate, at most 0.6 of an hour of doing the thing (skill_trees/bots.json xp_per_hour), so doing it always pays more. favour: gathered goods taken in place of the coin. shelves: a home's books that can be read where they stand (HomeVisits, home:piece): book ids of skill_trees/rules.json books.",
+ "refuse_below": -120,
+ "pace": [
+  [-120, 1.5],
+  [0, 1.0],
+  [150, 0.75],
+  [300, 0.5]
+ ],
+ "per_level_cp": 1,
+ "per_day": 2,
+ "dawn_hour": 6,
+ "lessons": [
+  {
+   "skill": "smithing",
+   "who": [
+    ["orin_forge", 90]
+   ],
+   "price_cp": 35,
+   "minutes": 120,
+   "xp": 660
+  },
+  {
+   "skill": "trade",
+   "who": [
+    ["maelis_coin", 80],
+    ["vela_loom", 55]
+   ],
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 600
+  },
+  {
+   "skill": "charm",
+   "who": [
+    ["marta_quillfeather", 65]
+   ],
+   "price_cp": 30,
+   "minutes": 90,
+   "xp": 540,
+   "favour": {
+    "flora": "wild_berries",
+    "count": 5
+   }
+  },
+  {
+   "skill": "medicine",
+   "who": [
+    ["edyth_barrow", 75],
+    ["odile_vane", 45]
+   ],
+   "price_cp": 35,
+   "minutes": 120,
+   "xp": 540,
+   "favour": {
+    "flora": "herbs",
+    "count": 4
+   }
+  },
+  {
+   "skill": "stewardship",
+   "who": [
+    ["rowan_ash", 50]
+   ],
+   "price_cp": 25,
+   "minutes": 90,
+   "xp": 420
+  },
+  {
+   "skill": "scouting",
+   "who": [
+    ["lyra_fenwick", 70]
+   ],
+   "price_cp": 30,
+   "minutes": 90,
+   "xp": 480
+  },
+  {
+   "skill": "tactics",
+   "who": [
+    ["torwald_reed", 70],
+    ["garren_pike", 45]
+   ],
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 600
+  },
+  {
+   "skill": "unarmed",
+   "who": [
+    ["garren_pike", 60]
+   ],
+   "price_cp": 30,
+   "minutes": 90,
+   "xp": 660
+  },
+  {
+   "skill": "leadership",
+   "who": [
+    ["ser_aldric", 75],
+    ["torwald_reed", 55]
+   ],
+   "price_cp": 45,
+   "minutes": 90,
+   "xp": 480,
+   "regard": 40
+  },
+  {
+   "skill": "roguery",
+   "who": [
+    ["dain_copper", 60]
+   ],
+   "price_cp": 45,
+   "minutes": 90,
+   "xp": 540,
+   "regard": 40
+  },
+  {
+   "skill": "athletics",
+   "who": [
+    ["tessa_road", 55]
+   ],
+   "price_cp": 25,
+   "minutes": 90,
+   "xp": 420
+  },
+  {
+   "skill": "riding",
+   "who": [
+    ["maud_harrow", 70]
+   ],
+   "price_cp": 35,
+   "minutes": 90,
+   "xp": 540
+  }
+ ],
+ "shelves": {
+  "cottage_n:books": [
+   "estate_rolls"
+  ]
+ }
+}

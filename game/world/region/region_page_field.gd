@@ -98,6 +98,12 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	cell_z = p.y * N
 	high_priority = false
 	set_world_pads(design.site_pads, design.pad_cells)
+	lanes = []
+	for rec: Dictionary in design.settlement_recs:
+		for q: Dictionary in rec.get("quarters", []):
+			for ln: Dictionary in q.get("lanes", []):
+				if (ln["box"] as Rect2).intersects(r.grow(4.0)):
+					lanes.append(ln)
 	if use_native and kernel_ok():
 		native = ClassDB.instantiate(_Kernel)
 	native_design = use_native
@@ -290,6 +296,7 @@ func _build_design_grids() -> void:
 		var g: Array = native.call(&"design_end")
 		d_h = g[0]; d_road = g[1]; d_bed = g[2]; d_river = g[3]; d_slope = g[4]; d_hw = g[5]; d_forest = g[6]
 		d_water = g[7]; d_dry = g[8]; d_rock = g[9]; d_moss = g[10]; d_kind = g[11]; d_dir = g[12]
+		_clear_the_floor(L, i0, i1, j0, j1)
 		return
 	d_h.resize(total)
 	d_road.resize(total)
@@ -341,6 +348,33 @@ func _build_design_grids() -> void:
 			d_slope[j * dg + i] = sqrt(gx * gx + gz * gz)
 
 
+## No woodland floor where a town has cut its woods back (RegionDesign.cleared): the kernel knows nothing of that. A node every four
+## metres is asked, and those between take the mean of them; pages without a town near them are not looked at.
+func _clear_the_floor(L: RegionDesign, i0: int, i1: int, j0: int, j1: int) -> void:
+	if L._clear_box.size == Vector2.ZERO or not L._clear_box.intersects(Rect2(dx0 + i0, dz0 + j0, i1 - i0, j1 - j0)):
+		return
+	const EVERY := 4
+	var w := (i1 - i0 - 1) / EVERY + 2
+	var h := (j1 - j0 - 1) / EVERY + 2
+	var at := PackedFloat32Array()
+	at.resize(w * h)
+	for b in h:
+		for a in w:
+			at[b * w + a] = L.cleared(dx0 + float(i0 + a * EVERY), dz0 + float(j0 + b * EVERY))
+	for j in range(j0, j1):
+		var fz := float(j - j0) / EVERY
+		var b0 := int(fz)
+		fz -= float(b0)
+		for i in range(i0, i1):
+			var fx := float(i - i0) / EVERY
+			var a0 := int(fx)
+			fx -= float(a0)
+			var q := b0 * w + a0
+			var c := lerpf(lerpf(at[q], at[q + 1], fx), lerpf(at[q + w], at[q + w + 1], fx), fz)
+			if c > 0.0:
+				d_forest[j * dg + i] *= 1.0 - c
+
+
 ## One row of design nodes, in the order of `_float_grids` (slope left empty), then kind and dir.
 func _design_row(j: int, i0: int, i1: int) -> Array:
 	var out: Array = []
@@ -373,7 +407,7 @@ func _design_row(j: int, i0: int, i1: int) -> Array:
 		rb[i] = o[D.O_BED]
 		rv[i] = minf(o[D.O_EDGE], 60.0)
 		rw[i] = o[D.O_RHW]
-		rf[i] = o[D.O_FOREST]
+		rf[i] = o[D.O_FOREST] * (1.0 - L.cleared(x, z))
 		ra[i] = o[D.O_WATER]
 		ry[i] = o[D.O_DRY]
 		rc[i] = o[D.O_ROCK]
@@ -395,14 +429,24 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():
-			return _ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
-	return _ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+			return _trodden(_ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh)
+	return _trodden(_ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh)
 
 
 ## A pad laid as a way (a town's street: its material number and a half, WAY) is graded like a road: its cells carry the road
 ## flag, and the mesher draws them as a slope instead of a stair (VoxelTerrainMesher._road_grade). The passes read the
 ## material's whole part, so only this looks at the half.
 const WAY := 0.5
+## A way of a country of quarters: smooth out to its very edge. (WAY leaves its outer half metre in steps of a quarter metre, and those
+## stand beside a trodden lane as loose slabs.)
+const SOFT := 0.75
+## The same, and it lies as its land does: a field, a green, a worn line. No cart's grade is asked of it (RegionSites._ease_ways).
+const LAND := 0.875
+
+
+## How far out from its middle a way pad's cells lie smooth.
+static func smooth_r(pads: PackedFloat64Array, p: int) -> float:
+	return pads[p + 2] - (0.5 if pads[p + 4] - floorf(pads[p + 4]) < 0.7 else 0.0)
 
 
 static func is_way(pads: PackedFloat64Array, p: int) -> bool:
@@ -436,6 +480,7 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 			sy.resize(lw * lh)
 			top.resize(lw * lh)
 		var r := pd[p + 2]
+		var flag_r := smooth_r(pd, p)
 		var hx := pd[p + 5]
 		var hz := pd[p + 6]
 		var cx := (pd[p] - x0) * 2.0 - float(li0) - 0.5   # in lattice steps, from the first node
@@ -461,7 +506,7 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 				var w := way_weight(d, r)
 				sw[k] += w
 				sy[k] += w * y
-				top[k] = top[k] | (3 if d < r - 0.5 else 1)
+				top[k] = top[k] | (3 if d < flag_r else 1)
 	if sw.is_empty():
 		return c
 	var hq: PackedInt32Array = c[0]
@@ -488,6 +533,88 @@ func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Arra
 	c[0] = hq
 	c[1] = mm
 	c[2] = rr
+	return c
+
+
+## What feet and wheels have made of a village's ways (Quarter.lanes, the only place that has any): earth in a colour of its own, two ruts where
+## carts go, a darker middle, its edges frayed in tufts; what the road's bed or a pad has over and above its width the turf takes back.
+## Each lane: points, half (its half width at each), warm (0 at its far end, where it is the country's road again), reach (how far out it
+## has a say), ruts, box.
+var lanes: Array = []
+const EARTHEN := {Mat.DIRT: true, Mat.RUT: true, Mat.VERGE: true, Mat.GRAVEL: true}
+
+func _trodden(c: Array, ci0: int, cj0: int, nw: int, nh: int) -> Array:
+	if lanes.is_empty():
+		return c
+	var here := Rect2(x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, float(nw) * CELL, float(nh) * CELL)
+	var mm: PackedByteArray = c[1]
+	var out_of := PackedFloat32Array()                  # how far outside the nearest lane's edge a cell lies (inside: under 0)
+	var mid := PackedFloat32Array()                     # and from its middle
+	var warm := PackedFloat32Array()
+	var ruts := PackedByteArray()
+	for ln: Dictionary in lanes:
+		if not (ln["box"] as Rect2).intersects(here):
+			continue
+		if out_of.is_empty():
+			out_of.resize(nw * nh)
+			out_of.fill(INF)
+			mid.resize(nw * nh)
+			warm.resize(nw * nh)
+			ruts.resize(nw * nh)
+		var pts: PackedVector2Array = ln["points"]
+		var half: PackedFloat32Array = ln["half"]
+		var ws: PackedFloat32Array = ln["warm"]
+		var reach := float(ln["reach"])
+		var rut := 1 if bool(ln["ruts"]) else 0
+		for k in range(1, pts.size()):
+			var a := pts[k - 1]
+			var ab := pts[k] - a
+			var box := Rect2(a, Vector2.ZERO).expand(pts[k]).grow(reach)
+			if not box.intersects(here):
+				continue
+			var l2 := maxf(ab.length_squared(), 0.0001)
+			for j in range(maxi(int((box.position.y - here.position.y) * INV_CELL), 0), mini(int((box.end.y - here.position.y) * INV_CELL), nh - 1) + 1):
+				var z := here.position.y + (float(j) + 0.5) * CELL
+				for i in range(maxi(int((box.position.x - here.position.x) * INV_CELL), 0), mini(int((box.end.x - here.position.x) * INV_CELL), nw - 1) + 1):
+					var p := Vector2(here.position.x + (float(i) + 0.5) * CELL, z)
+					var t := clampf((p - a).dot(ab) / l2, 0.0, 1.0)
+					var d := p.distance_to(a + ab * t)
+					if d > reach:
+						continue
+					var at := j * nw + i
+					var e := d - lerpf(half[k - 1], half[k], t)
+					if e < out_of[at]:
+						out_of[at] = e
+						mid[at] = d
+						warm[at] = lerpf(ws[k - 1], ws[k], t)
+						ruts[at] = rut
+	if out_of.is_empty():
+		return c
+	for j2 in nh:
+		for i2 in nw:
+			var at2 := j2 * nw + i2
+			if out_of[at2] == INF or not EARTHEN.has(mm[at2] >> 2):
+				continue
+			var gi := cell_x + ci0 + i2
+			var gj := cell_z + cj0 + j2
+			var dice := NatureDesign.h2(gi, gj, 7301)
+			if dice > warm[at2] * 1.2:
+				continue
+			var x := here.position.x + (float(i2) + 0.5) * CELL
+			var z2 := here.position.y + (float(j2) + 0.5) * CELL
+			var e2 := out_of[at2] + (ValleyLandscapeBuilder._vnoise(x * 0.9, z2 * 0.9, 7303) - 0.5) * 0.9
+			var tuft := NatureDesign.h2(gi, gj, 7305)
+			if e2 > 0.2 or e2 > -0.35 and tuft < 0.5 + e2:
+				mm[at2] = (Mat.MEADOW << 2) | int(NatureDesign.h2(gi, gj, 7307) * 3.99)
+				continue
+			var tone := int(ValleyLandscapeBuilder._vnoise(x * 1.7, z2 * 1.7, 7309) * 1.99)
+			var side := mid[at2] + (ValleyLandscapeBuilder._vnoise(x * 0.5, z2 * 0.5, 7311) - 0.5) * 0.35
+			if ruts[at2] == 1 and absf(side - 0.8) < 0.19:
+				tone = 3
+			elif side < 0.5:
+				tone = 2
+			mm[at2] = (Mat.YARD << 2) | tone
+	c[1] = mm
 	return c
 
 

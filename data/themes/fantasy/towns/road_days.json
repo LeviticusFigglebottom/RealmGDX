@@ -1,0 +1,29 @@
+{
+ "format": "realm-road-days",
+ "schema_version": 1,
+ "doc": "Cloud W (docs/cloud/w/ROAD_DAYS.md): the days on which carters from far off stand in one place of the country (RoadDays). every: days between two; first: the first one after a journey's dawn, at the earliest; the places take turns in an order the seed draws. buys: how many goods they buy (of those other places of the country live by and this one does not) and at what of the usual price at least; brings: how many they bring (of those nobody in the country lives by) and at what of the usual price at most, how many pieces, and for how many days after the stalls stay full of them. purse: what the merchants there can pay more that day. from, until: the hours their carts stand on the square. soon: so many days before, it is told. at: metres from the middle of the square, the first free places are taken. stand: what is drawn there, an assembly and props of data/ai/voxel_props.json. stands: how many of them. words: when = today, tomorrow, in_days.",
+ "every": 5,
+ "first": 3,
+ "buys": {"goods": 2, "at": 1.7},
+ "brings": {"goods": 2, "at": 0.6, "stock": 10, "after": 3, "after_at": 0.75},
+ "load_step": 0.7,
+ "purse": 400,
+ "from": 6,
+ "until": 18,
+ "soon": 5,
+ "stands": 2,
+ "gap_m": 3.2,
+ "stand": {"main": "wagon", "goods": ["crate", "sack"]},
+ "at": [[0, 9], [9, 0], [-9, 0], [0, -9], [6.5, 6.5], [-6.5, 6.5], [6.5, -6.5], [-6.5, -6.5], [0, 12], [12, 0], [-12, 0], [0, -12], [8.5, 8.5], [-8.5, 8.5], [8.5, -8.5], [-8.5, -8.5], [5, 13], [-5, 13], [13, 5], [13, -5], [-13, 5], [-13, -5], [5, -13], [-5, -13], [0, 16], [16, 0], [-16, 0], [0, -16], [11, 11], [-11, 11], [11, -11], [-11, -11]],
+ "words": {
+  "today": "today, till dusk",
+  "tomorrow": "tomorrow",
+  "in_days": "in {days} days",
+  "and": "{a} and {b}",
+  "told": "The long carts stand in {place} {when}. They pay well for {buys}{brings}.",
+  "brings": ", and bring {goods} from far off",
+  "here": "The long carts are here till dusk. They pay well for {buys}{brings}. The stalls trade at their prices today.",
+  "title": "The Long Carts",
+  "fact": "The long carts"
+ }
+}

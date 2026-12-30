@@ -165,7 +165,7 @@ func _gate_input() -> void:
 	var all_in := true
 	for act: StringName in ValleyWarBand.ACTIONS:
 		all_in = all_in and ids.has(String(act)) and InputMap.has_action(act) and String(ids[String(act)]["context"]) == "world"
-	_ok("INPUT", "the four shouts are registry actions bound in the InputMap", all_in and ids.size() == 133, "registry %d actions" % ids.size())
+	_ok("INPUT", "the four shouts are registry actions bound in the InputMap", all_in and ids.size() == ((doc as Dictionary).get("actions", []) as Array).size(), "registry %d actions, no id twice" % ids.size())      # (the count itself was pinned at 133: every new key turned this row red)
 
 
 # ------------------------------------------------------------------ HIRE

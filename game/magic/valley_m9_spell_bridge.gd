@@ -25,6 +25,7 @@ const WARD_STANDS_S := 60.0
 ## is a world position; SpellField arms, steps and springs them.
 const WORLD_SITE := "world"
 var world_ice: Array = []              # ice on open water (RiverIce.pack), kept here for the save
+var world_traces: Array = []           # what spells left in the country (SpellTraces: burnt grass, fords, watch-fires), kept here for the save
 const SPENT_STEPS := 60              # a spent one is kept this long, so the view can show it go
 
 var composer: M9SpellComposer
@@ -1165,6 +1166,8 @@ func export_state_dict() -> Dictionary:
 	}
 	if not world_ice.is_empty():
 		out["ice"] = world_ice.duplicate(true)      # absent: open water
+	if not world_traces.is_empty():
+		out["traces"] = world_traces.duplicate(true)      # absent: nothing left lying (SpellTraces)
 	return out
 
 
@@ -1256,6 +1259,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 	_runes = new_runes
 	_wards = new_wards
 	world_ice = (d["ice"] as Array).duplicate(true) if d.get("ice") is Array else []
+	world_traces = SpellTraces.read(d.get("traces"))
 	return {"ok": true, "slots": _spellbooks.size(), "runes": _runes.size(), "wards": _wards.size()}
 
 

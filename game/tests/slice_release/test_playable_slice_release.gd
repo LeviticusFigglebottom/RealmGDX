@@ -200,8 +200,8 @@ func _run() -> void:
 		"foley=%d->%d settings_widgets=%d" % [foley_before, foley_after, menu.settings_widget_registry.size()]
 	)
 	_ok(
-		menu_codex_cnt == 508 and menu_codex_chs == 6 and menu.codex_screen == null,
-		"SR-05 MainMenu default World Codex keeps its 6 chapters and 508 entries (the 507 of Wave 3 and the tyrant guard of the creatures lane) & tears down cleanly",
+		menu_codex_cnt >= 508 and menu_codex_chs == 6 and menu.codex_screen == null,
+		"SR-05 MainMenu default World Codex keeps its 6 chapters and its entries (508 on 22 December, and what came since) & tears down cleanly",
 		"entries=%d chapters=%d" % [menu_codex_cnt, menu_codex_chs]
 	)
 

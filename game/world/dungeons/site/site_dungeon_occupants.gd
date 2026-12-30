@@ -24,6 +24,7 @@ const KEY := 0x0CC
 ## `b`: SiteDungeonBuilder.build_level(p, level). `reach`: the walk flood (volume-local stand cells).
 ## Returns {ok, occupants [{id, pack_key, species, role, boss, room_id, cell, yaw}], moved [{pack_key, to}] (bodies
 ## spilled to a neighbouring room), trimmed [body ids a tight level had no stand for; every pack keeps one], errors,
+## spared (bodies left out of a full pack of the heaviest: DelveNumbers.crowd),
 ## layout_hash}. `cell` is volume-local, like the flood.
 static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) -> Dictionary:
 	var out := {ok = false, occupants = [], moved = [], trimmed = [], errors = [], layout_hash = ""}
@@ -43,6 +44,10 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 	rids.sort()
 	var cells := _cells_by_room(rooms, rids, reach, origin)
 
+	var doors: Array = []                    # [low, high] of every shut door, gate and seal, in the level's own cells
+	for bl: Dictionary in b.get("blockers", []):
+		doors.append([Vector3((bl.lo as Vector3i) - origin), Vector3((bl.hi as Vector3i) - origin)])
+
 	var packs: Array = []
 	for pk: Dictionary in (p.get("occupants", {}) as Dictionary).get("packs", []):
 		if int(pk.get("level", -1)) == level:
@@ -50,6 +55,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 	var R := SiteRng.new(int(p.get("seed", 0)), KEY).fork(level)
 	var placed: Array[Vector3] = []
 	var occ: Array = []
+	var spared := 0
 	for pi in packs.size():
 		var pk: Dictionary = packs[pi]
 		var pr := R.fork(pi)
@@ -88,16 +94,25 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				# No stand left anywhere near: a tight place fields fewer bodies (the pack keeps at least one).
 				(out.trimmed as Array).append("%s#%d" % [key, bi])
 				continue
+			if _by_a_door(cell, doors):              # nobody stands with his nose to a shut door: he waits a few steps back
+				var clear: Array = (cells[at] as Array).filter(func(c2: Vector3i) -> bool: return not _by_a_door(c2, doors))
+				var back := _place(clear, pr.fork(77 + bi), placed, avoid, ent)
+				if back.x >= 0:
+					cell = back
 			if bi == 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
 				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))
+			if bi >= DelveNumbers.crowd(pk, int(p.get("tier", 1))):
+				spared += 1                          # (his stand is kept, so everybody else stands where he stood before)
+				continue
 			occ.append({id = "%s#%d" % [key, bi], pack_key = key, species = String(bodies[bi]), role = String(pk.get("role", "")),
 				boss = String(pk.get("role", "")) == "boss" and bi == 0, room_id = at, cell = cell,
 				yaw = snappedf(lerpf(-PI, PI, pr.f()), 0.0001)})
 		if got == 0:
 			(out.errors as Array).append("unplaced:%s" % key)
 	out.occupants = occ
+	out["spared"] = spared
 	out.layout_hash = layout_hash(occ)
 	out.ok = (out.errors as Array).is_empty() and (packs.is_empty() or not occ.is_empty())
 	return out
@@ -135,6 +150,20 @@ static func _cells_by_room(rooms: Dictionary, rids: Array, reach: Dictionary, or
 				(cells[String(bx[0])] as Array).append(q)
 			break
 	return cells
+
+
+## Does who stands at `c` stand nearer than DOOR_CLEAR to a shut door on his floor?
+const DOOR_CLEAR := 34.0                 # cells: a little over two metres
+
+static func _by_a_door(c: Vector3i, doors: Array) -> bool:
+	for d: Array in doors:
+		var lo: Vector3 = d[0]
+		var hi: Vector3 = d[1]
+		if absf(float(c.y) - lo.y) > 24.0:
+			continue
+		if Vector2(c.x - clampf(c.x, lo.x, hi.x), c.z - clampf(c.z, lo.z, hi.z)).length() < DOOR_CLEAR:
+			return true
+	return false
 
 
 ## Where the lord of a hand-laid place waits: nearest the middle of his hall, for that is what its first view looks at.

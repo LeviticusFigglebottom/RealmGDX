@@ -1,0 +1,9 @@
+{
+ "format": "realm-poi-lights/1",
+ "doc": "The colours lane U's bodies are lit in (game/world/pois/bodies/u).",
+ "lights": {
+  "fire": "#ffb060",
+  "brazier": "#ff9a50",
+  "lamp": "#ffb868"
+ }
+}

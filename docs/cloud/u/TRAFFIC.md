@@ -187,3 +187,17 @@ list.
   of sight, since a load puts the player down fresh).
 - Flight from wolves of `WildlifeHerds` and from armies in sight is not wired (armies thin the road through the mix).
 - Families' children use the adult rig with `age_band` child if the factory supports it; not checked visually.
+
+## Between the towns (24 December 2026, `claude/cloud-u-country`)
+
+With the country open (`REALM_REGION=1`) a caravan or host of the Chronicle that travels between two towns of this country, or in or out of it,
+walks its real way: `RoadRoutes` (`game/world/roadlife/road_routes.gd`, pure) makes a net of the region plan's roads, finds the shortest way, and sets
+the party as far along it as it is in the Chronicle (between two towns by its share of the road; to or from outside by the gate on that side, at its
+true distance). `RoadLife._country_parties` puts its record on every road of its way, so that it goes on over a crossroads.
+
+- One in the player's sight goes on by its own legs, whatever the Chronicle says of its place since, and is set right once he has lost it.
+- It camps where it is at night. Its card names whence, whither, how many (a host its true number) and the caravan's load.
+- Belorgard's own carts (`ValleyCaravanParties`) take caravans first; those are not drawn twice.
+- Few, by the Chronicle's own count: in ten days of seed 11 at most three at once, 0.5 a km. The everyday traffic is unchanged.
+
+Tests: `test_road_routes.gd` (pure, seconds), `test_country_parties.gd` (New Journey, by keys). Region off: nothing changes.

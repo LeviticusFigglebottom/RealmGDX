@@ -49,7 +49,7 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 	var now := {}
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			continue
 		var id := String(r["id"])
 		var old: Dictionary = rows.get(id, {})
@@ -61,6 +61,11 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 		now[id] = {"id": id, "kind": kind, "pos": at, "lie": lie, "seed": seed_of(key, id), "row": r,
 			"biome": String(biome_at.call(at.x, at.z)) if biome_at.is_valid() else "temperate_meadow",      # land: ok, only where nobody can be asked (a stand set up alone)
 			"culture": String(culture_at.call(at.x, at.z)) if culture_at.is_valid() else "hearthfolk"}
+		var other: String = {CampRounds.OLD: CampRounds.KIND, CampRounds.KIND: CampRounds.OLD}.get(kind, "") if r.has("camp") or (r.get("rounds", []) as Array).size() > 1 else ""
+		if other != "":                                  # a camp comes back to this ground, and lies on it otherwise than its cold hearths do
+			var q := r.duplicate()
+			q["poi"] = other
+			now[id]["also"] = {"kind": other, "lie": lie_of(terrain, q)}
 	for id: String in _up.keys():
 		if not now.has(id) or now[id] != rows.get(id):
 			_drop(id)
@@ -69,6 +74,16 @@ func set_rows(list: Array, culture_at := Callable(), biome_at := Callable()) -> 
 
 static func seed_of(world_key: int, id: String) -> int:
 	return (hash(id) ^ world_key) & 0xFFFFF
+
+
+## The circles (x, z, radius) of ground the place `r` of `rows` holds, in every season: nobody builds there.
+static func held(r: Dictionary) -> Array[Vector3]:
+	var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
+	var out: Array[Vector3] = []
+	for b: Dictionary in ([r, r["also"]] if r.has("also") else [r]):
+		if (b.get("lie", {}) as Dictionary).has("mid"):
+			out.append_array(PoiBody.keep_of(String(b["kind"]), b["lie"], at)["keep_clear"])
+	return out
 
 
 static func lie_of(t: WildPlaces.Terrain, r: Dictionary) -> Dictionary:
@@ -81,7 +96,7 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 	var floors: Array = []
 	for r: Dictionary in list:
 		var kind := String(r["poi"])
-		if not PoiBody.has_body(kind):
+		if not PoiBody.stands(r):
 			if not kind.contains(":"):                        # its body is still to come: what marks it keeps its few steps
 				circles.append(Vector3((r["pos"] as Vector3).x, (r["pos"] as Vector3).z, 5.0))
 			continue
@@ -89,12 +104,21 @@ static func ground_held(t: WildPlaces.Terrain, list: Array) -> Array:
 		var half := PoiBody.half_of(kind)
 		var mid: Vector2 = lie["mid"]
 		circles.append_array(PoiBody.keep_of(kind, lie, Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z))["keep_clear"])
-		floors.append([mid, float(lie["yaw"]), half * (1.0 if String(PoiBody.row(kind).get("lay", "level")) == "level" else 0.85)])      # no blade stands in it, high grass begins at its edge
+		var level := String(PoiBody.row(kind).get("lay", "level")) == "level"
+		var f: Array = [mid, float(lie["yaw"]), half * (1.0 if level else 0.85)]      # no blade stands in it, high grass begins at its edge
+		if not level:
+			f.append(true)                                    # ... but on open land short tufts do, in patches (no lawn of the bare ground's green)
+		floors.append(f)
 	return [circles, floors]
 
 
 func is_up(id: String) -> bool:
 	return _up.has(id)
+
+
+## Does it stand as it will stay: grown on the ground itself, not on the plan of a page still to come, and not being grown anew?
+func is_settled(id: String) -> bool:
+	return _up.has(id) and not _busy.has(id) and bool((rows[id] as Dictionary).get("settled", false))
 
 
 func node_of(id: String) -> Node3D:
@@ -199,6 +223,7 @@ func spec_for(id: String) -> Dictionary:
 	var r: Dictionary = rows[id]
 	var more: Dictionary = state_of.call(id) if state_of.is_valid() else {}
 	more["band"] = PoiBody.band_at(String(r["kind"]), _hour)
+	more["story"] = id                                        # a den whose words say what it is dug under (BeastBody)
 	more["sky"] = sky_of.call(id) if sky_of.is_valid() else PoiSky.MILD
 	_skies[id] = more["sky"]
 	more.merge(PoiBody.told(PoiBody.planned(r["row"])), true)
@@ -212,6 +237,8 @@ static func _sig(spec: Dictionary) -> int:
 
 
 func _y(x: float, z: float) -> float:
+	if is_instance_valid(world) and world.has_method(&"natural_y_at"):       # DG: as the land was made: a body does not sink into the hole somebody dug beside it
+		return float(world.call(&"natural_y_at", x, z))
 	return float(world.call(&"ground_y_at", x, z)) if is_instance_valid(world) and world.has_method(&"ground_y_at") else terrain.height(x, z)
 
 
@@ -247,7 +274,18 @@ func _ground_moved(r: Dictionary) -> bool:
 	for i in now.size():
 		if i >= then.size() or absf(now[i] - then[i]) > 0.001:
 			return true
-	return false
+	# Its colours too: from afar the woods' floor is not known yet, only that there is ground.
+	return visuals and _other_land(_tints(r), r.get("tint", PackedColorArray()))
+
+
+## Is the land of another colour than the body was grown with? A shade's difference is not worth growing it again.
+static func _other_land(a: PackedColorArray, b: PackedColorArray) -> bool:
+	if a.size() != b.size():
+		return true
+	var d := 0.0
+	for i in a.size():
+		d += absf(a[i].r - b[i].r) + absf(a[i].g - b[i].g) + absf(a[i].b - b[i].b)
+	return not a.is_empty() and d / float(a.size()) > 0.02
 
 
 ## Is the ground itself there under all of a body and its bank, not only its plan?
@@ -269,13 +307,29 @@ func _start(id: String, spec: Dictionary) -> void:
 	r["floor"] = _floor(r)
 	var sig := _sig(spec)
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	if visuals:
+		spec["tint"] = _tints(r)
 	r["relief"] = spec["relief"]
+	r["tint"] = spec.get("tint", PackedColorArray())
 	r["settled"] = _all_live(r)
 	var out: Array = [{}]
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
 
 
+## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
+func _tints(r: Dictionary) -> PackedColorArray:
+	if not is_instance_valid(world) or not world.has_method(&"ground_mat_at"):
+		return PackedColorArray()
+	var region: Variant = world.get(&"region")
+	var look: RegionBiomeLook = (region as Object).get(&"look") if is_instance_valid(region) else null
+	if not is_instance_valid(look):
+		return PackedColorArray()
+	return PoiBody.tints(String(r["kind"]), r["lie"]["mid"], float(r["lie"]["yaw"]), func(x: float, z: float) -> Color:
+		return look.ground_colour(x, _y(x, z), z, int(world.call(&"ground_mat_at", x, z)) * 4 + 1, false))
+
+
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
+	spec["cover"] = true
 	var made := PoiBody.make(spec, p_visuals)
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:
@@ -303,7 +357,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var lie: Dictionary = r["lie"]
 	var mid: Vector2 = lie["mid"]
 	var mats := _mats()
-	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])))
+	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])), mats[2])
 	var node: Node3D = u["node"]
 	node.name = "Body_%s" % String(r["kind"])
 	add_child(node)
@@ -333,21 +387,21 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 func _mats() -> Array:
 	var ow: Variant = world.get(&"overworld") if is_instance_valid(world) else null
 	if visuals and ow is Object and is_instance_valid(ow):
-		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material")]
-	return [null, null]
+		return [(ow as Object).call(&"material"), (ow as Object).call(&"glow_material"), (ow as Object).call(&"tree_material")]
+	return [null, null, null]
 
 
 ## The node of a grown body: near and far mesh, walls, parts, lamps. The studio builds with it too.
-static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float) -> Dictionary:
+static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Material, seen: float, fine: Material = null) -> Dictionary:
 	var node := Node3D.new()
-	var out := {"node": node, "parts": [], "lights": [], "body": null}
+	var out := {"node": node, "parts": [], "lights": [], "flames": [], "body": null}
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	node.add_child(body)
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
 	if p_visuals:
-		_meshes(node, made, mat, glow, seen)
+		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for what: String in AIR:
 			var at := PackedVector3Array()
 			for h: Dictionary in made["hooks"]:
@@ -355,6 +409,13 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 					at.append(h["pos"])
 			if not at.is_empty():
 				node.add_child(air(what, at, seen))
+		for f: Dictionary in made["flames"]:                    # PoiCanvas.flame: a fire burns, it does not only light (DG)
+			var fl := VoxelFlame.new()
+			fl.size = float(f["size"])
+			fl.position = f["pos"]
+			fl.visibility_range_end = FLAME_M
+			node.add_child(fl)
+			(out["flames"] as Array).append(fl)
 		for l: Dictionary in made["lights"]:
 			var om := OmniLight3D.new()
 			om.light_color = l["color"]
@@ -386,6 +447,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 
 
 ## What rises there, at the hooks of these names: how high (metres), its shade (less or more than the sky's own light).
+const FLAME_M := 90.0                    # beyond it the light of a fire says enough
 const AIR := {"smoke": [7.0, 0.66], "steam": [4.5, 0.93]}
 const PUFFS := 22
 
@@ -446,6 +508,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.mesh = m
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		if bool(made.get("fine", false)):
+			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
 			mi.visibility_range_end = NEAR_M
 			mi.visibility_range_end_margin = FADE_M
@@ -465,11 +529,35 @@ func _tend_one(id: String, d: float) -> void:
 	var body: StaticBody3D = u["body"]
 	if (body.collision_layer != 0) != on:
 		body.collision_layer = 1 if on else 0
+	var dead := _tend_flames(id, u) if on else []
 	for l: Dictionary in u["lights"]:
 		var om: OmniLight3D = l["light"]
-		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0
+		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+
+
+## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
+## one that is somebody's duty (a lighthouse: the row's `stays`). Returns those that are out: their light goes with them (_out_of_fire).
+func _tend_flames(id: String, u: Dictionary) -> Array:
+	var out: Array = []
+	var sky := sky_at(id)
+	var burns := not bool(sky["acts"]) or bool(PoiSky.row(String(rows[id]["kind"])).get("stays", false)) or WeShelter.fire_burns(String(sky["state"]))
+	u["stood"] = int(u.get("stood", 0)) + 1              # its walls are in the physics a look or two after they are set down: asked at once, every roof was none
+	for fl: Node3D in u["flames"]:
+		if not burns and not fl.has_meta(&"dry"):
+			if not fl.is_inside_tree() or int(u["stood"]) < 4:
+				continue
+			fl.set_meta(&"dry", WeShelter.over(fl.get_world_3d().direct_space_state, fl.global_position + Vector3(0.0, 0.1 - WeShelter.HEAD_M + 0.6, 0.0)))
+		fl.visible = burns or bool(fl.get_meta(&"dry"))
+		if not fl.visible:
+			out.append(fl)
+	return out
+
+
+## Whether light `om` is the light of one of these fires.
+static func _out_of_fire(om: OmniLight3D, dead: Array) -> bool:
+	return dead.any(func(f: Node3D) -> bool: return f.position.distance_to(om.position) < 1.6)
 
 
 ## Somebody is at work there: an hour of its people's, and it is no ruin.

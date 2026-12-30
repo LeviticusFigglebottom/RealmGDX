@@ -82,6 +82,7 @@
     "vote_aye": "Aye",
     "vote_nay": "Nay",
     "vote_done": "Your ballot is cast: {vote}.",
+    "vote_again": "Your ballot on this is cast already.",
     "vote_refused": "Only a {need} of {realm} has a ballot (you are {have}).",
     "door": "Go through to the members' rooms",
     "door_hint_shut": "Members of rank {rank} and up, in good name",

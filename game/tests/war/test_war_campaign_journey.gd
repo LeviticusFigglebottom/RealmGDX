@@ -117,7 +117,7 @@ func _card_text() -> String:
 		return ""
 	var out: Array = []
 	_texts(card, out)
-	return " / ".join(out)
+	return " / ".join(out).replace("coppers", "coin")      # every card says its sums in coppers (VoiceWords.say); the rows ask for the numbers
 
 
 func _texts(n: Node, out: Array) -> void:
@@ -386,16 +386,16 @@ func _hours_until(pred: Callable, cap: int) -> int:
 		if bool(pred.call()):
 			return h
 		await _flagon("wait_hour")
-		for _i in 10:
+		for _i in 90:                       # the hour passes over some frames, and what it brings asks after that
 			await _frames(1)
-			if _wc().is_card_open():
+			if _wc().is_card_open() or bool(pred.call()):
 				break
 		if bool(pred.call()):
 			return h + 1
 	return cap
 
 
-func _declare(gate: String, strongest := false) -> Dictionary:
+func _declare(gate: String, strongest := false, near := false) -> Dictionary:
 	await _decrees_page()
 	var ids := _card_ids()
 	var wars: Array = Array(ids).filter(func(id: String) -> bool: return id.begins_with("decree_declare_war:"))
@@ -404,6 +404,10 @@ func _declare(gate: String, strongest := false) -> Dictionary:
 	wars = wars.filter(func(id: String) -> bool: return rows.any(func(o: Dictionary) -> bool: return "decree_" + String(o.id) == id and bool(o.enabled)))
 	if wars.is_empty():
 		return {}
+	if near:                                     # a war one can ride to: its town a place of this country
+		wars = wars.filter(func(id: String) -> bool: return _wc().in_reach(int(id.get_slice(":", 1))))
+		if wars.is_empty():
+			return {}
 	if strongest:                                # the card's own number: who calls out the most men
 		var ch0: Object = v.session.chronicle
 		var men := {}

@@ -50,9 +50,9 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 	warp_m = float(data.get("warp_m", 14.0))
 	warp_fine_m = float(data.get("warp_fine_m", 4.0))
 	clump_m = float(data.get("clump_m", 10.0))
-	var table: Dictionary = data.get("biomes", {})
 	var seen := {}
 	var ids: Array = Array(design.biome_ids) if is_instance_valid(design) else []
+	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(data, ids, "its trees and bushes").get("biomes", {})
 	for id: Variant in ids:
 		var e: Variant = table.get(String(id))
 		if e is Dictionary:

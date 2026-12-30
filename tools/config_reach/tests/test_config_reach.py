@@ -330,3 +330,30 @@ def test_real_words_are_whole():
     assert [e for e in res["errors"] if e.startswith(("R9", "R10", "R11"))] == []
     doc = cr.words_of(root)
     assert len(doc["first_page"]) == 8 and sum(1 for r in res["rows"] if r["offered"]) <= len(doc["rules"])
+
+
+def _off(root, rows):
+    p = os.path.join(root, "tools/config_reach")
+    os.makedirs(p)
+    with open(os.path.join(p, "off_schema_keys.json"), "w", encoding="utf-8") as f:
+        json.dump({"keys": rows}, f)
+
+
+def test_r12_a_key_read_in_code_stands_in_the_schema(tmp_path):
+    """Planted: a key out of the overrides, one behind a constant and one a data file names, none in the schema."""
+    gd = {"world/a.gd": 'var v = ov.get("world.drawn", 1.0)\nvar w = _K.overrides_of(s).get("world.lost", 1.0)\n'
+                        'const PAY_KNOB := "world.pay"\n# ov.get("world.told")\nLoadTrace.add("world.timer", 1)\n'}
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle")], gd)
+    (tmp_path / "data/road.json").write_text('{"knob_key": "world.named"}', encoding="utf-8")
+    bad = [e for e in cr.check(root)["errors"] if e.startswith("R12")]
+    assert [e.split(":")[0] for e in bad] == ["R12 world.lost", "R12 world.named", "R12 world.pay"]
+    why = "kept on the game's side for now"
+    _off(root, {"world.lost": why, "world.named": why, "world.pay": why})
+    assert not [e for e in cr.check(root)["errors"] if e.startswith("R12")]
+
+
+def test_r12_the_list_only_shrinks(tmp_path):
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle")], {"world/a.gd": 'var v = ov.get("world.lost", 1)\n'})
+    _off(root, {"world.lost": "short", "world.gone": "nothing reads it any more", "world.drawn": "the schema has it"})
+    bad = [e for e in cr.check(root)["errors"] if e.startswith("R12")]
+    assert len(bad) == 3 and any("world.gone" in e for e in bad) and any("world.drawn" in e for e in bad)

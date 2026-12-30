@@ -21,6 +21,7 @@ signal quest_offer_taken(slot: int, horse_id: String)
 signal combat_refused(slot: int, op: StringName)
 
 const NODE_NAME := "ValleyMounts"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Field := preload("res://world/grammar/voxel_terrain_field.gd")
 const PAVED: Array[int] = [Field.Mat.COBBLE, Field.Mat.COBBLE_Z, Field.Mat.FLAG, Field.Mat.KERB]
 const STABLE_ANCHOR := "belorgard_stable"
@@ -75,6 +76,10 @@ var _lantern: HungLanternT = null    # prod-first-look: the light on the stable'
 var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
 var _master_goal := ""
 var _last_surface := -1
+var _audio_bridge: WorldAudioBridge = null
+var _we_ice: ValleyWeIce = null
+var _host_cached: Node = null
+var _host_lv: LivingValley = null
 
 ## mount-b: collision for the stable from its own voxels (as polish-r4's grounded props): every voxel standing between
 ## STABLE_SOLID_LO and STABLE_SOLID_HI voxels above its floor, in columns of STABLE_SOLID_COL x STABLE_SOLID_COL
@@ -518,25 +523,52 @@ func _world_seed() -> int:
 
 ## Whether the ground drawn at `p` is laid stone (the overworld's terrain field), and `p` is on it, not on a bridge.
 func _paved(p: Vector3) -> bool:
-	var ls: Variant = world.get(&"landscape") if world != null and is_instance_valid(world) else null
-	var f: Variant = (ls as Object).get(&"voxel_field") if ls is Object else null
+	var f: VoxelTerrainField = world.landscape.voxel_field if (world != null and world.landscape != null) else null
 	if f == null or absf(terrain.ground_y(p.x, p.z) - p.y) > 0.4:
 		return false
-	return int((f as Object).call(&"mat_at", p.x, p.z)) in PAVED
+	var m := f.mat_at(p.x, p.z)
+	return m == Field.Mat.COBBLE or m == Field.Mat.COBBLE_Z or m == Field.Mat.FLAG or m == Field.Mat.KERB
 
 
 ## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
 ## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
 func ground_kind(p: Vector3, on_road := false) -> StringName:
+	if _host_cached != host:
+		_host_cached = host
+		_host_lv = host as LivingValley
+	var lv := _host_lv
+	var sess: ValleySession = lv.session if lv != null else _session()
+	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
+	var snow := WeatherActs.snow01(sess)      # lying snow, whether or not the weather has consequences
 	var s := int(VoxelPalette.Surface.SOIL)
-	if host != null and host.has_method(&"_resolve_valley_surface"):
+	if lv != null and world != null:
+		if lv._in_dungeon:
+			s = int(VoxelPalette.Surface.STONE)
+		else:
+			if not is_instance_valid(_we_ice):
+				_we_ice = lv.get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
+			var probe := Vector3(p.x, p.y + 0.05, p.z)
+			if _we_ice != null and _we_ice.carries(probe):
+				s = int(VoxelPalette.Surface.GLASS)
+			else:
+				var under := int(ValleyGround.surface_at(world, probe))
+				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
+					if snow >= ValleyWeRoads.SNOW_FELT:
+						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
+					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.ground_soak_bps > 0 and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mud01(wsim) >= ValleyWeRoads.MUD_FELT:
+						s = int(VoxelPalette.Surface.MUD)
+					else:
+						s = under
+				else:
+					s = under
+	elif host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
-	if s in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)] and _paved(p):
-		s = int(VoxelPalette.Surface.STONE)      # the lookup above knows no setts: the valley's roads came out as earth
+		if (s == int(VoxelPalette.Surface.SOIL) or s == int(VoxelPalette.Surface.GRASS)) and _paved(p):
+			s = int(VoxelPalette.Surface.STONE)
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
-			if WeatherActs.snow01(_session()) >= ValleyWeRoads.SNOW_FELT:
+			if snow >= ValleyWeRoads.SNOW_FELT:
 				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
 			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
@@ -552,14 +584,17 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 func ground_wet(_p: Vector3, kind: StringName) -> bool:
 	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
 		return true
-	var s := _session()
-	if WeatherActs.mud01(s) > 0.0 or WeatherActs.snow01(s) >= ValleyWeRoads.SNOW_FELT:
-		return true                              # cloud WE: the rain is over and the road still wet
-	var ws: Variant = s.get(&"weather_sim") if s != null else null
-	if ws is WeatherClimateSim:
-		var w := ws as WeatherClimateSim
-		return w.weather_state in ["rain", "storm", "snow", "blizzard"] or w.precipitation_bps >= 1500
-	return false
+	var s: ValleySession = _host_lv.session if (_host_lv != null and _host_cached == host) else _session()
+	if s == null:
+		return false
+	var w: WeatherClimateSim = s.weather_sim
+	if w == null:
+		return false
+	if w.ground_snow_bps >= int(ValleyWeRoads.SNOW_FELT * 10000.0):
+		return true
+	if w.systems_weather_enabled and not w.surface_precipitation_blocked and w.knob_consequences > 0.0 and w.ground_ice_bps <= 4000 and WeatherActs.mud01(w) > 0.0:
+		return true
+	return w.precipitation_bps >= 1500 or w.weather_state == "rain" or w.weather_state == "storm" or w.weather_state == "snow" or w.weather_state == "blizzard"
 
 
 func listener_pos() -> Vector3:
@@ -568,9 +603,11 @@ func listener_pos() -> Vector3:
 
 
 func play_mount(cue: StringName, p: Vector3, slot: int, db: float, reach: float, pitch := 1.0) -> Dictionary:
-	var br: Variant = host.get("audio_bridge") if host != null else null
-	if br is WorldAudioBridge and is_instance_valid(br):
-		return (br as WorldAudioBridge).on_mount_sound(cue, p, slot, db, reach, pitch)
+	if _audio_bridge == null or not is_instance_valid(_audio_bridge):
+		var br: Variant = host.get("audio_bridge") if host != null else null
+		_audio_bridge = br as WorldAudioBridge if br is WorldAudioBridge else null
+	if _audio_bridge != null:
+		return _audio_bridge.on_mount_sound(cue, p, slot, db, reach, pitch)
 	return {}
 
 
@@ -643,7 +680,7 @@ func horse_state(slot: int, horse_id: String = "bramble") -> Dictionary:
 
 func set_quest_offer(slot: int, enabled: bool, text: String = "") -> void:
 	if enabled:
-		quest_offer[slot] = text if text != "" else "Ask about earning her"
+		quest_offer[slot] = text if text != "" else ScreenWords.w("valley.mounts.ask_about_earning_her")
 	else:
 		quest_offer.erase(slot)
 
@@ -702,7 +739,7 @@ func can_mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		return {"ok": false, "error": "mounted"}
 	if not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
-	if hb.mode == &"stabled":
+	if hb.mode == &"stabled" and _at_home_stable(hb):
 		return {"ok": false, "error": "stabled"}
 	if is_gone(slot, horse_id):
 		return {"ok": false, "error": "stolen"}
@@ -744,6 +781,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
+	hb.let_off = break_off.bind(slot)
+	_hit_was[slot] = a.last_hit
 	a.begin_mount_clip(&"mount", hips_before, looked)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
@@ -753,8 +792,145 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if _book() != null:
 		_book().st(slot)["active"] = horse_id
 	_keep_says(slot, horse_id)
+	if slot == _slot():
+		_sync_prompt()
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
+
+
+var refused: Array[String] = []          # why each spot was not taken when he last wanted to get down (tests, the overlay)
+
+
+const SIDE_M := 0.95                  # m from her middle he stands to get on
+const ENDS := Vector2(1.75, -1.65)     # before her head and behind her tail he goes round her
+
+
+## The key: from beside her he gets on; from elsewhere he goes to her side first, to the other one when this is shut, on his feet.
+func go_and_mount(slot: int, horse_id: String) -> void:
+	var a := _actor(slot)
+	var hb := body(slot, horse_id)
+	if a == null or hb == null or not bool(can_mount(slot, horse_id)["ok"]):
+		return
+	var way := way_to_side(a, hb)
+	if way.is_empty():
+		mount(slot, horse_id)
+		return
+	if a.led == null:
+		a.lead_to(way, func(_there: bool) -> void:
+			if is_instance_valid(a) and is_instance_valid(hb) and bool(can_mount(slot, horse_id)["ok"]):
+				mount(slot, horse_id))
+
+
+## Where he has to walk before he can get on: [] when he stands beside her with nothing between, or when there is no way at all.
+func way_to_side(a: RigActor, hb: HorseBody) -> Array[Vector3]:
+	var f := hb.forward()
+	var l := Vector3(f.z, 0.0, -f.x)                 # her left
+	var c := hb.global_position
+	var at := Vector2((a.global_position - c).dot(l), (a.global_position - c).dot(f))
+	var mine := 1.0 if at.x > -0.3 else -1.0
+	var no: Array[Vector3] = []
+	for s: float in [mine, -mine]:
+		var goal := Vector2(s * SIDE_M, -GettingOn.BEHIND)
+		if not _open_at(hb, c + l * goal.x + f * goal.y):
+			continue
+		if s * at.x > 0.45 and s * at.x < 1.8 and absf(at.y - goal.y) < 0.75 and _clear_to(a, c + l * goal.x + f * goal.y, hb):
+			return no
+		var best: Array[Vector3] = []
+		var best_m := INF
+		for e: float in [0.0, ENDS.x, ENDS.y]:
+			if e == 0.0 and s * at.x < 0.8:            # not through her
+				continue
+			var pts: Array[Vector2] = []
+			if e != 0.0:
+				if at.x * s < 0.8 and absf(at.y) < absf(e) - 0.2:
+					pts.append(Vector2(-s * 1.15 if at.x * s < 0.0 else s * 1.15, e))
+				pts.append(Vector2(s * 1.15, e))
+			pts.append(goal)
+			var was := at
+			var m := 0.0
+			var out: Array[Vector3] = []
+			for q: Vector2 in pts:
+				var p := c + l * q.x + f * q.y
+				if not _open_at(hb, p):
+					m = INF
+					break
+				m += was.distance_to(q)
+				was = q
+				out.append(p)
+			if m < best_m:
+				best_m = m
+				best = out
+		if not best.is_empty():
+			return best
+	return no
+
+
+func _open_at(hb: HorseBody, p: Vector3) -> bool:
+	var q := Vector3(p.x, _floor_at(p, hb.global_position.y), p.z)
+	return absf(q.y - hb.global_position.y) < 0.8 and _room_at(q, hb)
+
+
+func _clear_to(a: RigActor, p: Vector3, hb: HorseBody) -> bool:
+	if not is_inside_tree():
+		return true
+	var up := Vector3(0.0, 0.9, 0.0)
+	var rq := PhysicsRayQueryParameters3D.create(a.global_position + up, Vector3(p.x, a.global_position.y, p.z) + up, 1)
+	var no: Array[RID] = [a.get_rid()]
+	no.append_array(hb.exclude)
+	rq.exclude = no
+	return get_world_3d().direct_space_state.intersect_ray(rq).is_empty()
+
+
+func _getting_on(slot: int) -> GettingOn:
+	var a := _actor(slot)
+	return a.anim.getting_on if a != null and a.anim != null and riding.has(slot) else null
+
+
+## A blow (taken or struck) or a dodge on the way into the saddle: while a foot is on the ground he is simply beside her again and free.
+func break_off(slot: int) -> bool:
+	var on := _getting_on(slot)
+	var a := _actor(slot)
+	if on == null or a.anim.mount_u() >= GettingOn.OFF_FLOOR:
+		return false
+	var hid := String(riding[slot])
+	var hb := body(slot, hid)
+	var hips := a.rig.bones[&"hips"] as Node3D
+	var at := hips.global_position
+	var yaw := atan2(hips.global_basis.z.x, hips.global_basis.z.z)
+	at.y = _floor_at(at, hb.global_position.y) + 0.02
+	_release_rider(slot)
+	riding.erase(slot)
+	hb.mode = &"idle"
+	hb.speed = 0.0
+	hb.rein_in = false
+	a.anim.mount_off()
+	if world != null:
+		world.teleport_player(a, at)
+	else:
+		a.global_position = at
+	a.face_yaw = yaw
+	a.rotation.y = yaw
+	_restore_camera(slot)
+	dismounted.emit(slot, hid)
+	return true
+
+
+## Watches the way into the saddle: a blow, or his own second thought.
+func _on_the_way(slot: int, on: GettingOn, a: RigActor, hb: HorseBody) -> void:
+	if not is_same(a.last_hit, _hit_was.get(slot)):
+		_hit_was[slot] = a.last_hit
+		if a.anim.mount_u() < GettingOn.OFF_FLOOR:
+			hb.lets_off = true
+		else:
+			if a.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+				dismount(slot, true)
+			else:
+				on.back = true
+	elif on.back and a.anim.mount_u() < GettingOn.OFF_FLOOR:
+		hb.lets_off = true
+
+
+var _hit_was := {}                     # slot -> his last hit as he began to get on
 
 
 ## A safe place to step down: beside her (left, then right), behind, in front; on walkable ground within a step of
@@ -765,28 +941,78 @@ func dismount_spot(slot: int, toward := Vector3.ZERO) -> Vector3:
 	var hb := body(slot, hid)
 	if hb == null:
 		return Vector3.INF
-	var c := hb.global_position
 	var f := hb.forward()
 	var r := Vector3(f.z, 0.0, -f.x)
-	if toward.dot(r) > 0.0:
-		r = -r
+	return _spot_by(hb, hb.global_position, f, -r if toward.dot(r) > 0.0 else r)
+
+
+## The same, were she at `c` with her head toward `f`.
+func _spot_by(hb: HorseBody, c: Vector3, f: Vector3, r: Vector3) -> Vector3:
 	var side := MountData.rf("dismount_side_m", 1.2)
 	var cands: Array[Vector3] = [c - r * side, c + r * side, c - r * (side + 0.6), c + r * (side + 0.6),
-		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0)]
+		c - f * (HorseBody.BODY_HALF + 1.0), c + f * (HorseBody.BODY_HALF + 1.0),
+		c - (r + f).normalized() * (side + 0.9), c + (r - f).normalized() * (side + 0.9), c + (f - r).normalized() * (side + 0.9), c + (f + r).normalized() * (side + 0.9)]
+	refused.clear()
 	for p: Vector3 in cands:
-		var gy := terrain.ground_y(p.x, p.z)
+		var gy := _floor_at(p, c.y)
 		var q := Vector3(p.x, gy, p.z)
-		if absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
-			continue
-		if world != null and not world.is_walkable(q):
-			continue
 		var wy := terrain.water_y(q)
-		if is_finite(wy) and wy - gy > 0.5:
-			continue
-		if not _room_at(q, hb):
-			continue
-		return q + Vector3(0.0, 0.02, 0.0)
+		if absf(gy - c.y) > 0.7 and absf(gy - terrain.ground_y(c.x, c.z)) > 0.6:
+			refused.append("%.1f m under or over her" % (gy - c.y))      # l10n: ok (why a spot was refused, for the tests)
+		elif world != null and not world.is_walkable(q):
+			refused.append("not walkable")      # l10n: ok (why a spot was refused, for the tests)
+		elif is_finite(wy) and wy - gy > 0.5:
+			refused.append("deep water")      # l10n: ok (why a spot was refused, for the tests)
+		elif not _room_at(q, hb):
+			refused.append("no room")      # l10n: ok (why a spot was refused, for the tests)
+		else:
+			return q + Vector3(0.0, 0.02, 0.0)
 	return Vector3.INF
+
+
+## What he would stand on at `p`: the floor or the bank a place has laid over the land there, else the land (at the places of the open
+## country the land alone was asked, a body stuck in the bank, and "There is no room to dismount here").
+func _floor_at(p: Vector3, near_y: float) -> float:
+	var gy := terrain.ground_y(p.x, p.z)
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null or near_y + 1.0 <= gy:
+		return gy
+	var rq := PhysicsRayQueryParameters3D.create(Vector3(p.x, near_y + 1.0, p.z), Vector3(p.x, gy - 0.05, p.z), 1)
+	var hit := space.intersect_ray(rq)
+	return maxf(gy, float((hit["position"] as Vector3).y)) if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.6 else gy
+
+
+const PLACE_M := 12
+const PLACE_WAYS := 16
+
+
+## Where she stands he cannot get down: the nearest place where he could that she can walk straight to. {way: &"ahead" | &"left" |
+## &"right" | &"behind", dir: Vector3, dist: m}, or {} when there is none within PLACE_M.
+func place_near(hb: HorseBody) -> Dictionary:
+	var best := {}
+	var kept := [hb._wet_at, hb.balked, hb._last_grade, hb._last_front]
+	for k in PLACE_WAYS:
+		var a := TAU * float(k) / PLACE_WAYS
+		var d := Vector3(sin(hb.heading + a), 0.0, cos(hb.heading + a))
+		var r := Vector3(d.z, 0.0, -d.x)
+		var p := hb.global_position
+		for m in range(1, PLACE_M + 1):
+			if m >= int(best.get("dist", PLACE_M + 1)) or hb._blocked_along(d, 1.0, p) != &"":
+				break
+			p += d
+			p.y = terrain.ground_y(p.x, p.z)
+			if _spot_by(hb, p, d, r) != Vector3.INF:
+				var off := wrapf(a, -PI, PI)
+				best = {"way": &"ahead" if absf(off) < 0.8 else &"behind" if absf(off) > 2.35 else &"left" if off > 0.0 else &"right", "dir": d, "dist": m}
+				break
+	hb._wet_at = kept[0]
+	hb.balked = kept[1]
+	hb._last_grade = kept[2]
+	hb._last_front = kept[3]
+	return best
+
+
+static var hillside := true           # (a test sets it to false to show what it was: the hill itself took the room)
 
 
 func _room_at(q: Vector3, hb: HorseBody) -> bool:
@@ -795,13 +1021,16 @@ func _room_at(q: Vector3, hb: HorseBody) -> bool:
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return true
+	# From the knee up: on a bank of single voxels the next step touched a body that stood right on this one, and there was never room.
+	# On a hill of 35 degrees the whole body from the ground up had room nowhere: the slope itself took it.
+	var knee := 0.35 if hillside else 0.0
 	var cap := CapsuleShape3D.new()
 	cap.radius = RigActor.RADIUS
-	cap.height = RigActor.HEIGHT
+	cap.height = RigActor.HEIGHT - knee
 	var qp := PhysicsShapeQueryParameters3D.new()
 	qp.shape = cap
 	qp.collision_mask = 1
-	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, RigActor.HEIGHT * 0.5 + 0.05, 0.0))
+	qp.transform = Transform3D(Basis.IDENTITY, q + Vector3(0.0, knee + cap.height * 0.5 + 0.05, 0.0))
 	qp.exclude = hb.exclude
 	return space.intersect_shape(qp, 1).is_empty()
 
@@ -816,7 +1045,8 @@ func dismount(slot: int, force := false) -> Dictionary:
 	var at := dismount_spot(slot, a.last_hit.get("push", Vector3.ZERO) as Vector3 if struck else Vector3.ZERO)
 	if at == Vector3.INF:
 		if not force:
-			_toast(MountData.prompt("no_room"))
+			var there := place_near(hb)
+			_toast(MountData.prompt("no_room" if there.is_empty() else "no_room_%s" % there["way"]))
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
 	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
@@ -834,7 +1064,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 		if struck:
 			a.fsm.hitstop = 0.0               # (the blow's beat would hold the old pose at the new place)
 			a.fsm.stagger(a.vitals.knockdown_time)
-		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
+		a.begin_mount_clip(&"thrown" if struck else &"dismount", hips_before, NAN, hb)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}
@@ -878,6 +1108,8 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	var op := cmd.op
 	if op == &"sit":
 		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
+	if op == &"dodge" and _getting_on(slot) != null:
+		_getting_on(slot).back = true      # too far up to be simply let go (HorseBody.let_off): down the way he came
 	if a.saddle != null and op in [&"attack_press", &"attack_release", &"attack_retarget", &"block"]:
 		return                            # a rider in a war saddle fights up there (SaddleFight, ValleySaddle): the body has it
 	var refused := false
@@ -919,21 +1151,34 @@ func call_horse(slot: int, horse_id: String = "") -> Dictionary:
 		return {"ok": false, "error": "not_owned"}
 	if riding.has(slot):
 		return {"ok": false, "error": "mounted"}
-	if hb.mode == &"stabled":
+	if hb.mode == &"stabled" and _at_home_stable(hb):
 		_toast(_horse_line(slot, "call_stabled", horse_id))
 		return {"ok": false, "error": "stabled"}
 	var d := hb.global_position.distance_to(a.global_position)
-	var reach := MountData.rf("call_radius_m", 160.0) * float(rider_skill(_skills(), slot)["call"])   # cloud SK: riding
+	var reach := MountData.rf("call_radius_m", 160.0) * float(rider_skill(_skills(), slot)["call"]) * ValleyPlaces.felt(host, slot, "call")   # cloud SK: riding
 	if is_gone(slot, horse_id):
 		return _dealings().whistle(host, slot, horse_id, reach)
 	if d > reach:
-		_toast(_horse_line(slot, "call_far", horse_id))
+		_toast((_horse_line(slot, "call_far", horse_id) + " " + ValleyHorseFetch.whistle_word(self, slot, horse_id, false)).strip_edges())
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position, a)
+	var over := _call_over.bind(slot, horse_id)
+	if not hb.arrived.is_connected(over):
+		hb.arrived.connect(over, CONNECT_ONE_SHOT)
 	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(_horse_line(slot, "call", horse_id))
 	horse_called.emit(slot, horse_id)
 	return {"ok": true, "error": "", "distance_m": d}
+
+
+## She has stopped coming: beside him, or somewhere she cannot get on from (cloud W: then he hears who fetches her).
+func _call_over(slot: int, horse_id: String) -> void:
+	var a := _actor(slot)
+	var hb := body(slot, horse_id)
+	if a != null and hb != null and Vector2(a.global_position.x - hb.global_position.x, a.global_position.z - hb.global_position.z).length() > MountData.rf("call_arrive_m", 3.0) + 3.0:
+		var line := ValleyHorseFetch.whistle_word(self, slot, horse_id, true)
+		if line != "" and slot == _slot():
+			_toast(line)
 
 
 func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
@@ -944,7 +1189,7 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		return {"ok": false, "error": "not_yours", "line": HorseStock.word("maud", "not_mine", _dealings().vars(host, horse_id) if _dealings() != null else {})}
 	if is_gone(slot, horse_id):
 		return {"ok": false, "error": "stolen"}
-	if hb.mode == &"stabled":
+	if hb.mode == &"stabled" and _at_home_stable(hb):
 		return {"ok": false, "error": "already_stabled"}
 	if hb.global_position.distance_to(stable_anchor()) > STABLE_NEAR_M:
 		return {"ok": false, "error": "too_far"}
@@ -957,12 +1202,53 @@ func stable_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+## Whether she stands in Harrow's Stable and not in another town's (put_up).
+func _at_home_stable(hb: HorseBody) -> bool:
+	return stable.is_empty() or hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
+
+
+## Cloud X roles: puts her up in a town's stable, whose door is at `door` (TownDuties' stable row takes the price). Ridden or
+## near. She stands by its wall till she is led out; a load finds her there (apply_restored).
+func put_up(slot: int, door: Vector3, horse_id: String = "bramble") -> Dictionary:
+	var hb := body(slot, horse_id)
+	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
+		return {"ok": false, "error": "not_owned"}
+	if hb.mode == &"stabled" or hb.global_position.distance_to(door) > STABLE_NEAR_M:
+		return {"ok": false, "error": "too_far"}
+	if riding.has(slot):
+		var r := dismount(slot, true)
+		if not bool(r.get("ok", false)):
+			return r
+	hb.mode = &"stabled"
+	_stand_by(hb, door)
+	horse_stabled.emit(slot, horse_id)
+	return {"ok": true, "error": ""}
+
+
+## Leads her out of that stable to the door.
+func lead_out(slot: int, door: Vector3, horse_id: String = "bramble") -> void:
+	var hb := body(slot, horse_id)
+	hb.mode = &"idle"
+	hb.befriend(_actor(slot))
+	_stand_by(hb, door)
+
+
+## Stands her on clear ground by a door: the nearest of eight ways round it.
+func _stand_by(hb: HorseBody, door: Vector3) -> void:
+	for d: float in [3.0, 4.5, 6.0, 8.0]:
+		for k in 8:
+			var p := door + Vector3(d, 0.0, 0.0).rotated(Vector3.UP, TAU * k / 8.0)
+			hb.place(Vector3(p.x, terrain.ground_y(p.x, p.z), p.z), TAU * k / 8.0)
+			if _clear_for(hb):
+				return
+
+
 ## Leads her out of her stall to stand at the rail beside the player.
 func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	var hb := body(slot, horse_id)
 	if hb == null or not (owned.get(slot, {}) as Dictionary).has(horse_id):
 		return {"ok": false, "error": "not_owned"}
-	if hb.mode != &"stabled":
+	if hb.mode != &"stabled" or not _at_home_stable(hb):
 		return {"ok": false, "error": "not_stabled"}
 	# mount-b: tied at the rail's right-hand ring, on the road side, her nose over the rail (it stands lower than her
 	# head) and her body clear of the stable, the trough and the bale. (She used to be put 2.2 m to the side across
@@ -1008,12 +1294,16 @@ func try_interact(slot: int) -> bool:
 		if _passing(slot) and _place_beside() != "":
 			body(slot, String(riding[slot])).rein_in = true
 			return true
+		var on := _getting_on(slot)
+		if on != null:                       # on his way up: he thinks better of it
+			on.back = true
+			return true
 		dismount(slot)
 		return true
 	var t := interact_target(slot)
 	match String(t.get("kind", "")):
 		"mount":
-			mount(slot, String(t["horse"]))
+			go_and_mount(slot, String(t["horse"]))
 			return true
 		"bags":
 			_dealings().open_bags(host, slot, String(t["horse"]))   # cloud WE
@@ -1033,9 +1323,15 @@ func try_interact(slot: int) -> bool:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
+	var a := _actor(slot)
+	var at_her := int(_at_horse(a, body(slot, String(t["horse"])), _look(a))) if t.has("horse") else -1
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses", false, at_her):
 		return {}
 	return t
+
+
+var _meant := ""                       # the last choice between them, so that the prompt does not flicker
+static var planted_nearest := false    # tests: the nearer of the two, wherever he looks
 
 
 func _own_interact_target(slot: int) -> Dictionary:
@@ -1057,14 +1353,79 @@ func _own_interact_target(slot: int) -> Dictionary:
 			best_d = INF
 	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
-		if dc <= STABLE_REACH_M and dc < best_d:
+		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
 		if master_awake():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone
+## the key opened the stable's card for whoever stood at her left side, where one gets on, looking at her.
+func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) -> bool:
+	if not best.has("horse") or planted_nearest:
+		return rail_d < best_d
+	var hb := body(_slot(), String(best["horse"]))
+	var p := a.global_position
+	if best_d < AT_HER_M and not planted_angle and _off_her(a, hb) < 100.0:
+		_meant = "horse"                                 # whoever touches her means her, unless his back is to her: so near, the angle says nothing
+		return false
+	var look := _look(a)
+	var her := hb.global_position                         # of her body, chest to rump, what is most before his eyes
+	for k in range(-2, 3):
+		var q := hb.global_position + hb.forward() * HorseBody.BODY_HALF * k * 0.5
+		if _off_look(q - p, look) < _off_look(her - p, look):
+			her = q
+	# Looking straight at her trunk he means her, though he stands on the very spot the rail is used from.
+	var at_her := _at_horse(a, hb, look)
+	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0, "bias_deg": 20.0 if at_her else 0.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
+	if c.is_empty():
+		return rail_d < best_d
+	_meant = String(c["id"])
+	return _meant == "rail"
+
+
+const AT_HER_M := 1.0
+static var planted_angle := false                        # a planted fault (test_ride_to_barrow): by the angle alone
+
+
+## Degrees between his front and the nearest of her trunk.
+static func _off_her(a: RigActor, hb: HorseBody) -> float:
+	var f := hb.forward() * HorseBody.BODY_HALF
+	var p := Vector3(a.global_position.x, hb.global_position.y, a.global_position.z)
+	return _look_off(a, Geometry3D.get_closest_point_to_segment(p, hb.global_position - f, hb.global_position + f))
+
+
+## Which way he looks: the scene's word for it (LivingValley.interact_forward, the lens), else his body's.
+func _look(a: RigActor) -> Vector3:
+	if host != null and host.has_method(&"interact_forward") and host.get(&"player_actor") == a:
+		return host.call(&"interact_forward")
+	return Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+
+
+## Whether he looks straight at the horse's trunk.
+static func _at_horse(a: RigActor, hb: HorseBody, look := Vector3.ZERO) -> bool:
+	for k in range(-1, 2):
+		if _look_off(a, hb.global_position + hb.forward() * 0.5 * k, look) < 12.0:
+			return true
+	return false
+
+
+static func _look_off(a: RigActor, at: Vector3, look := Vector3.ZERO) -> float:
+	var way := Vector2(look.x, look.z) if look != Vector3.ZERO else Vector2(sin(a.face_yaw), cos(a.face_yaw))
+	return rad_to_deg(absf(way.angle_to(Vector2(at.x - a.global_position.x, at.z - a.global_position.z))))
+
+
+## Whether he looks past the stable's mistress at his horse: then he does not mean her, however near she stands.
+func _past_her(a: RigActor, best: Dictionary) -> bool:
+	return best.has("horse") and not planted_nearest and _at_horse(a, body(_slot(), String(best["horse"])), _look(a)) and _look_off(a, master_pos, _look(a)) > 25.0
+
+
+static func _off_look(to: Vector3, look: Vector3) -> float:
+	return Vector2(to.x, to.z).normalized().distance_to(Vector2(look.x, look.z)) * 60.0 + Vector2(to.x, to.z).length() * InteractPick.DEG_PER_M
 
 
 ## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).
@@ -1094,7 +1455,7 @@ func talk_to_master(slot: int) -> bool:
 func master_greeting() -> String:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	var act := String(master_entry_at(_clock_minute()).get("activity", ""))
-	return String((talk.get("greet", {}) as Dictionary).get(act, "Harrow's Stable. What can I do for you?"))
+	return String(named_now((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do"))))
 
 
 ## Her topics as menu rows (ids "maud:<topic>").
@@ -1110,6 +1471,10 @@ func master_topics() -> Array:
 ## Her answer to topic `topic` for `slot`: {"lines": [String], "trade": bool}. Lines are taken in turn as the topic is
 ## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
 func master_answer(slot: int, topic: String) -> Dictionary:
+	return named_now(_answer(slot, topic))
+
+
+func _answer(slot: int, topic: String) -> Dictionary:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	if _dealings() != null:
 		var k := "%d:%s" % [slot, topic]
@@ -1200,24 +1565,31 @@ func _passing(slot: int) -> bool:
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
+	var a := _actor(slot)
+	var mounting_now := a != null and a.anim != null and a.anim.mount_active()
 	if riding.has(slot):
+		if mounting_now:
+			return ""                                # on his way up, or down
 		var by := _place_beside()
 		return "[@interact] %s" % (MountData.prompt("dismount") if by == "" else MountData.prompt("rein_in" if _passing(slot) else "dismount_at").replace("{place}", by))
 	var t := interact_target(slot)
-	match String(t.get("kind", "")):
+	var kind := String(t.get("kind", ""))
+	if mounting_now and (a.anim._mclip == &"mount" or kind in ["mount", "bags"]):
+		return ""
+	match kind:
 		"mount":
 			return "[@interact] %s%s" % [_horse_line(slot, "mount", String(t["horse"])), _keep_tag(slot, String(t["horse"]))]
 		"bags":
 			return "[@interact] %s" % HorseStock.word("horse", "bags", HorseStock.vars_of(String(t["horse"])))
 		"card":
-			return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
+			return "[@interact] %s" % String(MountData.stable().get("name", ScreenWords.w("valley.mounts.the_stable")))
 		"maud":
 			return "[@interact] %s" % MountData.prompt("talk_maud")
 	return ""
 
 
 func _sync_prompt() -> void:
-	var txt := prompt_for(_slot())
+	var txt := String(named_now(prompt_for(_slot())))
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
@@ -1250,24 +1622,64 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and not master_dead() and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+
+
+func _people() -> Object:
+	var s := _session()
+	return s.deeds.store if s != null and s.deeds != null else null
+
+
+## She is dead and nobody has taken the stable yet: nothing is sold or earned; his own horse he leads out himself.
+func master_dead() -> bool:
+	var st := _people()
+	if st == null:
+		return false
+	if ((st.lives as Dictionary).get("empty", {}) as Dictionary).has(MASTER_KEY):
+		return true
+	var id := int(st.person_by_key(StringName(MASTER_KEY)))
+	return id != 0 and (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) == 0
+
+
+## The words of the stable with its present keeper's name in them.
+func named_now(v: Variant) -> Variant:
+	var st := _people()
+	if st == null or not ((st.lives as Dictionary).get("posts", {}) as Dictionary).has(MASTER_KEY):
+		return v
+	if v is String:
+		return TownLives.renamed(st.lives, MASTER_KEY, v)
+	if v is Array:
+		return (v as Array).map(named_now)
+	if v is Dictionary:
+		var out := {}
+		for k: Variant in v:
+			out[k] = named_now(v[k])
+		return out
+	return v
+
+
+## Why nobody trades here now.
+func closed_line(hint := false) -> String:
+	if master_dead():
+		return MountData.line("empty_hint" if hint else "empty")
+	return String(named_now(MountData.line("shut_hint" if hint else "asleep")))
 
 
 func card_choices(slot: int) -> Array:
 	var hid := "bramble"
-	var hname := String(MountData.horse(hid).get("name", "Bramble"))
+	var hname := String(MountData.horse(hid).get("name", ScreenWords.w("valley.mounts.bramble")))
 	var price := price_cp(hid)
 	var out: Array = []
 	var awake := master_awake()
-	var shut := MountData.line("shut_hint")
+	var shut := closed_line(true)
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
-		out.append({"id": "buy", "text": "Buy %s (%s)" % [hname, VoiceWords.money(price)],
-			"hint": shut if not awake else (("Your purse holds %s." % VoiceWords.money(have)) if have >= price else ("Your purse holds %s; she costs %d." % [VoiceWords.money(have), price])),
+		out.append({"id": "buy", "text": ScreenWords.w("valley.mounts.buy", {"hname": hname, "money": VoiceWords.money(price)}),
+			"hint": shut if not awake else ((ScreenWords.w("valley.mounts.your_purse_holds", {"money": VoiceWords.money(have)})) if have >= price else (ScreenWords.w("valley.mounts.your_purse_holds_she_costs", {"money": VoiceWords.money(have), "price": int(price)}))),
 			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
-			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
+			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": ScreenWords.w("valley.mounts.maud_may_have_work_that_would") if awake else shut, "enabled": awake})
 	for h: Variant in (owned.get(slot, {}) as Dictionary):      # cloud WE: a row for each of his (the first horse's ids stay as they were)
 		var id := String(h)
 		var tail := "" if id == hid else ":" + id
@@ -1275,23 +1687,24 @@ func card_choices(slot: int) -> Array:
 		var hb := body(slot, id)
 		if hb == null or is_gone(slot, id):
 			continue
-		if hb.mode == &"stabled":
-			out.append({"id": "saddle" + tail, "text": "Saddle %s" % nm, "hint": "She is led out to the rail beside you" if awake else "You lead her out yourself; Maud sleeps on", "enabled": true})
+		if hb.mode == &"stabled" and _at_home_stable(hb):
+			out.append({"id": "saddle" + tail, "text": ScreenWords.w("valley.mounts.saddle", {"hname": nm}), "hint": ScreenWords.w("valley.mounts.she_is_led_out_to_the_rail") if awake else ScreenWords.w("valley.mounts.you_lead_her_out_yourself_maud"), "enabled": true})
 		else:
 			var near := hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
-			out.append({"id": "stable" + tail, "text": "Stable %s" % nm, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
+			out.append({"id": "stable" + tail, "text": ScreenWords.w("valley.mounts.stable", {"hname": nm}), "hint": (ScreenWords.w("valley.mounts.maud_rubs_her_down_and_feeds") if awake else ScreenWords.w("valley.mounts.you_bed_her_down_yourself_maud")) if near else ScreenWords.w("valley.mounts.bring_her_to_the_yard_first"), "enabled": near})
 		out.append_array(_keep_rows(slot, id, awake))
+	out.append_array(ValleyHorseFetch.rows(self, slot, stable_anchor(), awake, shut))      # cloud W: one that is out of his reach is brought
 	if _dealings() != null:
 		out.append_array(_dealings().stable_rows(host, slot, awake, shut))   # cloud WE: the others for sale, saddlebags, one bought back
 	if awake:
-		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
+		out.append({"id": "talk", "text": ScreenWords.w("valley.mounts.talk_with", {"name": String(MountData.master().get("name", ScreenWords.w("valley.mounts.maud")))}), "hint": "", "enabled": true})
 	var gear := ValleySaddle.find(host)
 	if gear != null and owns_horse(slot):
 		var row := gear.stable_card_row(slot)            # lane N water: tack and gear
 		if not gear.owns_item(slot, "war_saddle"):
 			row["hint"] = MountData.line("war_saddle_hint").format({"price": int(MountGear.item("war_saddle").get("price_cp", 0))})
 		out.append(row)
-	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
+	out.append({"id": "leave", "text": ScreenWords.w("valley.land.leave"), "hint": "", "enabled": true})
 	return out
 
 
@@ -1299,10 +1712,10 @@ func _present_card(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var hid := "bramble"
 	master_entry = master_entry_at(_clock_minute())
-	var body_line := MountData.line("asleep") if String(master_entry.get("at", "x")) == "" else \
+	var body_line := closed_line() if master_dead() or String(master_entry.get("at", "x")) == "" else \
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
-	var facts: Array = [{"k": "Horse", "v": "%s, a bay mare" % String(MountData.horse(hid).get("name", ""))},
-		{"k": "Price", "v": VoiceWords.money(price_cp(hid))}]
+	var facts: Array = [{"k": ScreenWords.w("valley.mounts.horse"), "v": ScreenWords.w("valley.mounts.a_bay_mare", {"name": String(MountData.horse(hid).get("name", ""))})},
+		{"k": ScreenWords.w("valley.mounts.price"), "v": VoiceWords.money(price_cp(hid))}]
 	var kept := own_horse_of(slot)
 	if kept != "" and keeps():
 		hid = kept
@@ -1311,24 +1724,24 @@ func _present_card(notice: Dictionary) -> void:
 			{"k": ValleyHorseKeep.word("fact_shoes"), "v": ValleyHorseKeep.word("s_" + ValleyHorseKeep.shoe_word(kr))}]
 		if int(kr["owed"]) > 0:
 			facts.append({"k": ValleyHorseKeep.word("fact_slate"), "v": VoiceWords.money(int(kr["owed"]))})
-		if String(master_entry.get("at", "x")) != "":
+		if String(master_entry.get("at", "x")) != "" and not master_dead():
 			body_line = ValleyHorseKeep.word("slate_full") if int(kr["owed"]) >= ValleyHorseKeep.num("slate_max_cp") else body_line + " " + ValleyHorseKeep.word("keep")
-	_card.present({
-		"title": String(MountData.stable().get("name", "Harrow's Stable")),
-		"subtitle": "%s, stablemaster" % String(MountData.master().get("name", "")),
+	_card.present(named_now({
+		"title": String(MountData.stable().get("name", ScreenWords.w("valley.mounts.harrows_stable"))),
+		"subtitle": ScreenWords.w("valley.mounts.stablemaster", {"name": String(MountData.master().get("name", ""))}),
 		"body": body_line,
 		"facts": facts,
 		"notice": notice,
 		"choices": card_choices(slot),
 		"show_hints": true,
 		"realm_material": "forge_iron",
-	})
+	}))
 
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
-	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle"] and not master_awake():
-		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
+	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle", "fetch", "fetchpay"] and not master_awake():
+		return {"ok": false, "error": "closed", "line": closed_line()}
 	if choice_id.begins_with("horse_") and _dealings() != null:
 		return _dealings().stable_choice(host, slot, choice_id)      # cloud WE
 	var hid := choice_id.get_slice(":", 1) if choice_id.contains(":") else "bramble"
@@ -1347,6 +1760,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			out["line"] = MountData.line("saddle") if bool(out.get("ok", false)) else ""
 			if bool(out["ok"]) and int(keep_of(slot, hid)["owed"]) > 0 and keeps() and master_awake():
 				out["line"] = String(out["line"]) + " " + String(settle_slate(slot, hid).get("line", ""))
+		"fetch":
+			out = ValleyHorseFetch.send(self, slot, hid, stable_anchor(), String(MountData.stable().get("name", "")), true, master_awake())
+		"fetchpay":
+			out = ValleyHorseFetch.pay(self, slot)
 		"shoe":
 			out = shoe_horse(slot, hid)
 		"settle":
@@ -1373,7 +1790,7 @@ func _on_card_choice(choice_id: String) -> void:
 		_card.dismiss()
 		_toast(String(out.get("line", "")))
 		return
-	_present_card({"title": "Harrow's Stable", "text": String(out.get("line", ""))})
+	_present_card({"title": ScreenWords.w("valley.mounts.harrows_stable"), "text": String(out.get("line", ""))})
 
 
 func _on_card_dismissed() -> void:
@@ -1403,7 +1820,15 @@ func stablemaster_pos() -> Vector3:
 	return master_pos
 
 
+var _master_name := ""
+
+
+func _keeper() -> String:
+	return String(named_now(String(MountData.master().get("name", ""))))
+
+
 func _build_master() -> void:
+	_master_name = _keeper()
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", "master"))
 	master_pos = stable.get(at if at != "" else "stall_l", stable.get("master", Vector3.ZERO))
@@ -1411,7 +1836,8 @@ func _build_master() -> void:
 		return
 	var m := MountData.master()
 	var lk: Dictionary = m.get("look", {})
-	var person := {person_seed = 7919 * 31 + 4421, lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
+	var heir := _master_name != String(m.get("name", ""))
+	var person := {person_seed = 7919 * 31 + 4421 + (_master_name.hash() & 0xFFFF if heir else 0), lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
 		culture = &"hearthfolk", role = StringName(String(lk.get("role", "commoner"))), wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "f"))), age_band = StringName(String(lk.get("age_band", "adult")))}
 	var ctx := {culture = &"hearthfolk", wealth = person.wealth, variety = 1.0, gore = "off"}
@@ -1422,7 +1848,7 @@ func _build_master() -> void:
 	gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
 	var rig := CrowdRig.from_desc(d["desc"], sm, gm)
 	rig.name = "Stablemaster_" + String(m.get("key", "maud_harrow"))
-	rig.set_meta(&"speaker", String(m.get("speaker", "")))
+	rig.set_meta(&"speaker", String(named_now(String(m.get("speaker", "")))))
 	add_child(rig)
 	master_rig = rig
 	_master_anim = RigAnimator.new(RigWorld.style())
@@ -1470,7 +1896,10 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) and not master_dead() else ""
+	if at != "" and master_rig != null and _master_name != _keeper():
+		master_rig.queue_free()                      # somebody else has the stable
+		_build_master()
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():
@@ -1533,7 +1962,13 @@ func _physics_process(dt: float) -> void:
 				hb.mode = &"idle"
 			_restore_camera(slot)
 		else:
+			var on := _getting_on(slot)
+			if on != null:
+				_on_the_way(slot, on, a, hb)
+				if not riding.has(slot):
+					return
 			_react_residents(hb)
+			hb.folk_pace = _folk_pace(hb, a)
 			_ridden(slot, String(riding[slot]), hb, dt)
 	_accum += dt
 	if _accum >= TICK_S:
@@ -1602,6 +2037,35 @@ func _react_residents(hb: HorseBody) -> void:
 			var minute := res.clock.minute_of_day() if res.clock != null else 0
 			if RealmRng.draw_chance(res.world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, 0x4D0 + (int(a.t) & 0xFF), MountData.rf("remark_chance", 0.45)):
 				_remark(res, a, hb)
+
+
+const FOLK_SEEN_M := 24.0            # from the full gallop to a walk takes her eighteen
+
+
+## The most that people on foot in her way let her go, m/s (INF: nobody is). With a weapon in his hand he drives her on.
+func _folk_pace(hb: HorseBody, a: RigActor) -> float:
+	if hb.speed < 1.0 or a.weapon != null and a.rig != null and not a.rig.stowed:
+		return INF
+	var hp := Vector2(hb.global_position.x, hb.global_position.z)
+	var fwd := Vector2(hb.forward().x, hb.forward().z)
+	var best := INF
+	var res := _residents()
+	if res != null:
+		for g: ValleyResidents.Agent in res.agents:
+			if (g.phase == ValleyResidents.PH_AT or g.phase == ValleyResidents.PH_WALK) and g.seat_id == "":
+				best = minf(best, _in_way(Vector2(g.pos.x, g.pos.z) - hp, fwd, 1.4))
+	var life := ValleyLife.of(host) if host != null and host.has_meta(ValleyLife.META) else null
+	var rl: RoadLife = life.provider("roadlife") as RoadLife if life != null else null
+	if rl != null:
+		for p: Dictionary in rl.near():
+			if p.has("pos"):
+				best = minf(best, _in_way(Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z) - hp, fwd, 2.4))      # a party walks abreast
+	return best
+
+
+static func _in_way(to: Vector2, fwd: Vector2, half: float) -> float:
+	var along := to.dot(fwd)
+	return HorseBody.pace_for(along, to.cross(fwd), half) if along < FOLK_SEEN_M else INF
 
 
 func _remark(res: ValleyResidents, a: ValleyResidents.Agent, hb: HorseBody) -> void:
@@ -1717,6 +2181,7 @@ func _tick_keep() -> void:
 			var hb := body(slot, hid)
 			if hb == null:
 				continue
+			ValleyHorseFetch.tick(self, slot, hid, hb)
 			var his := not is_gone(slot, hid) and String((owned[sk] as Dictionary)[hk]) != TAKEN      # stolen from him, or another's: nobody bills him, and she is found as she was
 			if today > int(rec["day"]):
 				if keeps() and his:
@@ -1820,7 +2285,7 @@ func _keep_rows(slot: int, hid: String, awake: bool) -> Array:
 		var price := ValleyHorseKeep.num("shoes_cp")
 		var near := hb != null and (hb.mode == &"stabled" or hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M)
 		out.append({"id": "shoe" + tail, "text": ValleyHorseKeep.word("shoe", {"name": hname, "price": VoiceWords.money(price)}), "enabled": awake and near and have >= price,
-			"hint": MountData.line("shut_hint") if not awake else ("Bring her to the yard first" if not near else (ValleyHorseKeep.word("shoe_hint") if have >= price
+			"hint": MountData.line("shut_hint") if not awake else (ScreenWords.w("valley.mounts.bring_her_to_the_yard_first") if not near else (ValleyHorseKeep.word("shoe_hint") if have >= price
 				else ValleyHorseKeep.word("shoe_short", {"price": VoiceWords.money(price), "have": VoiceWords.money(have)})))})
 	if int(rec["owed"]) > 0:
 		out.append({"id": "settle" + tail, "text": ValleyHorseKeep.word("settle", {"price": VoiceWords.money(int(rec["owed"]))}), "enabled": awake and have > 0,
@@ -1880,7 +2345,7 @@ func capture_slot(slot: int) -> Dictionary:
 		var gy := terrain.ground_y(float(xc) / 100.0, float(zc) / 100.0)
 		var rec := ValleyMountSave.make_horse(String(hid), st, Vector3(float(xc) / 100.0, gy, float(zc) / 100.0), hb.heading, hb.stamina)
 		rec["how"] = String(mine[hid])
-		rec["keep"] = keep_of(slot, String(hid)).duplicate()
+		rec["keep"] = keep_of(slot, String(hid)).duplicate(true)
 		horses.append(rec)
 	var out := ValleyMountSave.make_slot(horses)
 	var goods := _book().to_dict(slot) if _book() != null else {}
@@ -1897,6 +2362,9 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		_release_rider(slot)
 		riding.erase(slot)
 		_restore_camera(slot)
+	var a0 := _actor(slot)
+	if a0 != null and a0.anim != null:
+		a0.anim.mount_off()
 	owned.erase(slot)
 	for k0: Variant in _keep.keys():
 		if String(k0).begins_with("%d:" % slot):
@@ -1923,10 +2391,13 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		if h.get("keep") is Dictionary:         # a save from before her keep: she starts fed and shod today
 			_keep["%d:%s" % [slot, hid]] = ValleyHorseKeep.read(h["keep"])
 		hb.stamina = ValleyMountSave.horse_stamina(h)
+		hb.winded = hb.stamina <= MountData.rf("winded_at", 30.0)
 		hb.blown = hb.stamina < MountData.rf("blown_until", 35.0) and hb.stamina <= 0.0
 		match String(h["state"]):
 			"stabled":
 				_stall(hb)
+				if not stable.is_empty() and ValleyMountSave.horse_pos(h).distance_to(stable_anchor()) > STABLE_NEAR_M:
+					hb.place(ValleyMountSave.horse_pos(h), ValleyMountSave.horse_yaw(h))      # another town's stable has her
 			_:
 				hb.mode = &"idle"
 				show_horse(hb, true)

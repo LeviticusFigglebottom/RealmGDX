@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 
 func _plan(seed_v: int, tiers: Array) -> Dictionary:
+	preload("res://world/region/region_planner.gd").tool_villages = range(tiers.size()).filter(func(i: int) -> bool: return int(tiers[i]) == 1)
 	var plan := D.make_plan(seed_v, [], 0, {})
 	var k := 0
 	for h: Dictionary in plan.get("hamlets", []):
@@ -118,7 +119,7 @@ func _sound(d: RegionDesign, label: String) -> int:
 			var dc := SettlementPlanner.poly_dist(bs[i]["pos"], st2["points"])
 			if not (dd < dc) or dd > float(st2["half_width"]) + 12.0:
 				bad += 1
-				say.call("%s's door does not face its street (door %.1f m, centre %.1f m)" % [bs[i]["id"], dd, dc])
+				say.call("%s's door does not face its street (door %.1f m, centre %.1f m; %s, %s, %s, half %s, yaw %s)" % [bs[i]["id"], dd, dc, rec["tier"], bs[i]["type"], bs[i].get("compound", bs[i]["role"]), bs[i]["half"], bs[i].get("yaw", "-")])
 		# walls stand on no house: a run lies at any angle, so points along it are asked
 		for w: Dictionary in rec.get("walls", []):
 			var wd: Vector2 = w["dir"]
@@ -379,7 +380,7 @@ func _run() -> void:
 	for w3: Dictionary in rp.get("walls", []):
 		types[String(w3["type"])] = true
 	_ok(String(rp.get("tier", "")) == "town" and String(rp.get("net", "")) == "radial", "a plan's tier and layout are obeyed (%s, %s)" % [rp.get("tier", "-"), rp.get("net", "-")])
-	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.rules(), "imperial").get("wall_swap", {})      # a people's own wall
+	var own: Dictionary = SettlementCity.culture_rules(SettlementPlanner.shaped_rules(), "imperial").get("wall_swap", {})      # a people's own wall
 	_ok(types.has(String(own.get("curtain_wall", "curtain_wall"))) and types.has(String(own.get("gatehouse", "gatehouse"))) and not (own.is_empty() and types.is_empty()), "a plan's curtain wall is raised with its gatehouses (%s)" % str(types.keys()))
 	_ok(ds_ids == ["market", "craft", "temple"], "a plan's districts are the ones anchored (%s)" % str(ds_ids))
 	_ok(_sound(dp, "plan") == 0, "the plan's town is sound")

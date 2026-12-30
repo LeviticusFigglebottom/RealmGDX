@@ -120,12 +120,17 @@ func homes(lv: Node) -> Dictionary:
 			if trade_of(id) != "":
 				continue       # a trade without a room (its site has none in this world)
 			return {}          # the house is not raised yet: asked again
-		h["centre"] = st["pos"]
-		h["half"] = (st["half"] as Vector2) if (int(st["rot"]) & 1) == 0 or (st["half"] as Vector2).x < (st["half"] as Vector2).y else Vector2((st["half"] as Vector2).y, (st["half"] as Vector2).x)
+		footprint(h, st)
 		out[id] = h
 	_homes = out
 	_homes_of = w.get_instance_id()
 	return _homes
+
+
+## Where the house stands, by its site in the plan: `centre` and `half`, turned as it is.
+static func footprint(h: Dictionary, st: Dictionary) -> void:
+	h["centre"] = st["pos"]
+	h["half"] = (st["half"] as Vector2) if (int(st["rot"]) & 1) == 0 or (st["half"] as Vector2).x < (st["half"] as Vector2).y else Vector2((st["half"] as Vector2).y, (st["half"] as Vector2).x)
 
 
 func _residents(lv: Node) -> ValleyResidents:
@@ -139,10 +144,12 @@ func household(lv: Node, site: String) -> Array:
 	var r := _residents(lv)
 	if r == null:
 		return out
+	var away := ValleyFriends.away_of(lv)
 	for a: ValleyResidents.Agent in r.agents:
 		if String(a.person.get("home", "")) == site:
-			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": a.zone,
-				"asleep": bool(a.act.get("indoors", false))})
+			var gone := away.has(a.key)          # out on the road with a player: the bed is empty
+			out.append({"key": a.key, "name": String(a.person.get("speaker", a.person.get("name", ""))), "zone": "road" if gone else a.zone,
+				"asleep": not gone and bool(a.act.get("indoors", false))})
 	return out
 
 
@@ -188,26 +195,60 @@ func vars_of(lv: Node, site: String) -> Dictionary:
 func inside_of(lv: Node, p: Vector3) -> String:
 	var hs := homes(lv)
 	for site: String in hs.keys():
-		var h: Dictionary = hs[site]
-		var d := p - (h["door"] as Vector3)
-		if d.y < -FLOOR_H_M * 2.0:
+		if p.y - (hs[site]["door"] as Vector3).y < -FLOOR_H_M * 2.0:
 			continue               # under the house, not in it (the council's chamber)
-		var c: Vector2 = h["centre"]
-		var half: Vector2 = h["half"]
-		if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:
-			continue
-		if d.dot(h["out"] as Vector3) < -0.2 and absf(p.x - c.x) < half.x + 1.0 and absf(p.z - c.y) < half.y + 1.0:
+		if within(hs[site], p):
 			return site
-		for lk: Dictionary in h["looks"]:
-			var lp: Vector3 = lk["pos"]
-			if Vector2(lp.x - p.x, lp.z - p.z).length() < 1.0 and absf(lp.y - p.y) < FLOOR_H_M:
-				return site
 	return ""
+
+
+## `p` stands within the walls of the house `h` ({door, out, looks, centre, half}).
+static func within(h: Dictionary, p: Vector3) -> bool:
+	var d := p - (h["door"] as Vector3)
+	var c: Vector2 = h["centre"]
+	var half: Vector2 = h["half"]
+	if absf(p.x - c.x) > half.x + ANNEX_M * 2.0 or absf(p.z - c.y) > half.y + ANNEX_M * 2.0:
+		return false
+	if d.dot(h["out"] as Vector3) < -0.2 and absf(p.x - c.x) < half.x + 1.0 and absf(p.z - c.y) < half.y + 1.0:
+		return true
+	for lk: Dictionary in h["looks"]:
+		var lp: Vector3 = lk["pos"]
+		if Vector2(lp.x - p.x, lp.z - p.z).length() < 1.0 and absf(lp.y - p.y) < FLOOR_H_M:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ ValleyLife provider
 
-func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+## Tests only: the keeper goes before the piece he looks at, as before.
+static var planted_keeper_first := false
+## Tests only: the keeper is hidden by the piece they stand behind, as a fire is by the door before it (InteractPick 7).
+static var planted_hidden := false
+
+
+## How far off the middle of his view `at` is, in degrees, seen from `pos`.
+static func _off_view(at: Vector3, pos: Vector3, fwd: Vector3) -> float:
+	var to := Vector2(at.x - pos.x, at.z - pos.z)
+	return rad_to_deg(absf(to.angle_to(Vector2(fwd.x, fwd.z)))) if to.length() > 0.05 else 180.0
+
+
+## Whether the piece `lk` that he looks straight at has the key before the keeper at `kp`: when it is nearer the middle of his
+## view; in one line it is the keeper he looks in the face, and half a step aside gives the piece. Only over a counter, the keeper behind it and in his view, does the keeper go first, unless a book lies there to be read.
+func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+	var lp: Vector3 = lk["pos"]
+	var piece := _off_view(lp, pos, fwd)
+	var keeper := _off_view(kp, pos, fwd)
+	if planted_keeper_first or piece > InteractPick.LOOK_DEG:
+		return false
+	var kind := plain_kind(String(lk["kind"]))
+	var near := Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length()
+	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and near
+	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
+		return false
+	return piece < keeper - InteractPick.SAME_LINE_DEG
+
+
+func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
 	var hs := homes(lv)
 	var here := inside_of(lv, pos)
@@ -220,14 +261,24 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	var h: Dictionary = hs[here]
 	var looks: Array = h["looks"]
+	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
+	var at_piece := false
+	var gives_way: Array[int] = []       # pieces in his view, the keeper more so: a person is seen over what they stand behind
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
-			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
+			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
+			if kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd):
+				at_piece = true
+			elif kp.is_finite() and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG:
+				gives_way.append(out.size() - 1)
 	if _at_work.has(here):
-		var kp: Vector3 = _keeper_spot(h)["pos"]
-		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "bias_deg": NEAR_BIAS_DEG})
+		if not at_piece and not planted_hidden:
+			for i in range(gives_way.size() - 1, -1, -1):
+				out.remove_at(gives_way[i])
+		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "person": true,
+			"bias_deg": 0.0 if at_piece else NEAR_BIAS_DEG})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
 		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})
@@ -245,6 +296,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		return (ValleyLife.of(lv).provider("townlife") as TownLife).interact_prompt(lv, {"id": TownLife.ID_PREFIX + String(b.get("bid", ""))})
 	if id.begins_with(ID_LOOK):
 		var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+		if _to_read(lv, id) != "":
+			return ValleyTeachers.shelf_prompt(_to_read(lv, id))
 		return word("prompt_look", {"piece": String((doc().get("pieces", {}) as Dictionary).get(kind, kind.replace("_", " ")))})
 	if id.begins_with(ID_TOWN):
 		return word("prompt_knock", _town_vars(lv, town_house(lv, id.trim_prefix(ID_TOWN))))
@@ -258,6 +311,8 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv = lv
 	if id.begins_with(ID_KNOCK):
 		knock(lv, id.trim_prefix(ID_KNOCK))
+	elif id.begins_with(ID_LOOK) and _to_read(lv, id) != "":
+		ValleyTeachers.open_book(lv, _to_read(lv, id), true)
 	elif id.begins_with(ID_LOOK):
 		look(lv, id.trim_prefix(ID_LOOK).get_slice(":", 0), plain_kind(String(_look_of(lv, id).get("kind", ""))))
 	elif id.begins_with(ID_KEEPER):
@@ -280,6 +335,13 @@ func _look_of(lv: Node, id: String) -> Dictionary:
 	var looks: Array = (homes(lv).get(rest.get_slice(":", 0), {}) as Dictionary).get("looks", []) as Array
 	var i := int(rest.get_slice(":", 1))
 	return looks[i] if i >= 0 and i < looks.size() else {}
+
+
+## Cloud SK: what on this piece he can read where it stands, once he has looked at it and until he has read it; "".
+func _to_read(lv: Node, id: String) -> String:
+	var site := id.trim_prefix(ID_LOOK).get_slice(":", 0)
+	var kind := plain_kind(String(_look_of(lv, id).get("kind", "")))
+	return ValleyTeachers.shelf_book(lv, site + ":" + kind) if kind in (_seen(lv).get(site, []) as Array) else ""
 
 
 # ------------------------------------------------------------------ the door
@@ -335,7 +397,7 @@ func _keep(lv: Node, at: Vector3) -> void:
 			continue
 		var h: Dictionary = hs[site]
 		var spot := _keeper_spot(h)
-		var here := not spot.is_empty() and home_state(lv, site) == "trade" and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M
+		var here := not spot.is_empty() and (h["door"] as Vector3).distance_to(at) < KEEPER_DRAW_M and home_state(lv, site) == "trade"
 		if here == _at_work.has(site):
 			continue
 		if _keepers == null or not is_instance_valid(_keepers):
@@ -375,10 +437,10 @@ func choose(lv: Node, id: String) -> void:
 func step(lv: Node, site: String, inward: bool) -> void:
 	var h: Dictionary = homes(lv).get(site, {}) as Dictionary
 	if not h.is_empty():
-		_set_down(lv, h["door"], h["out"], inward)
+		set_down(lv, h["door"], h["out"], inward)
 
 
-func _set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
+static func set_down(lv: Node, door: Vector3, out: Vector3, inward: bool) -> void:
 	var w := lv.get(&"world") as ValleyWorld
 	var pc := lv.get(&"player_actor") as RigActor
 	if w == null or pc == null:
@@ -399,7 +461,8 @@ func _design(lv: Node) -> RegionDesign:
 	return w.region.design if w != null and w.region != null else null
 
 
-## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps.
+## The ordinary houses near `pos`: [{rec, b, door}], those no business keeps and somebody lives in: the door of an empty one is
+## its sale card's, and its owner's after that (ValleyHomesCountry, ValleyHomesLife).
 func _town_near(lv: Node, pos: Vector3) -> Array:
 	var out: Array = []
 	var d := _design(lv)
@@ -409,9 +472,10 @@ func _town_near(lv: Node, pos: Vector3) -> Array:
 		var c: Vector2 = rec["pos"]
 		if absf(c.x - pos.x) > 260.0 or absf(c.y - pos.z) > 260.0:
 			continue
+		var empty := SettlementPeople.vacant_homes(rec)
 		for b: Dictionary in rec["buildings"]:
 			var bp: Vector2 = b["pos"]
-			if String(b.get("role", "")) == "home" and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
+			if String(b.get("role", "")) == "home" and not empty.has(String(b["id"])) and absf(bp.x - pos.x) < NEAR_M and absf(bp.y - pos.z) < NEAR_M and not _is_shop(lv, String(b["id"])):
 				out.append(_house(lv, d, rec, b))
 	return out
 
@@ -499,7 +563,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var v := _town_vars(lv, h)
-	var op: Dictionary = SettlementDoors.open_for(h["door"], _cast(lv, h), int(TownLife.hour_of(lv)))
+	var op: Dictionary = SettlementDoors.open_for(h["door"], TownCity.household_today(lv, h.get("rec", {}), bid, _cast(lv, h)), int(TownLife.hour_of(lv)))
 	var open := bool(op["open"])
 	var body := word("town_nobody_home", v)
 	if open:
@@ -517,7 +581,7 @@ func knock_town(lv: Node, bid: String) -> Dictionary:
 
 func _step_town(lv: Node, h: Dictionary, inward: bool) -> void:
 	if not h.is_empty():
-		_set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
+		set_down(lv, (h["door"] as Dictionary)["door"], (h["door"] as Dictionary)["out_dir"], inward)
 
 
 ## Two things its record knows of the house: how well off it is, and how many it holds.
@@ -579,24 +643,31 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var site := inside_of(lv, pc.global_position)
 	if site == "" or home_state(lv, site) != "asleep":
 		return
+	for who: Dictionary in household(lv, site):
+		if bool(who["asleep"]):
+			var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds
+			wake(lv, site, word("woken", vars_of(lv, site)), String(who["key"]), int(deeds.ensure().person_by_key(StringName(String(who["key"])))) if deeds != null else 0)
+			return
+
+
+## A sleeper of `site` finds the player in the house: said, and a Trespass against them, once a night in each house.
+func wake(lv: Node, site: String, said: String, key: String, pid: int) -> bool:
 	var p := TownLifeLog.of(lv.get(&"session")).part(int(lv.get(&"local_slot")), PART)
 	if not p.has("woken"):
 		p["woken"] = {}
 	var night := floori((TownLife.now_min(lv) - 720.0) / 1440.0)      # a night runs from noon to noon
 	if int((p["woken"] as Dictionary).get(site, -1)) == night:
-		return
+		return false
 	(p["woken"] as Dictionary)[site] = night
-	_say(lv, word("woken", vars_of(lv, site)))
+	_say(lv, said)
 	var deeds := (lv.get(&"session") as Object).get(&"deeds") as ValleyDeeds
-	if deeds == null:
-		return
-	for who: Dictionary in household(lv, site):
-		if bool(who["asleep"]):
-			var pid := int(deeds.ensure().person_by_key(StringName(String(who["key"]))))
-			deeds.record(int(lv.get(&"local_slot")), &"Trespass", {"victim_key": String(who["key"]), "pos": pc.global_position,
-				"observers": [{"id": pid, "key": String(who["key"]), "pos": pc.global_position + Vector3(0.0, 1.2, 0.0), "facing": Vector3.FORWARD,
-					"awake": true, "activity": "asleep", "phase": "at"}] if pid != 0 else []})
-			return
+	var pc := lv.get(&"player_actor") as Node3D
+	if deeds == null or pc == null:
+		return false
+	deeds.record(int(lv.get(&"local_slot")), &"Trespass", {"victim_key": key, "pos": pc.global_position,
+		"observers": [{"id": pid, "key": key, "pos": pc.global_position + Vector3(0.0, 1.2, 0.0), "facing": Vector3.FORWARD,
+			"awake": true, "activity": "asleep", "phase": "at"}] if pid != 0 else []})
+	return true
 
 
 func _say(lv: Node, text: String) -> void:

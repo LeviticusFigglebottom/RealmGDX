@@ -16,6 +16,7 @@ extends Control
 ##
 ## Per-surface instance; no singletons, no player state. It never writes Input.mouse_mode.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -86,7 +87,7 @@ func _ensure_built() -> void:
 	window.name = "CardWindow"
 	window.configure({
 		realm_material = realm_material, max_size = _max_size(), dock = UiWindow.DOCK_RIGHT,
-		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Leave",
+		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = ScreenWords.w("card.leave"),
 		title_lines = TITLE_LINES, fit_height = true,
 	})
 	add_child(window)
@@ -399,7 +400,7 @@ func _rebuild_choices(choices: Array) -> void:
 	for c_v: Variant in choices:
 		if c_v is Dictionary:
 			rows.append(c_v as Dictionary)
-			sig += "|" + String((c_v as Dictionary).get("id", ""))
+			sig += "|" + String((c_v as Dictionary).get("id", "")) + ("" if show_hints or not _tells_why(c_v as Dictionary) else "!")
 	# The same choices again (a refresh after an action): update them in place so focus and hover stay put.
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
@@ -427,7 +428,7 @@ func _rebuild_choices(choices: Array) -> void:
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
 		var hint: Label = null
-		if show_hints:
+		if show_hints or _tells_why(c):
 			var cell := VBoxContainer.new()
 			cell.name = "ChoiceRow_%d" % _choice_buttons.size()
 			cell.add_theme_constant_override(&"separation", 2)
@@ -449,6 +450,12 @@ func _rebuild_choices(choices: Array) -> void:
 		_fill_choice(b, hint, c)
 	_mark_lead()
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+## A shut choice says why under itself on every card, one that shows no hints for the others too (S12: the exchequer's
+## deeds were greyed without a word).
+static func _tells_why(c: Dictionary) -> bool:
+	return not bool(c.get("enabled", true)) and String(c.get("hint", "")).strip_edges() != ""
 
 
 ## The strong button face goes to the choice that takes the first focus (open, not marked `harm`), so the card never

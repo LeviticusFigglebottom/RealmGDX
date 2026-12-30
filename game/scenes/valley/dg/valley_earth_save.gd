@@ -18,7 +18,7 @@ class Adapter extends RefCounted:
 	var restored_slots := {}
 
 	func save_chunk_tag() -> String:
-		return "ECON"
+		return "ECON"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"

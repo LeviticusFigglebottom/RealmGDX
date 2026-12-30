@@ -51,7 +51,24 @@ func _test_all_37_biomes_4_seasons() -> void:
 	var loaded := sim.biome_ids()
 
 	_check(canonical.size() == 37, "canonical_biome_count_37", "got=%d" % canonical.size())
-	_check(loaded.size() == 37, "weather_sim_loaded_all_37_biomes", "got=%d" % loaded.size())
+	# Every land in the data, by name: the Chronicle's 37, and where the journey has the open country (DataRoot.country_on) its own
+	# (data/world/region_biomes) as well.
+	var country := DirAccess.get_files_at(DataRoot.path("world/region_biomes"))
+	var own := Array(country).filter(func(x: String) -> bool: return x.ends_with(".json")).map(func(x: String) -> String: return x.get_basename())
+	var want := Array(canonical)
+	if DataRoot.country_on():
+		want.append_array(own)
+	var strange := loaded.filter(func(b: String) -> bool: return not b in want)
+	var missing := want.filter(func(b: String) -> bool: return not b in loaded)
+	_check(strange.is_empty() and missing.is_empty() and loaded.size() == want.size(), "weather_sim_loaded_every_land_by_name", "country=%s got=%d strange=%s missing=%s" % [DataRoot.country_on(), loaded.size(), strange, missing])
+	_check(own.size() >= 3, "the_country_has_lands_of_its_own", "%s" % [own])
+	for land: String in own:
+		for s_own in 4:
+			var pr := sim.get_biome_seasonal_profile(land, s_own)
+			var sum := 0
+			for st: String in WeatherClimateSim.WEATHER_STATES:
+				sum += int((pr.get("state_weights_bps", {}) as Dictionary).get(st, -1000000))
+			_check(sum == WeatherClimateSim.BPS_SCALE and String(pr.get("climate_band", "")) in WeatherClimateSim.CLIMATE_BANDS, "land_season_profile:%s:%d" % [land, s_own], "sum=%d" % sum)
 
 	var profile_checks := 0
 	var markov_rows_checked := 0

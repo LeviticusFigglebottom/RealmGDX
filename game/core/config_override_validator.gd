@@ -245,7 +245,7 @@ func load_schemas(p_world_schema_path: String = "", p_client_prefs_path: String 
 				if not (kv is Dictionary):
 					schema_load_errors.append("world_schema: non-object entry in knobs[]")
 					continue
-				var kd := _normalize_definition(kv as Dictionary, "world")
+				var kd := _normalize_definition(CultureRegistry.open_rule(kv as Dictionary), "world")
 				var kname := String(kd.get("key", ""))
 				if kname == "":
 					schema_load_errors.append("world_schema: knob missing key")
@@ -331,20 +331,7 @@ func check_schema_collisions() -> Dictionary:
 
 
 static func _discover_biome_ids() -> Array[String]:
-	var biomes: Array[String] = []
-	var bdir := DataRoot.biomes_dir()
-	var bfiles: PackedStringArray = PackedStringArray()
-	if bdir.begins_with("res://") or bdir.begins_with("user://"):
-		var bd := DirAccess.open(bdir)
-		if bd != null:
-			bfiles = bd.get_files()
-	elif DirAccess.dir_exists_absolute(bdir):
-		bfiles = DirAccess.get_files_at(bdir)
-	for fn: String in bfiles:
-		if fn.ends_with(".json") and not fn.begins_with("_"):
-			biomes.append(fn.trim_suffix(".json"))
-	biomes.sort()
-	return biomes
+	return DataRoot.biome_ids()
 
 
 static func _normalize_definition(raw: Dictionary, origin: String) -> Dictionary:

@@ -35,11 +35,11 @@ const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 const SCHEMA_FORMAT := "realm_dungeon_reliquary_bridge/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 7731773177317731
-const DEFAULT_VAULT_NAME := "Sunken Reliquary of Saint Aldric"
+const DEFAULT_VAULT_NAME := "dungeon.reliquary_bridge.sunken_reliquary_of_saint"
 const DEFAULT_INTERACT_REACH_M := 3.4
 
 var bridge_seed: int = DEFAULT_SEED
-var vault_name: String = DEFAULT_VAULT_NAME
+var vault_name: String = ScreenWords.w(DEFAULT_VAULT_NAME)
 var altar_world_position: Vector3 = Vector3.ZERO
 var interact_reach_m: float = DEFAULT_INTERACT_REACH_M
 var active_slot_id: int = 0
@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 func setup(
 	p_altar_pos: Vector3,
 	p_seed: int = DEFAULT_SEED,
-	p_vault_name: String = DEFAULT_VAULT_NAME,
+	p_vault_name: String = ScreenWords.w(DEFAULT_VAULT_NAME),
 	p_sound_bank: SoundBank = null,
 	p_dungeon_audio: DungeonAudio = null
 ) -> Dictionary:
@@ -155,14 +155,14 @@ func setup(
 
 	_torn_down = false
 	bridge_seed = p_seed
-	vault_name = p_vault_name if p_vault_name.strip_edges() != "" else DEFAULT_VAULT_NAME
+	vault_name = p_vault_name if p_vault_name.strip_edges() != "" else ScreenWords.w(DEFAULT_VAULT_NAME)
 	altar_world_position = p_altar_pos
 	position = p_altar_pos
 	elapsed_s = 0.0
 	is_panel_open = false
 
 	puzzle_engine = DungeonPuzzleEngine.new(bridge_seed, vault_name)
-	puzzle_engine.register_slot(0, 5001, {"actor_name": "Delver Slot 0", "weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG})
+	puzzle_engine.register_slot(0, 5001, {"actor_name": ScreenWords.w("dungeon.hazards_warden.delver_slot_0"), "weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG})
 
 	_dungeon_audio = p_dungeon_audio
 	_setup_audio_bank(p_sound_bank)
@@ -420,10 +420,10 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 		var engaged := int(v.get("locks_engaged_count", 0))
 		var req := int(v.get("locks_required_count", 5))
 		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
-		var status_s := ("Empty" if bool(v.get("emptied", false)) else "Open") if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
-		_prompt_label.text = "[%s] Look at the reliquary altar" % key_hint
-		prompt_words = "Study the reliquary altar · the vault stands open" if bool(v.get("vault_unlocked", false)) \
-			else "Study the reliquary altar · %d of %d seals set" % [engaged, req]
+		var status_s := (ScreenWords.w("dungeon.reliquary_bridge.empty") if bool(v.get("emptied", false)) else ScreenWords.w("dungeon.reliquary_bridge.open")) if bool(v.get("vault_unlocked", false)) else (ScreenWords.w("dungeon.reliquary_bridge.seals", {"engaged": engaged, "req": req}))
+		_prompt_label.text = ScreenWords.w("dungeon.reliquary_bridge.look_at_the_reliquary_altar", {"key_hint": key_hint})
+		prompt_words = ScreenWords.w("dungeon.reliquary_bridge.study_the_reliquary_altar_the") if bool(v.get("vault_unlocked", false)) \
+			else ScreenWords.w("dungeon.reliquary_bridge.study_the_reliquary_altar_of", {"engaged": engaged, "req": req})
 	return near
 
 
@@ -760,7 +760,7 @@ func import_state_dict_checked(d: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "invalid_bridge_schema_format"}
 
 	bridge_seed = int(meta.get("bridge_seed", DEFAULT_SEED))
-	vault_name = String(meta.get("vault_name", DEFAULT_VAULT_NAME))
+	vault_name = String(meta.get("vault_name", ScreenWords.w(DEFAULT_VAULT_NAME)))
 	active_slot_id = clampi(int(meta.get("active_slot_id", 0)), 0, DungeonPuzzleEngine.MAX_SLOT_ID)
 	var pos_arr: Variant = meta.get("altar_world_position", null)
 	if pos_arr is Array and (pos_arr as Array).size() >= 3:
@@ -860,7 +860,7 @@ func _build_3d_altar() -> void:
 		dial_base.add_child(rnode)
 		_rune_ring_nodes.append(rnode)
 
-		_add_cyl(rnode, "Drum", r_radii[ri], r_radii[ri] * 1.03, r_heights[ri], 12, Vector3.ZERO, ashlar_dark)
+		_add_cyl(rnode, ScreenWords.w("dungeon.reliquary_bridge.drum"), r_radii[ri], r_radii[ri] * 1.03, r_heights[ri], 12, Vector3.ZERO, ashlar_dark)
 		_add_cyl(rnode, "BronzeCollar", r_radii[ri] * 1.08, r_radii[ri] * 1.08, 0.025, 16, Vector3(0.0, -r_heights[ri] * 0.5 + 0.015, 0.0), bronze_mat)
 
 		var rmat := _mat_glow(Color("#46e4f2"), 1.75)
@@ -1352,7 +1352,7 @@ func _build_overlay_ui() -> void:
 	title_vb.rotation = 0.0
 	hdr.add_child(title_vb)
 
-	var title_lbl := _make_label("SUNKEN RELIQUARY VAULT MECHANISMS", 20, Color("#f2e4c4"), _font_title)
+	var title_lbl := _make_label(ScreenWords.w("dungeon.reliquary_bridge.sunken_reliquary_vault"), 20, Color("#f2e4c4"), _font_title)
 	title_lbl.name = "ReliquaryTitleLabel"
 	title_vb.add_child(title_lbl)
 
@@ -1362,12 +1362,12 @@ func _build_overlay_ui() -> void:
 
 	_pill_vault_status = _make_card_panel(Color("#1d2b2a"), Color("#c89d46"), 10, 5, 2, 1)
 	_pill_vault_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_lbl_vault_progress = _make_label("0 / 5 SEALS", 12, Color("#f2dc9b"), _font_label)
+	_lbl_vault_progress = _make_label(ScreenWords.w("dungeon.reliquary_bridge.n_0_5_seals"), 12, Color("#f2dc9b"), _font_label)
 	_lbl_vault_progress.name = "VaultProgressLabel"
 	_pill_vault_status.add_child(_lbl_vault_progress)
 	hdr.add_child(_pill_vault_status)
 
-	var close_btn := _make_action_button("Close", "CloseReliquaryButton", true)
+	var close_btn := _make_action_button(ScreenWords.w("dungeon.hazards_warden.close"), "CloseReliquaryButton", true)
 	close_btn.pressed.connect(func() -> void: close_puzzle_panel())
 	hdr.add_child(close_btn)
 
@@ -1379,7 +1379,7 @@ func _build_overlay_ui() -> void:
 	main_vb.add_child(seal_row)
 	_seal_dot_panels.clear()
 	_seal_dot_labels.clear()
-	var seal_names := ["I · RUNE DIAL", "II · PORTCULLIS", "III · SLUICE", "IV · MIRRORS", "V · BELLS"]
+	var seal_names := [ScreenWords.w("dungeon.reliquary_bridge.i_rune_dial"), ScreenWords.w("dungeon.reliquary_bridge.ii_portcullis"), ScreenWords.w("dungeon.reliquary_bridge.iii_sluice"), ScreenWords.w("dungeon.reliquary_bridge.iv_mirrors"), ScreenWords.w("dungeon.reliquary_bridge.v_bells")]
 	for si in 5:
 		var sp := _make_card_panel(Color("#131d1e"), Color("#4f6160"), 6, 3, 2, 1)
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1435,11 +1435,11 @@ func _build_overlay_ui() -> void:
 	lvb.rotation = 0.0
 	_vault_ledger_box.add_child(lvb)
 
-	_lbl_vault_ledger_title = _make_label("MASTER RELIQUARY SEAL — 0 / 5 LOCKS ENGAGED", 13, Color("#f2d688"), _font_label)
+	_lbl_vault_ledger_title = _make_label(ScreenWords.w("dungeon.reliquary_bridge.master_reliquary_seal_0_5_locks"), 13, Color("#f2d688"), _font_label)
 	_lbl_vault_ledger_title.name = "VaultLedgerTitle"
 	lvb.add_child(_lbl_vault_ledger_title)
 
-	_lbl_vault_ledger_body = _make_label("Engage all five subterranean chamber mechanisms to unseal Saint Aldric's iron-bound reliquary coffer.", 15, Color("#e4decb"), _font_body)
+	_lbl_vault_ledger_body = _make_label(ScreenWords.w("dungeon.reliquary_bridge.engage_all_five_subterranean"), 15, Color("#e4decb"), _font_body)
 	_lbl_vault_ledger_body.name = "VaultLedgerBody"
 	_lbl_vault_ledger_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lvb.add_child(_lbl_vault_ledger_body)
@@ -1469,7 +1469,7 @@ func _build_overlay_ui() -> void:
 	_lbl_audio_footer.name = "ReliquaryAudioFooter"
 	fvb.add_child(_lbl_audio_footer)
 
-	_lbl_caption_line = _make_label("Awaiting chamber mechanism interaction...", 14, Color("#ded8c8"), _font_body)
+	_lbl_caption_line = _make_label(ScreenWords.w("dungeon.reliquary_bridge.awaiting_chamber_mechanism"), 14, Color("#ded8c8"), _font_body)
 	_lbl_caption_line.name = "ReliquaryCaptionReadout"
 	_lbl_caption_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_caption_line)
@@ -1487,19 +1487,19 @@ func _build_chamber1_rune_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("1 · RUNE DIAL OBELISK", 12, Color("#8aeaf8"), _font_label))
+	th.add_child(_make_label(ScreenWords.w("dungeon.reliquary_bridge.n_1_rune_dial_obelisk"), 12, Color("#8aeaf8"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_rune_badge = _make_status_pill("LOCKED", Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
+	_pill_rune_badge = _make_status_pill(ScreenWords.w("dungeon.reliquary_bridge.locked"), Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
 	th.add_child(_pill_rune_badge)
 
-	_lbl_rune_status = _make_label("Rings: --", 14, Color("#ece6d6"), _font_body_bold)
+	_lbl_rune_status = _make_label(ScreenWords.w("dungeon.reliquary_bridge.rings"), 14, Color("#ece6d6"), _font_body_bold)
 	_lbl_rune_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_rune_status)
 
-	_lbl_rune_frieze = _make_label("Target: --", 13, Color("#b8d2cc"), _font_body)
+	_lbl_rune_frieze = _make_label(ScreenWords.w("dungeon.reliquary_bridge.target"), 13, Color("#b8d2cc"), _font_body)
 	_lbl_rune_frieze.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_rune_frieze)
 
@@ -1507,19 +1507,19 @@ func _build_chamber1_rune_card() -> PanelContainer:
 	row1.add_theme_constant_override(&"separation", 5)
 	row1.rotation = 0.0
 	vb.add_child(row1)
-	var b_ins := _make_action_button("FRIEZE", "BtnRuneInspect", false)
+	var b_ins := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.frieze"), "BtnRuneInspect", false)
 	b_ins.pressed.connect(func() -> void: action_inspect_rune_obelisk(active_slot_id))
 	row1.add_child(b_ins)
-	var b_o := _make_action_button("OUTER +1", "BtnRuneOuter", false)
+	var b_o := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.outer_1"), "BtnRuneOuter", false)
 	b_o.pressed.connect(func() -> void: action_turn_rune_ring(active_slot_id, 0, 1))
 	row1.add_child(b_o)
-	var b_m := _make_action_button("MID +1", "BtnRuneMiddle", false)
+	var b_m := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.mid_1"), "BtnRuneMiddle", false)
 	b_m.pressed.connect(func() -> void: action_turn_rune_ring(active_slot_id, 1, 1))
 	row1.add_child(b_m)
-	var b_i := _make_action_button("INNER +1", "BtnRuneInner", false)
+	var b_i := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.inner_1"), "BtnRuneInner", false)
 	b_i.pressed.connect(func() -> void: action_turn_rune_ring(active_slot_id, 2, 1))
 	row1.add_child(b_i)
-	var b_al := _make_action_button("ALIGN SEAL", "BtnRuneAlign", true)
+	var b_al := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.align_seal"), "BtnRuneAlign", true)
 	b_al.pressed.connect(func() -> void: action_align_rune_obelisk(active_slot_id))
 	row1.add_child(b_al)
 	return card
@@ -1537,19 +1537,19 @@ func _build_chamber2_portcullis_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("2 · COUNTERWEIGHT PORTCULLIS", 12, Color("#f2d282"), _font_label))
+	th.add_child(_make_label(ScreenWords.w("dungeon.reliquary_bridge.n_2_counterweight_portcullis"), 12, Color("#f2d282"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_port_badge = _make_status_pill("0% LIFT", Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
+	_pill_port_badge = _make_status_pill(ScreenWords.w("dungeon.reliquary_bridge.n_0_lift"), Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
 	th.add_child(_pill_port_badge)
 
-	_lbl_port_status = _make_label("Load: 0.0 / 150.0 kg", 14, Color("#ece6d6"), _font_body_bold)
+	_lbl_port_status = _make_label(ScreenWords.w("dungeon.reliquary_bridge.load_0_0_150_0_kg"), 14, Color("#ece6d6"), _font_body_bold)
 	_lbl_port_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_port_status)
 
-	_lbl_port_detail = _make_label("Target 145–155 kg · Overload >175 kg jams ratchet", 13, Color("#b8d2cc"), _font_body)
+	_lbl_port_detail = _make_label(ScreenWords.w("dungeon.reliquary_bridge.target_145_155_kg_overload_175"), 13, Color("#b8d2cc"), _font_body)
 	_lbl_port_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_port_detail)
 
@@ -1557,23 +1557,23 @@ func _build_chamber2_portcullis_card() -> PanelContainer:
 	row1.add_theme_constant_override(&"separation", 5)
 	row1.rotation = 0.0
 	vb.add_child(row1)
-	var b_cr := _make_action_button("+30kg CRATE", "BtnPortCrate", false)
+	var b_cr := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.n_30kg_crate"), "BtnPortCrate", false)
 	b_cr.pressed.connect(func() -> void: action_place_counterweight_crate(active_slot_id, "plate_a", "ashlar_crate"))
 	row1.add_child(b_cr)
-	var b_br := _make_action_button("+15kg INGOT", "BtnPortIngot", false)
+	var b_br := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.n_15kg_ingot"), "BtnPortIngot", false)
 	b_br.pressed.connect(func() -> void: action_place_counterweight_crate(active_slot_id, "plate_b", "bronze_ballast"))
 	row1.add_child(b_br)
-	var b_pa := _make_action_button("PLATE A", "BtnPortcullisPlateA", false)
+	var b_pa := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.plate_a"), "BtnPortcullisPlateA", false)
 	b_pa.pressed.connect(func() -> void: action_step_portcullis_plate(active_slot_id, "plate_a"))
 	row1.add_child(b_pa)
-	var b_pb := _make_action_button("CO-OP PLATE B", "BtnPortcullisPlateB", true)
+	var b_pb := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.co_op_plate_b"), "BtnPortcullisPlateB", true)
 	b_pb.pressed.connect(func() -> void:
 		var partner := 1 if active_slot_id == 0 else 0
-		register_slot(partner, 5002, {"actor_name": "Partner Slot %d" % partner, "weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG})
+		register_slot(partner, 5002, {"actor_name": ScreenWords.w("dungeon.reliquary_bridge.partner_slot", {"partner": int(partner)}), "weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG})
 		action_step_portcullis_plate(partner, "plate_b")
 	)
 	row1.add_child(b_pb)
-	var b_cl := _make_action_button("CLEAR", "BtnPortClear", false)
+	var b_cl := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.clear"), "BtnPortClear", false)
 	b_cl.pressed.connect(func() -> void: action_clear_portcullis_plates(active_slot_id))
 	row1.add_child(b_cl)
 	return card
@@ -1591,19 +1591,19 @@ func _build_chamber3_sluice_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("3 · FLOODGATE SLUICE & FIRE GRATE", 12, Color("#76eef8"), _font_label))
+	th.add_child(_make_label(ScreenWords.w("dungeon.reliquary_bridge.n_3_floodgate_sluice_fire_grate"), 12, Color("#76eef8"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_sluice_badge = _make_status_pill("White-hot", Color("#3a1b16"), Color("#ffb48a"), Color("#b85838"))
+	_pill_sluice_badge = _make_status_pill(ScreenWords.w("dungeon.reliquary_bridge.white_hot"), Color("#3a1b16"), Color("#ffb48a"), Color("#b85838"))
 	th.add_child(_pill_sluice_badge)
 
-	_lbl_sluice_status = _make_label("Upper 2400 · Canal 300 · Grate 0 mm", 14, Color("#ece6d6"), _font_body_bold)
+	_lbl_sluice_status = _make_label(ScreenWords.w("dungeon.reliquary_bridge.upper_2400_canal_300_grate_0_mm"), 14, Color("#ece6d6"), _font_body_bold)
 	_lbl_sluice_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_sluice_status)
 
-	_lbl_sluice_detail = _make_label("Float raft >=1400mm & quench grate >=500mm (2700mm conserved)", 13, Color("#b8d2cc"), _font_body)
+	_lbl_sluice_detail = _make_label(ScreenWords.w("dungeon.reliquary_bridge.float_raft_1400mm_quench_grate"), 13, Color("#b8d2cc"), _font_body)
 	_lbl_sluice_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_sluice_detail)
 
@@ -1611,16 +1611,16 @@ func _build_chamber3_sluice_card() -> PanelContainer:
 	row1.add_theme_constant_override(&"separation", 5)
 	row1.rotation = 0.0
 	vb.add_child(row1)
-	var b_uc := _make_action_button("UPPER->CANAL", "BtnSluiceUpperToCanal", false)
+	var b_uc := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.upper_canal"), "BtnSluiceUpperToCanal", false)
 	b_uc.pressed.connect(func() -> void: action_turn_sluice_valve(active_slot_id, "valve_upper_to_canal", 600))
 	row1.add_child(b_uc)
-	var b_cg := _make_action_button("CANAL->GRATE", "BtnSluiceCanalToGrate", false)
+	var b_cg := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.canal_grate"), "BtnSluiceCanalToGrate", false)
 	b_cg.pressed.connect(func() -> void: action_turn_sluice_valve(active_slot_id, "valve_canal_to_grate", 600))
 	row1.add_child(b_cg)
-	var b_rf := _make_action_button("BOARD RAFT", "BtnSluiceBoardRaft", false)
+	var b_rf := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.board_raft"), "BtnSluiceBoardRaft", false)
 	b_rf.pressed.connect(func() -> void: action_board_timber_raft(active_slot_id))
 	row1.add_child(b_rf)
-	var b_bal := _make_action_button("BALANCE SLUICE", "BtnSluiceBalance", true)
+	var b_bal := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.balance_sluice"), "BtnSluiceBalance", true)
 	b_bal.pressed.connect(func() -> void: action_balance_sluice_sequence(active_slot_id))
 	row1.add_child(b_bal)
 	return card
@@ -1638,19 +1638,19 @@ func _build_chamber4_mirror_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("4 · BRAZIER-MIRROR RELAY (45°)", 12, Color("#ffe086"), _font_label))
+	th.add_child(_make_label(ScreenWords.w("dungeon.reliquary_bridge.n_4_brazier_mirror_relay_45"), 12, Color("#ffe086"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_mirror_badge = _make_status_pill("UNLIT", Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
+	_pill_mirror_badge = _make_status_pill(ScreenWords.w("dungeon.reliquary_bridge.unlit"), Color("#25221b"), Color("#e8d49c"), Color("#866d36"))
 	th.add_child(_pill_mirror_badge)
 
-	_lbl_mirror_status = _make_label("Brazier: UNLIT · Mirrors: 45° / 315° / 225°", 14, Color("#ece6d6"), _font_body_bold)
+	_lbl_mirror_status = _make_label(ScreenWords.w("dungeon.reliquary_bridge.brazier_unlit_mirrors_45_315"), 14, Color("#ece6d6"), _font_body_bold)
 	_lbl_mirror_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_mirror_status)
 
-	_lbl_mirror_detail = _make_label("Ignite oil brazier & aim bronze mirrors onto Wax Clasp (4,6)", 13, Color("#b8d2cc"), _font_body)
+	_lbl_mirror_detail = _make_label(ScreenWords.w("dungeon.reliquary_bridge.ignite_oil_brazier_aim_bronze"), 13, Color("#b8d2cc"), _font_body)
 	_lbl_mirror_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_lbl_mirror_detail)
 
@@ -1658,7 +1658,7 @@ func _build_chamber4_mirror_card() -> PanelContainer:
 	row1.add_theme_constant_override(&"separation", 5)
 	row1.rotation = 0.0
 	vb.add_child(row1)
-	var b_ig := _make_action_button("IGNITE", "BtnMirrorIgnite", false)
+	var b_ig := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.ignite"), "BtnMirrorIgnite", false)
 	b_ig.pressed.connect(func() -> void: action_ignite_brazier(active_slot_id))
 	row1.add_child(b_ig)
 	var b_m1 := _make_action_button("M1 +45°", "BtnMirror1", false)
@@ -1670,7 +1670,7 @@ func _build_chamber4_mirror_card() -> PanelContainer:
 	var b_m3 := _make_action_button("M3 +45°", "BtnMirror3", false)
 	b_m3.pressed.connect(func() -> void: action_rotate_mirror(active_slot_id, "mirror_3", 1))
 	row1.add_child(b_m3)
-	var b_al := _make_action_button("MELT SEAL", "BtnMirrorAlign", true)
+	var b_al := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.melt_seal"), "BtnMirrorAlign", true)
 	b_al.pressed.connect(func() -> void: action_align_mirror_relay(active_slot_id))
 	row1.add_child(b_al)
 	return card
@@ -1688,12 +1688,12 @@ func _build_chamber5_acoustic_card() -> PanelContainer:
 	var th := HBoxContainer.new()
 	th.rotation = 0.0
 	vb.add_child(th)
-	th.add_child(_make_label("5 · The bell flagstones (each with a mark to see)", 12, Color("#d4caff"), _font_label))
+	th.add_child(_make_label(ScreenWords.w("dungeon.reliquary_bridge.n_5_the_bell_flagstones_each_with"), 12, Color("#d4caff"), _font_label))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.rotation = 0.0
 	th.add_child(sp)
-	_pill_acoustic_badge = _make_status_pill("0 / 4 GLYPHS", Color("#1e1a34"), Color("#d8ceff"), Color("#7868c4"))
+	_pill_acoustic_badge = _make_status_pill(ScreenWords.w("dungeon.reliquary_bridge.n_0_4_glyphs"), Color("#1e1a34"), Color("#d8ceff"), Color("#7868c4"))
 	th.add_child(_pill_acoustic_badge)
 
 	# 4 Visual Glyph Sequence Cards (100% visually solvable with muted audio!)
@@ -1718,23 +1718,23 @@ func _build_chamber5_acoustic_card() -> PanelContainer:
 	info_row.add_theme_constant_override(&"separation", 10)
 	info_row.rotation = 0.0
 	vb.add_child(info_row)
-	_lbl_acoustic_status = _make_label("Step on the four marked flagstones in the frieze's order:", 13, Color("#d8d2e8"), _font_body)
+	_lbl_acoustic_status = _make_label(ScreenWords.w("dungeon.reliquary_bridge.step_on_the_four_marked"), 13, Color("#d8d2e8"), _font_body)
 	_lbl_acoustic_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_row.add_child(_lbl_acoustic_status)
-	_lbl_acoustic_cue = _make_label("Cue: [READ FRIEZE]", 13, Color("#a2e6ff"), _font_body_bold)
+	_lbl_acoustic_cue = _make_label(ScreenWords.w("dungeon.reliquary_bridge.cue_read_frieze"), 13, Color("#a2e6ff"), _font_body_bold)
 	info_row.add_child(_lbl_acoustic_cue)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override(&"separation", 6)
 	btn_row.rotation = 0.0
 	vb.add_child(btn_row)
-	var b_fr := _make_action_button("READ FRIEZE", "BtnAcousticFrieze", false)
+	var b_fr := _make_action_button(ScreenWords.w("dungeon.reliquary_bridge.read_frieze"), "BtnAcousticFrieze", false)
 	b_fr.pressed.connect(func() -> void: action_inspect_acoustic_frieze(active_slot_id))
 	btn_row.add_child(b_fr)
 
 	for st_id: String in DungeonPuzzleEngine.FLAGSTONE_IDS:
 		var sp_d: Dictionary = DungeonPuzzleEngine.FLAGSTONE_SPECS[st_id]
-		var lbl_txt := "%s %s (%s)" % [String(sp_d["glyph"]), st_id.replace("_", " "), String(sp_d["note"])]
+		var lbl_txt := "%s %s (%s)" % [String(sp_d["glyph"]), st_id.replace("_", " "), ScreenWords.w(sp_d["note"])]
 		var sb := _make_action_button(lbl_txt, "BtnStone_%s" % st_id, false)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var captured_id := st_id
@@ -1753,11 +1753,11 @@ func _refresh_overlay_ui() -> void:
 	var unlocked := bool(v.get("vault_unlocked", false))
 
 	var slot_st := puzzle_engine.get_slot_state(active_slot_id)
-	var actor_nm := String(slot_st.get("actor_name", "Delver Slot %d" % active_slot_id))
+	var actor_nm := String(slot_st.get("actor_name", ScreenWords.w("dungeon.hazards_warden.delver_slot_2", {"active_slot_id": active_slot_id})))
 	if is_instance_valid(_lbl_slot_badge):
 		_lbl_slot_badge.text = ScreenWords.w("screen.reliquary.badge", {"vault": vault_name, "name": PlayerWords.name_for(active_slot_id, actor_nm)})
 	if is_instance_valid(_lbl_vault_progress):
-		_lbl_vault_progress.text = "5 / 5 UNSEALED" if unlocked else ("%d / %d SEALS" % [engaged, req])
+		_lbl_vault_progress.text = ScreenWords.w("dungeon.reliquary_bridge.n_5_5_unsealed") if unlocked else (ScreenWords.w("dungeon.reliquary_bridge.seals_2", {"engaged": engaged, "req": req}))
 	if is_instance_valid(_pill_vault_status):
 		_restyle_panel(
 			_pill_vault_status,
@@ -1767,7 +1767,7 @@ func _refresh_overlay_ui() -> void:
 
 	# Seal strip indicators
 	var mechs := puzzle_engine.get_all_mechanisms()
-	var seal_titles := ["I · RUNE DIAL", "II · PORTCULLIS", "III · SLUICE", "IV · MIRRORS", "V · BELLS"]
+	var seal_titles := [ScreenWords.w("dungeon.reliquary_bridge.i_rune_dial"), ScreenWords.w("dungeon.reliquary_bridge.ii_portcullis"), ScreenWords.w("dungeon.reliquary_bridge.iii_sluice"), ScreenWords.w("dungeon.reliquary_bridge.iv_mirrors"), ScreenWords.w("dungeon.reliquary_bridge.v_bells")]
 	for i in mini(5, _seal_dot_panels.size()):
 		var mid := DungeonPuzzleEngine.MECHANISM_IDS[i]
 		var solved := bool((mechs.get(mid, {}) as Dictionary).get("solved", false))
@@ -1781,14 +1781,10 @@ func _refresh_overlay_ui() -> void:
 	var tgt_r: Array = ob.get("target_rings", [0, 0, 0])
 	var ob_solved := bool(ob.get("solved", false))
 	if is_instance_valid(_lbl_rune_status):
-		_lbl_rune_status.text = "Current: %s · %s · %s" % [
-			_fmt_rune(int(cur_r[0])), _fmt_rune(int(cur_r[1])), _fmt_rune(int(cur_r[2]))
-		]
+		_lbl_rune_status.text = ScreenWords.w("dungeon.reliquary_bridge.current", {"fmt_rune": _fmt_rune(int(cur_r[0])), "fmt_rune2": _fmt_rune(int(cur_r[1])), "fmt_rune3": _fmt_rune(int(cur_r[2]))})
 	if is_instance_valid(_lbl_rune_frieze):
-		_lbl_rune_frieze.text = "Frieze Target: %s · %s · %s  (Turns: %d)" % [
-			_fmt_rune(int(tgt_r[0])), _fmt_rune(int(tgt_r[1])), _fmt_rune(int(tgt_r[2])), int(ob.get("turns_count", 0))
-		]
-	_update_status_pill(_pill_rune_badge, "ALIGNED" if ob_solved else "LOCKED", ob_solved)
+		_lbl_rune_frieze.text = ScreenWords.w("dungeon.reliquary_bridge.frieze_target_turns", {"fmt_rune": _fmt_rune(int(tgt_r[0])), "fmt_rune2": _fmt_rune(int(tgt_r[1])), "fmt_rune3": _fmt_rune(int(tgt_r[2])), "turns_count": int(ob.get("turns_count", 0))})
+	_update_status_pill(_pill_rune_badge, ScreenWords.w("dungeon.reliquary_bridge.aligned") if ob_solved else ScreenWords.w("dungeon.reliquary_bridge.locked"), ob_solved)
 
 	# Chamber 2: Counterweight Portcullis
 	var pc: Dictionary = mechs.get("counterweight_portcullis", {})
@@ -1797,16 +1793,14 @@ func _refresh_overlay_ui() -> void:
 	var load_mkg := int(pc.get("total_load_milli_kg", 0))
 	var lift_pct := int(pc.get("lift_pct_milli", 0)) / 10
 	if is_instance_valid(_lbl_port_status):
-		var coop_s := " [CO-OP SYNC]" if bool(pc.get("coop_synchronized", false)) else ""
-		_lbl_port_status.text = "Load: %s / 150.0 kg · Lift: %d%%%s" % [
-			DungeonPuzzleEngine.format_milli_kg(load_mkg), lift_pct, coop_s
-		]
+		var coop_s := ScreenWords.w("dungeon.reliquary_bridge.co_op_sync") if bool(pc.get("coop_synchronized", false)) else ""
+		_lbl_port_status.text = ScreenWords.w("dungeon.reliquary_bridge.load_150_0_kg_lift", {"format_milli_kg": DungeonPuzzleEngine.format_milli_kg(load_mkg), "lift_pct": lift_pct, "coop_s": coop_s})
 	if is_instance_valid(_lbl_port_detail):
 		var plates: Dictionary = pc.get("plates", {})
 		var pa_kg := DungeonPuzzleEngine.format_milli_kg(int((plates.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0)))
 		var pb_kg := DungeonPuzzleEngine.format_milli_kg(int((plates.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))
-		_lbl_port_detail.text = "Plate A: %s · Plate B: %s%s" % [pa_kg, pb_kg, " · OVERLOAD JAM!" if pc_jam else ""]
-	_update_status_pill(_pill_port_badge, "JAMMED" if pc_jam else ("100% LATCHED" if pc_solved else ("%d%% LIFT" % lift_pct)), pc_solved, pc_jam)
+		_lbl_port_detail.text = ScreenWords.w("dungeon.reliquary_bridge.plate_a_plate_b", {"pa_kg": pa_kg, "pb_kg": pb_kg, "pc_jam": ScreenWords.w("dungeon.reliquary_bridge.overload_jam") if pc_jam else ""})
+	_update_status_pill(_pill_port_badge, ScreenWords.w("dungeon.reliquary_bridge.jammed") if pc_jam else (ScreenWords.w("dungeon.reliquary_bridge.n_100_latched") if pc_solved else (ScreenWords.w("dungeon.reliquary_bridge.lift", {"lift_pct": lift_pct}))), pc_solved, pc_jam)
 
 	# Chamber 3: Floodgate Sluice & Fire Grate
 	var fl: Dictionary = mechs.get("floodgate_sluice_cistern", {})
@@ -1815,15 +1809,12 @@ func _refresh_overlay_ui() -> void:
 	var quenched := bool(fl.get("fire_quenched", false))
 	var raft_ok := bool(fl.get("upper_ledge_reachable", false))
 	if is_instance_valid(_lbl_sluice_status):
-		_lbl_sluice_status.text = "Upper %d · Canal %d · Grate %d mm (Total %d)" % [
-			int(fh.get("cistern_upper", 0)), int(fh.get("cistern_canal", 0)), int(fh.get("cistern_grate", 0)),
-			int(fl.get("total_conserved_mm", 2700))
-		]
+		_lbl_sluice_status.text = ScreenWords.w("dungeon.reliquary_bridge.upper_canal_grate_mm_total", {"cistern_upper": int(fh.get("cistern_upper", 0)), "cistern_canal": int(fh.get("cistern_canal", 0)), "cistern_grate": int(fh.get("cistern_grate", 0)), "total_conserved_mm": int(fl.get("total_conserved_mm", 2700))})
 	if is_instance_valid(_lbl_sluice_detail):
-		var heat_s := "The grate is drowned" if quenched else "The grate burns white-hot"
-		var raft_s := "the raft reaches the ledge" if raft_ok else "the raft is too low"
+		var heat_s := ScreenWords.w("dungeon.reliquary_bridge.the_grate_is_drowned") if quenched else ScreenWords.w("dungeon.reliquary_bridge.the_grate_burns_white_hot")
+		var raft_s := ScreenWords.w("dungeon.reliquary_bridge.the_raft_reaches_the_ledge") if raft_ok else ScreenWords.w("dungeon.reliquary_bridge.the_raft_is_too_low")
 		_lbl_sluice_detail.text = "%s · %s" % [heat_s, raft_s]
-	_update_status_pill(_pill_sluice_badge, "QUENCHED" if fl_solved else ("Steam" if quenched else "White-hot"), fl_solved, not quenched)
+	_update_status_pill(_pill_sluice_badge, ScreenWords.w("dungeon.reliquary_bridge.quenched") if fl_solved else (ScreenWords.w("dungeon.reliquary_bridge.steam") if quenched else ScreenWords.w("dungeon.reliquary_bridge.white_hot")), fl_solved, not quenched)
 
 	# Chamber 4: Brazier-Mirror Relay
 	var bm: Dictionary = mechs.get("brazier_mirror_relay", {})
@@ -1834,16 +1825,12 @@ func _refresh_overlay_ui() -> void:
 	for mi in mini(3, mirrors.size()):
 		m_ang[mi] = int((mirrors[mi] as Dictionary).get("angle_deg", 0))
 	if is_instance_valid(_lbl_mirror_status):
-		_lbl_mirror_status.text = "Brazier: %s · M1 %d° · M2 %d° · M3 %d°" % [
-			"LIT" if lit else "UNLIT", m_ang[0], m_ang[1], m_ang[2]
-		]
+		_lbl_mirror_status.text = ScreenWords.w("dungeon.reliquary_bridge.brazier_m1_m2_m3", {"lit": "LIT" if lit else ScreenWords.w("dungeon.reliquary_bridge.unlit"), "m_ang": int(m_ang[0]), "m_ang2": int(m_ang[1]), "m_ang3": int(m_ang[2])})
 	if is_instance_valid(_lbl_mirror_detail):
 		var hit_t := String(bm.get("beam_hit_type", "unlit")).to_upper()
 		var seg_n := (bm.get("beam_segments", []) as Array).size()
-		_lbl_mirror_detail.text = "Beam: %d segs -> %s · Wax Seal: %s" % [
-			seg_n, hit_t, "MELTED" if bool(bm.get("wax_seal_melted", false)) else "INTACT"
-		]
-	_update_status_pill(_pill_mirror_badge, "WAX MELTED" if bm_solved else ("LIT" if lit else "UNLIT"), bm_solved)
+		_lbl_mirror_detail.text = ScreenWords.w("dungeon.reliquary_bridge.beam_segs_wax_seal", {"seg_n": int(seg_n), "hit_t": hit_t, "wax_seal_melted": ScreenWords.w("dungeon.reliquary_bridge.melted") if bool(bm.get("wax_seal_melted", false)) else ScreenWords.w("dungeon.reliquary_bridge.intact")})
+	_update_status_pill(_pill_mirror_badge, ScreenWords.w("dungeon.reliquary_bridge.wax_melted") if bm_solved else ("LIT" if lit else ScreenWords.w("dungeon.reliquary_bridge.unlit")), bm_solved)
 
 	# Chamber 5: Acoustic Bell Flagstones (G-33 Visual Glyph Sequence)
 	var ac: Dictionary = mechs.get("acoustic_bell_flagstones", {})
@@ -1864,8 +1851,8 @@ func _refresh_overlay_ui() -> void:
 			_restyle_panel(_acoustic_glyph_pills[i], Color("#153624") if lit_step else Color("#151926"), Color("#56e89e") if lit_step else Color("#6e60a6"))
 	if is_instance_valid(_lbl_acoustic_cue):
 		var last_c := String(ac.get("last_visual_cue", ""))
-		_lbl_acoustic_cue.text = last_c if last_c != "" else "The marks show the order"
-	_update_status_pill(_pill_acoustic_badge, "4 / 4 HARMONIC" if ac_solved else ("%d / 4 LIT" % prog), ac_solved)
+		_lbl_acoustic_cue.text = last_c if last_c != "" else ScreenWords.w("dungeon.reliquary_bridge.the_marks_show_the_order")
+	_update_status_pill(_pill_acoustic_badge, ScreenWords.w("dungeon.reliquary_bridge.n_4_4_harmonic") if ac_solved else (ScreenWords.w("dungeon.reliquary_bridge.n_4_lit", {"prog": prog})), ac_solved)
 
 	# Master Reliquary Vault Chronicle Treasure Ledger
 	if unlocked:
@@ -1873,9 +1860,9 @@ func _refresh_overlay_ui() -> void:
 		var relics: Array = chron.get("relics", [])
 		var total_p := int(chron.get("total_treasure_pence", 0))
 		_restyle_panel(_vault_ledger_box, Color(0.075, 0.155, 0.120, 0.97), Color("#54e89c"))
-		_lbl_vault_ledger_title.text = "✦ The reliquary is open: %s, worth %s" % [VoiceWords.count(relics.size(), "relic"), VoiceWords.money(total_p)]
+		_lbl_vault_ledger_title.text = ScreenWords.w("dungeon.reliquary_bridge.the_reliquary_is_open_worth", {"count": VoiceWords.count(relics.size(), "relic"), "money": VoiceWords.money(total_p)})
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#9efcd0"))
-		_lbl_vault_ledger_body.text = String(chron.get("chronicle_summary", "All five ancient seals yielded; the iron-bound reliquary coffer swung open."))
+		_lbl_vault_ledger_body.text = String(chron.get("chronicle_summary", ScreenWords.w("dungeon.reliquary_bridge.all_five_ancient_seals_yielded")))
 		if is_instance_valid(_relic_cards_grid):
 			_relic_cards_grid.visible = true
 			if _relic_cards_grid.get_child_count() != relics.size():
@@ -1904,9 +1891,9 @@ func _refresh_overlay_ui() -> void:
 					_relic_cards_grid.add_child(rcard)
 	else:
 		_restyle_panel(_vault_ledger_box, Color(0.095, 0.125, 0.115, 0.95), Color("#b58c3c"))
-		_lbl_vault_ledger_title.text = "The reliquary seal: %d of %d locks set" % [engaged, req]
+		_lbl_vault_ledger_title.text = ScreenWords.w("dungeon.reliquary_bridge.the_reliquary_seal_of_locks_set", {"engaged": engaged, "req": req})
 		_lbl_vault_ledger_title.add_theme_color_override(&"font_color", Color("#f2d688"))
-		_lbl_vault_ledger_body.text = "Work the five mechanisms above to open Saint Aldric's coffer on the altar, and claim the four relics in it."
+		_lbl_vault_ledger_body.text = ScreenWords.w("dungeon.reliquary_bridge.work_the_five_mechanisms_above")
 		if is_instance_valid(_relic_cards_grid):
 			_relic_cards_grid.visible = false
 
@@ -1918,10 +1905,10 @@ func _refresh_overlay_ui() -> void:
 		if not caps.is_empty():
 			var c: Dictionary = caps[caps.size() - 1]
 			_lbl_caption_line.text = "[%s] %s: %s" % [
-				String(c.get("cue_id", "")), String(c.get("speaker", "Vault")), String(c.get("caption_text", ""))
+				String(c.get("cue_id", "")), String(c.get("speaker", ScreenWords.w("dungeon.reliquary_bridge.vault"))), String(c.get("caption_text", ""))
 			]
 		else:
-			_lbl_caption_line.text = "Awaiting chamber mechanism interaction..."
+			_lbl_caption_line.text = ScreenWords.w("dungeon.reliquary_bridge.awaiting_chamber_mechanism")
 	if ModalCard.active():
 		_present_card(v, mechs)
 
@@ -1932,62 +1919,62 @@ var _card_mech := ""      # the mechanism whose choices the card shows; "" = the
 ## The altar as the vault's interaction card (iron): first the five seals, then one mechanism at a time with only its
 ## own levers, instead of all twenty-five on one board.
 func _present_card(v: Dictionary, mechs: Dictionary) -> void:
-	var spec := {"title": "The Reliquary Altar", "subtitle": "The Sunken Vault", "realm_material": "forge_iron", "facts": [], "choices": []}  # theme-lint: ok (UI realm material id, ui_art.gd)
+	var spec := {"title": ScreenWords.w("dungeon.reliquary_bridge.the_reliquary_altar"), "subtitle": ScreenWords.w("dungeon.hazards_warden.the_sunken_vault"), "realm_material": "forge_iron", "facts": [], "choices": []}  # theme-lint: ok (UI realm material id, ui_art.gd)
 	var solved := func(id: String) -> bool: return bool((mechs.get(id, {}) as Dictionary).get("solved", false))
 	var m: Dictionary = mechs.get(_card_mech, {}) as Dictionary
 	match _card_mech:
 		"rune_dial_obelisk":
 			var cur: Array = m.get("rings", [0, 0, 0])
 			var tgt: Array = m.get("target_rings", [0, 0, 0])
-			spec["title"] = "The Rune Dial"
-			spec["body"] = "Three stone rings, one inside the other. The outer drags the middle, and the middle the inner."
-			spec["facts"] = [{"k": "The rings", "v": ", ".join(cur.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))},
-				{"k": "The frieze", "v": ", ".join(tgt.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))}]
-			spec["choices"] = [["ring:0", "Turn the outer ring", ""], ["ring:1", "Turn the middle ring", ""], ["ring:2", "Turn the inner ring", ""], ["frieze", "Study the frieze", "It shows how the rings should stand"], ["align", "Set the seal", "When all three agree"]]
+			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_rune_dial")
+			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.three_stone_rings_one_inside")
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.the_rings"), "v": ", ".join(cur.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))},
+				{"k": ScreenWords.w("dungeon.reliquary_bridge.the_frieze"), "v": ", ".join(tgt.map(func(r: Variant) -> String: return _fmt_rune(int(r)).to_lower()))}]
+			spec["choices"] = [["ring:0", ScreenWords.w("dungeon.reliquary_bridge.turn_the_outer_ring"), ""], ["ring:1", ScreenWords.w("dungeon.reliquary_bridge.turn_the_middle_ring"), ""], ["ring:2", ScreenWords.w("dungeon.reliquary_bridge.turn_the_inner_ring"), ""], ["frieze", ScreenWords.w("dungeon.reliquary_bridge.study_the_frieze"), ScreenWords.w("dungeon.reliquary_bridge.it_shows_how_the_rings_should")], ["align", ScreenWords.w("dungeon.reliquary_bridge.set_the_seal"), ScreenWords.w("dungeon.reliquary_bridge.when_all_three_agree")]]
 		"counterweight_portcullis":
 			var pl: Dictionary = m.get("plates", {})
-			spec["title"] = "The Portcullis"
-			spec["body"] = "Two plates and a chain. It wants 150 kg, near enough; much more and the ratchet jams."
-			spec["facts"] = [{"k": "On the plates", "v": "%s and %s" % [DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0))), DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))]},
-				{"k": "The gate", "v": "jammed" if bool(m.get("jammed", false)) else "%d%% raised" % (int(m.get("lift_pct_milli", 0)) / 10)}]
-			spec["choices"] = [["crate", "Set a stone crate on the first plate", "30 kg"], ["ingot", "Set a bronze ingot on the second", "15 kg"], ["stand_a", "Stand on the first plate", ""], ["stand_b", "Stand on the second plate", ""], ["clear", "Clear the plates", ""]]
+			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_portcullis")
+			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.two_plates_and_a_chain_it_wants")
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.on_the_plates"), "v": ScreenWords.w("dungeon.reliquary_bridge.and", {"load_milli_kg": DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_a", {}) as Dictionary).get("load_milli_kg", 0))), "load_milli_kg2": DungeonPuzzleEngine.format_milli_kg(int((pl.get("plate_b", {}) as Dictionary).get("load_milli_kg", 0)))})},
+				{"k": ScreenWords.w("dungeon.reliquary_bridge.the_gate"), "v": "jammed" if bool(m.get("jammed", false)) else ScreenWords.w("dungeon.reliquary_bridge.raised", {"lift_pct_milli": int((int(m.get("lift_pct_milli", 0)) / 10))})}]
+			spec["choices"] = [["crate", ScreenWords.w("dungeon.reliquary_bridge.set_a_stone_crate_on_the_first"), "30 kg"], ["ingot", ScreenWords.w("dungeon.reliquary_bridge.set_a_bronze_ingot_on_the"), "15 kg"], ["stand_a", ScreenWords.w("dungeon.reliquary_bridge.stand_on_the_first_plate"), ""], ["stand_b", ScreenWords.w("dungeon.reliquary_bridge.stand_on_the_second_plate"), ""], ["clear", ScreenWords.w("dungeon.reliquary_bridge.clear_the_plates"), ""]]
 		"floodgate_sluice_cistern":
 			var h: Dictionary = m.get("heights_mm", {})
-			spec["title"] = "The Sluice"
-			spec["body"] = "Three cisterns, two valves, and a grate of burning oil that somebody lit a very long time ago."
-			spec["facts"] = [{"k": "The water", "v": "%d cm above, %d cm in the canal, %d cm at the grate" % [int(h.get("cistern_upper", 0)) / 10, int(h.get("cistern_canal", 0)) / 10, int(h.get("cistern_grate", 0)) / 10]},
-				{"k": "The grate", "v": "drowned" if bool(m.get("fire_quenched", false)) else "burning"}, {"k": "The raft", "v": "level with the ledge" if bool(m.get("upper_ledge_reachable", false)) else "too low to be of use"}]
-			spec["choices"] = [["valve_a", "Open the upper valve", "Water runs down to the canal"], ["valve_b", "Open the lower valve", "Water runs on to the grate"], ["raft", "Step onto the raft", ""], ["balance", "Balance the sluice", ""]]
+			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_sluice")
+			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.three_cisterns_two_valves_and_a")
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.the_water"), "v": ScreenWords.w("dungeon.reliquary_bridge.cm_above_cm_in_the_canal_cm_at", {"cistern_upper": int(int(h.get("cistern_upper", 0)) / 10), "cistern_canal": int(int(h.get("cistern_canal", 0)) / 10), "cistern_grate": int(int(h.get("cistern_grate", 0)) / 10)})},
+				{"k": ScreenWords.w("dungeon.reliquary_bridge.the_grate"), "v": "drowned" if bool(m.get("fire_quenched", false)) else "burning"}, {"k": ScreenWords.w("dungeon.reliquary_bridge.the_raft"), "v": ScreenWords.w("dungeon.reliquary_bridge.level_with_the_ledge") if bool(m.get("upper_ledge_reachable", false)) else ScreenWords.w("dungeon.reliquary_bridge.too_low_to_be_of_use")}]
+			spec["choices"] = [["valve_a", ScreenWords.w("dungeon.reliquary_bridge.open_the_upper_valve"), ScreenWords.w("dungeon.reliquary_bridge.water_runs_down_to_the_canal")], ["valve_b", ScreenWords.w("dungeon.reliquary_bridge.open_the_lower_valve"), ScreenWords.w("dungeon.reliquary_bridge.water_runs_on_to_the_grate")], ["raft", ScreenWords.w("dungeon.reliquary_bridge.step_onto_the_raft"), ""], ["balance", ScreenWords.w("dungeon.reliquary_bridge.balance_the_sluice"), ""]]
 		"brazier_mirror_relay":
 			var deg: Array = (m.get("mirrors", []) as Array).map(func(x: Variant) -> String: return "%d°" % int((x as Dictionary).get("angle_deg", 0)))
-			spec["title"] = "The Mirrors"
-			spec["body"] = "Bronze mirrors on stone posts, and a clasp of red wax at the end of the light's road."
-			spec["facts"] = [{"k": "The brazier", "v": "lit" if bool(m.get("brazier_lit", false)) else "cold"}, {"k": "The mirrors", "v": ", ".join(deg)}, {"k": "The wax", "v": "melted" if bool(m.get("wax_seal_melted", false)) else "whole"}]
-			spec["choices"] = [["light", "Light the brazier", ""], ["mirror_1", "Turn the first mirror", ""], ["mirror_2", "Turn the second mirror", ""], ["mirror_3", "Turn the third mirror", ""], ["melt", "Hold the light on the wax", ""]]
+			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_mirrors")
+			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.bronze_mirrors_on_stone_posts")
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.the_brazier"), "v": "lit" if bool(m.get("brazier_lit", false)) else "cold"}, {"k": ScreenWords.w("dungeon.reliquary_bridge.the_mirrors_2"), "v": ", ".join(deg)}, {"k": ScreenWords.w("dungeon.reliquary_bridge.the_wax"), "v": "melted" if bool(m.get("wax_seal_melted", false)) else "whole"}]
+			spec["choices"] = [["light", ScreenWords.w("dungeon.reliquary_bridge.light_the_brazier"), ""], ["mirror_1", ScreenWords.w("dungeon.reliquary_bridge.turn_the_first_mirror"), ""], ["mirror_2", ScreenWords.w("dungeon.reliquary_bridge.turn_the_second_mirror"), ""], ["mirror_3", ScreenWords.w("dungeon.reliquary_bridge.turn_the_third_mirror"), ""], ["melt", ScreenWords.w("dungeon.reliquary_bridge.hold_the_light_on_the_wax"), ""]]
 		"acoustic_bell_flagstones":
-			spec["title"] = "The Bell Stones"
-			spec["body"] = "Each stone sounds a note and wears a mark. The frieze gives the order, for the ear or for the eye."
+			spec["title"] = ScreenWords.w("dungeon.reliquary_bridge.the_bell_stones")
+			spec["body"] = ScreenWords.w("dungeon.reliquary_bridge.each_stone_sounds_a_note_and")
 			var order := PackedStringArray()
 			for st: Variant in m.get("target_sequence", []):
 				order.append(String((DungeonPuzzleEngine.FLAGSTONE_SPECS.get(String(st), {}) as Dictionary).get("glyph", "?")))
-			spec["facts"] = [{"k": "The order", "v": "   ".join(order)}, {"k": "You have rung", "v": "%d in their turn" % int(m.get("progress_index", 0))}]
-			spec["choices"] = [["bells", "Study the frieze", ""]]
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.the_order"), "v": "   ".join(order)}, {"k": ScreenWords.w("dungeon.reliquary_bridge.you_have_rung"), "v": ScreenWords.w("dungeon.reliquary_bridge.in_their_turn", {"progress_index": int(m.get("progress_index", 0))})}]
+			spec["choices"] = [["bells", ScreenWords.w("dungeon.reliquary_bridge.study_the_frieze"), ""]]
 			for st_id: String in DungeonPuzzleEngine.FLAGSTONE_SPECS.keys():
 				var fs: Dictionary = DungeonPuzzleEngine.FLAGSTONE_SPECS[st_id]
 				(spec["choices"] as Array).append(["stone:" + st_id, "%s  %s" % [String(fs.get("glyph", "")), st_id.replace("_", " ").capitalize()], ""])
 		_:
 			var open_now := bool(v.get("vault_unlocked", false))
 			var got: Array = (v.get("chronicle_record", {}) as Dictionary).get("relics", [])
-			spec["body"] = ("The coffer stands open. What the saint kept is in your pack." if not got.is_empty() \
-				else "The coffer stands open and empty. What the saint kept went home with you.") if open_now \
-				else "An iron-bound coffer behind five seals. Each answers to something in this room."
-			spec["facts"] = [{"k": "The seals", "v": "all five broken" if open_now else "%d of 5 broken" % int(v.get("locks_engaged_count", 0))}]
+			spec["body"] = (ScreenWords.w("dungeon.reliquary_bridge.the_coffer_stands_open_what_the") if not got.is_empty() \
+				else ScreenWords.w("dungeon.reliquary_bridge.the_coffer_stands_open_and")) if open_now \
+				else ScreenWords.w("dungeon.reliquary_bridge.an_iron_bound_coffer_behind")
+			spec["facts"] = [{"k": ScreenWords.w("dungeon.reliquary_bridge.the_seals"), "v": ScreenWords.w("dungeon.reliquary_bridge.all_five_broken") if open_now else ScreenWords.w("dungeon.reliquary_bridge.of_5_broken", {"locks_engaged_count": int(v.get("locks_engaged_count", 0))})}]
 			for r_v: Variant in got:
-				(spec["facts"] as Array).append({"k": "In your pack", "v": "%s, worth %d copper" % [String(GearCatalog.thing_row(String((r_v as Dictionary)["item_id"])).get("name", (r_v as Dictionary)["label"])), int((r_v as Dictionary)["value_pence"])]})
-			for row: Array in [["rune_dial_obelisk", "The rune dial"], ["counterweight_portcullis", "The portcullis"], ["floodgate_sluice_cistern", "The sluice"], ["brazier_mirror_relay", "The mirrors"], ["acoustic_bell_flagstones", "The bell stones"]]:
-				(spec["choices"] as Array).append(["go:" + String(row[0]), row[1], "Its seal is broken" if solved.call(row[0]) else "Its seal holds"])
+				(spec["facts"] as Array).append({"k": ScreenWords.w("dungeon.reliquary_bridge.in_your_pack"), "v": ScreenWords.w("dungeon.reliquary_bridge.worth_copper", {"name": String(GearCatalog.thing_row(String((r_v as Dictionary)["item_id"])).get("name", (r_v as Dictionary)["label"])), "value_pence": int((r_v as Dictionary)["value_pence"])})})
+			for row: Array in [["rune_dial_obelisk", ScreenWords.w("dungeon.reliquary_bridge.the_rune_dial_2")], ["counterweight_portcullis", ScreenWords.w("dungeon.reliquary_bridge.the_portcullis_2")], ["floodgate_sluice_cistern", ScreenWords.w("dungeon.reliquary_bridge.the_sluice_2")], ["brazier_mirror_relay", ScreenWords.w("dungeon.reliquary_bridge.the_mirrors_2")], ["acoustic_bell_flagstones", ScreenWords.w("dungeon.reliquary_bridge.the_bell_stones_2")]]:
+				(spec["choices"] as Array).append(["go:" + String(row[0]), row[1], ScreenWords.w("dungeon.reliquary_bridge.its_seal_is_broken") if solved.call(row[0]) else ScreenWords.w("dungeon.reliquary_bridge.its_seal_holds")])
 	if _card_mech != "":
-		(spec["choices"] as Array).append(["go:", "Back to the altar", ""])
+		(spec["choices"] as Array).append(["go:", ScreenWords.w("dungeon.reliquary_bridge.back_to_the_altar"), ""])
 	spec["choices"] = (spec["choices"] as Array).map(func(c: Array) -> Dictionary: return {"id": c[0], "text": c[1], "hint": c[2]})
 	var caps := puzzle_engine.get_caption_log(active_slot_id)
 	if not caps.is_empty():

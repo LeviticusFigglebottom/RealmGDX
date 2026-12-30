@@ -14,8 +14,6 @@ const TYPES := [&"cottage", &"longhouse", &"croft", &"townhouse", &"smithy_house
 ## STRUCTURES types that resolve to one of ours.
 const TYPE_ALIASES := {farmstead = &"longhouse", smithy = &"smithy_house", trading_post = &"shop_house",
 		general_store = &"shop_house", house = &"cottage", dwelling = &"cottage"}
-const CULTURE_ORDER := [&"hearthfolk", &"fjordfolk", &"imperial", &"clanfolk", &"fenfolk", &"steppe_riders",
-		&"wellfolk", &"canopy_kin", &"hedgefolk", &"forgefolk", &"goblin_warren"]   # data/cultures/_index.json
 const WEALTH := [&"poor", &"common", &"wealthy", &"noble"]
 const FACINGS := {south = Vector3i(0, 0, 1), north = Vector3i(0, 0, -1), east = Vector3i(1, 0, 0), west = Vector3i(-1, 0, 0)}
 const SETBACK := 20          # voxels from the lot's road edge to the front of the steps (the street apron)
@@ -688,10 +686,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 # ---- plan_for parts ----
 
 static func _culture_id(c: Variant) -> StringName:
-	if c is int or c is float:
-		return CULTURE_ORDER[clampi(int(c), 0, CULTURE_ORDER.size() - 1)]
-	var s := StringName(str(c))
-	return s if s in CULTURE_ORDER else &"hearthfolk"
+	return CultureRegistry.builders_of(c)
 
 
 static func _wealth(x: Variant) -> int:

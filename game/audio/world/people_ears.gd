@@ -299,6 +299,16 @@ static func stuff_in(region: MatterRegion, from: Vector3i, to: Vector3i, known: 
 	return ""
 
 
+## Where the town he is in stands: Belorgard's notice board, or in the open country its own middle.
+static func _middle_of(s: Object, sid: int) -> Vector3:
+	var vm := _obj(s, &"valley_map")
+	if vm != null:
+		var h: Dictionary = vm.call(&"hamlet_by_settlement", sid)
+		if int(h.get("index", 0)) > 0 and h.get("pos_m") is Vector2:
+			return Vector3((h["pos_m"] as Vector2).x, 0.0, (h["pos_m"] as Vector2).y)
+	return ValleySiege.TOWN_ANCHOR
+
+
 ## The Chronicle's armies near the town he is in: where they are, by their way from it.
 func _read_hosts(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 	hosts.clear()
@@ -322,7 +332,7 @@ func _read_hosts(lv: Node, f: SoundFacts, cfg: Dictionary) -> void:
 		if String(p.get("kind", "")) != "army" or bool(p.get("in_bubble", false)):
 			continue
 		var at := Vector3(float(int(p.get("x", 0)) - int(town.get("x", 0))), 0.0, float(int(p.get("z", 0)) - int(town.get("z", 0)))) / RealmBattle.VOX_PER_M
-		at += ValleySiege.TOWN_ANCHOR
+		at += _middle_of(s, here)
 		at.y = f.pos.y
 		var d := at.distance_to(f.pos)
 		if d <= reach and d > 60.0:                # (a host that lies in the town itself is no host on the road)

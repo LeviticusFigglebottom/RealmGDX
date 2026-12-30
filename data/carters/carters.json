@@ -1,0 +1,27 @@
+{
+  "schema": "realm-carters/1",
+  "doc": "Grain for another town in a carter's hands (game/world/carters). risk: the chance a load is fallen upon on its way, with the crag's bandits about and without them; hold: the chance the guards alone keep it. slow: a cart's hours against a rider's.",
+  "rules": {"slow": 1.6, "min_hours": 4, "risk_bandits": 0.3, "risk_calm": 0.08, "hold": 0.45, "kept_share": 0.4, "see_m": 70.0, "raiders": 2, "raider_hp": 45.0, "raider_damage": 8.0, "standing_sent": 0.6, "standing_escorted": 1.0, "standing_brought": 1.6, "fight_m": 60.0},
+  "words": {
+    "notice_way": "Give it to the carters at the tithe granary, or into the hands of one on the road.",
+    "notice_way_open": "Give it to the carters at the tithe granary, or bring it yourself: that is worth more.",
+    "send": "Send your grain to {place} with the carters",
+    "send_hint": "{carry} {need} would lift the shortage there. About {hours} hours by cart.",
+    "carry": "You carry {n}.", "carry_none": "You carry no grain.",
+    "loaded": "{carter} ties {n} down under the tilt. \"{place}. About {hours} hours, if the road lets us.\"",
+    "journal_title": "Grain for {place}", "journal_sent": "You gave {n} of grain into {carter}'s hands for {place}. The cart is on the {road} road. It should be there in about {hours} hours.",
+    "load_fact": "Your grain", "load_fact_v": "{n} for {place}",
+    "ambush": "Two men step out at the cart that carries your grain!",
+    "saved": "The carters pick up the reins again. Your grain rolls on to {place}.",
+    "taken": "They have cut the sacks down. {left} of your {n} goes on to {place}.",
+    "arrived_title": "Grain for {place}", "arrived": "{n} of grain came to {place} by cart from {home}. The shortage there: {state}.",
+    "state_lifted": "lifted", "state_open": "eased, not lifted",
+    "told_whole": "\"{carter}'s cart is back from {place}. All {n} of yours came in. {end}\"",
+    "told_held": "\"{carter}'s cart was set upon on the {road} road. They held. All {n} of yours came to {place}. {end}\"",
+    "told_part": "\"{carter}'s cart was robbed on the {road} road. {left} of your {n} came to {place}. {end}\"",
+    "told_none": "\"{carter}'s cart was robbed on the {road} road. Nothing of yours came to {place}.\"",
+    "end_lifted": "They have bread there now.", "end_open": "It helped. It isn't enough yet.",
+    "brought_row": "I've brought you grain.", "brought": "{n}! You came all this way with it? I'll have it in the store before you've sat down. {end}",
+    "unknown_carter": "the carter", "crossing": "The {road} cart"
+  }
+}

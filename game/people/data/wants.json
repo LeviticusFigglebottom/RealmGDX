@@ -1,0 +1,18 @@
+{
+  "format": "realm-people-wants/1",
+  "doc": "What each of the town's people is after, said of themselves ({speaker.ambition.target}: DialogueContext.ambition_target). Only `seat.rivals` compete for the guild seat; each names the next of them who lives. The rest have wants of their own, by key, else by role. The words are those of cloud MQ's matters.json `ambitions`: when that branch is in, TownMatters.ambition takes the place of this table.",
+  "seat": {"want": "the guild seat", "rivals": ["lyra_fenwick", "orin_forge", "marta_quillfeather"]},
+  "people": {
+    "maelis_coin": "a counting house with a stair", "vela_loom": "a loom wide enough for a sail", "dain_copper": "the whole of next year's harvest",
+    "tessa_road": "a second wagon", "wendel_marsh": "the far field, before my knees go", "harl_tenpenny": "a mule that likes me",
+    "odile_vane": "a bell for the chapel", "ser_aldric": "a quiet end to a loud life", "torwald_reed": "ten more men and their boots",
+    "garren_pike": "a captain's bed", "rowan_ash": "a desk by a window", "edyth_barrow": "a proper hall for the sick", "baker": "a second oven",
+    "marta": "a cellar that stays dry", "pip": "a song they sing after I'm gone", "brannoc": "a herd with my own mark on it"
+  },
+  "by_role": {
+    "role.merchant": "a stall by the market cross", "role.farmer": "a field with fewer stones", "role.guard": "the day watch, for once",
+    "role.artisan": "a workshop of my own", "role.laborer": "a roof that is mine", "role.priest": "a fuller chapel", "role.official": "a better chair",
+    "role.herder": "a dry pasture", "role.entertainer": "a room that goes quiet for me"
+  },
+  "else": "a house of my own"
+}

@@ -57,7 +57,7 @@
    "hint": "Test the gear in a friendly bout in the yard. Stay on your feet and earn a name; take a knock and lose your breath.",
    "once_per_day": true,
    "chance": {"p": 0.45, "friend_bp": 20, "busy_bp": 0,
-    "win": [{"fame": 3}, {"friend": 3}, {"tire": 40.0}, {"buff": {"id": "battle_ready", "label": "Warmed up for a fight", "hours": 6}}],
+    "win": [{"skill": ["heavy", 400]}, {"fame": 3}, {"friend": 3}, {"tire": 40.0}, {"buff": {"id": "battle_ready", "label": "Warmed up for a fight", "hours": 6}}],
     "lose": [{"tire": 60.0}, {"fame": -1}],
     "win_text": "Clang, turn, thrust — the journeyman yields with a laugh. \"You fight like you've been taught.\"",
     "lose_text": "A blunt sword in the ribs and you sit in the sawdust. The mail held. Your pride did not."}

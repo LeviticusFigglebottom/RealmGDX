@@ -267,7 +267,7 @@ func _sleep_at(inn: Dictionary) -> bool:
 	await D.go_to(inn)
 	await D.press(&"interact")
 	var slept := false
-	var opened: bool = await _click("buy")
+	var opened: bool = await _click("beds")
 	if opened:
 		for cid: String in LJ.card_ids(v):
 			var r := TownModel.row_of(inn, cid.substr(4)) if cid.begins_with("buy:") else {}

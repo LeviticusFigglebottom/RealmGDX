@@ -28,7 +28,7 @@ class Adapter extends RefCounted:
 	var load_seq := 0
 
 	func save_chunk_tag() -> String:
-		return "TRVL"
+		return "TRVL"  # l10n: ok (a save's fault, for the log)
 
 	func save_chunk_scope() -> String:
 		return "mixed"
@@ -99,22 +99,22 @@ static func validate(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	for k: String in ["first", "last"]:
 		if not ValleyLandSave._whole(d.get(k)) or int(d[k]) < -1:
-			return "%s must be a night's number" % k
+			return "%s must be a night's number" % k  # l10n: ok (a save's fault, for the log)
 	if not (d.get("over") is Dictionary):
-		return "over must be a Dictionary"
+		return "over must be a Dictionary"  # l10n: ok (a save's fault, for the log)
 	var o: Dictionary = d["over"]
 	if o.is_empty():
 		return ""
 	if not (o.get("stage") in STAGES) or not (o.get("mode") in MODES) or not (o.get("src") in SOURCES) or not (o.get("grp") in GROUPS):
-		return "over's stage, mode, src or grp is not known"
+		return "over's stage, mode, src or grp is not known"  # l10n: ok (a save's fault, for the log)
 	for k: String in INTS:
 		if not ValleyLandSave._whole(o.get(k)) or int(o[k]) < 0:
-			return "over.%s must be a whole number" % k
+			return "over.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
 	for k: String in TEXTS:
 		if not (o.get(k) is String) or String(o[k]).length() > TEXT_MAX:
-			return "over.%s must be a short text" % k
+			return "over.%s must be a short text" % k  # l10n: ok (a save's fault, for the log)
 	if int(o["total"]) < 1 or int(o["total"]) > 1440 or int(o["slept"]) > int(o["total"]) or int(o["woke"]) >= int(o["wake"]) or int(o["wake"]) - int(o["woke"]) > 1440:
-		return "over's hours do not fit in a night"
+		return "over's hours do not fit in a night"  # l10n: ok (a save's fault, for the log)
 	return ""
 
 

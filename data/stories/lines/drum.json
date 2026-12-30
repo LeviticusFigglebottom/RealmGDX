@@ -1,0 +1,1215 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "drum",
+  "title": "Nine to a File",
+  "summary": "The town's own file is one short, and the drum beats tomorrow. Over the water stand nine others who used to be neighbours, and both lords want the mill. Offered only where the borders shift and no lord is large.",
+  "lead": {
+    "priority": 5,
+    "first_hour": true,
+    "beside": true,
+    "notice": {
+      "title": "Eight, and the drum beats tomorrow",
+      "text": "The town's file wants a ninth, for one day, at the bridge. No oath, no roll, no marching. {file} is by the stakes on the south road, and would sooner not say more on paper.",
+      "objective": "Hear what {file} wants a ninth for, by the stakes on the south road."
+    },
+    "settles": {
+      "days": 3,
+      "end": "alone"
+    }
+  },
+  "requires": [
+    "feuding_land"
+  ],
+  "material": "forge_iron",
+  "orphan": "alone",
+  "hook": {
+    "call": "Can you stand still?",
+    "town": [
+      "They beat the drum tomorrow. My brother-in-law's over there. I've his ladder. I've been thinking about it all day.",
+      "Both of them want the mill. Nobody has asked what the mill wants."
+    ]
+  },
+  "roles": {
+    "file": {
+      "rule": "figure:soldier",
+      "fallback": "figure:soldier",
+      "label": "the one who leads the file",
+      "look": {
+        "role": "soldier",
+        "gear_kit": "levy",
+        "wealth": "poor"
+      },
+      "holds": "spear"
+    },
+    "miller": {
+      "rule": "figure:farmer",
+      "fallback": "figure:farmer",
+      "label": "the miller",
+      "look": {
+        "role": "commoner",
+        "wealth": "common"
+      },
+      "holds": "sack"
+    },
+    "drummer": {
+      "rule": "figure:townsfolk",
+      "fallback": "figure:townsfolk",
+      "label": "the one who has the drum",
+      "look": {
+        "role": "commoner",
+        "wealth": "poor"
+      }
+    },
+    "across": {
+      "rule": "figure:officer",
+      "fallback": "figure:officer",
+      "label": "the one who leads theirs",
+      "look": {
+        "role": "soldier",
+        "gear_kit": "soldier",
+        "wealth": "common"
+      },
+      "holds": "spear"
+    },
+    "envoy": {
+      "rule": "figure:envoy",
+      "fallback": "figure:envoy",
+      "label": "the lord's messenger",
+      "look": {
+        "role": "noble",
+        "wealth": "comfortable"
+      }
+    },
+    "enemy": {
+      "rule": "enemy_realm",
+      "fallback": "near_town",
+      "label": "the next lord's land"
+    }
+  },
+  "start": "d1",
+  "stages": {
+    "d1": {
+      "act": 1,
+      "at": "stakes",
+      "who": "file",
+      "title": "Eight",
+      "body": "There are eight of them in a row, by the stakes, and a gap. {file} walks along the row and stops at the gap each time, as if somebody had spoken. \"Nine to a file,\" says {file}. \"I don't know why it's nine. You only feel it when it's eight.\" The two on either side of the gap don't look at it. \"That was Colm. He didn't go anywhere. The border did; it went past his house in the spring, and now he's one of theirs. Tomorrow they beat the drum, and we go down and stand at the bridge. One day. If you want to be a soldier there's a serjeant with a banner for that. I only want somebody for the gap.\"",
+      "journal": "{home}'s own file is one short, and tomorrow the drum beats. {file} is by the stakes, and wants a ninth, for one day, at the bridge.",
+      "choices": [
+        {
+          "id": "take",
+          "text": "I'll stand in it.",
+          "hint": "One day at the bridge. The file eats at the Flagon tonight.",
+          "result": "You're pushed into it by both shoulders. The two on either side move their feet, to see how you fit. \"Nine,\" says {file}, and breathes out.",
+          "next": "d3",
+          "set": {
+            "nine": 1
+          }
+        },
+        {
+          "id": "why",
+          "text": "What is it about, at the bridge?",
+          "hint": "The mill, on the other side of it. {miller} is there.",
+          "result": "\"The mill,\" says {file}. \"It's always the mill. Go and look at it. It's a very ordinary mill.\"",
+          "next": "d2"
+        },
+        {
+          "id": "later",
+          "text": "I'll think about it.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "It's not my border.",
+          "hint": "The drum beats tomorrow, with eight. In three days it will be settled.",
+          "next": "end:refused"
+        }
+      ]
+    },
+    "d2": {
+      "act": 1,
+      "at": "mill",
+      "who": "miller",
+      "title": "Two Receipts",
+      "body": "{miller} has nailed them up beside the door, next to each other, so that nobody need ask. One says that the mill has paid its due to {realm}. The other says that the mill has paid its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the step. They were very civil. One held the door.\" Behind the wall something large is turning over in its sleep. \"I grind for both. It's the same flour. I put it in two kinds of sack, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
+      "journal": "{miller} keeps the mill beyond the bridge, and has paid for it twice.",
+      "choices": [
+        {
+          "id": "stand",
+          "text": "I'll be in the line tomorrow. What should I know?",
+          "hint": "The file eats at the Flagon tonight.",
+          "result": "{miller} thinks. \"Somebody always throws the first stone,\" says {miller}. \"I've seen four of these. And afterwards it's never anybody. Stand where you can see behind you.\"",
+          "next": "d3",
+          "set": {
+            "nine": 1,
+            "told": 1
+          }
+        },
+        {
+          "id": "sacks",
+          "text": "Sell me one sack of each.",
+          "hint": "It is heavy, and it proves nothing. You would carry it into the line tomorrow.",
+          "result": "\"Don't mix them up,\" says {miller}, and has to hold on to the doorpost for laughing. It's some time since anybody has laughed there.",
+          "next": "d3",
+          "cost": 12,
+          "set": {
+            "nine": 1,
+            "sacks": 1
+          }
+        },
+        {
+          "id": "stone",
+          "text": "Take the millstone out tonight, and bury it.",
+          "hint": "Nobody fights over a mill that can't grind. Nobody eats new bread, either.",
+          "result": "{miller} goes and lays a hand on the wall, the way one does on a cow. \"It came from my mother's,\" says {miller}. And then: \"You take that end.\"",
+          "next": "d3",
+          "set": {
+            "nine": 1,
+            "stone": 1
+          }
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "d6",
+        "text": "The drum has beaten. They went down to the bridge with eight."
+      }
+    },
+    "d3": {
+      "act": 1,
+      "at": "flagon",
+      "who": "drummer",
+      "hours": "dusk",
+      "title": "What They Sing Over There",
+      "body": "The file has the long table, and there's room left on the bench for one. {drummer} is outside, with the drum on both knees, rubbing butter into it with a thumb. \"It was a goat,\" says {drummer}. \"I knew the goat.\" Inside they're singing something with a great many verses. \"They sing that over there, too. My aunt does. We've all got somebody. {across} leads theirs, and {file} held the ring at the wedding.\" The thumb goes round. \"We used to do the chorus across the water, of an evening. They always came in late. You could hear how far it was.\"",
+      "journal": "The town's file is at the Flagon, the evening before the drum. {drummer} is sitting outside with it.",
+      "choices": [
+        {
+          "id": "learn",
+          "text": "Teach me the chorus.",
+          "hint": "It has a great many verses. The chorus is only two lines.",
+          "result": "It's about a duck. {drummer} beats it for you with one finger. By the fourth time round you've got it, and by the sixth you can't get rid of it.",
+          "next": "d4",
+          "set": {
+            "song": 1
+          }
+        },
+        {
+          "id": "round",
+          "text": "A round for the file.",
+          "hint": "Eight people would rather stand beside somebody who has sat beside them.",
+          "result": "They move up. Somebody asks where you're from, and somebody else says, leave it, that's his seat now. It takes you a moment to see whose seat it was.",
+          "next": "d4",
+          "cost": 18,
+          "set": {
+            "mates": 1
+          }
+        },
+        {
+          "id": "bed",
+          "text": "I'll be there in the morning.",
+          "hint": "It will be a long day, standing.",
+          "result": "\"I'll wake you,\" says {drummer}. \"I'll wake everybody.\"",
+          "next": "d4"
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "d6",
+        "text": "The drum has beaten. They went down to the bridge with eight."
+      }
+    },
+    "d4": {
+      "act": 2,
+      "at": "bridge",
+      "who": "file",
+      "wait_days": 1,
+      "hours": "morning",
+      "title": "The Drum",
+      "body": "It isn't loud. It is only in every street. Doors open, and eight people come out of eight of them with bread in their mouths, and walk down to the water, and you're there. {file} looks along the row. \"Nine,\" says {file}. \"Good. Now listen. I put my hand up. As long as it's up, nobody does anything. When it comes down, you throw, and you go in after it.\" Over the water there are nine of them, with the sun in their eyes. One of them has begun to wave, and thinks better of it. \"Where do you want to be?\"",
+      "journal": "When the drum has beaten, the file goes down to the stone bridge. {file} wants all nine there in the morning.",
+      "choices": [
+        {
+          "id": "front",
+          "text": "In front, by you.",
+          "hint": "They'll look at you before they do anything.",
+          "result": "\"By me, then,\" says {file}, and shifts over, and is a little less pale.",
+          "next": "d5",
+          "set": {
+            "front": 1
+          }
+        },
+        {
+          "id": "back",
+          "text": "At the end, where I can see behind us.",
+          "hint": "Not every stone is thrown by the one who is blamed for it.",
+          "result": "\"What's behind us?\" says {file}. \"There's only people come to look.\" There are quite a lot of them.",
+          "next": "d5",
+          "set": {
+            "saw": 1
+          }
+        },
+        {
+          "id": "drum",
+          "text": "By the drum.",
+          "hint": "If anybody can hear one thing over all of it, it's that.",
+          "result": "{drummer} gives you one stick, and keeps the other. \"In case,\" says {drummer}.",
+          "next": "d5",
+          "set": {
+            "beat": 1
+          }
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "d6",
+        "text": "The drum has beaten, and the ninth place at the bridge was empty."
+      }
+    },
+    "d5": {
+      "act": 2,
+      "at": "bridge",
+      "who": "across",
+      "title": "The Hand Is Up",
+      "body": "{file}'s hand is up. So is {across}'s, on the bridge, some ten steps off. It's quiet; one can hear the mill. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
+      "journal": "Both hands are up at the stone bridge, and somebody has thrown a stone.",
+      "choices": [
+        {
+          "id": "down",
+          "text": "Lay your spear down on the planks.",
+          "hint": "Somebody has to be first. They'd sooner follow one they know.",
+          "check": {
+            "base": 0.4,
+            "win": "d7",
+            "lose": "end:broken",
+            "vars": {
+              "mates": 0.3,
+              "front": 0.15
+            },
+            "won": "It makes a small noise. Then there's another small noise beside you. Then a good many. On the far side Colm puts down his, and sits on it.",
+            "lost": "It makes a small noise. It's the only one. {across} looks at it, and at you, and seems truly sorry, and then somebody behind {across} isn't."
+          }
+        },
+        {
+          "id": "sing",
+          "text": "Start the chorus.",
+          "hint": "It's about a duck. They come in late, over there.",
+          "check": {
+            "base": 0.5,
+            "win": "d7",
+            "lose": "end:broken",
+            "vars": {
+              "beat": 0.35
+            },
+            "won": "You're alone with it for one whole line, and it's the longest line that you've ever sung. Then they come in, over there. Late.",
+            "lost": "You're alone with it for one whole line, and then for the other one. It's a very silly song. Somebody shouts something, and it isn't the chorus."
+          },
+          "needs": {
+            "var": {
+              "song": 1
+            }
+          },
+          "hidden": true
+        },
+        {
+          "id": "sacks",
+          "text": "Carry the two sacks out into the middle.",
+          "hint": "Your back to one file, and your face to the other, and flour on both.",
+          "result": "You put them down on the planks, one of each. \"Which is yours?\" you ask {across}. {across} looks at the marks. Then somebody unties them both, and puts in a finger, and tastes it. It takes a long time, and nobody has thrown anything.",
+          "next": "d7",
+          "needs": {
+            "var": {
+              "sacks": 1
+            }
+          },
+          "hidden": true
+        },
+        {
+          "id": "stone",
+          "text": "\"There's no stone in the mill. Send two and look.\"",
+          "hint": "It's true. You took one end of it.",
+          "result": "They send one from each side. One can hear them in there, walking about on the boards. They come out white to the elbows, and both of them shrug at the same time.",
+          "next": "end:stone",
+          "needs": {
+            "var": {
+              "stone": 1
+            }
+          },
+          "hidden": true
+        },
+        {
+          "id": "strike",
+          "text": "Go in now, before they do.",
+          "hint": "You'd have the bridge, and the mill behind it. {across} is in your way, and you know by now who that is.",
+          "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has.",
+          "fight": {
+            "role": "across",
+            "hp": 70,
+            "damage": 10,
+            "win": "end:held",
+            "lose": "end:broken"
+          }
+        },
+        {
+          "id": "run",
+          "text": "Go home, by the back of the row.",
+          "hint": "Eight is a number too.",
+          "result": "It's quite easy. You take a step back, and the two on either side go on looking to the front. It's only when they lean that they'll notice.",
+          "next": "end:gap"
+        }
+      ],
+      "clock": {
+        "days": 1,
+        "next": "d6",
+        "text": "You left the row while both hands were up. The rest of it was done by eight."
+      }
+    },
+    "d6": {
+      "act": 2,
+      "at": "bridge",
+      "who": "drummer",
+      "title": "Straw",
+      "body": "There's straw on the bridge, and somebody's shoe. {drummer} is sitting on the wall of it, with the drum and no sticks. \"We were eight,\" says {drummer}. \"They could see that. One of them pointed. They came in at the gap. Well, you would.\" Nobody's dead. {drummer} says so twice, with some surprise. \"But they've got the mill, and {file} has one arm. And {file} wants to go over there again tonight, with a torch and a can of oil. So that nobody has it. {file} says that's fair.\"",
+      "journal": "They stood at the bridge with eight, and lost it, and the mill. {drummer} is still down there.",
+      "choices": [
+        {
+          "id": "talk",
+          "text": "Not a torch. The stone. A mill that can't grind is nobody's.",
+          "hint": "{file} has only one arm, and is in no mood for sense.",
+          "check": {
+            "base": 0.6,
+            "win": "end:stone",
+            "lose": "end:burnt",
+            "won": "{file} looks at you for some time. \"I'll need somebody for the other end of it,\" says {file}.",
+            "lost": "{file} hears you out. \"That's clever,\" says {file}, and picks up the can."
+          }
+        },
+        {
+          "id": "help",
+          "text": "Carry the can.",
+          "hint": "Nobody will have it then. Nor the bread.",
+          "result": "It has a good wide handle, for two.",
+          "next": "end:burnt"
+        },
+        {
+          "id": "leave",
+          "text": "I was never one of the nine.",
+          "hint": "It's true.",
+          "result": "\"No,\" says {drummer}, and moves along a little on the wall, though there's room enough.",
+          "next": "end:gap"
+        }
+      ],
+      "clock": {
+        "days": 1,
+        "next": "end:burnt",
+        "text": "{file} went over in the night with a torch, and one arm."
+      }
+    },
+    "d7": {
+      "act": 3,
+      "at": "mill",
+      "who": "miller",
+      "title": "It Has Never Got This Far",
+      "body": "Nobody knows what comes next. Eighteen people have walked down to the mill together, since that's what was there, and {miller} has put out everything that can be sat on. {file} and {across} have the two ends of the plank, with a cup each, and are being careful not to mention the wedding. Colm has a wet cloth on his ear, and is showing it to people. \"They'll have to write something,\" says {miller}, low. \"The both of them. There's two lords sitting at home and waiting to hear who won.\"",
+      "journal": "Both files are at the mill, on the same bench. {miller} says that something will have to be written to two lords before tomorrow.",
+      "choices": [
+        {
+          "id": "days",
+          "text": "Write that it grinds one day for each.",
+          "hint": "It wants both names under it, and both of the lords can read.",
+          "result": "It's written on a flour sack, since that's what there is, once for each. Then it's found that there are seven days in a week. Colm proposes that on the seventh it should rest its feet.",
+          "next": "d8",
+          "set": {
+            "deal": "days"
+          }
+        },
+        {
+          "id": "won",
+          "text": "Let each of them write that he has won.",
+          "hint": "Nobody has to give up anything. They'll beat the drum again next year for the same mill.",
+          "result": "It's quiet, and then {across} starts to laugh, and gets up, and comes all the way round the plank to {file}. \"How many of us did you have to face?\" says {across}. \"I had forty of you.\"",
+          "next": "end:victory"
+        },
+        {
+          "id": "ring",
+          "text": "Ask who held the ring at that wedding.",
+          "hint": "It costs nothing, and it may make some of them easier tomorrow.",
+          "result": "Nobody looks up. \"I dropped it,\" says {file}, after a time. \"It went down between the boards,\" says {across}. \"In here. It's still in here.\" And then half of them are down on their knees with a candle.",
+          "stay": true,
+          "needs": {
+            "not_var": {
+              "ring": 1
+            }
+          },
+          "set": {
+            "ring": 1
+          },
+          "hidden": true
+        }
+      ],
+      "clock": {
+        "days": 1,
+        "next": "d8",
+        "text": "They wrote it without you, on a flour sack: one day for each."
+      }
+    },
+    "d8": {
+      "act": 3,
+      "at": "green",
+      "who": "envoy",
+      "wait_days": 1,
+      "hours": "day",
+      "title": "One Name",
+      "body": "{envoy} has come from the lord, and has a list, and something to stand on. \"A stone was thrown,\" says {envoy}. \"Good. And then there was lunch.\" {file} is there with hat in hand, and the rest behind. Round about them some forty people are only passing, and have been for an hour. \"My lord isn't unreasonable. It may even be signed, about the days. But somebody was the first to stop. I'm to bring one name home. One. For the paper.\" The file looks straight ahead. It's what they're good at.",
+      "journal": "The lord's messenger is on the green, by day, and wants the name of the one who stopped the fight at the bridge.",
+      "choices": [
+        {
+          "id": "me",
+          "text": "\"Mine. Have you got it down? I'll spell it.\"",
+          "hint": "A fine of 25, and {realm} will remember how it's spelt.",
+          "result": "{envoy} writes it down, and is plainly relieved, and does it with great care. Behind you somebody lets out a long breath, and somebody else begins to count coppers into a hat.",
+          "next": "end:days",
+          "cost": 25
+        },
+        {
+          "id": "nine",
+          "text": "Step forward, and look round.",
+          "hint": "It may be only you.",
+          "check": {
+            "base": 0.45,
+            "win": "end:nine",
+            "lose": "end:named",
+            "vars": {
+              "mates": 0.3,
+              "ring": 0.2,
+              "song": 0.1
+            },
+            "won": "There's a boot on the stones beside you, and then another. The last is {drummer}'s, who had to put down the drum first.",
+            "lost": "It's a long way to the front, two steps. When you look round they're all in the row, looking straight ahead. Then {file} says, quite kindly, \"Get back, you,\" and goes up there instead."
+          }
+        },
+        {
+          "id": "sleeve",
+          "text": "\"Ask first who threw the stone. I was at the back.\"",
+          "hint": "You saw a sleeve, with the lord's own braid on it. {envoy} has the same.",
+          "result": "It goes very quiet. {envoy} looks at the list, and then, before being able to help it, at one's own cuff.",
+          "next": "end:sleeve",
+          "needs": {
+            "var": {
+              "saw": 1
+            }
+          },
+          "hidden": true
+        },
+        {
+          "id": "name",
+          "text": "\"{file} did.\"",
+          "hint": "It's nearly true. {file} will lose the file, and perhaps more. The mill will have its days.",
+          "result": "{file} doesn't look round. The two on either side of you move their feet a little, away.",
+          "next": "end:named"
+        }
+      ],
+      "clock": {
+        "days": 1,
+        "next": "end:named",
+        "text": "Nobody said anything for so long that {file} stepped forward, and that was the name."
+      }
+    }
+  },
+  "endings": {
+    "held": {
+      "title": "The Bridge Is Ours",
+      "text": "{across} sits down in the road, quite slowly, with both hands held out in front, as if somebody had to be helped. They pull back after that, up past the mill, and somebody on your side is cheering and stops. {file} stands in the middle of the bridge with one foot on each side of the join. \"Well,\" says {file}. \"There it is.\" Then {file} goes over and picks up {across}'s hat, and doesn't seem to know what to do with it.",
+      "after": {
+        "at": "bridge",
+        "who": "file",
+        "title": "The Hat",
+        "body": "\"It'll mend, they say. The leg,\" says {file}. \"I sent the hat back. It came home again with the carrier. There wasn't any message.\" {file} looks over the water. \"I get asked to sit at better tables now. They tell me what it was like. I had no idea that I'd shouted so much.\""
+      },
+      "town": [
+        "We've got the bridge! And the mill. And nobody to dance with at midsummer, if you think about it.",
+        "I gave back the ladder. I left it in the middle of the bridge. It was gone in the morning."
+      ],
+      "abroad": [
+        "{home} took a bridge? We'll be getting their flour, then, I suppose. It used to come in the other sack.",
+        "They're very proud in {home} just now. We say good morning to them carefully."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "old_spears",
+        "prompt": "Look at the spears",
+        "title": "The Bridge Is Ours",
+        "look": "Nine spears from the other side, tied up in a bundle, with a ribbon on them. One has a name cut in the shaft, and under the name, small, a duck. Somebody has turned that one to the back."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 3
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.5
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": -500
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "ours"
+        },
+        {
+          "do": "deed",
+          "kind": "DEFEAT",
+          "on": "across"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The bridge is held, and the mill with it. The file is to have a barrel."
+        },
+        {
+          "do": "rumour",
+          "text": "{home} has taken the stone bridge. The one who led the others will limp."
+        },
+        {
+          "do": "song",
+          "text": "Who held the ring and who holds the bridge? There's nobody dancing beyond the ridge."
+        }
+      ]
+    },
+    "broken": {
+      "title": "In at the Gap",
+      "text": "It's over before the drum can get out of the way. You remember a good many knees. When it stops, you're all back on the near side, and they are on the bridge, and look every bit as surprised as you do. Somebody is calling out the names, to see who answers. They all do, one or two of them rather thickly. Over the water Colm is holding up a shoe, and shouting to ask whose it is.",
+      "after": {
+        "at": "bridge",
+        "who": "drummer",
+        "title": "One Stick",
+        "body": "\"I've still the one,\" says {drummer}, and shows it. \"They've got the other over there. They beat with it, evenings. Just the one. And I beat back.\" There's a small dry tap from over the water, as if somebody had been listening. \"It isn't friendly,\" says {drummer}. \"Don't tell {file} that it's friendly. It's only that you can't do anything with one stick.\""
+      },
+      "town": [
+        "We came home with nineteen shoes, for nine of us. I'd like to have that explained.",
+        "They've got the mill. They're letting us have flour on Thursdays. I'd sooner they were nasty about it."
+      ],
+      "abroad": [
+        "{home} lost its bridge, did it? You'll get it back. It goes round. We had it once.",
+        "The mill's gone over to the others, we hear. The bread's the same. I looked for the difference."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "stool",
+        "prompt": "Look at the shoes",
+        "title": "In at the Gap",
+        "look": "Shoes, in a row, on the edge of the green, with none of them making a pair. A board says that they may be fetched. Every morning there's one less, and sometimes there's one more."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -3
+        },
+        {
+          "do": "renown",
+          "by": 1
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 900
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "theirs"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The bridge is lost until further notice. Shoes may be fetched from the green."
+        },
+        {
+          "do": "rumour",
+          "text": "They stood at the bridge, {home}, and they were pushed off it. Nobody's dead. There's a great question about some shoes."
+        }
+      ]
+    },
+    "stone": {
+      "title": "Nobody's Mill",
+      "text": "It's a good mill, with a good wheel, and it goes round and round and does nothing at all. Both sides have been in to look. Then they stood outside for a time, eighteen of them, with their spears, like people who have come on the wrong day. In the end somebody said something about the hay. It has rained since then on the place where the stone lies, behind the mill, and the grass has begun to take.",
+      "after": {
+        "at": "mill",
+        "who": "miller",
+        "title": "Porridge",
+        "body": "\"We eat porridge,\" says {miller}. \"Both sides of the water. They hold it against me in just the same words.\" The wheel goes round behind the wall. \"I let it run. It would think that it had done something wrong. Two gentlemen came, one from each lord, and each of them asked me, very quietly, what it would cost to find a stone. I said that I'd look.\" {miller} is standing on it."
+      },
+      "town": [
+        "Porridge again. But I had it at my sister's, over there. First time since the spring.",
+        "You can hear the mill go. All night. Like somebody walking up and down with nothing to do."
+      ],
+      "abroad": [
+        "{home} has a mill with no stone in it. So has nobody else, now. It's the talk of three lords.",
+        "We grind for {home} just now, and for the others. They come in on the same cart."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "sack",
+        "prompt": "Look at the two sacks",
+        "title": "Nobody's Mill",
+        "look": "Two empty flour sacks, one with this lord's mark and one with the other's. They hang on one nail. A child has cut two holes in each, for the eyes, and by the look of it there have been battles, and both of them have won."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 3
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 0.8
+        },
+        {
+          "do": "renown",
+          "by": 2
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 1100
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "still"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill does not grind. Nobody knows why. Whoever finds a millstone is to say so to the lord, and will be asked where it was."
+        },
+        {
+          "do": "rumour",
+          "text": "They stood in the line at the stone bridge, both files of them, over a mill that had no stone in it."
+        }
+      ]
+    },
+    "gap": {
+      "title": "The Place Where You Stood",
+      "text": "It holds for a time, a row with a gap in it. People lean in from both sides. {home} hears about it by noon, with the names of those who were hurt, and it's told quite fairly: that you were only a stranger, that you'd every right, that it was never your border. That's the worst of it. They move up for you at the Flagon, as they always did. They only move up a little further.",
+      "after": {
+        "at": "stakes",
+        "who": "file",
+        "title": "Eight Again",
+        "body": "\"I'm not angry,\" says {file}. \"I'd like you to know that. I've thought about it, and I'd have gone too, if I'd been at the end.\" There are eight of them by the stakes, one with a stick. {file} walks along the row and doesn't stop at the gap any more, but steps over it, like a stair. \"We keep it now. We've given up looking for a ninth. It's quite useful. One can see through.\""
+      },
+      "town": [
+        "No, you'd every right. I said so. I said it several times.",
+        "{file} doesn't stop at the gap any more. I don't know that I like that better."
+      ],
+      "abroad": [
+        "{home} went to the bridge with eight and a hole. We always send ten, for that reason.",
+        "There was somebody went home from the middle of it, down at {home}. They tell it without the name. That's decent."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "The Place Where You Stood",
+        "look": "A stool with a cushion, a little apart from the others. It's the good one. It has been put there for you, says the card, since you must be tired. It's quite sincere."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -4
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 700
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "theirs"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The bridge was not held. The file thanks everybody who came."
+        },
+        {
+          "do": "rumour",
+          "text": "They stood nine in the line at {home}, and then they stood eight."
+        }
+      ]
+    },
+    "burnt": {
+      "title": "So That Nobody Has It",
+      "text": "One can see it from the green. It burns the way a thing burns that has been dry inside for a hundred years, all at once and with a sort of sigh. Both files are there with buckets, on both sides of the water, and get in each other's way. {miller} has carried out the two receipts, and stands holding them. Towards morning the wheel comes off and goes down the river by itself. It's still turning.",
+      "after": {
+        "at": "mill",
+        "who": "miller",
+        "title": "Flour Burns",
+        "body": "\"It isn't the wood that goes up,\" says {miller}. \"It's the flour. In the air. It goes off like a clap of hands.\" The step is still there, and {miller} is sitting on it, with a broom. \"They came to see me, both of them. Each one brought a paper, to say that I needn't pay this year.\" The broom goes to and fro over the step. \"One of them held the door for the other. From habit. There wasn't any door.\""
+      },
+      "town": [
+        "It's fair, I suppose. Nobody has it. I've been saying that to myself since breakfast, and there wasn't any breakfast.",
+        "Flour comes from three days off now. You can taste the road in it."
+      ],
+      "abroad": [
+        "We saw the light from here. We thought that it was a feast. Then we thought who it was.",
+        "They've no mill, now, at {home}. Neither have the others. They're agreed upon that, at last."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "rubble",
+        "prompt": "Look at the black stones",
+        "title": "So That Nobody Has It",
+        "look": "Two halves of a millstone, cracked by the heat. They were fetched over by both files, one half each, and laid here so that they nearly fit. There's flour in the crack still. It has baked."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -6
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 2000
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "burnt"
+        },
+        {
+          "do": "deed",
+          "kind": "ARSON",
+          "on": "miller"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill is burnt. Bread will be dear. It is nobody's fault, and {file} is to come to the hall about it."
+        },
+        {
+          "do": "rumour",
+          "text": "The mill by the stone bridge burnt down in the night. Both sides were there with buckets."
+        },
+        {
+          "do": "song",
+          "text": "Whose is the wheel that goes down to the sea? It isn't for you and it isn't for me."
+        }
+      ]
+    },
+    "days": {
+      "title": "Spelt Right",
+      "text": "It's a very handsome paper. It has two crowns on it, side by side and exactly as large as each other; that took them most of a day. The mill will grind for the one and then for the other, and on the seventh it rests its feet. Your name is on it as well, further down, among the reasons. {file} has had it read aloud three times. In the hat there were twenty-six coppers and a button, and nobody will say who put in the button.",
+      "after": {
+        "at": "mill",
+        "who": "miller",
+        "title": "The Seventh Day",
+        "body": "\"They come on each other's days,\" says {miller}. \"I tell them, it's not yours today. They say, no, no, I'm only here to help him carry.\" The bench from that day is still out. \"On the seventh it's shut. So they all come. We've had the floor up. We found eleven buttons and a tooth.\" {miller} holds out a flat hand. It's a very thin ring. \"I haven't told them yet. They're enjoying it so much, looking.\""
+      },
+      "town": [
+        "Mondays are ours. I went down on the Tuesday by mistake. They gave me a hand with the sack.",
+        "That was a dear way to spell your name. I put in for it. Not the button. I know who the button was."
+      ],
+      "abroad": [
+        "Is it true that they share a mill, down by you? With the same days every week? And nobody comes to count?",
+        "Somebody in {home} gave their own name to a lord's man, and spelt it for him. We've been trying to think who we've got like that."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "tax_notice",
+        "prompt": "Look at the paper",
+        "title": "Spelt Right",
+        "look": "The paper, under glass, with its two crowns. Further down it says who was the first to stop, and there is your name. It has been touched so often that the glass is dull in that one place."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 6
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.0
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": -700
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "shared"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill grinds one day for each, and rests on the seventh. The one who stopped first has been fined for it."
+        },
+        {
+          "do": "rumour",
+          "text": "They stopped, at the stone bridge. Somebody laid the thing down, and has been fined for it, and everybody has paid."
+        }
+      ]
+    },
+    "nine": {
+      "title": "Nine Names",
+      "text": "\"One,\" says {envoy}. \"I asked for one.\" Nobody steps back. Then some of the forty who were only passing find that they were at the bridge as well, or as good as; there's an old woman who gives two names, one for her husband, who's dead, but would have been. {envoy} writes and writes. It goes over onto the back. \"I can't take this home,\" says {envoy}, in the end. \"Somebody would have to do something about it.\" And it's folded up small, and put away in a boot.",
+      "after": {
+        "at": "stakes",
+        "who": "file",
+        "title": "Nine",
+        "body": "\"There's been an answer,\" says {file}. \"It says that it was very good of us to stand there, and would we please not do it again. It doesn't say which.\" There are nine of them by the stakes. Two are Colm. That's to say: Colm has come over the water for the morning, and is standing in his old place, and nobody has said anything about it. \"You'll have to go in the second row,\" says {file} to you, and looks very pleased."
+      },
+      "town": [
+        "I gave my name. I was at the bakery the whole day. But I gave it!",
+        "A lord can hang somebody for stopping. I don't think you can hang a street."
+      ],
+      "abroad": [
+        "They all gave their names, in {home}. All of them. It went onto the back. The messenger had to buy more paper. That's how we heard.",
+        "There's a mill down there that nobody fights about. Something to do with a list. I'd like to have seen the lord's face."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "ledger_desk",
+        "prompt": "Look at the list",
+        "title": "Nine Names",
+        "look": "A copy of the list. It begins with your name, and then come eight in one hand, and then it goes on in every sort of hand, and in crosses, and one paw. It isn't finished. There's a pencil on a string."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 9
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 1.5
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": -500
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "shared"
+        },
+        {
+          "do": "mark",
+          "key": "drum.names",
+          "value": "all"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill grinds one day for each. As for the name that was wanted: see the back."
+        },
+        {
+          "do": "rumour",
+          "text": "A lord sent to {home} for one name, and they sent him the whole town."
+        },
+        {
+          "do": "song",
+          "text": "Who was the first to lay it down? Write it small, for it's all the town."
+        }
+      ]
+    },
+    "sleeve": {
+      "title": "The Lord's Own Braid",
+      "text": "Nobody says it aloud. It's only that forty people are looking at one cuff, and then at the man who carried the box, who has a cuff like it, and is standing just where somebody would stand who was good at throwing. {envoy} folds up the list. \"I think that we have all the names we need,\" says {envoy}. The box is forgotten. Two weeks later the paper about the days comes back, signed, without a word, and with rather a large present for Colm's ear.",
+      "after": {
+        "at": "stakes",
+        "who": "file",
+        "title": "What Is Behind Us",
+        "body": "\"I've never thought about it,\" says {file}. \"In eleven years. I look to the front. That's what one does.\" The row by the stakes has been turned about. Four of them face down the road, and four face the town. It looks very odd. \"Somebody wanted a fight,\" says {file}. \"Somebody had paid for the drum. And I had my hand up, and I thought that I was the one who'd decide.\""
+      },
+      "town": [
+        "One of his own men! And we'd have gone in. I had my foot off the ground.",
+        "They look behind them now, the file. It makes one feel quite shy, walking past."
+      ],
+      "abroad": [
+        "We've started to look at the sleeves, here, when there's a stone. You'd be surprised. No, I don't suppose you would.",
+        "Something was said on the green at {home}, about some braid. Our lord's messenger goes about in a plain coat now."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "crate",
+        "prompt": "Look at the box",
+        "title": "The Lord's Own Braid",
+        "look": "The box that the messenger stood on, left behind. On top of it lies a stone, not a large one. Somebody has tied a bit of gold braid round it, in a bow."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 6
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": -0.5
+        },
+        {
+          "do": "renown",
+          "by": 3
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": -500
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "shared"
+        },
+        {
+          "do": "mark",
+          "key": "drum.names",
+          "value": "sleeve"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill grinds one day for each. No name is wanted any more."
+        },
+        {
+          "do": "rumour",
+          "text": "It was the lord's own man who threw the stone at the bridge. One doesn't say so. One says, mind your cuffs."
+        }
+      ]
+    },
+    "named": {
+      "title": "Hat in Hand",
+      "text": "{file} goes up there and is written down, and has to say it twice, since {envoy} didn't catch it the first time. It isn't a rope. It's only the spear that has to be handed in, and the file, and the coat, because the coat was the lord's. {file} folds it before giving it back. The paper about the mill is signed on the same box. Then {file} walks home across the green in shirtsleeves, and people hold their doors open, and don't know what for.",
+      "after": {
+        "at": "mill",
+        "who": "file",
+        "title": "The New Hand",
+        "body": "\"I carry sacks,\" says {file}. \"Both kinds. {miller} says that I've the back for it.\" There's flour on everything, eyebrows too. \"{across} comes over on the fourth day. We don't talk about it. We dance about it: who takes the heavy end. They've a new one at the head of the file, did you see? Very keen. Stands there and counts to nine.\" {file} brushes off one sleeve, and it makes no difference. \"I always wanted to know how it worked inside.\""
+      },
+      "town": [
+        "{file} has given back the coat. Folded. I can't get past that, that it was folded.",
+        "We've got our days at the mill. I go down there, and {file} loads me up. I say thank you a good many times."
+      ],
+      "abroad": [
+        "The one who led the file in {home} carries flour now. For both sides. We've been told that it was a punishment.",
+        "One name was wanted, and they got one. They're quiet about it in {home}. Don't ask whose."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "crate",
+        "prompt": "Look at the coat",
+        "title": "Hat in Hand",
+        "look": "A levy coat, folded, on a box, with the buttons done up. The new leader of the file was to have it. It's the right size. It has been lying here since then, and it's brushed every morning, and nobody has seen by whom."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -2
+        },
+        {
+          "do": "standing",
+          "deed": "civic_service",
+          "by": 0.8
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": -500
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "shared"
+        },
+        {
+          "do": "mark",
+          "key": "drum.names",
+          "value": "one"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The mill grinds one day for each. {file} has laid down the file."
+        },
+        {
+          "do": "rumour",
+          "text": "The mill's shared out by days, at {home}. It cost them the one who had led the file."
+        }
+      ]
+    },
+    "victory": {
+      "title": "Two Victories",
+      "text": "It's the finest battle that was ever written on a flour sack. In one of them forty stood against nine, and in the other one ninety. Both have a sunset. By evening there's a bonfire on each side of the water, and a barrel from each of the lords, and somebody on the far side has started on the duck. They come in late. Nobody has said anything about the mill, and on the way home it occurs to one or two of them that nobody has.",
+      "after": {
+        "at": "stakes",
+        "who": "drummer",
+        "title": "New Skin",
+        "body": "\"The lord has sent me a new skin for it,\" says {drummer}. \"For next year. It's a very good one. So has theirs.\" It's stretched already, and {drummer} gives it one tap, and it hums for a long time. \"It was read out at table, you see. It gave such pleasure. It's thought that with a file like ours one could take the other bank as well.\" {drummer} lays a hand flat on it, to make it stop. \"I wish that we hadn't written ninety.\""
+      },
+      "town": [
+        "We won! So did they. I've not had a better evening since the wedding.",
+        "Next year, they say, the lord's coming to watch. It'll have to be something with horses."
+      ],
+      "abroad": [
+        "You're from {home}? Ninety, was it? They told it here with a hundred and twenty. And the sunset.",
+        "They had a great victory down by you. The others had one too. We're thinking of having one."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "barrel",
+        "prompt": "Look at the barrel",
+        "title": "Two Victories",
+        "look": "An empty barrel, with the lord's thanks burnt into the lid. Next to it is a wooden model of the battle, very finely done, with ninety of the enemy. If you look closely, they've all been given faces. One has a bandage on his ear, and is laughing."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": 6
+        },
+        {
+          "do": "renown",
+          "by": 2
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "open"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "A great victory was won at the stone bridge. The file is thanked, all nine. The drum will be wanted again next year."
+        },
+        {
+          "do": "rumour",
+          "text": "Forty against nine at the stone bridge! Or ninety. It depends which side of the water you ask."
+        },
+        {
+          "do": "song",
+          "text": "Ninety there were, by the setting sun, and nine there were, and everyone won."
+        }
+      ]
+    },
+    "alone": {
+      "title": "Eight",
+      "text": "They went down with eight. It could be seen from over there, and somebody pointed. Nobody is dead; it's said to you several times on the green, and always with a look at the stakes. The mill grinds for {enemy} now. {file} went over that same night with a torch, and stood in front of the door with it for an hour, and then {miller} came out and gave {file} some soup.",
+      "after": {
+        "at": "mill",
+        "who": "miller",
+        "title": "Soup",
+        "body": "\"I said, if you must, then let me get the cat out,\" says {miller}. \"And then we couldn't find the cat. And then it was light.\" There's only one receipt by the door now, and a pale place next to it. \"I pay the one. It's cheaper. I ought to be glad.\" {miller} looks at the pale place. \"They were so civil, you know, the both of them. I miss that. The one who comes now lets the door swing.\""
+      },
+      "town": [
+        "We were one short, that's all it was. One! You could have put my grandmother there.",
+        "{file} walks up and down by the stakes. There's nobody in the row. It's just the walking."
+      ],
+      "abroad": [
+        "{home} was one short at the bridge, they say. We've gone through our own file. Twice.",
+        "It's the others who have the mill now. The flour still comes. It says something else on the sack."
+      ],
+      "mark": {
+        "at": "stakes",
+        "off": [
+          3.5,
+          2.5
+        ],
+        "prop": "sack",
+        "prompt": "Look at the sack",
+        "title": "Eight",
+        "look": "A flour sack with the other lord's mark on it. They've turned it inside out, so that it shan't be seen, and now it can be read backwards."
+      },
+      "effects": [
+        {
+          "do": "mood",
+          "by": -4
+        },
+        {
+          "do": "price",
+          "good": "grain",
+          "by": 800
+        },
+        {
+          "do": "mark",
+          "key": "drum.mill",
+          "value": "theirs"
+        },
+        {
+          "do": "proclaim",
+          "title": "Cried under the poles",
+          "text": "The bridge was not held. The file wants a ninth."
+        },
+        {
+          "do": "rumour",
+          "text": "They went down to the stone bridge with eight, {home}. The others counted."
+        }
+      ]
+    }
+  },
+  "adapt": [
+    {
+      "when": "town_fallen",
+      "end": "alone"
+    }
+  ]
+}

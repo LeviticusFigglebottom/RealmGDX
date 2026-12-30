@@ -148,7 +148,19 @@ func words_key(slot: int, sid: String) -> String:
 	if is_dear(sid):
 		return "dear"
 	var body: Variant = step_def(sid).get("body")
+	if body is Dictionary and (body as Dictionary).has("gone") and giver_gone(sid):
+		return "gone"
 	return "resident" if is_resident(slot) and body is Dictionary and (body as Dictionary).has("resident") else flavour(slot)
+
+
+## Whoever gives step `sid` is dead (somebody else may have the post by now): its `gone` words are said instead.
+func giver_gone(sid: String) -> bool:
+	return is_gone(String(step_def(sid).get("giver_key", "")))
+
+
+func is_gone(key: String) -> bool:
+	var dl: ValleyDeeds = session.get(&"deeds") as ValleyDeeds if session != null and key != "" else null
+	return dl != null and TownLives.first_gone(dl.store, key)
 
 
 ## The slot lives the life of somebody of the town (New Journey's take-over).
@@ -173,6 +185,8 @@ func done_words(slot: int, sid: String) -> String:
 
 ## Slot -> the present part of its step (ValleyOrientation.step_now), set by the valley every tick; not saved.
 var step_now := {}
+## Slots whose state has just been read from a save (ValleyOrientation looks at them once and takes them out); not saved.
+var read_anew := {}
 
 
 ## Keeps the open step's line in the journal the same as the goal on the screen.
@@ -237,6 +251,40 @@ static func requirements(step_id: String, flavour: String) -> Dictionary:
 static func lesson_order(flavour: String) -> Array:
 	var v: Variant = flavoured(step_def("yard").get("lesson_order", {}), flavour)
 	return (v as Array).duplicate() if v is Array else []
+
+
+## The lesson that stands in this world where the data's `lesson` has no place: where the town forbids the lesson's spell (Dark
+## Age: MagicLaw), its own teacher does not order it. {lesson, most} of the step's `instead`, {} where the lesson stands.
+## Asked of the law every time, so a people, a preset or a pack that forbids it needs no row here. A lesson he has already
+## learnt stays learnt.
+func instead(slot: int, sid: String, lesson: String) -> Dictionary:
+	var row: Variant = (step_def(sid).get("instead", {}) as Dictionary).get(lesson)
+	if not (row is Dictionary) or session == null or planted_blind_teacher:
+		return {}
+	if count(slot, sid, lesson) >= int(requirements(sid, flavour(slot)).get(lesson, 1)):
+		return {}
+	return row as Dictionary if MagicLaw.forbids(session, (row as Dictionary).get("where_forbidden", {})) else {}
+
+
+static var planted_blind_teacher := false      # tests: the teacher who does not know his realm's law
+
+
+## What `slot` needs for step `sid` in this world: `requirements` with the lessons that stand `instead`.
+func needs(slot: int, sid: String) -> Dictionary:
+	var out := {}
+	var req := requirements(sid, flavour(slot))
+	for k: String in req:
+		var other := instead(slot, sid, k)
+		if other.is_empty():
+			out[k] = req[k]
+		else:
+			out[String(other["lesson"])] = mini(int(req[k]), int(other["most"]))
+	return out
+
+
+## The order the yard teaches `slot` in, in this world.
+func lessons_for(slot: int) -> Array:
+	return lesson_order(flavour(slot)).map(func(k: String) -> String: return String(instead(slot, "yard", k).get("lesson", k)))
 
 
 static func lesson_text(lesson: String, field: String, flavour: String) -> String:
@@ -353,6 +401,7 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 				st[k] = dc
 	st["flavour"] = normalize_flavour(String(st["flavour"]))
 	_slots[s] = st
+	read_anew[s] = true
 	return {"ok": true, "error": ""}
 
 
@@ -585,7 +634,7 @@ func _step_wanting(slot: int, counter: String) -> String:
 	var st: Dictionary = _slots[slot]
 	var ids := step_ids()
 	for i in range(int(st["step"]), ids.size()):
-		var req := requirements(ids[i], flavour(slot))
+		var req := needs(slot, ids[i])
 		if req.has(counter) and count(slot, ids[i], counter) < int(req[counter]):
 			return ids[i]
 	return ""
@@ -625,7 +674,7 @@ func night_is_over(slot: int) -> Array[String]:
 ## once a later deed that makes it idle ("past_with" in the data: who cleared the crag needs no yard) is done in full.
 func _is_past(slot: int, sid: String) -> bool:
 	for later: Variant in step_def(sid).get("past_with", []):
-		var req := requirements(String(later), flavour(slot))
+		var req := needs(slot, String(later))
 		var all := not req.is_empty()
 		for c: String in req:
 			all = all and count(slot, String(later), c) >= int(req[c])
@@ -645,7 +694,7 @@ func record(slot: int, counter: String, amount: int = 1) -> Array[String]:
 	var sid := _step_wanting(slot, counter)
 	if sid == "":
 		return done
-	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(requirements(sid, flavour(slot))[counter])))
+	_set_count(slot, sid, counter, mini(count(slot, sid, counter) + amount, int(needs(slot, sid)[counter])))
 	return _advance_while_done(slot)
 
 
@@ -657,7 +706,7 @@ func set_fact(slot: int, counter: String, value: int) -> Array[String]:
 	var sid := _step_wanting(slot, counter)
 	if sid == "":
 		return done
-	var v := clampi(value, 0, int(requirements(sid, flavour(slot))[counter]))
+	var v := clampi(value, 0, int(needs(slot, sid)[counter]))
 	if count(slot, sid, counter) >= v:
 		return done
 	_set_count(slot, sid, counter, v)
@@ -676,9 +725,9 @@ func checklist(slot: int) -> Array:
 		return out
 	var sid := current_step_id(slot)
 	var fl := flavour(slot)
-	var req := requirements(sid, fl)
+	var req := needs(slot, sid)
 	var prog: Dictionary = _slots[slot]["progress"]
-	var keys: Array = lesson_order(fl) if bool(step_def(sid).get("lessons", false)) else req.keys()
+	var keys: Array = lessons_for(slot) if bool(step_def(sid).get("lessons", false)) else req.keys()
 	var labels: Dictionary = step_def(sid).get("checklist", {})
 	for k: Variant in keys:
 		var key := String(k)
@@ -690,7 +739,7 @@ func checklist(slot: int) -> Array:
 
 
 ## The lessons a pupil does on the straw men, not on Ser Aldric.
-const ON_STRAW := ["light", "heavy", "bow", "spell"]
+const ON_STRAW := ["light", "heavy", "bow", "spell", "throw"]
 
 
 ## The lesson the yard teaches now: the first of his order that is not learnt yet; "" outside the yard's step.
@@ -707,7 +756,7 @@ func _step_done(slot: int) -> bool:
 	var sid := current_step_id(slot)
 	if sid == "":
 		return false
-	var req := requirements(sid, flavour(slot))
+	var req := needs(slot, sid)
 	var prog: Dictionary = _slots[slot]["progress"]
 	for k: Variant in req.keys():
 		if int(prog.get(k, 0)) < int(req[k]):
@@ -808,7 +857,7 @@ func quest_dict(slot: int, sid: String) -> Dictionary:
 		"state_token": "open",
 		"settlement_id": sett,
 		"settlement_name": sname,
-		"giver_name": String(step_def(sid).get("giver", data().get("giver_default", ""))),
+		"giver_name": "" if giver_gone(sid) else String(step_def(sid).get("giver", data().get("giver_default", ""))),
 		"template_id": String(data().get("line_id", "the_road_in")),
 		"surfaces": {"title": step_text(sid, "title", fl), "objective": step_text(sid, "objective", fl), "journal_full": body},
 		"clock": {"clock_kind": "none", "days_remaining": 0, "urgency_tier": "calm", "stage": "simmer"},
@@ -885,7 +934,7 @@ func _pay_reward(slot: int, sid: String, done := false) -> void:
 			(s.get(&"deeds") as Object).call(&"reconcile_purse", slot)   # WS5c: the people's ledger follows the purse
 		st["coin_cp"] = int(st["coin_cp"]) + coin
 	var item_key := String(r.get("item", ""))
-	if item_key != "":
+	if item_key != "" and not giver_gone(sid):         # a keepsake from the hand of the dead is none
 		var iid := _grant_item(slot, item_key)
 		if iid != 0:
 			(st["items"] as Array).append(RealmRng.to_hex64(iid))
@@ -975,6 +1024,8 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		}
 	var held := String(step_now.get(slot, ""))
 	var hint := step_text(sid, "hint_" + held, fl) if held != "" else ""
+	if hint == "" and FlagonDoor.marked(session):
+		hint = step_text(sid, "hint_hall", fl)      # the journey's Flagon is the hall in the town: nothing to press at its door
 	if hint == "":
 		hint = step_text(sid, "hint", fl)
 	var body := step_body(slot, sid)
@@ -995,7 +1046,7 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 			note = label + count
 	if next_teach != "":
 		# The yard teaches on the card: the next lesson is the body, the step's own words stay in the journal.
-		body = "Ser Aldric: " + next_teach
+		body = next_teach if giver_gone(sid) else "Ser Aldric: " + next_teach
 	# The card is small (OnboardingOverlay.TEXT_LINES): its own short words where the step has them, the line that says why he
 	# came on the first one; the yard names the lesson in its title, and one thing to do needs no checklist beside its hint.
 	var card := body if lessons else step_text(sid, "card", words_key(slot, sid))

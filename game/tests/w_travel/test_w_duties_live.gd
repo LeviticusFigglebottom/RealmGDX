@@ -82,12 +82,13 @@ func _duties(v: LivingValley) -> void:
 		var h := posmod(ValleyOrientation.visible_minute(v), 1440) / 60
 		if h >= 8 and h < 15:
 			break
-		v.living_clock.call(&"advance_minutes", 60)
+		ValleyOrientation.pass_minutes(v, 60)      # the clock he sees with the Chronicle: a smithy keeps its hours by it
 		await _frames(2)
 	forge = TownDuties.at(tl, v, sid, "forge")
 	var at: Vector3 = forge["pos"]
 	await _stand(v, at + Vector3(0.0, 0.0, 1.0), at)
 	await _press_action(&"interact")
+	await _answer_the_official(v, {"use": at + Vector3(0.0, 0.0, 1.0), "pos": at})
 	var ids := _card_ids(v)
 	_gate("TD2", s.active_settlement_id == sid and "service:forge" in ids, "in %s, E at %s opens its card with the forge's row" % [s.settlement_name(sid), forge["name"]], str(ids))
 	_click(v, "service:forge")
