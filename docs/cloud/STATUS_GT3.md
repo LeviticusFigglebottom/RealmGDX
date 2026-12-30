@@ -1156,3 +1156,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 13:34 UTC: GT3 takes of 1230_133337_motion (4b512550): test_cloak_statures test_cloak_falls. Results in RES_1230_133337_motion_gt3.md.
 - 2026-12-30 13:34 UTC: GT3 takes of 1230_133337_motion (4b512550): test_cloak_statures test_cloak_falls. Results in RES_1230_133337_motion_gt3.md.
 - 2026-12-30 13:35 UTC: heartbeat (running: 1230_124107_rooms_gt3 test_valley_site_dungeon_mount, 1230_130213_slopes-solve_gt3 zz_gt3_falls_solve; 2 waiting)
+- 2026-12-30 13:35 UTC: GT3 takes of 1230_133514_perf-wake8 (4e2cfed9): test_defeat_frame test_key_as_told test_every_script_loads. Results in RES_1230_133514_perf-wake8_gt3.md.
