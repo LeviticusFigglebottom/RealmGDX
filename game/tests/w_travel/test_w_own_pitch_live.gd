@@ -42,7 +42,7 @@ func _run() -> void:
 	var paid := purse0 - p.purse()
 	var met := await _visit(stall) if not stall.is_empty() else false
 	await _click("own:manage:" + bid)
-	_ok("PI2", paid == int(TownOwnTrade.pitch_terms(int(e.get("wealth", 1)))["down"]) and met and int(e.get("rent", 0)) > 0 and str(p.read_card()).contains(TownOwn.word("fact_rent")),
+	_ok("PI2", paid == int(TownOwnTrade.pitch_terms(int(e.get("wealth", 1)))["down"]) and met and int(e.get("rent", 0)) > 0 and str((p.card().get(&"_spec") as Dictionary).get("facts", [])).contains(TownOwn.word("fact_rent")),
 		"it stands by the market cross and answers E", "%s, %d paid, %d a week, at %s" % [e.get("name", ""), paid, int(e.get("rent", 0)), str(e.get("pos", []))])
 	await _click("own:staff:" + bid)
 	var hires: Array = _ids().filter(func(x: String) -> bool: return x.begins_with("own:hire:"))
