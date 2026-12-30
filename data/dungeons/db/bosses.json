@@ -305,7 +305,7 @@
     "stuck_s": 2.2,
     "patience_s": 1.2,
     "care": {"blows": [4, 2, 2], "back_m": 9.5, "mps": 6.5, "for_s": 2.2, "looks_s": 1.2, "guard_k": 0.4, "tears_k": 0.35, "held_blows": 3, "from_m": 2.5, "makes_room": "swing", "throws": 6.0, "turned_as": "stone"},
-    "roof": {"warn_s": 1.6, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
+    "roof": {"warn_s": 1.6, "his_s": 0.6, "stones": 7, "stone_m": 1.9, "stone_warn_s": 1.4, "stones_every_s": 0.4, "ways_m": 4.0, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
     "most_down": 3,
     "end": "stone",
     "stone_s": 3.0

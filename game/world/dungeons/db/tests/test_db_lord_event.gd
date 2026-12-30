@@ -5,7 +5,7 @@ extends SceneTree
 ##   LE2 the hall's strokes and phases stand only where the pieces are; a place without them has the fight it had
 ##   LE3 a phase begins by a deed, or by his health, whichever is first, and never goes back
 ##   LE4 he stands as a pillar until one comes near; then up, to the nearest pillar, and his first stroke splits it; a blow ends that at once
-##   LE5 lured: a stroke of his that meets a pillar breaks it, its roof comes down after a warning, on him who stands under it and nobody
+##   LE5 lured: a stroke of his that meets a pillar breaks it, its roof comes down after a warning, then he is stunned; on him who stands under it and nobody
 ##       else; his next phase begins; planted: a hero under it is hurt, one beside it is not
 ##   LE6 a standing pillar stops blows and ways; the heap closes the floor, and whoever is under it is set beside it
 ##   LE7 the charge: he runs into the pillar behind the hero who stepped aside; whoever stays is run down once
@@ -205,23 +205,31 @@ func _hall() -> void:
 		_tick(bl, 1.5, func() -> bool: return ev._landing == "")
 		rec["db_seated"] = false
 	var early := ev.pieces._solid("p0")
-	_ok(ev.pieces.state.p0 == "down" and early.is_empty() and ev.pieces.falls.size() == 1 and not ev.pieces._laid.has("p0"), "LE5 until its roof has come there is a stump and no heap", str(early))
+	_ok(ev.pieces.state.p0 == "down" and early.is_empty() and ev.pieces.falls.size() >= 5 and not ev.pieces._laid.has("p0"), "LE5 until its roof has come there is a stump and no heap", str(early))
 	_put(bl, _by(bl, "p3", 40.0))                          # and away
 	var broke := bl.best.sim_time
 	var hp0 := ai.hp
 	var h0 := hero.vitals.hp
-	var open := float(rec.reel_t)
 	_tick(bl, 2.0, func() -> bool: return not fell.is_empty())
-	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 1.4 and float(fell[0][2]) - broke < 1.8 and open > 2.0, "LE5 two strokes break it, he stands with his hands in the stone, and the roof comes 1.6 s after", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
-	_ok(absf(hp0 - ai.hp - ai.max_hp * 0.2) < ai.max_hp * 0.03 and hero.vitals.hp == h0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d" % [hp0 - ai.hp, ai.max_hp, h0 - hero.vitals.hp, bl.fight.phase])
+	var open := float(rec.reel_t)                          # (first the roof, then his stun: the lead, 30 December; his next part begins when that is over)
+	var in_stun := bl.fight.phase
+	var lost := hp0 - ai.hp
+	_tick(bl, 4.0, func() -> bool: return bl.fight.phase > 0)
+	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 0.4 and float(fell[0][2]) - broke < 0.8 and open > 2.0, "LE5 two strokes break it, the first stone comes down on him at once, and then he stands stunned", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
+	_ok(absf(lost - ai.max_hp * 0.2) < ai.max_hp * 0.03 and hero.vitals.hp >= h0 and in_stun == 0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and when his stun is over he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d, then %d" % [lost, ai.max_hp, h0 - hero.vitals.hp, in_stun, bl.fight.phase])
 	rec["db_seated"] = true
 	_put(bl, _by(bl, "p1", 40.0))
 	ev._break(rec, "p1", "stroke")
 	ev._break(rec, "p1", "stroke")
 	rec.cell = _by(bl, "p2", -20.0)
-	_tick(bl, 2.0)
+	ev._roof_over = ""
+	var other_stones: Array = ev.pieces.falls.filter(func(f: Dictionary) -> bool: return String(f.id) == "p1" and not bool(f.his))
+	_tick(bl, 4.5, func() -> bool:
+		var sq: Array = (other_stones[0] as Dictionary).roof               # (the hero stays where the first of the others comes down)
+		_put(bl, Vector3((sq[0].x + sq[1].x) * 0.5, ev.pieces._floor, (sq[0].y + sq[1].y) * 0.5))
+		return hero.vitals.hp < h0)
 	var c1 := bl.best.world_to_cell(hero.global_position)
-	_ok(fell.size() == 2 and h0 - hero.vitals.hp > 5.0 and (fell[1][1] as Array).has("hero") and not (fell[1][1] as Array).has(bl.boss_id), "LE5 planted: a hero under it is hurt, and he who is not, is not", "%.0f health, %s" % [h0 - hero.vitals.hp, fell])
+	_ok(fell.size() == 2 and h0 - hero.vitals.hp > 5.0 and (fell[1][1] as Array) == [bl.boss_id], "LE5 his stone finds him alone; planted: a hero who stays under one of the others is hurt", "%.0f health, %s" % [h0 - hero.vitals.hp, fell])
 
 	# LE6
 	var heap := ev.pieces._solid("p1")
@@ -648,6 +656,7 @@ func _comes_again() -> void:
 	var walked: Array = []
 	for round_he_goes: bool in [false, true]:
 		LordEvent.planted_goes_round = round_he_goes
+		LordEvent.planted_kept_from_it = round_he_goes    # (now he would come to it by himself after a while: test_db_lords_owe)
 		var end := _mount()
 		var m2 := end.best.world_to_cell(end._centre_world())
 		end = _begun(m2, m2 + Vector3(40, 0, 0))
@@ -667,4 +676,5 @@ func _comes_again() -> void:
 		came.append(end.event._shown_own)
 		walked.append(snappedf(way[0], 0.1))
 	LordEvent.planted_goes_round = false
+	LordEvent.planted_kept_from_it = false
 	_ok(came[0] >= 2 and float(walked[1]) > float(walked[0]) * 1.5, "LE25 followed at the end of his last part he comes again with the pillar, twice; planted, he goes round before the man far longer", "shown %s, seconds gone back %s" % [came, walked])

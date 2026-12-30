@@ -5,7 +5,7 @@ extends RefCounted
 ## stands in was laid out with the pieces it `needs` (DbBossBook.card lays the hall's strokes and phases over his own); anywhere else he
 ## fights as he always did. DbBossLive owns it and asks: `holds` before the fight, `begin`, `tick` with the fight's clock, `ended`.
 ##   hall {needs, arrival {up_s, near, to_s, first, again_s}, strokes, phases, charge {from_m, to_m, mps, every_s, slam_s, miss_s},
-##         stuck_s, roof {warn_s, arms_s: how long he is at it when he tears one out, lord, lord_first: the first of them, lord_torn: over the pillar he tore out, others, hero, tear_s}, care {blows, back_m, mps, for_s}, most_down, end}
+##         stuck_s, roof {his_s: the first stone, on him alone, stones: how many, stone_m, stone_warn_s, stones_every_s, ways_m, warn_s: the words, arms_s: how long he is at it when he tears one out, lord, lord_first: the first of them, lord_torn: over the pillar he tore out, others, hero, tear_s}, care {blows, back_m, mps, for_s}, most_down, end}
 ##   a phase: own (its own move), shows (how often it comes before the part can end), strokes [ids], breaks [ids of strokes and "charge" that work on pieces], charge (he may), deed {down: n}, tears (he takes a pillar in hand)
 
 const S := 0.0625
@@ -515,9 +515,12 @@ func _keeps_on(rec: Dictionary) -> void:
 		return
 	var shows := maxi(1, int(live.fight.phase_row().get("shows", 2)))
 	var least := ai.max_hp * (ends + maxf(0.0, _part_from - ends) * float(maxi(0, shows - 1 - _shown_own)) / float(shows))
+	var earned := _roof_over == "" and live.best.sim_time < _held_until      # (stunned at a pillar, against a wall: that is the hero's own doing, and pays down to the part's end)
+	if earned:
+		least = ai.max_hp * ends
 	rec["turned_as"] = String((H.get("care", {}) as Dictionary).get("turned_as", "metal"))      # (what a blow that does nothing now rings on)
 	rec["hp_floor"] = minf(least, ai.hp)       # (what the room took from him is not given back)
-	if ai.hp > least + 0.5:
+	if ai.hp > least + 0.5 or earned:
 		_at_floor = -1.0
 	else:
 		# He goes back out of reach, and comes again with what he owes. Without a charge that is once for each showing: told to at every
@@ -691,12 +694,13 @@ func _loses_patience(rec: Dictionary, who: Dictionary, now: float, dt: float) ->
 	return true
 
 
+const STONES_WARN_S := 1.4
 ## With the pillar in his hands he breaks the floor where it comes down: `stones` of the stroke fly up about whoever he meant, and fall.
 func _throws_stones(rec: Dictionary, st: String, who: Dictionary, now: float) -> void:
 	var n := int(((live.card.def as Dictionary).get("strokes", {}) as Dictionary).get(st, {}).get("stones", 0))
 	if n <= 0 or who.is_empty():
 		return
-	var warn := 1.1
+	var warn := STONES_WARN_S
 	var at := (who.actor as Node3D).global_position
 	var his := live.best.cell_to_world(rec.cell as Vector3)
 	for i in n:
@@ -720,7 +724,7 @@ func _lands(rec: Dictionary, st: String) -> void:
 
 func _break(rec: Dictionary, id: String, ev: String) -> void:
 	var R: Dictionary = H.get("roof", {})
-	if not pieces.happens(id, ev, float(R.get("tear_s" if ev == "tear" else "warn_s", 1.2))):
+	if not pieces.happens(id, ev, float(R.get("tear_s" if ev == "tear" else "warn_s", 1.2)), _stones_of.bind(rec, id, ev)):
 		return
 	if ev == "tear":
 		_torn = id
@@ -728,7 +732,7 @@ func _break(rec: Dictionary, id: String, ev: String) -> void:
 		# First the roof, then his stun: while it hangs over him he has his arms up to it and is no opening, and it is what stuns him. Nobody
 		# has to stand under falling stone to have what he has earned (the lead, 30 December).
 		_roof_over = id
-		rec.reel_t = float(R.get("warn_s", 1.2)) + 0.1
+		rec.reel_t = float(R.get("his_s", 0.6)) + 0.1
 		rec.reel_kind = "recover"
 		_held_until = live.best.sim_time + float(rec.reel_t)
 	else:
@@ -741,6 +745,45 @@ func _break(rec: Dictionary, id: String, ev: String) -> void:
 		_say_hall("cracks")
 	live._cue(live.fight.phase, "piece_" + st)
 	write()
+
+
+## The roof of pillar `id` as single stones (the lead, 30 December: a quarter of the hall in one slab cannot be walked out of). The first is
+## his: on him alone, at once, as he breaks the pillar; tearing it out he has till `tear_s`, and the first comes down where it stood. The
+## others one after the other, each with its shadow for `stone_warn_s`, with ways between them, the ones about a hero first, and none
+## within reach of him while he stands stunned.
+func _stones_of(rec: Dictionary, id: String, ev: String) -> Array:
+	var R: Dictionary = H.get("roof", {})
+	var half := int(float(R.get("stone_m", 1.9)) * 0.5 / S)
+	var warn := float(R.get("stone_warn_s", 1.4))
+	var out: Array = []
+	var square := func(c: Vector3) -> Array: return [Vector2i(int(c.x) - half, int(c.z) - half), Vector2i(int(c.x) + half, int(c.z) + half)]
+	var t := float(R.get("tear_s", 6.0))
+	if ev == "tear":
+		var heap := LordPieces._rect((pieces.specs[id] as Dictionary).get("heap", {}))      # (where the heap will lie: on him too, if he is there yet)
+		out.append({roof = heap if not heap.is_empty() else square.call(_middle(id)), from_s = t - warn, at_s = t, heap = true, his = false})
+	else:
+		var his := float(R.get("his_s", 0.6))
+		out.append({roof = square.call(rec.cell as Vector3), from_s = 0.0, at_s = his, heap = true, his = true})
+		t = his + warn
+	var b := LordPieces._rect((pieces.specs[id] as Dictionary).roof)
+	var step := float(R.get("ways_m", 4.0)) / S
+	var spots: Array = []
+	for i in int(float((b[1] - b[0]).x) / step):
+		for k in int(float((b[1] - b[0]).y) / step):
+			var c := Vector3(b[0].x + (i + 0.5) * step, pieces._floor, b[0].y + (k + 0.5) * step)
+			if c.distance_to(_middle(id)) < 34.0 or ev != "tear" and LordPieces._gap(square.call(c), rec.cell as Vector3) < _reach(rec) + STONES_OFF_M / S:
+				continue
+			var near := 1.0e9
+			for row: Dictionary in live.best._rows:
+				var a := row.get("actor") as Node3D
+				if a != null and is_instance_valid(a):
+					near = minf(near, live.best.world_to_cell(a.global_position).distance_to(c))
+			spots.append([near, c])
+	spots.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+	for n in mini(spots.size(), int(R.get("stones", 7)) - 1):
+		var at := t + float(R.get("stones_every_s", 0.4)) * (n + int(ev == "tear"))
+		out.append({roof = square.call(spots[n][1]), from_s = at - warn, at_s = at, heap = false, his = false})
+	return out
 
 
 const STONES_OFF_M := 1.0
@@ -765,11 +808,17 @@ func _keeps_roofs_off(rec: Dictionary, now: float) -> void:
 		return
 	for f: Dictionary in pieces.falls:
 		if String(f.id) != _roof_over and LordPieces._gap(f.roof as Array, rec.cell as Vector3) < _reach(rec):
-			f["at"] = maxf(float(f.at), open_till + 0.4)
+			var later := maxf(float(f.at), open_till + 0.4)
+			if not f.has("seen"):
+				f["from"] = float(f.from) + later - float(f.at)
+			f["at"] = later
 
 
-## The roof of pillar `id` over `roof` (cells) comes down: on him, on his people, on every hero under it.
-func _roof_on(id: String, roof: Array) -> Array:
+## A stone of pillar `id`'s roof comes down on `roof` (cells): on him, on his people, on every hero under it; one that is `his` on him alone,
+## wherever he stands. Of one roof he is struck once.
+var _struck_by := {}
+
+func _roof_on(id: String, roof: Array, his := false) -> Array:
 	var R: Dictionary = H.get("roof", {})
 	var got: Array = []
 	var best := live.best
@@ -777,14 +826,16 @@ func _roof_on(id: String, roof: Array) -> Array:
 	for row: Dictionary in best._rows:
 		slot = int(row.get("slot", 0))
 		var a := row.get("actor") as RigActor
-		if a != null and is_instance_valid(a) and not bool(row.get("untouchable", false)) and _under(best.world_to_cell(a.global_position), roof):
+		if not his and a != null and is_instance_valid(a) and not bool(row.get("untouchable", false)) and _under(best.world_to_cell(a.global_position), roof):
 			live._hurt(a, float(R.get("hero", 25.0)), "room/collapse")
 			got.append("hero")
 	for o: Dictionary in best.occupants:
-		if not bool(o.alive) or not _under(o.cell as Vector3, roof):
+		var lord := String(o.id) == live.boss_id
+		if not bool(o.alive) or his and not lord or not his and not _under(o.cell as Vector3, roof) or lord and _struck_by.has(id):
 			continue
 		var ai: MonsterAI = o.ai
-		var lord := String(o.id) == live.boss_id
+		if lord:
+			_struck_by[id] = true
 		var what := "lord" if lord else "others"
 		if lord and id == _torn and R.has("lord_torn"):
 			what = "lord_torn"
