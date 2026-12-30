@@ -1,6 +1,6 @@
-# Result 1230_sp-whole_gt10 (part, 32 to come, by GT10)
+# Result 1230_sp-whole_gt10 (part, 31 to come, by GT10)
 - branch: claude/lead-r29-build @ e7710a3f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 1 red at the first run, 32 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 suites green, 1 red at the first run, 31 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 18:02 UTC, whole: SP's part 5 of 6** (inbox, 18:05 UTC), 36 suites on claude/lead-r29-build e7710a3ffb (d972e8f90c with baked caches), in SP's order, each once; a red once more. Requests go before it. None of the 36 was found green on d972e8f90c on the hub, so all run.
 
@@ -10,6 +10,7 @@
 | test_hungry_night | e7710a3f | pass | 388 | 5.1 | 0 |
 | test_siege_own_town | e7710a3f | **FAIL** rc=1 | 552 | 5.0 | 0 |
 | test_we_fire_journey | e7710a3f | pass | 229 | 4.8 | 0 |
+| test_awareness_eye | e7710a3f | pass | 104 | 4.6 | 0 |
 | test_config_live_people | e7710a3f | pass | 40 | 3.3 | 0 |
 
 **test_siege_own_town** @ e7710a3f (rc=1, 552 s)
