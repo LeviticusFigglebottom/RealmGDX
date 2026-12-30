@@ -2934,6 +2934,17 @@
    ]
   },
   {
+   "id": "themes.monsters.light",
+   "match": "themes/*/monsters/light.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.monsters.names",
    "match": "themes/*/monsters/names.json",
    "collections": []
@@ -3669,6 +3680,22 @@
     },
     {
      "path": "origin_kind",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": [
+    {
+     "path": "rhythms",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "peoples",
      "kind": "map",
      "required": []
     }
