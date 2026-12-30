@@ -8,6 +8,7 @@ extends SceneTree
 ##   HO6 nobody has looked in: the same, and quiet while it is far off
 ##   HO7 it writes nothing: the record, read as a save gives it, is the same to the letter after a hundred readings
 ##   HO8 an old save that counted the weeks only has the sum
+##   HO10 what lies in the storeroom, by goods
 ##   HO9 down the road of the old valley the place cannot be marked
 ##   XDG_DATA_HOME="$(mktemp -d)" "$GODOT" --headless --path game --script res://world/townlife/tests/test_town_holdings.gd
 
@@ -23,7 +24,12 @@ class Clock extends RefCounted:
 		return tick
 
 
+class Things extends RefCounted:
+	var item_ledger: ItemLedger = null
+
+
 class Session extends RefCounted:
+	var m9_world := Things.new()
 	var chronicle := Clock.new()
 	var active_settlement_id := 11
 	func settlement_name(id := 0) -> String:
@@ -133,6 +139,14 @@ func _initialize() -> void:
 	_ok("HO5", _lost_on(stall, today, hard) == gone + 7, "and the weeks are counted anew", str(_lost_on(stall, today, hard)))
 	_ok("HO5", not bool(TownOwnTrade.pay_rent(rec, "s7:own:general_shop", 999)["ok"]) and not bool(TownOwnTrade.pay_rent(rec, "s8:x", 999)["ok"]), "nothing owed, nothing taken; nor for a stall that is not his")
 
+	# Both at once: the sooner danger is said, and the sum with it.
+	var both := stall.duplicate(true)
+	both["owed"] = 12
+	both["late"] = 1
+	both["seen"] = int(both["week"]) - int(TownOwn.cfg("neglect")["lost_after"])
+	var rb := TownOwnTrade.holding(s, both, today)
+	_ok("HO6", String(rb["urgent"]).contains("look over the books") and String(rb["urgent"]).contains("12 "), "neglected and in debt: he hears of both", str(rb["urgent"]))
+
 	# Nobody looks in.
 	var warn := int(TownOwn.cfg("holdings")["warn_days"])
 	var last := (int(shop["seen"]) + int(TownOwn.cfg("neglect")["lost_after"])) * 7
@@ -142,6 +156,20 @@ func _initialize() -> void:
 	r0 = _row(TownOwnTrade.holdings(s, 0), "shop")
 	_ok("HO6", r0["lost_in_days"] == 9 and String(r0["urgent"]).contains("The Painted Cart") and String(r0["urgent"]).contains("within 9 days") and r0["owed"] == 0 and _lost_on(shop, last - 9, _ctx()) == last, "nine days before it is let to another, he is told to look in", str(r0))
 	print("  ", r0["urgent"])
+
+	_ok("HO10", (_row(TownOwnTrade.holdings(s, 0), "shop")["stock"] as Array).is_empty(), "no ledger, no stock")
+	var led := ItemLedger.new()
+	led.on_join_slot(0, 1001, 0)
+	s.m9_world.item_ledger = led
+	var cid := TownOwnTrade.STORE_PREFIX + "valley:general_shop"
+	led.ensure_away(0, cid, {"kind": "own_shop", "bid": "valley:general_shop"})
+	led.add_goods(0, "cloth", 3, {}, cid)
+	led.add_goods(0, "grain", 7, {}, cid)
+	led.add_goods(0, "iron", 9, {})
+	var held := var_to_str(led.slot_state(0))
+	rows = TownOwnTrade.holdings(s, 0)
+	_ok("HO10", str(_row(rows, "shop")["stock"]) == str([{"good": "grain", "n": 7}, {"good": "cloth", "n": 3}]) and (_row(rows, "stall")["stock"] as Array).is_empty() and var_to_str(led.slot_state(0)) == held,
+		"what lies in the storeroom, not what he carries; the ledger is as it was", str(_row(rows, "shop")["stock"]))
 
 	# A record as a save gives it: read only.
 	var raw: Dictionary = JSON.parse_string(JSON.stringify(rec))

@@ -427,7 +427,25 @@ static func holdings(session: Object, slot: int) -> Array[Dictionary]:
 	var today := floori(float(int((ch as Object).call(&"get_tick"))) / 1440.0) if ch is Object and ch != null else 0
 	var owned: Dictionary = TownOwn.normalize((rec_v as Dictionary).duplicate(true))["owned"]
 	for bid: String in owned:
-		out.append(holding(session, owned[bid], today))
+		var row := holding(session, owned[bid], today)
+		row["stock"] = stock_of(session, slot, bid)
+		out.append(row)
+	return out
+
+
+## What lies in the storeroom of `bid`, his own goods brought there: [{good (its id), n}], the most first. Reads only.
+static func stock_of(session: Object, slot: int, bid: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var m9: Variant = session.get(&"m9_world")
+	var led: Variant = (m9 as Object).get(&"item_ledger") if m9 is Object and m9 != null else null
+	if not (led is ItemLedger) or not (led as ItemLedger).is_slot_active(slot):
+		return out
+	var by: Dictionary = {}
+	for r: Dictionary in (led as ItemLedger).goods_rows(slot, STORE_PREFIX + bid):
+		by[String(r["id"])] = int(by.get(String(r["id"]), 0)) + int(r["count"])
+	for g: String in by:
+		out.append({"good": g, "n": int(by[g])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["n"]) > int(b["n"]) if int(a["n"]) != int(b["n"]) else String(a["good"]) < String(b["good"]))
 	return out
 
 
@@ -455,6 +473,8 @@ static func holding(session: Object, e: Dictionary, today: int) -> Dictionary:
 		var n := int(d["days"])
 		var by := TownModel.fill(TownOwn.word("hold_by_today" if n <= 1 else ("hold_by_tomorrow" if n == 2 else "hold_by_days")), {"n": n})
 		says = TownModel.fill(TownOwn.word("hold_" + String(d["why"])), {"owed": int(e["owed"]), "money": TownOwn._money_word(), "name": String(e["name"]), "town": town, "by": by})
+		if String(d["why"]) != "rent" and int(e["owed"]) > 0:
+			says += " " + TownModel.fill(TownOwn.word("hold_owed_too"), {"owed": int(e["owed"]), "money": TownOwn._money_word()})
 	var kind := "stall" if is_pitch(e) else "shop"
 	return {"id": "%s:%s" % [kind, e["bid"]], "kind": kind, "name": String(e["name"]), "town": town, "sid": TownLife.VALLEY_SID if home else "s%d" % tid,
 		"pos": pos, "till": int(e["till"]), "week": week, "hands": hands, "owed": int(e["owed"]), "lost_in_days": int(d.get("days", -1)),

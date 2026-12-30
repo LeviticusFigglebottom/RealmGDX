@@ -200,6 +200,7 @@
   "rent_paid": "You count out {owed} {money}. The rent is paid.",
   "hold_rent": "{owed} {money} of rent are owed: pay them at {name}, in {town}, {by}, or the place goes to somebody else.",
   "hold_neglect": "Nobody has looked in for weeks: go to {name}, in {town}, {by} and look over the books, or it is let to somebody else.",
+  "hold_owed_too": "{owed} {money} of rent are owed there too.",
   "hold_by_today": "before the day is out",
   "hold_by_tomorrow": "by tomorrow night",
   "hold_by_days": "within {n} days",
