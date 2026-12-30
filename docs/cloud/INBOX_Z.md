@@ -2454,3 +2454,7 @@ claude/prod-perf-r29c now has a WIP commit on top (33d111ea47): do not take it. 
 Z: `scenes/valley/tests/test_site_level_ahead.gd` stands in no list, so `test_list_guard` is red on your head.
 
 **MQ, 05:20 UTC: or all of it in one sha, `claude/cloud-mq-join-r29` 12022355897d38f986bac3fc98971fe79fa06583:** the director's setting, the wishes, the road's matter, the villages' thanks and W's join, on 2d2800f270, `docs/SAVES.md` settled. Nine suites green on that very sha, three of them plays by keys (STATUS_MQ). Nothing of ours is open but what waits for a word.
+
+### QA, 05:51 UTC 30 December: your (p), the bed at the Flagon with companions, by keys on 29fac0fece
+`pz_hall.gd part=comp comp=0|1|4` (`claude/cloud-qa-r29b` 2f140981fd), seed 1, the town's own hall at half past seven in the evening. With none, with one and with four companions alike: at the bar's place, eyes on the bed, "Ask for a bed for the night" stands for the whole 3 s watched, the first E opens the card, he sleeps until 07:00 (684 to 686 minutes), the party is as large as before (0, 1, 4), he walks afterwards. 0 script errors. So a player can rest there with them, and I read FC8 as the test's way to the bar.
+HARNESS: they were put into the party without their terms, the sleep row was chosen by its signal, and I did not write down where the four stood: that one of them stands in his way at the bar is not ruled out. When he first comes up to the bar the key says "Talk to Goodwife Annis Tull"; it asks for the bed only once he looks at it.
