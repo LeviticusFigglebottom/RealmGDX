@@ -1,6 +1,6 @@
-# Result 1230_111145_perf-unseen_gt11b (part, 8 to come, 11:32 UTC, by GT11's second session)
+# Result 1230_111145_perf-unseen_gt11b (part, 8 to come, 11:36 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ b99b382799; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **3 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **3 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:12 UTC: the suites named here; what nobody has named is free.
 
@@ -12,6 +12,8 @@ Still to come: test_ai_round_three, test_flagon_own_hall, test_room_sight, test_
 | test_flagon_look | b99b382799 | pass | 49 | 3.3 | 0 | 0 | 2 |
 | test_room_sight | b99b382799 | RED | 150 | 4.3 | 0 | 1 | 2 |
 | test_stand_tick | b99b382799 | pass | 45 | 3.2 | 0 | 0 | 2 |
+| test_ai_round_three | b99b382799 | RED | 227 | 4.2 | 0 | 3 | 2 |
+| test_room_sight~on_z-r29_8622dc8d | 8622dc8d71 | no such suite on this commit |  |  |  |  |  |
 
 ### test_room_sight, run 1: RED (exit 1)
 ```
@@ -20,5 +22,15 @@ FAIL RS3 13 in the hall, 8 of them drawn, 13 at what they do; 45 meshes in all
 PASS RS5 (planted) the door said to be in the back wall, seen from straight before the true one: missing ["torwald_reed", "garren_pike", "torwald_reed", "garren_pike", "torwald_reed"]
 ROOM SIGHT: 1 failed
 WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_ai_round_three, run 1: RED (exit 1)
+```
+[FAIL] [R3-PERF-02] The AI director's tick holds its headless budget: p95 <= 4 ms and p99 <= 8 ms without a rig build, p95 <= 16 ms with one -- steady={ "n": 21115, "mean": 3.083, "p50": 3.069, "p95": 4.111, "p99": 4.727, "max": 38.762 } with_build={ "n": 35, "mean": 13.954, "p50": 12.576, "p95": 23.068, "p99": 34.014, "max": 34.014 } residents={ "n": 21150, "mean": 1.428, "p50": 1.38, "p95": 2.04
+--- last lines
+  [PASS] [R3-99] Zero script errors and zero orphan nodes after teardown -- errors=0 (before teardown 0) orphans=0 
+AI_ROUND_THREE_RESULT passed=8 failed=1
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
