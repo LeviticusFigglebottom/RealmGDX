@@ -22,7 +22,7 @@
 **Taken by GT9, 04:19 UTC: row 862, test_z_audit2.** It was the only row of the 1093 that stood on nobody's page (all RES pages of this request read together at that hour).
 - **row 916 test_vault_crypt_walk VK3: comes and goes (red, then PASS alone in 110 s). OLD, on GT3's list of reds that are the test's** (STATUS_GT3, handoff of 29 December): not to be chased. The hero is dead (health 0) on the way out. GT6 has it red on 86ae59887d as well, health 0 there too (RES_1229_172820_motion-r29i_gt6).
 - **row 880 test_health_and_minute HM4 "an old save wakes him whole, as before", 1 of 6 checks red:** after loading a save without the fields his health is 23.0, what he had at the save, not full; the clock is at 0:00 as it should be. **OLD: 86ae59887d has the same row with the same numbers.** By reading: the load restores health only when the save holds it (valley_economy_binding.gd:940) and resets nothing else, so quick loading an old save into a running journey leaves him the health he had; Continue from the title was not tried here with such a save.
-- **row 862 test_z_audit2 ZC2: OLD, on the list of reds that are the test's** (STATUS_GT3; INTERFACE names it as known too). No run on 86ae59887d for it.
+- **row 862 test_z_audit2 ZC2: OLD, on the list of reds that are the test's** (STATUS_GT3; INTERFACE names it as known too). The same row is red on 86ae59887d here too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
