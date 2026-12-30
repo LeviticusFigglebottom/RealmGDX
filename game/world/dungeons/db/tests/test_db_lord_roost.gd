@@ -274,7 +274,7 @@ func _roost() -> void:
 			_tick(bl, 2.0)
 			_ok(hero.vitals.hp < h0 - 5.0, "RO6 planted: who steps into it burns", "%.0f" % (h0 - hero.vitals.hp))
 		else:
-			_ok(up and shades == 0 and ev.mode == "ground" and float(rec.reel_t) > 2.0 and String(rec.reel_kind) == "staggered", "RO7 three hits in the air bring it down, and it lies open", "%s, %.1f s" % [ev.mode, float(rec.reel_t)])
+			_ok(up and shades == 0 and ev.mode == "ground" and float(rec.reel_t) > 2.0 and String(rec.reel_kind) == "staggered", "RO7 three hits in the air bring it down, and it lies open", "%s, %.1f s %s, up %s, %d shades, %d hits" % [ev.mode, float(rec.reel_t), rec.reel_kind, up, shades, shot])
 	# RO8
 	bl = _on(mid, mid + Vector3(0, 0, 150))
 	ev = bl.event as LordRoost

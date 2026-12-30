@@ -671,6 +671,12 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 
 
 ## A later phase begins (DbBossLive._phases): one that `tears` has him pull the nearest pillar out; its roof holds a while yet.
+## Does the part he has just come into begin with a move of his own (he goes up, he goes for a pillar)?
+func starts_at_once() -> bool:
+	var row := live.fight.phase_row()
+	return bool(row.get("flies", false)) or bool(row.get("tears", false))
+
+
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_new_part(rec)
