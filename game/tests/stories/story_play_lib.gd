@@ -856,6 +856,30 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 	return pressed
 
 
+## The work he has said he will do with his own hands: he goes to the pin, to each piece he sees lying there, and does it with E.
+## False when there is none, or when a piece could not be done (said as lost).
+func do_work(line_id: String) -> bool:
+	var vs: ValleyStories = ValleyLife.of(v).provider(ValleyStories.NAME)
+	var any := false
+	for _i in 12:
+		var mine: Array = vs.works(v).filter(func(w: Dictionary) -> bool: return String(w["line"]) == line_id)
+		if mine.is_empty():
+			return any
+		var q: Vector3 = mine[0]["pos"][0]
+		await close_all()
+		var left := await go(q, 1.4)
+		var ask := String(StoryEngine.hands_of(StoryEngine.of(v.session).run_of(v.local_slot, line_id)).get("prompt", "")).trim_prefix("[@interact] ")
+		var pr := await find_prompt(q, ask)
+		step("the work: %s" % ask, "%.1f m short; HUD prompt '%s'; goal '%s'" % [left, pr, goal().left(120)])
+		if not pr.contains(ask):
+			lost_here("due, the work", "a piece of the work cannot be done at %s" % q)
+			return false
+		await key(KEY_E)
+		await frames(8)
+		any = true
+	return any
+
+
 ## Plays one line from wherever it stands to an ending, by what is on screen. `line_id` is used only to read the
 ## journal's Active/Settled state (the J screen); `title` is the words the cards and pins carry. Returns
 ## {ending, iterations, walks, sleeps, days}.
@@ -875,6 +899,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			sit_out = false
 			sleeps += 1
 			await sleep_flagon("(he lets the days run out)")
+			continue
+		if await do_work(line_id):
+			meetings += 1
+			await answer_card(title, want, avoid)
+			await idle(1.5)
 			continue
 		var t := read_target_for(title)
 		if t.is_empty():

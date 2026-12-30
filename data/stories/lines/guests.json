@@ -215,10 +215,7 @@
       ],
       "mark": {
         "at": "bridge",
-        "off": [
-          2.5,
-          3.0
-        ],
+        "off": [-2.4, -1.4],
         "prop": "basket",
         "prompt": "Look at the basket by the bridge",
         "title": "For Whoever Waits",
@@ -252,10 +249,7 @@
       ],
       "mark": {
         "at": "hall",
-        "off": [
-          3.5,
-          1.5
-        ],
+        "off": [-2.7, -0.7],
         "prop": "ledger_desk",
         "prompt": "Look at the paper on the desk",
         "title": "Between the Fish and the Pears",
@@ -293,10 +287,7 @@
       ],
       "mark": {
         "at": "bridge",
-        "off": [
-          2.5,
-          3.0
-        ],
+        "off": [-2.4, -1.4],
         "prop": "patrol_barrier",
         "prompt": "Look at the pole",
         "title": "Ours",
@@ -334,10 +325,7 @@
       ],
       "mark": {
         "at": "bridge",
-        "off": [
-          3.0,
-          3.0
-        ],
+        "off": [-2.4, -1.4],
         "prop": "crate",
         "prompt": "Look at the trunk",
         "title": "The Fifteenth",

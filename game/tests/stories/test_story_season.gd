@@ -159,7 +159,7 @@ func _run() -> void:
 			open.append(of.size())
 			for l: String in of:
 				if log.is_empty() or String(log[-1][1]) != l or int(log[-1][0]) != int(e.run_of(0, l)["started"]) - d0:
-					log.append([int(e.run_of(0, l)["started"]) - d0, l, String(e.run_of(0, l).get("cause", "")), String(e.run_of(0, l).get("cause_text", "")), String((e.run_of(0, l)["cast"]["a"] as Dictionary)["name"])])
+					log.append([int(e.run_of(0, l)["started"]) - d0, l, String(e.run_of(0, l).get("cause", "")), String(e.run_of(0, l).get("cause_text", "")), String((e.run_of(0, l)["cast"].get("a", e.run_of(0, l)["cast"].get("foe", {})) as Dictionary).get("name", ""))])
 			_live(e)
 			if reload and k == 33:
 				var e2 := StoryEngine.new()

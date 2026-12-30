@@ -260,10 +260,7 @@
       ],
       "mark": {
         "at": "cottage",
-        "off": [
-          2.5,
-          1.5
-        ],
+        "off": [-2.7, -0.7],
         "prop": "stool",
         "prompt": "Look at the chair by the door",
         "title": "Somebody Else's Name",
@@ -293,10 +290,7 @@
       ],
       "mark": {
         "at": "hall",
-        "off": [
-          -3.0,
-          2.0
-        ],
+        "off": [-2.0, 2.0],
         "prop": "stool",
         "prompt": "Look at the stool",
         "title": "The Worn One",
@@ -330,10 +324,7 @@
       ],
       "mark": {
         "at": "flagon",
-        "off": [
-          3.0,
-          2.5
-        ],
+        "off": [1.4, 2.4],
         "prop": "tax_notice",
         "prompt": "Look at the list",
         "title": "And Others",
@@ -363,10 +354,7 @@
       ],
       "mark": {
         "at": "hall",
-        "off": [
-          2.5,
-          2.5
-        ],
+        "off": [-2.0, 2.0],
         "prop": "pail",
         "prompt": "Look at the ash pail",
         "title": "The Last of It",

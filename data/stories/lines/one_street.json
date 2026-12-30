@@ -265,10 +265,7 @@
       ],
       "mark": {
         "at": "granary",
-        "off": [
-          -2.0,
-          2.5
-        ],
+        "off": [-2.7, -0.7],
         "prop": "sack",
         "prompt": "Look at the sack by the bakehouse",
         "title": "Hers",
@@ -302,10 +299,7 @@
       ],
       "mark": {
         "at": "granary",
-        "off": [
-          -2.0,
-          2.5
-        ],
+        "off": [-2.7, -0.7],
         "prop": "pail",
         "prompt": "Look at the saucer on the step",
         "title": "Washed",
@@ -343,10 +337,7 @@
       ],
       "mark": {
         "at": "granary",
-        "off": [
-          -2.0,
-          2.5
-        ],
+        "off": [-2.7, -0.7],
         "prop": "patrol_barrier",
         "prompt": "Look at the bar",
         "title": "Two, and Then One",

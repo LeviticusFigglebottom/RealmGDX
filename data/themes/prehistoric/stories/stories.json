@@ -27,6 +27,7 @@
   "pin": {
     "lead": "{who} asks for you ({title})",
     "meet": "{who}{when} ({title})",
+    "hands": "{task} ({title})",
     "after": "{who} has a word for you ({title})"
   },
   "wishes": {
@@ -92,6 +93,7 @@
     "dear": "Somebody in {home} asks a good deal more for a good edge than they did before the last sleep.",
     "wedding": "There's been a joining at {place}."
   },
+  "hands_why": "{why} ({done} of {all})",
   "morning": {
     "subtitle": "{title} - after one sleep"
   },

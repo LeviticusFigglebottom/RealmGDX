@@ -28,6 +28,7 @@ var paths: Dictionary = {}         # name -> {want, avoid, endings}
 var path := ""
 var asked := true                  # its lead has to be asked for (false: it comes of itself on the first evening)
 var save_after := 3
+var max_iter := 90
 var live_days := 8
 var last_run: Dictionary = {}      # the run as it stood when the line ended
 var checks := 0
@@ -37,6 +38,11 @@ var fails := 0
 ## [ok, words]: what the ending should have left in the world.
 func world_check(_p: Object, _run_v: Dictionary) -> Array:
 	return [true, ""]
+
+
+## What has to be so before he looks for it (a short line begins on its own day, not on the first).
+func before(_p: Object) -> void:
+	pass
 
 
 ## More to check of the way through ([[id, ok, what, detail], ...]).
@@ -93,7 +99,8 @@ func _play() -> void:
 		await _end(p)
 		return
 	var title := String(StoryEngine.line(line_id).get("title", ""))
-	var r := await p.play_line(line_id, title, way["want"], way["avoid"], 90, save_after, 8 if asked else 0)
+	await before(p)
+	var r := await p.play_line(line_id, title, way["want"], way["avoid"], max_iter, save_after, 8 if asked else 0)
 	var e := StoryEngine.of(p.v.session)
 	var run: Dictionary = e.run_of(p.v.local_slot, line_id)
 	var stages: Array = (run.get("history", []) as Array).map(func(h: Array) -> String: return "%s:%s" % [String(h[1]), String(h[2])])

@@ -212,10 +212,7 @@
       ],
       "mark": {
         "at": "terraces",
-        "off": [
-          3.0,
-          -2.0
-        ],
+        "off": [0.0, 2.8],
         "prop": "stone_stack",
         "prompt": "Look at the bit of wall",
         "title": "The Quits",
@@ -245,10 +242,7 @@
       ],
       "mark": {
         "at": "green",
-        "off": [
-          4.0,
-          3.0
-        ],
+        "off": [-1.4, 2.4],
         "prop": "stool",
         "prompt": "Look at the stool",
         "title": "Where It Was Said",
@@ -282,10 +276,7 @@
       ],
       "mark": {
         "at": "flagon",
-        "off": [
-          -3.0,
-          2.0
-        ],
+        "off": [-1.4, 2.4],
         "prop": "bench",
         "prompt": "Look at the bench",
         "title": "Very Smooth",
