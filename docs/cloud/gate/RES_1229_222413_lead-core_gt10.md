@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 18 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **33 pass, 4 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **33 pass, 5 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 777 to 1089 (every sixth).** GT5 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
@@ -46,6 +46,7 @@
 | test_ws9_census_dungeon | 6cde8006 | pass | 48 | 4.8 | 0 |
 | test_orientation_save_and_multislot | 6cde8006 | pass | 56 | 3.2 | 0 |
 | test_ws3_dialogue_s09 | 6cde8006 | pass | 39 | 3.1 | 0 |
+| test_prop_collision (once more) | 6cde8006 | **FAIL** rc=4 | 104 | 4.5 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -66,6 +67,15 @@
 ```
 
 **test_prop_collision** @ 6cde8006 (rc=4, 98 s)
+```
+  [FAIL] SHAPE :: 16 grounded props to check (10 placed, the raided cart, 5 waystone stones) — found 18
+  [FAIL] REACH :: hunters_trailhead opens from 1.5 m beyond its use point, a spot 1.38 m clear of every prop box — open=false nearest=hunters_trailhead
+  [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
+  [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
+SUMMARY 41/45
+```
+
+**test_prop_collision (once more)** @ 6cde8006 (rc=4, 104 s)
 ```
   [FAIL] SHAPE :: 16 grounded props to check (10 placed, the raided cart, 5 waystone stones) — found 18
   [FAIL] REACH :: hunters_trailhead opens from 1.5 m beyond its use point, a spot 1.38 m clear of every prop box — open=false nearest=hunters_trailhead
