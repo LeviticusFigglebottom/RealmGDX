@@ -1,4 +1,4 @@
-# Result 1230_133024_dungeons_gt11 (part, 3 to come, 13:48 UTC, by GT11)
+# Result 1230_133024_dungeons_gt11 (part, 3 to come, 13:52 UTC, by GT11)
 - branch: claude/prod-dungeons-r29 @ 9f2ddb4d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **2 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -25,7 +25,7 @@
 PRESET CHECK faults=6
 ```
 
-Still to come: test_barrow_road_seed14, test_db_bosses_e2e, test_site_composer (again, alone)
+Still to come: test_barrow_road_seed13 (again, alone), test_barrow_road_seed14, test_db_bosses_e2e
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -34,6 +34,7 @@ Still to come: test_barrow_road_seed14, test_db_bosses_e2e, test_site_composer (
 | test_site_composer | 9f2ddb4d | **FAIL** rc=1 | 262 | 3.8 | 0 | 0 | 2 |
 | test_last_procession_live | 9f2ddb4d | pass | 396 | 5.1 | 0 | 13 | 2 |
 | test_barrow_road_seed13 | 9f2ddb4d | **FAIL** rc=1 | 655 | 4.3 | 0 | 0 | 2 |
+| test_site_composer (again, alone) | 9f2ddb4d | **FAIL** rc=1 | 213 | 3.7 | 0 | 0 | 0 |
 
 **preset_check** @ 9f2ddb4d (rc=1, 97 s)
 ```
@@ -71,4 +72,14 @@ SUMMARY: 49/54 PASS, 5 FAIL
   [FAIL] BR2 careful: 5 falls in 1 journeys
   [FAIL] BR2 steady: 3 falls in 1 journeys
 SUMMARY: 5/9 PASS, 4 FAIL
+```
+
+**test_site_composer (again, alone)** @ 9f2ddb4d (rc=1, 213 s)
+```
+  [FAIL] [CO2:made_bearers_fire_1] walk -- ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  [FAIL] [CO2:made_bearers_fire_1] space -- ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  [FAIL] [CO2:made_bearers_fire_2] walk -- ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+SUMMARY: 49/54 PASS, 5 FAIL
 ```
