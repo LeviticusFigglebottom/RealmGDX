@@ -1,10 +1,10 @@
-# Result 1230_010606_weapons-fin3_gt11b (part, 5 to come, 03:04 UTC, by GT11's second session)
+# Result 1230_010606_weapons-fin3_gt11b (part, 4 to come, 03:46 UTC, by GT11's second session)
 - branch: claude/prod-weapons-r29 @ cd1346cdde; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **6 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **7 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with 1229_234057_weapons-steel (8bb0df89), 1229_235736_weapons-sparks (4512f289) and 1230_004351_weapons-look2 (9e9ed538): all are in this one.
 
-Still to come: test_impact_feel, test_overhaul_p2_perf_and_viewmodel, test_overhaul_p6b_live_combat, test_sk_finesse, test_weapon_fit
+Still to come: test_impact_feel, test_overhaul_p2_perf_and_viewmodel, test_overhaul_p6b_live_combat, test_sk_finesse
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -14,3 +14,4 @@ Still to come: test_impact_feel, test_overhaul_p2_perf_and_viewmodel, test_overh
 | test_blood | cd1346cdde | pass | 33 | 3.1 | 0 | 0 | 1 |
 | test_drop_words | cd1346cdde | pass | 104 | 4.3 | 0 | 0 | 2 |
 | test_every_script_loads | cd1346cdde | pass | 106 | 3.1 | 0 | 0 | 2 |
+| test_weapon_fit | cd1346cdde | pass | 47 | 3.1 | 0 | 0 | 2 |
