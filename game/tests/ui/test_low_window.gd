@@ -53,9 +53,12 @@ func _run() -> void:
 		UiWindowT.planted_no_fold = planted
 		MapT.planted_buttons_first = planted
 		var map := await _open(&"map", 1.75, LOW)
-		var top := page.get_global_rect().position.y - win.panel.get_global_rect().position.y
+		var ground: Control = host.get("_page_ground")
+		var top := ground.get_global_rect().position.y - win.panel.get_global_rect().position.y
+		print("  INFO window %s, tabs %s, links %s, close %s, page %s, in it %s" % [win.panel.get_global_rect(), win.tab_row.get_global_rect(), win.header_extra.get_global_rect(), win.close_button.get_global_rect(), ground.get_global_rect(), page.get_global_rect()])
+		print("  INFO tabs' heights %s" % [win.tab_row.get_children().filter(func(c: Node) -> bool: return (c as Control).visible).map(func(c: Node) -> Array: return [String(c.name), (c as Control).size])])
 		var line: bool = win.close_button.get_global_rect().get_center().y < win.tab_row.get_global_rect().end.y and win.close_button.get_global_rect().get_center().y > win.tab_row.get_global_rect().position.y
-		h.ok((top < 110.0 and line and not win.header_row.visible) != planted, "LW1 %s: the page begins %.0f below the window's edge" % ["planted, one above the other" if planted else "one line", top])
+		h.ok((top < 110.0 and line and not win.header_row.visible) != planted, "LW1 %s: the page begins %.0f below the window's edge, the way out %s" % ["planted, one above the other" if planted else "one line", top, "on the tabs' line" if line else "not on the tabs' line"])
 		var seen := _seen(map.get("_map_canvas"))
 		var of := _seen(page)
 		h.ok((seen.size.y >= of.size.y * 0.5 - 1.0) != planted, "LW2 %s: %.0f of the chart in %.0f of page" % ["planted, the buttons first" if planted else "the chart", seen.size.y, of.size.y])

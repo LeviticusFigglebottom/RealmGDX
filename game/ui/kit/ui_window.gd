@@ -337,7 +337,7 @@ func _keep_tab_words(b: Button) -> void:
 		return
 	var f := b.get_theme_font(&"font")
 	var fs := b.get_theme_font_size(&"font_size")
-	if f == null:
+	if f == null or b.autowrap_mode == TextServer.AUTOWRAP_OFF:
 		return
 	var w := 0.0
 	for word: String in b.text.split(" ", false):
@@ -408,6 +408,11 @@ func _fold(on: bool) -> void:
 			close_button.reparent(header_row, false)
 			header_extra.custom_minimum_size.x = 0.0
 		header_row.visible = not on and not _given
+		for c: Node in tab_row.get_children():
+			if c is Button:                                  # the strip scrolls: a name of two words need not stand on two lines
+				(c as Button).autowrap_mode = TextServer.AUTOWRAP_OFF if on else TextServer.AUTOWRAP_WORD_SMART
+				(c as Button).custom_minimum_size.x = 0.0
+				_keep_tab_words(c as Button)
 	if on and header_extra.has_method(&"row_words_px"):       # in a strip that scrolls sideways the links stand on one line
 		header_extra.custom_minimum_size.x = 0.0
 		header_extra.custom_minimum_size.x = float(header_extra.call(&"row_words_px"))
