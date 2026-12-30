@@ -1,4 +1,4 @@
-# Result 1230_133612_creatures_gt11b (part, 3 to come, 14:19 UTC, by GT11's second session)
+# Result 1230_133612_creatures_gt11b (part, 3 to come, 14:20 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b13 @ a9e2300e58; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **1 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
 
@@ -51,3 +51,5 @@ PASS ES1 planted: a script that calls what is not there is caught
   [PASS] ORPHANS :: no orphan nodes - orphans=0
 SUMMARY 1477/1484
 ```
+
+**game/ai/tests/test_wild_monsters.gd does not parse on this commit: a second variable named "off" in one scope.** It is the one red script of test_every_script_loads too.
