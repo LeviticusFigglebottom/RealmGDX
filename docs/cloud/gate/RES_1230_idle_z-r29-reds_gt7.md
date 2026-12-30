@@ -20,7 +20,8 @@
 - **CURED or never fallen: `test_w_court_live`** is green.
 - **Green: `test_w_travel_live`, `test_n_weave_e2e`**: with `test_w_court_live` all three that GT7 expected to fall on 6cde80064 for their own sleep helper stand on the head.
 - Between requests: `test_w_country_run_live` five times and `test_w_collector_live` three times, which turned from run to run on 6cde80064 (n1 to n5 are only numbers).
-- `test_w_collector_live`: green three times of three here. `test_w_country_run_live`: **red once in five**, CR6 again: a trip of eight hours takes 361 minutes on the visible clock (363 the first time), six hours and a little. A copy that reads the clock again a moment later runs six times, to say whether the two hours come late or never.
+- `test_w_collector_live`: green three times of three here.
+- `test_w_country_run_live` CR6: red once in eleven runs here (five, and six with a probe), once in two on 6cde80064. **By the numbers the game is right and the test compares two days (likely, the red run itself was not caught by the probe).** The post is read on day 1997 ("8.0 hours"), the trip begins on day 1998 at 09:31. The road's hours follow the ground: snow takes a quarter off a walker's pace (`data/world/weather_acts.json`, foot 0.25), so 6 hours in the dry are 8 in snow; and 361 and 363 minutes are those 6 hours and the minute or two that pass meanwhile. When the snow is gone on the second morning the trip is shorter than the post of the day before said. In all other runs the clock takes 482 or 483 minutes for 480. Mend: read the post's hours again just before he sets out, or take `last_trip.minutes`.
 
 ## Red
 - `test_combat_sys` rc 1, 34 s, 0 SCRIPT ERROR, peak 3164 MB, 1 beside at start

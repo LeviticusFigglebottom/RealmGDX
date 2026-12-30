@@ -8,7 +8,7 @@
 - **Put right, 06:42 UTC: `test_life_thief_country` TH6 is no fault of the game either, as far as can be seen.** On the join's head fe6863b68 it is green in two runs of two; "break in" stands on the smithy's card at night (read off by a probe). In between the join mended the tests' town driver (11fb704d5: it shuts any card that stands in the way), the same thing as at the fair. On 6cde80064 itself I did not read the cards, so this is the likely cause, not a proved one. **So GT7's rows leave NO known new fault of the game itself.**
 - **NEW, in the data (1): `test_combat_sys`**, `townsman.strike` has no telegraph (beside the known outlaw_caster).
 - **NEW, but the test's (3):** `test_w_lord_live` (sleeps at the street door; green with the old rooms), `test_life_inheritance` HE6b (looks five seconds too soon), `test_playtest3_wave2` B1 (asks for the old rule of the watch).
-- **Turn from run to run (3), green when repeated:** `test_w_country_run_live`, `test_w_collector_live`, `test_struck_people` SP3.
+- **Turn from run to run (3), green when repeated:** `test_w_country_run_live` (likely the snow of the day before, see RES_1230_idle_z-r29-reds_gt7), `test_w_collector_live`, `test_struck_people` SP3.
 - **OLD (9):** plant_bodies PB6, sk_acts ACT1, sk_balance BL5, life_regard RG3b, life_lines LN1, pleas_left LF2, story_den SW3 and SW4, place_bodies_stand, site_puzzles_by_hand PH1. **Waits for the bake (1):** shipped_cache_fresh.
 - **Notices that never reach the player** (the barrow's hoard, GT14's web that tears): one cause with GT9's row 976, `test_db_bosses_e2e`, where it is proved. A longer waiting list alone does not cure it (tried: 40 lines for 4).
 
