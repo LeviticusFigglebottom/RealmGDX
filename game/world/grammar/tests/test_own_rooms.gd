@@ -8,6 +8,7 @@ extends SceneTree
 ##   OR4  the craft key tells it from the house next door that somebody lives in, and that one's key is what it was
 ##   OR5  the vacant homes of a planned village carry the mark, nobody else's does, and none in a journey of the first country
 ##   OR6  PLANTED: with the builders' pieces unseen and nothing set in, OR1's question finds houses without
+##   OR8  a fire that was set in lies on a hearthstone in the floor, never on boards; PLANTED: on the bare floor it is caught
 ##   OR7  the grown house read back from the cache's words has the same looks and floor
 ##   godot --headless --path game --script res://world/grammar/tests/test_own_rooms.gd -- [types=yurt,villa] [seeds=101,202]
 
@@ -111,6 +112,32 @@ static func outside_fault(a: Dictionary, b: Dictionary) -> String:
 	return ""
 
 
+## The embers set into the house (`plain` has nothing there): [how many, how many of them with wood right under them].
+static func embers(plain: Dictionary, own: Dictionary) -> Array:
+	var vol: VoxelVolume = own["vol"]
+	var was: VoxelVolume = plain["vol"]
+	var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else VoxelPalette.new(&"cottage")
+	var glow := {}
+	var wood := {}
+	for n: StringName in [&"ember", &"lamp", &"fire"]:
+		for v: int in pal.groups.get(n, []):
+			glow[v] = true
+	for n2: StringName in [&"plank", &"dplank", &"oak", &"doak", &"wood"]:
+		for v2: int in pal.groups.get(n2, []):
+			wood[v2] = true
+	var out := [0, 0]
+	var s := vol.get_size()
+	if was.get_size() != s:
+		return out
+	for y in range(1, s.y):
+		for z in s.z:
+			for x in s.x:
+				if glow.has(vol.get_voxel(x, y, z)) and was.get_voxel(x, y, z) == 0:
+					out[0] += 1
+					out[1] += 1 if wood.has(vol.get_voxel(x, y - 1, z)) else 0
+	return out
+
+
 func _grow(rows: Array, i: int) -> void:
 	var r: Array = rows[i]
 	var ctx := {"culture": r[1], "biome": "temperate_meadow", "wealth": r[3]}
@@ -120,7 +147,7 @@ func _grow(rows: Array, i: int) -> void:
 	var f := fault(own)
 	var o := outside_fault(plain, own)
 	_mutex.lock()
-	_rows.append([i, "%s %s %d w%d" % [r[0], r[1], r[2], r[3]], f, o, Time.get_ticks_msec() - t0, str(own["meta"].get("looks", []))])
+	_rows.append([i, "%s %s %d w%d" % [r[0], r[1], r[2], r[3]], f, o, Time.get_ticks_msec() - t0, str(own["meta"].get("looks", [])), embers(plain, own)])
 	_mutex.unlock()
 
 
@@ -160,6 +187,16 @@ func _run() -> void:
 			changed.append("%s: %s" % [g[1], g[3]])
 	_ok(got.size() == rows.size() and not rows.is_empty() and bad.is_empty(), "OR1 OR2 %d houses of %d kinds to buy, each with a bed, a chest and a fire that are walked to: %s" % [rows.size(), rows.size() / seeds.size(), bad])
 	_ok(changed.is_empty(), "OR3 outside each is the house it was: %s" % [changed])
+	var set_in := got.filter(func(g: Array) -> bool: return int(g[6][0]) > 0)
+	var on_boards := set_in.filter(func(g: Array) -> bool: return int(g[6][1]) > 0).map(func(g: Array) -> String: return "%s %s" % [g[1], str(g[6])])
+	OwnRoom.planted = "on_planks"
+	var caught := ""
+	for g2: Array in set_in:
+		if caught == "" and OwnRoom.planted != "":
+			var b0: Array = await _grow_all([rows[int(g2[0])]])
+			caught = String(b0[0][1]) if int(b0[0][6][1]) > 0 else ""
+	OwnRoom.planted = ""
+	_ok(on_boards.is_empty() and (set_in.is_empty() or not only.is_empty() or caught != ""), "OR8 %d fires set in, none on boards: %s; PLANTED: on the bare floor caught in %s" % [set_in.size(), on_boards, caught])
 	if only.is_empty():
 		_marks()
 		_words()
