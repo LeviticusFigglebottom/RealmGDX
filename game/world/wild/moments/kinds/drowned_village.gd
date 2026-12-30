@@ -162,13 +162,22 @@ func _face() -> float:
 ## House `q` stands so far (0 sunk, 1 whole) out of the ground.
 func _raise(q: int, k: float) -> void:
 	var r: Dictionary = _roofs[q]
-	var yaw_h := float(r["yaw"])
 	var p: Vector3 = r["pos"]
+	if not r.has("turned"):                # its door on the side where one comes to it
+		r["turned"] = float(r["yaw"])
+		var least := INF
+		for a: float in [0.0, PI]:
+			var o := local(p + Vector3(-0.5, 0.0, HOUSE.y + 1.3).rotated(Vector3.UP, float(r["yaw"]) + a))
+			var bad := (0.0 if _bare(o.x, o.y, 0.6) else 50.0) - o.y      # free ground, and rather towards the bank
+			if bad < least:
+				least = bad
+				r["turned"] = float(r["yaw"]) + a
+	var yaw_h := float(r["turned"])
 	var y := INF
 	for o: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 		var e := p + Vector3(o.x * HOUSE.x, 0.0, o.y * HOUSE.y).rotated(Vector3.UP, yaw_h)
 		y = minf(y, PlaceMoments.ground(lv, e))
-	thing("house%d" % q, Vector3(p.x, y - 0.1 - 4.6 * (1.0 - k), p.z), yaw_h, HOUSE + Vector2(0.6, 0.6), 4.6, _draw_house.bind(q), true, 1)
+	thing("house%d" % q, Vector3(p.x, y - 0.1 - 4.6 * (1.0 - k), p.z), yaw_h, HOUSE + Vector2(0.6, 0.6), 4.8, _draw_house.bind(q), true, 2)
 	if k >= 1.0:
 		lamp("light%d" % q, Vector3(p.x, y + 1.5, p.z) + Vector3(0.0, 0.0, HOUSE.y + 0.8).rotated(Vector3.UP, yaw_h), "lamp", 1.6, 7.0)
 	else:
@@ -178,25 +187,28 @@ func _raise(q: int, k: float) -> void:
 static func _draw_house(c: PoiCanvas, q: int) -> void:
 	var w := HOUSE.x
 	var d := HOUSE.y
-	box(c, "wall", Vector3(-w, 0.0, -d), Vector3(w, 2.3, d))
+	box(c, "wall", Vector3(-w, 0.0, -d), Vector3(w, 2.5, d))
+	c.clear(c.vi(-w + 0.25), c.gy, c.vk(-d + 0.25), c.vi(w - 0.25), c.vy(2.45), c.vk(d - 0.25))      # one goes in: a room, a bed that has been turned down
+	box(c, "timber", Vector3(-w + 0.3, 0.0, -d + 0.3), Vector3(-w + 1.2, 0.4, -d + 2.2))
+	box(c, "canvas", Vector3(-w + 0.3, 0.4, -d + 0.3), Vector3(-w + 1.2, 0.52, -d + 2.2))
+	box(c, "cloth", Vector3(-w + 0.3, 0.54, -d + 1.0), Vector3(-w + 1.2, 0.62, -d + 2.2))
 	for y in range(c.gy, c.vy(0.7)):                             # as high as it has stood in water
 		for i in range(c.vi(-w), c.vi(w) + 1):
 			if c.h(i, y, 3) < 0.6:
 				c.fill("moss", i, y, c.vk(d), i, y, c.vk(d))
 	for x: float in [-w, 0.75, w - 0.1]:
-		box(c, "timber", Vector3(x, 0.0, d + 0.02), Vector3(x + 0.12, 2.3, d + 0.12))
-	box(c, "timber", Vector3(-w, 2.2, d + 0.02), Vector3(w, 2.35, d + 0.12))
-	box(c, "dark", Vector3(-0.45 - 0.5, 0.0, d - 0.02), Vector3(-0.5 + 0.45, 1.95, d + 0.03))      # the door is open, and it is warm inside
-	box(c, "lamp", Vector3(-0.8, 0.9, d - 0.02), Vector3(-0.35, 1.5, d + 0.03))
-	box(c, "plank", Vector3(-1.05, 0.0, d + 0.05), Vector3(-0.98, 1.95, d + 0.5))
+		box(c, "timber", Vector3(x, 0.0, d + 0.02), Vector3(x + 0.12, 2.5, d + 0.12))
+	box(c, "timber", Vector3(-w, 2.4, d + 0.02), Vector3(w, 2.55, d + 0.12))
+	c.clear(c.vi(-1.0), c.gy, c.vk(d - 0.3), c.vi(0.0), c.vy(2.1), c.vk(d + 0.12))      # the door stands open
+	box(c, "plank", Vector3(-1.2, 0.0, d + 0.05), Vector3(-1.1, 2.0, d + 0.5))
 	box(c, "lamp", Vector3(1.05, 1.0, d - 0.02), Vector3(1.65, 1.6, d + 0.06))
 	box(c, "timber", Vector3(1.3, 1.0, d + 0.02), Vector3(1.38, 1.6, d + 0.1))
 	var n := 13
 	for s in n:                                                  # a roof along x, some courses of it green
 		var z := (d + 0.45) * (1.0 - float(s) / float(n))
-		var y1 := 2.3 + 1.9 * float(s) / float(n)
+		var y1 := 2.5 + 1.9 * float(s) / float(n)
 		box(c, "roof" if (s + q) % 5 != 0 else "moss", Vector3(-w - 0.3, y1, -z), Vector3(w + 0.3, y1 + 0.15, z))
-	box(c, "stone", Vector3(w - 0.7, 2.6, -0.3), Vector3(w - 0.2, 4.4, 0.2))
+	box(c, "stone", Vector3(w - 0.7, 2.8, -0.3), Vector3(w - 0.2, 4.6, 0.2))
 
 
 ## Ground that is free for half a metre round, off the boards: where the land itself is what one stands on.
