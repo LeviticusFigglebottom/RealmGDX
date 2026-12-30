@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 12 to come, 07:43 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 11 to come, 07:46 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -58,7 +58,7 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - **PH6, s6_site_31 (warren, 8 rooms) cannot be finished by the bot:** many_way_lock pz0 in L0R06, "not to be got at: L0 pz0/key0 (0 places near it)", "no way to it". The key seems to lie where nobody can stand near it, so a player may be held up as well. A place to look at by eye.
 - **The same fault in three places: s6_site_31, s6_site_38 (barrow, L0R08) and s8_site_10 (haunted_manor, L1R07).** Each time the many_way_lock, each time its key0 with "0 places near it". This is a fault of how the lock is laid in a room, not of the country; the wide one has more dungeons, so it is met more often. For the dungeons lane.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand_b07, test_site_puzzles_by_hand_b08, test_site_puzzles_by_hand_b09, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -144,6 +144,7 @@ Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 
 | test_site_puzzles_by_hand (PH6, seed 5) | 580f8a80 | **FAIL** rc=1 | 2575 | 4.6 | 0 | 0 | 2 |
 | test_site_puzzles_by_hand (PH6, s3_site_28 again) | 580f8a80 | **FAIL** rc=1 | 546 | 4.3 | 0 | 0 | 2 |
 | test_site_puzzles_by_hand (PH6, seed 6) | 580f8a80 | **FAIL** rc=1 | 2482 | 4.5 | 0 | 0 | 2 |
+| test_site_puzzles_by_hand (PH6, seed 7) | 580f8a80 | **FAIL** rc=1 | 2143 | 4.6 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -458,4 +459,10 @@ SUMMARY: 25/27 PASS, 2 FAIL
   [FAIL] PH6 s6_site_31 warren: 1 puzzles, 8 rooms, 3 min -- ["pz0 many_way_lock L0 L0R06"] ["not to be got at: L0 pz0/key0 (0 places near it)", "puzzle stopped: L0 pz0 many_way_lock at key0 (no way to it)"] (20791 ms)
   [FAIL] PH6 s6_site_38 barrow: 4 puzzles, 23 rooms, 10 min -- ["pz0 many_way_lock L0 L0R08"] ["not to be got at: L0 pz0/key0 (0 places near it)", "puzzle stopped: L0 pz0 many_way_lock at key0 (no way to it)"] (81957 ms)
 SUMMARY: 63/66 PASS, 3 FAIL
+```
+
+**test_site_puzzles_by_hand (PH6, seed 7)** @ 580f8a80 (rc=1, 2143 s)
+```
+  [FAIL] PH1 5145 tangles, every one has a way on -- ["s1_site_31 pz2 pressure_plates: [\"plate1\", (0.0, 0.0)] refused in "]
+SUMMARY: 61/62 PASS, 1 FAIL
 ```
