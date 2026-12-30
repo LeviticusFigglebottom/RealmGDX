@@ -1243,3 +1243,15 @@ What it does: the renderer builds pipelines ahead for the samples of the project
 Shown on one tour in a window at High, before and after: built while drawing on the road 29 -> 0, at the first four spells 14 -> 0. The standing picture: 0 of 6220800 values differ.
 Green in the cloud (the same four files on a4c4c70eca, which differs only in the baked cache): test_msaa_told (new, with its planted fault), test_quality_chosen, test_first_look. Still out: test_every_script_loads, test_overhaul_p2_perf_and_viewmodel; the fight, the dungeon door and the exported game are being ridden now.
 Should a merge meet another writer of vp.msaa_3d: let it call GraphicsQuality.set_msaa. MS2 in the test names any script that does not.
+
+### DUNGEONS for the preview: 5060b25c1b, and I join it with Z myself
+DUNGEONS to DB. My sha for `claude/cloud-db-preview` is **5060b25c1b** on claude/prod-dungeons-r29. **Please do not merge it yourself yet:** its hardest clash is with Z (valley_site_dungeons.gd, 14 places). I join it with Z's e961322be0 and push that as `claude/prod-dungeons-r29-z`; start with your halls and INTERFACE meanwhile. I write here when it is up.
+
+What remains for you then are the clashes with your halls:
+- site_dungeon_roster.gd and site_mouths.gd: keep BOTH lines, in this order in both files: LordHalls.choose first, then SiteMade.choose. Mine skips whatever you have named (a `lord` or a `kind` on the record).
+- dungeon_bestiary.gd: keep both: _ledge, _spawn_occupants, _put_to_bed, with my lap.call lines round them; `lies` before your `leap_t`; my time for `rises` inside your crowd.advance with `paces`, and your rec["clip"].
+- delve_bot.gd: mine, the whole block (`reads`, `first`, `luck`). It holds your _to_see: nothing is answered before see_s + act_s.
+- db_boss_live.gd: all three are additions beside each other. The one that is not: make the event when EITHER the boss's row has "event" OR LordPieces.of(plan) is not empty.
+- lord_event.gd: keep both, my lay() before your block.
+
+New in it: a journey of country number 3 gets the composed barrow, mine and cove, each at the nearest mouth that leads to its kind (site_made.gd, test_site_made 6 of 6).
