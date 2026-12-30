@@ -93,8 +93,8 @@ static func surface_at(world: ValleyWorld, at: Vector3) -> int:
 
 
 ## What a step at `at` is heard on: the boards of a hall that stands there, and otherwise surface_at. (The planks of the Flagon lie a
-## finger over the green, and who asked for the ground heard him walk indoors on grass and earth.) For the ear alone: a floor
-## changes nothing for blood, hooves or roads, which ask for the ground.
+## finger over the green, and who asked for the ground heard him walk indoors on grass and earth.) For the ear, a foot's and a hoof's: a floor
+## changes nothing for blood or roads, which ask for the ground.
 static func underfoot(world: ValleyWorld, at: Vector3) -> int:
 	if world != null and at.is_finite() and world.landscape != null and world.landscape.in_tavern(at):
 		return VoxelPalette.Surface.WOOD
