@@ -1,4 +1,4 @@
-# Result 1230_200256_worldgen_gt3 (final, 20:20 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (final, 20:21 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_towns_whole, only=old_empire:1: ALL GREEN on 508504155c.** SCRIPT ERROR lines: 0. The whole output:
@@ -47,6 +47,25 @@ DUMP old_empire:3:5 settlement_hamlet_4 Ulobrook town of fjordfolk, 59 houses, 5
 DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 14 quarters, ruled by realm, river 2781 m, water 999 m, walls 148, wealth 3
 TIME 66672 ms
 ```
+
+**test_settlement_placement, each settlement with a fault and its lines, uncut:**
+
+```
+       seed 1 hamlet_2 imperial city: 153 buildings, misses { "compound_castle": 1, "taken": 4183, "street": 622, "door": 22, "relief": 29, "outline": 192, "row": 170 }, 1 faults
+         wall hamlet_2: a road runs into it at (-324, 64)
+       seed 2 hamlet_2 fenfolk town: 79 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "street": 467, "taken": 3309, "outline": 201, "relief": 1, "door": 16, "row": 20 }, 2 faults
+         hamlet_2 square: the stalls stand in no row
+         hamlet_2 square: the stalls stand in no row
+       seed 2 hamlet_2 canopy_kin town: 79 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "street": 436, "taken": 3726, "outline": 320, "relief": 12, "door": 18, "wet": 1, "row": 61 }, 4 faults
+         prop hamlet_2: bench at (-529.8, 351.0) has its front to the wall of settlement_hamlet_2_b7
+         prop hamlet_2: bench at (-544.2, 359.0) has its front to the wall of settlement_hamlet_2_b3
+         hamlet_2 square: the stalls stand in no row
+         hamlet_2 square: the stalls stand in no row
+FAIL nothing loose, nothing askew: 7 faults { "wall": 1, "hamlet_2": 4, "prop": 2 }
+SUMMARY 1 FAILED
+```
+
+No line with "off its land" is left; 8 faults on 3d04f91a1e (1230_180823), 7 here, none of the old kinds.
 
 5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 

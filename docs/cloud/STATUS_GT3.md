@@ -1328,3 +1328,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 20:10 UTC: GT3 takes 1230_200915 (c51369ff, urgent): all four runs of duel2.
 - 2026-12-30 20:15 UTC: 1230_200915 (urgent): old/old 4 of 10, old/new 4, new/old 0, new/new 0. It is plain_min_s and blows_apart_s, not the reader; which of the two runs now.
 - 2026-12-30 20:18 UTC: 1230_200915, the cause: blows_apart_s 0.6 alone, 0 of 10; plain_min_s 0.7 alone, 5 of 10 (the old game 4). RES_1230_200915_dungeons-duel_gt3.
+- 2026-12-30 20:21 UTC: heartbeat (running: 1230_194808_worldgen_gt3 test_quarter_edge_places, 1230_174953_motion_gt3 test_prop_collision, 1230_174953_motion_gt3 test_prop_solids; 11 waiting)
