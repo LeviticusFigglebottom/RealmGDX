@@ -646,3 +646,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 12:47 UTC (running: 1230_124153_slopes-notches_gt4 test_falls_footing,1230_124153_slopes-notches_gt4 test_falls_rim,1230_124538_worldgen_gt4 data_tools, whole; 7 waiting)
 - heartbeat 2026-12-30 13:05 UTC (running: 1230_124538_worldgen_gt4 data_tools, whole,1230_124538_worldgen_gt4 test_quarter_edge_places, listed,1230_124538_worldgen_gt4 test_homes_inside, listed,1230_124538_worldgen_gt4 test_rooms_audit, listed; 9 waiting)
 - heartbeat 2026-12-30 13:23 UTC (running: 1230_124538_worldgen_gt4 data_tools, whole,1230_124538_worldgen_gt4 test_pass_pages_kept, listed,1230_124538_worldgen_gt4 test_place_ground, listed,1230_124538_worldgen_gt4 test_place_room, listed; 10 waiting)
+- heartbeat 2026-12-30 13:41 UTC (running: 1230_132037_worldgen_gt4 test_settlement_planner run 2, old; 5 waiting)
