@@ -8,6 +8,7 @@ extends TownFighters
 var folk: LandFolk = null
 var horn: LandHorn = null
 var traces: LandTraces = null
+var kin: LandKin = null
 var graves: LandGraves = null
 var named_now := false                # was his face known in the deed of this moment (no hood)?
 var _book_s := 0.0
@@ -56,6 +57,7 @@ func _init(lv: Node) -> void:
 	dead = Bodies.new(self)
 	horn = LandHorn.new(self)
 	traces = LandTraces.new(self)
+	kin = LandKin.new(self)
 
 
 func book() -> LandDead:
@@ -84,6 +86,7 @@ func tick(dt: float) -> void:
 	if crowd == null or crowd.clock == null:
 		return
 	_keep_book(lv, crowd, dt)
+	kin.tick(dt)
 	if crowd.live_towns().is_empty() and rows.is_empty() and dead.bodies.is_empty():
 		return
 	if folk == null:
@@ -163,6 +166,8 @@ func _happened(x: Dictionary) -> void:
 ## The place speaks of it, and after some days the next ones do (TownMemory).
 func _talked_of(d: Dictionary, kind: String) -> void:
 	var lv := valley()
+	if kind == "blood":
+		kin.owed(d)
 	TownMemory.note(lv.session, lv.local_slot, int(String(d["sid"])), TownMemory.ALL, kind, "%s|%s" % [d["name"], d["place"]])
 
 

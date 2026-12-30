@@ -35,6 +35,7 @@ var dead: Dictionary = {}
 var heirs: Dictionary = {}
 var graves: Array = []
 var hurt: Dictionary = {}
+var kin: Array = []                          # [{dead, place, sid, culture, day}]: whose house will send somebody to meet him, and from which day on (LandKin)
 var fell: Dictionary = {}
 var stain: Dictionary = {}                  # slot (text) -> the tick since which there is blood on him (LandTraces)
 var left: Dictionary = {}
@@ -80,6 +81,7 @@ func _clear() -> void:
 	graves = []
 	hurt = {}
 	fell = {}
+	kin = []
 	stain = {}
 	left = {}
 	road.clear()
@@ -370,7 +372,7 @@ func on_leave_slot(_s: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
-		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "stain": stain.duplicate(), "left": left.duplicate(true)}
+		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "stain": stain.duplicate(), "kin": kin.duplicate(true), "left": left.duplicate(true)}
 	if not road.is_empty():
 		out["road"] = road.to_save()
 	return out
@@ -405,6 +407,9 @@ func load_shared_dict(v: Variant) -> Dictionary:
 		if g is Dictionary and String((g as Dictionary).get("name", "")) != "":
 			graves.append({"at": maxi(0, int(g.get("at", 0))), "rec": String(g.get("rec", "")), "sid": String(g.get("sid", "0")), "name": String(g["name"]), "sex": String(g.get("sex", "m")), "age": int(g.get("age", 0)),
 				"day": int(g.get("day", 0)), "culture": String(g.get("culture", "")), "key": String(g.get("key", ""))})
+	for k: Variant in (src["kin"] as Array if src.get("kin") is Array else []):
+		if k is Dictionary and (k as Dictionary).has("dead"):
+			kin.append({"dead": String(k["dead"]), "place": String(k.get("place", "")), "sid": String(k.get("sid", "0")), "culture": String(k.get("culture", "")), "day": int(k.get("day", 0)), "met": bool(k.get("met", false))})
 	for s: Variant in _part(src, "stain"):
 		stain[String(s)] = int(src["stain"][s])
 	for id: Variant in _part(src, "fell"):
