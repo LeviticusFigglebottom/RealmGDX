@@ -50,7 +50,8 @@ static func list_words(ids: Array) -> String:
 
 ## The teachers of a whole country, by place: {sid: plan}. `places`: [{town, businesses, residents}]. The small places first, and each takes
 ## before all what no other place has yet: the next village teaches something else.
-static func plan_all(seed: int, places: Array, mine: Dictionary = {}) -> Dictionary:
+## `day`: where the travelling master is depends on it (_on_the_road).
+static func plan_all(seed: int, places: Array, mine: Dictionary = {}, day := 0) -> Dictionary:
 	var order := places.map(func(e: Dictionary) -> Array: return [TownCatalog.tier_index(String(e["town"]["tier"])), int(e["town"].get("entity", 0)), e])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	var out := {}
@@ -62,7 +63,48 @@ static func plan_all(seed: int, places: Array, mine: Dictionary = {}) -> Diction
 		for t: Dictionary in p:
 			for s: String in t["skills"]:
 				near[s] = true
+	var far := _on_the_road(seed, order.map(func(row: Array) -> Dictionary: return row[2]), out, day)
+	if not far.is_empty():
+		out[String(far["sid"])] = [far] + (out[String(far["sid"])] as Array)
 	return out
+
+
+const ROAD_ID := "road:mages"
+static var planted_no_road := false      # tests: nobody travels, as until 30 December
+
+
+## The week of `day`, as the travelling master counts it.
+static func road_week(day: int) -> int:
+	return int(floorf(float(day) / float(maxi(1, int((rules().get("road", {}) as Dictionary).get("days", 7))))))
+
+
+## The schools of the mages' house are taught in every journey (the lead, 25 December): while no place of the country has one, a master
+## travels, a week at the inn of each place in turn, under one name and one id wherever that is, so his pupil stays his pupil. {} else.
+static func _on_the_road(seed: int, places: Array, plans: Dictionary, day: int) -> Dictionary:
+	var r: Dictionary = rules().get("road", {})
+	if r.is_empty() or planted_no_road:
+		return {}
+	for p: Array in plans.values():
+		for t: Dictionary in p:
+			if (r["magic"] as Array).all(func(m: String) -> bool: return (t["magic"] as Array).has(m)):
+				return {}
+	var stops: Array = []
+	for e: Dictionary in places:
+		var town: Dictionary = e["town"]
+		var taken: Array = (plans.get(String(town["sid"]), []) as Array).map(func(t: Dictionary) -> String: return String(t["bid"]))
+		var used := {}
+		for bid: String in taken:
+			used[bid] = true
+		var b := _house_of(r, e["businesses"], used)
+		if not b.is_empty() and bool(town.get("own_people", false)):
+			stops.append([town, b])
+	if stops.is_empty():
+		return {}
+	var at: Array = stops[posmod(RealmRng.draw_int_range(seed, 0, RealmRng.STREAM_TWN_LIFE, SALT + 95, 0, 0, stops.size() - 1) + road_week(day), stops.size())]
+	var names: Array = words().get("road_who", [])
+	return {"id": ROAD_ID, "sid": String(at[0]["sid"]), "school": "road", "who": String(names[RealmRng.draw_int_range(seed, 0, RealmRng.STREAM_TWN_LIFE, SALT + 96, 0, 0, names.size() - 1)]) if not names.is_empty() else "",
+		"key": "", "bid": String(at[1]["bid"]), "house": String(at[1]["name"]), "building_id": String(at[1]["building_id"]), "town": String(at[0].get("name", "")),
+		"skills": r["skills"], "magic": r["magic"], "level": int(r["level"]), "price": int(r["price"]), "ask": r["ask"], "dark": false}
 
 
 ## Every teacher of `town` (TownLife.towns: the town, its businesses), its people in `residents` (a cast's); `near`: {skill: true} taught in

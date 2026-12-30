@@ -55,6 +55,28 @@
   }
  },
  "most_dark": 1,
+ "road": {
+  "doc": "The master who travels while no place of the country has the mages' house (a journey without a city near): `days` in each place with one of the houses in `at`, in their order.",
+  "id": "road",
+  "at": [
+   "inn",
+   "tavern"
+  ],
+  "days": 7,
+  "level": 100,
+  "price": 125,
+  "skills": [
+   "elements"
+  ],
+  "magic": [
+   "cold",
+   "earth"
+  ],
+  "ask": {
+   "kind": "coin",
+   "cp": 60
+  }
+ },
  "dark": {
   "from": 20,
   "to": 5,
