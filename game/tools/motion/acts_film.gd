@@ -4,6 +4,8 @@ extends "res://tools/motion/jump_guard_film.gd"
 ##   godot --path game --fixed-fps 60 --script res://tools/motion/acts_film.gd -- out=<dir>
 
 const ACTS := [[&"chain", 1.6], [&"hook_stuck", 2.4], [&"swings_over", 1.1]]
+## Fear and a wound (FearActs): [what, seconds, pace]; the last third of each he goes back to standing.
+const FEARS := [[&"startled", 1.2, 0.0], [&"begs", 2.4, 0.0], [&"flees", 4.6, 4.3], [&"hurt", 1.8, 0.0], [&"hurt_walks", 1.8, 1.4]]
 
 
 func _run() -> void:
@@ -46,16 +48,24 @@ func _run() -> void:
 	for i in 120:
 		rig.set_pose(an.evaluate(1.0 / 60.0))
 		await process_frame
-	for act: Array in ACTS:
+	for act: Array in ACTS + FEARS:
 		var rows: Array = []
 		(rig.held(&"weapon_r") as Node3D).visible = act[0] == &"chain"
 		for from: Vector3 in [Vector3(1.8, 1.5, 4.6), Vector3(5.0, 1.3, 0.4)]:
 			var row: Array = []
 			var n := int(float(act[1]) * 60.0)
 			for i in n + 1:
+				var fears := act.size() > 2
+				if fears:
+					var on := i < n * 2 / 3
+					an.fear = act[0] if on and not String(act[0]).begins_with("hurt") else &""
+					an.hurt = on and String(act[0]).begins_with("hurt")
+					an.speed = float(act[2])
+					an.local_vel = Vector3(0.0, 0.0, an.speed)
 				var pose := an.evaluate(1.0 / 60.0)
-				PersonActs.lay(pose, act[0], float(i) / n, i / 60.0)
-				rig.transform = PersonActs.placed(Transform3D.IDENTITY, act[0], float(i) / n)
+				if not fears:
+					PersonActs.lay(pose, act[0], float(i) / n, i / 60.0)
+				rig.transform = Transform3D.IDENTITY if fears else PersonActs.placed(Transform3D.IDENTITY, act[0], float(i) / n)
 				rig.set_pose(pose)
 				_own.look_at_from_position(from, Vector3(0, 0.95, 0))
 				await process_frame

@@ -9,7 +9,7 @@ extends RefCounted
 ## Poses in degrees, fists in the trunk's frame (RigPoseKit's board).
 
 const KINDS: Array[StringName] = [&"startled", &"begs", &"flees"]
-const COMES := {&"startled": 10.0, &"begs": 6.0, &"flees": 5.0}      # 1/s
+const COMES := {&"startled": 8.5, &"begs": 6.0, &"flees": 5.0}      # 1/s
 const GOES := 5.0
 const HURT_K := 6.0
 const LOOKS_BACK_S := 2.3
