@@ -99,4 +99,4 @@ def test_every_deed_is_asked_for_by_the_game():
                      + [(ROOT / t).read_text("utf-8") for t in NAMED_IN])
     lost = [r["when"] for r in hb.rows_of(ROOT) if "when" in r and not called(r["when"], code)]
     assert not lost, lost
-    assert not called("no.such.deed", code), "planted: a deed nobody asks for is found"
+    assert not called("unheard.of.deed", code), "planted: a deed nobody asks for is found"

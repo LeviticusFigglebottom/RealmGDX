@@ -17,6 +17,7 @@ const Roost := preload("res://world/dungeons/db/tests/test_db_lord_roost.gd")
 class Scene extends Node3D:
 	var audio_bridge: WorldAudioBridge = null
 	var player_actor: Node3D = null
+	var _hitstop_t := 0.0
 
 
 var _pass := 0
@@ -227,7 +228,6 @@ func _struck(bl: DbBossLive, hooks: CombatFeelHooks, with := {}) -> Array:
 
 func _unhurt(plan: Dictionary) -> void:
 	var hooks := CombatFeelHooks.new()
-	_s.add_child(hooks)
 	hooks.bind(_s, 0)
 	var bl := _begun(plan)
 	var rec := bl.boss_rec()
@@ -263,7 +263,6 @@ func _unhurt(plan: Dictionary) -> void:
 	v.now += 1.0
 	v.watch_fighters([row.merged({"hp": 90.0, "unhurt": false}, true)])
 	_ok("LS3", held and v.said.size() == 1 and String(v.said[0]["kind"]) == "hurt", "he cries under a blow that goes in, not under one that does not", str(v.said))
-	hooks.queue_free()
 
 
 # ------------------------------------------------------------------ the pillar
@@ -323,7 +322,7 @@ func _dragon(plan: Dictionary) -> void:
 			down[1] = _at("beast_falls")
 			down[2] = ((rec.cell as Vector3).y - ev._mid.y) / 16.0
 		return ev.mode == "offer")
-	_ok("LS5", _cues() == ["wings_great", "wings_great", "beast_falls"] and float(down[2]) < 0.6 and _flat(down[1], bl.best.cell_to_world(rec.cell)) < 0.5, "it comes: wings over him, wings as it sinks, and its weight as its feet touch", "%s, %.2f m up" % [_cues(), down[2]])
+	_ok("LS5", _cues() == ["wings_great", "wings_great", "wings_great", "beast_falls"] and float(down[2]) < 0.6 and _flat(down[1], bl.best.cell_to_world(rec.cell)) < 0.5, "it comes: wings over him (its shadow, and its first words' own), wings as it sinks, and its weight as its feet touch", "%s, %.2f m up" % [_cues(), down[2]])
 	_s.audio_bridge.clear_event_log()
 	bl.use("offer", 0)
 	_ok("LS5", _cues() == ["beast_leaps", "wings_great"], "let go it throws itself off, and beats its wings", str(_cues()))
