@@ -48,12 +48,15 @@ def suites(root=ROOT, found={}):
 
 
 def by_whom(r, root=ROOT):
-    """Who met a row: "QA" on a page of theirs, "suite" when only a suite that presses keys did and a page of the gate says how it ended
+    """Who met a row: "QA" on a page of theirs, "SP" when a driver of the
+    ledger's graders did (game/tests/gauges/rows, with the page RES_SP_<commit>), "suite" when only a suite that presses keys did and a page of the gate says how it ended
     (the lead's order of 30 December 2026 lets such suites count; before it only a play did), "" when nobody."""
     e = r["evidence"]
     unplayed = re.search(r"no QA play|(not (yet|played) by|not.{0,12} yet by) QA|QA (has|have) not|nobody of QA|not played by QA", e + " " + r["measured"])
     if not unplayed and re.search(r"qa/(play/)?(PLAY|AUDIT|ROWS|LOOK|WORLDS|LANDS)_|\b(PLAY|AUDIT|ROWS)_|\bSTATUS_QA\b", e):
         return "QA"
+    if "RES_SP_" in e and any(os.path.exists(os.path.join(root, "game/tests/gauges/rows", n)) for n in re.findall(r"\b[a-f]_\w+\.gd", e)):
+        return "SP"
     if re.search(r"\bRES_\w+", e) and any(presses(suites(root).get(n, ""), root) for n in re.findall(r"\btest_\w+", e)):
         return "suite"
     return ""
