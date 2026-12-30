@@ -1,10 +1,10 @@
-# Result 1230_034024_slopes-head_gt11 (part, 6 to come, 03:55 UTC, by GT11)
+# Result 1230_034024_slopes-head_gt11 (part, 5 to come, 03:56 UTC, by GT11)
 - branch: claude/prod-slopes-r29 @ ba0d5da3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **5 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, first session: all eleven suites; test_rock_in_country and test_rock_body first.
 
-Still to come: test_ai_round_three, test_herds_unseen, test_horse_ride, test_nature, test_walk_round_live, test_wild_monsters
+Still to come: test_ai_round_three, test_herds_unseen, test_horse_ride, test_nature, test_walk_round_live
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,3 +13,4 @@ Still to come: test_ai_round_three, test_herds_unseen, test_horse_ride, test_nat
 | test_every_script_loads | ba0d5da3 | pass | 99 | 2.9 | 0 | 0 | 2 |
 | test_rock_bars | ba0d5da3 | pass | 227 | 4.1 | 0 | 1 | 2 |
 | test_falls_rim | ba0d5da3 | pass | 92 | 4.0 | 0 | 1 | 2 |
+| test_wild_monsters | ba0d5da3 | pass | 61 | 2.9 | 0 | 0 | 2 |
