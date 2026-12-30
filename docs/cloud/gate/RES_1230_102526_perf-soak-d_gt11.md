@@ -1,4 +1,4 @@
-# Result 1230_102526_perf-soak-d_gt11 (part, 1 to come, 10:59 UTC, by GT11)
+# Result 1230_102526_perf-soak-d_gt11 (final, 11:01 UTC, by GT11)
 - branch: claude/prod-perf-soakdiag-d @ 825c4af5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **0 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -22,13 +22,17 @@ SOAKPART t=37 hour=20:00 phase=town total=63 parts={ "residents": 45, "traffic":
   [PASS] [SOAK-07] Zero script errors in the five minutes and zero orphan nodes after teardown -- errors=0 (during the run 0) orphans=0 
 ```
 
-Still to come: test_valley_soak_again
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_valley_soak | 825c4af5 | **FAIL** rc=1 | 186 | 4.5 | 0 | 2 | 1 |
+| test_valley_soak (again, alone) | 825c4af5 | **FAIL** rc=1 | 147 | 4.4 | 0 | 2 | 0 |
 
 **test_valley_soak** @ 825c4af5 (rc=1, 186 s)
 ```
   [FAIL] [SOAK-06] Residents walked their routines and the AI drew at most 60 meshes -- walking_samples=176 peak_drawn_meshes=63
+```
+
+**test_valley_soak (again, alone)** @ 825c4af5 (rc=1, 147 s)
+```
+  [FAIL] [SOAK-06] Residents walked their routines and the AI drew at most 60 meshes -- walking_samples=202 peak_drawn_meshes=63
 ```
