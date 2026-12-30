@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 2 to come, 18:23 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 1 to come, 18:27 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: BEFORE_a73f4df054_not_the_commit_n_city_day, WJOIN_32a2db11e7_not_the_commit_n_city_day.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: WJOIN_32a2db11e7_not_the_commit_n_city_day.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -146,10 +146,11 @@ NOTE abroad under the curfew: Dunric Achdhu walk, home, works at , hours [0, 0, 
 NOTE of the drawn, walking: 47 by the plain day, 9 (sums of eight rounds); in the whole town 800 and 864
 ```
 
-5 pass, 10 not; SCRIPT ERROR lines 1; leaks at exit: none
+6 pass, 10 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| BEFORE_a73f4df054_not_the_commit_n_city_day | PASS | 109 | 3.1 | 2 |
 | JOIN_b03e855c80_not_the_commit_n_city_day | **red** | 129 | 3.2 | 2 |
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
 | PARENT_1ecceb15b_not_the_commit_n_city_day | **red** | 140 | 3.2 | 2 |
