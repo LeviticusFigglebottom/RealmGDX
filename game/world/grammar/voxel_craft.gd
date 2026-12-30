@@ -227,10 +227,18 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 var surfaces_only := false
 
 
-func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
-	if surfaces_only and vol.has_method(&"mesh_surfaces"):
-		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
-	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
+func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3, whole: VoxelVolume = null) -> Dictionary:
+	if not vol.has_method(&"mesh_surfaces"):
+		return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
+	var surfs: Array = vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())
+	PaneSides.mark(surfs, whole if is_instance_valid(whole) else vol, offset)
+	if surfaces_only:
+		return {"surfaces": surfs}
+	var mesh := ArrayMesh.new()
+	for sf: Array in surfs:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0])
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if bool(sf[1]) else "solid")
+	return {"mesh": mesh}
 
 
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
@@ -278,7 +286,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S)
+	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S, p.vol)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
