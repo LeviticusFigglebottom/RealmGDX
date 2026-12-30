@@ -3,8 +3,9 @@
 Order of the lead, 30 December, 11:55 UTC: such a place must feel like the seat of a small realm the first time he walks in. Branch
 `claude/cloud-ct-first-seat`, on `claude/cloud-ct-batch12`. Works in today's country and in number 5; no `chronicle/` change.
 
-**How often:** New Journey, Frontier Colonies, eleven seeds: 12 capitals within a walk, 9 of them villages, 3 towns. The other presets have
-fewer (`world/settlement/tools/seat_count.gd` lists them, with their people). A city that is a capital has its great seat and its court and is not meant here.
+**How often:** New Journey, eleven seeds each of four presets: 29 capitals within a walk, 12 of them villages, 7 towns, 10 cities. Nine of the
+twelve villages are in Frontier Colonies. (`world/settlement/tools/seat_count.gd` lists them, with their people.) A capital that is a city has its great
+seat and its court and is not meant here.
 
 | | What it is | Where from |
 | --- | --- | --- |
