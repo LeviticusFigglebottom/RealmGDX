@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 3 to come, 04:37 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 2 to come, 04:39 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **72 pass, 8 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 23
+- **73 pass, 8 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 23
 
-**Taken by GT14, still to come:** test_villains_journey, test_wild_scenic_reach, test_place_worth. What is not named is free.
-Running now: test_villains_journey, test_wild_scenic_reach
+**Taken by GT14, still to come:** test_wild_scenic_reach, test_place_worth. What is not named is free.
+Running now: test_wild_scenic_reach, test_place_worth
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - **NEW, for UI (and dungeons): `test_db_barrow_traps_e2e` TE2, 16 of 17.** Red twice on 6cde80064, green on the owner's build 86ae59887d. **The trap works** (the web tears, one spider comes down, he keeps his 100 health); **the words "The stone tears the web. What was waiting drops on it, finds nobody, and lies dazed." do not come.** Shown by a copy of the test that goes on for ten seconds and prints the list: the line stands THIRD in `ValleyHUD._toasts_waiting`, behind "A stone the size of a fist ..." and "Journey saved.", and has not been said 630 frames (10.5 s) after the throw. By then the spider has woken, spat its silk and brought him to 42 health, and the word of that waits behind it. By reading: `show_toast` (valley_hud.gd) puts every new line at the END of the waiting ones while `in_the_thick()`, so old news is told before what happens now. A player is told of his trap after the fight, or not at all: a wait longer than the test's 80 frames would hide that, not cure it. Same family as the dropped newest line GT9 found (`_toast_waits` cuts at four). Idea, not tried: in the thick, what has just happened goes before what waited.
@@ -97,6 +97,7 @@ Running now: test_villains_journey, test_wild_scenic_reach
 | test_stories_journey | 6cde8006 | pass | 0 | 268 | 4627 | 0 | 1 | 1 |
 | test_errands_walked | 6cde8006 | pass | 0 | 304 | 4810 | 0 | 0 | 1 |
 | test_pleas_chronicle | 6cde8006 | **red** | 2 | 362 | 4793 | 0 | 1 | 1 |
+| test_villains_journey | 6cde8006 | pass | 0 | 310 | 4939 | 0 | 0 | 1 |
 
 test_ws9_census_valley  (6cde8006):
 ```
