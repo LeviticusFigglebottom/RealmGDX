@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 24 to come, 06:32 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 23 to come, 06:32 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **21 pass, 3 not**; SCRIPT ERROR lines, all runs: 1
+- first runs: **22 pass, 3 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integrated, test_m14_ship_quality, test_m5_structures_integrated, test_m7_structures_integrated, test_m8_city_structures_integrated, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_maritime_shipping_integrated, test_market_auctions_integrated, test_measured_ride
+Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integrated, test_m14_ship_quality, test_m5_structures_integrated, test_m7_structures_integrated, test_m8_city_structures_integrated, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_market_auctions_integrated, test_measured_ride
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +32,7 @@ Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integra
 | test_m9_magic_combat_integrated | 8622dc8d71 | RED | 52 | 3.1 | 1 | 1 | 2 |
 | test_m2_ux_and_knobs | 8622dc8d71 | pass | 176 | 5.7 | 0 | 0 | 2 |
 | test_m7_craft_crime_integrated | 8622dc8d71 | pass | 35 | 3.2 | 0 | 0 | 2 |
+| test_maritime_shipping_integrated | 8622dc8d71 | pass | 70 | 3.1 | 0 | 0 | 2 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
