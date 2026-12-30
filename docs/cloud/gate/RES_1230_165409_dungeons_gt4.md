@@ -10,7 +10,7 @@ Seed 12 beside the same seed on b7c48b20f0 (GT4, 1230_141757); one run each, so 
 | skill | b7c48b20f0 | 696a8a6a28 |
 |---|---|---|
 | steady | cleared, 10.3 min, 2 falls (both to the lord), 61 blows taken | cleared, 8.3 min, no fall, 36 blows taken |
-| careful | gave up, 4 of 5 falls at the lord (three with skeletons in it) | gave up, 4 of 5 falls at the lord (one with a skeleton in it, three to Wigmund alone) |
+| careful | gave up, 4 of 5 falls at the lord (skeletons in all four) | gave up, 4 of 5 falls at the lord (one with a skeleton in it, three to Wigmund alone) |
 | novice | gave up, reached the lord | gave up before him: L1R04 twice, L1R07, L1R08 twice |
 
 Careful comes to the lord with nothing left in the pack both times (0 bandages, 0 draughts at every fall there but one).
