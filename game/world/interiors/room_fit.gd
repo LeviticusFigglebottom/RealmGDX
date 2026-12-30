@@ -1,6 +1,6 @@
 class_name RoomFit
 extends RefCounted
-## Sets a built room out for use (docs/ROOMS.md): the ways from the front door to every place of use stay clear at their
+## Sets a built room out for use: the ways from the front door to every place of use stay clear at their
 ## width, and so does the floor inside the door; loose furniture that stands in them, in a wall or in another piece goes to the
 ## nearest spot that is free. The builders stay as they are; this runs on what they built (VoxelCraft.grow_structure, ctx
 ## "rooms"), only for journeys begun since. No dice: the same building gives the same room.
@@ -18,23 +18,28 @@ const LEAVE: Array[String] = ["granary"]
 ## as built, by how much it goes (OUT: it is taken out)]. What stands on it goes with it. test_rooms_kinds tells a mend that finds nothing.
 const OUT := Vector3i(0, -999, 0)
 const MENDS := {
-	"trading_post": [["counter", Vector3i(71, 21, 40), Vector3i(-6, 0, 0)]],              # a metre behind it for who sells
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
-	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw
-	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
+	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 36)]],                    # it left 0.6 m round the saw
+	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(2, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
 	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
 		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
 	"hillfort": [["crate", Vector3i(100, 14, 46), Vector3i(-5, 0, 0)]],
+	"stone_keep": [["trestle_table", Vector3i(50, 22, 68), Vector3i(-18, 0, 18)]],        # beside the fire, off the way in; not before the weapons
 	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs  # theme-lint: ok (a key: the kind of building or piece)
-	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(1, 0, 0)]],          # their backs were in the wall
-	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(1, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
-	"courthouse": [["stocked_shelf", Vector3i(23, 61, 59), Vector3i(1, 0, 0)], ["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
+	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(2, 0, 0)]],          # their backs were in the wall
+	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(2, 0, 0)], ["trestle_table", Vector3i(46, 21, 52), Vector3i(-16, 0, 13)]],      # theme-lint: ok (a key: the kind of building or piece)
+	"courthouse": [["stocked_shelf", Vector3i(23, 61, 59), Vector3i(2, 0, 0)], ["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
 	"temple": [["pew", Vector3i(60, 18, 34), Vector3i(-9, 0, 0)], ["pew", Vector3i(82, 18, 34), Vector3i(10, 0, 0)],      # they left 0.4 m before the door
 		["pew", Vector3i(82, 18, 70), Vector3i(10, 0, 0)], ["pew", Vector3i(60, 18, 70), OUT]],
 }
+const SMALL := 600               # what hangs together of fewer voxels than this is no building
 const NOWHERE := Vector3i(9999, 0, 0)
 const FAR := 44                  # as far as a piece is carried (2.75 m)
 const NUDGE := 12                # as far off the ground floor (upstairs, in the yard): only out of what it stands in
+const BEFORE_DOOR := 52          # 3.2 m: what one has before him coming in
+const WAY_TO_FIRE := 16
+const BY_COUNTER := 8
+const HANGS := 34               # nothing hangs lower than this where one walks (2.1 m)
 const BY := 26                   # a moved piece stands within this of a way
 
 var vol: VoxelVolume
@@ -60,6 +65,8 @@ static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, d
 	var f := RoomFit.new()
 	f.vol = v
 	f.led = ledger
+	uses = uses + ledger.feet
+	ledger.sort_wares()
 	f._mend(mends)
 	f.ground = ground
 	var probe := RoomAudit.new(v, solid, ground)
@@ -91,6 +98,7 @@ func _mend(mends: Array) -> void:
 			for p: Dictionary in led.list:
 				(p["hit"] as Dictionary).erase(i)
 		var by: Vector3i = m[2]
+		_hanging(g.keys())
 		if by == OUT:
 			for i: int in g:
 				led.list[i]["n"] = 0
@@ -119,6 +127,10 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 	var bad := {}                        # what stands in the house or in another piece
 	for c: Array in led.clips():
 		bad[int(c[4])] = true
+	var was := {}                        # pieces that touch take turns in being drawn: where all stay, all stays
+	for i: int in lifted:
+		for p: Vector3i in led.list[i]["vox"]:
+			was[p] = vol.get_voxel(p.x, p.y, p.z)
 	_lift(lifted)
 	a = RoomAudit.new(vol, solid, ground)
 	if not a.stand_in(door, out, fy, [], below):
@@ -139,13 +151,18 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 		var by := _spot(g)
 		if by == NOWHERE:
 			(told["left"] as Array).append(led.list[g[0]]["kind"])
+			_hanging(g)
 			for i: int in g:
 				led.list[i]["n"] = 0
 				led.list[i]["vox"] = {}
 				led.list[i]["hit"] = {}
 			continue
 		(told["moved"] as Array).append([led.list[g[0]]["kind"], [by.x, by.z]])
+		_hanging(g)
 		_put(g, by)
+	if (told["moved"] as Array).is_empty() and (told["left"] as Array).is_empty():
+		for p: Vector3i in was:
+			vol.set_voxel(p.x, p.y, p.z, was[p])
 	for i in led.list.size():
 		var hit: Dictionary = led.list[i]["hit"]
 		for o: int in hit.keys():
@@ -156,6 +173,14 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 func _weight(g: Array) -> int:
 	var k := String(led.list[g[0]]["kind"])
 	return 0 if k in BEDS else (1 if k in TABLES else (2 if k in SEATS else 3))
+
+
+## Whether what hangs with its lowest voxel over `p` is less than 2.1 m over what is under it.
+static func low(v: VoxelVolume, p: Vector3i) -> bool:
+	for y in range(p.y, maxi(p.y - HANGS, -1), -1):
+		if v.get_voxel(p.x, y, p.z) != 0:
+			return true
+	return false
 
 
 static func loose(kind: String) -> bool:
@@ -243,7 +268,35 @@ func _lift(out: Dictionary) -> void:
 				led.layers[p] = (led.layers[p] as Array).filter(func(l: Array) -> bool: return not out.has(int(l[0])))
 
 
+## `g` is lifted and goes elsewhere: tells what stood on it, was noted by nobody and now hangs in the air.
+func _hanging(g: Array) -> void:
+	for i: int in g:
+		for p: Vector3i in led.list[i]["vox"]:
+			var q := p + Vector3i.UP
+			if vol.get_voxel(q.x, q.y, q.z) == 0 or vol.get_voxel(p.x, p.y, p.z) != 0:
+				continue
+			var seen := {q: true}
+			var todo: Array[Vector3i] = [q]
+			while not todo.is_empty() and seen.size() < SMALL:
+				var c: Vector3i = todo.pop_back()
+				for k in 27:
+					var n := Vector3i(k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1)
+					if not seen.has(c + n) and vol.get_voxel(c.x + n.x, c.y + n.y, c.z + n.z) != 0:
+						seen[c + n] = true
+						todo.append(c + n)
+			if seen.size() < SMALL:
+				(told["lost"] as Array).append(["ware of the " + String(led.list[i]["kind"]), q, "in the air"])
+				return
+
+
+## Never over something in silence: a piece carried elsewhere that meets what stands there is told.
 func _draw(g: Array, by: Vector3i) -> void:
+	var into := 0
+	for i: int in g:
+		for p: Vector3i in led.list[i]["vox"] if by != Vector3i.ZERO else {}:
+			into += 1 if vol.get_voxel(p.x + by.x, p.y + by.y, p.z + by.z) != 0 else 0
+	if into > 4:
+		(told["lost"] as Array).append([led.list[g[0]]["kind"], by, "is set into %d voxels of something" % into])
 	for i: int in g:
 		var l := led.list[i]
 		var to := {}
@@ -283,11 +336,9 @@ func _keep_ways(uses: Array, public: bool, built: PackedByteArray) -> void:
 	for u: Dictionary in uses:
 		if absi(int(u.get("y", a.fy)) - a.fy) > 6 or not a.of_room(u):
 			continue
-		var most := RoomAudit.WAY if bool(u.get("staff", false)) else need
-		if _way(most, u["at"], built):
-			continue
-		for n: int in [24, 20, 16, 14, 12, 10, 9]:
-			if n <= most and _way(n, u["at"], a.open):
+		var most := RoomAudit.THROUGH if String(u["kind"]) == RoomAudit.STAIR else (RoomAudit.WAY if bool(u.get("staff", false)) else need)
+		for n: int in [24, 20, 16, 14, 12, 10, 9]:         # as wide as the empty room lets, and where it was if it was that wide
+			if n <= most and (_way(n, u["at"], built) or _way(n, u["at"], a.open)):
 				break
 
 
@@ -377,9 +428,32 @@ func _spot(g: Array) -> Vector3i:
 				continue
 			if (store and not _by_wall(r)) or not _fits(g, Vector3i(dx, 0, dz), indoors):
 				continue
-			bd = d
-			best = Vector3i(dx, 0, dz)
+			d += _unwelcome(r, store)
+			if d < bd:
+				bd = d
+				best = Vector3i(dx, 0, dz)
 	return best
+
+
+## What a spot costs although it is free: right before who comes in, before a fire, against a counter. Taken when there is no other.
+func _unwelcome(r: Rect2i, store: bool) -> int:
+	var n := 0
+	var side := Vector2i(absi(a.out.y), absi(a.out.x))
+	var at := Vector2i(a.door.x, a.door.z)
+	var half := side * (clampi(a.doorway(), 12, RoomAudit.WAY_PUBLIC) / 2 + 6)
+	if Rect2i(at - half, Vector2i.ZERO).expand(at + half).expand(at - a.out * BEFORE_DOOR).intersects(r):
+		n += FAR * FAR
+	if store:
+		return n
+	for i in led.list.size():
+		if int(led.list[i]["n"]) == 0 or absi((led.list[i]["lo"] as Vector3i).y - a.fy) > 2:
+			continue
+		var k := String(led.list[i]["kind"])
+		if k.contains("hearth") and _rect(i).grow(WAY_TO_FIRE).intersects(r):
+			n += FAR * FAR
+		elif k == "counter" and _rect(i).grow(BY_COUNTER).intersects(r):
+			n += FAR * FAR / 2
+	return n
 
 
 func _sum(pre: PackedInt32Array, r: Rect2i) -> int:

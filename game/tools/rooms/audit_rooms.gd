@@ -1,5 +1,5 @@
 extends SceneTree
-## Every kind of interior the world can grow, measured (RoomAudit, RoomPieces; docs/ROOMS.md). Geometry only: nothing is
+## Every kind of interior the world can grow, measured (RoomAudit, RoomPieces). Geometry only: nothing is
 ## meshed, nothing is played.
 ##   godot --headless --path game --script res://tools/rooms/audit_rooms.gd -- [kinds=tavern,smithy] [seeds=3] [shard=0/4]
 ##        [out=<file.json>] [verbose=1] [map=1: its plan in signs] [before=1: as older journeys have it]
@@ -99,6 +99,7 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 			for u: Array in meta.get("uses", []):
 				uses.append({"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF or kind == "shop_house" and String(u[0]) == "hearth", "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 	var au := RoomAudit.new(vol, RoomAudit.solid_of(pal), int(meta["gy"]) if int(meta.get("m", 0)) == 1 else -1)
+	uses.append_array(led.feet)
 	if not au.stand_in(door, out, level, uses) and list_pieces:
 		for k in range(0, 40, 3):
 			var col := ""
@@ -131,14 +132,18 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 				print("      piece %s %s to %s" % [p["kind"], p["lo"], p["hi"]])
 	var fit: Dictionary = meta.get("fit", {})
 	for m: Variant in fit.get("lost", []):
-		(bad.get_or_add("mend", []) as Array).append("no such piece %s" % str(m))
+		(bad.get_or_add("mend", []) as Array).append("no such piece, or left hanging: %s" % str(m))
 	if (fit.get("left", []) as Array).size() * 5 > int(fit.get("loose", 0)):
 		(bad.get_or_add("mend", []) as Array).append("%d of %d sets left out: mend it by hand" % [(fit["left"] as Array).size(), fit["loose"]])
+	if rooms > 0 and kind not in RoomsSwitch.KINDS and (RoomFit.MENDS.has(kind) or not (fit.get("moved", []) as Array).is_empty() or not (fit.get("left", []) as Array).is_empty()):
+		bad["switch"] = ["set out, and not in RoomsSwitch.KINDS: no journey would get it"]
 	for c: Array in led.clips() if RoomFit.takes(kind) else []:
 		(bad.get_or_add("clip", []) as Array).append("%s in %s %d at %s" % [c[0], "the building" if c[1] == "" else c[1], c[2], c[3]])
 	seats(led, au, bad)
 	var dn := dense(au, bad)
 	idle(led, au, bad, RoomAudit.is_public(kind))
+	if RoomFit.takes(kind):                     # what the pass leaves whole keeps its lamps
+		hangs(led, au, bad)
 	if BUILT_ROUND.has(kind):
 		bad.erase("door")
 	if BUILT_ROUND.has(kind) or au.open_air():
@@ -194,6 +199,19 @@ static func seats(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 
 ## What stands on the floor and nobody can come near (0.8 m), or a seat with neither table, counter nor fire within 1.5 m (where
 ## the public comes in a bench needs none: people wait there, and listen).
+## A lamp that hangs lower than 2.1 m where one walks.
+static func hangs(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
+	if au.within.is_empty():
+		au.dense()
+	for p: Dictionary in led.list:
+		var up := (p["lo"] as Vector3i).y - au.fy
+		if String(p["kind"]) != "lantern" or int(p["n"]) == 0 or up < 12 or up >= RoomFit.HANGS:
+			continue
+		var c := ((p["lo"] as Vector3i).x + (p["hi"] as Vector3i).x) / 2 + au.sz.x * (((p["lo"] as Vector3i).z + (p["hi"] as Vector3i).z) / 2)
+		if au.within[c] == 1 and au.open[c] == 1:
+			(bad.get_or_add("hangs", []) as Array).append("lantern at %.2f m, %s" % [up / 16.0, p["lo"]])
+
+
 static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary, public := false) -> void:
 	if au.within.is_empty():
 		au.dense()

@@ -1591,6 +1591,8 @@ static func _build_boxed_stair(st: _BuildState, cb: CottageBuilder, foot_x: int,
 		from_floor := &"ground", to_floor := &"upper", going := STAIR_GOING) -> Dictionary:
 	var g_y := cb.y0 + 7
 	var u_y := cb._y_up
+	if is_instance_valid(st.host.pieces):
+		st.host.pieces.foot(Vector3i(foot_x - dir_x * 8, g_y, z_lo + 8))
 	var rise_total := u_y - g_y
 	var n_risers := ceili(float(rise_total) / float(STAIR_RISER))
 	var riser := float(rise_total) / float(n_risers)
@@ -1844,6 +1846,9 @@ static func _scales6(st: _BuildState, p: Vector3i, a: Vector3i, d: Vector3i) -> 
 
 ## Compact 6-connected hanging iron lantern on straight rod attached to ceiling `ceiling_p`.
 static func _hanging_lantern(st: _BuildState, ceiling_p: Vector3i, drop := 1) -> void:
+	while drop >= 0 and int(st.plan.get("rooms", 0)) >= 1 and RoomFit.low(st.vol, ceiling_p - Vector3i(0, drop + 5, 0)):
+		drop -= 1
+	st.host.open(&"lantern")
 	var lamp_g: StringName = st.mats.lamp
 	for k in range(0, drop + 1):
 		st.put_w(ceiling_p - Vector3i(0, k, 0), st.pal.groups[&"iron"][0])
@@ -1857,6 +1862,7 @@ static func _hanging_lantern(st: _BuildState, ceiling_p: Vector3i, drop := 1) ->
 					st.put_w(Vector3i(ceiling_p.x + dx, y, ceiling_p.z + dz), st.pal.groups[&"iron"][1 if cap else 0])
 				elif dx == 0 and dz == 0:
 					st.put_w(Vector3i(ceiling_p.x, y, ceiling_p.z), st.pal.groups[lamp_g][0])
+	st.host.close()
 	st.add_light(Vector3(ceiling_p.x + 0.5, y0 + 2.0, ceiling_p.z + 0.5), &"COLD" if st.prof.is_underground else &"LAMP", 1.15, 5.5)
 
 
@@ -2553,12 +2559,18 @@ static func _build_trading_post(st: _BuildState) -> void:
 
 	_build_boxed_stair(st, cb, cb.x0 + 16, cb.z0 + 2, 1)
 
-	var cnt_o := Vector3i(cb.x1 - 28, g_y, cb.z0 + 20)
-	var cnt_d := 11 if int(st.plan.get("rooms", 0)) >= 1 else 18       # a metre round its end, for who sells behind it
-	_counter(st, cnt_o, 10, cnt_d, 12)
-	_scales6(st, cnt_o + Vector3i(2, 12, 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
-	_open_ledger(st, cnt_o + Vector3i(1, 12, 6), Vector3i(0, 0, 1), Vector3i(1, 0, 0))
-	st.kit.candle(cnt_o + Vector3i(8, 12, cnt_d - 4), 3)
+	var aside := 6 if int(st.plan.get("rooms", 0)) >= 1 else 0         # a metre behind it for who sells
+	var cnt_o := Vector3i(cb.x1 - 28 - aside, g_y, cb.z0 + 20)
+	if aside > 0:                                                      # and round its end
+		_counter(st, cnt_o, 10, 12, 12)
+		_scales6(st, cnt_o + Vector3i(1, 12, 0), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
+		_open_ledger(st, cnt_o + Vector3i(0, 12, 5), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
+		st.kit.candle(cnt_o + Vector3i(8, 12, 4), 3)
+	else:
+		_counter(st, cnt_o, 10, 18, 12)
+		_scales6(st, cnt_o + Vector3i(2, 12, 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
+		_open_ledger(st, cnt_o + Vector3i(1, 12, 6), Vector3i(0, 0, 1), Vector3i(1, 0, 0))
+		st.kit.candle(cnt_o + Vector3i(8, 12, 14), 3)
 
 	_stocked_shelf(st, Vector3i(cb.x1 - 6, g_y, cb.z0 + 20), Vector3i(0, 0, 1), Vector3i(1, 0, 0), 20, 28, int(st.plan.seed),
 			[&"bottle", &"jar", &"scrolls", &"box", &"clock", &"skull_candle"])
@@ -2585,7 +2597,7 @@ static func _build_trading_post(st: _BuildState) -> void:
 		{id = &"upper", name = &"Merchant Chamber", y = u_y, rect = Rect2i(cb.x0 + 1, cb.rz0 + 1, cb.x1 - cb.x0 - 1, cb.rz1 - cb.rz0 - 1), rooms = [&"hearth_room"]},
 	]
 	st.add_slot(&"work", &"shop_counter_merchant", Vector3i(cb.x1 - 13, g_y, cb.z0 + 29), &"ground", &"shopfront", Vector3i(-1, 0, 0))
-	st.add_slot(&"shop", &"shop_counter_customer", Vector3i(cb.x1 - 34, g_y, cb.z0 + 29), &"ground", &"shopfront", Vector3i(1, 0, 0))
+	st.add_slot(&"shop", &"shop_counter_customer", Vector3i(cb.x1 - 34 - aside, g_y, cb.z0 + 29), &"ground", &"shopfront", Vector3i(1, 0, 0))
 	st.add_slot(&"sleep", &"merchant_bed", Vector3i(cb.x0 + 27, u_y, cb.rz1 - 20), &"upper", &"hearth_room", Vector3i(-1, 0, 0))
 
 
@@ -2659,9 +2671,15 @@ static func _build_tavern(st: _BuildState) -> void:
 	st.kit.bench(tbl1 + Vector3i(2, 0, 11), 12)
 
 	var tbl2 := Vector3i(cb.x0 + 58, g_y, cb.z1 - 14) if walk_in else Vector3i(cb.x0 + 52, g_y, cb.z1 - 14)   # its stool stood at the door lane's edge
-	st.kit.table(tbl2, 13, 9, 13)
-	st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
-	st.kit.stool(tbl2 + Vector3i(14, 0, 3))
+	if int(st.plan.get("rooms", 0)) >= 1:                              # in the corner by the window, clear of the way behind the bar
+		tbl2 = Vector3i(cb.x0 + 84, g_y, cb.z1 - 9)
+		st.kit.table(tbl2, 13, 9, 13)
+		st.kit.stool(tbl2 + Vector3i(2, 0, -3))
+		st.kit.stool(tbl2 + Vector3i(9, 0, -3))
+	else:
+		st.kit.table(tbl2, 13, 9, 13)
+		st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
+		st.kit.stool(tbl2 + Vector3i(14, 0, 3))
 
 	var chr_o := Vector3i(cb.x0 + 5, g_y, cb.z1 - 12)
 	_counter(st, chr_o, 15, 9, 12)
@@ -3237,7 +3255,8 @@ static func _build_mine_head(st: _BuildState) -> void:
 	_counter(st, ab_o, 22, 9, 12)
 	_scales6(st, ab_o + Vector3i(2, 12, 2), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
 	_open_ledger(st, ab_o + Vector3i(11, 12, 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
-	st.kit.bed(Vector3i(cb.x1 - 17, g_y, cb.z0 + 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 14, 28, &"plain", int(st.plan.seed))
+	var bunk := 11 if int(st.plan.get("rooms", 0)) >= 1 else 14           # clear of the door
+	st.kit.bed(Vector3i(cb.x1 - 3 - bunk, g_y, cb.z0 + 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), bunk, 28, &"plain", int(st.plan.seed))
 	st.kit.crate(Vector3i(cb.x0 + 4, g_y, cb.z1 - 12), Vector3i(10, 9, 9))
 	st.kit.barrel(Vector3i(cb.x1 - 7, g_y, cb.z1 - 7), 4, 11)
 	_hanging_lantern_beam(st, cb, (cb.x0 + cb.x1) / 2, (cb.z0 + cb.z1) / 2, cb.wall_top - 1, 2, false)

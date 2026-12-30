@@ -587,7 +587,8 @@ func _polder_hall() -> void:
 	for yb in 9:
 		drum(bx, bz, up + 39 - yb, up + 39 - yb, 0.0, 2.0 + float(yb) * 0.4, &"ochre")
 	# inside: the dike reeve's long table down the middle of the back, benches round the walls, the map of the waters
-	_table(cx - 30, z0 + 9, cx + 30, z0 + 15, up + 1)
+	var off := 4 if rooms >= 1 else 0           # its back bench out of the wall, and a way past its end to the map
+	_table(cx - 30 - off, z0 + 9 + off, cx + 30 - off, z0 + 15 + off, up + 1)
 	for s: int in [-1, 1]:
 		box(cx + s * 56 - 3, up + 1, z0 + 6, cx + s * 56 + 3, up + 6, z1 - 8, &"plank")
 	box(cx - 20, up + 14, z0 + 3, cx + 20, up + 30, z0 + 3, &"linen")
@@ -1811,7 +1812,7 @@ func _hold_store() -> void:
 		box(b - 14, 9, 94, b + 14, 12, 108, &"basalt")
 		box(b - 12, 0, 100, b + 12, 8, 105, &"ashlar")
 		for k in 3:
-			_sack_low(b + (k - 1) * (7 if rooms >= 1 else 8), 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
+			_sack_low(b + (s * 2 + (k - 1) * 7 if rooms >= 1 else (k - 1) * 8), 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
 		clear(mini(b - s * 14, b), 13, 86, maxi(b - s * 14, b), 28, 94)
 	_vent(cx + 50, 40, 44, 78, 8)
 	box(cx - 14, 40, 103, cx - 14, 50, 104, IRON)

@@ -3194,8 +3194,12 @@ func _taproom_walls(p: Pen) -> void:
 	for c: Array in [[-29, &"tunic", 0, 15], [-23, &"paint", 1, 17], [-17, &"canvas", 1, 27]]:
 		var cx := int(c[0])
 		p.fill(p.one(&"iron", 0), cx, 33, 66, cx, 33, 66)      # theme-lint: ok (a colour group of the palette)
-		p.fill(p.one(c[1], int(c[2])), cx - 1, 29, 65, cx + 1, 32, 66)
-		p.fill(p.one(c[1], int(c[2])), cx - 2, int(c[3]), 65, cx + 2, 28, 67)
+		p.fill(p.one(c[1], int(c[2])), cx, 31, 65, cx, 32, 67)                 # gathered on the peg, falling in folds, the hem uneven
+		p.fill(p.one(c[1], int(c[2])), cx - 1, 28, 66, cx + 1, 30, 67)
+		for f in range(-2, 3):
+			var deep := absi(f) == 1
+			var hem := int(c[3]) + posmod(f * 5 + int(c[0]), 3)
+			p.fill(p.one(c[1], int(c[2]) + (1 if deep else 0)), cx + f, hem, 66 if deep else 65, cx + f, 27 - (1 if absi(f) == 2 else 0), 67)
 	# the slate east of the back window
 	p.box(&"oak", 56, 22, -68, 72, 38, -68)
 	p.fill(p.one(&"dark", 0), 57, 23, -67, 71, 37, -67)
@@ -3210,8 +3214,15 @@ func _taproom_walls(p: Pen) -> void:
 	p.fill(p.one(&"dark", 0), 89, 32, 56, 89, 32, 56)
 	# herbs drying from the joist at the end of the bar
 	for hz: int in [-30, -25]:
-		p.fill(p.one(&"canvas", 0), 66, 47, hz, 66, 51, hz)
-		p.fill(p.one(&"leaf", 0), 65, 42, hz - 1, 67, 46, hz + 1)
+		p.fill(p.one(&"canvas", 0), 66, 46, hz, 66, 51, hz)
+		p.fill(p.one(&"hay", 0), 66, 44, hz, 66, 46, hz)                       # stalks in the string, the heads hang and spread
+		for sx in range(-2, 3):
+			for sz2 in range(-2, 3):
+				var out := absi(sx) + absi(sz2)
+				if out > 3 or (out == 3 and posmod(sx * 3 + sz2 + hz, 2) == 0):
+					continue
+				var tip := 36 + posmod(sx * 7 + sz2 * 5 + hz, 3) + out
+				p.fill(p.one(&"leaf", sx + sz2 + 4), 66 + sx, tip, hz + sz2, 66 + sx, 44 - out * 2, hz + sz2)
 	# the dog's mat and bowl in the corner by the warm stone
 	p.fill(p.one(&"canvas", 1), -44, 1, -67, -30, 1, -57)
 	p.fill(p.one(&"paint", 1), -42, 1, -65, -32, 1, -59)
