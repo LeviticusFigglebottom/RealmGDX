@@ -3693,11 +3693,6 @@
      "path": "rhythms",
      "kind": "map",
      "required": []
-    },
-    {
-     "path": "peoples",
-     "kind": "map",
-     "required": []
     }
    ]
   },
