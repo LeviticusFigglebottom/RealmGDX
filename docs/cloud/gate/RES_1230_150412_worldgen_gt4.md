@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:27 UTC, 4 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:27 UTC, 3 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 4 not green; SCRIPT ERROR 0
+- 1 pass, 5 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
@@ -205,6 +205,7 @@ SUMMARY 3 FAILED
 | test_settlement_tiers | - | PASS | 818 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_placement | - | RED (exit 1) | 506 | 3.2 | 0 | - | 3d268baf |
+| test_settlement_voice | - | RED (exit 1) | 282 | 3.2 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -234,4 +235,9 @@ FAIL a missing run is caught
 SUMMARY 3 FAILED
 ```
 
-To come: test_settlement_voice, test_settlement_services, test_settlement_start, test_settlement_doors
+test_settlement_voice, the failing lines:
+```
+CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
+```
+
+To come: test_settlement_services, test_settlement_start, test_settlement_doors
