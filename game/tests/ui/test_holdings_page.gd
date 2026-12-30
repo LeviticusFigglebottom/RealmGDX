@@ -40,6 +40,55 @@ static func _rows() -> Array[Dictionary]:
 	]
 
 
+func _household(host: Control, scr: CompanionsPropertyScreen, session: Lane.Session, vp: SubViewport) -> void:
+	host.open_screen(&"companions")
+	scr.refresh()
+	await _frames(2)
+	var tab := scr.find_child("Tab_household", true, false) as Button
+	var hints: Array[String] = []
+	for tid: StringName in scr.get_tab_order():
+		scr.select_tab(tid)
+		await _frames(1)
+		for w: String in ["ousehold", "court", "wed", "marr"]:
+			if _text(scr).to_lower().contains(w):
+				hints.append("%s: %s" % [tid, w])
+	_ok(not tab.is_visible_in_tree() and not scr.select_tab(&"household") and hints.is_empty(), "HH1 before he has courted anybody nothing says that one can %s" % [hints])
+	scr.clear_error()
+
+	session.home = {"away_days": 4, "wedding": {"tick": 20 * DAY + 540, "place": "before the well at Galormar", "pos": Vector3(300, 0, 60)}, "people": [
+		{"key": "c1", "name": "Odo", "rel": "child", "age": "Small yet.", "since_tick": 60 * DAY, "habit": {"text": "by the door", "pos": Vector3(1, 0, 1), "hour": 10}},
+		{"key": "p0", "name": "Hild", "rel": "spouse", "since_tick": 5 * DAY, "ended_tick": 40 * DAY, "ended": "Died of the fever"},
+		{"key": "s1", "name": "Maelis", "rel": "suitor", "age": "In her twenties.", "since_tick": 9 * DAY, "habit": {"text": "at the loom", "pos": Vector3(5, 0, 5), "hour": 10}}]}
+	scr.refresh()
+	scr.select_tab(&"household")
+	await _frames(2)
+	var said := _text(scr)
+	_ok(tab.is_visible_in_tree() and said.contains("Maelis") and said.contains("9:00") and said.contains("before the well at Galormar") and said.contains("At this hour mostly at the loom") and said.contains("4 days"),
+		"HH2 whom he courts: the wedding's day, hour and place; where they mostly are, said as a habit; how long he has been away")
+	scr.select_person("p0")
+	await _frames(1)
+	said = _text(scr)
+	_ok(said.contains("Hild") and said.contains(ChronicleFormat.format_due_day(40 * DAY)) and said.contains("Died of the fever") and not said.contains("At this hour"), "HH3 who has died stays, with the day, and has no hour any more")
+	session.home["wedding"] = {}
+	session.home["people"][2] = {"key": "s1", "name": "Maelis", "rel": "spouse", "since_tick": 20 * DAY, "habit": {}, "ill": {"since_tick": 30 * DAY, "text": "Maelis lies ill.", "sat_today": false, "healer": true}}
+	scr.refresh()
+	scr.select_person("s1")
+	await _frames(2)
+	said = _text(scr)
+	_ok(tab.text.begins_with("\u25b2") and said.contains("Maelis lies ill.") and said.contains("not sat with them") and said.contains("healer"), "HH4 an illness is marked, and what he has done today and not")
+	var reach: Dictionary = await Reach.reach(scr, vp, {})
+	_ok((reach["unreachable"] as Array).is_empty(), "HH5 all of it by the pad %s" % [reach["unreachable_names"]])
+	scr.select_person("c1")
+	await _frames(1)
+	(scr.find_child("ShowPersonBtn", true, false) as Button).pressed.emit()
+	await _frames()
+	_ok(host.active_screen_id() == &"map" and host.map_screen.own_marks.any(func(m: Dictionary) -> bool: return m["label"] == "Odo"), "HH6 shown on the map")
+	session.home = {}
+	scr.refresh()
+	_ok(not scr.select_tab(&"household"), "HH7 planted: a family wiped takes the page with it, so a lane that forgets the dead is seen here")
+	scr.clear_error()
+
+
 static func _text(root_n: Node) -> String:
 	var out := PackedStringArray()
 	for n: Node in root_n.find_children("*", "", true, false):
@@ -76,6 +125,7 @@ func _run() -> void:
 	host.holdings_book = HoldingsBook.new(LANE)
 	var scr: CompanionsPropertyScreen = host.companions_screen
 	scr.book = HoldingsBook.new(LANE)
+	scr.family = HouseholdBook.new(LANE)
 	host.open_screen(&"companions")
 	scr.select_tab(&"properties")
 	await _frames()
@@ -160,6 +210,7 @@ func _run() -> void:
 	var deed: Dictionary = {"building_id": 12, "label": "Oaklane Cottage", "settlement_name": "Belorgard", "settlement_id": 1001, "tax_arrears_cp": 0, "hearth_home": true}
 	var deeds: Array[Dictionary] = [deed]
 	_ok(HoldingsBook.ordered(_rows(), deeds).size() == 6 and HoldingsBook.ordered([], deeds).size() == 1, "HP11 a house its lane tells of stands there once; one it does not know, by its deed")
+	await _household(host, scr, session, vp)
 	host.close()
 	print("HOLDINGS_PAGE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)

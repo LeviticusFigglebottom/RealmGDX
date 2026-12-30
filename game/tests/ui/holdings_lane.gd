@@ -4,7 +4,12 @@ extends RefCounted
 
 class Session extends RefCounted:
 	var rows: Array[Dictionary] = []
+	var home := {}
 
 
 static func holdings(session: Object, _slot: int) -> Array[Dictionary]:
 	return (session as Session).rows
+
+
+static func household(session: Object, _slot: int) -> Dictionary:
+	return (session as Session).home

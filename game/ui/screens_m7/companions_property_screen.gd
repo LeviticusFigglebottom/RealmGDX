@@ -25,7 +25,8 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
-const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"properties"]
+## Household is there from the day he courts somebody (get_tab_order).
+const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"household", &"properties"]
 
 const APPROVAL_BADGES := {
 	"loyal": "screen.companions.approval_loyal",
@@ -82,6 +83,9 @@ var session: Object = null
 var book: HoldingsBook = null
 var _rows: Array[Dictionary] = []
 var _selected_holding := ""
+var family: HouseholdBook = null
+var _home := {}                        # HouseholdBook's, {} for nobody
+var _selected_person := ""
 
 var _ui_built: bool = false
 var _frame: PanelContainer
@@ -183,7 +187,10 @@ func get_active_tab() -> StringName:
 
 
 func get_tab_order() -> Array[StringName]:
-	return TAB_ORDER.duplicate()
+	var out := TAB_ORDER.duplicate()
+	if _home.is_empty():
+		out.erase(&"household")
+	return out
 
 
 func get_party_summary() -> Array[Dictionary]:
@@ -253,7 +260,7 @@ func apply_skin(
 
 
 func select_tab(tab_id: StringName) -> bool:
-	if not (tab_id in TAB_ORDER):
+	if not (tab_id in get_tab_order()):
 		set_error(ScreenWords.w("screen.companions.unknown_retinue_section", {"tab_id": String(tab_id)}))
 		return false
 	_active_tab = tab_id
@@ -282,6 +289,16 @@ func select_property(building_id: int) -> bool:
 			return true
 	set_error(ScreenWords.w("screen.companions.building_is_not_owned_by_slot", {"building_id": building_id, "player_slot": player_slot}))
 	return false
+
+
+func get_household() -> Dictionary:
+	return _home.duplicate(true)
+
+
+func select_person(key: String) -> void:
+	_selected_person = key
+	clear_error()
+	_render_current_view()
 
 
 func get_holdings() -> Array[Dictionary]:
@@ -554,6 +571,15 @@ func refresh() -> void:
 	_rows = book.rows(session, player_slot, _cached_deeds)
 	if not _rows.any(func(r: Dictionary) -> bool: return r["id"] == _selected_holding):
 		_selected_holding = String(_rows[0]["id"]) if not _rows.is_empty() else ""
+
+	if family == null:
+		family = HouseholdBook.new()
+	_home = family.read(session, player_slot)
+	var people: Array = _home.get("people", [])
+	if not people.any(func(p: Dictionary) -> bool: return String(p.get("key", "")) == _selected_person):
+		_selected_person = String((people[0] as Dictionary).get("key", "")) if not people.is_empty() else ""
+	if _home.is_empty() and _active_tab == &"household":
+		_active_tab = &"overview"
 
 	_update_header_text()
 	_render_current_view()
@@ -837,6 +863,9 @@ func _render_current_view() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
 		tb.theme_type_variation = "PrimaryButton" if tid == _active_tab else ""
+		if tid == &"household":
+			tb.visible = not _home.is_empty()
+			tb.text = ("\u25b2 " if (_home.get("people", []) as Array).any(HouseholdBook.presses) else "") + tr_key("screen.companions.tab_household")
 		if tid == &"properties":
 			tb.text = ("▲ " if HoldingsBook.pressing(_rows) > 0 else "") + tr_key("screen.companions.tab_properties")
 		_apply_compact_btn(tb, 6, 2)
@@ -855,6 +884,8 @@ func _render_current_view() -> void:
 			_render_overview_tab()
 		&"companions":
 			_render_companions_tab()
+		&"household":
+			_render_household_tab()
 		&"properties":
 			_render_properties_tab()
 
@@ -978,6 +1009,72 @@ func _render_companions_tab() -> void:
 	_apply_compact_btn(dbtn, 8, 3)
 	dbtn.pressed.connect(dismiss_selected_companion.bind(String(sel["companion_id"])))
 	_right_box.add_child(dbtn)
+
+
+func _render_household_tab() -> void:
+	var people: Array = _home.get("people", [])
+	_left_sec_lbl.text = tr_key("screen.household.sec")
+	for p: Dictionary in people:
+		var btn := Button.new()
+		btn.name = "Person_" + String(p["key"]).validate_node_name()
+		Page.list_row(btn, _ui_theme(), text_scale, p["key"] == _selected_person)
+		btn.text = "%s%s \u00b7 %s" % ["\u25b2 " if HouseholdBook.presses(p) else "", p["name"],
+			tr_key("screen.household.was" if int(p.get("ended_tick", 0)) > 0 and p["rel"] != "child" else "screen.household.rel." + String(p["rel"]))]
+		btn.pressed.connect(select_person.bind(String(p["key"])))
+		_left_list.add_child(btn)
+		if p["key"] == _selected_person:
+			_write_person(p)
+	if int(_home["away_days"]) > 0:
+		_left_list.add_child(_make_small_label(ScreenWords.wp("screen.household.away", int(_home["away_days"])), "SubtitleLabel"))
+
+
+## What he knows of one of them: since when, where they mostly are at this hour, an illness and what he has done for them today, a wedding
+## or a burial that waits for him with its day and hour. Who is gone stays, with the day.
+func _write_person(p: Dictionary) -> void:
+	var hdr := Label.new()
+	hdr.theme_type_variation = "SectionLabel"
+	hdr.text = String(p["name"])
+	_right_box.add_child(hdr)
+	var ended := int(p.get("ended_tick", 0)) > 0
+	var wedding: Dictionary = _home["wedding"] if p["rel"] == "suitor" and not ended else {}
+	var burial: Dictionary = p.get("burial", {})
+	var ill: Dictionary = p.get("ill", {})
+	var habit: Dictionary = p.get("habit", {})
+	var lines := PackedStringArray()
+	if not ill.is_empty():
+		lines.append("\u25b2 " + String(ill.get("text", "")))
+		lines.append(ScreenWords.w("screen.household.ill_since", {"day": _day(ill, "since_tick")}))
+		lines.append(tr_key("screen.household.sat" if bool(ill.get("sat_today", false)) else "screen.household.not_sat"))
+		if bool(ill.get("healer", false)):
+			lines.append(tr_key("screen.household.healer"))
+	for k: Array in [["screen.household.burial", burial], ["screen.household.wedding", wedding]]:
+		if not (k[1] as Dictionary).is_empty():
+			lines.append(ScreenWords.w(k[0], {"day": _day(k[1], "tick"), "hour": _hour(int(k[1].get("tick", 0))), "place": String(k[1].get("place", ""))}))
+	if ended:
+		lines.append(ScreenWords.w("screen.household.ended", {"how": String(p.get("ended", "")), "day": _day(p, "ended_tick")}))
+	elif String(habit.get("text", "")) != "":
+		lines.append(ScreenWords.w("screen.household.habit", {"where": String(habit["text"])}))
+	if String(p.get("age", "")) != "" and not ended:
+		lines.append(String(p["age"]))
+	if int(p.get("since_tick", 0)) > 0:
+		lines.append(ScreenWords.w("screen.household.since." + String(p["rel"]), {"day": _day(p, "since_tick")}))
+	for l: String in lines:
+		_right_box.add_child(_make_small_label(l))
+	var to: Dictionary = burial if not burial.is_empty() else (wedding if not wedding.is_empty() else ({} if ended else habit))
+	if to.get("pos") is Vector3:
+		var row := Page.WordRow.new()
+		row.name = "PersonActions"
+		_right_box.add_child(row)
+		_action(row, "ShowPersonBtn", tr_key("screen.holdings.show_on_map"), func() -> void:
+			show_on_map_requested.emit(player_slot, {"id": "", "pos": to["pos"], "label": String(to.get("place", p["name"]))}, false))
+
+
+static func _day(d: Dictionary, key: String) -> String:
+	return ChronicleFormat.format_due_day(int(d.get(key, 0)))
+
+
+static func _hour(tick: int) -> String:
+	return "%d:%02d" % [tick % ChronicleFormat.TICKS_PER_DAY / 60, tick % 60]
 
 
 func _render_properties_tab() -> void:

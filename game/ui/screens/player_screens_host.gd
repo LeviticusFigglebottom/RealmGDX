@@ -548,6 +548,8 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 				var at: Variant = r["cure_pos"] if at_cure else r["pos"]
 				if at is Vector3:
 					_mark_holdings(String(r["id"]))
+					if r.has("label"):              # somebody of his, a wedding, a burial: a pennant where he is to go
+						map_screen.own_marks.append({"at": Vector2((at as Vector3).x, (at as Vector3).z), "label": String(r["label"]), "kind": "mark", "sign": "errand"})
 					map_screen.show_land(Vector2((at as Vector3).x, (at as Vector3).z))
 				else:
 					map_screen.select_site(HoldingsBook.settlement_of(String(r["sid"]))))
