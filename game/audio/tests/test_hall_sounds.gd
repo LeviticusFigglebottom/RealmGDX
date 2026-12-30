@@ -138,8 +138,10 @@ func _layer(key: String) -> float:
 func _rain() -> void:
 	v.set_live_weather("rain")
 	var e := _hall()
+	var till := 0
 	await _put(_in(0.0, 1.5), Vector3.INF, 60)
-	for _i in 900:
+	till = Time.get_ticks_msec() + 45000           # (by the clock: the fades run in seconds, and frames may be short)
+	while Time.get_ticks_msec() < till:
 		await process_frame
 		if _layer("rain_roof") > 0.3:
 			break
@@ -150,7 +152,8 @@ func _rain() -> void:
 		hum[String((l as Object).get(&"layer"))] = snappedf(float((l as Object).get(&"weight")) * float((l as Object).get(&"level")), 0.01)
 	print("INFO HL2 in the hall: %s, layers %s" % [inside, hum])
 	await _put((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 14.0, Vector3.INF, 60)
-	for _i in 900:
+	till = Time.get_ticks_msec() + 45000           # (by the clock: the fades run in seconds, and frames may be short)
+	while Time.get_ticks_msec() < till:
 		await process_frame
 		if _layer("rain_roof") < 0.02:
 			break
