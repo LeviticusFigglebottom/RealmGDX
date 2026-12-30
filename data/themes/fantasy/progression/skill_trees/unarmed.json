@@ -24,16 +24,16 @@
       "doc": "Brawling tires you less: an eighth less stamina a punch."
     },
     "unarmed_3a": {
-      "name": "Catch the Edge",
-      "doc": "In gauntlets, a parry grabs the blade and holds the attacker a second."
+      "name": "Catch the Arm",
+      "doc": "Parry a blow with your bare hands or in gauntlets and you catch the arm behind it: he reels a second longer than a parry would leave him."
     },
     "unarmed_3b": {
       "name": "Long Jab",
       "doc": "You hit from farther out: 0.12 m more reach."
     },
     "unarmed_4a": {
-      "name": "Into the Fire",
-      "doc": "Throws and shoves fling twice as far, and they cannot catch themselves in the air."
+      "name": "Thrown Down",
+      "doc": "With empty hands, shove a man who is reeling and he is thrown off his feet, two paces back and slow to rise."
     },
     "unarmed_4b": {
       "name": "Knuckles Through",
@@ -94,6 +94,8 @@
     "act.unarmed.dirt": "Dirt in his eyes: he cannot see to strike.",
     "act.unarmed.dirt.again": "He keeps his chin down. Not twice.",
     "act.unarmed.dirt.hard": "There is nothing to scoop up from ground this hard.",
-    "act.unarmed.strip": "You twist it out of his grip: it is yours."
+    "act.unarmed.strip": "You twist it out of his grip: it is yours.",
+    "act.unarmed.fling": "You throw him off his feet.",
+    "act.unarmed.fling.again": "He keeps out of your grip this time."
   }
 }

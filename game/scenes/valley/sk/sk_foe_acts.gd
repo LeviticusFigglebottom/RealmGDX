@@ -10,6 +10,8 @@ const BLIND_AGAIN_S := 8.0
 const KICK_AGAIN_S := 4.0
 const KICK_REEL_S := 0.9
 const KICK_BACK_M := 1.1
+const FLING_BACK_M := 2.4
+const FLING_REEL_S := 1.8
 const PIN_S := 2.5
 const PIN_AGAIN_S := 10.0
 const BRACE_AGAIN_S := 3.0
@@ -84,6 +86,30 @@ static func kick(enc: ValleyCombatEncounters, f: Dictionary, dir: Vector3) -> bo
 		return false
 	enc._stagger_target(f, maxf(float(f["stagger_t"]), KICK_REEL_S))
 	enc.nudge_target(String(f["id"]), Vector3(dir.x, 0.0, dir.z).normalized() * KICK_BACK_M)
+	return true
+
+
+## A man who is reeling, thrown off his feet: he goes back FLING_BACK_M, or as far as there is room, and is long in rising.
+static func fling(enc: ValleyCombatEncounters, f: Dictionary, dir: Vector3) -> bool:
+	if not man(f) or not reeling(f) or not _ready_again(enc, f, "kick", KICK_AGAIN_S):
+		return false
+	var d := Vector3(dir.x, 0.0, dir.z).normalized()
+	var from := (f["pos"] as Vector3) + Vector3(0.0, 0.7, 0.0)
+	var room := FLING_BACK_M
+	var hit := enc.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * (FLING_BACK_M + 0.4), 1))
+	if not hit.is_empty():
+		room = clampf(from.distance_to(hit["position"]) - 0.4, 0.0, FLING_BACK_M)
+	enc._stagger_target(f, maxf(float(f["stagger_t"]), FLING_REEL_S))
+	enc.nudge_target(String(f["id"]), d * room)
+	return true
+
+
+## The man whose blow bare hands have just parried is held `s` seconds longer than a parry leaves him reeling.
+static func hold(enc: ValleyCombatEncounters, id: String, s: float) -> bool:
+	var f := rec(enc, id)
+	if s <= 0.0 or not man(f) or not reeling(f) or not _ready_again(enc, f, "hold", 0.5):      # (a parry is told of twice)
+		return false
+	enc._stagger_target(f, float(f["stagger_t"]) + s)
 	return true
 
 

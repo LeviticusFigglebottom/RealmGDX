@@ -13,6 +13,7 @@
     "rose": "Your %s grows: %d.",
     "tier": "Your %s has reached %d. You can choose how it grows.",
     "reflect_title": "Fire Thoughts",
-    "reflect_body": "By the fire you think back. What did the days teach you?"
+    "reflect_body": "By the fire you think back. What did the days teach you?",
+    "adds_nothing": "Nobody is better at this than you: it would add nothing."
   }
 }

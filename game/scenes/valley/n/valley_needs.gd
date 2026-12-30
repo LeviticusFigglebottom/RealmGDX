@@ -544,7 +544,7 @@ static func pace_for(b: SkillBook, slot: int, mult: float) -> float:
 	return 1.0 - (1.0 - mult) * LoreSk.fx(b, slot, "medicine.sick_slow_mult", 1.0)
 
 
-## cloud SK: Matron Edyth's price to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
+## cloud SK: Matron Edyth's price, for a remedy or a dressing, to a slot that knows the craft (medicine.remedy_price_mult), at least 1.
 static func price_for(b: SkillBook, slot: int, base: int) -> int:
 	return maxi(1, int(round(float(base) * LoreSk.fx(b, slot, "medicine.remedy_price_mult", 1.0)))) if base > 0 else base
 
@@ -611,7 +611,7 @@ func _cold_of(slot: int) -> Dictionary:
 ## With needs = wet_cold a chilled hero gets his breath back more slowly (with full it is in the needs' own pace).
 func _cold_mult(slot: int) -> float:
 	var st := _cold_of(slot)
-	return clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0
+	return pace_for(LoreSk.book(_session()), slot, clampf(float(st.get("stamina_regen_mult", 1.0)), EFFECT_FLOOR, 1.0)) if float(st.get("cold", 0.0)) >= CHILLED and not planted_cold_idle else 1.0      # cloud SK
 
 
 ## Told once as it comes on, once if it goes further, once when he is warm again.
@@ -1122,7 +1122,7 @@ func dressing_price(slot: int) -> int:
 	var missing := float(vit.get(&"max_hp")) - float(vit.get(&"hp"))
 	if missing < 1.0:
 		return 0
-	return maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP)))
+	return price_for(LoreSk.book(_session()), slot, maxi(DRESS_MIN_CP, int(ceil(missing / DRESS_HP_PER_CP))))      # cloud SK
 
 
 ## Cleans and dresses the wounds: paid, half an hour passes, the body (and the purse's record of it) whole again.

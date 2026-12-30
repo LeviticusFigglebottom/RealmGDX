@@ -14,6 +14,14 @@
     "unarmed_2a": {
       "name": "Take What He Holds",
       "doc": "With empty hands, shove a man who is reeling and what he fought with is in your hand. He fights on with his fists."
+    },
+    "unarmed_3a": {
+      "name": "Catch the Arm",
+      "doc": "Parry a blow with your bare hands and you catch the arm behind it: he reels a second longer than a parry would leave him."
+    },
+    "unarmed_4a": {
+      "name": "Thrown Down",
+      "doc": "With empty hands, shove a man who is reeling and he is thrown off his feet, two paces back and slow to rise."
     }
   }
 }

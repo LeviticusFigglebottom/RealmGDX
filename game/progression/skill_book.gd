@@ -618,6 +618,27 @@ func fx_now(slot: int, key: String, scope: String = "self") -> float:
 	return clampf(v, float(reg.get("min", -INF)), float(reg.get("max", INF)))
 
 
+## True when choosing `pid` now would change nothing: everything it carries stands at its bound already.
+func adds_nothing(slot: int, pid: String) -> bool:
+	var p: Dictionary = perks.get(pid, {})
+	if p.is_empty() or not _slots.has(slot) or String(p.get("legacy", "")) != "":
+		return false
+	for e: Dictionary in p.get("effects", []):
+		var key := String(e["key"])
+		var reg: Dictionary = effect_keys.get(key, {})
+		var now := fx(slot, key, String(e.get("scope", "self")))
+		var then := now * float(e["value"]) if String(reg.get("op", "add")) == "mul" else now + float(e["value"])
+		if not is_equal_approx(clampf(then, float(reg.get("min", -INF)), float(reg.get("max", INF))), now):
+			return false
+	return true
+
+
+## What a perk not yet chosen says of itself on a card or a page: its doc, and that it would add nothing where so.
+func perk_doc(slot: int, pid: String) -> String:
+	var doc := word("perks", pid, "doc")
+	return doc + "\n" + line("adds_nothing") if adds_nothing(slot, pid) else doc
+
+
 ## True when any chosen perk carries `key` at `scope` (for on/off effects).
 func fx_on(slot: int, key: String, scope: String = "self") -> bool:
 	return fx(slot, key, scope) != key_identity(key)

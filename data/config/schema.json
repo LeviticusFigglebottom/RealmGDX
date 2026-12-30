@@ -3674,7 +3674,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+        "res://tests/config_live/test_config_live_phase_b_reach.gd",
+        "res://tests/sk/test_sk_magic_marks.gd"
       ]
     },
     {
