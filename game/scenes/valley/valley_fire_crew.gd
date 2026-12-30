@@ -20,6 +20,10 @@ const HOME_BONUS := 15
 const CALL_S := 2.0
 static var planted_once := false       # tests: only who was near as the house woke, as until 30 December
 
+## The heat of a burning house has had this much of somebody's hundred: he is no helper any more, he is burnt (`burnt` says what follows).
+const BURNT_AT := 30.0
+var burnt := Callable()                # (ValleyResidents.Agent, harm) -> void
+var _heat := {}                        # resident id -> harm taken from the fire so far
 var _call_t := 0.0
 var caster: ValleySpellCaster
 var residents: ValleyResidents
@@ -37,6 +41,32 @@ func bind(p_caster: ValleySpellCaster, p_residents: ValleyResidents) -> void:
 	residents = p_residents
 	caster.crew_sync = sync
 	caster.site_added.connect(_on_site)
+	caster.site_added.connect(func(s: ValleyMatterSite) -> void: s.actors.harmed.connect(_harmed))
+
+
+## The matter's word that a body took harm: added up for the town's people, taken in after the step (sync).
+func _harmed(id: int, amount: float, kind: StringName, _agent: int, _act: StringName, _with: Array) -> void:
+	if by_id.has(id) and kind == &"heat":
+		_heat[id] = float(_heat.get(id, 0.0)) + amount
+
+
+func _take_the_burnt() -> void:
+	for id: int in _heat.keys():
+		if float(_heat[id]) < BURNT_AT or not burnt.is_valid():
+			continue
+		var a: ValleyResidents.Agent = by_id[id]
+		var harm := float(_heat[id])
+		_heat.erase(id)
+		for s in caster.sites:                 # whatever he was at, he drops it
+			if s.fire.responders.has(id):
+				s.fire.responders[id]["state"] = &"idle"
+		_carry(id, a, {})
+		caster.release_resident(id)
+		residents.external_hold.erase(id)
+		a.speed_now = 0.0
+		_was.erase(id)
+		by_id.erase(id)
+		burnt.call(a, harm)
 
 
 func _on_site(site: ValleyMatterSite) -> void:
@@ -75,6 +105,8 @@ func _call(site: ValleyMatterSite, burning := false) -> void:
 func sync(_c: ValleySpellCaster) -> void:
 	if residents == null or not is_instance_valid(residents):
 		return
+	if not _heat.is_empty():
+		_take_the_burnt()
 	_call_t -= ValleySpellCaster.STEP_DT
 	if _call_t <= 0.0 and not planted_once:
 		_call_t = CALL_S

@@ -5,6 +5,8 @@ extends SceneTree
 ##   HB1  Flame at its thatch: it catches within MOST casts (a wall of daub does not: QA aimed at the wall)
 ##   HB3  somebody of the town sees it and comes with a bucket (whoever is about is brought to within 15 m, after the house was awake: in
 ##        play they pass by). SK_ONCE=1 plants the old crew (ValleyFireCrew.planted_once): nobody comes, HB3 is red
+##   HB4  who stands in the fire is burnt: a body that is hurt, alight and running, no Assault beside the Arson, nobody dead of it.
+##        SK_AFAR=1 plants it off (TownFighters.planted_afar): HB4 is red
 ##   HB2  it is Arson in the book, and the town comes with water
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_house_burns.gd
 
@@ -99,11 +101,11 @@ func _run() -> void:
 			var res := v.ai_director.residents
 			for a: ValleyResidents.Agent in res.agents:
 				if a.age != "child" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not a.hidden_as_duelist and not res.external_hold.has(a.eid):
-					a.pos = LJ.ground(v, front + Vector3(cos(near * 1.3), 0.0, sin(near * 1.3)) * 4.0)
+					a.pos = LJ.ground(v, xf * Vector3(cos(near * 1.3) * 4.0, 0.0, 14.0 + sin(near * 1.3) * 4.0))
 					res.back_to_day(a)
 					near += 1
 			var came := {}
-			for _i in 60:
+			for _i in 150:
 				await _physics(30)
 				for rid: int in site.fire.responders:
 					if StringName(str(site.fire.responders[rid].state)) in [&"fetch", &"throw"]:
@@ -111,6 +113,31 @@ func _run() -> void:
 				if site.fire.throws > 0:
 					break
 			ok("HB3", near > 0 and not came.is_empty() and site.fire.throws > 0, "the town comes with water", ["about", near, "came", came.size(), "buckets", site.fire.throws, "called", site.fire.responders.size()])
+			TownFighters.planted_afar = OS.get_environment("SK_AFAR") == "1"
+			var tf := v.town_fighters()
+			var victim: ValleyResidents.Agent = null
+			for rid: int in site.fire.responders:
+				var x := tf.by_eid(rid)
+				if x != null and x.age != "child" and not tf.rows.has(rid) and StringName(str(site.fire.responders[rid].state)) == &"idle":
+					victim = x
+			if victim == null:
+				ok("HB4", false, "somebody idle is near", site.fire.responders)
+			else:
+				var hot: Vector3 = (site.watch.fires.values()[0] as Dictionary).pos
+				var hurt := false
+				var kills := (v.session.deeds.get(&"log") as Array).filter(func(r: Dictionary) -> bool: return String(r.get("kind", "")) in ["Kill", "Assault"]).size()
+				for _i in 200:
+					if tf.rows.has(victim.eid):
+						hurt = true
+						break
+					victim.pos = site.to_world(hot)           # he stands in it
+					sp.set_resident_position(victim.eid, victim.pos)
+					await _physics(3)
+				var f: Dictionary = tf.row_of(victim.key).get("f", {})
+				var after := (v.session.deeds.get(&"log") as Array).filter(func(r: Dictionary) -> bool: return String(r.get("kind", "")) in ["Kill", "Assault"]).size()
+				ok("HB4", hurt and float(f.get("hp", 99.0)) < float(f.get("max_hp", 0.0)) and after == kills, "who stands in the fire is burnt, and runs or lies there",
+					[victim.key, f.get("hp"), f.get("max_hp"), f.get("state"), SpellField.of(v).has_status(TownFighters._id(victim.eid), "burning"), tf.said, after - kills])
+			TownFighters.planted_afar = false
 			var waited := 0
 			while waited < 60 and _arson() == n:
 				await _physics(60)

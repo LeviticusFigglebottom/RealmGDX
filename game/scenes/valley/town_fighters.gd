@@ -430,6 +430,27 @@ func struck_from_afar(a: ValleyResidents.Agent, with: String, school := "", spre
 	return r if bool(f.get("meant", false)) else {}
 
 
+## A burning house has burnt `a` (ValleyFireCrew): they are hurt and alight, cry, and run home; who goes down of it comes to again. Whose
+## fire it was the matter's own deeds have written down (Arson, Wound), so nothing is booked here, and nobody goes for him for it.
+func burnt_by_fire(a: ValleyResidents.Agent, harm: float) -> void:
+	if planted_afar or a.age == "child" or rows.has(a.eid) or not _open_to_blows(a, ""):
+		return
+	var r := _step_in(a)
+	if r.is_empty():
+		_get_away(a, valley().player_actor.global_position)
+		return
+	var f: Dictionary = r["f"]
+	r["told"] = true
+	r["by_fire"] = true
+	f["meant"] = true
+	_enc()._apply_damage_to_target(f, {"raw_damage": harm, "armor_pierce": 0.5, "poise_damage": 0.0, "source": SpellField.SRC_TICK, "school": "heat",
+		"hit_pos": a.pos + Vector3.UP, "attacker_slot": valley().local_slot, "attacker_pos": a.pos})
+	if String(f["state"]) != "floored":
+		SpellField.of(valley()).set_alight(f)
+		_run_home(r, FLEE_MPS)
+		_say(a, "burns", 2)
+
+
 ## Sanctity on one of the town: it mends them, and whoever lies struck down gets up.
 func _mended(r: Dictionary) -> void:
 	if r.is_empty():

@@ -709,6 +709,14 @@ func meets_town(slot: int, recipe: Dictionary, from: Vector3, to: Vector3) -> bo
 	return false
 
 
+## One of the town is alight, by no spell on him: a burning house (TownFighters.burnt_by_fire).
+func set_alight(rec: Dictionary) -> void:
+	var tf := _town()
+	var row := _row(tf._enc(), rec) if tf != null else {}
+	if not row.is_empty():
+		_put(row, _local(), "burning", 1.0)
+
+
 ## The burn on this one is put out.
 func put_out(id: String) -> void:
 	_drop(id, "burning")
