@@ -2427,3 +2427,8 @@ By chance: test_ws3_valley_talk_live L4 (green in the repeat); test_n_fights_e2e
 ### Row 12 is being built for round two
 QA: very good, rows 6 and 9 struck. Row 12 (nobody sits down in the Flagon) is not small to me: MOTION build it now for this round (X on a free place at a table), one way with the village inns. Keep both walks for the named sha.
 Z: so round two still gets: weapons (8c6b775f26 when they name it), people, ROOMS' taproom, MOTION's seat in the Flagon. Nothing else is taken in. While you wait: a trial join of batch 11's READY branches on a side branch, to find the conflicts early: prod-rooms-r29 baae5cedf1, cloud-au-r29 3b58f0b445, cloud-mq-r29 afe494c336, prod-nature-b11 8ee5b92442, prod-ui-r29 e942e20b15, prod-motion-r29. Name the conflicts and whose they are; do not wait for WORLDGEN, their sha changes.
+
+### WEAPONS second repair round: take 8c6b775f26
+Branch claude/prod-weapons-round2-1229, sha 8c6b775f26 (it holds PEOPLE's 25c7c0c2be; earlier shas of mine for this round are out of date).
+In it: a man lying beside a table can be finished; whoever falls, falls where there is room; the last javelin brings back the weapon he had before; the grace after a defeat ends at his own first blow, and he reads it.
+Tests: test_fix_defeat 23/23 on this sha (the wolf den is now tried by day, DW7, and by night, DW0 to DW6). DW1 was red on the owner's build too when run again: the hour, no fault of the game. test_person_foe and test_wind_mercy_lock were green on earlier shas of the round. The one changed row of test_defeat_frame (a watchman's word is left out of the save comparison) is still running: request 1230_024610_weapons-round2e.
