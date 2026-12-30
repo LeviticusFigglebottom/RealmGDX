@@ -20,8 +20,9 @@ const GAIN := 12.0                 # m/s2, how a body gets going and stops
 const HEM_FRAME := 0.045           # m
 const HEM_TURN := 0.10
 const LATE := 0.06
-const SLANT := {"walk": Vector2(5.0, 20.0), "trot": Vector2(10.0, 28.0), "run": Vector2(18.0, 36.0)}      # degrees, of the line from shoulder to hem
-const CURVE := 6.0                 # degrees
+const SLANT := {"walk": Vector2(5.0, 16.0), "trot": Vector2(18.0, 31.0), "run": Vector2(30.0, 42.0)}      # degrees, of the line from shoulder to
+                                   # hem: as on the sheet the lead accepted on 30 December, a third less at a walk
+const CURVE := {"walk": 2.0, "trot": 6.0, "run": 6.0}      # degrees
 const TELLS := 6.0                 # degrees: by so much each pace shows in the cloak
 const SWING := 0.015               # m
 const BEGINS := 0.25               # s: by then a fifth of the way
@@ -146,7 +147,7 @@ func _short_of(a: RigActor) -> float:
 		for i in 3:
 			var l := long * ((FigureBody.CLOAK_JOINTS[i + 1] if i < 2 else 1.0) - FigureBody.CLOAK_JOINTS[i])
 			var end := at + Vector2(cos(a.rig._cloak_a[i]), sin(a.rig._cloak_a[i])) * l
-			if t.x <= end.x or i == 2:
+			if t.x <= end.x:                      # (what is lower than its hem is not under it)
 				worst = maxf(worst, t.y - (at.y + tan(a.rig._cloak_a[i]) * (t.x - at.x)))
 				break
 			at = end
@@ -163,7 +164,7 @@ func _pushes(a: RigActor) -> String:
 
 
 func _slants(r: Dictionary, pace: String) -> bool:
-	return r.slant >= SLANT[pace].x and r.slant <= SLANT[pace].y and r.curve >= CURVE and r.hi - r.lo >= SWING
+	return r.slant >= SLANT[pace].x and r.slant <= SLANT[pace].y and r.curve >= CURVE[pace] and r.hi - r.lo >= SWING
 
 
 ## The hem after he stands still (r.after: m out, a tick each).
