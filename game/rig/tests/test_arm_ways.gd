@@ -5,6 +5,7 @@ extends SceneTree
 ##        throw, with every weapon and shield; a foe's told blow the same
 ##   AW3  first person: nor do the hand and the forearm he sees
 ##   AW4  the monsters with hands, who are posed by clips of their own: raise, strike, are hurt, from the stand and back to it
+##   AW5  the way is the arm's alone: base and tip of the weapon are where the keys put them, as with no way, on every live tick
 ##   and no wrist bends past WRIST in any of it
 ## Planted fault: old=1 looks for the arm's place anew each tick, as it was: AW2 is red.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_arm_ways.gd [-- only=<weapon> old=1 say=1]
@@ -13,6 +14,7 @@ const Finder := preload("res://tools/rig/arm_ways_finder.gd")
 const DT := 1.0 / 60.0
 const TURN := 55.0                  # degrees in a tick: what the clean cuts did before the cure
 const TURN_HAND := 65.0             # the hand that holds the haft goes round it as well
+const ASIDE_CM := 2.0
 const HELD := 16                    # ticks: let go just past ActionFSM.HOLD_T, the shortest time there is for the change
 const TURN_EYES := 62.0             # (before his eyes a heavy blade itself turns by 55)
 const WRIST := 80.0
@@ -58,6 +60,7 @@ func _run() -> void:
 	await _eyes(stage)
 	if _only == "":
 		_monsters(stage)
+		_paths(stage)
 		var was := ArmWays.on
 		ArmWays.on = false
 		var finder := Finder.new()
@@ -234,3 +237,40 @@ func _monsters(stage: Node3D) -> void:
 			_check(float(m.get("arm", 0.0)) <= TURN and float(m.get("hand", INF)) <= TURN_HAND, "AW4 %s: arm %.0f (%s), hand %.0f degrees in a tick (%s)" % [id, m.get("arm", 0.0), m.get("arm_at", "-"), m.get("hand", INF), m.get("hand_at", "-")])
 		rig.free()
 	_check(seen >= 50, "AW4 %d monsters with hands looked at" % seen)
+
+
+# ---------- the weapon's own path ----------
+
+func _paths(stage: Node3D) -> void:
+	if not ArmWays.on:
+		return
+	var mat := StandardMaterial3D.new()
+	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	actor.standalone = false
+	for e: String in ["rondel_dagger", "arming_sword", "falchion", "bastard_longsword", "ash_spear", "great_dane_axe"]:
+		Finder.equip(actor, [e, "", &"", &""])
+		for heavy: bool in [false, true]:
+			for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
+				var seen := [[], []]
+				for k in 2:
+					ArmWays.on = k == 1
+					for i in 60:
+						actor.fsm.tick(DT)
+						actor._pose(actor.anim.evaluate(DT))
+					actor.vitals.stamina = actor.vitals.max_stamina
+					actor.fsm.begin_attack(dir, heavy, false)
+					for i in 240:
+						actor.fsm.tick(DT)
+						actor._pose(actor.anim.evaluate(DT))
+						if actor.fsm.state == ActionFSM.State.ACTIVE:
+							(seen[k] as Array).append(actor.weapon_segment())
+						if actor.fsm.state == ActionFSM.State.IDLE:
+							break
+				var off := [0.0, 0.0]
+				var n := mini((seen[0] as Array).size(), (seen[1] as Array).size())
+				for i in n:
+					for p in 2:
+						off[p] = maxf(off[p], (seen[0][i][p] as Vector3).distance_to(seen[1][i][p]) * 100.0)
+				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and maxf(off[0], off[1]) <= ASIDE_CM, "AW5 %s %s %s: base %.1f cm, tip %.1f cm from where the keys put them, %d live ticks (at most %.1f)" % [e, "heavy" if heavy else "light", dir, off[0], off[1], n, ASIDE_CM])
+	ArmWays.on = true
+	actor.free()
