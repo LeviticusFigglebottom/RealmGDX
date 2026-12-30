@@ -2,10 +2,11 @@
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
-**GT4 has the round whole.** To come: test_hamlet_hours, test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
+**GT4 has the round whole.** To come: test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
 
 - **test_who_stands_where: green, 4 of 4,** its whole output below.
 - **test_we_settlement_sky: 18 of 25, seven red: SS3, SS11 and SS7 on seeds 1 and 4, SS2 on seed 4.** The rows' own figures point one way: the place has twelve people, 5 and 4 of them out at 11:00, so in the rain 0 and 1 are out where workers are wanted, in the plague 1 of 5 and 1 of 4, and as the storm breaks 3 (seed 4). Too few out of doors for what these rows ask; whether the hamlets should send more out, or the suite should look at a village (the table below has 16 to 38 out there by day), is WORLDGEN's to say. SS7's -1.0 (nobody was seen walking in at all) follows from the same, by reading.
+- **test_hamlet_hours: 12 of 13, HH5 red in one place:** "the beasts are seen to, morning and evening -- 2: s2 Osemar, plain day: 0 with them in the morning, 1 in the evening; s2 Osemar, winter day: 0 with them in the morning, 1 in the evening". The table below says the same of Osemar (a hamlet of 10): beasts only at 17:00.
 
 test_who_stands_where, whole:
 ```
