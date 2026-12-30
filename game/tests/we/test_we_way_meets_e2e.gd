@@ -270,7 +270,7 @@ func _fog() -> void:
 	var nm := String(e["vars"]["name"])
 	var words := await _answer(e, "rob")
 	var b: Array = (_st().get("way", {}) as Dictionary).get("bonds", [])
-	_gate("WJ7", b.size() == 1 and String(b[0]["how"]) == "wronged", "a sheep stolen in the fog is remembered", "%s; %s" % [b, words])
+	_gate("WJ7", not b.is_empty() and String(b[-1]["how"]) == "wronged" and String(b[-1]["name"]) == nm, "a sheep stolen in the fog is remembered", "%s; %s" % [b, words])
 	await _to_hour(10.0, 1)
 	_weather("clear")
 	e = await _until_met("sky_grudge", road)
