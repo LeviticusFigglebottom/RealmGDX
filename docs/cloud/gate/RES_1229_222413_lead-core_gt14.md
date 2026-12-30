@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 10 to come, 03:22 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 10 to come, 03:26 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **49 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 15
+- **49 pass, 5 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 15
 
-**Taken by GT14, still to come:** test_dg_earth_e2e, test_db_barrow_traps_e2e, test_delve_e2e, test_db_posts_e2e, test_vault_fire, test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone). What is not named is free.
-Running now: test_dg_earth_e2e, test_db_barrow_traps_e2e
+**Taken by GT14, still to come:** test_dg_earth_e2e, test_delve_e2e, test_db_posts_e2e, test_vault_fire, test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone). What is not named is free.
+Running now: test_dg_earth_e2e, test_delve_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
@@ -66,6 +66,7 @@ Running now: test_dg_earth_e2e, test_db_barrow_traps_e2e
 | test_dg_alive_walls_e2e | 6cde8006 | **red** | 1 | 208 | 5165 | 0 | 1 | 1 |
 | test_n_needs_e2e | 6cde8006 | pass | 0 | 222 | 4736 | 0 | 0 | 1 |
 | test_dg_bot_e2e | 6cde8006 | pass | 0 | 318 | 5859 | 0 | 1 | 1 |
+| test_db_barrow_traps_e2e | 6cde8006 | **red** | 1 | 242 | 4737 | 0 | 0 | 1 |
 
 test_ws9_census_valley  (6cde8006):
 ```
@@ -99,4 +100,10 @@ test_orientation_live  (6cde8006):
 test_dg_alive_walls_e2e  (6cde8006):
 ```
 [FAIL] HITCH :: a piece set costs the walkers' register under 1.5 ms, the first way through a hamlet of 25 houses under 25 ms, every later one under 8 (holds false, with the fault false) -- 642 us the longest piece of 300, 12290 us the first way (grid 3811 us), 8731 us the longest of 20 more, 2 us for a walk elsewhere
+```
+
+test_db_barrow_traps_e2e  (6cde8006):
+```
+[FAIL] TE2 the stone he throws tears the web and brings a spider down on it; he is unhurt -- 1 of 2 hang, 100 health
+SUMMARY: 16/17 PASS, 1 FAIL
 ```
