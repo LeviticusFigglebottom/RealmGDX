@@ -56,6 +56,8 @@ static func air_of(plan: Dictionary, rings: int) -> Array[PackedFloat32Array]:
 	var o: Vector3i = built.get("origin", Vector3i.ZERO)
 	var lo := ((room.lo as Vector3i) - o).clamp(Vector3i.ZERO, sz)
 	var hi := ((room.hi as Vector3i) - o).clamp(Vector3i.ZERO, sz)
+	lo += Vector3i(2, 0, 2)                # (the mouldings of a dressed wall stand out from it by one voxel, 6 cm: they are the wall)
+	hi -= Vector3i(2, 0, 2)
 	var fy := int(room.get("floor_y", (room.lo as Vector3i).y)) - o.y
 	var great := rings > 8
 	var fine := 8 if great else 4
