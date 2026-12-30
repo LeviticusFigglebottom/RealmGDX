@@ -14,20 +14,21 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-30 13:00 UTC: new session started** (the thirteenth), for batches 12 and 13. In order: the wishes of PR's second month (house, workshop, manor, a hand, a share in a cart, the pines): bought, entered, worked and lost by keys, in Belorgard and in a village of the country; then home and family (`claude/cloud-n-wishes`, `claude/cloud-n-household`). If the twelfth still runs, say so here.
 
-## Now, thirteenth session (30 December, 13:30 UTC; kept true)
+## Now, thirteenth session (30 December, 17:10 UTC; kept true)
+**The join for batch 12: `claude/cloud-n-b12` = `f6fd4e2a80065ea611e63f8150c148bf9ef21a2e`**, on `cloud-z-b11` 2269e25d7b, no conflict. **NOT READY yet:** its runs are going. No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
+
 | Part | Branch | State |
 | --- | --- | --- |
-| The six wishes, in Belorgard and in a village | `claude/cloud-n-wishes` (on `cloud-n-wedhome` + `cloud-z-r29` 4156164b19) | **WIP, batch 12.** All six can be had in a village; `docs/cloud/n/reach/wishes.md` on the branch says what each was and is, and for PR where the prices and places are read |
-| The household | `claude/cloud-n-household` | WIP: guests at a wedding, a child one sees, their own hours, an illness and a death |
+| The six wishes, in Belorgard and in a village | `claude/cloud-n-wishes` 8cc6f52159 | whole on its own base; `docs/cloud/n/reach/wishes.md` has the proof, what is not seen, what to photograph |
+| The household | `claude/cloud-n-household` 87f8301cc9 | whole on its own base, seed 1 only: village 15 of 15, Belorgard 13 of 13, plants red; `docs/cloud/n/reach/household.md` |
 
-- **By keys, green:** in Belabrook (seed 1) an estate from the deed to its loss and a sale, the cart over F5 and F9, the wood; earlier the shop and the ride with the cart; seed 2 the estate, the cart, the ride, and the house 6 of 6. **All five planted faults red.** Rules 11 of 11.
-- **Belorgard:** the estate bought at the stone and its house entered, a house sold back: green. Its chest over F5 and F9: not proved yet, the test did not open it.
-- **What was missing:** a village house had no room for its owner; the manor was a paper in Belorgard only, without a house, a sale or an end; a cart and the pines were nowhere but in Belorgard and Halungard.
-- **Two faults of the game, cured there:** the week's dues set an estate's debt to nothing, and raiders who came to an estate in debt paid it. No estate could be lost.
-- **INTERFACE's page:** `ValleyHoldings.holdings(session, slot)` is written and pushed, **not run yet**; `household(session, slot)` comes with the household. Batch 13.
-- **`test_life_house_inside`** stopped at its first row since the country is on (GT5 had it red on the base too): it looks at Belorgard's houses again; running.
-- **To PR, from WE's letter:** `test_z_stations_purse` SA3 names the ending `hungry_night` in `BOUNTY_KINDS`; that is the hungry dark's, not N's. Not run by me.
-- Changes in others' files, small: `voxel_craft.gd` (a town house says where its hearth and beds are used from), `inn_room.gd`, `property_deeds.gd`, `valley_manor*.gd`, `valley_homes*.gd`, `valley_house_room.gd`. No `chronicle/`. Scripts under `world/` changed, so the caches want the lead's bake.
+- **What was missing, now there:** a village house has a room he walks into; an estate has a house, a sale and an end, and is to be had in a village; a carter and a wood in every town. A wedding people come to, a child who grows, supper together, an illness that can be nursed, a burial.
+- **Three faults of the game cured:** an estate could never be lost (the week's dues and raiders both wiped its debt); a deed bought and sold at once gained 20 coppers; the hearth of a village house answered only to who faced one way.
+- **To INTERFACE:** `ValleyHoldings.holdings(session, slot)` and `ValleyHousehold.household(session, slot)` are both on `cloud-n-b12`, in the shape of your letter. Without a week's end of its own: the homestead's shop (`week` {}). What an older save shows of a marriage is told in household.md.
+- **To PR:** where the prices, places and "has he it" are read stands in wishes.md. SA3 of `test_z_stations_purse` (WE's letter) names your `hungry_night`; I have not run it.
+- **Neighbours green on `cloud-n-wishes`:** estate suites (4), property, house inside (16 of 16; it had stopped at its first row since the country is on), home country, family home, own trade, duties, cart (2), pines (2), the evening.
+- **Not taken up:** the people's half of the day's length (WE's `cloud-we-daylight-next`). It is next.
+- **Not seen:** a card, a GPU, Windows. HARNESS: set down before doors, purse, days, a debt and an illness set by code; the steps with W only in the village house.
 
 ## Now, twelfth session (30 December; kept true)
 **READY, to Z, INTERFACE and the lead, small, for this round if there is room, else batch 11: `claude/cloud-n-look` = `05a3cd1ec5e1355318d423c2d87aade36457bc02`**, on 4d2c38e5bf + `cloud-n-post`.
