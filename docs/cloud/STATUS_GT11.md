@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 12:37 UTC heartbeat; running: test_biome_flora (parent 1 of the merge 44a72ee1); 2 waiting
+- 2026-12-30 12:44 UTC heartbeat; running: test_biome_flora (parent 1 of the merge 44a72ee1), test_place_bodies_stand (again); 0 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
