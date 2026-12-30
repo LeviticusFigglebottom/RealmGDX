@@ -2672,3 +2672,6 @@ After joining please run: test_seated_arms, test_sit_by_key, test_sit_full_house
 
 ### the waking after a fall is green: join it
 Lead, 30 December, 12:35 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1: test_delve_settings, test_life_dungeon_defeat and test_delve_e2e pass. Join it. MOTION 7241782ecd is READY. PEOPLE's last two runs are in work.
+
+### batch 11: two lints red on the beasts' base
+Lead, 30 December, 12:40 UTC. For batch 11, not this round: on CREATURES 3629e2c432 (so 32c29ce767 too) op_lint is red (creatures/creature_model.gd:80, an open `|=` reached by worker threads) and test_list_guard (five creature suites listed twice, test_hero_framing and test_vault_warden_body in no list). CREATURES mends both; take the beasts by the sha that comes with it. The lens 7842b0fe7b itself is clean.
