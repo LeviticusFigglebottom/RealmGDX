@@ -9,6 +9,7 @@ extends SceneTree
 ##   HL7 whom he courts has a tab from then on, with the place of their custom at this hour
 ##   HL8 what he was told is worth having stands in the journal with its price; laid aside there it is gone, and after a load too
 ##   godot --headless --path game --script res://tests/ui/test_holdings_live.gd
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const DAY := 1440
