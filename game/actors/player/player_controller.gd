@@ -1856,12 +1856,21 @@ func _room_from(space: PhysicsDirectSpaceState3D, foot: Vector3, want: Vector3) 
 	return _past_things(space, foot, want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
 
 
+## Does what the guard's sphere touches belong to whole things that go for the lens, all of it?
+func _only_a_thing(space: PhysicsDirectSpaceState3D) -> bool:
+	var met := space.collide_shape(_tp_guard_query, 8)      # pairs: on the sphere, on what it touches
+	for i in range(1, met.size(), 2):
+		if not _in_a_thing(met[i], 0.03):
+			return false
+	return not met.is_empty()
+
+
 ## Is `at` in, or at, a whole thing that goes for the lens?
-func _in_a_thing(at: Vector3) -> bool:
+func _in_a_thing(at: Vector3, near := TP_PROBE_RADIUS + 0.06) -> bool:
 	if interior != null:
 		for list: Array in interior.blocks.values():
 			for b: Dictionary in list:
-				if (b.box as AABB).grow(TP_PROBE_RADIUS + 0.06).has_point(at):
+				if (b.box as AABB).grow(near).has_point(at):
 					return true
 	return false
 
@@ -2350,7 +2359,7 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
 		if space.intersect_shape(_tp_guard_query, 1).is_empty():
 			break
-		if wall_view and _big > 0.5 and _in_a_thing(pivot + cb.z * boom):
+		if wall_view and _big > 0.5 and _only_a_thing(space):
 			break                                # (a post that goes for the lens: the arm went through it as well)
 		boom = maxf(0.0, boom - 0.10)
 		if boom <= 0.0:
