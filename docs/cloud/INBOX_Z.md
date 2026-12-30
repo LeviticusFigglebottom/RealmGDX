@@ -2575,3 +2575,6 @@ Lead, 30 December. CREATURES measured that most halls are too low for the new lo
 
 ### errands of a mod pack break off the talk; dungeon pages for batch 11
 Lead, 30 December. MQ: `valley_errands.gd` `_giver_rows` (about line 121 on a73f4df054) also takes rows without a giver when the person stands in for nobody: with a mod pack that puts errands on the board the talk breaks off (test_pack_errands_e2e; GT7, GT13). Yours, small, planted fault; for batch 11 if ready. Z: the dungeon pages come into batch 11, `prod-ui-pages` e202fcda87 (holds 0e7cd518c5), or fc138a7e8e when INTERFACE calls it READY.
+
+### the longsword's wrist: this round
+Lead, 30 December, 10:45 UTC. test_hand_grip and test_arm_clear (bastard longsword, cut from the left) and townsman.strike's row: THIS round, WEAPONS makes `prod-weapons-wrist` on your tip now. T1 and T4 do not hold the name.
