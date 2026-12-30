@@ -62,6 +62,7 @@ func _run() -> void:
 	_ok(_in_the_way(fault, vol, gy) != "", "FL4 PLANTED: a bar across the way is told")
 	_benches(a)
 	_ware()
+	_dry()
 	print("test_flagon_look: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(0 if _bad == 0 else 1)
 
@@ -107,7 +108,7 @@ func _in_the_way(a: Array, vol: VoxelVolume, gy: int) -> String:
 	off = mid
 	var r := int(ceilf(HAND / S))
 	for p: Vector3 in a[Mesh.ARRAY_VERTEX]:
-		if p.y < 0.16 or p.y > 1.75 or absf(p.x) > 5.5 or absf(p.z) > 3.85:
+		if p.y < 0.16 or p.y > 1.75 or absf(p.x) > 5.5 or absf(p.z) > 3.85 or (p.z < -3.6 and absf(p.x) < 1.1):      # against a wall, in the firebox
 			continue
 		var q := Vector3i((p / S + off).floor())
 		var held := false
@@ -133,6 +134,24 @@ func _benches(a: Array) -> void:
 			if absf(absf(d.y) - 0.8125) < 0.15 and absf(d.x) < 1.2:
 				on = "(%.2f, %.2f, %.2f)" % [p.x, p.y, p.z]
 	_ok(on == "", "FL5 the benches are bare %s" % on)
+
+
+## FL7. no rain is drawn in the room, whichever way the house is turned (FlagonDoor.box_of, ValleyShelter.rain_box).
+func _dry() -> void:
+	var wet: Array[String] = []
+	for q in 4:
+		var od := Vector3(0, 0, 1).rotated(Vector3.UP, float(q) * PI * 0.5)
+		var side := Vector3(od.z, 0, -od.x)
+		var mid := Vector3(30, 7, -12)
+		var box := FlagonDoor.box_of({"room_center": mid, "out_dir": od, "door": mid + od * 4.4})
+		for x: float in [-5.7, 0.0, 1.1, 5.7]:
+			for z: float in [-4.2, 0.45, 4.2]:
+				for y: float in [0.05, 1.0, 3.6]:
+					if not box.has_point(mid + side * x + od * z + Vector3.UP * y):
+						wet.append("%d: %s" % [q, Vector3(x, y, z)])
+		if box.has_point(mid + od * 5.2 + Vector3.UP) or box.has_point(mid + side * 6.6 + Vector3.UP):
+			wet.append("%d: the street is dry too" % q)
+	_ok(wet.is_empty(), "FL7 it rains outside the hall and not in it %s" % str(wet))
 
 
 func _ware() -> void:

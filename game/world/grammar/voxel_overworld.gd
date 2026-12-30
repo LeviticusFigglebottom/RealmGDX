@@ -2467,7 +2467,8 @@ func _build_dressing(between := Callable()) -> void:
 				if bool(l.get("casts", false)):
 					ol.add_to_group(ROOM_LIGHTS)
 					ol.shadow_caster_mask = LightCasters.AREA_LAYER      # the room's own things only: the town's chunks are a hundred million corners to six faces
-					ol.shadow_blur = 1.6
+					ol.shadow_blur = 2.6
+					ol.shadow_opacity = float(l.get("shade", 0.85))
 				root.add_child(ol)
 				light_n += 1
 		if visuals and pf.has("cast"):

@@ -811,7 +811,7 @@ func _back_wall() -> void:
 	for h: Array in [[66.0, -30.0, 9.0, "herb"], [66.0, -25.0, 8.0, "lavender"], [68.5, -21.0, 7.0, "herb"], [-34.0, -58.0, 8.0, "lavender"], [-38.5, -56.0, 9.5, "herb"], [34.5, -58.0, 8.5, "herb"]]:
 		k.herbs(Vector3(float(h[0]), 49.6, float(h[1])), float(h[2]), String(h[3]))
 	# the dog's place in the warm corner, and his bowl
-	_rug(Vector3(-37.0, 1.16, -59.4), 6.6, 3.9, "russet", "moss")
+	_rug(Vector3(-35.4, 1.16, -60.6), 4.8, 3.2, "russet", "moss")
 	k.turned("jar", Vector3(-46.4, 1, -61.5), U, [Vector2(1.7, 0.0), Vector2(2.4, 1.6), Vector2(2.1, 1.6), Vector2(0.0, 0.7)], 10)
 
 
@@ -879,9 +879,12 @@ func _light(p: Object) -> void:
 			if (l["pos"] as Vector3).x / S - float(int(p.get(&"cx"))) > 60.0:      # the bar's: before her face, not behind it
 				l["pos"] = (l["pos"] as Vector3) + Vector3(-9.0, -6.0, 6.0) * S
 			l["energy"] = 2.0
+			l["shade"] = 0.55
 			l["range"] = 3.0
 			l["casts"] = true
 			l["color"] = Color(1.0, 0.76, 0.48)  # theme-lint: ok (a flame's own light)
+	var c := Vector3(float(int(p.get(&"cx"))), float(int(p.get(&"gy"))), float(int(p.get(&"cz"))))
+	(p.get(&"lights") as Array).append({"pos": (c + Vector3(52.5, 38.0, N0 + 6.0)) * S, "color": Color(1.0, 0.72, 0.42), "energy": 1.3, "range": 1.7})      # theme-lint: ok (the candle by the slate: what is owed can be read)
 
 
 # ------------------------------------------------------------------ things of their own in the room

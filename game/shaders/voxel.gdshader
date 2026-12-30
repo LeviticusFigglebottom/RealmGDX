@@ -158,7 +158,7 @@ void fragment() {
 	}
 	float rough = 0.92;
 	float spec = 0.25;
-	if (conditions > 0.5) {
+	if (conditions > 0.5 && (worked < 0.5 || openness > 0.25)) {      // no rain comes into a worked room
 		vec3 n_w = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 		vec3 g = (world_pos + n_w * 0.3 - grid_origin) / grid_extent;
 		float w = texture(wetness_grid, g).r;

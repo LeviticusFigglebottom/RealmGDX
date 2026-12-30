@@ -44,6 +44,9 @@ const ROLES := {
 const KINDS := {"clay": 2.0, "glaze": 5.0, "plate": 4.0, "copper": 4.0, "wrought": 4.0, "froth": 7.0, "crumb": 7.0, "oats": 7.0, "card": 7.0, "back": 7.0,  # theme-lint: ok (a stuff to draw in)
 	"wax": 7.0, "bone": 7.0, "onion": 7.0, "herb": 7.0, "cheese": 7.0, "fat": 7.0, "honey": 7.0, "flame": 5.0}
 
+## In the hand a worked tankard is the size of the mugs on the table, not of a small keg (AiProps.FIT is the voxel one's).
+const HELD := {&"tankard": 0.30}
+
 var c: FineCraftT = null
 
 
