@@ -1,0 +1,5 @@
+# Request 1230_022305_perf-clock
+- lane: perf-clock
+- branch: claude/prod-perf-r29c
+- commit: 7c2fe4a9fa9d6be8c16aff5c533a4f0cee11e318
+- suites: test_play_clock test_story_fight_fall test_pleas_live test_pleas_play test_pleas_chronicle test_villains_journey test_weather_carry test_we_country_e2e test_we_snow_seen test_life_law_country test_we_sickness_journey test_dg_alive_walls_e2e test_every_script_loads
