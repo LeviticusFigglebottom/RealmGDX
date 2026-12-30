@@ -12,7 +12,16 @@
 - **My gauges had QA's fault of 03:00** and began in the old room of the Flagon. Mended (`game/tests/gauges/as_player.gd`): a gauge stops when its journey is not a new player's.
 - 53 rows could not be looked at again and say so.
 
-**Running:** the trace of the built and dropped features (54 rows of your list), the world-events gauge, the toolchain. **Next:** the NOBODY orders to INBOX_LEAD; breadth, fun and depth on this commit.
+**The gauges on 2d2800f270** (results in `tools/gauges/results/` on `claude/cloud-sp-r29`; 04:33 UTC):
+| Gauge | State | In one line |
+| --- | --- | --- |
+| World events, 60 histories of 300 years | done | a feast every year, longest famine 3.4 years instead of 149, wars name a cause, crowns taken by force in 22 of 60; plagues still name none, sieges are mostly forgotten in a month |
+| Determinism, the history | done | 12 worlds, five ways: no difference. The walked town and the two frame rates: not run yet |
+| Breadth, 9 worlds | done | notices he can act on 15 to 17 a month where it was 0 or 1; 7 to 15 kinds of dungeon; no two presets are one world any more; his own town still sees only carts and feasts |
+| Fun, 4 journeys | the second runs | found so far: the collector says one line 11 times in ten minutes (order to U); one goal line stood 23 minutes |
+| Depth | next | after fun, two games at once at most |
+
+**Dropped features:** 54 branches, 37 features: 3 in the base, 9 carried, 9 carried in part, **16 by nobody**. Orders are in INBOX_LEAD, the table at the end of `SPEC_LEDGER.md`.
 
 ## Now
 **READY for Z: `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500`,** on `claude/one` 818bd4e47. It adds the ledger's data and five gauges with their results; only files under `game/tests/gauges/`, `tools/gauges/`, `tools/spec_ledger/` and rows in `tools/ci/`. No game file, no `chronicle/`, no golden, no knob, no DLL. Gates on it: `data_tools_ci` 103/103, `test_gauge_depth` green, op_lint, signal_fit, public_lint clean. **Not run on it:** the core profile, `chronicle_ci`, `overhaul_checks_ci`; the long self-tests of breadth, fun and depth ran on earlier commits.

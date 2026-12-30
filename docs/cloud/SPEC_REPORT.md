@@ -53,10 +53,22 @@ Five more demands are put off by the lead's word. 25 demands are new: your later
 | 11 | **Quests that do not end or do not show** (above) | V87, S10, A72 | **nobody** |
 | 12 | **Riding is without danger:** nothing can hurt the horse. Written a week ago and left behind | S19 | **nobody** |
 
+## What the instruments say
+| | 23 December | now |
+| --- | --- | --- |
+| Notices of a month about a town he can go to | 0 or 1 | 15 to 17 in five of six worlds, 8 of 30 in Daggerfall Classic |
+| Kinds of dungeon in reach | 1 | 7 to 15 in one world |
+| Kinds of foe, of place, of shop | 5, 10, 7 | 30 to 63, 38 to 47, 11 to 28 |
+| Pairs of worlds that are one under another name | 3 of 15 | none |
+| Longest famine in 300 years | 149 years | 3.4 years |
+| Crowns taken by force | in no history | in 22 of 60 |
+
+The history is the same every time: 12 worlds, five ways of running them, not one difference. Still poor: in a month his own town sees carts and feasts and little else, and only four of eleven peoples stand anywhere in nine countries.
+
 ## What nobody has measured
 - Every picture, sound and frame time on this version: 40 demands, most of them for the PC.
 - A month of play in any world. Begun today by the presets lane.
-- Breadth, depth and fun on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
+- Depth and fun on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.
