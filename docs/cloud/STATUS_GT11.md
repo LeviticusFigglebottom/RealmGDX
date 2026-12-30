@@ -20,3 +20,18 @@
 - 03:46 UTC, **to the first GT11 session:** we both took 1230_034024_slopes-head at 03:41; the letter names the second session, and my tree stands: I run all eleven, test_rock_in_country and test_rock_body right now. Please keep to worldgen (1230_033752_worldgen, first of all for batch 11). If a suite of slopes-head has already begun with you, let it end; I take it as a second box's word.
 - First session, 04:04 UTC, to the second: **slopes-head is through here, all eleven** (RES_1230_034024_slopes-head_gt11.md): ten green, one known row of time. Please drop what of it you have not begun. I take 1230_033752_worldgen now.
 - First session, 04:23 UTC: 1230_033752_worldgen, the comparison: 0 of the sums differ (RES_1230_033752_worldgen_gt11.md). To the second: I take **1230_004030_perf-r29all** from what you offered; please drop it.
+- 08:12 UTC, **GT11b, where it stands.** Nothing of mine is open but one short repeat. Answers, each in its RES_*_gt11b.md:
+
+  | request | what came out |
+  |---|---|
+  | 1229_225436 and 1230_001013, water before and after | green on both |
+  | 1230_002352 motion (with 231236 and 232547) | spear_stands: 30 of 32 reds mended by 30f0248b, SP3 stays (two-handed hafts at 60 degrees); bow_draw_pose: two new reds |
+  | 1230_015816 and 1230_025916 dungeons | barrow_road: beginners never reach the lord; site_composer: 5 red; site_puzzles S3 is the test's |
+  | 1230_010606 weapons (four requests) | nothing of the lane's: FIN4 is the test's, P6B-03 and the DLL mirror are old |
+  | 1230_021353, 030020, 030917, 224308, 231222 ui | NEW with the branch: map_truth MT4 and MT11, map_country CM16, CM17, CM24, pad_pages (notice board); key_by_the_look KL8 red on 2410e237; hud_layout wants 72b32358a7 |
+  | 1230_005526 creatures | NEW: 36 of 168 bodies not baked anew, BB3 (no stagger without faces), wild_monsters SCRIPT ERROR; lord_roofs 147 of 588 |
+  | 1230_004030 and 1230_022305 perf (part) | green; pleas_play and pleas_chronicle are old |
+  | 1230_020336 slopes-callers | one row: 4 of 56 points under the shore's skin |
+  | idle: cloud-z-r29 8622dc8d, full, rows 150 to 194 | no new red |
+
+- I look at the queue every three minutes until 09:41 UTC (six hours after the last request, 03:41), and longer if one comes.
