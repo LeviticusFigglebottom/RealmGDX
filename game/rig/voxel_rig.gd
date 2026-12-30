@@ -961,11 +961,12 @@ func _cloak_step(dt: float) -> void:
 		return
 	_hip_p = Vector3.INF
 	var now := _cloak_dry()
-	if _cloak_laid and absf(_hem_turn) > 0.002:      # its lower half goes after the upper one
+	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) > 0.002:      # its lower half goes after the upper one
 		var s: Dictionary = _sway[CLOAK_LOW]
 		var down := (s.tip as Vector3) - (s.at as Vector3)
 		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
-		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn)
+		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
+			* Basis((now.basis * down).normalized(), _hem_twist)
 		now = Transform3D(bend, at - bend * at) * now
 	if _hem_was != now:
 		_hem_was = now
@@ -1165,6 +1166,9 @@ var _cloak_lift := 0.0
 var _cloak_lift_v := 0.0
 var _hem_late := 0.0
 var _hem_turn := 0.0
+var _hem_side := 0.0                      # it swings to a side and turns on itself: seen from behind it was a board
+var _hem_twist := 0.0
+var _yaw_was := INF
 var _flaps_t := 0.0
 
 
@@ -1179,7 +1183,15 @@ func _cloak_air(dt: float, vy: float) -> void:
 	_hem_late = lerpf(_hem_late, _cloak_lift, 1.0 - exp(-7.0 * dt))
 	_flaps_t += dt * lerpf(3.0, 9.0, clampf(_cloak_goes / 5.0, 0.0, 1.0))
 	var wave := 0.10 * sin(_flaps_t) * smoothstep(1.0, 5.0, _cloak_goes) * (1.0 - held)
-	_hem_turn = clampf(HEM_BENDS * (0.5 * _cloak_lift + _hem_late) + wave, 0.0, 0.9)
+	# As he turns it stays behind, and as he goes or falls the air takes one side of it after the other.
+	var yaw := global_rotation.y if is_inside_tree() else 0.0
+	var turned := clampf(angle_difference(_yaw_was, yaw) / dt, -8.0, 8.0) if dt > 0.0 and is_finite(_yaw_was) else 0.0
+	_yaw_was = yaw
+	var flies := maxf(smoothstep(1.0, 5.0, _cloak_goes), smoothstep(0.03, 0.15, _hem_late)) * (1.0 - held)
+	var soft := 1.0 - exp(-7.0 * dt)
+	_hem_side = lerpf(_hem_side, (0.09 * sin(_flaps_t * 0.5) * flies + 0.03 * turned) * (1.0 - held), soft)
+	_hem_twist = lerpf(_hem_twist, (0.20 * sin(_flaps_t * 0.5 + 1.1) * flies - 0.04 * turned) * (1.0 - held), soft)
+	_hem_turn = clampf(HEM_BENDS * (0.5 * _cloak_lift + _hem_late) + wave + 0.5 * absf(_hem_twist), 0.0, 0.9)
 
 
 func _cloak_hangs(dt: float) -> void:
