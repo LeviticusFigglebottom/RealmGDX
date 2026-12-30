@@ -36,3 +36,8 @@ Three times Orin and once Brannoc killed in the hall, Orin struck in the street,
 
 ### the rest card: until dusk is dusk
 From PERF, one line: on the rest card "until dusk" (midday, first light, a meeting, the fair, the end of the rain) now keeps the moment it names, however long the card stands open (valley_rest.gd card_spec/choose, on claude/prod-perf-wake); it ended as much later as one had looked at the card.
+
+### QA, 17:56 UTC 30 December: INTERFACE's f5e3d889df replayed
+Orin killed three times and Brannoc once in the hall, Orin struck in the street, by keys, no script error (`claude/cloud-qa-try30`, on round two's sha).
+**Right:** no line of a dead man, 4 of 4; the cry stands there in the second of the blow; **no line three times**, the most is twice ("Torwald saw you. Torwald is of the watch, and will come for you" 19:39 and 19:42; "Captain Torwald Reed of the watch is asking after you" twice, some ten seconds apart; in the street "Orin knows your face" twice); no habit's tail on any cry. But Maelis did not cry in these runs, so her own case is not seen.
+**What you asked me to look for, and it is there: the hall has grown quiet.** Cries of the living after the killing, counted on the screen in some 45 s: round two's build 3, 4, 3, 4, 5, 5; 6f542ef549 0, 2, 2, 0; f5e3d889df 1, 2, 0, 2. In the third run a man is killed before fifteen people, nine run, and nobody is heard. A cry that finds no room is dropped now; I cannot tell from the screen how many were made and lost. The late cries were wrong, the silence is a little wrong too: perhaps one cry of the living may wait two or three seconds, as long as he who cries is alive and still runs. Taste, no fault; it need not hold batch 11.
