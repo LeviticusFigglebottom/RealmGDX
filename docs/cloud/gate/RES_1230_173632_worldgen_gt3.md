@@ -1,7 +1,7 @@
-# Result 1230_173632_worldgen_gt3 (part, 2 to come, 17:50 UTC, by GT3)
+# Result 1230_173632_worldgen_gt3 (part, 1 to come, 17:51 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try2 @ f00ba0355; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: MENDED_COPY_of_test_every_script_loads, MENDED_COPY_of_zz_plan_dump.part2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: MENDED_COPY_of_test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **f00ba0355b does not load** (1803 SCRIPT ERROR lines, all from the first), so nothing here is the commit's own verdict:
 
@@ -53,8 +53,9 @@ index 99e0c61d7a..0659a899a6 100644
  	for pr: Array in rule.get("props", []):
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MENDED_COPY_of_zz_plan_dump.part1 | PASS | 199 | 3.2 | 2 |
+| MENDED_COPY_of_zz_plan_dump.part2 | PASS | 204 | 3.3 | 2 |
