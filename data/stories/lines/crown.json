@@ -110,7 +110,7 @@
          "result": "\"Mind the sheep,\" says {farmer}.",
          "next": "hills"}
       ],
-      "clock": {"days": 1, "next": "hills", "text": "{farmer} says somebody from the stones came down to the terraces and asked where you'd got to."},
+      "clock": {"days": 2, "next": "hills", "text": "{farmer} says somebody from the stones came down to the terraces and asked where you'd got to."},
       "along": {"text": "Set out for the hills.", "note": "It's further than it looks from the granary. The fields stop, and then the walls between them."}
     },
     "hills": {

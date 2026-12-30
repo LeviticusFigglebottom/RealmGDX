@@ -217,7 +217,7 @@
          "result": "The red hat vanishes. Then there are six hats. {recruit} waves until {sergeant} asks if there is something wrong with that arm.",
          "next": "wall", "set": {"trusted": 1}}
       ],
-      "clock": {"days": 1, "next": "wall", "text": "The levy dug in before {enemy}'s wall without you. {recruit} says they wave."},
+      "clock": {"days": 2, "next": "wall", "text": "The levy dug in before {enemy}'s wall without you. {recruit} says they wave."},
       "along": {"text": "March on their wall.", "note": "You see the smoke of it first, ordinary smoke, breakfast. Then the wall. Then heads along the top of it, a good many of them small."}
     },
     "wall": {

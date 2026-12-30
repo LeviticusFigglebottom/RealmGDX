@@ -337,7 +337,7 @@ func _run() -> void:
 	# ---- SE10 the days a great line takes from him
 	var w := _marched(snap)
 	var stages: Array = w["at"]
-	_gate("SE10", int(w["longest"]) <= 28 * 60 and stages.has("tentless") and stages.has("fires") and stages.size() >= 6 and int(w["days"]) <= 8,
+	_gate("SE10", int(w["longest"]) <= 28 * 60 and str(stages).contains("tentless") and str(stages).contains("fires") and stages.size() >= 6 and int(w["days"]) <= 8,
 		"the War by the first answer, always along: no card holds more than 28 hours", w)
 	var war := StoryEngine.line("war")
 	war["stages"]["march"]["wait_days"] = 3
@@ -380,7 +380,7 @@ func _marched(snap: Dictionary) -> Dictionary:
 		var sn := _at(snap, (e.now_min + m) / StoryEngine.TICKS_PER_DAY)
 		sn["tick"] = e.now_min + m
 		e.advance(sn)
-		(out["at"] as Array).append(String(e.run_of(0, "war")["stage"]))
+		(out["at"] as Array).append("%s %s h" % [e.run_of(0, "war")["stage"], snappedf(m / 60.0, 0.1)])
 		var done := false
 		for c: Dictionary in e.choices_of(0, e.run_of(0, "war"), {"purse": 9999}):
 			if bool(c["enabled"]) and not done:
