@@ -517,6 +517,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 		for r: Dictionary in _foes():
 			if bool(r.get("valid", false)):
 				var fp: Vector3 = r.get("pos", Vector3.ZERO)
+				print("FAIL MEASURE left %s %s run %d: %s hp %.0f, %.1f m off, %.1f m up" % [_enc, policy, run, String(r.get("state", "")), float(r.get("hp", 0.0)), fp.distance_to(hp_pos), fp.y - hp_pos.y])
 				_event("left_standing", {"id": String(r.get("id", "")), "state": String(r.get("state", "")),
 					"hp": snappedf(float(r.get("hp", 0.0)), 0.1), "dist_m": snappedf(fp.distance_to(hp_pos), 0.1),
 					"dy_m": snappedf(fp.y - hp_pos.y, 0.1)})

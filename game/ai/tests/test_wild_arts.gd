@@ -6,6 +6,8 @@ extends SceneTree
 ##   WA6  by daylight somebody speaks of the knock
 ##   WA4  water ends a dust devil at one touch, and so does the rain that comes over it
 ##   WA7  who knocks lives alone, who calls in a borrowed voice with one other at most; a snatcher has a snatcher's life and blow, not a griffin's
+##   WA8  who flees and is let be gets away and forgets him; who flees and cannot get away turns on him: none hangs out of reach for good
+##   WA9  what is said to help against the dead man does help
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -73,6 +75,7 @@ func _run() -> void:
 	_talk_of_it()
 	_told()
 	_how_many()
+	_gets_away()
 	_hero.queue_free()
 	_wild.teardown()
 	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
@@ -251,3 +254,37 @@ func _strength(species: String, key: int) -> Array:
 	var out := [(rec.ai as MonsterAI).max_hp, float(((rec.ai as MonsterAI).species_data.stats as Dictionary).damage), float(rec.pace)]
 	_wild.send_away(b)
 	return out
+
+
+## Seconds until a wounded one, whose enemy stands where he struck it, no longer minds him; -1 if it never does in a minute.
+func _minds_him(key: int, cure: bool, ground_m := 60.0) -> Dictionary:
+	var b := _band("harpy_flock", 1, key)
+	b.gives_up = cure
+	b.reach_m = ground_m
+	var rec: Dictionary = b.occupants[0]
+	_go(b, 3.0, AT + Vector3(0, 0, 5))
+	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.12
+	rec.hurt_by_slot = 0
+	var out := {forgot = -1.0, far = 0.0, blows = 0}
+	b.enemy_attack_resolved.connect(func(_e: Dictionary) -> void: out.blows += 1)
+	_go(b, 60.0, AT + Vector3(0, 0, 5), func(t: float) -> void:
+		out.far = maxf(out.far, b.cell_to_world(rec.cell).distance_to(_hero.global_position))
+		if out.forgot < 0.0 and not bool(rec.awake):
+			out.forgot = t)
+	_hero.vitals.reset()
+	_wild.send_away(b)
+	return out
+
+
+func _gets_away() -> void:
+	var goes := _minds_him(41, true)
+	var hangs := _minds_him(41, false)
+	_ok(goes.forgot >= 0.0 and goes.forgot < 30.0 and goes.far > 15.0, "WA8 a wounded snatcher that is let be gets away and forgets him %s" % str(goes))
+	_ok(hangs.forgot < 0.0, "WA8 planted: as it was she minds him for good from the edge of her ground %s" % str(hangs))
+	var shut := _minds_him(42, true, 12.0)
+	var shut_was := _minds_him(42, false, 12.0)
+	_ok(shut.forgot >= 0.0 or shut.blows > 0, "WA8 one that cannot get away turns on him or gives it up %s" % str(shut))
+	_ok(shut_was.forgot < 0.0 and shut_was.blows == 0, "WA8 planted: as it was she hung there %s" % str(shut_was))
+	var sp: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary).species.vrykolakas
+	var said := (ThemeData.table("monsters/species.json").species.vrykolakas.rumours as Array).any(func(l: String) -> bool: return l.contains("axe") and l.contains("hammer"))
+	_ok(said and float(sp.weak.cut) > 1.0 and float(sp.resist.crush) < 1.0, "WA9 an edge and not a hammer: said, and so")

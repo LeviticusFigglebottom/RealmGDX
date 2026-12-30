@@ -159,9 +159,41 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 	if not arts.is_empty():
 		WildArts.step(self, rows)
 	super._ai_step(rows, out)
+	if gives_up:
+		for rec: Dictionary in occupants:
+			if bool(rec.alive) and bool(rec.awake):
+				_let_go(rec, rows)
 	for rec: Dictionary in occupants:
 		if bool(rec.alive) and not bool(rec.awake) and mood == "":
 			_live(rec)
+
+
+const FLED_M := 9.0                   # who has fled this far and
+const FLED_S := 5.0                   # is let be so long has got away: it forgets him and goes home
+const STUCK_S := 2.0                  # who flees and gets no further turns on him instead,
+const DIVES_S := 8.0                  # for so long
+var gives_up := true
+
+## A hurt one knew its enemy at any distance: it fled to the edge of its ground and hung there for good, out of reach.
+func _let_go(rec: Dictionary, rows: Array) -> void:
+	var ai: MonsterAI = rec.ai
+	var step := 1.0 / AI_HZ
+	if ai.state != &"flee" or ai.hp < float(rec.get("fled_hp", ai.hp)):
+		rec["fled_s"] = 0.0
+		rec["held_s"] = 0.0
+	rec["fled_hp"] = ai.hp
+	if ai.state != &"flee":
+		return
+	var here := cell_to_world(rec.cell)
+	var d := _nearest_pos(rec, rows).distance_to(here)
+	rec["fled_s"] = float(rec.fled_s) + (step if d > FLED_M else 0.0)
+	rec["held_s"] = float(rec.held_s) + step if here.distance_to(rec.get("fled_at", here) as Vector3) < 0.05 else 0.0
+	rec["fled_at"] = here
+	if float(rec.fled_s) > FLED_S:
+		rec.hurt_by_slot = -1
+	if float(rec.held_s) > STUCK_S and d < LEASH_M:
+		rec["held_s"] = 0.0
+		ai.cornered_steps = int(DIVES_S * AI_HZ)
 
 
 ## Until it is angry a beast that warns does nothing but what _warn_step tells it.
