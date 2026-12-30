@@ -152,6 +152,12 @@
       "kill": {"cue": "actor_humanoid_death", "n": 0, "pitch": 1.0, "loud": "call", "reach": 34, "db": -10.0}
     }
   },
+  "arts_doc": "Calls that belong to one kind's own art (WildArts: monsters/wilds.json `arts`), beside those of its kin.",
+  "arts": {
+    "bone_coyote": {"call": {"cue": "men_called", "n": 0, "pitch": 0.86, "loud": "call", "reach": 75, "db": -8, "caption": "Somebody you know calls you, out in the dark", "caption_m": 62}},
+    "vrykolakas": {"knock": {"cue": "pe_door_knock", "n": 3, "pitch": 0.72, "loud": "call", "reach": 60, "db": -4, "caption": "One knock at a door", "caption_m": 48}},
+    "charcoal_outlaws": {"smoke": {"cue": "matter_quench_steam", "n": 0, "pitch": 0.8, "loud": "call", "reach": 40, "db": -6, "caption": "Wet leaves hiss on the fire", "caption_m": 30}}
+  },
   "species": {
     "cow": {
       "reach": 60,

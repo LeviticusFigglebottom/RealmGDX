@@ -5,7 +5,7 @@ extends DungeonBestiary
 ## amble about the place. WildMonsters decides where a lair is and who keeps it; nothing here knows a species.
 
 const CENTRE := Vector3(2048.0, 1024.0, 2048.0)     # the lair's middle in cells, so every cell near it is positive
-const REACH_M := 60.0                 # ground further out than this is not theirs
+const REACH_M := 60.0                 # ... of most (reach_m)
 const STEP_UP := 9                    # cells: a rise steeper than this between two steps is a wall
 const AMBLE_MPS := 0.8
 const DRAW_M := 150.0
@@ -20,6 +20,16 @@ signal warned(species: String, at: Vector3, how: String)      # it warns him ("w
 var species := ""
 var lair := ""
 var night_only := false
+var arts: Dictionary = {}              # what only its kind does (monsters/wilds.json `arts`, WildArts)
+var art_t := 2.0                       # until it may be done again
+var arts_done := 0
+var sky := "clear"                     # the weather now (WildMonsters.sky)
+var reach_m := REACH_M                 # ground further out than this is not theirs
+var stops: Array = []                  # before which doors one that knocks stands: [stand, door] in the world
+var smoke_s := 0.0                     # so long the smoke still lies, at smoke_at
+var smoke_at := Vector3.INF
+var smoke_fx: WildSmoke = null
+var visuals_on := false
 var by_day := false                    # the sun is up: who burrows (`burrows` in its file) lies in the ground, and nothing of it shows but what grows on it
 var life := Callable()                # (rec): who has a day of his own (BeastLairs) says where he is; without one it ambles
 var warn: Dictionary = {}              # how this kind warns (monsters/wilds.json `warns`), {} when it comes at once
@@ -59,8 +69,9 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 			roster.append({species = sid, count = [1, 1], where = "hero_room" if bool(b.get("leads", false)) else "side_room", matter = ""})
 	_roster = roster
 	layout = {ok = not rows.is_empty(), occupants = rows, lair_rooms = {}, errors = [], layout_hash = ""}
-	_bounds_lo = p_centre - Vector3(REACH_M, 40.0, REACH_M)
-	_bounds_hi = p_centre + Vector3(REACH_M, 40.0, REACH_M)
+	_bounds_lo = p_centre - Vector3(reach_m, 40.0, reach_m)
+	_bounds_hi = p_centre + Vector3(reach_m, 40.0, reach_m)
+	visuals_on = build_visuals
 	add_to_group(PROJECTILE_GROUP)
 	_spawn_occupants()
 	for rec: Dictionary in occupants:
@@ -83,7 +94,7 @@ func _stand_at(c: Vector3) -> Vector3i:
 	if y == -2:
 		y = -1
 		var w := cell_to_world(Vector3(col.x, c.y, col.y))
-		if Vector2(w.x - centre.x, w.z - centre.z).length() < REACH_M:
+		if Vector2(w.x - centre.x, w.z - centre.z).length() < reach_m:
 			var gy := float(wild.call(&"ground_y_at", w.x, w.z))
 			if is_finite(gy) and bool(wild.call(&"is_walkable", Vector3(w.x, gy, w.z))):
 				y = roundi(world_to_cell(Vector3(w.x, gy, w.z)).y)
@@ -130,6 +141,8 @@ func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 	if buried(rec):
 		return float(TREAD_M.get(String(row.get("gait", "walk")), TREAD_M.walk))
 	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
+	if not bool(rec.awake):
+		sees = minf(sees, WildArts.waits_until(self))
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
 	if String(row.get("gait", "")) == "sneak":
 		return SNEAK_WAKES_M if asleep else sees * 0.5
@@ -142,6 +155,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		(rec.ai as MonsterAI).sight_k = k
 	if not warn.is_empty() and mood != "angry":
 		_warn_step(rows)
+	if not arts.is_empty():
+		WildArts.step(self, rows)
 	super._ai_step(rows, out)
 	for rec: Dictionary in occupants:
 		if bool(rec.alive) and not bool(rec.awake) and mood == "":
@@ -152,7 +167,28 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
 	if not warn.is_empty() and mood != "angry":
 		return false
+	if smoke_s > 0.0 and WildArts.goes_round(self, rec, rows):
+		return false
 	return super._step_one(rec, rows, out, may_sense)
+
+
+## Whom smoke hides from him he cannot keep his eyes on.
+func get_lock_on_candidates(slot: int = 0, lockable_only := true) -> Array:
+	var out := super.get_lock_on_candidates(slot, lockable_only)
+	if smoke_s <= 0.0:
+		return out
+	var hero := _row_for(_rows, slot).get("actor") as RigActor
+	if hero != null and is_instance_valid(hero):
+		for row: Dictionary in out:
+			if bool(row.valid) and WildArts.hidden(self, hero.global_position, row.pos as Vector3):
+				row.valid = false
+	return out
+
+
+func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0, contact: Variant = null) -> Dictionary:
+	if (arts.get("undone_by", []) as Array).has(dtype):
+		raw = maxf(raw, 1.0e5)                # water on a whirl of grit: it falls where it stands
+	return super._damage_occupant(rec, raw, dtype, slot, dir, hit_stop_ms, source, poise_dmg, contact)
 
 
 ## One step of the warning, for all of them together. It stands tall and huffs while he is near; who comes on, waits it out or

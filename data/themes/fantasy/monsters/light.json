@@ -5,6 +5,7 @@
     "giant_rat": {"shuns": {"keep_m": 2.6, "nerve_s": 4.0, "dash_s": 2.2, "rage_s": 4.0}},
     "mummy": {"shuns": {"keep_m": 3.4, "nerve_s": 9.0, "dash_s": 2.4, "rage_s": 6.0}},
     "wolf": {"shuns": {"keep_m": 3.6, "nerve_s": 8.0, "dash_s": 2.4, "rage_s": 6.0}},
+    "bone_coyote": {"shuns": {"keep_m": 4.0, "nerve_s": 11.0, "dash_s": 2.4, "rage_s": 5.0}},
     "gloom_moth": {"seeks": {"from_m": 14.0, "near_m": 1.1, "lose_s": 1.5}}
   }
 }

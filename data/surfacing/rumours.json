@@ -73,6 +73,7 @@
     "doc": "A subject's topic from its source: Y's wild place template (wild_places.json), a nest or ground, a villain kind, or a heard event kind.",
     "template": {"haunt": "haunt", "camp": "bandits", "battle": "battle", "grave": "grave", "ruin": "ruin", "shrine": "shrine", "wonder": "wonder", "work": "work", "dweller": "dweller", "bridge": "work", "spring": "wonder", "entrance": "cave", "nest": "beasts", "war_camp": "host", "siege_lines": "host"},
     "nest": "beasts",
+    "beast_name": "the ground of the {plural}",
     "ground": "game",
     "villain": {"outlaw": "bandits", "cult": "villain"},
     "villain_places": {"cult": "the quarry hollow"},

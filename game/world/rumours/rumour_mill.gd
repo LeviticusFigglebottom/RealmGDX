@@ -245,5 +245,9 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)
 	var way := way_text(teller.get("pos", Vector3.ZERO), sb["pos"], String(sb.get("road", "")), where_of(teller, sb))
+	var line := voice_line(kind, text, way, seed, String(teller.get("id", "")), day)
+	var own: Array = sb.get("says", [])                  # what is said of this one and no other (the lands' own beasts); a liar has only his lie
+	if not own.is_empty() and String(c["topic"]) == String(sb["topic"]):
+		line = "%s %s." % [RealmRng.pick_from(own, seed, hash_id(String(teller.get("id", ""))), STREAM, day * 64 + 61, _noise()), cap(way)]
 	return {"subject": sb, "honesty": hon, "claim_topic": String(c["topic"]), "claim_level": int(c["level"]), "intended": String(c["intended"]),
-		"text": text, "way": way, "line": voice_line(kind, text, way, seed, String(teller.get("id", "")), day), "mark": mark_words(kind, text)}
+		"text": text, "way": way, "line": line, "mark": mark_words(kind, text)}

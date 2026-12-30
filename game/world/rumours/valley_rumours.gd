@@ -249,6 +249,7 @@ func subjects(lv: Node) -> Array:
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
 	out.append_array(_trade_subjects(lv))
+	out.append_array(_beast_subjects(lv, rds, near))
 	_place_in_country(lv, out, near)
 	subject_count = out.size()
 	return out
@@ -334,6 +335,29 @@ static func town_by(lv: Node, p: Vector3) -> String:
 			bd = d
 			best = String(h["name"])
 	return best
+
+
+const BEASTS_M := 900.0
+
+## The lairs of the lands' own beasts within a walk of him (WildMonsters.plan: they are where they will be met), each with what people
+## say of that kind (the theme's monsters/species.json `rumours`). Only of kinds a journey's country number brought.
+func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
+	var out: Array = []
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var wm := (w as Object).get(&"wild_monsters") as WildMonsters if w is Object and is_instance_valid(w) else null
+	var who := lv.get(&"player_actor") as Node3D if lv != null else null
+	if wm == null or who == null or not wm.enabled():
+		return out
+	var words: Dictionary = ThemeData.table("monsters/species.json").get("species", {})
+	for pl: Dictionary in wm.lairs_about(Vector2(who.global_position.x, who.global_position.z), BEASTS_M):
+		var said: Dictionary = words.get(String(pl.species), {})
+		if not wm.is_new_kind(String(pl.species)) or (said.get("rumours", []) as Array).is_empty():
+			continue
+		var at := Vector3((pl.at as Vector2).x, 0.0, (pl.at as Vector2).y)
+		out.append({"id": "beast:%d" % int(pl.id), "topic": "beasts", "level": 0 if wm.cleared.has(int(pl.id)) else (1 if int(pl.n) < 2 else 2),
+			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
+			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": said["rumours"]})
+	return out
 
 
 func _villain_kind(lv: Node, vid: String) -> String:

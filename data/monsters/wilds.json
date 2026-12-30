@@ -24,7 +24,14 @@
   "rare": [{"species": "tyrant_guard", "lair": "bandit_camp", "share": 0.05, "n": [4, 5]}],
   "rare_doc": "A share of all lairs, whatever the biome: a tyrant abroad with his household.",
   "wake_m": {"tiny": 8, "small": 11, "medium": 15, "large": 15, "huge": 20, "colossal": 26},
-  "since": {"harpy_flock": 6, "dust_devil": 6, "giant_scorpion": 6, "charcoal_outlaws": 6, "bone_coyote": 6, "vrykolakas": 6, "satyr_band": 6},
+  "arts": {
+    "bone_coyote": {"calls": {"from_m": 60, "to_m": 7, "every_s": [9, 17], "shows": "threat", "shows_m": 32}},
+    "charcoal_outlaws": {"smoke": {"radius_m": 4.2, "lasts_s": 11, "again_s": 38, "hurt": 0.55}},
+    "vrykolakas": {"knocks": {"reach_m": 100, "near_m": 34, "far_m": 85, "stops": 4, "waits_s": 7, "home_s": 60}},
+    "dust_devil": {"undone_by": ["water"]}
+  },
+  "arts_doc": "What only its kind does (game/world/wilds/wild_arts.gd says what each means).",
+  "since": {"harpy_flock": 5, "dust_devil": 5, "giant_scorpion": 5, "charcoal_outlaws": 5, "bone_coyote": 5, "vrykolakas": 5, "satyr_band": 5},
   "since_doc": "The country number (RegionSwitch) from which a species lives in the open country. A journey with a lower one has the lairs it always had.",
   "airs": {"dust_devil": ["rain", "storm", "snow"], "harpy_flock": ["storm"]},
   "airs_doc": "The weathers (WeatherActs.state) in which a species is not abroad: rain ends a dust devil, a gale keeps the snatchers on the ground and out of sight. A lair of theirs is not set down then, and one nobody stands by goes.",

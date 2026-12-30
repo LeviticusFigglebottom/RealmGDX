@@ -197,6 +197,8 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		var ov: Variant = (gs as Object).get(&"config_overrides") if gs is Object and is_instance_valid(gs) else null
 		m_opts["knobs"] = ov if ov is Dictionary else {}
 		m_opts["towns"] = wildlife.towns
+		if m_ses is Object and is_instance_valid(m_ses) and (m_ses as Object).get(&"country_rev") is int:
+			m_opts["country_rev"] = int((m_ses as Object).get(&"country_rev"))      # the journey's own number, never the newest
 		wild = WildMonsters.new()
 		wild.name = "WildMonsters"
 		add_child(wild)
