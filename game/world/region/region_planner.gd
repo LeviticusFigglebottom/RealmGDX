@@ -219,6 +219,22 @@ func _setup_great_water() -> void:
 	if not rules.has("great_water") or not asked in ["always", "auto"] or asked == "auto" and _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 0) >= float((rules["great_water"] as Dictionary)["p"]):
 		return
 	gw_mouth_z = P.q16(maxf(half * (0.60 + 0.12 * _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 1)), basin_half + 230.0))
+	# The wide country's town and city lie where the Chronicle has them: one to the south has its land before the water, as far as the bounds allow.
+	if rules.has("far"):
+		var outlines: Array = (rules["far"] as Dictionary)["outline_by_tier"]
+		for fp: Dictionary in far_places:
+			if String(fp["role"]) != "village":
+				var at: Vector2 = fp["at"]
+				var wide := float(outlines[mini(int((fp["rec"] as Dictionary).get("tier", 0)), outlines.size() - 1)])
+				gw_mouth_z = P.q16(maxf(gw_mouth_z, minf(at.y + wide + SHORE_ROOM_M + absf(at.x) * 0.26, half * 0.92)))
+
+
+const SHORE_ROOM_M := 260.0            # from a town's last house to the shore's mean line (its bays reach inland)
+
+
+## Whether a node lies at least `m` metres from the great water.
+func _dry(o: int, m: float) -> bool:
+	return g_shore.is_empty() or g_shore[o] >= m
 
 
 func _lay_great_water() -> void:
@@ -1623,7 +1639,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 					if cheb + radius + edge_margin > near_half or cheb - radius < basin_half + basin_clear:
 						continue
 					var o := j * n + i
-					if g_redge[o] < radius + river_clear or not g_shore.is_empty() and g_shore[o] < radius + 34.0:
+					if g_redge[o] < radius + river_clear or not _dry(o, radius + 34.0):
 						continue
 					if not wants and _slope(i, j) > max_slope * relax:
 						continue
@@ -1729,7 +1745,7 @@ func _place_outlying(out: Array, ids: Array) -> void:
 					var cheb := maxf(absf(p.x), absf(p.y))
 					if cheb + radius + float(ru["edge_m"]) > near_half and not rules.has("far") or cheb + radius + float(ru["edge_m"]) > half or cheb - radius < clear:
 						continue
-					if g_redge[o] < radius + river_clear or (_seat_ok(lies, i, j, o) if wants else _slope(i, j) <= max_slope) == false:
+					if g_redge[o] < radius + river_clear or not _dry(o, radius + 34.0) or (_seat_ok(lies, i, j, o) if wants else _slope(i, j) <= max_slope) == false:
 						continue
 					if _pad_range(i, j, radius) / (2.0 * radius) > float(lies.get("rough", max_slope)):
 						continue
@@ -1921,7 +1937,7 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 					if r < float(fp["lo"]) or r > float(fp["hi"]):
 						continue
 					var o := j * n + i
-					if g_redge[o] < outline + river_clear:
+					if g_redge[o] < outline + river_clear or not _dry(o, outline + 34.0):
 						continue
 					if not last and _slope(i, j) > max_slope * relax:
 						continue
@@ -2469,7 +2485,7 @@ func _build_roads(hamlets: Array) -> Dictionary:
 			var ep := _node_pos(endn)
 			var edge_pos := Vector2((half if float(dir.x) > 0.0 else -half), ep.y) if along_x else Vector2(ep.x, (half if float(dir.y) > 0.0 else -half))
 			if start != portals[portals.size() - 1]:
-				edge_pos = Vector2(half if ep.x > 0.0 else -half, ep.y) if absf(_node_pos(start).x) >= absf(_node_pos(start).y) else Vector2(ep.x, half if ep.y > 0.0 else -half)
+				edge_pos = Vector2(half if ep.x > 0.0 else -half, ep.y) if _edge_along_x else Vector2(ep.x, half if ep.y > 0.0 else -half)
 			var eid := total + v_pos.size()
 			v_pos.append(edge_pos)
 			v_dir.append(Vector2.ZERO)
@@ -2722,18 +2738,28 @@ func _lead_highroads(exits: Array, hamlets: Array) -> void:
 	(trunk_edge[String(other["id"])] as Array).append(stops[1][1])
 
 
+var _edge_along_x := true              # which edge `_edge_beyond` last chose: east or west, else north or south
+
+
 ## The bounds a highroad runs out to from its last town: the side that lies nearest behind it, seen from home.
 func _edge_beyond(from: int, margin: float) -> PackedByteArray:
 	var p := _node_pos(from)
-	var along_x := absf(p.x) >= absf(p.y)
 	var idx := int(roundf(margin / cell))
-	var at := (n - 1 - idx) if (p.x if along_x else p.y) > 0.0 else idx
+	_edge_along_x = absf(p.x) >= absf(p.y)
 	var targets := PackedByteArray()
-	targets.resize(n * n)
-	for t in n:
-		var o := t * n + at if along_x else at * n + t
-		if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
-			targets[o] = 1
+	for turn in 2:                             # where the great water lies before it, it turns aside to the nearer side
+		var at := (n - 1 - idx) if (p.x if _edge_along_x else p.y) > 0.0 else idx
+		targets.clear()
+		targets.resize(n * n)
+		var any := false
+		for t in n:
+			var o := t * n + at if _edge_along_x else at * n + t
+			if g_water[o] == 0 and _dry(o, 30.0) and absf(_gx(t)) < half - margin - 0.5:
+				targets[o] = 1
+				any = true
+		if any or g_shore.is_empty():
+			break
+		_edge_along_x = not _edge_along_x
 	return targets
 
 
@@ -2856,7 +2882,7 @@ func _place_sites(biome_field: Dictionary, hamlets: Array, _net: Dictionary) -> 
 			var cheb := maxf(absf(x), absf(z))
 			if cheb > half - float(dr["edge_margin_m"]) or cheb < basin_half + float(dr["basin_clear_m"]):
 				continue
-			if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or not g_shore.is_empty() and g_shore[o] < 46.0:
+			if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or not _dry(o, 46.0):
 				continue
 			var road_m := float(rdist[o]) * cell
 			if road_m < float(dr["road_clear_m"]):
@@ -2966,7 +2992,7 @@ func _ways_into_the_wild(out: Array, placed: Array[Vector2], used_poi: Dictionar
 		for o in n * n:
 			if rdist[o] <= far and float(rdist[o]) * cell < float(fr["wild_m"]):
 				continue
-			if float(rdist[o]) * cell < float(fr["wild_m"]) or g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or g_block[o] != 0 or refused.has(o):
+			if float(rdist[o]) * cell < float(fr["wild_m"]) or g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0 or g_block[o] != 0 or not _dry(o, 46.0) or refused.has(o):
 				continue
 			var x := _gx(o % n)
 			var z := _gx(o / n)
