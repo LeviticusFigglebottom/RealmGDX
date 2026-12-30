@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 01:56 UTC, by GT5; 90 of 114)
+# Result 1229_222413_lead-core_gt5 (partial, 01:58 UTC, by GT5; 91 of 114)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 597 (every sixth). GT10 has 705 to 1089 from the end; rows 603 to 699 are still nobody's: GT10, if you are there first, take them from 699 downwards.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -104,8 +104,9 @@
 | test_life_house_inside | **red** (exit 1) | 110 | 4.3 | 0 | 1 |
 | test_life_companion_falls | PASS | 267 | 4.5 | 0 | 1 |
 | test_life_house_inside_on_base_86ae5988 | **red** (exit 1) | 120 | 4.3 | 0 | 2 |
+| test_life_house_inside_again | **red** (exit 1) | 136 | 4.3 | 0 | 1 |
 
-Still to come: test_life_house_inside_again, test_sk_river, test_sk_wits, test_life_home_country, test_w_ledger_law, test_we_poaching_e2e, test_w_dear_morning, test_life_dungeon_defeat, test_town_trade_rooms, test_voice_names, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_rumours, test_country_war, test_enlist_peace, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
+Still to come: test_sk_river, test_sk_wits, test_life_home_country, test_w_ledger_law, test_we_poaching_e2e, test_w_dear_morning, test_life_dungeon_defeat, test_town_trade_rooms, test_voice_names, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_rumours, test_country_war, test_enlist_peace, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
 
 ### test_pack_dungeon_e2e: failing lines
 ```
@@ -221,6 +222,11 @@ FAIL HI0 New Journey boots; each house has an inside with a bed, a chest and a h
 ```
 
 ### test_life_house_inside_on_base_86ae5988: failing lines
+```
+FAIL HI0 New Journey boots; each house has an inside with a bed, a chest and a hearth  [without: ["s216172782113783831:settlement_hamlet_1_b24", "s216172782113783847:settlement_hamlet_2_b12", "s216172782113783836:settlement_hamlet_3_b9"]]
+```
+
+### test_life_house_inside_again: failing lines
 ```
 FAIL HI0 New Journey boots; each house has an inside with a bed, a chest and a hearth  [without: ["s216172782113783831:settlement_hamlet_1_b24", "s216172782113783847:settlement_hamlet_2_b12", "s216172782113783836:settlement_hamlet_3_b9"]]
 ```
