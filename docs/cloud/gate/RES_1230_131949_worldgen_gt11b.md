@@ -1,6 +1,21 @@
-# Result 1230_131949_worldgen_gt11b (by GT11's second session)
-- branch: claude/prod-country-b11-mend @ 169f771489
+# Result 1230_131949_worldgen_gt11b (part, 4 to come, 13:24 UTC, by GT11's second session)
+- branch: claude/prod-country-b11-mend @ 169f771489; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 13:24 UTC: **point 4** (seeds 1 and 9; the old side's sums stand here from 1230_124538) and **point 5** (test_village_ground default and seed=2, test_journey_countries SEEDS=6,9). Points 1, 2 and 3 are free. Point 1 I cannot do: it wants a .json laid on the hub, and I may push only RES_*.md and my own status page there.
 
-Taken, nothing run yet: 
+Still to come: country_sums~B_seed9, test_journey_countries~seeds6,9, test_village_ground~default, test_village_ground~seed2
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| country_sums~B_seed1 | 169f771489 | pass | 118 | 3.2 | 0 | 0 | 2 |
+
+### country_sums~B_seed1, run 1: the lines asked for (6)
+```
+LAID s1 r0: 2688 ms, 57 files read
+DONE s1 r0: 3 places, 114 sites, 0 pages, 2431 sums
+LAID s1 r1: 6796 ms, 48 files read
+DONE s1 r1: 6 places, 240 sites, 0 pages, 5031 sums
+LAID s1 r2: 2993 ms, 10 files read
+DONE s1 r2: 3 places, 125 sites, 0 pages, 2631 sums
+```
