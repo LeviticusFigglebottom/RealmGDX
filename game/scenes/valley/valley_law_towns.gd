@@ -176,13 +176,19 @@ func _make_room(store: Object) -> void:
 func observers(store: Object) -> Array:
 	var out: Array = []
 	var sid := int(here().sid)
-	var tw := town(sid)
-	if tw == null or not tw.live or planted_blind:
+	if town(sid) == null or planted_blind:
 		return out
+	for tw: SettlementCrowd.Town in _crowd().towns:              # cloud U: a parish has outlying hamlets under the same id, and they have eyes as well
+		if tw.live and int(tw.rec.get("settlement_id", 0)) == sid:
+			_observers_of(store, tw, out)
+	return out
+
+
+func _observers_of(store: Object, tw: SettlementCrowd.Town, out: Array) -> void:
 	var known := _known(store)
 	var at := (_valley().get(&"player_actor") as Node3D).global_position
 	for a: SettlementCrowd.Agent in tw.agents:
-		if (a.phase == SettlementCrowd.PH_INDOORS and not a.held) or a.age == "child" or a.pos2.distance_to(Vector2(at.x, at.z)) > SEE_M:
+		if (a.phase == SettlementCrowd.PH_INDOORS and (not a.held or a.elsewhere)) or a.age == "child" or a.pos2.distance_to(Vector2(at.x, at.z)) > SEE_M:
 			continue
 		var feet := a.pos if a.drawn else Vector3(a.pos2.x, _crowd().ground_y(a.pos2.x, a.pos2.y, at.y), a.pos2.y)
 		var id := int(known.get(a.key, 0))
@@ -192,7 +198,6 @@ func observers(store: Object) -> Array:
 			row["enrol"] = enrol.bind(store, tw, a.r)
 			row["watch"] = is_watch(tw, a.r)
 		out.append(row)
-	return out
 
 
 # ------------------------------------------------------------------ who keeps which duty

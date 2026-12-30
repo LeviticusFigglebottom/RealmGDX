@@ -65,9 +65,9 @@ func tick(dt: float) -> void:
 	if folk == null:
 		folk = LandFolk.make(crowd)
 		lv.add_child(folk)
-	folk.read(lv.player_actor.global_position)
+	folk.read(lv.player_actor.global_position, dt, not rows.is_empty() or not runs.is_empty())
 	for e: int in rows.keys():             # the place fell asleep about them
-		if folk.agent((rows[e]["a"] as ValleyResidents.Agent).key) != rows[e]["a"]:
+		if not folk.stands((rows[e]["a"] as ValleyResidents.Agent)):
 			_enc().remove_battle_fighter(String(rows[e]["f"]["id"]))
 			rows.erase(e)
 	super.tick(dt)
