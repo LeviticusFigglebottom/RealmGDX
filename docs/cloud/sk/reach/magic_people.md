@@ -39,3 +39,9 @@ Storm; Belorgard licenses both). By a temple or the shrine a harmful or profane 
 2. An arrow at 25 m at somebody walking: does the arrow meet the drawn body, is the change of bodies seen?
 3. Tide Mantle in the square: the three who come up, how near they stop, where they look.
 4. Rot in the square: do they run without running into each other?
+
+## A house set alight (ledger A121, V111)
+`test_sk_house_burns`, by the cast key at ten in the morning: the cottage by the Flagon catches at the third Flame on its thatch, in both runs; QA's
+twelve casts on 23 December lit none (another tree; whether they met thatch or daub is not known). It burns on, and it is one Arson in the book once enough
+of it is lost (within a minute). **Not shown:** in that minute nobody saw the fire and no bucket crew came, though the setting is "organised".
+Nor does fire in a house hurt whoever stands beside it, as far as this work has looked.

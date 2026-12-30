@@ -730,6 +730,7 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_town"; Script = "res://tests/sk/test_sk_magic_town.gd" },
     @{ Name = "test_sk_people_harm"; Script = "res://tests/sk/test_sk_people_harm.gd" },
     @{ Name = "test_sk_street_eyes"; Script = "res://tests/sk/test_sk_street_eyes.gd" },
+    @{ Name = "test_sk_house_burns"; Script = "res://tests/sk/test_sk_house_burns.gd" },
     @{ Name = "test_sk_magic_wilds"; Script = "res://tests/sk/test_sk_magic_wilds.gd" },
     @{ Name = "test_sk_magic_lich"; Script = "res://tests/sk/test_sk_magic_lich.gd" },
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },
