@@ -69,8 +69,11 @@ func _biz(kind: String) -> Dictionary:
 
 
 func _open(b: Dictionary) -> bool:
-	for _i in 6:
+	for i in 6:
 		await D.go_to(b)
+		if i > 0:                        # a step aside: 1.4 m before the temple lies the very spot of the wayside shrine, and what he stands on he looks at
+			var at: Vector3 = b["pos"]
+			await D.run_to(at + (v.player_actor.global_position - at).rotated(Vector3.UP, 0.35 * i * (1 if i % 2 == 1 else -1)), at)
 		await D.press(&"interact")
 		await D.frames(2)
 		if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == String(b["bid"]):
