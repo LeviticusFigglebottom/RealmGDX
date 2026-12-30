@@ -589,3 +589,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 03:46 UTC (running: 1229_222413_lead-core_gt4 row 494: test_life_law_country,1229_222413_lead-core_gt4 row 506: test_we_horse_e2e; 46 waiting)
 - heartbeat 2026-12-30 04:04 UTC (running: 1229_222413_lead-core_gt4 row 554: test_war_brought,1229_222413_lead-core_gt4 row 614: test_plot_warned; 30 waiting)
 - heartbeat 2026-12-30 04:22 UTC (running: 1229_222413_lead-core_gt4 row 554: test_war_brought, once more,1229_222413_lead-core_gt4 row 554: test_war_brought on 86ae5988; 30 waiting)
+- heartbeat 2026-12-30 04:40 UTC (running: 1229_222413_lead-core_gt4 row 662: test_valley_memory_journey,1229_222413_lead-core_gt4 row 668: test_wild_country_nests; 21 waiting)
