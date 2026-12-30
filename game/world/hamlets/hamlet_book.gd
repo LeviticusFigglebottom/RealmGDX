@@ -16,7 +16,7 @@ const SUB_NAME := "hamlets"
 const SCHEMA_VERSION := 1
 const DATA_REL := "hamlets/matters.json"
 const QUEST := "hamlet:"
-const GOAL_MAX := 80                # of a step's reason: with who and where before it the goal line holds 96 (ValleyFirstHour.whole)
+const GOAL_MAX := 70                # of a step's "why", the deed the goal line names: with the place and the hour the plate holds it
 const LEFT := "left"
 const TRACE := "trace"
 const HANDS := "hands"             # the step of work he does himself (a way's `hands`)
@@ -448,12 +448,15 @@ static func first_of(run: Dictionary) -> String:
 	return ""
 
 
-static func objective(run: Dictionary) -> String:
+## What he is to do, where, and by when: "Halafell, north-west of here: ask Klaaven who cuts the nets, before six in the evening."
+## `dir`: the way there from where he stands, "" when he is there. `hour`: the clock's, below 0 when nobody has asked it.
+static func objective(run: Dictionary, dir := "", hour := -1.0) -> String:
 	var g := goal(run)
 	if g.is_empty():
 		return ""
 	var a := args(run)
 	a["why"] = g["why"]
+	a["way"] = word("goal_way", {"dir": dir}) if dir != "" else ""
 	if String(g["who"]) == TRACE:
 		return word("objective_trace", a)
 	if String(g["who"]) == HANDS:
@@ -464,9 +467,19 @@ static func objective(run: Dictionary) -> String:
 		a.merge({"place": by[h["at"]], "done": h["done"], "all": int(h["n"])}, true)
 		return word("objective_hands", a)
 	var p: Dictionary = run["people"][String(g["who"])]
-	a["who"] = a[String(g["who"])]
 	a["where"] = a["other"] if int(p["far"]) == 1 else a["village"]
+	a["when"] = when_out(p["hours"], hour)
 	return word("objective", a)
+
+
+## The hours in which somebody is out of doors, told from now: ", before six in the evening", and once they have gone in
+## ", after seven in the morning".
+static func when_out(hours: Array, hour := -1.0) -> String:
+	var from := int(hours[0][0])
+	var to := int(hours.back()[1])
+	if hour < 0.0 or word("clock_%d" % from) == "" or word("clock_%d" % to) == "":
+		return word("goal_by_day")
+	return word("goal_till", {"to": word("clock_%d" % to)}) if hour >= from and hour < to else word("goal_from", {"from": word("clock_%d" % from)})
 
 
 # ------------------------------------------------------------------ what hangs on the board at home
@@ -551,8 +564,9 @@ static func errand_text(e: Dictionary, key: String) -> String:
 	return t.left(1).to_upper() + t.substr(1) if key == "offer" else t
 
 
-static func errand_objective(e: Dictionary) -> String:
-	return word("errand_objective", {"who": e["name"], "village": e["v"]["village"], "why": errand_text(e, "why")})
+static func errand_objective(e: Dictionary, dir := "", hour := -1.0) -> String:
+	return word("errand_objective", {"village": e["v"]["village"], "way": word("goal_way", {"dir": dir}) if dir != "" else "", "why": errand_text(e, "why"),
+		"when": when_out(e["hours"], hour)})
 
 
 func errand_by_quest(slot: int, qid: String) -> Dictionary:
@@ -763,6 +777,8 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		for step: Dictionary in m["goal"]:
 			if String(step["why"]).length() > GOAL_MAX:
 				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
+			if String(step["who"]) != TRACE and not String(step["why"]).contains("{%s}" % String(step["who"])):
+				errs.append("%s: the goal line does not say whom to speak with: %s" % [id, step["why"]])
 		# (The road's own begins with somebody of the neighbour village: he need not go there for them.)
 		if not bool(m.get("road", false)) and not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)

@@ -83,6 +83,7 @@
       "who": "carpenter",
       "title": "Twelve Beams",
       "body": "{carpenter} is sitting on the timber so that nobody can take it. \"Twelve,\" says {carpenter}, without getting up. \"That's what the winter left us.\" One hand goes north, where there's a gap in the wall a cart could go through. The other goes to a wagon by the back lane, with a blanket hung across it. \"Twelve will close that, or roof that. There's four of them under the blanket. There'll be five by the end of the week. And something has been at the gap, two nights running.\" Both hands come down. \"I can cut it either way. I can't cut it both ways. And there's nobody over us to ask.\"",
+      "task": "hear {carpenter} out about the twelve beams",
       "journal": "{home} has twelve beams, a gap in its wall, and a family under a wagon. {carpenter} will cut the timber one way or the other, and wants to hear a stranger first.",
       "choices": [
         {
@@ -118,6 +119,7 @@
       "who": "watch",
       "title": "The Gap",
       "body": "{watch} has the look of somebody who has stood in a gap for six nights. \"They stop where the light stops,\" says {watch}. \"Last night they stopped nearer.\" There are tracks to be shown, and they're shown to you, and one of them is as wide as a hat. \"I fell asleep on Tuesday. Standing up. I'm not proud of it. Give me the beams and I can lie down. If we lose the wall, then nobody has a roof. That's all my side of it.\"",
+      "task": "ask {watch} about the gap in the wall",
       "journal": "{watch} has stood in the gap for six nights, and wants the twelve beams for the wall.",
       "choices": [
         {
@@ -191,6 +193,7 @@
       "who": "comer",
       "title": "Under the Blanket",
       "body": "You knock on the wheel. {comer} comes out backwards, so as not to let the warm out. \"They told us there was room here,\" says {comer}. \"And there is. There's nothing but room.\" Behind the blanket somebody is counting aloud, slowly, for a child who has got as far as seven. \"I won't say us first. How could I say it? We came last. I'd only like somebody to tell me the other thing to my face. Everyone's so kind about it.\"",
+      "task": "ask {comer} what a roof would mean to them",
       "journal": "{comer} and three more live under a wagon by the back lane, and the fifth of them is nearly here. The twelve beams would make a roof.",
       "choices": [
         {
@@ -280,6 +283,7 @@
       "who": "wood",
       "title": "Somebody's Mark",
       "body": "{wood} takes you in as far as eight straight trees, standing in a row as if they had been told to. Each has a notch cut in it at the height of a hand. \"That's {near}'s mark,\" says {wood}. \"They came in spring and chose them. They'll come in autumn and count them.\" The bark is patted, as one pats a horse. \"There's a big one down behind, too. It's nobody's. It's crooked, and it weighs as much as a church. I'd sooner you took that. You won't, though. People like a straight tree.\"",
+      "task": "ask {wood} where there is more timber",
       "journal": "{wood} knows where there is more timber, along the deepwood trail.",
       "choices": [
         {
@@ -336,6 +340,7 @@
       "wait_days": 1,
       "title": "Which Way to Cut",
       "body": "The saw has been sharpened twice, to have something to do. {carpenter} gets up off the timber for the first time in three days. \"Tell me,\" says {carpenter}. \"I'll do it, whichever it is. But I want it said aloud, by somebody, so that I can point at them afterwards.\" There are a good many people about who have stopped to look at the weather.",
+      "task": "tell {carpenter} which way to cut the beams",
       "journal": "{carpenter} is ready to cut, by the south road, and wants to be told which way.",
       "choices": [
         {
@@ -405,6 +410,7 @@
       "hours": "night",
       "title": "The Third Night",
       "body": "The north side of the town, by night. There's a fire, and {watch} on the near side of it, and on the far side there is a place where the dark is a little thicker than it should be. It moves when you look away. \"There they are,\" says {watch}, very quietly. \"Good evening.\"",
+      "task": "stand watch in the gap with {watch}",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {
@@ -449,6 +455,7 @@
       "who": "comer",
       "title": "By Dark",
       "body": "{comer} is first at the timber, and has brought everybody who was under the blanket, including one who can only hold the nails. The sun is over the mill. \"I've never built where anybody could see,\" says {comer}. Doors are open along the south road, and there are people standing in them, with their arms folded, waiting to find out what sort of thing this is.",
+      "task": "help {comer} raise the beams before dark",
       "journal": "It has to be up by dark. {comer} is at the timber, by the south road, and there are not enough hands yet.",
       "choices": [
         {
@@ -530,6 +537,7 @@
       "hours": "day",
       "title": "Eight Trees",
       "body": "In the morning the wall is whole and there's smoke from a new chimney. There are also four people from {near} on the highroad, with a measuring stick. {wood} is with them, and looks unhappy. \"They've come early,\" says {wood}. \"They want to know about eight trees.\" The one with the stick doesn't say anything. The stick is put down on the road, quite gently, between you and them.",
+      "task": "answer {wood} about the eight trees",
       "journal": "People from {near} have come down the east highroad to ask about eight trees. {wood} is with them.",
       "choices": [
         {
@@ -617,6 +625,7 @@
       "hours": "night",
       "title": "The First Quiet One",
       "body": "Where the gap was there's a wall, and it smells of the saw. {watch} is sitting with an ear against it. On the other side something goes along it, slowly, from post to post, and stops at each, like somebody trying doors. \"That's the third time round,\" says {watch}, very quietly. \"I keep wanting to tell them that it's no good.\"",
+      "task": "listen at the new wall with {watch}",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {
@@ -640,6 +649,7 @@
       "hours": "night",
       "title": "The Third Night",
       "body": "From here you can see both of them: a bit of light under a new roof, a long way back, and in front of you the gap, with nothing in it but {watch} and a fire. \"It's a nice roof,\" says {watch}. \"I went and looked at it, so as to know.\" On the far side of the fire there is a place where the dark is thicker than it should be, and now there are two. \"Good evening,\" says {watch} to them.",
+      "task": "stand watch in the gap with {watch}",
       "journal": "After dark {watch} will be on the north side of the town, behind the granary, where the wall is.",
       "choices": [
         {

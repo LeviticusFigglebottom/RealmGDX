@@ -199,7 +199,7 @@ func _ask_anybody(run: Dictionary, rec: Dictionary) -> void:
 			break
 	var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, HamletBook.QUEST + String(run["hid"]))
 	var at: Dictionary = ValleyHamlets.quest_at(p.v, p.v.local_slot, HamletBook.QUEST + String(run["hid"]))
-	_gate("HP3", told == HamletBook.hint(run) and String(e.get("status", "")) == "active" and String(e.get("objective", "")) == HamletBook.objective(run) and (at.get("at", {}) as Dictionary).has("pos"),
+	_gate("HP3", told == HamletBook.hint(run) and String(e.get("status", "")) == "active" and String(e.get("objective", "")).contains(String(HamletBook.goal(run)["why"])) and (at.get("at", {}) as Dictionary).has("pos"),
 		"one who has no part in it says whom to ask; the journal has it, and its place", "%s | %s" % [told, e.get("objective", "")])
 
 

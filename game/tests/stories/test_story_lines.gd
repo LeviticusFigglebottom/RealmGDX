@@ -34,11 +34,11 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 static func good_line() -> Dictionary:
 	var st := {}
 	for i in range(1, 9):
-		st["s%d" % i] = {"act": 1 + i / 4, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} at {home}", "journal": "go to {a}",
+		st["s%d" % i] = {"act": 1 + i / 4, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} at {home}", "task": "speak to {a}", "journal": "go to {a}",
 			"choices": [{"id": "on", "text": "On", "next": "s%d" % (i + 1) if i < 8 else "end:one"}]}
 	(st["s1"]["choices"] as Array).append({"id": "no", "text": "No", "next": "end:refused"})
 	(st["s2"]["choices"] as Array).append({"id": "dice", "text": "Dice", "check": {"base": 0.5, "win": "s9", "lose": "s3", "won": "w", "lost": "l"}})
-	st["s9"] = {"act": 2, "at": "yard", "who": "b", "title": "Nine", "body": "{b}", "journal": "j",
+	st["s9"] = {"act": 2, "at": "yard", "who": "b", "title": "Nine", "body": "{b}", "task": "ask {b}", "journal": "j",
 		"choices": [{"id": "two", "text": "Two", "next": "end:two"}, {"id": "three", "text": "Three", "next": "end:three"}],
 		"clock": {"days": 3, "next": "s8", "text": "late"}}
 	return {"schema": StoryEngine.LINE_SCHEMA, "id": "fixture_good", "title": "Fixture", "summary": "s", "start": "s1", "orphan": "one", "hook": {"call": "You there.", "town": ["a", "b"]},
@@ -109,6 +109,10 @@ func _run() -> void:
 		((d["stages"]["s2"]["choices"][1] as Dictionary)["check"] as Dictionary).erase("lost"), "the dice say nothing")
 	_caught("SL4n", "a way to go along where there is nothing to wait for", func(d: Dictionary) -> void:
 		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}, "nothing to wait for")
+	_caught("SL4q", "a meeting whose goal line says no deed", func(d: Dictionary) -> void:
+		(d["stages"]["s3"] as Dictionary).erase("task"), "has no task")
+	_caught("SL4r", "a deed that does not say with whom", func(d: Dictionary) -> void:
+		d["stages"]["s3"]["task"] = "go and see", "does not name whom he meets")
 	_caught("SL4o", "three days gone behind one card", func(d: Dictionary) -> void:
 		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}
 		d["stages"]["s4"]["wait_days"] = 3, "put a halt between")

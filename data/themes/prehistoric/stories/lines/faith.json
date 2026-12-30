@@ -17,6 +17,7 @@
     "f1": {
       "title": "Meat at the Spirit Stone",
       "body": "{farmer} stands among seed-grass that came up thin and grey. 'One strip of meat costs four hides now. The winter store's full, mind. Full and lashed shut.' A laugh with nothing in it. 'Then yesterday my youngest comes home from the spirit stone with half a strip of smoked meat. Warm. Says a dreamer gave it, out of a bag that never empties.' {farmer} looks at you as if you might know. 'I don't believe in signs. I'd like to.'",
+      "task": "ask {farmer} about the dreamer who feeds people",
       "journal": "{farmer} says a dreamer is feeding people at the spirit stone.",
       "choices": {
         "go": {"text": "I'll go and see this dreamer.", "hint": "Hungry people will be watching what you do.",
@@ -28,6 +29,7 @@
     "f2": {
       "title": "The Bag",
       "body": "There is a crowd at the spirit stone, quiet the way hungry people are quiet. {zealot} stands barefoot in the mud, handing meat out of a deep hide bag. Strip after strip. 'Take. Don't thank me. Thank the ones who send it.' Up close the eyes are steady and very tired. 'You came to see if I lie. Good. Watch, then. And when you've finished watching, carry some of this to the flint quarry. They're hungrier there.'",
+      "task": "watch {zealot} and the bag that never empties",
       "journal": "Watch {zealot} and the bag that does not empty.",
       "choices": {
         "carry": {"text": "Carry meat to the quarry.", "hint": "In people's eyes, you become one of the dreamer's.",
@@ -47,6 +49,7 @@
     "f3": {
       "title": "The Old Way",
       "body": "{cleric} has beaten the spirit drum forty winters and is losing the stone in a moon. 'They come to me for comfort and go to {zealot} for meat. I don't blame them. I blame the meat.' A hard look. 'The spirits are real. I've seen them answer once. It didn't come in a bag with a crowd watching.' Then, quieter: 'And I can't feed them either. The share went to the winter store like it always does, and {merchant} says it's all promised.'",
+      "task": "hear what {cleric} says about the dreamer",
       "journal": "{cleric} wants the spirit stone back and cannot feed the camp.",
       "choices": {
         "find": {"text": "I'll find out where the meat comes from.",
@@ -66,6 +69,7 @@
     "f4": {
       "title": "The Doubter's Count",
       "body": "{doubter} has a heap of pebbles sorted into rows. 'The hunters brought in three hundred strips' worth this moon. {zealot} gave out five hundred at the spirit stone. I counted. So either two hundred strips fell from the sky, or they came from somewhere with a door-hide.' A shrug. 'I'd love it to be the sky. The sky doesn't bother me. Lies do. Sit up with me tonight on the stone path and we'll see what walks up it.'",
+      "task": "plan a night's watch with {doubter}",
       "journal": "Watch the spirit stone path all night with {doubter}.",
       "choices": {
         "watch": {"text": "Watch the path all night.", "hint": "A long cold night. What you noticed at the bag helps.", "result": "\"Bring a fur,\" says {doubter}. \"And something to eat. And if you're going to talk, don't.\""},
@@ -75,6 +79,7 @@
     "f5": {
       "title": "What Came Up the Path",
       "body": "In the grey before sunrise a sledge comes up the stone path, its runners wrapped in hide. Six bundles of meat. The hauler wears {merchant}'s marks and does not look round. {zealot} meets the sledge, lays a hand on each bundle, and the hauler weeps and goes. {doubter} is grinning in the half-light. 'There. Theft, or a bribe, or a store-hand who believes. Any of those. Not the sky.' A pause. 'Probably not the sky.'",
+      "task": "settle with {doubter} who hears about the sledge",
       "journal": "You saw the sledge on the spirit stone path. Decide who to tell.",
       "choices": {
         "keep": {"text": "Keep it to yourself, for now.", "hint": "You hold the proof. Nobody knows you have it.",
@@ -88,6 +93,7 @@
     "f5n": {
       "title": "Nothing on the Path",
       "body": "The night is long and empty. Nobody comes up the stone path. At dawn {zealot} kneels by the bag, and when the crowd arrives it is full. {doubter} has gone pale. 'I watched. You watched. I counted what went in yesterday, and nothing did.' The pebbles are swept into a heap with one hand. 'I don't know what I believe. I know what I saw, and I saw nothing, and they're eating.'",
+      "task": "talk with {doubter} about the night's watch",
       "journal": "You saw nothing. The bag was full anyway.",
       "choices": {
         "believe": {"text": "Maybe it's real.", "hint": "A doubter shaken is a story that travels.",
@@ -100,6 +106,7 @@
     "f6": {
       "title": "The Store-Keeper",
       "body": "{merchant} sits on a meat bundle behind a lashed door, eating a crab apple very slowly. 'Promised. All of it. To the chief's war band, for the hungry end of winter.' A bite. 'Hungry? Everyone's hungry. Hunger is a season. A promise is forever.' Then, sharper: 'And I'm missing bundles. Some holy beggar at the spirit stone hands out my meat and calls it a sign. You want to help {home}? Help me put a thief out past the stakes.'",
+      "task": "ask {merchant} about the hoarded food",
       "journal": "{merchant} hoards the winter store and wants the dreamer accused.",
       "choices": {
         "buy": {"text": "Trade me meat for the camp.", "hint": "Meat gets cheaper for a while. {merchant} gets richer for good.",
@@ -116,6 +123,7 @@
     "f7": {
       "title": "The Hollow",
       "body": "The quarry hollow is full of people. Not chanting. Waiting. {zealot} stands on a block of split stone. 'Tomorrow we go to the winter store and ask, all of us, together. Asking breaks no taboo.' Lower, to you: 'Some will not ask. Some have brought axes. I can't stop that. Perhaps you can.' The eyes are steady. 'Stand at the front with me. Or tell me what you think you know. I'd rather hear it from you than from the stake.'",
+      "task": "tell {zealot} whether you stand with them",
       "journal": "The followers go to the winter store. Stand with {zealot}, or don't.",
       "choices": {
         "stand": {"text": "I'll stand at the front.", "hint": "If it goes wrong, yours is the face they remember.",
@@ -137,6 +145,7 @@
     "f7b": {
       "title": "Hunger Riot",
       "body": "{farmer} has a bound hand and a strip of meat nobody traded for. 'We went. You weren't there. Somebody threw the first stone, and then everyone was throwing. The door held. A man didn't.' Smoke hangs over the store roof. 'The dreamer was at the front, arms out, shouting at us to stop. Nobody stopped.' A long breath. 'It isn't finished. Come to the store or don't, but it isn't finished.'",
+      "task": "ask {farmer} what is left to do after the riot",
       "journal": "The riot came and went. It is not finished.",
       "choices": {
         "go": {"text": "To the winter store.", "hint": "Late, and the camp is angry.",
@@ -148,6 +157,7 @@
     "f8": {
       "title": "Before the Store Door",
       "body": "Everyone is here. The followers with bags, and some with axes. {cleric} in the old painted furs. {doubter} with a pouch of pebbles. {merchant} behind the door, shouting about promises. {zealot} stands between the crowd and the door, barefoot, and looks at you as if you were the one who decides. Perhaps you are. The camp is hungry, and somebody has to be right about the spirits by suppertime.",
+      "task": "decide what is to be done with {zealot}",
       "journal": "Decide what {home} believes, and who eats.",
       "choices": {
         "church": {"text": "Kneel. Let {zealot} lead them.",

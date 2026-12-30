@@ -59,7 +59,7 @@
    "goal": [
     {},
     {
-     "why": "A debt of {sum} to {b}, and a hut with a mark cut over the door."
+     "why": "hear how {a} came to owe {b} {sum}."
     }
    ],
    "says": {
@@ -130,7 +130,7 @@
     {},
     {},
     {
-     "why": "A boundary stake, and two hearths that both moved it."
+     "why": "hear about the boundary stake that moves."
     }
    ],
    "says": {
@@ -241,13 +241,13 @@
   "caravan_missing": {
    "goal": [
     {
-     "why": "{h} is holding the sledges."
+     "why": "get the sledges back."
     },
     {
-     "why": "The sledges were last seen there."
+     "why": "speak to {d} about the sledges."
     },
     {
-     "why": "Sledges {haul}, days late."
+     "why": "ask about the sledges {haul}, days late."
     }
    ],
    "says": {
@@ -328,7 +328,7 @@
    "goal": [
     {},
     {
-     "why": "Somebody out there is living off this camp."
+     "why": "ask who is living off this camp."
     }
    ],
    "says": {
@@ -366,10 +366,10 @@
   "threat_wolves": {
    "goal": [
     {
-     "why": "The goats the wolves have been at."
+     "why": "keep the wolves off the goats."
     },
     {
-     "why": "Wolves have been in among the goats."
+     "why": "ask about the wolves among the goats."
     }
    ],
    "says": {
@@ -411,7 +411,7 @@
     {},
     {},
     {
-     "why": "Something is gone from beside the hearth."
+     "why": "ask what is gone from beside the hearth."
     }
    ],
    "says": {
@@ -455,10 +455,10 @@
    "goal": [
     {},
     {
-     "why": "{b} will not give it up."
+     "why": "ask why {b} will not give up the fish weir."
     },
     {
-     "why": "{a} wants the fish weir, and {b} will not give it up."
+     "why": "hear why {a} wants the fish weir."
     }
    ],
    "says": {
@@ -509,13 +509,13 @@
   "wish_far_field": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or tell {a} to let it be."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} will not give up the far slope. Ask why."
+     "why": "ask why {b} will not give up the far slope."
     },
     {
-     "why": "{a} wants the far slope to gather on."
+     "why": "hear why {a} wants the far slope."
     }
    ],
    "says": {
@@ -583,13 +583,13 @@
   "wish_next_harvest": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or tell {a} to leave it."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} will not trade away food that is not gathered. Ask why."
+     "why": "ask why {b} will not trade food not yet gathered."
     },
     {
-     "why": "{a} wants all of next year's drying."
+     "why": "hear why {a} wants all of next year's drying."
     }
    ],
    "says": {
@@ -667,13 +667,13 @@
   "wish_captains_post": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or tell {a} how it stands."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} is first spear and means to stay so. Ask why."
+     "why": "ask why {b} will not step down as first spear."
     },
     {
-     "why": "{a} wants the first spear's place."
+     "why": "hear why {a} wants the first spear's place."
     }
    ],
    "says": {
@@ -742,13 +742,13 @@
   "wish_temple_bell": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or with {a}."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} will not give what is missing. Ask why."
+     "why": "ask why {b} will not give what is missing."
     },
     {
-     "why": "{a} wants a great drum for the drum circle."
+     "why": "hear why {a} wants a great drum."
     }
    ],
    "says": {
@@ -825,13 +825,13 @@
   "wish_sick_hall": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or with {a}."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} will not give what is missing. Ask why."
+     "why": "ask why {b} will not give what is missing."
     },
     {
-     "why": "{a} wants a long hut for the sick."
+     "why": "hear why {a} wants a long hut for the sick."
     }
    ],
    "says": {
@@ -901,13 +901,13 @@
   "wish_watch_men": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or with {a}."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} will not give what is missing. Ask why."
+     "why": "ask why {b} will not give what is missing."
     },
     {
-     "why": "{a} wants ten more spears."
+     "why": "hear why {a} wants ten more spears."
     }
    ],
    "says": {
@@ -982,13 +982,13 @@
   "wish_marry_above": {
    "goal": [
     {
-     "why": "You have heard them both. Settle it with {b}, or tell {a} to give it up."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
-     "why": "{b} is against it. Ask why."
+     "why": "ask why {b} is against it."
     },
     {
-     "why": "{a} would share a hearth with {c}."
+     "why": "hear why {a} would share a hearth with {c}."
     }
    ],
    "says": {

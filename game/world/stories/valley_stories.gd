@@ -236,7 +236,7 @@ func _call_out(lv: Node) -> void:
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
-## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## the current meeting (what he is to do, where, at what hour, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
@@ -256,8 +256,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
-			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
+		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":

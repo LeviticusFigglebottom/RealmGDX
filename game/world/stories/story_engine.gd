@@ -54,6 +54,7 @@ const MAX_NOTES := 6             # recent world notes per run (the card's "since
 const MAX_ENDINGS := 64          # shared record of endings
 const MAX_SONGS := 12
 const MAX_CATCHUP_DAYS := 400
+const TASK_MAX := 60             # letters of a stage's "task", the deed its goal line names (the plate holds title, task, place and hour)
 const MOOD_CAP := 30             # the town's story mood term stays within +-MOOD_CAP
 const PRICE_CAP_BP := 2500       # the market's story price term stays within +-25%
 const TALK_DAYS := 20            # how long the townsfolk speak of a settled matter of the town ("town_talk")
@@ -204,7 +205,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "task", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
@@ -426,6 +427,13 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 			if String(st.get(k, "")) == "":
 				errs.append("%s: %s has no %s" % [id, where, k])
 			check_text.call(where, String(st.get(k, "")))
+		var task := String(st.get("task", ""))
+		var speaks := not StoryCast.PLACE_RULES.has(String((roles.get(String(st.get("who", "")), {}) as Dictionary).get("rule", "")))
+		if (task == "" and not short) or task.length() > TASK_MAX:
+			errs.append("%s: %s has no task, or one over %d characters (what he is to do there, for the goal line)" % [id, where, TASK_MAX])
+		elif task != "" and speaks and not task.contains("{%s}" % String(st.get("who", ""))):
+			errs.append("%s: %s task does not name whom he meets" % [id, where])
+		check_text.call(where, task)
 		var choices: Array = st.get("choices", [])
 		if choices.is_empty():
 			errs.append("%s: %s has no choices" % [id, where])
@@ -985,6 +993,31 @@ static func where_of(st: Dictionary) -> String:
 	if hk == "":
 		return w
 	return word("where_when", {"where": w, "when": String(span(hk).get("when", hk))})
+
+
+## The deed of a stage in plain words, with who it is done with: "ask Old Fennick who is missing". A pack's stage may have none.
+func task_of(s: int, run: Dictionary) -> String:
+	var st := stage_of(run)
+	var t := String(st.get("task", ""))
+	return fmt(s, run, t if t != "" else word("task_any", {"who": "{%s}" % String(st.get("who", ""))}))
+
+
+## Where that is and at what hour, said to somebody who is to go there: "on the green, by day", "by the watch fire, day or night",
+## "on the south road, after dark, in 3 days" (`days` to wait).
+static func spot_of(st: Dictionary, days := 0) -> String:
+	var at := String(st.get("at", ""))
+	var out := word("anchors.%s.spot" % at, {"village": village_name()}) if (anchors().get(at, {}) as Dictionary).has("spot") else where_name(at)
+	var hk := String(st.get("hours", ""))
+	if hk != "":
+		out = word("where_when", {"where": out, "when": String(span(hk).get("when", hk))})
+	if days > 0:
+		return out + (word("when.one") if days == 1 else word("when.many", {"days": days}))
+	return out + (word("when.always") if hk == "" else "")
+
+
+## The goal line of a meeting: the deed, the place, the hour; then why.
+static func goal_words(title: String, task: String, spot: String, why: String) -> String:
+	return word("journal.line", {"title": title, "task": task, "spot": spot, "why": why})
 
 
 ## One day for every slot: the world's answer first (cast deaths, the town, war and peace), then clocks, then leads.
@@ -1815,6 +1848,7 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
+			"task": task_of(s, run), "spot": spot_of(st, maxi(0, due_day(run) - day)),
 			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})

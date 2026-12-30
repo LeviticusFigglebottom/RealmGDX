@@ -14,6 +14,7 @@
     "s1": {
       "title": "A name you put down",
       "body": "{tie} catches your sleeve before you reach the hide flap. \"Don't go in. There's someone at the back of the long hearth asking for you. Not for {you}. For the other name.\" They will not meet your eye. \"I didn't tell them anything. I swear on my mother's bones I didn't. But they knew to come to {home}, and only one of us knew you'd come here.\"",
+      "task": "ask {tie} who is looking for you",
       "journal": "{tie} says a stranger at the long hearth is asking for you by your old name.",
       "choices": {
         "listen": {"text": "Who is it? Tell me everything.",
@@ -29,6 +30,7 @@
     "s2": {
       "title": "The collector",
       "body": "{hunter} is eating a crab apple on the dancing ground as if it were theirs. \"There you are. You've put on a different fur, but you walk the same.\" A bite, a chew. \"Here's the business. Something was taken, years back. Somebody owes for it, and the notch on the stick is yours. Sixty shells settles it. Or you give me the name of whoever really did it, if it wasn't you. I don't much care which.\"",
+      "task": "answer {hunter} about the old debt",
       "journal": "{hunter} wants sixty shells, or a name, for an old debt with your name on it.",
       "choices": {
         "pay": {"text": "Here. Sixty. We're done.", "hint": "Clean and quick. And it says the debt was yours.",
@@ -45,6 +47,7 @@
       "title": "In ash",
       "prompt": "Ask {tie} about the door flap",
       "body": "Somebody has been at the door flap of the long hearth in the night, with ash and fat. It is your old sign, as long as an arm, and they have even drawn it the right way round. {tie} is rubbing at it with a handful of grass and making it worse. \"I was up before the birds and it was already here. Six people have been in for an ember since.\" A look along the huts. \"Most of them don't know the sign. They all asked me what it was, though.\"",
+      "task": "meet {tie}, and see what was done to the door flap",
       "journal": "{tie} wants you at the long hearth in the morning. Something has happened to the door flap.",
       "choices": {
         "scrub": {
@@ -67,6 +70,7 @@
     "s3": {
       "title": "A cord with your name",
       "body": "{reeve} has a knotted cord on the mat and a hand flat on top of it. \"Came with a runner from another clan. An old matter, another camp, another name. Yours, it says.\" A thin smile. \"Cords get lost. They also get untied and told aloud on trading day. I've not decided which this one is. You might help me decide.\"",
+      "task": "answer {reeve} about the cord of judgement",
       "journal": "{reeve} at the chief's lodge holds a cord of judgement under your old name.",
       "choices": {
         "bribe": {"text": "Lose it. Here's forty for the trouble.", "hint": "It disappears. And {reeve} knows you will pay to keep things quiet.",
@@ -80,6 +84,7 @@
     "s4": {
       "title": "What the old remember",
       "body": "{elder} pours you something too strong into a horn cup and sits. \"I knew your people. I knew {tie}'s, too. You want to know about that debt?\" A long sip. \"It was never yours. {tie} took it and put your name on it, when you were too young to argue and already halfway out of the clan. Everyone who knew is dead now. Except me. And them.\"",
+      "task": "ask {elder} whose debt it was",
       "journal": "{elder} says the old debt was {tie}'s, put on your name when you left.",
       "choices": {
         "thank": {"text": "Why tell me now?", "hint": "Now you know. Knowing is a burden too.",
@@ -93,6 +98,7 @@
     "s5": {
       "title": "Face to face",
       "body": "{tie} knows what you have heard before you open your mouth. \"I was going to tell you. I was. I had a child and nothing in the pot and you were leaving anyway. It was only a name.\" Their hands shake. \"If {hunter} finds out it was me, I'm dead. You know that. You'd be all right. You've always been all right.\"",
+      "task": "have it out with {tie} about the old debt",
       "journal": "Face {tie} with the truth about the old debt.",
       "choices": {
         "forgive": {"text": "It's done. We face {hunter} together.", "hint": "You carry their debt a second time. With them beside you, at least.",
@@ -106,6 +112,7 @@
     "s6": {
       "title": "On the crossing",
       "body": "{hunter} waits on the stone crossing with their back to a boulder, the way people do who have been pushed into rivers before. \"Days are up, near enough. Shells, a name, or I start asking round the camp in the loud way. Huts have door-hides. Door-hides tear.\" A shrug. \"Or you could try me. People do.\"",
+      "task": "settle with {hunter} by shells, a name or a fight",
       "journal": "{hunter} waits on the stone crossing for shells, a name, or a fight.",
       "choices": {
         "pay_full": {"text": "Eighty, and you never come back.", "hint": "The price went up. It always does.",
@@ -124,6 +131,7 @@
     "s7": {
       "title": "The camp counts the cost",
       "body": "There is blood on the dancing ground that was not there yesterday. {elder} stands over it with a brush of twigs nobody has the heart to use. \"They say a stranger did it. They say the stranger came for you.\" No anger in it; only tiredness. \"{reeve} is calling it a matter for the judging fire. You can stand up in front of them, or you can go. People will understand either. They won't forget either.\"",
+      "task": "tell {elder} how you will put it right",
       "journal": "Someone was hurt because of your old name. {elder} waits on the dancing ground.",
       "choices": {
         "stand": {"text": "I'll stand at the judging fire.", "hint": "A heavy share to give, a bad name for a season, and the thing finally said out loud.", "result": "{elder} hands you the bundle of twigs. \"Then you can start with this,\" and walks up to the lodge beside you, all the way."},
@@ -134,6 +142,7 @@
     "s8": {
       "title": "The handover",
       "body": "{tie} walks to the crossing beside you, because you asked, and because they always did what you asked in the end. Halfway across they stop. \"My girl's at my sister's fire. Tell her I went south with the reindeer. Tell her something good.\" {hunter} is waiting on the far bank, not even looking. They know how this goes.",
+      "task": "hand {tie} over to {hunter}, or turn back",
       "journal": "You are taking {tie} to {hunter} on the stone crossing.",
       "choices": {
         "through": {"text": "Keep walking.", "hint": "They will not come back. You will be clear of it. Clear.", "result": "The stones are loud under your feet. {tie} falls into step with you, out of habit. {tie} always did."},
@@ -144,6 +153,7 @@
     "s9": {
       "title": "After",
       "body": "{hunter} is gone, one way or another. {tie} has saved you a place by the long hearth, which they have never done before. \"So. What now? Nobody at {home} knows the old name but me, {elder}, and {reeve}, and {reeve}'s cord.\" They push a horn cup across. \"You could keep it buried. Or you could stand up on trading day and say it. It's yours either way. It always was.\"",
+      "task": "tell {tie} what becomes of your old name",
       "journal": "{hunter} is dealt with. Decide what becomes of your old name.",
       "choices": {
         "say": {"text": "I'll say it on trading day. Both names.", "hint": "No more hiding. The camp gets to decide what it thinks of you.", "result": "\"On trading day,\" says {tie}. \"In front of everybody.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
@@ -155,6 +165,7 @@
       "title": "In front of everybody",
       "prompt": "Climb up beside {tie}",
       "body": "The flat stone by the spring is wet and higher than it looks from below. {tie} has a hand out in case you slip. A woman stops haggling over a pike to see what you are doing, and then the man with the pike does. \"You could just wave,\" says {tie}, very low, \"and get down. People wave.\" It has gone quiet enough to hear the water.",
+      "task": "say both your names, with {tie} beside you",
       "journal": "On trading day you mean to stand up at the spring and say both your names. {tie} has promised to come.",
       "choices": {
         "both": {
@@ -182,6 +193,7 @@
     "s10": {
       "title": "The south trail at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a marker stone on the south trail, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not lift a spear. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this trail.\"",
+      "task": "tell {hunter} whether you leave for good",
       "journal": "{hunter} waits on the south trail. Leave for good, or go back.",
       "choices": {
         "gone": {"text": "I'm gone. Tell them I'm dead.", "hint": "{home} will tell stories about you. You will not be there to put them right.", "result": "{hunter} gets up off the stone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},

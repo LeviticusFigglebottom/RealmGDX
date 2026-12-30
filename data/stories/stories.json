@@ -20,6 +20,7 @@
   "next_meeting_told": "Next is {who}. {where}{when}. It is in your journal and marked on your map.",
   "next_meeting_self": "{speaker}: \"Look for me. {where}{when}.\" It is in your journal and marked on your map.",
   "when": {
+    "always": ", day or night",
     "one": ", tomorrow",
     "many": ", in {days} days"
   },
@@ -49,6 +50,7 @@
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",
   "out_village": "the highroad",
+  "task_any": "speak with {who}",
   "where_when": "{where}, {when}",
   "hours": {
     "_doc": "Spans of the day a stage may keep (a line's stage \"hours\": key). from/to are game hours (to < from wraps midnight); when is said on the card and in the journal. Kept to the sky clock's phases (AtmosphereRig.time_of_day_label_for_hour).",
@@ -86,7 +88,7 @@
     "clock": "Time left"
   },
   "journal": {
-    "line": "{title}: {who}, {where}{when}. {why}"
+    "line": "{title}: {task}, {spot}. {why}"
   },
   "notes": {
     "recast": "{old} is dead. {new} stands where they stood.",
@@ -105,7 +107,7 @@
   },
   "anchors": {
     "flagon": {
-      "name": "outside the Flagon",
+      "name": "outside the Flagon", "spot": "outside the Flagon",
       "at": [
         -10.5,
         -11.0
@@ -121,7 +123,7 @@
       "_src": "door: metres aside and out from the Flagon's own door (ValleyStories.anchor_pos): clear of the rest at 2.4 m, of the way in, and by 4 m of the performer's barrel (-4.6, 4.2), where E belongs to the barrel. at: the old door (-14.5,-14.5), for a world without one"
     },
     "singer": {
-      "name": "the Flagon's porch",
+      "name": "the Flagon's porch", "spot": "on the Flagon's porch",
       "at": [
         -12.0,
         -17.5
@@ -137,7 +139,7 @@
       "_src": "door: on the other side of the door from 'flagon', by the wall"
     },
     "green": {
-      "name": "the green",
+      "name": "the green", "spot": "on the green",
       "at": [
         -3.0,
         -3.0
@@ -149,7 +151,7 @@
       "_src": "valley_world.gd:543 green centre (0,-2.5)"
     },
     "fountain": {
-      "name": "the fountain",
+      "name": "the fountain", "spot": "at the fountain",
       "at": [
         4.0,
         -6.0
@@ -161,7 +163,7 @@
       "_src": "voxel_terrain_field.gd SQUARE_C fountain (0.5,-7)"
     },
     "granary": {
-      "name": "behind the granary",
+      "name": "behind the granary", "spot": "behind the granary",
       "at": [
         24.0,
         -26.0
@@ -173,7 +175,7 @@
       "_src": "north side of valley_deeds.gd GRANARY_POS"
     },
     "hall": {
-      "name": "the realm hall door",
+      "name": "the realm hall door", "spot": "at the realm hall door",
       "at": [
         14.0,
         -27.0
@@ -185,7 +187,7 @@
       "_src": "cottage_ne door (~10.5,-28.3), the realm hall; counting house want (10,-31) 5 m away"
     },
     "yard": {
-      "name": "the training yard",
+      "name": "the training yard", "spot": "at the training yard",
       "at": [
         40.5,
         21.5
@@ -197,7 +199,7 @@
       "_src": "east side of valley_war_band.gd YARD_FALLBACK (34,16). Was (30,19): the smith's armory rack stands there (valley_combat_encounters.gd _armory_rack_pos about (30.5,18.6)) and its prompt won E (PLAY.md G3). Muster (35.5,23.6) 5.6 m, Ser Aldric's duelist (35.5,16) 7.4 m, drill master about (42.6,17.4) 4.6 m"
     },
     "out_village": {
-      "name": "by {village}",
+      "name": "by {village}", "spot": "by {village}",
       "at": [
         60.0,
         -3.0
@@ -210,7 +212,7 @@
       "_src": "beside the road into the village nearest home (ValleyStories.out_village); at: the east highroad, for a world without a country"
     },
     "highroad": {
-      "name": "the east highroad",
+      "name": "the east highroad", "spot": "on the east highroad",
       "at": [
         60.0,
         -3.0
@@ -222,7 +224,7 @@
       "_src": "east_caravan_highroad; road-watch checkpoint (56,-10) 8 m"
     },
     "shrine": {
-      "name": "by the wayside shrine",
+      "name": "by the wayside shrine", "spot": "by the wayside shrine",
       "at": [
         84.5,
         -18.5
@@ -234,7 +236,7 @@
       "_src": "valley_site_plan.gd SHRINE_POS (88,-16); Y's shrine place (88,-14)"
     },
     "bridge": {
-      "name": "the stone bridge",
+      "name": "the stone bridge", "spot": "at the stone bridge",
       "at": [
         -65.0,
         6.5
@@ -246,7 +248,7 @@
       "_src": "valley_landscape_builder.gd:33 bridge crown (-66,6); waystone (-56,4) 9 m"
     },
     "jetty": {
-      "name": "the jetty",
+      "name": "the jetty", "spot": "at the jetty",
       "at": [
         -60.5,
         33.5
@@ -258,7 +260,7 @@
       "_src": "valley_site_plan.gd JETTY_POS; ferry (-60,23) and boats over 4 m"
     },
     "mill": {
-      "name": "the mill",
+      "name": "the mill", "spot": "at the mill",
       "at": [
         -99.5,
         20.0
@@ -270,7 +272,7 @@
       "_src": "valley_site_plan.gd MILL_POS (-96,24.5); abbey waystone (-92,18) 7.7 m"
     },
     "cottage": {
-      "name": "the back-lane cottage",
+      "name": "the back-lane cottage", "spot": "at the back-lane cottage",
       "at": [
         -29.0,
         33.0
@@ -282,7 +284,7 @@
       "_src": "(-27.5,35.5) stands in a house of the walled town; cottage_back_sw door (-30,38)"
     },
     "deepwood": {
-      "name": "the deepwood trail",
+      "name": "the deepwood trail", "spot": "on the deepwood trail",
       "at": [
         6.5,
         64.0
@@ -294,7 +296,7 @@
       "_src": "valley_landscape_builder.gd:354 deepwood trail head (4,62)"
     },
     "terraces": {
-      "name": "the wheat terraces",
+      "name": "the wheat terraces", "spot": "at the wheat terraces",
       "at": [
         128.0,
         48.0
@@ -306,7 +308,7 @@
       "_src": "wheat terraces (136,48), at the edge of the field: (132,46) could not be reached on foot in the merged country (probe_anchor_reach.gd stopped at (128.7,48.3), 4 m short, a talk reaches 2.6 m)"
     },
     "stones": {
-      "name": "the standing stones",
+      "name": "the standing stones", "spot": "at the standing stones",
       "at": [
         132.0,
         149.0
@@ -318,7 +320,7 @@
       "_src": "valley_landscape_builder.gd:956 standing stones (136,152)"
     },
     "barrow": {
-      "name": "the sunken barrow",
+      "name": "the sunken barrow", "spot": "at the sunken barrow",
       "at": [
         -11.5,
         133.0
@@ -330,7 +332,7 @@
       "_src": "valley_landscape_builder.gd:958 sunken barrow arch (-14,136); no interact owner"
     },
     "quarry": {
-      "name": "the quarry road",
+      "name": "the quarry road", "spot": "on the quarry road",
       "at": [
         5.0,
         -142.0
@@ -342,7 +344,7 @@
       "_src": "north_quarry_road; Y's cult hollow (12,-148) 9 m"
     },
     "falls": {
-      "name": "the falls",
+      "name": "the falls", "spot": "at the falls",
       "at": [
         -72.0,
         -154.0
@@ -354,7 +356,7 @@
       "_src": "valley_site_plan.gd FALLS_SPIT"
     },
     "south_road": {
-      "name": "the south road",
+      "name": "the south road", "spot": "on the south road",
       "at": [
         -52.0,
         120.0
@@ -366,7 +368,7 @@
       "_src": "below the switchback; camp (-42,172) 53 m, lookout (-66,156) 38 m"
     },
     "timber": {
-      "name": "the timber by the south road",
+      "name": "the timber by the south road", "spot": "at the timber by the south road",
       "at": [
         7.0,
         13.4
@@ -378,13 +380,13 @@
       "_src": "cloud PR: before the new timber of a young town (towns/sights.json first_comers, at (9.2,11.8)); lines/beams.json only"
     },
     "firelight": {
-      "name": "by the watch fire",
+      "name": "by the watch fire", "spot": "by the watch fire",
       "at": [-8.3, -4.4],
       "face": [-5.2, -5.7],
       "_src": "cloud PR: across the watch fire of a hungry land from the woman who minds it (towns/sights.json hungry_dark, fire at (-5.2,-5.7)); lines/count.json only"
     },
     "stakes": {
-      "name": "by the stakes on the south road",
+      "name": "by the stakes on the south road", "spot": "by the stakes on the south road",
       "at": [7.0, 13.4],
       "face": [9.2, 11.8],
       "_src": "cloud PR: before the stakes of a land of many lords (towns/sights.json many_lords, at (9.2,11.8)); lines/drum.json only"

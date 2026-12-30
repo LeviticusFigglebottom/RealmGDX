@@ -79,6 +79,7 @@
     "h1": {
       "title": "Told Unasked",
       "body": "{teller} has been waiting by the spring for somebody who has not heard it yet. \"You're new. Good. Then nobody has told you wrong.\" A look over one shoulder. \"It's {guild_a} and {guild_b}. {story} The elders hear it any day now, and until then half the camp won't eat with the other half. Somebody ought to go and talk to both. Nobody who sleeps here can.\"",
+      "task": "ask {teller} why the two fires are at odds",
       "journal": "{guild_a} and {guild_b} are at odds over {matter}. The elders hear it any day now. The heads of both fires will talk to a stranger.",
       "choices": {
         "first_a": {
@@ -103,6 +104,7 @@
     "h2": {
       "title": "The First Fire",
       "body": "{master_a} speaks for {guild_a}, standing, one hand closed round a knotted string. \"{case_a}\" The hand stays closed. \"Tell the elders so. A stranger's word is worth four of ours. You have no cousin in it.\"",
+      "task": "hear {master_a}'s side of the quarrel",
       "journal": "{master_a} wants you to speak for {guild_a}. If they win, {good_word} will cost less, and {guild_b} will bear it.",
       "choices": {
         "side": {
@@ -133,6 +135,7 @@
     "h3": {
       "title": "The Second Fire",
       "body": "{master_b} speaks for {guild_b} and has not slept. \"{case_b}\" A long breath. \"You could say that before the elders. If one of us says it, it's only noise.\"",
+      "task": "hear {master_b}'s side of the quarrel",
       "journal": "{master_b} wants you to speak for {guild_b}. If they win, {good_word} will cost more, and their people will eat.",
       "choices": {
         "side": {
@@ -163,6 +166,7 @@
     "h4": {
       "title": "The Elders' String",
       "body": "{clerk} knows why you have come. Everybody does. \"{proof_a}\" It hangs in reach. So does {clerk}'s hand, which has come to rest there palm upwards, as if by accident.",
+      "task": "ask {clerk} for the string that helps {guild_a}",
       "journal": "{clerk} keeps the elders' strings behind the drying racks. One of them speaks for {guild_a}.",
       "choices": {
         "pay": {
@@ -188,6 +192,7 @@
     "h5": {
       "title": "The Knot That Is Missing",
       "body": "{clerk} has the strings down before you say whose side you are on. \"{proof_b}\" It is held up just long enough for you to see that it is the right one. \"I am badly fed,\" says {clerk}, to the sky.",
+      "task": "ask {clerk} for the string that helps {guild_b}",
       "journal": "{clerk} keeps the elders' strings behind the drying racks. One of them speaks for {guild_b}.",
       "choices": {
         "pay": {
@@ -213,6 +218,7 @@
     "h6": {
       "title": "One Fire",
       "body": "They have both come, which is something. {master_a} is on one side of the fire and {master_b} on the other, and the whole camp finds that it has work nearby. \"Well,\" says {master_b}. \"You wanted us to sit. We're sitting.\"",
+      "task": "put your proposal to {master_b} and the other fire",
       "journal": "The heads of both fires have come to hear what you propose about {matter}.",
       "choices": {
         "share": {
@@ -238,6 +244,7 @@
     "h7": {
       "title": "The Third at the Fire",
       "body": "{hand} is waiting where the path is narrow, alone, and in no hurry. \"You have been asking. So you know by now that {truth}.\" There is no shame in it at all. \"I take in whichever fire loses. I don't mind which. Here are forty shells. You have a cough on the day, and you stay under your furs.\"",
+      "task": "give {hand} your answer about the forty shells",
       "journal": "{hand} set {guild_a} and {guild_b} at each other, and means to have the loser. You have been offered forty shells to say nothing.",
       "choices": {
         "keep": {
@@ -263,6 +270,7 @@
     "h8": {
       "title": "The Hearing",
       "body": "The elders sit in the open, before the lodge, because the lodge would not hold everybody. {guild_a} stand on the left and {guild_b} on the right with a sled's length between them. {chair} has heard both and looks tired of them. \"Is there anybody here with something to say who is not cousin to the other half?\"",
+      "task": "speak before {chair} when the elders sit",
       "journal": "The elders hear {guild_a} and {guild_b} before the lodge, by day. {chair} will ask whether anybody has a word to say.",
       "choices": {
         "speak_a": {
