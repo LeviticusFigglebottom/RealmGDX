@@ -1,7 +1,7 @@
-# Result 1230_031648_motion-benches_gt8 (4 answered, 4 to come, 30 December 03:49 UTC, by GT8)
+# Result 1230_031648_motion-benches_gt8 (7 answered, 1 to come, 30 December 03:52 UTC, by GT8)
 - branch: claude/prod-motion-benches@7e6f5e05; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_sit_in_inns, test_take_seat_e2e, test_town_tables_live. Waiting: test_ui_strings.
+**Taken by GT8.** Running: test_town_tables_live. Waiting: nothing.
 
 Taken whole by GT8, 03:18 UTC.
 
@@ -15,7 +15,10 @@ FAIL SK5 benches in the town: ["from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrain
 | test_every_script_loads | PASS | 0 | 112 | 0 | 0 |
 | test_settled_line | PASS | 0 | 131 | 0 | 0 |
 | test_sit_by_key | **FAIL** | 1 | 505 | 0 | 0 |
+| test_sit_in_inns | **FAIL** | 1 | 244 | 0 | 0 |
 | test_take_seat | PASS | 0 | 192 | 0 | 0 |
+| test_take_seat_e2e | PASS | 0 | 184 | 0 | 1 |
+| test_ui_strings | PASS | 0 | 59 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 112 s)
 ```
@@ -39,6 +42,32 @@ ok   SK6 planted: '', he sits 'sit_ground' on the floor
 SIT BY KEY: 1 FAILED
 ```
 
+**test_sit_in_inns** (rc=1, 244 s)
+```
+  [FAIL] SI1 :: Belabrook: sat at 2 of 4 places, no room beside 0 -- 1: on true, 0.00 off, up false, jammed true, '[@interact] Speak with Piers Mossworth   [@sit] Sit down'; 2: on false, 0.59 off, up true, jammed false, '[@interact] Ask Piers Mossworth for a bed   [@sit] Sit down'
+  [FAIL] SI2 :: Belabrook: 3 guests sit, none is sat on; the nearest to him 1.54 m -- []
+  [FAIL] SI1 :: Evebrook: sat at 3 of 8 places, no room beside 0 -- 3: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 4: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 5: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 6: '' [{ "id": "inn:6", "x": -187.9375, "z": -618.0625, "yaw": 0.0, "held": false, "h": 0.375 }]; 7: on false, 0.92 off, up false, jammed true, '[@sit] Sit down'
+N_EVENING_E2E_SUMMARY: passed=1 failed=3
+(tail)
+  [FAIL] SI2 :: Belabrook: 3 guests sit, none is sat on; the nearest to him 1.54 m -- []
+ValleyWorld arrival: Actor1001 held at (-180.00, 34.10, -600.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (-180.00, 34.10, -600.00) after 2.8 s
+  [FAIL] SI1 :: Evebrook: sat at 3 of 8 places, no room beside 0 -- 3: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 4: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 5: on true, 0.00 off, up false, jammed true, '[@sit] Sit down'; 6: '' [{ "id": "inn:6", "x": -187.9375, 
+  [PASS] SI2 :: Evebrook: 7 guests sit, none is sat on; the nearest to him 0.73 m -- []
+N_EVENING_E2E_SUMMARY: passed=1 failed=3
+```
+
 **test_take_seat** (rc=0, 192 s)
 ```
+```
+
+**test_take_seat_e2e** (rc=0, 184 s)
+```
+  [PASS] ORPHANS :: teardown leaves no orphan nodes -- orphans=0
+N_WATER_E2E_SUMMARY: passed=10 failed=0
+```
+
+**test_ui_strings** (rc=0, 59 s)
+```
+UI_STRINGS_TESTS: passed=172 failed=0 master_digest=40479e9c059beb9a50057036433ffd7f4441d553730d8ef156eb6c403066ff83
 ```
