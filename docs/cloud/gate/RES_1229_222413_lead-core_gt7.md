@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 105 to go**, GT7, 2026-12-30 00:12 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 106 to go**, GT7, 2026-12-30 00:14 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **79 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 11 suites.
+- **79 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -15,6 +15,7 @@
 - `test_w_collector_live` DC4: after the first debt is paid off (DC3), a second loan lapses and **no collector comes in 120 s** (his name is empty), so nobody can be refused; the only debt at hand is still the first, `stage: settled`. DC1 to DC3 and DC6 green. Green on the hub until 25 December; `realm_collectors.gd` changed since the owner's build (+48, -15). Repeat alone and on 86ae59887d follow.
 - `test_shipped_cache_fresh` SF02: 20 stale files; known, waits for the lead's bake (as test_shipped_cache). Not repeated.
 - `test_life_inheritance` HE6b (the death told first, then the will): nothing of the will comes in the same breath and the journal has them in order (14 < 15), both as wanted; what fails is `alone`: when the will is told on the screen, it does not stand there by itself (or not yet). Green on this day's 82f27f5f3 (GT3), so new since. Likely, not proved: the ui join lets notices wait while a blade is at work (`_toast_waits`, five seconds after the last blow), so the will waits behind the death; the same change as in `test_db_barrow_e2e` (RES_1229_214629_dungeons_r29_gt7). Repeat alone and on 86ae59887d follow.
+- `test_sk_acts` ACT1: **a hero WITHOUT the climbing perk now stands on top of a 1.4 m wall** by forward and the jump key (0.00 m from its top; on 25 December he stayed 1 to 1.5 m below). Every other part of the row is as it was, and ACT7, the wall with the perk, is green: so the perk gives nothing any more. Likely the new leap from prod-motion ("drawn-up knees, a reach for the ground", 31ea09ab3); not proved. For motion and SK. Repeat alone and on 86ae59887d follow.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -47,6 +48,9 @@
     - 86ae59887d (the owner's build): still to run
 - `test_life_inheritance` rc 1, 635 s, 0 SCRIPT ERROR, peak 4976 MB, 1 beside at start
     - FAIL HE6b the death is told first, then the will; the journal has them in that order too  [at once '', alone false, journal 14 < 15]
+    - 86ae59887d (the owner's build): still to run
+- `test_sk_acts` rc 1, 237 s, 0 SCRIPT ERROR, peak 4986 MB, 1 beside at start
+    - FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
