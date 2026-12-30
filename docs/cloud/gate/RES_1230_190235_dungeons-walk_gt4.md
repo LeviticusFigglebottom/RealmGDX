@@ -1,4 +1,4 @@
-# Result 1230_190235_dungeons-walk_gt4 (part, 19:20 UTC, 2 to come)
+# Result 1230_190235_dungeons-walk_gt4 (part, 19:28 UTC, 2 to come)
 - branch: claude/prod-dungeons-r29-z; run on e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 1
 
@@ -8,6 +8,22 @@
 - **The other five looked at have it:** seeds 2, 3, 4, 5 and 6 each get made_bearers_fire_1; seed 2 has the pumps too, seed 3 the undermining. So one journey in six is without the barrow.
 - **SM1 of test_site_made ("the barrow stands in every one of twelve new worlds") does not see this:** it asks `RegionDesign.make_plan(seed, [], 0, {})`, a country with people of its own, not the one the menu begins.
 - **GT4 runs both walks now with a copy of the tool that types seed 2,** nothing else changed; their PLAY_ lines come here. For the preview: whoever plays seed 1 will not find that barrow.
+
+**So far, seed 2 with --whole (19:28 UTC, still going): the way there works.** Marta tells of the Lamplit Howe, he walks 1186 m along the road by keys (one step helped in 101), goes in by the mouth and down. In L0R03 he is stuck twice by the first riddle (pz0, bearers_fires: "solved false") and then goes on. The lines so far:
+```
+PLAY_TOLD ["there is light in the Lamplit Howe at night, going down and down | half a mile east along the road to Belorgard | made:site_2"]
+PLAY_ROAD { &"points": 303, &"metres": 1186, &"how": { "keys+step": 1, "keys": 100 }, &"left_m": 7, &"minutes": 168 }
+PLAY_AT 0.2 min (431 s of real time, frame 42 ms, physics 27 ms) level 0, L0R01, health 100, swings 2, falls 0
+PLAY_AT 0.3 min (438 s of real time, frame 10 ms, physics 4 ms) level 0, , health 100, swings 13, falls 0
+PLAY_STUCK in L0R03 at (8208.771, 6.009419, 1005.162), wants (8209.531, 6.01875, 1005.656) (0.91 m, 0.01 up), on floor true, wall false, busy false, water false, task puzzle:pz0
+PLAY_GROUND ahead, 0.1 m each from 0.4 behind: -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01; water -inf over his feet, swimming false, speed (0.0, 0.0, 0.0), hero 0.56 wide
+PLAY_STUCK in L0R03 at (8208.771, 6.009419, 1005.162), wants (8209.281, 6.01875, 1005.406) (0.57 m, 0.01 up), on floor true, wall false, busy false, water false, task puzzle:pz0
+PLAY_GROUND ahead, 0.1 m each from 0.4 behind: -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01; water -inf over his feet, swimming false, speed (0.0, 0.0, 0.0), hero 0.56 wide
+PLAY_RIDDLE pz0 bearers_fires stands at [["fire1", (0.0, 0.0)], ["fire0", (0.0, 0.0)]]
+PLAY_RIDDLE pz0 bearers_fires solved false
+PLAY_AT 0.5 min (451 s of real time, frame 7 ms, physics 7 ms) level 0, L0R03, health 100, swings 13, falls 0
+PLAY_ROW {"blocked":1,"boss_slain":false,"drinks":0,"ended":"stood_not_knowing","error_lines":[],"errors":0,"falls":0,"fights":1,"found":[],"guards":4,"hits":{"Skeleton":[4,72.0]},"jumps":2,"killed_by":[],"kind":"crypt","left_standing":["Mummy 12 m off","Skeleton 12 m off","Skeleton 16 m off"],"levels":2,"lost_s":0.0,"minutes":0.5,"moment":"","mouth_prompt":"[@interact] Go down into The Lamplit Howe / Old bones scattered at the threshold, a breath of the grave from the dark: a barrow; a hold, two levels down: under the half hour; a fair match for you","no_words":0,"out_by_mouth":false,"prompts":{"[@interact] Look at the bearers":1,"[@interact] Look closer":1,"[@interact] Take it":1},"puzzles_seen":1,"puzzles_solved":0,"road":{"how":{"keys":100,"keys+step":1},"left_m":7,"metres":1186,"minutes":168,"points":303},"rooms":"3/15","secrets":0,"secrets_opened":0,"size":"hold","step_fallbacks":2,"struck":{"blocked":[3,1.5],"guard_break":[1,0.0]},"style":"guard","swings":13,"tier":1,"to_marta":"keys+step(stuck 2m short)","to_mouth":"keys","toasts":6,"told":["there is light in the Lamplit Howe at night, going down and down | half a mile east along the road to Belorgard | made:site_2"],"way_out":false}
+```
 
 First run as asked, without --whole: 239 s, exit 1, 0 SCRIPT ERROR, `PLAY_FAIL no mouth` its only PLAY_ line. With --whole it asks the same of the same journey; stopped.
 
