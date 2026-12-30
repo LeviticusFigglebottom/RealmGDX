@@ -11,7 +11,9 @@ extends RefCounted
 const S := 1.0 / 16.0
 const WAKES_M := 14.0                  # from where it will land: he may see it asleep before it sees him
 const LEAP_S := 1.3
-const LEAP_UP_M := 2.2                 # over the straight line, at the most
+const LEAP_UP_M := 1.2                 # over the straight line, at the most
+const LEAP_SLIDES := 0.3                # so much of it, on its belly over its own stone: over the bed there is no air for more
+const LEAP_DOWN := 0.93                # then its feet are on the floor (the clip `leap`)
 const CLEAR_M := 2.5                   # it does not come down on anybody: this much between its body and him
 const RAY := 420
 const SAME := 14                       # of one ledge: its top is uneven by this much
@@ -114,7 +116,8 @@ static func landings(ledge: Dictionary) -> Array[Vector3]:
 ## Where it is `u` (0..1) of the way down: out over the edge first, then falling.
 static func on_the_way(from: Vector3, to: Vector3, u: float) -> Vector3:
 	var flat := from.lerp(to, smoothstep(0.0, 1.0, u) * 0.35 + u * 0.65)
-	flat.y = lerpf(from.y, to.y, u * u) + LEAP_UP_M / S * sin(PI * minf(1.0, u * 1.15)) * (1.0 - u)
+	var w := clampf((u - LEAP_SLIDES) / (LEAP_DOWN - LEAP_SLIDES), 0.0, 1.0)
+	flat.y = lerpf(from.y, to.y, w * w) + LEAP_UP_M / S * sin(PI * minf(1.0, w * 1.15)) * (1.0 - w)
 	return flat
 
 

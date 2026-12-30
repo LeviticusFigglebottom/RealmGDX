@@ -7,6 +7,8 @@ extends SceneTree
 ##   WB2  whoever came out of its room, or to the door of the level, by the old rule does so by the new one (else: named)
 ##   WB3  walked against the walls to eight sides, a wide body stops where it has room for itself
 ##   WB4  one that stands in a tight place (an old save, a shove) walks out of it to where it has room
+##   WB6  the same walks at the step of a lord who gives ground (a frame's, 3.6 m a second): none slides to and fro before a corner for
+##        ever, and with the rule against it taken out (DungeonBestiary.planted_to_and_fro) some do
 ##   WB5  the bodies the level really fields: each stands where it has room, or is named in `cramped`
 ## Told: how much of a way each squeezed through a corner narrower than itself (DungeonBestiary._along).
 ## Plants: `-- --plant=narrow`, every body as narrow as a man: WB3 must go red. `-- --plant=stood`, the wide ones of the level
@@ -28,6 +30,8 @@ var stays: Array[String] = []
 var bad_stand: Array[String] = []
 var named: Array[String] = []
 var walks := 0
+var fine_stuck: Array[String] = []
+var fine_was := 0
 var pushed := 0
 var freed := 0
 var fielded := 0
@@ -87,6 +91,7 @@ func _run() -> void:
 	_ok("WB3", pushed > 0 and into_wall.is_empty(), "%d pushes against the walls, %d ended too near %s" % [pushed, into_wall.size(), into_wall.slice(0, 6)])
 	_ok("WB4", freed > 0 and stays.is_empty(), "%d put in tight places, %d stayed there %s" % [freed, stays.size(), stays.slice(0, 6)])
 	_ok("WB5", wide_fielded > 0 and bad_stand.is_empty(), "%d bodies fielded, %d wide ones, %d stand too near a wall and are not named %s" % [fielded, wide_fielded, bad_stand.size(), bad_stand.slice(0, 6)])
+	_ok("WB6", fine_stuck.is_empty() and (fine_was > 0 or not only.is_empty()), "at a frame's step %d ways go to and fro for ever (%d with the rule taken out) %s" % [fine_stuck.size(), fine_was, fine_stuck.slice(0, 6)])
 	print("SUMMARY: %d passed, %d failed" % [_p, _f])
 	quit(0 if _f == 0 else 1)
 
@@ -210,6 +215,21 @@ func _to(b: DungeonBestiary, from: Vector3, to: Vector3, w: int, box: Array) -> 
 	return {left = Vector3(rec.cell).distance_to(to) * S, out = out, cell = rec.cell, tight = tight, steps = steps}
 
 
+## Small steps along the way: "" when it got there or honestly stands still before it, else where it goes to and fro.
+func _fine(b: DungeonBestiary, from: Vector3, to: Vector3, w: int) -> String:
+	var rec := {cell = from, yaw = 0.0, room_c = w}
+	var way := {way = b.paths.way(from, to, w), i = 0}
+	var was := from
+	for t in 9000:
+		if not b._along(rec, way, 3.6 / 60.0 * DungeonBestiary.AI_HZ):
+			return ""
+		if t % 300 == 299:                        # five seconds: 18 m of steps
+			if Vector3(rec.cell).distance_to(was) * S < 0.6:
+				return "%.1f m before its end, at %s" % [Vector3(rec.cell).distance_to(to) * S, Vector3i(rec.cell)]
+			was = rec.cell
+	return ""
+
+
 func _walk_out(label: String, b: DungeonBestiary, from: Vector3, box: Array, door: Vector3, w: int, who: Array) -> void:
 	var paths := b.paths
 	var known := b.cramped.size()
@@ -229,6 +249,15 @@ func _walk_out(label: String, b: DungeonBestiary, from: Vector3, box: Array, doo
 	var new := _to(b, at, door, goes, box)
 	if int(new.tight) > 0:
 		squeezed["%s %s" % [label, who]] = [new.tight, new.steps]
+	for planted: bool in [false, true]:
+		DungeonBestiary.planted_to_and_fro = planted
+		for turn in 2:
+			var fine := _fine(b, at if turn == 0 else door, door if turn == 0 else at, goes)
+			if fine != "":
+				fine_was += int(planted)
+				if not planted:
+					fine_stuck.append("%s %s: %s" % [label, who[0], fine])
+	DungeonBestiary.planted_to_and_fro = false
 	for sp2: String in who:
 		if bool(old.out) and not bool(new.out):
 			(out_lost.get_or_add(sp2, []) as Array).append("%s (%.1f m before the door)" % [label, new.left])

@@ -591,6 +591,9 @@ const LOOK_UP_S := 0.35
 const HURRY := 1.6               # a body that hunts him round a corner goes at a run ...
 const HURRY_M := 3.0             # ... until this near, by the way it takes
 
+const TO_AND_FRO := 16.0           # cells walked and the next place of the way no nearer: it does not get there as wide as it is
+static var planted_to_and_fro := false      # (test: sliding along the wall is walking, however long it goes on)
+
 ## One step along a way (`w` as _way_to makes it) at `mps`. False when it stands where the way ends, or cannot go on.
 func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var pts: PackedVector3Array = w.way
@@ -599,6 +602,19 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var at := me
 	if not pts.is_empty():
 		w.i = paths.ahead(at, pts, int(w.i), _wide(rec))
+	# A corner narrower than itself turns every step it takes aside, now to the left and now to the right: it walks and gets nowhere
+	# (a troll that owed his charge stood so for twenty seconds before the man). Then it squeezes by, as far as the next place.
+	var squeezes := false
+	if _wide(rec) > DungeonPaths.TIGHT and not pts.is_empty() and not planted_to_and_fro:
+		var off := Vector2(pts[int(w.i)].x - at.x, pts[int(w.i)].z - at.z).length()
+		if int(w.get("near_i", -1)) != int(w.i) or off < float(w.near_d) - 0.5:
+			if int(w.get("near_i", -1)) != int(w.i) or float(w.fro) <= TO_AND_FRO:
+				w["fro"] = 0.0
+			w["near_i"] = int(w.i)
+			w["near_d"] = off
+		else:
+			w["fro"] = float(w.fro) + left
+		squeezes = float(w.fro) > TO_AND_FRO
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
 			w.i = paths.ahead(at, pts, int(w.i) + 1, _wide(rec))
@@ -607,7 +623,7 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		if to.length() < 0.5:
 			break
 		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
-		var next := _move_clamped(rec, at, at + step)
+		var next := _move_clamped(rec, at, at + step) if not squeezes else at
 		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
 			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
 			rec["room_c"] = DungeonPaths.TIGHT
@@ -3676,7 +3692,8 @@ func _sync_crowds(dt: float) -> void:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
 		elif float(rec.get("leap_t", -1.0)) >= 0.0:
-			clip = "fly"
+			clip = "leap" if crowd.has_clip("leap") else "fly"      # out from under the rock with its wings laid, and only over the edge open
+			phase = clampf(float(rec.leap_t) / RoostBeast.LEAP_S, 0.0, 1.0)
 		elif lurking:
 			clip = "lurk"
 		elif float(rec.attack_t) >= 0.0:
