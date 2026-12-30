@@ -31,6 +31,8 @@ People ask and answer about all of it (where the deer stand, where the wolves sl
 | New Journey's page | six worlds of realms and lords, their forecast, "about 40 settlements", rules on notices, toll-takers, trade | none of it is offered (`new_journey:world`, and a list of the rules that do something in the camp). The page names the setting |
 | After a blow | "the cry reaches ... of the watch", warrants | the theme's `wrongs` |
 | The guard's call | "Enough! In the name of the watch!" | "Enough! We do not do that here!" |
+| Calls across the camp | "Gate's shut", "Are you a knight?", "A copper says that crow goes first." | 79 kinds of call in the clan's own words (`dialogue/barks.json`) |
+| The key help, F1 | a map, spells, a pocket to pick, a character page | only keys that answer in the camp |
 | Sound | a bell struck the hours over a camp with no belfry; the knapper rang on an anvil | no bell; stone on stone (`overrides/audio/people.json`) |
 | The guests' chest of the Flagon | an oak chest with iron bands by the long hearth | not there |
 
