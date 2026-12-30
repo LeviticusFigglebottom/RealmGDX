@@ -377,8 +377,7 @@ func _answer(tl: Object, lv: Node, a: String) -> Dictionary:
 	if int(o["fame"]) != 0:
 		TownLifeLog.of(s).add_fame(slot, r["sid"], int(o["fame"]))
 	if bool(o.get("deed", false)):
-		var b := {"bid": PART + ":" + String(r["sid"]), "sid": r["sid"], "kind": "stall", "name": word("prompt"), "keeper": "", "building_id": "", "pos": _ground(lv, r)}
-		tl.call(&"_deed", lv, slot, b, "law", String(StallDay.cfg("warden").get("law", "")))
+		_write_down(lv, slot, _ground(lv, r))
 	var said := _said(tl, lv, w, o)
 	if bool(o["stay"]):
 		r["said"] = said
@@ -389,6 +388,18 @@ func _answer(tl: Object, lv: Node, a: String) -> Dictionary:
 	if not busy(s, slot):                                    # the hour that passed took him from his stall
 		return {"ok": true, "text": said, "sold": sold}
 	return _call_next(tl, lv, said).merged({"text": said, "sold": sold}, true)
+
+
+## The warden has it written: whoever stands nearest the stall has seen it lifted out of his goods, and says so.
+func _write_down(lv: Node, slot: int, at: Vector3) -> void:
+	var pr: Variant = lv.call(&"_deeds_presenter") if lv.has_method(&"_deeds_presenter") else null
+	var dl: Variant = (lv.get(&"session") as Object).get(&"deeds")
+	if not (pr is ValleyDeedsPresenter) or not (dl is ValleyDeeds):
+		return
+	var saw: Array = (pr as ValleyDeedsPresenter).observers().filter(func(o: Dictionary) -> bool: return bool(o.get("awake", true)))
+	saw.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).distance_squared_to(at) < (b["pos"] as Vector3).distance_squared_to(at))
+	(dl as ValleyDeeds).record(slot, StringName(String(StallDay.cfg("warden").get("law", ""))), {"pos": at, "observers": saw.slice(0, 3), "mode": "omniscient",
+		"magnitude": 0.6, "subkind": "stall", "place_key": "market", "flags": 0})
 
 
 func _finish(tl: Object, lv: Node, why: String, said := "") -> Dictionary:
