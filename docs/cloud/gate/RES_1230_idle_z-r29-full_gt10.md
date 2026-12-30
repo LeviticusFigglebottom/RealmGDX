@@ -1,6 +1,6 @@
 # Result 1230_idle_z-r29-full_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **37 suites green, 2 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **37 suites green, 3 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 **Nobody asked for this; any request goes before it.** What the profile `full` has beyond `core` (420 suites), on the newest claude/cloud-z-r29 of 05:50 UTC: GT14 goes from the front, GT13 from the end, GT8 has the middle, GT10 goes on after GT8's from row 235. A red runs once more, then on 86ae59887d.
 
@@ -48,6 +48,7 @@
 | test_region_valley_build | 29fac0fe | pass | 168 | 6.4 | 0 |
 | test_register_ops_order | 29fac0fe | pass | 38 | 3.2 | 0 |
 | test_relaxed_no_cost | 29fac0fe | pass | 42 | 3.4 | 0 |
+| test_riding_growers | 29fac0fe | **FAIL** rc=1 | 118 | 4.6 | 0 |
 | test_ripples_headless | 29fac0fe | pass | 2 | 0.0 | 0 |
 | test_quest_sync_place (once more) | 29fac0fe | **FAIL** rc=1 | 36 | 3.1 | 0 |
 | test_quest_sync_place (base) | 86ae5988 | **FAIL** rc=1 | 36 | 3.3 | 0 |
@@ -64,6 +65,13 @@ QUEST SYNC PLACE: 1 FAILED
 ```
 FAIL P4 the map page holds them to draw
 REGION PLACES: FAILED (30 passed, 1 failed)
+```
+
+**test_riding_growers** @ 29fac0fe (rc=1, 118 s)
+```
+FAIL RG1 near him, while he rides  [1 at once of 4 kinds, all there after 0.4 s: true]
+FAIL RG2 what lies ahead, while he rides  [at most 4 at once, 10 kinds in 12 s]
+SUMMARY 2 FAILED
 ```
 
 **test_quest_sync_place (once more)** @ 29fac0fe (rc=1, 36 s)
