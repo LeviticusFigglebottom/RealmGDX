@@ -4,3 +4,5 @@
 
 **GT12 holds: test_site_level_ahead, test_valley_site_dungeon_mount.** What is not named here or below is free.
 
+GT12 takes test_site_level_ahead and test_valley_site_dungeon_mount at the lead's word of 01:52 UTC; the other three are GT11's.
+
