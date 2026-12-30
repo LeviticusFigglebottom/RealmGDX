@@ -1,4 +1,4 @@
-# Result 1230_190235_dungeons-walk_gt5 (partial, 19:35 UTC, by GT5; 3 of 5)
+# Result 1230_190235_dungeons-walk_gt5 (partial, 20:25 UTC, by GT5; 4 of 5)
 - taken by GT5, 2026-12-30 19:05 UTC
 - **NEITHER WALK BEGAN: 'PLAY_FAIL no mouth'. The tool is right: in the New Journey of seed 1, the one it always plays, no composed place stands anywhere: no barrow, no mine, no cove.** Cause found (this replaces my first note, which called the crypts free places for it; they are not):
   - SiteMade.choose works as written, but this country offers no mouth of the right kind. Its 12: blight_heart (2), crypt (2), sacrificial_altar, haunted_manor, abandoned_mine, sinkhole, ice_cave, sunken_temple, cave_mouth, ruined_tower. A barrow is only reached from barrow, kurgan, giant_grave, mammoth_graveyard, mausoleum_row or battlefield (kinds.json, poi_kind); a crypt leads to a crypt alone.
@@ -13,8 +13,9 @@
 | run_db_play__place_bearers_fire_whole | **red** (exit 1) | 166 | 4.5 | 0 | 0 |
 | run_db_play__place_bearers_fire | **red** (exit 1) | 151 | 4.5 | 0 | 0 |
 | run_db_play (a copy that only prints why; my probe) | **red** (exit 1) | 161 | 4.5 | 0 | 0 |
+| run_db_play__place_bearers_fire_whole_on_373f2e84 | exit 0 | 781 | 6.1 | 0 | 1 |
 
-Still to come: run_db_play__place_bearers_fire_whole_on_373f2e84, run_db_play__place_bearers_fire_on_373f2e84
+Still to come: run_db_play__place_bearers_fire_on_373f2e84
 
 
 
@@ -81,6 +82,53 @@ PLAY_PROBE rec { &"format": "realm-site-dungeon-record", &"site_id": "site_2", &
 PLAY_PROBE seed typed 11, session seed 1, plan seed 1
 PLAY_PROBE after, no lords: ["", "", "", "", "", "", "", "", "", "made_pumps_1", "", ""]
 PLAY_FAIL no mouth
+```
+
+### run_db_play__place_bearers_fire_whole_on_373f2e84: 43 lines
+```
+PLAY_MOUTHS after 0 s: ["site_1 ", "site_2 ", "site_3 ", "site_4 ", "site_5 ", "site_6 ", "site_7 ", "site_8 ", "site_9 ", "site_10 ", "site_11 made_bearers_fire_1", "site_12 "]
+PLAY_TOLD ["there is light in the Lamplit Howe at night, going down and down | a good walk south-east along the road to Ithenholt | made:site_11"]
+PLAY_ROAD { &"points": 411, &"metres": 1560, &"how": { "keys+step": 1, "keys": 136 }, &"left_m": 7, &"minutes": 219 }
+PLAY_AT 0.3 min (445 s of real time, frame 10 ms, physics 4 ms) level 0, , health 100, swings 13, falls 0
+PLAY_RIDDLE pz0 bearers_fires solved true
+PLAY_AT 0.5 min (461 s of real time, frame 7 ms, physics 5 ms) level 0, L0R03, health 100, swings 13, falls 0
+PLAY_SWING 25 at Skeleton 1.46 m (-0.01 up), health 10 of 64, state recover, he: busy true, wind 28, in water false; landed { "Skeleton": [7, 126.5] }
+PLAY_AT 0.7 min (465 s of real time, frame 8 ms, physics 13 ms) level 0, L0R04, health 100, swings 33, falls 0
+PLAY_SWING 50 at Mummy 1.45 m (-0.01 up), health 57 of 72, state recover, he: busy true, wind 11, in water false; landed { "Skeleton": [12, 211.6], "Mummy": [1, 15.0] }
+PLAY_AT 0.8 min (468 s of real time, frame 11 ms, physics 12 ms) level 0, L0R04, health 100, swings 56, falls 0
+PLAY_AT 1.0 min (475 s of real time, frame 9 ms, physics 5 ms) level 0, , health 100, swings 64, falls 0
+PLAY_SWING 75 at Skeleton 1.52 m (-0.01 up), health 12 of 64, state recover, he: busy true, wind 77, in water false; landed { "Skeleton": [17, 303.9], "Mummy": [5, 79.1] }
+PLAY_AT 1.2 min (481 s of real time, frame 9 ms, physics 13 ms) level 0, , health 100, swings 75, falls 0
+PLAY_AT 1.3 min (487 s of real time, frame 18 ms, physics 6 ms) level 0, L0R05, health 100, swings 77, falls 0
+PLAY_RIDDLE pz1 bearers_fires solved true
+PLAY_AT 1.5 min (515 s of real time, frame 2983 ms, physics 12 ms) level 0, L0R05, health 100, swings 77, falls 0
+PLAY_AT 1.7 min (522 s of real time, frame 8 ms, physics 7 ms) level 0, L0R02, health 100, swings 77, falls 0
+PLAY_AT 1.8 min (532 s of real time, frame 10 ms, physics 7 ms) level 0, , health 100, swings 77, falls 0
+PLAY_AT 2.0 min (542 s of real time, frame 2709 ms, physics 18 ms) level 0, L0R07, health 100, swings 77, falls 0
+PLAY_AT 2.2 min (550 s of real time, frame 10 ms, physics 7 ms) level 0, L0R02, health 100, swings 77, falls 0
+PLAY_AT 2.3 min (563 s of real time, frame 15 ms, physics 6 ms) level 1, L1R01, health 100, swings 77, falls 0
+PLAY_AT 2.5 min (570 s of real time, frame 2583 ms, physics 51 ms) level 1, , health 100, swings 90, falls 0
+PLAY_SWING 100 at Restless Ghost 1.30 m (-0.00 up), health 39 of 90, state recover, he: busy true, wind 55, in water false; landed { "Skeleton": [22, 395.4], "Mummy": [5, 79.1], "Restless Ghost": [4, 50.8] }
+PLAY_AT 2.7 min (577 s of real time, frame 16 ms, physics 14 ms) level 1, L1R02, health 100, swings 100, falls 0
+PLAY_AT 2.8 min (591 s of real time, frame 2400 ms, physics 5 ms) level 1, L1R02, health 100, swings 107, falls 0
+PLAY_RIDDLE pz2 bearers_fires solved true
+PLAY_AT 3.0 min (608 s of real time, frame 13 ms, physics 3 ms) level 1, L1R02, health 100, swings 111, falls 0
+PLAY_AT 3.2 min (618 s of real time, frame 7 ms, physics 5 ms) level 1, L1R03, health 100, swings 111, falls 0
+PLAY_AT 3.3 min (631 s of real time, frame 36 ms, physics 7 ms) level 1, L1R03, health 100, swings 111, falls 0
+PLAY_AT 3.5 min (636 s of real time, frame 9 ms, physics 10 ms) level 1, , health 100, swings 111, falls 0
+PLAY_AT 3.7 min (642 s of real time, frame 7 ms, physics 7 ms) level 1, L1R02, health 100, swings 119, falls 0
+PLAY_SWING 125 at Hrodgar Under-Lord 1.24 m (-0.01 up), health 332 of 410, state recover, he: busy true, wind 60, in water false; landed { "Skeleton": [28, 504.4], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [3, 77.8] }
+PLAY_SWING 150 at Hrodgar Under-Lord 1.80 m (-1.01 up), health 190 of 410, state recover, he: busy true, wind 30, in water false; landed { "Skeleton": [28, 504.4], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [11, 220.0] }
+PLAY_AT 4.0 min (663 s of real time, frame 177 ms, physics 14 ms) level 1, , health 100, swings 168, falls 0
+PLAY_SWING 175 at Hrodgar Under-Lord 1.58 m (-0.01 up), health 105 of 410, state recover, he: busy true, wind 20, in water false; landed { "Skeleton": [28, 504.4], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [17, 305.0] }
+PLAY_AT 4.2 min (690 s of real time, frame 170 ms, physics 2 ms) level 1, L1R03, health 100, swings 194, falls 0
+PLAY_SWING 200 at Hrodgar Under-Lord 1.59 m (-0.01 up), health 74 of 410, state recover, he: busy true, wind 7, in water false; landed { "Skeleton": [30, 542.2], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [23, 336.0] }
+PLAY_AT 4.3 min (719 s of real time, frame 150 ms, physics 2 ms) level 1, L1R03, health 100, swings 217, falls 0
+PLAY_SWING 225 at Hrodgar Under-Lord 1.30 m (-0.01 up), health 54 of 410, state recover, he: busy true, wind 1, in water false; landed { "Skeleton": [30, 542.2], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [27, 356.6] }
+PLAY_AT 4.5 min (742 s of real time, frame 176 ms, physics 15 ms) level 1, L1R03, health 100, swings 246, falls 0
+PLAY_SWING 250 at Hrodgar Under-Lord 1.51 m (-0.98 up), health 17 of 410, state recover, he: busy true, wind 0, in water false; landed { "Skeleton": [30, 542.2], "Mummy": [5, 79.1], "Restless Ghost": [8, 102.2], "Hrodgar Under-Lord": [34, 393.6] }
+PLAY_AT 4.7 min (764 s of real time, frame 7 ms, physics 2 ms) level 1, L1R03, health 100, swings 266, falls 0
+PLAY_ROW {"boss_slain":true,"drinks":0,"ended":"cleared","error_lines":[],"errors":0,"falls":0,"fights":9,"found":["You take A silver locket with a lock of hair, 7 coppers. Matron Edyth Barrow in Belorgard would want this back."],"guards":54,"hits":{"Hrodgar Under-Lord":[38,414.0],"Mummy":[5,79.1],"Restless Ghost":[8,102.2],"Skeleton":[30,542.2]},"jumped_over":3,"jumps":3,"killed_by":[],"kind":"crypt","levels":2,"lost_s":0.0,"minutes":4.8,"moment":"","mouth_out_prompt":"[@interact] Climb back up","mouth_prompt":"[@interact] Go down into The Lamplit Howe / Old bones scattered at the threshold, a breath of the grave from the dark: a barrow; a hold, two levels down: under the half hour; a fair match for you","no_words":1,"out_by_mouth":true,"out_of_reach":1,"out_s":12,"prompts":{"(none) reward":1,"[@interact] Go down to the king's floor":1,"[@interact] Look at the bearers":3,"[@interact] Look closer":2,"[@interact] Open it":1,"[@interact] Take it":3},"puzzles_seen":3,"puzzles_solved":3,"road":{"how":{"keys":136,"keys+step":1},"left_m":7,"metres":1560,"minutes":219,"points":411},"rooms":"13/15","secrets":0,"secrets_opened":0,"size":"hold","step_fallbacks":0,"struck":{"blocked":[37,16.2],"guard_break":[14,0.0],"hit":[5,49.3]},"style":"guard","swings":266,"tier":1,"to_marta":"keys+step(stuck 2m short)","to_mouth":"keys","toasts":45,"told":["there is light in the Lamplit Howe at night, going down and down | a good walk south-east along the road to Ithenholt | made:site_11"],"trophy":"[@interact] Take the oath-ring of Hrodgar Under-Lord","way_out":true,"way_out_prompt":"[@interact] Climb out by the bearers' ropes"}
 ```
 
 ## Notes
