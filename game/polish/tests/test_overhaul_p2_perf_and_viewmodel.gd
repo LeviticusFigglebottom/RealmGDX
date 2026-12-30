@@ -386,7 +386,7 @@ func _run_preset_sweep() -> Dictionary:
 		GraphicsQualityT.ULTRA: 6,
 	}
 	var expected_dist := {
-		GraphicsQualityT.LOW: 60.0,
+		GraphicsQualityT.LOW: 70.0,
 		GraphicsQualityT.MEDIUM: 100.0,
 		GraphicsQualityT.HIGH: 150.0,
 		GraphicsQualityT.ULTRA: 220.0,
