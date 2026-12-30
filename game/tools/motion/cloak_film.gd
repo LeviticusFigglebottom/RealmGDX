@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane prod-motion: a cloak while its wearer stands, walks, runs, stops, sits down, gets up and turns on the spot, from the side and
 ## from behind at once. They really go over the ground, for the cloak hangs by how fast that is (VoxelRig._cloak_chain).
-##   godot --path game --fixed-fps 60 --script res://tools/motion/cloak_film.gd -- out=<dir> [only=townsman,least_girl,heavy]
+##   godot --path game --fixed-fps 60 --script res://tools/motion/cloak_film.gd -- out=<dir> [only=townsman,least_girl,heavy,laden (shield and bow on his back)]
 ## <dir>/<who>/0000.jpg ...: thirty pictures a second.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out := "user://cloak"
-	var only := PackedStringArray(["townsman", "least_girl", "heavy"])
+	var only := PackedStringArray(["townsman", "least_girl", "heavy", "laden"])
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("out="):
 			out = s.substr(4)
@@ -55,7 +55,7 @@ func _run() -> void:
 		cams.append(c)
 	for who in only:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [out, who])
-		var a := Sheet.person(root, who)
+		var a := Sheet.dressed(root, Sheet.PEOPLE["lent"].merged({worn = ["cloak"]})) if who == "laden" else Sheet.person(root, who)
 		a.rig.set(&"stowed", true)
 		a.anim.set(&"stowed", true)
 		a.anim.ready = false
