@@ -1,6 +1,6 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
-## HANDOFF 29 Dec, 23:30 UTC (this one counts)
+## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
 - *Green on e65f0ec3b6* (only the film page came after it): every_script_loads, siege_seen, walked_siege_journey, siege_host, siege_town, siege_near, n_siege_look_e2e; `test_siege_sack` 6/6 with its planted fault (on its own commit). Twelve lints and datalint green on df9fd41997; `data_tools_ci` whole, 112 of 112, on fc966d5b59, before the sack.
@@ -11,9 +11,11 @@
 3. The handoff's list: the rows never run on `cloud-u-eleven` and the war presets CITIES, OLD, DARK are green; roads, trade, seat and rumours are green on the join.
 
 **(c) Red and known:** `test_siege_own_town`, two rows: the town never falls in that world, every enemy sacks it and goes. It wants a world where one has room, looked for with the player joined (the finder looks without him).
-**Not run:** Windows, a card, `test_every_card`, `test_text_fit_world_cards`, the presets FRONTIER, WIDE and BOUND, the enlisting and plot rows. **No picture was looked at.**
+**Run since on df9fd41997, green:** every_card, war_march, laws_journey, enlist_field, _peace, _serve, _walk, plot_crown, _won, _join, _thread, the presets FRONTIER and WIDE; on bc0f43fea6 (one line in the tests' driver more, nothing for the join) BOUND and war_first_minutes. **All six war presets are green now.** `test_text_fit_world_cards`: red only for "Bounty warrant · Open" on the notice board, two pixels at 914x514, the interface's, as GT5 has it; the collector's longer words fit.
+**Not run:** Windows, a card. **No picture was looked at.**
+**TO THE INTERFACE, small:** in New Journey, whoever types the seed that stands there already (1) has not named it for the menu: he then picks a realm, and the number changes to that realm's own (Dark Age: 2). `SeedSpin.value_changed` does not fire for the same number, so `_seed_is_his` stays false.
 **(d) For the lead to decide:** whoever keeps out of the collector's way pays no tax at all, as ordered. After a third missed visit a letter? And: under siege the home square's stalls are packed under crates, a country town's stand bare; do you want them alike (settlement's lane)?
-**(e) Next:** (c)'s runs; the FALL world; then QA's words on 829fa50661.
+**(e) Next:** the FALL world; then QA's words on 829fa50661.
 **(f) Traps:** three country games at once are killed for memory here, so is a syntax check beside two; a test's finder that finds no world falls back on another without a word (`_boot` with seed 0); a new `.uid` in the join stops a merge while your import has made the same file.
 
 ## 29 December: new U session, `claude/cloud-u-r29` (this one counts; kept true)
