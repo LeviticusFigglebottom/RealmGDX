@@ -7,7 +7,7 @@ extends PlaceMoment
 
 var boots_off := false
 var cool_s := 0.0                         # so long it still boils
-var _rise := 0.0
+var _wall: Node3D = null                  # the steam that stands over it after a lie
 var _floor := INF
 var _seat := Vector3.ZERO
 
@@ -15,6 +15,7 @@ var _seat := Vector3.ZERO
 func ready() -> void:
 	boots_off = false
 	cool_s = 0.0
+	_clears()
 	if _floor != floor_y:                   # (its ground has come)
 		_floor = floor_y
 		_seat = foot(rim() + _in() * 1.15)
@@ -27,10 +28,6 @@ func ready() -> void:
 		thing("hat", post(), yaw, Vector2(0.4, 0.4), 1.9, func(c: PoiCanvas) -> void:
 			box(c, "timber", Vector3(-0.05, 0.0, -0.05), Vector3(0.05, 1.3, 0.05))
 			_draw_hat(c, 0.0, 1.34))
-	var at_: Array[Transform3D] = []
-	for i in 10:
-		at_.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.01), _seat))
-	many("steam", at_, Vector2(0.5, 0.5), 1.0, func(c: PoiCanvas) -> void: lump(c, "snow", Vector3(0.0, 0.45, 0.0), Vector3(0.32, 0.24, 0.3), 0.4))
 
 
 ## Three pegs: two of theirs, one of his.
@@ -217,13 +214,28 @@ func _steams(secs: float) -> void:
 	cool_s = secs
 	cue("boils", seat(), 6.0, 1.0, 60.0)
 	cue("splash", seat(), 4.0)
+	if pm.pl.bodies.visuals and not is_instance_valid(_wall):      # a wall of it, all over the pool: nobody sees anybody
+		var from := PackedVector3Array()
+		for q in 9:
+			var a := float(q) * 2.4
+			from.append(node.to_local(seat() + _in() * 0.8 + Vector3(cos(a), 0.1, sin(a)) * (0.25 + 0.2 * float(q))))
+		_wall = PoiBodyStand.air("steam", from, 90.0)
+		node.add_child(_wall)
+
+
+func _clears() -> void:
+	if is_instance_valid(_wall):
+		_wall.queue_free()
+	_wall = null
 
 
 func near(dt: float, p: Vector3) -> void:
 	if cool_s > 0.0:
 		cool_s -= dt
-		if cool_s <= 0.0 and ended() == 0:
-			say("cooled")
+		if cool_s <= 0.0:
+			_clears()
+			if ended() == 0:
+				say("cooled")
 	if ended() != 0:
 		return
 	if boots_off and flat(p, rim()) > rule("gone_m"):
@@ -231,12 +243,3 @@ func near(dt: float, p: Vector3) -> void:
 		gone("boots")
 		no_folk("third")
 		say("boots_on")
-	# The steam: a little of it always, a wall of it after a lie.
-	_rise += dt
-	var k := 1.0 if cool_s > 0.0 else 0.38
-	var v := _in()
-	for i in lies("steam").size():
-		var u := fposmod(_rise * (0.55 if cool_s > 0.0 else 0.16) + float(i) / 10.0, 1.0)
-		var a := float(i) * 2.4
-		var q := seat() + v * 0.5 + Vector3(cos(a) * (0.5 + 0.9 * u), 0.3 + 2.6 * u * k, sin(a) * (0.5 + 0.9 * u))
-		put_one("steam", i, Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * maxf(k * (0.4 + 1.2 * u) * (1.0 - smoothstep(0.7, 1.0, u)), 0.01)), q))

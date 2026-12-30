@@ -48,6 +48,9 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var hp: Variant = p.v.player_actor.get("vitals")      # he was saved up there on a step, and the step is there again only when the place is
+	if hp != null:
+		t._gate("RT5", hp.hp >= hp.max_hp * 0.85, "loaded out on the steps he has come to no great harm", "health %.2f" % (hp.hp / hp.max_hp))
 	for tries in 4:
 		if not m.going:
 			await t.to_hour(p, HOUR)

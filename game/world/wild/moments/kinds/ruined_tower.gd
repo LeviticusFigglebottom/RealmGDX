@@ -90,6 +90,9 @@ func _plan() -> void:
 			for side: float in [-0.75, 0.0, 0.75]:
 				for up: float in [0.35, 1.7]:
 					bad += 3.0 * float(_meets(from + Vector3(-d.z, 0.0, d.x) * side + Vector3(0.0, up, 0.0), from + d * rule("apart_m") * float(n + 1) + Vector3(-d.z, 0.0, d.x) * side + Vector3(0.0, up + rule("rise_m") * float(n), 0.0)))
+			for i in n:                           # over the boards it is no wonder that it bears
+				var over_it := from + d * rule("apart_m") * float(i + 1) + Vector3(0.0, rule("rise_m") * float(i + 1) + 0.1, 0.0)
+				bad += 0.3 * float(_meets(over_it, over_it - Vector3(0.0, 2.2, 0.0))) if bad < least else 0.0
 			if bad < least:
 				least = bad
 				start = from

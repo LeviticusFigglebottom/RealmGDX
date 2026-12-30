@@ -22,7 +22,7 @@ var bench := Vector3.ZERO                 # the stool, with the sods to one side
 var _out := Vector3.BACK                  # from her to the stool
 var _wait := 0.0
 var _hiss := 0.0
-var _up := 0.0
+var _plume: MultiMeshInstance3D = null    # the smoke of that place
 var _floor := INF
 
 
@@ -47,7 +47,12 @@ func ready() -> void:
 			bar(c, "timber", Vector3(0.25, 0.0, z), Vector3(-0.1, 0.8, z), 1)
 		bar(c, "plank", Vector3(0.0, 0.7, -1.2), Vector3(0.0, 0.7, 1.0), 2)
 		bar(c, "char", Vector3(0.0, 0.7, 0.8), Vector3(0.0, 0.7, 1.3), 2))
-	lamp("lantern", bench + Vector3(0.0, 0.9, 0.0), "lamp", 0.7, 5.0)
+	var post := foot(bench + _out * 0.9 - _aside() * 0.5)      # by its light he finds the sods and the pole
+	thing("lantern_post", post, atan2(-_out.x, -_out.z), Vector2(0.3, 0.5), 2.3, func(c: PoiCanvas) -> void:
+		box(c, "timber", Vector3(-0.05, 0.0, -0.05), Vector3(0.05, 2.0, 0.05))
+		box(c, "timber", Vector3(-0.04, 1.95, 0.0), Vector3(0.04, 2.05, 0.36))
+		box(c, "lamp", Vector3(-0.08, 1.6, 0.24), Vector3(0.08, 1.86, 0.4)))
+	lamp("lantern", post - _out * 0.4 + Vector3(0.0, 1.5, 0.0), "lamp", 1.5, 8.0)
 	if mode == IDLE and _night():
 		_company(false)
 
@@ -147,7 +152,7 @@ func _still() -> void:
 	trouble = ""
 	left_s = 0.0
 	count = 0
-	gone("plume")
+	_clears()
 	gone("eye")
 	gone("pale")
 	no_folk("across")
@@ -206,7 +211,7 @@ func _presses() -> void:
 	cue(hand, holes[side], 2.0)
 	hand = ""
 	trouble = ""
-	gone("plume")
+	_clears()
 	gone("eye")
 	count += 1
 	_wait = 4.5
@@ -235,18 +240,27 @@ func _comes() -> void:
 	trouble = "yellow" if count == 0 else ("white" if count == 1 or draw01("what" + key) < 0.45 else "yellow")
 	left_s = lerpf(rule("first_s"), rule("last_s"), float(count) / maxf(rule("times") - 1.0, 1.0))
 	_hiss = 0.0
-	_up = 0.0
 	cue("hiss", holes[side], 4.0, 1.0 if trouble == "yellow" else 0.6)
 	say(trouble if count < 2 else trouble + "_again", {"dir": pm.pl._dir_word(clamp_at, holes[side])})
-	var at_: Array[Transform3D] = []
-	for i in 9:
-		at_.append(Transform3D(Basis.IDENTITY, holes[side]))
-	many("plume", at_, Vector2(0.5, 0.5), 1.0, _draw_puff.bind("straw" if trouble == "yellow" else "snow"), 1 if trouble == "yellow" else 2)
+	_smokes()
 	lamp("eye", _hole() + (holes[side] - clamp_at).normalized() * 0.4, "ember" if trouble == "yellow" else "bone", 1.6, 5.0)
 
 
-static func _draw_puff(c: PoiCanvas, role: String) -> void:
-	lump(c, role, Vector3(0.0, 0.45, 0.0), Vector3(0.3, 0.26, 0.3), 0.35)
+## The game's own smoke, in the colour of what is wrong there.
+func _smokes() -> void:
+	_clears()
+	if not pm.pl.bodies.visuals:
+		return
+	var v := (holes[side] - clamp_at).normalized()
+	_plume = PoiBodyStand.air("smoke", PackedVector3Array([node.to_local(_hole()), node.to_local(_hole() + v * 0.35 - Vector3(0.0, 0.3, 0.0))]), 90.0)
+	((_plume.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"tint", pm.colour(self, "straw" if trouble == "yellow" else "snow"))
+	node.add_child(_plume)
+
+
+func _clears() -> void:
+	if is_instance_valid(_plume):
+		_plume.queue_free()
+	_plume = null
 
 
 func _hole() -> Vector3:                   # in her turf, before him
@@ -281,21 +295,8 @@ func near(dt: float, p: Vector3) -> void:
 	if _hiss <= 0.0:
 		_hiss = clampf(left_s * 0.12, 0.4, 2.0)
 		cue("hiss" if trouble == "yellow" else "puff", holes[side], 2.0, 1.0, 30.0)
-	_rises(dt)
 	if left_s <= 0.0:
 		_burns()
-
-
-## The smoke of that place goes up, thicker the longer it is left.
-func _rises(dt: float) -> void:
-	_up += dt
-	var from := _hole()
-	var v := (holes[side] - clamp_at).normalized()
-	var k := 0.7 + 0.6 * clampf(_up / 14.0, 0.0, 1.0)
-	for i in lies("plume").size():
-		var u := fposmod(_up * 0.32 + float(i) / 9.0, 1.0)
-		var q := from + v * (0.2 + 0.9 * u) + Vector3(0.14 * sin(float(i) * 2.4 + _up), 3.4 * u - 0.3, 0.14 * cos(float(i) * 1.7 + _up))
-		put_one("plume", i, Transform3D(Basis(Vector3.UP, float(i)).scaled(Vector3.ONE * k * (0.35 + 1.1 * u) * (1.0 - smoothstep(0.82, 1.0, u))), q))
 
 
 ## Too late: they all come running.
@@ -317,7 +318,7 @@ func _what_stays() -> void:
 		0:
 			thing("bed", bench, atan2(_out.x, _out.z), Vector2(1.2, 0.8), 1.9, _draw_bed, true)
 		1:
-			thing("post", bench, atan2(-_out.x, -_out.z), Vector2(0.7, 0.5), 2.2, _draw_likeness.bind(one), true)
+			thing("post", bench, atan2(_out.x, _out.z), Vector2(0.7, 0.5), 2.2, _draw_likeness.bind(one), true)
 		_:
 			if one:
 				thing("lair", bench, atan2(_out.x, _out.z), Vector2(1.3, 0.8), 0.7, _draw_lair)
