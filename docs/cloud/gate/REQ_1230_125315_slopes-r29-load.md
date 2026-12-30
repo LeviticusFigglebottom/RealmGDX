@@ -1,0 +1,5 @@
+# Request 1230_125315_slopes-r29-load
+- lane: slopes-r29-load
+- branch: claude/prod-slopes-r29-load
+- commit: d8b9d9e89ab13129aacb385170cbc9289d0b9dec
+- suites: test_another_ground test_map_old_save test_known_land test_map_wide test_rumours_model test_rumours_journey test_save_released_formats test_save_scale_recovery_and_migration test_valley_extended_wiring_save test_quick_save_behind_play test_every_script_loads
