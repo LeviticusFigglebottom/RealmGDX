@@ -70,6 +70,7 @@ class _Cx:
 	var solid: Array = []          # [Rect2, tag]
 	var paths: Array = []          # [a, b, building id]
 	var out := {}                  # site id -> dress dict
+	var gardens := {}              # building id -> how deep its garden runs (rec.town_gardens)
 	var lined := {}                # quarter id -> true: it has an edge of its own, its homes no yard rings
 	var rings := {}                # home id -> its yard ring's Rect2 (the rings pass)
 	var n_props := 0
@@ -467,6 +468,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 		var cul: Dictionary = (doc.get("cultures", {}) as Dictionary).get(String(rec.get("culture", "")), {})
 		for ck: String in cul:
 			cx.tr[ck] = cul[ck]
+	for gd: Dictionary in rec.get("town_gardens", []):
+		cx.gardens[String(gd["of"])] = (gd["poly"] as PackedVector2Array)[1].distance_to((gd["poly"] as PackedVector2Array)[2])
 	cx.c = rec["pos"]
 	cx.gy = float(rec["ground_y"])
 	cx.level_r = float(rec["radius"]) - 2.0
@@ -889,6 +892,7 @@ static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	var hl := SettlementPlanner.own_half(b)
 	var kind := _pick_weighted(cx, _boundary_weights(cx))
 	var deep := cx.span((cx.doc.get("yard", {}) as Dictionary).get("back_m", [4.0, 8.0]))
+	deep = float(cx.gardens.get(id, deep))           # a house in a town has the garden the town's plan gives it, to its end
 	var side := 1.0 if cx.f() < 0.5 else -1.0
 	var cells := PackedVector2Array()
 	var line := PackedVector2Array()
@@ -1144,6 +1148,11 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			if cx.clear(Rect2(bench - bh, bh * 2.0).grow(0.2), 0.3, id + "_own"):
 				cx.put("bench", bench, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 				break
+	if String(b["type"]) == "smithy" and String(b.get("district", "")) == "outside":      # the first house on the road out: a trough and a rail
+		for thing: String in ["water_trough", "hitching_rail"]:
+			for off: float in [0.0, 0.6, 1.2]:
+				if cx.lean(thing, b, ["front", "right", "left"], 0.4, Rect2(), off, 1.5):
+					break
 	if role != "home":
 		var stock: Array = cx.tr.get("work_props", []) if role == "work" else ["barrels", "crates", "woodpile", "flower_tubs"]
 		var want := int(roundf(float(3 + int(cx.f() * 2.0)) * cx.clutter))
@@ -1181,6 +1190,11 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			cx.lean(String(plist2[(s1 + q4) % plist2.size()]), b, ["back", "left", "right"], 0.5)
 		if cx.n_props - before < 1 and cx.clutter >= 1.0:       # a tidy place: a plot with little keeps little
 			cx.lean(["flower_tubs", "barrels", "crates", "bench"][s1 % 4], b, ["front", "back", "left", "right"], 0.3)
+		var deep := float(cx.gardens.get(id, 0.0))
+		var row := 3.2
+		while row + 4.6 < deep:                           # the garden itself: beds one behind the other, a hive or the washing at its end
+			cx.lean(String(["garden", "garden", "washing_line", "garden", "beehive_garden"][int(cx.f() * 4.99)]), b, ["back"], 0.4, Rect2(), row)
+			row += 4.8
 		if not (summary["yards"] as Array).any(func(y: Dictionary) -> bool: return String(y["building"]) == id):
 			_never_bare(cx, b, before)
 

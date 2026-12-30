@@ -233,7 +233,7 @@ static func quarter_of(b: Dictionary) -> String:
 
 ## Which of the place's quarters it is, for asking whether two houses stand in the same one.
 static func quarter_id(b: Dictionary) -> String:
-	return String(b.get("quarter", b.get("district", "")))
+	return String(b.get("in_quarter", b.get("quarter", b.get("district", ""))))
 
 
 ## The one of `hands` ([lot, id] rows) who comes to the house `bid`, by a place in their order of its own; marked in `taken`.

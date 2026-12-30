@@ -138,8 +138,9 @@ func _run() -> void:
 			for a: SettlementCrowd.Agent in tw.agents:
 				var plan := CityDay.hours_of_day(a.r, a.ri, tw.ctx, tw.day)
 				var child := String(a.r.get("age_band", "")) == "child"
+				var strolls := 2 if small else 2 * int(SettlementPeople._data(SettlementPeople.PEOPLE_REL)["schedule"]["town"]["stay_h"])      # in a town who has no trade looks on at a workshop's door, once before noon and once after
 				var at_work := plan.filter(func(p: Array) -> bool: return String(p[0]) == "work").size()
-				if child and String(a.r.get("work", "")) == "" and (at_work > 2 or plan.any(func(p: Array) -> bool: return String(p[0]) == CityDay.INN)):
+				if child and String(a.r.get("work", "")) == "" and (at_work > strolls or plan.any(func(p: Array) -> bool: return String(p[0]) == CityDay.INN)):
 					unfit.append("%s: %s, a child, %d hours at a trade" % [who, a.name, at_work])
 			# ---- planted: everybody to the well
 			var well := (tw.rec["centre_pieces"] as Array).filter(func(p: Dictionary) -> bool: return String(p["type"]) in SettlementCrowd.WELLS)

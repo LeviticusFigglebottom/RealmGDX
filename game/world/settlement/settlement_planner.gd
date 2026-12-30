@@ -1369,6 +1369,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if hm.has("founded_on"):
+		rec["founded_on"] = String(hm["founded_on"])          # why it lies where it does (RegionPlanner._whys)
 	if hm.has("ruled_by"):
 		rec["ruled_by"] = String(hm["ruled_by"])              # "realm": its ruler sits here; "governor": one who rules in the ruler's name
 	for k8: String in TownNiches.KEYS:
@@ -1377,6 +1379,11 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 	if bool(o["town"]):
 		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
+	if not (o.get(TownQuarters.KEY, []) as Array).is_empty():
+		rec[TownQuarters.KEY] = o[TownQuarters.KEY]
+		if not (o.get("town_edge", {}) as Dictionary).is_empty():
+			rec["town_edge"] = o["town_edge"]
+		rec["town_gardens"] = o["gardens"]
 	var arr := arrival
 	if not plan.is_empty():
 		rec["plan"] = {"kind_id": String(plan.get("kind_id", "")), "tier_name": String(plan.get("tier_name", "")),

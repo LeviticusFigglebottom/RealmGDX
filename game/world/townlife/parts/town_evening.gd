@@ -367,6 +367,9 @@ static func door_rows(host: Node, building: String) -> Array:
 static func has_beds(host: Node, building: String) -> bool:
 	var tl := _life(host)
 	var biz := _business(tl, host, building)
+	var tw := _town(host, String(biz["sid"])) if not biz.is_empty() else null
+	if tw != null and bool(_building(tw, building).get("let", false)):
+		return TownLife.planted != "two_prices"      # a bed let in somebody's house: the host's own row and price (TownDuties "bed")
 	return not biz.is_empty() and TownLife.planted != "two_prices" and not tl._beds(host, biz, tl.state_of(host, biz), tl.crises_at(host, String(biz["sid"]))).is_empty()
 
 

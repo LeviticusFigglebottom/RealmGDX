@@ -91,6 +91,9 @@ func _run() -> void:
 		var design := RegionDesign.new()
 		design.setup(bel, s, D.make_plan(s, [], 0, {}), true)
 		var rec: Dictionary = design.settlement_recs[0]
+		for r0: Dictionary in design.settlement_recs:      # the largest of its small places: of a hamlet's dozen too few are about to say anything of the rest
+			if VillageDay.has_day(r0) and (r0["buildings"] as Array).size() > (rec["buildings"] as Array).size():
+				rec = r0
 		var c: Vector2 = rec["pos"]
 		var reg := FakeRegion.new()
 		reg.design = design
@@ -112,10 +115,6 @@ func _run() -> void:
 			d.tick(0.05)
 		var sc := d.settlements
 		var tw: SettlementCrowd.Town = sc.live_towns()[0]
-		if VillageDay.has_day(tw.rec):        # the day a small place is given in the game (TownCity): without one its people keep the bare schedule, at home till ten
-			sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": [], "rest": false, "market": false}, VillageDay.context(tw.rec, tw.cast, sc.seed_val))
-			for _i2 in 60:
-				d.tick(0.05)
 		if deaf:
 			for a: SettlementCrowd.Agent in tw.agents:
 				a.under_roof = -1
