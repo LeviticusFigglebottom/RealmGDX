@@ -1,11 +1,11 @@
-# Result 1230_164551_worldgen_gt3 (part, 10 to come, 17:06 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 8 to come, 17:08 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_quarters, test_region_pages, test_settlement_animals, test_settlement_dress, test_settlement_looks, test_settlement_placement, test_settlement_services, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages, test_settlement_animals, test_settlement_dress, test_settlement_looks, test_settlement_services, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
-The uncut lines of 1230_162503 (test_settlement_placement, test_settlement_dress) are not in my logs: I did not run that request. They are with the runner whose RES page names those suites.
+**The uncut lines of 1230_162503** (test_settlement_placement, 4 faults; test_settlement_dress seed 2, 3 breaches) stand on GT11's page, RES_1230_162503_worldgen_gt11. The four faults of placement are the same here, word for word.
 
 **test_who_stands_where, seeds 1 to 4: one row red, WW2** (nine children keep four hours at a trade, all in the towns). GT4's run on 45902487b (1230_162942) was green there, but it asked seeds 1 and 2 only, which hold no town, so this is no proof of a change. Against that run one place differs in size: s2 Bramunstead has 38 people here, 54 there. The whole output:
 
@@ -78,18 +78,49 @@ PLACE s4 Haliwick, a town of 173
 SUMMARY 3 passed, 1 failed
 ```
 
-1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
+**test_settlement_placement: one row red, 4 faults: three towns of seed 2 have 4 stalls where 6 are the least, and the common ground of seed 1 hamlet_2 lies 2.21 m off its land**; each faulty settlement and its line, uncut:
+
+```
+       seed 1 hamlet_2 hearthfolk village: 23 buildings, misses { "street": 98, "taken": 6014, "relief": 177, "door": 1, "acre": 72 }, 1 faults
+         hamlet_2 quarter: the common ground lies 2.21 m off its land at (-520.5065, 60.54122)
+       seed 2 hamlet_1 clanfolk town: 92 buildings, misses { "taken": 2714, "street": 261, "outline": 116 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_1 forgefolk town: 80 buildings, misses { "taken": 2171, "street": 214, "row": 11, "outline": 34 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_3 imperial town: 92 buildings, misses { "compound_castle": 1, "street": 595, "taken": 3247, "relief": 26, "outline": 151, "wall_road": 2 }, 1 faults
+         hamlet_3 square: 4 stalls, 6 are the least for a town
+FAIL nothing loose, nothing askew: 4 faults { "hamlet_2": 1, "hamlet_1": 2, "hamlet_3": 1 }
+SUMMARY 1 FAILED
+```
+
+Same count and same places as in GT11's run of 1230_162503; GT11's planted "a well in the middle of the way is caught", red there, is green here.
+
+1 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
 | test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
+| test_quarters | **red** | 298 | 3.3 | 1 |
+| test_settlement_placement | **red** | 294 | 3.3 | 1 |
 | test_who_stands_where_seeds_1_2_3_4 | **red** | 228 | 3.2 | 1 |
 
 MY_STRAY_FILE_not_the_commit:
 ```
 SCRIPT ERROR: Parse Error: Could not resolve super class path "res://world/nature/tests/test_falls_footing.gd".
 FAIL ES0 3753 scripts load  [res://world/nature/tests/zz_gt3_falls_solve.gd]
+```
+
+test_quarters:
+```
+FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+QUARTERS: 1 FAILED
+```
+
+test_settlement_placement:
+```
+FAIL nothing loose, nothing askew: 4 faults { "hamlet_2": 1, "hamlet_1": 2, "hamlet_3": 1 }
+SUMMARY 1 FAILED
 ```
 
 test_who_stands_where_seeds_1_2_3_4:
