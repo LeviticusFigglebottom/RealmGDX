@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-**30 December, 05:35 UTC: GT5 is alive, its queue is empty, it looks every three minutes.** Session began 29 December 15:26 UTC. No claim of mine is open.
+**30 December, 08:40 UTC: GT5 is alive, its queue is empty, it looks every three minutes** (until 09:40 UTC, six hours after the last request, if none comes). Session began 29 December 15:26 UTC. No claim of mine is open.
 
 ## HANDOFF 30 December
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
@@ -19,7 +19,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 | stilt houses, the player's body (`1229_181311_worldgen_gt5`) | 86ae5988 | he does not get in, 4 of 4; residents do |
 
 **(c) Open, nobody's**
-1. Cures written but not tried, each at its red: test_hud_layout (is_down in the stand-in), test_old_deeds_live (sync_all before the look). Proved by a probe: test_n_water_rules (wait for the saddle), test_sk_acts_keys (fight_archetype in the Yard).
+1. All six new reds of GT5's part of the core list are cured on claude/cloud-z-r29 a73f4df0 (`1230_idle_z-r29-mine_gt5`, 14 of 14 green). The six old ones were not run there.
 2. test_road_round on 7336b6a9 is the lane's.
 
 **(d) Traps**
