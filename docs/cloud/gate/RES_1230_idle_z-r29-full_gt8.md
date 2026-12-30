@@ -1,7 +1,5 @@
-# Result 1230_idle_z-r29-full_gt8 (90 answered, 1 to come, 30 December 10:01 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (final, 30 December 10:04 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: PROBE_test_town_every_house. Waiting: nothing.
 
 **Taken by GT8, 06:45 UTC, the last that nobody had named:** test_start_gear test_stealth_gather_integrated test_steampunk_theme_pack test_step_room test_stone_bridges_integrated test_stop_and_ask test_strike_window test_structure_registry_132 test_swim_and_needs test_swing_cost test_tannery_saddlery_integrated test_ten_screens_host test_terrain_streamer_integrated test_textiles_sumptuary_integrated test_thermal_bathhouses_integrated test_throwing test_tight_camera test_town_city_walk test_town_crisis_matters test_town_crisis_over test_town_crisis_unrest test_town_every_house test_town_home_country test_town_inn_bed test_town_joins_a test_town_joins_b test_town_near_places test_town_pride_journey test_town_tables_live test_town_three_days test_town_towns_journey test_town_variants test_traits test_travelling_troupes_integrated test_tree_stock test_tree_switch test_two_countries test_two_journeys test_two_players test_two_rooms.
 
@@ -25,6 +23,7 @@
 | BASE86AE_test_one_money_word | **FAIL** | 1 | 37 | 0 | 0 |
 | BASE86AE_test_pages_after_load | **FAIL** | 1 | 158 | 0 | 1 |
 | NEWEST_820c11a057_test_town_every_house | **FAIL** | 1 | 517 | 0 | 1 |
+| PROBE_test_town_every_house | **FAIL** | 1 | 485 | 0 | 1 |
 | test_one_money_word | **FAIL** | 1 | 35 | 0 | 0 |
 | test_out_of_the_water | **FAIL** | 5 | 2125 | 0 | 1 |
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 43 | 0 | 0 |
@@ -153,6 +152,20 @@ WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for d
 ```
 
 **NEWEST_820c11a057_test_town_every_house** (rc=1, 517 s)
+```
+FAIL EHc2 Keliawyn: every one of 25 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Fulk of Selifell\'"]]
+TOWN EVERY HOUSE: 4/5 passed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+FAIL EHc2 Keliawyn: every one of 25 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Fulk of Selifell\'"]]
+PASS EHc3 Keliawyn: one thing done at each of 25 doors open that day  [of 25]
+PASS EHc4 Keliawyn: what was not used was shut all day by its hours or the rest day  [[]; unexplained []]
+TOWN EVERY HOUSE: 4/5 passed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**PROBE_test_town_every_house** (rc=1, 485 s)
 ```
 FAIL EHc2 Keliawyn: every one of 25 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Fulk of Selifell\'"]]
 TOWN EVERY HOUSE: 4/5 passed
