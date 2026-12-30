@@ -1,7 +1,5 @@
-# Result 1229_222413_lead-core_gt3 (part, 1 to come, 05:24 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (final, 05:34 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_wild_country_places.words_waited.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 170 of 183 rows run, 156 green, 14 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 13.
 
@@ -32,7 +30,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 - **Taken back from GT13, 04:49 UTC, as GT3 is free again: test_wild_country_places, test_story_anchor_reach, test_story_play_past_2, test_w_table_live.** test_war_march and test_stop_and_ask_tithe are done by GT10.
 - **test_wild_country_places** (taken back from GT13) WC5 and WC6, 6 of 8: at the farmstead and at a cairn E works, the card opens, a button does its thing; only the WORDS were empty when the test read them, at once after the walk. Green on earlier shas. **OLD, by chance:** 8 of 8 in the repeat; 86ae59887 has the same empty words at the cairn (WC6).
 
-165 pass, 28 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_country_places.again, test_wild_country_places.on_86ae5988, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+166 pass, 28 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_country_places.again, test_wild_country_places.on_86ae5988, test_wild_country_places.words_waited, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -215,6 +213,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 | test_wild_country_places | **red** | 690 | 5.1 | 1 |
 | test_wild_country_places.again | PASS | 726 | 5.2 | 0 |
 | test_wild_country_places.on_86ae5988 | **red** | 680 | 4.9 | 1 |
+| test_wild_country_places.words_waited | PASS | 673 | 4.9 | 1 |
 | test_wild_encounters_journey | PASS | 291 | 4.5 | 1 |
 | test_wild_nests | PASS | 39 | 3.0 | 2 |
 | test_wild_scenic_lands | PASS | 126 | 3.2 | 2 |
