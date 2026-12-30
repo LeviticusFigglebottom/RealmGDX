@@ -136,6 +136,8 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			live.points["wheel"] = {kind = "wheel", cell = _wheel_side()}
 	else:
 		live.points.erase("wheel")
+	if _own == "" and _rope.is_empty():
+		_comes_to_it(rec, who, now)
 	if _own == "" and not bool(row.get("quays", false)) and (_holds_his_hall(rec, who, now, dt) or _gives_ground(rec, who, now, dt)):
 		return
 	if bool(row.get("quays", false)):
@@ -207,6 +209,20 @@ func _throw(rec: Dictionary, who: Dictionary, now: float) -> void:
 	_begin_own(rec, "hook", now)
 	_hooked = {slot = int(who.get("slot", 0)), at = live.best.world_to_cell((who.actor as Node3D).global_position)}
 	_hook_at = now + float((H.get("hook", {}) as Dictionary).get("every_s", 7.0))
+
+
+## She has no need of room: the chain from where she stands, and over to another quay at once.
+func _own_now(rec: Dictionary, who: Dictionary, now: float) -> bool:
+	var own := String(live.fight.phase_row().own)
+	if own == "swings_over":
+		_perch_until = now
+		return false
+	if live.best.cell_to_world(rec.cell as Vector3).distance_to((who.actor as Node3D).global_position) > _reach(rec) * S + 1.0 and now - _at_floor < OWN_AFTER_S + 2.0:
+		return false
+	rec["db_seated"] = true
+	live.best._face(rec, (who.actor as Node3D).global_position)
+	_begin_own(rec, own, now)
+	return true
 
 
 func _begin_own(rec: Dictionary, st: String, now: float) -> void:
@@ -326,8 +342,9 @@ func _wades(rec: Dictionary) -> void:
 func _hangs(rec: Dictionary, now: float) -> bool:
 	var G: Dictionary = H.get("hangs", {})
 	var ai := rec.ai as MonsterAI
-	if _hung < 0.0 and not G.is_empty() and _perch != "" and _rope.is_empty() and ai.hp <= ai.max_hp * float(G.get("at", 0.15)):
+	if _hung < 0.0 and not G.is_empty() and not owes() and _perch != "" and _rope.is_empty() and ai.hp <= ai.max_hp * float(G.get("at", 0.15)):
 		_hung = now + float(G.get("for_s", 9.0))
+		rec.erase("hp_floor")                    # (there she can be slain as well as spared: it waits until she owes nothing)
 		_own = ""
 		rec.hold_t = 0.0
 		var b := LordPieces._box(pieces.specs[_perch])

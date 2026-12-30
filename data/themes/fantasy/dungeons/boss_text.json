@@ -458,6 +458,7 @@
     "wheel_done": "The gate groans down. The water stands.",
     "phase_1_by_blows": "{name} knocks the glass over and does not look where it rolls. Black water comes in across the floor.",
     "fences": "Her blade is there before yours. When she has struck, it is not.",
+    "turns_blows": "Nothing of yours gets past her blade now. She has a move to make first: watch for it.",
     "hangs": "{name} misses the quay. She has it by the edge, with one hand, and the water has the rest of her.",
     "ebbs": "Somewhere the gate goes up. The water runs out of the hall as if nobody had ever wanted it there."
    }
@@ -519,6 +520,8 @@
     "cracks": "The pillar splits from top to foot.",
     "phase_1_by_blows": "The {body} shakes its head like a bull. It has done with striking at the stone. It lowers its head, and once it runs it cannot stop.",
     "careful": "The {body} gives ground, one arm before its face.",
+    "turns_blows": "Your blows ring off the {body} as off a pillar. It has something to do first: watch for it.",
+    "makes_room": "The {body} wants room to run. It sweeps one arm round to have you out of its way!",
     "breaks": "The roof over it comes loose!",
     "to_stone": "The {body} goes down on one knee under the open roof and looks up. It has not seen the sky for a lifetime.",
     "under_stone": "The stones lie still. One great hand sticks out of them, palm up."
@@ -765,6 +768,7 @@
     "offer_prompt": "[@interact] Lay down what is not yours, and go",
     "offer_done": "You lay it down. {name} breathes out, and it is only warm. \"Once,\" it says, and goes up. The way behind you is free. It will be here when you come again, and it will not ask then.",
     "thief": "\"Thief.\"",
+    "turns_blows": "Your blows skid off the scales. The fire in its throat comes first: watch for it.",
     "stone_glows": "The stone glows and ticks. It has one more breath in it.",
     "stone_down": "The stone goes to pieces in the heat.",
     "falls": "{name} comes down hard, one wing under it!",

@@ -130,7 +130,7 @@ func _tell_woken() -> void:
 		return
 	var up := People.observers_woken(dl.ensure(), _residents(), dog, WOKEN_M, 1)
 	if not up.is_empty():
-		_toast("The dog has woken %s. Someone is at the window." % dl.ensure().display_name(int((up[0] as Dictionary).id)))
+		_toast(ScreenWords.w("valley.deeds_presenter.the_dog_has_woken", {"who": dl.ensure().display_name(int((up[0] as Dictionary).id))}))
 
 
 ## How high above their feet the hands and chest of somebody at work are (m).

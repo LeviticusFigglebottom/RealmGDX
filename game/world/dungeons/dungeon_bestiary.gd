@@ -1494,9 +1494,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var least := float(rec.get("hp_floor", 0.0))      # cloud DB: a lord's part of the fight does not end before its own move has been seen (LordEvent)
 	if least > 0.0 and source != "room":
 		raw = minf(raw, maxf(0.0, ai.hp - least) / maxf(ai.damage_multiplier(dtype), 0.05))
+	var hp_before := ai.hp
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	if least > 0.0 and source != "room" and ai.hp > 0.0:
 		ai.hp = maxf(ai.hp, least)
+	var turned := least > 0.0 and source != "room" and hp_before - ai.hp < 0.05      # it did nothing to him: it sparks and rings, and does not shake him
+	if turned:
+		dealt = 0.0
+		poise_dmg = 0.0
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
@@ -1542,14 +1547,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"damage_type": dtype,
 		"hp": snappedf(ai.hp, 0.1),
 		"max_hp": ai.max_hp,
-		"blocked": false,
+		"blocked": turned,
 		"guard_broken": false,
 		"staggered": staggered,
 		"is_headshot": false,
 		"defeated": defeated,
 		"hit_stop_ms": hit_stop_ms,
 		"spark_pos": contact if contact is Vector3 else cell_to_world(rec.cell) + Vector3(0.0, h * 0.6, 0.0),
-		"impact_material": _impact_of(rec),
+		"impact_material": String(rec.get("turned_as", "metal")) if turned else _impact_of(rec),
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
@@ -2133,7 +2138,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
-		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
+		knock = float(rec.get("blow_knock", 0.9)), guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 		victor_kind = DefeatRules.victor_of((rec.ai as MonsterAI).species_data),

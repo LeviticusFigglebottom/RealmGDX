@@ -530,6 +530,7 @@ func _shows_it_twice() -> void:
 			ev._saw(String(bl.fight.phase_row().own))
 			ev._back = {}
 			_tick(bl, 0.1)
+			bl.turns_until = -1.0             # (his face is turned: until it is he is hardly hurt)
 			bl.best._damage_occupant(rec, (rec.ai as MonsterAI).max_hp * 0.02 / maxf((rec.ai as MonsterAI).damage_multiplier("cut"), 0.05) * 3.0, "cut", 0, Vector3.FORWARD, 0, "melee")
 			if bool(rec.alive):
 				ev._tearing = {}
