@@ -10,6 +10,7 @@ const DT := 1.0 / 30.0
 const FIGHT_S := 150.0
 
 var hud: ValleyHUD
+var parts := 0              # the part of his fight the last one came to
 
 
 func _run() -> void:
@@ -64,7 +65,7 @@ func _fight() -> Array[Dictionary]:
 		var gap := (bl.best.cell_to_world(rec.cell as Vector3) - hero.global_position) * Vector3(1, 0, 1)
 		if gap.length() > 2.0:                                  # he is on the troll's heels, and strikes twice in three seconds
 			hero.global_position += gap.normalized() * minf(4.0 * DT, gap.length() - 2.0)
-		elif step % 45 == 0:
+		if gap.length() < 2.6 and step % 45 == 0:
 			var ai := rec.ai as MonsterAI
 			bl.best._damage_occupant(rec, ai.max_hp * 0.03 / maxf(ai.damage_multiplier("cut"), 0.05), "cut", 0, Vector3.FORWARD, 0, "melee")
 		hud.set_blade(true, DT)
@@ -79,6 +80,7 @@ func _fight() -> Array[Dictionary]:
 				s.seen = minf(float(s.seen), now)
 				s.last = now
 		return false)
+	parts = bl.fight.phase
 	print("  %.0f s of fight, part %d, %s" % [float(t[0]), bl.fight.phase, "he fell" if not bool(bl.boss_rec().alive) else "he stands"])
 	return signs
 
@@ -97,6 +99,7 @@ func _judge(signs: Array[Dictionary], planted: bool) -> void:
 	if planted:
 		_ok(late > 0.5 or after > 0.5, "TS3 planted, a notice like any other: too late, too long, or never", "%.2f s late, %.2f s after" % [late, after])
 	else:
+		_ok(parts >= 1, "the fight goes past his first part", str(parts))
 		_ok(kinds.size() >= 3, "the fight has signs of three kinds or more", "%d of %d kinds" % [signs.size(), kinds.size()])
 		_ok(late <= 0.5, "TS1 each sign is there within half a second of its move's beginning", "%.2f s" % late)
 		_ok(after <= DT * 1.5, "TS2 none stands there after its move", "%.2f s" % after)
