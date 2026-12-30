@@ -8,6 +8,16 @@ taken by GT6: suites test_wild_arts, test_measure_fight_a, test_beast_hunt, test
 - WA7, a snatcher against a griffin: life 70 against 130 (allowed under 91) and pace 2.4 on both are right. The blow is 19, and the row allows less than 0.9 x 21 = 18.9, so it misses by 0.1. The blow went from 17 to 19 in 370dbc4734 (encounter_tuning.json).
 - WA8, WA9: `_minds_him` (line 274) calls `_hero.vitals.reset()`, and this test's hero has no vitals (05e4dc9487 says the same of the other rows). The function breaks off, gives back nothing, and `_gets_away` stops at line 282 on `goes.forgot`. It is the test's, not the snatcher's; whether a wounded one gets away is not measured here.
 
+`test_measure_fight_a` on 68aff0f8, the snatchers (rc 0; the MEASURE lines only count, they do not judge). All fights here are with two or three of them, eight each:
+
+| hero | against 2 | against 3 | on 55456eca |
+|---|---|---|---|
+| new | 4 of 4 won | 4 of 4 won | 0 of 6 |
+| careless | 4 of 4 won | **0 of 4** | 0 of 6 |
+| skilled | 4 of 4 won | 4 of 4 won | 1 of 6 |
+
+Two of them take 0 or 1 blow off anybody. Three are a near thing: the new hero ends two of four with 2 and 3 health left, the skilled one with 3 and 5. The dust devil is not measured on this commit.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_arts | 68aff0f8 | **FAIL** rc=1 | 44 | 3.2 | 3 |
