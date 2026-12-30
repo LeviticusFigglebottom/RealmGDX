@@ -58,6 +58,8 @@ enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2, AC_W
 enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 // EK_INJECTOR_STARTED.subkind and OP_INJECTOR a0 (0 plague, 1 drought and 2 ore strike have events of their own). APPEND-ONLY.
 enum InjectorKind : u8 { INK_PLAGUE = 0, INK_DROUGHT = 1, INK_ORE_STRIKE = 2, INK_MONSTER_MIGRATION = 3, INK_PROPHET = 4 };
+// EK_TOWN_WORKS.subkind: what the town lacks. APPEND-ONLY.
+enum WorkKind : u8 { WK_ROOFS = 1, WK_GRANARY = 2, WK_WELL = 3, WK_ROAD = 4, WK_BRIDGE = 5 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
 // Event kinds (subset of §6.12; append-only).
@@ -105,9 +107,12 @@ enum EventKind : u16 {
     // their own is born, dies, or moves out into a new house with somebody of another. actors = {the town, the household, the new household}, payload = {the name's
     // seed (of a new house also whom with, << 32), age in years | sex << 8 | how many of them << 16}.
     EK_TOWN_BIRTH, EK_TOWN_DEATH, EK_TOWN_HOUSE,
+    // What a crown's wages of the month are paid for (works_month, §20.26; only while a player is joined): place = the town, actors = {it, the
+    // ruler, the realm}, subkind = WorkKind, payload = {the wages, the days it lasts}.
+    EK_TOWN_WORKS,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114 && EK_TOWN_BIRTH == 115 && EK_TOWN_HOUSE == 117, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114 && EK_TOWN_BIRTH == 115 && EK_TOWN_HOUSE == 117 && EK_TOWN_WORKS == 118, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,

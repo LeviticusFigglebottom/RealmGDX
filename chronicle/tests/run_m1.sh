@@ -140,6 +140,11 @@ bash tests/relief.sh > $OUT/m1_relief.txt; rlrc=$?
 cat $OUT/m1_relief.txt
 (( rlrc == 0 )) || fail "relief"
 bash tests/relief.sh --plant > /dev/null && fail "relief does not catch its planted fault"
+echo "== (4p2) the crown's works (tests/works.sh): what the month's wages pay for has a name and a cause; a planted fault"
+bash tests/works.sh > $OUT/m1_works.txt; wkrc=$?
+cat $OUT/m1_works.txt
+(( wkrc == 0 )) || fail "works"
+bash tests/works.sh --plant > /dev/null && fail "works does not catch its planted fault"
 echo "== (4q) a lord of one vast realm plots for a wrong of his own (tests/plot_causes.sh): one world in five to six, elsewhere as it was; a planted fault"
 bash tests/plot_causes.sh > $OUT/m1_plot_causes.txt; pwrc=$?
 cat $OUT/m1_plot_causes.txt

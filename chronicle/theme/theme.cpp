@@ -194,6 +194,10 @@ std::string describe(const World& w, const Event& e) {
     case EK_TOWN_DEATH: std::snprintf(b, sizeof b, "BURIAL    %s is buried at %s, aged %lld", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str(), (long long)(e.payload[1] & 0xFF)); break;
     case EK_TOWN_HOUSE: std::snprintf(b, sizeof b, "HEARTH    %s%s%s into a new house at %s", given_name((u32)(u64)e.payload[0]).c_str(),
                                     (u64)e.payload[0] >> 32 ? (" and " + given_name((u32)((u64)e.payload[0] >> 32))).c_str() : "", (u64)e.payload[0] >> 32 ? " move" : " moves", town(w, e.place).c_str()); break;
+    case EK_TOWN_WORKS: {
+        static const char* kWork[] = {"the town", "the roofs", "the granary", "the well", "the road", "the bridge"};
+        std::snprintf(b, sizeof b, "WORKS     work on %s at %s, and %s pays", kWork[e.subkind <= WK_BRIDGE ? e.subkind : 0], town(w, e.place).c_str(), person_name(w, A(1)).c_str()); break;
+    }
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_BIRTH: std::snprintf(b, sizeof b, "BIRTH     a child, %s, is born to %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
@@ -435,7 +439,7 @@ bool is_major(const Event& e, fx min_imp) {
     if (e.flags & EF_SECRET) return false;
     switch (e.kind) {
     case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
-    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: case EK_TOWN_BIRTH: case EK_TOWN_DEATH: case EK_TOWN_HOUSE: return false;
+    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: case EK_TOWN_BIRTH: case EK_TOWN_DEATH: case EK_TOWN_HOUSE: case EK_TOWN_WORKS: return false;
     default: return e.base_importance >= min_imp;
     }
 }

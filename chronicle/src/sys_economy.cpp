@@ -832,27 +832,56 @@ void relief_day(World& w, Tick t) {
 // ---------------------------------------------------------------- what a full chest pays for (§20.26; cloud PR, 2026-12-30, by the lead's word)
 // A crown takes two in a hundred a month and spent it on hosts and on bread for the hungry, and on nothing else: in a quiet land it lay there
 // and grew for ever (free_cities: 2.8 coin a head at the start, 21 after 200 years, 28 with bread bought abroad). Now what lies over
-// the crown's reserve goes back out, a twelfth of it a month, as wages in the poorest of its towns (roads, wells, roofs), and helps there
+// the crown's reserve goes back out, a twelfth of it a month, as wages in its towns, half in the poorest (roads, wells, roofs), and helps there
 // as a caravan's takings do, never by more than a hundredth. The reserve is twice what a crown begins with in a new world: with once that much
 // a ruler could not pay for enough bread, and a burnt granary was made good on day 47 instead of 41 (relief_day).
 // Loops back: a poorer realm pays nothing; the more there is, the faster it goes, so it stands still at the reserve and a year's taxes. A player who rules spends his own. No draw.
+// While a player is in the world the work has a name, by what the town lacks: roofs where a fire's houses still stand open, the granary where there
+// is bread for less than its fair thirty days, the well in a year of sickness, the road in a year in which a cart was lost on it; where nothing of this
+// is so the bridge, the road and the well take turns. Read only: the history goes the same way without the word.
+constexpr i64 kWorkDays = 8;
+static u16 work_wanted(const World& w, const Settlement& s, Tick t) {
+    if (s.ruined) return WK_ROOFS;
+    if (s.stock[GOOD_STAPLE] < fxl_mul(fxl_from_int(s.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE]) return WK_GRANARY;
+    for (size_t i = w.events.size(); i > 0 && w.events[i - 1].tick > t - TICKS_PER_YEAR; --i) {
+        const Event& e = w.events[i - 1];
+        if (e.kind == EK_PLAGUE && e.actors[0].id == s.province) return WK_WELL;
+        if (e.kind == EK_CARAVAN_LOST && e.actors[0].id == s.id) return WK_ROAD;
+    }
+    static const u16 kTurn[] = {WK_BRIDGE, WK_ROAD, WK_WELL};
+    return kTurn[(size_t)((t / TICKS_PER_DAY / 30 + (i64)id_index(s.id)) % 3)];
+}
 void works_month(World& w, Tick t) {
     if (t / TICKS_PER_DAY % 30 != 0) return;
     for (auto& f : w.factions) {
         if (!(f.flags & FF_ALIVE) || !f.leader || f.settlements.empty() || w.is_player(f.leader)) continue;    // a player spends his own
         const fxl reserve = fxl_mul(fxl_from_int((i64)w.realm_population(f.id) * kReserveHead), w.P.starting_wealth);
         if (f.treasury <= reserve) continue;
-        EntityId at = 0; fx least = FX_MAX;
+        // Half of it to the poorest of them, the other half to one in five of the rest, who take turns: else a few hungry towns had it all for ever.
+        std::vector<EntityId> at; fx least = FX_MAX;
+        const size_t n = f.settlements.size(), turn = (size_t)(t / TICKS_PER_DAY / 30);
         for (EntityId sid : f.settlements) {
             const Settlement& s = w.settlement(sid);
-            if (s.population && !s.besieger && s.prosperity < least) { least = s.prosperity; at = sid; }
+            if (s.population && !s.besieger && s.prosperity < least) { least = s.prosperity; at.assign(1, sid); }
         }
-        if (!at) continue;
+        if (at.empty()) continue;
+        const size_t others = (n + 3) / 5;                             // none in a realm of one town, one in one of two to six
+        for (size_t i = 0; i < others; ++i) {
+            const Settlement& s = w.settlement(f.settlements[(turn * others + i) % n]);
+            if (s.population && !s.besieger && s.id != at[0]) at.push_back(s.id);
+        }
         const fxl wages = (f.treasury - reserve) / 12;
         f.treasury -= wages;
         ++w.faction_gen;
-        Settlement& s = w.settlement(at);
-        s.prosperity = fx_min(FX_ONE, fx_add(s.prosperity, fx_min(F(1, 100), fx_narrow(wages / (fxl)(1 + s.population) / 64))));
+        const EntityId fid = f.id, ruler = f.leader;
+        for (size_t i = 0; i < at.size(); ++i) {
+            const fxl part = at.size() == 1 ? wages : i ? wages / 2 / (fxl)(at.size() - 1) : wages / 2;
+            Settlement& s = w.settlement(at[i]);
+            s.prosperity = fx_min(FX_ONE, fx_add(s.prosperity, fx_min(F(1, 100), fx_narrow(part / (fxl)(1 + s.population) / 64))));
+            if (!w.live_player() || part < fxl_from_int(kWorkDays)) continue;
+            w.emit(EK_TOWN_WORKS, at[i], {{at[i], AR_BENEFICIARY}, {ruler, AR_AGENT}, {fid, AR_TARGET}}, 0, 0, FX_ONE, F(4, 100), fxl_floor(part), kWorkDays);
+            w.events.back().subkind = work_wanted(w, w.settlement(at[i]), t);
+        }
     }
 }
 
