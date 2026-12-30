@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 5 to come, 09:27 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 6 to come, 09:36 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -58,8 +58,9 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - **PH6, s6_site_31 (warren, 8 rooms) cannot be finished by the bot:** many_way_lock pz0 in L0R06, "not to be got at: L0 pz0/key0 (0 places near it)", "no way to it". The key seems to lie where nobody can stand near it, so a player may be held up as well. A place to look at by eye.
 - **The same fault in three places: s6_site_31, s6_site_38 (barrow, L0R08) and s8_site_10 (haunted_manor, L1R07).** Each time the many_way_lock, each time its key0 with "0 places near it". This is a fault of how the lock is laid in a room, not of the country; the wide one has more dungeons, so it is met more often. For the dungeons lane.
 - **PH6, all twelve seeds: 458 of 462 places are finished by keys alone.** The four that are not: s3_site_28 (bell_chime), s6_site_31, s6_site_38 and s8_site_10 (the key0 of the many_way_lock, out of reach).
+- test_poi_setpieces with time enough: **it ends after 2947 s (base: 292 s), 175 of 176**; the one red row is the density knob (60 against 60).
 
-Still to come: test_biome_looks (again, alone), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_biome_looks(again), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
