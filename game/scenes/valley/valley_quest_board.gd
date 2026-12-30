@@ -376,7 +376,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 	if WishPleas.is_wish(quest_id):
 		var qw := WishPleas.quest(session, quest_id)
 		var ok: bool = not qw.is_empty() and session.quest_log.accept_quest(slot, qw, int(session.chronicle.call(&"get_tick")))
-		return {"ok": ok, "quest_id": quest_id, "source": "wish", "error": "" if ok else "no such notice"}
+		return {"ok": ok, "quest_id": quest_id, "source": "wish", "error": "" if ok else "no such notice"}  # l10n: ok (a log line)
 	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):
