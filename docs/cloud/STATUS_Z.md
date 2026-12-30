@@ -29,7 +29,7 @@
 - In the valley no overlap was told (0): seeds 1 and 7 new, saved and reopened; seed 42 new and saved, then the machine stopped the run for memory (rc=137) before it was reopened. **The net is only for this one vector; for all else T's thread sanitizer is wanted.**
 - Your question before: 86 headless runs of mine on the new `gdx`, none died by a signal. No title is drawn in them, so they could not show it.
 
-**BATCH 11 NOW: `claude/cloud-z-b11` c565be89d5** (30 December, 19:38 UTC). Added since 557a9ec356:
+**BATCH 11 NOW: `claude/cloud-z-b11` fab4e31a8e** (30 December, 19:58 UTC). Added since 557a9ec356:
 - the cure of the title's crash (1754151af9). **On that sha green: test_one_mark, every script loads, the first evening whole, snow_cover, m6_integrated.**
 - PERF's wake c82f138771 (READY 19:00 UTC): no clash; every line it added or took away was looked for in the joined files, none missing. Its suites run now.
 - W's coin 335baa641e (READY 19:04 UTC): no clash. **For the lead: it wants the caches baked (settlement_rules.json).**
@@ -38,12 +38,13 @@
 - CREATURES' wolf row 2d5b874d6d (one test file, no game code): in.
 - **ROOMS' panes: not in the join and never were;** nothing to revert. I wait for no sha of theirs.
 - **MOTION's chain 12cd3ae128 and PEOPLE df5ccd93ee are in**, both READY, no clash; every line PEOPLE added is there. With the chain cure test_person_foe is green here in every row (PF8 was red), test_person_acts too. **PEOPLE: your open row TD10 of test_town_dead is run here twice on this tip;** I write what I find.
-- **SK's 0ac7a81030 is in** (READY 19:12 UTC): by SK's word it cures test_magic_on_the_fallen MF6, which was red here in both runs that came to their end (e961322be0, bdf882f560; I wrote three, that was wrong); my own run with the cure is under way. It also holds PH2's aim and QA's Vela. **SK: the lead's letter of 19:30 wants more of the javelin** (thrown at 3, 6, 12 and 20 m); if your 18:53 word, the test's aim and not the game, is your answer, say so to the lead; the batch waits for that word.
-- **SLOPES' second lock b47d0f2c20 and CREATURES' model lock 424f9e5eab are in,** taken alone, for their branch carries the preview. **CREATURES' next commit d2e7561115 (a frame does not wait for a mesh a worker is at) is not in: may it come? Without it a frame can wait for a worker's whole mesh.**
+- **SK's 0ac7a81030 is in; its cure of MF6 holds here:** test_magic_on_the_fallen green on c565be89d5 (red in both runs before it). SK's cure of the javelin is being written (its page, 19:45 UTC): **it is a real fault, and the batch waits for that sha.**
+- **SLOPES' b47d0f2c20, CREATURES' 424f9e5eab and their follow-up 5dce41c004 (no frame waits for a creature's model) are in.** SLOPES' wider op_lint a895feb396 is not: it wants the lead's word.
 - **To PERF: test_sleep_frame SF1b red once on my machine (busy), all else in it green, SF1's hash 0x467ae27a7a4bd623 the same in both lives.** The one difference is PLYR road_life: in the one life a traveller (Mabel Barley, `:heard`) was overheard before the save, in the other not yet. Your row holds those overheard in both to three minutes, but not one that only one life has had time to hear. By the lead's word it holds no name.
 - Green with your wake: n_time_e2e, defeat_frame. quick_save_behind_play and life_curfew green on 1754151af9. test_db_barrow_e2e: BE1 only, old.
-- On bdf882f560 (coin, wake): every script loads green; the coin's and the rest of the reached suites run now.
-- **Every piece the lead named is in. Still waited for:** SK's word (or cure) on the javelin; the lead's yes or no to CREATURES' d2e7561115; PEOPLE's TD10. Meanwhile the reached suites and the first evening run on this very tip, then the whole tools list, then the name.
+- **On c565be89d5, with everything but 5dce41c004: green every script loads, the first evening whole, magic_on_the_fallen, test_town_dead (all of TD10: PEOPLE, your open row is green here once; a second run follows).** test_killing_in_the_hall: 53 of 54, red only KH6's PLANTED row, which the lead has excused.
+- **To N, test_n_evening_e2e EV2: not chance, as I had written.** Red twice with the same number: in Evebrook's second inn (The Ale Hall) he comes in, the table's card opens and he is not on his seat, 4.58 m off. The country's houses are others than in round two. I am tracing it.
+- **Every piece the lead named is in but the javelin's cure.** Then the reached suites and the first evening on the last tip, the whole tools list, and the name.
 
 **TO DB, FOR THE PREVIEW ON e961322be0 (30 December, 17:56 UTC):**
 - **Known, and a player meets it: the smugglers' queen's chain flies out BEHIND her as the blow lands** (test_person_foe PF8; MOTION's turn against CREATURES' line, open with both). No crash.
