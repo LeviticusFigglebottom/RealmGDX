@@ -228,9 +228,9 @@ func _calls_no_more(late: bool) -> void:
 	await _answered()
 	dp._cries.clear()
 	dp.struck_townsman(a.key)                            # he cries
-	for i in 600:                                        # HARNESS: a fight that has something new to tell every second
+	for i in 600:                                        # HARNESS: a fight in which an unread line always stands, so that a line that can wait does
 		v.hud.set_blade(true, 0.0)
-		if i % 60 == 0:
+		if v.hud._status_toast_timer <= 0.0 or v.hud._toast_dur - v.hud._status_toast_timer >= HudT.TOAST_READ_S:
 			v.hud.show_toast("HARNESS %d: something has happened." % i)
 		await _physics(1)
 		if dp._cries.any(func(c: Array) -> bool: return int(c[0]) == tf._pid(a)):

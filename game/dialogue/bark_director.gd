@@ -33,6 +33,7 @@ const QUIRK_BARK_S := 2.5
 const BARK_S := 3.5
 ## So long after a blow, a threat or a killing nobody about talks of the day or shows a habit (QA T2: "Watch! ...Could murder a pint.").
 const GRAVE_S := 20.0
+static var planted_tail := false    # tests only: a cry has its asides again ("Help! Fetch the watch! And nobody's paid me for saying so.")
 
 var store: Object
 var grammar: Object
@@ -263,7 +264,8 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 		if String(q.symbol) == TOWN_SYMBOL:
 			text = String(Town.line(store, grammar, sid, int(q.hearer), "bark", seed, mem, ov).get("text", ""))
 		else:
-			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": not (q.kind in ["quirk", "crime"]) and t >= _grave_until, "address": false, "memory": mem})
+			text = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": not (q.kind in ["quirk", "crime"]) and t >= _grave_until, "address": false,
+				"bare": (String(q.kind) == "crime" or t < _grave_until) and not planted_tail, "memory": mem})
 		if text == "":
 			continue
 		var dur := QUIRK_BARK_S if q.kind == "quirk" else BARK_S
