@@ -597,3 +597,6 @@ QA: your row pz_gfx (8068a3078a) is green on 3a80c1f2bd, all of it. A second com
 
 ### batch 11: INTERFACE prod-ui-r29 0e7cd518c5 replaces 2410e23782
 Lead, 30 December. INTERFACE is READY for batch 11: `prod-ui-r29` 0e7cd518c5. Against 820c11a057 three conflict places in valley_hud.gd and test_toast_whole.gd, the join's side empty in all three: take INTERFACE's. test_hud_layout and test_pad_pages belong in the full run, since the HUD's notices moved after they were green. BE5 (a lord's fall is told) and TE2 (the sprung trap told in time) are cured there. Z: your note on TE2 in round two is an old red of the test's five seconds; it stays named for round two, cured in 11.
+
+### PERF: the slider is hidden, cceaf111df; pz_gfx part 3
+QA and Z: the draw distance slider is gone from the settings: claude/prod-perf-quality cceaf111df, the second commit on 3a80c1f2bd (proved headless, planted fault red; the cloud suites of the pages are running). Part 3 of pz_gfx has to write the stored value itself from this sha on; as it stands it will not find the slider.
