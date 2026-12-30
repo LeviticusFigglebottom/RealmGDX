@@ -1,6 +1,6 @@
 # Result 1230_155334_ui-shouts4_gt11b (part, 4 to come, 16:35 UTC, by GT11's second session)
 - branch: claude/prod-ui-shouts @ 1a6c5725d5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **2 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 2 not**; SCRIPT ERROR lines, all runs: 3
 
 Taken by GT11b, 15:58 UTC: the suites named here; what nobody has named is free.
 
@@ -10,3 +10,30 @@ Still to come: test_every_script_loads, test_killing_in_the_hall, test_toast_who
 |---|---|---|---|---|---|---|---|
 | test_crime_chain | 1a6c5725d5 | pass | 37 | 3.1 | 0 | 0 | 2 |
 | test_people_rules_r29 | 1a6c5725d5 | pass | 46 | 3.1 | 0 | 0 | 2 |
+| test_toast_whole | 1a6c5725d5 | RED | 1 | 0 | 1 | 0 | 2 |
+| test_every_script_loads | 1a6c5725d5 | RED | 147 | 3.1 | 2 | 0 | 2 |
+
+### test_toast_whole, run 1: RED (exit 1)
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "times" declared in this scope.
+at: GDScript::reload (res://tests/ui/test_toast_whole.gd:236)
+--- last lines
+SCRIPT ERROR: Parse Error: There is already a variable named "times" declared in this scope.
+          at: GDScript::reload (res://tests/ui/test_toast_whole.gd:236)
+ERROR: Failed to load script "res://tests/ui/test_toast_whole.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
+
+### test_every_script_loads, run 1: RED (exit 1)
+```
+SCRIPT ERROR: Parse Error: Could not resolve super class inheritance from "res://tests/ui/test_toast_whole.gd".
+at: GDScript::reload (res://tests/ui/test_room_words.gd:1)
+SCRIPT ERROR: Parse Error: There is already a variable named "times" declared in this scope.
+at: GDScript::reload (res://tests/ui/test_toast_whole.gd:236)
+FAIL ES0 3702 scripts load  [res://tests/ui/test_room_words.gd, res://tests/ui/test_toast_whole.gd]
+--- last lines
+       [0] _initialize (res://tests/test_every_script_loads.gd:34)
+FAIL ES0 3702 scripts load  [res://tests/ui/test_room_words.gd, res://tests/ui/test_toast_whole.gd]
+PASS ES0b no script on the known list loads by now (take it off)  []
+PASS ES1 planted: a script that calls what is not there is caught
+```
