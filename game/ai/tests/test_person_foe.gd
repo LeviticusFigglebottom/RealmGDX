@@ -258,12 +258,12 @@ func _one_person(world: Node3D) -> void:
 		cut[side] = _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
 	var l: Vector2 = cut["l"]
 	var rt: Vector2 = cut["r"]
-	_ok("PF8b the ear that is gone is his own left or right, the other stays", absf(whole.x - whole.y) < 0.004 and l.y < whole.y - 0.008 and absf(l.x - whole.x) < 0.002
+	_ok("PF10b the ear that is gone is his own left or right, the other stays", absf(whole.x - whole.y) < 0.004 and l.y < whole.y - 0.008 and absf(l.x - whole.x) < 0.002
 		and rt.x < whole.x - 0.008 and absf(rt.y - whole.y) < 0.002, "metres out, right and left: whole %s, left gone %s, right gone %s" % [str(whole), str(l), str(rt)])
 	var bare := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())
 	r["wear"] = {"back": "axe", "belt": ["purse", "dirk"]}
 	var hung := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())
-	_ok("PF8c what his row hangs on him is on him, and nothing else", String(bare.back) == "" and (bare.belt_items as Array).is_empty()
+	_ok("PF10c what his row hangs on him is on him, and nothing else", String(bare.back) == "" and (bare.belt_items as Array).is_empty()
 		and String(hung.back) == "axe" and hung.belt_items == ["purse", "dirk"], "%s %s, without it '%s' %s" % [hung.back, hung.belt_items, bare.back, bare.belt_items])
 
 
