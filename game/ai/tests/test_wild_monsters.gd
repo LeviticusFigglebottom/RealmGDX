@@ -456,17 +456,17 @@ func _run() -> void:
 	# WILD-10: a weather that keeps a species at home (wilds.json `airs`) takes its lair away while nobody stands by it, and brings it back
 	if lair != null:
 		var airs: Dictionary = a._doc.airs
-		var off := Vector3(spot.x + 80.0, 2.0, spot.y)
+		var aside := Vector3(spot.x + 80.0, 2.0, spot.y)
 		var at := Vector3(spot.x, 2.0, spot.y)
 		airs[lair.species] = ["rain"]
 		for k in 4:
-			a.tick(0.6, [off])
+			a.tick(0.6, [aside])
 		var dry := a.foes_at(at, 20.0) != null
 		a.sky = "rain"
 		a.tick(0.6, [at])
 		var beside := a.foes_at(at, 20.0) != null
 		for k in 4:
-			a.tick(0.6, [off])
+			a.tick(0.6, [aside])
 		var wet := a.foes_at(at, 20.0) != null
 		a.sky = "clear"
 		for k in 40:
