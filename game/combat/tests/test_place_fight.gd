@@ -17,6 +17,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path game --script res://combat/tests/test_place_fight.gd
 
 const U := preload("res://people/tests/t_util.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 const PlaceFind := preload("res://tools/visual_audit/place_find.gd")
 const FOE := "bandit_skirmisher"
 const FLOOR := 48                     # the hall's floor: cells above its ground
@@ -428,6 +429,7 @@ func _put(at: Vector3, yaw: float) -> void:
 		if not lv.world.is_held(lv.player_actor) and lv.player_actor.is_on_floor():
 			break
 	await _settle(3)
+	await LJ.answer_official(self, lv)      # the drop may lie at the bridge: its warden asks his toll, and while a card is open every foe waits
 
 
 func _valley() -> void:
@@ -523,6 +525,7 @@ func _valley_edge(ce: ValleyCombatEncounters, e: Dictionary) -> void:
 	await _put(_ground(feet - way * 0.25), wrapf(yaw + PI, -PI, PI))
 	var stood := lv.player_actor.global_position
 	f = _set_foe(_ground(feet - way * 2.2), yaw)
+	u.check(not lv.hud_orchestrator.is_interaction_card_open(), "PF12 no card stands open as he is to act", LJ.card_ids(lv))
 	f["cooldown_t"] = 0.0
 	lv.place_fight().last = {}
 	var told := false
