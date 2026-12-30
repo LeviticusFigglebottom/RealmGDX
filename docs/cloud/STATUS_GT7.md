@@ -438,3 +438,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-30 17:01 UTC. 1230_165409_dungeons_gt7: 0 green, 0 red, 7 to go; 1230_164842_motion_gt7: 0 green, 0 red, 6 to go; 1230_161456_nature_gt7: 1 green, 2 red, 1 to go
 - heartbeat 2026-12-30 17:17 UTC. 1230_170828_creatures_gt7: 0 green, 0 red, 8 to go; 1230_170121_nature_gt7: 0 green, 0 red, 6 to go; 1230_165409_dungeons_gt7: 3 green, 1 red, 3 to go; 1230_164842_motion_gt7: 5 green, 0 red, 1 to go
 - heartbeat 2026-12-30 17:33 UTC. 1230_170828_creatures_gt7: 1 green, 0 red, 7 to go; 1230_170121_nature_gt7: 0 green, 0 red, 6 to go; 1230_165409_dungeons_gt7: 3 green, 2 red, 2 to go
+- heartbeat 2026-12-30 17:48 UTC. 1230_174509_creatures_gt7: 0 green, 0 red, 1 to go; 1230_174415_perf-pipes1_gt7: 1 green, 0 red, 4 to go; 1230_170828_creatures_gt7: 3 green, 1 red, 4 to go; 1230_170121_nature_gt7: 4 green, 0 red, 2 to go; 1230_165409_dungeons_gt7: 3 green, 2 red, 2 to go
