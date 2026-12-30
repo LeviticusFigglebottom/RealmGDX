@@ -1,6 +1,6 @@
 {
  "doc": "The dragon's bones by night: within hours he lies down in the hollow, and is held. The heart beats every period_s (asleep, stirred, nearly awake); for beat_s it covers his steps, grace_s more he may use to stop; then heard_m of going is heard, and so is a run (over runs_mps) at any time. After calm_beats without a step it is calmer by one. Heard for the third time he is put back, and back_min minutes are gone. Past mouth_z (metres before the body's middle) he is out. Two ends: stay (the inner ribs close round what he leaves in his place, and it goes on beating), open (they stand open for good, open_rad outwards).",
- "hours": [20.0, 5.0], "period_s": [4.6, 3.7, 2.9], "beat_s": 1.05, "grace_s": 0.4, "heard_m": 0.3, "runs_mps": 4.3, "calm_beats": 3, "back_min": 20, "rise_s": 2.2, "mouth_z": 12.0, "open_rad": 0.85,
+ "hours": [20.0, 5.0], "period_s": [4.6, 3.7, 2.9], "beat_s": 0.9, "grace_s": 0.4, "heard_m": 0.3, "runs_mps": 4.3, "calm_beats": 3, "back_min": 20, "rise_s": 2.2, "mouth_z": 12.5, "open_rad": 0.85,
  "cues": {"heart": "drum_below", "closes": "pl_bone_fall_1", "opens": "pl_bone_fall_2", "stirs": "bone_rattle", "lifts": "pl_breath_near_1"},
  "said": "People say that the soot in there has never gone cold. They say that whoever has slept there had it warmer than at home.",
  "words": {

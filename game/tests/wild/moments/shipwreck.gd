@@ -3,6 +3,7 @@ extends RefCounted
 ## it knocks, and three pulls draw the bolt.
 const END := "go"
 const FIRST := "turn"
+const WAY := [[0.0, 12.0], [0.0, 8.0]]
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:

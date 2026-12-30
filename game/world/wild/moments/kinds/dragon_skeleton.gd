@@ -24,6 +24,8 @@ var _was := Vector3.INF
 var _rise := 0.0                          # how far the fingers are out of the grass, 0 .. 1
 var _dub := false
 var _over_t := 0.0
+var _bed := Vector3.ZERO
+var _feet: Array[Vector3] = []            # where the fingers come out of the ground
 
 
 func ready() -> void:
@@ -31,6 +33,12 @@ func ready() -> void:
 	stir = 0
 	_moved = 0.0
 	_was = Vector3.INF
+	var q := local(hook_at("act:respects", 0.0, 0.2))      # before the block at the far end of the ribs
+	_bed = at(q.x, q.y + 1.2)
+	_feet.clear()
+	for i in GAPS * 2:
+		var p := over(FINGER_X if i % 2 == 0 else -FINGER_X, 0.0, mouth_z() - 2.2 - GAP_M * float(i / 2))
+		_feet.append(Vector3(p.x, PlaceMoments.ground(lv, p), p.z))
 	var how := String(end_row().get("id", ""))
 	if how == "":
 		thing("hollow", bed(), yaw, Vector2(1.3, 1.3), 0.4, _draw_hollow)
@@ -102,9 +110,7 @@ func _fingers(open: float) -> void:
 
 
 func _finger(i: int, e: int, open: float) -> Transform3D:
-	var side := 1.0 if e == 0 else -1.0
-	var p := over(side * FINGER_X, 0.0, mouth_z() - 2.2 - GAP_M * float(i))
-	p.y = PlaceMoments.ground(lv, p) - DEEP_M * (1.0 - _rise)
+	var p := _feet[i * 2 + e] - Vector3(0.0, DEEP_M * (1.0 - _rise), 0.0)
 	return Transform3D(Basis(Vector3.UP, yaw + (0.0 if e == 0 else PI)) * Basis(Vector3.BACK, -open), p)
 
 
@@ -116,10 +122,8 @@ func _breathe(open: float) -> void:
 
 # ------------------------------------------------------------------ where things are
 
-## The hollow, before the block at the far end of the ribs.
-func bed() -> Vector3:
-	var q := local(hook_at("act:respects", 0.0, 0.2))
-	return at(q.x, q.y + 1.2)
+func bed() -> Vector3:                    # the hollow he lies in
+	return _bed
 
 
 func mouth_z() -> float:                  # where the ribs end and the grass begins
@@ -207,7 +211,7 @@ func near(dt: float, p: Vector3) -> void:
 		return
 	if covers() and legs() > rule("runs_mps"):
 		_moved += went                    # that is no walking
-	elif beat_t > rule("beat_s") + rule("grace_s") and beats > 0:
+	elif beat_t > rule("beat_s") + rule("grace_s"):
 		_moved += went
 	if _moved > rule("heard_m"):
 		_heard()

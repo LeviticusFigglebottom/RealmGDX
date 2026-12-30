@@ -113,7 +113,7 @@ func _hand(n: int, i: int) -> void:
 
 ## What is at the edge up there: two of them side by side, or a great many, or one that is wet; and one more afterwards, by the tale.
 func _rim(how: String) -> void:
-	var over_it := Basis(out.cross(Vector3.UP) * -1.0, out, Vector3.UP)      # flat on the roof, the fingers outwards
+	var over_it := Basis(out.cross(Vector3.UP), out, Vector3.UP)      # flat on the roof, the fingers outwards
 	var side := out.cross(Vector3.UP)
 	var n := int(rule("rim"))
 	for q in n:

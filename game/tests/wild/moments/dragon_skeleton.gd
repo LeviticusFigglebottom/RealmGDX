@@ -4,6 +4,7 @@ extends RefCounted
 const END := "stay"
 const HOUR := 22.0
 const FIRST := "lie"
+const WAY := [[0.0, 14.5], [0.0, 8.0]]
 
 
 ## Out by the beat: he walks while it covers him, and stands while it does not.
@@ -11,7 +12,7 @@ static func _creep(t: Variant, p: Variant, m: PlaceMoment, to_z: float) -> void:
 	for i in 80:
 		if m.mode != m.HELD or m.local(m.me()).y >= to_z:
 			break
-		await t.until(p, func() -> bool: return m.mode != m.HELD or m.beats > 0 and m.covers() and m.beat_t < 0.2, 8.0)
+		await t.until(p, func() -> bool: return m.mode != m.HELD or m.covers() and m.beat_t < 0.25, 8.0)
 		await p.walk_keys(m.mouth() + (m.mouth() - m.bed()).normalized() * 2.0, 0.3, m.rule("beat_s") * 0.7)
 		await t.until(p, func() -> bool: return not m.covers(), 2.0)
 
@@ -23,8 +24,9 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.to_hour(p, HOUR)
 	await t.do(p, m, "lie", 40.0)
 	var held: bool = m.mode == m.HELD and m.has_thing("fingers")
-	await p.walk_keys(m.mouth(), 0.3, 9.0)
-	await t.until(p, func() -> bool: return m.num("back") > 0, 6.0)
+	for i in 30:
+		if m.num("back") == 0 and m.mode == m.HELD:
+			await p.walk_keys(m.mouth(), 0.3, 0.4)
 	await p.frames(20)
 	t._gate("DS2", held and m.num("back") >= 1 and m.num("out") == 0 and m.flat(m.me(), m.bed()) < 3.0 and m.mode == m.HELD, "whoever walks off as he likes is put back where he lay", "%d times back, %.1f m from the hollow; %s" % [m.num("back"), m.flat(m.me(), m.bed()), m.pm.said.slice(-1)])
 	var calm: bool = await t.until(p, func() -> bool: return m.beats >= 2, 14.0)
