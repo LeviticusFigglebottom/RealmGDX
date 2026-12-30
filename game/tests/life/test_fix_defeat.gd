@@ -14,7 +14,8 @@ extends SceneTree
 ##   DF7  the clock and the sky agree after the lost hours (lane N's one clock path; SKIP until it is merged)
 ##   DF8  PLANTED FAULT: the DF4 check rejects the spot where he fell (it would catch a wake among the foes)
 ##   wolf den (the deepwood pack):
-##   DW1  the wolves down him; DW2 a promised consequence; DW3 clear of the pack; DW4 hp and grace; DW5 no second
+##   DW7  by day the pack leaves him alone; DW0 the time is passed to nine in the evening and it hunts
+##   DW1  the wolves down him; DW2 a promised consequence, read within 20 s of the wake; DW3 clear of the pack; DW4 hp and grace; DW5 no second
 ##   defeat
 ##   barrow (Hollowbone, E at the stair):
 ##   DB1  downed below ground he is carried up the stair, not left among the barrow's foes (SKIP when the barrow's
@@ -248,6 +249,15 @@ func fall_and_wake(tag: String) -> Dictionary:
 	print("    [%s] fell at (%.0f,%.0f) purse %d sky %d chron %d | woke %s at (%.0f,%.0f) purse %d sky %d chron %d hp %.2f grace %.1f near foe %.1f m | toast '%s'" % [
 		tag, fell.pos.x, fell.pos.z, fell.purse, fell.sky, posmod(fell.chron, 1440), str(w.plan).left(220), w.pos.x, w.pos.z,
 		w.purse, w.sky, posmod(w.chron, 1440), w.hp_frac, w.grace, w.near_foe, w.toast.replace("\n", " / ").left(200)])
+	# Another line may come up as he wakes (by night a door is barred behind him): then his own stands next, and he reads it.
+	var says := String((w.plan as Dictionary).get("text", ""))
+	for i in 40:
+		if says == "" or String(w.toast).contains(says):
+			break
+		await _idle(0.5)
+		if not String(w.toast).contains(toast()):
+			w.toast = "%s\n%s" % [w.toast, toast()]
+			print("    [%s] then he reads '%s'" % [tag, toast().replace("\n", " / ").left(200)])
 	return w
 
 
@@ -381,6 +391,20 @@ func _run() -> void:
 	# ---- the wolf den ----
 	via = await go(WOLF_DEN, 4.0)
 	print("    walked to the wolf den by %s; foes in sight %d" % [via, foes().size()])
+	# By day a wood's pack starts on nobody, from dusk it hunts (ValleyPlaces.pack_rests). He comes here at six in the
+	# evening: 150 s from there ended about when the hunt began, so the row was green or red by a few minutes' walk.
+	# The day is a row of its own now, and the night is waited for by the game's own way of passing time.
+	var well := v.player_actor.hp
+	var by_day: bool = v.combat_encounters.wolves_wary
+	await _idle(20.0)
+	_gate("DW7", by_day and v.combat_encounters.wolves_wary and v.player_actor.hp >= well and v.combat_encounters._wolves.all(func(o: Dictionary) -> bool: return not bool(o["aggro"])),
+		"by day the pack leaves him alone, 20 s at its den", _pack_now())
+	ValleyLawLife.pass_minutes(v, posmod(21 * 60 - chron(), 1440))
+	for i in 20:
+		if not v.combat_encounters.wolves_wary:
+			break
+		await _idle(0.5)
+	_gate("DW0", posmod(chron(), 1440) >= 21 * 60 and not v.combat_encounters.wolves_wary, "it is night and the pack hunts", _pack_now())
 	down = await stand_until_down()
 	if _gate("DW1", down, "the pack downs him (standing still at the den)", _pack_now()):
 		w = await fall_and_wake("den")
