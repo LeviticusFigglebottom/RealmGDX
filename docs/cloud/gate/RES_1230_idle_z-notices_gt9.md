@@ -9,7 +9,14 @@
 - **The cure works for the boss: test_db_bosses_e2e is green (12 of 12, 354 s), BE5 too.** Red on 6cde8006 (twice) and fe6863b680.
 - test_toast_whole, test_whole_notices, test_room_words: green.
 - **test_db_barrow_e2e: BE2 and BE4, which GT13 has red on 11fb704d5b, are green with it.** Left is BE1 alone, and that is old (GT13).
-- **test_db_barrow_traps_e2e TE2: red here** (16 of 17): the web is torn and he is unhurt, but the word of the spider had not come after 320 frames, the most the row waits. Once more follows, and 86ae59887d.
+- **test_db_barrow_traps_e2e TE2: still red with the cure, twice of twice; green on 86ae59887d. The line is no longer lost, but it starves.** A copy of the test that waits 1800 frames (30 s) and prints the queue shows it:
+  - frame 80: "A stone the size of a fist ..." stands; "The stone tears the web ..." waits first in the row.
+  - frame 480: the stone's line has been read. In its place comes "A husk hangs from the roof in there ...", the hint of the second web, which is newer. It stands for about 1000 frames.
+  - frame 560: "The spider spits a rope of silk ..." puts itself before the web's line, and is told at frame 1495.
+  - frame 1800: the web's line still waits, and the spider has been at him for long (38 health).
+  - So by reading: because what has just happened goes before what has waited longer, one thing after another can pass a line as long as things happen. The spit's place in the queue is seen in the print; how the husk got ahead I conclude, it came between two prints.
+  - To consider (not tried): a place's standing hint (the husk) never goes before an event; or a line that has been passed once is next.
+- **My view for the yes or no:** better than what is in the join now on every row run here (the boss's find and the barrow's hoard are told), and TE2 is no worse than in the join, where GT14 has it red too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
