@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-30 01:30 UTC (running: 1229_222413_lead-core_gt10 test_story_bots, 1230_005942_ui-final2_gt10 test_z_belorgard_fit; 12 suites waiting)
+Heartbeat: 2026-12-30 01:44 UTC (running: 1230_005942_ui-final2_gt10 test_z_audit2, 1230_010451_weapons-round2c_gt10 test_tpose_detector; 9 suites waiting)
 
 ## 29 December, session 2
 Toolchain built from nothing in 10 minutes (23:15 UTC), native smoke OK. In work: 1229_222413_lead-core part 3 from its end (`gate/RES_1229_222413_lead-core_gt10.md`; reds stand there).
