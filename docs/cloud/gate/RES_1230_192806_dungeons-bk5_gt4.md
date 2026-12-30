@@ -2,16 +2,17 @@
 - branch: claude/prod-dungeons-r29; run on 3cd6d29b, 5060b25c, 6edb44ee, b1495e93, b7c48b20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 4 not green; SCRIPT ERROR 0
 
-**The first red of the four is 3cd6d29b78, with the dodger alone; the guard comes with 6edb44ee05.** One run each, all on one machine, 0 SCRIPT ERROR.
+**The first red is b1495e93d4 (run besides your four), with the dodger alone; the guard comes with 6edb44ee05 or a commit after 3cd6d29b78.** One run each, all on one machine, 0 SCRIPT ERROR.
 
 | sha | SUMMARY | dodge | guard | the sweep and the dark came | BF1 |
 |---|---|---|---|---|---|
 | b7c48b20f0 | 28/28 | beats him, 64 s, 13 % left | beats him | yes | green |
+| b1495e93d4 | 27/28 | **falls, 107 s, king at 44 %** | beats him | yes | green |
 | 3cd6d29b78 | 27/28 | **falls, 107 s, king at 44 %** | beats him | yes | green |
 | 6edb44ee05 | 25/28 | **falls, 150 s, king at 50 %** | **red: beats him in 36 s, but not by guarding (5 parried, 2 blocked)** | **red: no sweep came** | green |
 | 5060b25c1b | 25/28 | the same as 6edb44ee05 to the last figure | the same | the same | green |
 
-- Two commits lie between b7c48b20f0 and 3cd6d29b78: b1495e93d4 (the king rises out of his ship) and 3cd6d29b78 (the proof bots keep the breath of one roll). GT4 runs b1495e93d4 as well, to say which.
+- **It is b1495e93d4** ("The king rises out of his ship, his rowers wake, her mast comes down; no two blows of a lord and his people land together ..."), the first of the two commits between: 27 of 28 there, the dodger falls in 107 s with the king at 44 %, every line the same as on 3cd6d29b78. The bots' commit after it changes nothing in this suite.
 - BF1 is green on all four, so what turned it red on e92107fb2a came after 5060b25c1b or beside it.
 
 b7c48b20:
@@ -56,6 +57,17 @@ SUMMARY: 25/28 PASS, 3 FAIL
 [PASS] BK5 one who reads nothing and never raises his guard falls to him in 10 s -- boss at 50%
 [PASS] BF1 planted: with blows that weigh nothing the stranger stands
 SUMMARY: 25/28 PASS, 3 FAIL
+```
+
+b1495e93:
+```
+[PASS] BK5 beaten by one whose answer is the parry: 39 s, 60% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 6, "hit": 1 }, flanged_mace
+[FAIL] BK5 beaten by one whose answer is the dodge: 107 s, 0% of his health left, 5 of his kit used, through all three phases -- boss 44%, phase 1, his blows { "dodged": 6, "hit": 1 }, flanged_mace
+[PASS] BK5 beaten by one whose answer is the guard: 36 s, 50% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "blocked": 8, "guard_break": 1, "hit": 1, "missed": 2, "dodged": 1 }, flanged_mace
+[PASS] BK5 the blow to be parried, the sweep no guard holds and the dark all came -- ["phase", "tell_heavy", "dark", "breath", "tell_sweep"]
+[PASS] BK5 one who reads nothing and never raises his guard falls to him in 10 s -- boss at 50%
+[PASS] BF1 planted: with blows that weigh nothing the stranger stands
+SUMMARY: 27/28 PASS, 1 FAIL
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
