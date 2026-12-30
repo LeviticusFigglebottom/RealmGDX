@@ -763,6 +763,7 @@ func _run() -> void:
 	_ev_n = int(v.session.chronicle.call(&"event_count"))
 	out.meta["kind"] = kind
 	stands_his_ground = kind == "fighter"
+	every_story = true
 	goes_along = false                       # he waits the days of a story out in the town, for the days are what is measured
 	probe("arrival")
 	open_row(0)
@@ -799,6 +800,8 @@ func _run() -> void:
 				await work_day(d)
 			"fighter": await fight_day(d)
 			"trader": await trade_day(d)
+		_for("errands")
+		await follow_errand()                    # who waits "by day" or "in the evening"
 		_for("evening")
 		write_all()
 		await answer_caller()
@@ -806,7 +809,7 @@ func _run() -> void:
 		await wait_until(18.5)
 		await quarrels(25.0)
 		await talk_round(4, 90.0)
-		await follow_errand()
+		await appointments()
 		if d % 5 == 0:
 			await save_and_load()
 		_for("bed")
@@ -820,6 +823,25 @@ func _run() -> void:
 	write_all()
 	await p.finish()
 	quit(0)
+
+
+## Who waits for him tonight he goes to at the hour: the wait key's own row for it ("wait until ..."), at most twice an evening.
+func appointments() -> void:
+	_for("errands")
+	await follow_errand()
+	for _k in 2:
+		if ValleyStories.next_meeting_in(v).is_empty() or int(ValleyStories.next_meeting_in(v)["minutes"]) > 6 * 60:
+			return
+		await close()
+		await p.key("N")
+		await p.frames(8)
+		if not ValleyRest.of(v).choice_ids().has("wait_meeting") or not await p.press_card("wait_meeting"):
+			await close()
+			return
+		await p.frames(12)
+		await QP.LJ.through_night(self, v)
+		await p.frames(12)
+		await follow_errand()
 
 
 func _night_through() -> void:

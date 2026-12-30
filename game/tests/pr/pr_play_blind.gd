@@ -823,8 +823,11 @@ func _ended_below() -> bool:
 
 ## The notice said whom to ask and where, and the screen says who asks for him next: he goes there, hears it out and gives the
 ## first answer that takes him on (never "later" or "leave it"). At most four people at a time; whom he misses he misses.
+var every_story := false          # keeps the appointments of every line that has begun, not only of what he took on himself
+
+
 func follow_errand() -> void:
-	if took_line == "":
+	if took_line == "" and not every_story:
 		return
 	p.doing = "following the errand"
 	var stories: Object = ValleyLife.of(v).provider("stories")
@@ -832,18 +835,19 @@ func follow_errand() -> void:
 	for _k in 6:
 		var spot := {}
 		for s: Dictionary in stories.call(&"spots", v):
-			if String(s.get("line", "")) == took_line and not heard.has(String(s["at"]) + str(s.get("who", {}))):
+			if spot.is_empty() and String(s.get("line", "")) != "" and (every_story or String(s["line"]) == took_line) and not heard.has(String(s["at"]) + str(s.get("who", {}))):
 				spot = s
 		if spot.is_empty():
 			break
 		var at: Vector3 = spot["pos"]
+		var line := String(spot["line"])
 		heard[String(spot["at"]) + str(spot.get("who", {}))] = true
 		await come(at, 1.6)
 		var ok := false
 		for k in 9:
 			p.look_at(at)
 			await p.frames(4)
-			if String(v.interact_target().get("id", "")).ends_with(took_line) and p.hud_prompt() != "":
+			if String(v.interact_target().get("id", "")).ends_with(line) and p.hud_prompt() != "":
 				ok = true
 				break
 			var a := TAU * k / 8.0
