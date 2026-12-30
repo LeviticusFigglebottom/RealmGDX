@@ -658,8 +658,8 @@ void vertex() {
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
-	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && abs(NORMAL.y) < 0.06) {
-		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels
+	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && NORMAL.y < 0.06) {
+		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels, and what hangs over is the same stone (an arch's belly was grey beside its red sides)
 	}
 	mat_state = UV.x;
 	face_kind = UV.y;

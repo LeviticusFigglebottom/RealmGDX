@@ -141,12 +141,17 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	_stark = moods.get("stark_in", [])
 	for ring: String in RINGS:
 		_cells[ring] = {}
+	# (A journey begun before number 3 keeps the floor it has.)
+	_sheds = _data.get("sheds", []) if is_instance_valid(region) and region.design.country_rev >= RegionSwitch.GROUNDED else []
+	if not _sheds.is_empty():
+		region.trees_shown.connect(_trees_came)
 	bloom = BloomMap.new()
 	bloom.start(region.design if is_instance_valid(region) else null, _nature, seed_val, _basin, _habitats, _data)
 
 
 static func _prepare(def: Dictionary, own: Dictionary) -> Dictionary:
 	var out := {"hollows": bool(own.get("hollows", false)),      # its plants keep to the hollows, the crests are bare
+		"leaves": float(own.get("leaves", 0.0)),                 # how much its trees shed: it lies in drifts in their lee
 		"wash": own.get("wash", [])}                             # these kinds alone do: drifts along the dry beds, hardly one on the open ground
 	for hab: String in def:
 		var src: Dictionary = own.get(hab, def[hab])
@@ -388,7 +393,10 @@ func _want(focus: Array[Vector3]) -> void:
 				continue
 			# The mountain's loose stones there (RegionPager.rock_spots), asked for here: a page's blocks are the main thread's.
 			var stones: Array = region.rock_spots(Rect2(Vector2(c4) * CELL, Vector2(CELL, CELL))) if region != null and not home else []
-			list.append([e[1], c4, fld, home, stones])
+			var trees := PackedVector3Array()
+			if e[1] == "near" and not home and not _sheds.is_empty() and float((_habitats.get(String(region.design.biome_ids[maxi(region.design.biome_pick(mid.x, mid.y, 5), 0)]), {}) as Dictionary).get("leaves", 0.0)) > 0.0:
+				trees = region.tree_spots(Rect2(Vector2(c4) * CELL, Vector2(CELL, CELL)).grow(LEAF_M), _sheds)
+			list.append([e[1], c4, fld, home, stones, trees])
 			_busy[Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y)] = true
 			_again.erase(Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y))
 		if list.is_empty():
@@ -834,7 +842,7 @@ var _grass_to := {}          # as it was when the job went out; ValleySight puts
 func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
-		out.append(off_stones(cell_plants(e[0], e[1], e[2], e[3], k), e[4]))
+		out.append(off_stones(cell_plants(e[0], e[1], e[2], e[3], k, e[5]), e[4]))
 	stats["cell_us"] = int(float(Time.get_ticks_usec() - t0) / float(maxi(list.size(), 1)))
 
 
@@ -1085,7 +1093,7 @@ func _floats(shore: Array, home: bool, x: float, z: float, deep: float, u: float
 
 
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
-func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dictionary:
+func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees := PackedVector3Array()) -> Dictionary:
 	var out := {}
 	var ox := float(c.x) * CELL
 	var oz := float(c.y) * CELL
@@ -1439,7 +1447,93 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					var mz := z + (NatureDesign.h2(gi, gj, sal + 24 + more) - 0.5) * step
 					if fld.cell_m(int(floor((mx - fld.x0) * F.INV_CELL)), int(floor((mz - fld.z0) * F.INV_CELL))) >> 2 == F.Mat.SILT:
 						_put(out, kind, mx, fld.surface_at(mx, mz) - 0.012, mz, NatureDesign.h2(gi, gj, sal + 28 + more) * TAU, sc, sy * lerpf(0.85, 1.1, NatureDesign.h2(gi, gj, sal + 32 + more)), tint, rnd)
+	if ring == "near" and not home and not _sheds.is_empty():
+		_fallen(out, rect, fld, subs, trees, look, rects, circles, bare, snowy)
 	return out
+
+
+const LEAF_M := 5.5                   # so far from its trunk a tree's leaves are laid
+
+var _sheds: Array = []                # kinds of tree whose leaves lie on the ground (data `sheds`); none in an old journey
+
+
+## A block's trees have come in: the floor under them is laid anew, where it was laid without them.
+func _trees_came(r: Rect2) -> void:
+	var g := r.grow(LEAF_M)
+	var have: Dictionary = _cells["near"]
+	var ri := RINGS.keys().find("near")
+	for j in range(floori(g.position.y / CELL), floori(g.end.y / CELL) + 1):
+		for i in range(floori(g.position.x / CELL), floori(g.end.x / CELL) + 1):
+			if have.has(Vector2i(i, j)) or _busy.has(Vector3i(i, ri, j)):
+				_again[Vector3i(i, ri, j)] = true
+
+
+## Where the leaves lie: in drifts in the lee of each trunk, and strewn thinner the further from it; and along what the design names
+## (a settlement's `drifts`: [{a, b, deep, side}], a wall or a way's edge with the side they lie on).
+func _fallen(out: Dictionary, rect: Rect2, fld: F, subs: Array, trees: PackedVector3Array, look: RegionBiomeLook, rects: Array, circles: Array, bare: Array, snowy: bool) -> void:
+	var lee := 0.6 + 0.9 * (VLB._vnoise(rect.position.x * 0.012, rect.position.y * 0.012, seed_val + 9400) - 0.5)
+	for t: Vector3 in trees:
+		var kx := int(floor(t.x * 16.0 + 0.5))
+		var kz := int(floor(t.y * 16.0 + 0.5))
+		var sub: Array = subs[clampi(int((t.y - rect.position.y) * 0.5), 0, 3) * 4 + clampi(int((t.x - rect.position.x) * 0.5), 0, 3)]
+		var much := float((sub[0] as Dictionary).get("leaves", 0.0))
+		for i in 34:
+			var u := NatureDesign.h2(kx + i * 31, kz, 4201)
+			if u > much:
+				continue
+			var v := NatureDesign.h2(kx, kz + i * 31, 4202)
+			var w := NatureDesign.h2(kx + i * 17, kz - i * 13, 4203)
+			var heap := i < 11
+			var a := lee + (v - 0.5) * (2.6 if heap else TAU)
+			var d := (0.55 + 2.0 * w * w) * t.z if heap else 0.4 + (LEAF_M - 0.5) * sqrt(w)
+			var p := Vector2(t.x, t.y) + Vector2(cos(a), sin(a)) * d
+			if rect.has_point(p):
+				_leaf_at(out, "leaf_drift" if heap else "litter", p, a + (u / maxf(much, 0.01) - 0.5) * 0.9, lerpf(1.35, 0.7, w) if heap else lerpf(0.9, 1.4, v), fld, look, rects, circles, bare, snowy, v)
+	if not is_instance_valid(region):
+		return
+	for rec: Dictionary in region.design.settlement_recs:
+		for dr: Dictionary in rec.get("drifts", []):
+			var a2: Vector2 = dr["a"]
+			var b2: Vector2 = dr["b"]
+			if not Rect2(a2, Vector2.ZERO).expand(b2).grow(2.0).intersects(rect):
+				continue
+			var along := (b2 - a2).normalized()
+			var off := Vector2(-along.y, along.x) * float(dr.get("side", 1.0))
+			for i in int(a2.distance_to(b2) / 0.6) + 1:
+				var u2 := NatureDesign.h2(int(a2.x * 4.0) + i * 7, int(a2.y * 4.0), 4204)
+				var p2 := a2 + along * (float(i) * 0.6 + (u2 - 0.5) * 0.4) + off * float(dr.get("deep", 0.5)) * (0.35 + 0.5 * u2)
+				if u2 < 0.82 and rect.has_point(p2):
+					_leaf_at(out, "leaf_drift", p2, atan2(off.y, off.x), lerpf(0.7, 1.2, u2), fld, look, rects, circles, bare, snowy, u2)
+
+
+func _leaf_at(out: Dictionary, kind: String, p: Vector2, to: float, big: float, fld: F, look: RegionBiomeLook, rects: Array, circles: Array, bare: Array, snowy: bool, rnd: float) -> void:
+	var mb := fld.cell_m(int(floor((p.x - fld.x0) * F.INV_CELL)), int(floor((p.y - fld.z0) * F.INV_CELL)))
+	var hab := habitat(mb >> 2, fld.river_edge_at(p.x, p.y))
+	if mb < 0 or hab not in ["forest", "open", "lush", "dry"] or fld.road_edge_at(p.x, p.y) < 0.3:
+		return
+	for rc: Rect2 in rects:
+		if rc.grow(0.5).has_point(p):
+			return
+	for kc: Vector3 in circles:
+		if p.distance_to(Vector2(kc.x, kc.y)) < kc.z + 0.5:
+			return
+	if not bare.is_empty() and NaturePlaces.in_bare(bare, p.x, p.y):
+		return
+	var y := fld.surface_at(p.x, p.y)
+	var hr := fld.surface_range(p.x, p.y, 0.4, 0.4)
+	if hr.y - hr.x > 0.55 or _water_over(fld, false, p.x, p.y, y) > 0.0:
+		return
+	if snowy and y > look.snow_from and look.snow_at(p.x, y, p.y, mb | 1) > 0.25:
+		return
+	# It lies on the slope, not level through it: the heap is sheared to the ground's fall.
+	var gx := (fld.surface_at(p.x + 0.4, p.y) - fld.surface_at(p.x - 0.4, p.y)) / 0.8
+	var gz := (fld.surface_at(p.x, p.y + 0.4) - fld.surface_at(p.x, p.y - 0.4)) / 0.8
+	if not out.has(kind):
+		out[kind] = PackedFloat32Array()
+	var c := cos(-to) * big
+	var q := sin(-to) * big
+	var row := PackedFloat32Array([c, 0.0, q, p.x, gx * c - gz * q, big, gx * q + gz * c, y - 0.01, -q, 0.0, c, p.y, 1.0, 1.0, 1.0, rnd])
+	out[kind].append_array(row)
 
 
 const BANK_M := Vector2(4.5, 10.0)     # metres from a stream's edge: all its light, none of it

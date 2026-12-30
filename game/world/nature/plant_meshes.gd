@@ -219,7 +219,7 @@ func arrays() -> Array:
 
 
 ## Every kind the carpet knows. The number is its seed.
-const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, "bank_grass": 617, "bank_stones": 619, "bank_roots": 631, "wind_ridge": 641, "ice_crack": 643,
+const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, "bank_grass": 617, "bank_stones": 619, "bank_roots": 631, "wind_ridge": 641, "ice_crack": 643, "leaf_drift": 647,
 	"grass": 11, "grass_far": 12, "tall": 13, "tall_far": 14, "sedge": 15, "clover": 16, "fern": 17, "bracken": 18,
 	"heather": 19, "reed": 20, "cattail": 21, "wheat": 22, "crop": 23, "ivy": 24, "litter": 25, "needles": 26, "moss": 27,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
@@ -910,6 +910,31 @@ func _make(kind: String) -> void:
 						var b := a + (1.2 if j == 0 else -1.2)
 						leaf(q + Vector3(0, 0.012, 0), Vector3(cos(b), 0.35, sin(b)), 0.075, 0.07, 0.16, pc("ivy", 0), pc("ivy", 1), LEAF, 0.2)
 					p = q
+		"leaf_drift":
+			# Leaves the wind has laid in a heap: a low mound of old brown ones, long across the wind (z), steep to the lee (+x), the new on top.
+			var rim: Array[Vector3] = []
+			var top: Array[Vector3] = []
+			var turf := lin(hx("litter", 5))
+			for i in 12:
+				var a := TAU * float(i) / 12.0
+				var e := Vector3(cos(a) * 0.34, 0.0, sin(a) * 0.62) * rr(0.78, 1.15)
+				rim.append(e + Vector3(0, -0.02, 0))
+				top.append(e * 0.55 + Vector3(0.05, rr(0.07, 0.11), 0))
+			for i in 12:
+				var j := (i + 1) % 12
+				var o := (rim[i] + rim[j]).normalized() + Vector3(0, 1.4, 0)
+				var c0 := dim(turf, rr(0.55, 0.8))
+				_tri(rim[i], top[i], rim[j], o.normalized(), c0, turf, c0, FLAT, 0.0)
+				_tri(top[i], top[j], rim[j], o.normalized(), turf, turf, c0, FLAT, 0.0)
+				_tri(top[i], Vector3(0.05, 0.125, 0), top[j], Vector3.UP, turf, dim(turf, 1.1), turf, FLAT, 0.0)
+			for i in 46:
+				var a := r() * TAU
+				var out := sqrt(r()) * 1.25
+				var p := Vector3(cos(a) * 0.36 * out, 0.0, sin(a) * 0.64 * out)
+				p.y = 0.012 + 0.125 * (1.0 - smoothstep(0.35, 1.05, out)) + rr(0.0, 0.015)
+				var b := r() * TAU
+				var col := lin(hx("litter", int(r() * 0.999 * 6.0)))
+				leaf(p, Vector3(cos(b), rr(-0.12, 0.30), sin(b)), rr(0.07, 0.12), rr(0.05, 0.08), rr(0.05, 0.35), dim(col, 0.8), col, FLAT, 0.0)
 		"litter", "needles":
 			var hues := [hx("litter", 0), hx("litter", 1), hx("litter", 2), hx("litter", 3), hx("litter", 4), hx("litter", 5)] if kind == "litter" else [hx("litter", 6), hx("litter", 7), hx("litter", 8)]
 			for i in (15 if kind == "litter" else 20):
