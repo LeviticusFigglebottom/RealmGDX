@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_wide_bodies, 12:40 UTC. **What is not named here is free.**
 
+**test_wide_bodies WB6: the cure is half done.** Asked in the pillared hall, where the fault was found, 8 ways still go to and fro for ever; with the rule taken out it is 16, so the plant bites now (on e1e0c9f0 it was 0 and 0: another runner's row). The places are quoted below, all about 3 m before the end near (307, 24, 346). All other rows are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wide_bodies | 97889902 | **FAIL** rc=1 | 554 | 3.8 | 0 |
