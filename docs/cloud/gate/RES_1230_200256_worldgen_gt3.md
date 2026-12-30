@@ -1,7 +1,5 @@
-# Result 1230_200256_worldgen_gt3 (part, 1 to come, 20:16 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (final, 20:20 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_towns_whole, only=old_empire:1: ALL GREEN on 508504155c.** SCRIPT ERROR lines: 0. The whole output:
 
@@ -50,12 +48,19 @@ DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 1
 TIME 66672 ms
 ```
 
-5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 182 | 3.0 | 2 |
 | test_quarter_things | PASS | 129 | 3.1 | 2 |
+| test_settlement_placement | **red** | 358 | 3.3 | 2 |
 | test_towns_whole_old_empire_1 | PASS | 136 | 3.2 | 2 |
 | zz_plan_dump.part1 | PASS | 176 | 3.2 | 2 |
 | zz_plan_dump.round2 | PASS | 387 | 3.3 | 3 |
+
+test_settlement_placement:
+```
+FAIL nothing loose, nothing askew: 7 faults { "wall": 1, "hamlet_2": 4, "prop": 2 }
+SUMMARY 1 FAILED
+```
