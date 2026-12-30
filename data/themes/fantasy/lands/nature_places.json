@@ -1,7 +1,15 @@
 {
  "format": "realm-nature-places",
  "schema_version": 1,
- "doc": "What the glades of the woods and the open spots of the country hold (game/world/nature/nature_places.gd). `tables`: kind of set piece -> weight; `biomes`: biome -> table -> weight; `default` for a biome not listed. `radius`: metres of flat, clear ground each kind needs. `dress`: biome -> what its pieces are made of (nature_palette.json `pieces_dress`): no fern, moss or mushroom on them, no birch beside them; where the ground is snow the pieces of any land wear `white`.",
+ "doc": "What the glades of the woods and the open spots of the country hold (game/world/nature/nature_places.gd). `tables`: kind of set piece -> weight; `biomes`: biome -> table -> weight; `default` for a biome not listed. `radius`: metres of flat, clear ground each kind needs. `dress`: biome -> what its pieces are made of (nature_palette.json `pieces_dress`): no fern, moss or mushroom on them, no birch beside them; where the ground is snow the pieces of any land wear `white`. `far_from_homes`: metres a kind keeps from the edge of every settlement: nobody lives with a burnt stand or the slain before his door.",
+ "far_from_homes": {
+  "burnt": 110,
+  "battle": 110,
+  "bones": 60,
+  "great_bones": 60,
+  "dead_tree": 45,
+  "thorn_arch": 45
+ },
  "default": {
   "wood": 1
  },

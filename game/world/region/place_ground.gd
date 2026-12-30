@@ -677,6 +677,10 @@ func _look(kind: String, row: Dictionary, at: Vector2, yaw_in: float, extra: Dic
 		if wet_n < xs.size() / 4 or wet_n > xs.size() * 9 / 10:
 			return _no(g + ":depth")
 		y = float(x["water_y"])
+	elif g == "rise":
+		# The search asked the knoll's top; a wide body stands at the middle height of its whole floor, on a narrow one hardly over its land.
+		if y - (design.design_height(at.x, at.y) - float(x.get("over_m", INF))) < float(row["over"]) - 1.75:
+			return _no("rise:narrow")
 	elif g == "bank":
 		# Its porch lies level before the foot; what rises behind that is the hill.
 		var f := Poi.turn_yaw(yaw, Vector2(0.0, 1.0))

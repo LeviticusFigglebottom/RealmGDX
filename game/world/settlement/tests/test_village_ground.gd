@@ -178,7 +178,7 @@ func _ways_out(d: RegionDesign, sd: int) -> void:
 					var q := mid + Vector2.from_angle(TAU * float(k) / 12.0) * 70.0
 					if not t.tilled().any(func(g2: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(q, g2)):
 						var r2 := r.duplicate()
-						r2["pos"] = q
+						r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)
 						round.append(r2)
 			break
 	var blind := _through(Blind.new(d, places), round, t.tilled())

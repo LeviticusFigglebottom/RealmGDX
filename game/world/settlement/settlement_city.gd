@@ -725,6 +725,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.lk = knobs.get("look", {})
 	b.plots = plots
 	b.style = {"culture": culture, "biome": String(hm.get("biome", "")), "wealth": wealth}
+	if design.country_rev >= RegionSwitch.GROUNDED:
+		b.style["eaves"] = 1
 	cx.lap("ready")
 	# ---- what it holds: the plan's works, the trade's, a landmark, an inn; and its homes.
 	var pwork: Array = SettlementPlanner.plan_work(cplan, r) if not cplan.is_empty() else []
@@ -844,7 +846,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		sq_rect = place["rect"]
 		if not qk.is_empty():
 			place["common"] = qk["common"]
-			place["keep_off"] = Quarter.keep_off(design, hm, pf.get("parish", []))
+			place["keep_off"] = Quarter.keep_off(design, hm, pf.get("kin_places", []))
 			place["ground"] = qk["ground"]
 			var mid4 := poly_mid(place["poly"])
 			if mid4.distance_to(c) > cx.level_r + 5.0:      # past the level the plan keeps for it, it lies as the land there does
@@ -1082,6 +1084,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 					break
 			if on:
 				b.streets.append({"points": rd3["points"], "half_width": float(rd3["half_width"]), "real": true, "ring": false, "lane": false, "from_m": 0.0, "level": 0, "main": true, "road": String(rd3["id"]), "passing": true})
+		var again: Array = []
 		for ps: Dictionary in b.streets:                  # a road that passes through is the town's as far as its own ground goes
 			if not bool(ps.get("passing", false)):
 				continue
@@ -1093,9 +1096,27 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 					if Geometry2D.is_point_in_polygon(q2, b.own_ground):
 						in2.append(q2)
 					elif in2.size() > 5:
-						break
+						if design.country_rev < RegionSwitch.GROUNDED:
+							break
+						again.append([ps, in2])           # it cuts a corner of the town, goes out and comes in again: a street each time.
+						in2 = PackedVector2Array()        # Only the first was laid, and past the second gate the road ended in grass between the houses
+					elif design.country_rev >= RegionSwitch.GROUNDED:
+						in2 = PackedVector2Array()
 				if in2.size() > 5:
-					ps["points"] = in2
+					again.append([ps, in2])
+		var told := {}
+		for run: Array in again:
+			var of: Dictionary = run[0]
+			if told.has(String(of["road"])):
+				var was := b.streets.find(of)
+				of = of.duplicate()
+				b.streets.append(of)
+				of["points"] = run[1]
+				for hb: Dictionary in b.buildings:               # the houses along it front it, not the first stretch far off
+					if int(hb["street"]) == was and SettlementPlanner.poly_dist(hb["door"], run[1]) < SettlementPlanner.poly_dist(hb["door"], b.streets[was]["points"]):
+						hb["street"] = b.streets.size() - 1
+			told[String(of["road"])] = true
+			of["points"] = run[1]
 	for ms2: Dictionary in b.streets:                    # main streets were drawn on to their gates: nothing is set down on those stretches
 		if bool(ms2.get("main", false)):
 			g.add_street(ms2, -2)
@@ -1822,7 +1843,9 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 			blunt.append([here + to_c.normalized() * minf(6.0, to_c.length() * 0.4), ""])
 		elif String(corners[bi][1]) == "w" and to_a.normalized().dot(to_c.normalized()) > -0.1:
 			# The end of a gate's own run: cut the same on both sides, what is left of the run still stands in the gate's line.
-			var cut := minf(6.0, minf(to_a.length(), to_c.length()) * 0.4)
+			# A sharp one (the road runs along the wall, the gate stands across it) is cut deeper, or the two runs behind the cut still meet.
+			var sharp := cx.design.country_rev >= RegionSwitch.GROUNDED and to_a.normalized().dot(to_c.normalized()) > 0.6
+			var cut := minf(6.0, minf(to_a.length(), to_c.length()) * (0.55 if sharp else 0.4))
 			blunt.append([here + to_a.normalized() * cut, "w"])
 			blunt.append([here + to_c.normalized() * cut, "w"])
 		else:

@@ -2607,7 +2607,7 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 		var type := String(run["type"])
 		type = hedge if type == "hedge" else ("dry_wall" if type == "wall" and dry else type)
 		var pts: PackedVector2Array = run["pts"]
-		if type == "fence":
+		if type == "rail":
 			for laid: Dictionary in fences_of(pts, field, seen):
 				for sp: Vector3 in PostRail.spots(laid):
 					counts.append(Vector2(sp.x, sp.z))
@@ -2622,20 +2622,7 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 				PostRail.solid(laid, ff)
 				b_cols[key1] = ff
 			continue
-		var prev := Vector2i(1 << 20, 0)
-		var chain: Array[Vector2i] = []
-		for p: Vector2 in pts:
-			var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
-			if prev.x == (1 << 20):
-				chain.append(c)
-				prev = c
-				continue
-			while prev != c:
-				if prev.x != c.x:
-					prev.x += signi(c.x - prev.x)
-				else:
-					prev.y += signi(c.y - prev.y)
-				chain.append(prev)
+		var chain := cells_of(pts)
 		for k in chain.size():
 			var c2 := chain[k]
 			if seen.has(c2):
@@ -2669,6 +2656,41 @@ func _boundary_pieces(plan: RefCounted) -> Dictionary:
 			b_cols[key2] = bf
 			piece_n += 1
 	return {"batches": b_batches, "cols": b_cols, "counts": counts, "n": piece_n}
+
+
+## The cells of the 0.5 m lattice a run goes through, in order, side by side.
+static func cells_of(pts: PackedVector2Array) -> Array[Vector2i]:
+	var prev := Vector2i(1 << 20, 0)
+	var chain: Array[Vector2i] = []
+	for p: Vector2 in pts:
+		var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
+		if prev.x == (1 << 20):
+			chain.append(c)
+			prev = c
+			continue
+		while prev != c:
+			if prev.x != c.x:
+				prev.x += signi(c.x - prev.x)
+			else:
+				prev.y += signi(c.y - prev.y)
+			chain.append(prev)
+	return chain
+
+
+## Every half metre where a rail of `runs` really stands: the same stretches _boundary_pieces lays (BuiltGround: plants keep off those, not
+## off the whole trail).
+static func rail_spots(runs: Array, f: VoxelTerrainField) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var seen := {}
+	for run: Dictionary in runs:
+		if String(run["type"]) != "rail":
+			for c in cells_of(run["pts"]):
+				seen[c] = true
+			continue
+		for laid: Dictionary in fences_of(run["pts"], f, seen):
+			for sp: Vector3 in PostRail.spots(laid):
+				out.append(Vector2(sp.x, sp.z))
+	return out
 
 
 ## The stretches of post and rail along a run's line (PostRail.lay): it breaks at a road, at the water, on a step of the ground, at the
@@ -2765,7 +2787,17 @@ static func boundary_pick(p_craft: Craft, type: String, chain: Array[Vector2i], 
 			if hsh % 23 == 0:
 				return []
 			return [p_craft.boundary_piece(type, hsh % 4), 0, 0.8]
-	return []                              # post and rail goes by its line, not by cells (PostRail)
+	# The fence of a journey from before the rails (RegionSwitch.rails); the others' goes by its line (PostRail).
+	var c2 := chain[k]
+	var along_x := true
+	if k + 1 < chain.size():
+		along_x = chain[k + 1].x != c2.x
+	elif k > 0:
+		along_x = chain[k - 1].x != c2.x
+	var turn := k > 0 and k + 1 < chain.size() and (chain[k - 1].x != c2.x) != (chain[k + 1].x != c2.x)
+	if k % 4 == 0 or turn:
+		return [p_craft.boundary_piece("fence_post", 0), 0, 0.9]
+	return [p_craft.boundary_piece("fence_rail_x", hsh % 2), 0 if along_x else 1, 0.9]
 
 
 ## Four walls and a lid (no floor), as collision triangles.

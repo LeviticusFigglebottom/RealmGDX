@@ -429,10 +429,14 @@ static func _apart(p: Vector2, m: float, out: Array) -> bool:
 	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
 
 
+func _deck_at(b: String) -> Array:
+	return deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+
+
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6, land := "") -> String:
 	var b := t.biome(at.x, at.y) if land == "" else land
-	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+	var deck := _deck_at(b)
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
 	for n in tries:
@@ -452,7 +456,7 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 ## A kind of the land's deck that finds its own ground near `at`, laid and added to `out`. The reach is the kind's own.
 func _settle(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, how: String, extra := {}) -> bool:
 	var b := t.biome(at.x, at.y)
-	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+	var deck := _deck_at(b)
 	for n in DRAWS:
 		if deck.is_empty():
 			return false

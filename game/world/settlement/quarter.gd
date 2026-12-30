@@ -145,7 +145,7 @@ static func hamlet_kind(r: Dictionary, pf: Dictionary, culture: String, lie: Dic
 	var row: Array = (niches.get(String(pf.get("niche", pf["trade"])), niches.get(String(pf["trade"]), ["farmyard"])) as Array).duplicate()
 	if row.size() > 1 and RealmRng.draw_f01(s, ent, K_KIND, 0) < 0.4:
 		row.push_front(row.pop_at(1))
-	var had: Array = (pf.get("parish", []) as Array).map(func(o: Dictionary) -> String: return String((o["quarters"][0] as Dictionary)["kind"]) if not (o.get("quarters", []) as Array).is_empty() else "")
+	var had: Array = (pf.get("kin_places", []) as Array).map(func(o: Dictionary) -> String: return String((o["quarters"][0] as Dictionary)["kind"]) if not (o.get("quarters", []) as Array).is_empty() else "")
 	for kind: String in row:
 		if not had.has(kind) and _has_ground(kind, lie, pf["fit"]):
 			return kind_of(r, kind, culture)
@@ -719,7 +719,7 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 		place["edge_at"] = at_the_edge(b, place, String((place["common"] as Array)[0]))
 	_passing(b, SettlementCity.poly_mid(poly))
 	if bool(kind.get("core", false)):
-		place["alehouse"] = true                 # a village has its inn
+		place["alehouse"] = true                 # a village has its inn   # theme-lint: ok (a key of quarters.json)
 	if String(place["lies"]) == "bank":             # and the way to the boats before anybody builds across it
 		place["jetty"] = jetty(b, place, gy)
 	place["acres"] = []
@@ -1143,22 +1143,28 @@ static func on_green(st: MarketPlace.Stand) -> void:
 	var folk := String(st.sp.get("people", ""))
 	var want: Array = [(ru["stone"] as Dictionary).get(folk, ru["stone"]["else"])]
 	want.append_array(ru["things"])
-	for n in want.size():
+	for n0 in want.size() * 2:
+		var n := n0 % want.size()
+		var small := n0 >= want.size()                       # a small green with one thing on it: they stand closer, nearer the lines' ends, and a second bench far from the first is one too
+		if small and st.pieces.filter(func(o: Dictionary) -> bool: return String(o["by"]) == "worn").size() >= 2:
+			break
 		var type := String(want[n])
-		if n > 0 and st.pieces.any(func(o: Dictionary) -> bool: return String(o["type"]) == type):
+		if n > 0 and not small and st.pieces.any(func(o: Dictionary) -> bool: return String(o["type"]) == type):
 			continue
 		var h := st.half(type)
 		var at0 := int(RealmRng.draw_f01(cx.s, cx.ent, K_GREEN, n) * float(lines.size()))
 		var done := false
 		for q in lines.size():
 			var line2: PackedVector2Array = lines[(at0 + q) % lines.size()]
-			for step in range(line2.size() / 4, line2.size() - 2):
+			for step in range(1 if small else line2.size() / 4, line2.size() - 2):
 				var p := line2[step]
 				var tg := (line2[step + 1] - p).normalized()
 				for sg: float in [1.0, -1.0]:
 					var out := Vector2(-tg.y, tg.x) * sg
 					var at := p + out * (0.7 + 0.45 + h.y)
-					if done or st.stood.any(func(s0: Array) -> bool: return (s0[0] as Vector2).distance_to(at) < 5.0 + h.x) or not st.can(type, at, -out, 0.6):
+					if small and st.pieces.any(func(o2: Dictionary) -> bool: return String(o2["type"]) == type and (o2["pos"] as Vector2).distance_to(at) < 12.0):
+						continue
+					if done or st.stood.any(func(s0: Array) -> bool: return (s0[0] as Vector2).distance_to(at) < (2.5 if small else 5.0) + h.x) or not st.can(type, at, -out, 0.6):
 						continue
 					st.put(type, at, -out, "worn")
 					done = true

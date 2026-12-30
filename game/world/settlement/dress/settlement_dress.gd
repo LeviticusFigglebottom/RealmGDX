@@ -492,7 +492,15 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 		var door: Vector2 = b["door"]
 		var stq: Dictionary = rec["streets"][int(b["street"])]
 		var reach := maxf(SettlementPlanner.poly_dist(door, stq["points"]) - float(stq["half_width"]), 0.0) + 0.5
-		cx.paths.append([b["pos"], door + fdir * reach, String(b["id"])])
+		var walk: PackedVector2Array = b.get("path", PackedVector2Array())
+		if cx.laid and walk.size() > 1:
+			# The path as it is walked. Drawn straight ahead as far as the street is off, it ran through the houses across the way, and an
+			# inn four doors along had no wall free of it.
+			cx.paths.append([b["pos"], door + fdir * minf(reach, 1.5), String(b["id"])])
+			for q0 in range(1, walk.size()):
+				cx.paths.append([walk[q0 - 1], walk[q0], String(b["id"])])
+		else:
+			cx.paths.append([b["pos"], door + fdir * reach, String(b["id"])])
 	# The planner's plot hook: what each plot keeps free (the apron before the door, every step of the real door path,
 	# the strip along the street). Solid to all the dressing; the plot's own yard ring may close round its own.
 	for pl: Dictionary in SettlementPlanner.plots_of(rec):
@@ -1152,6 +1160,48 @@ static func _never_bare(cx: _Cx, b: Dictionary, before: int) -> void:
 		for off: float in [0.0, 0.4, 0.8, 1.2]:
 			if cx.n_props == before:
 				cx.lean("bench", b, ["front", "back", "right", "left"], 0.2, Rect2(), off, 1.0)
+		if cx.n_props == before:
+			_next_to_it(cx, b)
+
+
+## A house in a closed row has no hand of ground of its own: a pile its neighbour set down against this very wall is this house's,
+## when the neighbour has others.
+static func _next_to_it(cx: _Cx, b: Dictionary) -> void:
+	var near: Dictionary = {}
+	var best := 0.6
+	var turned := false
+	var of := {}
+	for id: String in cx.out:
+		for p: Dictionary in cx.out[id]["props"]:
+			of[String(p["of"])] = int(of.get(String(p["of"]), 0)) + 1
+	for id2: String in cx.out:
+		for p2: Dictionary in cx.out[id2]["props"]:
+			if int(of[String(p2["of"])]) < 2 or not ["barrels", "crates", "woodpile", "flower_tubs", "bench", "plank_stack"].has(String(p2["type"])):
+				continue
+			var h: Vector2 = p2["half"]
+			var fd := _facing(b)
+			var sd := Vector2(-fd.y, fd.x)
+			var v := (p2["pos"] as Vector2) - (b["pos"] as Vector2)
+			var hl := SettlementPlanner.own_half(b)
+			var n := sd * signf(v.dot(sd)) if absf(v.dot(sd)) - hl.x > absf(v.dot(fd)) - hl.y else fd * signf(v.dot(fd))
+			var faces: Vector2 = p2["dir"] if p2.has("dir") else SitePlan.turn(int(p2["rot"]), Vector2(0, 1))
+			if absf(faces.dot(n)) < 0.95:
+				continue                                 # it stands sideways to this wall
+			var off := INF
+			for fr: Rect2 in SettlementCity.foot_of(b):
+				var gap := ((p2["pos"] as Vector2) - fr.get_center()).abs() - fr.size * 0.5 - h
+				off = minf(off, Vector2(maxf(gap.x, 0.0), maxf(gap.y, 0.0)).length())
+			if off < best:
+				best = off
+				near = p2
+				turned = faces.dot(n) < 0.0
+	if not near.is_empty():
+		near["of"] = String(b["id"])
+		if turned:                                       # its back to this wall now
+			near["rot"] = (int(near["rot"]) + 2) & 3
+			if near.has("dir"):
+				near["dir"] = -(near["dir"] as Vector2)
+		cx.n_props += 1
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1501,6 +1551,7 @@ static func audit(design: RegionDesign) -> Array:
 			out.append("%s: %d name boards (one wanted)" % [id, boards])
 		var things: Array = []           # [label, Rect2 (upright, round it), its front if it has one of its own, half sizes to that front]
 		var per_plot := {}
+		var laid0 := on_laid(design)
 		for st2: Dictionary in by_set.get(id, []):
 			for p: Dictionary in st2["dress"]["props"]:
 				var h: Vector2 = p["half"]
@@ -1548,6 +1599,10 @@ static func audit(design: RegionDesign) -> Array:
 				var reach := maxf(SettlementPlanner.poly_dist(door, stb["points"]) - float(stb["half_width"]), 0.0)
 				if rc.grow(0.75).has_point(door):
 					out.append("%s: %s blocks the door of %s" % [id, String(th[0]), String(b["id"])])
+				elif laid0 and (b.get("path", PackedVector2Array()) as PackedVector2Array).size() > 1:      # the path that is walked, not the bee's line to its street
+					var walk: PackedVector2Array = b["path"]
+					if range(1, walk.size()).any(func(q0: int) -> bool: return seg_hits(walk[q0 - 1], walk[q0], rc, 0.9)):
+						out.append("%s: %s stands on the door path of %s" % [id, String(th[0]), String(b["id"])])
 				elif seg_hits(door, door + fdir * reach, rc, 0.9):
 					out.append("%s: %s stands on the door path of %s" % [id, String(th[0]), String(b["id"])])
 				if (b["pos"] as Vector2).distance_to(mid) < 40.0 and in_house(b, rc, th[2], th[3], -0.5):
@@ -1799,7 +1854,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cells: PackedVector2Array = ch["cells"]
 		var ys: PackedFloat32Array = ch["ys"]
 		var kind := String(ch["kind"])
-		if kind == "fence" or kind == "wattle":
+		if (kind == "fence" or kind == "wattle") and RegionSwitch.rails():
 			var foot := func(x: float, z: float) -> float:
 				var near := INF
 				var y0 := 0.0
@@ -1828,8 +1883,11 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			var ends := q == 0 or q == chain.size() - 1
 			var hsh := int(VoxelOverworld._h2(c2.x, c2.y, int(ch["seed"]) + 77) * 1000.0)
 			var pick: Array = []
-			if ends and kind != "wall":
-				pick = [craft.boundary_piece("rail_post", 0), 0, 0.9]
+			if kind == "wattle":                     # (before the rails: hurdle by hurdle, turned along the run)
+				var nb := chain[q + 1] if q + 1 < chain.size() else (chain[q - 1] if q > 0 else c2)
+				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 1.1]
+			elif ends and kind != "wall":
+				pick = [craft.boundary_piece("rail_post" if RegionSwitch.rails() else "fence_post", 0), 0, 0.9]
 			else:
 				pick = VoxelOverworld.boundary_pick(craft, kind, chain, q, hsh)
 			if pick.is_empty():
@@ -1925,6 +1983,10 @@ static func add_trees(sites: Array, gen: VoxelOverworld, buckets: Dictionary, r:
 			var xf: Transform3D = gen._xf(x, z, int(t[3]))
 			var foot: Vector2 = gen.field.surface_range(x, z, 0.35, 0.35)
 			xf.origin.y = foot.x - (0.0 if foot.x == foot.y else 0.06)
+			if is_instance_valid(gen.page_flora):
+				vname = String(gen.page_flora.call(&"kept_tree", vname, is_tree, x, z, foot.x))
+				if vname == "":
+					continue
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / VoxelOverworld.REGION_M), int((z + 256.0) / VoxelOverworld.REGION_M), vname]

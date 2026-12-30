@@ -55,6 +55,12 @@ static func on() -> bool:
 	return of(_now)
 
 
+## Post and rail by its line, whole runs only (PostRail), came with number 3. A journey begun before it keeps every fence as it stood:
+## the old pieces on their cells, the old runs along Belorgard's trails and yards, and with them the plants that grew clear of those.
+static func rails() -> bool:
+	return _told(_now) >= GROUNDED
+
+
 ## This journey is the one being played now. Lists read under the other answer are read anew.
 static func play(rev: int) -> void:
 	var was := on()

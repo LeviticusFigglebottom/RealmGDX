@@ -127,8 +127,10 @@ func _run() -> void:
 					past._drop(String(r["id"]))
 				past._start(r)
 				shaping += 1
+			RumourBook.register(lv.session).slot(lv.local_slot)["planted"] = true
 			_ok(seen > 0 and shaping == 2, "the new one has uncovered %d squares round the old one's windmill, %d forms are being shaped" % [seen, shaping])
 			_ok(bool(lv.action_quick_load().get("ok", false)), "the old journey is opened inside the running new one")
+			_ok(not RumourBook.register(lv.session).slot(lv.local_slot).has("planted"), "and nothing that was heard in the new one is known in it")
 			await _wait(90)
 			ValleyEarth.of(lv).settle()                  # what hands dug opens piece by piece (its _process): a machine under load had not done it in 90 ticks
 			await process_frame

@@ -30,6 +30,16 @@ var _home_as := {}                    # what stands in Belorgard where another c
 var _snow: Array[PackedFloat64Array] = []      # per biome: its snow (RegionBiomeLook.snow_of)
 var _snow_from := INF                 # no snow lies lower than this
 var _snow_as := {}                    # what stands in a kind's place where the ground is snow (data `snow_as`); a kind that stays is not in it
+## A journey keeps the plants of the country it was begun on: the gathered lands, the wide groves and the clear ground round homes hold
+## from this country number on (RegionSwitch). `from_rev` is moved by pictures alone, which look at the new lands before the number is there.
+const LANDS_FROM := 3
+static var from_rev := LANDS_FROM
+var late := false
+
+static func of_late(d: RegionDesign) -> bool:
+	return is_instance_valid(d) and d.country_rev >= from_rev
+
+
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -53,11 +63,20 @@ func _init(p_design: RegionDesign, p_data: Dictionary, p_seed := 0, home_land :=
 	var seen := {}
 	var ids: Array = Array(design.biome_ids) if is_instance_valid(design) else []
 	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(data, ids, "its trees and bushes").get("biomes", {})
+	late = of_late(design)
+	_wide = late
+	var rows: Dictionary = data.get("biomes_3", {}) if late else {}
 	for id: Variant in ids:
-		var e: Variant = table.get(String(id))
+		var e: Variant = rows.get(String(id), table.get(String(id)))
 		if e is Dictionary:
 			var ed := _prepare(e)
 			entries.append(ed)
+			for fd: Array in ed["gather"]:
+				for gv: String in ((fd[0] as Array)[0] as Array) + (fd[5] as Array):
+					seen[gv] = true
+			for yl: Array in ed["yard"]:
+				for yv: String in yl[0]:
+					seen[yv] = true
 			for key in ["trees", "under", "rocks", "waterside", "shore"]:
 				for v: String in (ed[key] as Array)[0]:
 					seen[v] = true
@@ -189,6 +208,19 @@ func in_snow(got: Array, x: float, z: float, y: float, gi: int, gj: int, s: int)
 	return [v, bool(got[1])] if v != "" else [""]
 
 
+## The tree or shrub `v` of a settlement's people, as it stands in this land (data `yard`: no spruce in a savanna village) and in its snow.
+func kept_tree(v: String, is_tree: bool, x: float, z: float, y: float) -> String:
+	if not late:
+		return v
+	var gi := int(floor(x * 2.0))
+	var gj := int(floor(z * 2.0))
+	var bi := biome_at(x, z)
+	var e: Variant = entries[bi] if bi >= 0 and bi < entries.size() else null
+	var own: Array = (e as Dictionary)["yard"] if e is Dictionary else []
+	var got := _draw(own[0 if is_tree else 1], _h2(gi, gj, 563)) if not own.is_empty() else v
+	return String(in_snow([got, is_tree], x, z, y, gi, gj, 569)[0])
+
+
 ## How far the ground may rise over the 1.4 m of a plant's foot (m). Birch, pine and rowan hold on to a steep slope, a beech does not
 ## (data `climbs`, degrees). `STEP_M`: the ground goes up in steps, so a slope's rise is read a step too high now and then.
 func climb(v: String) -> float:
@@ -212,6 +244,13 @@ static func _prepare(e: Dictionary) -> Dictionary:
 		e["shore"] = SHORE
 	for key in ["trees", "under", "rocks", "waterside", "shore", "far_trees"]:
 		out[key] = _tally(e.get(key, {}))
+	var fields: Array = []
+	for g: Dictionary in e.get("gather", []):
+		fields.append([_tally(g["of"]), float(g["scale"]), float(g["cut"]), float(g["p"]), bool(g.get("tree", false)), g.get("field", []), float(g.get("group_m", g.get("field_m", 24.0))),
+				float(g.get("band", 0.0)), g.has("group_m"), float(g.get("own", 0.0))])     # `band`: along the line where the noise is `cut`, that far to both sides. `group_m`: round middles, so wide. `own`: only where the ground is so much this land's
+	out["gather"] = fields
+	var yd: Dictionary = e.get("yard", {})
+	out["yard"] = [_tally(yd["trees"]), _tally(yd["under"])] if not yd.is_empty() else []
 	return out
 
 
@@ -241,6 +280,7 @@ static func _draw(list: Array, u: float) -> String:
 
 const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): the near mix up to x, `far_trees` alone past y
 const STEP_M := 0.25
+const LONE_SHARE := 0.25              # of what gathers, so much stands scattered besides
 const RIM_FW := 0.55                  # woods thinner than this are an edge (data `rim`)
 var _climbs := {}
 const SPOIL_M := 45.0
@@ -373,10 +413,144 @@ func town_tree(v: String) -> String:
 	return v if String(to[0]) == "" or String(to[0]).begins_with(".") else String(to[0])
 
 
+## A field of fallen stone (data `field`: large, medium, rubble) and what of it lies in this cell: a kind, "" for ground it keeps open,
+## "-" where no field is. The middles are the high corners of the gather's own noise, shifted. One or two large blocks lie there, medium
+## ones round them, rubble at the rim and farther out downhill, and past the large blocks a way stays open for a horse.
+func _in_field(fd: Array, k: int, x: float, z: float, gi: int, gj: int, s: int, ns: int) -> String:
+	var kinds: Array = fd[5]
+	var p := Vector2(x, z)
+	var near := fields_near(fd, k, p, ns)
+	if _lanes:
+		for other: Array in near:                          # where two fields meet, neither lies in the other's lane
+			if p.distance_to(other[0] as Vector2) <= float(other[1]) and lane_off(other, p) < LANE_M + 0.6:
+				return ""
+	for fld: Array in near:
+		var mid: Vector2 = fld[0]
+		var r := float(fld[1])
+		var way: Vector2 = fld[2]
+		var d := p - mid
+		var off := lane_off(fld, p) if _lanes else 99.0
+		var out := d.length()
+		var fall := _fall_at(mid)
+		var ahead := d.dot(fall)
+		if ahead > 0.0:                                    # rubble rolls: the field reaches half as far again down the slope
+			out = Vector2((d - fall * ahead).length(), ahead / FIELD_DOWN).length()
+		if out > r:
+			continue
+		if off < LANE_M:
+			return ""
+		var cell := Vector2i(gi, gj)
+		var second := mid - way.orthogonal().rotated(float(fld[4]) - 0.5) * 7.5
+		if off > 4.4 and (cell == _cell_of(mid) or (float(fld[3]) < 0.5 and cell == _cell_of(second))):
+			return String(kinds[0])
+		var u := _h2(gi, gj, s + 541 + k)
+		if off > 3.6 and d.length() > 3.2 and d.length() < 0.52 * r and u < 0.20:
+			return String(kinds[1])
+		var rim := clampf((out / r - 0.35) / 0.65, 0.0, 1.0)
+		if off > 3.0 and out > 0.35 * r and u < float(fd[3]) * (1.0 - 0.75 * rim):
+			return String(kinds[2])
+		return "" if out < 0.6 * r else "-"
+	return "-"
+
+
+## How much of the ground at (x, z) is land `bi`, 0..1.
+func _share_of(bi: int, x: float, z: float) -> float:
+	if not is_instance_valid(design):
+		return 1.0
+	var w := design.biome_weights(x, z)
+	var tot := 0.0
+	for v: float in w:
+		tot += v
+	return w[bi] / maxf(tot, 0.0001) if bi < w.size() else 0.0
+
+
+## How likely a tree stands at p for the groups near it (data `group_m`): a few close together, then open ground. Every second cell is
+## asked, so no two grow into each other.
+func _in_group(fd: Array, k: int, p: Vector2, ns: int) -> float:
+	var best := 0.0
+	for grp: Array in fields_near(fd, k, p, ns):
+		best = maxf(best, 1.0 - p.distance_squared_to(grp[0] as Vector2) / (float(grp[1]) * float(grp[1])))
+	return best * 2.0 * float(fd[3])
+
+
+## The fields that may reach p: [middle, radius, the way of its lane, two draws for a second large block].
+func fields_near(fd: Array, k: int, p: Vector2, ns: int) -> Array:
+	var out: Array = []
+	var at := float(fd[1])
+	var cut := float(fd[2]) + 0.08
+	var nx := int(floor(p.x * at + 11.0 + float(k) * 5.0))
+	var nz := int(floor(p.y * at - 3.0))
+	for cz in range(nz - 1, nz + 3):
+		for cx in range(nx - 1, nx + 3):
+			var high := ValleyLandscapeBuilder._hash2(cx, cz, ns)
+			if high < cut:
+				continue
+			var mid := Vector2((float(cx) - 11.0 - float(k) * 5.0) / at + (_h2(cx, cz, ns + 400) - 0.5) * 18.0, (float(cz) + 3.0) / at + (_h2(cx, cz, ns + 401) - 0.5) * 18.0)
+			var r := float(fd[6]) * (0.7 + 0.3 * minf((high - cut) / 0.2, 1.0))
+			if p.distance_to(mid) <= r * FIELD_DOWN:
+				out.append([mid, r, Vector2.from_angle(_h2(cx, cz, ns + 402) * TAU), _h2(cx, cz, ns + 403), _h2(cx, cz, ns + 404)])
+	return out
+
+
+## How far p lies from the middle of the lane through a field.
+static func lane_off(fld: Array, p: Vector2) -> float:
+	var d: Vector2 = p - (fld[0] as Vector2)
+	var way: Vector2 = fld[2]
+	return absf(d.dot(way.orthogonal()) - 7.0 - 2.0 * sin(d.dot(way) * 0.15))
+
+
+const LANE_M := 2.4                    # half the lane a horse has through a field of stone
+var _lanes := true                     # false only where a test plants the fault
+
+
+const FIELD_DOWN := 1.5                # how much farther a field reaches down its slope than across it
+
+
+## Which way the ground falls at p, a unit vector; zero on level ground.
+func _fall_at(p: Vector2) -> Vector2:
+	if not is_instance_valid(design):
+		return Vector2.ZERO
+	var g := Vector2(design.design_height(p.x - 8.0, p.y) - design.design_height(p.x + 8.0, p.y), design.design_height(p.x, p.y - 8.0) - design.design_height(p.x, p.y + 8.0))
+	return g.normalized() if g.length() > 0.8 else Vector2.ZERO
+
+
+## The seed of whatever is wider than a plant (groves, clumps, fields of stone). `s` is the page's own, another on each page: a grove
+## drawn with it ended in a straight line at the page's edge, and a field of stone lost its other half there.
+func _over(s: int) -> int:
+	return design.seed_val if _wide and is_instance_valid(design) else s
+
+
+var _wide := true                      # false only where a test plants the fault
+
+
+static func _cell_of(p: Vector2) -> Vector2i:
+	return Vector2i(((p + Vector2(256.0, 256.0)) / VoxelOverworld.SCATTER_M).floor())
+
+
+## By a settlement a dead tree is firewood before it falls: none stands or lies there.
+const HOMES_M := 45.0
+
+
+func _by_homes(x: float, z: float) -> bool:
+	if not is_instance_valid(design):
+		return false
+	for rec: Dictionary in design.settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(Vector2(x, z)) < float(rec.get("radius", 0.0)) + HOMES_M:
+			return true
+	return false
+
+
 func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
 	var fw := clampf(float(b["forest_weight"]) * float(e.get("forest_mul", 1.0)) + float(e.get("forest_add", 0.0)), 0.0, 0.95)
 	if float(b.get("reed_weight", 0.0)) > 0.5:
 		fw = 0.0                                       # the river's own edge: reeds and cover only
+	if float(b.get("reed_weight", 0.0)) <= 0.25:
+		var gs0: Array = e["gather"]
+		for k0 in gs0.size():
+			if not ((gs0[k0] as Array)[5] as Array).is_empty():
+				var fell := _in_field(gs0[k0], k0, x, z, gi, gj, s, _over(s) + 251 + bi * 13 + k0)
+				if fell != "-":
+					return [fell, false] if fell != "" else [""]
 	var rw := float(b["rock_weight"])
 	var waterside := String(b["tree_species"]) == "willow" and not ((e["waterside"] as Array)[0] as Array).is_empty()
 	var p_tree := 0.0
@@ -389,7 +563,7 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 					p_tree *= float(b["copse"])
 		"groves":
 			var gs := float(e.get("grove_scale", 0.035))
-			var grove := ValleyLandscapeBuilder._vnoise(x * gs + 3.0, z * gs - 7.0, s + 227 + bi * 13)
+			var grove := ValleyLandscapeBuilder._vnoise(x * gs + 3.0, z * gs - 7.0, _over(s) + 227 + bi * 13)
 			p_tree = float(e.get("grove_p", 0.5)) * (0.6 + fw) if grove > float(e.get("grove_cut", 0.6)) else 0.0
 		"scattered":
 			p_tree = float(e.get("scatter_p", 0.005)) * (0.5 + fw * 2.0)
@@ -472,14 +646,32 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			var mu := _h2(gi, gj, s + 507)
 			if mu < md.x * 0.55 and (moods.get("fey_in", []) as Array).has(bid):
 				v = String(e.get("fey_tree", "blossom")) if mu < md.x * 0.47 else "giant_cap_teal"
-			elif mu < md.y * 0.48 and (moods.get("stark_in", []) as Array).has(bid):
+			elif mu < md.y * 0.12 and (moods.get("stark_in", []) as Array).has(bid) and not (late and _by_homes(x, z)):
 				# A wood that has lost heart: one tree in fifteen is dead, not every third one, and some of those lie.
-				v = "oak_dead" if mu < md.y * 0.07 else ("charred_snag" if mu < md.y * 0.08 else v)
-				if mu >= md.y * 0.08 and mu < md.y * 0.12:
+				v = "oak_dead" if mu < md.y * 0.07 else "charred_snag"
+				if mu >= md.y * 0.08:
 					return ["deadfall", false]
 			if bid != "home" and _dead_as.has(v):
 				v = _draw(_dead_as[v], _h2(gi, gj, s + 511))       # no two dead trunks beside each other are one shape
 		return [v, true] if v != "" else [""]
+	# What gathers in this land (data `gather`): hoodoos in groves, boulders in fields, cacti in gardens, and open ground between them.
+	var gathers: Array = e["gather"]
+	for k in gathers.size():
+		var fd: Array = gathers[k]
+		if not (fd[5] as Array).is_empty():
+			continue                                       # a field with a middle: _in_field
+		if float(fd[9]) > 0.0 and _share_of(bi, x, z) < float(fd[9]):
+			continue                                       # ice stands on ice, not on the meadow the land runs out into
+		if bool(fd[8]):
+			if posmod(gi + gj, 2) == 0 and _h2(gi, gj, s + 541 + k) < _in_group(fd, k, Vector2(x, z), _over(s) + 251 + bi * 13 + k) * flora_k:
+				return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
+			continue
+		var at := float(fd[1])
+		var over := ValleyLandscapeBuilder._vnoise(x * at + 11.0 + float(k) * 5.0, z * at - 3.0, _over(s) + 251 + bi * 13 + k) - float(fd[2])
+		var band := float(fd[7])
+		var thick_here := over / 0.08 if band <= 0.0 else 2.0 - 2.0 * absf(over) / band
+		if thick_here > 0.0 and _h2(gi, gj, s + 541 + k) < float(fd[3]) * minf(thick_here, 1.0) * flora_k:
+			return [_draw(fd[0], _h2(gi, gj, s + 547 + k)), bool(fd[4])]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:
 		# Along the water: reeds in stands and a stone here and there, so a bank is never a bare lip.
@@ -504,5 +696,8 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 			v2 = _draw(rocks, _h2(gi, gj, s + 8))
 		else:
 			v2 = _draw(e["under"], _h2(gi, gj, s + 9))
+		for fd2: Array in gathers:                       # what gathers stands by itself only now and then, or no group is seen
+			if ((fd2[0] as Array)[0] as Array).has(v2) and _h2(gi, gj, s + 557) > LONE_SHARE:
+				return [""]
 		return [v2, false] if v2 != "" else [""]
 	return [""]
