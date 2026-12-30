@@ -1179,3 +1179,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 14:32 UTC: GT3 takes of 1230_142919_worldgen (b03e855c): test_every_script_loads test_earth_ground test_dg_earth_e2e test_campcraft_hearth_integrated. Results in RES_1230_142919_worldgen_gt3.md.
 - 2026-12-30 14:33 UTC: GT3 takes of 1230_143219_rooms (b7c066f7): test_site_shell test_vault_interior_cut test_every_script_loads test_valley_site_dungeon_mount. Results in RES_1230_143219_rooms_gt3.md.
 - 2026-12-30 14:34 UTC: GT3 takes of 1230_143339_worldgen (b03e855c): test_settlement_dress test_quarter_edge test_settlement_doors test_settlement_planner. Results in RES_1230_143339_worldgen_gt3.md.
+- 2026-12-30 14:39 UTC: GT3 takes of 1230_143848_lens12 (8342a51d): test_big_foe_camera test_hero_framing test_camera_lock_mouse test_tight_camera test_lock_sight. Results in RES_1230_143848_lens12_gt3.md.
