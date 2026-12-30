@@ -5,7 +5,7 @@
 
 - `test_lord_bodies`: 374 of 375; red **TOLD, 30 of 71 strokes stand clear for less than the 0.39 s the row takes** (0.4 less a hair). They fall into two sorts:
   - **Six are really too short:** hive_queen rear2 **0.07 s**, rime_wight rear2 **0.07**, ember_wyrm rear2 **0.09**, house_founder rear **0.20**, flood_spirit rear **0.28** (all at 0.63 s), goblin_warchief rear2 0.30 (at 0.74 s).
-  - The other 24 stand clear for 0.36 to 0.38 s, one or two hundredths under the bar: most lords' `rear` and `blow` at the new floor of 0.63 s, and the smugglers' `rear` at 0.66 s. One step more in `tell_s`, or 0.38 as the bar, settles all of them but the few at 0.36 and 0.37.
+  - The other 24 stand clear for 0.36 to 0.38 s, one or two hundredths under the bar: most lords' `rear` and `blow` at the new floor of 0.63 s, and the smugglers' `rear` at 0.66 s. 17 of them say 0.38, five 0.37 and two 0.36 (both the rat king's).
   - Both planted rows bite.
 - `test_every_script_loads`: green.
 
