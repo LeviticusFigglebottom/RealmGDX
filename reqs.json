@@ -270,5 +270,89 @@
  "1229_213514_motion-r29u_gt3": {
   "branch": "claude/prod-motion-r29",
   "commit": "4c6749555"
+ },
+ "1229_213848_people_gt3": {
+  "branch": "claude/prod-people-first-r29",
+  "commit": "dbc04a022"
+ },
+ "1229_214604_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "f38629ce7"
+ },
+ "1229_215142_creatures_gt3": {
+  "branch": "claude/prod-creatures-b11",
+  "commit": "568b3a325"
+ },
+ "1229_215325_nature_gt3": {
+  "branch": "claude/prod-nature-b11",
+  "commit": "5b7d06046"
+ },
+ "1229_220150_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "1910017e3"
+ },
+ "1229_220153_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "216d902f2"
+ },
+ "1229_220927_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "216d902f2"
+ },
+ "1229_221720_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "3c6dca3ca"
+ },
+ "1229_221722_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "3c6dca3ca"
+ },
+ "1229_222223_creatures_gt3": {
+  "branch": "claude/prod-creatures-b11",
+  "commit": "568b3a325"
+ },
+ "1229_222413_lead-core_gt3": {
+  "branch": "claude/cloud-z-r29",
+  "commit": "6cde80064"
+ },
+ "1229_225427_ui-second_gt3": {
+  "branch": "claude/prod-ui-r29-second",
+  "commit": "fa65f3d6e"
+ },
+ "1229_225045_weapons-round2_gt3": {
+  "branch": "claude/prod-weapons-round2-1229",
+  "commit": "13c50cfae"
+ },
+ "1230_003713_ui-round2_gt3": {
+  "branch": "claude/prod-ui-r29-second",
+  "commit": "7ee51b289"
+ },
+ "1230_005942_ui-final2_gt3": {
+  "branch": "claude/prod-ui-r29-second",
+  "commit": "160fd36d9"
+ },
+ "1230_014844_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "b805e15f5"
+ },
+ "1230_020909_ui-told3_gt3": {
+  "branch": "claude/prod-ui-r29-second",
+  "commit": "b7bd3dea2"
+ },
+ "1230_024912_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "ca231694a"
+ },
+ "1230_032127_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "b05aa9e49"
+ },
+ "1230_032233_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "ad7cfc7d8"
+ },
+ "1230_034059_people_gt3": {
+  "branch": "claude/prod-people-dead2-r29",
+  "commit": "0bf6d0413"
  }
 }

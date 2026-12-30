@@ -14,7 +14,7 @@ rows=[l.rstrip('\n') for l in open(W+'core.list')][:1093]
 mine=[(k+1,rows[k]) for k in range(part-1,len(rows),6)]
 n='1229_222413_lead-core_gt3'; un=0; big=0; tot=0; cp={}
 for k,l in mine:
-    kind,name,rest=re.match(r'(\S+)\s+(.+?)\s+((?:res://|-).*)$',l).groups()
+    kind,name,rest=re.match(r'(\S+)\s+(.+?)\s{2,}((?:res://|-).*)$',l).groups()
     lab=re.sub(r'\W+','_',name).strip('_')
     if kind=='PY': cmd='python3 '+rest; mem=.5
     else:

@@ -21,7 +21,7 @@ while True:
         except ProcessLookupError: pass
         j['fh'].close(); txt=open(j['log'],errors='replace').read() if os.path.exists(j['log']) else ''
         v='PASS' if rc==0 else ('guard' if cut else ('killed (memory?)' if rc in(-9,137) else 'red'))
-        d=dict(name=j['name'],verdict=v,rc=rc,sec=round(el),peak=round(j['peak'],1),se=txt.count('SCRIPT ERROR'),leak='leaked at exit' in txt,beside=j['beside'],end=time.strftime('%H:%M',time.gmtime()))
+        d=dict(name=j['name'],verdict=v,rc=rc,sec=round(el),peak=round(j['peak'],1),se=('\n'+txt).count('\nSCRIPT ERROR'),leak='leaked at exit' in txt,beside=j['beside'],end=time.strftime('%H:%M',time.gmtime()))
         json.dump(d,open(j['log'][:-4]+'.json','w')); shutil.rmtree(j['xdg'],ignore_errors=True)
         del run[pid]; print(time.strftime('%H:%M:%S',time.gmtime()),j['req'],d,flush=True)
     for f in sorted(glob.glob(W+'/q/*.json')):
