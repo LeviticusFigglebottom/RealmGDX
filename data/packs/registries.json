@@ -4057,6 +4057,11 @@
    ]
   },
   {
+   "id": "surfacing.place_voices",
+   "match": "surfacing/place_voices.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.place_kin",
    "match": "surfacing/place_kin.json",
    "collections": []
