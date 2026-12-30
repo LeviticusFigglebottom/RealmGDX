@@ -84,9 +84,14 @@ func _run() -> void:
 		cam.global_position = eye
 		cam.look_at((e["pos"] as Vector3) + Vector3(0.0, 1.1, 0.0))
 		cam.current = true
+		v.player_actor.visible = false
+		RenderingServer.render_loop_enabled = false          # nothing is drawn while the bodies are made (a box without a GPU); on again for the picture
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 9000 or v.world.is_held(v.player_actor):
 			await process_frame
+		for l: Node in root.find_children("*", "CanvasLayer", true, false):      # the loading card came back when he was set down
+			(l as CanvasLayer).visible = false
+		RenderingServer.render_loop_enabled = true
 		root.disable_3d = false
 		cam.current = true
 		for _i in 4:
@@ -94,6 +99,11 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(String(o["out"]).path_join("way_%s.png" % kind))
 		root.disable_3d = true
+		var f := wm._fire
+		if f != null:
+			print("  the fire at %s, ground there %.2f, seen %s; tick %s" % [f.global_position.snappedf(0.01), v.world.ground_y_at(f.global_position.x, f.global_position.z), f.is_visible_in_tree(), e.get("state")])
+			for n: Node in f.find_children("*", "", true, false):
+				print("    ", n, " ", (n as Node3D).global_position.snappedf(0.01) if n is Node3D else "")
 		print("%s at %s, %s %s" % [kind, (e["pos"] as Vector3).snappedf(0.1), v.session.weather_sim.surface_land(), WeatherActs.state(v)])
 	await LJ.finish(self, j)
 	quit()
