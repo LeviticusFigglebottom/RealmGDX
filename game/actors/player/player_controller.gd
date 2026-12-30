@@ -1562,6 +1562,7 @@ const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ce
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
 const WALL_AHEAD_S := 0.4           # so far ahead it looks where its arm is swinging, and comes in for what is there at
+const WALL_OVER_MPS := 4.5
 const WALL_GRAZE := 0.05            # rad
 const WALL_IN_MPS := 10.0           # this pace
 const WALL_SWING_MPS := 11.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
@@ -1868,7 +1869,7 @@ func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, w
 	var drift := (pivot - _foot_before) / eff_dt if _foot_before.is_finite() else Vector3.ZERO       # (its foot goes too, most as it changes sides)
 	_foot_before = pivot
 	drift = drift.limit_length(WALL_SWING_MPS) if drift.length() < 60.0 else Vector3.ZERO
-	for ahead: Vector2 in [Vector2(_yaw_speed * WALL_AHEAD_S * 0.5, WALL_AHEAD_S * 0.5), Vector2(_yaw_speed * WALL_AHEAD_S * 0.25, WALL_AHEAD_S * 0.25),
+	for ahead: Vector2 in [Vector2(_yaw_speed * WALL_AHEAD_S * 0.5, WALL_AHEAD_S * 0.5), Vector2(_yaw_speed * WALL_AHEAD_S * 0.25, WALL_AHEAD_S * 0.25), Vector2(_yaw_speed * WALL_AHEAD_S * 0.12, WALL_AHEAD_S * 0.12),
 			Vector2(_yaw_speed * WALL_AHEAD_S, WALL_AHEAD_S), Vector2(WALL_GRAZE, 0.0), Vector2(-WALL_GRAZE, 0.0)]:
 		var turn := Basis(Vector3.UP, ahead.x)
 		var from := pivot + drift * ahead.y if ahead.y > 0.0 else feet + turn * (pivot - feet)
@@ -2193,7 +2194,10 @@ func update_camera(dt: float = -1.0) -> void:
 	var kb := 1.0 if snap else 1.0 - exp(-TP_PROFILE_RATE * eff_dt)
 	_tp_pivot_h_cur = lerpf(_tp_pivot_h_cur, want_pivot_h, kb)
 	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
-	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
+	var over := lerpf(_tp_shoulder_cur, want_shoulder, kb)
+	if wall_view and _big > 0.5 and not snap:         # (from one shoulder to the other is 1.8 m: at a walk, not a leap)
+		over = move_toward(_tp_shoulder_cur, over, WALL_OVER_MPS * eff_dt)
+	_tp_shoulder_cur = over
 	var locked_tight := tp_profile == &"locked" and lock_tight
 	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD + _wall_wider(body.origin) if locked_tight else float(prof["fov_add"]), kb)
 	# The whole man stands in the picture, ground under his soles (HeroFraming); before a big foe his head goes first.
@@ -2269,9 +2273,9 @@ func update_camera(dt: float = -1.0) -> void:
 			var step := WALL_IN_MPS * eff_dt / shoulder_vec.length()
 			var eased := move_toward(_wall_sf, sf, step)
 			if eased > sf:
-				_tp_guard_query.exclude = _tp_probe_query.exclude
-				_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
-				if not space.intersect_shape(_tp_guard_query, 1).is_empty() and not _in_a_thing(pivot + shoulder_vec * eased):
+				_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
+				_tp_probe_query.motion = Vector3.ZERO
+				if not space.intersect_shape(_tp_probe_query, 1).is_empty() and not _in_a_thing(pivot + shoulder_vec * eased):
 					eased = sf
 			sf = eased
 		_wall_sf = sf
