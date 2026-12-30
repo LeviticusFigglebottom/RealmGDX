@@ -16,6 +16,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **30 Dec 10:30 UTC, new session, started; this one carries on.** The lead's order of 30 December: weather one can read from afar. Branch: `claude/cloud-we-afar`, on `cloud-z-r29` 297a483dfb. If another WE session is awake: please write it here and start nothing.
 
+**30 Dec 17:55 UTC, new session, started; this one carries on.** The lead's order of 17:50 UTC: the road between places by weather and hour. Branch: `claude/cloud-we-between`, on `cloud-z-b11` 9c3435618a. The measure first, then what is built. If another WE session is awake: please push, write its sha here and start nothing.
+
 ## Now (30 Dec)
 | Part | Branch, sha | State |
 |---|---|---|
