@@ -9,6 +9,9 @@
 **Reds, new or old**
 - **OLD** row 1077 test_n_bread_eases_e2e BE03, BE07: red again alone and on 86ae59887d, and on 8858bd92 (25 December). The stall's card never says that bread comes down, nor that a ruler's grain is on the road (the rules alone were green then): it is the game's, the words on the card.
 - **OLD** row 903 test_prop_collision, 41 of 45: the same four rows again and on 86ae59887d (SHAPE finds 18 grounded props where the test expects 16; hunters_trailhead and wildlife_tracking_blind do not open from 1.5 m beyond their use point).
+- **row 801 test_rooms_kinds_1, four rooms of 80, red twice:** hold_store 1 to 3 (two small sacks stand in building 10), mine_head 1 (the bed is left out). The suite is not on 86ae59887d, it came with a22e82e100; the rooms lane had the same four rows all day (RES_1229_211232_rooms_gt8), its own list, nothing the join did.
+- **row 807 test_first_evening_keys FE5, 8 of 9:** a hundred swings by the mouse floor him (Assault, Defeat, again and again) and never kill; one of the reds PEOPLE knows, GT3 and GT8 had FE5 on other commits. Repeats follow.
+- **row 795 test_playtest3_owner_route ROUTE-B1, 11 of 12, looks NEW:** a murder in the inn (r2=killed, bounty 211) and Rusk is not summoned (rusk=false). Green today on 0d035d2a, dae86ba3, d8f7a8e7 and f1778dfe2. Repeats follow.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
