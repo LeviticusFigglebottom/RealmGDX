@@ -12,6 +12,7 @@ static func _put(t: Variant, p: Variant, m: PlaceMoment, sort: int, on: int) -> 
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	m.pm.said.clear()                            # nothing told at another place counts
 	await t.do(p, m, "take1")
 	var had: int = m.holds
 	await t.do(p, m, "set0")

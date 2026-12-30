@@ -13,6 +13,7 @@ static func _bed(m: PlaceMoment, smelt: bool) -> int:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	m.pm.said.clear()                            # nothing told at another place counts
 	var was: Dictionary = m.pm.wind_said
 	if _bed(m, true) < 0:                        # today no place is wrong: a wind from the hide to the water
 		var v: Vector3 = m.drink() - m.bed(1)

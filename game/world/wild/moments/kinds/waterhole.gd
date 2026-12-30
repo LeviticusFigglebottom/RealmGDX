@@ -28,12 +28,16 @@ func ready() -> void:
 	for i in 3:
 		thing("bed%d" % i, bed(i), yaw, Vector2(1.1, 0.8), 0.6, func(c: PoiCanvas) -> void:
 			c.disc("straw", c.cx, c.cz, 5.0, c.gy - 1, c.gy)
-			c.ring("straw", c.cx, c.cz, 6.2, 5.0, c.gy - 1, c.gy + 1))
+			for q in 9:                          # and a few blades that stood up again
+				var a := TAU * float(q) / 9.0
+				var x := c.cx + roundi(cos(a) * 5.6)
+				var k := c.cz + roundi(sin(a) * 5.6)
+				c.fill("straw", x, c.gy - 1, k, x, c.gy + q % 3, k))
 	var s := stick()
 	thing("stick", s, yaw, Vector2(0.3, 0.3), 2.0, func(c: PoiCanvas) -> void:
-		D.Frame.new(c, Vector3.ZERO).bar("timber", Vector3(0.0, -0.4, 0.0), Vector3(0.0, 1.7, 0.0), 0.13))
+		c.fill("timber", c.cx, c.gy - 2, c.cz, c.cx, c.gy + 14, c.cz))
 	thing("thread", s + Vector3(0.0, 1.6, 0.0), 0.0, Vector2(1.0, 0.2), 0.4, func(c: PoiCanvas) -> void:
-		c.fill("cloth", c.cx, c.gy, c.cz, c.cx + 6, c.gy, c.cz))
+		c.fill("cloth", c.cx, c.gy, c.cz, c.cx + 7, c.gy, c.cz))
 	if ended() == 1:
 		_draw_kept()
 	elif ended() == 2:

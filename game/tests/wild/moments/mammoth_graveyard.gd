@@ -6,6 +6,7 @@ const WAY := [[0.0, 12.0]]
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	m.pm.said.clear()                            # nothing told at another place counts
 	await t.to_hour(p, 11.0)
 	await t.do(p, m, "blow")
 	await p.frames(30)

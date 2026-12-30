@@ -22,6 +22,7 @@ static func _dig(t: Variant, p: Variant, m: PlaceMoment, to: Vector3) -> void:
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	m.pm.said.clear()                            # nothing told at another place counts
 	var before: Array = m.spots().map(func(s: Dictionary) -> String: return s["key"])
 	await t.do(p, m, "book")
 	var told: String = t.card_words(p)

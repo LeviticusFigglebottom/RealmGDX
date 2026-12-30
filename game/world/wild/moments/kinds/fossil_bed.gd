@@ -26,13 +26,12 @@ func ready() -> void:
 	if ended() == 0:
 		for b in BONES:
 			var sort := b + 1
-			thing("heap%d" % sort, _heap(sort), yaw, Vector2(0.8, 0.6), 0.9, func(c: PoiCanvas) -> void:
-				var f := D.Frame.new(c, Vector3.ZERO)
-				f.box("ground", Vector3(-0.6, -0.2, -0.4), Vector3(0.6, 0.12, 0.4))
+			thing("heap%d" % sort, _heap(sort), yaw, Vector2(0.9, 0.8), 1.3, func(c: PoiCanvas) -> void:
+				lump(c, "soil", Vector3(0.0, 0.0, 0.0), Vector3(0.75, 0.16, 0.5), 0.3)
 				if sort == 2:                    # a leg lies along the clay
-					_bone(D.Frame.new(c, Vector3(-0.5, 0.2, 0.0), Basis(Vector3.UP, 1.3) * Basis(Vector3.RIGHT, -PI * 0.5)), sort, Vector3.ZERO, 0.75)
+					_bone(D.Frame.new(c, Vector3(-0.7, 0.15, 0.0), Basis(Vector3.UP, 1.3) * Basis(Vector3.RIGHT, -PI * 0.5)), sort, Vector3.ZERO, 1.0)
 				else:
-					_bone(D.Frame.new(c, Vector3(0.0, 0.25, -0.25), Basis(Vector3.UP, 0.5)), sort, Vector3.ZERO, 0.75))
+					_bone(D.Frame.new(c, Vector3(0.0, 0.35, -0.4), Basis(Vector3.UP, 0.5)), sort, Vector3.ZERO, 1.0))
 	elif board_up():
 		_draw_board()
 

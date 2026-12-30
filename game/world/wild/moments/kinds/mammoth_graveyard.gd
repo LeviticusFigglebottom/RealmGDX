@@ -5,6 +5,8 @@ extends PlaceMoment
 
 const D := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 
+const TURN := -1.0                        # the tusk lies aslant, so that who comes up sees it from the side
+
 enum {QUIET, CALLED, COME, GREET, LOOK}
 
 var mode := QUIET
@@ -22,18 +24,18 @@ var _recs: Array = []                     # the beasts' records (none without a 
 func ready() -> void:
 	mode = QUIET
 	_recs = []
-	thing("tusk", tusk(), yaw, Vector2(0.9, 1.3), 1.6, func(c: PoiCanvas) -> void:
+	thing("tusk", tusk(), yaw + TURN, Vector2(0.9, 1.3), 1.6, func(c: PoiCanvas) -> void:
 		var f := D.Frame.new(c, Vector3.ZERO)
-		f.box("stone", Vector3(-0.3, -0.2, -0.5), Vector3(0.3, 0.55, -0.05))
-		f.box("rubble", Vector3(-0.25, -0.2, 0.3), Vector3(0.25, 0.8, 0.65))
+		f.box("stone", Vector3(-0.22, -0.2, -0.75), Vector3(0.22, 0.4, -0.4))
+		f.box("rubble", Vector3(-0.2, -0.2, 0.3), Vector3(0.2, 0.72, 0.6))
 		var prev := Vector3(0.0, 0.5, -1.15)         # thick and cut off behind, up in a bow, thin where one blows
 		for q in 6:
 			var t := float(q + 1) / 6.0
 			var p := Vector3(0.0, 0.5 + 0.6 * t * t + 0.12 * sin(t * PI), -1.15 + 2.1 * t)
-			f.bar("bone", prev, p, lerpf(0.4, 0.16, t))
+			f.bar("bone", prev, p, lerpf(0.42, 0.18, t))
 			prev = p
 		f.box("dark", Vector3(-0.12, 0.42, -1.25), Vector3(0.12, 0.62, -1.1)), true)
-	var s := at(1.0, 7.4)
+	var s := at(1.6, 7.9)
 	_peb_y = s.y
 	thing("pebbles", s, yaw, Vector2(0.5, 0.5), 0.5, func(c: PoiCanvas) -> void:
 		var f := D.Frame.new(c, Vector3.ZERO)
@@ -48,7 +50,8 @@ func tusk() -> Vector3:
 
 
 func mouth() -> Vector3:
-	return at(1.9, 8.1)
+	var q := Vector2(1.9, 6.4) + Vector2(sin(TURN), cos(TURN)) * 1.6
+	return at(q.x, q.y)
 
 
 func herd() -> Array:
@@ -199,12 +202,13 @@ func _come(dt: float) -> void:
 		sound("pl_breath_near_1", _from, 0.0, 0.7)
 
 
-## The tracks that no thaw takes away: a round print as wide as a cartwheel, one after another, right across.
+## The tracks that no thaw takes away: a round print as wide as a cartwheel, one after another, right across,
+## with frost in its rim.
 func _draw_tracks() -> void:
 	for i in 12:
 		var q := foot(over(-12.6 + 2.3 * float(i), 0.0, 9.6 + 0.55 * (1.0 if i % 2 == 0 else -1.0)))
 		thing("track%d" % i, q, yaw, Vector2(0.7, 0.7), 0.4, func(c: PoiCanvas) -> void:
-			c.ring("soil", c.cx, c.cz, 4.6, 3.4, c.gy - 1, c.gy)
+			c.ring("snow", c.cx, c.cz, 4.6, 3.4, c.gy - 1, c.gy)
 			c.disc("dark", c.cx, c.cz, 3.4, c.gy, c.gy)
 			for x: int in [-2, 0, 2]:
-				c.fill("soil", c.cx + x, c.gy - 1, c.cz + 5, c.cx + x, c.gy, c.cz + 5))
+				c.fill("snow", c.cx + x, c.gy - 1, c.cz + 5, c.cx + x, c.gy, c.cz + 5))
