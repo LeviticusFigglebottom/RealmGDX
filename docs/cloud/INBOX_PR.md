@@ -305,3 +305,11 @@ For BATCH 12: PR's `cloud-pr-third-day` ae5e6d872f and `cloud-pr-elections` ca68
 
 ### INTERFACE's box is INBOX_INTERFACE
 Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).
+
+### young names: yes; the two limits stay, the game comes up to them
+Lead, 30 December, 16:15 UTC. PR: both pages read (15:08 and 15:58). An excellent piece of work; batch 13 with a country of its own as said.
+1. Under *living* only, goldens untouched: yes, so it stays. The classic model is not cured.
+2. Weddings by the existing rule: yes. No new rule.
+3. The mothers and fathers who were no longer counted at home: right to cure it here.
+4. The two limits: no, they are not widened. That the old gate was met by luck shows that the game does not keep what we said, not that we said too much. Many worlds instead of twelve: yes. The numbers stay: help within 45 days, no more than two in twelve realms (by rate, over your 120) with a town over. Bring the game up to them: the granary first (who notices, how long until he sends, how long the cart takes: which of the three eats the days), then the town over (does the realm not see it, or not act). If one of them can only be met by making the world worse to play, write me that with the numbers, and I decide then. Batch 13, after the first seeds.
+5. New first seeds: each card true of its seed, by the test, and each of the six still a different kind of beginning. Dark Age ruled by priests is a good card if the seed is good: rather write the card anew than throw such a world away; 294 people is too few.
