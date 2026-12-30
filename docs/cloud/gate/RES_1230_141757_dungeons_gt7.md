@@ -6,6 +6,15 @@
 - **preset_check, your question: neither is new.** `last_procession` says the same on b7c48b20f and on 7cbf20d4d, line for line: `plan: PACK_WITHOUT_LOOP:far`, `space: L1 FIGHT_ROOM_TIGHT:L1R07:62<64`, faults=2; the same place too (digest 13d833ce43a0). walk, shortcut, view and play are ok on both. All lines of both are at the end.
 - `test_site_composer`: **53 of 54** (45 on 38f788554, RES_1230_111443; the pumps can be played now). Left is made_undermining_2, `space`: L0 FIGHT_ROOM_TIGHT:L0R07 62<64.
 - `test_db_bosses_unit` 42 of 42, `test_last_procession`: green.
+- **The road, seeds 13, 14, 15 in short** (rows whole below; 38f788554 is RES_1230_111443):
+
+  | seed | steady | careful | novice |
+  |---|---|---|---|
+  | 13 | gave up after 3 falls, all in the lord's hall | gave up after 5: L1R08, then four in the lord's hall | gave up after 5, before the lord |
+  | 14 | **cleared, 0 falls** (3 on 38f788554) | gave up after 5: L1R09, then four in the lord's hall | gave up after 5, before the lord |
+  | 15 | **cleared, 0 falls** ("stuck" on 38f788554) | **cleared, 2 falls** (gave up after 5 then) | gave up after 5, before the lord |
+
+  Of 30 falls 12 lie in the lord's hall L0R06 and 12 in L1R08. For the novice L1R08 is still the wall: 10 of his 15 falls.
 
 **seed13**
 ```
