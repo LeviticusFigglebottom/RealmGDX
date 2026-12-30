@@ -535,27 +535,62 @@ func moving_share(minute: float) -> float:
 # ------------------------------------------------------------------ tick
 
 func tick(dt: float, players: Array) -> void:
+	var _pt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	LoadTrace.add("T.538", _pt)
+	_pt = Time.get_ticks_usec()
 	_time_s += dt
+	LoadTrace.add("T.540", _pt)
+	_pt = Time.get_ticks_usec()
 	if _own_rigs:
 		_rigs.begin_frame()
+	LoadTrace.add("T.541", _pt)
+	_pt = Time.get_ticks_usec()
 	_fs = {"build": 0, "build_us": 0, "place_us": 0, "draw_us": 0}
+	LoadTrace.add("T.543", _pt)
+	_pt = Time.get_ticks_usec()
 	var tpl := Time.get_ticks_usec()
+	LoadTrace.add("T.544", _pt)
+	_pt = Time.get_ticks_usec()
 	var minute := clock.minute_f()
+	LoadTrace.add("T.545", _pt)
+	_pt = Time.get_ticks_usec()
 	var share := moving_share(minute)
+	LoadTrace.add("T.546", _pt)
+	_pt = Time.get_ticks_usec()
 	var night := clock.is_night()
+	LoadTrace.add("T.547", _pt)
+	_pt = Time.get_ticks_usec()
 	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
+	LoadTrace.add("T.548", _pt)
+	_pt = Time.get_ticks_usec()
 	for o: String in _mule_mm:
 		(_mule_mm[o] as CreatureCrowd).begin()
+	LoadTrace.add("T.549", _pt)
+	_pt = Time.get_ticks_usec()
 	for f: String in _veh_n.keys():
 		_veh_n[f] = 0
+	LoadTrace.add("T.551", _pt)
+	_pt = Time.get_ticks_usec()
 	var carts := 0
+	LoadTrace.add("T.553", _pt)
+	_pt = Time.get_ticks_usec()
 	var mules := 0
+	LoadTrace.add("T.554", _pt)
+	_pt = Time.get_ticks_usec()
 	var people := 0
+	LoadTrace.add("T.555", _pt)
+	_pt = Time.get_ticks_usec()
 	var shadows := 0
+	LoadTrace.add("T.556", _pt)
+	_pt = Time.get_ticks_usec()
 	var order: Array = []
+	LoadTrace.add("T.557", _pt)
+	_pt = Time.get_ticks_usec()
 	breaks.tick(self, roads, dt)
+	LoadTrace.add("T.558", _pt)
+	_pt = Time.get_ticks_usec()
 	for g: Group in groups:
 		g.t += dt
 		g.moving = g.moving_rank < share
@@ -572,11 +607,21 @@ func tick(dt: float, players: Array) -> void:
 		if g.stop_i >= 0:
 			c["stopped"] += 1
 		order.append(g)
+	LoadTrace.add("T.559", _pt)
+	_pt = Time.get_ticks_usec()
 	if dt > 0.0:
 		_were = players.duplicate()
+	LoadTrace.add("T.575", _pt)
+	_pt = Time.get_ticks_usec()
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
+	LoadTrace.add("T.577", _pt)
+	_pt = Time.get_ticks_usec()
 	_fs["place_us"] = Time.get_ticks_usec() - tpl
+	LoadTrace.add("T.578", _pt)
+	_pt = Time.get_ticks_usec()
 	tpl = Time.get_ticks_usec()
+	LoadTrace.add("T.579", _pt)
+	_pt = Time.get_ticks_usec()
 	for g: Group in order:
 		var lim := _despawn if g.drawn else _spawn_ring
 		var want := visuals and g.dist <= lim and people + g.people <= _max_people
@@ -664,6 +709,8 @@ func tick(dt: float, players: Array) -> void:
 			mules += 1
 		g.mule_at = g.travel
 		g.beasts_fresh = false
+	LoadTrace.add("T.580", _pt)
+	_pt = Time.get_ticks_usec()
 	if visuals:
 		for f: String in _veh_mm.keys():
 			var vmi := _veh_mm[f] as MultiMeshInstance3D
@@ -671,11 +718,22 @@ func tick(dt: float, players: Array) -> void:
 			vmi.visible = int(_veh_n[f]) > 0
 		for o: String in _mule_mm:
 			(_mule_mm[o] as CreatureCrowd).finish()
+	LoadTrace.add("T.667", _pt)
+	_pt = Time.get_ticks_usec()
 	_fs["draw_us"] = Time.get_ticks_usec() - tpl - int(_fs["build_us"])
+	LoadTrace.add("T.674", _pt)
+	_pt = Time.get_ticks_usec()
 	c["drawn_people"] = people
+	LoadTrace.add("T.675", _pt)
+	_pt = Time.get_ticks_usec()
 	c["drawn_carts"] = carts
+	LoadTrace.add("T.676", _pt)
+	_pt = Time.get_ticks_usec()
 	c["drawn_mules"] = mules
+	LoadTrace.add("T.677", _pt)
+	_pt = Time.get_ticks_usec()
 	counts = c
+	LoadTrace.add("T.678", _pt)
 
 
 ## A cart is solid to whoever walks into it: one box round its body, carried along with it, and only once nobody stands
@@ -717,27 +775,60 @@ func _ground(x: float, z: float) -> float:
 
 ## Where the group is now: a ping-pong along its stretch of road from the valley time, less what it lost to players.
 func _place(g: Group, dt: float, players: Array) -> void:
+	var _pt := Time.get_ticks_usec()
 	var r: Dictionary = roads[g.road]
+	LoadTrace.add("TP.778", _pt)
+	_pt = Time.get_ticks_usec()
 	var s0 := float(r["s0"])
+	LoadTrace.add("TP.779", _pt)
+	_pt = Time.get_ticks_usec()
 	var s1 := float(r["s1"])
+	LoadTrace.add("TP.780", _pt)
+	_pt = Time.get_ticks_usec()
 	var span := s1 - s0
+	LoadTrace.add("TP.781", _pt)
+	_pt = Time.get_ticks_usec()
 	var n := float(_slots_on(g))
+	LoadTrace.add("TP.782", _pt)
+	_pt = Time.get_ticks_usec()
 	var base := (float(g.slot) + g.phase * 0.6) / n * span * 2.0 + (span if g.dir == 1 else 0.0)
+	LoadTrace.add("TP.783", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.slow < 1.0:
 		g.s_offset += g.speed * (1.0 - g.slow) * dt
+	LoadTrace.add("TP.784", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.stop_i >= 0:
 		g.s_offset += g.speed * g.slow * dt          # the slot waits while its people are at a wayside stop
 	else:
 		g.travel += g.speed * g.slow * dt
+	LoadTrace.add("TP.786", _pt)
+	_pt = Time.get_ticks_usec()
 	var u := fposmod(base + g.speed * _time_s - g.s_offset, span * 2.0)
+	LoadTrace.add("TP.790", _pt)
+	_pt = Time.get_ticks_usec()
 	g.s_dir = 1.0 if u < span else -1.0
+	LoadTrace.add("TP.791", _pt)
+	_pt = Time.get_ticks_usec()
 	g.s = s0 + (u if u < span else span * 2.0 - u)
+	LoadTrace.add("TP.792", _pt)
+	_pt = Time.get_ticks_usec()
 	var rp := road_point(g.road, g.s)
+	LoadTrace.add("TP.793", _pt)
+	_pt = Time.get_ticks_usec()
 	var d: Vector2 = (rp["d"] as Vector2) * g.s_dir
+	LoadTrace.add("TP.794", _pt)
+	_pt = Time.get_ticks_usec()
 	var right := Vector2(-d.y, d.x)
 	# Nearest player: slow and stop a cart, step a walker aside.
+	LoadTrace.add("TP.795", _pt)
+	_pt = Time.get_ticks_usec()
 	var p2: Vector2 = (rp["p"] as Vector2) + right * (g.lane if not g.is_cart else 0.6)
+	LoadTrace.add("TP.797", _pt)
+	_pt = Time.get_ticks_usec()
 	var hold := false
+	LoadTrace.add("TP.798", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.is_cart and (breaks.by_road.has(g.road) or not is_nan(g.lat)):      # lane DG: round a road dug through, or not on
 		hold = _at_break(g, dt)
 		var lane := 0.6 * g.s_dir                      # to the right going out
@@ -748,11 +839,23 @@ func _place(g: Group, dt: float, players: Array) -> void:
 		d = (d + right * ((next - lat) * 2.0 * g.s_dir)).normalized()
 		if not breaks.by_road.has(g.road) and absf(g.lat - lane) < 0.01:
 			g.lat = NAN
+	LoadTrace.add("TP.799", _pt)
+	_pt = Time.get_ticks_usec()
 	var nearest := INF
+	LoadTrace.add("TP.809", _pt)
+	_pt = Time.get_ticks_usec()
 	var want_slow := pace_cart if g.is_cart or g.mules > 0 else pace_foot
+	LoadTrace.add("TP.810", _pt)
+	_pt = Time.get_ticks_usec()
 	var want_aside := 0.0
+	LoadTrace.add("TP.811", _pt)
+	_pt = Time.get_ticks_usec()
 	var give := 0.0
+	LoadTrace.add("TP.812", _pt)
+	_pt = Time.get_ticks_usec()
 	var met := false
+	LoadTrace.add("TP.813", _pt)
+	_pt = Time.get_ticks_usec()
 	for pi in players.size():
 		var pp := players[pi] as Vector3
 		var to := Vector2(pp.x, pp.z) - p2
@@ -784,8 +887,12 @@ func _place(g: Group, dt: float, players: Array) -> void:
 					want_slow = minf(want_slow, (ahead - _cart_stop) / (_cart_slow - _cart_stop))
 		elif dist < _aside_m * 2.5 and ahead > -0.5:
 			want_aside = _aside_m * (1.0 if to.dot(right) <= 0.0 else -1.0)
+	LoadTrace.add("TP.814", _pt)
+	_pt = Time.get_ticks_usec()
 	if hold or held.has(g.id):
 		want_slow = 0.0
+	LoadTrace.add("TP.845", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.is_cart or g.mules > 0:
 		if met and not g.yields:
 			g.spoke = false
@@ -793,23 +900,46 @@ func _place(g: Group, dt: float, players: Array) -> void:
 			g.waited = 0.0
 		g.yields = met
 		want_aside = give
+	LoadTrace.add("TP.847", _pt)
+	_pt = Time.get_ticks_usec()
 	g.slow = move_toward(g.slow, want_slow, dt / (0.4 if want_slow < g.slow else 1.5))
+	LoadTrace.add("TP.854", _pt)
+	_pt = Time.get_ticks_usec()
 	var was := g.aside
+	LoadTrace.add("TP.855", _pt)
+	_pt = Time.get_ticks_usec()
 	var wheels := g.is_cart or g.mules > 0
+	LoadTrace.add("TP.856", _pt)
+	_pt = Time.get_ticks_usec()
 	g.aside = move_toward(g.aside, want_aside, dt * (1.6 if not wheels else 0.9 * g.slow + 0.05 * float(g.yields)))      # a cart turns out as it rolls
+	LoadTrace.add("TP.857", _pt)
+	_pt = Time.get_ticks_usec()
 	p2 += right * g.aside
+	LoadTrace.add("TP.858", _pt)
+	_pt = Time.get_ticks_usec()
 	if wheels and dt > 0.0 and absf(g.aside - was) > 0.0001:
 		d = (d * maxf(g.speed * g.slow, 0.5) + right * ((g.aside - was) / dt)).normalized()
+	LoadTrace.add("TP.859", _pt)
+	_pt = Time.get_ticks_usec()
 	g.dist = nearest
+	LoadTrace.add("TP.861", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.turning and dt > 0.0 and g.drawn:            # lane DG: a cart turned back goes about slowly
 		g.yaw = rotate_toward(g.yaw, atan2(d.x, d.y), dt * 0.7)
 	else:
 		g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
+	LoadTrace.add("TP.862", _pt)
+	_pt = Time.get_ticks_usec()
 	if absf(angle_difference(g.yaw, atan2(d.x, d.y))) < 0.4:
 		g.turning = false
+	LoadTrace.add("TP.866", _pt)
+	_pt = Time.get_ticks_usec()
 	g.pos = Vector3(p2.x, _ground(p2.x, p2.y), p2.y)
+	LoadTrace.add("TP.868", _pt)
+	_pt = Time.get_ticks_usec()
 	if parked.has(g.id):
 		g.dist = INF                 # out of every draw ring: its wreck is drawn where it was raided
+	LoadTrace.add("TP.869", _pt)
 
 
 func _num(key: String) -> float:
@@ -881,18 +1011,39 @@ func _set_drawn(g: Group, on: bool) -> void:
 
 
 func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
+	var _pt := Time.get_ticks_usec()
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+	LoadTrace.add("TD.1014", _pt)
+	_pt = Time.get_ticks_usec()
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
+	LoadTrace.add("TD.1015", _pt)
+	_pt = Time.get_ticks_usec()
 	g.pose_accum += dt
+	LoadTrace.add("TD.1016", _pt)
+	_pt = Time.get_ticks_usec()
 	var wait := ValleyResidents.OVERLOOKED_S if g.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees()) else ValleyResidents.pose_step(g.dist, true)
+	LoadTrace.add("TD.1017", _pt)
+	_pt = Time.get_ticks_usec()
 	var do_pose := g.pose_accum >= wait
+	LoadTrace.add("TD.1018", _pt)
+	_pt = Time.get_ticks_usec()
 	var pdt := g.pose_accum
+	LoadTrace.add("TD.1019", _pt)
+	_pt = Time.get_ticks_usec()
 	if do_pose:
 		g.pose_accum = 0.0
+	LoadTrace.add("TD.1020", _pt)
+	_pt = Time.get_ticks_usec()
 	var blend := _stop_blend(g)
+	LoadTrace.add("TD.1022", _pt)
+	_pt = Time.get_ticks_usec()
 	var stop: Dictionary = {}
+	LoadTrace.add("TD.1023", _pt)
+	_pt = Time.get_ticks_usec()
 	if g.stop_i >= 0:
 		stop = (stops[g.road] as Array)[g.stop_i]
+	LoadTrace.add("TD.1024", _pt)
+	_pt = Time.get_ticks_usec()
 	for i in g.rigs.size():
 		var rig := g.rigs[i]
 		var off := Vector3.ZERO
@@ -947,7 +1098,10 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			rig.set_pose(pose)
 		elif walk > 0.0 and wait < ValleyResidents.LEGS_BEYOND_S:
 			g.anims[i].legs_on(rig, dt)
+	LoadTrace.add("TD.1026", _pt)
+	_pt = Time.get_ticks_usec()
 	g.fresh = false
+	LoadTrace.add("TD.1080", _pt)
 
 
 func _person_role(g: Group) -> StringName:

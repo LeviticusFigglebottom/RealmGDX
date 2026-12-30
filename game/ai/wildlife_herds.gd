@@ -538,29 +538,62 @@ func set_carts(points: Array) -> void:
 ## `threats`: [{pos: Vector3, gait: String, scent (optional): how well a beast finds him in this weather, 0..1}] one
 ## per player slot.
 func tick(p_dt: float, threats: Array) -> void:
+	var _pt := Time.get_ticks_usec()
 	if _torn_down:
 		return
+	LoadTrace.add("W.541", _pt)
+	_pt = Time.get_ticks_usec()
 	var tr: Dictionary = _doc.get("triggers", {}) as Dictionary
+	LoadTrace.add("W.543", _pt)
+	_pt = Time.get_ticks_usec()
 	var re: Dictionary = _doc.get("reactions", {}) as Dictionary
+	LoadTrace.add("W.544", _pt)
+	_pt = Time.get_ticks_usec()
 	var calm_after := float((re.get("wary", {}) as Dictionary).get("calm_after_s", 6.0))
+	LoadTrace.add("W.545", _pt)
+	_pt = Time.get_ticks_usec()
 	var combat_r := float(tr.get("combat_flee_m", 30.0))
+	LoadTrace.add("W.546", _pt)
+	_pt = Time.get_ticks_usec()
 	var cart_r := float(tr.get("cart_wary_m", 10.0))
+	LoadTrace.add("W.547", _pt)
+	_pt = Time.get_ticks_usec()
 	var cart_species: Array = tr.get("cart_wary_animals", ["deer"]) as Array
+	LoadTrace.add("W.548", _pt)
+	_pt = Time.get_ticks_usec()
 	var fleeing := 0
+	LoadTrace.add("W.549", _pt)
+	_pt = Time.get_ticks_usec()
 	var wary := 0
+	LoadTrace.add("W.550", _pt)
+	_pt = Time.get_ticks_usec()
 	var ambling := 0
+	LoadTrace.add("W.551", _pt)
+	_pt = Time.get_ticks_usec()
 	var bolted: Dictionary = {}     # herd -> position of the first to bolt this tick
+	LoadTrace.add("W.552", _pt)
+	_pt = Time.get_ticks_usec()
 	if streamed:
 		_stream_wait -= p_dt
 		if _stream_wait <= 0.0:
 			_stream_wait = 0.2
 			_stream_cells(threats)
+	LoadTrace.add("W.553", _pt)
+	_pt = Time.get_ticks_usec()
 	_answer_sky()
+	LoadTrace.add("W.558", _pt)
+	_pt = Time.get_ticks_usec()
 	var day := not towns.is_empty() and not twilight()
 	# Out of sight nobody sees it move, and nobody is near enough for it to bolt: it lives on every UNSEEN_S, each in its own turn. A fight or a
 	# shot is heard by all in the frame it falls.
+	LoadTrace.add("W.559", _pt)
+	_pt = Time.get_ticks_usec()
 	var calm_all := visuals and not every_frame and _combat_at == Vector3.INF and _noises.is_empty()
+	LoadTrace.add("W.562", _pt)
+	_pt = Time.get_ticks_usec()
 	_lived = fposmod(_lived + p_dt, UNSEEN_S)
+	LoadTrace.add("W.563", _pt)
+	_pt = Time.get_ticks_usec()
 	for a: Animal in animals:
 		a.owed += p_dt
 		if calm_all and a.state == GRAZE and a.drawn_at == Vector2.INF and a.away != INF and fposmod(_lived + a.turn, UNSEEN_S) >= p_dt:
@@ -682,18 +715,33 @@ func tick(p_dt: float, threats: Array) -> void:
 				if a.species == "birds" or a.species == "crow":
 					a.lift = minf(9.0, a.lift + dt * 5.0) if dist > 8.0 else maxf(0.0, a.lift - dt * 6.0)
 	# The rest of a herd follows the first to bolt, 0.3 s behind.
+	LoadTrace.add("W.564", _pt)
+	_pt = Time.get_ticks_usec()
 	if not bolted.is_empty():
 		var follow := float((re.get("flee_deer", {}) as Dictionary).get("herd_follow_s", 0.3))
 		for a: Animal in animals:
 			if a.state != FLEE and bolted.has(a.herd):
 				_bolt(a, bolted[a.herd] as Vector2, follow, re)
+	LoadTrace.add("W.685", _pt)
+	_pt = Time.get_ticks_usec()
 	_combat_at = Vector3.INF
+	LoadTrace.add("W.690", _pt)
+	_pt = Time.get_ticks_usec()
 	_noises.clear()
+	LoadTrace.add("W.691", _pt)
+	_pt = Time.get_ticks_usec()
 	counts["fleeing"] = fleeing
+	LoadTrace.add("W.692", _pt)
+	_pt = Time.get_ticks_usec()
 	counts["wary"] = wary
+	LoadTrace.add("W.693", _pt)
+	_pt = Time.get_ticks_usec()
 	counts["ambling"] = ambling
+	LoadTrace.add("W.694", _pt)
+	_pt = Time.get_ticks_usec()
 	if visuals:
 		_draw(threats, p_dt)
+	LoadTrace.add("W.695", _pt)
 
 
 ## A boar sometimes turns and faces what frightened it (wildlife.json stand_and_face_chance), once per scare.

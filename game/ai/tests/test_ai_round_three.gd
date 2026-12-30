@@ -118,6 +118,7 @@ func _run() -> void:
 		report["clock"] = "wall"
 	d.perf_reset()
 	var first := true
+	LoadTrace.spans.clear()
 	for ph: Array in phases:
 		lv.world.teleport_player(hero, ph[2] as Vector3)
 		if not first:
@@ -168,6 +169,11 @@ func _run() -> void:
 	report["worker_ms_wall"] = snappedf(float(d.rigs.worker_us) / 1000.0, 0.1)
 	d.perf_cpu_clock = false
 	print("AI_TICK_BENCH ", JSON.stringify(report))
+	var ks := LoadTrace.spans.keys()
+	ks.sort_custom(func(x: String, y: String) -> bool: return float(LoadTrace.spans[x]) > float(LoadTrace.spans[y]))
+	print("TICKPART ticks ", all_wall.size())
+	for k: String in ks.slice(0, 90):
+		print("TICKPART %s %.0f us a tick" % [k, float(LoadTrace.spans[k]) * 1000.0 / all_wall.size()])
 	_gate("R3-PERF-01", max_builds <= CrowdRigFactory.BUILDS_PER_FRAME and d.rigs.built >= d.residents.agents.size(),
 		"Crowd rigs are spread across frames: never more than one built in a tick, and every resident got one",
 		"max_builds_per_tick=%d ticks_with_a_build=%d rigs_built=%d residents=%d worker=%.0f ms" % [max_builds, build_ticks, d.rigs.built,

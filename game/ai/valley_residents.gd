@@ -648,33 +648,62 @@ func _plan_round(minute: int, dt: float) -> void:
 
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
+	var _pt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	LoadTrace.add("R.651", _pt)
+	_pt = Time.get_ticks_usec()
 	if _own_rigs:
 		_rigs.begin_frame()
+	LoadTrace.add("R.653", _pt)
+	_pt = Time.get_ticks_usec()
 	_fs = {"build": 0, "build_us": 0, "begin": 0, "path": 0, "path_us": 0, "settle_us": 0, "pose": 0, "pose_us": 0, "props": 0}
+	LoadTrace.add("R.655", _pt)
+	_pt = Time.get_ticks_usec()
 	var pts: Array = players if not players.is_empty() else _player_points()
+	LoadTrace.add("R.656", _pt)
+	_pt = Time.get_ticks_usec()
 	if clock.consume_jump():
 		var ts := Time.get_ticks_usec()
 		settle()
 		_fs["settle_us"] = Time.get_ticks_usec() - ts
+	LoadTrace.add("R.657", _pt)
+	_pt = Time.get_ticks_usec()
 	var minute := clock.minute_of_day()
+	LoadTrace.add("R.661", _pt)
+	_pt = Time.get_ticks_usec()
 	_plan_t += dt
+	LoadTrace.add("R.662", _pt)
+	_pt = Time.get_ticks_usec()
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		if _plan_at < 0:
 			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	LoadTrace.add("R.663", _pt)
+	_pt = Time.get_ticks_usec()
 	if _plan_at >= 0:
 		_plan_round(minute, dt)
+	LoadTrace.add("R.669", _pt)
+	_pt = Time.get_ticks_usec()
 	_tier_t += dt
+	LoadTrace.add("R.671", _pt)
+	_pt = Time.get_ticks_usec()
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
+	LoadTrace.add("R.672", _pt)
+	_pt = Time.get_ticks_usec()
 	var night := clock.is_night() or gloomy
+	LoadTrace.add("R.675", _pt)
+	_pt = Time.get_ticks_usec()
 	var eyes := _eye_points(pts)
+	LoadTrace.add("R.676", _pt)
+	_pt = Time.get_ticks_usec()
 	_see_players(dt, pts)
+	LoadTrace.add("R.677", _pt)
+	_pt = Time.get_ticks_usec()
 	for a: Agent in agents:
 		_tick_agent(a, dt)
 		if not visuals:
@@ -709,6 +738,7 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["pose_us"] = int(_fs["pose_us"]) + Time.get_ticks_usec() - tq
 		else:
 			a.drawn = false
+	LoadTrace.add("R.678", _pt)
 
 
 ## Every local eye: each player slot's body and every current camera (the root viewport's and each viewport's
@@ -797,7 +827,10 @@ func _see_players(dt: float, pts: Array) -> void:
 
 
 func _tick_agent(a: Agent, dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	a.t += dt
+	LoadTrace.add("RA.830", _pt)
+	_pt = Time.get_ticks_usec()
 	if external_hold.has(a.eid):
 		_glide(a, dt)
 		if a.pos != a.put:
@@ -808,44 +841,79 @@ func _tick_agent(a: Agent, dt: float) -> void:
 		if a.walk != null:
 			a.walk.v = 0.0                    # off again from a stand when it is over
 		return
+	LoadTrace.add("RA.831", _pt)
+	_pt = Time.get_ticks_usec()
 	a.glide_to = Vector3.INF
+	LoadTrace.add("RA.841", _pt)
+	_pt = Time.get_ticks_usec()
 	a.glide_yaw = NAN
+	LoadTrace.add("RA.842", _pt)
+	_pt = Time.get_ticks_usec()
 	a.speed_now = 0.0
+	LoadTrace.add("RA.843", _pt)
+	_pt = Time.get_ticks_usec()
 	a.vel = Vector2.ZERO
+	LoadTrace.add("RA.844", _pt)
+	_pt = Time.get_ticks_usec()
 	a.hidden_as_duelist = false
+	LoadTrace.add("RA.845", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.phase == PH_INDOORS or a.phase == PH_AWAY:
 		a.put = a.pos
 		a.base = Vector2(a.pos.x, a.pos.z)
 		return
+	LoadTrace.add("RA.846", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.pos != a.put:                        # set somewhere by another hand: that is where they are
 		a.base = Vector2(a.pos.x, a.pos.z)
 		a.aside.at = Vector2.ZERO
 		a.aside.v = Vector2.ZERO
 		a.put = a.pos
+	LoadTrace.add("RA.850", _pt)
+	_pt = Time.get_ticks_usec()
 	var was := Vector2(a.pos.x, a.pos.z)
+	LoadTrace.add("RA.855", _pt)
+	_pt = Time.get_ticks_usec()
 	_live(a, dt)
+	LoadTrace.add("RA.856", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.tier != TIER_A:
 		a.aside.want = Vector2.ZERO          # they look round no more, so they go back to their place: the last wish held them a pace beside it for good
 		a.aside.hurry = false
 	elif (Engine.get_process_frames() + a.eid) % 4 == 0:
 		_look_round(a)
+	LoadTrace.add("RA.857", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.seat_id != "" and a.phase == PH_AT:
 		a.aside.want = Vector2.ZERO          # whoever sits, sits
 		a.aside.shove_s = 0.0
+	LoadTrace.add("RA.862", _pt)
+	_pt = Time.get_ticks_usec()
 	var off := a.aside.step(dt)
+	LoadTrace.add("RA.865", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.phase == PH_AT and a.seat_id == "" and HandBars.barred(a.base):
 		a.base = HandBars.slide(a.base, a.base, dt)      # lane DG: a wall went up round them, or the ground was dug away
+	LoadTrace.add("RA.866", _pt)
+	_pt = Time.get_ticks_usec()
 	var now := HandBars.or_else(a.base + off, a.base)
+	LoadTrace.add("RA.868", _pt)
+	_pt = Time.get_ticks_usec()
 	if now != was or HandBars.about(now):
 		var y := a.pos.y
 		a.pos = places.ground(now)
 		a.pos.y = HandBars.height(y, a.pos.y, now, dt)
+	LoadTrace.add("RA.869", _pt)
+	_pt = Time.get_ticks_usec()
 	a.put = a.pos
+	LoadTrace.add("RA.873", _pt)
+	_pt = Time.get_ticks_usec()
 	if dt > 0.0 and now.distance_to(was) < 1.0:
 		a.vel = (now - was) / dt
 		a.speed_now = a.vel.length()
 		if a.speed_now < 0.03:
 			a.speed_now = 0.0
+	LoadTrace.add("RA.874", _pt)
 
 
 ## A holder (the bucket crew) walks a held resident by saying where to be and how fast; the body goes there smoothly.
@@ -1191,19 +1259,46 @@ func _sync_props(a: Agent, night: bool) -> void:
 
 
 func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
+	var _pt := Time.get_ticks_usec()
 	a.rig.position = a.pos
+	LoadTrace.add("RP.1262", _pt)
+	_pt = Time.get_ticks_usec()
 	a.rig.rotation.y = a.yaw
+	LoadTrace.add("RP.1263", _pt)
+	_pt = Time.get_ticks_usec()
 	a.pose_accum += dt
+	LoadTrace.add("RP.1264", _pt)
+	_pt = Time.get_ticks_usec()
 	var pdt := a.pose_accum
+	LoadTrace.add("RP.1265", _pt)
+	_pt = Time.get_ticks_usec()
 	a.pose_accum = 0.0
+	LoadTrace.add("RP.1266", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_props(a, night)
+	LoadTrace.add("RP.1267", _pt)
+	_pt = Time.get_ticks_usec()
 	var sitting := a.seated and a.phase == PH_AT
+	LoadTrace.add("RP.1268", _pt)
+	_pt = Time.get_ticks_usec()
 	a.anim.speed = a.speed_now
+	LoadTrace.add("RP.1269", _pt)
+	_pt = Time.get_ticks_usec()
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
+	LoadTrace.add("RP.1270", _pt)
+	_pt = Time.get_ticks_usec()
 	a.anim.sit = &"sit" if sitting else &""
+	LoadTrace.add("RP.1271", _pt)
+	_pt = Time.get_ticks_usec()
 	var pose := a.anim.evaluate(pdt)
+	LoadTrace.add("RP.1272", _pt)
+	_pt = Time.get_ticks_usec()
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
+	LoadTrace.add("RP.1273", _pt)
+	_pt = Time.get_ticks_usec()
 	var kind := a.pose_kind
+	LoadTrace.add("RP.1274", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.phase == PH_WALK:
 		kind = &""
 		if a.held_r == &"spear":
@@ -1222,19 +1317,40 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 		kind = &"sit_talk" if sitting else (&"guard_talk" if a.held_r == &"spear" else &"")        # hands down and the face free while they talk
 	elif kind == &"sit":
 		kind = &""
+	LoadTrace.add("RP.1275", _pt)
+	_pt = Time.get_ticks_usec()
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
+	LoadTrace.add("RP.1293", _pt)
+	_pt = Time.get_ticks_usec()
 	var ill := sick.has(a.key)
+	LoadTrace.add("RP.1294", _pt)
+	_pt = Time.get_ticks_usec()
 	if kind == &"" and a.speed_now < 0.05 and not sitting and not ill:
 		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"", a.rig)
+	LoadTrace.add("RP.1295", _pt)
+	_pt = Time.get_ticks_usec()
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
+	LoadTrace.add("RP.1297", _pt)
+	_pt = Time.get_ticks_usec()
 	_head_look(a, pose, pdt, pts)
+	LoadTrace.add("RP.1299", _pt)
+	_pt = Time.get_ticks_usec()
 	if ill:
 		ResidentPoses.ill(pose, a.t, a.held_r == &"")
+	LoadTrace.add("RP.1300", _pt)
+	_pt = Time.get_ticks_usec()
 	a.rig.set_pallor(ResidentPoses.ILL_PALLOR if ill else 0.0)
+	LoadTrace.add("RP.1302", _pt)
+	_pt = Time.get_ticks_usec()
 	a.rig.glide(a.pose_wait + dt if a.pose_wait > 0.0 and not a.rig.overlooked else 0.0)
+	LoadTrace.add("RP.1303", _pt)
+	_pt = Time.get_ticks_usec()
 	a.rig.set_pose(pose)
+	LoadTrace.add("RP.1304", _pt)
+	_pt = Time.get_ticks_usec()
 	a.draws += 1
+	LoadTrace.add("RP.1305", _pt)
 
 
 ## Head only, not the body (spec 2.7): a player within 6 m and inside the front 120 degrees is looked at for a moment.
