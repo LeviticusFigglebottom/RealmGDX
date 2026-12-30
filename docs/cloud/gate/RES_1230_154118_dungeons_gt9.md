@@ -1,6 +1,8 @@
-# Result 1230_154118_dungeons_gt9 (part, 15 to come, by GT9)
+# Result 1230_154118_dungeons_gt9 (part, 14 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ b1495e93; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 15 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+1 name(s) not on the branch, not run.
 
 **Taken by GT9, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_bosses_e2e, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways.** And the preset check. **And test_barrow_road, seeds 11, 12 and 13 on both commits. FREE: test_db_boss_duels.** test_db_lord_ship goes first.
 
@@ -18,6 +20,7 @@
 | test_db_lord_ship | b1495e93 | pass | 150 | 4.4 | 0 |
 | test_site_composer | b1495e93 | **FAIL** rc=1 | 459 | 3.9 | 0 |
 | test_last_procession | b1495e93 | pass | 148 | 3.8 | 0 |
+| test_site_composer (base fe6863b6) | fe6863b6 | **NOT RUN** | 0 |  | 0 |
 
 test_db_lord_ship @ b1495e93, lines asked for:
 ```
@@ -49,4 +52,9 @@ SUMMARY: 18/18 PASS, 0 FAIL
   [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
   [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
 SUMMARY: 52/54 PASS, 2 FAIL
+```
+
+**test_site_composer (base fe6863b6)** @ fe6863b6 (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
