@@ -316,3 +316,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-30 02:18 UTC: running lc.test_siege_town lc.test_toll_takers_strike; 34 parts waiting
 - heartbeat 2026-12-30 02:33 UTC: running lc.test_enlist_field lc.test_toll_takers_strike; 30 parts waiting
 - heartbeat 2026-12-30 02:49 UTC: running lc.test_plot_expose lc.test_toll_takers_strike; 27 parts waiting
+- heartbeat 2026-12-30 03:04 UTC: running lc.BASE86AE_test_toll_takers_strike lc.test_wild_places_change; 5 parts waiting
