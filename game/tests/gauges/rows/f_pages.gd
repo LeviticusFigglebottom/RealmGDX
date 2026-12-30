@@ -237,7 +237,12 @@ func _run() -> void:
 	(preload("res://ui/kit/modal_card.gd") as GDScript).set(&"force", true)
 	la.reparent(sv)
 	await steps(12)
-	if part == "title":
+	if part == "title" and Array(OS.get_cmdline_user_args()).has("only=mods"):
+		gate("T-mods", await arrow_to("ModsLinkButton"), "the arrows reach Mods")
+		await press(KEY_ENTER)
+		await steps(10)
+		await mods_by_enter()
+	elif part == "title":
 		await title_pages()
 	else:
 		await world_pages()
@@ -306,40 +311,24 @@ func title_pages() -> void:
 	gate("CONTROL-cut", not pl.is_empty(), "a line made too narrow is found by the measure", pl)
 
 
-## The kit's row on the mods page: arrows to its switch, Enter; the page says it is on; Enter again, off.
+## The kit's row on the mods page: arrows to "Turn on", Enter; the page and the file on the disk say it is on; Enter again, off.
 func mods_by_enter() -> void:
-	var tried: Array = []
-	for k: Key in [KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_DOWN, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_DOWN]:
-		tried.append(fname())
-		if fo() is BaseButton and _near_kit(fo()):
-			break
-		await press(k)
-	var b := fo()
-	print("    mods: focus went %s" % str(tried))
-	if not (b is BaseButton and _near_kit(b)):
-		gate("MODS-enter", false, "arrows never reached the kit's own switch")
-		return
 	var file := OS.get_environment("REALM_MODS_DIR").path_join("enabled.json")
-	var was := words(9000)
-	print("    presses Enter on %s" % fname())
-	await press(KEY_ENTER)
-	await steps(10)
-	var on := FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
-	gate("MODS-enter", on.contains(KIT), "Enter turns the kit on (enabled.json %s)" % on.left(120).replace("\n", " "), words(1500) if words(9000) != was else "the page did not change")
-
-
-func _near_kit(c: Control) -> bool:
-	var n: Node = c
-	for _i in 6:
-		n = n.get_parent()
-		if n == null:
-			return false
-		var out: Array = []
-		_texts(n, out)
-		var s := " ".join(out)
-		if s.containsn("heath"):
-			return s.length() < 1500
-	return false
+	for round_: String in ["Turn on", "Turn off"]:
+		var way: Array = []
+		var there := false
+		for k: Key in [KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_DOWN]:
+			way.append(fname())
+			there = fo() is Button and (fo() as Button).text.contains(round_)
+			if there:
+				break
+			await press(k)
+		var had := FileAccess.get_file_as_string(file).contains(KIT) if FileAccess.file_exists(file) else false
+		if there:
+			await press(KEY_ENTER)
+			await steps(10)
+		var has := FileAccess.get_file_as_string(file).contains(KIT) if FileAccess.file_exists(file) else false
+		gate("MODS-enter " + round_, there and (has if round_ == "Turn on" else not has) and has != had, "arrows and Enter: %s -> in the list of mods that are on: %s" % [had, has], str(way) + " " + words(1700).get_slice("Packs |", 1))
 
 
 func world_pages() -> void:

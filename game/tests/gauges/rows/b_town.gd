@@ -79,7 +79,7 @@ func words_round() -> Array:
 
 
 func near_folk(m: float) -> Array:
-	return folk_all().filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(p.v.player_actor.global_position) < m).map(func(o: Dictionary) -> String: return String(o.name))
+	return folk_all().filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(p.v.player_actor.global_position) < m).map(func(o: Dictionary) -> String: return str(o.get("name", o.get("id", "?"))))
 
 
 func do_in() -> void:
@@ -251,7 +251,7 @@ func do_night() -> void:
 	var out_: Array = []
 	for o: Dictionary in folk_all():
 		if (o.pos as Vector3).distance_to(p.v.player_actor.global_position) < 90.0:
-			out_.append("%s %d m" % [o.name, roundi((o.pos as Vector3).distance_to(p.v.player_actor.global_position))])
+			out_.append("%s %d m" % [o.get("name", o.get("id", "?")), roundi((o.pos as Vector3).distance_to(p.v.player_actor.global_position))])
 	print("[bt] NIGHT %s: out near the square %d %s; counts %s" % [p.clock_str(), out_.size(), str(out_).left(900), str(res.counts)])
 	for q: Dictionary in res.table.people:
 		var a: Variant = res.agent(String(q.key))
@@ -375,3 +375,14 @@ func label_of(id: String) -> String:
 		if ch is Dictionary and String((ch as Dictionary).get("id", "")) == id:
 			return "%s; %s%s" % [(ch as Dictionary).get("text", ""), (ch as Dictionary).get("hint", ""), "" if bool((ch as Dictionary).get("enabled", true)) else " OFF"]
 	return "?"
+
+
+## The control of part=in, in the same journey: eight houses walked at from behind. He must come into none.
+func do_wall() -> void:
+	plant = true
+	var was := n_max
+	n_max = 8
+	print("[bt] CONTROL: the same houses, aimed at from their back")
+	await do_in()
+	plant = false
+	n_max = was

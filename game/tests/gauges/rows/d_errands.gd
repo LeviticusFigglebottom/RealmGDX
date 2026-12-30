@@ -4,6 +4,7 @@ extends SceneTree
 ## and by nothing else, reads the words at the bottom of the screen, presses E, chooses the first row that is no way out. Whoever is not
 ## there is asked for again after a wait by N, up to `tries` times a notice. Each notice gets one line at the end: ERRAND ...
 ##   godot --headless --path game --script res://tests/gauges/rows/d_errands.gd -- seed=11 preset=old_empire days=3 [plant=mute] [once=1]
+## only=errand_town   takes no other notice than those whose id begins so
 ## once=1       he goes to each pin once, as the fun gauge's player does
 ## follow=compass   he pins the notice in his journal (the page's own pin, by its call) and goes where the compass, the sign and the map's
 ##              mark for the goal lead (QuestGoal), not where the map's list of pins says; the default, follow=marks, is the fun gauge's way
@@ -23,7 +24,7 @@ const OURS := ["hamlet:", "errand:", "story:", "turn_in:", "say:", "plea"]
 const TALK := ["topic:", "attitude:", "people:", "rumours:", "farewell", "trade", "gift", "arrest", "company", "court:", "bond", "teach", "bank", "round:"]
 
 var p: HL
-var opt := {"seed": "11", "preset": "", "days": "3", "plant": "", "once": "0", "tries": "5", "follow": "marks"}
+var opt := {"seed": "11", "preset": "", "days": "3", "plant": "", "once": "0", "tries": "5", "follow": "marks", "only": ""}
 var log_ := {}            # quest id -> {title, source, taken, tries: [], end}
 var used := {}            # card or person + row -> times chosen
 var fails := 0
@@ -159,7 +160,7 @@ func board() -> void:
 		var hit := ""
 		for c: Dictionary in rows:
 			var id := String(c.id)
-			if hit == "" and bool(c.enabled) and (id.begins_with("accept:") or id.begins_with("turn_in:")):
+			if hit == "" and bool(c.enabled) and (id.begins_with("accept:" + String(opt.only)) or id.begins_with("turn_in:")):
 				hit = id
 		if hit == "":
 			break
