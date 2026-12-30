@@ -1,8 +1,9 @@
 extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## The three lords in the halls made for them, fought through in the living valley with the hero in the picture: one frame at each
 ## moment that matters, through his own camera. Nothing is posed: DbBossLive and LordEvent play the fight, the hero goes by his keys.
-##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side]
+##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side] [roost]
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
+## roost: the dragon in the roost the planner makes, with its own great body, in place of the test's hall (which is low: a small drake).
 ## cpu: on a machine without a graphics card nothing is drawn between the pictures (needs --fixed-fps; to be taken out if the game gets
 ## GPU particles). side: each moment a second time, from the side (without the words on the screen).
 
@@ -38,6 +39,8 @@ func _kind(kind: String) -> void:
 	var sid := _sid()
 	var tier := int(_args.get("tier", "3" if kind == "dragon" else "2"))
 	var plan: Dictionary = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
+	if kind == "dragon" and _args.has("roost"):
+		plan = _in_its_roost(sid, tier)
 	if plan.is_empty():
 		print("LORD FILM: no hall for ", kind)
 		return
@@ -122,6 +125,26 @@ func _kind(kind: String) -> void:
 	for k: StringName in _KEYS:
 		Input.action_release(k)
 	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state])
+
+
+## The dragon in the roost the planner makes (style roost, as lord_frames.gd takes it), its stones set in it: high enough for its own body.
+func _in_its_roost(sid: String, tier: int) -> Dictionary:
+	((SiteDungeonPlanner.theme_kinds().kinds as Dictionary)["lair"] as Dictionary)["last_style"] = "roost"
+	for s in 14:
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = sid, seed = int(_args.get("seed", "4242")) + 131 * s, kind = "lair", tier = tier, biome = "badlands"}), DungeonRoster.resolve_knobs({}))
+		var pk := DbBossBook.boss_pack(p)
+		if pk.is_empty() or String(DbBossBook.pick(p).get("id", "")) != "roost_dragon":
+			continue
+		var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
+		p.mission.boss["lord"] = {pieces = LordPieces.bow(r)}
+		var bad := LordPieces.violations(p)
+		print("LORD FILM: roost of seed +%d, %s voxels, body %s, %s" % [131 * s, (r.hi as Vector3i) - (r.lo as Vector3i), DbBossBook.body_of(p), bad])
+		if bad.is_empty():
+			(p.occupants as Dictionary).packs = [pk]
+			pk["escort"] = [0, 0]
+			p.digest = SiteDungeonPlanner.digest(p)
+			return p
+	return {}
 
 
 func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool:

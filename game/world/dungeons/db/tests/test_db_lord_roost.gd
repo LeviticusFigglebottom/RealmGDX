@@ -212,6 +212,26 @@ func _roost() -> void:
 			_put(bl, mid + out.rotated(Vector3.UP, PI * 0.5) * 60.0)
 		return ev.mode == "ground" and float(bl.boss_rec().reel_t) > 1.0)
 	_ok(open > 1.5 and hero.vitals.max_hp - hero.vitals.hp <= 8.0, "RO5 after it, it stands open; and whoever gets to its flank has got away", "open %.1f s, lost %.0f" % [open, hero.vitals.max_hp - hero.vitals.hp])
+	# RO10: the floor glows where it lay; beside it nothing, on it he burns, and after `stays_s` it is a floor again
+	bl = _on(mid, mid + out * 90.0)
+	ev = bl.event as LordRoost
+	var hurt: Array = []
+	for on_it: bool in [false, true]:
+		bl.boss_rec().cell = mid
+		_put(bl, mid + out.rotated(Vector3.UP, PI * 0.5) * 60.0)
+		bl.boss_rec().reel_t = 0.0
+		ev._glows = {cell = mid, yaw = atan2(out.x, out.z), radius = float(bl.boss_rec().radius), until = bl.best.sim_time + 4.0}
+		ev._glow_at = 0.0
+		ev._next_breath = 1.0e9
+		if on_it:
+			_put(bl, mid + out.rotated(Vector3.UP, 0.35) * 70.0)
+		var before: float = hero.vitals.hp
+		bl.boss_rec()["db_seated"] = true
+		_tick(bl, 2.0)
+		hurt.append(before - hero.vitals.hp)
+	_tick(bl, 2.5)
+	var cooled := ev._glows.is_empty()
+	_ok(float(hurt[0]) == 0.0 and float(hurt[1]) > 5.0 and cooled, "RO10 the floor glows where the fire lay: beside it nothing, on it he burns, and then it is cool", "%s, cool %s" % [hurt, cooled])
 	# RO6
 	for hits: int in [0, 3]:
 		bl = _on(mid, mid + Vector3(50, 0, 30))
