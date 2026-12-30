@@ -43,6 +43,7 @@ FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a sid
 FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 ```
 - **test_settlement_dress's three breaches are the first three of test_quarter_edge_places' ten faults** (seed 2: open at (-500.7, 440.2); street 1 across the edge at (-626.6, -769.3); open at (-627.7, -766.7)), and the same as on the commit of 1230_162503 (GT11). One cure turns both suites.
+- **test_hamlets_whole: one fault left of two.** Cured since 93897a24: seed 4 hamlet_4, whose pens had a water trough for a middle. Untouched, to the digit: seed 4 on hot ground, hamlet_2, a field 1.06 m off its land at (431.19, 60.93), its land 23.94. The new words of the row show why: nine pads lie round that place, the nearest at 24.19 to 25.05 (up to 26.06), all higher than its land, with widths of 1.3 to 2.9 m and no skirt (0.0). The line stands uncut above. That is all five of mine; the other four are GT4's.
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
