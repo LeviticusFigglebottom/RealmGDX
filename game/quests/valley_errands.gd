@@ -315,6 +315,23 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
 
 
+## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
+## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
+func line_now(slot: int, errand_id: String) -> String:
+	var r := row(errand_id)
+	if not bool(r.get("town", false)) or planted_notice_line:
+		return ""
+	var good := String((r["goal"] as Dictionary).get("good", ""))
+	var n := int((r["goal"] as Dictionary).get("count", 0))
+	var met := goal_met(slot, errand_id)
+	var doc := ThemeData.table(TOWN_REL)
+	for w: Dictionary in doc.get("work", []):
+		if String(w["good"]) == good:
+			var left := n if met else n - int(session.surfaces.goods_of(slot, StringName(good)))
+			return String((doc["words"] as Dictionary).get("goal_hand" if met else "goal_buy", "")).format({"n": VoiceWords.count(left, String(w["unit"][0]), String(w["unit"][1]))})
+	return ""
+
+
 static func kind_of(r: Dictionary) -> String:
 	return String((r["goal"] as Dictionary).get("kind", BRING))
 
@@ -603,6 +620,7 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_nobodys := false      # tests only: notices without a giver count as whoever's work, as they did
 static var planted_undying := false
+static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
 
 
 ## Is this one dead since he took the errand?

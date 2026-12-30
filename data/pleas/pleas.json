@@ -255,10 +255,10 @@
      "notice": "{b} wants {sum}, or the horse back. {a} wants a week, or a miracle, or somebody who can talk.",
      "goal": [
       {
-       "why": "{a} owes {sum} on a horse. {b} wants it now."
+       "why": "hear why {b} wants the {sum} for the horse now."
       },
       {
-       "why": "A horse with {sum} still to pay on it, and {b} wants the money or the horse."
+       "why": "hear about the horse that {a} still owes {sum} on."
       }
      ],
      "says": {
@@ -330,10 +330,10 @@
      "notice": "{a} has a new roof and has not paid for it. {b} has a ladder. Somebody ought to speak to one of them.",
      "goal": [
       {
-       "why": "{a} owes {sum} for a roof. {b} wants it now."
+       "why": "hear why {b} wants the {sum} for the roof now."
       },
       {
-       "why": "A new roof, {sum} of it not paid for, and {b} with a ladder."
+       "why": "hear about the new roof that {a} still owes {sum} on."
       }
      ],
      "says": {
@@ -568,7 +568,7 @@
       {},
       {},
       {
-       "why": "One well, two houses, and a new lock on the lid."
+       "why": "hear why there is a new lock on the well."
       }
      ],
      "says": {
@@ -639,7 +639,7 @@
       {},
       {},
       {
-       "why": "A marriage that is over, and a bed both houses say is theirs."
+       "why": "hear why two houses both want the same bed."
       }
      ],
      "says": {
@@ -997,7 +997,7 @@
       {},
       {},
       {
-       "why": "There was a wedding, and {x} was not at it. It was {x}'s."
+       "why": "ask why {x} did not come to {x}'s own wedding."
       }
      ],
      "says": {
@@ -1101,7 +1101,7 @@
       {},
       {},
       {
-       "why": "{x} went out for salt four days ago."
+       "why": "ask about {x}, who went out for salt four days ago."
       }
      ],
      "says": {
@@ -1452,7 +1452,7 @@
       {},
       {},
       {
-       "why": "Wagons {haul}, days late, and {g} has a bet on them."
+       "why": "ask about the wagons {haul}, days late, and the bet on them."
       }
      ],
      "says": {
@@ -1532,7 +1532,7 @@
       {},
       {},
       {
-       "why": "Wagons {haul}, days late, and {g}'s old father with them."
+       "why": "ask about the wagons {haul}, days late, and the old father with them."
       }
      ],
      "says": {
@@ -1757,7 +1757,7 @@
      "goal": [
       {},
       {
-       "why": "Soldiers nobody paid, living off the road."
+       "why": "ask about the soldiers nobody paid, who live off the road."
       }
      ],
      "says": {
@@ -1811,7 +1811,7 @@
      "goal": [
       {},
       {
-       "why": "They robbed the tax cart, and then they robbed the baker."
+       "why": "ask who robbed the tax cart, and then the baker."
       }
      ],
      "says": {
@@ -2040,7 +2040,7 @@
       {},
       {},
       {
-       "why": "Something is gone that {g} was keeping for a brother."
+       "why": "ask what is gone that {g} was keeping for a brother."
       }
      ],
      "says": {
@@ -2108,7 +2108,7 @@
       {},
       {},
       {
-       "why": "Something is gone that {g} was minding for a neighbour."
+       "why": "ask what is gone that {g} was minding for a neighbour."
       }
      ],
      "says": {
@@ -2327,10 +2327,10 @@
      "goal": [
       {},
       {
-       "why": "{b} will not sell the boat."
+       "why": "ask why {b} will not sell the boat."
       },
       {
-       "why": "{a} wants a boat, and {b} will not sell it."
+       "why": "hear why {a} wants the boat."
       }
      ],
      "says": {
@@ -2396,10 +2396,10 @@
      "goal": [
       {},
       {
-       "why": "{b} will not sell the recipe."
+       "why": "ask why {b} will not sell the recipe."
       },
       {
-       "why": "{a} wants a recipe, and {b} will not sell it."
+       "why": "hear why {a} wants the recipe."
       }
      ],
      "says": {
@@ -2595,10 +2595,10 @@
      "notice": "Wolves in the sheep again. One of them is said to come when it is called. {w} wants all of them gone.",
      "goal": [
       {
-       "why": "One of those wolves was reared by {s}'s stove."
+       "why": "speak to {s} about the wolf reared by the stove."
       },
       {
-       "why": "Wolves in the sheep, and one of them knows the way."
+       "why": "ask about the wolves, and the one that knows the way."
       }
      ],
      "says": {
@@ -2654,10 +2654,10 @@
      "notice": "Nine sheep, nine houses, and the wolves have not finished. Every house with a sheep has put something in the chest.",
      "goal": [
       {
-       "why": "The flock is everybody's, one sheep to a house."
+       "why": "speak to {s} about keeping the wolves off the flock."
       },
       {
-       "why": "Wolves have had nine sheep out of nine houses."
+       "why": "ask about the nine sheep the wolves have had."
       }
      ],
      "says": {

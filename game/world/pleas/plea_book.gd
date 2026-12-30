@@ -546,6 +546,11 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 				errs.append("%s: end %s leaves nothing to see" % [k, e])
 			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk") and not ed.has("won")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
+		for told: Dictionary in [def] + (def.get("causes", {}) as Dictionary).values():      # the goal line is something to do ("ask why ..."), never a state of things (S32)
+			for g: Dictionary in told.get("goal", []):
+				var why := String(g.get("why", ""))
+				if why != "" and (why[0] != why[0].to_lower() or why[0] == "{"):
+					errs.append("%s: '%s' tells him nothing to do" % [k, why])
 		if def.has("causes"):
 			if String(def.get("cause", "")) == "" or (def["causes"] as Dictionary).has(String(def["cause"])) or (def.get("again", []) as Array).is_empty() or String(def.get("notice", "")) == "":
 				errs.append("%s: its own story has no name, no notice, or nothing to say to one who has met it" % k)
