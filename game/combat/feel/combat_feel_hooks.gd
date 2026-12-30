@@ -416,6 +416,8 @@ func _bleed(hit_info: Dictionary, arch: String, heavy: bool, at: Vector3, dir: V
 	if made > 0 and of.get("record") is Dictionary:
 		var rec: Dictionary = of["record"]
 		rec["blood"] = minf(1.0, float(rec.get("blood", 0.0)) + 0.18 + share)
+		if (foes as Object).has_method(&"cut_at"):                    # a great body shows the wound where the blade went
+			foes.call(&"cut_at", tid, at, dir, swing, share)
 
 
 func _hero_bleeds(event_info: Dictionary, at: Vector3, heavy: bool) -> void:

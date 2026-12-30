@@ -27,6 +27,7 @@ signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
 const LordFireT := preload("res://creatures/lord_fire.gd")
+const LordWounds := preload("res://creatures/lord_wounds.gd")
 const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
@@ -1337,6 +1338,15 @@ func blood_of(target_id: String) -> Dictionary:
 			var who := rec.get("person") as PersonFoe
 			return {"species": String(rec.species), "rig": who.rig if who != null and who.shown else null, "record": rec}
 	return {}
+
+
+## A blade has opened occupant `target_id` at `at` (the hall's metres), going `dir`, its edge along `swing`: a lord shows it there (LordWounds).
+func cut_at(target_id: String, at: Vector3, dir: Vector3, swing: Vector3, share: float) -> void:
+	for rec: Dictionary in occupants:
+		if String(rec.id) == target_id and rec.has("lies_at") and rec.has("drawn_by"):
+			var crowd: CreatureCrowd = _crowds.get(rec.drawn_by)
+			if crowd != null:
+				LordWounds.cut(rec, crowd.model, crowd.global_transform * (rec.lies_at as Transform3D), at, dir, swing, share, sim_time)
 
 
 func _impact_of(rec: Dictionary) -> String:
@@ -3599,7 +3609,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
-		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)))
+		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)), (rec.get("cuts", []) as Array).size())
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at
@@ -3752,6 +3762,8 @@ func _sync_crowds(dt: float) -> void:
 		var wears := int(rec.coat)
 		if lord:
 			rec["lies_at"] = Transform3D(basis, at)
+			rec["drawn_by"] = key
+			LordWounds.show_on(crowd, rec, sim_time)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
 			if shows.has("fire"):
