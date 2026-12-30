@@ -1,4 +1,4 @@
-# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:19 UTC, by GT11's second session)
+# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:20 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29-z @ 6655e0bec7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **8 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -29,3 +29,5 @@ SUMMARY: 52/54 PASS, 2 FAIL
   [PASS] [CO4:made_undermining_2] planted: the key of lock0 lies in the lord's own hall, and it is caught
 SUMMARY: 52/54 PASS, 2 FAIL
 ```
+
+test_site_composer, two rows (CO2, space): in made_bearers_fire_1 and _2 the fight room L1R03 has 93 of the 96 it should have. It is a matter of the laid room, not of time or load; the row has been red on this branch before with other rooms (1230_120322, 1230_111443: L0R07 62 of 64). Not repeated.
