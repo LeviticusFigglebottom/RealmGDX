@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 19 to come, 05:45 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 20 to come, 05:54 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -36,8 +36,16 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_dress_countries on the base: red too, with 2 breaches in 108 settlements (an inn without a hitching rail, seeds 6 and 9). Every breach named above is the switch's. test_post_rail: green on the base. test_modkit_pack_e2e M5: red on the base as well, not the switch's.
 - test_place_room in parts, faults by name: seed 7 place_oracle_cave_2940_1512, a slope goes through its wall at (2950.5, 1523.0); seed 9 place_hillfort_-2824_-800 only 0.9 m over its land; seed 11 frozen place_hillfort_-1592_240, 0.1 m; seed 13 place_hillfort_2192_-1344, 0.5 m. **It is always the hillfort** (test_place_ground names two more, and a tor): its ground is not raised as its kind asks. 839 places in ten countries take 678 s.
 - test_site_puzzles_by_hand runs in parts: everything but the play by keys once whole, then PH6 (each place played by keys) seed by seed, 1 to 12, with REALM_PZ_QUICK=1. The six places laid out by hand are not laid by a country and are left out.
+- test_place_room, seeds 21 to 40, faults by name:
+```
+seed 23 : place_hillfort_2728_-544 stands only 0.8 m over its land
+seed 25 : place_hillfort_2584_-2160 stands only 0.5 m over its land
+seed 25 : place_hillfort_2888_824 stands only 0.6 m over its land
+seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
+```
+- test_we_roof_every_km RK1: in all ten countries looked at, long roads have no roof within a kilometre (4.4 to 12.1 km bare in all): the wide country has longer roads and no more shelters. Base run follows.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand (all rows but PH6), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_a, test_site_puzzles_by_hand_b01, test_site_puzzles_by_hand_b02, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
