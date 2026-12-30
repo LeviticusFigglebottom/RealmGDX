@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core-part1-end_gt8 (final, 30 December 06:06 UTC, by GT8)
+# Result 1229_222413_lead-core-part1-end_gt8 (final, 30 December 06:45 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8, 03:53 UTC, of part 1 (GT3's), from its end upwards, rows 667 to 1081:** test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places 
 
-- **test_wild_country_places: NEW against 86ae59887d.** The prompt is empty where E, card and button all work: WC6 (the cairn, "Add a stone to the cairn" there) in both runs here, WC5 (the farmstead, "Call at the farmstead") in one of the two. Both are green on 86ae59887d. WC6 is red on fed5ee5cde as well, so one of the ten audited commits brought it. **Cured on the newer head 11fb704d:** both green there, one run (RES_1230_idle_z-r29-full_gt8).
+- **test_wild_country_places: NEW against 86ae59887d.** The prompt is empty where E, card and button all work: WC6 (the cairn, "Add a stone to the cairn" there) in both runs here, WC5 (the farmstead, "Call at the farmstead") in one of the two. Both are green on 86ae59887d. WC6 is red on fed5ee5cde as well, so one of the ten audited commits brought it. Both green on 11fb704d in one run; a73f4df054 then mends the test, which read the words in the step he stops in: no fault of the game, by the joining lane's finding.
 - The other eleven are green.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
