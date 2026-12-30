@@ -2008,7 +2008,7 @@ func _whys(fk: int, rec: Dictionary, role: String, out: Array) -> Array:
 	for k in ids.size():
 		var w := float(kinds[ids[k]]) * float(told.get(ids[k], 1.0))
 		if w > 0.0 and not had.has(ids[k]):
-			row.append([-log(maxf(_f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 20 + k), 1.0e-9)) / w, ids[k]])
+			row.append([-log(maxf(_f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk + 16 * (int(rec.get("id", 0)) % 1000003), 20 + k), 1.0e-9)) / w, ids[k]])
 	row.sort()
 	return row.map(func(r: Array) -> String: return r[1])
 
@@ -2183,6 +2183,8 @@ func _town_bridges(hamlets: Array) -> void:
 					head = o
 		if crossed or head < 0:
 			hamlets[hi]["bridge"] = crossed
+			if not crossed:
+				hamlets[hi]["founded_on"] = "harbour"      # nothing to cross to: its landing is why it is there
 			continue
 		var over := PackedByteArray()
 		over.resize(n * n)
@@ -2194,6 +2196,7 @@ func _town_bridges(hamlets: Array) -> void:
 		var to := _route_to(node, head)
 		if to.size() < 2 or on.size() < 2 and not any:
 			hamlets[hi]["bridge"] = false
+			hamlets[hi]["founded_on"] = "harbour"
 			continue
 		_add_path(to, RANK_LINK)
 		if on.size() >= 2:
@@ -2554,6 +2557,34 @@ func _add_path(path: PackedInt32Array, rank: int) -> void:
 	for id: int in path:
 		if id < n * n:
 			g_net[id] = 1
+			if _shy.has(id):
+				g_mul[id] = _shy[id]
+
+
+var _shy := {}                         # round a town: node -> what a step there costs for whoever finds a road there already
+
+## Whoever comes to a town joins one of its great ways before the gate, instead of coming in beside it by a gate of his own.
+func _keep_to_great_ways(hamlets: Array) -> void:
+	var near := float(rules["far"]["on_river"]["join_m"])
+	var w := int(ceilf(near / cell))
+	for hi in range(1, hamlets.size()):
+		if not (hamlets[hi] as Dictionary).has("founded_on") or hamlet_nodes[hi - 1] < 0:
+			continue
+		_winds[hamlet_nodes[hi - 1]] = float(WINDS.get(String(hamlets[hi]["founded_on"]), 1.0))
+		if String(hamlets[hi]["founded_on"]) == "crossroads":
+			continue
+		var c := hamlet_nodes[hi - 1]
+		for dj in range(-w, w + 1):
+			for di in range(-w, w + 1):
+				var i := c % n + di
+				var j := c / n + dj
+				if i < 0 or j < 0 or i >= n or j >= n or (di * di + dj * dj) * cell * cell > near * near:
+					continue
+				var o := j * n + i
+				if not _shy.has(o):
+					_shy[o] = g_mul[o]
+					if g_net[o] == 0:
+						g_mul[o] *= 5.0
 
 
 ## The basin's own roads, bridge and exits, as plan records.
@@ -2715,6 +2746,8 @@ func _build_roads(hamlets: Array) -> Dictionary:
 			edge_count += 1
 			_add_path(PackedInt32Array([endn, eid]), RANK_TRUNK)
 	portal_cost = basin_through
+	if rules.has("far") and (rules["far"] as Dictionary).has("on_river"):
+		_keep_to_great_ways(hamlets)
 
 	# Each hamlet joins the nearest road, closest hamlet first.
 	var order: Array = []
@@ -3600,6 +3633,9 @@ func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: Stri
 			k = maxi(k - 1, 1)
 		else:
 			k += 1
+	for end: int in [0, m - 1]:
+		if _winds.has(chain[end]):
+			pts = _winding(pts, end == 0, chain[end], chain[1 if end == 0 else m - 2])
 	var hw := P.q16(float(rr["half_width"].get(kind, 2.5)))
 	var bridge_ids: Array = []
 	pts = _bridge_crossings(net, id, pts, hw, rr, bridge_ids)
@@ -3610,6 +3646,46 @@ func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: Stri
 		"from": String(special[chain[0]]["id"]), "to": String(special[chain[m - 1]]["id"]), "basin": false,
 		"bridges": bridge_ids,
 	})
+
+
+const WIND_M := 118.0                  # so far out of a town's middle its great ways wind,
+const WIND_FROM_M := 14.0              # ... from so near it,
+const WIND_BY_M := 11.0                # ... and so far aside: a house's front and half the street, so that nobody sees out of the gate from the square
+const WINDS := {"pass": 0.35, "mill": 0.45, "crossroads": 0.6}      # these stay straighter
+var _winds := {}                       # a town's node -> how much of that
+
+## A great way comes into its town in a slow bend, not along a ruler: it swings out to one side and back. By the river it keeps its line to the bridge.
+func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -> PackedVector2Array:
+	var src := pts.duplicate()
+	if not from_start:
+		src.reverse()
+	var by := float(_winds[node]) * WIND_BY_M * (1.0 if _f01(RealmRng.STREAM_WG_ROADS, node, 37, next % 4096) < 0.5 else -1.0)
+	var fine := PackedVector2Array([src[0]])      # in short pieces as far as it winds
+	var at := 0.0
+	for i in range(1, src.size()):
+		var l := src[i - 1].distance_to(src[i])
+		var parts := maxi(int(ceilf(l / 7.0)), 1) if at < WIND_M else 1
+		for k in range(1, parts + 1):
+			fine.append(src[i - 1].lerp(src[i], float(k) / float(parts)))
+		at += l
+	if at < WIND_M * 1.3:
+		return pts                            # too short a way to swing out and back
+	var out := PackedVector2Array([fine[0]])
+	at = 0.0
+	for i2 in range(1, fine.size()):
+		at += fine[i2 - 1].distance_to(fine[i2])
+		var p := fine[i2]
+		if at > WIND_FROM_M and at < WIND_M and i2 < fine.size() - 1:
+			var u := (at - WIND_FROM_M) / (WIND_M - WIND_FROM_M)
+			var up := 4.0 * u * (1.0 - u)
+			var d := _unit(float(fine[i2 + 1].x) - float(fine[i2 - 1].x), float(fine[i2 + 1].y) - float(fine[i2 - 1].y))
+			var o := clampi(int(roundf((float(p.y) + half) / cell)), 0, n - 1) * n + clampi(int(roundf((float(p.x) + half) / cell)), 0, n - 1)
+			var k2 := by * up * up * (3.0 - 2.0 * up) * _sstep(12.0, 45.0, g_redge[o])
+			p = Vector2(float(p.x) - float(d.y) * k2, float(p.y) + float(d.x) * k2)
+		out.append(P.qv(p) if i2 < fine.size() - 1 else p)
+	if not from_start:
+		out.reverse()
+	return out
 
 
 const CORNER_COS := 0.94               # a way that turns more than this (20 degrees) at one point has a corner ...

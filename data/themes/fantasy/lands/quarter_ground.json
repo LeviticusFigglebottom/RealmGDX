@@ -288,7 +288,7 @@
    "through_share": 0.34
   }
  },
- "region_towns": {"far": {"on_river": {"why": {"city": {"ford": 0.34, "harbour": 0.26, "mill": 0.1, "crossroads": 0.1, "spring": 0.1, "shrine": 0.05, "pass": 0.05}, "town": {"ford": 0.12, "harbour": 0.14, "mill": 0.18, "crossroads": 0.14, "pass": 0.14, "mine": 0.12, "spring": 0.08, "shrine": 0.08}}, "told": {"mine": {"mine": 12}, "quarry": {"mine": 12}, "crossroads": {"crossroads": 6, "pass": 2}, "harbour": {"harbour": 6, "ford": 2}, "fields": {"mill": 1.5}, "pasture": {"pass": 1.5, "spring": 1.5}, "woods": {"mill": 1.5}}, "pad_share": 0.72, "gap_m": [14, 40], "above_m": 11, "bridge_m": 260, "head_m": 24, "on_m": 3200}, "seat": {"reach_k": 1.6, "outline_m": 260, "relief_m": 27, "edge_m": 520}}},
+ "region_towns": {"far": {"on_river": {"why": {"city": {"ford": 0.34, "harbour": 0.26, "mill": 0.1, "crossroads": 0.1, "spring": 0.1, "shrine": 0.05, "pass": 0.05}, "town": {"ford": 0.12, "harbour": 0.14, "mill": 0.18, "crossroads": 0.14, "pass": 0.14, "mine": 0.12, "spring": 0.08, "shrine": 0.08}}, "told": {"mine": {"mine": 12}, "quarry": {"mine": 12}, "crossroads": {"crossroads": 6, "pass": 2}, "harbour": {"harbour": 6, "ford": 2}, "fields": {"mill": 1.5}, "pasture": {"pass": 1.5, "spring": 1.5}, "woods": {"mill": 1.5}}, "pad_share": 0.72, "gap_m": [14, 40], "above_m": 11, "bridge_m": 260, "head_m": 24, "on_m": 3200, "join_m": 170}, "seat": {"reach_k": 1.6, "outline_m": 260, "relief_m": 27, "edge_m": 520}}},
  "names": {
   "farmyard": ["%s Grange", "%s Crofts", "Nether %s"],
   "mill_yard": ["%s Mill", "%s Mill End"],
@@ -335,7 +335,8 @@
   "town_cultures": {
    "hearthfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hearthfolk", "gatehouse": "gate_hearthfolk", "wall_tower": "tower_hearthfolk"}}, "swap_from": {"town": {"council_hall": "council_hearthfolk", "moot_hall": "council_hearthfolk"}}},
    "fjordfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fjordfolk", "gatehouse": "gate_fjordfolk", "wall_tower": "tower_fjordfolk", "palisade": "wall_fjordfolk", "palisade:town": "gate_fjordfolk", "wall_post": "tower_fjordfolk"}}},
-   "clanfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_clanfolk", "gatehouse": "gate_clanfolk", "wall_tower": "tower_clanfolk"}}},
+   "clanfolk": {"district_homes_from": {"town": {"market": [["land_house", 3], ["wynd_house", 3], ["blackhouse", 1]], "craft": [["wynd_house", 3], ["land_house", 1], ["blackhouse", 1]], "noble": [["land_house", 2], ["broch", 1]], "palace": [["land_house", 2], ["broch", 1]],
+    "docks": [["wynd_house", 2], ["blackhouse", 2]], "slum": [["blackhouse", 2], ["wynd_house", 1], ["roundhouse", 1]], "edge": [["roundhouse", 3], ["blackhouse", 2]]}}, "wall_swap_from": {"town": {"curtain_wall": "wall_clanfolk", "gatehouse": "gate_clanfolk", "wall_tower": "tower_clanfolk"}}},
    "fenfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fenfolk", "gatehouse": "gate_fenfolk", "wall_tower": "tower_fenfolk", "palisade": "wall_fenfolk", "palisade:town": "gate_fenfolk", "wall_post": "tower_fenfolk"}}},
    "wellfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_wellfolk", "gatehouse": "gate_wellfolk", "wall_tower": "tower_wellfolk"}}},
    "steppe_riders": {"wall_swap_from": {"town": {"curtain_wall": "wall_steppe", "gatehouse": "gate_steppe", "wall_tower": "tower_steppe", "palisade": "wall_steppe", "palisade:town": "gate_steppe", "wall_post": "tower_steppe"}}, "swap_from": {"town": {"council_hall": "council_steppe", "moot_hall": "council_steppe"}}},
@@ -371,7 +372,7 @@
   "foreign": {"half": [8.5, 10], "form": "court", "aim": ["trade_gate", 0.72], "district": ""},
   "poor": {"half": [7.5, 6], "form": "crooked", "aim": ["low", 0.88], "district": "slum"},
   "games": {"half": [12, 11], "form": "green", "aim": ["ring", 0.84], "district": ""},
-  "landing": {"half": [15, 5.5], "form": "quay", "aim": ["water", 0.0], "district": "docks"},
+  "landing": {"half": [15, 5.5], "form": "quay", "alone": true, "common": ["harbour_crane", "net_loft", "net_poles", "fish_barrels", "crates"], "aim": ["water", 0.0], "district": "docks"},
   "posting_yard": {"half": [17, 6.5], "form": "long", "aim": ["gate", 0.6], "district": ""},
   "pens": {"half": [17, 7.5], "form": "long", "aim": ["ring", 0.8], "district": ""},
   "fold": {"half": [11, 9.5], "form": "green", "aim": ["ring", 0.72], "district": ""},

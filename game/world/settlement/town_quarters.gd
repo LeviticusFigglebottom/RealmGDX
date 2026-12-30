@@ -22,6 +22,7 @@ const BACK := 1.7                      # half the back lane: two who meet with a
 const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
 const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
 const MOST := 16
+const FEW := 6                         # fewer houses than that round a yard are no quarter
 const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
 const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
 const OVER := ["foreign", "craft", "games", "stores", "inns", "garrison", "poor"]      # which is the first of these it has
@@ -196,6 +197,8 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 		if q2.has("rect"):
 			continue
 		var ru := ground_of(b.r, q2["kind"])
+		if ru.has("common"):               # what a town's ground of this kind stands for, where a village has less
+			q2["common"] = ru["common"]
 		if not ru.has("half"):
 			cx.miss("quarter_" + String(q2["kind"]))
 			continue
@@ -639,7 +642,7 @@ static func gardens(b: SettlementCity.Build, qs: Array, line: PackedVector2Array
 			var x3 := -hf2.x + 0.3
 			while x3 <= hf2.x - 0.3 and free:
 				var at := (h2["pos"] as Vector2) + SettlementPlanner.in_world(h2, Vector2(x3, -hf2.y - 1.6 - deep))
-				free = not held.has(Vector2i(at.floor())) and (line.is_empty() or Geometry2D.is_point_in_polygon(at, line)) and b.g.cx.design.water_at(at.x, at.y) <= b.g.cx.design.sample_height(at.x, at.y)
+				free = not held.has(Vector2i(at.floor())) and (line.is_empty() or String(h2.get("district", "")) == "outside" or Geometry2D.is_point_in_polygon(at, line)) and b.g.cx.design.water_at(at.x, at.y) <= b.g.cx.design.sample_height(at.x, at.y)
 				x3 += 0.7
 			if not free:
 				break
@@ -684,6 +687,8 @@ static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float
 				st.lanes.append([s0["points"], float(s0["half_width"])])
 		st.look_near()
 		var dir: Vector2 = q["front"]
+		if String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":      # what works at the water looks out over it
+			dir = -dir
 		var stood := ""
 		for t: Variant in q["common"]:
 			if String(t) == "jetty":
@@ -723,6 +728,35 @@ static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
 			left.append(h)
 	for h1: Dictionary in left:
 		_join(out, h1, 1000, 160.0, "")
+	return _whole(b, out)
+
+
+## A yard with too few houses to be a quarter is a yard of its neighbour's; one that is there for what stands in it (a crane, a castle) stays one.
+static func _whole(b: SettlementCity.Build, out: Array) -> Array:
+	var few := out.filter(func(o: Dictionary) -> bool: return (o["houses"] as Array).size() < FEW and String(o["by"]) == "" and not bool(ground_of(b.r, o["kind"]).get("alone", false)))
+	few.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return (p["houses"] as Array).size() < (q["houses"] as Array).size() if (p["houses"] as Array).size() != (q["houses"] as Array).size() else String(p["id"]) < String(q["id"]))
+	for o2: Dictionary in few:
+		if (o2["houses"] as Array).size() >= FEW:      # (another came to it)
+			continue
+		var best := {}
+		var bd := INF
+		for t: Dictionary in out:
+			if is_same(t, o2) or String(t["kind"]) == "castle":
+				continue
+			var d := (t["rect"] as Rect2).get_center().distance_to((o2["rect"] as Rect2).get_center()) + float((t["houses"] as Array).size()) * 2.0
+			if d < bd:
+				bd = d
+				best = t
+		if best.is_empty():
+			continue
+		for h: Dictionary in b.buildings:
+			if String(h.get("in_quarter", "")) == String(o2["id"]):
+				h["in_quarter"] = best["id"]
+				h["quarter_kind"] = best["kind"]
+				(best["houses"] as Array).append(h["id"])
+		best["works"] = (best["works"] as Array) + (o2["works"] as Array)
+		best["yards"] = (best.get("yards", []) as Array) + [{"kind": o2["kind"], "label": o2["label"], "rect": o2["rect"], "poly": o2["poly"], "common": o2["common"], "gate_at": o2["gate_at"], "gate": o2["gate"]}] + (o2.get("yards", []) as Array)
+		out.erase(o2)
 	return out
 
 

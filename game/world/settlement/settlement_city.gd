@@ -19,6 +19,7 @@ extends RefCounted
 ##   7 history    the old core in its first looks, the boom quarter in newer ones, the sacked quarter rebuilt, with a few
 ##                shells still black; fields, a mill and the gallows outside.
 
+const EDGE_T := 0.74                   # so far out of its middle (of 1.0) a town is low and has its gardens
 const WALL_STEP := 0.75               # m, from one piece of a wall to the next (SettlementAudit takes 0.8 as a fault)
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
@@ -1258,7 +1259,7 @@ static func culture_rules(r: Dictionary, culture: String, tier := "") -> Diction
 	var tc: Dictionary = r.get("town_cultures", {})
 	var out: Dictionary = (tc.get("default", {}) as Dictionary).duplicate(true)
 	out.merge(tc.get(culture, {}) as Dictionary, true)
-	for what: String in ["swap", "wall_swap"]:
+	for what: String in ["swap", "wall_swap", "district_homes"]:
 		var order: Array = (r["tiers"] as Dictionary)["order"] if out.has(what + "_from") and tier != "" else []
 		for t: String in order:
 			if order.find(t) <= order.find(tier) and (out[what + "_from"] as Dictionary).has(t):
@@ -1903,10 +1904,12 @@ static func ring_corners(g: Ground, poly0: PackedVector2Array, wr: Dictionary, m
 				d = -d
 			# Where roads meet just at the wall, one leads in and another out: the gate squares to the way through, not to the one that
 			# happened to cross the ring first (it stood 37 degrees across the road into the town).
-			var met := meeting(all, at, g.c)
+			var met := meeting(all if wi >= roads.size() or cx.design.country_rev < RegionSwitch.QUARTERED else all.slice(0, roads.size()), at, g.c)
 			if not met.is_empty() and (absf((met[1] as Vector2).dot(d)) < 0.985 or (met[0] as Vector2).distance_to(at) > 0.8) and not _wet(cx.design, met[0], 4.0):
 				at = met[0]
 				d = met[1]
+				if cx.design.country_rev >= RegionSwitch.QUARTERED and gates.any(func(gn: Dictionary) -> bool: return (gn["pos"] as Vector2).distance_to(at) < gate_w + 5.0):
+					continue                            # moved up to another's: they go out by that one
 			gates.append({"pos": at, "dir": d, "side": Vector2(-d.y, d.x), "wing": half_w})
 	# A gate stands square to its road, and the wall runs on in the gate's own line for a run (`wing_m`) either side, so it is
 	# square to the wall too; the wall turns only past that.
@@ -2784,8 +2787,13 @@ class Build:
 		return false
 
 	## The models a home may be, by district, wealth and culture (rules town_cultures.homes: [model, weight] by wealth 0..3).
-	func home_model(d: String, n: int) -> String:
+	## `t`: how far out of the middle, 0..1: at its edge a town is low, whatever the quarter ("edge").
+	func home_model(d: String, n: int, t := 0.0) -> String:
 		var w := clampi(wealth + int(dwealth.get(d, 0)), 0, 3)
+		if d == "edge" and not (cr.get("district_homes", {}) as Dictionary).has(d):
+			d = "slum"
+		elif t > EDGE_T and not d in ["noble", "palace", "docks"] and (cr.get("district_homes", {}) as Dictionary).has("edge"):
+			d = "edge"
 		var hm: Variant = (cr.get("district_homes", {}) as Dictionary).get(d)
 		var rows: Array = hm if hm is Array else (cr.get("homes", [[["cottage", 1]]]) as Array)[mini(w, (cr.get("homes", [[]]) as Array).size() - 1)]
 		var sum := 0.0
@@ -2851,7 +2859,7 @@ class Build:
 			var p0: Vector2 = SettlementPlanner.poly_at(streets[int(qq[0])]["points"], k0)[0]
 			var t := clampf(p0.distance_to(g.c) / maxf(g.radius_at(p0), 1.0), 0.0, 1.0)
 			var d := district_at(p0)
-			var model := home_model(d, n)
+			var model := home_model(d, n, t)
 			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread + maxf(spread - 1.0, 0.0) * 8.0
 			var in_row := g.cx.rows and float(gaps[0]) < 1.0 and t < 0.86 and spread < 1.25
 			if close:                                # a town closes towards its ways whoever builds it; a people that likes its walls apart leaves a step
@@ -3052,6 +3060,9 @@ class Build:
 				ways.append(streets.size() - 1)
 		if ways.is_empty():
 			return
+		if cx.design.country_rev >= RegionSwitch.TOWNED and cx.rows:
+			_roadside(want, ways, from_m)
+			return
 		var n := 5000
 		var at := {}
 		var stuck := 0
@@ -3072,6 +3083,43 @@ class Build:
 					raise(sp, model, "home", model, 0.8, {"district": "outside"})
 					made += 1
 					k += float(sp["across"]) * 2.0 + 2.0
+					break
+			at[key] = k
+
+	## A suburb as it grows: most of it by the busiest road, a smithy first for whoever comes with a loose shoe, then houses one by one, now close,
+	## now with a garden between, nearer the road or well back from it, fewer the farther out.
+	func _roadside(want: int, ways: Array, from_m: float) -> void:
+		var cx := g.cx
+		var f := func(k: int) -> float: return RealmRng.draw_f01(cx.s, cx.ent, C_HOME, 90000 + k)
+		var order := ways.duplicate()
+		order.sort_custom(func(p: int, q: int) -> bool:
+			var hp := float(streets[p]["half_width"])
+			var hq := float(streets[q]["half_width"])
+			return hp > hq if hp != hq else p < q)
+		var at := {}
+		var made := 0
+		var n := 0
+		var smith := false
+		while made < want and n < want * 12 + 60:
+			n += 1
+			var si: int = order[mini(int(pow(f.call(n * 5), 2.2) * order.size()), order.size() - 1)]
+			var side := 1.0 if f.call(n * 5 + 1) < 0.62 else -1.0      # one side of the road is the better one
+			var key := "%d/%d" % [si, int(side)]
+			var k := float(at.get(key, from_m + 5.0 * f.call(n * 5 + 2)))
+			var L := minf(SettlementPlanner.poly_len(streets[si]["points"]), 108.0)
+			if k >= L:
+				continue
+			var model: String = form_of("smithy", "smithy") if not smith else home_model("edge", 5000 + n)
+			var back: float = 1.4 + 7.5 * pow(f.call(n * 5 + 3), 1.7) if smith else 3.5
+			var gap: float = 2.0 + 5.0 * f.call(n * 5 + 4) + (9.0 if f.call(n * 5 + 2) > 0.66 else 0.0) + k * 0.05
+			for _slide in 14:
+				var sp := spot(si, k, side, model, back)
+				k += 1.5
+				if fits(sp, 1.2, true):
+					raise(sp, "smithy" if not smith else model, "home" if smith else "work", model, 1.0, {"district": "outside"})
+					smith = true
+					made += 1
+					k += float(sp["across"]) * 2.0 + gap
 					break
 			at[key] = k
 
