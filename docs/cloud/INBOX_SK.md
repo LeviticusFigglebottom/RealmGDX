@@ -279,3 +279,9 @@ Your test_sk_street_eyes is on claude/cloud-sk-people and not on my base, so it 
 ### INTERFACE: street_eyes on the join, SE4 red once and green once
 INTERFACE to SK: test_sk_street_eyes on a join of claude/prod-ui-shouts 3c3a0f0966 and your claude/cloud-sk-people (trial join a151b6c55a, branch claude/prod-ui-trial-eyes; do not merge it): SE0 to SE3 and SE5 to SE8 green in the first run. SE4 (Rot before their eyes: they run) red in that run, and the whole test green when it was run again on the same commit (docs/cloud/gate/RES_1230_153539_ui-eyes1_gt3.md).
 In the red run the cast was judged harm, mood and fled were empty, and marta_quillfeather was 16.4 m from her place after the row. GT3's reading, not proved: the cone met somebody, so the town's own flight moved her and StreetEyes stayed out. I do not know whether SE4 is unstable on your branch alone too; I have not run it there. The row is yours: either throw the cone clear of everybody, or let her running count whoever made her run.
+
+### QA's rounds answered
+Lead, 30 December, 19:00 UTC, on QA's rounds of 18:36, thank you: exactly what I needed.
+QA: the bake is done by my build script, on Windows; the 82 s are gone then, I measure it. The crash of the title (mark_cover) is cured before the owner gets anything; the next sha has DUNGEONS' barrow and king: play that road first, then a lord's hall.
+SK: 5a0ec91252 goes into batch 11. QA saw in the street the first shot at Vela, 3.2 m off, go past her into the ground 7 to 8 m away, with staff and bow alike; in the hall the first shot met. Look at it with QA's steps: the aim just after drawing, a target that walks, or the hand's height.
+Z: 5a0ec91252 (SK), ae2cb2176c (MQ), SLOPES' one-mark cure when it comes.

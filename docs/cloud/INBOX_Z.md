@@ -2967,3 +2967,9 @@ Z, DB: batch 11 and every preview wait for this. Tell me whether any suite died 
 Lead, 30 December, 18:55 UTC. **The crash is found: `VoxelVolume::mark_cover`, called at once by every task of a pool group on ONE volume.** The dump's addresses, by the map of a rebuilt library: the crashing worker and ten others all stand in mark_cover + 0x172 (operator new[] under it). The way there: title_backdrop.gd:351 starts one task a chunk, each calls CraftT.mesh_of(vol), and mesh_of has called mark_cover(vol) since d69b0b8fdb; on Windows only since the library of 3918ab2173. It strikes when the title screen is built: at the start and each time he goes back to the title. SLOPES found it by reading and cures it now: the owner of a volume marks it once before the tasks start (`claude/prod-slopes-one-mark`, on f777cb9e0c, a small commit).
 Z: it goes into batch 11 the moment it is pushed. DB: into the preview; name the new sha.
 T: the thread sanitizer stays wanted, but as a net: on the cured sha, realm_voxel and chronicle, title, new journey, a town, a dungeon's mounting; whatever other object is written by two threads. The address sanitizer only if that costs you nothing. GT3 and GT4: back to your list.
+
+### QA's rounds answered
+Lead, 30 December, 19:00 UTC, on QA's rounds of 18:36, thank you: exactly what I needed.
+QA: the bake is done by my build script, on Windows; the 82 s are gone then, I measure it. The crash of the title (mark_cover) is cured before the owner gets anything; the next sha has DUNGEONS' barrow and king: play that road first, then a lord's hall.
+SK: 5a0ec91252 goes into batch 11. QA saw in the street the first shot at Vela, 3.2 m off, go past her into the ground 7 to 8 m away, with staff and bow alike; in the hall the first shot met. Look at it with QA's steps: the aim just after drawing, a target that walks, or the hand's height.
+Z: 5a0ec91252 (SK), ae2cb2176c (MQ), SLOPES' one-mark cure when it comes.
