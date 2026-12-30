@@ -1,6 +1,6 @@
-# Result 1229_232111_worldgen_gt11 (part, 1 to come, 02:10 UTC, by GT11)
+# Result 1229_232111_worldgen_gt11 (final, 02:23 UTC, by GT11)
 - branch: claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **21 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **22 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 00:50 UTC: all suites of the request, and the comparison of the old countries (B 62c9a3d8 against A 86ae5988, whose sums are GT3's of claude/cloud-gt3-runner).
 
@@ -14,8 +14,6 @@ s6 r0: A 1659, B 1665 sums; differ 0, only A 0, only B 0 beside 6 shape/own_hous
 s6 r1: A 6470, B 6490 sums; differ 0, only A 0, only B 0 beside 20 shape/own_houses {}
 ```
 On B only: the expected shape and own_houses of the places, nothing else.
-
-Still to come: test_country_holds
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -40,3 +38,4 @@ Still to come: test_country_holds
 | test_place_signs | 62c9a3d8 | pass | 101 | 3.2 | 0 | 0 | 2 |
 | test_settlement_planner | 62c9a3d8 | pass | 286 | 3.2 | 0 | 0 | 2 |
 | test_quarter_edge_places | 62c9a3d8 | pass | 318 | 3.3 | 0 | 0 | 2 |
+| test_country_holds | 62c9a3d8 | pass | 468 | 7.6 | 0 | 0 | 1 |
