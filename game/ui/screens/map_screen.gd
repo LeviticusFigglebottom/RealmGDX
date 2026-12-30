@@ -885,6 +885,7 @@ func _ensure_ui() -> void:
 	zoom_row.add_child(_btn_world)
 	_btn_fold = Button.new()
 	_btn_fold.name = "FoldButton"
+	_btn_fold.custom_minimum_size = Vector2(184, 0)      # wide enough for either of its words
 	_btn_fold.pressed.connect(func() -> void: fold_column(not _folded))
 	zoom_row.add_child(_btn_fold)
 	_sky_lbl = Label.new()

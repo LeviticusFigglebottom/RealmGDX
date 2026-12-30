@@ -176,6 +176,7 @@ func _one_mark_leads() -> void:
 	var stone: Dictionary = mark.call(315.0, {"leads": true})
 	var at_stone: Array = await shown.call(out, stone, 315.0)
 	u.check(at_stone[0] == ["40 paces"] and not (at_stone[1] as Dictionary).has("NW") and (at_stone[1] as Dictionary).has("N"), "CG20: he looks at the stone: its paces alone, and no letter under it", at_stone)
+	u.check(r.get(&"pin_ink") == r.get(&"_gilt"), "CG20: the stone is drawn in the quest's colour", [r.get(&"pin_ink"), r.get(&"_gilt")])
 	var at_out: Array = await shown.call(out, stone, 270.0)
 	u.check(at_out[0] == ["Way out, 12 paces"] and not (at_out[1] as Dictionary).has("W"), "CG20: he looks towards the way out: it is named", at_out)
 	var between: Array = await shown.call(out, stone, 285.0)

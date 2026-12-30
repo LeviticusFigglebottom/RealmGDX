@@ -136,6 +136,9 @@ func _unfolded(host: PlayerScreensHost, page: MapScreen, canvas: Control) -> voi
 	page.fold_column(true)
 	await _frames(6)
 	u.check(not column.is_visible_in_tree() and canvas.size.x > wide * 1.2, "CM21: the column folds away and the chart has its breadth", [wide, canvas.size.x])
+	var fold := page.find_child("FoldButton", true, false) as Button
+	var room := fold.size.x - fold.get_theme_stylebox(&"normal").get_minimum_size().x
+	u.check(fold.get_theme_font(&"font").get_string_size(fold.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fold.get_theme_font_size(&"font_size")).x <= room, "CM21: its button shows the whole of its words", [fold.text, room])
 	page.select_site(int((page.get(&"_chart") as Dictionary)["places"][0]["id"]))
 	await _frames(4)
 	u.check(column.is_visible_in_tree(), "CM21: a place he chooses brings the column back")

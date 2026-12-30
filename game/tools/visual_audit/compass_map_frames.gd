@@ -335,6 +335,7 @@ func _riddle(v: LivingValley) -> void:
 	v.player_ctrl.cam_yaw = atan2(-(to.x - v.player_actor.global_position.x), -(to.z - v.player_actor.global_position.z))
 	await _seconds(1.0)
 	await _shoot("i2_mark_to_the_stone", 4)
+	_note("the pin: %s, drawn %s" % [v.hud.goal_pin, v.hud.get(&"_compass_ribbon").get(&"pin_ink")])
 	for i in (pz.clues as Array).size():
 		ValleySiteDungeons.save_of(v.session).read_clue(v.local_slot, sid, "%s/clue%d" % [pid, i])
 	var by_it := sign_at

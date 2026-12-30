@@ -2609,6 +2609,7 @@ class _CompassRibbon extends Control:
 	var goal_at_edge := false
 	var said: Array[String] = []           # what the last drawing wrote under the blade (tests)
 	var letters: Dictionary = {}           # and the letters of the sky it drew: {label: from x to x}
+	var pin_ink := Color.TRANSPARENT       # the colour his pin or the riddle's stone was drawn in last
 	const GOAL_H := 25.0
 	const PIN_H := 17.0
 	const OUT_H := 13.0                    # the way out, when his quest is not down here
@@ -2715,6 +2716,7 @@ class _CompassRibbon extends Control:
 		var h := (PIN_H * _s) if is_pin else _goal_h()
 		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else _gilt
 		if is_pin:
+			pin_ink = col
 			_GoalMark.pin(self, foot, h, col)
 		else:
 			if out:
