@@ -1,9 +1,12 @@
-# Result 1230_180823_worldgen_gt3 (part, 1 to come, 18:20 UTC, by GT3)
+# Result 1230_180823_worldgen_gt3 (part, 1 to come, 18:21 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try4 @ 3d04f91a1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Mine are zz_plan_dump, test_every_script_loads and test_settlement_placement;** the survey and test_towns_on_river are GT4's, who claimed them first.
+
+**Against ad3057bb0c (1230_175015):** the campfire and the well that stood alone and the overlapping wall pieces are gone; new are a gate 22 degrees off its road (old_empire hamlet_4) and a gap of 9.1 m in a wall (free_cities hamlet_4). Two cities hold fewer houses: Fenothas 112 (140 before), Wilowyn of free_cities 139 (153).
+
 **zz_plan_dump: 10 plans, SCRIPT ERROR lines: 0.** The archive: branch `claude/cloud-gt3-plans`, `docs/cloud/gate/files/plans_1230_180823.tar.gz`. Every line with DUMP, "  A ", misses and TIME, uncut (the audit's lines and the misses stand before the DUMP of their town):
 
 ```
