@@ -109,6 +109,53 @@ func foot(p: Vector3) -> Vector3:
 	return Vector3(p.x, maxf(float((hit["position"] as Vector3).y), land) if not hit.is_empty() else land, p.z)
 
 
+## A spot out in the land before the place that he can go to from `from`: over dry, even ground with nothing in the way, at the first of the
+## distances `ms` that has one (else the least bad of them all). Asked once and kept: a moment asks it in `ready`, when its ground has come.
+func way_out(from: Vector3, ms: Array, turns: Array = [0.35, -0.35, 0.75, -0.75, 1.15, -1.15, 0.0]) -> Vector3:
+	var best := from
+	var least := INF
+	for m: Variant in ms:
+		for a: float in turns:
+			var v := PoiBody.turn(Vector2(sin(a), cos(a)), yaw)
+			var bad := way_cost(from, Vector3(v.x, 0.0, v.y), float(m))
+			if bad < least:
+				least = bad
+				best = from + Vector3(v.x, 0.0, v.y) * float(m)
+		if least < 1.0:
+			break
+	return Vector3(best.x, PlaceMoments.ground(lv, best), best.z)
+
+
+## How hard it is to go `far` metres that way: water counts most, then walls, then steps in the ground. 0 is an open meadow.
+func way_cost(from: Vector3, way: Vector3, far: float) -> float:
+	var w: Variant = lv.get(&"world")
+	var reg: Variant = (w as Object).get(&"region") if w is Object else null
+	var pager := reg as Object if reg is Object and is_instance_valid(reg) and (reg as Object).has_method(&"water_y") else null
+	var out := 0.0
+	var was := from.y
+	var d := 2.0
+	while d <= far + 3.0:
+		var q := from + way * d
+		var y := PlaceMoments.ground(lv, q)
+		out += maxf(absf(y - was) - 0.9, 0.0) * 2.0
+		if pager != null and float(pager.call(&"water_y", q.x, q.z)) > -1000.0:
+			out += 4.0
+		was = y
+		d += 2.0
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and a.is_inside_tree():
+		for side: float in [-0.7, 0.7]:
+			var off := way.cross(Vector3.UP) * side + Vector3(0.0, 1.0, 0.0)
+			var to := from + way * (far + 1.0)
+			to.y = PlaceMoments.ground(lv, to)
+			var ray := PhysicsRayQueryParameters3D.create(from + off, to + off, 1)
+			if a is CollisionObject3D:
+				ray.exclude = [(a as CollisionObject3D).get_rid()]
+			if not a.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				out += 1.5
+	return out
+
+
 ## A named hook of the body (act:help, person:miller, smoke ...) in the world: {pos, yaw}, {} when it has none.
 func hook(name: String) -> Dictionary:
 	var hs: Array = pm.pl.bodies.hooks_of(id, name)
