@@ -522,7 +522,7 @@ func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 			choices[-1]["hint"] = HungryNight._w("spoken_for")
 	for c: Dictionary in choices:                         # cloud MQ (S32): how much of it he was asked for, and has
 		var of_ := "grain" if String(c["id"]) == "buy_grain" else String(c["id"]).trim_prefix("buy:")
-		var asked := _board().errand_book().asked_of(player_slot, of_)
+		var asked: int = _board().errand_book().asked_of(player_slot, of_)
 		if asked > 0:
 			c["hint"] = String(c["hint"]) + " " + ScreenWords.w("valley.deeds_presenter.asked_for", {"n": sf.goods_of(player_slot, StringName(of_)), "m": asked})
 	var keys := ValleySurfaces.BASE_PRICES.keys()

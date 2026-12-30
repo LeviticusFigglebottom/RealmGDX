@@ -279,7 +279,7 @@ func _go_for(g: String, mk: Dictionary) -> void:
 			await p.key(KEY_E)
 			await p.frames(20)
 		var far := Vector2(at.x - p.pos().x, at.z - p.pos().z).length()
-		if far > 110.0:
+		if far > 110.0 and not p.v._in_dungeon:
 			_say("he walks, %d m" % roundi(far))
 			await p.travel(at, 3.0, 240.0)
 		else:
@@ -311,9 +311,13 @@ func _go_for(g: String, mk: Dictionary) -> void:
 		return
 	if not _named(pr, g):
 		_say("the prompt names nothing of the line; he presses all the same", pr)
+	var below: bool = p.v._in_dungeon
 	await p.key(KEY_E)
 	await p.frames(12)
 	_say("E on '%s' (%.1f m off the mark)" % [pr, off])
+	if below != p.v._in_dungeon or pr.contains("Go down"):
+		await p.idle(4.0)
+		_say("he is below" if p.v._in_dungeon else "he is above ground")
 	await _answer(g)
 	await _hit_out()
 
