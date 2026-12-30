@@ -415,22 +415,30 @@ func texel_at(x: float, z: float) -> Array:
 	var tt := clampf(0.5 + (t - 0.5) * float(blend.get("sharpen", 1.35)) + (cn - 0.5) * float(blend.get("clump_gain", 0.85)) * bump, 0.0, 1.0)
 	if b == a:
 		tt = 0.0
+	var hold := 0.0                            # how far the ground is a village's: the most of any of its quarters
+	var own := -1
+	var wander := INF
 	for home: Array in tilled:
-		var off := Vector2(x, z).distance_to(home[0]) + (cn - 0.5) * TILLED_RAGGED_M \
-				+ (VLB._vnoise(x / 45.0 + 5.0, z / 45.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_RAGGED_M      # (the line wanders: it is no ring)
-		var k := 1.0 - smoothstep(float(home[1]), float(home[1]) + TILLED_FADE_M, off)
-		if k <= 0.0:
+		var far := Vector2(x, z).distance_to(home[0]) - float(home[1])
+		if far >= TILLED_FADE_M + TILLED_RAGGED_M:
 			continue
-		var own := int(home[2])
+		if wander == INF:                      # (the line wanders: it is no ring)
+			wander = ((cn - 0.5) * 0.5 + VLB._vnoise(x / 90.0 + 5.0, z / 90.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_RAGGED_M
+		var k := 1.0 - smoothstep(0.0, TILLED_FADE_M, far + wander)
+		if k > hold:
+			hold = k
+			own = int(home[2])
+	# The village's share is the larger of what its land has there anyway and what its fields hold, never the two on top of each
+	# other: where a border runs through the fields' edge it stays as soft as the softer line of the two.
+	if own >= 0:
 		if a == own:
-			tt *= 1.0 - k
+			tt = minf(tt, 1.0 - hold)
 		elif b == own:
-			tt = lerpf(tt, 1.0, k)
+			tt = maxf(tt, hold)
 		else:                                  # (a texel holds two lands: the lesser of the two gives way)
 			a = a if tt < 0.5 else b
 			b = own
-			tt = k
-		break
+			tt = hold
 	return [a, b, tt, belorgard_weight(x, z)]
 
 

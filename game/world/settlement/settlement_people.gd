@@ -289,6 +289,8 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 	var midday := int(sch.get("midday", 12))
 	var tday: Dictionary = sch.get("town", {}) if not ["", "farmstead", "hamlet"].has(String(rec.get("tier", ""))) else {}
 	var skeep: Dictionary = sch.get("town", {})        # a stall is kept the same hours everywhere
+	var qday: Dictionary = sch.get("quarter", {}) if tday.is_empty() and not (rec.get("quarters", []) as Array).is_empty() else {}
+	var things: Array = pieces.filter(func(t: String) -> bool: return not t.begins_with("lamp") and t != market_piece and not (qday.get("not_at", []) as Array).has(t))
 	for ri in residents.size():
 		var r: Dictionary = residents[ri]
 		var plan: Array = [[0, "home", String(r["home"])]]
@@ -318,6 +320,17 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 				else:
 					continue
 				plan.append([from_h + int(tday["stay_h"]), "home", String(r["home"])])
+			if r["age_band"] != "child":
+				_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
+		elif not qday.is_empty() and String(r["work"]) == "" and not things.is_empty():
+			var at_thing := String(things[RealmRng.draw_int_range(seed, ent, S_CAST, 15004 + rkey, 0, 0, things.size() - 1)])
+			for turn2 in 2:
+				if RealmRng.draw_f01(seed, ent, S_CAST, 15000 + rkey, turn2) >= float(qday["out_p"]):
+					continue
+				var from2: Array = qday["morning" if turn2 == 0 else "afternoon"]
+				var till: Array = [qday["to_noon"], qday["to_noon"]] if turn2 == 0 else qday["until"]
+				plan.append([RealmRng.draw_int_range(seed, ent, S_CAST, 15001 + rkey, turn2, int(from2[0]), int(from2[1])), "centre", at_thing])
+				plan.append([RealmRng.draw_int_range(seed, ent, S_CAST, 15002 + rkey, turn2, int(till[0]), int(till[1])), "home", String(r["home"])])
 			if r["age_band"] != "child":
 				_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		elif String(r["work"]) != "":
@@ -501,10 +514,8 @@ static func prices_for(rec: Dictionary, chronicle: Object = null) -> Dictionary:
 	keys.sort()
 	for g: String in keys:
 		var m := float(pr.get("own_goods", 0.8)) if g in own else float(pr.get("other_goods", 1.1))
-		if not (rec.get("quarters", []) as Array).is_empty():      # many places of one trade in the wide country: each asks its own price, and none Belorgard's
+		if not (rec.get("quarters", []) as Array).is_empty():      # many places of one trade in the wide country: each asks its own price
 			m *= 0.93 + 0.14 * float(RealmRng.hash_string("%s %s" % [rec["id"], g]) % 1000) / 1000.0
-			if absf(m * adj - 1.0) < 0.07:
-				m = (1.07 if m * adj >= 1.0 else 0.93) / adj
 		out[g] = clampf(snappedf(m * adj, 0.01), lo, hi)
 	return out
 

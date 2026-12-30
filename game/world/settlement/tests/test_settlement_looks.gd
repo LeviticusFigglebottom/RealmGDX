@@ -96,7 +96,7 @@ func _run() -> void:
 					models_seen[String(b["model"])] = true
 					# the variant's model, or the form its people give an inn (rules town_cultures.swap)
 					var own := String((SettlementCity.culture_rules(r, String(rec["culture"]), String(rec.get("tier", ""))).get("swap", {}) as Dictionary).get(String(b["type"]), ""))
-					if String(b["model"]) != String(inn_ids.get(inn, "?")) and String(b["model"]) != own:
+					if String(b["model"]) != String(inn_ids.get(inn, "?")) and String(b["model"]) != own and not bool(b.get("let", false)):      # (in six houses somebody has a bed to let: a house as the others are)
 						plot_bad.append("seed %d %s: inn grows %s, variant %s" % [s, rec["id"], b["model"], inn])
 			if not has_inn:
 				no_inn += 1

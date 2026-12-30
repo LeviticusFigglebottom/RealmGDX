@@ -37,6 +37,8 @@ func _run() -> void:
 	var broken: Array = []
 	var planted := 0
 	var used := {}
+	var told_it := 0
+	var heard_out := 0
 	for s in [1, 2, 3]:
 		var d := RegionDesign.new()
 		d.setup(bel, s, D.make_plan(s, [], 0, {}), true)
@@ -90,7 +92,9 @@ func _run() -> void:
 									words[int(q["id"])] = true
 					if see * 3 < folk.size():
 						few.append("%s day %d: %d of %d" % [label, day, see, folk.size()])
-					if not crises.is_empty() and (of_it * 4 < folk.size() or words.size() < 2):
+					told_it += of_it if not crises.is_empty() else 0
+					heard_out += folk.size() if not crises.is_empty() else 0
+					if not crises.is_empty() and (of_it < mini(3, folk.size() / 5) or words.size() < 2):      # of a hamlet's dozen two, in two ways
 						dearth.append("%s day %d: %d in %d ways" % [label, day, of_it, words.size()])
 					if OS.get_cmdline_user_args().has("show") and s == 1 and day == 3:
 						print("  -- %s, a %s, %s" % [rec["name"], rec.get("tier", "?"), str(crises)])
@@ -101,6 +105,8 @@ func _run() -> void:
 	u.check(places >= 6 and twice.is_empty(), "VO1 no sentence twice within a day, in %d places" % places, twice.slice(0, 5))
 	u.check(few.is_empty(), "VO2 one in three names something to go and see", few.slice(0, 6))
 	u.check(wrong.is_empty(), "VO3 a child speaks as a child, a smith as a smith", wrong.slice(0, 5))
+	if told_it * 4 < heard_out:                     # and of all who were asked one in four
+		dearth.append("%d of %d folk speak of it" % [told_it, heard_out])
 	u.check(dearth.is_empty() and quiet.is_empty(), "VO4 a dearth is told by those it touches, and only then", [dearth.slice(0, 5), quiet.slice(0, 5)])
 	_past()
 	_memory()

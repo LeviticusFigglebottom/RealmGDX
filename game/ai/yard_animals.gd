@@ -763,7 +763,10 @@ func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> boo
 	b.clip = clip
 	# It walks the way it is facing, so it turns in an arc and never slides sideways.
 	var fwd := Vector2(sin(b.yaw), cos(b.yaw))
-	b.pos = HandBars.slide(b.pos, b.pos + (fwd if off > 0.12 else to / dist) * minf(dist - short, speed * dt * clampf(1.2 - off, 0.15, 1.0)), dt, false)
+	var next := b.pos + (fwd if off > 0.12 else to / dist) * minf(dist - short, speed * dt * clampf(1.2 - off, 0.15, 1.0))
+	if _keep_out.is_valid() and bool(_keep_out.call(next)) and not bool(_keep_out.call(b.pos)):      # a house's corner lies between: it turns on the spot, and faced with the wall it has come far enough
+		return off <= 0.12
+	b.pos = HandBars.slide(b.pos, next, dt, false)
 	b.y = _ground(b.pos)
 	return false
 

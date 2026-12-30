@@ -475,6 +475,14 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 	for q: Array in row_at:
 		st.put("market_stall", q[0], q[1], "row")
 		st.carts.append([(q[0] as Vector2) + (q[1] as Vector2) * (st.half("market_stall").y + CART_M * 0.5), q[1], Vector2(st.half("market_stall").x, CART_M * 0.5)])
+	if st.b.g.cx.design.country_rev >= RegionSwitch.QUARTERED and not row_at.is_empty() and row_at.size() < mini(stalls, int(ru.get("stalls_least", 0))):      # one row is too short here: another faces it over the buyers' way
+		var face: Vector2 = row_at[0][1]
+		var least := int(ru["stalls_least"])
+		for q2: Array in _row(st, least - row_at.size(), face, Vector2(-face.y, face.x), true):
+			if row_at.size() < least and (q2[1] as Vector2).dot(face) < -0.99:
+				st.put("market_stall", q2[0], q2[1], "row")
+				st.carts.append([(q2[0] as Vector2) + (q2[1] as Vector2) * (st.half("market_stall").y + CART_M * 0.5), q2[1], Vector2(st.half("market_stall").x, CART_M * 0.5)])
+				row_at.append(q2)
 	if not row_at.is_empty():
 		var qa: Array = row_at[0]
 		var qb: Array = row_at.filter(func(o: Array) -> bool: return (o[1] as Vector2).dot(qa[1]) > 0.0)[-1]
@@ -646,7 +654,7 @@ static func _well(st: Stand, cr: Dictionary, pave: int, at: Vector2) -> bool:
 
 ## The stalls: [pos, facing] each, side by side. One row with its backs to the far lane where that feeds the place, else two rows
 ## back to back; before every counter a cart's way (CART_M).
-static func _row(st: Stand, want: int, n: Vector2, t: Vector2) -> Array:
+static func _row(st: Stand, want: int, n: Vector2, t: Vector2, off_carts := false) -> Array:
 	if want <= 0:
 		return []
 	var h := st.half("market_stall")
@@ -666,7 +674,7 @@ static func _row(st: Stand, want: int, n: Vector2, t: Vector2) -> Array:
 				var at: Array = [[st.b.g.c + n * v + t * u, -n]]
 				if rows == 2:
 					at.append([st.b.g.c + n * (v + h.y * 2.0 + 0.1) + t * u, n])
-				if at.all(func(q: Array) -> bool: return st.can("market_stall", q[0], q[1], 0.1, 0.25) and _cart_before(st, q[0], q[1], h)):
+				if at.all(func(q: Array) -> bool: return st.can("market_stall", q[0], q[1], 0.1, 0.25) and _cart_before(st, q[0], q[1], h) and not (off_carts and _on_carts(st, q[0], q[1], h))):
 					run.append(at)
 					u += step
 				else:
@@ -693,6 +701,11 @@ static func _longer(best: Array, run: Array, want: int, rows: int) -> Array:
 		for c: Array in part:
 			out.append(c[r])
 	return out
+
+
+## Whether a stall here would stand where the buyers and carts of a row already set up go by.
+static func _on_carts(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
+	return st.carts.any(func(q: Array) -> bool: return SettlementCity.crosses(p, d, h, q[0], q[1], q[2], SNAP_M))
 
 
 static func _cart_before(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:

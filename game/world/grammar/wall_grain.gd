@@ -51,6 +51,7 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 	var y1 := dy * NEAR
 	var z1 := dz * NEAR
 	var changed := 0
+	var said := {}                          # tones worked out already: a cloud's by two voxels, a board's by its length
 	for y in range(1, s.y - 1):
 		for z in range(1, s.z - 1):
 			var i := pad + y * dy + z * dz
@@ -69,9 +70,14 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 				var n := of.size()
 				var tone := 0.0
 				if lime[k - 1]:
-					var u := float(x) if ez else float(z)
-					tone = VoxelVolume.value_noise(u / SOFT + 31.0 * float(k), float(y) / SOFT, 71) * 0.72 + VoxelVolume.value_noise(u / (SOFT * 0.36), float(y) / (SOFT * 0.36) + 9.0, 73) * 0.28
-					tone = clampf((tone - 0.24) / 0.52, 0.0, 0.999)      # noise keeps to its middle: over all its shades
+					var ul := (x if ez else z) / 2
+					var key := ((k << 10 | y / 2) << 12 | ul) << 1
+					var had: Variant = said.get(key)
+					if had != null:
+						tone = had
+					else:
+						tone = _cloud(k, float(ul * 2) + 0.5, float(y / 2 * 2) + 0.5)
+						said[key] = tone
 				else:
 					var up := what[data[i + y1]] == k
 					var down := what[data[i - y1]] == k
@@ -102,8 +108,14 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 						board = 3000 + (y / 5) * 37 + x / 5
 					else:                                                # a peg, a bracket: all of one tone
 						board = 4000 + (y / 6) * 37 + (x / 6) * 11 + z / 6
-					var off := int(VoxelVolume.hash3(board, k, 5) * LONG)
-					tone = minf(VoxelVolume.hash3(board, (along + off) / LONG, k + 11), 0.999)
+					var key2 := ((k << 10 | along / 4) << 20 | board) << 1 | 1      # a board begins at a whole fourth voxel
+					var had2: Variant = said.get(key2)
+					if had2 != null:
+						tone = had2
+					else:
+						var off := int(VoxelVolume.hash3(board, k, 5) * LONG)
+						tone = minf(VoxelVolume.hash3(board, (along / 4 * 4 + off) / LONG, k + 11), 0.999)
+						said[key2] = tone
 				var id2 := of[int(tone * float(n))]
 				if id2 != data[i]:
 					out[i - pad] = id2
@@ -111,3 +123,9 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 	if changed > 0:
 		vol.set_data(out)
 	return changed
+
+
+## The soft light and dark of a washed wall, 0 to 1.
+static func _cloud(k: int, u: float, v: float) -> float:
+	var tone := VoxelVolume.value_noise(u / SOFT + 31.0 * float(k), v / SOFT, 71) * 0.72 + VoxelVolume.value_noise(u / (SOFT * 0.36), v / (SOFT * 0.36) + 9.0, 73) * 0.28
+	return clampf((tone - 0.24) / 0.52, 0.0, 0.999)      # noise keeps to its middle: over all its shades

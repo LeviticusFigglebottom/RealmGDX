@@ -57,6 +57,8 @@ func _run() -> void:
 	var loud: Array[String] = []
 	var told := 0
 	var most_ms := 0
+	var grown_ms := 0
+	var all_ms := 0
 	for kf: Array in KINDS:
 		var name := "%s of the %s" % kf
 		var a := _grow(kf[0], kf[1], 0)
@@ -65,7 +67,10 @@ func _run() -> void:
 		var with_ms := Time.get_ticks_msec() - t
 		t = Time.get_ticks_msec()
 		_grow(kf[0], kf[1], 0)
-		most_ms = maxi(most_ms, with_ms - (Time.get_ticks_msec() - t))
+		var plain_ms := Time.get_ticks_msec() - t
+		most_ms = maxi(most_ms, with_ms - plain_ms)
+		grown_ms += plain_ms
+		all_ms += with_ms - plain_ms
 		var da := a.get_data()
 		var db := b.get_data()
 		if db != _grow(kf[0], kf[1], 1).get_data():
@@ -102,6 +107,6 @@ func _run() -> void:
 	var none := Job.key_of(st)
 	st["style"]["grain"] = 1
 	_ok("WG4", plain == none and Job.key_of(st) != plain, "asked for by the style alone")
-	print("     it costs at most %d ms a building" % most_ms)
+	print("     it costs at most %d ms a building, %d %% of what they take to grow (%d of %d ms)" % [most_ms, all_ms * 100 / maxi(grown_ms, 1), all_ms, grown_ms])
 	print("WALL GRAIN: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
