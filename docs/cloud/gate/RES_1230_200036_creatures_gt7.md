@@ -1,7 +1,7 @@
 # RES 1230_200036_creatures_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 20:16 UTC. claude/prod-creatures-b13 0e596e205. **Taken by GT7, 20:02 UTC: test_every_script_loads, test_wild_arts, test_wild_monsters, test_creature_voices, test_valley_life_hook.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 20:18 UTC. claude/prod-creatures-b13 0e596e205. **Taken by GT7, 20:02 UTC: test_every_script_loads, test_wild_arts, test_wild_monsters, test_creature_voices, test_valley_life_hook.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 1 red.** SCRIPT ERROR lines: 430. Orphan or leak lines: 0 suites.
+- **4 green, 1 red.** SCRIPT ERROR lines: 430. Orphan or leak lines: 1 suites.
 
 **`test_wild_arts`: 65 of 78, 13 red rows and 430 SCRIPT ERROR lines, from three places in the test; the beasts' signs themselves work.**
 - **WA11, seven rows (`... : []`): the test's voices have no ear.** `CreatureVoices._ear` is `Vector3.INF` until somebody sets it, so every sound is out of reach and nothing is heard. The sign does come, in every one of the seven (43 to 57 m). **Proven**: with `voices._ear = Vector3.ZERO` in a scratch copy all seven are green, each with its own sound and caption. Mend: that line after `CreatureVoices.new(1)` in `_signs()`.
@@ -30,3 +30,5 @@
 |---|---|---|---|---|---|
 | test_wild_monsters | 0e596e205 | pass | 62 | 3.3 | 0 |
 | test_every_script_loads | 0e596e205 | pass | 119 | 3.2 | 0 |
+| test_creature_voices | 0e596e205 | pass | 113 | 4.5 | yes |
+| test_valley_life_hook | 0e596e205 | pass | 115 | 4.4 | 0 |
