@@ -71,6 +71,13 @@ build/linux/succeed_test: tests/succeed_test.cpp $(LIB_LOBJ) $(HDR)
 succeed_test: build/linux/succeed_test
 .PHONY: succeed_test
 
+# A lord plots for a wrong of his own (SIM_CONTRACT 20.22): how many worlds, which wrongs, elsewhere nothing (tests/plot_causes.sh)
+build/linux/plot_causes_test: tests/plot_causes_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/plot_causes_test.cpp $(LIB_LOBJ) -o $@ -pthread
+plot_causes_test: build/linux/plot_causes_test
+.PHONY: plot_causes_test
+
 # The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
 build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux
@@ -139,6 +146,11 @@ build/linux/relief_test: tests/relief_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/relief_test.cpp $(LIB_LOBJ) -o $@ -pthread
 relief_test: build/linux/relief_test
 .PHONY: relief_test
+build/linux/works_test: tests/works_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/works_test.cpp $(LIB_LOBJ) -o $@ -pthread
+works_test: build/linux/works_test
+.PHONY: works_test
 
 build/linux/lairs_test: tests/lairs_test.cpp $(LIB_LOBJ) $(HDR)
 	@mkdir -p build/linux

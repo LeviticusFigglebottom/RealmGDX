@@ -13,9 +13,9 @@ extends "res://tests/war/test_war_campaign_journey.gd"
 
 
 ## The world these journeys need: a newcomer whose realm has a plot that lasts (WarWorlds.plotted); U_PLOT_SEED names another.
-static func plot_world() -> int:
+static func plot_world(first := 23) -> int:
 	var e := OS.get_environment("U_PLOT_SEED")
-	return int(e) if e != "" else WW.town_where("", "sandbox", WW.plotted, 23)
+	return int(e) if e != "" else WW.town_where("", "sandbox", WW.plotted, first)
 
 
 var _way_it_went := ""             # won | lost | told on

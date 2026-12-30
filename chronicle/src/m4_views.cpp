@@ -458,7 +458,7 @@ std::vector<FateRow> fates_remembered(const World& w, EntityId settlement, Tick 
                     r.realm = e.actors[0].id; r.ruler = e.actors[1].id; r.old_ruler = e.actors[2].id;
                     const u16 by = e.causes[0] ? w.event(e.causes[0]).kind : (u16)EK_NONE;
                     const bool lives = r.old_ruler && w.person_exists(r.old_ruler) && (w.person(r.old_ruler).flags & PF_ALIVE);
-                    r.how = lives ? "driven_out" : by == EK_FELL_IN_BATTLE ? "battle" : by == EK_EXECUTION ? "gallows" : "died";
+                    r.how = e.subkind == SH_VOTE ? "voted" : lives ? "driven_out" : by == EK_FELL_IN_BATTLE ? "battle" : by == EK_EXECUTION ? "gallows" : "died";
                 } else if (e.kind == EK_REALM_FELL) {
                     r.what = "fallen"; r.realm = e.actors[0].id; r.conqueror = e.actors[1].id; r.old_ruler = e.actors[2].id;
                 } else {

@@ -100,7 +100,7 @@ struct NotablePassCache {
     fx rumour_q = 0, op_spread_10 = 0, op_spread_15 = 0;
     u8 cur_week = 0;
     u64 fac_gen = 0, fac_seed = 0;
-    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; };
+    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; u8 vast; };
     std::vector<Fac> fac;
 };
 struct OpinionOp {
@@ -141,6 +141,14 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
 void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+// A player's town, day by day (YEAR_TO_DAYS.md): the year that begins with the town's own day (the first of its month) is reckoned
+// household by household on the 360 days from it, each on its own (its id's hash), with the same chances. Only while a player lives
+// there, and only from the town's first own day after he came: nobody twice in one year, nobody left out.
+Tick town_year_begin(EntityId town, Tick t);                          // the last own day of the town, today's included
+bool town_by_days(const World& w, EntityId town, Tick t);             // is this year of the town's reckoned by days?
+int town_day_of(EntityId household);                                  // 0..359, from the town's own day
+void intent_town_day(Ctx&);     // P8 daily    : the households whose day it is
+void intent_town_rest(Ctx&);    // P8          : all whose day is still to come this year (he has left)
 void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
@@ -299,12 +307,21 @@ const char* place_reason_token(u8 reason);        // "hunger" | "fire" | ...
 // is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
 void caravan_hazards(World& w, Tick t);
 void relief_day(World& w, Tick t);        // sys_economy.cpp: a ruler sends grain to a hungry town (§20.21)
+void works_month(World& w, Tick t);       // sys_economy.cpp: what lies over a crown's reserve is paid out as wages (§20.26)
 fx outlaw_danger(const World& w, const Settlement& s);   // 0..1: outlaws on the way to a town (§20.11)
 const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts" | "mud" | "snow" | "storm" | "pass_shut"
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
 fx realm_tax_rate(const World& w, const Faction& f);
+// Where a council or a free city rules the seat is voted on once a year, on the realm's own day (sys_politics.cpp, §20.24): mostly the
+// same head again, and somebody with a name stood against him. Only while a player is joined; a player's own seat is not voted on.
+int election_day_of(EntityId realm);                      // 0..359, the day of the year
+void elections_day(World& w, Tick t);
+void tax_day(World& w, Tick t);           // sys_politics.cpp: the turn of the year, a vast realm's governors reckon the levy (§20.22)
+struct GrudgeView { fx weight = 0; EventId event = 0; u8 kind = GR_NONE; };
+GrudgeView grudge_of(const World& w, const Person& p, Tick t);   // sys_people.cpp: the heaviest wrong of his own he holds against his ruler
+const char* grudge_token(u8 g);
 // Raises the realm's host at its capital (apply.cpp OP_RAISE_ARMY; also a muster directive). 0 if none raised.
 EntityId raise_realm_army(World& w, EntityId faction, u32 troops, EventId cause);
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp

@@ -128,6 +128,10 @@ Array Chronicle::get_realms() const {
         d["army"] = (int64_t)f.army;
         const chr::Event* ls = f.last_succession ? find_event(w, f.last_succession) : nullptr;
         d["last_succession_tick"] = (int64_t)(ls ? ls->tick : -1);
+        // Who ruled before (cloud PR): the last succession's AR_VICTIM, "" when nobody did or the history has forgotten it.
+        chr::EntityId before = 0;
+        if (ls && ls->kind == chr::EK_SUCCESSION) for (const auto& ac : ls->actors) if (ac.role == chr::AR_VICTIM) before = ac.id;
+        d["ruler_before_name"] = before && w.person_exists(before) ? S(theme::person_name(w, before)) : String();
         // A succession crisis is public (a rival claimant's plot opened by EK_SUCCESSION_CRISIS); an ordinary plot is
         // secret and is never exposed here.
         chr::EntityId claimant = 0; int64_t crisis_since = -1;
@@ -380,6 +384,14 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["home"] = (int64_t)home;
         d["payload0"] = (int64_t)e.payload[0];
         d["payload1"] = (int64_t)e.payload[1]; d["subkind"] = (int64_t)e.subkind;
+        // A player's town, day by day: who it was (they have no row, and the dead no household any more), how old, how many.
+        if (e.kind == chr::EK_TOWN_BIRTH || e.kind == chr::EK_TOWN_DEATH || e.kind == chr::EK_TOWN_HOUSE) {
+            d["who"] = S(theme::given_name((chr::u32)(chr::u64)e.payload[0]));
+            const chr::u32 with = (chr::u32)((chr::u64)e.payload[0] >> 32);
+            d["with"] = with ? S(theme::given_name(with)) : String();
+            d["age"] = (int64_t)(e.payload[1] & 0xFF);
+            d["sex"] = (int64_t)((e.payload[1] >> 8) & 0xFF); d["many"] = (int64_t)((e.payload[1] >> 16) & 0xFF);
+        }
         out.push_back(d);
     }
     return out;
@@ -1851,6 +1863,10 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
         const chr::Situation& s = w.situation(o.plot);
         d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
         d["leak"] = fxd(chr::plot_leak(w, s));
+        // The wrong it began with (§20.22): none | passed_over | office_lost | taxes | kin_hanged | town_lost, and the event that did it.
+        const bool wronged = s.event && w.event(s.event).kind == chr::EK_PLOT_FORMED && w.event(s.event).payload[0] > 0;
+        d["grudge"] = String(chr::grudge_token(wronged ? (chr::u8)w.event(s.event).payload[0] : (chr::u8)0));
+        d["grudge_event"] = (int64_t)(wronged ? w.event(s.event).causes[0] : 0);
         // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
         if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
         d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
@@ -1880,6 +1896,7 @@ Array Chronicle::plot_people(int64_t actor_id) const {
         PackedInt32Array t;
         for (int i = 0; i < chr::NUM_TRAITS; ++i) t.push_back(p.traits[i]);
         d["traits"] = t;
+        d["grudge"] = String(chr::grudge_token(chr::grudge_of(w, p, w.tick).kind));      // a wrong of their own house (§20.22)
         std::vector<const chr::Fact*> bad;
         for (const auto& x : p.facts) if (x.subject == f.leader && x.valence < 0) bad.push_back(&x);
         auto weight = [](const chr::Fact& x) { return (int64_t)-x.valence * x.salience / 255; };

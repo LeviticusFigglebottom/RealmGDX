@@ -42,7 +42,7 @@ static func rows(ch: Object, sid: int, teller := 0) -> Array:
 		if now - int(ev.get("tick", 0)) > DAYS * 1440:
 			continue
 		var kind := String(DirectiveDesk._event_kind_name(int(ev.get("kind", 0))))
-		if not TROUBLE.has(kind) or (kind == "Succession" and int(ev.get("subkind", 0)) == 0):      # a crown that passed by right is no trouble
+		if not TROUBLE.has(kind) or (kind == "Succession" and int(ev.get("subkind", 0)) in [0, 3]):      # a crown that passed by right, or by a vote, is no trouble
 			continue
 		var here := int(ev.get("place", 0)) == sid
 		var actors: Array = Array(ev.get("actors", [])).map(func(a: Variant) -> int: return ValleyWarCampaign._actor_id(a))

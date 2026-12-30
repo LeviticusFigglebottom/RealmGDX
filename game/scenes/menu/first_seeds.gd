@@ -29,7 +29,9 @@ static func seed_for(preset: String) -> int:
 ## What the Chronicle `ch` holds on this day for one whose home is the town `sid`; `ov`: the world's rules.
 static func facts(ch: Object, sid: int, ov: Dictionary) -> Dictionary:
 	var home := {}
+	var peopled := 0                     # the rule for the greatest realm is a share of these, as the Chronicle counts it
 	for s: Variant in ch.call(&"get_settlements"):
+		peopled += int(int((s as Dictionary).get("population", 0)) > 0)
 		if int((s as Dictionary).get("id", 0)) == sid:
 			home = s
 	var realm := {}
@@ -47,7 +49,7 @@ static func facts(ch: Object, sid: int, ov: Dictionary) -> Dictionary:
 		most = maxi(most, towns)
 		if int((r as Dictionary).get("id", 0)) == int(home.get("owner", 0)):
 			realm = r
-	return {"realms": n, "share": float(most) / float(maxi(1, held)), "towns": held, "share_may": float(ov.get("politics.max_realm_share", 0.85)),
+	return {"realms": n, "share": float(most) / float(maxi(1, peopled)), "towns": peopled, "share_may": float(ov.get("politics.max_realm_share", 0.85)),
 		"rule": String(TownWorld.facts(n, realm, held, ov, all)["rule"]), "government": String(realm.get("government", "none")),
 		"at_war": int(realm.get("wars", 0)) > 0, "home_people": int(home.get("population", 0)), "calm": TownFeast.trouble(home) == ""}
 
