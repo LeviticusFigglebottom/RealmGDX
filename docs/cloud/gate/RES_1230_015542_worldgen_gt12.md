@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 3 to come, by GT12, 06:03 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 4 to come, by GT12, 06:04 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **15 pass, 18 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **15 pass, 18 not, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_settlement_planner, test_settlement_doors.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_settlement_planner, test_settlement_doors.alone, test_settlement_doors.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -14,11 +14,14 @@
 
 **test_region_sites, "the same seed and plan give the same sites": not a time.** The row compares two digests only (test_region_sites.gd:78); the milliseconds in it are just told. A second design from the same seed and plan gives OTHER sites than the first, on 580f8a80 (first digest 394e7047fdbe4d0b, twice) and on the base 62c9a3d8 (b9ee823826c68a2c). So it is older than the switch, but it wants a look: either the test hands the second design something else than the first had, or the laying of sites hangs on more than seed and plan.
 
-**test_we_roof_every_km RK1:** nine seeds have more than a kilometre of road without a roof, 4.4 to 12.1 km. Its base run is queued.
+**test_we_roof_every_km RK1 (corrected 06:08 UTC):** red on the base too, but the switch makes it about ten times worse. The figure is all the road that lies more than 500 m from any roof, not one stretch: nine seeds have 29 to 836 m of it on 62c9a3d8 and 4.4 to 12.1 km on 580f8a80.
 
 **A red of the settlement suites gets its run on 62c9a3d8 instead of a repeat:** they ask plans, which come out alike each time.
 
 **So far (05:36 UTC).** test_quarters and test_settlement_animals are green on 62c9a3d8 (hub, RES_1229_232111_worldgen_gt11): the switch's. test_settlement_start and test_settlement_services say the same thing from two sides: **from hamlet_6 on, the wide country's hamlets have no inn and no bed** (seed 1: hamlet_6 to hamlet_11; seed 2 likewise), so a journey cannot begin there; either these hamlets are meant to be without, and the two tests must ask only those near home, or their inns are missing. test_walk_smooth: two rows of the settlement at a gallop (crowds@30, load@60), the standing foot moves at 0.54 and 0.56 of the body's speed; its base run follows.
+
+**Bases run (06:08 UTC).** Green on 62c9a3d8, so the switch's: test_settlement_looks, _services, _start, _tiers, _voice, test_town_duties, test_town_pride (and test_quarters, _animals, above). Red there too: test_settlement_placement (2 faults and one plant not caught on the base; 16 faults and two plants with the switch).
+test_settlement_doors was killed for memory at about 10 GB beside one other game: no verdict, though two rows of seed 1 were red by then. It runs again alone, on both.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
