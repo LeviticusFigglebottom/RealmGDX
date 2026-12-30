@@ -26,7 +26,7 @@ Everything is pushed. Whoever takes over needs only this section and the pages i
 **Not proved**
 - b13 as a whole: `data_tools_ci`, the evening with F5 and F9, and **the first seeds.** They were found on keep-word; the works moved the wages, so the histories are others now. Run `test_first_seeds`, and search again where a card is no longer true (`game/tests/pr/pr_first_seeds.gd`). Last found: Old Empire 1, Provinces 2, Free Cities 2, Frontier 1, Dark Age 14, Wide Country 1.
 - riot: the whole `chronicle_ci` was begun and not finished; the first seeds must be looked at once more with it.
-- *Owed* was being played as this was written; the other endings of the four stories have not been played.
+- *Owed* (quits) reached its ending by keys, with F5 and F9 and the wall built by hand; I stopped the run before the week after it. **It took 34 walks and 27 nights where the other three took 3 or 4 walks and 2 to 6 nights:** look at why before MQ writes the next four. The other endings of the four stories have not been played.
 - Never run by me: the core list, Windows, a window, a picture.
 
 **Red:** nothing known in batch 12 but the list row above. `test_town_works` on works-seen, see there. `test_n_evening_e2e` EV8 goes red when a save fails, whatever the row says: look for "quick save failed" in its log.
