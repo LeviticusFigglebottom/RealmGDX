@@ -19,6 +19,13 @@ planner's own step (`SettlementCity`, a compound). The data: `data/themes/fantas
 
 ![The ten seats from above, great and small: a plan drawn from the data, not a render](seats_plan.png)
 
+![Four seats: fjordfolk, imperial, wellfolk, canopy kin; from the road, inside the gate, from above](seats/four_seats_llvmpipe.jpg)
+
+*Software renderer (llvmpipe), NOT GPU-verified; the seat alone on a flat green, by `tools/seat_look.gd`: no terrain, no town, nobody there. The arms are made-up ones.*
+What the pictures found, and is cured: corner towers stood inside the gate's own towers (SE9 sees it now); the imperial barracks were northern timber houses; the
+stepped court DG drew for the canopy kin stood in the wellfolk's garden. Still to be seen: the imperial granary is a timber house, there is no other form of it;
+`flat` ground hides the height a castle would have on its hill.
+
 ## Where a small realm's ruler sits
 
 Most realms a journey walks through are small: a colony's or a free city's ruler sits in a town or a village. There the same people's **small seat** stands:

@@ -178,7 +178,7 @@ static func keepers_of(row: Dictionary, p: Dictionary, seed_v: int) -> Array:
 		if not String(r.get("age_band", "")) in (row["who"] as Array) or r.has("watch") or r.has("visitor") or bool(busy.get(n, false)):
 			continue
 		var far := float(homes.get(String(r.get("home", "")), 999.0)) + (rule("works_m") if String(r.get("work", "")) != "" or String(r["age_band"]) == "child" else 0.0)
-		(hands if busy.has(n) else free).append([int(far / 10.0) if planted != "far" else 0, int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
+		(hands if busy.has(n) else free).append([int(far / 10.0) if planted != "far" else -int(far / 10.0), int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
 	free.sort()
 	hands.sort()
 	var close := func(x: Array) -> bool: return int(x[0]) * 10 < int(rule("close_m"))
