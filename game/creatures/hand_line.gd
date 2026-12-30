@@ -1,18 +1,13 @@
 extends Node3D
 ## The smugglers' queen's chain, and her rope with its hook: they hang from her fists wherever MOTION's poses put them
 ## (docs/cloud/db/LORDS_THREE.md). A row of data/monsters/people.json with `line` has one; it is laid anew every time he is
-## posed. chain: in the left fist, lies trailing, flies out level at the blow and is dragged back. hook: the coil in the left, whirled
-## over her head by the right and thrown over the water; after the throw the right hand is open and the rope runs from the coil.
+## posed. chain: in the left fist, lies trailing, flies out level at the blow and is dragged back. hook: thrown over the water;
 ## hook_stuck: caught, and the rope tight as she pulls. swings_over: the rope comes down from the roof into both fists.
 
 const KINDS := {"chain": "chain", "hook": "rope", "hook_stuck": "rope", "swings_over": "rope", "hangs": ""}
 const LINK_M := 0.075                 # from one link of the chain to the next; a turn of the rope is as long
 const MOST := 150
 const CHAIN_M := 2.7
-## Her hands are empty in these (PersonActs), or are till so late in it: no cutlass in them.
-const BARE := {"sits": 1.0, "gets_up": 0.88, "hangs": 1.0, "pulled_up": 0.9, "lets_go": 1.0}
-const WHIRL_M := 0.62                 # so far from her hand the hook goes round, twice till TURNED (PersonActs hook)
-const TURNED := 0.42
 const LANDS := 0.55                   # the moment of a sign at which its blow lands (DungeonBestiary)
 const IRON := Color(0.27, 0.27, 0.29)
 const HEMP := Color(0.55, 0.45, 0.29)
@@ -79,15 +74,11 @@ func lay(clip: String, phase: float, left: Vector3, right: Vector3, body: Vector
 			var end := rest.lerp(far, fly) + Vector3.UP * sin(fly * PI) * 0.7
 			return _sag([left], end, CHAIN_M, body.y)
 		"hook":
-			var by := TAU * 2.0 * phase / TURNED
-			var round_ := smoothstep(0.06, 0.16, phase) * (1.0 - smoothstep(0.30, TURNED, phase))
-			var rest_h := right + (Vector3.DOWN * 0.55 + ahead * 0.12).lerp((ahead * sin(by) - Vector3.UP.cross(ahead) * cos(by)) * WHIRL_M + Vector3.UP * 0.18, round_)
+			var rest_h := right + Vector3.DOWN * 0.55 + ahead * 0.12
 			var out := smoothstep(LANDS - 0.16, LANDS, phase)
 			var at := body + ahead * reach_m + Vector3.UP * caught_up_m
-			var end := rest_h.lerp(at, out) + Vector3.UP * sin(out * PI) * 0.6
-			var gone := smoothstep(LANDS - 0.05, LANDS + 0.08, phase)           # out of the open hand
-			return _sag([left, right.lerp(left.lerp(end, 0.4), gone)], end, 0.0, body.y)
-		"hook_stuck":                      # the left before, the right at her hip
+			return _sag([right, left], rest_h.lerp(at, out) + Vector3.UP * sin(out * PI) * 0.6, 0.0, body.y)
+		"hook_stuck":
 			return _sag([right, left], body + ahead * reach_m + Vector3.UP * caught_up_m, 0.0, body.y)
 		"swings_over":
 			var up := right if right.y > left.y else left
@@ -127,7 +118,7 @@ func follow(rig: VoxelRig, clip: String, phase: float) -> void:
 	if r != null:
 		for c: Node in r.get_children():
 			if c is Node3D:
-				(c as Node3D).visible = kind != "rope" and phase >= float(BARE.get(clip, -1.0))
+				(c as Node3D).visible = kind != "rope"
 	if not visible:
 		if _links != null:
 			_links.visible = false
