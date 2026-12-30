@@ -137,7 +137,7 @@ func _agree(rule: PlacesRule) -> void:
 func _where_he_is() -> void:
 	var sites := ValleySiteDungeons.new(null)
 	var plan := {"preset": "house_that_counts", "levels": [{"rooms": {
-		"R0": {"id": "R0", "name": "child", "shapes": [["wax", 1, 2], ["toybier", 4, 4, "n"], ["wax", 9, 9]], "features": [{"id": "pool"}]},
+		"R0": {"id": "R0", "name": "child", "shapes": [["stair", 5, 5, "n", "windlass"], ["stair", 7, 7, "n"], ["wax", 1, 2], ["toybier", 4, 4, "n"], ["wax", 9, 9]], "features": [{"id": "pool"}]},
 		"R1": {"id": "R1", "name": "", "features": ["lake"]}}}]}
 	var st := {"site_id": "s1", "level": 0, "plan": plan, "local_off": Vector3.ZERO, "built": {"kind": "crypt", "origin": Vector3i.ZERO, "rooms": {
 		"R0": {"lo": Vector3i(0, 0, 0), "hi": Vector3i(160, 60, 160)}, "R1": {"lo": Vector3i(200, 0, 0), "hi": Vector3i(300, 60, 160)}}}}
@@ -146,7 +146,7 @@ func _where_he_is() -> void:
 	var none: Array[String] = []
 	f.pos = sites.cell_world(0, Vector3(80, 2, 80))
 	f._read_room(sites, 0, st, none)
-	_check(f.room == (["the_childs_room", "wax", "toybier", "pool"] as Array[String]), "a room is known by its author's name, by what is laid in it and by the planner's things: %s" % [f.room])
+	_check(f.room == (["the_childs_room", "windlass", "stair", "wax", "toybier", "pool"] as Array[String]), "a room is known by its author's name, by what is laid in it and by the planner's things: %s" % [f.room])
 	var was := f.room
 	f.room = []
 	f._read_room(sites, 0, st, was)
@@ -228,7 +228,7 @@ func _rooms(rule: PlacesRule) -> void:
 	_check(absf(_loop("sleepers").player.pitch_scale - 0.84) < 0.001 and _loop("draught").pitch == 1.0, "... lower than the living, and the draught kept its pitch")
 	ws.facts.asleep = 0.0
 	var woken: Dictionary = await _settled()
-	_check(layer.air == "bonewall" and not woken.has("sleepers"), "and no longer once they are up: %s" % layer.row())
+	_check(layer.air == "the_low_shelves" and not woken.has("sleepers"), "and no longer once they are up: %s" % layer.row())
 	_into(["the_childs_place", "toybier"])
 	await _settled()
 	heard.clear()

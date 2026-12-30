@@ -250,8 +250,12 @@ static func room_names(plan: Dictionary, level: int, id: String) -> Array[String
 	if label != "":
 		out.append(name_id(label))
 	for q: Variant in rm.get("shapes", []):
-		if q is Array and not (q as Array).is_empty() and not out.has(String((q as Array)[0])):
-			out.append(String((q as Array)[0]))
+		var row: Array = q if q is Array else []
+		if row.is_empty():
+			continue
+		var what := String(row[4]) if String(row[0]) == "stair" and row.size() > 4 else String(row[0])      # what stands over a stair is named behind it
+		if not out.has(what):
+			out.append(what)
 	for q: Variant in rm.get("features", []):
 		var thing := String((q as Dictionary).get("id", "")) if q is Dictionary else String(q)
 		if thing != "" and not out.has(thing):

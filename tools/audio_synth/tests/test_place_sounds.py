@@ -202,7 +202,7 @@ def test_a_room_without_a_row_is_as_its_kind_and_no_room_is_above_ground():
 
 def test_the_sleepers_are_heard_only_while_they_sleep():
     def there(f):
-        return "sleepers" in m.gains(D, "under:barrow", m.facts(D, f, 20.0), air="bonewall")
+        return "sleepers" in m.gains(D, "under:barrow", m.facts(D, f, 20.0), air="the_low_shelves")
     assert there({"asleep": 1.0}) and there({"asleep": 0.34}) and not there({}) and not there({"asleep": 1.0, "hush": 1.0})
 
 
