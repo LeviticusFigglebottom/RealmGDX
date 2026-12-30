@@ -1,6 +1,6 @@
 # Result 1230_084930_weapons-port6b_gt9 (part, 8 to come, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_valley_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
@@ -11,6 +11,7 @@
 |---|---|---|---|---|---|
 | test_big_foe_camera | a5859c32 | **FAIL** rc=53 | 78 | 3.2 | 0 |
 | test_brace | a5859c32 | pass | 86 | 3.3 | 0 |
+| test_db_bosses_unit | a5859c32 | **FAIL** rc=1 | 66 | 3.5 | 0 |
 
 **test_big_foe_camera** @ a5859c32 (rc=53, 78 s)
 ```
@@ -54,4 +55,10 @@
   [FAIL] BC1 :: revenant_soldier x1.35 (sapper_captain), 2.31 m, hall: hidden 7 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
   [FAIL] BC1 :: smugglers x1.35 (smuggler_queen), 2.34 m, hall: hidden 7 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
   [FAIL] BC1 :: wreckers x1.35 (smuggler_queen), 2.32 m, hall: hidden 6 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
+```
+
+**test_db_bosses_unit** @ a5859c32 (rc=1, 66 s)
+```
+  [FAIL] BU12 named strokes: 4 shown in one round, the sweep longest (0.00 s, known 0.72, lit 0.92) and through a guard, the thrust 26 degrees wide; phase two opens with great_sweep
+SUMMARY: 41/42 PASS, 1 FAIL
 ```
