@@ -655,7 +655,10 @@
   "worn_spade_edge": "the worn edge of a spade",
   "broken_seal": "a broken seal, red",
   "folded_rope": "a rope, neatly folded",
-  "hangmans_bill": "a copy of the hangman's bill"
+  "hangmans_bill": "a copy of the hangman's bill",
+  "dogs_collar_ring": "a ring from an old dog's collar",
+  "foal_bell": "a foal's bell",
+  "red_felt_strip": "a strip of red felt with a white mark"
  },
  "templates": {
   "shrine": {

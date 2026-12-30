@@ -828,7 +828,10 @@
   "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."},
   "broken_seal": {"name": "Broken seal, red", "desc": "A crowned beast on wax, in two pieces. It was carried hard for nothing, and arrived all the same."},
   "folded_rope": {"name": "Rope, neatly folded", "desc": "Laid at your feet like a payment. It is a good rope, and one could use it for something else."},
-  "hangmans_bill": {"name": "Copy of the hangman's bill", "desc": "To one rope, to one drum, to beer. You have it by heart anyhow."}
+  "hangmans_bill": {"name": "Copy of the hangman's bill", "desc": "To one rope, to one drum, to beer. You have it by heart anyhow."},
+  "dogs_collar_ring": {"name": "Ring from an old dog's collar", "desc": "Worn thin on one side by guests' fingers. He knew how to behave."},
+  "foal_bell": {"name": "Foal's bell", "desc": "So that one hears it at night, and knows which side of the camp it is on."},
+  "red_felt_strip": {"name": "Strip of red felt with a white mark", "desc": "The same mark is on a cushion somewhere on the grass. It moves twice a year."}
  },
  "instance_grammar": {
   "victim_belongings": [

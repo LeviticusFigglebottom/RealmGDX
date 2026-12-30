@@ -2509,7 +2509,10 @@
   "worn_spade_edge": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it.", "stack": 20, "unique": true},
   "broken_seal": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "A crowned beast on wax, in two pieces. It was carried hard for nothing, and arrived all the same.", "stack": 20, "unique": true},
   "folded_rope": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Laid at your feet like a payment. It is a good rope, and one could use it for something else.", "stack": 20, "unique": true},
-  "hangmans_bill": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "To one rope, to one drum, to beer. You have it by heart anyhow.", "stack": 20, "unique": true}
+  "hangmans_bill": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "To one rope, to one drum, to beer. You have it by heart anyhow.", "stack": 20, "unique": true},
+  "dogs_collar_ring": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Worn thin on one side by guests' fingers. He knew how to behave.", "stack": 20, "unique": true},
+  "foal_bell": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "So that one hears it at night, and knows which side of the camp it is on.", "stack": 20, "unique": true},
+  "red_felt_strip": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The same mark is on a cushion somewhere on the grass. It moves twice a year.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
