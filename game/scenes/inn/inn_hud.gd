@@ -396,6 +396,9 @@ func _on_bubble_deed(deed: Dictionary) -> void:
 	var kind_name := String(deed.get("kind_name", "")).strip_edges()
 	if kind_name == "":
 		return
+	if kind_name == "Defeat" and scene != null and scene.get("bubble") != null and (scene.bubble.players as Dictionary).has(player_slot) \
+			and int(deed.get("agent", 0)) != int(scene.bubble.players[player_slot].person):
+		return                                   # it is he who fell: that is no fight won
 	var wit: Array = deed.get("witnesses", []) as Array
 	var setl_id := 0
 	if scene != null and scene.get("bubble") != null and scene.bubble.get("store") != null:
