@@ -1,10 +1,8 @@
-# Result 1230_155217_dungeons_gt14 (part, 7 to come, 17:24 UTC, by GT14)
+# Result 1230_155217_dungeons_gt14 (complete, 17:25 UTC, by GT14)
 - branch: claude/prod-dungeons-r29 @ 6d233bf51; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **2 pass, 13 not**; SCRIPT ERROR lines: 35896; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12). What is not named is free.
-
-test_site_puzzles_by_hand would take over five hours in one piece. It runs in parts, by its own switches: everything but PH6 (REALM_PZ_PURE=1), then PH6 place by place (REALM_PZ_QUICK=1 with REALM_PZ_ONLY=<name> or s<seed>_). **GT14 goes from seed 1 upwards; whoever is free takes seeds from 12 downwards: name them in your page and I drop them.**
+**CLOSED: replaced by 1230_162248_dungeons (9d4e9a2da8), at the lane's word.** PH6 was stopped at 17:25 UTC, an hour later than asked: my watcher had not shown me the word. What was played by then stands at the end: seeds 1 to 5 whole, parts of 6 and 7, and the six places laid out by hand, **every one of them to its end**. The two faults told below are cured there (GT4: PH8 green, rm["raised"] has a name of its own).
 <!-- -->
 - **FOR DUNGEONS, in the game's own code: 35,896 SCRIPT ERRORs while the made places are built. One key is used for two things.** `site_dressing_rooms.gd:26` writes `rm["raised"] = raise_roof(b, rm)`, a yes or no; `SiteGreat._ground` (`site_great.gd:104`) takes `rm["raised"]` for a Dictionary of raised floor and stops there at every column ("could not convert value to 'Dictionary'"); `site_dungeon_builder.gd:1555` reads it as a Dictionary too (once: "Trying to assign value of type 'bool'"). So the raised floor is laid but never told, and the way goes on not knowing of it. In made_bearers_fire_1 (16,383), made_bearers_fire_2 (10,368) and made_undermining_2 (9,145); none in last_procession and made_undermining_1. Cure by reading, not tried: another name for one of the two, e.g. "roof_raised" in site_dressing_rooms.gd lines 26 and 33.
 - `preset_check` ends with faults=4; its lines are whole below.
