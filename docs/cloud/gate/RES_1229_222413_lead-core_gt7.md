@@ -14,7 +14,7 @@
   By a search of the tests at this commit, five have a private helper of that kind (E at the Flagon's door, then "sleep", without `LJ.stand_for_rest` or `own_hall`): **test_w_lord_live, test_w_court_live, test_w_travel_live, test_n_weave_e2e, test_orientation_live** (the last by GT8 and others known to differ). Expect the first four red wherever a night is needed. Mend: `LJ.stand_for_rest(self, v)` in place of the stand and the spot. **Proved: 20 of 20 with `REALM_ROOMS=0`.**
 - `test_w_collector_live` DC4: after the first debt is paid off (DC3), a second loan lapses and **no collector comes in 120 s** (his name is empty), so nobody can be refused; the only debt at hand is still the first, `stage: settled`. DC1 to DC3 and DC6 green. Green on the hub until 25 December; `realm_collectors.gd` changed since the owner's build (+48, -15). Repeat alone and on 86ae59887d follow.
 - `test_shipped_cache_fresh` SF02: 20 stale files; known, waits for the lead's bake (as test_shipped_cache). Not repeated.
-- `test_life_inheritance` HE6b (the death told first, then the will): the journal has them in order (14 < 15), but **nothing is on the screen at once** (its text is empty when the row looks). Repeat alone and on 86ae59887d follow.
+- `test_life_inheritance` HE6b (the death told first, then the will): nothing of the will comes in the same breath and the journal has them in order (14 < 15), both as wanted; what fails is `alone`: when the will is told on the screen, it does not stand there by itself. Green on this day's 82f27f5f3 (GT3), so new since. Repeat alone and on 86ae59887d follow.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
