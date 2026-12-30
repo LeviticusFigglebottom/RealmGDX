@@ -1,4 +1,4 @@
-# Result 1230_154109_worldgen_gt4 (part, 15:54 UTC, 2 to come)
+# Result 1230_154109_worldgen_gt4 (part, 15:55 UTC, 2 to come)
 - branch: claude/prod-worldgen-four-try2; run on f32e8a6f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
@@ -85,7 +85,7 @@ ZZ rec seed 5 settlement_hamlet_5 trade iron centre forge_yard pieces ["forge_ya
 ZZ   flocks ["inn_horses x1", "inn_mule x1", "village_dog x1", "smithy_horse x1", "yard_hens x3", "yard_hens x4", "yard_cock x1", "home_cat x1"]
 ```
 
-test_wall_grain on f32e8a6fbc, RED in WG2, all its lines:
+test_wall_grain on f32e8a6fbc, RED in WG2 and WG3 (the cottage of the imperial is the one that got worse, 0.1 to 0.4 %; six others lost nearly all their specks), all its lines:
 ```
      townhouse of the hearthfolk        specks: 3.2 % before, 0.1 % now
      cottage of the imperial            specks: 0.1 % before, 0.4 % now
