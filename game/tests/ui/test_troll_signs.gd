@@ -6,6 +6,7 @@ extends "res://world/dungeons/db/tests/test_db_lord_event.gd"
 ##   TS4  each can be read while it stands: about 15 letters a second, 0.8 s at least; TS5 planted, the whole sentence as the sign, as it was
 ##   TS6  whoever steps out of a stroke rightly has its sign no more (light hints: once); planted: he has it for ever
 ##   TS7  the whole sentence of a stroke is said once in the journey, after its blow
+##   TS8  the few words stand under the foe's name
 ##   TS3  planted, a notice like any other: one comes late, or stands after its blow, or never comes
 ## godot --headless --path game --script res://tests/ui/test_troll_signs.gd   (exit = failures)
 
@@ -126,6 +127,7 @@ func _fight(evades := false, secs := FIGHT_S) -> Array[Dictionary]:
 			if said.contains(String(s.text)) and not signs.slice(i + 1).any(func(o: Dictionary) -> bool: return o.text == s.text):
 				s.seen = minf(float(s.seen), now)
 				s.last = now
+				s.where = String((hud.get("_status_toast_panel") as Control).get_meta(&"hud_region", &""))
 		return false)
 	parts = bl.fight.phase
 	print("  %.0f s of fight, part %d, %s" % [float(t[0]), bl.fight.phase, "he fell" if not bool(bl.boss_rec().alive) else "he stands"])
@@ -149,5 +151,7 @@ func _judge(signs: Array[Dictionary], planted: bool) -> void:
 		_ok(parts >= 1, "the fight goes past his first part", str(parts))
 		_ok(kinds.size() >= 3, "the fight has signs of three kinds or more", "%d of %d kinds" % [signs.size(), kinds.size()])
 		_ok(_readable(signs).is_empty(), "TS4 each stands long enough to be read", str(_readable(signs)))
+		var aside: Array = signs.filter(func(s: Dictionary) -> bool: return String(s.text).length() <= ValleyHUD.SIGN_SHORT and String(s.get("where", "")) != "digest")
+		_ok(aside.is_empty(), "TS8 the few words stand under his name, not in the column at the side", str(aside))
 		_ok(late <= 0.5, "TS1 each sign is there within half a second of its move's beginning", "%.2f s" % late)
 		_ok(after <= DT * 1.5, "TS2 none stands there after its move", "%.2f s" % after)

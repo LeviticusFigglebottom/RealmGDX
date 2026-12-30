@@ -1243,7 +1243,8 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 func _say_toast(text: String, duration: float) -> void:
 	_toast_dur = duration
 	_status_toast_lbl.text = text
-	var du := SIGN_DU if text == _sign and text.length() <= SIGN_SHORT else TOAST_DU
+	_stand_toast()
+	var du := SIGN_DU if _short_sign() else TOAST_DU
 	if float(_status_toast_lbl.get_meta(&"hud_font_base", 0.0)) != du:
 		_status_toast_lbl.set_meta(&"hud_font_base", du)
 		_status_toast_lbl.add_theme_font_size_override(&"font_size", _Metrics.font(du, _Metrics.text_scale(text_scale), _Metrics.FLOOR_BODY))
@@ -1281,11 +1282,7 @@ func set_blade(at_work: bool, dt: float) -> void:
 		_said_in_fight.clear()
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
-	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
-	_status_toast_panel.reparent(_holder(id), false)
-	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 0.0 if id == _Layout.HELP else 1.0, Vector2.ZERO)
-	_Layout.tag(_status_toast_panel, id)
-	_layout()
+	_stand_toast()
 	if in_the_thick() and _status_toast_timer > 0.0:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
@@ -1293,6 +1290,26 @@ func set_blade(at_work: bool, dt: float) -> void:
 		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
+
+
+## The few words at a blow stand under his foe's name, where the eyes are, clear of both bodies; not in the column at the side, where nobody
+## looks for the second they last (my frames of the troll's fight, 30 December 2026).
+func _short_sign() -> bool:
+	return _sign != "" and _status_toast_lbl.text == _sign and _sign.length() <= SIGN_SHORT
+
+
+func _stand_toast() -> void:
+	var id := _Layout.FEEDBACK
+	if _short_sign():
+		id = _Layout.DIGEST
+	elif in_the_thick() and not is_help_visible():      # (the help stands in that column)
+		id = _Layout.HELP
+	if _status_toast_panel.get_meta(&"hud_region", &"") == id:
+		return
+	_status_toast_panel.reparent(_holder(id), false)
+	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 1.0 if id == _Layout.FEEDBACK else 0.0, Vector2.ZERO)
+	_Layout.tag(_status_toast_panel, id)
+	_layout()
 
 
 func _hero_at_work() -> bool:
