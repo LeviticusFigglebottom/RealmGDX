@@ -182,6 +182,10 @@ func _run() -> void:
 					walled_in = not _gets_in(d, top, func(x: float, z: float) -> float: return d.design_height(x, z) + (3.0 if top.distance_to(Vector2(x, z)) > 3.0 else 0.0), room)
 				if not on_in:
 					shut += 1
+				if not good or not on_in:
+					var hs: Array = range(-6, int(ls[k + 4]) + 1).map(func(q: int) -> float: return snappedf(d.design_height(lp.x + way.x * q, lp.y + way.y * q) - lv, 0.1))
+					var close: Array = (plan["hamlets"] as Array).filter(func(hm: Dictionary) -> bool: return (hm["pos"] as Vector2).distance_to(lp) < 220.0).map(func(hm: Dictionary) -> String: return "%s %.0f m" % [hm["id"], (hm["pos"] as Vector2).distance_to(lp)])
+					print("FAIL-LIST landing %s way %s long %.0f, on into the land: %s; heights over the water %s; road %.0f m; %s" % [lp, way, ls[k + 4], on_in, hs, d.road_edge_at(lp.x, lp.y) if d.has_method(&"road_edge_at") else -1.0, close])
 				good = good and on_in
 				lands += 1
 				if good and plant != "walls":

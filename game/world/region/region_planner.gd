@@ -232,6 +232,21 @@ func _setup_great_water() -> void:
 const SHORE_ROOM_M := 260.0            # from a town's last house to the shore's mean line (its bays reach inland)
 
 
+## Whether the last stretch of a highroad, from node `o` straight out over the country's rim, stays off the great water.
+func _out_dry(o: int, along_x: bool) -> bool:
+	if g_shore.is_empty():
+		return true
+	var i := o % n
+	var j := o / n
+	var a := i if along_x else j
+	var step := 1 if a * 2 > n else -1
+	while a >= 0 and a < n:
+		if g_shore[j * n + a if along_x else a * n + i] < 14.0:
+			return false
+		a += step
+	return true
+
+
 ## Whether a node lies at least `m` metres from the great water.
 func _dry(o: int, m: float) -> bool:
 	return g_shore.is_empty() or g_shore[o] >= m
@@ -2457,7 +2472,7 @@ func _build_roads(hamlets: Array) -> Dictionary:
 				o = t * n + ((n - 1 - edge_idx) if float(dir.x) > 0.0 else edge_idx)
 			else:
 				o = (((n - 1 - edge_idx) if float(dir.y) > 0.0 else edge_idx)) * n + t
-			if g_water[o] == 0 and (g_shore.is_empty() or g_block[o] == 0) and absf(_gx(t)) < half - margin - 0.5:
+			if g_water[o] == 0 and (g_shore.is_empty() or g_block[o] == 0 and _out_dry(o, along_x)) and absf(_gx(t)) < half - margin - 0.5:
 				targets[o] = 1
 		for via: int in trunk_edge.get(String(ex["id"]), []):      # the wide country: the highroad runs through town and city
 			_shut_highroads(shut, start)            # it never runs into itself, nor into the other gate's
@@ -2754,7 +2769,7 @@ func _edge_beyond(from: int, margin: float) -> PackedByteArray:
 		var any := false
 		for t in n:
 			var o := t * n + at if _edge_along_x else at * n + t
-			if g_water[o] == 0 and _dry(o, 30.0) and absf(_gx(t)) < half - margin - 0.5:
+			if g_water[o] == 0 and _dry(o, 30.0) and _out_dry(o, _edge_along_x) and absf(_gx(t)) < half - margin - 0.5:
 				targets[o] = 1
 				any = true
 		if any or g_shore.is_empty():
