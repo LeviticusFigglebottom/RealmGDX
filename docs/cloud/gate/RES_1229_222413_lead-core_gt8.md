@@ -1,7 +1,5 @@
-# Result 1229_222413_lead-core_gt8 (142 answered, 1 to come, 30 December 03:52 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (final, 30 December 03:55 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: THIRD_test_world_key_receivers. Waiting: nothing.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -56,6 +54,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | BASE86AE_test_toll_takers_strike | guard (2700 s) | 124 | 2701 | 0 | 0 |
 | BASE86AE_test_town_at_peace | **FAIL** | 1 | 154 | 8 | 1 |
 | BASE86AE_test_world_audio_bridge | **FAIL** | 5 | 75 | 0 | 1 |
+| THIRD_test_world_key_receivers | **FAIL** | 1 | 294 | 0 | 0 |
 | test_camp_pay_e2e | **FAIL** | 1 | 368 | 0 | 0 |
 | test_config_live_people | **FAIL** | 1 | 51 | 13 | 0 |
 | test_country_parties | **FAIL** | 1 | 122 | 0 | 0 |
@@ -548,6 +547,19 @@ FAIL [combat.live_downed_death_cue]: count=0
 WORLD_AUDIO_BRIDGE_TESTS: passed=80 failed=5 digest=38bfe23b264af2ab138dd01fc4479c59a5ea196a663a4defb2be1d5b0992b8f3
 WARNING: 8449 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**THIRD_test_world_key_receivers** (rc=1, 294 s)
+```
+  FAIL: KR3 every other action does something of its own; unseen, with a reason: lock_on_switch_left, lock_on_switch_right, dig_tool, steal, companion_order (dig_tool)
+WORLD_KEY_RECEIVERS_SUMMARY: passed=9 failed=1
+(tail)
+    yield: do yield
+  PASS: KR1 each of 70 default keys does what its own action does ()
+  PASS: KR2 each of 68 pad routes does what its own action does ()
+  FAIL: KR3 every other action does something of its own; unseen, with a reason: lock_on_switch_left, lock_on_switch_right, dig_tool, steal, companion_order (dig_tool)
+  PASS: KR4 planted: photo mode on the next-spell key is caught (does [card, photo mode], the action does [line, spell])
+WORLD_KEY_RECEIVERS_SUMMARY: passed=9 failed=1
 ```
 
 **test_camp_pay_e2e** (rc=1, 368 s)
