@@ -1,10 +1,8 @@
-# Result 1230_015816_dungeons_road_gt11b (part, 1 to come, 04:25 UTC, by GT11's second session)
+# Result 1230_015816_dungeons_road_gt11b (whole, 04:27 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29 @ 974f45ac39; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **8 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
 taken whole, together with 1230_001214_dungeons_r29 (6347eecd) and 1230_002523_dungeons_r29 (1b989dd7): both commits are in this one. test_site_level_ahead and test_valley_site_dungeon_mount were green today on 22b47333, but native code has changed since: run. From 03:01 UTC the tree stands on e21c6f22 (1230_025916_dungeons_made), which holds all of these; the commit column says where each row ran. test_site_composer is in that answer.
-
-Still to come: test_barrow_road
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -23,6 +21,7 @@ Still to come: test_barrow_road
 | test_valley_site_dungeon_mount | e21c6f222a | RED (exit 0, but SCRIPT ERROR) | 288 | 6.2 | 1 | 3 | 1 |
 | test_valley_site_dungeon_mount (run 2, alone) | e21c6f222a | pass | 241 | 6.2 | 0 | 3 | 0 |
 | test_barrow_road | e21c6f222a | RED | 1395 | 4.3 | 0 | 0 | 2 |
+| test_barrow_road (run 2, alone) | e21c6f222a | killed (memory?) | 13 | 1.8 | 0 | 0 | 0 |
 
 ### test_db_posts, run 1: killed (memory?) (exit -9)
 ```
@@ -77,6 +76,13 @@ SUMMARY: 3/6 PASS, 3 FAIL
   [FAIL] BR2 steady: 2 falls in 3 journeys
   [PASS] BR3 steady: 0 falls to a blow nobody told of
 SUMMARY: 3/6 PASS, 3 FAIL
+```
+
+### test_barrow_road, run 2: killed (memory?) (exit -9)
+```
+(no FAIL line)
+--- last lines
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 ```
 
 test_db_posts, run 1: no verdict; the kernel killed it for memory because I imported a tree beside it. The run alone counts.
