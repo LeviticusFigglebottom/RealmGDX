@@ -1,4 +1,4 @@
-# Result 1230_183800_preview-first_gt11 (part, 1 to come, 19:16 UTC, by GT11)
+# Result 1230_183800_preview-first_gt11 (final, 19:16 UTC, by GT11)
 - branch: claude/cloud-db-preview @ f777cb9e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 1 not**; SCRIPT ERROR lines, all runs: 1
 
@@ -11,13 +11,12 @@
 - For the lane: guard :395 as PH2 is guarded; and why the javelin of run 1 went past a man who stood still at 6 m.
 - **On claude/cloud-z-b11 e961322b PH2, the javelin, is red just as in run 1:** the same townsman (maelis_coin) stands still on his spot and nothing is heard of a blow. **So it is not the preview's own; it comes with cloud-z-b11.** The javelin missed in two of three runs, so it is a real thing to look at and no rare chance: a javelin thrown at a man who stands 6 m off.
 
-Still to come: test_sk_people_harm(oncloud-z-b11e961322b)
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_sk_people_harm | f777cb9e | **FAIL** rc=1 | 179 | 4.8 | 0 | 1 | 0 |
 | test_quick_save_behind_play | f777cb9e | pass | 462 | 8.8 | 0 | 1 | 0 |
 | test_sk_people_harm (again) | f777cb9e | **stopped: a SCRIPT ERROR, then silent** | 354 | 5.0 | 1 | 0 | 2 |
+| test_sk_people_harm (on cloud-z-b11 e961322b) | e961322b | **killed, probably for memory: no verdict** | 241 | 4.5 | 0 | 0 | 2 |
 
 **test_sk_people_harm** @ f777cb9e (rc=1, 179 s)
 ```
@@ -27,4 +26,9 @@ FAIL PH2 javelin wounds them, and it is an Assault  [{ "heard": [], "burning": f
 **test_sk_people_harm (again)** @ f777cb9e (rc=-9, 354 s)
 ```
 SCRIPT ERROR: Invalid access to property or key 'f' on a base object of type 'Dictionary'.
+```
+
+**test_sk_people_harm (on cloud-z-b11 e961322b)** @ e961322b (rc=-9, 241 s)
+```
+FAIL PH2 javelin wounds them, and it is an Assault  [{ "heard": [], "burning": false, "law": "", "state": "his day", "said": [], "hp": -1.0 }]
 ```
