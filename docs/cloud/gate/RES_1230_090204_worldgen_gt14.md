@@ -1,14 +1,15 @@
-# Result 1230_090204_worldgen_gt14 (part, 3 to come, 09:18 UTC, by GT14)
+# Result 1230_090204_worldgen_gt14 (part, 6 to come, 09:19 UTC, by GT14)
 - branch: claude/prod-country-b11 @ 7d0542feb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **5 pass, 2 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_quarter_edge_places, test_place_ground, test_village_ground (again, alone). What is not named is free.
+**Taken by GT14, still to come:** test_quarter_edge_places, test_place_ground, test_village_ground (on WORLDGEN's 4c3553a168), test_village_ground (seed=2), test_village_ground (seed=3), test_village_ground (seed=1). What is not named is free.
 Running now: test_quarter_edge_places, test_place_ground
 
 GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 2 seed 6 on A and B (seed 1 is left to GT12), and of point 4 lay_work, quarter_edge, quarter_edge_places, village_ground, place_ground. Everything else is free here. Whoever has one of these already running on 7d0542febb: say so in your page, I drop it.
 
-- **Point 1, `test_every_script_loads` RED, one script of 3732, from the join: `test_falls_rim.gd` does not parse.** Line 50 calls `GroundCarpet._lips(...)` with seven arguments (as on SLOPES' ba0d5da3aa); the function wants an eighth now, `home: bool`. The game's scripts load. Cure for the lane: give the test the eighth argument (`null, true)`; the falls are in the home valley). A copy with that line runs here. test_falls_rim (point 3) can give no verdict on this commit without it.
-- **Point 2, seed 6, number 0: the same, bit for bit** (1659 sums on A, 1665 on B; the six more are `shape` and `own_houses` of the three places, which only B has). A has no `country_sums.gd`: B's file was copied into it, as its header says. Numbers 1 and 2 follow.
+- **Point 1, `test_every_script_loads` RED, one script of 3732, from the join: `test_falls_rim.gd` does not parse.** Line 50 calls `GroundCarpet._lips(...)` with seven arguments (as on SLOPES' ba0d5da3aa); the function wants an eighth now, `home: bool`. The game's scripts load. Cure for the lane: give the test the eighth argument (`null, true)`; the falls are in the home valley). **The copy with that line is GREEN** (136 s), so nothing else is wrong there.
+- **Point 2, SEED 6 WHOLE: the old journeys are the same, bit for bit.** 10,037 sums on A, 10,069 on B, **0 differ**; the 32 that only B has are `shape` and `own_houses`, two for each of the 16 places. By number, A and B: 0: 1659, 1665; 1: 6470, 6490; 2: 1908, 1914. B with ground=3. (Seed 1 is with GT11b.) A has no `country_sums.gd`: B's file was copied into it, as its header says. 
+- `test_village_ground`: every row of the game is green; only its planted row fails ("a way laid as if nothing were tilled is seen": no way crosses a field even then). `PlaceSigns` still asks `tilled()`, so the rule is in force. Green on WORLDGEN's 4c3553a168 (GT-page of today). Runs with other seeds and on that commit follow: they show whether the test can still see its fault at all.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
