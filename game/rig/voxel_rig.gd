@@ -1256,14 +1256,10 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 		hem = maxf(hem, n.y)
 	hem = minf(hem, CLOAK_HEM * S * _cloak_size().y)
 	# It slants from the shoulders to the hem. Carried out at the hips as far as at the hem it stood off a walker like a shelf, and
-	# hung plumb from there. What it has to stand off for half way down it does with half of it at the hem.
+	# hung plumb from there. (Its hem no further than it must: what the hips ask for changes too fast for it.)
 	var out := hem if cloak_shelf else 0.0
-	for again in (1 if cloak_shelf else 2):
-		if again == 1:
-			hem = minf(hem + out * 0.5, CLOAK_HEM * S * _cloak_size().y)
-			out = 0.0
-		for n in needs:
-			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
+	for n in needs:
+		out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
 	return Vector2(hem, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
 
