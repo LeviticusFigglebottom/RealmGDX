@@ -592,3 +592,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 04:40 UTC (running: 1229_222413_lead-core_gt4 row 662: test_valley_memory_journey,1229_222413_lead-core_gt4 row 668: test_wild_country_nests; 21 waiting)
 - heartbeat 2026-12-30 04:58 UTC (running: 1229_222413_lead-core_gt4 row 668: test_wild_country_nests; 20 waiting)
 - heartbeat 2026-12-30 05:16 UTC (running: 1229_222413_lead-core_gt4 row 668: test_wild_country_nests; 5 waiting)
+- heartbeat 2026-12-30 05:34 UTC (running: 1229_222413_lead-core_gt4 row 668: test_wild_country_nests, a copy with line 218 mended; 4 waiting)
