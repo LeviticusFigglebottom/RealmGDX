@@ -7,7 +7,7 @@ extends SceneTree
 ##   HL4 two weeks on: the lane's last week, with its day
 ##   HL5 rent he owes: said with the sum, and the way to where it is paid is a mark on the map; HL6 planted: paid, the page is silent
 ##   HL7 whom he courts has a tab from then on, with the place of their custom at this hour
-##   HL8 what he was told is worth having stands in the journal with its price; laid aside there it is gone, and after a load too
+##   HL8 what he was told is worth having stands in the journal with its price; HL9 laid aside there it is gone, and after a load too
 ##   godot --headless --path game --script res://tests/ui/test_holdings_live.gd
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const QP := preload("res://tests/qa/qa_play_common.gd")
@@ -94,6 +94,14 @@ func _visit(b: Dictionary) -> bool:
 			await p.frames(4)
 			return p.card_open()
 	return false
+
+
+func _wishes_page() -> JournalScreen:
+	var jr := await _open(&"open_journal", JournalScreen) as JournalScreen
+	if jr != null:
+		jr.select_tab(&"rumours")
+		await p.frames(3)
+	return jr
 
 
 func _shop() -> Dictionary:
@@ -221,20 +229,27 @@ func _run() -> void:
 			break
 		await _pass_days(1)
 	var told := StoryWishes.wishes(p.v.session, slot)
-	var jr := await _open(&"open_journal", JournalScreen) as JournalScreen
-	var book := _text(jr) if jr != null else ""
+	var jr := await _wishes_page()
 	var w: Dictionary = told[0] if not told.is_empty() else {}
-	var has_it := not w.is_empty() and book.contains(String(w["title"]))
-	_ok(has_it, "HL8 what he was told is worth having stands in the journal: " + String(w.get("title", "")), "%s: %s" % [str(told), book])
-	if not w.is_empty() and jr != null:
-		StoryWishes.lay_aside(p.v.session, slot, String(w["id"]))
+	var head := ScreenWords.w("screen.journal.sec_wishes")
+	if jr != null and not w.is_empty():
+		jr.select_entry_by_id("wish:" + String(w["id"]))
+		await p.frames(3)
+	var book := _text(jr) if jr != null else ""
+	_ok(not w.is_empty() and book.contains(head) and book.contains(VoiceWords.money(int(w["price"]))) and book.contains(String(w["who"])),
+		"HL8 what he was told is worth having stands in the journal: " + String(w.get("title", "")), "%s: %s" % [str(told), book])
+	var aside := _button(jr, "WishAside") if jr != null else null
+	var was_there := aside != null                 # (the load frees the page and its buttons)
+	if was_there:
+		aside.pressed.emit()
 		await p.close_all()
 		await p.press(&"quick_save")
 		await p.frames(10)
 		await p.press(&"quick_load")
 		await p.frames(60)
-		jr = await _open(&"open_journal", JournalScreen) as JournalScreen
-		_ok(jr != null and not _text(jr).contains(String(w["title"])) and StoryWishes.wishes(p.v.session, slot).filter(func(x: Dictionary) -> bool: return x["id"] == w["id"]).is_empty(),
-			"HL8 laid aside it is gone, after a load too")
+		jr = await _wishes_page()
+	var left := StoryWishes.wishes(p.v.session, slot)
+	_ok(was_there and jr != null and left.size() == told.size() - 1 and left.all(func(x: Dictionary) -> bool: return x["id"] != w["id"])
+		and _text(jr).contains(head) == (not left.is_empty()) and not jr.select_entry_by_id("wish:" + String(w["id"])), "HL9 laid aside by its button it is gone, after a load too", str([was_there, left]))
 	print("HOLDINGS_LIVE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
