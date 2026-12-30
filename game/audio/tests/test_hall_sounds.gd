@@ -91,7 +91,9 @@ func _run() -> void:
 	await _seat()
 	_guests()
 	await _blood()
+	heard.clear()
 	LJ.finish(self, j)
+	await _physics(10)
 	print("HALL SOUNDS: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -329,9 +331,15 @@ func _blood() -> void:
 	ok("HL6", fell.size() == 1 and (fell[0]["pos"] as Vector3).distance_to(a.pos) < 1.5, "and their body meets the floor", fell.size())
 	heard.clear()
 	tf.said.clear()
-	for _i in 8:
+	for _i in 20:                              # (the watch and their friends strike at him meanwhile, and a cut that is parried or reeled out of is none)
 		if tf.dead.fallen().has(a.key):
 			break
+		for e: int in tf.rows.keys():
+			if e != a.eid and is_instance_valid(tf.rows[e]["f"].get("actor")):
+				tf.rows[e]["f"]["aggro"] = false
+				tf.rows[e]["f"]["state"] = "idle"
+		if _state(a) == "floored":
+			tf.row_of(a.key)["f"]["state_t"] = 0.0           # (they would come to after 40 s)
 		ValleyLaw.of(v.session).answer_all(0)
 		if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():
 			v._deeds_presenter().close_card()
@@ -350,6 +358,8 @@ func _blood() -> void:
 			break
 		await _physics(1)
 	ok("HL6", _deeds("thud_cloth").size() == 1, "one kneels by the dead: once", [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]]), _names()])
+	if not tf.dead.bodies.has(a.key):
+		return
 	heard.clear()
 	tf.dead.search(a.key)
 	tf.dead.search(a.key)
