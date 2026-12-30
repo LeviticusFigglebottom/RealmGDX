@@ -1498,7 +1498,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
 	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
 	if wall_view and _big > 0.5:               # before a big foe the arm is long: at the end of it 6 rad/s was half a metre in a tick
-		step = minf(step, WALL_SWING_MPS * eff_dt / maxf(cam_hit_distance, 1.0))
+		step = minf(step, WALL_SWING_MPS * eff_dt / (cam_hit_distance + WALL_SHOULDER_M))
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1561,9 +1561,9 @@ const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: 
 const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
-const WALL_AHEAD_S := 0.3           # so far ahead it looks where its arm is swinging, and comes in for what is there at
-const WALL_IN_MPS := 12.0           # this pace
-const WALL_SWING_MPS := 14.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
+const WALL_AHEAD_S := 0.4           # so far ahead it looks where its arm is swinging, and comes in for what is there at
+const WALL_IN_MPS := 10.0           # this pace
+const WALL_SWING_MPS := 11.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
 const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
 const WALL_WIDER_DEG := 12.0        # ... which may open by so much for it
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
@@ -2357,7 +2357,10 @@ func update_camera(dt: float = -1.0) -> void:
 	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * eff_dt))
 	var pan := _pan_for(cam.global_position, body.origin, atan2(cb.z.x, cb.z.z))
 	_wall_pan = pan if snap else lerpf(_wall_pan, pan, 1.0 - exp(-GIANT_RATE * eff_dt))
-	cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt, _wall_pan, 0.0) + kick_rot
+	if absf(_wall_pan) > 0.0001:             # turned about the upright, not about the leaning arm's own axis: that laid the horizon aslant
+		cam.global_basis = Basis.from_euler(Vector3(cam_pitch + _tp_look_above_cur + _giant_tilt, atan2(cb.z.x, cb.z.z) + _wall_pan, 0.0)) * Basis.from_euler(kick_rot)
+	else:
+		cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt, 0.0, 0.0) + kick_rot
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:

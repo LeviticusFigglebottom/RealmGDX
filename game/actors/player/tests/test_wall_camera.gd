@@ -87,15 +87,25 @@ func _seen(pc: PlayerController, p: Vector3) -> bool:
 	if not pc.cam.is_position_in_frustum(p):
 		return false
 	var q := PhysicsRayQueryParameters3D.create(pc.cam.global_position, p, 1, [pc.actor.get_rid()])
-	var hit := pc.actor.get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty():
-		return true
-	if pc.interior != null:                      # (through what is gone for the lens)
-		for list: Array in pc.interior.blocks.values():
-			for b: Dictionary in list:
-				if float(b.gone) > 0.9 and (b.box as AABB).has_point(hit.position):
-					q.exclude = [pc.actor.get_rid(), hit.rid]
-					return pc.actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var past: Array[RID] = [pc.actor.get_rid()]
+	for i in 4:                                  # (through each thing that is gone for the lens)
+		q.exclude = past
+		var hit := pc.actor.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return true
+		if not _gone(pc, hit.position):
+			return false
+		past.append(hit.rid)
+	return false
+
+
+func _gone(pc: PlayerController, at: Vector3) -> bool:
+	if pc.interior == null:
+		return false
+	for list: Array in pc.interior.blocks.values():
+		for b: Dictionary in list:
+			if float(b.gone) > 0.9 and (b.box as AABB).has_point(at):
+				return true
 	return false
 
 
@@ -185,7 +195,7 @@ func _run() -> void:
 		PlayerController.wall_view = not plant
 		for name: String in HALLS:
 			for corner: bool in [false, true]:
-				for inside: bool in [false, true]:
+				for inside: bool in ([false, true] if (HALLS[name].more as Array).is_empty() else [true]):      # (a stair with beams is a room)
 					var at: Vector3 = arena.ground(80, 100, 0.5)
 					var hall := Node3D.new()
 					arena.add_child(hall)
