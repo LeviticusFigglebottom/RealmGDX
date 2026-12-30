@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 4 to come, by GT12, 06:09 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 3 to come, by GT12, 06:19 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **15 pass, 19 not, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **15 pass, 19 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_walk_smooth.on_base_62c9a3d8, test_settlement_doors.alone, test_settlement_doors.on_base_62c9a3d8, test_settlement_planner.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_walk_smooth.on_base_62c9a3d8, test_settlement_doors.alone, test_settlement_doors.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -22,6 +22,8 @@
 
 **Bases run (06:08 UTC).** Green on 62c9a3d8, so the switch's: test_settlement_looks, _services, _start, _tiers, _voice, test_town_duties, test_town_pride (and test_quarters, _animals, above). Red there too: test_settlement_placement (2 faults and one plant not caught on the base; 16 faults and two plants with the switch).
 test_settlement_doors was killed for memory at about 10 GB beside one other game: no verdict, though two rows of seed 1 were red by then. It runs again alone, on both.
+
+**test_settlement_planner:** green on 62c9a3d8 in 286 s (RES_1229_232111_worldgen_gt11); here red, and 2148 s beside one to two other games. One row is a time (547.5 ms a settlement, gate 400). Several rows ask for what the older villages are made of (their shapes: every one is "" here; the string along the road; landmark; density): villages made of quarters do not have these words, so the lane must say for each whether the row or the country is to change. The first two do not hang on that: 1 of 40 dungeon entrances does not face its trail on an allowed pad, and 40 faults in footprints, roads, doors, pads and reach.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
