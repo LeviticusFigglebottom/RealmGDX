@@ -1,8 +1,12 @@
-# Result 1230_193011_dungeons-frame_gt4 (part, 19:42 UTC, 2 to come)
+# Result 1230_193011_dungeons-frame_gt4 (part, 19:42 UTC, 3 to come)
 - branch: claude/cloud-db-preview-next; run on bbe864cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 2 not green; SCRIPT ERROR 0
 
-**DF3 is red on the base bbe864cbe7 too, so it is not of e92107fb2a's making:** 116 ms (cpu and clock alike, best of up to 3), alone on the box, limit 100. test_sleep_frame on the base runs now, alone; then both on e92107fb2a on this same machine, for the times side by side.
+**DF3 is red on the base bbe864cbe7 too, so it is not of e92107fb2a's making:** 116 ms (cpu and clock alike, best of up to 3), alone on the box, limit 100. 
+
+**SF1b is green on the base in this one run** (SF1 too): the save section by section is the same, no road_life, no spell_craft. That is not yet "it is e92107fb2a's": PERF says SF1 and SF1b came and went before (1230_172653, 1230_181510), so one green run may be luck. Red on the base is SF3 alone, a time: sleep 116 ms, wait 75 ms, limit 100, alone on the box. 0 SCRIPT ERROR.
+
+Both suites run on e92107fb2a next, on this machine, each alone; then test_sleep_frame on the base once more.
 
 ```
 PASS DF0 New Journey boots the valley (one-call run)
@@ -27,6 +31,30 @@ PASS DI6 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
 DEFEAT FRAME: 18/19 passed
 ```
 
+test_sleep_frame on bbe864cbe7:
+```
+PASS SF0 New Journey boots the valley (one-call run)
+PASS SF0a New Journey boots the valley (the card's run)
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/skill_book parts at 0:
+PASS SF1 sleeps and a wait behind the card leave the world the single call leaves  [4 moves, last 0x467ae27a7a4bd623]
+PASS SF1b and the same save, section by section
+FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 116 ms, wait 75 ms]
+PASS SF4 PLANTED FAULT: the single call with its save is over the limit  [142 ms]
+PASS SF5 neither the words nor the save come before the wake
+PASS SF6 the sleep's save holds the morning  [{ "ok": true, "error": "", "tick": 2880420, "rests": 4 }, want tick 2880420 rests 4]
+PASS SF6b read a part a frame, the save is the one read at once  [30 turns]
+PASS SF6p PLANTED FAULT: a purse changed in between is missing from it, and the check sees that
+PASS SF7 a save in the middle holds the whole night, once  [{ "ok": true, "wake": 2881860 }, { "ok": true, "error": "", "tick": 2881860, "rests": 5 }, now 2881860]
+PASS SF8 a load in the middle leaves the night behind  [ tick 2881860, saved 2881860, rests 5]
+PASS SF2 PLANTED FAULT: an hour fewer is another hash  [0x694ac50339c96ce6]
+PASS SF9 leaving in the middle: no card, no paused tree  [{ "ok": true, "wake": 2883300 }]
+PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+SLEEP FRAME: 14/15 passed
+```
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_defeat_frame on bbe864cb, alone | - | RED (exit 1) | 256 | 4.8 | 0 | - | bbe864cb |
@@ -44,4 +72,4 @@ FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sle
 SLEEP FRAME: 14/15 passed
 ```
 
-To come: test_defeat_frame on e92107fb, alone, test_sleep_frame on e92107fb, alone
+To come: test_defeat_frame on e92107fb, alone, test_sleep_frame on e92107fb, alone, test_sleep_frame on bbe864cb, alone, run 2
