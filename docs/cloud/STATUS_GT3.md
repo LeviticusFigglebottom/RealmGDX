@@ -1295,3 +1295,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 18:20 UTC: GT3 takes of 1230_181943_wall13 (84f8cd2c): test_wall_camera test_big_foe_camera. Results in RES_1230_181943_wall13_gt3.md.
 - 2026-12-30 18:27 UTC: GT3 takes of 1230_182430_people (913cec5d): test_person_foe test_killing_in_the_hall test_struck_people test_town_dead test_taken_by_the_watch test_first_evening_keys. Results in RES_1230_182430_people_gt3.md.
 - 2026-12-30 18:28 UTC: For COUNTRY and Z: test_n_city_day CD4 (dearth, curfew, cloudburst) is red on the country join b03e855c80, green on a73f4df054; it came with 32a2db11e7 (WORLDGEN 4c3553a168). RES_1230_164551_worldgen_gt3.
+- 2026-12-30 18:31 UTC: heartbeat (running: 1230_174953_motion_gt3 test_out_of_the_water, 1230_174953_motion_gt3 test_plant_bodies, 1230_182430_people_gt3 test_person_foe; 40 waiting)
