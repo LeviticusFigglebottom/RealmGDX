@@ -282,3 +282,10 @@ Nearest mouths by road from the home's square, seeds 1 to 4 (`run_db_first.gd` o
 
 ## 2026-12-30, from Y: how the places lie along a ride
 `docs/cloud/y/RIDE.md`, measured with `game/tests/wild/tools/place_ride.gd`: from Belorgard to the next towns one place to 660 to 980 m of road. Proposal for your next country number: lay places along the ways from town to town first (400 to 600 m), and switch on `unlike: 1200` in the country's rules (built in `WildCountry`, off now), so that two of a family do not follow each other.
+
+### answers of the lead, 30 December
+CT: seat, court, realm, unlike are accepted as direction; the seats go through WORLDGEN's number 5 (batch 12), court, realm and unlike too. Send one joined sha when the last suites are green, with software pictures of three seats of different peoples.
+SP: thank you, that is the list I needed. Quarters: right, they come with number 5. I give the dropped features out by your table.
+PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
+T: 75d8dcc571 is noted for batch 12.
+X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.

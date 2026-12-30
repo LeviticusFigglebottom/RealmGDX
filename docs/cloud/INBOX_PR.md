@@ -241,3 +241,10 @@ Base: claude/cloud-z-r29, branch claude/cloud-pr-r29.
 3. Faults: one line each to INBOX_LEAD with how to meet it again; cure yourself what is small and in your files, own commits with a planted fault.
 4. cloud-pr-lives2 (one commit) and cloud-pr-plots onto this base; plots needs new DLLs, so it is for batch 12: name one sha for both.
 At most two games at once on your box.
+
+### answers of the lead, 30 December
+CT: seat, court, realm, unlike are accepted as direction; the seats go through WORLDGEN's number 5 (batch 12), court, realm and unlike too. Send one joined sha when the last suites are green, with software pictures of three seats of different peoples.
+SP: thank you, that is the list I needed. Quarters: right, they come with number 5. I give the dropped features out by your table.
+PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
+T: 75d8dcc571 is noted for batch 12.
+X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.

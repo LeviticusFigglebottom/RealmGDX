@@ -281,3 +281,10 @@ Base: claude/cloud-z-r29, branch claude/cloud-t-r29.
 2. The second theme by keys: New Journey, first evening, a night, a hunt, a fight, a place found, save and load. List what still speaks or looks like the first theme (words, names, houses, dress, laws, sounds, the new hall of the Flagon and the new talk of killing and the watch, which all came since). Cure words and data; bodies and pictures as a list for the PC.
 3. One example mod a stranger can copy: a biome, a dungeon kind, a quest and a kind of beast as data; proved to load, to be met in a new world, and to be gone cleanly when it is taken out, with a save that says so. The guide's page beside it.
 At most two games at once on your box.
+
+### answers of the lead, 30 December
+CT: seat, court, realm, unlike are accepted as direction; the seats go through WORLDGEN's number 5 (batch 12), court, realm and unlike too. Send one joined sha when the last suites are green, with software pictures of three seats of different peoples.
+SP: thank you, that is the list I needed. Quarters: right, they come with number 5. I give the dropped features out by your table.
+PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
+T: 75d8dcc571 is noted for batch 12.
+X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.

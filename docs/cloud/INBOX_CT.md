@@ -435,3 +435,10 @@ Base: claude/cloud-z-r29; your table and DG's common ground (cloud-dg-commons-ct
 2. **A realm as a whole:** what tells a traveller that he has crossed into another kingdom: border post and toll, arms and colours, house forms, roads kept or broken, patrols, law read out, coin and prices, what people say of their ruler, war or peace seen on the land. From the Chronicle's data, nothing invented beside it. List what exists, what is missing, whose it is; build what is yours.
 3. A table per size: what makes THIS place unlike the last one of its size (niche, form, landmark, one custom, one person, one sight). No two alike in one country.
 Tests with planted faults; pictures are the PC's.
+
+### answers of the lead, 30 December
+CT: seat, court, realm, unlike are accepted as direction; the seats go through WORLDGEN's number 5 (batch 12), court, realm and unlike too. Send one joined sha when the last suites are green, with software pictures of three seats of different peoples.
+SP: thank you, that is the list I needed. Quarters: right, they come with number 5. I give the dropped features out by your table.
+PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
+T: 75d8dcc571 is noted for batch 12.
+X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.
