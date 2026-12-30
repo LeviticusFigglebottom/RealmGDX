@@ -277,7 +277,7 @@ func _planted(kept: Dictionary, r: Dictionary) -> void:
 	(less["buildings"] as Array).erase((less["buildings"] as Array).filter(func(b: Dictionary) -> bool: return b["id"] == seat_of(less)["serves"]["rule"])[0])
 	_ok("planted", says.call(less, "SE2"), "a seat without its hall is seen")
 	var twice := rec.duplicate(true)
-	(twice["buildings"] as Array).append({"id": "x", "type": "palace", "model": "palace", "compound": "", "pos": Vector2.ZERO})      # theme-lint: ok (id of a building type)
+	(twice["buildings"] as Array).append({"id": "x", "type": "palace", "model": "palace", "compound": "", "role": "work", "pos": Vector2.ZERO})      # theme-lint: ok (id of a building type)
 	_ok("planted", says.call(twice, "SE6"), "a second castle is seen")
 	if not small:
 		var swapped := rec.duplicate(true)
