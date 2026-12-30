@@ -26,6 +26,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const LandOf := preload("res://world/region/land_of.gd")
+const RiddleMemory := preload("res://ui/hud/riddle_memory.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
@@ -3278,6 +3279,7 @@ func site_dungeon_interact() -> bool:
 	var heard := site_use_deed(String(u.id), res)
 	if heard != "":
 		WorldAudioBridge.told(self, heard)
+	RiddleMemory.looked(sd.puzzle_stage(slot), String(u.id), local_slot)
 	if SitePostsLive.after_use(self, slot, String(u.id), res):
 		return true                # cloud DB: a price paid, a crawl, a rest by the fire: said and done there
 	var st: Dictionary = sd.slots[slot]
@@ -3355,6 +3357,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 	if slot < 0:
 		return ""
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
+	RiddleMemory.tick(self, slot)
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room

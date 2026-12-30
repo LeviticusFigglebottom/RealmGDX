@@ -354,6 +354,15 @@ func resize_to(p_max: Vector2) -> void:
 		_layout()
 
 
+## All of the window for its page: the title and the tabs step aside. The page then shows its own way out (map_screen.gd).
+func give_page_all(on: bool) -> void:
+	_build()
+	if header_row.visible != on:
+		return
+	header_row.visible = not on
+	_tab_box.visible = not on and not _tabs.is_empty()
+
+
 func set_scrim_alpha(a: float) -> void:
 	scrim_alpha = a
 	_apply_theme()

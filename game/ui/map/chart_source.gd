@@ -42,12 +42,14 @@ static func read(lv: Node, slot: int, sites: Array) -> Dictionary:
 			var gp: Vector3 = g["pos"]
 			if ValleyWorld.in_dungeon(gp):
 				gp = w.dungeon_entrance_world()
-			out["goal"] = {"at": Vector2(gp.x, gp.z), "title": " ".join(PackedStringArray([String(g["title"]), QuestGoal.sleeps(lv, slot)])).strip_edges()}
+			out["goal"] = {"at": Vector2(gp.x, gp.z), "title": " ".join(PackedStringArray([String(g["title"]), QuestGoal.sleeps(lv, slot)])).strip_edges(),
+				"name": String(g["title"]), "line": ValleyFirstHour.of(lv).goal() if lv is LivingValley else ""}      # the same sentence as on the screen
 	var pin := QuestGoal.pin(lv, slot)
 	if not pin.is_empty():
 		out["pins"] = [{"id": pin["id"], "at": Vector2(pin["pos"].x, pin["pos"].z), "label": String(pin["title"]), "kind": "waypoint"}]
 	if w.region != null:
 		out["lands"] = lands(w, mk, slot)
+		out["to_come"] = PlaceBook.spots(lv)
 		if not (out["hero"] as Dictionary).is_empty():
 			var stands: Vector2 = out["hero"]["at"]
 			if maxf(absf(stands.x), absf(stands.y)) > LANDS_FROM_M:

@@ -224,6 +224,7 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 static var planted_keeper_first := false
 ## Tests only: the keeper is hidden by the piece they stand behind, as a fire is by the door before it (InteractPick 7).
 static var planted_hidden := false
+static var planted_no_book := false      # tests: a book on a counter counts for nothing
 
 
 ## How far off the middle of his view `at` is, in degrees, seen from `pos`.
@@ -243,7 +244,7 @@ func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Ve
 	var kind := plain_kind(String(lk["kind"]))
 	var near := Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length()
 	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and near
-	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
+	if over and (planted_no_book or ValleyTeachers.shelf_book(lv, site + ":" + kind) == ""):
 		return false
 	return piece < keeper - InteractPick.SAME_LINE_DEG
 

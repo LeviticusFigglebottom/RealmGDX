@@ -2,10 +2,12 @@ extends "res://tools/visual_audit/ui_review.gd"
 ## The compass and the map as a player meets them: a journey begun the guided way through the real launcher, then the
 ## HUD at a few places of the guided day and the map page, near and whole. Windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/compass_map_frames.gd -- out=<dir> only=start begin=guided
-##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening,plates]   (country, opening: with REALM_REGION=1)
+##         [res=1920x1080,1280x720] [text=1.5] [shots=hud,steps,map,country,opening,plates,indoors,riddle]   (country, opening: with REALM_REGION=1)
 ## Everything else is ui_review.gd's.
 
 const Book := preload("res://ui/map/place_book.gd")
+const Goal := preload("res://quests/quest_goal.gd")
+const RM := preload("res://ui/hud/riddle_memory.gd")
 const STANDS := [["road", Vector2(0, 40), Vector2(0, -20)], ["square", Vector2(-4, -14), Vector2(-23, -24)], ["away", Vector2(-10, -8), Vector2(30, 60)]]
 
 var _shots := PackedStringArray(["hud", "steps", "map"])
@@ -56,6 +58,10 @@ func _world() -> void:
 		await _opening(v)
 	if "country" in _shots:
 		await _country(v)
+	if "indoors" in _shots:
+		await _indoors(v)
+	if "riddle" in _shots:
+		await _riddle(v)
 
 
 ## The HUD's plates with their words, over a crown of leaves and the sky: the place's name, the goal in two lines, the feedback
@@ -167,6 +173,11 @@ func _country(v: LivingValley) -> void:
 			await process_frame
 		await _seconds(1.5)
 		await _shoot(String(s[0]))
+		if float(s[1]) < 0.0:                   # the column put away
+			host.map_screen.fold_column(true)
+			await _seconds(1.0)
+			await _shoot("n1_whole_folded")
+			host.map_screen.fold_column(false)
 	c.grab_focus()
 	c.call(&"hold", true)
 	await _seconds(0.5)
@@ -265,3 +276,81 @@ func _map(v: LivingValley) -> void:
 	await _seconds(0.5)
 	await _shoot("m3_looked_about_and_marked")
 	host.close()
+
+
+## Somebody at home whom his errand asks for: the mark at their door and the goal line that says so.
+func _indoors(v: LivingValley) -> void:
+	ValleyOrientation.of(v).choose("skip")
+	var log_ := v.session.quest_log
+	v.session.quest_board.errand_book().take_asked(v.local_slot, "the_slate")
+	log_.pin_quest(v.local_slot, ValleyErrands.quest_id_of("the_slate"))
+	for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
+		a.phase = ValleyResidents.PH_INDOORS
+	var g := Goal.goal(v, v.local_slot)
+	_note("at home: %s | %s" % [g, Goal.sleeps(v, v.local_slot)])
+	if g.is_empty():
+		return
+	var at := _flat(g["pos"])
+	await _go(v, at + Vector2(9, 12), at, 1.5)
+	await _shoot("i1_one_at_home", 4)
+
+
+## Down in a place of the country, before a riddle whose answer is cut in other rooms: its sign read, the compass leads to the
+## stone; the stones read, he comes back to it and is told.
+func _riddle(v: LivingValley) -> void:
+	const SLOT := 1
+	v.world.ensure_dungeon(0)
+	v.world.ensure_dungeon(SLOT, v.world.roster_spec(SLOT))
+	for e: Dictionary in v.world.region.design.entrances:
+		if int(e.slot) == SLOT:
+			SettlementEntrances.of(v).enter(e)
+	await _seconds(3.0)
+	var sd := v.world.site_dungeons
+	var by: Dictionary = v.session.site_dungeon_roster.plans_by_site_id
+	var sid := String(sd.site_for_slot(SLOT).get("site_id", ""))
+	var pz := {}
+	for id: String in by:
+		for p: Dictionary in (SiteLive.site(by[id]).puzzles as Dictionary).get("puzzles", []):
+			var far := (p.clues as Array).filter(func(c: Dictionary) -> bool: return String(c.room) != String(p.room) and int(c.level) == int(p.level) and not String(c.key).ends_with(".key"))
+			if pz.is_empty() and far.size() >= 2 and far.size() == (p.clues as Array).size():
+				pz = p
+				by[sid] = (by[id] as Dictionary).duplicate(true)
+				by[sid]["site_id"] = sid
+	if pz.is_empty():
+		_note("riddle: no place of this journey has one told on its own floor")
+		return
+	sd.unmount(SLOT)
+	sd.mount(SLOT, v.world.get(&"_dungeon_root"), ValleyWorld.dungeon_origin(SLOT) - ValleyWorld.dungeon_origin(0), int(pz.level))
+	v.world.teleport_player(v.player_actor, sd.entry_world(SLOT))
+	v.apply_site_mood()
+	await _seconds(3.0)
+	var st := sd.puzzle_stage(SLOT)
+	var pid := String(pz.id)
+	var sign_at := st.thing_at(pid, "sign")
+	_note("riddle %s %s, sign %s, he %s" % [pid, pz.family, sign_at, v.player_actor.global_position])
+	RM.looked(st, pid + "/sign", v.local_slot)
+	await _seconds(1.0)
+	var to := RM.mark(st, v.local_slot, v.player_actor.global_position)
+	_note("the mark: %s" % to)
+	v.player_ctrl.cam_yaw = atan2(-(to.x - v.player_actor.global_position.x), -(to.z - v.player_actor.global_position.z))
+	await _seconds(1.0)
+	await _shoot("i2_mark_to_the_stone", 4)
+	_note("the pin: %s, drawn %s" % [v.hud.goal_pin, v.hud.get(&"_compass_ribbon").get(&"pin_ink")])
+	for i in (pz.clues as Array).size():
+		ValleySiteDungeons.save_of(v.session).read_clue(v.local_slot, sid, "%s/clue%d" % [pid, i])
+	var by_it := sign_at
+	for r: float in [1.0, 1.4, 1.8]:
+		for q: int in 8:
+			var c := sign_at + Vector3(cos(q * TAU / 8.0), 0.0, sin(q * TAU / 8.0)) * r
+			var hit := v.player_actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c + Vector3.UP * 1.5, c + Vector3.DOWN * 2.0))
+			if by_it == sign_at and not hit.is_empty() and (hit["position"] as Vector3).y < sign_at.y + 0.3:
+				by_it = hit["position"]
+	v.world.teleport_player(v.player_actor, by_it + Vector3.UP * 0.1)
+	v.player_ctrl.cam_yaw = atan2(-(sign_at.x - by_it.x), -(sign_at.z - by_it.z))
+	for i in 6:                                     # the line comes when he has come near, and goes again
+		await _seconds(0.5)
+		_note("after %.1f s, told of: %s" % [(i + 1) * 0.5, (st.get_meta(&"riddles_by", {}) as Dictionary).keys()])
+		if i in [1, 4]:
+			await _shoot("i3_told_what_he_read_%d" % i, 1)
+	st.set_meta(&"riddles_by", {})
+	_note("told: %s" % RM.line(st, v.local_slot, sign_at))

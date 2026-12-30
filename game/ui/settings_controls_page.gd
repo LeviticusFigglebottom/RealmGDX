@@ -253,7 +253,7 @@ func _build_row(a: Dictionary) -> void:
 	add_child(row)
 	var lbl := Label.new()
 	lbl.name = "ActionName"
-	lbl.text = String(a.get("label", aid.replace("_", " ").capitalize()))
+	lbl.text = ScreenWords.row("controls.action." + aid, String(a.get("label", aid.replace("_", " ").capitalize())))
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.custom_minimum_size = Vector2(NAME_DU, 0)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -578,7 +578,7 @@ static func _token_label(tok: String) -> String:
 
 
 func _label_of(aid: String) -> String:
-	return String((binder.actions_by_id.get(aid, {}) as Dictionary).get("label", aid))
+	return ScreenWords.row("controls.action." + aid, String((binder.actions_by_id.get(aid, {}) as Dictionary).get("label", aid)))
 
 
 func _status(text: String) -> void:

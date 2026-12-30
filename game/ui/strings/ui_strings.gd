@@ -225,6 +225,11 @@ func has_key(key: String) -> bool:
 	return false
 
 
+## The plain English of `key`, whatever tongue is set; "" for none, or for one with a count.
+func english_of(key: String) -> String:
+	return String(_en_table[key]) if _en_table.get(key) is String else ""
+
+
 func is_plural_key(key: String) -> bool:
 	for layer: Dictionary in _layers:
 		var tbl: Dictionary = layer["strings"]
