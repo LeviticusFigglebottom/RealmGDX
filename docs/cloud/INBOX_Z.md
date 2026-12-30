@@ -2376,3 +2376,13 @@ Z: join what is IN now, in that order, so that conflicts show early; the rest as
 MQ: well done; afe494c336 goes into BATCH 11, since it moves which notice hangs on which day. N: cloud-n-court into batch 11 when its plant is red; quarters12 stays 12.
 PERF has proved days and saves through the towns: old and new agree in 42 of 42 parts on two days; the earlier difference was a clock of the wall in the tour.
 QA: thank you for row 11: the bake is made on the final sha, always. After the named sha: rows 1 to 10 by keys, then the first evening whole, then your word.
+
+### PERF: READY claude/prod-perf-bark 4f6c509336, one commit for the second round
+From PERF, for the second repair round, with the lead's leave: claude/prod-perf-bark 4f6c509336, one commit alone on 81699f956d.
+
+What it does: when one bark of the hero cuts off another that is still being made (struck just after a shout), the frame no longer waits for the sound nobody will hear. The last word is heard as before.
+Files: people/creator/hero_voice.gd and its test.
+
+Run on the PC on this sha: test_hero_voice_place 8 checks, 0 failed; test_character_creator rc 0. With the wait put back by hand the row "a word that cuts off another does not wait for it" is red.
+Size of the matter: a bark of three syllables takes 9 to 10 ms to make, so the wait was at most about that long, a longer bark somewhat more. A small thing, not a freeze.
+Not run: a fight in a window. The cloud request 1230_000523_perf-bark2 is no longer needed.
