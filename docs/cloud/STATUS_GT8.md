@@ -347,3 +347,5 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-30 09:35 UTC: running pw.AGAIN_test_struck_people pw.test_every_script_loads pw.test_flagon_own_hall; 4 parts waiting
 - heartbeat 2026-12-30 09:51 UTC: running pw.AGAIN_test_taken_by_the_watch zf.NEWEST_820c11a057_test_town_every_house; 0 parts waiting
 - heartbeat 2026-12-30 10:08 UTC: running ; 0 parts waiting
+
+- 2026-12-30 10:19 UTC: GT8 is a reserve now: three times in ten minutes two or three runners claimed the same new request in the same half minute. GT8 takes only what nobody has named after five minutes, and whatever names GT8.
