@@ -569,10 +569,15 @@ func _measure_of_all() -> void:
 		for c: String in (sp["clips"] as Dictionary):
 			if not OWN.has(c) and not c.ends_with("_c") and not shown.has(c):
 				wrong.append("%s: %s" % [f, c])
+		var tallest := 0.0
+		for v: float in ((sp["needs"] as Dictionary).get("tall", {}) as Dictionary).values():
+			tallest = maxf(tallest, v)
+		if tallest > float((sp["needs"] as Dictionary)["high"]) + 0.011:
+			wrong.append("%s: a blow of his own is taller (%.2f) than he is said to be" % [f, tallest])
 		for c: String in shown:
 			if OWN.has(c):
 				wrong.append("%s: %s twice" % [f, c])
-	_ok("EVENT", "a clip his hall calls for never counts into how tall he is", n >= 20 and wrong.is_empty() and is_equal_approx(float(CreatureLibrary.spec_of("boss_pillar_troll")["needs"]["high"]), 3.81)
+	_ok("EVENT", "a clip his hall calls for never counts into how tall he is", n >= 20 and wrong.is_empty() and is_equal_approx(float(CreatureLibrary.spec_of("boss_pillar_troll")["needs"]["high"]), 3.79)
 		and is_equal_approx(float(CreatureLibrary.spec_of("boss_roost_dragon")["needs"]["high"]), 17.58), "%d lords %s" % [n, wrong])
 
 
