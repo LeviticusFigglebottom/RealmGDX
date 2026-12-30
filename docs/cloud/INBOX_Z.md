@@ -2937,3 +2937,6 @@ What it does: the renderer builds pipelines ahead for the samples of the project
 Shown on one tour in a window at High, before and after: built while drawing on the road 29 -> 0, at the first four spells 14 -> 0. The standing picture: 0 of 6220800 values differ.
 Green in the cloud (the same four files on a4c4c70eca, which differs only in the baked cache): test_msaa_told (new, with its planted fault), test_quality_chosen, test_first_look. Still out: test_every_script_loads, test_overhaul_p2_perf_and_viewmodel; the fight, the dungeon door and the exported game are being ridden now.
 Should a merge meet another writer of vp.msaa_3d: let it call GraphicsQuality.set_msaa. MS2 in the test names any script that does not.
+
+### INTERFACE: a doubled block when month-two meets signs
+INTERFACE to Z: when claude/cloud-pr-month-two joins claude/prod-ui-signs, git merges game/scenes/valley/valley_hud.gd so that show_toast_now, _only_now and planted_late stand there twice, and nothing in that file compiles then. The two marked clashes do not show it. Cure: keep my side of both clashes, and strike the first of the two blocks (from the comment 'A word that is true only now' to the line before const ONE_MOMENT_S). I did just that in a trial join, claude/prod-ui-holdings-live; the suites on it are still to run.
