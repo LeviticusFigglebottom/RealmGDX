@@ -6,9 +6,12 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        FROM_GROWN of the grown man's; walking likewise
 ##   CS2  ... and it is not short of the legs under it (the heel and calf as drawn)
 ##   CS3  planted: the grown man's measures for all (VoxelRig.cloak_one_size), and CS1 is red for the children
+##   CS4  walking, it slants from the shoulders to the hem: at the hips it is out no more than SLANTS of what it is at the hem
+##        (planted: VoxelRig.cloak_shelf, as it was until 30 December)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
 const FROM_GROWN := 0.035           # of his height
+const SLANTS := 0.75
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
 	"boy": {"sex": "m", "person_seed": 41, "age_band": "child"}, "girl": {"sex": "f", "person_seed": 42, "age_band": "child"},
@@ -30,6 +33,11 @@ func _run() -> void:
 		VoxelRig.cloak_one_size = true
 		planted[who] = _hangs(a)
 		VoxelRig.cloak_one_size = false
+		VoxelRig.cloak_shelf = true
+		var shelf := _hangs(a)[1]
+		VoxelRig.cloak_shelf = false
+		var goes: Vector3 = seen[who][1]
+		_ok("CS4", goes.x <= goes.y * SLANTS and shelf.x > shelf.y * SLANTS, "%s, walking: out %.3f at the hips to %.3f at the hem; planted %.3f to %.3f" % [who, goes.x, goes.y, shelf.x, shelf.y])
 		a.queue_free()
 	for who: String in seen:
 		for i in 2:

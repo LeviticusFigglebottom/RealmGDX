@@ -1145,9 +1145,11 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
+const CLOAK_SLANTS: Array[float] = [0.0, 0.05, 0.10]      # m its hem may hang further out than it must
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
+static var cloak_shelf := false            # a planted fault: carried out at the hips as far as at the hem (test_cloak_statures)
 static var cloak_flaps := false            # a planted fault: it follows every step at once (test_cloak_falls)
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
 var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does
@@ -1231,7 +1233,7 @@ func _cloak_hangs(dt: float) -> void:
 			_cloak_at = global_position
 		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * _cloak_size().y * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
 		# Pushed out at once, it falls back in its own time: with every step it swung out and in by a foot, like a door.
-		_cloak_off = _cloak_want.max(Vector2(opens, opens)).max(_cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / CLOAK_FALLS_S))) if _cloak_off.x >= 0.0 and not cloak_flaps else _cloak_want
+		_cloak_off = _cloak_want.max(Vector2(opens, opens if cloak_shelf else opens * 0.4)).max(_cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / CLOAK_FALLS_S))) if _cloak_off.x >= 0.0 and not cloak_flaps else _cloak_want
 		var hem := maxf(_cloak_off.x + _cloak_lift, minf(_cloak_off.x, _cloak_want.x))
 		var out := maxf(_cloak_off.y + _cloak_lift * 0.35, minf(_cloak_off.y, _cloak_want.y))
 		if cloak_heavy > 0.0:
@@ -1254,10 +1256,17 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 	for n in needs:
 		hem = maxf(hem, n.y)
 	hem = minf(hem, CLOAK_HEM * S * _cloak_size().y)
-	var out := hem
-	for n in needs:
-		out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
-	return Vector2(hem, minf(out, CLOAK_OUT * S * _cloak_size().y))
+	# It slants from the shoulders to the hem. Carried out at the hips as far as at the hem it stood off a walker like a shelf, and
+	# hung plumb from there; a hem a little further out than the legs ask for spares the hips more than that.
+	var best := Vector2(hem, INF)
+	for more: float in [0.0] if cloak_shelf else CLOAK_SLANTS:
+		var far := minf(hem + more * _cloak_size().y, CLOAK_HEM * S * _cloak_size().y)
+		var out := far if cloak_shelf else 0.0
+		for n in needs:
+			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - far * n.x) / maxf(1.0 - n.x, 0.25))
+		if far + 2.0 * out < best.x + 2.0 * best.y:
+			best = Vector2(far, out)
+	return Vector2(best.x, minf(best.y, CLOAK_OUT * S * _cloak_size().y))
 
 
 ## The measures above are those of a grown man of middle height: how broad, tall and deep this body is beside his (RigPhysique).
