@@ -5,6 +5,7 @@ extends SceneTree
 
 const LAYER := preload("res://audio/world/places_voice.gd")
 const AGREE := "res://audio/world/tests/places_agree.json"
+const ROOMS := "res://audio/world/tests/composed_rooms.json"
 
 var _fails := 0
 var _n := 0
@@ -25,6 +26,8 @@ func _run() -> void:
 	var rule := PlacesRule.new()
 	_recipes(rule)
 	_agree(rule)
+	_where_he_is()
+	await _rooms(rule)
 	await _play()
 	await process_frame
 	print("PLACES VOICE: %d checks, %d failed" % [_n, _fails])
@@ -53,6 +56,11 @@ func _missing(doc: Dictionary) -> Array[String]:
 			for key: String in r.get(part, {}):
 				if not (doc[part] as Dictionary).has(key):
 					out.append("%s: %s" % [w, key])
+	for air: String in doc["airs"]:
+		for part: String in ["layers", "calls"]:
+			for key: String in (doc["airs"][air] as Dictionary).get(part, {}):
+				if not (doc[part] as Dictionary).has(key):
+					out.append("%s: %s" % [air, key])
 	for part: String in ["layers", "calls"]:
 		for key: String in doc[part]:
 			var cue := StringName(String(doc[part][key]["cue"]))
@@ -73,7 +81,9 @@ func _recipes(rule: PlacesRule) -> void:
 	var bad := rule.doc.duplicate(true)
 	(bad["dungeons"] as Dictionary).erase("under:sewer")
 	bad["layers"]["surf"]["cue"] = "pl_no_such"
+	bad["airs"]["ship"]["calls"]["no_such_call"] = 1.0
 	gone = _missing(bad)
+	_check(gone.has("ship: no_such_call"), "planted: a room that asks for a call nobody wrote down is found")
 	_check(gone.has("dungeons/under:sewer") and gone.has("surf: no cue pl_no_such"), "planted: a kind without a recipe and a cue without a file are found")
 
 
@@ -81,8 +91,12 @@ func _recipes(rule: PlacesRule) -> void:
 func _differs(rule: PlacesRule) -> float:
 	var worst := 0.0
 	for row: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(AGREE)) as Dictionary)["rows"]:
-		var a: Dictionary = row["facts"]
+		var a: Dictionary = {"hour": 12.0, "wind": 0.2, "rain": 0.0, "temp": 14.0, "woods": 0.35, "town": 0.0, "people": 0, "market": 0, "siege": 0, "hearth": 0,
+			"level": 0, "mouth": 0.0, "asleep": 0.0, "roof": 0.0, "walls": 0.0, "hush": 0.0}
+		a.merge(row["facts"], true)
 		var f := SoundFacts.new(0)
+		f.asleep = a["asleep"]
+		f.room.assign(row.get("room", []))
 		f.hour = a["hour"]
 		f.wind = a["wind"]
 		f.rain = a["rain"]
@@ -97,7 +111,8 @@ func _differs(rule: PlacesRule) -> float:
 		f.mouth = a["mouth"]
 		var x := rule.numbers_of(f, rule.shut_of(a["roof"], a["walls"]), a["hush"], row["t"])
 		worst = maxf(worst, absf(x[PlacesRule.X_GUST] - float(row["gust"])))
-		for pair: Array in [[rule.heard(row["place"], x, row["season"], row["weather"]), row["loops"]], [rule.calls_now(row["place"], x, row["season"], row["weather"]), row["calls"]]]:
+		for pair: Array in [[rule.heard(row["place"], x, row["season"], row["weather"], rule.air_of(row["place"], f.room)), row["loops"]],
+				[rule.calls_now(row["place"], x, row["season"], row["weather"], rule.air_of(row["place"], f.room)), row["calls"]]]:
 			var mine: Dictionary = pair[0]
 			var theirs: Dictionary = pair[1]
 			for key: String in mine:
@@ -112,6 +127,147 @@ func _agree(rule: PlacesRule) -> void:
 	var bad := rule.doc.duplicate(true)
 	bad["layers"]["rain_steady"]["by"][0][1][3] = 0.61
 	_check(_differs(PlacesRule.new(bad)) > 0.0001, "planted: one hundredth in one curve is seen")
+	bad = rule.doc.duplicate(true)
+	bad["airs"]["ship"]["bed"] = 0.81
+	_check(_differs(PlacesRule.new(bad)) > 0.0001, "planted: ... and one hundredth in a room's bed")
+
+
+# ------------------------------------------------------------------------------------------------ which room he is in
+## What SoundFacts makes of the site's own answer (ValleySiteDungeons.room_at): the real one, over a level of two rooms written down here.
+func _where_he_is() -> void:
+	var sites := ValleySiteDungeons.new(null)
+	var plan := {"preset": "house_that_counts", "levels": [{"rooms": {
+		"R0": {"id": "R0", "name": "child", "shapes": [["stair", 5, 5, "n", "windlass"], ["stair", 7, 7, "n"], ["wax", 1, 2], ["toybier", 4, 4, "n"], ["wax", 9, 9]], "features": [{"id": "pool"}]},
+		"R1": {"id": "R1", "name": "", "features": ["lake"]}}}]}
+	var st := {"site_id": "s1", "level": 0, "plan": plan, "local_off": Vector3.ZERO, "built": {"kind": "crypt", "origin": Vector3i.ZERO, "rooms": {
+		"R0": {"lo": Vector3i(0, 0, 0), "hi": Vector3i(160, 60, 160)}, "R1": {"lo": Vector3i(200, 0, 0), "hi": Vector3i(300, 60, 160)}}}}
+	sites.slots[0] = st
+	var f := SoundFacts.new(0)
+	var none: Array[String] = []
+	f.pos = sites.cell_world(0, Vector3(80, 2, 80))
+	f._read_room(sites, 0, st, none)
+	_check(f.room == (["the_childs_room", "windlass", "stair", "wax", "toybier", "pool"] as Array[String]), "a room is known by its author's name, by what is laid in it and by the planner's things: %s" % [f.room])
+	var was := f.room
+	f.room = []
+	f._read_room(sites, 0, st, was)
+	_check(is_same(f.room, was), "... and is read once, not five times a second")
+	f.room = []
+	f.pos = sites.cell_world(0, Vector3(180, 2, 80))
+	f._read_room(sites, 0, st, was)
+	_check(f.room.is_empty(), "a passage is no room")
+	f.pos = sites.cell_world(0, Vector3(250, 2, 80))
+	f._read_room(sites, 0, st, f.room)
+	_check(f.room == (["lake"] as Array[String]), "the next room is another: %s" % [f.room])
+	f.room = []
+	f._read_room(RefCounted.new(), 0, st, none)
+	_check(f.room.is_empty(), "planted: a site that does not say which room it is leaves everything as it was")
+	# Who sleeps here.
+	var foes := DungeonBestiary.new()
+	root.add_child(foes)
+	foes.set_process(false)
+	foes.set_physics_process(false)
+	var at := foes.to_global((Vector3(40, 2, 40) + foes.local_off) * DungeonBestiary.S)
+	foes.occupants.append({"cell": Vector3i(48, 2, 40), "alive": true, "awake": false, "asleep": true})
+	foes.occupants.append({"cell": Vector3i(40, 2, 60), "alive": false, "awake": false, "dormant": true})
+	foes.occupants.append({"cell": Vector3i(40, 2, 60), "alive": true, "awake": false})
+	foes.occupants.append({"cell": Vector3i(640, 2, 60), "alive": true, "awake": false, "asleep": true})
+	_check(absf(SoundFacts.sleepers_near(foes, at) - 2.0 / 3.0) < 0.001, "a sleeper and a heap of bones are asleep near him; one who only stands there and one far off are not (%.2f)" % SoundFacts.sleepers_near(foes, at))
+	foes.occupants[0]["awake"] = true
+	foes.occupants[1]["waking"] = true
+	_check(SoundFacts.sleepers_near(foes, at) == 0.0, "planted: awake they are not heard breathing")
+	foes.occupants.clear()
+	foes.free()
+
+
+# ------------------------------------------------------------------------------------------------ the rooms at work
+func _into(names: Array, asleep := 0.0) -> void:
+	var r: Array[String] = []
+	r.assign(names)
+	ws.facts.room = r
+	ws.facts.asleep = asleep
+
+
+## The loops that sound in a room once it has settled: layer -> dB, without what is still going out.
+func _settled() -> Dictionary:
+	await _go(1.0)
+	await _ready_streams()
+	await _go(9.0)
+	return layer.row()["loops"]
+
+
+func _rooms(rule: PlacesRule) -> void:
+	# Every room of the composed places: whatever its row asks for is really asked for, and has a file.
+	var rows := 0
+	for place: String in (JSON.parse_string(FileAccess.get_file_as_string(ROOMS)) as Dictionary)["places"]:
+		for r: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(ROOMS)) as Dictionary)["places"][place]:
+			var names: Array[String] = [SoundFacts.name_id(r["label"])]
+			names.append_array(r["things"])
+			rows += 1 if rule.air_of(place, names) != "" else 0
+	_check(rows >= 45, "most rooms of the composed barrow, cove and mine have an air of their own (%d)" % rows)
+	_mount()
+	var f := ws.facts
+	f.place = SoundFacts.DUNGEON
+	f.dungeon_kind = "barrow"
+	f.dungeon_site = 1
+	_into([])
+	var kind: Dictionary = await _settled()
+	_check(layer.place == "under:barrow" and layer.air == "" and kind.has("crypt_air") and kind.has("deep_drone"), "a passage sounds as the barrow does: %s" % layer.row())
+	_into(["the_lamp_room", "lamptree", "wax"])
+	var lamp: Dictionary = await _settled()
+	_check(layer.air == "" and lamp.keys() == kind.keys(), "a room without a row is as its kind: %s" % layer.row())
+	_into(["the_ember_room", "crown"])
+	var ember: Dictionary = await _settled()
+	_check(layer.air == "the_ember_room" and ember.has("hearth_under"), "embers are heard in their room: %s" % layer.row())
+	_into(["the_hall_of_draughts", "cloth"])
+	var hall: Dictionary = await _settled()
+	_check(not hall.has("hearth_under") and not hall.has("deep_drone") and hall.has("draught") and float(hall["draught"]) > float(ember.get("draught", -80.0)) + 2.0,
+		"two rooms are told apart by what they play: %s" % layer.row())
+	_into(["the_low_shelves", "dead", "bonewall"], 1.0)
+	var shelves: Dictionary = await _settled()
+	_check(shelves.has("sleepers"), "the sleepers breathe: %s" % layer.row())
+	_check(absf(_loop("sleepers").player.pitch_scale - 0.84) < 0.001 and _loop("draught").pitch == 1.0, "... lower than the living, and the draught kept its pitch")
+	ws.facts.asleep = 0.0
+	var woken: Dictionary = await _settled()
+	_check(layer.air == "the_low_shelves" and not woken.has("sleepers"), "and no longer once they are up: %s" % layer.row())
+	_into(["the_childs_place", "toybier"])
+	await _settled()
+	heard.clear()
+	await _go(60.0)
+	var said := heard.filter(func(r: Array) -> bool: return r[2] == &"3d").size()
+	_check(said == 0 and db_to_linear(_db("crypt_air")) < 0.45 * db_to_linear(float(kind["crypt_air"])), "the child's place is nearly silent (%d calls in a minute, %.1f dB of %.1f)" % [said, _db("crypt_air"), kind["crypt_air"]])
+	_into([])
+	await _go(1.0)
+	heard.clear()
+	await _go(60.0)
+	said = heard.filter(func(r: Array) -> bool: return r[2] == &"3d").size()
+	_check(said > 0, "planted: in the passage beside it something is heard (%d)" % said)
+	# A door is walked through.
+	_into(["the_ember_room"])
+	await _settled()
+	var jump := await _steps(func() -> void: _into(["the_hall_of_draughts"]), 600)
+	_check(jump < 0.02 and jump > 0.0 and _loop("hearth_under") == null, "from room to room no loop jumps: largest step %.4f of full" % jump)
+	for i in 40:                                         # to and fro on the threshold
+		_into(["the_ember_room"] if i % 2 == 0 else ["the_hall_of_draughts"])
+		jump = maxf(jump, await _steps(func() -> void: pass, 20))
+	_check(jump < 0.02, "... nor to and fro on the threshold (%.4f)" % jump)
+	await _go(12.0)
+	_check(_loop("draught") != null and _loop("hearth_under") == null, "to and fro leaves no loop behind: %s" % layer.row())
+	f.place = SoundFacts.OPEN
+	await _go(8.0)
+	_check(layer.air == "", "above ground there is no such room")
+	_unmount()
+	var bad := rule.doc.duplicate(true)
+	bad["rule"]["fade_room_s"] = 0.01
+	_mount(bad)
+	ws.facts.place = SoundFacts.DUNGEON
+	ws.facts.dungeon_kind = "barrow"
+	ws.facts.dungeon_site = 1
+	_into(["the_ember_room"])
+	await _settled()
+	jump = await _steps(func() -> void: _into(["the_hall_of_draughts"]), 300)
+	_check(jump > 0.02, "planted: a door that cuts is caught (%.3f)" % jump)
+	_unmount()
+	await process_frame
 
 
 # ------------------------------------------------------------------------------------------------ the layer at work
@@ -372,12 +528,16 @@ func _play() -> void:
 
 ## Walks over a border and answers the largest step of any loop's amplitude in one frame of a sixtieth.
 func _border(to: String) -> float:
+	return await _steps(func() -> void: ws.facts.biome = to)
+
+
+func _steps(change: Callable, frames := 900) -> float:
 	var worst := 0.0
 	var was: Dictionary = {}
 	for l: Variant in layer.loops:
 		was[l.player.get_instance_id()] = db_to_linear(l.player.volume_db) if l.layer != "" else 0.0
-	ws.facts.biome = to
-	for i in 900:
+	change.call()
+	for i in frames:
 		layer.tick(1.0 / 60.0, ws.facts)
 		if i % 6 == 0:
 			await process_frame
