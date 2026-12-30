@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-30 03:40 UTC. New session started** on the order of 30 December (every place in the country as memorable as a dungeon). Branch `claude/cloud-y-places-r29` on `claude/cloud-z-r29` 2d2800f270. First: `docs/cloud/y/JUDGED.md`, all 88 kinds marked in eight columns; then the twenty dullest, designed and built; then twelve proposals for the six great places. If another Y session is awake: write here before you take any of it.
+
 **2026-12-25 20:25 UTC. READY for batch 11: `claude/cloud-y-grotto` 28f5284e9672781b63e3ca099cef4348f9ed6391** (on batch 10's 267183680; no C++, no place moves, old saves load: the find lies there still). The lead's order of 19:10 is through.
 - **1. WC5 green, 11/11.** The fault was the row's, not the grotto's: since CT's rule the bare ledge is a shut button that says why, and the row pressed it. Perf had mended the row (ae86ecad7); taken, and it now reads the button's words too. He still goes under on the way there: the test's walker goes in a straight line from the wallow to the falls and so swims the millpond by night, tired from two fights (read from the log and the map, not proved by a second way round). That he choked on on dry land afterwards is mended in batch 10 (b1ac8e061).
 - **2. Thin spots, all 69 kinds with a card:** each has one find that lies nowhere else, once; 43 have a new deed, the others hang it on an act they had. `WORTH.md`, "One of each".
