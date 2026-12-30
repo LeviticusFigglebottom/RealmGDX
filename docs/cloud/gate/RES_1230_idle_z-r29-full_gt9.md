@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 23 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 22 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **22 pass, 5 red, 23 to come**; SCRIPT ERROR lines: 159; leak or orphan lines: 2
+- **22 pass, 5 red, 22 to come**; SCRIPT ERROR lines: 159; leak or orphan lines: 2
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
@@ -9,6 +9,7 @@
 - **test_db_bosses_e2e BE5: NOT cured on fe6863b680.** Same row, same cause (valley_hud.gd `_toast_waits` cuts the newest line when four wait; proved in RES_1229_222413_lead-core_gt9; INBOX_LEAD row V58): after a boss falls the player is not told what he left. Not repeated here: red on every commit since 6cde8006, green on 86ae59887d.
 - **test_soundscape_integrated, two rows red: the TEST's pin.** It counts 37 biomes; the game has 40, and all 40 have valid sound and day profiles ("40/37"). Cure: the number in the row, or count the table. OLD: 86ae59887d has the same two rows.
 - **test_save_long_war LW1 and its 159 SCRIPT ERRORs: OLD, the TEST's.** On d7bfed25 of 25 December the same red with the same 159. LW1 asks for a save of more than 20 MB to try a large one; thirty days into a war it is 3.5 MB today, so the test no longer tries what it means to. The errors are its own `_diff` (test_save_long_war.gd:32), which compares a Dictionary with a number; `typeof(a) == typeof(b)` before the `==` ends them. The other four checks are green.
+- **test_save_memory M5, 5 of 6: the planted row only.** One save kept decoded is 39.2 MB, less than what M2's limit lets through, so the plant no longer shows that M2 bites. The game's own rows are green. By reading the same cause as test_save_long_war: saves have become smaller. The limit of M2 can come down. 86ae59887d follows.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
