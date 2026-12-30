@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 34 to come, 06:07 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 34 to come, 06:11 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **61 pass, 9 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 12
+- **61 pass, 10 not**; SCRIPT ERROR lines: 12; suites with orphan or leak lines: 12
 
-**Taken by GT14, still to come:** test_country_plants, test_country_rim, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
-Running now: test_country_plants, test_country_rim
+**Taken by GT14, still to come:** test_country_plants, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone), test_country_rim (again, alone). What is not named is free.
+Running now: test_country_plants, test_country_settings
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -80,6 +80,7 @@ Running now: test_country_plants, test_country_rim
 | test_country_ahead | 75c42e4c | pass | 0 | 152 | 3314 | 0 | 0 | 1 |
 | test_country_holds | 75c42e4c | pass | 0 | 562 | 7556 | 0 | 0 | 1 |
 | test_country_kept | 75c42e4c | pass | 0 | 594 | 4737 | 0 | 1 | 1 |
+| test_country_rim | 75c42e4c | **red** | 1 | 252 | 4859 | 12 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -132,4 +133,25 @@ SUMMARY 1 FAILED
 test_combat_blow_order  (75c42e4c):
 ```
 [FAIL] [BO-07] the skeleton's blow falls as its arm comes down -- { "blow": [], "arm_after": 0.0, "awake": true, "state": &"idle", "m": 1.46 }
+```
+
+test_country_rim  (75c42e4c):
+```
+FAIL planted: the shipped mesh taken whole lies off the floor, by 2 cm and more at 133 of 1009 points
+FAIL country 1, shipped: from built, as it should be
+FAIL country 1, written: from built, as it should be
+FAIL country 1, read: from user, as it should be
+FAIL country 1 again, shipped: from user, as it should be
+FAIL country 1 again, written: from built, as it should be
+FAIL country 1 again, read: from user, as it should be
+FAIL country 11, shipped: from built, as it should be
+FAIL country 11, written: from built, as it should be
+FAIL country 11, read: from user, as it should be
+COUNTRY RIM: 10 FAILED
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
+SCRIPT ERROR: Invalid access to property or key 'shape' on a base object of type 'null instance'.
+at: _firm (res://tests/saves/test_country_rim.gd:186)
 ```
