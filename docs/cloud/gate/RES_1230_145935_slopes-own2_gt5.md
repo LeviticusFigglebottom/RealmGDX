@@ -1,12 +1,13 @@
-# Result 1230_145935_slopes-own2_gt5 (partial, 15:08 UTC, by GT5; 1 of 2)
+# Result 1230_145935_slopes-own2_gt5 (final, 15:18 UTC, by GT5; 2 of 2)
 - taken by GT5, 2026-12-30 15:00 UTC
 - branch: claude/prod-slopes-ground @ 85a1fa87; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | test_own_ground | **red** (exit 1) | 384 | 3.1 | 0 | 0 |
+| test_place_bodies | **red** (exit 1) | 948 | 3.5 | 0 | 0 |
 
-Still to come: test_place_bodies
+
 
 ### test_own_ground: failing lines
 ```
@@ -50,6 +51,12 @@ FAIL OG ct nomad_camp, level on level, 840 m2: earth 10, of it heaped 1; water 0
 FAIL OG ct mushroom_hollow, level on wood, 361 m2: earth 57, of it heaped 57; water 0; bank on falling land 93
 FAIL OG ct oracle_cave, level on cliff, 440 m2: earth 38, of it heaped 35; water 0; bank on falling land 203
 FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; water 0; bank on falling land 635
+```
+
+### test_place_bodies: failing lines
+```
+FAIL PB2 waterhole: grows within its bounds  [seed 2: near 59126, far 5006, walls 24730, 625 ms]
+FAIL PB16 no earth is heaped into the water  [[29269, 29269]]
 ```
 
 ## Notes
