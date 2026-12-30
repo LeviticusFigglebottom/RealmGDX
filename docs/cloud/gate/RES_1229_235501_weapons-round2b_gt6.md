@@ -1,6 +1,8 @@
-# Result 1229_235501_weapons-round2b_gt6 (part, 3 to come, by GT6)
+# Result 1229_235501_weapons-round2b_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-weapons-round2-1229 @ 61241e44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **2 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+
+1 name(s) not on the branch, not run.
 
 taken by GT6: suites test_every_script_loads, test_wind_mercy_lock, test_fix_defeat, test_defeat_frame, test_town_dead, test_deaths_valley, 00:06 UTC. **What is not named here is free.**
 
@@ -12,6 +14,8 @@ GT6 takes besides, 00:14 UTC: test_throwing; .
 | test_wind_mercy_lock [--fixed-fps 60] | 61241e44 | **FAIL** rc=1 | 90 | 3.2 | 0 |
 | test_fix_defeat | 61241e44 | **FAIL** rc=1 | 652 | 5.0 | 0 |
 | test_defeat_frame | 61241e44 | **FAIL** rc=1 | 215 | 4.8 | 0 |
+| test_town_dead | 61241e44 | pass | 179 | 4.6 | 0 |
+| test_deaths_valley | 61241e44 | **NOT RUN** | 0 |  | 0 |
 
 **test_wind_mercy_lock [--fixed-fps 60]** @ 61241e44 (rc=1, 90 s)
 ```
@@ -29,4 +33,9 @@ FAIL DW1 the pack downs him (standing still at the den)  [seq 1]
 ```
 FAIL DF1b and the same save, section by section  [CRIM/255/valley_court, CRIM/255/valley_court]
 FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 117 ms, clock 162 ms, an hour's step 0.1 ms]
+```
+
+**test_deaths_valley** @ 61241e44 (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
