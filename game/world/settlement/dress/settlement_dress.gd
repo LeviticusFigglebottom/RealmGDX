@@ -513,6 +513,12 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 				var ph := cx.half_of(String(p["type"]), int(p["rot"]))
 				var pid := String(p["id"])
 				cx.add_solid(Rect2((p["pos"] as Vector2) - ph, ph * 2.0).grow(0.25), pid.get_slice("_yard", 0).get_slice("_field", 0) + "_own" if (pid.ends_with("_yard") or pid.ends_with("_field")) else "piece")
+	if not (rec.get("quarters", []) as Array).is_empty():      # a quarter's own things (a spoil heap, hide frames) are no props of the planner's: ground taken all the same
+		for pc: Dictionary in rec["centre_pieces"]:
+			var ch := SettlementCity._square_half(String(pc["type"]), 0)
+			var cf := SettlementPlanner.in_world(pc, Vector2(0, 1))
+			ch = Vector2(absf(cf.y) * ch.x + absf(cf.x) * ch.y, absf(cf.x) * ch.x + absf(cf.y) * ch.y)
+			cx.add_solid(Rect2((pc["pos"] as Vector2) - ch, ch * 2.0).grow(0.25), "piece")
 	for fr: Rect2 in rec.get("fields", []):
 		cx.add_solid(fr, "field")
 	for ac: Dictionary in (rec.get("space", {}) as Dictionary).get("acres", []):      # a farm quarter's own strips, laid already (Quarter.acres)
@@ -545,6 +551,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	_worn(cx)
 	_outskirts(cx)
 	_trees(cx)
+	if cx.design.country_rev >= RegionSwitch.QUARTERED and not (rec.get("quarters", []) as Array).is_empty():
+		rec["drifts"] = LeafDrifts.of(rec, cx.design.seed_val, cx.solids_near, _dry.bind(cx.design))
 	summary["props"] = cx.n_props
 	rec["dress"] = summary
 	# ---- hand each site its share: the dress, its keep-outs (no wild tree through a woodpile) and its pads.
@@ -1649,6 +1657,7 @@ static func audit(design: RegionDesign) -> Array:
 						break
 		if not fences_before(design):
 			out.append_array(free_ends(rec, by_set.get(id, [])))
+		out.append_array(LeafDrifts.faults(rec, _dry.bind(design)))
 		for q9: Dictionary in rec.get("quarters", []):
 			var pl9: Dictionary = q9.get("line", {})
 			if not pl9.is_empty():

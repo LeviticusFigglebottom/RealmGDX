@@ -92,7 +92,7 @@ static func over() -> Dictionary:
 	var tiers: Dictionary = (v["tiers"] as Dictionary).duplicate(true)
 	for k: String in ["houses", "must"]:                      # CT's table says what a village's core has
 		(tiers["village"] as Dictionary)[k] = t["sizes"]["village"][k]
-	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "centre_of": v["centre_of"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
@@ -1536,6 +1536,17 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 	way_streets.append_array(QuarterEdge.led_through(out, b.buildings, b.streets))
 	out["way_streets"] = way_streets
 	return out
+
+
+## The middle of such a place in the words of rules.centres, by the thing that stands there, whatever its trade would have had: its people, its
+## beasts and what one says of it go by that.
+static func centre_of(rec: Dictionary, r: Dictionary) -> String:
+	var by: Dictionary = r["quarters"]["centre_of"]
+	var core: Dictionary = (rec["quarters"] as Array)[0]
+	for q: Dictionary in rec["quarters"]:
+		if bool(q.get("core", false)):
+			core = q
+	return String(by.get(String((core.get("common", {}) as Dictionary).get("type", "")), by[""]))
 
 
 ## What a check can measure of it (SettlementAudit).

@@ -54,6 +54,8 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 	for y in range(1, s.y - 1):
 		for z in range(1, s.z - 1):
 			var i := pad + y * dy + z * dz
+			if data.slice(i, i + s.x).count(0) == s.x:      # nothing but air in this row, as in most
+				continue
 			for x in range(1, s.x - 1):
 				i += dx
 				var k := what[data[i]]

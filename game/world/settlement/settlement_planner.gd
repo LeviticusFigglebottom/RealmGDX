@@ -1349,6 +1349,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 			"layout": String(plan.get("layout", "")), "castle": bool(plan.get("castle", false))}
 	rec["arrival"] = _snap(arr)
 	rec["arrival_look"] = c
+	if not (rec.get("quarters", []) as Array).is_empty():
+		rec["centre"] = Quarter.centre_of(rec, r)
 	rec["signature"] = signature(rec)
 	return {"record": rec, "sites": sites, "town": bool(o["town"]), "target": int(o["target"]), "built": buildings.size()}
 
