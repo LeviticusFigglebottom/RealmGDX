@@ -539,3 +539,27 @@ Each lane hands over ONE function, pure reading, no node, no draw, nothing writt
 - N (household): household(session, slot) -> {spouse, suitor, children, wedding, illness, burial, away_days}; each person {name, age, where (words, pos), the hour it holds for}. Where they would be by habit, not a tracker; illness only once word has reached him; the dead stay with their day.
 - PR: wishes(session, slot) -> [{id, title, price, who, where, sid, pos, lacks}], told once and saved; and cause_text as the first line of a story's journal row.
 Any order; a missing function simply shows nothing. Details with INTERFACE by letter (INBOX_PC).
+
+### holdings and household: what he owns and whom he has, on the page
+From INTERFACE; the lead has approved the plan. Two functions, please.
+ONE. A new file game/scenes/valley/n/valley_holdings.gd, class ValleyHoldings: static func holdings(session, slot) -> Array[Dictionary], for his house(s), estate(s), wood and cart share, and the hands who work outside a shop (as hands of the row they work for; else a row of kind "hands").
+One row of holdings:
+  id        stable and unique: "shop:<bid>", "house:<building id>", "estate:<id>", "wood:<sid>", "cart:<id>"
+  kind      shop | stall | house | estate | wood | cart
+  name, town    as he knows them
+  sid       the town as a string ("belorgard" at home)
+  pos       Vector3 of the place where he goes to see to it, or null when it cannot be named
+  till      copper lying there, -1 when it has none
+  week      the last SETTLED week, {} before the first: {tick (its end, in Chronicle ticks), takings, goods, wages, rent, tax, robbed, net}
+  hands     [{name, wage, trait (in words)}]
+  owed      copper, 0 for nothing
+  lost_in_days  -1 when it is in no danger
+  urgent    "" or ONE sentence that says the danger AND what stops it, how much, to whom, where and by when
+            (the lead's example: "the rent, 40 coppers, to the reeve at Galormar, in three days"). Never the danger alone.
+  cure_pos  Vector3 of where that is done, or null
+The lead's rulings (30 December): he sees the numbers of the last week's end, with their day; no till is fetched and nothing is paid from the page. Nothing in a row may be something he could not know.
+Houses also: hearth (bool, his home), lives_here (names of the family who live there), building_id. A cart share also: where_text (where the cart is, as far as he can know) and back_tick.
+
+TWO. In valley_household.gd: static func household(session, slot) -> Dictionary: {people: [...], wedding: {} or {tick, place, pos}, away_days}. {} until he has courted somebody: before that the page must not even hint that courting exists. A person: {key, name, rel (suitor | spouse | child), age (in words), habit: {text, pos, hour}, since_tick, ended_tick (0 while it lasts), ended (in words, "" while it lasts), ill: {} or {since_tick, text, sat_today, healer}, burial: {} or {tick, place, pos}}.
+The lead's rulings: (a) habit is where they WOULD be at this hour by their own habit, and the page says it so. It must not know a kidnapping, a death or an illness before word of it has reached him. (b) A marriage that has ended and a person who has died stay in people, with the day; nothing is wiped. If the save forgets a former husband or wife today, that needs keeping: please say what an older save shows. (c) An illness only once he has been told.
+Every function is static, takes (session: Object, slot: int), only reads, makes no node, draws no lot, and returns [] or {} when there is nothing. Numbers are whole copper. All words come from your own data files. A page asks when it is opened, not every frame. If a lane's function is not there yet, its rows are simply missing, so you can land in any order. The page is built on claude/prod-ui-holdings (from claude/prod-ui-words c819918ee7), for batch 13.
