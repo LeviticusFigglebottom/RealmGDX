@@ -51,6 +51,7 @@ class FakeGameSession extends RefCounted:
 
 class FakeSession extends RefCounted:
 	var world_seed := 11
+	var active_settlement_id := 1
 	var chronicle: FakeChronicle = FakeChronicle.new()
 	var game_session: FakeGameSession = FakeGameSession.new()
 
