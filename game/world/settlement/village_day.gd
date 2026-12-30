@@ -41,7 +41,7 @@ static func _i(ctx: Dictionary, ri: int, what: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(int(ctx["seed"]), int(ctx["ent"]) * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, SALT + what, 0, lo, hi)
 
 
-const LANES := 1.3                 # so much longer than the straight line is the way through the lanes
+const LANES := 1.3                 # so much longer than the straight line is the way through the lanes, where nobody has measured it (`more.ways`)
 const LONG_H := 1.6                # whoever lives farther from the inn than this many hours on foot goes home by day's end, or stays at home
 
 
@@ -120,7 +120,7 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) ->
 	for ri3 in residents.size():
 		var r3: Dictionary = residents[ri3]
 		if String(r3.get("age_band", "")) != "child" and String(r3.get("role", "")) != "innkeep" and not r3.has("visitor") and String(ctx["tap"]) != "":
-			var far: float = (home_at.get(String(r3["home"]), inn_at) as Vector2).distance_to(inn_at) * LANES / maxf(float(more.get("mpm", 4.32)), 0.01) / 60.0 if inn_at.is_finite() else 0.0
+			var far: float = float((more.get("ways", {}) as Dictionary).get(String(r3["home"]), (home_at.get(String(r3["home"]), inn_at) as Vector2).distance_to(inn_at) * LANES)) / maxf(float(more.get("mpm", 4.32)), 0.01) / 60.0 if inn_at.is_finite() else 0.0
 			ctx["inn_h"][String(r3["id"])] = far
 			sits.append([int(far > LONG_H and planted != "last_far"), _f(ctx, ri3, 8), String(r3["id"])])
 	sits.sort()

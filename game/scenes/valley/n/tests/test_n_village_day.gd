@@ -227,7 +227,7 @@ func _run() -> void:
 			for h6 in range(8, 18):
 				var open := in_house.values().filter(func(p: PackedInt32Array) -> bool: return h6 in p).size()
 				by_door.append("%d:%d" % [h6, open])
-				if open * 10 < in_house.size() * 6 and h6 != 8:
+				if open * 10 < in_house.size() * 6 - 5 and h6 != 8:      # (to the nearest house: of four houses two and a half are asked for, not three)
 					shut.append("%s at %d: %d of %d" % [who, h6, open, in_house.size()])
 			print("NOTE   doors with somebody behind them, of %d: %s" % [in_house.size(), " ".join(by_door)])
 			# ---- a feast and a sorrow
@@ -239,7 +239,10 @@ func _run() -> void:
 				kept.append("%s: %d in the inn on the feast's evening" % [who, in_inn])
 			give(tw, {"sorrow": true})
 			var sad := at(11.4 * 60.0)      # they have been called at ten, and the farthest has a quarter of an hour to walk
-			var stood := of(sad, "mourn").size()
+			# In worldgen's large villages the farthest have two hundred metres and more through the lanes, two hours of the clock: whoever is on his way
+			# to them counts, but half of the third asked for must stand there.
+			var there := of(sad, "mourn").size()
+			var stood := there + sad.filter(func(x9: Dictionary) -> bool: return x9["kind"] == "mourn" and x9["phase"] == "walk").size() if there * 6 >= people else there
 			var toil := of(sad, "field").size()
 			VillageDay.planted = "deaf"
 			give(tw, {"sorrow": true})

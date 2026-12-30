@@ -701,9 +701,9 @@ func errands_ready() -> bool:
 		_errands_asked = true
 		var out := _errands
 		if _threads():
-			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out, towns.map(day_opts)), false, "who walks to the next place")
+			_errand_task = WorkerThreadPool.add_task(_lay_errands.bind(out, towns.map(func(t: Town) -> Dictionary: return day_opts(t, false))), false, "who walks to the next place")
 		else:
-			_lay_errands(out, towns.map(day_opts))
+			_lay_errands(out, towns.map(func(t: Town) -> Dictionary: return day_opts(t, false)))
 	if _errand_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_errand_task):
 			return false
@@ -1811,10 +1811,39 @@ func _node_of(tw: Town) -> String:
 	return ""
 
 
+## Metres through the lanes from the inn of `tw` to each of its houses, by house: a round or a crooked lane is no straight line.
+func _inn_ways(tw: Town) -> Dictionary:
+	var tap := VillageDay.tap_of(tw.cast)
+	var out := {}
+	if tap == "" or tw.nodes.is_empty():
+		return out
+	var tree := {}
+	var from := {}
+	for pass_: int in 2:
+		for b: Dictionary in tw.rec["buildings"]:
+			if (String(b["id"]) == tap) != (pass_ == 0):
+				continue
+			var d: Dictionary = tw.doors.get(String(b["id"]), {})
+			var o: Vector2 = Vector2((d["outside"] as Vector3).x, (d["outside"] as Vector3).z) if d.has("outside") else b["pos"]
+			var an := _anchor(tw, "inn_way:" + String(b["id"]), o)
+			if pass_ == 0:
+				from = an
+				tree = _search(tw, an)
+			elif not tree.is_empty():
+				var p := _path_between(tw, from, an, tree)
+				var l := o.distance_to(an["q"]) + (from["pt"] as Vector2).distance_to(from["q"])
+				for i in range(1, p.size()):
+					l += p[i].distance_to(p[i - 1])
+				out[String(b["id"])] = l
+	return out
+
+
 ## What VillageDay.context is told of a place beside its own record.
-func day_opts(tw: Town) -> Dictionary:
+## `walked`: with the true ways to its inn, which only a place that is awake knows; the errands to the next places are laid out for all at once and
+## must be the same whoever is awake, so they go without.
+func day_opts(tw: Town, walked := true) -> Dictionary:
 	var c := core_of(tw)
-	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": QuarterDay.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm()}
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": QuarterDay.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm(), "ways": _inn_ways(tw) if walked else {}}
 
 
 ## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of
