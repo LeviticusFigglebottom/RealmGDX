@@ -73,7 +73,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 			hot |= 1 << i
 	m.set_shader_parameter(&"hot_mask", hot)
 	var still := spec.get("still", {}) as Dictionary       # {clip: 1 | -1}: he is stone in it; 1 with a clip that ends: it comes over him, -1: he wakes
-	var stone := [0, 0, 0]
+	var stone: Array[int] = [0, 0, 0]
 	for n: String in still:
 		var at := clip_names.find(n)
 		if at >= 0:
