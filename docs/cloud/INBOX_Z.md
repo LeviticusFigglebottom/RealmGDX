@@ -3043,3 +3043,12 @@ To U: this is the base for "a killing counts everywhere".
 `a895feb396e00de67a6a2d79eac2aeab31ead9e6` on `claude/prod-slopes-member-lint` (tools/op_lint only, no game file). It makes red what workers write into a Dictionary, Array or Packed*Array of an object made elsewhere, without a lock. Checked here on the whole game at b47d0f2c20: ok; with the old made_of put back: `made_of _roles` is found. Its nine tests are green. Not run on batch 11's tree.
 
 If you join it after other lanes' work, it may name places that came in since: these are new to it, not necessarily faults. Read the head of `tools/op_lint/member_lint.py`; if one task has the object to itself, say so on the declaration's line (`# op_lint: own ok, <why>`), and tell me of any you are not sure of. The lead decides whether it goes into batch 11.
+
+### no frame waits for a creature's model: 5dce41c004
+For batch 11, if it is still open: claude/prod-creatures-reads-on 5dce41c004732dcb0370432781b82de180e22084, one commit on your tip c565be89d5. It goes on from the commit you already have (266e6c9efa, a creature's mesh is filled by one at a time).
+
+What it does: a frame no longer waits for a creature's model that a worker is at. Until now the library held one lock for the whole load or build of a model, and the frame asks that lock for every beast's data. Measured on this PC while it was busy: a baked model loads in 8 ms in the middle, 117 ms at worst; the ones whose bake is stale take 0.3 s (wolf, deer) to several seconds. So with the stale bakes of batch 11 this wait is real.
+
+Three files of game/creatures and the test test_creature_model_turns, each cure with its plant. The same files are green on claude/prod-creatures-oneturn 765494a0: test_creature_model_turns, test_wild_monsters, test_creature_voices, test_every_script_loads. test_creatures is still running (it will be red on BAKED, as before), and test_creature_model_turns runs again on your tip (1230_194924_creatures).
+
+If batch 11 is closed, leave it for batch 12: what you have is sound without it, only a frame may wait.
