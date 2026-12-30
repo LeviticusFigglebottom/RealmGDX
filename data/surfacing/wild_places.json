@@ -697,7 +697,11 @@
   "helm_pin": "the pin of a steering oar",
   "supper_bread": "half a loaf from the drowned village",
   "village_door_key": "a key to a house in the water",
-  "wrapped_drumstick": "a wrapped drumstick"
+  "wrapped_drumstick": "a wrapped drumstick",
+  "clerks_page": "a page of the clerk's list",
+  "drawn_nail": "a nail out of a door",
+  "nail_ring": "a ring twisted out of a nail",
+  "planed_curl": "a long curl of planed wood"
  },
  "templates": {
   "shrine": {
