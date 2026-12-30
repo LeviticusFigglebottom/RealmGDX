@@ -231,7 +231,8 @@ def leap(spec):
     crawl = {n: [v[0] * 1.3, v[1] + (.0 if n[0] == "h" else .2 * u), v[2] + (2.2 * u if n[0] == "f" else .6 * u)] for n, v in feet.items()}
     shove = {n: [v[0] * 1.2, v[1] + (2.0 * u if n[0] == "f" else 0), v[2] + (3.0 * u if n[0] == "f" else -3.0 * u), 30] for n, v in feet.items()}
     # the torn wing goes from laid to level past the breast: straight from the one to the other it would stand up like a sail
-    past = dict(between(push, opens, .5), **{n: v for n, v in between(push, opens, .3, "wing").items() if n.endswith("_l")}, wing0_l=six([22, 62, -60]))
+    past = dict(between(push, opens, .5), **{n: v for n, v in between(push, opens, .3, "wing").items() if n.endswith("_l")})
+    past["wing0_l"] = six([22, 62, -60])
     lets = {n: [round((x + y) * .5, 3) for x, y in zip(shove[n], (list(glide["feet"][n]) + [0])[:4])] for n in feet}
     keys = [key(0, bed, feet), key(.14, slink, crawl), key(.28, push, shove), key(.35, past, lets), key(.42, opens, glide["feet"]), key(.62, air, glide["feet"]), key(.82, brakes, land[1]["feet"]),
             key(.93, land[3]["pose"], land[3]["feet"]), key(1, land[4]["pose"], land[4]["feet"])]
