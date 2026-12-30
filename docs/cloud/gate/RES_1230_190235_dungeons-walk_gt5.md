@@ -82,3 +82,6 @@ PLAY_PROBE seed typed 11, session seed 1, plan seed 1
 PLAY_PROBE after, no lords: ["", "", "", "", "", "", "", "", "", "made_pumps_1", "", ""]
 PLAY_FAIL no mouth
 ```
+
+## Notes
+- 887e42de00 gives the barrow a mouth in every new journey, seed 1 too, so both walks run again on 373f2e84 (the second preview's join).
