@@ -426,10 +426,12 @@ func _run() -> void:
 		yard.local_slot = 1 if mode == "other side" else 0
 		var f := _man(1.2)
 		_reel(f, 1.2)
+		yard.feel.slot = yard.local_slot
 		for _twice in 2:                    # the valley tells of a parry twice (parry_triggered, enemy_attack_resolved)
 			yard.feel.on_enemy_blow({"result": "parry", "attacker_id": String(f["id"])}, Vector3.ZERO, "metal")
 		r11.append([mode, snappedf(float(f["stagger_t"]), 0.01)])
 		yard.feel.spend_riposte()
+	yard.feel.slot = 0
 	_gate("ACTK11", r11 == [["perk", 2.2], ["other side", 1.2], ["a blade", 1.2]], "unarmed.parry_hold_s: whom his bare hands parry reels a second longer, once; not the other side's, nor with a blade", str(r11))
 
 	# ---- ACTK9 beasts

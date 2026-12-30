@@ -60,6 +60,7 @@ func _book() -> SkillBook:
 ## `skill`'s tier `tier` with `side` chosen (or none), nothing else learned.
 func _learn(skill: String, tier: int, side := "") -> void:
 	var b := _book()
+	b._slots[slot] = b._blank()                  # (a choice once made stands: without this "without" was still "with")
 	b.seed_slot(slot, {"levels": {skill: tier * b.tier_step()}, "choices": {skill: {tier: side}} if side != "" else {}})
 	await _frames(20)
 
@@ -234,6 +235,7 @@ func _the_healing() -> void:
 ## Athletics 8: the hare's tenth more sprint, to one who has all the sprint there is, and the river runner's.
 func _the_card() -> void:
 	var b := _book()
+	b._slots[slot] = b._blank()                  # (a choice once made stands: without this "without" was still "with")
 	b.seed_slot(slot, {"levels": {"athletics": 200}, "choices": {"athletics": {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "a", 7: "a"}}})
 	await _frames(10)
 	ValleySkillBookLife.of(v).open_choice_card(v)

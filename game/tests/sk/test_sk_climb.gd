@@ -68,11 +68,15 @@ func _credit(at: Vector3, hz: int, s: float, way: Callable, jump := -1.0) -> flo
 	hook.slot = 0
 	await physics_frame
 	await physics_frame
+	var was := a.global_position.y
+	_height = 0.0
 	for i in int(s * hz):
 		a.move_dir = way.call(float(i) / hz)
 		if jump >= 0.0 and i == int(jump * hz):
 			a.want_jump = true
 		a.tick(1.0 / hz)
+		_height += maxf(a.global_position.y - was, 0.0)
+		was = a.global_position.y
 		if i % maxi(1, roundi(hz * ValleySkillBookLife.TICK_S)) == 0:
 			hook.tick(host, ValleySkillBookLife.TICK_S)
 		await physics_frame
@@ -84,10 +88,18 @@ func _credit(at: Vector3, hz: int, s: float, way: Callable, jump := -1.0) -> flo
 	return got
 
 
-func _all(at: Vector3, s: float, way: Callable, jump := -1.0) -> Dictionary:
+var _height := 0.0                 # metres his feet rose in the last walk
+
+
+## Credit by rate; `per_m`: for each metre he truly rose (how many he does in a time hangs on the ticks a little: that is the walk's
+## matter, not the lesson's).
+func _all(at: Vector3, s: float, way: Callable, jump := -1.0, per_m := false) -> Dictionary:
 	var out := {}
 	for hz in RATES:
-		out[hz] = await _credit(at, hz, s, way, jump)
+		var got := await _credit(at, hz, s, way, jump)
+		if per_m:
+			print("INFO %d ticks a second: %.2f m up, credit %.2f" % [hz, _height, got])
+		out[hz] = got / maxf(_height, 0.001) if per_m else got
 	return out
 
 
@@ -114,11 +126,11 @@ func _run() -> void:
 	var up_down := func(t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0 if fmod(t, 6.0) < 3.0 else -1.0)
 	var on := func(_t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0)
 
-	var stair := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down)
-	_gate("CLB1", float(stair[60]) > 3.0 and _apart(stair) < SAME, "a stair climbed three times teaches the same at 30, 60 and 120 ticks a second", str(stair))
+	var stair := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down, -1.0, true)
+	_gate("CLB1", absf(float(stair[60]) - GH.FOOT_CLIMB_PER_M) < 0.2 and _apart(stair) < SAME, "a metre of a stair teaches the same at 30, 60 and 120 ticks a second", str(stair))
 
 	GH.planted_by_steps = true
-	var old := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down)
+	var old := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down, -1.0, true)
 	GH.planted_by_steps = false
 	_gate("CLB2", float(old[60]) > 0.0 and _apart(old) > SAME, "planted fault: counted by the step it hangs on the frames", str(old))
 
