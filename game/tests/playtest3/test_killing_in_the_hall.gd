@@ -238,14 +238,17 @@ func _calls_no_more(late: bool) -> void:
 	var cried := dp._cries.duplicate(true)
 	if down:
 		tf.dead.died(tf.row_of(a.key))                   # HARNESS: the last cut falls in the next moment
-	for _i in 1800:
+	var waits_on := false                      # half a second after his death it still waits for its turn
+	for i in 1800:
 		await _physics(1)
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		if i == 30:
+			waits_on = v.hud._toasts_waiting.any(func(l: String) -> bool: return l.contains(name_))
 	process_frame.disconnect(look)
 	HudT.planted_cry_waits = false
 	ValleyDeedsPresenter.planted_dead_wait = false
 	var dead_calls := seen.filter(func(s: Array) -> bool: return String(s[0]) != "" and not bool(s[1]))
-	ok("KH9", down and not _lives(a.key) and not cried.is_empty() and dead_calls.is_empty() != late, "%s%s" % ["PLANTED: the dead call: " if late else "who is dead calls nobody: ", a.key], [down, _lives(a.key), cried, seen])
+	ok("KH9", down and not _lives(a.key) and not cried.is_empty() and (dead_calls.is_empty() and not waits_on) != late, "%s%s" % ["PLANTED: the dead call: " if late else "who is dead calls nobody: ", a.key], [down, _lives(a.key), cried, seen, waits_on, v.hud._toasts_waiting])
 
 
 func _fog_within() -> void:
