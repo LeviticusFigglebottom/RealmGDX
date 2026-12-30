@@ -201,6 +201,8 @@ Killed
 == test_walk_smooth: 51 passed, 1 failed ==
 ```
 
-test_at_ease: the two rows of the small body in the saddle (ride arms_hip, ride stow_hip with the tower and kite shield) are the ones GT3's handoff of 29 December names as the test's own, already known; nothing new is red there.
-
-test_walk_smooth, run 1, is no verdict on the suite: memory ran out through an import of mine, and I stopped it. Before that, crowds, actor and horse had run whole at 30, 60 and 144 frames, with one red row (crowds@30, settlement at a gallop, the standing foot moves at 0.36 of the body's speed). The rest runs by itself: the rows hamlet-roads (only=hamlet,roads) and crowds30 (the red one again).
+**What it comes to**
+- test_spear_stands: 32 rows red on dfa70f57 (30 of them SP1, the butt in the ground); on 30f0248b, the next commit, those 30 are green and two stay red: SP3, the hero at his ease with the lucerne_warhammer and the great_dane_axe (heavy_2h) holds it 61 and 60 degrees off upright.
+- test_bow_draw_pose: the same two rows red, with the same numbers, beside others and alone: held at full draw the hand moves 9.7 mm (under 8 wanted), and the planted archer who never tires shakes 19.9 mm. Both rows are new with 0b5e16df.
+- test_at_ease: the two rows of the small body in the saddle are the ones GT3's handoff of 29 December names as the test's own; nothing new is red there.
+- test_walk_smooth: run 1 is no verdict (memory ran out through an import of mine, and I stopped it). In parts: crowds, actor and horse ran whole in run 1, hamlet and roads by themselves; all green but one row, crowds@30 "settlement at a gallop 0-6 m feet" (0.36). It is red alone as well, and on 6cde8006 (row crowds30-on6cde8006), the join of 29 December: not from this branch's new commits.
