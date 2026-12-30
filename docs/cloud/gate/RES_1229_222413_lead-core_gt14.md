@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 8 to come, 01:51 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 7 to come, 01:53 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **4 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 2
+- **5 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 2
 
-**Taken by GT14, still to come:** test_n_evening, test_n_waking_e2e, test_n_wading_e2e, test_n_cards_e2e, test_n_fix_barrel_dog, test_n_family_unit, test_take_seat_e2e, test_swim_pose. What is not named is free.
-Running now: test_n_evening, test_n_waking_e2e
+**Taken by GT14, still to come:** test_n_waking_e2e, test_n_wading_e2e, test_n_cards_e2e, test_n_fix_barrel_dog, test_n_family_unit, test_take_seat_e2e, test_swim_pose. What is not named is free.
+Running now: test_n_waking_e2e, test_n_wading_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 
@@ -13,3 +13,4 @@ Running now: test_n_evening, test_n_waking_e2e
 | test_dg_ways_places_e2e | 6cde8006 | pass | 0 | 206 | 4927 | 0 | 0 | 1 |
 | test_n_hands_e2e | 6cde8006 | pass | 0 | 210 | 4807 | 0 | 1 | 1 |
 | test_n_share_unit | 6cde8006 | pass | 0 | 62 | 3055 | 0 | 0 | 0 |
+| test_n_evening | 6cde8006 | pass | 0 | 180 | 3685 | 0 | 0 | 1 |
