@@ -1,7 +1,7 @@
 # Result 1230_195502_dungeons-z3_gt5 (final, 20:22 UTC, by GT5; 11 of 11)
 - taken by GT5, 2026-12-30 19:56 UTC
 - **RED, NEW, small, and not the barrow: test_valley_site_dungeon_mount SM1, 11 of 12.** Slot 11 of world 1 is the great dragon's roost now (sinkhole, kind dragon_roost, delve, 3 levels, seed 95128562). Its first level has ONE walk fault: `UNREACHABLE_POINT:set_piece:L0R04@(908, 24, 396)`: the set piece of room L0R04 cannot be walked up to. All six rooms of the level are reached, levels 1 and 2 have no fault, so he can go through. On 38f78855 and 86ae5988 all 12 were green, with another dungeon at slot 11.
-- **The barrow stands in world 1:** slot 7, made_bearers_fire_1, kind barrow, walk ok; preset_check finds 0 faults. The nine other suites taken here, and the list guard, are green; SM8 too.
+- **The barrow stands in world 1:** slot 7, made_bearers_fire_1, kind barrow, walk ok; preset_check finds 0 faults. The eight other suites taken here, and the list guard, are green; SM8 too.
 - The two rows _why_slot_11 and _why_slot_11b are my probe (a copy that lists the faults and stops), no verdicts; the first did not load by my own mistake.
 - branch: claude/prod-dungeons-r29-z @ 373f2e84; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
