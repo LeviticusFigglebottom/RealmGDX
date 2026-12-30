@@ -1,6 +1,6 @@
-# Result 1230_175303_creatures_gt6 (part, 4 to come, by GT6)
+# Result 1230_175303_creatures_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-measure @ 68aff0f8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 0
+- **1 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 0
 
 taken by GT6: suites test_wild_arts, test_measure_fight_a, test_beast_hunt, test_beast_warns, test_wild_monsters, 17:59 UTC. **What is not named here is free.**
 
@@ -11,6 +11,7 @@ taken by GT6: suites test_wild_arts, test_measure_fight_a, test_beast_hunt, test
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_arts | 68aff0f8 | **FAIL** rc=1 | 44 | 3.2 | 3 |
+| test_beast_warns | 68aff0f8 | pass | 46 | 3.2 | 0 |
 
 **test_wild_arts** @ 68aff0f8 (rc=1, 44 s)
 ```
