@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-full_gt8 (81 answered, 8 to come, 30 December 08:54 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (82 answered, 7 to come, 30 December 08:57 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_town_three_days, test_town_towns_journey, test_tree_stock. Waiting: test_tree_switch, test_two_countries, test_two_journeys, test_two_players, test_two_rooms.
+**Taken by GT8.** Running: test_town_three_days, test_town_towns_journey. Waiting: test_tree_switch, test_two_countries, test_two_journeys, test_two_players, test_two_rooms.
 
 **Taken by GT8, 06:45 UTC, the last that nobody had named:** test_start_gear test_stealth_gather_integrated test_steampunk_theme_pack test_step_room test_stone_bridges_integrated test_stop_and_ask test_strike_window test_structure_registry_132 test_swim_and_needs test_swing_cost test_tannery_saddlery_integrated test_ten_screens_host test_terrain_streamer_integrated test_textiles_sumptuary_integrated test_thermal_bathhouses_integrated test_throwing test_tight_camera test_town_city_walk test_town_crisis_matters test_town_crisis_over test_town_crisis_unrest test_town_every_house test_town_home_country test_town_inn_bed test_town_joins_a test_town_joins_b test_town_near_places test_town_pride_journey test_town_tables_live test_town_three_days test_town_towns_journey test_town_variants test_traits test_travelling_troupes_integrated test_tree_stock test_tree_switch test_two_countries test_two_journeys test_two_players test_two_rooms.
 
@@ -100,6 +100,7 @@
 | test_town_variants | PASS | 0 | 66 | 0 | 0 |
 | test_traits | PASS | 0 | 128 | 0 | 0 |
 | test_travelling_troupes_integrated | PASS | 0 | 75 | 0 | 0 |
+| test_tree_stock | PASS | 0 | 155 | 0 | 0 |
 | test_valley_deeds_live | PASS | 0 | 97 | 0 | 1 |
 | test_wild_country_places | PASS | 0 | 730 | 0 | 1 |
 
