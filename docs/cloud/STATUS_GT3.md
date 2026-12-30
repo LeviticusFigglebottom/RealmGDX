@@ -1148,3 +1148,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 12:53 UTC: GT3 takes of 1230_125315_slopes-r29-load (d8b9d9e8): test_map_old_save test_save_released_formats test_save_scale_recovery_and_migration test_valley_extended_wiring_save test_rumours_journey. Results in RES_1230_125315_slopes-r29-load_gt3.md.
 - 2026-12-30 12:57 UTC: heartbeat (running: 1230_124538_worldgen_gt3 data_tools, 1230_125315_slopes-r29-load_gt3 test_map_old_save, 1230_124107_rooms_gt3 test_every_script_loads; 5 waiting)
 - 2026-12-30 13:02 UTC: GT3 takes of 1230_130127_motion (a6c90918): test_person_acts. Results in RES_1230_130127_motion_gt3.md.
+- 2026-12-30 13:02 UTC: GT3 takes of 1230_130213_slopes-solve (987811f9): test_falls_solve. Results in RES_1230_130213_slopes-solve_gt3.md.
