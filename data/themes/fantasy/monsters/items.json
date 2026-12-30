@@ -854,7 +854,16 @@
   "warm_pebble": {"name": "Pebble that is warm on one side", "desc": "Always on the side where your hand is. It is a small one, and has all its time before it."},
   "net_needle": {"name": "Net-maker's needle", "desc": "Bone. It has mended more nets than there are fish, by somebody who would not go near a boat."},
   "roll_finger": {"name": "Wooden finger for reading names", "desc": "It went down seven names every evening. The tip is as smooth as a tooth."},
-  "two_half_biscuits": {"name": "Two halves of one biscuit", "desc": "From two people who do not know of each other. It fits, all but a crumb."}
+  "two_half_biscuits": {"name": "Two halves of one biscuit", "desc": "From two people who do not know of each other. It fits, all but a crumb."},
+  "bell_tongue": {"name": "Tongue of a ship's bell", "desc": "It has said the hours for eight men. On one side it is flat with saying them."},
+  "chalk_crumbs": {"name": "Pocketful of chalk", "desc": "It got in when something very large lay down beside you, offended. It does not come out."},
+  "chalk_scale": {"name": "Chalk scale", "desc": "As large as a plate, with rings in it as a tree has. You have counted as far as four hundred, and that is the rim."},
+  "key_of_forty": {"name": "Key of a burnt house", "desc": "Forty people have agreed that it is the best thing they have. The door is gone. The key turns very easily."},
+  "long_white_hair": {"name": "White hair eleven feet long", "desc": "As thick as a fiddle string. In a wind it hums one note, always the same."},
+  "reef_lead": {"name": "Sounding lead", "desc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit."},
+  "warm_chalk": {"name": "Warm white stone", "desc": "Chalk, as round as an egg. It has never been cold yet, not even in snow."},
+  "worn_ship_token": {"name": "Very old hat button", "desc": "It came off when he lifted his hat. The thread in it is dry, after ninety years."},
+  "wreckers_tinder": {"name": "Wrecker's tinderbox", "desc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it."}
  },
  "instance_grammar": {
   "victim_belongings": [

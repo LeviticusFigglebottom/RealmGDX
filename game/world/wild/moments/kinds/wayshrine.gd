@@ -109,7 +109,8 @@ static func carry(p_pm: PlaceMoments, p_lv: Node, dt: float) -> void:
 	var pl := p_pm.pl
 	var a := p_lv.get(&"player_actor") as Node3D
 	var out := ""
-	b["fast"] = float(b.get("fast", 0.0)) + dt if pl._speed > float(d["fast_mps"]) else maxf(float(b.get("fast", 0.0)) - dt, 0.0)
+	var legs_mps := maxf(pl._speed, Vector2((a as CharacterBody3D).velocity.x, (a as CharacterBody3D).velocity.z).length()) if a is CharacterBody3D else pl._speed      # (PlaceMoment.legs)
+	b["fast"] = float(b.get("fast", 0.0)) + dt if legs_mps > float(d["fast_mps"]) else maxf(float(b.get("fast", 0.0)) - dt, 0.0)
 	b["time"] = float(b.get("time", 0.0)) + dt
 	if pl._speed > 0.5:
 		b["way"] = float(b.get("way", 0.0)) + pl._speed * dt

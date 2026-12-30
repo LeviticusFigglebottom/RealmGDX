@@ -91,6 +91,11 @@ static func live_m(doc: Dictionary) -> float:
 	return float(doc.get("live_m", LIVE_M))
 
 
+## How far off what it sets down is still drawn: a ship out there is seen from further than he need be near (`seen_m`).
+static func seen_m(doc: Dictionary) -> float:
+	return maxf(live_m(doc), float(doc.get("seen_m", 0.0)))
+
+
 ## What the place's body is to know of its moment: "mo_<name>" for each of the file's `shows` that is its end, or a number that is not 0.
 static func body_marks(kind: String, pst: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -456,7 +461,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
 	if shown:
 		var mats: Array = pl.bodies._mats()
-		PoiBodyStand._meshes(n, made, mats[0], mats[1], live_m(m.doc))
+		PoiBodyStand._meshes(n, made, mats[0], mats[1], seen_m(m.doc))
 		for f: Dictionary in c.flames:
 			var fl := VoxelFlame.new()
 			fl.size = float(f["size"])
@@ -488,7 +493,7 @@ func shape_many(m: PlaceMoment, name: String, n: int, half_m: Vector2, high: flo
 		mm.mesh = mesh
 		mm.instance_count = n
 		out.multimesh = mm
-		out.visibility_range_end = live_m(m.doc)
+		out.visibility_range_end = seen_m(m.doc)
 	one.free()
 	return out
 

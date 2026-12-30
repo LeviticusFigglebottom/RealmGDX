@@ -681,7 +681,16 @@
   "warm_pebble": "a pebble that is warm on one side",
   "net_needle": "a net-maker's needle",
   "roll_finger": "a wooden finger for reading names",
-  "two_half_biscuits": "two halves of one biscuit"
+  "two_half_biscuits": "two halves of one biscuit",
+  "bell_tongue": "the tongue of a ship's bell",
+  "chalk_crumbs": "a pocketful of chalk",
+  "chalk_scale": "a chalk scale",
+  "key_of_forty": "the key of a burnt house",
+  "long_white_hair": "a white hair eleven feet long",
+  "reef_lead": "a sounding lead",
+  "warm_chalk": "a warm white stone",
+  "worn_ship_token": "a very old hat button",
+  "wreckers_tinder": "a wrecker's tinderbox"
  },
  "templates": {
   "shrine": {

@@ -1073,6 +1073,7 @@ $godotSuites = @(
     @{ Name = "test_place_moments_data"; Script = "res://tests/wild/test_place_moments_data.gd" },
     @{ Name = "test_place_moments_stage"; Script = "res://tests/wild/test_place_moments_stage.gd" },
     @{ Name = "test_place_moments"; Script = "res://tests/wild/test_place_moments.gd" },
+    @{ Name = "test_place_great_forms"; Script = "res://tests/wild/test_place_great_forms.gd" },
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
