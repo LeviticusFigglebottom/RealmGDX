@@ -1,6 +1,14 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
-**2026-12-30 03:50 UTC: new CT session started** (the lead's order of 30 December: the seat of a realm, a realm as a whole, no two places alike). Branch `claude/cloud-ct-seat`, on `cloud-z-r29` 2d2800f270 with `cloud-dg-commons-ct` 753a9e9ef8 joined (one clash, `culture_forms.gd`: rooms fitted out first, then the smoke hole; both kinds of `meta`). Not run yet: the toolchain is building.
+**2026-12-30 04:25 UTC. Session of 30 December.** Three parts at once:
+| Part | Branch | State |
+| --- | --- | --- |
+| The seat of a realm, one a people (`docs/cloud/ct/SEATS.md` there) | `claude/cloud-ct-seat` | WIP. Ten capitals' seats laid by the planner on `cloud-z-r29` + DG's common ground: nine of ten people walked from the gate to every door (`test_seats`, seeds 1 and 2); hearthfolk, fjordfolk and imperial run again (killed for memory once). In work: a small seat for a realm whose ruler lives in a village or a town |
+| The same on WORLDGEN's number 5 | `claude/cloud-ct-seat-five` (local, pushed when it has run) | three clashes settled; to be the one sha for WORLDGEN |
+| A realm as a whole: the crossing told, the guard at the border, arms, the true ruler in people's mouths | `claude/cloud-ct-realm` | WIP. **Measured:** of 48 journeys (six presets) most walk in more than one realm; all eight of frontier_colonies, seven of eight of daggerfall_classic |
+| No two places of a country alike; the names of quarters | `claude/cloud-ct-unlike` | WIP |
+
+Also on `claude/cloud-ct-seat`: DG's common things in `quarters.json` (heart, burners, market, stores), and the academy as a must of every city and seat (the lead, 25 December). No `chronicle/` change. Three workers share 15 GB here, so suites wait for each other.
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
