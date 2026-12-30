@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_lord_roofs, 14:52 UTC. **What is not named here is free.**
 
+**588 of 588: the dungeon lane's halls cure all 147** that were red on 16ed80e5 (LR2 112, LR3 35), compared line by line; none is newly red. The tightest left is boss_barrow_king in crypt tier 5, 99 of a hundred (95 asked).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_lord_roofs | c54d89ea | pass | 287 | 6.0 | 0 |
