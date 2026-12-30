@@ -1,0 +1,11 @@
+# Request 1230_090204_worldgen
+- lane: worldgen
+- branch: claude/prod-country-b11
+- commit: 7d0542febb021e22411f2e0bae955c9842d5eb70
+- For batch 11, FIRST of all: this holds the join. REPLACES 1230_085504_worldgen (a304b32025; one commit more, two typed comparisons: what you had there of points 3 and 5 stays good, name it). The branch is cloud-z-r29 a73f4df054 + WORLDGEN 4c3553a168 + SLOPES ba0d5da3aa, conflicts solved by hand. The native kernel changed (gdx/src): please build the library from this commit.
+- 1. test_every_script_loads.
+- 2. The old journeys, bit for bit: game/world/region/tools/country_sums.gd, on A = a73f4df05471403027f65e912b6a3b85fe042b64 with -- seeds=1,6 revs=0,1,2 pages=1 and on B = 7d0542febb021e22411f2e0bae955c9842d5eb70 with -- seeds=1,6 revs=0,1,2 pages=1 ground=3 (one seed a job, as you like; ground=3 is what a journey stood on that was begun on A). Diff the lines that begin with SUM: how many on A, on B, differing; name the first ten that differ for each number.
+- 3. SLOPES' own: test_rock_in_country test_rock_body test_rock_bars test_falls_rim test_horse_ride test_herds_unseen test_wild_monsters test_walk_round_live test_nature test_pass_pages_kept test_kept_ground_newer test_river_fall test_built_waters test_region_callers test_post_rail test_homes_inside.
+- 4. WORLDGEN's own: test_lay_work test_country_kept test_quarter_edge test_quarter_edge_places test_village_ground test_place_ground test_place_works test_settlement_dress test_settlement_planner test_quarters test_region_plan test_region_switch test_two_countries test_dungeon_roster test_house_room.
+- 5. Where both met by hand: test_horse_terrain or whatever suite holds MO's horse on Belorgard's own ground, and the suites of the rooms' fitting (RoomFit) and of the culture forms (test_culture_halls or the like).
+- For each red: its FAIL lines, and whether it is green on A (WORLDGEN's and the rooms') or on ba0d5da3aa (SLOPES').
