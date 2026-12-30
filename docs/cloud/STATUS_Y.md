@@ -18,6 +18,7 @@
 - **Never run or seen:** second and third tales by keys, but for five; most of the second ends by keys; a lighthouse over real sea; trees in the ship's way (she goes through them); two players; the core profile; anything on a real card.
 - **LEAD, one question that decides what all this is worth:** four of the six stood in none of WORLDGEN's eight counted countries (letter below). May every new country get at least two of the six?
 - **Going on now** with the thin ones of the rest: slot canyon, toll bridge, obsidian quarry, mausoleum row, plague village, charcoal burners, ruined tower, hot spring, caravanserai, leper colony, hunting lodge, troll bridge. They come as a branch of their own.
+- **They gather on `claude/cloud-y-next`** (on top of the READY sha, not READY): slot canyon, toll bridge, obsidian quarry, mausoleum row are in, green on the stage and by keys. The other eight are on `cloud-y-next-b` and `-c`, in their last runs.
 
 **2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
 
