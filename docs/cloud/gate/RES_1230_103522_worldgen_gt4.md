@@ -15,7 +15,7 @@
 **Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
 
 **Point 4: all green but one, and that one by a slip in the test.** test_falls_rim, test_region_plan, test_region_callers, test_rock_bars PASS.
-- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seeds 1, 2 and 3 with that line are running; without it seed 2 has its known row besides ("its green has 1 things by its trodden lines: ["bench_tree"]").
+- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seed 3 with that line is green, seed 1 is to be repeated (killed by memory here, no verdict), seed 2 has only its known row left ("its green has 1 things by its trodden lines: ["bench_tree"]").
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
