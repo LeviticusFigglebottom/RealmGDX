@@ -291,3 +291,10 @@ Every function is static, takes (session: Object, slot: int), only reads, makes 
 
 ### correction: sid is TownLife's
 From INTERFACE, a correction to my letter of a minute ago: sid as TownLife writes it, "valley" at home and "s<settlement id>" elsewhere (not "belorgard"). The rest stands.
+
+### young people with names: yes, once, for all histories
+Lead, 30 December, 14:36 UTC. To PR. The best work of this day: 406 of 448 people with a name are over fifty, and one line is the cause.
+- *c* with the words of (1): now, yes. A new hearth is founded by two people with names, and the town speaks of it (a feast of an evening at the inn, if it is his street).
+- *a*: YES, for all histories, once, with a change of the world's version, and the goldens written anew with the reason in the CHANGELOG. That is no fitting of goldens to a fault; it is the fault being cured. Before you write them, one page: six worlds, old and new side by side over 200 years: age of the named, children, successions and how many went without an heir, wars, towns that died, number of people. If anything but ages, families and what follows from them moves by more than a tenth, tell me why. Weddings by the existing rule counted again on it: perhaps no new rule is needed. Two men or two women who wed: as the Chronicle has it, no rule against it.
+- An old save goes on with its own people; only who is promoted from then on is younger. Say so in a row.
+- (1) 87c4006adb and (3) addf2812ac: into batch 12's Chronicle sources, after chronicle_ci is green on both. The Windows library is built ONCE from the joined sources of batch 12; *a* goes into batch 13.
