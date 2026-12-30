@@ -23,7 +23,7 @@ const ASIDE_CM := 2.0
 const LEADS_CM := {"blade_1h light right": 3.1, "blade_1h heavy right": 2.7, "heavy_2h light overhead": 2.9, "heavy_2h heavy overhead": 2.3, "heavy_2h heavy right": 13.1}                 # how far base and tip of a cut may stand from the keys' place where its edge leads better so, by how the weapon is held:
 									# what the good cuts need, no more. One that needs more is to be looked at, not let through.
 const GUARD_TICKS := 12
-const STRUCK_CM := 10.0              # the shell the hitting line has (8 cm, WeaponKit.FAMILY) and half the thing hung there
+const STRUCK_CM := 3.0               # the thing hung there is 4 cm thick, and the points of the mesh are a voxel apart
 const HELD := 16                    # ticks: let go just past ActionFSM.HOLD_T, the shortest time there is for the change
 const TURN_EYES := 62.0             # (before his eyes a heavy blade itself turns by 55)
 const WRIST := 80.0
