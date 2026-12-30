@@ -2797,3 +2797,6 @@ Known red: test_lord_roofs, on 16ed80e5c5, about 146 rows LR2 (a raised blow has
 Beside it on the join: test_boss_signs and test_troll_signs, for INTERFACE, if ui-signs8 b6749477 is in.
 
 Bakes owed through this: boss_pillar_troll, boss_flood_spirit, boss_rime_wight.
+
+### TD5, TD6 and SP9 do not hold the name
+Lead, 30 December, 14:56 UTC. Z: test_town_dead TD5 and TD6 do NOT hold the name: PEOPLE finds them red in the same rows on 48c5fc5382, before the last piece, and the reading is the test's (on a slow machine the watch's card holds the keys). struck_people SP9 does not hold it either: known red by chance, SK traces it. What must be green on d972e8f90c: killing_in_the_hall (but the one planted row), every script loads, the first evening whole, the map cure's own suites, the tools gate. When these are through, name it; do not wait for GT4's repeats.
