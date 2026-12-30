@@ -73,7 +73,7 @@
    "ground": "wood",
    "spot": [0, 7],
    "seen": 420,
-   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
+   "people": [{"hook": "person:day", "look": {"role": "commoner", "sex": "f", "age_band": "child"}, "holds": "", "does": "idle_look", "hours": [6, 20]}, {"hook": "person:night", "look": {"role": "commoner", "sex": "f", "age_band": "child"}, "holds": "", "does": "idle_look", "hours": [20, 6]}],
    "by_card": ["talk", "news"]
   },
   "oracle_cave": {

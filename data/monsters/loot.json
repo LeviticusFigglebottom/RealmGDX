@@ -2596,7 +2596,18 @@
   "straw_from_hat": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It came over a wall with the ball, and nobody wants it back.", "stack": 20, "unique": true},
   "three_ribbons": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "All three, and home. A hound has had one of them in his mouth.", "stack": 20, "unique": true},
   "toll_stone_chip": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It has been held for a long time in a large hand. Whoever shows it at a bridge is not asked for coppers.", "stack": 20, "unique": true},
-  "wall_pear": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It grew flat against a wall, on the warm side. Say that it is from a cousin.", "stack": 20, "unique": true}
+  "wall_pear": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It grew flat against a wall, on the warm side. Say that it is from a cousin.", "stack": 20, "unique": true},
+  "boot_peace": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It has a single article, and that is about boots.", "stack": 20, "unique": true},
+  "hair_needle": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Four winters of a shawl went over it. It bends, and springs back.", "stack": 20, "unique": true},
+  "mayors_button": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It flew off when he laughed. One needs a wet finger to pick it up.", "stack": 20, "unique": true},
+  "rain_petition": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "As large as a crumb. For Thursday, not before noon, on account of the washing, and with the respects of the undersigned.", "stack": 20, "unique": true},
+  "town_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It is as long as an eyelash, and was handed over with a speech. Better not sneeze.", "stack": 20, "unique": true},
+  "bark_letter": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It asks after somebody's leg.", "stack": 20, "unique": true},
+  "carters_silver": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It was held out to somebody who did not take it. He had his hands full.", "stack": 20, "unique": true},
+  "lent_pebble": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It was inside for a while, and was well looked after.", "stack": 20, "unique": true},
+  "loose_thread": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It has been left just as long as is needed to sew one on.", "stack": 20, "unique": true},
+  "snail_nuts": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "For the winter. Somebody did not know what you people eat.", "stack": 20, "unique": true},
+  "spare_button": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "One less to lose. The hill counted it out to you.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
