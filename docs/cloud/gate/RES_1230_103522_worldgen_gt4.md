@@ -1,10 +1,13 @@
-# Result 1230_103522_worldgen_gt4 (part, 10:54 UTC, 11 to come)
+# Result 1230_103522_worldgen_gt4 (part, 10:55 UTC, 11 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 0 not green; SCRIPT ERROR 0
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
 **Point 2: 0 differing, none only on A or only on B, both seeds.** Seed 1: 10,093 sums on each (number 0: 2431, 1: 5031, 2: 2631). Seed 6: 9733 on each (1632, 6232, 1869). Run with pages=0 ground=3, as asked.
+
+Point 3 so far (four runs, 4, 7, 8, 10, 11, 12 still to come): seeds 1, 2, 3, 5, 6 without a fault (seed 5 with its known OPEN line), JC2's four planted ones all told.
+- **FAIL JC1 seed 9, country 3: 3 places, 3 faults:** "settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail"; "settlement_hamlet_2: the plot of settlement_hamlet_2_b65 is bare (0 pieces)"; "settlement_hamlet_2 way hamlet_2: no paving 15 m inside the gate at (-580, -240)".
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
