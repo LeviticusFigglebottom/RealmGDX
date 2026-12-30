@@ -74,8 +74,8 @@
     "template": {"haunt": "haunt", "camp": "bandits", "battle": "battle", "grave": "grave", "ruin": "ruin", "shrine": "shrine", "wonder": "wonder", "work": "work", "dweller": "dweller", "bridge": "work", "spring": "wonder", "entrance": "cave", "nest": "beasts", "war_camp": "host", "siege_lines": "host"},
     "nest": "beasts",
     "heard_says": {"knock": [
-      "One knock, last night, and nobody on the step. We sat up with the lamp till it was light.",
-      "Somebody knocked once last night, and went on to the next house. Nobody opened. Nobody will say so, but nobody opened.",
+      "One knock, the other night, and nobody on the step. We sat up with the lamp till it was light.",
+      "Somebody knocked once the other night, and went on to the next house. Nobody opened. Nobody will say so, but nobody opened.",
       "You heard it too, then. Once. My mother counted under her breath, waiting for the second."
     ]},
     "beast_name": "the ground of the {plural}",
