@@ -15,9 +15,9 @@
 **2026-12-30 08:47 UTC: a second Z session was started by the routine, and YIELDS.** The session of 29 December still runs (it pushed f51a79d239 at 08:48 and this file at 08:49), so `cloud-z-r29`, `cloud-z-b11-try` and round two stay with it alone. The second session joined nothing, ran no test and pushed no branch, only this line. If the first one stops, start the routine again; the section below is the handoff.
 
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
-**Tip of `claude/cloud-z-r29`: f51a79d239f52d09476df90b16a38d44cc25637a (08:55 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
+**Tip of `claude/cloud-z-r29`: 820c11a0574c3e226e96acf9d9970d1996df6337 (09:25 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
-**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. The suites they reach run now, with the first evening whole.
+**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, it runs again.
 
 **Missing, each joined when it is called READY:**
 | What | Whose | State |
@@ -28,11 +28,11 @@
 | **H6**, another inn's page at the Flagon's bar | N | now |
 | the bastard longsword's cut from the left: the wrist bends to 118 degrees (80 allowed), the arm goes 1.05 voxels into the body: `test_hand_grip`, `test_arm_clear`, NEW, both from 61dfa0687f "a two-edged blade no longer turns over in a cut" (GT3, GT14); and `townsman.strike`'s row in combat_systems.json | WEAPONS | **found by the runners after the lead's list was written; lead: for this round, or batch 11?** |
 
-T1 and T4 if they come in time. **Then:** I run what they reach and the first evening whole, and name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs`).
+**PEOPLE and MOTION are joined together, never one alone (the lead, 09:28 UTC): the seat needs PEOPLE's two kept places.** Line 31 of test_key_as_told stays out; I look for it at that join. T1 and T4 if they come in time. **Then:** I run what they reach and the first evening whole, and name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs`).
 
 **From the runners' list `full` on the tip, NEW, for their lanes:** `test_valley_life`, three rows, from the four of the Flagon being people of the town (a1f15caa74): PEOPLE. `test_valley_soak` SOAK-06, 63 meshes of 60 allowed: PEOPLE or PERF. `test_wave9_realm_travel` WT19, two orphans after a forced reload: GT13 looks.
 
-**Batch 11, noted:** CREATURES 7a0e9e44eb, not 22d835f6ed; WORLDGEN with SLOPES by the sha the lead sends of `prod-country-b11`, I leave those four files alone; PERF has none until `prod-perf-r29d` is green (7c2fe4a9fa withdrawn); the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
+**Batch 11, noted:** CREATURES 7a0e9e44eb, not 22d835f6ed; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF has none until `prod-perf-r29d` is green (7c2fe4a9fa withdrawn); the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
 
 **In:** N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
