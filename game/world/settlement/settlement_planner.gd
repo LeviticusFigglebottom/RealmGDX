@@ -52,7 +52,8 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
-	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	var r := first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	return SeatPlan.laid_over(r) if SeatPlan.tool_on else r
 
 
 ## ... and with the villages' own shapes (VillageShape), as a country begun today has them.
@@ -220,6 +221,10 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	for i: Variant in ids:
 		want[int(i)] = true
 	var world: Array = chronicle.call(&"get_settlements")
+	var seats := {}                       # where a living realm's ruler sits (SeatPlan)
+	for rm: Dictionary in chronicle.call(&"get_realms") if chronicle.has_method(&"get_realms") else []:
+		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
+			seats[int(rm["capital"])] = int(rm["id"])
 	for st: Variant in world:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
@@ -227,6 +232,8 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
 			"founding_reason": str(fr) if fr != null else "", "border": _at_border(d, world)}
+		if seats.get(int(d["id"]), -1) == int(d.get("owner", 0)):
+			f["seat"] = true
 		# Worldgen v2: the settlement's own plan (kind, tier, structures, walls, districts, history), "null" on classic.
 		if chronicle.has_method(&"get_site_plan_json"):
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))
