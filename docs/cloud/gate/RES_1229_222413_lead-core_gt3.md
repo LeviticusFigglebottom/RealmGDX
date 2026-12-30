@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt3 (part, 4 to come, 04:49 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 3 to come, 04:54 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_story_anchor_reach, test_story_play_past_2, test_w_table_live, test_wild_country_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_story_anchor_reach, test_story_play_past_2, test_wild_country_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 166 of 183 rows run, 153 green, 13 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 17.
+**Part 1 of 6: 167 of 183 rows run, 154 green, 13 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 16.
 
 To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_inn_town (red), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_world_key_receivers_below (red).
 
@@ -31,7 +31,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 - **Given over:** to GT10 test_stop_and_ask_tithe, test_envoys, test_war_march, test_life_births_deaths, test_life_law, test_life_friends (test_sk_magic_foes was in its fifth minute here and ends here); to GT13 the 13 it names in its file (04:12 UTC). None was begun here.
 - **Taken back from GT13, 04:49 UTC, as GT3 is free again: test_wild_country_places, test_story_anchor_reach, test_story_play_past_2, test_w_table_live.** test_war_march and test_stop_and_ask_tithe are done by GT10.
 
-161 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+162 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -193,6 +193,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 | test_w_ledger_chest | PASS | 153 | 4.5 | 1 |
 | test_w_road_days_live | PASS | 174 | 4.6 | 1 |
 | test_w_stall_row | PASS | 39 | 3.1 | 2 |
+| test_w_table_live | PASS | 378 | 5.0 | 0 |
 | test_war_is_named | PASS | 185 | 4.2 | 1 |
 | test_war_people | PASS | 40 | 3.1 | 2 |
 | test_war_places | PASS | 39 | 3.1 | 2 |
