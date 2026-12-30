@@ -1,8 +1,11 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 2 to come, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 0 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **1 suites green, 0 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
+- **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
+- **test_every_script_loads: green.**
+- **test_sleep_frame:** SF1 green in the first two runs, last hash 0x467ae27a7a4bd623 both times; SF1b red, always after the wait to dusk: road_life in both, spell_craft in one. road_life is one minute of the sky's clock (GT5, RES_1230_133408_perf-sleepab). A scratch copy that keeps the texts of the sections and of the people runs now, to see what differs in spell_craft, and in the people if SF1 goes red.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
