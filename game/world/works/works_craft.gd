@@ -111,6 +111,8 @@ static func draw(recs: Array[Dictionary], culture: String, biome: String, keep_v
 
 static func _finish(vol: VoxelVolume, size: Vector3i, at: Vector3, off: Vector3, keep_volume: bool) -> Dictionary:
 	var out: Dictionary = {"at": at, "off": off}
+	if vol.has_method(&"mark_cover"):
+		vol.call(&"mark_cover")                           # no snow under its roof
 	out["mesh"] = vol.build_mesh_merged(Vector2i.ZERO, Vector2i(size.x, size.z), S, off)
 	if keep_volume:
 		out["vol"] = vol

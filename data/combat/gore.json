@@ -2,9 +2,26 @@
   "schema": "realm-combat/1",
   "id": "gore",
   "version": 1,
-  "doc": "content.gore (off/low/full, default low, live) for every combat event. Display only: the sim never reads it (SIM_CONTRACT 14.4). Levels follow STYLE_RULES 7.2 (binding): low is the reference's own level.",
+  "doc": "content.gore (off/low/full; a player's own setting gameplay.gore, default full since 2026-12-29 by the owner's word, live) for every combat event. Display only: the sim never reads it (SIM_CONTRACT 14.4). Levels follow STYLE_RULES 7.2 (binding) : low is the reference's own level.",
   "knob": "content.gore",
   "decay_knob": "content.gore_decay_days",
+  "blood": {
+    "doc": "What bleeds and how a blow throws it (game/combat/vfx/blood.gd). Owner, playtest 3 (2026-12-25): blood and gore wanted, on by default, a setting to reduce it. kinds: colours fresh and dried (sRGB), dull, never glowing; `who` the species that have it, everything else bleeds the default; none: what has no blood. ways: weapon archetype -> how it opens a body ('' none: spells burn or freeze). throw: few..many drops by the share of his health the blow took; through (along the blow), aside (along the blade's travel), up; wide the spread; speed m/s; wound_m the wound's radius; blade how bloody it leaves the weapon; pool the squares (6 cm) under one it kills. low is about half of everything.",
+    "default": "red",
+    "kinds": {
+      "red": {"fresh": "#440c08", "dry": "#24100b", "who": []},
+      "dark": {"fresh": "#3c1510", "dry": "#1d0f0b", "who": ["ghoul", "drowned_dead", "bog_body", "mammoth_revenant", "plague_lord", "rot_hulk", "hag", "bog_hag", "wendigo", "blight_hound", "black_dog"]},
+      "ichor": {"fresh": "#6d7430", "dry": "#35381c", "who": ["giant_spider", "ettercap", "giant_termite", "wasp_queen", "gloom_moth", "giant_leech", "kraken_spawn"]}
+    },
+    "none": ["dummy", "skeleton", "skeleton_risen", "bone_dragon", "ash_ghoul", "draugr", "barrow_wight", "revenant_soldier", "ice_wight", "lich", "mummy", "arcane_wisp", "will_o_wisp", "wind_elemental", "fire_elemental", "echo_spirit", "flood_spirit", "hyena_spirit", "restless_ghost", "shard_wraith", "djinn", "crystal_golem", "obsidian_golem", "stone_giant", "chalk_giant", "kurgan_guardian", "magma_wyrm", "green_man", "leshy", "mimic", "myconid", "scarecrow_thing", "shrieker", "vine_horror", "ooze", "pixie_swarm"],
+    "ways": {"arming_sword": "cut", "falchion": "cut", "bastard_longsword": "cut", "battle_axe": "chop", "great_dane_axe": "chop", "halberd": "chop", "ash_spear": "pierce", "rondel_dagger": "pierce", "recurve_bow": "pierce", "flanged_mace": "crush", "lucerne_warhammer": "crush", "unarmed": "crush", "spell_staff": ""},
+    "throw": {
+      "cut": {"few": 9, "many": 26, "through": 0.35, "aside": 0.9, "up": 0.35, "wide": 0.32, "speed": 3.4, "wound_m": 0.075, "blade": 0.22, "pool": 70},
+      "chop": {"few": 12, "many": 32, "through": 0.7, "aside": 0.5, "up": 0.45, "wide": 0.5, "speed": 3.0, "wound_m": 0.095, "blade": 0.3, "pool": 90},
+      "pierce": {"few": 6, "many": 16, "through": 1.0, "aside": 0.05, "up": 0.2, "wide": 0.18, "speed": 3.8, "wound_m": 0.05, "blade": 0.2, "pool": 60},
+      "crush": {"few": 2, "many": 9, "through": 0.7, "aside": 0.3, "up": 0.3, "wide": 0.5, "speed": 2.2, "wound_m": 0.045, "blade": 0.08, "pool": 32}
+    }
+  },
   "never": [
     "gore on children or child-sized figures (children cannot be harmed at all)",
     "saturated red; gore that sways or glows",

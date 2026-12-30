@@ -41,7 +41,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
-	"seed", "home_land_seed", "home_land_rev", "country_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"seed", "home_land_seed", "home_land_rev", "country_rev", "rooms_rev", "home_land", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
@@ -623,6 +623,7 @@ var _title_notice := ""
 func enter_menu() -> Dictionary:
 	_ensure_hosts()
 	RegionSwitch.leave()                  # New Journey asks for the next journey's country, not the last one's
+	RoomsSwitch.leave()
 	ensure_core_initialized()
 	var m := _ensure_menu_mounted()
 	if m == null:
@@ -1154,6 +1155,7 @@ func leave_interior_veiled(opts: Dictionary = {}) -> void:
 		return
 	var place := String(active_journey.get("settlement_name", ""))
 	_veiled(place if place != "" else ScreenWords.w("launcher.the_living_valley"), ScreenWords.w("launcher.the_room_under_the_eaves_smells") if bool(opts.get("to_room", false)) \
+			else ScreenWords.w("launcher.the_watch_carries_you_out") if opts.has("taken") \
 			else ScreenWords.w("launcher.the_night_air_is_cold_after_the"), "",
 		leave_interior.bind(opts))
 
@@ -1546,6 +1548,8 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 		active_interior = {}
 		if bool(opts.get("to_room", false)) and active_world is LivingValley:
 			(active_world as LivingValley).action_rest_tavern()      # Marta's room, taken inside: he comes out in the morning
+		if opts.has("taken") and active_world is LivingValley and ValleyLawLife.of(active_world) != null:
+			ValleyLawLife.of(active_world).taken(active_world, String(opts["taken"]))      # struck down by the watch in there: the cell
 	return r
 
 

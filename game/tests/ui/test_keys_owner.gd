@@ -4,6 +4,9 @@ extends "res://tests/ui/test_keys_come_back.gd"
 ##   KO2  a page whose flag stays up though the page is gone lets go within three seconds, and is named (planted: the flag alone)
 ##   KO3  a controller left deaf by nobody hears again; a tree left standing with no menu goes on (both planted)
 ##   KO4  a page that does stand keeps the keys, and the pause menu the world, however long
+##   KO5  with two talk panels on the HUD (the valley has the valley's and the town's) the first one keeps the keys while it is open,
+##        and gives them back when it shuts; a second that opens and shuts beside it changes nothing
+##   KO6  the one card and two that ask on it: the second takes it over, the first holds nothing any more, and it shuts for both
 ##   godot --headless --path game --script res://tests/ui/test_keys_owner.gd
 
 
@@ -46,3 +49,63 @@ func _alone() -> void:
 	paused = false
 	told.clear()
 	await _check("KO3", "and he walks")
+	await _two_talks(o, told)
+	await _two_askers(o, told)
+
+
+## Two panels a talk may open in, both on this HUD.
+func _talks() -> Array[PanelContainer]:
+	var out: Array[PanelContainer] = []
+	for i in 2:
+		var p := PanelContainer.new()
+		p.visible = false
+		root.add_child(p)
+		_hud().connect_dialogue_panel(p)
+		out.append(p)
+	return out
+
+
+func _two_talks(o: KeysOwner, told: Array[StringName]) -> void:
+	told.clear()
+	var talks := _talks()
+	talks[0].visible = true
+	w.call(&"sync_modal_input_state")
+	await _wait(4.0)
+	_ok("KO5", o.names().has(&"talk panel") and not _pc().input_enabled and told.is_empty(), "two talk panels, the first open: it keeps the keys", "%s, given back %s" % [o.names(), told])
+	talks[1].visible = true
+	await _frames(3)
+	talks[1].visible = false
+	w.call(&"sync_modal_input_state")
+	await _frames(3)
+	_ok("KO5", _hud().is_dialogue_open() and not _pc().input_enabled, "the second opens and shuts beside it: the first still has them", str(o.names()))
+	talks[0].visible = false
+	w.call(&"sync_modal_input_state")
+	await _frames(6)
+	_ok("KO5", _pc().input_enabled and not o.names().has(&"talk panel") and told.is_empty(), "it shuts and he has them again", "%s, given back %s" % [o.names(), told])
+	for p: PanelContainer in talks:
+		p.queue_free()
+	await _frames(3)
+
+
+func _two_askers(o: KeysOwner, told: Array[StringName]) -> void:
+	told.clear()
+	var ask: Array[InteractionCardPresenter] = []
+	for i in 2:
+		var pr := InteractionCardPresenter.new()
+		root.add_child(pr)
+		pr.bind(_hud(), 0)
+		ask.append(pr)
+		pr.present({"title": "Question %d" % i, "body": "Asked.", "choices": [{"id": "yes", "label": "Yes"}]})
+	w.call(&"sync_modal_input_state")
+	_ok("KO6", not ask[0].is_open() and ask[1].is_open(), "two ask on the one card: the first holds nothing any more")
+	await _wait(4.0)
+	_ok("KO6", o.names() == ([&"card"] as Array[StringName]) and not _pc().input_enabled and told.is_empty(), "the second keeps the keys while it stands", "%s, given back %s" % [o.names(), told])
+	ask[0].dismiss()
+	_ok("KO6", _hud().is_interaction_card_open(), "the first that lets go does not shut the second's card")
+	ask[1].dismiss()
+	w.call(&"sync_modal_input_state")
+	await _frames(6)
+	_ok("KO6", _pc().input_enabled and o.names().is_empty() and told.is_empty(), "it shuts and he has them again", "%s, given back %s" % [o.names(), told])
+	for pr: InteractionCardPresenter in ask:
+		pr.queue_free()
+	await _frames(3)

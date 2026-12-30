@@ -25,6 +25,8 @@ var _top_x0 := INF                    # world-metre AABB of all altered columns 
 var _top_x1 := -INF
 var _top_z0 := INF
 var _top_z1 := -INF
+## Rises whenever the ground's height changes anywhere, in any ledger: whoever keeps a height keeps this beside it.
+static var ground_rev := 0            # op_lint: static ok, a count that only rises
 var _top_ver := 0                     # bumped whenever _top_plots gains/loses a plot or resets
 var count := 0
 var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
@@ -61,7 +63,7 @@ func _field(cx: int, cz: int) -> VoxelTerrainField:
 ## The natural ground's height (cells: the first air cell) and material in a column.
 func base_top(cx: int, cz: int) -> int:
 	var f := _field(cx, cz)
-	if f != null:
+	if is_instance_valid(f):
 		return f.cell_h(cx - roundi(f.x0 / CELL), cz - roundi(f.z0 / CELL))
 	return roundi(float(height_fn.call((float(cx) + 0.5) * CELL, (float(cz) + 0.5) * CELL)) / CELL) if height_fn.is_valid() else 0
 
@@ -103,7 +105,7 @@ func set_lodes(all: Array[EarthLode]) -> void:
 
 func material(c: Vector3i) -> int:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m
@@ -112,7 +114,7 @@ func material(c: Vector3i) -> int:
 
 func solid(c: Vector3i) -> bool:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m != EarthStrata.AIR
@@ -242,6 +244,7 @@ func _retop(cx: int, cz: int) -> void:
 			_top_z0 = minf(_top_z0, wz0)
 			_top_z1 = maxf(_top_z1, wz0 + CELL)
 	_has_tops = not tops.is_empty()
+	ground_rev += 1
 	_lock.unlock()
 
 
@@ -255,6 +258,7 @@ func retop_all() -> void:
 	_top_z0 = INF
 	_top_z1 = -INF
 	_top_ver += 1
+	ground_rev += 1
 	_has_tops = false
 	_lock.unlock()
 	count = 0

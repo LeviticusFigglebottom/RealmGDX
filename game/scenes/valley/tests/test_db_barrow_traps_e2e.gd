@@ -145,7 +145,13 @@ func _run() -> void:
 	await p.frames(10)
 	await p.click_left(3)
 	await p.frames(80)
-	_ok(bool(w.spent) and _said("web_lured") and _up() == up - 1 and lv.player_actor.hp >= hp, "TE2 the stone he throws tears the web and brings a spider down on it; he is unhurt", "%d of %d hang, %.0f health" % [_up(), up, lv.player_actor.hp])
+	var torn := bool(w.spent) and _up() == up - 1 and lv.player_actor.hp >= hp
+	var still := _up()
+	var waited := 80
+	while waited < 320 and not _said("web_lured"):        # it is told next, when the line of the stone has been read (ValleyHud._toast_waits)
+		await p.frames(5)
+		waited += 5
+	_ok(torn and _said("web_lured"), "TE2 the stone he throws tears the web and brings a spider down on it; he is unhurt, and told of it within five seconds", "%d of %d hang, %.0f health, told after %d frames" % [still, up, lv.player_actor.hp, waited])
 	await p.frames(60)
 	var now := lv.valley_gear.gear.in_hand()
 	_ok(had_id == 0 or (now != null and now.item_id == had_id), "TE2 and his own weapon is in his hand again", now.base_id if now != null else "nothing")

@@ -96,6 +96,10 @@ func at_door(rec: Dictionary, bz: Dictionary) -> void:
 	var o: Vector3 = dr["outside"]
 	LJ.stand(v, Vector3(o.x, 0, o.z))
 	await D.frames(30)
+	for _i in 180:                                  # off the seat of the hour before, by the body's own ticks: thirty drawn frames may hold none of them
+		await physics_frame
+		if v.player_actor.bench == null:
+			break
 	await D.run_to(o, dr["door"])
 	await D.frames(10)
 

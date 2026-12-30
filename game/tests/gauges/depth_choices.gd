@@ -363,6 +363,7 @@ func open_point(id: String) -> bool:
 	var pt: Dictionary = p.points[id]
 	LJ.stand(v, pt.stand)
 	v.player_actor.face_yaw = float(pt.yaw)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await p.frames(2)
 	var ok: bool = await p.go_to_point(pt)
 	if not ok and id.begins_with("talk:"):

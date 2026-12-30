@@ -66,6 +66,12 @@ func can_start(cost: float, share := 0.5) -> bool:
 	return winded <= 0.0 and stamina >= cost * clampf(share, 0.0, 1.0) and stamina > 0.0
 
 
+## A steady effort (a drawn string): takes breath down to the last of it, no recovery meanwhile, and never winds him.
+func strain(amount: float) -> void:
+	stamina = maxf(minf(stamina, 1.0), stamina - amount)
+	_since_spend = 0.0
+
+
 ## Spends stamina. Returns false (and spends nothing) while winded. Hitting 0 winds the actor.
 func spend(cost: float) -> bool:
 	if winded > 0.0:

@@ -36,11 +36,14 @@
     "moved_in_toast": "{spouse} carries the last bundle in. Your family lives in {house} now.",
     "moved_in_notice": "{player} and {spouse} have made their home in {house} south of Belorgard.",
     "moved_in_town_notice": "{player} and {spouse} have made their home in {house}, here in Belorgard.",
+    "moved_in_country_notice": "{player} and {spouse} have made their home in {house}, in {town}.",
+    "moved_out_country_toast": "{house} is locked against your family. {spouse} sleeps under the old roof again until the upkeep is paid.",
     "moved_out_toast": "{house} is locked against your family. {spouse} has gone to the Flagon until the upkeep is paid.",
     "moved_back_toast": "{spouse} has the hearth lit again. Your family is back in {house}.",
     "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
     "door_spouse": "{spouse} meets you at the door.",
     "door_spouse_out": "{spouse} is out just now.",
+    "door_child": "{children} runs out to meet you.",
     "door_children": "{children} run out to meet you."
   },
   "remarks": {
@@ -93,6 +96,8 @@
       "no_wait_battle": "Not while the lines are fighting. Nobody rests until the field is settled.",
       "no_wait_below": "Down here there is no telling the hour. Get out first.",
       "inn_title": "The Sunken Flagon",
+      "inn_house": "Ask what else the house has",
+      "inn_house_hint": "Supper and ale to buy, work to be had, and what is said at the bar.",
       "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
       "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
       "inn_short": "{purse} in your purse; a room is {rate}",

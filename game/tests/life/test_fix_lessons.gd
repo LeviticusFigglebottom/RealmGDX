@@ -132,7 +132,9 @@ func _run() -> void:
 	await _go(door + od * 2.0, 0.6)
 	_look_at(door + od * 10.0)
 	await _frames(3)
-	if not _prompt().contains("Rest at the tavern"):
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
+	elif not _prompt().contains("Rest at the tavern"):
 		await _find_prompt(door, 2.0, "Rest at the tavern")
 	var t0 := _tick()
 	await _key(KEY_E)

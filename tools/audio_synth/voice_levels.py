@@ -20,8 +20,9 @@ LOUD = {"far": -14.0, "loud": -19.0, "call": -22.0, "small": -27.0, "soft": -31.
 
 def cue_loudness(v: dict) -> float:
     each = []
-    for i in range(int(v.get("n", 1))):
-        x = decode(SFX / f"{v['cue']}_{i + 1}.mp3")
+    n = int(v.get("n", 1))
+    for name in [f"{v['cue']}_{i + 1}" for i in range(n)] if n > 0 else [v["cue"]]:
+        x = decode(SFX / f"{name}.mp3")
         env = np.sqrt(np.convolve(x ** 2, np.ones(441) / 441.0, "same"))
         on = np.nonzero(env > float(env.max()) * 10 ** (-35 / 20))[0]
         each.append(k_loudness(x[on[0]:on[-1] + 1]))

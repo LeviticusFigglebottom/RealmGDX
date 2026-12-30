@@ -51,6 +51,7 @@ class FakeGameSession extends RefCounted:
 
 class FakeSession extends RefCounted:
 	var world_seed := 11
+	var active_settlement_id := 1
 	var chronicle: FakeChronicle = FakeChronicle.new()
 	var game_session: FakeGameSession = FakeGameSession.new()
 
@@ -141,6 +142,10 @@ func _observe(ov: Dictionary) -> Dictionary:
 			talk.append([id, r2.get("lines", []), r2.get("outcome", "")])
 			if bool(r2.get("closed", false)):
 				r2 = dl.dialogue.choose(pid, npc, "open")
+	# Met again, everyone in the inn: at a first meeting nobody shows a habit of speech (DialogueService._open).
+	for npc: int in folk:
+		for again in 3:
+			talk.append((dl.dialogue.choose(pid, npc, "open") as Dictionary).get("lines", []))
 	out["talk"] = str(talk)
 	# P2: five minutes among the residents.
 	var speakers := {}

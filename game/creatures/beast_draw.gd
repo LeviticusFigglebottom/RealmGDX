@@ -42,6 +42,7 @@ func sync(species: String, beasts: Array, dt: float) -> void:
 		if dt > 0.0:
 			m["speed"] = lerpf(float(m["speed"]), metres / dt, minf(1.0, dt * 12.0))
 		var play: CreatureCrowd.Play = m["play"]
+		play.blood = float(b.get("blood", 0.0))
 		var act := clip_for(species, b, float(m["speed"]), wrapf(atan2(step.x, step.z) - yaw, -PI, PI) if metres > 0.001 else 0.0)
 		var to := yaw
 		if String(act[0]).begins_with("prowl") and metres > 0.001:

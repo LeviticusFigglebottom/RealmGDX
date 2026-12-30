@@ -2,7 +2,7 @@ extends "res://tests/war/test_small_crown.gd"
 ## Cloud U (docs/cloud/u/PRESETS.md): a declared war in the realms whose wars were never walked, each from New Journey by
 ## buttons (the realm's own card, "Rule a Realm", a crown's card), walking, the interact key and clicks:
 ##   DARK      Dark Age, the great crown: declares war on its strongest neighbour, pledges, marches, stands in the battle
-##   CITIES    Free Cities, the middling crown, whose ruler lives away from the capital: the journey begins where that ruler
+##   CITIES    Free Cities, the great crown (of twenty worlds only great crowns have it now, 29 December), whose ruler lives away from the capital: the journey begins where that ruler
 ##             lives; a neighbour bound by a pact is refused in plain words; war on the other; stays; the news; the terms
 ##   FRONTIER  Frontier Colonies, the great crown: war on another colony; stays; the news; the terms
 ##   WIDE      Daggerfall Classic, the beset crown: it calls a league against the great neighbour, and they fight in his host
@@ -23,8 +23,8 @@ func _run() -> void:
 	if only in ["", "dark"]:
 		await _journey_there("DARK", "dark_age", _seed_where("dark_age", "great", _can_war, 3), "great", true)
 	if only in ["", "cities"]:
-		await _journey_there("CITIES", "free_cities", _seed_where("free_cities", "middling", func(ch: Object, r: Dictionary) -> bool:
-			return _can_war(ch, r) and _card_words(r).contains("lives in another town") and _targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.pacted)).size() == 1, 10), "middling", false)
+		await _journey_there("CITIES", "free_cities", _seed_where("free_cities", "great", func(ch: Object, r: Dictionary) -> bool:
+			return _can_war(ch, r) and _card_words(r).contains("lives in another town") and _targets(ch, r).filter(func(t: Dictionary) -> bool: return bool(t.pacted)).size() >= 1, 1), "great", false)
 	if only in ["", "frontier"]:
 		await _journey_there("FRONTIER", "frontier_colonies", _seed_where("frontier_colonies", "great", _can_war, 7), "great", false)
 	if only in ["", "old"]:
@@ -62,7 +62,7 @@ func _journey_there(gate: String, preset: String, seed_val: int, crown: String, 
 	if gate == "CITIES":
 		_ok(gate, "BEGIN: the ruler lives away from the capital, the card said so, and the journey begins in that town", String(p.boot_info.get("crown_card", "")).contains("lives in another town than the capital")
 			and v.session.active_settlement_id != int(_pol().get("capital", 0)), "walked town %d, capital %d" % [v.session.active_settlement_id, int(_pol().get("capital", 0))])
-		_ok(gate, "PACT: the neighbour bound by a pact is refused in words that say what can be done", _pact_rows().size() == 1 and String(_pact_rows()[0].reason_text).contains("by marriage or by a league"), str(_pact_rows()).left(300))
+		_ok(gate, "PACT: the neighbour bound by a pact is refused in words that say what can be done", not _pact_rows().is_empty() and _pact_rows().all(func(o: Dictionary) -> bool: return String(o.reason_text).contains("by marriage or by a league")), str(_pact_rows()).left(300))
 	if (await _declare(gate, true)).is_empty():
 		await _quit_journey()
 		return
@@ -110,10 +110,16 @@ func _march(gate: String) -> void:
 	var got := await _pledge()
 	_ok(gate, "MARCH: the muster rail takes the pledge", got.begins_with("march:") and got != "march:0", got)
 	await _flagon("sleep")
-	await _close_cards()
-	await _hours_until(func() -> bool: return _wc().card_kind() == "march", 3)
-	_ok(gate, "MARCH: at 08:00 the host asks him to fall in", _wc().card_kind() == "march", _card_text().left(300))
-	await _click("march_now")
+	if _wc().card_kind() != "march":            # he slept past eight: the host's card is what he wakes to
+		await _close_cards()
+	var field := ValleyBattle.of(v)
+	await _hours_until(func() -> bool: return _wc().card_kind() == "march" or field.is_active(), 3)
+	# Two realms of a dark age can lie so near that the hosts meet at his own door as they set out: he stands in it, pledged, unasked.
+	var door := field.is_active() and _wc().card_kind() != "march"
+	_ok(gate, "MARCH: at 08:00 the host asks him to fall in, or the hosts meet at his door and he, pledged, is in it", _wc().card_kind() == "march" or (door and int(field.marching.get(v.local_slot, 0)) == int(field.battle.get("ours", -1))), "at the door %s; hour %d, card '%s', waiting %s, told %s, marching %s; %s" % [str(door), _hour(), _wc().card_kind(), str(_wc().pending()),
+		str(_wc().log_lines.map(func(l: Dictionary) -> String: return String(l.kind))), str(ValleyBattle.of(v).marching), _card_text().left(300)])
+	if not door:
+		await _click("march_now")
 	var vb := ValleyBattle.of(v)
 	for _i in 2400:
 		await _frames(1)
@@ -134,7 +140,7 @@ func _journey_old() -> void:
 	# is the world's to say (2026-12-23: the history has coups and longer sieges now, and no great crown of these worlds is winning one).
 	var older := func(ch: Object, r: Dictionary) -> bool:
 		var ws: Array = ch.call(&"war_terms", int(r.ruler))
-		return ws.size() == 1 and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
+		return ws.size() == 1 and _card_words(r).contains("It is at war with") and int(ws[0].won) + int(ws[0].lost) > 0 and int(ch.call(&"get_tick")) - int(ws[0].since) > 2880 \
 			and (ws[0].terms as Array).any(func(t: Dictionary) -> bool: return bool(t.ok) and (String(t.token).contains("_tribute") or String(t.token).contains("white")))
 	var preset := "daggerfall_classic"
 	var crown := "beset"

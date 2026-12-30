@@ -50,6 +50,30 @@ func _run() -> void:
 	_check(not hv._player.playing or _off(hv) < 0.1, "and goes with him: %.1f m off" % _off(hv))
 	await _say(hv, &"greet")
 	_check(hv._player.bus == SoundBank.BUS_VOICE and _off(hv) < 0.1, "a greeting is speech: %s" % hv._player.bus)
+	# One word cuts off another that is still being made: no frame waits for the one nobody will hear.
+	var gate := Semaphore.new()
+	hv._player.stop()
+	hv._due = {"kind": &"hurt", "line": "", "out": [null], "task": WorkerThreadPool.add_task(func() -> void: gate.wait(), true, "a slow word")}
+	var slow: int = hv._due["task"]
+	var help := Thread.new()            # were it waited for, the gate would be opened only after three seconds
+	var opened := [false]
+	help.start(func() -> void:
+		OS.delay_msec(3000)
+		opened[0] = true
+		gate.post())
+	hv.speak(&"effort")
+	_check(not opened[0] and hv._cut.size() == 1, "a word that cuts off another does not wait for it")
+	for i in 600:
+		if hv._player.playing:
+			break
+		await process_frame
+	_check(hv._player.playing, "and is heard")
+	help.wait_to_finish()
+	while not WorkerThreadPool.is_task_completed(slow):
+		await process_frame
+	for i in 3:
+		await process_frame
+	_check(hv._cut.is_empty(), "the word cut off is cleared away when its worker is done")
 	# Planted: a voice that is not put to his mouth stands where the plain Node leaves it.
 	hv.set_process(false)
 	hv._player.position = Vector3(0.0, 1.55, 0.0)

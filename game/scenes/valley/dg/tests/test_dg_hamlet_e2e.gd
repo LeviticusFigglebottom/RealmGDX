@@ -184,6 +184,7 @@ func _at(lv: LivingValley, c: Vector3, dx: float, dz: float) -> Vector3:
 func _stand_by(lv: LivingValley, at: Vector3, back := 1.4) -> void:
 	lv.world.teleport_player(lv.player_actor, _at(lv, at, 0.0, back) + Vector3(0, 0.05, 0))
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 
 

@@ -145,6 +145,7 @@ func _run() -> void:
 
 ## One second of a ridden gallop's wind with `rider_drain` (HorseBody._stamina).
 func _gallop_drain(rider_drain: float) -> float:
+	MountData.gait_speed(&"gallop")            # her numbers at hand, as her first step takes them before she spends any wind
 	var hb := HorseBody.new()
 	hb.gait = &"gallop"
 	hb.stamina = 100.0

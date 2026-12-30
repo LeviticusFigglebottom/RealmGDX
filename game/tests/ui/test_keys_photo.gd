@@ -2,7 +2,7 @@ extends "res://tests/ui/test_keys_come_back.gd"
 ## Playtest 3, A9: the holds beside the pages. In the inn; in the valley by test_keys_photo_valley.
 ##   PH1  photo mode opened from the pause menu, by its button, and shut by Esc: he walks
 ##   PH2  the hearth's card and a tale's card shut: nothing of theirs keeps the mouse (inn)
-##   PH3  a page that goes without a word gives the keys back within 10 frames (valley's own watch)
+##   PH3  what holds him and goes without a word (the road) gives the keys back within 10 frames (valley's own watch)
 ##   PH4  the picture of a talk does not cut while he sways over the old 0.4 m grid, and does when he goes 1.2 m (valley)
 ##   godot --headless --path game --script res://tests/ui/test_keys_photo.gd
 
@@ -47,13 +47,37 @@ func _alone() -> void:
 			_ok("PH2", on.has(card) and _held().is_empty(), "%s: it frees the mouse, and then gives it back" % card, "%s, then %s" % [on, _held()])
 			await _check("PH2", "and he walks")
 		return
-	_menu().visible = true
+	w.on_the_road = true
 	await _frames(6)
 	var deaf := not _pc().input_enabled
-	_menu().visible = false
+	w.on_the_road = false
 	await _frames(10)
-	_ok("PH3", deaf and _pc().input_enabled, "the pause menu goes without a word: he hears the keys again", "deaf before: %s" % deaf)
+	_ok("PH3", deaf and _pc().input_enabled, "the road takes him and lets him go without a word: he hears the keys again", "deaf before: %s" % deaf)
+	await _deaf_scene()
 	await _sway()
+
+
+## A scene that hears nothing of its HUD's photo mode and has its keys off when it opens (a menu stands over it).
+class DeafScene extends Node3D:
+	var player_ctrl: PlayerController
+
+
+func _deaf_scene() -> void:
+	var sc := DeafScene.new()
+	sc.player_ctrl = PlayerController.new()
+	sc.add_child(sc.player_ctrl)
+	root.add_child(sc)
+	var h := WorldHudOrchestrator.new()
+	h.allow_photo_mode = true
+	sc.add_child(h)
+	await _frames(3)
+	sc.player_ctrl.input_enabled = false
+	h.enter_photo_mode()
+	var on := h.is_photo_mode_open()
+	h.exit_photo_mode()
+	_ok("PH1", on and not h.is_photo_mode_open() and sc.player_ctrl.input_enabled, "opened over a menu, in a scene that does not listen: the keys are on when it shuts", "it opened: %s" % on)
+	sc.queue_free()
+	await _frames(3)
 
 
 ## A talk whose speaker stands still: the valley's people have no bodies without a window. The picture is the game's own.

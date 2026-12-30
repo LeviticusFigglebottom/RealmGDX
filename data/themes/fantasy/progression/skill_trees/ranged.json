@@ -13,7 +13,7 @@
     },
     "ranged_1b": {
       "name": "Snap Shot",
-      "doc": "An arrow loosed at a short draw still bites: at the shortest draw it does 85% of a normal shot, not 65%."
+      "doc": "An arrow loosed at a short draw still bites: at the shortest draw it does 40% of a normal shot, not 20%."
     },
     "ranged_2a": {
       "name": "Pinning Shot",

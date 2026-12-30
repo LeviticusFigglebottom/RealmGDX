@@ -219,7 +219,7 @@ func arrays() -> Array:
 
 
 ## Every kind the carpet knows. The number is its seed.
-const KINDS := {"hang": 611, "hang_wood": 613, 
+const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, 
 	"grass": 11, "grass_far": 12, "tall": 13, "tall_far": 14, "sedge": 15, "clover": 16, "fern": 17, "bracken": 18,
 	"heather": 19, "reed": 20, "cattail": 21, "wheat": 22, "crop": 23, "ivy": 24, "litter": 25, "needles": 26, "moss": 27,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
@@ -230,7 +230,7 @@ const KINDS := {"hang": 611, "hang_wood": 613,
 	# the plants only one land has
 	"stubble": 116, "millet": 117, "cowberry": 86, "goldenrod": 87, "cones": 88, "ramsons": 89, "acorns": 90, "shelf_log": 91, "meadowsweet": 92, "water_mint": 93, "shells": 94, "peony": 95, "grape_bell": 96, "petal_drift": 97, "cloudberry": 98, "horsetail": 99, "labrador_tea": 100, "antler": 101, "glass_grass": 102, "moonwort": 103, "shard_bloom": 104, "ember_moss": 105, "rust_fern": 106, "ash_lily": 107, "rot_bell": 108, "puffsore": 109, "hanged_sun": 110, "heliconia": 111, "pitcher": 112, "taro": 113, "snow_lichen": 114, "frozen_reed": 115,
 	"quaking_grass": 118, "knapweed": 119, "molehill": 120, "birch_bolete": 121, "wood_sorrel": 122, "birch_bark": 123, "mandrake": 124, "nightshade": 125, "stick_knot": 126, "herb_paris": 127, "cuckoo_pint": 128, "nurse_log": 129, "peat_stack": 130, "alpenrose": 131, "cairn": 132, "down_vetch": 133, "veil_cap": 134, "coral_fungus": 135, "giant_puffball": 136, "thyme": 137, "spurge": 138, "olive_fall": 139,
-	"sundew": 140, "bogbean": 141, "wild_tulip": 142, "tumbleweed": 143, "termite_mound": 144, "spear_aloe": 145, "desert_melon": 146, "dune_bones": 147, "stone_wood": 148, "sulphur_flower": 149, "potsherds": 150, "fire_morel": 151, "char_stump": 152, "canary_bell": 153, "tree_leek": 154, "fog_bowl": 155, "barrel_cactus": 156, "cholla": 157, "cactus_ribs": 158, "oleander": 159, "date_fall": 160, "well_jar": 161, "float_stones": 162, "cloud_plume": 163, "maidenhair": 164, "snail_shells": 165, "arctic_poppy": 166, "black_iris": 167, "clay_lamp": 168, "spent_shafts": 169, "rust_cap": 170, "cyclamen": 171, "field_rose": 172,
+	"sundew": 140, "bogbean": 141, "wild_tulip": 142, "tumbleweed": 143, "termite_mound": 144, "spear_aloe": 145, "desert_melon": 146, "dune_bones": 147, "stone_wood": 148, "sulphur_flower": 149, "potsherds": 150, "fire_morel": 151, "char_stump": 152, "canary_bell": 153, "tree_leek": 154, "fog_bowl": 155, "barrel_cactus": 156, "cholla": 157, "cactus_ribs": 158, "oleander": 159, "date_fall": 160, "well_jar": 161, "float_stones": 162, "cloud_plume": 163, "maidenhair": 164, "snail_shells": 165, "arctic_poppy": 166, "black_iris": 167, "clay_lamp": 168, "spent_shafts": 169, "rust_cap": 170, "cyclamen": 171, "field_rose": 172, "water_lily": 173, "crowfoot": 174,
 }
 
 
@@ -406,6 +406,28 @@ func _make(kind: String) -> void:
 				var p2 := p1 + Vector3(rr(-0.03, 0.05), -rr(0.10, 0.24), rr(-0.07, 0.07))
 				stem(p0, p1, 0.015, 0.010, pc("mould", 0), pc("mould", 0), 3, 0.0)
 				stem(p1, p2, 0.010, 0.004, pc("mould", 0), pc("mould", 0), 3, 0.0)
+		"rim_stones":
+			# Two or three stones sunk in the rim of a cut, one of them over its edge; the drop is toward +x. The rock's own colour.
+			for i in 3:
+				var half := Vector3(rr(0.10, 0.17), rr(0.07, 0.13), rr(0.11, 0.19)) * (1.0 if i == 0 else rr(0.55, 0.85))
+				var at := Vector3([0.03, -0.14, -0.05][i] + rr(-0.03, 0.03), half.y * rr(0.1, 0.45), [0.0, 0.30, -0.33][i] + rr(-0.05, 0.05))
+				var turn := Basis(Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), rr(-0.5, 0.5))
+				var tone := rr(0.85, 1.05)
+				for q in 6:
+					var nrm := Vector3.ZERO
+					nrm[q >> 1] = 1.0 if q % 2 == 0 else -1.0
+					var e1 := Vector3.ZERO
+					e1[((q >> 1) + 1) % 3] = 1.0
+					var e2 := nrm.cross(e1)
+					var cor: Array[Vector3] = []
+					for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+						var w := nrm + e1 * s.x + e2 * s.y
+						var taper := 0.78 if w.y > 0.0 else 1.0          # broken, not sawn: narrower at its top
+						cor.append(at + turn * (Vector3(w.x * taper, w.y, w.z * taper) * half))
+					var g := tone * (1.0 if nrm.y > 0.5 else 0.8)
+					var col := Color(g, g, g, 1.0)
+					_tri(cor[0], cor[1], cor[2], turn * nrm, col, col, col, FLAT, 0.0)
+					_tri(cor[0], cor[2], cor[3], turn * nrm, col, col, col, FLAT, 0.0)
 		"grass":
 			_tuft(13, 0.27, 0.13, 0.34, 0.030, 0.55, g0, g1)
 		"grass_far":
@@ -450,7 +472,7 @@ func _make(kind: String) -> void:
 				var c0 := pc("fern", 0) if not big else pc("fern", 1)
 				var c1 := pc("fern", 2) if not big else pc("fern", 3)
 				var prev := Vector3.ZERO
-				var N := 7 if not lite else 3
+				var N := (12 if big else 10) if not lite else 3      # a frond is many narrow leaflets, not a few broad ones
 				for k in range(1, N + 1):
 					var t := float(k) / float(N)
 					var q := out * length * t + Vector3(0, rise * length * (1.9 * t - 1.55 * t * t), 0)
@@ -458,7 +480,7 @@ func _make(kind: String) -> void:
 					var w := length * 0.36 * sin(PI * minf(0.12 + t * 0.86, 1.0))
 					if k < N:
 						for s: float in [-1.0, 1.0]:
-							leaf(q, side * s + out * 0.55 + Vector3(0, 0.10, 0), w, w * (0.42 if not lite else 1.05), 0.12, c0.lerp(c1, t * 0.5), c1)
+							leaf(q, side * s + out * 0.55 + Vector3(0, 0.10, 0), w, w * ((0.25 if big else 0.30) if not lite else 1.05), 0.12, c0.lerp(c1, t * 0.5), c1)
 					else:
 						leaf(prev, q - prev, length * 0.18, 0.05, 0.1, c1, c1)
 					prev = q
@@ -494,8 +516,11 @@ func _make(kind: String) -> void:
 				var p := _spot(0.14)
 				var h := rr(1.15, 1.6)
 				var top := p + Vector3(rr(-0.06, 0.06), h, rr(-0.06, 0.06))
-				stem(p, top, 0.009, 0.007, pc("cattail", 2), pc("cattail", 3), 3, 0.45)
-				stem(top - Vector3(0, 0.20, 0), top - Vector3(0, 0.02, 0), 0.026, 0.024, pc("cattail", 4), pc("cattail", 5), 6, 0.45)
+				stem(p, top, 0.012, 0.009, pc("cattail", 2), pc("cattail", 3), 4, 0.45)      # round: a ribbon seen from its edge left the head in the air
+				var up := (top - p).normalized()
+				stem(top - up * 0.225, top - up * 0.19, 0.012, 0.026, pc("cattail", 4), pc("cattail", 4), 6, 0.45)
+				stem(top - up * 0.19, top - up * 0.045, 0.026, 0.025, pc("cattail", 4), pc("cattail", 5), 6, 0.45)
+				stem(top - up * 0.045, top - up * 0.01, 0.025, 0.008, pc("cattail", 5), pc("cattail", 5), 6, 0.45)
 				stem(top - Vector3(0, 0.02, 0), top + Vector3(0, 0.09, 0), 0.006, 0.002, pc("cattail", 6), pc("cattail", 7), 3, 0.45)
 		"wall_moss":                                        # a hanging mat for a wet wall: its back on z = 0, it grows toward +z
 			for i in 26:
@@ -1415,6 +1440,38 @@ func _make(kind: String) -> void:
 						for j in 3:
 							gemlet(p + way * (l + 0.006 * float(j)) + Vector3(0, 0.007, 0), 0.0026, pc(kind, 3))
 				stem(p, p + Vector3(0.01, rr(0.09, 0.14), 0), 0.0016, 0.0012, pc(kind, 1), pc(kind, 0), 3, 0.6)
+		"water_lily":                                       # round leaves with a cleft, flat on still water, and a white cup or two among them
+			for i in 7:
+				var p := _spot(0.55) + Vector3(0, 0.004 + 0.0025 * float(i), 0)
+				var turn := r() * TAU
+				var rad := rr(0.09, 0.17)
+				var shade := pc(kind, 0).lerp(pc(kind, 1), r()) if r() < 0.85 else pc(kind, 2)
+				for k in 9:
+					var a1 := turn + 0.22 + (TAU - 0.44) * float(k) / 9.0
+					var a2 := turn + 0.22 + (TAU - 0.44) * float(k + 1) / 9.0
+					var e1 := Vector3(cos(a1), 0.05 if k % 4 == 0 else 0.02, sin(a1)) * rad
+					var e2 := Vector3(cos(a2), 0.05 if (k + 1) % 4 == 0 else 0.02, sin(a2)) * rad
+					_tri(p, p + e1, p + e2, Vector3.UP, dim(shade, 1.12), shade, dim(shade, 0.90 + 0.05 * float(k % 3)), LEAF, 0.0)
+			for i in 2:
+				var at := _spot(0.42) + Vector3(0, 0.03, 0)
+				var hue := 3 if r() < 0.7 else 5
+				for ring in 2:
+					for k in 8:
+						var b := TAU * (float(k) + 0.5 * float(ring)) / 8.0
+						leaf(at, Vector3(cos(b), 0.35 + 0.85 * float(ring), sin(b)), 0.075 - 0.018 * float(ring), 0.030, 0.4, pc(kind, hue), pc(kind, hue + 1), PETAL, 0.0)
+				for k in 5:
+					var b2 := TAU * float(k) / 5.0
+					leaf(at + Vector3(0, 0.012, 0), Vector3(cos(b2) * 0.4, 1.0, sin(b2) * 0.4), 0.026, 0.009, 0.2, pc(kind, 7), pc(kind, 7), PETAL, 0.0)
+		"crowfoot":                                         # long green hair drawn out by the current, white stars where it comes up
+			for i in 16:
+				var p := _spot(0.30) + Vector3(0, 0.002 + 0.002 * float(i % 4), 0)
+				var way := Vector3(rr(-0.28, 0.28), 0.0, 1.0).normalized()
+				leaf(p, way, rr(0.35, 0.75), rr(0.020, 0.036), 0.05, pc(kind, 0), pc(kind, 1), LEAF, 0.0)
+			for i in 9:
+				var at := _spot(0.34) + Vector3(0, 0.018, 0.22)
+				for k in 5:
+					var b := TAU * float(k) / 5.0 + float(i)
+					leaf(at, Vector3(cos(b), 0.25, sin(b)), 0.020, 0.013, 0.2, pc(kind, 2), pc(kind, 3), PETAL, 0.0)
 		"bogbean":                                          # three leaves to a hand over the wet, and white stars all fringe
 			_stalks(6, 0.17, 0.20, 0.32, func(t: Vector3, a: float, h: float) -> void:
 				for k in 3:

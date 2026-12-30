@@ -95,8 +95,8 @@
       "{ev.victim} lowers steel and gives ground before the crowd."
     ],
     "deed.Yield": [
-      "You live, and they took your purse.",
-      "Steel hits the dirt; you keep your skin, if not your coin.",
+      "You asked for quarter, and you live.",
+      "Steel hits the dirt; you keep your skin.",
       "Word will spread that you yielded at {ev.place}."
     ],
     "deed.Poison": [

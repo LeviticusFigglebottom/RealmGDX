@@ -57,6 +57,7 @@ func _greet(key: String) -> Array:
 		var y := float(v.world.landscape.ground_y_at(at.x, at.z)) + 0.1
 		v.world.teleport_player(v.player_actor, Vector3(at.x, y, at.z))
 		v.player_actor.face_yaw = atan2(a.pos.x - at.x, a.pos.z - at.z)
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		for _i in 2:
 			await physics_frame
 		await d.press(&"interact")

@@ -22,6 +22,8 @@ var _dir := ""
 var _view := &"fp"                  # view=tp films the same from behind the hero
 var _chain := false                 # the blows a simple click gives: the first of the chain, then the held heavy
 var _extras := false                # also: changing weapons both ways, and the weapon distance setting at its far end
+var _hold := 50                     # hold=<frames> the bow is drawn and held
+var _tired := false                 # tired=1: out of wind while he holds it
 var _shots := true                  # false hides what the player has shot, to tell it from the weapon in his hand
 
 
@@ -35,6 +37,10 @@ func _initialize() -> void:
 			_shots = false
 		elif a == "view=tp":
 			_view = &"tp"
+		elif a.begins_with("hold="):
+			_hold = int(a.substr(5))
+		elif a == "tired=1":
+			_tired = true
 		elif a == "chain=1":
 			_chain = true
 		elif a == "extras=1":
@@ -99,7 +105,10 @@ func _main() -> void:
 		await _film("rest", 15)
 		if kit == "bow":
 			a.fsm.begin_attack(&"right", true)
-			await _film("draw", 50)
+			for i in _hold:
+				if _tired:
+					a.vitals.stamina = a.vitals.max_stamina * 0.12
+				await _film("draw", 1)
 			a.fsm.release_attack()
 			await _film("loose", 40)
 		else:

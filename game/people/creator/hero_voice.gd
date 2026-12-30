@@ -41,6 +41,7 @@ var _player: AudioStreamPlayer3D
 var _counts: Dictionary[StringName, int] = {}          # how often each kind was said
 var _ahead: Dictionary[StringName, Dictionary] = {}    # the next bark of each kind, made or being made (_make)
 var _due: Dictionary = {}         # said, and not ready yet: it sounds when it is
+var _cut: Array = []              # cut short before they sounded; their workers are let finish
 var _cool := 0.0
 var _effort_cool := 0.0
 var _greet_cool := 0.0
@@ -84,10 +85,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	for job: Dictionary in _ahead.values() + [_due]:
+	for job: Dictionary in _ahead.values() + _cut + [_due]:
 		if not job.is_empty():
 			WorkerThreadPool.wait_for_task_completion(int(job.task))
 	_ahead.clear()
+	_cut.clear()
 	_due = {}
 
 
@@ -151,6 +153,10 @@ func _process(dt: float) -> void:
 	if not _due.is_empty() and WorkerThreadPool.is_task_completed(int(_due.task)):
 		_sound(_due)
 		_due = {}
+	for i in range(_cut.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(int(_cut[i].task)):
+			WorkerThreadPool.wait_for_task_completion(int(_cut[i].task))        # (it is done: this gives the task back)
+			_cut.remove_at(i)
 	_watch_talk(dt)
 
 
@@ -234,7 +240,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 	else:
 		job = _make(kind, text, n)
 	if not _due.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_due.task))   # (cut short by this one before it sounded)
+		_cut.append(_due)               # cut short by this one before it sounded: nobody waits for it
 		_due = {}
 	if WorkerThreadPool.is_task_completed(int(job.task)):
 		_sound(job)

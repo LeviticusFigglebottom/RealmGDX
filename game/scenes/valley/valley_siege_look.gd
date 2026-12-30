@@ -392,7 +392,11 @@ func _force_any(vs: ValleySiege, s: Object) -> Dictionary:
 		if d < bd:
 			bd = d
 			best = p
-	if best.is_empty():
+	if best.is_empty():                    # nobody's host is out: the siege is laid in the name of another realm, with none of its men in the Chronicle
+		for r: Dictionary in s.chronicle.call(&"get_realms"):
+			if bool(r.get("alive", false)) and int(r.id) != int(me.get("owner", 0)) and int(r.get("leader", 0)) != 0:
+				vs.begin(s, sid, 0, int(r.id), int(me.get("owner", 0)), Vector2(1.0, 0.0), true)
+				return {"ok": true, "army": 0}
 		return {"ok": false}
 	vs.begin(s, sid, int(best.id), int(best.owner), int(me.get("owner", 0)),
 		Vector2(float(int(best.x) - int(me.get("x", 0))), float(int(best.z) - int(me.get("z", 0)))), true)

@@ -386,10 +386,13 @@ static func grow_site(st: Dictionary) -> Dictionary:
 	var sd := int(st["seed"])
 	var job := CraftJob.new()
 	job._src_hash = CraftJob._sources_hash()
-	var path := job._cache_path(kind, sd, HomeDwellers.tag(st))
+	var path := job._cache_path(kind, sd, HomeDwellers.tag(st) + RoomsSwitch.tag(st))
 	var g: Dictionary = job._cache_read(path, kind) if path != "" else {}
 	if g.is_empty():
-		g = Craft.new().grow_structure(kind, sd, {"home": st["home"]} if st.has("home") else {})
+		var ctx := {"home": st["home"]} if st.has("home") else {}
+		if RoomsSwitch.tag(st) != "":
+			ctx["rooms"] = int(st["rooms"])
+		g = Craft.new().grow_structure(kind, sd, ctx)
 	return g
 
 

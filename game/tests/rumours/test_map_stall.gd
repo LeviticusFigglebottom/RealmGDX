@@ -65,6 +65,8 @@ func _sleep() -> void:
 		await _frames(2)
 		if LJ.prompt(v).containsn("rest at the tavern"):
 			break
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	await LJ.press(self, v, &"interact")
 	await LJ.answer_inn(self, v)
 	await _frames(3)

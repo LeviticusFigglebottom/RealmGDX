@@ -769,9 +769,25 @@ func _end_affair(lv: Node, how: String) -> void:
 	var af := affair(lv)
 	af["step"] = "end"
 	af["end"] = how
+	if how == "caught":
+		_lock_in(lv, int(af["who"]))
 	if _card_kind == "affair":
 		close_card()
 	_release(lv)
+
+
+## In at the lock-up's door, and out of sight as long as the law's record holds them (ResidentScheduleTable._kept_plan).
+func _lock_in(lv: Node, who: int) -> void:
+	var a := _agent(lv, who)
+	var law := law_of(lv)
+	if a == null or not _held.has(who) or law == null or not ValleyLaw.is_kept(String(law.sentence_of(who).get("what", ""))):
+		return
+	_held.erase(who)
+	a.summoned = false
+	a.speed_now = 0.0
+	a.prop = &""
+	residents_of(lv).external_hold.erase(a.eid)
+	residents_of(lv).kept_inside(a)
 
 
 ## Back to their own day, from where they stand.
@@ -784,6 +800,7 @@ static func _free(res: ValleyResidents, a: ValleyResidents.Agent) -> void:
 	res.external_hold.erase(a.eid)
 	if not res._torn_down:
 		a.phase = ValleyResidents.PH_WALK
+		a.final_phase = ValleyResidents.PH_AT      # "indoors" was left from their bed: they vanished where they stood and were at home
 		res._route(a, Vector2(a.pos.x, a.pos.z))
 
 

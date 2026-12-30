@@ -764,16 +764,18 @@ static func _build_alchemist(st: _BuildCtx) -> void:
 
 	# 6. Walkable Interior Laboratory Furnishings
 	# Grounded Alembic Distillation Bench along West-North (x: 22..44, z: 24..34)
-	st.fill_box_g(22, 0, 24, 44, 11, 34, timber_g)
-	st.clear_box(24, 0, 26, 42, 9, 32)
+	var fit := int(st.plan.get("rooms", 0)) >= 1
+	var bz := -2 if fit else 0                 # a metre between the bench and the stair, for who works at it
+	st.fill_box_g(22, 0, 24 + bz, 44, 11, 34 + bz, timber_g)
+	st.clear_box(24, 0, 26 + bz, 42, 9, 32 + bz)
 	# Brazier & glowing firebox directly underneath retort
-	st.fill_box_g(26, 12, 26, 32, 14, 32, dstone_g)
-	st.fill_box_g(28, 13, 28, 30, 15, 30, lamp_g, 0)
+	st.fill_box_g(26, 12, 26 + bz, 32, 14, 32 + bz, dstone_g)
+	st.fill_box_g(28, 13, 28 + bz, 30, 15, 30 + bz, lamp_g, 0)
 	# Retort glass vessel + condenser neck (6-connected down to bench!)
-	st.fill_box_g(27, 16, 27, 31, 21, 31, pane_g, 0)
-	st.fill_box_g(29, 22, 29, 38, 23, 29, iron_g, 0)
-	st.fill_box_g(38, 12, 29, 39, 23, 29, iron_g, 0)
-	st.fill_box_g(37, 12, 27, 41, 16, 31, accent_g, 0)  # receiving flask
+	st.fill_box_g(27, 16, 27 + bz, 31, 21, 31 + bz, pane_g, 0)
+	st.fill_box_g(29, 22, 29 + bz, 38, 23, 29 + bz, iron_g, 0)
+	st.fill_box_g(38, 12, 29 + bz, 39, 23, 29 + bz, iron_g, 0)
+	st.fill_box_g(37, 12, 27 + bz, 41, 16, 31 + bz, accent_g, 0)  # receiving flask
 	st.add_light(29, 18, 29, Color("#7ef0c8"), 1.6, 5.0)
 
 	# Back-Wall Apothecary Reagent Shelves (x: 54..86, z: 22..26, y: 0..24)
@@ -786,7 +788,7 @@ static func _build_alchemist(st: _BuildCtx) -> void:
 
 	# 7. Interior Walkable Staircase to 2nd-Floor Herb-Drying Loft (z: 46..61, rising west->east x: 34..78)
 	# Leaves 14-vox clear landing at west foot (x=20..33) AND 13-vox landing at east top (x=79..91)!
-	var stair := st.build_stair_x(34, 46, STAIR_WIDTH, 1, plank_g, timber_g)
+	var stair := st.build_stair_x(36 if fit else 34, 49 if fit else 46, STAIR_WIDTH, 1, plank_g, timber_g)
 	st.stair_links.append(stair)
 	st.anchors[&"stair"] = stair
 

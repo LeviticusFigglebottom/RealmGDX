@@ -2,7 +2,7 @@ extends SceneTree
 ## Lane prod-motion: the hero's jump and his guard in the real valley, by his own camera and from beside him.
 ##   godot --path game --fixed-fps 60 --script res://tools/motion/jump_guard_film.gd -- out=<dir> [what=jump,guard] [body=masc|fem] [worn=|cloak|mail+cloak] [calm=1 (no fight about)] [kit=unarmed,arming_sword+kite_shield,great_axe]
 ## jump_<still|run>_<kit>.jpg: a row for each view (his side, behind him as the game shows him, before him, his own eyes), a picture every few ticks from the push to the landing.
-## jump_ledge_<kit>.jpg: run off a wall; struck_<hard|dead_light|dead_firm|dead_heavy|dead_behind>.jpg (what=struck,deaths).
+## jump_ledge_<kit>.jpg: run off a wall; struck_<hard|dead_light|dead_firm|dead_heavy|dead_behind|dead_side>.jpg (what=struck,deaths).
 ## guard_<kit>.jpg: the same rows; at rest, ready, guard going up, up, a blow taken on it, after it, and the guard broken.
 
 const Arms := preload("res://tools/motion/stand_sheet.gd")
@@ -13,6 +13,7 @@ const H := 400
 
 var _own: Camera3D
 var _calm := false
+var _side := ""               # side=right,...: the guard of the directional style; else the plain one
 
 
 func _initialize() -> void:
@@ -44,10 +45,11 @@ func _wait(n: int) -> void:
 
 
 func _run() -> void:
-	var args := {"out": "user://jump_guard", "what": "jump,guard", "body": "masc", "worn": "", "kit": "unarmed,arming_sword+kite_shield,great_axe"}
+	var args := {"out": "user://jump_guard", "what": "jump,guard", "body": "masc", "worn": "", "side": "", "kit": "unarmed,arming_sword+kite_shield,great_axe"}
 	for s: String in OS.get_cmdline_user_args():
 		args[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	_calm = args.has("calm")
+	_side = args.side
 	DirAccess.make_dir_recursive_absolute(String(args.out))
 	var look := {"body": args.body, "build": "broad" if args.body == "masc" else "lean", "height": "average", "skin": "olive", "hair": {"style": "cropped", "colour": "black"}, "beard": {"style": "none"}}
 	var lv: Node = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
@@ -88,7 +90,7 @@ func _run() -> void:
 			await process_frame
 		await _wait(300)
 	if String(args.what).contains("struck"):
-		for how: String in (["hard"] if not String(args.what).contains("deaths") else ["dead_light", "dead_firm", "dead_heavy", "dead_behind"]):
+		for how: String in (["hard"] if not String(args.what).contains("deaths") else ["dead_light", "dead_firm", "dead_heavy", "dead_behind", "dead_side"]):
 			_sheet(await _struck(pc, a, at, how), "%s/struck_%s.jpg" % [args.out, how])
 	for arch: String in String(args.kit).split(",", false):
 		if arch != "unarmed":
@@ -179,10 +181,11 @@ func _struck(pc: PlayerController, hero: RigActor, at: Vector3, how: String) -> 
 	var rows: Array = []
 	var dies := how != "hard"
 	var from := -1.0 if how == "dead_behind" else 1.0          # (he looks at -z; the blow comes from there, or from behind him)
+	var way := Vector3(1, 0, 0.1).normalized() if how == "dead_side" else Vector3(0, 0, from)
 	pc.set_view(&"tp")
 	hero.global_position = at + Vector3(0, 0, 14)
 	for v: String in ["side", "front", "eyes"]:
-		var n: RigActor = RigWorld.spawn_actor(root, at, PI, RigBake.material(), RigBake.material(), RigParts.villager(), &"", 9900)
+		var n: RigActor = RigWorld.spawn_actor(root, at, PI, RigBake.material(), RigBake.material(), RigParts.villager(), &"", 9900 + absi(hash(how)) % 97)
 		n.standalone = false
 		var row: Array = []
 		for i in 200 if dies else 100:
@@ -192,9 +195,9 @@ func _struck(pc: PlayerController, hero: RigActor, at: Vector3, how: String) -> 
 				if how == "dead_firm":                       # (a firm blow before this one: he sits back off his knees)
 					n.anim.last_hit_strength = 0.9
 				n.receive_hit({"attacker": null, "attacker_id": 0, "target": n, "target_id": n.actor_id, "zone": &"torso", "bone": &"torso", "point": at + Vector3(0, 1.2, -0.3),
-					"from": at + Vector3(0, 0, -1.4 * from), "dir": Vector3(0, 0, from), "push": Vector3(0, 0, from), "swing": &"right", "heavy": how in ["hard", "dead_heavy", "dead_behind"], "family": &"blade", "kind": &"swing",
+					"from": at - way * 1.4, "dir": way, "push": way, "swing": &"right", "heavy": how in ["hard", "dead_heavy", "dead_behind", "dead_side"], "family": &"blade", "kind": &"swing",
 					"style": &"simple", "stance": &"press", "from_back": from < 0.0, "damage": 900.0 if dies else 8.0, "dtype": "cut", "knock": 2.0, "guard_break": true, "poise": 200.0, "riposte": false, "clip_t": 0.5})
-			if i in ([39, 41, 45, 51, 60, 70, 82, 96, 112, 135, 199] if dies else [39, 41, 43, 46, 50, 55, 61, 68, 76, 86, 99]):
+			if i in ([39, 42, 47, 54, 62, 68, 74, 80, 90, 110, 199] if dies else [39, 41, 43, 46, 50, 55, 61, 68, 76, 86, 99]):
 				row.append(await _shot(n, pc, ("behind" if v == "eyes" else v) + ("_far" if dies else "")))
 		print("   struck %s: state %d" % [how, n.fsm.state])
 		rows.append(row)
@@ -208,7 +211,7 @@ func _guard(pc: PlayerController, a: RigActor, at: Vector3, v: String) -> Array:
 	a.anim.ready = true
 	await _wait(40)
 	out.append(await _shot(a, pc, v))
-	a.command(&"block", {"on": true, "dir": &"right"})
+	a.command(&"block", {"on": true, "dir": StringName(_side)})
 	await _wait(5)
 	out.append(await _shot(a, pc, v))
 	await _wait(40)

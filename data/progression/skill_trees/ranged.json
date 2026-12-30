@@ -35,7 +35,7 @@
         "self"
       ],
       "consumer": "game/scenes/valley/living_valley.gd",
-      "doc": "added to the damage share of an arrow loosed at the shortest draw (0.65 by default; full draw stays 1.25)"
+      "doc": "added to the damage share of an arrow loosed at the shortest draw (profiles.json families.bow.shot: 0.2 by default; full draw stays 1.25)"
     },
     "ranged.headshot_mult": {
       "op": "mul",

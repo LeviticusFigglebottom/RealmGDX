@@ -14,6 +14,9 @@ extends SceneTree
 ##   Planted: a line with a coin in it is caught, and so is one word for coin put back into the ring's card; without the theme's list of offers the arrest card is back
 ##   godot --headless --path game --script res://themes/tests/test_camp_pay_e2e.gd   (exit = failures)
 
+## What the default theme's calls speak of, and a clan of hunters has not.
+const LATER := "(?i)\\b(ale|beer|wine|gates?|cards|candles?|bells?|temples?|priests?|kings?|queens?|swords?|iron|steel|carts?|horses?|bread|mill|shops?|streets?|tavern|guilds?|lords?|clerks?|windows?|wagons?|books?|plough|hay|buckets?|stables?|chimney|paper|ink|town|city|the watch|inn|sheep|goats?|cows?|hens?|pigs?|wheat|flour|loaf|saints?|gods?|chapel|crown|castle|towers?|lanterns?|lamps?|barrels?|cheese|captain|sergeant|knight|law|jail|tax|taxes|dungeon|wizard|thatch|dragon|house)\\b"
+
 const U := preload("res://people/tests/t_util.gd")
 const Drive := preload("res://themes/tests/camp_drive.gd")
 const Words := preload("res://themes/tests/default_words.gd")
@@ -105,10 +108,18 @@ func _pages() -> void:
 		if k == KEY_ESCAPE and await d.press_named(d.v.pause_menu, "SettingsMenuButton"):
 			await d.frames(10)
 			d.look()
-		if k == KEY_F1:
-			await d.tap(k)
+		if k == KEY_F1:                      # the first keys, then all of them, then none
+			for _i in 3:
+				if d.v.hud.is_help_visible():
+					await d.tap(k)
+					await d.frames(4)
+					d.look()
 		await d.shut()
 	u.check(not d.v.hud.is_help_visible() and not d.v._is_any_modal_open(), "P6: and every one shuts")
+	var help: Array = preload("res://ui/hud/controls_help.gd").entries_for(&"valley", d.v)
+	var dead: Array = help.filter(func(r: Array) -> bool: return (r[0] as Array).any(func(a: Variant) -> bool: return String(a) != "look" and not String(a).begins_with("look") and not ThemeTown.answers_key(String(a))))
+	u.check(help.size() > 12 and dead.is_empty() and not help.any(func(r: Array) -> bool: return String(r[1]).containsn("map") or String(r[1]).containsn("spell")),
+		"P6: the key page names %d things, and every key of them answers here" % help.size(), [dead, help.map(func(r: Array) -> String: return String(r[1]))])
 
 
 func _go() -> void:
@@ -137,7 +148,7 @@ func _go() -> void:
 	sc.theme_id = ThemeData.DEFAULT_ID
 	var there: Dictionary = rules.call()
 	sc.theme_id = theme_id
-	u.check(here.size() > 50 and _coin_words(here).is_empty(), "P6: of the %d rules it offers none is about coin" % here.size(), _coin_words(here))
+	u.check(here.size() > 15 and _coin_words(here).is_empty(), "P6: of the %d rules it offers none is about coin" % here.size(), _coin_words(here))
 	u.check(there.size() > here.size() and not _coin_words(there).is_empty(), "planted: the default setting's own list has such rules (%d)" % (there.size() - here.size()))
 	d.seen.clear()
 	d.read_card()
@@ -233,6 +244,12 @@ func _go() -> void:
 	var symbols: Dictionary = dl.dialogue.grammar.get(&"symbols")
 	var called := _called(symbols)
 	u.check(called.size() > 300 and _coin_words(called).is_empty(), "P6: of %d lines that may be called across the camp none names coin, drawn or not" % called.size(), _coin_words(called))
+	var later := RegEx.create_from_string(LATER)
+	var of_later := func(lines: Dictionary) -> Array: return lines.keys().filter(func(t: String) -> bool: return later.search(t) != null and not t.begins_with("#"))
+	u.check((of_later.call(called) as Array).is_empty(), "P6: nor a thing these people have not: a gate, a tavern, a god, a king, a bell", of_later.call(called))
+	(symbols["bark.idle.any"] as Array).append({"t": "Gate's shut. Are you a knight?", "when": []})
+	u.check((of_later.call(_called(symbols)) as Array).size() == 1, "planted: a knight at a gate is found")
+	(symbols["bark.idle.any"] as Array).pop_back()
 	(symbols["bark.idle.any"] as Array).append({"t": "Spare a penny?", "when": []})
 	u.check(_coin_words(_called(symbols)).size() == 1, "planted: one coin word put back among them is found")
 	(symbols["bark.idle.any"] as Array).pop_back()

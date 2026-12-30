@@ -107,7 +107,9 @@ func _run() -> void:
 	lv.player_ctrl.input_enabled = false
 	var g := lv.valley_gear.gear
 	var a := lv.player_actor
-	if g.in_hand() != null:
+	var had := g.in_hand()
+	u.check(had != null and not had.base_id.begins_with("wpn.thrown."), "NEXT he sets out with a weapon that is not for throwing", had)
+	if had != null:
 		g.unequip("main_hand")
 
 	var jav := _give("wpn.thrown.javelin", 3)
@@ -155,7 +157,7 @@ func _run() -> void:
 	await _settle(3)
 	var stuck: Array = _heaps().filter(func(h: Dictionary) -> bool: return bool((h.place as Dictionary).get("stuck", false)))
 	u.check(stuck.size() >= 1, "REST thrown at the ground it stands in the turf", _heaps().map(func(h: Dictionary) -> Variant: return h.place))
-	u.check(g.in_hand() == null and a.weapon == null, "NEXT after the last the hand is empty", g.in_hand())
+	u.check(g.in_hand() == had and a.weapon != null and a.weapon.visible, "NEXT after the last his own weapon comes back to hand", [g.in_hand(), had])
 	u.check(g.ledger.list_items(0).size() == n0 - 1, "REST it is out of his pack")
 	if not stuck.is_empty():
 		var at := ValleyGear._heap_at(stuck[-1])
@@ -166,7 +168,8 @@ func _run() -> void:
 		if String(t.get("kind", "")) == "gear_heap":
 			lv.valley_gear.take_heap(String(t.ref))
 			await _settle(3)
-			u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.javelin", "REST and it is in his hand again")
+			u.check(not g.ledger.list_items(0).filter(func(i: ItemModel) -> bool: return i.base_id == "wpn.thrown.javelin" and not g.ledger.is_away(0, i.item_id)).is_empty() and g.in_hand() == had,
+					"REST and it is his again, his weapon still in hand", g.in_hand())
 
 	# The axe and the knife
 	for base_id: String in ["wpn.thrown.axe", "wpn.thrown.knife", "wpn.thrown.rock"]:

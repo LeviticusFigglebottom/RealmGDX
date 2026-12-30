@@ -66,6 +66,7 @@ func _stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void
 	v.player_actor.velocity = Vector3.ZERO
 	if face_to != Vector3.INF:
 		v.player_actor.face_yaw = atan2(face_to.x - p.x, face_to.z - p.z)
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _card_title(v: LivingValley) -> String:
@@ -154,6 +155,7 @@ func _run() -> void:
 	v.player_actor.global_position = outside + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	await _frames(2)
 	_note_card(v)
@@ -196,6 +198,19 @@ func _run() -> void:
 		await _physics(12)
 		to_door = (ic.get("goal")["pos"] as Vector3).distance_to(inn.call(&"vpos", InnT.DOORWAY_V)) < 1.0
 		pql.complete_quest(slot, "t_out", 0, "")
+		var book: ValleyErrands = parked.session.quest_board.errand_book()
+		var had := pql.to_dict().duplicate(true)
+		var took := book.take_asked(slot, "the_iron_rose")          # Orin's errand ends with Marta
+		pql.pin_quest(slot, ValleyErrands.quest_id_of("the_iron_rose"))
+		await _physics(12)
+		var her: float = (ic.get("goal")["pos"] as Vector3).distance_to(marta.global_position)
+		ic.set(&"planted_marta_only", true)
+		await _physics(12)
+		var old: float = (ic.get("goal")["pos"] as Vector3).distance_to(marta.global_position)
+		ic.set(&"planted_marta_only", false)
+		_gate("OQ03", took and her < 1.0 and old > 1.5, "an errand that ends with Marta leads to her in here; planted, to the door", [took, her, old])
+		book.asked_state(slot, "the_iron_rose").clear()
+		pql.from_dict(had)
 		pql.pin_quest(slot, "orient_welcome")
 	_gate("OQ03", to_marta and to_door, "the compass inside leads to Marta, and for a quest outside to the door", [to_marta, to_door])
 	pc.actor.global_position = inn.call(&"vpos", InnT.SPAWN_V) + Vector3(0.0, 0.05, 0.0)
@@ -407,7 +422,7 @@ func _run() -> void:
 	await _physics(3)
 	var hb: HorseBody = mounts.body(slot)
 	var beside := hb.global_position + Vector3(1.0, 0.0, 0.0)
-	_stand(v, beside)
+	_stand(v, beside, hb.global_position)               # the key means what he looks at: the mare, not the stable
 	await _physics(2)
 	var rode := mounts.try_interact(slot) and await _until(func() -> bool: return mounts.is_mounted(slot) and mounts._getting_on(slot) == null)      # (he walks round to her side and gets up)
 	var mouth := bp2 + Vector3(0.0, 0.0, 8.0)

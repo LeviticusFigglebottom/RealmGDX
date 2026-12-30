@@ -109,18 +109,13 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	if _sat and not sits:                         # the guard has let him out: the Chronicle hears of it now, not in an hour
 		_tick = -1
 	_sat = sits
+	_quiet = _quiet + dt if quiet(lv) else 0.0
 	_look_t -= dt
 	var now := _now(lv)
 	var need_sync := now != _tick or _look_t <= 0.0
 	if now != _tick:
 		_tick = now
 		look(lv)
-	var t := th.slot(slot_i)
-	var stage := String(t.stage)
-	if stage == "offer" or stage == "warn" or stage == "news":
-		_quiet = _quiet + dt if quiet(lv) else 0.0
-	else:
-		_quiet = 0.0
 	if need_sync:
 		_look_t = LOOK_S
 		_sync_bodies(lv)
@@ -130,7 +125,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_walk(lv, p, dt)
 	if not bodies.is_empty() or (_view != null and is_instance_valid(_view)):
 		_draw(lv, dt)
-	if stage == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
+	var t := th.slot(slot_i)                       # (asked last: a walk or a sync above may have moved it on)
+	if String(t.stage) == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
 		open(lv, "fate")                          # the watch does not wait to be spoken to
 
 
@@ -1154,7 +1150,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	for p: WarMessenger.Person in bodies:
 		if p.state in ["here", "coming", "waiting"] and p.pos.distance_to(pos) <= REACH_M + 1.0:
-			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 200.0, "plot_kind": p.kind, "person": p.key.to_int()})
+			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 120.0, "waits": true, "plot_kind": p.kind, "person": p.key.to_int()})
 	return out
 
 

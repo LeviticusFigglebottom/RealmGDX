@@ -159,13 +159,12 @@ static func parry_window(family: StringName, stance: StringName) -> float:
 	return float(stance_mods(stance).parry_window) * float(CombatData.weapon_for(family).get("parry", 1.0))
 
 
-## What 0 hp means for an NPC (defeat.json downed_or_dead): dies on a cut/pierce/heat/charge killing
-## blow with overkill >= 30 (or >= 15 for heavy edged weapons), or a head hit with overkill >= 15;
-## blunt, unarmed and shoves knock out.
+## What 0 hp means for an NPC (defeat.json downed_or_dead): dies only on a cut/pierce/heat/charge killing
+## blow with overkill >= 30, or a head hit with overkill >= 15; blunt, unarmed and shoves knock out.
 static func npc_falls(dtype: String, zone: StringName, overkill: float, family: StringName, shove: bool) -> StringName:
 	if shove or family == &"" or family == &"unarmed" or family == &"blunt" or dtype == "crush":
 		return &"downed"
-	if dtype in ["cut", "pierce", "heat", "charge"] and (overkill >= 30.0 or (family == &"heavy" and overkill >= 15.0)):
+	if dtype in ["cut", "pierce", "heat", "charge"] and overkill >= 30.0:
 		return &"dead"
 	if zone == &"head" and overkill >= 15.0:
 		return &"dead"

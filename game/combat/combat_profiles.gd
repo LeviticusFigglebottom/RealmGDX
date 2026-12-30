@@ -167,6 +167,7 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 		out["draw_full_f"] = roundi(float(p["draw_full_f"]) * fm)
 		out["release_a_f"] = int(p["release_a_f"])
 		out["recovery_f"] = roundi(float(p["recovery_f"]) * fm)
+		out["chain_from_f"] = roundi(float(p["chain_from_f"]) * fm)
 		out["hold_before_sway_f"] = int(p["hold_before_sway_f"])
 		out["stamina"] = (p["stamina"] as Dictionary).duplicate()
 		out["poise_full_draw"] = roundi(float(p["poise_full_draw"]) * pm)

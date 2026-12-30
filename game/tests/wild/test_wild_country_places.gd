@@ -217,6 +217,10 @@ func act_at(p: Variant, pl: ValleyPlaces, pid: String) -> Dictionary:
 		await p.walk_keys(spot, 1.2, 15.0, true)
 		p.look_at(spot + (spot - v.player_actor.global_position))
 		await p.frames(40)
+	for _i in 24:                    # the words come when he has slowed and stands, not in the very step he stops in
+		if String(p.hud_prompt()) != "":
+			break
+		await p.frames(5)
 	var out := {"prompt": p.hud_prompt(), "target": String(v.interact_target().get("id", "")), "card": "", "pressed": "", "changed": []}
 	if String(out["target"]).contains(pid + ValleyPlaces.ACT):      # he stands at one of its things: the key does what the thing says, and the card tells how it went
 		var was := snap(p, pl, pid)

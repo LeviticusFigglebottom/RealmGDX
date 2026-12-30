@@ -1270,7 +1270,8 @@
         "thrust_reach_m": null,
         "draw_full_f": 51,
         "release_a_f": 1,
-        "recovery_f": 18,
+        "recovery_f": 30,
+        "chain_from_f": 26,
         "hold_before_sway_f": 84,
         "stamina": {
           "draw": 12,
@@ -1301,11 +1302,12 @@
         "thrust_reach_m": null,
         "draw_full_f": 42,
         "release_a_f": 1,
-        "recovery_f": 12,
+        "recovery_f": 26,
+        "chain_from_f": 22,
         "hold_before_sway_f": 120,
         "stamina": {
-          "draw": 6,
-          "per_s_held": 5
+          "draw": 10,
+          "per_s_held": 8
         },
         "poise_full_draw": 10,
         "parry_f": 0,

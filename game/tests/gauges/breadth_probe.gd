@@ -64,6 +64,7 @@ func _answers(at: Vector3, want: Callable) -> bool:
 			p.y = v.world.ground_y_at(p.x, p.z) + 0.1
 			pa.global_position = p
 			pa.face_yaw = atan2(at.x - p.x, at.z - p.z) if r > 0.0 else a
+			v.player_ctrl.cam_yaw = pa.face_yaw + PI
 			var t := v.interact_target()
 			if not t.is_empty() and bool(want.call(t)):
 				ok = true
@@ -79,12 +80,14 @@ func _answers(at: Vector3, want: Callable) -> bool:
 				pa.global_position = p
 				for turn: float in [0.0, 0.5, -0.5]:
 					pa.face_yaw = a + PI + turn
+					v.player_ctrl.cam_yaw = pa.face_yaw + PI
 					var t := v.interact_target()
 					ok = ok or (not t.is_empty() and bool(want.call(t)))
 			if ok:
 				break
 	pa.global_position = keep
 	pa.face_yaw = yaw
+	v.player_ctrl.cam_yaw = pa.face_yaw + PI
 	return ok
 
 
@@ -304,6 +307,7 @@ func _answers_mouth(at: Vector3, id: String) -> bool:
 		for k in 8:
 			pa.global_position = Vector3(at.x + sin(TAU * k / 8.0) * r, at.y, at.z + cos(TAU * k / 8.0) * r)
 			pa.face_yaw = TAU * k / 8.0 + PI
+			v.player_ctrl.cam_yaw = pa.face_yaw + PI
 			if String(v.interact_target().get("id", "")) == "mouth:" + id:
 				ok = true
 	pa.global_position = keep

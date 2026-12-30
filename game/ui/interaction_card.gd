@@ -38,6 +38,11 @@ const SCRIM_ALPHA := 0.25
 const BODY_FONT_DU := 18.0
 const HINT_FONT_DU := 14.0
 const CLOSE_ACTIONS: Array[StringName] = [&"ui_cancel", &"menu_back"]
+## Keys 1 to 9 take a row, as in a talk (dialogue_panel.gd), and the row shows its number.
+const NUMBER_KEYS := 9
+const NUMBER_ACTION := "dialogue_choice_%d"
+## Tests only (test_card_numbers.gd): the numbers do nothing, as before.
+static var planted_mute := false
 
 var realm_material: String = "forge_iron"
 var text_scale: float = 1.0
@@ -230,7 +235,8 @@ func _apply_spec() -> void:
 	_keep_joined = false
 	_low_subtitle.visible = false                # set_title below shows the window's own line again
 	var th: Variant = _spec.get("theme_override", null)
-	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
+	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme,
+		show_close = bool(_spec.get("show_close", true))})      # (false: one of its choices says the same)
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
 	body_label.text = PlainWords.line(String(_spec.get("body", "")))
 	body_label.visible = body_label.text.strip_edges() != ""
@@ -404,7 +410,7 @@ func _rebuild_choices(choices: Array) -> void:
 	# The same choices again (a refresh after an action): update them in place so focus and hover stay put.
 	if sig == _choice_sig and rows.size() == _choice_buttons.size():
 		for i in rows.size():
-			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i])
+			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i], i + 1)
 		_mark_lead()
 		return
 	_choice_sig = sig
@@ -447,7 +453,7 @@ func _rebuild_choices(choices: Array) -> void:
 			choice_box.add_child(b)
 		_choice_buttons.append(b)
 		_choice_hints.append(hint)
-		_fill_choice(b, hint, c)
+		_fill_choice(b, hint, c, _choice_buttons.size())
 	_mark_lead()
 	choice_box.visible = not _choice_buttons.is_empty()
 
@@ -474,7 +480,8 @@ func _mark_lead() -> void:
 const SHUT_MARK := "✕ "
 
 
-func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
+## `number` is the row's place in the list. A shut row has no number to press, and the rows below keep theirs.
+func _fill_choice(b: Button, hint: Label, c: Dictionary, number: int) -> void:
 	if b == null or not is_instance_valid(b):
 		return
 	b.text = PlainWords.line(String(c.get("text", String(c.get("id", "")))))
@@ -484,6 +491,8 @@ func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
 	# Colour is never the only sign (CONTROLS_WORDS.md): a choice that cannot be taken now also carries the shut mark.
 	if b.disabled and not b.text.begins_with(SHUT_MARK):
 		b.text = SHUT_MARK + b.text
+	elif not b.disabled and number <= NUMBER_KEYS:
+		b.text = "%d. %s" % [number, b.text]
 	if hint != null and is_instance_valid(hint):
 		hint.text = PlainWords.line(String(c.get("hint", "")))
 		hint.visible = hint.text.strip_edges() != ""
@@ -578,6 +587,15 @@ func _on_close_requested() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	for i in NUMBER_KEYS:
+		var n := StringName(NUMBER_ACTION % (i + 1))
+		if not planted_mute and InputMap.has_action(n) and event.is_action_pressed(n):
+			get_viewport().set_input_as_handled()      # of a shut row too: no weapon is drawn behind the card
+			var b := choice_button_at(i)
+			if b != null and not b.disabled:
+				b.grab_focus()
+				_on_choice_pressed(String(b.get_meta(&"choice_id", "")))
+			return
 	# A direction or accept with nothing on the card focused puts focus back on it (also when the orchestrator owns
 	# the back keys).
 	if not has_focus_inside():

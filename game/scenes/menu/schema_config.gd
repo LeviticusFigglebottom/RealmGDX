@@ -477,6 +477,8 @@ static func _menu_default(kd: Dictionary) -> Variant:
 		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
 	if String(kd.get("key", "")) == "camera.default":
 		return CAMERA_MENU_DEFAULT
+	if String(kd.get("key", "")) == "content.gore":
+		return gore_now
 	if CHRONICLE_MENU_DEFAULTS.has(String(kd.get("key", ""))):
 		return CHRONICLE_MENU_DEFAULTS[String(kd.get("key", ""))]
 	return kd.get("default")
@@ -485,6 +487,18 @@ static func _menu_default(kd: Dictionary) -> Variant:
 ## camera.default starts at the view a journey that leaves the row alone really opens in (Settings > Camera View's own
 ## default, over the shoulder): the schema row says first person, which the menu never hands the valley untouched.
 const CAMERA_MENU_DEFAULT := "third_person"
+
+## content.gore starts at the player's own setting (gameplay.gore), which a journey that leaves the row alone keeps: the
+## schema's `low` is what a text or a place without a player goes by.
+static var gore_now := "full"
+
+
+## The player's setting, now: an untouched row follows it.
+func note_gore(now: String) -> void:
+	gore_now = now
+	if _values.has("content.gore") and not _user_overrides.has("content.gore"):
+		_values["content.gore"] = now
+		_preset_baseline["content.gore"] = now
 
 
 ## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema
@@ -1312,7 +1326,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		var head_lbl := _make_label(subject_label(gid), 17, Color("#e9c77e"))
 		head_lbl.theme_type_variation = &"SectionLabel"
 		head.add_child(head_lbl)
-		var gdoc := String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", "")))))
+		var gdoc := ScreenWords.row("new_game.subject.%s.line" % gid.to_lower(), String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", ""))))))
 		if gdoc != "" and not compact_mode:
 			head.add_child(_make_label(gdoc, 14, Color("#bfb4a0"), true))
 		list_vb.add_child(head)
@@ -1916,7 +1930,7 @@ const _LABEL_WORDS: Dictionary = {
 
 ## The heading a group of rules stands under.
 func subject_label(gid: String) -> String:
-	return String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize())))
+	return ScreenWords.row("new_game.subject.%s.name" % gid.to_lower(), String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize()))))
 
 
 ## The name a rule is shown by: a written one for the common rules, otherwise the key's own words in plain order

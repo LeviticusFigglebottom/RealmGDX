@@ -312,6 +312,10 @@ func vitals_opacity() -> float:
 	return _vitals_alpha
 
 
+func words_shown() -> String:                    # as they stand on the screen, without the first key's cap
+	return _prompt_lbl.text if _prompt_lbl != null and is_prompt_visible() else ""
+
+
 func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
@@ -485,13 +489,14 @@ func clear_prompt() -> void:
 
 
 var _prompt_epoch := 0
+var _seat_words := ""        # the sit key's by a bench, beside a prompt another system has put up (the barrel's by the Flagon's tables)
 
 ## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
-		var words := _prompt_text
+		var words := _prompt_text + ("   " + _seat_words if _seat_words != "" and _manual_prompt_active and _prompt_text != "" else "")
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
@@ -677,6 +682,13 @@ func is_crosshair_visible() -> bool:
 func set_crosshair_spread(spread: float) -> void:
 	if _crosshair != null:
 		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
+
+
+## The string is at full draw and the arm steady: a gilt ring closes round the mark. It goes when the arm begins to shake.
+func set_crosshair_full(on: bool) -> void:
+	if _crosshair != null and _crosshair.full != on:
+		_crosshair.full = on
+		_crosshair.queue_redraw()
 
 
 ## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
@@ -957,7 +969,8 @@ static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
 		return {}
 	var d := (g["pos"] as Vector3) - actor.global_position
 	var flat := Vector2(d.x, d.z).length()
-	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y))}
+	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y)),
+		"out": String(g.get("way", "")) == "out", "leads": bool(g.get("leads", false))}
 
 
 ## The restrained sign in the world: the compass's banner, small, over the goal while he is near and can see it.
@@ -1109,13 +1122,28 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 		return
 	if _status_toast_timer > 0.0:
 		for line: String in _status_toast_lbl.text.split("\n"):
-			_toast_waits(line)
+			_steps_back(line, false)
 	_status_toast_timer = 0.0
 	_toast_keep_s = 0.0
 	_alone_s = 0.0
 	show_toast(msg, secs)
 	_alone_s = _status_toast_timer
 	_sync_ambient_visibility()
+
+
+## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
+func forget_toasts() -> void:
+	_while.clear()
+	_cries.clear()
+	_stood.clear()
+	_came_back.clear()
+	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_said_in_fight.clear()
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
 
 
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
@@ -1132,6 +1160,61 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
+## A cry is heard now or not at all: it never waits its turn. What stands there unread steps back for it and is read on afterwards; a
+## second cry on the heels of the first is left to the voices.
+var _cries := {}                       # line -> true
+static var planted_cry_waits := false  # tests only: it waits like any other line
+
+
+func show_shout(msg: String, duration := 3.5) -> void:
+	if planted_cry_waits:
+		show_toast(msg, duration)
+		return
+	if _status_toast_panel == null or _alone_s > 0.0:
+		return
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+	var stands := Array(_status_toast_lbl.text.split("\n")) if _status_toast_timer > 0.0 else []
+	var unread := _toast_dur - _status_toast_timer < TOAST_READ_S
+	if stands.has(text) or in_the_thick() and (_said_in_fight.has(text) or unread and stands.any(func(l: String) -> bool: return _cries.has(l))):
+		return
+	if not in_the_thick():
+		for l: String in _cries.keys():
+			if not stands.has(l):
+				_cries.erase(l)
+	else:
+		_cries.clear()
+		if unread and not stands.is_empty():
+			for i in range(stands.size() - 1, -1, -1):
+				_steps_back(stands[i])
+			_status_toast_timer = 0.0
+	_cries[text] = true
+	show_toast(msg, duration)
+
+
+## A line that is true only for a while: if it has to wait, `still` is asked when its turn comes, and it is said only if that holds.
+var _while := {}                       # line -> Callable -> bool
+
+
+func show_toast_while(msg: String, still: Callable, duration := 3.5) -> void:
+	for l: String in _while.keys():
+		if not _toasts_waiting.has(l):
+			_while.erase(l)
+	_while[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = still
+	show_toast(msg, duration)
+
+
+## The next line that waits and is still so ("" when none is left).
+func _next_waiting() -> String:
+	while not _toasts_waiting.is_empty():
+		var next: String = _toasts_waiting.pop_front()
+		_waits_since.erase(next)
+		var still: Variant = _while.get(next)
+		if still == null or planted_stale or (still as Callable).is_valid() and bool((still as Callable).call()):
+			return next
+		_while.erase(next)
+	return ""
+
+
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
 func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
@@ -1141,13 +1224,28 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_toast_waits(text)
 		return
 	toasts_shown += 1
+	if text != _returns and not _toasts_waiting.has(text) and not (_status_toast_timer > 0.0 and _status_toast_lbl.text.split("\n").has(text)):
+		_stood.erase(text)                       # (it has happened anew)
+		_came_back.erase(text)
 	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
 	if keep:
 		_toast_keep_s = duration
 	elif not unread:
 		_toast_keep_s = 0.0
-	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
-		_toast_waits(text)
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and text != _place_says and not planted_room_stack:
+		_place_words.push_front(_place_says)      # what a place has to say of itself steps back for anything that happens
+		_place_says = ""
+		_status_toast_timer = 0.0
+		unread = false
+	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
+		return
+	if in_the_thick() and unread and _hint != "" and _status_toast_lbl.text == _hint and text != "" and text != _hint and not planted_hint_stays:
+		_said_in_fight.erase(_hint)
+		_toast_waits(_hint, true)
+		_status_toast_timer = 0.0
+		unread = false
+	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text and (unread or planted_old_first):
+		_toast_waits(text)                       # (what stands there and has been read gives way, as it does in peace)
 		return
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
@@ -1162,12 +1260,14 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
 				var off := String(top.pop_back())
 				if not planted_cut:
-					_toast_waits(off, true)
+					_steps_back(off)
 			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
 	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
+	if in_the_thick():
+		_said_in_fight[text] = true
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	_say_toast(text, duration)
@@ -1195,6 +1295,8 @@ func _toast_rows(text: String) -> int:
 ## With a blade at work the lines stand in the quiet right column, one at a time, and not over the hero and his foe; the others wait.
 const ASIDE_S := 5.0
 var _aside_s := 0.0
+var _said_in_fight := {}                 # what this fight has said: the same line never comes twice while it lasts
+static var planted_fight_again := false  # tests only
 
 
 func in_the_thick() -> bool:
@@ -1205,6 +1307,8 @@ func in_the_thick() -> bool:
 func set_blade(at_work: bool, dt: float) -> void:
 	var was := in_the_thick()
 	_aside_s = ASIDE_S if at_work or _vitals_in_combat else maxf(0.0, _aside_s - dt)
+	if not in_the_thick():
+		_said_in_fight.clear()
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
 	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
@@ -1215,7 +1319,8 @@ func set_blade(at_work: bool, dt: float) -> void:
 	if in_the_thick() and _status_toast_timer > 0.0:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
-			_toast_waits(lines[i], true)
+			_steps_back(lines[i])
+		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
 
@@ -1227,19 +1332,159 @@ func _hero_at_work() -> bool:
 	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
 
 
-func _toast_waits(line: String, first := false) -> void:
-	if line == "" or _toasts_waiting.has(line):
+const ONE_MOMENT_S := 1.5
+var _waits_t := 0.0                          # the notices' own clock, and since when each waits
+var _waits_since := {}
+static var planted_old_first := false        # tests only: in a fight the last word waits behind all others, and with four waiting it is dropped
+
+
+## A word that is true only now ("You wait 1 h. It is 19:01."): what pushes it off the panel ends it, for an hour later it is false.
+var _only_now := {}
+static var planted_late := false       # tests only: it waits its turn like any other
+
+
+## What can be seen of a place (a web across the way, a husk under the roof), said the common way right after this: with a blade at work it
+## steps back for whatever happens, and is told after that.
+var _hint := ""
+static var planted_hint_stays := false # tests only: it holds the panel until it is read, and his own deed waits behind it
+
+
+func note_hint(msg: String) -> void:
+	_hint = VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+
+
+func show_toast_now(msg: String, duration := 3.5) -> void:
+	_only_now.clear()                    # the one before is over with this one
+	_only_now[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = true
+	show_toast(msg, duration)
+
+
+## A line that stood there steps back for another. One that has stood for two seconds in all has been read and does not return; one that
+## has not returns once (QA, 30 December: the same warning three times in six seconds).
+const STOOD_READ_S := 2.0
+var _stood := {}                             # line -> for how long it has stood
+var _came_back := {}                         # line -> true: it has stepped back once
+var _returns := ""                           # the one that is being told again now
+static var planted_comes_back := false       # tests only: it returns every time
+
+
+func _steps_back(line: String, first := true) -> void:
+	if not planted_comes_back and (float(_stood.get(line, 0.0)) >= STOOD_READ_S or _came_back.has(line)):
 		return
-	if first:
-		_toasts_waiting.push_front(line)
-	else:
-		_toasts_waiting.append(line)
-	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+	_toast_waits(line, first)
+	if _toasts_waiting.has(line):
+		_came_back[line] = true
+		_said_in_fight.erase(line)           # (it may come again in this fight)
+
+
+func _toast_waits(line: String, first := false) -> void:
+	if line == "" or _toasts_waiting.has(line) or _cries.has(line) or (_only_now.has(line) and not planted_late):
+		return
+	if planted_old_first:
+		_toasts_waiting.insert(0 if first else _toasts_waiting.size(), line)
+		_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+		return
+	# What has just happened goes before what has waited longer; what belongs to one moment keeps its order. With no room left the one
+	# that has waited longest goes. (In a fight the newest was dropped: what a boss had kept, a trap that had sprung.)
+	var i := 0
+	while not first and i < _toasts_waiting.size() and _waits_t - float(_waits_since.get(_toasts_waiting[i], -INF)) <= ONE_MOMENT_S:
+		i += 1
+	_toasts_waiting.insert(i, line)
+	_waits_since[line] = -INF if first else _waits_t         # (`first`: it has stood there already)
+	while _toasts_waiting.size() > TOAST_WAITING:
+		var oldest := _toasts_waiting.size() - 1
+		for k in range(oldest, -1, -1):
+			if float(_waits_since.get(_toasts_waiting[k], -INF)) < float(_waits_since.get(_toasts_waiting[oldest], -INF)):
+				oldest = k
+		_waits_since.erase(_toasts_waiting[oldest])
+		_toasts_waiting.remove_at(oldest)
+	if _waits_since.size() > TOAST_WAITING * 4:              # (those taken back meanwhile)
+		for l: String in _waits_since.keys():
+			if not _toasts_waiting.has(l):
+				_waits_since.erase(l)
+
+
+## He walks into a room under ground: its name, one line and at once; what there is to tell of the place, `more`, comes after it line by
+## line, each no longer than one row, when nothing else is being said and no blade is at work. The name of the room before goes.
+var _place_words: Array[String] = []
+var _place_says := ""                 # the line of it that stands there now
+var _room_said := ""
+static var planted_room_stack := false      # tests only: all of it at once, as before
+
+
+func room_words(room: String, more: Array[String]) -> void:
+	if planted_room_stack:
+		show_toast(" ".join(PackedStringArray([room] + more)))
+		return
+	_place_words.erase(_room_said)
+	drop_toast(_room_said)
+	for t: String in more:
+		for row: String in one_rows(t):
+			if row != _place_says and not _place_words.has(row):
+				_place_words.append(row)
+	var rows := one_rows(room)
+	_room_said = rows[0] if not rows.is_empty() else ""
+	if _room_said == "":
+		return
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text != _place_says or in_the_thick() or _alone_s > 0.0:
+		_place_words.push_front(_room_said)
+		return
+	show_toast(_room_said)
+	_place_says = _room_said
+
+
+## Nothing is being said (what a place has to say of itself gives way) and no blade is at work: a line shown now stands alone.
+func free_to_say() -> bool:
+	return not in_the_thick() and _alone_s <= 0.0 and _toasts_waiting.is_empty() and (_status_toast_timer <= 0.0 or _status_toast_lbl.text == _place_says and _place_says != _room_said)
+
+
+func _place_goes_on() -> void:
+	if _place_words.is_empty() or _status_toast_timer > 0.0 or not _toasts_waiting.is_empty() or in_the_thick() or _alone_s > 0.0 or _status_toast_panel == null:
+		return
+	var line: String = _place_words.pop_front()
+	_place_says = ""
+	show_toast(line)
+	_place_says = _status_toast_lbl.text
+
+
+## `text` in pieces that each fill one row of the panel at the most: whole sentences where they fit, else broken at a comma, else at a word.
+func one_rows(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var rest := VoiceWords.say(InputPrompt.fill(text.strip_edges()))
+	while rest != "":
+		if _status_toast_lbl == null or _toast_rows(rest) <= 1:
+			out.append(rest)
+			break
+		var at := {"stop": -1, "comma": -1, "word": -1}
+		var i := rest.find(" ")
+		while i > 0 and _toast_rows(rest.left(i)) <= 1:
+			var c := rest[i - 1]
+			at["word"] = i
+			if c in [".", "!", "?"]:
+				at["stop"] = i
+			elif c in [",", ";", ":"]:
+				at["comma"] = i
+			i = rest.find(" ", i + 1)
+		var cut: int = at["stop"] if int(at["stop"]) > 0 else (at["comma"] if int(at["comma"]) > 0 else at["word"])
+		if cut <= 0:
+			out.append(rest)
+			break
+		out.append(rest.left(cut).strip_edges())
+		rest = rest.substr(cut).strip_edges()
+	return out
 
 
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
+	_while.clear()
+	_cries.clear()
+	_stood.clear()
+	_came_back.clear()
 	_toasts_waiting.clear()
+	_waits_since.clear()
+	_place_words.clear()
+	_place_says = ""
+	_room_said = ""
 	_alone_s = 0.0
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
@@ -1248,6 +1493,7 @@ func toasts_anew() -> void:
 
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
+	_waits_t += step
 	_tick_stamina_vignette(step)
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
@@ -1257,12 +1503,20 @@ func tick_hud_effects(dt: float) -> void:
 		if _alone_s <= 0.0:
 			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
+		for line: String in _status_toast_lbl.text.split("\n"):
+			_stood[line] = float(_stood.get(line, 0.0)) + step
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
-			show_toast(_toasts_waiting.pop_front())
+		var next := _next_waiting() if _status_toast_timer <= 0.0 else ""
+		if next != "":
+			_returns = next
+			show_toast(next)
+			_returns = ""
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
+			_stood.clear()
+			_came_back.clear()
 
+	_place_goes_on()
 	var target_on := _target_timer > 0.0 or _target_locked
 	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
@@ -1340,9 +1594,11 @@ func _process(dt: float) -> void:
 	_sync_heading()
 	_ask_t += dt
 	var now := _prompt_state()
-	if _ask_t >= ASK_EVERY_S or now != _ask_state or _moved_since_asked():
+	if now != _ask_state or _moved_since_asked(ASK_LEAP_M, ASK_LEAP_TURN):
 		_ask_state = now
 		_sync_prompt()
+	elif _asking or _ask_t >= ASK_EVERY_S or _moved_since_asked():
+		_ask_on()
 	_update_lock_marker()
 	_update_wind_mark()
 
@@ -1354,6 +1610,8 @@ func _process(dt: float) -> void:
 const ASK_EVERY_S := 0.1
 const ASK_STEP_M := 0.5
 const ASK_TURN := 0.2
+const ASK_LEAP_M := 1.5               # so far since the last asking (set down elsewhere, or the frames are slow): the whole at once
+const ASK_LEAP_TURN := 1.2
 var asked := 0                         # how often the world was asked (test_key_as_told KT8)
 var _ask_t := ASK_EVERY_S
 var _ask_state := -1
@@ -1361,13 +1619,21 @@ var _ask_at := Vector3.INF
 var _ask_yaw := 0.0
 
 
-func _moved_since_asked() -> bool:
+func _moved_since_asked(m := ASK_STEP_M, turn := ASK_TURN) -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
-	var yaw: Variant = (a as Node3D).get("face_yaw")
-	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
-		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+	return (a as Node3D).global_position.distance_squared_to(_ask_at) > m * m \
+		or absf(angle_difference(_look_yaw(get_parent(), a as Node3D), _ask_yaw)) > turn
+
+
+## Where he looks (the key goes by it): the lens; in third person his body stands still while it turns.
+static func _look_yaw(host: Node, a: Node3D) -> float:
+	var pc: Variant = host.get("player_ctrl")
+	if pc is PlayerController and is_instance_valid(pc):
+		return (pc as PlayerController).cam_yaw
+	var yaw: Variant = a.get("face_yaw")
+	return float(yaw) if yaw is float else 0.0
 
 
 ## What changes the prompt's rule itself.
@@ -1459,8 +1725,36 @@ func _sync_heading() -> void:
 		_compass_ribbon.set_heading(yaw, landmarks)
 
 
-func _sync_prompt() -> void:
+## Standing in the valley he asks a piece a frame (LivingValley.ask_step), five frames for the whole; everywhere else at once.
+var _asking := false
+
+
+func _ask_on() -> void:
+	var p := get_parent()
+	if p == null or not is_instance_valid(p) or not p.has_method(&"ask_step") or _ask_state != 0:
+		_sync_prompt()
+		return
+	if not _asking:
+		var a: Variant = p.get("player_actor")
+		if not (a is Node3D) or not is_instance_valid(a):
+			return
+		_asking = true
+		_note_asked(a as Node3D)
+	var words: Variant = p.call(&"ask_step")
+	if words != null:
+		_asking = false
+		_sync_prompt(words)
+
+
+func _note_asked(actor: Node3D) -> void:
 	_ask_t = 0.0
+	asked += 1
+	_ask_at = actor.global_position
+	_ask_yaw = _look_yaw(get_parent(), actor)
+
+
+## `words`: what the world has answered already; else it is asked now, for the whole.
+func _sync_prompt(words: Variant = null) -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
 		return
@@ -1468,10 +1762,13 @@ func _sync_prompt() -> void:
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
 	var actor := actor_v as Node3D
-	asked += 1
-	_ask_at = actor.global_position
-	var yaw_v: Variant = actor.get("face_yaw")
-	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+	if words == null:
+		_asking = false
+		_note_asked(actor)
+	var seat := ValleySeats.key_words(p) if _manual_prompt_active and not _in_dungeon else ""
+	if seat != _seat_words:
+		_seat_words = seat
+		_apply_prompt(_prompt_text)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
@@ -1480,7 +1777,7 @@ func _sync_prompt() -> void:
 		if SettledLine.text(actor) != _prompt_text:
 			_apply_prompt(SettledLine.text(actor))
 	elif not _manual_prompt_active and not _in_dungeon:
-		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
+		var near_prompt := String(words) if words != null else _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
 		_prompt_to_target_side(p, actor.global_position)
@@ -1622,7 +1919,8 @@ func _banner_time_of_day(chronicle: Object) -> String:
 		if rig_o.has_method(&"get_time_of_day_label"):
 			var lbl := String(rig_o.call(&"get_time_of_day_label"))
 			if lbl.strip_edges() != "":
-				return lbl
+				var sky: Dictionary = rig_o.call(&"get_rig_telemetry") if rig_o.has_method(&"get_rig_telemetry") else {}
+				return under_the_sky(lbl, float(sky.get("hour_f", 12.0)), String(sky.get("weather_state", "clear")))
 		if rig_o.has_method(&"get_hour"):
 			return time_of_day_for_hour(float(rig_o.call(&"get_hour")))
 		if rig_o.has_method(&"get_rig_telemetry"):
@@ -1630,6 +1928,20 @@ func _banner_time_of_day(chronicle: Object) -> String:
 			if tel is Dictionary and (tel as Dictionary).has("hour"):
 				return time_of_day_for_hour(float((tel as Dictionary)["hour"]) + float((tel as Dictionary).get("minute", 0)) / 60.0)
 	return _poetic_time_of_day(chronicle)
+
+
+const SKIES: Array[String] = ["overcast", "fog", "rain", "storm", "snow", "blizzard"]
+
+
+## The hours' own titles tell of light (stars, gold, a high sun): under any other sky the plain hour and the weather stand there.
+static func under_the_sky(lbl: String, hour_f: float, state: String) -> String:
+	if not state in SKIES:
+		return lbl
+	var part := "night"
+	for p: Array in [[5.0, "dawn"], [8.0, "morning"], [12.0, "midday"], [15.0, "afternoon"], [17.5, "dusk"], [20.9, "night"]]:
+		if fposmod(hour_f + 0.0001, 24.0) >= float(p[0]):
+			part = p[1]
+	return ScreenWords.w("valley.hud.hour_and_sky", {"hour": ScreenWords.w("valley.hud.hour." + part), "sky": ScreenWords.w("valley.hud.sky." + state)})
 
 
 static func time_of_day_for_hour(hour_f: float) -> String:
@@ -1955,7 +2267,7 @@ func _apply_skins() -> void:
 	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
 	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
-	_goal_sign.gilt = gilt
+	_goal_sign.gilt = GILT                 # the task has one colour, below ground too
 	_goal_sign.h = 19.0 * s
 	_goal_sign.queue_redraw()
 	_crest.set_art_scale(0.9 * s)
@@ -2509,8 +2821,15 @@ class _CompassRibbon extends Control:
 	var pin: Dictionary = {}               # the player's own mark, the same
 	var goal_x := NAN                      # where the last drawing put the goal (tests), and whether it stood at the edge
 	var goal_at_edge := false
+	var said: Array[String] = []           # what the last drawing wrote under the blade (tests)
+	var letters: Dictionary = {}           # and the letters of the sky it drew: {label: from x to x}
+	static var planted_blue_task := false  # tests: the task takes a dark place's steel, as before
+	var pin_ink := Color.TRANSPARENT       # the colour his pin or the riddle's stone was drawn in last
 	const GOAL_H := 25.0
+	const PIN_H := 17.0
+	const OUT_H := 13.0                    # the way out, when his quest is not down here
 	const NEAR_MIDDLE_DEG := 34.0
+	const LOOKED_AT_DEG := 9.0             # the way out is named to him who looks towards it
 	var _font: Font = null
 	var _s: float = 1.0
 	var _ink: Color = Color("#f2e8d2")
@@ -2565,7 +2884,8 @@ class _CompassRibbon extends Control:
 	static func _moved(a: Dictionary, b: Dictionary) -> bool:
 		if a.is_empty() or b.is_empty():
 			return a.is_empty() != b.is_empty()
-		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] \
+		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] or a.get("out", false) != b.get("out", false) \
+			or a.get("leads", false) != b.get("leads", false) \
 			or distance_words(float(a["dist_m"])) != distance_words(float(b["dist_m"]))
 
 	## A pace is a metre here, as everywhere in the game; rounder the farther it is.
@@ -2581,23 +2901,54 @@ class _CompassRibbon extends Control:
 		var edge := -1 if x < lim else (1 if x > size.x - lim else 0)
 		return {"x": clampf(x, lim, size.x - lim), "edge": edge, "off": off}
 
+	## How tall the goal's mark stands; the way out is no goal, only a small sign.
+	func _goal_h() -> float:
+		return (OUT_H if bool(goal.get("out", false)) else GOAL_H) * _s
+
+	## How much of a letter or a small sign at `x`, `half` wide to each side, is seen beside the marks: 0 under one of them.
+	func _clear_of_marks(x: float, half: float, from: float, to: float) -> float:
+		var out := 1.0
+		for m: Array in [[goal, _goal_h()], [pin, PIN_H * _s]]:
+			if not (m[0] as Dictionary).is_empty():
+				out = minf(out, smoothstep(from * _s, to * _s, absf(x - float(_spot(float(m[0]["bearing"]))["x"])) - half - float(m[1]) * 0.55))
+		return out
+
+	## One mark leads, and the paces stand under that one: the stone a riddle speaks of, else his quest or his
+	## own pin, whichever is nearer to where he looks. The way out has its word only while he looks towards it.
+	func _paces_are_the_pins() -> bool:
+		if pin.is_empty() or goal.is_empty():
+			return goal.is_empty()
+		var to_pin := absf(float(_spot(float(pin["bearing"]))["off"]))
+		var to_goal := absf(float(_spot(float(goal["bearing"]))["off"]))
+		if bool(goal.get("out", false)):
+			return to_goal > LOOKED_AT_DEG or to_pin <= to_goal
+		return bool(pin.get("leads", false)) or to_pin < to_goal
+
 	func _draw_goal(g: Dictionary, blade_y: float, is_pin: bool) -> void:
 		var sp := _spot(float(g["bearing"]))
 		var foot := Vector2(float(sp["x"]), blade_y - 1.0 * _s)
-		var h := (GOAL_H if not is_pin else 17.0) * _s
+		var out := not is_pin and bool(g.get("out", false))
+		var h := (PIN_H * _s) if is_pin else _goal_h()
+		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else (_gilt if planted_blue_task else GILT)      # the task has one colour, below ground too
 		if is_pin:
-			_GoalMark.pin(self, foot, h, _ink)
+			pin_ink = col
+			_GoalMark.pin(self, foot, h, col)
 		else:
-			_GoalMark.goal(self, foot, h, _gilt)
+			if out:
+				_GoalMark.place(self, "arch", foot, h, _ink, 0.8)
+			else:
+				_GoalMark.goal(self, foot, h, col)
 			goal_x = foot.x
 			goal_at_edge = int(sp["edge"]) != 0
-		var col := _gilt if not is_pin else _ink
 		if int(sp["edge"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(19.0 * _s * int(sp["edge"]), -h * 0.5), Vector2(int(sp["edge"]), 0.0), 6.0 * _s, col)
 		elif int(g["level"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(17.0 * _s, -h * 0.5), Vector2(0.0, -float(g["level"])), 5.0 * _s, col)
-		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0 and not no_distance:
+		if absf(float(sp["off"])) <= (LOOKED_AT_DEG if out else NEAR_MIDDLE_DEG) and float(g["dist_m"]) > 3.0 and not no_distance and is_pin == _paces_are_the_pins():
 			var words := distance_words(float(g["dist_m"]))
+			if out:
+				words = UiPanelModel.shared_strings().tr_key("hud.goal.way_out", {"far": words})
+			said.append(words)
 			var fsz := _Metrics.font(17.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			var tw := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			var at := Vector2(foot.x - tw * 0.5, size.y + 23.0 * _s)      # clear of the heading notch
@@ -2610,6 +2961,8 @@ class _CompassRibbon extends Control:
 			return
 		goal_x = NAN
 		goal_at_edge = false
+		said.clear()
+		letters.clear()
 		var mid_x := sz.x * 0.5
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
@@ -2637,9 +2990,7 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
-			if not goal.is_empty():             # the banner stands before it
-				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
-				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			fade *= _clear_of_marks(x, 8.0 * _s, 0.0, 8.0)             # the marks stand before it
 			if lm.has("sign"):
 				var wh := 17.0 * _s
 				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
@@ -2661,11 +3012,11 @@ class _CompassRibbon extends Control:
 				col = _gilt
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
-			if not goal.is_empty():             # a letter steps aside for the goal's banner
-				var gap := absf(x - float(_spot(float(goal["bearing"]))["x"])) - tw * 0.5 - GOAL_H * 0.55 * _s
-				var away := smoothstep(2.0 * _s, 12.0 * _s, gap)
-				fade *= away
-				col.a *= away
+			var away := _clear_of_marks(x, tw * 0.5, 2.0, 12.0)        # a letter steps aside for every mark
+			fade *= away
+			col.a *= away
+			if col.a > 0.05:
+				letters[lbl] = Vector2(x - tw * 0.5, x + tw * 0.5)
 			var pos := Vector2(x - tw * 0.5, blade_y - 10.5 * _s)
 			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
@@ -3080,6 +3431,7 @@ class _WindMark extends Control:
 
 class _Crosshair extends Control:
 	var style: StringName = &"none"
+	var full := false
 	var _spread: float = 0.0
 	var _s: float = 1.0
 
@@ -3112,6 +3464,9 @@ class _Crosshair extends Control:
 		if style != &"aim":
 			return
 		var out := _spread * 9.0 * _s
+		if full:
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.05, 0.04, 0.03, 0.6), 3.2 * _s, true)
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.93, 0.78, 0.42, 0.95), 1.6 * _s, true)
 		# four ticks, each a 10 x 8 du strip of the art, pushed out by the spread
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, -14) * _s + Vector2(0, -out), Vector2(8, 10) * _s), Rect2(Vector2(10, 0) * k, Vector2(8, 10) * k))
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, 4) * _s + Vector2(0, out), Vector2(8, 10) * _s), Rect2(Vector2(10, 18) * k, Vector2(8, 10) * k))

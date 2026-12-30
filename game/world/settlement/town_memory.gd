@@ -17,6 +17,7 @@ const ALL := "*"
 ## `drank`: he sat with them of an evening and stood the table a drink, or took this one's hand on something (TownEvening);
 ## of the whole place `loss`: something was gone in the morning, nobody knows by whom; `crime`: a theft he was named for, which other places hear of.
 const KINDS: Array[String] = ["crime", "met", "bought", "sold", "slept", "drank", "paid", "taught", "loss", "helped", "mount", "house", "caught", "robbed"]
+const FACE: Array[String] = ["helped", "mount", "house"]      # what the whole place knows him for by his face
 const ANSWERED := "answered"
 const PAID := -2                          # in the place's `crime` row, where others keep the day it was told
 const AFAR_DAYS := [1, 20]                # so many days after it the next town and the road speak of it
@@ -27,6 +28,7 @@ const FOLK := 40
 const DAY := 1440
 
 var _slots: Dictionary = {}
+var loads := 0                            # how often a journey was read into this one: what was said in the time he left behind is unsaid then
 
 
 static func register(session: Object) -> TownMemory:
@@ -126,6 +128,24 @@ static func answered(session: Object, slot: int, sid: int) -> void:
 		if mind.has("robbed") and String(mind["robbed"][2]) != ANSWERED:
 			mind["robbed"][2] = ANSWERED
 			mind["robbed"][4] = 0
+
+
+## The tick at which `who` last had to do with him, in whatever way (a talk, a trade, a lesson, a round, a hand given, a theft they know of), or
+## all of the place knows him for something (a deed, a house, a mount bought there): he is no stranger to them. -1 for a stranger.
+func knows(slot: int, sid: int, who: String) -> int:
+	var out := -1
+	var town := town(slot, sid)
+	for name: String in [who, ALL]:
+		for kind: String in (town.get(name, {}) as Dictionary):
+			if KINDS.has(kind) and (name == who or kind in FACE):
+				out = maxi(out, int(town[name][kind][1]))
+	return out
+
+
+## Whether `who` has asked his name: over a drink, a lesson, a bed.
+func has_name(slot: int, sid: int, who: String) -> bool:
+	var mind: Dictionary = town(slot, sid).get(who, {})
+	return ["drank", "taught", "slept"].any(func(k: String) -> bool: return mind.has(k))
 
 
 ## Whether he has paid or sat for all he was named for in `sid` (also when there was nothing).
@@ -233,6 +253,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	if not (s is int):
 		return {"ok": false, "error": "PLYR.town_memory needs a slot"}
 	var si := int(s)
+	loads += 1
 	if not (d is Dictionary):
 		return {"ok": false, "error": "PLYR[%d].town_memory is not a Dictionary" % si}
 	var dd: Dictionary = d

@@ -70,9 +70,6 @@ var _card_slot := 0
 var _prompt_owned := false
 var _frame := 0
 var _person_of_actor: Dictionary = {}  # RigActor.actor_id -> Person id in the valley's store
-var _wages_day := -1
-var _wages_band: WarBand = null
-var _wages_slots_n := -1
 var _vb_node: Node = null
 var _ss_node: Node = null
 var _mf_node: Node = null
@@ -245,13 +242,7 @@ func _settle_wages(b: WarBand) -> void:
 	var d := today()
 	if d < 0:
 		return
-	var slots := b.slots()
-	if d == _wages_day and b == _wages_band and slots.size() == _wages_slots_n:
-		return
-	_wages_day = d
-	_wages_band = b
-	_wages_slots_n = slots.size()
-	for slot: int in slots:
+	for slot: int in b.slots():
 		var r := b.settle_days(slot, d)
 		if r.is_empty():
 			continue
@@ -1442,7 +1433,7 @@ func near_muster(slot: int) -> bool:
 	var lead := leader(slot)
 	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
 		return false
-	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos()), "soldiers"):   # cloud Z: one press, one owner
+	if ValleyKeyGate.yields(host, _flat(lead.global_position, _yard_pos()), "soldiers", false, ValleyKeyGate.looks_at(host, _yard_pos())):   # cloud Z: one press, one owner
 		return false
 	var enc := _enc()
 	var fwd := Vector3(sin(lead.rotation.y), 0.0, cos(lead.rotation.y))

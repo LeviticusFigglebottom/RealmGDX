@@ -5,3 +5,4 @@ extends "res://tests/ui/test_world_key_receivers.gd"
 
 func _init() -> void:
 	where = "dungeon"
+	ValleyHUD.planted_fight_again = true      # with foes about the same refusal is said once a fight; each press is looked at here

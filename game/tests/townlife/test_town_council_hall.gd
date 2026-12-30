@@ -73,6 +73,7 @@ func _stroll(local: Vector3, secs := 6.0) -> float:
 		var dir := d.normalized()
 		a.velocity = Vector3(dir.x * 2.4, a.velocity.y - 0.2, dir.z * 2.4)
 		a.face_yaw = atan2(dir.x, dir.z)
+		v.player_ctrl.cam_yaw = a.face_yaw + PI
 		a.move_and_slide()
 		await physics_frame
 	a.velocity = Vector3.ZERO

@@ -223,6 +223,7 @@
         "hybrid": "Blade up, {block}, and let the spark wait. A guard first, always; tricks after."
       },
       "done": {
+        "gone": "The blow slides off your guard. That is the whole of the lesson.",
         "default": "\"Good. A blow you stop is a blow you never have to heal.\"",
         "blade": "\"Good. Again, and this time do not shut your eyes.\""
       }
@@ -237,6 +238,7 @@
         "staff": "Catch his cut on the staff's heel ({block}) as it falls. A parried man is a still target, and still targets burn."
       },
       "done": {
+        "gone": "He stumbles. That is the moment to answer in.",
         "default": "\"There. Did you feel him stumble? That is the moment you were waiting for.\""
       }
     },
@@ -249,6 +251,7 @@
         "staff": "Rap a straw man with the staff ({attack}). Quick blows keep a man honest while the fire gathers."
       },
       "done": {
+        "gone": "The straw man rocks on its post.",
         "default": "The straw man rocks on its post. Aldric grunts, which is praise."
       }
     },
@@ -261,6 +264,7 @@
         "staff": "Two hands, full swing ({heavy_attack}). A staff swung properly will break a shield arm."
       },
       "done": {
+        "gone": "The post groans. Slow, but it breaks a guard.",
         "default": "The post groans. \"Slow, but honest. Use it when they have their guard up, not when they have their knife out.\""
       }
     },
@@ -274,6 +278,7 @@
         "staff": "Take up a bow ({swap_weapon}), draw, and hit a straw man. It is a slow sort of spell."
       },
       "done": {
+        "gone": "The shaft thrums in the straw.",
         "default": "The shaft thrums in the straw. \"Further than your arm reaches. Remember that.\"",
         "bow": "Thock. Thock. Aldric nods slowly. \"Whoever taught you was patient. Be as patient with the crag.\""
       }
@@ -288,6 +293,7 @@
         "hybrid": "Staff in hand ({swap_weapon}), bolt ({cast_bolt}) into a straw man while the steel is still warm. Now the spark."
       },
       "done": {
+        "gone": "Smoke curls off the straw. You tread it out yourself.",
         "default": "Smoke curls off the straw. Aldric steps on it, carefully. \"Useful. Terrifying, but useful.\"",
         "staff": "The straw man wears a black scar for its trouble. \"I have seen witches less tidy. Do that on the crag.\""
       }
@@ -301,6 +307,7 @@
         "hybrid": "Sparks are a crime here: step back and throw a javelin ({swap_weapon}, {attack}) at a straw man."
       },
       "done": {
+        "gone": "The straw man has a javelin in him. Fetch it; you only have what you pick up.",
         "default": "The straw man has a javelin in him. \"That needs no licence and no priest. Fetch it; you only have what you pick up.\"",
         "staff": "The straw man has a javelin in him. \"There. Nobody was ever hanged for that. Keep the other thing for outside the walls.\""
       }
@@ -347,14 +354,17 @@
       "objective": "Go into the Flagon and be welcomed by Marta Quillfeather.",
       "giver": "Marta Quillfeather",
       "body": {
-        "resident": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. You are in it, on a page she can find without looking. Go in, warm your hands, and hear what the day has left behind.",
-        "default": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will have your name before your coat is off. Go in, warm your hands, and let her look at you.",
-        "blade": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your sword hung by the door. Go in, warm your hands, and let her look at you.",
-        "bow": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your bow unstrung before you sit. Go in, warm your hands, and let her look at you.",
-        "staff": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She has thatch over her head and long memories of sparks. Go in, warm your hands, and let her look at you.",
-        "hybrid": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. A sword and a staff will get you two questions instead of one. Go in, warm your hands, and let her look at you."
+        "resident": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. You are in it, on a page she can find without looking. Warm your hands, and hear what the day has left behind.",
+        "default": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will have your name before your coat is off. Warm your hands, and let her look at you.",
+        "blade": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your sword hung by the door. Warm your hands, and let her look at you.",
+        "bow": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She will want your bow unstrung before you sit. Warm your hands, and let her look at you.",
+        "staff": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. She has thatch over her head and long memories of sparks. Warm your hands, and let her look at you.",
+        "hybrid": "Marta Quillfeather keeps the Flagon the way a captain keeps a ship: loudly, and with a ledger. A sword and a staff will get you two questions instead of one. Warm your hands, and let her look at you."
       },
       "hint": "Step inside ({interact} at the door) and speak with Marta ({interact}).",
+      "hint_hall": "The door stands open. Go in and speak with Marta at the bar ({interact}).",
+      "objective_within": "Speak with Marta Quillfeather at the bar.",
+      "hint_within": "Speak with Marta at the bar ({interact}).",
       "requires": {
         "default": {
           "welcomed": 1
@@ -386,6 +396,7 @@
         "hybrid": "The road is in your legs. Marta has a room under the eaves; the sword goes under the bed, the staff against the door, and you lie awake a while deciding which you trust more. Sleep. The valley will still be here at first light."
       },
       "hint": "Ask Marta for the room, or rent it at the Flagon's door ({interact}).",
+      "hint_hall": "Ask Marta for the room, or rent it at her bar ({interact}).",
       "objective_early": "Rest the night at the Sunken Flagon. Marta lets her rooms from dusk.",
       "hint_early": "Marta lets her rooms from dusk, at six. Look about the town, or pass the time till then ({rest_wait}).",
       "requires": {
@@ -466,7 +477,11 @@
       "title": "Ser Aldric's Yard",
       "objective": "Learn the yard's lessons from Ser Aldric of Belorgard.",
       "giver": "Ser Aldric of Belorgard",
+      "giver_key": "ser_aldric",
+      "objective_gone": "Ser Aldric is dead. Learn the blows on his straw men, guard and parry in any true fight.",
+      "hint_gone": "The straw men stand in the yard. Guard and parry count wherever somebody comes at you.",
       "body": {
+        "gone": "Ser Aldric of Belorgard is dead, and his yard stands open. The straw men are still on their posts. Guard and parry he would have taught you himself; now it falls to whoever comes at you with a blade.",
         "resident": "Ser Aldric of Belorgard has drilled the village watch for twenty winters, and he has seen you look over his fence for most of them. \"In, then,\" he says, and takes up a waster. \"Nobody ever learned it from that side.\"",
         "default": "Ser Aldric of Belorgard has drilled the village watch for twenty winters, and he does not believe in talking a man through a fight he could simply have. \"Show me what the road taught you,\" he says, and takes up a waster.",
         "blade": "Ser Aldric of Belorgard looks at your shield before he looks at you. \"A sword-hand. Good. Then you will not mind learning the guard properly.\" He takes up a waster. Spar with him ({interact}) and the straw men will wait their turn.",
@@ -589,7 +604,9 @@
       "title": "Smoke over the Watchtower Crag",
       "objective": "Clear the outlaws from the Watchtower Crag on the south road.",
       "giver": "Captain Torwald Reed",
+      "giver_key": "torwald_reed",
       "body": {
+        "gone": "Three outlaws have made a nest of the old watchtower on the crag above the south road, and the carters have stopped coming. Captain Reed, who wanted them gone, is dead. The road wants clearing all the same.",
         "default": "Three outlaws have made a nest of the old watchtower on the crag above the south road, and the carters have stopped coming. Ser Aldric thinks you are ready. Captain Torwald thinks you are cheap. Both may be right.",
         "blade": "Three outlaws hold the old watchtower on the crag above the south road: a skirmisher with a buckler, a marksman on the tower, and Gorm Ironhand with his cleaver. Close the distance behind your shield; the marksman cannot shoot what he cannot see.",
         "bow": "Three outlaws hold the old watchtower on the crag above the south road. The tower gives them height; take it from them. The marksman first, from the trees, before he knows you are there.",
@@ -626,7 +643,11 @@
       "title": "A Horse Called Bramble",
       "objective": "Earn or buy Bramble at Harrow's Stable.",
       "giver": "Maud Harrow",
+      "giver_key": "maud_harrow",
+      "objective_gone": "Maud Harrow is dead. Wait a few days for somebody to open the stable again.",
+      "hint_gone": "Bramble is fed and stands in her stall. Ask at Harrow's Stable when it has a keeper again.",
       "body": {
+        "gone": "Maud Harrow of Harrow's Stable is dead. Her bay mare Bramble stands in her stall, too clever for the plough and too stubborn for the carters, and whoever takes the stable after her will want her earned or paid for as she did.",
         "default": "Maud Harrow keeps the stable at the edge of Belorgard, and a bay mare called Bramble who is too clever for the plough and too stubborn for the carters. The crag outlaws had two of Maud's colts off the south paddock last month. She has heard what you did up there.",
         "bow": "Maud Harrow keeps the stable at the edge of Belorgard, and a bay mare called Bramble who does not startle at a bowstring. The crag outlaws had two of Maud's colts last month. She has heard what you did up there.",
         "staff": "Maud Harrow keeps the stable at the edge of Belorgard, and a bay mare called Bramble who has stood through a barn fire and will not forgive anyone for it. The crag outlaws had two of Maud's colts last month. She has heard what you did.",
@@ -661,6 +682,7 @@
       "title": "The Barrow Mouth",
       "objective": "Ride Bramble south to the mouth of Hollowbone Barrow.",
       "giver": "Ser Aldric of Belorgard",
+      "giver_key": "ser_aldric",
       "body": {
         "default": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside: a stone archway older than any name in the valley, cold air breathing out of it at the warmest noon. Ride there and see it with your own eyes.",
         "staff": "North of the crag, where the road gives out into heather, Hollowbone Barrow opens its mouth in the hillside. Your staff has been warm since you came over the bridge; this is why. Ride there and see it with your own eyes.",

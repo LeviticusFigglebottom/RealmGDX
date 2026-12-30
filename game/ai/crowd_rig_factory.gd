@@ -24,6 +24,7 @@ var _asked: Dictionary = {}        # id -> true: requested and not yet taken (ma
 var _task := -1
 var _budget := BUILDS_PER_FRAME
 var _closed := false
+static var primed := false          # the tables of people and gear are filled: from now on a worker only reads them
 
 
 func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
@@ -36,6 +37,7 @@ func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
 	GearLayers.register_groups(VillagerPalette.shared(), GearLayers.NPC_GROUPS)
 	RigBake.material()
 	FigureOps.bone_index(&"hips")
+	primed = true
 
 
 ## Call once at the top of each AI tick: resets the per-frame build budget and keeps the worker fed.
@@ -85,6 +87,22 @@ func take(id: Variant, mat: Material, glow: Material) -> Dictionary:
 	return {"rig": rig, "look": d["look"]}
 
 
+## The finished description alone ({look, desc}, {} while the worker is at it), for a body somebody else builds (TownFighters).
+func take_desc(id: Variant) -> Dictionary:
+	if not _asked.has(id):
+		return {}
+	_mutex.lock()
+	var r: Variant = _ready.get(id, null)
+	if r != null:
+		_ready.erase(id)
+	_mutex.unlock()
+	if r == null:
+		_pump()
+		return {}
+	_asked.erase(id)
+	return r as Dictionary
+
+
 ## Drop a request that is no longer wanted (the group left the ring before its rig was built).
 func forget(id: Variant) -> void:
 	_asked.erase(id)
@@ -94,6 +112,16 @@ func forget(id: Variant) -> void:
 		if (_queue[i] as Array)[0] == id:
 			_queue.remove_at(i)
 	_mutex.unlock()
+
+
+## Is what was asked for under `id` described?
+func has_desc(id: Variant) -> bool:
+	_mutex.lock()
+	var there := _ready.has(id)
+	_mutex.unlock()
+	if not there and _asked.has(id):
+		_pump()
+	return there
 
 
 func pending() -> int:

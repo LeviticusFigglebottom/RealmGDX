@@ -73,7 +73,13 @@ static func _rm_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
+## The rooms these shared journeys begin with. They were written for the room behind the Flagon's door, which every journey of a
+## released build still has, and hold it; a test of the hall in the town asks for the newer ones here before it begins.
+static var rooms := RoomsSwitch.OLD
+
+
 static func make_launcher(tree: SceneTree, tmp_root: String, tag: String) -> RealmLauncher:
+	RoomsSwitch.new_journeys = rooms
 	FlagonDoor.one_verb = false      # these journeys ask for a room on their first afternoon (FlagonDoor.one_verb says why)
 	var saves := tmp_root.path_join(tag + "_saves")
 	var prefs := tmp_root.path_join(tag + "_prefs")

@@ -92,8 +92,16 @@ static func env(host: Node, slot: int, e: Dictionary) -> Dictionary:
 ## The box the drawn rain stays out of: his own house's, else the roofed place he stands in.
 static func rain_box(host: Node) -> AABB:
 	var b := ValleyHouseInside.roof_box(host)
+	if b.size != Vector3.ZERO:
+		return b
 	var o := of(host)
-	return b if b.size != Vector3.ZERO or o == null else o.box
+	var by_foot := o.box if o != null else AABB()
+	# The taproom is known whole: felt for from where one stands, the benches and guests hid half of it, and a streak of rain hung by the bar.
+	var hall := FlagonDoor.of(host).hall_box()
+	var me := host.get(&"player_actor") as Node3D
+	if hall.size != Vector3.ZERO and (by_foot.size == Vector3.ZERO or (is_instance_valid(me) and hall.grow(0.5).has_point(me.global_position))):
+		return hall
+	return by_foot
 
 
 func _box(a: RigActor) -> AABB:

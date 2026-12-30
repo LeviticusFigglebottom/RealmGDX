@@ -81,6 +81,7 @@ func seed_from(jp: Dictionary, p_ledger: ItemLedger, p_store: Object, p_person: 
 	var b: Variant = scene.get("bubble") if scene != null else null
 	deeds_since = (b.get("deed_log") as Array).size() if b != null else 0
 	_leave_empty(jp.get("town_gone", []) as Array, b as Object if b != null else null)
+	_keep(jp.get("town_needed", {}) as Dictionary, b as Object if b != null else null)
 	return {"ok": true, "coin": coin}
 
 
@@ -97,6 +98,14 @@ func _leave_empty(gone: Array, bubble: Object) -> void:
 			any = true
 	if any and bubble != null and not (bubble.get("npcs") as Dictionary).is_empty():
 		bubble.call(&"refresh_schedule", true)
+
+
+## Whom the evening or a running matter still needs (TownDead.needs, by name -> its title) is struck down here and does not die.
+func _keep(who: Dictionary, bubble: Object) -> void:
+	if bubble == null or store == null:
+		return
+	for id: int in (bubble.get("npcs") as Dictionary):
+		(bubble.get("npcs") as Dictionary)[id].set(&"needed", String(who.get(String(store.call(&"display_name", id)), "")))
 
 
 func _wealth() -> int:

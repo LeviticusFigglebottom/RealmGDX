@@ -8,6 +8,7 @@ render_mode unshaded, shadows_disabled;
 const float VOXEL = 0.0625;
 
 // The heat ramp: core, body, edge, dying tip. An open fire's by default; a corpse-light or a witch-fire sets its own.
+uniform vec2 grain = vec2(1.0);          // how wide and how tall one piece of the flame is (a cube: 1, 1; a tongue is narrow and tall)
 uniform vec3 heat_a = vec3(1.25, 0.70, 0.20);
 uniform vec3 heat_b = vec3(1.20, 0.42, 0.06);
 uniform vec3 heat_c = vec3(0.95, 0.17, 0.02);
@@ -35,7 +36,7 @@ void vertex() {
 			0.4 + u * tall,
 			sin(turn) * out_by * (1.0 - 0.6 * u) + (fract(seed * 13.7) - 0.5) * loose + cos(t * 4.1 + u * 3.0) * 0.5 * u);
 	float s = mix(1.9, 0.4, u) * smoothstep(-0.08, 0.16, u);
-	VERTEX = (VERTEX * s + at * VOXEL) * size;
+	VERTEX = (VERTEX * s * grain.xyx + at * VOXEL) * size;
 	glow = heat(clamp(u + (tongue > 0.5 ? 0.14 : 0.0) + (fract(seed * 5.3) - 0.5) * 0.3, 0.0, 1.0));
 }
 

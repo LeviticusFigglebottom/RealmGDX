@@ -507,8 +507,24 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	mesh.surface_set_name(0, "voxel")
 	mesh.surface_set_material(0, RigBake.material())
 	mesh.set_meta(&"triangles", t / 3)
+	var mk: Dictionary = it.get("markers", {})
+	if mk.has("Base") and mk.has("Tip"):
+		mesh.set_meta(&"steel", _steel(verts, uvs, _v3(mk["Base"]).z, _v3(mk["Tip"]).z))
 	_mesh_cache[key] = mesh
 	return mesh
+
+
+## Where its blade is, in the mesh's own axes (z along it, -y the edge), for the blood on it (blood.gdshaderinc): how far
+## the edge lies before the middle, how far the back or the other edge behind it, and from where to where along it.
+static func _steel(verts: PackedVector3Array, uvs: PackedVector2Array, z0: float, z1: float) -> Vector4:
+	var fore := 0.0
+	var aft := 0.0
+	var from := lerpf(minf(z0, z1), maxf(z0, z1), 0.12)
+	for i in verts.size():
+		if int(uvs[i].y) == int(SURFACES["METAL"]) and verts[i].z >= from:
+			fore = maxf(fore, -verts[i].y)
+			aft = maxf(aft, verts[i].y)
+	return Vector4(fore, aft, minf(z0, z1), maxf(z0, z1))
 
 
 static func _dim(c: Color, k: float) -> Color:
@@ -537,9 +553,10 @@ static func _materials(it: Dictionary, tier: String, heraldry_seed: int) -> Arra
 ## (Monster and beast models, game/ai/models.) One VoxelVolume meshed at `scale`, origin (volume coords) moved to the mesh origin. Cells are padded by one
 ## empty layer below (the mesher drops faces whose neighbour is under y = 0) and one on every other side is
 ## not needed (faces at the volume's edge are kept).
-static func _volume_mesh(cells: Array, size: Vector3i, colors: Array[Color], glows: Array[bool], surfs: Array[int], scale: float, origin: Vector3) -> ArrayMesh:
+## Its arrays, one record a surface, [arrays, it glows], and no mesh (RigBake.merge_arrays): workers make models too.
+static func _volume_surfaces(cells: Array, size: Vector3i, colors: Array[Color], glows: Array[bool], surfs: Array[int], scale: float, origin: Vector3) -> Array:
 	if cells.is_empty():
-		return null
+		return []
 	var v := VoxelVolume.new()
 	v.create(size + Vector3i(0, 1, 0))
 	for i in colors.size():
@@ -552,4 +569,4 @@ static func _volume_mesh(cells: Array, size: Vector3i, colors: Array[Color], glo
 		if x < 0 or y < 0 or z < 0 or x >= size.x or y >= size.y or z >= size.z:
 			continue
 		v.set_voxel(x, y + 1, z, int(c[3]) + 1)
-	return v.build_mesh(Vector2i.ZERO, Vector2i(size.x, size.z), scale, -origin - Vector3(0, 1, 0))
+	return v.mesh_surfaces(Vector2i.ZERO, Vector2i(size.x, size.z), scale, -origin - Vector3(0, 1, 0), false)

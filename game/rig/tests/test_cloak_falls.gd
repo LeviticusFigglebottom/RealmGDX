@@ -4,6 +4,8 @@ extends SceneTree
 ##   CF1  walking, at a trot's pace, running, and through the start and the stop of each: the hem's way in one frame (HEM_FRAME)
 ##   CF2  ... and while the pace is steady it does not turn back by more than HEM_TURN
 ##   CF3  it is never short of what is under it, near by; from further off, in turns, by no more than LATE
+##   CF5  in a leap it lies close as he goes up, rises as he falls, its hem after it, and hangs still again a second after the landing
+##   CF6  planted: with no air under it (VoxelRig.cloak_board) it does not rise
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
@@ -48,6 +50,12 @@ func _run() -> void:
 			var p := _go(a, PACES[pace], 0.0)
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
+		var j := _leap(a)
+		_ok("CF5", j.up < 0.02 and j.down > 0.12 and j.late >= 2 and j.end < 0.02 and j.frame < 0.05, "%s, a leap: its hem is lifted %.0f mm going up, %.0f falling, bent the most %d ticks after that; %.0f a second after he landed; %.0f in a frame at most" % [who, j.up * 1e3, j.down * 1e3, j.late, j.end * 1e3, j.frame * 1e3])
+		VoxelRig.cloak_board = true
+		j = _leap(a)
+		VoxelRig.cloak_board = false
+		_ok("CF6", j.down < 0.02, "%s, planted, no air under it: %.0f mm" % [who, j.down * 1e3])
 		a.queue_free()
 	print("CLOAK FALLS: %d of %d" % [_n - _bad, _n])
 	quit(1 if _bad > 0 else 0)
@@ -67,6 +75,44 @@ func _person(worn: Array) -> RigActor:
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space       # (nothing is drawn here: any id will do, or the cloak is not worked out)
 	return a
+
+
+func _leap(a: RigActor) -> Dictionary:
+	var r := {up = 0.0, down = 0.0, late = 0, end = 0.0, frame = 0.0}
+	var y0 := a.position.y
+	var vy := 0.0
+	var top := 0
+	var bent := 0.0
+	var was := a.rig._cloak_lift
+	for f in 170:
+		if f == 30:
+			vy = 3.6
+		if f >= 30:
+			a.position.y = maxf(y0, a.position.y + vy * DT)
+			vy = vy - 9.8 * DT if a.position.y > y0 else 0.0
+		a.anim.speed = 0.0
+		a.anim.local_vel = Vector3.ZERO
+		a.anim.on_floor = vy == 0.0
+		a.anim.vy = vy
+		a.fsm.tick(DT)
+		a._pose(a.anim.evaluate(DT))
+		a.rig._eye_m = 0.0
+		a.rig.sync_skin(DT)
+		var lift := a.rig._cloak_lift
+		r.frame = maxf(r.frame, absf(lift - was))
+		was = lift
+		if vy > 0.0:
+			r.up = maxf(r.up, lift)
+		elif lift > r.down:
+			r.down = lift
+			top = f
+		if a.rig._hem_turn > bent + 0.001:
+			bent = a.rig._hem_turn
+			r.late = f - top
+		r.end = absf(lift)
+	a.anim.on_floor = true
+	a.anim.vy = 0.0
+	return r
 
 
 ## Off, at one pace, and still again. The first second is only to stand; `eye`: how far off he is seen from.

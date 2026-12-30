@@ -884,7 +884,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	g.pose_accum += dt
-	var wait := ValleyResidents.pose_step(g.dist, true)
+	var wait := ValleyResidents.OVERLOOKED_S if g.rigs.all(func(r: CrowdRig) -> bool: return r.nobody_sees()) else ValleyResidents.pose_step(g.dist, true)
 	var do_pose := g.pose_accum >= wait
 	var pdt := g.pose_accum
 	if do_pose:
@@ -929,6 +929,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			anim.speed = walk
 			anim.local_vel = g.walkers.local_vel(i)
 			anim.on_floor = true
+			anim.heading = g.walkers.face[i]
 			var pose := anim.evaluate(pdt)
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
 			if stop_pose != &"":

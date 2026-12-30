@@ -53,7 +53,8 @@ func is_lock_marker_visible() -> bool:
 
 ## `close` 0..1 closes the gap (bow draw, staff charge). First person and any draw use the four-tick mark;
 ## third person at rest uses the dot.
-func set_crosshair(shown: bool, close := 0.0, third_person := true) -> void:
+## `full`: a bow at full draw in a steady arm.
+func set_crosshair(shown: bool, close := 0.0, third_person := true, full := false) -> void:
 	_cross_on = shown
 	_last_style = &"none" if not shown else (&"aim" if (close > 0.0 or not third_person) else &"dot")
 	if not is_forwarding():
@@ -61,6 +62,8 @@ func set_crosshair(shown: bool, close := 0.0, third_person := true) -> void:
 	_widget.call(&"set_crosshair", &"none" if _suppressed else _last_style)
 	if _widget.has_method(&"set_crosshair_spread"):
 		_widget.call(&"set_crosshair_spread", 1.0 - clampf(close, 0.0, 1.0))
+	if _widget.has_method(&"set_crosshair_full"):
+		_widget.call(&"set_crosshair_full", full and shown and not _suppressed)
 
 
 ## combat.style = directional: the side of the hero's blow or guard, and the side a winding foe's blow comes from

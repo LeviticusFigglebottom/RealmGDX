@@ -195,8 +195,13 @@ func _valley() -> void:
 	sc.world.teleport_player(a, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(20)
 	var m := vm.mount(slot)
-	await _frames(20)
-	_ok("SADDLE", "mounted for the trial", bool(m["ok"]) and vm.is_mounted(slot), str(m))
+	# He gets on with his feet (motion, GettingOn): a stroke or a blow before he sits lets him off again, as test_getting_on asks for. So he is
+	# waited for in ticks of the body, not in pictures: twenty pictures were enough on one build and not on another.
+	var ticks := 0
+	while ticks < 900 and (ticks < 5 or a.anim.getting_on != null):
+		await physics_frame
+		ticks += 1
+	_ok("SADDLE", "mounted for the trial, and he sits", bool(m["ok"]) and vm.is_mounted(slot) and a.anim.getting_on == null, "%s after %d ticks" % [str(m), ticks])
 	var n0 := vm.combat_refusals
 	a.command(&"attack_press", {"dir": &"auto"})
 	await _frames(4)
@@ -239,13 +244,28 @@ func _valley() -> void:
 	sc.session.journey.erase("wade_saved")
 	var has := func() -> bool: return vw.card_choices(slot).any(func(c: Dictionary) -> bool: return String(c["id"]) == "thank")
 	var none: bool = has.call()
-	sc.session.journey["wade_saved"] = {"day": vw._day(), "thanked": false, "told": false}
+	sc.session.journey["wade_saved"] = {str(slot): {"day": vw._day(), "thanked": false, "told": {}}, "9": {"day": vw._day(), "thanked": false, "told": {}}}
 	var there: bool = has.call()
 	var says := String(vw.choose(slot, "thank").get("line", ""))
 	_ok("THANK", "a row to thank him on the day he had him out, gone once it is said", not none and there and says != "" and not bool(has.call()), says)
-	_ok("THANK", "one neighbour has heard, and one only", ValleyWater.heard_line(sc) != "" and ValleyWater.heard_line(sc) == "")
-	sc.session.journey["wade_saved"] = {"day": vw._day() - 2, "thanked": false, "told": false}
-	_ok("THANK", "planted: two days later it is no news any more", not bool(has.call()))
+	_ok("THANK", "each player's rescue is their own: another's thanks are still owed", vw._to_thank(9) and not vw._to_thank(slot) and vw.saved_row(7).is_empty())
+	# five neighbours asked the same day: at least three have heard, no two in the same words, nobody twice. Planted: one alone has heard (as it was)
+	var five := func(s9: int) -> Array: return ["a", "b", "c", "d", "e"].map(func(k: String) -> String: return ValleyWater.heard_line(sc, s9, k)).filter(func(t9: String) -> bool: return t9 != "")
+	var heard: Array = five.call(slot)
+	var uniq := {}
+	for t8: String in heard:
+		uniq[t8] = true
+	_ok("THANK", "of five neighbours asked the same day at least three speak of it, each in other words", heard.size() >= 3 and uniq.size() == heard.size() and (five.call(slot) as Array).is_empty(), str(heard))
+	ValleyWater.planted = "one_told"
+	_ok("THANK", "planted: one neighbour alone has heard, and the row above finds it", (five.call(9) as Array).size() == 1)
+	ValleyWater.planted = ""
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(sc.session.journey["wade_saved"]))
+	sc.session.journey["wade_saved"] = kept
+	_ok("THANK", "through a save: nobody says it again, and he has thanked him", ValleyWater.heard_line(sc, slot, "a") == "" and not vw._to_thank(slot) and vw._to_thank(9))
+	sc.session.journey["wade_saved"] = {"day": vw._day(), "thanked": true, "told": true}
+	_ok("THANK", "a journey saved when it was one row for all is read", not vw.saved_row(slot).is_empty() and not vw._to_thank(slot) and ValleyWater.heard_line(sc, slot, "b") != "")
+	sc.session.journey["wade_saved"] = {str(slot): {"day": vw._day() - 2, "thanked": false, "told": {}}}
+	_ok("THANK", "planted: two days later it is no news any more", not bool(has.call()) and ValleyWater.heard_line(sc, slot, "z") == "")
 	sc.session.journey.erase("wade_saved")
 	# EDGE: told by the picture's edge and his breath; a line only the first time
 	_ok("EDGE", "nothing in the shallows, more with less air, and closing as he goes under", ValleyWater.edge_of(false, false, 100.0, 0.1, 0.0) == 0.0 and ValleyWater.edge_of(true, false, 100.0, 1.0, 0.0) == 0.0

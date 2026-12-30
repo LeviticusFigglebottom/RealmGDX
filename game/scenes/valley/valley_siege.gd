@@ -36,6 +36,7 @@ extends Node3D
 ## MULTIPLAYER_READY: answers are per slot (`slots`), the siege is the town's (shared). Draws: RealmRng only.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const E := preload("res://people/people_enums.gd")
 const NODE_NAME := "ValleySiege"
 const WORKS_HALF_M := 10.0          # half the breadth of the works across the besiegers' way (_wall_at looks so far to each side)
 const META := &"valley_siege_state"
@@ -179,11 +180,16 @@ static func days(session: Object) -> int:
 
 static func severity(session: Object) -> float:
 	var st := state_of(session)
-	if st == null or st.siege.is_empty():
+	return severity_of(session, st.siege) if st != null else 0.0
+
+
+## The shortage of one siege's record: the walked one, or one he rode away from (`away`).
+static func severity_of(session: Object, sg: Dictionary) -> float:
+	if sg.is_empty():
 		return 0.0
 	var d := doc()
-	var eff := float(maxi(0, days(session) - int(st.siege.get("relief_days", 0))))
-	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(st.siege.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
+	var eff := float(maxi(0, maxi(0, (_tick_of(session) - int(sg.since_tick)) / 1440) - int(sg.get("relief_days", 0))))
+	return clampf(eff / maxf(1.0, float(d.get("full_days", 10))) + float(int(sg.get("breaches", 0))) * float(d.get("breach_sev", 0.1)), 0.0, 1.0)
 
 
 static func truce_on(session: Object, slot: int) -> bool:
@@ -202,6 +208,12 @@ static func market_shut(session: Object, _slot: int = 0) -> bool:
 	return days(session) >= int(doc().get("suspend_after_days", 3))
 
 
+## Town `sid` is the besieged one he is in, and a truce holds there.
+static func under_truce(session: Object, sid: int) -> bool:
+	var st := state_of(session)
+	return st != null and not st.siege.is_empty() and int(st.siege.sid) == sid and st.slots.keys().any(func(sl: Variant) -> bool: return truce_on(session, int(sl)))
+
+
 ## After every Chronicle price sync (ValleySession, one line): the siege's shortage on the town's stall.
 static func apply_market(session: Object) -> void:
 	var sf: Variant = session.get(&"surfaces") if session != null else null
@@ -210,6 +222,7 @@ static func apply_market(session: Object) -> void:
 	var surf := sf as ValleySurfaces
 	var st := state_of(session)
 	var d := doc()
+	_press_country(session, surf, st)
 	var here := int(session.get(&"active_settlement_id"))
 	var on := st != null and not st.siege.is_empty() and int(st.siege.sid) == here
 	var sev := severity(session) if on else after_severity(session, here)
@@ -225,6 +238,41 @@ static func apply_market(session: Object) -> void:
 	for g2: Variant in surf.market.stock.keys():
 		surf.market.stock[g2] = maxi(0, roundi(float(int(surf.market.stock[g2])) * keep) + int(st.siege.get("grain_in", 0)) * (1 if on and String(g2) == "grain" else 0))
 	surf.market_closed_reason = words("market_shut") if on and market_shut(session) else ""
+
+
+## The same shortage for the country's own markets (SettlementServices.open_market reads it): the siege he stands in, those he rode
+## away from, and what the ended ones left. Before, only the board of the walked town knew of a siege: the counters of a besieged
+## country town sold at the usual price.
+static func _press_country(session: Object, surf: ValleySurfaces, st: State) -> void:
+	surf.siege_press = {}
+	if st == null or planted_blind_stalls:
+		return
+	var sieges := {}
+	for a: Dictionary in st.away + ([st.siege] if not st.siege.is_empty() else []):
+		sieges[int(a.sid)] = a
+	for r: Dictionary in st.history:
+		if not sieges.has(int(r.sid)):
+			sieges[int(r.sid)] = {}
+	for sid: int in sieges:
+		var sg: Dictionary = sieges[sid]
+		var sev := severity_of(session, sg) if not sg.is_empty() else after_severity(session, sid)
+		if sg.is_empty() and sev <= 0.0:
+			continue
+		var d := doc()
+		var shut := not sg.is_empty() and (market_shut(session) if sg == st.siege else true)
+		surf.siege_press[sid] = {"food": 1.0 + (float(d.get("food_price_max_mult", 2.5)) - 1.0) * sev,
+			"other": 1.0 + (float(d.get("other_price_max_mult", 1.4)) - 1.0) * sev,
+			"keep": 1.0 - (1.0 - float(d.get("stock_min_frac", 0.3))) * sev, "grain_in": int(sg.get("grain_in", 0)),
+			"shut": words("market_shut") if shut else ""}
+
+
+static var planted_blind_stalls := false      # tests: the country's stalls know nothing of a siege, as before
+
+
+## What the siege of town `sid` makes of a good's price there (1 without one).
+static func press_on(surf: ValleySurfaces, sid: int, good: String) -> float:
+	var p: Dictionary = surf.siege_press.get(sid, {})
+	return float(p.get("food" if good in (doc().get("food_goods", ["grain"]) as Array) else "other", 1.0)) if not p.is_empty() else 1.0
 
 
 # ------------------------------------------------------------------ after the siege
@@ -337,6 +385,7 @@ func _poll(s: Object) -> void:
 	var sid := int(s.get(&"active_settlement_id"))
 	var me := town_row(s, sid)
 	var besieged := bool(me.get("besieged", false))
+	var sack := 0 if st.siege.is_empty() else note_sack(s, st.siege)
 	if not st.siege.is_empty() and int(st.siege.sid) != sid:
 		_look_back(s, st)                       # he rode away: the siege he left goes on, or it ended without him
 	if besieged and st.siege.is_empty():
@@ -352,6 +401,33 @@ func _poll(s: Object) -> void:
 		lift(s, "taken" if int(me.get("owner", 0)) == int(st.siege.besieger_realm) else "raised")
 	elif besieged and int(me.get("besieger", 0)) != 0:
 		st.siege["done_bp"] = roundi(float(me.get("siege_progress", 0.0)) * 10000.0)
+		if sack != 0 and int(st.siege.sid) == sid:      # sacked, and another host lies before it still
+			_say(words("sacked") % [String(s.call(&"settlement_name", sid)), _realm_name(s, sack)], true)
+
+
+## Cloud U: a realm that holds all its land allows storms a town and does not keep it: the Chronicle has it sacked, the host goes and the
+## owner is the same. That was told as "the siege is lifted". Marks it on the record of the siege `sg` (`sacked`: whose host) with a breach;
+## the realm when it is news, else 0. Reads only what the Chronicle has written since it last looked.
+static func note_sack(s: Object, sg: Dictionary) -> int:
+	var ch: Variant = s.get(&"chronicle")
+	if planted_no_sack or not (ch is Object) or not (ch as Object).has_method(&"event_count"):
+		return 0
+	var n := int((ch as Object).call(&"event_count"))
+	var from := int(sg.get("ev_seen", maxi(0, n - 4096)))      # a siege of an older save looks a little way back
+	sg["ev_seen"] = n
+	var by := 0
+	if from >= n:
+		return 0
+	for ev: Dictionary in (ch as Object).call(&"events_since", from, 0.5, false):
+		if E.EVENT_KINDS[int(ev.get("kind", 0))] == &"Sacked" and int(ev.get("place", 0)) == int(sg.sid) and int(ev.get("tick", 0)) >= int(sg.since_tick):
+			var who: PackedInt64Array = ev.get("realms", PackedInt64Array())
+			by = int(who[0]) if not who.is_empty() else int(sg.get("besieger_realm", 0))
+			sg["sacked"] = by
+			sg["breaches"] = mini(int(doc().get("max_breaches", 3)), int(sg.get("breaches", 0)) + 1)
+	return by
+
+
+static var planted_no_sack := false      # tests: a sacked town is told as one whose siege was lifted, as before
 
 
 ## The Chronicle's row of town `sid` (get_settlements), {} when there is none.
@@ -374,6 +450,7 @@ func _look_back(s: Object, st: State) -> void:
 	else:
 		lift(s, "taken" if int(row.get("owner", 0)) == int(was.besieger_realm) else "raised")
 	for a: Dictionary in st.away.duplicate():
+		note_sack(s, a)
 		var r := town_row(s, int(a.sid))
 		if not bool(r.get("besieged", false)) and not bool(a.get("forced", false)):
 			st.away.erase(a)
@@ -388,18 +465,21 @@ func begin(s: Object, sid: int, army: int, besieger_realm: int, realm: int, towa
 	var st := state_of(s)
 	var dir := toward.normalized() if toward.length() > 0.01 else Vector2(1.0, 0.0)
 	st.siege = {"sid": sid, "besieger": army, "besieger_realm": besieger_realm, "realm": realm, "since_tick": _tick_of(s),
-		"breaches": 0, "relief_days": 0, "assault_day": -1, "dir_mx": roundi(dir.x * 1000.0), "dir_mz": roundi(dir.y * 1000.0), "grain_in": 0}
+		"breaches": 0, "relief_days": 0, "assault_day": -1, "dir_mx": roundi(dir.x * 1000.0), "dir_mz": roundi(dir.y * 1000.0), "grain_in": 0,
+		"ev_seen": int((s.get(&"chronicle") as Object).call(&"event_count")) if s.get(&"chronicle") is Object and (s.get(&"chronicle") as Object).has_method(&"event_count") else 0}
 	if forced:
 		st.siege["forced"] = 1
 	_say(words("began") % [_realm_name(s, besieger_realm), String(s.call(&"settlement_name", sid))], true)
 	(s as Object).call(&"sync_all")
 
 
-## outcome: "taken", "yielded" (a peace came with the siege all but done) or "raised".
+## outcome: "taken", "sacked" (stormed and left), "yielded" (a peace came with the siege all but done) or "raised".
 func _closed(s: Object, sg: Dictionary, outcome: String) -> Dictionary:
-	if outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
+	if outcome == "raised" and int(sg.get("sacked", 0)) != 0:
+		outcome = "sacked"
+	elif outcome == "raised" and int(sg.get("done_bp", 0)) >= 9000:
 		outcome = "yielded"
-	var sev := maxf(severity(s), 0.6 if outcome == "taken" else 0.3)      # no siege leaves the larders as they were
+	var sev := maxf(severity(s), 0.6 if outcome in ["taken", "sacked"] else 0.3)      # no siege leaves the larders as they were
 	return {"sid": int(sg.sid), "since_tick": int(sg.since_tick), "end_tick": _tick_of(s), "breaches": int(sg.breaches), "outcome": outcome,
 		"severity_bp": roundi(sev * 10000.0), "dir_mx": int(sg.get("dir_mx", 1000)), "dir_mz": int(sg.get("dir_mz", 0))}
 
@@ -413,8 +493,9 @@ func lift(s: Object, outcome := "raised") -> void:
 		st.history.pop_front()
 	var nm := String(s.call(&"settlement_name", int(st.siege.sid)))
 	var by := _realm_name(s, int(st.siege.besieger_realm))
+	var robbed := int(st.siege.get("sacked", 0))
 	st.siege = {}
-	_say(words("taken") % [nm, by] if outcome == "taken" else words("lifted") % nm, true)
+	_say(words("taken") % [nm, by] if outcome == "taken" else (words("sacked_gone") % [nm, _realm_name(s, robbed)] if robbed != 0 else words("lifted") % nm), true)
 	(s as Object).call(&"sync_all")
 
 
@@ -764,12 +845,14 @@ func choices(slot: int) -> Array:
 	var st := state()
 	var ss := st.slot_state(slot)
 	var truce := truce_on(s, slot)
-	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not ValleyBattle.of(host).is_active()
+	var fighting := ValleyBattle.of(host).is_active()
+	var assault_free := int(st.siege.get("assault_day", -1)) != today and not truce and not fighting
+	var not_now := words("fighting") if fighting else words("once_a_day")
 	var sd: Dictionary = d.get("sneak", {})
 	var bd: Dictionary = d.get("bargain", {})
-	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else words("once_a_day")),
+	out.append({"id": "defend", "text": words("defend"), "hint": "" if assault_free else (words("truce_on") % (int(ss.truce_until_tick) / 1440) if truce else not_now),
 		"enabled": assault_free})
-	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else words("once_a_day"), "enabled": assault_free})
+	out.append({"id": "attack", "text": words("attack") % assault_pay(slot), "hint": SiegeTurncoat.hint(s, slot, int(st.siege.sid), int(st.siege.besieger), String(s.call(&"settlement_name", int(st.siege.sid)))) if assault_free else not_now, "enabled": assault_free})
 	var sneak_free := int(ss.get("sneak_day", -1)) != today
 	out.append({"id": "sneak", "text": words("sneak") % [int(sd.get("cost_cp", 30)), roundi(sneak_chance(slot) * 100.0)],
 		"hint": "" if sneak_free else words("once_a_day"), "enabled": sneak_free and _coin(slot) >= int(sd.get("cost_cp", 30))})

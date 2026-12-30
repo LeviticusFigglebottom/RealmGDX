@@ -102,6 +102,9 @@ func _initialize() -> void:
 	var awake := {"id": "a", "valid": true, "hostile": true, "aggro": true, "state": "idle"}      # behind a crown, waiting his turn
 	_ok("KNOWS", "a foe who has seen him counts while his row says idle or patrol", CombatReadiness.knows_of_him(awake) and CombatReadiness.knows_of_him(awake.merged({"state": "patrol"}, true)))
 	_ok("KNOWS", "one who has not, at rest, does not; nor one who is down or gave up", not CombatReadiness.knows_of_him(awake.merged({"aggro": false}, true)) and not CombatReadiness.knows_of_him(awake.merged({"state": "yielded"}, true)) and not CombatReadiness.knows_of_him(awake.merged({"state": "defeated"}, true)))
+	_ok("KNOWS", "a townsman near him (a bystander's row, without a state) puts nobody on guard; one who has turned on him does",
+		not CombatReadiness.knows_of_him({"id": "resident:1", "valid": true, "bystander": true, "hostile": false, "aggro": false})
+		and CombatReadiness.knows_of_him({"id": "inn_npc:1", "valid": true, "bystander": false, "hostile": true, "aggro": true}))
 
 	var n := 0
 	var total := 0

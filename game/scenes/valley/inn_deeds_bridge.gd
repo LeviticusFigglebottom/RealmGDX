@@ -18,6 +18,7 @@ const E := preload("res://people/people_enums.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const INN_PLACE_KEY := &"inn"
 const KEEPER_JOB := "innkeeper"
+const SLAIN := "slain_at_the_flagon"      # on his Person here (saved with the people): the full names of those he killed there
 
 
 static func _who(store: Object, id: int) -> Dictionary:
@@ -82,6 +83,62 @@ static func keeper(store: Object) -> int:
 	return 0
 
 
+## Whom the players have killed in the Flagon: their seats there stay empty (InnJourneyPurse), also when the room is built
+## anew after a load. Most of them do not live in Belorgard, so the town's own dead (TownLives) do not know of them.
+static func slain(store: Object) -> Array:
+	var out: Array = []
+	for id: Variant in (store.get("persons") as Dictionary):
+		if bool(store.call(&"is_player", int(id))):
+			out.append_array((store.get("extra") as Dictionary).get(id, {}).get(SLAIN, []) as Array)
+	return out
+
+
+## Until 29 December whoever fire or shock brought down in the Flagon was booked as killed, though matter never kills there and they got
+## up again. A loaded journey that holds such a killing: the living one wins. The deed is the wounding it was, the charge of murder for
+## it falls, and they are back at their post, also when the town has buried them since. Not when a blade has killed them as well, nor
+## when an heir already has the post. The matter's killings are known by their act (subkind); a blow by hand has none. Returns the keys.
+static func living_wins(session: Object) -> Array:
+	var out: Array = []
+	var vd: ValleyDeeds = session.get("deeds") as ValleyDeeds if session != null else null
+	if vd == null or not is_instance_valid(vd.store):
+		return out
+	var store: Object = vd.store
+	var kill := E.deed_kind(&"Kill")
+	var inn := int(store.call(&"place_by_key", INN_PLACE_KEY))
+	var events: Dictionary = store.get("events")
+	var false_ones := {}          # event -> victim
+	var truly := {}               # victims of a real one
+	for id: Variant in events:
+		var ev: Dictionary = events[id]
+		if int(ev.get("deed_kind", 0)) != kill:
+			continue
+		var agent := 0
+		var victim := 0
+		for a: Array in ev["actors"]:
+			if int(a[1]) == E.R_AGENT:
+				agent = int(a[0])
+			elif int(a[1]) == E.R_VICTIM:
+				victim = int(a[0])
+		if int(ev["place"]) == inn and inn != 0 and bool(store.call(&"is_player", agent)) and String(store.call(&"token", int(ev["subkind"]))) != "":
+			false_ones[int(id)] = victim
+		else:
+			truly[victim] = true
+	var law := ValleyLaw.of(session)
+	for id: int in false_ones:
+		events[id]["deed_kind"] = E.deed_kind(&"Wound")
+		store.call(&"_touch", "events", id)
+		for rec: Dictionary in vd.log:
+			if int(rec.get("event", 0)) == id:
+				rec["kind"] = "Wound"  # l10n: ok (kinds of deeds, as the Chronicle files them)
+		if law != null:
+			for slot: Variant in vd.slots:
+				law.forgive(int(slot), id)
+		var victim := int(false_ones[id])
+		if victim != 0 and not truly.has(victim) and TownLives.never_died(store, victim):
+			out.append(String((store.get("extra") as Dictionary)[victim].get("key", "")))
+	return out
+
+
 ## Records the inn's deeds (export_from_inn) in Belorgard's people for `slot`. Returns {ok, recorded: [...]}.
 static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dictionary:
 	if session == null or session.get("deeds") == null or deeds_in.is_empty():
@@ -117,6 +174,13 @@ static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dict
 			"place": place, "tick": int(store.get("tick")), "from": "inn",
 			"inn_victim": String((d.get("victim", {}) as Dictionary).get("name", ""))}
 		vd.remember(rec)
+		if kind == "Kill" and String(rec["inn_victim"]) != "":
+			var ex: Dictionary = (store.get("extra") as Dictionary)[agent]
+			var slain: Array = ex.get(SLAIN, [])
+			if not (rec["inn_victim"] in slain):
+				slain.append(rec["inn_victim"])
+			ex[SLAIN] = slain
+			store.call(&"_touch", "extra", agent)
 		# B1: forward witnessed inn crimes into Belorgard's ValleyLaw so bounties and watch warrants follow the player out the door.
 		var law := ValleyLaw.of(session)
 		if law != null:

@@ -83,6 +83,32 @@ static func rows_of(table_people: Array) -> Array:
 	return out
 
 
+## People of the town who are drawn and scheduled elsewhere (the stable's keeper): they join these lives with their death, so that
+## they are buried and somebody takes their post like any other. A town where nobody touched them stays as it was.
+static func admit_dead(st: Dictionary, store: Object, day: int) -> void:
+	var rows: Dictionary = (cfg()["outside"] as Dictionary)["people"]
+	for key: String in rows:
+		var id := int(store.person_by_key(StringName(key)))
+		if id == 0 or (st["base"] as Dictionary).has(key) or (int(store.persons[id].flags) & E.P_ALIVE) != 0:
+			continue
+		var r: Dictionary = (rows[key] as Dictionary).duplicate()
+		var age := int(r["age"])
+		r.erase("age")
+		r["key"] = key
+		(st["base"] as Dictionary)[key] = r
+		(st["born"] as Dictionary)[key] = day - age * YEAR
+
+
+## The first holder of `key` is dead: nobody has the post, or somebody else.
+static func first_gone(store: Object, key: String) -> bool:
+	if store == null:
+		return false
+	if ((store.lives as Dictionary).get("posts", {}) as Dictionary).has(key) or ((store.lives as Dictionary).get("empty", {}) as Dictionary).has(key):
+		return true
+	var id := int(store.person_by_key(StringName(key)))
+	return id != 0 and (int(store.persons[id].flags) & E.P_ALIVE) == 0
+
+
 static func _draw(seed: int, what: String, day: int, n: int, lo: int, hi: int) -> int:
 	return RealmRng.draw_int_range(seed, AiData.key_id("lives:" + what), RealmRng.STREAM_DEM_DEATH, day, n, lo, hi)
 
@@ -119,6 +145,16 @@ static func holder(st: Dictionary, key: String) -> Dictionary:
 static func _surname(name: String) -> String:
 	var w := name.split(" ", false)
 	return "" if w.size() < 2 or " of " in name else w[w.size() - 1]
+
+
+## The family name of `who` ({name, speaker}). A theme may call them otherwise than the name their post is written under: then it is
+## the name they are spoken to by that has it, or has none.
+static func _family(who: Dictionary) -> String:
+	var s := _surname(String(who["name"]))
+	var sp := String(who.get("speaker", ""))
+	if s == "" or sp == "" or s in sp:
+		return s
+	return "" if _surname(sp) == ValleyNames.first_of(sp) else _surname(sp)      # ("Old Ukko" has a first name and no other)
 
 
 ## First names spoken for: everybody living here, and with `dead` those who lie in the burying ground or lived here once.
@@ -303,6 +339,7 @@ static func _cause(st: Dictionary, seed: int, ctx: Dictionary, key: String, day:
 ## One of the walked people dies this morning: the post falls empty, the burial is tomorrow.
 static func _die(st: Dictionary, store: Object, seed: int, key: String, day: int, cause: String) -> void:
 	var h := holder(st, key)
+	(st.get("fallen", {}) as Dictionary).erase(key)        # taken up from where they lay
 	st["n"] = int(st["n"]) + 1
 	st["last_cast"] = day
 	st["last_key"] = key
@@ -340,6 +377,44 @@ static func _store_death(store: Object, pid: int, key: String, n: int, day: int,
 	for id: int in ids:
 		if id != pid and _townsman(store, id) and (int(store.rel(id, pid).get("familiarity", 0)) >= 200 or int(store.bonds(id, pid)) & E.B_KIN):
 			store.add_info(id, ev, 0, 255, 0, 0, 200, day * DAY)
+
+
+## `pid` was taken for dead and is not (InnDeedsBridge.living_wins): their flag, and when the town has mourned them since, their post,
+## the grave and the word of it are taken back. False when they were alive all along, or an heir has the post.
+static func never_died(store: Object, pid: int) -> bool:
+	if not store.persons.has(pid) or (int(store.persons[pid].flags) & E.P_ALIVE) != 0:
+		return false
+	var st: Dictionary = store.lives
+	var key := String(store.extra[pid].get("key", ""))
+	if key.begins_with(LATE):
+		key = key.substr(key.find("_", LATE.length()) + 1)
+		if not (st.get("empty", {}) as Dictionary).has(key):
+			return false
+		(st["empty"] as Dictionary).erase(key)
+		var gone := {}
+		for f: Dictionary in st["funerals"]:
+			if int(f["person"]) == pid:
+				gone[int(f["n"])] = true
+		for list: String in ["funerals", "graves", "news"]:
+			st[list] = (st[list] as Array).filter(func(r: Dictionary) -> bool: return not gone.has(int(r.get("n", -1))))
+		st["rev"] = int(st["rev"]) + 1
+		store.extra[pid]["key"] = StringName(key)
+		store._touch("extra", pid)
+		var word := E.event_kind(&"Death")
+		for ev: int in store.events.keys():
+			if int(store.events[ev].kind) == word and int(store.events[ev].actors[0][0]) == pid:
+				for who: int in store.info:
+					var rows: Array = store.info[who]
+					var kept := rows.filter(func(r: Dictionary) -> bool: return int(r.event) != ev)
+					if kept.size() != rows.size():
+						store.info[who] = kept
+						store._touch("info", who)
+				store.events.erase(ev)
+				store._touch("events", ev)
+	store.persons[pid].flags = int(store.persons[pid].flags) | E.P_ALIVE
+	store.persons[pid].death_tick = -1
+	store._touch("persons", pid)
+	return true
 
 
 static func _townsman(store: Object, id: int) -> bool:
@@ -437,11 +512,11 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 	var late := holder(st, key)
 	var late_age := age_of(st, key, day)
 	var sworn := key in ((cfg()["sworn"] as Dictionary)["keys"] as Array)
-	var kin := not sworn and _surname(String(late["name"])) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
+	var kin := not sworn and _family(late) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
 	var sex := "f" if _draw(seed, "heir_sex", day, 0, 0, 1) == 0 else "m"
 	var age := _draw(seed, "heir_age", day, 0, 20, 33)
 	var first := ""
-	var family := _surname(String(late["name"])) if kin else ""
+	var family := _family(late) if kin else ""
 	var born := day - age * YEAR - _draw(seed, "heir_born", day, 0, 0, YEAR - 1)
 	var grown: Array = st["grown"]
 	if not kin and not grown.is_empty():             # one who played at the well as a child
@@ -450,6 +525,9 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 		family = _surname(String(g["name"]))
 		sex = String(g["sex"])
 		born = int(g["born"])
+	if (cfg()["outside"] as Dictionary)["people"].has(key) and sex != String(late["sex"]):      # her yard is spoken of as a woman's
+		sex = String(late["sex"])
+		first = ""
 	if first == "":
 		first = _pick_name(st, store, seed, sex, day, 2)
 	if family == "":
@@ -696,6 +774,8 @@ static func plan(st: Dictionary, key: String, day: int, minute: int) -> Dictiona
 		return {}
 	if (st["empty"] as Dictionary).has(key):
 		return {"zone": "homes", "activity": "asleep", "source": "lives:empty"}
+	if (st.get("fallen", {}) as Dictionary).has(key):      # killed today (TownDead): the post is empty from that hour
+		return {"zone": "homes", "activity": "asleep", "source": "lives:fallen"}
 	var gone: Dictionary = st.get("away", {})          # out on the road with a player (ValleyFriends); somebody may mind the post
 	if gone.has(key):
 		return {"zone": "homes", "activity": "asleep", "source": "lives:away"}

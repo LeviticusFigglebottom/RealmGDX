@@ -325,7 +325,7 @@ func _run() -> void:
 		and director_mood_after == &"victory_flourish"
 		and toasts_post_chorus > toasts_pre_chorus
 		and board_post_chorus > board_pre_chorus
-		and String(chorus_res.get("chorus_verse", "")).contains("Chorus #1"),
+		and String(chorus_res.get("chorus_verse", "")) != "" and not String(chorus_res.get("chorus_verse", "")).contains("#"),
 		"Lead Dusk Drinking Chorus triggers live victory_flourish on AdaptiveMusicDirector & posts Chronicle verse",
 		"director_mood=%s board=%d->%d" % [String(director_mood_after), board_pre_chorus, board_post_chorus])
 

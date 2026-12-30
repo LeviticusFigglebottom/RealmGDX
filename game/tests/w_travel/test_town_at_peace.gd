@@ -36,7 +36,7 @@ func _armed(v: LivingValley) -> Array:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
-		if not (n is Node3D) or not n.has_method(&"held") or v.player_actor.is_ancestor_of(n) or not (n as Node3D).is_visible_in_tree():
+		if not (n is Node3D) or not n.has_method(&"held") or n is PoiBodyStand or v.player_actor.is_ancestor_of(n) or not (n as Node3D).is_visible_in_tree():
 			continue
 		var it := n.call(&"held", &"weapon_r") as Node3D
 		if it == null or not is_instance_valid(it) or Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z).length() > TOWN_M:

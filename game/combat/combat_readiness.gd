@@ -98,6 +98,8 @@ static func knows_of_him(row: Dictionary) -> bool:
 		return false
 	if bool(row.get("aggro", false)):
 		return true
+	if bool(row.get("bystander", false)):
+		return false                # a townsman, a guest: he can be struck, he is nobody's foe
 	return bool(row.get("aware", true)) and not state in ["idle", "asleep", "sleeping", "patrol"]
 
 

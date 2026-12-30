@@ -276,7 +276,7 @@ func _run() -> void:
 	var press1 := act.perform_action("knucklebones_table", "press_double", 0)
 	var press_ok := bool(press1.get("ok", false)) \
 		and act.get_slot_silver(0) == silver_pre_press - 5 \
-		and String(press1.get("outcome", "")) in ["PRESSED", "BUST"]
+		and String(press1.get("outcome", "")) in ["Doubled", "BUST"]
 	gate("G14", press_ok, "Press / Double Stakes escrows matching pot & resolves deterministic press/bust",
 		"outcome=%s total=%d pot=%d" % [press1.get("outcome", ""), int(press1.get("player_total", 0)), int(press1.get("current_pot", 0))])
 
@@ -340,28 +340,16 @@ func _run() -> void:
 	# ==========================================================================
 	print("-- Part 4: Flagon Hearthside Bounty & Rumour Post (G18-G22)")
 
+	# The post's bills are those of the journey's own notice board (QA AUDIT_13, row 2; test_n_hall_board has them): this inn stands in no journey.
 	var insp_res := act.perform_action("inn_bounty_post", "inspect_valley_contracts", 0)
-	gate("G18", bool(insp_res.get("ok", false)) and (insp_res.get("contracts", []) as Array).size() == 3 and int(insp_res.get("inspections", 0)) == 1,
-		"Read the bills lists all 3 posted valley notices",
-		"count=%d" % (insp_res.get("contracts", []) as Array).size())
-
-	var acc_res := act.perform_action("inn_bounty_post", "accept_road_salt_contract", 0)
-	var q_entry0: Dictionary = sc.quest_log.get_entry(0, ActivitiesT.ROAD_SALT_QUEST_ID)
-	var board0: Array = sc.notice_feed.get_notice_board(0, int(b.store.settlement_id))
-	gate("G19", bool(acc_res.get("ok", false)) and bool(acc_res.get("quest_log_accepted", false))
-		and not q_entry0.is_empty() and String(q_entry0.get("status", "")) == "active"
-		and not board0.is_empty(),
-		"Accept Road-Salt Escort Notice writes live quest into inn_evening.quest_log & NoticeFeed board",
-		"title='%s' board_items=%d" % [q_entry0.get("title", ""), board0.size()])
-
-	var acc_dup := act.perform_action("inn_bounty_post", "accept_road_salt_contract", 0)
-	var q_entry1_before: Dictionary = sc.quest_log.get_entry(1, ActivitiesT.ROAD_SALT_QUEST_ID)
-	var acc_s1 := act.perform_action("inn_bounty_post", "accept_road_salt_contract", 1)
-	var q_entry1_after: Dictionary = sc.quest_log.get_entry(1, ActivitiesT.ROAD_SALT_QUEST_ID)
-	gate("G20", bool(acc_dup.get("already_accepted", false)) and q_entry1_before.is_empty()
-		and bool(acc_s1.get("quest_log_accepted", false)) and not q_entry1_after.is_empty(),
-		"Road-Salt contract is idempotent per slot and strictly isolated between Slot 0 & Slot 1",
-		"slot0_dup=%s slot1_added=%s" % [str(acc_dup.get("already_accepted", false)), str(not q_entry1_after.is_empty())])
+	gate("G18", bool(insp_res.get("ok", false)) and (insp_res.get("contracts", [0]) as Array).is_empty() and int(insp_res.get("inspections", 0)) == 1 and String(insp_res.get("detail", "")) != "",
+		"In an inn without a journey no bill hangs on the post, and it says so", String(insp_res.get("detail", "")))
+	var n_log0: int = sc.quest_log.get_entries(0, "active").size()
+	var acc_res := act.perform_action("inn_bounty_post", "take_bill", 0)
+	gate("G19", not bool(acc_res.get("ok", true)) and String(acc_res.get("detail", "")) != "" and sc.quest_log.get_entries(0, "active").size() == n_log0,
+		"Nothing is taken where nothing hangs, and the journal has no job without one", str(acc_res.get("badge", "")))
+	var acc_s1 := act.perform_action("inn_bounty_post", "take_bill", 1)
+	gate("G20", not bool(acc_s1.get("ok", true)), "Nor for another player")
 
 	var r_before: int = sc.quest_log.get_rumors(0).size()
 	var pin_res := act.perform_action("inn_bounty_post", "pin_local_rumour", 0)
@@ -528,8 +516,6 @@ func _run() -> void:
 		"slot1_final": act.get_slot_state(1),
 		"activities_digest": digest_before,
 		"knucklebones_6_hands": outcomes_a,
-		"quest_accepted_s0": String(q_entry0.get("quest_id", "")),
-		"quest_accepted_s1": String(q_entry1_after.get("quest_id", "")),
 		"skin_id": act.get_modal_skin_id(),
 	}
 

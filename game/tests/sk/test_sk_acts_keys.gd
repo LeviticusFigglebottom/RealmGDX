@@ -65,6 +65,9 @@ class Yard:
 	func fight_loadout(_s: int) -> WeaponLoadoutController:
 		return weapon_loadout
 
+	func fight_archetype(_s: int) -> String:
+		return String(weapon_loadout.get_active_loadout().get("archetype", "arming_sword"))
+
 	func fight_foes(_s: int) -> Variant:
 		return combat_encounters
 

@@ -493,9 +493,14 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 	var base := _step_base(gr, weight, fast)
 	if not has_base(base):
 		return {}
-	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": float(st.get("crouch_db", -6.0)) if low else 0.0, "slot": slot, "pitch": (0.95 if weight == "heavy" else 1.0) if fast else 1.0})
+	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": (0.95 if weight == "heavy" else 1.0) if fast else 1.0})
 	_gear(String(ears.load.get("gear", "")), pos, 900000 + slot, low)
 	return _own(r)
+
+
+## Damp earth takes the crack out of a step: so much quieter it is.
+func _damp_db(ground: String) -> float:
+	return float((cfg.get("steps", {}) as Dictionary).get("damp_db", -3.5)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 0.0
 
 
 func _step_base(ground: String, weight: String, run: bool) -> String:
@@ -543,6 +548,13 @@ func ground_at(at: Vector3, told := "dirt") -> String:
 		out = String((g.get("by_mat", {}) as Dictionary).get(mat_name, out))
 	if mat_name in (g.get("leaves_mat", []) as Array) and facts.season in (g.get("leaves_in", []) as Array):
 		out = "leaves"
+	if facts.lies != &"?":                  # the weather's own ground says it, not a guess by season and rain (cloud WE)
+		var soft := out in (g.get("snow_on", []) as Array)
+		if facts.lies == WeatherActs.LIES_SNOW and soft:
+			return "snow"
+		if facts.lies == WeatherActs.LIES_SLUSH and soft or facts.lies == WeatherActs.LIES_MUD and out in (g.get("wet", []) as Array):
+			return "mud"
+		return out
 	if out in (g.get("snow_on", []) as Array) and facts.temp_c < 0.0 and (facts.weather in (g.get("snow_weather", []) as Array)
 			or (facts.season == "winter" and facts.biome in (g.get("snow_biomes", []) as Array))):
 		return "snow"
@@ -586,7 +598,8 @@ func _feet(dt: float) -> void:
 		var prop := String(a.get(&"held_r")) if a.get(&"held_r") != null else ""
 		var guard := prop in (st.get("guard_props", []) as Array)
 		var weight := "heavy" if guard or prop in (st.get("load_props", []) as Array) else ("light" if String(a.get(&"age")) in ["child", "elder"] else "common")
-		play(&"step", _step_base(ground_at(p), weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": -4.0 if String(a.get(&"age")) == "child" else 0.0})
+		var gr := ground_at(p)
+		play(&"step", _step_base(gr, weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr)})
 		if guard:
 			_gear("mail", p, id)
 
@@ -745,9 +758,12 @@ func what_is(thing: Object, normal: Vector3, at: Vector3) -> String:
 ## Arrows that strike no body (one that does is told by the blow itself).
 func _arrows() -> void:
 	var list: Variant = ws.host.get(&"_active_projectiles") if ws != null and ws.host != null else null
-	if not (list is Array):
-		return
-	for p: Variant in (list as Array):
+	var both: Array = (list as Array).duplicate() if list is Array else []
+	var foes: Variant = ws.host.get(&"combat_encounters") if ws != null and ws.host != null else null
+	if foes is ValleyCombatEncounters and is_instance_valid(foes):      # (theirs are kept elsewhere than his)
+		for rec: Dictionary in (foes as ValleyCombatEncounters)._enemy_arrows:
+			both.append((foes as ValleyCombatEncounters)._live_arrow(rec))
+	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
 
@@ -1141,6 +1157,9 @@ func hear(what: String, pos: Vector3) -> void:
 		door(what.substr(5), pos)
 		if what == "door:locked":
 			caption("locked", pos)
+		return
+	if what.begins_with("work:"):                       # the hero's own work, by a row of `shifts`
+		own_hands(StringName(what.substr(5)), pos, facts.slot)
 		return
 	if what == "cheer":
 		play(&"cheer", "pe_cheer", pos)

@@ -414,10 +414,22 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Array) -> void:
 	post_bounty(slot, ev)
 	var k := String(rec.get("kind", ""))
-	var grave := k == "Arson" or k == "Kill" or String(rec.get("from", "")) == "inn"
-	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if grave else HUE_M)
+	var grave := k == "Arson" or k == "Kill"
+	# Who was struck himself is not the one who is called: another of the watch, the captain at a grave crime, and only when there is
+	# nobody else he, as long as he stands.
+	var hit := int(rec.get("victim", 0))
+	var up := observers.filter(func(o: Dictionary) -> bool: return not bool(o.get("lies", false)))
+	var others := up.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) != hit or hit == 0)
+	var at: Vector3 = rec.get("pos", Vector3.ZERO)
+	var agent := int(rec.get("agent", 0))
+	var guard := _nearest_guard(others, at, agent, INF if grave else HUE_M)
 	if guard == "" and grave:
 		guard = captain_key(ev)
+		var cap := int((store() as Object).call(&"person_by_key", StringName(guard))) if guard != "" else 0
+		if cap != 0 and (cap == hit or observers.any(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == cap and bool(o.get("lies", false)))):
+			guard = ""
+	if guard == "" and k != "Kill":
+		guard = _nearest_guard(up, at, agent, HUE_M)
 	if guard != "":
 		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
 		# session without bodies keeps the old chain (the nightly report).
@@ -613,6 +625,13 @@ func raise_hue(slot: int) -> int:
 	return q.size()
 
 
+## Somebody who saw `ev` has run to `guard` and tells him (TownFighters): the cry reaches him now, on his ear and nobody else's.
+func fetch(slot: int, guard: String, ev: int, teller: int) -> void:
+	if not _hue.has(slot):
+		_hue[slot] = []
+	(_hue[slot] as Array).append({"guard": guard, "ev": ev, "teller": teller})
+
+
 func _nearest_guard(observers: Array, at: Vector3, agent: int, within := HUE_M) -> String:
 	var s: Object = store()
 	var best := ""
@@ -699,7 +718,8 @@ func _usual_fine(ev: int) -> int:
 ## Cloud X friends: `teller` (a Person), who was there, goes to the captain of the watch and says who did crime `ev`. What
 ## nobody had a name for has one now; it goes on the sheet like any other and the captain has it from an eyewitness.
 ## Returns the bounty added, -1 when it is answered, posted already or no crime.
-func inform(slot: int, ev: int, teller: int) -> int:
+## `to`: the guard who hears it, the captain when it is nobody in particular; a guard who was struck himself is teller and hearer.
+func inform(slot: int, ev: int, teller: int, to := ValleyDeeds.WATCH_CAPTAIN_KEY) -> int:
 	var s: Object = store()
 	if s == null or not s.events.has(ev) or is_answered(slot, ev) or not PeopleSim._is_crime_event(s.events[ev], s):
 		return -1
@@ -722,7 +742,7 @@ func inform(slot: int, ev: int, teller: int) -> int:
 	var added := post_bounty(slot, ev)
 	if not _hue.has(slot):
 		_hue[slot] = []
-	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": teller})
+	(_hue[slot] as Array).append({"guard": to, "ev": ev, "teller": teller})
 	return added
 
 
@@ -807,7 +827,27 @@ func answer_all(slot: int) -> int:
 			_mark_answered(slot, ev)          # served: a late report of it is old news (QA R3-C8)
 	_blaze.erase(slot)
 	_st(slot).erase("word_until")
+	_unmark(slot)
 	return removed
+
+
+## The way back from being an outlaw: the mark a witnessed killing (or a beaten watchman) sets on him is taken off when
+## nothing is left to answer for: no open charge in any town, no guard with a warrant, no banishment by the assize. So it
+## goes with the last fine, the last hour of a sentence's charges, a pardon, or when the bounty has worn off by the day.
+func _unmark(slot: int) -> void:
+	var c := cc(slot)
+	var d := deeds()
+	var s: Object = store()
+	if c == null or d == null or s == null:
+		return
+	var pid := int(d.call(&"person_of", slot))
+	if not s.persons.has(pid) or int(s.persons[pid].flags) & E.P_OUTLAW == 0:
+		return
+	if not open_charges(slot).is_empty() or not (d.call(&"arrest_goal", slot) as Dictionary).is_empty() \
+			or not (c.trials.exiled_factions_by_slot.get(slot, []) as Array).is_empty():
+		return
+	s.persons[pid].flags = int(s.persons[pid].flags) & ~E.P_OUTLAW
+	s._touch("persons", pid)
 
 
 func bounty(slot: int) -> int:
@@ -825,6 +865,7 @@ func forgive(slot: int, ev: int) -> void:
 	if s != null and s.events.has(ev):
 		PeopleSim._close_warrant(s, ev)
 	_mark_answered(slot, ev)
+	_unmark(slot)
 
 
 ## Cloud WE: whether the watch or the court has had its due for deed event `ev` (a fine paid, a sentence begun, a verdict);
@@ -895,7 +936,7 @@ func charge_word(ch: Dictionary) -> String:
 		return ScreenWords.w("valley.law.resisting_the_watch")
 	var subtype := String(ch.get("subtype", ""))
 	var kind := String(ch.kind)
-	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, "horse"]) and kind != "IllegalCasting":
+	if not (subtype in [ESCAPE_SUBKIND, ValleyService.DEED_SUBKIND, SiegeTurncoat.SUBKIND, "horse"]) and kind != "IllegalCasting":
 		var s: Object = store()
 		if s != null and s.events.has(int(ch.get("ev", 0))):
 			return Judge.charge_word(s, s.events[int(ch.ev)])
@@ -1054,7 +1095,9 @@ func answer_charges(slot: int, charges: Array) -> int:
 		if int(ch.get("ev", 0)) != 0 and s != null:
 			PeopleSim._close_warrant(s, int(ch.ev))
 	_st(slot).erase("word_until")
-	return c.trials.resolve_crimes(slot, ids)
+	var n := c.trials.resolve_crimes(slot, ids)
+	_unmark(slot)
+	return n
 
 
 ## Resisting the watch (the arrest card's "Resist"): an assault on the guard, charged like any crime (on the sheet,
@@ -2186,6 +2229,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 				closed += 1
 	else:
 		c.trials.bounty_by_slot[slot] = mini(int(c.trials.bounty_by_slot.get(slot, 0)), cap)
+	_unmark(slot)
 	var st := _st(slot)
 	st["trials"] = int(st["trials"]) + 1
 	var sent := {}
@@ -2210,6 +2254,31 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	_journal(slot, ScreenWords.w("valley.law.before_the_assize"), line)
 	return {"ok": true, "verdict": verdict, "docket": dk, "fine": fine, "charges": charges, "purse_before": before, "warrants_closed": closed,
 		"sentence": sent, "witnesses": wit.size(), "line": line}
+
+
+## Struck down by the watch, or by those before whom he killed, he is theirs: the bench hears it while he lies there, he pays what
+## it lays on him and comes to in the cell. {} when nothing is charged; {line, cell: whether he is behind the gate}.
+func taken(slot: int, guard: String) -> Dictionary:
+	sync_warrant(slot)
+	charge_known(slot)
+	var charges := charges_here(slot)
+	if charges.is_empty() or serving(slot):
+		return {}
+	var fine := fine_due(slot, charges)
+	var killed := charges.any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill")
+	var cause := int(charges[0].ev)
+	for ch: Dictionary in charges:
+		cause = int(ch.ev) if String(ch.kind) == "Kill" else cause
+	var by := ScreenWords.w("valley.law.taken_by_of_the_watch", {"guard_name": guard}) if guard != "" else ScreenWords.w("valley.law.taken_by_the_watch")
+	var r := stand_trial(slot, killed)          # over a dead man there is nothing to deny
+	var line := String(r.get("line", ""))
+	if not bool(r.get("ok", false)):
+		on_arrest(slot, {"outcome": "jailed", "fine": fine, "guard": {"guard_name": guard, "cause": cause}})
+		line = ScreenWords.w("valley.law.locked_up_for", {"what": charge_words(slot, charges)})
+	elif killed and not serving(slot):          # a purse alone buys nobody out of a killing
+		start_sentence(slot, sentence_hours(slot, fine), by, cause)
+		line += " " + ScreenWords.w("valley.law.and_the_cell_for_it")
+	return {"line": line, "cell": serving(slot), "verdict": String(r.get("verdict", "")), "fine": int(r.get("fine", 0)), "killed": killed}
 
 
 static func verdict_words(v: String) -> String:
@@ -2237,6 +2306,11 @@ const HELD := "held"            # in the lock-up until the bench sits: no senten
 const STOCKS := "stocks"
 const GAOL := "gaol"
 const KINDS := [HELD, STOCKS, GAOL]
+
+
+## Is somebody under this behind the lock-up's door (and not in the stocks before everybody)?
+static func is_kept(what: String) -> bool:
+	return what == HELD or what == GAOL
 
 
 func _people() -> Array:
@@ -2328,6 +2402,7 @@ func decay(slot: int) -> Dictionary:
 		if ev != 0 and s != null:
 			PeopleSim._close_warrant(s, ev)
 			closed += 1
+	_unmark(slot)                                 # (older journeys carry a mark nothing ever took off: gone on their next day)
 	for sid: String in HEAT_FLOOR.keys():
 		var syn: Dictionary = c.underworld.get_syndicate(sid)
 		if not syn.is_empty():
@@ -2438,5 +2513,6 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if dd.has("atoned_day"):      # optional: no penance yet
 		_slots[s]["atoned_day"] = int(dd["atoned_day"])
 	_blaze.erase(s)
+	_hue.erase(s)                # a cry of the evening that is undone reaches nobody
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}

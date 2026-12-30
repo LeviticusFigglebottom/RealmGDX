@@ -201,9 +201,10 @@ func _test_live_soundbank_folk_people() -> void:
 				m.set(&"left", 0.0)
 			pv._someone_speaks({"laugh_in": 1, "throats": 36})
 		return (pv.said as Array).size() - was
-	var loud: int = babble.call(false)
+	# The talk first: a few voices fill every player there is, and then it would be still without any rule.
 	var still: int = babble.call(true)
-	_ok("VC5", "while somebody talks with him no neighbour laughs or babbles; before, they do", loud > 0 and still == 0, "%d before, %d in the talk" % [loud, still])
+	var loud: int = babble.call(false)
+	_ok("VC5", "while somebody talks with him no neighbour laughs or babbles; after it, they do", loud > 0 and still == 0, "%d in the talk, %d after" % [still, loud])
 
 	host.free()
 	await process_frame

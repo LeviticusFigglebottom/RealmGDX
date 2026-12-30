@@ -340,6 +340,8 @@ func _rest() -> int:
 		if v.hud.prompt_text().contains("Rest at the tavern"):
 			break
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	await key(KEY_E)
 	await LJ.answer_inn(self, v)                 # the Flagon asks first (lane N time): "Take a room for the night"
 	await frames(6)
@@ -439,7 +441,7 @@ func _check_stand(n: int, rec: Dictionary) -> void:
 	var first := "" if w.is_empty() else String(store().first_name(int(w[0])))
 	var rule_ok := (said.begins_with("Nobody") if w.is_empty() else said.begins_with(first + " saw you"))
 	_ok("THEFT", "theft %d: the witness rule spoken (\"Nobody saw you\" / \"<Name> saw you\") as the deed recorded it" % n, rule_ok, said)
-	var truthful := (said.contains("knows your face") == (w.is_empty() and knows)) and (said.contains("The cry reaches") == (hue != ""))
+	var truthful := (said.contains("knows your face") == (w.is_empty() and knows)) and ((said.contains("The cry reaches") or said.contains("is of the watch, and will come")) == (hue != ""))
 	_ok("THEFT", "theft %d: what it says of the watch is the record's (the keeper's memory, the hue and cry)" % n, truthful,
 		"knows=%s hue='%s'" % [str(knows), hue])
 

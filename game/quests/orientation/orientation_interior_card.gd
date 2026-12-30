@@ -3,7 +3,8 @@ extends Node
 ## The orientation card inside an interior (the Sunken Flagon's inn scene, entered by its door): the valley's line is
 ## read once from the realm-travel snapshot the launcher keeps (`active_journey.valley_snapshot`), and the current
 ## step goes on the interior's orientation card instead of the five arrival beats. Read-only: the line moves in the
-## valley (the door's way back out counts Marta's welcome there). One-line hook: `OrientationInteriorCard.tick(self)`
+## valley (the door's way back out counts Marta's welcome there); her welcome in here turns this card's own copy of it to
+## the next step (`marta_spoke`), so it does not ask for what he has just had. One-line hook: `OrientationInteriorCard.tick(self)`
 ## in the interior's `_process`. Per local slot; no singletons.
 
 const NODE_NAME := "OrientationInteriorCard"
@@ -12,6 +13,7 @@ const LineT := preload("res://quests/orientation/orientation_line.gd")
 var host: Node = null
 var beat: Dictionary = {}
 var _done := false
+var _copy: LineT = null
 
 
 static func tick(interior: Node) -> void:
@@ -32,6 +34,7 @@ static func reset(interior: Node) -> void:
 		var c := n as OrientationInteriorCard
 		c._done = false
 		c.beat = {}
+		c._copy = null
 	var orch: Variant = interior.get(&"world_hud") if interior != null else null
 	if orch != null and is_instance_valid(orch) and (orch as Object).get(&"onboarding_overlay") != null:
 		var slot := int(interior.get(&"local_slot")) if interior.get(&"local_slot") != null else 0
@@ -73,12 +76,30 @@ func _sync() -> void:
 		return
 	if String(beat.get("step_id", "")) == "offer":
 		beat = l.beat(slot, Callable(self, &"_resolve")) if l.begin(slot) else beat
+	_copy = l
+	_show(slot, orch)
+
+
+## Marta has answered him in here (InnEvening._with_room).
+static func marta_spoke(interior: Node) -> void:
+	var c := interior.get_node_or_null(NODE_NAME) as OrientationInteriorCard
+	if c == null or c._copy == null or not (String(c.beat.get("step_id", "")) in ["arrival", "welcome"]):
+		return
+	var slot := int(interior.get(&"local_slot"))
+	c._copy.record(slot, "at_flagon")
+	c._copy.record(slot, "welcomed")
+	c.beat = c._copy.beat(slot, Callable(c, &"_resolve"))
+	if not c.beat.is_empty():
+		c._show(slot, interior.get(&"world_hud"))
+
+
+func _show(slot: int, orch: Object) -> void:
 	# Inside, the card only informs: both buttons put it away (the choices are made outside, or in the journal).
 	beat["next_label"] = "Hide"
 	beat["next_action"] = "hide"
 	beat["dismiss_label"] = "Hide"
 	beat["dismiss_action"] = "hide"
-	var ov: Object = (orch as Object).get(&"onboarding_overlay")
+	var ov: Object = orch.get(&"onboarding_overlay")
 	ov.call(&"set_quest_beat", slot, beat)
 	if ov.has_signal(&"quest_beat_action") and not ov.is_connected(&"quest_beat_action", _on_action):
 		ov.connect(&"quest_beat_action", _on_action)

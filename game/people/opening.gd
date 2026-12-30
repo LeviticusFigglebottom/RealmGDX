@@ -63,7 +63,7 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 	var tie := {"kind": tie_kind, "partner": partner}
 	if partner != 0:
 		_write_tie(s, player, partner, tie_kind, bg.tie, tie)
-	var hook := String(bg.get("hook", ""))
+	var hook := String(bg.get("hook", "")).replace("{who}", s.first_name(partner) if partner != 0 else "")
 	if partner == 0:
 		hook = ""
 	elif hook == "" or not _partner_matches_preset(s, partner, bg.tie.get("partner", [])):

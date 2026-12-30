@@ -137,6 +137,7 @@ func _stand(v: LivingValley, p: Vector3, look_at: Vector3) -> void:
 	var yaw := atan2(look_at.x - p.x, look_at.z - p.z)
 	v.player_actor.rotation.y = yaw
 	v.player_actor.face_yaw = yaw
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	for _i in 1800:                                  # the country holds him until the ground there is live: no key acts till then
 		if not v.world.is_held(v.player_actor):
 			break
@@ -276,6 +277,37 @@ func _rest_at_inn(v: LivingValley) -> int:
 	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	if FlagonDoor.of(v).own_hall() and not AwayTown.is_away(v):      # a journey of the town's own hall: the bed is asked for at the bar
+		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
+	if AwayTown.is_away(v):              # another town's inn: its own card has the beds, for the evening
+		var rest := ValleyRest.of(v)
+		if rest.open_wait() and rest.choice_ids().has("wait_dusk"):
+			rest._card.choice_selected.emit("wait_dusk")
+			await _frames(3)
+		elif rest.card_open():
+			rest._card.choice_selected.emit("leave")
+			await _frames(3)
+		# Whoever stands beside him has the key: he goes where the words are the inn's own.
+		var bar := FlagonDoor.of(v).rest_point(Vector3.ZERO)
+		var bed: Vector3 = FlagonHall.of(v).at("bed")
+		for i in 40:
+			var a := float(i) * 2.4
+			var by := bar + Vector3(cos(a), 0.0, sin(a)) * minf(0.05 * float(i), 1.2)
+			await _stand(v, by, bed)
+			await _frames(15)
+			if v.hud.prompt_text().contains("Take a room"):
+				break
+		await _press_action(&"interact")
+		await _frames(3)
+		_click(v, "beds")
+		await _frames(3)
+		for id: String in _card_ids(v):
+			if id.begins_with("buy:") and _click(v, id):
+				break
+		await _frames(3)
+		_click(v, "leave")
+		await _frames(3)
+		return int(v.session.chronicle.call(&"get_tick")) - t0
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
@@ -660,7 +692,9 @@ func _the_bank() -> void:
 		var nights := 0
 		for _n in 30:
 			nights += 1
-			await _rest_at_inn(v)
+			var slept := await _rest_at_inn(v)
+			if nights <= 9:
+				print("    night %d: %d minutes, %s | %s" % [nights, slept, v.hud.prompt_text(), _card_text(v).replace("\n", " | ").left(200)])
 			rt.tick()
 			if int(rt.bank_state(slot).get("debts", 0)) > 0:
 				break

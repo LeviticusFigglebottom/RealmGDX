@@ -42,6 +42,7 @@ var _lamp: Node3D = null
 var _goal := Vector3.INF
 var _spot_cache: Dictionary = {}
 var _spot_world_id := 0
+var _spot_rev := -1                   # EarthLedger.ground_rev they were asked at
 var _deep_sid := 0
 var _deep_val := 0
 
@@ -106,8 +107,9 @@ func _deep_of(s: Object) -> int:
 func _spot_cached(lv: Node, id: String) -> Vector3:
 	var w: Variant = lv.get(&"world")
 	var wid := (w as Object).get_instance_id() if w is Object and is_instance_valid(w) else 0
-	if wid != _spot_world_id:
+	if wid != _spot_world_id or _spot_rev != EarthLedger.ground_rev:
 		_spot_world_id = wid
+		_spot_rev = EarthLedger.ground_rev
 		_spot_cache.clear()
 	if wid != 0 and _spot_cache.has(id):
 		return _spot_cache[id] as Vector3
@@ -426,6 +428,29 @@ static func below_prompt(lv: LivingValley) -> String:
 		return ""
 	self_w._show_lamp(lv, true)
 	return String((WaysDown.job("lamp")["below"] as Dictionary)["prompt"]) if lamp_pos(lv.world).distance_to(lv.player_actor.global_position) <= LAMP_REACH_M else ""
+
+
+static var planted_only_out := false      # tests: as it was, below the mark is the way out whatever he came for
+
+
+## Where job `id` leads him now: to whoever asks or waits, to the door, and in the barrow to the thing he came for. Vector3.INF
+## when it leads nowhere.
+static func goal_of(lv: Node, id: String) -> Vector3:
+	var state := WaysDown.job_state(_session(lv), _slot(lv), id)
+	if state in ["heard", "found"]:
+		return spot(lv, id)
+	if state != "taken":
+		return Vector3.INF
+	var w := lv.get(&"world") as ValleyWorld
+	var hero: Variant = lv.get(&"player_actor")
+	var door := String(WaysDown.job(id)["door"])
+	if not planted_only_out and door_pos(lv, door) == w.barrow_pos and is_instance_valid(hero) and ValleyWorld.dungeon_slot_at((hero as Node3D).global_position) == 0:
+		match String(WaysDown.job(id)["goal"]):
+			"lamp":
+				return lamp_pos(w)
+			"stone":
+				return w.barrow_end.stone_at if w.barrow_end != null else Vector3.INF
+	return door_pos(lv, door)
 
 
 ## True when the key took up the lamp. The stone and the chest stay the barrow's own: that he stood there is remembered.

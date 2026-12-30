@@ -4,6 +4,8 @@ extends SceneTree
 ##   KT1  4.4 m before the Flagon's door the HUD is empty, and E does nothing: no hour, no copper, no card
 ##   KT2  where the words "Rest at the tavern" stand, E asks: a card with the price and the hour he wakes; "Not now"
 ##        and Esc cost nothing
+##        (KT1 to KT4, KT7 and KT8 in a journey from before the town's own hall, whose bed is let at the door)
+##   KT2c a journey of today: the bed's words stand at the bar and not on the step; E asks there, "Not now" costs nothing
 ##   KT3  a purse too light for the room cannot press "sleep"
 ##   KT4  "sleep" takes the room's price once and he wakes at the hour the card named
 ##   KT5  all round the Flagon's door, the forge, the barrow's stair and every place of the valley that owns the key
@@ -15,8 +17,12 @@ extends SceneTree
 ##   KT8  the key asks anew before it acts, so the words are never those of a moment ago
 ##   KT9  a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so
 ##   KT10 PLANTED FAULT: the old wider reach back (LivingValley.planted_old_reach): KT5's own sweep catches it
+##   KT11 asked a piece a frame (LivingValley.ask_step) he reads the same words as asked all at once, wherever he stands; the last
+##        piece is the fifth. PLANTED FAULT: a piece left out (LivingValley.planted_ask_short) is seen
 ## test_key_as_told_country runs the same sweep with the country on.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
+
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 
 var _p := 0
 var _f := 0
@@ -55,6 +61,7 @@ func _stand(p: Vector3, look: Vector3) -> void:
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _settle(3)
 
 
@@ -62,6 +69,7 @@ func _stand_below(p: Vector3, look: Vector3) -> void:
 	lv.world.teleport_player(lv.player_actor, p + Vector3(0.0, 0.1, 0.0))
 	lv.player_actor.velocity = Vector3.ZERO
 	lv.player_actor.face_yaw = atan2(look.x - p.x, look.z - p.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _settle(8)
 
 
@@ -205,6 +213,50 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 	return {"silent": silent, "bad": bad, "seen": seen}
 
 
+## Round every place the words of the pieces against the words of the whole: {n, worded, differ, frames}.
+func _pieces(places: Array) -> Dictionary:
+	var r := {"n": 0, "worded": 0, "differ": [], "steps": {}}
+	for place: Array in places:
+		for k in 8:
+			var a := TAU * k / 8.0
+			var c: Vector3 = place[1]
+			await _stand(c + Vector3(sin(a), 0.0, cos(a)) * (1.2 + 0.4 * (k % 4)), c)
+			await _settle(3)                  # he stands: the road's quiet lets everyone speak
+			var whole := lv.interact_prompt()
+			var got: Variant = null
+			var steps := 0
+			while got == null and steps < 50:
+				got = lv.ask_step()
+				steps += 1
+			r.n += 1
+			r.worded += int(whole != "")
+			r.steps[steps] = int(r.steps.get(steps, 0)) + 1
+			if got != whole:
+				(r.differ as Array).append("%s %d: '%s' for '%s'" % [place[0], k, got, whole])
+	return r
+
+
+## Places where ValleyLife's providers have something to say, two of each at most: walked for over the town and round it, for a list by hand
+## knew none of the second half of them.
+func _life_places() -> Array:
+	var life := ValleyLife.of(lv)
+	var out: Array = []
+	var had := {}
+	for gx in range(-90, 91, 5):
+		for gz in range(-90, 91, 5):
+			var at := Vector3(gx, lv.world.ground_y_at(gx, gz), gz)
+			for k in LivingValley.ASK_LIFE:
+				for c: Dictionary in life.candidates_part(lv, at, Vector3.FORWARD, k, LivingValley.ASK_LIFE):
+					var who := String(c["provider"])
+					var there: Variant = c.get("pos")
+					if not (there is Vector3) or int(had.get(who, 0)) >= 2 or out.any(func(o: Array) -> bool: return (o[1] as Vector3).distance_to(there) < 1.0):
+						continue
+					had[who] = int(had.get(who, 0)) + 1
+					out.append(["life %d, %s" % [k, who], there])
+	print("  life's places: ", out.map(func(o: Array) -> String: return o[0]))
+	return out
+
+
 ## The places of the valley that hear the key themselves, before the valley's own rule does.
 func _own_key_places() -> Array:
 	var out: Array = [["the board", ValleyDeeds.NOTICE_BOARD_POS], ["the granary", ValleyDeeds.GRANARY_POS],
@@ -230,6 +282,8 @@ func _run() -> void:
 	var e := FlagonDoor.of(lv).entry()
 	var door: Vector3 = e["door"]
 	var out: Vector3 = e["out_dir"]
+	var today := lv.session.rooms_rev
+	lv.session.rooms_rev = RoomsSwitch.OLD
 
 	await _stand(door + out * 4.4, door)
 	var w1 := _words()
@@ -269,11 +323,14 @@ func _run() -> void:
 	_ok("KT4", slept and _purse() == c2 - rate and _tick() > t2 and hour == 7 * 60 and _card() == null, "he sleeps when he says so: one price, awake at the hour named",
 		"%d -> %d copper, %d min on, %02d:%02d" % [c2, _purse(), _tick() - t2, hour / 60, hour % 60])
 	await _clear()
+	lv.session.rooms_rev = today
+	var bar := FlagonDoor.of(lv).rest_point(door)
+	await _at_the_bar(bar, door + out * 2.4, door)
 
 	var forge: Vector3 = lv.world.smithy_pos
 	var stair := lv.world.barrow_way_up()["pos"] as Vector3
 	var green := lv.world.world_pos(Vector3(lv.world.anchors.dungeon_portal))      # where its words stood by a grindstone
-	var old: Array = [["the Flagon", door], ["the forge", forge], ["the stair", stair], ["the green", green]]
+	var old: Array = [["the Flagon", door], ["the bar", bar], ["the forge", forge], ["the stair", stair], ["the green", green]]
 	var sw := await _sweep(old, [1.0, 2.5, 3.5, 4.5, 5.5, 6.8, 7.8, 9.0])
 	_ok("KT5", int(sw.silent) > 30 and (sw.bad as Array).is_empty(), "the old uses: where the HUD is empty E changes nothing (%d such spots)" % int(sw.silent), "%d bad: %s" % [(sw.bad as Array).size(), "; ".join((sw.bad as Array).slice(0, 5))])
 	var own := _own_key_places()
@@ -318,6 +375,7 @@ func _run() -> void:
 	if till > 0:                       # it is morning since he slept, and a bed is let from dusk
 		ValleyOrientation.pass_minutes(lv, till)
 		await _settle(6)
+	lv.session.rooms_rev = RoomsSwitch.OLD
 	await _stand(door + out * 2.4, door)
 	await create_timer(0.3).timeout
 	var n0 := lv.hud.asked
@@ -334,13 +392,46 @@ func _run() -> void:
 	lv.action_context_interact()
 	_ok("KT8", lv.hud.prompt_text().ends_with("Rest at the tavern"), "the key asks the world itself before it acts: the words are those of the act", "'%s'" % lv.hud.prompt_text())
 	await _clear()
+	lv.session.rooms_rev = today
 	await _foe_walks_by()
+
+	var all: Array = old + _own_key_places()
+	for id: String in ["smith", "duelist_ser_aldric"]:
+		if lv.combat_encounters._targets_by_id.has(id):
+			all.append([id, lv.combat_encounters._targets_by_id[id]["pos"]])
+	all.append_array(_life_places())
+	var pc := await _pieces(all)
+	var short: Array[int] = []
+	for k in LivingValley.ASK_LIFE:
+		LivingValley.planted_ask_short = k
+		short.append(((await _pieces(all)).differ as Array).size())
+	LivingValley.planted_ask_short = -1
+	_ok("KT11", (pc.differ as Array).is_empty() and int(pc.worded) >= 10 and (pc.steps as Dictionary).keys() == [5] and short.min() > 0,
+		"asked a piece a frame he reads what he reads asked all at once, and each piece of the life's left out is seen",
+		"%d stands, %d with words, pieces %s, differ %s; planted %s" % [pc.n, pc.worded, pc.steps, (pc.differ as Array).slice(0, 4), short])
 
 	lv.planted_old_reach = true
 	var sw10 := await _sweep(old, [4.5, 5.5])
 	lv.planted_old_reach = false
 	_ok("KT10", (sw10.bad as Array).size() > 0, "PLANTED FAULT: with the old wide reach back the sweep catches it", "%d of %d" % [(sw10.bad as Array).size(), int(sw10.silent)])
 	await _end()
+
+
+## Dusk in a journey of today: the step before the open door has no word of a bed, the bar has.
+func _at_the_bar(bar: Vector3, step: Vector3, door: Vector3) -> void:
+	ValleyOrientation.pass_minutes(lv, posmod(ValleyOrientation.SLEEP_FROM_HOUR * 60 - FlagonDoor.valley_minute_of_day(lv), 1440))
+	await _settle(6)
+	await _stand(step, door)
+	var outside := _words()
+	await _stand_below(bar, FlagonHall.of(lv).at("bed"))
+	var words := _words()
+	var before := _state()
+	await _key(KEY_E)
+	var asked := ValleyRest.of(lv).card_open() and ValleyRest.of(lv).choice_ids().has("sleep")
+	await _choose("leave")
+	_ok("KT2c", FlagonDoor.of(lv).own_hall() and not outside.to_lower().contains("rest at") and not outside.to_lower().contains("bed") and words.ends_with(ScreenWords.w("valley.hall.prompt_bed")) and asked and _state() == before,
+		"a journey of today: the bed is asked for at the bar, not on the step, and asking costs nothing", "'%s' | '%s' | asked %s | %s -> %s" % [outside, words, asked, before, _state()])
+	await _clear()
 
 
 func _end() -> void:

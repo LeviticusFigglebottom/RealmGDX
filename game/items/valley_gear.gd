@@ -57,6 +57,9 @@ func sync(now := true, sfx := false) -> void:
 	if gear == null or not gear.active():
 		return
 	_rev = gear.ledger.revision
+	var held := gear.in_hand()
+	if held != null and not _is_thrown(held):
+		_before_throw = held.item_id
 	var lo: WeaponLoadoutController = host.get("weapon_loadout")
 	gear.sync_loadout(lo)
 	if not now:
@@ -265,6 +268,8 @@ func _body_uses(r: Dictionary) -> void:
 			line += " " + String(r["meal_line"])
 			ValleyNeeds.of(host).after_meal(slot)
 		_say(line)
+		if String(r.get("use", "")) in ["drink", "bind"]:
+			WorldAudioBridge.told(host, "hand.drinks" if String(r["use"]) == "drink" else "hand.binds")
 
 
 func _say(line: String) -> void:
@@ -467,6 +472,7 @@ func drop(iid: int) -> Dictionary:
 		if _heap_at(h).distance_to(at) < 0.9 and (h["items"] as Array).size() < 12:
 			heap = String(h["id"])
 	var s: ValleySession = host.get("session")
+	WorldAudioBridge.told(host, "hand.sets", at)
 	return gear.drop(iid, {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}, heap)
 
 
@@ -492,10 +498,31 @@ func throw_in_hand() -> String:
 		if cell != 0:
 			gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
 		_next_in_hand = next.item_id
+	else:
+		_next_in_hand = _after_the_last()
 	return heap
 
 
 var _next_in_hand := 0
+var _before_throw := 0             # the weapon he last held that is not for throwing
+
+
+## The last of them has left him: back comes the weapon he held before, or, where nobody knows it (after a load), the first on
+## his keys that is not for throwing. 0: he owns none, and the hand stays empty.
+func _after_the_last() -> int:
+	var ids: Array = [_before_throw]
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		ids.append(int(gear.quick(c).get("item_id", 0)))
+	for id: int in ids:
+		var it := gear.item(id) if id != 0 else null
+		if it != null and GearCatalog.kind(it) == &"weapon" and not _is_thrown(it) and not gear.ledger.is_away(slot, id) \
+				and String(it.condition.get("state", "sound")) != "broken":
+			return id
+	return 0
+
+
+static func _is_thrown(it: ItemModel) -> bool:
+	return it.base_id.begins_with("wpn.thrown.")
 
 
 func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
@@ -540,23 +567,25 @@ static func _heap_at(h: Dictionary) -> Vector3:
 	return Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0 if mm is Array and (mm as Array).size() == 3 else Vector3(INF, 0.0, 0.0)
 
 
-func heap_near(pos: Vector3) -> Dictionary:
+## Of two heaps in reach the one he looks at (`fwd`; ZERO: the nearer).
+func heap_near(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
 	var best := {}
-	var best_d := HEAP_REACH_M
+	var best_d := INF
 	for h: Dictionary in (gear.heaps() if gear != null else []):
 		if _flying.has(String(h["id"])):
 			continue
-		var d := _heap_at(h).distance_to(pos)
-		if d < best_d:
+		var off := _heap_at(h) - pos
+		var d := KeyChoice.eyed(off, fwd)
+		if off.length() < HEAP_REACH_M and d < best_d:
 			best_d = d
 			best = h
 	return best
 
 
 ## What the interact key could use here: a heap of his own things, his chest by the inn's door.
-func candidates(pos: Vector3) -> Array:
+func candidates(pos: Vector3, fwd := Vector3.ZERO) -> Array:
 	var out: Array = []
-	var h := candidate(pos)
+	var h := candidate(pos, fwd)
 	if not h.is_empty():
 		out.append(h)
 	_stand_chest()
@@ -567,7 +596,7 @@ func candidates(pos: Vector3) -> Array:
 
 ## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
 func _stand_chest() -> void:
-	if _chest_pos.is_finite():
+	if _chest_pos.is_finite() or not ThemeTown.offers("home_chest"):      # B5: a theme's own town without an inn has no guests' chest
 		return
 	var e: Dictionary = FlagonDoor.of(host).entry()
 	if not e.get("outside") is Vector3:
@@ -625,8 +654,8 @@ static func chest_mesh() -> MeshInstance3D:
 	return m
 
 
-func candidate(pos: Vector3) -> Dictionary:
-	var h := heap_near(pos)
+func candidate(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
+	var h := heap_near(pos, fwd)
 	if h.is_empty() or (h["items"] as Array).is_empty():
 		return {}
 	var items: Array = h["items"]
@@ -636,15 +665,27 @@ func candidate(pos: Vector3) -> Dictionary:
 		"reach": HEAP_REACH_M, "fixed": true, "name": words}
 
 
+## Whether a quick key brings something of this kind to hand.
+func _on_a_key(base: String) -> bool:
+	return range(1, ItemLedger.QUICK_CELLS + 1).any(func(c: int) -> bool:
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		return it != null and it.base_id == base and not gear.ledger.is_away(slot, it.item_id))
+
+
 func take_heap(heap_id: String) -> int:
 	var n := 0
+	var what := ""
 	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
 		if bool(gear.take_up(it.item_id).get("ok", false)):
 			n += 1
+			what = "the %s" % it.display_name
 			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
 				gear.equip(it.item_id)
+			if _is_thrown(it) and not _on_a_key(it.base_id):      # the last of them left its key empty as it flew: it is thrown from there again
+				gear.quick_add(it.item_id)
 	if n > 0:
-		_say("You take up %s." % ("it" if n == 1 else "your things"))
+		WorldAudioBridge.told(host, "hand.takes")
+		_say("You take up %s." % (what if n == 1 else "your things"))
 	return n
 
 

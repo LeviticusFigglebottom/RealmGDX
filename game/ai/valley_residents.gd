@@ -163,6 +163,7 @@ var reseats := 0                      # residents sent to another seat because a
 ## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
 ## (scenes/valley/valley_fire_crew.gd). Their schedule waits; the holder writes pos / yaw / speed_now.
 var external_hold: Dictionary = {}
+var hush_s := 0.0                # so long nobody about him talks of the day: there is fighting, or one lies dead (TownFighters)
 ## What this tick did (AiDirector's frame notes): rig builds, schedule re-plans, path queries, settles, and their usec.
 var _fs := {}
 
@@ -364,7 +365,26 @@ func _slot_release(a: Agent) -> void:
 	a.slot_key = ""
 
 
+## Behind a door that is not their own (the lock-up): out of sight where they are, nothing drawn, no seat held.
+func kept_inside(a: Agent) -> void:
+	_slot_release(a)
+	places.release_seat(a.key)
+	a.seat_id = ""
+	a.seated = false
+	a.pose_kind = &""
+	a.path = PackedVector2Array()
+	a.path_i = 0
+	a.speed_now = 0.0
+	a.phase = PH_INDOORS
+	a.final_phase = PH_INDOORS
+
+
 func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
+	if String(plan.get("source", "")) == "kept":
+		a.zone = String(plan["zone"])
+		a.activity = String(plan["activity"])
+		kept_inside(a)
+		return
 	var zone := String(plan.get("zone", "homes"))
 	var activity := String(plan.get("activity", "asleep"))
 	var was_indoors := a.phase == PH_INDOORS or a.phase == PH_AWAY
@@ -655,6 +675,9 @@ func tick(dt: float, players: Array = []) -> void:
 		_assign_tiers(pts)
 	var night := clock.is_night() or gloomy
 	var eyes := _eye_points(pts)
+	var ls: Variant = world.get(&"landscape") if world != null else null
+	var rooms: Array = ls.call(&"walled_rooms") if ls is Object and (ls as Object).has_method(&"walled_rooms") else []
+	var eye_in := rooms.any(func(r: Dictionary) -> bool: return eyes.any(func(e: Vector3) -> bool: return RoomSight.inside(r, e)))
 	_see_players(dt, pts)
 	for a: Agent in agents:
 		_tick_agent(a, dt)
@@ -668,9 +691,18 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["build"] = int(_fs["build"]) + 1
 				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
-			if want_draw or a.rig.visible:
-				a.rig.come_or_go(want_draw, dt)
+			# Behind the walls of a room nobody looks into: they go on with their day, only the body is not drawn nor moved.
+			var seen := want_draw
+			if seen and (eye_in or rooms.any(func(r: Dictionary) -> bool: return RoomSight.inside(r, a.pos))):      # (else no wall stands between)
+				seen = RoomSight.any_sees(rooms, eyes, a.pos)
+			if seen or a.rig.visible:
+				a.rig.come_or_go(seen, dt)
 			a.drawn = want_draw
+			if want_draw and not a.rig.visible:
+				a.pose_accum += dt
+				a.rig.position = a.pos
+				a.rig.rotation.y = a.yaw
+				continue
 			if want_draw:
 				_pose_rate(a, eyes)
 				if a.anim != null:
@@ -1045,6 +1077,31 @@ func _rig_id(a: Agent) -> String:
 	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
 
 
+## The look of `a` once more, for a second body of the same person (TownFighters): the very same face and clothes, a copy of its own.
+func look_again(a: Agent) -> NpcLook:
+	return NpcAssembler.look_for(_look_person(a), _look_ctx(a))
+
+
+## The same, described on the worker's thread under `id` (CrowdRigFactory.take_desc brings it). False without a worker.
+func look_again_soon(a: Agent, id: String) -> bool:
+	if _rigs == null or not _rigs.threaded:
+		return false
+	_rigs.request(id, _look_person(a), _look_ctx(a))
+	return true
+
+
+## `a` was taken from their day by another hand and stands somewhere else now: they walk back to what they were at.
+func back_to_day(a: Agent) -> void:
+	external_hold.erase(a.eid)
+	a.hidden_as_duelist = false
+	a.put = a.pos
+	a.base = Vector2(a.pos.x, a.pos.z)
+	a.aside.at = Vector2.ZERO
+	a.aside.v = Vector2.ZERO
+	if a.phase == PH_AT or a.phase == PH_WALK:
+		_route(a, a.target)
+
+
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	var gen := int(a.person.get("gen", 0))
@@ -1157,6 +1214,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
+	a.anim.heading = a.yaw
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind
@@ -1251,7 +1309,8 @@ func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_f
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
 ## call, a watch line. `listener` is one player slot's position and facing.
 func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
-	if gate == null:
+	hush_s = maxf(0.0, hush_s - dt)
+	if gate == null or hush_s > 0.0:
 		return
 	var rules := gate.rules()
 	var pass_r: Dictionary = rules.get("player_pass", {}) as Dictionary
@@ -1259,7 +1318,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.hidden_as_duelist or a.phase != PH_AT and a.phase != PH_WALK:      # (who fights or lies there orders no ale)
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

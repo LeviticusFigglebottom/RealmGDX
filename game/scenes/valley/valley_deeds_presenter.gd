@@ -34,6 +34,7 @@ const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
 var _card: InteractionCardPresenter = null
+var planted_floored_arrest := false      # tests only: a guard asks for his fine lying down, as until 29 December
 var _card_kind := ""                     # granary | board | stall | arrest
 var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
@@ -44,6 +45,9 @@ var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
 var _pages_due := false
+var _woken := false                # a dog's bark has somebody at the window, and the player was told
+const BARK_M := 30.0              # a dog that barks this near is barking at him
+const WOKEN_M := 34.0             # who sleeps this near it hears it
 ## WS5b: the guard holding this slot's warrant walks to the player (valley_watch_pursuit.gd).
 var pursuit := ValleyWatchPursuit.new()
 
@@ -93,6 +97,12 @@ func observers(by_fire := false, upright := false) -> Array:
 	var life := ValleyLawLife.of(valley)
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
+	out.append_array(People.observers_woken(dl.ensure(), _residents(), _barking(), WOKEN_M, 2))
+	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
+	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
+		for o: Dictionary in out:
+			if tf.is_floored(String(o.get("key", ""))):
+				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
 
@@ -100,6 +110,33 @@ func observers(by_fire := false, upright := false) -> Array:
 func _body_of(key: String) -> Object:
 	pursuit.crowd = SettlementTalk.crowd_of(valley)
 	return pursuit.agent(_residents(), key)
+
+
+## Where a dog of the town barks at this player by night (YardAnimals), Vector2.INF when none does.
+func _barking() -> Vector2:
+	var d: Variant = valley.get(&"ai_director") if valley != null else null
+	var p := _player_pos()
+	if d == null or not is_instance_valid(d) or p == Vector3.INF:
+		return Vector2.INF
+	var y: Variant = (d as Object).get(&"yard")
+	return (y as YardAnimals).barking_near(Vector2(p.x, p.z), BARK_M) if y is YardAnimals and is_instance_valid(y) else Vector2.INF
+
+
+## Tells the player, once a bark, that somebody has got up for it: from now on what he does here has eyes on it.
+func _tell_woken() -> void:
+	var dog := _barking()
+	if dog == Vector2.INF:
+		_woken = false
+		return
+	if _woken:
+		return
+	_woken = true
+	var dl := _deeds()
+	if dl == null:
+		return
+	var up := People.observers_woken(dl.ensure(), _residents(), dog, WOKEN_M, 1)
+	if not up.is_empty():
+		_toast(ScreenWords.w("valley.deeds_presenter.the_dog_has_woken", {"who": dl.ensure().display_name(int((up[0] as Dictionary).id))}))
 
 
 ## How high above their feet the hands and chest of somebody at work are (m).
@@ -149,6 +186,34 @@ func _toast(text: String) -> void:
 	var hud: Variant = valley.get(&"hud") if valley != null else null
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):
 		hud.call(&"show_toast", text)
+
+
+## Said if it is still so when its turn comes (ValleyHud.show_toast_while).
+func _toast_while(text: String, still: Callable) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast_while"):
+		hud.call(&"show_toast_while", text, still)
+	else:
+		_toast(text)
+
+
+## Heard now or not at all (ValleyHud.show_shout).
+func _shout(text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_shout"):
+		hud.call(&"show_shout", text)
+	else:
+		_toast(text)
+
+
+## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
+func _still_so(rec: Dictionary) -> bool:
+	var st: Object = _deeds().store
+	var hue := String(rec.get("hue_and_cry", ""))
+	var whom: Array = [int(st.person_by_key(StringName(hue)))] if hue != "" else []
+	if String(rec.get("kind", "")) != "Kill":
+		whom.append(int(rec.get("victim", 0)))
+	return whom.all(func(id: int) -> bool: return not st.persons.has(id) or (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) != 0)
 
 
 func _orchestrator() -> Object:
@@ -662,6 +727,8 @@ func _on_choice(id: String) -> void:
 				RealmLawLife.open_page(valley)
 			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
+				if String(res.get("source", "")) == "story" and bool(res.get("ok", false)):
+					(ValleyLife.of(valley).provider("stories") as ValleyStories).sync(valley)      # in his journal now, as he is told, not at the stories' next look
 				_toast(ScreenWords.w("valley.deeds_presenter.the_notice_is_yours_it_is") if bool(res.get("ok", false)) else ScreenWords.w("valley.deeds_presenter.you_cannot_take_that_one"))
 				open_board()
 			elif id.begins_with("turn_in:"):
@@ -931,11 +998,12 @@ func _done(rec: Dictionary, quiet := false) -> void:
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
-	var stand := where_you_stand(rec)
+	# B5: a theme's own town without a watch answers a wrong in its own way (ThemeLife.wrong)
+	var stand := where_you_stand(rec) if ThemeTown.offers("card:arrest") else ThemeLife.wrong(_session(), player_slot, rec, _deeds().store)
 	if quiet:
 		pass
 	elif stand != "":
-		_toast(stand)
+		_toast_while(stand, _still_so.bind(rec))
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
@@ -998,6 +1066,10 @@ func _cry_words(rec: Dictionary) -> String:
 	var st: Object = _deeds().store
 	var guard := String(rec.get("hue_and_cry", ""))
 	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+	if gid != 0 and gid == int(rec.get("victim", 0)):
+		return ""                            # it was done to him: he needs no cry
+	if gid != 0 and gid in (rec.get("witnesses", []) as Array):
+		return ScreenWords.w("valley.deeds_presenter.of_the_watch_saw_it", {"st": st.first_name(gid)})
 	if gid != 0:
 		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
@@ -1068,6 +1140,9 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 
 ## LivingValley._on_combat_hit: a crag bandit defeated by this slot is a Kill deed.
 func on_combat_hit(hit: Dictionary) -> void:
+	if String(hit.get("target_kind", "")) == ValleyCombatEncounters.TOWNSMAN and valley is LivingValley:
+		(valley as LivingValley).town_fighters().on_hit(hit)
+		return
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
@@ -1084,6 +1159,40 @@ func struck_aldric() -> Dictionary:
 		return {}
 	return dl.record(player_slot, &"Assault", {"victim_key": "ser_aldric", "pos": _player_pos(), "observers": observers(), "los": _los,
 		"magnitude": 0.8, "subkind": "yard", "report_to": ValleyDeeds.WATCH_CAPTAIN_KEY})
+
+
+## One of the town struck, and meant (TownFighters, once a quarrel): Assault.
+func struck_townsman(key: String) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Assault", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.6, "place_key": "market"})
+	_done(rec)
+	return rec
+
+
+## One of the town killed (TownDead): Kill, whoever sees it.
+func killed_townsman(key: String) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Kill", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 1.0, "place_key": "market"})
+	_done(rec)
+	return rec
+
+
+## The purse of one who lies dead: a theft like any other to whoever sees it; the dead tell nobody.
+func robbed_the_dead(key: String, coin: int) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Theft", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.6, "coin": coin, "subkind": "purse", "place_key": "market", "by_stealth": true})
+	dl.pocket_coin(rec, coin, ScreenWords.w("valley.town_fighters.purse"), ScreenWords.w("valley.town_fighters.took", {"money": VoiceWords.money(coin), "name": dl.store.first_name(int(rec["victim"]))}))
+	_done(rec)
+	return rec
 
 
 # ------------------------------------------------------------------ matter and magic (WS6's deeds, downstream)
@@ -1124,6 +1233,24 @@ var shouts_dropped := 0
 var planted_hear_all := false
 
 
+## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
+## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said; what stands on the screen he did cry alive.
+## Returns the cries of the living, the newest few.
+const CRIES_KEPT := 8
+var _cries: Array = []                       # [who cried it, the line as it was given to the HUD]
+static var planted_dead_wait := false        # tests only: it is said all the same, as it was
+
+
+static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Array:
+	var left: Array = []
+	for c: Array in cries.slice(-CRIES_KEPT):
+		if planted_dead_wait or (int((persons.get(int(c[0]), {}) as Dictionary).get("flags", PeopleEnums.P_ALIVE)) & PeopleEnums.P_ALIVE) != 0:
+			left.append(c)
+		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
+			hud.call(&"drop_toast", String(c[1]), true)
+	return left
+
+
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
 	var dl := _deeds()
 	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
@@ -1162,7 +1289,10 @@ func tick(dt: float) -> void:
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
-				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
+				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
+				_shout(cry)
+				_cries.append([int(l.speaker), cry])
+		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos, dt)
 	if law_hold:
@@ -1171,13 +1301,14 @@ func tick(dt: float) -> void:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
 		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
-			var in_what := we.air() if we != null else ""
-			_toast(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"))        # cloud WE: fog, rain or the dark took you out of his sight
+			var in_what := we.air() if we != null and WeWeatherLife.room_of(valley, pos) == "" else ""
+			_toast_while(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"), func() -> bool: return pursuit.guard_key == "")        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
 		return
 	_tick_acc = 0.0
+	_tell_woken()
 	# The Chronicle may have been moved by something that does not call sync_all (ws4's living clock steps it hourly):
 	# the people follow it, and on a new day the board settles its proclamations and the M5 director its day.
 	var now: int = dl.chronicle_tick()
@@ -1212,12 +1343,15 @@ func tick(dt: float) -> void:
 		return
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
-		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
+		_toast_while(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}),
+			func() -> bool: return String(_deeds().arrest_goal(player_slot).get("guard_key", "")) == String(g.guard_key))
 	var bench := ValleyLawLife.of(valley)
 	if bench != null and bench.card_kind() == "court":
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
+	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined
 			return

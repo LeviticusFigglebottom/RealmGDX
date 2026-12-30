@@ -27,7 +27,7 @@ const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 
-const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"chronicle"]
+const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"places", &"chronicle"]
 const HINT_LEVELS: PackedStringArray = ["full", "light", "none"]
 
 var player_slot: int = 0
@@ -60,6 +60,9 @@ var _error_message: String = ""
 var _cached_active: Array[Dictionary] = []
 var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
+var _cached_places: Array[Dictionary] = []
+## (player_slot) -> [{site_id, title, texts: [{riddle, solved, text}]}]: what he has read below ground (SiteReadings.places).
+var places_read: Callable = Callable()
 var _cached_chronicle: Dictionary = {}
 var _chronicle_read := true
 var _book_key := []                  # what the book was put together from: [chronicle, place, slot, day, events]
@@ -282,11 +285,16 @@ func refresh() -> void:
 	_cached_active.clear()
 	_cached_settled.clear()
 	_cached_rumours.clear()
+	_cached_places.clear()
 
 	if player_slot < 0:
 		set_error(ScreenWords.w("screen.journal.invalid_player_slot", {"player_slot": player_slot}))
 		_render_current_view()
 		return
+
+	if places_read.is_valid():
+		for p: Dictionary in places_read.call(player_slot):
+			_cached_places.append(p.merged({"_row_kind": "place", "_row_id": "place:" + String(p.site_id)}))
 
 	# 1. Quests from PlayerQuestLog (strictly scoped to player_slot)
 	if _quest_log != null:
@@ -686,6 +694,7 @@ func _render_current_view() -> void:
 		&"active": _cached_active.size(),
 		&"settled": _cached_settled.size(),
 		&"rumours": _cached_rumours.size(),
+		&"places": _cached_places.size(),
 	}
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
@@ -707,6 +716,9 @@ func _render_current_view() -> void:
 		&"rumours":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours")
 			rows = _cached_rumours
+		&"places":
+			_left_sec_lbl.text = tr_key("screen.journal.sec_places")
+			rows = _cached_places
 		&"chronicle":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_chronicle")
 			_render_chronicle_tab()
@@ -770,6 +782,8 @@ func _format_row_button_text(r: Dictionary) -> String:
 		if place_s != "" and not title_s.to_lower().contains(place_s.to_lower()):
 			return "%s — %s" % [prefix, place_s]
 		return prefix
+	if rk == "place":
+		return String(r.get("title", ""))
 	# Rumour or Notice
 	var bdg: String = String(r.get("badge", ScreenWords.w("screen.journal.rumour_2")))
 	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
@@ -802,6 +816,8 @@ func _render_detail_pane() -> void:
 	var rk: String = String(_selected_entry.get("_row_kind", ""))
 	if rk == "quest":
 		_render_quest_detail(_selected_entry)
+	elif rk == "place":
+		_render_place_detail(_selected_entry)
 	else:
 		_render_rumour_notice_detail(_selected_entry)
 
@@ -955,6 +971,41 @@ func _render_quest_detail(q: Dictionary) -> void:
 					quest_action_requested.emit(player_slot, q_id, a_id)
 					refresh())
 				act_row.add_child(a_btn)
+
+
+## A place below ground: riddle by riddle what he has read there, those still open first.
+func _render_place_detail(place: Dictionary) -> void:
+	_right_box.add_child(Page.line(String(place.get("title", "")), "HeadingLabel"))
+	var texts: Array = place.get("texts", [])
+	for part: String in ["open", "solved", "lore"]:
+		var of: Array = texts.filter(func(t: Dictionary) -> bool: return (part == "lore") == (String(t.riddle) == "") and (part == "lore" or bool(t.solved) == (part == "solved")))
+		if of.is_empty():
+			continue
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
+		for t: Dictionary in of:
+			_right_box.add_child(_reading(t))
+
+
+const READING_GAP := 12                  # between one riddle's texts and the next one's
+const SOLVED_ALPHA := 0.68               # a solved riddle steps back and can still be read
+
+
+## One riddle's texts (or one other text), each under the room it was read in.
+func _reading(t: Dictionary) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "Reading"
+	if bool(t.solved):
+		col.modulate.a = SOLVED_ALPHA
+	for p: Dictionary in t.parts:
+		if String(p.at) != "":
+			col.add_child(Page.line(String(p.at), "SubtitleLabel"))
+		col.add_child(Page.line(String(p.text), ""))
+	var gap := MarginContainer.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.add_theme_constant_override(&"margin_bottom", READING_GAP)
+	gap.add_child(col)
+	return gap
 
 
 func _render_rumour_notice_detail(item: Dictionary) -> void:

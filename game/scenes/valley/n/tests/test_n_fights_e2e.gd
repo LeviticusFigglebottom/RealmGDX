@@ -728,10 +728,10 @@ func _gate_camp() -> void:
 func _camp_in_a_fight(want: String) -> void:
 	var silent := not hud_prompt().contains(want)
 	ValleyKeyGate.planted_fight_talks = true
-	await frames(4)
+	await frames(10)                      # the HUD asks every tenth of a second, six frames: after four it was often too early
 	var talks := hud_prompt().contains(want)
 	ValleyKeyGate.planted_fight_talks = false
-	await frames(4)
+	await frames(10)
 	_ok("CAMP", "they saw him come: at their fire, in the fight, the HUD does not offer the camp", silent, "HUD '%s', %d roused, nearest %.1f m" % [hud_prompt(), camp_roused(), nearest_camp_man()])
 	_ok("CAMP", "planted: without the fight's rule its words (\"%s\") stand there" % want, talks)
 	var hp0 := hp()
