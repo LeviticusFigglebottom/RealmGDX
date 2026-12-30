@@ -17,14 +17,40 @@ const HALF := 256.0
 const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 48), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
 
 ## Notches between two faces in which a man was held (test_falls_footing): where his feet came to rest. A fallen stone is wedged in each.
-const NOTCHES: Array[Vector3] = [Vector3(-69.0, 11.21, -174.5), Vector3(-95.0, 14.41, -177.5), Vector3(-95.5, 13.92, -176.5), Vector3(-67.0, 11.98, -173.0),
-	Vector3(-66.75, 11.62, -172.25), Vector3(-101.5, 12.69, -169.5), Vector3(-98.5, 7.81, -168.0), Vector3(-98.75, 7.15, -167.25), Vector3(-93.5, 0.0, -167.0),
-	Vector3(-95.5, -0.38, -165.75), Vector3(-95.5, -0.71, -165.25), Vector3(-66.5, 2.38, -163.75)]
+const NOTCHES: Array[Vector4] = [
+	Vector4(-69.0, 11.21, -174.5, 0.55),
+	Vector4(-95.0, 14.41, -177.5, 0.55),
+	Vector4(-95.5, 13.92, -176.5, 0.55),
+	Vector4(-67.0, 11.98, -173.0, 0.55),
+	Vector4(-66.75, 11.62, -172.25, 0.55),
+	Vector4(-101.5, 12.69, -169.5, 0.55),
+	Vector4(-98.5, 7.81, -168.0, 0.55),
+	Vector4(-98.75, 7.15, -167.25, 0.55),
+	Vector4(-93.5, 0.0, -167.0, 0.55),
+	Vector4(-95.5, -0.38, -165.75, 0.55),
+	Vector4(-95.5, -0.71, -165.25, 0.55),
+	Vector4(-66.5, 2.38, -163.75, 0.55),
+	Vector4(-69.5, 11.25, -174.75, 0.55),
+	Vector4(-68.0, 10.85, -173.0, 0.55),
+	Vector4(-67.0, 12.13, -173.0, 0.55),
+	Vector4(-66.5, 11.22, -171.5, 0.55),
+	Vector4(-65.75, 11.31, -170.75, 0.55),
+	Vector4(-98.75, 7.3, -167.25, 0.55),
+	Vector4(-67.0, 2.09, -164.5, 0.55),
+]      # (w: half the stone's width)
 
 
 ## Whether this ground has it.
 static func stands_in(f: F) -> bool:
 	return is_instance_valid(f) and f.land_rev >= F.SPRAY_REV and F.grown_cliff
+
+
+## The stone in notch `k` of `all`: its top a palm over where his feet hung.
+static func wedge(buf: RockBody.Buf, shapes: Array, k: int, all: Array[Vector4] = NOTCHES) -> void:
+	var n := all[k]
+	var half := Vector3(n.w, 0.5, n.w * 0.91)
+	var tip := Vector3(RockBody._h(k, 6, SEED) - 0.5, RockBody._h(k, 7, SEED) * TAU, RockBody._h(k, 8, SEED) - 0.5) * Vector3(0.16, 1.0, 0.16)
+	RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), Vector3(n.x, n.y - half.y + 0.15, n.z)), half, RockBody._cut(half, 0.8, k * 7, 23, SEED), false)
 
 
 ## The height of the ground's nodes at (x, z), between them (m).
@@ -88,9 +114,7 @@ static func build(nodes: PackedFloat32Array) -> Dictionary:
 		var xf := Transform3D(Basis.from_euler(tip) * Basis(Vector3.UP, (RockBody._h(k, 5, SEED) - 0.5) * 1.2), Vector3(sx, (top + foot) * 0.5, sz))
 		RockBody._stone(buf, shapes, xf, half, RockBody._cut(half, 0.66, k * 7, 11, SEED), false)
 	for k in NOTCHES.size():
-		var half := Vector3(0.55, 0.5, 0.5)
-		var tip := Vector3(RockBody._h(k, 6, SEED) - 0.5, RockBody._h(k, 7, SEED) * TAU, RockBody._h(k, 8, SEED) - 0.5) * Vector3(0.16, 1.0, 0.16)
-		RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), NOTCHES[k] + Vector3.DOWN * (half.y - 0.15)), half, RockBody._cut(half, 0.8, k * 7, 23, SEED), false)
+		wedge(buf, shapes, k)
 	var tops := _tops(nodes, v)
 	var trees: Array = []
 	for k in LEDGES.size():

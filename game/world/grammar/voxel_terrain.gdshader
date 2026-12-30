@@ -618,7 +618,7 @@ void fragment() {
 	int mat = ms / 4;
 	if (falls_at.w > 0.5 && mat == M_WET && length(world_pos.xz - falls_at.xy) < 42.0) {
 		// The same stone as beside it (falls_at, below, wets it): cell by cell it was a black saw's edge at the lip, and black holes through the sheet.
-		alb = corner_shade(falls_rock, corner, 0.45, 2.2);
+		alb = falls_rock;
 		mat = M_ROCK;
 		ms = M_ROCK * 4 + 2;
 	}
