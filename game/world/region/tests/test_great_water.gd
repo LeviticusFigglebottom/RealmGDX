@@ -183,9 +183,25 @@ func _run() -> void:
 				if not on_in:
 					shut += 1
 				if not good or not on_in:
-					var hs: Array = range(-6, int(ls[k + 4]) + 1).map(func(q: int) -> float: return snappedf(d.design_height(lp.x + way.x * q, lp.y + way.y * q) - lv, 0.1))
-					var close: Array = (plan["hamlets"] as Array).filter(func(hm: Dictionary) -> bool: return (hm["pos"] as Vector2).distance_to(lp) < 220.0).map(func(hm: Dictionary) -> String: return "%s %.0f m" % [hm["id"], (hm["pos"] as Vector2).distance_to(lp)])
-					print("FAIL-LIST landing %s way %s long %.0f, on into the land: %s; heights over the water %s; road %.0f m; %s" % [lp, way, ls[k + 4], on_in, hs, d.road_edge_at(lp.x, lp.y) if d.has_method(&"road_edge_at") else -1.0, close])
+					# where it is worst, on which side, and what lies there: the great water's edge and forms, the river, a road
+					var most := 0.0
+					var bad_at := 0
+					var bad_off := 0.0
+					for off3: float in [-0.8, 0.0, 0.8]:
+						for q3 in range(-5, int(ls[k + 4]) + 1):
+							var a3 := lp + way * float(q3) + way.orthogonal() * off3
+							var rise3 := d.design_height(a3.x, a3.y) - d.design_height(a3.x - way.x, a3.y - way.y)
+							if rise3 > most:
+								most = rise3
+								bad_at = q3
+								bad_off = off3
+					var w3 := lp + way * float(bad_at)
+					var river3 := INF
+					for i3 in d._rx.size():
+						river3 = minf(river3, Vector2(d._rx[i3], d._rz[i3]).distance_to(w3))
+					var hs: Array = range(bad_at - 4, bad_at + 5).map(func(q: int) -> float: return snappedf(d.design_height(lp.x + way.x * q, lp.y + way.y * q) - lv, 0.1))
+					print("FAIL-LIST landing %s, %s %.0f m long, on into the land %s, worst rise %.1f at %d m, %.1f aside: %s; edge %.1f, %s, river %.0f m, mouth %s" % [
+						lp.round(), way.snappedf(0.01), ls[k + 4], on_in, most, bad_at, bad_off, hs, d.great_edge(w3.x, w3.y), d.shore_at(w3.x, w3.y), river3, (d.great_water["mouth"] as Vector2).round()])
 				good = good and on_in
 				lands += 1
 				if good and plant != "walls":
