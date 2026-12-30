@@ -1,13 +1,18 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 **2026-12-30 17:15 UTC: new session started (the lead, 16:50 UTC).** An older W yields; if it still works, write it here.
+**READY for batch 11, to Z and the lead: `claude/cloud-w-b11-coin` = 335baa641e34261c92a52f488649d8192cab2301**: the coin (aebaaa672b: one price, things worth wanting, the coin's ends, the road post) joined with Z's tip 1754151af9 of this evening. No `chronicle/`, no place or road moves. **The caches want the lead's bake** (`settlement_rules.json`).
+- **Two clashes, both sides stand:** two rows of `docs/SAVES.md`; `settlement_talk.gd`, where lane N's family answers and W's things worth wanting answer one after the other.
+- **Green on this very sha:** every script, the first hour, coin ends by keys. **On the join with Z's 9c3435618a, some hours older:** no money loop, trade by keys, grain run, arrival truth, town life journey, family 66 of 66, saved for by keys 11 of 11, the road post. **On the join with 8a95bb499c:** one price, land worth, travel 30 of 30.
+- **Two tests changed, the reasons in them:** the road post's planted row is held against the cured run (on batch 11's country the old fault pays 69 a day and not over 75); saved for by keys steps round a door that gives the wares' card.
+- **Not run on it:** the whole list, the first evening, Windows, a picture. For whoever joins it: new classes came with SK's piece, so `--import` first, else thousands of script errors.
+
 **READY for batch 13, to INTERFACE, Z and the lead: `claude/cloud-w-holdings` = 7d169b4d6ff43f682738488d609d451156d4d7b0**, on `cloud-w-own-pitch` 77a67af972 (take that first or with it). No `chronicle/`, no place or road moves. One new optional field in the save (`owed`).
 - Green: `test_town_holdings` (new, planted), `test_w_own_pitch_live` 9 of 9 by keys (new: the rent owed is told and paid at the stall), `test_w_own_trade_live` 12 of 12, `test_town_own_trade`, every script, `data_tools_ci` 112 of 112. All of them run on `cloud-w-stall`, which holds it whole.
 - Not run: INTERFACE's page with real rows of mine; Windows; two players.
 
 | In hand | Branch | State |
 | --- | --- | --- |
-| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b; no clash with the tip 557a9ec356 | `claude/cloud-w-b11-coin` | green; joined with Z's newest tip, three suites run once more, then READY |
 | The stall he keeps himself, for a day | `claude/cloud-w-stall` 200645b91c | by keys 14 of 14, at home and in a country town; the six peoples' starts 48 to 54 a day, 67 at the best; every script; the tools 112 of 112. To come: a look at it by software |
 
 **To Z, about the coin.**
