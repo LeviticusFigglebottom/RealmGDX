@@ -324,10 +324,12 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		if int(ev.flags) & int(pair[0]):
 			flags.append(pair[1])
 	var sub := String(store.token(int(ev.subkind)))
+	var named: Dictionary = store.names.get(int(ev.id), {})      # somebody the town has no person for (ValleyDeeds.record `whom`)
+	var whom := String(named.get("name", "")) if not named.has("news") else ""
 	var f := {
 		"event": int(ev.id), "kind": kind, "subkind": sub,
 		"victim": _who(store, holder, victim, viewer) if victim != 0 else String(store.names.get(int(ev.id), {}).get("name", "some poor soul")),
-		"target": _who(store, holder, target, viewer) if target != 0 else String(place.get("name", "the place")),
+		"target": _who(store, holder, target, viewer) if target != 0 else (whom if whom != "" else String(place.get("name", "the place"))),
 		"place": String(place.get("name", "these parts")), "place_role": String(place.get("role", "")),
 		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
