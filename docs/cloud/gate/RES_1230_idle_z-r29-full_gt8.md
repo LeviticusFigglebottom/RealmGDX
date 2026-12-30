@@ -5,10 +5,10 @@
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
-**Cured on 11fb704d: all three of GT8's NEW reds of the core round.** test_town_at_peace (T5, and its old T1, T2 and SCRIPT ERRORs too), test_valley_deeds_live and test_sk_magic_law are all green here, one run each.
+**Cured on 11fb704d: all of GT8's NEW reds of the core round.** test_town_at_peace (T5, and its old T1, T2 and SCRIPT ERRORs too), test_valley_deeds_live and test_sk_magic_law are all green here, one run each.
 - test_overhaul_p2_perf_and_viewmodel, 165 of 166: the red one compares the realm_voxel library with its mirrored copy (`dll.realm_voxel_bin_mirror_identical`). This box builds its own Linux library: no verdict, the PC has to say.
 - test_one_money_word MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". Runs on 86ae59887d.
-- test_wild_country_places runs here for the prompts that are missing on 6cde8006.
+- **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
