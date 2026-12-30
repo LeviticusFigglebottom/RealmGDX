@@ -53,7 +53,6 @@ static func in_it(d: RegionDesign, plan: Dictionary, recs: Array) -> Array:
 
 func _run() -> void:
 	var span := PackedStringArray(["1", "20"])
-	var only: Array = [6, 12, 18, 19, 20]          # (probe)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			span = a.trim_prefix("seeds=").split("-")
@@ -62,8 +61,6 @@ func _run() -> void:
 	var worlds := 0
 	var greater := 0
 	for s in range(span[0].to_int(), span[span.size() - 1].to_int() + 1):
-		if not only.is_empty() and not s in only:
-			continue
 		var over := {"world.climate": climates[s % 3], "world.size": sizes[int(float(s) / 3.0) % 3], "world.great_water": "always"}
 		var label := "seed %d %s %s" % [s, over["world.climate"], over["world.size"]]
 		var t0 := Time.get_ticks_msec()
