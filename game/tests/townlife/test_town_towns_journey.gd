@@ -224,6 +224,11 @@ func _hub_names() -> Dictionary:
 	return out
 
 
+## The family names a people makes of its trades (its own data: names.rules.trade).
+func _own_families(culture: String) -> Array:
+	return ((SettlementPlanner.culture_rec(culture).get("names", {}) as Dictionary).get("rules", {}) as Dictionary).get("trade", []) as Array
+
+
 func _hub_named(name: String, hub: Dictionary) -> bool:
 	if (hub["full"] as Dictionary).has(name):
 		return true
@@ -290,7 +295,10 @@ func _run() -> void:
 			var mine := locals.is_empty() or locals.map(func(x: String) -> String: return x.replace("~", "").replace("  ", " ").strip_edges()).has(String(b["keeper"]))
 			if not mine:
 				not_own.append("%s: %s not of %s" % [b["bid"], b["keeper"], str(locals)])
-			if _hub_named(String(b["keeper"]), hub):
+			# a family name of the hub's pool that the place's own people bear too (a Tanner of the hearthfolk) is theirs by right, as long as one who
+			# lives or works in that house has it: in the country of number 3 the warehouse of Keliawyn is Wynric Tanner's. A whole name of Belorgard's never is.
+			var theirs: bool = not locals.is_empty() and mine and _own_families(String(r["culture"])).has(String(b["keeper"]).get_slice(" ", 1))
+			if (hub["full"] as Dictionary).has(String(b["keeper"])) or (_hub_named(String(b["keeper"]), hub) and not theirs):
 				hubbed.append("%s: %s" % [b["bid"], b["keeper"]])
 	_gate("TT2", total >= 25 and off_record.is_empty(),
 		"%d businesses in the country, every one in a house the planner laid" % total, str(off_record))

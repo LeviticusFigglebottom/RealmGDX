@@ -241,6 +241,9 @@ func _hud_say(lv: Node, text: String) -> void:
 func _others_speak(lv: Node) -> bool:
 	if planted_over:
 		return false
+	var fh := lv.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+	if fh != null and fh.arriving() and fh.shown_since_arrival >= int((fh._r("arrival", {}) as Dictionary).get("ambient_notices", 1)):
+		return true                          # he has just come into a place, and that is quiet (first_hour.json `arrival_doc`, CT)
 	var h: Variant = lv.get(&"hud")
 	return h is ValleyHUD and is_instance_valid(h) and ((h as ValleyHUD)._status_toast_timer > 0.0 or (h as ValleyHUD)._location_timer > 0.0)
 
