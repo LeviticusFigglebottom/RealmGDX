@@ -9,7 +9,7 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 ##   WH4 LEAVE   out by the doorway: he stands before the house, and the deed hangs beside the door
 ##   WH5 LOST    weeks without paying: the notice, the door is shut to him; paid, and he goes in again
 ##   WH6 EVERY   the empty houses of every town of this country have such a room (read, not walked)
-## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red.
+## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red. =thin (braces and posts are not seen): WH2 red with seed=1 on batch 11's country.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_wish_house_e2e.gd [-- seed=1]
 
 
