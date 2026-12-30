@@ -1376,6 +1376,24 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 	set_pose(pose, dist_m > FAR_M)
 
 
+## Who carries a spear about his day (AiProps "spear": the watch, patrols, travellers) has it upright beside him, the butt over the ground,
+## whatever else his pose says: with an arm that merely hung it lay level at his hip, its point through whoever stood next to him.
+## A fighter's own weapon is no prop: his stance has it (RigStances polearm).
+static var spears_stand := true            # a planted fault (test_spear_stands)
+static var _spear_arm := {}
+var _spear: Node3D = null
+
+
+func _spear_stands(pose: Dictionary) -> void:
+	if pose.has(&"root_rot") or pose.has(&"gear_ik"):
+		return                                  # (he falls, or both his hands are at some work)
+	if _spear_arm.is_empty():
+		_spear_arm = RigPoseKit.pose({r = RigStances.stance_spec(&"polearm", &"rest")["r"]})
+	for b: StringName in _spear_arm:
+		var v: Vector3 = _spear_arm[b]
+		pose[b] = v / 16.0 if String(b).begins_with("shoulder_") else v * (PI / 180.0)
+
+
 ## Each foot from where the stance has it back round the body's own upright by `by` (radians: right, left) and up by `lift` (metres): it
 ## stands where it stood while he turns over it (RigAnimator._turn_round). The knee points half way between him and his foot.
 func _feet_stay(by: Vector3, lift: Vector3) -> void:
@@ -1435,6 +1453,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 				_tick_was[i] = _bone_list[i].transform
 			_tick_was[_bone_list.size()] = _body.transform
 		_tick_posed = Engine.get_physics_frames()
+	if _spear != null and is_instance_valid(_spear) and spears_stand:
+		_spear_stands(pose)
 	if _fb != null:
 		_fb.call(&"pose", pose, far, step_room)
 	else:
@@ -2621,6 +2641,8 @@ func hold(socket: StringName, item: Node3D) -> void:
 	for c in _slot_items(socket):
 		c.get_parent().remove_child(c)
 		c.queue_free()
+	if socket == &"weapon_r":
+		_spear = item if item != null and item.has_meta(&"stands") else null
 	if item:
 		var mount: StringName = item.get_meta(&"gear_mount", socket)
 		if not sockets.has(mount):

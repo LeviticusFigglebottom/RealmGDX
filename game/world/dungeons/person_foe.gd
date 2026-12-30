@@ -31,6 +31,7 @@ var _task := -1
 var _clip := ""
 var _swing := -1
 var _accum := 0.0
+var _at := Vector3.INF                    # where he stood when he was last posed
 var _hands := 1
 
 
@@ -213,7 +214,8 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var was := _clip
 	_clip = clip
 	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run"] else 0.0
-	anim.local_vel = Vector3(0, 0, anim.speed)
+	anim.local_vel = _way(xf, step) * anim.speed
+	anim.heading = atan2(xf.basis.z.x, xf.basis.z.z)       # he steps round where he stands (RigAnimator._turn_round)
 	anim.sprint_blend = 1.0 if base == "run" else 0.0
 	anim.sit = &"sit_ground" if base in ["rest", "feed"] else &""
 	anim.ready = not (base in ["rest", "feed", "stand", "walk"]) or was in ["rear", "rear2", "strike", "strike2"]
@@ -264,6 +266,16 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var pose := anim.evaluate(step)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
+
+
+## The way he goes against his own front: who backs off from somebody steps backwards. Forward where he has not moved.
+func _way(xf: Transform3D, s: float) -> Vector3:
+	var went := xf.origin - _at
+	_at = xf.origin
+	went.y = 0.0
+	if s <= 0.0 or not went.is_finite() or went.length() > 1.5 or went.length() < 0.15 * s:
+		return Vector3.BACK
+	return (xf.basis.orthonormalized().inverse() * went).normalized()
 
 
 ## The figure's render layers follow the crowd's (a level's bodies are drawn with the rooms).
