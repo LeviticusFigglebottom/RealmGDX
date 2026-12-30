@@ -138,6 +138,9 @@ func _animal(id: int) -> WildlifeHerds.Animal:
 
 ## The beast falls where it stands, and is gone from the herd.
 func _fall(a: WildlifeHerds.Animal) -> void:
+	var ai: Variant = land.host.get(&"ai_director") if land != null and land.host != null else null
+	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).voices != null:
+		(ai as AiDirector).voices.cry(String(WildlifeHerds.CREATURE.get(a.species, "")), "kill", Vector3(a.pos.x, a.y, a.pos.y))
 	hp.erase(a.id)
 	_out(a)
 	var culled: Dictionary = land.shared.get("culled", {})

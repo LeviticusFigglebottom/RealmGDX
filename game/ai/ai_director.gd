@@ -218,18 +218,21 @@ func _fauna_weather() -> Dictionary:
 		"season_t": float(posmod(int((ws as Object).get(&"day")), maxi(1, int((ws as Object).get(&"season_days"))))) / float(maxi(1, int((ws as Object).get(&"season_days")))) if bool((ws as Object).get(&"knob_seasons")) else 0.5}
 
 
-## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
+## Who fights near the listener, for their calls: the lairs of the wilds, and the beasts of the dungeon he stands in (a
+## site's own level, else the barrow). One does not silence the other.
 func _barrow_fighters() -> Array:
-	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if world != null and is_instance_valid(world) else null
-	if wm != null and is_instance_valid(wm) and not (wm as WildMonsters).all().is_empty():
-		var rows: Array = []
+	var rows: Array = []
+	var here := world != null and is_instance_valid(world)
+	var wm: Variant = wild if wild != null else world.get(&"wild_monsters") if here else null
+	if wm != null and is_instance_valid(wm):
 		for w: Variant in (wm as WildMonsters).all():
 			rows.append_array((w as WildBestiary).get_lock_on_candidates())
-		return rows
-	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
-	if b != null and is_instance_valid(b) and b is DungeonBestiary:
-		return (b as DungeonBestiary).get_lock_on_candidates()
-	return []
+	if here:
+		var ear := _listener()
+		var b: Variant = world.call(&"bestiary_at", ear["pos"]) if not ear.is_empty() and world.has_method(&"bestiary_at") else world.get(&"dungeon_bestiary")
+		if b is DungeonBestiary and is_instance_valid(b):
+			rows.append_array((b as DungeonBestiary).get_lock_on_candidates())
+	return rows
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the

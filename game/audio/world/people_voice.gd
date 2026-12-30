@@ -745,9 +745,12 @@ func what_is(thing: Object, normal: Vector3, at: Vector3) -> String:
 ## Arrows that strike no body (one that does is told by the blow itself).
 func _arrows() -> void:
 	var list: Variant = ws.host.get(&"_active_projectiles") if ws != null and ws.host != null else null
-	if not (list is Array):
-		return
-	for p: Variant in (list as Array):
+	var both: Array = (list as Array).duplicate() if list is Array else []
+	var foes: Variant = ws.host.get(&"combat_encounters") if ws != null and ws.host != null else null
+	if foes is ValleyCombatEncounters and is_instance_valid(foes):      # (theirs are kept elsewhere than his)
+		for rec: Dictionary in (foes as ValleyCombatEncounters)._enemy_arrows:
+			both.append((foes as ValleyCombatEncounters)._live_arrow(rec))
+	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
 
