@@ -27,8 +27,8 @@ func ready() -> void:
 		side = -1.0 if PoiBody.turn(Vector2(q.x, q.z) - mid, -yaw).x < 0.0 else 1.0
 	for i in 3:
 		thing("bed%d" % i, bed(i), yaw, Vector2(1.1, 0.8), 0.6, func(c: PoiCanvas) -> void:
-			c.disc("straw", c.cx, c.cz, 5.0, c.gy - 1, c.gy - 1)
-			c.ring("straw", c.cx, c.cz, 6.2, 5.0, c.gy - 1, c.gy))
+			c.disc("straw", c.cx, c.cz, 5.0, c.gy - 1, c.gy)
+			c.ring("straw", c.cx, c.cz, 6.2, 5.0, c.gy - 1, c.gy + 1))
 	var s := stick()
 	thing("stick", s, yaw, Vector2(0.3, 0.3), 2.0, func(c: PoiCanvas) -> void:
 		D.Frame.new(c, Vector3.ZERO).bar("timber", Vector3(0.0, -0.4, 0.0), Vector3(0.0, 1.7, 0.0), 0.13))

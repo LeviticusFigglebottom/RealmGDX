@@ -69,12 +69,12 @@ func board_up() -> bool:
 
 
 func board_at() -> Vector3:
-	return at(out * 2.2, 8.6)
+	return at(out * 9.0, 7.4)              # past the far end, out of the way to the place itself
 
 
 func spots() -> Array:
 	if ended() != 0:
-		return [{"key": "board", "at": board_at() + Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, yaw), "text": word("board")}] if has_thing("board") else []
+		return [{"key": "board", "at": board_at() + Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, yaw), "reach": 1.2, "text": word("board")}] if has_thing("board") else []
 	var rows: Array = []
 	for b in BONES:
 		var sort := b + 1

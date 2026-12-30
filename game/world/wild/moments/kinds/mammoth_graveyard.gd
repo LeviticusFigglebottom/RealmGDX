@@ -205,6 +205,6 @@ func _draw_tracks() -> void:
 		var q := foot(over(-12.6 + 2.3 * float(i), 0.0, 9.6 + 0.55 * (1.0 if i % 2 == 0 else -1.0)))
 		thing("track%d" % i, q, yaw, Vector2(0.7, 0.7), 0.4, func(c: PoiCanvas) -> void:
 			c.ring("soil", c.cx, c.cz, 4.6, 3.4, c.gy - 1, c.gy)
-			c.disc("dark", c.cx, c.cz, 3.4, c.gy - 1, c.gy - 1)
+			c.disc("dark", c.cx, c.cz, 3.4, c.gy, c.gy)
 			for x: int in [-2, 0, 2]:
 				c.fill("soil", c.cx + x, c.gy - 1, c.cz + 5, c.cx + x, c.gy, c.cz + 5))
