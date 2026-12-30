@@ -18,6 +18,7 @@ extends Node3D
 ##             Chronicle's relative prices; no currency)
 ##   work      the work the place's keeper asks: the theme's own (`quests/work.json`, ThemeLife), else the valley's
 ##             quest board hook (ValleyQuestBoard.accept_from_hook)
+##             "no_work": a condition while which nothing is asked of him here (a wrong stands between them)
 ##   gather    "gather" {good, count, minutes, per_day, text, line, none}: the hours pass and the goods are carried
 ##   eat       "eat" {give: {good: n}, text, hint, line, short}: a meal by the fire (hunger, thirst, warmth)
 ##   sleep     "sleep" {text, line, day}: the night, from dusk; {"dusk", "dusk_line"} to sit until then. With "pay"
@@ -431,6 +432,14 @@ func keeps(key: String) -> bool:
 	return false
 
 
+## The name of the place `key` keeps ("" for none).
+func kept_by(key: String) -> String:
+	for s: Dictionary in sites:
+		if bool(s.get("on", true)) and String((s.get("spec", {}) as Dictionary).get("person", "")) == key:
+			return String(s.get("name", ""))
+	return ""
+
+
 ## The place at site `s` where its keeper is found (`spot`, metres from the centre), on the ground.
 func spot_of(s: Dictionary) -> Vector3:
 	var c: Vector3 = s["pos"]
@@ -558,7 +567,7 @@ func card_spec(site_id: String) -> Dictionary:
 		choices.append({"id": "end:" + String(e["id"]), "text": String(e.get("text", "")), "enabled": not short,
 			"hint": String(e.get("short", "")) if short else String(e.get("hint", ""))})
 		goods_seen = true
-	if uses.has("work"):
+	if uses.has("work") and not (spec.has("no_work") and ThemeLife.holds(ses, slot, spec["no_work"])):
 		var w := ThemeLife.asked_at(ses, slot, site_id)
 		if not w.is_empty():
 			body = ThemeLife.fill(ses, slot, (body + "\n" + String(w.get("ask", ""))).strip_edges().replace("{keeper}", String(s.get("keeper", ""))))

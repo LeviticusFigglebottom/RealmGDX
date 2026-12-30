@@ -70,6 +70,7 @@
    "spot": [4.4, 0.4],
    "reach": 3.0,
    "uses": ["acts"],
+   "no_work": {"has": ["killed_one"]},
    "acts": [
     {
      "id": "blood_price",
@@ -383,6 +384,10 @@
    "reach": 3.0,
    "prompts": [{"when": {"not": ["met:long_hearth"]}, "text": "Ask {keeper} for a place by the fire"}],
    "says": [
+    {
+     "when": {"has": ["killed_one"]},
+     "text": "{keeper} fills a bowl and puts it down at arm's length. \"I feed whoever comes,\" she says. \"That was settled long before you.\" Nobody sits on your side of the fire."
+    },
     {
      "when": {"not": ["ate", "slept"]},
      "text": "{keeper} looks you up and down and moves a log with her foot. \"A walker, and thin. There are guest furs along that side. The first night is a guest's. Put something in the pot if you have it, and eat.\""

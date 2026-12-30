@@ -18,7 +18,7 @@
   {
    "id": "blood",
    "when": {"has": ["killed_one"]},
-   "text": "Nobody will meet your eye. Four hides are asked for a life: lay them before Nira at the bone lodge."
+   "text": "A life costs four hides here. Lay them before Nira at the bone lodge."
   },
   {
    "id": "put_right",

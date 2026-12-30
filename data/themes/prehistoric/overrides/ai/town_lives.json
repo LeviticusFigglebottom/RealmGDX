@@ -1,0 +1,45 @@
+{
+ "names": {
+  "f": ["Runa", "Sela", "Oru", "Neth", "Iska", "Tamu", "Wena", "Osha", "Yara", "Una", "Liri", "Kesa", "Mirra", "Dova", "Ansa", "Hild", "Suli", "Reka", "Jora", "Nahla", "Pela", "Vesha", "Orla", "Tiva", "Edda", "Kirra"],
+  "m": ["Orn", "Hask", "Tuvo", "Grenn", "Ulo", "Bersa", "Kolm", "Dreg", "Askel", "Rorik", "Vukk", "Jarn", "Onno", "Teb", "Hurn", "Lokk", "Sten", "Mungo", "Arvo", "Skarn", "Ibbe", "Domm", "Wulf", "Fenn", "Krag", "Tolo"]
+ },
+ "surnames": ["Reed-Cutter", "Three-Dogs", "Stone-Foot", "Elk-Caller", "Ash-Hand", "Cold-River", "Bone-Needle", "Far-Walker", "Red-Thumb", "Quiet-Spear"],
+ "titles": {
+  "torwald_reed": {"f": "", "m": ""},
+  "garren_pike": {"f": "", "m": ""},
+  "lyra_fenwick": {"f": "", "m": ""},
+  "rowan_ash": {"f": "", "m": ""},
+  "odile_vane": {"f": "", "m": ""},
+  "edyth_barrow": {"f": "", "m": ""}
+ },
+ "trades": {
+  "maud_harrow": "the dog-keeper",
+  "orin_forge": "the knapper",
+  "marta_quillfeather": "the hearth-keeper",
+  "maelis_coin": "the amber-carver",
+  "vela_loom": "the hide-sewer",
+  "dain_copper": "the shell-trader",
+  "tessa_road": "the runner",
+  "wendel_marsh": "the rack-keeper",
+  "harl_tenpenny": "the carrier",
+  "odile_vane": "the drummer",
+  "ser_aldric": "the chief of the hunters",
+  "torwald_reed": "the first spear",
+  "garren_pike": "of the hunters",
+  "lyra_fenwick": "of the hunters",
+  "rowan_ash": "the counter",
+  "edyth_barrow": "the healer",
+  "baker": "of the ovens",
+  "night_watch": "who sits up with the fire",
+  "brannoc": "the herd-follower",
+  "pip": "the singer",
+  "mags": "the sewer",
+  "tobble": "the roof-maker"
+ },
+ "causes": {
+  "plague": "of the coughing",
+  "sickness": "of the wet cold in the chest",
+  "war": "by a spear",
+  "blade": "by a spear"
+ }
+}
