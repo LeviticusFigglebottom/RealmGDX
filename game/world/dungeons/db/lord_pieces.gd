@@ -14,6 +14,7 @@ const S := 0.0625
 const DOWN := "down"
 const HIGH := 112                       # voxels, when neither the piece nor its room says more
 const STUMP := 9
+const GRIT := 260                          # pieces of it that run out of a roof before it comes
 
 signal changed(id: String, was: String, now: String)
 signal fell(id: String, hurt: Array)      # its roof is on the floor
@@ -477,3 +478,31 @@ func _shade(id: String, secs: float) -> void:
 	if q.is_inside_tree():
 		q.create_tween().tween_property(m, "albedo_color:a", 0.72, secs)
 	_shades[id] = q
+	# grit runs out of the roof over all of it, thicker and thicker, and lies pale on the floor: that is seen in the dark as well
+	var grit := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * S * 1.6
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.72, 0.68, 0.6)                # theme-lint: ok (dust)
+	gm.emission_enabled = true                               # (a little of its own: a warning no lamp decides about)
+	gm.emission = Color(0.3, 0.28, 0.24)                     # theme-lint: ok (dust)
+	cube.material = gm
+	mm.mesh = cube
+	mm.instance_count = GRIT
+	grit.multimesh = mm
+	q.add_child(grit)
+	var wide := Vector2(b[1] - b[0]) * S
+	var high := (_ceil - 4) * S
+	var falls_at := func(k: float) -> void:
+		var t := k * secs
+		for i in GRIT:
+			var born := secs * pow(VoxelVolume.hash3(i, 1, 9), 0.6) * 0.9
+			var x := (VoxelVolume.hash3(i, 2, 5) - 0.5) * wide.x
+			var z := (VoxelVolume.hash3(i, 3, 7) - 0.5) * wide.y
+			var y := high - 4.9 * maxf(0.0, t - born) * maxf(0.0, t - born)
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.001 if t < born else 1.0)), Vector3(x, maxf(y, 0.02), z)))
+	falls_at.call(0.0)
+	if q.is_inside_tree():
+		q.create_tween().tween_method(falls_at, 0.0, 1.0, secs)

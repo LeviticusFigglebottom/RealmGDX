@@ -536,7 +536,7 @@ func _tell_stroke(st: String, read: String, striker := 0) -> void:
 ## The wind-up now on his body is of shape `w` (DbBossFight.shape): what the blow, the telegraph's colour and the body
 ## read. rec.tell: "heavy", "sweep", "gaze", a named stroke's id, or "" for a plain blow; it changes when a stroke turns.
 func _shape(rec: Dictionary, w: Dictionary) -> void:
-	rec["tell"] = String(w.stroke) if String(w.stroke) != "" else String(w.sig)
+	rec["tell"] = String(w.get("shown", "")) if String(w.get("shown", "")) != "" else (String(w.stroke) if String(w.stroke) != "" else String(w.sig))
 	rec["deal_k"] = float(w.deal_k)
 	rec["guard_break_blow"] = bool(w.guard_break)
 	rec["parry_reel_k"] = float(w.parry_reel_k)
@@ -1276,6 +1276,13 @@ func _unsay(t: String, waiting_only := false) -> void:
 func _say_tell(t: String) -> void:
 	_unsay_tell()
 	_tell_line = t
+	_say_sign(t, float(boss_rec().get("hold_t", 1.0)))
+
+
+## A line that is a sign: the screen may show it at once, before what waits, and drop it when `lands_s` have gone by (DungeonBestiary.notice_sign).
+func _say_sign(t: String, lands_s: float) -> void:
+	if t.strip_edges() != "" and best != null and is_instance_valid(best):
+		best.notice_sign.emit(t.strip_edges(), lands_s)
 	_say(t)
 
 

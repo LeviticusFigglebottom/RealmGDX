@@ -117,6 +117,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			_free()
 			_hook_at = now + 4.0
 		return
+	_keeps_on(rec)
 	if glass_at <= 0.0:
 		glass_at = now + float(H.get("glass_s", 40.0))
 	var row := live.fight.phase_row()
@@ -128,7 +129,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 			turns += 1
 			live._cue(live.fight.phase, "glass")
 			by_deed = true
-			live._phases(live.fight.on_deed({"turns": turns}), maxi(0, int(rec.hurt_by_slot)))
+			live._phases([] if owes() else live.fight.on_deed({"turns": turns}), maxi(0, int(rec.hurt_by_slot)))
 			by_deed = false
 	if live.fight.phase + 1 < live.fight.phases().size() and String(pieces.state.get("wheel", "")) == "runs":
 		if not live.points.has("wheel"):
@@ -224,6 +225,7 @@ func _strikes(rec: Dictionary, who: Dictionary, now: float) -> void:
 		return
 	var st := _own
 	_own = ""
+	_saw(st)
 	rec["db_seated"] = _perch != ""
 	if who.is_empty():
 		return
@@ -282,6 +284,7 @@ func _on_quays(rec: Dictionary, who: Dictionary, now: float) -> void:
 			var on := Vector3(m.x, pieces._floor + 16.0, m.z)
 			rec.home = on
 			_rope = {from = rec.cell, to = on, at = now, s = maxf(float(Q.get("swings_s", 1.1)), 0.1)}
+			_saw("swings_over")
 			_show(rec, "swings_over", float(_rope.s), float(_rope.s))
 			live._cue(live.fight.phase, "swings_over")
 	rec["db_seated"] = true
@@ -365,6 +368,8 @@ func let_go(_result: String) -> void:
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_show(rec, "")
+	_shown_own = 0
+	rec.erase("hp_floor")
 	_own = ""
 	turns = maxi(turns, live.fight.phase)
 	rec["db_seated"] = false

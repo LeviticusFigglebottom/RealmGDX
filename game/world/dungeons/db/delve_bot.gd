@@ -614,6 +614,16 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 			if out.is_finite() and mid.is_finite():
 				return _close_in(b.cell_to_world(out), by * 1.4)
 	var rec := bl.boss_rec()
+	# the charge: before a pillar, on the line, and aside at the last (the sign itself is answered by his roll)
+	if bool(skill.get("lures", false)) and bl.event.get_script() == LordEvent and (bl.event.charging == "scrape" or not bl.event._back.is_empty()) and bool(bl.fight.phase_row().get("charge", false)):
+		var stand := Vector3.INF
+		for id: String in hall.standing():
+			var pm := bl.event._middle(id)
+			var c := pm + (((rec.cell as Vector3) - pm) * Vector3(1, 0, 1)).normalized() * 34.0
+			if c.distance_to(rec.cell as Vector3) > 45.0 and (not stand.is_finite() or c.distance_to(me) < stand.distance_to(me)):
+				stand = c
+		if stand.is_finite() and stand.distance_to(me) > 8.0:
+			return _close_in(b.cell_to_world(stand), by)
 	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
 			or hall.count(LordPieces.DOWN) >= 3:
 		return false

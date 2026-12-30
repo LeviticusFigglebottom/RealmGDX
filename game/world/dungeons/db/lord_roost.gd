@@ -153,6 +153,11 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	if live.finished or rec.is_empty() or mode in ["away", "gone"]:
 		return
 	_foes_in_fire(now)
+	if arriving == "" and mode != "offer":
+		_keeps_on(rec)
+		if _bled >= 99:                                    # it has had enough of blades: it breathes
+			_bled = 0
+			_next_breath = minf(_next_breath, now)
 	_on_glowing(now)
 	_shines(rec, now)
 	match mode:
@@ -304,6 +309,7 @@ func _burns(rec: Dictionary) -> void:
 func _breath_over(rec: Dictionary, now: float) -> void:
 	rec.erase("breathes")
 	_glows = {cell = rec.cell, yaw = rec.yaw, radius = rec.radius, until = now + float(_B().get("stays_s", 4.0))}
+	_saw("breath")
 	_glow_at = now + 0.8                      # (he has time to see where he stands)
 	for id: String in pieces.standing():
 		if in_fan(rec, _middle(id), 6.0) and pieces.happens(id, "breath"):
@@ -322,6 +328,8 @@ func _breath_over(rec: Dictionary, now: float) -> void:
 
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
+	_shown_own = 0
+	rec.erase("hp_floor")
 	if mode in ["breath_in", "breath_out"]:
 		mode = "ground"
 		rec["db_seated"] = false
@@ -390,6 +398,7 @@ func _flies(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 					live.hazards.append({kind = "fire", at = live.best.cell_to_world(c), lands = now, until = now + float(F.get("burns_s", 600.0)), hit = false})
 			if (rec.cell as Vector3).distance_to(end) < 1.0:
 				_passes -= 1
+				_saw("pass")
 				mode = "hover"
 				_t = now + float(F.get("hover_s", 2.2))
 				_drop_shade()

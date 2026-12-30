@@ -30,6 +30,7 @@ func _ok(c: bool, what: String, more := "") -> void:
 
 
 func _initialize() -> void:
+	LordEvent.planted_cut_short = true       # (these rows bring him to a part, or to his end, by one blow; that a part does not end so is LE18's)
 	AudioServer.set_bus_mute(0, true)
 	create_timer(900.0).timeout.connect(func() -> void:
 		print("FAIL watchdog")

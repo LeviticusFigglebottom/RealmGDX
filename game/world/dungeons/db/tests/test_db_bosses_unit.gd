@@ -364,6 +364,18 @@ func _initialize() -> void:
 	var bg1 := fnt.windup(3, 0.6, false)
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
+	# ---------------------------------------------------------------- BU42: learn, use, change
+	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall"))
+	var odd: Array = []
+	for b: Dictionary in lords:
+		odd.append_array(DbBossBook.learn_use_change(b))
+	var bad_one: Dictionary = (lords[0] as Dictionary).duplicate(true)
+	bad_one.hall.phases[0]["own"] = "sings"
+	bad_one.hall.phases[1]["shows"] = 1
+	bad_one.hall.phases[2].erase("own")
+	var named := DbBossBook.learn_use_change(bad_one)
+	_ok(lords.size() >= 3 and odd.is_empty(), "BU42 every part of the %d fights in a hall has a move of its own, twice shown, and the next part another: %s" % [lords.size(), odd])
+	_ok(["cannot_do_it_there", "shown_only_once", "no_move_of_its_own"].all(func(w: String) -> bool: return named.any(func(x: String) -> bool: return x.begins_with(w))), "BU42 planted: one that sings, one shown once, one with none are named: %s" % [named])
 	# ---------------------------------------------------------------- BU41: no blow is shown for less than a man needs to answer it
 	for loose: bool in [false, true]:
 		var R0 := DbBossBook.rules().duplicate(true)

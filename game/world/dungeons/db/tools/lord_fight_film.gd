@@ -14,7 +14,7 @@ const Sluices := preload("res://world/dungeons/db/tests/test_db_lord_sluice.gd")
 
 ## The moment -> how long after it began the picture is taken (seconds). A clip's name (LordEvent.clip_of) or a word of _now.
 const MOMENTS := {
-	"troll": {"pillar": 0.5, "rise": 1.3, "tell_fists": 0.7, "cracked": 0.2, "scrape": 0.8, "charge": 0.3, "gives_ground": 0.5, "roof_down": 0.1, "tear": 1.0, "tell_club": 0.9, "to_stone": 2.0, "stone": 2.0},
+	"troll": {"pillar": 0.5, "rise": 1.3, "tell_fists": 0.7, "cracked": 0.2, "scrape": 0.8, "charge": 0.3, "gives_ground": 0.5, "roof_down": 0.1, "tear": 1.0, "tell_sweep": 0.9, "to_stone": 2.0, "stone": 2.0},
 	"dragon": {"glide": 1.0, "land": 1.0, "offer": 1.5, "tell_bite": 0.6, "tell_tail": 0.7, "breath_in": 1.5, "breath_out": 1.0, "open": 0.8, "pass": 0.5, "fire_lies": 1.0, "lie_down": 5.0},
 	"queen": {"sits": 0.5, "gets_up": 0.9, "tell_cutlass": 0.5, "tell_chain": 0.6, "water_1": 4.0, "water_2": 9.0, "swings_over": 0.55, "hangs": 1.5, "sinks": 1.5},
 }
