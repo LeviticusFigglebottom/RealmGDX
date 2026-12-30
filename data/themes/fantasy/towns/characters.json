@@ -18,7 +18,7 @@
   "gambler": "will bet on anything", "drinker": "is seldom far from a cup", "fears_water": "won't go near water", "fears_dark": "is afraid of the dark", "vain": "has a look in every puddle",
   "curious": "asks more than they tell", "whistles": "whistles through a gap in their teeth"
  },
- "sight_not": ["bandit_camp", "monster_lair", "smugglers_cove", "wolf_den", "nomad_camp", "war_camp"],
+ "sight_not": ["bandit_camp", "monster_lair", "smugglers_cove", "wolf_den", "nomad_camp"],
  "customs": [
   {"id": "count_at_well", "hour": 7, "at": ["village_well", "roadside_well", "market_fountain"], "needs_piece": true, "who": ["youth", "adult", "elder"], "off": ["siege", "plague", "fire"],
    "clause": "at seven the neighbours count each other at the well",
@@ -72,7 +72,7 @@
    "after": "Everybody has gone home friends. It has to last until five tomorrow."}
  ],
  "words": {
-  "sentence": "{town}, {a} {niche} {form}, is known for {known}: {told}.", "sentence_short": "{town}, {a} {niche} {form}, is known for {known}.",
+  "sentence": "{town} is known for {known}; it's {a} {niche} {form}, where {told}.", "sentence_short": "{town} is known for {known}; it's {a} {niche} {form}.",
   "person": "{who} at {house} {trait}", "sight": "{title} lies {dir} of it", "and": ", and ", "a": "a", "an": "an",
   "gathered": "They gather again tomorrow at {hour}.", "leave": "Leave them to it", "short": "You haven't a copper on you."
  }

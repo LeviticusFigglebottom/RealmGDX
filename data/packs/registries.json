@@ -4949,6 +4949,35 @@
    "collections": []
   },
   {
+   "id": "themes.towns.characters",
+   "match": "themes/*/towns/characters.json",
+   "collections": [
+    {
+     "path": "customs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "hour",
+      "at",
+      "who",
+      "off",
+      "clause",
+      "prompt",
+      "title",
+      "body",
+      "act",
+      "after"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.lands.quarter_names",
+   "match": "themes/*/lands/quarter_names.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.fronts",
    "match": "themes/*/towns/fronts.json",
     "collections": []
