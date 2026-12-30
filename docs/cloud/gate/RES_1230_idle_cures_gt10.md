@@ -1,6 +1,6 @@
-# Result 1230_idle_cures_gt10 (part, 4 to come, by GT10)
+# Result 1230_idle_cures_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Nobody asked for this; any request goes before it.** Cures for two tests that GT10 found at fault, tried in scratch copies on cloud-z-r29 29fac0fece; no file of the game or of the repository is changed. The lines stand here for Z or the lanes to take.
 
@@ -23,6 +23,7 @@ if String(ch["id"]).begins_with("accept:") and not String(ch["id"]).begins_with(
 | test_gt10_pleas_2 | 29fac0fe | **FAIL** rc=3 | 221 | 4.9 | 0 |
 | test_gt10_evening (copy_1) | 29fac0fe | (green so; no row for seen.py) | 293 | 6.5 | 0 |
 | test_gt10_evening (copy_2) | 29fac0fe | (green so; no row for seen.py) | 321 | 6.5 | 0 |
+| test_gt10_evening (copy_3) | 29fac0fe | (green so; no row for seen.py) | 257 | 6.4 | 0 |
 | test_gt10_pleas (copy_kind) | 29fac0fe | (green so; no row for seen.py) | 275 | 5.0 | 0 |
 | test_gt10_pleas_2 (copy_kind) | 29fac0fe | (green so; no row for seen.py) | 329 | 5.1 | 0 |
 
