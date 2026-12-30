@@ -361,7 +361,7 @@ func offer(slot: int, cart: String) -> Dictionary:
 func village_offer(sid: int) -> Dictionary:
 	var s := _session()
 	var w := _world()
-	if s == null or s.valley_map == null or w == null or sid == 0:
+	if s == null or s.valley_map == null or sid == 0:
 		return {}
 	var c := cfg("valley")
 	var every := int(c.get("every_days", 4))
@@ -372,7 +372,7 @@ func village_offer(sid: int) -> Dictionary:
 	for i in s.valley_map.hamlets.size():
 		var to := int((s.valley_map.hamlets[i] as Dictionary).get("settlement_id", 0))
 		var b := s._settlement_record_by_id(to)
-		if to in [0, sid] or b.is_empty() or _shut(to) or (w.region != null and not w.hamlet_in_country(i)):
+		if to in [0, sid] or b.is_empty() or _shut(to) or (w != null and w.region != null and not w.hamlet_in_country(i)):
 			continue
 		near.append({"to": to, "idx": i, "m": Vector2(float(b.get("x", 0.0)) - float(a.get("x", 0.0)), float(b.get("z", 0.0)) - float(a.get("z", 0.0))).length()})
 	if near.is_empty():

@@ -71,7 +71,7 @@ func visit(duty: String) -> bool:
 	return false
 
 
-func days(n: int) -> void:
+func go_by(n: int) -> void:
 	await shut()
 	for _d in n:
 		ValleyOrientation.pass_minutes(v, 1440)
@@ -160,7 +160,7 @@ func _deed() -> void:
 	var served := manor().sim.has_active_retainer(eid, "steward")
 	var dues := false
 	for _d in 9:
-		await days(1)
+		await go_by(1)
 		if not ValleyManorDues.waiting(manor(), slot).is_empty():
 			dues = true
 			break
@@ -185,7 +185,7 @@ func _deed() -> void:
 		if manor().estate_here(slot) == 0:
 			break
 		manor().sim.estates[eid]["treasury_cp"] = -400          # STAGED: a bad year
-		await days(7)
+		await go_by(7)
 		told = str(v.session.notice_feed.to_dict(slot))
 	var warned := told.contains("owes the exchequer")
 	var gone := manor().estate_here(slot) == 0 and homes().owner_of(bid) != slot and told.contains("has taken")
@@ -220,7 +220,7 @@ func _cart() -> void:
 	var l := sh.load_on(slot, "village").duplicate(true)
 	var out := false
 	for _d in 5:
-		await days(1)
+		await go_by(1)
 		if String(sh.load_on(slot, "village").get("stage", "")) == "out":
 			out = true
 			break
@@ -230,7 +230,7 @@ func _cart() -> void:
 	for _d in 8:
 		if String(sh.load_on(slot, "village").get("stage", "home")) == "home":
 			break
-		await days(1)
+		await go_by(1)
 	var had := purse()
 	await visit("carter")
 	await D.click(SV + "carter")
@@ -251,7 +251,7 @@ func _ride() -> void:
 		var o := sh.village_offer(sid)
 		if not o.is_empty() and int(o["leaves"]) / 1440 == sh.now() / 1440 and TownLife.hour_of(v) < 10.5:
 			break
-		await days(1)
+		await go_by(1)
 		await hour_to(8.0)
 	var there := await visit("carter")
 	await D.click(SV + "carter")
@@ -316,7 +316,7 @@ func _wood() -> void:
 			hire = id
 	var hired: bool = hire != "" and await D.click(hire)
 	await D.frames(6)
-	await days(4)
+	await go_by(4)
 	await reload()
 	land = ValleyLand.of(v)
 	await hour_to(10.0)
@@ -339,7 +339,7 @@ func _wood() -> void:
 	mine = CountryPines.rec_of(land, slot)
 	mine["hand"] = {}                                      # STAGED: he let the hand go
 	mine["away"] = ValleyUpland.rule("let_days") - 2
-	await days(4)
+	await go_by(4)
 	await at_wood()
 	_ok("WI7", int(CountryPines.rec_of(land, slot).get("lost", 0)) == 1 and ids().has("buy"), "left alone it is let to somebody else; he may buy again", str([CountryPines.rec_of(land, slot).get("lost", 0), ids()]))
 	await shut()
@@ -389,10 +389,10 @@ func _shop() -> void:
 	var hired: bool = hire != "" and await D.click(hire)
 	await D.frames(6)
 	var staff: Array = ((own()["owned"] as Dictionary).get(bid, {}) as Dictionary).get("staff", [])
-	await days(8)
+	await go_by(8)
 	await reload()
 	var e: Dictionary = (own()["owned"] as Dictionary).get(bid, {})
-	await days(22)
+	await go_by(22)
 	await hour_to(11.0)
 	await visit_biz(bid)
 	print("NOTE his stall: %s till %s" % [str(ids()), str(e.get("till", 0))])

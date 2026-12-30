@@ -38,7 +38,15 @@ func before(f: Dictionary, kind: String) -> String:
 		if String(l["kind"]) == kind:
 			var p: Vector3 = l["pos"]
 			var yaw := float(l["yaw"])
-			await D.run_to(p, p + Vector3(sin(yaw), 0.0, cos(yaw)), 0.35)
+			var look := p + Vector3(sin(yaw), 0.0, cos(yaw))
+			await D.run_to(p, look, 0.35)
+			for k in 10:                                  # something of the house's stands in the straight way: he goes round it
+				if Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length() < 0.5:
+					break
+				var r: Rect2 = f["room"]
+				var by := ValleyHouseRoom.to_world(f, Vector3(r.position.x + r.size.x * (0.25 + 0.25 * (k % 3)), 0.0, r.size.y * (0.25 + 0.2 * (k / 3))))
+				await D.run_to(by, by, 0.4)
+				await D.run_to(p, look, 0.35)
 			await D.frames(12)
 			print("NOTE before the %s: %.2f m off, '%s'" % [kind, Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length(), v.interact_prompt()])
 			return v.interact_prompt()
@@ -86,6 +94,7 @@ func _play() -> void:
 	await D.frames(8)
 	var put: bool = await D.click("chest_put_money")
 	await shut()
+	await hour_to(21.5)
 	var day0 := TownLife.today(v)
 	await before(f, "bed")
 	await D.press(&"interact")
