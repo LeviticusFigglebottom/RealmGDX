@@ -1,10 +1,10 @@
-# Result 1230_022305_perf-clock_gt11b (part, 2 to come, 06:16 UTC, by GT11's second session)
+# Result 1230_022305_perf-clock_gt11b (part, 1 to come, 06:25 UTC, by GT11's second session)
 - branch: claude/prod-perf-r29c @ 7c2fe4a9fa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **6 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 taken but for five: test_we_sickness_journey, test_we_country_e2e, test_villains_journey, test_we_snow_seen and test_life_law_country are GT9's (RES_1230_022305_perf-clock_gt9.md).
 
-Still to come: test_pleas_chronicle, test_pleas_play
+Still to come: test_pleas_play
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -27,3 +27,5 @@ PLEAS LIVE: 10/12 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
+
+test_pleas_chronicle PC1 and PC3 ("debt"): old, not this branch's: in this world's 700 days nobody opens a debt plea. The same two rows on 6cde8006 and on 274d7ccf (hub). Not repeated.
