@@ -401,7 +401,7 @@
     "up2"
    ],
    "fire": "quiet",
-   "hearth": "mastery",
+   "hearth": "up2",
    "short_words": "Far below a grate falls open under a ladder."
   },
   "rift": {
@@ -2896,8 +2896,8 @@
      "purpose": "chieftain_tomb",
      "great": [
       "ship",
-      130,
-      96
+      116,
+      128
      ],
      "features": []
     }

@@ -8,8 +8,6 @@ extends RefCounted
 ##   ["ship", x, z, side, wide]          the whole ship he was buried in, her bow broken open: his seat is in her, and the light
 ##   ["rowers", x, z, side]              a bench of those who rowed him, their oars still up
 
-const LONGER := 0.5
-
 
 static func lay(h: SiteShapes.Hand, q: Array) -> bool:
 	match String(q[0]):
@@ -145,6 +143,7 @@ static func _carved(h: SiteShapes.Hand, y0: int) -> void:
 # ------------------------------------------------------------------ the king
 
 const STRAKES := 9
+const HIGH := 8.2                   # of one strake
 
 
 ## Half the hull's breadth at `t` (0 at the wall, 1 at the stem), `f` the share of her height.
@@ -153,7 +152,7 @@ static func _broad(a: float, t: float, f: float) -> float:
 
 
 static func _sheer(t: float) -> float:
-	return 1.0 + 0.62 * pow(t, 3.0)
+	return 1.0 + 0.36 * pow(t, 3.0)
 
 
 static func _ship(h: SiteShapes.Hand, wide: int) -> void:
@@ -167,9 +166,9 @@ static func _ship(h: SiteShapes.Hand, wide: int) -> void:
 		var tm := (t0 + t1) * 0.5
 		for s in STRAKES:
 			var f := float(s + 1) / STRAKES
-			var y0 := 3.0 + s * 7.0 * _sheer(t0)
-			var y1 := 3.0 + s * 7.0 * _sheer(t1)
-			var hh := 3.7 * _sheer(tm)
+			var y0 := 3.0 + s * HIGH * _sheer(t0)
+			var y1 := 3.0 + s * HIGH * _sheer(t1)
+			var hh := 4.3 * _sheer(tm)
 			for side: int in [-1, 1]:
 				var u0 := _broad(a, t0, f)
 				var u1 := _broad(a, t1, f)
@@ -182,11 +181,11 @@ static func _ship(h: SiteShapes.Hand, wide: int) -> void:
 		for i2 in n:
 			var ta := float(i2) / n
 			var tb := float(i2 + 1) / n
-			h.rod(Vector3(side2 * (_broad(a, ta, 1.0) + 0.5), 4.0 + STRAKES * 7.0 * _sheer(ta), v0 + ta * long), Vector3(side2 * (_broad(a, tb, 1.0) + 0.5), 4.0 + STRAKES * 7.0 * _sheer(tb), v0 + tb * long), 1.9, &"dtimber")
+			h.rod(Vector3(side2 * (_broad(a, ta, 1.0) + 0.5), 4.0 + STRAKES * HIGH * _sheer(ta), v0 + ta * long), Vector3(side2 * (_broad(a, tb, 1.0) + 0.5), 4.0 + STRAKES * HIGH * _sheer(tb), v0 + tb * long), 1.9, &"dtimber")
 			if i2 % 2 == 1 and i2 < 10:
 				var w := _broad(a, ta, 1.0) - 2.5
 				h.rod(Vector3(side2 * _broad(a, ta, 0.2), 4.0, v0 + ta * long), Vector3(side2 * w, 40.0, v0 + ta * long), 1.7, &"dtimber")
-				h.rod(Vector3(side2 * w, 40.0, v0 + ta * long), Vector3(side2 * (w - 1.0), 74.0 + _n(i2, side2, 6) * 6.0, v0 + ta * long), 1.6, &"dtimber")
+				h.rod(Vector3(side2 * w, 40.0, v0 + ta * long), Vector3(side2 * (w - 1.0), 86.0 + _n(i2, side2, 6) * 7.0, v0 + ta * long), 1.6, &"dtimber")
 		for k in 7:
 			var y := 5.0 + k * 6.0
 			h.rod(Vector3(side2 * 23.0, y, 30.0 - k * 0.5), Vector3(side2 * (18.0 - _n(k, side2, 3) * 3.0), y + (_n(k, side2, 8) - 0.5) * 8.0, 42.0 + _n(k, side2, 9) * 12.0), 1.1, &"dplank")
@@ -196,7 +195,7 @@ static func _ship(h: SiteShapes.Hand, wide: int) -> void:
 		h.rod(stem[i3], stem[i3 + 1], 4.4 - i3 * 0.35, &"dtimber")
 		h.rod(stem[i3] + Vector3(0, 0, 4.4 - i3 * 0.3), stem[i3 + 1] + Vector3(0, 0, 4.2 - i3 * 0.3), 0.9, &"brass")
 	for i4 in 6:
-		h.rod(Vector3((i4 - 2.5) * 1.3, 50.0, 54.0 + _n(i4, 1, 1) * 3.0), Vector3((i4 - 2.5) * 1.6, 40.0 - _n(i4, 5, 1) * 9.0, 55.0 + _n(i4, 2, 1) * 4.0), 0.8, &"dtimber")
+		h.rod(Vector3((i4 - 2.5) * 1.3, 50.0, 54.0 + _n(i4, 1, 1) * 3.0), Vector3((i4 - 2.5) * 1.6, 43.0 - _n(i4, 5, 1) * 6.0, 55.0 + _n(i4, 2, 1) * 4.0), 0.8, &"dtimber")
 	h.ball(0.0, 128.0, 60.0, 5.4, 6.6, 9.5, &"dtimber")
 	h.ball(0.0, 122.5, 71.0, 4.0, 4.6, 8.0, &"dtimber")
 	h.box(-5, 121, 73, 5, 122, 75, &"brass")
@@ -210,16 +209,16 @@ static func _ship(h: SiteShapes.Hand, wide: int) -> void:
 		var t4 := 0.12 + k4 * 0.15
 		var w4 := _broad(a, t4, 0.95) + 3.0
 		for s3: int in [-1, 1]:
-			h.shield(Vector3(s3 * w4, 57.0 * _sheer(t4), v0 + t4 * long), Vector3(s3, 0.0, 0.12), 9.5, &"rug" if (k4 + s3) % 2 else &"linen", &"linen" if (k4 + s3) % 2 else &"rug")
+			h.shield(Vector3(s3 * w4, 67.0 * _sheer(t4), v0 + t4 * long), Vector3(s3, 0.0, 0.12), 11.0, &"rug" if (k4 + s3) % 2 else &"linen", &"linen" if (k4 + s3) % 2 else &"rug")
 	# her mast and what is left of her sail, over him
 	h.rod(Vector3(0, 0, -44), Vector3(0, 136, -44), 3.0, &"dtimber")
-	h.rod(Vector3(-52, 128, -42), Vector3(52, 126, -42), 1.8, &"dtimber")
-	for u in range(-48, 49):
+	h.rod(Vector3(-64, 128, -42), Vector3(64, 126, -42), 1.8, &"dtimber")
+	for u in range(-60, 61):
 		var end := 46 - int(_n(u / 3, 2, 77) * 16.0) - int(absf(sin(u * 0.11)) * 8.0)
 		for d in end:
 			if _n(u / 4, d / 5, 31) > 0.95:
 				continue
-			h.dot(u, 126 - d, -41 + roundi(sin(d / 46.0 * PI) * 5.0), &"linen" if posmod(u + 48, 24) < 12 else &"rug", 2 if d % 9 < 7 else 1)
+			h.dot(u, 126 - d, -41 + roundi(sin(d / 46.0 * PI) * 5.0), &"linen" if posmod(u + 60, 24) < 12 else &"rug", 2 if d % 9 < 7 else 1)
 	# in her: the high seat, gold about it, his fires
 	h.box(-9, 0, -54, 9, 7, -40, &"dtimber")
 	h.box(-9, 8, -54, 9, 36, -52, &"dtimber")

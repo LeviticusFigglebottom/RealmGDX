@@ -334,7 +334,9 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 	var fought := String(rm.beat) in ["fight", "watch", "promise"]
 	var best := ""
 	var most := -1.0
-	for side: String in ["n", "s", "e", "w"]:
+	for side: String in (["s", "n", "e", "w"] if String(rm.beat) == "threshold" else ["n", "s", "e", "w"]):      # (the ladder of the short way stands by the north wall)
+		if String(rm.beat) == "threshold" and doors.any(func(d0: Array) -> bool: return String(d0[0]) == String(OUT[side])):
+			continue                                             # (there the stair comes down that he came in by)
 		var ns := side in ["n", "s"]
 		var spare := int(rm.half[1] if ns else rm.half[0]) - DungeonSpace.FIGHT_R - 2
 		if int(rm.half[0] if ns else rm.half[1]) * 2 < wide + 12 or (fought and spare * 2 < deep):
@@ -349,13 +351,15 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 		if far > most:
 			most = far
 			best = side
+			if String(rm.beat) == "threshold":
+				break                                                # (the first that is free: the farthest is the ladder's)
 	if best == "":
 		return
 	var at := _by_wall(rm, best, 0, deep / 2 + 2)
 	rm["great_at"] = [best, deep, int(_by_wall(rm, best, 0, 0)[0]), int(_by_wall(rm, best, 0, 0)[1])]
 	(rm.shapes as Array).append([String(q[0]), at[0], at[1], at[2], wide] + q.slice(3))
 	if String(q[0]) == "ship":                                   # he stands in the breach of her bow and looks out
-		var s := _by_wall(rm, best, 0, 84)
+		var s := _by_wall(rm, best, 0, 78)
 		var way: Vector2i = -(SiteShapes.SIDES[best] as Vector2i)
 		rm["seat"] = [s[0], s[1], roundi(rad_to_deg(atan2(way.x, way.y)))]
 	for k in range(-1, 2):
@@ -458,12 +462,12 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 							sum += al
 						var over := _by_wall(rm, most, sum / (by[most] as Array).size(), 2)
 						out.append(["carved", over[0], over[1], over[2], 56])
-				"sunkhall":                                     # the floor before the lord goes down in two rings, as wide as what stands about it lets it
+				"sunkhall":                                     # the floor before the lord goes down a step, as wide as what stands about it lets it
 					if rm.has("great_at"):
 						var m := _before(rm)
 						for r3 in range(108, 60, -6):
 							if _clear(kept.filter(func(k: Array) -> bool: return not int(k[2]) in [30, 24] and not k in (rm.get("ways", []) as Array)), int(m.x), int(m.y), r3):
-								out.append(["sunk", int(m.x), int(m.y), r3, r3, 2, ""])
+								out.append(["sunk", int(m.x), int(m.y), r3, r3, 1, ""])
 								kept.append([int(m.x), int(m.y), r3])
 								break
 				"rowers":                                       # four benches of them, about the floor, looking in on it
