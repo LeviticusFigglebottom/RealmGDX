@@ -1,8 +1,8 @@
-# Result 1230_085504_worldgen_gt12 (part, 7 to come, by GT12, 09:29 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 6 to come, by GT12, 09:33 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **15 pass, 2 not, 7 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **15 pass, 3 not, 6 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 7
 
-**GT12 holds: test_rock_bars.again, test_horse_ground, test_place_ground, test_post_rail, test_region_callers, test_river_fall, test_village_ground.** What is not named here or below is free.
+**GT12 holds: test_horse_ground, test_place_ground, test_post_rail, test_region_callers, test_river_fall, test_village_ground.** What is not named here or below is free.
 
 **Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
 **Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
@@ -77,6 +77,7 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 | test_horse_ride | a304b320 | pass | 57 | 3.1 | 0 | 2 |
 | test_kept_ground_newer | a304b320 | pass | 309 | 4.8 | 0 | 1 |
 | test_pass_pages_kept | a304b320 | pass | 269 | 3.2 | 0 | 1 |
+| test_rock_bars.again | a304b320 | **FAIL** rc=1 | 236 | 5.2 | 0 | 0 |
 | test_rock_bars | a304b320 | **FAIL** rc=1 | 279 | 4.9 | 0 | 1 |
 | test_rock_body | a304b320 | pass | 44 | 3.0 | 0 | 1 |
 | test_rock_in_country | a304b320 | pass | 237 | 5.0 | 0 | 1 |
@@ -87,6 +88,12 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 ```
 SCRIPT ERROR: Parse Error: Too few arguments for "_lips()" call. Expected at least 8 but received 7.
 FAIL ES0 3732 scripts load  [res://world/nature/tests/test_falls_rim.gd]
+```
+
+**test_rock_bars.again** @ a304b320 (rc=1, 236 s)
+```
+FAIL RW9 60 m of road under rock: 0 places of it in rock, a cart's box meets rock 0 times; planted, aside: 0 places, 0 times
+test_rock_bars: 1 FAILED
 ```
 
 **test_rock_bars** @ a304b320 (rc=1, 279 s)
