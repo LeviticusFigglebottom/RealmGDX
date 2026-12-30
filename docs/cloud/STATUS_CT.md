@@ -1,18 +1,19 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
-**2026-12-30 05:20 UTC. Session of 30 December.** The lead's order: the seat of a realm, a realm as a whole, no two places alike.
+**2026-12-30 07:35 UTC. Session of 30 December.** The lead's order: the seat of a realm, a realm as a whole, no two places alike. All of it stands on `cloud-z-r29` a73f4df054. No `chronicle/` change, no cache baked.
 | Part | Branch | State |
 | --- | --- | --- |
-| The seat of a realm, one a people: ten great ones for capitals and cities, ten small ones where a small realm's ruler lives in a town or a village (`docs/cloud/ct/SEATS.md`, `seats_plan.png` there) | `claude/cloud-ct-seat` b7d2a96a21 | Laid by the planner and walked in letters: `test_seats` green for all ten great and all ten small (seed 1; great seed 2 and small seed 2 before the last change). Old suites on it (planner, tiers, doors, place works, small village) run now; the data CI's four reds of mine are cured, the whole of it is still to be run again. **WIP until then** |
-| The same on WORLDGEN's number 5 | `claude/cloud-ct-seat-five` (local until it has run) | three clashes settled: `ground_carpet`, `settlement_city`, `settlement_planner`. To be the one sha for WORLDGEN |
-| A realm as a whole: the crossing told, the guard at the border, arms, the true ruler in people's mouths | `claude/cloud-ct-realm` 6ebeba30a3 | WIP, by a second worker |
-| The ruler's court: who rules, tax, war and peace in the hall of whichever place is a capital today; the clerk; a letter of safe conduct that the border's guards know | `claude/cloud-ct-court` | WIP, on the two above. Pure test green, the live one by keys runs |
-| No two places of a country alike; the names of quarters | `claude/cloud-ct-unlike` | WIP, by a third worker |
+| **The seat of a realm, one a people:** ten great ones for capitals and cities, ten small ones where a small realm's ruler lives in a town or a village (`docs/cloud/ct/SEATS.md`, `seats_plan.png` there); DG's common things and the academy in the quarters' table | `claude/cloud-ct-seat` 152b1a245b | Laid by the planner and walked in letters, every door reached from the gate and no way in but the gates: `test_seats`, ten great and ten small, green. Old suites green: tiers, doors (seeds 1, 2), place works, small village, place ground, place room, culture forms, common rules, town fronts. The last data CI runs on this head |
+| **The same on WORLDGEN's number 5: the one sha for WORLDGEN** | `claude/cloud-ct-seat-five` ca61144bd3 | `prod-worldgen-towns` 16958309e0 + the above, clashes settled. `test_seats` with `rev=5`: ten great and ten small green; `test_town_forms`, `test_people_walls` green. `test_quarters`: one row red (seed 7, hamlet_6: a mill yard with 3 houses); whether it is red on 16958309e0 alone is being asked now |
+| **The ruler's court:** who rules, tax, war and peace, in the hall of whichever place is a capital today; the clerk; a letter of safe conduct the border's guards know | `claude/cloud-ct-court` 58a683e056 (holds the seat and the realm part) | From New Journey by keys: `test_town_court_live` 9 of 9 in free_cities 1 and frontier_colonies 1; pure test green |
+| **A realm as a whole:** the crossing told, the guard at the border, the realm's own banners, the true ruler in people's mouths (`docs/cloud/ct/REALM.md` there) | `claude/cloud-ct-realm` 3229a0f71f | WIP: last suites run |
+| **No two places of a country alike; the names of quarters** (`docs/cloud/ct/UNLIKE.md` there) | `claude/cloud-ct-unlike` 7eb541f403 | WIP: last suites run |
 
-**Measured, near country of New Journey as it stands:** most journeys walk in more than one realm (all eight seeds of frontier_colonies, seven of eight of daggerfall_classic), and in half of them (11 of 24) he walks to a realm's capital: 7 of those 15 capitals are villages and 2 are towns, 6 are cities. So the small seat matters as much as the great one.
-**For WORLDGEN, now:** the one line for number 5 is `SeatPlan.laid_over(...)` round `towned_rules`' rules. `quarters.json` has DG's common things (well house, tree with its bench, conduit, beam, boards, arcade, the clamp) and the academy as a must of city and seat.
+**Measured, near country of New Journey as it stands:** 35 of 48 journeys walk in more than one realm at the opening (the Old Empire, the default, in 2 of 8), and in 11 of 24 he walks to a realm's capital: 7 of those 15 capitals are villages, 2 towns, 6 cities. So the small seat matters as much as the great one.
+**For WORLDGEN:** (1) take `claude/cloud-ct-seat-five`, or in your own tree one line: `SeatPlan.laid_over(...)` round `towned_rules`' rules. (2) `PeopleWalls.pieces()` is `kit_pieces()` there: since the rooms `CultureForms` has a field `pieces`, and your file does not compile on r29 without it. (3) A town's own ground and wall go out round a seat that stands at its edge (`Ground.take_in`).
 **For whoever joins the great waters:** `VillageShape.water_m` no longer asks for `great_edge` (nobody has it on r29, `signal_fit` was red); it comes back with the branch that has the function.
-No `chronicle/` change, no cache baked. Three workers share 15 GB here, so suites wait for each other.
+**Red or not proved:** the planner's cost row (`test_settlement_planner`, gate 400 ms a settlement) was 567 ms here beside two other games; to be measured on the PC, as before. Nothing seen on a card.
+Three workers share 15 GB here, so suites wait for each other.
 
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
