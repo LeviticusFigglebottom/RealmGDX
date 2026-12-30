@@ -53,6 +53,9 @@ func _run() -> void:
 		c.make_current()
 		views.append(v)
 		cams.append(c)
+	var near := Camera3D.new()                         # (a body is drawn whole, and its cloak worked out, by how far the root's camera is)
+	root.add_child(near)
+	near.make_current()
 	for who in only:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [out, who])
 		var a := Sheet.dressed(root, Sheet.PEOPLE["lent"].merged({worn = ["cloak"]})) if who == "laden" else Sheet.person(root, who)
@@ -65,6 +68,7 @@ func _run() -> void:
 		var n := 0
 		var yaw := 0.0
 		stool.visible = false
+		near.look_at_from_position(Vector3(3.0, 1.0, 0.0), Vector3(0.0, 0.9, 0.0))
 		for i in 150:
 			a._pose(a.anim.evaluate(DT))
 			await process_frame
@@ -72,7 +76,6 @@ func _run() -> void:
 			a.anim.sit = &"sit" if act[0] == &"sit" else &""
 			stool.visible = act[0] in [&"sit", &"up"]
 			if act[0] == &"sit":
-				stool.position = a.position + Vector3(0.0, 0.42 * k, -0.2 * k)
 			for i in int(float(act[1]) / DT):
 				speed = move_toward(speed, float(act[2]) * k, GAIN * DT)
 				var spin := 2.6 if act[0] == &"turn" and i > 20 and i < 140 else 0.0
@@ -84,7 +87,10 @@ func _run() -> void:
 				a.anim.local_vel = Vector3(0.0, 0.0, speed)
 				a.position.z += speed * DT
 				a._pose(a.anim.evaluate(DT))
+				if act[0] == &"sit":
+					stool.position = Vector3(a.position.x, a.rig.drawn_bone(0).origin.y - 0.17 * k, a.position.z - 0.12 * k)
 				var at := a.position + Vector3(0.0, 0.88 * k, 0.0)
+				near.look_at_from_position(at + Vector3(3.0, 0.2, 0.0), at)
 				cams[0].look_at_from_position(at + Vector3(4.6 * k, 0.15, 0.0), at)
 				cams[1].look_at_from_position(at + Vector3(0.9, 0.35, -4.6 * k), at)
 				await process_frame

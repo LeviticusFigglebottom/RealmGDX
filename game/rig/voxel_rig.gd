@@ -1148,13 +1148,16 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
-const CLOAK_FALLS_S := 0.9
+const CLOAK_FALLS_S := 0.9                 # s, while he goes: his next step is on its way ...
+const CLOAK_SETTLES_S := 0.4               # ... and once he stands
+## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
+const CLOAK_FLARES := Vector2(0.45, 0.16)  # for each rad it slants, and at most (rad)
 ## A cloak is a chain of three links from the shoulder blades (FigureBody.CLOAK_JOINTS). It hangs by its own weight; the pace, the
 ## wind and the air under it slant the whole of it, never one link. Where back, gown, leg, seat or saddle is in its way it lies on
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.22), Vector2(2.8, 0.46), Vector2(5.0, 0.62)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.14), Vector2(2.8, 0.30), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 12.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.1              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
@@ -1278,14 +1281,14 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var joints := FigureBody.CLOAK_JOINTS
 	var lens := [joints[1] * long, (joints[2] - joints[1]) * long, (1.0 - joints[2]) * long]
 	var must := drape(_cloak_touch, lens, -INF)
-	var want := drape(_cloak_touch, lens, _cloak_slant + lags + _cloak_lift / long)
+	var want := flared(drape(_cloak_touch, lens, _cloak_slant + lags + _cloak_lift / long), _cloak_touch, lens)
 	_cloak_touch.resize(_cloak_touch.size() - CLOAK_BACK.size())
 	var a := _cloak_a.duplicate()
 	if first or cloak_flaps or cloak_shelf:
 		a = want
 	else:
 		for i in 3:                                   # pushed out at once, it falls back in its own time, or it beats like a door
-			a[i] = maxf(want[i], lerpf(a[i], want[i], 1.0 - exp(-dt / CLOAK_FALLS_S)))
+			a[i] = maxf(want[i], lerpf(a[i], want[i], 1.0 - exp(-dt / lerpf(CLOAK_SETTLES_S, CLOAK_FALLS_S, clampf(_cloak_goes, 0.0, 1.0)))))
 	if not cloak_shelf:
 		for i in [1, 2]:
 			a[i] = maxf(a[i], a[i - 1] - CLOAK_BENDS)
@@ -1342,6 +1345,33 @@ static func drape(touch: PackedVector2Array, lens: Array, slant: float) -> Packe
 		a.append(goes)
 		p += Vector2(cos(goes), sin(goes)) * float(lens[i])
 	return a
+
+
+## That chain as cloth hangs: where it goes down in one line, that line is bent, close at the shoulders and out at the hem, and then as
+## much further out as it takes to lie on all of `touch` again.
+static func flared(a: PackedFloat32Array, touch: PackedVector2Array, lens: Array) -> PackedFloat32Array:
+	if cloak_shelf:
+		return a
+	var c := clampf(a[1] * CLOAK_FLARES.x, 0.0, CLOAK_FLARES.y) * clampf(1.0 - (a[0] - a[2]) / 0.1, 0.0, 1.0)
+	if c < 0.001:
+		return a
+	var b := PackedFloat32Array([a[0] - c, a[1], a[2] + c])
+	for again in 2:
+		var short := 0.0                                  # rad
+		for t in touch:
+			var x := 0.0
+			var y := 0.0
+			for i in 3:
+				var deep := cos(b[i]) * float(lens[i])
+				var goes := minf(deep, t.x - x) if i < 2 else t.x - x
+				y += tan(b[i]) * goes
+				x += goes
+				if x >= t.x:
+					break
+			short = maxf(short, (t.y - y) / maxf(t.x, 0.05))
+		for i in 3:
+			b[i] = minf(b[i] + short, CLOAK_MOST)
+	return b
 
 
 ## How far out the end of its `n`th link is from the plumb line under its hinge.
