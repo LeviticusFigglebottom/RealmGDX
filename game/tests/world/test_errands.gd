@@ -161,6 +161,6 @@ func _initialize() -> void:
 	ValleyErrands.planted_nobodys = true
 	var before := book._giver_rows("orin_forge")
 	ValleyErrands.planted_nobodys = false
-	_ok("ER6", not (pack in smith) and book.offered(0, "orin_forge").get("quest_id", "") != ValleyErrands.quest_id_of("errand_of_a_pack") and pack in before, "a notice without a giver is nobody's own work; planted: it was the smith's", [smith.size(), before.size()])
+	_ok("ER6", not (pack in smith) and book.offer_of(0, "orin_forge").get("quest_id", "") != ValleyErrands.quest_id_of("errand_of_a_pack") and pack in before, "a notice without a giver is nobody's own work; planted: it was the smith's", [smith.size(), before.size()])
 	print("ERRANDS: %d/%d passed" % [_checks - _failed, _checks])
 	quit(1 if _failed > 0 else 0)
