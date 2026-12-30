@@ -175,7 +175,7 @@ static func square_law(lv: Node, sid: String) -> String:
 	return ""
 
 
-## Why the place costs him what it does: "" (no hall in the town, or an open market), "member", "outcast", "charter" or "stranger".
+## Why the place costs him what it does: "" (no hall in the town, or an open market), "member", "outcast", "by_law" or "stranger".
 static func pitch_why(tl: Object, lv: Node, sid: String, kind: String) -> String:
 	var g := pitch_guild(tl, lv, sid, kind)
 	if g.is_empty():
@@ -186,13 +186,13 @@ static func pitch_why(tl: Object, lv: Node, sid: String, kind: String) -> String
 	match int(g["how"]):
 		1: return "member"
 		-1: return "outcast"
-	return "charter" if law != "" else "stranger"
+	return "by_law" if law != "" else "stranger"
 
 
 static func why_bp(why: String) -> int:
 	match why:
 		"member": return -num("pitch_less_bp", 2000)
-		"outcast", "charter": return num("pitch_more_bp", 5000)
+		"outcast", "by_law": return num("pitch_more_bp", 5000)
 	return 0
 
 
@@ -205,7 +205,7 @@ static func pitch_note(tl: Object, lv: Node, sid: String, kind: String, wealth: 
 	var why := pitch_why(tl, lv, sid, kind)
 	if why == "":
 		return ""
-	var other := why_bp("charter" if square_law(lv, sid) == RealmLaws.CHARTER else "stranger")
+	var other := why_bp("by_law" if square_law(lv, sid) == RealmLaws.CHARTER else "stranger")
 	return word("pitch_" + why, {"trade": trade_name(String(pitch_guild(tl, lv, sid, kind)["trade"])), "other": TownOwnTrade.pitch_terms(wealth, other)["rent"],
 		"member": TownOwnTrade.pitch_terms(wealth, why_bp("member"))["rent"]})
 
@@ -220,7 +220,7 @@ static func rerate_pitch(tl: Object, lv: Node, e: Dictionary) -> void:
 	if r.is_empty():
 		return
 	var line := word("pitch_now_" + ("less" if int(r["now"]) < int(r["was"]) else "more"), {"name": String(e.get("name", "")), "n": r["now"], "was": r["was"]})
-	if why in ["outcast", "charter"]:
+	if why in ["outcast", "by_law"]:
 		line += " " + pitch_note(tl, lv, sid, String(e["kind"]), int(e["wealth"]))
 	tl.call(&"_toast", lv, line)
 	TownBank.write_down(lv.get(&"session"), TownLife._slot(lv), word("over_title"), line)

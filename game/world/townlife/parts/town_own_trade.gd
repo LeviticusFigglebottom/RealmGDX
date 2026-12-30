@@ -24,6 +24,7 @@ const K_ROB := 0x0A50
 const STORE_PREFIX := "own_shop:"
 const STALL_PROP := "wise_bench"
 const STALL_NODE := "OwnStall"
+const SAY := "guild"                   # theme-lint: ok (an entry's key in the save: what the halls of the town make of a stall's rent)
 
 
 static func _c(section: String, key: String, dflt: Variant) -> Variant:
@@ -38,7 +39,7 @@ static func normalize(e: Dictionary) -> void:
 	e["seen"] = int(e.get("seen", e.get("week", 0)))      # an older save starts its count now
 	if bool(e.get("pitch", false)):
 		e["pitch"] = true
-		e["guild"] = int(e.get("guild", 0))
+		e[SAY] = int(e.get(SAY, 0))
 	var st: Array = []
 	for x: Variant in (e.get("stall", []) as Array):
 		st.append(float(x))
@@ -178,17 +179,17 @@ static func take_pitch(rec: Dictionary, seed: int, slot: int, town: Dictionary, 
 		e["pitch"] = true
 		e["rent"] = int(terms["rent"])
 		e["rent_from"] = int(e["week"]) + int(terms["weeks"])
-		e["guild"] = guild_bp
+		e[SAY] = guild_bp
 	return r
 
 
 ## The guild thinks otherwise of him than when the rent was last set: {was, now} after the change, {} when nothing moves. A stall
 ## from before the guilds asked has no `guild`: it was let at the plain rent.
 static func rerate(e: Dictionary, guild_bp: int) -> Dictionary:
-	if not is_pitch(e) or int(e.get("guild", 0)) == guild_bp:
+	if not is_pitch(e) or int(e.get(SAY, 0)) == guild_bp:
 		return {}
 	var was := int(e.get("rent", 0))
-	e["guild"] = guild_bp
+	e[SAY] = guild_bp
 	e["rent"] = int(pitch_terms(int(e.get("wealth", 1)), guild_bp)["rent"])
 	return {"was": was, "now": int(e["rent"])}
 
