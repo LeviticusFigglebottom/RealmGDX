@@ -1,11 +1,11 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
 
-## HANDOFF 30 December (GT3; kept true, last at 04:55 UTC)
+## HANDOFF 30 December (GT3; kept true, last at 05:55 UTC)
 
-**At work: the last four rows of the build's gate (LEAD-CORE part 1), taken back from GT13.** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine, nothing of mine is to be merged.
+**The build's gate, part 1, is complete; since then base runs for GT12 (1230_015542_worldgen).** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine, nothing of mine is to be merged.
 
-**The build's gate, part 1 (cloud-z-r29 @ 6cde80064):** 183 rows: 154 green, 12 red, 17 given to GT10 and GT13 (four of them back here). **No new red lies in the game.** Five new ones are proved the test's own, with their mends (account at the head of the reds in RES_1229_222413_lead-core_gt3): sk_finesse_keys, bout_and_guard, w_court_live, sk_magic_seat, world_key_receivers_below. Old and seen by a player: nobody in the inn says the town's name (inn_town), the card of the bound realm speaks of a war that is barred (war_preset_bound), a hitch of 34 ms when a raiding pack comes (dg_perils_beasts_e2e).
+**The build's gate, part 1 (cloud-z-r29 @ 6cde80064):** all 183 rows have a verdict: 168 green, 15 red (13 of them run here, two by GT10). **No new red lies in the game.** Five new ones are proved the test's own, with their mends (account at the head of the reds in RES_1229_222413_lead-core_gt3): sk_finesse_keys, bout_and_guard, w_court_live, sk_magic_seat, world_key_receivers_below. Old and seen by a player: nobody in the inn says the town's name (inn_town), the card of the bound realm speaks of a war that is barred (war_preset_bound), a hitch of 34 ms when a raiding pack comes (dg_perils_beasts_e2e).
 
 **Round two**
 - **people 0bf6d0413, the named sha:** nothing of the game is red in my suites; of killing_in_the_hall the planted half of KH5, with a tried mend of two lines in RES_1230_034059_people_gt3. On ca231694: 14 green, 3 old reds.
