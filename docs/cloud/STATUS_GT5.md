@@ -1,6 +1,34 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-**29 December, 15:26 UTC: new GT5 session has started and can push. The toolchain stands since 15:40 UTC (fed5ee5c); gem-c runs, 86ae5988 is being built for comparisons.**
+**30 December, 05:35 UTC: GT5 is alive, its queue is empty, it looks every three minutes.** Session began 29 December 15:26 UTC. No claim of mine is open.
+
+## HANDOFF 30 December
+GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
+
+**(a) Branch**: `claude/cloud-gt5-runner` 02f802d52f, the tools as they run now, README last section. Not for merging.
+
+**(b) Results that decide something**
+| What | Commit | Result |
+|---|---|---|
+| the lead's full core list, part 3 rows 3 to 597 and row 1023 (`1229_222413_lead-core_gt5`) | 6cde8006 | 89 green, 12 red: 5 new and the TEST's fault, 6 old, 1 new fault of the game (test_town_trade_rooms, the smith; green on 160fd36d) |
+| gem-c, the ten audited commits (`1229_151830_gem-c_gt5`) | fed5ee5c | 10 of 10 green |
+| what those ten commits did break, found by other suites | fed5ee5c | the horse got the river's bed for the bridge (mended by motion, dae86ba3); a refused collector's debt gone after a visit he was away for, and quests wrong after a load or a sleep (test_q13_round_and_debt; green on 6cde8006) |
+| the laying of the country, old code against new (`1230_032006_worldgen_gt5`) | 62c9a3d8, 27f955f0 | the same bit for bit in 14 countries, 58,742 lines; 11 suites green |
+| perf's road round (`1229_225118_perf-road2_gt5`) | 7336b6a9 | test_road_round red twice, same numbers (RR1, RR3: 3.5 m in one frame, walking); RJ5 comes and goes |
+| the creatures' fight branch (`1230_030417_creatures_gt5`) | fbd0a74b | 3 of 7 red in one to three rows; LE15 and BB3 are green on da4db07f, so they came with the join |
+| stilt houses, the player's body (`1229_181311_worldgen_gt5`) | 86ae5988 | he does not get in, 4 of 4; residents do |
+
+**(c) Open, nobody's**
+1. Cures written but not tried, each at its red: test_hud_layout (is_down in the stand-in), test_old_deeds_live (sync_all before the look). Proved by a probe: test_n_water_rules (wait for the saddle), test_sk_acts_keys (fight_archetype in the Yard).
+2. test_road_round on 7336b6a9 is the lane's.
+
+**(d) Traps**
+- Runs of mine before 18:50 UTC on 29 December had no --fixed-fps where the suite's header asks for it; the reds among them were run again, the greens were not (each named in its RES file).
+- 15 GB: two games with the country and nothing third; a build takes 3.2.
+- Several runners claim the same request in the same half minute: look at the order of the commits, and give back.
+- A test that sleeps at the Flagon in a new journey must ask at the bar (`LJ.stand_for_rest`), not at the door.
+
+**(e) Who waits for me**: nobody.
 
 Heartbeat: 2026-12-30 05:31 UTC; running: nothing; 0 jobs queued or running
 
