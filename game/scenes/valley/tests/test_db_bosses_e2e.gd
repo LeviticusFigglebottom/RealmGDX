@@ -420,7 +420,7 @@ func _fight_site(e: Dictionary) -> void:
 				rooms_seen["ward"] = true
 	lv.prefs_store.set_pref(lv.local_slot, "gameplay.blow_marks", true)
 	_ok((arcs[true] as Array).has(true) and not (arcs[true] as Array).has(false) and not (arcs[false] as Array).is_empty() and not (arcs[false] as Array).has(true),
-		"BE9 the arc over him is drawn with \"Blow marks over foes\" on and never with it off -- on %d, off %d wind-up frames" % [(arcs[true] as Array).size(), (arcs[false] as Array).size()])
+		"BE9 the arc over him is drawn with \"Blow Marks over Foes\" on and never with it off -- on %d, off %d wind-up frames" % [(arcs[true] as Array).size(), (arcs[false] as Array).size()])
 	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
 	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health) * float(c.def.get("band_k", 1.0))   # the body x hp_k, in the tier's band
 	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])

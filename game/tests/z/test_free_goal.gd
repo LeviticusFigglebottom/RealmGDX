@@ -12,6 +12,7 @@ extends SceneTree
 ##        that door is open
 ##   GL3c at two in the night it names no house whose door is shut; planted: the day's words at that hour are found
 ##   GL5  planted: a line that knows only home is found out in the town
+##   GL7  the journal's Active page says the same, and not that nothing is to be done; planted, it does
 ##   GL6  back home it is home's again, and the mark is gone
 ##   godot --headless --path game --script res://tests/z/test_free_goal.gd
 
@@ -188,6 +189,20 @@ func _run() -> void:
 	FreeGoal.fault = "no_villages"
 	await _stand(v, D, Vector2(8, 12))
 	_gate("GL6", fh.goal() == free and v.hud.goal_text() == free, "home again: home's line", v.hud.goal_text())
+	v.action_open_realm_hub(&"journal")
+	await D.frames(3)
+	var js: JournalScreen = v.hud_orchestrator.screens_host.journal_screen
+	for planted: bool in [false, true]:
+		if planted:
+			js.goal_words = Callable()
+			js.refresh()
+			await D.frames(1)
+		var aim := js.find_child("AimLine", true, false) as Label
+		var empty := js.find_child("EmptyStateLabel", true, false) as Label
+		if planted:
+			_gate("GL7", aim == null and empty != null, "planted: the page that knows no goal says that nothing is owed", empty.text if empty != null else "")
+		else:
+			_gate("GL7", js.get_active_quests().is_empty() and aim != null and aim.text == free and empty == null, "the journal's Active page says what the line outside says", [js.get_active_quests().size(), aim.text if aim != null else "none"])
 	print("free_goal: %d checks, %d failed" % [checks, fails])
 	D.finish()
 	quit(fails)

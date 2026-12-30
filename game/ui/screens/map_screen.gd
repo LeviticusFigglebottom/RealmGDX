@@ -952,7 +952,7 @@ func _ensure_ui() -> void:
 	_map_canvas.name = "CartographicCanvas"
 	_map_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map_canvas.custom_minimum_size = Vector2(220, 160)
+	_map_canvas.custom_minimum_size = Vector2(CHART_LEAST, 160)
 	_map_canvas.site_clicked.connect(select_site)
 	_map_canvas.land_clicked.connect(_on_land_clicked)
 	_map_canvas.held_changed.connect(_say_keys)
@@ -1040,11 +1040,33 @@ func fold_column(on: bool) -> void:
 ## frame is, and what the frame leaves goes to the column. Near, the chart has all the breadth beside the two. With the column folded away the
 ## chart has all of it.
 static var planted_legend_below := false      # tests: the legend under the chart, as it was near
+static var planted_legend_beside := false     # tests: beside it in every window, as it was until 30 December
+const CHART_LEAST := 220.0
+
+
+## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
+func _room_px() -> float:
+	var ends := _split.get_global_rect().end.x
+	var past := 0.0
+	var up := _split.get_parent()
+	while up is Control:
+		if (up as Control).clip_contents or up is ScrollContainer:
+			past = maxf(past, ends - (up as Control).get_global_rect().end.x)
+		up = up.get_parent()
+	return _split.size.x - past
 
 
 func _shape_page() -> void:
 	var square := wants_window()
-	var beside := _chart.has("finer") and not planted_legend_below
+	var side := 120.0
+	for c: Control in _legend_box.get_children():
+		side = maxf(side, c.get_combined_minimum_size().x)
+	# Beside the chart the legend leaves it its height, where all three have room; in a small window at a large text the page grew past
+	# the window's edge with them, and there it stands under the chart.
+	var gap := float(_split.get_theme_constant("separation"))
+	var column := 0.0 if _folded else _inspector_panel.get_combined_minimum_size().x + gap
+	var room := _room_px() >= CHART_LEAST + _canvas_panel.get_combined_minimum_size().x - _map_canvas.get_combined_minimum_size().x + gap + side + column
+	var beside := _chart.has("finer") and not planted_legend_below and (room or planted_legend_beside)
 	if beside != _side.visible:
 		_side.visible = beside
 		for c: Control in [_legend_box, _keys_lbl]:
@@ -1053,13 +1075,9 @@ func _shape_page() -> void:
 	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
 	var wide := 0.0
-	if beside:
-		var side := 0.0
-		for c: Control in _legend_box.get_children():
-			side = maxf(side, c.get_combined_minimum_size().x)
-		_side.custom_minimum_size.x = maxf(side, 120.0)
+	_side.custom_minimum_size.x = side if beside else 0.0
 	if square and not _folded:
-		wide = maxf(220.0, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
+		wide = maxf(CHART_LEAST, floorf(minf(_split.size.y * COUNTRY_SHAPE, _split.size.x - _side.custom_minimum_size.x - _inspector_panel.get_combined_minimum_size().x - _split.get_theme_constant("separation") * 2.0)))
 	if _left.custom_minimum_size.x != wide:
 		_left.custom_minimum_size.x = wide
 
