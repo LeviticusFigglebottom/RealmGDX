@@ -529,9 +529,12 @@ func _hands() -> void:
 
 # ---------- over-garments ----------
 
-## How far down its length a cloak goes wholly with its lower bone: at the shoulder blades, so that it falls from there in one line. (With
-## 0.62, at the hips, the cloth between the two bones was bowed out over them and had a corner there.)
-const CLOAK_GOES := 0.24
+## A cloak begins to go with its lower bone CLOAK_FROM voxels under the neck, right under that bone's hinge, and goes wholly with it at
+## CLOAK_GOES of its length from there: so it falls from the shoulders in one line. (From the small of the back on, to the hips, the cloth
+## between the two bones was bowed out over them and had a corner there.)
+const CLOAK_HINGE := 2.5
+const CLOAK_FROM := 3.0
+const CLOAK_GOES := 0.2
 const CLOAK_HEM_FROM := 0.62       # and where its hem begins to go its own way
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:
@@ -551,9 +554,9 @@ func _cloak() -> void:
 	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.9 - off, w + hip.z, 2.0], [ty, 0, -1.3 - off, w - 0.25, 1.65], [tt - 3.0, 0, -0.6 - off, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
-	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
-	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, lerpf(tt - 4.5, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
-	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - 4.5, low, CLOAK_HEM_FROM), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	o.hang(&"cloak_low", TORSO, Vector3(0, tt - CLOAK_HINGE, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
+	o.sway(TORSO, &"cloak_low", g, 1, tt - CLOAK_FROM, lerpf(tt - CLOAK_FROM, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - CLOAK_FROM, low, CLOAK_HEM_FROM), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
 
 
 ## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over
