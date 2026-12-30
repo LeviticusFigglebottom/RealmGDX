@@ -151,9 +151,8 @@ func _run() -> void:
 	store.advance_to(int(store.tick) + 2 * 1440)
 	ok("FH8", int(after_him.call()) == 0, "two nights on no guard is out after Brannoc for the old loaded dice", after_him.call())
 	var matter: Array = store.events.keys().filter(func(id: int) -> bool: return (store.events[id].actors as Array).any(func(x: Array) -> bool: return int(x[0]) == cheat and int(x[1]) == 0) and String(E.DEED_KINDS[int(store.events[id].deed_kind)]) == "Theft")
-	for k: String in store.handled.keys():
-		if matter.has(int(k.get_slice(":", 1))):
-			store.handled.erase(k)
+	for id: int in matter:
+		store.events[id].payload[1] = 0
 	store.advance_to(int(store.tick) + 2 * 1440)
 	ok("FH8", int(after_him.call()) > 0, "PLANTED: a matter the watch does not hold for settled sends them out", [after_him.call(), matter])
 	v.session.rooms_rev = RoomsSwitch.OLD
