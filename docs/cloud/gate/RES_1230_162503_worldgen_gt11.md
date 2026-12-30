@@ -1,10 +1,10 @@
-# Result 1230_162503_worldgen_gt11 (part, 13 to come, 16:48 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 12 to come, 16:48 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **5 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **5 pass, 5 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
-Still to come: test_db_mouths, test_hamlet_book, test_hamlets_whole, test_place_signs, test_post_rail, test_quarter_edge_places, test_region_pages, test_roadside, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
+Still to come: test_db_mouths, test_hamlet_book, test_place_signs, test_post_rail, test_quarter_edge_places, test_region_pages, test_roadside, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Still to come: test_db_mouths, test_hamlet_book, test_hamlets_whole, test_place_
 | test_settlement_dress | 93897a24 | **FAIL** rc=1 | 297 | 3.2 | 0 | 0 | 2 |
 | test_quarters | 93897a24 | **FAIL** rc=1 | 312 | 3.3 | 0 | 0 | 2 |
 | test_biome_looks | 93897a24 | **FAIL** rc=1 | 242 | 3.2 | 0 | 0 | 2 |
+| test_hamlets_whole | 93897a24 | **FAIL** rc=1 | 345 | 3.2 | 0 | 0 | 2 |
 
 **test_settlement_placement** @ 93897a24 (rc=1, 250 s)
 ```
@@ -44,4 +45,10 @@ QUARTERS: 3 FAILED
 FAIL the map builds on workers in 34044 ms
 FAIL every border changes colour over >= 20 m ([13, 13, 13, 15, 15, 21, 25, 33, 34, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
 FAIL: 354 passed, 2 failed
+```
+
+**test_hamlets_whole** @ 93897a24 (rc=1, 345 s)
+```
+FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+SUMMARY 1 FAILED
 ```
