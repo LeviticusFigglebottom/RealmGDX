@@ -387,6 +387,8 @@ func use(id: String, who: int) -> Dictionary:
 		_sound("lift", _at(w, p))
 		if int(p.n) < 0:
 			out.text = _read(w, who)
+			if String(p.get("shape", "")) == "frieze" and not _has_read(who, "%s/sign" % pid):      # the picture he looked at is his to look at again
+				_send(who, "read_clue", "%s/sign" % pid)
 		else:
 			out.text = SitePuzzles.clue_line(plan, pz.clues[int(p.n)])
 			_send(who, "read_clue", "%s/%s" % [pid, String(p.id)])
