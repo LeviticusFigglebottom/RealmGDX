@@ -123,14 +123,14 @@ func _free_beside(a: RigActor, at: Vector3, away: Vector3, stop: float) -> Vecto
 	q.shape = sh
 	q.exclude = [a.get_rid()]
 	q.collision_mask = a.collision_mask
-	for i in 16:
-		var to := at + away.rotated(Vector3.UP, TAU / 16.0 * float((i + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0)) * stop
+	for i in 64:                       # his own distance first, then nearer, then farther: never into the wall
+		var to: Vector3 = at + away.rotated(Vector3.UP, TAU / 16.0 * float((i % 16 + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0)) * stop * [1.0, 0.8, 1.25, 1.5][i / 16]
 		q.transform = Transform3D(Basis(), to + Vector3.UP * 0.95)
 		if space.intersect_shape(q, 1).is_empty():
 			print("INFO set down at turn %d" % i)
 			return to
-	print("INFO no free floor beside him")
-	return at + away * stop
+	print("INFO no free floor beside him: he stays where he is")
+	return a.global_position
 
 
 ## W held toward `to`; where a table stops him he is set down beside it, and the row says so.
@@ -695,9 +695,16 @@ func _round_the_table() -> void:
 
 ## Out, the journey as it was saved in her room by day (_stuck_save), and in by the door.
 func _back_in() -> bool:
-	await _leave()
-	await _key(KEY_F9)
-	await _frames(240)
+	var v := await _leave()
+	for _try in 4:                       # (F9 waits while a page is open, and outside the watch may be at him before the key)
+		if _try > 0 and ValleyLaw.of(v.session).bounty(0) == 0:      # (the journey read back knows no killing)
+			break
+		if _try > 0:
+			print("INFO F9 was not taken, he closes the page first: ", v._is_any_modal_open())
+			await _key(KEY_ESCAPE)
+		await _key(KEY_F9)
+		await _frames(240)
+		v = _launcher().active_world as LivingValley
 	return await _enter()
 
 

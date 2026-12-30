@@ -741,5 +741,7 @@ func _patch() -> void:
 	o.ell(HEAD, dark, v(x, float(n.eye_y), 2.42), Vector3(0.86, 0.8, 0.46))
 	# One strap right round the head, over fringe and temple alike: from above the far ear across the brow and the patch, under the near
 	# ear to the nape. (Two thin cords sank into the hair and came out again in bits.) A hat lies over it.
+	# A hat is no thicker than the strap, which came through a kerchief in dashes and lay on top of a cap: under a hat it lies flat.
+	var flat := not FigureGarb.OPEN.has(str(f.hat))
 	for under: int in [skin, hair]:
-		o.box(HEAD, dark, v(0.0, float(n.eye_y) + 0.62, 0.0), Vector3(6.0, 0.2, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.2, only = under, rot = Vector3(0.0, 0.0, -0.42)})
+		o.box(HEAD, dark, v(0.0, float(n.eye_y) + 0.62, 0.0), Vector3(6.0, 0.2, 6.0), 0.0, {mode = FigureOps.PAINT if flat else FigureOps.SHELL, thick = 0.2, only = under, rot = Vector3(0.0, 0.0, -0.42)})

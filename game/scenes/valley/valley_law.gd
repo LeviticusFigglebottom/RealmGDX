@@ -986,6 +986,7 @@ static func _killed(rows: Array) -> bool:
 	return rows.any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill")
 
 
+static var planted_outlaw_for_good := false    # op_lint: static ok, tests only (test_taken_by_the_watch TW8): outlawed for a life he never gets free of it
 static var planted_life_for_coin := false      # op_lint: static ok, tests only (test_taken_by_the_watch TW7): as until 30 December
 
 
@@ -2278,7 +2279,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()
 	var closed := 0
-	if life and verdict == "exiled_outlaw":          # outlawed for a life he could never pay it off again: he serves the longest term, and then it is answered
+	if life and verdict == "exiled_outlaw" and not planted_outlaw_for_good:          # outlawed for a life he could never pay it off again: he serves the longest term, and then it is answered
 		verdict = "gaol_sentence"
 		_answered_in_the_cell(slot, charges)
 	if verdict != "exiled_outlaw":
