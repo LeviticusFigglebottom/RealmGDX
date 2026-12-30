@@ -126,7 +126,7 @@
     "play_youth": ["You walk as far as the last house and back. Most of it is said on the way back.", "You talk about nothing much. {child} walks in step with you and does not know it."],
     "told_small": ["Mud.", "I ate a beetle. No, I didn't. I did."],
     "told_child": ["We played siege. I was the wall.", "I helped at the well. I fell in only a bit.", "Nothing. There was a dog, and I nearly got a tooth out, and somebody was sick. Nothing."],
-    "told_youth": ["Work. Then more of it. I got a penny for myself, though.", "I listened to the old ones. They say it was colder once."],
+    "told_youth": ["Work. Then more of it. I got a copper for myself, though.", "I listened to the old ones. They say it was colder once."],
     "mourn": ["I set out the cup again this morning. I put it back.", "Will you be going away now too?", "Everybody is being nice to me. I wish they'd stop."]
   },
   "condole": [
