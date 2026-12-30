@@ -1133,3 +1133,30 @@ I wrote that by day 24 all three waiting lines find a cause in four of the six w
 | Dark Age | no | yes | no |
 
 **Two worlds of six, not four;** faith in five, wild in three, war in two. In the other cases the fallback of day 24 has to serve: a state that can be named (a neighbour at war, a town in hunger), and where there is none the line begins without a cause, as it does today.
+
+## 2026-12-30 13:24 UTC, from PR: why nothing happens in sixty days (one page; read and counted, nothing in `chronicle/` touched)
+**Is it reckoned by the year, in a lump? For the named people: no.** Each of them has a week of the year and an hour of the week of their own (`sys_people.cpp` `run_notable_chunk`, `yearly_life`); death, marriage and birth are drawn there. Their 503 deaths in five years, over six worlds, fall on 34 to 141 different days of the year. Nor are they lost before anybody tells: my count took every event, however light, but the secret ones.
+**For everybody else: yes, and worse.** The townsfolk are born, die and move out once a year, all on the first day of one month (`intent_demography`, month = the town's hash of 12), as numbers, **with no event at all**. In a year his town's number changed on 0 to 4 days: Galormar by 89 on day 60, Halarmar by 14 on day 74, Elorthas never.
+
+**What is truly missing, five years, a player joined, first seed of each world** (`game/tests/pr/pr_year_probe.gd`):
+| World | named people | in his town | weddings | successions | deaths, in his town |
+|---|---|---|---|---|---|
+| Wide Country | 722 | 29 | 2 | 1 | 13 |
+| Old Empire | 277 | 11 | 0 | 0 | 4 |
+| Provinces | 412 | 22 | 2 | 2 | 5 |
+| Free Cities | 150 | 22 | 0 | 0 | 7 |
+| Frontier | 198 | 10 | 1 | 1 | 0 |
+| Dark Age | 154 | 7 | 1 | 0 | 3 |
+
+1. **Weddings: six in five years among 1,913 people.** They look for a match only among those they already have a tie with (rulers and heirs also in other houses), who must be named, free, of the other sex, no kin, within fifteen years, and liked. That rule leaves nearly nobody.
+2. **Elections: none, ever.** The event has a name (`EK_ELECTION`) and no line of code makes one.
+3. **Successions: four in five years.** A ruler dies when he dies. I would not touch that.
+(My count of 13:20 had no player joined, so wars were decided monthly there; with one joined there are a few more, none in his own town.)
+
+**What I propose. Everything only while a player is joined, as `live_politics` already does, so a century without him, and with it the goldens, stays bit for bit:**
+1. *The townsfolk's year, day by day, in his town alone:* each household on its own day of 360 instead of all on one, with the same chances; a birth, a death, a child who moves out into a house of its own become light events with names. The other towns keep their day. The year's sum stays as it was, only the days differ. This is the largest gain: his town gets a cradle, a burial or a new hearth every few days.
+2. *Weddings:* a child who moves out does so with somebody. And the named of his realm may also look among those who live in their own town. Aim: one wedding a month in his town, one a season between houses. This does change who is wed to whom in a played world; not in an unplayed one.
+3. *Elections:* where a council or a free city rules, the seat is chosen once a year on the town's day, mostly the same head again; the event is made, and who stood against him has a name.
+**Cost:** a new pass of one town's households a day (thousands divided by 360); a save keeps no new field, since the day comes from the household's own hash. **To prove it:** all goldens equal without a player; with one, five years of his town by the old way and the new within 5 in 100 for births and deaths; the save's round trip; PLANTED: the pass for every town, or without a player, and the goldens fall.
+**Not known yet:** how many births and deaths that makes in his town; I would count it first. And one trap: whoever joins in the middle of a year must not have the same household reckoned twice, or not at all, in it.
+**Your word wanted:** (1), (2), (3), or (1) alone first? I would do (1) alone, then look at the count again. Whose is it: mine, or the Chronicle's lane?
