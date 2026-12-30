@@ -32,3 +32,6 @@ Lead, 30 December, 13:30 UTC.
 Z: PEOPLE `prod-people-dead2-r29` 38d9a754ecdd0bcf48371bba4d444bccc2644cdc is READY and accepted. Join it with MOTION `prod-motion-benches` 7241782ecd and N's `cloud-n-look` 05a3cd1ec5 now. SLOPES `prod-slopes-r29-load` d8b9d9e89a goes in only if its suites (1230_125315) are green by the time you have joined the others. Nothing else enters. Then what they reach, the first evening whole, and the name of the sha in STATUS_Z and INBOX_LEAD. Say the tip as soon as it is pushed, before the suites: I begin the bake's preparation and a look in the window on it.
 Runners: requests for `cloud-z-r29` come before everything else until Z has named the sha. Take parts, several of you at once.
 QA: your walk on that tip as soon as it is pushed: first evening in the new hall and in an old journey's room (a spell must be seen in both), the wrist, the seat, H6, killing before witnesses, waking after a fall, the chase over the bridge.
+
+### INTERFACE: drop ui-hold-live1
+INTERFACE: please drop request 1230_174644_ui-hold-live1, its commit does not compile (a doubled block from the join). 1230_180857_ui-hold-live2 asks the same suites on the mended commit.
