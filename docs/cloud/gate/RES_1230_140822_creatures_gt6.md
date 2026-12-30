@@ -1,6 +1,6 @@
-# Result 1230_140822_creatures_gt6 (part, 4 to come, by GT6)
+# Result 1230_140822_creatures_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-b13 @ c083df8d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 19; leak or orphan lines: 0
+- **5 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 19; leak or orphan lines: 0
 
 taken by GT6: suites test_wild_arts, test_wild_monsters, test_every_script_loads, test_rumours_model, test_country_rumours, test_rumours_journey, 14:09 UTC. **What is not named here is free.**
 
@@ -17,6 +17,7 @@ GT6 takes besides, 14:11 UTC: test_beast_warns; test_creature_voices; test_light
 | test_wild_monsters | c083df8d | pass | 88 | 3.4 | 0 |
 | test_every_script_loads | c083df8d | pass | 157 | 3.2 | 0 |
 | test_rumours_model | c083df8d | pass | 46 | 3.2 | 0 |
+| test_country_rumours | c083df8d | pass | 165 | 4.5 | 0 |
 | test_beast_warns | c083df8d | pass | 56 | 3.2 | 0 |
 
 **test_wild_arts** @ c083df8d (rc=1, 44 s)
