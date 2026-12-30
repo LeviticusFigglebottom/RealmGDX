@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt9 (part, 1 to come, by GT9)
+# Result 1229_222413_lead-core_gt9 (complete, by GT9)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **34 pass, 9 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **34 pass, 10 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 9
 
 **In short (GT9, 30 December, 04:50 UTC): 37 rows, all run. 31 green, 6 not:**
 - **One real, new fault of the game: test_db_bosses_e2e** (what the boss leaves behind is never told; below).
@@ -69,6 +69,7 @@
 | test_z_audit2 | 6cde8006 | **FAIL** rc=1 | 331 | 5.9 | 0 |
 | test_vault_crypt_walk (again) | 6cde8006 | pass | 110 | 5.2 | 0 |
 | test_health_and_minute (base 86ae5988) | 86ae5988 | **FAIL** rc=1 | 319 | 5.0 | 0 |
+| test_z_audit2 (base 86ae5988) | 86ae5988 | **FAIL** rc=1 | 289 | 5.8 | 0 |
 
 **test_n_fights_e2e** @ 6cde8006 (rc=-9, 3001 s)
 ```
@@ -142,4 +143,9 @@ FAIL ZC2 a second reading the same night is refused  [': The moon is just past f
 ```
   FAIL HM4 an old save wakes him whole, as before  [23.0, 0.0, 0]
 HEALTH AND MINUTE: FAIL (6 checks, 1 failed)
+```
+
+**test_z_audit2 (base 86ae5988)** @ 86ae5988 (rc=1, 289 s)
+```
+FAIL ZC2 a second reading the same night is refused  [': The moon is just past full. You make out the Tide-Drifter among the stars, and will know it again.']
 ```
