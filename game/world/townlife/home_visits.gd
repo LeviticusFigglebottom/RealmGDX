@@ -224,10 +224,25 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 static var planted_keeper_first := false
 
 
-## He looks straight at `at` from `pos`.
-static func _looks_at(at: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+## How far off the middle of his view `at` is, in degrees, seen from `pos`.
+static func _off_view(at: Vector3, pos: Vector3, fwd: Vector3) -> float:
 	var to := Vector2(at.x - pos.x, at.z - pos.z)
-	return to.length() > 0.05 and rad_to_deg(absf(to.angle_to(Vector2(fwd.x, fwd.z)))) <= InteractPick.LOOK_DEG
+	return rad_to_deg(absf(to.angle_to(Vector2(fwd.x, fwd.z)))) if to.length() > 0.05 else 180.0
+
+
+## Whether the piece `lk` that he looks straight at has the key before the keeper at `kp`: when it is nearer the middle of his
+## view. Only over a counter, the keeper behind it and in his view, does the keeper go first, unless a book lies there to be read.
+func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+	var lp: Vector3 = lk["pos"]
+	var piece := _off_view(lp, pos, fwd)
+	var keeper := _off_view(kp, pos, fwd)
+	if planted_keeper_first or piece > InteractPick.LOOK_DEG:
+		return false
+	var kind := plain_kind(String(lk["kind"]))
+	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and Vector2(kp.x - pos.x, kp.z - pos.z).length() > Vector2(lp.x - pos.x, lp.z - pos.z).length()
+	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
+		return false
+	return piece <= keeper + 0.01
 
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
@@ -243,17 +258,17 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 		return out
 	var h: Dictionary = hs[here]
 	var looks: Array = h["looks"]
+	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
 	var at_piece := false
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
-			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
+			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
-			at_piece = at_piece or _looks_at(lp, pos, fwd)
+			at_piece = at_piece or kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd)
 	if _at_work.has(here):
-		var kp: Vector3 = _keeper_spot(h)["pos"]
 		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true,
-			"bias_deg": 0.0 if at_piece and not planted_keeper_first and not _looks_at(kp, pos, fwd) else NEAR_BIAS_DEG})      # across the counter the keeper, but not for him who looks at the thing beside
+			"bias_deg": 0.0 if at_piece else NEAR_BIAS_DEG})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
 		out.append({"id": ID_OUT + here, "pos": Vector3(dp.x, pos.y, dp.z), "reach": OUT_REACH_M, "fixed": true, "bias_deg": OUT_BIAS_DEG})

@@ -60,6 +60,7 @@ func _things() -> Dictionary:
 					if at.has(id) and _off(at[id], c["pos"]).length() > 0.05:
 						gone[id] = true
 					at[id] = c["pos"]
+					_kind[id] = String(c.get("piece", ""))
 	for id: String in gone:
 		at.erase(id)
 	return at
@@ -67,6 +68,7 @@ func _things() -> Dictionary:
 
 func _wrongs(at: Dictionary) -> Array:
 	var n := 0
+	var over := {}
 	var bad: Array[String] = []
 	for id: String in at:
 		var to: Vector3 = at[id]
@@ -89,11 +91,38 @@ func _wrongs(at: Dictionary) -> Array:
 				var centred := float(got.get("angle_deg", 180.0)) <= InteractPick.CENTRE_DEG
 				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
 					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
-				if id.begins_with("home_look:") and String(got.get("id", "")).begins_with("home_keeper:") and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG:
-					continue                       # he looks at both, the keeper over the counter: the keeper (HomeVisits)
+				if String(_kind.get(id, "")) == "counter" and String(got.get("id", "")).begins_with("home_keeper:") \
+						and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) > m:
+					over[id] = int(over.get(id, 0)) + 1      # he looks at both, the keeper behind the counter: the keeper (HomeVisits)
+					continue
 				if String(got.get("id", "")) != id:
 					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
-	return [n, bad]
+	return [n, bad, over]
+
+
+## A keeper in one line behind a piece that is no counter: the piece has the key, from every open house in reach.
+func _behind_a_piece(at: Dictionary) -> Array:
+	var tried: Array[String] = []
+	var lost: Array[String] = []
+	for id: String in at:
+		var kid := "home_keeper:" + id.get_slice(":", 1)
+		if not id.begins_with("home_look:") or String(_kind.get(id, "")) == "counter" or not at.has(kid):
+			continue
+		var line := _off(at[id], at[kid])
+		for m: float in [0.5, 0.8, 1.1]:
+			if line.length() < 0.05:
+				break
+			var from: Vector3 = (at[id] as Vector3) + line.normalized() * m
+			from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+			_stand(from, -line.normalized())
+			var ids: Array = lv.interact_candidates().map(func(c: Dictionary) -> String: return String(c["id"]))
+			if not ids.has(id) or not ids.has(kid):
+				continue
+			tried.append(id)
+			var got := String(_key().get("id", ""))
+			if got == kid:
+				lost.append("%s (%s), %.1f m: %s" % [id, _kind.get(id, ""), m, got])
+	return [tried, lost]
 
 
 func _run() -> void:
@@ -117,6 +146,9 @@ func _run() -> void:
 	var w := _wrongs(at)
 	u.check(at.size() > 12 and int(w[0]) > 100 and (w[1] as Array).is_empty(), "KL1 the key is for what he looks at (%d things, %d places)" % [at.size(), w[0]], "%d wrong %s" % [(w[1] as Array).size(), str((w[1] as Array))])
 	print("    ", at.keys())
+	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
+	var pieces := _behind_a_piece(at)
+	u.check(not (pieces[0] as Array).is_empty() and (pieces[1] as Array).is_empty(), "KL1 a piece that is no counter is not lost to the keeper in line behind it", pieces)
 	LivingValley.planted_feet_look = true
 	var feet := _wrongs(at)
 	LivingValley.planted_feet_look = false
@@ -127,7 +159,9 @@ func _run() -> void:
 			indoors[id] = at[id]
 	HomeVisits.planted_keeper_first = true
 	var kept := _wrongs(indoors)
+	var behind := _behind_a_piece(at)
 	HomeVisits.planted_keeper_first = false
+	u.check(not (behind[1] as Array).is_empty(), "KL1 planted: the keeper first everywhere, and a piece before them is lost", behind)
 	u.check((kept[1] as Array).size() > 5, "KL1 planted: the keeper before the thing beside him that one looks at", [kept[0], (kept[1] as Array).size()])
 	_two()
 	KeyChoice.planted_elbow = true
@@ -144,6 +178,7 @@ func _run() -> void:
 	quit(u.finish())
 
 
+var _kind := {}                                  # id -> what sort of piece it is, of the open houses
 var _a: ValleyResidents.Agent
 var _b: ValleyResidents.Agent
 
