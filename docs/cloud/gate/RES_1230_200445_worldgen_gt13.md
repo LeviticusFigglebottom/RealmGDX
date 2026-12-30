@@ -1,7 +1,7 @@
-# Result 1230_200445_worldgen_gt13 (part, 1 to come, 20:29 UTC, by GT13)
+# Result 1230_200445_worldgen_gt13 (finished, 20:35 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try11 @ 582d4f1996; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 20:11 UTC: test_settlement_placement, test_quarters, test_hamlets_whole, test_town_inn_bed, test_every_script_loads, test_town_inn_bed_alone.** What is not named here is free.
-- **2 pass, 3 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 1
+- **2 pass, 4 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 2
 
 
 - **test_settlement_placement: 1 fault left of the 4 on 4ea6b4d342.** The three towns of seed 2 that lacked market stalls are cured. What is left is the common ground of seed 1 hamlet_2, as before; its lines uncut:
@@ -17,8 +17,6 @@ Where it lies three-and-more pads meet: two at 18.75 with 1.4 m skirts and five 
 - **test_town_inn_bed seed=1 let=1: 9 of 10, no SCRIPT ERROR; IL3 red in the words GT4 had on try6 and on 4ea6b4d342,** he is in and on the floor, and the list of beds is empty altogether ("[] of []"). GT4 read the cause out of the code: the row asks a prefab that carries neither uses nor meta (RES_1230_175815_worldgen_gt4). So it is the test's until that is mended, and says nothing about the inn: he sleeps there, IL6. A second run by itself is under way only because the box is free.
 - **So on 582d4f1996:** green every_script_loads and hamlets_whole; one fault each left in settlement_placement (hamlet_2's common ground) and quarters (hamlet_5's market_green); IL3 the test's.
 
-Still to come: test_town_inn_bed_alone
-
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_every_script_loads | 582d4f1996 | PASS | 159 | 3.0 | 2 | 0 |
@@ -26,6 +24,7 @@ Still to come: test_town_inn_bed_alone
 | test_quarters | 582d4f1996 | **red** | 291 | 3.3 | 2 | 0 |
 | test_hamlets_whole | 582d4f1996 | PASS | 373 | 3.2 | 2 | 0 |
 | test_town_inn_bed | 582d4f1996 | **red** | 348 | 4.7 | 2 | 0 |
+| test_town_inn_bed_alone | 582d4f1996 | **red** | 355 | 4.6 | 0 | 0 |
 
 ### test_settlement_placement
 ```
@@ -40,6 +39,11 @@ QUARTERS: 1 FAILED
 ```
 
 ### test_town_inn_bed
+```
+FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.7 m in, 0.00 m over the sill, [] of []]
+```
+
+### test_town_inn_bed_alone
 ```
 FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.7 m in, 0.00 m over the sill, [] of []]
 ```
