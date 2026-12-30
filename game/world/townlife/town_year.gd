@@ -20,7 +20,7 @@ static func doc() -> Dictionary:
 	return ThemeData.table(SUB)
 
 
-## The town's news of the last days, the oldest first: [{id, kind (cradle, twins, child, grown, old, hearth), who, age, day}].
+## The town's news of the last days, the oldest first: [{id, kind (cradle, twins, child, grown, old, hearth, wed), who, age, day}].
 static func rows(ch: Object, home: int, today: int) -> Array:
 	var out: Array = []
 	if ch == null or not ch.has_method(&"events_since"):
@@ -36,7 +36,10 @@ static func rows(ch: Object, home: int, today: int) -> Array:
 			kind = "twins" if int(e.get("many", 1)) > 1 else "cradle"
 		elif k == DEATH:
 			kind = "child" if age < 15 else ("old" if age >= 60 else "grown")
-		out.append({"id": int(e["id"]), "kind": kind, "who": String(e["who"]).get_slice(" of ", 0), "age": age, "day": day})      # neighbours say the first name
+		var with := String(e.get("with", "")).get_slice(" of ", 0)
+		if kind == "hearth" and with != "":
+			kind = "wed"
+		out.append({"id": int(e["id"]), "kind": kind, "with": with, "who": String(e["who"]).get_slice(" of ", 0), "age": age, "day": day})      # neighbours say the first name
 	return out
 
 
@@ -78,7 +81,7 @@ static func line(e: StoryEngine, s: int, ch: Object, home: int, speaker := "") -
 	told.append(str(int(best["id"])))
 	while told.size() > 24:
 		told.pop_front()
-	var a := {"who": String(best["who"]), "age": age_words(int(best["age"]))}
+	var a := {"who": String(best["who"]), "with": String(best.get("with", "")), "age": age_words(int(best["age"]))}
 	return StoryEngine.begin_well(String(pool[posmod(int(best["id"]), pool.size())]), a).format(a)
 
 

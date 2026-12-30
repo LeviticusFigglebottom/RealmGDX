@@ -8,7 +8,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/pr/test_town_year.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
-const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth"]
+const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth", "wed"]
 
 
 class Ch extends RefCounted:
@@ -34,7 +34,7 @@ func _go() -> void:
 			bad.append([k, "no words"])
 		for raw: String in pool:
 			for age: int in [1, 72]:
-				var a := {"who": "Hild", "age": TownYear.age_words(age)}
+				var a := {"who": "Hild", "with": "Osric", "age": TownYear.age_words(age)}
 				var t := StoryEngine.begin_well(raw, a).format(a)
 				if t.contains("{") or not t.contains("Hild") or t.length() > 150:
 					bad.append([k, t.length(), t])
@@ -85,6 +85,6 @@ func _go() -> void:
 		var kinds := {}
 		for k: Variant in seen.values():
 			kinds[k] = int(kinds.get(k, 0)) + 1
-		u.check(ok and said.size() >= 20 and kinds.has("hearth") and kinds.has("cradle") and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160),
-			"TY04 a real town's year is told", [said.size(), kinds, said.slice(0, 5)])
+		u.check(ok and said.size() >= 20 and (kinds.has("hearth") or kinds.has("wed")) and kinds.has("cradle") and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160),
+			"TY04 a real town's year is told", [said.size(), kinds, said.filter(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160), said.slice(0, 5)])
 	quit(u.finish())

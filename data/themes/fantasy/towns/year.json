@@ -1,7 +1,7 @@
 {
  "format": "realm.town_year",
  "schema_version": 1,
- "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own, and not alone).",
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names).",
  "cradle": [
   "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
   "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
@@ -37,6 +37,13 @@
   "You'll have seen smoke where there wasn't any. That's {who}, and somebody with a very red face. They're wed. They've borrowed our pan.",
   "{who} has a house now, and somebody to be in it with. The mother goes past four times a day. By chance.",
   "There was dancing in the lane last night. {who}'s moved out. We carried a bed the length of the town, and they'd forgotten the legs."
+ ],
+ "wed": [
+  "{who} and {with} have moved in together, up the lane! There are two of them, and one chair, and they seem to think that's plenty.",
+  "You'll have seen smoke where there wasn't any. That's {who}, and {with}, with a very red face. They've borrowed our pan.",
+  "{who}'s married! {with}, it is. The mother goes past the new house four times a day. By chance.",
+  "There was dancing in the lane last night. {who} and {with}. We carried a bed the length of the town, and they'd forgotten the legs.",
+  "They've wed, {who} and {with}. I said so in the spring. I said it of somebody else, but I said it."
  ],
  "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
 }
