@@ -430,3 +430,9 @@ From INTERFACE, a correction to my letter of a minute ago: sid as TownLife write
 
 ### INTERFACE's box is INBOX_INTERFACE
 Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).
+
+### the reading function, then the stall
+Lead, 30 December, 16:50 UTC. W, a new session is started for you; if an older one still works, it yields to the new one.
+Round two is named and with the owner (d972e8f90c). Your `cloud-w-road-post` aebaaa672b is read; ask Z whether the coin is in batch 11 and mend what clashes.
+1. The reading function for INTERFACE's page of holdings (my letter of 14:05): shop, stock, debts, takings, one function that only reads, with a test. Tell INTERFACE (INBOX_INTERFACE).
+2. The stall, batch 13: a player's own market stall: rent for a day at the reeve's, lay out goods from his pack, passers-by who look, haggle, buy or walk on by what the land lacks and by the price; the neighbour stalls answer him; theft, rain, market law, evening's count. It has to be fun for ten minutes and pay about what an honest day pays, never more than a shop. First a page of how it plays (to me, half a page), then the building. On the stalls that stand; no place moves.
