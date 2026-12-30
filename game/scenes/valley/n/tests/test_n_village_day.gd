@@ -142,7 +142,9 @@ func _run() -> void:
 					if x["phase"] != "indoors":
 						c[x["kind"]] = int(c.get(x["kind"], 0)) + 1
 				by.append("%d%s" % [h, str(c).replace(" ", "").replace("\"", "")])
-				if h == 23:      # whoever sat late goes home now: not on the road for any other reason
+				# Whoever sat late goes home now, and in a large village whoever worked until nine a mile off is still on his way: not on the road for any
+				# other reason, and by midnight nobody.
+				if h >= 22:
 					c.erase("home")
 				if String(tw.ctx["lantern"]) != "":      # VD9: one lantern goes round a village, and he goes home at two
 					var out9 := rows.filter(func(x7: Dictionary) -> bool: return x7["key"] == tw.ctx["lantern"] and x7["phase"] != "indoors")
@@ -156,6 +158,11 @@ func _run() -> void:
 						c.erase("home")
 				if (h >= 22 or h < 5) and not c.is_empty():
 					night.append("%s at %d: %s" % [who, h, str(c)])
+					for x0: Dictionary in rows:
+						if x0["phase"] != "indoors" and c.has(x0["kind"]):
+							var a0 := sc.agent(x0["key"])
+							print("      abroad at %d: %s, %s, %.1f h from the inn, %s: %s" % [h, a0.r["role"], a0.age, float((tw.ctx["inn_h"] as Dictionary).get(x0["key"], -1.0)), "lantern" if x0["key"] == tw.ctx["lantern"] else str((tw.ctx["regulars"] as Array).has(x0["key"])),
+								str(range(18, 24).map(func(h0: int) -> String: return "%s" % a0.spots[a0.hours[h0]]["kind"]))])
 			print("NOTE   by the hour: %s" % " ".join(by))
 			if String(tw.rec.get("tier", "")) == "village":
 				villages += 1

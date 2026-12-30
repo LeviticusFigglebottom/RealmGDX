@@ -72,6 +72,7 @@ const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
+static var PACES: Dictionary = _paces()      # how each age walks beside a grown man (VillageDay reckons the way home by it)
 const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
 const DENSIFY_M := 6.0
 const JOIN_M := 4.5
@@ -1205,6 +1206,13 @@ func ail(idx: int, plague: bool, sick: Dictionary) -> void:
 		a.hour_at = -1
 
 
+static func _paces() -> Dictionary:
+	var out := {}
+	for age: Variant in WALK_SPEED:
+		out[String(age)] = float(WALK_SPEED[age]) / NeighbourWalk.PACE_MPS
+	return out
+
+
 func _pace(a: Agent) -> float:
 	return float(WALK_SPEED.get(a.age, 1.44)) * (ResidentPoses.ILL_PACE if a.ill else 1.0)
 
@@ -1554,11 +1562,17 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var in_by: Vector2 = at.call(SettlementStall.BEHIND)
 		return {"anchor": "stall:%d" % own, "apt": in_by, "pt": at.call(SettlementStall.KEEP_AT), "via": [in_by], "yaw": turn, "indoors": false, "kind": kind, "stall": own}
 	if kind == "centre" and id == BENCH:
+		var kept: Array = tw.ctx.get("seats", [])  # the old who are always there have their places kept, or in a large village others hold them who come later
+		var his := kept.has(ri) or planted == "no_place_kept"
+		var seat := 0
 		for pi0 in pieces.size():                 # a bench with a free place: he sits, and looks where it looks
 			if String(pieces[pi0]["type"]) != BENCH or planted == "standing":
 				continue
 			var bt := float(int(pieces[pi0].get("rot", 0))) * PI * 0.5
 			for bx: float in BENCH_X:
+				seat += 1
+				if seat <= kept.size() and not his:
+					continue
 				var bp0: Vector2 = pieces[pi0]["pos"]
 				var sit3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, BENCH_Z)
 				var in3 := Basis(Vector3.UP, bt) * Vector3(bx, 0.0, 0.9)
@@ -1843,7 +1857,7 @@ func _inn_ways(tw: Town) -> Dictionary:
 ## must be the same whoever is awake, so they go without.
 func day_opts(tw: Town, walked := true) -> Dictionary:
 	var c := core_of(tw)
-	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": QuarterDay.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm(), "ways": _inn_ways(tw) if walked else {}}
+	return {"core": {"rec": c.rec, "cast": c.cast, "way": tw.way_home} if c is Town else {}, "land": QuarterDay.land_of(_design) if _design is RegionDesign and QuarterDay.has_day(tw.rec) else Callable(), "mpm": _walk_mpm(), "paces": PACES, "ways": _inn_ways(tw) if walked else {}}
 
 
 ## Where one of a hamlet is in the village it belongs to (QuarterDay's "core"), and his way there: from the middle of the one to the middle of

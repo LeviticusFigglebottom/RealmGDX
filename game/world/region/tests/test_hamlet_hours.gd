@@ -9,7 +9,7 @@ extends SceneTree
 ##   HH5  whoever keeps beasts is with them in the morning and in the evening
 ##   HH6  by day, in every hour from six to six, somebody of the place is about out of doors at some work of his, also where there is no field
 ##   HH7  on a working day somebody walks to the next place and back, for a reason he can say, and is missed at home and met there
-##   HH9  where the place has a bench, the old sit on it before noon, two to a bench and nobody in another's lap (planted: "standing")
+##   HH9  where the place has a bench, the old sit on it before noon, two to a bench and nobody in another's lap (planted: "standing"); "no_place_kept": in a large village those who come later hold the places
 ##   HH10 a day laid out twice before anybody is looked at again: each of them still knows which of his places he is at
 ##   HH11 whom a matter has called is drawn at 90 m, however many stand nearer (planted: "crowded")
 ##   HH12 at a quarter's working thing stand so many as have something to do, and no three make one gesture (planted: "crowded_yard")
