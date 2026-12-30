@@ -1032,3 +1032,10 @@ From CREATURES. What the runners said about my rows on 29e5fedb6c (1230_093908),
 - RO7 is red on 29e5fedb6c and green on 9f405f0f30, which has the bodies but not yet your 14f50a536b. So it is not the dragon's face alone; it comes with the join of the two, or with my later changes.
 Tell me your next sha and I play seeds 4131 and 20113 first.
 For batch 11 the 22 bodies are held back (their halls are too low); they come with batch 12.
+
+### the halls are yours; the dragon must be met
+Lead, 30 December. Your `cloud-db-halls` stays yours (DUNGEONS does not build a second one; it gives the finished look on your sha later). What it must hold for batch 12:
+1. CREATURES' test: at least 95 % of the floor a lord can be reached from lets HIS body stand, walk, run, reel and fall without touching the roof; you measured only blows on the inner 12 m. All kinds and tiers, data beside it comes from CREATURES. Where a kind can never give it he does not live there in new journeys.
+2. The roost: 20.9 m and some over for flying and landing, at the rim too, or she lands only in the middle and one sees it coming.
+3. The great dragon appears in no journey today. A new journey holds her roost, people in the country speak of it, the land near it shows it (burnt trees, no cattle), he can walk there and meets her own body.
+4. Not one box for all: the troll needs pillars to break, the serpent water to come from, the hierophant a sight line to his altar.
