@@ -7,6 +7,8 @@ extends RefCounted
 ##                      wait for an answer, a matter in a town nobody can walk to): no mark is better than a false one.
 ##                      `person`: pos is a living body and moves with it. `way`: "" the place itself, "out" the way up
 ##                      out of the dungeon the hero is in, when the goal is above ground.
+##   given(lv, slot)    a word given that stands in no journal (the caller of his past, his master's work of the day), when the goal
+##                      line speaks of it: the mark is that one's, never another errand's
 ##   pin(lv, slot)      the player's own mark from the map, or {}; in a dungeon the stone that a riddle he has looked at speaks of.
 ## Read from the world when asked; only the stall he was sent to is remembered, while it is kept: a load, a new tracked quest or a finished step show at once.
 ## Per player slot; no singletons.
@@ -16,6 +18,7 @@ const RiddleMemory := preload("res://ui/hud/riddle_memory.gd")
 const Where := preload("res://quests/quest_where.gd")
 const STORY_PREFIX := "story:"
 const CAPTAIN := "bandit_cleaver"
+const BY_HAND := "followed_by_hand"       # on a journal entry: he said himself "follow this", so no word given stands before it
 const STRAW_MAN := "dummy_mail"          # the middle one of the three: one mark, whichever he strikes
 
 
@@ -48,10 +51,47 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+## Did he choose himself, in the journal, what to follow?
+static func by_hand(lv: Node, slot: int) -> bool:
+	var ql := _log(lv)
+	return ql != null and ql.has_slot(slot) and ql.get_entry(slot, ql.get_pinned_quest_id(slot)).has(BY_HAND)
+
+
+## A word has just been given: it goes before what he chose earlier, until he chooses again.
+static func word_given(lv: Node, slot: int) -> void:
+	var ql := _log(lv)
+	if ql != null and ql.has_slot(slot):
+		ql.accepted_entry(slot, ql.get_pinned_quest_id(slot)).erase(BY_HAND)
+
+
+## {line, key, pos (INF: no one place now)} of the word given that the goal line speaks of, {} when it speaks of a journal's errand.
+## `resting`: also who has work for him today, when nothing else is in hand.
+static func given(lv: Node, slot: int, resting := false) -> Dictionary:
+	if planted_wordless or ValleyStories.due_quest(lv, slot) != "":
+		return {}
+	var life := ValleyLife.of(lv)
+	var tl: Object = life.provider("townlife") if life != null else null
+	if tl != null and (resting or not by_hand(lv, slot)):
+		var g := TownDuty.goal(tl, lv, resting)
+		if g != "":
+			return {"line": g, "key": "given:duty", "pos": TownDuty.goal_pos(lv)}
+	if resting or by_hand(lv, slot) or String(tracked(lv, slot).get("quest_kind", "")) == LineT.QUEST_KIND:
+		return {}
+	var k := TownKin.goal(lv)
+	return {"line": k, "key": "given:kin", "pos": TownKin.goal_pos(lv)} if k != "" else {}
+
+
 static func goal(lv: Node, slot: int) -> Dictionary:
 	var e := tracked(lv, slot)
 	var w: Variant = lv.get(&"world")
 	var hero: Variant = lv.get(&"player_actor")
+	if is_instance_valid(w) and is_instance_valid(hero):
+		var word := given(lv, slot)
+		if word.is_empty() and e.is_empty():
+			word = given(lv, slot, true)
+		if not word.is_empty():
+			var spot := _at(w as ValleyWorld, word["pos"])
+			return _from_here(w as ValleyWorld, hero as Node3D, {"key": String(word["key"]), "title": "", "pos": spot["pos"], "person": false, "tall": 0.0, "way": ""}) if not spot.is_empty() else {}
 	if e.is_empty() or not is_instance_valid(w) or not is_instance_valid(hero):
 		return {}
 	var at := place(lv, slot, e)
@@ -230,6 +270,7 @@ static func _resident(lv: Node, nm: String) -> Dictionary:
 	return {}
 
 
+static var planted_wordless := false     # tests: as it was, the compass knew nothing of a word given
 ## Planted fault for the tests: the rule as it was, the nearest stall, kept or not.
 static var planted_nearest := false
 const LOOK_FRAMES := 30          # the stalls are looked over again after so many frames, not in every one
