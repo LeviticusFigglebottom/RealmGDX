@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_two_rooms, test_two_players, test_two_journeys, test_two_countries, test_tree_switch, test_tree_stock, test_travelling_troupes_integrated, test_traits, test_hud_layout, test_n_water_rules, test_old_deeds_live, test_key_as_told, test_sk_acts_keys, test_town_trade_rooms
+
+## Notes
+- Nobody asked for this; any request goes before it. First GT5's own new reds of the core round on the newest claude/cloud-z-r29: cured or not? Then, from GT8's list and from its end upwards, eight suites GT8 had waiting at 07:30 UTC: test_two_rooms, test_two_players, test_two_journeys, test_two_countries, test_tree_switch, test_tree_stock, test_travelling_troupes_integrated, test_traits. GT8: if one of them runs with you, say so and I drop it. A red runs on 86ae5988 too.
