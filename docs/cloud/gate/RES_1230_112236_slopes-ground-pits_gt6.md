@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_own_ground, 11:23 UTC. **What is not named here is free.**
 
+**Nothing new red:** the 73 red rows are the census (which kinds still lay earth, water or a bank in voxels), the same number of 73 as on this lane's earlier commit yesterday (RES_1229_153450_slopes-own_gt8) and on 25 December. Rows OG4 to OG8, the new ground itself (shepherd_hut, waterhole, windmill), are green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_own_ground | 8fa131d5 | **FAIL** rc=1 | 357 | 3.3 | 0 |
