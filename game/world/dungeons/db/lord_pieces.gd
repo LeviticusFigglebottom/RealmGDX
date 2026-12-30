@@ -14,7 +14,6 @@ const S := 0.0625
 const DOWN := "down"
 const HIGH := 112                       # voxels, when neither the piece nor its room says more
 const STUMP := 9
-const GRIT := 260                          # pieces of it that run out of a roof before it comes
 
 signal changed(id: String, was: String, now: String)
 signal fell(id: String, hurt: Array)      # its roof is on the floor
@@ -22,7 +21,9 @@ signal fell(id: String, hurt: Array)      # its roof is on the floor
 var live: DbBossLive
 var specs: Dictionary = {}                 # id -> piece
 var state: Dictionary = {}                 # id -> its state
-var falls: Array = []                      # [{id, at (sim time), roof: [lo, hi]}] on their way
+## What is on its way down, stone by stone: {id (whose roof), key, roof: [lo, hi] (the floor it comes down on), from (sim time: its shadow
+## is there), at (it lands), heap (with it the piece's heap lies there, and `fell` is told), his (it is meant for the lord alone)}.
+var falls: Array = []
 var _org := Vector3i.ZERO
 var _floor := 0
 var _off := Vector3.ZERO
@@ -30,7 +31,7 @@ var _drawn := false
 var _ceil := HIGH
 var _shown: Dictionary = {}                # id -> Node3D
 var _laid: Dictionary = {}                 # id -> [lo, hi] of the voxels it put into the level's stone
-var _shades: Dictionary = {}               # id -> MeshInstance3D: where it will come down
+var _shades: Dictionary = {}               # key of a fall -> BossSigns: where it will come down
 
 
 # ------------------------------------------------------------------ pure
@@ -187,8 +188,9 @@ func count(what: String) -> int:
 	return state.values().count(what)
 
 
-## Event `ev` meets piece `id`. True when it took it to another state. `fall_s`: how long its roof holds yet.
-func happens(id: String, ev: String, fall_s := 1.2) -> bool:
+## Event `ev` meets piece `id`. True when it took it to another state. `fall_s`: how long its roof holds yet. `stones` (asked for them only
+## then): its roof comes down as these, [{roof, from_s, at_s, heap, his}]; without it all at once.
+func happens(id: String, ev: String, fall_s := 1.2, stones := Callable()) -> bool:
 	if not specs.has(id):
 		return false
 	var was := String(state[id])
@@ -198,10 +200,11 @@ func happens(id: String, ev: String, fall_s := 1.2) -> bool:
 	state[id] = to
 	var over := to == DOWN and (specs[id] as Dictionary).has("roof")
 	if over:                                       # (before it is stood anew: until its roof has come there is a stump and no heap)
-		falls.append({id = id, at = live.best.sim_time + fall_s, roof = _rect((specs[id] as Dictionary).roof)})
+		var t := live.best.sim_time
+		var list: Array = stones.call() if stones.is_valid() else [{roof = _rect((specs[id] as Dictionary).roof), from_s = 0.0, at_s = fall_s, heap = true, his = false}]
+		for st: Dictionary in list:
+			falls.append({id = id, key = "%s.%d" % [id, falls.size()], roof = st.roof, from = t + float(st.from_s), at = t + float(st.at_s), heap = bool(st.heap), his = bool(st.his)})
 	_stand(id)
-	if over:
-		_shade(id, fall_s)
 	changed.emit(id, was, to)
 	return true
 
@@ -250,7 +253,7 @@ static func _gap(b: Array, c: Vector3) -> float:
 func _solid(id: String) -> Array:
 	if String(state[id]) != DOWN:
 		return _box(specs[id])
-	if falls.any(func(f: Dictionary) -> bool: return String(f.id) == id):
+	if falls.any(func(f: Dictionary) -> bool: return String(f.id) == id and bool(f.heap)):
 		return []                                 # (the stump is a step; its roof is still up)
 	return _rect((specs[id] as Dictionary).get("heap", {}))
 
@@ -258,19 +261,21 @@ func _solid(id: String) -> Array:
 ## With the fight's clock: what is due comes down. `hurt` (Callable(id, roof [lo, hi] cells)) does to bodies what a roof does.
 func tick(now: float, hurt: Callable) -> void:
 	for f: Dictionary in falls.duplicate():
+		if now >= float(f.from) and not f.has("seen"):
+			f["seen"] = true
+			_shade(String(f.key), f.roof as Array, float(f.at) - now)
 		if now < float(f.at):
 			continue
 		falls.erase(f)
-		var got: Array = hurt.call(String(f.id), f.roof)
-		_clear(String(f.id))
-		fell.emit(String(f.id), got)
+		var got: Array = hurt.call(String(f.id), f.roof, bool(f.his))
+		_lies(String(f.key))
+		if bool(f.heap):
+			_clear(String(f.id))
+			fell.emit(String(f.id), got)
 
 
 ## The heap is there: whoever stands in it is set beside it.
 func _clear(id: String) -> void:
-	if _shades.has(id):
-		(_shades[id] as Node).queue_free()
-		_shades.erase(id)
 	_stand(id)
 	var b := _solid(id)
 	if b.is_empty():
@@ -460,49 +465,20 @@ func _draw_piece(n: Node3D, p: Dictionary, st: String, b: Array) -> void:
 
 
 ## A shade on the floor where the roof will come down, darker as it comes nearer.
-func _shade(id: String, secs: float) -> void:
-	if not _drawn:
+## What is seen of a stone that comes down on `b` (BossSigns).
+func _shade(key: String, b: Array, secs: float) -> void:
+	if not _drawn or not is_inside_tree():
 		return
-	var b := _rect((specs[id] as Dictionary).roof)
-	var q := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(b[1] - b[0]) * S
-	q.mesh = pm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.02, 0.02, 0.03, 0.15)          # theme-lint: ok (a shadow)
-	q.material_override = m
-	add_child(q)
-	_place(q, Vector3((b[0].x + b[1].x) * 0.5, _floor + 0.6, (b[0].y + b[1].y) * 0.5))
-	if q.is_inside_tree():
-		q.create_tween().tween_property(m, "albedo_color:a", 0.72, secs)
-	_shades[id] = q
-	# grit runs out of the roof over all of it, thicker and thicker, and lies pale on the floor: that is seen in the dark as well
-	var grit := MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE * S * 1.6
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.72, 0.68, 0.6)                # theme-lint: ok (dust)
-	gm.emission_enabled = true                               # (a little of its own: a warning no lamp decides about)
-	gm.emission = Color(0.3, 0.28, 0.24)                     # theme-lint: ok (dust)
-	cube.material = gm
-	mm.mesh = cube
-	mm.instance_count = GRIT
-	grit.multimesh = mm
-	q.add_child(grit)
-	var wide := Vector2(b[1] - b[0]) * S
-	var high := (_ceil - 4) * S
-	var falls_at := func(k: float) -> void:
-		var t := k * secs
-		for i in GRIT:
-			var born := secs * pow(VoxelVolume.hash3(i, 1, 9), 0.6) * 0.9
-			var x := (VoxelVolume.hash3(i, 2, 5) - 0.5) * wide.x
-			var z := (VoxelVolume.hash3(i, 3, 7) - 0.5) * wide.y
-			var y := high - 4.9 * maxf(0.0, t - born) * maxf(0.0, t - born)
-			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.001 if t < born else 1.0)), Vector3(x, maxf(y, 0.02), z)))
-	falls_at.call(0.0)
-	if q.is_inside_tree():
-		q.create_tween().tween_method(falls_at, 0.0, 1.0, secs)
+	var at := ValleyWorld.dungeon_origin(live.slot) + (Vector3((b[0].x + b[1].x) * 0.5, _floor, (b[0].y + b[1].y) * 0.5) + _off) * S
+	_shades[key] = BossSigns.stone(self, at, Vector2(b[1] - b[0]) * S, (_ceil - 4) * S, secs, rock_colour(), key.hash() & 0xffff)
+
+
+func rock_colour() -> Color:
+	return (live.built.pal as VoxelPalette).color_of(int(_ids(&"drock")[0]))
+
+
+func _lies(key: String) -> void:
+	var n := _shades.get(key) as BossSigns
+	_shades.erase(key)
+	if n != null:
+		n.lies()

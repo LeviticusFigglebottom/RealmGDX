@@ -12,7 +12,8 @@ extends RefCounted
 ##   lens  the axis is within LENS_FULL_M of the lens (fading out to LENS_NONE_M): it is filling the
 ##         foreground, whether or not it covers him.
 ## The fade stops at MAX_FADE, so a faded enemy is still a readable ghost, and it moves at RATE a second,
-## so nothing pops. The hero, and whatever the caller lists in `keep` (the locked target), never fade.
+## so nothing pops. Who lies on the ground covers nobody and never fades (he stands over them, the lens over him:
+## by the axis they would be a pillar in front of it). The hero, and whatever the caller lists in `keep` (the locked target), never fade.
 
 const LINE_FULL_M := 0.45
 const LINE_NONE_M := 0.90
@@ -21,6 +22,7 @@ const LENS_NONE_M := 2.40
 const LENS_GONE_M := 0.60         # so near that even the ghost is a screen of dots over half the view: not drawn at all
 const HERO_CLEAR_M := 0.35       # the sight line is tested up to this far short of the hero
 const MAX_FADE := 0.85
+const LIES_K := 0.35             # head lower than this much of the figure's height: they lie there
 const RATE := 6.0                # fade units a second (full fade in about 0.14 s)
 const AXIS_FOOT_M := 0.20
 const REACH_PAD_M := 3.5         # rigs farther than the boom plus this from the lens are skipped outright
@@ -51,6 +53,12 @@ static func wanted(lens: Vector3, hero_point: Vector3, feet: Vector3, height: fl
 	return maxf(clampf(f, 0.0, 1.0) * MAX_FADE, 1.0 - smoothstep(LENS_GONE_M, LENS_GONE_M + 0.35, near_lens))
 
 
+## Whether the figure lies on the ground, whatever laid it there: by where its head is.
+static func lies(rig: VoxelRig) -> bool:
+	var head := rig.bones.get(&"head") as Node3D
+	return head != null and head.is_inside_tree() and head.global_position.y - rig.global_position.y < LIES_K * rig.height * absf(rig.global_basis.get_scale().y)
+
+
 static func _related(rig: Node, other: Node) -> bool:
 	return other != null and is_instance_valid(other) and (rig == other or other.is_ancestor_of(rig) or rig.is_ancestor_of(other))
 
@@ -73,7 +81,7 @@ func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: V
 			if feet.distance_squared_to(lens) > reach2 and not _cur.has(id):
 				continue
 			var want := 0.0
-			if rig.is_visible_in_tree() and not _related(rig, hero_rig):
+			if rig.is_visible_in_tree() and not _related(rig, hero_rig) and not lies(rig):
 				var skip := false
 				for kn: Variant in keep:
 					if kn is Node and _related(rig, kn as Node):

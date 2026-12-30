@@ -34,6 +34,18 @@ uniform float stirring = 1.0;    // how much of itself it moves
 instance uniform float coat_layer = 0.0;
 instance uniform vec3 tint = vec3(1.0);
 instance uniform float fade = 0.0;
+instance uniform vec4 wound0 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound0_way = vec4(0.0);      // along the cut; how far it has run
+instance uniform vec4 wound1 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound1_way = vec4(0.0);      // along the cut; how far it has run
+instance uniform vec4 wound2 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound2_way = vec4(0.0);      // along the cut; how far it has run
+instance uniform vec4 wound3 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound3_way = vec4(0.0);      // along the cut; how far it has run
+instance uniform vec4 wound4 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound4_way = vec4(0.0);      // along the cut; how far it has run
+instance uniform vec4 wound5 = vec4(0.0);          // where it was cut, at rest; how long
+instance uniform vec4 wound5_way = vec4(0.0);      // along the cut; how far it has run
 
 varying vec3 world_pos;
 varying vec3 body_pos;           // metres from its own feet: patterns that ride the body, not the ground
@@ -65,6 +77,35 @@ float vnoise(vec3 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(mix(h1(i), h1(i + vec3(1, 0, 0)), f.x), mix(h1(i + vec3(0, 1, 0)), h1(i + vec3(1, 1, 0)), f.x), f.y),
 		mix(mix(h1(i + vec3(0, 0, 1)), h1(i + vec3(1, 0, 1)), f.x), mix(h1(i + vec3(0, 1, 1)), h1(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+// One wound of LordWounds: 2 the open flesh, 1 blood, a thread that runs down from it a little less; 0 the clean hide.
+float cut_at(vec3 p, vec4 w, vec4 way) {
+	float r = w.w;
+	vec3 q = p - w.xyz;
+	if (r <= 0.0 || q.y > r * 1.4 || q.y < -r * 4.2 || dot(q.xz, q.xz) > r * r * 1.7) {
+		return 0.0;
+	}
+	vec3 g = (floor(p / 0.022) + 0.5) * 0.022 - w.xyz;          // in small squares, as all here is made of them
+	float along = dot(g, way.xyz);
+	float across = length(g - way.xyz * along);
+	float slim = 1.0 - (along * along) / (r * r);
+	float h = blood_hash(floor(p.xy / 0.022) + floor(p.z / 0.022) * 3.1 + w.xy * 7.0);
+	if (slim > 0.0 && across < 0.15 * r * slim) {
+		return 2.0;
+	}
+	if (abs(along) < r * 1.12 && across < r * (0.16 + 0.12 * h) * max(slim, 0.25) + 0.012) {
+		return 1.0;
+	}
+	vec2 flat_way = normalize(way.xz + vec2(1e-4, 0.0));
+	float col = floor(dot(p.xz, flat_way) / 0.04);
+	float t = (col + 0.5) * 0.04 - dot(w.xz, flat_way);          // this thread's place along the cut, and where it leaves it
+	float lip = t / max(length(way.xz), 0.3) * way.y;
+	float run = blood_hash(vec2(col, floor(w.y * 31.0)));
+	if (abs(t) < r * 0.9 && run > 0.45 && g.y < lip && lip - g.y < r * (0.5 + (run - 0.45) * 5.6) * way.w) {
+		return 0.85;
+	}
+	return 0.0;
 }
 
 mat4 bone_row(int bone, int row) {
@@ -333,15 +374,28 @@ void fragment() {
 		}
 	}
 	if (bloody > 0.0 && (k < 5 || k == 7 || (k > 11 && k < 16) || k == 19)) {       // not on eyes, light, veils, slime, water
-		vec3 cell = floor(bind_pos / 0.035);
-		vec3 patch_of = floor(bind_pos / 0.16);
-		float big = blood_hash(patch_of.xy + patch_of.z * 5.3);
-		float small = blood_hash(cell.xy + cell.z * 2.9);
-		if (big < bloody * 0.75 && small < 0.25 + 0.6 * bloody) {
+		vec3 cell = (floor(bind_pos / 0.03) + 0.5) * 0.03;             // a few places it was opened, drawn out downward; clean between them
+		float big = vnoise(vec3(cell.x * 4.2, cell.y * 1.7, cell.z * 4.2) + 11.0) * 0.8 + vnoise(cell * 13.0) * 0.2;
+		if (big > 0.80 - 0.26 * bloody) {
 			ALBEDO = bloodied(ALBEDO, 1.0, blood);
 			v_sheen = 0.0;
 			rough = 0.6;
 			spec = 0.08;
+		}
+	}
+	if (wound0.w > 0.0 && k != 5 && k != 6 && k != 10) {
+		float how = 0.0;
+		how = max(how, cut_at(bind_pos, wound0, wound0_way));
+		how = max(how, cut_at(bind_pos, wound1, wound1_way));
+		how = max(how, cut_at(bind_pos, wound2, wound2_way));
+		how = max(how, cut_at(bind_pos, wound3, wound3_way));
+		how = max(how, cut_at(bind_pos, wound4, wound4_way));
+		how = max(how, cut_at(bind_pos, wound5, wound5_way));
+		if (how > 0.0) {
+			ALBEDO = bloodied(ALBEDO, how, blood);
+			v_sheen = 0.0;
+			rough = how > 1.5 ? 0.45 : 0.55;
+			spec = 0.12;
 		}
 	}
 	if (stone_line.y != 0.0) {

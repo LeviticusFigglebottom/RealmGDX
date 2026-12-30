@@ -5,6 +5,7 @@ extends SceneTree
 ##   OW2 a blow that does nothing to him is told as one: turned (a spark, its sound), no health, no shaking, and once in words
 ##   OW3 with no room to run he makes some by a sweep that has its sign and throws back
 ##   OW5 the queen by the edge of her quay can be slain as well as spared
+##   OW6 whatever falls or burns in any boss's room is seen where it does its harm, and can be left at a walk from its middle in the time it gives
 ##   OW4 a broken pillar: first its roof, then his stun; none comes down within reach of him while he stands stunned; every roof is said
 ## Args after "--": only=<lord id>.
 
@@ -60,6 +61,7 @@ func _run() -> void:
 		if lord == "pillar_troll":
 			_makes_room()
 			_roof_first()
+			_walked_out_of()
 	world.release()
 	root.remove_child(world)
 	world.free()
@@ -179,6 +181,9 @@ func _measured(part: int, how: String) -> Array:
 			if float(got.since) >= 0.0:
 				got.most = maxf(got.most, bl.best.sim_time - float(got.since))
 			got.since = -1.0
+		if ev._at_floor < 0.0 and float(got.since) >= 0.0:            # (he can be hurt again: stunned at a pillar he is open)
+			got.most = maxf(got.most, bl.best.sim_time - float(got.since))
+			got.since = -1.0
 		if float(got.since) < 0.0 and ev._at_floor >= 0.0:
 			got.since = bl.best.sim_time
 		return false)
@@ -268,6 +273,7 @@ func _roof_first() -> void:
 		var into := 0
 		var told := 0
 		var open: Array = []
+		var pays := [false]
 		var words := DbBossBook.line(bl.card, "hall/breaks")
 		for i in 2:
 			var id := String(ids[i])
@@ -280,19 +286,23 @@ func _roof_first() -> void:
 			bl.lines.clear()
 			# another one has been loose for a while, over the same spot: it may not come down on whoever has him
 			if i == 1:
-				ev.pieces.falls.append({id = String(ids[3]), at = bl.best.sim_time + 2.4, roof = ev.pieces._rect((ev.pieces.specs[id] as Dictionary).roof)})
-			var was := [ev.pieces.falls.size() + 1]
+				ev.pieces.falls.append({id = String(ids[3]), key = "loose", from = bl.best.sim_time + 1.0, at = bl.best.sim_time + 2.4, heap = false, his = false, roof = ev.pieces._rect((ev.pieces.specs[id] as Dictionary).roof)})
 			ev._break(rec, id, "stroke")
 			told += int(bl.lines.has(words))
+			var was := [ev.pieces.falls.size()]
 			var stood := [0.0, 0]
 			var before := [false]                     # (as he was before this step: the roof that ends it is not to be counted by what it does)
 			_tick(bl, 7.0, func() -> bool:
-				var left := ev.pieces.falls.size()
+				var left := ev.pieces.falls.filter(func(f: Dictionary) -> bool: return LordPieces._gap(f.roof as Array, rec.cell as Vector3) < ev._reach(rec)).size()
 				var stunned := bool(before[0])
 				before[0] = float(rec.reel_t) > 0.1 and (bl.best.sim_time < ev._held_until or String(rec.reel_kind) == "staggered")
 				if left < int(was[0]) and float(stood[0]) > 0.2 and stunned:      # (it came down while he stood there for the hero)
 					stood[1] += 1
 				was[0] = left
+				if i == 0 and float(stood[0]) > 0.5 and not bool(pays[0]):      # (what he earned must be worth a blow)
+					var hp := (rec.ai as MonsterAI).hp
+					bl.best._damage_occupant(rec, 10.0, "crush", 0, Vector3.FORWARD, 0, "melee")
+					pays[0] = (rec.ai as MonsterAI).hp < hp - 1.0
 				if float(rec.reel_t) > 0.0 and ev._roof_over == "" and bl.best.sim_time < ev._held_until:
 					stood[0] += 1.0 / 30.0
 				return not bool(rec.alive))
@@ -303,5 +313,83 @@ func _roof_first() -> void:
 			_ok(into > 0, "OW4 planted: a roof that falls into his stun is found", "%d, open %s" % [into, open])
 		else:
 			_ok(into == 0 and open.all(func(s: float) -> bool: return s >= 1.6), "OW4 first the roof, then his stun, and no other falls within reach of him while it lasts", "%d fell into it, open %s s" % [into, open])
+			_ok(bool(pays[0]), "OW4 and a blow into his stun counts, whatever he still owes")
 			_ok(told == 2, "OW4 every roof is said, not the first alone", "%d of 2" % told)
 	LordEvent.planted_roof_on_his_stun = false
+
+
+const DRAWN_WALK_MPS := 2.4                # a man with his weapon drawn, slower than RigActor.WALK
+const NOTICES_S := 0.33
+
+## Is there a way at a walk from `at` out of every one of `spots` [{inside: Callable(point) -> bool, lands (s from its sign)}] before it lands?
+func _can_leave(at: Vector2, spots: Array) -> bool:
+	for a in 32:
+		var d := Vector2.from_angle(TAU * a / 32.0)
+		if spots.all(func(s: Dictionary) -> bool: return not (s.inside as Callable).call(at + d * DRAWN_WALK_MPS * maxf(0.0, float(s.lands) - NOTICES_S))):
+			return true
+	return false
+
+
+func _walked_out_of() -> void:
+	# the roofs of a lord's hall, broken and torn
+	var bad: Array = []
+	var n_stones := 0
+	for ev_name: String in ["stroke", "tear"]:
+		for id: String in ["p0", "p1", "p2", "p3"]:
+			var bl := _in_part(0)
+			var ev := bl.event
+			var m := ev._middle(id)
+			var mid := bl.best.world_to_cell(bl._centre_world())
+			bl.boss_rec().cell = bl.best.paths.roomy(m + ((mid - m) * Vector3(1, 0, 1)).normalized() * 36.0, bl.best._wide(bl.boss_rec()))
+			hero.global_position = bl.best.cell_to_world(m + ((m - mid) * Vector3(1, 0, 1)).normalized() * 40.0)
+			ev.pieces.state[id] = "cracked" if ev_name == "stroke" else "whole"
+			ev._break(bl.boss_rec(), id, ev_name)
+			var list: Array = ev.pieces.falls.filter(func(f: Dictionary) -> bool: return not bool(f.his))
+			n_stones += list.size()
+			if list.size() < 4:
+				bad.append("%s %s: %d stones" % [ev_name, id, list.size()])
+			for f: Dictionary in list:
+				var sq: Array = f.roof
+				var spots: Array = list.map(func(g: Dictionary) -> Dictionary: return {lands = float(g.at) - float(f.from), inside = func(p: Vector2) -> bool: return LordEvent._under(Vector3(p.x / S, 0, p.y / S), g.roof)})
+				if not _can_leave(Vector2(sq[0] + sq[1]) * 0.5 * S, spots):
+					bad.append("%s %s: a stone at %s" % [ev_name, id, sq])
+	_ok(bad.is_empty() and n_stones > 30, "OW6 every stone of a roof can be left at a walk", "%d stones; %s" % [n_stones, bad])
+	var slab := [Vector2i(0, 0), Vector2i(198, 198)]
+	_ok(not _can_leave(Vector2(99, 99) * S, [{lands = 1.6, inside = func(p: Vector2) -> bool: return LordEvent._under(Vector3(p.x / S, 0, p.y / S), slab)}]), "OW6 planted: a quarter of the hall in one slab is found")
+	# the rooms of all the others: what their rules say, wherever the spots fall
+	var R: Dictionary = DbBossBook.rules().room
+	var rng := SiteRng.new(4131, 77)
+	var shut := 0
+	for kind: String in ["collapse", "fire"]:
+		var row: Dictionary = R[kind]
+		for i in 200:
+			var pts: Array = DbBossFight.spots(Vector3.ZERO, int(row.get("stones", row.get("patches", 3))), row.ring_m, rng)
+			var spots: Array = pts.map(func(p: Vector3) -> Dictionary: return {lands = float(row.warn_s), inside = func(q: Vector2) -> bool: return q.distance_to(Vector2(p.x, p.z)) <= float(row.radius_m)})
+			for p: Vector3 in pts:
+				shut += int(not _can_leave(Vector2(p.x, p.z), spots))
+	_ok(shut == 0, "OW6 and every stone and every fire of any boss's room", "%d of 1200 shut in" % shut)
+	# the stones his club throws up, and all of it drawn
+	var bl2 := _in_part(2)
+	bl2.hazards.clear()
+	bl2.drawn = true
+	hero.global_position = bl2.best.cell_to_world((bl2.boss_rec().cell as Vector3) + Vector3(60, 0, 0))
+	bl2.event._throws_stones(bl2.boss_rec(), "club", {actor = hero, slot = 0}, bl2.best.sim_time)
+	var now := bl2.best.sim_time
+	var c := Vector2(hero.global_position.x, hero.global_position.z)
+	var thrown: Array = bl2.hazards.map(func(h: Dictionary) -> Dictionary: return {lands = float(h.lands) - now, inside = func(q: Vector2) -> bool: return q.distance_to(Vector2(h.at.x, h.at.z)) <= float((R.collapse as Dictionary).radius_m)})
+	_ok(thrown.size() >= 2 and _can_leave(c, thrown), "OW6 and what the pillar throws up", "%d stones" % thrown.size())
+	bl2.hazards.append({kind = "fire", at = hero.global_position, lands = now + 0.5, until = now + 1.0, hit = true})
+	bl2.mark_hazards()
+	var seen := bl2.marks.size() == bl2.hazards.size() and bl2.hazards.all(func(h: Dictionary) -> bool: return (bl2.marks[int(h.mark)] as Node3D).global_position.distance_to(h.at) < 0.1)
+	var smoulders := not (bl2.marks[int(bl2.hazards[-1].mark)] as BossSigns).burns
+	var its := bl2.marks[int(bl2.hazards[-1].mark)] as BossSigns
+	bl2.best.sim_time += 0.6
+	bl2.mark_hazards()
+	var burning := its.burns
+	bl2.hazards.clear()
+	bl2.mark_hazards()
+	_ok(seen and smoulders and burning and bl2.marks.is_empty(), "OW6 each is seen where it does its harm: fire smoulders, then burns, and is gone when it is", "%s %s %s" % [seen, smoulders, burning])
+	bl2.drawn = false
+	bl2.hazards.append({kind = "fire", at = hero.global_position, lands = now, until = now + 1.0, hit = true})
+	bl2.mark_hazards()
+	_ok(bl2.marks.is_empty(), "OW6 planted: a harm nobody draws is found")

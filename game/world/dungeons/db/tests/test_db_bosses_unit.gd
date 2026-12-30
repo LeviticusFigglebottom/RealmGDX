@@ -20,6 +20,8 @@ extends SceneTree
 ##   BU13 every boss asks for a parry with one stroke and forbids it with another, and says which; the tier's band keeps
 ##        a rat's body a fight and a wyrm's winnable; planted: a boss without a parry stroke, without a dodge stroke, an
 ##        unknown second signature, a second signature without words
+##   BU19 no stroke of any lord, plain or named, in any part, in the dark and on the hardest delve, falls sooner than it can be read
+##        (`tell_s`: LordShow stands clear 0.4 s in it); planted: the band as it was lets some through
 ##   BU9  names: a named boss's name is the plan's (same seed, same name), an unnamed one is titled by its body
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_bosses_unit.gd
 
@@ -91,6 +93,28 @@ class FakeSession:
 	func _emit_site_dungeon_hook_records(slot: int, recs: Array, site_id: String, salt: int) -> int:
 		emitted.append_array(recs)
 		return recs.size()
+
+
+## [how many strokes, those that land within `least` seconds of their sign], from the quickest base a body has on the hardest delve.
+func _too_quick(least: float) -> Array:
+	var n := 0
+	var out: Array = []
+	var all: Array = (DbBossBook.data().bosses as Array).duplicate()
+	for b: Dictionary in DbBossBook.data().bosses:                    # (and in the halls made for them)
+		if b.has("hall"):
+			all.append(DbBossBook.in_hall(b).merged({id = String(b.id) + "@hall"}, true))
+	for b: Dictionary in all:
+		var f := DbBossFight.new(b)
+		for dark: bool in [false, true]:
+			f.dark = dark
+			for p in f.phases().size():
+				f.phase = p
+				for k in range(0, 13):
+					var w := f.windup(k, 0.35 * 0.75, false)
+					n += 1
+					if float(w.s) < least - 1e-6:
+						out.append("%s part %d %s%s: %.2f" % [b.id, p + 1, w.sig, w.stroke, w.s])
+	return [n, out]
 
 
 func _initialize() -> void:
@@ -207,6 +231,16 @@ func _initialize() -> void:
 	_ok(String(w1.sig) == "" and String(w3.sig) == "heavy" and is_equal_approx(float(w3.s), 0.6 * sig_k) and float(w3k.s) > float(w3.s) + 0.29
 			and float(w3d.s) < float(w3.s) and float(wbig.s) <= float((R.tell_s as Array)[1]) + 1e-6 and float(w3.deal_k) > 1.5,
 		"BU4 the 3rd wind-up is the signature (%.2f s vs %.2f), known %.2f s, dark %.2f s, a 9 s base clamped to %.2f; it lands x%.2f" % [float(w3.s), float(w1.s), float(w3k.s), float(w3d.s), float(wbig.s), float(w3.deal_k)])
+
+	# ---------------------------------------------------------------- BU19
+	var least_s := LordShow.CLEAR_S + LordShow.QUICKEST_S * 0.5 + OccupantBody.STRIKE_S
+	var quick := _too_quick(least_s)
+	var was_band: Array = R.tell_s
+	R["tell_s"] = [0.45, was_band[1]]
+	var quick_was := _too_quick(least_s)
+	R["tell_s"] = was_band
+	_ok(int(quick[0]) > 200 and (quick[1] as Array).is_empty() and (quick_was[1] as Array).size() > 10,
+		"BU19 %d strokes of all lords, none under %.2f s %s (planted: %d)" % [quick[0], least_s, (quick[1] as Array).slice(0, 5), (quick_was[1] as Array).size()])
 
 	# ---------------------------------------------------------------- BU5
 	var f4 := DbBossFight.new(bk)
