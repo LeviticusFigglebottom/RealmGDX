@@ -91,7 +91,7 @@ func _country_frame(lv: Node, w: ValleyWorld, site: String) -> Dictionary:
 	_laying = {"site": site, "b": h["building"], "door": door, "world": _frames_of, "room": {}}
 	var part: Dictionary = h["part"]
 	var into := _laying
-	_lay_task = WorkerThreadPool.add_task(func() -> void: into["room"] = CountryRoom.lay(kit.call(&"prefab", part)), false, "the room of his house")
+	_lay_task = WorkerThreadPool.add_task(func() -> void: into["room"] = CountryRoom.lay(kit.call(&"prefab", part)), false, "the room of his house")  # l10n: ok (a task's name)
 	return {}
 
 
