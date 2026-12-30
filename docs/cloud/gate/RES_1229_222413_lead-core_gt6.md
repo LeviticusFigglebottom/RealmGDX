@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 12 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 11 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **106 pass, 18 red, 12 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
+- **106 pass, 19 red, 11 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -132,6 +132,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_siege_near | 6cde8006 | pass | 373 | 4.9 | 0 |
 | test_lost_people | 6cde8006 | pass | 40 | 3.1 | 0 |
 | test_seat_told | 6cde8006 | pass | 146 | 5.3 | 0 |
+| test_siege_own_town | 6cde8006 | **FAIL** rc=1 | 413 | 5.0 | 0 |
 | test_war_first_minutes | 6cde8006 | pass | 433 | 4.9 | 0 |
 | test_enlist_walk | 6cde8006 | pass | 307 | 4.8 | 0 |
 | test_law_abroad | 6cde8006 | pass | 213 | 5.1 | 0 |
@@ -257,6 +258,12 @@ FAIL ACTR1 athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; no
 FAIL [LOSE] ENVOY: their envoy walks up to the ruler, and the interact key opens the terms  (prompt '', set out 43 m off, alone true, opened by itself false, card 'siege', state 'coming', pending ["terms"])
 FAIL [LOSE] their herald names the price of peace: a tribute to pay  (["ride:216172782113783812", "siege_stay"])
 FAIL [LOSE] peace bought: the treasury pays, the crown's standing falls, the reign goes on  (treasury 20913 -> 20913, legitimacy 0.537 -> 0.537)
+```
+
+**test_siege_own_town** @ 6cde8006 (rc=1, 413 s)
+```
+FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
+FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
 ```
 
 **test_town_credit** @ 6cde8006 (rc=99, 36 s)
