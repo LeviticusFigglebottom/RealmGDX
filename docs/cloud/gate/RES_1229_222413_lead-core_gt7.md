@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 107 to go**, GT7, 2026-12-30 00:08 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 107 to go**, GT7, 2026-12-30 00:10 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **76 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 9 suites.
+- **77 green, 7 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 11 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -14,6 +14,7 @@
   By a search of the tests at this commit, five have a private helper of that kind (E at the Flagon's door, then "sleep", without `LJ.stand_for_rest` or `own_hall`): **test_w_lord_live, test_w_court_live, test_w_travel_live, test_n_weave_e2e, test_orientation_live** (the last by GT8 and others known to differ). Expect the first four red wherever a night is needed. Mend: `LJ.stand_for_rest(self, v)` in place of the stand and the spot. **Proved: 20 of 20 with `REALM_ROOMS=0`.**
 - `test_w_collector_live` DC4: after the first debt is paid off (DC3), a second loan lapses and **no collector comes in 120 s** (his name is empty), so nobody can be refused; the only debt at hand is still the first, `stage: settled`. DC1 to DC3 and DC6 green. Green on the hub until 25 December; `realm_collectors.gd` changed since the owner's build (+48, -15). Repeat alone and on 86ae59887d follow.
 - `test_shipped_cache_fresh` SF02: 20 stale files; known, waits for the lead's bake (as test_shipped_cache). Not repeated.
+- `test_life_inheritance` HE6b (the death told first, then the will): the journal has them in order (14 < 15), but **nothing is on the screen at once** (its text is empty when the row looks). Repeat alone and on 86ae59887d follow.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -43,6 +44,9 @@
     - 86ae59887d (the owner's build): still to run
 - `test_shipped_cache_fresh` rc 1, 99 s, 0 SCRIPT ERROR, peak 4344 MB, 1 beside at start
     - [FAIL] [SF02] the rebaked files equal the shipped ones -- 20 files; STALE, rebake with tools/ci/shipped_cache_check.sh --write: craft_07480961d918b3b66b876655.bin shipped but no longer made, craft_1c894305ba78cfbf214427ce.bin made but not shipped, craft_3b20c8ca761a663a229fbbe2.bin made but not shipped, craft_44887f24780634542327178f.bin shipped but no longer made, craft_4c8d38cfad8a7f0c9c544305.bin shipped but no lo
+    - 86ae59887d (the owner's build): still to run
+- `test_life_inheritance` rc 1, 635 s, 0 SCRIPT ERROR, peak 4976 MB, 1 beside at start
+    - FAIL HE6b the death is told first, then the will; the journal has them in that order too  [at once '', alone false, journal 14 < 15]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
@@ -124,3 +128,4 @@
 | test_life_bond | 6cde80064 | pass | 378 | 4.8 | yes |
 | test_opening_habits | 6cde80064 | pass | 36 | 3.1 | 0 |
 | test_sk_pace | 6cde80064 | pass | 38 | 3.2 | 0 |
+| test_sk_grit | 6cde80064 | pass | 193 | 5.0 | yes |
