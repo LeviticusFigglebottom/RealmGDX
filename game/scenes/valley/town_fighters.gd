@@ -1211,6 +1211,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			res.back_to_day(a)
 		return
 	x["v"] = move_toward(float(x["v"]), float(x.get("mps", RUN_MPS)) * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	var stood := here
 	here = _behind_whom(x, here, way[int(x["i"])], dt)
 	var step := float(x["v"]) * dt
 	while step > 0.0 and int(x["i"]) < way.size():
@@ -1225,12 +1226,14 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			here += dir * step
 			step = 0.0
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
-	a.pos = res.places.ground(here)
+	a.pos = res.places.ground(_round_whom(x, stood, here, dt))
 	a.speed_now = float(x["v"])
 
 
 const APART_M := 0.54                 # between two who run: shoulder at shoulder, a press and no queue, but nobody in the other
 const SQUEEZE_S := 1.5                # so long he lets others go first; then he pushes past them, so that no door stays shut by two
+const BODIES_M := 0.44                # nearer than this they stand in one another, however great the haste
+const STUCK_S := 3.0
 static var planted_through_each_other := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH12): as it was until 30 December
 
 
@@ -1267,6 +1270,32 @@ func _behind_whom(x: Dictionary, here: Vector2, wp: Vector2, dt: float) -> Vecto
 		return here
 	x["v"] = 0.0
 	return _aside(here, aside, dt)
+
+
+## Whatever haste and pushing make of this step (`stood` -> `here`): it ends in nobody. Whoever would come nearer than two bodies are
+## thick slides round the other; only one who has been stuck so for long goes through, so that no door is ever shut for good.
+func _round_whom(x: Dictionary, stood: Vector2, here: Vector2, dt: float) -> Vector2:
+	if planted_through_each_other:
+		return here
+	var a: ValleyResidents.Agent = x["a"]
+	var to := here
+	for y: Dictionary in runs.values():
+		var b: ValleyResidents.Agent = y["a"]
+		var mid := Vector2(b.pos.x, b.pos.z)
+		var was := stood.distance_to(mid)
+		if b == a or absf(b.pos.y - a.pos.y) > 1.0 or to.distance_to(mid) >= minf(BODIES_M, was):
+			continue
+		var out := (stood - mid) / was if was > 0.02 else Vector2.RIGHT.rotated(float(a.eid % 7))
+		var side := signf(out.cross(here - mid))
+		to = mid + out.rotated((side if side != 0.0 else 1.0) * minf(1.6 * dt / BODIES_M, 0.2)) * minf(BODIES_M, maxf(was, 0.05) + 1.2 * dt)
+	if to == here:
+		x["stuck"] = maxf(float(x.get("stuck", 0.0)) - dt, 0.0)
+		return here
+	x["stuck"] = float(x.get("stuck", 0.0)) + dt
+	if float(x["stuck"]) > STUCK_S:
+		return here
+	var nav := _res().nav
+	return to if nav == null or nav.box_index_at(to, 0.2) < 0 else stood
 
 
 func _aside(here: Vector2, off: Vector2, dt: float) -> Vector2:
