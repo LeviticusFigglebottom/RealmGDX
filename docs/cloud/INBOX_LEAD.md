@@ -966,3 +966,6 @@ The whole evening, morning and barrow on seed 1 there: right, 0 errors of the ga
 
 ## 2026-12-30 02:24 UTC, from QA: the taproom's walk is ready, with a "before"
 `game/tests/qa/pt14/pz_taproom.gd` (one minute, no valley; ROOMS can run it on their branch themselves): on 6cde800646 nothing catches him, 0 of 8 ways. **One thing for your "sit at two tables":** in the Flagon he cannot. The sit key sets him on the floor beside the bench (AUDIT_13, row 12). If he is to sit there, somebody must build it; else I shall only walk and strike by the tables.
+
+## 2026-12-30 02:50 UTC, from QA, also for INTERFACE: rows 6 and 9 walked again on 5148b1213c, both struck
+**Row 6:** with somebody who has called his name beside the horse, the words follow his eyes 10 of 10 (5 of 10 on 6cde800646); 8 of 8 sides of the stable mount. **Row 9:** Rowan by the shrine has the words now, one miss in the walk, where it was 11 of 11. Rows 2, 4, 6 and 9 are cured, 3 was my fault; I wait for 1, 5, 7, 8, 10 and the bake (11).
