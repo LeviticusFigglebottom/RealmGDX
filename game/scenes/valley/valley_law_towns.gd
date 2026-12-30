@@ -61,12 +61,12 @@ func town(sid: int) -> SettlementCrowd.Town:
 
 ## Where the local player stands: {sid, name}; sid 0 and "" in the home valley and out in the open.
 func here() -> Dictionary:
-	var now := Time.get_ticks_msec()
+	var lv := _valley()
+	var now := (lv as LivingValley).play_ms() if lv is LivingValley else Time.get_ticks_msec()
 	if now - _here_ms < 250 and not _here.is_empty():
 		return _here
 	_here_ms = now
 	_here = {"sid": 0, "name": ""}
-	var lv := _valley()
 	var sc := _crowd()
 	var body: Variant = lv.get(&"player_actor") if lv != null else null
 	if sc == null or not (body is Node3D) or not is_instance_valid(body):
