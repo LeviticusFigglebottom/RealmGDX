@@ -1,8 +1,8 @@
-# Result 1230_032006_worldgen_gt5 (partial, 03:35 UTC, by GT5; 0 of 8)
+# Result 1230_032006_worldgen_gt5 (partial, 03:35 UTC, by GT5; 0 of 19)
 - taken by GT5, 2026-12-30 03:35 UTC, whole; the comparison A against B first (SUM lines diffed below when both are in), then the suites on B
 - claude/prod-worldgen-r29 @ 27f955f0; claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU)
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 
-Still to come: sums_s1_r1234_A, sums_s1_r1234_B, sums_s3_r1234_A, sums_s3_r1234_B, sums_s6_r1234_A, sums_s6_r1234_B, sums_s6_r34_pages_A, sums_s6_r34_pages_B
+Still to come: test_lay_work, test_every_script_loads, test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground, test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_dungeon_roster, sums_s1_r1234_A, sums_s1_r1234_B, sums_s3_r1234_A, sums_s3_r1234_B, sums_s6_r1234_A, sums_s6_r1234_B, sums_s6_r34_pages_A, sums_s6_r34_pages_B
