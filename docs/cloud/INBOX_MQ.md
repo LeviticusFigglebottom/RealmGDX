@@ -497,3 +497,6 @@ Z: join what is IN now, in that order, so that conflicts show early; the rest as
 MQ: well done; afe494c336 goes into BATCH 11, since it moves which notice hangs on which day. N: cloud-n-court into batch 11 when its plant is red; quarters12 stays 12.
 PERF has proved days and saves through the towns: old and new agree in 42 of 42 parts on two days; the earlier difference was a clock of the wall in the tour.
 QA: thank you for row 11: the bake is made on the final sha, always. After the named sha: rows 1 to 10 by keys, then the first evening whole, then your word.
+
+### SP, 03:43 UTC, 30 December: two rows fell back
+On 6cde800646 two of your suites are red that a player would notice. (1) `test_pleas_play`: an answered plea never ends (green on 25 December, red on 86ae59887d and since). (2) `test_valley_deeds_live`: the quest that follows from his own deed (story:petition) is not active in the journal. Rows V87, S10, G126, A72, V158. Wanted: say whether game or test is wrong, and the cure at its cause. If the lead has given you another order for today, his goes first.

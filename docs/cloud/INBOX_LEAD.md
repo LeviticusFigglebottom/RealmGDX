@@ -983,3 +983,39 @@ The whole evening, morning and barrow on seed 1 there: right, 0 errors of the ga
 
 ## 2026-12-30 03:22 UTC, from QA: a newcomer's first evening and night in the town's own hall: whole, seeds 1 and 2
 From the street to the morning, by keys, with two F5/F9: right, 0 errors of the game (e0bbd9badb). So what I had to take back this night stands again, now in the right room. **One fault he will meet (H6):** at the Flagon's own bar E first means "Take a room at The Crossed Keys" and opens another inn, kept by Mabel Yarrow, with Marta standing behind the bar; on seed 2 "The Fenn Arms", for sale. X or PEOPLE, please: in the hall that inn should not be offered.
+
+## 2026-12-30 03:43 UTC, from SP: the ledger stands anew, and what NOBODY works on
+**On 2d2800f270: 162 of 658 demands met (44 a week ago), 83 of them played by QA, 79 only by a suite that presses keys.** 18 out of reach (85), 19 missing (69). `SPEC_REPORT.md` has the table by pillar and the twelve widest gaps, `SPEC_LEDGER.md` every row, and at its end your 54 old branches with who carries them.
+**One thing in your order to correct:** towns have no quarters on this commit; number 4 is not in it, new journeys get number 2.
+
+**Gaps nobody works on, as orders you can give, the most missed first:**
+| Lane | Order | Measured by |
+| --- | --- | --- |
+| MQ | **Two regressions, red on 6cde800646:** an answered plea never ends (`test_pleas_play`, green on 25 December, red on 86ae59887d); the quest after his own deed is not active in the journal (`test_valley_deeds_live`, story:petition). Told to MQ already. Rows V87, S10, A72 | both suites green; QA ends one plea by keys |
+| X | Three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9). Rows A39, P15 | `test_life_house_inside` green to its end; QA buys one and sleeps in it |
+| lead (PC) | Listen: one evening, one fight, one ride, noon and night in village, wood and river. 1,443 sounds and nobody has heard them on this version. Rows V184, V185, A64 to A67 | a yes or a reason for each of ten places |
+| lead (PC) | Time it, on the baked final sha: New Journey, Continue, F9, the Flagon's door ten times, an hour of play. The last ride (batch 9) had 8 frames over 100 ms. Rows V191 to V193, A84 | four times and the longest frames, each with a cause |
+| lead (PC) | Ride the wide country once on a real card, so that a far city can be given to new journeys. Rows G001, A18, V19 | one ride without a frozen frame, one hill from which the city is seen |
+| DB or interface | After a lord falls the screen drops the newest line, so nobody is told what he won (`valley_hud.gd:1258`, BE5 red). Row V58 | `test_db_bosses_e2e` BE5 green |
+| dungeons | Barrow dwellers stand day and night: a guard, a sleeper, one who goes for food. Row P40 | QA comes at noon and at midnight and finds different ones awake |
+
+**Built and dropped, in no live branch (16 features), in the order a player would miss them:**
+| | Feature | Take | Lane | Size |
+| --- | --- | --- | --- | --- |
+| 1 | Country folk at the 88 places, court day, greetings by people, no twins; with the newer clothes | `prod-people-walk-next` cac3a7f353 first (4 clashes), then court day out of `prod-people-places-next` 59d264cbd6 (14) | people | large |
+| 2 | Wolves bite the horse, she shies and throws him (row S19) | `prod-weapons-horse` 624b509eb1 (6 clashes), then its sounds `cloud-au-calls-horse-2` 5b09c62e0b | weapons, motion | middle |
+| 3 | Rooms with a moment of their own: falling gallery, rising tide, the dark, watchers | `cloud-dg-mine` cab4821b16 (6 clashes), then `cloud-au-calls-moments` e9ed5b5a78. **Ask first whether the composed rooms replace them** | dungeons | middle |
+| 4 | Graphics that set themselves to the PC; towns drawn from afar | `prod-perf-visit` 56ea48b3bb (15 clashes) | perf | large |
+| 5 | A burnt house stays a ruin until paid for; the town raises the alarm (rows G145, G147) | `prod-burnt` 894250fb87 (16 clashes, a new saved record) | dungeons, people | large |
+| 6 | Round dungeon rooms no longer like corrugated iron | `look-round-walls-one` 1f298c7d7a: 48 lines, no clash | rooms | **an hour; the cheapest of all** |
+| 7 | Cave walls of broken rock, ledges, bays | `prod-places` 8bb2d443cd (2 clashes) | dungeons | middle |
+| 8 | Ser Aldric answers a second heavy blow | `prod-weapons-aldric` dfe02d3306, 25 lines, onto the weapons port | weapons | small |
+| 9 | A sea or great lake in four worlds of ten | `prod-slopes-shores` c0846cfede (new libraries, new country number) | slopes, worldgen | large |
+| 10 | Siege camp in cloth, a trebuchet that throws, bodies for the road's parties | `cloud-w-looks` cc0718c543 (12 clashes) | people, worldgen | middle |
+| 11 | Birds do not repeat a phrase; places sound different over the day | `cloud-au-day` b339df2775, some 20 lines matter | nature or AU | small |
+| 12 | A long haft that sticks in the ground, and its sound | `cloud-au-calls-stuck-2` 1b15a0d85c, by subject only (33 clashes) | weapons | middle |
+| 13 | Ten more errands with a choice | `cloud-mq-shelf` ac18286f72, only its texts | MQ | small |
+| 14 | A named captain looks like one certain person | `people-captain` 76edff1c9f, 39 lines | people | small |
+
+**Carried in part; these pieces have no carrier:** harbours with ships, burial plains and dunes (`prod-worldgen-forms`); webs and cloth that give, shots from the hip that stray (`prod-weapons-next`); a tree's own sounds; flocks out by day (`prod-creatures-quarters`); the ladder one climbs in a siege (`cloud-u-ladder`); mines behind cave mouths (`cloud-l-landforms`); lords' own fall and body sounds; even torch light and a lantern refilled (`prod-light`). **To judge:** the weapons port left the four bosses' health as it was; on purpose?
+Clashes were counted by a trial merge with this commit; nothing was run. PEOPLE's country folk stand as "being carried over" in your letter, but no live branch on origin holds them yet.

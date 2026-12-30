@@ -1,6 +1,6 @@
 # Where the game stands against what you asked for
 
-30 December 2026, third report, 03:45 UTC. Measured on the repair join (`claude/cloud-z-r29`, 2d2800f270), which holds everything of your build of 25 December and the repairs since. Kept by the spec ledger session; every line with its source and evidence is in `SPEC_LEDGER.md`.
+30 December 2026, third report, 03:35 UTC. Measured on the repair join (`claude/cloud-z-r29`, 2d2800f270), which holds everything of your build of 25 December and the repairs since. Kept by the spec ledger session; every line with its source and evidence is in `SPEC_LEDGER.md`.
 
 **In one sentence:** of 658 demands 162 are met where 44 were a week ago, and nearly nothing is missing altogether any more; what holds the game back now is less what it has than how it is made: dungeons by formula, towns without quarters, cliffs that do not fit, and sound, pictures and speed that nobody has judged on this version.
 

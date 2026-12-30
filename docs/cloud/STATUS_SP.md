@@ -2,7 +2,7 @@
 
 **2026-12-30, begun 03:20 UTC: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
 
-## 30 December, 03:45 UTC: all rows graded anew
+## 30 December, 03:35 UTC: all rows graded anew
 **663 rows: 162 met (44 on 23 December), 419 partly, 18 out of reach (85), 19 missing (69), 40 not measured, 5 put off.** `SPEC_REPORT.md` is new, by pillar, with the twelve widest gaps.
 - **83 of the 162 were played by QA; 79 were met only by a suite that presses keys**, with a green result on the gate. The ledger's check tests both (planted faults) and the pages show the second number in brackets. What only a soak or a test without keys proves stays partly there, the bands of VISION 4.2 among them.
 - **No play and no gate run is on 2d2800f270 itself.** The newest are on 6cde800646 and e0bbd9badb, its ancestors.
