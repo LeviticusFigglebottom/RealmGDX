@@ -1,10 +1,8 @@
-# Result 1230_174644_ui-hold-live1_gt11b (part, 10 to come, 18:19 UTC, by GT11's second session)
+# Result 1230_174644_ui-hold-live1_gt11b (whole, 18:19 UTC, by GT11's second session)
 - branch: claude/prod-ui-holdings-live @ 689d9bd85f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **0 pass, 2 not**; SCRIPT ERROR lines, all runs: 51
 
 Taken by GT11b, 17:47 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_every_script_loads, test_holdings_live, test_holdings_page, test_journal_wishes, test_l10n_string_table, test_m6_integrated, test_n_household_page, test_story_wishes, test_toast_whole, test_town_holdings
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -73,3 +71,5 @@ SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current 
 ERROR: Failed to load script "res://tests/ui/test_holdings_live.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript_resource_format.cpp:50)
 ```
+
+Dropped by INTERFACE's letter of 18:10 UTC (the commit does not compile); 1230_180857_ui-hold-live2 takes its place.
