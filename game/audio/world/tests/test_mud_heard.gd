@@ -84,9 +84,10 @@ func _run() -> void:
 	host.free()
 	for i in 4:
 		await process_frame
-	bridge.free()
-	bank.free()
-	await process_frame
+	bridge.queue_free()                                   # (not free(): a player that ends in this moment still calls its bank)
+	bank.queue_free()
+	for i in 2:
+		await process_frame
 	print("MUD HEARD: %d of %d" % [_pass, _pass + _fail])
 	quit(1 if _fail > 0 or _pass < CHECKS else 0)
 

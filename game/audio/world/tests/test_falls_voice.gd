@@ -1,6 +1,6 @@
 extends SceneTree
 ## Waterfalls as they are heard (game/audio/world/falls_voice.gd, falls_near.gd; data/audio/places.json, falls). Nobody has listened: sums and players.
-##   FV1  where they are: the home valley's from the numbers it is drawn by or from falls_heard(), the open country's records, a grotto's own plan
+##   FV1  where they are: the home valley's from the numbers it is drawn by, the open country's records, a grotto's own plan
 ##   FV2  near it crashes, far off it only roars; a great fall is louder and heard farther than a small one, and none for ever
 ##   FV3  walking up to it, past it and away again nothing jumps, and nearer is never softer
 ##   FV4  behind a hill it is softer and duller; on open ground it is not
@@ -9,13 +9,9 @@ extends SceneTree
 ## Each with a planted fault.
 ## godot --headless --path game --script res://audio/world/tests/test_falls_voice.gd
 
-const CHECKS := 27                      # so many there are: one that an error swallowed is missed
+const CHECKS := 26                      # so many there are: one that an error swallowed is missed
 const LAYER := preload("res://audio/world/places_voice.gd")
 const DT := 1.0 / 60.0
-
-class Ow extends Node3D:
-	var rows: Array = []
-	func falls_heard() -> Array: return rows
 
 class Design extends RefCounted:
 	var falls: Array = []
@@ -117,11 +113,6 @@ func _where() -> void:
 	_ok("FV1", rows.size() == 1 and rows[0]["foot"] == Vector3(100, 6.5, 50) and is_equal_approx((rows[0]["across"] as Vector3).length(), 8.0) and is_zero_approx((rows[0]["across"] as Vector3).z) and rows[0]["height"] == 2.5,
 		"a river's step in the open country, by its record", rows)
 	_ok("FV1", FallsNear.read(lv, Vector3(900, 0, 50)).is_empty(), "one beyond hearing is not looked at")
-	var ow := Ow.new()
-	ow.rows = [fall("told", Vector3(20, 1, 40), 3.0, 6.0)]
-	lv.world.overworld = ow
-	lv.world.add_child(ow)
-	_ok("FV1", FallsNear.read(lv, Vector3.ZERO).map(func(r: Dictionary) -> String: return r["id"]) == ["told", "river:100:50"], "whoever builds falls may tell them (falls_heard)")
 	var home := VoxelOverworld.new()
 	home.field = VoxelTerrainField.new()
 	var h := FallsNear.home_rows(home)

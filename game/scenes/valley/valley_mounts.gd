@@ -553,7 +553,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 			if _we_ice != null and _we_ice.carries(probe):
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
-				var under := int(ValleyGround.surface_at(world, probe))
+				var under := int(ValleyGround.underfoot(world, probe))      # the boards of a hall, as his own foot has them
 				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
 					if snow >= ValleyWeRoads.SNOW_FELT:
 						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)

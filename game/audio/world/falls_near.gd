@@ -9,8 +9,7 @@ extends RefCounted
 ## and what this file adds: `hill` 0..1, how much ground stands between him and it.
 ##
 ## Where the rows come from (looks up, never makes):
-##   world.overworld.falls_heard()   whoever builds falls there may tell them so: an Array of the rows above. Then those are the home valley's.
-##   else                            VoxelOverworld's own numbers of the fall it draws (FALLS_X0 .. FALLS_DROPS)
+##   world.overworld                 VoxelOverworld's own numbers of the fall it draws in the home valley (FALLS_X0 .. FALLS_DROPS)
 ##   world.region.design.falls       the open country's river steps {pos, dir, top_y, foot_y, drop, half_width}, as records
 ##   the places' bodies              a waterfall grotto, by the numbers it is drawn from (its `plan`)
 
@@ -40,8 +39,6 @@ static func read(lv: Node, pos: Vector3, reach := 340.0) -> Array[Dictionary]:
 static func home_rows(ow: Variant) -> Array:
 	if not (ow is Object) or not is_instance_valid(ow):
 		return []
-	if (ow as Object).has_method(&"falls_heard"):
-		return (ow as Object).call(&"falls_heard")
 	if not (ow is VoxelOverworld) or (ow as VoxelOverworld).field == null:
 		return []
 	var level := (ow as VoxelOverworld).field.water_level
