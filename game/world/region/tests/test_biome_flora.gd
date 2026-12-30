@@ -29,7 +29,11 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # gone and 4 new, listed plant by plant (docs/cloud/gate/RES_1225_062708_nature_gt10.md on the hub). They lie in six new clearings,
 # (4.6, -219.1) 17, (-204, 67) 15, (-108, 211) 9, (-129, -125) 9, (168.7, -73.7) 7, (28.6, -78.7) 5, and 8 along the way to the
 # boars' wallow, which begins 3 m further on. No other plant moved.
-const BEL_DIGEST := "a02d0c922049fc0a/11064"
+# Then came ground 4 with new journeys (old ones keep theirs: OLD_BEL). Listed plant by plant against ground 3: 4 gone, 17 new, 51 stand up
+# to 9 cm higher or lower. All but seven of the 21 lie about the falls, x -114 .. -50, z -251 .. -160, where wet or bare rock became forest
+# floor or the slope another; none of them stands on, under or in one of the falls' stones. The seven, (114.1, 129.6), (117.1, 131.9), (96.2, 130.4),
+# (83.6, 121.0), (82.4, 119.6), (79.0, 118.4) and (-60.3, 177.8), are new where the trails' fences stood, which new journeys have only before a drop.
+const BEL_DIGEST := "3801b8f80fca9414/11077"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
@@ -39,7 +43,8 @@ const BEL_DIGEST := "a02d0c922049fc0a/11064"
 ## The other past made it 6078, the natural slopes 6244. Clear ground round everything built (BuiltGround) took 46.
 ## Crowns out of the clearings (234a3370f): 2 fewer.
 ## The six clearings and the way to the wallow, as above: 46 fewer.
-const LIVE_DIGEST := "eac46e3a7b81416c/6150"
+## Ground 4 and the trails without fences, as above: 14 gone, 14 new (five of them where the fences stood), 71 up to 10 cm higher or lower.
+const LIVE_DIGEST := "1aad5c7964da82fd/6150"
 
 ## An OLD journey: ground 3 and the near country of twelve mouths (RegionSwitch.MOUTHS). Every plant stands where it stood when the journey was
 ## begun, whatever newer ground, rail or rule there is. Taken on a8dd8c4863, before ground 4 and before post and rail; never to be moved.
