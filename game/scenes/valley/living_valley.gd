@@ -3223,6 +3223,9 @@ func at_way_out(pos: Vector3) -> bool:
 	return world.barrow_end == null or world.barrow_end.use_at(pos) == "way_out"
 
 
+var readings := SiteReadings.new()       # the page a stone or a note opens on
+
+
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
@@ -3252,6 +3255,8 @@ func site_dungeon_interact() -> bool:
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	RiddleMemory.looked(sd.puzzle_stage(slot), String(u.id), local_slot)
+	if bool(res.get("ok", false)) and readings.used(self, slot, String(u.id), String(res.get("text", ""))):
+		return true
 	if SitePostsLive.after_use(self, slot, String(u.id), res):
 		return true                # cloud DB: a price paid, a crawl, a rest by the fire: said and done there
 	var st: Dictionary = sd.slots[slot]
@@ -3316,6 +3321,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 		return ""
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	RiddleMemory.tick(self, slot)
+	readings.tick(self)
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room
