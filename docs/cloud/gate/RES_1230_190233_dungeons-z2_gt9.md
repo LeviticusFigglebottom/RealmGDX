@@ -4,7 +4,7 @@
 
 **Taken by GT9, 19:07 UTC: test_country_rumours, test_life_dungeon_defeat, test_defeat_frame, test_sleep_frame, test_delve_settings, test_lord_bodies.** What is not named here is free.
 
-- **RED: test_lord_bodies, 378 of 379, one row (EVENT): `boss_barrow_king.json: guard, guard_walk, guard_side`.** Cause, read in the code: the king has three new clips from CREATURES' 1ec6c95483. They stand neither in the test's list of a lord's own clips (`OWN` in test_lord_bodies.gd) nor under `needs.shown` of the king's data, and the row takes every such clip for one the hall calls for. The body itself has no red row. The cure is one line in CREATURES' part: `guard*` into `OWN` if they are his own stance, or into `needs.shown` if they must not count into his height.
+- **RED: test_lord_bodies, 378 of 379, one row (EVENT): `boss_barrow_king.json: guard, guard_walk, guard_side`.** Cause, read in the code: the king has three new clips from CREATURES' 1ec6c95483. They stand neither in the test's list of a lord's own clips (`OWN` in test_lord_bodies.gd) nor under `needs.shown` of the king's data, and the row takes every such clip for one the hall calls for. The body itself has no red row. The cure is one line in CREATURES' part: `guard*` into `OWN` if they are his own stance, or into `needs.shown` if they must not count into his height. GT11b has the same row red on CREATURES' own branch (1ec6c954, RES_1230_184733_creatures_gt11b): so it is not the join's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
