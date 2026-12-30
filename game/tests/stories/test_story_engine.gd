@@ -370,6 +370,7 @@ func _marched(snap: Dictionary) -> Dictionary:
 	e.join(0)
 	e.advance(snap)
 	e.runs(0)["war"] = _enlisted(e, snap)
+	e._enter(0, e.runs(0)["war"], "camp", e.day)          # as when he signs, whatever the hour
 	var out := {"longest": 0, "days": 0, "at": []}
 	for _n in 12:
 		var run := e.run_of(0, "war")

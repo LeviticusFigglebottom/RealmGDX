@@ -44,6 +44,7 @@ const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd
 const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
+const NIGHT_ENDS := 5.0           # until then it is still the night of the day before, for whoever is to go along
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
 const LATER_DAYS := 360          # a year after an ending its "later" words are heard as talk
@@ -1428,6 +1429,8 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 	run["stage"] = sid
 	run["stage_day"] = d
 	var st := stage_of(run)
+	if st.has("along") and st.has("hours") and int(st.get("wait_days", 0)) > 0 and now_min >= 0 and now_min / TICKS_PER_DAY == d and hour() < NIGHT_ENDS:
+		run["stage_day"] = d - 1             # agreed in the small hours: "tomorrow" is the morning he is waiting for, not the one after it
 	var clock: Dictionary = st.get("clock", {})
 	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
 	if bool(st.get("halt", false)) and int(st.get("wait_days", 0)) == 0 and now_min >= 0 and hour() >= float(span(String(st.get("hours", ""))).get("to", 24.0)):
