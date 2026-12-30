@@ -323,7 +323,7 @@ func _ends(how: String) -> void:
 
 
 func _carry(dt: float, p: Vector3) -> void:
-	_fast = _fast + dt if pace() > rule("fast_mps") else maxf(_fast - dt, 0.0)
+	_fast = _fast + dt if legs() > rule("fast_mps") else maxf(_fast - dt, 0.0)
 	if _fast > rule("fast_s") or flat(p, lamp_mid()) > rule("leaves_m"):
 		carries = false
 		gone("can")

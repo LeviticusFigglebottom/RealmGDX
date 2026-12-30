@@ -145,6 +145,13 @@ func pace() -> float:
 	return pm.pl._speed
 
 
+## How fast his legs go: his body's own speed. `pace` is metres over the frame's time, and where the machine is slower than the game a run
+## is a walk by that; whether he runs is asked here.
+func legs() -> float:
+	var a := lv.get(&"player_actor") as CharacterBody3D
+	return maxf(Vector2(a.velocity.x, a.velocity.z).length(), pace()) if a != null and is_instance_valid(a) else pace()
+
+
 # ------------------------------------------------------------------ the hour, the sky
 
 func hour() -> float:

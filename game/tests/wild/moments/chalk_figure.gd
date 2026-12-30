@@ -97,7 +97,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			if p.v.get(&"player_ctrl") != null:
 				p.v.player_actor.vitals.stamina = p.v.player_actor.vitals.max_stamina
 			await p.walk_keys(m.foot_of_hill(), 18.0, 4.0, true)
-			top = maxf(top, m.pace())
+			top = maxf(top, m.legs())
 		await p.frames(4)
 		t._gate("CF5", with_him and not m.led, "whoever runs before it goes alone", "with him before: %s; he ran %.1f m/s; run over %.0f m short of the hill" % [with_him, top, m.flat(m.me(), m.foot_of_hill())])
 		await _go(p, m.call_at(), 1.0)

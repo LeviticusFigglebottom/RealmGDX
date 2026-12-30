@@ -345,14 +345,14 @@ func _tend_horse(dt: float, p: Vector3) -> void:
 		return
 	var gait := String(tale_row().get("gait", doc["gait"]))
 	if gait == "run":                      # it was stolen at a gallop, and knows no other way of going with anybody
-		_slow = _slow + dt if pace() < rule("runs_mps") else maxf(_slow - 2.0 * dt, 0.0)
+		_slow = _slow + dt if legs() < rule("runs_mps") else maxf(_slow - 2.0 * dt, 0.0)
 		if _slow > rule("grazes_s") and flat(p, foot_of_hill()) > 12.0:
 			_slow = -3.0
 			_halt = 2.0
 			sound("horse_snort_1", at_h, 4.0, 0.6, 60.0)      # theme-lint: ok (this place's own beast)
 			say("grazes")
 	else:
-		_fast = _fast + dt if pace() > rule("fast_mps") else maxf(_fast - dt, 0.0)
+		_fast = _fast + dt if legs() > rule("fast_mps") else maxf(_fast - dt, 0.0)
 		if _fast > rule("fast_s"):
 			_leave()
 			return
