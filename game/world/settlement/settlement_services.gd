@@ -771,6 +771,8 @@ func _on_choice(id: String) -> void:
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
 	if bool(r["ok"]):
+		if host is LivingValley:
+			(host as LivingValley).land_fighters().traces.paid_in(String((pt["rec"] as Dictionary)["id"]))      # cloud U: out of whose purse?
 		TownMemory.note(s, slot, int((pt["rec"] as Dictionary).get("settlement_id", 0)), String(pt.get("seller", "")), "bought" if op == "buy" else "sold",
 			TownMemory.thing(ValleySurfaces.display_name(StringName(good)).to_lower()))
 		line = word("bought" if op == "buy" else "sold") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
