@@ -2,14 +2,16 @@
 
 **2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
 
-| part | branch | state (10:55 UTC) |
+| part | branch | state (11:52 UTC) |
 |---|---|---|
-| battlefield, kurgan | `claude/cloud-y-great-battle-kurgan` 03308975dd | built; stage 66/66. **By keys:** battlefield 16/16 on seeds 5 and 11; kurgan 16/16 on seed 11, on seed 5 15/16 (a script error at a load in the saddle, mended since, seed 5 not yet repeated). By keys never: "finish it", "march", winning the race, the stirrup |
-| lighthouse, chalk horse | `claude/cloud-y-great-light-horse` | WIP, both green on the stage; journeys by keys running |
-| drowned village, frozen ship | `claude/cloud-y-great-village-ship` | WIP, both green on the stage; the ship by keys on seed 5, the village's run was killed for memory and runs again |
-| kinds met most often: hermit, oracle, gallows hill, nomad camp, windmill, elder tree, shepherd | joined on `claude/cloud-y-great` | **each whole by keys, seed 5, first tale**; all three tales on the stage |
-| standing stones | the same | stage 25/25; by keys all but one row: the stone that comes while nobody looks stood a hair too far off to lean on him. Mended, runs again |
-| stilt village | the same | stage 25/25, by keys running |
+| battlefield, kurgan | joined on `claude/cloud-y-great` | by keys: battlefield 16/16 (seeds 5, 11), kurgan 16/16 (seed 11), 15/16 (seed 5, cured, not repeated) |
+| lighthouse, chalk horse | joined | by keys 15/15 and 17/17, seed 5 |
+| drowned village, frozen ship | `claude/cloud-y-great-village-ship` | the last one out: green on the stage; the village's ground on falling land is being mended |
+| nine kinds met most often: hermit, oracle, standing stones, gallows hill, nomad camp, windmill, elder tree, shepherd, stilt village | joined | **each whole by keys, seed 5, first tale;** the stilt village without asking the town in its last run (its words were heard in the run before) |
+| the twenty of this morning | joined | played again on the new engine, all tales and ends: 461 rows on the stage, none red |
+
+- **Pictures** (llvmpipe / NOT GPU-verified) were made of every kind but the oracle; they showed five faults no test sees (mist in plumes, yellow poppies, a brown "black" goat ...), all cured.
+- **Known red:** `test_dg_bodies_steep` for the stilt village 20/26; it was 18/26 before I touched it, and the kind is not in that suite's list. Its ramp ended 0.4 m over falling land and nobody came up: cured on the ground I walked.
 
 `claude/cloud-y-great` is the join (now with `cloud-z-r29` 820c11a057). Two journeys at once is all this box carries, so the proofs come one after another.
 
