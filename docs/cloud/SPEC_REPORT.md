@@ -41,16 +41,16 @@ Five more demands are put off by the lead's word. 25 demands are new: your later
 | | Gap | Rows | Who, now |
 | --- | --- | --- | --- |
 | 1 | **Dungeons are a formula.** 77 of 100 rooms have a twin in the same place; every second room with foes has exactly two; 45 of 100 rooms are walked twice; more than half of the riddles are explained in another room | O05 to O07, O09 | dungeons and DB lanes, on branches |
-| 2 | **Towns have no quarters and squares no reason yet.** The new layout is written, not in this version | O01 to O03 | worldgen, batch 12 |
+| 2 | **Towns have no quarters and squares no reason yet.** The new layout is written, not in this version | O01 to O03 | worldgen, country number 5, batch 12 |
 | 3 | **Cliffs and rock do not fit their ground** | O04 | slopes, batch 11 |
 | 4 | **No far city and no view that promises a place.** The farthest village lies 1 km off; "tiny" to "huge" is really 1.6 to 2.8 km | G001, A18, V19, G009 | worldgen; the ride on a real card: **nobody** |
 | 5 | **Lords are not events:** no body of their own here, no arrival, no room that answers | V62, O08 | creatures, batch 11; the rooms: DB |
 | 6 | **Foes notice too late and arrows too little:** nearly all at 9 m | O10, O11 | DB, batch 11 |
 | 7 | **Sound: 1,443 files, and nobody has listened** | V184, V185, A64 to A67, O17 | sound lane builds; the listening: **nobody** |
 | 8 | **Speed is not reached.** The last ride on the PC had 8 frames over 100 ms in 16 minutes, the longest 291; no door and no load is timed on this version | V191 to V193 | speed lane; the ride and the times: **nobody** |
-| 9 | **Rooms:** three village houses that can be bought have no inside; most kinds of house were never walked | A39, V45, O13 | rooms lane has the Flagon and halls; the three houses: **nobody** |
+| 9 | **Rooms:** three village houses that can be bought have no inside; most kinds of house were never walked | A39, V45, O13 | rooms lane has the Flagon and halls; the three houses: X, batch 11, ordered since |
 | 10 | **The worlds are not told apart.** Free Cities and the Frontier are half a life each; the choice of peoples is hidden | V01, V03, V04 | presets and themes lanes, since today |
-| 11 | **Quests that do not end or do not show** (above) | V87, S10, A72 | **nobody** |
+| 11 | **Quests that do not end or do not show** (above) | V87, S10, A72 | quest lane, ordered since |
 | 12 | **Riding is without danger:** nothing can hurt the horse. Written a week ago and left behind | S19 | **nobody** |
 
 ## What the instruments say
