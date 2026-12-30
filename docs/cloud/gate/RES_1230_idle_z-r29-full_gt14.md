@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 3 to come, 07:41 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 2 to come, 07:42 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **124 pass, 20 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 20
+- **125 pass, 20 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 20
 
-**Taken by GT14, still to come:** test_home_land, test_home_roads_ridden, test_hamlet_play (again, alone). What is not named is free.
-Running now: test_home_land, test_home_roads_ridden
+**Taken by GT14, still to come:** test_home_land, test_hamlet_play (again, alone). What is not named is free.
+Running now: test_home_land
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **NEW, for WEAPONS: `test_arm_clear` and `test_hand_grip`, one cause: 61dfa0687f, "A two-edged blade no longer turns over in a cut".** Both suites are green on the commit before it (e906f480fa) and red on it, with the figures they have on 6cde80064 and here. All of it is the bastard longsword cut from the LEFT: the heavy blow of soldier and knight takes the right upper arm's line 1.05 voxels into the torso at tick 77 (1.0 allowed, a hair); the light one bends the right wrist to **118 degrees** at 0.37 of its active part (80 allowed). (The wrist was found by another runner of the hub as well.) Neither suite is in the core list, so the build's gate does not see them.
@@ -161,6 +161,7 @@ Running now: test_home_land, test_home_roads_ridden
 | test_arm_clear (on weapons 61dfa0687f) | 61dfa068 | **red** | 2 | 62 | 3174 | 0 | 0 | 2 |
 | test_hand_grip (on weapons 61dfa0687f) | 61dfa068 | **red** | 1 | 68 | 3226 | 0 | 0 | 2 |
 | test_home_land_climate | 75c42e4c | pass | 0 | 242 | 4830 | 0 | 0 | 2 |
+| test_home_roads_ridden | 75c42e4c | pass | 0 | 92 | 4046 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
