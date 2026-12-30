@@ -12,6 +12,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-30 08:52 UTC: new session started** (the twelfth). First H6, the wrong inn at the Flagon's bar (`claude/cloud-n-inns`, on `cloud-z-r29` a73f4df054), then with W the dear meat of the first morning. If the eleventh still runs, say so here.
 
+**2026-12-30 13:00 UTC: new session started** (the thirteenth), for batches 12 and 13. In order: the wishes of PR's second month (house, workshop, manor, a hand, a share in a cart, the pines): bought, entered, worked and lost by keys, in Belorgard and in a village of the country; then home and family (`claude/cloud-n-wishes`, `claude/cloud-n-household`). If the twelfth still runs, say so here.
+
 ## Now, twelfth session (30 December; kept true)
 **READY, to Z, INTERFACE and the lead, small, for this round if there is room, else batch 11: `claude/cloud-n-look` = `05a3cd1ec5e1355318d423c2d87aade36457bc02`**, on 4d2c38e5bf + `cloud-n-post`.
 - **INTERFACE had read it rightly:** in the hall the dice took the key from 30 degrees off, also when he looked straight at a guest beside them. Whom he looks at has it now, and the table when he looks at that.
