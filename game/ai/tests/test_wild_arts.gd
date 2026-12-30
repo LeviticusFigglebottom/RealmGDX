@@ -114,7 +114,7 @@ func _pressed(key: int, sky: String, plant := false) -> Dictionary:
 	var first: Dictionary = b.occupants[0]
 	(first.ai as MonsterAI).hp = (first.ai as MonsterAI).max_hp * 0.3
 	first.hurt_by_slot = 0
-	var out := {lay = 0.0, refused = 0, seen = 0, round = 0.0}
+	var out := {lay = 0.0, refused = 0, seen = 0, round = 0.0, behind = 0.0}
 	var way: Array[String] = []                                # where each of them was, second by second, for the row that is red
 	var stand := AT + Vector3(0, 0, 5)
 	_hero.rotation.y = PI                                      # he looks at where they were
@@ -127,11 +127,14 @@ func _pressed(key: int, sky: String, plant := false) -> Dictionary:
 				if not bool(row.fallen):
 					out.refused += int(not bool(row.valid))
 					out.seen += int(bool(row.valid))
+		var back := false
 		for rec: Dictionary in b.occupants:
 			var to := b.cell_to_world(rec.cell) - stand
 			to.y = 0.0
 			if bool(rec.alive) and to.length() < 6.0 and to.length() > 0.2:
-				out.round = maxf(out.round, _hero.global_transform.basis.z.angle_to(to)))
+				out.round = maxf(out.round, _hero.global_transform.basis.z.angle_to(to))
+				back = back or _hero.global_transform.basis.z.angle_to(to) > 2.0
+		out.behind += DT * float(back))
 	out["said"] = _count("smoke")
 	out["way"] = way
 	_wild.send_away(b)
@@ -142,11 +145,11 @@ func _smoke() -> void:
 	var dry := _pressed(21, "clear")
 	_ok(int(dry.said) == 1 and float(dry.lay) > 5.0, "WA2 hard pressed they throw it, once, and it lies %.0f s" % float(dry.lay))
 	_ok(int(dry.refused) > 60, "WA2 whom the smoke hides cannot be locked on")
-	_ok(float(dry.round) > 2.0, "WA2 one of them comes round behind him (%.2f rad off his facing; from him: %s)" % [float(dry.round), " | ".join(dry.way) if float(dry.round) <= 2.0 else ""])
+	_ok(float(dry.behind) > 1.5, "WA2 one of them comes round behind him (%.1f s of nine at his back, %.2f rad off his facing; from him: %s)" % [float(dry.behind), float(dry.round), " | ".join(dry.way) if float(dry.behind) <= 1.5 else ""])
 	var wet := _pressed(22, "rain")
 	_ok(int(wet.said) == 0 and int(wet.refused) == 0, "WA2 in the rain there is none")
-	var plain := _pressed(23, "clear", true)
-	_ok(int(plain.refused) == 0 and float(plain.round) < float(dry.round), "WA2 planted: without their art nobody is hidden, nobody comes round so far (%.2f)" % float(plain.round))
+	var plain := _pressed(21, "clear", true)
+	_ok(int(plain.refused) == 0 and float(plain.behind) < float(dry.behind) * 0.6, "WA2 planted: the same band without its art hides nobody and is less at his back (%.1f s against %.1f)" % [float(plain.behind), float(dry.behind)])
 
 
 func _doors() -> void:
