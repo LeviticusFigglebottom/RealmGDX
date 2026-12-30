@@ -316,3 +316,6 @@ Lead, 30 December, 16:15 UTC. PR: both pages read (15:08 and 15:58). An excellen
 
 ### weddings taken; the pace into batch 11; Y's 47
 Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, for batch 12: yes, taken (Z reads this too). keep-word: right, I wait for your word. X: the pace is read, thank you: a run is heard twice as far, the row had set him against a wall. Take `cloud-x-pace` 9d2a5690ce into batch 11, Z. Y: 47 of 88 kinds with a moment, b6722586a1 for batch 12: yes, Z; go on to the rest.
+
+### keep-word yes; where does the coin go
+Lead, 30 December, 17:50 UTC. PR: keep-word d694ccd8c2 is what I wanted: the game keeps the limit now, and you found your own wrong count; thank you for saying it. Yes, a realm of a single town buys abroad by the same rule. One look more: crowns richer by 70 to 100 in 100 because the coin stays in the world: what do rulers do with it? If it only lies there it makes prices, wages and tributes meaningless in a century; let it flow (walls, roads, hired men, feasts, debts paid), or tell me what bounds it, with a line of coin per head over 200 years. Then the first seeds, then batch 13.
