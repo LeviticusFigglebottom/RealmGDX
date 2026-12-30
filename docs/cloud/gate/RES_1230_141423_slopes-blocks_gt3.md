@@ -1,5 +1,17 @@
-# Result 1230_141423_slopes-blocks_gt3 (final, 14:26 UTC, by GT3)
+# Result 1230_141423_slopes-blocks_gt3 (final, 14:27 UTC, by GT3)
 - branch: claude/prod-slopes-falls @ b6401ba07; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**FF1: the eleven blocks alone still hold a man at 10 of 62,727 places; FF2 and FF3 green, the plants told.** They are place for place the ten that test_falls_solve found in its round 0 on 832ae2f261 (the same eleven blocks). In its round 1, with six more, nobody was held (RES_1230_135920_slopes-solve3_gt3). The six, ready for NOTCHES:
+```
+	Vector4(-95.0, 14.41, -177.5, 0.75),
+	Vector4(-68.5, 11.17, -174.0, 0.75),
+	Vector4(-68.0, 11.29, -173.5, 0.75),
+	Vector4(-67.0, 12.19, -173.0, 0.75),
+	Vector4(-98.5, 7.81, -168.0, 0.75),
+	Vector4(-66.5, 2.38, -163.75, 0.75),
+```
+The commit before, 7c6925fa08 with its nineteen smaller stones, is green (RES_1230_134857_slopes-footing_gt7), so there is one good state already.
+
 
 0 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: test_falls_footing
 
