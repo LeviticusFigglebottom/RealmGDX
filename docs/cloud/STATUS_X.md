@@ -1,8 +1,13 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
-**2026-12-30 08:55 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
+**2026-12-30 08:50 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
 
-**10:05 UTC, WIP on `claude/cloud-x-rooms`, nothing run yet (the toolchain builds).** The cause: no house for sale in the country had an inside the game knew of, in any people's town; all of it was one card at the door. Now an empty house is marked as his to own when the sites are laid (`RegionSites._own_houses`), and grows with a bed, a chest, a fire and a free floor (`own_room.gd`); the outside stays. Also in it: the Flagon's line, and a theft from a stall reaches the guild. **Next after it:** `test_life_thief_country` TH6 to TH8 (Z's and N's red).
+**09:45 UTC. `claude/cloud-x-rooms` 890fffde0 (on the trial of batch 11 93f5447102 with the repair join 820c11a057 merged in): works, its gate is running, NOT YET READY.**
+- **Every house one can buy can be lived in.** `test_life_house_inside` 17 of 17, for the first time since the country came: Belorgard's three houses and every house for sale in the country have a bed, a chest and a fire, whatever people built them. In `test_life_home_country` he buys a house in a fjordfolk town, goes in by its door, uses the chest and sleeps in the bed. New `test_own_rooms`: 33 kinds of home on four seeds, each walked to by a walk of its own; one rule of the test was eased (two pieces used from one spot are fine when he turns for them), its run with that is in the queue. No `chronicle/`, no place or ground moves, no bake. How: `docs/cloud/x/property.md`, last section.
+- **A fault of the game, cured: the curfew of a town in the country was not kept** (TH7 of `test_life_thief_country`). The watchman came out and gave up on his own doorstep, because the way was measured from where he had last been seen. New `test_curfew_country` 4 of 4, the fault planted. TH8 was the test's: it left the realm's own curfew card unanswered for a week. Mended, not run yet.
+- **Out of a house on piles** he was set down under its deck; now before its steps.
+- **The Flagon says the town's name:** still red with six lines in the common pools; ten more, one for each kind of rule, are being tried.
+- **A theft from a stall** reaches the guild of what lay on it; not run yet.
 
 # HANDOFF, 25 December, 21:19 UTC (the owner's word: finish and pause)
 
