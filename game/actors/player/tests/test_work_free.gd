@@ -3,19 +3,23 @@ extends SceneTree
 ##   WF1 a player in a notch whose lip is no higher than a jump: from where he came to rest he tries eight ways, each with and without
 ##       jumping. He is free if within three seconds two neighbouring ways, one of them the open side, bring him to ground he stands on
 ##       and can walk on from; one way out of eight is held. A townsman tries nothing: on the one way he goes he gets out within four
-##       seconds, or this frees him. The 66 degree notches are invented. The two shapes measured at the falls (ground of 58 and of 61
-##       degrees against upright rock, 90 and 94) stand beside them as rows, not as the plant: as two plain faces they hold nobody, with
-##       it or without. What it frees and nothing else does is shown on the real rock, planted there: test_falls_footing.gd, FF1.
+##       seconds, or this frees him. The 66 degree notches are invented, the plant among them too. Level ground goes on behind their
+##       lips since 30 December, evening: before there was the slanting end of a box and a drop, no ground anybody walks on. The two shapes
+##       measured at the falls (ground of 58 and of 61 degrees against upright rock, 90 and 94) stand beside them as rows, not as the plant: as two plain faces they hold nobody, with
+##       it or without. The plant that counts is on the real rock: test_falls_footing.gd, FF1.
 ##       A townsman who runs up the steep face (RigActor._step_up; MOTION's to cure) is not out by that: CLIMBED.
 ##       What the row asked before (until 30 December, midday): that a player gets out on EACH of three fixed ways, jumping. Two of them led
 ##       into the high wall and into the closed end: he had a floor there to jump from, was held by nothing and had only to turn round,
 ##       and WF4 forbids that it comes over one who walks into a wall. So it was a wrong question, not one too hard: what was asked of one
 ##       way is now asked of all, from the place of rest, and "out" is now ground to walk on, where 0.9 m aside was enough before.
+##       With a drop of 3 m behind the lip in place of ground (the shape these rows had first) nobody is set over the drop, and he does
+##       not stay for good: two ways bring him out, onto ground or off the edge on his own feet
 ##   WF2 out of a ring higher than a jump, out of a cleft that is shut all round, he does not get
 ##   WF4 it never comes over one who has ground he could walk away on: pressed into a wall, a corner, a gap too narrow for him, at a
 ##       doorpost, up a ledge, standing on a rim or on a beam, jumping there or not, for six seconds. Planted: a man in a notch among them, over him it comes
 ##   WF5 it is no way through: a wall a hand thick on the lip, a stride of ground behind it, a gate of bars: he stays before it.
 ##       Planted: the same notch without the wall, he stands on the ground behind
+##   WF6 a fall ends where something holds him: he lands later with no speed he never had. Planted: without it he does
 ##   WF3 against the walls of the village, the falls' cliff, the gorge and three dungeons, pressed and jumping from three sides for
 ##       two and a half seconds, nobody gets more than a jump higher than he gets without it; planted, one who is drawn up his wall: he is told
 ## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_work_free.gd
@@ -64,8 +68,13 @@ func _notch(at: Vector3, low_deg: float, lip: float, high_deg := -1.0) -> void:
 		_box(at + Vector3(0.0, 2.0, end * 1.4), Vector3(8.0, 14.0, 0.8))
 
 
+## The ground that goes on level behind the lip of such a notch.
+func _behind(at: Vector3, low_deg: float, lip: float) -> void:
+	_box(at + Vector3(-lip / tan(deg_to_rad(low_deg)) - 3.0, lip - 0.5, 0.0), Vector3(6.0, 1.0, 4.0))
+
+
 ## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he stood or hung at the end]
-func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player := false, drawn := false) -> Array:
+func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player := false, drawn := false, told := false) -> Array:
 	var men: Array[RigActor] = []
 	assert(at.size() == dirs.size())
 	for i in at.size():
@@ -82,7 +91,11 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 	var freed := PackedInt32Array()
 	var how: Array[String] = []             # where each ended and on how many ticks he had a floor
 	var on_floor := PackedInt32Array()
+	var stood := PackedInt32Array()          # the longest he stood on ground he could walk on from
+	var stands := PackedInt32Array()
 	on_floor.resize(at.size())
+	stood.resize(at.size())
+	stands.resize(at.size())
 	far.resize(at.size())
 	high.resize(at.size())
 	for t in ticks:
@@ -97,11 +110,13 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 				a.velocity.y = 0.0
 			var d := a.global_position - at[i]
 			on_floor[i] += int(a.is_on_floor())
+			stands[i] = stands[i] + 1 if told and _walks_on(a, at[i]) else 0
+			stood[i] = maxi(stood[i], stands[i])
 			far[i] = maxf(far[i], Vector2(d.x, d.z).length())
 			high[i] = maxf(high[i], d.y)
 		await physics_frame
 	for i in men.size():
-		how.append("%s floor %d wall %d hangs %.2f way %d v %s" % [(men[i].global_position - at[i]).snappedf(0.01), on_floor[i], int(men[i].is_on_wall()), men[i]._wedge_t, men[i]._wedge_way.size(), men[i].velocity.snappedf(0.1)])
+		how.append("%s freed %d stood %d floor %d wall %d hangs %.2f way %d v %s" % [(men[i].global_position - at[i]).snappedf(0.01), men[i].freed, stood[i], on_floor[i], int(men[i].is_on_wall()), men[i]._wedge_t, men[i]._wedge_way.size(), men[i].velocity.snappedf(0.1)])
 		freed.append(men[i].freed)
 		men[i].free()
 	await physics_frame
@@ -173,6 +188,81 @@ func _tries(drop: Vector3, works: bool) -> Array:
 	return [out[0] and (out[1] or out[7]), range(8).filter(func(k: int) -> bool: return out[k]), rest]
 
 
+## The same notch with the slanting end of its lip and a drop behind it, no ground to stand on. A player held there tries the eight ways:
+## [the ways that brought him out of it (onto ground, or off the edge on his own feet), where the rule set him with nothing under him].
+func _by_the_drop(drop: Vector3) -> Array:
+	var men: Array[RigActor] = []
+	for i in 16:
+		var a := RigWorld.spawn_actor(_host, drop, 0.0, _mat, _mat, RigParts.villager(), &"blade", 7830 + i)
+		a.collision_mask = 1
+		a.collision_layer = 0
+		a.standalone = false
+		a.slot = 0
+		men.append(a)
+	var out := {}
+	var thrown: Array[Vector3] = []
+	for t in 270:
+		for i in 16:
+			var a := men[i]
+			var had := a.freed
+			a.move_dir = Vector3.LEFT.rotated(Vector3.UP, TAU * float(i >> 1) / 8.0) if t >= 90 else Vector3.ZERO
+			a.want_jump = (i & 1) == 1 and t % 25 == 5 and t >= 90
+			a.tick(1.0 / 60.0)
+			if a.freed > had and _void_under(a._wedge_way[-1]):
+				thrown.append((a._wedge_way[-1] - drop).snappedf(0.01))
+			if a.global_position.y < drop.y - 2.5 or _walks_on(a, drop):
+				out[i >> 1] = true
+		await physics_frame
+	for a in men:
+		a.free()
+	await physics_frame
+	return [out.keys(), thrown]
+
+
+## Nothing within 1.2 m under a man's round foot there.
+func _void_under(p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var foot := CylinderShape3D.new()
+	foot.radius = RigActor.RADIUS
+	foot.height = 1.2
+	q.shape = foot
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis(), p + Vector3.DOWN * 0.5)
+	return root.world_3d.direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## How fast a player is said to have fallen who hung three seconds in a cleft and then drops a hand's breadth onto a floor.
+func _lands_with(held_by_it: bool) -> float:
+	_notch(Vector3(0, 40, 0), 66.0, 7.0)
+	await physics_frame
+	RigActor.works_free = held_by_it
+	var a := RigWorld.spawn_actor(_host, Vector3(0, 40.8, 0), 0.0, _mat, _mat, RigParts.villager(), &"blade", 7850)
+	a.collision_mask = 1
+	a.collision_layer = 0
+	a.standalone = false
+	a.slot = 0
+	var told := PackedFloat32Array()
+	a.landed.connect(func(_hit: float, speed: float) -> void: told.append(speed))
+	for _t in 180:
+		a.tick(1.0 / 60.0)
+		await physics_frame
+	for c: Node in _host.get_children():
+		if c != a:
+			c.free()
+	_box(a.global_position + Vector3.DOWN * 0.65, Vector3(6, 1, 6))
+	await physics_frame
+	told.clear()
+	for _t in 40:
+		a.tick(1.0 / 60.0)
+		await physics_frame
+	a.free()
+	for c: Node in _host.get_children():
+		c.free()
+	RigActor.works_free = true
+	await physics_frame
+	return told[0] if not told.is_empty() else -1.0
+
+
 ## Places before walls: every `step` metres of `box` where a man has room, up to `most`; [places, ways to the wall].
 func _walls(box: Rect2, step: float, most: int, tops: Callable) -> Array:
 	var space := root.world_3d.direct_space_state
@@ -238,6 +328,8 @@ func _notches() -> void:
 	for k in lips.size():
 		var o := Vector3(float(k) * 14.0, 40.0, 0.0)
 		_notch(o, 66.0, float(lips[k]))
+		if k < 3:
+			_behind(o, 66.0, float(lips[k]))
 		_box(o + Vector3(0.0, -3.0, 0.0), Vector3(13.0, 1.0, 13.0))
 		for d: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 			at.append(o + Vector3(0.0, 1.2, 0.0))
@@ -246,7 +338,7 @@ func _notches() -> void:
 		RigActor.works_free = false
 		var bare: Array = await _go(at, ways, 240, player)
 		RigActor.works_free = true
-		var got: Array = await _go(at, ways, 240, player)
+		var got: Array = await _go(at, ways, 240, player, false, not player)
 		var who := "a player" if player else "a townsman"
 		var out: PackedFloat32Array = got[0]
 		var was: PackedFloat32Array = bare[0]
@@ -265,6 +357,31 @@ func _notches() -> void:
 	for k in 3:
 		var tried: Array = await _tries(Vector3(float(k) * 14.0, 41.2, 0.0), true)
 		_ok(tried[0], "WF1 a player in the notch with a lip of %.2f: ways that bring him out (0 the open side) %s, he rested at %s" % [lips[k], tried[1], tried[2]])
+	for c: Node in _host.get_children():
+		c.free()
+	# WF1, the drop behind the lip
+	for lip: float in [0.6, 0.8, 0.95]:
+		_notch(Vector3(0, 40, 0), 66.0, lip)
+		_box(Vector3(0, 37, 0), Vector3(13, 1, 13))
+		await physics_frame
+		var by: Array = await _by_the_drop(Vector3(0, 41.2, 0))
+		_ok((by[1] as Array).is_empty() and (by[0] as Array).size() >= 2, "WF1 a player in the notch of %.2f with a drop of 3 m behind it: he does not stay, ways out %s; set over the drop by it at %s" % [lip, by[0], by[1]])
+		_ok(_void_under(Vector3(-2.5, 41, 0)) and not _void_under(Vector3(0, 40.4, 0)), "WF1 planted: a place over the drop is known for one")
+		for c: Node in _host.get_children():
+			c.free()
+	# WF6
+	var soft: float = await _lands_with(true)
+	var hard: float = await _lands_with(false)
+	_ok(soft >= 0.0 and soft < 4.0, "WF6 a player who hung for three seconds and drops 0.15 m lands with %.1f m/s" % soft)
+	_ok(hard > 6.0, "WF6 planted: without it he lands with %.1f m/s" % hard)
+	# WF1, planted: a lip of 1.0 m is 0.58 m over his feet as he hangs, a hand less than a jump, and without a floor he has none
+	_notch(Vector3(0, 40, 0), 66.0, 1.0)
+	_behind(Vector3(0, 40, 0), 66.0, 1.0)
+	await physics_frame
+	var helped: Array = await _tries(Vector3(0, 41.5, 0), true)
+	var alone: Array = await _tries(Vector3(0, 41.5, 0), false)
+	_ok(helped[0], "WF1 a player in the notch with a lip of 1.00: ways that bring him out %s, he rested at %s" % [helped[1], helped[2]])
+	_ok(not alone[0], "WF1 planted: without it he is held there, ways out %s" % [alone[1]])
 	for c: Node in _host.get_children():
 		c.free()
 	# WF1, the two shapes of the falls
@@ -290,7 +407,7 @@ func _notches() -> void:
 	_box(Vector3(-15, 40.6, -8), Vector3(3, 1.2, 3))                   # a ledge he climbs with his hands
 	_notch(Vector3(0, 60, 0), 66.0, 0.6)
 	var spots := PackedVector3Array([Vector3(-4.6, 40.05, 1), Vector3(-4.6, 40.05, -4.6), Vector3(5.4, 40.05, 2.4), Vector3(10.45, 41.05, 0), Vector3(16, 41.05, 0), Vector3(-9.4, 40.05, 2.4), Vector3(-15, 40.05, -5.9), Vector3(0, 61.2, 0)])
-	var press := PackedVector3Array([Vector3.LEFT, Vector3(-1, 0, -1).normalized(), Vector3.BACK, Vector3.ZERO, Vector3.ZERO, Vector3(-0.5, 0, 0.5).normalized(), Vector3.FORWARD, Vector3.RIGHT])
+	var press := PackedVector3Array([Vector3.LEFT, Vector3(-1, 0, -1).normalized(), Vector3.BACK, Vector3.ZERO, Vector3.ZERO, Vector3(-0.5, 0, 0.5).normalized(), Vector3.FORWARD, Vector3.FORWARD])
 	for player: bool in [true, false]:
 		var got: Array = await _go(spots, press, 360, player)
 		var n: PackedInt32Array = got[3]

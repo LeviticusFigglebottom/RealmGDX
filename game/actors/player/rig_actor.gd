@@ -1653,6 +1653,7 @@ var freed := 0                       # how often he worked himself out (tests)
 static var works_free := true        # tests plant the fault with it
 var _wedge_at := Vector3.INF
 var _wedge_t := 0.0
+var _wedge_fell := 0.0               # m/s: how fast he truly fell before something held him
 var _floor_t := 0.0
 var _wedge_low := INF                # the lowest his feet were in this hanging
 var _wedge_way: Array[Vector3] = []
@@ -1687,9 +1688,16 @@ func _work_free(vy: float, dt: float) -> void:
 		_wedge_at = global_position
 		_wedge_low = global_position.y
 		_wedge_t = 0.0
+		_wedge_fell = _peak_fall_speed
 		return
 	if get_slide_collision_count() > 0:
 		_wedge_t += dt
+		# What holds him has taken his fall: it went on growing to 15 m/s while he hung, and drove him down into the rock itself.
+		if _wedge_t > 0.1 and velocity.y < -1.0 and get_position_delta().y > velocity.y * dt * 0.25:
+			velocity.y = -1.0
+			_peak_fall_speed = minf(_peak_fall_speed, _wedge_fell)      # nor does he land with a speed he never had
+	elif _wedge_t == 0.0:
+		_wedge_fell = _peak_fall_speed
 	_wedge_low = minf(_wedge_low, global_position.y)
 	var wait := wedge_wait if wedge_wait > 0.0 else (WEDGE_PLAYER_S if slot >= 0 else WEDGE_S)
 	if _wedge_t < wait or vy > 0.0:
@@ -1714,9 +1722,11 @@ func _work_free(vy: float, dt: float) -> void:
 					break
 				var ends := global_transform.translated(up + dir * far)
 				var lands := test_move(ends, Vector3.DOWN * 2.5, kc)
-				var dy := lift + (kc.get_travel().y if lands else -2.5) + global_position.y - _wedge_low
+				if not lands:                                                # over a drop: he may walk off it, nobody sets him there
+					continue
+				var dy := lift + kc.get_travel().y + global_position.y - _wedge_low
 				var worth := dy + far * 0.1
-				if lands and kc.get_normal().y > firm:                      # where he can stand is out: the nearest such place; else what lies lower
+				if kc.get_normal().y > firm:                                # where he can stand is out: the nearest such place; else what lies lower
 					worth = (-100.0 if _firm_under(ends.origin + kc.get_travel(), firm) else -50.0) + far + absf(dy) * 0.5
 				if worth < best:
 					best = worth

@@ -10,6 +10,7 @@ func _rows() -> void:
 	for k in 3:
 		var o := Vector3(float(k) * 14.0, 40.0, 0.0)
 		_notch(o, 66.0, float([0.6, 0.8, 0.95][k]))
+		_behind(o, 66.0, float([0.6, 0.8, 0.95][k]))
 		_box(o + Vector3(0.0, -3.0, 0.0), Vector3(13.0, 1.0, 13.0))
 		for d: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
 			at.append(o + Vector3(0.0, 1.2, 0.0))
