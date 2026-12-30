@@ -3434,6 +3434,7 @@ const WARY_GONE_M := 42.0        # gone off, they lie down again this far from h
 
 
 const WARY_RUN_S := 4.0          # one stretch of its going off
+const WARY_FIRST_S := 7.0        # the first may be longer: he has walked up to it, and it wants its room before it looks back
 const WARY_GAIN_M := 9.0         # ... or shorter, once it has so much more room than it wants
 const WARY_BACK_S := 2.4         # so long it stands then and looks back
 
@@ -3475,7 +3476,7 @@ func _wary_wolf(w: Dictionary, role: String, from: Vector3, dist: float, dt: flo
 		"off":
 			if dist >= WARY_GONE_M:                              # it lies down there and lets him be until he has been out of its sight a while
 				_wary_to(w, "rest")
-			elif (dist >= keep + WARY_GAIN_M and t > 0.8) or (t > WARY_RUN_S and dist > 9.0):
+			elif (dist >= keep + WARY_GAIN_M and t > 0.8) or (t > (WARY_RUN_S if int(w.get("wary_came", 0)) > 0 else WARY_FIRST_S) and dist > 9.0):
 				_wary_to(w, "back")
 				w["wary_from"] = dist
 			else:
