@@ -4,7 +4,7 @@ extends SceneTree
 ##   TP1  a thing set down and taken up again; water from the well and from the river
 ##   TP2  the Flagon's stew and ale
 ##   TP3  his own door, a knock at another's, a door that stays shut
-##   TP4  a foe's arrow that misses strikes the ground
+##   TP4  a foe's arrow that misses strikes the ground, shot from afar and from near by
 ##   TP5  under ground: the wire's bell, the molten floor, a bow loosed from a held post
 ##   TP9  planted: with its row gone from the table the same deed is counted as silent
 ##   godot --headless --path game --script res://audio/tests/test_told_in_play.gd
@@ -61,7 +61,7 @@ func _said(cls: String) -> Array:
 
 
 func _log() -> String:
-	return "%s | %s" % [_lv.audio_bridge.event_log().map(func(r: Dictionary) -> String: return "%s:%s:%s" % [r.get("cue", ""), r.get("source", ""), r.get("player_index", "")]),
+	return "%s | %s | %s" % [_people().get(&"refused"), _lv.audio_bridge.event_log().map(func(r: Dictionary) -> String: return "%s:%s:%s" % [r.get("cue", ""), r.get("source", ""), r.get("player_index", "")]),
 		(_people().get(&"said") as Array).map(func(r: Dictionary) -> String: return "%s:%s" % [r["cls"], r["base"]])]
 
 
@@ -83,6 +83,10 @@ func _run() -> void:
 	if WorldSound.of(_lv) == null or _people() == null or _lv.audio_bridge == null:
 		_ok("TP0", false, "the valley stands with its sound on")
 	else:
+		t0 = Time.get_ticks_msec()                       # (its files are read a few at a time on the loader's threads)
+		while not ((_people().get(&"_ask") as Array).is_empty() and (_people().get(&"_asked") as Dictionary).is_empty()) and Time.get_ticks_msec() - t0 < 120000:
+			await process_frame
+		_ok("TP0", (_people().get(&"_ask") as Array).is_empty(), "the people's sounds are read", "%d left" % (_people().get(&"_ask") as Array).size())
 		await _hands()
 		await _hall()
 		await _doors()
@@ -114,6 +118,7 @@ func _hands() -> void:
 		heap = String(h["id"])
 	_ok("TP1", vg.take_heap(heap) > 0 and _told("hand_lift") == 1, "taken up again", _log())
 	var needs := ValleyNeeds.of(_lv)
+	_lv.session.player_needs_mode = FullNeedsDiseaseSim.MODE_FULL      # (staged: a journey with needs)
 	for row: Array in [[true, "sip", "from the well"], [false, "splash", "scooped from the river"]]:
 		await _frames(20)
 		_clear()
@@ -180,16 +185,22 @@ func _doors() -> void:
 func _arrow() -> void:
 	var foes := _lv.combat_encounters as ValleyCombatEncounters
 	var hero := _lv.player_actor.global_position
-	var at := hero + Vector3(7.0, 0.0, 4.0)
-	await _frames(20)
-	_clear()
-	var man := {"id": "tp_archer", "pos": at, "attack_damage": 16.0}
-	foes._fire_marksman_arrow(man, hero + Vector3(-5.0, -3.0, -5.0))     # wide of him, into the ground
-	var n := 0
-	while n < 240 and _said("hit").is_empty() and _said("blow").is_empty():
-		await _frames(1)
-		n += 1
-	_ok("TP4", (_people().get(&"said") as Array).any(func(r: Dictionary) -> bool: return String(r["base"]).begins_with("pe_hit_point") or String(r["base"]).contains("arrow")), "his arrow goes by and into the ground", "%d frames, %s" % [n, _log()])
+	var way := Vector3(7.0, 0.0, 4.0).normalized()
+	# From farther off, and from so near that it is in the ground within a few frames: eight each, at eight moments of the
+	# layer's slower look round (it once looked for arrows five times a second and missed the near ones).
+	for shot: Array in [["far", -16.0, 14.0], ["near", 3.0, 1.5]]:
+		var heard := 0
+		for k in 8:
+			await _frames(9 + k)
+			_clear()
+			var from := hero + way * float(shot[1])
+			foes._fire_marksman_arrow({"id": "tp_archer", "pos": from, "attack_damage": 16.0}, from + way * float(shot[2]) + Vector3(0.0, -2.6, 0.0))
+			for _i in 60:
+				await _frames(1)
+				if not _said("blow").is_empty() or not _said("hit").is_empty() or not _said("strike").is_empty():
+					break
+			heard += int(not (_people().get(&"said") as Array).filter(func(r: Dictionary) -> bool: return String(r["base"]).begins_with("pe_arrow_")).is_empty())
+		_ok("TP4", heard == 8, "a foe's arrow into the ground, %s: 8 of 8" % shot[0], "%d, last: %s %s" % [heard, foes._enemy_arrows.map(func(r: Dictionary) -> String: var p := foes._live_arrow(r); return "%s %s %s linked %s" % [p.state, p.global_position, p.flight_time, p.impacted.get_connections().size()] if p != null else "gone"), _log()])
 
 
 func _under() -> void:

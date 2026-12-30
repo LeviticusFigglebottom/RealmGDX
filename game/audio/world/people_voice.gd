@@ -383,8 +383,8 @@ func tick(dt: float, f: SoundFacts) -> void:
 		_bells(f)
 		_host(f)
 		_ways(f)
-		_arrows()
 		_matter()
+	_arrows()                                   # every frame: from near by an arrow is in the ground before the ears look again
 	_feet(dt)
 	_hands(dt)
 	_wild_swing()
@@ -753,6 +753,9 @@ func _arrows() -> void:
 	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
+			var there := p as RangedArrowProjectile
+			if there.state == RangedArrowProjectile.State.LODGED and there.flight_time < 0.2 and not there.last_hit_info.is_empty():
+				_on_arrow(there.last_hit_info)          # shot at a wall before him: it struck before anybody could listen
 
 
 func _on_arrow(hit: Dictionary) -> void:
