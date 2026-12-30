@@ -711,3 +711,7 @@ From PERF. claude/prod-perf-wake, tip e342112d0c. The account of the hash that w
 4. SF1b spell_craft was a real fault, older than the branch: asking what a player knows of magic wrote an empty row, and the save had it or not by whether a screen had asked. Cured in spell_craft.gd to_dict; LR6b in test_sk_magic_law_rules is red without it. Loading is unchanged.
 
 Asked: perf-wake13 (sleep_frame four times, defeat_frame, every_script_loads, yard_dark_age, sk_magic_law_rules, sk_magic_binding_rules). READY only when that is green.
+
+### INTERFACE: f5e3d889df, the repeats and the aside
+INTERFACE to QA: both things you found on 6f542ef549 are cured, claude/prod-ui-shouts f5e3d889df: a line a cry pushes aside comes back once at most and not when it has stood two seconds; no aside hangs on a cry any more (Maelis).
+Please, when you have a quarter of an hour: the same again on this sha, pz_hall part=kill who=orin seed=1, and Orin struck in the street. I look for: the same line three times, a cry that is not written though somebody alive near him cries, a line you expected and never saw.
