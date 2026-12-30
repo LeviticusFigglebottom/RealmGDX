@@ -668,6 +668,11 @@ func _out() -> void:
 	face(door_at())
 	await _frames(4)
 	var said_words := words()
+	var within := ValleyHamlet.of(v).interact_candidates(v.player_actor.global_position)
+	ValleyHamlet.planted = "fire_within"
+	var through := ValleyHamlet.of(v).interact_candidates(v.player_actor.global_position)
+	ValleyHamlet.planted = "fire_within" if _plant("firewithin") else ""
+	_ok("HI09", "the hamlet's fire before his door does not answer him through the wall; planted: it does", within.is_empty() and through.size() == 1, "%d, planted %d" % [within.size(), through.size()])
 	if not _plant("stay"):
 		await _press()
 	await _until(func() -> bool: return not hi.is_in and not hi.going(), 200)
