@@ -1137,7 +1137,7 @@ const CLOAK_ROUND := 1.8                   # ... less at its edges, where it com
 ## ... and how deep the legs with what is worn on them are behind their bones, measured on the drawn corners of tunics and long skirts
 ## alike, standing and walking (test_cloak_statures CS5: nothing comes through). The room was twice that: a thigh threw the cloak out at
 ## each step, and a child's stood off it like a tent.
-const LEGS_DEEP := {rest = 2.6, thigh = 0.9, knee = 1.0, calf = 1.1, heel = 1.4}
+static var LEGS_DEEP := {rest = 2.6, thigh = 0.9, knee = 1.0, calf = 1.1, heel = 1.4}
 const LEGS_WERE := {rest = 4.2, thigh = 4.6, knee = 4.6, calf = 2.6, heel = 2.6}       # (cloak_one_size, the planted fault)
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_PINNED := 2.0
@@ -1148,23 +1148,24 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
+const CLOAK_TURNS_TO := 2.0                 # m/s: nobody who runs waits for his turn: a heel is under the hem and past it between two of them
 ## Pushed out at once, each link swings back in as a thing that hangs, the lower the later; no faster than this (rad/s) while he goes, for
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
-const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
-const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector2(9.0, 0.20)  # rad/s: standing, going
-const CLOAK_FREE := 0.06                   # m: from so far under its hem a foot begins to bear on it
+static var CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
+static var CLOAK_DAMPS := 0.45
+static var CLOAK_BACK_IN := Vector2(9.0, 0.20)  # rad/s: standing, going
+static var CLOAK_FREE := 0.06                   # m: from so far under its hem a foot begins to bear on it
 static var cloak_reaches := false         # a planted fault: feet under its hem carry it too
-const CLOAK_MEETS := 0.55                  # so much of its pace it keeps then
+static var CLOAK_MEETS := 0.55                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
 ## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
-const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and at most (rad)
+static var CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and at most (rad)
 ## A cloak is a chain of three links from the shoulder blades (FigureBody.CLOAK_JOINTS). It hangs by its own weight; the pace, the
 ## wind and the air under it slant the whole of it, never one link. Where back, gown, leg, seat or saddle is in its way it lies on
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.10), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
+static var CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.10), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 16.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.5              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
@@ -1280,7 +1281,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	if dt > 0.0:
 		_cloak_slant = slants if first else _cloak_slant + clampf((slants - _cloak_slant) * (1.0 - exp(-CLOAK_SLANT_K * dt)), -CLOAK_SLANT_MOST * dt, CLOAK_SLANT_MOST * dt)
 	_cloak_turn += 1
-	if first or _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0:
+	if first or _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_goes > CLOAK_TURNS_TO or _cloak_turn % CLOAK_TURNS == 0:
 		_cloak_touch = _cloak_under(trunk.affine_inverse(), at, down, out, side, tan(back), w, long)
 		if cloak_bare:
 			_cloak_touch.clear()
