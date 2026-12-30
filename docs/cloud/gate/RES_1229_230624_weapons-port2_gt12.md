@@ -1,8 +1,6 @@
-# Result 1229_230624_weapons-port2_gt12 (part, 1 to come, by GT12, 01:48 UTC)
+# Result 1229_230624_weapons-port2_gt12 (complete, by GT12, 01:49 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 10 not, 1 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 11
-
-**GT12 holds: test_valley_under_fire.REPAIRED.again.** What is not named here or below is free.
+- **4 pass, 11 not, 0 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 11
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains 571fc06855. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
 
@@ -33,6 +31,7 @@ All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_
 | test_net_flask | 3800ebd5 | **FAIL** rc=1 | 167 | 4.6 | 21205 | 2 |
 | test_under_fire.REPAIRED.again | 3800ebd5 | **FAIL** rc=1 | 61 | 3.6 | 0 | 0 |
 | test_under_fire.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 66 | 3.6 | 0 | 2 |
+| test_valley_under_fire.REPAIRED.again | 3800ebd5 | **FAIL** rc=1 | 51 | 3.2 | 0 | 0 |
 | test_valley_under_fire.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 48 | 3.2 | 0 | 2 |
 | test_ws8b_species_hooks.REPAIRED | 3800ebd5 | pass | 100 | 3.7 | 0 | 2 |
 | test_ws8c_lurk_lock.REPAIRED | 3800ebd5 | pass | 72 | 3.7 | 0 | 2 |
@@ -163,6 +162,12 @@ SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
 **test_under_fire.REPAIRED** @ 3800ebd5 (rc=1, 66 s)
 ```
   [FAIL] BI2 of 20: steel 10, silver 25, a stone 10; on a beast steel 20, silver 20
+```
+
+**test_valley_under_fire.REPAIRED.again** @ 3800ebd5 (rc=1, 51 s)
+```
+  [FAIL] VF1 the cleaver goes 1.2 m to the one side and 1.1 to the other, is near after 7.9 s, not told after 8.2 (chase, chase)
+  [FAIL] VF2 the shield comes on in 9.2 s, raised 77 % of the way, 0.00 m off the line
 ```
 
 **test_valley_under_fire.REPAIRED** @ 3800ebd5 (rc=1, 48 s)
