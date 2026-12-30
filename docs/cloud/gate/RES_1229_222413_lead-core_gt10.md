@@ -146,6 +146,7 @@
 | test_story_marks | 6cde8006 | pass | 265 | 4.9 | 0 |
 | test_pleas_play_2 | 6cde8006 | **FAIL** rc=3 | 215 | 5.1 | 0 |
 | test_rooms_kinds_2 (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
+| test_pleas_play_2 (once more) | 6cde8006 | **FAIL** rc=3 | 231 | 5.2 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -347,4 +348,12 @@ FAIL PP6 it is one of the kinds the town can ask (which one is the world's: ever
 **test_rooms_kinds_2 (base)** @ 86ae5988 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_pleas_play_2 (once more)** @ 6cde8006 (rc=3, 231 s)
+```
+FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 4, "stage": "it 0", "goal": "In Answer to Yours: Goodman Tull, the green.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Dagna of Gwynorwick asks for you (What You Left Behind)", "Goodman Tull (In Answer to Yours)"], "compass_goal": false, "missing": "no pin says where \'An answer has come from the capital\' goes on" }]]
+FAIL PP4 a week later -- 
+PASS PP5 0 SCRIPT ERROR -- []
+FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
 ```
