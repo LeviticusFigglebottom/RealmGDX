@@ -751,7 +751,7 @@ func _tick_now(dt: float) -> void:
 		if not _lord_from.is_empty():
 			var by: Dictionary = b.find(String(ev.get("attacker_id", ""))) if b != null else {}
 			_lord_blows.append({t = snappedf(t, 0.1), lord = by.has("db_boss"), stroke = String(by.get("tell", "")) if by.has("db_boss") else String(ev.get("attacker_id", "")).get_file(), res = res, lost = roundi(lost),
-				hp = roundi(hero.hp), shown_s = snappedf(t - float(a0.get("at", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
+				hp = roundi(hero.hp), shown_s = snappedf(b.sim_time - float(by.get("windup_at", b.sim_time)), 0.05), bot_s = snappedf(t - float(a0.get("first", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
 				counter = bool(ev.get("counter", false)), dark = boss_live() != null and boss_live().fight != null and boss_live().fight.dark})
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
@@ -1930,10 +1930,11 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
-		if _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false)):
+		var turned: bool = _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false))
+		if turned:
 			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
 		if not _answer.has(id):
-			var read := R.chance(float(skill.get("read_tell", 0.5)))
+			var luck := R.f()                          # one throw a blow; whether it is enough depends on how long the blow is shown (reads)
 			var how := "block"
 			var x := R.f()
 			if x < float(skill.get("parry_share", 0.0)):
@@ -1943,9 +1944,10 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false)), at = t, breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
+			_answer[id] = {luck = luck, read = false, how = how, jit = jit, heavy = bool(row.get("heavy", false)), first = t if turned else t - float(row.windup_sec) * float(row.windup_frac), breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
 		var a: Dictionary = _answer[id]
-		if not bool(a.read):
+		a.read = float(a.luck) < reads(float(skill.get("read_tell", 0.5)), t + left - float(a.first), cfg)
+		if not bool(a.read) or t < float(a.first) + float((cfg.get("reading", {}) as Dictionary).get("see_s", 0.25)) + float((cfg.get("reading", {}) as Dictionary).get("act_s", 0.25)):
 			continue
 		_threat_s = minf(_threat_s, left)
 		var dt := float(pace.get("fight_dt", 0.05))
@@ -1954,6 +1956,14 @@ func _incoming(foes: Array, pw: float) -> String:
 			left_min = left
 			soonest = id
 	return soonest
+
+
+## The chance to read a blow that is shown `shown_s` seconds: nothing in the time it takes to see it at all, `skill_p` (the
+## skill's read_tell) at bots.json reading.at_s, and from there on as if he had that many more looks at it.
+static func reads(skill_p: float, shown_s: float, c: Dictionary) -> float:
+	var q: Dictionary = c.get("reading", {})
+	var see := float(q.get("see_s", 0.25))
+	return 1.0 - pow(1.0 - clampf(skill_p, 0.0, 1.0), maxf(0.0, shown_s - see) / (float(q.get("at_s", 0.7)) - see))
 
 
 func _defend(id: String) -> void:

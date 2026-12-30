@@ -20,12 +20,16 @@
   "breath_s": 4.0, "fight_dt": 0.05, "walk_tick_m": 0.6, "fight_cap_s": 240.0, "run_cap_min": 60.0, "come_back_hp": 0.4,
   "return_down_s_per_level": 45.0, "max_returns": 3, "returns_per_level": 2, "restock": true
  },
+ "reading": {
+  "doc": "How a blow is read, the same for every bot and every foe (DelveBot.reads). A person needs about a quarter of a second to see that a blow is coming (see_s) and another to act on it (act_s: no answer before both are over). A skill's read_tell is its chance with a blow shown at_s seconds; the rest follows: 1 - (1 - read_tell)^((shown - see_s) / (at_s - see_s)). Written down on 30 December before the first run with it, and fitted to no fight.",
+  "see_s": 0.25, "act_s": 0.25, "at_s": 0.7
+ },
  "skills": {
   "novice": {
-   "doc": "Plays as a first evening: reads one tell in three, blocks late or not at all, never parries; wanders (picks rooms at random, walks back through rooms it has seen to look again), steps on plates, never searches walls, skims clues, skips puzzles, drinks only at death's door, never goes back up.",
+   "doc": "Plays as a first evening: reads one tell in three, blocks late or not at all, never parries; wanders (picks rooms at random, walks back through rooms it has seen to look again), steps on plates, never searches walls, skims clues, skips puzzles, drinks only at death's door, binds his wounds once a fight is over, never goes back up.",
    "read_tell": 0.35, "parry_share": 0.0, "choose_weapon": 0.0, "dodge_share": 0.2, "react_jitter_s": 0.25,
    "pick": "wander", "wander_back": 0.2, "peek_dead_ends": 0.0,
-   "keeps_a_roll": true, "drinks_with_room": true, "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
+   "keeps_a_roll": true, "drinks_with_room": true, "drink_at": 0.2, "bind_at": 0.5, "breath": false, "retreat_at": 0.0,
    "read_clues": 0.3, "puzzle": ["force", "skip"], "max_puzzle_len": 0, "search": 0.1, "spot_traps": 0.2, "loot": 0.8,
    "swing_gap_s": 0.45,
    "posts": {"creep": 0.1, "pay": 0.3, "round": 0.2, "rest_at": 0.2, "den": 0.5, "riddle": 0.4}
