@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (complete, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **118 pass, 26 red, 0 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
+- **118 pass, 26 red, 1 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -35,6 +35,9 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 - What happens, by probes on 6cde8006 and 11fb704d: he has prayed at the wayside shrine and turns to the temple. He stands on the shrine's own spot (0.05 m from it, at (88.0, 4.5, -14.4)), body and lens both look straight at the temple's place 1.4 m before him, and the key still says "[E] Kneel at the wayside shrine", six times of six. Before, it gave the temple's card there.
 - So a thing at his very feet beats the one he looks at. For a player: after praying at the shrine the temple keeper does not answer the key until he steps aside. (I first wrote that the card cannot be opened "from there" as if from the front in general: too strong. INTERFACE's KL7 found somebody at the temple reachable from 190 of 192 places.)
 - Whose: the rule "the key is for what he looks at" (INTERFACE). Either a thing within some 0.3 m of him gets no bonus when he looks at another, or, if the shrine at his feet is meant to win, the test has to take a step aside. No cure tried.
+- **Settled on the join, 05:25 UTC:** 29fac0fe lets the test step aside, "where the shrine has its very spot 1.4 m before the temple"; that is judged there as the test's. The row with_a_step_aside is on that sha.
+
+**test_siege_own_town is OLD:** both FALL rows are red on 86ae5988 in the same words; two HOLD rows are red only there ("plotting") and mended here.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
