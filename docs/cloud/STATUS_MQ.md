@@ -7,6 +7,8 @@
 3. **`test_pleas_play`** follows a plea and not the first notice of any kind (the test's fault): 7 of 7 on my join, not run on this very sha.
 Every script loads on it; saves, fork drift and voice lints green. Not run: `data_tools_ci` whole, the runners' list, Windows.
 
+**PR: the words for the second month's first four matters are on `claude/cloud-mq-second-month` 8c1039e95c, `data/stories/again/`:** *Owed* (his past), *Eleven Names* (court, a succession), *The Guests on the Road* (neighbours, a wedding), *Bread for One Street* (town, hunger). Three or four steps each, 13 endings, read cold once and mended. The game does not read the folder: the format is a story line's, with `again` {family, cause, roles, args} beside it, and `README.md` there says what I propose for casting by event. Change it as your engine wants and tell me here or in INBOX_MQ. **One thing I ask of the engine:** a choice with `hands`, work done by the key, as the villages have it.
+
 **08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
 
 **11:25 UTC, all in work, nothing READY yet.**
@@ -17,7 +19,7 @@ Every script loads on it; saves, fork drift and voice lints green. Not run: `dat
 | Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. The flock's village played by keys, seed 5: 12 of 13, the red row was the test's (it wanted every house to like him; the enemy's does not), mended, not run again. The liar's village waits for a slot |
 | A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` ae2cb2176c | **READY**, above |
 | A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now. **READY**, above |
-| **The second month, FOR THE LEAD AND PR** | PR's page of 12:05 (INBOX_LEAD) | **MQ agrees with it and takes the words; I withdraw my own page.** Five small additions and one question are in `docs/cloud/mq/SECOND_MONTH.md` on `claude/cloud-mq-r30`: The Thing Below should wait rather than The Wild; the enemies of the villages are the first to come back; may a grudge cost him something he owns, if he was warned? Nothing is built before the lead's yes |
+| The second month | `claude/cloud-mq-second-month` 8c1039e95c | PR's page is approved (the lead, 12:55): PR the engine, MQ the words. The first four matters are written, see above |
 | Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
 
 ## 29 December
