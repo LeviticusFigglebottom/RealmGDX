@@ -105,7 +105,9 @@ func _world() -> bool:
 	# Foes and passers-by would act on the hero in the middle of a press.
 	if v.combat_encounters != null:
 		v.combat_encounters.process_mode = Node.PROCESS_MODE_DISABLED
+	v.player_ctrl.lock.providers.clear()      # nobody to lock on to either: whoever walked by just then was locked by one press of two
 	_meadow = v.player_actor.global_position
+	_look0 = [v.player_actor.face_yaw, v.player_ctrl.cam_yaw, v.player_ctrl.cam_pitch]
 	await _rest()
 	u.ok(v._in_dungeon == (where == "dungeon") and ValleyMounts.of(v).is_mounted(v.local_slot) == (where == "saddle"), "the hero is where the sweep is about (%s)" % where)
 	return true
@@ -138,6 +140,28 @@ func _rest() -> void:
 		if still and not v.player_actor.fsm.is_busy():
 			break
 	await u.physics(6)
+	await _look_settles()
+
+
+var _look0: Array = []            # how he stands and looks when a press begins: [face_yaw, cam_yaw, cam_pitch]
+
+
+## The same look before every press, and the last press wholly over: a view still swinging round behind him (press_lock_on), or a body
+## still turning, fell into the next press's changes, now into the key's and now into the action's own.
+func _look_settles() -> void:
+	var pc := v.player_ctrl
+	if where != "saddle":
+		v.player_actor.face_yaw = _look0[0]
+		v.player_ctrl.cam_yaw = _look0[1]
+	pc.cam_pitch = _look0[2]
+	for _i in 120:
+		_ops.clear()
+		var was := [snappedf(pc.cam_yaw, 0.001), snappedf(pc.cam_pitch, 0.001), snappedf(v.player_actor.face_yaw, 0.001)]
+		await u.frames(1)
+		await u.physics(3)
+		if pc._recentre_t <= 0.0 and not pc.is_locked() and _ops.is_empty() \
+				and was == [snappedf(pc.cam_yaw, 0.001), snappedf(pc.cam_pitch, 0.001), snappedf(v.player_actor.face_yaw, 0.001)]:
+			return
 
 
 ## Puts the hero back where this sweep is about, when a press took him away (the use key goes up the stair, or gets down).
@@ -310,6 +334,7 @@ func _find_use_spot() -> bool:
 		v.player_actor.face_yaw = -PI * 0.5
 		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await u.physics(8)
+		_look0 = [v.player_actor.face_yaw, v.player_ctrl.cam_yaw, v.player_ctrl.cam_pitch]
 		if not v.key_use().is_empty():
 			await _try("interact", _press_action(&"interact"))
 			if not (await _try("interact", _press_action(&"interact"))).is_empty():

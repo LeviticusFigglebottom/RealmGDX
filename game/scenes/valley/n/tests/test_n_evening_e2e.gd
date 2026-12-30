@@ -96,12 +96,18 @@ func at_door(rec: Dictionary, bz: Dictionary) -> void:
 	var o: Vector3 = dr["outside"]
 	LJ.stand(v, Vector3(o.x, 0, o.z))
 	await D.frames(30)
-	for _i in 180:                                  # off the seat of the hour before, by the body's own ticks: thirty drawn frames may hold none of them
-		await physics_frame
-		if v.player_actor.bench == null:
-			break
+	await _off_the_seat()
 	await D.run_to(o, dr["door"])
 	await D.frames(10)
+
+
+## The table's card is closed and he gets up from its seat, by the body's own ticks: a number of drawn frames may hold none of them,
+## and who is set down elsewhere in the middle of it is still the bench's.
+func _off_the_seat() -> void:
+	for _i in 180:
+		await physics_frame
+		if v.player_actor.bench == null:
+			return
 
 
 ## E at the door until the house's card is up, then its row to the table. Which rows are there to press.
@@ -311,6 +317,7 @@ func _bench(rec: Dictionary, bz: Dictionary, bad: PackedStringArray) -> void:
 		# in at the door by the table's own way, then up to him
 		await to_table()
 		await leave()
+		await _off_the_seat()
 		var q: Vector3 = ev.seated[key]["pos"]
 		await D.run_to(Vector3(q.x, 0.0, q.z), q, 1.0)
 		await D.frames(20)
