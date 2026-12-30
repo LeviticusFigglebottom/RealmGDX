@@ -558,14 +558,15 @@ func goal() -> String:
 	var life := ValleyLife.of(host)
 	var tlife: Object = life.provider("townlife") if life != null else null
 	var g := ValleyStories.due_goal(host)                              # somebody stands there and waits (cloud MQ)
-	if g == "" and tlife != null:
-		g = TownDuty.goal(tlife, host)                                  # the work he has just been given (cloud PR)
+	var word := _QuestGoal.given(host, int(host.get(&"local_slot"))) if g == "" else {}      # his master's work of today, or the caller of his past (cloud PR): the compass leads there too
+	if String(word.get("key", "")) == "given:duty":
+		g = String(word["line"])
 	var o := host.get_node_or_null("ValleyOrientation") as ValleyOrientation
 	var followed := _QuestGoal.tracked(host, int(host.get(&"local_slot")))
 	if g == "" and o != null and (followed.is_empty() or String(followed.get("quest_kind", "")) == OrientationLine.QUEST_KIND):
 		g = o.goal_line()
 	if g == "":
-		g = TownKin.goal(host)      # a word given to the one of his past who called him (cloud PR)
+		g = String(word.get("line", ""))
 	var s: Variant = host.get(&"session")
 	var ql: Variant = (s as Object).get(&"quest_log") if s != null else null
 	var slot := int(host.get(&"local_slot"))
