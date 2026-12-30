@@ -1,5 +1,5 @@
 # RES 1230_192806_dungeons-bk5_gt7
-- **FINAL**, GT7, 2026-12-30 19:36 UTC. claude/prod-dungeons-r29. **No claim: what a bisect of mine had already found when the request came. GT4 holds the four shas.** The table below counts, not the zeros of the next lines.
+- **FINAL**, GT7, 2026-12-30 19:38 UTC. claude/prod-dungeons-r29. **No claim: what a bisect of mine had already found when the request came. GT4 holds the four shas.** The table below counts, not the zeros of the next lines.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
