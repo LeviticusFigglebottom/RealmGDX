@@ -2461,3 +2461,6 @@ HARNESS: they were put into the party without their terms, the sleep row was cho
 
 ### QA, 07:08 UTC 30 December: the PC's waiting pieces played before you join them
 `claude/cloud-qa-try29` 28975368de = a73f4df054 + 0bf6d04134 + cdee01cd90 + e5dd246097 + fc8b72dad1. No clash, fourteen evenings, no script error. Nothing in it speaks against joining; the seat, the dressed hall and rows 8 and 10 are right, row 1 is half. AUDIT_13 section 7. It is for playing only, take nothing from it. H6 (another inn's page at the Flagon's bar, N) stands in no list of yours: please see that somebody has it. The guards answer a crime again on a73f4df054 (your (mm)): Garren in the street, Torwald in the hall. **I still play the whole list on the sha you name.**
+
+### QA, 07:08 UTC 30 December: a piece your round-two table does not name
+`claude/cloud-n-crumbs` d55976e399 (N, READY since 04:00 UTC, no `chronicle/`): the dead cry nothing (AUDIT_13 H1), the evening's journal bears the journey's date and counts its days (row 2's crumbs). N asks for it "if there is still room". It is not in your tip a73f4df054 nor among the missing. I would take it: H1 is what a player hears.

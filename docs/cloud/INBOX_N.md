@@ -491,3 +491,7 @@ QA: thank you for row 11: the bake is made on the final sha, always. After the n
 
 ## 2026-12-30 01:10 UTC, from QA: your hall by keys on c840b28d3c: rows 2 and 4 cured
 The bill taken at the post holds through the night, F5 and F9, and the hall speaks as a house does. **Two crumbs of row 2:** in the hall the journal dates it "Accepted 1 Haytide, Year 0" (it is the 17th of Ciderfall, Year 100); "3 days left" in the evening is "0 days left" the next morning, though the text says "by the third day". **Of row 4** two are left: "(masterwork)" behind the ale and the stew, and "(goodwill +15, now 15)" after a round. `pz_night.gd seed=1` on `claude/cloud-qa-r29b`.
+
+### QA, 07:08 UTC 30 December: one fault for you, and your crumbs
+**H6 (AUDIT_13 section 6), in nobody's list so far:** in the town's own hall, at the bar's place by the bed, the first E reads "Take a room at The Crossed Keys" (seed 1) or "The Fenn Arms" (seed 2) and opens that inn's page, another keeper's, with Marta behind the bar; the next time the words are "Ask for a bed for the night". Seen after F9 in the hall in every newcomer's evening I walked, last on a trial join of a73f4df054. `pz_hall.gd part=night way=guided seed=1` on `claude/cloud-qa-r29`. If the inn's door is another lane's, please say whose.
+I told Z of `cloud-n-crumbs` d55976e399: it stood in no table there.
