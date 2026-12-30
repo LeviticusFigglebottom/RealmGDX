@@ -30,7 +30,7 @@ func ready() -> void:
 				c.fill("dark", c.cx + 1, c.gy + 1, c.cz, c.cx + 1, c.vy(0.35), c.cz))
 	if over_now != 0:
 		var q := silent()
-		thing("skep", foot(stands[q] + (hives[q] - stands[q]) * 0.35), yaw, Vector2(0.5, 0.5), 0.9, func(c: PoiCanvas) -> void:      # the one he lifted, on its side
+		thing("skep", foot(stands[q] + (hives[q] - stands[q]) * 0.6), yaw, Vector2(0.5, 0.5), 0.9, func(c: PoiCanvas) -> void:      # the one he lifted, on its side
 			c.taper("straw", Vector3(c.cx, c.gy + 2, c.cz - 3), Vector3(c.cx, c.gy + 2, c.cz + 3), 3.0, 1.0))
 		if String(end_row()["id"]) == "told":
 			thing("bees", gate + Vector3(0.0, 1.6, 0.0), yaw, Vector2(0.6, 0.6), 0.9, _draw_bees)
@@ -46,6 +46,7 @@ func _places() -> void:
 		(walls if _is_wall(l) else benches).append(l)
 	benches.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y > b.y if absf(a.y - b.y) > 0.5 else a.x < b.x)
 	while benches.size() < 4:
+		@warning_ignore("integer_division")
 		benches.append(Vector2(4.9 * (1.0 if benches.size() % 2 == 0 else -1.0), 2.0 - 4.4 * float(benches.size() / 2)))
 	var side := 1.0
 	var keeper := hook("person:beekeeper")

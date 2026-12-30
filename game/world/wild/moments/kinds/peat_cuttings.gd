@@ -32,6 +32,13 @@ func ready() -> void:
 		thing("peg%d" % q, _in_plot(e if q % 2 == 0 else -e, e if q < 2 else -e), yaw, Vector2(0.2, 0.2), 1.1, func(c: PoiCanvas) -> void:
 			c.post("timber", c.cx, c.cz, c.vy(0.8), 1)
 			c.fill("cloth", c.cx, c.vy(0.8) + 1, c.cz, c.cx + 1, c.vy(0.8) + 1, c.cz))
+	for q in 12:                              # the cut's edge: turfs laid between the pegs
+		var u := (float(q % 3) - 1.0) * 2.0
+		@warning_ignore("integer_division")
+		var l: Vector2 = [Vector2(u, e), Vector2(u, -e), Vector2(e, u), Vector2(-e, u)][q / 3]
+		thing("turf%d" % q, _in_plot(l.x, l.y), yaw + (PI * 0.5 if q >= 6 else 0.0), Vector2(0.7, 0.2), 0.4, func(c: PoiCanvas) -> void:
+			c.fill("char", c.cx - 4, c.gy - 1, c.cz - 1, c.cx - 1, c.gy, c.cz)
+			c.fill("dark", c.cx + 1, c.gy - 1, c.cz, c.cx + 4, c.gy, c.cz + 1))
 	if num("iron") == 0:
 		thing("iron", iron_at(), yaw, Vector2(0.3, 0.3), 2.2, func(c: PoiCanvas) -> void:
 			c.post("iron", c.cx, c.cz, c.vy(1.7), 1)
