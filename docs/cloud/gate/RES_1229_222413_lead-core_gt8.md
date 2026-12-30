@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (121 answered, 35 to come, 30 December 02:24 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (123 answered, 33 to come, 30 December 02:27 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_errand_met, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_three_crowns, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: test_three_crowns, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -53,6 +53,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | BASE86AE_test_world_audio_bridge | **FAIL** | 5 | 75 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 368 | 0 | 0 |
 | test_config_live_people | **FAIL** | 1 | 51 | 13 | 0 |
+| test_country_parties | **FAIL** | 1 | 122 | 0 | 0 |
 | test_fix_companions | **FAIL** | 1 | 288 | 0 | 1 |
 | test_mouths_walked | **FAIL** | 1 | 558 | 0 | 1 |
 | test_pad_pages | **FAIL** | 1 | 171 | 0 | 1 |
@@ -82,6 +83,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_config_live_wave9_society_factions | PASS | 0 | 37 | 0 | 1 |
 | test_config_live_world | PASS | 0 | 42 | 0 | 0 |
 | test_db_judge_live | PASS | 0 | 64 | 0 | 0 |
+| test_errand_met | PASS | 0 | 222 | 0 | 0 |
 | test_esc_hamlet_inn | PASS | 0 | 230 | 0 | 0 |
 | test_every_place_page | PASS | 0 | 329 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 148 | 0 | 0 |
@@ -556,6 +558,19 @@ TEST config_live_people FAIL (27 checks, 1 failed)
               [4] _initialize (res://tests/config_live/test_config_live_people.gd:89)
 CHECK ok   people.schedule_jitter: 2.0 against 1.0 changes the people 3e8d6d016ba05827ea43d1340c518f9f3334fbac223272b6e0b13cb29db4 vs 3ccb3fbd9adee830cd4cf65604cde0afc9d9b8a1ddfb504cd43af5bea94c
 TEST config_live_people FAIL (27 checks, 1 failed)
+```
+
+**test_country_parties** (rc=1, 122 s)
+```
+FAIL CP1 the Chronicle's own parties travel this country, whence and whither as it says  [3, 2 of them between two of its towns; wrong [[432345564227567621, "Belunford", "Belorgard", "Belorgard", "Belorgard"], [432345564227567622, "Belunford", "Belorgard", "Belorgard", "Belorgard"]]]
+REGION RIDE: 5/6 passed
+(tail)
+    T 2885100.8, tick 2885100, s 39.1 of road_21, set down at T 2884980.0 s 189.9, held 0.13
+ValleyWorld arrival: Actor1001 held at (638.59, 28.85, -81.00) until the ground there is live
+ValleyWorld arrival: Actor1001 set down at (638.59, 28.85, -81.00) after 0.3 s
+PASS CP3 along with it over the crossroads: the same party, never out of sight  [roads ["road_21", "road_22"], lost 0 times, at most 11 m off; from 39 to 15 m, { "moving": 26 }, at minute 828]
+PASS CP5 planted: without the net of roads nobody travels between the towns
+REGION RIDE: 5/6 passed
 ```
 
 **test_fix_companions** (rc=1, 288 s)
