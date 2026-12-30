@@ -4,6 +4,7 @@
 - **2 pass, 1 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 **Taken by GT13 on the newer commit 22d835f6ed (CREATURES' letter of 03:07 UTC): these three only.** The other nine stay GT11's on 7a0e9e44eb; GT11 need not run test_lord_bodies and test_every_script_loads there.
+- **test_db_trophy, two rows red: TR2 barrow_king and TR2 pillar_troll, "a stand-in lies at the point while no figure draws it".** roost_dragon is green in the same row. Read off the diff, not proved: it fits 22d835f6ed itself, where `site_trophy.gd` now gives every lord with `parts` a `piece`, so no stand-in is hung for him; but here no figure draws the thing either, so after the fall the player may see nothing where the key says there is something to take. It runs once more alone, then on 7a0e9e44eb.
 
 Still to come: test_db_trophy again
 
