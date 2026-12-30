@@ -3,6 +3,20 @@
 - **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole.** What is not named here is free.
 - **0 pass, 2 not, 3 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
+
+- **test_settlement_placement: still four faults, the same four settlements as on 2a0f84a22a.** The three squares have 5 stalls now (4 before), 6 are the least for a town, so the last cure reached them but not all the way. The common ground of hamlet_2 is unchanged, 2.21 m off its land. The lines whole:
+```
+       seed 1 hamlet_2 hearthfolk village: 23 buildings, misses { "street": 98, "taken": 6014, "relief": 177, "door": 1, "acre": 72 }, 1 faults
+         hamlet_2 quarter: the common ground lies 2.21 m off its land at (-520.5065, 60.54122) (its land 18.71; pads (-523.5, 63.5) 0.0/1.5 wide at 18.00, (-519.8, 57.8) 2.2/0.0 wide at 16.56, (-519.5, 63.8) 2.2/0.0 wide at 16.08, (-520.0, 59.8) 2.2/0.0 wide at 16.64, (-520.2, 62.0) 2.2/0.0 wide at 16.45, (-520.2, 60.0) 2.2/0.0 wide at 16.69)
+       seed 2 hamlet_1 clanfolk town: 92 buildings, misses { "taken": 2714, "street": 261, "outline": 116 }, 1 faults
+         hamlet_1 square: 5 stalls, 6 are the least for a town
+       seed 2 hamlet_1 forgefolk town: 80 buildings, misses { "taken": 2171, "street": 214, "row": 11, "outline": 34 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_3 imperial town: 92 buildings, misses { "compound_castle": 1, "street": 595, "taken": 3247, "relief": 26, "outline": 151, "wall_road": 2 }, 1 faults
+         hamlet_3 square: 5 stalls, 6 are the least for a town
+```
+- **test_quarters: still the one fault:** seed 3, hamlet_5, quarter q0 market_green: its middle is a bench, not its market_cross. No indented line stands before it.
+
 Still to come: test_quarter_edge_places, test_settlement_dress, test_hamlets_whole
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
