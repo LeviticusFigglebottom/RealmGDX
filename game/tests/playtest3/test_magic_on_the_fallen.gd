@@ -5,7 +5,8 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ## flies and burns ends a life as a blade does, cloud SK: a grown man may die of each way, and the next way needs the next man.)
 ##   MF1  who lies there: Marta, a youth, grown men, each of the four ways; at least one of the grown dies of it
 ##   MF4  fire that goes on by itself: a burn laid on them again and again and a burning house about them, standing and lying: Marta, whom the
-##        evening needs, a youth and a grown man live, a child is not touched. PLANTED (planted_burn_kills, planted_unneeded): they die of it
+##        evening needs, a youth and a grown man live, a child is not touched. MF5: a burn on a body that has been taken away is over, and
+##        the next body of that name burns by its own (an engine error a tick, until 30 December). PLANTED (planted_burn_kills, planted_unneeded): they die of it
 ##   MF2  who stands, at the end of their strength
 ##   MF3  PLANTED: a blow by hand at the grown man's body is still his death, so that MF1 could have seen one
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_magic_on_the_fallen.gd
@@ -102,11 +103,14 @@ func _fire_goes_on() -> void:
 		res.external_hold.erase(a.eid)
 		a.pos = _open_ground(a.pos)
 		var before := _kills().size()
-		tf.burnt_by_fire(a, 35.0)                   # the house, standing
+		tf.burnt_by_fire(a, 90.0)                   # the house, standing (who is only singed runs home: test_sk_house_burns)
 		await _physics(20)
 		var r := tf.row_of(a.key)
 		var went_in := not r.is_empty()
 		for _i in 6:
+			if r.is_empty():
+				break
+			r = tf.row_of(a.key)
 			if r.is_empty():
 				break
 			r["f"]["state_t"] = 0.0
@@ -126,6 +130,24 @@ func _fire_goes_on() -> void:
 		tf.burnt_by_fire(child, 200.0)
 		await _physics(6)
 	ok("MF4", child != null and tf.row_of(child.key).is_empty() and not tf.is_floored(child.key), "a child is not touched by it", child.key if child != null else "none")
+	var b := _agent(GROWN)
+	if b != null:
+		b.pos = _open_ground(b.pos)
+		tf.burnt_by_fire(b, 5.0)
+		await _physics(4)
+		var old: Dictionary = tf.row_of(b.key).get("f", {})
+		tf._step_out(tf.row_of(b.key), false)
+		await _physics(4)
+		field._st.append({"host": v.combat_encounters, "id": TownFighters._id(b.eid), "rec": old, "slot": 0, "on": {"burning": {"left": 60.0, "wait": 0.1}}, "guard": 0.0, "calm": 0.0})
+		await _physics(30)
+		var over := not field.has_status(TownFighters._id(b.eid), "burning")
+		res.external_hold.erase(b.eid)
+		b.phase = ValleyResidents.PH_AT
+		tf.burnt_by_fire(b, 5.0)
+		await _physics(4)
+		ok("MF5", over and not tf.row_of(b.key).is_empty() and field.has_status(TownFighters._id(b.eid), "burning"), "a burn ends with the body it was on, and the next one has its own", [b.key, over, tf.row_of(b.key).get("f", {}).get("hp")])
+	else:
+		ok("MF5", false, "somebody grown is about")
 	var m := tf.row_of("marta_quillfeather")
 	if m.is_empty():
 		ok("MF4", false, "PLANTED: she lies there", "")

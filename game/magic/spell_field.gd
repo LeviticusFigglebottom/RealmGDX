@@ -713,7 +713,7 @@ func meets_town(slot: int, recipe: Dictionary, from: Vector3, to: Vector3) -> bo
 ## One of the town is alight, by no spell on him: a burning house (TownFighters.burnt_by_fire).
 func set_alight(rec: Dictionary) -> void:
 	var tf := _town()
-	var row := _row(tf._enc(), rec) if tf != null else {}
+	var row := _row(tf._enc(), rec) if tf != null and not _gone(rec) else {}
 	if not row.is_empty():
 		_put(row, _local(), "burning", 1.0)
 
@@ -1015,9 +1015,12 @@ func has_status(id: String, status: String) -> bool:
 
 
 func _entry(row: Dictionary, slot: int) -> Dictionary:
-	for e: Dictionary in _st:
+	for i in range(_st.size() - 1, -1, -1):
+		var e: Dictionary = _st[i]
 		if e.host == row.host and String(e.id) == String(row.id):
-			return e
+			if is_same(e.rec, row.rec):
+				return e
+			_st.remove_at(i)                     # another body of the same name: what lay on the one before is no matter of this one
 	while _st.size() >= maxi(1, int(rules().get("max_bodies", 0))):
 		_clear_fields((_st.pop_front() as Dictionary).rec)
 	var n := {"host": row.host, "id": String(row.id), "rec": row.rec, "slot": slot, "on": {}, "guard": 0.0, "calm": 0.0}
@@ -1079,7 +1082,7 @@ func _tick_bodies(dt: float) -> void:
 	for i in range(_st.size() - 1, -1, -1):
 		var e: Dictionary = _st[i]
 		var rec: Dictionary = e.rec
-		if not is_instance_valid(e.host) or not bool(rec.get("alive", false)) or not bool(rec.get("present", true)):
+		if not is_instance_valid(e.host) or not bool(rec.get("alive", false)) or not bool(rec.get("present", true)) or _gone(rec):
 			_clear_fields(rec)
 			_st.remove_at(i)
 			continue
@@ -1109,6 +1112,11 @@ func _tick_bodies(dt: float) -> void:
 			_write(e)
 		if on.is_empty() and float(e.guard) <= 0.0:
 			_st.remove_at(i)
+
+
+## Its body was taken off the field while something still lay on it.
+static func _gone(rec: Dictionary) -> bool:
+	return typeof(rec.get("actor")) == TYPE_OBJECT and not is_instance_valid(rec["actor"])      # (a post has no `actor`)
 
 
 static func _fighting(e: Dictionary) -> bool:
