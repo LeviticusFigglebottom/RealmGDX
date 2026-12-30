@@ -1,9 +1,9 @@
-# Result 1230_135106_slopes-seas_gt14 (part, 3 to come, 14:15 UTC, by GT14)
+# Result 1230_135106_slopes-seas_gt14 (part, 3 to come, 14:19 UTC, by GT14)
 - branch: claude/prod-slopes-seas @ 33856ec33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **7 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 3
+- **7 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 3
 
-**Taken by GT14, still to come:** test_great_water, test_region_pages, world/region/tools/country_sums.gd (B, seed 1). What is not named is free.
-Running now: test_great_water, test_region_pages
+**Taken by GT14, still to come:** test_region_pages, world/region/tools/country_sums.gd (B, seed 1), test_great_water (again, alone). What is not named is free.
+Running now: test_region_pages
 
 - **`test_region_plan` RED, six rows RGN-D3: the plans of country numbers 2 and 3 have other digests than the goldens.** Not the old matter of ba0d5da3aa (that gave other sums, and was cured by 908d1d163f, which this branch holds). **The parent 3918ab2173 is green, so it came with 33856ec33d (the seas)**, which takes no part of the test's goldens along. To see whether journeys already begun move, or only the bookkeeping, the sums of seed 1 (country_sums.gd, numbers 0 to 2, ground=3) run on 3918ab2173 (A) and on this commit (B).
 
@@ -17,6 +17,7 @@ Running now: test_great_water, test_region_pages
 | world/region/tools/country_sums.gd (A, seed 1) | 3918ab21 | pass | 0 | 288 | 3329 | 0 | 0 | 2 |
 | test_wide_country | 33856ec3 | pass | 0 | 184 | 3217 | 0 | 0 | 1 |
 | test_country_kept | 33856ec3 | pass | 0 | 572 | 4978 | 0 | 1 | 1 |
+| test_great_water | 33856ec3 | **red** | 1 | 1516 | 3318 | 0 | 0 | 2 |
 
 test_region_plan  (33856ec3):
 ```
@@ -26,4 +27,22 @@ test_region_plan  (33856ec3):
 [FAIL] [RGN-D3] golden digest of country number 3, seed1_default (Linux-measured) -- expected 966df167936ee57e104df4694004c549ba1a49846eb8a6ec9af7fded42fd0daf got 1fd7a477120bb388be33df26bc5fed7c35441bb2f0fea56a0f6bf868ab94990b
 [FAIL] [RGN-D3] golden digest of country number 3, seed7_default (Linux-measured) -- expected 00fc6d32fb26d9bcc6cd6dfc03934c0c7a771308fa7b67805d9f38e72d19a4b9 got c017cfcb62af690384baf0190e77a7862ce1c36e9cfcd2beabce944a4bb515bf
 [FAIL] [RGN-D3] golden digest of country number 3, seed424242_tiny_cold (Linux-measured) -- expected 5646cf2bffa9975dbb30c3d988872611409d36eca7b0b6409238d665e8d2111a got 0833d1ee7b847c2c2ea931a9cb0c3562388b47feda12c0610576537af155520d
+```
+
+test_great_water  (33856ec3):
+```
+FAIL frozen medium seed 1: 317 landings, all of them walkable from the water and on into the land (4 not, 0 of them shut in above)
+FAIL frozen medium seed 1: 5 places, no town, road, site or house in the water (1)
+FAIL frozen medium seed 1: the plan is sound ["hamlet \'hamlet_5\': node \'hamlet_5\' does not exist", "hamlet \'hamlet_5\' is not reachable from the hub by road", "the highroad from gate \'gate_west\' stops at \'hamlet_4\', not on the valley\'s edge"]
+FAIL frozen small seed 3: the plan is sound ["the highroad from gate \'gate_east\' stops at \'hamlet_4\', not on the valley\'s edge"]
+FAIL temperate medium seed 1: 92 landings, all of them walkable from the water and on into the land (1 not, 0 of them shut in above)
+FAIL temperate medium seed 1: 5 places, no town, road, site or house in the water (1)
+FAIL temperate medium seed 1: the plan is sound ["hamlet \'hamlet_5\': node \'hamlet_5\' does not exist", "hamlet \'hamlet_5\' is not reachable from the hub by road", "the highroad from gate \'gate_west\' stops at \'hamlet_4\', not on the valley\'s edge"]
+FAIL temperate large seed 2: 86 landings, all of them walkable from the water and on into the land (1 not, 0 of them shut in above)
+FAIL temperate small seed 3: 64 landings, all of them walkable from the water and on into the land (2 not, 2 of them shut in above)
+FAIL temperate small seed 3: the plan is sound ["the highroad from gate \'gate_east\' stops at \'hamlet_4\', not on the valley\'s edge"]
+FAIL hot medium seed 1: 92 landings, all of them walkable from the water and on into the land (1 not, 0 of them shut in above)
+FAIL hot medium seed 1: 5 places, no town, road, site or house in the water (1)
+FAIL hot medium seed 1: the plan is sound ["hamlet \'hamlet_5\': node \'hamlet_5\' does not exist", "hamlet \'hamlet_5\' is not reachable from the hub by road", "the highroad from gate \'gate_west\' stops at \'hamlet_4\', not on the valley\'s edge"]
+FAIL hot large seed 2: 86 landings, all of them walkable from the water and on into the land (1 not, 0 of them shut in above)
 ```
