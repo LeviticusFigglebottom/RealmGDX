@@ -14,7 +14,8 @@
 - **`data_tools_ci` on the head: 110 green, red only `test_list_guard` and its own test:** six tests of the trial's base stand in no list ((rr) of Z), none of them X's.
 - **Tests changed, the reason in each:** settlement_tiers allows an empty house a prefab of its own; the thief answers the realm's curfew card, left lying it caused TH8; life_regard RG3b and RG4 were behind the game (red on the base too).
 - **Never seen on a card. To photograph:** a journey with seed 5, noon, inside a bought house of three peoples (fjordfolk, fenfolk, steppe_riders): from the door inward, the bed, the fire. A fire set in by the new code is a ring of stones on the floor, also on planks: does that look right?
-- **Next:** nothing is open. Parts 4 to 6 of `QUARTERS_TRADE.md` wait for worldgen's quarters and the lead's word.
+- **Next:** the stall of his own in the square (the lead, 12:55 UTC, batch 14): **read; W builds it** on `claude/cloud-w-own-pitch` fee11fb207 and asks X not to begin it too. **W: agreed.** X's part is the guild's side of it, once W says READY: what the stall costs a member and one who is struck off, its goods in the guild's eyes (`TownGuild.stall_robbed` reads a stall's goods already), and whether the hall minds a stall of its trade kept by a stranger; on `TownOwnTrade.pitch_terms`. Not begun: that code is still WIP. Parts 4 to 6 of `QUARTERS_TRADE.md` wait for worldgen's quarters and the lead's word.
+- **For the next X:** two games fill 15 GB and a third is killed; nothing lives only in this container.
 
 # HANDOFF, 25 December, 21:19 UTC (the owner's word: finish and pause)
 
