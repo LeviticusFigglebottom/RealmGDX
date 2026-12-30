@@ -1,6 +1,6 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:07 UTC, 6 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:07 UTC, 5 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 11 pass, 1 not green; SCRIPT ERROR 0
+- 11 pass, 2 not green; SCRIPT ERROR 1
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
@@ -28,6 +28,7 @@
 | test_region_plan | - | PASS | 147 | 3.1 | 0 | - | 908d1d16 |
 | test_falls_rim | - | PASS | 282 | 4.3 | 0 | - | 908d1d16 |
 | test_region_callers | - | PASS | 233 | 4.1 | 0 | - | 908d1d16 |
+| test_village_ground | - | RED (exit 1) | 217 | 3.3 | 1 | - | 908d1d16 |
 
 test_journey_countries SEEDS=9_10_11_12, the failing lines:
 ```
@@ -35,4 +36,10 @@ FAIL JC1 seed 9, country 3: 3 places, 3 faults ["settlement_hamlet_2: the inn se
 FAIL JC1 seed 11, country 3: 3 places, 2 faults ["settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)", "settlement_hamlet_1 wall hamlet_1: two pieces overlap at (298, -576)"]
 ```
 
-To come: test_rock_bars, test_village_ground, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11
+test_village_ground, the failing lines:
+```
+SCRIPT ERROR: Invalid type in function 'way_of' in base 'GDScript'. Cannot convert argument 3 from Vector2 to Vector3.
+FAIL planted: a way laid as if nothing were tilled is seen: []
+```
+
+To come: test_rock_bars, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11
