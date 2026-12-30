@@ -1,6 +1,6 @@
-# Result 1230_180445_slopes-free6_gt4 (part, 18:35 UTC, 1 to come)
+# Result 1230_180445_slopes-free6_gt4 (final)
 - branch: claude/prod-slopes-falls; run on 577316d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 3 pass, 1 not green; SCRIPT ERROR 0
+- 3 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has all five on 577316d8e3.** Green: test_ledge (17 of 17), test_slip_out (0 fails), test_house_back (7 stair runs, 0 mantles). To come: test_falls_footing.
 
@@ -42,6 +42,7 @@ test_work_free: 5 FAILED
 | test_slip_out | --fixed-fps 60 | PASS | 427 | 3.0 | 0 | - | 577316d8 |
 | test_work_free | --fixed-fps 60 | RED (exit 1) | 1298 | 4.7 | 0 | - | 577316d8 |
 | test_house_back | --fixed-fps 60 | PASS | 87 | 3.3 | 0 | - | 577316d8 |
+| test_falls_footing | - | RED (exit -15) | 333 | 4.6 | 0 | - | 577316d8 |
 
 test_work_free, the failing lines:
 ```
@@ -61,4 +62,8 @@ FAIL-LIST sewer: 8 rooms, 55284 corners of the body, volume (968, 128, 732), fro
 FAIL WF3 sewer: 0 times against its walls, nobody climbs one by it []
 ```
 
-To come: test_falls_footing
+test_falls_footing, the failing lines:
+```
+FAIL-LIST (-95.5, 13.92101, -176.5) [(0.07, -0.12, 0.07) floor false, hangs 0.6 s, way [], air steps 0, touches ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg] [(0.07, -0.12, 0.07) floor false, hangs 0.6 s, way [], air steps 0, touches ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg] [(-0.01, 0.32, -0.21) floor false, hangs 0.0 s, wa
+FAIL-LIST (-69.5, 11.24955, -174.75) [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsR
+```
