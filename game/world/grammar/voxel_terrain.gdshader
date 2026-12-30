@@ -781,6 +781,19 @@ void fragment() {
 			alb *= 1.0 - 0.42 * wet;
 			falls_wet = wet * (1.0 - mossy * 0.7);
 		}
+		if ((mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS) && world_nrm.y > 0.04 && world_pos.z < falls_at.y - 4.0 && length(to) < 70.0) {
+			// The banks of the stream above: of one green from the wood to the water they were a cloth. Earth lies bare where the water works
+			// at them and where they are steepest; what grows higher is drier here and damper there.
+			vec2 q = floor(world_pos.xz * 16.0) / 16.0;
+			float there = (1.0 - smoothstep(45.0, 70.0, length(to))) * (1.0 - white);
+			float ragged = (vnoise(q * 0.9 + 5.0) - 0.5) * 1.1 + (vnoise(q * 4.7 - 3.0) - 0.5) * 0.45;
+			float lean_m = length(world_nrm.xz) / world_nrm.y;
+			float bare = 1.0 - smoothstep(0.25, 0.45, world_pos.y - 10.95 + ragged);
+			bare = max(bare, smoothstep(0.60, 0.68, vnoise(q * vec2(0.55, 0.9) + 31.0) * 0.75 + vnoise(q * 3.3) * 0.25) * smoothstep(0.45, 0.8, lean_m) * 0.85);
+			alb *= mix(vec3(1.0), mix(vec3(0.70, 0.86, 0.74), vec3(1.42, 1.20, 0.92), smoothstep(0.32, 0.68, vnoise(q * 0.23 + 13.0) * 0.7 + vnoise(q * 1.3) * 0.3)), there);
+			vec3 soil = vec3(0.092, 0.060, 0.036) * (0.75 + 0.5 * vnoise(q * 6.1 + 2.0)) * mix(0.6, 1.0, smoothstep(0.0, 0.5, world_pos.y - 10.95));
+			alb = mix(alb, soil, bare * there);
+		}
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
 		// Earth laid open by a step: its turf hangs over it. Bare, the moor's black peat lay on the hill like holes.
