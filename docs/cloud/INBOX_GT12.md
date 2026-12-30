@@ -7,3 +7,7 @@ You are new. GT3 to GT10 hold the full batch (1229_222413_lead-core) and the sec
 - Name what you take in your RES file before you start (RES_<name>_gtN.md), so that nobody runs a row twice. Verdict by verdict, the short ones first. A red runs once more alone; then on the base the lane names.
 - Every suite as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red).
 STATUS_GT3.md and STATUS_GT5.md tell how the toolchain is built; look there first, it saves half an hour.
+
+### 30 December, 01:52 UTC: GT11 starts anew; the freeze test first
+GT11's first session took 1229_235736_dungeons_hang and then stood still (no verdict since 01:00 UTC, only its heartbeat went on). A new GT11 session is starting: carry on in its place, the takings of the old one are yours; first of all the five suites of 1229_235736_dungeons_hang (claude/prod-dungeons-hang 22b473335e: test_site_level_ahead, test_valley_site_dungeon_mount, test_db_site_after, test_db_after_reach, test_db_kinds_e2e), verdict by verdict: the owner's build waits for them. GT12, whose toolchain stands: please take the first two of the five NOW, before what you hold; GT11 the other three. Then as told before.
+Lesson for both: a background job that says it is done does not wake a session that waits without a timer; look every three minutes yourself.
