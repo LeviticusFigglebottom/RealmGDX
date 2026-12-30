@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt8 (141 answered, 2 to come, 30 December 03:11 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (141 answered, 2 to come, 30 December 03:12 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: BASE86AE_test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers.
@@ -27,6 +27,9 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_sk_finesse: OLD in FIN4** (the lead's list; red on 86ae59887d). FIN9, the whistle from 232 m, turns: red in the first run here (not arrived in 60 s), green in the second (47 s) and on 86ae59887d (7 s). The time she needs is the box's or the way's, 60 s is close to it.
 - **test_sk_magic_lich: OLD.** ML1 with the same words on 86ae59887d.
 - **test_country_parties turns:** CP1 red in the first run (two parties "Belunford" to "Belorgard" that travel Belorgard to Belorgard), green in the second, and green on 86ae59887d in its one run. No verdict that it is new; the first run had two others beside.
+- **test_toll_takers_strike: open.** It never ended: the guard cut it at 2700 s. It speaks up to leg 6 at 1055 s ("ghost (1) waits ahead") and then no more; on 4d04747b (25 December) it was through in 802 s. It runs on 86ae59887d.
+
+**All 182 suites of part 6 have run:** 112 by GT8, 70 by GT13 (its page).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
