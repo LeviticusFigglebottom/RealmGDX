@@ -659,6 +659,7 @@ func _on_town(ctx: Dictionary, row: Dictionary, dir: Vector3, at: Vector3, share
 		row["asked"] = 0
 		_town_due.append({"ctx": ctx, "row": row, "dir": dir, "at": at, "share": share})
 		return false
+	(ctx.log.get_or_add("met", []) as Array).append(String(row.id))      # whom it came to, harmed or spared
 	var r := tf.struck_from_afar(a, "spell", school, String(ctx.form) == "aura", a.pos)
 	if r.is_empty():
 		return false

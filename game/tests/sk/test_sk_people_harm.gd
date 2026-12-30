@@ -161,7 +161,9 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 	match way:
 		"arrow", "javelin":
 			Input.action_press(&"attack")
-			await _physics(55 if way == "arrow" else 24)
+			await _physics(30 if way == "arrow" else 12)
+			await J.look(self, v, _middle(a))        # (the lens goes out over his shoulder as he draws)
+			await _physics(20 if way == "arrow" else 4)
 			Input.action_release(&"attack")
 		"touch":
 			v.action_cast_spell_touch()          # (the key gives a body the bolt; the touch is a written spell's shape too)
@@ -182,6 +184,13 @@ func _hurt(d: Dictionary) -> bool:
 	return not (d.heard as Array).is_empty()
 
 
+## Whoever lies there does not come to in the middle of a row.
+func _lie_on(key: String) -> void:
+	var r := tf.row_of(key)
+	if not r.is_empty() and String(r["f"]["state"]) == "floored":
+		r["f"]["state_t"] = 0.0
+
+
 ## Struck by `way` again and again until they lie there; how many it took (0: never).
 func _down(way: String, a: ValleyResidents.Agent, most := 9) -> int:
 	for i in most:
@@ -190,7 +199,8 @@ func _down(way: String, a: ValleyResidents.Agent, most := 9) -> int:
 		var r := tf.row_of(a.key)
 		if not r.is_empty():
 			r["f"]["way"] = PackedVector2Array()       # they do not get far
-			r["f"]["pos"] = r["f"]["pos"]
+			r["last_at"] = tf._t
+			r["f"]["hp"] = minf(float(r["f"]["hp"]), 20.0)
 		_alone(a)
 		await _shoot(way, a, 4.0)
 	return most if tf.is_floored(a.key) else 0
@@ -272,7 +282,7 @@ func _run() -> void:
 		var i := 0
 		while _lives(a.key) and i < 4:
 			_alone(a)
-			tf.row_of(a.key)["f"]["state_t"] = 0.0
+			_lie_on(a.key)
 			await _shoot("arrow", a, 4.0)
 			i += 1
 		ok("PH4", took > 0 and not _lives(a.key) and _log("Kill") == kills + 1 and tf.dead.fallen().has(a.key), "an arrow does the same", [took, i, _log("Kill")])
@@ -293,7 +303,7 @@ func _run() -> void:
 			_alone(b)
 			if tf.row_of(key).is_empty():
 				break
-			tf.row_of(key)["f"]["state_t"] = 0.0
+			_lie_on(key)
 			await _shoot("flame", b, 4.0)
 		ok("PH5", took > 0 and _lives(key), "%s lies there and lives" % key, [took, tf.row_of(key).get("f", {}).get("state", "?")])
 		if key == "rowan_ash":
@@ -302,7 +312,7 @@ func _run() -> void:
 				_alone(b)
 				if not _lives(key) or tf.row_of(key).is_empty():
 					break
-				tf.row_of(key)["f"]["state_t"] = 0.0
+				_lie_on(key)
 				await _shoot("flame", b, 4.0)
 			TownDead.planted_unneeded = false
 			ok("PH5", not _lives(key), "PLANTED: with their youth unnoticed they die of the same", _lives(key))

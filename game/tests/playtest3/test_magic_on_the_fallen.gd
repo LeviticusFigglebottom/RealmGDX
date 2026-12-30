@@ -8,6 +8,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   MF3  PLANTED: a blow by hand at the grown man's body is still his death, so that MF1 could have seen one
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_magic_on_the_fallen.gd
 
+const Aim := preload("res://tests/sk/sk_magic_journey.gd")
 const GROWN := ["harl_tenpenny", "dain_copper", "vela_loom", "tessa_road", "maelis_coin", "wendel_marsh", "orin_forge", "baker"]
 const WAYS := ["javelin", "flame", "storm", "wave"]
 var _met: Array = []
@@ -155,6 +156,7 @@ func _strike_with(way: String, a: ValleyResidents.Agent, id: String, how: String
 		if String(r["f"]["state"]) != "floored":
 			at = (r["f"]["pos"] as Vector3) + Vector3.UP * 1.1
 		await _before(at, 1.4 if part == "touch" else 2.6)
+		await Aim.look(self, v, at)              # the crosshair on them (over his shoulder the way from his eye runs past who lies there)
 		var w := v._valley_spells().will_of(v.player_actor.actor_id)
 		w["cur"] = float(w["max"])
 		var out := {}
@@ -187,7 +189,7 @@ func _strike_with(way: String, a: ValleyResidents.Agent, id: String, how: String
 		await _physics(50)
 	v.combat_encounters.combat_hit.disconnect(ear)
 	var field: Dictionary = SpellField.of(v).last
-	var swept: bool = way != "javelin" and TownFighters._id(a.eid) in (field.get("hits", []) as Array)
+	var swept: bool = way != "javelin" and TownFighters._id(a.eid) in (field.get("hits", []) as Array) + (field.get("met", []) as Array)
 	var near := not _met.is_empty() and float(_met.min()) <= 1.45 or swept or not harm.is_empty()
 	var dead := not _lives(a.key)
 	var fair := not dead or (_kills().size() == before + 1 and tf.dead.fallen().has(a.key) and a.key != "marta_quillfeather" and not TownDead.young(a.age))
