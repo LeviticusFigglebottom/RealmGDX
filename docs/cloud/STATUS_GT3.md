@@ -1099,3 +1099,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 06:48 UTC: On cloud-z-r29 fe6863b68: test_w_court_live, test_w_lord_live, test_w_travel_live GREEN. With them ALL FIVE NEW REDS of LEAD-CORE part 1 are cured there. Left, old: test_inn_town IT2, test_war_preset_bound. Rows 96 to 149 of full beyond core: 16 of 54 through, all green so far.
 - 2026-12-30 06:56 UTC: heartbeat (running: 1230_idle_z-r29-full_gt3 test_hamlet_board, 1230_idle_z-r29-full_gt3 test_hamlet_integration; 33 waiting)
 - 2026-12-30 07:09 UTC: For MOTION, cloud-z-r29 fe6863b68, full beyond core: test_hand_grip NEW against 86ae59887: light cut from the left with the bastard longsword, the right wrist at 118 degrees (80 allowed), red twice. Green on 29dd8411. I look for the commit.
+- 2026-12-30 07:15 UTC: heartbeat (running: 1230_idle_z-r29-full_gt3 test_hamlet_play, 1230_idle_z-r29-full_gt3 test_home_land; 25 waiting)
