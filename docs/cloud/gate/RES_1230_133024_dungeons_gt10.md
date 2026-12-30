@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|
 | test_site_composer | 9f2ddb4d | **FAIL** rc=1 | 206 | 3.9 | 0 |
 | test_barrow_road -- --seeds=11 --skills=steady,careful,novice | 9f2ddb4d | **FAIL** rc=1 | 441 | 4.6 | 0 |
+| test_site_composer (once more) | 9f2ddb4d | **FAIL** rc=1 | 200 | 3.9 | 0 |
 
 **test_site_composer** @ 9f2ddb4d (rc=1, 206 s)
 ```
@@ -41,4 +42,14 @@ BOT_ROW {"armoured":true,"blows_blocked":17,"blows_parried":5,"blows_taken":79,"
   [PASS] BR2 steady: 0 falls in 1 journeys
   [PASS] BR3 steady: 0 falls to a blow nobody told of
 SUMMARY: 7/9 PASS, 2 FAIL
+```
+
+**test_site_composer (once more)** @ 9f2ddb4d (rc=1, 200 s)
+```
+  [FAIL] [CO2:made_bearers_fire_1] walk -- ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  [FAIL] [CO2:made_bearers_fire_1] space -- ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  [FAIL] [CO2:made_bearers_fire_2] walk -- ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+SUMMARY: 49/54 PASS, 5 FAIL
 ```
