@@ -2,7 +2,7 @@
 
 ## Now (29 December)
 
-Heartbeat: 2026-12-30 01:29 UTC (running: 1230_005942_ui-final2_gt9 test_w_ledger_herbs, 1230_005942_ui-final2_gt9 test_walked_siege_journey; 26 suites waiting)
+Heartbeat: 2026-12-30 01:43 UTC (running: 1229_222413_lead-core_gt9 test_db_bosses_e2e, probe_bosses probe_gt9_bosses; 24 suites waiting)
 
 - 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
 
