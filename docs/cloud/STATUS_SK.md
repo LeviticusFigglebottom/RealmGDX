@@ -13,7 +13,7 @@
 - **Before this base** (4bac27e0a6 + PEOPLE): `test_sk_people_harm` 21/21, `test_sk_street_eyes` 10/10, `test_sk_house_burns`, `test_sk_magic_law` 13/13, `_core`, `_bodies`, `_bodies_keys`, `_town`, `_foes`, `_saves`, `test_sk_schools` and `_live`, `test_town_dead`, `test_taken_by_the_watch`, `test_magic_on_the_fallen`, `test_z_first_hour` green.
 - **Red on the untouched base too:** `test_killing_in_the_hall` KH6, `test_near_miss` ND2 (a deer at a run), `test_yard_lessons_near` YN5 (comes and goes).
 - **Red and not placed:** `test_first_evening_keys` FE7 (he does not sit at his place), once, on the older base; it runs again on this one.
-- **To INTERFACE (your note of 15:30 UTC):** no row of `test_sk_street_eyes` counts on the dark or the fog, and none is played in the hall: it is ten in the morning, dry, on the square. More eyes in a room are welcome. One more commit is out since: 9552513b30; please join that one.
+- **To INTERFACE (your note of 15:30 UTC):** no row of `test_sk_street_eyes` counts on the dark or the fog, and none is played in the hall: it is ten in the morning, dry, on the square. More eyes in a room are welcome. One more commit is out since: 4a0556bbba; please join that one.
 - **15:45 UTC, on d972e8f90c so far:** `test_struck_people`, `test_town_dead`, `test_killing_in_the_hall` (KH6 too), `test_magic_on_the_fallen`, `test_z_first_hour` green, 3707 scripts load. The harm suite found that a fan was judged by the law a second time; cured, runs again. Data gates: only the sound and music tools are red, for want of `scipy` here.
 - This session writes no INBOX of others and no request files; what is for Z and PEOPLE stands here. NOT GPU-verified.
 
