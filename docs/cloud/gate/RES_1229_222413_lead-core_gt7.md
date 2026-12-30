@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 28 to go**, GT7, 2026-12-30 02:25 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 28 to go**, GT7, 2026-12-30 02:27 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **123 green, 16 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
+- **123 green, 17 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -107,6 +107,14 @@
     - FAIL BS9 shepherd_hut from the saddle he reads where he is  ['']
     - FAIL BS11 hermit_cottage at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.3 m/s]
     - FAIL BS9 hermit_cottage from the saddle he reads where he is  ['']
+    - 86ae59887d (the owner's build): still to run
+- `zz_wait_place_bodies_stand:fairy_ring,nomad_camp,gallows_hill` rc 1, 356 s, 0 SCRIPT ERROR, peak 5022 MB, 1 beside at start
+    - FAIL BS11 fairy_ring at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.2 m/s]
+    - FAIL BS9 fairy_ring from the saddle he reads where he is  ['']
+    - FAIL BS11 nomad_camp at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.2 m/s]
+    - FAIL BS9 nomad_camp from the saddle he reads where he is  ['']
+    - FAIL BS11 gallows_hill at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.3 m/s]
+    - FAIL BS9 gallows_hill from the saddle he reads where he is  ['']
     - 86ae59887d (the owner's build): still to run
 
 ## Green
