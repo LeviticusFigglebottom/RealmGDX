@@ -8,7 +8,7 @@ extends RefCounted
 ##   asked   the key: he is nobody's cousin here, so who is right? One of three answers, once in `every` days; both remember it, the keepers speak of it,
 ##           and from the same card he goes on to the court's page
 ## Which realm and who rules is read live: where the capital goes, the hearing goes. No draws: who quarrels and about what follows the seed, the place and the day it
-## was begun. Kept in TownLifeLog.part(slot, "hearing"): told {sid: day}, said {sid: {day, case, side, a, b}}. MULTIPLAYER_READY.
+## was begun. Kept in TownLifeLog.part(slot, "hearing"): told {sid: day}, said {sid: {day, case, side, a, b, ..}}, heard {case id: how often}. MULTIPLAYER_READY.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
 const SUB := "towns/hearing.json"
@@ -19,7 +19,7 @@ const SEATS_S := 12.0                   # how often the Chronicle is asked who h
 const STEP_M := 1.7                     # the ruler before their door
 const REACH_M := 4.2
 
-static var planted := ""                # tests only: "deaf": nobody tells him; "alone": nobody comes; "everywhere": every place is a seat
+static var planted := ""                # tests only: "deaf": nobody tells him; "alone": nobody comes; "anything": a quarrel need not be true of the place
 
 var _seats: Dictionary = {}             # sid -> {realm, house, door, face, rec, hall}
 var _seats_t := 0.0
@@ -73,11 +73,49 @@ static func people(cast: Dictionary, buildings: Array, businesses: Array, at: Ve
 	return out
 
 
-## The quarrel of the place for one who had his last say on `last_day` (-1: never): another one each time.
-static func case_of(sid: String, seed_v: int, last_day: int, had: String) -> Dictionary:
-	var all: Array = doc()["cases"]
-	var i := posmod(int(RealmRng.hash_string("hearing|%d|%s|%d" % [seed_v, sid, last_day]) & 0x7fffffff), all.size())
-	return all[i] if String(all[i]["id"]) != had else all[(i + 1) % all.size()]
+## Does the place of truths `t` (truths) have what the quarrel is about?
+static func fits(c: Dictionary, t: Dictionary) -> bool:
+	var needs: Dictionary = c.get("needs", {})
+	for k: String in needs:
+		match k:
+			"near_m":
+				if float(t.get("apart_m", INF)) > float(needs[k]):
+					return false
+			"kinds":
+				if not (needs[k] as Array).any(func(x: String) -> bool: return (t.get("kinds", []) as Array).has(x)):
+					return false
+			"lacks":
+				if not t.has("kinds") or (t["kinds"] as Array).has(needs[k]):
+					return false
+			"niches":
+				if not (needs[k] as Array).has(String(t.get("niche", ""))):
+					return false
+			"water":
+				if not bool(t.get("water", false)):
+					return false
+			"foe", "ware", "custom":
+				if String(t.get(k, "")) == "":
+					return false
+			_:
+				return false
+	return true
+
+
+## The quarrel of the place for one who had his last say on `last_day` (-1: never): one that is true there (`t`), of those he heard least in this
+## journey (`heard`: id -> how often), one in `hard_in` without a good answer. {} where nothing fits.
+static func case_of(sid: String, seed_v: int, last_day: int, t: Dictionary, heard: Dictionary) -> Dictionary:
+	var h := int(RealmRng.hash_string("hearing|%d|%s|%d" % [seed_v, sid, last_day]) & 0x7fffffff)
+	var fit: Array = (doc()["cases"] as Array).filter(func(c: Dictionary) -> bool: return planted == "anything" or fits(c, t))
+	@warning_ignore("integer_division")
+	var hard := (h / 64) % int(doc()["hard_in"]) == 0
+	var of_kind := fit.filter(func(c: Dictionary) -> bool: return bool(c.get("hard", false)) == hard)
+	if of_kind.is_empty():
+		of_kind = fit
+	var least := 1 << 30
+	for c: Dictionary in of_kind:
+		least = mini(least, int(heard.get(String(c["id"]), 0)))
+	var fresh := of_kind.filter(func(c: Dictionary) -> bool: return int(heard.get(String(c["id"]), 0)) == least)
+	return fresh[h % fresh.size()] if not fresh.is_empty() else {}
 
 
 ## The words of a governor's hearing stand beside the ruler's as gov_...: the same rite, in somebody else's name.
@@ -327,9 +365,39 @@ func part_open(tl: Object, lv: Node, id: String) -> void:
 	_page(tl as TownLife, lv, id, "")
 
 
-func _case(lv: Node, sid: String) -> Dictionary:
-	var s := _said(lv, sid)
-	return case_of(sid, TownLife._seed(lv.get(&"session")), int(s.get("day", -1)), String(s.get("case", "")))
+## What is true of the place and of the two who quarrel: {kinds, niche, water, foe, ware, custom, apart_m}.
+func truths(tl: TownLife, lv: Node, sid: String) -> Dictionary:
+	var e: Dictionary = seats(tl, lv)[sid]
+	var rec: Dictionary = e["rec"]
+	if not e.has("true"):
+		var out := {"kinds": tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == sid).map(func(b: Dictionary) -> String: return String(b["kind"]))}
+		var ch: TownCharacter = TownCharacter.of(tl)
+		var c: Dictionary = ch.all(tl, lv).get(sid, {}) if ch != null else {}
+		out["niche"] = String(c.get("niche", ""))
+		out["custom"] = String(PlaceCharacter.custom_row(String(c.get("custom", ""))).get("clause", ""))
+		var wares: Array = TownNiches.niche(out["niche"]).get("wares", []) if String(out["niche"]) != "" else []
+		out["ware"] = String(wares[0]) if not wares.is_empty() and not (doc()["not_wares"] as Array).has(out["niche"]) else ""
+		var near := TownIdentity.neighbours(tl.town_of(lv, sid), tl.towns(lv), 1)
+		out["foe"] = String((near[0] as Dictionary).get("name", "")) if not near.is_empty() else ""
+		out["water"] = VillageShape.water_m(SettlementServices.design_of(lv), rec["pos"]) < float(rec.get("radius", 60.0)) + 30.0
+		e["true"] = out
+	var t: Dictionary = (e["true"] as Dictionary).duplicate()
+	var ab: Array = _pair.get(sid, [])
+	if ab.size() == 2:
+		var at := {}
+		for h: Dictionary in rec["buildings"]:
+			at[String(h["id"])] = h["pos"]
+		if at.has(String(ab[0]["home"])) and at.has(String(ab[1]["home"])):
+			t["apart_m"] = (at[String(ab[0]["home"])] as Vector2).distance_to(at[String(ab[1]["home"])])
+	return t
+
+
+func _heard(lv: Node) -> Dictionary:
+	return TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART).get_or_add("heard", {})
+
+
+func _case(tl: TownLife, lv: Node, sid: String) -> Dictionary:
+	return case_of(sid, TownLife._seed(lv.get(&"session")), int(_said(lv, sid).get("day", -1)), truths(tl, lv, sid), _heard(lv))
 
 
 func _names(tl: TownLife, lv: Node, sid: String) -> Dictionary:
@@ -339,7 +407,8 @@ func _names(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 		ab = _those(tl, lv, sid).filter(func(x: Dictionary) -> bool: return not here.has(x))
 	if ab.size() < 2:
 		ab = _those(tl, lv, sid)
-	return with_first(facts(tl, lv, sid).merged({"a": String(ab[0]["name"]), "b": String(ab[1]["name"])}))
+	var t := truths(tl, lv, sid)
+	return with_first(facts(tl, lv, sid).merged({"foe": t["foe"], "ware": t["ware"], "custom": t["custom"]}).merged({"a": String(ab[0]["name"]), "b": String(ab[1]["name"])}))
 
 
 func _page(tl: TownLife, lv: Node, sid: String, first: String) -> void:
@@ -353,7 +422,7 @@ func _page(tl: TownLife, lv: Node, sid: String, first: String) -> void:
 	if first == "" and _asks(lv, sid) and not quarrel:
 		body = word("waits", v)
 	elif first == "" and _asks(lv, sid):
-		var c := _case(lv, sid)
+		var c := _case(tl, lv, sid)
 		body = TownModel.fill(String(c["body"]), v) + "\n\n" + word("ask", v)
 		for k: String in ["say_a", "say_b", "neither"]:
 			rows.append({"id": PART + ":" + k, "text": TownModel.fill(String(c[k]), v), "enabled": true, "hint": word("hint")})
@@ -379,15 +448,18 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		return {"ok": true, "text": ""}
 	if not (k in ["say_a", "say_b", "neither"]) or not _asks(lv, sid) or not open_now(t, lv, sid) or (_pair.get(sid, []) as Array).size() < 2:
 		return {"ok": false, "text": ""}
-	var c := _case(lv, sid)
+	var c := _case(t, lv, sid)
 	var v := _names(t, lv, sid)
 	var side := String({"say_a": "a", "say_b": "b", "neither": "none"}[k])
-	(TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART).get_or_add("said", {}) as Dictionary)[sid] = {"day": TownLife.today(lv), "case": String(c["id"]), "side": side, "a": v["a"], "b": v["b"], "ruler": v["ruler"]}
+	(TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART).get_or_add("said", {}) as Dictionary)[sid] = {"day": TownLife.today(lv), "case": String(c["id"]), "side": side, "a": v["a"], "b": v["b"], "ruler": v["ruler"],
+		"town": v["town"], "foe": v["foe"], "ware": v["ware"]}
+	_heard(lv)[String(c["id"])] = int(_heard(lv).get(String(c["id"]), 0)) + 1
+	var hard := bool(c.get("hard", false))
 	var st := t.state_of(lv, hall)
 	t._pass_time(lv, 15)
-	t.apply_effects(lv, hall, st, [{"fame": 3 if side == "none" else 2}, {"friend": 3}])
+	t.apply_effects(lv, hall, st, [{"fame": 1 if hard else 3 if side == "none" else 2}, {"friend": 3}])
 	TownLifeLog.of(lv.get(&"session")).set_biz(TownLife._slot(lv), String(hall["bid"]), st)
-	_remember(lv, sid, side)
+	_remember(lv, sid, side, hard)
 	var text := TownModel.fill(String(c[side]), v)
 	last = {"did": "said", "sid": sid, "side": side, "text": text}
 	_page(t, lv, sid, text)
@@ -395,7 +467,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 
 
 ## Both think of him what they have cause to, where they are people of the store already or are made so by it.
-func _remember(lv: Node, sid: String, side: String) -> void:
+func _remember(lv: Node, sid: String, side: String, hard: bool) -> void:
 	var d: ValleyDeeds = lv.get(&"session").get(&"deeds") as ValleyDeeds
 	if d == null or d.store == null:
 		return
@@ -404,7 +476,7 @@ func _remember(lv: Node, sid: String, side: String) -> void:
 	for i in mini(2, ab.size()):
 		var them := d.person_by_key(String(ab[i]["id"]))
 		if them != 0:
-			d.store.nudge_rel(them, me, 15 if side == "none" else 60 if side == "ab"[i] else -45)
+			d.store.nudge_rel(them, me, (-15 if hard else 15) if side == "none" else (25 if hard else 60) if side == "ab"[i] else -45)
 
 
 # ------------------------------------------------------------------ what is said of it afterwards

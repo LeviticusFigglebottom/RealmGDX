@@ -1,7 +1,7 @@
 {
  "format": "realm-town-hearing",
  "schema_version": 1,
- "doc": "Cloud CT (docs/cloud/ct/FIRST_SEAT.md): where a realm is so small that its ruler lives in a village or a town, they hear their neighbours' quarrels before their own door (game/world/townlife/parts/town_hearing.gd, TownHearing). `hour`, `until`: when. `called`: when they set out, for a hundred metres are nearly an hour's walk. `crowd`: how many come besides the two who quarrel. `look`: how the ruler is dressed (ResidentLook), `gov_look`: a governor, who hears people where the country has no capital in reach; gov_...: the words for that. `off`: crises in which nobody is heard. `every`: days until the next quarrel is a new one for somebody who has had his say. `told_days`: how long the keepers speak of it. arrive: what he is told the first time he walks into the place, once: {houses} is a number in words; the second half by whether they are heard now, later today, or tomorrow. cases: {a} and {b} live there, {a1}, {b1}, {ruler1} are their first names; say_a, say_b, neither: what he says; a, b, none: what comes of it, and what is said of it later (after_...). Every other {word} is the Chronicle's.",
+ "doc": "Cloud CT (docs/cloud/ct/FIRST_SEAT.md): where a realm is so small that its ruler lives in a village or a town, they hear their neighbours' quarrels before their own door (game/world/townlife/parts/town_hearing.gd, TownHearing). `hour`, `until`: when. `called`: when they set out, for a hundred metres are nearly an hour's walk. `crowd`: how many come besides the two who quarrel. `look`: how the ruler is dressed (ResidentLook), `gov_look`: a governor, who hears people where the country has no capital in reach; gov_...: the words for that. `off`: crises in which nobody is heard. `every`: days until the next quarrel is a new one for somebody who has had his say. `told_days`: how long the keepers speak of it. arrive: what he is told the first time he walks into the place, once: {houses} is a number in words; the second half by whether they are heard now, later today, or tomorrow. hard_in: one quarrel in so many is one without a good answer (`hard`), where the place has such a one. cases: `needs` is what must be true in the place (TownHearing.truths): near_m the two live that near each other, kinds a house of business of that kind stands, lacks none does, niches what the place lives by, water a river runs by it, foe it has a neighbour of whom it has its opinion ({foe}), ware it has a ware of its own ({ware}, not in `not_wares`), custom its people keep one ({custom}). {a} and {b} live there, {a1}, {b1}, {ruler1} are their first names; say_a, say_b, neither: what he says; a, b, none: what comes of it, and what is said of it later (after_...). Every other {word} is the Chronicle's.",
  "hour": 10,
  "called": 9,
  "until": 14,
@@ -53,11 +53,14 @@
    "none": "They go off with one pair of shears between them. After a while somebody laughs over there, and somebody else tells them not to.",
    "after_a": "\"{a} has a hedge now, thanks to you. {a1} is out there every evening, picking leaves out of {b}'s gutter.\"",
    "after_b": "\"{b} has the hedge, thanks to you. {a} says good morning to it, and not to {b1}.\"",
-   "after_none": "\"You're the one with the hedge. It's down to the knee, and they can see each other. They haven't decided yet whether that was wise.\""
+   "after_none": "\"You're the one with the hedge. It's down to the knee, and they can see each other. They haven't decided yet whether that was wise.\"",
+   "needs": {
+    "near_m": 40
+   }
   },
   {
    "id": "ladder",
-   "body": "{a} lent {b} a ladder in the spring. {b1} says it was a gift, for one doesn't lend a ladder with a rung missing. {a1} says the rung was there in the spring.",
+   "body": "{a} lent {b} a ladder in the spring, for the roof of the mill. {b1} says it was a gift, for one doesn't lend a ladder with a rung missing. {a1} says the rung was there in the spring.",
    "say_a": "Say that a ladder goes home",
    "say_b": "Say that whoever mended it may keep it",
    "neither": "Ask who has the rung",
@@ -66,7 +69,12 @@
    "none": "It turns out that {ruler1} has the rung. It holds the window open. There's a long silence, and then the quarrel is over.",
    "after_a": "\"{a} got the ladder back, by your word. {b} has bought a taller one.\"",
    "after_b": "\"{b} kept the ladder, by your word. {a} borrows it every week and brings it back every time, very loudly.\"",
-   "after_none": "\"You asked who had the rung! I'd have paid to see {ruler}'s face. I did see it. I'd have paid.\""
+   "after_none": "\"You asked who had the rung! I'd have paid to see {ruler}'s face. I did see it. I'd have paid.\"",
+   "needs": {
+    "kinds": [
+     "mill"
+    ]
+   }
   },
   {
    "id": "bell",
@@ -79,7 +87,121 @@
    "none": "{ruler1} coughs, and it takes a while. \"So ordered, until Sunday,\" they say. {b1} rings a little on the way home.",
    "after_a": "\"The goat's gone, since you had the bell taken off. {a} sleeps well. {b} walks about calling it, all night.\"",
    "after_b": "\"{a} knows where that goat is at any hour, thanks to you. Ask. Go on, ask.\"",
-   "after_none": "\"{b} wore the bell till Sunday. We always knew who was coming. Some of us miss it.\""
+   "after_none": "\"{b} wore the bell till Sunday. We always knew who was coming. Some of us miss it.\"",
+   "needs": {
+    "niches": [
+     "farms",
+     "mill",
+     "orchard",
+     "sheep",
+     "herds"
+    ]
+   }
+  },
+  {
+   "id": "wash",
+   "needs": {
+    "water": true
+   },
+   "body": "{a} washes boots in the river, above the place where {b} draws water. {b1} says the soup has tasted of road since the harvest. {a1} says it's a good road.",
+   "say_a": "Say that a river belongs to everybody",
+   "say_b": "Say that soup comes before boots",
+   "neither": "Say that they should change places for a week",
+   "a": "\"To everybody,\" says {ruler1}. {b1} nods slowly, and asks {a1} to supper.",
+   "b": "{a1} is to wash further down from now on. Further down, it turns out, {ruler1} draws water too.",
+   "none": "{a1} is to draw and {b1} is to wash. Neither looks pleased. That's how one knows, says {ruler1}.",
+   "after_a": "\"{a} still washes boots up there. {b} gives soup to everybody who passes. Don't take it.\"",
+   "after_b": "\"{a} washes further down now. {ruler} has said nothing yet, but {ruler1} doesn't take soup any more.\"",
+   "after_none": "\"They did change places, thanks to you. {b} has the cleanest boots in {town}, and {a} eats at the inn.\""
+  },
+  {
+   "id": "cow",
+   "needs": {
+    "foe": true
+   },
+   "body": "{b} has bought a cow in {foe}. {a} says that nothing good ever came from {foe}, and that the cow looks at people. The cow is here. It's looking at you.",
+   "say_a": "Say that a cow from {foe} should go back to {foe}",
+   "say_b": "Say that a cow is from wherever she's milked",
+   "neither": "Ask the cow",
+   "a": "{b1} leads her off by the rope. After ten steps she lies down. \"From {foe},\" says {a1}, and is content.",
+   "b": "\"Then she's one of ours,\" says {ruler1}. {a1} walks round her once, at a distance, and asks what she gives.",
+   "none": "You ask her. It's quiet for a while. \"She has said more than the two of you,\" says {ruler1}, and closes the matter.",
+   "after_a": "\"{b} took that cow back to {foe}. They gave less for her than they'd asked. That's {foe} for you.\"",
+   "after_b": "\"{b}'s cow is still here, by your word. {a} buys the milk, says it tastes of {foe}, and has another cup.\"",
+   "after_none": "\"You're the one who asked the cow. She has been asked a good deal since. People come in from the farms.\""
+  },
+  {
+   "id": "ware",
+   "needs": {
+    "ware": true,
+    "foe": true
+   },
+   "body": "{a} has sold a stranger {ware} from {foe}, and let them think it was from {town}. {b} stood next to it and heard every word.",
+   "say_a": "Say that the stranger went away happy",
+   "say_b": "Say that a good name can be sold only once",
+   "neither": "Say that {a1} owes the money, and that {b1} should have spoken up",
+   "a": "\"Happy,\" says {ruler1}. \"And what's it like, theirs?\" {a1} looks at the ground. \"Not bad,\" says {a1}. Nobody likes to hear that.",
+   "b": "{a1} is to hang up a board that says where it's from, and asks how one spells {foe}. Nobody will tell.",
+   "none": "The stranger is long gone, so the money goes into the box by the door. {b1} asks what it's for. \"For the next time you say nothing,\" says {ruler1}.",
+   "after_a": "\"If {a} sells you {ware}, ask where it's from. Then ask again.\"",
+   "after_b": "\"{a} has a board up now, and it says {foe}. People buy it for that. We don't understand it either.\"",
+   "after_none": "\"{b} speaks up now, thanks to you. At every sale, at every stall. We'd be glad if you took it back.\""
+  },
+  {
+   "id": "flood",
+   "needs": {
+    "water": true
+   },
+   "hard": true,
+   "body": "When the river rose, {a} cut the bank. That saved the houses. It took {b}'s field, and what stood on it. {a1} would do it again. {b1} would have done it too, and that's the worst of it.",
+   "say_a": "Say that houses come before a field",
+   "say_b": "Say that a field that's taken must be paid for",
+   "neither": "Say that you don't know",
+   "a": "\"Yes,\" says {b1}, and after a while again: \"Yes.\" {b1} goes home the long way, past the field.",
+   "b": "{a1} asks how much. {b1} names a price. It's a fair one, and {a1} hasn't got it and never will have. They both knew that before they came.",
+   "none": "\"No,\" says {ruler1}. \"Nor do I.\" They stand there with you a while longer. Then they go, one after the other.",
+   "after_a": "\"{b} hasn't sown that field again. You can see the river from it now.\"",
+   "after_b": "\"{a} pays {b} a little every week. {b} has asked {a1} to stop. {a1} won't.\"",
+   "after_none": "\"That with {a} and {b} and the river isn't settled. You were honest about it. It didn't help, but they remember it.\""
+  },
+  {
+   "id": "feast",
+   "needs": {
+    "custom": true
+   },
+   "hard": true,
+   "body": "In {town}, {custom}. Since the winter {b} stays at home. There was somebody who always came along with {b1}, and who doesn't any more. {a} says that's why one comes. {b1} says that's why one doesn't.",
+   "say_a": "Say that one comes",
+   "say_b": "Say that one may stay away",
+   "neither": "Say nothing",
+   "a": "\"Tomorrow, then,\" says {b1}, to nobody. {a1} wanted to be right, and now would rather not be.",
+   "b": "\"We'll keep your place free,\" says {a1}. {b1} says that's just it.",
+   "none": "It's quiet before the door. {ruler1} looks at the step. After a while {b1} says thank you, and you don't know what for.",
+   "after_a": "\"{b} came, after you'd said it. Stood there, and went home again. We don't know if it was a good thing.\"",
+   "after_b": "\"We keep {b}'s place free, as you said. It's the one everybody looks at.\"",
+   "after_none": "\"{b} came the other day, as far as the corner. That wasn't your doing. But you were there when it was asked.\""
+  },
+  {
+   "id": "bread",
+   "needs": {
+    "lacks": "bakery"
+   },
+   "hard": true,
+   "body": "There's no bakery in {town}. All winter {a} walked for bread, for {b} as well, and asked nothing for it. Now {a1}'s knees are bad, and it's {b1}'s turn. {b1}'s back was bad all along.",
+   "say_a": "Say that one good turn asks for another",
+   "say_b": "Say that nobody can carry with a bad back",
+   "neither": "Say that you'd go yourself, if you lived here",
+   "a": "{b1} will go, and says so at once, and has to sit down on the step to say it.",
+   "b": "\"Then we'll both do without,\" says {a1}. It isn't said in anger. That would have been easier.",
+   "none": "\"If,\" says {ruler1}. It isn't meant badly.",
+   "after_a": "\"{b} fetches the bread now. It takes all morning. We hear {b1} on the road long before we see anybody.\"",
+   "after_b": "\"There's no bread at {a}'s now, or at {b}'s. They've got used to porridge. They eat it on the same bench.\"",
+   "after_none": "\"You said you'd go for the bread, if you lived here. Some of us have been wondering where one could put you.\""
   }
+ ],
+ "hard_in": 3,
+ "not_wares": [
+  "market",
+  "crossing"
  ]
 }

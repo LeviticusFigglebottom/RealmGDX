@@ -15,6 +15,8 @@ extends SceneTree
 ##        nobody from Belorgard stands behind a counter in another town (planted: Belorgard's own keepers are caught)
 ##   TT4  three towns told apart with the name hidden: different headlines, lacks, neighbours' words, specialty
 ##   per place (a = first town, b = second, c = the village):
+##   TTxR the last minute of the road before the place (the lead, 30 December): what the open road says there does not pile up unseen: at most as many as
+##        first_hour.json allows in one window (4), and never more than its paced ones (3) within ten minutes of the game
 ##   TTxA arriving shows at most two notices (feedback lines, notice cards, the arrival digest)
 ##   TTxB the market square is not twenty prompts: at most two things answer the key at any spot of it
 ##   TTxC three pieces of business: ask about the town (its own words), buy from a shelf, the thing only it has
@@ -37,7 +39,10 @@ var v: LivingValley = null
 var tl: TownLife = null
 var checks := 0
 var fails := 0
+const LAST_MIN := 45                   # a minute of walking, in minutes of the game (80 s are 66)
+
 var _notices: Array = []
+var _when: Array = []                  # the game's minute each of them came
 var _road: Dictionary = {}             # which of them came while he was in no place, nor at the edge of one
 var _last_toast := ""
 var _bar_seen := 0
@@ -62,10 +67,21 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 ## When a line came: minutes since he came into the place, and how many were counted then.
 func _mark(line: String) -> void:
 	var fh := v.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+	_when.resize(_notices.size())
+	_when[-1] = fh.now_min() if fh != null else 0
 	if fh != null:
 		if fh._in_town == "":
 			_road[_notices.size() - 1] = true
 		print("  NOTICE %s | now %d, came %d, shown since %d, in '%s'" % [line.left(40), fh.now_min(), fh.arrived_at, fh.shown_since_arrival, fh._in_town])
+
+
+## What the open road said in the last minute he walks before he is in the place: the most of it that came within `span` minutes of the game.
+static func _heap(all: Array, when: Array, from: int, road: Dictionary, came: int, last: int, span: int) -> int:
+	var on := range(from, all.size()).filter(func(i: int) -> bool: return road.has(i) and came - int(when[i]) <= last)
+	var most := 0
+	for i: int in on:
+		most = maxi(most, on.filter(func(k: int) -> bool: return int(when[k]) >= int(when[i]) and int(when[k]) - int(when[i]) < span).size())
+	return most
 
 
 static func _in_place(all: Array, from: int, road: Dictionary) -> Array:
@@ -362,6 +378,14 @@ func _run() -> void:
 		var arrived := _in_place(_notices, n0, _road)
 		if tag == "a":
 			_gate("planted", _in_place(["road", "x", "y", "z"], 0, {0: true}).size() > 2, "three notices in the place itself would be one too many")
+		var fh := v.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+		var lim := int(fh._r("notices_per_window", 4))
+		var span := int(fh._r("window_min", 10))
+		var before := range(n0, _notices.size()).filter(func(i: int) -> bool: return _road.has(i) and fh.arrived_at - int(_when[i]) <= LAST_MIN).map(func(i: int) -> String: return _notices[i])
+		var heap := _heap(_notices, _when, n0, _road, fh.arrived_at, LAST_MIN, span)
+		_gate("TT%sR" % tag, before.size() <= lim and heap <= int(fh._r("ambient_notices_per_window", 3)), "the last minute of the road before %s: %d notices, %d of them close together" % [t3["name"], before.size(), heap], str(before))
+		if tag == "a":
+			_gate("planted", _heap(["w", "x", "y", "z"], [90, 92, 94, 96], 0, {0: true, 1: true, 2: true, 3: true}, 100, LAST_MIN, span) == 4, "four at once on the road are seen")
 		_gate("TT%sA" % tag, arrived.size() <= 2, "arriving in %s (%s, %s) shows %d notices" % [t3["name"], r3.get("tier", ""), r3["culture"], arrived.size()], str(arrived))
 		var sq := await _square_prompts(_v3(c2))
 		_gate("TT%sB" % tag, int(sq["most"]) <= 2, "the square of %s: at most %d things answer the key at one spot; %d prompts across it" % [t3["name"], int(sq["most"]), (sq["prompts"] as Array).size()],

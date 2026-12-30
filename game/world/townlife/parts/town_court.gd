@@ -63,7 +63,7 @@ static func governed(realms: Array, rows: Array, notables: Array, sid: int) -> D
 		var best := [-99, 0, 0]
 		var province := int(here.get("province", 0))
 		for n: Dictionary in notables:
-			if int(n.get("liege", 0)) != int(r["id"]) or not bool(n.get("alive", true)) or String(n.get("role", "")) in ["ruler", "heir", "child"]:
+			if int(n.get("liege", 0)) != int(r["id"]) or not bool(n.get("alive", true)) or String(n.get("role", "")) in ["ruler", "heir", "child"]:      # theme-lint: ok (a key of the Chronicle's rows)
 				continue
 			if int(n.get("office", 0)) == province and province != 0:
 				gov = {"id": int(n["id"]), "name": String(n.get("name", "")), "acting": false}
