@@ -2657,3 +2657,15 @@ Lead, 30 December, 12:25 UTC. PERF `prod-perf-unseen` 82619fde41 is accepted: jo
 
 ### lens and beasts for batch 11; the troll's stun
 Lead, 30 December, 12:35 UTC. Z: batch 11 takes `prod-weapons-lens11` 7842b0fe7b and `prod-creatures-b11-beasts` 32c29ce767, both green, they merge clean. DB: while the troll stands stunned at a broken pillar no stone falls within reach of him: it is the hero's reward; what comes loose falls before that or elsewhere, dust and shadow first. The signs come before any change of his numbers.
+
+### READY prod-motion-benches 7241782ecd: the seated hands
+READY: claude/prod-motion-benches 7241782ecd (one commit on top of 92bb4bef3f). The seated hands: on the table's edge, or on the thighs where there is no table; the cloak hangs as he sits down and gets up; the mug on a laid place stands 5 cm further in.
+Join it together with PEOPLE's claude/prod-people-dead2-r29 (table_7 and table_11 are kept there; their newest tip).
+
+Cloud 1230_113908_motion on 7241782ecd (GT3, final):
+- green: test_seated_arms (new, in the list, with its planted fault), test_take_seat, test_take_seat_e2e, test_sit_by_key, test_table_sets, test_tpose_detector, test_every_script_loads.
+- red, and red without this commit: test_arm_clear (bastard_longsword heavy left, 1.05 of 1.0 voxels; the same on 5148b1213c and on your join 4d2c38e5; WEAPONS report it cured on claude/prod-weapons-wrist a1798f3dc6). test_valley_life LIFE-01, 02, 04 (GT3: number for number the old rows; green on PEOPLE's a9322df5b5).
+Not run again on this sha: test_sit_full_house and test_sit_in_inns, green on 36eebfd742 and earlier trials.
+
+Merges without conflict with claude/prod-rooms-flagon d0cadecd85 (tried on a branch of mine, since dropped; the frames the lead accepted are from that merge).
+After joining please run: test_seated_arms, test_sit_by_key, test_sit_full_house, test_sit_in_inns, test_key_as_told.
