@@ -168,6 +168,7 @@ func sync(lv: Node) -> int:
 			snap["market"] = market
 		if e.day < 0 or int(snap["day"]) > e.day:
 			n = e.advance(snap)
+			StoryWishes.poll(lv)        # once a day: what he could have by now, and nobody has told him
 		else:
 			e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	else:

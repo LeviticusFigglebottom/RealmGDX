@@ -676,7 +676,7 @@ static func validate_all() -> Dictionary:
 
 func _slot(s: int) -> Dictionary:
 	if not slots.has(s):
-		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false, "born": -1, "people_then": 0, "met": {}, "own": []}
+		slots[s] = {"runs": {}, "lead": "", "next_lead_day": -1, "renown": 0, "outbox": [], "you": "", "quiet_until": -1, "asked": false, "born": -1, "people_then": 0, "met": {}, "own": [], "wishes": {}}
 	return slots[s]
 
 
@@ -2008,8 +2008,9 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
-			"cause": String(run.get("cause_text", "")),       # why it began when it did; it stands before the journal's own line too
-			"why": (String(run.get("cause_text", "")) + " " + fmt(s, run, String(st.get("journal", "")))).strip_edges(), "clock_days": days_open(run),
+			"cause_text": String(run.get("cause_text", "")),      # why it began when it did: the journal page's first line
+			"word_from": StoryWishes.word_from(run),              # over, and somebody has a word for him: {name, where, sid, pos}
+			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
@@ -2084,7 +2085,7 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "runs": (sl["runs"] as Dictionary).duplicate(true), "lead": String(sl["lead"]),
 		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", "")),
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false)),
-		"born": int(sl.get("born", LONG_AGO)), "people_then": int(sl.get("people_then", 0)), "met": (sl.get("met", {}) as Dictionary).duplicate(true), "own": (sl.get("own", []) as Array).duplicate(true)}, false)
+		"born": int(sl.get("born", LONG_AGO)), "people_then": int(sl.get("people_then", 0)), "met": (sl.get("met", {}) as Dictionary).duplicate(true), "own": (sl.get("own", []) as Array).duplicate(true), "wishes": (sl.get("wishes", {}) as Dictionary).duplicate(true)}, false)
 
 
 const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold"]
@@ -2138,9 +2139,14 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 	slots[s] = {"runs": rs, "lead": String(dd.get("lead", "")), "next_lead_day": int(dd.get("next_lead_day", -1)),
 		"renown": int(dd.get("renown", 0)), "outbox": ob, "you": String(dd.get("you", "")),
 		"quiet_until": int(dd.get("quiet_until", 0)), "asked": bool(dd.get("asked", false)),   # a save before the first-hour rule: no quiet
-		"born": int(dd.get("born", LONG_AGO)), "people_then": int(dd.get("people_then", 0)), "met": {}, "own": []}      # and one before the second month waits for no day
+		"born": int(dd.get("born", LONG_AGO)), "people_then": int(dd.get("people_then", 0)), "met": {}, "own": [], "wishes": {}}      # and one before the second month waits for no day
 	for k: String in (dd.get("met", {}) as Dictionary):
 		slots[s]["met"][k] = [int(dd["met"][k][0]), int(dd["met"][k][1])]
+	for k: String in (dd.get("wishes", {}) as Dictionary):
+		if k in StoryWishes.IDS:                                    # (one that is no longer offered is forgotten)
+			slots[s]["wishes"][k] = (dd["wishes"][k] as Dictionary).duplicate(true)
+			slots[s]["wishes"][k]["price"] = int(dd["wishes"][k]["price"])
+			slots[s]["wishes"][k]["told_tick"] = int(dd["wishes"][k]["told_tick"])
 	for o: Dictionary in dd.get("own", []):
 		var row := o.duplicate()
 		row["id"] = int(o["id"])

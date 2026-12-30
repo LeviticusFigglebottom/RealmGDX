@@ -28,6 +28,38 @@
     "meet": "{who}{when} ({title})",
     "after": "{who} has a word for you ({title})"
   },
+  "wishes": {
+    "hand": {
+      "title": "Somebody to do the work",
+      "where": "by the log at the pens",
+      "says": "{who}: \"You do it all yourself, don't you? There's a log by the pens. Whoever sits on it wants work until the next moon, for {price}. I only mention it.\""
+    },
+    "plot": {
+      "title": "A place of your own",
+      "where": "at the staked ground",
+      "says": "{who}: \"There's a staked bit of ground, and somebody sitting by it. {price}, and then you've somewhere to put a hut. They sit there all day. Nobody has told them that nobody comes.\""
+    },
+    "horse": {
+      "title": "Something to ride",
+      "where": "at the pens",
+      "says": "{who}: \"You walk a great deal. One notices the feet. There's a beast at the pens, for {price}, that likes nearly everybody.\""
+    },
+    "house": {
+      "title": "A hut of your own",
+      "where": "at its door-hide",
+      "says": "{who}: \"You're still at the long hearth? There's a hut empty: {where}. {price}. It wants somebody who will come home to it.\""
+    },
+    "holding": {
+      "title": "Ground that others work",
+      "where": "by the tall stone",
+      "says": "{who}: \"With a pouch like yours one could have ground, and others to work it. {price} for the least of it. Ask at the tall stone. Then they bring you a share, and you find out what's wrong with their roofs.\""
+    },
+    "seat": {
+      "title": "A seat among the elders",
+      "where": "at the chief's lodge",
+      "says": "{who}: \"There's a seat among the elders that nobody has sat on since the thaw. They don't give it away. They wait and see who has earned it, and then they're surprised.\""
+    }
+  },
   "causes": {
     "our_war": "{realm} is at war with {other_realm}.",
     "heirless": "{who} leads {realm}, and has nobody to leave it to.",
