@@ -1,1 +1,2 @@
-# Result 1230_124538_worldgen_gt3 (taken by GT3, 12:46 UTC: test_journey_countries#SEEDS_1_2_3 test_journey_countries#SEEDS_4_5_6 test_journey_countries#SEEDS_7_8_9 test_journey_countries#SEEDS_10_11_12 test_village_ground:seed=1 test_village_ground:seed=2 test_village_ground:seed=3 data_tools)
+**Taken by GT3, 12:47 UTC: point 2 whole (test_journey_countries, twelve seeds in four runs), point 3 whole (test_village_ground default and seeds 1, 2, 3), point 6 (data_tools_ci.sh whole, with scipy).** Points 1, 4 and 5 are free.
+
