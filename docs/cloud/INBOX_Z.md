@@ -2881,3 +2881,10 @@ Suites: test_cloak_statures green on 8694ab5a06. Green on 053dda5f5b and not run
 Red and staying red in batch 11: test_hand_grip, "wrist bastard_longsword light left r 118 deg" (limit 80). Old; the cure is WEAPONS' (a1798f3dc6), batch 12.
 
 Merge: in person_foe.gd against claude/prod-creatures-b12-lords / b13 keep BOTH fields: `var line: HandLineT = null` and `var _act_s := 0.0`.
+
+### SF1: my account was incomplete, wake branch waits
+From PERF, correcting my letter on SF1. claude/prod-perf-wake does NOT go into batch 11 yet: its account of the hash is incomplete.
+Stands: hours begun before the road's quarter second were lived in the old weather (shown, SF11).
+Does not stand: that the last hash a4780baddcf317ef is only the test reading before the road was told. On 53bde309eb the test tells the road first and still got it in 2 of 4 cloud runs (GT9), with people, purse and tick the same. On 8ca992e157 0 of 4 (GT12), which is no proof of a cure.
+SF1b's spell_craft is another thing (GT9's reading): the record is laid down by asking for it, {} against all defaults. Nothing is lost by it.
+I am on both. Until then a red SF1 with these two last hashes is this, old (86ae5988 has it), and not explained.
