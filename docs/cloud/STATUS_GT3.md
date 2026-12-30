@@ -1042,3 +1042,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 03:15 UTC: heartbeat (running: 1230_024912_people_gt3 test_life_regard, 1229_222413_lead-core_gt3 test_border_walk_2; 35 waiting)
 - 2026-12-30 03:20 UTC: 1230_024912_people (ca231694), for which the build waits: GT3's 17 suites are done: 14 GREEN, 3 OLD reds (test_ws3_talk T3, test_valley_town_voices TV3, test_life_regard RG3b, each the same on 86ae59887), NO NEW RED. test_fix_defeat 23 of 23, test_wind_mercy_lock and test_every_script_loads green.
 - 2026-12-30 03:22 UTC: GT3 takes of 1230_032127_people (b05aa9e4): test_killing_in_the_hall test_town_dead. Results in RES_1230_032127_people_gt3.md.
+- 2026-12-30 03:22 UTC: GT3 takes of 1230_032233_people (ad7cfc7d): test_killing_in_the_hall test_town_dead. Results in RES_1230_032233_people_gt3.md.
