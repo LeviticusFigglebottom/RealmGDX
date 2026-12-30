@@ -33,6 +33,7 @@ func _ok(c: bool, what: String, more := "") -> void:
 
 
 func _initialize() -> void:
+	LordEvent.planted_cut_short = true       # (these rows bring him to a part, or to his end, by one blow; that a part does not end so is LE18's)
 	AudioServer.set_bus_mute(0, true)
 	create_timer(900.0).timeout.connect(func() -> void:
 		print("FAIL watchdog")
@@ -205,14 +206,14 @@ func _hall() -> void:
 	var h0 := hero.vitals.hp
 	var open := float(rec.reel_t)
 	_tick(bl, 2.0, func() -> bool: return not fell.is_empty())
-	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 1.0 and float(fell[0][2]) - broke < 1.5 and open > 2.0, "LE5 two strokes break it, he stands with his hands in the stone, and the roof comes 1.2 s after", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
+	_ok(ev.pieces.state.p0 == "down" and fell.size() == 1 and float(fell[0][2]) - broke > 1.4 and float(fell[0][2]) - broke < 1.8 and open > 2.0, "LE5 two strokes break it, he stands with his hands in the stone, and the roof comes 1.6 s after", "%s, open %.1f s, roof after %.2f s" % [ev.pieces.state, open, float(fell[0][2]) - broke if not fell.is_empty() else -1.0])
 	_ok(absf(hp0 - ai.hp - ai.max_hp * 0.2) < ai.max_hp * 0.03 and hero.vitals.hp == h0 and bl.fight.phase == 1, "LE5 on him who stood under it and on nobody else; and he has learnt", "he lost %.0f of %.0f, the hero %.0f, phase %d" % [hp0 - ai.hp, ai.max_hp, h0 - hero.vitals.hp, bl.fight.phase])
 	rec["db_seated"] = true
 	_put(bl, _by(bl, "p1", 40.0))
 	ev._break(rec, "p1", "stroke")
 	ev._break(rec, "p1", "stroke")
 	rec.cell = _by(bl, "p2", -20.0)
-	_tick(bl, 1.6)
+	_tick(bl, 2.0)
 	var c1 := bl.best.world_to_cell(hero.global_position)
 	_ok(fell.size() == 2 and h0 - hero.vitals.hp > 5.0 and (fell[1][1] as Array).has("hero") and not (fell[1][1] as Array).has(bl.boss_id), "LE5 planted: a hero under it is hurt, and he who is not, is not", "%.0f health, %s" % [h0 - hero.vitals.hp, fell])
 
@@ -341,6 +342,7 @@ func _his_ways() -> void:
 	var bl := _mount()
 	var mid := bl.best.world_to_cell(bl._centre_world())
 	var a := _by(bl, "p0", -24.0)
+	_shows_it_twice()
 	# LE17: what is said as a phase begins has happened
 	for deed: bool in [true, false]:
 		bl = _begun(mid, mid + Vector3(60, 0, 0))
@@ -484,3 +486,82 @@ func _his_ways() -> void:
 	_ok(asked.size() == 1 and String(asked[0][0]) == "to_stone" and left == 0 and LordEvent._theirs("res://world/dungeons/db/lord_event.gd", &"read").is_valid() and not LordEvent._theirs("res://world/dungeons/db/lord_event.gd", &"nothing_of_the_kind").is_valid()
 		and not LordEvent._theirs("res://no/such.gd", &"read").is_valid(), "LE15 on a later visit his own stone body is asked for; what is not there yet is not asked", "%s, %d boxes" % [asked, left])
 	_ok(seen == ["pillar", "rise", "", "scrape", "charge", ""], "LE15 pillar, rise, scrape, charge, each in its time and gone after it", str(seen))
+
+
+## LE18: no part ends before its own move has come twice; then it does. LE19: the charge goes to where he stood, and only what stands on that
+## line stops it. LE20: a blow with the pillar throws up stones, and its sign is said as one.
+func _shows_it_twice() -> void:
+	for cut: bool in [false, true]:
+		LordEvent.planted_cut_short = cut
+		var bl := _mount()
+		var mid := bl.best.world_to_cell(bl._centre_world())
+		bl = _begun(mid, mid + Vector3(40, 0, 0))
+		var rec := bl.boss_rec()
+		var ev := bl.event
+		_tick(bl, 0.1)
+		var at_part: Array = []
+		for part in 3:
+			bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+			at_part.append([bl.fight.phase, bool(rec.alive)])
+			if cut:
+				break
+			for n in 2:
+				ev._saw(String(bl.fight.phase_row().own))
+			ev._back = {}
+			_tick(bl, 0.1)
+			bl.best._damage_occupant(rec, (rec.ai as MonsterAI).max_hp * 0.02 / maxf((rec.ai as MonsterAI).damage_multiplier("cut"), 0.05) * 3.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+			if bool(rec.alive):
+				ev._tearing = {}
+				rec["db_seated"] = false
+				rec.reel_t = 0.0
+				_tick(bl, 0.1)
+		if cut:
+			_ok(not bool(rec.alive), "LE18 planted: where health alone counts one great blow ends it all")
+		else:
+			_ok(at_part == [[0, true], [1, true], [2, true]] and not bool(rec.alive), "LE18 no part ends before its own move has come twice, whatever the blow; then the next begins, and at the end he falls", str(at_part))
+	LordEvent.planted_cut_short = false
+	var stuck := _mount()
+	var m0 := stuck.best.world_to_cell(stuck._centre_world())
+	stuck = _begun(m0, m0 + Vector3(40, 0, 0))
+	var sr := stuck.boss_rec()
+	_tick(stuck, 0.1)
+	stuck.best._damage_occupant(sr, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+	var held := stuck.fight.phase == 0
+	_tick(stuck, 24.0, func() -> bool:
+		stuck.event._shown_own = 0                        # (his move never comes, whatever the reason)
+		return not stuck.event.owes())
+	_ok(held and not stuck.event.owes(), "LE18 and where his move does not come he can be hurt again after %.0f s" % LordEvent.OWES_AT_MOST_S)
+	LordEvent.planted_cut_short = true
+	# LE19
+	var bl := _mount()
+	var mid := bl.best.world_to_cell(bl._centre_world())
+	var stopped: Array = []
+	for lured: bool in [true, false]:
+		plan.site_id = "le_lured_%s" % lured                      # (a place of its own: the save keeps the pillar the first one split)
+		bl = _mount(false)
+		bl.engaged = true
+		bl.event._free()
+		var rec := bl.boss_rec()
+		var ev := bl.event
+		rec.cell = bl.best.paths.roomy(_by(bl, "p0", -18.0), bl.best._wide(rec))
+		var before_it := _by(bl, "p3", -26.0)                     # p3 stands behind him on the line, or he stands in the middle and it is far behind
+		_put(bl, before_it if lured else mid)
+		ev._scrape(rec, {actor = hero, slot = 0}, bl.best.sim_time)
+		_tick(bl, 6.0, func() -> bool:
+			if ev.charging == "run":
+				_put(bl, (before_it if lured else mid) + Vector3(ev._dir.z, 0, -ev._dir.x) * 40.0)
+			return ev.charging == "")
+		stopped.append(ev.pieces.count("cracked"))
+	_ok(stopped == [1, 0], "LE19 lured before a pillar he runs into it; else he runs past where the hero stood and finds none by himself", str(stopped))
+	# LE20
+	bl = _begun(mid, mid + Vector3(40, 0, 0))
+	var signs: Array = []
+	bl.best.notice_sign.connect(func(t: String, s: float) -> void: signs.append([t, s]))
+	bl._phases(bl.fight.on_hp(0.2), 0)
+	bl.event._tearing = {}
+	bl.hazards.clear()
+	bl.event._wind_up(bl.boss_rec(), "club", bl.best.sim_time)
+	var known_as := String(bl.boss_rec().tell)
+	bl.event._throws_stones(bl.boss_rec(), "club", {actor = hero, slot = 0}, bl.best.sim_time)
+	_ok(bl.hazards.size() >= 2 and bl.hazards.all(func(h: Dictionary) -> bool: return float(h.lands) - bl.best.sim_time > 1.0) and known_as == "sweep" and signs.size() == 1 and String(signs[0][0]).contains("pillar") and float(signs[0][1]) > 1.0,
+		"LE20 the pillar comes low and all round, is told as a sign with its time, and throws up stones a second before they fall", "%d stones, %s, %s" % [bl.hazards.size(), known_as, signs])

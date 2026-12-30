@@ -1,8 +1,10 @@
 extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## The three lords in the halls made for them, fought through in the living valley with the hero in the picture: one frame at each
 ## moment that matters, through his own camera. Nothing is posed: DbBossLive and LordEvent play the fight, the hero goes by his keys.
-##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side]
+##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side] [roost] [world=<seed>]
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
+## world: the troll in the place that is his in the new world of that seed (LordHalls), in place of the test's lair.
+## roost: the dragon in the roost the planner makes, with its own great body, in place of the test's hall (which is low: a small drake).
 ## cpu: on a machine without a graphics card nothing is drawn between the pictures (needs --fixed-fps; to be taken out if the game gets
 ## GPU particles). side: each moment a second time, from the side (without the words on the screen).
 
@@ -12,7 +14,7 @@ const Sluices := preload("res://world/dungeons/db/tests/test_db_lord_sluice.gd")
 
 ## The moment -> how long after it began the picture is taken (seconds). A clip's name (LordEvent.clip_of) or a word of _now.
 const MOMENTS := {
-	"troll": {"pillar": 0.5, "rise": 1.3, "tell_fists": 0.7, "cracked": 0.2, "scrape": 0.8, "charge": 0.3, "gives_ground": 0.5, "roof_down": 0.1, "tear": 1.0, "tell_club": 0.9, "to_stone": 2.0, "stone": 2.0},
+	"troll": {"pillar": 0.5, "rise": 1.3, "tell_fists": 0.7, "cracked": 0.2, "scrape": 0.8, "charge": 0.3, "gives_ground": 0.5, "roof_down": 0.1, "tear": 1.0, "tell_sweep": 0.9, "to_stone": 2.0, "stone": 2.0},
 	"dragon": {"glide": 1.0, "land": 1.0, "offer": 1.5, "tell_bite": 0.6, "tell_tail": 0.7, "breath_in": 1.5, "breath_out": 1.0, "open": 0.8, "pass": 0.5, "fire_lies": 1.0, "lie_down": 5.0},
 	"queen": {"sits": 0.5, "gets_up": 0.9, "tell_cutlass": 0.5, "tell_chain": 0.6, "water_1": 4.0, "water_2": 9.0, "swings_over": 0.55, "hangs": 1.5, "sinks": 1.5},
 }
@@ -38,6 +40,14 @@ func _kind(kind: String) -> void:
 	var sid := _sid()
 	var tier := int(_args.get("tier", "3" if kind == "dragon" else "2"))
 	var plan: Dictionary = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
+	if kind == "dragon" and _args.has("roost"):
+		plan = _in_its_roost(sid, tier)
+	if kind == "troll" and _args.has("world"):
+		var out: Dictionary = preload("res://world/dungeons/db/tests/test_db_lord_halls.gd").roster(int(_args.world), LordHalls.FROM)
+		for id: String in out.records_by_site_id:
+			if LordHalls.called(out.records_by_site_id[id]):
+				plan = (out.plans_by_site_id[id] as Dictionary).duplicate(true)
+				plan.site_id = sid
 	if plan.is_empty():
 		print("LORD FILM: no hall for ", kind)
 		return
@@ -122,6 +132,26 @@ func _kind(kind: String) -> void:
 	for k: StringName in _KEYS:
 		Input.action_release(k)
 	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state])
+
+
+## The dragon in the roost the planner makes (style roost, as lord_frames.gd takes it), its stones set in it: high enough for its own body.
+func _in_its_roost(sid: String, tier: int) -> Dictionary:
+	((SiteDungeonPlanner.theme_kinds().kinds as Dictionary)["lair"] as Dictionary)["last_style"] = "roost"
+	for s in 14:
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = sid, seed = int(_args.get("seed", "4242")) + 131 * s, kind = "lair", tier = tier, biome = "badlands"}), DungeonRoster.resolve_knobs({}))
+		var pk := DbBossBook.boss_pack(p)
+		if pk.is_empty() or String(DbBossBook.pick(p).get("id", "")) != "roost_dragon":
+			continue
+		var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
+		p.mission.boss["lord"] = {pieces = LordPieces.bow(r)}
+		var bad := LordPieces.violations(p)
+		print("LORD FILM: roost of seed +%d, %s voxels, body %s, %s" % [131 * s, (r.hi as Vector3i) - (r.lo as Vector3i), DbBossBook.body_of(p), bad])
+		if bad.is_empty():
+			(p.occupants as Dictionary).packs = [pk]
+			pk["escort"] = [0, 0]
+			p.digest = SiteDungeonPlanner.digest(p)
+			return p
+	return {}
 
 
 func _now(bl: DbBossLive, rec: Dictionary, heard: Dictionary, m: String) -> bool:

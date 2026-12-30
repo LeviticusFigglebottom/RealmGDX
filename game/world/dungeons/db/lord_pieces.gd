@@ -14,6 +14,7 @@ const S := 0.0625
 const DOWN := "down"
 const HIGH := 112                       # voxels, when neither the piece nor its room says more
 const STUMP := 9
+const GRIT := 260                          # pieces of it that run out of a roof before it comes
 
 signal changed(id: String, was: String, now: String)
 signal fell(id: String, hurt: Array)      # its roof is on the floor
@@ -102,6 +103,8 @@ static func violations(plan: Dictionary) -> Array[String]:
 	var b: Dictionary = (plan.mission as Dictionary).boss
 	var L: Dictionary = plan.levels[int(b.level)]
 	var r: Dictionary = L.rooms[String(b.room)]
+	var r0: Vector3i = r.lo                                   # (workers lay the halls out: every number here has its type, op_lint)
+	var r1: Vector3i = r.hi
 	var seen := {}
 	var boxes: Array = []
 	for p: Dictionary in of(plan):
@@ -117,7 +120,9 @@ static func violations(plan: Dictionary) -> Array[String]:
 		for what: Array in [_box(p), _rect(p.get("heap", {}))]:
 			if what.is_empty():
 				continue
-			if what[0].x < r.lo.x + 4 or what[0].y < r.lo.z + 4 or what[1].x > r.hi.x - 4 or what[1].y > r.hi.z - 4:
+			var lo: Vector2i = what[0]
+			var hi: Vector2i = what[1]
+			if lo.x < r0.x + 4 or lo.y < r0.z + 4 or hi.x > r1.x - 4 or hi.y > r1.z - 4:
 				v.append("%s:out_of_the_room" % id)
 			for e: Dictionary in L.edges:
 				if String(e.a) != String(r.id) and String(e.b) != String(r.id):
@@ -126,11 +131,15 @@ static func violations(plan: Dictionary) -> Array[String]:
 				if path.is_empty():
 					continue
 				var d: Vector3i = path[0] if String(e.a) == String(r.id) else path[-1]
-				if Vector2(d.x, d.z).distance_to(Vector2(clampf(d.x, what[0].x, what[1].x), clampf(d.z, what[0].y, what[1].y))) < 40.0:
+				if Vector2(d.x, d.z).distance_to(Vector2(clampf(d.x, lo.x, hi.x), clampf(d.z, lo.y, hi.y))) < 40.0:
 					v.append("%s:before_a_door:%s" % [id, e.id])
 		var bx := _box(p)
+		var b0: Vector2i = bx[0]
+		var b1: Vector2i = bx[1]
 		for o: Array in boxes:
-			if bx[0].x < o[1].x + 20 and bx[1].x > o[0].x - 20 and bx[0].y < o[1].y + 20 and bx[1].y > o[0].y - 20:
+			var o0: Vector2i = o[0]
+			var o1: Vector2i = o[1]
+			if b0.x < o1.x + 20 and b1.x > o0.x - 20 and b0.y < o1.y + 20 and b1.y > o0.y - 20:
 				v.append("%s:too_near_another" % id)
 		boxes.append(bx)
 	return v
@@ -469,3 +478,31 @@ func _shade(id: String, secs: float) -> void:
 	if q.is_inside_tree():
 		q.create_tween().tween_property(m, "albedo_color:a", 0.72, secs)
 	_shades[id] = q
+	# grit runs out of the roof over all of it, thicker and thicker, and lies pale on the floor: that is seen in the dark as well
+	var grit := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * S * 1.6
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.72, 0.68, 0.6)                # theme-lint: ok (dust)
+	gm.emission_enabled = true                               # (a little of its own: a warning no lamp decides about)
+	gm.emission = Color(0.3, 0.28, 0.24)                     # theme-lint: ok (dust)
+	cube.material = gm
+	mm.mesh = cube
+	mm.instance_count = GRIT
+	grit.multimesh = mm
+	q.add_child(grit)
+	var wide := Vector2(b[1] - b[0]) * S
+	var high := (_ceil - 4) * S
+	var falls_at := func(k: float) -> void:
+		var t := k * secs
+		for i in GRIT:
+			var born := secs * pow(VoxelVolume.hash3(i, 1, 9), 0.6) * 0.9
+			var x := (VoxelVolume.hash3(i, 2, 5) - 0.5) * wide.x
+			var z := (VoxelVolume.hash3(i, 3, 7) - 0.5) * wide.y
+			var y := high - 4.9 * maxf(0.0, t - born) * maxf(0.0, t - born)
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.001 if t < born else 1.0)), Vector3(x, maxf(y, 0.02), z)))
+	falls_at.call(0.0)
+	if q.is_inside_tree():
+		q.create_tween().tween_method(falls_at, 0.0, 1.0, secs)

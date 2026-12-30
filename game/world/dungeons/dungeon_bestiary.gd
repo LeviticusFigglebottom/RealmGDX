@@ -20,6 +20,7 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+signal notice_sign(text: String, lands_s: float)      # cloud DB: said just before the same line comes by `notice`: it is a blow's sign or a roof's, and worth nothing once `lands_s` have gone by
 signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
@@ -1499,7 +1500,12 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
 	raw *= float(rec.get("sf_taken", 1.0))            # cloud SK magic: a hide or armour eaten away
+	var least := float(rec.get("hp_floor", 0.0))      # cloud DB: a lord's part of the fight does not end before its own move has been seen (LordEvent)
+	if least > 0.0 and source != "room":
+		raw = minf(raw, maxf(0.0, ai.hp - least) / maxf(ai.damage_multiplier(dtype), 0.05))
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
+	if least > 0.0 and source != "room" and ai.hp > 0.0:
+		ai.hp = maxf(ai.hp, least)
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0

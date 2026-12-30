@@ -240,9 +240,9 @@
      "hook": {"read": "dodge", "guard_break": true, "windup_k": 1.8, "damage_k": 0.8, "cone_deg": 20.0, "commit_s": 0.4, "reach_add_m": 1.0, "big": true}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
-     {"at": 0.65, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
-     {"at": 0.35, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
+     {"at": 1.0, "own": "cutlass", "shows": 2, "windup_k": 1.0, "damage_k": 0.8, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
+     {"at": 0.65, "own": "chain", "shows": 2, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
+     {"at": 0.35, "own": "swings_over", "shows": 2, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
     ],
     "endings": [
      {"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"},
@@ -291,21 +291,21 @@
      "fists": {"read": "dodge", "guard_break": true, "windup_k": 1.25, "damage_k": 1.5, "cone_deg": 32.0, "commit_s": 0.45, "reach_add_m": 0.5, "big": true},
      "swing": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.05, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.4},
      "charge": {"read": "dodge", "guard_break": true, "windup_k": 1.45, "damage_k": 1.3, "cone_deg": 40.0, "commit_s": 0.45, "reach_add_m": 0.0, "big": true},
-     "club": {"read": "dodge", "guard_break": true, "windup_k": 1.55, "damage_k": 1.6, "cone_deg": 50.0, "commit_s": 0.5, "reach_add_m": 1.4, "big": true}
+     "club": {"read": "dodge", "guard_break": true, "windup_k": 1.7, "damage_k": 1.3, "cone_deg": 170.0, "commit_s": 0.6, "reach_add_m": 2.4, "big": true, "shown": "sweep", "stones": 4}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.75, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
-     {"at": 0.6, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
-     {"at": 0.3, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.0, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
+     {"at": 1.0, "own": "fists", "shows": 2, "windup_k": 1.0, "damage_k": 0.75, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
+     {"at": 0.6, "own": "charge", "shows": 2, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
+     {"at": 0.3, "own": "club", "shows": 2, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.0, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
     ],
     "endings": [
      {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
     ],
-    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "wall_s": 1.0, "miss_s": 1.0},
+    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "over_m": 3.0, "wide_k": 0.6, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "wall_s": 1.0, "miss_s": 1.0},
     "stuck_s": 2.2,
     "patience_s": 1.2,
-    "care": {"blows": [4, 2, 2], "back_m": 9.5, "mps": 6.5, "for_s": 2.2, "looks_s": 1.2, "guard_k": 0.4, "from_m": 2.5},
-    "roof": {"warn_s": 1.2, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
+    "care": {"blows": [4, 2, 2], "back_m": 9.5, "mps": 6.5, "for_s": 2.2, "looks_s": 1.2, "guard_k": 0.4, "held_blows": 3, "from_m": 2.5},
+    "roof": {"warn_s": 1.6, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
     "most_down": 3,
     "end": "stone",
     "stone_s": 3.0
@@ -429,11 +429,11 @@
      "breath": {"read": "hide", "guard_break": true, "windup_k": 1.9, "damage_k": 0.0, "cone_deg": 60.0, "commit_s": 0.5, "reach_add_m": 1.0, "big": true}
     },
     "phases": [
-     {"at": 1.0, "windup_k": 1.0, "damage_k": 0.5, "strokes": ["bite", "tail", "bite"], "room": []},
-     {"at": 0.66, "windup_k": 0.95, "damage_k": 0.55, "strokes": ["bite", "bite", "tail"], "flies": true, "room": []},
-     {"at": 0.33, "windup_k": 0.95, "damage_k": 0.6, "strokes": ["tail", "bite"], "keeps": true, "room": []}
+     {"at": 1.0, "own": "breath", "shows": 2, "windup_k": 1.0, "damage_k": 0.5, "strokes": ["bite", "tail", "bite"], "room": []},
+     {"at": 0.66, "own": "pass", "shows": 2, "windup_k": 0.95, "damage_k": 0.55, "strokes": ["bite", "bite", "tail"], "flies": true, "room": []},
+     {"at": 0.33, "own": "breath", "shows": 2, "windup_k": 0.95, "damage_k": 0.6, "strokes": ["tail", "bite"], "keeps": true, "room": []}
     ],
-    "breath": {"warn_s": 1.8, "for_s": 2.5, "tick_s": 0.25, "hurt": 7.0, "cone_deg": 60.0, "far_m": 14.0, "near_m": 0.6, "open_s": 2.0, "every_s": 8.0},
+    "breath": {"warn_s": 1.8, "for_s": 2.5, "tick_s": 0.25, "hurt": 7.0, "cone_deg": 60.0, "far_m": 13.0, "near_m": 0.6, "stays_s": 4.0, "glow_hurt": 3.0, "open_s": 2.0, "every_s": 8.0},
     "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "wide_m": 1.9, "burns_s": 60.0, "hits": 3, "fall_s": 3.0},
     "guard": {"keep_m": 6.0, "every_s": 4.5}
    }

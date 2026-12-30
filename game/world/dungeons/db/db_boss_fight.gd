@@ -94,6 +94,7 @@ func opening_room() -> Array:
 ##   cone_deg             it lands only this wide about the line he committed to (0: all round): step off the line
 ##   reach_add_m          how much further (or less) than the body's own reach: step back from a short one
 ##   commit_s             he turns after the hero until this long before it lands, then the line stands
+##   shown                the name its body and its light know it by, when that is another's ("sweep": low and all round)
 ##   big                  a stroke worth a warning: its tell is longer for one who knows the weakness
 func stroke(n: int) -> Dictionary:
 	var order: Array = phase_row().get("strokes", [])
@@ -122,7 +123,7 @@ func shape(id: String) -> Dictionary:
 		parry_reel_k = float(st.get("parry_reel_k", 1.0)), cone_deg = float(st.get("cone_deg", 0.0)),
 		reach_add_m = float(st.get("reach_add_m", 0.0)), commit_s = float(st.get("commit_s", 0.45)),
 		low = bool(st.get("low", false)), windup_k = float(st.get("windup_k", 1.0)), big = bool(st.get("big", not named and not st.is_empty())),
-		tell_min_s = float(st.get("tell_min_s", 0.0))}
+		tell_min_s = float(st.get("tell_min_s", 0.0)), shown = String(st.get("shown", ""))}
 
 
 ## The `n`th wind-up of the fight (1 = the first), its base length `base_s` (the body's own), the striker's knowledge:
