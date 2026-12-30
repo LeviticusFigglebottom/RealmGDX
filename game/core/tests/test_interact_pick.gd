@@ -125,6 +125,21 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	_ok(_id(InteractPick.choose([body, box], o, fwd)) == "body" and _id(InteractPick.choose([body, box], o, fwd, "box")) == "body" and kept == "box",
 		"he looks at the body, not the box beside it, the box held or not (planted: %s)" % kept)
 	_ok(_id(InteractPick.choose([body, box], o, box["pos"])) == "box", "turned to the box: the box")
+	# Somebody by a shrine: the shrine nearer and a few degrees beside them (QA audit 13 row 9: "Kneel", eleven times of eleven).
+	var by_it := _c("rowan", Vector3(0, 0, -2.2), false, 2.8)
+	var shrine := _c("shrine", Vector3(sin(deg_to_rad(8.0)), 0, -cos(deg_to_rad(8.0))) * 1.4, true, 2.6)
+	shrine["bias_deg"] = 40.0
+	InteractPick.planted_things_first = true
+	var knelt := _id(InteractPick.choose([by_it, shrine], o, fwd))
+	InteractPick.planted_things_first = false
+	_ok(_id(InteractPick.choose([by_it, shrine], o, fwd)) == "rowan" and _id(InteractPick.choose([by_it, shrine], o, fwd, "shrine")) == "rowan" and knelt == "shrine", "he looks at somebody by the shrine: them (planted: %s)" % knelt)
+	_ok(_id(InteractPick.choose([by_it, shrine], o, shrine["pos"])) == "shrine", "turned to the shrine: the shrine")
+	shrine["bias_deg"] = InteractPick.HARD_DEG
+	_ok(_id(InteractPick.choose([by_it, shrine], o, fwd)) == "shrine", "a hard word goes before somebody he looks at")
+	by_it["fixed"] = true
+	by_it["person"] = true
+	shrine["bias_deg"] = 40.0
+	_ok(_id(InteractPick.choose([by_it, shrine], o, fwd)) == "rowan", "somebody who stands at their post is no less a person")
 	# Two pieces of one room, each with a wish by nearness (HomeVisits): 23 degrees beside the one he looks at stands one nearer.
 	var far_shelf := _c("far", Vector3(0, 0, -1.4), true)
 	far_shelf["bias_deg"] = 6.0

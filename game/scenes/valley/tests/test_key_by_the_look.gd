@@ -7,6 +7,7 @@ extends SceneTree
 ##   KL3  a fallen man's things at his elbow do not take the key from the person he looks at; looked at, they have it
 ##   KL4  body turned wholly away and the view on the person, by the game's own controller: in third person and in first the key
 ##        is theirs; planted, in third person it is not
+##   KL7  somebody who stands by the wayside shrine and is looked at is spoken with; planted: "Kneel"
 ##   KL5  beside his horse, his eyes on her and somebody nearer at his back: the key is hers; his eyes on them, theirs. Planted, by nearness:
 ##        theirs both times
 ## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
@@ -14,6 +15,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const U := preload("res://people/tests/t_util.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 
 var lv: LivingValley
 var u: Object
@@ -91,7 +93,7 @@ func _wrongs(at: Dictionary, only := {}) -> Array:
 				n += 1
 				var got := _key()
 				var centred := float(got.get("angle_deg", 180.0)) <= InteractPick.CENTRE_DEG
-				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
+				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false)) and float(got["angle_deg"]) <= InteractPick.SAME_LINE_DEG):
 					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
 				if not at.has(String(got.get("id", ""))) and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) < m:
 					in_front[id] = "%s, %d" % [got["id"], int(String(in_front.get(id, ", 0")).get_slice(", ", 1)) + 1]
@@ -211,6 +213,7 @@ func _run() -> void:
 	var near := _pair()
 	KeyChoice.planted_elbow = false
 	u.check(near > 0, "KL2 planted: weighed as before, the neighbour answers", near)
+	_by_the_shrine()
 	_fallen()
 	await _away()
 	_beside_her()
@@ -257,6 +260,47 @@ func _two() -> void:
 	(ValleyFirstHour.of(lv) as ValleyFirstHour).set(&"_still_s", 5.0)
 	var bad := _pair()
 	u.check(bad == 0, "KL2 of two side by side the one he looks at answers, words and key alike", bad)
+
+
+## Somebody who stands by the wayside shrine, looked at from all sides: words and key are theirs (QA audit 13 row 9).
+func _by_the_shrine() -> void:
+	var sid := ""
+	var shrine := Vector3(SitePlan.SHRINE_POS.x, 0.0, SitePlan.SHRINE_POS.y)
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			var p := Vector3(shrine.x + x, 0.0, shrine.z + z)
+			p.y = lv.world.ground_y_at(p.x, p.z) + 0.05
+			for k in 4:
+				_stand(p, Vector3.FORWARD.rotated(Vector3.UP, k * PI * 0.5))
+				for c: Dictionary in lv.interact_candidates():
+					if bool(c.get("fixed", false)) and not bool(c.get("person", false)) and _off(c["pos"], shrine).length() < 3.0 and float(c.get("bias_deg", 0.0)) >= 0.0:
+						sid = String(c["id"])
+						shrine = c["pos"]
+	var count := func() -> Array:
+		var n := 0
+		var lost: Array[String] = []
+		for k in 8:
+			_a.pos = shrine + Vector3.FORWARD.rotated(Vector3.UP, k * PI / 4.0) * 0.9
+			_a.pos.y = lv.world.ground_y_at(_a.pos.x, _a.pos.z)
+			for j in 12:
+				for m: float in [1.4, 2.2]:
+					var from := _a.pos + Vector3.FORWARD.rotated(Vector3.UP, j * PI / 6.0 + 0.13) * m
+					from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+					var look := _off(_a.pos, from).normalized()
+					if rad_to_deg(look.angle_to(_off(shrine, from))) <= 1.5:
+						continue
+					_stand(from, look)
+					n += 1
+					var got := lv.interact_target()
+					if String(got.get("key", "")) != _a.key or not lv.interact_prompt().contains(String(got.get("name", "?"))):
+						lost.append("%d/%d, %.1f m: %s" % [k * 45, j * 30, m, got.get("id", "nothing")])
+		return [n, lost]
+	var now: Array = count.call()
+	InteractPick.planted_things_first = true
+	var then: Array = count.call()
+	InteractPick.planted_things_first = false
+	u.check(sid != "" and int(now[0]) > 60 and (now[1] as Array).is_empty(), "KL7 somebody by the wayside shrine (%s) is spoken with from %d places" % [sid, now[0]], now[1])
+	u.check((then[1] as Array).size() > 3, "KL7 planted: the shrine beside them has it", then[1])
 
 
 func _fallen() -> void:
