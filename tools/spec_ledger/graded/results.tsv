@@ -1,0 +1,6 @@
+test_horse_river	d972e8f90c	green	73	0	
+test_life_house_inside	d972e8f90c	red	93	0	FAIL HI0 New Journey boots; each house has an inside with a bed, a chest and a hearth  [without: ["s216172782113783831:settlement_hamlet_1_b24", "s216172782113783847:settlement_hamlet_2_b12", "s216172782113783836:settlem
+test_mouths_walked	d972e8f90c	killed	124	0	
+test_life_lines	d972e8f90c	red	176	0	FAIL LN1 one afternoon, everybody asked: under one sentence in ten from two or more mouths  [101 of 856]
+test_town_home_journey	d972e8f90c	green	171	0	
+test_life_lock_purse	d972e8f90c	green	531	0	
