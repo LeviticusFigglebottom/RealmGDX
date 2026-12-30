@@ -1161,6 +1161,11 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		unread = false
 	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
 		return
+	if in_the_thick() and unread and _hint != "" and _status_toast_lbl.text == _hint and text != "" and text != _hint and not planted_hint_stays:
+		_said_in_fight.erase(_hint)
+		_toast_waits(_hint, true)
+		_status_toast_timer = 0.0
+		unread = false
 	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text and (unread or planted_old_first):
 		_toast_waits(text)                       # (what stands there and has been read gives way, as it does in peace)
 		return
@@ -1258,6 +1263,16 @@ static var planted_old_first := false        # tests only: in a fight the last w
 ## A word that is true only now ("You wait 1 h. It is 19:01."): what pushes it off the panel ends it, for an hour later it is false.
 var _only_now := {}
 static var planted_late := false       # tests only: it waits its turn like any other
+
+
+## What can be seen of a place (a web across the way, a husk under the roof), said the common way right after this: with a blade at work it
+## steps back for whatever happens, and is told after that.
+var _hint := ""
+static var planted_hint_stays := false # tests only: it holds the panel until it is read, and his own deed waits behind it
+
+
+func note_hint(msg: String) -> void:
+	_hint = VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
 
 
 func show_toast_now(msg: String, duration := 3.5) -> void:
