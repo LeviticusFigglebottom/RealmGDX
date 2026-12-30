@@ -1,6 +1,6 @@
 # STATUS GT6 (cloud test runner: people*, dungeons*, claude/one)
 
-Heartbeat: 2026-12-30 15:43 UTC (running: 1230_153016_slopes-wf_gt6 test_work_free, 1230_153052_motion_gt6 test_shoulder_closed, 1230_153016_slopes-wf_gt6 test_slip_out; 3 suites waiting)
+Heartbeat: 2026-12-30 15:57 UTC (running: 1230_153016_slopes-wf_gt6 test_work_free; 0 suites waiting)
 
 **29 December, new session (goes before everything below).**
 - **The audit of the ten commits (fed5ee5c against 86ae5988):** gem-d and gem-h whole, 21 suites: **no row red on fed5ee5c that is not red on 86ae5988 as well.** The one red, test_town_life_journey, is the test's (`f1d0b415` mends it, one line, in neither tree); green with it.
