@@ -13,7 +13,11 @@ const TRIES := 14
 var world: Object = null
 var world_seed := 1
 var visuals := true
+var country_rev := RegionSwitch.NEAR   # the number of the journey's country (RegionSwitch)
 var hour := 12.0
+var sky := "clear"                     # the weather now (WeatherActs.state): some are not abroad in some (wilds.json `airs`)
+signal knocked(lair_id: int, at: Vector3)      # one that goes from door to door stood at this one (WildArts)
+var at_home := Callable()              # (building id) -> bool: whether anybody is in there now; unset, somebody is
 signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
 
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
@@ -34,6 +38,7 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 	world = p_world
 	world_seed = int(opts.get("world_seed", 1))
 	visuals = bool(opts.get("visuals", true))
+	country_rev = int(opts.get("country_rev", RegionSwitch._now))
 	knobs = opts.get("knobs", {}) as Dictionary
 	_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
 	_towns = opts.get("towns", []) as Array
@@ -100,12 +105,14 @@ func tick(dt: float, points: Array) -> void:
 	var reach := float(_doc["stream_m"])
 	for id: int in lairs.keys():
 		var b := lairs[id] as WildBestiary
+		b.by_day = not is_night()
+		b.sky = sky
 		var near := INF
 		for p: Vector3 in points:
 			near = minf(near, Vector2(p.x - b.centre.x, p.z - b.centre.z).length())
 		if b.alive_count() == 0:
 			cleared[id] = true
-		if near > reach + 40.0 or (b.night_only and not is_night() and near > 45.0):
+		if near > reach + 40.0 or ((b.night_only and not is_night() or kept_in(b.species)) and near > 45.0 and not visitors.values().has(b)):
 			_drop(id)
 	var built := 0
 	var r := int(ceil(reach / cell))
@@ -120,7 +127,7 @@ func tick(dt: float, points: Array) -> void:
 				if built >= LAIRS_PER_TICK or lairs.has(id) or cleared.has(id):
 					continue
 				var pl := plan(cx + dx, cz + dz)
-				if pl.is_empty() or (bool(pl.night_only) and not is_night()):
+				if pl.is_empty() or (bool(pl.night_only) and not is_night()) or kept_in(String(pl.species)):
 					continue
 				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
 					continue
@@ -129,6 +136,11 @@ func tick(dt: float, points: Array) -> void:
 
 
 const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
+
+
+## Whether the sky keeps `species` at home now.
+func kept_in(species: String) -> bool:
+	return ((_doc.get("airs", {}) as Dictionary).get(species, []) as Array).has(sky)
 
 
 func is_night() -> bool:
@@ -157,12 +169,16 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		return {}
 	var cell := float(_doc["cell_m"])
 	var c := Vector2((float(cx) + 0.5) * cell, (float(cz) + 0.5) * cell)
-	var rows := _rows(ds.biome_at(c.x, c.y))
+	var rows := _rows(land_at(c.x, c.y))
+	var mine := Rect2(float(cx) * cell, float(cz) * cell, cell, cell)
+	if rows.any(func(m: Dictionary) -> bool: return not _knocks(m).is_empty()):       # one that goes from door to door lives only where doors are, and is likely there
+		var doors := not _doors(c, cell * 0.5 + float(_knocks_far(rows))).is_empty()
+		rows = rows.filter(func(m: Dictionary) -> bool: return doors or _knocks(m).is_empty())
 	if rows.is_empty():
 		return {}
 	var weights: Array = []
 	for m: Dictionary in rows:
-		weights.append(_weight(m))
+		weights.append(_weight(m) * (KNOCKS_HERE if not _knocks(m).is_empty() else 1.0))
 	var total := 0.0
 	for w: float in weights:
 		total += w
@@ -187,9 +203,14 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		kind = "water"
 	elif (_doc["bridge_lairs"] as Array).has(lair):
 		kind = "road"
-	for t in TRIES:
+	var k := _knocks(row)
+	for t in TRIES if k.is_empty() else TRIES * 6:
 		var at := Vector2((float(cx) + cur.next_range(0.12, 0.88)) * cell, (float(cz) + cur.next_range(0.12, 0.88)) * cell)
-		if _fits(ds, at, kind, LairDress.ring_m(DungeonBestiary.creature_of(String(row["species"]))) if LairDress.wanted(DungeonBestiary.creature_of(String(row["species"]))) else 5.0):
+		if not k.is_empty():
+			var ds_near := _doors(at, float(k.far_m))
+			if ds_near.is_empty() or (ds_near[0][0] as Vector2).distance_to(at) < float(k.near_m):
+				continue
+		if _fits(ds, at, kind if k.is_empty() else "doors", LairDress.ring_m(DungeonBestiary.creature_of(String(row["species"]))) if LairDress.wanted(DungeonBestiary.creature_of(String(row["species"]))) else 5.0):
 			var res := _data().resolve_species(String(row["species"]))
 			var size := String(res.get("size", "large"))
 			var g: Array = (_doc["group"] as Dictionary).get(size, [1, 2])
@@ -202,12 +223,17 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 	return {}
 
 
+## Which land lies there (the wilds' test asks for one of its own).
+func land_at(x: float, z: float) -> String:
+	return _design().biome_at(x, z)
+
+
 ## `room`: how far out from the middle its ground must be near enough level.
 func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	if not (world.get(&"world_bounds") as Rect2).grow(-20.0).has_point(p) or p.length() < float(_doc["hub_radius_m"]):
 		return false
 	for t: Dictionary in _towns:
-		if p.distance_to(t["c"] as Vector2) < float(t["r"]) + float(_doc["town_margin_m"]):
+		if kind != "doors" and p.distance_to(t["c"] as Vector2) < float(t["r"]) + float(_doc["town_margin_m"]):
 			return false
 	for s: Variant in ds.plan.get("sites", []):
 		var sp: Variant = (s as Dictionary).get("pos")
@@ -236,6 +262,33 @@ func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	return hi - lo < (4.0 if room <= 5.0 else 5.5)
 
 
+const KNOCKS_HERE := 4.0               # how much likelier one that knocks is where there are doors
+
+
+func _knocks(row: Dictionary) -> Dictionary:
+	return ((_doc.get("arts", {}) as Dictionary).get(String(row.species), {}) as Dictionary).get("knocks", {}) as Dictionary
+
+
+func _knocks_far(rows: Array) -> float:
+	return float(rows.reduce(func(m: float, r: Dictionary) -> float: return maxf(m, float(_knocks(r).get("far_m", 0.0))), 0.0))
+
+
+## The doors of the homes of the region's settlements within `r` of `p`, the nearest first: [door, where one stands who knocks, building id].
+func _doors(p: Vector2, r: float) -> Array:
+	var out: Array = []
+	if _design() == null:
+		return out                            # raised where there is no country (raise_at)
+	for rec: Dictionary in _design().settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(p) > float(rec.get("radius", 60.0)) + r + 120.0:
+			continue
+		for h: Dictionary in rec.get("buildings", []):
+			var door: Vector2 = h["door"]
+			if String(h.get("role", "")) == "home" and door.distance_to(p) < r:
+				out.append([door, door + (door - (h["pos"] as Vector2)).normalized() * 0.9, String(h["id"])])
+	out.sort_custom(func(a: Array, q: Array) -> bool: return (a[0] as Vector2).distance_squared_to(p) < (q[0] as Vector2).distance_squared_to(p))
+	return out
+
+
 func _rows(biome: String) -> Array:
 	if not _biomes.has(biome):
 		var d: Variant = DataRoot.load_json("biomes/%s.json" % biome)
@@ -243,10 +296,36 @@ func _rows(biome: String) -> Array:
 		var own: Array = (d as Dictionary).get("monsters", []) if d is Dictionary else []
 		for m: Variant in own + ((_doc.get("also", {}) as Dictionary).get(biome, []) as Array):
 			var row := m as Dictionary
+			if not since(String(row["species"])):
+				continue
 			if not (_doc["never_ashore"] as Array).has(String(row.get("lair", ""))) and MonsterLook.has(DungeonBestiary.creature_of(String(row["species"]))):
 				out.append(row)
 		_biomes[biome] = out
 	return _biomes[biome] as Array
+
+
+## Whether this journey's country is new enough for `species` (wilds.json `since`): what lives in an older one never changes.
+func since(species: String) -> bool:
+	return country_rev >= int((_doc.get("since", {}) as Dictionary).get(species, RegionSwitch.NONE))
+
+
+## Whether it is one a country number brought (wilds.json `since`).
+func is_new_kind(species: String) -> bool:
+	return (_doc.get("since", {}) as Dictionary).has(species)
+
+
+## The planned lairs within `r` of `p`, whether anybody stands there now or not.
+func lairs_about(p: Vector2, r: float) -> Array:
+	var out: Array = []
+	if not enabled():
+		return out
+	var cell := float(_doc["cell_m"])
+	for cz in range(floori((p.y - r) / cell), floori((p.y + r) / cell) + 1):
+		for cx in range(floori((p.x - r) / cell), floori((p.x + r) / cell) + 1):
+			var pl := plan(cx, cz)
+			if not pl.is_empty() and (pl.at as Vector2).distance_to(p) < r:
+				out.append(pl)
+	return out
 
 
 ## A row's weight, turned by what the journey asked for: whimsy for the light ones, dark places for the dread.
@@ -292,9 +371,25 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	b.species = String(pl.species)
 	b.lair = String(pl.lair)
 	b.night_only = bool(pl.night_only)
+	b.by_day = not is_night()
 	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(pl.size), 15.0))
 	b.light_here = world.get(&"light_here") as LightHere       # (a torch in the night: some are drawn, some keep off)
 	add_child(b)
+	b.sky = sky
+	b.arts = (_doc.get("arts", {}) as Dictionary).get(b.species, {}) as Dictionary
+	if b.arts.has("knocks"):
+		var k: Dictionary = b.arts.knocks
+		b.reach_m = float(k.reach_m)
+		for d: Array in _doors(at, float(k.far_m)).slice(0, int(k.stops)):
+			var stand: Vector2 = d[1]
+			var door: Vector2 = d[0]
+			b.stops.append([Vector3(stand.x, float(world.call(&"ground_y_at", stand.x, stand.y)), stand.y), Vector3(door.x, c.y, door.y), String(d[2])])
+		if not b.stops.is_empty():
+			b.life = WildArts.round_of_doors.bind(b)
+			b.at_home = at_home
+			b.warned.connect(func(_sp: String, p: Vector3, how: String) -> void:
+				if how == "knock":
+					knocked.emit(id, p))
 	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
 	for rec: Dictionary in b.occupants:
 		if gone.has(int(rec.uid)):

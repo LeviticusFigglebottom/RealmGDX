@@ -1,0 +1,226 @@
+class_name WildArts
+extends RefCounted
+## What one kind of the open country does and no other (data/monsters/wilds.json `arts`, by species). Each is a rule of the fight or
+## of its night, asked by WildBestiary at its own ten steps a second; none draws a number that anything else draws.
+##
+##   calls      {from_m, to_m, every_s, shows, shows_m}   by night, unseen, it calls him from the dark; seen, it stands up and beckons (`shows`).
+##              It does not come: it waits until he is within to_m
+##   smoke      {radius_m, lasts_s, again_s, hurt}         once one of the band is hurt to `hurt` of its health or has fallen, the nearest throws wet
+##              leaves on the fire he carries: nobody on the far side of that smoke can be locked on, and the band goes round through it
+##   knocks     {reach_m, near_m, far_m, stops, waits_s, home_s}   by night it goes from door to door of the houses near its lair, knocks once at each,
+##              waits, and is home by day. WildMonsters lies its lair by doors
+##   undone_by  [kinds of harm]                            one touch of it is the end of the body; "water": rain too
+
+const KNOCK_S := 4.5                    # its clip, and when the knuckle meets the wood
+const KNOCK_AT := 1.17
+const WALK_MPS := 0.95
+const SEES_THROUGH_M := 2.4             # so near he sees a man in smoke
+const ROUND_MPS := 2.8
+const ROUND_FROM_M := 13.0              # who stands further off than this waits
+const BEHIND := 2.2                     # rad off his facing at which one that came round strikes
+
+
+static func step(b: WildBestiary, rows: Array) -> void:
+	var dt := 1.0 / b.AI_HZ
+	if b.arts.has("calls"):
+		_calls(b, rows, dt)
+	if b.arts.has("smoke"):
+		_smoke(b, rows, dt)
+	if (b.arts.get("undone_by", []) as Array).has("water") and b.sky in ["rain", "storm", "snow"]:
+		for rec: Dictionary in b.occupants:
+			if bool(rec.alive):
+				(rec.ai as MonsterAI).hp = 0.0
+				rec.alive = false
+				rec.corpse_t = 0.0
+
+
+static func _nearest(b: WildBestiary, rows: Array, from: Vector3) -> RigActor:
+	var best: RigActor = null
+	for r: Dictionary in rows:
+		var a := r.get("actor") as RigActor
+		if a != null and is_instance_valid(a) and not a.is_down() and not bool(r.get("untouchable", false)) \
+				and (best == null or a.global_position.distance_to(from) < best.global_position.distance_to(from)):
+			best = a
+	return best
+
+
+# ------------------------------------------------------------------ the voice
+
+static func _calls(b: WildBestiary, rows: Array, dt: float) -> void:
+	var c: Dictionary = b.arts.calls
+	var one := {}
+	for rec: Dictionary in b.occupants:
+		rec["shows"] = ""
+		if bool(rec.alive) and bool(rec.awake):
+			one = {}
+			b.art_t = 0.0
+			return
+		if bool(rec.alive) and one.is_empty():
+			one = rec
+	var at := b.cell_to_world(one.cell) if not one.is_empty() else Vector3.INF
+	var hero := _nearest(b, rows, at) if not one.is_empty() else null
+	var d := hero.global_position.distance_to(at) if hero != null else INF
+	if d > float(c.from_m) or b.by_day:
+		return
+	if d < float(c.shows_m):
+		one["shows"] = String(c.shows)
+		b._face(one, hero.global_position)
+	b.art_t -= dt
+	if b.art_t <= 0.0:
+		b.arts_done += 1
+		var every: Array = c.every_s
+		b.art_t = RealmRng.draw_float_range(b.world_seed, int(one.uid), RealmRng.STREAM_MON_SPAWN, 9700 + b.arts_done, 0, float(every[0]), float(every[1]))
+		b.warned.emit(b.species, at, "call")
+
+
+## How near he must come before the one that calls him stops calling (INF: it does not call).
+static func waits_until(b: WildBestiary) -> float:
+	return float((b.arts.calls as Dictionary).to_m) if b.arts.has("calls") and not b.by_day else INF
+
+
+# ------------------------------------------------------------------ the smoke
+
+static func _smoke(b: WildBestiary, rows: Array, dt: float) -> void:
+	var s: Dictionary = b.arts.smoke
+	b.art_t = maxf(0.0, b.art_t - dt)
+	b.smoke_s = maxf(0.0, b.smoke_s - dt)
+	if b.smoke_s <= 0.0 and b.smoke_fx != null:
+		b.smoke_fx.emitting = false
+		b.smoke_fx = null                   # its last wreaths blow off; it frees itself (WildSmoke)
+	if b.art_t > 0.0 or b.sky in ["rain", "storm"]:
+		return
+	var pressed := false
+	var thrower := {}
+	for rec: Dictionary in b.occupants:
+		var ai: MonsterAI = rec.ai
+		pressed = pressed or not bool(rec.alive) or ai.hp < ai.max_hp * float(s.hurt)
+	if not pressed:
+		return
+	var near := INF
+	var hero: RigActor = null
+	for rec: Dictionary in b.occupants:
+		if not bool(rec.alive) or not bool(rec.awake) or float(rec.reel_t) > 0.0 or float(rec.hold_t) > 0.0:
+			continue
+		var at := b.cell_to_world(rec.cell)
+		var h := _nearest(b, rows, at)
+		if h != null and h.global_position.distance_to(at) < near:
+			near = h.global_position.distance_to(at)
+			thrower = rec
+			hero = h
+	if thrower.is_empty() or near > 9.0:
+		return
+	var from := b.cell_to_world(thrower.cell)
+	b.art_t = float(s.again_s)
+	b.smoke_s = float(s.lasts_s)
+	b.smoke_at = from.lerp(hero.global_position, 0.45)
+	b.smoke_at.y = from.y
+	b.warned.emit(b.species, from, "smoke")
+	if b.is_inside_tree() and b.visuals_on:
+		b.smoke_fx = WildSmoke.make(float(s.radius_m), float(s.lasts_s))
+		b.add_child(b.smoke_fx)
+		b.smoke_fx.global_position = b.smoke_at
+
+
+## Whether smoke stands between `eye` and `p`, or round `p`; not for one he could touch.
+static func hidden(b: WildBestiary, eye: Vector3, p: Vector3) -> bool:
+	if b.smoke_s <= 0.0 or eye.distance_to(p) < SEES_THROUGH_M:
+		return false
+	var r := float((b.arts.smoke as Dictionary).radius_m)
+	var a := Vector2(eye.x, eye.z)
+	var c := Vector2(p.x, p.z)
+	return Geometry2D.get_closest_point_to_segment(Vector2(b.smoke_at.x, b.smoke_at.z), a, c).distance_to(Vector2(b.smoke_at.x, b.smoke_at.z)) < r
+
+
+## One the smoke hides uses it: round to where he does not look. True when that was this step.
+static func goes_round(b: WildBestiary, rec: Dictionary, rows: Array) -> bool:
+	if b.smoke_s <= 0.0 or not bool(rec.alive) or not bool(rec.awake) or float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0 or (rec.ai as MonsterAI).state == &"telegraph":
+		return false
+	var me := b.cell_to_world(rec.cell)
+	var hero := _nearest(b, rows, me)
+	if hero == null or not hidden(b, hero.global_position, me):
+		return false
+	var hp := hero.global_position
+	var from := Vector3(me.x - hp.x, 0.0, me.z - hp.z)
+	var facing := hero.global_transform.basis.z
+	facing.y = 0.0
+	if from.length() > ROUND_FROM_M or facing.angle_to(from) > BEHIND:
+		return false
+	var side := signf(facing.cross(from).y) if absf(facing.cross(from).y) > 0.01 else (1.0 if int(rec.uid) % 2 == 0 else -1.0)
+	var r := maxf(from.length() - ROUND_MPS * 0.6 / b.AI_HZ, SEES_THROUGH_M + 0.4)       # nearer with every step of the way round
+	var want := hp + from.normalized().rotated(Vector3.UP, side * ROUND_MPS / b.AI_HZ / r * 2.0) * r
+	var go := Vector3(want.x - me.x, 0.0, want.z - me.z).limit_length(ROUND_MPS / b.AI_HZ)
+	rec.cell = b._move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + go / b.S)
+	b._face(rec, hp)
+	return true
+
+
+# ------------------------------------------------------------------ the round of the doors
+
+## Whether any of `residents` (a settlement's cast with today's hours, TownCity.household_today) is at home in `bid` at `hour`.
+static func anybody_in(residents: Array, bid: String, hour: int) -> bool:
+	return residents.any(func(r: Dictionary) -> bool: return String(r.get("home", "")) == bid and SettlementDoors.place_at(r, hour) == ["home", bid])
+
+
+## The same of the house `bid` of the country, asked of the town's own day.
+static func somebody_home(lv: Node, bid: String) -> bool:
+	var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits if lv != null and is_instance_valid(lv) else null
+	var h := hv.town_house(lv, bid) if hv != null else {}
+	if h.is_empty():
+		return false
+	var cast := TownCity.household_today(lv, h["rec"], bid, hv._cast(lv, h))
+	return anybody_in(cast.get("residents", []), bid, int(TownLife.hour_of(lv)))
+
+
+## `life` of one that knocks (WildBestiary): b.stops are the places before the doors, [stand, door, building id].
+static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
+	var dt := 1.0 / b.AI_HZ
+	var k: Dictionary = b.arts.knocks
+	if not rec.has("round"):
+		rec["round"] = {"i": 0, "wait": 3.0, "side": 1.0 if int(rec.uid) % 2 == 0 else -1.0, "since": 0.0, "due": -1.0}
+	var r: Dictionary = rec["round"]
+	if float(r.due) >= 0.0:
+		r.due = float(r.due) - dt
+		if float(r.due) < 0.0:
+			b.warned.emit(b.species, b.cell_to_world(rec.cell), "knock")
+	while int(r.i) < b.stops.size() and float(r.since) == 0.0 and b.at_home.is_valid() and not bool(b.at_home.call(String(b.stops[int(r.i)][2]))):
+		r.i = int(r.i) + 1                    # nobody is in: there he does not knock
+	var homeward := b.by_day or int(r.i) >= b.stops.size()
+	if float(r.wait) > 0.0 and not (b.by_day and int(r.i) < b.stops.size()):
+		r.wait = float(r.wait) - dt
+		rec.doing = "rest" if homeward and Vector3(rec.cell).distance_to(Vector3(rec.home)) * b.S < 1.0 else "stand"
+		return
+	var to := Vector3(rec.home) if homeward else b.world_to_cell(b.stops[int(r.i)][0] as Vector3)
+	var d := Vector3(to.x - float(rec.cell.x), 0.0, to.z - float(rec.cell.z))
+	r.since = float(r.since) + dt
+	if d.length() * b.S < 0.35:
+		r.since = 0.0
+		if homeward:
+			r.i = b.stops.size() if b.by_day else 0
+			r.wait = float(k.home_s)
+			rec.doing = "rest"
+			return
+		b._face(rec, b.stops[int(r.i)][1] as Vector3)
+		rec.seen_clip = "knock"
+		rec.seen_s = KNOCK_S
+		rec.seen_t = 0.0
+		r.due = KNOCK_AT
+		r.wait = KNOCK_S + float(k.waits_s)
+		r.i = int(r.i) + 1
+		return
+	if float(r.since) > 150.0 and not homeward:       # no way to that one
+		r.since = 0.0
+		r.i = int(r.i) + 1
+		return
+	rec.doing = "walk"
+	var before := Vector3(rec.cell)
+	var step := minf(d.length(), WALK_MPS / b.AI_HZ / b.S)
+	var side := float(r.side)
+	if fmod(float(r.since), 70.0) > 69.9:
+		r.side = -side                        # not that way round
+	for i in 8:                               # round what stands in his way, always the same way: a man who turned back at each corner stays before the wall
+		var dir := d.normalized().rotated(Vector3.UP, side * i * PI / 6.0)
+		var there := b._move_clamped(rec, before, before + dir * step)
+		if Vector2(there.x - before.x - dir.x * step, there.z - before.z - dir.z * step).length() < 0.35:
+			rec.cell = there
+			rec.yaw = lerp_angle(float(rec.yaw), atan2(dir.x, dir.z), 0.3)
+			return
