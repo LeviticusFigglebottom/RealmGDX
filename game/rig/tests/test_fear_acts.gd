@@ -147,7 +147,7 @@ func _run() -> void:
 func _alike() -> void:
 	var fig := _figure()
 	var an: RigAnimator = fig[1]
-	var body := RigAnimator.new(an.style, ActionFSM.new())
+	var body := RigAnimator.new(an.style, ActionFSM.new(an.style))
 	body.leg_k = an.leg_k
 	body.hips_rest = an.hips_rest
 	body.weapon_stance = an.weapon_stance
