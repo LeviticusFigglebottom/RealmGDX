@@ -701,7 +701,18 @@
   "clerks_page": "a page of the clerk's list",
   "drawn_nail": "a nail out of a door",
   "nail_ring": "a ring twisted out of a nail",
-  "planed_curl": "a long curl of planed wood"
+  "planed_curl": "a long curl of planed wood",
+  "burners_glove": "a charcoal burner's left glove",
+  "coal_ear": "a small black wooden ear",
+  "ringing_coal": "a piece of charcoal that rings",
+  "coat_button": "a button from a very good coat",
+  "lords_hammer": "a mason's hammer",
+  "sky_crust": "half a crust, very old",
+  "star_cuff": "a cuff with writing on it",
+  "star_tube": "a brass tube with a glass in it",
+  "box_label": "a label from a box",
+  "spring_soap": "a thin piece of soap",
+  "toll_token": "a brass toll token"
  },
  "templates": {
   "shrine": {

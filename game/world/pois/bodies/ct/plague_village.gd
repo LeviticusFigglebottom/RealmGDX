@@ -62,7 +62,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.disc("plank", c.cx - 34, c.cz + 92, 7.0, c.gy + 7, c.gy + 7, 1)
 	B.box(c, PoiCanvas.METAL, -34 - 8, 8, 92, -34 + 8, 8, 92)
 	B.box(c, PoiCanvas.METAL, -34, 8, 84, -34, 8, 100)
-	if c.gore != "off" and not laid:
+	if c.gore != "off" and not laid and not free:      # (last of the throws)
 		for q2 in (3 if c.gore == "low" else 5):
 			shrouded(c, c.rint(-9, 9), 8 + q2 * 15, c.gore == "full")
 	if laid:

@@ -2555,7 +2555,18 @@
   "clerks_page": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "\"All of them.\" It stands on every line, and the writing grows smaller towards the bottom.", "stack": 20, "unique": true},
   "drawn_nail": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Four inches, made by hand, and driven in askew, by somebody who could not see properly just then.", "stack": 20, "unique": true},
   "nail_ring": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It is the first try. It was too large for her, and he said that you might have it, for the walk.", "stack": 20, "unique": true},
-  "planed_curl": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It came out from under a door. It is all in one piece, and smells as if it had been cut this morning.", "stack": 20, "unique": true}
+  "planed_curl": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It came out from under a door. It is all in one piece, and smells as if it had been cut this morning.", "stack": 20, "unique": true},
+  "burners_glove": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "Black outside, and quite clean within. The right one has gone home.", "stack": 20, "unique": true},
+  "coal_ear": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It came off by itself, and she says that you are to have it. It weighs nothing. One finds oneself telling it things.", "stack": 20, "unique": true},
+  "ringing_coal": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "If one taps it with a fingernail it gives a clear note, like a glass. A piece only does that when nobody has been in a hurry.", "stack": 20, "unique": true},
+  "coat_button": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It came off in your hand, on the way down. He was holding on rather hard.", "stack": 20, "unique": true},
+  "lords_hammer": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It has knocked off a whole stair, from above. One could put something up with it.", "stack": 20, "unique": true},
+  "sky_crust": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was shared out on the last step. It is harder than the tower was.", "stack": 20, "unique": true},
+  "star_cuff": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "\"Not by itself.\" The writing shakes, though it was a good firm step.", "stack": 20, "unique": true},
+  "star_tube": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "If one looks through it at anything at all, one sees whether it is by itself.", "stack": 20, "unique": true},
+  "box_label": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "\"To my brother.\" \"To my sister.\" Each is crossed out for the other, eleven times, and there is no room left on it.", "stack": 20, "unique": true},
+  "spring_soap": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It was held out to you, a hand's breadth beside where you were. It smells of the mare.", "stack": 20, "unique": true},
+  "toll_token": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "A hand held up on the one side. On the other somebody has scratched a turnip.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
