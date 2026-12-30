@@ -1317,6 +1317,98 @@
      ],
      "hair_style": "long"
     }
+   },
+   "queen": {
+    "kit": {
+     "pieces": {
+      "boots": 3,
+      "sash": true,
+      "bracers": "gear_leather",
+      "jerkin": "gear_leather"
+     },
+     "ramps": {
+      "tunic": [
+       [
+        "#cfc8b8",
+        "#a8a294",
+        "#7f7a70",
+        "#5a564f"
+       ],
+       7
+      ],
+      "trous": [
+       [
+        "#3a3633",
+        "#2b2826",
+        "#1e1c1b",
+        "#141312"
+       ],
+       7
+      ],
+      "trim": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       7
+      ],
+      "sash_cloth": [
+       [
+        "#7e2222",
+        "#621a1b",
+        "#481414",
+        "#320e0f"
+       ],
+       7
+      ],
+      "metal": [
+       [
+        "#c79a3e",
+        "#94702a",
+        "#634a1c"
+       ],
+       4
+      ],
+      "over": [
+       [
+        "#5d5a36",
+        "#49472b",
+        "#363420",
+        "#252416"
+       ],
+       7
+      ]
+     },
+     "over": "coat"
+    },
+    "weapon": "falchion",
+    "tier": "steel",
+    "acc": {
+     "hat": ""
+    },
+    "person": {
+     "sex": "f",
+     "wealth": "wealthy",
+     "culture": "fenfolk"
+    },
+    "sculpt": {
+     "eyepatch": true,
+     "scar": true,
+     "hair": [
+      "#8d8a83",
+      "#6b6862",
+      "#4b4945",
+      "#33312e"
+     ],
+     "hair_style": "long"
+    },
+    "by_name": true,
+    "line": true,
+    "ends": [
+     "taken_out",
+     "sinks"
+    ]
    }
   },
   "grave_robbers": {

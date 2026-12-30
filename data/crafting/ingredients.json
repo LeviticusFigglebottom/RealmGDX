@@ -1521,6 +1521,56 @@
    }
   },
   {
+   "id": "live.catch",
+   "kind": "ingredient",
+   "category": "meat",
+   "tier": 1,
+   "matter": {
+    "name": "organic",
+    "props": {
+     "phase": "solid",
+     "density": 1.0,
+     "ignite": 300,
+     "fuel": 0.5,
+     "porosity": 0.4,
+     "burn_into": "ash",
+     "shades": "food_meat"
+    }
+   },
+   "food": {
+    "nutrition": 0.75,
+    "fat": 0.3,
+    "moisture": 0.6,
+    "sweet": 0.0,
+    "salty": 0.05,
+    "sour": 0.0,
+    "bitter": 0.0,
+    "savoury": 0.7,
+    "pungent": 0.0,
+    "toxicity": 0.25,
+    "potency": 0.0
+   },
+   "spoil_days": 6,
+   "cook_window_c": [
+    70,
+    230
+   ],
+   "economy": {
+    "good": "meat_fish",
+    "tags": [
+     "food"
+    ],
+    "value": 0.8
+   },
+   "sources": {
+    "biomes": {
+     "*": 0.6,
+     "lakeland": 0.8,
+     "salt_marsh": 0.7
+    }
+   }
+  },
+  {
    "id": "fish.lean",
    "kind": "ingredient",
    "category": "fish",

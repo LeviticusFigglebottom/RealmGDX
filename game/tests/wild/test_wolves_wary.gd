@@ -76,13 +76,15 @@ func _run() -> void:
 	await p.frames(1)
 	var near := _nearest(ce, v.player_actor.global_position)
 	var t_off := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t_off < 60000:           # (frames are short without a screen: until they are off, a minute at most)
+	var went_s := 0.0                                      # by the pack's own clock: a slow machine gives it four seconds in a minute
+	while went_s < 30.0 and Time.get_ticks_msec() - t_off < 300000:
 		await p.frames(1)
+		went_s += minf(root.get_process_delta_time(), 0.1)
 		sprang = sprang or _angry(ce)
 		if _nearest(ce, v.player_actor.global_position) > 25.0:
 			break
 	var gone := _nearest(ce, v.player_actor.global_position)
-	_gate("WW2", gone > 25.0 and gone > near and not sprang, "he comes on, and they go off", "%.1f m, then %.1f m" % [near, gone])
+	_gate("WW2", gone > 25.0 and gone > near and not sprang, "he comes on, and they go off", "%.1f m, then %.1f m after %.1f s of theirs (%.0f s here)" % [near, gone, went_s, (Time.get_ticks_msec() - t_off) / 1000.0])
 	# a man who limps, met anew
 	for w: Dictionary in ce.get(&"_wolves"):
 		w.erase("wary")
