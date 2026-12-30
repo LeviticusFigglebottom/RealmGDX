@@ -9,6 +9,7 @@ signal asked(what: StringName, socket: ItemSocket)     ## &"use" (double click, 
 signal given(data: Dictionary, socket: ItemSocket)     ## something was dropped on it
 
 const Art := preload("res://ui/kit/ui_art.gd")
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const MATERIAL := "forge_iron"  # theme-lint: ok (ui art material id)
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
@@ -56,7 +57,7 @@ func show_item(it: ItemModel, p_count := 1) -> ItemSocket:
 	icon_key = GearIcon.key_of(it)
 	count = p_count
 	bad = it != null and String(it.condition.get("state", "sound")) in ["damaged", "broken"]
-	tooltip_text = GearCatalog.title(it) if it != null else tooltip_text
+	tooltip_text = ScreenWords.noun(GearCatalog.title(it)) if it != null else tooltip_text
 	_fit()
 	queue_redraw()
 	return self

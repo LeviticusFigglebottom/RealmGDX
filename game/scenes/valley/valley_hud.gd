@@ -573,7 +573,7 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 			_weapon_show_s = WEAPON_SHOW_S
 		_weapon_name = active_title.strip_edges()
 		if _weapon_lbl != null:
-			_weapon_lbl.text = _weapon_name
+			_weapon_lbl.text = ScreenWords.noun(_weapon_name)
 	for i in _weapon_slots.size():
 		var short_txt := String(slot_labels[i]) if i < slot_labels.size() else ""
 		_weapon_slots[i].configure(short_txt, _slot_key_text(i + 1), (i + 1) == active_slot_num)
@@ -590,7 +590,7 @@ func set_quick_bar(cells: Array[Dictionary], in_hand_title: String = "") -> void
 			_weapon_show_s = WEAPON_SHOW_S
 		_weapon_name = in_hand_title.strip_edges()
 		if _weapon_lbl != null:
-			_weapon_lbl.text = _weapon_name
+			_weapon_lbl.text = ScreenWords.noun(_weapon_name)
 	for i in mini(_weapon_slots.size(), cells.size()):
 		_weapon_slots[i].show_cell(cells[i], _slot_key_text(i + 1))
 
@@ -1040,7 +1040,7 @@ func set_vitals(
 	if _focus_bar != null:
 		_focus_bar.set_ratio(_vitals_focus)
 	if _weapon_lbl != null and _weapon_lbl.text != _weapon_name:
-		_weapon_lbl.text = _weapon_name
+		_weapon_lbl.text = ScreenWords.noun(_weapon_name)
 	if _condition_lbl != null:
 		var clean_cond := condition_tag.strip_edges()
 		if _condition_lbl.text != clean_cond:
@@ -1989,7 +1989,7 @@ func _build_hud() -> void:
 	# 18 du: at 14 the weapon in hand was the smallest text on the HUD and did not read at 1080p.
 	_weapon_lbl = _hud_label(18, _Art.FONT_LABEL, _Metrics.FLOOR_BODY)
 	_weapon_lbl.name = "WeaponInHand"
-	_weapon_lbl.text = _weapon_name
+	_weapon_lbl.text = ScreenWords.noun(_weapon_name)
 	_weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_weapon_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_weapon_lbl.clip_text = true

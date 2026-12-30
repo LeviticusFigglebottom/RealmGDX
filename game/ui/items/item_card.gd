@@ -16,7 +16,7 @@ const BAND_WORDS := {"crude": "items.item_card.rough_work", "common": "items.ite
 ## opts: {rival: ItemModel (what is worn in its place), count, price: String, note: String, slot: int}
 static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> void:
 	var slot := int(opts.get("slot", 0))
-	var head := Page.line(GearCatalog.title(it) + (" (%d)" % int(opts["count"]) if int(opts.get("count", 1)) > 1 else ""), "HeadingLabel")
+	var head := Page.line(ScreenWords.noun(GearCatalog.title(it)) + (" (%d)" % int(opts["count"]) if int(opts.get("count", 1)) > 1 else ""), "HeadingLabel")
 	head.name = "CardItemTitle"
 	box.add_child(head)
 	box.add_child(Page.line(kind_line(it), "SubtitleLabel"))
@@ -41,11 +41,11 @@ static func fill(box: VBoxContainer, it: ItemModel, opts: Dictionary = {}) -> vo
 				continue
 			r["value"] = float(r["value"]) * share
 			r["text"] = "%.0f" % float(r["value"])
-		grid.add_child(_cell(String(r["label"]), true))
-		grid.add_child(_cell(String(r["text"]), false))
+		grid.add_child(_cell(ScreenWords.noun(String(r["label"])), true))
+		grid.add_child(_cell(_unit_said(String(r["text"])), false))
 		grid.add_child(_cell(_against(r, other.get(String(r["key"]), {})), false, true))
 	if not other.is_empty():
-		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": rival.display_name}), "SubtitleLabel"))
+		box.add_child(Page.line(ScreenWords.w("items.item_card.set_against_your", {"display_name": ScreenWords.noun(rival.display_name)}), "SubtitleLabel"))
 	for w: String in TableRules.card_lines(opts.get("ledger", null), it):      # cloud W: how a dish keeps, what it does
 		box.add_child(Page.line(w))
 	for w: String in warnings(it):
@@ -63,6 +63,12 @@ static func work_words(s: String) -> String:
 		if line.begins_with(m + " at "):
 			return ScreenWords.said(BY_HAND[m])
 	return line.substr(0, 1).to_upper() + line.substr(1)
+
+
+## "12 health", "60 degrees": the number as it stands and its unit in words.
+static func _unit_said(text: String) -> String:
+	var at := text.find(" ")
+	return text if at < 0 else text.left(at + 1) + ScreenWords.noun(text.substr(at + 1))
 
 
 static func _cell(text: String, grow: bool, small := false) -> Label:

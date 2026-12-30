@@ -558,7 +558,7 @@ func _rebuild_sell_entries() -> void:
 			"key": "item:%d" % it.item_id,
 			"kind": "item",
 			"item_id": it.item_id,
-			"label": GearCatalog.title(it),
+			"label": ScreenWords.noun(GearCatalog.title(it)),
 			"count": 1,
 			"sell_price_cp": sell_p,
 			"stolen": it.is_stolen(),

@@ -954,7 +954,7 @@ func _render_equip_grid() -> void:
 		k.tooltip_text = String(d["label"])
 		k.show_item(_cached_equip_map.get(uid, null))
 		if k.item != null:
-			k.tooltip_text = "%s: %s" % [d["label"], GearCatalog.title(k.item)]
+			k.tooltip_text = "%s: %s" % [d["label"], ScreenWords.noun(GearCatalog.title(k.item))]
 		k.accepts = func(data: Dictionary) -> bool:
 			var it := _ledger.get_item(player_slot, int(data["item_id"])) if _ledger != null else null
 			return it != null and GearCatalog.slots_for(it).any(func(s: String) -> bool: return s in (d["fallbacks"] as Array))

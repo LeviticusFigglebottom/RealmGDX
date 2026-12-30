@@ -123,7 +123,7 @@ func set_loadout(lo: WeaponLoadoutController, keys: bool, in_hand := 0) -> void:
 	else:
 		weapons.visible = vitals.visible
 	_sig = sig
-	weapon_name.text = title
+	weapon_name.text = VH.ScreenWords.noun(title)
 	for i in _slots.size():
 		_slots[i].configure(labels[i], VH._slot_key_text(i + 1) if keys else "", i + 1 == lit)
 
@@ -141,7 +141,7 @@ func _feed_cells(cells: Array[Dictionary], title: String, keys: bool) -> void:
 	else:
 		weapons.visible = vitals.visible
 	_sig = sig
-	weapon_name.text = title
+	weapon_name.text = VH.ScreenWords.noun(title)
 	for i in mini(_slots.size(), cells.size()):
 		_slots[i].show_cell(cells[i], VH._slot_key_text(i + 1) if keys else "")
 
