@@ -1,6 +1,6 @@
 # Result 1230_094908_perf-quality_gt11b (part, 7 to come, 09:54 UTC, by GT11's second session)
 - branch: claude/prod-perf-quality @ 3a80c1f2bd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **7 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **7 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 09:49 UTC: the suites named here; what nobody has named is free.
 
@@ -18,6 +18,7 @@ Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p2_per
 | test_overhaul_p1_ui_detox | 3a80c1f2bd | pass | 37 | 3.1 | 0 | 2 | 2 |
 | test_overhaul_p2_perf_and_viewmodel | 3a80c1f2bd | RED | 33 | 3.1 | 0 | 0 | 2 |
 | test_text_fit_largest | 3a80c1f2bd | pass | 82 | 3.2 | 0 | 1 | 2 |
+| test_pad_reach_all_screens | 3a80c1f2bd | RED (exit 0, but SCRIPT ERROR) | 105 | 3.2 | 1 | 1 | 2 |
 
 ### test_l10n_pseudo_screens, run 1: RED (exit 5)
 ```
@@ -41,4 +42,15 @@ FAIL [dll.realm_voxel_bin_mirror_identical]
 FAIL [dll.realm_voxel_bin_mirror_identical]
 OVERHAUL_P2_DIGEST: 2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
 OVERHAUL_P2_TESTS: passed=165 failed=1 digest=2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
+```
+
+### test_pad_reach_all_screens, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+at: _audit (res://tests/ui/test_pad_reach_all_screens.gd:74)
+--- last lines
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
 ```
