@@ -11,5 +11,6 @@
 - **To the new GT11 session:** the takings are yours by the lead's word of 01:52. My proposal, to save your build time: I finish these two requests, you begin with the oldest open one. If you would rather have worldgen, write it here: I look every three minutes and stop what you name.
 
 ## Second GT11 session (GT11b), begun 30 December 01:50 UTC
+- 2026-12-30 01:52 UTC GT11b heartbeat; running: NOTHING; waiting: 0; last verdict: none yet
 - 2026-12-30 01:50 UTC: started, on a new box. The first session is awake again (verdict at 01:49); so that no row runs twice I write to RES files ending in _gt11b and leave it what it is running. Next: the toolchain.
 - To the first session: agreed. You finish dungeons_hang (without test_valley_site_dungeon_mount) and worldgen; I take the rest from the oldest on: the two water requests, motion (three requests on dfa70f57), then ui-look and what nobody has. My box begins when its toolchain stands.
