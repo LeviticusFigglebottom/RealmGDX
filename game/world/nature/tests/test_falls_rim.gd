@@ -7,6 +7,8 @@ extends SceneTree
 ##   FR3 they stand on the ground of the rim, none in the air and none buried
 ##   FR4 the still water above the falls ends at the ground's own line: no wet cell lies beside a dry one whose ground is under the water.
 ##       Planted: the water cut three metres from the river's bank line, whatever the ground does there
+##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
+##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every fourth stone only; all of them 0.5 m up
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -18,6 +20,7 @@ extends SceneTree
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const G := preload("res://world/nature/ground_carpet.gd")
+const Rock := preload("res://world/nature/falls_rock.gd")
 const FALLS := Rect2(-116, -192, 68, 34)
 const FROM := 16                       # floats to a plant
 const PER_M := 2.0
@@ -146,6 +149,36 @@ func _map(lv: LivingValley, f: VoxelTerrainField) -> void:
 		print("FAIL-LIST %.2f %s" % [f.z0 + (float(lj) + 0.5) * 0.5, row])
 
 
+## [share of the seam with a stone near it, stones off the ground, stones under the sheet]
+func _fallen(nodes: PackedFloat32Array, tops: PackedFloat32Array, stones: Array, lift: float) -> Array:
+	var w := int(Rock.GRID.size.x / Rock.CELL)
+	var seam := 0
+	var near := 0
+	for j in range(24, int(Rock.GRID.size.y / Rock.CELL) - 3):
+		for i in range(3, w - 3):
+			var x := Rock.GRID.position.x + (float(i) + 0.5) * Rock.CELL
+			var z := Rock.GRID.position.y + (float(j) + 0.5) * Rock.CELL
+			var away := absf(x + 84.75) - 7.25
+			var y := Rock._at(nodes, x, z)
+			if away < 0.8 or away > Rock.GROWS_M or y < -1.3 or tops[j * w + i] - y > 0.05 or absf(Rock._at(nodes, x + 0.3, z) - Rock._at(nodes, x - 0.3, z)) > 0.75 \
+					or absf(Rock._at(nodes, x, z + 0.3) - Rock._at(nodes, x, z - 0.3)) > 0.75:
+				continue
+			if maxf(maxf(tops[j * w + i + 1], tops[j * w + i - 1]), maxf(tops[(j + 1) * w + i], tops[(j - 1) * w + i])) - y < 0.05:
+				continue
+			seam += 1
+			for st: Array in stones:
+				if Vector2((st[0] as Vector3).x - x, (st[0] as Vector3).z - z).length() < 0.8:
+					near += 1
+					break
+	var off := 0
+	var wet := 0
+	for st: Array in stones:
+		var p: Vector3 = st[0]
+		off += int(absf(p.y + lift - Rock._at(nodes, p.x, p.z)) > 0.25)
+		wet += int(absf(p.x + 84.75) < 7.25)
+	return [float(near) / maxf(float(seam), 1.0), off, wet, seam]
+
+
 func _run() -> void:
 	var dir := OS.get_user_data_dir().path_join("falls_rim")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -192,6 +225,16 @@ func _run() -> void:
 		_map(lv, f)
 	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
 	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
+	var nodes := f.collision_heights()
+	var got: Dictionary = Rock.build(nodes)
+	var stones: Array = got["rubble"]
+	var tops := Rock._tops(nodes, got["beds"])
+	var laid := _fallen(nodes, tops, stones, 0.0)
+	_ok(float(laid[0]) > 0.66 and laid[1] == 0 and laid[2] == 0, "FR5 %d stones: %.2f of the %d cells of the seam have one near, %d off the ground, %d under the sheet" % [stones.size(), laid[0], laid[3], laid[1], laid[2]])
+	var fourth: Array = []
+	for k in range(0, stones.size(), 4):
+		fourth.append(stones[k])
+	_ok(float(_fallen(nodes, tops, fourth, 0.0)[0]) < 0.66 and _fallen(nodes, tops, stones, 0.5)[1] == stones.size(), "FR5 planted: every fourth stone, and all half a metre up: each is told")
 	await Lib.close(self, lv)
 	print("test_falls_rim: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)

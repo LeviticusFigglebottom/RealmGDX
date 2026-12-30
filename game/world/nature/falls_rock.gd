@@ -96,6 +96,7 @@ static func build(nodes: PackedFloat32Array) -> Dictionary:
 		RockBody._stone(buf, shapes, xf, half, RockBody._cut(half, 0.66, k * 7, 11, SEED), false)
 	for k in NOTCHES.size():
 		wedge(buf, shapes, k)
+	var beds := v.duplicate()                                    # (without the stones laid on them: `_joined` writes into it)
 	var tops := _tops(nodes, v)
 	var trees: Array = []
 	for k in LEDGES.size():
@@ -110,8 +111,64 @@ static func build(nodes: PackedFloat32Array) -> Dictionary:
 		var xf := Transform3D(Basis(Vector3.UP, clampf(turn if is_finite(turn) else 0.0, -0.6, 0.6)), Vector3(lx, ly - half.y, lz))
 		RockBody._stone(buf, shapes, xf, half, RockBody._cut(half, 0.93, k * 7, 41, SEED), true)
 		trees.append(Vector3(lx + (0.5 if k == 1 else -0.4), ly - 0.05, lz))
+	var fallen := _rubble(nodes, tops)
+	for k in fallen.size():
+		var st: Array = fallen[k]
+		var at: Vector3 = st[0]
+		var r: float = st[1]
+		var half := Vector3(r * lerpf(0.85, 1.35, RockBody._h(k, 3, SEED + 70)), r * lerpf(0.65, 1.0, RockBody._h(k, 4, SEED + 70)), r)
+		var tip := Vector3(RockBody._h(k, 5, SEED + 70) - 0.5, RockBody._h(k, 6, SEED + 70) * TAU, RockBody._h(k, 7, SEED + 70) - 0.5) * Vector3(0.5, 1.0, 0.5)
+		RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), at + Vector3(0.0, half.y * 0.35, 0.0)), half, RockBody._cut(half, 0.72, k * 7, 71, SEED), false)
 	var all := _joined(arrays, RockBody._arrays(buf))
-	return {"arrays": all, "shapes": shapes, "faces": faces, "growth": _growth(_tops(nodes, all[Mesh.ARRAY_VERTEX])), "trees": trees}
+	var growth := _growth(_tops(nodes, all[Mesh.ARRAY_VERTEX]))
+	for k in fallen.size():                                      # earth gathers between them, and in it something grows
+		if RockBody._h(k, 8, SEED + 70) < 0.3:
+			var by: Vector3 = fallen[k][0]
+			var u := RockBody._h(k, 9, SEED + 70)
+			growth.append(["fern" if u < 0.6 else "sedge", by.x + (u - 0.5) * 0.5, by.y, by.z + 0.25, u * TAU, lerpf(0.6, 1.0, u), lerpf(0.6, 1.0, u), u])
+	return {"arrays": all, "shapes": shapes, "faces": faces, "growth": growth, "trees": trees, "rubble": fallen, "beds": beds}
+
+
+## [[place on the ground, half its breadth], ..]: what broke off the beds lies at their foot. Pebbles and stones along the seam where a bed
+## goes into the ground (it was a sawtooth of two skins), more of them the higher the face, and a block before every corner that stands
+## upright: a corner of two bare walls was a ruler's.
+static func _rubble(nodes: PackedFloat32Array, tops: PackedFloat32Array) -> Array:
+	var w := int(GRID.size.x / CELL)
+	var d := int(GRID.size.y / CELL)
+	var out: Array = []
+	var blocks: Array[Vector3] = []
+	for j in range(3, d - 3):
+		for i in range(3, w - 3):
+			var x := GRID.position.x + (float(i) + 0.5) * CELL
+			var z := GRID.position.y + (float(j) + 0.5) * CELL
+			var away := maxf(absf(x + 84.75) - 7.25, 0.0)
+			var y := _at(nodes, x, z)
+			if away < 0.8 or away > GROWS_M or z > -159.0 or z < -176.5 or y < -1.3 or tops[j * w + i] - y > 0.05:
+				continue                                     # (a cell of the ground itself, over the pool)
+			if absf(_at(nodes, x + 0.3, z) - _at(nodes, x - 0.3, z)) > 0.75 or absf(_at(nodes, x, z + 0.3) - _at(nodes, x, z - 0.3)) > 0.75:
+				continue                                     # nothing lies on so steep a bank
+			var tall := 0.0
+			var walls := 0
+			for q: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var up := tops[(j + q.y) * w + i + q.x] - y
+				tall = maxf(tall, up)
+			for q: Vector2i in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+				walls += int(tops[(j + q.y) * w + i + q.x] - y > 0.9)
+			var u := RockBody._h(i, j, SEED + 71)
+			var at := Vector3(x + (u - 0.5) * 0.2, y, z + (RockBody._h(i, j, SEED + 72) - 0.5) * 0.2)
+			if tall < 0.05:
+				# Out from a corner: the wall is over one diagonal only, and both straight sides are free.
+				if walls == 1:
+					var room := true
+					for b in blocks:
+						room = room and b.distance_to(at) > 1.6
+					if room:
+						blocks.append(at)
+						out.append([at, lerpf(0.30, 0.48, u)])
+				continue
+			if u < (0.22 if tall < 0.6 else 0.42):
+				out.append([at, lerpf(0.09, 0.17, u * 2.4) if tall < 0.6 else lerpf(0.12, 0.30, RockBody._h(i, j, SEED + 73))])
+	return out
 
 
 static func _joined(a: Array, b: Array) -> Array:
