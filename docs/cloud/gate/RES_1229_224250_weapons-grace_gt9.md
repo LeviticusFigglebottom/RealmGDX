@@ -6,6 +6,7 @@
 **test_fix_defeat does not compile on 1ca5d13b8: its line 359 names ScreenWords without a preload; test_every_script_loads is red by the same.** The test's fault, not the game's. The branch's newer head 2fc6087fa3 adds that one line: test_fix_defeat and test_every_script_loads run on it below (tag "mended").
 test_defeat_frame's DF3 measures time: its first run here had two games beside it. GT10 saw the sister commit 13c50cfae pass alone (178 s). It runs once more here with nothing beside it (tag "alone").
 test_fix_defeat DW1 (and DB1's skip): the wolves do not down him in the test's 150 seconds. That is the real clock, and two games stood beside it (795 s in all). The new grace does run out by itself in 8 s, by reading living_valley.gd:5975, so it need not be the branch's. No verdict until it has run alone (tag "alone").
+test_defeat_frame alone on 2fc6087f: DF3 127 ms of CPU against 100 (393 with two games beside it). A number of this cloud box, no verdict: GT10 had the sister commit 13c50cfae green alone, 121 ms under load.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
