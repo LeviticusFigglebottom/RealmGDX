@@ -4,6 +4,8 @@
 
 **Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_valley_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
+- **test_big_foe_camera: still 53 of 58 red, the same count as on 9bdfbfca** (GT12, twice, 1230_030317), so nothing since has moved it. 51 are BC1, one BC3, one BC5 ("he is gone: 0.00, then 0.00, turn 0.00"). What fails is nearly always the same: the foe's left hand (`weapon_l`) in his `rear` and `rear2` poses is hidden from the lens at 0.6 to 1.0 m. Such figures 53 times over speak for one cause, the new rear poses or the lens itself, and not for 53. The suite is not on cloud-z-r29, so there is no base to compare with.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_big_foe_camera | a5859c32 | **FAIL** rc=53 | 78 | 3.2 | 0 |
