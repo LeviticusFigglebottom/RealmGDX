@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 12 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **58 suites green, 6 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **58 suites green, 7 red at the first run, 12 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 2 name(s) not on the commit asked, not run.
 
@@ -81,6 +81,7 @@
 | test_pleas_play | 6cde8006 | **FAIL** rc=4 | 189 | 4.7 | 0 |
 | test_story_ends_by_keys | 6cde8006 | pass | 56 | 3.3 | 0 |
 | test_villain_ears | 6cde8006 | pass | 40 | 3.1 | 0 |
+| test_wild_scenic_stand | 6cde8006 | **FAIL** rc=1 | 1656 | 5.8 | 0 |
 | test_region_left_behind | 6cde8006 | pass | 458 | 5.9 | 0 |
 | test_home_town | 6cde8006 | pass | 104 | 3.1 | 0 |
 | test_rooms_kinds_1 (once more) | 6cde8006 | **FAIL** rc=1 | 166 | 3.2 | 0 |
@@ -163,6 +164,16 @@ FAIL PP3 F5 and F9 in the middle --
 FAIL PP4 a week later -- 
 PASS PP5 0 SCRIPT ERROR -- []
 FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
+```
+
+**test_wild_scenic_stand** @ 6cde8006 (rc=1, 1656 s)
+```
+FAIL ST3 letter_trees in the saddle  [up true, rode to 1.3 m, down false, '[@interact] Dismount at the trees with letters on']
+FAIL ST4 letter_trees by night  [00:00, 3.0 m short, '[@interact] Rein in at the trees with letters on', 0 lights]
+FAIL ST2 petal_weir on foot by day  [seen from 45 m false, 3.0 m short, '[@interact] Rein in at the weir of petals' | By the end you have a voice like a clerk. It is quieter than when you began. (Quiet dead: trouble on the road is less likely to find you.)]
+FAIL ST3 petal_weir in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 petal_weir after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998 }", "used": "[\"sc:answering_hollow|call\", \"sc:bell_field|ring\", \"sc:chamois_stair|sit\", \"sc:letter_trees|under\", \"wc:sc:answering_hollow:-620_-416|reveal\", \"wc:sc:bell_field:950_66|reveal\", \"wc:sc:chamois_stair:953_-228|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998 }", "used": "[]", "place": "{  }" }]
+PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
 ```
 
 **test_rooms_kinds_1 (once more)** @ 6cde8006 (rc=1, 166 s)
