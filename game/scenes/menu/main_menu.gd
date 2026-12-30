@@ -352,7 +352,7 @@ func _play_menu_foley(action: StringName = &"button_click") -> Dictionary:
 		return {"ok": false, "source": "none"}
 	var was_muted := AudioServer.is_bus_mute(0)
 	var s_val := schema_config.active_seed if schema_config != null else 42
-	var rec := sound_bank.play_ui(action, s_val, player_slot, SoundBank.BUS_SFX, 0.0, 1.0)
+	var rec := sound_bank.play_ui(WorldAudioBridge.UI_FOLEY_CUES.get(action, action), s_val, player_slot, SoundBank.BUS_SFX, 0.0, 1.0)
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 	if bool(rec.get("ok", false)) or rec.has("resolved_name"):

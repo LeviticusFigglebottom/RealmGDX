@@ -2890,7 +2890,7 @@ func _on_lock_on_missed(_sl: int) -> void:
 		return
 	_lock_miss_ms = now_ms
 	if sound_bank != null:
-		sound_bank.play_ui(&"ui_refuse", 0x5EED, local_slot)
+		sound_bank.play_ui(&"ui_click", 0x5EED, local_slot)
 
 
 var _inn_spike_frames := 0
