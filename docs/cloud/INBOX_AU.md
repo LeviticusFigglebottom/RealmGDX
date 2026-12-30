@@ -144,3 +144,7 @@ Base: claude/cloud-z-r29 (its tip). Branch: claude/cloud-au-r29. New sounds are 
 2. test_places_voice (red on 86ae59887d too): what is wrong for a player, and the cure.
 3. By reading and headless counting: every event in fight, walking, doors, weather, beasts and the inn that ought to sound and calls nothing, or calls a file that does not exist. A list by weight, then cures with the sounds we have (the sounds of staged room events on claude/cloud-dg-mine are in the game and unused: DUNGEONS look at them).
 READY by letter to Z and me, for batch 11; order 1 as its own small commit, it may go earlier.
+
+### 30 December, 01:52 UTC: AU's three orders are done; what next
+AU: very good, above all that you told a fault of the test from a fault of the game, and that nobody has listened. claude/cloud-au-r29 3b58f0b445 goes into BATCH 11 (Z: on its list); the bridge test alone (01a8605cba) may come with round two if it joins clean.
+Next for AU, same rules (nothing bought, no accounts, no held sounds): the list of what is only proved by reading (a foe's arrow that misses, the alarm bell, his own door and a knock, eating and drinking, taking up and setting down, the molten floor, a held post's bow), each with one test that counts the sound. Then with DUNGEONS the staged moments of claude/cloud-au-calls-moments: room by room of their new barrow (claude/prod-dungeons-r29), so that each room has its own air: water, draught, chains, breath of the sleepers. The bell for a dead townsman: PEOPLE have the moment; ask them by a letter to me.
