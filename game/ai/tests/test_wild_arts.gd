@@ -5,6 +5,7 @@ extends SceneTree
 ##   WA3  the dead man goes to the doors by night, knocks once at each and is home by day
 ##   WA6  by daylight somebody speaks of the knock
 ##   WA4  water ends a dust devil at one touch, and so does the rain that comes over it
+##   WA7  who knocks lives alone, who calls in a borrowed voice with one other at most; a snatcher has a snatcher's life and blow, not a griffin's
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -71,6 +72,7 @@ func _run() -> void:
 	_water()
 	_talk_of_it()
 	_told()
+	_how_many()
 	_hero.queue_free()
 	_wild.teardown()
 	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
@@ -221,3 +223,31 @@ func _told() -> void:
 			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
 			_ok(said and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is spoken of%s" % [sp, art, " and heard" if heard.has(art) else ""])
 			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)
+
+
+func _how_many() -> void:
+	var most := {}
+	for f: String in DirAccess.get_files_at(DataRoot.path("world/region_biomes")):
+		var doc: Variant = DataRoot.load_json("world/region_biomes/" + f)
+		for m: Dictionary in (doc as Dictionary).get("monsters", []) if doc is Dictionary else []:
+			if String(m.species) in ["vrykolakas", "bone_coyote"]:
+				most[m.species] = maxi(int(most.get(m.species, 0)), int((m.get("n", [1, 99]) as Array)[1]))
+	_ok(int(most.get("vrykolakas", 99)) == 1 and int(most.get("bone_coyote", 99)) == 2, "WA7 the dead man is alone in his crypt, the coyotes are two at most %s" % str(most))
+	var hers := _strength("harpy_flock", 31)
+	var griffin := _strength("griffin", 32)
+	_ok(hers[0] < griffin[0] * 0.7 and hers[1] < griffin[1] * 0.9 and is_equal_approx(hers[2], griffin[2]), "WA7 a snatcher is weaker than a griffin and as quick (life, blow, pace %s against %s)" % [hers, griffin])
+	var rows := (EncounterTuning.doc().encounters as Dictionary).barrow.species as Dictionary
+	var own: Dictionary = rows.harpy_flock
+	rows.erase("harpy_flock")
+	var bare := _strength("harpy_flock", 33)
+	rows["harpy_flock"] = own
+	_ok(bare[0] >= griffin[0] * 0.99, "WA7 planted: without her own row she would have a griffin's life (%.0f)" % bare[0])
+
+
+## [life, blow, pace] of one of them as it stands in the open country.
+func _strength(species: String, key: int) -> Array:
+	var b := _band(species, 1, key)
+	var rec: Dictionary = b.occupants[0]
+	var out := [(rec.ai as MonsterAI).max_hp, float(((rec.ai as MonsterAI).species_data.stats as Dictionary).damage), float(rec.pace)]
+	_wild.send_away(b)
+	return out
