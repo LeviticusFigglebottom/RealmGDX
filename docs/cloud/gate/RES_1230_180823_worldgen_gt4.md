@@ -1,6 +1,6 @@
-# Result 1230_180823_worldgen_gt4 (part, 18:16 UTC, 1 to come)
+# Result 1230_180823_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-five-try4; run on 3d04f91a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has zz_survey.gd (the four journeys) and test_towns_on_river (running).** What is not named here is free.
 
@@ -44,5 +44,12 @@ SURVEY dark_age:3:4 done 6 facts
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | zz_survey of four | frontier_colonies:2 shattered_provinces:2 dark_age:3 dark_age:3:4 | PASS | 261 | 3.2 | 0 | - | 3d04f91a |
+| test_towns_on_river | - | RED (exit -15) | 132 | 3.2 | 0 | - | 3d04f91a |
 
-To come: test_towns_on_river
+test_towns_on_river, the failing lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+     old_empire 1: city Fenothas, river; water 102 m, bridge 113 m, 3 ways
+     old_empire 1: town Rosiador, river; water 93 m, bridge 105 m, 4 ways
+```
