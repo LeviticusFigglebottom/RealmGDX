@@ -11,7 +11,36 @@
   - **SF1, the Chronicle's hash: the road's weather.** ValleyWeRoads looks at the sky every quarter second and tells the Chronicle (`set_road_weather`) when it has changed. The test jumps to ten o'clock and asks for the wait to dusk right after; whether the look falls in between decides whether the Chronicle hears of ten o'clock's mud (it stays "since 2878381" or becomes "since 2879161"). Put at chosen moments: 0 to 0.75 s after the jump gives 0x467ae27a7a4bd623 (5 lives of 5), 1.0 to 3.25 s gives 0xc57438fe3d153018 (5 of 5). Of the 18 chunks of the snapshots only RWTH (road weather), JRNL and SCHD (the command and its counter) differ: no history, no person, no price. Fifteen idle seconds after the wait change nothing.
   - The third hash, 0xa4780baddcf317ef, came once in 14 ordinary runs here, and not in the 6 of them that kept snapshots. Very likely the same call a minute off; **that one I have not shown.**
   - In the game: whoever rests within that quarter second after a jump of hours leaves the Chronicle with the older road weather until he wakes. Small; one line (`ValleyWeRoads.of(host).tick()` before a passage begins) would close it.
-  - A cured copy runs now, four times.
+  - **A cure for `game/tests/life/test_sleep_frame.gd`, tried four times: 15 of 15 three times; without it, one run of 14 was whole.** The planted fault SF2 still bites. For X or Z to take:
+```
+83c83,85
+< 					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(s[1][k], "", true).hash()
+---
+> 					var text := JSON.stringify(_same_to_the_minute(String(k), s[1][k]), "", true)
+> 					DF._texts[text.hash()] = text
+> 					out["%s/%s/%s" % [c["tag"], s[0], k]] = text.hash()
+100a103
+> 	ValleyWeRoads.of(v).tick()            # the Chronicle hears of this hour's roads now, not when the next look falls due (a quarter second)
+350a354,370
+> 
+> 
+> ## A section without what hangs on the sky's own minute, which runs on with real seconds after the wake (SF1 allows it three):
+> ## when he heard of a traveller; and the craft's page before its first word is the same as no page.
+> static func _same_to_the_minute(k: String, part: Variant) -> Variant:
+> 	if not part is Dictionary:
+> 		return part
+> 	if k == "road_life":
+> 		var out := (part as Dictionary).duplicate(true)
+> 		for m: Dictionary in (out.get("met", {}) as Dictionary).values():
+> 			m.erase("first")
+> 			m.erase("last")
+> 		return out
+> 	if k == "spell_craft" and int(part.get("casts", 0)) == 0 and (part.get("forms", []) as Array).is_empty() and (part.get("schools", []) as Array).is_empty() \
+> 			and int(part.get("licence_until", -1)) == -1 and not bool(part.get("warned", false)):
+> 		return {}
+> 	return part
+```
+  - **Not cured, and open: the fourth run had SF1 red by the PEOPLE's hash after the third night** (3382736733 against 4112562445, the same two values as in GT5's run 1 of RES_1230_133408_perf-sleepab; Chronicle, purse and tick the same). Seen once in some twenty runs here; what differs is not known. Whoever wants it: keep the text of `v.session.deeds.store.snapshot()` beside its hash.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
