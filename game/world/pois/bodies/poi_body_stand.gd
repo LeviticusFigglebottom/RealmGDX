@@ -30,6 +30,7 @@ var state_of := Callable()               # (place id) -> {state, marks, facts}: 
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
+var elsewhere: Dictionary = {}           # "<id>/<hook>" -> msec until: a moment (PlaceMoment) has them somewhere else just now
 var _night := 0.0
 var _hour := 12.0
 var _wind := WIND_CALM
@@ -572,7 +573,8 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
 		var here := d < PEOPLE_M and not PoiSky.gone_in(String(r["kind"]), sky_at(id)) and hour_in(_hour, float(hs[0]), float(hs[1])) and String(made.get("state", "intact")) in (w.get("states", ["intact", "occupied"]) as Array) \
-				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false)))
+				and (not w.has("mark") or bool((made.get("marks", {}) as Dictionary).get(String(w["mark"]), false))) \
+				and int(elsewhere.get(pid, 0)) < Time.get_ticks_msec()
 		if here and not (u["people"] as Array).has(pid):
 			var at := hooks_of(id, String(w["hook"]))
 			if at.is_empty():

@@ -201,7 +201,7 @@ func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
 	m.doc = doc_of(kind)
 	var st: Dictionary = pl.store(p_lv).place(id)
 	if not st.has(TALE):
-		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list, kind)
+		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list + ValleyPlaces.nest_bodies(pl.wn, pl.nest_list), kind)
 	m.tale = int(st[TALE])
 	m.node = Node3D.new()
 	m.node.name = "Moment_" + kind

@@ -147,13 +147,15 @@ func _card_at(p: Variant, id: String, wear: Dictionary) -> String:
 			if await _stand_near(p, at, yaw, 30.0):
 				break
 	await _up(p, pl, id)
-	var title := String((pl.wp.places[String(pl.plan_row(id)["poi"])] as Dictionary)["title"]).trim_prefix("the ")
+	var row_e := pl.wp.places[String(pl.plan_row(id)["poi"])] as Dictionary
+	var title := String(row_e["title"]).trim_prefix("the ")
+	var bare := String(row_e.get("template", "")) == "nest"      # a den's kind lent to a place: that card has no rows (a real den has its own card, test_place_moments_dens.gd)
 	for _i in 4:
 		await _come(p, at)
 		await p.key("E")
 		await p.frames(6)
 		var text := _card_words(v)
-		if "leave" in p.card_ids() and text.containsn(title):
+		if ("leave" in p.card_ids() or bare and p.card_ids().is_empty()) and text.containsn(title):
 			return text
 		print("    not its card: '%s', prompt '%s'" % [text.left(160).replace("\n", " "), p.hud_prompt()])      # somebody met him there first
 		if "leave" in p.card_ids():
