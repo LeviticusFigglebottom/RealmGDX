@@ -32,6 +32,7 @@ const POINT_REACH_M := 2.2
 const PLACE_CLEAR_VOX := 24.0
 const HELD_S := 1.0e9
 const SEEN_MORE_M := 0.2              # a blow hurts a hand's breadth beyond what is drawn
+var _string := 0                       # blows since he last stood and breathed
 var _recover0 := -1.0                 # his body's own pause after a blow
 const TURN_S := 2.6                   # a phase's face is turned in this long (the clip `signature` of a body that has faces)
 
@@ -584,10 +585,14 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 			rec["blow_yaw"] = float(rec.yaw)
 	rec["blow_low"] = bool(w.get("low", false))
 	rec["stroke"] = String(w.stroke)
-	if not LordBowls.of(plan).is_empty():       # in a hall laid by hand his great blow costs him his breath: that is when one strikes him
+	if not LordBowls.of(plan).is_empty():       # in a hall laid by hand he strikes in strings, and then stands and breathes: that is when one strikes him, or drinks
 		if _recover0 < 0.0:
 			_recover0 = float(rec.recover_s)
-		rec.recover_s = _recover0 + (float(DbBossBook.rules().get("spent_s", 0.0)) if bool(w.get("big", false)) else 0.0)
+		_string += 1
+		var spent := bool(w.get("big", false)) or _string >= int(DbBossBook.rules().get("string", 3))
+		rec.recover_s = _recover0 + (float(DbBossBook.rules().get("spent_s", 0.0)) if spent else 0.0)
+		if spent:
+			_string = 0
 
 
 ## The shorter of his plain and his heavy blow, from his middle.

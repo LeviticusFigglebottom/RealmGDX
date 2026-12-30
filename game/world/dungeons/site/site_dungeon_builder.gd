@@ -1551,17 +1551,18 @@ class _B extends RefCounted:
 		lanes.append_array(legs)
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
+		var low := bool(rm.get("relief", false))              # a floor laid lower by hand is no hole: no causeway goes over it
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))
 		if turned:
-			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
-			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
+			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
+			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
 			return
-		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
-		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
+		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
+		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
 
-	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array) -> void:
+	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array, low := false) -> void:
 		for z in range(maxi(r.position.y, 2), mini(r.end.y, size.z - 2)):
 			for x in range(maxi(r.position.x, 2), mini(r.end.x, size.x - 2)):
 				var skip := false
@@ -1572,6 +1573,8 @@ class _B extends RefCounted:
 				if skip:
 					continue
 				vol.fill_column(x, z, fy, mini(size.y - 2, fy + hh - 1), 0)
+				if low and air(x, fy - 1, z) and (solid(x, fy - 5, z) or solid(x, fy - 9, z)):
+					continue
 				if air(x, fy - 1, z):
 					vol.fill_column(x, z, maxi(1, fy - 14), fy - 1, rock_id)
 					put_id(x, fy - 1, z, trim_g_id(x, z))
@@ -3406,7 +3409,7 @@ class _B extends RefCounted:
 			"seal":
 				for y in range(q.y, q.y + 18):
 					for u in range(-3, 4):
-						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else &"srune")
+						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else (&"brass" if bool((rm.r as Dictionary).get("fine", false)) else &"srune"))
 			_:
 				for y in range(q.y + 10, q.y + 18):
 					put(wx, y, wz, &"iron")
@@ -3550,6 +3553,11 @@ class _B extends RefCounted:
 	func _boss_dais(rm: Dictionary) -> Vector3i:
 		var c: Vector2i = rm.c
 		var fy := int(rm.fy)
+		if bool((rm.r as Dictionary).get("fine", false)):         # a hall that has its own great thing: he has his place in that, and the floor stays free
+			dark_anchors.append({lo = rm.lo, hi = rm.hi, room = String(rm.id), kind = "boss"})
+			while fy > int(rm.fy) - 12 and air(c.x, fy - 1, c.y):
+				fy -= 1
+			return Vector3i(c.x, fy, c.y)
 		# a low dais (2 high: one step) round the clear centre; the boss stands on it
 		for dz in range(-9, 10):
 			for dx in range(-9, 10):

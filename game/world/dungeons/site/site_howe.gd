@@ -236,6 +236,13 @@ static func _ship(h: SiteShapes.Hand, wide: int) -> void:
 		var vv := v0 + 4.0 + _n(i5, 3, 3) * 92.0
 		var b0 := _broad(a, (vv - v0) / long, 0.5)
 		h.ball(sd * (b0 + 5.0 + _n(i5, 5, 3) * 5.0), 1.0 + (28.0 - vv) * 0.05, vv, 8.0 + _n(i5, 6, 3) * 5.0, 5.0 + _n(i5, 7, 3) * 7.0 * clampf((30.0 - vv) / 90.0, 0.2, 1.0), 8.0, &"drock" if i5 % 4 == 0 else &"ddirt")
+	for s7: int in [-1, 1]:                                     # fires on the earth outside her, so that one sees how great she is
+		for v7: int in [34, -14]:
+			var u7 := s7 * roundi(_broad(a, clampf((v7 - v0) / long, 0.0, 1.0), 0.6) + 17.0)
+			h.rod(Vector3(u7, 0.0, v7), Vector3(u7, 9.0, v7), 1.3, &"iron")
+			h.ball(u7, 11.0, v7, 4.4, 2.2, 4.4, &"iron")
+			h.box(u7 - 2, 12, v7 - 2, u7 + 2, 13, v7 + 2, &"ember")
+			h.lamp("braziers", h.at(u7, 15.0, v7))
 	var out := h.out                                            # nothing else is put in her; he himself stands in the breach
 	(h.rm.get_or_add("by_hand", []) as Array).append(Rect2i(h.x - (absi(out.x) * 66 + absi(out.y) * int(a + 16)), h.z - (absi(out.y) * 66 + absi(out.x) * int(a + 16)), (absi(out.x) * 66 + absi(out.y) * int(a + 16)) * 2, (absi(out.y) * 66 + absi(out.x) * int(a + 16)) * 2))
 	for s6: int in [-1, 1]:
