@@ -3718,10 +3718,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
 			for info: Dictionary in [] if _on_a_point(w, pos, ldir, move_spd, rows) else striker.sweep(pos + Vector3(0.0, _wolf_jaw_up(w), 0.0), float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
-			pos = _beside_horse(pos, row)              # (a nip goes low, under her belly: it is her body that stops his)
 		elif state == "recover":
 			frame = "stand"
-			pos = _beside_horse(pos, row)
 		else:
 			# Circling. The alpha holds the player's front, the stalker and the runner take the flanks at 70 degrees.
 			var lz: Dictionary = _brain.leash("wolf")
@@ -3868,6 +3866,8 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			_wolf_pack_break_off(String(w.get("pack", "")))
 	if state != "active":                             # (a spring that is begun carries it where it carries it)
 		pos = place.step(w["pos"], pos, bool(w["aggro"]) and state != "return")
+	if bool(w["aggro"]):
+		pos = _beside_horse(pos, row)                  # (a nip goes low, under her belly: it is her body that stops his)
 	pos.y = HandBars.height((w["pos"] as Vector3).y, _ground_y(pos.x, pos.z, pos.y), Vector2(pos.x, pos.z), dt)      # lane DG: up a pit's side, not in one frame
 	if fw != null:
 		pos.y = fw.feet_y(pos, pos.y)
