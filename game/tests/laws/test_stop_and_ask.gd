@@ -152,10 +152,13 @@ func _run() -> void:
 	_ok("BOOT", "this realm tolls and tithes by its own book", book.stands("tolls") and book.stands("tithes"))
 	ValleyManor.of(v.session).purse_move(0, 200 - p.purse())
 	print("[SETUP] the purse holds %d" % p.purse())
-	if _only() != "tithe":
+	if _only() in ["", "toll"]:
 		await _toll(book)
-	if _only() != "toll":
+	if _only() in ["", "tithe"]:
 		await _tithe(book)
+	if _only() in ["", "once"]:
+		await _once(false)
+		await _once(true)
 	_ok("ROOM", "nobody's body went through him while he was asked", nearest > 0.6, "nearest %.2f m" % nearest)
 	print("stop_and_ask: %d/%d checks pass" % [_checks - _fails, _checks])
 	p.launcher.queue_free()
