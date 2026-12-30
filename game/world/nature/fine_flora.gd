@@ -2027,7 +2027,7 @@ func _ice() -> void:
 			var over := -1.0 if r() < 0.3 else 1.0           # most were pushed the same way
 			var high := tall * rr(0.45, 1.0) * (1.0 - absf(t) * 0.8)
 			_ice_block(Vector3(t * row + rr(-0.15, 0.15), 0, over * rr(-0.1, 0.25)), rr(-0.55, 0.55), row / float(count) * rr(0.75, 1.25), thick * rr(0.35, 0.6),
-					high, Vector3(rr(-0.35, 0.35), 1.0, -over * rr(0.45, 1.1)).normalized(), 0.5)
+					high, Vector3(rr(-0.25, 0.25), 1.0, -over * rr(0.35, 0.75)).normalized(), 0.5, 1.1)
 			var c := Vector3(t * row + rr(-0.3, 0.3), 0, -over * rr(0.45, 1.0))
 			_ice_block(c, r() * TAU, rr(0.14, 0.30), rr(0.12, 0.22), rr(0.16, 0.42), Vector3(rr(-0.5, 0.5), 1.0, rr(-0.5, 0.5)).normalized(), 0.4)
 		else:
@@ -2045,8 +2045,8 @@ func _ice() -> void:
 
 ## One block of the glacier: worn round at its edges, layer on layer, some of them broken back to a ledge, with a slanting top under
 ## snow and a drift blown against its foot that goes down into the ground whichever way that falls. `crest`: how much higher than its
-## lowest side the top's highest stands, in half widths. Every distance draws the same shape, with fewer corners.
-func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float) -> void:
+## lowest side the top's highest stands, in half widths; `root`: how far it goes on into the ground. Every distance draws the same shape, with fewer corners.
+func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: float, lean: Vector3, crest: float, root := 0.45) -> void:
 	var great := h > 1.2
 	var sides: int = [(11 if great else 7), (7 if great else 5), 5][lod]
 	var steps: int = [clampi(int(h / 0.34) + 1, 2, 11), clampi(int(h / 0.7) + 1, 2, 5), 2][lod]
@@ -2067,10 +2067,13 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		var lay := clampf(up, 0.0, 1.0) * 8.0
 		var g0 := mini(int(lay), 7)
 		wide *= lerpf(girths[g0], girths[g0 + 1], smoothstep(0.55, 0.9, lay - float(g0)))
-		var y := (up * h) if up >= 0.0 else -0.45
+		var y := (up * h) if up >= 0.0 else -root
 		var p := foot + turned * Vector3(cos(turn) * half_x * wide, 0, sin(turn) * half_z * wide) + lean * y
+		# (the slant of its top is in the whole block, more and more towards the top: were it in the top alone, the low side of a broad
+		# low block would hang under the ring beneath and stick out as a plate)
+		p.y += (cos(turn - high) - 1.0) * 0.5 * minf(crest * maxf(half_x, half_z), h * 0.48) * lay * lay / 64.0
 		if up >= 1.0:
-			p.y += (cos(turn - high) - 1.0) * 0.5 * crest * maxf(half_x, half_z) + 0.018 * h * sin(turn * 3.0 + float(ph[2]))
+			p.y += 0.018 * h * sin(turn * 3.0 + float(ph[2]))
 		return p
 	var shade := func(turn: float, up: float) -> Color:
 		var u := clampf(up, 0.0, 1.0)
@@ -2080,7 +2083,6 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 		var c := col("blade", 0.0) if role.size() < 4 else (role[int(hue)] as Color).lerp(role[int(hue) + 1], fposmod(hue, 1.0))
 		var k := lerpf(1.14, 0.70, deep) * dark[mini(int(u * 8.0), 7)] * (1.0 + 0.05 * sin(turn * 5.0 + float(ph[1])))
 		return Color(minf(c.r * k, 1.0), minf(c.g * k, 1.0), minf(c.b * k, 1.0), 1.0)
-	var mids := foot + lean * h * 0.5
 	for k in steps + 1:
 		var u1 := -1.0 if k == 0 else float(k - 1) / float(steps)
 		var u2 := float(k) / float(steps)
@@ -2097,9 +2099,12 @@ func _ice_block(foot: Vector3, yaw: float, half_x: float, half_z: float, h: floa
 			var cf: Color = shade.call(t2, u2)
 			for half: Array in ([[a, e, b, ca, ce, cb], [b, e, f, cb, ce, cf]] if posmod(q + k, 2) == 0 else [[a, f, b, ca, cf, cb], [a, e, f, ca, ce, cf]]):
 				var nm := ((half[1] as Vector3) - (half[0] as Vector3)).cross((half[2] as Vector3) - (half[0] as Vector3)).normalized()
-				if nm.dot(Vector3((half[0] as Vector3).x + (half[1] as Vector3).x + (half[2] as Vector3).x, 0, (half[0] as Vector3).z + (half[1] as Vector3).z + (half[2] as Vector3).z) / 3.0 - Vector3(mids.x, 0, mids.z)) < 0.0 and absf(nm.y) < 0.8:
+				# (out from the block's own axis at that height: a slab that leans has its foot and its head to either side of its middle)
+				var mid := ((half[0] as Vector3) + (half[1] as Vector3) + (half[2] as Vector3)) / 3.0
+				var axis := foot + lean * ((mid.y - foot.y) / lean.y)
+				if nm.dot(mid - axis) < 0.0:
 					nm = -nm
-				if nm.y > 0.62 and has("cap"):               # snow lies on its ledges
+				if nm.y > 0.74 and has("cap"):               # snow lies on its ledges
 					var w := col("cap", own, 1.0)
 					tri(half[0], half[1], half[2], nm, w, w, w, Vector3.ZERO, STONE, Vector2.ZERO)
 				else:

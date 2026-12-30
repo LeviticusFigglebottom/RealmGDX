@@ -50,6 +50,7 @@ func _run() -> void:
 	_shapes()
 	_riders_way()
 	_limbs()
+	_ice()
 	_stalks()
 	_clear_view()
 	_own_lands()
@@ -151,6 +152,40 @@ func _limbs() -> void:
 			var out := Vector3(m.v[i].x, m.v[i].y, 0.0).normalized()
 			worst = minf(worst, m.n[i].normalized().dot(out))
 	_ok(least == 6 and worst > 0.7, "N11 a limb has all its sides (%d of 6) and each faces outward (worst %.2f), tapered or not" % [least, worst])
+
+
+## N15: a block of ice is closed: its skin's outward normals, each by its area, sum to nothing sideways.
+## `turn` some of them round and it is red. A pressure ridge goes deep enough to stand on a hillside.
+func _ice() -> void:
+	var fs := FloraSet.new()
+	for v: String in ["serac", "serac_low", "serac_tall", "ice_ridge"]:
+		var arr: Array = (fs.fine_levels(v)[0] as Dictionary)["arrays"]
+		var off := _open_by(arr, 0)
+		_ok(off < 0.005, "N15 %s: its normals all look out (%.4f of its skin left over)" % [v, off])
+		_ok(_open_by(arr, 9) > 0.04, "N15 ... one in nine turned round, the check is red (%.4f)" % _open_by(arr, 9))
+		if v == "ice_ridge":
+			var low := 0.0
+			for p: Vector3 in arr[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				low = minf(low, p.y)
+			_ok(low < -0.75, "N15 the ridge's slabs go %.2f m into the ground" % -low)
+
+
+func _open_by(arr: Array, turn: int) -> float:
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var left := Vector3.ZERO
+	var skin := 0.0
+	for t in range(0, ii.size(), 3):
+		if kinds[ii[t]].y < 1.5:
+			continue                                          # the drift, an open sheet
+		var area := (vv[ii[t + 1]] - vv[ii[t]]).cross(vv[ii[t + 2]] - vv[ii[t]]).length() * 0.5
+		var n := nn[ii[t]]
+		var k := t / 3
+		left += n * area * (-1.0 if turn > 0 and k % turn == 0 and n.x > 0.0 else 1.0)
+		skin += area
+	return Vector2(left.x, left.z).length() / maxf(skin, 0.001)
 
 
 func _clear_view() -> void:
