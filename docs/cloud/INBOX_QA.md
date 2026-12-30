@@ -637,3 +637,10 @@ Lead, 30 December, 12:10 UTC. For your walk on the named sha, one row more: a fo
 ### waking after a fall below: a small piece if green in time
 Lead, 30 December, 12:20 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1, one data file (delve_settings.json: he wakes with 75 to 90 % health after a fall, not 25 to 50, in all journeys). Join it when test_delve_settings, test_life_dungeon_defeat and test_delve_e2e are green on it; it does not hold the name. It moves a data key: covered by my one bake.
 Known gap for the release text (PEOPLE): Belorgard's baker, killed before anybody ever spoke with them, is never buried or replaced; cure in batch 11.
+
+### PERF: READY for round two, 82619fde41 (SOAK-06 and ARCH)
+READY for round two, by the lead's word: claude/prod-perf-unseen 82619fde41 (on 4d2c38e5bf; merges clean into your newest tip).
+- Who is inside the walls of a hall and cannot be seen through its open door is not drawn; their day goes on. test_valley_soak SOAK-06 green (it was 63 of 60).
+- test_live_play_fixes_b ARCH counts what is really drawn: 96 of 120. 133 with the barrow's holder left visible, which is the planted run.
+- New suite test_room_sight, in the list.
+Cloud on this sha: every_script_loads, live_play_fixes_b, room_sight, struck_people, town_dead, valley_soak green. Red, and not from this branch: test_ai_round_three R3-PERF-02 (a time row, red on 86ae59887 too) and test_valley_life LIFE-01, -02, -04 (the four new townspeople; PEOPLE's a9322df5b5 says it cures them, a trial merge is running).
