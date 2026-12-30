@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt10 (part, 11 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 10 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **95 suites green, 10 red at the first run, 11 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 18
+- **96 suites green, 10 red at the first run, 10 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 18
 
 3 name(s) not on the commit asked, not run.
 
@@ -154,6 +154,7 @@
 | test_rooms_kinds_2 (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
 | test_pleas_play_2 (once more) | 6cde8006 | **FAIL** rc=3 | 231 | 5.2 | 0 |
 | test_pleas_play_2 (base) | 86ae5988 | **FAIL** rc=3 | 186 | 5.0 | 0 |
+| test_we_sickness_journey | 6cde8006 | pass | 257 | 4.9 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
