@@ -1,6 +1,6 @@
-# Result 1230_154118_dungeons_gt9 (part, 2 to come, by GT9)
+# Result 1230_154118_dungeons_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ b1495e93; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 8 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **7 pass, 9 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 1 name(s) not on the branch, not run.
 
@@ -26,6 +26,7 @@
 | test_db_lord_sluice | b1495e93 | pass | 301 | 4.1 | 0 |
 | test_db_lord_roost | b1495e93 | pass | 313 | 4.2 | 0 |
 | test_slain_stay_down | b1495e93 | pass | 62 | 3.4 | 0 |
+| test_site_late_ways | b1495e93 | **FAIL** rc=1 | 231 | 5.0 | 0 |
 | test_site_composer (base fe6863b6) | fe6863b6 | **NOT RUN** | 0 |  | 0 |
 | test_barrow_road -- --seeds=11 --skills=steady,careful,novice | b1495e93 | **FAIL** rc=1 | 890 | 4.6 | 0 |
 | test_barrow_road -- --seeds=12 --skills=steady,careful,novice | b1495e93 | **FAIL** rc=1 | 724 | 4.6 | 0 |
@@ -70,6 +71,12 @@ SUMMARY: 52/54 PASS, 2 FAIL
 ```
   [FAIL] BE5 what he kept is told on the screen: "Physician Maud Harrow the Black Physician falls. You take: blight ichor."
 SUMMARY: 11/12 PASS, 1 FAIL
+```
+
+**test_site_late_ways** @ b1495e93 (rc=1, 231 s)
+```
+  [FAIL] LW1 below: a grate, no ladder to climb, nothing to use (walk false, ladders ["W00"])
+SUMMARY: 10/11 PASS, 1 FAIL
 ```
 
 **test_site_composer (base fe6863b6)** @ fe6863b6 (rc=-2, 0 s)
