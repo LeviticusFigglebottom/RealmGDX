@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 13 to come, 07:16 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 13 to come, 07:25 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -54,8 +54,9 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_site_puzzles_by_hand, all rows but PH6: 25 of 26. PH1: six pressure plates refuse a step (s1_site_31, s2_site_30, s3_site_3, _7, _12, _23): the same fault as the known one on the near country (s3_site_12 plate4), only met more often.
 - test_site_puzzles_by_hand PH6, seeds 1 and 2: **80 of 80 places are played to their end with keys only.** The one red row in each is PH1, the plates.
 - PH6, seed 3: s3_site_28 (cult_shrine, 28 rooms) is not finished: its bell_chime pz1 on L2, room L2R06, stays unsolved. That place runs once more by itself.
+- **PH6, s3_site_28 fails every time (2 of 2):** the bell_chime pz1 in room L2R06 stays unsolved for the bot with keys. Seeds 4 and 5: 80 of 80. Seed 6 has one place that fails too; its name follows in the rows below.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_b06, test_site_puzzles_by_hand_b07, test_site_puzzles_by_hand_b08, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
