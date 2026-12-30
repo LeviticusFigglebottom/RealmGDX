@@ -217,6 +217,9 @@ func card_spec() -> Dictionary:
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
 		choices.append_array(_meeting_choice(now))
+	for c: Dictionary in choices:            # a row that names a moment (dusk, a meeting, the end of the rain) keeps it: see choose
+		if c.has("minutes") and String(c["id"]) != "wait_hour":
+			c["till"] = now + int(c["minutes"])
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
 
@@ -278,7 +281,8 @@ func choose(id: String) -> Dictionary:
 		return ValleyShelter.of(host).make_fire(host)
 	for c: Dictionary in card_choices:
 		if String(c["id"]) == id and c.has("minutes"):
-			return wait(int(c["minutes"]))
+			# The sky goes on while the card stands open: "until dusk" is dusk, not dusk and as long as he looked at the card.
+			return wait(maxi(1, int(c["till"]) - ValleyOrientation.visible_minute(host)) if c.has("till") else int(c["minutes"]))
 	return {"ok": false, "error": "unknown_choice"}
 
 
