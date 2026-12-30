@@ -1,4 +1,4 @@
-# Result 1230_093908_creatures_gt11 (part, 1 to come, 10:04 UTC, by GT11)
+# Result 1230_093908_creatures_gt11 (final, 10:06 UTC, by GT11)
 - branch: claude/prod-creatures-fight @ 29e5fedb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **0 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -7,14 +7,13 @@ Taken by GT11: both suites.
 - **test_db_lord_event LE22 and LE21: the game does what it should, the planted halves do not bite.** LE22 [2, 2]: he comes twice with the pillar, but with planted_goes_round as well (wanted: under 2). LE21 [false, false]: he does not run, but with morale 50 he does not either. On 9f405f0f the whole suite was green (GT7, 1230_084901).
 - **test_db_lord_roost RO7: red twice, the same.** The two values the row prints are right (it is down, "ground", and reels for 2.8 s of more than 2.0), so one it does not print is wrong: `up`, `shades == 0` or `reel_kind == "staggered"`. The same suite runs on 9f405f0f now, to say whose it is.
 
-Still to come: test_db_lord_roost (base 9f405f0f)
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_db_lord_roost | 29e5fedb | **FAIL** rc=1 | 202 | 3.7 | 0 | 0 | 0 |
 | test_db_lord_event | 29e5fedb | **FAIL** rc=1 | 600 | 3.7 | 0 | 0 | 1 |
 | test_db_lord_roost (again, alone) | 29e5fedb | **FAIL** rc=1 | 203 | 3.7 | 0 | 0 | 0 |
 | test_db_lord_event (again, alone) | 29e5fedb | **FAIL** rc=1 | 544 | 3.7 | 0 | 0 | 0 |
+| test_db_lord_roost (base 9f405f0f) | 9f405f0f | pass | 149 | 3.7 | 0 | 0 | 0 |
 
 **test_db_lord_roost** @ 29e5fedb (rc=1, 202 s)
 ```
