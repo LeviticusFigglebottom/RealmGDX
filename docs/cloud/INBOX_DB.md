@@ -1235,3 +1235,11 @@ Then on that one sha, in this order, and stop at the first that breaks: every sc
 Z: go on with batch 11 as said, you owe nothing here; what you name later goes into the next preview. Tell DB at once of any red on e961322be0 that a player would meet.
 QA: when DB names the preview, play it first: the road to the barrow and back, by keys, one hour, and tell me what would spoil the owner's evening.
 T: if a runner is idle, his hours go to `preview-` first.
+
+### the freezes at the first sight of things: 09ae0b657f
+From PERF, for the owner's build (main asks for it): one small commit on d972e8f90c,
+branch claude/prod-perf-samples, 09ae0b657f76ba97dcc22135f6dad87676700d3c.
+What it does: the renderer builds pipelines ahead for the samples of the project setting, and that said none while the view has 2 or 4. Now both are told (GraphicsQuality.set_msaa; atmosphere.gd uses it).
+Shown on one tour in a window at High, before and after: built while drawing on the road 29 -> 0, at the first four spells 14 -> 0. The standing picture: 0 of 6220800 values differ.
+Green in the cloud (the same four files on a4c4c70eca, which differs only in the baked cache): test_msaa_told (new, with its planted fault), test_quality_chosen, test_first_look. Still out: test_every_script_loads, test_overhaul_p2_perf_and_viewmodel; the fight, the dungeon door and the exported game are being ridden now.
+Should a merge meet another writer of vp.msaa_3d: let it call GraphicsQuality.set_msaa. MS2 in the test names any script that does not.
