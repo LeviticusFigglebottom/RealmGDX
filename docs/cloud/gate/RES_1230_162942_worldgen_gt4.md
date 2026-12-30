@@ -1,6 +1,6 @@
-# Result 1230_162942_worldgen_gt4 (part, 16:43 UTC, 4 to come)
+# Result 1230_162942_worldgen_gt4 (part, 16:44 UTC, 3 to come)
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has the round whole.** To come: test_hamlet_hours, test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
 
@@ -80,6 +80,7 @@ test_we_settlement_sky: 18/25
 |---|---|---|---|---|---|---|---|
 | test_who_stands_where | - | PASS | 191 | 3.2 | 0 | - | 45902487 |
 | test_we_settlement_sky | - | RED (exit 1) | 192 | 3.2 | 0 | - | 45902487 |
+| test_hamlet_hours | - | RED (exit 1) | 249 | 3.2 | 0 | - | 45902487 |
 
 test_we_settlement_sky, the failing lines:
 ```
@@ -92,4 +93,10 @@ FAIL SS2 seed 4: a storm: they leave one by one, and within two hours all are un
 FAIL SS7 seed 4: a day later nobody walks in a second time  [-1.0]
 ```
 
-To come: test_town_inn_bed, test_hamlet_hours, test_town_inn_bed seed 1 let 1, test_town_inn_bed seed 2 let 1
+test_hamlet_hours, the failing lines:
+```
+  [FAIL] HH5 the beasts are seen to, morning and evening -- 2: s2 Osemar, plain day: 0 with them in the morning, 1 in the evening; s2 Osemar, winter day: 0 with them in the morning, 1 in the evening
+SUMMARY 12 passed, 1 failed
+```
+
+To come: test_town_inn_bed, test_town_inn_bed seed 1 let 1, test_town_inn_bed seed 2 let 1
