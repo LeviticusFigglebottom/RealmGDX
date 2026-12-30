@@ -54,6 +54,7 @@
 | test_quest_sync_place (base) | 86ae5988 | **FAIL** rc=1 | 36 | 3.3 | 0 |
 | test_region_places (once more) | 29fac0fe | **FAIL** rc=1 | 185 | 5.3 | 0 |
 | test_region_places (base) | 86ae5988 | **FAIL** rc=1 | 146 | 4.9 | 0 |
+| test_riding_growers (once more) | 29fac0fe | **FAIL** rc=1 | 122 | 4.5 | 0 |
 
 **test_quest_sync_place** @ 29fac0fe (rc=1, 36 s)
 ```
@@ -96,4 +97,11 @@ REGION PLACES: FAILED (30 passed, 1 failed)
 ```
 FAIL P4 the map page holds them to draw
 REGION PLACES: FAILED (30 passed, 1 failed)
+```
+
+**test_riding_growers (once more)** @ 29fac0fe (rc=1, 122 s)
+```
+FAIL RG1 near him, while he rides  [1 at once of 4 kinds, all there after 0.4 s: true]
+FAIL RG2 what lies ahead, while he rides  [at most 4 at once, 3 kinds in 12 s]
+SUMMARY 2 FAILED
 ```
