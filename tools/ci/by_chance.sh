@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$SUITE" ] || { echo "which test? (--help)" >&2; exit 2; }
-SUITE="res://${SUITE#res://}"; SUITE="res://${SUITE#res://game/}"
+SUITE="${SUITE#res://}"; SUITE="res://${SUITE#game/}"
 [ -f "$REPO/game/${SUITE#res://}" ] || { echo "no such test: $SUITE" >&2; exit 2; }
 [ -x "$GODOT" ] || { echo "no Godot at $GODOT (tools/ci/cloud_linux_toolchain.sh)" >&2; exit 2; }
 NAME="$(basename "$SUITE" .gd)"
