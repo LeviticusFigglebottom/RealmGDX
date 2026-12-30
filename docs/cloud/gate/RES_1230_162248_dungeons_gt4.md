@@ -1,6 +1,6 @@
-# Result 1230_162248_dungeons_gt4 (part, 16:44 UTC, 2 to come)
+# Result 1230_162248_dungeons_gt4 (final)
 - branch: claude/prod-dungeons-r29; run on 9d4e9a2d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 3 not green; SCRIPT ERROR 0
 
 **GT4 has all four points on 9d4e9a2da8.** To come: test_site_composer (killed by memory once, runs again), preset_check.
 
@@ -37,6 +37,8 @@ And the red one:
 |---|---|---|---|---|---|---|---|
 | test_last_procession | - | PASS | 98 | 3.6 | 0 | - | 9d4e9a2d |
 | test_site_puzzles_by_hand | - | RED (exit 1) | 1075 | 4.0 | 0 | - | 9d4e9a2d |
+| test_site_composer, again | - | RED (exit 1) | 388 | 3.7 | 0 | - | 9d4e9a2d |
+| preset_check | --ids=last_procession,made_bearers_fire_1,made_bearers_fire_2,made_undermining_1,made_undermining_2 | RED (exit 1) | 338 | 3.8 | 0 | - | 9d4e9a2d |
 
 test_site_puzzles_by_hand, the failing lines:
 ```
@@ -44,4 +46,24 @@ test_site_puzzles_by_hand, the failing lines:
 SUMMARY: 26/27 PASS, 1 FAIL
 ```
 
-To come: test_site_composer, preset_check
+test_site_composer, again, the failing lines:
+```
+  [FAIL] [CO2:made_undermining_1] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:60<64"]
+SUMMARY: 53/54 PASS, 1 FAIL
+```
+
+preset_check, the failing lines:
+```
+  space: ["L0 FIGHT_ROOM_TIGHT:L0R07:60<64"]
+  view: ok
+  play: ok
+== made_undermining_2 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 995a83e74ca2
+  plan: ok
+  built in 17246 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+PRESET CHECK faults=3
+```
