@@ -9,15 +9,16 @@ const OVER_M := 60.0
 const OVER_FADE_S := 11.0
 const PALE_M := 450.0                     # from here on it takes on the paler grey one stands in when it is here
 const NOISE_PX := 256
-## state -> colour, underside and top over the ground (m), how solid, how much falls, its slant, how streaked, how it rolls
+## state -> colour, underside and top over the ground (m), how solid, how much falls, its slant, how streaked, how it rolls, how pale it gets
+## over his head
 const LOOK := {
-	"rain": {"c": Color("#8d99a6"), "low": 150.0, "top": 460.0, "solid": 0.95, "fall": 0.88, "slant": 0.25, "streak": 1.0, "roll": 0.0},
-	"storm": {"c": Color("#5b6475"), "low": 140.0, "top": 640.0, "solid": 0.98, "fall": 0.97, "slant": 0.38, "streak": 1.0, "roll": 0.0},
-	"snow": {"c": Color("#a7b2c1"), "low": 130.0, "top": 420.0, "solid": 0.94, "fall": 0.9, "slant": 0.45, "streak": 0.15, "roll": 0.0},
-	"blizzard": {"c": Color("#a4b1c2"), "low": 0.0, "top": 440.0, "solid": 0.95, "fall": 0.0, "slant": 0.8, "streak": 0.0, "roll": 1.0},
-	"sandstorm": {"c": Color("#c0965a"), "low": 0.0, "top": 330.0, "solid": 0.97, "fall": 0.0, "slant": 0.8, "streak": 0.0, "roll": 1.0},
-	"fog": {"c": Color("#e4e8e8"), "low": 0.0, "top": 34.0, "solid": 0.86, "fall": 0.0, "slant": 0.0, "streak": 0.0, "roll": 0.1},
-	"heatwave": {"c": Color("#f0e2c0"), "low": 0.0, "top": 16.0, "solid": 0.16, "fall": 0.0, "slant": 0.0, "streak": 0.0, "roll": 0.0}}
+	"rain": {"c": Color("#8d99a6"), "low": 150.0, "top": 460.0, "solid": 0.95, "fall": 0.88, "slant": 0.25, "streak": 1.0, "roll": 0.0, "pale": 0.42},
+	"storm": {"c": Color("#5b6475"), "low": 140.0, "top": 640.0, "solid": 0.98, "fall": 0.97, "slant": 0.38, "streak": 1.0, "roll": 0.0, "pale": 0.38},
+	"snow": {"c": Color("#a7b2c1"), "low": 130.0, "top": 420.0, "solid": 0.94, "fall": 0.9, "slant": 0.45, "streak": 0.15, "roll": 0.0, "pale": 0.8},
+	"blizzard": {"c": Color("#a4b1c2"), "low": 0.0, "top": 440.0, "solid": 0.95, "fall": 0.0, "slant": 0.8, "streak": 0.0, "roll": 1.0, "pale": 0.6},
+	"sandstorm": {"c": Color("#c0965a"), "low": 0.0, "top": 330.0, "solid": 0.97, "fall": 0.0, "slant": 0.8, "streak": 0.0, "roll": 1.0, "pale": 0.1},
+	"fog": {"c": Color("#e4e8e8"), "low": 0.0, "top": 34.0, "solid": 0.86, "fall": 0.0, "slant": 0.0, "streak": 0.0, "roll": 0.1, "pale": 0.0},
+	"heatwave": {"c": Color("#f0e2c0"), "low": 0.0, "top": 16.0, "solid": 0.16, "fall": 0.0, "slant": 0.0, "streak": 0.0, "roll": 0.0, "pale": 0.0}}
 const DUST := Color("#b89a6a")
 
 static var _noise: ImageTexture = null
@@ -71,7 +72,7 @@ func put(p_state: String, p_face: Vector3, p_into: Vector3, p_wide: float, p_dee
 	(_air.mesh as BoxMesh).size = Vector3(p_wide * 2.0, tall + 90.0, p_deep + 120.0)
 	_air.global_transform = Transform3D(Basis.looking_at(p_into, Vector3.UP), p_face + p_into * p_deep * 0.5 + Vector3(0.0, (tall - 90.0) * 0.5, 0.0))
 	var near := p_pale * (1.0 - smoothstep(0.0, PALE_M, far))
-	_mat.set_shader_parameter(&"tint", Color((l["c"] as Color).lightened(0.38 * near), float(l["solid"]) * p_solid * smoothstep(0.0, 1.0, shown)))
+	_mat.set_shader_parameter(&"tint", Color((l["c"] as Color).lightened(float(l["pale"]) * near), float(l["solid"]) * p_solid * smoothstep(0.0, 1.0, shown)))
 	_mat.set_shader_parameter(&"foot_tint", Color(DUST, p_dry * (0.8 if p_state == "storm" else (0.5 if p_state == "rain" else 0.0))))
 	_mat.set_shader_parameter(&"flicker", 1.0 if p_state == "storm" else 0.0)
 	_mat.set_shader_parameter(&"into", Vector2(p_into.x, p_into.z))

@@ -34,17 +34,24 @@ func _run() -> void:
 		veil.call(&"show_3d", true)
 	root.disable_3d = true                    # the land is drawn only for the last frames before a picture: a box without a GPU gets there too
 	(v.session.game_session.config_overrides as Dictionary)["travel.encounter_rate"] = 0.0
+	# The next such front is looked for in a twin of the sky, up to a year ahead, and the clock is run on to an hour before it can be seen.
+	var twin := WeatherClimateSim.new(v.session.world_seed, "temperate_meadow", 0, true)
+	twin.import_state_dict(v.session.weather_sim.export_state_dict())
 	var c := {}
-	for _i in 24 * 60:
-		c = WeFront.coming(v.session, 6)
+	for _i in 24 * 360:
+		c = WeFront.coming(twin, 6)
 		var h := posmod(int(c.get("at", 0)), 1440) / 60
-		if not c.is_empty() and WeFront.rank(v.session.weather_sim.weather_state) == 0 and h >= 10 and h <= 17 and (o["state"] == "" or o["state"] == String(c["state"])) \
-				and int(c["at"]) - ValleyOrientation.visible_minute(v) > 100:
+		if not c.is_empty() and WeFront.rank(twin.weather_state) == 0 and h >= 10 and h <= 17 and (o["state"] == "" or o["state"] == String(c["state"])) and int(c["at"]) - twin.current_tick > 120:
 			break
-		ValleyOrientation.pass_minutes(v, 60)
-		v.apply_live_weather_to_scene()
-		if _i % 12 == 0:
-			await process_frame
+		c = {}
+		twin.advance_ticks(60)
+	if c.is_empty():
+		print("no such front within a year")
+		quit(1)
+		return
+	ValleyOrientation.pass_minutes(v, maxi(0, twin.current_tick - ValleyOrientation.visible_minute(v)))
+	v.apply_live_weather_to_scene()
+	c = WeFront.coming(v.session, 6)
 	print("front: ", c)
 	for l: Node in root.find_children("*", "CanvasLayer", true, false):      # the land, no panels
 		(l as CanvasLayer).visible = false

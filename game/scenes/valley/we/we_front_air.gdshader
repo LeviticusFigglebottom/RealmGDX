@@ -101,10 +101,10 @@ void fragment() {
 				float uw = w0 + dw * t_under;
 				float roll = n2(vec2((along0 + dw * t_under) / 1900.0, us / 620.0)) * 0.65 + n2(vec2((along0 + dw * t_under) / 520.0, us / 210.0)) * 0.35;
 				float rim = us + (roll - 0.5) * 150.0;
-				float ua = smoothstep(-10.0, 90.0, rim) * (1.0 - smoothstep(body.z * 0.7, body.z, us)) * (1.0 - smoothstep(0.62, 1.0, abs(uw) / body.w + (roll - 0.5) * 0.3));
+				float ua = smoothstep(-10.0, 90.0, rim) * (1.0 - smoothstep(body.z, body.z * 3.5, us)) * (1.0 - smoothstep(0.62, 1.0, abs(uw) / body.w + (roll - 0.5) * 0.3));
 				vec3 uc = tint.rgb * air * mix(0.62, 0.34, smoothstep(0.0, 260.0, rim)) * (0.72 + 0.56 * roll);
 				uc += vec3(0.62, 0.70, 0.95) * glow_at(uw) * (0.15 + 0.5 * roll);
-				uc = mix(uc, hor, (1.0 - exp(-t_under / 7000.0)) * 0.8);
+				uc = mix(uc, hor, (1.0 - exp(-t_under / 7000.0)) * 0.8 + 0.22 * smoothstep(300.0, 1400.0, us));
 				col += uc * ua * (1.0 - a);
 				a += (1.0 - a) * ua;
 			}
@@ -150,6 +150,12 @@ void fragment() {
 			float strand = n2(vec2(lean / 120.0 + fi * 0.13, y / 1500.0 + TIME * 0.05)) * 0.6 + n2(vec2(lean / 38.0, y / 900.0 + TIME * 0.08)) * 0.4;
 			strand = mix(0.75, 0.5 + 0.6 * smoothstep(0.25, 0.75, strand), fall.z * smoothstep(80.0, 300.0, t));
 			drops = fall.x * (0.30 + 0.70 * shaft) * strand * (1.0 - smoothstep(0.0, 70.0, y - low)) * mix(1.0, 0.6, smoothstep(0.6, 1.0, y / body.x)) * smoothstep(-90.0, -30.0, y);
+		}
+		if (t < t_under && t_under < 100000.0) {
+			// Each sheet comes out of the underside by degrees: cut off there it drew a level line overhead.
+			float under = mix(1.0, smoothstep(0.0, 75.0, body.x - y), smoothstep(30.0, 110.0, s));
+			deck *= under;
+			drops *= under;
 		}
 		float sa = clamp(max(deck * 0.94, drops), 0.0, 1.0) * wide * before;
 		sa *= smoothstep(6.0, 90.0, t);                       // the sheet he goes through is not seen as one
