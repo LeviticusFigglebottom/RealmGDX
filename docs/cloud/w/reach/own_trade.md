@@ -83,3 +83,32 @@ town hall, else at the general shop) begins with a stall on the square: two week
 - **Proof:** `test_w_own_pitch_live` (New Journey, seed 11, by keys: taken, manned, saved, three weeks, given up; in a country place where he is set down; lost by the rent), `test_town_own_trade` (a stall that sells like four shops is planted).
 - **Room:** all 57 places of eighteen countries (six peoples, seeds 1 to 3) have a free spot for it.
 - **To look at (PC):** the stall by the cross and the one on a country square, by day with the hand behind it and at night without; not seen on a card.
+
+## 7. The stall he keeps himself, for a day (the lead, 30 December, 16:50 UTC)
+Whoever lets the frontages (town hall, else general shop) has the row "Stand behind a stall yourself today", from 7 to 16 o'clock, for 2 to 9 coppers by the town's wealth, half as much again on a market day; whoever has the stall by the week (6) pays nothing. The same place, so nothing on the square moves.
+
+| | |
+| --- | --- |
+| Laying out | up to four goods from the pack, twelve of each, and a price: a little under the stalls, theirs, or over. The card says what the stalls ask and would pay him, and what they asked for in vain the last time he stood here |
+| The day | 1.3 people an hour, a third more on a market day, each some 35 minutes of the clock. They come for what the place lacks. What they say tells whether they are keen, doubtful or cool, and that is what they will really give. Hold, come down, take their offer, let them go; talkers, cooks and builders stay for one word more |
+| Between | a hand under the cloth (a grown one or a child's), the neighbour (undercut, he comes over; else he asks to mind his table and says what is wanted here), the market's warden (weights; in hunger or a siege the just price of bread and meat; stolen goods), rain when it rains |
+| Evening | the count: sold, what the stalls would have given for the same, rent, fines, what went without coin, what was asked for in vain |
+| Goods | stay in the pack until they are sold: a load, a fight or a fire in the middle of the day costs the day and nothing else. Twelve metres off for a second and a half, and it is packed up |
+| The town | each piece sold makes the next cheaper at its stalls too (`sold_aside`); yesterday's customers do not come (half the next day, three quarters the day after); what he took over the stalls' price counts against the week the town has for his shops (`trade.town_cap`) |
+
+**What it pays** (`test_stall_day`, 240 days each, rent and fines taken off, over selling the same load to the stalls):
+
+| How he stands there | the load | a day | best |
+| --- | --- | --- | --- |
+| reads the people | what the place lacks | **43** | 66 |
+| always holds his price | the same | 36 | 66 |
+| always a little under the stalls | the same | 39 | 66 |
+| over the stalls, and holds | the same | 26 | 66 |
+| takes every offer | the same | 18 | 66 |
+| reads the people | what the place makes itself | 24 | 66 |
+| reads the people | the same in a rich town on market day | 56 | 67 |
+| buys at the stalls there and sells beside them | | -10 | 17 |
+
+- **Files:** `game/world/townlife/stall_day.gd` (the rules, pure), `parts/town_stand.gd` (place, cards, purse and pack), `parts/stall_comers.gd` (the bodies), `data/themes/fantasy/towns/stand.json` (numbers and words). Saved: `parts.stand`, `docs/SAVES.md`.
+- **Bodies:** three at a time, one at the table, one behind, one on the way; they set out out of his sight and walk off when they are served. Never seen on a card.
+- **Not in it:** single crafted pieces; animals; two players at one table.

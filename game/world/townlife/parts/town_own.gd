@@ -615,6 +615,9 @@ func sync(tl: Object, lv: Node, rec: Dictionary) -> void:
 		var sid := String(e.get("sid", ""))
 		spent[sid] = spent.get(sid, {})
 		ctx["spent"] = spent[sid]
+		for wn in range(int(e.get("week", now_week)), now_week):      # what he took there with his own hands counts too
+			if not (spent[sid] as Dictionary).has(wn):
+				spent[sid][wn] = TownStand.week_gain(lv.get(&"session"), slot, sid, wn)
 		var weeks := settle(e, now_week, ctx)
 		TownOwnTrade.take_sold(lv, slot, bid, ctx.get("sold", {}) as Dictionary)
 		_tell(tl, lv, e, weeks, now_week)
@@ -766,7 +769,8 @@ func _stand(lv: Node, rec: Dictionary) -> void:
 		if far and (hero == null or Vector2(hero.global_position.x - float(st[0]), hero.global_position.z - float(st[1])).length() > float(cfg("pitch").get("draw_m", 220.0))):
 			continue
 		if bool(e.get("founded", false)) and (far or String(e.get("building_id", "")) == valley_front_id()):
-			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour)
+			var minded := not (e.get("staff", []) as Array).is_empty() and TownModel.is_open(e, hour) \
+				and not TownStand.busy(lv.get(&"session"), _slot(lv), String(e.get("sid", "")))      # today he stands there himself
 			here.append([e, minded])
 	var key := "%d;" % lv.get_instance_id() + ",".join(PackedStringArray(here.map(func(r: Array) -> String: return "%s:%s:%s" % [(r[0] as Dictionary)["bid"], (r[0] as Dictionary)["pos"], r[1]])))
 	if key == _drawn:

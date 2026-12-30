@@ -8,6 +8,7 @@ extends "res://tests/w_travel/test_w_own_trade_live.gd"
 ##   PI5  two weeks: the till has the takings less wage and levy, then the rent
 ##   PI6  he gives the place up, and nothing stands there
 ##   PI7  in a place of the country (he is SET DOWN there, his purse filled): it stands on the square clear of the long carts, answers E
+##   PI9  the till falls short of the rent: the page of all he owns says how much, where and by when; he pays it there out of his purse
 ##   PI8  the rent unpaid: the place is let to another, and he is told
 ## Days between visits are passed by the living clock, not by keys.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_own_pitch_live.gd
@@ -117,6 +118,26 @@ func _country() -> void:
 	await p.close_all()
 	await p.frames(260)
 	_ok("PI7", met and bid != "" and answers and clear and not _look(bid).is_empty(), "his stall stands on the square of %s and answers E" % host.get("town", "?"), "%s at %s, drawn %s" % [e.get("name", ""), str(at), str(_look(bid))])
+	e["rent"] = 90                                   # more than this till can pay
+	for _d in 42:
+		if int(e.get("owed", 0)) > 0 or e.has("lost"):
+			break
+		await _pass_days(1)
+	e = TownOwn.entry(_rec(), bid)
+	var owed := int(e.get("owed", 0))
+	var rows2 := TownOwnTrade.holdings(p.v.session, p.v.local_slot).filter(func(r: Dictionary) -> bool: return r["id"] == "stall:" + bid)
+	var urgent := String((rows2[0] as Dictionary)["urgent"]) if not rows2.is_empty() else ""
+	p.v.session.surfaces.credit_coin(p.v.local_slot, 100)
+	p.v.session.purse.reconcile(p.v.local_slot)
+	stall = tl.business(p.v, bid)
+	await _visit(stall)
+	await _click("own:manage:" + bid)
+	var had := p.purse()
+	await _click("own:rent:" + bid)
+	e = TownOwn.entry(_rec(), bid)
+	var after := TownOwnTrade.holdings(p.v.session, p.v.local_slot).filter(func(r: Dictionary) -> bool: return r["id"] == "stall:" + bid)
+	_ok("PI9", owed > 0 and urgent.contains(str(owed)) and had - p.purse() == owed and int(e.get("owed", 1)) == 0 and after.size() == 1 and String((after[0] as Dictionary)["urgent"]) == "",
+		"the rent the till fell short of is told on his page, and paid at the stall", "%d owed; %s; paid %d" % [owed, urgent, had - p.purse()])
 	e["rent"] = 5000                                 # a week no till can pay
 	await _pass_days(35)
 	var lost := not TownOwn.owns(_rec(), bid)
