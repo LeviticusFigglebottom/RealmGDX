@@ -112,6 +112,9 @@ class _B extends RefCounted:
 	var KD: Dictionary = {}
 	var R: SiteRng
 	var vol := VoxelVolume.new()
+	var hung: Array = []                       # roots and moss from the roof: {at: the topmost voxel, long, g} (SiteShell draws them finer)
+	var keep_wall: Array = []                  # what no worked face may cover: {what, lo, hi} in the level's own cells (hi not in it): niches, tells, plates
+	var fine: Array = []                       # what is drawn finer than its voxels (SiteFine)
 	var pal: VoxelPalette
 	var size := Vector3i.ONE
 	var amb: Dictionary = {}
@@ -445,6 +448,8 @@ class _B extends RefCounted:
 					(rooms[rid].props as Array).append(eye.grow(4 if String(v.kind) == "well" else 8))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
+		for v: Dictionary in L.get("voids", []):              # an open drop between rooms, laid out by hand: a chasm a bridge goes over
+			carve(v.lo as Vector3i, v.hi as Vector3i)
 		_tick("carve_rooms")
 		for id: String in room_ids:
 			_lay_room(rooms[id])                 # square rooms, whole stones at a time, before the ways are cut through them
@@ -475,6 +480,8 @@ class _B extends RefCounted:
 		_tick("_dress_first")
 		_style_pass()
 		_tick("_style_pass")
+		for id: String in room_ids:
+			SiteShapes.lay(self, rooms[id])
 		for id: String in room_ids:
 			_sunk_features(rooms[id])
 		_tick("sunk")
@@ -519,8 +526,11 @@ class _B extends RefCounted:
 		var sx := size.x
 		var lay := size.x * size.z
 		var ytop := size.y - 1
+		var by_hand: Array = rm.get("by_hand", [])
 		for z in range(maxi(lo.z - 2, 0), mini(hi.z + 2, size.z)):
 			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
+				if by_hand.any(func(q: Rect2i) -> bool: return q.has_point(Vector2i(x, z))):
+					continue                           # (a neck, a hoop, a hanging cage: no ceiling)
 				var base := x + sx * z
 				var below := sol[d[base + lay * (fy - 2)]] == 1
 				for y in range(fy - 1, fy + 20):
@@ -1090,18 +1100,25 @@ class _B extends RefCounted:
 		if layer == "breach" and int((rm.r as Dictionary).get("depth", 9)) <= 0:
 			rm.wall_g = builder_wall_g
 			rm.wall_pat = builder_pat
+		var own: Dictionary = (rm.r as Dictionary).get("skin", {})      # a room laid out by hand may be of another stone
+		if own.has("wall"):
+			rm.wall_g = StringName(String(own.wall[0]))
+			rm.wall_pat = String(own.wall[1])
 
 	## A square room's floor, walls and roof, laid in one native fill a stone (a voxel at a time this was most of a level's
 	## build). Only before the ways are cut: it paints without asking what is there.
 	func _lay_room(rm: Dictionary) -> void:
 		if bool(rm.blobby) or String(rm.shape) in ["round", "octagon", "tower", "cross"]:
 			return
+		var pat_was := floor_pat
+		floor_pat = String(((rm.r as Dictionary).get("skin", {}) as Dictionary).get("floor", floor_pat))
 		_room_stone(rm)
 		rm["laid"] = true
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
 		lay_floor(lo.x, hi.x, lo.z, hi.z, fy)
+		floor_pat = pat_was
 		for side in 4:
 			var along_x := side < 2
 			var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
@@ -1194,10 +1211,13 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var wg: StringName = rm.wall_g
 		var wp: String = rm.wall_pat
+		var pat_was := floor_pat
+		floor_pat = String(((rm.r as Dictionary).get("skin", {}) as Dictionary).get("floor", floor_pat))
 		for z in range(lo.z - 1, hi.z + 1):
 			for x in range(lo.x - 1, hi.x + 1):
 				if air(x, fy, z) and solid(x, fy - 1, z):
 					put_id(x, fy - 1, z, floor_id(x, z, fy))
+		floor_pat = pat_was
 		if bool(rm.blobby):
 			if wg != wall_g:
 				_seam_paint(rm, wg, wp)
@@ -1448,7 +1468,7 @@ class _B extends RefCounted:
 
 	func _links() -> void:
 		var placed := {}
-		var lks: Array = plan.get("links", [])
+		var lks: Array = (plan.get("links", []) as Array) + SiteLateWays.of(plan)
 		for lk: Dictionary in lks:
 			var kind := String(lk.kind)
 			var id := String(lk.id)
@@ -1473,8 +1493,11 @@ class _B extends RefCounted:
 		var sz := 30 if stairy else 20
 		var r := Rect2i()
 		var in_annex := false
-		var p := spot(rm, sx, sz, HEAD + 6, true, 30)
-		if p != NONE:
+		var said: Array = (rm.r as Dictionary).get(kind, []) if kind == "lift" or kind == "ladder" and id.begins_with("W") else []      # a room laid by hand says where the short way comes up
+		var p := NONE if not said.is_empty() else spot(rm, sx, sz, HEAD + 6, true, 30)
+		if not said.is_empty():
+			r = Rect2i(int(said[0]) - sx / 2, int(said[1]) - sz / 2, sx, sz)
+		elif p != NONE:
 			r = Rect2i(p.x, p.z, sx, sz)
 		else:
 			in_annex = true
@@ -1529,17 +1552,18 @@ class _B extends RefCounted:
 		lanes.append_array(legs)
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
+		var low := bool(rm.get("relief", false)) and bool((rm.r as Dictionary).get("fine", false))              # a floor laid lower by hand is no hole: no causeway goes over it
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))
 		if turned:
-			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
-			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
+			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
+			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
 			return
-		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
-		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
+		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
+		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
 
-	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array) -> void:
+	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array, low := false) -> void:
 		for z in range(maxi(r.position.y, 2), mini(r.end.y, size.z - 2)):
 			for x in range(maxi(r.position.x, 2), mini(r.end.x, size.x - 2)):
 				var skip := false
@@ -1550,6 +1574,8 @@ class _B extends RefCounted:
 				if skip:
 					continue
 				vol.fill_column(x, z, fy, mini(size.y - 2, fy + hh - 1), 0)
+				if low and air(x, fy - 1, z) and (solid(x, fy - 5, z) or solid(x, fy - 9, z)):
+					continue
 				if air(x, fy - 1, z):
 					vol.fill_column(x, z, maxi(1, fy - 14), fy - 1, rock_id)
 					put_id(x, fy - 1, z, trim_g_id(x, z))
@@ -2027,7 +2053,10 @@ class _B extends RefCounted:
 	func _style_axial() -> void:
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			if String(rm.role) in ["hall", "boss", "set_piece"] or String(rm.shape) == "hall":
+			if ((rm.r as Dictionary).get("skin", {}) as Dictionary).has("niches"):
+				if int(rm.r.skin.niches) > 0:
+					_niches(rm, 13, 11, 8, true, int(rm.r.skin.niches))
+			elif String(rm.role) in ["hall", "boss", "set_piece"] or String(rm.shape) == "hall":
 				_niches(rm, 13, 11, 8, true)
 			else:
 				_niches(rm, 18, 9, 7, false)
@@ -2103,6 +2132,8 @@ class _B extends RefCounted:
 					put(x, y0 - 1, z, trim_g)
 				if solid(x, y0 + nh, z):
 					put(x, y0 + nh, z, trim_g)
+		var n0 := Vector3i(a - 1, y0 - 1, mini(wpos, wpos + outd * depth)) if along_x else Vector3i(mini(wpos, wpos + outd * depth), y0 - 1, a - 1)
+		keep_wall.append({what = "niche", lo = n0, hi = n0 + (Vector3i(nw + 2, nh + 2, depth + 1) if along_x else Vector3i(depth + 1, nh + 2, nw + 2))})
 		var hv := VoxelVolume.hash3(a, y0, salt)
 		if hv < (0.75 if bodies else 0.5):
 			var bx := (a + nw / 2) if along_x else (wpos + outd * 3)
@@ -2143,6 +2174,8 @@ class _B extends RefCounted:
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			_stalactites(rm, 3 + int(rm.hx) * int(rm.hz) / 500)
+			if bool((rm.r as Dictionary).get("bare", false)):    # laid out by hand: nothing stands in it that was not asked for
+				continue
 			if not (rm.feats as Dictionary).has("stalagmites") and VoxelVolume.hash3(int(rm.c.x), int(rm.fy), 3) < 0.5:
 				_stalagmites(rm, 2 + int(rm.hx) * int(rm.hz) / 900)
 
@@ -3216,7 +3249,10 @@ class _B extends RefCounted:
 							else:
 								continue
 						"seal":
-							put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
+							if rooms.has(rid) and bool(((rooms[rid] as Dictionary).r as Dictionary).get("fine", false)):      # a grave's own door: a slab bound in iron
+								put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 18) in [6, 7] or absi(s) == 7 else &"cstone")
+							else:
+								put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
 						_:
 							put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 12) == 4 else &"dplank")
 					lo = Vector3i(mini(lo.x, v.x), mini(lo.y, v.y), mini(lo.z, v.z))
@@ -3275,7 +3311,7 @@ class _B extends RefCounted:
 			if int(sp.get("level", -1)) == level and rooms.has(String(sp.room)):
 				var rm: Dictionary = rooms[String(sp.room)]
 				_set_piece(rm)
-				mission_points["set_piece:" + String(sp.room)] = {kind = "set_piece", purpose = String(rm.purpose), pos = Vector3i(rm.c.x, rm.fy, rm.c.y), room = String(rm.id)}
+				mission_points["set_piece:" + String(sp.room)] = {kind = "set_piece", purpose = String(rm.purpose), pos = _open_middle(rm), room = String(rm.id)}
 		for m: Dictionary in M.get("mechanics", []):
 			if int(m.get("level", -1)) != level or String(m.get("lock", "")) != "" or not rooms.has(String(m.get("room", ""))):
 				continue
@@ -3286,6 +3322,29 @@ class _B extends RefCounted:
 		if int(boss.get("level", -1)) == level and rooms.has(String(boss.get("room", ""))):
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
+
+	## The middle of a room, or, where one laid out by hand has its great thing there, the nearest spot beside it a body stands on.
+	func _open_middle(rm: Dictionary) -> Vector3i:
+		var c := Vector3i(rm.c.x, rm.fy, rm.c.y)
+		if not bool((rm.r as Dictionary).get("bare", false)) or _stands(c):
+			return c
+		for r in range(6, 72, 3):
+			for k in 16:
+				var a := TAU * k / 16.0
+				var q := c + Vector3i(roundi(cos(a) * r), 0, roundi(sin(a) * r))
+				if inside(rm, q.x, q.z) and _stands(q):
+					return q
+		return c
+
+	func _stands(q: Vector3i) -> bool:
+		for dz in range(-6, 7, 3):
+			for dx in range(-6, 7, 3):
+				if not solid(q.x + dx, q.y - 1, q.z + dz):
+					return false
+				for y in range(q.y, q.y + HEAD, 3):
+					if not air(q.x + dx, y, q.z + dz):
+						return false
+		return true
 
 	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body, with a clear way from it to the middle; NONE when the room is too full.
 	func _spot_facing(rm: Dictionary, sx: int, sz: int, ht: int, off: int) -> Vector3i:
@@ -3336,7 +3395,7 @@ class _B extends RefCounted:
 			return pt
 		var q := _spot_facing(rm, 8, 4, 30, 7)
 		if q == NONE:
-			return Vector3i(c.x, rm.fy, c.y)
+			return _open_middle(rm)
 		var out2 := _wall_dir(rm, Rect2i(q.x, q.z, 8, 4))
 		var wx := q.x + 4 + out2.x * 2
 		var wz := q.z + 2 + out2.y * 2
@@ -3351,7 +3410,7 @@ class _B extends RefCounted:
 			"seal":
 				for y in range(q.y, q.y + 18):
 					for u in range(-3, 4):
-						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else &"srune")
+						put(wx + (u if out2.x == 0 else 0), y, wz + (u if out2.y == 0 else 0), &"cstone" if y % 5 else (&"brass" if bool((rm.r as Dictionary).get("fine", false)) else &"srune"))
 			_:
 				for y in range(q.y + 10, q.y + 18):
 					put(wx, y, wz, &"iron")
@@ -3364,6 +3423,7 @@ class _B extends RefCounted:
 	func _tell(pos: Vector3i, tell: String, eid: String) -> void:
 		match tell:
 			"scratches":
+				keep_wall.append({what = "tell", lo = pos + Vector3i(-7, -1, -7), hi = pos + Vector3i(8, 1, 8)})
 				for k in 10:
 					var x := pos.x + R.i(-6, 6)
 					var z := pos.z + R.i(-6, 6)
@@ -3381,6 +3441,7 @@ class _B extends RefCounted:
 						var lo: Vector3i = b.lo
 						var hi: Vector3i = b.hi
 						put((lo.x + hi.x) / 2, lo.y + 14, (lo.z + hi.z) / 2, &"sbrick", 0)
+						keep_wall.append({what = "tell", lo = Vector3i((lo.x + hi.x) / 2 - 2, lo.y + 12, (lo.z + hi.z) / 2 - 2), hi = Vector3i((lo.x + hi.x) / 2 + 3, lo.y + 17, (lo.z + hi.z) / 2 + 3)})
 			_:
 				(anchors.drips as Array).append(Vector3(pos))
 
@@ -3395,6 +3456,7 @@ class _B extends RefCounted:
 				var dist := absi(dp.x - c.x) if nn.x != 0 else absi(dp.z - c.y)
 				p = Vector3i(dp.x, fy, dp.z) + nn * clampi(dist / 2, 4, 14)
 				break
+		keep_wall.append({what = "plate", lo = p + Vector3i(-4, -1, -4), hi = p + Vector3i(4, 1, 4)})
 		for dz in range(-3, 3):
 			for dx in range(-3, 3):
 				if solid(p.x + dx, fy - 1, p.z + dz) and air(p.x + dx, fy, p.z + dz):
@@ -3492,6 +3554,11 @@ class _B extends RefCounted:
 	func _boss_dais(rm: Dictionary) -> Vector3i:
 		var c: Vector2i = rm.c
 		var fy := int(rm.fy)
+		if bool((rm.r as Dictionary).get("fine", false)):         # a hall that has its own great thing: he has his place in that, and the floor stays free
+			dark_anchors.append({lo = rm.lo, hi = rm.hi, room = String(rm.id), kind = "boss"})
+			while fy > int(rm.fy) - 12 and air(c.x, fy - 1, c.y):
+				fy -= 1
+			return Vector3i(c.x, fy, c.y)
 		# a low dais (2 high: one step) round the clear centre; the boss stands on it
 		for dz in range(-9, 10):
 			for dx in range(-9, 10):
@@ -3565,6 +3632,8 @@ class _B extends RefCounted:
 			return
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
+			if bool((rm.r as Dictionary).get("bare", false)):
+				continue
 			var n := mini(9, 1 + int(rm.hx) * int(rm.hz) / 900)
 			for i in n:
 				match R.pick_w(ops):
@@ -3652,7 +3721,11 @@ class _B extends RefCounted:
 		anchors["way"] = ways
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
-			if natural:
+			if (rm.r as Dictionary).has("skin"):       # (bare walls: what grows there is its author's to say)
+				moist = 0.0
+			if (rm.r as Dictionary).has("light"):      # its author says what burns in it
+				_own_light(rm, (rm.r as Dictionary).light as Dictionary)
+			elif natural:
 				if moist > 0.3 or light < 0.4:
 					for i in 1 + int(rm.hx) * int(rm.hz) / 1200:
 						_fungus_patch(rm)
@@ -3660,6 +3733,19 @@ class _B extends RefCounted:
 				var b := spot(rm, 5, 5, 14, true, 8)
 				if b != NONE:
 					_brazier(b + Vector3i(2, 0, 2))
+
+	## A room's light as its author asks for it (SitePreset): `fires` [[x, z], ...] standing bowls of fire, `sky` [[x, z, half], ...]
+	## a hole in the roof with daylight under it. (`fill`, the room's own soft light, is SiteDungeonLights'.)
+	func _own_light(rm: Dictionary, own: Dictionary) -> void:
+		var fy := int(rm.fy)
+		for q: Array in own.get("fires", []):
+			_brazier(Vector3i(int(q[0]), fy, int(q[1])))
+			(rm.props as Array).append(Rect2i(int(q[0]) - 3, int(q[1]) - 3, 7, 7))
+		for q2: Array in own.get("sky", []):
+			var h := int(q2[2])
+			var s := Rect2i(int(q2[0]) - h, int(q2[1]) - h, h * 2, h * 2)
+			carve(Vector3i(s.position.x, int(rm.top) - int(rm.vault) - 3, s.position.y), Vector3i(s.end.x, _sky_over(rm, s), s.end.y))
+			(anchors.sky as Array).append(Vector3(int(q2[0]), mini(fy + 40, int(rm.top) - 6), int(q2[1])))
 
 	func _life() -> void:
 		var growth := String(amb.get("growth", ""))
@@ -3739,6 +3825,8 @@ class _B extends RefCounted:
 				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
+				if ln > 1:
+					hung.append({at = Vector3i(x, y - 1, z), long = ln - 1, g = g})
 
 	func _frost(rm: Dictionary) -> void:
 		var lo: Vector3i = rm.lo
@@ -3788,6 +3876,8 @@ class _B extends RefCounted:
 				shape = String(rm.shape), role = String(rm.role), purpose = String(rm.purpose), zone = int(r.get("zone", 0)),
 				depth = int(r.get("depth", 0)), kind = "hero_room" if id == hero else ("vestibule" if id == entry else String(rm.role)),
 				exits = dl, centre = Vector3i(int(rm.c.x), int(rm.fy), int(rm.c.y)) + origin}
+			if (rm.r as Dictionary).has("light"):
+				rooms_out[id]["light"] = rm.r.light
 		var ent_rm: Dictionary = rooms.get(entry, rooms[room_ids[0]])
 		var hero_rm: Dictionary = rooms.get(hero, ent_rm)
 		var ctx := HashingContext.new()
@@ -3853,10 +3943,12 @@ class _B extends RefCounted:
 			floors[int(rooms[id].fy)] = true
 		var fl: Array = floors.keys()
 		fl.sort()
+		var fine_out := fine                      # (handed over: a thing drawn finer holds its builder, and must not be held by it)
+		fine = []
 		return {
 			format = "realm-site-dungeon-level", site_id = String(plan.get("site_id", "")), level = level,
 			kind = lkind, style = style, layer = layer, culture = culture, natural = natural,
-			origin = origin, size = size, volume = vol, pal = pal,
+			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out, keep_wall = keep_wall, hung = hung,
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,

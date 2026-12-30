@@ -119,6 +119,27 @@
         "MatterSim water"
       ]
     },
+    "bearers_fires": {
+      "model": "train",
+      "by_hand": true,
+      "grade_mul": 1.0,
+      "info_bonus": 1.0,
+      "clue": "local",
+      "alternatives": {
+        "force": {}
+      },
+      "skip": {
+        "burn_through": {
+          "price": {
+            "damage": 10
+          },
+          "effect": "opens"
+        }
+      },
+      "hooks": [
+        "laid out by hand only (SitePreset): no kind draws it"
+      ]
+    },
     "brazier_ring": {
       "model": "flip_ring",
       "grade_mul": 1.2,
@@ -769,6 +790,10 @@
     "puzzle.sluice_pools.intro": "Basins of black water stand at different heights, joined by sluice gates. A line is cut in the wall of one of them.",
     "puzzle.sluice_pools.clue.goal": "A mark on the wall of basin {a}: the water must stand at {b} hands, no more, no less.",
     "puzzle.sluice_pools.solved": "The water settles on the mark and something below it unlatches with a clunk.",
+    "puzzle.bearers_fires.name": "The bearers' fires",
+    "puzzle.bearers_fires.intro": "Bearers on the wall, no two of a height, and a cold bowl under each.",
+    "puzzle.bearers_fires.clue.order": "From the smallest to the tallest.",
+    "puzzle.bearers_fires.solved": "Every flame stands.",
     "puzzle.brazier_ring.name": "Ring of braziers",
     "puzzle.brazier_ring.intro": "A ring of {n} braziers, some cold, some guttering. Every flame you touch draws the draught across its neighbours.",
     "puzzle.brazier_ring.clue.rule": "A scratched diagram: each fire shares its breath with the fires on either side. Light all and the dark gives way.",

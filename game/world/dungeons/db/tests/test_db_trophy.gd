@@ -95,6 +95,7 @@ func _run() -> void:
 		return
 	_catalogue()
 	await _same_visit("pillar_troll")
+	_spares()
 	for id: String in ["barrow_king", "pillar_troll", "roost_dragon"]:
 		await _boss(id)
 	await _endings()
@@ -144,13 +145,51 @@ func _same_visit(id: String) -> void:
 	var back: Array = []
 	live.best.notice.connect(func(t: String) -> void: said.append(t))
 	live.best.notice_back.connect(func(t: String, waiting_only: bool) -> void: back.append([t, waiting_only]))
+	# TR10: it is seen on him while he stands, and off him when he lies
+	live._process(0.0)
+	var on := live.get_node_or_null(^"LordThing") as Node3D
+	var body := live.best.cell_to_world(live.boss_rec().cell)
+	var worn := on != null and on.global_position.distance_to(body) < live.best._height_of(live.boss_rec()) * 1.3 + float(live.boss_rec().radius) + float(live.boss_rec().front_m)
 	_strike_down(live)
 	live.step()
+	live._process(0.0)
+	await process_frame
+	_ok(worn and live.get_node_or_null(^"LordThing") == null and live.get_node_or_null(^"SiteTrophy") != null, "TR10 %s: his thing is seen on him in the fight, and lies by him after" % id)
 	var left := said.filter(func(t: String) -> bool: return t.contains("by hand"))
 	var before := back.size()
 	var p := _press(w, live.use_points().get("trophy", Vector3.INF))
 	_ok(left.size() == 1 and before == 0 and bool(p.res.get("ok", false)) and back == [[left[0], false]], "TR9 %s: taken at once, and nobody is told any more that it is left: %s" % [id, str(back)])
+	# TR11: in the pack it does what it is for, the nearest village speaks of it once, and of nothing when it is sold
+	var led := SiteLoot.ledger_of(vs, 0)
+	_ok(SiteLoot.holds_tool(vs, 0, "grapnel") and SiteLoot._relic_line(vs, 0, "grapnel").contains("tusk"), "TR11 %s: his tusk opens what a grapnel opens, with its own words" % id)
+	var says := SiteTrophy.town_line(vs, 0, String(plan.site_id))
+	led.remove_item(0, int(_items(vs, "trophy")[0].item_id))
+	_ok(says != "" and SiteTrophy.town_line(vs, 0, String(plan.site_id)) == "" and not SiteLoot.holds_tool(vs, 0, "grapnel"), "TR11 %s: sold, it does nothing and nobody asks after it" % id)
 	_end(w)
+
+
+## TR12: what spares a harm spares that one and no other.
+func _spares() -> void:
+	var vs := DelveBotRun.boot("")
+	var led := SiteLoot.ledger_of(vs, 0)
+	var rows := SiteLootCatalog.get_default().section("trophies")
+	var bad: Array = []
+	for id: String in SiteLootCatalog._ids(rows):
+		var sp: Dictionary = (rows[id] as Dictionary).get("spares", {})
+		if DbLordThing.mesh(id) == null:
+			bad.append(id + ": no form")
+		if sp.is_empty():
+			continue
+		var r: Dictionary = led.submit_command(0, "add_site_find", {site_id = "x", room_id = "", place = "x", finds = [{cls = "trophy", id = id, boss_name = "X"}], cp = 0, goods = []})
+		for h: String in SiteLootCatalog.SPARES:
+			var k := SiteLoot.spare_k(vs, 0, h)
+			if (h == String(sp.what)) != (k < 1.0) or (h == String(sp.what) and not is_equal_approx(k, float(sp.k))):
+				bad.append("%s %s %.2f" % [id, h, k])
+		led.remove_item(0, int((r.item_ids as Array)[0]))
+	_ok(bad.is_empty() and SiteLoot.spare_k(vs, 0, "fire") == 1.0, "TR12 a thing that spares a harm spares that one and no other; every thing has a form (%s)" % str(bad))
+	var cat := SiteLootCatalog.from_dicts(SiteLootCatalog.get_default().rules, SiteLootCatalog.get_default().cat.duplicate(true))
+	(cat.section("trophies")["t_rime_heart"] as Dictionary).erase("spares")
+	_ok(cat.check().any(func(e: String) -> bool: return e.contains("t_rime_heart: does nothing")), "TF5 planted: a lord's thing that does nothing is named")
 
 
 func _boss(id: String) -> void:

@@ -49,6 +49,8 @@ func setup(built: Dictionary, off: Vector3, mood: Dictionary) -> void:
 			n += 1
 	for p: Vector3 in an.get("shaft", []):
 		_shaft((p + off) * S, float((built.volume as VoxelVolume).get_size().y) * S)
+	for q: Dictionary in an.get("rays", []):
+		_ray(((q.foot as Vector3) + off) * S, float(q.r) * S, float(q.high) * S, float(q.lean))
 	for p: Vector3 in an.get("spout", []):
 		_spout((p + off) * S)
 	for p: Vector3 in an.get("steam", []) + an.get("vents", []):
@@ -199,13 +201,17 @@ func _process(dt: float) -> void:
 
 
 ## Daylight through a hole in the roof: a soft standing beam and a lamp from above, brightest on the floor.
+static func _shaft_shader() -> void:
+	_beam_shader = Shader.new()
+	_beam_shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;\n" \
+		+ "uniform vec3 tint : source_color = vec3(0.8, 0.88, 0.9);\nvarying float h;\nvoid vertex() { h = UV.y; }\n" \
+		+ "void fragment() {\n\tfloat rim = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);\n" \
+		+ "\tALBEDO = tint * rim * (0.055 + 0.075 * (1.0 - h));\n}\n"
+
+
 func _shaft(foot: Vector3, top_y: float) -> void:
 	if _beam_shader == null:
-		_beam_shader = Shader.new()
-		_beam_shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;\n" \
-			+ "uniform vec3 tint : source_color = vec3(0.8, 0.88, 0.9);\nvarying float h;\nvoid vertex() { h = UV.y; }\n" \
-			+ "void fragment() {\n\tfloat rim = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);\n" \
-			+ "\tALBEDO = tint * rim * (0.055 + 0.075 * (1.0 - h));\n}\n"
+		_shaft_shader()
 	var h := top_y - foot.y
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.42
@@ -233,6 +239,57 @@ func _shaft(foot: Vector3, top_y: float) -> void:
 	sp.spot_angle_attenuation = 0.8
 	sp.shadow_enabled = false
 	add_child(sp)
+
+
+## Day through a broken roof: one leaning body of light as wide as the hole, dust turning in it, and the sun's patch on the floor.
+func _ray(foot: Vector3, r: float, high: float, lean: float) -> void:
+	if _beam_shader == null:
+		_shaft_shader()
+	for k: float in [1.0, 0.62]:                                 # (two, one in the other: it is denser in the middle)
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = r * 0.8 * k
+		cyl.bottom_radius = r * 1.05 * k
+		cyl.height = high / cos(lean) + r
+		cyl.radial_segments = 24
+		cyl.cap_top = false
+		cyl.cap_bottom = false
+		var m := ShaderMaterial.new()
+		m.shader = _beam_shader
+		m.set_shader_parameter(&"tint", Color(1.0, 0.93, 0.8))
+		cyl.material = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = cyl
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.rotation.z = lean
+		mi.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, high * 0.5 / cos(lean), 0.0)
+		add_child(mi)
+	var sp := SpotLight3D.new()
+	sp.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, (high - 0.4) / cos(lean), 0.0)
+	sp.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	sp.basis = Basis(Vector3.BACK, lean) * sp.basis
+	sp.light_color = Color(1.0, 0.94, 0.82)
+	sp.light_energy = 16.0
+	sp.spot_range = high * 1.5
+	sp.spot_angle = rad_to_deg(atan2(r * 1.05, high)) + 3.0
+	sp.spot_angle_attenuation = 0.35
+	sp.shadow_enabled = true
+	add_child(sp)
+	var p := _cubes(90, 11.0, 0.011, Color(1.5, 1.38, 1.15), true)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(r * 0.8, high * 0.45, r * 0.8)
+	pm.direction = Vector3.DOWN
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.01
+	pm.initial_velocity_max = 0.07
+	pm.gravity = Vector3(0.0, -0.006, 0.0)
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	pm.scale_curve = _swell()
+	p.process_material = pm
+	p.position = foot + Basis(Vector3.BACK, lean) * Vector3(0.0, high * 0.5, 0.0)
+	p.rotation.z = lean
+	add_child(p)
 
 
 func _cubes(amount: int, life: float, size: float, col: Color, glow: bool) -> GPUParticles3D:

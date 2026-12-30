@@ -188,6 +188,7 @@ var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
 const UP_AFTER_FALL := 0.4       # his health when he is back on his feet
 var _revive_grace_t := 0.0
+var _grace_told := false        # he has read that they let him be; he reads its end too
 ## Cloud T config: what the hero wakes to after being downed (ValleyDefeat; the journey's defeat rules).
 var defeat_plan: Dictionary = {}
 var last_defeat: Dictionary = {}
@@ -2006,6 +2007,24 @@ func _foes_stand_down() -> void:
 		combat_encounters.stand_down()
 
 
+## With a foe at him he reads why nobody strikes him, and when that is over.
+const GRACE_FOE_M := 14.0
+
+func _tell_grace() -> void:
+	if hud == null or _downed_t >= 0.0 or on_the_road:
+		return
+	if _revive_grace_t <= 0.0:
+		if _grace_told:
+			hud.show_toast(ScreenWords.w("valley.living.the_grace_is_over"))
+		_grace_told = false
+	elif not _grace_told and _revive_grace_t > 1.0:
+		for r: Dictionary in _lock_on_candidates(local_slot):
+			if bool(r.get("hostile", true)) and bool(r.get("aggro", true)) and (r.get("pos", Vector3.INF) as Vector3).distance_to(player_actor.global_position) < GRACE_FOE_M:
+				_grace_told = true
+				hud.show_toast(ScreenWords.w("valley.living.they_let_you_be"))
+				return
+
+
 func _rise_from_defeat(plan: Dictionary) -> void:
 	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	if not _in_dungeon:
@@ -2223,6 +2242,15 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 		_tick_foes(df, dt, frozen)
 
 
+## The lord this player is fighting in the place he stands in, or null.
+func _lord_fighting() -> DbBossLive:
+	var slot := site_dungeon_slot_here()
+	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
+		return null
+	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
+
+
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
 func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
@@ -2230,8 +2258,14 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 		df.stirring.connect(_on_foe_stirring)
 		df.notice.connect(func(t: String) -> void:
-			if hud != null:
-				hud.show_toast(t))
+			if hud == null:
+				return
+			var lord := _lord_fighting()
+			if lord != null:
+				if lord.holds_the_floor():
+					return                     # one thing is said at a time while he fights a lord, and it is the lord's
+				hud.toasts_anew()
+			hud.show_toast(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -2242,6 +2276,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -3017,7 +3052,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			if not restoring:
+			var goes_in := site_dungeon_slot_here()
+			if not restoring and not (goes_in >= 0 and bool((world.site_dungeons.state(goes_in).get("plan", {}) as Dictionary).get("quiet", false))):
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_lines.clear()
@@ -3129,7 +3165,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
@@ -3182,7 +3218,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -3215,7 +3252,13 @@ func site_dungeon_prompt() -> String:
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return ScreenWords.raw(WAY_OUT_WORDS)
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot, ValleyKeyGate.fight_on(self) != &""))
+	var sd := world.site_dungeons
+	var at := player_actor.global_position
+	var hunted := ValleyKeyGate.fight_on(self) != &""
+	var u := sd.nearest_use(slot, at, local_slot, hunted)
+	if u.is_empty() and hunted and String(sd.nearest_use(slot, at, local_slot).get("id", "")).begins_with("h|"):
+		return String((SitePuzzleStage.words().get("say", {}) as Dictionary).get("hunted", ""))     # a bowl, a lever: it is there, and the key says why it waits
+	return sd.use_prompt(slot, u)
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -3263,7 +3306,7 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	var by_hand: bool = (String(u.id).begins_with("h|") or String(u.id).begins_with("bowl:")) and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
 	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
@@ -3339,6 +3382,11 @@ func site_dungeon_room_tick(dt: float) -> String:
 		# The place is named at the way in; from then on the room alone is enough.
 		var room := String(b.get("room_label", ""))
 		var line := "%s: %s" % [String(b.get("title", "")), room] if String(b.get("era_line", "")) != "" or String(b.get("after_line", "")) != "" or room == "" else room.left(1).to_upper() + room.substr(1)
+		if bool(b.get("quiet", false)):              # a place that shows what it is: the name of the room, and nothing at its mouth, where its card stands
+			line = "" if String(b.get("entry_of", "")) != "" else room.capitalize().left(1) + room.substr(1)
+			more.clear()
+			if line == "":
+				return rid
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
 		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
@@ -4554,17 +4602,7 @@ func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
 
 
 func _apply_initial_graphics_quality() -> void:
-	var target_preset := _GraphicsQuality.current_preset
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
-		if rd <= 140:
-			target_preset = _GraphicsQuality.LOW
-		elif rd <= 200:
-			target_preset = _GraphicsQuality.MEDIUM
-		elif rd >= 340:
-			target_preset = _GraphicsQuality.ULTRA
-		else:
-			target_preset = _GraphicsQuality.HIGH
+	var target_preset := _GraphicsQuality.chosen(prefs_store, local_slot) if prefs_store != null else _GraphicsQuality.current_preset
 	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
 
 
@@ -5830,6 +5868,10 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 	var below := site_dungeon_slot_here() if _in_dungeon else -1
 	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	var lord: Variant = world.site_dungeons.state(below).get("boss", null) if below >= 0 else null
+	if is_instance_valid(lord) and lord is DbBossLive and (lord as DbBossLive).bowls != null and hit_info.get("position", null) is Vector3 \
+			and (String(hit_info.get("element", "")) == "fire" or String(hit_info.get("variant", "")) == "fire_arrow"):
+		(lord as DbBossLive).bowls.struck_at(hit_info["position"] as Vector3, local_slot)      # fire thrown at a bowl of his hall
 	if works != null and hit_info.get("position", null) is Vector3:
 		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
 		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell
@@ -5976,6 +6018,9 @@ func _tick_live_combat(dt: float) -> void:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
+		if _downed_t < 0.0 and not on_the_road and player_actor.fsm != null and (player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.SHOVE):
+			_revive_grace_t = 0.0             # whoever strikes is in the fight again: nobody fights untouchable
+		_tell_grace()
 
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):

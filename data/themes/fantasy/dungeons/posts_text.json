@@ -43,7 +43,10 @@
   "card_title": "You rest",
   "card_line": "You sit with your back to the stone and one hand on your weapon.",
   "done": "It is {until}. You are mended, and stiff. Somebody has seen the light: {n} coming.",
-  "done_alone": "It is {until}. You are mended, and stiff. Nobody has come."
+  "done_alone": "It is {until}. You are mended, and stiff. Nobody has come.",
+  "alone": "[@interact] Rest by the fire until {until} ({hours} hours; it is {now}). Your wounds will close. Nobody comes to this one.",
+  "hearth": "[@interact] Rest by the fire until {until} ({hours} hours; it is {now}). All your wounds will close. There is wood for many nights.",
+  "filled": "It is {until}. You are whole again. A jar was keeping warm in the ashes, and it fills your flasks: {items}."
  },
  "den": {
   "round": {

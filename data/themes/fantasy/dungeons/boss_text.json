@@ -3,7 +3,7 @@
  "schema_version": 1,
  "theme": "fantasy",
  "doc": "The words of the boss fights (data/dungeons/db/bosses.json, by boss id): names, the lines a fight says (intro, each phase, each signature wind-up and its answer once the weakness is known, the room's actions), where the weakness is learnt (rumour, book, survivor), the other ways out and what the towns say after. `cues` names the sound and the look each phase's tell wants (the PC draws and voices them; docs/cloud/db/BOSSES.md). Tokens: {name} the boss's name, {given} its given name, {body} the body the plan fielded (lower case), {place} the dungeon, {near} the town, {cost} a price. Read by game/world/dungeons/db/db_boss_book.gd; DbBossBook.lint finds every boss without its lines.",
- "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.",
+ "generic": {"reads": {"parry": "Meet it: a blow like that can be turned.", "dodge": "No guard will hold that. Get clear.", "turn": "Turn your face away.", "hide": "Get behind something that will stand it.",
       "turned": "It was a feint!"}, 
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
@@ -346,7 +346,8 @@
    "tells": {"heavy": "{name} lifts the old blade high over his head with both hands.", "sweep": "{name} drags the blade back low along the flagstones: it will sweep."},
    "answer": {"heavy": "His ring hand is open now: strike before it falls.", "sweep": "Step in under it; the old oath-ring leaves his left side bare."},
    "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
-   "weakness": {
+   "hall": {"calls": "Along the walls the dead men lift their heads. The oars come down on the stone, all together.", "groans": "Over the ship the old mast groans, and leans."},
+      "weakness": {
     "record": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
     "survivor": "\"He let me live to tell it. Fire, he hates fire. And watch his hand, the one with the ring: when it opens, go in.\"",
     "rumour": "",
@@ -414,8 +415,22 @@
    },
    "what": "",
    "who": "",
-   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"}},
-   "slain": "{name} goes down in the black water, and the ledger floats away with her."
+   "endings": {"take_a_cut": {"prompt": "[@interact] Take a cut and look the other way", "done": "{name} laughs and tosses you a purse. \"A partner. I knew you had sense.\" The goods keep moving under {place}.", "talk": "Funny how the watch never finds anything under {place}. Someone's been paid.", "deed": "took a cut from {name}"},
+    "take_her_hand": {"prompt": "[@interact] Take her hand out of the water", "done": "You take the hand. {name} comes up coughing, and looks at you with the eye she has. \"That will cost me,\" she says, and by the next tide the hall under {place} is empty.", "talk": "They say {name} left {place} in an open boat, at dawn, with nothing. And that somebody could have let her drown.", "deed": "pulled {name} out of the water under {place}"}},
+   "slain": "{name} goes down in the black water, and the ledger floats away with her.",
+   "hall": {
+    "intro": "{name} shuts the ledger, puts it on the highest shelf, and turns the glass over. Then she hauls on the chain.",
+    "greets": "{name} does not get up. \"You're not the watch. That's worse for you, or better. Sit, or don't. The tide turns either way.\"",
+    "phases": ["", "The sand has run through. Black water comes in across the floor, and {name} knows to the finger how high.", "The floor is gone. {name} is on the quay already, her chain in both hands. \"Up here, or under. Choose.\""],
+    "tells": {"chain": "{name} flicks the hook-chain round once, low: it will take your feet.", "cutlass": "{name} reverses the cutlass and steps in close.", "hook": "{name} swings the hook over her head, and looks at the boards you stand on."},
+    "answer": {"chain": "From a step up it goes under your feet.", "cutlass": "She steps in blind on her bad eye side: meet her there.", "hook": "Off the boards! It will stick in the wood, and she will not let go of it."},
+    "cues": [{"sound": "chain_rattle_whirl", "visual": "glass_turned"}, {"sound": "sluice_gate_groan", "visual": "water_sheet_across_floor"}, {"sound": "sluice_gate_groan", "visual": "floor_under_water"}],
+    "sticks": "The hook bites into the wood, and she hangs on to it.",
+    "pulled": "The hook has you, and you go in.",
+    "wheel_prompt": "[@interact] Heave the wheel shut: the water will stand for one turn of the glass",
+    "wheel_done": "The gate groans down. The water stands.",
+    "ebbs": "Somewhere the gate goes up. The water runs out of the hall as if nobody had ever wanted it there."
+   }
   },
   "goblin_warchief": {
    "names": ["Gnashgut", "Skrizz", "Ukka", "Bonegrin", "Snarlrot"],
@@ -457,7 +472,19 @@
     "bring_the_roof": {"prompt": "[@interact] Knock the last pillar out from under the roof", "done": "You strike the cracked pillar and run. The roof comes down with a roar and buries the {body}, and whatever lay in its den with it.", "talk": "Someone brought the roof down on the brute in {place}. It's dead, and so is whatever it hoarded.", "deed": "brought the roof down on the {body} of {place}"},
     "seal_it_in": {"prompt": "[@interact] Wedge the way shut and leave it to starve", "done": "You wedge timbers across the way in. The {body} will not get out, and it will not eat. Come back in a few days.", "talk": "They've shut the brute in {place} and are waiting for it to starve.", "deed": "sealed the {body} into {place}"}
    },
-   "slain": "The {body} topples like a felled oak and the floor shakes under it."
+   "slain": "The {body} topples like a felled oak and the floor shakes under it.",
+   "hall": {
+    "intro": "One of the pillars breathes out.",
+    "phases": ["", "The {body} looks at the hole in the roof, and at its hands. It will not strike at the stone again. But it still cannot stop once it runs.", "The {body} puts both arms round a pillar and tears it out of the floor. The roof there groans, and holds, for now."],
+    "tells": {"fists": "The {body} raises both fists over its head.", "swing": "The {body} turns at the hips, one arm out behind it.", "charge": "The {body} lowers its head and scrapes the floor with one foot.", "club": "The {body} heaves the pillar up over its shoulder."},
+    "answer": {"fists": "Off the line, and let the pillar behind you have it.", "swing": "Meet it with your shield, or put a pillar between you.", "charge": "Stand before a pillar, and at the last do not be there.", "club": "Under the roof it has robbed of its pillar, it cannot stay long."},
+    "cues": [{"sound": "deep_grunt_breath", "visual": "pillar_unfolds"}, {"sound": "pillar_crack", "visual": "daylight_through_roof"}, {"sound": "roof_tremble", "visual": "pillar_torn_out"}],
+    "arrives": "",
+    "cracks": "The pillar splits from top to foot.",
+    "breaks": "The roof over it comes loose!",
+    "to_stone": "The {body} goes down on one knee under the open roof and looks up. It has not seen the sky for a lifetime.",
+    "under_stone": "The stones lie still. One great hand sticks out of them, palm up."
+   }
   },
   "rat_king": {
    "names": [],
@@ -654,7 +681,23 @@
    "what": "an old dragon-hunter's account",
    "who": "a shepherd who was carried off and dropped",
    "endings": {"tribute": {"prompt": "[@interact] Offer {cost} a season as tribute", "done": "{name} considers you, and the coin. \"Bring it each season, little thief, and I will hunt elsewhere.\"", "talk": "{name} is paid off. Paid by us, in every loaf. Still: the flocks come home.", "deed": "bought peace from {name} with tribute"}},
-   "slain": "{name} falls across its hoard and the roost shakes. It is over."
+   "slain": "{name} falls across its hoard and the roost shakes. It is over.",
+   "hall": {
+    "intro": "It goes dark, and then it does not. Something has passed between you and the sky.",
+    "phases": ["", "{name} drops its head, spreads both wings, and is gone from the ground. The wind of it takes your breath.", "{name} comes down on its hoard and draws its tail round it. It will not leave it again."],
+    "tells": {"bite": "{name} draws its neck back in an S.", "tail": "{name} gathers its tail behind it like a whip.", "breath": "A light comes up in {given}'s chest, from below, scale by scale."},
+    "answer": {"bite": "Aside, or turn it with the shield: the neck lies long after.", "tail": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "breath": "Behind a stone. And when it has done breathing its head is low and its wound is bare."},
+    "cues": [{"sound": "great_wings_over", "visual": "shadow_crosses"}, {"sound": "great_wings_over", "visual": "takes_wing"}, {"sound": "coin_slide_and_breath", "visual": "lies_on_hoard"}],
+    "offer": "{name} looks at your hand, not at your face. \"Put it back.\"",
+    "offer_prompt": "[@interact] Lay down what is not yours, and go",
+    "offer_done": "You lay it down. {name} breathes out, and it is only warm. \"Once,\" it says, and goes up. The way behind you is free. It will be here when you come again, and it will not ask then.",
+    "thief": "\"Thief.\"",
+    "stone_glows": "The stone glows and ticks. It has one more breath in it.",
+    "stone_down": "The stone goes to pieces in the heat.",
+    "falls": "{name} comes down hard, one wing under it!",
+    "lands": "",
+    "goes_out": "The glow goes out of {name}, from the tail to the eye, one scale after another."
+   }
   },
   "hive_queen": {
    "names": [],

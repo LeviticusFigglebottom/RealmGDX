@@ -76,7 +76,7 @@ static func tell(session: Object, slot: int, settlement_id: int, teller_id: Stri
 	var pool: Array = home if not home.is_empty() else cands
 	var s4: Dictionary = pool[pick % pool.size()]
 	var c4: Dictionary = s4.card
-	var text := DbBossBook.line(c4, "weakness/rumour")
+	var text := (DbBossBook.line(c4, "weakness/rumour") + " " + SiteTrophy.worn(s4.plan, String(c4.id))).strip_edges()      # and what he wears that is worth having
 	if learn and session.has_method(&"submit_sim_command"):
 		session.call(&"submit_sim_command", slot, &"site_dungeon_progress", {site_id = String(s4.site_id), action = "boss_learn", arg = "rumour"})
 	return {text = text, site_id = String(s4.site_id), learnt = save.boss_known(slot, String(s4.site_id)).has("rumour"), kind = "rumour"}

@@ -254,6 +254,7 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 				fsm.clip_t = 0.0
 				var d := (xf.basis.inverse() * from) if from != Vector3.ZERO else Vector3(0, 0, -1)
 				anim.begin_death(d, 1.0 if posmod(_swing, 2) == 0 else 0.6)
+				FallRoom.turn(anim, rig)
 				if was == "":                          # he was dead before he was drawn: he lies there already
 					for i in 40:
 						anim.evaluate(0.05)

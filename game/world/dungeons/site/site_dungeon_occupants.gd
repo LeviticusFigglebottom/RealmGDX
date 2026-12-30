@@ -82,6 +82,9 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 		for bi in bodies.size():
 			var cell := _place(pool, pr, placed, avoid, ent)
 			var at := rid
+			var stand := SiteScenes.stand(pk, bi, pool)      # laid out by hand: he stands where the author put him
+			if stand.x >= 0:
+				cell = stand
 			if cell.x < 0:
 				# The room is full: the body waits in the nearest room that has a free stand (spill, not failure).
 				for nb: String in _neighbours(rooms, rid, cells):
@@ -99,7 +102,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				var back := _place(clear, pr.fork(77 + bi), placed, avoid, ent)
 				if back.x >= 0:
 					cell = back
-			if bi == 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
+			if bi == 0 and stand.x < 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
 				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))
@@ -109,6 +112,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 			occ.append({id = "%s#%d" % [key, bi], pack_key = key, species = String(bodies[bi]), role = String(pk.get("role", "")),
 				boss = String(pk.get("role", "")) == "boss" and bi == 0, room_id = at, cell = cell,
 				yaw = snappedf(lerpf(-PI, PI, pr.f()), 0.0001)})
+			SiteScenes.lay(occ.back(), pk, bi)
 		if got == 0:
 			(out.errors as Array).append("unplaced:%s" % key)
 	out.occupants = occ

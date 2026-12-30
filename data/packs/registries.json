@@ -3540,6 +3540,16 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.posts_text",
    "match": "themes/*/dungeons/posts_text.json",
    "collections": []

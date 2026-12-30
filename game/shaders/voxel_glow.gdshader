@@ -14,6 +14,7 @@ uniform float day = 0.0;
 uniform float day_pane = 0.22;
 
 uniform vec4 within[4];                  // the local cameras under a roof: where, and how far in (VoxelOverworld._within_step)
+uniform float within_far[4];             // and how far off a pane of the room he is in can be
 
 const float PANE = 13.0;
 const vec2 QUARRY = vec2(0.125, 0.17);   // a lozenge, metres across and high
@@ -46,9 +47,8 @@ void fragment() {
 		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float inside = 0.0;
 		for (int i = 0; i < 4; i++) {
-			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
+			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0) * (1.0 - smoothstep(within_far[i], within_far[i] + 3.0, distance(spot, eye))));      // (VoxelOverworld.pane_within has the same)
 		}
-		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
 		// From outside the leading is seen from across a square; past that a window is one calm dark pane.
 		float far = smoothstep(mix(0.14, 0.35, inside), mix(0.30, 0.9, inside), max(w.x, w.y));
 		float came = mix(max(cover.x, cover.y), 4.0 * half_w, far);
@@ -65,13 +65,14 @@ void fragment() {
 		vec3 candle = lit * vec3(0.86, 0.60, 0.33) * (0.62 + 0.34 * room) * (1.06 - 0.16 * fract(at.y * 0.4));
 		vec3 from_out = mix(daylit * tint, candle, dusk);
 		// From the room: the sky itself by day, the brightest thing there, fading with the evening; at night a black pane
-		// with the lamp caught in a few of its quarries.
+		// with the lamp caught faintly in a few of its quarries.
 		if (inside > 0.0) {
 			float eve = clamp((energy - 1.0) / 0.6, 0.0, 1.0);
 			float high = fract(at.y * 0.5);
 			vec3 pale = mix(vec3(0.56, 0.50, 0.40), vec3(0.44, 0.55, 0.66), smoothstep(-0.25, 0.35, -dir.y + 0.4 * (high - 0.5)));
+			pale *= 0.60;
 			pale *= 1.0 + 0.30 * (n - 0.5) * (1.0 - far);
-			vec3 dark = vec3(0.012, 0.016, 0.026) + vec3(0.42, 0.24, 0.09) * smoothstep(0.62, 0.95, n) * smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.35, 0.6, dir.y));
+			vec3 dark = vec3(0.012, 0.016, 0.026) + vec3(0.13, 0.085, 0.045) * smoothstep(0.80, 0.98, n) * smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.35, 0.6, dir.y));
 			vec3 mid = vec3(0.26, 0.19, 0.21);
 			vec3 view = eve < 0.5 ? mix(pale, mid, smoothstep(0.0, 0.5, eve)) : mix(mid, dark, smoothstep(0.5, 1.0, eve));
 			from_out = mix(from_out, view * tint, inside);

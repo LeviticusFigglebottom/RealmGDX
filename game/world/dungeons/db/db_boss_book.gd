@@ -143,6 +143,10 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		return {}
 	var pk := boss_pack(plan)
 	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
+	var needs := String((def.get("hall", {}) as Dictionary).get("needs", "-"))
+	if def.has("hall") and (LordPieces.has_kind(plan, needs) or LordBowls.of(plan).has(needs)):
+		def = in_hall(def)
+		tx = words_in_hall(tx)
 	var R := SiteRng.new(int(plan.get("seed", 0)), KEY)
 	var given := ""
 	var nm := ""
@@ -163,6 +167,30 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		region = bool(def.get("region", false)), name = nm, given = given, title = nm, body = body, place = place,
 		near = String(vals.near), site_id = String(plan.get("site_id", "")),
 	}
+
+
+## The boss `def` in the hall that was made for him: the hall's strokes and phases in place of his own; `event` is the rest (LordEvent).
+static func in_hall(def: Dictionary) -> Dictionary:
+	var out := def.duplicate()
+	var h: Dictionary = def.hall
+	for k: String in ["strokes", "phases", "endings"]:
+		if h.has(k):
+			out[k] = h[k]
+	out["event"] = h
+	out.erase("hall")
+	return out
+
+
+static func words_in_hall(tx: Dictionary) -> Dictionary:
+	var out := tx.duplicate()
+	var h: Dictionary = tx.get("hall", {})
+	for k: String in ["phases", "cues", "intro"]:
+		if h.has(k):
+			out[k] = h[k]
+	out["hall"] = h
+	for k: String in ["tells", "answer"]:
+		out[k] = (tx.get(k, {}) as Dictionary).merged(h.get(k, {}), true)
+	return out
 
 
 ## A line of the card's boss: `path` is "intro", "phases/2", "tells/heavy", "weakness/record", "endings/rest/done", ...;
@@ -284,7 +312,13 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 	if bosses.size() < MIN_BOSSES:
 		errs.append("too_few_bosses:%d" % bosses.size())
 	var seen := {}
-	var TB: Dictionary = T.get("bosses", {})
+	var TB: Dictionary = (T.get("bosses", {}) as Dictionary).duplicate()
+	bosses = bosses.duplicate()
+	for h_v: Variant in D.get("bosses", []):                  # a hall made for him is a fight of its own, held to the same rules
+		if h_v is Dictionary and (h_v as Dictionary).has("hall"):
+			var hid := String((h_v as Dictionary).id) + "@hall"
+			bosses.append(in_hall(h_v).merged({id = hid, body = "boss_" + hid}, true))
+			TB[hid] = words_in_hall(TB.get(String((h_v as Dictionary).id), {}))
 	for b_v: Variant in bosses:
 		var b: Dictionary = b_v if b_v is Dictionary else {}
 		var id := String(b.get("id", ""))

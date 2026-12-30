@@ -299,7 +299,7 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 				return _lodge_on_target(sweep)
 			var hit_mat := _resolve_impact_material(hit_col)
 			var headshot := _detect_headshot(hit_col)
-			lodge_at(hit_pos, hit_norm, hit_col, hit_mat, headshot)
+			lodge_at(_on_seen_wall(hit_pos, hit_norm), hit_norm, hit_col, hit_mat, headshot)
 			_notify_targets()
 			return true
 	if not sweep.is_empty():
@@ -396,6 +396,22 @@ func _rest(at: Vector3, turn: Basis, stuck: bool) -> void:
 		_remove_from_pool(self)
 		if is_inside_tree():
 			queue_free()
+
+
+## Where the wall it struck is seen: a cave's wall is drawn finer than the body it stands for (ValleySiteDungeons.drawn_face). (place,
+## normal) -> [place, normal], [] where the two are the same.
+static var seen_wall := Callable()
+
+
+## The place on its own line where the arrow meets the wall one sees.
+func _on_seen_wall(at: Vector3, n: Vector3) -> Vector3:
+	var face: Array = seen_wall.call(at, n) if seen_wall.is_valid() else []
+	if face.is_empty() or velocity.length_squared() < 1e-6:
+		return at
+	var way := velocity.normalized()
+	var into := way.dot(face[1] as Vector3)
+	var on := ((face[0] as Vector3) - at).dot(face[1] as Vector3) / into if into < -0.15 else INF
+	return at + way * on if absf(on) <= 0.6 else face[0] as Vector3      # (it grazes: along its line the wall is far off)
 
 
 ## Physically lodges the projectile at `hit_pos` / `hit_normal`, registers it into the bounded

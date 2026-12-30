@@ -1889,6 +1889,9 @@ const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+const LightCasters := preload("res://world/light_caster_sets.gd")
+const RoomDaylight := preload("res://world/grammar/room_daylight.gd")
+const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
 var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
 var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
 var night_override := -1.0          # tools (first_look `nightab`): >= 0 holds the windows at that night factor
@@ -1920,31 +1923,46 @@ func _follow_the_night() -> void:
 ## glow shader (`within`: where it is, and how far it has come in, 0 to 1).
 const WITHIN_MAX := 4
 const WITHIN_FADE_S := 0.35
-const WITHIN_UP_M := 7.0
-const WITHIN_SIDE_M := 11.0
+const WITHIN_UP_M := 24.0          # over a stair one looks up to the rafters, in a temple higher still
+const WITHIN_SIDE_M := 11.0        # ... or once and a half the height over him: a great hall is wide
+const WITHIN_CUT_M := 1.2          # an eye that is so much further on in one frame has not walked there: the picture was cut
+static var within_planted := ""    # faults for test_panes_from_within: "slow" (a cut is seen a quarter second late), "low" (no rafters)
 var _within: Array[Vector4] = []
 var _within_goal: Array[float] = []
+var _within_far: Array[float] = []       # how far off a pane of the same room can be
+var _within_at: Array[Vector3] = []      # where each eye was a frame ago
 
 
 func _within_step(dt: float, look: bool) -> void:
-	if look:
-		var eyes: Array[Vector3] = []
-		if focus_fn.is_valid():
-			eyes = focus_fn.call()
-		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-		if eyes.is_empty() and cam != null:
-			eyes.append(cam.global_position)
-		var n := mini(eyes.size(), WITHIN_MAX)
-		while _within.size() > n:
-			_within.pop_back()
-			_within_goal.pop_back()
-		for i in n:
-			if i >= _within.size():
-				_within.append(Vector4.ZERO)
-				_within_goal.append(0.0)
-			_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within[i].w)
-			_within_goal[i] = 1.0 if under_roof(eyes[i]) else 0.0
-	var moved := look
+	var eyes: Array[Vector3] = []
+	if focus_fn.is_valid():
+		eyes = focus_fn.call()
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if eyes.is_empty() and cam != null:
+		eyes.append(cam.global_position)
+	var n := mini(eyes.size(), WITHIN_MAX)
+	var moved := look or _within.size() > n
+	while _within.size() > n:
+		_within.pop_back()
+		_within_goal.pop_back()
+		_within_far.pop_back()
+		_within_at.pop_back()
+	for i in n:
+		var cut := i >= _within.size() or (eyes[i].distance_to(_within_at[i]) > WITHIN_CUT_M and within_planted != "slow")
+		if i >= _within.size():
+			_within.append(Vector4.ZERO)
+			_within_goal.append(0.0)
+			_within_far.append(WITHIN_SIDE_M)
+			_within_at.append(eyes[i])
+		_within_at[i] = eyes[i]
+		if not (look or cut):
+			continue
+		var far := room_of(eyes[i])
+		_within_goal[i] = 1.0 if far > 0.0 else 0.0
+		if far > 0.0:
+			_within_far[i] = far
+		_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within_goal[i] if cut else _within[i].w)
+		moved = true
 	for i in _within.size():
 		var w := move_toward(_within[i].w, _within_goal[i], dt / WITHIN_FADE_S)
 		if w != _within[i].w:
@@ -1953,24 +1971,87 @@ func _within_step(dt: float, look: bool) -> void:
 	if moved and visuals:
 		var row := PackedVector4Array()
 		row.resize(WITHIN_MAX)
+		var reach := PackedFloat32Array()
+		reach.resize(WITHIN_MAX)
 		for i in _within.size():
 			row[i] = _within[i]
+			reach[i] = _within_far[i]
 		glow_material().set_shader_parameter(&"within", row)
+		glow_material().set_shader_parameter(&"within_far", reach)
+	if look and visuals:
+		_room_shadows()
+
+
+## How much a pane at `spot`, seen from `eye`, is a pane seen from its own room, 0 to 1: as voxel_glow.gdshader has it (`inside`).
+func pane_within(spot: Vector3, eye: Vector3) -> float:
+	var most := 0.0
+	for i in _within.size():
+		var w := _within[i]
+		if Vector3(w.x, w.y, w.z).distance_to(eye) <= 3.0:
+			most = maxf(most, w.w * (1.0 - smoothstep(_within_far[i], _within_far[i] + 3.0, spot.distance_to(eye))))
+	return most
+
+
+## The lamps and the hearth of a finely worked room throw shadows while somebody is in it, or stands at its door: elsewhere they are light alone.
+const ROOM_SHADOW_M := 9.0
+func _rig() -> Object:
+	return _rig_host.get(&"atmosphere_rig") as Object if is_instance_valid(_rig_host) else null
+
+
+func _room_shadows() -> void:
+	var rooms: Array[Node3D] = []
+	for n: Node in get_tree().get_nodes_in_group(ROOM_LIGHTS) if is_inside_tree() else []:
+		var at := (n as Node3D).global_position
+		var near := false
+		for w: Vector4 in _within:
+			near = near or Vector3(w.x, w.y, w.z).distance_to(at) < ROOM_SHADOW_M
+		if n is RoomDaylight:
+			(n as RoomDaylight).follow(night_t, _rig(), near)
+			rooms.append(n as Node3D)
+			continue
+		if n is OmniLight3D and n.has_meta(&"full"):                 # by day the windows light the room, the lamps are only warm
+			var full := float(n.get_meta(&"full"))
+			(n as OmniLight3D).light_energy = full * RoomDaylight.lamp_keeps(night_t, full > 3.0)
+		if n is MeshInstance3D:
+			(n as MeshInstance3D).visible = near
+		elif (n as OmniLight3D).shadow_enabled != near:
+			(n as OmniLight3D).shadow_enabled = near
+	if rooms.is_empty() or _rig() == null:
+		return
+	material().set_shader_parameter(&"room_day", (rooms[0] as RoomDaylight).fill_rgb())
+	var in_there := 1.0                                 # as far as the one of them who is least in such a room
+	for w2: Vector4 in _within:
+		var home := rooms.any(func(r: Node3D) -> bool: return (r as RoomDaylight).holds(Vector3(w2.x, w2.y, w2.z)))
+		in_there = minf(in_there, w2.w if home else 0.0)
+	in_there = in_there if not _within.is_empty() else 0.0
+	_rig().call(&"shut_in", 0.88 * in_there, 0.45 * in_there * RoomDaylight.day_of(night_t))
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
 ## not enough: under a tavern's eaves its wall, a cottage over the way and a post made a room of the yard.)
 func under_roof(p: Vector3) -> bool:
+	return room_of(p) > 0.0
+
+
+## 0 where `p` is in no room, else how far off its furthest wall can be.
+func room_of(p: Vector3) -> float:
 	if not is_inside_tree():
-		return false
+		return 0.0
 	var space := get_world_3d().direct_space_state
-	if space == null or space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M, 0.0), 1)).is_empty():
-		return false
+	if space == null:
+		return 0.0
+	var over := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M if within_planted != "low" else 7.0, 0.0), 1))
+	if over.is_empty():
+		return 0.0
+	var side := maxf(WITHIN_SIDE_M, 1.5 * ((over["position"] as Vector3).y - p.y))
 	var walls := 0
+	var far := WITHIN_SIDE_M
 	for k in 8:
 		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0)
-		walls += 0 if space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * WITHIN_SIDE_M, 1)).is_empty() else 1
-	return walls >= 6
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * side, 1))
+		walls += 0 if hit.is_empty() else 1
+		far = maxf(far, (side if hit.is_empty() else p.distance_to(hit["position"] as Vector3)) * 1.25 + 1.0)
+	return far if walls >= 6 else 0.0
 
 
 ## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.
@@ -2432,7 +2513,7 @@ func _build_dressing(between := Callable()) -> void:
 			mill_wheel = wmi
 			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
-			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
+			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"]), bool(fl.get("fine", false))])
 		if visuals:
 			for l: Dictionary in pf["lights"]:
 				var ol := OmniLight3D.new()
@@ -2446,8 +2527,37 @@ func _build_dressing(between := Callable()) -> void:
 				ol.position = xf * (l["pos"] as Vector3)
 				ol.set_meta(&"craft_site", i)          # CraftCellPatch: a changed building's lights change with it
 				ol.add_to_group(WINDOW_LIGHTS)
+				if bool(l.get("casts", false)):
+					ol.add_to_group(ROOM_LIGHTS)
+					ol.shadow_caster_mask = LightCasters.AREA_LAYER      # the room's own things only: the town's chunks are a hundred million corners to six faces
+					ol.shadow_blur = 2.6
+					ol.shadow_opacity = float(l.get("shade", 0.85))
+					ol.set_meta(&"full", ol.light_energy)
 				root.add_child(ol)
 				light_n += 1
+		if visuals and pf.has("cast"):
+			var soup: Array = []
+			soup.resize(Mesh.ARRAY_MAX)
+			soup[Mesh.ARRAY_VERTEX] = pf["cast"][0]
+			soup[Mesh.ARRAY_INDEX] = pf["cast"][1]
+			var shade := ArrayMesh.new()
+			shade.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, soup)
+			var caster := MeshInstance3D.new()
+			caster.name = "RoomShade_" + String(st["id"])
+			caster.mesh = shade
+			caster.transform = xf
+			caster.layers = LightCasters.AREA_LAYER
+			caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			caster.visible = false
+			caster.add_to_group(ROOM_LIGHTS)
+			root.add_child(caster)
+		if visuals and not (pf.get("panes", []) as Array).is_empty():
+			var daylight := RoomDaylight.new()
+			daylight.name = "RoomDay_" + String(st["id"])
+			daylight.transform = xf
+			daylight.set_up(pf["panes"], LightCasters.AREA_LAYER)
+			daylight.add_to_group(ROOM_LIGHTS)
+			root.add_child(daylight)
 		var node := Node3D.new()
 		node.name = String(st["id"])
 		node.position = xf.origin
@@ -2698,14 +2808,45 @@ func _build_smoke(root: Node3D) -> void:
 ## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
 ## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
 func _build_fires(root: Node3D) -> void:
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return not bool(f[2])), "ValleyFires", null)
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return bool(f[2])), "HearthFires", _tongue())
+	stats["fires"] = fires.size()
+
+
+## One tongue of a hearth's fire, a voxel high and round zero: what a finely worked room burns in place of cubes.
+func _tongue() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prof: Array[Vector2] = [Vector2(0.0, -0.5), Vector2(0.36, -0.28), Vector2(0.42, -0.08), Vector2(0.24, 0.2), Vector2(0.0, 0.5)]
+	for s in 6:
+		var a := Vector2.from_angle(TAU * float(s) / 6.0)
+		var b := Vector2.from_angle(TAU * float(s + 1) / 6.0)
+		for i in range(1, prof.size()):
+			var p := prof[i - 1]
+			var q := prof[i]
+			for v: Vector3 in [Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x), Vector3(a.x * q.x, q.y, a.y * q.x),
+					Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * p.x, p.y, b.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x)]:
+				st.add_vertex(v / 16.0)
+	return st.commit()
+
+
+func _fires_of(root: Node3D, fires: Array, called: String, piece: ArrayMesh) -> void:
 	if fires.is_empty():
 		return
-	var counts: Array = fires.map(func(f: Array) -> int: return 8 if float(f[1]) < 0.5 else 42)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE / 16.0
+	var many := 1 if piece == null else 2
+	var counts: Array = fires.map(func(f: Array) -> int: return (8 if float(f[1]) < 0.5 else 42) * many)
+	var cube: Mesh = piece
+	if cube == null:
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE / 16.0
+		cube = box
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://rendering/voxel_fire.gdshader")
-	cube.material = sm
+	if piece == null:
+		(cube as BoxMesh).material = sm
+	else:
+		sm.set_shader_parameter(&"grain", Vector2(0.72, 1.9))
+		cube.surface_set_material(0, sm)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -2720,13 +2861,12 @@ func _build_fires(root: Node3D) -> void:
 					0.0 if n < 10 or k % 2 == 0 else (0.5 if k % 4 == 1 else 1.0), _h2(fi, 3, 29), float(fires[fi][1]) / 4.0))
 			i += 1
 	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "ValleyFires"
+	mmi.name = called
 	mmi.visibility_range_end = 800.0        # one set, one draw, for every fire of the valley: in range all over it, not from outside
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
 	root.add_child(mmi)
-	stats["fires"] = fires.size()
 
 
 # ------------------------------------------------------------------ water

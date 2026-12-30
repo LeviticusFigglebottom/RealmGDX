@@ -56,7 +56,7 @@ static func takes(kind: String) -> bool:
 
 
 ## `uses` as RoomAudit.report has them. Moves the pieces in `v` and in `ledger`; returns {loose, moved: [[kind, by]], left: [kind]}.
-static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, door: Vector3i, out: Vector2i, uses: Array, public: bool, mends: Array = [], ground := -1) -> Dictionary:
+static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, door: Vector3i, out: Vector2i, uses: Array, public: bool, mends: Array = [], ground := -1, at_table := false) -> Dictionary:
 	var f := RoomFit.new()
 	f.vol = v
 	f.led = ledger
@@ -68,7 +68,46 @@ static func settle(v: VoxelVolume, solid: PackedByteArray, ledger: RoomPieces, d
 		fy = probe.fy
 		f._ground(solid, door, out, uses, public, fy, probe.deep if probe.yard else -1)
 	f._elsewhere(solid, fy)
+	if at_table:
+		f._to_tables(solid)
 	return f.told
+
+
+## Every seat that has a table comes to it (rooms 2): its middle AT_BOARD from the board's edge, as near to that as there is room for.
+func _to_tables(solid: PackedByteArray) -> void:
+	var au := RoomAudit.new(vol, solid, ground)
+	for i in led.list.size():
+		if int(led.list[i]["n"]) == 0 or String(led.list[i]["kind"]) not in SEATS:
+			continue
+		var b := au.board_of(led.list[i]["lo"], led.list[i]["hi"])
+		if b.is_empty():
+			continue
+		var far := float(b[1])
+		var by := ceili(far - RoomAudit.AT_BOARD.y) if far > RoomAudit.AT_BOARD.y else (-ceili(RoomAudit.AT_BOARD.x - far) if far < RoomAudit.AT_BOARD.x else 0)
+		if by == 0:
+			continue
+		var g := {i: true}
+		for turn in 2:
+			for j in led.list.size():
+				if not g.has(j) and int(led.list[j]["n"]) > 0 and (led.list[j]["lo"] as Vector3i).y > (led.list[i]["lo"] as Vector3i).y and g.keys().any(_on.bind(j, true)):
+					g[j] = true
+		_lift(g)
+		var d := Vector3i((b[0] as Vector2i).x, 0, (b[0] as Vector2i).y)
+		while by != 0 and not _free(g.keys(), d * by):
+			by -= signi(by)
+		_draw(g.keys(), d * by)
+		if by != 0:
+			(told["moved"] as Array).append([led.list[i]["kind"], [d.x * by, d.z * by]])
+
+
+## Nothing stands where the voxels of `g` would go.
+func _free(g: Array, by: Vector3i) -> bool:
+	for i: int in g:
+		for p: Vector3i in led.list[i]["vox"]:
+			var t := p + by
+			if vol.get_voxel(t.x, t.y, t.z) != 0:
+				return false
+	return true
 
 
 func _mend(mends: Array) -> void:

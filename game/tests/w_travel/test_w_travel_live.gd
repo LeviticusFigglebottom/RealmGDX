@@ -288,11 +288,13 @@ func _rest_at_inn(v: LivingValley) -> int:
 			rest._card.choice_selected.emit("leave")
 			await _frames(3)
 		# Whoever stands beside him has the key: he goes where the words are the inn's own.
-		var across := Vector3(od.z, 0.0, -od.x)
-		for at: Vector2 in [Vector2(-1.4, 0.0), Vector2(1.5, 0.0), Vector2(2.0, 0.0), Vector2(2.6, 0.0), Vector2(-2.2, 0.6), Vector2(-2.2, -0.6), Vector2(2.0, 0.7), Vector2(2.0, -0.7)]:
-			var stand := door + od * at.x + across * at.y
-			await _stand(v, stand, stand - od)
-			await _frames(20)
+		var bar := FlagonDoor.of(v).rest_point(Vector3.ZERO)
+		var bed: Vector3 = FlagonHall.of(v).at("bed")
+		for i in 40:
+			var a := float(i) * 2.4
+			var by := bar + Vector3(cos(a), 0.0, sin(a)) * minf(0.05 * float(i), 1.2)
+			await _stand(v, by, bed)
+			await _frames(15)
 			if v.hud.prompt_text().contains("Take a room"):
 				break
 		await _press_action(&"interact")

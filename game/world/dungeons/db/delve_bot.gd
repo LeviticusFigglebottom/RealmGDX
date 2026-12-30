@@ -82,6 +82,8 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _lord_blows: Array = []              # every blow of the lord he is before that met him: what it was, how long shown, what he did about it
+var _lord_from := {}                     # how he came before him: {at_s, hp, kit}; empty while he is not
 var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
@@ -527,6 +529,8 @@ func _boss_moves(dt: float) -> bool:
 	if t < _flee_until and _flee_to.distance_to(here) > 0.15 and _close_in(_flee_to, by) and hero.global_position.distance_to(here) > 0.01:
 		return true                                # on his way out from under it already
 	_flee_until = -1.0
+	if bl.event != null and _hall_moves(bl, by):
+		return true
 	for h: Dictionary in bl.hazards:
 		var at: Vector3 = h.at
 		var burns := String(h.kind) == "fire" and t_fight() >= float(h.lands)      # felt, not read
@@ -551,12 +555,83 @@ func _boss_moves(dt: float) -> bool:
 			if id.begins_with("anchor:") and (pts[id] as Vector3).distance_to(here) < nd:
 				nd = (pts[id] as Vector3).distance_to(here)
 				near_id = id
+		if near_id == "":                          # bowls (LordBowls) are lit from the smallest on: who reads the ward has seen the row of them all the way here
+			var least := 1 << 20
+			for id2: String in pts:
+				if id2.begins_with("bowl:") and int(id2.trim_prefix("bowl:")) < least:
+					least = int(id2.trim_prefix("bowl:"))
+					near_id = id2
+					nd = (pts[id2] as Vector3).distance_to(here)
 		if near_id != "":
 			if nd <= DbBossLive.POINT_REACH_M:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
 				return true
 			return _close_in(pts[near_id], by)
 	return false
+
+
+## The pieces of the hall the lord of this level was given (LordPieces), null in any other.
+func _hall() -> LordPieces:
+	var bl := boss_live()
+	return bl.event.pieces if bl != null and bl.event != null else null
+
+
+func _hall_changed(_id: String, _was: String, _now: String) -> void:
+	_dirty = true
+
+
+## The dragon breathes or is on its way along its line: he makes for what will stand it, before he thinks of blows.
+func _hides(dt: float) -> bool:
+	var bl := boss_live()
+	if bl == null or not bl.event is LordRoost or bl.finished or (bl.event as LordRoost).mode == "ground":
+		return false
+	var b := bl.best
+	var go := bl.event.cover(b.world_to_cell(hero.global_position))
+	if not go.is_finite() or not _reads("cover@%d" % int(b.sim_time / 6.0)):
+		return false
+	if _blocking:
+		hero.command(&"block", {"on": false, "dir": &""})
+		_blocking = false
+	return _close_in(b.cell_to_world(go), float(pace.get("walk_mps", 2.6)) * 1.6 * dt)
+
+
+## Out from under a roof that comes loose, as soon as he reads it; and, when he has learnt what the pillars are for (skill `lures`), to the
+## far side of the one nearest the lord, where he waits for the stroke. True while he walks.
+func _hall_moves(bl: DbBossLive, by: float) -> bool:
+	var hall := bl.event.pieces
+	if _dirty:
+		_refresh()
+	var b := bl.best
+	var me := b.world_to_cell(hero.global_position)
+	for f: Dictionary in hall.falls:
+		if LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.id)):
+			var mid := (Vector2(f.roof[0]) + Vector2(f.roof[1])) * 0.5
+			var out := Vector3.INF
+			for k: Vector3i in _room_cells.get(String(bl.card.room), []):
+				var c := Vector3(_nodes[k])
+				if not LordEvent._under(c, [Vector2i(f.roof[0]) - Vector2i(10, 10), Vector2i(f.roof[1]) + Vector2i(10, 10)]) and (not out.is_finite() or c.distance_squared_to(me) < out.distance_squared_to(me)):
+					out = c
+			if out.is_finite() and mid.is_finite():
+				return _close_in(b.cell_to_world(out), by * 1.4)
+	var rec := bl.boss_rec()
+	if bl.event is LordRoost or not bool(skill.get("lures", false)) or bl.event.arriving != "" or float(rec.reel_t) > 0.4 or not (bl.fight.phase_row().get("breaks", []) as Array).has("fists") \
+			or hall.count(LordPieces.DOWN) >= 3:
+		return false
+	var best_id := ""
+	var bd := INF
+	for id: String in hall.standing():
+		var d := bl.event._middle(id).distance_to(rec.cell as Vector3) - (40.0 if String(hall.state[id]) == "cracked" else 0.0)
+		if d < bd:
+			bd = d
+			best_id = id
+	if best_id == "":
+		return false
+	var m := bl.event._middle(best_id)
+	var goal := m + ((m - (rec.cell as Vector3)) * Vector3(1, 0, 1)).normalized() * 30.0
+	# once the pillar is between them he stands and waits for the stroke (he does not dance round it)
+	if goal.distance_to(me) < 14.0 or b.wall_between(rec.cell as Vector3, me) and me.distance_to(m) < 44.0:
+		return false
+	return _close_in(b.cell_to_world(goal), by)
 
 
 ## Is he standing in a patch that burns now?
@@ -641,6 +716,9 @@ func _tick_now(dt: float) -> void:
 			if bl.finished and boss_done_at < 0.0:
 				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
+			if _lord_from.is_empty() and bl.engaged and not bl.finished:
+				_lord_from = {at_s = roundi(t), hp = roundi(hero.hp), kit = kit.duplicate()}
+				_lord_blows.clear()
 		if decides.live() != null:
 			decides.live().step()
 	var keep := hero.global_position
@@ -657,6 +735,7 @@ func _tick_now(dt: float) -> void:
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
+		var a0: Dictionary = _answer.get(String(ev.get("attacker_id", "")), {})
 		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
 		_answer.erase(String(ev.get("attacker_id", "")))
 		if res in ["missed", "dodged"]:
@@ -669,6 +748,11 @@ func _tick_now(dt: float) -> void:
 		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
 		if _last_blows.size() > 10:
 			_last_blows.pop_front()
+		if not _lord_from.is_empty():
+			var by: Dictionary = b.find(String(ev.get("attacker_id", ""))) if b != null else {}
+			_lord_blows.append({t = snappedf(t, 0.1), lord = by.has("db_boss"), stroke = String(by.get("tell", "")) if by.has("db_boss") else String(ev.get("attacker_id", "")).get_file(), res = res, lost = roundi(lost),
+				hp = roundi(hero.hp), shown_s = snappedf(t - float(a0.get("at", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
+				counter = bool(ev.get("counter", false)), dark = boss_live() != null and boss_live().fight != null and boss_live().fight.dark})
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -788,9 +872,13 @@ func _refresh_now() -> void:
 	for rid: Variant in rids:
 		var rm: Dictionary = built.rooms[rid]
 		rects.append([String(rid), (rm.lo as Vector3i) - origin, (rm.hi as Vector3i) - origin])
+	var hall := _hall()
+	if hall != null and not hall.changed.is_connected(_hall_changed):
+		hall.changed.connect(_hall_changed)
+		hall.fell.connect(func(_id: String, _who: Array) -> void: _dirty = true)
 	for c: Vector3i in (_walk.get("reach", {}) as Dictionary).keys():
 		var k := Vector3i(c.x / CO, c.y / CY, c.z / CO)
-		if _nodes.has(k):
+		if _nodes.has(k) or (hall != null and hall.takes(Vector3(c))):
 			continue
 		_nodes[k] = c
 		var rid := ""
@@ -965,6 +1053,9 @@ func _enter_room(room: String) -> void:
 	if room == "" or room == _cur_room:
 		return
 	_cur_room = room
+	for f: Dictionary in out.get("falls", []):                 # back where he fell: how long the way took him this time
+		if not f.has("back_s") and String(f.room) == room and t > float(f.get("up_s", INF)):
+			f["back_s"] = roundi(t - float(f.up_s))
 	var m: Dictionary = mem[level]
 	if (m.visited as Dictionary).has(room):
 		out.revisits = int(out.revisits) + 1
@@ -1764,6 +1855,9 @@ func _fight_on() -> void:
 		if _turn_from_gaze():
 			_tick(dt)
 			continue
+		if _hides(dt):                                # from a fire no guard and no roll will do for
+			_tick(dt)
+			continue
 		var incoming := _incoming(foes, pw)
 		if _threat_s > 0.35 and _burning_underfoot() and _boss_moves(dt):
 			if _blocking:                             # nobody stands in fire to hold a guard
@@ -1839,7 +1933,7 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
+			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false)), at = t, breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
 		var a: Dictionary = _answer[id]
 		if not bool(a.read):
 			continue
@@ -1856,6 +1950,9 @@ func _defend(id: String) -> void:
 	var a: Dictionary = _answer.get(id, {})
 	if String(a.get("how", "block")) == "dodge" and not _blocking:
 		var back := -Vector3(sin(hero.face_yaw), 0.0, cos(hero.face_yaw))
+		var from := _best().find(id) if _best() != null else {}
+		if float(from.get("blow_cone_deg", 0.0)) > 0.0 and float(from.blow_cone_deg) < 90.0:      # it comes down on a line: aside, not back along it
+			back = back.rotated(Vector3.UP, PI / 2.0 if R.f() < 0.5 else -PI / 2.0)
 		if hero.dodge(back):
 			_answer.erase(id)
 			return
@@ -2062,10 +2159,12 @@ func _fallen() -> void:
 		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
 		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
 	var bl := boss_live()
-	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate(), before = _lord_from.duplicate(true), lord_blows = _lord_blows.duplicate(true)})
+	_lord_from = {}
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
+	DelveRecord.apply(save, pslot, site_id, "delve_fall", {outcome = "found_by_passerby"})
 	_go_back_up("fall")
 
 
@@ -2076,6 +2175,7 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+			hp = float(wake.get("hp", hp))         # as the game wakes him (DelveDefeat)
 		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
 			hours += 8.0
 			hp = 1.0
@@ -2105,6 +2205,10 @@ func _go_back_up(why: String) -> void:
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
+	if why == "fall":
+		var last: Dictionary = (out.falls as Array).back()
+		last["up_s"] = t
+		last["up_hp"] = snappedf(hero.vitals.hp / hero.vitals.max_hp, 0.01)
 
 
 ## What was left when he found nothing more to do (for BOTS.md): packs standing, rooms not seen, shut ways, points.

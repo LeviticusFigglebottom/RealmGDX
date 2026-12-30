@@ -84,8 +84,19 @@ func _run() -> void:
 	var slept := false
 	if not inn.is_empty():
 		if not ValleyOrientation.may_sleep(v):      # by day the beds are shut and say when; then the wait key, until dusk
-			await _go(v, inn)
-			await D.press(&"interact")
+			for i in 8:                     # whoever stands about the door may have the key: his card is shut, and a step aside
+				await _go(v, inn)
+				if i > 0:
+					var at: Vector3 = inn["pos"]
+					await D.run_to(at + (v.player_actor.global_position - at).rotated(Vector3.UP, 0.35 * i * (1 if i % 2 == 1 else -1)), at)
+				var words := LJ.prompt(v)
+				await D.press(&"interact")
+				await D.frames(2)
+				if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == String(inn["bid"]):
+					break
+				print("  at the inn's door the key was: %s" % words)
+				await D.click("leave")
+				await D.frames(30)
 			var bed_row: Array = (tl.last_card["choices"] as Array).filter(func(c: Dictionary) -> bool: return String(c["id"]) == "beds")
 			_gate("TJ5a", bed_row.size() == 1 and not bool(bed_row[0]["enabled"]) and String(bed_row[0]["hint"]).contains("dusk"), "the inn's first page has a row for a bed, shut by day with the reason", str(bed_row))
 			LJ.press_card(v, "buy")
@@ -100,7 +111,10 @@ func _run() -> void:
 			await process_frame
 			await D.press(&"rest_wait")
 			await process_frame
-			ValleyRest.of(v)._card.choice_selected.emit("wait_dusk")
+			if ValleyRest.of(v).card_open():
+				ValleyRest.of(v)._card.choice_selected.emit("wait_dusk")
+			else:
+				_gate("TJ5w", false, "the wait key opens its card", LJ.prompt(v))
 			for _i in 6:
 				await process_frame
 		t0 = TownLife.now_min(v)

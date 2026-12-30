@@ -24,6 +24,11 @@ static func pieces(pz: Dictionary) -> Array[Dictionary]:
 		"flip_ring":
 			for i in start.size():
 				out.append(_p("fire", i))
+		"train":
+			for i in int(P.n):
+				out.append(_p("fire", i))
+			for i in start.size() - int(P.n):
+				out.append(_p("lever", i))
 		"balance":
 			out.append(_p("pan", 0))
 			out.append(_p("pan", 1))
@@ -67,6 +72,11 @@ static func pieces(pz: Dictionary) -> Array[Dictionary]:
 				if (P.outlets as Array).has(i):
 					out.append(_p("plug", i))
 	return out
+
+
+## Where a puzzle's levers begin in its state (the shutters of a train of fires come after its bowls).
+static func lever_from(pz: Dictionary) -> int:
+	return int((pz.params as Dictionary).n) if String(pz.model) == "train" else 0
 
 
 static func _p(kind: String, n: int) -> Dictionary:

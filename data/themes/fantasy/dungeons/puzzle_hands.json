@@ -19,7 +19,7 @@
  "notches": ["one notch", "two notches", "three notches", "four notches", "five notches", "six notches", "seven notches"],
  "sides": ["left", "right"],
  "say": {
-  "hands_full": "Your hands are full.", "nothing_there": "The pan is empty: take up a weight first.", "no_use": "It does not move.",
+  "hands_full": "Your hands are full.", "hunted": "Not while you are hunted", "nothing_there": "The pan is empty: take up a weight first.", "no_use": "It does not move.",
   "no_key": "It wants its key. Something of that shape must hang elsewhere.", "stuck": "It will not go that way.",
   "too_far": "The plates come up again: only the next one beside your foot counts.",
   "foe_darts": "The darts fly at whoever ran over a sunken plate, and the plates come up.", "stepped_off": "Behind you the plates come up again.", "sunken_twice": "A plate already down gives under you. Darts fly, and the plates come up.",
@@ -35,7 +35,7 @@
   "bell": ["sleep_chime", 1.0, 4.0], "fire": ["matter_ignite", 1.0, 0.0], "out": ["spell_water_impact", 1.3, -8.0], "grind": ["impact_stone", 0.6, -2.0],
   "metal": ["clang_metal", 0.7, -6.0], "wood": ["impact_wood", 0.8, -2.0], "water": ["water_splash", 0.8, -2.0], "lift": ["ui_latch_click", 0.7, 0.0],
   "bones": ["bone_rattle", 1.0, 0.0], "plate": ["land_stone", 0.8, -4.0], "darts": ["wpn_swing_heavy", 1.7, 2.0], "scrape": ["land_stone", 0.45, 2.0],
-  "solved": ["door_open", 0.6, 3.0], "no": ["ui_latch_click", 0.5, -4.0]
+  "solved": ["door_open", 0.6, 3.0], "no": ["ui_latch_click", 0.5, -4.0], "wrong": ["impact_stone", 0.4, 3.0]
  },
  "colours": {"water": "2f6a6a", "beam": "ffe9a8", "fire": "ffa347"}
 }
