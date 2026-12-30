@@ -25,6 +25,13 @@ Runs after the cure as plain/slowed/hurried, green of all. **Merged** = on the j
 | test_sk_finesse FIN9 | - | 1/1, 1/1, 1/1 | that he was swimming is inferred, not shown |
 | test_yard_animals GREET | - | 2/2, -, 1/1 | planted: 4 of 360 starts red the old way, 0 the new way |
 | test_riding_growers, test_fix_defeat DW1 | - | 1/1, -, - | one run each |
+| test_town_dead TD5, TD6, TD4 | -, 1/1, - | -, 1/1, 1/1 | green; shown by a planted watchman |
+| test_struck_people SP2, SP2b, SP3 | 1/1, 1/1, - | 1/1, 1/1, 2/2 | green; shown at two stalls: the wares stand between them |
+| test_first_evening_keys FE5, FE7 | -, 1/1, - | FE5 1/1, 2/2, 1/1 | green, FE5's margin is thin: 68 of 100 cuts in one slowed run |
+| test_life_sentence, test_life_law | - | 2/2, -, 1/1 and -, 1/1, 2/2 | cured in the base; their waits count steps now |
+| test_life_regard RG10, test_life_curfew | - | - | changed, not run |
+| test_life_family_home FH2, test_magic_on_the_fallen MF2 | - | -, 2/2, - and 1/1, 2/2, - | cause not found, nothing changed (MF2: SK works there) |
+| **test_killing_in_the_hall KH6, planted "they forget"** | - | slowed red, once | **MAY BE OURS:** it is built on test_town_dead, whose `_physics` waits up to five times shorter when slowed now. Play it slowed with the old and the new test_town_dead before anything here is taken |
 | test_country_parties CP1, test_another_ground | - | - | not played after the cure |
 
 **For all of them:** 656 suites open the valley, 610 of them on the real clock from the first frame, and after a long frame up to four physics frames pass before any node has its turn: `await physics_frame` two or three times proves nothing. No helper cures that from inside a test; `--fixed-fps 60` in the runner would. 211 of the 610 read the wall's clock too, so try it on ten suites first. Not tried yet.
