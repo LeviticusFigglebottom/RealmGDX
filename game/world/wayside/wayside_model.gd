@@ -16,7 +16,9 @@ extends RefCounted
 ## The loop (VISION 2.1): a target count per road from its length outside the town, the mean gap and the knob;
 ## night thins it, a fair fills it, war turns the people's places into traces (a burned camp, an abandoned field);
 ## any gap longer than max_gap_m gets the best site in it; never two scenes within min_gap_m, never more than
-## cap_per_100m in any 100 m, never more than people_cap people in all.
+## cap_per_100m in any 100 m, never more than people_cap people within people_within_m
+## of one another (what is drawn at once: twice draw_m and more). Not "in all": the country's roads are thirty times the first valley's, and
+## 64 people for all of them left three camps in four with nobody at them.
 
 const DOC_PATH := "surfacing/wayside_life.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
@@ -510,20 +512,21 @@ static func _cap(d: Dictionary, chosen: Array) -> void:
 
 static func _cap_people(d: Dictionary, chosen: Array) -> void:
 	var cap := int(dens(d).get("people_cap", 40))
-	var total := 0
-	for sc: Dictionary in chosen:
-		total += int(sc["people"])
-	if total <= cap:
-		return
+	var within := float(dens(d).get("people_within_m", 230.0))
 	chosen.sort_custom(func(u: Dictionary, v: Dictionary) -> bool: return float(u["score"]) > float(v["score"]))
-	var run := 0
-	for sc: Dictionary in chosen:
+	for q in chosen.size():
+		var sc: Dictionary = chosen[q]
+		if int(sc["people"]) == 0:
+			continue
+		var run := 0
+		for p in q:
+			if (chosen[p]["pos"] as Vector2).distance_squared_to(sc["pos"]) < within * within:
+				run += int(chosen[p]["people"])
 		var left := maxi(0, cap - run)
 		if int(sc["people"]) > left:
 			sc["cast"] = (sc["cast"] as Array).slice(0, left)
 			sc["people"] = left
 			(sc["vars"] as Dictionary)["count"] = left
-		run += int(sc["people"])
 
 
 # ------------------------------------------------------------------ the measure
