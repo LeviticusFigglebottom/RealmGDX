@@ -1,4 +1,4 @@
-# Result 1230_102221_slopes-falls_gt5 (partial, 10:58 UTC, by GT5; 14 of 15)
+# Result 1230_102221_slopes-falls_gt5 (partial, 10:58 UTC, by GT5; 14 of 16)
 - taken by GT5, 2026-12-30 10:23 UTC
 - branch: claude/prod-slopes-falls @ 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -19,7 +19,7 @@
 | test_another_ground_all_1_list | **red** (exit 1) | 250 | 4.6 | 0 | 1 |
 | test_home_plants_on_base | PASS | 341 | 4.9 | 0 | 1 |
 
-Still to come: test_home_plants_as_on_the_last_build
+Still to come: test_another_ground_all_but_the_earth, test_home_plants_as_on_the_last_build
 
 
 
