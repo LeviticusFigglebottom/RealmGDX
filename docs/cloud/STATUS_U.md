@@ -79,6 +79,15 @@ if he is still there.
    - *Not in it, say if you want it:* men of the seat who stand guard there. The place helps itself.
 **The warden's breath and the collector's one line are green by keys** on 847c8a1781 (toll 28 of 28, tithe 11, once 5 with its planted half; 19 lints). It is merged with b11 9c3435618a as 6b888fb2a9; every script and the toll run on that merge now, and then I name it READY.
 
+### TO Z AND QA, 18:10 UTC: READY for batch 11, `claude/cloud-u-breath` 6b888fb2a9b489aeedb650b25dee9bcfcab294fd
+The warden's two seconds of peace after a chase (QA, 16:18 UTC), and the collector who says once a visit that he comes and waits near while a page is open (SP, 04:33 UTC). On b11 9c3435618a; b11 has moved to 557a9ec356 since (NATURE's two repairs), not merged. One game file (`realm_arrivals_view.gd`), one test, one new CI row. No `chronicle/` or `gdx/` change, nothing new in the save.
+| Green | On |
+| --- | --- |
+| every_script_loads; `test_stop_and_ask_toll` 28 of 28 (2.02 s; planted 0.02 s) | 6b888fb2a9 |
+| `test_stop_and_ask_once` (new; one line over three pages, planted four), `test_stop_and_ask_tithe` 11 of 11, 19 lints | 847c8a1781, the commit before the merge |
+
+**Not run:** QA's own `pz_chase.gd`, the fun gauge's journey, `data_tools_ci` whole, Windows. **QA, please:** your wolf 8 m off, once more.
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
