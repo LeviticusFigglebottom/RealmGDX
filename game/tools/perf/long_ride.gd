@@ -15,13 +15,17 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ## that did not stand. The run says at its end whether both were told.
 ##   REALM_REGION=1 godot --path game --script res://tools/perf/long_ride.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [minutes=60] [long=50] [near=140] [tour=1] [parts=1] [shots=1] [pid=<file>] [plant=1]
 
+const PFX := preload("res://tools/perf/pf.gd")
 const AHEAD_M := 14.0
 const REIN_M := 7.0
 const STUCK_S := 6.0
 
-const PART_US := 1000                    # a turn shorter than this is not written down
 
-var _parts: Array = []                    # this frame's turns: [us, whose]
+var _told_wait := -1
+var _long_by := {}                       # own us by function: of the frames over 30 ms, and of the others
+var _short_by := {}
+var _bins := [0, 0]                      # how many frames: up to 30 ms, over
+var _parts := {}                          # this frame's turns: whose -> us, every one counted
 var _mark_at := 0
 var _new: Array[Node] = []
 var _marks := 0
@@ -40,8 +44,7 @@ class Mark extends Node:
 
 func _turn(whose: String) -> void:
 	var now := Time.get_ticks_usec()
-	if now - _mark_at >= PART_US:
-		_parts.append([now - _mark_at, whose])
+	_parts[whose] = int(_parts.get(whose, 0)) + now - _mark_at
 	_mark_at = now
 
 
@@ -141,7 +144,7 @@ func _xz(p: Vector3) -> Vector2:
 
 
 func _run() -> void:
-	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0}
+	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0, "pipes": 0.0, "far": 0.0}
 	for a: String in OS.get_cmdline_user_args():
 		if opt.has(a.get_slice("=", 0)):
 			opt[a.get_slice("=", 0)] = a.get_slice("=", 1).to_float()
@@ -188,11 +191,17 @@ func _run() -> void:
 	roads.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
 	if not rg.visuals:
 		print("LONG RIDE no silhouettes are made without a window: what POPPED tells is worth nothing in this run")
+	print("QUALITY AT THE START ", GraphicsQuality.get_current_preset_name(), ", card ", RenderingServer.get_video_adapter_name())
 	print("LONG RIDE seed %d, %d roads, %.0f minutes" % [rg.design.seed_val, roads.size(), opt["minutes"]])
 	vm.grant_horse(slot, "bramble", "earned")
 	var hb: HorseBody = vm.body(slot, "bramble")
 	# ---- he is set down at the first road's start outside Belorgard, and gets into the saddle
 	var tour := _tour(rg, opt["tour"] == 2.0) if opt["tour"] > 0.0 else []
+	if opt["far"] > 0.0:
+		tour = _far_tour(rg)
+	var shot_at := 0.0
+	var near_city := [900.0, 450.0, 220.0, 120.0]
+	var city := _far_at
 	var leg := 0
 	var way: PackedVector2Array = tour[0]["way"] if not tour.is_empty() else _next(roads, Vector2.ZERO)
 	for tl: Dictionary in tour:
@@ -235,6 +244,10 @@ func _run() -> void:
 	var plants := {"stop": int(opt["plant"]), "place": int(opt["plant"])}      # 1 to come, 2 done, 3 told
 	var popped := 0
 	var spare := false
+	var rows: Array = []                     # numbers only: they are put into words when the ride is over
+	var raw := FileAccess.open(_out.path_join("parts.bin"), FileAccess.WRITE)
+	var steps_was := Engine.get_physics_frames()
+	PFX.F.clear()
 	var ms_all := PackedFloat32Array()       # this leg's frames, their time on the card, and the same of the whole ride
 	var gpu_all := PackedFloat32Array()
 	var ms_ride := PackedFloat32Array()
@@ -244,6 +257,10 @@ func _run() -> void:
 	var card_most := 0
 	var worst := {}                          # whose turn -> [times over `long`, ms together, the longest, where]
 	var unhorsed := 0
+	print("SCREEN vsync %d, frames held at %d a second, %d steps a second, at most %d a frame" % [DisplayServer.window_get_vsync_mode(), Engine.max_fps, Engine.physics_ticks_per_second, Engine.max_physics_steps_per_frame])
+	var namer: Node = (load("res://tools/perf/pipe_namer.gd") as GDScript).put(self) if opt["pipes"] > 0.0 else null
+	if namer != null:
+		namer.set(&"tag", "road")
 	print("RIDE BEGINS %.3f" % Time.get_unix_time_from_system())
 	while Time.get_ticks_usec() - t0 < int(opt["minutes"] * 60.0e6):
 		own.append((Time.get_ticks_usec() - tool_from) / 1000.0)
@@ -253,20 +270,37 @@ func _run() -> void:
 		var now := Time.get_ticks_usec()
 		tool_from = now
 		var parts := _parts
-		_parts = []
+		_parts = {}
 		_mark_new()
 		var ms := (now - prev) / 1000
 		ms_all.append((now - prev) / 1000.0)
 		gpu_all.append(RenderingServer.viewport_get_measured_render_time_gpu(vr))
 		var here := _xz(hb.global_position)
+		var steps := Engine.get_physics_frames() - steps_was
+		steps_was = Engine.get_physics_frames()
+		var all_us := 0
+		for us: int in parts.values():
+			all_us += us
+		var clocked := 0
+		var bin: Dictionary = _long_by if ms > 30 else _short_by
+		_bins[int(ms > 30)] += 1
+		for nm0: String in PFX.F:
+			clocked += int(PFX.F[nm0])
+			bin[nm0] = int(bin.get(nm0, 0)) + int(PFX.F[nm0])
+		rows.append([(now - t0) / 1.0e6, (now - prev) / 1000.0, steps, int(parts.get("drawing", 0)) / 1000.0,
+			RenderingServer.viewport_get_measured_render_time_cpu(vr), RenderingServer.get_frame_setup_time_cpu(), gpu_all[-1],
+			int(parts.get("between the picture and the step (the wait for the screen, input)", 0)) / 1000.0, all_us / 1000.0, (now - prev - all_us) / 1000.0, clocked / 1000.0] + _pipes_row())
 		if ms > int(opt["long"]):
-			var held := _stood(prev, now)
+			var held := _stood(prev, now) if ms > 100 else 0       # it takes six milliseconds itself
 			var top: Array = rg._frame_top.duplicate()
 			if plants["stop"] == 2 and ms >= 300 and held < ms / 2:
 				plants["stop"] = 3
-			var whose := _whose(parts)
-			print("LONG at %.1f s %d ms, the other clock stood %d ms; pager %d us, %s; at %s; unix %.3f; %s" % [(now - t0) / 1.0e6, ms, held, rg.frame_us, top, here.round(),
-				Time.get_unix_time_from_system() - (Time.get_ticks_usec() - prev) / 1.0e6, "; ".join(whose.slice(0, 9).map(func(w: Array) -> String: return "%s %.0f" % w))])
+			var most := ""
+			for nm: String in parts:
+				if most == "" or int(parts[nm]) > int(parts[most]):
+					most = nm
+			var whose := [[most, int(parts.get(most, 0)) / 1000.0]] if most != "" else []
+			raw.store_var([rows.size() - 1, held, rg.frame_us, here.round(), parts, PFX.F])
 			if held < ms / 2 and not whose.is_empty():
 				var w0: Array = worst.get_or_add(whose[0][0], [0, 0.0, 0.0, Vector2.ZERO])
 				w0[0] += 1
@@ -276,9 +310,17 @@ func _run() -> void:
 					w0[3] = here.round()
 			minute["over"] += 1
 			minute["ours"] = maxi(minute["ours"], ms - held)
+		PFX.F.clear()
 		if ms > int(minute["long"]):
 			minute["long"] = ms
 			minute["at"] = here
+		if opt["far"] > 0.0 and DisplayServer.get_name() != "headless":
+			var left := here.distance_to(city)
+			if far - shot_at > 550.0 or (not near_city.is_empty() and left < float(near_city[0])):
+				if not near_city.is_empty() and left < float(near_city[0]):
+					near_city.pop_front()
+				shot_at = far
+				await _far_shot("%05d_%dm_to_the_city" % [roundi(far), roundi(left)])
 		stuck_ms += mini(ms, 100)
 		var step := here.distance_to(last)
 		far += step
@@ -293,6 +335,16 @@ func _run() -> void:
 			wait_from = now
 		else:
 			minute["wait"] = maxi(minute["wait"], (now - wait_from) / 1000)
+			if (now - wait_from) / 1000000 != _told_wait:          # what is he waiting for, once a second
+				_told_wait = (now - wait_from) / 1000000
+				if _told_wait >= 1:
+					var by := {}
+					for bl in rg._near_blocks:
+						by[bl.state] = by.get(bl.state, 0) + 1
+					var si := {}
+					for run in rg.site_runs:
+						si[run.state] = si.get(run.state, 0) + 1
+					print("WAIT %d s at %s for the ground at %s: %s; near blocks by state %s, sites by state %s, short %s, free memory %d MB" % [_told_wait, here.round(), ahead.round(), rg.ground_work(Vector3(ahead.x, 0.0, ahead.y)), by, si, rg._short, int(OS.get_memory_info()["free"]) >> 20])
 		# ---- what comes to stand before his eyes
 		var cam := root.get_camera_3d()
 		var sees := minf(rg.load_m, cam.far if cam != null else INF)
@@ -342,8 +394,26 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png(_out.path_join("leg_%02d_%s.png" % [leg, String(tour[leg % tour.size()]["to"]).validate_filename()]))
 			leg += 1
+			if opt["far"] > 0.0:
+				print("ARRIVED %s after %.1f s, %.0f m ridden, at %s" % [tour[leg - 1]["to"], (now - t0) / 1.0e6, far, here.round()])
+				if DisplayServer.get_name() != "headless":
+					await _far_shot("%05d_arrived_%d" % [roundi(far), leg])
+				if leg == 1:
+					Input.action_release(&"move_forward")
+					Input.action_release(&"sprint")
+					await _square(lv, vm, slot, vr)
+				if leg >= tour.size():
+					break
+				if leg == 1:
+					var on: PackedVector2Array = tour[1]["way"]
+					_saddle(lv, vm, hb, slot, on[0], on[1])
+					await _seconds(2.0)
+					last = _xz(hb.global_position)
+					stuck_at = last
+					Input.action_press(&"move_forward")
+					Input.action_press(&"sprint")
 			way = tour[leg % tour.size()]["way"]
-			_parts = []
+			_parts = {}
 			leg_from = Time.get_ticks_usec()
 			continue
 		var aim := _ahead(pts, i, here) - here
@@ -356,7 +426,7 @@ func _run() -> void:
 			await _seconds(3.0)
 			_saddle(lv, vm, hb, slot, here, pts[i])
 			await _seconds(1.0)
-			_parts = []
+			_parts = {}
 			stuck_ms = 0
 			continue
 		if here.distance_to(stuck_at) > 3.0:
@@ -377,6 +447,14 @@ func _run() -> void:
 			minute = {"n": int(minute["n"]) + 1, "long": 0, "ours": 0, "wait": 0, "at": here, "over": 0, "m": 0.0}
 	Input.action_release(&"move_forward")
 	Input.action_release(&"sprint")
+	var csv := FileAccess.open(_out.path_join("frames.csv"), FileAccess.WRITE)
+	csv.store_line("t_s,ms,steps,drawing,render_cpu,render_setup,card,wait_screen,turns_all,in_no_turn,clocked,p_canvas,p_mesh,p_surface,p_draw,p_spec")
+	for w: Array in rows:
+		csv.store_line("%.3f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d" % w)
+	csv.close()
+	raw.close()
+	_say_parts(rows)
+	_say_bumps()
 	print("RIDE ENDS %.3f" % Time.get_unix_time_from_system())
 	card_most = maxi(card_most, _leg({"to": "(the time is out)"} if not tour.is_empty() else {"to": "the whole ride"}, ms_all, gpu_all, (Time.get_ticks_usec() - leg_from) / 1.0e6))
 	ms_ride.append_array(ms_all)
@@ -392,6 +470,13 @@ func _run() -> void:
 	await _seconds(20.0)
 	if opt["plant"] > 0.0:
 		print("LONG RIDE planted: the stop %s, the place %s" % ["told as ours" if plants["stop"] == 3 else "NOT TOLD", "told" if plants["place"] == 3 else "NOT TOLD"])
+	print("QUALITY %s, video memory %d MB" % [GraphicsQuality.get_current_preset_name(), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) >> 20])
+	if OS.get_name() == "Windows":           # a release build counts no memory of its own
+		var said: Array = []
+		OS.execute("powershell.exe", ["-NoProfile", "-Command", "$p = Get-Process -Id %d; '{0} MB now, {1} MB at most, {2} MB private' -f [int]($p.WorkingSet64/1MB), [int]($p.PeakWorkingSet64/1MB), [int]($p.PrivateMemorySize64/1MB)" % OS.get_process_id()], said)
+		print("WORKING SET ", String(said[0]).strip_edges() if not said.is_empty() else "not told")
+	if namer != null:
+		await (load("res://tools/perf/pipe_after.gd") as GDScript).run(self, lv, slot, namer)
 	print("LONG RIDE END %.1f km, helped %d times, %d places out of nothing, memory at rest %d MB (highest %d)" % [far / 1000.0, helped, popped, OS.get_static_memory_usage() >> 20, OS.get_static_memory_peak_usage() >> 20])
 	quit(0)
 
@@ -457,6 +542,79 @@ func _tour(rg: RegionPager, other_way: bool) -> Array:
 		here = String(h["node"])
 	out.append({"to": "Belorgard", "way": _way(out_of, here, home)})
 	return out.filter(func(tl: Dictionary) -> bool: return (tl["way"] as PackedVector2Array).size() > 1)
+
+
+var _far_at := Vector2.ZERO
+
+## On the city's square: he looks round on foot for a minute, every frame counted.
+func _square(lv: LivingValley, vm: ValleyMounts, slot: int, vr: RID) -> void:
+	var gpu_all := PackedFloat32Array()
+	vm.dismount(slot, true)
+	var stand_from := Time.get_ticks_usec()
+	var sq := PackedFloat32Array()
+	var shots := 0
+	while Time.get_ticks_usec() - stand_from < 60000000:
+		var p0 := Time.get_ticks_usec()
+		_parts = {}
+		PFX.F.clear()
+		await process_frame
+		sq.append((Time.get_ticks_usec() - p0) / 1000.0)
+		gpu_all.append(RenderingServer.viewport_get_measured_render_time_gpu(vr))
+		if sq[-1] > 100.0:
+			print("SQUARE LONG %.0f ms at %.1f s: %s" % [sq[-1], (Time.get_ticks_usec() - stand_from) / 1.0e6, ", ".join(_whose(_parts.keys().map(func(k: String) -> Array: return [_parts[k], k])).slice(0, 4).map(func(w: Array) -> String: return "%s %.0f" % w))])
+		lv.player_ctrl.cam_yaw += 0.004
+		if sq.size() % 500 == 250 and shots < 4 and DisplayServer.get_name() != "headless":
+			shots += 1
+			await _far_shot("square_%d" % shots)
+	_leg({"to": "THE CITY'S SQUARE, on foot"}, sq, gpu_all, 60.0)
+	var crowd := SettlementTalk.crowd_of(lv)
+	print("SQUARE he stands at %s, %.2f high; the ground there %.2f; in the crowd %s towns" % [lv.player_actor.global_position.round(), lv.player_actor.global_position.y, lv.world.ground_y_at(lv.player_actor.global_position.x, lv.player_actor.global_position.z), crowd.towns.size() if crowd != null else 0])
+
+
+## From Belorgard to the country's far city, and on to its town.
+func _far_tour(rg: RegionPager) -> Array:
+	var all := _tour(rg, false)
+	print("COUNTRY %.0f x %.0f m; %s" % [rg.design.half * 2.0, rg.design.half * 2.0,
+		"; ".join((rg.design.plan["hamlets"] as Array).map(func(h: Dictionary) -> String: return "%s %s %s tier %s at %s" % [h.get("id"), h.get("name", ""), h.get("part", "village"), h.get("plan_tier", h.get("tier", "?")), _h_spot(h)]))])
+	var at := {}
+	var out_of := {}
+	for rd: Dictionary in rg.design.plan["roads"]:
+		var pts: PackedVector2Array = rd["points"]
+		var ab := [String(rd["from"]), String(rd["to"])]
+		var back := pts.duplicate()
+		back.reverse()
+		for k in 2:
+			if ab[k] == "" or ab[1 - k] == "":
+				continue
+			(out_of.get_or_add(ab[k], []) as Array).append([ab[1 - k], back if k == 1 else pts])
+			at[ab[k]] = pts[0] if k == 0 else pts[-1]
+	var here := ""
+	for n: String in at:
+		if here == "" or (at[n] as Vector2).length() < (at[here] as Vector2).length():
+			here = n
+	var out: Array = []
+	for part: String in ["city", "town"]:
+		for h: Dictionary in rg.design.plan["hamlets"]:
+			if String(h.get("part", "")) == part and at.has(String(h["node"])):
+				out.append({"to": "the %s %s" % [part, h.get("name", h["id"])], "way": _way(out_of, here, String(h["node"]))})
+				here = String(h["node"])
+				if part == "city":
+					_far_at = at[here]
+				break
+	return out if not out.is_empty() else all
+
+
+static func _h_spot(h: Dictionary) -> String:
+	for k: String in ["center", "centre", "at", "pos"]:
+		if h.has(k):
+			return str(h[k])
+	return "?"
+
+
+func _far_shot(what: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_out.path_join("far_%s.png" % what))
+	_parts = {}
 
 
 ## The shortest way by road from node `a` to node `b`.
@@ -530,3 +688,46 @@ func _next(roads: Array, from: Vector2) -> PackedVector2Array:
 	if out[-1].distance_to(from) < out[0].distance_to(from):
 		out.reverse()
 	return out
+
+
+var _pipes_were: Array[int] = [0, 0, 0, 0, 0]
+
+## The pipelines the renderer has built since the last frame, by what asked for them.
+func _pipes_row() -> Array:
+	var out := []
+	var m := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
+		Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
+	for i in 5:
+		var n := int(Performance.get_monitor(m[i]))
+		out.append(n - _pipes_were[i])
+		_pipes_were[i] = n
+	return out
+
+
+## What was stored of the long frames, in words.
+func _say_parts(rows: Array) -> void:
+	var f := FileAccess.open(_out.path_join("parts.bin"), FileAccess.READ)
+	var to := FileAccess.open(_out.path_join("parts.txt"), FileAccess.WRITE)
+	while f.get_position() < f.get_length():
+		var e: Array = f.get_var()
+		var w: Array = rows[int(e[0])]
+		to.store_line("LONG at %.1f s %.1f ms, the other clock stood %d ms; %d steps; pager %d us; at %s" % [w[0], w[1], e[1], w[2], e[2], e[3]])
+		for k: int in [4, 5]:
+			var by: Dictionary = e[k]
+			var names := by.keys().filter(func(x: String) -> bool: return int(by[x]) >= 50)
+			names.sort_custom(func(x: String, y: String) -> bool: return int(by[x]) > int(by[y]))
+			to.store_line("  %s %s" % ["TURNS" if k == 4 else "PARTS", ", ".join(names.map(func(x: String) -> String: return "%s %.2f" % [x, int(by[x]) / 1000.0]))])
+	to.close()
+
+
+## Which functions make the long frames long: what each takes more in a frame over 30 ms than in a short one.
+func _say_bumps() -> void:
+	var more: Array = []
+	for nm: String in _long_by:
+		var l := int(_long_by[nm]) / 1000.0 / maxi(1, _bins[1])
+		var k := int(_short_by.get(nm, 0)) / 1000.0 / maxi(1, _bins[0])
+		more.append([l - k, l, k, nm])
+	more.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	print("BUMPS %d short frames, %d over 30 ms; ms a frame more, in the long, in the short" % [_bins[0], _bins[1]])
+	for m: Array in more.slice(0, 60):
+		print("BUMP %.3f %.3f %.3f %s" % [m[0], m[1], m[2], m[3]])
