@@ -1081,7 +1081,7 @@ func hear_after(title: String) -> String:
 func morning_after(line: String, title: String) -> Dictionary:
 	await close_all()
 	for _n in 2:
-		if day() <= int(StoryEngine.of(v.session).run_of(v.local_slot, line)["ended"]):
+		if StoryEngine.of(v.session).day <= int(StoryEngine.of(v.session).run_of(v.local_slot, line)["ended"]):   # the Chronicle's days, both
 			await sleep_flagon("(to the morning after)")
 			await close_all()
 	var e := StoryEngine.of(v.session)
@@ -1094,8 +1094,8 @@ func morning_after(line: String, title: String) -> Dictionary:
 	await close_all()
 	await idle(2.0)
 	var again := await _hear_after_now(title)
-	return {"ok": waits == "waiting" and day() == int(run["ended"]) + 1 and said.replace("\n", " ").contains(want.left(60)) and String(run.get("morning", "")) == "met" and again == "",
-		"ending": run["ending"], "waits": waits, "day": day(), "ended": run["ended"], "want": want.left(120), "said": said.left(300), "again": again.left(80)}
+	return {"ok": waits == "waiting" and e.day == int(run["ended"]) + 1 and said.replace("\n", " ").contains(want.left(60)) and String(run.get("morning", "")) == "met" and again == "",
+		"ending": run["ending"], "waits": waits, "day": e.day, "ended": run["ended"], "want": want.left(120), "said": said.left(300), "again": again.left(80)}
 
 
 func _hear_after_now(title: String) -> String:
