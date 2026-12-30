@@ -8,20 +8,20 @@
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
-| data_tools, whole | - | RED (exit -15) | 2116 | 2.8 | 0 | - | 1d6a9896 |
+| data_tools, whole | - | RED (exit -15) | 81 | 0.2 | 0 | - | 1d6a9896 |
 
 data_tools, whole, the failing lines:
 ```
-  R104 ui/out_of_play.json $.house_sims.market_auction.joined_into: joined_into 'market_hall' is not a MatterSim material (magic/monster/crafting materials or magic base_materials_assumed)
-  R104 ui/out_of_play.json $.house_sims.royal_mint.joined_into: joined_into 'money_changer' is not a MatterSim material (magic/monster/crafting materials or magic base_materials_assumed)
-  R104 ui/out_of_play.json $.pillar_sims.mint.joined_into: joined_into 'money_changer' is not a MatterSim material (magic/monster/crafting materials or magic base_materials_assumed)
-  R104 ui/out_of_play.json $.house_sims.troupe.joined_into: joined_into 'theatre' is not a MatterSim material (magic/monster/crafting materials or magic base_materials_assumed)
-  R104 ui/out_of_play.json $.pillar_sims.troupes.joined_into: joined_into 'theatre' is not a MatterSim material (magic/monster/crafting materials or magic base_materials_assumed)
+-- PASS: fork_drift tests (1 s)
 
-Summary by rule: R104/warn=30
-datalint: 950 files in 18.50 s; 0 errors, 30 warnings, 0 info (22 known errors hidden by the baseline)
--- PASS: datalint data (baseline) (18 s)
+== fork_drift doc check (--no-git)
+fork_drift: docs/FORK_DRIFT.md: summary block is fresh
+-- PASS: fork_drift doc check (--no-git) (8 s)
 
-== mod_lint tests
-...
+== integration_map tests
+.........................                                                [100%]
+25 passed in 0.23s
+-- PASS: integration_map tests (1 s)
+
+== integration_map --check (spike/class map complete)
 ```
