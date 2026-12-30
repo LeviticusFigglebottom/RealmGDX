@@ -1021,3 +1021,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 01:42 UTC: LEAD-CORE part 1: test_sk_magic_seat is the TEST's by a probe: it casts at the Flagon, where most people now stand, and up close the Flame is a touch, which is lawful; the law works. RED, new to me: test_town_life_journey TJ5a, then it breaks off (line 103, no wait card); repeat, old rooms, 86ae59887 follow.
 - 2026-12-30 01:43 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_war_is_named, 1229_222413_lead-core_gt3 test_war_preset_bound; 59 waiting)
 - 2026-12-30 01:45 UTC: LEAD-CORE part 1: test_war_preset_bound one row red, KNOWN since 24 December (d7bfed25): the bound realm's card still speaks of a possible war. test_war_is_named green.
+- 2026-12-30 01:47 UTC: LEAD-CORE part 1: test_town_life_journey is OLD: TJ5a red, then it breaks off at line 103 and hangs, the same in the repeat and on 86ae59887.
