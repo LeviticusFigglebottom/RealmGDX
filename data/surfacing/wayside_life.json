@@ -296,7 +296,7 @@
   "looks": {
     "doc": "Placeholder looks (no theme colours in code): the trace markers' colour by trace kind, the camp fire's light, and the crowd rig role each scene role is dressed as (NpcAssembler roles).",
     "fire_light": [1.0, 0.6, 0.3],
-    "smoke": {"colour": [0.55, 0.53, 0.5, 0.35], "amount": 10, "amount_thick": 24, "lifetime_s": 6.0},
+    "smoke": {"colour": [0.55, 0.53, 0.5, 0.35], "amount": 18, "amount_thick": 30, "lifetime_s": 6.0},
     "marker_default": [0.18, 0.15, 0.13],
     "markers": {"battle": [0.33, 0.28, 0.2], "plague": [0.33, 0.28, 0.2], "abandoned_field": [0.45, 0.4, 0.25]},
     "rig_roles": {"pilgrim": "priest", "mourner": "priest", "guard": "guard", "default": "commoner"}

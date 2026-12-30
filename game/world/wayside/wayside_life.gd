@@ -753,12 +753,10 @@ func _smoke(root: Node3D, thick: bool) -> void:
 	p.scale_amount_max = 1.8 if thick else 1.0
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.8, 0.8)
-	var mat := StandardMaterial3D.new()
+	var mat := ShaderMaterial.new()                                # soft and lit: unshaded squares shone by night like a post of white cubes
+	mat.shader = preload("res://world/wayside/camp_smoke.gdshader")
 	var cv: Array = sm.get("colour", [0.5, 0.5, 0.5, 0.35])
-	mat.albedo_color = Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.set_shader_parameter(&"tint", Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3])))
 	qm.material = mat
 	p.mesh = qm
 	p.position = Vector3(0, 0.6, 0)
