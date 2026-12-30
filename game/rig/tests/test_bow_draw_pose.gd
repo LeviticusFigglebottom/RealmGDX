@@ -44,11 +44,12 @@ func _measure(actor: RigActor, bow: Node3D) -> Dictionary:
 		line = (hl - nock).normalized().dot(fwd)}
 
 
-## How far his bow hand goes to and fro in a second of holding, metres (the way out and back, less where it rests).
+## How far his bow hand trembles in a second and a half of holding, metres: off the mean of its own way over a fifth of a second, so that
+## his breath and the last of the draw, slow both of them, are not counted.
 func _shakes(actor: RigActor, how_tired: float) -> float:
 	var hand := actor.rig.bones[&"hand_l"] as Node3D
-	var box := AABB()
-	for i in 90:
+	var way := PackedVector3Array()
+	for i in 120:
 		actor.anim.aim_off = Vector2.ZERO
 		actor.anim.tired = how_tired
 		actor.anim._bow_wind_t = 1.0
@@ -56,12 +57,14 @@ func _shakes(actor: RigActor, how_tired: float) -> float:
 		actor.fsm.state = ActionFSM.State.WINDUP
 		actor.anim.bow_draw_weight = 1.0
 		actor._pose(actor.anim.evaluate(DT))
-		var at := actor.to_local(hand.global_position)
-		if i == 30:
-			box = AABB(at, Vector3.ZERO)
-		elif i > 30:
-			box = box.expand(at)
-	return box.size.length()
+		way.append(actor.to_local(hand.global_position))
+	var most := 0.0
+	for i in range(36, way.size() - 6):
+		var mean := Vector3.ZERO
+		for k in range(-6, 7):
+			mean += way[i + k] / 13.0
+		most = maxf(most, way[i].distance_to(mean))
+	return most
 
 
 ## Degrees between the drawn arrow and the way he aims, straight before him and `up` degrees over the level.

@@ -4,7 +4,8 @@ extends SceneTree
 ##   SP1  the watch, patrols, travellers and stand-ins (AiProps "spear"), standing, walking, turning, in every pose they are given:
 ##        within 15 degrees of upright, the butt not in the ground and not over a hand's breadth above it
 ##   SP2  no point comes within 0.4 m of whoever stands a metre beside, before or behind him
-##   SP3  the hero at his ease with every polearm drawn, standing and walking
+##   SP3  the hero at his ease with every polearm drawn, standing and walking. The two-handed axe and hammer (heavy_2h) are no polearms:
+##        by the lead's word of 29 December they are carried in both hands low across the hips (RigStances); of them the 0.4 m is asked
 ##   planted: as it hung before (VoxelRig.spears_stand false)
 
 const DT := 1.0 / 60.0
@@ -117,7 +118,7 @@ func _run() -> void:
 				var m := _measure(it, hero.global_transform, 0.92)
 				off = maxf(off, m[0])
 				near = minf(near, m[2])
-		_ok("SP3", off < 35.0 and near > 0.4, "the hero at his ease, %s (%s): %.0f degrees off upright at most, a neighbour %.2f m from an end" % [arch, hero.anim.weapon_stance, off, near])
+		_ok("SP3", (off < 35.0 or hero.anim.weapon_stance == &"heavy_2h") and near > 0.4, "the hero at his ease, %s (%s): %.0f degrees off upright at most, a neighbour %.2f m from an end" % [arch, hero.anim.weapon_stance, off, near])
 	stage.queue_free()
 	await process_frame
 	print("SPEAR STANDS: %s" % ("PASS" if _bad == 0 else "%d FAILED" % _bad))

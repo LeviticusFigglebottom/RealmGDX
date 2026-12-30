@@ -645,6 +645,10 @@ func evaluate(dt: float) -> Dictionary:
 		out[&"blow"] = Vector3(smoothstep(0.0, 1.0, _blow_w), 0.0, 0.0)
 	if aim_w > 0.001:
 		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
+		if weapon_stance == &"bow_draw" and shooter == &"":
+			# The bow itself wavers about the mark: the aim takes every tremble of the arms out again (RigAim.turn).
+			var sway := bow_shake() * bow_strain() * BOW_SWAY
+			out[&"aim"] += Vector3(sway.x, sway.y, 0.0)
 		_aim_from_the_hips(out)
 	return out
 
@@ -1814,6 +1818,9 @@ func sling_out() -> float:
 	if shooter != &"sling":
 		return 0.0
 	return smoothstep(0.1, 0.6, bow_draw_weight) if _bow_rel_t < 0.0 else 1.0 - smoothstep(0.1, 0.5, _bow_rel_t)
+
+
+const BOW_SWAY := deg_to_rad(1.1)       # how far off the mark the arrow wavers in arms that are spent (the shot itself goes where he aims)
 
 
 ## How his arms strain at the string, 0 .. 1: more the longer it is held at full draw; a tired one shakes from half drawn on.

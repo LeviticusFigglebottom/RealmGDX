@@ -14,10 +14,13 @@ const SHOTS := [18, 26, 32, 40, 72, 78, 84, 90, 100, 132, 138, 144, 152, 164, 20
 func _run() -> void:
 	var out := "user://turn"
 	var old := false
+	var only := ""
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("out="):
 			out = s.substr(4)
 		old = old or s == "old=1"
+		if s.begins_with("only="):
+			only = s.substr(5)                   # only=guard: these alone
 	RigAnimator.turns_feet = not old
 	DirAccess.make_dir_recursive_absolute(out)
 	var lv: Node = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
@@ -43,6 +46,8 @@ func _run() -> void:
 	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var rows: Array = []
 	for k in WHO.size():
+		if only != "" and WHO[k][0] != only:
+			continue
 		var look := NpcAssembler.look_for({person_seed = 4000 + k * 37, lineage_seed = 5 + k, culture = &"hearthfolk", role = StringName(WHO[k][0]),
 			wealth = &"common", sex = StringName(WHO[k][1]), age_band = StringName(WHO[k][2])}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
 		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
@@ -90,7 +95,9 @@ func _run() -> void:
 			rows.append(row)
 		print("DONE ", k)
 		rig.free()
-		if rows.size() == 3 or k == WHO.size() - 1 and not rows.is_empty():
+		if rows.size() == 3:
 			_sheet(rows, "%s/turn_%d%s.jpg" % [out, k / 3, "_old" if old else ""])
 			rows = []
+	if not rows.is_empty():
+		_sheet(rows, "%s/turn_%s%s.jpg" % [out, only if only != "" else str((WHO.size() - 1) / 3), "_old" if old else ""])
 	quit()
