@@ -51,6 +51,16 @@ static func wanted(lens: Vector3, hero_point: Vector3, feet: Vector3, height: fl
 	return maxf(clampf(f, 0.0, 1.0) * MAX_FADE, 1.0 - smoothstep(LENS_GONE_M, LENS_GONE_M + 0.35, near_lens))
 
 
+## The big foe he is locked on stays whole, but for when it stands between the lens and him: then he shows through it.
+const BIG_FADE := 0.5
+static func before_him(lens: Vector3, hero_point: Vector3, feet: Vector3, height: float) -> float:
+	var sight := hero_point - lens
+	if sight.length() < HERO_CLEAR_M + 0.05:
+		return 0.0
+	var pts := Geometry3D.get_closest_points_between_segments(lens, hero_point - sight.normalized() * HERO_CLEAR_M, feet, feet + Vector3(0.0, height, 0.0))
+	return BIG_FADE * (1.0 - smoothstep(LINE_FULL_M, LINE_NONE_M, pts[0].distance_to(pts[1])))
+
+
 static func _related(rig: Node, other: Node) -> bool:
 	return other != null and is_instance_valid(other) and (rig == other or other.is_ancestor_of(rig) or rig.is_ancestor_of(other))
 
@@ -58,7 +68,7 @@ static func _related(rig: Node, other: Node) -> bool:
 ## Once a frame. `active` false (first person, a tool driving the camera) lets every held fade go; `snap`
 ## drops them at once instead of easing.
 func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: Vector3, hero_rig: Node,
-		keep: Array = [], snap := false) -> void:
+		keep: Array = [], snap := false, big: Node = null) -> void:
 	var k := 1.0 if (snap or dt <= 0.0) else RATE * dt
 	var seen := {}
 	if active and tree != null:
@@ -79,6 +89,8 @@ func step(dt: float, tree: SceneTree, active: bool, lens: Vector3, hero_point: V
 					if kn is Node and _related(rig, kn as Node):
 						skip = true
 						break
+				if skip and big != null and _related(rig, big):
+					want = before_him(lens, hero_point, feet, rig.height * absf(rig.global_basis.get_scale().y))
 				if not skip:
 					want = wanted(lens, hero_point, feet, rig.height * absf(rig.global_basis.get_scale().y))
 			var cur := float(_cur.get(id, 0.0))

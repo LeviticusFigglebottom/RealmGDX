@@ -1409,7 +1409,7 @@ func _update_actor_fade(dt: float) -> void:
 	if is_locked():
 		keep.append(lock.current().get("node", null))
 	var chest := actor.global_position + Vector3(0.0, 1.0 * body_scale, 0.0)
-	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree() and cam.is_current(), cam.global_position, chest, actor.rig, keep)
+	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree() and cam.is_current(), cam.global_position, chest, actor.rig, keep, false, keep[0] as Node if wall_view and _big > 0.5 and not keep.is_empty() else null)
 
 
 func _exit_tree() -> void:
@@ -2043,6 +2043,9 @@ func update_camera(dt: float = -1.0) -> void:
 	var inside := interior != null and tp_profile != &"aim"
 	if interior != null:
 		_track_interior(body.origin, eff_dt, inside)
+		var at_big := wall_view and _big > 0.5 and is_locked()
+		interior.big_foe = _foe_at if at_big else Vector3.INF
+		interior.big_foe_tall = _foe_h
 		interior.follow(body.origin, inside, -1.0 if snap else eff_dt, cam_yaw,
 			lock.target_point() if is_locked() else Vector3.INF)
 	else:

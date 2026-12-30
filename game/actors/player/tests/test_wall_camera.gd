@@ -87,7 +87,16 @@ func _seen(pc: PlayerController, p: Vector3) -> bool:
 	if not pc.cam.is_position_in_frustum(p):
 		return false
 	var q := PhysicsRayQueryParameters3D.create(pc.cam.global_position, p, 1, [pc.actor.get_rid()])
-	return pc.actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var hit := pc.actor.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return true
+	if pc.interior != null:                      # (through what is gone for the lens)
+		for list: Array in pc.interior.blocks.values():
+			for b: Dictionary in list:
+				if float(b.gone) > 0.9 and (b.box as AABB).has_point(hit.position):
+					q.exclude = [pc.actor.get_rid(), hit.rid]
+					return pc.actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	return false
 
 
 var _was_asked := 0.0
@@ -186,7 +195,13 @@ func _run() -> void:
 						await physics_frame
 					pc.set_view(&"tp")
 					if inside:
-						pc.enter_interior(InteriorView.new())
+						var v := InteriorView.new()
+						var boxes := []
+						for m: Array in HALLS[name].more:           # (beams and posts are whole things there, as in every dungeon)
+							boxes.append({box = AABB(at + (m[0] as Vector3) - (m[1] as Vector3) * 0.5, m[1]).grow(0.02), host = null, gone = 0.0})
+						if not boxes.is_empty():
+							v.blocks[1] = boxes
+						pc.enter_interior(v)
 					pc.lock.providers.append(func(_slot: int) -> Array: return [_row] if not _row.is_empty() else [])
 					var feet := pc.actor.global_position
 					var half := float(HALLS[name].x)
