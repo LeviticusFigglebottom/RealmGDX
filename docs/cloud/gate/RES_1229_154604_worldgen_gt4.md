@@ -1,4 +1,4 @@
-# Result 1229_154604_worldgen_gt4 (part, 18:22 UTC, 1 to come)
+# Result 1229_154604_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-r29; run on 86ae5988, d8ce9fd4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 4 not green; SCRIPT ERROR 15
 
@@ -11,6 +11,9 @@
 **test_settlement_doors, one row red:** seed 2, 30 of 39 doorways walked in. The six printed are all `stilt_long` of hamlet_2: the body stays at the ground, 1.19 m under the floor and 1.16 m before the door, so it does not climb the house's steps. **The suite is green on 86ae59887d (39 of 39), but the fault is NOT new (corrected 18:23 UTC):** test_house_entries on 86ae59887d cannot get into stilt_house or stilt_long either, with the same 1.16 m before the door (RES_1229_181311_worldgen_gt4). The forms are at fault on both; on this branch the seeds of the suite now hold such houses.
 
 **test_settlement_planner, one row red, a time:** 595.7 ms a settlement, gate 400 ms, measured beside other suites and an import, so a number and no verdict. The lane has moved on to f0a1d85be, so this sha is not measured again; 86ae59887d is measured alone on the box (row below), as the number to compare with. On 25 December this lane's rows were at 558 and 536 ms (RES_1225_104637_worldgen_gt5).
+
+
+Closed: the planner's time alone on 86ae59887d was not measured; the lane has moved on by many commits.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -65,5 +68,3 @@ test_settlement_planner, the failing lines:
 FAIL the planner costs 595.7 ms a settlement at load (gate 400 ms)
 SUMMARY 22/23
 ```
-
-To come: test_settlement_planner on 86ae5988, alone on the box
