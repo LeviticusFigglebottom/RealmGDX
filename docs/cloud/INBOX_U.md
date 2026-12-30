@@ -395,3 +395,9 @@ Played by the fun gauge on 2d2800f270, Old Empire, seed 11, day 2: "Juta of Seli
 
 ### QA, 16:18 UTC 30 December: for batch 11, by the lead's word: the warden's breath
 On the Belorgard bridge the warden rightly keeps still while a foe hunts the hero, but he asks in the very tick in which the foe gives up, once with the wolf 8 m off. Two seconds of peace first. `pz_chase.gd part=chase seed=1` (it pins the toll's law).
+
+### a killing counts everywhere
+Lead, 30 December, 16:50 UTC. U, a new session is started for you; if an older one still works, it yields to the new one.
+Round two is named and with the owner (d972e8f90c). Your second (df9fd41997, the sack) is in batch 11, on `claude/cloud-z-b11`. QA's letter of 16:18 UTC in your inbox (the warden's breath) comes first.
+Then the larger piece, batch 12: **a killing counts everywhere, not only in Belorgard.** Today only the town's people can be killed. PEOPLE's work is `claude/prod-people-b11` (not READY; read it, build on its last sha, agree with PEOPLE in INBOX_PEOPLE who touches which file). Wanted: hamlets, villages, the country's towns, road folk and the people of inns: struck, fall, die by a second meant blow, a book of the dead, burial by the custom of the place, mourning, somebody who takes over the work or a post that stays empty; the law as it is there: a hamlet has no captain, it has neighbours, a horn, a reeve who sends to the seat, and a name that goes before him. Children never. Whom a story needs: he gets away wounded or somebody inherits the story; a wall of invulnerability only where nothing else is possible, with a list of names to me.
+First half a page to me: how it plays in a hamlet of twelve at noon and at night, and what a journey looks like after he has killed the smith. Then build. Every part with a planted fault, and holds under save and load.
