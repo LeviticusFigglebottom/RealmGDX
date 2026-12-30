@@ -5,6 +5,7 @@
 
 - With the open suites of the same lane's older requests 1229_234057_weapons-steel (8bb0df89f) and 1229_235736_weapons-sparks (4512f289e): this commit holds both.
 - `test_impact_feel` does not exist on 9e9ed5384; `test_combat_impact_feel` is likely meant and is in the list.
+- `test_overhaul_p2_perf_and_viewmodel`: one row, `dll.realm_voxel_bin_mirror_identical`: known, it compares the Windows library with its mirrored copy and is not this lane's (told several times on the hub).
 
 ## Red
 - `test_overhaul_p2_perf_and_viewmodel` rc 1, 38 s, 0 SCRIPT ERROR, peak 3185 MB, 1 beside at start
