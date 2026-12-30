@@ -75,8 +75,23 @@ static func fault(g: Dictionary) -> String:
 	var n: Array = meta.get("door_n", [0, 0, 1])
 	var solid := solid_of(vol)
 	# (from the sill: what lies before a door is test_house_entries' question)
-	var seen := Inside.walk(vol, solid, Vector3i(int(fd[0]) - int(n[0]) * 6, int(rm[1]), int(fd[2]) - int(n[2]) * 6))
-	var far := Inside.unreached(looks, seen)
+	if meta.has("gy"):            # the yard behind a gate is the country's ground
+		var with := VoxelVolume.new()
+		with.create(vol.get_size())
+		with.set_data(vol.get_data())
+		for z in vol.get_size().z:
+			for x in vol.get_size().x:
+				if vol.get_voxel(x, int(meta["gy"]) - 1, z) == 0:
+					with.set_voxel(x, int(meta["gy"]) - 1, z, solid.find(1))
+		vol = with
+	var far: Array = looks
+	for y: int in [int(rm[1]), int(meta.get("gy", rm[1]))]:
+		if not far.is_empty():
+			far = Inside.unreached(looks, Inside.walk(vol, solid, Vector3i(int(fd[0]) - int(n[0]) * 6, y, int(fd[2]) - int(n[2]) * 6)))
+	for a: int in looks.size():
+		for b: int in a:
+			if looks[a][1] == looks[b][1] and Vector2(int(looks[a][2]) - int(looks[b][2]), int(looks[a][4]) - int(looks[b][4])).length() < 4.0:
+				return "%s and %s from one spot" % [looks[a][0], looks[b][0]]
 	return "" if far.is_empty() else "not walked to: " + ", ".join(far)
 
 
@@ -148,7 +163,7 @@ func _run() -> void:
 		_marks()
 		_words()
 		OwnRoom.planted = "blind"
-		var b1: Array = await _grow_all([["yurt", "steppe_riders", 101, 1]])
+		var b1: Array = await _grow_all([["roundhouse", "clanfolk", 101, 1]])
 		_ok(b1[0][2] == "", "OR6 a house whose pieces nobody told gets its own: %s" % b1[0][2])
 		OwnRoom.planted = "bare"
 		var b2: Array = await _grow_all([["naust", "fjordfolk", 101, 1]])

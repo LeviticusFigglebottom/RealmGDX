@@ -688,6 +688,7 @@ func _naust() -> void:
 	box(6, -1, 10, w - 7, 0, d - 15, &"cobble")
 	rod(Vector3(4, 4, d - 13), Vector3(cx + 4, 74, d - 13), 1.2, &"rpaint")
 	rod(Vector3(w - 5, 4, d - 13), Vector3(cx - 4, 74, d - 13), 1.2, &"rpaint")
+	_piece(&"boat")
 	for bz: int in [32, 62]:
 		box(cx - 3, 1, bz, cx + 3, 6, bz + 2, &"oak")
 	for iz2 in range(16, 78):                                         # the boat
@@ -698,6 +699,7 @@ func _naust() -> void:
 			var bottom := int(rise + 5.0 * absf(float(ix2)) / 11.0)
 			for y4 in range(bottom, bottom + (10 if absf(float(ix2)) > hw - 1.5 else 2)):
 				put(cx + ix2, y4, iz2, &"oak")
+	_done()
 	door = [cx, 1, d - 15, 24, 34]
 	for x: int in [14, w - 15]:
 		post(x, 0, d - 20, 24, 1, &"oak")
