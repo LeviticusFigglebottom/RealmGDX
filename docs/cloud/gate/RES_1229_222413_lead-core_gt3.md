@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 58 to come, 01:44 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 59 to come, 01:45 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_perils_beasts_e2e, test_door_parking, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey.again, test_town_life_journey.on_86ae5988, test_trade_runs, test_valley_mounts, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_perils_beasts_e2e, test_door_parking, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey.again, test_town_life_journey.on_86ae5988, test_trade_runs, test_valley_mounts, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_war_preset_bound.again, test_war_preset_bound.on_86ae5988, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 126 of 183 rows run, 113 green, 13 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 57.
 
@@ -20,7 +20,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_sk_magic_seat** MS4 and, following from it, MS5, 4 of 6: in 240 s of the wall clock no warning and no charge came for a Flame cast in the street (`[]`), neither for slot 1 nor slot 0. By its code the test asks for somebody who sees it. The other rows of the second seat are green. Green on the hub before. **NEW:** red again in the repeat, green on 86ae59887 (warned, charged, bounty 25). **By a probe the test's own, not the game's:** one key casts both forms; what the crosshair rests on close by gets the harmless touch, all else the bolt. The test goes where most people stand; that is now at the Flagon (-29.3, -20.8), four of them, and there every one of 44 Flames went out as a `touch`, which the law rightly lets pass, with three pairs of eyes on him. On 86ae59887 he stands in the street (13.8, 2.3) and casts the `bolt`: warned, then charged. Mend: choose a spot under the open sky (or cast level, not up). The proof with `REALM_ROOMS=0` is queued.
 - **test_town_life_journey** TJ5a, then 1 SCRIPT ERROR at line 103 (`ValleyRest.of(v)._card` is Nil), where the test stops and does not end; I ended my run by hand. By day the inn's first page shows no row for a bed (`[]`; wanted: shut, with the reason), and the wait key opens no card. Repeat, `REALM_ROOMS=0` and 86ae59887 are queued.
 
-124 pass, 17 not; SCRIPT ERROR lines 6; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_waystone_stones, test_world_furnished_inn
+124 pass, 18 not; SCRIPT ERROR lines 6; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -149,6 +149,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_war_is_named | PASS | 185 | 4.2 | 1 |
 | test_war_people | PASS | 40 | 3.1 | 2 |
 | test_war_places | PASS | 39 | 3.1 | 2 |
+| test_war_preset_bound | **red** | 204 | 4.1 | 1 |
 | test_water_query_wired | PASS | 39 | 3.0 | 2 |
 | test_waystone_stones | PASS | 113 | 4.3 | 1 |
 | test_we_fire_weather | PASS | 95 | 3.3 | 2 |
@@ -281,4 +282,9 @@ test_w_court_live:
   [FAIL] [C3] the accused's people are told and think the worse of the judge (the done card says so) -- : 0
   [FAIL] [C6] the stocks empty when the sentence has run -- after -1 nights
   [FAIL] [C5] after cases_per_week verdicts the bench is closed for the week -- heard 2, , ["leave"]
+```
+
+test_war_preset_bound:
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war between you could go either way.)
 ```
