@@ -1,6 +1,6 @@
 # Result 1230_181726_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-five-try5; run on b8826b7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 0 not green; SCRIPT ERROR 0
+- 0 pass, 1 not green; SCRIPT ERROR 16
 
 **STOP on b8826b7b64: the data file of the last change is not in the commit.** `RegionPlanner._whys` (region_planner.gd 2002 and on) reads `far.on_river.why` and `far.on_river.told`; data/themes/fantasy/lands/quarter_ground.json on this sha still has the block of before: `off_share, pad_share, gap_m, above_m, bridge_m, head_m, on_m`. So `_whys` breaks off with a SCRIPT ERROR at every plan of number 5, no reason is ever tried, and every town and city ends as "market", away from the river. That holds for whatever lays a country here (plan dump, survey, seat, towns), so no figure on this sha is number 5's own.
 
@@ -26,3 +26,26 @@ free_cities 2: city Halilmere, why here: market; water 912 m, bridge 975 m, 3 wa
 free_cities 2: town Caelenmere, why here: market; water 827 m, bridge 1572 m, 3 ways, land round it [-3, -1, -1, -7, -6, -2, 5, 5]
 ```
 
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_towns_on_river | - | RED (exit -15) | 453 | 3.2 | 16 | - | b8826b7b |
+
+test_towns_on_river, the failing lines:
+```
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'told' on a base object of type 'Dictionary'.
+```
