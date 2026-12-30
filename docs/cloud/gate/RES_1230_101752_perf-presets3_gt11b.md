@@ -1,6 +1,6 @@
 # Result 1230_101752_perf-presets3_gt11b (part, 6 to come, 10:26 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ ef5d811764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **6 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:18 UTC: the suites named here; what nobody has named is free.
 
@@ -14,3 +14,15 @@ Still to come: test_m6_integrated, test_player_words, test_press_every_button, t
 | test_every_script_loads | ef5d811764 | pass | 138 | 3.1 | 0 | 0 | 2 |
 | test_graphics_auto | ef5d811764 | pass | 39 | 3.1 | 0 | 0 | 2 |
 | test_l10n_string_table | ef5d811764 | pass | 38 | 3.1 | 0 | 2 | 2 |
+| test_m6_integrated | ef5d811764 | RED | 43 | 3.1 | 0 | 1 | 2 |
+
+### test_m6_integrated, run 1: RED (exit 1)
+```
+FAIL [menu_settings_all_47_widgets]: got 57
+PASSED=21313 FAILED=1
+--- last lines
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+```
