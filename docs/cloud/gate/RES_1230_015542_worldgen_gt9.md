@@ -1,6 +1,6 @@
 # Result 1230_015542_worldgen_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 5 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **GT12, so that nothing runs twice (05:36 UTC): done here on BOTH commits: test_town_pride, test_town_duties, test_settlement_services; test_street_net is green here on 580f8a80. test_settlement_voice's base, test_settlement_tiers and test_settlement_planner run here now. test_settlement_start is yours.**
 
@@ -15,6 +15,7 @@
 | test_town_duties | 580f8a80 | **FAIL** rc=1 | 698 | 3.4 | 0 |
 | test_street_net | 580f8a80 | pass | 173 | 3.4 | 0 |
 | test_settlement_voice | 580f8a80 | **FAIL** rc=1 | 291 | 3.4 | 0 |
+| test_settlement_tiers | 580f8a80 | **FAIL** rc=1 | 1222 | 3.5 | 0 |
 | test_settlement_services | 580f8a80 | **FAIL** rc=1 | 173 | 3.4 | 0 |
 | test_settlement_services (base) | 62c9a3d8 | pass | 102 | 3.4 | 0 |
 | test_town_pride (base 62c9a3d8) | 62c9a3d8 | pass | 150 | 3.3 | 0 |
@@ -39,6 +40,16 @@ SUMMARY 2 FAILED
 ```
 CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
 TEST settlement_voice FAIL (10 checks, 1 failed)
+```
+
+**test_settlement_tiers** @ 580f8a80 (rc=1, 1222 s)
+```
+FAIL a hamlet has its homes, no wall and no ward (0 of 5)
+FAIL every raised place takes the town layer (20 of 12)
+FAIL every town, city and metropolis of seeds 1 to 4 is sound (1 faults)
+FAIL they hold their homes: 8 of 20 below three quarters of their tier's least
+FAIL walled: 12 of 20, every road leaves by a gate or a gap (0 not)
+SUMMARY 16/21 (1146549 ms)
 ```
 
 **test_settlement_services** @ 580f8a80 (rc=1, 173 s)
