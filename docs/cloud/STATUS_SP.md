@@ -18,7 +18,7 @@
 | World events, 60 histories of 300 years | done | a feast every year, longest famine 3.4 years instead of 149, wars name a cause, crowns taken by force in 22 of 60; plagues still name none, sieges are mostly forgotten in a month |
 | Determinism | done | history: 12 worlds, five ways, no difference. The walked town: the same four ways. 60 against 30 frames a second: the two small differences of 23 December (S08), nothing new |
 | Breadth, 9 worlds | done | notices he can act on 15 to 17 a month where it was 0 or 1; 7 to 15 kinds of dungeon; no two presets are one world any more; his own town still sees only carts and feasts |
-| Fun, 4 journeys | the second runs | found so far: the collector says one line 11 times in ten minutes (order to U); one goal line stood 23 minutes |
+| Fun, 4 journeys | played again | the first four are void: my player could not speak to Marta in the new hall and lost a day (mended); two of them were also killed for memory. One finding stands: the collector says one line 11 times in ten minutes (order to U) |
 | Depth | next | after fun, two games at once at most |
 
 **Dropped features:** 54 branches, 37 features: 3 in the base, 9 carried, 9 carried in part, **16 by nobody**. Orders are in INBOX_LEAD, the table at the end of `SPEC_LEDGER.md`.
