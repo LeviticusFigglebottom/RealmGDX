@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 16 to come, by GT12, 05:33 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 13 to come, by GT12, 05:33 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **6 pass, 12 not, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **7 pass, 12 not, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_settlement_people, test_settlement_planner, test_settlement_voice, test_settlement_doors, test_street_net, test_town_duties, test_town_pride, test_quarters.on_base_62c9a3d8, test_settlement_animals.on_base_62c9a3d8, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_settlement_tiers.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_settlement_planner, test_settlement_voice, test_street_net, test_settlement_doors, test_town_duties, test_town_pride, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_settlement_tiers.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -18,6 +18,8 @@
 
 **A red of the settlement suites gets its run on 62c9a3d8 instead of a repeat:** they ask plans, which come out alike each time.
 
+**So far (05:36 UTC).** test_quarters and test_settlement_animals are green on 62c9a3d8 (hub, RES_1229_232111_worldgen_gt11): the switch's. test_settlement_start and test_settlement_services say the same thing from two sides: **from hamlet_6 on, the wide country's hamlets have no inn and no bed** (seed 1: hamlet_6 to hamlet_11; seed 2 likewise), so a journey cannot begin there; either these hamlets are meant to be without, and the two tests must ask only those near home, or their inns are missing. test_walk_smooth: two rows of the settlement at a gallop (crowds@30, load@60), the standing foot moves at 0.54 and 0.56 of the body's speed; its base run follows.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_place_works | 580f8a80 | pass | 143 | 3.2 | 0 | 1 |
@@ -28,6 +30,7 @@
 | test_settlement_actors | 580f8a80 | pass | 173 | 3.2 | 0 | 2 |
 | test_settlement_animals | 580f8a80 | **FAIL** rc=1 | 142 | 3.2 | 0 | 2 |
 | test_settlement_looks | 580f8a80 | **FAIL** rc=1 | 307 | 3.2 | 0 | 1 |
+| test_settlement_people | 580f8a80 | pass | 157 | 3.2 | 0 | 2 |
 | test_settlement_placement | 580f8a80 | **FAIL** rc=1 | 379 | 3.3 | 0 | 1 |
 | test_settlement_places | 580f8a80 | pass | 92 | 3.2 | 0 | 2 |
 | test_settlement_services | 580f8a80 | **FAIL** rc=1 | 138 | 3.2 | 0 | 1 |
