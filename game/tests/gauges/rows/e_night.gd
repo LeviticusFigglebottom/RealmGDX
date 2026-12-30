@@ -73,7 +73,7 @@ func play() -> void:
 	await to_hour(21.0)
 	LJ.stand(v, Vector3(-96.0, 0.0, 24.0))
 	await _frames(60)
-	say("in the fields: '%s', weather %s" % [LJ.prompt(v), str(WeatherActs.state(v)) if WeatherActs.has_method("state") else "?"])
+	say("in the fields: '%s', weather %s" % [LJ.prompt(v), str(WeatherActs.state(v))])
 	await _key(&"rest_wait")
 	await _frames(20)
 	var r := ValleyRest.of(v)

@@ -5,6 +5,7 @@ extends "res://tests/gauges/rows/c_base.gd"
 ## that flies 25 m wide of an outlaw must not wake him where one at his ear is asked about. part=near,thrown,storm,group,over,bow,town
 const J := preload("res://tests/sk/sk_magic_journey.gd")
 var parts: PackedStringArray
+var pinned: Callable
 
 
 func on(s: String) -> bool:
@@ -99,7 +100,7 @@ func thrown() -> void:
 	for base: String in ["wpn.thrown.knife", "wpn.thrown.axe", "wpn.thrown.javelin", "wpn.thrown.rock", "wpn.thrown.net", "wpn.thrown.flask", "wpn.ranged.sling", "wpn.ranged.crossbow"]:
 		calm(f)
 		p.v.combat_encounters.set_truce("c", f["pos"], 90.0)
-		await down((f["pos"] as Vector3) + Vector3(7.0, 0.1, 0.0))
+		await down(clear_spot(f["pos"], 7.0))
 		var it := await arm(base)
 		var n0 := p.toasts.size()
 		hits.clear()
@@ -172,7 +173,7 @@ func storm() -> void:
 		if not bool(f["alive"]):
 			continue
 		p.v.combat_encounters.set_truce("c", f["pos"], 90.0)
-		await down((f["pos"] as Vector3) + Vector3(8.0, 0.1, 0.0))
+		await down(clear_spot(f["pos"], 8.0))
 		say("G102", "%s in %s (turns %.2f): Flame %s | Storm %s | Tide then Storm %s" % [id, f["armor_type"], f["armor_dr"], str(await bolts("Flame", f, 3)), str(await bolts("Storm", f, 3)), str(await bolts("Storm", f, 3, "Tide"))])
 	var f2 := f_("bandit_skirmisher")
 	p.v.session.set_weather_mode("rain")                                # HARNESS
@@ -282,16 +283,22 @@ func group() -> void:
 		say("G110", "only %d wolves" % ws.size())
 		return
 	var at: Vector3 = ws[0]["pos"]
+	at = flat_near(at)
+	pinned = func() -> void:                                     # HARNESS: three wolves held side by side
+		for i in 3:
+			var q := at + Vector3(0, 0, (i - 1) * 1.8)
+			q.y = w.ground_y_at(q.x, q.z)
+			ws[i]["pos"] = q
+			ws[i]["aggro"] = false
+			ws[i]["state"] = "patrol"
+	physics_frame.connect(pinned)
 	for wet: bool in [false, true, false, true]:
 		var put := func() -> void:
 			for i in 3:
-				ws[i]["pos"] = at + Vector3(0, 0, (i - 1) * 1.8)
 				ws[i]["hp"] = ws[i]["max_hp"]
-				ws[i]["aggro"] = false
-				ws[i]["state"] = "idle"
 		ce.set_truce("c", at, 90.0)
 		put.call()
-		await down(at + Vector3(9.0, 0.1, 0.0))
+		await down(clear_spot(at, 9.0))
 		put.call()
 		if wet:
 			await J.ready(self, p.v, "Tide")
@@ -310,6 +317,7 @@ func group() -> void:
 		await J.cast(self, p.v, 3000)
 		await ticks(90)
 		say("G110", "Storm at the middle of three wolves %s: struck %s; health lost %s" % ["soaked by Tide" if wet else "dry", str(hits.map(func(h: Dictionary) -> String: return "%s %.1f" % [h["target_id"], h["damage"]])), str(ws.map(func(x: Dictionary) -> float: return snappedf(float(x["max_hp"]) - float(x["hp"]), 0.1)))])
+	physics_frame.disconnect(pinned)
 	ce.clear_truce("c")
 	fed = false
 
@@ -319,7 +327,7 @@ func bow() -> void:
 	await arm("wpn.ranged.longbow")
 	await view(&"tp")
 	var from: Vector3 = f_("bandit_cleaver")["pos"]
-	await down(from + Vector3(22.0, 0.1, 6.0))
+	await down(clear_spot(from, 24.0))
 	me().vitals.hp = me().vitals.max_hp
 	for n in 3:
 		say("V71", "fight %d, in hand %s, F5: %s" % [n + 1, p.v._active_archetype(), await p.save_key() if n == 0 else "-"])
@@ -352,6 +360,8 @@ func bow() -> void:
 			p.mouse(MOUSE_BUTTON_LEFT, false)
 			shots += 1
 			await ticks(18)
+			if shots % 6 == 0 and hits.is_empty():                  # nothing told so far: nearer, for a clear line
+				await p.walk_keys(f["pos"], 8.0, 3.0)
 		say("V71", "fight %d: %s after %.0f s; %d shots, %d hits %s; ran %d times; health %.0f; left alive %s" % [n + 1, "HE IS DOWN" if a.is_down() else ("WON" if ["bandit_cleaver", "bandit_skirmisher", "bandit_marksman"].all(func(i: String) -> bool: return not bool(f_(i).get("alive", false))) else "time up"),
 			(Engine.get_physics_frames() - t) / 60.0, shots, hits.size(), str(hits.map(func(h: Dictionary) -> int: return int(h["damage"]))), ran, a.vitals.hp, str(["bandit_cleaver", "bandit_skirmisher", "bandit_marksman"].filter(func(i: String) -> bool: return bool(f_(i).get("alive", false))))])
 		if n < 2:
@@ -384,3 +394,39 @@ func place_of(h: Dictionary) -> Variant:
 		if pl.has("x") and pl.has("z"):
 			return Vector3(float(pl["x"]), float(pl.get("y", 0.0)), float(pl["z"]))
 	return null
+
+
+## HARNESS: a place `m` metres from `at` on the ground, about level with it, from which a chest there is seen.
+func clear_spot(at: Vector3, m: float) -> Vector3:
+	var best := Vector3(at.x + m, w.ground_y_at(at.x + m, at.z) + 0.1, at.z)
+	var bd := INF
+	for k in 48:
+		var q := at + Vector3(m, 0, 0).rotated(Vector3.UP, TAU * k / 48.0)
+		q.y = w.ground_y_at(q.x, q.z) + 0.1
+		if absf(q.y - at.y) >= bd or is_finite(w.water_level_at(q.x, q.z)) and w.water_level_at(q.x, q.z) > q.y:
+			continue
+		var ok := true
+		for hh: Array in [[1.6, 1.2], [1.2, 0.5], [2.0, 1.4]]:
+			ok = ok and p.v.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, hh[0], 0), at + Vector3(0, hh[1], 0), 1)).is_empty()
+		if ok:
+			best = q
+			bd = absf(q.y - at.y)
+	if bd == INF:
+		say("harness", "NO clear place %.0f m from %s" % [m, str(at.snappedf(0.1))])
+	return best
+
+
+func flat_near(at: Vector3) -> Vector3:
+	for r in range(0, 40, 3):
+		for k in 12:
+			var q := at + Vector3(r, 0, 0).rotated(Vector3.UP, TAU * k / 12.0)
+			var lo := INF
+			var hi := -INF
+			for dz in range(-4, 5, 2):
+				for dx in range(-8, 9, 4):
+					var y := w.ground_y_at(q.x + dx, q.z + dz)
+					lo = minf(lo, y)
+					hi = maxf(hi, y)
+			if hi - lo < 0.7:
+				return Vector3(q.x, w.ground_y_at(q.x, q.z), q.z)
+	return at

@@ -112,17 +112,20 @@ func _run() -> void:
 	await p.key(KEY_E)
 	await p.frames(15)
 	var words := str(p.card_spec())
-	print("CARD %s" % words.left(2500))
+	if "ask" in p.card_enabled():                  # "Ask whose land this is"
+		await p.press_card("ask")
+		await p.frames(12)
+		words += " || " + str(p.card_spec())
+	print("CARD %s" % words.left(3500))
 	_ok("BD1", words.contains(String(realms[a]["name"])) and words.contains(String(realms[b]["name"])), "the post's card names both realms", "%s; %s | %s" % [realms[a]["name"], realms[b]["name"], words.left(500)])
 	await p.close_all()
 	# the village behind it: the one of the post's two towns that is not of his own realm, else the farther
-	var far: Dictionary = {}
-	var ids := String(post["id"]).get_slice(":", 2).split("-")
-	for rec: Dictionary in p.recs():
-		if String(rec["id"]).trim_prefix("s").get_slice(":", 0) in ids and (far.is_empty() or (rec["pos"] as Vector2).length() > (far["pos"] as Vector2).length()):
-			far = rec
+	var near: Array = p.recs().duplicate()
+	near.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return Vector2(at.x, at.z).distance_to(x["pos"]) < Vector2(at.x, at.z).distance_to(y["pos"]))
+	var far: Dictionary = near[1] if near.size() > 1 else {}      # he came through the nearest; the next one lies behind the post
+	print("BEHIND THE POST: %s; he came by %s" % [far.get("name", "nothing"), near[0]["name"]])
 	if far.is_empty():
-		_ok("BD2", false, "a village behind the post", ids)
+		_ok("BD2", false, "a village behind the post")
 	else:
 		if opt.plant == "herald":
 			await p.walk_keys(at + (Vector3(far["pos"].x, 0, far["pos"].y) - at).normalized() * 40.0, 2.0, 15.0)
