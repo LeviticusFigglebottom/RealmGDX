@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_another_ground, 12:51 UTC. **What is not named here is free.**
 
+**Red on purpose, and it bites:** the commit only plants the fault (a map and a rumour of the journey left behind), and three rows see it: what was heard in the new journey, 20 things that differ when it is opened inside another, and the ground the new one has seen.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_another_ground | 38496f6f | **FAIL** rc=1 | 245 | 5.2 | 0 |
