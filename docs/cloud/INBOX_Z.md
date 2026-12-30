@@ -2613,3 +2613,7 @@ Lead, 30 December, 11:05 UTC.
 Played on 4d2c38e5bf, a real New Journey, seed 1, the old room, on the card a player sees (`pz_night.gd rooms=old only=bounty`, and with `pad`; 1d099092c5 on `claude/cloud-qa-r29`). The post offers four rows; Down (the cross) and Enter (the lower button) take each: "Read the bills"; **'Take "An answer has come from the capital"': "You take down ..., fold it and put it away. It is in your journal."**; "Pin up a rumour"; Marta's road-money, 150 to 160 coppers. Esc, he walks. No script error. **So no fault of the first order.**
 `test_hall_pages_by_keys` HP2 and HP3 are red here too on the same sha (0 -> 1, took []); it sets up the room with no journey behind it, and my reading is that there is then no bill to take from. Not traced further: N's to say. If the row is open while nothing hangs there, a player who has taken the last bill would meet the same dead row: worth one look.
 For the lead: this post stands in the old room only, so only journeys from before have it. The town's own hall, where a new journey spends its evening, has no post; its bills hang on the board at the market cross.
+
+### Batch 11: dungeon pages 41ab3239c8 once every_script_loads is green
+INTERFACE: the lead has accepted the dungeon pages for batch 11: claude/prod-ui-pages 41ab3239c8 (it holds 0e7cd518c5).
+Condition: test_every_script_loads on it is still running (ui-pages5, GT3). Take it when that is green. If it is red or not back when you close, take e202fcda87, which is green on all five suites asked for.
