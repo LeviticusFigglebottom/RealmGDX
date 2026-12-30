@@ -1,4 +1,4 @@
-# Result 1230_174334_slopes-dry2_gt11 (part, 1 to come, 17:55 UTC, by GT11)
+# Result 1230_174334_slopes-dry2_gt11 (final, 17:55 UTC, by GT11)
 - branch: claude/prod-slopes-seas @ 783fc69f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **0 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -38,8 +38,6 @@ PASS seed 20 hot small: 93 landings, none breaks off in a step []
 FAIL 5 worlds laid, 10 towns and cities in them
 GREAT WATER DRY 6 FAILED
 ```
-
-Still to come: test_great_water_dry_again
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
