@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 18 to come, 04:23 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 19 to come, 04:35 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **23 pass, 15 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **23 pass, 16 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -19,7 +19,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_biome_flora: its two red rows (Belorgard's plants, digests 59bccb21 and e7d27af0) are red on the base with the very same digests: old, known since 25 December, not the switch's. The base run was killed for memory after these two rows; since nothing else is red here, I do not repeat it.
 - test_poi_setpieces: green on the base in 292 s; here cut at 1801 s, in its part "landforms", still at work. One row was red by then: "world.poi_density 2: more places (60 vs 60)" (base 24 against 20): the wide country already holds 60 at density 1, so the knob's upper half does nothing. It runs again at the end with more time.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground (again, alone), test_place_ground (base 62c9a3d8), test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Still to come: test_biome_looks (again, alone), test_dress_countries, test_modki
 | test_gate_roads_clear | 580f8a80 | pass | 324 | 3.3 | 0 | 0 | 2 |
 | test_region_lay | 580f8a80 | pass | 164 | 3.2 | 0 | 0 | 2 |
 | test_place_ground | 580f8a80 | **FAIL** rc=1 | 440 | 3.3 | 0 | 0 | 2 |
+| test_region_pages | 580f8a80 | **FAIL** rc=1 | 898 | 4.8 | 0 | 1 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -168,4 +169,15 @@ FAIL A the woods the game plants in Belorgard unchanged (e7d27af0738d2c44/6147, 
 ```
 FAIL 779 places in 12 countries stand on the ground their kind asks for: 3 faults
 SUMMARY 1 FAILED
+```
+
+**test_region_pages** @ 580f8a80 (rc=1, 898 s)
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (48e13032a6f957a1; shipped -; read this run: on false, off false, user:voxel_field_7da6d344248838adeb507f45.bin and user:voxel_field_7da6d344248838adeb507f45.bin)
+FAIL hamlet pads are level (13037 of 236732 cells off their pad's height)
+FAIL water lies in its bed: 829168 wet cells, 0 with no ground under the water, 19 standing more than 0.5 m over a dry neighbour; along the river's middle the water is 0.95 m deep at least (0 of 4508 places dry or under 0.5 m)
+FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [5.0, 12.3, 6.9, 11.1, 5.7, 4.7] m; shoulders that end sheer are found (20.2 m)
+FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
+FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.3 m in its first 120 m past the bounds, never steeper than 8%
+REGION PAGES: 6 FAILED
 ```
