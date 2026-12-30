@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt13 (part, 20 to come, 01:44 UTC, by GT13)
+# Result 1229_222413_lead-core_gt13 (part, 20 to come, 01:45 UTC, by GT13)
 - branch: claude/cloud-z-r29 @ 6cde800646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 00:58 UTC: test_dg_country_build_e2e, test_dg_ways_cell_e2e, test_n_upland_unit, test_n_share_e2e, test_n_evening_e2e, test_n_fast_road_e2e, test_n_week_e2e, test_n_rv_words_e2e, test_n_weave_unit, test_n_family_e2e, test_dodge_feet, test_climb_out, test_dg_perils_fire_e2e, test_road_meet, test_n_home_inside_e2e, test_w_ledger_land, test_n_copper_ahead, test_l10n_locale_pack_override, test_db_loot_ten, test_db_barrow_e2e, test_db_pool_exit, test_db_after_reach, test_db_kinds_e2e, test_settlement_voice, test_l10n_pseudo_screens, test_two_slot_valley_soak.** What is not named here is free.
 - **6 pass, 0 not, 20 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 3
