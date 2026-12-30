@@ -4,6 +4,8 @@
 - **9 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
 - `test_killing_in_the_hall`: red **KH9 twice, the row and its planted twin; both by how the test sets out the killing, as far as this run shows.** No line of a dead man came in either: every line read came while Orin lived. In the planted round he plainly was not dead: his five cuts went to a man who had got up again (cut 4 and 5: state `chase`, the last blow met somebody else). In the first round he was up at cuts 2 and 3, too, and lay down again at 4 and 5. KH1 to KH8 and KH10 are green. A copy that prints how long he waits before the cuts is queued.
+- **`test_life_stealth` SL7: the TEST's, not the game's, and not this commit's sight rule** (red three times of three, always `0.2 1.0 1.0`). For the row he is set down at (-6.23, 4.01, 53.56) and faces a building: he pushes against `CraftCollision_64_80` (normal 0, 0, -1), goes 0.00 m in 60 frames, and who does not move makes no running noise. Turned a quarter each time, with the same keys, he runs 5.0 m/s in all three other directions and the noise is 2.0. Mend: turn him along the wall, or let him run back the way he came (`LJ.stand` with a point to face on the far side). This should answer 1230_151319_ui-base-sl7 as well: whether the base is red hangs on whether that building stands there, which its run will show.
+- Green: every_script_loads, crime_notice, toast_whole, n_rv_words_e2e, we_sight, we_sight_journey, aldric_sweep, bout_and_guard, l10n_string_table.
 
 ## Red
 - `test_killing_in_the_hall` rc 1, 664 s, 0 SCRIPT ERROR, peak 4812 MB, 1 beside at start
