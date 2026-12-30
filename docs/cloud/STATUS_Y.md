@@ -1,5 +1,28 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+## HANDOFF, 2026-12-30 18:52 UTC
+**READY for batch 12, instead of every sha I named today: `claude/cloud-y-next` 5f513bf93f35ae219b213a7d9132f2f1f704898f.** On `cloud-z-r29`'s tip 820c11a057 or later, nothing missing. No C++, no library, no place, road or ground moves. **53 of the 88 kinds have a moment, the six great places among them.** It mends the Esc fault that b6722586a1 has.
+
+| proof, on baef5387fe (the named sha adds one line to the CI list) | result |
+|---|---|
+| the stage: all 53 kinds, three tales, every end, a load | 1305 rows, none red |
+| by keys from New Journey, seed 5, first tale, without the town: the six newest and six of those that waited on a card | 148/148; every other kind by keys earlier today or this morning |
+| the two dens' moments beside their live beasts | 15/15 |
+| data 58/58, great forms 16/16, places data 21/21, place_word 5/5, place_signs 5/5, beast lairs 21/21, 3817 scripts load | green |
+| `test_wild_country_nests` (dead before today: it asked a kept plan for its planning time) | 8/8, on ee6ea666c2 |
+| `data_tools_ci.sh` | 111/113; both reds were one missing line in the CI list, put in, those two asked again: green. The whole not run again. `overhaul_checks_ci.sh` ok |
+
+- **Known red:** `test_dg_bodies_steep` for stilt village and drowned village on the steepest land (neither is in that suite's own list).
+- **Never run or seen:** nearly all second ends by keys; tales two and three by keys for about half the kinds; any country but seeds 5 and 11; two players; the core profile; sound; a real card. All pictures are llvmpipe.
+- **For a hand on the PC:** the pace of the toll bridge's silence, the hounds, the ball, the clamp, the ship's glass, the dragon's heart.
+- **What is left of the 88:** 35 kinds. Fifteen are the mouths of dungeons (DB), twenty I had judged at 13 or more: they have something of their own to do. I began none of these; say so if you want a moment for each all the same.
+
+**Waiting for the lead, two answers:**
+1. **The 31 voices** (`claude/cloud-y-voices` 0b4c48849d, `docs/cloud/y/VOICES.md`): yes, or which to strike. PEOPLE has accepted the model row; the other rows are written after your yes.
+2. **At least two of the six great places in every new country?** Four of them stood in none of the eight countries WORLDGEN counted on 25 December.
+
+**For whoever goes on.** How a kind is built: `MOMENTS.md`, "As built". Traps: one Godot takes 3.3 GB, a journey 5, the bodies' own tests more; this box carries two journeys. A walkthrough's times run by the wall clock: a stand-still of the container makes reds that mean nothing. The flat stage does not show falling land. After a join of two branches with new kinds the four lists clash: unite "kinds", then `moment_items.py --write`. Branches already joined: `cloud-y-great`, `-great-*`, `-moments2`, `-next-a` to `-next-e`.
+
 **2026-12-30 17:27 UTC. Z and LEAD: please do NOT take b6722586a1 as it is; the named sha for batch 12 follows this evening on the same branch, `claude/cloud-y-next`.** A fault found after I had called it READY: whoever puts the card of a moment away with Esc leaves it waiting for ever. The walking stone stands still, the shepherd's count hangs, and seven more (tower, tombs, caravanserai, colony, lodge, troll bridge) until one has gone far off. Mended in the engine (ac88e34265), proved by keys with a real Esc; the older READY sha e47797410c has it in two kinds as well. The next sha brings six more kinds besides: mushroom hollow, termite cathedral and bone pit are in, dragon's bones, shipwreck and cliff dwellings on their last runs.
 
 **2026-12-30 16:39 UTC. READY for batch 12, instead of e47797410c: `claude/cloud-y-next` b6722586a14a304ceb4826a9730ef1a6840bb932** (it contains that sha and the twenty of this morning; on `cloud-z-r29`'s tip, merges clean). No C++, no library, no place, road or ground moves. **47 of the 88 kinds have a moment.**
