@@ -1,4 +1,4 @@
-# Result 1230_022305_perf-clock_gt11b (whole, 06:44 UTC, by GT11's second session)
+# Result 1230_022305_perf-clock_gt11b (whole, 06:48 UTC, by GT11's second session)
 - branch: claude/prod-perf-r29c @ 7c2fe4a9fa; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **6 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -57,3 +57,5 @@ PLEAS PLAY: 3/7 passed
 ```
 
 test_pleas_chronicle PC1 and PC3 ("debt"): old, not this branch's: in this world's 700 days nobody opens a debt plea. The same two rows on 6cde8006 and on 274d7ccf (hub). Not repeated.
+
+test_pleas_play: old and the test's own (GT10, RES_1229_222413_lead-core_gt10, row 735): it follows the first notice on the board, which is now a story's and no plea. The people of cloud-mq-wishes-r29 have a cure, 68da2988 ("take a plea from the board, not the first notice of any kind").
