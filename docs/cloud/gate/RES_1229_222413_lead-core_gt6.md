@@ -1,10 +1,10 @@
-# Result 1229_222413_lead-core_gt6 (part, 30 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 29 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **48 pass, 9 red, 30 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 13
+- **49 pass, 9 red, 29 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
-- **test_kin_greets_refused** (rc 1): runs again.
+- **test_kin_greets_refused** (rc 1): GREEN when it ran again alone or with less beside it.
 - **test_places_voice** (rc 1): **OLD:** red on 86ae59887d in the same rows.
 - **test_hub_window_rule** (rc 12): **OLD:** red on 86ae59887d in the same rows.
 - **test_shipped_cache** (rc 1): **NEW:** green on 86ae59887d Known, until the lead bakes.
@@ -69,6 +69,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_horse_ride | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_gaits | 6cde8006 | pass | 50 | 3.3 | 0 |
 | test_shipped_cache | 6cde8006 | **FAIL** rc=1 | 56 | 3.3 | 0 |
+| test_life_companions | 6cde8006 | pass | 243 | 4.7 | 0 |
 | test_pack_swim_words | 6cde8006 | pass | 175 | 4.5 | 0 |
 | test_sk_book | 6cde8006 | pass | 66 | 3.3 | 0 |
 | test_sk_magic_binding_balance | 6cde8006 | pass | 436 | 3.2 | 0 |
