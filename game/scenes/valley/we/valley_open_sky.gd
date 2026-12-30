@@ -449,9 +449,9 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 	elif not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
-	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):
+	elif DayLight.sun_hour(hour) >= 17.0 and WeOpenSky.mist_ahead(ws):      # an evening and a morning are the light's
 		_sign(lv, "mist", day, word("mist_evening"))
-	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
+	elif DayLight.sun_hour(hour) >= 5.0 and DayLight.sun_hour(hour) < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
 		_sign(lv, "heat_morning", day, word("heat_morning"))
 
 
