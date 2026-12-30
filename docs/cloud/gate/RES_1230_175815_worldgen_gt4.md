@@ -1,8 +1,9 @@
-# Result 1230_175815_worldgen_gt4 (final)
+# Result 1230_175815_worldgen_gt4 (part, 19:05 UTC, 1 to come)
 - branch: claude/prod-worldgen-four-try7; run on 4ea6b4d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 2 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** To come: the inn bed on seed 2.
+**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** 
+- **test_town_inn_bed seed=2 let=1: IL3 red as on seed 1, and IL6 red again,** in the same words as on try6 (day 36197 to 36198, 7.0 h, 8 coppers paid), so it is no accident. The other rows it reached are green; stopped before the far shop of IB5, as on try6. GT4 is running a copy of the suite that prints which window stands open when he wakes; it comes here.
 
 - **test_town_inn_bed seed=1 let=1: 9 of 10, 0 SCRIPT ERROR; IL3 still red, "[] of []".** The new row looks for `uses` in the right spirit, but in a thing that does not carry it, and that is GT4's half-told hint of 17:14: the prefab from `kit_of(v).prefab(part)` has neither `uses` nor `meta`. `VoxelCraft._inside_of` (voxel_craft.gd 841) hands on `front_door` and `looks` alone; `uses` stays in the grown building's meta, which HouseRoom is given directly. So either `_inside_of` hands `uses` on as well (prefabs kept on disk from before would lack it), or the suite asks the grown structure's meta. He is inside, on the floor (0.7 m in, 0.00 m over the sill). Read in the code, not tried. The rest is green, IL6 too.
 
@@ -68,7 +69,6 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 | test_who_stands_where | - | PASS | 185 | 3.2 | 0 | - | 4ea6b4d3 |
 | test_hamlet_hours | - | PASS | 317 | 3.2 | 0 | - | 4ea6b4d3 |
 | test_town_inn_bed seed 1 let 1 | seed=1 let=1 | RED (exit 1) | 607 | 4.8 | 0 | 2 | 4ea6b4d3 |
-| test_town_inn_bed seed 2 let 1 | seed=2 let=1 | RED (exit -15) | 981 | 4.9 | 0 | - | 4ea6b4d3 |
 
 test_town_inn_bed seed 1 let 1, the failing lines:
 ```
@@ -76,8 +76,4 @@ FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.7 m in,
 TOWN INN BED: 9/10 passed
 ```
 
-test_town_inn_bed seed 2 let 1, the failing lines:
-```
-FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.8 m in, 0.00 m over the sill, [] of []]
-FAIL IL6 he sleeps there for 8 coppers and wakes in the morning  [day 36197 to 36198, 7.0 h, paid 8, 'Sleep here until 07:00 (8 copper)']
-```
+To come: t_gt4_morning seed 2 let 1
