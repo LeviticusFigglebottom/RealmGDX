@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt3 (part, 41 to come, 02:49 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 40 to come, 02:52 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_border_walk_2, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_door_parking, test_envoys, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_free_goal, test_keys_random_walk_3, test_life_births_deaths, test_life_friends, test_life_law, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_plot_silent, test_release_readiness, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_magic_foes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_border_walk_2, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_door_parking, test_envoys, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_free_goal, test_keys_random_walk_3, test_life_births_deaths, test_life_friends, test_life_law, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_plot_silent, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_magic_foes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 142 of 183 rows run, 125 green, 17 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 41.
+**Part 1 of 6: 143 of 183 rows run, 126 green, 17 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 40.
 
 To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_pleas_live (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_sk_traces_country (PASS, 1 SCRIPT ERROR), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red).
 
@@ -22,7 +22,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_war_preset_bound** one row: in the realm that is bound to no war, the card before the start still says "A war between you could go either way" where it should say that none can be declared. **Known since 24 December** (d7bfed25, in the same words, reported to Z then): a small untruth on the card, not of this batch; the ban itself holds, as the decrees page row is green. **OLD:** the same row on 86ae59887.
 - **test_dg_perils_beasts_e2e** 11 of 12, COST: one body of the pack takes 34.0 ms on the main thread (4 allowed). **Known OLD**, not run again: 27.3 and 32.7 ms on two states before (batch 7 among them). A hitch of a frame or two when such a pack comes, not new.
 
-138 pass, 22 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_leaving_asks, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_wild_encounters_journey, test_world_furnished_inn
+139 pass, 22 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_leaving_asks, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_wild_encounters_journey, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -104,6 +104,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_q6_lent_arms | PASS | 130 | 4.4 | 2 |
 | test_quick_taps | PASS | 205 | 5.4 | 1 |
 | test_realm_laws | PASS | 54 | 3.0 | 2 |
+| test_release_readiness | PASS | 229 | 5.3 | 1 |
 | test_review_empty_state_refresh | PASS | 37 | 3.1 | 1 |
 | test_ride_to_barrow | PASS | 224 | 4.6 | 1 |
 | test_road_life_model | PASS | 83 | 3.0 | 2 |
