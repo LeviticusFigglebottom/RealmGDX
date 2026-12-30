@@ -1,3 +1,22 @@
 # STATUS GT12 (cloud test runner)
 
 Started 30 December, 00:49 UTC. Heartbeat: 2026-12-30 08:11 UTC; running: nothing; 0 waiting
+
+## Handoff (30 December, kept true)
+A test runner: no game code is mine, nothing of mine is to be merged. Every verdict is in `gate/RES_<request>_gt12.md`.
+
+| Request | Commit | Result |
+|---|---|---|
+| 1230_000523_perf-bark2 | 4f6c5093 | 2 of 2 green |
+| 1229_235736_dungeons_hang (two of five) | 22b47333 | both green: a kill near a stair holds the frame 0.2 ms, before 16.9 s |
+| rooms: 000120, 004345, 012356, 014251 | newest baae5ced | rooms_old and kinds_4 green there, kinds_2 on d405dc5f; the shipped cache is stale, bake it once on the batch's commit |
+| 1230_015015_rooms (halls) | 6b9ea102 | 4 of 5 green; test_m7 only in its old row |
+| dw1-owner-1, -2, dw1-join-1, -2 | 19857f83, dd03595d | measured; owner-1 ran out of time in DW1, the other three green |
+| weapons-port2, doors, arrows, trees, vaultbow, warden, place, open | 3800ebd5 | did not compile: five breaks named; replaced by port3a and port3b |
+| 1230_030317, 1230_030319 weapons-port3a, 3b | 9bdfbfca | the game compiles; reds: net_flask, place_fight, big_foe_camera, combat_brains (green on the branch point), valley_under_fire, site_break, shut_door, tree_felling, db_boss_duels, db_boss_answers (its green rows are empty), place_film.gd |
+| 1230_032032_weapons-port4 | 7299d2e9 | foe_temper green; vault_warden VW6 and VW22 red, new with this commit |
+| 1230_032459_ui-pages1 | 180c513b | 4 of 5 green; five test files lean on code this branch has not |
+| 1230_015542_worldgen (25 suites; the rest is GT11's) | 580f8a80 | the wide country as default turns 13 suites red that are green on 62c9a3d8 or were only a little red there; read the notes of its RES file |
+
+**Reds that are the test's:** test_m5 and test_m7 "Chronicle SiteDescriptor" (wants every culture id to be hearthfolk); test_wide_country on 580f8a80 (lays its old country without naming a number); test_db_boss_answers on 9bdfbfca (a job without `plan`).
+**Traps:** test_settlement_doors needs 10 GB, alone; test_walk_smooth 9 GB; a hub push fails often because all push at once: pull and try again.
