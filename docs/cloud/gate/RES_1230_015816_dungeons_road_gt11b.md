@@ -1,10 +1,10 @@
-# Result 1230_015816_dungeons_road_gt11b (part, 6 to come, 03:34 UTC, by GT11's second session)
+# Result 1230_015816_dungeons_road_gt11b (part, 5 to come, 03:38 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29 @ 974f45ac39; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **5 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with 1230_001214_dungeons_r29 (6347eecd) and 1230_002523_dungeons_r29 (1b989dd7): both commits are in this one. test_site_level_ahead and test_valley_site_dungeon_mount were green today on 22b47333, but native code has changed since: run. From 03:01 UTC the tree stands on e21c6f22 (1230_025916_dungeons_made), which holds all of these; the commit column says where each row ran. test_site_composer is in that answer.
 
-Still to come: test_barrow_road, test_db_bosses_e2e, test_last_procession_live, test_site_level_ahead, test_site_puzzles, test_valley_site_dungeon_mount
+Still to come: test_barrow_road, test_last_procession_live, test_site_level_ahead, test_site_puzzles, test_valley_site_dungeon_mount
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Still to come: test_barrow_road, test_db_bosses_e2e, test_last_procession_live, 
 | test_site_late_ways | e21c6f222a | pass | 135 | 4.8 | 0 | 0 | 2 |
 | test_site_puzzles | e21c6f222a | RED | 195 | 3.3 | 0 | 0 | 2 |
 | test_site_presets | e21c6f222a | pass | 240 | 4.3 | 0 | 0 | 2 |
+| test_db_bosses_e2e | e21c6f222a | pass | 193 | 4.9 | 0 | 1 | 1 |
 
 ### test_db_posts, run 1: killed (memory?) (exit -9)
 ```
