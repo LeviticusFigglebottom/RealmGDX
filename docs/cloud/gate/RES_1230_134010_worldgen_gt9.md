@@ -5,7 +5,12 @@
 **POINTS 1 AND 2: ALL NINE GREEN on 5877ce1b9c.**
 
 **Points 1 and 2, taken by GT9, 13:42 UTC: test_place_room, test_place_ground, test_every_script_loads, test_old_fences, test_no_lawn, test_post_rail, test_yard_animals, test_region_switch, test_quarter_edge_places.** Points 3 and 5 are free as far as this page knows.
-- **Point 1, test_place_room: GREEN (863 s). The hillfort of seed 13 is right: 0 faults.** Met were **543 places of 86 kinds** in 40 countries (before, on 7d0542febb and d04094e8: 545 of 86); never met are toll_bridge and troll_bridge, as before. So two places fewer and no kind gone. Which kinds the two are the test does not print; a copy that counts by kind runs on both commits after the rest.
+- **Point 1, test_place_room: GREEN (863 s). The hillfort of seed 13 is right: 0 faults.** Met were **543 places of 86 kinds** in 40 countries (before, on 7d0542febb and d04094e8: 545 of 86); never met are toll_bridge and troll_bridge, as before. So two places fewer and no kind gone. Counted by kind with a copy of the test, both commits (7d0542febb, then yours):
+  - **hillfort 10, then 9; fairy_ring 8, then 7; all other 84 kinds alike.** No kind has become rare by it.
+  - The red place of seed 13, `hillfort:-526_-341`, was not raised: it is not laid any more. In its country a tor has moved with it (704, -385 to -367, -422).
+  - Seed 3 has lost its fairy_ring (112, -762) without another place in its stead; whether that is meant is yours to say.
+  - Seed 39's hillfort has moved by 31 m.
+  - Rare before and after: kurgan, lighthouse and wreckers_light once each in the 40 countries, salt_pans twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
