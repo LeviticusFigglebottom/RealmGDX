@@ -206,6 +206,18 @@ func press(action: StringName) -> void:
 
 
 func close() -> void:
+	for id: String in p.card_ids():                 # the watch wants an answer, and no Esc is one
+		if id.begins_with("arrest:"):
+			show("The watch", card_words())
+			var pick := QP.choose(p.card_ids(), ["pay", "word", "quiet", "go"], ["resist", "fight", "bribe"])
+			if pick == "" or not await p.press_card(pick):
+				for other: String in p.card_ids():
+					if not other.contains("resist") and await p.press_card(other):
+						pick = other
+						break
+			await p.frames(20)
+			note("act", "", "I answered the watch: " + pick)
+			break
 	if await p.close_all() == 99:
 		p.log_row("Esc x6", "STUCK: " + p.panel(), "key")
 		note("fault", "", "the window would not close with Esc: " + p.panel())

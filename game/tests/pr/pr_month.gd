@@ -269,7 +269,9 @@ func work_day(d: int) -> void:
 	await labour("fishing", "rod", "cast", 6.0, 11.0)
 	match d % 3:
 		0: await labour("quarry", "pick", "dig", 30.0, 17.0)
-		1: await labour("hunt", "bow", "hunt", 35.0, 17.0)
+		1:
+			await licence()
+			await labour("hunt", "bow", "hunt", 35.0, 17.0)
 		2:
 			if p.purse() > 60:
 				await strip()
@@ -277,6 +279,23 @@ func work_day(d: int) -> void:
 				await forge()
 	await sell_goods()
 	await wishes()
+
+
+## Where the game is the ruler's an honest man buys the hunter's leave, from the page of the laws on the board.
+func licence() -> void:
+	var book := RealmLawBook.of(v.session)
+	if book == null or not book.stands("forest_law") or book.days_left(v.local_slot, "hunt_until") > 0:
+		return
+	_for("licence")
+	if await use("deeds_board", ValleyDeeds.NOTICE_BOARD_POS) and await p.press_card("laws"):
+		await p.frames(8)
+		show("The laws of the realm", card_words())
+		for id: String in p.card_ids():
+			if id.contains("hunt") and await p.press_card(id):
+				await p.frames(8)
+				break
+	await close()
+	did("The hunter's leave: %s." % ("bought" if book.days_left(v.local_slot, "hunt_until") > 0 else "not to be had"))
 
 
 func strip() -> void:
