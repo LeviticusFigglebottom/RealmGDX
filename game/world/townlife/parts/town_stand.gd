@@ -12,7 +12,6 @@ extends RefCounted
 const PART := "stand"
 const SUB := "TownStandStall"
 const REACH := 3.2
-const STEP_M := 40.0
 
 var look: Dictionary = {}                # what stands now, for tests and the PC's pictures: {pos, yaw}
 var comers: StallComers = null
@@ -165,7 +164,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Ar
 		return []
 	var slot := TownLife._slot(lv)
 	var s: Object = lv.get(&"session")
-	if busy(s, slot):                                        # at his own stall two things answer the same key: this card leads back to the day
+	if busy(s, slot):                                        # should the key open his own stall's card meanwhile: it leads back to the day
 		return [_choice("on", word("prompt"))] if String(biz.get("bid", "")) == mine and busy(s, slot, sid) else []
 	var market := _market_day(tl, lv, sid)
 	var rent := 0 if mine != "" else StallDay.rent(int(_town(tl, lv, sid).get("wealth", 1)), market)
@@ -272,14 +271,8 @@ func _step_behind(lv: Node, r: Dictionary) -> void:
 	for p: Vector3 in [at - out * 1.2, at - out * 1.6, at + Vector3(out.z, 0.0, -out.x) * 1.4]:
 		var q := StandIns.low_ground(w, p)
 		if not w.has_method(&"is_walkable") or bool(w.call(&"is_walkable", q)):
-			var b := a as Node3D
-			if b.global_position.distance_to(q) <= STEP_M and w.has_method(&"ground_live_at") and bool(w.call(&"ground_live_at", q.x, q.z)):      # the ground is there: a step, and no arrival with its loading card
-				b.global_position = q + Vector3(0.0, 0.1, 0.0)
-				b.set(&"velocity", Vector3.ZERO)
-				b.reset_physics_interpolation()
-			else:
-				w.call(&"teleport_player", a, q + Vector3(0.0, 0.1, 0.0))
-			b.rotation.y = float(r["at"][2])
+			w.call(&"teleport_player", a, q + Vector3(0.0, 0.1, 0.0))
+			(a as Node3D).rotation.y = float(r["at"][2])
 			return
 
 
@@ -599,7 +592,7 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 	if s == null or not busy(s, TownLife._slot(lv)):
 		return []
 	var at := _ground(lv, record(s, TownLife._slot(lv)))
-	return [{"id": "table", "pos": at, "reach": REACH}] if Vector2(at.x - pos.x, at.z - pos.z).length() <= REACH else []
+	return [{"id": "table", "pos": at, "reach": REACH, "bias_deg": 40.0}] if Vector2(at.x - pos.x, at.z - pos.z).length() <= REACH else []
 
 
 func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:

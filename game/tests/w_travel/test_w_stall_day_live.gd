@@ -83,8 +83,9 @@ func _lay(host: Dictionary) -> bool:
 	if not bool(row.get("on", false)):
 		return false
 	await _click("stand:take:" + String(host["sid"]))
+	await p.frames(24)                               # the loading card comes up after 0.4 s of waiting for the ground (arrival_card.gd)
 	if p.v.world.is_held(p.v.player_actor):
-		_ok("SL2", false, "a few steps to his table are no arrival: no loading card")
+		_ok("SL2", false, "the step to his table brings no loading card")
 	return TownStand.busy(p.v.session, p.v.local_slot)
 
 
@@ -180,7 +181,6 @@ func _run() -> void:
 	await _click("stand:begin")
 	_ok("SL7", let and _comers() > 0 and _comers() < came, "so soon again fewer come (%d, %d)" % [came, _comers()], str(_ids()))
 	await p.close_all()
-	await _stolen()
 	var kept := str(_goods())
 	hero = (p.v.player_actor as Node3D).global_position
 	await p.run_to(hero + Vector3(0, 0, 22))
@@ -231,13 +231,12 @@ func _own_place() -> void:
 	await p.frames(4)
 	await p.press(&"interact")
 	await p.frames(4)
-	if not _row("stand:on").is_empty():
-		await _click("stand:on")
 	var back := not _row("stand:begin").is_empty()
 	_ok("SL12", bid != "" and met and free and alone and back, "his own place costs nothing for the day, no hand stands there, and the key leads back",
 		"%s; met %s, free %s, alone %s, back %s: %s" % [bid, met, free, alone, back, str(_ids())])
-	await _click("stand:pack")
+	await _click("stand:begin")
 	await p.close_all()
+	await _stolen()                                  # last of all at home: the watch comes for it
 
 
 func _stolen() -> void:
@@ -258,6 +257,8 @@ func _stolen() -> void:
 	StallDay.cfg("warden")["know_bp"] = 10000
 	await p.press(&"interact")
 	await p.frames(4)
+	if not _row("stand:on").is_empty():
+		await _click("stand:on")
 	var says := String(p.read_card().get("body", ""))
 	await _click("stand:say:deny")
 	StallDay.cfg("warden")["know_bp"] = know
