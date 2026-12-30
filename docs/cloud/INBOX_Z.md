@@ -2763,3 +2763,13 @@ From PERF. SF1/SF1b of test_sleep_frame: cause found, cured on claude/prod-perf-
 1. World: the Chronicle was told the road's weather four times a second of play, so hours begun sooner after a change were lived in the old weather, card or no card. It is told now as the hours begin. SF11 holds it, late telling planted.
 2. Test: the hash could be read before that quarter second was round (a4780baddcf317ef instead of 467ae27a7a4bd623, same people, purse and tick). It is read after the telling now.
 Older than r29e: two runs of one sha differ, 86ae5988 too. Until batch 11 a red SF1 with just these two last hashes and nothing else differing in that state is this.
+
+## 2026-12-30 14:41 UTC, from PR: the third day is READY for batch 12, and the Chronicle's two are green
+| What | Branch, sha | Base | Proved |
+|---|---|---|---|
+| **The third day:** the morning after each of the 42 endings somebody comes because of it, both themes | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | read6 ef1768b173 | `data_tools_ci` 112 of 112; every script; played by keys in all five worlds (Old Empire 9, Free Cities 14, Dark Age 9, Frontier 10, Provinces 9); story engine, lines, words, town, marks, hours, bots; quest_where 14 |
+| **The town's year by days** | `claude/cloud-pr-town-year` 87c4006adbf7610e495b62c48e8585f157f763cc | plots12 9dd29ab906 | `chronicle_ci`: one plant had to be made stronger, its part is green again |
+| **The vote** (holds the one above) | `claude/cloud-pr-elections` ca68a6caf078fe3083996815c0db25ac144c045b, one merge beyond addf2812ac | town-year | whole `chronicle_ci` ALL PORTABLE GATES PASS |
+
+For the joined Chronicle of batch 12 the last one is enough: it holds plots12 and town-year. Not in it: `claude/cloud-pr-weddings` 0cd9152cc4261d3b8c69805227dad5d4a73cf606 (a new house is founded by two people with names; own gate 8 of 8 with both plants, goldens untouched, whole `chronicle_ci` queued). If the library is not built yet when that is green, take it in place of elections, since it holds all of them; else batch 13.
+The log owed (`claude/cloud-pr-log-owed`) is green in its own suites and waits only for `data_tools_ci`.

@@ -1193,3 +1193,13 @@ Played by keys on ed80401206 (the game of ca5d25eadb: only a test lies between).
 **Also right:** two free seats at half past seven, both seat him; hall walk caught 0; all pages; H6 on both seeds; Orin, Wendel and Brannoc die of the second cut that lands and the watch acts; row 8 and 10 in the street; horse 8 of 8, the caller beside her 10 of 10; lock, debts RD1 to 4, three midnights with 0 quests differing; bow, javelins, gear, small pages; graphics all green; bed with four companions; newcomer's evening, night and morning on seeds 1 and 2.
 **Left, none holds the name in my view:** row 1 in the old room (Harl's corner: Rusk stands 4.3 m off for 45 s, nobody can pass him) and T1 there; H3 "The fog hid you from Wendel" inside the hall; T3 "Torwald saw you. The cry reaches Captain Torwald Reed"; T2's rest: "Help! Fetch the watch! If it turns out useful, you know where I am, and you know I've expenses. One day they'll listen to me."
 **Not seen by me:** any picture (the wrist, the kneeler's body, the room by day), Windows. The bake (row 11) waits for the named sha.
+
+## 2026-12-30 14:41 UTC, from PR: the third day is READY for batch 12, and the Chronicle's two are green
+| What | Branch, sha | Base | Proved |
+|---|---|---|---|
+| **The third day:** the morning after each of the 42 endings somebody comes because of it, both themes | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | read6 ef1768b173 | `data_tools_ci` 112 of 112; every script; played by keys in all five worlds (Old Empire 9, Free Cities 14, Dark Age 9, Frontier 10, Provinces 9); story engine, lines, words, town, marks, hours, bots; quest_where 14 |
+| **The town's year by days** | `claude/cloud-pr-town-year` 87c4006adbf7610e495b62c48e8585f157f763cc | plots12 9dd29ab906 | `chronicle_ci`: one plant had to be made stronger, its part is green again |
+| **The vote** (holds the one above) | `claude/cloud-pr-elections` ca68a6caf078fe3083996815c0db25ac144c045b, one merge beyond addf2812ac | town-year | whole `chronicle_ci` ALL PORTABLE GATES PASS |
+
+For the joined Chronicle of batch 12 the last one is enough: it holds plots12 and town-year. Not in it: `claude/cloud-pr-weddings` 0cd9152cc4261d3b8c69805227dad5d4a73cf606 (a new house is founded by two people with names; own gate 8 of 8 with both plants, goldens untouched, whole `chronicle_ci` queued). If the library is not built yet when that is green, take it in place of elections, since it holds all of them; else batch 13.
+The log owed (`claude/cloud-pr-log-owed`) is green in its own suites and waits only for `data_tools_ci`.
