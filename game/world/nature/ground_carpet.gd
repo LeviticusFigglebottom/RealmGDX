@@ -378,7 +378,9 @@ func _want(focus: Array[Vector3]) -> void:
 			else:
 				(_cells[e[1]] as Dictionary)[c4] = {}
 				continue
-			list.append([e[1], c4, fld, home])
+			# The mountain's loose stones there (RegionPager.rock_spots), asked for here: a page's blocks are the main thread's.
+			var stones: Array = region.rock_spots(Rect2(Vector2(c4) * CELL, Vector2(CELL, CELL))) if region != null and not home else []
+			list.append([e[1], c4, fld, home, stones])
 			_busy[Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y)] = true
 		if list.is_empty():
 			continue
@@ -761,8 +763,32 @@ var _grass_to := {}          # as it was when the job went out; ValleySight puts
 func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
-		out.append(cell_plants(e[0], e[1], e[2], e[3], k))
+		out.append(off_stones(cell_plants(e[0], e[1], e[2], e[3], k), e[4]))
 	stats["cell_us"] = int(float(Time.get_ticks_usec() - t0) / float(maxi(list.size(), 1)))
+
+
+## A cell's plants without those that would grow through a loose stone. `stones`: (x, z, radius) each; a stone's rim is round, so grass
+## stands close about its foot.
+static func off_stones(plants: Dictionary, stones: Array) -> Dictionary:
+	if stones.is_empty():
+		return plants
+	var out := {}
+	for kind: String in plants:
+		var buf: PackedFloat32Array = plants[kind]
+		if kind.begins_with("fly_") or kind == SHAFT:
+			out[kind] = buf
+			continue
+		var kept := PackedFloat32Array()
+		for o in range(0, buf.size(), STRIDE):
+			var free := true
+			for s: Vector3 in stones:
+				if Vector2(buf[o + 3] - s.x, buf[o + 11] - s.y).length_squared() < s.z * s.z * 0.72:
+					free = false
+					break
+			if free:
+				kept.append_array(buf.slice(o, o + STRIDE))
+		out[kind] = kept
+	return out
 
 
 static func _put(out: Dictionary, kind: String, x: float, y: float, z: float, yaw: float, s: float, sy: float, tint: Color, rnd: float) -> void:

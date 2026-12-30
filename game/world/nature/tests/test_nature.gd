@@ -55,6 +55,7 @@ func _run() -> void:
 	_clear_view()
 	_own_lands()
 	_graves()
+	_off_stones()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -465,6 +466,25 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	_ok(grown > 4 and by_worker == by_main, "N5b home's grass comes up on a worker as on the main thread (%d of %d cells grown)" % [grown, home_list.size()])
 	_far_flowers(cp, f)
 	cp.free()
+
+
+## N17: nothing grows through the mountain's loose stones, and close about them it does.
+func _off_stones() -> void:
+	var cell := {}
+	for q in 400:
+		GroundCarpet._put(cell, "grass", float(q % 20) * 0.4, 1.0, float(q / 20) * 0.4, 0.0, 1.0, 1.0, Color.WHITE, 0.5)
+	var stones := [Vector3(3.0, 4.0, 1.2), Vector3(6.5, 1.0, 0.5)]
+	var inside := func(plants: Dictionary, k: float) -> int:
+		var n := 0
+		var buf: PackedFloat32Array = plants["grass"]
+		for o in range(0, buf.size(), GroundCarpet.STRIDE):
+			for s: Vector3 in stones:
+				n += int(Vector2(buf[o + 3] - s.x, buf[o + 11] - s.y).length() < s.z * k)
+		return n
+	var got := GroundCarpet.off_stones(cell, stones)
+	_ok(inside.call(got, 0.84) == 0 and inside.call(got, 1.35) > 5, "N17 no blade in a loose stone, %d close about its foot" % inside.call(got, 1.35))
+	_ok(inside.call(GroundCarpet.off_stones(cell, []), 0.84) > 20, "N17 ... and where the stones are not told of the check is red (%d in them)" % inside.call(cell, 0.84))
+	_ok(GroundCarpet.off_stones(cell, []) == cell, "N17 a cell without stones is as it was")
 
 
 ## N11: the flowers in the far ground's tint (BloomMap) lie where the plants themselves would stand: over the open cells of the page the
