@@ -1,4 +1,4 @@
-# Result 1230_124538_worldgen_gt11b (part, 1 to come, 13:05 UTC, by GT11's second session)
+# Result 1230_124538_worldgen_gt11b (part, 1 to come, 13:07 UTC, by GT11's second session)
 - branch: claude/prod-country-b11-mend @ d04094e8c4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **11 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -99,3 +99,20 @@ DONE s9 r1: 9 places, 299 sites, 0 pages, 6316 sums
 LAID s9 r2: 1900 ms, 12 files read
 DONE s9 r2: 3 places, 106 sites, 0 pages, 2242 sums
 ```
+
+**Point 4: the old journeys are the same, bit for bit.** pages=0 ground=3 on both sides, A = 7d0542fe, B = d04094e8. 40696 sums on each side, 0 differing, none only on A, none only on B.
+
+| seed | number | sums on A | sums on B | differing or only on A | only on B |
+|---|---|---|---|---|---|
+| 1 | 0 | 2431 | 2431 | 0 | 0 |
+| 1 | 1 | 5031 | 5031 | 0 | 0 |
+| 1 | 2 | 2631 | 2631 | 0 | 0 |
+| 6 | 0 | 1632 | 1632 | 0 | 0 |
+| 6 | 1 | 6232 | 6232 | 0 | 0 |
+| 6 | 2 | 1869 | 1869 | 0 | 0 |
+| 9 | 0 | 2066 | 2066 | 0 | 0 |
+| 9 | 1 | 6316 | 6316 | 0 | 0 |
+| 9 | 2 | 2242 | 2242 | 0 | 0 |
+| 11 | 0 | 1649 | 1649 | 0 | 0 |
+| 11 | 1 | 6664 | 6664 | 0 | 0 |
+| 11 | 2 | 1933 | 1933 | 0 | 0 |
