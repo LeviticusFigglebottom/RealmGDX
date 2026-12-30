@@ -6,6 +6,7 @@ extends SceneTree
 ##   ER2  each of the twenty ends played: "completed", the purse moves by what was said, nothing is offered twice
 ##   ER3  days later it is told: by the one it touched when he goes there, else word is sent after him; once, with what goes with it
 ##   ER4  three in hand and nobody asks a fourth; left too long it is over, and the journal says so
+##   ER6  a mod pack's notice without a giver is no townsman's own work (planted: it was, and the talk broke off)
 ##   ER5  saved and read back in the middle: the same
 ##   godot --headless --path game --script res://tests/world/test_errands.gd      (about half a minute)
 
@@ -152,5 +153,14 @@ func _initialize() -> void:
 		s.deeds.advance_days(1)
 	var st := in_hand.map(func(id: String) -> String: return String(s.quest_log.get_entry(0, ValleyErrands.quest_id_of(id))["status"]))
 	_ok("ER4", in_hand.size() == 3 and days2 < days0 and st == ["failed", "failed", "failed"] and book.sayings(0, "rowan_ash").is_empty(), "three at a time; left too long they are over", [in_hand, days0, days2, st])
+	# ER6: a mod pack's notice for the board, which names no giver
+	var pack := {"id": "errand_of_a_pack", "goal": {"kind": "bring"}, "reward": {}}
+	book.rows()
+	book._rows.append(pack)
+	var smith := book._giver_rows("orin_forge")
+	ValleyErrands.planted_nobodys = true
+	var before := book._giver_rows("orin_forge")
+	ValleyErrands.planted_nobodys = false
+	_ok("ER6", not (pack in smith) and book.offer_of(0, "orin_forge").get("quest_id", "") != ValleyErrands.quest_id_of("errand_of_a_pack") and pack in before, "a notice without a giver is nobody's own work; planted: it was the smith's", [smith.size(), before.size()])
 	print("ERRANDS: %d/%d passed" % [_checks - _failed, _checks])
 	quit(1 if _failed > 0 else 0)

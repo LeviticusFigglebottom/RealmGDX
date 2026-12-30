@@ -35,6 +35,8 @@ var _fight: Dictionary = {}           # {qid, end, fid, at, fall}
 var _bodies: StandIns = null
 var _body_sig := ""
 var _board_sig: Array = []
+## Tests only: the board he left counts as read after a load, as it did (SP, 30 December: the same minute reached twice).
+static var planted_deaf_load := false
 var _on_board: Dictionary = {}        # quest ids of the notices, as last read
 var _spots: Dictionary = {}           # "anchor:k" -> Vector3
 
@@ -91,7 +93,7 @@ func sync(lv: Node) -> void:
 	# The board is read when something can have changed on it: the Chronicle's hour, a quest more or less, a journal entry.
 	var dn: Object = s.quest_board.density
 	var sig := [_tick(s), s.quest_director._quests.size(), hash(dn.beat_engine._quests.values().map(func(q: Dictionary) -> String: return String(q["state"]))) if dn != null else 0,
-		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot]
+		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot, 0 if planted_deaf_load else b.loads]
 	if sig != _board_sig:
 		_board_sig = sig
 		_on_board.clear()
