@@ -181,7 +181,12 @@ func _held(places: PackedVector3Array) -> PackedVector3Array:
 				if Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() > 1.25:
 					free = true
 					break
-			how += " [%s on floor %s, hangs %.1f s, way %s]" % [(a.global_position - p).snappedf(0.01), a.is_on_floor(), a._wedge_t, a._wedge_way]
+			var by := ""                             # what he touches: whose, how steep, and the steps he made in the air
+			for t in a.get_slide_collision_count():
+				var hit := a.get_slide_collision(t)
+				var who: Object = hit.get_collider()
+				by += " %s %d deg" % [(who as Node).name if who is Node else &"?", roundi(rad_to_deg(acos(clampf(hit.get_normal().y, -1.0, 1.0))))]
+			how += " [%s floor %s, hangs %.1f s, way %s, air steps %d, touches%s]" % [(a.global_position - p).snappedf(0.01), a.is_on_floor(), a._wedge_t, a._wedge_way, a.air_steps, by]
 			a.queue_free()
 			await physics_frame
 			if free:

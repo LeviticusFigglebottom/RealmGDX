@@ -3030,6 +3030,7 @@ func _ice_task(t: int) -> void:
 const FALLS_X0 := -92.0
 const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
+const SHEET_IN_M := 1.0              # so far the falls of ground 4 run on into the rock at their right side
 const FALLS_ROW_M := 0.25
 const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
@@ -3142,8 +3143,10 @@ func _falls_task(out: Array) -> void:
 					along += Vector2(FALLS_ROW_M, h - y[k - cols]).length()
 				var p := Vector3(FALLS_X0 + float(i) * FALLS_COL_M, h, z0 + float(j) * FALLS_ROW_M)
 				if bends and i == cols - 1:
-					p.x += 0.45                  # into the grown rock: the shaded side of the old channel stood beside it as a black line
+					p.x += SHEET_IN_M            # into the grown rock: the shaded side of the old channel stood beside it as a black line
 				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
+				if bends and i < cols - 1 and i * 2 > cols:
+					side += SHEET_IN_M           # (it thins out only in there, not before the line)
 				v.append(p + nr * (0.16 * float(layer)))
 				n.append(nr)
 				var comes := smoothstep(0.0, 1.9, float(j) * FALLS_ROW_M) if bends else 1.0      # it comes out of the river's own surface
