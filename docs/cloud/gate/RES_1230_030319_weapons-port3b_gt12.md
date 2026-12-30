@@ -1,8 +1,8 @@
-# Result 1230_030319_weapons-port3b_gt12 (part, 3 to come, by GT12, 04:18 UTC)
+# Result 1230_030319_weapons-port3b_gt12 (part, 2 to come, by GT12, 04:21 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **13 pass, 6 not, 3 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 2
+- **13 pass, 7 not, 2 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 2
 
-**GT12 holds: test_db_boss_duels.again, test_shut_door.again, test_tree_felling.again.** What is not named here or below is free.
+**GT12 holds: test_shut_door.again, test_tree_felling.again.** What is not named here or below is free.
 
 **test_db_boss_answers: the test's fault, and its green rows say nothing.** Line 340 writes a job into `site_dungeons._pending` by hand without `plan`; `prefetch` (valley_site_dungeons.gd:306) now asks `is_same(jobs[lv].plan, site.plan)` and breaks off. No boss is ever set up (BA0: 0 bosses, 0 kinds of blow), so the other six rows pass over nothing. Cure: give that job `plan` = the very same dictionary as the site's. Not repeated.
 
@@ -18,6 +18,7 @@
 |---|---|---|---|---|---|---|
 | test_arrow_stock | 9bdfbfca | pass | 163 | 4.5 | 0 | 2 |
 | test_db_boss_answers | 9bdfbfca | **FAIL** rc=1 | 403 | 3.5 | 28 | 2 |
+| test_db_boss_duels.again | 9bdfbfca | **FAIL** rc=1 | 729 | 5.2 | 0 | 0 |
 | test_db_boss_duels | 9bdfbfca | **FAIL** rc=1 | 731 | 5.2 | 0 | 1 |
 | test_door_way_round | 9bdfbfca | pass | 200 | 3.7 | 0 | 1 |
 | test_drop_words | 9bdfbfca | pass | 122 | 4.3 | 0 | 2 |
@@ -58,6 +59,12 @@ SCRIPT ERROR: Invalid access to property or key 'plan' on a base object of type 
 SCRIPT ERROR: Invalid access to property or key 'plan' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'plan' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'plan' on a base object of type 'Dictionary'.
+```
+
+**test_db_boss_duels.again** @ 9bdfbfca (rc=1, 729 s)
+```
+  [FAIL] DD4 a won fight lasts 15 to 240 s -- ["cult_hierophant/parry:13"]
+SUMMARY: 14/15 PASS, 1 FAIL
 ```
 
 **test_db_boss_duels** @ 9bdfbfca (rc=1, 731 s)
