@@ -1,10 +1,12 @@
-# Result 1229_idle_gem-more_gt6 (part, 22 to come, by GT6)
+# Result 1229_idle_gem-more_gt6 (complete, by GT6)
 - branch: claude/fix-queue-round2 @ fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 1 red, 22 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **6 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Nobody asked for this; it runs only when GT6 has no request.** The ten commits 86ae59887d..fed5ee5cde, looked at beyond the lists gem-a to gem-h: suites that name the most of the classes those commits changed and that no request of today names. A red row is run once more on 86ae5988 (tag old_build). Whoever wants one of them sooner may take it.
 
 test_n_fights_e2e was stopped by hand after some 35 minutes to make room for requests: the bot walked the roads for 1,600 s of game time and no toll-takers of the wanted size waited (this suite took 203 s on an earlier sha). No verdict; the same on 86ae5988 follows.
+
+**Ended, 30 December 04:40 UTC:** what is not in the table is not run here; the full batch on the join (1229_222413_lead-core) covers the ten commits now.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
