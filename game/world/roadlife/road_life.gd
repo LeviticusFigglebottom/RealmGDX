@@ -138,22 +138,41 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	var s: Object = lv.get(&"session")
+	LoadTrace.add("W.141", _pt)
+	_pt = Time.get_ticks_usec()
 	var pa: Variant = lv.get(&"player_actor")
+	LoadTrace.add("W.142", _pt)
+	_pt = Time.get_ticks_usec()
 	if s == null or not (pa is Node3D) or not is_instance_valid(pa):
 		return
+	LoadTrace.add("W.143", _pt)
+	_pt = Time.get_ticks_usec()
 	_real_t += dt
+	LoadTrace.add("W.145", _pt)
+	_pt = Time.get_ticks_usec()
 	var pos: Vector3 = (pa as Node3D).global_position
+	LoadTrace.add("W.146", _pt)
+	_pt = Time.get_ticks_usec()
 	var T := now_min(lv)
+	LoadTrace.add("W.147", _pt)
+	_pt = Time.get_ticks_usec()
 	var ai: Variant = lv.get(&"ai_director")
+	LoadTrace.add("W.148", _pt)
+	_pt = Time.get_ticks_usec()
 	if ai is AiDirector and is_instance_valid(ai) and (ai as AiDirector).clock != null:
 		RoadLifeMix.set_time_scale((ai as AiDirector).clock.time_scale)      # a walk is a walk at every day length
 	# Between full ticks the parties walk on by their own speed (the model is worked out four times a second).
+	LoadTrace.add("W.149", _pt)
+	_pt = Time.get_ticks_usec()
 	for p: Dictionary in _near:
 		var vel: Vector3 = p.get("vel", Vector3.ZERO)
 		if vel != Vector3.ZERO:
 			p["pos"] = (p["pos"] as Vector3) + vel * dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
+	LoadTrace.add("W.152", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _near.is_empty():
 		var mins := dt * RoadLifeMix.time_scale() / 60.0
 		var td := _talk_doc()
@@ -174,7 +193,11 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 				_halts[sid + ":now"] = true
 			else:
 				_halts.erase(sid + ":now")
+	LoadTrace.add("W.157", _pt)
+	_pt = Time.get_ticks_usec()
 	_t_acc += dt
+	LoadTrace.add("W.177", _pt)
+	_pt = Time.get_ticks_usec()
 	if _t_acc < TICK_S:
 		_draw_ahead(lv, dt)
 	else:
@@ -194,13 +217,18 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
 			_draw_ahead(lv, dt)
 		_dangers(lv, pos, T)
+	LoadTrace.add("W.178", _pt)
+	_pt = Time.get_ticks_usec()
 	_ensure_view(lv)
+	LoadTrace.add("W.197", _pt)
+	_pt = Time.get_ticks_usec()
 	if view != null:
 		var fwd := _look_fwd(lv)
 		var dark := WildWorldRead.NIGHT_FROM_H <= hour_of(lv) or hour_of(lv) < WildWorldRead.NIGHT_TO_H
 		for p: Dictionary in _near:
 			p["night"] = dark
 		view.update(dt, _near, pos, fwd)
+	LoadTrace.add("W.198", _pt)
 
 
 # ------------------------------------------------------------------ the parties (contract for the other parts)

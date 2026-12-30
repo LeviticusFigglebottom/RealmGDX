@@ -648,33 +648,62 @@ func _plan_round(minute: int, dt: float) -> void:
 
 ## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
 func tick(dt: float, players: Array = []) -> void:
+	var _pt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	LoadTrace.add("R.651", _pt)
+	_pt = Time.get_ticks_usec()
 	if _own_rigs:
 		_rigs.begin_frame()
+	LoadTrace.add("R.653", _pt)
+	_pt = Time.get_ticks_usec()
 	_fs = {"build": 0, "build_us": 0, "begin": 0, "path": 0, "path_us": 0, "settle_us": 0, "pose": 0, "pose_us": 0, "props": 0}
+	LoadTrace.add("R.655", _pt)
+	_pt = Time.get_ticks_usec()
 	var pts: Array = players if not players.is_empty() else _player_points()
+	LoadTrace.add("R.656", _pt)
+	_pt = Time.get_ticks_usec()
 	if clock.consume_jump():
 		var ts := Time.get_ticks_usec()
 		settle()
 		_fs["settle_us"] = Time.get_ticks_usec() - ts
+	LoadTrace.add("R.657", _pt)
+	_pt = Time.get_ticks_usec()
 	var minute := clock.minute_of_day()
+	LoadTrace.add("R.661", _pt)
+	_pt = Time.get_ticks_usec()
 	_plan_t += dt
+	LoadTrace.add("R.662", _pt)
+	_pt = Time.get_ticks_usec()
 	if minute != _last_minute or _plan_t >= 1.0:
 		_plan_t = 0.0
 		_last_minute = minute
 		hurry = SIEGE_HURRY if "siege" in table.current_town_reasons() else (FOUL_HURRY if table.sky_hard() else 1.0)
 		if _plan_at < 0:
 			_plan_at = 0                         # a round still under way goes on, by the minute that is now
+	LoadTrace.add("R.663", _pt)
+	_pt = Time.get_ticks_usec()
 	if _plan_at >= 0:
 		_plan_round(minute, dt)
+	LoadTrace.add("R.669", _pt)
+	_pt = Time.get_ticks_usec()
 	_tier_t += dt
+	LoadTrace.add("R.671", _pt)
+	_pt = Time.get_ticks_usec()
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
+	LoadTrace.add("R.672", _pt)
+	_pt = Time.get_ticks_usec()
 	var night := clock.is_night() or gloomy
+	LoadTrace.add("R.675", _pt)
+	_pt = Time.get_ticks_usec()
 	var eyes := _eye_points(pts)
+	LoadTrace.add("R.676", _pt)
+	_pt = Time.get_ticks_usec()
 	_see_players(dt, pts)
+	LoadTrace.add("R.677", _pt)
+	_pt = Time.get_ticks_usec()
 	for a: Agent in agents:
 		_tick_agent(a, dt)
 		if not visuals:
@@ -709,6 +738,7 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["pose_us"] = int(_fs["pose_us"]) + Time.get_ticks_usec() - tq
 		else:
 			a.drawn = false
+	LoadTrace.add("R.678", _pt)
 
 
 ## Every local eye: each player slot's body and every current camera (the root viewport's and each viewport's

@@ -302,18 +302,40 @@ func _all_live(r: Dictionary) -> bool:
 
 
 func _start(id: String, spec: Dictionary) -> void:
+	var _pt := Time.get_ticks_usec()
 	var r: Dictionary = rows[id]
+	LoadTrace.add("B.305", _pt)
+	_pt = Time.get_ticks_usec()
 	var lie: Dictionary = r["lie"]
+	LoadTrace.add("B.306", _pt)
+	_pt = Time.get_ticks_usec()
 	r["floor"] = _floor(r)
+	LoadTrace.add("B.307", _pt)
+	_pt = Time.get_ticks_usec()
 	var sig := _sig(spec)
+	LoadTrace.add("B.308", _pt)
+	_pt = Time.get_ticks_usec()
 	spec["relief"] = PoiBody.relief(String(r["kind"]), lie["mid"], float(lie["yaw"]), float(r["floor"]), _y)
+	LoadTrace.add("B.309", _pt)
+	_pt = Time.get_ticks_usec()
 	if visuals:
 		spec["tint"] = _tints(r)
+	LoadTrace.add("B.310", _pt)
+	_pt = Time.get_ticks_usec()
 	r["relief"] = spec["relief"]
+	LoadTrace.add("B.312", _pt)
+	_pt = Time.get_ticks_usec()
 	r["tint"] = spec.get("tint", PackedColorArray())
+	LoadTrace.add("B.313", _pt)
+	_pt = Time.get_ticks_usec()
 	r["settled"] = _all_live(r)
+	LoadTrace.add("B.314", _pt)
+	_pt = Time.get_ticks_usec()
 	var out: Array = [{}]
+	LoadTrace.add("B.315", _pt)
+	_pt = Time.get_ticks_usec()
 	_busy[id] = {"task": WorkerThreadPool.add_task(_grow.bind(spec, visuals, out), false, "place body"), "out": out, "sig": sig, "row": r}
+	LoadTrace.add("B.316", _pt)
 
 
 ## The colours the country draws its ground in there (none where the world has no such look: Belorgard, a stage).
@@ -347,25 +369,54 @@ static func shape_of(faces: PackedVector3Array) -> ConcavePolygonShape3D:
 
 
 func _set_down(id: String, made: Dictionary, sig: int) -> void:
+	var _pt := Time.get_ticks_usec()
 	var t0 := Time.get_ticks_usec()
+	LoadTrace.add("BD.372", _pt)
+	_pt = Time.get_ticks_usec()
 	var turned := {}
+	LoadTrace.add("BD.373", _pt)
+	_pt = Time.get_ticks_usec()
 	if _up.has(id):
 		for p: Dictionary in _up[id]["parts"]:
 			turned[p["id"]] = {"ang": p["ang"], "toll": p.get("toll", 0.0)}
 		_drop(id)
+	LoadTrace.add("BD.374", _pt)
+	_pt = Time.get_ticks_usec()
 	var r: Dictionary = rows[id]
+	LoadTrace.add("BD.378", _pt)
+	_pt = Time.get_ticks_usec()
 	var lie: Dictionary = r["lie"]
+	LoadTrace.add("BD.379", _pt)
+	_pt = Time.get_ticks_usec()
 	var mid: Vector2 = lie["mid"]
+	LoadTrace.add("BD.380", _pt)
+	_pt = Time.get_ticks_usec()
 	var mats := _mats()
+	LoadTrace.add("BD.381", _pt)
+	_pt = Time.get_ticks_usec()
 	var u := build(made, visuals, mats[0], mats[1], PoiBody.seen_m(String(r["kind"])), mats[2])
+	LoadTrace.add("BD.382", _pt)
+	_pt = Time.get_ticks_usec()
 	var node: Node3D = u["node"]
+	LoadTrace.add("BD.383", _pt)
+	_pt = Time.get_ticks_usec()
 	node.name = "Body_%s" % String(r["kind"])
+	LoadTrace.add("BD.384", _pt)
+	_pt = Time.get_ticks_usec()
 	add_child(node)
+	LoadTrace.add("BD.385", _pt)
+	_pt = Time.get_ticks_usec()
 	node.global_transform = Transform3D(Basis(Vector3.UP, float(lie["yaw"])), Vector3(mid.x, float(r["floor"]) + LIFT_M, mid.y))
+	LoadTrace.add("BD.386", _pt)
+	_pt = Time.get_ticks_usec()
 	for p: Dictionary in u["parts"]:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
+	LoadTrace.add("BD.387", _pt)
+	_pt = Time.get_ticks_usec()
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
+	LoadTrace.add("BD.390", _pt)
+	_pt = Time.get_ticks_usec()
 	if visuals and not bs.is_empty():
 		var si := StandIns.make(self, "Beasts")
 		si.host = get_parent()
@@ -374,14 +425,31 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 			for h: Dictionary in made["hooks"]:
 				if String(h["kind"]) == String(b["hook"]):
 					si.beast(String(b["species"]), node.global_transform * (h["pos"] as Vector3), float(lie["yaw"]) + float(h.get("yaw", 0.0)), String(b.get("clip", "stand")), absi(hash(h["pos"])))
+	LoadTrace.add("BD.391", _pt)
+	_pt = Time.get_ticks_usec()
 	u["made"] = made
+	LoadTrace.add("BD.399", _pt)
+	_pt = Time.get_ticks_usec()
 	u["sig"] = sig
+	LoadTrace.add("BD.400", _pt)
+	_pt = Time.get_ticks_usec()
 	u["people"] = []
+	LoadTrace.add("BD.401", _pt)
+	_pt = Time.get_ticks_usec()
 	_up[id] = u
+	LoadTrace.add("BD.402", _pt)
+	_pt = Time.get_ticks_usec()
 	stats["built"] = int(stats["built"]) + 1
+	LoadTrace.add("BD.403", _pt)
+	_pt = Time.get_ticks_usec()
 	stats["faces"] = maxi(int(stats["faces"]), (made["faces"] as PackedVector3Array).size() / 3)
+	LoadTrace.add("BD.404", _pt)
+	_pt = Time.get_ticks_usec()
 	stats["make_ms_max"] = maxf(float(stats["make_ms_max"]), float(made["ms"]))
+	LoadTrace.add("BD.405", _pt)
+	_pt = Time.get_ticks_usec()
 	stats["set_ms_max"] = maxf(float(stats["set_ms_max"]), float(Time.get_ticks_usec() - t0) / 1000.0)
+	LoadTrace.add("BD.406", _pt)
 
 
 func _mats() -> Array:

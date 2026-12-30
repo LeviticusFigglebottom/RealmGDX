@@ -399,32 +399,69 @@ func settle_hour() -> bool:
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:
+	var _pt := Time.get_ticks_usec()
 	if _torn_down or clock == null:
 		return
+	LoadTrace.add("A.402", _pt)
+	_pt = Time.get_ticks_usec()
 	if _perf.is_empty():
 		perf_reset()
+	LoadTrace.add("A.404", _pt)
+	_pt = Time.get_ticks_usec()
 	var t0 := _now_us()
+	LoadTrace.add("A.406", _pt)
+	_pt = Time.get_ticks_usec()
 	var tp := t0
+	LoadTrace.add("A.407", _pt)
+	_pt = Time.get_ticks_usec()
 	var parts := {}
+	LoadTrace.add("A.408", _pt)
+	_pt = Time.get_ticks_usec()
 	script_ticks += 1
+	LoadTrace.add("A.409", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _sound_bound and script_ticks % 30 == 1:
 		_bind_sound_clock(true)        # the HUD builds its soundscape lazily
+	LoadTrace.add("A.410", _pt)
+	_pt = Time.get_ticks_usec()
 	if rigs != null:
 		rigs.begin_frame()
+	LoadTrace.add("A.412", _pt)
+	_pt = Time.get_ticks_usec()
 	clock.advance(dt)
+	LoadTrace.add("A.414", _pt)
+	_pt = Time.get_ticks_usec()
 	gate.tick(dt)
+	LoadTrace.add("A.415", _pt)
+	_pt = Time.get_ticks_usec()
 	if nav != null and WalkRound.sync(nav):
 		_nav_warm = false
+	LoadTrace.add("A.416", _pt)
+	_pt = Time.get_ticks_usec()
 	if nav != null and not _nav_warm:
 		_nav_warm = not nav.warm(NAV_WARM_US)
+	LoadTrace.add("A.418", _pt)
+	_pt = Time.get_ticks_usec()
 	if in_dungeon:
 		return
+	LoadTrace.add("A.420", _pt)
+	_pt = Time.get_ticks_usec()
 	if weather_life != null:
 		weather_life.tick(dt)
+	LoadTrace.add("A.422", _pt)
+	_pt = Time.get_ticks_usec()
 	var actors := _players()
+	LoadTrace.add("A.424", _pt)
+	_pt = Time.get_ticks_usec()
 	var pts: Array = []
+	LoadTrace.add("A.425", _pt)
+	_pt = Time.get_ticks_usec()
 	var threats: Array = []
+	LoadTrace.add("A.426", _pt)
+	_pt = Time.get_ticks_usec()
 	var sitters: Array = []
+	LoadTrace.add("A.427", _pt)
+	_pt = Time.get_ticks_usec()
 	for a_v: Variant in actors:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
@@ -435,27 +472,55 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
 	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
 	# encounter; this is the fallback for a caller that hands it none.
+	LoadTrace.add("A.428", _pt)
+	_pt = Time.get_ticks_usec()
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
+	LoadTrace.add("A.438", _pt)
+	_pt = Time.get_ticks_usec()
 	var tr := tp                       # "residents" is the sum of the four below it
+	LoadTrace.add("A.440", _pt)
+	_pt = Time.get_ticks_usec()
 	if residents != null:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	LoadTrace.add("A.441", _pt)
+	_pt = Time.get_ticks_usec()
 	tr = _part(parts, "residents.valley", tr)
+	LoadTrace.add("A.445", _pt)
+	_pt = Time.get_ticks_usec()
 	if settlements != null:
 		settlements.tick(dt, pts)
+	LoadTrace.add("A.446", _pt)
+	_pt = Time.get_ticks_usec()
 	tr = _part(parts, "residents.settlements", tr)
+	LoadTrace.add("A.448", _pt)
+	_pt = Time.get_ticks_usec()
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	LoadTrace.add("A.449", _pt)
+	_pt = Time.get_ticks_usec()
 	tr = _part(parts, "residents.roadside", tr)
+	LoadTrace.add("A.451", _pt)
+	_pt = Time.get_ticks_usec()
 	if poi_people != null:
 		poi_people.tick(dt, pts)
+	LoadTrace.add("A.452", _pt)
+	_pt = Time.get_ticks_usec()
 	_part(parts, "residents.places", tr)
+	LoadTrace.add("A.454", _pt)
+	_pt = Time.get_ticks_usec()
 	tp = _part(parts, "residents", tp)
+	LoadTrace.add("A.455", _pt)
+	_pt = Time.get_ticks_usec()
 	if traffic != null:
 		traffic.tick(dt, pts)
+	LoadTrace.add("A.456", _pt)
+	_pt = Time.get_ticks_usec()
 	tp = _part(parts, "traffic", tp)
+	LoadTrace.add("A.458", _pt)
+	_pt = Time.get_ticks_usec()
 	if wildlife != null:
 		var fighting := combat != null and is_instance_valid(combat) and combat.has_method(&"is_player_in_combat") \
 			and bool(combat.call(&"is_player_in_combat"))
@@ -469,32 +534,55 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
+	LoadTrace.add("A.459", _pt)
+	_pt = Time.get_ticks_usec()
 	if wild != null:
 		wild.hour = clock.hour_f() if clock != null else 12.0
 		wild.tick(dt, pts)
+	LoadTrace.add("A.472", _pt)
+	_pt = Time.get_ticks_usec()
 	if yard != null:
 		yard.tick(dt, threats)
+	LoadTrace.add("A.475", _pt)
+	_pt = Time.get_ticks_usec()
 	if settlement_animals != null:
 		settlement_animals.tick(dt, threats)
+	LoadTrace.add("A.477", _pt)
+	_pt = Time.get_ticks_usec()
 	if region_fauna != null:
 		region_fauna.tick(dt, threats)
+	LoadTrace.add("A.479", _pt)
+	_pt = Time.get_ticks_usec()
 	tp = _part(parts, "wildlife", tp)
+	LoadTrace.add("A.481", _pt)
+	_pt = Time.get_ticks_usec()
 	if voices != null:
 		for i in actors.size():
 			var sl: Variant = (actors[i] as Node3D).get(&"slot")
 			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
 				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), _yards(), wildlife, traffic, combat, region_fauna.heard if region_fauna != null else [])
 				break
+	LoadTrace.add("A.482", _pt)
+	_pt = Time.get_ticks_usec()
 	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
+	LoadTrace.add("A.488", _pt)
+	_pt = Time.get_ticks_usec()
 	var listener := _listener()
+	LoadTrace.add("A.490", _pt)
+	_pt = Time.get_ticks_usec()
 	if not listener.is_empty():
 		if residents != null:
 			residents.tick_barks(dt, listener["pos"] as Vector3, listener["fwd"] as Vector3)
 		if traffic != null:
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
+	LoadTrace.add("A.491", _pt)
+	_pt = Time.get_ticks_usec()
 	tp = _part(parts, "barks", tp)
+	LoadTrace.add("A.496", _pt)
+	_pt = Time.get_ticks_usec()
 	_perf_record(parts, tp - t0)
+	LoadTrace.add("A.497", _pt)
 
 
 ## Every yard of tame animals that is awake: Belorgard's, and those of the settlements near enough to have theirs.
