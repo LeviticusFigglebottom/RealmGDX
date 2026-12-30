@@ -818,7 +818,10 @@
   "changed_order": {"name": "Order from the wrong bag", "desc": "\"Withdraw,\" it says, and a watchword about goats. The folds have worn through, and somebody has mended them."},
   "double_seal": {"name": "Seal of two colours", "desc": "Red wax and blue, pressed together while they were warm. One cannot get them apart."},
   "last_buckle": {"name": "Buckle from the old field", "desc": "It is bright, and will not stay polished on the other side."},
-  "marching_whistle": {"name": "Drummer boy's whistle", "desc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone."}
+  "marching_whistle": {"name": "Drummer boy's whistle", "desc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone."},
+  "bronze_stirrup": {"name": "Bronze stirrup", "desc": "Worn thin on one side. Whoever rode with it leaned a little to the left, towards somebody."},
+  "grey_tail_knot": {"name": "Knot of grey horsehair", "desc": "From the tail of a mare who has been dead for a thousand years and does not hold it against anyone. On some nights it is damp, as if she had been running."},
+  "ninth_pebble": {"name": "Pebble from the ninth stone", "desc": "Smooth and always a little warm. All nine, it means, and none left out."}
  },
  "instance_grammar": {
   "victim_belongings": [

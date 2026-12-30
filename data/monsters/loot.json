@@ -2499,7 +2499,10 @@
   "changed_order": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "\"Withdraw,\" it says, and a watchword about goats. The folds have worn through, and somebody has mended them.", "stack": 20, "unique": true},
   "double_seal": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Red wax and blue, pressed together while they were warm. One cannot get them apart.", "stack": 20, "unique": true},
   "last_buckle": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It is bright, and will not stay polished on the other side.", "stack": 20, "unique": true},
-  "marching_whistle": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone.", "stack": 20, "unique": true}
+  "marching_whistle": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone.", "stack": 20, "unique": true},
+  "bronze_stirrup": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "Worn thin on one side. Whoever rode with it leaned a little to the left, towards somebody.", "stack": 20, "unique": true},
+  "grey_tail_knot": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "From the tail of a mare who has been dead for a thousand years and does not hold it against anyone. On some nights it is damp, as if she had been running.", "stack": 20, "unique": true},
+  "ninth_pebble": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Smooth and always a little warm. All nine, it means, and none left out.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
