@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 17 to go**, GT7, 2026-12-30 03:48 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 16 to go**, GT7, 2026-12-30 03:49 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 19 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -19,7 +19,7 @@
 - `test_sk_acts` ACT1: **a hero WITHOUT the climbing perk now stands on top of a 1.4 m wall** by forward and the jump key (0.00 m from its top; on 25 December he stayed 1 to 1.5 m below). Every other part of the row is as it was, and ACT7, the wall with the perk, is green: so the perk gives nothing any more. Likely the new leap from prod-motion ("drawn-up knees, a reach for the ground", 31ea09ab3); not proved. For motion and SK. Repeat alone and on 86ae59887d follow.
 - `test_sk_balance` BL5 (fighters lose 28 blood a fight, casters 15): old, on 4d04747b (24 December) 26 against 12 (GT8). Not repeated.
 - `test_life_regard` RG3b: the realm's bread is one a day as it should be (12, 13, 13), but the second asking gets no word of refusal (the row's last value is empty). **Old: the same row, the same numbers on 86ae59887d (1020 s).** Not repeated.
-- `test_life_thief_country` TH6 (no trace of the forced shutter), TH7 (the watch asks once, then loses him; 200 s), TH8 (whom he robbed has forgotten: he was not robbed, see TH6): no earlier verdict of this suite on the hub. Repeat alone and on 86ae59887d follow, 19 minutes each.
+- `test_life_thief_country`: TH7 (the watch asks once, then loses him) and TH8 (whom he robbed has forgotten) are **old, the same words on 86ae59887d.** **TH6 (a forced shutter leaves no trace: not seen, no loss told) is green there;** its repeat alone follows.
 - `test_life_lines` LN1: 101 of 856 sentences of one afternoon come from two or more mouths (one in ten allowed): old, 103 of 857 on batch 9, 8858bd922 (GT6, 25 December). Not repeated.
 - `test_town_fair_day` FD5 to FD10 (FD0 to FD4 and FD11 green): **new; green on fed5ee5cd (GT6, 29 December).** The fair stands and the traders sell, but where he should open the butts and the ring the card he gets is a person's talk ("It was green when I set out. That is how I know how long the road is.") or a keeper's: the key by the butts means whoever stands beside them. So no arrow, no bout, and FD6 to FD9 fall with it. FD10 (a week on the same four traders still stand) may be another matter: since this join the fair stands on the feast's own day. Lanes: ui or CT (the key's choice), U (the feast's day). Base run on 86ae59887d follows, the lone repeat only if that is green.
 - `test_pleas_left` LF2 (nobody tells the end of what he left): old, the same row red on batch 9 (GT7, 25 December, RES_1225_111441_z-b9-core_gt7). Not repeated.
@@ -74,7 +74,7 @@
     - FAIL TH7 the town's own watch keeps its curfew, with a word first  [after 200 s, lost, told ["A door opens down the street, and a lantern comes out of it. Deara Kinbeg of the watch: \"Who\'s that?\"", "The watchman stops and lowers his lantern. He never saw your face."]]
     - FAIL TH8 the bounty has worn off; whom he robbed has not forgotten  [{ "": 32 }]
     - LIFE THIEF COUNTRY: 3 FAILED
-    - 86ae59887d (the owner's build): still to run
+    - 86ae59887d (the owner's build): RED too (rc 1): FAIL TH7 the town's own watch keeps its curfew, with a word first  [after 200 s, lost, told ["A door opens down the street, and a lantern comes out of it. Deara Kinbeg of the watch: \"Who\'s that?\"", // FAIL TH8 the bounty has worn off; whom he robbed has not forgotten  [{ "": 32 }] // LIFE THIEF COUNTRY: 2 FAILED 1014 s
 - `test_life_lines` rc 1, 163 s, 0 SCRIPT ERROR, peak 4714 MB, 1 beside at start
     - FAIL LN1 one afternoon, everybody asked: under one sentence in ten from two or more mouths  [101 of 856]
     - 86ae59887d (the owner's build): still to run
