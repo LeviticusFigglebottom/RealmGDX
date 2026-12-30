@@ -1277,3 +1277,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 17:38 UTC: GT3 takes 1230_173632 (f00ba035): the survey, the plans, every_script_loads.
 - 2026-12-30 17:43 UTC: GT3 takes of 1230_174217_wall8 (ed1be1fc): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_174217_wall8_gt3.md.
 - 2026-12-30 17:43 UTC: worldgen five-try2 f00ba035 does not load: seat_plan.gd:118 calls form_of and half_of on SettlementCity, they live in its inner class Build. GT4's survey meets the same.
+- 2026-12-30 17:46 UTC: worldgen f00ba035: a mend that loads stands in RES_1230_173632_worldgen_gt3 (GT4: your survey needs it).
