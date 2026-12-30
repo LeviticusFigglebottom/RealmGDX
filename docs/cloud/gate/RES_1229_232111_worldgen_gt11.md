@@ -1,10 +1,10 @@
-# Result 1229_232111_worldgen_gt11 (part, 9 to come, 02:02 UTC, by GT11)
+# Result 1229_232111_worldgen_gt11 (part, 8 to come, 02:03 UTC, by GT11)
 - branch: claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **13 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **14 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 00:50 UTC: all suites of the request, and the comparison of the old countries (B 62c9a3d8 against A 86ae5988, whose sums are GT3's of claude/cloud-gt3-runner).
 
-Still to come: test_biome_looks, test_country_holds, test_parish, test_place_signs, test_place_works, test_quarter_edge_places, test_settlement_animals, test_settlement_dress, test_settlement_planner
+Still to come: test_biome_looks, test_country_holds, test_parish, test_place_signs, test_quarter_edge_places, test_settlement_animals, test_settlement_dress, test_settlement_planner
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -21,3 +21,4 @@ Still to come: test_biome_looks, test_country_holds, test_parish, test_place_sig
 | test_hamlets_whole | 62c9a3d8 | pass | 87 | 3.2 | 0 | 0 | 2 |
 | country_sums_B_s1_r1 | 62c9a3d8 | pass | 147 | 3.3 | 0 | 0 | 2 |
 | country_sums_B_s6_r1 | 62c9a3d8 | pass | 175 | 3.3 | 0 | 0 | 2 |
+| test_place_works | 62c9a3d8 | pass | 123 | 3.2 | 0 | 0 | 2 |
