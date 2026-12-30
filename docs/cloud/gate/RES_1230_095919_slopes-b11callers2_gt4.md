@@ -1,3 +1,7 @@
-# Result 1230_095919_slopes-b11callers2_gt4 (part)
-- branch: claude/prod-slopes-b11fix @ 922ec6cb
-- taken by GT4: test_region_callers. What is not named here is not mine, 09:59 UTC
+# Result 1230_095919_slopes-b11callers2_gt4 (final)
+- branch: claude/prod-slopes-b11fix; run on 922ec6cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 1 pass, 0 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_region_callers | - | PASS | 172 | 4.1 | 0 | - | 922ec6cb |
