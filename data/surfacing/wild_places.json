@@ -644,7 +644,10 @@
   "drowned_spoon": "a spoon from below",
   "fish_in_a_leaf": "a piece of fish in a leaf",
   "supper_bread": "half a loaf from the drowned village",
-  "village_door_key": "a key to a house in the water"
+  "village_door_key": "a key to a house in the water",
+  "bench_tokens": "thirty tokens on a string",
+  "helm_pin": "the pin of a steering oar",
+  "wrapped_drumstick": "a wrapped drumstick"
  },
  "templates": {
   "shrine": {

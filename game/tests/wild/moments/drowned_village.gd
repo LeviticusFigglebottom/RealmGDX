@@ -11,11 +11,22 @@ static func _way(m: PlaceMoment) -> Array:                 # the body's own: bef
 	return m.pm.pl.bodies.hooks_of(m.id, "way").map(func(h: Dictionary) -> Vector3: return h["pos"])
 
 
+static func _step(p: Variant, m: PlaceMoment, q: Vector3) -> void:
+	await p.walk_keys(q, 0.45, 12.0)
+	var a: Vector3 = p.v.player_actor.global_position
+	if m.flat(a, q) > 0.8 or absf(a.y - q.y) > 0.8:
+		print("    the stair: he is at %s, %.1f over the floor, and should be at %s, %.1f over it" % [m.local(a), a.y - m.floor_y, m.local(q), q.y - m.floor_y])
+
+
 static func _up(p: Variant, m: PlaceMoment) -> void:
 	if p.v.player_actor.global_position.y - m.floor_y < 2.0:
-		await p.walk_keys(m.spot(), 1.0, 40.0)
+		await p.walk_keys(m.spot(), 0.3, 40.0)                  # the boards are not much wider than he is: from their foot, and along their middle
+		var d: Vector2 = m.door()
+		var s: Vector2 = PoiBody.spot_of(m.kind)
+		for k: float in [0.25, 0.5, 0.75, 0.95]:
+			await p.walk_keys(m.at(lerpf(s.x, d.x, k), lerpf(s.y, d.y, k)), 0.35, 12.0)
 		for q: Vector3 in _way(m):
-			await p.walk_keys(q, 0.45, 12.0)
+			await _step(p, m, q)
 	await p.walk_keys(m._belfry(), 0.5, 12.0)
 
 
@@ -23,7 +34,7 @@ static func _down(p: Variant, m: PlaceMoment) -> void:
 	var w := _way(m)
 	w.reverse()
 	for q: Vector3 in w:
-		await p.walk_keys(q, 0.45, 12.0)
+		await _step(p, m, q)
 
 
 static func _evening(t: Variant, p: Variant, m: PlaceMoment) -> bool:      # listens to the eight, and rings the ninth
