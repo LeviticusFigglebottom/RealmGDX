@@ -24,3 +24,4 @@ FAIL FE5 he strikes a man dead by the mouse -- { "swings": 100, "deeds": ["Assau
 
 ## Notes
 - test_sk_people_harm and test_quick_save_behind_play: given back at 18:37 UTC, one runner one suite. FREE. **test_new_journey_entry: there is no suite of that name on f777cb9e.**
+- On e961322be0: FE3 is green there in this one run; red is another row, FE5 'he strikes a man dead by the mouse' (100 swings over a fallen man), after which the suite stops at 8 of 9. That is the one GT10 has traced to the test, comes and goes, older too (RES_1230_idle_z-r29-reds_gt10). On f777cb9e FE5 was green. So neither red row speaks against this build; the run alone is next.
