@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **101 suites green, 11 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 21
+- **101 suites green, 12 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 22
 
 3 name(s) not on the commit asked, not run.
 
@@ -161,6 +161,7 @@
 | test_envoys | 6cde8006 | **FAIL** rc=1 | 453 | 4.9 | 0 |
 | test_war_march | 6cde8006 | pass | 333 | 4.9 | 0 |
 | test_life_births_deaths | 6cde8006 | pass | 397 | 4.7 | 0 |
+| test_life_law | 6cde8006 | **FAIL** rc=1 | 768 | 4.7 | 0 |
 | test_sk_magic_foes | 6cde8006 | pass | 303 | 5.0 | 0 |
 | test_envoys (once more) | 6cde8006 | **FAIL** rc=1 | 463 | 4.8 | 0 |
 | test_envoys (base) | 86ae5988 | **FAIL** rc=1 | 459 | 5.1 | 0 |
@@ -386,6 +387,17 @@ FAIL PP6 it is one of the kinds the town can ask (which one is the world's: ever
 **test_envoys** @ 6cde8006 (rc=1, 453 s)
 ```
 FAIL [EMBASSY] the card says who asks what, both hosts, and until when  (A tribute is asked / the Empire of Loriholt / Leave /  / The envoy of the Empire of Loriholt does not sit down. "My lord asks 81 coin, for the peace between us, and does not ask it twice." Sent home without it, they may come back with their host. He waits until 00:00, 5 days from now; silence sends him home too. / Their ruler / Yvain of Fenuholt / Can call out / 350 men / Our host / 40 men /  /  / Pay the tribute / 81 coin; the crown's standing suffers a little, and their ruler is content / Send him home without a coin / A bold ruler may make war of it / Let him wait / Asked again tomorrow / )
+```
+
+**test_life_law** @ 6cde8006 (rc=1, 768 s)
+```
+FAIL LW14 a disguised theft with nobody close is not identified  [witnesses=0 identified=? bounty 0]
+FAIL LW15 an honest stall refuses the stolen goods  [fence_sale]
+FAIL LW16 undisguised, the next theft is named and posts a bounty  [bounty 0]
+FAIL LW17 disguised, the watch holding the warrant leaves the player be  [warrant=false pursued=false]
+FAIL LW18 the fence buys the later stolen goods  [0 goods, +0]
+FAIL LW19 the assize: plead guilty, witnesses counted, a verdict, charges and warrant closed, a bounded fine or a sentence  [prompt '[@interact] Go before the assize' verdict= eyewitnesses=0 hearsay=0 bounty 0->0 fine=0 serving=false]
+FAIL LW21 a night later the syndicate's heat falls back toward where it started  [0.30 -> 0.30 after 0 min]
 ```
 
 **test_envoys (once more)** @ 6cde8006 (rc=1, 463 s)
