@@ -49,6 +49,7 @@ func _initialize() -> void:
 		print("FAIL watchdog")
 		quit(2))
 	_table = "--table" in OS.get_cmdline_user_args()
+	_only = "boss_rime_wight,boss_pillar_troll,boss_flood_spirit,boss_rat_king,boss_naga_oracle,boss_basilisk,boss_den_mother".split(",")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("only="):
 			_only = arg.trim_prefix("only=").split(",")
@@ -175,6 +176,8 @@ func _framed(pc: PlayerController, f: Figure, height: float, radius: float, feet
 		var crest := _where(pc, asked["his crest"])
 		var breast := _where(pc, foe + Vector3(0.0, height * 0.55, 0.0))
 		var belt := _where(pc, feet + Vector3(0.0, 0.95, 0.0))      # (the middle lies on him: his crest a quarter below the edge, his chest over the middle, the hero's belt under it)
+		if String(f.spec.id) in ["boss_rat_king", "boss_naga_oracle", "boss_basilisk", "boss_den_mother"]:
+			print("    TRIAL BC9 %s height %.2f radius %.2f gap %.1f breast %s crest %s belt %s" % [f.spec.id, height, radius, gap, breast, crest, belt])
 		if breast.y < 0.0 or crest.y < 0.3 or crest.y > 0.65 or absf(crest.x) > 0.35 or belt.y > 0.1:
 			out.append("%.1f m the middle: breast %s crest %s belt %s" % [gap, breast, crest, belt])
 	pc.lock.clear()
@@ -239,6 +242,8 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 							out.near_out += int(off and gap < 1.0)
 							out.out += int(off and gap >= 1.0)
 							out.up_out += int(off and mode == "locked" and what == "head")
+							if (hid or off) and gap >= 1.0 and not small:
+								print("    TRIAL %s h %.2f k %.2f %s %s %s %.1f side %d %s" % [f.spec.id, height, f.size, mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p))])
 							if (hid or off) and (out.worst as String).length() < 150:
 								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p)), gap]
 						var is_head := what in ["head", "visor"]
