@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt10 (part, 3 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **94 suites green, 10 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **94 suites green, 10 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 3 name(s) not on the commit asked, not run.
 
@@ -12,6 +12,8 @@
 
 **Also taken by GT10, 03:22 UTC (nobody had named them):** 874 test_orientation_never_sticks, 868 test_ws3_bribe_kept, 856 test_first_morning, 850 test_quest_where, 844 test_z_view_kept, 838 test_chroniclers, 754 test_valley_matters_4, 748 test_town_remembers, 742 test_story_marks, 736 test_pleas_play_2, 730 test_grain_carts, 724 test_villains_hear_journey.
 
+**Also taken by GT10, 04:03 UTC (nobody had named them):** 235 test_we_sickness_journey.
+
 **Reds, new or old**
 - **OLD** row 1077 test_n_bread_eases_e2e BE03, BE07: red again alone and on 86ae59887d, and on 8858bd92 (25 December). The stall's card never says that bread comes down, nor that a ruler's grain is on the road (the rules alone were green then): it is the game's, the words on the card.
 - **OLD** row 903 test_prop_collision, 41 of 45: the same four rows again and on 86ae59887d (SHAPE finds 18 grounded props where the test expects 16; hunters_trailhead and wildlife_tracking_blind do not open from 1.5 m beyond their use point).
@@ -22,6 +24,7 @@
 - **NEW, and the TEST's: row 627 test_town_plans TP1, TP2, TP3** (red twice, green on 86ae59887d). The test puts its own `_towns_key_of()` in place of TownLife's to tell one arrival from the next; since f014707baf `towns()` no longer calls it and builds the same key itself (town_life.gd, `_tk_seed` to `_tk_away`), so the test's second and third arrival are taken for the first. In the game the key still holds seed, design, crowd and the far town, so by reading nothing is lost there. Cure: let the stand-in change one of these four, or let towns() ask _towns_key_of again. Read, not tried.
 - **OLD, and not steady: row 717 test_wild_scenic_stand**: 95 and 88 of 100 on 6cde8006, 16 rows red on 86ae59887d, each time at other places. One pattern in all three runs: he rides up, the prompt says "[@interact] Dismount at ...", and after the press he still sits (`down false`); at the next place he is then still in the saddle ("Rein in at ...", 2.9 m short), so one missed dismount makes four or five reds. Whether the press is lost in the game or given too early by the test I have not tried.
 - **row 802 test_rooms_kinds_2, one room of 82, red twice:** trading_post 1, the way at the merchant's counter is too narrow (shop_counter_merchant). Like test_rooms_kinds_1 not on 86ae59887d; the rooms lane had the same line on 29 December.
+- **row 736 test_pleas_play_2 PP2, PP4, PP6, red twice:** the sister of row 735, the same plea of Goodman Tull stuck at "Read the notice board"; green on 8858bd922 like it. 86ae59887d runs now.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
