@@ -148,6 +148,7 @@ static func _goods(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, li
 		D.glow(c, "lamp", t.w(Vector3(0.0, 1.3, 0.4)), 0.7, 4.0)
 	c.hook("act:pay", Vector3(tx + side * 1.4, 0.0, -1.2), -side * PI * 0.5)
 	c.hook("person:leader", Vector3(tx + side * 0.2, 0.0, -3.1), 0.0)
+	c.hook("person:boy", Vector3(-side * 1.3, 0.0, 10.4), 0.0)      # at the mouth, by day: whoever comes is seen (people's place_folk.json)
 	c.hook("person:hand", Vector3(side * 1.0, 0.0, -4.0), PI)
 	# The low door at the side: barred from within, a wedge of dark behind it.
 	var wall := side

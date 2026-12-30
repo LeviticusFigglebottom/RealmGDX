@@ -114,3 +114,5 @@ static func _fold(c: PoiCanvas, x: int, z: int, hx: int, hz: int, shut: bool, sq
 	B.lump(c, "straw", Vector3(x, 5, z), Vector3(6, 3, 3), 0.25)
 	for q2 in 3:
 		B.at(c, ["beast:sheep", "beast:sheep2", "beast:sheep3"][q2], c.cx + x + (q2 - 1) * 11, c.gy, c.cz + z + 9 + (q2 % 2) * 4)
+	for q3 in 2:                         # two more beside the rack
+		B.at(c, ["beast:sheep4", "beast:sheep5"][q3], c.cx + x + (q3 * 2 - 1) * maxi(9, hx - 9), c.gy, c.cz + z - 6)

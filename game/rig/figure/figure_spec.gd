@@ -94,7 +94,14 @@ func _group(name: StringName) -> StringName:
 
 func _mat(role: StringName, group: StringName) -> void:
 	var g := _group(group)
-	if g != &"":
+	if g == &"gear_mail":
+		# Its darkest paint is met only where the light is gone too (under a belt, inside an arm): shade upon shade, and it read as a hole
+		# (25 December). Two thirds of the lit rings is as dark as the paint goes; the rest is the light's own.
+		var ramp := FigureOps.full_ramp(_colours(g))
+		for i in range(2, ramp.size()):
+			ramp[i] = (ramp[1] as Color).lerp(Color.BLACK, 0.11 * (i - 1))
+		out.mats[role] = o.mat(role, ramp, GearLayers.GROUPS[g][1])
+	elif g != &"":
 		out.mats[role] = o.mat_group(pal, g, role)
 	elif GearLayers.GROUPS.has(group):
 		out.mats[role] = o.mat(role, FigureOps.full_ramp(GearLayers.GROUPS[group][0]), GearLayers.GROUPS[group][1])
@@ -165,6 +172,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 		out.mats[&"metal"] = out.mats[&"iron"]
 	_kit(look, kit, rd)
 	out.role_ruler = String(look.recipe.get(&"role", "")) == "ruler"
+	out.soft_hands = str(out.age) == "child" or String(look.recipe.get(&"wealth", "")) in ["wealthy", "noble"] or String(look.recipe.get(&"role", "")) in ["ruler", "noble", "official", "scholar", "priest", "healer"]
 	FigureGarb.dress(self, look, kit if rd.get("kit_def", {}).is_empty() and rd.get("worn_kit", {}).is_empty() else &"own")
 	_face(look, hero)
 	var won: Dictionary = rd.get("body_marks", {})        # cloud SK: the scars his own fights left (BodyMarks)

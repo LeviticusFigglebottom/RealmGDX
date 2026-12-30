@@ -6,6 +6,10 @@ extends Node3D
 ## near by its own mesh is drawn, past NEAR_M the half-metre one, past `seen` none. It is solid within SOLID_M, with or without a
 ## display. What moves turns with the wind or while somebody works there; its people keep their hours.
 
+const PlaceFolk := preload("res://people/place_folk.gd")
+const PlaceWays := preload("res://world/pois/bodies/place_ways.gd")
+const PlaceHerd := preload("res://world/pois/bodies/place_herd.gd")
+
 const NEAR_M := 110.0
 const FADE_M := 12.0
 const SOLID_M := 160.0
@@ -13,7 +17,11 @@ const PAST_M := 50.0                     # it is let go this far past its sight
 const PARTS_M := 260.0                   # its wheels and sails turn within this
 const LIGHT_M := 60.0
 const PEOPLE_M := 90.0
+const UNSEEN_M := 30.0                   # nobody appears or is gone nearer than this to a player's eyes
+const TALK_M := 2.8                      # as in town (ResidentTalk.TALK_REACH_M); the test holds the two together
+const LEAP_H := 0.4                      # the hour went further than this between two looks: they are where they would be by now
 const ACT_M := 1.7                       # an `act` hook takes the key this near
+const FRONT := "front"                   # the spot every body has: where one comes onto its ground
 const LIFT_M := 0.03                     # a floor lies this much over the ground: the two never flicker
 const MOVED_M := 0.06                    # the ground under a body is another than it was grown on
 const WIND_CALM := 0.6                   # before any weather is told
@@ -27,11 +35,14 @@ var stats := {"built": 0, "dropped": 0, "make_ms_max": 0.0, "set_ms_max": 0.0, "
 var sky_of := Callable()                 # (place id) -> PoiSky.of: the weather that lies there
 var _skies := {}                         # place id -> its sky at the last look
 var state_of := Callable()               # (place id) -> {state, marks, facts}: ValleyPlaces.body_state
+var folk_of := Callable()                # (place id) -> {day, folk: what happened to its people}: ValleyPlaces.body_folk
 var _up: Dictionary = {}                 # id -> {node, body, made, parts: [{node, p, ang}], lights: [{light, energy}], people}
 var _busy: Dictionary = {}               # id -> {task, out: Array, sig}
 var _people: StandIns = null
 var _night := 0.0
 var _hour := 12.0
+var _eyes: Array[Vector3] = []
+var _leapt := false
 var _wind := WIND_CALM
 var _t := 0.0
 
@@ -136,10 +147,17 @@ func hooks_of(id: String, kind := "") -> Array:
 		return out
 	var n := node_of(id)
 	var yaw := float((rows[id]["lie"] as Dictionary)["yaw"])
+	if kind == FRONT:
+		return [{"kind": FRONT, "pos": n.global_transform * (made_of(id)["ways"] as PlaceWays).front, "yaw": yaw}]
 	for h: Dictionary in made_of(id)["hooks"]:
 		if kind == "" or String(h["kind"]) == kind or String(h["kind"]).begins_with(kind + ":"):
 			out.append({"kind": String(h["kind"]), "pos": n.global_transform * (h["pos"] as Vector3), "yaw": yaw + float(h.get("yaw", 0.0))})
 	return out
+
+
+## Its beasts as they stand now: [{hook, pos, yaw, clip}].
+func beasts_of(id: String) -> Array:
+	return (_up[id] as Dictionary).get("beasts", []) if _up.has(id) else []
 
 
 ## The acts of its card that can be done at the thing itself, near `pos`: [{id, choice, pos}].
@@ -157,7 +175,9 @@ func acts_near(pos: Vector3) -> Array:
 
 func tend(eyes: Array[Vector3], hour: float, night: float) -> void:
 	_night = night
+	_leapt = absf(wrapf(hour - _hour, -12.0, 12.0)) > LEAP_H
 	_hour = hour
+	_eyes = eyes
 	_wind = wind_now()
 	for id: String in rows:
 		var r: Dictionary = rows[id]
@@ -330,7 +350,15 @@ func _tints(r: Dictionary) -> PackedColorArray:
 
 static func _grow(spec: Dictionary, p_visuals: bool, out: Array) -> void:
 	spec["cover"] = true
+	spec["keep_canvas"] = true
 	var made := PoiBody.make(spec, p_visuals)
+	var beasts := not (PoiBody.row(String(spec["kind"])).get("beasts", []) as Array).is_empty()
+	if beasts or PlaceFolk.has_people(String(spec["kind"])):
+		PlaceWays.settle(made["canvas"], made["land"], made["hooks"])
+	if PlaceFolk.has_people(String(spec["kind"])):
+		made["ways"] = PlaceWays.new(String(spec["kind"]), made["canvas"], made["land"])       # the canvas is his from here on
+	made.erase("canvas")
+	made.erase("land")
 	made["shape"] = shape_of(made["faces"])
 	for p: Dictionary in made["parts"]:
 		p["shape"] = shape_of(p["faces"])
@@ -349,7 +377,12 @@ static func shape_of(faces: PackedVector3Array) -> ConcavePolygonShape3D:
 func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	var turned := {}
+	var had := {}
+	var had_herd: PlaceHerd = _up[id].get("herd") if _up.has(id) else null
 	if _up.has(id):
+		had = {"people": _up[id]["people"], "folk": _up[id]["folk"], "met": _up[id].get("met", false)}
+		if PlaceFolk.has_kind(String(rows[id]["kind"])):
+			_up[id]["people"] = []                               # its people stay when it is grown again round them
 		for p: Dictionary in _up[id]["parts"]:
 			turned[p["id"]] = {"ang": p["ang"], "toll": p.get("toll", 0.0)}
 		_drop(id)
@@ -366,18 +399,57 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
-	if visuals and not bs.is_empty():
-		var si := StandIns.make(self, "Beasts")
-		si.host = get_parent()
-		si.reparent(node, false)
+	var herd: PlaceHerd = null
+	if PlaceHerd.wanted(bs):
+		if String(made.get("state", "intact")) in ["ruined", "abandoned"]:
+			bs = []                                              # nobody is left who kept them
+		else:
+			herd = PlaceHerd.new()
+			herd.mid = mid
+			herd.yaw = float(lie["yaw"])
+			herd.half = PoiBody.half_of(String(r["kind"]))
+			herd.floor_y = node.global_position.y
+			herd.terrain = terrain
+			if made.get("ways") != null:
+				herd.floor_of = (made["ways"] as PlaceWays).floor_at
+			herd.way_of = func(from: Vector3, to: Vector3) -> PackedVector3Array: return _way(u, from, to)
+			u["herd"] = herd
+	u["beasts"] = []
+	if not bs.is_empty():
+		var si: StandIns = null
+		if visuals:
+			si = StandIns.make(self, "Beasts")
+			si.host = get_parent()
+			si.reparent(node, false)
 		for b: Dictionary in bs:
 			for h: Dictionary in made["hooks"]:
 				if String(h["kind"]) == String(b["hook"]):
-					si.beast(String(b["species"]), node.global_transform * (h["pos"] as Vector3), float(lie["yaw"]) + float(h.get("yaw", 0.0)), String(b.get("clip", "stand")), absi(hash(h["pos"])))
+					var bp := node.global_transform * (h["pos"] as Vector3)
+					if h.get("on_land", false):
+						bp.y = _y(bp.x, bp.z)
+					var by := float(lie["yaw"]) + float(h.get("yaw", 0.0))
+					var rec := si.beast(String(b["species"]), bp, by, String(b.get("clip", "stand")), absi(hash(h["pos"]))) if si != null else {}
+					if rec.is_empty():
+						rec = {"pos": bp, "at": bp, "yaw": by, "clip": String(b.get("clip", "stand"))}
+					rec["hook"] = String(h["kind"])
+					(u["beasts"] as Array).append(rec)
+					if herd != null:
+						herd.add(b, bp, by, rec)
 	u["made"] = made
 	u["sig"] = sig
 	u["people"] = []
+	u["folk"] = {}
+	if PlaceFolk.has_kind(String(r["kind"])):
+		u.merge(had, true)
 	_up[id] = u
+	if herd != null:
+		for b: Dictionary in bs:
+			var g := String((b.get("out", {}) as Dictionary).get("gate", ""))
+			if g != "" and not hooks_of(id, g).is_empty():
+				herd.gate = hooks_of(id, g)[0]["pos"]
+		if made.get("ways") != null:
+			herd.front = hooks_of(id, FRONT)[0]["pos"]
+		herd.take_over(had_herd)
 	stats["built"] = int(stats["built"]) + 1
 	stats["faces"] = maxi(int(stats["faces"]), (made["faces"] as PackedVector3Array).size() / 3)
 	stats["make_ms_max"] = maxf(float(stats["make_ms_max"]), float(made["ms"]))
@@ -535,6 +607,10 @@ func _tend_one(id: String, d: float) -> void:
 		om.visible = _night > 0.02 and d < float(l["seen"]) + 20.0 and not _out_of_fire(om, dead)
 		om.light_energy = float(l["energy"]) * _night
 	_tend_people(id, u, d)
+	if u.has("herd") and d < SOLID_M:
+		var herd: PlaceHerd = u["herd"]
+		herd.tend(_hour, _leapt or d > PEOPLE_M, func(kind: String) -> Array: return hooks_of(id, kind),
+			((u["made"] as Dictionary).get("marks", {}) as Dictionary).get("did", {}))
 
 
 ## Cloud WE: an open fire of the place goes down while rain or snow falls on it, and burns again after it. One under a roof burns on, and so does
@@ -568,6 +644,9 @@ func working(id: String) -> bool:
 func _tend_people(id: String, u: Dictionary, d: float) -> void:
 	var r: Dictionary = rows[id]
 	var made: Dictionary = u["made"]
+	if PlaceFolk.has_kind(String(r["kind"])):
+		_tend_folk(id, u, d)
+		return
 	for w: Dictionary in PoiBody.row(String(r["kind"])).get("people", []):
 		var pid := "%s/%s" % [id, String(w["hook"])]
 		var hs: Array = w.get("hours", [6.0, 19.5])
@@ -587,6 +666,122 @@ func _tend_people(id: String, u: Dictionary, d: float) -> void:
 			(u["people"] as Array).erase(pid)
 
 
+## The folk of the place (PlaceFolk) at their hour's spots. Whoever comes up finds them where they are by now; while he looks on they
+## walk from one to the next, and go in or away where he does not see them end.
+func _tend_folk(id: String, u: Dictionary, d: float) -> void:
+	var r: Dictionary = rows[id]
+	var made: Dictionary = u["made"]
+	var folk: Dictionary = u["folk"]                       # person id -> {spot, now, leaves}
+	if d >= PEOPLE_M:
+		for pid: String in folk:
+			_people.drop_person(pid)
+		folk.clear()
+		(u["people"] as Array).clear()
+		u["met"] = false
+		return
+	var told: Dictionary = folk_of.call(id) if folk_of.is_valid() else {}
+	var spots: Array = (made["hooks"] as Array).map(func(h: Dictionary) -> String: return String(h["kind"]))
+	var straight: bool = _leapt or not bool(u.get("met", false))
+	u["met"] = true
+	var due := {}
+	for p: Dictionary in PlaceFolk.of({"id": id, "kind": r["kind"], "key": key, "day": int(told.get("day", 0)), "culture": r["culture"], "biome": r["biome"], "sky": sky_at(id),
+			"state": made["state"], "folk": told.get("folk", {})}):
+		var now := PlaceFolk.at_hour(p, _hour, sky_at(id), spots)
+		if String(now["spot"]) != "" and String(now["spot"]) in spots:
+			due[p["id"]] = [p, now]
+	if _people == null and not due.is_empty():
+		_people = StandIns.make(self, "BodyPeople")
+		_people.host = get_parent()
+	for pid: String in folk.keys():
+		var f: Dictionary = folk[pid]
+		if due.has(pid):
+			f["leaves"] = false
+			var now: Dictionary = due[pid][1]
+			if f["spot"] == now["spot"]:
+				_people.set_task(pid, StringName(String(now["does"])), StringName(String(now["holds"])))
+			else:
+				if straight:
+					folk.erase(pid)                             # set down anew below
+					_people.drop_person(pid)
+				else:
+					_send(id, u, pid, due[pid][1])
+		elif straight or (bool(f["leaves"]) and not _people.on_way(pid) and _unseen(_people.pos_of(pid))):
+			_people.drop_person(pid)
+			folk.erase(pid)
+		elif not bool(f["leaves"]):
+			_send(id, u, pid, {"spot": _out_by(spots, pid), "does": "idle_look", "holds": ""})
+			f["leaves"] = true                                # from a post nobody walks down from he is gone when nobody looks
+	for pid: String in due:
+		if folk.has(pid):
+			continue
+		var now: Dictionary = due[pid][1]
+		var to := hooks_of(id, String(now["spot"]))[0] as Dictionary
+		var from := to if straight else hooks_of(id, _out_by(spots, pid))[0] as Dictionary
+		var walks := not straight and _way(u, from["pos"], to["pos"]).size() > 1
+		if not walks:
+			from = to
+		if not straight and not _unseen(from["pos"]):
+			continue                                          # he comes when nobody stares at where he comes from
+		_people.person(pid, due[pid][0]["who"], from["pos"], float(from["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])))
+		folk[pid] = {"spot": "" if walks else String(now["spot"]), "leaves": false,
+			"title": String((PlaceFolk.doc()["callings"][due[pid][0]["calling"]] as Dictionary).get("title", ""))}
+		if walks:
+			_send(id, u, pid, now)
+	u["people"] = folk.keys()
+
+
+## Those of its people one can speak to from `pos`: [{id, person, title, pos}]. Whoever is going away is let go.
+func folk_near(pos: Vector3) -> Array:
+	var out: Array = []
+	for id: String in _up:
+		for pid: String in _up[id]["folk"]:
+			var at := _people.pos_of(pid)
+			if not bool(_up[id]["folk"][pid]["leaves"]) and at.distance_to(pos) <= TALK_M and _people.task_of(pid) != StandIns.LIES:      # (who sleeps is let sleep)
+				out.append({"id": id, "person": pid, "title": String(_up[id]["folk"][pid]["title"]), "pos": at})
+	return out
+
+
+## Who of its people is about at `id` now, by title: what a place says of "who is here" when it has no words of its own for it.
+func folk_about(id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for pid: String in (_up[id]["folk"] if _up.has(id) else {}):
+		if not bool(_up[id]["folk"][pid]["leaves"]):
+			out.append(String(_up[id]["folk"][pid]["title"]))
+	return out
+
+
+func _unseen(at: Vector3) -> bool:
+	return _far_from(_eyes, at) > UNSEEN_M
+
+
+## Where somebody goes in or away: into the house of the one who lives there, else by the front.
+static func _out_by(spots: Array, pid: String) -> String:
+	return "inside" if "inside" in spots and not pid.contains("@") else FRONT
+
+
+func _way(u: Dictionary, from: Vector3, to: Vector3) -> PackedVector3Array:
+	var ways: PlaceWays = (u["made"] as Dictionary).get("ways")
+	if ways == null:
+		return PackedVector3Array()
+	var x := (u["node"] as Node3D).global_transform
+	var way := ways.way(x.affine_inverse() * from, x.affine_inverse() * to)
+	for i in way.size():
+		way[i] = x * way[i]
+	return way
+
+
+## On foot from where he is to a spot. False when there is no way (then he stays where he is).
+func _send(id: String, u: Dictionary, pid: String, now: Dictionary) -> bool:
+	var to := hooks_of(id, String(now["spot"]))
+	var way := _way(u, _people.pos_of(pid), to[0]["pos"]) if not to.is_empty() else PackedVector3Array()
+	if way.size() < 2:
+		return false
+	way[0] = _people.pos_of(pid)
+	_people.send(pid, way, float(to[0]["yaw"]), StringName(String(now["does"])), StringName(String(now["holds"])), StringName(String(now.get("brings", ""))))
+	(u["folk"][pid] as Dictionary)["spot"] = String(now["spot"])
+	return true
+
+
 ## Is `h` in the hours from `a` to `b` (past midnight when b is less)?
 static func hour_in(h: float, a: float, b: float) -> bool:
 	return h >= a and h < b if a <= b else h >= a or h < b
@@ -603,6 +798,8 @@ func _process(dt: float) -> void:
 		var parts: Array = _up[id]["parts"]
 		if not parts.is_empty():
 			move_parts(parts, dt, _t, _wind, _hour, working(id), PoiSky.still(String(rows[id]["kind"]), sky_at(id)))
+		if _up[id].has("herd"):
+			(_up[id]["herd"] as PlaceHerd).step(dt)
 
 
 ## An act was just done at `id`: what is to answer it does (a bell tolls and dies away; a gate goes to its new place when the body is

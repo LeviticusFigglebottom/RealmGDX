@@ -13,6 +13,8 @@ const S := 1.0 / 16.0
 var passed := 0
 var failed := 0
 var worst_pair := 0.0
+var hands := {true: [], false: []}            # soft hands, working hands: [how bright against the face, how far off its hue], person by person
+var faces: Array = []                         # how bright each face is against FACE_TONE of its ramp
 
 
 func check(ok: bool, what: String) -> void:
@@ -76,6 +78,19 @@ func _run() -> void:
 	var brown: Array = [Color("#7e5234"), Color("#5f3b25")]
 	check(not same_ramp([Color("#f0cfae"), Color("#dcb08c")], brown), "a planted pale hand is caught")
 	check(not alike(Color("#d8d0bc").srgb_to_linear(), Color("#8d9096").srgb_to_linear()), "a planted grey sleeve is caught")
+	# hands against faces: a powdered face or a painted one is no measure of its own hands, so the middle of each kind is asked
+	for soft: bool in hands:
+		var bright := middle((hands[soft] as Array).map(func(e: Vector2) -> float: return e.x))
+		var hue := middle((hands[soft] as Array).map(func(e: Vector2) -> float: return e.y))
+		var what := "soft" if soft else "working"
+		print("bare %s hands: the middle one %.3f times as bright as the face, its hue %.3f off (%d people)" % [what, bright, hue, hands[soft].size()])
+		check(hands[soft].size() > 20 and hand_like_face(bright, soft) and hue < HUE, "%s hands are %.2f times as bright as the faces, their hue %.2f off" % [what, bright, hue])
+	var lie := middle(faces)
+	check(absf(lie - 1.0) < 0.03, "a face lies at FACE_TONE of its ramp: %.3f times that" % lie)
+	check(not hand_like_face(1.12, true) and not hand_like_face(1.12, false), "planted white gloves are caught")
+	check(not hand_like_face(0.79, true) and not hand_like_face(0.79, false), "planted brown gloves are caught (25 December, morning)")
+	var skin: Array = [Color("#eccaa8").srgb_to_linear(), Color("#d8ab85").srgb_to_linear(), Color("#b58260").srgb_to_linear(), Color("#8a5b42").srgb_to_linear()]
+	check(off_hue(HandMesh.shade(skin, HandMesh.FACE_TONE + 0.6), HandMesh.shade(skin, HandMesh.FACE_TONE)) > HUE, "a planted hand of a browner skin is caught by its hue")
 	_trades()
 	print("worst left/right difference: %.3f mm" % (worst_pair * 1000.0))
 	print("BODY RULES: %d passed, %d failed" % [passed, failed])
@@ -86,7 +101,7 @@ func _run() -> void:
 ## yoke (the hoe, trades sheet 2026-12-21).
 func _trades() -> void:
 	for kind: StringName in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"carry", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"mow", &"drill",
-			&"guard", &"talk", &"tally", &"warm_hands", &"crouch_fire", &"lean_rest", &"shoulder"]:
+			&"guard", &"talk", &"tally", &"warm_hands", &"crouch_fire", &"lean_rest", &"lean_staff", &"split", &"shoulder"]:
 		var worst := 0.0
 		for i in 60:
 			var p := ResidentPoses.apply({}, kind, i * 0.11)
@@ -102,6 +117,15 @@ func _colours(who: String, f: FigureSculpt) -> void:
 	if wear.kind == &"skin":
 		var skin: Array = (f.spec.face.skin as Array).map(func(c: Color) -> Color: return c.srgb_to_linear())
 		check(same_ramp(wear.ramp, skin), "%s: bare hands in another skin than the face" % who)
+		var fm := FigureModel.new()
+		fm.sculpt = f
+		var face := bare_face(fm)
+		var own := HandMesh.shade(wear.ramp, HandMesh.FACE_TONE)
+		var hand := mean_colour(fm.hand_mesh(&"open", false))
+		faces.append(face.g / own.g)
+		(hands[bool(f.spec.soft_hands)] as Array).append(Vector2(hand.g / face.g, off_hue(hand, face)))
+		var due := own * float(wear.keep)             # a mesh keeps its colours in steps of 1/255: on dark skin that is a tenth of its blue
+		check(maxf(absf(hand.r - due.r), maxf(absf(hand.g - due.g), absf(hand.b - due.b))) < 0.006, "%s: a hand of %s where %s is due" % [who, hand, due])
 	else:
 		check(f.spec.mats.has(&"glove"), "%s: gloved hands without a glove" % who)
 	var m := FigureModel.new()
@@ -110,6 +134,31 @@ func _colours(who: String, f: FigureSculpt) -> void:
 		var r := mean_colour(m.bone_mesh(StringName(part + "_r")))
 		var l := mean_colour(m.bone_mesh(StringName(part + "_l")))
 		check(alike(r, l), "%s: %s right %s, left %s" % [who, part, r, l])
+
+
+## The skin of the head as it was carved: without the eyes, lids and lips laid on it, whose whites made a dark face paler and bluer.
+static func bare_face(fm: FigureModel) -> Color:
+	var a: Array = fm._grids(true).call(&"bake", PackedInt32Array([FigureOps.bone_index(&"head")]), 1, FigureSculpt.folded(), false)
+	return mean_colour(FigureModel._plain(a), VoxelPalette.Surface.SKIN)
+
+
+## The face's own colour a little darker, never lighter: a lady's, a child's, a scholar's hands hardly; who works outdoors, more.
+static func hand_like_face(k: float, soft: bool) -> bool:
+	return k < 1.0 and k >= (0.92 if soft else 0.85)
+
+
+const HUE := 0.06
+
+## How far one colour is off another's hue: the most any channel strays, brightness set aside.
+static func off_hue(a: Color, b: Color) -> float:
+	var k := maxf(a.g, 1e-4) / maxf(b.g, 1e-4)
+	return maxf(absf(a.r / maxf(b.r, 1e-4) / k - 1.0), absf(a.b / maxf(b.b, 1e-4) / k - 1.0))
+
+
+static func middle(a: Array) -> float:
+	var b := a.duplicate()
+	b.sort()
+	return b[b.size() / 2] if not b.is_empty() else 0.0
 
 
 static func same_ramp(a: Array, b: Array) -> bool:
@@ -127,14 +176,17 @@ static func alike(a: Color, b: Color) -> bool:
 
 
 ## A mesh's paint, each face by its size.
-static func mean_colour(mesh: ArrayMesh) -> Color:
+static func mean_colour(mesh: ArrayMesh, only := -1) -> Color:
 	var arr := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var c: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var sum := Color(0, 0, 0, 0)
 	var area := 0.0
 	for i in range(0, idx.size(), 3):
+		if only >= 0 and roundi(uv[idx[i]].y) != only:
+			continue
 		var a := (v[idx[i + 1]] - v[idx[i]]).cross(v[idx[i + 2]] - v[idx[i]]).length()
 		sum += c[idx[i]] * a
 		area += a

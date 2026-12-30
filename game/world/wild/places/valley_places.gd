@@ -144,6 +144,17 @@ static func hour(lv: Node) -> float:
 	return float(posmod(_tick(lv), TICKS_PER_DAY)) / 60.0
 
 
+## The hour as the sky has it. The Chronicle goes on in whole hours (LivingClock); the sky runs on between them, and who walks from
+## work to work by its hour is not carried there at the stroke. Wherever the two are further apart than a step, the Chronicle's holds.
+static func sky_hour(lv: Node) -> float:
+	var h := hour(lv)
+	var rig: Variant = lv.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig) or not is_instance_valid(rig):
+		return h
+	var ahead := fposmod((rig as AtmosphereRig).get_hour() - h, 24.0)
+	return h + ahead if ahead <= 1.1 and h + ahead < 24.0 else h
+
+
 func _seed(lv: Node) -> int:
 	var s := _session(lv)
 	return int(s.world_seed) if s != null else 1
@@ -730,6 +741,7 @@ func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
+		bodies.folk_of = body_folk.bind(lv)
 		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, body_row(id))
 	var ses := _session(lv)
 	var home := ses.settlement_culture(home_sid(ses)) if ses != null else ""
@@ -885,6 +897,11 @@ func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
 	return int(_years[id][1])
 
 
+## What its people are told by: the day, and what happened to somebody of them ("folk" in the place's shared state).
+func body_folk(id: String, lv: Node) -> Dictionary:
+	return {"day": today(lv), "folk": store(lv).place(id).get("folk", {})}
+
+
 const DID := "did_"                 # in a place's shared state: the day a choice of its card was last taken there
 
 var _facts: Dictionary = {}
@@ -898,9 +915,9 @@ func _tend_bodies(lv: Node) -> void:
 	var eyes: Array[Vector3] = []
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
-	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
+	bodies.tend(eyes, sky_hour(lv), darkness(sky_hour(lv)))
 	if is_instance_valid(signs):
-		signs.tend(eyes, hour(lv))
+		signs.tend(eyes, sky_hour(lv))
 	if not eyes.is_empty():
 		dens.tick(lv, self, eyes[0], hour(lv), season_now(lv))
 
@@ -1104,6 +1121,8 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				var hdz := hp.z - pz
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
+		for f: Dictionary in bodies.folk_near(pos):     # somebody of the place: he is spoken to, and has its card
+			out.append({"id": CAND + String(f["id"]) + FOLK + String(f["title"]), "pos": f["pos"], "reach": PoiBodyStand.TALK_M, "fixed": true, "bias_deg": -10.0})
 	var has_thing := not at_thing.is_empty()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
@@ -1173,6 +1192,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 
 const ACT := "#act:"
+const FOLK := "#folk:"
 const AT_THING_M := 1.0
 const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
@@ -1218,6 +1238,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		if not own.is_empty():
 			return "[@interact] " + String(own["text"])
 		return "[@interact] " + String(_choice_row(lv, id.get_slice(ACT, 0), id.get_slice(ACT, 1)).get("text", ""))
+	if id.contains(FOLK):
+		return "[@interact] Speak with " + id.get_slice(FOLK, 1)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
 		return "[@interact] " + String(vt.get("prompt", ""))
@@ -1238,6 +1260,9 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		var own := _magic_at(lv, id)
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
 		choose(lv, String(own["id"]) if not own.is_empty() else id.get_slice(ACT, 1))
+		return true
+	if id.contains(FOLK):
+		open_card(lv, "place", id.get_slice(FOLK, 0), {})
 		return true
 	if not vantage_by_id(id).is_empty():
 		look_out(lv, id)
@@ -1870,7 +1895,10 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			st_words.append(String(sw[s]))
 	var sky := sky_of_place(lv, p)
 	var away := PoiSky.gone_in(poi, sky) and String(e.get("template", "")) in ["work", "camp"]
-	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states) if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
+	var who := wp.occupant(poi, states)
+	if who == String(w.get("nobody", "nobody")) and bodies != null and not bodies.folk_about(id).is_empty():
+		who = ", ".join(bodies.folk_about(id))
+	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": who if not away else String((PoiSky.data()["words"] as Dictionary)["gone_in"])}]
 	if not st_words.is_empty():
 		facts.append({"k": String(w.get("facts_state", "State")), "v": ", ".join(st_words)})
 	if PoiSky.words(poi, sky) != "":

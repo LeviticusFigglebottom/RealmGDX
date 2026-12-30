@@ -1105,6 +1105,12 @@ $godotSuites = @(
     # Lane creatures: the seven places of beasts (forms, walls, who is there by the hour), and the dens' grown beasts as live foes.
     @{ Name = "test_beast_places"; Script = "res://world/wild/beasts/tests/test_beast_places.gd" },
     @{ Name = "test_beast_lairs"; Script = "res://world/wild/beasts/tests/test_beast_lairs.gd" },
+    # Who lives at a place of the open country: who, dressed how, the ways on foot (~1 min); in the country itself by keys (~10 min).
+    @{ Name = "test_place_folk"; Script = "res://people/tests/test_place_folk.gd" },
+    @{ Name = "test_place_folk_walk"; Script = "res://tests/wild/test_place_folk_walk.gd" },
+    @{ Name = "test_place_herd"; Script = "res://tests/wild/test_place_herd.gd" },
+    @{ Name = "test_place_beasts"; Script = "res://tests/wild/test_place_beasts.gd" },
+    @{ Name = "test_land_dress"; Script = "res://people/tests/test_land_dress.gd" },
     @{ Name = "test_places_apart"; Script = "res://tests/wild/test_places_apart.gd" },
     @{ Name = "test_place_asks"; Script = "res://tests/wild/test_place_asks.gd" },
     @{ Name = "test_country_elders"; Script = "res://tests/wild/test_country_elders.gd" },
@@ -1892,6 +1898,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_figure_bones"; Script = "res://rig/figure/tests/test_figure_bones.gd" },
         @{ Name = "test_figure_sculpt"; Script = "res://rig/figure/tests/test_figure_sculpt.gd" },
         @{ Name = "test_headgear"; Script = "res://rig/figure/tests/test_headgear.gd" },
+        @{ Name = "test_shoulder_cloth"; Script = "res://rig/figure/tests/test_shoulder_cloth.gd" },
         @{ Name = "test_skirts"; Script = "res://rig/figure/tests/test_skirts.gd" },
         @{ Name = "test_worker_readback"; Script = "res://rig/figure/tests/test_worker_readback.gd" },
         @{ Name = "test_worn_tools"; Script = "res://rig/figure/tests/test_worn_tools.gd" },

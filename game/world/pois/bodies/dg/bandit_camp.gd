@@ -262,6 +262,9 @@ static func _fire(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, side: float, liv
 	c.hook("act:pay", t.w(Vector3(-side * 1.2, 0.0, 1.0)), PI)
 	c.hook("person:leader", t.w(Vector3(0.0, 0.0, -0.9)))
 	c.hook("person:outlaw", Vector3(fx - side * 1.35, 0.0, 2.2), 2.4)
+	if lived:                                        # they sleep by the fire, their feet to the road
+		c.hook("bed:outlaw", Vector3(side * 0.3, 0.0, 0.5), 0.12)
+		c.hook("bed:leader", Vector3(side * 2.0, 0.0, 0.9), -0.2)
 	c.take(side * 4.2, 3.4, 1.7, 1.7)
 
 

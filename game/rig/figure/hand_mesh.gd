@@ -38,6 +38,11 @@ const SHAPES := {
 	&"cast": {},
 	&"flat": {},                               # palm down on something: fingers long, a little spread, the thumb beside them
 }
+## How bright a bare hand is against the same person's face: who sits indoors or is waited on (FigureSpec: soft_hands), and who
+## works out in the weather. FACE_TONE: where on its ramp a bare face lies, taken all over (test_body_rules measures it).
+const KEEP_IN := 0.99
+const KEEP_OUT := 0.95
+const FACE_TONE := 1.1
 ## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
 const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
@@ -113,7 +118,7 @@ static func wear_of(sc: FigureSculpt) -> Dictionary:
 	var ramp := sc.ops.ramp_of(on)
 	var surface := float(sc.ops._surfaces[on] & 255)
 	if on == skin:
-		return {ramp = ramp, surface = surface, kind = &"skin"}
+		return {ramp = ramp, surface = surface, kind = &"skin", keep = KEEP_IN if bool(sc.spec.get("soft_hands", false)) else KEEP_OUT}
 	if int(surface) == VoxelPalette.Surface.METAL:
 		return {ramp = ramp, surface = surface, kind = &"plate"}
 	# leather worn soft: the boots' own dark hide, brought up and warmed, for a hand is seen close and in the light
@@ -153,14 +158,21 @@ func arrays(wear: Dictionary) -> Array:
 	var seen := {}
 	var cols := PackedColorArray()
 	cols.resize(tones.size())
-	# A bare hand is the face's own skin (one ramp), a step browner: hands are out in the weather, and a hand's back lies
-	# open to the sky where a face stands upright, so in the same paint hands read as white gloves (trades sheet, 12-19).
-	var tan := 0.4 if str(wear.kind) == "skin" else 0.0
 	for i in tones.size():
-		var t := tones[i] + tan
+		var t := tones[i]
 		if not seen.has(t):
 			seen[t] = shade(ramp, t) if t < NAIL * 0.5 else _nail_of(ramp, t - NAIL)
 		cols[i] = seen[t]
+	if str(wear.kind) == "skin":
+		# A bare hand has the face's own colour, a little darker: `keep` of it, and no other hue. A step down the ramp instead
+		# (until 25 December) is a browner, redder skin, and the hand read as a leather glove on a child or a lady; the ramp
+		# as it stands is lighter than a face and read as a white one (trades sheet, 12-19).
+		var is_so := _mean_of(cols)
+		var due := shade(ramp, FACE_TONE)
+		var by := Color(due.r / maxf(is_so.r, 1e-4), due.g / maxf(is_so.g, 1e-4), due.b / maxf(is_so.b, 1e-4)) * float(wear.get("keep", KEEP_OUT))
+		for i in cols.size():
+			var c := cols[i]
+			cols[i] = Color(minf(c.r * by.r, 1.0), minf(c.g * by.g, 1.0), minf(c.b * by.b, 1.0), c.a)
 	var uvs := PackedVector2Array()
 	uvs.resize(tones.size())
 	uvs.fill(Vector2(0.0, wear.surface))
@@ -175,6 +187,17 @@ func arrays(wear: Dictionary) -> Array:
 	a[Mesh.ARRAY_TEX_UV] = uvs
 	a[Mesh.ARRAY_INDEX] = idx
 	return a
+
+
+## The hand's paint, each face by its size.
+func _mean_of(cols: PackedColorArray) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	var area := 0.0
+	for i in range(0, idx.size(), 3):
+		var by := (verts[idx[i + 1]] - verts[idx[i]]).cross(verts[idx[i + 2]] - verts[idx[i]]).length()
+		sum += cols[idx[i]] * by
+		area += by
+	return sum / maxf(area, 1e-9)
 
 
 # ---------- the hand ----------

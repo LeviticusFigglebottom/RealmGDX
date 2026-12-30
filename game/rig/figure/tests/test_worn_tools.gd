@@ -6,11 +6,14 @@ extends SceneTree
 ##   WT2 it is a part of its own: gone while a hoe is in the hand, there again after; with a broom it stays
 ##   WT3 hoeing breaks no wrist: hand and forearm stay within WRIST degrees of a line through the whole stroke, the blade
 ##       comes to the ground, and the forearms keep clear of each other; a hand bent a quarter round is found
+##   WT4 a staff leaned on stands on the ground, tall or short; as it was made to be held its foot is in the air
+##   WT5 who soaks in a pool has his hands under the water; as he sits on dry ground they are nearer its face
 ## godot --headless --path game --script res://rig/figure/tests/test_worn_tools.gd
 
 const OFF := 0.8                    # units of 1/16 m: 5 cm, for one bulge under a stiff haft (a plaid's knot, a hump of cloth) ...
 const USUAL := 0.4                  # ... and 2.5 cm, a good finger's width, for half of them
 const WRIST := {"_r": 42.0, "_l": 42.0}
+const WATER := 0.42                 # m over the floor where they sit, near the rim of the shallowest bathing pool (hot_spring)
 const ROLES: Array = [&"farmer", &"miner", &"woodcutter"]
 const FOLKS: Array = [&"hearthfolk", &"clanfolk", &"fjordfolk", &"wellfolk", &"steppe_riders"]
 var _bad := 0
@@ -101,6 +104,63 @@ func _hoeing() -> void:
 	_ok("WT3 the blade bites", bites.all(func(y: float) -> bool: return y < 0.02 and y > -0.12), "lowest point of the hoe, metres over the ground: %s" % str(bites))
 
 
+func _leaning() -> void:
+	var over: Array = []
+	var before := 0.0
+	var wet := INF
+	var dry := -INF
+	for i in 5:
+		var look := NpcAssembler.look_for({person_seed = 40 + i * 31, lineage_seed = i, role = &"commoner", culture = FOLKS[i], wealth = &"common", sex = &"m" if i % 2 else &"f",
+				age_band = &"elder" if i % 3 == 0 else &"adult"}, {culture = FOLKS[i], wealth = &"common", variety = 1.0, gore = "off"})
+		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), null, null)
+		root.add_child(rig)
+		rig.position.y = 3.0
+		rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
+		await process_frame
+		for soaks: bool in [false, true]:
+			var anim := RigAnimator.new(load("res://rig/styles/default.tres") as RigStyle)
+			anim.on_floor = true
+			anim.sit = &"sit_ground" if soaks else &""
+			var pose := {}
+			for j in 90:
+				pose = anim.evaluate(1.0 / 60.0)
+			pose = NpcAssembler.apply_posture(pose, look, soaks, 7.0)
+			if soaks:
+				rig.set_pose(pose)
+				dry = maxf(dry, _hands(rig))
+				ResidentPoses.apply(pose, &"soak", 1.0, rig.leg_drop_m)
+				rig.set_pose(pose)
+				wet = minf(wet, -_hands(rig))
+				continue
+			ResidentPoses.apply(pose, &"staff", 0.0, rig.leg_drop_m)
+			rig.set_pose(pose)
+			before = maxf(before, _foot(rig))
+			AiProps.foot_down(rig.held(&"weapon_r"), 3.0, false)
+			over.append(snappedf(_foot(rig), 0.001))
+		rig.queue_free()
+	_ok("WT4 as it was held the staff's foot is in the air", before > 0.06, "%.2f m" % before)
+	_ok("WT4 a staff leaned on stands on the ground", over.all(func(y: float) -> bool: return absf(y) < 0.03), str(over))
+	_ok("WT5 deeper than he holds them on dry ground", wet > 0.03 - dry, "%.2f m under it on dry ground" % -dry)
+	_ok("WT5 who soaks has his hands under it", wet > 0.03, "%.2f m under it" % wet)
+
+
+## The lowest point of the staff over the ground he stands on.
+func _foot(rig: VoxelRig) -> float:
+	var low := INF
+	for mi: MeshInstance3D in rig.held(&"weapon_r").find_children("*", "MeshInstance3D", true, false):
+		for v: Vector3 in mi.mesh.get_faces():
+			low = minf(low, (mi.global_transform * v).y - rig.global_position.y)
+	return low
+
+
+## How far the higher hand is over the water he sits in.
+func _hands(rig: VoxelRig) -> float:
+	var y := -INF
+	for s: StringName in [&"hand_r", &"hand_l"]:
+		y = maxf(y, ((rig.bones[s] as Node3D).global_transform * Vector3(0.0, -0.09, 0.0)).y)      # the palm: the bone begins at the wrist
+	return y - rig.global_position.y - WATER
+
+
 func _run() -> void:
 	FigureModel.enabled = true          # off without a window: a server draws nobody
 	if not FigureModel.usable():
@@ -179,5 +239,6 @@ func _run() -> void:
 	rig.queue_free()
 	await process_frame
 	await _hoeing()
+	await _leaning()
 	print("worn_tools: %d checks, %d failed" % [_n, _bad])
 	quit(1 if _bad else 0)
