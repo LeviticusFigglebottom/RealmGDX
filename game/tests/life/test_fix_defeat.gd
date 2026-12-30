@@ -219,6 +219,14 @@ func stand_until_down(max_s := 150.0) -> bool:
 	return downed()
 
 
+## The pack as it stands, for a red row: does it start on anybody at this hour, where is it, how is he.
+func _pack_now() -> String:
+	var enc := v.combat_encounters
+	var rows := enc._wolves.map(func(w: Dictionary) -> String: return "%s %s%s %.0f m" % [w["state"], "aggro " if bool(w["aggro"]) else "", w.get("wary", ""), v.player_actor.global_position.distance_to(w["pos"])])
+	return "seq %d, minute %d of the day, wary %s, lies low %s, hp %.0f, grace %.1f, he %.0f m from the den, wolves %s" % [seq(), posmod(chron(), 1440), enc.wolves_wary, enc.wolves_lie_low,
+		v.player_actor.hp, v._revive_grace_t, flat(v.player_actor.global_position, WOLF_DEN), rows]
+
+
 ## From the fall to the wake: what he had when he fell, then the wake's facts. {} when no wake came.
 func fall_and_wake(tag: String) -> Dictionary:
 	var fell := {"pos": v.player_actor.global_position, "purse": purse(), "chron": chron(), "sky": sky_min(),
@@ -374,7 +382,7 @@ func _run() -> void:
 	via = await go(WOLF_DEN, 4.0)
 	print("    walked to the wolf den by %s; foes in sight %d" % [via, foes().size()])
 	down = await stand_until_down()
-	if _gate("DW1", down, "the pack downs him (standing still at the den)", "seq %d" % seq()):
+	if _gate("DW1", down, "the pack downs him (standing still at the den)", _pack_now()):
 		w = await fall_and_wake("den")
 		_gate("DW2", not w.is_empty() and promised(w) and readable(w), "a promised consequence, told and readable",
 			"%s | purse %d -> %d" % [str(w.get("plan", {})).left(160), int(w.get("fell", {}).get("purse", -1)), int(w.get("purse", -1))])
