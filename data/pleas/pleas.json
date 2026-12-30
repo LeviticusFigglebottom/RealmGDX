@@ -28,8 +28,8 @@
   "fact_money": "Your purse",
   "fact_where": "Where",
   "fact_time": "Time left",
-  "objective": "{who}, {where}. {why}",
-  "objective_day": "{who}, {where}, by day. {why}",
+  "objective": "{who}, {where}: {why}",
+  "objective_day": "{who}, {where}, by day: {why}",
   "pin": "{who} ({title})",
   "pin_asks": "{who} asks for help ({title})",
   "pin_after": "{who} has a word for you ({title})",
@@ -93,11 +93,11 @@
       "met_a"
      ],
      "who": "b",
-     "why": "{a} owes {sum}. {b} wants it now."
+     "why": "hear why {b} wants the {sum} now."
     },
     {
      "who": "a",
-     "why": "A debt of {sum} to {b}, and a door with a number chalked on it."
+     "why": "hear how {a} came to owe {b} {sum}."
     }
    ],
    "says": {
@@ -255,18 +255,18 @@
       "met_b"
      ],
      "who": "a",
-     "why": "You have heard them both. Settle it."
+     "why": "settle it, now you have heard them both."
     },
     {
      "if": [
       "met_a"
      ],
      "who": "b",
-     "why": "Hear the other side."
+     "why": "hear the other side."
     },
     {
      "who": "a",
-     "why": "A boundary stone, and two houses that both moved it."
+     "why": "hear about the boundary stone that moves."
     }
    ],
    "says": {
@@ -431,25 +431,25 @@
       "word"
      ],
      "who": "k",
-     "why": "Tell {k} what you found."
+     "why": "tell {k} what you found."
     },
     {
      "if": [
       "met_x"
      ],
      "who": "h",
-     "why": "{h} is holding {x}."
+     "why": "get {x} back."
     },
     {
      "if": [
       "met_k"
      ],
      "who": "x",
-     "why": "{x} was last seen there."
+     "why": "speak to {x}, and see what is wrong."
     },
     {
      "who": "k",
-     "why": "{x} has not come home."
+     "why": "ask when {x} was last seen."
     }
    ],
    "says": {
@@ -712,18 +712,18 @@
       "met_d"
      ],
      "who": "h",
-     "why": "{h} is holding the wagons."
+     "why": "get the wagons back."
     },
     {
      "if": [
       "met_g"
      ],
      "who": "d",
-     "why": "The wagons were last seen there."
+     "why": "speak to {d} about the wagons."
     },
     {
      "who": "g",
-     "why": "Wagons {haul}, days late."
+     "why": "ask about the wagons {haul}, days late."
     }
    ],
    "says": {
@@ -929,11 +929,11 @@
       "met_w"
      ],
      "who": "s",
-     "why": "The one who speaks for the band."
+     "why": "get the band to leave."
     },
     {
      "who": "w",
-     "why": "Somebody out there is living off this town."
+     "why": "ask who is living off this town."
     }
    ],
    "says": {
@@ -1054,18 +1054,18 @@
       "have"
      ],
      "who": "g",
-     "why": "You have what was lost."
+     "why": "give back what was lost."
     },
     {
      "if": [
       "met_g"
      ],
      "who": "h",
-     "why": "{h} has been seen with it."
+     "why": "ask {h} for the lost thing."
     },
     {
      "who": "g",
-     "why": "Something is gone from the shelf."
+     "why": "ask what is gone from the shelf."
     }
    ],
    "says": {
@@ -1211,18 +1211,18 @@
       "met_b"
      ],
      "who": "b",
-     "why": "You have heard them both. Settle it."
+     "why": "settle it with {b}, now you have heard them both."
     },
     {
      "if": [
       "met_a"
      ],
      "who": "b",
-     "why": "{b} will not sell."
+     "why": "ask why {b} will not sell the mill lease."
     },
     {
      "who": "a",
-     "why": "{a} wants the lease on the mill, and {b} will not sell it."
+     "why": "hear why {a} wants the lease on the mill."
     }
    ],
    "says": {
@@ -1356,11 +1356,11 @@
       "met_w"
      ],
      "who": "s",
-     "why": "The flock the wolves have been at."
+     "why": "keep the wolves off the flock."
     },
     {
      "who": "w",
-     "why": "Wolves have been in among the sheep."
+     "why": "ask about the wolves among the sheep."
     }
    ],
    "says": {

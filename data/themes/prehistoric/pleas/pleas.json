@@ -39,7 +39,7 @@
    "goal": [
     {},
     {
-     "why": "A debt of {sum} to {b}, and a hut with a mark cut over the door."
+     "why": "hear how {a} came to owe {b} {sum}."
     }
    ],
    "says": {
@@ -110,7 +110,7 @@
     {},
     {},
     {
-     "why": "A boundary stake, and two hearths that both moved it."
+     "why": "hear about the boundary stake that moves."
     }
    ],
    "says": {
@@ -221,13 +221,13 @@
   "caravan_missing": {
    "goal": [
     {
-     "why": "{h} is holding the sledges."
+     "why": "get the sledges back."
     },
     {
-     "why": "The sledges were last seen there."
+     "why": "speak to {d} about the sledges."
     },
     {
-     "why": "Sledges {haul}, days late."
+     "why": "ask about the sledges {haul}, days late."
     }
    ],
    "says": {
@@ -308,7 +308,7 @@
    "goal": [
     {},
     {
-     "why": "Somebody out there is living off this camp."
+     "why": "ask who is living off this camp."
     }
    ],
    "says": {
@@ -346,10 +346,10 @@
   "threat_wolves": {
    "goal": [
     {
-     "why": "The goats the wolves have been at."
+     "why": "keep the wolves off the goats."
     },
     {
-     "why": "Wolves have been in among the goats."
+     "why": "ask about the wolves among the goats."
     }
    ],
    "says": {
@@ -391,7 +391,7 @@
     {},
     {},
     {
-     "why": "Something is gone from beside the hearth."
+     "why": "ask what is gone from beside the hearth."
     }
    ],
    "says": {
@@ -435,10 +435,10 @@
    "goal": [
     {},
     {
-     "why": "{b} will not give it up."
+     "why": "ask why {b} will not give up the fish weir."
     },
     {
-     "why": "{a} wants the fish weir, and {b} will not give it up."
+     "why": "hear why {a} wants the fish weir."
     }
    ],
    "says": {
