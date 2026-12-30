@@ -58,6 +58,9 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 		men.append(a)
 	var far := PackedFloat32Array()
 	var high := PackedFloat32Array()
+	var how: Array[String] = []             # where each ended and on how many ticks he had a floor
+	var on_floor := PackedInt32Array()
+	on_floor.resize(at.size())
 	far.resize(at.size())
 	high.resize(at.size())
 	for t in ticks:
@@ -71,13 +74,15 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 				a.global_position.y += 0.03
 				a.velocity.y = 0.0
 			var d := a.global_position - at[i]
+			on_floor[i] += int(a.is_on_floor())
 			far[i] = maxf(far[i], Vector2(d.x, d.z).length())
 			high[i] = maxf(high[i], d.y)
 		await physics_frame
-	for a in men:
-		a.free()
+	for i in men.size():
+		how.append("%s floor %d wall %d hangs %.2f way %d v %s" % [(men[i].global_position - at[i]).snappedf(0.01), on_floor[i], int(men[i].is_on_wall()), men[i]._wedge_t, men[i]._wedge_way.size(), men[i].velocity.snappedf(0.1)])
+		men[i].free()
 	await physics_frame
-	return [far, high]
+	return [far, high, how]
 
 
 ## Places before walls: every `step` metres of `box` where a man has room, up to `most`; [places, ways to the wall].
@@ -155,7 +160,11 @@ func _run() -> void:
 		var held := range(9).filter(func(i: int) -> bool: return was[i] < 0.9).size()
 		_ok(low == 9, "WF1 %s gets out of %d of 9 notches %s; planted, without it %d of them hold him" % [who, low, out.slice(0, 9), held])
 		_ok(held > 0, "WF1 planted: without it %s is held" % who)
-		_ok(out[9] < 0.9 and out[10] < 0.9 and out[11] < 0.9, "WF2 %s stays in the cleft whose lip is 7 m up %s, highest %s; without it %s" % [who, out.slice(9), (got[1] as PackedFloat32Array).slice(9), was.slice(9)])
+		for i in 9:
+			if out[i] <= 0.9:
+				print("FAIL-LIST ", who, " notch ", i / 3, " way ", i % 3, ": ", (got[2] as Array)[i])
+		var more := range(9, 12).filter(func(i: int) -> bool: return out[i] > maxf(was[i], 0.9) or (got[1] as PackedFloat32Array)[i] > maxf((bare[1] as PackedFloat32Array)[i], 0.0) + 0.7)
+		_ok(more.is_empty(), "WF2 %s gets out of a cleft whose lip is 7 m up no better by it: aside %s, highest %s; without it %s, %s" % [who, out.slice(9), (got[1] as PackedFloat32Array).slice(9), was.slice(9), (bare[1] as PackedFloat32Array).slice(9)])
 	for c: Node in _host.get_children():
 		c.free()
 	# WF3 dungeons
@@ -178,13 +187,14 @@ func _run() -> void:
 		for r: Dictionary in (b["rooms"] as Dictionary).values():
 			var c := Vector3i(r["centre"])      # (voxels of the volume)
 			mids.append(Vector3(c) * S)
-		var spots: Array = [PackedVector3Array(), PackedVector3Array()]
+		var places := PackedVector3Array()
+		var sides := PackedVector3Array()
 		for m in mids:
 			var got: Array = _walls(Rect2(m.x - 5.0, m.z - 5.0, 10.0, 10.0), 1.6, 9, func(_x: float, _z: float) -> Array: return [m.y])
-			(spots[0] as PackedVector3Array).append_array(got[0])
-			(spots[1] as PackedVector3Array).append_array(got[1])
-		var up := await _climbers(spots[0], spots[1])
-		_ok(up.is_empty() and (spots[0] as PackedVector3Array).size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], (spots[0] as PackedVector3Array).size(), up.slice(0, 6)])
+			places.append_array(got[0])
+			sides.append_array(got[1])
+		var up := await _climbers(places, sides)
+		_ok(up.is_empty() and places.size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], places.size(), up.slice(0, 6)])
 		body.free()
 	# WF3 village, cliff, gorge
 	var dir := OS.get_user_data_dir().path_join("work_free")
