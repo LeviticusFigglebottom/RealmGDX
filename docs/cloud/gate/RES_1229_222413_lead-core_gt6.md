@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 45 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 44 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **74 pass, 13 red, 45 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **74 pass, 14 red, 44 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -110,6 +110,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_w_travel_live (old_build) | 86ae5988 | pass | 255 | 5.0 | 0 |
 | test_w_travel_live (ten_commits) | fed5ee5c | pass | 233 | 5.2 | 0 |
 | test_sk_acts_rules (again) | 6cde8006 | **FAIL** rc=1 | 46 | 3.3 | 0 |
+| test_sk_acts_rules (old_build) | 86ae5988 | **FAIL** rc=1 | 44 | 3.2 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -214,6 +215,11 @@ FAIL ACTR1 athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; no
 ```
 
 **test_sk_acts_rules (again)** @ 6cde8006 (rc=1, 46 s)
+```
+FAIL ACTR1 athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; not without the perk, not winded, and no house is climbed  [{ "perk": [1.51, 1, 85.0, 100.0], "other side": [1.53, 0, 96.4, 100.0], "no wind": [1.53, 0, 1.9, 100.0], "house wall": [0.0, 0, 100.0, 100.0] }]
+```
+
+**test_sk_acts_rules (old_build)** @ 86ae5988 (rc=1, 44 s)
 ```
 FAIL ACTR1 athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; not without the perk, not winded, and no house is climbed  [{ "perk": [1.51, 1, 85.0, 100.0], "other side": [1.53, 0, 96.4, 100.0], "no wind": [1.53, 0, 1.9, 100.0], "house wall": [0.0, 0, 100.0, 100.0] }]
 ```
