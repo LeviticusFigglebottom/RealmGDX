@@ -34,7 +34,7 @@ func _initialize() -> void:
 
 
 func _say(what: String, more := "") -> void:
-	print("  %s %s%s" % [p.clock_str(), what, "" if more == "" else "  {%s}" % more.replace("\n", " ").left(420)])
+	print("  %s (%04.1f) %s%s" % [p.clock_str(), WildEncounters.hour_of(p.v), what, "" if more == "" else "  {%s}" % more.replace("\n", " ").left(420)])
 
 
 func _lost(why: String) -> void:
@@ -53,7 +53,7 @@ func _run() -> void:
 		ValleyOrientation.of(p.v).choose("skip")
 		await p.close_all()
 		await p.idle(2.0)
-		if await _get():
+		if await _obtain():
 			t_took = p.chron()
 			title = String(_entry().get("title", ""))
 			code = 0 if await _follow() else 1
@@ -71,7 +71,7 @@ func _run() -> void:
 
 # ------------------------------------------------------------------ how he gets one
 
-func _get() -> bool:
+func _obtain() -> bool:
 	var kind := String(opt.kind).get_slice(":", 0)
 	var of_kind := String(opt.kind).get_slice(":", 1) if String(opt.kind).contains(":") else ""
 	for _day in 9:
@@ -226,7 +226,7 @@ func _now_fits(g: String) -> bool:
 
 ## The mark the compass draws, {} when it draws none.
 func _mark() -> Dictionary:
-	return QuestGoal.goal(p.v, p.v.local_slot) if p.compass_has_goal() else {}
+	return p.v.hud.get(&"goal") as Dictionary
 
 
 func _named(pr: String, g: String) -> bool:
@@ -387,7 +387,7 @@ func _answer(g: String) -> void:
 		var score := 0
 		for r: Array in rows_:
 			var id := String(r[0])
-			if WAY_OUT.any(func(w: String) -> bool: return id == w or id.begins_with(w + ":") or id.begins_with(w + "_")) or CRIMES.any(func(w: String) -> bool: return id.contains(w)) or id.begins_with("accept:"):
+			if WAY_OUT.any(func(w: String) -> bool: return id == w or id.begins_with(w + ":") or id.begins_with(w + "_")) or CRIMES.any(func(w: String) -> bool: return id.contains(w)) or id.begins_with("accept:") or id in ["laws", "abroad"]:
 				continue
 			var n := shared(String(r[1]), about) * 2 - int(pressed.get(says.left(60) + id, 0)) * 3
 			if best.is_empty() or n > score:

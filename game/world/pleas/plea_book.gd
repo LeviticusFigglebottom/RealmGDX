@@ -423,6 +423,11 @@ static func validate(d: Dictionary, anchors: Dictionary) -> Array[String]:
 					errs.append("%s: nobody speaks of %s a week later" % [k, e])
 			if String(ed.get("sum", "")) == "" or (not ed.has("chron") and not ed.has("dk")):
 				errs.append("%s: end %s leaves no mark" % [k, e])
+		for told: Dictionary in [def]:      # the goal line is something to do ("ask why ..."), never a state of things (S32)
+			for g: Dictionary in told.get("goal", []):
+				var why := String(g.get("why", ""))
+				if why != "" and (why[0] != why[0].to_lower() or why[0] == "{"):
+					errs.append("%s: '%s' tells him nothing to do" % [k, why])
 	return errs
 
 
