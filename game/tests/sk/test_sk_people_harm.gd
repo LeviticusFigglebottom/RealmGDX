@@ -9,6 +9,8 @@ extends SceneTree
 ##        and no charge for the cast comes after it: a fan strikes at once, and was judged a second time (30 December)
 ##   PH16 who stands in a little habit as he comes near (ValleyHabits, 7 s) is met too: the first shot of the day went through them.
 ##        PLANTED (planted_habit_shields)
+##   PH17 a javelin held back a moment and let go within half a second, the crosshair laid on him again meanwhile (the lens slides over his
+##        shoulder as he draws), meets who stands still at 3, 6, 12 and 20 m. PLANTED (LivingValley.planted_first_look): it goes past
 ##   PH3  who burns loses blood by it and dies of no burn: struck down they lie there
 ##   PH4  one who lies there and is shot at again dies of it: one Kill in the book, the body stays; the same by Flame
 ##   PH5  Marta and a youth under Flame, standing and lying: whoever a quest needs and whoever is young is struck down and not killed. (In
@@ -155,7 +157,8 @@ func _middle(a: ValleyResidents.Agent) -> Vector3:
 var _kept: ValleyResidents.Agent = null
 
 func _keep() -> void:
-	if _kept != null and tf != null and tf.row_of(_kept.key).is_empty() and _kept.phase == ValleyResidents.PH_AT:
+	if _kept != null and tf != null and tf.row_of(_kept.key).is_empty() and _kept.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+		_kept.phase = ValleyResidents.PH_AT
 		_kept.pos = _spot
 		_kept.put = _spot
 
@@ -236,6 +239,60 @@ func _hurt(d: Dictionary) -> bool:
 	return not (d.heard as Array).is_empty()
 
 
+## Level ground with `long` metres free to the north of it: in the town if there is such a place, else outside.
+func _lane(long: float) -> Vector3:
+	var space := v.player_actor.get_world_3d().direct_space_state
+	for k in 1600:
+		var p := LJ.ground(v, Vector3(cos(k * 2.4), 0.0, sin(k * 2.4)) * sqrt(k) * 3.0)
+		if MagicLaw.in_yard(v, p):
+			continue
+		var free := true
+		for x: float in [-0.8, 0.0, 0.8]:
+			for i in 8:
+				var q := LJ.ground(v, p + Vector3(x, 0.0, long * (i + 1) / 8.0))
+				free = free and absf(q.y - p.y) < 0.5
+			for up: float in [0.8, 1.5, 2.4]:
+				free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(x, up, -1.0), p + Vector3(x, up, long + 4.0), 1)).is_empty()
+		if free:
+			return p
+	print("INFO no lane of %.0f m" % long)
+	return _spot
+
+
+## A javelin from `far` metres: the button down, the lens slides over his shoulder, the crosshair is laid on again, let go. [met, held s, way, hit]
+func _throw_again(a: ValleyResidents.Agent, far: float) -> Array:
+	await _give("javelin")
+	_pin(a)
+	var at := _middle(a)
+	LJ.stand(v, Vector3(at.x, 0.0, at.z) + Vector3(0.0, 0.0, far), at)
+	await _physics(20)
+	await J.look(self, v, at)
+	await _physics(20)
+	await J.look(self, v, at)
+	v.last_projectile_fired = {}
+	Input.action_press(&"attack")
+	await _physics(12)
+	for _i in 8:                                    # by the hand, as he sees it slip
+		var ray := v._player_aim_ray()
+		var f := (ray["forward"] as Vector3).normalized()
+		var d := (at - (ray["origin"] as Vector3)).normalized()
+		v.player_ctrl.cam_yaw += angle_difference(atan2(f.x, f.z), atan2(d.x, d.z))
+		v.player_ctrl.cam_pitch += asin(clampf(d.y, -1.0, 1.0)) - asin(clampf(f.y, -1.0, 1.0))
+		await physics_frame
+	var held := v._press_t
+	Input.action_release(&"attack")
+	await _physics(100)
+	var met := not tf.row_of(a.key).is_empty()
+	return [met, snappedf(held, 0.01), v.last_projectile_fired.get("velocity"), far]
+
+
+## Whole again and about their day, for the next row.
+func _give_back(a: ValleyResidents.Agent) -> void:
+	if not tf.row_of(a.key).is_empty():
+		tf._step_out(tf.row_of(a.key), false)
+	tf._hurt.erase(a.key)
+
+
 ## Whoever lies there does not come to in the middle of a row.
 func _lie_on(key: String) -> void:
 	var r := tf.row_of(key)
@@ -304,6 +361,25 @@ func _run() -> void:
 			ok("PH2", bool(d.burning) and String(d.law) == "harm", "... Flame has set them alight, and the wound is the deed, not the cast", [d.burning, d.law, d.said])
 		a = _somebody()
 
+	# a throw held back a moment, the crosshair laid on him again, and let go before half a second is over
+	if a != null:
+		var lane := _lane(21.0)
+		var thrown: Array = []
+		for far: float in [3.0, 6.0, 12.0, 20.0]:
+			_alone(a)
+			_give_back(a)
+			_hold(a, lane)
+			thrown.append(await _throw_again(a, far))
+		LivingValley.planted_first_look = true
+		_alone(a)
+		_give_back(a)
+		_hold(a, lane)
+		var went := await _throw_again(a, 6.0)
+		LivingValley.planted_first_look = false
+		ok("PH17", thrown.all(func(t: Array) -> bool: return bool(t[0]) and float(t[1]) < 0.5) and not bool(went[0]),
+			"a javelin let go within half a second meets him at 3, 6, 12 and 20 m; PLANTED: by the look at the press it goes past", [lane, thrown, went])
+		_give_back(a)
+
 	# as he comes near they stand in a little habit of theirs for seven seconds
 	if a != null:
 		_held_by = ValleyHabits.HOLD
@@ -315,9 +391,7 @@ func _run() -> void:
 			by_habit.append(_hurt(await _shoot("flame", a)))
 		_held_by = {"matters": true}
 		ok("PH16", by_habit == [false, true], "who stands in a habit of theirs is met like anybody; PLANTED: the shot goes through them", by_habit)
-		if not tf.row_of(a.key).is_empty():           # whole again, for the next row
-			tf._step_out(tf.row_of(a.key), false)
-		tf._hurt.erase(a.key)
+		_give_back(a)
 
 	# who burns
 	if a != null:
@@ -413,6 +487,9 @@ func _run() -> void:
 		_hold(a, green)
 		await _shoot("flame", a)
 		var r := tf.row_of(a.key)
+		if r.is_empty():                            # (the Flame went past: a red row, and the test goes on)
+			ok("PH7", false, "Flame meets them first", [a.key, a.pos, a.phase])
+			r = tf._step_in(a)
 		r["f"]["hp"] = 40.0
 		r["f"]["state"] = "idle"                    # they stand still for the water
 		r["f"]["way"] = PackedVector2Array()
@@ -484,4 +561,4 @@ func _run() -> void:
 	TownFighters.planted_twice = false
 	await LJ.finish(self, j)
 	print("sk_people_harm: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 24 else 0)
+	quit(1 if fails > 0 or checks < 26 else 0)

@@ -4875,16 +4875,28 @@ func _note_press(fsm: ActionFSM, dt: float) -> void:
 	if fsm.swing_id != _press_id:
 		_press_id = fsm.swing_id
 		_press_t = 0.0
+		_press_turned = false
 		var ray := _player_aim_ray()
 		_press_lens = (ray["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (ray["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
-	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp"):
+	elif fsm.charging and _throwing_now() and (_press_t >= QUICK_SHOT_S or player_ctrl == null or player_ctrl.view == &"fp" or _aims_again()):
+		_press_turned = true
 		var now := _player_aim_ray()
 		_press_lens = (now["origin"] as Vector3) - player_actor.global_position
 		_press_fwd = (now["forward"] as Vector3).normalized()
 		_press_hand = _hand_turn()
 	_press_t += dt
+
+
+## He has laid the crosshair on again while he holds the throw back: from then on it goes by that look, however soon he lets go.
+## (Let go before half a second was over it went by his look at the press, which the lens had since left, and by his own
+## correction on top of it: past a man who stood still, SK's PH17.)
+var _press_turned := false
+static var planted_first_look := false      # tests only: as it was
+
+func _aims_again() -> bool:
+	return not planted_first_look and (_press_turned or rad_to_deg((_hand_turn() - _press_hand).length()) >= QUICK_SHOT_TURN_DEG)
 
 
 func _throwing_now() -> bool:
