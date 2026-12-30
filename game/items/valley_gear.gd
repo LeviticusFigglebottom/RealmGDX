@@ -593,7 +593,7 @@ func candidates(pos: Vector3, fwd := Vector3.ZERO) -> Array:
 
 ## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
 func _stand_chest() -> void:
-	if _chest_pos.is_finite():
+	if _chest_pos.is_finite() or not ThemeTown.offers("home_chest"):      # B5: a theme's own town without an inn has no guests' chest
 		return
 	var e: Dictionary = FlagonDoor.of(host).entry()
 	if not e.get("outside") is Vector3:
