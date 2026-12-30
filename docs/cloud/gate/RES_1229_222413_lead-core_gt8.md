@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (142 answered, 1 to come, 30 December 03:46 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (142 answered, 1 to come, 30 December 03:52 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: nothing. Waiting: THIRD_test_world_key_receivers.
+**Taken by GT8.** Running: THIRD_test_world_key_receivers. Waiting: nothing.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
