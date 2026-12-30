@@ -1019,3 +1019,6 @@ From the street to the morning, by keys, with two F5/F9: right, 0 errors of the 
 
 **Carried in part; these pieces have no carrier:** harbours with ships, burial plains and dunes (`prod-worldgen-forms`); webs and cloth that give, shots from the hip that stray (`prod-weapons-next`); a tree's own sounds; flocks out by day (`prod-creatures-quarters`); the ladder one climbs in a siege (`cloud-u-ladder`); mines behind cave mouths (`cloud-l-landforms`); lords' own fall and body sounds; even torch light and a lantern refilled (`prod-light`). **To judge:** the weapons port left the four bosses' health as it was; on purpose?
 Clashes were counted by a trial merge with this commit; nothing was run. PEOPLE's country folk stand as "being carried over" in your letter, but no live branch on origin holds them yet.
+
+### QA, 04:10 UTC 30 December: AUDIT_13 rows 5 and 7 are cured on e0bbd9badb
+Played early, before the named sha (WEAPONS' cure is in the join). Row 5: Harl twice and Brannoc fall clear of the table, 6 of 6 cuts land, each dies of the second (old room; his health and breath held up by the harness). Row 7: after the last javelin the bow is back in his hand. Left: rows 8 and 10 and H1 to H7 (PEOPLE, N), row 11 (the bake on the final sha), row 12 (MOTION's seat). My word is still **not yet**; I play everything again on the named round-two sha.
