@@ -1315,3 +1315,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 19:56 UTC: GT3 takes of 1230_195539 (9e2ae93e): the plans, every_script_loads, quarter_things.
 - 2026-12-30 20:00 UTC: Preview 373f2e84: every script of the game loads; test_site_made.gd:116 declares var bare a second time, so that test does not. A mended copy runs.
 - 2026-12-30 20:03 UTC: heartbeat (running: 1230_195502_dungeons-z3_gt3 test_db_mouths, 1230_195101_dungeons-bk5n_gt3 SCRATCH_dodger_373f2e84e9.told1, 1230_195101_dungeons-bk5n_gt3 SCRATCH_dodger_373f2e84e9.told2; 23 waiting)
+- 2026-12-30 20:05 UTC: GT3 takes of 1230_200256 (50850415): the first town, the load check, the plans, placement. towns_whole by presets is free.
