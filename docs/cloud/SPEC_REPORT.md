@@ -1,77 +1,64 @@
 # Where the game stands against what you asked for
 
-23 December 2026, second report, 14:50 UTC, depth added 17:30 UTC. Measured on the joined tree `claude/one` (818bd4e47). The published playtest is older: it has none of the wars, quarrels and families named below. Kept by the spec ledger session; the full list with a source and evidence for every line is `SPEC_LEDGER.md`.
+30 December 2026, third report, 03:45 UTC. Measured on the repair join (`claude/cloud-z-r29`, 2d2800f270), which holds everything of your build of 25 December and the repairs since. Kept by the spec ledger session; every line with its source and evidence is in `SPEC_LEDGER.md`.
 
-**In one sentence:** the world has begun to answer the player, 44 demands are met where 18 were this morning, and the two things that hold the most back are still the wide country, which is switched off, and what a newcomer sees in the first five minutes.
+**In one sentence:** of 658 demands 162 are met where 44 were a week ago, and nearly nothing is missing altogether any more; what holds the game back now is less what it has than how it is made: dungeons by formula, towns without quarters, cliffs that do not fit, and sound, pictures and speed that nobody has judged on this version.
 
-"Met" is strict: somebody has played it by keys and found it whole. A passing test alone counts as "partly there".
+"Met" means somebody met it whole, by a player's keys. **Half of the 162 were met only by a test that presses the keys, not by the tester,** and some of those tests hand the hero skill or coin first. The strict number is 83.
 
-| Part of the game | Demands | Met by a player (this morning) | Partly there | Built, out of reach | Missing | Not measured |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1. Worlds | 57 | 6 (3) | 41 | 6 | 3 | 1 |
-| 2. The open country | 23 | 0 (0) | 10 | 8 | 1 | 4 |
-| 3. Biomes and scenic places | 19 | 0 (0) | 8 | 6 | 3 | 2 |
-| 4. Settlements and cultures | 49 | 3 (0) | 17 | 20 | 4 | 5 |
-| 5. Dungeons | 29 | 1 (0) | 8 | 15 | 4 | 1 |
-| 6. Bosses | 9 | 0 (0) | 2 | 6 | 1 | 0 |
-| 7. Combat and movement | 74 | 3 (1) | 36 | 8 | 20 | 7 |
-| 8. Quests | 24 | 2 (0) | 16 | 1 | 4 | 1 |
-| 9. Politics and war | 46 | 5 (2) | 32 | 4 | 5 | 0 |
-| 10. Economy | 48 | 4 (1) | 34 | 6 | 4 | 0 |
-| 11. A life | 86 | 8 (4) | 68 | 2 | 8 | 0 |
-| 12. Drawn in | 24 | 2 (1) | 17 | 1 | 3 | 1 |
-| 13. A world that evolves | 60 | 2 (2) | 51 | 1 | 6 | 0 |
-| 14. Modular | 19 | 0 (0) | 19 | 0 | 0 | 0 |
-| 15. Sound, screens, saves, speed | 50 | 7 (3) | 26 | 0 | 2 | 15 |
+| Pillar | Demands | Met, 23 Dec | Met now | of these played by the tester | Partly there | Out of reach | Missing | Not measured |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Worlds, ways to begin, your character | 57 | 6 | 15 | 8 | 42 | 0 | 0 | 0 |
+| The open country and its lands | 43 | 0 | 9 | 7 | 26 | 1 | 2 | 5 |
+| Settlements and peoples | 54 | 3 | 4 | 4 | 35 | 9 | 2 | 4 |
+| Dungeons and bosses | 44 | 1 | 1 | 1 | 38 | 1 | 3 | 1 |
+| Fighting, magic, riding, swimming | 81 | 3 | 20 | 9 | 45 | 1 | 8 | 7 |
+| Quests and being drawn in | 50 | 4 | 17 | 9 | 28 | 3 | 0 | 2 |
+| Politics and war | 46 | 5 | 22 | 7 | 23 | 1 | 0 | 0 |
+| Economy | 48 | 4 | 15 | 8 | 31 | 1 | 1 | 0 |
+| A life: people, home, work, crime | 87 | 8 | 30 | 10 | 56 | 0 | 1 | 0 |
+| A world that evolves | 60 | 2 | 10 | 4 | 50 | 0 | 0 | 0 |
+| Modular: themes, mods | 19 | 0 | 7 | 5 | 12 | 0 | 0 | 0 |
+| Sound, screens, saves, speed | 53 | 7 | 11 | 10 | 27 | 0 | 1 | 14 |
+| Beside the slice | 16 | 1 | 1 | 1 | 6 | 1 | 1 | 7 |
+| **All** | **658** | **44** | **162** | **83** | **419** | **18** | **19** | **40** |
 
-18 more demands stand beside the slice (tools, engine, permissions). Twenty-two demands were added today: faults that play and the new gauges found.
+Five more demands are put off by the lead's word. 25 demands are new: your later words of 24 to 29 December. 53 rows could not be looked at again and say so.
 
-## What a player can do now that he could not this morning
-- Hear on the second day what the town quarrels about, be called by a runner, and see the council's vote change something.
-- Go to war as a nobody, be paid and promoted; or rule, call a league, march and make peace; stand in a siege on either side.
-- Marry, have a child and play on as the heir. Sit in the cells. Run an inn for a week.
-- Win or lose a fight inside a great story, and the story goes on either way.
-- Ask why bread is dear and be told the true reason.
-- Start two journeys on the same seed without losing the first one's save.
+## What went up since 23 December
+- **The country is open** for every new journey: 2 km, four places to live, twelve dungeon mouths; the tester rode and walked through it.
+- **Politics:** elections, plots to join or betray, a sentence that is carried out, a war with sides. From 5 met to 22.
+- **A life:** graves, heirs and births, prison and ways out of it, a homestead, day labour, dice, playing for coin. From 8 to 30.
+- **Hands in the world:** digging for ore, building a hut that stands after ninety days, spells of one's own.
+- **Of your points of 25 December** these are cured, played by the tester: endless free swings, the lock, the wrong weapon by Q, dead controls after a page.
 
-## The ten widest gaps
-1. **The wide country is off.** Behind the switch wait the towns and castles, most of the 37 biomes, 24 of 25 kinds of dungeon and every great boss.
-2. **It must not open yet: seven of 36 dungeons cannot be finished by any key,** the first one of seed 1 among them. Handles for these puzzles are being built.
-3. **The first five minutes** (what you saw yourself): a drawn sword in a peaceful market, a compass without the goal, a poor map. All three are in work.
-4. **After the guided road the goal leads nowhere.** In eight journeys of two days, 28 errands were taken from the board and none could be done: they are about towns he cannot go to. The repair is written.
-5. **Six worlds still feel like one.** With the same seed, half the words on the first two days are the same, and the Dark Age is no more dangerous than the Old Empire. The repair is in the next batch.
-6. **Little is at stake.** Not one fall in eight journeys, and no danger on the first evening in seven of them.
-7. **Fighting has two holes:** in third person a blow passes over low beasts (1 of 58 landed), and wolves cannot hurt a rider at all. The first is cured in the next batch.
-8. **Where a system ends, only a sentence is left:** a prison without a cell, and an heir who is grown the day after his birth.
-9. **Hands in the world:** no digging, no building freely, no torch in the hand, no plants to pick. Digging and building are written and being tested.
-10. **Homes:** a bought cottage cannot be entered. Written, not merged.
+## What fell back
+- **Crime and law.** Killings count now, also in the inn. But a dead man calls for help twelve minutes later, a captain on the floor arrests from there, and a murder before eight people is settled for 222 coppers.
+- **The first hour** brings two new things within a minute again.
+- **Two quests are broken that were whole on 25 December:** an answered plea never ends, and the quest that follows from your own deed is not in the journal.
 
-## What the gauges say
-**Fun, in numbers** (eight journeys of two days, two kinds of player):
-| | |
-| --- | --- |
-| First choice, first reward | within 1.3 minutes of play |
-| First danger | after 6 to 17 minutes |
-| Longest time without anything new | 2 minutes |
-| Share of time reading / walking / waiting / fighting and doing | 32-53 / 25-43 / 14-21 / 4-9 % |
-| A notice on the screen | every 16 to 27 seconds of play |
-| One goal line unchanged | 10 to 22 minutes |
-
-So it is never empty, but there is much to read and little to do, and too little that can go wrong. One man in the Flagon says 30 lines in 70 seconds; that is a fault, and reported.
-
-**Depth, measured since this morning** (273 choices in 88 moments, each followed for a week): 60 are real decisions, and 55 of them still leave a different world a week later. Trade, nature and talk are the deepest. Weak spots: learning a skill never closes or opens anything; a man wanted for three thefts is served everywhere as before; whoever storms their own town with the besiegers is not blamed for it; and what a player did at a work station is lost when a save is loaded. The last one is a fault and goes to repair first.
-
-**Is the world deterministic? Yes.** History and town come out the same in another process, with other steps, with more workers and after a load. Only idle remarks and a few millimetres depend on the frame rate.
-
-**World events:** the next batches bring what was missing from the histories: crowns taken by force in 43 of 60 (none today), plots in every kind of world, sieges that last a month instead of two weeks. Yearly feasts and an end to endless famines are begun.
-
-**Where numbers and the tester differ:** the tester praises that the goal is always on the screen; the numbers show it stands still. The tester plays the great stories to their end; a player who takes what the board offers finishes nothing.
+## The twelve widest gaps, and who works on each
+| | Gap | Rows | Who, now |
+| --- | --- | --- | --- |
+| 1 | **Dungeons are a formula.** 77 of 100 rooms have a twin in the same place; every second room with foes has exactly two; 45 of 100 rooms are walked twice; more than half of the riddles are explained in another room | O05 to O07, O09 | dungeons and DB lanes, on branches |
+| 2 | **Towns have no quarters and squares no reason yet.** The new layout is written, not in this version | O01 to O03 | worldgen, batch 12 |
+| 3 | **Cliffs and rock do not fit their ground** | O04 | slopes, batch 11 |
+| 4 | **No far city and no view that promises a place.** The farthest village lies 1 km off; "tiny" to "huge" is really 1.6 to 2.8 km | G001, A18, V19, G009 | worldgen; the ride on a real card: **nobody** |
+| 5 | **Lords are not events:** no body of their own here, no arrival, no room that answers | V62, O08 | creatures, batch 11; the rooms: DB |
+| 6 | **Foes notice too late and arrows too little:** nearly all at 9 m | O10, O11 | DB, batch 11 |
+| 7 | **Sound: 1,443 files, and nobody has listened** | V184, V185, A64 to A67, O17 | sound lane builds; the listening: **nobody** |
+| 8 | **Speed is not reached.** The last ride on the PC had 8 frames over 100 ms in 16 minutes, the longest 291; no door and no load is timed on this version | V191 to V193 | speed lane; the ride and the times: **nobody** |
+| 9 | **Rooms:** three village houses that can be bought have no inside; most kinds of house were never walked | A39, V45, O13 | rooms lane has the Flagon and halls; the three houses: **nobody** |
+| 10 | **The worlds are not told apart.** Free Cities and the Frontier are half a life each; the choice of peoples is hidden | V01, V03, V04 | presets and themes lanes, since today |
+| 11 | **Quests that do not end or do not show** (above) | V87, S10, A72 | **nobody** |
+| 12 | **Riding is without danger:** nothing can hurt the horse. Written a week ago and left behind | S19 | **nobody** |
 
 ## What nobody has measured
-- Pictures, sound and frame times on this tree: 44 demands, most of them waiting for your PC. The tester's first pictures were drawn without a graphics card.
-- An hour's ride through the open country, and thirty days of play in any world.
-- Whether a choice is hard, clear or fun: the gauge sees only that it matters.
+- Every picture, sound and frame time on this version: 40 demands, most of them for the PC.
+- A month of play in any world. Begun today by the presets lane.
+- Breadth, depth and fun on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.
+- Does the sound begin anew, and how?
 - The other author's written permission before a wider public build.

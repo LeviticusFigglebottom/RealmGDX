@@ -1,20 +1,18 @@
 # STATUS SP: the spec ledger and its gauges
 
-**2026-12-30: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
+**2026-12-30, begun 03:20 UTC: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
 
-## The first pass: what was missing or out of reach (154 rows), and the owner's later words (25 rows)
-| | 23 December | now |
-| --- | --- | --- |
-| Out of reach | 85 | 17 |
-| Missing | 69 | 19, of them 7 of the owner's later words |
-| Met, all rows | 44 | 85, **27 of them only by a suite that presses keys** |
+## 30 December, 03:45 UTC: all rows graded anew
+**663 rows: 162 met (44 on 23 December), 419 partly, 18 out of reach (85), 19 missing (69), 40 not measured, 5 put off.** `SPEC_REPORT.md` is new, by pillar, with the twelve widest gaps.
+- **83 of the 162 were played by QA; 79 were met only by a suite that presses keys**, with a green result on the gate. The ledger's check tests both (planted faults) and the pages show the second number in brackets. What only a soak or a test without keys proves stays partly there, the bands of VISION 4.2 among them.
+- **No play and no gate run is on 2d2800f270 itself.** The newest are on 6cde800646 and e0bbd9badb, its ancestors.
+- **To correct in the order: towns have no quarters on this commit.** `claude/prod-worldgen-number4` is not in it; new journeys get country number 2, the near one. Squares, cliffs, composed dungeons and the foes' senses are on branches too.
+- **Fell back:** V123 crime and law (AUDIT_13 rows 8 and 10, H2), V198 the first hour.
+- **Two regressions, red on 6cde800646:** `test_pleas_play` (an answered plea never ends; green on 25 December, red on 86ae59887d) and `test_valley_deeds_live` (story:petition not active in the journal).
+- **My gauges had QA's fault of 03:00** and began in the old room of the Flagon. Mended (`game/tests/gauges/as_player.gd`): a gauge stops when its journey is not a new player's.
+- 53 rows could not be looked at again and say so.
 
-- Of the 154, 37 are met now and most others are partly there. The open country, on by default (country number 2, the near one, 2 km), did most of it.
-- **To correct in the order: towns do not have quarters on this commit.** `claude/prod-worldgen-number4` is not in it; new journeys still get number 2. The same holds for the squares, the cliffs (slopes, waters), the composed dungeons and the foes' new senses. They stand as missing or partly there until they join (O01, O03 to O05, O07, O09, O10).
-- **"Met" by a suite is weaker than a play.** I let it count, as ordered, only if the suite presses keys itself or through its helpers and the gate has a green result; the ledger's check tests both and has planted faults for it. The number stands in brackets everywhere.
-- **My own gauges had QA's fault of 03:00:** fun, breadth, depth and the frame gauge began in the old room of the Flagon, through the shared launcher. Mended (`game/tests/gauges/as_player.gd`): they stop now when a journey is not a new player's. No number of 30 December came out of the old room.
-
-**Running:** the other 484 rows, five graders. **Next:** the twelve widest gaps, `SPEC_REPORT.md`, then breadth, fun and depth on this commit.
+**Running:** the trace of the built and dropped features (54 rows of your list), the world-events gauge, the toolchain. **Next:** the NOBODY orders to INBOX_LEAD; breadth, fun and depth on this commit.
 
 ## Now
 **READY for Z: `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500`,** on `claude/one` 818bd4e47. It adds the ledger's data and five gauges with their results; only files under `game/tests/gauges/`, `tools/gauges/`, `tools/spec_ledger/` and rows in `tools/ci/`. No game file, no `chronicle/`, no golden, no knob, no DLL. Gates on it: `data_tools_ci` 103/103, `test_gauge_depth` green, op_lint, signal_fit, public_lint clean. **Not run on it:** the core profile, `chronicle_ci`, `overhaul_checks_ci`; the long self-tests of breadth, fun and depth ran on earlier commits.
