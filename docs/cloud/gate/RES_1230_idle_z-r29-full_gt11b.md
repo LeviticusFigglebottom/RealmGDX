@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 24 to come, 06:48 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 24 to come, 06:50 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **24 pass, 5 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_live_play_fixes_b, test_living_valley_integrated, test_m14_ship_quality~on86ae5988, test_m5_structures_integrated, test_m5_structures_integrated~on86ae5988, test_m7_structures_integrated, test_m7_structures_integrated~on86ae5988, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m9_magic_combat_integrated~on86ae5988, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_market_auctions_integrated, test_measured_ride
+Still to come: test_live_play_fixes_b~on86ae5988, test_living_valley_integrated, test_m14_ship_quality~on86ae5988, test_m5_structures_integrated, test_m5_structures_integrated~on86ae5988, test_m7_structures_integrated, test_m7_structures_integrated~on86ae5988, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m9_magic_combat_integrated~on86ae5988, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_market_auctions_integrated, test_measured_ride
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -38,6 +38,7 @@ Still to come: test_live_play_fixes_b, test_living_valley_integrated, test_m14_s
 | test_m8_city_structures_integrated | 8622dc8d71 | pass | 310 | 3.1 | 0 | 0 | 2 |
 | test_launcher | 8622dc8d71 | pass | 190 | 6.2 | 0 | 15 | 1 |
 | test_live_play_fixes_b | 8622dc8d71 | RED | 91 | 5.9 | 0 | 1 | 1 |
+| test_live_play_fixes_b (run 2, beside 1) | 8622dc8d71 | RED | 101 | 6.0 | 0 | 1 | 1 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -93,6 +94,17 @@ DETERMINISTIC_DIGEST=c5201951c68e99dab7f1b8c8a0976b98094041759fa39aadf7fa2c1bea2
 ```
 
 ### test_live_play_fixes_b, run 1: RED (exit 1)
+```
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
+--- last lines
+==========================================================================
+LIVE_PLAY_FIXES_B_DIGEST=09d90105b585b860fff3afe10d9691351e080cb0e87c7355bc4b48e78f684373
+LIVE_PLAY_FIXES_B_SUMMARY: passed=9 failed=1 total=10
+==========================================================================
+```
+
+### test_live_play_fixes_b, run 2: RED (exit 1)
 ```
 [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
 [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
