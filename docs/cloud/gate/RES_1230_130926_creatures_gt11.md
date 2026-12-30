@@ -1,10 +1,10 @@
-# Result 1230_130926_creatures_gt11 (part, 2 to come, 13:31 UTC, by GT11)
+# Result 1230_130926_creatures_gt11 (part, 1 to come, 13:33 UTC, by GT11)
 - branch: claude/prod-creatures-b12-lords @ f885ecef; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **2 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **3 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 13:10 UTC: all five suites.**
 
-Still to come: test_every_script_loads, test_lord_bodies (again, alone)
+Still to come: test_lord_bodies (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Still to come: test_every_script_loads, test_lord_bodies (again, alone)
 | test_wide_bodies | f885ecef | pass | 462 | 3.5 | 0 | 0 | 2 |
 | test_big_foe_camera (again, alone) | f885ecef | **FAIL** rc=4 | 49 | 3.1 | 0 | 0 | 0 |
 | test_lord_bodies | f885ecef | **FAIL** rc=1 | 62 | 3.2 | 0 | 0 | 1 |
+| test_every_script_loads | f885ecef | pass | 133 | 3.2 | 0 | 0 | 0 |
 
 **test_big_foe_camera** @ f885ecef (rc=4, 51 s)
 ```
