@@ -1,10 +1,8 @@
-# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:31 UTC, by GT11's second session)
+# Result 1230_180509_preview-dungeons_gt11b (whole, 18:37 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29-z @ 6655e0bec7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **8 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **9 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 18:06 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_valley_site_dungeon_mount~on_batch11_e961322b
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +17,7 @@ Still to come: test_valley_site_dungeon_mount~on_batch11_e961322b
 | test_dungeon_watch | 6655e0bec7 | pass | 475 | 4.5 | 0 | 0 | 2 |
 | test_valley_site_dungeon_mount | 6655e0bec7 | RED | 265 | 6.4 | 0 | 3 | 1 |
 | test_valley_site_dungeon_mount (run 2, alone) | 6655e0bec7 | RED | 234 | 6.4 | 0 | 3 | 0 |
+| test_valley_site_dungeon_mount~on_batch11_e961322b | e961322be0 | pass | 289 | 6.1 | 0 | 3 | 1 |
 
 ### test_site_composer, run 1: RED (exit 1)
 ```
