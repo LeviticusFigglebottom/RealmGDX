@@ -1,4 +1,4 @@
-# Result 1230_085504_worldgen_gt12 (complete, by GT12, 09:50 UTC)
+# Result 1230_085504_worldgen_gt12 (complete, by GT12, 15:53 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **20 pass, 6 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
@@ -99,7 +99,10 @@ test_rock_bars RW9 red again alone, the same numbers. The rooms' fitting: test_h
 
 **test_every_script_loads** @ a304b320 (rc=1, 173 s)
 ```
-SCRIPT ERROR: Parse Error: Too few arguments for "_lips()" call. Expected at least 8 but received 7.
+          at: GDScript::reload (res://world/nature/tests/test_falls_rim.gd:50)
+          GDScript backtrace (most recent call first):
+              [0] _initialize (res://tests/test_every_script_loads.gd:34)
+       [0] _initialize (res://tests/test_every_script_loads.gd:34)
 FAIL ES0 3732 scripts load  [res://world/nature/tests/test_falls_rim.gd]
 ```
 
