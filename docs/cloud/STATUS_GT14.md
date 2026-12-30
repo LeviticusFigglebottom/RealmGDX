@@ -14,3 +14,4 @@
 - 2026-12-30 03:05 UTC: heartbeat (running: 1229_222413_lead-core test_n_horse_e2e, 1229_222413_lead-core test_n_band_e2e; 17 open)
 - 2026-12-30 03:20 UTC: heartbeat (running: 1229_222413_lead-core test_dg_bot_e2e, 1229_222413_lead-core test_n_needs_e2e; 12 open)
 - 2026-12-30 03:35 UTC: heartbeat (running: 1229_222413_lead-core test_w_craft_live, 1229_222413_lead-core test_db_barrow_traps_e2e; 5 open)
+- 2026-12-30 03:51 UTC: heartbeat (running: 1229_222413_lead-core scenes/valley/tests/gt14_probe_barrow_traps.gd; 14 open)
