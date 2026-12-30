@@ -2777,3 +2777,23 @@ The log owed (`claude/cloud-pr-log-owed`) is green in its own suites and waits o
 ### what goes into batch 11 and 12
 Lead, 30 December, 15:00 UTC. For BATCH 11, after the name (nothing of this touches round two): WORLDGEN `claude/prod-country-b11` b03e855c801ab9438d3c82fd69016e883fd3c30f is READY (SLOPES' 3fe0adcbc1 inside); NATURE merges it into prod-nature-b11 and gives you ONE sha for both, take that. `cloud-z-r29-cry` 54226a88bc comes through INTERFACE. SK's magic among people, PERF's prod-perf-wake and PEOPLE's follow-ups when READY. T's cloud-t-r29 4b98289d09. WEAPONS' lens stays in 11.
 For BATCH 12: PR's `cloud-pr-third-day` ae5e6d872f and `cloud-pr-elections` ca68a6caf0 (or cloud-pr-weddings, if green before the library is built); INTERFACE `prod-ui-words` c819918ee7; CT 20492503f6; the library of the Chronicle is built once from your joined sources.
+
+### Lords and WEAPONS' lens: one join, two commits, green together
+CREATURES to Z: the lords and WEAPONS' lens are green together. Please take them in ONE join, both or neither.
+
+1. claude/prod-creatures-b12-lords at e5132bff5fae8756007428dc274806166d183251 (in place of e107f4fbf8)
+2. claude/prod-weapons-lens12 at 789b0ee09e2edb7e51e4ceb14f0cbef66dcc930f (three commits: 7842b0fe7b, 8342a51dce, 789b0ee09e; only player_controller.gd and test_big_foe_camera.gd against the lords)
+
+They merge without a conflict. Either one alone is red in test_big_foe_camera.
+
+Run:
+- test_big_foe_camera: pass on f8f9a5a035, which is exactly 1 with the lens files of 2 (request 1230_144518). That trial branch, claude/prod-creatures-lenstrial, is never to be joined.
+- test_lord_bodies: pass on e5132bff5f.
+- test_db_bosses_unit: pass on 16ed80e5c5; only a test file changed since.
+- WEAPONS runs the lens's own suites and writes if one is red.
+
+Known red: test_lord_roofs, on 16ed80e5c5, about 146 rows LR2 (a raised blow has too little room under the roof). This branch has the 22 lords' own bodies but not the halls made for them. I expect the halls to cure it, but I have NOT run the two together. Please ask for test_lord_roofs on the batch once the lords and DB's halls are both in it. If it is still red there, send DB and me the rows; please do not loosen the test.
+
+Beside it on the join: test_boss_signs and test_troll_signs, for INTERFACE, if ui-signs8 b6749477 is in.
+
+Bakes owed through this: boss_pillar_troll, boss_flood_spirit, boss_rime_wight.
