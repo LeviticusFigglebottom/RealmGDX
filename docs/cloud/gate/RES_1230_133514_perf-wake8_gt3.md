@@ -1,14 +1,18 @@
-# Result 1230_133514_perf-wake8_gt3 (final, 13:49 UTC, by GT3)
+# Result 1230_133514_perf-wake8_gt3 (part, 2 to come, 13:54 UTC, by GT3)
 - branch: claude/prod-perf-wake @ 4e2cfed9b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Not finished: both reds run again.** test_defeat_frame DF3 is a time (cpu 112 ms of 100, two jobs beside): its repeat alone is on the box now. test_key_as_told KT5, one of 102 spots: 5.5 m from the bar, no words on the HUD, and E opened a talk; its repeat follows, and test_every_script_loads is still mine.
+**Still GT3's, running or waiting: test_every_script_loads, test_key_as_told.again.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
+**test_defeat_frame: green alone, DF3 cpu 69 ms, clock 70 ms** (longest of the defeat and the wake, limit 100). Its first run had two jobs beside it and said cpu 112 ms: a full box, not this commit.
+**test_key_as_told KT5: open, its repeat comes next.** One of 102 spots, 5.5 m from the bar: no words on the HUD, and E opened a talk (window false, talk false -> true, true). test_every_script_loads is still mine too.
 
 
-0 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_key_as_told
+1 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: test_key_as_told
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_defeat_frame | **red** | 356 | 4.8 | 1 |
+| test_defeat_frame.alone | PASS | 311 | 0 | 0 |
 | test_key_as_told | **red** | 500 | 4.8 | 1 |
 
 test_defeat_frame:
