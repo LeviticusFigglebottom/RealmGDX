@@ -110,6 +110,7 @@ class Town extends RefCounted:
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
 	var rehomed := false           # somebody of it lives in another house than the one they were laid in (rehome)
+	var bidden := {}               # lane N: and whom his family's day has elsewhere (bid): a wedding, a supper, a sickbed
 	var asked := {}                # and who has given him his word to be somewhere (ask_out)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
@@ -301,7 +302,7 @@ static func at_stall(a: Agent) -> bool:
 ## Whether a place among the drawn is kept for him: a keeper behind his stall, and whom a matter has called to be met (the goal line may
 ## lead to him: he stood undrawn at fifty metres while the green was full).
 static func kept_place(a: Agent) -> bool:
-	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and a.town.called.has(a.key))
+	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and (a.town.called.has(a.key) or a.place_kind == "wedding"))
 
 
 ## Whether `a` sits on a bench of the square now.
@@ -476,10 +477,12 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty() or not tw.asked.is_empty():
-		var out := tw.called.duplicate()
+	if not tw.called.is_empty() or not tw.asked.is_empty() or not tw.bidden.is_empty():
+		var out := tw.bidden.duplicate()
+		for key0: String in tw.called:            # what is bidden gives way to a matter
+			out[key0] = (tw.bidden.get(key0, []) as Array) + (tw.called[key0] as Array)
 		for key: String in tw.asked:              # the later row of an hour holds: his word that morning, the matter for the rest of the day
-			out[key] = (tw.called.get(key, []) as Array) + (tw.asked[key] as Array)
+			out[key] = (out.get(key, []) as Array) + (tw.asked[key] as Array)
 		st = st.merged({"called": out})
 	if tw.day == st and ctx.is_empty():
 		return
@@ -540,6 +543,87 @@ func ask_out(sid: int, who: Dictionary) -> void:
 			var st := tw.day.duplicate()
 			st.erase("called")
 			day_of_town(tw.idx, st)
+
+
+## The same for the day of his family there (ValleyHousehold): the guests of a wedding, a supper at home. A matter's hours and his word go before it.
+func bid(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.bidden != who:
+			tw.bidden = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
+
+
+## Lane N: the children of his house in settlement `sid`, `rows` in the cast's shape (each with "of_him"); whoever was so before and is not among
+## them is of the town no more. They stand last in the cast, so nobody else's hours or draws move. Nothing of it is saved.
+func take_in(sid: int, rows: Array) -> void:
+	for tw: Town in towns:
+		if sid == 0 or int(tw.rec.get("settlement_id", 0)) != sid:
+			continue
+		var res: Array = tw.cast["residents"]
+		var had := res.filter(func(r: Dictionary) -> bool: return r.has("of_him"))
+		if had == rows:
+			return
+		if tw.waking:
+			return                                 # asked again when they are awake
+		if tw.lay_task >= 0:                       # the worker reads the cast
+			WorkerThreadPool.wait_for_task_completion(tw.lay_task)
+			tw.lay_task = -1
+			_lay_done(tw)
+		var same := had.size() <= rows.size() and range(had.size()).all(func(i: int) -> bool: return String(had[i]["id"]) == String(rows[i]["id"]))
+		if not same:
+			for r0: Dictionary in had:
+				_forget_agent(tw, String(r0["id"]))
+				res.erase(r0)
+			had = []
+		for i in rows.size():
+			var row: Dictionary = rows[i]
+			if i >= had.size():
+				res.append(row.duplicate(true))
+				continue
+			var a: Agent = tw.by_key.get(String(row["id"]))
+			var older := String((had[i] as Dictionary)["age_band"]) != String(row["age_band"])
+			(had[i] as Dictionary).merge(row.duplicate(true), true)
+			if a != null and older:               # grown: the same face, older
+				a.age = String(row["age_band"])
+				_undress(a)
+		tw.day_asked += 1
+		if not tw.live:
+			return
+		if tw.agents.size() == res.size():        # nobody new: their day is laid out beside the game
+			_lay_begin(tw)
+			return
+		_lay_look(tw, true)
+		for a2: Agent in tw.agents:                # everybody else walks on from where they are
+			_lay_day(a2, clock.minute_f(), true)
+		var n0 := tw.agents.size()
+		tw.wake_pieces = tw.pieces
+		_wake_some(tw, -1)
+		_all.append_array(tw.agents.slice(n0))
+
+
+## The body of `a` goes; it is described anew when they are next in view.
+func _undress(a: Agent) -> void:
+	if _rigs != null:
+		_rigs.forget(_rig_id(a))
+	if a.rig != null and is_instance_valid(a.rig):
+		a.rig.queue_free()
+	a.rig = null
+	a.anim = null
+	a.look = null
+	a.drawn = false
+
+
+func _forget_agent(tw: Town, key: String) -> void:
+	var a: Agent = tw.by_key.get(key)
+	if a == null:
+		return
+	_undress(a)
+	tw.agents.erase(a)
+	tw.by_key.erase(key)
+	_all.erase(a)
+	_drawn.erase(a)
 
 
 func _lay_begin(tw: Town) -> void:
@@ -1651,7 +1735,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var to_it := ya - yp
 		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind,
 			"does": &"" if at_well and hands.find(ri) > 0 else YARD_DOES[hands.find(ri) % YARD_DOES.size()]}
-	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
+	if kind == "mourn" or kind == "rite" or kind == "wedding":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
 		var face := Vector2(0, 1) if hb.is_empty() else (m0 - Vector2(hb["pos"])).normalized()
@@ -1685,6 +1769,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			pt = door + out * (1.6 + 0.9 * float(turn2 / 3)) + side * lat
 		_stand(tw, "b:" + id, pt)
 		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+	if kind == "step":                      # lane N: before his own door, where a small child plays
+		var sf := door - Vector2(b["pos"])
+		sf = sf.normalized() if sf.length() > 0.01 else Vector2(0, 1)
+		var sn := (tw.stood.get_or_add("step:" + id, []) as Array).size()
+		var sp1 := door + sf * 1.9 + Vector2(-sf.y, sf.x) * (1.2 * float((sn + 1) >> 1) * (1.0 if sn % 2 == 0 else -1.0) + 0.9)
+		_stand(tw, "step:" + id, sp1)
+		return {"anchor": "b:" + id, "apt": door, "pt": sp1, "yaw": atan2(sf.x, sf.y), "indoors": false, "kind": kind}
 	if kind == "queue":                     # lane N: in line along the front of the house, the first at the door
 		var fro := door - Vector2(b["pos"])
 		fro = fro.normalized() if fro.length() > 0.01 else Vector2(0, 1)
