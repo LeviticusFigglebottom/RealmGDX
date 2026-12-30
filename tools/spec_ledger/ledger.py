@@ -123,6 +123,18 @@ def render(rows, head):
     return "\n".join(out)
 
 
+def dropped(path=os.path.join(HERE, "dropped.tsv")):
+    """The features that were built and never joined (the lead's list of 30 December 2026), by who carries them now."""
+    rows = load(path)
+    order = ["NOBODY", "PART", "CARRIED", "IN BASE"]
+    out = ["## Built and dropped: the old branches, and who carries them now", "",
+           "**NOBODY:** in no live branch. **PART:** some of it is carried, the rest named. **CARRIED:** the whole of it is on a live branch; that says the code is there, not that it is green. **IN BASE:** in the graded commit.", "",
+           "| State | Feature | Branch | Commit | Where now | Left behind | For whoever takes it |", "|" + " --- |" * 7]
+    for r in sorted(rows, key=lambda r: (order.index(r["state"]), r["feature"], r["branch"])):
+        out.append("| " + " | ".join([f"**{r['state']}**", r["feature"], r["branch"], r["sha"], r["where"], r["left"], r["note"]]) + " |")
+    return "\n".join(out) + "\n"
+
+
 def diff(old, new):
     a = {r["id"]: r for r in old}
     up, down = [], []
@@ -200,7 +212,7 @@ def main():
             print(f"{r['id']} [{r['state']}] {sha}: {r['demand']}")
     if a.write and not bad:
         with open(os.path.join(HERE, "head.md"), encoding="utf-8") as f:
-            text = render(rows, f.read())
+            text = render(rows, f.read()) + "\n" + dropped()
         with open(a.write, "w", encoding="utf-8") as f:
             f.write(text)
     print(f"{len(rows)} rows, {len(bad)} faults")
