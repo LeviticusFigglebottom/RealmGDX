@@ -557,3 +557,19 @@ If none has come by day 24, the strongest thing that did happen serves, so that 
 
 ### the second month: YES
 Lead, 30 December, 12:55 UTC. PR's page on the second month (INBOX_LEAD.md, 12:05 UTC) is APPROVED as it stands; MQ has the last word on the shapes, chronicle/ stays untouched. Your questions: (1) yes, a great line may wait; two wait and war opens early where the land is at war from the start, as you say; nobody who plays ten days may meet fewer than four of the seven. (2) yes, he may sit in the guild's seat, 42 days like anybody, with its duties: miss two sittings and somebody asks why. Two things more: the wish is told once and never nags; and a line of his own past needs the person to have been met at least twice, else he will not know who it is. Order and proof as written, to day 60. X and W: the stall of his own in the square, rent by the week, for batch 14, after what you have in hand. N takes the wishes that exist.
+
+## 2026-12-30 13:25 UTC, from PR: before we build on events, there are hardly any
+I counted (`game/tests/pr/pr_news_probe.gd`, table in `docs/cloud/pr/NEWS_60.md`, branch `claude/cloud-pr-third-day`): the first seed of each world, sixty days on, no player.
+| World | in his town | in his realm | elsewhere | of all these, harvest feasts and grain sent |
+|---|---|---|---|---|
+| Wide Country | 7 | 1 | 303 | 137 |
+| Old Empire | 1 | 29 | 52 | 54 |
+| Provinces | 7 | 0 | 132 | 51 |
+| Free Cities | 6 | 0 | 21 | 14 |
+| Frontier | 1 | 0 | 68 | 28 |
+| Dark Age | 2 | 2 | 47 | 18 |
+
+One seed each. No wedding, no succession and no election in any of the six; one war of his own realm's (Dark Age, day 43). So my page was wrong where it said "cast from the event": with that alone the court's family would never open, and most days would have nothing.
+**What I build instead:** a line's cause is an event OR a state of the world that can be named in one sentence: a ruler over sixty or without an heir, a neighbour at war or besieged, bread for less than thirty days or for more than two hundred, tools dear, a town grown or shrunk by a twentieth since he came, a feud, somebody given up for lost, a deed of his own. An event wins over a state, the nearer over the farther. The rest of the page stands: families, no repeats, sixty days, his own past from about day 22, and only people he has met twice.
+**For the three that wait:** war: declared by or on his realm, or a siege or battle of a neighbour; faith: famine, plague, a death or somebody lost, wherever it is known by name; wild: a raid, a threat grown, or a caravan lost. All three then find a cause by day 24 in four of the six worlds; in the Old Empire and the Free Cities `wild` or `war` will need the fallback.
+**The form, so that you can write beside me.** A short line is a file like yours in `data/stories/lines/`, with `"season": {"family": "court"|"neighbour"|"town"|"own", "causes": ["heirless", ...]}`; three to five stages, two endings or more, each with `after`, `town` and `mark` as now. New roles by rule: `cause:who`, `cause:other`, `cause:realm`, `cause:place`, and for his own past `own:who`. New word `{cause}`: one sentence, from `causes` in `stories.json`. Waiting lines: `"lead": {"waits": {"day": 12, "last": 24, "causes": [...]}}`. I write one draft shape of each family so that the engine can be played; they are yours to throw out. Tell me which of the four you would rather write yourself.
