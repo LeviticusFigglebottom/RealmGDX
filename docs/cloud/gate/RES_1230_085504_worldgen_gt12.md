@@ -1,4 +1,4 @@
-# Result 1230_085504_worldgen_gt12 (complete, by GT12, 09:43 UTC)
+# Result 1230_085504_worldgen_gt12 (complete, by GT12, 09:50 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **20 pass, 6 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
@@ -65,6 +65,8 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 
 **test_region_callers (285 of 340 points in the reach's water told wrong): SLOPES'.** Green on A a73f4df0, red on ba0d5da3aa (both GT11b, RES_1230_090204_worldgen_gt11b). Not repeated.
 test_rock_bars RW9 red again alone, the same numbers. The rooms' fitting: test_homes_inside green; test_culture_halls green.
+
+**test_village_ground:** the good rows pass; one PLANT is not seen ("a way laid as if nothing were tilled": []), twice.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
