@@ -203,7 +203,18 @@ func _run() -> void:
 			prev_state[id] = st
 		peak_in_swing = maxi(peak_in_swing, swinging)
 		if frames % 30 == 0:
-			peak_drawn = maxi(peak_drawn, d.drawn_mesh_count())
+			if d.drawn_mesh_count() > peak_drawn:
+				peak_drawn = d.drawn_mesh_count()
+				var who := PackedStringArray()
+				for ra: ValleyResidents.Agent in d.residents.agents:
+					if ra.rig != null and ra.rig.visible:
+						who.append("%s%s(%s %s %.0fm)" % [ra.key, "+" .repeat(int(ra.held_r != &"") + int(ra.held_l != &"")), ra.zone, ra.activity, ra.pos.distance_to(hero.global_position)])
+				var parts := {}
+				for pn: String in ["residents", "traffic", "wildlife", "yard", "settlements", "settlement_animals", "roadside_travellers", "region_fauna"]:
+					var po: Variant = d.get(pn)
+					if po != null:
+						parts[pn] = po.drawn_mesh_count()
+				print("SOAKPART t=%.0f hour=%s phase=%s total=%d parts=%s agents=%d who=%s" % [t, d.clock.hhmm(), phase, peak_drawn, parts, d.residents.agents.size(), ", ".join(who)])
 			for r: Dictionary in d.residents.roster():
 				if String(r.get("phase", "")) == "walk":
 					walked += 1
