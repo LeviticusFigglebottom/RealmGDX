@@ -233,7 +233,7 @@ func _run() -> void:
 		hud.forget_toasts()
 		hud.set_blade(true, 0.1)
 		hud.show_toast("Torwald saw you.")
-		var times := 1                                       # how often it came to stand there
+		var came := 1                                       # how often it came to stand there
 		var here := true
 		var stands := 0.0
 		var cries := 0
@@ -241,7 +241,7 @@ func _run() -> void:
 			hud.tick_hud_effects(0.05)
 			hud.set_blade(true, 0.0)
 			var now := hud._status_toast_timer > 0.0 and hud._status_toast_lbl.text.contains("Torwald")
-			times += int(now and not here)
+			came += int(now and not here)
 			here = now
 			stands = stands + 0.05 if now else 0.0
 			if stands > 0.4 and cries < 4:
@@ -249,7 +249,7 @@ func _run() -> void:
 				hud.show_shout("Orin: Help! (%d)" % cries)
 				here = false
 				stands = 0.0
-		_ok(times > 2 and cries == 4 if planted else times == 2 and cries == 2, "TW14 %s" % ("planted, as it was: it comes back after every cry" if planted else "what a cry pushed aside comes back once and no more"), str([times, cries]))
+		_ok(came > 2 and cries == 4 if planted else came == 2 and cries == 2, "TW14 %s" % ("planted, as it was: it comes back after every cry" if planted else "what a cry pushed aside comes back once and no more"), str([came, cries]))
 		hud.set_blade(false, 99.0)
 		hud.forget_toasts()
 		for l: String in ["The gate is shut.", "The bell rings.", "Somebody calls your name."]:
