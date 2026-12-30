@@ -2,10 +2,9 @@ class_name LandGraves
 extends Node3D
 ## The graves of whoever was killed in the country's places (cloud U, docs/cloud/u/KILLING.md), as the people of each place bury: the
 ## burial customs of data/cultures/<id>.json in the forms the wayside's graves have (RegionRoadside, RoadsideProps). They stand by the house
-## the place mourns at (a churchyard, a chapel, a temple), else at its edge, each on a plot of its own (LandDead.graves `at`), and can be read.
+## the place mourns at, else at its edge, each on a plot of its own (LandDead.graves `at`), and can be read.
 
 const Props := preload("res://world/roadside/roadside_props.gd")
-const YARDS: Array[String] = ["churchyard", "graveyard", "chapel", "temple", "shrine"]
 const DRAW_M := 160.0
 const REACH_M := 2.2
 const K_GRAVE := 0x4C47                # this file's own draws
@@ -31,9 +30,10 @@ static func plot(rec: Dictionary, at: int) -> Vector2:
 	var list: Array = _spots.get_or_add(key, [])
 	if list.size() <= at:
 		var from := Vector2(rec["pos"]) + Vector2(0.0, float(rec.get("radius", 40.0)) * 0.8)
-		var best := YARDS.size()
+		var yards: Array = LandDead.doc()["yards"]
+		var best := yards.size()
 		for b: Dictionary in rec["buildings"]:
-			var i := YARDS.find(String(b["type"]))
+			var i := yards.find(String(b["type"]))
 			if i >= 0 and i < best:
 				best = i
 				from = b["pos"]

@@ -118,8 +118,8 @@ func _run() -> void:
 		var d := LandDead.heir_day(hr, hc, hs, 9)
 		with += int(d > 9)
 		without += int(d == -1)
-		wrong += int((d == -1) != free.is_empty())
-	ok("LD4", wrong == 0 and with > 0, "a hamlet's forge goes on only with somebody of the house", "%d go on, %d stay cold, %d wrong" % [with, without, wrong])
+		wrong += int(d != -1 and free.is_empty())
+	ok("LD4", wrong == 0 and with >= 12 and without >= 6, "a hamlet's forge goes on only with somebody of the house", "%d go on, %d stay cold, %d wrong" % [with, without, wrong])
 	# LD10: the cold forge
 	var x2 := LandDead.new()
 	var c2 := SettlementPeople.cast(rec, 5)

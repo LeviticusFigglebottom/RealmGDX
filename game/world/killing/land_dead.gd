@@ -122,7 +122,8 @@ static func heir_day(rec: Dictionary, cast: Dictionary, r: Dictionary, day: int)
 		return x != r and not x.has("visitor") and String(x.get("household", "")) == String(r.get("household", "?")) and int(x.get("age", 0)) >= 16)
 	if String(r.get("role", "")) in POSTS and house.any(func(x: Dictionary) -> bool: return String(x.get("role", "")) == String(r["role"])):
 		return day + int(h["keeper_days"])
-	if tier in (h["kin_only"] as Array) and not house.any(func(x: Dictionary) -> bool: return String(x.get("work", "")) == ""):
+	if tier in (h["kin_only"] as Array) and (not house.any(func(x: Dictionary) -> bool: return String(x.get("work", "")) == "") \
+			or RealmRng.draw_f01(int(rec.get("settlement_id", 0)), AiData.key_id(String(r["id"])), RealmRng.STREAM_DEM_DEATH, 70, 0) >= float(h["learnt_p"])):
 		return -1
 	var wait: Array = (h["days"] as Dictionary).get(tier, [3, 6])
 	return day + RealmRng.draw_int_range(int(rec.get("settlement_id", 0)), AiData.key_id(String(r["id"])), RealmRng.STREAM_DEM_DEATH, day, 71, int(wait[0]), int(wait[1]))

@@ -14,6 +14,7 @@ const LOOK_S := 0.25
 const HIDES_MIN := 90.0                # who has run home from him stays behind the door so many minutes of the clock
 
 var crowd: SettlementCrowd = null
+var evening: TownEvening = null         # who sits in the inn he is near
 var figures: Dictionary = {}           # key -> SettlementCrowd.Agent
 var _in: Dictionary = {}               # key -> the clock minute (counted on, over days) until which they stay behind their door
 var _was := {}                         # key -> where they were in the last tick, for the figure's gait
@@ -45,7 +46,15 @@ class Streets extends TownNav:
 
 	func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		var tw := folk.town_at(from)
-		return folk.crowd.way(tw, from, to) if tw != null else PackedVector2Array([to])
+		if tw == null:
+			return PackedVector2Array([to])
+		var i := box_index_at(from, 0.0)
+		if i >= 0 and box_index_at(to, 0.0) != i:        # out of the house by its door, and then along the street
+			var o: Vector2 = folk.places.home(String((tw.rec["buildings"] as Array)[i]["id"]))["door"]
+			var out := PackedVector2Array([o])
+			out.append_array(folk.crowd.way(tw, o, to))
+			return out
+		return folk.crowd.way(tw, from, to)
 
 	func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
 		var tw := folk.town_at(p)
@@ -88,6 +97,7 @@ func teardown() -> void:
 	places = null
 	nav = null
 	figures.clear()
+	evening = null
 	crowd = null
 	super.teardown()
 
@@ -178,6 +188,22 @@ func _forget(key: String) -> void:
 
 func _read(a: Agent, c: SettlementCrowd.Agent) -> void:
 	crowd.stand(c)
+	var sits: Dictionary = evening.seated.get(a.key, {}) if evening != null and not c.held else {}
+	if not sits.is_empty():              # in the inn, of an evening: the bench and the body there are TownEvening's
+		a.speaker = c.name
+		a.pos = sits["pos"]
+		a.yaw = float(sits["yaw"])
+		if bool(sits["sit"]):
+			a.pos.y = float(evening.room["floor"])
+		a.phase = PH_AT
+		a.speed_now = 0.0
+		var there: StandIns = evening._people
+		a.rig = there.rig_of(a.key) if there != null and is_instance_valid(there) else null
+		a.drawn = a.rig != null
+		a.target = Vector2(a.pos.x, a.pos.z)
+		a.hidden_as_duelist = false
+		a.summoned = false
+		return
 	a.speaker = c.name
 	a.age = c.age
 	a.pos = c.pos

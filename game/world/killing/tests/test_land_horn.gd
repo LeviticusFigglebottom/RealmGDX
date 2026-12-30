@@ -42,7 +42,8 @@ func _calm() -> void:
 
 func _run() -> void:
 	c = LC.new()
-	await c.boot(self, "land_horn")
+	var sv := OS.get_environment("LH_SEED")
+	await c.boot_seed(self, "land_horn", int(sv) if sv != "" else 1, LC.TD.COUNTRY)      # (seed 5 has only places with a watch)
 	if c.v == null:
 		quit(1)
 		return

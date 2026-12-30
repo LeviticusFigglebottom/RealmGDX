@@ -158,7 +158,7 @@ func tick(dt: float) -> void:
 # ------------------------------------------------------------------ the word of the place
 
 ## Who speaks for a place without a lord of its own: the oldest who lives there.
-static func reeve_of(tw: SettlementCrowd.Town, gone := {}) -> Dictionary:
+static func speaker_of(tw: SettlementCrowd.Town, gone := {}) -> Dictionary:
 	var best := {}
 	for r: Dictionary in tw.cast["residents"]:
 		if r.has("visitor") or gone.has(String(r["id"])):
@@ -173,7 +173,7 @@ func _words(tw: SettlementCrowd.Town) -> Dictionary:
 	@warning_ignore("integer_division")
 	var gone := _f().book().gone_of(tw.cast["residents"], TownMemory.tick_of(lv.session) / LandDead.DAY)
 	var seat := seat_name(tw)
-	return {"reeve": String(reeve_of(tw, gone).get("name", "")), "place": SettlementServices.place_name(tw.rec),
+	return {"speaker": String(speaker_of(tw, gone).get("name", "")), "place": SettlementServices.place_name(tw.rec),
 		"seat": seat if seat != "" else ScreenWords.w("valley.land_dead.the_seat")}
 
 
@@ -224,7 +224,7 @@ func _speak(tw: SettlementCrowd.Town) -> void:
 		_card.choice_selected.connect(_on_choice)
 	_card.bind(lv.hud_orchestrator, lv.local_slot)
 	last_said = _w("says_killed" if bool(on["killed"]) else "says_struck", w)
-	_card.present({"title": String(w["reeve"]), "subtitle": _w("speaks_for", w), "body": last_said, "choices": choices, "show_hints": true})
+	_card.present({"title": String(w["speaker"]), "subtitle": _w("speaks_for", w), "body": last_said, "choices": choices, "show_hints": true})
 	lv.sync_modal_input_state(true)
 
 
@@ -251,7 +251,7 @@ func _on_choice(id: String) -> void:
 				w["money"] = VoiceWords.money(cp)
 				_toast("paid", w)
 		"yield":
-			ValleyLawLife.of(lv).taken(lv, String(w["reeve"]))
+			ValleyLawLife.of(lv).taken(lv, String(w["speaker"]))
 		_:
 			_toast("sends" if bool(on["killed"]) else "goes", w)
 	for e: int in men:
@@ -283,4 +283,4 @@ func _toast(key: String, with: Dictionary) -> void:
 class WorldSoundAlarm:
 	static func of(culture: String) -> String:
 		var how := PeopleVoice.alarm_of(culture)
-		return how if how in ["horn", "drum", "pipes", "anvil", "bell"] else "voice"
+		return how if how in (LandDead.doc()["alarms"] as Array) else "voice"

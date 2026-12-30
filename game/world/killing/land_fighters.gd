@@ -79,6 +79,7 @@ func tick(dt: float) -> void:
 	if folk == null:
 		folk = LandFolk.make(crowd)
 		lv.add_child(folk)
+	folk.evening = evening_of(lv)
 	folk.read(lv.player_actor.global_position, dt, not rows.is_empty() or not runs.is_empty())
 	for e: int in rows.keys():             # the place fell asleep about them
 		if not folk.stands((rows[e]["a"] as ValleyResidents.Agent)):
@@ -87,6 +88,12 @@ func tick(dt: float) -> void:
 	super.tick(dt)
 	horn.tick(dt)
 	folk.write(dt)
+
+
+static func evening_of(lv: LivingValley) -> TownEvening:
+	var life := ValleyLife.of(lv)
+	var tl := (life.provider("townlife") as TownLife) if life != null else null
+	return tl.handlers.get("evening") as TownEvening if tl != null else null
 
 
 func _leave() -> void:
