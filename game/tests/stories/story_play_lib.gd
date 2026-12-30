@@ -656,9 +656,13 @@ func sleep_flagon(why := "") -> int:
 	await go(door + od * REST_OUT_M, 0.8)
 	look_at(door + od * 8.0)
 	await frames(3)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(tree, v)
 	# someone standing on the forecourt takes the E ("[E] Talk to ..."): a step aside until the HUD offers the rest
 	var side := od.cross(Vector3.UP).normalized()
 	for off: Vector3 in [Vector3.ZERO, side * 2.5, -side * 2.5, od * 1.5, side * 2.5 + od * 1.5, -side * 2.5 + od * 1.5]:
+		if FlagonDoor.of(v).own_hall():
+			break
 		if off != Vector3.ZERO:
 			await walk_keys(door + od * REST_OUT_M + off, 0.5, 4.0)
 			look_at(door + od * 8.0 + off)

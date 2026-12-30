@@ -3652,13 +3652,25 @@ func _nearest_legacy_kiosk_m(pos: Vector3) -> float:
 var _interact_pick := InteractPick.new()
 
 
-## Which way the player looks for the interact rule: the body's facing.
+## Which way the player looks for the interact rule: along the lens, as in the hamlet. In third person he stands still and turns
+## the view to somebody, and it is they who are meant, not whoever his feet point at (in first person the two are one).
 func interact_forward() -> Vector3:
+	if player_actor != null and is_instance_valid(player_ctrl) and not planted_feet_look:
+		return -Vector3(sin(player_ctrl.cam_yaw), 0.0, cos(player_ctrl.cam_yaw))
 	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
 
 
+static var planted_feet_look := false      # tests only: the key goes by his feet, as before
+
+
+static func _looks_at(p: Vector3, from: Vector3, fwd: Vector3) -> bool:
+	var to := Vector3(p.x - from.x, 0.0, p.z - from.z)
+	return to.length() < 0.05 or rad_to_deg(to.angle_to(fwd)) <= InteractPick.CENTRE_DEG
+
+
 ## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
-## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
+## whole game, lane scenes round seven). The combat props before him keep their hard priority (bias_deg); one at his elbow
+## does not take the key from what he looks at.
 func interact_candidates() -> Array:
 	var out: Array = []
 	if player_actor == null or world == null or _in_dungeon:
@@ -3671,7 +3683,7 @@ func interact_candidates() -> Array:
 		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
 		if not ce.is_empty():
 			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
-				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG if _looks_at(ce.get("pos", pos), pos, fwd) else 0.0, "prompt": String(ce.get("prompt", ""))})
 	var eco := ValleyEconomyBinding.of(self)
 	if eco != null and eco.session != null:
 		if eco.caravans != null:
@@ -3765,7 +3777,8 @@ func interact_candidates() -> Array:
 			if shut >= 0:
 				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
 					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true,
-					"bias_deg": -InteractPick.PRIORITY_DEG})     # it only says "closed": anything that answers goes first
+					# It only says "closed": anything that answers goes first, but not somebody at his elbow when he looks at the stall.
+					"bias_deg": -SHUT_STALL_BIAS_DEG if _looks_at(dp.stall_front_at(shut, pos.y), pos, fwd) else -InteractPick.PRIORITY_DEG})
 	if ThemeTown.on():                               # B5: a theme with a town of its own names what is offered in it
 		out = out.filter(func(c: Dictionary) -> bool: return ThemeTown.offers(String(c["id"])) \
 			and not (tsites != null and String(c["kind"]) == "talk" and tsites.keeps(String(c.get("key", "")))))
@@ -3779,6 +3792,9 @@ func warm_interact() -> void:
 	_in_dungeon = false
 	interact_candidates()
 	_in_dungeon = below
+
+
+const SHUT_STALL_BIAS_DEG := 40.0       # over the fixed things' own bonus: whoever stands in the same line of sight still answers
 
 
 ## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.

@@ -66,6 +66,7 @@ func _stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> void
 	v.player_actor.velocity = Vector3.ZERO
 	if face_to != Vector3.INF:
 		v.player_actor.face_yaw = atan2(face_to.x - p.x, face_to.z - p.z)
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 func _card_title(v: LivingValley) -> String:
@@ -154,6 +155,7 @@ func _run() -> void:
 	v.player_actor.global_position = outside + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _physics(2)
 	await _frames(2)
 	_note_card(v)
@@ -407,7 +409,7 @@ func _run() -> void:
 	await _physics(3)
 	var hb: HorseBody = mounts.body(slot)
 	var beside := hb.global_position + Vector3(1.0, 0.0, 0.0)
-	_stand(v, beside)
+	_stand(v, beside, hb.global_position)               # the key means what he looks at: the mare, not the stable
 	await _physics(2)
 	var rode := mounts.try_interact(slot) and await _until(func() -> bool: return mounts.is_mounted(slot) and mounts._getting_on(slot) == null)      # (he walks round to her side and gets up)
 	var mouth := bp2 + Vector3(0.0, 0.0, 8.0)
