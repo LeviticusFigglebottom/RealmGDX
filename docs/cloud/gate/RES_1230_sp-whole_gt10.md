@@ -4,6 +4,10 @@
 
 **Taken by GT10, 18:02 UTC, whole: SP's part 5 of 6** (inbox, 18:05 UTC), 36 suites on claude/lead-r29-build e7710a3ffb (d972e8f90c with baked caches), in SP's order, each once; a red once more. Requests go before it. None of the 36 was found green on d972e8f90c on the hub, so all run.
 
+**Reds, for the ledger**
+- **test_siege_own_town, two FALL rows, OLD** (Z's list of known reds before round two); the same to the letter in both runs: the town was stormed after 576 hours and did not fall, so "a week under its new lord" has no new lord.
+- **test_sk_magic_knobs_live KL3, OLD, the TEST's** (GT5, 25 December: line 97 compares the refusal with the key `NO_MAGIC`; the game says "no magic here", as it should). KL2 red once, green the second time: the writing took 29 minutes on the sky where the row wants 29.5 to 45, a matter of rounding.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_rig [--fixed-fps 60] | e7710a3f | pass | 56 | 3.2 | 0 |
