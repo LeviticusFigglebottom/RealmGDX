@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 6 to come, 09:36 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 5 to come, 09:38 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -60,7 +60,7 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - **PH6, all twelve seeds: 458 of 462 places are finished by keys alone.** The four that are not: s3_site_28 (bell_chime), s6_site_31, s6_site_38 and s8_site_10 (the key0 of the many_way_lock, out of reach).
 - test_poi_setpieces with time enough: **it ends after 2947 s (base: 292 s), 175 of 176**; the one red row is the density knob (60 against 60).
 
-Still to come: test_biome_looks (again, alone), test_biome_looks(again), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -153,6 +153,7 @@ Still to come: test_biome_looks (again, alone), test_biome_looks(again), test_wa
 | test_site_puzzles_by_hand (PH6, seed 11) | 580f8a80 | **FAIL** rc=1 | 2476 | 4.5 | 0 | 0 | 2 |
 | test_site_puzzles_by_hand (PH6, seed 12) | 580f8a80 | **FAIL** rc=1 | 2552 | 4.6 | 0 | 0 | 2 |
 | test_poi_setpieces (again, 5400 s) | 580f8a80 | **FAIL** rc=1 | 2947 | 4.1 | 0 | 0 | 1 |
+| test_biome_looks (again, alone) | 580f8a80 | **FAIL** rc=1 | 203 | 3.1 | 0 | 0 | 0 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -510,4 +511,11 @@ SUMMARY: 62/63 PASS, 1 FAIL
 ```
   FAIL world.poi_density 2: more places (60 vs 60)
 RESULT: FAIL
+```
+
+**test_biome_looks (again, alone)** @ 580f8a80 (rc=1, 203 s)
+```
+FAIL the map builds on workers in 29231 ms
+FAIL every border changes colour over >= 20 m ([6, 10, 13, 23, 25, 33, 34, 36, 37, 41, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 51, 52, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
+FAIL: 354 passed, 2 failed
 ```
