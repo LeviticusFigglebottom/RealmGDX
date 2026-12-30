@@ -265,13 +265,14 @@ func _minds_him(key: int, cure: bool, ground_m := 60.0) -> Dictionary:
 	_go(b, 3.0, AT + Vector3(0, 0, 5))
 	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.12
 	rec.hurt_by_slot = 0
-	var out := {forgot = -1.0, far = 0.0, blows = 0}
+	var out := {forgot = -1.0, far = 0.0, blows = 0, woke = false}
 	var had := _hero.hp
 	_hero.hp = 1.0e6                     # he does not fall: one who lies there is let be anyway
 	b.enemy_attack_resolved.connect(func(_e: Dictionary) -> void: out.blows += 1)
 	_go(b, 60.0, AT + Vector3(0, 0, 5), func(t: float) -> void:
 		out.far = maxf(out.far, b.cell_to_world(rec.cell).distance_to(_hero.global_position))
-		if out.forgot < 0.0 and not bool(rec.awake):
+		out.woke = out.woke or bool(rec.awake)
+		if out.forgot < 0.0 and out.woke and not bool(rec.awake):
 			out.forgot = t)
 	_hero.hp = had
 	_wild.send_away(b)
@@ -279,14 +280,16 @@ func _minds_him(key: int, cure: bool, ground_m := 60.0) -> Dictionary:
 
 
 func _gets_away() -> void:
+	var mat := StandardMaterial3D.new()
+	_hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)      # one who has a life to lose
 	var goes := _minds_him(41, true)
 	var hangs := _minds_him(41, false)
-	_ok(goes.forgot >= 0.0 and goes.forgot < 30.0 and goes.far > 15.0, "WA8 a wounded snatcher that is let be gets away and forgets him %s" % str(goes))
-	_ok(hangs.forgot < 0.0, "WA8 planted: as it was she minds him for good from the edge of her ground %s" % str(hangs))
+	_ok(goes.woke and goes.forgot >= 0.0 and goes.forgot < 30.0 and goes.far > 15.0, "WA8 a wounded snatcher that is let be gets away and forgets him %s" % str(goes))
+	_ok(hangs.woke and hangs.forgot < 0.0, "WA8 planted: as it was she minds him for good from the edge of her ground %s" % str(hangs))
 	var shut := _minds_him(42, true, 12.0)
 	var shut_was := _minds_him(42, false, 12.0)
 	_ok(shut.forgot >= 0.0 or shut.blows > 0, "WA8 one that cannot get away turns on him or gives it up %s" % str(shut))
-	_ok(shut_was.forgot < 0.0 and shut_was.blows == 0, "WA8 planted: as it was she hung there %s" % str(shut_was))
+	_ok(shut_was.woke and shut_was.forgot < 0.0 and shut_was.blows == 0, "WA8 planted: as it was she hung there %s" % str(shut_was))
 	var sp: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary).species.vrykolakas
 	var said := (ThemeData.table("monsters/species.json").species.vrykolakas.rumours as Array).any(func(l: String) -> bool: return l.contains("axe") and l.contains("hammer"))
 	_ok(said and float(sp.weak.cut) > 1.0 and float(sp.resist.crush) < 1.0, "WA9 an edge and not a hammer: said, and so")
