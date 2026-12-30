@@ -13,22 +13,26 @@
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
-**Tip of `claude/cloud-z-r29`: a73f4df05471403027f65e912b6a3b85fe042b64. NOT YET THE NAMED SHA: four pieces are missing, and all four are on the PC, whose lanes saved and stopped at 22:47 ET.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
+**Tip of `claude/cloud-z-r29`: f51a79d239f52d09476df90b16a38d44cc25637a (08:55 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
-**Missing:**
+**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. The suites they reach run now, with the first evening whole.
+
+**Missing, each joined when it is called READY:**
 | What | Whose | State |
 | --- | --- | --- |
-| Marta's old room, AUDIT_13 rows 1 and 10, the downed man who gets up again and again (FE5) | PEOPLE | `prod-people-dead2-r29` 0bf6d04134 merges without a clash; not called READY |
-| the taproom of the Flagon | ROOMS | `prod-rooms-flagon` cdee01cd90, WIP, merges without a clash |
-| a seat in the Flagon by the key | MOTION | `prod-motion-benches` e5dd246097, WIP, merges without a clash |
-| what a boss had kept, a will and a sprung trap are not told in a fight | INTERFACE | **my cure is ready on `claude/cloud-z-notices` fc8b72dad10a488f12dc97ff2938aca300467e0b, proved ((ll), (vv), (xx)): say yes, or put your own in** |
+| Marta's old room, AUDIT_13 rows 1 and 10, FE5; **T2 and T3** | PEOPLE | `prod-people-dead2-r29` |
+| the taproom of the Flagon | ROOMS | `prod-rooms-flagon` |
+| a seat in the Flagon by the key; **two free places at the tables at half past seven** (with PEOPLE) | MOTION | `prod-motion-benches` |
+| **H6**, another inn's page at the Flagon's bar | N | now |
+| the bastard longsword's cut from the left: the wrist bends to 118 degrees (80 allowed), the arm goes 1.05 voxels into the body: `test_hand_grip`, `test_arm_clear`, NEW, both from 61dfa0687f "a two-edged blade no longer turns over in a cut" (GT3, GT14); and `townsman.strike`'s row in combat_systems.json | WEAPONS | **found by the runners after the lead's list was written; lead: for this round, or batch 11?** |
 
-**Three words wanted from the lead:** N's `cloud-n-crumbs` d55976e399 (the dead cry nothing, the journal bears the journey's date; QA would take it, it merges clean, I advise yes): "yes" or "batch 11". PERF's `prod-perf-landwords` f8c51e0461, a new journey's map in half a second instead of 6 to 19: "yes" or "batch 11" (I advise yes). And the climbing perk, which gives nothing since everybody climbs (cc): for batch 11.
-**Then:** I join, run what they reach and the first evening whole, name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs` wait for that).
+T1 and T4 if they come in time. **Then:** I run what they reach and the first evening whole, and name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs`).
 
-**QA has played the four pieces together with my cure of the notices (07:08 UTC, AUDIT_13 section 7): fourteen evenings, no clash, no script error, nothing against joining; row 1 of AUDIT_13 is half done.** I still join each when its lane or the lead says READY. H6 of AUDIT_13 (another inn's page at the Flagon's bar) stands with nobody: for N, please.
+**From the runners' list `full` on the tip, NEW, for their lanes:** `test_valley_life`, three rows, from the four of the Flagon being people of the town (a1f15caa74): PEOPLE. `test_valley_soak` SOAK-06, 63 meshes of 60 allowed: PEOPLE or PERF. `test_wave9_realm_travel` WT19, two orphans after a forced reload: GT13 looks.
 
-**In:** PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
+**Batch 11, noted:** CREATURES 7a0e9e44eb, not 22d835f6ed; WORLDGEN with SLOPES by the sha the lead sends of `prod-country-b11`, I leave those four files alone; PERF has none until `prod-perf-r29d` is green (7c2fe4a9fa withdrawn); the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
+
+**In:** N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
 **The two faults of the GAME I mended in the join:** in every new journey no guard ever answered a crime of the player's (all four were out after Brannoc's old loaded dice for good: (mm), (oo)); in every journey the hero stood on guard all day beside any townsman (aa).
 
