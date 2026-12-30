@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-full_gt8 (26 answered, 19 to come, 30 December 06:09 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (26 answered, 19 to come, 30 December 06:10 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: test_out_of_the_water, test_overhaul_p6b_live_combat. Waiting: test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
@@ -10,7 +10,7 @@
 - **test_wild_country_places WC5, WC6: cured in the game;** the test file is the same.
 - **test_valley_deeds_live and test_sk_magic_law ML12: the tests now wait.** The journal is told of a story of the town once a second, and what is said while the staff is at work waits until it rests: by the lanes' own words that is meant, and the old rows looked too early. The quest and the cry do come.
 - test_overhaul_p2_perf_and_viewmodel, 165 of 166: the red one compares the realm_voxel library with its mirrored copy (`dll.realm_voxel_bin_mirror_identical`). This box builds its own Linux library: no verdict, the PC has to say.
-- test_one_money_word MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". Runs on 86ae59887d.
+- **test_one_money_word: OLD.** MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". The same words on 86ae59887d.
 - **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
