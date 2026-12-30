@@ -614,7 +614,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		if room and id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
 				and (mourner == null or int(s.call(&"opinion", id, vid)) > int(s.call(&"opinion", _pid(mourner), vid))):
 			mourner = x
-	if room and mourner == null:             # nobody there was fond of them: the nearest who is no fighter, if he sat close by
+	if room and mourner == null and not planted_sit_on:             # nobody there was fond of them: the nearest who is no fighter, if he sat close by
 		for x: ValleyResidents.Agent in about:
 			var id := _pid(x)
 			if id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \

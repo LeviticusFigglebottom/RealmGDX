@@ -351,7 +351,7 @@ func _needed_here() -> void:
 ## others has struck at the killer, or the watch bars the door; nobody who goes for him stands and stares, nobody sits or chats by the dead,
 ## and the next evening the room is itself again.
 func _nobody_stares() -> void:
-	for c: Array in [["at the table", &"odile"], ["by the bar", &"mags"], ["on the open floor", &"tobble"], ["PLANTED, no way round", &"tobble"]]:
+	for c: Array in [["at the table", &"odile"], ["by the bar", &"mags"], ["on the open floor", &"tobble"], ["PLANTED, no way round", &"odile"]]:
 		if String(c[0]) != "at the table" and not await _back_in():      # (else the watch stops him on the next evening for the last one)
 			_ok("FE11", false, "read back, and in by the door again", c[0])
 			return
