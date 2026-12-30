@@ -620,3 +620,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 06:28 UTC (running: 1230_idle_z-r29-reds_gt4 test_pack_story_play,1230_idle_z-r29-reds_gt4 test_wild_country_nests; 4 waiting)
 - heartbeat 2026-12-30 06:46 UTC (running: 1230_idle_z-r29-reds_gt4 test_war_preset_old,1230_idle_z-r29-reds_gt4 test_valley_memory_journey; 1 waiting)
 - heartbeat 2026-12-30 07:04 UTC (running: 1230_idle_z-r29-reds_gt4 test_war_brought; 0 waiting)
+- heartbeat 2026-12-30 07:05 UTC (idle check of the newest join is final; nothing running, no request open; watching the queue)
