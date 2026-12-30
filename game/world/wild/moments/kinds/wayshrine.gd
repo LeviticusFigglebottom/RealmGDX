@@ -14,8 +14,8 @@ func ready() -> void:
 		var p := post_at()
 		thing("post", p, yaw, Vector2(0.4, 0.4), 2.6, func(c: PoiCanvas) -> void:
 			c.post("timber", c.cx, c.cz, c.gy + 15, 2)
-			c.beam("timber", Vector3(0.0, 1.85, 0.0), Vector3(0.0, 1.85, 0.32))
-			c.blob("iron", Vector3(0.0, 1.6, 0.3), Vector3(0.12, 0.14, 0.12), 0.0)
+			bar(c, "timber", Vector3(0.0, 1.85, 0.0), Vector3(0.0, 1.85, 0.32))
+			lump(c, "iron", Vector3(0.0, 1.6, 0.3), Vector3(0.12, 0.14, 0.12), 0.0)
 			if num("post") == 1:
 				c.fill("lamp", c.vi(-0.06), c.vy(1.52), c.vk(0.25), c.vi(0.06), c.vy(1.62), c.vk(0.35)), true, num("post"))
 		if num("post") == 1:

@@ -8,6 +8,7 @@ extends SceneTree
 ##   PS3  planted: a walkthrough that does nothing ends nothing
 ##   PS4  a frame of it costs little: `near` and `spots` together, the mean over the play (microseconds)
 ##   PS5  no SCRIPT ERROR
+##   PS6  everything it sets down is drawn; planted: one drawn outside its canvas is caught
 ## Args: kinds=<a,b> (default all), tales=<0,1,2>, seeds=<n> (default 1: so many builds of the body)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_stage.gd -- kinds=tor
 
@@ -20,6 +21,7 @@ var fails := 0
 var lv: StageValley = null
 var pl: StagePlaces = null
 var p: Hands = null
+var shows := false                       # drawn as well (moment_shots.gd)
 
 
 class StageSession extends ValleySession:
@@ -33,6 +35,7 @@ class StageClock extends RefCounted:
 
 
 class StageWorld extends Node3D:
+	var overworld: VoxelOverworld = null        # moment_shots.gd draws with it
 	func ground_y_at(_x: float, _z: float) -> float:
 		return 0.0
 
@@ -249,16 +252,18 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 		pl.bodies.free()
 	pl.bodies = PoiBodyStand.new()
 	lv.add_child(pl.bodies)
-	pl.bodies.setup(lv.world, WildPlaces.Terrain.new(), key, false)
+	pl.bodies.setup(lv.world, WildPlaces.Terrain.new(), key, shows)
 	pl.bodies.state_of = func(_id: String) -> Dictionary:
 		return {"state": "occupied" if String((pl.wp.places[kind] as Dictionary).get("template", "")) in ["work", "dweller", "camp"] else "intact", "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "summer"}}
 	pl.bodies.set_rows(pl.plan_list)
 	pl.kept.place("p1")[PlaceMoments.TALE] = tale
 	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, float(pl.bodies.rows["p1"]["lie"]["yaw"]))
-	for i in 400:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 30000:              # it grows on a worker, by the clock and not by frames
 		pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], 12.0, 0.0)
 		if pl.bodies.is_settled("p1"):
 			break
+		OS.delay_msec(5)
 		await process_frame
 	for i in 4:
 		await physics_frame
@@ -295,6 +300,24 @@ func _run() -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	_stage()
+	var kinds: Array = Array(String(args["kinds"]).split(",")) if args.has("kinds") else PlaceMoments.kinds()
+	for kind: String in kinds:
+		for ts: String in String(args.get("tales", "0,1,2")).split(","):
+			for sd in int(args.get("seeds", 1)):
+				await _play(kind, int(ts), 101 + sd * 7)
+	_gate("PS6", pl.moments.empty.is_empty(), "everything set down is drawn", str(pl.moments.empty))
+	pl.moments.shape(pl.moments.live.values()[0], "nothing", Vector2.ONE, 1.0, func(c: PoiCanvas) -> void: c.blob("stone", Vector3.ZERO, Vector3(0.5, 0.5, 0.5)), false).free()
+	_gate("PS6p", pl.moments.empty.size() > 0 and pl.moments.empty[-1].ends_with("nothing"), "planted: a thing drawn in metres, outside its canvas, is caught")
+	_gate("PS5", trap.count == 0, "no SCRIPT ERROR", str(trap.lines.slice(0, 5)))
+	print("test_place_moments_stage: %d/%d passed" % [checks - fails, checks])
+	pl.moments.clear()
+	lv.queue_free()
+	await process_frame
+	quit(1 if fails > 0 else 0)
+
+
+func _stage() -> void:
 	PoiBody.warm()
 	lv = StageValley.new()
 	root.add_child(lv)
@@ -307,20 +330,10 @@ func _run() -> void:
 	pl = StagePlaces.new()
 	pl._lv = lv
 	pl.moments = StageMoments.new(pl)
+	pl.moments.prove = true
 	p = Hands.new()
 	p.t = self
 	p.v = lv
-	var kinds: Array = Array(String(args["kinds"]).split(",")) if args.has("kinds") else PlaceMoments.kinds()
-	for kind: String in kinds:
-		for ts: String in String(args.get("tales", "0,1,2")).split(","):
-			for sd in int(args.get("seeds", 1)):
-				await _play(kind, int(ts), 101 + sd * 7)
-	_gate("PS5", trap.count == 0, "no SCRIPT ERROR", str(trap.lines.slice(0, 5)))
-	print("test_place_moments_stage: %d/%d passed" % [checks - fails, checks])
-	pl.moments.clear()
-	lv.queue_free()
-	await process_frame
-	quit(1 if fails > 0 else 0)
 
 
 func _play(kind: String, tale: int, key: int) -> void:
