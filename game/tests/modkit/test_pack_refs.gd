@@ -5,7 +5,7 @@ extends SceneTree
 ##   R2  the base prices mod_lint reckons by are the game's own (ValleySurfaces.BASE_PRICES)
 ##   R3  the title says a line when a pack that is turned on could not be used, or not whole; and none when all is well
 ##   R4  the Mods page, reached and worked by keys from the title: where the folder lies on this disk, a button that opens it
-##       (without a screen it opens nothing and names the folder), and which of a pack's rows wait for the wide country
+##       (without a screen it opens nothing and names the folder), and which of a pack's rows a journey without the country would lack
 ##   Planted: with the rule off the unicorn errand is on offer; the line is not there once the broken pack is off
 ##   godot --headless --path game --script res://tests/modkit/test_pack_refs.gd   (exit = failures)
 
@@ -129,7 +129,12 @@ func _go() -> void:
 	d.look()
 	var all := "\n".join(PackedStringArray(d.seen.keys())).replace("\u200b", "")
 	u.check(all.contains(_mods), "R4: it says where the folder lies: %s" % _mods, all if not all.contains(_mods) else "")
-	u.check(all.contains("wide country") != RegionSwitch.on(), "R4: and which rows wait for the wide country (none, when the next journey has it)")
+	var where := "met in the country round the town"
+	u.check(all.contains(where) != RegionSwitch.on(), "R4: and which rows the next journey would not have, for want of a country (none, when it has one)")
+	OS.set_environment("REALM_REGION", "0")
+	var none := DataPacks.wide_country({"biomes/x.json": "", "monsters/species.json": ""})
+	OS.set_environment("REALM_REGION", "")
+	u.check(none.begins_with("land, beasts: " + where) and DataPacks.wide_country({"biomes/x.json": ""}) == "", "R4 planted: a next journey without a country would be told: %s" % none)
 	var b: Button = null
 	for x: Node in menu.mod_manager.find_children("*", "Button", true, false):
 		if (x as Button).is_visible_in_tree() and (x as Button).text == UiPanelModel.shared_strings().tr_key("ledger.verb.open_mods_folder"):

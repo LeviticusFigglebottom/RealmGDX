@@ -1,5 +1,61 @@
 # REACH: the second theme (`prehistoric`) from Title to the walked world (B5 / M10)
 
+## 00. 30 December: outside the camp, and what still belongs to the first theme (branch `claude/cloud-t-r29`)
+
+**What was wrong.** Beyond the last tent stood the default valley's three wolves and three stags. They were real, and nothing in the camp
+knew of them: the player had bare hands, a dead deer was worth nothing, no place out there had a name. A blow at a clansman was
+told in the words of a town with a watch.
+
+**What a player can do now**, all by keys, all of it data on a small generic part (`ThemeQuarry`, `ThemeLife.give_gear`, `ThemeLife.wrong`,
+`"found"` in `world_sites.json`):
+
+| | Where | What |
+|---|---|---|
+| Spears | the knapping stone (`forge_yard`), "Look over the points on the stone" | a long spear and three throwing-spears, lent once; another for a flint core. Made without a forge: no smith, no metal in their names |
+| The hunt | the deer hollow, about (138, 92), half a minute's run south-east | the hollow is found once and remembered. Crouched he gets to 8 m; two throws bring a stag down. The key cuts it up: 90 minutes, three bundles of meat. The herd is whole again after four mornings |
+| The fight | where the wolves lie up, about (118, 136) | the three wolves against the long spear: 18 to 27 blows, 15 to 36 of 100 health left (two runs); without locking on, he lost. Their teeth are Kael's: a string of amber |
+| A place | the old stones at (136, 152) | found, walked round, something left in the bowl |
+| A wrong | the camp | a blow: "The talk at the fire has stopped." Nira takes a gift for it. A killing: four hides laid before the lodge, she asks for no work till then, and people say so. Who keeps a place of the camp cannot be killed |
+
+People ask and answer about all of it (where the deer stand, where the wolves sleep), and speak of it afterwards. F5 and F9 keep the dead dead.
+
+**Two faults a player would have met, cured:**
+- **A turf house caught him for good.** Its doorway was lower than he is: walking from the great fire to Nira he pushed in and no key got
+  him out. A hide hangs in the doorway of every small dwelling now (`"door_hide"` of a cone or a dome).
+- **Whoever followed a dead clansman was called Thirza Stroud.** `overrides/ai/town_lives.json` has the theme's names.
+
+**What still spoke like the first theme, cured in words and data:**
+
+| | Was | Now |
+|---|---|---|
+| New Journey's page | six worlds of realms and lords, their forecast, "about 40 settlements", rules on notices, toll-takers, trade | none of it is offered (`new_journey:world`, and a list of the rules that do something in the camp). The page names the setting |
+| After a blow | "the cry reaches ... of the watch", warrants | the theme's `wrongs` |
+| The guard's call | "Enough! In the name of the watch!" | "Enough! We do not do that here!" |
+| Calls across the camp | "Gate's shut", "Are you a knight?", "A copper says that crow goes first." | 79 kinds of call in the clan's own words (`dialogue/barks.json`) |
+| The key help, F1 | a map, spells, a pocket to pick, a character page | only keys that answer in the camp |
+| Sound | a bell struck the hours over a camp with no belfry; the knapper rang on an anvil | no bell; stone on stone (`overrides/audio/people.json`) |
+| The guests' chest of the Flagon | an oak chest with iron bands by the long hearth | not there |
+
+**The Flagon's new hall** (its bar, pots, cask, guest book, dice, singer): not offered and not met; the camp's sweep finds no word of it.
+
+**For the PC, bodies and pictures of the first theme that are still seen or heard there** (read from the code, not looked at):
+1. The long spear and the throwing-spears are the default theme's models, with a forged head. Wanted: flint, bone and sinew.
+2. People and the hero wear the default town's cloth. Ukko's basket, the mugs at the hearth and the props in hands are the town's.
+3. The hero's own portrait and dress on the inventory page.
+4. The lean-to in the hollow and the wolves' ring of stones reuse camp buildings. A den, bones and trodden earth would say more.
+5. The river landing with its lamp post; the roads' surface; wild flowers and field plants of the farmland on the "eastern slopes".
+6. The music is the score of the default people (lute, pipes, strings).
+7. The hides in the doorways are new: do they read as a door by day and with the fire behind them?
+
+**Seen, not cured:** a struck man's cry is joined to his quirk ("Mother! Not that there's a hide in it for me."), in both themes; the
+rule "One life, one save" speaks of an heir, whom the camp has not; the advanced page's "What these rules will grow" still counts
+settlements.
+
+**To photograph** (seed 9, Prehistoric): the knapping stone at the start; the hollow from the lean-to at (138, 92) with the stags; a stag
+down and the spear in it; the wolves at (105, 133) at dusk; the old stones; a tent's doorway by day and at 21:00.
+
+**Proof:** `test_camp_wild_e2e`, `test_camp_wrong_e2e`, `test_camp_no_trap` (red on the old houses), and a new row in `test_camp_e2e`.
+
 ## 0. Now: a small world of its own (row 14, branch `claude/cloud-t-world2`)
 
 Sections 1 to 6 below are the earlier parts, kept as history. Where they differ from this section, this one is true:
@@ -103,7 +159,7 @@ With one setting left the row is not shown.
   player here: the rumour, chronicle, ledger and codex pages are not offered.
 - New Journey's first page (presets, rules, the forecast) speaks in the default theme's words before Begin, but of no coin.
 - The country beyond the camp is off (`country: false`): no roads out, no other settlement, no dungeon.
-- Only wolves are a danger, and only to the racks. After the fifth day the clan's work repeats; the store goes on.
+- (Until 30 December only wolves were a danger, and only to the racks: see section 00.) After the fifth day the clan's work repeats; the store goes on.
 - The other half of each day's choices is proved by the rules (`test_camp_days_e2e` W8), not walked by keys.
 - The river landing by the weir is still the default town's jetty, with its lamp post.
 - On a fresh start of the game the Title's Continue line names a camp save by the record ("Belorgard", "Ciderfall"):

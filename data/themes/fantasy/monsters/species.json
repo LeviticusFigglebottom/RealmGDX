@@ -24,6 +24,15 @@
     "They won't touch a grave that's had the words said over it."
    ]
   },
+  "wild_boar": {
+   "name": "Wild Boar",
+   "plural": "Wild Boars",
+   "collective": "sounder",
+   "blurb": "The ridge of hair goes up before the head goes down.",
+   "rumours": [
+    "Striped piglets by the oak ride. Where they are, she is."
+   ]
+  },
   "dire_boar": {
    "name": "Dire Boar",
    "plural": "Dire Boars",
@@ -32,6 +41,15 @@
    "rumours": [
     "The boars have rooted up half of {settlement}'s fields.",
     "There's to be a boar hunt at {settlement}; the lord's paying in ale."
+   ]
+  },
+  "brown_bear": {
+   "name": "Brown Bear",
+   "plural": "Brown Bears",
+   "collective": "sloth",
+   "blurb": "Stands up to look at you. Back away now, slowly.",
+   "rumours": [
+    "A sow with two cubs by the berry slope. Give her the road."
    ]
   },
   "cave_bear": {

@@ -149,6 +149,11 @@ func names_kind(symbol: String, kind: String) -> bool:
 	return (_kinds_named[symbol] as Dictionary).has(kind)
 
 
+## Whether the lexicon has a word for this token.
+func has_word(token: String) -> bool:
+	return _lex_index.has(token)
+
+
 func has_symbol(name: String) -> bool:
 	return symbols.has(name)
 
@@ -810,6 +815,8 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			continue
 		if id == "address_tag" and not bool(opts.get("address", true)):
 			continue
+		if bool(opts.get("bare", false)) and String(tr.op) in ["prefix", "suffix", "interject", "address", "quirk_interject"]:
+			continue                    # a cry is the cry alone: nothing before it and nothing after it
 		if not eval_pred(String(tr.when), ctx):
 			continue
 		if tr.has("unless") and eval_pred(String(tr.unless), ctx):

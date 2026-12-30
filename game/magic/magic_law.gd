@@ -93,9 +93,23 @@ static func regime_in(session: Object, school: String) -> String:
 	return regime_for(String(_Knobs.overrides_of(session).get(KNOB, "culture")), culture, school)
 
 
+## The law of the ground he stands on: a country town's own people's (a town of the wellfolk fears Storm), else Belorgard's.
+static func regime_here(lv: Node, school: String) -> String:
+	var life := ValleyLawLife.of(lv)
+	var towns := life.towns_of(lv) if life != null else null
+	var tw: SettlementCrowd.Town = towns.town(int(towns.here().sid)) if towns != null and not planted_one_law else null
+	if tw == null:
+		return regime(lv, school)
+	return regime_for(String(_Knobs.overrides_of(lv.get(&"session")).get(KNOB, "culture")), String(tw.rec.get("culture", "hearthfolk")), school)
+
+
+static var planted_one_law := false           # tests: every town keeps Belorgard's law, as until 30 December
+
+
 ## What the law here says of this recipe in this slot's hand: {regime, crime}. The bridge's `law_fn` (SpellCraft.law_of).
-static func judge(c: SpellCraft, slot: int, recipe: Dictionary) -> Dictionary:
-	var reg := regime_in(c.session, String(recipe.get("substance", "")))
+static func judge(c: SpellCraft, slot: int, recipe: Dictionary, reg := "") -> Dictionary:
+	if reg == "":
+		reg = regime_in(c.session, String(recipe.get("substance", "")))
 	return {"regime": reg, "crime": verdict(reg, recipe, c.licensed(slot))}
 
 
@@ -174,15 +188,19 @@ static func eyes(rows: Array, pos: Vector3, radius: float) -> Array:
 
 ## Called once for every spell that leaves a player's hand (ValleyMagicLife.left_hand). `pos`: where it left it; `to`: its mark.
 ## Returns {what, form, crime, regime, witnesses, rec}; what: "lawful" | "outside" | "practice" | "defence" | "unseen" |
-## "warned" | "charged" | "on_site" (the bridge already made it a deed).
-static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: Dictionary, to := Vector3.INF) -> Dictionary:
+## "warned" | "charged" | "on_site" (the bridge already made it a deed) | "harm" (it strikes somebody of the town, `harms`: the
+## wound is the deed, as after a blade, and TownFighters has it written down).
+static func on_cast(lv: Node, slot: int, recipe: Dictionary, pos: Vector3, res: Dictionary, to := Vector3.INF, harms := false) -> Dictionary:
 	var out := {"what": "lawful", "form": String(recipe.get("form", "")), "crime": "", "regime": "free", "witnesses": [], "rec": {}}
 	var c := ValleyMagicLife.craft(lv)
 	if c == null:
 		return out
-	var j := judge(c, slot, recipe)
+	var j := judge(c, slot, recipe, regime_here(lv, String(recipe.get("substance", ""))))
 	out.merge(j, true)
 	var crime := String(j["crime"])
+	if harms:
+		out["what"] = "harm"
+		return out
 	if crime == "":
 		return out
 	if bool((res.get("exec", {}) as Dictionary).get("law_deed", false)):

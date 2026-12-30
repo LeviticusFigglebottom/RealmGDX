@@ -8,6 +8,8 @@ extends SceneTree
 ##   KE6 today's builder makes a level one can walk through of every one of those old plans
 ##   KE4 saved again and loaded: the same plan, now out of the save itself
 ##   KE5 a place entered today keeps today's plan, also under a later planner
+##   KE8 a plan of a kind nobody knows (a mod's, and the mod is off) gives way to today's, and the save keeps it; known again, it
+##       is back (planted_strange: laid all the same). Whoever was down there is told apart once each way: his spot is another level's
 ## Plant `-- --plant=ignore` (nobody asks the record by which planner it was made): KE3, KE4 and KE5 must go red;
 ## `wide` (the old rooms cleared as wide as today's): KE6 red.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_kept.gd
@@ -44,6 +46,7 @@ func _run() -> void:
 		_walked(rev2)
 		await _playtest(rev2)
 	_marks()
+	_gone()
 	print("SUMMARY test_site_kept: %d passed, %d failed" % [_p, _f])
 	quit(int(_f > 0))
 
@@ -142,6 +145,28 @@ func _loaded(shared: Variant, mine: Variant) -> ValleySession:
 ## Which build wrote a save.
 func _marks() -> void:
 	_ok("KE7", SiteKept.rev_of({"world_seed": 5}) == 1 and SiteKept.rev_of({"home_land_seed": 1}) == 2 and SiteKept.rev_of({"home_land_seed": 1, "site_plans_rev": 1}) == 1, "a save of the 21st, of the 23rd, and one of the 21st saved again since are told apart")
+
+
+func _gone() -> void:
+	var vs := DelveBotRun.boot("")
+	var save := SiteDungeonSave.of(vs)
+	var p := SiteDungeonPlanner.plan(_records()[0], DungeonRoster.resolve_knobs({}))
+	p["kind"] = "no_such_kind"
+	save.visit_level(0, "kept_0", 0)
+	save.kept["kept_0"] = {"rev": SiteKept.REV, "plan": SiteKept.pack(p)}
+	var off := String((_roster(vs).plans_by_site_id["kept_0"] as Dictionary).kind)
+	var told := save.moved.has("kept_0")
+	var vs2 := _again(vs)
+	var again := String((_roster(vs2).plans_by_site_id["kept_0"] as Dictionary).kind)
+	var save2 := SiteDungeonSave.of(vs2)
+	_ok("KE8", off == "barrow" and told and again == "barrow" and save2.moved.is_empty() and String(save2.kept["kept_0"].plan) == String(save.kept["kept_0"].plan),
+		"a kind nobody knows: a %s stands there, told once (%s); saved and loaded a %s, not told again (%s), the plan still kept" % [off, told, again, save2.moved])
+	var vs3 := _again(vs2)
+	SiteKept.planted_strange = true
+	var back := String((_roster(vs3).plans_by_site_id["kept_0"] as Dictionary).kind)
+	SiteKept.planted_strange = false
+	var save3 := SiteDungeonSave.of(vs3)
+	_ok("KE8", back == "no_such_kind" and save3.moved.has("kept_0") and not (save3.kept["kept_0"] as Dictionary).has("away"), "its kind is known again: its own plan is back (%s), and told once" % back)
 
 
 func _playtest(rev: int) -> void:

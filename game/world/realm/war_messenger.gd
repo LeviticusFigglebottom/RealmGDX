@@ -512,7 +512,7 @@ func _near() -> Person:
 		if d <= best_d:
 			best_d = d
 			best = p
-	return best if best != null and not ValleyKeyGate.yields(_host(), best_d) else null
+	return best if best != null and not ValleyKeyGate.yields(_host(), best_d, "", false, ValleyKeyGate.looks_at(_host(), best.pos)) else null
 
 
 func _has_word(slot: int, p: Person) -> bool:

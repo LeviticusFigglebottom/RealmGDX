@@ -5,12 +5,15 @@ extends "res://actors/player/tests/test_take_seat.gd"
 ##   SA2  without one: both hands lie on the thighs, not in them, with a sword at the hip and without
 ##   SA3  on the way down and up no hand goes faster than a man's hand does (4 m/s) or through the board
 ##   SA4  the people's other hand too as they drink and talk (ResidentPoses)
+##   SA6  a hand on the table is a hand laid down: palm and finger pads on the wood (4 mm in it to 9 mm over it), the fingers level and
+##        ahead, the wrist bent no more than WRIST degrees                                 (planted: the half closed hand it was)
 ##   SA5  planted: the arms as they were, and SA1 and SA2 are red
 ##   godot --headless --path game --script res://actors/player/tests/test_seated_arms.gd
 
 const V := 1.0 / 16.0
 const TOP_Y := 0.875
 const EDGE_Z := 0.406
+const WRIST := 40.0
 
 
 func _seat_room(table: bool) -> Vector3:
@@ -31,6 +34,16 @@ func _sit(table: bool, sword := true) -> RigActor:
 	await _wait(a, 0.2)
 	a.take_seat(at, 0.0, 0.0)
 	await _wait(a, 4.6)
+	var cam := Camera3D.new()              # somebody looks at him, or his rig lets the near body go again
+	a.add_child(cam)
+	cam.position = Vector3(0.0, 1.4, 2.0)
+	cam.make_current()
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:          # (his near body, made in the background)
+		await process_frame
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	await _wait(a, 0.2)
 	return a
 
 
@@ -48,12 +61,29 @@ func _by_table(a: RigActor, at: Vector3) -> PackedStringArray:
 		var over := h[0].y - TOP_Y
 		if h[0].z - at.z < EDGE_Z or over < 0.012 or over > 0.07:
 			bad.append("%s: %.3f m past the edge, %.3f over the board" % [s, h[0].z - at.z - EDGE_Z, over])
-		for i in 11:
-			var p := h[3].lerp(h[2], i / 10.0)
-			if p.z + 0.03 > at.z + EDGE_Z and p.y < TOP_Y + 0.035:
-				bad.append("%s: the forearm %.3f m in the board" % [s, TOP_Y + 0.035 - p.y])
-				break
+		var arm := _drawn(a.rig, s)
+		var deep := 0.0
+		for p in arm:
+			if p.z > at.z + EDGE_Z:
+				deep = maxf(deep, minf(TOP_Y - p.y, p.z - at.z - EDGE_Z))
+		if arm.size() < 50 or deep > 0.004:
+			bad.append("%s: the forearm or the hand %.4f m in the board (%d drawn corners)" % [s, deep, arm.size()])
 	return bad
+
+
+## The corners of his forearm, sleeve and all, and of the hand he shows, as they are drawn (world).
+func _drawn(rig: VoxelRig, s: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var ours := [FigureOps.bone_index(StringName("lower_arm_" + s)), FigureOps.bone_index(rig._shown.get(StringName("hand_" + s), &""))]
+	for sk in rig.skins:
+		var arr := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var on: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var per := on.size() / maxi(v.size(), 1)
+		for i in v.size():
+			if ours.has(on[i * per]):
+				out.append(rig.global_transform * rig.drawn_bone(on[i * per]) * v[i])
+	return out
 
 
 ## A hand's middle or its knuckles within the board (0.875 m, 8 cm thick), or within 2 cm of it from beneath.
@@ -67,6 +97,33 @@ func _in_board(a: RigActor, at: Vector3) -> int:
 				print("    %s in the board at %s, k %.2f, phase %d" % [s, (p - at).snappedf(0.001), a.bench.k, a.bench.phase])
 				return 1
 	return 0
+
+
+## [the lowest of the hand as drawn over the board, the lowest of its last finger joints, m; how far its fingers rise, the wrist's bend, degrees]
+func _laid(rig: VoxelRig, s: String, shape := &"flat") -> Array[float]:
+	var h := rig.bones[StringName("hand_" + s)] as Node3D
+	var mesh := HandMesh.build(shape, s == "r", 1.0, &"skin")
+	var low := INF
+	var tips := INF
+	for v in mesh.verts:
+		if v.y < -0.03:                                              # (the wrist's stub is in the sleeve, before the edge)
+			var y := (h.global_transform * v).y - TOP_Y
+			low = minf(low, y)
+			if v.y < -0.15:
+				tips = minf(tips, y)
+	var on := -h.global_basis.orthonormalized().y
+	var fore := -(rig.bones[StringName("lower_arm_" + s)] as Node3D).global_basis.orthonormalized().y
+	return [low, tips, rad_to_deg(asin(on.y)), rad_to_deg(on.angle_to(fore))]
+
+
+func _lies(rig: VoxelRig, shape := &"flat") -> PackedStringArray:
+	var bad := PackedStringArray()
+	for s: String in ["r", "l"]:
+		var q := _laid(rig, s, shape)
+		print("    %s: lowest %.1f mm over the board, the finger tips %.1f; the fingers rise %.0f degrees, the wrist bends %.0f" % [s, q[0] * 1e3, q[1] * 1e3, q[2], q[3]])
+		if q[0] < -0.004 or q[1] > 0.009 or absf(q[2]) > 8.0 or q[3] > WRIST:
+			bad.append(s)
+	return bad
 
 
 func _on_thighs(rig: VoxelRig) -> PackedStringArray:
@@ -84,12 +141,16 @@ func _on_thighs(rig: VoxelRig) -> PackedStringArray:
 
 func _run() -> void:
 	print("test_seated_arms")
+	FigureModel.enabled = true
 	_root3 = Node3D.new()
 	root.add_child(_root3)
 	var a := await _sit(true)
 	var at := a.bench.at
 	var bad := _by_table(a, at)
 	_ok("SA1", bad.is_empty() and a.on_seat(), "hands on the table's edge: %s" % [bad])
+	var laid := _lies(a.rig)
+	_ok("SA6", laid.is_empty() and a.rig._shown.get(&"hand_r") == &"hand_r_flat" and a.rig._shown.get(&"hand_l") == &"hand_l_flat", "both hands lie flat on it %s, drawn as %s, %s" % [laid, a.rig._shown.get(&"hand_r"), a.rig._shown.get(&"hand_l")])
+	_ok("SA6", _lies(a.rig, &"bow").size() == 2, "planted, the half closed hand")
 	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= EDGE_Z else 0.0
 	var plan := TableSets.plan([{"key": "x", "pos": Vector3.ZERO, "yaw": 0.0}], flat, 12.5, "hearthfolk", 2, 4)
 	var hit := PackedStringArray()
@@ -128,6 +189,13 @@ func _run() -> void:
 		var off := _on_thighs(c.rig)
 		_ok("SA2", off.is_empty(), "hands on the thighs, %s: %s" % ["a sword at his hip" if sword else "nothing at his hip", off])
 		if not sword:
+			var plain := RigAnimator.new(c.anim.style)
+			plain.sit = &"sit"
+			for i in 90:
+				plain.evaluate(DT)
+			c.rig.set_pose(plain.evaluate(DT))
+			var both := _on_thighs(c.rig)
+			_ok("SA4", both.is_empty(), "who only sits has both hands on the thighs: %s" % [both])
 			for kind: StringName in [&"sit_drink", &"sit_talk"]:
 				c.rig.set_pose(ResidentPoses.apply(c.anim.evaluate(0.0).duplicate(), kind, 3.5))
 				var left := _on_thighs(c.rig)

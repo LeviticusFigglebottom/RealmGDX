@@ -4,7 +4,9 @@ extends RefCounted
 ## compass can point there; a step with no place says so on purpose). QuestGoal.place asks here first.
 ##   of(lv, slot, e)   {} when the journal entry `e` is none of these (QuestGoal knows the others);
 ##                     {"at": {pos, person, tall}} its place now; {"at": {}, "why": word} none now, and why:
-##                     "indoors" / "away" whoever it is about cannot be met now, "no_way" a town no road leads to
+##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to. Whoever is at home
+##                     has their own door for a place, and the word "indoors" beside it
+##   people(lv, slot, e)  the residents (their keys) an errand's present step can be done with; [] for every other entry
 ##   why_none(...)     the same word for any entry whose place is empty, "" when nobody can say: the gate's fault
 ##                     (tests/ui/test_quest_where.gd)
 ## Reads the world when asked and keeps nothing. Per player slot; no singletons.
@@ -13,6 +15,7 @@ const WATCH_PROMISE := "watch_promise_"
 const PATROL := "road_patrol"
 
 static var planted_giver := false          # tests: the old rule, whoever gave it
+static var planted_no_door := false        # tests: as it was, no mark while they are at home
 
 
 static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
@@ -25,6 +28,14 @@ static func of(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		return _plea(lv, run)
 	if ValleyErrands.is_errand_quest(qid):
 		return _errand(lv, s, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX))
+	for j: Dictionary in WaysDown.jobs():                    # the work under the hills: who asks for it, the door, the thing down there
+		if qid == WaysDown.quest_id(String(j["id"])):
+			var to := ValleyWaysDown.goal_of(lv, String(j["id"])) if not AwayTown.is_away(s) else Vector3.INF
+			if to == Vector3.INF:
+				return {"at": {}, "why": "away"}
+			return {"at": {"pos": to} if ValleyWorld.in_dungeon(to) else _ground(lv, to)}
+	if String(e.get("quest_kind", "")) == ThemeLife.QUEST_KIND:
+		return _theme_work(lv, s, slot)
 	if qid.begins_with(HamletBook.QUEST):
 		return ValleyHamlets.quest_at(lv, slot, qid)
 	if qid.begins_with(WATCH_PROMISE):
@@ -48,23 +59,57 @@ static func _plea(lv: Node, run: Dictionary) -> Dictionary:
 	return {"at": {"pos": vp.spot(lv, run, role), "person": there, "tall": 1.7 if there else 0.0}}
 
 
+static func people(lv: Node, slot: int, e: Dictionary) -> Array:
+	var s := lv.get(&"session") as ValleySession
+	var qid := String(e.get("quest_id", ""))
+	return _keys(s, slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)) if s != null and ValleyErrands.is_errand_quest(qid) else []
+
+
 static func _errand(lv: Node, s: ValleySession, slot: int, id: String) -> Dictionary:
+	var keys := _keys(s, slot, id)
+	return _with(lv, keys) if not keys.is_empty() else {}      # none: the board's own, or goods to buy: a stall, then the board (QuestGoal)
+
+
+static func _keys(s: ValleySession, slot: int, id: String) -> Array:
 	var book := s.quest_board.errand_book() if s.quest_board != null else null
 	var r := book.row(id) if book != null else {}
 	if r.is_empty():
-		return {}
+		return []
 	if r.has("ways"):
 		var st := book.asked_state(slot, id)
 		var step: Dictionary = r.get("step", {})
 		if not step.is_empty() and not bool(st.get("step", false)):
-			return _with(lv, [String(step["at"])])
-		return _with(lv, (r["ways"] as Array).map(func(w: Dictionary) -> String: return String(w["at"])))
+			return [String(step["at"])]
+		return (r["ways"] as Array).map(func(w: Dictionary) -> String: return String(w["at"]))
 	if not r.has("giver"):
-		return {}                                            # the board's own: a stall, then the board (QuestGoal)
+		return []
 	if book.goal_met(slot, id):
-		return _with(lv, [String(r["giver"])])
+		return [String(r["giver"])]
 	var tell := String((r["goal"] as Dictionary).get("tell", ""))
-	return _with(lv, [tell]) if tell != "" else {}           # goods to buy: a stall (QuestGoal)
+	return [tell] if tell != "" else []
+
+
+## The work of a theme's own days: where its good is to be had until he carries enough, then the nearest place it can be ended at.
+static func _theme_work(lv: Node, s: ValleySession, slot: int) -> Dictionary:
+	var ts := ThemeSites.of(lv)
+	var w := ThemeLife.in_hand(s, slot)
+	if ts == null or w.is_empty():
+		return {}
+	var good := "" if ThemeLife.carries(s, slot, w) else String((w["need"] as Dictionary).get("good", ""))
+	var hero := (lv.get(&"player_actor") as Node3D).global_position
+	var best := Vector3.INF
+	for pass_: int in 2:
+		for t: Dictionary in ts.sites:
+			var id := String(t["id"])
+			if not ts.shown(t) or not (String(((t.get("spec", {}) as Dictionary).get("gather", {}) as Dictionary).get("good", "")) == good if good != "" else not ThemeLife.ends_at(s, slot, id).is_empty()):
+				continue
+			var at := ts.spot_of(t)
+			if best == Vector3.INF or at.distance_squared_to(hero) < best.distance_squared_to(hero):
+				best = at
+		if best != Vector3.INF or good == "":
+			break
+		good = ""                                          # to be had nowhere here: where it is to be brought
+	return {"at": _ground(lv, best)} if best != Vector3.INF else {"at": {}, "why": "away"}
 
 
 ## The nearest of these residents who can be met now; when none can, why.
@@ -73,18 +118,19 @@ static func _with(lv: Node, keys: Array) -> Dictionary:
 	var res := (ai as Object).get(&"residents") as ValleyResidents if is_instance_valid(ai) else null
 	var hero := lv.get(&"player_actor") as Node3D
 	var best: ValleyResidents.Agent = null
-	var why := "away"
+	var home: ValleyResidents.Agent = null
 	for k: String in keys:
 		var a := res.agent(k) if res != null else null
 		if a == null or a.phase == ValleyResidents.PH_AWAY:
 			continue
 		if a.phase == ValleyResidents.PH_INDOORS:
-			why = "indoors"
+			if home == null and not planted_no_door:
+				home = a
 			continue
 		if best == null or a.pos.distance_squared_to(hero.global_position) < best.pos.distance_squared_to(hero.global_position):
 			best = a
 	if best == null:
-		return {"at": {}, "why": why}
+		return {"at": {"pos": home.pos, "at_home": home.speaker}, "why": "indoors"} if home != null else {"at": {}, "why": "away"}      # his own door
 	return {"at": {"pos": best.pos, "person": true, "tall": (best.rig.height if best.rig != null else 1.7) * (0.74 if best.seated else 1.0)}}
 
 

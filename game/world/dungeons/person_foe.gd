@@ -7,6 +7,7 @@ extends RefCounted
 ## (headless, no extension), the band's creature-kit crowd draws him, one call for them all.
 
 const REL := "monsters/people.json"
+const HandLineT := preload("res://creatures/hand_line.gd")
 const NEAR_M := 38.0                  # he is a person inside this ...
 const FAR_M := 44.0                   # ... and one of the crowd outside this
 const BUILD_M := 60.0                 # his figure is asked for inside this, let go outside DROP_M
@@ -31,7 +32,10 @@ var _task := -1
 var _clip := ""
 var _swing := -1
 var _accum := 0.0
+var _at := Vector3.INF                    # where he stood when he was last posed
 var _hands := 1
+var line: HandLineT = null               # the chain or rope that hangs from the fists (`line` in the row)
+var _act_s := 0.0                         # seconds in the clip he is in
 
 
 static func rows() -> Dictionary:
@@ -39,6 +43,11 @@ static func rows() -> Dictionary:
 		var v: Variant = DataRoot.load_json(REL)
 		_doc = (v as Dictionary).get("species", {}) if v is Dictionary else {}
 	return _doc
+
+
+## The clips a dead one of this look may still show instead of falling (as `ends` in a creature's own file).
+static func ends(species: String, look: String) -> Array:
+	return ((rows().get(species, {}) as Dictionary).get(look, {}) as Dictionary).get("ends", []) as Array
 
 
 ## Is this species drawn as people here and now?
@@ -193,6 +202,9 @@ func _raise() -> void:
 		var off := AiProps.make_prop(StringName(String(row["off"])))
 		if off != null:
 			rig.hold(&"weapon_l", off)
+	if row.get("line", false):
+		line = HandLineT.new()
+		rig.add_child(line)
 	anim.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 	_clip = ""
 
@@ -203,6 +215,9 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	rig.transform = xf
 	var k := float(row.get("scale", 1.0))
 	rig.scale = xf.basis.get_scale() * k
+	var told := StringName(clip.trim_suffix("2") if clip != "reassemble" else clip)
+	if PersonActs.has(told):                                  # where the act has carried him, posed anew or not
+		rig.transform = PersonActs.placed(rig.transform, told, clampf(phase, 0.0, 1.0))
 	_accum += dt
 	if metres > FINE_M and _accum < 0.1 and clip == _clip:
 		return
@@ -212,11 +227,13 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var base := clip.trim_suffix("2") if clip != "reassemble" else clip
 	var was := _clip
 	_clip = clip
-	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run"] else 0.0
-	anim.local_vel = Vector3(0, 0, anim.speed)
+	_act_s = _act_s + step if was == clip else 0.0
+	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run", "wades"] else 0.0
+	anim.local_vel = _way(xf, step) * anim.speed
+	anim.heading = atan2(xf.basis.z.x, xf.basis.z.z)       # he steps round where he stands (RigAnimator._turn_round)
 	anim.sprint_blend = 1.0 if base == "run" else 0.0
-	anim.sit = &"sit_ground" if base in ["rest", "feed"] else &""
-	anim.ready = not (base in ["rest", "feed", "stand", "walk"]) or was in ["rear", "rear2", "strike", "strike2"]
+	anim.sit = &"sit_ground" if base in ["rest", "feed"] else (&"sit" if base == "sits" or base == "gets_up" and phase < 0.18 else &"")
+	anim.ready = not (base in ["rest", "feed", "stand", "walk", "sits", "hangs", "pulled_up", "lets_go"] or base == "gets_up" and phase < 0.8) or was in ["rear", "rear2", "strike", "strike2"]
 	match base:
 		"rear", "strike":
 			if swing != _swing:
@@ -263,8 +280,23 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 				var l := xf.basis.inverse() * from if from != Vector3.ZERO else Vector3(0, 0, -1)
 				anim.hit_react(l, 0.8)
 	var pose := anim.evaluate(step)
+	if PersonActs.has(base):
+		var ph := clampf(phase, 0.0, 1.0)
+		PersonActs.lay(pose, StringName(base), ph, _act_s)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
+	if line != null:
+		line.follow(rig, clip, phase)
+
+
+## The way he goes against his own front: who backs off from somebody steps backwards. Forward where he has not moved.
+func _way(xf: Transform3D, s: float) -> Vector3:
+	var went := xf.origin - _at
+	_at = xf.origin
+	went.y = 0.0
+	if s <= 0.0 or not went.is_finite() or went.length() > 1.5 or went.length() < 0.15 * s:
+		return Vector3.BACK
+	return (xf.basis.orthonormalized().inverse() * went).normalized()
 
 
 ## The figure's render layers follow the crowd's (a level's bodies are drawn with the rooms).
@@ -279,6 +311,7 @@ func _free_rig() -> void:
 	if rig != null and is_instance_valid(rig):
 		rig.queue_free()
 	rig = null
+	line = null
 	anim = null
 	fsm = null
 	shown = false
@@ -292,4 +325,5 @@ func free_all() -> void:
 	if rig != null and is_instance_valid(rig):
 		rig.free()
 	rig = null
+	line = null
 	shown = false

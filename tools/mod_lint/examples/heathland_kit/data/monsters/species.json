@@ -1,0 +1,45 @@
+{
+ "species": {
+  "smoulderback": {
+   "archetype": "heath_smoulderer",
+   "tone": {
+    "whimsy": 0.6,
+    "dread": 0.4
+   },
+   "hooks": [],
+   "loot": [
+    {
+     "item": "cinder_tusk",
+     "chance": 0.9,
+     "count": 1
+    },
+    {
+     "item": "beast_hide",
+     "chance": 0.5,
+     "count": 1
+    }
+   ],
+   "tells": [
+    "turf that smokes with no fire near it",
+    "black hoofprints burnt into the moss"
+   ],
+   "marks": [
+    "scar",
+    "torn_ear"
+   ],
+   "palette": [
+    "boarbristle",
+    "tusk"
+   ],
+   "sim_responses": [],
+   "family": "beast",
+   "habitat": {
+    "ember_heath": 5
+   },
+   "lairs": [
+    "smoulder_bed"
+   ],
+   "night_only": false
+  }
+ }
+}
