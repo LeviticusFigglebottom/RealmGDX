@@ -1,6 +1,6 @@
-# Result 1230_191732_we-between_gt11b (part, 9 to come, 20:31 UTC, by GT11's second session)
+# Result 1230_191732_we-between_gt11b (part, 9 to come, 20:33 UTC, by GT11's second session)
 - branch: claude/cloud-we-between @ 624d1026de; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **8 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **8 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 19:19 UTC: the suites named here; what nobody has named is free.
 
@@ -16,3 +16,14 @@ Still to come: test_place_shortcuts, test_toll_takers_strike, test_wayside_journ
 | test_every_script_loads | 624d1026de | pass | 152 | 3.1 | 0 | 0 | 1 |
 | test_every_card | 624d1026de | pass | 573 | 4.8 | 0 | 1 | 1 |
 | test_first_evening | 624d1026de | pass | 276 | 4.9 | 0 | 0 | 1 |
+| test_place_shortcuts | 624d1026de | RED | 116 | 4.3 | 0 | 0 | 1 |
+
+### test_place_shortcuts, run 1: RED (exit 1)
+```
+[FAIL] [PS4] what the towns' doors offer, the short way and the long, over 4 days  [2660 asked, 422 offers, 12 differ: [["day 0", (-19.0, 3.0, -19.25), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]], ["day 0", (-17.35369, 3.0, -20.23795), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]], ["day 0", (-18.81762, 3.0, -16.15136), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|fal
+--- last lines
+  [FAIL] [PS4] what the towns' doors offer, the short way and the long, over 4 days  [2660 asked, 422 offers, 12 differ: [["day 0", (-19.0, 3.0, -19.25), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]], ["day 0", (-17.35369, 3.0, -20.23795), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200
+  [PASS] [PS5] dug ground is never called clear  [2400 asked, 28 holes, 0 wrong: []]
+  [PASS] [PSp] PLANTED: each shortcut gone wrong is found  [tables 1, offers 4, doors 24, earth 28]
+KEY AS TOLD: 5 passed, 1 failed
+```
