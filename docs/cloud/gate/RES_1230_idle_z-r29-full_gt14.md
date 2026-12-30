@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 52 to come, 05:43 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 51 to come, 05:44 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **45 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 7
+- **45 pass, 7 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 8
 
-**Taken by GT14, still to come:** test_another_ground (owner's build), test_backlog_pois_integrated (owner's build), test_chandlers_perfumery_integrated, test_character_creator, test_chivalric_orders_integrated, test_city_hours, test_collision_stream_alone, test_combat_blow_order, test_combat_feel_integrated, test_combat_impact_feel, test_combat_live_rules, test_combat_profiles, test_combat_rules, test_companion_retinue_integrated, test_coop_net_integrated, test_country_ahead, test_country_biomes, test_country_holds, test_country_kept, test_country_plants, test_country_rim, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated. What is not named is free.
-Running now: test_another_ground, test_backlog_pois_integrated
+**Taken by GT14, still to come:** test_another_ground (owner's build), test_chandlers_perfumery_integrated, test_character_creator, test_chivalric_orders_integrated, test_city_hours, test_collision_stream_alone, test_combat_blow_order, test_combat_feel_integrated, test_combat_impact_feel, test_combat_live_rules, test_combat_profiles, test_combat_rules, test_companion_retinue_integrated, test_coop_net_integrated, test_country_ahead, test_country_biomes, test_country_holds, test_country_kept, test_country_plants, test_country_rim, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated. What is not named is free.
+Running now: test_another_ground, test_chandlers_perfumery_integrated
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -61,6 +61,7 @@ Running now: test_another_ground, test_backlog_pois_integrated
 | test_another_ground (again, alone) | 75c42e4c | pass | 0 | 238 | 4980 | 0 | 0 | 0 |
 | test_arm_clear (owner's build) | 86ae5988 | pass | 0 | 62 | 3195 | 0 | 0 | 1 |
 | test_botany_herbalism_integrated (owner's build) | 86ae5988 | **red** | 1 | 50 | 3229 | 0 | 0 | 2 |
+| test_backlog_pois_integrated (owner's build) | 86ae5988 | **red** | 1 | 126 | 3145 | 0 | 1 | 2 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -96,4 +97,10 @@ test_botany_herbalism_integrated owner's build (86ae5988):
 ```
 [FAIL] B2.1: All 37/37 canonical biomes mapped cleanly with integer weights summing to 10000 bps — biomes=40 valid=40/37
 === BOTANY HERBALISM GATE SUMMARY: 24 passed, 1 failed (6972 ms) -> FAIL ===
+```
+
+test_backlog_pois_integrated owner's build (86ae5988):
+```
+[FAIL] P9 Static Hygiene: 0 raw keys, 0 singletons, 0 raw RNG, 0 var_to_bytes across 119 scripts — var_to_bytes:test_dg_bodies_steep.gd:49
+=== BACKLOG POIS GATE SUMMARY: 36 passed, 1 failed (83055 ms) -> FAIL ===
 ```
