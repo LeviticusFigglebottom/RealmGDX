@@ -19,6 +19,8 @@ extends SceneTree
 const J := preload("res://tests/sk/sk_magic_journey.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
+const STREET := Vector3(13.8, 0.0, 2.3)      # where there is always somebody by
+
 var checks := 0
 var fails := 0
 var v: LivingValley
@@ -64,7 +66,17 @@ func eyes_now() -> int:
 
 
 func _under_roof(p: Vector3) -> bool:
-	return not v.player_actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.7, p + Vector3.UP * 14.0, 1, [v.player_actor.get_rid()])).is_empty()
+	return not v.player_actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.9, p + Vector3.UP * 14.0, 1, [v.player_actor.get_rid()])).is_empty()
+
+
+## Where he looks for a cast that goes off into the sky and is no touch (as test_sk_magic_law does); INF where there is no such way.
+func _sky() -> Vector3:
+	for a in 8:
+		var to := here() + Vector3(sin(TAU * a / 8.0) * 14.0, 12.0, cos(TAU * a / 8.0) * 14.0)
+		await J.look(self, v, to)
+		if not v.spell_touch_wanted():
+			return to
+	return Vector3.INF
 
 
 func _cast(spell: String, at: Vector3) -> Dictionary:
@@ -148,12 +160,17 @@ func _run() -> void:
 				if n > most and Vector2(at.x, at.z).length() < 55.0 and not MagicLaw.in_yard(v, at) and not _under_roof(at):
 					most = n
 					best = at
-			if best != Vector3.INF:
-				await LJ.walk_to(self, v, best, 0.0)
+			await LJ.walk_to(self, v, best if best != Vector3.INF else STREET, 0.0)
 			await J.frames(self, 20)
 			continue
-		await _cast("Flame", here() + Vector3(4.0, 14.0, 9.0))
+		await J.staff(self, v)
+		var sky := await _sky()
+		if sky == Vector3.INF:
+			await LJ.walk_to(self, v, STREET, 0.0)
+			continue
+		await _cast("Flame", sky)
 		var what := String(ValleyMagicLife.of(v).last_law.get("what", ""))
+		print("  Flame at %s: %s, %d eyes" % [here(), ValleyMagicLife.of(v).last_law, eyes_now()])
 		if what in ["warned", "charged"]:
 			said.append(what)
 	_gate("MS4", said == ["warned", "charged"] and c.warned(1) and not c.warned(0) and law.bounty(1) > 0 and law.bounty(0) == 0,
