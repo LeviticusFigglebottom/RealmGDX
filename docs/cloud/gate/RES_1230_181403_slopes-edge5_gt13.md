@@ -1,13 +1,12 @@
-# Result 1230_181403_slopes-edge5_gt13 (part, 1 to come, 18:28 UTC, by GT13)
+# Result 1230_181403_slopes-edge5_gt13 (finished, 18:28 UTC, by GT13)
 - branch: claude/prod-slopes-falls @ c33d56ab59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 18:21 UTC: test_falls_rim, test_water.** What is not named here is free.
-- **0 pass, 1 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
-
-Still to come: test_water
+- **1 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_falls_rim | c33d56ab59 | **red** | 175 | 4.4 | 2 | 0 |
+| test_water | c33d56ab59 | PASS | 131 | 3.8 | 2 | 0 |
 
 ### test_falls_rim
 ```
