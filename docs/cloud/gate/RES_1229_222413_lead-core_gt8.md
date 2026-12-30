@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (109 answered, 75 to come, 30 December 01:52 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (112 answered, 72 to come, 30 December 01:55 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_life_regard_station. Waiting: BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_grammar_fixes, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_lives_rules, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: BASE86AE_test_mouths_walked, test_region_defeat_wake. Waiting: THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -88,6 +88,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_first_ten_minutes | PASS | 0 | 447 | 0 | 0 |
 | test_folk_voices | PASS | 0 | 44 | 0 | 0 |
 | test_friends_rules | PASS | 0 | 36 | 0 | 0 |
+| test_grammar_fixes | PASS | 0 | 37 | 0 | 0 |
 | test_groom_bound | PASS | 0 | 108 | 0 | 0 |
 | test_homes_inside | PASS | 0 | 103 | 0 | 0 |
 | test_horse_ground | PASS | 0 | 242 | 0 | 1 |
@@ -95,6 +96,8 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_landmarks_dry | PASS | 0 | 92 | 0 | 0 |
 | test_ledger_pursuits_and_mods | PASS | 0 | 41 | 0 | 1 |
 | test_life_curfew | PASS | 0 | 374 | 0 | 1 |
+| test_life_regard_station | PASS | 0 | 344 | 0 | 1 |
+| test_lives_rules | PASS | 0 | 52 | 0 | 0 |
 | test_m_valley_homes_rules | PASS | 0 | 36 | 0 | 0 |
 | test_mount_saved_e2e | PASS | 0 | 208 | 0 | 1 |
 | test_next_day | PASS | 0 | 75 | 0 | 0 |
