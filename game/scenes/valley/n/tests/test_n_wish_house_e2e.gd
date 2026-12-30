@@ -43,7 +43,7 @@ func before(f: Dictionary, kind: String) -> String:
 			for k in 10:                                  # something of the house's stands in the straight way: he goes round it
 				if Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length() < 0.5:
 					break
-				var r: Rect2 = f["room"]
+				var r: Rect2 = f.get("room", Rect2(-2.0, 0.0, 4.0, 5.0))
 				var by := ValleyHouseRoom.to_world(f, Vector3(r.position.x + r.size.x * (0.25 + 0.25 * (k % 3)), 0.0, r.size.y * (0.25 + 0.2 * (k / 3))))
 				await D.run_to(by, by, 0.4)
 				await D.run_to(p, look, 0.35)

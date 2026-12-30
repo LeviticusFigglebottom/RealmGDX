@@ -90,9 +90,8 @@ func manor() -> ValleyManor:
 ## In at the door of his house `h`, on his feet and by the key.
 func go_in(h: Dictionary) -> bool:
 	await shut()
-	var bp: Vector2 = (h["building"] as Dictionary)["pos"]
 	if v.player_actor.global_position.distance_to(h["door"]) > 25.0:
-		LJ.stand(v, (h["door"] as Vector3) + (h["out"] as Vector3) * 3.0, Vector3(bp.x, 0, bp.y))
+		LJ.stand(v, (h["door"] as Vector3) + (h["out"] as Vector3) * 3.0, h["door"])
 		await D.frames(60)
 	var f := await frame(String(h["site"]))
 	if f.is_empty():
