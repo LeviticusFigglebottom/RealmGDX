@@ -36,7 +36,7 @@ func _vp() -> ValleyPleas:
 func _greet() -> Array:
 	var res: ValleyResidents = p.v.ai_director.residents
 	var out: Array = []
-	for _try in 3:
+	for _try in 6:
 		var best := 60.0
 		var key := ""
 		for a: ValleyResidents.Agent in res.agents:
@@ -51,6 +51,7 @@ func _greet() -> Array:
 		p.look_at(res.agent(key).pos)
 		await p.frames(4)
 		if not p.prompt().contains("Talk"):
+			print("  %s at %.1f m: the key says '%s'" % [key, res.agent(key).pos.distance_to(p.pos()), p.prompt()])
 			continue
 		await p.key(KEY_E)
 		await p.frames(6)
@@ -94,6 +95,11 @@ func _go() -> void:
 	for _d in 10:
 		await p.sleep_flagon("(the days go by)")
 		await p.go(p.GREEN, 3.0)
+		p.want_span = "noon"                             # at seven they sit at their breakfast, most of them within doors now
+		for _h in 3:
+			if posmod(p.chron(), 1440) < 560:
+				await p.wait_key()
+		p.want_span = ""
 		heard.append_array(await _greet())
 		await p.idle(2.0)
 	var told: Array = _vp().log.filter(func(e: Dictionary) -> bool: return e["what"] == "left")

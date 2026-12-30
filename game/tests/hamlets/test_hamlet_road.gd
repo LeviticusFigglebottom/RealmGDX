@@ -142,7 +142,8 @@ func _all() -> void:
 				await p.idle(1.0)
 			hamlets = p.hamlets()
 			run = _road()
-			kept = not run.is_empty() and absi(int(run["hands"]["m"]) - int(was["m"])) <= 3 and int(run["hands"]["done"]) == int(was["done"])
+			print("     half way: before the save %s; after the load: %s" % [was, run.get("hands", {})])
+			kept = not run.is_empty() and int(was["m"]) > 30 and int(run["hands"]["m"]) >= int(was["m"]) - 3 and int(run["hands"]["m"]) <= int(was["m"]) + 25 and int(run["hands"]["done"]) >= int(was["done"])      # they have gone on with him since, some seconds long; from the 0 put in they would not have come there
 		await p.idle(0.3)
 	var words: Array = said.call()
 	var card := String(p.card_spec().get("body", ""))
