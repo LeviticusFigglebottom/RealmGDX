@@ -41,6 +41,7 @@
 | test_relaxed_no_cost | 29fac0fe | pass | 42 | 3.4 | 0 |
 | test_quest_sync_place (once more) | 29fac0fe | **FAIL** rc=1 | 36 | 3.1 | 0 |
 | test_quest_sync_place (base) | 86ae5988 | **FAIL** rc=1 | 36 | 3.3 | 0 |
+| test_region_places (once more) | 29fac0fe | **FAIL** rc=1 | 185 | 5.3 | 0 |
 
 **test_quest_sync_place** @ 29fac0fe (rc=1, 36 s)
 ```
@@ -64,4 +65,10 @@ QUEST SYNC PLACE: 1 FAILED
 ```
 FAIL Q4 and so is the journal: 12 quests taken in 12 places, 0 of them over while he was gone ([])
 QUEST SYNC PLACE: 1 FAILED
+```
+
+**test_region_places (once more)** @ 29fac0fe (rc=1, 185 s)
+```
+FAIL P4 the map page holds them to draw
+REGION PLACES: FAILED (30 passed, 1 failed)
 ```
