@@ -234,7 +234,7 @@ static func pockets(lv: Node, pid: int) -> Array[Dictionary]:
 		out.append({"item_id": String(it["id"]), "name": String(it["name"]), "value_cp": int(it["value"]), "weight_kg": float(it["kg"])})
 	var th := _state(lv)
 	if pid == box_owner(lv) and not bool(th["box_open"]) and int(th["box_key"]) != int(th["box_n"]):      # whose the strongbox is has its key about them
-		out.append({"item_id": KEY, "name": ValleyStealth.word("key_name"), "value_cp": 0, "weight_kg": 0.05})
+		out.append({"item_id": KEY, "name": ValleyStealth.word("key_name"), "value_cp": 1, "weight_kg": 0.05})      # (a pocket with a worthless thing in it is no pocket to the sim)
 	return out
 
 
