@@ -1,7 +1,5 @@
-# Result 1230_164551_worldgen_gt3 (part, 1 to come, 18:27 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (final, 18:28 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: WJOIN_32a2db11e7_not_the_commit_n_city_day.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -130,7 +128,17 @@ FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more l
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
-**test_n_city_day: three CD4 rows red (the baker's line in a dearth, the curfew, the cloudburst), and not by number 5:** on the parent 1ecceb15ba, without the switch, the same three are red and a fourth (the curfew by the realm's law: 14 abroad at eleven; 11 here, green). The suite was green on 6cde80064 (29 December, GT4), so it came between. **It is in the country join too: b03e855c80 has the same four red as 1ecceb15ba,** so it goes with batch 11 unless mended. I run a73f4df054 and 32a2db11e7 (the join of WORLDGEN 4c3553a168) next, to say where it came in. The NOTE and FAIL lines, uncut:
+**test_n_city_day: three CD4 rows red (the baker's line in a dearth, the curfew, the cloudburst), and not by number 5:** on the parent 1ecceb15ba, without the switch, the same three are red and a fourth (the curfew by the realm's law: 14 abroad at eleven; 11 here, green). The suite was green on 6cde80064 (29 December, GT4), so it came between. **It came with the join of WORLDGEN 4c3553a168 (32a2db11e7), and it is in the country join for batch 11:**
+
+| commit | CD4 | in line at the baker's | others at ten / at eleven under the curfew | hungry in line in the cloudburst |
+|---|---|---|---|---|
+| a73f4df054, straight before the join | all green | 8 | 9 / 0 | 8 |
+| 32a2db11e7, the join of 4c3553a168 | four red | 0 | 2 / 3 | 0 |
+| b03e855c80, the country join | four red | 0 | 2 / 3 | 0 |
+| 1ecceb15ba | four red | 0 | 2 / 3 | 0 |
+| 94544f55ee, number 5 | three red | 0 | 2 / 3 | 0 |
+
+So nobody stands in line for bread any more, and three who are neither watch nor at home are out at eleven (two of them work at the inn, one has no work at all, by the NOTE lines). The dearth and the cloudburst are one cause: the cloudburst asks whether the hungry stay in their line, and there is none. Not traced within the 116 commits of 4c3553a168. The NOTE and FAIL lines, uncut:
 
 ```
 NOTE Galormar, a city of 378 people, 43 houses of business: { "inn": 1, "smith": 1, "apothecary": 1, "temple": 3, "guard_tower": 1, "gaol": 2, "courthouse": 1, "general_shop": 1, "stable": 1, "bank": 1, "bathhouse": 1, "gaming_house": 1, "library": 2, "academy": 1, "arena": 1, "barracks": 2, "tavern": 1, "cookshop": 1, "armourer": 1, "bowyer": 1, "tailor": 2, "brewery": 1, "warehouse": 1, "noble_house": 3, "hospital": 1, "town_hall": 1, "market_hall": 1, "bakery": 1, "money_changer": 1, "pawnbroker": 1, "slum_lodging": 1, "mill": 1, "goldsmith": 1, "glassblower": 1, "alchemist": 1 }
@@ -146,7 +154,7 @@ NOTE abroad under the curfew: Dunric Achdhu walk, home, works at , hours [0, 0, 
 NOTE of the drawn, walking: 47 by the plain day, 9 (sums of eight rounds); in the whole town 800 and 864
 ```
 
-6 pass, 10 not; SCRIPT ERROR lines 1; leaks at exit: none
+6 pass, 11 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -154,6 +162,7 @@ NOTE of the drawn, walking: 47 by the plain day, 9 (sums of eight rounds); in th
 | JOIN_b03e855c80_not_the_commit_n_city_day | **red** | 129 | 3.2 | 2 |
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
 | PARENT_1ecceb15b_not_the_commit_n_city_day | **red** | 140 | 3.2 | 2 |
+| WJOIN_32a2db11e7_not_the_commit_n_city_day | **red** | 120 | 3.1 | 2 |
 | test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
 | test_n_city_day | **red** | 128 | 3.2 | 2 |
 | test_quarter_edge_places | **red** | 760 | 3.3 | 2 |
@@ -182,6 +191,14 @@ FAIL ES0 3753 scripts load  [res://world/nature/tests/zz_gt3_falls_solve.gd]
 ```
 
 PARENT_1ecceb15b_not_the_commit_n_city_day:
+```
+  [FAIL] CD4 a dearth: 0 stand in line before the baker's at a quarter to eight -- nearest two inf m apart; planted: 0
+  [FAIL] CD4 a curfew by the realm's law, from ten: hardly anybody but the watch is abroad at eleven, and the inns keep their regulars till morning -- 14 abroad, 8 in the inns
+  [FAIL] CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong -- 2 others at ten, 3 at eleven, 17 of the watch; without one 94 are out at half past nine
+  [FAIL] CD4 a cloudburst: nobody without a duty stands in it, and each of the 53 at work goes into his own shop, not home -- 53 there, 0 stand in the street; the hungry stay in their line: 0
+```
+
+WJOIN_32a2db11e7_not_the_commit_n_city_day:
 ```
   [FAIL] CD4 a dearth: 0 stand in line before the baker's at a quarter to eight -- nearest two inf m apart; planted: 0
   [FAIL] CD4 a curfew by the realm's law, from ten: hardly anybody but the watch is abroad at eleven, and the inns keep their regulars till morning -- 14 abroad, 8 in the inns
