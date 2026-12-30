@@ -74,7 +74,7 @@ static func is_made(model_name: String) -> bool:
 
 ## Under which name a mesh is kept: a journey with the new rooms has its tableware worked (TableWare), an older one as it was.
 static func _key(model_name: String) -> String:
-	return model_name + "|worked" if model_name in TableWare.NAMES and RoomsSwitch.at() else model_name
+	return model_name + "|worked" if model_name in TableWare.NEW or (model_name in TableWare.NAMES and RoomsSwitch.at()) else model_name
 
 
 ## The model's mesh: one surface, RigBake.material(). Null for an unknown name.

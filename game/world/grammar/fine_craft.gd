@@ -146,7 +146,8 @@ func masonry(role: String, o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: f
 				if sp.y - sp.x < 0.5:
 					continue
 				var m := col("mortar", rnd(), gain)
-				quad(o + u * sp.x + v * y0, o + u * sp.y + v * y0, o + u * sp.y + v * (y0 + high), o + u * sp.x + v * (y0 + high), n, m, m, m, m, STONE)
+				var fm_o := o + n * 0.07                       # clear of the voxel wall in the same plane, which else shines through the joints
+				quad(fm_o + u * sp.x + v * y0, fm_o + u * sp.y + v * y0, fm_o + u * sp.y + v * (y0 + high), fm_o + u * sp.x + v * (y0 + high), n, m, m, m, m, STONE)
 				var x := sp.x
 				while x < sp.y - 0.1:
 					var w := between(course * 1.2, course * 2.4)

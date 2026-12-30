@@ -11,6 +11,7 @@ extends SceneTree
 ## FL6. every voxel of tableware has a worked thing of its size, within a finger each way, and nobody's old journey gets one.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const S := 1.0 / 16.0
 const HAND := 0.16
 var _bad := 0
@@ -168,6 +169,10 @@ func _ware() -> void:
 		if AiVoxelModels.mesh(n) == before[n] or not was.grow(0.02 / k).encloses(now):
 			off.append(n)
 	_ok(off.is_empty(), "FL6 worked tableware keeps the size and place of the old %s" % str(off))
+	var feast := AiVoxelModels.mesh("dish_feast").get_aabb()
+	_ok(maxf(maxf(-feast.position.x, feast.end.x), maxf(-feast.position.z, feast.end.z)) * 0.16 <= TableSets.half_of("dish_feast") + 0.005 and feast.position.y > -0.01, "FL6 the full board takes the room it is given %s" % feast)
+	var lute := FlagonLook.lute_case().get_aabb()
+	_ok(AiVoxelModels.mesh("lute_case").get_aabb().grow(0.1).encloses(lute) and AiVoxelModels.mesh("minstrel_hat").get_aabb().grow(0.08).encloses(FlagonLook.minstrel_hat().get_aabb()), "FL6 lute and hat lie where the voxel ones lay %s" % lute)
 	RoomsSwitch.play(RoomsSwitch.OLD)
 	_ok(TableWare.NAMES.all(func(n: String) -> bool: return AiVoxelModels.mesh(n) == before[n]), "FL6 an older journey has its own")
 	RoomsSwitch.leave()
