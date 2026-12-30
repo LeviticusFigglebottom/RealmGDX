@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 17 to come, 04:46 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 18 to come, 04:55 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **23 pass, 17 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -26,7 +26,7 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 ```
 - test_region_pages: six rows red here (hamlet pads 13,037 of 236,732 cells off their height; 19 wet cells over a dry neighbour; the rise at the bounds; the two highroads out). Its base run follows; old handoffs name reds in this suite too.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages (base 62c9a3d8), test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_room (again, alone), test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages (base 62c9a3d8), test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -80,6 +80,7 @@ Still to come: test_biome_looks (again, alone), test_dress_countries, test_modki
 | test_region_pages | 580f8a80 | **FAIL** rc=1 | 898 | 4.8 | 0 | 1 | 2 |
 | test_place_ground (base 62c9a3d8) | 62c9a3d8 | pass | 208 | 3.2 | 0 | 0 | 2 |
 | test_place_room | 580f8a80 | **no end, cut at 1800 s** | 1801 | 3.8 | 0 | 0 | 2 |
+| test_place_room (base 62c9a3d8) | 62c9a3d8 | pass | 444 | 3.8 | 0 | 0 | 1 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
