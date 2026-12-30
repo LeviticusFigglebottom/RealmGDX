@@ -31,6 +31,9 @@ static var _doc: Dictionary = {}
 ## The planted fault (tests): what was done in Halungard is lost on the road home.
 static var planted_lost := false
 
+## The town whose woods the rules speak of while CountryPines asks them; "" for Halungard.
+static var in_town := ""             # op_lint: static ok, set and cleared round each ask on the main thread
+
 var land: ValleyLand = null
 var log_lines: Array[String] = []           # what the travellers told, newest last (tests)
 
@@ -57,7 +60,15 @@ static func rate(key: String) -> float:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	if in_town != "":            # the woods of a town of the country (CountryPines): the same rules, that town's words
+		var own: Dictionary = (data().get("country", {}) as Dictionary).get("words", {})
+		return VoiceWords.fill(String(own.get(key, (data().get("words", {}) as Dictionary).get(key, key))).replace("Halungard", in_town), args)
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
+
+
+static func folk_word(kind: String) -> String:
+	var own: Dictionary = (data().get("country", {}) as Dictionary).get("folk", {})
+	return String(own.get(kind, data()["folk"][kind])).replace("Halungard", in_town) if in_town != "" else String((data()["folk"] as Dictionary)[kind])
 
 
 static func ask_row(id: String) -> Dictionary:
@@ -389,7 +400,7 @@ static func rows(ctx: Dictionary, sub := "") -> Dictionary:
 			body.append(word("nobody"))
 		for s: Dictionary in who:
 			var kind := nature(s["traits"])
-			body.append("\n" + word("one", {"name": String(s["name"]), "says": String((data()["says"] as Dictionary)[kind]), "folk": String((data()["folk"] as Dictionary)[kind]).format({"first": String(s["first"])})}))
+			body.append("\n" + word("one", {"name": String(s["name"]), "says": String((data()["says"] as Dictionary)[kind]), "folk": folk_word(kind).format({"first": String(s["first"])})}))
 			c.append(_row("hire:" + String(s["key"]), word("hire", {"name": String(s["name"]), "wage": wage_of(s["traits"])}), true, word("hire_hint")))
 	else:
 		facts.append({"k": String(h["name"]), "v": hand_words(h)})
@@ -409,7 +420,7 @@ static func rows(ctx: Dictionary, sub := "") -> Dictionary:
 		c.append_array(_sell_rows(ctx))
 	if not h.is_empty():
 		for o2: String in ORDERS:
-			if o2 != String(rec["order"]):
+			if o2 != String(rec["order"]) and not (o2 == "send" and in_town != ""):      # no cart comes by for it there
 				c.append(_row("order:" + o2, word("set_" + o2), true, word("set_%s_hint" % o2, {"first": h["first"], "unit": VoiceWords.money(int(worth(ctx, TIMBER, 1, 1 << 30)["sum"]))})))
 	return {"title": word("label"), "body": " ".join(body), "facts": facts, "choices": c}
 
@@ -613,12 +624,14 @@ static func visit(ctx: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the save
 
-static func validate(d: Dictionary) -> String:
-	if not d.has("upland"):
+static func validate(d: Dictionary, key := "upland") -> String:
+	if not d.has(key):
 		return ""
-	if not (d["upland"] is Dictionary):
+	if not (d[key] is Dictionary):
 		return "upland must be a Dictionary"  # l10n: ok (a save's fault, for the log)
-	var r: Dictionary = d["upland"]
+	var r: Dictionary = d[key]
+	if key != "upland" and (not (r.get("sid") is String) or not String(r["sid"]).is_valid_int()):
+		return "pines.sid must be a town's id"  # l10n: ok (a save's fault, for the log)
 	for k: String in INTS:
 		if not ValleyLandSave._whole(r.get(k, 0)):
 			return "upland.%s must be a whole number" % k  # l10n: ok (a save's fault, for the log)
@@ -657,8 +670,8 @@ static func validate(d: Dictionary) -> String:
 	return ""
 
 
-static func put(out: Dictionary, rec: Dictionary) -> void:
-	var r: Dictionary = rec.get("upland", {})
+static func put(out: Dictionary, rec: Dictionary, key := "upland") -> void:
+	var r: Dictionary = rec.get(key, {})
 	if r.is_empty() or (int(r["heard"]) == 0 and int(r["bought"]) == 0):
 		return                      # nobody has asked for him yet: the old bytes
 	var o := {}
@@ -683,14 +696,18 @@ static func put(out: Dictionary, rec: Dictionary) -> void:
 			if int(h[c]) != 0:
 				hw[c] = int(h[c])
 	o["hand"] = hw
-	out["upland"] = o
+	if r.has("sid"):
+		o["sid"] = str(int(r["sid"]))
+	out[key] = o
 
 
-static func take(rec: Dictionary, d: Dictionary) -> void:
-	if not d.has("upland"):
+static func take(rec: Dictionary, d: Dictionary, key := "upland") -> void:
+	if not d.has(key):
 		return
 	var tmp := new_record()
-	tmp.merge((d["upland"] as Dictionary).duplicate(true), true)
+	tmp.merge((d[key] as Dictionary).duplicate(true), true)
+	if tmp.has("sid"):
+		tmp["sid"] = int(String(tmp["sid"]))
 	var h: Dictionary = tmp["hand"]
 	if not h.is_empty():
 		for c: String in ValleyHands.COUNTERS:
@@ -699,11 +716,13 @@ static func take(rec: Dictionary, d: Dictionary) -> void:
 	var back := {}
 	put(back, {"upland": tmp})             # the writer's own shapes: ints are ints
 	tmp.merge(back["upland"], true)
-	tmp["heard"] = int((d["upland"] as Dictionary).get("heard", 1))
+	if tmp.has("sid"):
+		tmp["sid"] = int(String(tmp["sid"]))
+	tmp["heard"] = int((d[key] as Dictionary).get("heard", 1))
 	if not (tmp["hand"] as Dictionary).is_empty():
 		for c2: String in ValleyHands.COUNTERS:
 			tmp["hand"][c2] = int((tmp["hand"] as Dictionary).get(c2, 0))
-	rec["upland"] = tmp
+	rec[key] = tmp
 
 
 # ------------------------------------------------------------------ the instance: the valley's side
@@ -741,9 +760,9 @@ func miss(slot: int) -> Array:
 
 
 ## Everything the card needs to know, for a player who stands `where`.
-func context(slot: int, where: String) -> Dictionary:
+func context(slot: int, where: String, of_town := 0) -> Dictionary:
 	var s := land._session()
-	var sid := town()
+	var sid := of_town if of_town != 0 else town()
 	var row := s._settlement_record_by_id(sid)
 	land._glut_follow_town(s)
 	var board := {}

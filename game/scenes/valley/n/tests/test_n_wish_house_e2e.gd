@@ -1,0 +1,170 @@
+extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
+## Lane N, the wishes of the second month (docs/cloud/n/reach/wishes.md): a house in a village of the country, bought, entered, lived in and
+## lost, by keys. From New Journey; he is set down before the door (code), the purse is filled (code), the weeks go by (code). E, the card's
+## buttons, W, F5 and F9 are his.
+##   WH1 BUY     at the door of an empty house: for sale, bought, and he walks in through his own door with the same key
+##   WH2 ROOM    within: a bed, a chest and (where that people's houses have one) a hearth, each on the key where he stands before it; he
+##               walks to each and to the door on his feet
+##   WH3 LIVED   money into the chest; a night in the bed; F5 and F9 in the room: he stands in it, the money lies there
+##   WH4 LEAVE   out by the doorway: he stands before the house, and the deed hangs beside the door
+##   WH5 LOST    weeks without paying: the notice, the door is shut to him; paid, and he goes in again
+##   WH6 EVERY   the empty houses of every town of this country have such a room (read, not walked)
+## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red.
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_wish_house_e2e.gd [-- seed=1]
+
+
+func _run() -> void:
+	CountryRoom.planted = OS.get_environment("N_WISH_PLANT")
+	await super._run()
+
+
+func life() -> ValleyHomesLife:
+	return ValleyLife.of(v).provider("property") as ValleyHomesLife
+
+
+func frame(site: String) -> Dictionary:
+	for _i in 600:
+		var f := life().room.frame(v, site)
+		if not f.is_empty():
+			return f
+		await physics_frame
+	return {}
+
+
+## On his feet to the place before `kind`, looking at it; the words of the key there.
+func before(f: Dictionary, kind: String) -> String:
+	await shut()
+	for l: Dictionary in f["looks"]:
+		if String(l["kind"]) == kind:
+			var p: Vector3 = l["pos"]
+			var yaw := float(l["yaw"])
+			await D.run_to(p, p + Vector3(sin(yaw), 0.0, cos(yaw)), 0.35)
+			await D.frames(12)
+			print("NOTE before the %s: %.2f m off, '%s'" % [kind, Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length(), v.interact_prompt()])
+			return v.interact_prompt()
+	return ""
+
+
+func inside(f: Dictionary) -> bool:
+	return ValleyHouseRoom.in_house(f, v.player_actor.global_position)
+
+
+func _play() -> void:
+	var slot := v.local_slot
+	var homes := ValleyHomes.of(v.session)
+	var rows := TownDuties.homes_of(v, int(rec["settlement_id"]))
+	if rows.is_empty():
+		_ok("WH1", false, "the village has an empty house", rec["name"])
+		return
+	var h: Dictionary = rows[0]
+	var bid := int(h["bid"])
+	var site := String(h["site"])
+	v.session.surfaces.credit_coin(slot, 1500)          # STAGED: the price is not earned here
+	v.session.purse.reconcile(slot)
+	await hour_to(11.0)
+	var f := await frame(site)
+	var card := await home_door(h)
+	var bought: bool = await D.click("home_buy")
+	await D.frames(60)
+	await shut()
+	await D.run_to((f.get("door", h["door"]) as Vector3) + (h["out"] as Vector3) * 0.9, h["door"], 0.3)
+	await D.frames(20)
+	var said := v.interact_prompt()
+	await D.press(&"interact")
+	await D.frames(30)
+	_ok("WH1", bought and homes.owner_of(bid) == slot and not f.is_empty() and inside(f) and LJ.card_ids(v).is_empty(), "he buys %s and goes in by its door" % h["label"], str([bought, f.is_empty(), said, card.left(120)]))
+	if f.is_empty() or not inside(f):
+		return
+	var words := {}
+	for kind: String in ["hearth", "bed", "chest"]:
+		words[kind] = await before(f, kind)
+	var has := (f["looks"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+	_ok("WH2", inside(f) and has.has("bed") and has.has("chest") and String(words["bed"]).contains("Sleep") and String(words["chest"]).contains("chest") and (not has.has("hearth") or String(words["hearth"]).contains("hearth")),
+		"in the room a bed, a chest and the hearth are on the key", str([has, words, (f["fitted"] as Array).map(func(p: Dictionary) -> String: return String(p["kind"]))]))
+	await before(f, "chest")
+	await D.press(&"interact")
+	await D.frames(8)
+	var put: bool = await D.click("chest_put_money")
+	await shut()
+	var day0 := TownLife.today(v)
+	await before(f, "bed")
+	await D.press(&"interact")
+	for _i in 1800:
+		await physics_frame
+		if TownLife.today(v) > day0 and TownLife.hour_of(v) >= 5.0 and not v.back_is_taken():
+			break
+	await D.frames(60)
+	var slept := TownLife.today(v) == day0 + 1
+	var stood := v.player_actor.global_position
+	await reload()
+	homes = ValleyHomes.of(v.session)
+	var f2 := await frame(site)
+	var now := v.player_actor.global_position
+	_ok("WH3", put and slept and int(homes.stash_of(slot, bid).get(ValleyHomes.MONEY_KEY, 0)) == 10 and not f2.is_empty() and inside(f2) and now.distance_to(stood) < 0.6,
+		"money in the chest, a night in the bed, and F5 and F9 leave him in his room", str([put, slept, homes.stash_of(slot, bid), stood, now]))
+	await shut()
+	await D.run_to((f2["door"] as Vector3) - (f2["out"] as Vector3) * 0.6, (f2["door"] as Vector3) + (f2["out"] as Vector3) * 2.0, 0.35)
+	await D.frames(12)
+	var out_words := v.interact_prompt()
+	await D.press(&"interact")
+	await D.frames(30)
+	var is_out := not inside(f2)
+	var by := ValleyHomesLife.deed_point(f2)
+	await D.run_to(by + (f2["out"] as Vector3) * 0.9, by, 0.35)
+	await D.frames(20)
+	_ok("WH4", out_words.contains("Step outside") and is_out and v.interact_prompt().contains("deed"), "out by the doorway, and the deed hangs beside it", str([out_words, is_out, v.interact_prompt()]))
+	await _lost(slot, homes, h, bid, site)
+	await _every()
+
+
+func _lost(slot: int, homes: ValleyHomes, h: Dictionary, bid: int, site: String) -> void:
+	await shut()
+	var have := homes.purse_of(slot)
+	v.session.surfaces.credit_coin(slot, -have)          # STAGED: he has lost all he had
+	v.session.purse.reconcile(slot)
+	for _w in 6:
+		if homes.is_seized(slot, bid):
+			break
+		for _d in 7:
+			ValleyOrientation.pass_minutes(v, 1440)
+			await D.frames(20)
+		await shut()
+	await hour_to(11.0)
+	var seized := homes.is_seized(slot, bid)
+	var f := await frame(site)
+	var card := await home_door(h)
+	var barred := life().room.is_shut(site) and not inside(f)
+	var owed := int(homes.deed(bid).get("tax_arrears_cp", 0))
+	v.session.surfaces.credit_coin(slot, 600)
+	v.session.purse.reconcile(slot)
+	await home_door(h)
+	var paid: bool = await D.click("home_pay")
+	await D.frames(60)
+	await shut()
+	await D.run_to((f["door"] as Vector3) + (h["out"] as Vector3) * 0.9, h["door"], 0.3)
+	await D.frames(20)
+	await D.press(&"interact")
+	await D.frames(30)
+	_ok("WH5", seized and barred and owed > 0 and paid and not homes.is_seized(slot, bid) and inside(f), "unpaid for weeks the town shuts it to him; paid, and he goes in again", str([seized, barred, owed, paid, inside(f), card.left(160)]))
+
+
+func _every() -> void:
+	var bare := PackedStringArray()
+	var n := 0
+	var t0 := Time.get_ticks_msec()
+	var kit: Object = v.world.region.sites_kit
+	var seen := {}
+	for site: String in ValleyHomes.of(v.session).site_ids():
+		var h := ValleyHomes.of(v.session).house(site)
+		if not h.has("rec") or seen.has(SettlementDoors.key_of(h["part"])):
+			continue
+		seen[SettlementDoors.key_of(h["part"])] = true
+		n += 1
+		var pf: Dictionary = kit.call(&"prefab", h["part"])
+		var t1 := Time.get_ticks_msec()
+		var r := CountryRoom.lay(pf)
+		var kinds := (r["looks"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
+		print("NOTE %s (%s, %s): %s; set down: %s; own uses %s; %d ms" % [h["label"], h["rec"]["culture"], h["part"]["type"], kinds, (r["pieces"] as Array).map(func(p: Dictionary) -> String: return String(p["kind"])), (pf.get("uses", []) as Array).map(func(u: Dictionary) -> String: return String(u["kind"])), Time.get_ticks_msec() - t1])
+		if not (kinds.has("bed") and kinds.has("chest")):
+			bare.append("%s (%s, %s) %s" % [h["label"], h["rec"]["culture"], h["part"]["type"], kinds])
+	_ok("WH6", n > 0 and bare.is_empty(), "each of the %d empty houses of this country has a room with bed and chest" % n, "%s; %d s" % [", ".join(bare), (Time.get_ticks_msec() - t0) / 1000])

@@ -45,6 +45,8 @@
   {"id": "barrel", "home": "barrel", "opens": "barrel", "kinds": ["tavern", "inn"],
    "row": "Step up on the barrel and perform", "hint": "Tunes, tales or a ballad. One set a night, and the hat goes round."},
   {"id": "buyer", "home": "buyer", "opens": "orders", "kinds": ["general_shop", "market_hall", "inn", "tavern", "cookshop", "stable", "mill"],
-   "row": "Ask what the neighbours are short of", "hint": "A good somebody here wants by a day, at its full worth."}
- ]
+   "row": "Ask what the neighbours are short of", "hint": "A good somebody here wants by a day, at its full worth."},
+    {"id": "deeds", "opens": "deeds", "kinds": ["town_hall", "guildhall", "courthouse", "noble_house", "bank", "market_hall", "inn", "general_shop"], "row": "Ask about land with tenants on it", "hint": "A stead or a manor of your own: rents, a household and a house."},
+    {"id": "carter", "opens": "cart", "kinds": ["stable", "wharf", "market_hall", "general_shop", "inn"], "row": "Send goods with the cart", "hint": "Your goods, or your coin in goods, sold in another town."}
+  ]
 }

@@ -1,0 +1,199 @@
+class_name CountryRoom
+extends RefCounted
+## Lane N (docs/cloud/n/reach/wishes.md): the room behind the door of a house he buys in a town of the country. Belorgard's three
+## houses are grown with a bed, a chest and a hearth of his; a town's empty house is one of its people's own, whatever people that
+## is, and is not grown again for him. So its room is read as an inn's is (InnRoom: the floor reached from the door), its own bed
+## and hearth are found where its builder says they are used from (the prefab's `uses`), and what it lacks of a bed and a chest is
+## set down where it stands at a wall and shuts nothing off.
+##
+##   lay(pf)          on a worker, in the house's own space: {floor, rect, looks, pieces}
+##                      looks  [{kind: bed | chest | hearth, pos, way}]: where one stands to use it, and which way it lies
+##                      pieces [{kind: bed | chest, pos (its middle), yaw}]: what is set down here
+##   frame(b, dr, r)  the same in the world, in the shape of ValleyHouseRoom's frames, for building `b` and its door `dr`
+## Pure but for `mesh` (main thread). No RNG: one house, one room.
+
+const S := 1.0 / 16.0
+const CELL := InnRoom.CELL_M
+const SIZES := {"bed": [Vector2(1.0, 1.9), Vector2(0.9, 1.65)], "chest": [Vector2(0.9, 0.65)]}      # along the wall, out of it (m)
+const HIGH := {"bed": 0.6, "chest": 0.7}
+const USE_M := 0.45                 # one stands this far before a piece
+const OWN_REACH_M := 1.6            # a use of the house's own counts when floor is reached this near
+const APART_M := 0.9                # between two places of use
+const KEEP := 0.8                   # of the floor that stays reached
+
+## Planted fault for the tests: "bare" (the room is read and nothing is set down or found in it).
+static var planted := ""
+
+
+static func lay(pf: Dictionary) -> Dictionary:
+	var out := {"floor": 0.0, "rect": Rect2(), "looks": [], "pieces": []}
+	var dw := SettlementDoors.doorway_of(pf)
+	if dw.is_empty():
+		return out
+	var door: Vector3 = dw["at"]
+	var n: Vector3 = dw["n"]
+	var m := InnRoom.measure(pf.get("col", PackedVector3Array()), door, n)
+	if not m.has("grid") or (m["grid"]["seen"] as Dictionary).is_empty():
+		return out
+	var g: Dictionary = m["grid"]
+	out["floor"] = m["floor"]
+	var box: PackedVector2Array = m["ground"]
+	out["rect"] = Rect2(box[0], box[2] - box[0]).abs()
+	if planted == "bare":
+		return out
+	var taken: Array[Vector2] = []
+	for kind: String in ["hearth", "bed"]:
+		var at := _own(pf.get("uses", []), kind, g)
+		if not at.is_empty():
+			(out["looks"] as Array).append({"kind": kind, "pos": Vector3((at["stand"] as Vector2).x, float(m["floor"]), (at["stand"] as Vector2).y), "way": at["way"]})
+			taken.append(at["stand"])
+	for kind: String in ["bed", "chest"]:
+		if kind == "bed" and (out["looks"] as Array).any(func(l: Dictionary) -> bool: return String(l["kind"]) == "bed"):
+			continue
+		for size: Vector2 in SIZES[kind]:
+			var p := _place(g, size, Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized(), taken)
+			if p.is_empty():
+				continue
+			var mid: Vector2 = p["mid"]
+			var way: Vector2 = p["way"]
+			(out["pieces"] as Array).append({"kind": kind, "size": size, "pos": Vector3(mid.x, float(m["floor"]), mid.y), "way": way})
+			(out["looks"] as Array).append({"kind": kind, "pos": Vector3((p["stand"] as Vector2).x, float(m["floor"]), (p["stand"] as Vector2).y), "way": way})
+			taken.append(p["stand"])
+			break
+	return out
+
+
+## The house's own `kind` ("bed", also "bed_double" and the like): {stand: the reached floor nearest its place of use, way}.
+static func _own(uses: Array, kind: String, g: Dictionary) -> Dictionary:
+	for u: Dictionary in uses:
+		if not String(u["kind"]).begins_with(kind):
+			continue
+		var at := Vector2((u["pos"] as Vector3).x, (u["pos"] as Vector3).z)
+		var best := Vector2.INF
+		for i: int in g["seen"]:
+			var c := InnRoom._at(i, g["lo"], int(g["w"]))
+			if c.distance_squared_to(at) < best.distance_squared_to(at):
+				best = c
+		if best.distance_to(at) <= OWN_REACH_M:
+			return {"stand": best, "way": (at - best).normalized() if at.distance_to(best) > 0.05 else Vector2.ZERO}
+	return {}
+
+
+## Room for a piece of `size` with its back to a wall and somebody before it: {mid, way (to the wall), stand}, the one farthest from
+## the door; {} for none. Marks its floor as taken in `g`.
+static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2, taken: Array[Vector2]) -> Dictionary:
+	var w := int(g["w"])
+	var d := int(g["d"])
+	var free: PackedByteArray = g["free"]
+	var seen: Dictionary = g["seen"]
+	var lo: Vector2 = g["lo"]
+	var cw := ceili(size.x / CELL)
+	var cd := ceili(size.y / CELL)
+	var cu := ceili(USE_M / CELL)
+	var spots: Array = []
+	for i: int in seen:                                   # where he would stand before it
+		var sx := i % w
+		@warning_ignore("integer_division")
+		var sz := i / w
+		var at := InnRoom._at(i, lo, w)
+		var r := at - door
+		if r.dot(inward) < 0.7 or taken.any(func(t: Vector2) -> bool: return t.distance_to(at) < APART_M):
+			continue
+		for way: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var along := Vector2i(-way.y, way.x)
+			var o := Vector2i(sx, sz) + way * cu - along * (cw >> 1)
+			var ok := true
+			var wall := 0
+			for a in cw:
+				for b in cd + 1:
+					var c := o + along * a + way * b
+					var on := c.x >= 0 and c.y >= 0 and c.x < w and c.y < d and free[c.x + c.y * w] == 1
+					if b == cd:
+						wall += int(not on)
+					elif not on:
+						ok = false
+						break
+				if not ok:
+					break
+			if not ok or wall * 4 < cw * 3:
+				continue
+			var mid := InnRoom._at(o.x + o.y * w, lo, w) + (Vector2(along) * float(cw - 1) + Vector2(way) * float(cd - 1)) * 0.5 * CELL
+			var rm := mid - door
+			if absf(rm.dot(Vector2(-inward.y, inward.x))) < size.length() * 0.5 + 0.5 and rm.dot(inward) < size.length() * 0.5 + 1.2:
+				continue                                          # the way in stays free
+			spots.append({"mid": mid, "way": Vector2(way), "stand": at, "far": mid.distance_to(door), "o": o, "along": along, "i": i})
+	spots.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["i"]) < int(q["i"]) if is_equal_approx(p["far"], q["far"]) else p["far"] > q["far"])
+	var was := seen.size()
+	for k in mini(spots.size(), 24):
+		var s: Dictionary = spots[k]
+		var left := free.duplicate()
+		for a in cw:
+			for b in cd:
+				var c: Vector2i = (s["o"] as Vector2i) + (s["along"] as Vector2i) * a + Vector2i(s["way"]) * b
+				left[c.x + c.y * w] = 0
+		var now := InnRoom._flood(InnRoom.standing(left, w, d), w, d, lo, door, inward)
+		var all: Array[Vector2] = taken.duplicate()
+		all.append(s["stand"])
+		if now.size() < int(float(was) * KEEP) - cw * cd * 2 or all.any(func(t: Vector2) -> bool: return not _reached(now, t, lo, w)):
+			continue
+		g["free"] = left
+		g["seen"] = now
+		return s
+	return {}
+
+
+static func _reached(seen: Dictionary, at: Vector2, lo: Vector2, w: int) -> bool:
+	for i: int in seen:
+		if InnRoom._at(i, lo, w).distance_to(at) < CELL * 1.5:
+			return true
+	return false
+
+
+## What `lay` found, in the world, as ValleyHouseRoom.frame gives a house of Belorgard; `room`: the floor he can walk, along the wall
+## and inward from the sill (the houses of a town stand at any angle).
+static func frame(b: Dictionary, dr: Dictionary, r: Dictionary) -> Dictionary:
+	if (r["looks"] as Array).is_empty():
+		return {}
+	var out: Vector3 = dr["out_dir"]
+	var side := Vector3(-out.z, 0.0, out.x)
+	var put := func(p: Vector3) -> Vector3:
+		var q: Vector2 = Vector2(b["pos"]) + SettlementPlanner.in_world(b, Vector2(p.x, p.z))
+		return Vector3(q.x, float(b["y"]) + p.y, q.y)
+	var turned := func(v: Vector2) -> float:
+		var q := SettlementPlanner.in_world(b, v)
+		return atan2(q.x, q.y)
+	var looks: Array[Dictionary] = []
+	for l: Dictionary in r["looks"]:
+		looks.append({"kind": l["kind"], "pos": put.call(l["pos"]), "floor": "g", "yaw": turned.call(l["way"])})
+	var fitted: Array[Dictionary] = []
+	for p: Dictionary in r["pieces"]:
+		fitted.append({"kind": p["kind"], "size": p["size"], "pos": put.call(p["pos"]), "yaw": turned.call(p["way"])})
+	var door: Vector3 = dr["door"]
+	var rect: Rect2 = r["rect"]
+	var a := Vector2(INF, INF)
+	var z := Vector2(-INF, -INF)
+	for c: Vector2 in [rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
+		var rel: Vector3 = (put.call(Vector3(c.x, 0.0, c.y)) as Vector3) - door
+		var h := Vector2(rel.dot(side), -rel.dot(out))
+		a = a.min(h)
+		z = z.max(h)
+	var mid: Vector3 = put.call(Vector3(rect.get_center().x, 0.0, rect.get_center().y))
+	return {"door": door, "out": out, "side": side, "w": float(dr["width"]), "h": float(dr["height"]), "looks": looks, "fitted": fitted,
+		"centre": Vector2(mid.x, mid.z), "half": rect.size * 0.5, "room": Rect2(a, z - a).grow(0.35)}
+
+
+## The bed or the chest itself, its middle on the floor at the origin, its back to +Z.
+static func mesh(kind: String, size: Vector2) -> ArrayMesh:
+	var cell := Vector3i(roundi(size.x / S), 24, roundi(size.y / S))
+	var vol := VoxelVolume.new()
+	vol.create(cell + Vector3i(2, 0, 2))
+	var pal := InteriorHost.aliased(&"cottage")
+	pal.apply_to(vol)
+	var kit := BedroomKit.new(InteriorHost.new(vol, pal))
+	var o := Vector3i(1, 0, 1)
+	if kind == "bed":
+		kit.bed(o, Vector3i(1, 0, 0), Vector3i(0, 0, 1), cell.x, cell.z, &"patch", 7)
+	else:
+		kit.chest(o, Vector3i(1, 0, 0), Vector3i(0, 0, 1), false)
+	var sz := vol.get_size()
+	return vol.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3(-float(sz.x) * 0.5, 0.0, -float(sz.z) * 0.5)) as ArrayMesh
