@@ -87,9 +87,12 @@ func _slept(run: Dictionary, last: String) -> void:
 	run["stage_day"] = e.day
 	if String(e.stage_of(run).get("hours", "")) == "night":
 		var law := RealmLawLife.of(v)
+		var clock_was := e.now_min                     # the morning after (OS10) has been lived: it is asked at eleven at night
+		e.now_min = e.day * StoryEngine.TICKS_PER_DAY + 23 * 60
 		var card: Dictionary = law.stop_card(v, v.local_slot, "Wat", false)
 		var may: bool = (card["choices"] as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == "called" and bool(c["enabled"]) and not String(c["text"]).contains("{"))
 		var let: Dictionary = law.answer(v, v.local_slot, "called")
+		e.now_min = clock_was
 		u.check(may and bool(let["ok"]) and String(let["line"]) != "" and not String(let["line"]).contains("{"), "OS09 who is waited for after dark has a reason for the curfew", [card["choices"], let])
 	run["clock_due"] = e.day
 	e._tick_clock(v.local_slot, run, e.day)
