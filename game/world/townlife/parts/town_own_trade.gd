@@ -16,8 +16,9 @@ extends RefCounted
 ##   Neglect   nobody looks at the books: the hands slacken, thieves find a full till, at last the frontage is let to
 ##             somebody else, with what lies in it.
 ##   Selling   to a buyer, after resale.min_weeks, for less than was paid.
+##   Holdings  `holdings(session, slot)`: his shops and stalls as rows for the page "Companions & Holdings"; reads only.
 ## Tunables: the theme's towns/own.json (trade, lease, resale, neglect). Entry fields, all optional in an old save:
-##   town_id, pop0, dear0 (the board's mean multiplier when he came; 0 = not read yet), rent, rent_from, late (weeks), seen (week the owner last looked), stall [x, z, yaw], pitch (a stall by the week)
+##   town_id, pop0, dear0 (the board's mean multiplier when he came; 0 = not read yet), rent, rent_from, late (weeks), owed (the rent the till fell short of in those weeks), seen (week the owner last looked), stall [x, z, yaw], pitch (a stall by the week)
 
 const BP := 10000
 const K_ROB := 0x0A50
@@ -35,6 +36,7 @@ static func _c(section: String, key: String, dflt: Variant) -> Variant:
 static func normalize(e: Dictionary) -> void:
 	for k: String in ["town_id", "pop0", "rent", "rent_from", "late", "dear0"]:
 		e[k] = int(e.get(k, 0))
+	e["owed"] = int(e.get("owed", int(e["late"]) * int(e["rent"])))      # an older save counted the weeks only
 	e["seen"] = int(e.get("seen", e.get("week", 0)))      # an older save starts its count now
 	if bool(e.get("pitch", false)):
 		e["pitch"] = true
@@ -130,6 +132,45 @@ static func lost(e: Dictionary, week: int, ctx: Dictionary) -> String:
 	if bool(ctx.get("hazards", false)) and away_weeks(e, week) >= int(_c("neglect", "lost_after", 12)):
 		return "neglect"
 	return ""
+
+
+## A week that ended with `till` (below 0: short) and `rent` due: the weeks the rent is late and what it fell short of.
+static func count_late(e: Dictionary, till: int, rent: int) -> void:
+	if till >= 0 or rent <= 0:
+		e["late"] = 0
+		e["owed"] = 0
+		return
+	e["late"] = int(e.get("late", 0)) + 1
+	e["owed"] = int(e.get("owed", 0)) + mini(rent, -till)
+
+
+## He pays the rent that is owed out of his own purse: {ok, paid, why}; the caller takes `paid`. The count of weeks begins anew.
+static func pay_rent(rec: Dictionary, bid: String, money: int) -> Dictionary:
+	if not TownOwn.owns(rec, bid):
+		return {"ok": false, "paid": 0, "why": "not_yours"}
+	var e := TownOwn.entry(rec, bid)
+	var owed := int(e.get("owed", 0))
+	if owed <= 0:
+		return {"ok": false, "paid": 0, "why": "none"}
+	if money < owed:
+		return {"ok": false, "paid": 0, "why": "short", "owed": owed}
+	e["late"] = 0
+	e["owed"] = 0
+	return {"ok": true, "paid": owed}
+
+
+## What threatens his hold on `e` on day `today`: {why "rent" | "neglect", days (until it is lost, today among them)}, {} for nothing.
+## Of two the sooner. The absent owner is warned holdings.warn_days before.
+static func danger(e: Dictionary, today: int) -> Dictionary:
+	var days := maxi(1, int(TownOwn.cfg("week").get("days", 7)))
+	var out: Dictionary = {}
+	if int(e.get("late", 0)) > 0 and int(e.get("rent", 0)) > 0:
+		var left := maxi(1, int(_c("pitch" if is_pitch(e) else "lease", "late_max", 3)) - int(e["late"]))
+		out = {"why": "rent", "days": maxi(0, (int(e.get("week", 0)) + left) * days - today)}
+	var gone := maxi(0, (int(e.get("seen", 0)) + int(_c("neglect", "lost_after", 12))) * days - today)
+	if gone <= int(_c("holdings", "warn_days", 28)) and (out.is_empty() or gone < int(out["days"])):
+		out = {"why": "neglect", "days": gone}
+	return out
 
 
 # ------------------------------------------------------------------ a stall by the week
@@ -368,6 +409,56 @@ static func empty_store(lv: Node, slot: int, bid: String, keep: bool) -> void:
 			move(lv, slot, bid, g, int(have[g]), false)
 	else:
 		take_sold(lv, slot, bid, have)
+
+
+# ------------------------------------------------------------------ for the page of all he owns (INTERFACE's HoldingsBook)
+
+## His shops and stalls, a row each (the fields: ui/models/holdings_book.gd). Pure reading: no node, no draw, nothing settled and
+## nothing written; the numbers are those of the last week's end. `robbed` holds what thieves and light fingers took, and `net` is what
+## was left after all of it.
+static func holdings(session: Object, slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var lg: TownLifeLog = session.get_meta(TownLifeLog.META) as TownLifeLog if session != null and session.has_meta(TownLifeLog.META) else null
+	var all: Dictionary = lg.to_dict(slot) if lg != null else {}      # a copy; asking the log itself would lay a record down
+	var rec_v: Variant = (all.get("parts", {}) as Dictionary).get(TownOwn.PART)
+	if not (rec_v is Dictionary):
+		return out
+	var ch: Variant = session.get(&"chronicle")
+	var today := floori(float(int((ch as Object).call(&"get_tick"))) / 1440.0) if ch is Object and ch != null else 0
+	var owned: Dictionary = TownOwn.normalize((rec_v as Dictionary).duplicate(true))["owned"]
+	for bid: String in owned:
+		out.append(holding(session, owned[bid], today))
+	return out
+
+
+static func holding(session: Object, e: Dictionary, today: int) -> Dictionary:
+	var home := String(e.get("sid", "")) == TownLife.VALLEY_SID
+	var tid := town_id(session, e)                # `e` is a copy
+	var p: Array = e.get("pos", []) as Array
+	# Down the road of the old valley ("valley_<n>") the doors stand where home's do: such a place cannot be marked.
+	var known := p.size() == 3 and (home or not String(e.get("sid", "")).begins_with(TownLife.VALLEY_SID))
+	var pos: Variant = Vector3(float(p[0]), float(p[1]), float(p[2])) if known and Vector3(float(p[0]), float(p[1]), float(p[2])) != Vector3.ZERO else null
+	var town := String(session.call(&"settlement_name", tid)) if tid > 0 and session.has_method(&"settlement_name") else ""
+	var week: Dictionary = {}
+	var led: Array = e.get("ledger", []) as Array
+	if not led.is_empty():
+		var l: Dictionary = led.back()
+		var gone := int(l["robbed"])
+		week = {"tick": (int(l["week"]) + 1) * int(TownOwn.cfg("week").get("days", 7)) * 1440 - 1, "takings": int(l["takings"]), "goods": int(l["goods"]),
+			"wages": int(l["wages"]), "rent": int(l["rent"]), "tax": int(l["tax"]), "robbed": gone + int(l["theft"]), "net": int(l["net"]) - gone}
+	var hands: Array = []
+	for s: Dictionary in (e.get("staff", []) as Array):
+		hands.append({"name": String(s["name"]), "wage": int(s["wage"]), "trait": TownOwn._trait("trait_words", String(s["trait"]))})
+	var d := danger(e, today)
+	var says := ""
+	if not d.is_empty():
+		var n := int(d["days"])
+		var by := TownModel.fill(TownOwn.word("hold_by_today" if n <= 1 else ("hold_by_tomorrow" if n == 2 else "hold_by_days")), {"n": n})
+		says = TownModel.fill(TownOwn.word("hold_" + String(d["why"])), {"owed": int(e["owed"]), "money": TownOwn._money_word(), "name": String(e["name"]), "town": town, "by": by})
+	var kind := "stall" if is_pitch(e) else "shop"
+	return {"id": "%s:%s" % [kind, e["bid"]], "kind": kind, "name": String(e["name"]), "town": town, "sid": TownLife.VALLEY_SID if home else "s%d" % tid,
+		"pos": pos, "till": int(e["till"]), "week": week, "hands": hands, "owed": int(e["owed"]), "lost_in_days": int(d.get("days", -1)),
+		"urgent": says, "cure_pos": pos if says != "" else null}
 
 
 # ------------------------------------------------------------------ the stall that can be seen

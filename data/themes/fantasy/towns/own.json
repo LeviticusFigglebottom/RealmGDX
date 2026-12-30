@@ -145,6 +145,10 @@
   "bad_bp": 5500,
   "doc": "After min_weeks a buyer gives bp of the lesser of what was paid and what it would cost today (bad_bp when the last week lost money). Never more than was paid: no trade in shops."
  },
+ "holdings": {
+  "warn_days": 28,
+  "doc": "The page of all he owns (TownOwnTrade.holdings): from warn_days before a shop nobody looks after is let to somebody else, its row says so and what stops it. Late rent is said from the first week the till falls short."
+ },
  "neglect": {
   "slack_after": 3,
   "slack_bp": 7000,
@@ -190,6 +194,15 @@
   "gave_back": "You hand back the keys of {name}, and take {till} {money} out of the till.",
   "tell_week": "The week is out at {name}. {till} {money} lie in the till.",
   "tell_robbed": "Thieves were at {name} in the night: {robbed} {money} gone from the till.",
+  "tell_owed": "The till of {name} fell short: {owed} {money} of rent are owed. Pay it there, or lose the place.",
+  "pay_rent": "Pay the rent that is owed ({owed} {money})",
+  "pay_rent_hint": "Out of your own purse. The place is safe again until the till falls short.",
+  "rent_paid": "You count out {owed} {money}. The rent is paid.",
+  "hold_rent": "{owed} {money} of rent are owed: pay them at {name}, in {town}, {by}, or the place goes to somebody else.",
+  "hold_neglect": "Nobody has looked in for weeks: go to {name}, in {town}, {by} and look over the books, or it is let to somebody else.",
+  "hold_by_today": "before the day is out",
+  "hold_by_tomorrow": "by tomorrow night",
+  "hold_by_days": "within {n} days",
   "tell_slack": "Nobody has looked in at {name} for weeks, and the work is slack. Go and see to it, or lose it.",
   "tell_lost_neglect": "You stayed away too long. {name} has been let to somebody else.",
   "tell_lost_rent": "The rent went unpaid three weeks running. The keeper has taken {name} back.",

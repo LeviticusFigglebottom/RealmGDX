@@ -206,7 +206,7 @@ static func new_entry(seed: int, slot: int, biz: Dictionary, paid: int, day: int
 		"wealth": clampi(int(biz.get("wealth", 1)), 0, 3), "founded": founded, "building_id": String(biz.get("building_id", "")),
 		"pos": [pv.x, pv.y, pv.z], "paid": paid, "since": day, "week": week_of(day), "markup": "fair", "till": 0, "staff": staff,
 		"rival": rival, "ledger": [], "bad_run": 0, "offer": 0, "sab_week": -1, "serial": 0,
-		"town_id": 0, "pop0": 0, "dear0": 0, "rent": 0, "rent_from": 0, "late": 0, "seen": week_of(day), "stall": []}
+		"town_id": 0, "pop0": 0, "dear0": 0, "rent": 0, "rent_from": 0, "late": 0, "owed": 0, "seen": week_of(day), "stall": []}
 
 
 ## Buying `biz` at `price` with `money` in the purse: refused when short or already owned; else the entry is recorded
@@ -405,7 +405,7 @@ static func settle(e: Dictionary, now_week: int, ctx: Dictionary) -> Array:
 			ctx["goods"][g] = int(ctx["goods"][g]) - int(r["sold"][g])
 			ctx["sold"] = ctx.get("sold", {})
 			ctx["sold"][g] = int((ctx["sold"] as Dictionary).get(g, 0)) + int(r["sold"][g])
-		e["late"] = int(e.get("late", 0)) + 1 if till < 0 and int(r["rent"]) > 0 else 0
+		TownOwnTrade.count_late(e, till, int(r["rent"]))
 		r["quit"] = ""
 		if till < 0:
 			var staff: Array = e.get("staff", []) as Array
@@ -627,12 +627,14 @@ func _tell(tl: Object, lv: Node, e: Dictionary, weeks: Array, now_week: int) -> 
 	var robbed := 0
 	for w: Dictionary in weeks:
 		robbed += int(w.get("robbed", 0))
-	var v := {"name": String(e.get("name", "")), "till": int(e.get("till", 0)), "money": _money_word(), "robbed": robbed}
+	var v := {"name": String(e.get("name", "")), "till": int(e.get("till", 0)), "money": _money_word(), "robbed": robbed, "owed": int(e.get("owed", 0))}
 	var key := "tell_week"
 	if String(e.get("lost", "")) != "":
 		key = "tell_lost_" + String(e["lost"])
 	elif robbed > 0:
 		key = "tell_robbed"
+	elif int(e.get("owed", 0)) > 0:
+		key = "tell_owed"
 	elif TownOwnTrade.away_weeks(e, now_week) > int(cfg("neglect").get("slack_after", 3)):
 		key = "tell_slack"
 	var line := TownModel.fill(word(key), v)
@@ -882,7 +884,7 @@ func _manage_choice(rec: Dictionary, bid: String, text: String) -> Dictionary:
 	return {"id": "%s:manage:%s" % [PART, bid], "text": text, "enabled": true, "hint": hint}
 
 
-## Card choices "own:<verb>:<arg>": buy, manage, collect, markup, staff, hire, fire, rival, buyout, sabotage, sell,
+## Card choices "own:<verb>:<arg>": buy, manage, collect, rent (pay what is owed), markup, staff, hire, fire, rival, buyout, sabotage, sell,
 ## found, open, pitch (a stall by the week); lease, store, put, take, leave (sell up or give back), leave_yes.
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 	var rest := id.substr(PART.length() + 1)
@@ -968,6 +970,12 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			if bool(r["ok"]):
 				tl.call(&"pay", lv, int(r["amount"]))
 			return _after(tl, lv, arg, r, TownModel.fill(word("collected"), {"till": int(r.get("amount", 0)), "money": mw}) if bool(r["ok"]) else word("till_empty"))
+		"rent":
+			var r := TownOwnTrade.pay_rent(rec, arg, money)
+			if bool(r["ok"]):
+				tl.call(&"pay", lv, -int(r["paid"]))
+			return _after(tl, lv, arg, r, TownModel.fill(word("rent_paid" if bool(r["ok"]) else "short"), {"owed": int(r["paid"]), "price": int(r.get("owed", 0)), "money": mw})
+				if bool(r["ok"]) or String(r["why"]) == "short" else "")
 		"markup":
 			var i := arg.find(":")
 			var m := arg.substr(0, i)
@@ -1203,6 +1211,9 @@ func page(tl: Object, lv: Node, bid: String, extra: String, out: Dictionary) -> 
 	var choices: Array = []
 	var till := int(e.get("till", 0))
 	choices.append({"id": "%s:collect:%s" % [PART, bid], "text": TownModel.fill(word("collect"), {"till": till, "money": mw}), "enabled": till > 0, "hint": word("collect_hint")})
+	if int(e.get("owed", 0)) > 0:
+		choices.push_front({"id": "%s:rent:%s" % [PART, bid], "text": TownModel.fill(word("pay_rent"), {"owed": int(e["owed"]), "money": mw}),
+			"enabled": TownLife.money_of(lv.get(&"session"), _slot(lv)) >= int(e["owed"]), "hint": word("pay_rent_hint")})
 	for m_v: Variant in (cfg("markup").get("order", []) as Array):
 		var m := String(m_v)
 		choices.append({"id": "%s:markup:%s:%s" % [PART, m, bid], "text": TownModel.fill(word("set_markup"), {"markup": _markup_word(m)}),
