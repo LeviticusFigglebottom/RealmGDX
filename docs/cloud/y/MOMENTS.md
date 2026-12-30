@@ -89,3 +89,33 @@ Where no other shrine lies within 350 m a dead lamp on a post by the way takes i
 
 ## How each is proved
 By keys from a New Journey: walked up to, done wrong once, done right, F5 and F9 in the middle and at the end, the town asked the day after, the place looked at a week later; the three tales of each by data and one by keys; a planted fault for each rule. Where a moment hangs on wind, weather or the hour, the test waits for it or passes the days, and says so.
+
+# As built (30 December, `claude/cloud-y-places-r29`)
+
+**Where.** Engine: `game/world/wild/moments/place_moment.gd` (what a kind may use) and `place_moments.gd`. A kind: `kinds/<kind>.gd`, `data/surfacing/moments/<kind>.json`, and its walkthrough `game/tests/wild/moments/<kind>.gd`. A new kind is these three files and its name in `_moments.json`; `tools/moments/moment_items.py --write` puts what it gives into the game's lists.
+**How to try one.** `test_place_moments_stage.gd -- kinds=tor` plays every tale in seconds on the real body; `tools/moment_shots.gd` takes pictures; `test_place_moments.gd` with `Y_MOMENTS=tor` plays it by keys from New Journey.
+
+| kind | what differs from the design above |
+|---|---|
+| plague pit | the names are taken from a card at the sheet and hung in the world |
+| execution square | the question is who did the crime; whoever is on the block is innocent, in all three tales |
+| woodcutters | he picks the side by walking round the tree; it falls where notch, lean and wind add up to; roof and hung are ends of their own |
+| weir | he stands on the last plank; too soon costs a ducking and ten minutes, not a day |
+| peat | the cut is 7 by 7 paces; hazel sticks mark his pushes, the shorter the nearer |
+| fossil bed | the middle must be propped first, else it all tips into the clay |
+| floodgate | the pond does not empty and nobody goes down a stair: a stone basin on the bank rises and falls with it. The setting stays for good |
+| body in the bog | the stone stands 25 to 31 m off; what follows him is never drawn, only its wet prints |
+| caravan | three poles give the line from the trough's mouth; he counts every ten paces under his breath; wrong holes stay |
+| bee garden | truth or a kind lie is chosen at the first hive and holds for all; in the second tale the lie turns out true |
+| hillfort | whoever answers is there from six the next morning; the horn is a thing and a safe road, it calls nobody |
+| salt pans | "still" is under 3.6 m/s; the white hand is a real light for four nights |
+| tor | as designed |
+| mammoths | by day the tusk does nothing; a second end for whoever holds out a hand |
+| waterhole | no bow: he may break cover instead, and that is the second end |
+| gibbet cage | turning alone settles nothing, he pushes in a pin; which way home lies is another riddle in each tale |
+| pirate gibbets | low water is 11:00 to 12:30 and 23:00 to 0:30; he pulls only when the chain lies still |
+| giant's grave | four right answers; a second knuckle comes up at the other end |
+| wayshrine | 350 m at the most, else a lamp by the way; the third lit shrine makes the chain wherever it stands |
+| natural arch | the hour follows the game's sun and the arch's own turn, so it can fall at noon |
+
+**What NATURE's bodies would do better, in the order I would build it:** the great spruce, its neighbour and a place for them at the woodcutters' camp; the cage as a part that turns, with a hook at the post's foot; the floodgate's wheel as a part, a pond that empties, and steps where the land lies low; five clear places for stakes at the plague pit (tub, barrow and heaps crowd the front); a beacon basket on the hillfort's crest; hooks for rail, judge's place and worn boards at the execution square; a bog with nobody in it; the waterhole without its two deer once the truce is broken; the mammoth graveyard without living mammoths by night; a pale coat for stag and mammoth.
