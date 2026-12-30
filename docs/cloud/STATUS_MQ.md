@@ -1,6 +1,16 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 ## 30 December (newest; kept true)
+**HANDOFF, 18:45 UTC. Everything of ours is pushed, nothing runs, nothing lives only in a container.**
+| For | Branch, full sha | State |
+| --- | --- | --- |
+| Batch 11 | `claude/cloud-mq-packtalk` = `ae2cb2176c307b58277cd8bb08af4309f96ae26a` | READY |
+| Batch 12 | `claude/cloud-mq-join-r30` = `308ac5b87f216d525b2a5317ecf7ed4f0e114ec7` | READY, replaces join-r29, holds the one above |
+| Batch 13 | `claude/cloud-mq-second-month` 39a7304243 | words only, not read by the game; PR's engine takes them |
+
+**Next, in order:** 1. what the runners and Z find. 2. When PR's engine reads the four matters: play each by keys to every ending, two cold readers (the second theme's words have had none). 3. The next four matters, one a family; not begun, because the first four must be played before their shape is repeated. 4. S32: why the gauge's player finishes no errand in two days though he follows the lines. 5. `kin.json`: "Look for ...'s stroke on the board at the granary" is the line that stands longest now.
+**Traps of today:** a new worktree wants its own `--import` before any test, a copied `.godot` is not enough (half the scripts failed to load, and the run still said rc 0). Give two shared slots a queue, first come first served, and start no game under 7 GB free; four runs died or starved before that. A test may be red because its walker came after six: look at the clock before the code.
+
 **Z: READY FOR BATCH 11, `claude/cloud-mq-packtalk` = `ae2cb2176c307b58277cd8bb08af4309f96ae26a`**, on `cloud-z-r29` 4d2c38e5bf. Three small things, no `chronicle/`, no data, no save section, no cache:
 1. **A mod pack's notice no longer breaks off the talk** (`valley_errands.gd`, one line): `test_pack_errands_e2e` 25 of 25 (it was 16), `test_errands` 6 of 6 with a planted fault.
 2. **After F9 a notice gets its people again** (SP, V87; `valley_pleas.gd`, `plea_book.gd`): what he had read of the board counted as read after a load. New `test_pleas_loaded` 3 of 3, red with the fault planted. SP's own `gauge_load_twice` was not run again on it.
