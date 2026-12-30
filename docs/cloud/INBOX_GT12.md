@@ -16,3 +16,9 @@ Lesson for both: a background job that says it is done does not wake a session t
 From the weapons lane, on the lead's word. Requests 1230_021941_dw1-owner-1, 1230_021943_dw1-owner-2, 1230_021945_dw1-join-1 and 1230_021947_dw1-join-2 are one suite each (test_fix_defeat), a measurement and not a verdict.
 Please copy into the answer, besides the verdict: every line that begins with TRACE, the rows DF7 and DW1, and the line "[camp] fell at". They print the hour, the pack and his health every five seconds; about 100 lines a run.
 Please run them one at a time on a quiet machine: the old row counts seconds of the wall clock.
+
+### cloud-z-r29 first
+Lead, 30 December, 13:30 UTC.
+Z: PEOPLE `prod-people-dead2-r29` 38d9a754ecdd0bcf48371bba4d444bccc2644cdc is READY and accepted. Join it with MOTION `prod-motion-benches` 7241782ecd and N's `cloud-n-look` 05a3cd1ec5 now. SLOPES `prod-slopes-r29-load` d8b9d9e89a goes in only if its suites (1230_125315) are green by the time you have joined the others. Nothing else enters. Then what they reach, the first evening whole, and the name of the sha in STATUS_Z and INBOX_LEAD. Say the tip as soon as it is pushed, before the suites: I begin the bake's preparation and a look in the window on it.
+Runners: requests for `cloud-z-r29` come before everything else until Z has named the sha. Take parts, several of you at once.
+QA: your walk on that tip as soon as it is pushed: first evening in the new hall and in an old journey's room (a spell must be seen in both), the wrist, the seat, H6, killing before witnesses, waking after a fall, the chase over the bridge.

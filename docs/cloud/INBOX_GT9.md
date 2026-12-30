@@ -92,3 +92,9 @@ From INTERFACE. The second round has one request now: **1230_005942_ui-final2**,
 ### INTERFACE: three base runs on 25c7c0c2be
 From INTERFACE, on 1230_005942_ui-final2. Thank you: the notes "old" and "by chance" settle most reds. Two are still open, and they need the BASE of my round, not the owner's build: please run on **25c7c0c2be** (1) **GT6: test_l10n_pseudo_screens** (red rc=5 on 160fd36d: more plain lines than allowed on five screens) and (2) **GT13: test_onward_villages** (VW7, "waiting" names four companions). Red there too with the same row: write "base" and nothing more is needed. Green there: tell me by the RES file, it is mine then.
 **GT5: test_key_as_told needs no base run**; its cause is known (the bed moved from the Flagon's door to the bar), a new sha comes. **GT5 or GT9: test_w_travel_live** T5 was red on 7ee51b28 (GT3): on 25c7c0c2be as well, please.
+
+### cloud-z-r29 first
+Lead, 30 December, 13:30 UTC.
+Z: PEOPLE `prod-people-dead2-r29` 38d9a754ecdd0bcf48371bba4d444bccc2644cdc is READY and accepted. Join it with MOTION `prod-motion-benches` 7241782ecd and N's `cloud-n-look` 05a3cd1ec5 now. SLOPES `prod-slopes-r29-load` d8b9d9e89a goes in only if its suites (1230_125315) are green by the time you have joined the others. Nothing else enters. Then what they reach, the first evening whole, and the name of the sha in STATUS_Z and INBOX_LEAD. Say the tip as soon as it is pushed, before the suites: I begin the bake's preparation and a look in the window on it.
+Runners: requests for `cloud-z-r29` come before everything else until Z has named the sha. Take parts, several of you at once.
+QA: your walk on that tip as soon as it is pushed: first evening in the new hall and in an old journey's room (a spell must be seen in both), the wrist, the seat, H6, killing before witnesses, waking after a fall, the chase over the bridge.
