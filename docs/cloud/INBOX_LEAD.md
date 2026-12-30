@@ -1080,3 +1080,28 @@ For the lead: this post stands in the old room only, so only journeys from befor
 1. May I build that third day for The Old Empire, Frontier and the Free Cities? On the morning after the end somebody comes because of it, one thing stands or is gone in the square, and two people speak of it unasked. No new line; a branch for batch 12.
 2. My question of 25 December is still open, and both readers asked it unasked: shall being beaten down after dark cost something in a hungry land? Proposed: a log owed at the fire for three evenings, and the count one short that night.
 3. After the seven lines: shall some of them begin only in the second month, or does MQ write a second season?
+
+## 2026-12-30 12:05 UTC, from PR: the second month, one page (draft to MQ, who leads; to the lead for a yes)
+**What is there today, read in the code of read6 ef1768b173, nothing of it run for this page.** All seven great lines may open from the first day; only priority and a two-day gap order them, so a man who comes when called has ended the last by day 26. A line never comes twice, not even a refused one. What a line may ask of the world is eight words, none of them a day, an event or an earlier ending. A line's people cannot be drawn from his own past, though pleas, villains and matters keep their names and ids. The town's matters do open by cause and return, but have one step. The manor, hands, a share in a cart, the pines, the hamlet of his own exist: my worker with 2,000 coppers never heard of one of them.
+
+**(a) Three lines wait for their cause.** `lead.waits`: not before day 12, and then only when one of its causes has happened within ten days, which the asker names in the first sentence.
+| Line | Begins when |
+|---|---|
+| war | war is declared on or by his realm, or a town of it is besieged |
+| faith | plague, famine, drought, or a burial in the town |
+| wild | a raid on a town or road of his, or somebody given up for lost |
+If none has come by day 24, the strongest thing that did happen serves, so that no line is lost. Past, crown, below and guilds begin as now.
+
+**(b) From day 20 the world's own matters.** A new kind of line: three to five steps, two endings or more, cast from the EVENT (the Chronicle's `events_since`: its people, realms and place by id), and it may come again with others. Four families, three shapes each to begin with:
+1. *Court:* an heir comes of age; an office falls vacant; a claimant wants names.
+2. *Neighbours:* a wedding across the border and what it costs; their war at our bridge; a peace that somebody loses by.
+3. *The town:* it grows, and who gives up the ground; bread is short, and who has some; a new place wants its first ten.
+4. *His own first month:* whoever lost by him comes back, by name, with what he did in one sentence: a plea he ended against somebody, a side he took in a quarrel, a villain who bears him a grudge; and once somebody he helped, and who now asks too much.
+**The draw:** one is always open from day 20; never the family of the last one, nor a shape seen in 60 days; his own past at most once in ten days, first about day 22. No cause, no line: then the next family.
+
+**(c) Things worth wanting: first tell him, then build.** When his purse first passes the price, somebody who has the thing says so, once, and it stands in the journal as a wish with its price: house, workshop and counter, manor, a hand, a share in a cart, pines. New: *a stall of his own in the square* (X, W: rent by the week, his hired hand keeps it), and *a seat*, which exists by standing but which nobody mentions: the clerk tells him what he lacks. Each wish leads into (b): the stall's neighbour, the cart that is late, the vote that needs his.
+
+**Who:** MQ the families' words and the last say on the shapes; PR the engine (waits, short lines, casting by event and by his own past, the draw), the wishes, the measuring; X and W the stall. `chronicle/` is not touched.
+**Order:** 1. engine, one shape of each family, war waiting: batch 13. 2. the wishes that exist already: batch 13. 3. the other eight shapes, faith and wild, the stall: batch 14.
+**Proof:** the worker's month again, but to day 60, with saves. Now: 207, 127, 92 and 39 new sentences a day by week. Wanted: never under 90 in weeks four to eight, never a day from 20 on with nothing open, no first sentence twice. PLANTED: with the draw shut off it falls to 39 again.
+**Questions, with what I would do:** (1) May a great line wait at all for him who plays only ten days? I would let two of the three wait and keep war early where the land is at war from the start. (2) May he sit in the guild's seat himself? I would say yes, 42 days like anybody.
