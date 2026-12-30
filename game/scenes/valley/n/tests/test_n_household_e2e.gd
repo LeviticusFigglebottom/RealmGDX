@@ -11,11 +11,14 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 ##   HC4 GROWN    a youth lends a hand; grown, it is as tall as others and may be the heir
 ##   HH1 SUPPER   husband or wife and child are at home together at seven in the evening; he sits down with them, once a day
 ##   HH2 AWAY     four days without a word: the first sentence counts them
+##   HR1 ROOM     (village) he buys a house there: at half past seven in the evening husband or wife and child stand in its room, clear of him and each
+##                other; E speaks with both
+##   HR2 GONE     out of doors again nobody of them is seen; in the forenoon their hours have them elsewhere, and the room is empty
 ##   HD1 ILL      husband or wife falls ill: kept at home, before the door for two hours, he sits with them and sends for the healer
 ##   HD2 DEATH    another illness, uncared for: dead; what is left to him, no one to be courted; the next day the place stands together, he with them
 ##   HD3 KEPT     after F5 and F9 he is widowed still; a neighbour and the child say so; nobody has met the dead
-## Planted: N_HOUSEHOLD_PLANT=alone (HW1, HW2, HW3 red), unborn (HC1 to HC4 red), no_hours (HH1, HH2 red), undying (HD2, HD3 red)
-##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_household_e2e.gd [-- where=village|home seed=1 only=child,hours or death]
+## Planted: N_HOUSEHOLD_PLANT=alone (HW1, HW2, HW3 red), unborn (HC1 to HC4 red), no_hours (HH1, HH2 red), behind (HR1 red), undying (HD2, HD3 red)
+##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_household_e2e.gd [-- where=village|home seed=1 only=wed, child, hours, room or death]
 
 var home := false
 var hh: ValleyHousehold = null
@@ -147,7 +150,9 @@ func pass_to(h: float) -> void:
 func one_of(keys: Array, skip: Array) -> Array:
 	for k: String in keys:
 		if not k in skip and bool(seen(k).get("out", false)) and await speak(k):
-			return [k, said()]
+			if "".join(said()) != "":
+				return [k, said()]
+			print("NOTE %s says nothing of it; told: %s, day %d" % [k, str((spouse().get("told", {}) as Dictionary).keys()), vf.day() - int(spouse().get("wed_day", 0))])
 	return ["", PackedStringArray()]
 
 
@@ -191,6 +196,10 @@ func _play() -> void:
 		if only != "":
 			await child_day(9, 10.0)
 		await _hours()
+	if not home and only in ["", "room"]:
+		if only != "":
+			await child_day(9, 10.0)
+		await _room(slot)
 	if only in ["", "death"]:
 		if only != "":
 			await child_day(9, 10.0)
@@ -322,6 +331,80 @@ func _child() -> void:
 	var spoke2 := await speak(key)
 	_ok("HC4", String(youth.get("age", "")) == "youth" and bool(youth.get("out", false)) and String(grown.get("age", "")) == "adult" and spoke2 and not vf.grown_heir(slot).is_empty(),
 		"a youth lends a hand; grown, it may take up the road", "%s; %s; %s" % [youth, grown, said()])
+
+
+## His own feet over the step of the house `f`, by E.
+func _step(f: Dictionary, h: Dictionary, inward: bool) -> bool:
+	var room := (ValleyLife.of(v).provider("property") as ValleyHomesLife).room
+	for i in 6:
+		await shut()
+		var sill: Vector3 = f["door"]
+		var o: Vector3 = f["out"]
+		await D.run_to(sill + o * (0.9 if inward else -0.6), sill - o * (2.0 if inward else -2.0), 0.3)
+		await D.frames(20)
+		await D.press(&"interact")
+		await D.frames(40)
+		if ValleyHouseRoom.in_house(f, v.player_actor.global_position) == inward:
+			return true
+	print("NOTE the step of %s: '%s', %s" % [h["label"], v.interact_prompt(), room.is_shut(String(h["site"]))])
+	return false
+
+
+func _room(slot: int) -> void:
+	var free := TownDuties.homes_of(v, int(rec["settlement_id"]))
+	if free.is_empty():
+		_ok("HR1", false, "the village has an empty house")
+		return
+	var h: Dictionary = free[0]
+	v.session.surfaces.credit_coin(slot, 1500)            # HARNESS: the price is not earned here
+	v.session.purse.reconcile(slot)
+	await pass_to(11.0)
+	await home_door(h)
+	var bought: bool = await D.click("home_buy")
+	await pass_to(19.4)
+	var key := ValleyHousehold.child_key(slot, kids()[0])
+	var f := {}
+	for _i in 2400:                                       # they walk home to it, and the room is read
+		await physics_frame
+		f = (ValleyLife.of(v).provider("property") as ValleyHomesLife).room.frame(v, String(h["site"]))
+		if not f.is_empty() and not bool(seen(love)["out"]) and not bool(seen(key)["out"]) and _i > 300:
+			break
+	var went := not f.is_empty() and await _step(f, h, true)
+	await D.frames(60)
+	var a := seen(love)
+	var b := seen(key)
+	var me := v.player_actor.global_position
+	var stand := went and ValleyHouseRoom.in_house(f, a["pos"]) and ValleyHouseRoom.in_house(f, b["pos"]) and (a["pos"] as Vector3).distance_to(b["pos"]) > 0.5 \
+		and (a["pos"] as Vector3).distance_to(me) > 0.5 and (b["pos"] as Vector3).distance_to(me) > 0.5
+	var heard := []
+	for k: String in [love, key]:
+		for t in 5:
+			await shut()
+			var at: Vector3 = seen(k)["pos"]
+			await D.run_to(at + Vector3(0.9, 0, 0).rotated(Vector3.UP, t * 1.3), at, 0.4)
+			await D.frames(8)
+			await D.press(&"interact")
+			await D.frames(10)
+			if talk().is_open() and talk().talking_key == k:
+				heard.append("".join(said()))
+				break
+			print("NOTE in the room beside %s: '%s'" % [k, v.interact_prompt()])
+	await D.frames(20)
+	await shut()
+	await D.frames(30)
+	var stay := ValleyHouseRoom.in_house(f, seen(love).get("pos", Vector3.INF)) if went else false
+	_ok("HR1", bought and stand and stay and heard.size() == 2 and heard[0] != "" and heard[1] != "", "in the room of %s the family stands, and speaks with him" % h["label"], "%s %s; %s; %s; %s" % [bought, went, a, b, heard])
+	if not went:
+		return
+	await _step(f, h, false)
+	await D.frames(60)
+	var drawn := SettlementTalk.crowd_of(v).drawn_agents().filter(func(x: SettlementCrowd.Agent) -> bool: return x.key in [love, key])
+	await morrow(10.0)
+	await _step(f, h, true)
+	await D.frames(400)
+	var still := SettlementTalk.crowd_of(v).drawn_agents().filter(func(x: SettlementCrowd.Agent) -> bool: return x.key in [love, key] and ValleyHouseRoom.in_house(f, x.pos))
+	_ok("HR2", drawn.is_empty() and still.size() <= int(not bool(seen(love)["out"])), "he goes out and they are behind their door; by day the room is empty", "%s; %s; %s" % [drawn.size(), still.size(), seen(key)])
+	await _step(f, h, false)
 
 
 ## Husband or wife spoken with, at whatever hour of the day they are out.

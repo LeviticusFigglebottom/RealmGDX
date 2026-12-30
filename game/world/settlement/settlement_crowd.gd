@@ -168,6 +168,7 @@ class Agent extends RefCounted:
 	var y := 0.0
 	var t := 0.0
 	var held := false
+	var roomed := Vector3.INF           # lane N: indoors where the player sees them, on this spot of the floor (in_room); INF: behind their door
 	var led := Vector2.ZERO             # held and walked by somebody else (the watch on an errand): how fast, m/s
 	var talk_look := NAN
 	var walk: PathWalk = null           # drawn: the walk being walked (metres, eased); null: they stand
@@ -1389,6 +1390,10 @@ func stand(a: Agent) -> void:
 
 
 func _ground(a: Agent) -> void:
+	if a.roomed.is_finite():
+		a.pos2 = Vector2(a.roomed.x, a.roomed.z)
+		a.pos = a.roomed
+		return
 	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
 		a.y_at = a.pos2
 		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
@@ -2389,9 +2394,41 @@ func hold(key: String, on: bool) -> bool:
 		if a.walk != null:
 			a.walk.v = 0.0                 # off again from a stand when it is over
 	elif a.held:
-		a.held = false
+		a.held = a.roomed.is_finite()      # (whoever stands in the room with him stays there after the talk)
 		a.talk_look = NAN
 	return true
+
+
+## Whether the hour has `key` under the roof of the house `building` of their town, and they are in (not on the way there still).
+func due_in(key: String, building: String) -> bool:
+	var a := agent(key)
+	if a == null or a.phase != PH_INDOORS:
+		return false
+	var s: Dictionary = a.spots[a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)]]
+	return bool(s["indoors"]) and String(s["anchor"]) == "b:" + building
+
+
+## Lane N: `key` is at home while he is in the room with them (ValleyHouseRoom): they stand at `at` on its floor, to be seen and spoken with; INF lets
+## them go back to their day, behind their door.
+func in_room(key: String, at: Vector3, yaw := 0.0) -> void:
+	var a := agent(key)
+	if a == null or a.roomed == at:
+		return
+	a.roomed = at
+	a.held = at.is_finite()
+	a.led = Vector2.ZERO
+	a.walk = null
+	a.speed_now = 0.0
+	if at.is_finite():
+		a.phase = PH_INDOORS
+		a.yaw = yaw
+		_ground(a)
+		_assign_tiers()
+		return
+	a.synced = false
+	a.y_at = Vector2(INF, INF)
+	_at(a, a.hours[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+	_ground(a)
 
 
 ## The way along the town's streets from `from` to `to` (one search; nothing is kept). Straight when the town is asleep.

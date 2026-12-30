@@ -434,7 +434,30 @@ func _family(lv: Node, slot: int, f: Dictionary, site: String) -> void:
 		ag.speed_now = 0.0
 		if not r.external_hold.has(ag.eid):
 			r.external_hold[ag.eid] = {"talk": {}}
-	_children(lv, slot, f, st.get("children", []) if lives else [])
+	var hh := ValleyHousehold.of(lv)
+	var near: Array = (st.get("children", []) as Array).filter(func(c: Dictionary) -> bool: return hh.child_in(slot, c)) if lives else []
+	var sc := SettlementTalk.crowd_of(lv)
+	var here := {}                         # a village's own: whoever of them the hour has in this house
+	var sid := int(hh.house(slot).get("sid", 0)) if lives else 0
+	if sc != null and sid != 0 and ValleyHousehold.planted != "behind":
+		var bld := String(hh.house(slot)["building"])
+		near = near.filter(func(c: Dictionary) -> bool: return hh.stage(c) == "cradle")
+		for k2: String in [key] + (st.get("children", []) as Array).map(func(c: Dictionary) -> String: return ValleyHousehold.child_key(slot, c)):
+			if sc.due_in(k2, bld):
+				here[k2] = true
+	for k3: String in _village_in.keys():
+		if not here.has(k3):
+			_village_in.erase(k3)
+			if sc != null:
+				sc.in_room(k3, Vector3.INF)
+	for k4: String in here:
+		if not _village_in.has(k4):
+			_village_in[k4] = _stand_by(lv, f, "hearth", within.values() + _village_in.values())
+		sc.in_room(k4, _village_in[k4], _yaw_to(_village_in[k4], f["door"]))
+	_children(lv, slot, f, near)
+
+
+var _village_in := {}                  # key -> the spot of the room where one of a village's crowd stands
 
 
 ## A free spot on the floor near where one uses the `kind` of the house, and not on it: a body stands there clear of the
@@ -495,12 +518,14 @@ func _behind_the_door(r: ValleyResidents, key: String) -> void:
 
 
 func _children(lv: Node, slot: int, f: Dictionary, rows: Array) -> void:
-	if kids.size() == mini(rows.size(), 3):
+	var hh := ValleyHousehold.of(lv)
+	var now := rows.slice(0, 3).map(func(c: Dictionary) -> String: return ValleyHousehold.child_key(slot, c) + hh.stage(c))
+	if kids.map(func(c: Dictionary) -> String: return String(c["key"]) + String(c["stage"])) == now:
 		return
 	kids.clear()
 	if _child_bodies != null and is_instance_valid(_child_bodies):
 		_child_bodies.clear()
-	var spots: Array = within.values()
+	var spots: Array = within.values() + _village_in.values()
 	var before := spots.size()
 	for _n in mini(rows.size(), 3):
 		spots.append(_stand_by(lv, f, "hearth", spots))
@@ -508,8 +533,11 @@ func _children(lv: Node, slot: int, f: Dictionary, rows: Array) -> void:
 	for i in spots.size():
 		var c: Dictionary = rows[i]
 		kids.append({"key": "family_%d_%s" % [slot, String(c.get("heir_id", ""))], "name": String(c.get("given_name", "")),
-			"person": int(c.get("person", 0)), "pos": spots[i]})
+			"person": int(c.get("person", 0)), "pos": spots[i], "stage": hh.stage(c), "heir": String(c.get("heir_id", ""))})
 		if StandIns.shown():
 			if _child_bodies == null or not is_instance_valid(_child_bodies):
 				_child_bodies = StandIns.make(lv, "HouseChildren")
-			_child_bodies.person("child_%d" % i, {"age_band": &"child", "role": &"commoner"}, spots[i], _yaw_to(spots[i], f["door"]))
+			if hh.stage(c) == "cradle":
+				_child_bodies.prop("cradle", spots[i], _yaw_to(spots[i], f["door"]))
+			else:
+				_child_bodies.person("child_%d" % i, {"age_band": StringName(HouseholdDay.band(hh.stage(c))), "sex": StringName(String(c.get("sex", "m"))), "role": &"commoner"}, spots[i], _yaw_to(spots[i], f["door"]))

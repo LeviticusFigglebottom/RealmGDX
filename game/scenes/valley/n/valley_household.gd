@@ -15,7 +15,7 @@ const TICK_S := 0.5
 const SAY_S := 3.2
 
 ## Tests only: "alone" (nobody comes to the wedding), "unborn" (a child is a row in the book, as it was), "no_hours" (the family has no hours of
-## its own and does not count the days he is away), "undying" (whoever is due to die gets up).
+## its own and does not count the days he is away), "behind" (in a village's house nobody stands in the room), "undying" (whoever is due to die gets up).
 static var planted := ""
 
 var host: Node = null

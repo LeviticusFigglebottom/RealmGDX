@@ -299,7 +299,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyTeachers.talk_decorate(self, out, npc)  # cloud SK: "Would you show me how ...?"
 	out = ValleyWaysDown.talk_decorate(self, out, npc, opening)  # cloud PR: old places under the hills, asked about and told of
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
-	if bool(out.get("grave", false)):             # lane N: his own child has his ear alone
+	if _resident_key(npc).begins_with("family_"):   # lane N: his own child has his ear alone
 		return out
 	out = ValleyFriends.talk_decorate(self, out, npc)  # cloud X friends: "Will you come along with me?"
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place

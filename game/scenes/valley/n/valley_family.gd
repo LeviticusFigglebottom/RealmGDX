@@ -721,7 +721,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 		return resp
 	var slot := talk.player_slot
 	_household_says(talk, resp, npc, opening)
-	if bool(resp.get("grave", false)):
+	if not ValleyHousehold.of(host)._child(slot, talk.talking_key).is_empty():
 		return resp
 	var menu: Array = resp.get("menu", [])
 	for row: Dictionary in menu:
@@ -827,6 +827,9 @@ func _household_says(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bo
 		resp["grave"] = true                       # nobody adds the town's news to it
 	if not opening:
 		return
+	# A matter that weighs on them is said alone; the wedding or the dead wait for the next talk.
+	if not child and (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed"):
+		return
 	var says := hh.opening(slot, key, _talk_age(talk, npc) in ["child"])
 	if says.is_empty():
 		return
@@ -834,6 +837,10 @@ func _household_says(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bo
 	if bool(says.get("greet", false)) and not lines.is_empty() and String((lines[0] as Dictionary).get("kind", "")) == "greet":
 		lines.pop_front()
 	var own := (says["lines"] as Array).map(func(t: String) -> Dictionary: return {"who": npc, "text": t, "kind": "family"})
+	if not child and spouse_key(slot) == key:        # at home nobody greets him as the town does, nor tells him its news before he has sat down
+		resp["lines"] = own + lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "hook")
+		resp["grave"] = true
+		return
 	resp["lines"] = own + lines if bool(says.get("greet", false)) or bool(says.get("alone", false)) else lines + own
 
 
@@ -848,7 +855,7 @@ func decorate_country(talk: SettlementTalk, resp: Dictionary, met: bool, opening
 	var a := SettlementTalk.crowd_of(host).agent(talk.talking_key) if tw != null else null
 	if a != null and not bool(resp.get("closed", false)):
 		_household_says(talk, resp, talk.talking if talk.talking != 0 else int(resp.get("npc", 0)), opening)
-		if bool(resp.get("grave", false)):
+		if not ValleyHousehold.of(host)._child(talk.player_slot, talk.talking_key).is_empty():
 			return resp
 	var menu: Array = resp.get("menu", [])
 	if a == null or bool(resp.get("closed", false)) or menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")).begins_with("family:")) \
