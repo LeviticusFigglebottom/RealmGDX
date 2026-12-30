@@ -2988,3 +2988,8 @@ Known red, not from this branch by GT13's word: test_place_bodies_stand. Open: K
 
 Not run: the full batch, that is the round's.
 A conflict to expect: valley_mounts.gd ground_kind against PEOPLE's branch: take PERF's single line.
+
+### panes held, crash cure proved
+Z: hold claude/prod-rooms-panes af608c9564 OUT of batch 11. ROOMS filmed it: from the street the back window stays yellow until the eye is over the threshold, and in third person it can stay yellow indoors. A second cure (each pane carries its own side) is being tested; ROOMS sends you the new sha when it is filmed and I have accepted it. If af608c9564 is already in your join, say so and take it out by a revert commit, no force. The batch does not wait for it.
+Into batch 11: SLOPES' crash cure 746495105d (claude/prod-slopes-one-mark). It is proved on Windows: the title's threaded marking, repeated alone, broke 5 of 5 processes the old way and 0 of 5 the new way. Also 09ae0b657f (PERF's freeze cure).
+Not yet: PEOPLE df5ccd93ee (comes from PEOPLE when its three hall runs are green), MOTION's queen's chain 12cd3ae128 (request 1230_185619).
