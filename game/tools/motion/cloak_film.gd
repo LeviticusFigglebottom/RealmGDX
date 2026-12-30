@@ -75,7 +75,6 @@ func _run() -> void:
 		for act: Array in PLAY:
 			a.anim.sit = &"sit" if act[0] == &"sit" else &""
 			stool.visible = act[0] in [&"sit", &"up"]
-			if act[0] == &"sit":
 			for i in int(float(act[1]) / DT):
 				speed = move_toward(speed, float(act[2]) * k, GAIN * DT)
 				var spin := 2.6 if act[0] == &"turn" and i > 20 and i < 140 else 0.0

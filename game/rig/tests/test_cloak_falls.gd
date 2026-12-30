@@ -7,6 +7,10 @@ extends SceneTree
 ##   CF5  in a leap it lies close as he goes up, rises as he falls, its hem after it, and hangs still again a second after the landing
 ##   CF6  planted: with no air under it (VoxelRig.cloak_board) it does not rise
 ##   CF4  planted: following each step at once, it is over HEM_FRAME or turns back, at every pace
+##   CF7  how far it slants: at a walk no more than a cloth in no wind would (SLANT), at a run it streams, yet not like a board: its
+##        last link hangs further out than its first by CURVE, and the hem swings with the steps by SWING at least
+##   CF8  he stops: within BEGINS of standing still it is on its way in, a second later it hangs, and it has swung out once more, a little
+##   CF9  planted: one straight board that comes in slowly (VoxelRig.cloak_stiff), and CF7 and CF8 are red
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -16,6 +20,12 @@ const GAIN := 12.0                 # m/s2, how a body gets going and stops
 const HEM_FRAME := 0.045           # m
 const HEM_TURN := 0.10
 const LATE := 0.06
+const SLANT := {"walk": Vector2(5.0, 20.0), "trot": Vector2(10.0, 28.0), "run": Vector2(18.0, 36.0)}      # degrees, of the line from shoulder to hem
+const CURVE := 6.0                 # degrees
+const SWING := 0.015               # m
+const BEGINS := 0.25               # s: by then a fifth of the way
+const HANGS := 0.03                # m: so near to where it comes to rest
+const PAST := Vector2(0.004, 0.08) # m: that swing
 
 var _n := 0
 var _bad := 0
@@ -44,6 +54,12 @@ func _run() -> void:
 			var r := _go(a, PACES[pace], 0.0)
 			_ok("CF1", r.most <= HEM_FRAME, "%s, %s: the hem goes %.0f mm in a frame at most (%d frames after he sets off), a foot %.0f; %s" % [who, pace, r.most * 1000.0, r.at, r.foot * 1000.0, r.by])
 			_ok("CF2", r.turns == 0, "%s, %s: it turns back by more than %.0f mm %d times in %.1f s; it hangs between %.0f and %.0f mm out" % [who, pace, HEM_TURN * 1000.0, r.turns, STEADY * DT, r.lo * 1000.0, r.hi * 1000.0])
+			_ok("CF7", _slants(r, pace), "%s, %s: it slants %.0f degrees, its last link %.0f more than its first; the hem swings %.0f mm" % [who, pace, r.slant, r.curve, (r.hi - r.lo) * 1000.0])
+			_ok("CF8", _settles(r), "%s, from a %s: %s" % [who, pace, r.stops])
+			VoxelRig.cloak_stiff = true
+			var stiff := _go(a, PACES[pace], 0.0)
+			VoxelRig.cloak_stiff = false
+			_ok("CF9", not _slants(stiff, pace) and not _settles(stiff), "%s, %s, planted: %.0f degrees, %.0f more; %s" % [who, pace, stiff.slant, stiff.curve, stiff.stops])
 			var far := _go(a, PACES[pace], 12.0)
 			_ok("CF3", r.short <= 0.0005 and far.short <= LATE, "%s, %s: short of what is under it by %.1f mm near by, by %.0f mm at 12 m" % [who, pace, r.short * 1000.0, far.short * 1000.0])
 			VoxelRig.cloak_flaps = true
@@ -124,11 +140,36 @@ func _pushes(a: RigActor) -> String:
 	return "pushed %.2f m down, %.2f out (%.2f rad), slant %.2f, links %s" % [most.x, most.y, most.z, a.rig._cloak_slant, a.rig._cloak_a]
 
 
+func _slants(r: Dictionary, pace: String) -> bool:
+	return r.slant >= SLANT[pace].x and r.slant <= SLANT[pace].y and r.curve >= CURVE and r.hi - r.lo >= SWING
+
+
+## The hem after he stands still (r.after: m out, a tick each).
+func _settles(r: Dictionary) -> bool:
+	var h: PackedFloat32Array = r.after
+	var rest := h[h.size() - 1]
+	var way := h[0] - rest
+	var begun := h.size()
+	var near := 0
+	for i in h.size():
+		if h[i] - rest < way * 0.8:
+			begun = mini(begun, i)
+		if absf(h[i] - rest) > HANGS:
+			near = i + 1
+	var low := INF
+	var past := 0.0
+	for x in h:
+		low = minf(low, x)
+		past = maxf(past, x - low)
+	r.stops = "from %.0f mm out it begins to fall after %.2f s, hangs after %.2f s, %.0f mm out, and swings out again by %.0f mm" % [h[0] * 1e3, begun * DT, near * DT, rest * 1e3, past * 1e3]
+	return begun * DT <= BEGINS and near * DT <= 1.0 and past >= PAST.x and past <= PAST.y
+
+
 ## Off, at one pace, and still again. The first second is only to stand; `eye`: how far off he is seen from.
 const STAND := 60
 const STEADY := 240
 func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
-	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = ""}
+	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = "", slant = 0.0, curve = 0.0, stops = "", after = PackedFloat32Array()}
 	var speed := 0.0
 	var was := NAN
 	var feet := [Vector3.INF, Vector3.INF]
@@ -159,6 +200,12 @@ func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
 			a.rig._cloak_hangs(0.0)
 			r.short = maxf(r.short, a.rig._cloak_want.x - hem)
 			a.rig._cloak_off = Vector2(hem, a.rig._cloak_off.y)
+		if f >= STAND + 30 + STEADY and speed == 0.0:
+			r.after.append(hem)
+		if f >= STAND + 90 and f < STAND + 30 + STEADY:
+			var l := a.rig._cloak_a
+			r.slant += rad_to_deg(l[0] * 0.36 + l[1] * 0.32 + l[2] * 0.32) / (STEADY - 60)
+			r.curve += rad_to_deg(l[2] - l[0]) / (STEADY - 60)
 		if f >= STAND + 30 and f < STAND + 30 + STEADY:
 			r.lo = minf(r.lo, hem)
 			r.hi = maxf(r.hi, hem)
