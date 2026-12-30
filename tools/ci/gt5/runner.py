@@ -2,7 +2,7 @@
 """GT5 runner. Jobs are json files in gt/q, oldest name first. One verdict is pushed to the RES file as each job ends."""
 import os,sys,json,time,re,glob,subprocess,threading,signal,shutil,datetime
 B='/home/user/gt'; HUB='/home/user/hub'; W='/home/user/w'; CACHE='/home/user/.cache/realmgdx-cloud'
-G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=13.2
+G=CACHE+'/godot/godot'; SLOTS=3; BUDGET=12.8; PREP=3.2
 lock=threading.Lock(); running={}; prepping=set(); bad=set(); reslock=threading.Lock()
 now=lambda f='%H:%M':datetime.datetime.utcnow().strftime(f)
 def ev(s):
@@ -44,19 +44,25 @@ def run(j,path):
     j.update(rc=rc,secs=int(time.time()-t),peak=round(peak,1),timeout_hit=to,se=len(re.findall(r'(?m)^\s*SCRIPT ERROR',txt)),
         orph=len(re.findall(r'(?im)^.*(orphan|leaked|still in use at exit).*$',txt)),others=j.get('others',0))
     shutil.rmtree(xdg,ignore_errors=True)
+    # killed for memory: no verdict; it runs again, twice at most, with more room asked
+    if rc in (-9,137) and not to and j.get('tries',0)<2:
+        j['tries']=j.get('tries',0)+1; j['mem']=max(j.get('mem',3.5),peak)+0.6; [j.pop(k,None) for k in ('rc','rss','peak','secs')]
+        json.dump(j,open(path,'w')); ev(f"KILLED for memory, runs again: {j['req']} {j['name']} peak={peak:.1f}")
+        with lock: running.pop(path,None)
+        return
     try:
         if j.get('post','row')=='row': report(j,txt)
         elif j['post']=='bots': bots(j,txt)
     except Exception as e: ev(f'REPORT ERROR {j["req"]} {j["name"]}: {e!r}')
     json.dump(j,open(f"{B}/done/{os.path.basename(path)}",'w'),indent=1)
     if os.path.exists(path): os.remove(path)
-    ev(f"{'GREEN' if rc==0 else 'RED'} {j['req']} {j['name']} rc={rc} timeout={to} {j['secs']}s peak={j['peak']} se={j['se']}")
+    ev(f"{'GREEN' if rc==0 and not j['se'] else 'RED'} {j['req']} {j['name']} rc={rc} timeout={to} {j['secs']}s peak={j['peak']} se={j['se']}")
     with lock: running.pop(path,None)
 def report(j,txt):
     rel='docs/cloud/gate/RES_%s.md'%j['req']
     with reslock:
         p=f'{HUB}/{rel}'; s=open(p).read()
-        v='PASS' if j['rc']==0 else ('**no end** (cut at %d s)'%j['timeout'] if j['timeout_hit'] else f"**red** (exit {j['rc']})")
+        v='PASS' if j['rc']==0 and not j['se'] else (f"**red** (exit 0, but {j['se']} SCRIPT ERRORs)" if j['rc']==0 else '**no end** (cut at %d s)'%j['timeout'] if j['timeout_hit'] else f"**red** (exit {j['rc']})")
         if j.get('tool') and j['rc']==0: v='exit 0'
         row=f"| {j['name']} | {v} | {j['secs']} | {j['peak']} | {j['se']} | {j['orph']} |"
         L=s.split('\n'); sep=max(i for i,l in enumerate(L) if l.startswith('|---')); k=sep
@@ -72,7 +78,7 @@ def report(j,txt):
         if j.get('lines'):
             ls=[l for l in txt.splitlines() if re.search(j['lines'],l)]
             add=f"\n### {j['name']}: {len(ls)} lines\n```\n"+'\n'.join(ls)+"\n```\n"
-        if j['rc']!=0:
+        if j['rc']!=0 or j['se']:
             ls=[l[:900] for l in txt.splitlines() if BADL.search(l)][:40] or [l[:400] for l in txt.splitlines()[-15:]]
             add+=f"\n### {j['name']}: failing lines\n```\n"+'\n'.join(ls)+"\n```\n"
         s=s.replace(HUB,'').replace(wt(j['commit'])+'/','').rstrip('\n')+'\n'
@@ -120,12 +126,12 @@ def main():
             if c in bad: continue
             if not os.path.exists(wt(c)+'.ready'):
                 with lock:
-                    if not prepping and not any(x.get('alone') for x in running.values()) and len(running)<SLOTS:
+                    if not prepping and not any(x.get('alone') for x in running.values()) and len(running)<SLOTS and sum(max(x.get('mem',3.5),x.get('rss',0)) for x in running.values())+PREP<=BUDGET:
                         prepping.add(c); threading.Thread(target=prep,args=(c,),daemon=True).start()
                 continue
             with lock:
                 n=len(running)+len(prepping); need=j.get('mem',3.5)
-                used=sum(max(x.get('mem',3.5),x.get('rss',0)) for x in running.values())+2*len(prepping)
+                used=sum(max(x.get('mem',3.5),x.get('rss',0)) for x in running.values())+PREP*len(prepping)
                 alone_now=any(x.get('alone') for x in running.values())
                 if alone_now: break
                 if j.get('alone'):

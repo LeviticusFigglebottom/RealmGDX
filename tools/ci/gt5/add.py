@@ -18,7 +18,8 @@ for i,n in enumerate(names):
     else:
         p=[f for f in files if f.endswith('/'+base+'.gd')]
         if not p: print('NOT FOUND',base); continue
-        cmd=f'exec $G --headless --path game --script res://{p[0][5:]}'+(f' -- {args}' if args else ''); to=int(o.get('timeout',1500))
+        src=subprocess.check_output(['git','-C',R,'show',c+':'+p[0]],text=True)[:6000]; fx=re.search(r'--fixed-fps \d+(?=[^\n]*'+re.escape(base)+r'\.gd)',src); fx=' '+fx[0] if fx else ''
+        cmd=f'exec $G --headless{fx} --path game --script res://{p[0][5:]}'+(f' -- {args}' if args else ''); to=int(o.get('timeout',1500))
     labels.append(lab)
     j=dict(req=req,branch=br,commit=c,name=lab,cmd=cmd,timeout=to,mem=mem.get(base,5.0),alone=base in o.get('alone','').split(','),drain=1)
     if 'lines' in o: j['lines']=o['lines']; j['tool']=1

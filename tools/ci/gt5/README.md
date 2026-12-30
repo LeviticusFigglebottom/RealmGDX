@@ -22,3 +22,15 @@ What GT5 ran with on 23 December, as it stood. Paths are the cloud box's: `/home
 - `core.sh HAND suite...`: a hand of the core list nobody has answered. `logs_25dec/core_open_26718368.txt`: the 90 such suites as of 20:30 UTC, 25 December.
 - `logs_25dec/*.log.gz`: the whole logs of the perf rides (rides, who, laps, laps2, marks2) and of perf-four A and B.
 - `runner.py`: SLOTS 3, BUDGET 13.2 GB. The machine is about 1.5 to 2.5 times slower than the other runners': a red that only measures time is a number here, no verdict.
+
+## 29 and 30 December (fourth GT5 session)
+- `runner.py`: a run killed for memory (exit -9, 137) is no verdict: it runs again by itself with more room, twice at most. A build counts with 3.2 GB and starts only when that fits. Exit 0 with a SCRIPT ERROR is red, as in the CI.
+- `add.py`: takes `--fixed-fps N` from the suite's own usage line, as the CI does. Before 18:50 UTC on 29 December it did not.
+- `part.sh`: memory of the small suites put right (3.3 GB, not 2.3). `--commit=SHA` runs a request on a newer commit.
+- `audit.py [--fix]`: finished runs whose row is missing on the hub. Looked at while a push is under way it can cry wolf: look twice.
+- `backlog.py [HHMM]`: what other runners hold without a row. `top.sh REQ "- **RED ...**"`: a red's line at the top of a RES page.
+- `core3.py FROM TO [--dry]`: my rows of a full core list cut in six (`core.txt` is `run_godot_headless_ci.sh --list --profile core`), with the memory from the hub's old rows; `tally.py` counts them from the runs themselves.
+- `sums.sh`: worldgen's comparison of two commits by `country_sums.gd`. `swap.sh PID`: changes the runner when the running suites have ended.
+- `free.py` reads requests of 29 December on, and leaves out what its lane has withdrawn. A request that says `core` instead of suite names is not seen by it: read the inbox.
+- `clean.sh` keeps the comparison builds named in it.
+- Run `look.sh` as `bash look.sh SECONDS`.
