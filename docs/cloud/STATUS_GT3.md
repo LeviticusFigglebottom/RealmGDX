@@ -1221,3 +1221,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:58 UTC: GT3 takes of 1230_155745_armway4 (3422f855): test_arm_ways. Results in RES_1230_155745_armway4_gt3.md.
 - 2026-12-30 16:02 UTC: heartbeat (running: 1230_154047_people_gt3 test_laws_journey, 1230_154047_people_gt3 test_sk_bars; 13 waiting)
 - 2026-12-30 16:02 UTC: GT3 takes of 1230_160154_motion (bd822603): test_cloak_falls test_cloak_statures. Results in RES_1230_160154_motion_gt3.md.
+- 2026-12-30 16:03 UTC: GT3 takes of 1230_160242_armway5 (1ac056e7): test_arm_ways. Results in RES_1230_160242_armway5_gt3.md.
