@@ -308,7 +308,7 @@ func free_along(a: Vector3, dir: Vector3, far: float) -> float:
 	return far
 
 
-## The fire of one that breathes it (`breathes` {from, s, far, deg} in its record), and what is left of it in the air after.
+## The fire of one that breathes it (`breathes` {from, s, far, deg, stays} in its record), and what is left of it in the air after.
 func _breath(rec: Dictionary, spec: Dictionary, at: Transform3D) -> void:
 	var b: Dictionary = rec["breathes"] if rec.get("breathes") is Dictionary and bool(rec.get("alive", true)) else {}
 	var f := _fires.get(int(rec.uid)) as Node3D

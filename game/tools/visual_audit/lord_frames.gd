@@ -110,8 +110,8 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 					while d < far_m and _open(b, at + Vector3(0, 17, 0) + dir * d * 16.0):
 						d += 0.0625
 					return d
-				fire.call("blow", crowd.global_transform * Transform3D(Basis(Vector3.UP, yaw), crowd.to_local(here)), {"from": 0.0, "s": s} if blows else {}, ph * s if blows else 1e6, open)
-			await _shoot(eye, look, "%s_%s_%02d%s" % [id, clip, roundi(ph * 100.0), "_after" if m.count(":") > 1 else ""])
+				fire.call("blow", crowd.global_transform * Transform3D(Basis(Vector3.UP, yaw), crowd.to_local(here)), {"from": 0.0, "s": s} if blows else {}, ph * s + (m.get_slice(":", 2).to_float() if m.count(":") > 1 else 0.0) if blows else 1e6, open)
+			await _shoot(eye, look, "%s_%s_%02d%s" % [id, clip, roundi(ph * 100.0), "_after%s" % m.get_slice(":", 2).replace(".", "") if m.count(":") > 1 else ""])
 	for q: Array in shots:
 		if (not only.is_empty() and not only.has(q[0])) or not (sp["clips"] as Dictionary).has(q[0]):
 			continue

@@ -2,14 +2,15 @@ extends Node3D
 ## The fire a great beast breathes over the floor of its hall, and the light of it. `fire` in its file: {clip, bone, lips}: the clip
 ## it breathes in and its mouth, from that bone at rest (voxels), from which it is seen where its mouth is at each moment.
 ##
-## Who runs the hall says that it breathes: `breathes` {from, s, far, deg} in its record (metres from its middle, the whole fan in
-## degrees). What stands in the way holds it off (`open`, asked once for each ray at the start), and one sees it: behind a stone it
+## Who runs the hall says that it breathes: `breathes` {from, s, far, deg, stays} in its record (metres from its middle, the whole
+## fan in degrees, the seconds that the floor glows on where it lay). What stands in the way holds it off (`open`, asked once for each ray at the start), and one sees it: behind a stone it
 ## is dark. Draws only; hurts nobody.
 
 const RAYS := 24
-const CUBES := 2200
+const CUBES := 5000
 const STEPS := 24                        # places of the mouth kept from its clip
-const OUT_S := 2.9                       # after the last of it its embers are out
+const OUT_S := 2.9                       # after the last of it its sparks are out
+const STAYS_S := 4.0                     # and the floor has been hot so long
 const FAR_M := 14.0
 const DEG := 60.0
 
@@ -20,6 +21,7 @@ var _floor: OmniLight3D = null           # over the floor where it lies
 var _from := -INF
 var _s := 0.0
 var _far := FAR_M
+var _stays := STAYS_S
 var rays := PackedFloat32Array()
 var t := -1.0
 
@@ -85,6 +87,7 @@ func blow(at: Transform3D, row: Dictionary, now: float, open: Callable) -> void:
 		_from = float(row.get("from", 0.0))
 		_s = maxf(float(row.get("s", 2.5)), 0.1)
 		_far = float(row.get("far", FAR_M))
+		_stays = maxf(float(row.get("stays", STAYS_S)), 0.05)
 		var half := deg_to_rad(float(row.get("deg", DEG)) * 0.5)
 		global_transform = Transform3D(Basis(Vector3.UP, atan2(at.basis.z.x, at.basis.z.z)), at.origin)
 		rays.resize(RAYS)
@@ -94,12 +97,13 @@ func blow(at: Transform3D, row: Dictionary, now: float, open: Callable) -> void:
 		_mat.set_shader_parameter(&"reach", rays)
 		_mat.set_shader_parameter(&"half_fan", half)
 		_mat.set_shader_parameter(&"far", _far)
+		_mat.set_shader_parameter(&"stays", _stays)
 	if _from == -INF:
 		return
 	t = now - _from
 	if row.is_empty() and t < _s:        # broken off
 		_s = maxf(t, 0.0)
-	if t < 0.0 or t > _s + OUT_S:
+	if t < 0.0 or t > _s + maxf(OUT_S, _stays):
 		visible = false
 		_from = -INF
 		return
@@ -111,7 +115,7 @@ func blow(at: Transform3D, row: Dictionary, now: float, open: Callable) -> void:
 	_mat.set_shader_parameter(&"t", t)
 	_mat.set_shader_parameter(&"for_s", _s)
 	var on := smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(_s, _s + 0.7, t))
-	var left := 0.06 * smoothstep(0.3, 0.8, t) * (1.0 - smoothstep(_s, _s + OUT_S, t))      # of the embers
+	var left := 0.12 * smoothstep(0.3, 0.8, t) * (1.0 - smoothstep(_s, _s + _stays, t))     # of the hot floor
 	var licks := 0.86 + 0.09 * sin(t * 23.0) + 0.07 * sin(t * 37.0 + 1.0)
 	_near.position = mouth.lerp(Vector3(0.0, 0.9, _far * 0.62), 0.35)
 	_near.light_energy = 12.0 * on * licks

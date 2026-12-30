@@ -519,8 +519,10 @@ func _breathes() -> void:
 	f.blow(at, {}, 12.3, stone)
 	var embers := float(lit.call())
 	var still := f.visible
-	f.blow(at, {}, 14.5, stone)
-	_ok("FIRE", "it lights the hall, broken off it dies down to its embers, and then it is out", bright > 4.0 and still and embers < 0.6 and embers > 0.0 and not f.visible, "%.2f %.2f" % [bright, embers])
+	f.blow(at, {}, 15.3, stone)
+	var floor_hot := f.visible
+	f.blow(at, {}, 15.5, stone)
+	_ok("FIRE", "it lights the hall; broken off it leaves the floor glowing for four seconds, and then it is out", bright > 4.0 and still and embers < 2.0 and embers > 0.0 and floor_hot and not f.visible, "%.2f %.2f" % [bright, embers])
 	f.free()
 
 

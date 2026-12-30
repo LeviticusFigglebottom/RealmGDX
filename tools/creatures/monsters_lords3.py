@@ -442,9 +442,9 @@ def lit(r_=0.0, l_=0.0, line=0.0):
 def _warden_clips(k):
     u, P = k.u, Poser(k)
     dark = lit()
-    gf = {"leg_l": [.7, 0, 1.6], "leg_r": [-.7, 0, -1.4]}
-    # on guard: the door before its left side, the blade upright at its right, and it does not breathe
-    stand = {"pose": mix({"body": [0, -12, 0, 0, -.3 * u, 0], "chest": [0, -4, 0], "head": [3, 14, 0]}, dark), "feet": gf, "R": (-9.5, 20.5, 6.5), "L": (7.0, 19.5, 6.5), "blade": ((.06, .97, .20), (0, -.2, .97)), "palm": ((.0, -.97, .25), (1, 0, 0))}
+    # on guard: planted wide, the door before its left side, the blade lifted out at its right, and it does not breathe
+    gs = {"leg_l": [2.6, 0, 3.2], "leg_r": [-2.6, 0, -2.4]}
+    stand = {"pose": mix({"body": [2, -14, 0, 0, -1.5 * u, 0], "chest": [3, -4, 0], "head": [-2, 16, 0]}, dark), "feet": gs, "R": (-13.0, 26.5, 8.0), "L": (8.0, 19.5, 7.0), "blade": ((-.20, .90, .38), (0, -.38, .92)), "palm": ((.0, -.97, .25), (1, 0, 0))}
     osc = [{"bone": "head", "ch": "ry", "amp": 9, "at": .35}, {"bone": "chest", "ch": "ry", "amp": 1.5, "at": .4}, {"bone": "sway", "ch": "rx", "amp": .8, "at": .1}]
     lord_clips(k, P, stand, {q: v for q, v in stand.items() if q != "feet"}, osc, 6.0, stride=1.2, run=2.2)
     # PARRY: the plates of the right arm open, all the light runs up into the blade over its head
@@ -489,7 +489,7 @@ def _warden_clips(k):
     bang = dict(stand, pose=mix({q: v for q, v in stand["pose"].items() if q not in dark}, {"body": [5, 0, 0, 0, -1.4 * u, .6 * u], "chest": [5, 0, 0], "head": [-10, 0, 0]}, lit(.6, .6, .6)), L=(7.0, 16.5, 9.0))
     P.once("signature", [dict(tomb, t=0), dict(tomb, t=.14, pose=one), dict(tomb, t=.28, pose=two), dict(lift, t=.50), dict(bang, t=.58), dict(bang, t=.74), dict(stand, t=1)], 3.4)
     P.once("notice", [dict(stand, t=0), dict(lift, t=.30), dict(bang, t=.42), dict(bang, t=.72), dict(stand, t=1)], 1.4)
-    k.once("dead", [(0, k.clips["stand"]["pose"], gf), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
+    k.once("dead", [(0, k.clips["stand"]["pose"], gs), (1, {"body": [80, 0, 0, 0, -10, 0]})], 1.0)
     k.reach_bad = P.bad
 
 
