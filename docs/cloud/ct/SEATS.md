@@ -71,14 +71,16 @@ Proof: `test_town_court` (pure) and `test_town_court_live` (from New Journey by 
 
 ## Where no capital is in reach: the governor's court (branch `claude/cloud-ct-governor`)
 Order of the lead, 30 December, 16:30 UTC. WORLDGEN's record says `ruled_by`: "realm" or "governor"; for a governor the small seat is laid, in a city too.
-- **Who:** the Chronicle appoints a governor to every province; the one of this province sits here, by name. If the office is empty, the table is empty and
-  the words say so. Nobody is invented. If the place becomes a capital, the ruler's court is there from that day.
+- **Who:** the Chronicle appoints a governor to every province; the one of this province sits here, by name. It often is not filled (in both journeys
+  walked, the Chronicle had appointed nobody); then one of the realm's own notables of that province stands in, a noble before an official, merchant or
+  scholar, and is called so: "stands in for the governor". If there is none, the table is empty and the words say so. Nobody is invented. If the place becomes a capital, the ruler's court is there from that day.
 - **One name** everywhere, "The governor's court of ...": the row in the hall, the page, the journal, the map (`TownCourt.title_of`, nothing else makes it).
 - **What a governor may:** hear the neighbours' quarrels before the door from ten to two, strike out fines, write the letter for the border, all in the
   ruler's name. **What not:** land, an office, a pardon for blood. The governor says so, and names the capital, that it is far off, and the road there.
 - **The hall:** on the wall that faces whoever comes in, the ruler's picture and the realm's arms (`GovernorWall`; another ruler, another picture). No seat
-  of ours has a throne or a crown in it. The banners before the seat are the realm's, as at a capital.
+  of ours has a throne or a crown in it. `seats/governor_wall_llvmpipe.jpg` shows four of each (llvmpipe, NOT GPU-verified). The banners before the seat are the realm's, as at a capital.
 - **The keepers:** "... is governor here, and rules for ...". What people think of the ruler, and the law, stay the ruler's.
+**How often:** in 4 of 17 journeys planned (Old Empire and Dark Age); the others have a true capital in reach.
 Proof: `test_town_court` CO6, CO7 (planted: a court told as the ruler's), `test_town_governor` by keys (planted: a governor who passes for the ruler).
 
 ## Checks
