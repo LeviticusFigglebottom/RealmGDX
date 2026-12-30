@@ -128,10 +128,11 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
 	var meshes: Array = []
 	if want_vis:
+		var rounds := rounds_of(built, off)
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
-				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
+				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds))
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -165,11 +166,18 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,
 ## webs) is one surface with the stone: indoors both wear the same material (_dress_mesh), and each piece was drawn in two calls.
 ## With `glows` given, what glows goes there instead of into the piece (glow_piece).
-static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null) -> ArrayMesh:
+static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null, rounds: Array[PackedVector4Array] = []) -> ArrayMesh:
 	var sz := vol.get_size()
 	var bt := MeshKit.Batch.new()
 	var recs: Array = vol.mesh_surfaces(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off, true)
+	var near: Array[PackedVector4Array] = []               # most pieces hold no stretch of a round wall
+	var at0 := (Vector2(at) + Vector2(off.x, off.z)) * S
+	for r: PackedVector4Array in rounds:
+		if Rect2(at0, Vector2.ONE * VIS_CHUNK * S).intersects(Rect2(r[0].x - r[0].z, r[0].y - r[0].w, 2.0 * r[0].z, 2.0 * r[0].w).grow(2.0 * S)):
+			near.append(r)
 	for rec: Array in recs:
+		if not near.is_empty():
+			_even_ring(rec[0] as Array, vol, off, near)
 		bt.add_arrays(rec[0] as Array, Transform3D.IDENTITY, bool(rec[1]))
 	if is_instance_valid(glows):
 		bt.move_glow_to(glows)
@@ -518,13 +526,15 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		if not (faces[i] as PackedVector3Array).is_empty():
 			steps.append(["shape", _as_shape.bind(body, i, faces[i])])
 	var meshes: Array = prep.get("meshes", [])
+	var rounds := rounds_of(prep.built, prep.local_off)
+	var wide := ((prep.built as Dictionary).volume as VoxelVolume).get_size().x
 	if not meshes.is_empty():
 		var vis := Node3D.new()
 		vis.name = "DungeonVisuals"
 		n.add_child(vis)
 		for i2 in meshes.size():
 			if meshes[i2] != null:
-				steps.append(["mesh", func() -> void: vis.add_child(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")))])
+				steps.append(["mesh", func() -> void: vis.add_child(mark_rounds(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")), i2, wide, rounds, prep.local_off))])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -725,6 +735,125 @@ static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
 	mi.name = "Vis_%d" % i
 	mi.mesh = mesh
 	_dress_mesh(mi, view)
+	return mi
+
+
+## The round rooms of a level: [[middle x, z, half x, half z], [floor, ceiling, 1 with eight sides, 0]] each, in the mesh's metres.
+static func rounds_of(built: Dictionary, off: Vector3) -> Array[PackedVector4Array]:
+	var out: Array[PackedVector4Array] = []
+	for r: Dictionary in (built.get("rooms", {}) as Dictionary).values():
+		var shape := String(r.get("shape", ""))
+		if not (shape in ["round", "tower", "octagon"]):
+			continue
+		var lo := (Vector3(r.lo as Vector3i) + off) * S
+		var hi := (Vector3(r.hi as Vector3i) + off) * S
+		out.append(PackedVector4Array([Vector4((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5, (hi.x - lo.x) * 0.5, (hi.z - lo.z) * 0.5),
+			Vector4((float(r.floor_y) + off.y) * S, hi.y, 1.0 if shape == "octagon" else 0.0, 0.0)]))
+	return out
+
+
+## Whether an upright face with its middle at `p` and facing `n` belongs to the ring of round room `r` (as interior_cut.gdshader has it).
+static func on_ring(p: Vector3, n: Vector3, r: PackedVector4Array) -> bool:
+	if p.y < r[1].x or p.y > r[1].y:
+		return false
+	var d := Vector2(p.x - r[0].x, p.z - r[0].y)
+	var h := Vector2(r[0].z, r[0].w)
+	if absf(d.x) > h.x + 2.0 * S or absf(d.y) > h.y + 2.0 * S:
+		return false
+	var past := 0.0
+	var g := Vector2.ZERO
+	if r[1].z > 0.5:
+		if (absf(n.x) > 0.5 and absf(d.x) > h.x - 0.5 * S) or (absf(n.z) > 0.5 and absf(d.y) > h.y - 0.5 * S):
+			return false
+		g = Vector2(signf(d.x), signf(d.y)) / h
+		past = (absf(d.x) / h.x + absf(d.y) / h.y - 1.42) / g.length()
+	else:
+		g = d / (h * h)
+		var q := (d / h).length()
+		past = (q - 1.0) * q / maxf(g.length(), 0.001)
+	return absf(past) <= 1.6 * S and Vector2(n.x, n.z).dot(g) <= 0.0
+
+
+static func _full(vol: VoxelVolume, v: Vector3i) -> bool:
+	return vol.get_voxel(v.x, v.y, v.z) != 0
+
+
+## The mesher's corner shading (AO_LEVEL in gdx/src/voxel_volume.cpp) darkens the inner end of every step of a round wall: ribs, whatever the
+## light. On the ring's own faces the next step is taken out of it again; what floor, ceiling and things beside give stays.
+const CORNER_SHADE: Array[float] = [0.5, 0.68, 0.84, 1.0]
+static func _even_ring(a: Array, vol: VoxelVolume, off: Vector3, rounds: Array[PackedVector4Array]) -> void:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var cs: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var hit := false
+	for t in range(0, ix.size() - 2, 3):                  # by triangle: half a face spans it all, its other half may lie anywhere in the list
+		var c0 := cs[ix[t]].g
+		if c0 == cs[ix[t + 1]].g and c0 == cs[ix[t + 2]].g:
+			continue
+		var n := ns[ix[t]]
+		if absf(n.y) > 0.5:
+			continue
+		var lo := vs[ix[t]]
+		var hi := lo
+		for k in range(1, 3):
+			lo = lo.min(vs[ix[t + k]])
+			hi = hi.max(vs[ix[t + k]])
+		if (hi - lo).length_squared() > 2.5 * S * S:      # (run together by the mesher: evenly shaded)
+			continue
+		var mid := (lo + hi) * 0.5
+		var here := false
+		for r: PackedVector4Array in rounds:
+			here = here or on_ring(mid, n, r)
+		if not here:
+			continue
+		var front := Vector3i((mid / S - off + n * 0.5).floor())
+		for k2 in 3:
+			var v := ix[t + k2]                           # (the corner may be other faces' too: a mended one is a new corner)
+			var d := vs[v] - mid
+			var along := Vector3i(0, 0, int(signf(d.z))) if absf(n.x) > 0.5 else Vector3i(int(signf(d.x)), 0, 0)
+			var up := Vector3i(0, int(signf(d.y)), 0)
+			var a1 := int(_full(vol, front + along))
+			var a2 := int(_full(vol, front + up) or front.y + up.y < 0)
+			var ac := int(_full(vol, front + along + up) or front.y + up.y < 0)
+			if a1 == 0 and (ac == 0 or a2 == 1):
+				continue
+			var gain := CORNER_SHADE[1 if a2 == 1 else 3] / CORNER_SHADE[0 if a1 + a2 == 2 else 3 - a1 - a2 - ac]
+			var c := cs[v]
+			ix[t + k2] = vs.size()
+			vs.append(vs[v])
+			ns.append(n)
+			cs.append(Color(c.r * gain, c.g * gain, c.b * gain, c.a))
+			uv.append(uv[v])
+			uv2.append(uv2[v])
+			hit = true
+	if hit:
+		a[Mesh.ARRAY_VERTEX] = vs
+		a[Mesh.ARRAY_NORMAL] = ns
+		a[Mesh.ARRAY_COLOR] = cs
+		a[Mesh.ARRAY_TEX_UV] = uv
+		a[Mesh.ARRAY_TEX_UV2] = uv2
+		a[Mesh.ARRAY_INDEX] = ix
+
+
+## Tells drawn piece `i` of a level `wide` voxels across which round rooms' walls it holds (interior_cut.gdshader, round_a and round_b).
+static func mark_rounds(mi: MeshInstance3D, i: int, wide: int, rounds: Array[PackedVector4Array], off: Vector3) -> MeshInstance3D:
+	var row := ceili(float(wide) / VIS_CHUNK)
+	var x0 := (float(posmod(i, row) * VIS_CHUNK) + off.x) * S
+	var z0 := (float(floori(float(i) / float(row)) * VIS_CHUNK) + off.z) * S
+	var w := VIS_CHUNK * S
+	var n := 0
+	for r: PackedVector4Array in rounds:
+		var a := r[0]
+		if a.x + a.z < x0 or a.x - a.z > x0 + w or a.y + a.w < z0 or a.y - a.w > z0 + w:
+			continue
+		if n == 2:
+			break
+		mi.set_instance_shader_parameter(&"round_a" if n == 0 else &"round_b", a)
+		mi.set_instance_shader_parameter(&"round_a_up" if n == 0 else &"round_b_up", r[1])
+		n += 1
 	return mi
 
 
@@ -1397,12 +1526,12 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 			continue
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
-		var m := vis_mesh(vol, v * VIS_CHUNK, off)
+		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off))
 		if m == null:
 			if mi != null:
 				mi.queue_free()
 		elif mi == null:
-			vis.add_child(_vis_node(i, m, world.get(&"dungeon_view")))
+			vis.add_child(mark_rounds(_vis_node(i, m, world.get(&"dungeon_view")), i, sz.x, rounds_of(st.built, off), off))
 		else:
 			mi.mesh = m
 			_dress_mesh(mi, world.get(&"dungeon_view"))
