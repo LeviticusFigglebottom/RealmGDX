@@ -59,5 +59,7 @@ func _go() -> void:
 func _said_off() -> String:
 	for t: String in d.seen:
 		if t.contains("which is off"):
-			return t.get_slice("\n", 0)
+			for line: String in t.split("\n"):      # two notices may stand in one: the line that says it
+				if line.contains("which is off"):
+					return line
 	return ""

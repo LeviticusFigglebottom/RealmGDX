@@ -81,6 +81,30 @@ func _stand_at(c: Vector3) -> Vector3i:
 	return Vector3i(col.x, y, col.y)
 
 
+const GroundLean := preload("res://creatures/ground_lean.gd")
+
+## What goes on four legs or lies leans with its hill; what stands on two does not.
+func _on_slope(rec: Dictionary, at: Vector3, clip: String, dt: float) -> Basis:
+	var lies := clip in ["dead", "rest", "sleep", "heap"]
+	if clip == "fly" or not lies and not _on_fours(String(rec.figure)):
+		return Basis.IDENTITY
+	var st := MonsterLook.stature(String(rec.figure))
+	var w := world_base + at
+	if not rec.has("leans"):
+		rec["leans"] = {}
+	return GroundLean.follow(rec["leans"] as Dictionary, Vector2(w.x, w.z), float(rec.drawn_yaw), float(st.get("height", 1.0)) * float(rec.size_k), lies, dt,
+		func(x: float, z: float) -> float: return float(wild.call(&"ground_y_at", x, z)))
+
+
+## Longer than high; the wolf and the spider state no stature, their feet tell it.
+static func _on_fours(figure: String) -> bool:
+	var st := MonsterLook.stature(figure)
+	if st.has("length"):
+		return float(st["length"]) >= float(st.get("height", 1.0))
+	var f := CreatureGround.feet(figure)
+	return f.y + f.z > 0.6
+
+
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:
 	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
