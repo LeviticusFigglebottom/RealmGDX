@@ -8,6 +8,8 @@ extends RefCounted
 
 # ===================================================================== 10. manor_house
 
+const MANOR_HALL := preload("res://world/structures/manor_hall.gd")  # theme-lint: ok (code and slot keys)
+
 static func build_manor_house(st: M7StructureBuilder.BuildState) -> void:
 	st.fill_ground_pad()
 	var bx := 6
@@ -66,16 +68,40 @@ static func build_manor_house(st: M7StructureBuilder.BuildState) -> void:
 	st.place_op(&"heraldic_banner", Vector3i(gate_cx - 16, 0, 114), {facing = Vector3i(0, 0, 1), height = 44, banner_color = 0})
 	st.place_op(&"heraldic_banner", Vector3i(gate_cx + 16, 0, 114), {facing = Vector3i(0, 0, 1), height = 44, banner_color = 0})
 
+	var stair: Dictionary
+	if int(st.plan.get("rooms", 0)) >= 1:
+		stair = MANOR_HALL.furnish(st, cb, g_y, u_y)  # theme-lint: ok (code and slot keys)
+	else:
+		stair = _manor_as_before(st, cb, g_y, u_y)  # theme-lint: ok (code and slot keys)
+	var solar_x := cb.x0 + 64 if int(st.plan.get("rooms", 0)) >= 1 else cb.x0 + 1
+
+	st.door_world_pos = d0.at
+	st.door_facing = d0.n
+	st.cutaway_y = g_y + 30
+	st.floors = [
+		{id = &"ground", name = &"Manor Great Hall", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"great_hall", &"kitchen"]},
+		{id = &"upper", name = &"Noble Solar & Chamber", y = u_y, rect = Rect2i(solar_x, cb.rz0 + 1, cb.x1 - solar_x, cb.rz1 - cb.rz0 - 1), rooms = [&"solar", &"noble_bedchamber"]},
+	]
+	st.add_slot(&"seat", &"manor_lord_dais", Vector3i(cb.x1 - 24, g_y, cb.z0 + 42), &"ground", &"great_hall", Vector3i(1, 0, 0), &"dais_throne")
+	st.add_slot(&"work", &"manor_steward", Vector3i(cb.x0 + 20, g_y, cb.z1 - 12), &"ground", &"great_hall", Vector3i(1, 0, 0))
+	if int(st.plan.get("rooms", 0)) >= 1:
+		st.add_slot(&"sleep", &"manor_noble_bed", Vector3i(cb.x0 + 67, u_y, cb.rz1 - 21), &"upper", &"noble_bedchamber", Vector3i(1, 0, 0))  # theme-lint: ok (code and slot keys)
+		st.add_slot(&"sit", &"manor_solar_desk", Vector3i(cb.x0 + 84, u_y, cb.z0 + 17), &"upper", &"solar", Vector3i(0, 0, -1))  # theme-lint: ok (code and slot keys)
+	else:
+		st.add_slot(&"sleep", &"manor_noble_bed", Vector3i(cb.x0 + 40, u_y, cb.rz1 - 16), &"upper", &"noble_bedchamber", Vector3i(-1, 0, 0))
+		st.add_slot(&"sit", &"manor_solar_desk", Vector3i(cb.x1 - 14, u_y, cb.rz1 - 21), &"upper", &"solar", Vector3i(0, 0, 1))  # theme-lint: ok (code and slot keys)
+	st.anchors[&"stair"] = stair
+
+
+## The hall as journeys begun before the rooms were set out have it: never changed again.
+static func _manor_as_before(st: M7StructureBuilder.BuildState, cb: CottageBuilder, g_y: int, u_y: int) -> Dictionary:  # theme-lint: ok (code and slot keys)
 	# 17-vox stair along north wall climbing eastward
 	var stair := M7StructureBuilder.build_cottage_stair(st, cb, cb.x0 + 18, cb.z0 + 2, 1, &"ground", &"upper", 5)
 
 	# 1F Manor Great Hall: west hearth, banquet trestle table, east dais_throne!
 	M7StructureBuilder.interior_hearth(st, cb.x0 + 2, g_y, cb.z0 + 42, Vector3i(1, 0, 0), 34, 6)
 	st.place_op(&"dais_throne", Vector3i((cb.x1 - st.origin.x) - 10, g_y - st.origin.y, (cb.z0 - st.origin.z) + 42), {facing = Vector3i(-1, 0, 0)})
-	if int(st.plan.get("rooms", 0)) >= 1:                              # under the front windows: the carpet to the high seat is free
-		M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 52, g_y, cb.z0 + 53), 28, 10, true)
-	else:
-		M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 28, g_y, cb.z0 + 36), 28, 12, true)
+	M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 28, g_y, cb.z0 + 36), 28, 12, true)
 	M7StructureBuilder.wall_banner(st, Vector3i(cb.x1 - 2, g_y + 28, cb.z0 + 42), Vector3i(-1, 0, 0), 4, 15, 0)
 	M7StructureBuilder.wall_shield(st, Vector3i(cb.x0 + 2, g_y + 24, cb.z1 - 10), Vector3i(1, 0, 0), int(st.plan.seed))
 	M7StructureBuilder.rug(st, cb.x0 + 26, g_y, cb.z0 + 34, 48, 16, 0, 2)
@@ -90,19 +116,7 @@ static func build_manor_house(st: M7StructureBuilder.BuildState) -> void:
 	M7StructureBuilder.strongbox(st, Vector3i(cb.x1 - 16, u_y, cb.rz0 + 28))
 	M7StructureBuilder.rug(st, cb.x0 + 36, u_y, cb.rz1 - 26, 26, 18, 1, 2)
 	M7StructureBuilder.hanging_lantern_beam(st, cb, (cb.x0 + cb.x1) / 2, (cb.rz0 + cb.rz1) / 2 + 4, cb.wall_top - 1, 1, true)
-
-	st.door_world_pos = d0.at
-	st.door_facing = d0.n
-	st.cutaway_y = g_y + 30
-	st.floors = [
-		{id = &"ground", name = &"Manor Great Hall", y = g_y, rect = Rect2i(cb.x0 + 1, cb.z0 + 1, cb.x1 - cb.x0 - 1, cb.z1 - cb.z0 - 1), rooms = [&"great_hall", &"kitchen"]},
-		{id = &"upper", name = &"Noble Solar & Chamber", y = u_y, rect = Rect2i(cb.x0 + 1, cb.rz0 + 1, cb.x1 - cb.x0 - 1, cb.rz1 - cb.rz0 - 1), rooms = [&"solar", &"noble_bedchamber"]},
-	]
-	st.add_slot(&"seat", &"manor_lord_dais", Vector3i(cb.x1 - 24, g_y, cb.z0 + 42), &"ground", &"great_hall", Vector3i(1, 0, 0), &"dais_throne")
-	st.add_slot(&"work", &"manor_steward", Vector3i(cb.x0 + 20, g_y, cb.z1 - 12), &"ground", &"great_hall", Vector3i(1, 0, 0))
-	st.add_slot(&"sleep", &"manor_noble_bed", Vector3i(cb.x0 + 40, u_y, cb.rz1 - 16), &"upper", &"noble_bedchamber", Vector3i(-1, 0, 0))
-	st.add_slot(&"sit", &"manor_solar_desk", sol_o + Vector3i(10, 0, -7), &"upper", &"solar", Vector3i(0, 0, 1))
-	st.anchors[&"stair"] = stair
+	return stair
 
 
 # ===================================================================== 11. fortified_manor

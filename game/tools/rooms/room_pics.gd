@@ -1,7 +1,8 @@
 extends SceneTree
 ## Rooms at eye height, from inside the door and from the middle, as older journeys have them (_before) and as new ones do (_after):
 ## the prefab the country draws, its own lights, a sun through the windows and a hearth-side glow. For the eye, needs a window.
-##   godot --path game --script res://tools/rooms/room_pics.gd -- out=/abs/dir kinds=tavern,smithy [seed=1] [only=after]
+##   godot --path game --script res://tools/rooms/room_pics.gd -- out=/abs/dir kinds=tavern,smithy [seed=1] [only=after] [own=1]
+## own=1: the house's own lights alone, by night, and its four corners as well.
 
 const EYE := 1.62
 
@@ -24,7 +25,10 @@ func _run() -> void:
 	env.background_color = Color(0.62, 0.72, 0.84)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.86, 0.86, 0.9)
-	env.ambient_light_energy = 0.42
+	var own := args.has("own")
+	env.ambient_light_energy = 0.12 if own else 0.42
+	if own:
+		env.background_color = Color(0.05, 0.07, 0.13)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	var we := WorldEnvironment.new()
@@ -33,7 +37,7 @@ func _run() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.75, 0.6, 0.0)
 	sun.shadow_enabled = true
-	sun.light_energy = 1.1
+	sun.light_energy = 0.0 if own else 1.1
 	root.add_child(sun)
 	var ow := VoxelOverworld.new()
 	var cam := Camera3D.new()
@@ -70,6 +74,7 @@ func _run() -> void:
 				ol.light_energy = float(l["energy"])
 				ol.omni_range = float(l["range"])
 				ol.position = l["pos"]
+				ol.shadow_enabled = own
 				house.add_child(ol)
 			var body := StaticBody3D.new()
 			var cs := CollisionShape3D.new()
@@ -89,8 +94,16 @@ func _run() -> void:
 			glow.light_energy = 0.9
 			glow.omni_range = 9.0
 			glow.shadow_enabled = true
-			house.add_child(glow)
-			for s: Array in [["door", at["door"], at["mid"]], ["mid_l", at["mid"], at["left"]], ["mid_r", at["mid"], at["right"]]]:
+			if not own:
+				house.add_child(glow)
+			var shots: Array = [["door", at["door"], at["mid"]], ["mid_l", at["mid"], at["left"]], ["mid_r", at["mid"], at["right"]]]
+			if own:                               # level from the door, and from beside it into the near corners
+				var n := (dw["n"] as Vector3).normalized()
+				var side := Vector3(-n.z, 0.0, n.x)
+				shots[0][2] = (at["door"] as Vector3) - n * 2.0 + Vector3.UP * 0.75
+				shots.append(["back_l", (at["mid"] as Vector3) + n * 0.4, (at["mid"] as Vector3) + side * 2.0 - n * 1.5])
+				shots.append(["back_r", (at["mid"] as Vector3) + n * 0.4, (at["mid"] as Vector3) - side * 2.0 - n * 1.5])
+			for s: Array in shots:
 				if String(args.get("only", word)) != word:
 					break
 				cam.position = s[1]

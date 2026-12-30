@@ -742,7 +742,7 @@
       "rule": 56
     },
     "game/world/structures/m7_seat_builders.gd": {
-      "noun": 17,
+      "noun": 16,
       "rule": 26
     },
     "game/world/structures/m7_structure_builder.gd": {
@@ -996,7 +996,7 @@
       }
     }
   ],
-  "total": 12664,
+  "total": 12663,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1189,7 +1189,7 @@
     "game/world/structures/m7_biome_data.gd": {"noun:ale": 1, "noun:bakery": 1, "noun:bread": 1, "noun:manor": 2, "noun:mead": 1, "noun:mead_hall": 1, "palette:#2a0a08": 1, "palette:#2a2824": 1, "palette:#3a1410": 1, "palette:#3e100c": 1, "palette:#521812": 1, "palette:#521c14": 1, "palette:#ccc4b6": 1, "palette:#dfd8cb": 1},
     "game/world/structures/m7_civic_builders.gd": {"noun:armoury": 4, "noun:bailiff": 1, "noun:bakery": 3, "noun:barracks": 5, "noun:bread": 3, "noun:guildhall": 4, "noun:magistrate": 3, "noun:priest": 1, "rule:books": 2, "rule:gold": 1, "rule:guild": 4, "rule:iron": 4},
     "game/world/structures/m7_ops.gd": {"noun:bread": 7, "noun:magistrate": 4, "rule:book": 2, "rule:brass": 12, "rule:gold": 12, "rule:guild": 3, "rule:iron": 24, "rule:throne": 3},
-    "game/world/structures/m7_seat_builders.gd": {"noun:armoury": 5, "noun:gatehouse": 1, "noun:manor": 10, "noun:mead": 1, "rule:books": 1, "rule:gold": 3, "rule:noble": 8, "rule:throne": 14},
+    "game/world/structures/m7_seat_builders.gd": {"noun:armoury": 5, "noun:gatehouse": 1, "noun:manor": 9, "noun:mead": 1, "rule:books": 1, "rule:gold": 3, "rule:noble": 8, "rule:throne": 14},
     "game/world/structures/m7_structure_builder.gd": {"noun:bakery": 9, "noun:barracks": 6, "noun:guildhall": 6, "noun:manor": 14, "noun:mead": 2, "noun:mead_hall": 2, "rule:belfry": 1, "rule:book": 1, "rule:brass": 7, "rule:gold": 3, "rule:iron": 9},
     "game/world/structures/m8_city_ops.gd": {"noun:armour": 3, "noun:palace": 3, "noun:potion": 2, "rule:brass": 13, "rule:copper": 7, "rule:gold": 9, "rule:iron": 21},
     "game/world/structures/m8_city_structure_builder.gd": {"noun:abbey": 1, "noun:abbot": 1, "noun:alchemist": 1, "noun:armour": 2, "noun:armoury": 2, "noun:bishop": 1, "noun:brewery": 9, "noun:castle": 10, "noun:cathedral": 8, "noun:chapel": 5, "noun:crypt": 5, "noun:curtain_wall": 5, "noun:gatehouse": 8, "noun:monarch": 1, "noun:monastery": 10, "noun:monk": 1, "noun:palace": 13, "noun:potion": 1, "palette:#4d8a74": 1, "palette:#b8683c": 1, "rule:anvil": 2, "rule:brass": 7, "rule:copper": 8, "rule:forge": 5, "rule:gold": 29, "rule:iron": 12, "rule:noble": 6, "rule:royal": 3, "rule:sovereign": 1, "rule:throne": 6, "rule:waterwheel": 1},
