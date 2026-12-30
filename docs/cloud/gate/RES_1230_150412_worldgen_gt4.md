@@ -7,7 +7,7 @@
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
 - **test_settlement_animals, seed 1, two rows.** The list in brackets is what is ASKED (green seed 2 prints one too), not what is missing. By the flocks printed above it, what is missing is all in settlement_hamlet_5 (grain, green a fold): **no sheep and no oxen**; it has cockerel, dog, hens, horses, mule, pig. The inns all have their horses. The other row, settlement_hamlet_4: worst 0.00 m past the fence, so not the fence: one stands in a wall. Seed 2 is green throughout. All lines of seed 1 are at the end.
-- **test_settlement_placement:** 19 faults, sixteen of them in hamlet_3; and two planted rows bite no more (a well in the middle of the way, a missing run): they are planted on a place that has no such way or run now, or their fault drowns.
+- **test_settlement_placement: 14 of its 19 faults are one thing: the village of hamlet_3 (seed 1, three peoples) whose quarter q0 mill_yard found no room for its own buildings:** mill, smithy, trading post, clan hall, barn. Its misses say why: 8460, 10063 and 9035 places tried were "taken", against some hundreds in a hamlet. One more there: 13 houses round it where 14 to 24 are right. The other four: three squares with 4 stalls for 6 (seed 2), one common ground 2.21 m off its land. Two planted rows bite no more (a well in the middle of the way, a missing run). All its lines at the end.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -124,6 +124,78 @@ PASS seed 1: draw calls of the animals at most 8 (cap 8 species x 2 settlements)
 PASS seed 1: same seed, same flocks and the same 12 animals in the same places after 3 s
 PASS seed 1: a viewer in each of 5 settlements (own lod, no crowd): 5 live, at most 2 with animals (cap 2), 23 animals (cap 48), 8 crowds drawn (cap 16); a tick with only the animals 3.81 ms mean, 83.72 ms slowest (waking a settlement's animals 105.4 ms)
 PASS seed 1: the viewer leaves: 0 animals, no nodes left
+```
+
+### test_settlement_placement, all lines
+```
+       seed 1 hamlet_1 hearthfolk town: 95 buildings, misses { "taken": 2490, "street": 742, "outline": 211, "row": 9, "wet": 7, "relief": 42 }, 0 faults
+       seed 1 hamlet_2 imperial city: 172 buildings, misses { "compound_castle": 1, "compound_palace_court": 1, "taken": 3923, "street": 907, "relief": 120, "outline": 308 }, 0 faults
+       seed 1 hamlet_3 fjordfolk village: 14 buildings, misses { "acre": 633, "taken": 8460, "street": 357, "wet": 105, "quarter_clan_hall": 1, "quarter_watermill": 1, "quarter_smithy": 1, "quarter_trading_post": 1, "quarter_barn": 1, "quarter_home": 1 }, 5 faults
+         hamlet_3 quarter q0 mill_yard: no clan_hall
+         hamlet_3 quarter q0 mill_yard: no windmill or watermill
+         hamlet_3 quarter q0 mill_yard: no smithy
+         hamlet_3 quarter q0 mill_yard: no trading_post or shop_house
+         hamlet_3 quarter q0 mill_yard: no smithy or smithy_house or bellows_house
+       seed 1 hamlet_4 hedgefolk hamlet: 5 buildings, misses { "street": 60, "taken": 505 }, 0 faults
+       seed 1 hamlet_5 hedgefolk hamlet: 5 buildings, misses { "taken": 303, "street": 1 }, 0 faults
+       seed 1 hamlet_1 hearthfolk city: 144 buildings, misses { "taken": 3522, "street": 739, "outline": 165, "wet": 19, "row": 11, "relief": 23, "wall_wet": 3 }, 0 faults
+       seed 1 hamlet_2 steppe_riders town: 86 buildings, misses { "compound_castle": 1, "street": 180, "taken": 2207, "relief": 39, "outline": 51 }, 0 faults
+       seed 1 hamlet_3 hedgefolk village: 17 buildings, misses { "acre": 166, "taken": 10063, "street": 475, "wet": 170, "quarter_watermill": 1, "quarter_trading_post": 1, "quarter_barn": 1, "quarter_home": 1 }, 3 faults
+         hamlet_3 quarter q0 mill_yard: no windmill or watermill
+         hamlet_3 quarter q0 mill_yard: no trading_post or shop_house
+         hamlet_3 quarter q0 mill_yard: no barn or posting_house or caravanserai or stabbur
+       seed 1 hamlet_4 hedgefolk hamlet: 5 buildings, misses { "street": 60, "taken": 505 }, 0 faults
+       seed 1 hamlet_5 hedgefolk hamlet: 5 buildings, misses { "taken": 303, "street": 1 }, 0 faults
+       seed 1 hamlet_1 fjordfolk town: 81 buildings, misses { "compound_castle": 1, "taken": 2951, "street": 241, "outline": 140, "wet": 15, "relief": 20 }, 0 faults
+       seed 1 hamlet_2 hearthfolk capital: 265 buildings, misses { "compound_palace_court": 1, "street": 1728, "taken": 5065, "relief": 68, "outline": 36, "row": 26 }, 0 faults
+       seed 1 hamlet_3 clanfolk village: 13 buildings, misses { "acre": 633, "taken": 9035, "street": 435, "wet": 68, "quarter_toll_house": 1, "quarter_clan_hall": 1, "quarter_watermill": 1, "quarter_smithy": 1, "quarter_trading_post": 1, "quarter_barn": 1, "quarter_home": 1 }, 7 faults
+         hamlet_3 quarter q0 mill_yard: 13 houses round it, [14.0, 24.0] is right
+         hamlet_3 quarter q0 mill_yard: no clan_hall
+         hamlet_3 quarter q0 mill_yard: no windmill or watermill
+         hamlet_3 quarter q0 mill_yard: no smithy
+         hamlet_3 quarter q0 mill_yard: no trading_post or shop_house
+         hamlet_3 quarter q0 mill_yard: no smithy or smithy_house or bellows_house
+         hamlet_3 quarter q0 mill_yard: no barn or posting_house or caravanserai or stabbur
+       seed 1 hamlet_4 hedgefolk hamlet: 5 buildings, misses { "street": 60, "taken": 505 }, 0 faults
+       seed 1 hamlet_5 hedgefolk hamlet: 5 buildings, misses { "taken": 303, "street": 1 }, 0 faults
+       seed 1 hamlet_1 fenfolk city: 173 buildings, misses { "taken": 5200, "street": 738, "relief": 72, "outline": 222, "wet": 34, "row": 30, "wall_wet": 3 }, 0 faults
+       seed 1 hamlet_2 hearthfolk village: 23 buildings, misses { "street": 98, "taken": 6014, "relief": 177, "door": 1, "acre": 72 }, 1 faults
+         hamlet_2 quarter: the common ground lies 2.21 m off its land at (-520.5065, 60.54122)
+       seed 1 hamlet_3 hedgefolk town: 96 buildings, misses { "compound_castle": 1, "street": 443, "taken": 3316, "outline": 104, "wet": 1, "row": 1 }, 0 faults
+       seed 1 hamlet_4 hedgefolk hamlet: 5 buildings, misses { "street": 60, "taken": 505 }, 0 faults
+       seed 1 hamlet_5 hedgefolk hamlet: 5 buildings, misses { "taken": 303, "street": 1 }, 0 faults
+       seed 2 hamlet_1 clanfolk town: 92 buildings, misses { "taken": 2714, "street": 261, "outline": 116 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_2 fenfolk town: 98 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "taken": 2378, "street": 367, "outline": 46, "relief": 11, "row": 12, "wet": 5 }, 0 faults
+       seed 2 hamlet_3 wellfolk town: 99 buildings, misses { "compound_castle": 1, "street": 423, "taken": 2486, "row": 4, "wall_road": 2 }, 0 faults
+       seed 2 hamlet_4 clanfolk hamlet: 7 buildings, misses { "acre": 36, "street": 8, "taken": 994 }, 0 faults
+       seed 2 hamlet_5 clanfolk hamlet: 6 buildings, misses { "street": 61, "taken": 760, "door": 7 }, 0 faults
+       seed 2 hamlet_1 forgefolk town: 80 buildings, misses { "taken": 2171, "street": 214, "row": 11, "outline": 34 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_2 canopy_kin town: 87 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "street": 216, "taken": 2127, "relief": 3, "outline": 75, "wet": 6 }, 0 faults
+       seed 2 hamlet_3 imperial village: 21 buildings, misses { "taken": 10297, "street": 435, "relief": 36, "quarter_home": 1 }, 0 faults
+       seed 2 hamlet_4 clanfolk hamlet: 7 buildings, misses { "acre": 36, "street": 8, "taken": 994 }, 0 faults
+       seed 2 hamlet_5 clanfolk hamlet: 6 buildings, misses { "street": 61, "taken": 760, "door": 7 }, 0 faults
+       seed 2 hamlet_1 hearthfolk hamlet: 8 buildings, misses { "street": 34, "taken": 1033 }, 0 faults
+       seed 2 hamlet_2 fenfolk hamlet: 8 buildings, misses { "street": 72, "taken": 1114, "relief": 4, "acre": 97 }, 0 faults
+       seed 2 hamlet_3 imperial town: 92 buildings, misses { "compound_castle": 1, "street": 595, "taken": 3247, "relief": 26, "outline": 151, "wall_road": 2 }, 1 faults
+         hamlet_3 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_4 clanfolk hamlet: 7 buildings, misses { "acre": 36, "street": 8, "taken": 994 }, 0 faults
+       seed 2 hamlet_5 clanfolk hamlet: 6 buildings, misses { "street": 61, "taken": 760, "door": 7 }, 0 faults
+ok   35 settlements looked at
+FAIL nothing loose, nothing askew: 19 faults { "hamlet_3": 16, "hamlet_2": 1, "hamlet_1": 2 }
+ok   a barrel rolled into the open is caught
+ok   a thing turned to the wall is caught
+ok   a thing of nobody's is caught
+FAIL a well in the middle of the way is caught
+ok   a gate turned eleven degrees is caught
+ok   a road that meets a wall and no gate is caught
+ok   a gate with its sill a foot above the road is caught
+ok   a gate with turf behind it is caught
+ok   a stair across the way in is caught
+FAIL a missing run is caught
+ok   a run a metre and a half too high is caught
+SUMMARY 3 FAILED
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
