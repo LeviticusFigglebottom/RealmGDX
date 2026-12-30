@@ -15,7 +15,7 @@ GT7 only runs tests and holds no game code. Every verdict is pushed; nothing wai
 - Old and still open, each told in its file: a hero without the climbing perk stands on a 1.4 m wall (sk_acts ACT1); the siege of a town does not make its bread dearer (walked_siege SHORTAGE); at besieged Gwynendor DEFEND opens no fight of the town's own; beast_nest seed 8919 has a stair out of reach (dungeons); two bosses fell to one who only swings on 3606a976d (db_boss_duels DD2).
 
 **(b2) Since 08:50 UTC, what a lane still has to do (each in its RES file)**
-- CREATURES (claude/prod-creatures-fight): **the troll's stone pillar bleeds and his left hand cannot be wounded**; lord_wounds.gd numbers the bones by the body file instead of by the model (RES_1230_084901_creatures_gt7). Seen by reading on fa7b3938ae too; not looked at on later commits.
+- CREATURES (claude/prod-creatures-fight): the troll's stone pillar bled and his left hand could not be wounded (bones numbered by the body file, RES_1230_084901_creatures_gt7). **Mended by the lane; seen by reading on 978899028b, not run here.**
 - CREATURES (prod-creatures-halls 7b4ec9524): the roost dragon has no room to fly in her own hall, the troll none with his pillar raised except in delve_hold; the table is in RES_1230_120116_creatures_gt7.
 - DUNGEONS (38f788554): in made_pumps 1 and 2 the bot never gets out of the first room; seeds 14 to 16 of the barrow road are read in RES_1230_111443_dungeons_gt7.
 - MOTION (c7056fa2e): a hand in the board for 6 ticks (SA3); three children's cloaks (CS1). A newer commit is with GT6.
