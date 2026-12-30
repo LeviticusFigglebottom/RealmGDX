@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 4 to come, 09:41 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 3 to come, 10:25 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -61,7 +61,7 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_poi_setpieces with time enough: **it ends after 2947 s (base: 292 s), 175 of 176**; the one red row is the density knob (60 against 60).
 - test_biome_looks once more alone: both rows red again, the look map built in 29.2 s with nothing beside it (base 7.0 s, 20 allowed): **not the box, the wide country.** The borders are the same to the metre.
 
-Still to come: test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -155,6 +155,7 @@ Still to come: test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8)
 | test_site_puzzles_by_hand (PH6, seed 12) | 580f8a80 | **FAIL** rc=1 | 2552 | 4.6 | 0 | 0 | 2 |
 | test_poi_setpieces (again, 5400 s) | 580f8a80 | **FAIL** rc=1 | 2947 | 4.1 | 0 | 0 | 1 |
 | test_biome_looks (again, alone) | 580f8a80 | **FAIL** rc=1 | 215 | 3.1 | 0 | 0 | 0 |
+| test_walk_smooth (again, alone) | 580f8a80 | **FAIL** rc=2 | 1115 | 9.1 | 0 | 0 | 0 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -519,4 +520,10 @@ RESULT: FAIL
 FAIL the map builds on workers in 38413 ms
 FAIL every border changes colour over >= 20 m ([6, 10, 13, 23, 25, 33, 34, 36, 37, 41, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 51, 52, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
 FAIL: 354 passed, 2 failed
+```
+
+**test_walk_smooth (again, alone)** @ 580f8a80 (rc=2, 1115 s)
+```
+  [FAIL] crowds@30 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.54 of the body's speed, 0 frames a foot jumps
+  [FAIL] load@60 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.56 of the body's speed, 0 frames a foot jumps
 ```
