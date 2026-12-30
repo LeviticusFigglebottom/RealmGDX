@@ -6,7 +6,7 @@ extends RefCounted
 ## and hearth are found where its builder says they are used from (the prefab's `uses`), and what it lacks of a bed and a chest is
 ## set down where it stands at a wall and shuts nothing off.
 ##
-##   lay(pf)          on a worker, in the house's own space: {floor, rect, looks, pieces}
+##   lay(pf)          on a worker, in the house's own space: {floor, rect, looks, pieces, grid (InnRoom's, with the pieces set down in it)}
 ##                      looks  [{kind: bed | chest | hearth, pos, way}]: where one stands to use it, and which way it lies
 ##                      pieces [{kind: bed | chest, pos (its middle), yaw}]: what is set down here
 ##   frame(b, dr, r)  the same in the world, in the shape of ValleyHouseRoom's frames, for building `b` and its door `dr`
@@ -18,6 +18,7 @@ const SIZES := {"bed": [Vector2(1.0, 1.9), Vector2(0.9, 1.65)], "chest": [Vector
 const HIGH := {"bed": 0.6, "chest": 0.7}
 const USE_M := 0.45                 # one stands this far before a piece
 const OWN_REACH_M := 1.6            # a use of the house's own counts when floor is reached this near
+const OWN_M := 0.3                  # nearer than this to its place of use he stands in it: the way to the thing is felt for
 const APART_M := 0.9                # between two places of use
 const KEEP := 0.8                   # of the floor that stays reached
 
@@ -41,6 +42,7 @@ static func lay(pf: Dictionary) -> Dictionary:
 	out["rect"] = Rect2(box[0], box[2] - box[0]).abs()
 	if planted == "bare":
 		return out
+	out["grid"] = g
 	var taken: Array[Vector2] = []
 	for kind: String in ["hearth", "bed"]:
 		var at := _own(pf.get("uses", []), kind, g)
@@ -75,8 +77,34 @@ static func _own(uses: Array, kind: String, g: Dictionary) -> Dictionary:
 			if c.distance_squared_to(at) < best.distance_squared_to(at):
 				best = c
 		if best.distance_to(at) <= OWN_REACH_M:
-			return {"stand": best, "way": (at - best).normalized() if at.distance_to(best) > 0.05 else Vector2.ZERO}
+			return {"stand": best, "way": (at - best).normalized() if at.distance_to(best) > OWN_M else _solid_way(g, best)}
 	return {}
+
+
+## Which way the thing lies that one stands before at `at` (its builder names the standing place, not the thing): the nearest of the four
+## sides where the floor ends, over the breadth of a man.
+static func _solid_way(g: Dictionary, at: Vector2) -> Vector2:
+	var w := int(g["w"])
+	var d := int(g["d"])
+	var free: PackedByteArray = g["free"]
+	var i := InnRoom._cell(at, g["lo"], w, d)
+	var c := Vector2i(i % w, i / w)      # op_lint: whole numbers
+	var best := Vector2i(0, 1)
+	var near := 99.0
+	for way: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		var sum := 0.0
+		for a in range(-2, 3):
+			var k := 0
+			while k < 16:
+				var q := c + way * k + Vector2i(-way.y, way.x) * a
+				if q.x < 0 or q.y < 0 or q.x >= w or q.y >= d or free[q.x + q.y * w] == 0:
+					break
+				k += 1
+			sum += float(k) / 5.0
+		if sum < near - 0.01:
+			near = sum
+			best = way
+	return Vector2(best)
 
 
 ## Room for a piece of `size` with its back to a wall and somebody before it: {mid, way (to the wall), stand}, the one farthest from

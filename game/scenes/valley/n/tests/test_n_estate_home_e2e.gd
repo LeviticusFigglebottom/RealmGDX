@@ -1,6 +1,6 @@
 extends "res://scenes/valley/n/tests/test_n_wishes_e2e.gd"
 ## Lane N, the wishes (docs/cloud/n/reach/wishes.md): the estate in Belorgard itself, by keys, from New Journey. He is set down before the
-## exchequer's stone (code) and the purse is filled (code); E, W, the card's buttons, F5 and F9 are his.
+## exchequer's stone (code) and the purse is filled (code); E, the card's buttons, F5 and F9 are his.
 ##   EH1 DEED   at the stone a stead is bought; an empty house of Belorgard comes with it, and he walks into it by its door
 ##   EH2 BOOKS  that house's deed opens the books; money in its chest; F5 and F9 keep all of it
 ##   EH3 SOLD   sold at his own table: the house is the town's again, its door shut to him, what lay in the chest is in his purse

@@ -4,13 +4,16 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 ## buttons, W, F5 and F9 are his.
 ##   WH1 BUY     at the door of an empty house: for sale, bought, and he walks in through his own door with the same key
 ##   WH2 ROOM    within: a bed, a chest and (where that people's houses have one) a hearth, each on the key where he stands before it; he
-##               walks to each and to the door on his feet
+##               walks to each with W, over the floor there is, from one to the next
 ##   WH3 LIVED   money into the chest; a night in the bed; F5 and F9 in the room: he stands in it, the money lies there
 ##   WH4 LEAVE   out by the doorway: he stands before the house, and the deed hangs beside the door
 ##   WH5 LOST    weeks without paying: the notice, the door is shut to him; paid, and he goes in again
 ##   WH6 EVERY   the empty houses of every town of this country have such a room (read, not walked)
 ## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_wish_house_e2e.gd [-- seed=1]
+
+
+var off_by := 0.0                # the farthest he ever stood from a place he walked to
 
 
 func _run() -> void:
@@ -31,7 +34,7 @@ func frame(site: String) -> Dictionary:
 	return {}
 
 
-## On his feet to the place before `kind`, looking at it; the words of the key there.
+## With W to the place before `kind`, looking at it; the words of the key there.
 func before(f: Dictionary, kind: String) -> String:
 	await shut()
 	for l: Dictionary in f["looks"]:
@@ -39,18 +42,82 @@ func before(f: Dictionary, kind: String) -> String:
 			var p: Vector3 = l["pos"]
 			var yaw := float(l["yaw"])
 			var look := p + Vector3(sin(yaw), 0.0, cos(yaw))
-			await D.run_to(p, look, 0.35)
-			for k in 10:                                  # something of the house's stands in the straight way: he goes round it
-				if Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length() < 0.5:
-					break
-				var r: Rect2 = f.get("room", Rect2(-2.0, 0.0, 4.0, 5.0))
-				var by := ValleyHouseRoom.to_world(f, Vector3(r.position.x + r.size.x * (0.25 + 0.25 * (k % 3)), 0.0, r.size.y * (0.25 + 0.2 * (k / 3))))
-				await D.run_to(by, by, 0.4)
-				await D.run_to(p, look, 0.35)
+			await walk(p)
+			LJ.face(v, look)
 			await D.frames(12)
 			print("NOTE before the %s: %.2f m off, '%s'" % [kind, Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length(), v.interact_prompt()])
+			off_by = maxf(off_by, Vector2(p.x - v.player_actor.global_position.x, p.z - v.player_actor.global_position.z).length())
 			return v.interact_prompt()
 	return ""
+
+
+## Over the floor of the room he is in to `to`, by the cells reached from its door: back to the door, then on. A place no way leads to is not reached.
+func walk(to: Vector3) -> void:
+	var h := _house_now()
+	if h.is_empty():
+		await D.run_to(to, to, 0.35)
+		return
+	var b: Dictionary = h["building"]
+	var g: Dictionary = CountryRoom.lay((v.world.region.sites_kit as Object).call(&"prefab", h["part"])).get("grid", {})
+	var seen: Dictionary = g["seen"]
+	var w := int(g["w"])
+	var world := func(i: int) -> Vector3:
+		var c := InnRoom._at(i, g["lo"], w)
+		var q: Vector2 = (b["pos"] as Vector2) + SettlementPlanner.in_world(b, c)
+		return Vector3(q.x, v.player_actor.global_position.y, q.y)
+	var way := func(at: Vector3) -> Array:                  # from the cell nearest `at` to the door
+		var here := -1
+		var m := INF
+		for i: int in seen:
+			var p: Vector3 = world.call(i)
+			var e := Vector2(p.x - at.x, p.z - at.z).length()
+			if e < m:
+				m = e
+				here = i
+		var out: Array = [here]
+		while int(seen[here]) > 0:
+			for o: int in [1, -1, w, -w]:
+				if seen.has(here + o) and int(seen[here + o]) == int(seen[here]) - 1:
+					here += o
+					break
+			out.append(here)
+		return out
+	var there: Array = way.call(to)
+	there.reverse()
+	var from: Array = way.call(v.player_actor.global_position)
+	while from.size() > 1 and there.size() > 1 and from[-2] == there[1]:      # no farther back than where the two ways part
+		from.pop_back()
+		there.pop_front()
+	var all: Array = from + there.slice(1)
+	for k in all.size():
+		if k % 3 == 2 or k == all.size() - 1:
+			await w_to(world.call(int(all[k])), 0.2 if k == all.size() - 1 else 0.3)
+
+
+## W held, the eyes toward `to`, until he is within `stop` or has got no nearer for a second.
+func w_to(to: Vector3, stop: float) -> void:
+	Input.action_press(&"move_forward")
+	var best := INF
+	var still := 0
+	while still < 60:
+		var p := v.player_actor.global_position
+		var left := Vector2(to.x - p.x, to.z - p.z).length()
+		if left <= stop:
+			break
+		LJ.face(v, to)
+		still = 0 if left < best - 0.02 else still + 1
+		best = minf(best, left)
+		await physics_frame
+	Input.action_release(&"move_forward")
+	await D.frames(3)
+
+
+func _house_now() -> Dictionary:
+	for site: String in ValleyHomes.of(v.session).site_ids():
+		var h := ValleyHomes.of(v.session).house(site)
+		if h.has("part") and (h["building"] as Dictionary)["pos"].distance_to(Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)) < 12.0 and inside(life().room.frame(v, site)):
+			return h
+	return {}
 
 
 func inside(f: Dictionary) -> bool:
@@ -87,7 +154,7 @@ func _play() -> void:
 	for kind: String in ["hearth", "bed", "chest"]:
 		words[kind] = await before(f, kind)
 	var has := (f["looks"] as Array).map(func(l: Dictionary) -> String: return String(l["kind"]))
-	_ok("WH2", inside(f) and has.has("bed") and has.has("chest") and String(words["bed"]).contains("Sleep") and String(words["chest"]).contains("chest") and (not has.has("hearth") or String(words["hearth"]).contains("hearth")),
+	_ok("WH2", inside(f) and off_by < 0.5 and has.has("bed") and has.has("chest") and String(words["bed"]).contains("Sleep") and String(words["chest"]).contains("chest") and (not has.has("hearth") or String(words["hearth"]).contains("hearth")),
 		"in the room a bed, a chest and the hearth are on the key", str([has, words, (f["fitted"] as Array).map(func(p: Dictionary) -> String: return String(p["kind"]))]))
 	await before(f, "chest")
 	await D.press(&"interact")

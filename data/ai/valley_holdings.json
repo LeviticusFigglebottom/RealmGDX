@@ -3,7 +3,7 @@
  "by": {
   "0": "today",
   "1": "by tomorrow",
-  "n": "in {n} days"
+  "n": "within {n} days"
  },
  "house_late": "The upkeep of {name}, {owed|money}, is to be paid at its door {by}, or the town shuts it.",
  "house_shut": "The town has shut {name}. {owed|money} at its door, and it is yours again.",

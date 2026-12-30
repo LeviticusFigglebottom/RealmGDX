@@ -1,7 +1,7 @@
 extends "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd"
 ## Lane N, the wishes of the second month (docs/cloud/n/reach/wishes.md), in a village of the country: an estate with its house and household, a share
 ## in a cart, a wood with a hand in it, a workshop with its hand: each bought, entered, worked and lost by keys. From New Journey; he is set
-## down before a door (code), the purse is filled (code), the days go by (code). E, W, the cards' buttons, F5 and F9 are his.
+## down before a door (code), the purse is filled (code), the days go by (code). E, the cards' buttons, F5 and F9 are his.
 ##   WI1 DEED    at the house that keeps the village's papers: a stead bought; an empty house comes with it, and he walks into it
 ##   WI2 HOUSE   at that house's own deed the books: somebody taken into service; a week on, the reeve's count is there and is answered
 ##   WI3 KEPT    F5 and F9: the estate, its house and household are his still
@@ -87,7 +87,7 @@ func manor() -> ValleyManor:
 	return ValleyManor.of(v.session)
 
 
-## In at the door of his house `h`, on his feet and by the key.
+## In at the door of his house `h`, by the key (set down along the way to it: code).
 func go_in(h: Dictionary) -> bool:
 	await shut()
 	if v.player_actor.global_position.distance_to(h["door"]) > 25.0:

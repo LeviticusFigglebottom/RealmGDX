@@ -17,3 +17,36 @@ Prices and places, read from the live world: house `TownDuties.homes_of(lv, sid)
 asked at `TownDuties.at(tl, lv, sid, "deeds")`; cart at duty `carter`; wood `ValleyUpland.rule("price_cp")`, `CountryPines.whereabouts(lv, rec)`; shop
 `TownOwn.sale_price`, a frontage at the town's host house. Whether he has it: `ValleyHomes.homes_of(slot)`, `ValleyManor.estates_of(slot)`,
 `CountryPines.town_of(land, slot)`, `TownOwn` record `owned`.
+
+`ValleyHoldings.holdings(session, slot)` gives the same for INTERFACE's page of what he owns (houses, estates, wood, loads, hands outside a shop): only reading.
+What it does not have: the homestead's shop has no week's end of its own (`week` {}); a wood's till only on the day he stood there; a sheet of an estate from
+before 30 December does not say when it was.
+
+## Faults of the game found on the way, cured
+- The week's dues set an estate's debt to nothing (`ValleyManorDues.begin`), and raiders who came to an estate in debt paid it off (`resolve_night_raid`): no estate
+  could ever be lost.
+- A deed bought and sold the same hour gained 20 coppers (the 80 in a new estate's treasury): the clerk pays 55 of 100 now, so it always loses.
+
+## Proof
+HARNESS in all of them: set down before a door or along a line, the purse filled, the days passed by code, a debt set. By keys: E, the cards' buttons, F5, F9;
+in the room of the village house also every step, with W.
+
+| Test | What | Result |
+| --- | --- | --- |
+| `test_n_wishes` | rules: deeds, debt, sale, cart's bound, saves, who asks for work; 2 planted | 11 of 11 |
+| `test_n_wish_house_e2e` | a village house from the sale to its loss, and the room in every empty house of that country | seeds 1 and 3, 7 of 7; seed 2, 6 of 6 before the page and the steps with W |
+| `test_n_wishes_e2e` | estate, cart, ride, wood, shop in a village | seed 1 all; seed 2 estate, cart, ride |
+| `test_n_estate_home_e2e` | the estate and a sale in Belorgard | seed 1, 4 of 4 |
+| Planted, each red | `paper`, `never_lost`, `anyone`, `forgets`, `bare` | 5 of 5 |
+
+## Not done, not seen
+- A bed is set down where the builder does not name one. Whether such a house shows a bed of its own beside it, **only a picture tells**.
+- Hands for hire in a village are those of a shop, an estate or the wood; there is no strip of land to rent there.
+- The village's cart is not seen on its road, nor the carter with it. Nobody tells him of any of this yet: that is PR's.
+- Never on a GPU, never on Windows.
+
+## For the PC to photograph
+1. Seed 1, Belabrook, Fletcher House (30, 605), bought: the room by day. Bed and chest at the wall: do they stand right, is there another bed? The same in a
+   roundhouse (seed 3, Toromund, Dunbrae House) and a boat longhouse (seed 1, Gulling House).
+2. The wood by Belabrook (95, 640), by day, with a hand: stake, stack and hand on open ground, clear of trees?
+3. The estate's card at the stone in Belorgard with all its rows, at 16:9 and at the largest text.
