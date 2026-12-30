@@ -1,7 +1,7 @@
 # RES 1230_084817_creatures_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 08:52 UTC. claude/prod-creatures-b11 a2747b614. **Taken by GT7, 08:48 UTC: test_every_script_loads, test_wild_monsters, test_db_boss_bodies, test_db_trophy.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-30 08:54 UTC. claude/prod-creatures-b11 a2747b614. **Taken by GT7, 08:48 UTC: test_every_script_loads, test_wild_monsters, test_db_boss_bodies, test_db_trophy.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 1 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
 
 - **`test_wild_monsters` WILD-18 is red: before any blow a live body should play its idle and its signature once; here it feeds and walks** ("signature not first ["feed", "walk"]" for leshy, ghoul, dire boar, griffin and restless ghost). The suite was green on ba0d5da3a (slopes) and 11fb704d5 (the join) this morning, so it comes from this branch.
 - Two SCRIPT ERRORs in it are the test's bare hero: `rig_actor.gd:495` asks `anim.getting_on` (since 3c6699978), and the row makes a `RigActor` without a rig. `anim != null and ...` there would keep such tests quiet; in the game a hero always has one.
@@ -17,3 +17,4 @@
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | a2747b614 | pass | 118 | 3.3 | 0 |
+| test_db_boss_bodies | a2747b614 | pass | 56 | 3.3 | 0 |
