@@ -1,7 +1,7 @@
-# Result 1230_200256_worldgen_gt3 (part, 2 to come, 20:12 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (part, 1 to come, 20:15 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_settlement_placement, zz_plan_dump.round2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_towns_whole, only=old_empire:1: ALL GREEN on 508504155c.** SCRIPT ERROR lines: 0. The whole output:
 
@@ -36,7 +36,7 @@ DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 62 houses, 6 
 TIME 123121 ms
 ```
 
-4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -44,3 +44,4 @@ TIME 123121 ms
 | test_quarter_things | PASS | 129 | 3.1 | 2 |
 | test_towns_whole_old_empire_1 | PASS | 136 | 3.2 | 2 |
 | zz_plan_dump.part1 | PASS | 176 | 3.2 | 2 |
+| zz_plan_dump.round2 | PASS | 387 | 3.3 | 3 |
