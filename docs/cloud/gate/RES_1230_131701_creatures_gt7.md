@@ -1,5 +1,5 @@
 # RES 1230_131701_creatures_gt7
-- **FINAL**, GT7, 2026-12-30 13:41 UTC. claude/prod-creatures-b12-lords ffe5b2422. **Taken by GT7, 13:17 UTC: test_every_script_loads, test_lord_bodies, test_vault_warden_body, test_db_bosses_unit, test_db_boss_duels.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 13:43 UTC. claude/prod-creatures-b12-lords ffe5b2422. **Taken by GT7, 13:17 UTC: test_every_script_loads, test_lord_bodies, test_vault_warden_body, test_db_bosses_unit, test_db_boss_duels.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -13,6 +13,7 @@
   - tier 3: the same without naga_oracle; tier 4: without grey_lady as well; tier 5: obsidian_warden, basilisk, flood_spirit, ember_wyrm, roost_dragon; tier 6: those without flood_spirit
   - Nothing is on the list that should not be. The planted row is red only because it counts two faults and finds these beside them. Either the lords go on the list, or `heavy_wrong` leaves them out, if a lord never comes as a pack of three.
 - `test_vault_warden_body`: green.
+- `test_db_boss_duels`: green (880 s).
 
 ## Red
 - `test_lord_bodies` rc 1, 60 s, 0 SCRIPT ERROR, peak 3248 MB, 1 beside at start
