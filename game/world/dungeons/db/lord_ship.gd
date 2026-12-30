@@ -305,14 +305,14 @@ func _lies(s: float) -> void:
 		var h := q.get("actor") as RigActor
 		if h != null and is_instance_valid(h):
 			var c := live.best.world_to_cell(h.global_position)
-			if _inside(p, c, 6.0):
+			if _in_patch(p, c, 6.0):
 				h.global_position = _world(_aside(c, p))
 	for o: Dictionary in live.best.occupants:
-		if _inside(p, o.cell as Vector3, 6.0):
+		if _in_patch(p, o.cell as Vector3, 6.0):
 			o.cell = _aside(o.cell as Vector3, p)
 
 
-func _inside(p: Array, c: Vector3, more: float) -> bool:
+func _in_patch(p: Array, c: Vector3, more: float) -> bool:
 	return absf(c.y - _floor) < 30.0 and c.x > p[0].x - more and c.x < p[1].x + more and c.z > p[0].y - more and c.z < p[1].y + more
 
 
@@ -323,7 +323,7 @@ func _aside(c: Vector3, p: Array) -> Vector3:
 	for r in range(4, 72, 4):
 		for k in 24:
 			var at := c + Vector3(sin(TAU * k / 24.0), 0.0, cos(TAU * k / 24.0)) * r
-			if not _inside(p, at, 6.0) and live.best.paths.room_at(at) and r < least:
+			if not _in_patch(p, at, 6.0) and live.best.paths.room_at(at) and r < least:
 				least = r
 				got = Vector3(at.x, live.best.paths.stand(at), at.z)
 	return got
