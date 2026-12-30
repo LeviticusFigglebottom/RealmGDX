@@ -1966,6 +1966,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_two_countries"; Script = "res://tests/saves/test_two_countries.gd" },
         @{ Name = "test_city_hours"; Script = "res://world/region/tests/test_city_hours.gd" },
         @{ Name = "test_hamlet_hours"; Script = "res://world/region/tests/test_hamlet_hours.gd" },
+        @{ Name = "test_who_stands_where"; Script = "res://world/region/tests/test_who_stands_where.gd" },
         @{ Name = "test_hamlet_day_e2e"; Script = "res://world/region/tests/test_hamlet_day_e2e.gd" },
         @{ Name = "test_region_switch_released"; Script = "res://tests/saves/test_region_switch_released.gd" },
         @{ Name = "test_owned_places"; Script = "res://tests/saves/test_owned_places.gd" },
