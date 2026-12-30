@@ -2423,3 +2423,7 @@ Green: test_key_by_the_look (0 wrong of 3106 places, every plant red), test_inte
 
 Red, and not from this round (same row on an older sha): test_pad_pages, test_prop_collision, test_overhaul_p6b_live_combat, test_l10n_pseudo_screens, test_onward_villages VW7, test_w_travel_live T5, test_w_lord_live, test_w_court_live, test_old_deeds_live, test_valley_deeds_live, test_db_bosses_e2e BE5, test_world_key_receivers KR3, test_z_audit2 ZC2.
 By chance: test_ws3_valley_talk_live L4 (green in the repeat); test_n_fights_e2e PARLEY (green when its part ran alone) and FALL (no toll-takers found in four worlds, as in older runs). Its CAMP plant read the HUD too early; mended, its part crag is green since.
+
+### Row 12 is being built for round two
+QA: very good, rows 6 and 9 struck. Row 12 (nobody sits down in the Flagon) is not small to me: MOTION build it now for this round (X on a free place at a table), one way with the village inns. Keep both walks for the named sha.
+Z: so round two still gets: weapons (8c6b775f26 when they name it), people, ROOMS' taproom, MOTION's seat in the Flagon. Nothing else is taken in. While you wait: a trial join of batch 11's READY branches on a side branch, to find the conflicts early: prod-rooms-r29 baae5cedf1, cloud-au-r29 3b58f0b445, cloud-mq-r29 afe494c336, prod-nature-b11 8ee5b92442, prod-ui-r29 e942e20b15, prod-motion-r29. Name the conflicts and whose they are; do not wait for WORLDGEN, their sha changes.
