@@ -265,8 +265,16 @@ func _go() -> void:
 	await _stuck_save()
 	if inn != null and "room" in OS.get_cmdline_user_args():
 		await _nobody_stares()
+		if inn != null and not await _back_in():
+			_ok("FE10", false, "read back, and in by the door again")
 		await _evening_with(&"harl")
 		await _burnt_planted()
+		await _end()
+		return
+	if inn != null and "taken" in OS.get_cmdline_user_args():
+		for planted: bool in [false, true]:
+			if inn != null or await _back_from_the_cell():
+				await _taken_from_here(planted)
 		await _end()
 		return
 	if inn != null and "save" in OS.get_cmdline_user_args():
@@ -343,20 +351,22 @@ func _needed_here() -> void:
 ## others has struck at the killer, or the watch bars the door; nobody who goes for him stands and stares, nobody sits or chats by the dead,
 ## and the next evening the room is itself again.
 func _nobody_stares() -> void:
-	var b := _bubble()
-	var pc := inn.get(&"pc") as PlayerController
-	var npcs: Dictionary = b.get(&"npcs")
-	var chat: Array = []
-	b.connect(&"bark_shown", func(_id: int, text: String, _p: int, _at: Vector3) -> void: chat.append(text))
 	for c: Array in [["at the table", &"odile"], ["by the bar", &"mags"], ["on the open floor", &"tobble"], ["PLANTED, no way round", &"brannoc"]]:
+		if String(c[0]) != "at the table" and not await _back_in():      # (else the watch stops him on the next evening for the last one)
+			_ok("FE11", false, "read back, and in by the door again", c[0])
+			return
+		var b := _bubble()
+		var pc := inn.get(&"pc") as PlayerController
+		var npcs: Dictionary = b.get(&"npcs")
+		var chat: Array = []
+		b.connect(&"bark_shown", func(_id: int, text: String, _p: int, _at: Vector3) -> void: chat.append(text))
 		var man := await _evening_with(c[1])
 		if man == null:
 			_ok("FE11", false, "%s is in the room" % c[1])
 			continue
 		if man.get(&"actor_id") != _npc(c[1]).get(&"actor_id"):
 			print("INFO FE11 %s is not in this evening, it is %s" % [c[1], man.name])
-		RoomWay.planted_none = String(c[0]).begins_with("PLANTED")
-		if String(c[0]) != "at the table" and not RoomWay.planted_none:
+		if String(c[0]) != "at the table" and String(c[0]) != "PLANTED, no way round":
 			var door: Vector3 = b.get(&"door_at")
 			var spot: Vector3 = (_npc(&"marta").global_position if c[1] == &"mags" else door).lerp(door if c[1] == &"mags" else man.global_position, 0.35)
 			spot.y = man.global_position.y
@@ -376,11 +386,19 @@ func _nobody_stares() -> void:
 				await _walk(man.global_position, 1.2)
 			_face(man.global_position)
 			pc.cam_pitch = -0.9 if bool(man.call(&"is_down")) else 0.0
+			_no_arrest()
 			await _click()
 			for _k in 24:
 				await physics_frame
 		if not bool(man.get(&"dead")):
+			var g := root.gui_get_focus_owner()
+			print("INFO FE11 it did not come to it: %s" % {"he": [ActionFSM.State.keys()[pc.actor.fsm.state], pc.actor.is_down(), pc.actor.yielded, pc.is_processing_unhandled_input()], "mouse": Input.mouse_mode,
+				"focus": g.get_path() if g != null else "", "them": [man.name, man.get(&"mode"), man.call(&"is_down"), man.call(&"may_die"), man.get(&"finish_cuts")], "off_m": man.global_position.distance_to(pc.actor.global_position),
+				"free": b.get(&"free") if &"free" in b else "", "others": npcs.values().filter(func(o: Node) -> bool: return bool(o.call(&"is_present"))).map(func(o: Node) -> String: return "%s %s" % [o.name, o.get(&"mode")])})
 			_ok("FE11", false, "%s is dead %s" % [c[1], c[0]], [how, n])
+			continue
+		if String(c[0]).begins_with("PLANTED"):
+			await _round_the_table()
 			continue
 		chat.clear()
 		var struck := -1.0
@@ -388,6 +406,7 @@ func _nobody_stares() -> void:
 		var stare := {}
 		var was := {}
 		var sat: Array = []
+		var came := {}          # who fights: since when, from how far, by him when
 		for k in 60 * 25:
 			_whole(pc)
 			await physics_frame
@@ -398,6 +417,10 @@ func _nobody_stares() -> void:
 					continue
 				var off := Vector2(o.global_position.x - pc.actor.global_position.x, o.global_position.z - pc.actor.global_position.z).length()
 				if o.get(&"mode") == &"fight":
+					if not came.has(o.name):
+						came[o.name] = [snappedf(t, 0.1), snappedf(off, 0.1)]
+					elif off < 2.0 and (came[o.name] as Array).size() == 2:
+						(came[o.name] as Array).append(snappedf(t, 0.1))
 					if off < 2.0 and o.fsm.is_attack() and struck < 0.0:
 						struck = t
 					var still: bool = off > 1.9 and o.global_position.distance_to(was.get(i, Vector3.INF)) < 0.004
@@ -410,14 +433,155 @@ func _nobody_stares() -> void:
 					sat.append(o.name)
 		var first := struck if barred < 0.0 else (barred if struck < 0.0 else minf(struck, barred))
 		var acts: Array = npcs.values().filter(func(o: Node) -> bool: return bool(o.call(&"is_present"))).map(func(o: Node) -> String: return "%s %s" % [o.name, o.get(&"mode")])
-		var row := {"struck_s": struck, "barred_s": barred, "stared_s": snappedf(float(stare.get("most", 0.0)), 0.1), "sat": sat, "said": chat, "they": acts}
-		if RoomWay.planted_none:
-			print("INFO FE11 PLANTED, straight at him as before: ", row)
-			_ok("FE11", float(stare.get("most", 0.0)) > 4.0 or first < 0.0 or first > 10.0, "PLANTED: without ways the row is red", row)
-			RoomWay.planted_none = false
-			continue
+		var row := {"struck_s": struck, "barred_s": barred, "stared_s": snappedf(float(stare.get("most", 0.0)), 0.1), "came": came, "sat": sat, "said": chat, "they": acts}
 		_ok("FE11", first >= 0.0 and first <= 10.0 and float(stare.get("most", 0.0)) < 4.0, "a killing %s: within ten seconds he is struck at or the door is barred, and nobody stands and stares" % c[0], row)
 		_ok("FE11", sat.is_empty() and not chat.any(func(t: String) -> bool: return t.contains("knot")), "nobody sits down or chats by the dead", [sat, chat])
+
+
+func _back_from_the_cell() -> bool:
+	await _key(KEY_ESCAPE)
+	await _key(KEY_F9)
+	await _frames(240)
+	return await _enter()
+
+
+## FE12: he kills one of them, and whoever goes for him strikes him down: he does not get up free in the same room. He comes to in the
+## town's cell, judged, and has paid.
+func _taken_from_here(planted: bool) -> void:
+	var b := _bubble()
+	var pc := inn.get(&"pc") as PlayerController
+	var man := await _evening_with(&"odile")
+	if man == null:
+		_ok("FE12", false, "a guest is in the room")
+		return
+	const Bubble := preload("res://scenes/inn/inn_bubble.gd")
+	Bubble.planted_goes_free = planted
+	var how := await _walk(man.global_position, 1.3)
+	for _n in 30:
+		if bool(man.get(&"dead")):
+			break
+		_whole(pc)
+		(man.get(&"vitals") as Object).set(&"hp", minf(float((man.get(&"vitals") as Object).get(&"hp")), 2.0))
+		if man.global_position.distance_to(pc.actor.global_position) > 1.5:
+			await _walk(man.global_position, 1.2)
+		_face(man.global_position)
+		pc.cam_pitch = -0.9 if bool(man.call(&"is_down")) else 0.0
+		_no_arrest()
+		await _click()
+		for _k in 24:
+			await physics_frame
+	var killed := bool(man.get(&"dead"))
+	for _i in 60 * 40:
+		await physics_frame
+		if pc.actor.is_down():
+			break
+		pc.actor.vitals.hp = minf(pc.actor.vitals.hp, 1.0)
+	var fell := pc.actor.is_down()
+	for _i in 60 * 60:
+		await process_frame
+		if _launcher().active_world is LivingValley or (planted and not pc.actor.is_down()):
+			break
+	b = null
+	await _frames(120)
+	Bubble.planted_goes_free = false
+	var v := _launcher().active_world as LivingValley
+	if planted:
+		_ok("FE12", fell and v == null, "PLANTED: he gets up in the same room and is free", [killed, fell, how])
+		return
+	inn = null if v != null else inn
+	if v == null:
+		_ok("FE12", false, "he is carried out to the cell", [killed, fell, how])
+		return
+	var law := ValleyLaw.of(v.session)
+	var pl := ValleyLawLife.of(v).places(v)
+	var p := v.player_actor.global_position
+	_ok("FE12", killed and fell and law.serving(0) and Vector2(p.x - (pl.cell as Vector3).x, p.z - (pl.cell as Vector3).z).length() < 3.0 and not v.player_actor.is_down(),
+		"struck down after a killing in her room he comes to in the town's cell", [killed, fell, law.sentence(0) if law.serving(0) else {}, ValleyLawLife.of(v).card_kind(), law.purse(0)])
+
+
+## One of them who goes for him, with a table between: led round it he is by him in a few seconds, walking straight at him (PLANTED) he is not.
+func _round_the_table() -> void:
+	var b := _bubble()
+	var pc := inn.get(&"pc") as PlayerController
+	var ways := b.get(&"ways") as RoomWay
+	var man: RigActor = null
+	for n: RigActor in (b.get(&"npcs") as Dictionary).values():
+		if bool(n.call(&"is_present")) and not n.is_down() and bool(b.call(&"_fences", n)):
+			man = n
+	if man == null:
+		_ok("FE11", false, "somebody who fights is in the room")
+		return
+	for _i in 600:
+		if ways.ready():
+			break
+		await physics_frame
+	var spots: Array = []
+	for n: Node3D in (b.get(&"npcs") as Dictionary).values():
+		var seat: Vector3 = n.get(&"seat_pos")
+		if seat != Vector3.ZERO:
+			for way: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
+				spots.append(_free_beside(pc.actor, Vector3(seat.x, pc.actor.global_position.y, seat.z), way, 0.8))
+	var from := Vector3.INF
+	var to := Vector3.INF
+	var most := 1.3
+	for p: Vector3 in spots:
+		for q: Vector3 in spots:
+			var off := p.distance_to(q)
+			if off < 2.2 or off > 6.0:
+				continue
+			var w := ways.way(p, q)
+			var long := 0.0
+			for i in range(1, w.size()):
+				long += w[i - 1].distance_to(w[i])
+			if w.size() > 2 and w[-1].distance_to(q) < 0.5 and long / off > most:
+				most = long / off
+				from = p
+				to = q
+	if from == Vector3.INF:
+		_ok("FE11", false, "two places with a table between", spots.size())
+		return
+	for planted: bool in [true, false]:
+		RoomWay.planted_none = planted
+		for n: RigActor in (b.get(&"npcs") as Dictionary).values():      # him alone
+			if n != man and n.get(&"mode") == &"fight":
+				n.call(&"leave_or_hold")
+		pc.actor.global_position = to
+		pc.actor.velocity = Vector3.ZERO
+		man.global_position = from
+		man.velocity = Vector3.ZERO
+		man.call(&"engage", pc.actor, 60.0)
+		var by := -1.0
+		for k in 60 * 10:
+			_whole(pc)
+			pc.actor.global_position = Vector3(to.x, pc.actor.global_position.y, to.z)
+			await physics_frame
+			if by < 0.0 and man.fsm.is_attack() and Vector2(man.global_position.x - to.x, man.global_position.z - to.z).length() < 2.0:
+				by = k / 60.0
+		var how := {"who": man.name, "off_m": snappedf(from.distance_to(to), 0.1), "way_is_longer": snappedf(most, 0.01), "strikes_at_s": by, "ends_at_m": snappedf(man.global_position.distance_to(to), 0.1)}
+		if planted:
+			_ok("FE11", by < 0.0, "PLANTED: straight at him, the table holds him off for ten seconds", how)
+		else:
+			_ok("FE11", by >= 0.0 and by < 10.0, "a table between them: he comes round it and strikes", how)
+	RoomWay.planted_none = false
+
+
+## Out, the journey as it was saved in her room by day (_stuck_save), and in by the door.
+func _back_in() -> bool:
+	await _leave()
+	await _key(KEY_F9)
+	await _frames(240)
+	return await _enter()
+
+
+## The watch in the room stops him for the first blow already: he will not go quietly.
+func _no_arrest() -> void:
+	var panel := inn.get(&"panel") as Control
+	if panel == null or not panel.visible:
+		return
+	var b := _bubble()
+	var rusk := int((b.get(&"store") as Object).call(&"person_by_key", &"rusk"))
+	(b.get(&"dialogue") as Object).call(&"choose", int(inn.get(&"pc").get(&"actor").get(&"actor_id")), rusk, "resist")
+	panel.call(&"close")
 
 
 func _whole(pc: PlayerController) -> void:

@@ -34,6 +34,7 @@ const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
 var _card: InteractionCardPresenter = null
+var planted_floored_arrest := false      # tests only: a guard asks for his fine lying down, as until 29 December
 var _card_kind := ""                     # granary | board | stall | arrest
 var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
@@ -1255,6 +1256,8 @@ func tick(dt: float) -> void:
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
+	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined
 			return

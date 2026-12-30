@@ -92,7 +92,7 @@ var _barred := {}                      # guards who have said that they wait at 
 var strongbox_at := Vector3.ZERO
 var props: Dictionary = {}              # name -> {pos, kind, owner, taken}
 var doors: Array = []                   # DungeonDoor nodes (use op)
-const FETCH_S := 12.0                  # to the watch house and back at a run
+const FETCH_S := 7.0                  # to the watch house and back at a run
 var _fetching := {}                    # a killing the watch is being fetched for: {killer, s}
 var arrest_opened := {}                 # "guard:player:event" -> true
 var down_t := {}                        # slot -> seconds downed
@@ -837,6 +837,12 @@ func _people_tick(delta: float) -> void:
 		var a: RigActor = players[s].actor
 		if float(down_t[s]) >= 6.0 and a.downed_t >= 0.0 and not a.dead:
 			down_t.erase(s)
+			if _taken.has(s):
+				var by := String(_taken[s])
+				_taken.erase(s)
+				taken_out.emit(s, by)
+				if taken_out.has_connections():
+					continue                    # he wakes in the cell, not here
 			a.get_up(0.35)
 			var b := mactors.body(a.actor_id)
 			if not b.is_empty():
@@ -1350,11 +1356,23 @@ func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary)
 	return true
 
 
+signal taken_out(slot: int, guard: String)      # struck down by the watch over a crime of his (InnEvening leads him out, to the cell)
+static var planted_goes_free := false      # op_lint: static ok, tests only: he gets up in the same room, free, as until 29 December
+var _taken := {}                                # slot -> the guard's name, "" when the room itself brought him down
+
 func _on_player_downed(slot: int, info: Dictionary) -> void:
 	down_t[slot] = 0.0
 	var pv: Dictionary = info.get("preview", {})
 	player_downed.emit(slot, info)
-	caption.emit(ScreenWords.w("inn.bubble.you_are_down", {"victor_kind": String(info.get("victor_kind", "")), "outcome": String(pv.get("outcome", "?"))}), "defeat")
+	caption.emit(ScreenWords.w("inn.bubble.you_are_down"), "defeat")
+	_taken.erase(slot)
+	var by := int(info.get("attacker_id", 0))
+	var guard: bool = npcs.has(by) and npcs[by].guard
+	var crimes: Array = deed_log.filter(func(d: Dictionary) -> bool: return int(d.get("agent", 0)) == int(players[slot].person) and not (d.get("witnesses", []) as Array).is_empty() \
+			and String(d.get("kind_name", "")) in ["Kill", "Assault", "Wound", "Theft", "Arson"])
+	if npcs.has(by) and not planted_goes_free and (guard and not crimes.is_empty() or crimes.any(func(d: Dictionary) -> bool: return String(d["kind_name"]) == "Kill")):
+		_taken[slot] = store.first_name(by) if guard else ""
+		caption.emit(ScreenWords.w("inn.bubble.the_watch_has_you"), "crime")
 
 
 func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:

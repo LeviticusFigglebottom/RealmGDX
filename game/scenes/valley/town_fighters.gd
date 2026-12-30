@@ -75,7 +75,9 @@ var _eyed: ValleyResidents.Agent = null      # whoever stands within a blow befo
 var _eye_t := 0.0
 const EYE_S := 0.2
 var _hall_t := 0.0
+var _hall_dead := false               # somebody lies dead in the Flagon's hall
 var planted_nearest := false          # tests only: over the fallen the blow is for whoever sits nearest, as until 29 December
+var planted_quarrel_shields := false  # tests only: nobody who argues in the street can be struck
 var planted_sit_on := false           # tests only: they sit on by the dead
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
@@ -251,7 +253,7 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	var best_d := INF
 	if locked == "" and not planted_nearest:       # over one who lies there and looking at them, it is for them, whoever sits nearer
 		for e: int in rows:
-			if String(rows[e]["f"]["state"]) == "floored":
+			if String(rows[e]["f"]["state"]) == "floored" and is_instance_valid(rows[e]["f"].get("actor")):      # (read back, the bodies of before go first)
 				var off := valley().player_ctrl._fallen_off(rows[e]["f"]["actor"] as RigActor)
 				if off < best_d:
 					best = rows[e]["a"]
@@ -262,7 +264,7 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 	for a: ValleyResidents.Agent in res.agents:
 		if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
 			continue
-		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or res.external_hold.has(a.eid)) and a.key != warrant:
+		if not rows.has(a.eid) and not runs.has(a.eid) and (a.hidden_as_duelist or a.summoned or (res.external_hold.has(a.eid) and not _quarrels(a))) and a.key != warrant:
 			continue
 		var to := a.pos - at
 		if absf(to.y) > 1.8:
@@ -275,6 +277,26 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 			best = a
 			best_d = d
 	return best
+
+
+## Two who stand and argue in the street (ValleyMatters) are struck as anybody is: that ends the quarrel, their hold is this one's then.
+func _quarrels(a: ValleyResidents.Agent) -> bool:
+	var h: Variant = _res().external_hold.get(a.eid, null)
+	return not planted_quarrel_shields and h is Dictionary and (h as Dictionary).has("matters")
+
+
+## Whose body lies on the ground now: arrests nobody, asks nothing.
+func is_floored(key: String) -> bool:
+	var r := row_of(key)
+	return not r.is_empty() and String(r["f"]["state"]) == "floored"
+
+
+## Whose body in the fight this is ({} for nobody's).
+func row_by(body: Object) -> Dictionary:
+	for e: int in rows:
+		if body != null and is_instance_valid(rows[e]["f"].get("actor")) and rows[e]["f"]["actor"] == body:
+			return rows[e]
+	return {}
 
 
 ## Is he fighting somebody else? Also for a moment after: a foe that reels, turns to another or has just gone down is no reason
@@ -410,6 +432,12 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 			actor.set(&"mortal", false)
 			r["lay"] = false
 			f["state"] = "idle"
+			if bool(r["guard"]) and int(r.get("ev", 0)) != 0:      # he is the watch: he needs nobody to tell him who it was
+				var law := ValleyLaw.of(valley().session)
+				if law != null and not law.is_answered(valley().local_slot, int(r["ev"])):
+					law.inform(valley().local_slot, int(r["ev"]), _pid(a), a.key)
+					r["last_at"] = _t
+					return
 			_run_home(r, WALK_MPS)
 		return
 	if state == "startled":
@@ -444,6 +472,10 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 	if String(r["going"]) == "":
 		if _t - float(r["last_at"]) < CALM_S:
 			f["home_pos"] = f["pos"]
+			return
+		if _hall_dead and _in_hall(a.pos):       # nobody goes back to his cup beside the dead; the watch stays by them a while
+			if not bool(r["guard"]) or _t - float(r["last_at"]) > KNEELS_S:
+				_run_home(r, WALK_MPS)
 			return
 		_send(r, "place", a.target, WALK_MPS)
 		return
@@ -507,7 +539,9 @@ func on_hit(hit: Dictionary) -> void:
 		r["told"] = true
 		var dp := valley()._deeds_presenter()
 		if dp != null:
-			_alarm(dp.struck_townsman(a.key), a)
+			var rec := dp.struck_townsman(a.key)
+			r["ev"] = int(rec.get("event", 0))
+			_alarm(rec, a)
 	if String(f["state"]) == "floored" or bool(f["aggro"]):
 		return
 	if String(r["going"]) == "home":
@@ -555,6 +589,17 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) and not runs.has(x.eid) \
 			and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not _is_guard(x))
 	near.sort_custom(func(x: ValleyResidents.Agent, y: ValleyResidents.Agent) -> bool: return x.pos.distance_squared_to(hero) < y.pos.distance_squared_to(hero))
+	if room:            # a man of the watch who sits there over his cup, off duty or not, gets up and takes him on
+		for g: ValleyResidents.Agent in res.agents:
+			if g == victim or not (g.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or not _is_guard(g) or not _in_hall(g.pos):
+				continue
+			var gr: Dictionary = rows.get(g.eid, {})
+			if gr.is_empty() and not g.hidden_as_duelist:
+				gr = _step_in(g)
+			if not gr.is_empty() and not (String(gr["f"]["state"]) in ["floored", "dead"]):
+				gr["told"] = true
+				_turn_on_him(gr)
+				_say(g, "watch", 2)
 	var mourner: ValleyResidents.Agent = null
 	for x: ValleyResidents.Agent in near:
 		var id := _pid(x)
@@ -616,6 +661,7 @@ func _empty_the_hall(dt: float) -> void:
 	for key: String in dead.fallen():
 		var p: Array = dead.fallen()[key]["pos"]
 		lies = lies or _in_hall(Vector3(float(p[0]), float(p[1]), float(p[2])))
+	_hall_dead = lies
 	if not lies:
 		return
 	var res := _res()

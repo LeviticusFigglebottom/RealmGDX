@@ -5,6 +5,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##        does not stand and stare
 ##   KH3  nobody sits on by the dead: ten seconds later nobody within HEARS_M is on a bench or talks of the day
 ##   KH5  PLANTED: the blow for whoever sits nearest, he cannot finish them; told to sit on, they sit on
+##   KH6  a friend of the dead who is no fighter kneels by them
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
 
@@ -80,6 +81,8 @@ func _one(where: String) -> void:
 		a.pos = _c + _od * 2.2
 		a.seated = false
 		await _physics(4)
+	for x: ValleyResidents.Agent in _here():          # nobody is so fond of him as to stand over him: who stands and fights is always met first
+		(tf._store().call(&"rel", tf._pid(x), tf._pid(a)) as Dictionary).merge({"opinion": 0, "bonds": 0}, true)
 	var down := await _fell(a)
 	await _physics(60)
 	if where == "planted":
@@ -88,6 +91,31 @@ func _one(where: String) -> void:
 		await _cuts(a, 3)
 		ok("KH5", _lives(a.key), "PLANTED: the blow is for whoever sits nearest, and three cuts over him do not end it")
 		tf.planted_nearest = false
+	var friend: ValleyResidents.Agent = null
+	if where == "by the bar":            # one of them thought the world of him, and is no fighter
+		for x: ValleyResidents.Agent in _grown():
+			if x != a and not tf.rows.has(x.eid) and not tf.runs.has(x.eid) and friend == null:
+				friend = x
+		if friend != null:
+			var s := tf._store()
+			var rels: Dictionary = s.get(&"rels")
+			var mine: Dictionary = rels.get_or_add(tf._pid(friend), {})
+			var row: Dictionary = mine.get_or_add(tf._pid(a), {"bonds": 0})
+			row["opinion"] = 700
+			var tr: Array = s.get(&"persons")[tf._pid(friend)].traits
+			for i in E.TRAIT_POLES.size():
+				if StringName(E.TRAIT_POLES[i][0]) == &"bold":
+					tr[i] = -40
+				elif StringName(E.TRAIT_POLES[i][1]) == &"bold":
+					tr[i] = 40
+	await _answered()
+	for e: int in tf.rows.keys():        # whoever stands and fights is met first, always: he goes down before the cut is for them
+		var r: Dictionary = tf.rows.get(e, {})
+		if not r.is_empty() and r["a"] != a and bool(r["f"]["aggro"]) and String(r["f"]["state"]) != "floored":
+			print("INFO %s fights for them and is brought down first: %s" % [(r["a"] as ValleyResidents.Agent).key, await _fell(r["a"])])
+			(tf.row_of(a.key)["f"] as Dictionary)["state_t"] = 0.0
+			await _physics(60)
+			await _answered()
 	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
@@ -95,12 +123,14 @@ func _one(where: String) -> void:
 	var at := v.player_actor.global_position
 	var struck := -1.0
 	var watch := -1.0
+	var knelt := false
 	var stare := {}
 	var most := 0.0
 	var was := {}
 	for k in 600:
 		await _physics(1)
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		knelt = knelt or friend != null and friend.pose_kind == &"kneel" and Vector2(friend.pos.x - at.x, friend.pos.z - at.z).length() < 4.0
 		for r: Dictionary in tf.rows.values():
 			var f: Dictionary = r["f"]
 			if String(f["state"]) == "floored" or not bool(f["aggro"]):
@@ -120,6 +150,8 @@ func _one(where: String) -> void:
 	if where == "planted":
 		ok("KH5", not sit.is_empty(), "PLANTED: they sit on by the dead", sit)
 		return
+	if where == "by the bar":
+		ok("KH6", knelt, "a friend of the dead who is no fighter kneels by them", friend.key if friend != null else "nobody")
 	print("INFO somebody kneels: %s; Marta %s; said '%s'" % [tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "kneel").map(func(x: Dictionary) -> String: return (x["a"] as ValleyResidents.Agent).key), _inside(res.agent("marta_quillfeather").pos), tf.last_said])
 	ok("KH2", (struck >= 0.0 or watch >= 0.0) and most < 4.0, "a killing %s: within ten seconds he is struck at or the watch is sent for, and nobody stands and stares" % where, {"struck_s": struck, "watch_s": watch, "stared_s": snappedf(most, 0.1), "they": they})
 	ok("KH3", sit.is_empty() and _inside(res.agent("marta_quillfeather").pos), "nobody sits on by the dead, and Marta has not left her bar", sit)

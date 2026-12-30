@@ -28,6 +28,7 @@ func _run() -> void:
 			ok("MF1", false, "all three are out of doors")
 			continue
 		_blade()
+		a.pos = _open_ground(a.pos)          # off the wall
 		await _physics(6)
 		if not await _fell(a):
 			ok("MF1", false, "struck down", a.key)
@@ -47,19 +48,38 @@ func _run() -> void:
 				f["state"] = "idle"
 			f["hp"] = 1.0
 			f["meant"] = true
+			_shift(f, _open_ground(f["pos"]) - (f["pos"] as Vector3))
+			man.pos = f["pos"]
 			await _physics(40)
 			await _strike_with(way, man, "MF2", "stands")
 		_blade()
 		await _physics(6)
 		if String(tf.row_of(man.key).get("f", {}).get("state", "")) != "floored":
-			await _fell(man)
+			print("INFO brought down again: %s" % await _fell(man))
 		await _physics(60)
 		print("INFO in his hand: %s; needed for '%s'" % [v.fight_archetype(0), tf.dead.needed_by(man.key)])
+		await _answered()
 		await _cuts(man, 5)
 		ok("MF3", not _lives(man.key) and _kills().size() == 1 and tf.dead.fallen().has(man.key), "PLANTED: the blade over him is his death, with the deed and a body", [_kills().size(), tf.dead.fallen().keys()])
 	LJ.finish(self, j)
 	print("MAGIC ON THE FALLEN: %d failed" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## The nearest place to `at` with three metres free on every side.
+func _open_ground(at: Vector3) -> Vector3:
+	var space := v.player_actor.get_world_3d().direct_space_state
+	for k in 200:
+		var p := res.places.ground(Vector2(at.x, at.z) + Vector2.from_angle(k * 2.4) * sqrt(k) * 1.2)
+		var free := absf(p.y - at.y) < 1.5
+		for i in 12:
+			for up: float in [0.5, 1.3]:
+				var from := p + Vector3.UP * up
+				free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(sin(i * TAU / 12.0), 0.0, cos(i * TAU / 12.0)) * 3.0, HitSweeper.WORLD_LAYER)).is_empty()
+		if free:
+			return p
+	print("INFO no open ground near him")
+	return at
 
 
 func _blade() -> void:
