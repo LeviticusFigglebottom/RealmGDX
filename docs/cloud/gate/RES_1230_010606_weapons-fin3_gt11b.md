@@ -1,6 +1,6 @@
-# Result 1230_010606_weapons-fin3_gt11b (part, 1 to come, 04:15 UTC, by GT11's second session)
+# Result 1230_010606_weapons-fin3_gt11b (part, 1 to come, 04:21 UTC, by GT11's second session)
 - branch: claude/prod-weapons-r29 @ cd1346cdde; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **7 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **7 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with 1229_234057_weapons-steel (8bb0df89), 1229_235736_weapons-sparks (4512f289) and 1230_004351_weapons-look2 (9e9ed538): all are in this one.
 
@@ -20,6 +20,7 @@ Still to come: test_sk_finesse
 | test_overhaul_p2_perf_and_viewmodel (run 2, alone) | cd1346cdde | RED | 31 | 3.1 | 0 | 0 | 0 |
 | test_overhaul_p6b_live_combat | cd1346cdde | RED | 107 | 6.3 | 0 | 2 | 1 |
 | test_overhaul_p6b_live_combat (run 2, beside 1) | cd1346cdde | RED | 107 | 6.3 | 0 | 2 | 1 |
+| test_sk_finesse | cd1346cdde | RED | 349 | 4.7 | 0 | 1 | 2 |
 
 ### test_overhaul_p2_perf_and_viewmodel, run 1: RED (exit 1)
 ```
@@ -61,4 +62,16 @@ PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
 ==========================================================================
 ```
 
+### test_sk_finesse, run 1: RED (exit 1)
+```
+FAIL FIN4 planted fault (no riding perk): from 232 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
+--- last lines
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS FIN10 quick save and quick load keep every finesse choice and its numbers  [{ "short.backstab_arc_deg": 30.0, "ranged.arrow_speed_mult": 1.2, "riding.call_radius_mult": 2.0 } -> { "short.backstab_arc_deg": 30.0, "ranged.arrow_speed_mult": 1.2, "riding.call_radius_mult": 2.0 }]
+PASS FIN11 zero orphan nodes after the launcher is torn down  [0]
+SK FINESSE: 11/12 passed
+```
+
 test_overhaul_p2_perf_and_viewmodel: one row, dll.realm_voxel_bin_mirror_identical, and it is not this lane's. The committed game/bin/realm_voxel.windows.template_release.x86_64.dll was built anew on 23 December (dd69cb88), its copy in game_bin/ is still that of 18 December (4b832a67). The two differ in the same way on cloud-z-r29, cloud-au-r29, prod-slopes-r29, prod-ui-r29, prod-nature-b11 and prod-motion-r29. The game loads game/bin, so no player meets it; copying the file over (on the PC) turns the row green.
+
+test_overhaul_p6b_live_combat: the one row P6B-03 (subviewports=1, none wanted) was red before this lane's commits as well (hub: 160fd36d, a95d2953, 0e608064 are red in this suite).
