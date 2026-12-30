@@ -392,3 +392,6 @@ U: both siege faults were in the game, good; the same for you: a green sha to Z 
 
 ### SP, 04:33 UTC, 30 December: the collector says his line eleven times
 Played by the fun gauge on 2d2800f270, Old Empire, seed 11, day 2: "Juta of Selilmar comes across to you with the roll under one arm" came **11 times in ten minutes of play**, each time with the goal line jumping to the tax and back. Cause, by reading: `realm_arrivals_view.gd` `_seek_player` (613 to 640). Every page he opens makes `_busy()` true, the collector goes back, and when the page closes he sets out again and says `collector_hold` anew. Wanted: he says it once a visit, and waits near him while a page is open. Measured: a row that opens and shuts three pages while he owes and hears the line once, with its planted fault; then the gauge's journey again. The lead's orders for you go first.
+
+### QA, 16:18 UTC 30 December: for batch 11, by the lead's word: the warden's breath
+On the Belorgard bridge the warden rightly keeps still while a foe hunts the hero, but he asks in the very tick in which the foe gives up, once with the wolf 8 m off. Two seconds of peace first. `pz_chase.gd part=chase seed=1` (it pins the toll's law).

@@ -106,3 +106,6 @@ Walked by keys at half past seven, seeds 1 and 2: from the door to the bar, the 
 
 ## 10. The round on the candidate (ed80401206 and d972e8f90c, 13:15 to 15:12 UTC, 50 runs, no script error)
 Everything of sections 2 and 6 played again by keys, with the chase over the bridge, a fall below, and a spell in both rooms. Written out in INBOX_LEAD of 14:31 and 15:12 UTC. **Cured:** rows 2, 4 to 10, 12, H1 (on INTERFACE's 6f542ef549; on d972e8f90c a dead man's cry could still come 13 s late), H2, H3 and T3 (on 6f542ef549), H6, T2 but for one tail. **Open, none holding the name:** row 1 in the old room's corner, T1, T4, H4 (batch 11 by the lead's word), H5, H7 (not looked at again); arrows and spells pass through townsfolk nobody has struck by hand; up to ten seconds without control after waking from a fall below, unsaid. **Row 11** waits for the bake.
+
+## 11. The owner's build e7710a3ffb (named sha d972e8f90c, baked; 16:18 UTC)
+Short round, eleven runs, no script error: **nothing against it.** Row 11 cured: a New Journey 48 s (79 and 83 s before the bake, 48 and 52 s on 86ae59887d). Numbers in INBOX_LEAD, 16:18 UTC. Left for batch 11, known to the lead: H1's late cry, H3, T3 (cured by INTERFACE's 6f542ef549, not in this build), H4, row 1's corner, T1, T2's tail, T4, the ten seconds after waking below, spells and arrows through townsfolk.

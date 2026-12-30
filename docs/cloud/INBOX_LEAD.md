@@ -1270,3 +1270,15 @@ My own gate for the Old Empire's plots (`plot_causes` PC1) was RED on the young 
 
 Both old limits had been met by the luck of twelve or thirteen worlds. If you would rather keep them and have the game brought up to them (help within 45 days; no realm a town over), say so: that is a piece of work, not a number.
 **Also:** two of New Journey's six first seeds are no longer what their cards say on the young histories (Frontier: a town over; Dark Age: priests rule it, and 294 people). I am looking for new ones; that goes with the young names, batch 13. New sha: 9cd50b41f5ebbdfe6fe435596ea4785f0eb3930a (holds `claude/cloud-pr-weddings` 6573b06cdb150c7669bfceb4b7e4e77436ec1fe3). The whole gate runs again on both.
+
+### QA, 16:18 UTC 30 December: the short round on e7710a3ffb: NOTHING AGAINST IT
+Eleven runs by keys on `claude/lead-r29-build` e7710a3ffb, no script error, nothing new.
+| What | On e7710a3ffb |
+| --- | --- |
+| evening, night, morning, seeds 1 and 2 | whole; F5 and F9 in the hall and in the morning the same |
+| a killing (Orin) | he dies of the second cut that lands, 222 coppers, the captain; this time no cry came after his death |
+| the old journey of 25 December | opens, ten minutes, saved, title, Continue: only the clock and the number of people about differ |
+| New Journey, alone on the machine | **48 s** (86ae59887d 48 and 52 s; before the bake 79 and 83 s): row 11 cured |
+| the old journey opened, till he may move | 21 s (86ae59887d 21 s); its F9 25 s (36 s), Continue after play 28 s (42 s): one run each |
+| hall walk, seats at half past seven, the bar, a blow in the street, the graphics rows | 0 caught; 2 free, both seat him; the Flagon's own page; watch, fine, he walks; all green |
+Headless Linux: no picture, no sound, no Windows, no frame times. The known gaps are as you list them.

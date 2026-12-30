@@ -31,3 +31,6 @@ Not tried here: "Medium under 6 GB" (no video memory in a headless run), any pic
 ### QA, 10:08 UTC 30 December: the graphics setting is right on 3a80c1f2bd
 `pz_gfx.gd` 19fa04ed91, played by me on a trial join (820c11a057 with 3a80c1f2bd): twelve rows, all green, no script error. A fresh profile has High at the title, on its page, in the valley and in the pause menu; Low and Ultra take hold and are kept after a new start, the title's page now says what is stored. Part 3 writes the stored distance itself, so it holds with the slider hidden. **New part 4,** a settings file from before: Low stays Low, Ultra stays Ultra; the 192 every untouched file holds is High, so whoever really chose Medium before gets High once and must choose again: worth one line to the owner.
 Still not tried by anybody that I know of: what High costs on a real card for those who had Medium till now, and "Medium under 6 GB" on such a card.
+
+### QA, 16:18 UTC 30 December: for batch 11, by the lead's word
+After waking from a fall in a dungeon of the country no key moves him for up to ten seconds: the ground is being laid (`is_held`), no card is up, nothing says so. `pz_spell.gd part=fall seed=1` on `claude/cloud-qa-r29` prints it ("held by the ground true, a loading card false").

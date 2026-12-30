@@ -4,6 +4,8 @@
 
 **2026-12-30 03:00 UTC, LEAD: my evenings in the Flagon since 5acdee5ea0 were in the OLD room** (a test helper chose it). What falls and what stands: head of `qa/AUDIT_13.md`. **Trap for whoever comes next:** set `test_flagon_door.gd`'s `rooms = RoomsSwitch.NEW_JOURNEYS` and `FlagonDoor.one_verb = true` before a boot, and print `FlagonDoor.own_hall()`.
 
+**2026-12-30 16:18 UTC, LEAD: the short round on the owner's build e7710a3ffb: NOTHING AGAINST IT** (AUDIT_13 section 11). **HANDOFF:** drivers on `claude/cloud-qa-r29`, the build with them on `claude/cloud-qa-r29b`. Next: batch 11 when it is joined, INTERFACE's shouts first (`pz_hall.gd part=kill who=orin`, several times: the late cry came in one evening of four).
+
 **2026-12-30 15:12 UTC, LEAD: the round on the candidate is played (AUDIT_13 section 10). My word: YES for the owner once INTERFACE's 6f542ef549 is in, the sha is named and baked, and the short round is played on it.** HANDOFF: all drivers on `claude/cloud-qa-r29`; the short round is `pz_hall.gd part=night way=guided` (seeds 1, 2), `part=kill who=orin`, `part=walk`, `pz_old.gd` with a 25 December journey (`pu_across.gd part=make` on 86ae59887d), `pz_load.gd` alone on the machine.
 
 **2026-12-30 07:10 UTC, LEAD: the pieces round two waits for are tried on a trial join (AUDIT_13 section 7): rows 8, 10, 12 and H2 right there, row 1 half, H6 open and in nobody's list. Verdict still not yet, waiting for the named sha.**
