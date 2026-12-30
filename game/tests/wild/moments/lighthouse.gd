@@ -59,10 +59,8 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "oil")
 	await p.close_all()
 	var had: bool = m.carries
-	for q: Vector3 in _way(m).slice(0, 1):
-		await p.walk_keys(q, 0.45, 10.0, true)
-	for i in 3:                            # to and fro in the yard, at a run
-		await p.walk_keys(m.can_at(), 1.0, 8.0, true)
+	for i in 3:                            # out before the yard and back, at a run
+		await p.walk_keys(m.at(0.0, m.half.y + 9.0), 1.0, 8.0, true)
 		await p.walk_keys(_way(m)[0], 1.0, 8.0, true)
 	t._gate("LH1", had and not m.carries and m.num("oil") == 0, "run, and the oil is on the ground; there is more", str(m.pm.said.slice(-1)))
 

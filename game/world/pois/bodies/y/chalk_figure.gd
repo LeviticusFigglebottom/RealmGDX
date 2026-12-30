@@ -133,6 +133,12 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var along := 0.45 if p["form"] == "knoll" else 0.9
 	var keen := PoiBody.did(spec, "ritual")
 	var kept := PoiBody.marked(spec, "tended")
+	# What he and it did (moments/kinds/chalk_figure.gd): cut clean from the hoof up, a third of the hill at a time; got up and gone; or lying
+	# down again the other way round, or on its back. The hoof, and with it the way up, stays where the old one was.
+	var white := float(int(PoiBody.did(spec, "mo_s1")) + int(PoiBody.did(spec, "mo_s2")) + int(PoiBody.did(spec, "mo_s3"))) / 3.0
+	var home := PoiBody.did(spec, "mo_home")
+	var back := PoiBody.did(spec, "mo_sulks")
+	var away := PoiBody.did(spec, "mo_free") or PoiBody.did(spec, "mo_gone") and not home and not back
 	var lost: float = 0.07 + 0.17 * float(spec["wear"]) + {"ruined": 0.3, "abandoned": 0.18}.get(String(spec["state"]), 0.0) as float
 	var segs := _strokes(HORSES[p["pose"]], 0.26 / big)
 	var slip: bool = p["form"] == "slip"
@@ -159,11 +165,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if h < 0.3 or tops[a] < high * 0.3 or hs[(b - 1) * nx + a] <= hs[(b + 1) * nx + a] + 0.01:
 				continue
 			var x := float(4 + a * 2 + 1 - c.cx) * 0.125
-			if not _on(segs, Vector2((x - fig.x) / big * look, (h / lerpf(high, tops[a], along) - fig.y) * high / tall)):
+			var q0 := Vector2((x - fig.x) / big * look, (h / lerpf(high, tops[a], along) - fig.y) * high / tall)
+			var on := _on(segs, q0)
+			var on_now := on if not (home or back or away) else (not away and _on(segs, Vector2(-q0.x if home else q0.x, 6.4 - q0.y if back else q0.y)))
+			if not on and not on_now:
 				continue
 			if slip and hs[b * nx + a - 1] - h > 0.45 or slip and hs[b * nx + a + 1] - h > 0.45 or slip and _slid(p, x, z):
 				continue
-			cut[b * nx + a] = 1
+			cut[b * nx + a] = int(on_now)
+			if not on:
+				continue
 			var far := Vector2(x, WAY_Z - z).length()
 			var hard := h + 0.10 * far + 8.0 * maxf(h / maxf(far - 0.6, 0.1) - 0.72, 0.0)                  # low, near, not too steep to come to
 			if hard < best and absf(x) < 9.0:
@@ -185,7 +196,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if cut[b * nx + a] == 1:
 				var near := Vector2(x - hoof.x, z - hoof.z).length() < 2.6
 				var over := VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3)
-				var clean: bool = (keen and near) or kept
+				var clean: bool = (keen and near) or kept or home or back or white > 0.0 and hs[b * nx + a] <= high * (0.15 + white)
 				var gone: float = 0.0 if clean else (lost + 0.12 if near else lost)
 				if over > gone:
 					g -= 1

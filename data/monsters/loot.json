@@ -2499,7 +2499,11 @@
   "key_of_forty": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "Forty people have agreed that it is the best thing they have. The door is gone. The key turns very easily.", "stack": 20, "unique": true},
   "reef_lead": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit.", "stack": 20, "unique": true},
   "worn_ship_token": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It came off when he lifted his hat. The thread in it is dry, after ninety years.", "stack": 20, "unique": true},
-  "wreckers_tinder": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it.", "stack": 20, "unique": true}
+  "wreckers_tinder": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it.", "stack": 20, "unique": true},
+  "chalk_crumbs": {"tags": ["luxury"], "value": 3.0, "uses": ["trophy"], "doc": "It got in when something very large lay down beside you, offended. It does not come out.", "stack": 20, "unique": true},
+  "chalk_scale": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "As large as a plate, with rings in it as a tree has. You have counted as far as four hundred, and that is the rim.", "stack": 20, "unique": true},
+  "long_white_hair": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "As thick as a fiddle string. In a wind it hums one note, always the same.", "stack": 20, "unique": true},
+  "warm_chalk": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Chalk, as round as an egg. It has never been cold yet, not even in snow.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
