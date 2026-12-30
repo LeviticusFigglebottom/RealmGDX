@@ -437,6 +437,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (!(p.flags & PF_ALIVE) || p.liege != c.target || p.plot || !faction_alive(w, c.target)) return;
         if (w.faction(c.target).plot || w.faction(c.target).leader == p.id) return;
         open_plot(w, p.id, c.target, c.cause, EK_PLOT_FORMED);
+        w.events.back().payload[0] = c.a[0];                      // Grudge: the wrong it began with (§20.22), its event the first cause
         return;
     }
     case OP_JOIN_PLOT: {
@@ -665,6 +666,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (c.a[0]) {                                            // the gallows (a dark, remembered event)
             EventId ex = w.emit(EK_EXECUTION, w.faction(f).capital, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(6, 10),
                                 0, 0, EF_GORE);
+            w.remember_wrong(ex, f);
             w.witness(ex);
             w.kill_person(lid, ex);
         } else {
@@ -722,6 +724,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
+        if (const EntityId rv = (EntityId)c.a[2]) if (rv != pick && w.person_alive(rv) && w.person(rv).liege == fid) w.events.back().actors[3] = Actor{rv, AR_VICTIM};
+        w.remember_wrong(ev, fid);                                // the late ruler's blood, set aside (§20.22)
         if (w.P.politics_living) w.witness(ev);                   // the realm's notables remember it (§20.15)
         if (kin_realm && faction_alive(w, kin_realm)) {
             auto& cl = w.faction(kin_realm).claims;

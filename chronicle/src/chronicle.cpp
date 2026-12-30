@@ -1196,6 +1196,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
             if (!(s.flags & SF_FAMINE)) s.flags &= ~(u32)(SF_FAMINE_YEAR | SF_FAMINE_LONG);
             else s.flags |= (s.flags & SF_FAMINE_YEAR) ? SF_FAMINE_LONG : SF_FAMINE_YEAR;
         }
+    if (day && w.P.politics_living && day_of_year(t) == 0) tax_day(w, t);   // serial, no draw (§20.22)
     if (day && w.P.economy_living && day_of_year(t) == kFeastDay) {         // the harvest feast, town by town
         ids.clear();
         for (auto& s : w.settlements) if (s.households.size() >= kFeastHouses) ids.push_back(s.id);

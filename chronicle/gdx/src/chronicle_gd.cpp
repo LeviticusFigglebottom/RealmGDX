@@ -1851,6 +1851,10 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
         const chr::Situation& s = w.situation(o.plot);
         d["formed_tick"] = (int64_t)s.created; d["formed_event"] = (int64_t)s.event;
         d["leak"] = fxd(chr::plot_leak(w, s));
+        // The wrong it began with (§20.22): none | passed_over | office_lost | taxes | kin_hanged | town_lost, and the event that did it.
+        const bool wronged = s.event && w.event(s.event).kind == chr::EK_PLOT_FORMED && w.event(s.event).payload[0] > 0;
+        d["grudge"] = String(chr::grudge_token(wronged ? (chr::u8)w.event(s.event).payload[0] : (chr::u8)0));
+        d["grudge_event"] = (int64_t)(wronged ? w.event(s.event).causes[0] : 0);
         // To the ruler it plots against the odds are its leader's (his own standing is no help to them).
         if (f.leader == (chr::EntityId)actor_id && w.person_exists(o.leader)) d["strike"] = fxd(chr::plot_odds(w, o.leader, fid).strike);
         d["dares"] = chr::leader_dares(w, (chr::EntityId)actor_id, fid, s);
@@ -1880,6 +1884,7 @@ Array Chronicle::plot_people(int64_t actor_id) const {
         PackedInt32Array t;
         for (int i = 0; i < chr::NUM_TRAITS; ++i) t.push_back(p.traits[i]);
         d["traits"] = t;
+        d["grudge"] = String(chr::grudge_token(chr::grudge_of(w, p, w.tick).kind));      // a wrong of their own house (§20.22)
         std::vector<const chr::Fact*> bad;
         for (const auto& x : p.facts) if (x.subject == f.leader && x.valence < 0) bad.push_back(&x);
         auto weight = [](const chr::Fact& x) { return (int64_t)-x.valence * x.salience / 255; };

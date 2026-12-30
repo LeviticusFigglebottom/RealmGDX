@@ -140,6 +140,11 @@ bash tests/relief.sh > $OUT/m1_relief.txt; rlrc=$?
 cat $OUT/m1_relief.txt
 (( rlrc == 0 )) || fail "relief"
 bash tests/relief.sh --plant > /dev/null && fail "relief does not catch its planted fault"
+echo "== (4q) a lord of one vast realm plots for a wrong of his own (tests/plot_causes.sh): one world in five to six, elsewhere as it was; a planted fault"
+bash tests/plot_causes.sh > $OUT/m1_plot_causes.txt; pwrc=$?
+cat $OUT/m1_plot_causes.txt
+(( pwrc == 0 )) || fail "plot_causes"
+bash tests/plot_causes.sh --plant > /dev/null && fail "plot_causes does not catch its planted fault"
 echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
 bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt
