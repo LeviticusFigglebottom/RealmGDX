@@ -38,7 +38,26 @@ crowd: `ValleyResidents.take_in`, `SettlementCrowd.take_in` (last in the cast, s
 
 ## Proof
 
-@@PROOF@@
+| Test | What | Result (30 December) |
+| --- | --- | --- |
+| `test_n_household` | the rules, no scene | 8 of 8; planted `hopeless` red (HR4) |
+| `test_n_household_page` | what the Household page may read | 6 of 6; planted `blabs` red (HP5) |
+| `test_n_household_e2e` | a village (Belabrook), seed 1, from New Journey, some five weeks by keys with F5 and F9 | 15 of 15 |
+| `test_n_household_home_e2e` | the same in Belorgard with Orin Hartley, seed 1 | 13 of 13 (run as `where=home`) |
+
+Planted in the walked test, each red: `alone` (HW1 to HW3), `unborn` (HC1, HC2, then the test ends), `no_hours` (HH1, HH2), `behind` (HR1), `undying` (HD2, HD3).
+HARNESS: he is set down beside people, the days go by, whom he courts thinks well of him, the illness is sent, the purse for the house is filled. Seed 1 only.
+
+## For the page
+
+`ValleyHousehold.household(session, slot)` -> `{people, wedding, away_days}`, `{}` until he has courted somebody; the shape is INTERFACE's. It reads only. `habit` comes from
+custom (the table's plain day, the village's plain hours, the family's supper), never from where a body stands. News of an illness or a death reaches him at once
+within 160 m of the town's middle, else after two days; until then neither notice, purse nor page says it.
+
+**An older save** shows husband or wife and children whole. `since_tick` of somebody only courted is 0 (the day was not kept), and those courted before are counted to
+the first generation: after a succession the parent's are not the heir's. Until now no save forgot a dead husband or wife, for they could not die in his keeping; one
+who was killed stood in the book as living and is widowed at the first look, with the day of the death from the people's store. The husband or wife of a parent whose
+road he took up is kept (`lineage_history.spouse_id`) and is not on the page: that marriage was not his.
 
 ## Not done
 
