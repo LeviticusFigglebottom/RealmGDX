@@ -132,6 +132,10 @@ static func meet(bot: Object, bl: DbBossLive, home: Vector3, spot: Vector3, i: i
 	bl.fight._earnest = {} if String(sh.of) == "" else {String(sh.of): true}
 	bl._cur = {}
 	bl._gaze_off(rec)
+	var spell := BossCaster.of(bl)           # one that also casts keeps it to himself: this table is of his blows
+	if spell != null:
+		spell.next_at = INF
+		spell.ends_at = -1.0
 	bl.swing_n = int(sh.n) - 1
 	var blows: Array[Dictionary] = []
 	var note := func(ev: Dictionary) -> void:

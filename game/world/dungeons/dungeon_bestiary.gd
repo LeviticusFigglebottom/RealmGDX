@@ -512,7 +512,8 @@ func _go_round(rec: Dictionary, rows: Array) -> bool:
 	# The way ends at a shut door and he is on its other side: it waits a few steps back, looking that way, and is ready when
 	# the door opens. (It walked to the way's end and stood with its nose to the wood, to be struck at through it.)
 	# (`whole` says a way ends within two metres of him; with a shut door between, that is its end, not him.)
-	if stands_back and walled and not bool(w.get("later", false)) and me.distance_to(hero) * S < BACK_M + 0.4 and pts[-1].distance_to(hero) * S > 0.8 and _shut_between(pts[-1], hero):
+	# (Not one whose way is to that very door: he is there to open it or beat it down.)
+	if stands_back and walled and not w.has("door") and not bool(w.get("later", false)) and me.distance_to(hero) * S < BACK_M + 0.4 and pts[-1].distance_to(hero) * S > 0.8 and _shut_between(pts[-1], hero):
 		rec["round"] = false
 		_face(rec, hw)
 		if me.distance_to(hero) * S < BACK_M:

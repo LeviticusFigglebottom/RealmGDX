@@ -1041,8 +1041,10 @@ func nearest_use(slot: int, w: Vector3, player_slot := 0, in_fight := false, loo
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
 	var swing := SiteDoors.near(self, slot, w)
-	if not swing.is_empty() and float(swing.d) + (0.0 if in_fight or bool(swing.shut) else SiteDoors.ASIDE_M) < bd:
-		best = swing
+	if not swing.is_empty():
+		var to: Vector3 = (swing.pos as Vector3) - w      # (an open one counts as that much farther off, whichever way he looks)
+		if KeyChoice.eyed(to + to.normalized() * (0.0 if in_fight or bool(swing.shut) else SiteDoors.ASIDE_M), face) < bd:
+			best = swing
 	return best if not best.is_empty() else SiteBreak.unlooked_near(self, slot, w)
 
 

@@ -428,7 +428,7 @@
   },
   {
    "id": "cult_hierophant", "body": "boss_cult_hierophant", "sim_archetype": "barrow_wight", "kinds": ["blight", "cult_shrine", "spire", "catacomb", "ruin_hideout"], "factions": ["cult"], "bodies": ["bone_cult", "serpent_cult", "plague_lord"],
-   "named": true, "hp_k": 3.1, "poise": 50,
+   "named": true, "parried": {"after": 1, "with": "gaze", "back_m": 2.4}, "hp_k": 3.1, "poise": 50,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
     {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "gaze", "room": ["ward"]},

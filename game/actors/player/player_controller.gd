@@ -1540,13 +1540,40 @@ var _open_hold := 0.0
 ## raised and half his head. For such a one the lens goes further back, further out to the shoulder, a little more round him,
 ## and it stands high enough to see over the hero, locked or not, in a hall or in the open. By his size, for every foe alike
 ## (InteriorView.bigness: 0 a man, 1 half as tall again or as broad as a bear); a wall behind pulls it in as always.
-const BIG_BACK_K := 1.35                  # the boom, this many times as long
-const BIG_SHOULDER_M := 1.05
-const BIG_TURN := 0.42                    # rad (the free view), and the locked view's angle off the line ...
-const BIG_LOCK_ANGLE := 0.58
-const BIG_LENS_Y := 2.55                  # m over his feet: at this height nothing above his own chest hides behind him
-const BIG_RISE_MAX := 1.0                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
+const BIG_BACK_K := 1.5                   # the boom, this many times as long
+static var BIG_SHOULDER_M := 1.7          # (a variable for the plant in test_big_foe_camera only)
+const BIG_TURN := 0.66                    # rad (the free view), and the locked view's angle off the line ...
+const BIG_LOCK_ANGLE := 0.66              # 38 degrees: his back three quarters to us, not a fight seen from the side (lead)
+const BIG_LENS_Y := 3.1                  # m over his feet: at this height nothing above his own chest hides behind him
+const BIG_RISE_MAX := 1.5                 # ... but the arm's foot never rises more than this (he looks up: the view is his)
+const BIG_UP_K := 0.7                   # ... and only this much of it when he looks up in the free view, or a low broad beast sinks out of it
+## In the free view, breast to breast, a blow drawn back on the far side would be behind him at that angle: for as long as such
+## a one winds up the lens slides out by so much, softly, and comes back (lead).
+const BIG_SLIDE := 0.2                    # rad
+const BIG_SLIDE_NEAR_M := 2.0
+const BIG_SLIDE_RATE := 0.6               # rad/s
+var _big_slide := 0.0
+var _big_drawn := false
 const BIG_RATE := 1.6                     # per second, 0 to 1
+## Locked on a big foe the middle of the picture lies between his breast and the hero's head (lead, the Warden's second film: it
+## lay on the wall over his crest, the fight stood in the lower corner and the hero was cut at the knee). The view tilts, not
+## the arm, or the lens would leave its height: his crest BIG_CREST_AT up from the middle, and lower if the hero's soles want
+## it; but what he raises over his crest stays in, and before a giant (taller than GIANT_M, for whom the lens goes further back
+## still) his head comes before the hero's legs, as far as the hero's breast stays at the lower edge. In the free view where he
+## looks is the player's.
+const BIG_CREST_AT := 0.5                 # of half the picture's height: a quarter of the picture below its upper edge
+const BIG_SOLES_AT := -0.92
+const BIG_RAISED_AT := 0.94
+const BIG_RAISED_K := 1.5                 # what he lifts over his head stands so high (his height 1): the Warden's halberd 1.45
+static var big_frame := true              # (a variable for the plant in test_big_foe_camera only)
+const GIANT_M := 3.2
+const GIANT_FULL_M := 9.0
+const GIANT_BACK_K := 0.7                 # so much further at GIANT_FULL_M
+const GIANT_EDGE := 0.05                  # rad kept between head and frame
+const GIANT_RATE := 4.0
+var _foe_h := 0.0                         # of the one he is locked on (m)
+var _foe_at := Vector3.ZERO
+var _giant_tilt := 0.0
 var _big := 0.0
 var _big_want := 0.0
 var regard := {}                          # one who is no foe (any more) but is to be seen past the hero: a row like a lock's
@@ -1626,9 +1653,38 @@ func _size_up(feet: Vector3, rows: Array) -> void:
 		row = InteriorView.foe_row_before(feet, rows, actor.face_yaw)
 	if not row.is_empty():
 		_big_want = InteriorView.bigness(row)
+		_foe_h = float(row.get("height", 1.7))
+		_foe_at = row.get("feet", row.get("point", feet))
+		_big_drawn = not is_locked() and String(row.get("state", "")) == "windup" \
+			and Vector2(_foe_at.x - feet.x, _foe_at.z - feet.z).length() - float(row.get("radius", 0.4)) < BIG_SLIDE_NEAR_M
 		_big_hold = OPEN_FIGHT_HOLD_S
-	elif _big_hold <= 0.0:
+	else:
+		_big_drawn = false
+	if row.is_empty() and _big_hold <= 0.0:
 		_big_want = 0.0
+
+
+func _giant_back() -> float:
+	return lerpf(1.0, 1.0 + GIANT_BACK_K, clampf((_foe_h - GIANT_M) / (GIANT_FULL_M - GIANT_M), 0.0, 1.0)) if is_locked() else 1.0
+
+
+## How far the locked view is to tilt (rad, up is more) from `pitch` at a lens at `lens`: 0 before a man.
+func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
+	if not is_locked() or _big <= 0.0 or not big_frame:
+		return 0.0
+	var ahead := -cam.global_basis.z * Vector3(1.0, 0.0, 1.0)
+	ahead = ahead.normalized() if ahead.length_squared() > 0.0001 else Vector3.FORWARD
+	var half := tan(deg_to_rad(cam.fov) * 0.5)
+	var to_foe := maxf((_foe_at - lens).dot(ahead), 0.5)
+	var to_him := maxf((feet - lens).dot(ahead), 0.3)
+	# (each: the pitch at which that point stands at that height of the picture)
+	var crest := atan2(_foe_at.y + _foe_h * 0.97 - lens.y, to_foe) - atan(half * BIG_CREST_AT)
+	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
+	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
+	var raised := atan2(_foe_at.y + _foe_h * (BIG_RAISED_K if _foe_h <= GIANT_M else 1.0) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
+	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
+	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
+	return (want - pitch) * _big
 
 
 ## The locked view's shoulder for the foe he is at.
@@ -1803,7 +1859,7 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
 	_lock_room_shift = shift * (float(sr[0]) if sr.size() == 2 else 1.0)
 	_tp_probe_query.transform.origin += _lock_room_shift
-	var far := (TP_DISTANCE if interior == null else interior.boom + 0.2) * lerpf(1.0, BIG_BACK_K, _big)
+	var far := (TP_DISTANCE if interior == null else interior.boom + 0.2) * lerpf(1.0, BIG_BACK_K * _giant_back(), _big)
 	_tp_probe_query.motion = back * far
 	var space := actor.get_world_3d().direct_space_state
 	var r := space.cast_motion(_tp_probe_query)
@@ -1938,7 +1994,9 @@ func update_camera(dt: float = -1.0) -> void:
 		_fight_side = _roomier_side(body.origin)
 	if on_him:
 		want_shoulder = _lock_shoulder() * _fight_side
-	var turn := lerpf(INTERIOR_FIGHT_TURN, BIG_TURN, _big) * _fight_side
+	var slide := BIG_SLIDE * _big if on_him and _big_drawn else 0.0
+	_big_slide = slide if snap else move_toward(_big_slide, slide, BIG_SLIDE_RATE * eff_dt)
+	var turn := (lerpf(INTERIOR_FIGHT_TURN, BIG_TURN, _big) + _big_slide) * _fight_side
 	_fight_turn = turn if snap else move_toward(_fight_turn, turn, INTERIOR_FIGHT_RATE * (5.0 if ranged_aiming else 1.0) * eff_dt)
 	if inside and tp_profile != &"locked":
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
@@ -1953,13 +2011,14 @@ func update_camera(dt: float = -1.0) -> void:
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if _big > 0.0 and (on_him or tp_profile == &"locked"):
-		want_dist *= lerpf(1.0, BIG_BACK_K, _big)
+		want_dist *= lerpf(1.0, BIG_BACK_K * _giant_back(), _big)
 	if tp_profile == &"locked" and lock_tight:
 		want_dist = minf(want_dist, _lock_tight_dist)
 		want_pivot_h += LOCK_ROOM_PIVOT_ADD if interior == null else 0.0
 	if _big > 0.0 and (on_him or tp_profile == &"locked"):
 		var lens_y := want_pivot_h + minf(want_dist, _tp_smooth_dist / body_scale) * sin(-cam_pitch)
-		want_pivot_h += clampf(BIG_LENS_Y - lens_y, 0.0, BIG_RISE_MAX) * _big
+		var up := clampf((cam_pitch - TP_INITIAL_PITCH) / 0.3, 0.0, 1.0) if tp_profile != &"locked" else 0.0
+		want_pivot_h += clampf(BIG_LENS_Y - lens_y, 0.0, BIG_RISE_MAX * lerpf(1.0, BIG_UP_K, up)) * _big
 	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
 	# framing: pivot, boom and shoulder grow with the body, so the hero fills the same share of the frame.
 	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
@@ -2141,8 +2200,10 @@ func update_camera(dt: float = -1.0) -> void:
 	_cam_root.global_transform = Transform3D(cb, pivot)
 	cam.position = Vector3(0.0, 0.0, boom) + shake_off
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
-	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+	var tilt := _tilt_for(cam.global_position, cam_pitch + _tp_look_above_cur, body.origin)
+	_giant_tilt = tilt if snap else lerpf(_giant_tilt, tilt, 1.0 - exp(-GIANT_RATE * eff_dt))
+	cam.rotation = Vector3(_tp_look_above_cur + _giant_tilt, 0.0, 0.0) + kick_rot
 	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
 	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
 	if _seated_cam:

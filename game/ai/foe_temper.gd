@@ -420,13 +420,32 @@ static func settle(rec: Dictionary, ai: MonsterAI, shield: String, leads: bool, 
 	var m := CombatRules.stance_mods(s)
 	rec["temper"] = person
 	rec["stance"] = s
-	rec.pace = float(rec.pace) * float(m.move_speed) * float(m.forward_speed)
-	rec.windup_s = float(rec.windup_s) / minf(float(m.attack_speed), 1.0)
-	rec.recover_s = float(rec.recover_s) * float((_part("stances").get(String(s), {}) as Dictionary).get("cooldown", 1.0))
-	rec.max_poise = float(rec.max_poise) * float(m.poise)
+	_weigh(rec, ai, {"pace": float(m.move_speed) * float(m.forward_speed), "windup_s": 1.0 / minf(float(m.attack_speed), 1.0),
+		"recover_s": float((_part("stances").get(String(s), {}) as Dictionary).get("cooldown", 1.0)), "max_poise": float(m.poise), "damage": float(m.damage)})
+
+
+## What a stance does to a body below ground: each number of `k` times what it was.
+static func _weigh(rec: Dictionary, ai: MonsterAI, k: Dictionary) -> void:
+	rec["settled"] = k
+	for of: String in ["pace", "windup_s", "recover_s", "max_poise"]:
+		rec[of] = float(rec[of]) * float(k[of])
 	rec.poise = rec.max_poise
 	var sd: Dictionary = ai.species_data.duplicate()
 	var st: Dictionary = (sd.get("stats", {}) as Dictionary).duplicate()
-	st["damage"] = float(st.get("damage", 10.0)) * float(m.damage)
+	st["damage"] = float(st.get("damage", 10.0)) * float(k["damage"])
 	sd["stats"] = st
 	ai.species_data = sd
+
+
+## A named boss fights by his own row (bosses.json: his pace, his pauses, his strokes), whatever body he wears: the stance
+## drawn for the body is taken back (and only that: what the journey's delve setting weighs on him stays).
+static func unsettle(rec: Dictionary, ai: MonsterAI) -> void:
+	var had: Dictionary = rec.get("settled", {})
+	if had.is_empty():
+		return
+	var back := {}
+	for of: String in had:
+		back[of] = 1.0 / maxf(float(had[of]), 0.01)
+	_weigh(rec, ai, back)
+	for of: String in ["settled", "temper", "stance"]:
+		rec.erase(of)

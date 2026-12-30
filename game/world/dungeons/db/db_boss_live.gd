@@ -57,6 +57,7 @@ var hazards: Array = []               # live stones and fire: {kind, at (world),
 var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
+var _back_was := 0.0                  # when _give_back last looked
 var turned_n := 0                      # false strokes shown so far
 var _told: Dictionary = {}            # blow -> how often its words have come up (_words_for)
 var _hurt_run: Dictionary = {}        # blow -> how often running it has hurt the hero
@@ -200,6 +201,7 @@ func _take_body() -> void:
 	boss_id = want
 	var def: Dictionary = card.def
 	var ai: MonsterAI = rec.ai
+	FoeTemper.unsettle(rec, ai)
 	var k := clampf(float(def.get("hp_k", 1.0)), 1.0, float(DbBossBook.rules().get("hp_k_max", 4.0)))
 	body_hp = ai.max_hp
 	var dk := float(rec.get("dmg_k", 1.0))                # the delve setting's weight, on top of the band
@@ -445,6 +447,7 @@ func step() -> void:
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
 				rec["gaze_until"] = _gaze_at
+	_give_back(rec, who, now)
 	# a false stroke: it turns into the other shape while there is still time to answer that one
 	if not (_cur.get("into", {}) as Dictionary).is_empty() and float(rec.hold_t) > 0.0 and float(rec.hold_t) <= float(_cur.turns_s):
 		_cur = (_cur.into as Dictionary).duplicate()
@@ -509,6 +512,25 @@ func _show_phase(rec: Dictionary, n: int) -> void:
 	rec.reel_kind = ""
 	if (rec.ai as MonsterAI).state == &"telegraph":
 		rec.ai.call("_transition", &"stalk")      # the blow he had begun is let go
+
+
+## His blow was turned (bosses.json `parried`): he goes back out of the blade's reach while he raises what answers it.
+const BACK_MPS := 3.2
+
+func _give_back(rec: Dictionary, who: Dictionary, now: float) -> void:
+	var dt := clampf(now - _back_was, 0.0, 0.25)
+	_back_was = now
+	var left := float(_cur.get("back_m", 0.0))
+	if left <= 0.0 or who.is_empty() or float(rec.hold_t) <= 0.0:
+		return
+	var me := Vector3(rec.cell)
+	var off := me - best.world_to_cell((who.actor as Node3D).global_position)
+	off.y = 0.0
+	if off.length() < 0.5:
+		return
+	var go := minf(BACK_MPS * dt, left)
+	_cur["back_m"] = left - go
+	rec.cell = best._move_clamped(rec, me, me + off.normalized() * go / DungeonBestiary.S)
 
 
 func _gaze_off(rec: Dictionary) -> void:
@@ -1181,6 +1203,7 @@ func _words_for(blow: String, read: String, striker: int) -> String:
 func _on_his_blow(info: Dictionary) -> void:
 	if finished or String(info.get("attacker_id", "")) != boss_id or _cur.is_empty():
 		return
+	fight.answered(String(info.get("result", "")))
 	var blow := String(_cur.get("stroke", ""))
 	if blow == "":
 		blow = String(_cur.get("sig", ""))

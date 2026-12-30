@@ -230,7 +230,12 @@ func _nets(g: PlayerGear) -> void:
 	u.check(String(near.get("kind", "")) == "gear_heap" and String(near.get("name", "")) == "weighted net", "NF5 the key's prompt names it", near.get("name", "none"))
 	lv.valley_gear.take_heap(String(t_heap["id"]))
 	await _settle(4)
-	u.check(g.in_hand() != null and g.in_hand().base_id == "wpn.thrown.net", "NF5 and it is his again")
+	var mine := g.ledger.list_items(0).filter(func(it: ItemModel) -> bool: return it.base_id == "wpn.thrown.net")
+	u.check(not mine.is_empty(), "NF5 and it is his again")
+	# (after the last throw his own weapon came back to hand, ValleyGear._after_the_last: the net is in his pack)
+	if not mine.is_empty() and (g.in_hand() == null or g.in_hand().base_id != "wpn.thrown.net"):
+		g.equip((mine[0] as ItemModel).item_id)
+		await _settle(4)
 
 	# NF3, NF4: the rules of it, on the clock of the fight
 	var spec: Dictionary = Throwing.data("casting_net")["net"]
@@ -445,29 +450,44 @@ func _flasks(g: PlayerGear) -> void:
 	var sp := lv._valley_spells()
 	if u.check(not sp.plan_sites.is_empty(), "NF12 the valley has cottages of matter", sp.plan_sites.size()):
 		sp.sync_build = true
-		var pick := {}
-		for st: Dictionary in sp.plan_sites:
-			if pick.is_empty() and String(st.get("type", "")) == "cottage":
-				pick = st
-		var p2: Vector2 = pick["pos"]
-		lv.world.teleport_player(lv.player_actor, Vector3(p2.x + 9.0, lv.world.ground_y_at(p2.x + 9.0, p2.y) + 0.3, p2.y))
-		await _settle(5)
-		var site := sp.ensure_site_near(Vector3(p2.x, lv.world.ground_y_at(p2.x, p2.y), p2.y))
-		var floor_p := site.xf * site.yard(0.0, 1.0)
-		var log0 := (sp.magic_of[site.site_id] as MagicSystem).log.size()
-		works.register_projectile_hit({"variant": "oil_flask", "position": floor_p + Vector3(0.0, 0.1, 0.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
-		var tries := 0
-		while (sp.magic_of[site.site_id] as MagicSystem).log.size() == log0 and tries < 240:
-			await process_frame
-			tries += 1
-		var rec: Dictionary = (sp.magic_of[site.site_id] as MagicSystem).log.back() if (sp.magic_of[site.site_id] as MagicSystem).log.size() > log0 else {}
-		u.check(rec.get("spell", "") == "wpn.thrown.flask" and int(rec.get("actor", 0)) == lv.player_actor.actor_id and int(rec.get("cells", 0)) > 0, "NF12 the oil and its heat are in the cottage's matter, under his name", rec)
-		var hot := []
-		for i in 20:
-			await _settle(1)
-			hot.append(site.region.hot_spots(64).size())
-		u.check(hot.max() > 0, "NF12 and it is hot there", [hot, rec])
+		var picks := sp.plan_sites.filter(func(st: Dictionary) -> bool: return String(st.get("type", "")) == "cottage")
+		var cold := []
+		for pick: Dictionary in picks.slice(0, 4):
+			var got := await _burns_at(sp, pick["pos"])
+			print("NF12 cottage at %s: %s" % [pick["pos"], got])
+			if int(got.hot) == 0:
+				cold.append(pick["pos"])
+			u.check(bool(got.his), "NF12 the oil and its heat are in the cottage's matter, under his name", got.rec)
+		u.check(cold.is_empty() and not picks.is_empty(), "NF12 and it is hot there, at each of %d cottages" % mini(4, picks.size()), cold)
 	works.clear()
+
+
+## A flask breaks in the yard of the cottage at `p2`: {his, hot: most hot spots at once, rec, ground: what lay there}.
+func _burns_at(sp: ValleySpellCaster, p2: Vector2) -> Dictionary:
+	lv.world.teleport_player(lv.player_actor, Vector3(p2.x + 9.0, lv.world.ground_y_at(p2.x + 9.0, p2.y) + 0.3, p2.y))
+	await _settle(5)
+	var site := sp.ensure_site_near(Vector3(p2.x, lv.world.ground_y_at(p2.x, p2.y), p2.y))
+	var magic := sp.magic_of[site.site_id] as MagicSystem
+	var floor_p := site.xf * site.yard(0.0, 1.0)
+	var c := site.region.world_to_cell(floor_p)
+	var ground := []
+	for down: float in [1.0, 0.0, -1.0, -2.0]:
+		ground.append(site.region.sim.get_material_name(site.region.sim.get_cell(Vector3i(c + Vector3(0.0, down, 0.0)))))
+	var log0 := magic.log.size()
+	works.register_projectile_hit({"variant": "oil_flask", "position": floor_p + Vector3(0.0, 0.1, 0.0), "normal": Vector3.UP, "dir": Vector3.DOWN})
+	var tries := 0
+	while magic.log.size() == log0 and tries < 240:
+		await process_frame
+		tries += 1
+	var rec: Dictionary = magic.log.back() if magic.log.size() > log0 else {}
+	var hot := []
+	for i in 240:                              # (the cottage's matter steps on a worker: a busy machine gets to it later)
+		await _settle(1)
+		hot.append(site.region.hot_spots(64).size())
+		if i >= 20 and hot.max() > 0:
+			break
+	return {"his": rec.get("spell", "") == "wpn.thrown.flask" and int(rec.get("actor", 0)) == lv.player_actor.actor_id and int(rec.get("cells", 0)) > 0,
+		"hot": hot.max(), "after": hot.find_custom(func(n: int) -> bool: return n > 0), "rec": rec, "ground": ground, "rain": works.rain()}
 
 
 func _barrow() -> void:

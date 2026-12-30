@@ -266,7 +266,8 @@ func _wolf_rows() -> void:
 	var hp1 := float(by["hp"])
 	tf._crush(rec)
 	_ok("TF3", float(under["hp"]) < hp0 - 20.0 and float(by["hp"]) == hp1, "the wolf under it: %.0f to %.0f; the one beside: %.0f to %.0f" % [hp0, under["hp"], hp1, by["hp"]])
-	by["aggro"] = false                                    # (they stay still: with one after him the next tree is nothing to his swing)
+	for w: Dictionary in ce._wolves:                       # (they stay still: with one after him the next tree is nothing to his swing)
+		w["aggro"] = false
 
 
 func _walls() -> void:

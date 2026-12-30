@@ -62,6 +62,7 @@ func _run() -> void:
 	a.global_position = home + Vector3(1.6, 0.05, 1.6)
 	dung.call("notify_body_teleported", a, a.global_position)
 	pc.set_view(StringName(String(_args.view)))
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", dung, root)      # (what a new player gets)
 	await _film(dung, vf, wf, hz, a, pc)
 	OS.kill(OS.get_process_id())
 

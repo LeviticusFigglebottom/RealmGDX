@@ -15,6 +15,7 @@ var dark := false
 var tell_add_s := 0.0                  # what the place gives him who fights there (light to see by): every tell this much longer
 var feints := true                     # may he strike falsely (not where the place is for beginners: rules.feint.tier_min)
 var _earnest: Dictionary = {}          # shape id -> shown in earnest since it last turned (a false one needs a true one first)
+var parried_run := 0                   # blows of his parried one after another (def.parried {after, with}: he answers that)
 var drop: Array = []                   # room actions the arena is too tight for (DbBossBook.arena)
 
 
@@ -128,7 +129,14 @@ func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
 			id = String(row.get("sig2", ""))       # the phase's two signatures take turns
 	if maimed:
 		id = ""
+	var back := 0.0
+	var wise: Dictionary = def.get("parried", {})
+	if not wise.is_empty() and parried_run >= int(wise.get("after", 2)):      # his blows ring off: he tries what no blade turns
+		id = String(wise.get("with", id))
+		parried_run = 0
+		back = float(wise.get("back_m", 0.0))
 	var out := shape(id)
+	out["back_m"] = back
 	var s := base_s * float(row.get("windup_k", 1.0)) * float(out.windup_k)
 	if known and bool(out.big):
 		s += float((R.get("known", {}) as Dictionary).get("tell_extra_s", 0.0))
@@ -151,6 +159,11 @@ func windup(n: int, base_s: float, known: bool, maimed := false) -> Dictionary:
 		_earnest[id] = true
 	out["s"] = s
 	return out
+
+
+## One of his blows was answered: `how` as DungeonBestiary tells it.
+func answered(how: String) -> void:
+	parried_run = parried_run + 1 if how == "parried" else 0
 
 
 ## How much of a blow of damage type `dtype` gets through: its ward, and, when the striker `known`s the weakness,

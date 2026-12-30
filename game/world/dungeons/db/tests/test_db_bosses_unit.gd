@@ -302,17 +302,31 @@ func _initialize() -> void:
 	for i in range(1, 7):
 		var w := wf.windup(i, 0.8, false)
 		seen[w.stroke] = w
+	var first := seen.keys()
+	wf.on_hp(0.45)                          # the sweep belongs to the second half, his shield gone
+	seen["great_sweep"] = wf.windup(1, 0.8, false)
 	var sw: Dictionary = seen.get("great_sweep", {})
 	var th: Dictionary = seen.get("thrust", {})
 	var longest := seen.values().all(func(x: Dictionary) -> bool: return float(sw.get("s", 0.0)) >= float(x.s))
-	var sw_known := float(wf.windup(6, 0.8, true).s)
+	var sw_known := float(wf.windup(1, 0.8, true).s)
 	wf.tell_add_s = 0.2
-	var sw_lit := float(wf.windup(6, 0.8, false).s)
+	var sw_lit := float(wf.windup(1, 0.8, false).s)
 	wf.tell_add_s = 0.0
-	wf.on_hp(0.45)
 	var p2 := String(wf.windup(1, 0.8, false).stroke)
-	_ok(seen.size() == 5 and longest and bool(sw.get("guard_break", false)) and float(th.get("cone_deg", 0.0)) > 0.0 and sw_known > float(sw.s) and sw_lit > float(sw.s) and wf.phase == 1 and p2 == "great_sweep",
+	_ok(seen.size() == 5 and first.size() == 4 and not first.has("great_sweep") and longest and bool(sw.get("guard_break", false)) and float(th.get("cone_deg", 0.0)) > 0.0 and sw_known > float(sw.s) and sw_lit > float(sw.s) and wf.phase == 1 and p2 == "great_sweep",
 		"BU12 named strokes: %d shown in one round, the sweep longest (%.2f s, known %.2f, lit %.2f) and through a guard, the thrust %.0f degrees wide; phase two opens with %s" % [seen.size(), float(sw.get("s", 0.0)), sw_known, sw_lit, float(th.get("cone_deg", 0.0)), p2])
+	var priest := DbBossFight.new(DbBossBook.def_of("cult_hierophant"))
+	var plain_one := String(priest.windup(1, 0.8, false).sig)
+	priest.answered("parried")
+	var looks := String(priest.windup(2, 0.8, false).sig)
+	var then := String(priest.windup(4, 0.8, false).sig)
+	priest.answered("hit")
+	var struck := String(priest.windup(5, 0.8, false).sig)
+	_ok(plain_one == "" and looks == "gaze" and then == "" and struck == "", "BU13 parried, the Hierophant looks at him next (%s, %s, then %s; after a hit %s)" % [plain_one, looks, then, struck])
+	var dull := DbBossFight.new(DbBossBook.def_of("barrow_king"))
+	dull.answered("parried")
+	dull.answered("parried")
+	_ok(String(dull.windup(1, 0.8, false).sig) == "", "BU13 planted: one without such an answer strikes on as before")
 	var old_boss := DbBossFight.new(DbBossBook.def_of("barrow_king")).windup(3, 0.8, false)
 	_ok(String(old_boss.stroke) == "" and String(old_boss.sig) == "heavy", "BU12 a boss without named strokes fights as before (its third is %s)" % old_boss.sig)
 	var planted_strokes := {
