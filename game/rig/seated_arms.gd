@@ -6,7 +6,7 @@ extends RefCounted
 
 const TRUNK := Vector3(0.0, 10.2, -2.0)       # the trunk's joint as he sits (rig_style_defaults "sit", BenchSeat.SEAT_VOX)
 const LEAN := 21.0                            # degrees: he leans to the table, or his arms are too short for it
-const HAND_X := 3.2                           # beside the plate before him, not on it (TableSets: half_m dish)
+const HAND_X := 3.5                           # beside the plate before him, not on it (TableSets: half_m dish)
 const OVER := 0.36                            # the middle of a hand over what it lies on: half a palm, and the fingers' bend
 const PAST := 0.6                             # ... and past the table's edge
 const EDGE := Vector2(3.5, 9.0)               # an edge nearer than this is in his lap, one further off is out of his reach
@@ -17,7 +17,7 @@ const BY_HILT := Vector3(-1.0, 2.0, 4.5)      # ... in his lap, inside a hilt at
 const RAISED := Vector3(3.9, 1.3, -2.7)       # on the way to a table: before its edge, over its top; from there over the edge, not through the board
 const ELBOWS_BACK := 20.0
 const LOOKS_S := 11.0
-const POINTS := Vector3(-0.32, 0.0, 0.95)     # where the fingers of a hand that lies on the table point: ahead and a little in, as the forearm comes
+const POINTS := Vector3(-0.24, 0.0, 0.97)     # where the fingers of a hand that lies on the table point: ahead and a little in, as the forearm comes
 
 static var planted := false                   # a planted fault (test_seated_arms): the arms stay out in the air
 

@@ -34,6 +34,12 @@ func _sit(table: bool, sword := true) -> RigActor:
 	await _wait(a, 0.2)
 	a.take_seat(at, 0.0, 0.0)
 	await _wait(a, 4.6)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:          # (his near body, made in the background)
+		await process_frame
+		if a.rig.figure != null:
+			a.rig._use_full(true)
+	await _wait(a, 0.2)
 	return a
 
 
@@ -51,13 +57,29 @@ func _by_table(a: RigActor, at: Vector3) -> PackedStringArray:
 		var over := h[0].y - TOP_Y
 		if h[0].z - at.z < EDGE_Z or over < 0.012 or over > 0.07:
 			bad.append("%s: %.3f m past the edge, %.3f over the board" % [s, h[0].z - at.z - EDGE_Z, over])
-		for i in 11:
-			var p := h[3].lerp(h[2], i / 10.0)
-			var thick := lerpf(0.035, 0.0205, i / 10.0)              # (half: a sleeve at the elbow, a bare wrist as HandMesh._wrist draws it)
-			if p.z + 0.03 > at.z + EDGE_Z and p.y < TOP_Y + thick:
-				bad.append("%s: the forearm %.3f m in the board, %.3f m past its edge" % [s, TOP_Y + thick - p.y, p.z - at.z - EDGE_Z])
-				break
+		var arm := _drawn(a.rig, s)
+		var deep := 0.0
+		for p in arm:
+			if p.z > at.z + EDGE_Z:
+				deep = maxf(deep, minf(TOP_Y - p.y, p.z - at.z - EDGE_Z))
+		if arm.size() < 50 or deep > 0.004:
+			bad.append("%s: the forearm or the hand %.4f m in the board (%d drawn corners)" % [s, deep, arm.size()])
 	return bad
+
+
+## The corners of his forearm, sleeve and all, and of the hand he shows, as they are drawn (world).
+func _drawn(rig: VoxelRig, s: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var ours := [FigureOps.bone_index(StringName("lower_arm_" + s)), FigureOps.bone_index(rig._shown.get(StringName("hand_" + s), &""))]
+	for sk in rig.skins:
+		var arr := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var on: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var per := on.size() / maxi(v.size(), 1)
+		for i in v.size():
+			if ours.has(on[i * per]):
+				out.append(rig.global_transform * rig.drawn_bone(on[i * per]) * v[i])
+	return out
 
 
 ## A hand's middle or its knuckles within the board (0.875 m, 8 cm thick), or within 2 cm of it from beneath.
@@ -115,6 +137,7 @@ func _on_thighs(rig: VoxelRig) -> PackedStringArray:
 
 func _run() -> void:
 	print("test_seated_arms")
+	FigureModel.enabled = true
 	_root3 = Node3D.new()
 	root.add_child(_root3)
 	var a := await _sit(true)
@@ -122,7 +145,7 @@ func _run() -> void:
 	var bad := _by_table(a, at)
 	_ok("SA1", bad.is_empty() and a.on_seat(), "hands on the table's edge: %s" % [bad])
 	var laid := _lies(a.rig)
-	_ok("SA6", laid.is_empty() and a.rig._flat == Vector3(1.0, 1.0, 0.0), "both hands lie flat on it %s, asked to be drawn so: %s" % [laid, a.rig._flat])
+	_ok("SA6", laid.is_empty() and a.rig._shown.get(&"hand_r") == &"hand_r_flat" and a.rig._shown.get(&"hand_l") == &"hand_l_flat", "both hands lie flat on it %s, drawn as %s, %s" % [laid, a.rig._shown.get(&"hand_r"), a.rig._shown.get(&"hand_l")])
 	_ok("SA6", _lies(a.rig, &"bow").size() == 2, "planted, the half closed hand")
 	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= EDGE_Z else 0.0
 	var plan := TableSets.plan([{"key": "x", "pos": Vector3.ZERO, "yaw": 0.0}], flat, 12.5, "hearthfolk", 2, 4)
