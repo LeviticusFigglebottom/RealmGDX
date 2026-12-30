@@ -752,7 +752,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			var ed: Dictionary = ends[e]
 			var gift: Dictionary = (ed.get("week", {}) as Dictionary).get("gift", {})
 			if not gift.is_empty() and (SavedFor.thing(String(gift.get("id", ""))).is_empty() or not gift.has("say") or not people.has(String(gift.get("by", ed["week"]["who"]))) or int(ed["week"].get("give", 0)) <= 0):
-				errs.append("%s/%s: the thing it is thanked with is none, has no words, or has no coin in its place" % [id, e])
+				errs.append("%s/%s: the thing it is thanked with is none, has no words, or no sum in its place" % [id, e])
 			if e != LEFT and not by_word.has(e):
 				errs.append("%s: no way leads to %s" % [id, e])
 			if e != LEFT:

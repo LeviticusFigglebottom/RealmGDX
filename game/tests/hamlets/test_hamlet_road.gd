@@ -98,7 +98,7 @@ func _all() -> void:
 	var planted := false
 	var why: Array = []
 	for i in range(k, pts.size()):
-		if (i - k) == 12:
+		if (i - k) == 4:                                    # (a few looks; further on seed 5's village is nearer than anybody would sit)
 			planted = _road().is_empty()
 			RoadCompany.planted_nobody = false
 		if i % 4 == 0:
