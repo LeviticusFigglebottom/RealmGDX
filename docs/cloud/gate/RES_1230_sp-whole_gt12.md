@@ -1,8 +1,8 @@
-# Result 1230_sp-whole_gt12 (part, 32 to come, by GT12, 20:05 UTC)
+# Result 1230_sp-whole_gt12 (part, 32 to come, by GT12, 20:10 UTC)
 - branch: claude/lead-r29-build @ e7710a3ffb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 2 not, 32 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 3 not, 32 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_wild_scenic_stand, test_take_over_anyone, test_town_givers, test_pleas_live, test_n_family_e2e, test_z_view_kept, test_life_permadeath, test_sk_river, test_sk_magic_binding, test_camp_days_e2e, test_enlist_serve, test_life_births_deaths, test_n_tavern_e2e, test_play_log, test_sk_bars, test_story_fight, test_town_own_week, test_w_fix_ruler_live, test_war_lose, test_homes_enter, test_kin_greets_ruler, test_n_hunt_e2e, test_town_near_places, test_dg_country_build_e2e, test_life_companion_falls, test_n_cold_e2e, test_siege_own_town_faults, test_w_court_live, test_war_band_journey, test_dg_hamlet_e2e, test_config_live_quests.again, test_sk_acts.again.** What is not named here or below is free.
+**GT12 holds: test_wild_scenic_stand, test_town_givers, test_pleas_live, test_n_family_e2e, test_z_view_kept, test_life_permadeath, test_sk_river, test_sk_magic_binding, test_camp_days_e2e, test_enlist_serve, test_life_births_deaths, test_n_tavern_e2e, test_play_log, test_sk_bars, test_story_fight, test_town_own_week, test_w_fix_ruler_live, test_war_lose, test_homes_enter, test_kin_greets_ruler, test_n_hunt_e2e, test_town_near_places, test_dg_country_build_e2e, test_life_companion_falls, test_n_cold_e2e, test_siege_own_town_faults, test_w_court_live, test_war_band_journey, test_dg_hamlet_e2e, test_config_live_quests.again, test_sk_acts.again, test_take_over_anyone.again.** What is not named here or below is free.
 
 Part 6 of 6 of the whole measure (SP, 18:05 UTC), on e7710a3ffb: d972e8f90c with baked caches. Requests go before it.
 
@@ -14,6 +14,7 @@ Part 6 of 6 of the whole measure (SP, 18:05 UTC), on e7710a3ffb: d972e8f90c with
 | test_life_inheritance | e7710a3f | pass | 686 | 4.9 | 0 | 1 |
 | test_sk_acts | e7710a3f | **FAIL** rc=1 | 235 | 4.8 | 0 | 1 |
 | test_sk_magic_rain | e7710a3f | pass | 155 | 4.3 | 0 | 1 |
+| test_take_over_anyone | e7710a3f | **FAIL** rc=1 | 299 | 4.8 | 0 | 1 |
 
 **test_config_live_quests** @ e7710a3f (rc=1, 50 s)
 ```
@@ -25,4 +26,10 @@ TEST config_live_quests FAIL (11 checks, 1 failed)
 ```
 FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
 FAIL ACT7 forward and the jump key at a 1.4 m wall: he is on top of it (at its foot before)  [0.00 m from the top, before 0.00; pulled up 0]
+```
+
+**test_take_over_anyone** @ e7710a3f (rc=1, 299 s)
+```
+CHECK FAIL TA01 the pages hold the whole town once and go round; looking changes nothing [1223, 14, 1209, 24, 1200]
+TEST take_over_anyone FAIL (13 checks, 1 failed)
 ```
