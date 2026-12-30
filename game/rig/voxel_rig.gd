@@ -1153,8 +1153,8 @@ const CLOAK_FALLS_S := 0.9
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.20), Vector2(3.0, 0.32), Vector2(5.5, 0.46)]      # m/s -> rad
-const CLOAK_SLANT_K := 7.0                 # 1/s
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.24), Vector2(2.8, 0.46), Vector2(5.0, 0.62)]      # m/s -> rad
+const CLOAK_SLANT_K := 12.0                # 1/s
 const CLOAK_MOST := 1.2                    # rad: no further out than this
 const CLOAK_BACK := [0.12, 0.25, 0.4]      # of its length: so far down his own back is under it
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)

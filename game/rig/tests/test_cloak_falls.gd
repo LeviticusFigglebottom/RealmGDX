@@ -42,7 +42,7 @@ func _run() -> void:
 			break
 		for pace: String in PACES:
 			var r := _go(a, PACES[pace], 0.0)
-			_ok("CF1", r.most <= HEM_FRAME, "%s, %s: the hem goes %.0f mm in a frame at most (%d frames after he sets off), a foot %.0f" % [who, pace, r.most * 1000.0, r.at, r.foot * 1000.0])
+			_ok("CF1", r.most <= HEM_FRAME, "%s, %s: the hem goes %.0f mm in a frame at most (%d frames after he sets off), a foot %.0f; %s" % [who, pace, r.most * 1000.0, r.at, r.foot * 1000.0, r.by])
 			_ok("CF2", r.turns == 0, "%s, %s: it turns back by more than %.0f mm %d times in %.1f s; it hangs between %.0f and %.0f mm out" % [who, pace, HEM_TURN * 1000.0, r.turns, STEADY * DT, r.lo * 1000.0, r.hi * 1000.0])
 			var far := _go(a, PACES[pace], 12.0)
 			_ok("CF3", r.short <= 0.0005 and far.short <= LATE, "%s, %s: short of what is under it by %.1f mm near by, by %.0f mm at 12 m" % [who, pace, r.short * 1000.0, far.short * 1000.0])
@@ -115,11 +115,20 @@ func _leap(a: RigActor) -> Dictionary:
 	return r
 
 
+## What pushes the cloth out furthest now: how far down the cloak and how far out it is, and how the links hang.
+func _pushes(a: RigActor) -> String:
+	var most := Vector3(0.0, 0.0, -INF)
+	for p in a.rig._cloak_touch:
+		if atan2(p.y, p.x) > most.z:
+			most = Vector3(p.x, p.y, atan2(p.y, p.x))
+	return "pushed %.2f m down, %.2f out (%.2f rad), slant %.2f, links %s" % [most.x, most.y, most.z, a.rig._cloak_slant, a.rig._cloak_a]
+
+
 ## Off, at one pace, and still again. The first second is only to stand; `eye`: how far off he is seen from.
 const STAND := 60
 const STEADY := 240
 func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
-	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0}
+	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = ""}
 	var speed := 0.0
 	var was := NAN
 	var feet := [Vector3.INF, Vector3.INF]
@@ -139,6 +148,7 @@ func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
 			if absf(hem - was) > r.most:
 				r.most = absf(hem - was)
 				r.at = f - STAND
+				r.by = _pushes(a)
 			for k in 2:
 				var foot := a.rig.drawn_bone(FigureOps.bone_index(&"torso")).affine_inverse() * a.rig.drawn_bone(FigureOps.bone_index([&"foot_r", &"foot_l"][k])).origin
 				if feet[k] != Vector3.INF:
