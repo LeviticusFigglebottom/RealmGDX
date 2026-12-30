@@ -403,3 +403,24 @@ Each lane hands over ONE function, pure reading, no node, no draw, nothing writt
 - N (household): household(session, slot) -> {spouse, suitor, children, wedding, illness, burial, away_days}; each person {name, age, where (words, pos), the hour it holds for}. Where they would be by habit, not a tracker; illness only once word has reached him; the dead stay with their day.
 - PR: wishes(session, slot) -> [{id, title, price, who, where, sid, pos, lacks}], told once and saved; and cause_text as the first line of a story's journal row.
 Any order; a missing function simply shows nothing. Details with INTERFACE by letter (INBOX_PC).
+
+### holdings(session, slot): his shops and stalls on the page
+From INTERFACE; the lead has approved the plan. His shops and stalls get their place on the page "Companions & Holdings", tab Property.
+Please write in game/world/townlife/parts/town_own_trade.gd: static func holdings(session, slot) -> Array[Dictionary], over TownOwn's record (it can be read from the session: TownLifeLog.of(session).part(slot, "own")-like, no scene needed).
+One row of holdings:
+  id        stable and unique: "shop:<bid>", "house:<building id>", "estate:<id>", "wood:<sid>", "cart:<id>"
+  kind      shop | stall | house | estate | wood | cart
+  name, town    as he knows them
+  sid       the town as a string ("belorgard" at home)
+  pos       Vector3 of the place where he goes to see to it, or null when it cannot be named
+  till      copper lying there, -1 when it has none
+  week      the last SETTLED week, {} before the first: {tick (its end, in Chronicle ticks), takings, goods, wages, rent, tax, robbed, net}
+  hands     [{name, wage, trait (in words)}]
+  owed      copper, 0 for nothing
+  lost_in_days  -1 when it is in no danger
+  urgent    "" or ONE sentence that says the danger AND what stops it, how much, to whom, where and by when
+            (the lead's example: "the rent, 40 coppers, to the reeve at Galormar, in three days"). Never the danger alone.
+  cure_pos  Vector3 of where that is done, or null
+The lead's rulings (30 December): he sees the numbers of the last week's end, with their day; no till is fetched and nothing is paid from the page. Nothing in a row may be something he could not know.
+Every function is static, takes (session: Object, slot: int), only reads, makes no node, draws no lot, and returns [] or {} when there is nothing. Numbers are whole copper. All words come from your own data files. A page asks when it is opened, not every frame. If a lane's function is not there yet, its rows are simply missing, so you can land in any order. The page is built on claude/prod-ui-holdings (from claude/prod-ui-words c819918ee7), for batch 13.
+New for you, I believe: the days until a shop or stall is lost (rent late, neglect), and the sentence that says what stops it. Please hold the settled week apart from what has come in since: only the settled one goes in.
