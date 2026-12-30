@@ -166,6 +166,7 @@
     },
     "front": {
       "rain": "A grey front with rain under it stands in the {0}. It is coming this way.",
+      "sleet": "A raw grey front stands in the {0}, half rain and half ice. It is coming this way. Get under a roof.",
       "storm": "A black front towers in the {0}, and it flickers. It will be on you before long.",
       "snow": "The {0} has gone white from the ground up. Snow, and it is coming this way.",
       "blizzard": "A white wall stands in the {0}, and it is coming fast. Get under a roof.",
@@ -174,6 +175,7 @@
     },
     "front_night": {
       "rain": "The stars go out one by one in the {0}. Rain, and it is coming this way.",
+      "sleet": "The stars go out one by one in the {0}, and the air bites. Sleet, and it is coming this way.",
       "storm": "It flickers in the {0}, and no star stands over it. It will be on you before long.",
       "snow": "The stars are gone in the {0}, and the air has turned soft. Snow, and it is coming this way.",
       "blizzard": "The {0} roars in the dark. Get under a roof.",

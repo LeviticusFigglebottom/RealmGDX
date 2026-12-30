@@ -324,7 +324,7 @@ func _road() -> void:
 		return
 	rl.open_card(v, ps[0])
 	await _frames(4)
-	var c := WeatherActs.coming(v, 12)
+	var c := WeWeatherLife.coming_said(v, 12)      # (sleet is said by its name, and before the state turns)
 	var ids := LJ.card_ids(v)
 	var pressed := LJ.press_card(v, "sky")
 	await _frames(4)

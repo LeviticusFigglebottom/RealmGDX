@@ -213,7 +213,11 @@ func _tell(lv: Node, s: ValleySession, now: float) -> void:
 	var a := lv.get(&"player_actor") as RigActor
 	if sky == null or rows.is_empty() or a == null or ValleyWeRoads.of(lv)._roofed(a) or WeFront.rank(s.weather_sim.weather_state) >= 2:
 		return
-	var text := String(rows.get(String(front["state"]), "")).format([way_word(front["from"] as Vector3)])
+	var st := String(front["state"])
+	var ws := s.weather_sim
+	if st == "rain" and float(ws.warmth_ahead_dc(maxi(0, int(front["at"]) - ws.current_tick), st)) < float(WeatherActs.rules().get("sleet_c", 3.0)) * 10.0:
+		st = "sleet"                             # half ice: it has a name of its own
+	var text := String(rows.get(st, "")).format([way_word(front["from"] as Vector3)])
 	if sky._sign(lv, "front", int(front["at"]), text):
 		_told_at = int(front["at"])
 		said.append(text)
