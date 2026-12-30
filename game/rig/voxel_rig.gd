@@ -1159,8 +1159,8 @@ static var cloak_flaps := false            # a planted fault: it follows every s
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
 var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does
 var _cloak_turn := 0
-var _cloak_slant := 0.0                    # how much further out its hem hangs than it must, for its slant ...
-var _cloak_slants := 0.0                   # ... and how much it is on its way to (m)
+var _cloak_slant := 0.0                    # how far out its hem hangs for its slant, step in, step out ...
+var _cloak_slants := 0.0                   # ... and how far this moment asks for (m)
 var _cloak_at := Vector3.INF
 var _cloak_goes := 0.0                     # how fast he goes (m/s, eased)
 static var CLOAK_LEGS := [["upper_leg_r", "lower_leg_r", "foot_r"], ["upper_leg_l", "lower_leg_l", "foot_l"]].map(
@@ -1273,14 +1273,14 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 	# (_cloak_slant; what the thighs ask for changes too fast), and only what the slant does not give is asked of the hips.
 	var out := hem if cloak_shelf else 0.0
 	var plain := hem
-	var far := hem if cloak_shelf else minf(hem + _cloak_slant, most)
+	var far := hem if cloak_shelf else clampf(_cloak_slant, hem, most)
 	for n in needs:
 		var off := n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3)
 		var under := maxf(1.0 - n.x, 0.25)
 		out = maxf(out, (off - far * n.x) / under)
 		plain = maxf(plain, off / maxf(n.x, 0.35))
 	var long := ((_sway[CLOAK_LOW].tip as Vector3) - (_sway[CLOAK_LOW].at as Vector3)).length()
-	_cloak_slants = maxf(minf(minf(plain, long * CLOAK_SLANT), most) - hem, 0.0)
+	_cloak_slants = minf(minf(plain, long * CLOAK_SLANT), most)
 	return Vector2(far, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
 
