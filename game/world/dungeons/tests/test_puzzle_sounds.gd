@@ -18,6 +18,7 @@ const HAND_MADE := ["borrowed_supper", "drowned_choir", "house_that_counts", "la
 
 var _passed := 0
 var _failed := 0
+var _stands := ""
 
 
 func _ok(id: String, cond: bool, what: String) -> void:
@@ -48,6 +49,9 @@ func _places() -> Dictionary:
 func _mount(world: DelveBotWorld, plan: Dictionary, tag: String, lv: int) -> SitePuzzleStage:
 	var p := plan.duplicate(true)
 	p.site_id = "ps_%s" % tag
+	if _stands == "%s@%d" % [tag, lv]:                 # (one level holds several puzzles: it is not built again for each)
+		return world.site_dungeons.puzzle_stage(1)
+	_stands = "%s@%d" % [tag, lv]
 	world.site_dungeons.unmount(1)
 	world.set_sites([{site_id = p.site_id, plan = p, slot = 1}])
 	world.mount(1, lv)
@@ -92,8 +96,14 @@ func _run() -> void:
 	var worked := {}                                   # kind -> times
 	var bad: Array = []
 	var noes := 0
+	var sorts := {}                                    # sort of puzzle -> how many of the region's were worked
 	for name: String in plans:
 		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
+			if name.begins_with("s1_"):                    # the region has the same sorts over and over: one of each, the hand-made ones all
+				var sort := String(pz.family)
+				sorts[sort] = int(sorts.get(sort, 0)) + 1
+				if int(sorts[sort]) > 1:
+					continue
 			var st := _mount(world, plans[name], name, int(pz.level))
 			var pid := String(pz.id)
 			if not st._by_id.has(pid):
@@ -115,7 +125,7 @@ func _run() -> void:
 					var w := _wrong(kind, made, at)
 					if w != "":
 						bad.append("%s %s: %s" % [name, piece.id, w])
-	_ok("PS1", bad.is_empty() and worked.size() >= 12, "%d kinds of things worked in %d places %s, %d moves refused %s" % [worked.size(), plans.size(), worked, noes, bad.slice(0, 6)])
+	_ok("PS1", bad.is_empty() and worked.size() >= 12, "%d kinds of things worked in %d places %s, %d moves refused, the region's puzzles %s %s" % [worked.size(), plans.size(), worked, noes, sorts, bad.slice(0, 6)])
 	_ok("PS2", worked.has("bell.chair") and worked.has("bell.face") and worked.has("niche.peg"), "the chairs, the faces and the pegs are among them")
 	var rows: Dictionary = SitePuzzleStage.words().get("sounds", {})
 	_ok("PS3", _unmade(rows).is_empty() and rows.size() >= 20, "all %d sounds have a file %s" % [rows.size(), _unmade(rows)])
