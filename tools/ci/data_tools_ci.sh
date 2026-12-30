@@ -41,6 +41,7 @@
 #                                       in walked-world text must not rise above tools/voice_lint/baseline.json
 #  (21c) land_lint tests + check        whoever names a land or a climate to the player asks LandOf
 #  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
+#       shader_lint tests + check        every shader with its includes opened: nothing defined twice (no headless run compiles one)
 #       music_synth tests              the score: tuning, rules of composition, bar lines and loudness of every piece (docs/MUSIC.md)
 #  (21) audio_bus_lint tests + check   the mixer's buses are made in one place, never without the audio lock
 #  (21) copy_write_lint tests + check   no write through a cast to a packed array: it fills a copy
@@ -344,6 +345,8 @@ gate "land_lint tests"                                            pytest_suite t
 gate "land_lint check (one voice for the land)"                   $PY -I -B tools/land_lint/land_lint.py
 gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
 gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
+gate "shader_lint tests"                                          pytest_suite tools/shader_lint/tests
+gate "shader_lint check (nothing twice in one shader)"          $PY -I -B tools/shader_lint/shader_lint.py
 gate "audio_synth kit tests"                                        pytest_suite tools/audio_synth/tests
 gate "level_audit (made sounds held to data/audio/mix.json)"          $PY -B tools/audio_synth/level_audit.py
 gate "music_synth tests (instruments, composition, files)"          pytest_suite tools/music_synth/tests

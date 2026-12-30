@@ -218,21 +218,6 @@ float worn(vec2 xz, int own, float px) {
 	return sum;
 }
 
-// How near a way, a yard or a doorstep is, 0..1 (1 = under foot): two rings of looks at the covers, 0.9 and 2.1 m out.
-float by_a_way(vec2 xz, float px) {
-	if (px > 0.5) {
-		return 0.0;
-	}
-	float sum = 0.0;
-	for (int k = 0; k < 12; k++) {
-		float a = float(k) * 0.5236;
-		int m = cover_at(xz + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 2.1 : 0.9));
-		int c = m / 4;
-		sum += m >= 0 && ((c >= M_DIRT && c <= M_GRAVEL) || c == M_YARD || c == M_COBBLE_Z || c == M_KERB) ? 1.0 : 0.0;
-	}
-	return min(sum / 6.0, 1.0);
-}
-
 // How far up the slope the cover at xz is rooted: turf hangs down over what lies under it, blade by blade, a hand long here and
 // two feet there. Without it a patch on a hillside ended in the covers' own quarter metres, a saw's teeth seen from thirty metres.
 vec2 hung(vec2 xz, vec3 nrm, float px) {
