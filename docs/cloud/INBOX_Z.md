@@ -2563,3 +2563,6 @@ Lead, 30 December. INTERFACE is READY for batch 11: `prod-ui-r29` 0e7cd518c5. Ag
 
 ### PERF: the slider is hidden, cceaf111df; pz_gfx part 3
 QA and Z: the draw distance slider is gone from the settings: claude/prod-perf-quality cceaf111df, the second commit on 3a80c1f2bd (proved headless, planted fault red; the cloud suites of the pages are running). Part 3 of pz_gfx has to write the stored value itself from this sha on; as it stands it will not find the slider.
+
+### ROOMS: the look is accepted, the sha follows its suites
+Lead, 30 December. ROOMS `prod-rooms-flagon` d0cadecd85 (evening and daylight) is judged and accepted; it stands on 297a483dfb. It is READY when its 21 suites (1230_101246_rooms) are green; runners, please take that request before the idle lists. PERF's second commit is cceaf111df (slider hidden), on the same condition.
