@@ -99,7 +99,7 @@ void FigureCloth::need(const PackedVector3Array &p, float (*a)[PANELS]) const {
 		}
 		// The angle from straight down at which this fold clears a round at (o, down) from its joint, `l` its own length, `left` what
 		// hangs from the joint in all, `before` the way the fold above it goes (cos, sin).
-		auto clear = [&](float o, float down, float r, float l, float left, float before) {
+		auto clear = [&](float o, float down, float r, float l, float next, float left, float before) {
 			const float d2 = o * o + down * down;
 			if (d2 <= r * r) {
 				return -1.6f;
@@ -109,7 +109,9 @@ void FigureCloth::need(const PackedVector3Array &p, float (*a)[PANELS]) const {
 				return -1.6f; // bare below the hem
 			}
 			float turn = std::atan2(o, down) + std::asin(r / std::sqrt(d2));
-			turn -= bend * (clampf((t - l) / 0.05f, 0.0f, 1.0f) + (n == 0 ? clampf((t - l - len[1][0]) / 0.05f, 0.0f, 1.0f) : 0.0f)); // the folds below take their share
+			// The folds below take their share: each may turn by a bend more, and that lifts what lies on it by as much of the bend as
+			// is the fold's share of the way there.
+			turn -= bend * 0.95f * (std::max(t - l, 0.0f) + (n == 0 ? std::max(t - l - next, 0.0f) : 0.0f)) / std::max(t, 0.01f);
 			turn -= clampf((t - left - 0.02f) / 0.08f, 0.0f, 1.0f) * 0.8f;
 			if (n > 0) { // what the fold above has gone past holds this one no more
 				const float on_ = o * std::sin(before) + down * std::cos(before);
@@ -126,7 +128,7 @@ void FigureCloth::need(const PackedVector3Array &p, float (*a)[PANELS]) const {
 				for (int m = n; m < FOLDS; m++) {
 					left += len[m][i];
 				}
-				want[i] = std::max(want[i], clear(q.at.dot(d[i]) - out_[i], y[i] - q.at.y, q.r, len[n][i], left, was[i]));
+				want[i] = std::max(want[i], clear(q.at.dot(d[i]) - out_[i], y[i] - q.at.y, q.r, len[n][i], len[1][i], left, was[i]));
 			}
 			// A leg between two panels is held by the cloth from one to the other: both go out until that cloth clears it.
 			const Vector3 c(q.at.x, 0.0f, q.at.z);
@@ -143,7 +145,7 @@ void FigureCloth::need(const PackedVector3Array &p, float (*a)[PANELS]) const {
 			for (int m = n; m < FOLDS; m++) {
 				left += 0.5f * (len[m][i] + len[m][j]);
 			}
-			const float turn = clear(far_ - 0.5f * (out_[i] + out_[j]) * mid, 0.5f * (y[i] + y[j]) - q.at.y, q.r / mid, 0.5f * (len[n][i] + len[n][j]), left, 0.5f * (was[i] + was[j]));
+			const float turn = clear(far_ - 0.5f * (out_[i] + out_[j]) * mid, 0.5f * (y[i] + y[j]) - q.at.y, q.r / mid, 0.5f * (len[n][i] + len[n][j]), 0.5f * (len[1][i] + len[1][j]), left, 0.5f * (was[i] + was[j]));
 			want[i] = std::max(want[i], turn);
 			want[j] = std::max(want[j], turn);
 		}
