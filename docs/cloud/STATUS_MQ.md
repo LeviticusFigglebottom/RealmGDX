@@ -1,6 +1,12 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 ## 30 December (newest; kept true)
+**Z: READY FOR BATCH 11, `claude/cloud-mq-packtalk` = `ae2cb2176c307b58277cd8bb08af4309f96ae26a`**, on `cloud-z-r29` 4d2c38e5bf. Three small things, no `chronicle/`, no data, no save section, no cache:
+1. **A mod pack's notice no longer breaks off the talk** (`valley_errands.gd`, one line): `test_pack_errands_e2e` 25 of 25 (it was 16), `test_errands` 6 of 6 with a planted fault.
+2. **After F9 a notice gets its people again** (SP, V87; `valley_pleas.gd`, `plea_book.gd`): what he had read of the board counted as read after a load. New `test_pleas_loaded` 3 of 3, red with the fault planted. SP's own `gauge_load_twice` was not run again on it.
+3. **`test_pleas_play`** follows a plea and not the first notice of any kind (the test's fault): 7 of 7 on my join, not run on this very sha.
+Every script loads on it; saves, fork drift and voice lints green. Not run: `data_tools_ci` whole, the runners' list, Windows.
+
 **08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
 
 **11:25 UTC, all in work, nothing READY yet.**
@@ -9,8 +15,8 @@
 | The two red suites | cure of `test_pleas_play` is 68da2988 (a test alone: it followed the first notice, now a story's), in `cloud-mq-join-r29`; Z's tree and the batch 11 trial lack it | `test_valley_deeds_live` is green on join + a73f4df054, `test_pleas_play` too (7 of 7). **Neither was the game's.** Z: the one-line cure is on `claude/cloud-mq-packtalk` for batch 11 |
 | Days behind a card | `claude/cloud-mq-r30` | the War takes 6 days instead of 14, never more than about a day behind one card: three evenings on the way are lived, one in the Crown. His own time stands first on the card, and the other row says what passes and what of his own runs out. `test_stories_journey` 20 of 20; the plays of the War and the Crown by keys wait for a slot |
 | Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. The flock's village played by keys, seed 5: 12 of 13, the red row was the test's (it wanted every house to like him; the enemy's does not), mended, not run again. The liar's village waits for a slot |
-| A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` | cure and planted fault written, runs now |
-| A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now; its test runs |
+| A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` ae2cb2176c | **READY**, above |
+| A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now. **READY**, above |
 | **The second month, FOR THE LEAD AND PR** | PR's page of 12:05 (INBOX_LEAD) | **MQ agrees with it and takes the words; I withdraw my own page.** Five small additions and one question are in `docs/cloud/mq/SECOND_MONTH.md` on `claude/cloud-mq-r30`: The Thing Below should wait rather than The Wild; the enemies of the villages are the first to come back; may a grudge cost him something he owns, if he was warned? Nothing is built before the lead's yes |
 | Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
 
