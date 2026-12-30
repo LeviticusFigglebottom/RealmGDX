@@ -30,3 +30,4 @@
 - 2026-12-30 06:45 UTC: heartbeat (running: 1230_idle_z-r29-full test_dungeon_roster, 1230_idle_z-r29-full test_every_place_stands; 9 open)
 - 2026-12-30 07:00 UTC: heartbeat (running: 1230_idle_z-r29-full test_finished_houses, 1230_idle_z-r29-full test_first_calls; 57 open)
 - 2026-12-30 07:15 UTC: heartbeat (running: 1230_idle_z-r29-full test_hamlet_board, 1230_idle_z-r29-full test_hamlet_hours; 43 open)
+- 2026-12-30 07:31 UTC: heartbeat (running: 1230_idle_z-r29-full test_hamlet_play, 1230_idle_z-r29-full test_hero_look; 36 open)
