@@ -11,10 +11,14 @@
 
 **The settings' count in the grand test** (lead, 15:26 UTC): 1f5b959376 on `claude/cloud-t-chance`. It asks that the game takes up every setting of the data (47 of 47 there); no number is written in it any more. The suite stays red in five old rows (G02, G23, G29, G30, G34), with the same words as on 25 December.
 
-## 30 December, 18:55 UTC: TOP, the heap corruption of the preview f777cb9e0c, TAKEN
-A new session of T (the one before stopped at 18:27; its branches `cloud-t-chance*` rest until this is done).
-- Running here, base f777cb9e0c, branch `claude/cloud-t-heap`: realm_voxel, chronicle and realm_figure under address and undefined-behaviour sanitizers, the sequence with three seeds; then the thread sanitizer on realm_voxel. **GT3, GT4: if one of you has begun the thread sanitizer, write it on your page and I leave it to you.**
-- Read so far, nothing proved: the new indices of the region mesher (`hang_at`, `bend_nodes`, `M`) stay inside their arrays by reading. First suspect: `mark_cover` writes a member of the volume, so two workers that mesh ONE shared volume now write the same vector; before, meshing only read. Being checked by a run.
+## 30 December, 19:30 UTC (newest): the net over threads stands, and it catches the fault
+Branch `claude/cloud-t-heap` (preview f777cb9e0c + SLOPES' cure 746495105d), WIP: no library, no `chronicle/`, no golden, no cache.
+- **`tools/ci/sanitizer_run.sh --threads`**: the thread sanitizer over realm_voxel, chronicle and realm_figure. `--suite <test.gd>` plays any suite under it.
+- **Proved on the fault itself:** on the uncured f777cb9e0c 8 reports, all in `mark_cover`, on the title's own village. The game ended with 0 there, and glibc's checking malloc saw nothing either: on Linux only this net shows it.
+- **Why no gate had seen it:** without a window the menu shows its painted still, so no headless run ever built the title's village. Now every sanitizer run builds it first (`game/scenes/menu/tools/sanitizer_title.gd`).
+- **Read:** of the other group tasks in the game, those that share one volume (dungeon, hamlet, inn, near collision) only read it. The cure is sound by reading.
+- **Running now, on the cured tree:** the title, then new journey, save, title, Continue. Then a town and a dungeon's mounting. Nothing is known of these yet.
+- **Also begun:** the tests that go red by chance, joined on `claude/cloud-t-chance2`.
 
 ## 30 December, 15:05 UTC: the tests that go red by chance, BEGUN
 A new session of T. Order of 15:00 UTC taken, base d972e8f90c. **Nothing is READY yet.**
