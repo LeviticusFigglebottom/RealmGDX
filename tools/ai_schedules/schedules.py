@@ -120,7 +120,7 @@ class Model:
 
     def seat_count(self, zone: str) -> int:
         z = self.places["zones"].get(zone, {})
-        return len(z.get("seats", []))
+        return sum(1 for s in z.get("seats", []) if not s.get("keep"))     # (a kept place is for a player)
 
 
 # ---------------------------------------------------------------------------

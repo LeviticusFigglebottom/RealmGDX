@@ -537,6 +537,7 @@ func toggle_view() -> void:
 
 ## Told the view the player has just chosen by his key (&"fp" | &"tp"): the scene keeps it for the next load.
 var view_chosen := Callable()
+var seat_fn := Callable()                  # the host's: he sits down on the bench he is by, or false (ValleySeats.sit)
 
 
 func _ensure_probe() -> void:
@@ -1202,7 +1203,7 @@ func poll(dt: float) -> void:
 	if _edge(&"toggle_style"):
 		combat.style = &"directional" if combat.style == &"simple" else &"simple"
 		_send(&"prefs", {"style": combat.style})
-	if _edge(&"sit") and not actor.is_down():
+	if _edge(&"sit") and not actor.is_down() and not (actor.bench == null and actor.sitting == &"" and seat_fn.is_valid() and bool(seat_fn.call())):
 		_send(&"sit", {"pose": &"sit_ground" if actor.sitting == &"" else &""})
 	var stances := CombatData.stance_ids()
 	if _edge(&"stance_cycle"):

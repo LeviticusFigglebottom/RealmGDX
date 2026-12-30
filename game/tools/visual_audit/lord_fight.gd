@@ -59,7 +59,7 @@ func _keys(now: Array[StringName]) -> void:
 
 
 const STONE_M := 1.9                    # from the middle of a falling stone, his own width with it
-var _roofs: Dictionary = {}              # pillar -> {since, seen, down}: the shade and the grit under a roof that is coming down
+var _roofs: Dictionary = {}              # a fall's key (LordPieces.falls) -> {since, seen, down}: the shade and the grit under a roof that is coming down
 
 
 func _in_roof(f: Dictionary, best: DungeonBestiary, at: Vector3, more: float) -> bool:
@@ -75,7 +75,7 @@ func _out_from_under(bl: DbBossLive, best: DungeonBestiary, at: Vector3) -> Arra
 	var sees := float(_args.get("sees", str(SEES_S)))
 	var c := best.world_to_cell(at)
 	for f: Dictionary in bl.event.pieces.falls:
-		var known: Dictionary = _roofs.get(f.id, {})
+		var known: Dictionary = _roofs.get(f.key, {})
 		if known.is_empty() or not bool(known.seen) or _t < float(known.since) + sees or not _in_roof(f, best, at, 8.0):
 			continue
 		var lo: Vector2i = f.roof[0]
@@ -273,9 +273,11 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 			print("  %5.1f PILLARS %s" % [_t, ev.pieces.state])
 			due.append([_t + 0.1, "pillar"])
 		for f: Dictionary in ev.pieces.falls:                    # a roof is on its way: whether he has it in his eye is settled once
-			if not _roofs.has(f.id):
-				_roofs[f.id] = {since = _t, seen = _luck.randf() >= float(_args.get("misses", "0")), under = false}
-				print("  %5.1f A ROOF breaks over %s, down in %.1f s, the hero %s" % [_t, f.id, float(f.at) - best.sim_time, "under it" if _in_roof(f, best, a.global_position, 0.0) else "clear of it"])
+			if bool(f.his) or best.sim_time < float(f.from):      # (his own stone falls on him alone; of the others one sees each when its shadow is there)
+				continue
+			if not _roofs.has(f.key):
+				_roofs[f.key] = {since = _t, seen = _luck.randf() >= float(_args.get("misses", "0")), under = false}
+				print("  %5.1f A ROOF breaks over %s, down in %.1f s, the hero %s" % [_t, f.key, float(f.at) - best.sim_time, "under it" if _in_roof(f, best, a.global_position, 0.0) else "clear of it"])
 		var goes_on := sg.begins_with("charge") and before.begins_with("charge")
 		if sg == "charge_run" and before != sg:
 			_charges.ran += 1
@@ -366,7 +368,7 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 		if a.vitals.hp < hp_was - 0.5:
 			var by_roof := false
 			for id_v: Variant in _roofs:
-				by_roof = by_roof or not bool(_roofs[id_v].get("down", false)) and not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.id == id_v)
+				by_roof = by_roof or not bool(_roofs[id_v].get("down", false)) and not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.key == id_v)
 			if by_roof:
 				_row(phase_was, "roof").hit_unseen += 1
 			elif last_row.is_empty() or _t > last_till:
@@ -379,7 +381,7 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 			due.append([_t + 0.05, "hero_hit"])
 		hp_was = a.vitals.hp
 		for id_v: Variant in _roofs:
-			if not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.id == id_v):
+			if not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.key == id_v):
 				_roofs[id_v]["down"] = true
 		var clip := String(rec.get("clip", ""))
 		if clip != clip_was:
