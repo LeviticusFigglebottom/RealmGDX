@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 15 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 14 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **28 pass, 6 red, 15 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 3
+- **28 pass, 7 red, 14 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 4
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
@@ -47,6 +47,7 @@
 | test_db_bosses_e2e (base 86ae5988) | 86ae5988 | pass | 209 | 5.0 | 0 |
 | test_soundscape_integrated (base 86ae5988) | 86ae5988 | **FAIL** rc=1 | 76 | 3.3 | 0 |
 | test_save_long_war (base 86ae5988) | 86ae5988 | **FAIL** rc=2 | 293 | 4.8 | 159 |
+| test_save_memory (base 86ae5988) | 86ae5988 | **FAIL** rc=1 | 537 | 5.2 | 0 |
 
 **test_db_bosses_e2e** @ fe6863b6 (rc=1, 345 s)
 ```
@@ -158,4 +159,10 @@ SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+```
+
+**test_save_memory (base 86ae5988)** @ 86ae5988 (rc=1, 537 s)
+```
+FAIL M5 planted: one save kept decoded by its reader and its memo is 38.4 MB, which M2 would not pass
+SAVE MEMORY: FAIL (5/6)
 ```
