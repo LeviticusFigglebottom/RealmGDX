@@ -66,12 +66,13 @@ func _things() -> Dictionary:
 	return at
 
 
-func _wrongs(at: Dictionary) -> Array:
+## `only`: the things he looks at, all of `at` when empty.
+func _wrongs(at: Dictionary, only := {}) -> Array:
 	var n := 0
 	var over := {}
 	var in_front := {}
 	var bad: Array[String] = []
-	for id: String in at:
+	for id: String in (at if only.is_empty() else only):
 		var to: Vector3 = at[id]
 		for k in 8:
 			for m: float in [0.8, 1.1, 1.4]:
@@ -165,11 +166,12 @@ func _run() -> void:
 		if id.get_slice(":", 0) in ["home_look", "home_keeper"]:
 			indoors[id] = at[id]
 	HomeVisits.planted_keeper_first = true
-	var kept := _wrongs(indoors)
+	var kept := _wrongs(at, indoors)
 	var behind := _behind_a_piece(at)
 	HomeVisits.planted_keeper_first = false
 	u.check(not (behind[1] as Array).is_empty(), "KL1 planted: the keeper first everywhere, and a piece before them is lost", behind)
-	u.check((kept[1] as Array).size() > 5, "KL1 planted: the keeper before the thing beside him that one looks at", [kept[0], (kept[1] as Array).size()])
+	u.check(not (kept[1] as Array).is_empty() and (kept[1] as Array).all(func(t: String) -> bool: return not (w[1] as Array).has(t)), "KL1 planted: the keeper before the thing beside them that he looks at, at places that are right without it", kept[1])
+	print("    planted, the keeper takes %d places: %s" % [(kept[1] as Array).size(), kept[1]])
 	_two()
 	KeyChoice.planted_elbow = true
 	var near := _pair()
