@@ -1,6 +1,6 @@
 {
- "doc": "The ruined tower: beyond the head of the stair steps steps go on in the air, apart_m from one another and rise_m higher each. Within hours the birds are home; when he has stood still for still_s one of them settles where the next is, and there it bears. Who treads elsewhere has fallen after fall_m, and is back at the start; farther off than gone_m he has given it up. At the end somebody (the tale's who) and two answers: one (the whole stair stays), other (only the last step stays).",
- "hours": [16.5, 22.5], "steps": 11, "apart_m": 0.78, "rise_m": 0.125, "still_s": 1.3, "fall_m": 0.9, "gone_m": 16.0, "bird": "crow",
+ "doc": "The ruined tower: beyond the head of the stair steps steps go on in the air, apart_m from one another and rise_m higher each. Within hours the birds are home; when he has stood still for still_s one of them settles where the next is, and there it bears. Who treads elsewhere has fallen after fall_m, and is back at the start; farther off than gone_m he has given it up. At the end somebody (the tale's who; sits 1: sunk by sits_m behind the edge) and two answers: one (the whole stair stays), other (only the last step stays).",
+ "hours": [16.5, 22.5], "steps": 11, "apart_m": 0.78, "rise_m": 0.125, "still_s": 1.3, "fall_m": 0.9, "gone_m": 16.0, "sits_m": 0.55, "bird": "crow",
  "cues": {"caw": "crow_caw_1", "wing": "wing_flutter_1", "claws": "wing_flap_1", "stone": "stone_drop_1"},
  "said": "People say that the tower had one more floor once, and that nobody has yet told the crows that it is gone.",
  "words": {
@@ -28,7 +28,7 @@
    "heard": "We've the beet field under the tower. Last night it smelled of onions out there, frying. My wife stood in the beets with her apron on. She said that somebody had called, and that she'd only gone to see whether it was for her."}
  ],
  "tales": [
-  {"who": {"role": "commoner", "sex": "f", "age_band": "child"}},
+  {"sits": 1, "who": {"role": "commoner", "sex": "f", "age_band": "child"}},
   {"who": {"role": "healer", "sex": "m", "age_band": "old"},
    "said": "People say that there was a stargazer in the tower who had it built one step higher every year, on account of a star that he could very nearly see. They say that he died of a step.",
    "words": {

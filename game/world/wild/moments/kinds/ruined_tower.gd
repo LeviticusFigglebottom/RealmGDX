@@ -125,6 +125,8 @@ func _circle(i: int) -> Vector3:
 
 func _somebody() -> void:
 	var p := top() + _dir * 0.1 + _side() * 0.32
+	if int(rule("sits")) != 0:                   # nobody here can be made to sit: she stands behind the edge, so far down that her feet hang over the country
+		p = top() + _dir * (PLATE + 0.14) + _side() * 0.32 - Vector3(0.0, rule("sits_m"), 0.0)
 	folk("up", tale_row()["who"], p, atan2(_dir.x, _dir.z), String(tale_row().get("does", "idle_look")))
 
 
