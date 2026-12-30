@@ -1,7 +1,5 @@
-# Result 1230_180823_worldgen_gt3 (part, 1 to come, 18:21 UTC, by GT3)
+# Result 1230_180823_worldgen_gt3 (final, 18:25 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try4 @ 3d04f91a1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Mine are zz_plan_dump, test_every_script_loads and test_settlement_placement;** the survey and test_towns_on_river are GT4's, who claimed them first.
 
@@ -42,10 +40,17 @@ DUMP shattered_provinces:3:5 settlement_hamlet_5 Zanodor town of clanfolk, 63 ho
 TIME 69734 ms
 ```
 
-3 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | PASS | 140 | 3.0 | 2 |
+| test_settlement_placement | **red** | 321 | 3.2 | 2 |
 | zz_plan_dump.part1 | PASS | 168 | 3.3 | 2 |
 | zz_plan_dump.part2 | PASS | 243 | 3.3 | 2 |
+
+test_settlement_placement:
+```
+FAIL nothing loose, nothing askew: 8 faults { "way": 1, "gate": 2, "wall": 2, "hamlet_2": 2, "hamlet_1": 1 }
+SUMMARY 1 FAILED
+```
