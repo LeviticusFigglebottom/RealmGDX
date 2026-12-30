@@ -259,7 +259,7 @@ func _lane(long: float) -> Vector3:
 	return _spot
 
 
-## A javelin from `far` metres: the button down, the lens slides over his shoulder, the crosshair is laid on again, let go. [met, held s, way, hit]
+## A javelin from `far` metres: the button down, the lens slides over his shoulder, the crosshair is laid on again, let go. [met, held s, metres, where the crosshair lay, way]
 func _throw_again(a: ValleyResidents.Agent, far: float) -> Array:
 	await _give("javelin")
 	_pin(a)
@@ -279,11 +279,14 @@ func _throw_again(a: ValleyResidents.Agent, far: float) -> Array:
 		v.player_ctrl.cam_yaw += angle_difference(atan2(f.x, f.z), atan2(d.x, d.z))
 		v.player_ctrl.cam_pitch += asin(clampf(d.y, -1.0, 1.0)) - asin(clampf(f.y, -1.0, 1.0))
 		await physics_frame
+		await process_frame                        # (the lens is moved as a picture is drawn)
 	var held := v._press_t
+	var last := v._player_aim_ray()
+	var on := tf.swept(last["origin"], (last["origin"] as Vector3) + (last["forward"] as Vector3).normalized() * (far + 6.0), null)
 	Input.action_release(&"attack")
 	await _physics(100)
 	var met := not tf.row_of(a.key).is_empty()
-	return [met, snappedf(held, 0.01), v.last_projectile_fired.get("velocity"), far]
+	return [met, snappedf(held, 0.01), far, "on him" if String(on.get("target_id", "")) == TownFighters._id(a.eid) else "beside him", v.last_projectile_fired.get("velocity")]
 
 
 ## Whole again and about their day, for the next row.
