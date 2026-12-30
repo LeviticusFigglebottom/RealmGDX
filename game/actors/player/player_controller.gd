@@ -2206,7 +2206,10 @@ func update_camera(dt: float = -1.0) -> void:
 	want_shoulder *= body_scale
 	var kb := 1.0 if snap else 1.0 - exp(-TP_PROFILE_RATE * eff_dt)
 	_tp_pivot_h_cur = lerpf(_tp_pivot_h_cur, want_pivot_h, kb)
-	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
+	var goal := lerpf(_tp_dist_goal_cur, want_dist, kb)
+	if wall_view and _big > 0.5 and not snap:
+		goal = maxf(goal, _tp_dist_goal_cur - WALL_IN_MPS * eff_dt)
+	_tp_dist_goal_cur = goal
 	var over := lerpf(_tp_shoulder_cur, want_shoulder, kb)
 	if wall_view and _big > 0.5 and not snap:         # (from one shoulder to the other is 1.8 m: at a walk, not a leap)
 		over = move_toward(_tp_shoulder_cur, over, WALL_OVER_MPS * eff_dt)
@@ -2405,6 +2408,9 @@ func update_camera(dt: float = -1.0) -> void:
 	var lift := 0.0
 	if not gh.is_empty():
 		lift = maxf(0.0, (gh["position"] as Vector3).y + TP_GROUND_CLEAR - lens.y)
+	if wall_view and _big > 0.5 and not snap and lift > _tp_lift_cur:
+		# Out of the stone at once, the clear height above it evenly: a sill under the lens was half a metre in one tick.
+		lift = clampf(_tp_lift_cur + WALL_OVER_MPS * eff_dt, lift - TP_GROUND_CLEAR + 0.05, lift)
 	_tp_lift_cur = lift if (snap or lift > _tp_lift_cur) else lerpf(_tp_lift_cur, lift, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
 
 	cam_hit_distance = boom
