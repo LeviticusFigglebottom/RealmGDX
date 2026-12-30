@@ -31,6 +31,12 @@ Everything is pushed. Whoever takes over needs only this section and the pages i
 
 **Red:** nothing known in batch 12 but the list row above. `test_town_works` on works-seen, see there. `test_n_evening_e2e` EV8 goes red when a save fails, whatever the row says: look for "quick save failed" in its log.
 
+**works-seen (WIP), what it is.** Three to five townsmen without a trade stand at the work with tools for its days, in country towns; the player may work an hour by the key (6 coppers, three hours a day at most), and they remember him.
+- *Seen green, once, on 208cd2bca1:* who stands where and when in three villages, a matter's call goes first, nobody on a feast or in a siege; planted fault caught.
+- *Red then, TW6:* the test's young world (year 5) had no work in 400 days. A crown pays nothing before its chest is over the reserve: in the five nearest towns there were works within a year in 2 of 15 worlds begun in year 5, in 13 of 15 begun in year 50. New Journey begins in year 40 to 150.
+- *Never run:* the gate as it now stands (it begins in year 50), the hour by the key, the pay, being remembered, F5 and F9; nobody has seen a picture.
+- *Left out:* Belorgard itself: all 19 of its people have a post, and taking them would shut stalls or move those who give errands. It wants three or four new day labourers. The lead has asked PR to speak with PEOPLE about the bodies at the work; that letter is not written.
+
 **Next, in this order**
 1. b13: first seeds, `data_tools_ci`, one real F5 and F9 on its library; then it is READY for batch 13.
 2. works-seen: finish (below), join into b13. After it: a player who rules chooses town and work (accepted by the lead, not begun).
