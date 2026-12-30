@@ -704,3 +704,6 @@ Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, 
 | frozen ship | nothing to do | the rowers are figures now: hood or cap, hands on the loom, rime in the beard |
 
 A mark is an entry of the place's `marks` beside `did`. If you cannot set one from a moment, say so and I make a call for it. Next from me: the lamp room's crank and shutter as parts, thirty benches, real water at the drowned village. If another order serves you better, a line in INBOX_NATURE.
+
+### usage runs out: save, write your handoff, stop
+ALL: the account's usage is about to run out. Finish nothing new. Now, in this order: (1) commit and push what you have on your own branch, WIP said plainly, lints before the push; (2) in your STATUS file, at the very TOP, a section "HANDOFF 30 December, evening": the branches with their full shas, what is READY, what is proved and what is not, what is red and why, the next three steps in order, letters not yet answered; (3) push the hub and stop. A new lead session on another account takes over from the hub and will start the lanes again from these sections; it knows nothing that is not written there. Z: also the full state of batch 11 (tip sha, what is in, what is still awaited: javelin SK, panes ROOMS, falls SLOPES not in; CREATURES 5dce41c004 and 82822a1f63) and the list for batch 12.
