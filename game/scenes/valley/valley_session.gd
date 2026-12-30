@@ -1386,6 +1386,12 @@ func slot_has_mount(player_slot: int) -> bool:
 	return false
 
 
+## An enemy lies before the town `sid`, as the whole country has heard (the Chronicle; its market shuts for a stranger when he comes:
+## ValleySiege).
+func besieged(sid: int) -> bool:
+	return bool(_settlement_record_by_id(sid).get("besieged", false))
+
+
 func _settlement_record_by_id(sid: int) -> Dictionary:
 	if chronicle != null and chronicle.has_method(&"get_settlements"):
 		for s_v: Variant in chronicle.call(&"get_settlements"):

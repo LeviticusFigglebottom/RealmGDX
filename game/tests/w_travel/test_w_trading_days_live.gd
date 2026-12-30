@@ -88,7 +88,9 @@ func _sell_all() -> int:
 		var left: Array = _load.keys().filter(func(g: Variant) -> bool: return int(_load[g]) > 0 and sf.goods_of(slot, g) > 0)
 		if left.is_empty():
 			break
-		await _open_stall(pt)
+		var ids := await _open_stall(pt)
+		if _trace:
+			print("    to sell %s at %s %.1f h, %s: '%s' %s shut '%s'" % [str(left), _here_name(), _hour(), pt.get("id", "?"), v.interact_prompt(), str(ids), SettlementServices.of(v).shut_line(pt) if not pt.has("keeper") else ""])
 		for g: StringName in left:
 			while int(_load[g]) > 0 and sf.goods_of(slot, g) > 0:
 				var c0 := _purse()
@@ -329,6 +331,11 @@ func _night() -> int:
 		await D.go_to(b)
 		await D.press(&"interact")
 		await D.frames(3)
+		if not tl.card_open() and "sleep" in _card_ids(v):      # the inn's other key, a step aside: its own card for the night
+			_click(v, "sleep")
+			await D.frames(20)
+			if TownLife.today(v) != day:
+				return p0 - _purse()
 		if tl.card_open():
 			break
 		await D.press(&"ui_cancel")

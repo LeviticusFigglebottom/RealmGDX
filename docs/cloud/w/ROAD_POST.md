@@ -21,7 +21,18 @@ Numbers: `near_over`, `near_history`, `near_not` in `data/world/settlement_rules
 `game/tests/w_travel/probe_w_road_post.gd`: New Journey's own worlds, ten days, 225 copper in the purse, a horse, 19 a day for bed and board taken off, by the game's own words, prices and trades. No valley, no meeting on the road, no walking to the stalls, so it is the kinder side.
 **post** does what the card says and no more (PR's trader). **all** knows every price of every town: nobody can play that, it is the ceiling.
 
-@@TABLE@@
+Clear a day on the mean of ten, copper (seeds 1, 2, 3; then 4, 5, 6, which the numbers were not tuned on):
+
+| World | post, before | **post, now** | seeds 4 to 6 | all, before | all, now | seeds 4 to 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| The Old Empire | 24, 82, 28 | **-3, 53, 8** | 15, 33, 15 | 54, 115, 65 | 27, 62, 30 | 54, 57, 35 |
+| Free Cities | 42, 84, 31 | **20, 21, 29** | 5, 20, 10 | 95, 106, 46 | 72, 31, 46 | 46, 50, 63 |
+| Dark Age | 6, 35, 47 | **7, 27, 46** | 25, 11, 35 | 39, 32, 67 | 21, 37, 69 | 46, 28, 51 |
+| Frontier Colonies | 35, 37, 38 | **5, 33, 5** | 8, 17, 22 | 62, 39, 43 | 34, 42, 30 | 35, 34, 31 |
+| Shattered Provinces | 99, 30, 67 | **58, 19, 34** | 24, 50, 44 | 134, 84, 96 | 89, 65, 57 | 77, 63, 30 |
+| The Wide Country | 37, 47, 125 | **38, 34, 39** | 11, 6, 30 | 71, 103, 168 | 66, 50, 87 | 50, 48, 111 |
+
+Over 75: post 4 of 18 before, 0 of 36 now (highest 58, lowest -3); all 8 of 18 before, 4 of 36 now (highest 111). Best single day of the post: 329 before, 181 now.
 
 @@PLAYED@@
 
