@@ -1,6 +1,6 @@
-# Result 1230_110919_slopes-falls-join_gt6 (part, 1 to come, by GT6)
+# Result 1230_110919_slopes-falls-join_gt6 (complete, by GT6)
 - branch: claude/prod-slopes-falls @ 91fdc23b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_swim_and_needs, test_leap_out, test_kept_ground, test_valley_ground, 11:10 UTC. **What is not named here is free.**
 
@@ -17,6 +17,7 @@ taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_
 | test_kept_ground | 91fdc23b | pass | 193 | 4.9 | 0 |
 | test_valley_ground | 91fdc23b | **FAIL** rc=1 | 177 | 3.3 | 0 |
 | test_valley_ground (the_commit_before) | a22f035c | pass | 124 | 3.3 | 0 |
+| test_falls_footing (the_commit_before) | a22f035c | **FAIL** rc=1 | 405 | 5.1 | 0 |
 
 **test_falls_footing** @ 91fdc23b (rc=1, 478 s)
 ```
@@ -27,4 +28,10 @@ test_falls_footing: 1 FAILED
 **test_valley_ground** @ 91fdc23b (rc=1, 177 s)
 ```
   [FAIL] spray-wet rock round the falls (14 1 m samples)
+```
+
+**test_falls_footing (the_commit_before)** @ a22f035c (rc=1, 405 s)
+```
+FAIL FF1 8 of 62615 places round the falls hold a man (31 looked into); planted, a pit: 9 of 9
+test_falls_footing: 1 FAILED
 ```
