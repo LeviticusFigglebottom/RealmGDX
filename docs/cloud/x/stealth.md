@@ -107,6 +107,9 @@ A loaded game throws the same dice again. The bank's vault keeps its own rule (T
 `tests/life/test_life_locks.gd`, from New Journey, by keys and buttons (what is staged stands at its head; planted: every lock plain, a house full again at once). Two older tests opened
 the back shutter by its dice and now go through the lock's card: `test_town_work_time` WT7 and `test_life_thief_country` TH6; what they ask of the outcome is as it was.
 
+Run on 30 December: `test_life_locks` 15/15 (seed 11), `test_life_thief_country` 10/10, `test_life_law_country` 16/16; the strongbox's own `test_life_lock_purse` as before. `test_life_stealth` SL7
+(how far a run is heard) is red here and was red the same way without this work (at 1f359d52d9).
+
 ## Saves
 
 `PLYR` `town_life` `parts.locks` (rows, keys, hook) and in `valley_law` `thief` a `box_key` and a `by` on what is still to be missed. All optional: old saves load.
