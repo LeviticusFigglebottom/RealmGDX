@@ -174,6 +174,8 @@ func _ears() -> void:
 		var f := p.nearest_foe(14.0)
 		var by := String(f.get("name", f.get("label", "")))
 		note("hurt", by, "%d" % roundi(_hp - h))
+	if h < 0.5 and _hp >= 0.5 and v.player_actor.downed_t < 0.0 and not v.player_actor.dead:
+		p.log_row("he stands at no health", "hp %s, last hit %s, defeats %d" % [str(h), str(v.player_actor.last_hit).left(400), int(v.get(&"_defeat_seq"))])
 	_hp = h
 	var tp: Variant = v.hud.get(&"_target_panel")
 	if tp is Control and (tp as Control).visible:
@@ -654,6 +656,8 @@ func follow_marks(asker_only := false) -> void:
 		if far > 130.0:
 			await p.teleport(at + (v.player_actor.global_position - at).normalized() * 60.0)
 		await folk_round(at, 25.0)
+		if stands_his_ground and not p.nearest_foe(30.0).is_empty():
+			await _clear(next)
 		var pr := await _stand_before(at)
 		if pr == "":
 			note("act", "", "I went to the mark on my map (%s), and there was nothing there for me to do." % next)
@@ -668,6 +672,20 @@ func follow_marks(asker_only := false) -> void:
 		for k: String in now:
 			if not marks.has(k) and not _followed.has(k):
 				_followed[k] = false
+
+
+var stands_his_ground := false      # a fighter: what bars the place his mark names is fought
+
+
+## Fights whatever is near till nothing is, he is down, or he has had enough (under a quarter of his health he goes).
+func _clear(what: String) -> void:
+	for _k in 6:
+		if p.nearest_foe(30.0).is_empty() or v.player_actor.hp < 25.0:
+			break
+		var r := await p.fight(40.0, what)
+		note("act", "", "I fought (%s). Health %d before, %d after%s." % [what, r.hp0, r.hp1, "; I was beaten down" if r.downed else ""])
+		if r.downed:
+			break
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:

@@ -553,6 +553,7 @@ func _run() -> void:
 		_rest[t] = true
 	_ev_n = int(v.session.chronicle.call(&"event_count"))
 	out.meta["kind"] = kind
+	stands_his_ground = kind == "fighter"
 	probe("arrival")
 	open_row(0)
 	await p.go(Vector3(0, 0, -8), 3.0)
@@ -564,7 +565,9 @@ func _run() -> void:
 	await talk_round(3, 60.0)
 	await bed()
 	close_row()
-	for d in range(1, int(opt.days) + 1):
+	var first := _day() - 1
+	while _day() - first <= int(opt.days):         # days of the calendar: a story may take him along for two of them
+		var d := _day() - first
 		open_row(d)
 		_for("errands")
 		if v._is_any_modal_open():
@@ -587,6 +590,7 @@ func _run() -> void:
 			"fighter": await fight_day(d)
 			"trader": await trade_day(d)
 		_for("evening")
+		write_all()
 		await answer_caller()
 		await table()
 		await wait_until(18.5)
@@ -597,12 +601,32 @@ func _run() -> void:
 			await save_and_load()
 		_for("bed")
 		await bed()
+		var on := _day() - first
+		if on == d:                                 # no bed was to be had, or he lay down after midnight: the night is waited out
+			await _night_through()
 		close_row()
 		_followed_reset()
 	print("== DONE %s: wall %d s, errors %d, how %s, clock %s" % [opt.tag, (Time.get_ticks_msec() - wall) / 1000, p.trap.count, str(p.how), p.clock_str()])
 	write_all()
 	await p.finish()
 	quit(0)
+
+
+func _night_through() -> void:
+	var from := _day()
+	for _k in 16:
+		if _day() > from and hour() >= 6.0:
+			return
+		await close()
+		await p.key("N")
+		await p.frames(8)
+		var ids := ValleyRest.of(v).choice_ids()
+		for want: String in ["wait_dawn", "wait_hour"]:
+			if ids.has(want) and await p.press_card(want):
+				break
+		await p.frames(12)
+		await QP.LJ.through_night(self, v)
+		await p.frames(12)
 
 
 ## Marks he has been to are worth another walk after three days; what is no more on the map is forgotten.
