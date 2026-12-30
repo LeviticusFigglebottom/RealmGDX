@@ -81,6 +81,14 @@ func _face(to: Vector3) -> void:
 	pc.cam_pitch = 0.0
 
 
+## Down at the middle of one who lies there, as a player looks at whom he means.
+func _look_down(whom: RigActor) -> void:
+	var pc := inn.get(&"pc") as PlayerController
+	var to := RigActor._middle_of(whom) - pc.actor.global_position
+	pc.cam_yaw = atan2(-to.x, -to.z)
+	pc.cam_pitch = atan2(to.y - 1.6, Vector2(to.x, to.z).length())
+
+
 ## The free floor nearest to his own side, `stop` from `at`: no table or bench in the body, none between the two.
 func _free_beside(a: RigActor, at: Vector3, away: Vector3, stop: float) -> Vector3:
 	var space := a.get_world_3d().direct_space_state
@@ -908,6 +916,8 @@ func _killing() -> void:
 		if man.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(man.global_position, 1.2)
 		_face(man.global_position)
+		if bool(man.call(&"is_down")):            # while another fights him a cut is for who lies there only when he looks down at them (RigActor.pick_fallen)
+			_look_down(man as RigActor)
 		var id0 := pc.actor.fsm.swing_id
 		await _click()
 		swings += 1

@@ -51,6 +51,8 @@ func _lives(key: String) -> bool:
 
 ## Before `at`, looking at it (down at whoever lies there).
 func _before(at: Vector3, m := 1.1) -> void:
+	if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():      # the watch has come up to him meanwhile
+		await _answered()
 	for k in 8:
 		LJ.stand(v, at + Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0)) * m, at)
 		await _physics(3)
@@ -313,6 +315,7 @@ func _after() -> void:
 	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and (a.rig == null or not a.rig.visible), "one body, and no figure of theirs in the town", a.phase)
 	if body.is_empty():
 		return
+	await _answered()                # the watch that comes to him over the dead has its word first: its page holds his hands, as it does a player's
 	for _i in 40:                    # whoever is at his heels has given up first: while they are, the key is the fight's and the prompt says nothing
 		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
 		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
