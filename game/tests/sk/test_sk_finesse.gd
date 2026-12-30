@@ -281,8 +281,8 @@ func _rest(v: LivingValley) -> bool:
 	var r0 := int(v.session.surfaces.player_state(slot).get("rest_count", 0))
 	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	await LJ.walk_to(self, v, door, 0.5)
-	var found := false
-	for r: float in [2.5, 3.5, 4.5, 5.5]:
+	var found: bool = FlagonDoor.of(v).own_hall() and await LJ.stand_for_rest(self, v)      # a journey of the town's own hall: the bed is asked for at the bar
+	for r: float in ([] if found else [2.5, 3.5, 4.5, 5.5]):
 		for k in 12:
 			var a := TAU * float(k) / 12.0
 			LJ.stand(v, door + Vector3(cos(a) * r, 0.0, sin(a) * r), door)

@@ -84,6 +84,11 @@ def test_checked_in_archetypes_meet_the_floor():
 def test_code_reader_finds_every_enemy_and_home():
     c = en.read_code()
     for e in en.load()["enemies"]:
+        if e["kind"] == "townsman":
+            # No camp of the encounters has him: TownFighters gives whoever is struck in the town a fighter's body, by his
+            # own health and strength, and the times of his blow are the data's alone. Asked for here is that somebody does.
+            assert '"brain_id": "%s"' % e["id"] in (en.VALLEY.parent / "town_fighters.gd").read_text()
+            continue
         assert e["id"] in c["enemies"], e["id"]
     assert c["enemies"]["wolf_alpha"]["hp"] == 58.0
     assert c["enemies"]["wolf_runner"]["hp"] == 46.0

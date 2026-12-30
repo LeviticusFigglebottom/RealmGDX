@@ -96,8 +96,8 @@ func _clear() -> void:
 			return
 		for down: bool in [true, false]:
 			var e := InputEventKey.new()
-			e.keycode = KEY_ESCAPE
-			e.physical_keycode = KEY_ESCAPE
+			e.keycode = OS.find_keycode_from_string("Escape")
+			e.physical_keycode = OS.find_keycode_from_string("Escape")
 			e.pressed = down
 			Input.parse_input_event(e)
 			for i in 4:
@@ -177,6 +177,8 @@ func _run() -> void:
 	var turns: Array = [["plain", 3]]
 	if EngineDebugger.is_active() and only != "plain":
 		turns.append(["profiled", 2])
+	if only == "fight":
+		turns = []
 	for turn: Array in turns:
 		for view: StringName in [&"tp", &"fp"]:
 			if only in ["tp", "fp"] and String(view) != only:

@@ -168,7 +168,6 @@ func _run() -> void:
 			for heavy: bool in [false, true]:
 				for view: StringName in [&"tp", &"fp"]:
 					for who: String in (["one", "two", "lying", "far", "none"] if view == &"tp" else ["one"]):
-						seed(3)
 						await _swing(fam, dir, heavy, view, who)
 	for k: String in us:
 		print("SWING COST %-14s %6.0f us a tick, longest %6d (%d ticks)" % [k, float(us[k][0]) / us[k][1], us[k][2], us[k][1]])

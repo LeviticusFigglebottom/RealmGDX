@@ -380,7 +380,12 @@ class _CompassHost extends Control:
 
 
 class _CompassActor extends Node3D:
+	var yielded := false          # what the HUD's lasting line asks of whoever plays (settled_line.gd), as is_down()
+	var sitting := &""
 	var face_yaw := 0.0
+
+	func is_down() -> bool:
+		return false
 
 
 class _CompassCtrl extends RefCounted:

@@ -81,6 +81,7 @@ func _stand(lv: LivingValley, p: Vector3, yaw := 0.0) -> void:
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	lv.player_actor.rotation.y = yaw
 	lv.player_actor.face_yaw = yaw
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Setup only (not a player act): the purse holds `cp`.
@@ -101,6 +102,12 @@ func _wait_hours(lv: LivingValley, hours: int) -> void:
 
 
 const MarketT := preload("res://ui/models/market_trade_model.gd")
+
+
+## The market the stalls of a town of the open country trade at (its prices looked at anew); "" where the town has the valley's own.
+func _mid(lv: LivingValley, sid: int) -> StringName:
+	var rec: Dictionary = lv.session.place_lands.get(sid, {})
+	return SettlementServices.open_market(lv.session.surfaces, rec, lv.session.chronicle, lv.session) if not rec.is_empty() else &""
 
 
 func _besieged_towns(lv: LivingValley) -> Array:
@@ -174,9 +181,10 @@ func _run() -> void:
 				await _frames(3)
 				arrived = t in _besieged_towns(lv) and int(lv.session.active_settlement_id) == t
 				break
-		if not arrived and lv.world.region != null and days >= 10:
+		if not arrived and lv.world.region != null:
 			# SETUP: of the realm's many towns only a few are places of the open country, and no seed promises a siege of one: war is declared
-			# and the hosts made strong until one lies before a town of this country (WarWorlds.besiege, as test_country_war).
+			# and the hosts made strong until one lies before a town of this country (WarWorlds.besiege, as test_country_war). From the first
+			# day on: it waited ten days for a siege of the world's own, and which town that was turned from run to run (GT7, 29 December).
 			for sid: int in WW.towns_near(lv.session.chronicle, home, 8):
 				if sid != home and ValleyWarCampaign.of(lv).in_reach(sid) and WW.besiege(lv.session.chronicle, sid, 900, 30) >= 0:
 					print("  SETUP: %s is besieged by hand" % lv.session.settlement_name(sid))
@@ -215,7 +223,7 @@ func _run() -> void:
 
 	# ---- SHORTAGE: three days on.
 	var surf: ValleySurfaces = lv.session.surfaces
-	var g0 := surf.buy_price(&"grain")
+	var g0 := surf.buy_price(&"grain", _mid(lv, town))
 	await _wait_hours(lv, 24 * 3 + 1)
 	lv.session.sync_all()
 	await _frames(1)
@@ -229,9 +237,26 @@ func _run() -> void:
 	for r: Dictionary in board.get("goods", []):
 		if String(r.get("theme_id", "")) == "grain":
 			chron_grain = int(r.get("shop_buy_cp", 0))
-	var g1 := surf.buy_price(&"grain")
-	_ok("SHORTAGE", "food costs more than the Chronicle's own price under the siege", g1 > chron_grain and ValleySiege.severity(lv.session) > 0.2,
-		"grain %d (Chronicle %d, before %d), severity %.2f" % [g1, chron_grain, g0, ValleySiege.severity(lv.session)])
+	var g1 := surf.buy_price(&"grain", _mid(lv, town))
+	var page := surf.buy_price(&"grain")
+	# The most a stall may ask is four times the usual (GAME_PLAN 4.4): a town whose bread stands there already cannot make it dearer.
+	var most := int(ValleySurfaces.BASE_PRICES[&"grain"]) * ValleySurfaces.MAX_PRICE_MULT_BP / ValleySurfaces.BP
+	var dear := func(p: int) -> bool: return p > chron_grain or p == most
+	# The stalls' own plain price has the season in it, which the Chronicle's board has not: they are held against themselves without a siege.
+	var blind := g1
+	if _mid(lv, town) != &"":
+		ValleySiege.planted_blind_stalls = true
+		ValleySiege.apply_market(lv.session)
+		blind = surf.buy_price(&"grain", _mid(lv, town))
+		ValleySiege.planted_blind_stalls = false
+		ValleySiege.apply_market(lv.session)
+	_ok("SHORTAGE", "food costs more than the Chronicle's own price under the siege, at the town's stalls and on the Market page",
+		dear.call(g1) and (_mid(lv, town) == &"" or g1 > blind or g1 == most) and dear.call(page) and ValleySiege.severity(lv.session) > 0.2,
+		"stall %d (plain %d), page %d (Chronicle %d, before %d), severity %.2f, %s" % [g1, blind, page, chron_grain, g0, ValleySiege.severity(lv.session), str(vs.state().siege)])
+	if _mid(lv, town) != &"":
+		var why := surf.submit(slot, &"buy", {source = &"market", good = &"grain", qty = 1, market = _mid(lv, town)})
+		surf.flush()
+		_ok("SHORTAGE", "the town's own stalls sell nothing either", surf.closed_reason(_mid(lv, town)) != "" and surf.goods_of(slot, &"grain") == 0, "%s %s" % [surf.closed_reason(_mid(lv, town)), why])
 	_set_purse(lv, slot, 500)          # setup: a patron's purse
 	var market := MarketT.new(lv.session, slot)
 	var buy := market.buy("grain", 1)                                      # the Market page's Buy
@@ -257,6 +282,7 @@ func _run() -> void:
 	vs._card.choice_selected.emit("defend")
 	await _frames(2)
 	var vb := ValleyBattle.of(lv)
+	print("  battle: %s %s" % [str(vb.battle.get("why", "")), str(vb.battle.get("troops", []))])
 	_ok("ANSWERS", "DEFEND opens a fight on the field (the militia and the player against an assault party)", vb.is_active() and bool(vb.battle.get("local", false)),
 		vb.status_text())
 	_ok("ANSWERS", "the assault is once a day: ATTACK is not offered again today", not bool((vs.choices(slot).filter(func(c: Dictionary) -> bool: return String(c.id) == "attack")[0] as Dictionary).enabled))

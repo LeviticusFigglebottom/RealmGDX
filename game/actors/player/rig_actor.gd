@@ -240,6 +240,8 @@ var _pending_react := []      # [local_dir, strength] applied when the hit-stop 
 var _clock := 0.0             # local seconds (damage-share window)
 var _damage_by := {}          # attacker actor_id -> [[clock, dmg], ...]
 var _last_hitter := 0
+var _last_hitter_at := -1000000
+const YIELD_FOE_FRAMES := 1800         # half a minute: whoever struck him since is the one he yields to
 # ---- Phase 5 fluid locomotion, landing & damped turning state ----
 var sprint_ramp := 0.0        # linear 0..1 ramp between walk and sprint
 var sprint_blend := 0.0       # smoothstep-eased 0..1 sprint blend
@@ -382,7 +384,12 @@ func is_down() -> bool:
 ## Knocked out, alive, and at the mercy of a player's blade. Not a fellow player (DefeatRules has him), and not a body an
 ## encounter runs (EncounterActor): whoever is struck down there, a companion above all, gets up again by its rules.
 func finishable() -> bool:
-	return downed_t >= 0.0 and not dead and not is_player()
+	return downed_t >= 0.0 and not dead and not is_player() and may_die()
+
+
+## Whether a blow may be the death of him at all (InnNpc: whom the journey still needs is struck down and no more).
+func may_die() -> bool:
+	return true
 
 
 ## A player's edge on him where he lies: what it does adds up. Whether he is dead of it: 30 past his health (15 on the head) as
@@ -435,6 +442,7 @@ func pick_fallen(beset: bool) -> RigActor:
 
 
 const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const FALLEN_NEAR_M := 1.25          # from farther off than this he steps in to strike him
 const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
 
 
@@ -620,6 +628,9 @@ func _press_attack(d: StringName) -> void:
 		if off.length() < room and is_on_floor() and not fsm.is_attack():
 			# He stands over him: a step back first.
 			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
+		elif off.length() > FALLEN_NEAR_M and is_on_floor() and not fsm.is_attack():
+			# He is looked at and a hand's breadth too far: a step in, as far as the room lets him.
+			knock += off.normalized() * minf(off.length() - FALLEN_NEAR_M, 0.6) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing and low_ahead.is_valid() and bool(low_ahead.call()):
 		d = &"overhead"
@@ -3111,6 +3122,19 @@ static func swings_aside(from: Array, to: Array) -> float:
 	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
+static var over_tables := true      # (false: the test's planted fault)
+
+## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
+## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body; or that
+## he sees the struck part with his own eyes, over the edge.
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox, at: Vector3) -> bool:
+	if not over_tables:
+		return false
+	var eye := (rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0)
+	return not HitSweeper.world_blocks(space, eye, hb.centre()) or not HitSweeper.world_blocks(space, eye, at) \
+			or (not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre()))
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
@@ -3121,7 +3145,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb, r.point)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
@@ -3339,6 +3363,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		lst.append([_clock, minf(dmg, maxf(before, 0.0))])
 		_damage_by[attacker.actor_id] = lst
 		_last_hitter = attacker.actor_id
+		_last_hitter_at = Engine.get_physics_frames()
 	var local := global_transform.basis.inverse() * (push + (info.dir as Vector3) * 0.5)
 	_pending_react = [local, 0.6 if not info.heavy else 1.2]
 	_pending_knock += push * float(info.knock)
@@ -3402,7 +3427,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
-	if how == &"dead":
+	if how == &"dead" and may_die():
 		die(push)
 		var share := _damage_share(agent)
 		deeds.emit(CombatDeeds.KILL, agent, [actor_id], global_position, {witnesses = wits, instruments = share,
@@ -3459,12 +3484,18 @@ func find_actor(id: int) -> RigActor:
 
 # ---------- yield, spare, finish, down, die ----------
 
-## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe).
+## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe; 0: whoever struck him
+## last). Kneeling with no foe there is no fight lost: nobody hears of it.
 func yield_to(to: int) -> void:
 	if is_down() or yielded:
 		return
 	if fsm.yield_():
 		yielded = true
+		if to == 0 and Engine.get_physics_frames() - _last_hitter_at <= YIELD_FOE_FRAMES:
+			var foe := find_actor(_last_hitter)
+			to = _last_hitter if foe != null and not foe.is_down() else 0
+		if to == 0:
+			return
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
 		noise.emit(&"yield", global_position)
 
@@ -3509,6 +3540,11 @@ func _down(push := Vector3.ZERO) -> void:
 	_topple(push)
 
 
+## Struck down and not killed, by whoever keeps count of this body's health elsewhere (the encounters).
+func knock_down(push := Vector3.ZERO) -> void:
+	_down(push)
+
+
 func die(push := Vector3.ZERO) -> void:
 	if dead:
 		return
@@ -3533,8 +3569,11 @@ func _topple(push: Vector3) -> void:
 	if is_swimming and swims_lying:
 		anim.swim_limp = 1.0                    # in the water nobody topples: he goes limp and sinks
 	else:
+		anim.lies_as = absi(hash(actor_id * 7919 + roundi(global_position.x * 4.0)))
+		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+		FallRoom.turn(anim, self)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	if not finishable():
 		for hb in _hurt_areas():

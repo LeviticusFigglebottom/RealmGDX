@@ -1089,6 +1089,19 @@ func t_yield_spare() -> void:
 	await _frames(70)
 	Input.action_release(&"yield")
 	check(p.yielded, "holding Y yields")
+	check(p.deeds.last(CombatDeeds.YIELD).is_empty(), "with no foe there it is no fight lost: nobody hears of it")
+	await _frames(5)
+	Input.action_press(&"yield")
+	await _frames(70)
+	Input.action_release(&"yield")
+	check(not p.yielded and p.fsm.state != ActionFSM.State.YIELDED, "holding Y again has him up")
+	var e := d
+	if e.is_down():
+		e.revive(e.global_position, 0.0)
+	p._last_hitter = e.actor_id
+	p._last_hitter_at = Engine.get_physics_frames()
+	p.yield_to(0)
+	check((p.deeds.last(CombatDeeds.YIELD).get("targets", []) as Array) == [e.actor_id], "to whoever struck him it is a Yield deed")
 
 
 ## The controller never writes actor state: every change in a scripted fight arrives as a GameCommand.

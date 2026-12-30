@@ -1153,6 +1153,13 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		_toast_keep_s = duration
 	elif not unread:
 		_toast_keep_s = 0.0
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and text != _place_says and not planted_room_stack:
+		_place_words.push_front(_place_says)      # what a place has to say of itself steps back for anything that happens
+		_place_says = ""
+		_status_toast_timer = 0.0
+		unread = false
+	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
+		return
 	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
 		_toast_waits(text)
 		return
@@ -1175,6 +1182,8 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
 	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
+	if in_the_thick():
+		_said_in_fight[text] = true
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
 	_say_toast(text, duration)
@@ -1202,6 +1211,8 @@ func _toast_rows(text: String) -> int:
 ## With a blade at work the lines stand in the quiet right column, one at a time, and not over the hero and his foe; the others wait.
 const ASIDE_S := 5.0
 var _aside_s := 0.0
+var _said_in_fight := {}                 # what this fight has said: the same line never comes twice while it lasts
+static var planted_fight_again := false  # tests only
 
 
 func in_the_thick() -> bool:
@@ -1212,6 +1223,8 @@ func in_the_thick() -> bool:
 func set_blade(at_work: bool, dt: float) -> void:
 	var was := in_the_thick()
 	_aside_s = ASIDE_S if at_work or _vitals_in_combat else maxf(0.0, _aside_s - dt)
+	if not in_the_thick():
+		_said_in_fight.clear()
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
 	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
@@ -1223,6 +1236,7 @@ func set_blade(at_work: bool, dt: float) -> void:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
 			_toast_waits(lines[i], true)
+		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
 
@@ -1244,9 +1258,77 @@ func _toast_waits(line: String, first := false) -> void:
 	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
 
 
+## He walks into a room under ground: its name, one line and at once; what there is to tell of the place, `more`, comes after it line by
+## line, each no longer than one row, when nothing else is being said and no blade is at work. The name of the room before goes.
+var _place_words: Array[String] = []
+var _place_says := ""                 # the line of it that stands there now
+var _room_said := ""
+static var planted_room_stack := false      # tests only: all of it at once, as before
+
+
+func room_words(room: String, more: Array[String]) -> void:
+	if planted_room_stack:
+		show_toast(" ".join(PackedStringArray([room] + more)))
+		return
+	_place_words.erase(_room_said)
+	drop_toast(_room_said)
+	for t: String in more:
+		for row: String in one_rows(t):
+			if row != _place_says and not _place_words.has(row):
+				_place_words.append(row)
+	var rows := one_rows(room)
+	_room_said = rows[0] if not rows.is_empty() else ""
+	if _room_said == "":
+		return
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text != _place_says or in_the_thick() or _alone_s > 0.0:
+		_place_words.push_front(_room_said)
+		return
+	show_toast(_room_said)
+	_place_says = _room_said
+
+
+func _place_goes_on() -> void:
+	if _place_words.is_empty() or _status_toast_timer > 0.0 or not _toasts_waiting.is_empty() or in_the_thick() or _alone_s > 0.0 or _status_toast_panel == null:
+		return
+	var line: String = _place_words.pop_front()
+	_place_says = ""
+	show_toast(line)
+	_place_says = _status_toast_lbl.text
+
+
+## `text` in pieces that each fill one row of the panel at the most: whole sentences where they fit, else broken at a comma, else at a word.
+func one_rows(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var rest := VoiceWords.say(InputPrompt.fill(text.strip_edges()))
+	while rest != "":
+		if _status_toast_lbl == null or _toast_rows(rest) <= 1:
+			out.append(rest)
+			break
+		var at := {"stop": -1, "comma": -1, "word": -1}
+		var i := rest.find(" ")
+		while i > 0 and _toast_rows(rest.left(i)) <= 1:
+			var c := rest[i - 1]
+			at["word"] = i
+			if c in [".", "!", "?"]:
+				at["stop"] = i
+			elif c in [",", ";", ":"]:
+				at["comma"] = i
+			i = rest.find(" ", i + 1)
+		var cut: int = at["stop"] if int(at["stop"]) > 0 else (at["comma"] if int(at["comma"]) > 0 else at["word"])
+		if cut <= 0:
+			out.append(rest)
+			break
+		out.append(rest.left(cut).strip_edges())
+		rest = rest.substr(cut).strip_edges()
+	return out
+
+
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
 	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_room_said = ""
 	_alone_s = 0.0
 	_status_toast_timer = 0.0
 	if _status_toast_panel != null:
@@ -1270,6 +1352,7 @@ func tick_hud_effects(dt: float) -> void:
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
+	_place_goes_on()
 	var target_on := _target_timer > 0.0 or _target_locked
 	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
@@ -1372,9 +1455,17 @@ func _moved_since_asked() -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
-	var yaw: Variant = (a as Node3D).get("face_yaw")
 	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
-		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+		or absf(angle_difference(_look_yaw(get_parent(), a as Node3D), _ask_yaw)) > ASK_TURN
+
+
+## Where he looks (the key goes by it): the lens; in third person his body stands still while it turns.
+static func _look_yaw(host: Node, a: Node3D) -> float:
+	var pc: Variant = host.get("player_ctrl")
+	if pc is PlayerController and is_instance_valid(pc):
+		return (pc as PlayerController).cam_yaw
+	var yaw: Variant = a.get("face_yaw")
+	return float(yaw) if yaw is float else 0.0
 
 
 ## What changes the prompt's rule itself.
@@ -1477,8 +1568,7 @@ func _sync_prompt() -> void:
 	var actor := actor_v as Node3D
 	asked += 1
 	_ask_at = actor.global_position
-	var yaw_v: Variant = actor.get("face_yaw")
-	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+	_ask_yaw = _look_yaw(p, actor)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
