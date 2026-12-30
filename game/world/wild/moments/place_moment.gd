@@ -10,6 +10,8 @@ extends RefCounted
 ##   use(key)         the key was pressed at that spot
 ##   near(dt, me)     every frame while he is within LIVE_M of its middle: `me` his feet
 ##   chose(id)        he took a row of a card this moment opened with `ask`
+## Its file may say how far off it lives (`live_m`, default 95) and what the place's own body is to know (`shows`: ends, or numbers that are
+## not 0): the body then has "mo_<name>" among what was done there (PoiBody.did), and grows again.
 ## It keeps what is so in whole numbers (`num`, `put`): they lie in the place's shared state, go into the save and come back.
 ## `ready` runs again when the ground under the body has come (another `floor_y`), after an end and after a load: whatever it has worked out before must go then.
 ## It never waits on a timer that a load would lose: what is half done after a load begins again from the last thing kept.
@@ -33,6 +35,8 @@ var half := Vector2.ONE
 var time := 0.0                          # seconds since it was made or loaded
 var _things: Dictionary = {}             # name -> Node3D
 var _made: Dictionary = {}               # name -> what it was made from
+var _herds: Dictionary = {}              # name -> {rows, seen, crowd (null while nobody can see it), species}
+var _many: Dictionary = {}               # name -> Array[Transform3D]
 
 
 func ready() -> void:
@@ -249,6 +253,7 @@ func gone(name: String) -> void:
 		n.queue_free()
 		_things.erase(name)
 		_made.erase(name)
+		_many.erase(name)
 
 
 ## PoiCanvas draws in voxels from its corner; these draw in metres from the thing's foot: a lump, a bar, a box from corner to corner.
@@ -266,6 +271,60 @@ static func box(c: PoiCanvas, role: String, a: Vector3, b: Vector3) -> void:
 
 static func _vox(c: PoiCanvas, p: Vector3) -> Vector3:
 	return Vector3(float(c.cx) + p.x / S, float(c.gy) + p.y / S, float(c.cz) + p.z / S)
+
+
+## One form set down many times in one draw (border stones, prints of hoofs, men at their oars): drawn once as in `thing`, never solid.
+## `put_one` moves a single one; `lies` tells where they are, also without a display.
+func many(name: String, at_all: Array[Transform3D], half_m: Vector2, high: float, draw: Callable, sig := 0) -> void:
+	var key := hash([sig, half_m, high, at_all.size()])
+	if not (_things.has(name) and _made.get(name) == key):
+		gone(name)
+		var n := pm.shape_many(self, name, at_all.size(), half_m, high, draw)
+		node.add_child(n)
+		n.global_transform = Transform3D.IDENTITY
+		_things[name] = n
+		_made[name] = key
+	_many[name] = at_all.duplicate()
+	for i in at_all.size():
+		put_one(name, i, at_all[i])
+
+
+func put_one(name: String, i: int, x: Transform3D) -> void:
+	_many[name][i] = x
+	var n := _things.get(name) as MultiMeshInstance3D
+	if n != null and n.multimesh != null:
+		n.multimesh.set_instance_transform(i, x)
+
+
+func lies(name: String) -> Array:
+	return _many.get(name, [])
+
+
+## Many of one built species (CreatureLibrary) in one draw: a host, a herd, a ghost's horses. `rows` [{pos, yaw, clip, shown?, tint?, coat?,
+## scale?}] are the owner's to change every frame: who is moved walks or runs, who stands does his `clip`. The rows are kept without a
+## display as well, so a test can count them. Drawn as far as `seen` metres.
+func herd(name: String, species: String, rows: Array, seen := 95.0) -> Array:
+	no_herd(name)
+	_herds[name] = {"species": species, "rows": rows, "seen": seen, "crowd": null}
+	return rows
+
+
+func herd_of(name: String) -> Array:
+	return (_herds.get(name, {}) as Dictionary).get("rows", [])
+
+
+func no_herd(name: String) -> void:
+	var h: Dictionary = _herds.get(name, {})
+	if h.get("crowd") != null and is_instance_valid(h["crowd"]):
+		(h["crowd"] as Node).queue_free()
+	_herds.erase(name)
+
+
+## He is carried so far (a deck that moves under him, a horse that bears him): what he stands on moves, and he with it.
+func bear(by: Vector3) -> void:
+	var a := lv.get(&"player_actor") as Node3D
+	if a != null and is_instance_valid(a):
+		a.global_position += by
 
 
 ## A light of a palette role (lamp, ember, glow, crystal ...).
@@ -302,6 +361,8 @@ func beast(species: String, p: Vector3, turn_yaw: float, clip := "stand", scale_
 func again() -> void:
 	for k: String in _things.keys():
 		gone(k)
+	for k: String in _herds.keys():
+		no_herd(k)
 	folks.clear()
 	ready()
 

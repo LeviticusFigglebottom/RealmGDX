@@ -9,7 +9,7 @@ extends RefCounted
 
 const DIR := "surfacing/moments/"
 const LIVE_M := 95.0
-const DROP_M := 120.0
+const DROP_MORE_M := 25.0
 const LIVE_MOST := 3
 const LOOK_S := 0.4
 const REACH_M := 1.7
@@ -86,6 +86,22 @@ static func end_of(doc: Dictionary, n: int, tale: int) -> Dictionary:
 	return r
 
 
+## How far off a kind lives.
+static func live_m(doc: Dictionary) -> float:
+	return float(doc.get("live_m", LIVE_M))
+
+
+## What the place's body is to know of its moment: "mo_<name>" for each of the file's `shows` that is its end, or a number that is not 0.
+static func body_marks(kind: String, pst: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var doc := doc_of(kind)
+	var how := String(end_of(doc, int(pst.get(ENDED, 0)), int(pst.get(TALE, 0))).get("id", ""))
+	for k: String in doc.get("shows", []):
+		if k == how or int(pst.get(PlaceMoment.PRE + k, 0)) != 0:
+			out.append(PlaceMoment.PRE + k)
+	return out
+
+
 static func end_no(doc: Dictionary, how: String) -> int:
 	var ends: Array = doc.get("ends", [])
 	for i in ends.size():
@@ -141,6 +157,8 @@ func tick(p_lv: Node, dt: float) -> void:
 		var m: PlaceMoment = live[id]
 		m.time += dt
 		m.near(dt, at)
+		if not m._herds.is_empty() and pl.bodies.visuals:
+			_draw_herds(m, dt, at)
 	if carried.has("what"):                                  # (his kind tends it on the road: carry(pm, lv, dt))
 		script_of(String(carried.get("kind", "wayshrine"))).call(&"carry", self, p_lv, dt)
 	elif is_instance_valid(_hand):
@@ -152,7 +170,7 @@ func _look(p_lv: Node, at: Vector3) -> void:
 	for id: String in live.keys():
 		var m: PlaceMoment = live[id]
 		var r: Dictionary = pl.bodies.rows.get(id, {})
-		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > DROP_M:
+		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > live_m(m.doc) + DROP_MORE_M:
 			drop(id)
 		elif absf(float(r["floor"]) - m.floor_y) > 0.05:         # its ground came, and it was set down anew
 			_lie(m, r)
@@ -161,7 +179,7 @@ func _look(p_lv: Node, at: Vector3) -> void:
 		return
 	for id: String in pl.bodies.rows:
 		var r: Dictionary = pl.bodies.rows[id]
-		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > LIVE_M or not pl.bodies.is_settled(id):
+		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > live_m(doc_of(String(r["kind"]))) or not pl.bodies.is_settled(id):
 			continue
 		_begin(p_lv, id, r)
 		if live.size() >= LIVE_MOST:
@@ -213,6 +231,8 @@ func drop(id: String) -> void:
 		_asking = null
 	for k: String in m._things.keys():                       # its walls at once: after a load the same thing is set down in the same frame
 		m.gone(k)
+	for k: String in m._herds.keys():
+		m.no_herd(k)
 	if is_instance_valid(m.folks):
 		m.folks.clear()
 	if is_instance_valid(m.node):
@@ -436,7 +456,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
 	if shown:
 		var mats: Array = pl.bodies._mats()
-		PoiBodyStand._meshes(n, made, mats[0], mats[1], LIVE_M)
+		PoiBodyStand._meshes(n, made, mats[0], mats[1], live_m(m.doc))
 		for f: Dictionary in c.flames:
 			var fl := VoxelFlame.new()
 			fl.size = float(f["size"])
@@ -451,3 +471,58 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 			b.add_child(cs)
 		n.add_child(b)
 	return n
+
+
+## The one form of a `many`: a MultiMesh of `n`, an empty one without a display.
+func shape_many(m: PlaceMoment, name: String, n: int, half_m: Vector2, high: float, draw: Callable) -> Node3D:
+	var one := shape(m, name, half_m, high, draw, false)
+	var near := one.get_node_or_null(^"Near") as MeshInstance3D
+	var out := MultiMeshInstance3D.new()
+	out.name = name
+	if near != null:
+		var mesh := near.mesh as ArrayMesh
+		for si in mesh.get_surface_count():
+			mesh.surface_set_material(si, near.get_surface_override_material(si))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = n
+		out.multimesh = mm
+		out.visibility_range_end = live_m(m.doc)
+	one.free()
+	return out
+
+
+func _draw_herds(m: PlaceMoment, dt: float, eye: Vector3) -> void:
+	for name: String in m._herds:
+		var h: Dictionary = m._herds[name]
+		var rows: Array = h["rows"]
+		if h["crowd"] == null:
+			if not CreatureLibrary.has(String(h["species"])):
+				continue
+			var made := CreatureCrowd.make("Herd_" + name, String(h["species"]), [], rows.size())
+			m.node.add_child(made)
+			made.global_transform = Transform3D.IDENTITY
+			h["crowd"] = made
+		var crowd: CreatureCrowd = h["crowd"]
+		crowd.begin()
+		for r: Dictionary in rows:
+			var p: Vector3 = r["pos"]
+			if not bool(r.get("shown", true)) or p.distance_to(eye) > float(h["seen"]):
+				r.erase("_at")                                       # comes back where it is then, not at a run
+				continue
+			if not r.has("_play"):
+				r["_play"] = CreatureCrowd.Play.new()
+				(r["_play"] as CreatureCrowd.Play).phase = fposmod(p.x * 0.37 + p.z * 0.21, 1.0)
+			var step: Vector3 = p - (r.get("_at", p) as Vector3)
+			r["_at"] = p
+			step.y = 0.0
+			var metres := step.length() if step.length() < 2.0 else 0.0
+			r["_mps"] = lerpf(float(r.get("_mps", 0.0)), metres / maxf(dt, 0.001), minf(1.0, dt * 10.0))
+			var mps := float(r["_mps"])
+			var clip := String(r.get("clip", "stand"))
+			if mps > 0.25:
+				clip = "gallop" if mps > 7.0 and crowd.has_clip("gallop") else ("canter" if mps > 4.5 and crowd.has_clip("canter") else ("run" if mps > 2.6 and crowd.has_clip("run") else "walk"))
+			crowd.advance(r["_play"], clip if crowd.has_clip(clip) else "stand", dt, metres)
+			crowd.add(Transform3D(Basis(Vector3.UP, float(r["yaw"])).scaled(Vector3.ONE * float(r.get("scale", 1.0))), p), r["_play"], int(r.get("coat", 0)) % maxi(1, crowd.model.coats.size()), r.get("tint", Color.WHITE))
+		crowd.finish()

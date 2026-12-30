@@ -256,7 +256,10 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 	lv.add_child(pl.bodies)
 	pl.bodies.setup(lv.world, WildPlaces.Terrain.new(), key, shows)
 	pl.bodies.state_of = func(_id: String) -> Dictionary:
-		return {"state": "occupied" if String((pl.wp.places[kind] as Dictionary).get("template", "")) in ["work", "dweller", "camp"] else "intact", "marks": {"did": {}}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "summer"}}
+		var did := {}
+		for k: String in PlaceMoments.body_marks(kind, pl.kept.place("p1")):
+			did[k] = 0
+		return {"state": "occupied" if String((pl.wp.places[kind] as Dictionary).get("template", "")) in ["work", "dweller", "camp"] else "intact", "marks": {"did": did}, "facts": {"war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "summer"}}
 	pl.bodies.set_rows(pl.plan_list)
 	pl.kept.place("p1")[PlaceMoments.TALE] = tale
 	lv.player_actor.global_position = Vector3(0, 0, 30).rotated(Vector3.UP, float(pl.bodies.rows["p1"]["lie"]["yaw"]))

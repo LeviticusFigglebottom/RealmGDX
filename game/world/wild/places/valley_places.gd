@@ -797,6 +797,8 @@ func body_state(id: String, lv: Node) -> Dictionary:
 	for k: String in keys:
 		if k.begins_with(DID) and day - int(pst[k]) < PoiBody.DID_DAYS and day >= int(pst[k]):
 			marks["did"][k.trim_prefix(DID)] = day - int(pst[k])
+	for k2: String in PlaceMoments.body_marks(String(p["poi"]), pst):      # what his moment there left of the place
+		marks["did"][k2] = 0
 	var rites := OldRites.done(String(p["poi"]), pst)     # cloud SK magic: once done, seen for good
 	if not rites.is_empty():
 		marks["rites"] = rites
