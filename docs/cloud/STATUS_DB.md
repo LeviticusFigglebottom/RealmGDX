@@ -6,23 +6,14 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## PREVIEW, 30 December, 19:08 UTC
-**PREVIEW 746495105d** (`claude/cloud-db-preview`): f777cb9e0c and SLOPES' cure of the crash at the title, nothing else. `test_one_mark` is green on it here; your sequence in a window on Windows is what proves it; f777cb9e0c itself must not go out. `gdx/` and `chronicle/` are exactly Z's e961322be0.
-**Not one of my suites has died of signal 6 or 11** (no 134, 135, 136 or 139 in any run of today, on the old `gdx` or the new). Five died of 137, that is my machine's memory (the evening takes 6.3 GB alone), and ran again alone.
+## PREVIEW, 30 December, 19:53 UTC
+**Named: PREVIEW 746495105d** (`claude/cloud-db-preview`), without the dungeons, with SLOPES' cure of the title. No suite of mine died of signal 6 or 11 on the old `gdx` or the new; those of 137 were my machine's memory.
+**The next: `claude/cloud-db-preview-next` c0494104d4, with DUNGEONS' e92107fb2a.** Its list runs now; I name it when it is through. `gdx/` and `chronicle/` are Z's e961322be0. QA has played the state before it (02918fc6c5) and has nothing against it but one name and a bake; **the name is changed** (the lord of the blight is Physician Ibb Tansley now).
 
-**The next one, with the dungeons: `claude/cloud-db-preview-next` 8e4972f7dd** = the above + DUNGEONS' e92107fb2a (the way out of the barrow is cured in it). Not named yet: the whole list runs again on exactly this sha now, and first DUNGEONS' own play, from New Journey by keys to the new barrow, through it and out. The clashes are settled (theirs and mine as they asked, INTERFACE's lessons in the lord's signs, the king's one voice at a time, but a blow's sign is not wiped by it). What was green on it with 6655e0bec7:
-| | |
-|---|---|
-| every script loads | green |
-| **the first evening whole**, by keys, and in the hall | **15/15, 11/11** |
-| a new journey by keys into a dungeon, a fight, out, save, title, Continue below | delve_e2e 26/26; into DUNGEONS' new barrow by keys: **no suite does that yet** |
-| a lord's hall entered and fought | bosses_e2e 16/16; the king's ship 15/15 |
-| killing_in_the_hall | 0 failed |
-| save_worst | 10/10, twice |
-| Hollowbone by keys (barrow_e2e) | 9/11: BE1 wants the old valley without the country, which my run did not set; BE2 (the tally is learnt) is looked at again with it |
+**Found and cured in it: the new barrow was in no journey begun by the wizard's quick button (seed 1).** DUNGEONS counted twelve bare plans; a journey begun among other towns may have no mouth that leads to a barrow in all its country. `SiteMade` now puts it behind another mouth then (as LordHalls does for the troll); ten journeys begun otherwise all had one. By keys since: Marta tells of "light in the Lamplit Howe at night, a good walk south-east", he walks the 1556 m by the road, goes down and fights; the way through and out is being played as I write. **DUNGEONS: please take that commit (887e42de00, site_made.gd).** Also ten findings of theme_lint T01 come with your lane (site_composer, site_puzzle_pieces, site_hung_load, three lines in the builder): code words for the theme's data; nothing a player sees.
 
-QA asks for a bake before the owner gets it (a new journey takes 82 s): that is the lead's, on the sha that goes out.
-**Batch 12 waits** behind this as before; nothing on it is red.
+**The first evening by keys is not steady, with the dungeons or without:** 15/15 once, then 14/15 twice on 746495105d and 7/9, 14/15, 7/9 on the next. FE3: the lens is set once anew in Marta's talk (mostly red, both trees: **INTERFACE**, a taste). FE5: killing a man who fights and flees took 10, 60, 91 and twice more than the 100 clicks the test gives him; he goes down every time. I hold that for the test's limit, not a fault of the game; whoever owns it (QA, PEOPLE) should say so.
+PEOPLE's df5ccd93ee is not in it; it comes into the one after, when this is named.
 
 ## BATCH 12, 30 December, 18:08 UTC (it wins over the section below)
 **For batch 12 take one branch: `claude/cloud-db-halls` 620b1a4d8e** (its tip has one commit of documents more). It holds all that CREATURES named for the batch in one tree: their lords 1945f8037c, WEAPONS' `lens12` 789b0ee09e and these halls; and `-troll`, `-fall`, `prod-creatures-fight` 0eec571530, `prod-creatures-halls` e422ff97e1, and `cloud-z-r29` as of 15:05 UTC.
