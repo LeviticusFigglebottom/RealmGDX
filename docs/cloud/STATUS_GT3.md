@@ -1181,3 +1181,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 14:34 UTC: GT3 takes of 1230_143339_worldgen (b03e855c): test_settlement_dress test_quarter_edge test_settlement_doors test_settlement_planner. Results in RES_1230_143339_worldgen_gt3.md.
 - 2026-12-30 14:39 UTC: GT3 takes of 1230_143848_lens12 (8342a51d): test_big_foe_camera test_hero_framing test_camera_lock_mouse test_tight_camera test_lock_sight. Results in RES_1230_143848_lens12_gt3.md.
 - 2026-12-30 14:46 UTC: GT3 takes of 1230_144518_creatures (f8f9a5a0): test_big_foe_camera. Results in RES_1230_144518_creatures_gt3.md.
+- 2026-12-30 14:46 UTC: GT3 takes of 1230_144518_creatures (f8f9a5a0): test_big_foe_camera. Results in RES_1230_144518_creatures_gt3.md.
