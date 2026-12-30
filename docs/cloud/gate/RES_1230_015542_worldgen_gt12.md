@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **8 pass, 13 not, 12 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_settlement_planner, test_town_duties, test_town_pride, test_settlement_doors, test_settlement_voice.again, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_settlement_tiers.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_settlement_planner, test_town_duties, test_town_pride, test_settlement_doors, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_settlement_tiers.on_base_62c9a3d8, test_settlement_voice.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
