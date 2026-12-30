@@ -22,9 +22,9 @@ Six journeys on foot and six on horseback between two places, W held, the weathe
 | horse | night | 11, hamlet_1 to hub | 1119 m, 112 s | 20 | 17 | 5 | none |  |
 
 **No stretch of two minutes with nothing at all, and no road meeting on any of the twelve.** Half a page:
-- **The road is not empty, it is mute.** He passes 8 to 24 people a way and is told 9 to 19 things, and hardly any of it wants an answer. "Asked" counts every prompt, "Talk to" and "Read the signpost" too.
+- **The road is not empty, it is mute.** He passes 6 to 24 people a way and is told 9 to 19 things, and hardly any of it wants an answer. "Asked" counts every prompt, "Talk to" and "Read the signpost" too.
 - **The emptiest: rain on foot (seed 11), over five minutes; the night on foot (seed 11), over five; frost on foot (seed 11), nearly four at one go; the storm on foot (seed 5), nearly three.** All on foot: in the saddle a way is over in two minutes and nothing falls out of it.
-- **Why** (counted on the last three walks only, the driver could not count before): mostly somebody's words had only just gone (the director waits 110 s after any), then a town less than 380 m ahead, then its own quiet of 210 s. In 12 km it never came to a roll that set somebody down. Before I had counted I held the towns for the main cause; that was wrong.
+- **Why** (counted on the last three walks only, the driver could not count before): mostly somebody's words had only just gone (the director waits 110 s after any), then a town less than 380 m ahead, then its own quiet of 210 s. On those three it never came to a roll; of the other nine I know only that nobody stood there. Each journey was a fresh one, so the 210 s ran from its start: somebody who has played for an hour has them behind him. Before I had counted I held the towns for the main cause; that was wrong.
 - **The weather changes who shelters and what he is told, and nothing of what happens.**
 - **Of the 15 kinds of life beside the road he met four:** camp, a traveller's rest, field work, a shepherd (and traces). More than half of those stood without anybody at them.
 - "People met" is within 30 m whether he sees them or not. The driver prints at most seven of a class a minute, so a rare kind may be missing here.
