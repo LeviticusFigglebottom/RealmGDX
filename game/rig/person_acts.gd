@@ -36,8 +36,8 @@ const _SHELF_R := {wrist = Vector3(-4.4, 12.0, 2.6), out = Vector3(-0.8, 0.3, -0
 const _GLASS_L := {wrist = Vector3(4.4, 1.6, 3.8), out = Vector3(0.7, 0.7, 0.0), pole = Vector3(0.8, -0.4, -0.5)}
 const _SIDE_R := {wrist = Vector3(-6.4, 0.6, 1.0), out = Vector3(-1.0, 0.1, 0.0), pole = Vector3(-0.6, -0.3, -0.8)}
 const _SIDE_L := {wrist = Vector3(6.4, 0.6, 1.0), out = Vector3(1.0, 0.1, 0.0), pole = Vector3(0.6, -0.3, -0.8)}
-const _EDGE_R := {wrist = Vector3(-2.2, 6.2, 4.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(-0.9, -0.1, 0.3)}
-const _EDGE_L := {wrist = Vector3(1.4, 6.2, 4.4), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(0.9, -0.1, 0.3)}
+const _EDGE_R := {wrist = Vector3(-2.2, 5.7, 4.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(-0.9, -0.1, 0.3)}
+const _EDGE_L := {wrist = Vector3(1.4, 5.7, 4.4), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(0.9, -0.1, 0.3)}
 const _PRESS_R := {wrist = Vector3(-4.6, 0.6, 3.2), out = Vector3(-0.3, 0.6, 0.7), pole = Vector3(-0.8, 0.1, -0.7)}
 const _PRESS_L := {wrist = Vector3(4.6, 0.6, 3.2), out = Vector3(0.3, 0.6, 0.7), pole = Vector3(0.8, 0.1, -0.7)}
 const _CLUTCH_R := {wrist = Vector3(-3.4, 9.6, 3.6), out = Vector3(-0.4, 0.3, -0.8), pole = Vector3(-0.9, -0.3, 0.1)}
