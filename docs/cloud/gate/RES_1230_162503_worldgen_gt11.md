@@ -1,6 +1,6 @@
-# Result 1230_162503_worldgen_gt11 (part, 2 to come, 17:07 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 1 to come, 17:12 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **12 pass, 8 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **13 pass, 8 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
@@ -114,7 +114,7 @@ FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more l
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
-Still to come: test_biome_looks (again), test_wide_journey
+Still to come: test_biome_looks (again)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -138,6 +138,7 @@ Still to come: test_biome_looks (again), test_wide_journey
 | test_we_settlement_sky | 93897a24 | pass | 109 | 3.2 | 0 | 1 | 2 |
 | test_region_pages | 93897a24 | **FAIL** rc=1 | 974 | 5.1 | 0 | 1 | 2 |
 | test_db_mouths | 93897a24 | pass | 849 | 3.4 | 0 | 0 | 2 |
+| test_wide_journey | 93897a24 | pass | 461 | 5.0 | 0 | 1 | 2 |
 
 **test_settlement_placement** @ 93897a24 (rc=1, 250 s)
 ```
