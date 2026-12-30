@@ -16,6 +16,8 @@
 
 **test_we_roof_every_km RK1:** nine seeds have more than a kilometre of road without a roof, 4.4 to 12.1 km. Its base run is queued.
 
+**A red of the settlement suites gets its run on 62c9a3d8 instead of a repeat:** they ask plans, which come out alike each time.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_region_sites | 580f8a80 | **FAIL** rc=1 | 337 | 4.1 | 0 | 2 |
