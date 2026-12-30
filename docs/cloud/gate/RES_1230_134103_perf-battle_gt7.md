@@ -1,5 +1,5 @@
 # RES 1230_134103_perf-battle_gt7
-- **FINAL**, GT7, 2026-12-30 17:11 UTC. claude/prod-perf-wake 16816bb61. **Taken by GT7, 13:43 UTC: test_defeat_frame, test_place_shortcuts.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 17:13 UTC. claude/prod-perf-wake 16816bb61. **Taken by GT7, 13:43 UTC: test_defeat_frame, test_place_shortcuts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
