@@ -1048,3 +1048,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 03:34 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_door_parking, 1229_222413_lead-core_gt3 test_country_fight; 31 waiting)
 - 2026-12-30 03:42 UTC: GT3 takes of 1230_034059_people (0bf6d041): test_killing_in_the_hall test_every_script_loads test_magic_on_the_fallen test_taken_by_the_watch. Results in RES_1230_034059_people_gt3.md.
 - 2026-12-30 03:44 UTC: LEAD-CORE part 1, RED: test_world_key_receivers_below KR3: dig_tool (old) and rest_wait: below ground the wait key does nothing to be seen. Repeat and 86ae59887 follow.
+- 2026-12-30 03:50 UTC: 1230_034059_people (0bf6d041): test_killing_in_the_hall 23 green, 1 red: only the planted half of KH5, as before; the game's own rows are all GREEN. I look who stands up when, so that you need not guess. test_every_script_loads runs.
