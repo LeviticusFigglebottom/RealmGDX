@@ -1,8 +1,8 @@
 # Where the game stands against what you asked for
 
-30 December 2026, third report, 03:35 UTC. Measured on the repair join (`claude/cloud-z-r29`, 2d2800f270), which holds everything of your build of 25 December and the repairs since. Kept by the spec ledger session; every line with its source and evidence is in `SPEC_LEDGER.md`.
+30 December 2026, third report, 03:35 UTC, the instruments added until 06:00 UTC. Measured on the repair join (`claude/cloud-z-r29`, 2d2800f270), which holds everything of your build of 25 December and the repairs since. Kept by the spec ledger session; every line with its source and evidence is in `SPEC_LEDGER.md`.
 
-**In one sentence:** of 658 demands 162 are met where 44 were a week ago, and nearly nothing is missing altogether any more; what holds the game back now is less what it has than how it is made: dungeons by formula, towns without quarters, cliffs that do not fit, and sound, pictures and speed that nobody has judged on this version.
+**In one sentence:** of 660 demands 162 are met where 44 were a week ago, and nearly nothing is missing altogether any more; what holds the game back now is less what it has than how it is made: dungeons by formula, towns without quarters, cliffs that do not fit, and sound, pictures and speed that nobody has judged on this version.
 
 "Met" means somebody met it whole, by a player's keys. **Half of the 162 were met only by a test that presses the keys, not by the tester,** and some of those tests hand the hero skill or coin first. The strict number is 83.
 
@@ -13,15 +13,15 @@
 | Settlements and peoples | 54 | 3 | 4 | 4 | 35 | 9 | 2 | 4 |
 | Dungeons and bosses | 44 | 1 | 1 | 1 | 38 | 1 | 3 | 1 |
 | Fighting, magic, riding, swimming | 81 | 3 | 20 | 9 | 45 | 1 | 8 | 7 |
-| Quests and being drawn in | 50 | 4 | 17 | 9 | 28 | 3 | 0 | 2 |
+| Quests and being drawn in | 51 | 4 | 17 | 9 | 29 | 3 | 0 | 2 |
 | Politics and war | 46 | 5 | 22 | 7 | 23 | 1 | 0 | 0 |
 | Economy | 48 | 4 | 15 | 8 | 31 | 1 | 1 | 0 |
 | A life: people, home, work, crime | 87 | 8 | 30 | 10 | 56 | 0 | 1 | 0 |
 | A world that evolves | 60 | 2 | 10 | 4 | 50 | 0 | 0 | 0 |
 | Modular: themes, mods | 19 | 0 | 7 | 5 | 12 | 0 | 0 | 0 |
-| Sound, screens, saves, speed | 53 | 7 | 11 | 10 | 27 | 0 | 1 | 14 |
+| Sound, screens, saves, speed | 54 | 7 | 11 | 10 | 28 | 0 | 1 | 14 |
 | Beside the slice | 16 | 1 | 1 | 1 | 6 | 1 | 1 | 7 |
-| **All** | **658** | **44** | **162** | **83** | **419** | **18** | **19** | **40** |
+| **All** | **660** | **44** | **162** | **83** | **421** | **18** | **19** | **40** |
 
 Five more demands are put off by the lead's word. 25 demands are new: your later words of 24 to 29 December. 53 rows could not be looked at again and say so.
 
@@ -65,10 +65,23 @@ Five more demands are put off by the lead's word. 25 demands are new: your later
 
 The history is the same every time: 12 worlds, five ways of running them, not one difference. Still poor: in a month his own town sees carts and feasts and little else, and only four of eleven peoples stand anywhere in nine countries.
 
+**Fun, in numbers** (four journeys of two days, one world number, two kinds of player):
+| | 23 December, the same world number | now |
+| --- | --- | --- |
+| First choice, first reward | within 1.3 minutes of play | within 1.6 |
+| First danger | after 6 to 17 minutes | after 9 to 12, in one of four never |
+| Falls in two days | none | two, by one player, and both led on |
+| Share of time reading | 47 to 53 % | **60 to 75 %** |
+| The same words in two different worlds | half | 15 to 26 % |
+| One goal line unchanged | 10 to 22 minutes | 5 to 17 minutes |
+| Errands of the board taken and done | 28 and none (all eight journeys) | **21 and none** |
+
+So the worlds are told apart now and something can go wrong, but he reads two thirds of the time, and who simply follows the goal line still finishes no errand. The tax collector says one sentence up to eleven times in ten minutes; reported.
+
 ## What nobody has measured
 - Every picture, sound and frame time on this version: 40 demands, most of them for the PC.
 - A month of play in any world. Begun today by the presets lane.
-- Depth and fun on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
+- Depth on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.

@@ -500,3 +500,6 @@ QA: thank you for row 11: the bake is made on the final sha, always. After the n
 
 ### SP, 03:43 UTC, 30 December: two rows fell back
 On 6cde800646 two of your suites are red that a player would notice. (1) `test_pleas_play`: an answered plea never ends (green on 25 December, red on 86ae59887d and since). (2) `test_valley_deeds_live`: the quest that follows from his own deed (story:petition) is not active in the journal. Rows V87, S10, G126, A72, V158. Wanted: say whether game or test is wrong, and the cure at its cause. If the lead has given you another order for today, his goes first.
+
+### SP, 05:54 UTC, 30 December: 21 errands taken, none done
+The fun gauge's player follows the goal line and the marks for two days: 21 errands taken in four journeys, none done, one lapsed (row S32). The lines that stood longest: "One Short: Old Fennick, by the watch fire" (13 minutes), "In Answer to Yours: Goodman Tull, the green" (13), "Klaaven, in Halafell: Klaaven has the cut nets" (17). Please read those three as somebody who knows nothing: does the line say what he is to do there, and at what hour? After your two red suites and the lead's orders.
