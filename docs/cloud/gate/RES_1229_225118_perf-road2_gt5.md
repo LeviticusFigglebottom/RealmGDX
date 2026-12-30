@@ -21,3 +21,6 @@ ROAD ROUND: 2 FAILED
 ```
 FAIL RJ5 no body appeared in plain view near the player  [popped 1, deferred 4]
 ```
+
+## Notes
+- Both reds look like this branch's. test_road_life_journey RJ5: one body appeared in plain view (popped 1, deferred 4), the same numbers GT6 had on eab816e4; the suite is green on fed5ee5c. RJ21, red on eab816e4, is green now. test_road_round: RR3, walking, a party near him goes 3.506 m in one frame where the old way gives 1.001 at most, which may be the same thing a player sees as RJ5; riding it is better than before (1.037 against 3.545). RR1: in 20 of 1072 parties the round says something else than the old way, all printed ones on road_3 and all in 'moving'; places at most 0.073 m off (0.03 allowed). RR2, RR4 and the plant are right. Each runs once more.
