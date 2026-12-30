@@ -1084,3 +1084,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 05:24 UTC: LEAD-CORE part 1: test_wild_country_places OLD, by chance: 8 of 8 in the repeat, WC6 red in the same way on 86ae59887. Part 1 here: 157 green, 13 red, none of them a new fault of the game; 13 rows with GT10 and GT13.
 - 2026-12-30 05:25 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_wild_country_places.words_waited; 0 waiting)
 - 2026-12-30 05:34 UTC: LEAD-CORE part 1: test_wild_country_places mended by 12 frames of waiting in act_at before the words are read: 8 of 8. GT3 is free.
+- 2026-12-30 05:35 UTC: To GT12, 1230_015542_worldgen: GT3 takes from the end of your list, on the base 62c9a3d8: test_settlement_placement, test_settlement_services, test_we_roof_every_km. Please drop these three unless one runs already.
