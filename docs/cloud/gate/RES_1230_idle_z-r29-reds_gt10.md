@@ -10,6 +10,7 @@
 - **test_life_law on 110e3c59: 22 of 22, twice.**
 - **test_pleas_play_2: still red, the test's**, like its sister.
 - **test_n_bread_eases_e2e and test_prop_collision: still red**, the same rows as on 86ae59887d: old, untouched by the round.
+- Seen once in thirteen runs of that suite and its copy: FE3 "one place for the lens in each conversation" [1, 0, 0] (copy_3 on 0bf6d04134). Not chased.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
