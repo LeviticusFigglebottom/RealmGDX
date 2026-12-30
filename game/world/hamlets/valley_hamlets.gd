@@ -214,6 +214,11 @@ func sync(lv: Node) -> void:
 			if asked:
 				s.quest_log.mark_moot(slot, HamletBook.QUEST + hid, _tick(s), "left", String(run["sum"]))
 		_way_there(lv, s, slot, run, day)
+	for e: Dictionary in b.errands(slot):
+		if String(e["state"]) == "taken":
+			var qid := HamletBook.QUEST + String(e["id"])
+			var to: Variant = (quest_at(lv, slot, qid).get("at", {}) as Dictionary).get("pos", Vector3.INF)
+			s.quest_log.set_objective(slot, qid, HamletBook.errand_objective(e, way_to(lv, to), WildEncounters.hour_of(lv)))
 
 
 func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int) -> void:
@@ -224,8 +229,8 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 	var at := Vector3.INF
 	if String(run["state"]) == "asked":
 		var g := HamletBook.goal(run)
-		s.quest_log.set_objective(slot, qid, HamletBook.objective(run))
 		at = goal_pos(lv, run)
+		s.quest_log.set_objective(slot, qid, HamletBook.objective(run, way_to(lv, at), WildEncounters.hour_of(lv)))
 		if String(g["who"]) == HamletBook.HANDS:
 			words = HamletBook.word("pin_hands", a.merged({"why": g["why"]}))
 		else:
@@ -241,6 +246,17 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 			mk.confirm(slot, ID + String(run["hid"]), "faded", "", _tick(s))
 	elif m.is_empty() or String(m.get("state", "")) == "faded" or String(m.get("words", "")) != words:
 		mk.mark(slot, {"id": ID + String(run["hid"]), "kind": "story", "pos": at, "words": words, "source": NAME, "state": "known", "tick": _tick(s)})
+
+
+const HERE_M := 150.0
+
+
+## Which way that is from where he stands, for the goal line; "" when he is as good as there, or nobody knows.
+static func way_to(lv: Node, at: Vector3) -> String:
+	var hero := _hero(lv)
+	if hero == null or not at.is_finite() or _flat(hero.global_position).distance_to(_flat(at)) <= HERE_M:
+		return ""
+	return _dir(lv, _flat(hero.global_position), _flat(at))
 
 
 ## Where the next step is (QuestWhere): the person where they stand, or where they will stand at their hour; the thing outside.
