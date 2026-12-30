@@ -1,11 +1,11 @@
-# Result 1230_135706_creatures_gt11 (final, 14:17 UTC, by GT11)
+# Result 1230_135706_creatures_gt11 (final, 14:18 UTC, by GT11)
 - branch: claude/prod-creatures-b13 @ a7e889b9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **3 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 13:59 UTC: all four suites.**
 
 - test_beast_warns, test_wild_monsters, test_every_script_loads: green.
-- **test_creatures: all red rows are the seven new bodies, twice the same.** They build and animate; they are larger than the test allows a monster (14,000 triangles if fine, 4,200 if not, 24,000 if `grand`; atlas 448, `grand` 896):
+- **test_creatures: 16 red rows, twice the same: 15 are the seven new bodies, one is BAKED** (43 of 168 creatures are not baked from their present data; GT11b counted 36 on this lane's earlier 1230_005526: a new bake is due). They build and animate; they are larger than the test allows a monster (14,000 triangles if fine, 4,200 if not, 24,000 if `grand`; atlas 448, `grand` 896):
   - giant_scorpion: **44,492 triangles** (over even `grand`) and atlas 608; vrykolakas atlas 480; charcoal_outlaws, dust_devil, harpy_flock atlas 576; bone_coyote 4,892 and satyr_band 10,560 triangles, both over the 4,200 of a body that is not `fine`.
   - MIRROR: middle parts off centre by 0.6 (satyr_band) to 27 voxels (dust_devil); if they are meant crooked, the row needs to know it. **giant_scorpion has a joint that is not mirrored (1.077 voxels)**: that one looks like a slip.
   - **FLOOR: charcoal_outlaws' smoke pot (pot1) hangs 257 mm in the ground at rest.** This a player would see.
