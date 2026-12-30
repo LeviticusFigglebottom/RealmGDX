@@ -2435,3 +2435,9 @@ Tests: test_fix_defeat 23/23 on this sha (the wolf den is now tried by day, DW7,
 
 ### Batch 11: creatures' sha changes
 Batch 11 takes claude/prod-creatures-b11 at 22d835f6ed (not 7a0e9e44eb) once the cloud is green on it. rooms: claude/prod-rooms-r29 will move once more (its pass becomes rooms_rev 2; 1 stays the coming build's Flagon); wait for the new sha before you join it.
+
+### Nothing of 25 December may be lost: the list for batch 11 and 12
+Checked against 5148b1213c, these finished branches are NOT in the join yet (the plan is briefs' LOST_WORK list, here as orders):
+Batch 11, small: cloud-u-r29 df9fd41997, cloud-x-guild 8e0d610c34, cloud-y-fronts 89ad835a9f, cloud-we-mud 46a2b6a00f, cloud-w-worth-wanting (W says merged into theirs: cloud-w-r29-coin when READY), cloud-n-court 7f1dc08c8a.
+Batch 12, with worldgen's number for quarters: cloud-dg-commons-ct 753a9e9ef8 (holds cloud-ct-buildings-ten), cloud-pr-plots with lives2 (new DLLs), cloud-we-daylight (not READY).
+Put them into the trial join on the side branch and name conflicts and whose they are. The round for the owner's build stays untouched by this.
