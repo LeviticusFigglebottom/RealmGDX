@@ -1,7 +1,7 @@
 # RES 1230_idle_z-r29-reds_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 07:19 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
+- **in work, 6 to go**, GT7, 2026-12-30 07:21 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **12 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **13 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 - **CURED: `test_town_fair_day`** (14 of 14: butts, ring, evening, a week on).
 - `test_combat_sys`: ["outlaw_caster.cast", "outlaw_caster.strike", "townsman.strike"]: still so.
@@ -20,6 +20,7 @@
 - **CURED or never fallen: `test_w_court_live`** is green.
 - **Green: `test_w_travel_live`, `test_n_weave_e2e`**: with `test_w_court_live` all three that GT7 expected to fall on 6cde80064 for their own sleep helper stand on the head.
 - Between requests: `test_w_country_run_live` five times and `test_w_collector_live` three times, which turned from run to run on 6cde80064 (n1 to n5 are only numbers).
+- `test_w_collector_live`: green three times of three here. `test_w_country_run_live`: **red once in five**, CR6 again: a trip of eight hours takes 361 minutes on the visible clock (363 the first time), six hours and a little. A copy that reads the clock again a moment later runs six times, to say whether the two hours come late or never.
 
 ## Red
 - `test_combat_sys` rc 1, 34 s, 0 SCRIPT ERROR, peak 3164 MB, 1 beside at start
@@ -58,3 +59,4 @@
 | test_w_collector_live -- n2 | fe6863b68 | pass | 341 | 4.9 | 0 |
 | test_w_country_run_live -- n4 | fe6863b68 | pass | 167 | 5.0 | 0 |
 | test_w_collector_live -- n3 | fe6863b68 | pass | 350 | 4.9 | 0 |
+| test_w_country_run_live -- n5 | fe6863b68 | pass | 143 | 5.0 | 0 |
