@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt4 (part, 05:30 UTC, 4 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988, fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 128 pass, 37 not green; SCRIPT ERROR 9
+- 128 pass, 36 not green; SCRIPT ERROR 8
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. **I go from the beginning (small ones slip ahead); whoever helps takes from row 1088 upwards: name your rows in a RES_1229_222413_lead-core page and I drop them at my next look.** A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
@@ -23,6 +23,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 566 test_war_preset_old, 0 of 2 and a SCRIPT ERROR of the test (test_war_presets.gd:151): the same in every line on 86ae59887d. The crown "A Beset Crown" of this seed is at peace ("If war comes ..."), so the row that wants a war on the card fails and no envoy ever sets out. No earlier verdict on the hub: nobody has said yet whether the preset ought to begin at war (then it is the game's) or the test's seed has drifted.
 - **OLD** row 554 test_war_brought [LATE], 24 of 25: red on 86ae59887d in the same way, and twice here. The test's: to let three hours pass it waits in the Flagon hour by hour (`_flagon("wait_hour")`), but the herald has by then come up to the ruler at the inn's door, the key there means "Hear the herald" and not the rest, so the hours do not pass (once it pressed the key and heard him). Whether the card opens by itself after three hours is therefore not shown by it, right or wrong. Cure: let the hours pass away from the herald, or by the clock (ValleyOrientation.pass_minutes). It was green on 25 December (093efc5f).
 - **OLD** row 662 test_valley_memory_journey MJ3 (the Chronicle's book does not open at the leaf of the stone's event, but at Leafshed, Year 2): the same row with the same page on 9ea60e94, 25 December, which 86ae59887d holds (GT7, RES_1225_111441_z-b9-core_gt7). A player sees it: he asks the book from the carved stone and stands before another year. Nobody seems to have it yet: MQ's or whoever has the chronicle's book.
+- **OLD** row 668 test_wild_country_nests: as it stands no verdict: line 217 asks stats["ms"], which the planner of the dens no longer writes; SCRIPT ERROR, and the test stands idle for ever (46 minutes here; the same on 9ea60e94's descendants, GT7 and GT3 on 25 December). One word: stats.get("ms", 0). A copy with that line mended runs here now for the real verdict.
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
@@ -194,7 +195,6 @@ Row 308 test_db_riddle_reach is green: 77 minutes; its first try was cut by my l
 | row 650: test_town_givers | - | PASS | 367 | 4.7 | 0 | - | 6cde8006 |
 | row 662: test_valley_memory_journey | --fixed-fps 60 | RED (exit 1) | 527 | 4.7 | 0 | - | 6cde8006 |
 | row 698: test_country_horse | - | PASS | 343 | 4.6 | 0 | - | 6cde8006 |
-| row 668: test_wild_country_nests | - | RED (exit -15) | 2972 | 4.6 | 1 | - | 6cde8006 |
 
 row 32: test_bare_foes_aim, the failing lines:
 ```
@@ -650,11 +650,6 @@ row 662: test_valley_memory_journey, the failing lines:
 ```
 FAIL MJ3 the book opens at the leaf where the same event stands under its year  [The Chronicle of Pellaemund / The Empire of Osuric · 17 Ciderfall, Year 5 · 1,277 souls / The treasury holds 30,790 · taxes at 2 in the hundred · no host in the field · at peace /  / Written by Yvain of Halilwyn, scholar of Pellaemund: hard, and proud of it. Holds with the Empire of Osuric. / 25 Leafshed, Year 2 / The missing caravan at Pellaemund came to nothing. May all our troubles learn from it. / Because of this: Leafshed, Year 2 — A missing caravan reaches Pellaemund / 25 Leafshed, Year 2 / A missing caravan
 VALLEY MEMORY JOURNEY: 10/11 passed
-```
-
-row 668: test_wild_country_nests, the failing lines:
-```
-SCRIPT ERROR: Invalid access to property or key 'ms' on a base object of type 'Dictionary'.
 ```
 
 To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988
