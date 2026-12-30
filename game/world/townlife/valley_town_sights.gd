@@ -301,7 +301,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			lv.call(&"sync_modal_input_state", false)
 		return {"ok": true}
 	var mn := ValleyManor.of(s)
-	var owed := TownSights.debt_terms(TownSights.record(s, slot)).get("choices", []).any(func(c: Dictionary) -> bool: return String(c["id"]) == id)
+	var owed: bool = (TownSights.debt_terms(TownSights.record(s, slot)).get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == id)
 	var purse := mn.purse_of(slot) if mn != null else -1
 	var r := TownSights.lay_owed(s, slot, id, purse, WildEncounters.hour_of(lv)) if owed else TownSights.take(s, slot, id, purse)
 	if not bool(r["ok"]):
