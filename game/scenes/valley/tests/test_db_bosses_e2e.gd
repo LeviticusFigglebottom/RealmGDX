@@ -422,6 +422,17 @@ func _fight_site(e: Dictionary) -> void:
 		await process_frame
 	lv.hud.shown_hook = hook
 	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.filter(func(l: String) -> bool: return hoard_told([l])).front() if hoard_told(told) else str(told.slice(-12))))
+	# BE5c: how he fell is one thing to read, at once and alone, with what became of his people; what else there is to tell comes after it
+	var fell_line := DbBossBook.line(live.card, "slain")
+	var k := -1
+	for i in told.size():
+		if k < 0 and told[i].contains(fell_line):
+			k = i
+	var early := told.slice(0, maxi(k, 0)).filter(func(l: String) -> bool: return hoard_told([l]) or l.contains("by hand"))
+	_ok(k >= 0 and early.is_empty() and told.slice(k + 1).any(func(l: String) -> bool: return hoard_told([l])), "BE5 his fall is told on the screen before what he kept: \"%s\"" % (told[k] if k >= 0 else str(told.slice(-12))))
+	var town := String((vw.site_dungeons.state(slot).get("near", {}) as Dictionary).get("name", (vw.site_dungeons.site_for_slot(slot).near as Dictionary).get("name", "")))
+	var word := DbBossBook.line(live.card, "fallen/town")
+	_ok(town == "" or String(SiteAfterLive.news(lv.session, lv.local_slot, town).get("text", "")) == word, "BE5 and in %s the first greeting speaks of him: \"%s\"" % [town if town != "" else "no town near", word])
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim
