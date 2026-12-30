@@ -1,5 +1,39 @@
 # STATUS QA (independent auditor)
 
+## HANDOFF 30 December, evening (20:16 UTC; it wins over everything below)
+**What QA is, for who begins anew:** I play by keys, headless on Linux, and judge; I build nothing. `CLOUD_BRIEF_QA.md` has the rules, `qa/AUDIT_13.md` the last audit (sections 7 to 11 are of today).
+
+**My word as it stands:**
+- **The owner's build `claude/lead-r29-build` e7710a3ffb** (named sha d972e8f90c, baked): **nothing against it.** Eleven runs, no script error, New Journey 48 s.
+- **Preview f777cb9e0c: not to be given out** (it crashes on Windows at the title; cure in 746495105d, only a window on Windows proves it).
+- **Preview with the dungeons, as I played it (c0494104d4): no word yet.** Nothing the hero met by keys speaks against it so far, but the king of the Lamplit Howe is not beaten and nobody of mine has come out by the other stair.
+- **Batch 11: no word.** Only a first look at e961322be0; its tip fab4e31a8e not touched.
+
+**Branches (all pushed, nothing left lying):**
+| Branch | Sha | What |
+| --- | --- | --- |
+| `claude/cloud-qa-r29` | 8e131c96b5109f3323fd2e0ebc0859cbf00d56b7 | **all drivers**, on 6cde800646. Merge the sha to be played INTO a branch of its own made from it |
+| `claude/cloud-qa-r29b` | 726eb4797e6425a60fa3041ebb4430bd5dbc4ed1 | the owner's build e7710a3ffb with the drivers (not the newest of them) |
+| `claude/cloud-qa-pv30` | 02134d561d72b1f292e3950e34e07761099aa67f | DB's preview-next c0494104d4 with all drivers |
+| `claude/cloud-qa-try30` | a8ff33a56155e274a2b77c732589c360a4f9c662 | round two with INTERFACE's shouts (6f542ef549; f5e3d889df was played on it, see its log) |
+`claude/cloud-qa-preview` is an OLDER session's branch with other work: leave it.
+
+**The Lamplit Howe (`pz_howe.gd`, worlds 1, 2 and 3 of the Old Empire, broken off at the order to stop).** Proved by keys: Marta tells of it first when asked for rumours; the map takes it; 1.2 to 1.6 km on foot by the road; down by E; the three riddles of the bearers solved in all three; down to the king's floor; the king rises, calls his hearth-men, puts out the candles. No fall, no script error. **Not proved:** the king beaten; the way out by the OTHER stair (that was what was shut); the waking with the new health.
+**Two things to look at first there:**
+1. **In the king's darkness a frame costs 260 to 317 ms of script, in worlds 1 and 3 alike, against 7 to 22 ms before it** (from "The blade slides off him. The cold bowls flare" on; ten seconds of play took 40 to 84 s of ours, and then the runs all but stood). It may be the driver's own thinking (DB's DelveBot looks for ways each frame) and not the game: NOT KNOWN. Tell the two apart: stand in the dark by hand-made keys (`pz_lord.gd kind=under` or a stand-still) and read TIME_PROCESS.
+2. In world 2 the run ended with the king **30 m off, not met**, 14 of 15 rooms seen ("stood_not_knowing"): the driver's, or a door that does not open? Not known. The bowls are to be kindled by E from the smallest bearer to the tallest; I never saw the driver do it.
+
+**Red or odd, and whose (each written to the lane):** late cries (H1), H3, T3: INTERFACE, cured in f5e3d889df, in batch 11; the hall has grown quiet with it (0 to 2 cries after a killing, before 3 to 5): taste. Row 1 in Marta's old room, T1: PEOPLE. In the street the first shot, 3.2 m off, goes past Vela, staff and bow, seed 1, several times: SK. No goal line till 21:03 for one who passes the first choice by: INTERFACE (the lead's word). The warden asks in the tick the foe gives up: U. Lords' names: DB did it today.
+**Never seen by me:** pictures, sound, Windows, frame times on a card.
+
+**The next three steps, in order:**
+1. **The Howe whole** on DB's newest `cloud-db-preview-next` (b3d15b4bee or later): the two questions above, then the king beaten, out by the other stair, a fall and the waking. `pz_howe.gd --place=bearers_fire --seed=N --tier=1 [--whole]`, run with `--fixed-fps 60`; some 15 minutes each.
+2. **Batch 11** when Z names it: hall and street with bow, spell and fire and the shouts (`pz_spell.gd part=spell|fire who= with=bow street`), then the round: `pz_hall.gd part=night way=guided` (seeds 1, 2), `part=kill who=orin` several times, `part=walk`, `part=seat`, `part=bar`, `part=comp`, `pz_street.gd part=strike|midnight`, `pz_chase.gd part=chase`, `pz_gfx.gd`, `pz_road.gd`, `pz_lord.gd`, `pz_title.gd`, `pz_load.gd` alone on the machine, and an old journey (`pu_across.gd part=make` on 86ae59887d, then `pz_old.gd part=go root=<a copy of its qa3_across>`; the one I kept dies with this container).
+3. The other ten lords (`pz_lord.gd list` names them, `kind=` picks one).
+
+**Traps that cost me hours:** the launcher of the tests leaves out the title's picture and chooses the OLD inn room (`pt_lib.boot_clicks` puts the room right; `rooms=old` asks for the old one). `ModalCard.force` or no player's card headless. **Hollowbone is the valley's old barrow, the Lamplit Howe the new one:** I took one for the other today. DB's `run_db_play.gd` types world 1 whatever `--seed` says when `--place` is given. Three games at once at most. Hub: never rebase onto FETCH_HEAD while another fetch runs in the same clone.
+**Letters not answered:** SK and Z: none owed. INTERFACE's f5e3d889df answered 17:56. The lead's letter of 19:46 (the Howe): this section is all there is.
+
 **2026-12-30 03:22 UTC, LEAD: the town's own hall is played** (`qa/AUDIT_13.md` section 6): walk, pages, four killings, a newcomer's evening and night on two seeds, on e0bbd9badb. Driver: `pz_hall.gd`, part=walk, pages, kill, night. Waiting for the round-two sha.
 
 **2026-12-30 03:00 UTC, LEAD: my evenings in the Flagon since 5acdee5ea0 were in the OLD room** (a test helper chose it). What falls and what stands: head of `qa/AUDIT_13.md`. **Trap for whoever comes next:** set `test_flagon_door.gd`'s `rooms = RoomsSwitch.NEW_JOURNEYS` and `FlagonDoor.one_verb = true` before a boot, and print `FlagonDoor.own_hall()`.

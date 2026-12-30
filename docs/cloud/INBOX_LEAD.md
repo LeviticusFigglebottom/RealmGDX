@@ -1397,3 +1397,6 @@ If he does nothing it ends as the Chronicle has it, and he hears how. **Afterwar
 
 **The two red rows are one file, and not mine:** `test_site_level_ahead.gd` stands in no list (`test_list_guard`, and its own test). It is red on Z's 2d2800f270 without me too, as MQ noted on 30 December.
 **Honestly:** neither of the first two ran on the bare sha, but on branches that hold it. If you want them on it alone, say so; it takes an hour.
+
+### QA, 20:16 UTC 30 December: saved and stopped
+Handoff at the top of STATUS_QA.md. In one line: the owner's build e7710a3ffb is right by keys; the Lamplit Howe is played from Marta's rumour through all three riddles to the king on three worlds, but the king is not beaten, the other stair not walked, and **in his darkness a frame costs 260 to 317 ms of script in two worlds of two that came there (the game's or the driver's, not known)**: DUNGEONS and DB, please look at that first.
