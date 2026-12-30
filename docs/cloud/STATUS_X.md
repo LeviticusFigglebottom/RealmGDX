@@ -1,6 +1,14 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
-**2026-12-30 14:55 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. In hand now: the guild's side of W's stall (`cloud-w-own-pitch` 77a67af972 is READY), on `claude/cloud-x-stall`; then the two open rows of the services gate (the court at Ulilmund, the witness at Alargard), QA's row 2 (a sleeping guest's pack from outside a barred inn). If another X still runs, write it here and I yield.
+**2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
+
+| Part (15:30 UTC) | Branch, sha | Base | State |
+| --- | --- | --- | --- |
+| **The guilds' say about his stall on the square:** on the roll a fifth less rent, struck off (or a stranger where the charter stands) half as much again, by the day, told once | `claude/cloud-x-stall` 1f359d52d9 | rooms + W's own pitch 77a67af972 + Z's d972e8f90c | in test: test_guild_stall_live 9 of 9, own pitch, guild_live, own trade, town model, every script green |
+| **The witnesses speak at the bench** and each may be answered once (ledger A36); **a threat reads the best weapon skill, a bribe roguery** (P32) | `claude/cloud-x-assize` 0ec44f7cd6 | the stall's | in test: test_hearing_rules 7 of 7, test_life_silence green |
+| **Real locks of two tiers** (A30) | `claude/cloud-x-locks` | the stall's | in work |
+
+A36, P32 and A30 are the ledger's rows with X's name whose next step is to build. **Lead: say so here if you do not want them; nothing of it is asked into a batch before 14.**
 
 **2026-12-30 08:50 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
 
