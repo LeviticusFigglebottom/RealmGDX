@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (129 answered, 29 to come, 30 December 02:49 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (130 answered, 14 to come, 30 December 02:55 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_plot_expose, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_sk_traces, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: test_plot_expose, test_town_kinds3, test_town_model. Waiting: THIRD_test_world_key_receivers, test_fair_on_its_feast, test_place_bodies, test_sk_traces, test_town_bank, test_town_blessing, test_town_election_session, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -66,6 +66,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_sk_magic_words | **FAIL** | 1 | 1 | 0 | 0 |
 | test_take_over_anyone | **FAIL** | 1 | 358 | 0 | 0 |
 | test_theme_fantasy_digest | **FAIL** | 1 | 43 | 0 | 0 |
+| test_toll_takers_strike | guard (2700 s) | 124 | 2700 | 0 | 0 |
 | test_town_at_peace | **FAIL** | 1 | 187 | 8 | 0 |
 | test_valley_deeds_live | **FAIL** | 1 | 159 | 0 | 1 |
 | test_world_audio_bridge | **FAIL** | 5 | 51 | 0 | 0 |
@@ -731,6 +732,17 @@ THEME DIGEST: FAIL (0/4 sections identical)
   [FAIL] em 086581a695bd9d28afc20ae422d45ee23517bb094a1d8ba29ace6845d0e9d799 (240 items) expected f8bd41babce4ea983b328bf0630458eb2b7b6d78824451630f0b74d72075e03d
   [FAIL] tg ede0f830560feb0577ea7cab2248e04f66ecaad4fa557267c0317b700eabad19 (53 items) expected 03d25d52bdfb8cbffdf237969e6d2bf09aeeeb20728778d75b955d62b8657dce
 THEME DIGEST: FAIL (0/4 sections identical)
+```
+
+**test_toll_takers_strike** (rc=124, 2700 s)
+```
+(tail)
+INFO leg 2, 530 s: beast_on_kill (3) waits ahead
+INFO leg 3, 603 s: hunters (2) waits ahead
+INFO leg 3, 673 s: patrol (3) waits ahead
+INFO leg 4, 748 s: duel (1) waits ahead
+INFO leg 4, 822 s: pilgrims (2) waits ahead
+INFO leg 6, 1055 s: ghost (1) waits ahead
 ```
 
 **test_town_at_peace** (rc=1, 187 s)
