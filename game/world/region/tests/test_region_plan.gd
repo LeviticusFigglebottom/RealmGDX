@@ -63,10 +63,11 @@ func _initialize() -> void:
 
 
 const REV := RegionSwitch.GROUNDED      # the country every row below asks for, but those that name another
+const GROUND := 3                       # the ground under Belorgard its rows were measured on (ValleySession.home_land_rev)
 
 
 func _plan(seed_v: int, overrides: Dictionary = {}, rev := REV) -> Array:
-	var inputs := RegionPlanInputs.build(seed_v, RegionPlanInputs.demo_settlements(), 0, overrides, "?", rev)
+	var inputs := RegionPlanInputs.build(seed_v, RegionPlanInputs.demo_settlements(), 0, overrides, "?", rev, GROUND)
 	return [RegionPlanner.plan(inputs), inputs]
 
 
@@ -327,7 +328,7 @@ func _run() -> void:
 					"expected %s got %s" % [String(GOLDENS[rev][name]), digest])
 	var shuffled: Array = RegionPlanInputs.demo_settlements()
 	shuffled.reverse()
-	var p_shuf := RegionPlanner.plan(RegionPlanInputs.build(1, shuffled, 0, {}, "?", REV))
+	var p_shuf := RegionPlanner.plan(RegionPlanInputs.build(1, shuffled, 0, {}, "?", REV, GROUND))
 	_check(String(p_shuf["digest"]) == String(plan["digest"]), "[RGN-D4] the order of the settlement records does not matter")
 
 	# ---------------------------------------------------------------- E. seeds
@@ -417,7 +418,7 @@ func _run() -> void:
 			ch.call(&"run_years", 2)
 			var setls: Array = ch.call(&"get_settlements")
 			var focus := int((setls[0] as Dictionary)["id"])
-			var ci := RegionPlanInputs.build(1, setls, focus, {}, "?", REV)
+			var ci := RegionPlanInputs.build(1, setls, focus, {}, "?", REV, GROUND)
 			var cp := RegionPlanner.plan(ci)
 			swept.append(["chronicle old_empire", cp])
 			var cr := _valid(cp, ci)
@@ -431,13 +432,13 @@ func _run() -> void:
 				all_real = all_real and names.has(int(h["settlement_id"])) and String(names[int(h["settlement_id"])]) == String(h["name"])
 				listing += "%s=%s " % [String(h["id"]), String(h["name"])]
 			_check(all_real and int(cp["hamlets"][0]["settlement_id"]) == focus, "[RGN-G3] hub and hamlets are the Chronicle's settlements", listing)
-			var cp2 := RegionPlanner.plan(RegionPlanInputs.build(1, ch.call(&"get_settlements"), focus, {}, "?", REV))
+			var cp2 := RegionPlanner.plan(RegionPlanInputs.build(1, ch.call(&"get_settlements"), focus, {}, "?", REV, GROUND))
 			_check(String(cp2["digest"]) == String(cp["digest"]), "[RGN-G4] the Chronicle-fed plan is deterministic", String(cp["digest"]))
 		ch = null
 	else:
 		_check(false, "[RGN-G1] class Chronicle is registered")
-	var empty := RegionPlanner.plan(RegionPlanInputs.build(5, [], 0, {}, "?", REV))
-	var er := RegionPlanValidator.validate(empty, RegionPlanInputs.build(5, [], 0, {}, "?", REV), {})
+	var empty := RegionPlanner.plan(RegionPlanInputs.build(5, [], 0, {}, "?", REV, GROUND))
+	var er := RegionPlanValidator.validate(empty, RegionPlanInputs.build(5, [], 0, {}, "?", REV, GROUND), {})
 	_check(bool(er["ok"]) and bool(empty["hamlets"][1]["synthetic"]) and int(empty["hamlets"][1]["settlement_id"]) == 0,
 			"[RGN-G5] with no settlements the hamlets are marked synthetic and the plan is still valid", str(er["errors"]))
 

@@ -619,9 +619,13 @@ static func _by_shore(st: Stand, type: String) -> bool:
 ## The well where the ways meet, its trough beside it, both on wet stones with a path to the road.
 static func _well(st: Stand, cr: Dictionary, pave: int, at: Vector2) -> bool:
 	var first := "village_well" if String(cr.get("square_centre", "")) == "village_well" else "roadside_well"
-	for off: bool in [false, true]:                  # on the square, or else just across the way from it
+	var reach := [0.0, 16.0]                         # on the square, or else just across the way from it
+	if st.b.g.cx.design.country_rev >= RegionSwitch.GROUNDED:
+		reach.append(40.0)                           # or farther along: a town with a full square had none at all
+	for far: float in reach:
+		var off := far > 0.0
 		for well: String in [first, "roadside_well"]:
-			var wp := _by_way(st, well, at, off)
+			var wp := _by_way(st, well, at, off, far)
 			if wp.is_empty():
 				continue
 			var p: Vector2 = wp[0]
@@ -734,7 +738,7 @@ static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
 
 
 ## Beside a way, near `at`: [pos, facing the way].
-static func _by_way(st: Stand, type: String, at: Vector2, off := false) -> Array:
+static func _by_way(st: Stand, type: String, at: Vector2, off := false, far := 16.0) -> Array:
 	var h := st.half(type)
 	var best: Array = []
 	var least := INF
@@ -753,7 +757,7 @@ static func _by_way(st: Stand, type: String, at: Vector2, off := false) -> Array
 			for sg: float in [1.0, -1.0]:
 				var o := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x) * sg
 				var p := q + o * (float(w[1]) + h.y + 0.9)
-				if cost < least and (not off or cost < 16.0) and st.can(type, p, -o, 0.8, 0.6, off):
+				if cost < least and (not off or cost < far) and st.can(type, p, -o, 0.8, 0.6, off):
 					least = cost
 					best = [p, -o]
 	return best
@@ -797,6 +801,8 @@ static func _by_door(st: Stand, bd: Dictionary, type: String) -> bool:
 				continue
 			for off: float in [0.3, 0.6]:
 				var p := (bd["pos"] as Vector2) + x * sg * along + f * (own.y + h.y + off)
+				if st.b.g.cx.design.country_rev >= RegionSwitch.GROUNDED:
+					p = p.snapped(Vector2(0.125, 0.125))        # asked where `put` sets it: moved after, net poles stood farther in the lane than allowed
 				if st.can(type, p, f, 0.2, -0.75, true):       # on its own step, a hand's breadth of the lane at most
 					st.put(type, p, f, "wall:" + String(bd["id"]))
 					return true
