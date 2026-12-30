@@ -464,6 +464,37 @@ func structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return _cache[key]
 
 
+## The builder's lawn round a house goes under the eaves and round what stands on it too (a settlement from number 3 on: style `eaves`):
+## it lay there as a bright green slab, with air below its edge where the ground falls. What stands on it goes into the ground in its
+## own stuff instead. The lawn is what the pad's rim is made of; a floor laid level with it inside is something else and stays.
+## All that stands then goes down as deep as the volume does: the footing of two voxels ended in the air at a corner where the ground
+## falls a step, and the slab had hidden it.
+static func _no_lawn(vol: VoxelVolume, lot: Vector3i, gy: int) -> void:
+	var rim := {}
+	var n := 0
+	for x in range(2, lot.x + 2):
+		for z: int in [2, lot.z + 1]:
+			var id := vol.get_voxel(x, gy - 1, z)
+			rim[id] = int(rim.get(id, 0)) + 1
+			n += 1
+	for z2 in range(2, lot.z + 2):
+		for x2: int in [2, lot.x + 1]:
+			var id2 := vol.get_voxel(x2, gy - 1, z2)
+			rim[id2] = int(rim.get(id2, 0)) + 1
+			n += 1
+	var lawn := {}
+	for k: int in rim:
+		if k != 0 and int(rim[k]) * 16 > n:
+			lawn[k] = true
+	for z3 in range(0, lot.z + 4):
+		for x3 in range(0, lot.x + 4):
+			if lawn.has(vol.get_voxel(x3, gy - 1, z3)):
+				vol.fill_box(Vector3i(x3, gy - 2, z3), Vector3i(x3, gy - 1, z3), vol.get_voxel(x3, gy, z3))
+			var foot := vol.get_voxel(x3, gy - 2, z3)
+			if foot != 0:
+				vol.fill_column(x3, z3, 0, gy - 3, foot)
+
+
 ## Uncached and safe to call from worker threads (touches nothing shared but the read-only palette).
 func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return finish_structure(grow_structure(kind, seed_v, ctx))
@@ -562,6 +593,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		# The builders lay a ground pad under the lot. The overworld terrain is the ground: keep only a thin
 		# footing skirt (2 voxels) so the plinth meets the terraces without a coplanar second ground.
 		vol.fill_box(Vector3i(0, 0, 0), Vector3i(lot.x + 3, gy - 3, lot.z + 3), 0)
+		if int(ctx.get("eaves", 0)) > 0:
+			_no_lawn(vol, lot, gy)
 		# Bare pad (lawn, path) goes altogether: where a lot overhangs a terrace it hung in the air as a green slab.
 		for pz in lot.z + 4:
 			for px in lot.x + 4:
@@ -933,7 +966,8 @@ func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge,
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge |
+## fence_post | fence_rail_x (journeys from before the rails, RegionSwitch.rails),
 ## and PostRail's own: rail_post, rail_gate (they go half a metre into the ground; the stout one stands at a gate) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
@@ -1003,6 +1037,15 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			if variant == 1:
 				var fcap := top - 3 + int(VoxelVolume.hash3(2 + variant * 7, 77, 2) * 3.0)
 				p.box(&"flower", 2, fcap + 1, 2, 3, fcap + 1, 3)
+		"fence_post":
+			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 17, 5), pal.groups[&"oak"][0])
+			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][0])
+			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][1])
+			p.vol.fill_box(Vector3i(3, p.gy + 7, 0), Vector3i(4, p.gy + 8, 7), pal.groups[&"plank"][0])
+			p.vol.fill_box(Vector3i(3, p.gy + 13, 0), Vector3i(4, p.gy + 14, 7), pal.groups[&"plank"][1])
+		"fence_rail_x":
+			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][variant % 2])
+			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][(variant + 1) % 2])
 	p.footing()
 	var arr: Array = Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
 	_cache[key] = arr

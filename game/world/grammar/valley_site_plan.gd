@@ -581,14 +581,16 @@ func _bridge_verge(landscape: ValleyLandscapeBuilder) -> void:
 
 
 ## Field boundaries along the roads outside the town: drystone walls in farmland, hedges on the lanes, post-and-rail
-## by the trails where the ground falls away beside them. Runs break for gates every 30 to 45 m and wherever a site or another road is in the way.
+## (`rail`) by the trails where the ground falls away beside them. Runs break for gates every 30 to 45 m and wherever a site or another road
+## is in the way. A journey from before the rails (RegionSwitch.rails) has its `fence` in stretches by the trails and round the town's yards.
 func _boundaries() -> void:
+	var rails := RegionSwitch.rails()
 	for rid in grammar.road_ids():
 		var cls := grammar.road_class(rid)
 		var hw := 3.5 if cls == "arterial" else 1.6
 		var total := grammar.length(rid)
 		for side: int in [-1, 1]:
-			var type := "wall" if cls == "arterial" else ("hedge" if cls == "lane" else "fence")
+			var type := "wall" if cls == "arterial" else ("hedge" if cls == "lane" else ("rail" if rails else "fence"))
 			if cls == "arterial" and side > 0:
 				type = "hedge"
 			var off := hw + (4.0 if cls == "arterial" else 2.5)
@@ -602,8 +604,10 @@ func _boundaries() -> void:
 				var tg: Vector2 = smp["tangent"]
 				var q := p + Vector2(-tg.y, tg.x) * float(side) * off
 				var ok := p.length() > 78.0 and absf(q.x) < 250.0 and absf(q.y) < 250.0 and _clear_of_sites(q, 1.5)
+				if cls == "trail" and not rails and (int(s / 60.0) + (0 if side > 0 else 1)) % 2 == 0:
+					ok = false                      # every other 60 m, so the woods stay open
 				# (a trail's rail stands only before a drop, VoxelOverworld.fences_of: it has no gates to break for)
-				if ok and since > gate_at and cls != "trail":
+				if ok and since > gate_at and not (rails and cls == "trail"):
 					ok = false
 					if since > gate_at + 3.0:
 						since = 0.0
@@ -617,3 +621,15 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
+	if rails:
+		return
+	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open where the roads pass).
+	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
+			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
+		var fa: Vector2 = fr[0]
+		var fb: Vector2 = fr[1]
+		var fp := PackedVector2Array()
+		var fn := int(ceil(fa.distance_to(fb)))
+		for k in fn + 1:
+			fp.append(fa.lerp(fb, float(k) / float(fn)))
+		runs.append({"type": "fence", "pts": fp, "road": "town"})
