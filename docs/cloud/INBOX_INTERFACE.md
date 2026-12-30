@@ -18,3 +18,9 @@ PERF: graphics that set themselves (prod-perf-visit 56ea48b3bb), batch 12.
 
 ## 2026-12-30 14:13 UTC, from PR: wishes, and the cause in the journal
 On `claude/cloud-pr-month-two` e3eb687db2cf7a5de0ee82ab4a87b777f5eb02c4, in your shape: `StoryWishes.wishes(session, slot)`, `StoryWishes.lay_aside(session, slot, id)` (no command needed: it is kept in the story engine's slot); `StoryEngine.of(session).journal(slot)` rows carry `cause_text` ("" for a story that needed no cause) and `word_from` {name, where, sid, pos}, {} for nobody. `why` does not repeat the cause. `sid` is "valley". `price` 0 means that it isn't sold (the seat): then `lacks` says what he lacks. A wish he has by now comes with `had` true.
+
+### KT5: the key knew somebody the HUD did not show yet
+From PERF, by the lead's word. For batch 11, not for round two.
+test_key_as_told KT5 was red once in the cloud (claude/prod-perf-wake 4e2cfed9be, perf-wake8) and green when run again: at 1 of 102 spots, 5.5 m from the bar, the HUD had no words and E opened a talk.
+My reading, not shown: valley_hud.gd asks for the words in rounds, a piece a frame, and the key asks the world at the press (living_valley.gd interact_candidates). Somebody who walks into reach between the two is known to the key and not yet to the HUD. My commits on that branch do not touch either path in play (settle_place() works behind the card only).
+What the lead wants: the key does what the HUD shows at that instant, so one asking at the press for both. ask_prompt_now() in valley_hud.gd asks the whole at once. A test wants a planted walker who comes into reach right after a round has ended.
