@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 4 not green; SCRIPT ERROR 0
 
-**GT4 has the round whole.** To come: test_town_inn_bed plain. (Its two let=1 runs are asked again on try6, 1230_165518, and GT4 has them there.)
+**GT4 has the round whole.** **Final:** test_town_inn_bed plain is green, 9 of 9 (seed 1, The Piper's Rest in Draunbrook). (Its two let=1 runs are asked again on try6, 1230_165518, and GT4 has them there.)
 
 - **test_who_stands_where: green, 4 of 4,** its whole output below.
 - **test_we_settlement_sky: 18 of 25, seven red: SS3, SS11 and SS7 on seeds 1 and 4, SS2 on seed 4.** The rows' own figures point one way: the place has twelve people, 5 and 4 of them out at 11:00, so in the rain 0 and 1 are out where workers are wanted, in the plague 1 of 5 and 1 of 4, and as the storm breaks 3 (seed 4). Too few out of doors for what these rows ask; whether the hamlets should send more out, or the suite should look at a village (the table below has 16 to 38 out there by day), is WORLDGEN's to say. SS7's -1.0 (nobody was seen walking in at all) follows from the same, by reading.
