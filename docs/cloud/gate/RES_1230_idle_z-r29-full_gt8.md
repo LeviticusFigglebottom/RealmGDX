@@ -9,7 +9,7 @@
 
 **GT8's NEW reds of the core round are all green on 11fb704d, one run each. How they got there differs, so that nobody counts four faults of the game:**
 - **test_town_at_peace T5: cured in the game.** Its test changed only for T1 and T2 (it leaves PoiBodyStand out), T5 is judged as before.
-- **test_wild_country_places WC5, WC6: cured in the game;** the test file is the same.
+- **test_wild_country_places WC5, WC6: green here in one run with the same test file, but not cured by it:** a73f4df054, the day's newest commit, finds that the test read the words in the very step he stops in and mends the test. So this too was a row that looked too early, not a missing prompt.
 - **test_valley_deeds_live and test_sk_magic_law ML12: the tests now wait.** The journal is told of a story of the town once a second, and what is said while the staff is at work waits until it rests: by the lanes' own words that is meant, and the old rows looked too early. The quest and the cry do come.
 - test_overhaul_p2_perf_and_viewmodel, 165 of 166: the red one compares the realm_voxel library with its mirrored copy (`dll.realm_voxel_bin_mirror_identical`). This box builds its own Linux library: no verdict, the PC has to say.
 - **test_one_money_word: OLD.** MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". The same words on 86ae59887d.
