@@ -19,7 +19,7 @@
 | Determinism | done | history: 12 worlds, five ways, no difference. The walked town: the same four ways. 60 against 30 frames a second: the two small differences of 23 December (S08), nothing new |
 | Breadth, 9 worlds | done | notices he can act on 15 to 17 a month where it was 0 or 1; 7 to 15 kinds of dungeon; no two presets are one world any more; his own town still sees only carts and feasts |
 | Fun, 4 journeys | done | first danger after 8.6 to 11.5 minutes, never in one; reading 60 to 75 % of play (47 to 53); 21 errands taken, none done; worlds 15 to 26 % alike in words (half before); the collector says one line 5 to 11 times (order to U). Four earlier runs of today are void, reasons in `fun.md` |
-| Depth | runs since 05:53 UTC | some hours; `depth.py --keep DIR` takes up a run that was stopped |
+| Depth | runs since 05:53 UTC | 142 of 175 first points done at 07:55 UTC, then the war, the lord and the siege. Only tests have joined `cloud-z-r29` since 2d2800f270 (a73f4df054), so no row moves |
 
 **`claude/cloud-sp-r29` for Z, no hurry:** only `tools/gauges/`, `tools/spec_ledger/` and `game/tests/gauges/`; no game file, no `chronicle/`, no golden, no cache. Merges clean with the newest `cloud-z-r29`. `data_tools_ci`: 111 of 112 green, four of them only after `scipy` was installed here; the red one is `test_list_guard` over `test_site_level_ahead.gd`, unlisted at 2d2800f270 and listed since. op_lint, signal_fit and public_lint clean. **Not run:** the core list, `overhaul_checks_ci`, the long self-tests of breadth, fun and depth (three plants were tried by hand and caught).
 
