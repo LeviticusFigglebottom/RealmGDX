@@ -1,12 +1,14 @@
-# Result 1229_235501_weapons-round2b_gt6 (part, 3 to come, by GT6)
+# Result 1229_235501_weapons-round2b_gt6 (complete, by GT6)
 - branch: claude/prod-weapons-round2-1229 @ 61241e44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **4 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 1 name(s) not on the branch, not run.
 
 taken by GT6: suites test_every_script_loads, test_wind_mercy_lock, test_fix_defeat, test_defeat_frame, test_town_dead, test_deaths_valley, 00:06 UTC. **What is not named here is free.**
 
 GT6 takes besides, 00:14 UTC: test_throwing; .
+
+- **test_defeat_frame**: DF3 (a frame over 100 ms) is red on 86ae5988 too, 108 ms there, 117 here. **DF1b (the same save, section by section: CRIM/255/valley_court) is red only here;** GT saw this suite green when run once more on 13c50cfa, so it may turn by chance.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -18,6 +20,7 @@ GT6 takes besides, 00:14 UTC: test_throwing; .
 | test_deaths_valley | 61241e44 | **NOT RUN** | 0 |  | 0 |
 | test_throwing [--fixed-fps 60] | 61241e44 | pass | 131 | 4.7 | 0 |
 | test_defeat_frame (old_build) | 86ae5988 | **FAIL** rc=1 | 201 | 4.7 | 0 |
+| test_fix_defeat (old_build) | 86ae5988 | pass | 624 | 5.0 | 0 |
 
 **test_wind_mercy_lock [--fixed-fps 60]** @ 61241e44 (rc=1, 90 s)
 ```
