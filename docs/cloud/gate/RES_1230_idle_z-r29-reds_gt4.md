@@ -12,6 +12,9 @@
 - test_pack_story_play M1: still red, the test counts eight story lines, there are twelve.
 - **test_war_preset_old [OLD]: the fault looks to be the test's, not the game's.** Its finder picks daggerfall_classic, seed 8, crown "beset". I ran that one world three ways on 8622dc8d: when the crown is chosen it is at peace, and the card says so; run on to the opening day the way the finder does it, with nobody joined, a war has broken out (166 days old, terms acceptable); run on with the player joined on that crown, as the real journey does, it is still at peace. So the finder should call player_join before it opens the world. The same seed's "great" crown is at war all three ways and fits the finder's own terms, so there is a world for the test to use. One seed looked at; the test itself I have not changed or rerun.
 - test_valley_memory_journey MJ3: still red, the same row as in the core list (old; the book opens at another year than the stone's event).
+- test_war_brought [LATE]: still red, 24 of 25, the same row (old). The test's: the herald reaches the ruler at the inn's door, the key there means "Hear the herald", so the rest is never asked for and the hours do not pass. Whether the card opens by itself after three hours is still not shown, right or wrong.
+
+**FINAL. All 14 have been run.** Green now: watch_comes, sk_river_keys, news_has_words, town_own_card, pad_first_hour, pack_preset_off_e2e. Still red: ws3_talk, data_packs (needs the bake), world_key_receivers_saddle (differs from run to run), wild_country_nests (hangs), pack_story_play, war_preset_old, valley_memory_journey, war_brought. In this list I saw no red that is new on this join.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
