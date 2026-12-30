@@ -11,6 +11,7 @@
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <cstdint>
 #include <vector>
+#include <atomic>
 
 namespace godot {
 // Native mesh buffers (M2 perf): the mesher appends to std::vectors and copies once into the packed arrays at the
@@ -44,6 +45,7 @@ public:
 	// sky: 8^3-cell occupancy (0..255) and baked openness (0..255), both indexed (y*gz + z)*gx + x
 	Vector3i sky_size;
 	std::vector<uint8_t> occ, sky;
+	mutable std::atomic<int> dbg_w{0}, dbg_r{0};   // DIAGNOSIS ONLY
 	std::vector<int> cover;                       // mark_cover: per column the lowest of the five roofs round it
 	float sample_sky(const Vector3 &p) const;
 	void sky_cell(int cx, int cy, int cz);

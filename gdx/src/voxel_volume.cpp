@@ -295,7 +295,10 @@ void VoxelVolume::sky_cell(int cx, int cy, int cz) {
 // What no snow falls on: the tops of voxels with something solid over them, there and half a metre away on all four sides (a sill under the
 // eaves is open to the wind). The meshes made after this say COLOR.a 0.9 there for 1 (game/shaders/voxel.gdshader); light reads both alike.
 // `all`: it stands in a room, whatever its own shape.
+struct DbgW { const VoxelVolume *v; DbgW(const VoxelVolume *p) : v(p) { int w = v->dbg_w++, r = v->dbg_r.load(); if (w || r) ERR_PRINT(vformat("RACE mark_cover writes a volume that %d write and %d read now, had cover %d", w, r, (int)v->cover.size())); } ~DbgW() { v->dbg_w--; } };
+struct DbgR { const VoxelVolume *v; DbgR(const VoxelVolume *p) : v(p) { v->dbg_r++; int w = v->dbg_w.load(); if (w) ERR_PRINT(vformat("RACE a mesher reads a volume whose cover %d write now", w)); } ~DbgR() { v->dbg_r--; } };
 void VoxelVolume::mark_cover(bool all) {
+	DbgW dbg_guard(this);
 	const int REACH = 8;
 	if (all) {
 		cover.assign((size_t)size.x * size.z, size.y + 1);
@@ -470,6 +473,7 @@ Ref<ArrayMesh> VoxelVolume::build_mesh(const Vector2i &from, const Vector2i &to,
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
 	SurfBuf sb[3];
+	DbgR dbg_guard(this);
 	mesh_region(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
 	mesh.instantiate();
 	commit_surfaces(mesh, sb);
@@ -771,6 +775,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int
 Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const {
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
+	DbgR dbg_guard(this);
 	SurfBuf sb[3];
 	merged_surfaces(from, to, scale, offset, sb);
 	mesh.instantiate();
@@ -783,6 +788,7 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 Array VoxelVolume::mesh_surfaces(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset, bool merged) const {
 	Array out;
 	if (vox.empty()) return out;
+	DbgR dbg_guard(this);
 	SurfBuf sb[3];
 	if (merged) merged_surfaces(from, to, scale, offset, sb);
 	else mesh_region(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
