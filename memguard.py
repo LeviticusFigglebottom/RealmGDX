@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HOLD file = nobody may start. Reckons each running godot at max(rss, its known peak); room is asked for the next job in the queue."""
 import glob,json,os,re,time,subprocess
-W='/home/user/w'; LIM=12.3
+W='/home/user/w'; LIM=13.0
 CP={}
 def peaks():
     pk={}
@@ -36,7 +36,7 @@ while True:
     q=sorted(glob.glob(W+'/q/*.json')); nx=3.0; imp=any(x[0]=='import' for x in what); part=bool(glob.glob(W+'/tc_*.part'))
     if part and not imp: tot+=3.9; n+=1; what.append(('import to come',3.9))        # built, not yet importing: its room is taken already
     try:
-        nx=json.load(open(q[0]))['mem'] if q else 3.0
+        nx=min([json.load(open(f))['mem'] for f in q[:30]]+[4.0]) if q else 3.0      # the runner's own budget stops the big ones
         if imp or part: nx=max([json.load(open(f))['mem'] for f in q[:12]]+[3.3])   # the runner may pass over the first and take a big one
     except Exception: pass
     want=os.path.exists(W+'/PREPWAIT')                                              # an import asks for room: nobody else starts till it has it
