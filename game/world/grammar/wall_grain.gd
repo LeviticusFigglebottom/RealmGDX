@@ -73,7 +73,7 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 					var ul := (x if ez else z) / 2
 					var key := ((k << 10 | y / 2) << 12 | ul) << 1
 					var had: Variant = said.get(key)
-					if had != null:
+					if typeof(had) != TYPE_NIL:
 						tone = had
 					else:
 						tone = _cloud(k, float(ul * 2) + 0.5, float(y / 2 * 2) + 0.5)
@@ -110,7 +110,7 @@ static func work(vol: VoxelVolume, pal: VoxelPalette) -> int:
 						board = 4000 + (y / 6) * 37 + (x / 6) * 11 + z / 6
 					var key2 := ((k << 10 | along / 4) << 20 | board) << 1 | 1      # a board begins at a whole fourth voxel
 					var had2: Variant = said.get(key2)
-					if had2 != null:
+					if typeof(had2) != TYPE_NIL:
 						tone = had2
 					else:
 						var off := int(VoxelVolume.hash3(board, k, 5) * LONG)

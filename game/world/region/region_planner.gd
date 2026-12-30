@@ -1980,6 +1980,8 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 ## Does a town or a city stand on the river? People settle at fords, bridges and landings: nearly every city does, and a town unless it was a
 ## mine, a quarry or a crossing of roads that drew them (rules far.on_river, from country number 5 on).
 func _wants_river(fk: int, rec: Dictionary, role: String) -> bool:
+	if tool_dry:
+		return false
 	var off: Dictionary = rules["far"]["on_river"]["off_share"]
 	var share := float((off.get(role, {}) as Dictionary).get(String(rec.get("founded_for", "")), 0.0))
 	return _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 7) >= share
@@ -2085,6 +2087,7 @@ func _town_bridges(hamlets: Array) -> void:
 
 ## Tools and tests only: these outlying places (0, 1, ...) are founded as villages are, whatever their records say; empty in the game.
 static var tool_villages: Array = []
+static var tool_dry := false            # tests: true = no town asks for the river
 static var tool_alone := false          # tools: true = no hamlets round the villages, to see what they cost
 
 
