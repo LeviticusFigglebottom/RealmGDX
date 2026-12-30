@@ -519,6 +519,18 @@ func _shows_it_twice() -> void:
 			_ok(not bool(rec.alive), "LE18 planted: where health alone counts one great blow ends it all")
 		else:
 			_ok(at_part == [[0, true], [1, true], [2, true]] and not bool(rec.alive), "LE18 no part ends before its own move has come twice, whatever the blow; then the next begins, and at the end he falls", str(at_part))
+	LordEvent.planted_cut_short = false
+	var stuck := _mount()
+	var m0 := stuck.best.world_to_cell(stuck._centre_world())
+	stuck = _begun(m0, m0 + Vector3(40, 0, 0))
+	var sr := stuck.boss_rec()
+	_tick(stuck, 0.1)
+	stuck.best._damage_occupant(sr, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+	var held := stuck.fight.phase == 0
+	_tick(stuck, 24.0, func() -> bool:
+		stuck.event._shown_own = 0                        # (his move never comes, whatever the reason)
+		return not stuck.event.owes())
+	_ok(held and not stuck.event.owes(), "LE18 and where his move does not come he can be hurt again after %.0f s" % LordEvent.OWES_AT_MOST_S)
 	LordEvent.planted_cut_short = true
 	# LE19
 	var bl := _mount()

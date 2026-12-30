@@ -261,6 +261,11 @@ func _roost() -> void:
 				shot += 1
 			if ev.mode == "ground":
 				break
+		if hits > 0:
+			LordEvent.planted_cut_short = false
+			_tick(bl, 0.2)
+			_ok(not ev.owes() and not rec.has("hp_floor"), "RO7 and shot down before its second pass it owes nothing more: it can be hurt again")
+			LordEvent.planted_cut_short = true
 		if hits == 0:
 			var burning := bl.hazards.filter(func(h: Dictionary) -> bool: return String(h.kind) == "fire").size()
 			_ok(up and shades == 2 and burning > 10 and hero.vitals.max_hp - hero.vitals.hp < 6.0 and ev.mode == "ground" and (rec.cell as Vector3).y < mid.y + 10.0, "RO6 up; twice a shade and then fire along it, which stays; beside it nobody burns; then it lands", "up %s, %d shades, %d places burn, lost %.0f, %s" % [up, shades, burning, hero.vitals.max_hp - hero.vitals.hp, ev.mode])

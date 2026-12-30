@@ -328,8 +328,7 @@ func _breath_over(rec: Dictionary, now: float) -> void:
 
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
-	_shown_own = 0
-	rec.erase("hp_floor")
+	_new_part(rec)
 	if mode in ["breath_in", "breath_out"]:
 		mode = "ground"
 		rec["db_seated"] = false
@@ -406,6 +405,7 @@ func _flies(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 
 func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 	_drop_shade()
+	_let_off = _let_off or String(live.fight.phase_row().get("own", "")) == "pass"      # (it flies once in a fight: brought down, it has shown what it had)
 	_show(rec, "")
 	rec.erase("aloft")
 	rec.erase("flies")

@@ -436,7 +436,14 @@ static var planted_cut_short := false    # (test: the parts end by his health al
 
 func owes() -> bool:
 	var row := live.fight.phase_row()
-	return not planted_cut_short and String(row.get("own", "")) != "" and _shown_own < int(row.get("shows", 2))
+	return not planted_cut_short and not _let_off and String(row.get("own", "")) != "" and _shown_own < int(row.get("shows", 2))
+
+
+func _new_part(rec: Dictionary) -> void:
+	_shown_own = 0
+	_let_off = false
+	_at_floor = -1.0
+	rec.erase("hp_floor")
 
 
 func _saw(move: String) -> void:
@@ -457,11 +464,19 @@ func _keeps_on(rec: Dictionary) -> void:
 			by_deed = false
 		return
 	rec["hp_floor"] = ai.max_hp * ends
-	if ai.hp <= ai.max_hp * ends + 0.5 and _back.is_empty():
-		_bled = 99
+	if ai.hp <= ai.max_hp * ends + 0.5:
+		if _back.is_empty():
+			_bled = 99
+		if _at_floor < 0.0:
+			_at_floor = live.best.sim_time
+		elif live.best.sim_time - _at_floor > OWES_AT_MOST_S:      # it does not come, whatever the reason: nobody hews at one who cannot be hurt
+			_let_off = true
 
 
 var _deed_due := false
+var _let_off := false                    # this part owes nothing more
+var _at_floor := -1.0
+const OWES_AT_MOST_S := 20.0
 
 
 ## Has he an answer to one who runs after him?
@@ -658,9 +673,8 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 ## A later phase begins (DbBossLive._phases): one that `tears` has him pull the nearest pillar out; its roof holds a while yet.
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
-	_shown_own = 0
+	_new_part(rec)
 	_deed_due = false
-	rec.erase("hp_floor")
 	if not _back.is_empty():
 		_back = {}
 		rec["db_seated"] = false

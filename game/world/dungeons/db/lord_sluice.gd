@@ -368,8 +368,7 @@ func let_go(_result: String) -> void:
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_show(rec, "")
-	_shown_own = 0
-	rec.erase("hp_floor")
+	_new_part(rec)
 	_own = ""
 	turns = maxi(turns, live.fight.phase)
 	rec["db_seated"] = false
