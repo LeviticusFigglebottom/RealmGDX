@@ -183,7 +183,8 @@ func _channel(whole: bool) -> void:
 		rows.append(Transform3D(Basis(Vector3.UP, _way + PI * float(q % 2)), p))
 	many("channel", rows, Vector2(2.9, 1.5), 0.6, func(c: PoiCanvas) -> void:
 		for k in range(c.vk(-1.2), c.vk(1.2)):
-			c.fill("dark" if c.h(k, 1) < 0.5 else "water", c.vi(-1.9) + int(c.h(k, 2) * 3.0), c.gy, k, c.vi(1.9) - int(c.h(k, 3) * 3.0), c.gy, k)
+			for i in range(c.vi(-1.9) + int(c.h(k, 2) * 3.0), c.vi(1.9) - int(c.h(k, 3) * 3.0) + 1):      # in patches: by whole rows it was a railway
+				c.fill("dark" if VoxelVolume.value_noise(float(i) / 5.0, float(k) / 7.0, 11) < 0.62 else "water", i, c.gy, k, i, c.gy, k)
 		for s: float in [-1.0, 1.0]:
 			for q2 in 3:
 				lump(c, "snow", Vector3(s * (2.1 + 0.2 * float(q2 % 2)), 0.08, -0.9 + 0.9 * float(q2)), Vector3(0.45, 0.14 + 0.08 * float(q2 % 2), 0.5), 0.3))

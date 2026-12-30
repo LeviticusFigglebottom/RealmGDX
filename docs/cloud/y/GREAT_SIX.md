@@ -39,3 +39,22 @@ Ends: he lets them go (a channel through the ice for good, open water at its end
 
 # How each is proved
 As every moment (`MOMENTS.md`, "How each is proved"): the stage plays all three tales and sets every end; the journey by keys plays the first tale from New Journey with a wrong step, F5 and F9 half way, F5 and F9 after the end, and the next town's words. A great one besides: **its event is broken off once by F9 and begun again.**
+
+# As built (30 December, `claude/cloud-y-great`)
+
+Where a kind stands: `game/world/wild/moments/kinds/<kind>.gd`, its words and numbers `data/surfacing/moments/<kind>.json`, its walkthrough `game/tests/wild/moments/<kind>.gd`. Pictures (llvmpipe / NOT GPU-verified): `y/moments/great_a.jpg`, `great_b.jpg`.
+
+| place | what differs from the design | ends | tales |
+|---|---|---|---|
+| battlefield | 21:00 to 3:00; the captains' words hint at the gaps on the stone | home, finish it, march with me | no order came; the two orders were swapped; there was a truce, its paper in the pole's cap |
+| kurgan | her look leads to the first stone; the lent horse belongs to the moment, no stable or save knows of it | won, beaten well, held the stirrup | the lord who never lost; his daughter; the horse without a rider, which stops at two stones and wants a hand |
+| lighthouse | the oil by day at a walk; the crank on the click of the pawl; the beam lies where he looks when he sets the shutter. Inland the ship is a lantern in the dark, and nothing lies there afterwards | saved, seen, lost | the grain ship; the ship lost every year; the ship without a light |
+| chalk horse | the eye lies at the foot of the hill, the slope is too steep by night; three people on the way each know a part of the name | home, free, sulks | one is led at a walk, one must be waited for, one follows only who runs |
+| drowned village | the country lays no water there, and the land cannot be dug: the moment brings its own shallow sheet, and the houses rise as it sinks. Whoever stays is set down on the bank | told, kind, supper | the dyke opened on purpose; the child on the roof; they know, and are sorry for him |
+| frozen ship | one straight way of 80 m at the most over even, empty ground, shorter where the land is wrong; she carries him as a boat does | went, home, sit | home; they do not know; the empty bench |
+
+**What the others could make better, first things first**
+- **NATURE:** a ship of 24 m with thirty benches and a clear lane before her bow; real water under the drowned village; the lamp room's crank and shutter as parts; a proper ship and a wreck for the reef; slabs that open in the kurgan; border stones; a socket in the captains' stone; red poppies.
+- **CREATURES:** a great white horse with a slow gait; a rider who sits (now a stiff figure); rowers with a real stroke; a spear at rest and a head that turns for the hosts; villagers who walk and go indoors.
+- **AU:** two hosts breathing; hoofs under the earth and very heavy hoofs; a steppe horn; a bell under water; thirty oars in time; the crank's click; a hull on rock, far off.
+- **PERF:** two hundred soldiers drawn took 510 to 550 µs a frame here, on a software renderer's box; to be measured on the PC.
