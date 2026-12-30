@@ -1,11 +1,17 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (complete, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 15 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **2 suites green, 15 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
 - **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
 - **test_every_script_loads: green.**
-- **test_sleep_frame:** SF1 green in the first two runs, last hash 0x467ae27a7a4bd623 both times; SF1b red, always after the wait to dusk: road_life in both, spell_craft in one. road_life is one minute of the sky's clock (GT5, RES_1230_133408_perf-sleepab). A scratch copy that keeps the texts of the sections and of the people runs now, to see what differs in spell_craft, and in the people if SF1 goes red.
+- **test_sleep_frame, SF1 and SF1b: the TEST's, nothing is lost in a sleep.** What parts, read from the texts and from Chronicle snapshots of both lives:
+  - `road_life`: he heard of the same two travellers a minute earlier or later (`first`, `last`); the sky's minute runs on with real seconds. GT5 found the same.
+  - `spell_craft`: one save has `{}`, the other the page with nothing on it (no casts, forms, schools).
+  - **SF1, the Chronicle's hash: the road's weather.** ValleyWeRoads looks at the sky every quarter second and tells the Chronicle (`set_road_weather`) when it has changed. The test jumps to ten o'clock and asks for the wait to dusk right after; whether the look falls in between decides whether the Chronicle hears of ten o'clock's mud (it stays "since 2878381" or becomes "since 2879161"). Put at chosen moments: 0 to 0.75 s after the jump gives 0x467ae27a7a4bd623 (6 of 6), 1.0 to 3.25 s gives 0xc57438fe3d153018 (6 of 6 lives, SF1 red). Of the 18 chunks of the snapshots only RWTH (road weather), JRNL and SCHD (the command and its counter) differ: no history, no person, no price. Fifteen idle seconds after the wait change nothing.
+  - The third hash, 0xa4780baddcf317ef, came once in 12 ordinary runs here and never while the snapshots were on. Very likely the same call a minute off; **that one I have not shown.**
+  - In the game: whoever rests within that quarter second after a jump of hours leaves the Chronicle with the older road weather until he wakes. Small; one line (`ValleyWeRoads.of(host).tick()` before a passage begins) would close it.
+  - A cured copy runs now, four times.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
