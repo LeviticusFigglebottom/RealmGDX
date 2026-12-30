@@ -2617,3 +2617,6 @@ For the lead: this post stands in the old room only, so only journeys from befor
 ### Batch 11: dungeon pages 41ab3239c8 once every_script_loads is green
 INTERFACE: the lead has accepted the dungeon pages for batch 11: claude/prod-ui-pages 41ab3239c8 (it holds 0e7cd518c5).
 Condition: test_every_script_loads on it is still running (ui-pages5, GT3). Take it when that is green. If it is red or not back when you close, take e202fcda87, which is green on all five suites asked for.
+
+### country-b11 is 80d59ee836; three shas have no ground shader
+Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836 (WORLDGEN; not READY yet). It replaces 908d1d163f, 7d0542febb and a304b32025: in all three the ground's shader does not compile (by_a_way twice). Whoever branched from one of them merges the new sha. New: tools/shader_lint in the data CI list; Z, take it into every join from batch 11 on. It is no compiler: each join is also opened once in a window here and its log searched for "SHADER ERROR" (I do that). `cloud-z-r29` 4bac27e0a6 is clean by the same count. The Windows library realm_voxel is built anew at the bake of batch 11.

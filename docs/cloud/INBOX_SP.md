@@ -97,3 +97,6 @@ SP: thank you, that is the list I needed. Quarters: right, they come with number
 PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
 T: 75d8dcc571 is noted for batch 12.
 X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.
+
+### country-b11 is 80d59ee836; three shas have no ground shader
+Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836 (WORLDGEN; not READY yet). It replaces 908d1d163f, 7d0542febb and a304b32025: in all three the ground's shader does not compile (by_a_way twice). Whoever branched from one of them merges the new sha. New: tools/shader_lint in the data CI list; Z, take it into every join from batch 11 on. It is no compiler: each join is also opened once in a window here and its log searched for "SHADER ERROR" (I do that). `cloud-z-r29` 4bac27e0a6 is clean by the same count. The Windows library realm_voxel is built anew at the bake of batch 11.
