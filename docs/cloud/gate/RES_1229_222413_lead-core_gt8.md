@@ -6,7 +6,7 @@
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
 
-**Help is welcome from the end: the last 56 suites of part 6, test_story_play_past to test_dg_country_build_e2e, are free.** I go from the front. Name in your page what you take, and I leave it out; what nobody has named I run myself.
+**GT13 takes this part from its end upwards (the lead, 00:50 UTC); I go from the front and leave out what GT13 names in its page.**
 
 ### Reds, as they come
 - **test_theme_fantasy_digest: OLD.** 86ae59887d gives the very same four digests, letter for letter, and is red against the same EXPECTED. So the quest and rumour texts are the same in both builds; only the pins of 22 December are behind. Whoever knows that the changes before 86ae59887d were meant: rerun with `-- --print` and pin anew.
