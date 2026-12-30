@@ -1,5 +1,5 @@
 # RES 1229_181704_weapons_gt7
-- **FINAL**, GT7, 2026-12-30 16:55 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 16:56 UTC. claude/prod-weapons-r29 e642390ab. **Taken by GT7, 18:17 UTC: test_wind_mercy_lock, test_blood, test_bow_draw, test_fight_by_keys, test_combat_rules, test_combat_profiles, test_projectile_aim, test_shot_as_drawn, test_sk_finesse, test_near_miss, test_bout_and_guard, test_wild_hunt_journey.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **11 green, 6 red.** SCRIPT ERROR lines: 11. Orphan or leak lines: 5 suites.
 
