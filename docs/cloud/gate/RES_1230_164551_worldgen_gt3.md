@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 2 to come, 17:52 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 1 to come, 17:53 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_city_day, test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -113,12 +113,19 @@ FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 
 **looks, animals, services, voice: green.**
 
-5 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: none
+**test_quarter_edge_places: QP1 red, 10 faults** (10 in 1230_162503 too), uncut:
+
+```
+FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+```
+
+5 pass, 7 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
 | test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
+| test_n_city_day | **red** | 128 | 3.2 | 2 |
 | test_quarter_edge_places | **red** | 760 | 3.3 | 2 |
 | test_quarters | **red** | 298 | 3.3 | 1 |
 | test_settlement_animals | PASS | 169 | 3.2 | 1 |
@@ -133,6 +140,13 @@ MY_STRAY_FILE_not_the_commit:
 ```
 SCRIPT ERROR: Parse Error: Could not resolve super class path "res://world/nature/tests/test_falls_footing.gd".
 FAIL ES0 3753 scripts load  [res://world/nature/tests/zz_gt3_falls_solve.gd]
+```
+
+test_n_city_day:
+```
+  [FAIL] CD4 a dearth: 0 stand in line before the baker's at a quarter to eight -- nearest two inf m apart; planted: 0
+  [FAIL] CD4 a curfew: the last who had far to go are home by eleven, the watch alone is about, and that twice as strong -- 2 others at ten, 3 at eleven, 17 of the watch; without one 96 are out at half past nine
+  [FAIL] CD4 a cloudburst: nobody without a duty stands in it, and each of the 54 at work goes into his own shop, not home -- 54 there, 0 stand in the street; the hungry stay in their line: 0
 ```
 
 test_quarter_edge_places:

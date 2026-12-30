@@ -1,7 +1,7 @@
-# Result 1230_173632_worldgen_gt3 (final, 17:52 UTC, by GT3)
+# Result 1230_173632_worldgen_gt3 (final, 17:53 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try2 @ f00ba0355; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Dropped at the lane's word: 1230_175015 (ad3057bb0c) replaces this, and I run it there.** The mended copy drew all four journeys but dark_age before that; its plans are not sent.
+**Dropped at the lane's word: 1230_175015 (ad3057bb0c) replaces this, and I run it there.** The mended copy drew the plans of all four journeys without a script error; they are not sent, as ad3057bb0c gives them anew. Its test_every_script_loads I stopped half way.
 
 **f00ba0355b does not load** (1803 SCRIPT ERROR lines, all from the first), so nothing here is the commit's own verdict:
 
@@ -53,16 +53,9 @@ index 99e0c61d7a..0659a899a6 100644
  	for pr: Array in rule.get("props", []):
 ```
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
-| MENDED_COPY_of_test_every_script_loads | **red** | 109 | 3.0 | 2 |
 | MENDED_COPY_of_zz_plan_dump.part1 | PASS | 199 | 3.2 | 2 |
 | MENDED_COPY_of_zz_plan_dump.part2 | PASS | 204 | 3.3 | 2 |
-
-MENDED_COPY_of_test_every_script_loads:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-```
