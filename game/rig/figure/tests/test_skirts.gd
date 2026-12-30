@@ -189,6 +189,19 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 					worst.open = int(worst.open) + 1
 					worst["gap"] = "%s, direction %d, %.2f m under the hips' joint" % [at, a * 360 / AZ, -y]
 				y += DY
+	# A leg against the cloth over it: both as seen from the waist's middle, each by how far off it is and how far from straight down.
+	# (By height alone, as it was, a thigh lifted level was held against whatever cloth hung as high as it at that side of him, not
+	# against the cloth that lies on it.)
+	var swung := {}
+	var far := PackedFloat32Array()
+	far.resize(AZ)
+	for p in out:
+		var a := posmod(roundi(atan2(p.x, p.z) / TAU * AZ), AZ)
+		var flat := Vector2(p.x, p.z).length()
+		var off := Vector2(flat, top - p.y).length()
+		var key := a * 1000 + int(floor(off / DY))
+		swung[key] = maxf(swung.get(key, -1.0), atan2(flat, top - p.y))
+		far[a] = maxf(far[a], off)
 	var to_hips := hips.global_transform.affine_inverse()
 	for sd: String in ["_r", "_l"]:
 		var h: Vector3 = to_hips * (rig.bones[StringName("upper_leg" + sd)] as Node3D).global_position
@@ -196,17 +209,16 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 		var f: Vector3 = to_hips * (rig.bones[StringName("foot" + sd)] as Node3D).global_position
 		for t in 9:
 			var c := h.lerp(k, 0.4 + 0.15 * t) if t < 5 else k.lerp(f, 0.2 * (t - 4))
-			var flat := Vector2(c.x, c.z)
-			if flat.length() < 0.03:
-				continue
+			var flat := Vector2(c.x, c.z).length()
+			var off := Vector2(flat, top - c.y).length()
 			var a := posmod(roundi(atan2(c.x, c.z) / TAU * AZ), AZ)
-			if c.y < low[a] + 0.03 or c.y > top - 0.1:
-				continue                       # bare below the hem, or in the lap
-			var row := int(floor((c.y + 5.0) / DY))
-			var r := 0.0
+			if flat < 0.03 or off < 0.1 or off > far[a] - 0.03:
+				continue                       # under the middle, at the waist itself, or bare below the hem
+			var row := int(floor(off / DY))
+			var over := -1.0
 			for e: int in [-1, 0, 1]:
-				r = maxf(r, reach.get(a * 1000 + row + e, 0.0))
-			var by := flat.length() + LEG - r
-			if r > 0.0 and by > float(worst.through):
+				over = maxf(over, swung.get(a * 1000 + row + e, -1.0))
+			var by := (atan2(flat, top - c.y) - over) * off + LEG
+			if over > -1.0 and by > float(worst.through):
 				worst.through = by
 				worst["in"] = "%s, %s, %s" % [at, "thigh" if t < 5 else "shin", sd]

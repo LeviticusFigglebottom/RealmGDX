@@ -115,10 +115,10 @@ void FigureCloth::need(const PackedVector3Array &p, float (*a)[PANELS]) const {
 			turn -= clampf((t - left - 0.02f) / 0.08f, 0.0f, 1.0f) * 0.8f;
 			if (n > 0) { // what the fold above has gone past holds this one no more
 				const float on_ = o * std::sin(before) + down * std::cos(before);
-				if (on_ <= -0.02f) {
+				if (on_ <= -0.04f) {
 					return -1.6f;
 				}
-				turn = std::min(turn, before + bend) - clampf(1.0f - (on_ + 0.02f) / 0.05f, 0.0f, 1.0f) * 0.8f;
+				turn = std::min(turn, before + bend) - clampf(-on_ / 0.04f, 0.0f, 1.0f) * 0.8f;
 			}
 			return turn;
 		};

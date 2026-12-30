@@ -21,7 +21,7 @@ private:
 	static constexpr float MOST = 1.9f;
 	bool ready = false;
 	int third = -1;
-	float bend = 0.35f; // rad: no fold stands off the one above it by more, so the last off the first by 40 degrees
+	float bend = 0.35f; // rad: no fold turns further off its cut than the one above it by more, so the last off the first by 40 degrees and what the cloth is cut wider below
 	float high[LEVELS] = {}, rx[LEVELS] = {}, rz[LEVELS] = {}, cz = 0, thigh = 0, shin = 0;
 	float base[FOLDS][PANELS] = {}, at[FOLDS][PANELS] = {}, v[FOLDS][PANELS] = {};
 	Transform3D out[PANELS * FOLDS];
