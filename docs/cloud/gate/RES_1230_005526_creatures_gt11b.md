@@ -1,6 +1,6 @@
-# Result 1230_005526_creatures_gt11b (part, 6 to come, 05:06 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (part, 6 to come, 05:07 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **4 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **4 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
 
@@ -14,6 +14,7 @@ Still to come: test_creature_voices, test_creatures, test_db_boss_bodies, test_l
 | test_db_boss_bodies~base6cde8006 | 6cde800646 | pass | 48 | 3.1 | 0 | 0 | 2 |
 | test_vault_warden_body | 7a0e9e44eb | pass | 34 | 3.3 | 0 | 0 | 2 |
 | test_dungeon_roost | 7a0e9e44eb | pass | 91 | 3.9 | 0 | 0 | 2 |
+| test_wild_monsters | 7a0e9e44eb | RED (exit 0, but SCRIPT ERROR) | 70 | 3.3 | 2 | 0 | 2 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
@@ -34,6 +35,20 @@ SUMMARY: 19/20 PASS, 1 FAIL
   [PASS] [BX] a stroke that finds him in mid-swing weighs 36, at most 36 (two plain blows)
   [PASS] [BX] planted: without the rule it weighs 58
 SUMMARY: 19/20 PASS, 1 FAIL
+```
+
+### test_wild_monsters, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+at: RigActor.execute (res://actors/player/rig_actor.gd:495)
+SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+at: RigActor.execute (res://actors/player/rig_actor.gd:495)
+SUMMARY: 26/26 PASS, 0 FAIL
+--- last lines
+PASS: WILD-19 planted: with either gone from the data it is missed  (12 of 12)
+PASS: WILD-24 on a hill beasts stand along it, two legs stand upright, and the dead lie along it  ([])
+PASS: WILD-08 no lair without a region
+SUMMARY: 26/26 PASS, 0 FAIL
 ```
 
 test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0e9e44 (the FAIL line names them, the three new lords among them). tools/creatures/bake_creatures.gd run on this commit is what the row asks for.
