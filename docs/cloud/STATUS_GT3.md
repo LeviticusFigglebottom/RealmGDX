@@ -1304,3 +1304,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 19:05 UTC: GT3 takes 1230_190413 (3e76960e): the import and every_script_loads first.
 - 2026-12-30 19:08 UTC: heartbeat (running: 1230_185109_people_gt3 test_first_evening_keys_room, 1230_185109_people_gt3 test_town_dead; 2 waiting)
 - 2026-12-30 19:26 UTC: heartbeat (running: 1230_190413_worldgen_gt3 test_towns_on_river, 1230_190413_worldgen_gt3 test_culture_forms, 1230_190413_worldgen_gt3 test_quarter_things; 16 waiting)
+- 2026-12-30 19:34 UTC: GT3 takes of 1230_193129 (6284501f): quarter_edge_places, settlement_dress, hamlets_whole, the plans.
