@@ -51,6 +51,10 @@ static func tracked(lv: Node, slot: int) -> Dictionary:
 	return {}
 
 
+static func _flat2(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 ## Did he choose himself, in the journal, what to follow?
 static func by_hand(lv: Node, slot: int) -> bool:
 	var ql := _log(lv)
