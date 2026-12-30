@@ -3373,7 +3373,7 @@ func _trodden(x: float, z: float) -> float:
 static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
 	if f.land_rev < F.SPRAY_REV or z < F.CLIFF_C.y - F.CLIFF_HALF.y - 2.0 or z > FALLS_FOOT_Z or absf(x - F.CLIFF_C.x) > F.CLIFF_HALF.x + 2.0:
 		return false
-	if z > FALLS_TOP_Z - 3.0:
+	if z > FALLS_TOP_Z - (0.75 if F.grown_cliff else 3.0):      # (to the lip itself where the bank has no steps: the soft shore ended there three metres short)
 		return true
 	for dj: float in [-0.25, 0.25]:
 		for di: float in [-0.25, 0.25]:

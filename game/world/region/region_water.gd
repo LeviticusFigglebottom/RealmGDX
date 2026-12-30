@@ -148,7 +148,9 @@ static func reach(d: RegionDesign, f: VoxelTerrainField, flow: WaterFlow = null)
 	# Belorgard's own water goes on below it (VoxelOverworld._water_task): known here, drawn there.
 	var skip := func(z: float, _w: float) -> bool: return f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z
 	var bare := func(x: float, z: float) -> bool: return VoxelOverworld.cliff_bare(f, x, z)
-	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow, Callable(), skip, bare, Callable(), Callable(), Callable(), Callable(), PackedFloat32Array(),
+	# Where the two waters meet both are as white (VoxelOverworld._water_task, RUN_OUT_M): the foam was cut there in a straight line.
+	var churn := func(_x: float, z: float, _w: float) -> float: return 0.62 * smoothstep(-6.0, 0.0, z - VoxelOverworld.UPPER_FOOT_Z) if f.land_rev >= F.SPRAY_REV else 0.0
+	return WaterSurface.mesh(f, tops, li0, lj0, lw, lh, flow, churn, skip, bare, Callable(), Callable(), Callable(), Callable(), PackedFloat32Array(),
 			func(x: float, z: float, w: float) -> float: return level(d, x, z, w))
 
 
