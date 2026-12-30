@@ -10256,6 +10256,8 @@
     "items.item_card.a_smith_can_clean_it": "{eaten} with {material}: a smith can clean it",
     "screen.character.tab_growth": "Growth",
     "settings.quest_marks": "Quest Marks",
+    "settings.blow_marks": "Blow marks over foes",
+    "settings.blow_marks_line": "Shows an arc over a foe that fills until its blow falls. Off, only its body and its sound tell you.",
     "settings.shows_where_the_quest_you": "Shows where the quest you follow leads, on the compass and at the place itself.",
     "town.duty.now_tell": "Now tell {boss}.",
     "screen.map.uncharted": "Uncharted — travel, ask for rumours, or buy a chart.",

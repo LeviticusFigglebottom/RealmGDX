@@ -155,8 +155,8 @@ func _run_sync_gates() -> void:
 					missing_prefs.append(pk)
 	_gate(
 		"G05_all_46_client_prefs_covered",
-		prefs_checked == 46 and groups_checked == 8 and missing_prefs.is_empty(),
-		"prefs=%d/46 groups=%d/8 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
+		prefs_checked == 47 and groups_checked == 8 and missing_prefs.is_empty(),
+		"prefs=%d/47 groups=%d/8 missing=%s" % [prefs_checked, groups_checked, str(missing_prefs)]
 	)
 
 	# G06: ui_pseudo.json loads cleanly with identical key count

@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 40 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 41 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 46 preferences across 8 groups (40 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 47 preferences across 8 groups (41 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -104,6 +104,7 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 | `gameplay.guard_linger_s` | `float` | `0.0`..`30.0` (s) | `6.0` | `per_player` | `true` | step `1.0` | Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only. |
 | `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"full"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = no blood at all, empty cages; low = about half the blood in a fight, dried stains and bones elsewhere; full = all of it; never on children). Default full since 2026-12-29 (owner: blood and gore wanted). Exact match to game/scenes/inn/player_prefs.gd (GORE, legacy key content.gore). Purely presentation; never affects sim hash. |
 | `gameplay.quest_marks` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only. |
+| `gameplay.blow_marks` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | The arc over a foe that fills while a blow is on its way (LivingValley._tick_combat_feedback). Off: over nobody, a lord neither. On: over a lord only until his stroke is learnt, and as the journal's hints say (BossLessons). The sound of the blow comes either way. Presentation only. |
 | `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 
 ### Host Save Policy (`save`)

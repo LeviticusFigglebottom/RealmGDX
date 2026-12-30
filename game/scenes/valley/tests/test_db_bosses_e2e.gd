@@ -347,6 +347,7 @@ func _fight_site(e: Dictionary) -> void:
 	var swings := 0
 	var hits := 0
 	var known_answers := 0
+	var arcs := {true: [], false: []}
 	var waited := 0
 	for _round in 400:
 		if not bool(rec.alive):
@@ -389,6 +390,13 @@ func _fight_site(e: Dictionary) -> void:
 		# the boss's answer: a few frames of the valley's combat frame
 		for _k in 6:
 			_tick(0.05)
+			for row: Dictionary in live.best.get_lock_on_candidates(slot, false):      # BE9: his own switch for the arc, one wind-up on, one off
+				if String(row.id) == live.boss_id and DungeonBestiary.mark_shown(row):
+					var on := int(live.swing_n) % 2 == 0
+					lv.prefs_store.set_pref(lv.local_slot, "gameplay.blow_marks", on)
+					lv.combat_feedback_vfx.clear_telegraph(live.boss_id)
+					lv._tick_combat_feedback(0.0)
+					arcs[on].append(lv.combat_feedback_vfx.has_telegraph(live.boss_id))
 			await process_frame
 		if OS.get_environment("REALM_BE_SAY") == "1":
 			var ha := lv.player_actor
@@ -410,6 +418,9 @@ func _fight_site(e: Dictionary) -> void:
 				rooms_seen["adds"] = live.add_ids.all(func(id: String) -> bool: return not bool(live.best.find(id).get("db_held", false)))
 			if String(a) == "ward" and live.fight.phase >= 1:
 				rooms_seen["ward"] = true
+	lv.prefs_store.set_pref(lv.local_slot, "gameplay.blow_marks", true)
+	_ok((arcs[true] as Array).has(true) and not (arcs[true] as Array).has(false) and not (arcs[false] as Array).is_empty() and not (arcs[false] as Array).has(true),
+		"BE9 the arc over him is drawn with \"Blow marks over foes\" on and never with it off -- on %d, off %d wind-up frames" % [(arcs[true] as Array).size(), (arcs[false] as Array).size()])
 	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
 	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health) * float(c.def.get("band_k", 1.0))   # the body x hp_k, in the tier's band
 	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])
