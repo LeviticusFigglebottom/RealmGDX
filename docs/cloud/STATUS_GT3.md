@@ -1184,3 +1184,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 14:46 UTC: GT3 takes of 1230_144518_creatures (f8f9a5a0): test_big_foe_camera. Results in RES_1230_144518_creatures_gt3.md.
 - 2026-12-30 14:47 UTC: GT3 takes of 1230_144657_motion (9c843e3d): test_person_acts. Results in RES_1230_144657_motion_gt3.md.
 - 2026-12-30 14:48 UTC: GT3 takes of 1230_144749_motion (35cb13a4): test_person_acts test_fear_acts test_cloak_statures test_cloak_falls test_seated_arms test_swim_pose. Results in RES_1230_144749_motion_gt3.md.
+- 2026-12-30 14:48 UTC: GT3 takes of 1230_144749_motion (35cb13a4): test_person_acts test_fear_acts test_cloak_statures test_cloak_falls test_seated_arms test_swim_pose. Results in RES_1230_144749_motion_gt3.md.
