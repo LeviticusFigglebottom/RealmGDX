@@ -1,4 +1,4 @@
-# Result 1230_162503_worldgen_gt11 (part, 3 to come, 17:06 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 3 to come, 17:07 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **12 pass, 8 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -33,6 +33,15 @@
 | test_biome_looks | 2 | 2 | others as they were or nearly |
 | test_hamlets_whole | 1 | 1 | the same to the digit |
 | test_quarter_edge_places | 2 | 1 | 1 row(s) gone; others as they were or nearly |
+| test_roadside | 1 | 1 | the same to the digit |
+| test_post_rail | 1 | 0 | **cured** |
+| test_wall_grain | - | 0 | not run then |
+| test_we_water_unit | 1 | 0 | **cured** |
+| test_hamlet_book | 1 | 0 | **cured** |
+| test_place_signs | - | 0 | not run then |
+| test_we_settlement_sky | 2 | 0 | **cured** |
+| test_region_pages | 6 | 6 | others as they were or nearly |
+| test_db_mouths | 1 | 0 | **cured** |
 
 **Every red row uncut, with the indented lines straight before it:**
 
@@ -87,6 +96,21 @@ seed 2 q0: open at (-500.7, 440.2)
      seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3)
      seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
 FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+```
+
+test_roadside
+```
+FAIL milestones every 200 m along the highroads from the hub, styled by their kingdom (36 of 38 stand) []
+```
+
+test_region_pages
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (ce2afdbb763b4f6e; shipped -; read this run: on false, off false, user:voxel_field_af763ab024d38e7446a9214e.bin and user:voxel_field_af763ab024d38e7446a9214e.bin)
+FAIL hamlet pads are level (8 of 24694 cells off their pad's height)
+FAIL water lies in its bed: 821953 wet cells, 0 with no ground under the water, 19 standing more than 0.5 m over a dry neighbour; along the river's middle the water is 0.55 m deep at least (0 of 4508 places dry or under 0.5 m)
+FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [5.0, 12.3, 6.9, 11.1, 5.7, 4.7] m; shoulders that end sheer are found (20.2 m)
+FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
+FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
 Still to come: test_biome_looks (again), test_settlement_placement (again), test_wide_journey
