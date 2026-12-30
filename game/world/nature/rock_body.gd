@@ -276,6 +276,10 @@ static func bed_y(k: int, c: int, seed_v: int) -> float:
 ## How much of its wall bed `k` has: every other bed is a strong one and carries the face, those between them are ledges.
 static func bed_share(k: int, c: int, seed_v: int) -> float:
 	var u := _h(k, 57 + c, seed_v + 51)
+	if c == 2:                            # in a broken place some beds have broken out and others not, never more than two one over the other
+		if u < 0.5 or (_h(k - 1, 59, seed_v + 51) >= 0.5 and _h(k - 2, 59, seed_v + 51) >= 0.5):
+			return 0.0
+		return lerpf(0.6, 1.0, u * 2.0 - 1.0)
 	return 1.0 if posmod(k, 2) == 0 else lerpf(0.30, 0.85, u)
 
 
@@ -384,7 +388,7 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 			if may <= 0.13:                       # (asked first: the search for a place is dear. A great wall's field covers nearly all of a face and
 				# shows only near its own beds, fourteen metres apart: it keeps no broken place out, where it stands before one it hides it)
 				continue
-			var broken := may * _broken(p, seed_v)
+			var broken := may * _broken(p, down[at], seed_v)
 			if broken > 0.13:
 				walls[2][at] = WALL_M[2] * broken
 				some[2] = true
@@ -395,15 +399,15 @@ static func _walls(fld: F, rect: Rect2, col: PackedFloat32Array, side: int, lay:
 			for j in range(FALL_R + 1, n - FALL_R - 1):
 				for i in range(FALL_R + 1, n - FALL_R - 1):
 					var at := j * n + i
-					if raw[at] > 0.0:
+					if raw[at] > 0.0 and c < 2:      # (a broken place does stand alone)
 						var ring := (raw[at - 1] + raw[at + 1] + raw[at - n] + raw[at + n]) * 0.17 + (raw[at - n - 1] + raw[at - n + 1] + raw[at + n - 1] + raw[at + n + 1]) * 0.08
 						walls[c][at] = minf(raw[at], ring * smoothstep(0.30, 0.85, ring / raw[at]))
 			_beds(rect, col, side, lay, walls[c], down, c, gx, gz, seed_v, buf, got)
 	return falls
 
 
-## 1 in the middle of a broken place, 0 outside one.
-static func _broken(p: Vector2, seed_v: int) -> float:
+## 1 in the middle of a broken place, 0 outside one. It runs along the face: round on the map it was four storeys high on a sheer one, a pagoda.
+static func _broken(p: Vector2, down: Vector2, seed_v: int) -> float:
 	var a := int(floorf(p.x / BROKEN_M))
 	var b := int(floorf(p.y / BROKEN_M))
 	var most := 0.0
@@ -411,7 +415,8 @@ static func _broken(p: Vector2, seed_v: int) -> float:
 		for da in range(-1, 2):
 			var mid := Vector2(float(a + da) + 0.15 + 0.7 * _h(a + da, b + db, seed_v + 131), float(b + db) + 0.15 + 0.7 * _h(a + da, b + db, seed_v + 132)) * BROKEN_M
 			var r := lerpf(4.5, 8.0, _h(a + da, b + db, seed_v + 133))
-			most = maxf(most, 1.0 - smoothstep(r * 0.55, r, p.distance_to(mid)))
+			var d := p - mid
+			most = maxf(most, 1.0 - smoothstep(r * 0.55, r, Vector2(d.dot(down) * 1.5, d.cross(down) * 0.7).length()))
 	return most
 
 
@@ -605,7 +610,7 @@ static func _profile(rect: Rect2, col: PackedFloat32Array, side: int, p: Vector2
 	# From one joint to the next it has gone deep, or hardly, or not at all: an even dark line along a whole face looked drawn.
 	var bite := clampf(worn * 1.8 - 0.65, 0.0, 1.0) * smoothstep(0.30, 0.65, VLB._vnoise(p.x * 0.07 + float(k) * 5.1, p.y * 0.07 - 3.0, seed_v + 7715))
 	if c == 2:                            # a broken place is a niche, whatever the noise says: that is what it is for
-		bite = 0.55 + 0.45 * worn
+		bite = lerpf(0.45, 1.0, clampf(worn * 0.6 + _h(k, 11, seed_v + 95) * 0.5, 0.0, 1.0))      # ... each bed's of its own depth
 	var thick := full * (0.02 + (0.09 if c < 2 else 0.24) * bite)
 	# The soft bed is weathered out where the wall goes on well below it, and closes toward the wall's ends.
 	var in_ := 0.0 if c < 2 and bed_share(k, c, seed_v) < 0.7 else full * (0.14 if c < 2 else 0.30) * bite * smoothstep(0.0, full * 0.3, high - (y + p.dot(DIP) - soft) - thick * 1.6)      # (by its height as laid: the ground's own nodes end at the square's border)
