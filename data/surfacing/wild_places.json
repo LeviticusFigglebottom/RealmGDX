@@ -652,7 +652,10 @@
   "larks_feather": "a lark's feather",
   "oracle_wax": "a lump of the seer's candle wax",
   "sextons_leek": "a sexton's leek",
-  "worn_spade_edge": "the worn edge of a spade"
+  "worn_spade_edge": "the worn edge of a spade",
+  "broken_seal": "a broken seal, red",
+  "folded_rope": "a rope, neatly folded",
+  "hangmans_bill": "a copy of the hangman's bill"
  },
  "templates": {
   "shrine": {

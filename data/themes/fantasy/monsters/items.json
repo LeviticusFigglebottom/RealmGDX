@@ -825,7 +825,10 @@
   "larks_feather": {"name": "Lark's feather", "desc": "It came down while you stood. You would not have seen it otherwise."},
   "oracle_wax": {"name": "Lump of the seer's candle wax", "desc": "Four hundred and six thumbs have pressed it, and yours is on top."},
   "sextons_leek": {"name": "Sexton's leek", "desc": "As thick as a wrist. One does not ask why they do so well with him."},
-  "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."}
+  "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."},
+  "broken_seal": {"name": "Broken seal, red", "desc": "A crowned beast on wax, in two pieces. It was carried hard for nothing, and arrived all the same."},
+  "folded_rope": {"name": "Rope, neatly folded", "desc": "Laid at your feet like a payment. It is a good rope, and one could use it for something else."},
+  "hangmans_bill": {"name": "Copy of the hangman's bill", "desc": "To one rope, to one drum, to beer. You have it by heart anyhow."}
  },
  "instance_grammar": {
   "victim_belongings": [
