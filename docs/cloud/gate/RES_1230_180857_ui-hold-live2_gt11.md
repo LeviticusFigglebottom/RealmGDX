@@ -1,8 +1,10 @@
-# Result 1230_180857_ui-hold-live2_gt11 (part, 3 to come, 18:37 UTC, by GT11)
+# Result 1230_180857_ui-hold-live2_gt11 (part, 3 to come, 18:39 UTC, by GT11)
 - branch: claude/prod-ui-holdings-live @ 809164a1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **7 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 18:18 UTC: test_every_script_loads, test_l10n_string_table, test_holdings_page, test_toast_whole, test_journal_wishes, test_story_wishes, test_n_household_page, test_m6_integrated, test_holdings_live, test_town_holdings, test_life_family_home.** What is not named here is free.
+
+- **test_m6_integrated: one line of the test.** The join fd1ff84a ("48 preferences together") makes 48 settings; test_m6_integrated.gd:488 (menu_settings_all_47_widgets) still asks for 47. 21,327 other checks are green. Look at tests/grand_audit/test_grand_full_game_e2e.gd and tools/release_pkg/test_exported_exe_smoke.ps1 as well: f4605878 changed the same number in those two.
 
 Still to come: test_holdings_live, test_life_family_home, test_town_holdings
 
