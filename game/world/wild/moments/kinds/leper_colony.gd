@@ -29,20 +29,20 @@ func ready() -> void:
 	ball_at = _spot_near(Vector2(-_s() * 3.4, 9.2))
 	hat_x = -_s() * 3.6
 	_goal_x = hat_x
-	_ball(ball_at + Vector3(0.0, 0.1, 0.0))
+	_ball(ball_at)
 	if ended() == 0:
 		_hat()
 	else:
 		gone("hat")
 		gone("mark")
 		var how := tale * 2 + (0 if String(end_row()["id"]) == "in" else 1)
-		thing("chalk", over(-_s() * 3.4, 0.0, 7.5), yaw, Vector2(1.3, 0.3), 1.5, func(c: PoiCanvas) -> void: _chalk(c, how), false, how)
+		thing("chalk", over(-_s() * 4.0, 0.0, 7.29), yaw, Vector2(2.3, 0.3), 1.5, func(c: PoiCanvas) -> void: _chalk(c, 1 + 2 * (how % 2)), false, how)
 		if how % 2 == 1:
 			var worn: Array[Transform3D] = []
-			for i in mini(_land.size(), 9):
-				var q: Vector2 = _land[(i * 5) % _land.size()]
-				worn.append(Transform3D(Basis(Vector3.UP, float(i)), at(q.x, q.y) + Vector3(0.0, -0.09, 0.0)))
-			many("worn", worn, Vector2(0.9, 0.9), 0.4, func(c: PoiCanvas) -> void: c.disc("soil", c.cx, c.cz, 4.6, c.gy, c.gy))
+			for i in mini(_land.size(), 16):
+				var q: Vector2 = _land[(i * 7) % _land.size()] + Vector2(0.37 * float(i % 3) - 0.3, 0.41 * float(i % 4) - 0.5)
+				worn.append(Transform3D(Basis(Vector3.UP, float(i)), at(q.x, q.y) + Vector3(0.0, -0.09 + 0.004 * float(i % 5), 0.0)))
+			many("worn", worn, Vector2(1.3, 1.1), 0.4, func(c: PoiCanvas) -> void: _worn(c))
 
 
 ## The side of the gate the bread stone is on: he plays on the other.
@@ -90,11 +90,20 @@ func _ball(p: Vector3) -> void:
 	thing("ball", p, yaw, Vector2(0.3, 0.3), 0.4, func(c: PoiCanvas) -> void: _draw_ball(c))
 
 
+## Turf that nine children have been over: a patch with ragged edges.
+static func _worn(c: PoiCanvas) -> void:
+	for i in range(-9, 10):
+		for k in range(-7, 8):
+			var d := Vector2(float(i) / 9.0, float(k) / 7.0).length()
+			if d < 0.62 or (d < 1.0 and c.h(i, k) > d):
+				c.fill("path", c.cx + i, c.gy, c.cz + k, c.cx + i, c.gy, c.cz + k)
+
+
 static func _draw_ball(c: PoiCanvas) -> void:
-	c.fill("hide", c.cx - 1, c.gy, c.cz, c.cx + 1, c.gy, c.cz)
-	c.fill("hide", c.cx, c.gy, c.cz - 1, c.cx, c.gy, c.cz + 1)
-	c.fill("canvas", c.cx, c.gy + 1, c.cz, c.cx, c.gy + 1, c.cz)
-	c.fill("canvas", c.cx, c.gy - 1, c.cz, c.cx, c.gy - 1, c.cz)
+	c.fill("hide", c.cx - 1, c.gy, c.cz, c.cx + 1, c.gy + 2, c.cz)
+	c.fill("hide", c.cx, c.gy, c.cz - 1, c.cx, c.gy + 2, c.cz + 1)
+	c.fill("hide", c.cx - 1, c.gy + 1, c.cz - 1, c.cx + 1, c.gy + 1, c.cz + 1)
+	c.fill("canvas", c.cx, c.gy, c.cz - 1, c.cx, c.gy + 2, c.cz + 1)      # the seam
 
 
 ## Straw over a kerchief, and as much of the forehead as one sees over a wall.
@@ -114,17 +123,13 @@ static func _draw_hat(c: PoiCanvas, low: bool) -> void:
 	c.ring("accent", c.cx, c.cz, 2.0, 1.2, y + 1, y + 1)
 
 
-## What the wall has on it for good, in chalk: strokes in fives, and under them something of each tale's own.
-static func _chalk(c: PoiCanvas, how: int) -> void:
-	for g in 1 + (how % 2) * 2:
-		var x := c.cx - 8 + g * 6
+## What the wall has on it for good, in chalk: strokes, and a line through them for each five.
+static func _chalk(c: PoiCanvas, fives: int) -> void:
+	for g in fives:
+		var x := c.cx - fives * 5 + g * 10
 		for q in 4:
-			c.fill("bone", x + q, c.gy + 7, c.cz, x + q, c.gy + 9, c.cz)
-		for q in 4:
-			c.fill("bone", x + q, c.gy + 7 + q / 2, c.cz + 1, x + q, c.gy + 7 + q / 2, c.cz + 1)
-	var n: int = [2, 6, 5, 7, 4, 3][how]
-	for q in n:
-		c.fill("bone", c.cx - 8 + q * 2, c.gy + 4 + (q * (n - q)) / 6, c.cz, c.cx - 8 + q * 2, c.gy + 4 + (q * (n - q)) / 6, c.cz)
+			c.fill("bone", x + q * 2, c.gy + 5, c.cz, x + q * 2, c.gy + 8, c.cz)
+		c.fill("bone", x, c.gy + 6, c.cz, x + 7, c.gy + 6, c.cz)
 
 
 func spots() -> Array:
@@ -194,7 +199,7 @@ func near(dt: float, p: Vector3) -> void:
 	_fly += t
 	var k := clampf(_fly / _long, 0.0, 1.0)
 	var high := (rule("high_m") if mode == COMES else 1.6) * 4.0 * k * (1.0 - k)
-	_ball(_from.lerp(ball_at + Vector3(0.0, 0.1 if mode == COMES else 0.0, 0.0), k) + Vector3(0.0, high, 0.0))
+	_ball(_from.lerp(ball_at, k) + Vector3(0.0, high, 0.0))
 	if k < 1.0:
 		return
 	if mode == OVER:
@@ -269,7 +274,7 @@ func _down(p: Vector3) -> void:
 	put("won", 1)
 	mode = LIES
 	ball_at = at(local(p).x, local(p).y)
-	_ball(ball_at + Vector3(0.0, 0.1, 0.0))
+	_ball(ball_at)
 	_question()
 
 
@@ -279,7 +284,7 @@ func _garden() -> void:
 	mode = LIES
 	row = 0
 	ball_at = _spot_near(local(me()))
-	_ball(ball_at + Vector3(0.0, 0.1, 0.0))
+	_ball(ball_at)
 	give({"hurt": 0.02})
 	say("garden%d" % (num("threw") % 3 + 1))
 
@@ -289,7 +294,7 @@ func _drop() -> void:
 	row = 0
 	gone("mark")
 	ball_at = _spot_near(Vector2(-_s() * 3.4, 9.2))
-	_ball(ball_at + Vector3(0.0, 0.1, 0.0))
+	_ball(ball_at)
 
 
 func _question() -> void:
