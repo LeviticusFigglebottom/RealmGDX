@@ -130,6 +130,14 @@ func _fire_goes_on() -> void:
 	if m.is_empty():
 		ok("MF4", false, "PLANTED: she lies there", "")
 		return
+	for _i in 20:                                # the others took their time: she may be on her feet again
+		if tf.is_floored("marta_quillfeather"):
+			break
+		m["f"]["hp"] = 1.0
+		m["f"]["meant"] = true
+		field.set_alight(m["f"])
+		await _physics(40)
+	var lay := tf.is_floored("marta_quillfeather") and _lives("marta_quillfeather")
 	ValleyCombatEncounters.planted_burn_kills = true
 	TownDead.planted_unneeded = true
 	for _i in 12:
@@ -142,7 +150,7 @@ func _fire_goes_on() -> void:
 		await _physics(60)
 	ValleyCombatEncounters.planted_burn_kills = false
 	TownDead.planted_unneeded = false
-	ok("MF4", not _lives("marta_quillfeather"), "PLANTED: with a burn that ends lives and her need unnoticed she dies of it", _lives("marta_quillfeather"))
+	ok("MF4", lay and not _lives("marta_quillfeather"), "PLANTED: with a burn that ends lives and her need unnoticed she dies of it", [lay, _lives("marta_quillfeather"), String(m["f"]["state"])])
 
 
 ## The next grown one out of doors, struck down by the blade; null when there is none.
