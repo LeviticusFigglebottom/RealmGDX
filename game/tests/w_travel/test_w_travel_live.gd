@@ -276,7 +276,7 @@ func _rest_at_inn(v: LivingValley) -> int:
 	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
-	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+	if FlagonDoor.of(v).own_hall() and not AwayTown.is_away(v):      # a journey of the town's own hall: the bed is asked for at the bar
 		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
 	if AwayTown.is_away(v):              # another town's inn: its own card has the beds, for the evening
 		var rest := ValleyRest.of(v)
@@ -286,6 +286,14 @@ func _rest_at_inn(v: LivingValley) -> int:
 		elif rest.card_open():
 			rest._card.choice_selected.emit("leave")
 			await _frames(3)
+		# Whoever stands beside him has the key: he goes where the words are the inn's own.
+		var across := Vector3(od.z, 0.0, -od.x)
+		for at: Vector2 in [Vector2(-1.4, 0.0), Vector2(1.5, 0.0), Vector2(2.0, 0.0), Vector2(2.6, 0.0), Vector2(-2.2, 0.6), Vector2(-2.2, -0.6), Vector2(2.0, 0.7), Vector2(2.0, -0.7)]:
+			var stand := door + od * at.x + across * at.y
+			await _stand(v, stand, stand - od)
+			await _frames(20)
+			if v.hud.prompt_text().contains("Take a room"):
+				break
 		await _press_action(&"interact")
 		await _frames(3)
 		_click(v, "beds")
@@ -682,7 +690,7 @@ func _the_bank() -> void:
 		for _n in 30:
 			nights += 1
 			var slept := await _rest_at_inn(v)
-			if nights <= 2:
+			if nights <= 9:
 				print("    night %d: %d minutes, %s | %s" % [nights, slept, v.hud.prompt_text(), _card_text(v).replace("\n", " | ").left(200)])
 			rt.tick()
 			if int(rt.bank_state(slot).get("debts", 0)) > 0:
