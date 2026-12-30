@@ -1,12 +1,13 @@
 # Result 1230_154118_dungeons_gt9 (part, 9 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ b1495e93; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 0 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_bosses_e2e, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways.** And the preset check. **FREE: test_barrow_road, seeds 11 to 15 on BOTH commits (b1495e93, 3cd6d29b), ten jobs; and test_db_boss_duels.** test_db_lord_ship goes first.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_lord_ship | b1495e93 | pass | 150 | 4.4 | 0 |
+| test_site_composer | b1495e93 | **FAIL** rc=1 | 459 | 3.9 | 0 |
 | test_last_procession | b1495e93 | pass | 148 | 3.8 | 0 |
 
 test_db_lord_ship @ b1495e93, lines asked for:
@@ -32,4 +33,11 @@ he at (558.0, 20.0, 234.0), 9.3 m from the bed; room L1R03 of L1R03; holds false
   [PASS] SH8 no plain blow of his is shown shorter than 0.7 s in his dark -- 0.70 s, 4 blows
   [PASS] SH6 and the next some seconds after he has fallen -- 0, then 1
 SUMMARY: 18/18 PASS, 0 FAIL
+```
+
+**test_site_composer** @ b1495e93 (rc=1, 459 s)
+```
+  [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
+  [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+SUMMARY: 52/54 PASS, 2 FAIL
 ```
