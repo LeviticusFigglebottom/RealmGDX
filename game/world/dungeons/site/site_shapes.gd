@@ -111,7 +111,15 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 					if Vector2((p as Vector3i).x - h.x, (p as Vector3i).z - h.z).length() < 60.0 and absi((p as Vector3i).y - h.fy) < 12:
 						h.x = (p as Vector3i).x
 						h.z = (p as Vector3i).z
-						if q.size() > 4 and String(q[4]) != "":
+						if q.size() > 4 and String(q[4]) == "arch":     # it stands over the first tread, square to the way down, whatever side the doors are on
+							for st: Dictionary in b.stairs:
+								var down := Vector2i((st.foot as Vector3i).x - (st.top as Vector3i).x, (st.foot as Vector3i).z - (st.top as Vector3i).z)
+								if (st.foot as Vector3i) == (p as Vector3i) and down != Vector2i.ZERO:
+									h.out = Vector2i(-signi(down.x), 0) if absi(down.x) > absi(down.y) else Vector2i(0, -signi(down.y))
+									h.x = (st.top as Vector3i).x
+									h.z = (st.top as Vector3i).z
+							GREAT.lay(h, ["arch", h.x, h.z, String(q[3])])
+						elif q.size() > 4 and String(q[4]) != "":
 							GREAT.lay(h, [String(q[4]), h.x, h.z, String(q[3])])
 						else:
 							_stair(h)

@@ -101,6 +101,7 @@ static func _ground(h: SiteShapes.Hand, x: int, z: int, up: int, g: StringName) 
 		h.b.put_id(x, fy + up - 1, z, int(h.b.floor_id(x, z, fy + up)))
 	else:
 		h.b.put(x, fy + up - 1, z, g)
+	(h.rm.get_or_add("raised", {}) as Dictionary)[Vector2i(x, z)] = up
 
 
 static func _dais(h: SiteShapes.Hand, rx: int, rz: int, levels: int, g: StringName) -> void:
@@ -481,7 +482,7 @@ static func _arch(h: SiteShapes.Hand) -> void:
 		h.box(-26 + i * 6, 47, -11, -24 + i * 6, 47 + 1 + i % 3, -11, &"dark")
 	_lantern_on(h, -14, 50, -16)
 	for s2: int in [-6, 6]:                                    # two worn grooves lead to the first step
-		for v in range(16, 40):
+		for v in range(3, 30):
 			h.b.put(h.x + h.out.y * s2 + h.out.x * v, h.fy - 1, h.z - h.out.x * s2 + h.out.y * v, &"dtimber")
 	(h.rm.get_or_add("by_hand", []) as Array).append(Rect2i(h.x - 34, h.z - 34, 69, 69))
 

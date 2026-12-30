@@ -1552,17 +1552,18 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
 		var low := bool(rm.get("relief", false)) and bool((rm.r as Dictionary).get("fine", false))              # a floor laid lower by hand is no hole: no causeway goes over it
+		var up: Dictionary = rm.get("raised", {}) if low else {}      # nor is one laid higher in the way: it is walked over, not cut through
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))
 		if turned:
-			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
-			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
+			_lane_strip(Rect2i(p.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low, up)
+			_lane_strip(Rect2i(mini(p.x, c.x) - 6, c.y - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low, up)
 			return
-		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low)
-		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low)
+		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep, low, up)
+		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep, low, up)
 
-	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array, low := false) -> void:
+	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array, low := false, raised := {}) -> void:
 		for z in range(maxi(r.position.y, 2), mini(r.end.y, size.z - 2)):
 			for x in range(maxi(r.position.x, 2), mini(r.end.x, size.x - 2)):
 				var skip := false
@@ -1572,7 +1573,7 @@ class _B extends RefCounted:
 						break
 				if skip:
 					continue
-				vol.fill_column(x, z, fy, mini(size.y - 2, fy + hh - 1), 0)
+				vol.fill_column(x, z, fy + int(raised.get(Vector2i(x, z), 0)), mini(size.y - 2, fy + hh - 1), 0)
 				if low and air(x, fy - 1, z) and (solid(x, fy - 5, z) or solid(x, fy - 9, z)):
 					continue
 				if air(x, fy - 1, z):
