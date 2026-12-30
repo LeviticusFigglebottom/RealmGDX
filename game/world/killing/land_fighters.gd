@@ -260,3 +260,8 @@ func _say(a: ValleyResidents.Agent, what: String, n: int) -> void:
 	last_said = ScreenWords.w("valley.land_dead.neighbour_%d" % (1 + posmod(a.eid + int(_t), n)))
 	BarkLabel.spawn(_res(), a.pos + Vector3(0.0, 1.95, 0.0), last_said, 2.6, 60, a.eid)
 	WorldSound.utter(valley(), {"id": a.eid, "sex": String((a.person["look"] as Dictionary)["sex"])}, last_said, a.pos + Vector3.UP * 1.55, true)
+
+
+## (Nobody is read while no such people are near him: then a shot has met none of them.)
+func by_eid(eid: int) -> ValleyResidents.Agent:
+	return super.by_eid(eid) if _res() != null else null

@@ -8,6 +8,7 @@ extends SceneTree
 ##   LK6  no child is ever struck
 ##   LK7  the next day: taken up, buried, a grave; the place mourned
 ##   LK10 what it costs a frame while nobody is struck (his place full of people)
+##   LK11 a shot from afar meets them, and a spell looks for them here. HARNESS: the way through them is given, no bow is drawn
 ##   LK9  the grave stands and is read
 ##   LK8  one of the Chronicle's own people gets away wounded, and is gone for some days
 ## HARNESS: their health is lowered between blows, his is kept up; hours are passed by the call every wait ends in.
@@ -233,4 +234,14 @@ func _run() -> void:
 		row["person"] = was
 	else:
 		c.gate("LK8", false, "somebody is about at noon", hers)
+	a = _pick(func(r2: Dictionary) -> bool: return int(r2.get("person", 0)) == 0)      # (cloud SK's shots and spells, in the country)
+	if a != null:
+		var chest := a.pos + Vector3.UP * 1.1
+		var met: Dictionary = lf.swept(chest + Vector3(6.0, 0.0, 0.0), chest - Vector3(1.0, 0.0, 0.0), null)
+		var town: Dictionary = c.v.town_fighters().swept(chest + Vector3(6.0, 0.0, 0.0), chest - Vector3(1.0, 0.0, 0.0), null)
+		var got: Dictionary = lf.struck_from_afar(a, "shot")
+		c.gate("LK11", String(met.get("target_id", "")) != "" and town.is_empty() and not got.is_empty() and bool(got["f"]["meant"]) and c.v.fighters_about() == lf,
+			"a shot finds them and is meant; Belorgard's own rules, asked alone, find nobody", "%s, %s" % [met.get("target_id", "nobody"), town])
+	else:
+		c.gate("LK11", false, "somebody is about for a shot")
 	quit(await c.end("LAND KILLED"))

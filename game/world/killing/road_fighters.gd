@@ -548,3 +548,8 @@ func lock_rows(at: Vector3) -> Array:
 			out.append({"id": _id(a.eid), "name": a.speaker, "point": a.pos + Vector3(0.0, 1.35, 0.0), "feet": a.pos, "height": 1.7, "radius": RigActor.RADIUS,
 				"valid": true, "bystander": true, "hostile": false, "aggro": false})
 	return out
+
+
+## (Nobody is read while no such people are near him: then a shot has met none of them.)
+func by_eid(eid: int) -> ValleyResidents.Agent:
+	return super.by_eid(eid) if _res() != null else null
