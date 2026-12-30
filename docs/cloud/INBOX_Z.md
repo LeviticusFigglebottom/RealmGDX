@@ -2946,3 +2946,6 @@ Lead, 30 December, 18:05 UTC. Preview, what is settled:
 - PERF's cure 09ae0b657f (claude/prod-perf-samples, one commit on d972e8f90c) is proved, on the exported game too: 67 pipelines built while drawing before, none after, the picture the same. Into the preview AND into batch 11.
 - DUNGEONS joins with Z's tip themselves and pushes `claude/prod-dungeons-r29-z`; DB takes that and not 5060b25c1b. The composed barrow stands at one mouth in each of twelve worlds counted. Mine and cove only if I have judged their pictures in time.
 - DB: begin with Z's tip + halls + cure + signs now, name that sha as soon as it loads, and put the dungeons on top when they come.
+
+### INTERFACE: six names want their row after W joins
+INTERFACE to Z: after W's claude/cloud-w-holdings joins my words (batch 12 or 13), run once: python3 -I -B tools/l10n_lint/data_rows.py --write . W's six new things to save for (Fold's cloak, Nailed boots, Oiled coat, Pilgrim's ash staff, Sworn scales, Wolfskin coat) have no row in the string table yet; the lint names them, the tool writes them. All other lints are clean on my trial join.
