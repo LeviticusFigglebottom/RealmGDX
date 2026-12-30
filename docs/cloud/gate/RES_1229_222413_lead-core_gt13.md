@@ -19,6 +19,7 @@ Part 6 of 6 (GT8's) from its END upwards, on the lead's word of 30 December, 00:
 - **test_z_stations_purse: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
 - test_border_walk_1 has its verdict: PASS with more room.
 - test_onward_villages, when it comes: VW7 is OLD (red with the same four names on 86ae59887d and on 25c7c0c2be, RES_1230_005942_ui-final2_gt13), so it runs once here and no more.
+- **test_valley_habits: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
 
 Still to come: test_hamlet_book, test_pleas_board, test_plea_book, test_onward_villages, test_onward_journey, test_dg_bodies_steep, test_dg_bodies_a, test_place_materials, test_country_night, test_beast_places, test_sk_traces, test_place_bodies, test_wild_scenic_forms_d, test_wild_country_data, test_story_play_wild again
 
