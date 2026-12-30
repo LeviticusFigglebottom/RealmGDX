@@ -5,7 +5,7 @@
 **GT4 has zz_survey.gd (the four journeys), test_towns_on_river and test_seat_in_reach.** The data is there this time: no SCRIPT ERROR in any of the three, and the reasons differ.
 
 - **test_seat_in_reach: green,** six journeys and number 4 (777 s). Whole at the bottom.
-- **test_towns_on_river: two rows red, both by one town** (the planted "founded as before" was still running when this was written; all forty lines are here):
+- **test_towns_on_river: two rows red, both by one town**:
   - **TR2, 2 of 3 fords have their bridge:** the third is Elorthas of frontier_colonies 2, water 82 m, nearest bridge 2696 m, the same as in the survey.
   - **TR5, the commonest reason is that of 35 %, asked is 34 at most:** harbour 14 of 40; one harbour fewer (13, 32.5 %) and it is green. No two of a journey are alike. Of the cities it is 12 of 20. Counts: harbour 14, spring 7, mill 7, pass 6, shrine 3, ford 3.
   - TR1, TR3, TR4 and TR6 green; 60 % of all and 85 % of the cities are on water.
@@ -42,7 +42,7 @@ SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
 SURVEY dark_age:3:4 done 6 facts
 ```
 
-test_towns_on_river, so far:
+test_towns_on_river, whole:
 ```
      old_empire 1: city Fenothas, why here: harbour; water 102 m, bridge 121 m, 3 ways, land round it [0, 0, 0, 9, 22, 4, 0, 0]
      old_empire 1: town Rosiador, why here: shrine; water 2351 m, bridge 2529 m, 3 ways, land round it [7, -1, 0, 3, 1, 1, 0, -2]
@@ -90,6 +90,8 @@ PASS TR3 each says why it lies there, and it is so
 FAIL TR5 no two of a journey alike; the commonest reason is that of 35 %
 PASS TR6 no road in the river but over its bridge
 PASS TR4 number 4 has no such word
+PASS TR5 (fault) founded as before is caught  [100 % for one reason]
+TOWNS ON THE RIVER: 2 FAILED
 ```
 
 test_seat_in_reach, whole:
