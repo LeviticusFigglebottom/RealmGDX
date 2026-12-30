@@ -222,6 +222,12 @@ var _unsaved_when_taken := 0.0       # `_unsaved_s` when the autosave now being 
 
 var _play_s := 0.0                   # all play since this valley was opened, by the same clock
 
+## The play clock in milliseconds: whatever decides something in the world asks this one and never the machine's (Time.get_ticks_msec),
+## which runs on through a pause and stands still beside a run with a fixed step.
+func play_ms() -> int:
+	return int(_play_s * 1000.0)
+
+
 func unsaved_play_s() -> float:
 	if autosave_manager != null and autosave_manager.is_saving_quick():
 		AutosaveManager.settle_all()     # what is written counts as kept once it is on the disk, and it is asked now
@@ -1081,7 +1087,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String) -> String:
 	if _weather_carry == null:
 		_weather_carry = RegionWeatherCarry.new()
-	var now := Time.get_ticks_msec()
+	var now := play_ms()
 	var dt := float(now - _carry_ms) / 1000.0 if _carry_ms >= 0 else 0.0
 	_carry_ms = now
 	var ws := session.weather_sim
