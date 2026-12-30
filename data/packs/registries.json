@@ -3571,6 +3571,11 @@
    "collections": []
   },
   {
+   "id": "dungeons.db.lord_tops",
+   "match": "dungeons/db/lord_tops.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.lord_things",
    "match": "themes/*/dungeons/lord_things.json",
    "collections": []
