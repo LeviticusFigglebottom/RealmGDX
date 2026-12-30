@@ -118,7 +118,7 @@ static func _one_is_far_along(s: Object, ids: Array) -> void:
 	var may: Array = []
 	for id: int in ids:
 		for a: Dictionary in s.persons[id]["ambitions"]:
-			if int(a["target"]) != 0 and String(_spec(template_of(a)).get("drive", "")) in ["coin", "post"] \
+			if String(_spec(template_of(a)).get("drive", "")) in ["coin", "post", "gifts"] \
 					and _in_the_way(s, id, a, String(_spec(template_of(a))["drive"]), _num("seller_at")) != 0:
 				may.append([id, a])
 	if may.is_empty():
@@ -326,7 +326,7 @@ static func _in_the_way(s: Object, id: int, a: Dictionary, drive: String, progre
 			# the last of the coin is the richest one's to give, or to keep
 			if progress >= _num("seller_at"):
 				var rich := _richest(s, id)
-				if rich != 0 and int(s.opinion(rich, id)) + 3 * E.pole(s.persons[rich]["traits"], &"kind") < _num("willing_opinion") / 6:
+				if rich != 0 and int(s.opinion(rich, id)) + 3 * E.pole(s.persons[rich]["traits"], &"kind") < _num("giver_opinion"):
 					return rich
 		"heart":
 			if progress >= _num("heart_opinion") * 9 / 10 and progress < _num("heart_opinion"):

@@ -17,6 +17,7 @@
 		"apart_days": 3,
 		"hard_times": -2,
 		"willing_opinion": 450,
+		"giver_opinion": 300,
 		"heart_opinion": 720,
 		"gift_permille_a_coin": 12,
 		"salience": 205
