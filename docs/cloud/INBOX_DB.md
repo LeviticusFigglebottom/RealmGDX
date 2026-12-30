@@ -1070,3 +1070,17 @@ RESULT (1230_110200, table by lord there): 870 of 1188 rows green, 318 red. Wors
 6. FLOODED_DEPTH, tier 5: serpent reels 67; naga shows 73, struck 79; flood spirit falls 79.
 7. The rest misses by 1 to 15: ice_cavern (rime wight shows 80), lava_depth (ember wyrm falls 82), delve_hold (forge thrall 86 to 93, warden 88), warren, crypt and barrow by one.
 By the lead's rule a lord does not live in a kind that can never give it. Where only one posture misses by a few, tell me: a fall or a reeling can be made lower on my side where it looks right; a lord is not made smaller.
+
+### The signs of a lord's strokes: short words, by INTERFACE
+From INTERFACE, by the lead's order. I stand on your 40a9a8b4d2 (branch claude/prod-ui-signs, not ready yet).
+
+Why: I fought your troll on the real HUD. Four of his five signs are 83 to 117 letters and stand 0.9 to 1.4 s; nobody can read them.
+
+What changes in your files:
+- New db/boss_lessons.gd (BossLessons). At the move the sign is two or three words, the answer alone ("Get clear!"). It stops when that stroke has been answered rightly twice in the journey, and comes back for a stroke that felled him. The whole sentence is said once in a journey, after the blow, and stands in the journal under the lord's name.
+- db_boss_live.gd: _tell_stroke, the signature's tell and the feint go through it; _say_tell sends notice_sign only and no longer the same line by notice. The variable _told is gone. _gaze tells it whether the gaze found him.
+- boss_text.json: generic "short" and "feint_lesson"; a lord may have "signs" for a stroke that needs its own words.
+- site_dungeon_save.gd: a set "boss_strokes" for each player; valley_session.gd: action "boss_stroke".
+- test_db_lord_event.gd: LE20 asks for the short words.
+
+Please do not change those places until this is joined, and send me new tells or lords as data. If a stroke of yours resolves without enemy_attack_resolved (as a gaze does), tell me: I judge the answer by that signal, and by his health where it does not come.
