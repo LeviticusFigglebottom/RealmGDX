@@ -1,10 +1,10 @@
-# Result 1230_144126_slopes-free_gt11b (part, 2 to come, 14:56 UTC, by GT11's second session)
+# Result 1230_144126_slopes-free_gt11b (part, 1 to come, 15:58 UTC, by GT11's second session)
 - branch: claude/prod-slopes-falls @ ccd6ee2101; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **2 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 14:42 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_falls_footing, test_plant_bodies
+Still to come: test_falls_footing
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -34,3 +34,5 @@ ok   PB7 planted: without the finer margin 3 do
 FAIL PB6 planted: one shut in is seen to be held (5)
 PLANT BODIES FAIL, 1 fails
 ```
+
+test_plant_bodies PB6 planted: the test's own, on GT3's list; not repeated.
