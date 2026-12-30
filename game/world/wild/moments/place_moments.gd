@@ -232,7 +232,7 @@ func drop(id: String) -> void:
 	for k: String in m._things.keys():                       # its walls at once: after a load the same thing is set down in the same frame
 		m.gone(k)
 	for k: String in m._herds.keys():
-		m.no_herd(k)
+		m.no_host(k)
 	if is_instance_valid(m.folks):
 		m.folks.clear()
 	if is_instance_valid(m.node):
