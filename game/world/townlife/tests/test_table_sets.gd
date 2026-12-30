@@ -84,6 +84,10 @@ func _run() -> void:
 	fault.append_array(astray(TableSets.plan([{"key": "a", "pos": Vector3(0, 0, -1.2), "yaw": 0.0}], top, 19.0, "hearthfolk", 2, 7)))
 	wide = 0.4
 	_ok("TS3", bad.is_empty() and not fault.is_empty(), "%d things in %d rooms, each whole on the board and in no other (planted: %d found)" % [n, PEOPLES.size() * 24, fault.size()], str(bad.slice(0, 6)))
+	var full: Array = TableSets.plan(four(), top, 19.0, "hearthfolk", 1, 7, 0, [], true)
+	var feasts := func(xs: Array) -> int: return xs.filter(func(x: Dictionary) -> bool: return x["model"] == "dish_feast").size()
+	_ok("TS11", int(feasts.call(full)) >= 1 and int(feasts.call(TableSets.plan(four(), top, 19.0, "hearthfolk", 1, 7))) == 0 and astray(full).is_empty(),
+		"a house that heaps its tables has a full board on each, whole and in nothing else; others have none", str(astray(full)))
 	_ok("TS4", TableSets.plan([{"key": "a", "pos": Vector3(6, 0, 0), "yaw": 0.0}], top, 19.0, "hearthfolk", 1, 7).is_empty() and TableSets.plan([], top, 19.0, "hearthfolk", 1, 7).is_empty(),
 		"no table, nothing; nobody, nothing")
 	var count := func(h2: float, what: String) -> int:
