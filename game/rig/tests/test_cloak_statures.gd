@@ -8,6 +8,8 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##   CS3  planted: the grown man's measures for all (VoxelRig.cloak_one_size), and CS1 is red for the children
 ##   CS4  the three links of its chain never bend sharply: between two neighbours no more than BEND, standing, walking, running, getting
 ##        off and stopping, sitting, on every stature      (planted: VoxelRig.cloak_shelf, one link out at the hips and the rest plumb)
+##   CS5  nothing that is drawn under it, legs, skirts, what hangs there, comes through it, standing or walking (by its corners, half
+##        way out to the cloak's sides)                       (planted: VoxelRig.cloak_bare, no room for the legs)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
 const FROM_GROWN := 0.035           # of his height
@@ -15,7 +17,7 @@ const BEND := 21.0                  # degrees
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
 	"boy": {"sex": "m", "person_seed": 41, "age_band": "child"}, "girl": {"sex": "f", "person_seed": 42, "age_band": "child"},
-	"girl2": {"sex": "f", "person_seed": 7, "age_band": "child"}, "old": {"sex": "m", "person_seed": 12, "age_band": "elder"},
+	"girl2": {"sex": "f", "person_seed": 7, "age_band": "child"}, "gowned": {"sex": "f", "person_seed": 78, "role": "healer"}, "old": {"sex": "m", "person_seed": 12, "age_band": "elder"},
 }
 
 
@@ -25,14 +27,24 @@ func _run() -> void:
 	var seen := {}
 	var planted := {}
 	var deep := {}
+	var through := {}
+	var gowned := {}
 	for who: String in FOLK:
 		var a := await _one(FOLK[who])
 		_ok("CS0", a.rig._full and a.rig._sway.has(VoxelRig.CLOAK_LOW), "%s: a near body, and a cloak on it (%.0f voxels tall)" % [who, _tall(a)])
 		if not a.rig._full or not a.rig._sway.has(VoxelRig.CLOAK_LOW):
 			continue
 		_said.clear()
+		_through.clear()
 		seen[who] = _hangs(a)
 		deep[who] = _said.duplicate()
+		through[who] = _through.duplicate()
+		gowned[who] = a.rig.long_skirt
+		VoxelRig.cloak_bare = true
+		_through.clear()
+		_hangs(a)
+		VoxelRig.cloak_bare = false
+		_ok("CS5", _through[1] > 0.0, "%s, walking, planted: %.2f voxels" % [who, _through[1]])
 		VoxelRig.cloak_one_size = true
 		planted[who] = _hangs(a)
 		VoxelRig.cloak_one_size = false
@@ -49,6 +61,7 @@ func _run() -> void:
 			var got: Vector3 = seen[who][i]
 			var man: Vector3 = seen["grown"][i]
 			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem, of his height (the grown man %.3f, %.3f); %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, "%s; the grown man: %s" % [deep[who][i], deep["grown"][i]]])
+			_ok("CS5", through[who][i] <= 0.0, "%s%s, %s: the drawn legs and clothes come through the cloak by %.2f voxels" % [who, " (long skirt)" if gowned[who] else "", ["standing", "walking"][i], through[who][i]])
 			_ok("CS2", got.z <= 0.0, "%s, %s: short of a leg by %.1f mm" % [who, ["standing", "walking"][i], got.z * 1000.0])
 	for who: String in ["boy", "girl", "girl2"]:
 		if planted.has(who):
@@ -90,6 +103,7 @@ func _one(recipe: Dictionary) -> RigActor:
 	return a
 
 
+var _through := PackedFloat32Array()
 var _said := PackedStringArray()      # what is under the cloak, a line for each _hangs()
 
 
@@ -101,6 +115,7 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 		var r := Vector3(0.0, 0.0, -INF)
 		a.rig._cloak_off.x = -1.0
 		var by := {}
+		_worst = -INF
 		for f in 240:
 			a.anim.speed = pace
 			a.anim.local_vel = Vector3(0.0, 0.0, pace)
@@ -121,13 +136,22 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 			if by.has(k):
 				said.append("%.1f: %.1f/%.1f" % [k * 0.1, by[k].x / VoxelRig.S, by[k].y / VoxelRig.S])
 		if not said.is_empty():
+			_through.append(_worst)
 			_said.append("m below the hinge: voxels behind it as drawn/as reckoned  %s" % ", ".join(said))
 	return out
+
+
+var _worst := -INF
 
 
 ## How deep what is under the cloak is, for each tenth of a metre below its hinge: as it is drawn, and as VoxelRig reckons it.
 func _deep(a: RigActor, by: Dictionary) -> void:
 	var bones := {}
+	var side := 4.0 * VoxelRig.S * a.rig._cloak_size().x
+	var line: Array[Vector3] = []
+	for i in 4:
+		var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
+		line.append(a.rig._cloak_links[mini(i, 2)] * (s.at as Vector3).lerp(s.tip, FigureBody.CLOAK_JOINTS[i] if i < 3 else 1.0))
 	var trunk := a.rig.drawn_bone(1)
 	var hinge := trunk * ((a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).at as Vector3)
 	var not_his := {1: true, 2: true, FigureOps.bone_index(&"cloak_low"): true, FigureOps.bone_index(&"cloak_mid"): true, FigureOps.bone_index(&"cloak_hem"): true}
@@ -152,6 +176,11 @@ func _deep(a: RigActor, by: Dictionary) -> void:
 			var k := int((hinge.y - p.y) * 10.0)
 			var was: Vector2 = by.get(k, Vector2(-9.0, -9.0))
 			by[k] = Vector2(maxf(was.x, hinge.z - p.z), was.y)
+			if absf(p.x - hinge.x) < side:
+				for j in 3:
+					if p.y <= line[j].y and p.y >= line[j + 1].y:
+						var cloth := lerpf(line[j].z, line[j + 1].z, (line[j].y - p.y) / maxf(line[j].y - line[j + 1].y, 0.001))
+						_worst = maxf(_worst, (cloth - p.z) / VoxelRig.S - VoxelRig.CLOAK_LINED * a.rig._cloak_size().z)
 	for t in a.rig._cloak_touch:
 		var k := int(t.x * 10.0)
 		var was: Vector2 = by.get(k, Vector2(-9.0, -9.0))
