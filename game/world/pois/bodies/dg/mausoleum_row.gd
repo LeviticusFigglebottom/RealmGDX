@@ -108,6 +108,7 @@ static func _tomb(c: PoiCanvas, at: Vector2, s: float, w: float, dp: float, hv: 
 		else:
 			_roof(c, x0, z0, x1, z1, hv + 0.25, kind, s)
 		_door(c, fx, at.y, s, ajar)
+		c.hook("gate", Vector3(fx, 0.25, at.y), -s * PI * 0.5)       # its front, on the sill (the moment of the row goes from gate to gate)
 		if is_open:
 			_chamber(c, x0, z0, x1, z1, hv, at.y, s, robbed)
 		# The name over the door.

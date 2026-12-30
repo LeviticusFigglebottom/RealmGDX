@@ -19,12 +19,17 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var l: Vector2 = m.local(m.me())
 	t._gate("SC1", hums and had and l.y > 11.0, "beside the door it takes him, and sets him down outside", "%.1f m before the middle, %s" % [l.y, str(m.pm.said.slice(-1))])
 	var back: bool = await t.until(p, func() -> bool: return m.mode == m.QUIET, 40.0)
+	var stood: Vector3 = m.me()
+	await p.walk_keys(m.at(0.0, 10.5), 0.8, 12.0)
+	t._gate("SC2b", m.flat(stood, m.me()) > 2.0 and absf(m.me().y - m.foot(m.me()).y) < 0.4, "he can walk where it has set him down", "%.1f m" % m.flat(stood, m.me()))
 	t._gate("SC2", back and m.has_thing("door") and m.ended() == 0 and not t.spot_of(m, "listen").is_empty(), "the water runs off, and the door lies where it lay", str(m.pm.said.slice(-1)))
 
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var was: int = m.num("floods")
 	await t.do(p, m, "listen")
 	await p.frames(30)
+	t._gate("SC2c", m.num("floods") == was + 1, "he goes in to the door again")
 
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:

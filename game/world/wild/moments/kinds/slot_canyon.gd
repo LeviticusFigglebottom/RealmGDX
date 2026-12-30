@@ -108,11 +108,11 @@ static func _draw_load(c: PoiCanvas, what: String, kept: bool) -> void:
 			c.disc("timber", c.cx, c.cz, 4.4, c.gy, c.gy)
 			c.ring("rope", c.cx, c.cz, 6.0, 5.0, c.vy(0.35), c.vy(0.35))
 			if not kept:                                  # and she, sitting up in it
-				lump(c, "flesh", Vector3(0.0, 0.6, -0.05), Vector3(0.36, 0.42, 0.42), 0.05)
-				lump(c, "flesh", Vector3(0.0, 1.0, 0.25), Vector3(0.24, 0.24, 0.24), 0.05)
-				box(c, "bone", Vector3(-0.1, 0.92, 0.46), Vector3(0.1, 1.08, 0.58))
+				lump(c, "bone", Vector3(0.0, 0.6, -0.05), Vector3(0.36, 0.42, 0.42), 0.05)
+				lump(c, "bone", Vector3(0.0, 1.0, 0.25), Vector3(0.24, 0.24, 0.24), 0.05)
+				box(c, "flesh", Vector3(-0.1, 0.92, 0.46), Vector3(0.1, 1.08, 0.58))
 				for x: float in [-0.24, 0.14]:
-					box(c, "flesh", Vector3(x, 1.2, 0.2), Vector3(x + 0.1, 1.36, 0.3))
+					box(c, "bone", Vector3(x, 1.2, 0.2), Vector3(x + 0.1, 1.36, 0.3))
 			else:
 				lump(c, "crop", Vector3(0.0, 0.4, 0.0), Vector3(0.42, 0.25, 0.42), 0.2)
 		"hat":
@@ -243,6 +243,8 @@ func spots() -> Array:
 		return []
 	if mode == QUIET:
 		return [{"key": "listen", "at": door_at() + Vector3(0.0, TOP, 0.0), "reach": 1.3, "text": word("listen")}]
+	if mode == COMES:
+		return [{"key": "hark", "at": door_at() + Vector3(0.0, TOP, 0.0), "reach": 1.3, "text": word("hark")}]
 	if mode == RUNS and _on == "door" and got < 0:
 		for n in 2:
 			var q := load_at(n)
@@ -260,6 +262,8 @@ func use(key: String) -> void:
 			put("floods", mini(num("floods") + 1, 99))
 			sound("pl_quake_1", door_at() - _outward() * 6.0, -4.0, 0.7, 60.0)
 			say("hums" if num("floods") == 1 else "hums_again")
+		"hark":
+			sound("pl_quake_1", door_at() - _outward() * 6.0, lerpf(-8.0, 4.0, clampf(t_ / comes_s(), 0.0, 1.0)), 0.8, 60.0)
 		"left", "right":
 			got = 0 if key == "left" else 1
 			gone("load%d" % got)
@@ -284,6 +288,7 @@ func _carry_load() -> void:
 func near(dt: float, p: Vector3) -> void:
 	if ended() != 0 or mode == QUIET:
 		return
+	dt = minf(dt, 0.1)                      # (a frame that hangs is not to carry him past everything)
 	t_ += dt
 	match mode:
 		COMES:
@@ -312,6 +317,8 @@ func _hear() -> void:
 		mode = RUNS
 		t_ = 0.0
 		sound("tide_rise", door_at(), 8.0, 1.2, 120.0)
+		for b: CollisionObject3D in get_thing("door").find_children("*", "CollisionObject3D", true, false):
+			b.collision_layer = 0                    # afloat it is no wall: it pushed whoever stood before it out over the land
 		for n in 2:
 			_slabs(n)
 
@@ -321,19 +328,28 @@ func _slabs(n: int) -> void:
 	for i in way.size():
 		var m := START + STEP * float(i)
 		if (m < mouth_m()) == (n == 0):
-			out.append(Transform3D(Basis(Vector3.UP, _turn_at(m)), way[i] - Vector3(0.0, 1.2, 0.0)))
+			var turned := Basis(Vector3.UP, _turn_at(m) + PI * float(i % 2)) * Basis.from_scale(Vector3(0.88 + 0.06 * float((i * 5) % 4), 1.0, 1.0))
+			out.append(Transform3D(turned, way[i] - Vector3(0.0, 1.2, 0.0)))
 	many("water%d" % n, out, Vector2(0.95 if n == 0 else 3.0, STEP * 0.5 + 0.3), 0.7, _draw_water.bind(0.8 if n == 0 else 2.7), n)
 
 
+## Brown water: swells, a ragged edge, and foam where it is thrown. The slabs lie turned about, so that no two neighbours are alike.
 static func _draw_water(c: PoiCanvas, w: float) -> void:
-	var sea := c.shade("water", 0)
+	var sea := [c.shade("water", 0), c.shade("water", 1), c.shade("soil", 0)]
 	for i in range(c.vi(-w), c.vi(w)):
-		var e := absf(float(i - c.cx)) / float(c.vn(w))
-		var hv := 2 if e < 0.75 else (1 if e < 0.92 else 0)
-		c.fill_id(sea, i, c.gy, c.vk(-STEP * 0.5), i, c.gy + hv, c.vk(STEP * 0.5) - 1)
-		if e > 0.86 or c.h(i, 3) < 0.12:
-			var k := c.vk(-STEP * 0.5) + int(c.h(i, 5) * 9.0)
-			c.fill("snow", i, c.gy + hv, k, i, c.gy + hv, mini(k + 1 + int(c.h(i, 6) * 3.0), c.vk(STEP * 0.5) - 1))
+		var x := float(i - c.cx) * 0.125
+		for k in range(c.vk(-STEP * 0.5 - 0.2), c.vk(STEP * 0.5 + 0.2)):
+			var z := float(k - c.cz) * 0.125
+			var n := VoxelVolume.value_noise(x * 0.9 + 3.0, z * 0.8, 71)
+			var e := absf(x) / w + (n - 0.5) * 0.3
+			if e > 0.95:
+				continue
+			var hv := 1 + int(n * 2.6) if e < 0.8 else 0
+			var f := VoxelVolume.value_noise(x * 2.3, z * 1.6 + 9.0, 72)
+			var id_v: int = sea[0] if n < 0.45 else (sea[1] if n < 0.62 else sea[2])
+			c.fill_id(id_v, i, c.gy, k, i, c.gy + hv, k)
+			if f > (0.8 if e < 0.75 else 0.58):
+				c.fill("snow", i, c.gy + hv, k, i, c.gy + hv, k)
 
 
 ## The water as far as it has come, `k` of its height.
@@ -415,9 +431,10 @@ func _him(dt: float, p: Vector3, turn: float, raft: Vector3) -> void:
 		_seat.turn = turn
 	elif _on == "water":
 		_by = minf(_by + rule("washed_mps") * dt, _front)
-		_side = move_toward(_side, 1.7 if _by > mouth_m() else 0.0, dt * 2.0)
+		_side = move_toward(_side, 1.7 * _lee() if _by > mouth_m() else 0.0, dt * 2.0)
 		var w := _turn_at(_by)
-		_seat.at = _way_at(_by) + Vector3(cos(w), 0.0, -sin(w)) * _side + Vector3(0.0, 0.05, 0.0)
+		var q := _way_at(_by) + Vector3(cos(w), 0.0, -sin(w)) * _side
+		_seat.at = (foot(q) if _by > mouth_m() + 1.0 else q) + Vector3(0.0, 0.05, 0.0)      # (out there the land beside its bed is another height)
 		_seat.turn = w + PI
 		if _by > mouth_m() + 7.0:
 			_let_go()
@@ -469,7 +486,7 @@ func _let_go() -> void:
 		var turn := _turn_at(door_m)
 		bear(foot(_way_at(door_m) + Vector3(cos(turn), 0.0, -sin(turn)) * 1.4) + Vector3(0.0, 0.05, 0.0) - me())
 	else:
-		bear(Vector3(0.0, 0.05, 0.0))
+		bear(foot(me()) + Vector3(0.0, 0.08, 0.0) - me())
 
 
 ## It has run off, as if it had only wanted to look.

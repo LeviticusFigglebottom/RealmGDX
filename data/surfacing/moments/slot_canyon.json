@@ -3,7 +3,7 @@
  "out_m": [38.0, 32.0, 26.0], "comes_s": 9.0, "comes_more_s": 5.0, "front_mps": 6.5, "washed_mps": 5.5, "ride_s": 11.0, "load_s": [0.8, 4.9], "by_mps": 1.7, "arm_m": 2.2, "drains_s": 3.0,
  "said": "People say that it has not rained up there since the old king. They say as well that one should not leave anything lying in the canyon that one is fond of.",
  "words": {
-  "listen": "Stand on the door, and lay your hand on the rock",
+  "listen": "Stand on the door, and lay your hand on the rock", "hark": "Leave your hand where it is",
   "hums": "It is a good door, with a knob. Somebody must be missing it. The rock hums under your hand, very low, like a man who does not know that he is being listened to. The strip of sky up there is blue from edge to edge. It has rained in somebody else's country.",
   "hums_again": "It hums. You know this tune by now. The door lies there as quietly as a dog that has understood the word \"walk\".",
   "air": "Air comes round the bend, cold, and pushes at you like a cow. It smells of other people's cellars. Behind it a pebble comes rolling, quite alone, and in a hurry.",

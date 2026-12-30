@@ -703,7 +703,16 @@
   "cross_splinter": "a splinter from a wooden cross",
   "drowned_ribbon": "a ribbon off a cradle",
   "tub_hoop": "the hoop of a wash tub",
-  "wet_hatband": "a hatband, still damp"
+  "wet_hatband": "a hatband, still damp",
+  "false_beard": "a false beard, large",
+  "kings_change": "a gold coin with a man's face on it",
+  "left_shoe": "a buckle from a good shoe",
+  "eleventh_blade": "a blade of black glass, the eleventh",
+  "green_blade": "a blade of green glass",
+  "ten_flakes": "a broken flake of black glass",
+  "curtain_ring": "a curtain ring",
+  "door_letter": "a letter A, in lead",
+  "nightcap_tassel": "a tassel off a nightcap"
  },
  "templates": {
   "shrine": {

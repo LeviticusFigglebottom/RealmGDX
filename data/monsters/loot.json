@@ -2557,7 +2557,16 @@
   "cross_splinter": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Hold it between your teeth and blow, and it gives a note. It is not your note.", "stack": 20, "unique": true},
   "drowned_ribbon": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was tied by somebody with small fingers. A cat has given it up to you, after some thought.", "stack": 20, "unique": true},
   "tub_hoop": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "There are trotter marks along the upper edge, very evenly set.", "stack": 20, "unique": true},
-  "wet_hatband": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It has been under water as far as the next parish, and on a gentleman the whole time.", "stack": 20, "unique": true}
+  "wet_hatband": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It has been under water as far as the next parish, and on a gentleman the whole time.", "stack": 20, "unique": true},
+  "false_beard": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Horsehair on a tape. It deceives nobody, and everybody has been very nice about it.", "stack": 20, "unique": true},
+  "kings_change": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "You have seen the face without the crown, and it is a better likeness so. Nobody will change it for you.", "stack": 20, "unique": true},
+  "left_shoe": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Worn on one day in the year for nineteen years. It has hardly a scratch.", "stack": 20, "unique": true},
+  "eleventh_blade": {"tags": ["luxury"], "value": 17.0, "uses": ["trophy"], "doc": "One can see through it. What one sees by it is one's own affair.", "stack": 20, "unique": true},
+  "green_blade": {"tags": ["luxury"], "value": 21.0, "uses": ["trophy"], "doc": "It came out of the wall in exchange. There is a thumb's mark on it, and it is on the inside.", "stack": 20, "unique": true},
+  "ten_flakes": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Your own work. She picked it out for you from the ten, as the one that had been the most hopeful.", "stack": 20, "unique": true},
+  "curtain_ring": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "From the only tomb in the row that has curtains. She had one over.", "stack": 20, "unique": true},
+  "door_letter": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "It came off a lintel in one piece. It has been wrong for a hundred and six years, and bears it well.", "stack": 20, "unique": true},
+  "nightcap_tassel": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It is given for good work, and must not be played with during the lesson.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

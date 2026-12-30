@@ -266,7 +266,7 @@ static func _board(c: PoiCanvas, x: float, z: float) -> void:
 
 ## The pole: down across the road, up on its post for who has paid.
 static func parts(spec: Dictionary) -> Array:
-	if String(spec["state"]) in ["ruined", "abandoned"]:
+	if String(spec["state"]) in ["ruined", "abandoned"] or D.did(spec, "mo_bar"):      # (whoever has minded it once has it from his moment)
 		return []
 	var side := _side(spec)
 	var ln := _lane(spec) * 2.0 + 1.6

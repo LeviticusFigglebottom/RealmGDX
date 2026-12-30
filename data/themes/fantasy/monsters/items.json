@@ -876,7 +876,16 @@
   "cross_splinter": {"name": "Splinter from a wooden cross", "desc": "Hold it between your teeth and blow, and it gives a note. It is not your note."},
   "drowned_ribbon": {"name": "Ribbon off a cradle", "desc": "It was tied by somebody with small fingers. A cat has given it up to you, after some thought."},
   "tub_hoop": {"name": "Hoop of a wash tub", "desc": "There are trotter marks along the upper edge, very evenly set."},
-  "wet_hatband": {"name": "Hatband, still damp", "desc": "It has been under water as far as the next parish, and on a gentleman the whole time."}
+  "wet_hatband": {"name": "Hatband, still damp", "desc": "It has been under water as far as the next parish, and on a gentleman the whole time."},
+  "false_beard": {"name": "False beard, large", "desc": "Horsehair on a tape. It deceives nobody, and everybody has been very nice about it."},
+  "kings_change": {"name": "Gold coin with a man's face on it", "desc": "You have seen the face without the crown, and it is a better likeness so. Nobody will change it for you."},
+  "left_shoe": {"name": "Buckle from a good shoe", "desc": "Worn on one day in the year for nineteen years. It has hardly a scratch."},
+  "eleventh_blade": {"name": "Blade of black glass, the eleventh", "desc": "One can see through it. What one sees by it is one's own affair."},
+  "green_blade": {"name": "Blade of green glass", "desc": "It came out of the wall in exchange. There is a thumb's mark on it, and it is on the inside."},
+  "ten_flakes": {"name": "Broken flake of black glass", "desc": "Your own work. She picked it out for you from the ten, as the one that had been the most hopeful."},
+  "curtain_ring": {"name": "Curtain ring", "desc": "From the only tomb in the row that has curtains. She had one over."},
+  "door_letter": {"name": "Letter A, in lead", "desc": "It came off a lintel in one piece. It has been wrong for a hundred and six years, and bears it well."},
+  "nightcap_tassel": {"name": "Tassel off a nightcap", "desc": "It is given for good work, and must not be played with during the lesson."}
  },
  "instance_grammar": {
   "victim_belongings": [
