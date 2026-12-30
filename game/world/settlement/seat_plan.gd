@@ -85,7 +85,7 @@ static func compound(r: Dictionary, culture: String, work: Array, small := false
 	rule["reliefs"] = r["seats"]["relief_m"]
 	rule["relief_m"] = float((rule["reliefs"] as Array)[-1])
 	if tight:
-		drawn_in(rule)
+		drawn_in(r, rule)
 	var uses: Array = []
 	var items: Array = []
 	for it: Array in rule["items"]:
@@ -106,7 +106,7 @@ static func compound(r: Dictionary, culture: String, work: Array, small := false
 
 ## The seat's wall drawn in to what stands within it, so that its houses lean on their wall and the ward between them is a yard and no meadow
 ## (a town of quarters): each corner comes towards the middle as far as the houses, the props and the inner wall let it, the gate's two together.
-static func drawn_in(rule: Dictionary) -> void:
+static func drawn_in(r: Dictionary, rule: Dictionary) -> void:
 	if not rule.has("ring"):
 		return
 	var pts := PackedVector2Array()
@@ -115,7 +115,8 @@ static func drawn_in(rule: Dictionary) -> void:
 	var hold := PackedVector2Array()            # what must stay within, and how far off the wall
 	for it: Array in rule["items"]:
 		var type := String(it[0])
-		var h := SettlementCity.half_of(String((rule.get("forms", {}) as Dictionary).get(type, SettlementCity.form_of(type, type))), int(it[3])) + Vector2(1.6, 1.6)
+		var fp: Array = (r["footprints"] as Dictionary).get(String((rule.get("forms", {}) as Dictionary).get(type, type)), [3.6, 4.2])
+		var h: Vector2 = SettlementPlanner._world_half(Vector2(float(fp[0]), float(fp[1])), int(it[3])) + Vector2(1.6, 1.6)
 		for c: Vector2 in [h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
 			hold.append(Vector2(float(it[1]), float(it[2])) + c)
 	for pr: Array in rule.get("props", []):
