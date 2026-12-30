@@ -453,6 +453,8 @@ func _foot_at(u: float) -> Vector3:
 
 func evaluate(dt: float) -> Dictionary:
 	t += dt
+	on_way = false
+	haft_up = Vector3.ZERO
 	var dead := fsm != null and fsm.is_down()
 	var p := _base(dt)
 	if authored_w > 0.001 and not authored.is_empty():
@@ -1374,6 +1376,9 @@ func _sample(c: Dictionary, ct: float) -> Dictionary:
 ## ("<family>_ready") are the stance the fighter is actually standing in.
 func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	var sp: Dictionary
+	_way_at = -1.0
+	on_way = false
+	haft_up = Vector3.ZERO
 	var seg := RigCombatMotion.key_at(c, ct, fsm != null and fsm.heavy) if not c.is_empty() else []
 	var free_l := 0.0
 	if not seg.is_empty() and (int(seg[0]) == 1 or int(seg[0]) == 2):
@@ -1392,6 +1397,7 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 			seg = [2, (u - r) / (1.0 - r)]
 	if not seg.is_empty():
 		var i := int(seg[0])
+		_way_at = float(i) + float(seg[1])
 		var ka := _key_spec(keys[i][1])
 		var kb := _key_spec(keys[i + 1][1])
 		var f := float(seg[1])
@@ -1405,6 +1411,9 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 				else:
 					ka = via
 					f = (f - BACK_AT) / (1.0 - BACK_AT)
+		if ArmWays.on and ka.has("l") != kb.has("l"):
+			ka = _with_off_hand(ka)
+			kb = _with_off_hand(kb)
 		sp = RigPoseKit.mix(ka, kb, f)
 		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
 		# (down before the haft is up, back up as it falls)
@@ -1429,6 +1438,8 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 		rr["thrust"] = thrust_grip                     # RigPoseKit.arm turns the hand by VoxelGear.unslant(thrust_grip)
 		sp = sp.duplicate()
 		sp["r"] = rr
+	if _way_at >= 0.0:
+		sp = _with_ways(sp, String(keys[3][1]).trim_suffix("_end"), _way_at)
 	var out := RigPoseKit.pose(sp)
 	out.erase(&"gear_ik")
 	if free_l > 0.001:
@@ -1437,6 +1448,68 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 		for b: StringName in [&"upper_arm_l", &"lower_arm_l", &"hand_l", &"shoulder_l"]:
 			out.erase(b)                               # still on the haft: the gear IK places that hand
 	return out
+
+
+## A key that says nothing of the free hand leaves it to the stance. Left to the layer below it went there in one tick, as the cut
+## before ended: 72 degrees of forearm and hand.
+func _with_off_hand(sp: Dictionary) -> Dictionary:
+	if sp.has("l") or not _stance_arms.has("l") or _last_weapon_stance in TWO_HAND_STANCES:
+		return sp
+	var out := sp.duplicate()
+	out["l"] = _stance_arms["l"]
+	return out
+
+
+## The same targets with the way of each arm through this cut (ArmWays); a cut that has none is solved tick by tick as before.
+var on_way := false                # the right arm goes a planned way: its hand lies as it spares the wrist
+var haft_up := Vector3.ZERO         # (VoxelRig's: the left hand on the haft; ZERO outside a cut)
+var haft_elbow := Vector3.ZERO
+var _way_at := -1.0                # from key to key, as it was last posed
+func _with_ways(sp: Dictionary, cut: String, at: float) -> Dictionary:
+	if not ArmWays.on:
+		return sp
+	var out := sp
+	var high := _high_w() if _last_weapon_stance in TWO_HAND_STANCES else 0.0
+	for side: String in ["r", "l", "haft"]:
+		if side != "haft" and not (sp.has(side) and (sp[side] as Dictionary).has("fist")):
+			continue
+		var near := way_key(cut, false, side)
+		var far := way_key(cut, true, side)
+		var up := ArmWays.at(near, at, 0)
+		var elbow := ArmWays.at(near, at, 1)
+		if high > 0.0 and ArmWays.has(far):
+			up = up.lerp(ArmWays.at(far, at, 0), high)
+			elbow = elbow.lerp(ArmWays.at(far, at, 1), high)
+		if up == Vector3.ZERO or elbow == Vector3.ZERO:
+			continue
+		if side == "haft":
+			haft_up = up
+			haft_elbow = elbow
+			continue
+		if side == "r" and aim_pitch <= -0.12 and not _last_weapon_stance in TWO_HAND_STANCES:      # (_aim_low)
+			var low := Basis(Vector3.RIGHT, clampf(-aim_pitch * 0.3, 0.0, 0.5))
+			up = low * up
+			elbow = low * elbow
+		if is_same(out, sp):
+			out = sp.duplicate()
+		var arm: Dictionary = (sp[side] as Dictionary).duplicate()
+		arm["way_up"] = up
+		arm["way_elbow"] = elbow
+		on_way = on_way or side == "r"
+		out[side] = arm
+	return out
+
+
+## By what a cut's way is known: how he holds it, the clip's keys, whether they are the heavy's own, and the arm.
+func way_key(cut: String, far: bool, side: String) -> String:
+	var held := String(_last_weapon_stance)
+	if _last_weapon_stance == &"shield_guard":
+		held = "buckler" if buckler else ("shield_guard" if shield_raised or weapon_stance == &"shield_guard" else "blade_1h")
+	if throwing != &"" and cut.ends_with("_overhead"):
+		held = "throw_" + String(throwing)
+	elif RigStances.STANCE_SWINGS.has(_last_weapon_stance):
+		held += "_" + String(spell_gesture if spell_gesture != &"" else (&"flame" if cut.ends_with("_thrust") else &""))
+	return "%s %s%s %s" % [held, cut, " far" if far else "", side]
 
 
 ## How far a weapon's point travels between two keys (voxels, torso frame; a point 8 voxels out along the weapon,

@@ -171,10 +171,6 @@ var substeps_log: Array = []  # per active tick: sub-steps used (tests)
 var rng := RandomNumberGenerator.new()   # combat.local: seeded from actor_id, never the global stream
 var _hurt_rids: Array[RID] = []
 var _seg_prev := []           # [base, tip] last tick
-var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed clip time, for the edge roll
-var _edge_ct := -1.0
-var _edge_clip := &""
-var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 ## The way of an edge is planned once a cut (24 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick;
 ## taken for a new cut, that had it planned anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
 static var slip_most := 0.0    # the most a blade has turned in the fist beyond what the wrist gives (swing_table)
@@ -2394,6 +2390,8 @@ func _pose(pose: Dictionary) -> void:
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	rig.haft_up = anim.haft_up
+	rig.haft_elbow = anim.haft_elbow
 	if climbing():
 		pose.erase(&"gear_ik")                     # the hands are on the edge
 	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
@@ -2490,13 +2488,11 @@ func _face_turn() -> void:
 
 ## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
 ## (item +Z onto the travel; weapons lane 12-17, the same roll the first-person `_place` makes). The hand turns
-## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged. The travel is
-## taken against clip time, so a sub-stepped or re-posed tick reads the same direction as the frame.
+## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged.
 func _edge_roll() -> void:
 	if _edge_planning:
 		return
 	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
-		_edge_ct = -1.0
 		return
 	var tip_n := weapon.get_node_or_null("Tip") as Node3D
 	var sock := rig.sockets.get(&"weapon_r", null) as Node3D
@@ -2508,45 +2504,21 @@ func _edge_roll() -> void:
 	if GearHolds.rolls(weapon):
 		_haft_roll()
 		return
-	if edge != &"one":
-		_blade_roll(sock)
-		return
-	var tip := global_transform.affine_inverse() * tip_n.global_position
-	var ct := fsm.clip_t
-	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
-		var v := (tip - _edge_tip) / (ct - _edge_ct)
-		if v.length() > 0.05:
-			_edge_dir = v.normalized()
-	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
-		_edge_tip = tip
-		_edge_ct = ct
-		_edge_clip = fsm.clip
-	var c := style.clip(fsm.clip)
-	var a0 := float(c.active[0])
-	var a1 := float(c.active[1])
-	var ramp := maxf(0.02, (a1 - a0) * 0.2)
-	var w := smoothstep(a0 - ramp, a0, ct) * (1.0 - smoothstep(a1, a1 + ramp * 2.0, ct))
-	if w <= 0.001 or _edge_dir == Vector3.ZERO:
-		return
-	var b := weapon.global_transform.basis.orthonormalized()
-	var axis := b.y
-	var want := global_transform.basis * _edge_dir
-	want -= axis * want.dot(axis)
-	if want.length_squared() < 1e-4:
-		return
-	want = want.normalized()
-	var ang := b.z.signed_angle_to(want, axis)
-	var hand := rig.bones[&"hand_r"] as Node3D
-	_wrist_roll(hand, sock, axis, _wrist_kept(hand, axis, ang * w))
+	_blade_roll(sock)
 
 
-## Two edges: either may lead, so the roll that lays one on the travel is planned as one unbroken turn through the cut (_planned_roll),
-## and never by more than a quarter from one place to the next. Chosen tick by tick, the edge that leads was changed two and three times
-## in a cut from the left, each time the wrist came to its end, and the blade was seen to flip. What the wrist lacks the grip gives: the
-## blade turns in the fist, as a haft does.
+## The roll that lays the edge on the travel is planned as one unbroken turn through the cut (_planned_roll); of two edges either may
+## lead, and it never turns by more than a quarter from one place to the next. Chosen tick by tick, the edge that leads was changed two
+## and three times in a cut from the left, each time the wrist came to its end, and the blade was seen to flip; and the falchion's one
+## edge, followed tick by tick, threw the hand from one end of the wrist to the other. What the wrist lacks the grip gives: the blade
+## turns in the fist, as a haft does.
 func _blade_roll(sock: Node3D) -> void:
 	var ang := _planned_roll()
 	if is_nan(ang):
+		return
+	if anim.on_way:                              # the hand's own turn is in the way (ArmWays), the rest is the grip's
+		slip_most = maxf(slip_most, absf(ang))
+		_let_slip(ang)
 		return
 	var hand := rig.bones[&"hand_r"] as Node3D
 	var axis := weapon.global_transform.basis.orthonormalized().y
@@ -2660,6 +2632,8 @@ func _planned_roll() -> float:
 	var back := not edge_once and ct < _haft_ct - 1e-5
 	_haft_ct = ct
 	if key != _haft_key or back:
+		# held until it became a heavy one: the same blow, on keys of its own from here. The roll goes over to theirs, it does not leap.
+		_roll_over = roll_goes_over and not back and _haft_key.get_slice("|", 0) == key.get_slice("|", 0) and not _haft_plan.is_empty()
 		_haft_key = key
 		_haft_plan = _plan_haft(a0, a1)
 		_haft_ct = ct
@@ -2676,7 +2650,23 @@ func _planned_roll() -> float:
 		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
 	else:
 		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
+	if _roll_over:
+		_roll_over = false
+		_roll_off = wrapf(_roll_was - roll, -PI, PI) if GearHolds.edge(weapon) == &"one" else wrapf(_roll_was - roll, -PI * 0.5, PI * 0.5)
+		_roll_from = ct
+		_roll_id = fsm.swing_id
+	if _roll_id == fsm.swing_id:
+		roll += _roll_off * (1.0 - smoothstep(_roll_from, lerpf(a0, a1, 0.5), ct))
+	_roll_was = roll
 	return roll
+
+
+var _roll_over := false
+var _roll_was := 0.0
+var _roll_off := 0.0
+var _roll_from := 0.0
+var _roll_id := -1
+static var roll_goes_over := true      # (tests plant false)
 
 
 func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:

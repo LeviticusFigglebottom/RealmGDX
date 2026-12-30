@@ -861,6 +861,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	_ensure_built()
 	if anchor == null or arm_r == null:
 		return
+	_step = dt
 	if _has_next:
 		# no time for it in a blow, and none in a still picture
 		var hurry := dt <= 0.0 or state_override != &"" or (player != null and player.get("fsm") != null and (player.fsm as ActionFSM).is_attack())
@@ -1019,6 +1020,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			var hz := (_cur_l.up as Vector3) - hy * (_cur_l.up as Vector3).dot(hy)
 			hz = hz.normalized() if hz.length_squared() > 0.0001 else lz
 			hand = Basis(hy.cross(hz), hy, hz) * RigPoseKit.UNSLANT
+		hand = _hand_turns(hand)
 		arm_l.transform = Transform3D(hand, lgrip - hand * (arm_l.get_node("Socket") as Node3D).position)
 		_point_sleeve(arm_l, arm_l.position + ly)
 		if shield != null:
@@ -1527,7 +1529,7 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 	# alone, so single-edged weapons met back first in the left cut).
 	y = _roll(y, z, lead)
 	# `shown`: the weapon alone is turned so, to show its face; the hand has turned on the haft and keeps its knuckles up
-	var held := y
+	var held := _fist_turns(arm, y, z)
 	y = _roll(y, z, shown)
 	var x := y.cross(z).normalized()
 	var bas := Basis(x, y, z) * RigPoseKit.UNSLANT    # the weapon lies slanted in the rigid fist
@@ -1540,6 +1542,39 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 	if hand != null:
 		hand.transform = on
 	_point_sleeve(arm, shoulder, on)
+
+
+## The hand round what it holds, no faster than a hand turns. The roll asked of it changes sides in one tick where the blade passes the
+## line of the forearm or the edge that leads changes: the weapon does so in the fist, the hand comes after (it was seen to flip over).
+const FIST_TURN := deg_to_rad(20.0) * 60.0          # radians a second
+static var fist_leaps := false                      # (a planted fault, test_arm_ways old=1)
+var _fists := {}                                    # arm -> [the hand's +y, the weapon's line], a tick ago
+var _step := 0.0                                    # this tick's length; 0 for a still picture
+
+
+func _fist_turns(arm: Node3D, y: Vector3, z: Vector3) -> Vector3:
+	if _step > 0.0 and _fists.has(arm) and not fist_leaps:
+		var was: Array = _fists[arm]
+		var had: Vector3 = Basis(Quaternion(was[1], z)) * (was[0] as Vector3) if (was[1] as Vector3).dot(z) > -0.99 else was[0]
+		had -= z * had.dot(z)
+		if had.length_squared() > 1e-4:
+			had = had.normalized()
+			var by := had.signed_angle_to(y, z)
+			y = had.rotated(z, clampf(by, -FIST_TURN * _step, FIST_TURN * _step))
+	_fists[arm] = [y, z]
+	return y
+
+
+## The free left hand, the same: into a spell's gesture and out of it it turned by 125 degrees in one tick.
+func _hand_turns(lies: Basis) -> Basis:
+	var now := lies.get_rotation_quaternion()
+	if _step > 0.0 and _fists.has(&"free") and not fist_leaps:
+		var was: Quaternion = _fists[&"free"]
+		var by := was.angle_to(now)
+		if by > FIST_TURN * _step:
+			now = was.slerp(now, FIST_TURN * _step / by)
+	_fists[&"free"] = now
+	return Basis(now)
 
 
 ## Puts the left arm so that the shield stands where ViewStances has it: the board decides, the arm behind it follows.
@@ -1583,7 +1618,24 @@ func _point_sleeve(arm: Node3D, to: Vector3, on := Transform3D.IDENTITY) -> void
 	var turn := Basis.IDENTITY
 	if a.length_squared() > 1e-6:
 		turn = Basis(a.normalized(), minf(y.angle_to(back), WRIST_MAX))
-	(arm.get_node("Fore") as Node3D).transform = Transform3D(arm.transform.basis.inverse() * turn * arm.transform.basis * on.basis, on.origin)
+	var lies := turn * arm.transform.basis * on.basis
+	if _step > 0.0 and _sleeves.has(arm) and not fist_leaps:
+		var was: Quaternion = _sleeves[arm]
+		var now := lies.get_rotation_quaternion()
+		var by := was.angle_to(now)
+		if by > SLEEVE_TURN * _step:
+			# (as far as that; and no wrist bends further for it)
+			lies = Basis(was.slerp(now, SLEEVE_TURN * _step / by))
+			var off := y.cross(lies.y)
+			var bend := y.angle_to(lies.y)
+			if bend > WRIST_MAX and off.length_squared() > 1e-6:
+				lies = Basis(off.normalized(), WRIST_MAX - bend) * lies
+	_sleeves[arm] = lies.get_rotation_quaternion()
+	(arm.get_node("Fore") as Node3D).transform = Transform3D(arm.transform.basis.inverse() * lies, on.origin)
+
+
+const SLEEVE_TURN := deg_to_rad(30.0) * 60.0        # radians a second
+var _sleeves := {}                                  # arm -> how its sleeve lay a tick ago
 
 
 func _hand_size() -> float:

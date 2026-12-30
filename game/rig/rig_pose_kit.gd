@@ -70,6 +70,8 @@ static func to_board(p: Vector3) -> Vector3:
 	return Vector3(p.x / TO_BODY.x, BOARD_SHOULDER.y - d, p.z / TO_BODY.z)
 
 
+static var probe := Callable()      # tools/rig/arm_ways_bake.gd and its test only: what each arm with a hand on something was solved from
+
 ## side: -1 right arm, +1 left arm. spec: see the header.
 ## Returns {upper_arm_X, lower_arm_X, hand_X: Vector3 degrees, shoulder_X: Vector3 voxels} for X = _r / _l,
 ## plus "reach": voxels the target lies past the arm after protraction (0 = reached) and "canon": the full
@@ -86,7 +88,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var us := VoxelGear.unslant(float(spec.get("thrust", 0.0)))
 	if has_hand:
 		var z := (spec.fwd as Vector3).normalized()
-		var up: Vector3 = spec.get("up", Vector3.UP)
+		# (a cut knows its hand's and its elbow's way beforehand, ArmWays: looked for anew each tick they changed sides in one)
+		var up: Vector3 = spec.get("way_up", spec.get("up", Vector3.UP))
 		var y := up - z * up.dot(z)
 		if y.length_squared() < 1e-6:
 			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
@@ -115,7 +118,11 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	if has_hand:
 		# A weapon that only hangs from loose fingers (`loose` 0..1) does not swing the elbow out for the wrist's sake.
 		var free: float = spec.get("loose", 0.0)
-		var held := _wrist_pole(dir, side_axis, hand, a, d, sh, wrist)
+		var way: Vector3 = spec.get("way_elbow", Vector3.ZERO)
+		var held := dir.cross(way)
+		held = held.normalized() if held.length_squared() > 1e-4 else _wrist_pole(dir, side_axis, hand, a, d, sh, wrist)
+		if probe.is_valid():
+			probe.call(side, spec, dir, side_axis, held, hand, a, d, sh, wrist)
 		side_axis = held if free <= 0.0 else held.rotated(dir, held.signed_angle_to(side_axis, dir) * free)
 	var upper_dir := dir.rotated(side_axis, a)
 	var elbow := sh + upper_dir * UPPER
@@ -123,7 +130,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var ub := _hang(upper_dir, side_axis)
 	var fb: Basis
 	if has_hand:
-		fb = _hang(lower_dir, spec.get("out", hand.x))   # by default the forearm twists with the hand
+		fb = _hang(lower_dir, hand.x if spec.has("way_up") else spec.get("out", hand.x))   # by default the forearm twists with the hand
 	else:
 		fb = _hang(lower_dir, spec.get("out", side_axis))
 		hand = fb

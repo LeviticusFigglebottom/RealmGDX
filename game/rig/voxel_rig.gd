@@ -137,6 +137,8 @@ var _soft := false       # an idle hand with bent fingers (IdleManners)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 var haft_out := 0.0      # metres a couched lance is run forward through the hand, which then holds it by the butt (RigActor._pose, SaddleFight)
+var haft_up := Vector3.ZERO       # the left hand's way on the haft through a cut (ArmWays; the torso's axes): how the hand lies round it ...
+var haft_elbow := Vector3.ZERO    # ... and which way the elbow lies from the line shoulder to wrist; ZERO: as it finds itself
 var slide_l := 0.0       # 0..1: the forward hand slid down the haft toward the rear one (RigActor._pose, a swing key's `slide_l`)
 var fists := false       # bare hands on guard: closed (RigActor._pose)
 
@@ -2400,10 +2402,24 @@ func _gear_ik(g: Vector3) -> void:
 				pole = elbow.lerp(pole, g.x)
 			# A hand that lies on the haft reaches less far than a straight one: slide it on until it is really there.
 			var least := minf(GRIP_MIN * S, y_full)
-			while _take(&"_l", target, main.global_transform.basis.y, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true) > 0.003 \
-					and g.x > 0.999 and grip.position.y > least + 0.001:
+			var lies := Vector3.ZERO
+			if haft_up != Vector3.ZERO and g.x > 0.999:
+				lies = torso.global_basis * haft_up
+				pole = sh + torso.global_basis * haft_elbow
+			var axis := main.global_transform.basis.y
+			var short := _take(&"_l", target, axis, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true, lies)
+			while short > 0.003 and g.x > 0.999 and grip.position.y > least + 0.001:
 				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
 				target = grip.global_position
+				short = _take(&"_l", target, axis, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true, lies)
+			if lies != Vector3.ZERO and short > 0.003:
+				# at the end of his arm the hand lies as it reaches furthest: straight on from the shoulder
+				# (where the haft crosses the arm, and that is not far from how it lies: along the arm it would change sides again)
+				var line := axis.normalized()
+				var on := (sh - target).normalized().slide(line)
+				var by := lies.slide(line).normalized().signed_angle_to(on.normalized(), line)
+				by *= smoothstep(0.36, 0.5, on.length()) * smoothstep(0.003, 0.03, short) * (1.0 - smoothstep(0.8, 1.6, absf(by)))
+				_take(&"_l", target, axis, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true, lies.rotated(line, by))
 	if _aim.z > 0.01 and bow == null:
 		var stock := held(&"weapon_r")
 		var fore := stock.get_node_or_null(^"Fore") as Node3D if stock != null and not stock.has_meta(&"in_hand") else null
@@ -2429,9 +2445,10 @@ func _gear_ik(g: Vector3) -> void:
 ## Puts a hand ON something long: `at` (world) comes to the point `hook` of the hand, the thing's direction `axis` lies
 ## across the palm with the thumb toward its head, and round it the hand turns the way that bends the wrist least. The
 ## arm then reaches for that wrist. `w` = how far the hand has left the way the pose held it. `slant`: lies as a
-## handle does (VoxelGear.GRIP_SLANT); a bowstring lies straight across the fingers. Returns by how much (m) the arm was
+## handle does (VoxelGear.GRIP_SLANT); a bowstring lies straight across the fingers. `lies`: how the hand lies round it, when that
+## is known beforehand (where the forearm comes to lie along the thing, "least bent" changes sides in one tick). Returns by how much (m) the arm was
 ## too short.
-func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float, hook: Vector3, slant: bool) -> float:
+func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float, hook: Vector3, slant: bool, lies := Vector3.ZERO) -> float:
 	var hand: Node3D = bones[StringName("hand" + side)]
 	var lo: Node3D = bones[StringName("lower_arm" + side)]
 	var size := global_transform.basis.get_scale().y
@@ -2439,7 +2456,7 @@ func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float
 	axis = axis.normalized()
 	var turned := was
 	for i in 3:
-		var back := (lo.global_position - at).normalized()
+		var back := lies if lies != Vector3.ZERO else (lo.global_position - at).normalized()
 		var y := back - axis * back.dot(axis)
 		y = y.normalized() if y.length_squared() > 0.001 else (was.y - axis * was.y.dot(axis)).normalized()
 		turned = Basis(y.cross(axis), y, axis)

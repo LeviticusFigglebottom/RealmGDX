@@ -1804,6 +1804,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_arms_worn"; Script = "res://rig/tests/test_arms_worn.gd" },
         @{ Name = "test_fp_ribbon"; Script = "res://rig/tests/test_fp_ribbon.gd" },
         @{ Name = "test_hand_grip"; Script = "res://rig/tests/test_hand_grip.gd" },
+        @{ Name = "test_arm_ways"; Script = "res://rig/tests/test_arm_ways.gd" },
         @{ Name = "test_relaxed_no_cost"; Script = "res://rig/tests/test_relaxed_no_cost.gd" },
         @{ Name = "test_shoulder_attach"; Script = "res://rig/tests/test_shoulder_attach.gd" },
         @{ Name = "test_soles"; Script = "res://rig/tests/test_soles.gd" },
