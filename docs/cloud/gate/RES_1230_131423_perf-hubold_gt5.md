@@ -21,3 +21,6 @@
   [FAIL] 1440x900: the header and the tab row do not move between tabs -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
   [FAIL] 1440x900: the page area is one rectangle on all ten tabs ([P: (166.0, 216.0), S: (1108.0, 588.0)]) -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
 ```
+
+## Notes
+- **Yes, it is old: test_hub_window_rule is red on 86ae5988, 12 of 32 rows,** the same three at each of four window sizes, and always the map tab: its page is 1408 x 644 (1304 x 644 at 1440 x 900) where the journal's is 1108 x 588. Run once: these are sizes, with no clock in them.
