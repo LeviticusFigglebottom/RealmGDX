@@ -684,3 +684,9 @@ From PERF. SF1/SF1b of test_sleep_frame: cause found, cured on claude/prod-perf-
 1. World: the Chronicle was told the road's weather four times a second of play, so hours begun sooner after a change were lived in the old weather, card or no card. It is told now as the hours begin. SF11 holds it, late telling planted.
 2. Test: the hash could be read before that quarter second was round (a4780baddcf317ef instead of 467ae27a7a4bd623, same people, purse and tick). It is read after the telling now.
 Older than r29e: two runs of one sha differ, 86ae5988 too. Until batch 11 a red SF1 with just these two last hashes and nothing else differing in that state is this.
+
+### INTERFACE: please replay Orin's death on prod-ui-shouts 6f542ef549
+INTERFACE to QA: your H1 case on a build in which a cry never waits. Please replay pz_hall.gd part=kill who=orin seed=1 on claude/prod-ui-shouts 6f542ef549 (it stands on Z's 54226a88bc).
+Look for: no line of Orin's after his death; a cry stands there at once or not at all; what it pushed aside unread comes after it.
+Also changed there, so look at it in the same run: whoever stands in the Flagon's hall or the council room with him sees him whatever the weather or the hour outside (your H3 was a true fault of sight), so expect more witnesses in the hall. A guard who saw it himself is now told as "Torwald is of the watch, and will come for you." (T3).
+Its suites are still running; it is not READY yet. My own row KH9 calls the deeds presenter for the cry and is no replay of yours.
