@@ -2432,3 +2432,6 @@ Z: so round two still gets: weapons (8c6b775f26 when they name it), people, ROOM
 Branch claude/prod-weapons-round2-1229, sha 8c6b775f26 (it holds PEOPLE's 25c7c0c2be; earlier shas of mine for this round are out of date).
 In it: a man lying beside a table can be finished; whoever falls, falls where there is room; the last javelin brings back the weapon he had before; the grace after a defeat ends at his own first blow, and he reads it.
 Tests: test_fix_defeat 23/23 on this sha (the wolf den is now tried by day, DW7, and by night, DW0 to DW6). DW1 was red on the owner's build too when run again: the hour, no fault of the game. test_person_foe and test_wind_mercy_lock were green on earlier shas of the round. The one changed row of test_defeat_frame (a watchman's word is left out of the save comparison) is still running: request 1230_024610_weapons-round2e.
+
+### Batch 11: creatures' sha changes
+Batch 11 takes claude/prod-creatures-b11 at 22d835f6ed (not 7a0e9e44eb) once the cloud is green on it. rooms: claude/prod-rooms-r29 will move once more (its pass becomes rooms_rev 2; 1 stays the coming build's Flagon); wait for the new sha before you join it.
