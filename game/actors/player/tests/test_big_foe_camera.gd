@@ -177,7 +177,7 @@ func _framed(pc: PlayerController, f: Figure, height: float, radius: float, feet
 		var breast := _where(pc, foe + Vector3(0.0, height * 0.55, 0.0))
 		var belt := _where(pc, feet + Vector3(0.0, 0.95, 0.0))      # (the middle lies on him: his crest a quarter below the edge, his chest over the middle, the hero's belt under it)
 		if String(f.spec.id) in ["boss_rat_king", "boss_naga_oracle", "boss_basilisk", "boss_den_mother"]:
-			print("    TRIAL BC9 %s height %.2f radius %.2f gap %.1f breast %s crest %s belt %s" % [f.spec.id, height, radius, gap, breast, crest, belt])
+			print("  [FAIL] TRIAL BC9 %s height %.2f radius %.2f gap %.1f breast %s crest %s belt %s" % [f.spec.id, height, radius, gap, breast, crest, belt])
 		if breast.y < 0.0 or crest.y < 0.3 or crest.y > 0.65 or absf(crest.x) > 0.35 or belt.y > 0.1:
 			out.append("%.1f m the middle: breast %s crest %s belt %s" % [gap, breast, crest, belt])
 	pc.lock.clear()
@@ -243,13 +243,24 @@ func _look(pc: PlayerController, f: Figure, height: float, radius: float, feet: 
 							out.out += int(off and gap >= 1.0)
 							out.up_out += int(off and mode == "locked" and what == "head")
 							if (hid or off) and gap >= 1.0 and not small:
-								print("    TRIAL %s h %.2f k %.2f %s %s %s %.1f side %d %s" % [f.spec.id, height, f.size, mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p))])
+								print("  [FAIL] TRIAL %s h %.2f k %.2f %s %s %s %.1f side %d %s" % [f.spec.id, height, f.size, mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p))])
 							if (hid or off) and (out.worst as String).length() < 150:
 								out.worst += "%s %s %s %.1f side %d %s at %.1f m; " % [mode, clip, what, t, int(side), "hidden" if hid else "outside " + str(_where(pc, p)), gap]
 						var is_head := what in ["head", "visor"]
 						var lost := looks_n > 0 and gone_for == looks_n
 						out.winds += int(not is_head and looks_n > 0)
 						out.near += int(lost and not is_head and gap < 1.0)
+						if lost and gap >= 1.0 and not small:
+							var seen_all: Array[String] = []
+							for n in f.mo.names:
+								var good := true
+								var moved := f.at(clip, 1.0, n).distance_to(f.at("stand", 0.0, n))
+								for t: float in [0.6, 0.8, 1.0]:
+									var q := foe + Basis(Vector3.UP, PI) * Basis(Vector3.UP, DungeonBestiary.SIDE_TURN * side) * Basis(Vector3.BACK, DungeonBestiary.SIDE_TIP * -side) * f.at(clip, t, n)
+									good = good and not _hidden(pc, q) and pc.cam.is_position_in_frustum(q)
+								if good and moved > 0.35:
+									seen_all.append("%s %.2f" % [n, moved])
+							print("  [FAIL] TRIAL LOST %s %s %s %s side %d; to be seen all through, and how far moved: %s" % [f.spec.id, mode, clip, what, int(side), ", ".join(seen_all)])
 						out.hidden += int(is_head and gone_for > 0 or lost and (is_head or gap >= 1.0))
 						out.flicker += int(gone_for > 0)
 	pc.lock.clear()
