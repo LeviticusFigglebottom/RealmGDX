@@ -12,6 +12,7 @@
 - test_overhaul_p2_perf_and_viewmodel, 165 of 166: the red one compares the realm_voxel library with its mirrored copy (`dll.realm_voxel_bin_mirror_identical`). This box builds its own Linux library: no verdict, the PC has to say.
 - **test_one_money_word: OLD.** MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". The same words on 86ae59887d.
 - **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
+- **test_overhaul_p6b_live_combat: OLD.** P6B-03, one SubViewport where none is wanted: on the lead's list of 29 December.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
