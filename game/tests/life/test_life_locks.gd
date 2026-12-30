@@ -142,6 +142,14 @@ func charges() -> int:
 	return c.law().open_charges(slot()).size()
 
 
+## Whether the owner herself would notice him now (others may: then he has the key and a charge with it).
+func she_sees(id: int) -> bool:
+	var pr: ValleyDeedsPresenter = c.v._deeds_presenter()
+	var dl: ValleyDeeds = c.v.session.deeds
+	return not CrimeWitness.witnesses(dl.store, dl.person_of(slot()), 0, c.v.player_actor.global_position,
+		pr.observers().filter(func(o: Dictionary) -> bool: return int(o["id"]) == id), pr._los).is_empty()
+
+
 func out_rows() -> String:
 	var rows: Dictionary = TownLifeLog.of(c.v.session).part(slot(), "locks").get("rows", {})
 	var ks: Array = rows.keys()
@@ -447,10 +455,11 @@ func _story() -> void:
 		LJ.face(c.v, a.pos)
 		await c.seconds(0.3)
 		for _w in 200:
-			if eyes() == 0:
+			if not she_sees(owner_id):
 				break
 			await c.D.frames(20)
-		if eyes() > 0:                            # too many about: another evening
+		say("behind her: crouched %s, %d see him, she herself %s, prompt %s" % [c.v.player_actor.crouched, eyes(), she_sees(owner_id), c.v.interact_prompt()])
+		if she_sees(owner_id) or not "[@steal]" in c.v.interact_prompt():
 			res.external_hold.erase(a.eid)
 			Input.action_release(&"crouch")
 			continue
