@@ -1,4 +1,4 @@
-# Result 1230_162503_worldgen_gt11 (part, 12 to come, 16:48 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 12 to come, 16:49 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **5 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -6,6 +6,17 @@
 
 - test_place_signs is the one of game/tests/ui, as asked; this morning's (1230_015542) was the one of game/tests/wild.
 - Newly faulty in test_quarters: seed 3 hamlet_5, its middle is a bench, not its market_cross (on 3d268baf the row there was "is one quarter"). Of the borders in test_biome_looks the narrowest are 13 and 15 m now (6, 10, 11 before).
+- test_settlement_placement, the settlements with faults, uncut (they stand above an "ok" line and are not in the extract below):
+```
+       seed 1 hamlet_2 hearthfolk village: 23 buildings, misses { "street": 98, "taken": 6014, "relief": 177, "door": 1, "acre": 72 }, 1 faults
+         hamlet_2 quarter: the common ground lies 2.21 m off its land at (-520.5065, 60.54122)
+       seed 2 hamlet_1 clanfolk town: 92 buildings, misses { "taken": 2714, "street": 261, "outline": 116 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_1 forgefolk town: 80 buildings, misses { "taken": 2171, "street": 214, "row": 11, "outline": 34 }, 1 faults
+         hamlet_1 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_3 imperial town: 92 buildings, misses { "compound_castle": 1, "street": 595, "taken": 3247, "relief": 26, "outline": 151, "wall_road": 2 }, 1 faults
+         hamlet_3 square: 4 stalls, 6 are the least for a town
+```
 
 **Then (3d268baf, 1230_150412) and now (93897a24), red rows:**
 
@@ -21,6 +32,7 @@
 | test_quarters | 5 | 3 | 1 row(s) gone; **1 new**; others as they were or nearly |
 | test_biome_looks | 2 | 2 | others as they were or nearly |
 | test_hamlets_whole | 1 | 1 | the same to the digit |
+| test_quarter_edge_places | 2 | 1 | 1 row(s) gone; others as they were or nearly |
 
 **Every red row uncut, with the indented lines straight before it:**
 
@@ -60,6 +72,21 @@ FAIL: 354 passed, 2 failed
 test_hamlets_whole
 ```
 FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+```
+
+test_quarter_edge_places
+```
+seed 2 q0: open at (-500.7, 440.2)
+     seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     seed 2 q0: open at (-627.7, -766.7)
+     seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1)
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in
+     seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6)
+     seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3)
+     seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
 ```
 
 Still to come: test_biome_looks (again), test_db_mouths, test_hamlet_book, test_place_signs, test_post_rail, test_region_pages, test_roadside, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
