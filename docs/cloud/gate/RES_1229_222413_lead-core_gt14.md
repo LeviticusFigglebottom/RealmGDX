@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt14 (part, 13 to come, 03:53 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 13 to come, 03:54 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **58 pass, 10 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
 
@@ -6,11 +6,11 @@
 Running now: test_dg_earth_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
+- **NEW, for UI (and dungeons): `test_db_barrow_traps_e2e` TE2, 16 of 17.** Red twice on 6cde80064, green on the owner's build 86ae59887d. **The trap works** (the web tears, one spider comes down, he keeps his 100 health); **the words "The stone tears the web. What was waiting drops on it, finds nobody, and lies dazed." do not come.** Shown by a copy of the test that goes on for ten seconds and prints the list: the line stands THIRD in `ValleyHUD._toasts_waiting`, behind "A stone the size of a fist ..." and "Journey saved.", and has not been said 630 frames (10.5 s) after the throw. By then the spider has woken, spat its silk and brought him to 42 health, and the word of that waits behind it. By reading: `show_toast` (valley_hud.gd) puts every new line at the END of the waiting ones while `in_the_thick()`, so old news is told before what happens now. A player is told of his trap after the fight, or not at all: a wait longer than the test's 80 frames would hide that, not cure it. Same family as the dropped newest line GT9 found (`_toast_waits` cuts at four). Idea, not tried: in the thick, what has just happened goes before what waited.
+- `test_dg_alive_walls_e2e` HITCH, **a time**: 8.7 ms of 8 with one game beside it, **green alone**.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
 - `test_orientation_live` OQ11 alone (18 of 19, `rode` false): **OLD and the test's**, same row and shape on 86ae5988 and fed5ee5c; he must look at the mare (GT3). It is **green on the ui round, 160fd36d90** (GT13, RES_1230_005942_ui-final2), so it goes when that joins. The bed at the Flagon's door that GT7 feared for this suite fells no row here. Not repeated.
 - GT7's part (5) being through, GT14 goes on with **GT4's part 2 from row 1088 upwards**: the rows are named in the line "Taken by GT14" above.
-- `test_dg_alive_walls_e2e` HITCH, **a time**: the longest of 20 later ways took 8.7 ms where 8 are allowed, with one game beside it; everything else in it is green. Alone once more: see its row.
-- `test_db_barrow_traps_e2e` TE2 (his stone at the web), 16 of 17. The spider DID come down (1 of 2 hang, as wanted) and his health shows 100, so what fails is `spent` of the web he aimed at, the word `web_lured`, or a loss of health too small for the rounded figure; repeat alone and the owner's build follow.
 - `test_dg_earth_e2e` HITCH, **a time**: finished ground is put in place in 8.5 ms where 8 are allowed, with one game beside it; everything else green. It swings with the box: red on 7ee51b28, green on 160fd36d today. Alone once more: see its row.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
