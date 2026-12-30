@@ -7,7 +7,7 @@
 
 | proof | result |
 |---|---|
-| by keys from New Journey, seed 5, first tale: walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | all six and all nine whole; twelve of the fifteen on the joined tree (149/149; the ship's lane was repainted after), standing stones, windmill, elder tree and stilt village shortly before it |
+| by keys from New Journey, seed 5, first tale: walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | all six and all nine whole; eleven of the fifteen on the joined tree (149/149; the ship's lane was repainted after), standing stones, windmill, elder tree and stilt village shortly before it |
 | the next town speaks of it | heard for all fifteen on the way, not asked again on the last tree |
 | the stage: three tales, every end, a load | green for all 35 kinds on the joined branch; those touched last ran again |
 | moments data 40/40, great forms 16/16, places data 21/21, place_word 5/5, place_signs 5/5, 3767 scripts load | green |
