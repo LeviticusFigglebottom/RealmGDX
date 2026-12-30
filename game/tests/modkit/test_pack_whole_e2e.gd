@@ -509,8 +509,8 @@ func _off() -> void:
 
 
 func _fresh() -> void:
-	var b := await d.boot("", SEED, {})
-	u.check(bool(b.get("ok", false)), "PW8 a new journey with the mod out", b)
+	var b := await d.boot("", SEED, {"preset": REALM})
+	u.check(bool(b.get("ok", false)) and not bool(b.get("preset_button", true)), "PW8 the mod is out: its realm is not on New Journey's page, and a journey begins in one of the game's", b)
 	if not bool(b.get("ok", false)):
 		return
 	v = d.v
@@ -530,20 +530,17 @@ func _on() -> void:
 	await d.frames(120)
 	u.check(_heard("is off") == "", "PW9 nothing is said to be missing", said.keys())
 	u.check(v.session.quest_board.errand_book().learned_spells(v.local_slot).size() == 1, "PW9 he has the mod's spell again")
-	u.check(_land_names().has(v.world.get_district_at(v.player_actor.global_position)) and not _beds().is_empty() and _mouths(KIND).size() > 0 and MonsterLook.has(BEAST), "PW9 land, beasts and mouth are there again")
+	var bed: Vector2 = _beds()[0] if not _beds().is_empty() else Vector2.ZERO
+	u.check(_land_names().has(v.world.get_district_at(Vector3(bed.x, 0.0, bed.y))) and not _beds().is_empty() and _mouths(KIND).size() > 0 and MonsterLook.has(BEAST), "PW9 land, beasts and mouth are there again")
 	u.check(_left_of_it().size() == 6, "PW9 planted: asked with the mod on, the question of PW6 finds it all", _left_of_it())
 	u.check(not _objective(WORD).contains("a mod that is off") and _objective(WORD).contains("Orin"), "PW9 the errand has its own words back: %s" % _objective(WORD))
-	var smith: ValleyResidents.Agent = v.ai_director.residents.agent("orin_forge")
-	await _set_down(smith.pos + Vector3(4.0, 0.0, 0.0), smith.pos)
-	for _try in 6:
-		await LJ.walk_to(self, v, smith.pos, 1.1)
-		if Vector2(smith.pos.x - v.player_actor.global_position.x, smith.pos.z - v.player_actor.global_position.z).length() < 1.8:
-			break
-	await LJ.press(self, v, &"interact")
-	await d.frames(4)
-	ValleyTalk.of(v).close()
-	await d.frames(6)
+	var pl := ValleyLife.of(v).provider("places") as ValleyPlaces
+	var stones := pl.pos_of(v, "standing_stones")
+	await _set_down(stones + Vector3(14.0, 0.0, 0.0), stones)
+	await LJ.walk_to(self, v, stones, 1.5)
+	await d.frames(60)
 	var ids := await _board()
-	u.check(ids.has("turn_in:" + WORD) and LJ.press_card(v, "turn_in:" + WORD), "PW9 the smith has the word, and the board takes the errand", ids)
+	u.check(ids.has("turn_in:" + LOOK) and LJ.press_card(v, "turn_in:" + LOOK), "PW9 he finds the stones he was sent to, and the board takes the errand", ids)
 	await d.frames(6)
-	u.check(String(v.session.quest_log.get_entry(v.local_slot, WORD).get("status", "")) == "completed", "PW9 it is done")
+	u.check(String(v.session.quest_log.get_entry(v.local_slot, LOOK).get("status", "")) == "completed", "PW9 it is done")
+	u.check(not ids.has("turn_in:" + WORD), "PW9 planted: the one he has not done is not taken")

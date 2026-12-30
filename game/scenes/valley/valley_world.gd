@@ -1805,7 +1805,9 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
 		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
-		if not dungeon_stand_ok(pos):             # saved where the level had floor before it changed its shape
+		var save: SiteDungeonSave = ValleySiteDungeons.save_of(session)
+		var other: bool = save != null and site_dungeons != null and save.moved.has(String(site_dungeons.site_for_slot(dungeon_slot_at(pos)).get("site_id", "")))
+		if other or not dungeon_stand_ok(pos):    # saved where the level had floor before it changed its shape, or in another level (a mod's)
 			return {"ok": true, "pos": dungeon_entry(dungeon_slot_at(pos)).origin, "in_dungeon": true, "why": "the level has changed there: at its entrance"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:

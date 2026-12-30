@@ -56,7 +56,13 @@ static func lay(session: Object, roster: Dictionary) -> void:
 			was = of_rev(rev, recs[id], ((plans as Dictionary)[id] as Dictionary).get("knobs", {}))
 		if row.has("plan") and not was.is_empty() and not kinds.has(String(was.get("kind", ""))) and not planted_strange:
 			(roster.get_or_add("kept", {}) as Dictionary)[id] = true      # its kind came with a mod that is off: today's plan stands
-			continue                                                      # for it; the save keeps the other for when it is on again
+			if not row.has("away"):                                       # for it; the save keeps the other for when it is on again
+				row["away"] = true
+				save.moved[id] = true
+			continue
+		if row.has("away"):
+			row.erase("away")
+			save.moved[id] = true
 		if not was.is_empty():
 			base.erase(id)                      # (laid over a plan that is not this place's)
 			(plans as Dictionary)[id] = was

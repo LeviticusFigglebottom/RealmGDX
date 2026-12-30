@@ -197,6 +197,8 @@ back. `docs/MODDING.md`, "From a copy to a world and back", is the same walk for
 | The kit's realm, The Burnt Moors | rules only: its own land and people were not asked for | v2 history, `biomes.weights`, `culture.weights`: whoever picks the card meets the mod |
 | Opened without the mod | told only of a mod's preset, people or land | the save names every mod it was played with and what each brought (`TRVL` `packs_played`, `PackRoll`) |
 | An errand of the mod, the mod off | the journal went on asking for it, and no board would take it | it says that it waits; with the mod on it has its own words again |
-| A dungeon of the mod's kind that had been entered, the mod off | its plan was laid from the save: a kind without words, light or moods | today's plan stands there; the save keeps the other for when the mod is on again |
+| A dungeon of the mod's kind that had been entered, the mod off | its plan was laid from the save: a kind without words, light or moods | today's plan stands there; the save keeps the other for when the mod is on again. A save made down there opens at the entrance of the place that stands there now |
+| A mod's realm that asks for the mod's own people (`culture.enabled`) | the Chronicle was told the list without them, and settled the game's | the folder it is handed names them (`PackPresets.whole_doc`) |
+| The looks of a mod's land, the mod off | none, so the start town's | those of the neighbour the kept row names (`CultureRegistry.kept_land`) |
 
 Proof: `test_pack_whole_e2e` (four starts of the game), `test_refs.py`, `test_heathland_kit.py`, `test_pack_refs`.
