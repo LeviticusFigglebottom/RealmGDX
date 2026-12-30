@@ -1,0 +1,11 @@
+# Request 1230_103522_worldgen
+- lane: worldgen
+- branch: claude/prod-country-b11
+- commit: 908d1d163f12fcbb48a1cbb435e610f914e1115c
+- For batch 11, FIRST of all: this holds the join. Three commits on 7d0542febb (1230_090204, thank you: all your reds are answered in it): SLOPES' two suites, and the small faults of country number 3. What it cannot reach need not run again: rock, falls' mesh, horse, herds, rooms, culture forms, nature.
+- 1. test_every_script_loads.
+- 2. The old journeys, bit for bit: game/world/region/tools/country_sums.gd with -- seeds=1,6 revs=0,1,2 pages=0 ground=3 on A = 7d0542febb021e22411f2e0bae955c9842d5eb70 and B = 908d1d163f12fcbb48a1cbb435e610f914e1115c, one seed a job. Diff the lines that begin with SUM: wanted are 0 differing, none only on A or only on B.
+- 3. The new suite test_journey_countries (game/world/settlement/tests), once with SEEDS=1,2,5,6 and once with SEEDS=3,4,7,8,9,10,11,12 (split as you like): every line that begins with ok or FAIL. New seeds may well show new faults: tell them all, that is what it is for.
+- 4. What was red on 7d0542febb: test_falls_rim test_region_plan test_region_callers test_rock_bars test_village_ground (also with seed=1, 2, 3; seed=2 was red on the base too: "its green has 1 things").
+- 5. test_we_hamlet_sky test_settlement_dress test_settlement_planner test_place_works test_quarters test_quarter_edge_places test_lay_work test_settlement_animals.
+- For each red: its FAIL lines, and whether it is green on A.
