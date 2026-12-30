@@ -8,6 +8,7 @@
 - **RED, OLD, row 297 test_site_content, SC1: 8 of 2352 dungeon plans fall short:** a missing ring in 7 (1 delve, 6 deep_delve; all in smugglers_cove), a missing hidden thing in 1 deep_delve. SC2 green. 86ae5988 gives the same 8 of 2352.
 - **RED, OLD, row 351 test_valley_town_voices, TV3:** the same four fire barks and the same words as on batch 9 (9ea60e94, RES_1225_111441_z-b9-core_gt4, where GT4 has the cause): the passers-by have four lines about a fire and then are silent. 86ae5988 is red in the same words (00:38 UTC).
 - **RED, row 345 test_old_deeds_live, the same marks after a save and load (16 of 17):** the look before the save and after the load differ (what differs: in the log lines below or the next note). A second run and 86ae5988 are under way.
+- **NEW, 00:53 UTC: row 345 test_old_deeds_live is green on 86ae5988, red twice on 6cde8006.** The granary's card: 'Sibley Sallow keeps the key' before the save, 'Orabel Sallow keeps the key' after the load (the heir of wendel_marsh's post, TownLives). So a load may change who holds a post in the town. The cause is being looked for.
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
