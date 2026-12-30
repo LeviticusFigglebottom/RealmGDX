@@ -211,7 +211,7 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 					vol_d[q] = 0
 			continue
 		for q: int in gem["cells"]:
-			if q >= 0 and vol_d[q] != 0 and (of.has(vol_d[q]) if is_limb or form == "fine" else kinds[vol_d[q]] == 1):
+			if q >= 0 and vol_d[q] != 0 and (of.has(vol_d[q]) or form == "fine" and worn.has(vol_d[q]) if is_limb or form == "fine" else kinds[vol_d[q]] == 1):
 				vol_d[q] = 0
 	var o := Vector3(-c.cx, -c.gy, -c.cz)
 	var near := Heap.new()

@@ -21,6 +21,7 @@ extends SceneTree
 ##   SD16 a round wall is cut finely enough that no course stands proud of the one below; each stone and board drawn knows its own size (PoiWorked)
 ##   SD18 what a moment needs of a body is there (MOMENTS): the great tree and its neighbour, five free stake places, the beacon, the worn boards; and
 ##        nothing solid of it in a journey begun before the places had ground of their own
+##   SD19 what lies on a carved thing stays there (PoiFine.stand_in)
 ##   SD17 the figure in the turf is whole, faces the road, and is cut sharper than the turf's points lie
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
@@ -333,7 +334,7 @@ func _limbs() -> void:
 
 
 const CARVED := {"spear": 2.8, "sword": 1.2, "axe": 0.9, "arrow": 0.8, "helm": 0.4, "round_shield": 0.5, "kite_shield": 1.1, "banner": 4.9, "coat": 2.0, "wheel": 0.6,
-	"barrel": 1.0, "basket": 1.1, "skull": 0.3, "spade": 1.2, "bones": 1.2, "cross": 1.3, "hurdle": 1.5, "cresset": 2.5, "rower": 1.0, "shroud": 0.95, "guardian": 2.4, "guardian_head": 3.1}
+	"barrel": 1.0, "basket": 1.1, "skull": 0.3, "spade": 1.2, "bones": 1.2, "cross": 1.3, "hurdle": 1.5, "cresset": 2.5, "lantern": 1.75, "crank": 0.35, "rower": 1.0, "shroud": 0.95, "guardian": 2.4, "guardian_head": 3.1}
 
 
 func _carved() -> void:
@@ -477,6 +478,27 @@ const NEEDED := {"woodcutters_camp": ["tree:great", "tree:next"], "plague_pit": 
 	"execution_block": ["worn:block", "worn:judge", "worn:rail"]}
 
 
+## A board laid on two carved casks is not swept away as something that hangs, and what stood in for the casks is not drawn.
+func _laid_on_carved() -> void:
+	var left := PackedInt32Array()
+	var drawn := PackedInt32Array()
+	for told: bool in [true, false]:
+		var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(4.0, 4.0), 4.0, 0.5, 5, "intact", "low")
+		Gem.open(c)
+		for x: float in [-0.6, 0.6]:
+			PoiFine.put(c, "barrel", Vector3(x, 0.0, 0.0))
+		c.fill("door", c.cx - 8, c.gy + 7, c.cz - 3, c.cx + 8, c.gy + 7, c.cz + 3)
+		if told:
+			PoiFine.stand_in(c)
+		c.clear_border()
+		c.sweep_floaters()
+		var d := c.vol.get_data()
+		left.append(d.size() - d.count(0))
+		var cut: PackedByteArray = Gem.lay(c, d, false)["data"]
+		drawn.append(cut.size() - cut.count(0))
+	_ok(drawn[0] == 17 * 7 and left[0] > drawn[0] and left[1] == 0, "SD19 a board on two casks stays, and only it is drawn in voxels (planted: untold it is swept away): %s %s" % [left, drawn])
+
+
 func _for_moments() -> void:
 	var bad: Array = []
 	for kind: String in NEEDED:
@@ -524,6 +546,29 @@ func _for_moments() -> void:
 			return (m["hooks"] as Array).filter(func(h: Dictionary) -> bool: return String(h["kind"]) == "inside").size()
 		if int(inside.call(shut)) != 0 or int(inside.call(wide)) != 1:
 			bad.append(["kurgan", sd, "its slab does not open", inside.call(shut), inside.call(wide)])
+	for sd in range(41, 45):                                      # the ship he is rowed away in: 24 m, thirty benches, nothing before her bow
+		var tell := func(rev: int) -> Array:
+			var made := PoiBody.make(PoiBody.spec_of("frozen_ship", sd, "glacier", "fjordfolk", {"keep_canvas": true, "rev": rev}))
+			var at := {}
+			for h: Dictionary in made["hooks"]:
+				at[String(h["kind"])] = h["pos"]
+			if not at.has("bow"):
+				return [0.0, 0]
+			var c: PoiCanvas = made["canvas"]
+			var fore := ((at["bow"] as Vector3) - (at["stern"] as Vector3)) * Vector3(1, 0, 1)
+			var full := 0
+			for q in 12:
+				for side in range(-6, 7):
+					var p := (at["bow"] as Vector3) + fore.normalized() * (1.2 + 0.2 * float(q)) + fore.normalized().cross(Vector3.UP) * 0.2 * float(side)
+					if absf(p.x) < c.half.x - 0.3:
+						for y in range(c.gy + 4, c.gy + 24):
+							full += int(c.vol.get_voxel(c.vi(p.x), y, c.vk(p.z)) != 0)
+			return [fore.length(), full]
+		var big: Array = tell.call(RegionSwitch.GROUNDED)
+		if float(big[0]) < 22.5 or int(big[1]) > 0 or float((tell.call(RegionSwitch.GROUNDED - 1) as Array)[0]) > 0.0:
+			bad.append(["frozen_ship", sd, big])
+	if load("res://world/pois/bodies/dg/frozen_ship.gd").benches().size() != 15:
+		bad.append("not thirty benches")
 	_ok(bad.is_empty(), "SD18 the bodies have what their moments need: %s" % [bad.slice(0, 12)])
 
 
@@ -682,6 +727,7 @@ func _run() -> void:
 	_worked()
 	_figure()
 	_for_moments()
+	_laid_on_carved()
 	_hulls()
 	_hill_rock()
 	_carved()

@@ -565,6 +565,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	_worn(c, spec)
 	if bool(r.get("fray", true)):
 		_fray(c, land, open)
+	PoiFine.stand_in(c)                                          # before the footings: a cask on falling ground has one like all the rest
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
 	var skinned := OwnGround.of(kind)

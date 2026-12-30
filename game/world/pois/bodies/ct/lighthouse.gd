@@ -131,10 +131,11 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 		B.lit(c, c.at_m(ci, y + 11, ck), "candle5", 3.2, 26.0)
 		var sh := B.mover(c, "shutter", c.at_m(ci, y + 20, ck), Vector2(1.2, 1.2), 2.2, {"motion": "turn", "rate": TAU / 14.0, "axis": Vector3.UP, "when": "night"})
 		var t := B.hang_top(sh)
-		sh.fill(PoiCanvas.METAL, sh.cx, t - 1, sh.cz, sh.cx, t, sh.cz)
-		sh.fill(PoiCanvas.METAL, sh.cx - 7, t - 2, sh.cz, sh.cx + 7, t - 2, sh.cz)
-		for s: int in [-7, 7]:
-			sh.fill(PoiCanvas.METAL, sh.cx + s, t - 14, sh.cz - 4, sh.cx + s, t - 2, sh.cz + 4)
+		PoiFine.put(sh, "lantern", sh.at_m(sh.cx, t, sh.cz), Basis.IDENTITY, {"r": 0.84, "h": 1.42})      # the beam leaves it by +z (cloud Y turns the part)
+		# The crank that winds its clockwork, on the lamp's pedestal, turned toward the gap he comes in by: a part of its own.
+		var wind := B.mover(c, "crank", c.at_m(ci, y + 3, ck) + Vector3(0.0, 0.0, 0.56), Vector2(0.6, 0.6), 0.9, {"motion": "still", "axis": Vector3.BACK})
+		PoiFine.put(wind, "crank", wind.at_m(wind.cx, B.hang_top(wind), wind.cz))
+		B.at(c, "stand:crank", ci, y, ck + 10)
 	else:
 		c.disc("ash", ci, ck, 3.0, y + 7, y + 7, 1)
 	B.at(c, "stand:lamp", ci + 18, y, ck)

@@ -8,7 +8,7 @@ extends RefCounted
 ##   put(c, what, at, basis, more)   `at` in metres from the canvas's middle and floor; `more`: {role.., size.., "solid": false}
 
 const S := PoiCanvas.S
-const FAR := ["banner", "wheel", "coat", "barrel", "hurdle", "cresset", "rower", "shroud", "guardian", "guardian_head"]          # what is still made out from far off
+const FAR := ["banner", "wheel", "coat", "barrel", "hurdle", "cresset", "lantern", "rower", "shroud", "guardian", "guardian_head"]          # what is still made out from far off
 
 var c: PoiCanvas
 const NECK := 0.768                                            # where the guardian's body ends and its head begins
@@ -19,6 +19,8 @@ var key := 0                                                   # this one's own 
 var coarse := false
 var _n := 0
 var _cols: Dictionary[String, Color] = {}
+var _tally: Array = []                                         # [middle, size, turn] of its stops, asked for instead of walls
+var _telling := false
 
 
 static func put(on: PoiCanvas, what: String, at: Vector3, turn := Basis.IDENTITY, more := {}, ids := PackedInt32Array(), cells := PackedInt32Array()) -> void:
@@ -32,6 +34,42 @@ static func put(on: PoiCanvas, what: String, at: Vector3, turn := Basis.IDENTITY
 ## Whether a canvas takes them: a place of the country does, an old set piece keeps its voxels.
 static func on(canvas: PoiCanvas) -> bool:
 	return canvas.has_meta(PoiGem.META)
+
+
+## A thing carved is no voxel, so what is laid on it would hang in the air and be swept away (a board on two casks), and whoever measures a
+## place by its voxels would not find it. So each solid one that has none of its own stands in the canvas as its stops, where nothing else is;
+## PoiGem.lay takes them away again when it is drawn. After all is drawn, before the sweep.
+static func stand_in(canvas: PoiCanvas) -> void:
+	if not canvas.has_meta(PoiGem.META):
+		return
+	var d := canvas.vol.get_data()
+	for gem: Dictionary in canvas.get_meta(PoiGem.META):
+		var more: Dictionary = gem.get("more", {})
+		if String(gem["form"]) != "fine" or not (gem["cells"] as PackedInt32Array).is_empty() or not bool(more.get("solid", true)):
+			continue
+		var f := PoiFine.new()
+		f.c = canvas
+		f._telling = true
+		f._stop(String(gem["what"]), more)
+		var xf: Transform3D = gem["xf"]
+		var id: int = canvas.ids("plank")[0]
+		var cells := PackedInt32Array()
+		for one: Array in f._tally:
+			var size: Vector3 = one[1]
+			var turn: Basis = one[2]
+			var n := Vector3i(maxi(ceili(size.x / 0.09), 1), maxi(ceili(size.y / 0.09), 1), maxi(ceili(size.z / 0.09), 1))
+			for y in n.y + 1:
+				for z in n.z + 1:
+					for x in n.x + 1:
+						var p := Vector3(float(x) / float(n.x) - 0.5, float(y) / float(n.y) - 0.5, float(z) / float(n.z) - 0.5) * 0.98 * size
+						var at := xf * ((one[0] as Vector3) + turn * p) * PoiCanvas.INV
+						var q := PoiGem.cell(canvas, canvas.cx + int(floorf(at.x)), canvas.gy + int(floorf(at.y)), canvas.cz + int(floorf(at.z)))
+						if q >= 0 and d[q] == 0:
+							d[q] = id
+							cells.append(q)
+		gem["cells"] = cells
+		gem["ids"] = PackedInt32Array([id])
+	canvas.vol.set_data(d)
 
 
 ## Upright, turned by `yaw`, leaning by `lean` (radians) toward its own +z.
@@ -50,7 +88,7 @@ static func carve(on: PoiCanvas, gem: Dictionary, seen: PoiGem.Heap, far: PoiGem
 	if seen:
 		f.b = seen
 		f._shape(what, more)
-		if what in FAR:
+		if what in FAR or more.has("draw"):
 			f.b = far
 			f.coarse = true
 			f._n = 0
@@ -66,6 +104,8 @@ func _shape(what: String, more: Dictionary) -> void:
 		"spear": _spear(more)
 		"hurdle": _hurdle(more)
 		"cresset": _cresset(more)
+		"lantern": _lantern(more)
+		"crank": _crank(more)
 		"rower": _rower(more)
 		"shroud": _shroud(more)
 		"guardian": _guardian(more, 0.0, NECK, 30, 28)
@@ -85,14 +125,20 @@ func _shape(what: String, more: Dictionary) -> void:
 		"spade": _spade(more)
 		"bones": _bones(more)
 		"cross": _cross(more)
+		_:                                                       # another's own form, carved with this chisel (WaysideThings)
+			if more.has("draw"):
+				(more["draw"] as Callable).call(self, more)
 
 
 ## (A banner is stopped at by its pole.)
 ## The least that stops a man: a post round what stands, a box round what is broad.
 func _stop(what: String, more: Dictionary) -> void:
 	match what:
-		"spear", "sword", "axe", "spade", "cross", "banner":      # theme-lint: ok (a form of PoiFine)
+		"spear", "sword", "axe", "spade", "cross":      # theme-lint: ok (a form of PoiFine)
 			box(Vector3(0, 0.45, 0), Vector3(0.10, 0.9, 0.10), "plank")
+		"banner":
+			var pole_m := float(more.get("h", 4.4))
+			box(Vector3(0, pole_m * 0.5, 0), Vector3(0.10, pole_m, 0.10), "plank")
 		"wheel":
 			var r := float(more.get("r", 0.5))
 			box(Vector3.ZERO, Vector3(r * 1.7, r * 1.7, 0.12), "plank")
@@ -107,8 +153,11 @@ func _stop(what: String, more: Dictionary) -> void:
 		"guardian_head":
 			var tall2 := float(more.get("high", 3.0))
 			box(Vector3(0, tall2 * 0.9, 0), Vector3(tall2 * 0.2, tall2 * 0.2, tall2 * 0.2), "stone")
+		"crank":
+			box(Vector3(0, 0.0, 0.03), Vector3(0.5, 0.5, 0.08), "timber")
 		"rower":
-			box(Vector3(0, 0.45, 0), Vector3(0.46, 0.9, 0.34), "hide")
+			var low := -0.86 if bool(more.get("stands", false)) else 0.0
+			box(Vector3(0, (0.9 + low) * 0.5, 0), Vector3(0.46, 0.9 - low, 0.34), "hide")
 		"shroud":
 			box(Vector3(0, 0.12, 0), Vector3(0.42, 0.24, 1.8), "canvas")
 		"cresset":
@@ -119,6 +168,9 @@ func _stop(what: String, more: Dictionary) -> void:
 			box(Vector3(0, h * 0.5, 0), Vector3(r2 * 1.7, h, r2 * 1.7), "plank")
 		"coat":
 			box(Vector3(0, 0.75, 0), Vector3(0.55, 1.5, 0.35), "plank")
+		_:
+			for one: Array in more.get("stops", []):
+				box(one[0], one[1], "plank")
 
 
 # ------------------------------------------------------------------ the chisel
@@ -158,6 +210,9 @@ func tri(p: Vector3, q: Vector3, r: Vector3, core: Vector3, cp: Color, cq: Color
 
 ## A box whose edges are worn: `taper` how wide its upper end is to its lower.
 func box(mid: Vector3, size: Vector3, role: String, tone := 1.0, turn := Basis.IDENTITY, taper := 1.0) -> void:
+	if _telling:
+		_tally.append([mid, size, turn])
+		return
 	var h := size * 0.5
 	var uv := _uv(role)
 	var p := PackedVector3Array()
@@ -618,6 +673,53 @@ static func _ridge(p: Vector2, p0: Vector2, p1: Vector2, wide: float) -> float:
 	return 0.0 if d >= 1.0 else (1.0 - d * d) * (1.0 - d * d)
 
 
+## The cage that goes round a lighthouse's lamp, hung by its middle at the origin: rings and ribs, and on its back a curved shutter of plates
+## riveted together, a mirror within. The light goes out by its open side, +z.
+func _lantern(more: Dictionary) -> void:
+	var m := _metal(more)
+	var r := float(more.get("r", 0.86))
+	var high := float(more.get("h", 1.45))
+	pole(Vector3(0, -0.12, 0), Vector3(0, 0.02, 0), 0.05, 0.05, m, 1.0, 8)
+	for q in 4:
+		var a := PI * 0.25 + PI * 0.5 * float(q)
+		pole(Vector3(0, -0.10, 0), Vector3(cos(a) * r, -0.16, sin(a) * r), 0.020, 0.016, m, 0.95, 5)
+	for y: float in [-0.16, -0.16 - high * 0.5, -0.16 - high]:
+		lathe(PackedVector2Array([Vector2(r - 0.02, y - 0.025), Vector2(r + 0.02, y - 0.025), Vector2(r + 0.02, y + 0.025), Vector2(r - 0.02, y + 0.025), Vector2(r - 0.02, y - 0.025)]), 24, m, 1.05)
+	var uv := _uv(m)
+	var plates := 4 if coarse else 12
+	for q in plates:                                              # the shutter: a third of the way round and more
+		var a0 := PI * 1.5 + (float(q) / float(plates) - 0.5) * 3.4
+		var a1 := PI * 1.5 + (float(q + 1) / float(plates) - 0.5) * 3.4
+		var tone := rr(0.82, 1.06)
+		for inner: float in [0.0, 1.0]:
+			var rad := r - 0.015 * inner
+			var role := PoiCanvas.BRIGHT if inner > 0.5 else m
+			var p := Vector3(cos(a0) * rad, -0.18, sin(a0) * rad)
+			var p1 := Vector3(cos(a1) * rad, -0.18, sin(a1) * rad)
+			var d := Vector3(0, -high + 0.04, 0)
+			var core := (p + p1) * (0.5 if inner < 0.5 else 0.8) * Vector3(1, 0, 1) + Vector3(0, -high * 0.5, 0)
+			tri(p, p1, p + d, core, shade(role, p, tone), shade(role, p1, tone), shade(role, p + d, tone * 0.85), uv)
+			tri(p1, p1 + d, p + d, core, shade(role, p1, tone), shade(role, p1 + d, tone * 0.85), shade(role, p + d, tone * 0.85), uv)
+		if not coarse:
+			for y2: float in [0.08, 0.36, 0.64, 0.92]:            # rivets
+				box(Vector3(cos(a0) * (r + 0.004), -0.18 - high * y2, sin(a0) * (r + 0.004)), Vector3.ONE * 0.022, m, 1.25, Basis(Vector3.UP, -a0))
+	for q in 5:                                                   # ribs over the open side
+		var a := PI * 0.5 + (float(q) - 2.0) * 0.55
+		pole(Vector3(cos(a) * r, -0.16, sin(a) * r), Vector3(cos(a) * r, -0.16 - high, sin(a) * r), 0.013, 0.013, m, 1.0, 5)
+
+
+## A crank wheel, its axle along +z from the origin: six spokes, a rim worn bright, a handle of wood.
+func _crank(more: Dictionary) -> void:
+	var m := _metal(more)
+	var r := float(more.get("r", 0.24))
+	pole(Vector3(0, 0, -0.14), Vector3(0, 0, 0.05), 0.028, 0.028, m, 0.9, 8)
+	lathe(PackedVector2Array([Vector2(r - 0.018, -0.016), Vector2(r + 0.016, -0.016), Vector2(r + 0.016, 0.016), Vector2(r - 0.018, 0.016), Vector2(r - 0.018, -0.016)]), 20, m, 1.2, 1.0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	for q in 6:
+		var a := TAU * float(q) / 6.0
+		pole(Vector3(cos(a) * 0.02, sin(a) * 0.02, 0), Vector3(cos(a) * r, sin(a) * r, 0), 0.014, 0.011, m, 1.0, 5)
+	pole(Vector3(r, 0, 0.01), Vector3(r, 0, 0.17), 0.020, 0.024, "timber", 1.15, 8)
+
+
 ## One surface along a line: `ring(t, a)` gives its corner at the share t of the line and the angle a round it, `tone(t, a)` its shade.
 func skin(rows: int, sides: int, role: String, ring: Callable, tone: Callable) -> void:
 	var uv := _uv(role)
@@ -653,13 +755,24 @@ func _rower(more: Dictionary) -> void:
 	var face := int(more.get("face", 1))
 	var fold := rr(0.0, TAU)
 	var lean := func(y: float) -> float: return sin(bent) * y * (0.6 + 0.7 * y)       # his back is round
+	var hem := -0.42 if bool(more.get("stands", false)) else -0.06
 	skin(4 if coarse else 11, 7 if coarse else 20, cloak, func(f: float, a: float) -> Vector3:
-		var y := -0.06 + 0.76 * f
+		var y := lerpf(hem, 0.70, f)
 		var wide := lerpf(0.27, 0.215, f) if f < 0.72 else lerpf(0.235, 0.075, pow((f - 0.72) / 0.28, 1.6))
 		wide *= 1.0 + 0.07 * sin(a * 8.0 + fold) * (1.0 - f)
 		return Vector3(cos(a) * wide, y - 0.05 * maxf(sin(a * 4.0 + fold), 0.0) * (1.0 - f), sin(a) * wide * 0.70 + float(lean.call(maxf(y, 0.0)))),
 		func(f: float, a: float) -> float: return 0.72 + 0.34 * f + 0.14 * sin(a * 8.0 + fold))
+	var stands := bool(more.get("stands", false))                 # he at the helm: his feet 0.86 under the origin, his hands low before him
 	for e: float in [-1.0, 1.0]:                                  # thighs, shins, boots
+		if stands:
+			pole(Vector3(e * 0.10, 0.02, 0.0), Vector3(e * 0.13, -0.80, 0.02), 0.092, 0.060, "dark", 1.4, 7)
+			box(Vector3(e * 0.13, -0.82, 0.07), Vector3(0.10, 0.08, 0.25), "hide", 0.6)
+			var past := float(lean.call(0.55))
+			var bend := Vector3(e * 0.29, 0.34, past + 0.10)
+			pole(Vector3(e * 0.19, 0.60, past), bend, 0.072, 0.056, cloak, 0.95, 7)
+			pole(bend, Vector3(e * 0.12, 0.20, 0.36), 0.055, 0.036, cloak, 1.05, 7)
+			box(Vector3(e * 0.12, 0.20, 0.38), Vector3(0.062, 0.078, 0.070), "ice" if c.roles.has("ice") and face < 2 else "hide", 1.0)
+			continue
 		pole(Vector3(e * 0.11, 0.04, 0.06), Vector3(e * 0.15, 0.05, 0.44), 0.082, 0.066, "dark", 1.5, 7)
 		pole(Vector3(e * 0.15, 0.05, 0.43), Vector3(e * 0.15, -0.34, 0.50), 0.062, 0.048, "hide", 0.8, 7)
 		box(Vector3(e * 0.15, -0.37, 0.56), Vector3(0.09, 0.075, 0.22), "hide", 0.6)

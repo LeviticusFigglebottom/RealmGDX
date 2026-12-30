@@ -1096,6 +1096,8 @@ static func settle(c: PoiCanvas, e: PoiCanvas, gone: float, water := {}, weather
 	if weathered:
 		weather(c, gone)
 		weather(e, gone)
+	PoiFine.stand_in(c)                                          # a board on two casks lies on something
+	PoiFine.stand_in(e)
 	_down_to_land(c)
 	c.sweep_floaters()
 	var a := c.vol.get_data()
