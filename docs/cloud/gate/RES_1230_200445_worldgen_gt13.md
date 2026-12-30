@@ -14,7 +14,7 @@
 Where it lies three-and-more pads meet: two at 18.75 with 1.4 m skirts and five of the common ground's own at 16.19 to 16.64 with none (0.0).
 - **test_quarters: the one red that 4ea6b4d342 had stands, word for word:** seed 3 hamlet_5, quarter q0 market_green, whose middle is a bench and not its market_cross.
 - **test_hamlets_whole: green,** the field of seed 4 hamlet_2 is cured (75 places, no fault).
-- **test_town_inn_bed seed=1 let=1: 9 of 10, no SCRIPT ERROR; IL3 red in the words GT4 had on try6 and on 4ea6b4d342,** he is in and on the floor, and the list of beds is empty altogether ("[] of []"). GT4 read the cause out of the code: the row asks a prefab that carries neither uses nor meta (RES_1230_175815_worldgen_gt4). So it is the test's until that is mended, and says nothing about the inn: he sleeps there, IL6. Not run a second time, three runs agree.
+- **test_town_inn_bed seed=1 let=1: 9 of 10, no SCRIPT ERROR; IL3 red in the words GT4 had on try6 and on 4ea6b4d342,** he is in and on the floor, and the list of beds is empty altogether ("[] of []"). GT4 read the cause out of the code: the row asks a prefab that carries neither uses nor meta (RES_1230_175815_worldgen_gt4). So it is the test's until that is mended, and says nothing about the inn: he sleeps there, IL6. A second run by itself is under way only because the box is free.
 - **So on 582d4f1996:** green every_script_loads and hamlets_whole; one fault each left in settlement_placement (hamlet_2's common ground) and quarters (hamlet_5's market_green); IL3 the test's.
 
 Still to come: test_town_inn_bed_alone
