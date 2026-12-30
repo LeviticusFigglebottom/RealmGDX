@@ -50,6 +50,14 @@ func _in(rec: Dictionary) -> void:
 	await D.frames(60)
 
 
+## Held for some ticks of the body: by frames of the screen, of which there may be many or few to one tick, a press was lost.
+func _sit_key() -> void:
+	for down: bool in [true, false]:
+		Input.parse_input_event(LJ.action_event(&"sit", down))
+		for _i in 4:
+			await physics_frame
+
+
 func _until(c: Callable, s: float) -> bool:
 	for _i in roundi(s * 60.0):
 		if bool(c.call()):
@@ -60,6 +68,7 @@ func _until(c: Callable, s: float) -> bool:
 
 func _beside(at: Vector3) -> bool:
 	var a := v.player_actor
+	var stood := false
 	for m: float in [0.85, 1.05, 1.2]:
 		for k in 16:
 			var o := Vector2.from_angle(k * TAU / 16.0) * m
@@ -73,8 +82,10 @@ func _beside(at: Vector3) -> bool:
 			for _i in 20:
 				await physics_frame
 			if a.is_on_floor():
-				return true
-	return false
+				stood = true
+				if not ValleySeats.near(v).is_empty():
+					return true
+	return stood
 
 
 func _all(rec: Dictionary) -> void:
@@ -92,17 +103,18 @@ func _all(rec: Dictionary) -> void:
 		if meant.is_empty():
 			bad.append("%d: '%s' %s" % [i, words, ValleySeats.about(v, a.global_position)])
 			continue
-		await D.press(&"sit")
+		await _sit_key()
 		var on := await _until(func() -> bool: return a.bench != null and a.bench.phase == BenchSeat.SITS, 6.0)
 		var off := Vector2(a.global_position.x - (meant["at"] as Vector3).x, a.global_position.z - (meant["at"] as Vector3).z).length()
-		await D.press(&"sit")
+		await _sit_key()
 		var up := await _until(func() -> bool: return a.bench == null, 5.0)
+		var how := "" if up else "phase %d, sitting '%s', walks %s, struck %s" % [a.bench.phase, a.sitting, a.move_dir, a.last_hit.size()]
 		for _i in 20:
 			await physics_frame
 		if on and off < 0.02 and up and words.contains("[@sit]") and not BenchSeat.jammed(a):
 			sat += 1
 		else:
-			bad.append("%d: on %s, %.2f off, up %s, jammed %s, '%s'" % [i, on, off, up, BenchSeat.jammed(a), words])
+			bad.append("%d: on %s, %.2f off, up %s, jammed %s, %s, '%s'" % [i, on, off, up, BenchSeat.jammed(a), how, words])
 	_ok("SI1", bad.is_empty() and (sat > 0 or seats.is_empty()), "%s: sat at %d of %d places, no room beside %d" % [rec["name"], sat, seats.size(), none], "; ".join(PackedStringArray(bad)))
 
 
@@ -111,19 +123,25 @@ func _evening_there(rec: Dictionary) -> void:
 	var seats: Array = ev.room.get("seats", [])
 	var lap := []
 	var guests := 0
-	for w: Dictionary in ev.seated.values():
-		if not bool(w["sit"]):
+	var gone := 0
+	for key: String in ev.seated.keys():
+		var w: Dictionary = ev.seated.get(key, {})
+		if w.is_empty() or not bool(w["sit"]):
 			continue
 		guests += 1
 		if await _beside(w["pos"]):
 			var n := ValleySeats.near(v)
+			if not is_same(ev.seated.get(key, {}), w):      # he has gone home meanwhile, or the room was laid anew: no lap there any more
+				print("NOTE %s went while the hero came up" % w["name"])
+				gone += 1
+				continue
 			if not n.is_empty() and Vector2((n["at"] as Vector3).x - (w["pos"] as Vector3).x, (n["at"] as Vector3).z - (w["pos"] as Vector3).z).length() < 0.5:
 				lap.append(w["name"])
 	var on := false
 	for i in seats.size():
 		if on or not await _beside(seats[i]["at"]) or ValleySeats.near(v).is_empty():
 			continue
-		await D.press(&"sit")
+		await _sit_key()
 		on = await _until(func() -> bool: return a.bench != null and a.bench.phase == BenchSeat.SITS, 6.0)
 	var here := a.global_position
 	ev._clear()                                  # everybody is given a place anew while he sits there
@@ -131,6 +149,6 @@ func _evening_there(rec: Dictionary) -> void:
 	var near := INF
 	for w: Dictionary in ev.seated.values():
 		near = minf(near, Vector2((w["pos"] as Vector3).x - here.x, (w["pos"] as Vector3).z - here.z).length())
-	_ok("SI2", lap.is_empty() and (seats.size() < 2 or on and near > 0.6), "%s: %d guests sit, none is sat on; the nearest to him %.2f m" % [rec["name"], guests, near], str(lap))
-	await D.press(&"sit")
+	_ok("SI2", lap.is_empty() and guests > gone and (seats.size() < 2 or on and near > 0.6), "%s: %d guests sit, %d of them went, none is sat on; the nearest to him %.2f m" % [rec["name"], guests, gone, near], str(lap))
+	await _sit_key()
 	await _until(func() -> bool: return a.bench == null, 5.0)
