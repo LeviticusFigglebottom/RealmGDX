@@ -7,6 +7,8 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   MF4  fire that goes on by itself: a burn laid on them again and again and a burning house about them, standing and lying: Marta, whom the
 ##        evening needs, a youth and a grown man live, a child is not touched. MF5: a burn on a body that has been taken away is over, and
 ##        the next body of that name burns by its own (an engine error a tick, until 30 December). PLANTED (planted_burn_kills, planted_unneeded): they die of it
+##   MF6  struck down again while they get up: they lie there as anybody does. MF7: and 110 m from the hero their time runs too;
+##        PLANTED (planted_far_sleeps): there it stood still, so that nobody struck down got up again or could be ended there
 ##   MF2  who stands, at the end of their strength
 ##   MF3  PLANTED: a blow by hand at the grown man's body is still his death, so that MF1 could have seen one
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_magic_on_the_fallen.gd
@@ -169,6 +171,20 @@ func _fire_goes_on() -> void:
 			ok("MF6", String(f6["state"]) == "floored" and body6.downed_t >= RigActor.MERCY_S, "struck down again %d frames after he began to get up, he lies there and his time runs" % wait,
 				[stood, again.get("hit"), f6["state"], snappedf(body6.downed_t, 0.01), "fight's clock", snappedf(v.combat_encounters.sim_time - t0, 0.01), "far", snappedf((f6["pos"] as Vector3).distance_to(v.player_actor.global_position), 0.1), body6.is_down(), f6 in v.combat_encounters._fighters])
 			f6["state_t"] = 0.0
+		# MF7: he lies further off than the encounters think (95 m): his time runs all the same. (He lay there for ever.)
+		var f7: Dictionary = tf.row_of(b.key).get("f", {})
+		if not f7.is_empty():
+			var hero := v.player_actor.global_position
+			f7["pos"] = res.places.ground(Vector2(hero.x, hero.z) + Vector2(110.0, 0.0))
+			var ran: Array[float] = []
+			for planted: bool in [true, false]:
+				ValleyCombatEncounters.planted_far_sleeps = planted
+				var was_t := float(f7["state_t"])
+				await _physics(40)
+				ran.append(snappedf(float(f7["state_t"]) - was_t, 0.01))
+			ok("MF7", ran[0] == 0.0 and ran[1] > 0.4 and String(f7["state"]) == "floored", "struck down 110 m from the hero, he does not lie there for ever; PLANTED: his time stands", [ran, f7["state"]])
+		else:
+			ok("MF7", false, "he lies there")
 		tf._step_out(tf.row_of(b.key), false)       # whole again, and back at his day for the rows that come
 		tf._hurt.erase(b.key)
 	else:
