@@ -374,6 +374,9 @@ func _blood() -> void:
 func _in_the_street(victim: ValleyResidents.Agent) -> void:
 	var out := LJ.ground(v, (_hall()["door"] as Vector3) + (_hall()["out_dir"] as Vector3) * 14.0)
 	await _put(out, Vector3.INF, 20)
+	for y: Dictionary in tf.runs.values():               # those who ran from the hall are done running
+		res.external_hold.erase((y["a"] as ValleyResidents.Agent).eid)
+	tf.runs.clear()
 	var saw: Array = []
 	for x: ValleyResidents.Agent in res.agents:
 		if saw.size() < 2 and x != victim and x.age == "adult" and not tf.rows.has(x.eid) and not tf.runs.has(x.eid) and not x.hidden_as_duelist and not res.external_hold.has(x.eid) \
@@ -386,7 +389,8 @@ func _in_the_street(victim: ValleyResidents.Agent) -> void:
 	victim.pos = out + Vector3(1.0, 0.0, 0.0)
 	heard.clear()
 	tf._alarm(rec, victim, false)
-	ok("HL6", saw.size() == 2 and _deeds("pe_alarm_shout").is_empty() and saw.any(func(x: ValleyResidents.Agent) -> bool: return tf.runs.has(x.eid)), "planted: a blow and no murder makes them run without that cry", _names())
+	ok("HL6", saw.size() == 2 and _deeds("pe_alarm_shout").is_empty() and saw.any(func(x: ValleyResidents.Agent) -> bool: return tf.runs.has(x.eid)), "planted: a blow and no murder makes them run without that cry",
+		[saw.map(func(x: ValleyResidents.Agent) -> Array: return [x.key, tf.runs.has(x.eid), tf.rows.has(x.eid)]), _names()])
 	for x: ValleyResidents.Agent in saw:
 		tf.runs.erase(x.eid)
 		res.external_hold.erase(x.eid)
