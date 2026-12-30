@@ -42,13 +42,17 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 			n = LordRoost.new()
 		"sluice":
 			n = LordSluice.new()
+		"ship":
+			n = (load("res://world/dungeons/db/lord_ship.gd") as GDScript).new() as LordEvent
 	n.live = of_live
 	n.H = hall
 	var saved := read(of_live._save(), of_live.site_id)
 	n.seen_before = saved.has("seen")
 	n.pieces = LordPieces.make(of_live, saved, drawn)
-	of_live.add_child(n.pieces)
-	n.pieces.fell.connect(n._roof_down)
+	if n.pieces != null:
+		of_live.add_child(n.pieces)
+		n.pieces.fell.connect(n._roof_down)
+	n.lay(saved, drawn)
 	if saved.has("stone"):
 		n.stone = String(saved.stone).split_floats("_")
 		n._stand_as_stone()
@@ -57,6 +61,11 @@ static func make(of_live: DbBossLive, drawn := false) -> LordEvent:
 	elif not of_live.boss_rec().is_empty() and of_live.resumed == 0 and not of_live.finished and of_live.fight != null:
 		n._waits(saved)
 	return n
+
+
+## What an event keeps of its hall that is no piece of LordPieces, before anything of it is asked.
+func lay(_saved: Dictionary, _drawn: bool) -> void:
+	pass
 
 
 ## Before anybody has come: how he is there, or is not.
@@ -80,7 +89,7 @@ func write() -> void:
 	if sess == null or not sess.has_method(&"submit_sim_command"):
 		return
 	var tags: Array = []
-	var st := pieces.to_save()
+	var st := pieces.to_save() if pieces != null else {}
 	for id: String in st:
 		tags.append("%s=%s" % [id, st[id]])
 	if not stone.is_empty():

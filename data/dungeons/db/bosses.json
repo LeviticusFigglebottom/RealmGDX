@@ -8,8 +8,8 @@
   "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands; reach_m and cone_deg (either may be left out) say how far from his middle and how wide before him the false one lands when he wears his own body, where that is less than the true one (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
-  "spent_doc": "spent_s: how much longer a lord in a hall laid by hand (mission.lord) stands open after a signature blow, whether it struck, was held or found nobody.",
-  "spent_s": 1.2,
+  "spent_doc": "spent_s: how much longer a lord in a hall laid by hand (mission.lord) stands open after a signature blow, whether it struck, was held or found nobody, and after `string` blows in a row without one.",
+  "spent_s": 1.6, "blows_doc": "plain_min_s: no plain blow of any boss is shown shorter, in the dark either; blows_apart_s: two blows from two sides never land closer together; next_add_s: in a hall laid by hand his people step out one after another, so long after the last one fell.", "plain_min_s": 0.7, "blows_apart_s": 0.6, "next_add_s": 6.0, "string": 3,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
   "phase_reel_s": 1.4,
   "body_band": {
@@ -38,7 +38,7 @@
    "collapse": {"warn_s": 1.8, "every_s": 8.0, "stones": 3, "radius_m": 1.4, "hurt": 16.0, "boss_hurt_frac": 0.08, "ring_m": [1.5, 5.5]},
    "flood": {"every_s": 3.0, "hurt": 3.0, "safe_m": 2.6, "rise_s": 4.0},
    "fire": {"warn_s": 1.4, "every_s": 10.0, "patches": 3, "radius_m": 1.2, "last_s": 8.0, "burn_every_s": 0.5, "hurt": 5.0, "ring_m": [1.5, 5.5]},
-   "ward": {"anchors": 3, "taken_k": 0.2, "ring_m": 4.5, "break_reel_s": 2.0}
+   "ward": {"anchors": 3, "taken_k": 0.2, "ring_m": 4.5, "break_reel_s": 2.0, "kindle_reel_s": 1.4}
   },
   "arena": {"boss_clear_m": 12.0, "boss_h_min_m": 4.0, "reach_share_min": 0.45, "drop_when_tight": ["collapse", "fire"]},
   "endings": {
@@ -72,7 +72,8 @@
     {"at": 0.66, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
     {"at": 0.33, "windup_k": 0.85, "damage_k": 1.3, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
-   "weakness": {"dtype": "heat", "open": true, "from": ["record", "survivor"]},
+   "hall": {"doc": "The ship he was buried in (SiteHowe ship, LordShip): he rises from his bed in her, his rowers lift their heads and beat the floor, and her mast comes down when his dark has ended. His strokes and phases stay his own.", "needs": "ship", "play": "ship", "arrival": {"near": 12.0, "up_s": 2.6, "call_s": 2.4, "to_s": 3.0, "again_s": 0.9}, "mast": {"phase": 2, "groan_s": 1.7, "wide_m": 1.3, "hero": 22.0, "lord": 0.08, "others": 0.8}},
+      "weakness": {"dtype": "heat", "open": true, "from": ["record", "survivor"]},
    "endings": [{"id": "rest", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
   },
   {

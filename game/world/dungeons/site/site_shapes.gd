@@ -43,7 +43,7 @@ extends RefCounted
 const GREAT := preload("res://world/dungeons/site/site_great.gd")
 const HOWE := preload("res://world/dungeons/site/site_howe.gd")
 const FINE := preload("res://world/dungeons/site/site_fine.gd")
-const HUNG := ["cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
+const HUNG := ["arms", "cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
 
@@ -122,6 +122,9 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 		if h.fine:
 			h.fine.settle()
 			(b.fine as Array).append(h.fine)
+		for m: FINE in h.movers:
+			m.settle()
+			(b.fine as Array).append(m)
 
 
 ## Writes in a thing's own frame: u to its right hand, v the way it faces, y from the floor.
@@ -134,6 +137,9 @@ class Hand extends RefCounted:
 	var out := Vector2i(0, 1)
 	var wants := false                                          # its room is drawn finer than its voxels (SiteFine)
 	var fine: FINE = null
+	var movers: Array = []                                      # what of it can move, each a FINE of its own
+	var _kept: FINE = null
+	var _airy := false
 
 	func _init(p_b: Variant, p_rm: Dictionary, q: Array) -> void:
 		b = p_b
@@ -151,7 +157,25 @@ class Hand extends RefCounted:
 			while fy > int(rm.fy) - 24 and bool(b.air(x, fy - 1, z)):
 				fy -= 1
 
+	## What is laid from here to stays() can move: drawn by itself, about `pivot` (this frame). `airy`: it is only drawn, nobody walks into it.
+	## In a room that is not drawn finer it stays where it is, as voxels.
+	func moves(id: String, kind: String, pivot: Vector3, way := Vector2(0, 1), airy := false) -> void:
+		if not wants:
+			return
+		_kept = fine
+		fine = FINE.new(b, self)
+		_airy = airy
+		fine.mover = {id = "%d_%d_%s" % [x, z, id], kind = kind, at = at(pivot.x, pivot.y, pivot.z), way = Vector3(out.y * way.x + out.x * way.y, 0.0, -out.x * way.x + out.y * way.y).normalized()}
+		movers.append(fine)
+
+	func stays() -> void:
+		if wants:
+			fine = _kept
+			_airy = false
+
 	func dot(u: int, y: int, v: int, g: StringName, shade := -1) -> void:
+		if _airy:
+			return
 		var px := x + out.y * u + out.x * v
 		var pz := z - out.x * u + out.y * v
 		if wants and y >= 0 and _fine().takes(px, fy + y, pz):
@@ -226,6 +250,23 @@ class Hand extends RefCounted:
 				for u in range(floori(cu - ru), ceili(cu + ru) + 1):
 					if pow((u - cu) / ru, 2.0) + pow((y - cy) / ry, 2.0) + pow((v - cv) / rv, 2.0) <= 1.0:
 						dot(u, y, v, g)
+
+	## A skull at `c` (its middle), looking along `way` on the floor's plan: brow, cheeks, two holes, a jaw.
+	func skull(c: Vector3, way: Vector2, jaw := true) -> void:
+		var w := way.normalized()
+		var s := Vector2(-w.y, w.x)
+		if not wants:
+			ball(c.x, c.y, c.z, 2.6, 2.7, 2.7, &"bone")
+			for k: int in [-1, 1]:
+				dot(roundi(c.x + w.x * 2.6 + s.x * k), roundi(c.y), roundi(c.z + w.y * 2.6 + s.y * k), &"dark")
+			return
+		ball(c.x - w.x * 0.4, c.y + 0.5, c.z - w.y * 0.4, 1.9 + absf(w.x) * 0.4, 1.8, 1.9 + absf(w.y) * 0.4, &"bone")
+		ball(c.x + w.x * 1.1, c.y - 0.6, c.z + w.y * 1.1, 1.35, 1.3, 1.35, &"bone")
+		if jaw:
+			ball(c.x + w.x * 1.2, c.y - 2.3, c.z + w.y * 1.2, 1.15, 0.6, 1.15, &"bone")
+		for k2: int in [-1, 1]:
+			ball(c.x + w.x * 1.85 + s.x * k2 * 0.75, c.y - 0.1, c.z + w.y * 1.85 + s.y * k2 * 0.75, 0.55, 0.6, 0.55, &"dark")
+		ball(c.x + w.x * 2.35, c.y - 1.0, c.z + w.y * 2.35, 0.3, 0.45, 0.3, &"dark")
 
 	func at(u: float, y: float, v: float) -> Vector3:
 		return Vector3(x + out.y * u + out.x * v + 0.5, fy + y, z - out.x * u + out.y * v + 0.5)
@@ -470,6 +511,25 @@ static func _stair(h: Hand) -> void:
 
 
 static func _dead(h: Hand) -> void:
+	if h.wants:                                                 # as he fell: on his side, one arm under him, his knees drawn up, his blade beside him
+		h.skull(Vector3(-0.5, 2.4, -12.0), Vector2(0.75, -0.5))
+		for i in 6:
+			h.rod(Vector3(i * 0.2 - 0.6, 1.2, -9.0 + i * 2.4), Vector3((i + 1) * 0.2 - 0.6, 1.2, -6.6 + i * 2.4), 0.6, &"bone")
+		for i2 in 5:
+			var v2 := -7.6 + i2 * 1.9
+			for s: int in [-1, 1]:
+				h.rod(Vector3(-0.4, 1.4, v2), Vector3(s * 2.6, 2.6 - absf(i2 - 2.0) * 0.2, v2 + 0.5), 0.36, &"bone")
+				h.rod(Vector3(s * 2.6, 2.6 - absf(i2 - 2.0) * 0.2, v2 + 0.5), Vector3(s * 3.0, 0.6, v2 + 1.2), 0.34, &"bone")
+		h.ball(0.8, 1.4, 6.0, 3.0, 1.2, 1.6, &"bone")
+		for q: Array in [[Vector3(-2.6, 1.6, -8.2), Vector3(-7.4, 0.7, -4.6), Vector3(-6.2, 0.7, 1.0)], [Vector3(2.4, 1.6, -8.0), Vector3(6.6, 0.7, -9.6), Vector3(9.4, 0.7, -5.0)],
+				[Vector3(-1.2, 1.2, 6.4), Vector3(4.6, 1.0, 12.4), Vector3(0.6, 0.7, 18.4)], [Vector3(2.2, 1.4, 6.4), Vector3(8.6, 1.4, 9.4), Vector3(7.4, 0.7, 16.8)]]:
+			h.rod(q[0], q[1], 0.62, &"bone")
+			h.rod(q[1], q[2], 0.5, &"bone")
+			h.ball((q[2] as Vector3).x, 0.6, (q[2] as Vector3).z, 0.9, 0.5, 1.3, &"bone")
+		h.slab(Vector3(11.0, 0.5, -6.0), Vector3(13.6, 0.5, 6.0), 0.8, 0.25, &"rust")
+		h.rod(Vector3(10.0, 0.6, -10.2), Vector3(11.0, 0.6, -6.0), 0.45, &"dtimber")
+		h.keep(10, 19)
+		return
 	h.box(-1, 0, -8, 1, 1, 6, &"bone")
 	for v in range(-4, 4, 2):
 		h.box(-4, 0, v, 4, 0, v, &"bone")

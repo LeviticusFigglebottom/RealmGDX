@@ -319,6 +319,29 @@ static func _ashring(h: SiteShapes.Hand, r: int) -> void:
 
 ## Someone who has sat here ever since: bones, bent over the board. `to` 1 looks along +v, -1 along -v.
 static func _sitter(h: SiteShapes.Hand, u: int, v: int, to: int, lean: int) -> void:
+	if h.wants:
+		var bow := lean * 0.8
+		h.ball(u, 9.2, v, 2.9, 1.3, 1.7, &"bone")
+		var was := Vector3(u, 10.0, v)
+		for k3 in 6:                                            # his back, bent
+			var to3 := Vector3(u, 12.0 + k3 * 1.9, v + to * bow * pow((k3 + 1) / 6.0, 1.6))
+			h.rod(was, to3, 0.6, &"bone")
+			if k3 > 1:
+				for s3: int in [-1, 1]:
+					h.rod(to3, to3 + Vector3(s3 * 2.7, -0.9, to * 0.9), 0.34, &"bone")
+					h.rod(to3 + Vector3(s3 * 2.7, -0.9, to * 0.9), to3 + Vector3(s3 * 1.2, -1.7, to * 2.9), 0.32, &"bone")
+			was = to3
+		h.rod(was + Vector3(-3.4, -0.2, 0.0), was + Vector3(3.4, -0.2, 0.0), 0.55, &"bone")
+		h.skull(was + Vector3(0.0, 3.6, to * 0.9), Vector2(0.15 * (posmod(u, 3) - 1), to))
+		for s4: int in [-1, 1]:
+			var elbow := Vector3(u + s4 * 4.2, 15.6, v + to * (bow + 1.4))
+			h.rod(was + Vector3(s4 * 3.4, -0.2, 0.0), elbow, 0.55, &"bone")
+			h.rod(elbow, Vector3(u + s4 * 3.4, 15.4, v + to * (bow + 6.4)), 0.46, &"bone")
+			h.ball(u + s4 * 3.3, 15.2, v + to * (bow + 7.4), 0.9, 0.45, 1.2, &"bone")
+			h.rod(Vector3(u + s4 * 1.8, 9.0, v), Vector3(u + s4 * 2.4, 9.2, v + to * 6.6), 0.7, &"bone")
+			h.rod(Vector3(u + s4 * 2.4, 9.2, v + to * 6.6), Vector3(u + s4 * 2.2, 1.0, v + to * 6.0), 0.55, &"bone")
+			h.ball(u + s4 * 2.2, 0.6, v + to * 7.2, 0.9, 0.6, 1.9, &"bone")
+		return
 	h.box(u - 3, 8, mini(v, v + 2 * to), u + 3, 9, maxi(v, v + 2 * to), &"bone")
 	for y in range(10, 22):
 		h.box(u, y, v + to * ((y - 10) * lean / 12), u, y, v + to * ((y - 10) * lean / 12), &"bone")
@@ -486,7 +509,7 @@ static func _spilled(h: SiteShapes.Hand) -> void:
 		if v3 < 2 or v3 > 5:
 			h.box(24, 0, v3, 24, 14, v3, &"dplank")
 	h.box(10, 0, 12, 13, 1, 34, &"dplank")
-	h.ball(18.0, 2.5, 16.0, 2.9, 3.1, 3.1, &"bone")
+	h.skull(Vector3(18.0, 2.6, 16.0), Vector2(0.6, 0.8))
 	h.box(16, 0, 1, 18, 1, 12, &"bone")
 	h.box(12, 0, -4, 14, 0, 8, &"bone")
 	for i in 26:
@@ -501,9 +524,7 @@ static func _windmast(h: SiteShapes.Hand, tall: int) -> void:
 		h.ball(cos(a) * (15.0 * (1.0 - k)), 1.0 + k * 13.0, sin(a) * (15.0 * (1.0 - k)), 5.2 - k * 2.4, 3.6 - k, 4.6 - k * 2.0, &"drock" if i % 3 else &"sashlar")
 	for y in range(8, tall):
 		h.box(-1, y, -1, 1, y, 1, &"dtimber")
-	h.ball(0.0, tall + 2.0, 0.0, 3.0, 3.0, 3.0, &"bone")        # a skull looks out of the wind
-	h.box(-1, tall + 2, 3, -1, tall + 2, 3, &"dark")
-	h.box(1, tall + 2, 3, 1, tall + 2, 3, &"dark")
+	h.skull(Vector3(0.0, tall + 2.0, 0.0), Vector2(0.0, 1.0))  # a skull looks out of the wind
 	var n := 0
 	for at: float in [0.95, 0.74, 0.54]:
 		var y2 := int(tall * at)
@@ -596,9 +617,7 @@ static func _heap(h: SiteShapes.Hand, r: int, g: StringName) -> void:
 		for k in maxi(2, r / 4):
 			var a2 := k * 2.1 + 0.6
 			var p := Vector3(cos(a2) * r * 0.5, r * 0.34, sin(a2) * r * 0.5)
-			h.ball(p.x, p.y, p.z, 2.9, 2.9, 3.2, &"bone")
-			h.dot(roundi(p.x + cos(a2) * 3.0 - sin(a2)), roundi(p.y), roundi(p.z + sin(a2) * 3.0 + cos(a2)), &"dark")
-			h.dot(roundi(p.x + cos(a2) * 3.0 + sin(a2)), roundi(p.y), roundi(p.z + sin(a2) * 3.0 - cos(a2)), &"dark")
+			h.skull(p + Vector3(0.0, 1.0, 0.0), Vector2(cos(a2), sin(a2)), false)
 	elif g in [&"gold", &"ddirt", &"silt", &"sash", &"sice", &"straw"]:
 		for u in range(-r, r + 1):
 			for v in range(-r, r + 1):
@@ -713,7 +732,7 @@ static func _nest(h: SiteShapes.Hand, r: int) -> void:
 	for k in 4:
 		var a2 := k * 1.7
 		_rod(h, Vector3(cos(a2) * 4.0, 1.0, sin(a2) * 4.0), Vector3(cos(a2 + 0.9) * 11.0, 1.0, sin(a2 + 0.9) * 11.0), 0.9, &"bone")
-	h.ball(3.0, 3.0, -4.0, 2.8, 2.8, 3.2, &"bone")
+	h.skull(Vector3(3.0, 2.8, -4.0), Vector2(0.5, 0.8))
 	h.keep(r + 2, r + 2)
 
 

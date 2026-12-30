@@ -23,6 +23,7 @@ var w := Vector3.BACK
 var veil := {}                                                   # cell -> the id laid there: not drawn as a voxel (hide())
 var quiet := false                                               # what is written belongs to a piece already noted
 var pieces: Array = []                                           # [kind, group, ...]
+var mover := {}                                                  # {id, kind, at (voxels), way}: drawn by itself, about `at` (SiteMovers)
 var _loose := {}                                                 # cells laid one by one
 var _held := {}                                                  # cells inside a piece
 var _marks := {}                                                 # single cells laid on a piece: a carved line, a nail
@@ -79,7 +80,7 @@ func box(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) ->
 
 
 func ball(cu: float, cy: float, cv: float, ru: float, ry: float, rv: float, g: StringName) -> bool:
-	if minf(ru, minf(ry, rv)) < 1.2 or String(g) in ["dwater", "ember"]:
+	if maxf(ru, maxf(ry, rv)) < 1.2 or minf(ru, minf(ry, rv)) < 0.4 or String(g) in ["dwater", "ember"]:
 		return false
 	pieces.append(["ball", g, _at(cu, cy + 0.5, cv), Vector3(ru + 0.3, ry + 0.3, rv + 0.3)])
 	return true

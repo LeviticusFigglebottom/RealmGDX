@@ -82,6 +82,8 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _lord_blows: Array = []              # every blow of the lord he is before that met him: what it was, how long shown, what he did about it
+var _lord_from := {}                     # how he came before him: {at_s, hp, kit}; empty while he is not
 var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
@@ -714,6 +716,9 @@ func _tick_now(dt: float) -> void:
 			if bl.finished and boss_done_at < 0.0:
 				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
+			if _lord_from.is_empty() and bl.engaged and not bl.finished:
+				_lord_from = {at_s = roundi(t), hp = roundi(hero.hp), kit = kit.duplicate()}
+				_lord_blows.clear()
 		if decides.live() != null:
 			decides.live().step()
 	var keep := hero.global_position
@@ -730,6 +735,7 @@ func _tick_now(dt: float) -> void:
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
+		var a0: Dictionary = _answer.get(String(ev.get("attacker_id", "")), {})
 		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
 		_answer.erase(String(ev.get("attacker_id", "")))
 		if res in ["missed", "dodged"]:
@@ -742,6 +748,11 @@ func _tick_now(dt: float) -> void:
 		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
 		if _last_blows.size() > 10:
 			_last_blows.pop_front()
+		if not _lord_from.is_empty():
+			var by: Dictionary = b.find(String(ev.get("attacker_id", ""))) if b != null else {}
+			_lord_blows.append({t = snappedf(t, 0.1), lord = by.has("db_boss"), stroke = String(by.get("tell", "")) if by.has("db_boss") else String(ev.get("attacker_id", "")).get_file(), res = res, lost = roundi(lost),
+				hp = roundi(hero.hp), shown_s = snappedf(t - float(a0.get("at", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
+				counter = bool(ev.get("counter", false)), dark = boss_live() != null and boss_live().fight != null and boss_live().fight.dark})
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -1922,7 +1933,7 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false))}
+			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false)), at = t, breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
 		var a: Dictionary = _answer[id]
 		if not bool(a.read):
 			continue
@@ -2148,7 +2159,8 @@ func _fallen() -> void:
 		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
 		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
 	var bl := boss_live()
-	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate(), before = _lord_from.duplicate(true), lord_blows = _lord_blows.duplicate(true)})
+	_lord_from = {}
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false

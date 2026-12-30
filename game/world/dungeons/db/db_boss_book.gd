@@ -143,7 +143,8 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 		return {}
 	var pk := boss_pack(plan)
 	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
-	if def.has("hall") and LordPieces.has_kind(plan, String((def.hall as Dictionary).get("needs", "-"))):
+	var needs := String((def.get("hall", {}) as Dictionary).get("needs", "-"))
+	if def.has("hall") and (LordPieces.has_kind(plan, needs) or LordBowls.of(plan).has(needs)):
 		def = in_hall(def)
 		tx = words_in_hall(tx)
 	var R := SiteRng.new(int(plan.get("seed", 0)), KEY)
