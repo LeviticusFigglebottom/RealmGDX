@@ -642,6 +642,11 @@ static func sleeps(v: Variant) -> bool:
 	return false
 
 
+## Whether a lord's act takes something out of the house for him (cloud W): coin from the till, or goods.
+static func takes_dues(act: Dictionary) -> bool:
+	return (act.get("effects", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and ((e as Dictionary).has("till_take") or (e as Dictionary).has("good")))
+
+
 ## Whether an act gives the day's blessing (effect `bless`, TownBlessing): one a day, at whichever shrine.
 static func blesses(act: Dictionary) -> bool:
 	return (act.get("effects", []) as Array).any(func(e: Variant) -> bool: return e is Dictionary and (e as Dictionary).has("bless"))
@@ -689,6 +694,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "blessed"
 		elif bool(a.get("once_per_day", false)) and ([a.get("id", "")] + (a.get("or", []) as Array)).any(func(x: Variant) -> bool: return int(done.get(String(x), -1)) == day):
 			why = "done_today"
+		elif role == "lord" and bool(ctx.get("dues_spent", false)) and takes_dues(a):
+			why = "dues"
 		elif int(a.get("cost", 0)) > int(ctx.get("money", 1 << 30)):
 			why = "short"
 		elif String(ctx.get("no_bed", "")) != "" and sleeps(a):

@@ -3100,12 +3100,39 @@ func action_toggle_dungeon(restoring := false) -> void:
 func _pages_and_music(mood: StringName, why: String) -> void:
 	var here := _in_dungeon
 	var spread := (autosave_behind_play or _rising) and not is_automated_mode() and is_inside_tree()
+	_pages_round += 1
+	var round_no := _pages_round
+	_pages_laid = not spread
 	for part: Callable in [_dress_orchestrator.bind(0), _dress_orchestrator.bind(1), _fill_orchestrator_pages, _door_music.bind(mood, why)]:
 		if spread:
 			await get_tree().process_frame
 			if _torn_down or not is_inside_tree() or _in_dungeon != here:
+				if round_no == _pages_round:
+					_pages_laid = true             # another place, or none: no more of these are coming
 				return
 		part.call()
+	if round_no == _pages_round:
+		_pages_laid = true
+
+
+var _pages_round := 0
+var _pages_laid := true                # nothing of _pages_and_music is still to come
+
+
+## ValleyPassage asks this each frame behind its card once the wake has run: the pages' dress first, then everybody where the
+## new hour has them, then the lands' snow, then what is in reach where he lies. True while there is more. Underground they wait for him to come up, as their ticks do.
+func wake_settles() -> bool:
+	if _torn_down:
+		return false
+	if not _pages_laid:
+		return true
+	if _in_dungeon:
+		return false
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.settle_hour():
+		return true
+	if ValleyLife.of(self).settle_hour(self):
+		return true
+	return hud != null and is_instance_valid(hud) and hud.settle_place()
 
 
 func _door_music(mood: StringName, why: String) -> void:
@@ -4637,7 +4664,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
-				hud.show_toast(t)
+				hud.show_shout(t)                  # a word between two blows: "Now the wide one" after it has fallen is no lesson
 			if call_watch:
 				_deeds_presenter().struck_aldric())
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
@@ -5658,6 +5685,7 @@ func _valley_spells() -> ValleySpellCaster:
 	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
+		_fire_crew.burnt = town_fighters().burnt_by_fire      # cloud SK
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
@@ -6002,6 +6030,8 @@ func _set_staff_rig_charge(amount: float) -> void:
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	hit_info["locked_id"] = player_ctrl.lock.target_id if player_ctrl != null and player_ctrl.lock != null else ""      # (DungeonFight.intent_of)
 	if combat_encounters != null and is_instance_valid(combat_encounters):
+		if not _in_dungeon:
+			town_fighters().shot_meets(hit_info)      # cloud SK: one of the town?
 		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
 			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
 	if String(hit_info.get("variant", "")) == "spell_bolt":

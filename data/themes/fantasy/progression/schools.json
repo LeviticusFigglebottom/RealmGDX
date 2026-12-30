@@ -92,6 +92,9 @@
  "about": "If you want to learn something: {list}.",
  "about_one": "{who} for {what}",
  "and": " and ",
+ "about_road": "{who} is at {house} this week, off the road, and teaches {what} to whoever can pay. After that, the next town.",
+ "about_road_far": "{who}, who teaches {what}, goes from town to town. This week it's {town}, they say.",
+ "road_who": ["Master Corvane", "Master Ysmay", "Master Tolliver", "Master Hesper"],
  "about_dark": "There are things nobody here teaches. After dark, at {house}, they do not teach them either.",
  "hamlet_hint": [
   "{who} knows {what} better than anybody for a day's walk. You'd have to ask, mind.",
@@ -206,6 +209,13 @@
   }
  },
  "schools": {
+  "road": {
+   "name": "A master on the road",
+   "first": "\"The fee is for the next horse. The last one did not care for lightning.\"",
+   "says": "\"A week, then I'm gone. Sit where you can see the door. Now, hold out your hand, and wait for it.\"",
+   "pupil": "\"You found me again. Good. That is half of it.\"",
+   "master": "\"I've nothing left in the bag for you. Ride well.\""
+  },
   "yard": {
    "name": "The fencing yard",
    "first": "\"Everybody can swing one of these. Show me three hard ones, and I'll tell you whether it's worth both our time.\"",
