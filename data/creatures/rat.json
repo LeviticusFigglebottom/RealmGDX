@@ -80,6 +80,7 @@
     "ears_flat": [-55, 0, -10],
     "tail": ["tail0", "tail1", "tail2", "tail3"]
   },
+  "voice": {"kin": "rat", "pitch": 1.0},
   "clips": {
     "stand": {
       "cycle_s": 3.6,

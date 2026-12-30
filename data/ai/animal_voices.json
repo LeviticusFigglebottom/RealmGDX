@@ -24,6 +24,7 @@
       "hurt": {"cue": "actor_beast_hurt", "n": 0, "pitch": 0.85, "loud": "call", "reach": 34, "db": -10.0},
       "kill": {"cue": "actor_beast_death", "n": 0, "pitch": 0.8, "loud": "call", "reach": 50, "db": -8}
     },
+    "bones": {"notice": {"cue": "bone_rattle", "n": 0, "pitch": 0.9, "loud": "call", "reach": 30, "db": -10, "caption": "Old bones stir", "caption_m": 24}, "hurt": {"cue": "bone_snap", "n": 0, "pitch": 1.0, "loud": "call", "reach": 30, "db": -12}},
     "dead": {
       "notice": {"cue": "groan", "n": 0, "pitch": 0.9, "loud": "call", "reach": 34, "db": -10, "caption": "The dead thing groans", "caption_m": 26},
       "windup": {"cue": "groan", "n": 0, "pitch": 1.1, "loud": "call", "reach": 22, "db": -13},
@@ -227,6 +228,7 @@
       "foot": {"cue": "hoof_dirt", "n": 3, "loud": "step", "walk_m": 0.5, "run_m": 0.9, "reach": 16, "db": -20.2}
     },
     "deer": {
+      "kill": {"cue": "deer_cry", "loud": "call", "reach": 40, "caption": "The deer cries out", "db": -9.6},
       "reach": 50,
       "mouth_m": 1.2,
       "idle": {"cue": "deer_bleat", "n": 2, "loud": "small", "every_s": [60, 160], "gap_s": 25, "reach": 30, "caption": "A hind calls softly", "db": -12.5},
@@ -241,6 +243,7 @@
       "pain": {"cue": "deer_cry", "pitch": 0.8, "loud": "call", "caption": "The stag cries out", "db": -9.6}
     },
     "boar": {
+      "kill": {"cue": "boar_squeal", "loud": "call", "reach": 40, "caption": "The boar squeals and is still", "db": -12.4},
       "reach": 40,
       "mouth_m": 0.5,
       "idle": {"cue": "boar_grunt", "n": 2, "loud": "small", "every_s": [18, 50], "gap_s": 10, "when": "any", "caption_m": 24, "caption": "A boar grunts", "db": -12.7},
@@ -254,6 +257,7 @@
       "alarm": {"cue": "fox_scream", "loud": "call", "gap_s": 20, "reach": 40, "caption": "A fox screams", "db": -9.5}
     },
     "rabbit": {
+      "kill": {"cue": "rabbit_squeal", "loud": "call", "reach": 40, "caption": "The rabbit cries out", "db": -12.7},
       "reach": 16,
       "mouth_m": 0.0,
       "alarm": {"cue": "rabbit_thump", "loud": "small", "gap_s": 4, "caption": "A rabbit thumps the ground", "db": -13.8}

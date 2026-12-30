@@ -166,7 +166,7 @@ func on_enemy_windup(row: Dictionary) -> void:
 func on_enemy_strike(row: Dictionary) -> void:
 	var at: Vector3 = row.get("feet", row.get("pos", Vector3.ZERO))
 	var weight := CombatImpactFeel.enemy_weight(String(row.get("id", row.get("kind", ""))))
-	var layers := CombatImpactFeel.whoosh(weight, bool(row.get("heavy", false)))
+	var layers := CombatImpactFeel.whoosh(weight, bool(row.get("heavy", false))) if not bool(row.get("shoots", false)) else CombatImpactFeel.loosing()
 	_play(layers, at)
 	_note({"ev": "enemy_strike", "id": String(row.get("id", "")), "weight": weight})
 

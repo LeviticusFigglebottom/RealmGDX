@@ -206,6 +206,8 @@ const UI_FOLEY_CUES := {
 	&"ui_notice_chime": &"ui_notice_chime",
 	&"level_unlock": &"ui_level_unlock",
 	&"ui_level_unlock": &"ui_level_unlock",
+	&"button_click": &"ui_click",
+	&"ui_refuse": &"ui_click",
 	&"parchment": &"page_turn",
 	&"parchment_turn": &"page_turn",
 	&"page_turn": &"page_turn",
@@ -700,6 +702,10 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		_record_bridge_event(&"dodge", r, {"actor_id": actor.actor_id, "kind": kind})
 		return
 
+	if kind == &"yield":                      # he goes down on his knees
+		deed("body.kneels", pos, slot)
+		return
+
 	if kind == &"jump":
 		var surf := _resolve_actor_surface(actor, rec, pos)
 		var cue := _surface_cue(surf, &"step")
@@ -865,6 +871,31 @@ func play_deed(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.0
 func deed(when: String, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0) -> Dictionary:
 	var row: Array = _deeds.get(when, [])
 	return play_deed(StringName(String(row[0])), pos, slot, pitch, float(row[1]) + vol_db, float(row[2])) if row.size() >= 3 else {}
+
+
+## The deed `when` in the scene `host` (whoever has an `audio_bridge`), at `pos` or, without one, at breast height of the hero
+## it shows. {} where the scene has no bridge: nothing is owed there.
+static func told(host: Node, when: String, pos := Vector3.INF) -> Dictionary:
+	var b := _of(host)
+	if b == null:
+		return {}
+	if not pos.is_finite():
+		var who: Variant = host.get(&"player_actor")
+		if not (who is Node3D and is_instance_valid(who)):
+			return {}
+		pos = (who as Node3D).global_position + Vector3.UP
+	return b.deed(when, pos)
+
+
+## The same for a deed that goes on, under `at`; null where nothing is owed.
+static func told_loop(host: Node, when: String, at: Node) -> LoopVoice:
+	var b := _of(host)
+	return b.deed_loop(when, at) if b != null else null
+
+
+static func _of(host: Node) -> WorldAudioBridge:
+	var b: Variant = host.get(&"audio_bridge") if host != null and is_instance_valid(host) else null
+	return b as WorldAudioBridge if b is WorldAudioBridge and is_instance_valid(b) else null
 
 
 ## A deed that goes on (LoopVoice under `at`): the caller ends it with leave(). null when there is no row.

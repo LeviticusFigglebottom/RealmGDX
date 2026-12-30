@@ -3148,6 +3148,7 @@ func _site_burn_tick(slot: int) -> void:
 		return
 	_site_burn_t = 0.5
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	WorldAudioBridge.told(self, "floor.burns", player_actor.global_position)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
@@ -3211,6 +3212,8 @@ func site_dungeon_trap_tick() -> String:
 			"vent": fx.play(String(row[1]), "cone", at, at + Vector3(0.0, 2.4, 0.0), {scale = 1.2})
 			"cloud": fx.play(String(row[1]), "aura", at, at, {life = 4.0})
 			_: fx.play(String(row[1]), "touch", at + Vector3(0.0, 1.0, 0.0), at + Vector3(0.0, 0.1, 0.0), {scale = 2.2})
+	if String(t.trap) == "alarm_bell":
+		WorldAudioBridge.told(self, "trap.bell", at + Vector3(0.0, 2.0, 0.0))
 	if hud != null:
 		hud.show_toast(String(row[3]))
 	_hud_last_sig = ""
@@ -3272,6 +3275,9 @@ func site_dungeon_interact() -> bool:
 				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	var heard := site_use_deed(String(u.id), res)
+	if heard != "":
+		WorldAudioBridge.told(self, heard)
 	if SitePostsLive.after_use(self, slot, String(u.id), res):
 		return true                # cloud DB: a price paid, a crawl, a rest by the fire: said and done there
 	var st: Dictionary = sd.slots[slot]
@@ -3285,6 +3291,20 @@ func site_dungeon_interact() -> bool:
 	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
+
+
+## What is heard of the hand on a lock, a key, a trap (a row of data/audio/deeds.json), "" nothing. What is worked by hand at
+## its own things (h|: SitePuzzleStage), the lord's (b|) and the posts (p|) have their own sounds.
+static func site_use_deed(id: String, res: Dictionary) -> String:
+	if id.begins_with("h|") or id.begins_with("b|") or id.begins_with("p|"):
+		return ""
+	if not (res.get("opened", []) as Array).is_empty():
+		return "site.opens"
+	if String(res.get("why", "")) in ["no_key", "barred_from_this_side", "the_mechanism_holds_it"]:
+		return "site.locked"
+	if not bool(res.get("ok", false)) or String(res.get("why", "")) != "":
+		return ""
+	return "site.key" if id.begins_with("key:") else ("site.disarms" if id.begins_with("trap:") else "")
 
 
 static func _site_use_line(res: Dictionary) -> String:

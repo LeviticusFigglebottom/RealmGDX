@@ -973,6 +973,7 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	WorldAudioBridge.told(host, "hand.drinks" if clean else "hand.scoops")
 	_toast((ScreenWords.w(L["drank_well"]) if clean else ScreenWords.w(L["drank_river"])) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r

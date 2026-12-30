@@ -14,6 +14,7 @@ var lit := 0                                  # the item burning now, 0 = none
 var _node: Node3D = null
 var _light: OmniLight3D = null
 var _acc := 0.0
+var _voice: LoopVoice = null                   # an open flame is heard as long as it burns
 
 
 static func of(valley: Node) -> WeHandLight:
@@ -45,6 +46,7 @@ func toggle(it: ItemModel) -> String:
 	put_out()
 	lit = it.item_id
 	_make(it)
+	WorldAudioBridge.told(host, "light.lit." + _stuff(it), _flame_at())
 	return WeWeatherLife.word("light_lit")
 
 
@@ -54,11 +56,34 @@ static func drowns(valley: Node, it: ItemModel) -> bool:
 
 
 func put_out() -> void:
+	if lit != 0:
+		WorldAudioBridge.told(host, "light.out." + _burns_as, _flame_at())
+	_hush()
 	lit = 0
 	if _node != null and is_instance_valid(_node):
 		_node.queue_free()
 	_node = null
 	_light = null
+
+
+var _burns_as := "torch"                       # what is in his hand: the rows light.*.<this> of data/audio/deeds.json
+
+
+static func _stuff(it: ItemModel) -> String:
+	return "torch" if _open_flame(it) else "lantern"
+
+
+func _flame_at() -> Vector3:
+	return _node.global_position + Vector3.UP * 0.35 if _node != null and is_instance_valid(_node) and _node.is_inside_tree() else Vector3.INF
+
+
+## The flame's voice fades where it is and does not go down with the node (cut in one frame it would click).
+func _hush() -> void:
+	if _voice != null and is_instance_valid(_voice):
+		if _voice.is_inside_tree() and is_inside_tree():
+			_voice.reparent(self)
+		_voice.leave()
+	_voice = null
 
 
 static func _open_flame(it: ItemModel) -> bool:
@@ -78,7 +103,10 @@ func _make(it: ItemModel) -> void:
 	_node.name = "CarriedLight"
 	_node.position = AT
 	(rig as Node3D).add_child(_node)
+	_burns_as = _stuff(it)
 	if _open_flame(it):
+		if _voice == null or not is_instance_valid(_voice):      # (a lantern burns without a sound)
+			_voice = WorldAudioBridge.told_loop(host, "light.burns.torch", _node)
 		_node.add_child(_torch())
 	else:
 		var prop := AiProps.make_prop(&"lantern")

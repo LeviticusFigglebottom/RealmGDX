@@ -268,6 +268,8 @@ func _body_uses(r: Dictionary) -> void:
 			line += " " + String(r["meal_line"])
 			ValleyNeeds.of(host).after_meal(slot)
 		_say(line)
+		if String(r.get("use", "")) in ["drink", "bind"]:
+			WorldAudioBridge.told(host, "hand.drinks" if String(r["use"]) == "drink" else "hand.binds")
 
 
 func _say(line: String) -> void:
@@ -470,6 +472,7 @@ func drop(iid: int) -> Dictionary:
 		if _heap_at(h).distance_to(at) < 0.9 and (h["items"] as Array).size() < 12:
 			heap = String(h["id"])
 	var s: ValleySession = host.get("session")
+	WorldAudioBridge.told(host, "hand.sets", at)
 	return gear.drop(iid, {"settlement": RealmRng.to_hex64(s.active_settlement_id) if s != null else "", "mm": [roundi(at.x * 1000.0), roundi(at.y * 1000.0), roundi(at.z * 1000.0)]}, heap)
 
 
@@ -670,6 +673,7 @@ func take_heap(heap_id: String) -> int:
 			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
 				gear.equip(it.item_id)
 	if n > 0:
+		WorldAudioBridge.told(host, "hand.takes")
 		_say("You take up %s." % ("it" if n == 1 else "your things"))
 	return n
 

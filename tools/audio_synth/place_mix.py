@@ -167,7 +167,8 @@ def _place_facts(d: dict, place: str, m: dict) -> dict:
     """A biome's own warmth and wind at a moment (data/biomes), so that a gauge compares what is really heard there."""
     if place.startswith("under:"):
         return facts(d, m, 20.0)
-    b = json.loads((ROOT / "data" / "biomes" / f"{place}.json").read_text(encoding="utf-8"))
+    own = ROOT / "data" / "biomes" / f"{place}.json"                 # else one of the country's own lands (data_root.gd reads both the same way)
+    b = json.loads((own if own.exists() else ROOT / "data" / "world" / "region_biomes" / own.name).read_text(encoding="utf-8"))
     c = b["matter"]["ambient_c"] if isinstance(b["matter"]["ambient_c"], dict) else {"day": 15, "night": 6, "season_swing": 8}
     n = night_of(m["hour"])
     t = c["day"] * (1 - n) + c["night"] * n + {"summer": 0.5, "winter": -1.0, "spring": -0.2, "autumn": -0.3}[m["season"]] * c["season_swing"]
@@ -266,8 +267,9 @@ def agree_rows(d: dict) -> list[dict]:
 def main() -> int:
     d = load()
     if sys.argv[1:] == ["agree"]:
-        AGREE.write_text(json.dumps({"_doc": "What place_mix.py makes of data/audio/places.json at 198 made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
-                                     "rows": agree_rows(d)}, separators=(",", ":")) + "\n", encoding="utf-8")
+        rows = agree_rows(d)
+        AGREE.write_text(json.dumps({"_doc": f"What place_mix.py makes of data/audio/places.json at {len(rows)} made-up moments; places_rule.gd must say the same (test_places_voice.gd). Rewritten by: python tools/audio_synth/place_mix.py agree",
+                                     "rows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
         return 0
     if sys.argv[1:] == ["year"]:
         (ROOT / "docs/cloud/au/BEDS.md").write_text(year_table(d), encoding="utf-8")
