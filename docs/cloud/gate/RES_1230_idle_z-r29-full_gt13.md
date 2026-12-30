@@ -18,6 +18,7 @@
 - **test_walk_smooth, three rows at a gallop in the settlement** (crowds@30 feet 0.35; load@60 one backward step, feet 0.68): crowds@30 is known, red on 6cde8006 too (0.36, another runner). load@60 ran beside other games here; it runs on 86ae59887d now, no verdict before that.
 - **test_way_back** ran in three parts for its length (one whole run was cut by my clock at 1500 s): parts 1 and 3 green; part 2 one row, beast_nest seed 8919, OLD: word for word on 86ae59887d.
 - **test_valley_polish: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
+- **test_walk_smooth: OLD.** On 86ae59887d the same three rows with the same numbers (0.35; one backward step; 0.68), so neither the round nor the load brought them. (hamlet@30 gave no measurement there: its child was killed for memory.)
 
 Still to come: test_valley_load_stress_long, test_valley_life, test_valley_interact_pick, test_valley_grounding, test_valley_adaptive_music_backend, test_universities_integrated, test_unified_m9_m14_playable, test_underworld_heists_integrated, test_ui_review_kit, test_valley_save_behind_play
 
