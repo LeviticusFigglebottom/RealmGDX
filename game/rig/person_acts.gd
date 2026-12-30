@@ -27,24 +27,24 @@ const _THROW_BACK := {fist = Vector3(-6.2, 9.4, -1.6), fwd = Vector3(0.0, 0.9, -
 const _THROWN := {fist = Vector3(-3.2, 6.6, 5.4), fwd = Vector3(0.1, 0.1, 1.0), up = Vector3(-0.3, 0.9, -0.1), pole = Vector3(-0.9, -0.5, 0.0)}
 const _COIL := {fist = Vector3(3.6, 1.4, 3.4), fwd = Vector3(-0.3, 0.3, 0.9), up = Vector3(0.4, 0.8, -0.3), pole = Vector3(0.9, -0.4, -0.5)}
 ## By the wrist, the hands empty: over a book on the table, on a quay's edge, up to a shelf, down to the sandglass.
-const _READS_R := {wrist = Vector3(-3.0, 2.6, 4.0), out = Vector3(-0.2, 1.0, 0.0), pole = Vector3(-0.8, -0.7, -0.1)}
-const _READS_L := {wrist = Vector3(3.0, 2.6, 4.0), out = Vector3(0.2, 1.0, 0.0), pole = Vector3(0.8, -0.7, -0.1)}
-const _LEAF_R := {wrist = Vector3(0.6, 3.2, 4.2), out = Vector3(-0.3, 1.0, 0.2), pole = Vector3(-0.8, -0.6, 0.0)}
-const _SHUT_R := {wrist = Vector3(-1.2, 3.2, 4.2), out = Vector3(-0.8, 0.5, 0.0), pole = Vector3(-0.8, -0.7, -0.1)}
-const _SHUT_L := {wrist = Vector3(1.2, 3.2, 4.2), out = Vector3(0.8, 0.5, 0.0), pole = Vector3(0.8, -0.7, -0.1)}
-const _SHELF_R := {wrist = Vector3(-4.4, 10.4, 3.0), out = Vector3(-0.8, 0.3, -0.5), pole = Vector3(-0.9, -0.3, 0.0)}
+const _READS_R := {wrist = Vector3(-3.0, 5.3, 4.2), out = Vector3(-0.2, 1.0, 0.0), pole = Vector3(-0.8, -0.7, -0.1)}
+const _READS_L := {wrist = Vector3(3.0, 5.3, 4.2), out = Vector3(0.2, 1.0, 0.0), pole = Vector3(0.8, -0.7, -0.1)}
+const _LEAF_R := {wrist = Vector3(0.6, 5.8, 4.4), out = Vector3(-0.3, 1.0, 0.2), pole = Vector3(-0.8, -0.6, 0.0)}
+const _SHUT_R := {wrist = Vector3(-1.2, 5.6, 4.3), out = Vector3(-0.8, 0.5, 0.0), pole = Vector3(-0.8, -0.7, -0.1)}
+const _SHUT_L := {wrist = Vector3(1.2, 5.6, 4.3), out = Vector3(0.8, 0.5, 0.0), pole = Vector3(0.8, -0.7, -0.1)}
+const _SHELF_R := {wrist = Vector3(-4.4, 12.0, 2.6), out = Vector3(-0.8, 0.3, -0.5), pole = Vector3(-0.9, -0.3, 0.0)}
 const _GLASS_L := {wrist = Vector3(4.4, 1.6, 3.8), out = Vector3(0.7, 0.7, 0.0), pole = Vector3(0.8, -0.4, -0.5)}
 const _SIDE_R := {wrist = Vector3(-6.4, 0.6, 1.0), out = Vector3(-1.0, 0.1, 0.0), pole = Vector3(-0.6, -0.3, -0.8)}
 const _SIDE_L := {wrist = Vector3(6.4, 0.6, 1.0), out = Vector3(1.0, 0.1, 0.0), pole = Vector3(0.6, -0.3, -0.8)}
-const _EDGE_R := {wrist = Vector3(-2.2, 3.4, 4.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(-0.9, -0.1, 0.3)}
-const _EDGE_L := {wrist = Vector3(1.4, 3.4, 4.4), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(0.9, -0.1, 0.3)}
+const _EDGE_R := {wrist = Vector3(-2.2, 5.0, 4.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(-0.9, -0.1, 0.3)}
+const _EDGE_L := {wrist = Vector3(1.4, 5.0, 4.4), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(0.9, -0.1, 0.3)}
 const _PRESS_R := {wrist = Vector3(-4.6, 0.6, 3.2), out = Vector3(-0.3, 0.6, 0.7), pole = Vector3(-0.8, 0.1, -0.7)}
 const _PRESS_L := {wrist = Vector3(4.6, 0.6, 3.2), out = Vector3(0.3, 0.6, 0.7), pole = Vector3(0.8, 0.1, -0.7)}
 const _CLUTCH_R := {wrist = Vector3(-3.4, 9.6, 3.6), out = Vector3(-0.4, 0.3, -0.8), pole = Vector3(-0.9, -0.3, 0.1)}
 const _CLUTCH_L := {wrist = Vector3(3.8, 10.4, 2.8), out = Vector3(0.4, 0.3, -0.8), pole = Vector3(0.9, -0.3, 0.1)}
 ## The quay's edge (m over her feet as she hangs), how far she hangs under her standing height, how far in she is drawn.
 const EDGE_H := 1.0
-const HANGS_M := 0.22
+const HANGS_M := 0.12
 const PULLED_IN := 0.55
 const SINKS_M := 1.7
 
@@ -165,14 +165,15 @@ static func lay(p: Dictionary, clip: StringName, phase: float, t: float) -> void
 				_bend(p, StringName("foot_" + sd), Vector3(14.0, 0.0, 0.0), air)
 			p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(0.0, -0.16 * _bell(phase, 0.86, 0.95, 0.96, 1.0), 0.0)
 		&"hook":
-			var w := _bell(phase, 0.0, 0.12, 0.86, 1.0)
+			var w := _bell(phase, 0.0, 0.18, 0.82, 1.0)
 			var back := smoothstep(0.30, 0.42, phase)
 			var out := smoothstep(LANDS - 0.12, LANDS, phase)
-			var by := TAU * 3.0 * phase / 0.42                                                          # three times round over her head
-			var whirl := _WHIRL.duplicate()
-			whirl.fist = (whirl.fist as Vector3) + Vector3(1.1 * cos(by), 0.0, 1.5 * sin(by)) * (1.0 - back)
-			var r := _mix("r", _mix("r", whirl, _THROW_BACK, back), _THROWN, out)
-			_arms(p, r, _COIL, w)
+			_arms(p, _mix("r", _mix("r", _WHIRL, _THROW_BACK, back), _THROWN, out), _COIL, w)
+			# Twice round over her head, from the elbow and the wrist (on the solved arm: solved anew each tick the elbow leapt).
+			var by := TAU * 2.0 * phase / 0.42
+			var round_ := Vector3(sin(by), 0.0, cos(by)) * _bell(phase, 0.06, 0.16, 0.30, 0.42) * _D
+			for q: Array in [[&"upper_arm_r", 7.0], [&"lower_arm_r", 16.0], [&"hand_r", 18.0]]:
+				p[q[0]] = (p[q[0]] as Vector3) + round_ * float(q[1])
 			_bend(p, &"torso", Vector3(lerpf(-6.0, 20.0, out), lerpf(lerpf(-8.0, -26.0, back), 20.0, out), 0.0), w)
 			_bend(p, &"head", Vector3(lerpf(2.0, -14.0, out), lerpf(lerpf(8.0, 26.0, back), -18.0, out), 0.0), w)
 			_sink(p, Vector3(0.0, -0.06 - 0.05 * out, lerpf(-0.05, 0.09, out)) * w)

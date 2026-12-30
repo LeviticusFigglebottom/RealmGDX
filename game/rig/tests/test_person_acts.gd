@@ -143,8 +143,9 @@ func _more() -> void:
 		got[act[0]] = rows
 		if act[0] == &"walks":
 			continue
-		var m := _leap(rows)
-		# (what is held is judged once it is there: how she came into it is the scene's)
+		# (what is held is judged once it is there: how she came into it is the scene's; and nobody is pulled up or lets go who did
+		# not hang there before, nor stands where she stood after it)
+		var m := _leap(rows.filter(func(r: Dictionary) -> bool: return float(r.ph) > 0.01 and float(r.ph) <= 1.0) if act[0] in [&"pulled_up", &"lets_go"] else rows)
 		_ok("PA4", float(m[0]) < 0.24 or PersonActs.HELD_IN.has(act[0]), "%s: %.0f cm in a tick at most (%s at %.2f)" % [act[0], float(m[0]) * 1e2, m[1], m[2]])
 	var stood := _at(got[&"hook"][0], &"foot_r").y
 	var hook: Array = got[&"hook"]
@@ -174,6 +175,5 @@ func _more() -> void:
 	var hf := _span(got[&"hangs"], &"foot_r", 0.3)
 	var on := _at((got[&"pulled_up"] as Array).filter(func(r: Dictionary) -> bool: return float(r.ph) <= 1.0)[-1], &"foot_r").y
 	var gone := _span(got[&"lets_go"], &"head", 0.9).y
-	print("      the wrists on the edge %.2f to %.2f m, the feet %.2f" % [minf(hl.y, hr.y), maxf(hl.x, hr.x), hf.x])
 	_ok("PA8", minf(hl.y, hr.y) > PersonActs.EDGE_H and maxf(hl.x, hr.x) < PersonActs.EDGE_H + 0.16 and hf.x < stood and absf(on - stood - PersonActs.EDGE_H) < 0.03 and gone < 0.0,
-		"pulled up she stands %.2f m over the edge's height; let go, her head is at %.2f" % [on - stood - PersonActs.EDGE_H, gone])
+		"the wrists %.2f to %.2f m high, the feet at %.2f at most (standing %.2f); pulled up she stands %.2f m over the edge's height; let go, her head is at %.2f" % [minf(hl.y, hr.y), maxf(hl.x, hr.x), hf.x, stood, on - stood - PersonActs.EDGE_H, gone])
