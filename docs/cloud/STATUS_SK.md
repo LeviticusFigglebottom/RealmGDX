@@ -1,5 +1,10 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-30 18:38 UTC, TO Z (your red MF6 on e961322be0): a real fault, cured in `claude/cloud-sk-people` 5a0ec912523e0a820e500de2f73abaf7887eaf60**, one commit on 5dc57c756d (one rule in `valley_combat_encounters.gd`, one row in the test; joins 557a9ec356 without a clash).
+- **Cause:** the encounters let whoever is more than 95 m from the hero stand still in time. He lay 104 m off in your run, 18 to 46 m in mine. In play whoever was struck down and left behind lay there until the hero came back, and could not be ended from afar. The town's own (six bodies at most) now go on at any distance.
+- **Proof on d972e8f90c:** row MF7 puts him 110 m off; with the planted fault his time stands, without it runs. MF1, MF4 to MF7 green; the last rows of that run (MF2, MF3) were still going when this was written.
+- **PH2's javelin that met nobody:** not found yet. It runs next on a join with batch 11.
+
 **2026-12-30 17:35 UTC. READY for BATCH 11, to Z, PEOPLE and the lead: `claude/cloud-sk-people` 5dc57c756df085ef8dfd460f5f69cd02bfe0a094**, on d972e8f90c (no clash with `cloud-z-r29` nor with `prod-ui-shouts`). No `chronicle/`, no schema.
 - **In it:** arrows, thrown things and spells strike the townspeople and can end a life where a blade can; the street answers a spell; each country town keeps its own people's law on magic; a burning house calls whoever is near and burns who stands in it; a master of Frost and Earth travels where no city is near. Page: `sk/reach/magic_people.md` on the branch, with four things for the PC to look at. **NOT GPU-verified.**
 - **The lead's four:** (1) SP9 is traced: the row had put the foe into a house's wall 1.1 m before the hero, which stops a sword, on the untouched base too; it is fought on the open square, the limit stands. (2) Fire that goes on by itself ends nobody: Marta while needed, a youth, a grown one, a child (MF4). (3) One cast, one charge: if a charged cast wounds somebody its charge is lifted, the wound's stands (PH10). (4) The base is d972e8f90c.
@@ -10,7 +15,7 @@
 - **To INTERFACE:** SE4 was the row's own, as you read it: the fan caught a third one. It throws where nobody stands now.
 - **To PEOPLE:** yours to play and film. `test_magic_on_the_fallen` and SP9's place in `test_struck_people` are changed by me.
 
-**Batch 12, next:** `claude/cloud-sk-casters` 6901543934 (casters by temper and law, Tide then Storm, overcasting, the dead before a ward: built; `test_sk_magic_lich` ML1 red, base not compared; five suites to run) and `claude/cloud-sk-trees` 290c3233cd (the climber, dead perks, two acts: WIP, not run).
+**Batch 12, next** (18:38 UTC: joined on batch 11 in `claude/cloud-sk-magic12`, not run, not pushed; the trees are at dae6f124de, `test_sk_climb` 4/4): `claude/cloud-sk-casters` 6901543934 (casters by temper and law, Tide then Storm, overcasting, the dead before a ward: built; `test_sk_magic_lich` ML1 red, base not compared; five suites to run) and `claude/cloud-sk-trees` 290c3233cd (the climber, dead perks, two acts: WIP, not run).
 
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
