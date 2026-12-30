@@ -1,15 +1,16 @@
-# Result 1230_135106_slopes-seas_gt14 (part, 10 to come, 13:55 UTC, by GT14)
+# Result 1230_135106_slopes-seas_gt14 (part, 9 to come, 13:55 UTC, by GT14)
 - branch: claude/prod-slopes-seas @ 33856ec33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **0 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
+- **1 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
 
-**Taken by GT14, still to come:** test_every_script_loads, test_great_water, test_shore_landings, test_great_water_word, test_wide_country, test_country_kept, test_region_pages, test_region_plan (on 3918ab2173, the commit before), world/region/tools/country_sums.gd (A, seed 1), world/region/tools/country_sums.gd (B, seed 1). What is not named is free.
-Running now: test_every_script_loads, test_great_water, test_shore_landings
+**Taken by GT14, still to come:** test_great_water, test_shore_landings, test_great_water_word, test_wide_country, test_country_kept, test_region_pages, test_region_plan (on 3918ab2173, the commit before), world/region/tools/country_sums.gd (A, seed 1), world/region/tools/country_sums.gd (B, seed 1). What is not named is free.
+Running now: test_great_water, test_shore_landings
 
 - **`test_region_plan` RED, six rows RGN-D3: the plans of country numbers 2 and 3 have other digests than the goldens.** Not the old matter of ba0d5da3aa (that gave other sums, and was cured by 908d1d163f, which this branch holds). It is new with 33856ec33d or its parent; the parent runs here. To see whether journeys already begun move, or only the bookkeeping, the sums of seed 1 (country_sums.gd, numbers 0 to 2, ground=3) run on 3918ab2173 (A) and on this commit (B).
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
 | test_region_plan | 33856ec3 | **red** | 1 | 80 | 3127 | 0 | 1 | 1 |
+| test_every_script_loads | 33856ec3 | pass | 0 | 138 | 3077 | 0 | 0 | 0 |
 
 test_region_plan  (33856ec3):
 ```
