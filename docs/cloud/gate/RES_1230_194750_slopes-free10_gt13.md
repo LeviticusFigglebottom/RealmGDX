@@ -1,9 +1,12 @@
-# Result 1230_194750_slopes-free10_gt13 (part, 2 to come, 19:53 UTC, by GT13)
+# Result 1230_194750_slopes-free10_gt13 (part, 3 to come, 19:54 UTC, by GT13)
 - branch: claude/prod-slopes-falls @ e982fb7b4e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
-- **Taken by GT13, 19:50 UTC: test_work_free_notch, test_work_free_dungeons, test_work_free.** What is not named here is free.
-- **0 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **Taken by GT13, 19:50 UTC: test_work_free_notch, test_work_free_dungeons, test_work_free, test_work_free_notch_again.** What is not named here is free.
+- **0 pass, 1 not, 3 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
-Still to come: test_work_free_dungeons, test_work_free
+
+- **test_work_free_notch against free7 (03637194fc, GT11's page):** 6 red. Better: the townsman is out of 8 of 9 notches (6), held only in notch 0 by way 2 (-0.3, -0.33, -0.71), hanging 0.25; the player's lip of 0.95 lets him out 6 of 8 ways (2), missing 0 (the open side) and 4; lip 0.80 4 of 8 (2), missing 0, 2, 4, 6; WF4 for a player is green (it came over him at a wall, in a corner and before a gap). The same: WF1's two planted rows, where he gets out without the help too (3 and 7 ways), so those two shapes do not hold him and prove nothing; and WF4's planted row for a townsman, 0 times. Between waits of 0.50 and 0.90 s the shorter does better for a townsman, 8 of 9 against 7.
+
+Still to come: test_work_free_dungeons, test_work_free, test_work_free_notch_again
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
