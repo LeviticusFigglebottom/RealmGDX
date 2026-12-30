@@ -103,7 +103,8 @@
       "mark": {
         "prompt": "Look at the stool by the spring",
         "title": "Said",
-        "look": "A stool, by the spring, where there wasn't one before. It has been put there for whoever has something to say. So far it's been used for a basket, and for a dog."
+        "look": "A stool, by the spring, where there wasn't one before. It has been put there for whoever has something to say. So far it's been used for a basket, and for a dog.",
+        "prop": "stool"
       },
       "effects": {
         "3": {
@@ -125,7 +126,8 @@
       "mark": {
         "prompt": "Look at the water-skin by the spring",
         "title": "The Same Again",
-        "look": "A water-skin, full, and nobody's. Somebody set it down while you were speaking, and then went home without it. It has been filled up by the rain."
+        "look": "A water-skin, full, and nobody's. Somebody set it down while you were speaking, and then went home without it. It has been filled up by the rain.",
+        "prop": "basket"
       },
       "effects": {
         "2": {
@@ -147,7 +149,8 @@
       "mark": {
         "prompt": "Look at the bundle by the door-hide",
         "title": "What One Can Count",
-        "look": "The bundle that the new foot-wraps came in. It has been put out for anybody who wants it. On the strap there's a sum, worked out twice, and both times it comes to forty."
+        "look": "The bundle that the new foot-wraps came in. It has been put out for anybody who wants it. On the strap there's a sum, worked out twice, and both times it comes to forty.",
+        "prop": "bedroll"
       },
       "effects": {
         "2": {
@@ -169,7 +172,8 @@
       "mark": {
         "prompt": "Look at the log",
         "title": "Another Time",
-        "look": "A log with room for two. Somebody has sat at one end of it for so many evenings that the frost doesn't take there. The other end is white."
+        "look": "A log with room for two. Somebody has sat at one end of it for so many evenings that the frost doesn't take there. The other end is white.",
+        "prop": "bench"
       },
       "effects": {
         "1": {
@@ -191,7 +195,8 @@
       "mark": {
         "prompt": "Look at the bundle by the spring",
         "title": "A Second One",
-        "look": "A bundle that nobody has fetched. There's a root in it, and a comb, and some thongs. {a} always put it down just here, to change hands."
+        "look": "A bundle that nobody has fetched. There's a root in it, and a comb, and some thongs. {a} always put it down just here, to change hands.",
+        "prop": "sack"
       },
       "effects": {
         "1": {
