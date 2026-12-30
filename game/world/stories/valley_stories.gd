@@ -949,10 +949,14 @@ static func _town_says(talk: Object, out: Dictionary, npc: int) -> void:
 	if e == null or AwayTown.is_away(lv):
 		return
 	var slot := int(lv.local_slot)
-	var t := e.town_line(slot, snapshot(lv.session), String(out.get("speaker", "")))
+	var snap := snapshot(lv.session)
+	var t := e.town_line(slot, snap, String(out.get("speaker", "")))
 	if t.is_empty():
-		return
-	e.town_told(slot, t)
+		t = {"text": TownYear.line(e, slot, lv.session.chronicle, int(snap.get("home", 0)), String(out.get("speaker", "")))}   # the town's own cradles and burials
+		if String(t["text"]) == "":
+			return
+	else:
+		e.town_told(slot, t)
 	var lines: Array = out.get("lines", [])
 	lines.append({"who": npc, "text": String(t["text"]), "kind": "stories"})
 	out["lines"] = lines

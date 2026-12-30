@@ -2085,7 +2085,8 @@ func to_dict(slot_i: int = -1) -> Dictionary:
 	return RealmRng.encode_json_safe({"schema_version": SCHEMA_VERSION, "runs": (sl["runs"] as Dictionary).duplicate(true), "lead": String(sl["lead"]),
 		"next_lead_day": int(sl["next_lead_day"]), "renown": int(sl["renown"]), "outbox": (sl["outbox"] as Array).duplicate(true), "you": String(sl.get("you", "")),
 		"quiet_until": int(sl.get("quiet_until", -1)), "asked": bool(sl.get("asked", false)),
-		"born": int(sl.get("born", LONG_AGO)), "people_then": int(sl.get("people_then", 0)), "met": (sl.get("met", {}) as Dictionary).duplicate(true), "own": (sl.get("own", []) as Array).duplicate(true), "wishes": (sl.get("wishes", {}) as Dictionary).duplicate(true)}, false)
+		"born": int(sl.get("born", LONG_AGO)), "people_then": int(sl.get("people_then", 0)), "met": (sl.get("met", {}) as Dictionary).duplicate(true), "own": (sl.get("own", []) as Array).duplicate(true), "wishes": (sl.get("wishes", {}) as Dictionary).duplicate(true),
+		"year": (sl.get("year", {}) as Dictionary).duplicate(true)}, false)
 
 
 const _RUN_INTS: Array[String] = ["started", "stage_day", "clock_due", "ended", "seen", "town_n", "town_day", "hook_n", "set", "untold"]
@@ -2142,6 +2143,8 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 		"born": int(dd.get("born", LONG_AGO)), "people_then": int(dd.get("people_then", 0)), "met": {}, "own": [], "wishes": {}}      # and one before the second month waits for no day
 	for k: String in (dd.get("met", {}) as Dictionary):
 		slots[s]["met"][k] = [int(dd["met"][k][0]), int(dd["met"][k][1])]
+	if not (dd.get("year", {}) as Dictionary).is_empty():                  # what of the town's own news he has been told (TownYear)
+		slots[s]["year"] = {"told": (dd["year"].get("told", []) as Array).map(func(x: Variant) -> String: return str(x)), "day": int(dd["year"].get("day", -1))}
 	for k: String in (dd.get("wishes", {}) as Dictionary):
 		if k in StoryWishes.IDS:                                    # (one that is no longer offered is forgotten)
 			slots[s]["wishes"][k] = (dd["wishes"][k] as Dictionary).duplicate(true)
