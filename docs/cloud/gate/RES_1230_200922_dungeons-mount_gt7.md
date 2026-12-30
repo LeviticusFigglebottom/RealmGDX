@@ -1,5 +1,5 @@
 # RES 1230_200922_dungeons-mount_gt7
-- **FINAL**, GT7, 2026-12-30 20:34 UTC. claude/prod-dungeons-r29-z. **No claim, nothing run for this: GT12 holds the suite.** What was known here is below.
+- **FINAL**, GT7, 2026-12-30 20:36 UTC. claude/prod-dungeons-r29-z. **No claim, nothing run for this: GT12 holds the suite.** What was known here is below.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
