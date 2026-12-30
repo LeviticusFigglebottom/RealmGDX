@@ -1,6 +1,6 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:28 UTC, 8 to come)
-- branch: claude/prod-weapons-port-1229; run on a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 6 pass, 4 not green; SCRIPT ERROR 1
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:33 UTC, 7 to come)
+- branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 6 pass, 5 not green; SCRIPT ERROR 1
 
 **Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. **My first suspect is withdrawn:** without d0a61c7775's four new lines in place_danger.keeps the same three rows are red, the bandit stopping at the very same spot, and "he does not walk off it" goes red too: those lines do what they should. The cause lies elsewhere; the run on 185da893 (before the merge) will say whether the merge brought it.
 
@@ -23,6 +23,7 @@
 | test_net_flask | --fixed-fps 60 | RED (exit 1) | 461 | 4.8 | 1 | - | a5859c32 |
 | test_shut_door | - | RED (exit 1) | 375 | 4.3 | 0 | - | a5859c32 |
 | test_place_fight without the four new lines of place_danger.keeps | --fixed-fps 60 | RED (exit 1) | 284 | 4.4 | 0 | - | a5859nok |
+| test_shut_door on 185da893, before the merge | - | RED (exit 1) | 285 | 4.6 | 0 | - | 185da893 |
 
 test_place_fight, the failing lines:
 ```
@@ -59,4 +60,16 @@ CHECK FAIL PF12 his boot is meant to put him over
 CHECK FAIL PF13 driven over, he is hurt by the height [5.50359487533569, 0.0, {  }]
 ```
 
-To come: test_site_break, test_tree_felling, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door on 185da893, before the merge, test_shut_door without the four new lines of place_danger.keeps
+test_shut_door on 185da893, before the merge, the failing lines:
+```
+  [FAIL] [SD2] he opens it after -1.0 s
+  [FAIL] [SD2] and comes on (-1.0 s)
+  [FAIL] [SD9] he looks about and is at his post again after -1.0 s
+  [FAIL] [SD9] and one he passed is roused: notices from 9.0 m, before 9.0 m
+  [FAIL] [SD7] a snare 1.3 m off, the door open: d|lock:lock0; shut: d|lock:lock0
+  [FAIL] [SD4] a great beast has it down after -1.0 s, and one saw the planks go (2754 of 2754)
+  [FAIL] [SD4] a broken door has no leaf to shut
+SUMMARY: 22/29 PASS, 7 FAIL
+```
+
+To come: test_site_break, test_tree_felling, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door without the four new lines of place_danger.keeps
