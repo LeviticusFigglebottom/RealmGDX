@@ -632,3 +632,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 09:28 UTC (running: 1230_084928_weapons-port6a_gt4 test_site_break,1230_084928_weapons-port6a_gt4 test_shut_door on 185da893, before the merge; 6 waiting)
 - heartbeat 2026-12-30 09:46 UTC (running: 1230_084928_weapons-port6a_gt4 test_db_by_the_door with the same one condition (trial),1230_084928_weapons-port6a_gt4 test_net_flask on 185da893, before the merge; 1 waiting)
 - heartbeat 2026-12-30 09:53 UTC (weapons-port6a is final; no request open for GT4; watching the queue)
+- heartbeat 2026-12-30 10:05 UTC (running: 1230_100232_perf-r29e_gt4 test_read_once,1230_100232_perf-r29e_gt4 test_sound_and_parking,1230_100232_perf-r29e_gt4 test_story_fight_fall; 6 waiting)
