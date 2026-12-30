@@ -1,4 +1,4 @@
-# Result 1229_230624_weapons-port2_gt12 (complete, by GT12, 01:49 UTC)
+# Result 1229_230624_weapons-port2_gt12 (complete, by GT12, 01:53 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **4 pass, 11 not, 0 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 11
 
@@ -17,6 +17,8 @@ Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over fr
 All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_weapons-port2_gt12.md). Points 3 to 5 stay red there with .REPAIRED as far as they are not mended.
 
 **test_under_fire BI2 (.REPAIRED):** the sling stone's hit on the dead does 10 where the row wants 26 (crush x1.3); steel 10, silver 25 and the beast's 20 are as the row wants them. The stone does the same 10 as the steel arrow. I found no line in the game's combat or dungeon code that gives `sling_stone` its own damage type, so that part of the port is probably missing (read, not proved). test_under_fire was changed since 571fc06855.
+
+**Red again when alone, on the repaired copy, the same numbers both times:** test_net_flask NF12 (nothing hot where the flask burns: 0), test_valley_under_fire VF1 and VF2, test_under_fire BI2. After cures 1 to 3 test_every_script_loads names only place_film.gd and test_vault_warden_answers.gd.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
