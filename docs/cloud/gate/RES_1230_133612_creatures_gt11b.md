@@ -1,6 +1,23 @@
-# Result 1230_133612_creatures_gt11b (by GT11's second session)
-- branch: claude/prod-creatures-b13 @ a9e2300e58
+# Result 1230_133612_creatures_gt11b (part, 3 to come, 14:16 UTC, by GT11's second session)
+- branch: claude/prod-creatures-b13 @ a9e2300e58; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 1 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 14:00 UTC: the suites named here; what nobody has named is free.
 
-Taken, nothing run yet: test_beast_warns, test_wild_monsters, test_creatures, test_every_script_loads
+Still to come: test_creatures, test_every_script_loads, test_wild_monsters
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_beast_warns | a9e2300e58 | pass | 32 | 3.2 | 0 | 0 | 2 |
+| test_wild_monsters | a9e2300e58 | RED | 1 | 0 | 1 | 0 | 2 |
+
+### test_wild_monsters, run 1: RED (exit 1)
+```
+SCRIPT ERROR: Parse Error: There is already a variable named "off" declared in this scope.
+at: GDScript::reload (res://ai/tests/test_wild_monsters.gd:459)
+--- last lines
+SCRIPT ERROR: Parse Error: There is already a variable named "off" declared in this scope.
+          at: GDScript::reload (res://ai/tests/test_wild_monsters.gd:459)
+ERROR: Failed to load script "res://ai/tests/test_wild_monsters.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:50)
+```
