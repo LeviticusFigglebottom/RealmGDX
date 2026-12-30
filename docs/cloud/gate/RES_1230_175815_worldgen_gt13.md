@@ -1,7 +1,7 @@
-# Result 1230_175815_worldgen_gt13 (finished, 18:30 UTC, by GT13)
+# Result 1230_175815_worldgen_gt13 (part, 1 to come, 18:31 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try7 @ 4ea6b4d342; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
-- **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole.** What is not named here is free.
-- **0 pass, 5 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole, test_every_script_loads.** What is not named here is free.
+- **0 pass, 5 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 
 - **test_settlement_placement: still four faults, the same four settlements as on 2a0f84a22a.** The three squares have 5 stalls now (4 before), 6 are the least for a town, so the last cure reached them but not all the way. The common ground of hamlet_2 is unchanged, 2.21 m off its land. The lines whole:
@@ -43,7 +43,9 @@ FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a sid
 FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 ```
 - **test_settlement_dress's three breaches are the first three of test_quarter_edge_places' ten faults** (seed 2: open at (-500.7, 440.2); street 1 across the edge at (-626.6, -769.3); open at (-627.7, -766.7)), and the same as on the commit of 1230_162503 (GT11). One cure turns both suites.
-- **test_hamlets_whole: one fault left of two.** Cured since 93897a24: seed 4 hamlet_4, whose pens had a water trough for a middle. Untouched, to the digit: seed 4 on hot ground, hamlet_2, a field 1.06 m off its land at (431.19, 60.93), its land 23.94. The new words of the row show why: nine pads lie round that place, the nearest at 24.19 to 25.05 (up to 26.06), all higher than its land, with widths of 1.3 to 2.9 m and no skirt (0.0). The line stands uncut above. That is all five of mine; the other four are GT4's.
+- **test_hamlets_whole: one fault left of two.** Cured since 93897a24: seed 4 hamlet_4, whose pens had a water trough for a middle. Untouched, to the digit: seed 4 on hot ground, hamlet_2, a field 1.06 m off its land at (431.19, 60.93), its land 23.94. The new words of the row show why: nine pads lie round that place, the nearest at 24.19 to 25.05 (up to 26.06), all higher than its land, with widths of 1.3 to 2.9 m and no skirt (0.0). The line stands uncut above. The other four suites are GT4's; every_script_loads was free and I run it now.
+
+Still to come: test_every_script_loads
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
