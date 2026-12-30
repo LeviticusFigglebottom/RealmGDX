@@ -338,12 +338,12 @@ func _run() -> void:
 	vfx.clear_all()
 	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.ZERO, {}, "w_a")
 	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_rip.vfx.burst), "w_b")
-	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, float((CombatImpactFeel.doc().vfx.ground_ring as Dictionary).size_vox), "w_c")
+	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 30, 0.5, float((CombatImpactFeel.doc().vfx.ground_ring as Dictionary).size_vox), "w_c")
 	var grain := 0.0
 	for c: Dictionary in vfx._cubes:
 		if bool(c.get("matter", false)):
 			grain = maxf(grain, float(c["size"]) if bool(c.get("fine", false)) else 1.0)
-	_gate("FEEL-16b", grain > 0.0 and grain <= 0.05, "The dust at his feet is grains, not blocks", "%.3f m" % grain)
+	_gate("FEEL-16b", grain > 0.0 and grain <= 0.02, "The dust at his feet is grains, not blocks", "%.3f m" % grain)
 	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_lt.vfx.burst), "w_d")
 	vfx.clear_all()
 	var before_c := vfx.live_cube_count()
@@ -351,7 +351,7 @@ func _run() -> void:
 		"spark_pos": Vector3(0, 1, -3)}, {"archetype": "arming_sword", "riposte": false, "heavy": true, "dir": Vector3.FORWARD})
 	var hook_cubes := vfx.live_cube_count() - before_c
 	_gate("FEEL-16", float(f_rip.vfx.burst) > float(f_hvy.vfx.burst) and float(f_hvy.vfx.burst) > 1.0 and float(f_lt.vfx.burst) == 1.0
-			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 12 and n_none == 0
+			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 30 and n_none == 0
 			and (cues_of.call(f_hvy) as Array).has(heavy_cue) and (cues_of.call(f_rip) as Array).has(heavy_cue) and not (cues_of.call(f_lt) as Array).has(heavy_cue)
 			and hook_cubes > n_imp + 12,
 		"Heavy blows and ripostes: a second, larger burst, a ground dust ring on a hard knockback, and a deeper audio layer; a light blow has none",

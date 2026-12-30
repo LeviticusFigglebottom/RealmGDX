@@ -46,7 +46,8 @@ extends Node3D
 const VOXEL := 1.0 / 16.0
 const MAX_BURST_CUBES := 96
 const MAX_IMPACT_CUBES := 16              # one spawn_impact: the contact star, the material burst and the streak
-const MAX_HEAVY_CUBES := 14               # one spawn_heavy_burst or spawn_ground_ring (P3)
+const MAX_GRAINS := 32                    # one spawn_ground_ring: grains of dust
+const MAX_HEAVY_CUBES := 14               # one spawn_heavy_burst (P3)
 const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
@@ -579,18 +580,18 @@ func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: f
 
 ## P3: grains of dust rolling out along the ground from a body knocked back hard (at = its feet). Grains: as cubes of three
 ## voxels they lay on the square like white blocks (seen on film, 12-29).
-func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, life := 0.4, size_vox := 0.6, source := "player") -> int:
+func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, life := 0.5, size_vox := 0.28, source := "player") -> int:
 	if not _event_allowed(source + ":ground"):
 		return 0
 	var made := 0
-	for i in mini(cubes, MAX_HEAVY_CUBES):
+	for i in mini(cubes, MAX_GRAINS):
 		if _cubes.size() >= MAX_BURST_CUBES:
 			break
-		var a := TAU * (float(i) + 0.5 * float(i % 2)) / float(cubes)
-		var d := Vector3(cos(a), 0.0, sin(a))
+		var a := GOLDEN_ANGLE * float(i)
+		var d := Vector3(cos(a), 0.0, sin(a)) * (0.35 + 0.65 * float((i * 7) % 11) / 10.0)      # not a ring drawn with compasses: scattered
 		_cubes.append({"pos": at + d * radius * 0.25 + Vector3(0.0, size_vox * VOXEL * 0.5, 0.0),
 			"vel": d * (radius / maxf(life, 0.05)) * 1.8 + Vector3(0.0, 0.5, 0.0), "life": life, "max_life": life,
-			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3), "matter": true, "fine": true})
+			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.12), "matter": true, "fine": true, "flat": 0.35 + 0.1 * float(i % 3)})
 		made += 1
 	return made
 
@@ -755,6 +756,8 @@ func step(dt: float) -> void:
 			var fwd := v.normalized()
 			var b := Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT)
 			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
+		elif c.has("flat"):                   # a crumb of the ground: it lies flat, turned as it fell
+			_put(mm, i, 0, Basis(Vector3.UP, float(i) * 1.3), Vector3(edge * 1.3, edge * float(c["flat"]), edge), at, Color(col.r, col.g, col.b, 1.0))
 		else:
 			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
 	glow.visible_instance_count = _cubes.size()
