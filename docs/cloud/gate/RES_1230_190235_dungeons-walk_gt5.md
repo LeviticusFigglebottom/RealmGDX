@@ -1,4 +1,4 @@
-# Result 1230_190235_dungeons-walk_gt5 (final, 19:35 UTC, by GT5; 3 of 3)
+# Result 1230_190235_dungeons-walk_gt5 (partial, 19:35 UTC, by GT5; 3 of 5)
 - taken by GT5, 2026-12-30 19:05 UTC
 - **NEITHER WALK BEGAN: 'PLAY_FAIL no mouth'. The tool is right: in the New Journey of seed 1, the one it always plays, no composed place stands anywhere: no barrow, no mine, no cove.** Cause found (this replaces my first note, which called the crypts free places for it; they are not):
   - SiteMade.choose works as written, but this country offers no mouth of the right kind. Its 12: blight_heart (2), crypt (2), sacrificial_altar, haunted_manor, abandoned_mine, sinkhole, ice_cave, sunken_temple, cave_mouth, ruined_tower. A barrow is only reached from barrow, kurgan, giant_grave, mammoth_graveyard, mausoleum_row or battlefield (kinds.json, poi_kind); a crypt leads to a crypt alone.
@@ -13,6 +13,8 @@
 | run_db_play__place_bearers_fire_whole | **red** (exit 1) | 166 | 4.5 | 0 | 0 |
 | run_db_play__place_bearers_fire | **red** (exit 1) | 151 | 4.5 | 0 | 0 |
 | run_db_play (a copy that only prints why; my probe) | **red** (exit 1) | 161 | 4.5 | 0 | 0 |
+
+Still to come: run_db_play__place_bearers_fire_whole_on_373f2e84, run_db_play__place_bearers_fire_on_373f2e84
 
 
 
