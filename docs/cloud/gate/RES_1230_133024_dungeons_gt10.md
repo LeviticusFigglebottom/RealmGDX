@@ -6,6 +6,11 @@
 
 **Taken by GT10, 13:35 UTC: test_barrow_road seeds 11 and 12** (steady, careful, novice), each its own job. The four suites, the preset check and seeds 13 and 14 are GT11's; a suite that had begun here is finished and stands below.
 
+- **Seed 11** 7 of 9: steady clears it without a fall; careful and novice reach the lord and give up after five falls each.
+- **Seed 12** 5 of 9: all three give up after five falls; novice never comes before the lord.
+- **test_site_composer** 49 of 54, twice the same: made_bearers_fire_1 and _2 (the link K02 and m_shortcut out of reach at (445, 24, 94); L1R03 tight, 94 of 96), made_undermining_2 (L0R07 tight, 62 of 64). The suite is not on 86ae59887d.
+- The BOT_ROW lines are whole in `RES_1230_133024_dungeons_gt10_rows.md`.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_site_composer | 9f2ddb4d | **FAIL** rc=1 | 206 | 3.9 | 0 |
