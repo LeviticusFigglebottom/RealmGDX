@@ -434,6 +434,11 @@ static func _close_to(store: Object, pid: int) -> Array:
 	return [kin, near.map(func(a: Array) -> String: return a[1])]
 
 
+## The living townsfolk (ids) who stood near `pid`, the nearest first: kin before friends.
+static func close_to(store: Object, pid: int) -> Array:
+	return (_close_to(store, pid)[1] as Array).map(func(k: String) -> int: return int(store.person_by_key(StringName(k)))).filter(func(id: int) -> bool: return id != 0)
+
+
 ## Who stands at the graveside: the nearest, the priest, and neighbours to make six. The night watch sleeps.
 static func _mourners(st: Dictionary, near: Array, dead: String) -> Array:
 	var out: Array = []

@@ -63,6 +63,7 @@ var attitude_seq := 0
 var arrest_fine_fn: Callable = Callable()
 ## (player_id, cause) -> String: the charges that fine is for, from the same sheet. Unset: the warrant's own crime.
 var arrest_charge_fn: Callable = Callable()
+var arrest_life := false                  # with the two above: a life stands on the sheet, and no coin answers it here
 ## (player_id, npc) -> what this one could tell of the player's crimes, for a host that keeps a charge sheet (the
 ## valley's law): {bribe: {events, price, label, grave, victim}, threaten: {events, label, ...}}, a verb left out when
 ## it has nothing to be about. With it Bribe and Threaten are about that knowledge (_silence). Unset or {}: as ever.
@@ -1275,7 +1276,12 @@ func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) 
 	if charge != "" and not String((lines.back() as Dictionary).text if not lines.is_empty() else "").contains(charge):
 		_line(lines, npc, _say(c, "threat.charge", _seed(npc, "charge", int(goal.cause)), player_id, {"transforms": false}), "threat", "stern")
 	var menu: Array = []
-	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
+	# A life is not bought off at a guard's hand. In the valley the charge sheet says so (arrest_life) and the card shows the row shut;
+	# Marta's old room has no sheet: there the warrant's own deed decides, and the row is not offered.
+	var life := arrest_life if arrest_fine_fn.is_valid() else int((store.events.get(int(goal.cause), {}) as Dictionary).get("deed_kind", -1)) == E.deed_kind(&"Kill")
+	sess.arrest["life"] = life
+	if not life or arrest_fine_fn.is_valid():
+		menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})
 	menu.append({"id": "arrest:resist", "label": "Resist"})
 	sess.turn = 1
@@ -1291,6 +1297,8 @@ func arrest_fine(cause: int) -> int:
 func _arrest_choice(player_id: int, npc: int, arg: String, c: Dictionary, sess: Dictionary, lines: Array) -> Dictionary:
 	var ar: Dictionary = sess.get("arrest", {})
 	var fine := int(ar.get("fine", 10))
+	if arg == "pay" and bool(ar.get("life", false)):
+		return _resp(player_id, npc, lines, [{"id": "arrest:jail", "label": "Go quietly"}, {"id": "arrest:resist", "label": "Resist"}])
 	match arg:
 		"pay":
 			if int(store.persons[player_id].wealth) < fine * E.FX_ONE:

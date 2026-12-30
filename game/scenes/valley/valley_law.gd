@@ -973,6 +973,53 @@ func fine_due(slot: int, charges: Array = []) -> int:
 	return roundi(float(due) * WORD_BROKEN_MULT) if word_broken(slot) else due       # cloud SK act: a word he did not keep
 
 
+## A life stands on the sheet: the watch takes no coin for it, it goes before the court and the cell follows. Only where the realm's own
+## law sets a price on blood (RealmLawBook `blood_price`) is it paid like any other fine.
+func past_fining(slot: int, charges: Array = []) -> bool:
+	if planted_life_for_coin or not _killed(charges if not charges.is_empty() else charges_here(slot)):
+		return false
+	var book := RealmLawBook.of(session)
+	return book == null or not book.stands("blood_price")
+
+
+static func _killed(rows: Array) -> bool:
+	return rows.any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill")
+
+
+static var planted_life_for_coin := false      # op_lint: static ok, tests only (test_taken_by_the_watch TW7): as until 30 December
+
+
+## The crimes he serves for are off the sheet, and with them the price and the ban this town had laid on him; what is owed elsewhere stays.
+func _answered_in_the_cell(slot: int, charges: Array) -> void:
+	var c := cc(slot)
+	c.trials.resolve_crimes(slot, charges.map(func(ch: Dictionary) -> int: return int(ch.crime_id)))
+	var bans: Array = c.trials.exiled_factions_by_slot.get(slot, [])
+	bans.erase(JURISDICTION)
+	c.trials.exiled_factions_by_slot[slot] = bans
+	var left := 0
+	for cr_v: Variant in (c.trials.crimes_by_slot.get(slot, []) as Array):
+		left += 0 if bool((cr_v as Dictionary).get("resolved", false)) else int((cr_v as Dictionary).get("bounty_delta", 0))
+	c.trials.bounty_by_slot[slot] = mini(left, cap_of(slot))
+	c.trials.wanted_by_slot[slot] = left > 0 or not bans.is_empty()
+
+
+## Of what the court takes for a life, half goes to the one who stood nearest to the dead: kin before friends. Says so, or "".
+func _blood_price(charges: Array, fine: int) -> String:
+	var s: Object = store()
+	for ch: Dictionary in charges:
+		var dead := PeopleSim._actor(s.events.get(int(ch.ev), {}), E.R_VICTIM) if String(ch.kind) == "Kill" and s.events.has(int(ch.ev)) else 0
+		if dead == 0 or not s.persons.has(dead) or fine < 2:
+			continue
+		var near: Array = TownLives.close_to(s, dead)
+		if near.is_empty():
+			continue
+		var heir := int(near[0])
+		s.persons[heir].wealth = int(s.persons[heir].wealth) + fine / 2 * E.FX_ONE
+		s._touch("persons", heir)
+		return " " + ScreenWords.w("valley.law.blood_price_goes_to", {"money": VoiceWords.money(fine / 2), "name": String(s.first_name(heir)), "dead": String(s.first_name(dead))})
+	return ""
+
+
 ## Every crime of the slot the town can put a name to is on the sheet: a named deed (ValleyDeeds' log) that somebody
 ## other than its doer remembers (saw it, heard it said, or suffered it: a robbed keeper knows the face across the
 ## stall, and the watch acts on his word in the night) posts its bounty, once. The arrest card and the assize read
@@ -1153,15 +1200,19 @@ func settle(slot: int) -> int:
 		return 0
 	var rows: Array = []
 	var ids: Array = []
+	var lives := 0
 	var cr: Dictionary = _st(slot)["crimes"]
 	for c_v: Variant in (c.trials.crimes_by_slot.get(slot, []) as Array):
 		var crime: Dictionary = c_v
 		if bool(crime.get("resolved", false)):
 			continue
+		if String(crime.deed_kind) == "Kill" and past_fining(slot, [{"kind": "Kill"}]):       # a life stays for the court
+			lives += int(crime.bounty_delta)
+			continue
 		ids.append(int(crime.crime_id))
 		rows.append({"crime_id": int(crime.crime_id), "ev": int(cr.get(str(int(crime.crime_id)), 0)), "kind": String(crime.deed_kind),
 			"subtype": String(crime.get("subtype", "")), "bounty": int(crime.bounty_delta)})
-	var due := mini(bounty(slot), cap_of(slot)) if not rows.is_empty() else 0
+	var due := mini(maxi(0, bounty(slot) - lives), cap_of(slot)) if not rows.is_empty() else 0
 	if rows.is_empty():
 		return 0
 	if purse(slot) < due:
@@ -1169,7 +1220,7 @@ func settle(slot: int) -> int:
 	if due > 0:
 		pay(slot, -due)
 	answer_charges(slot, rows)
-	c.trials.bounty_by_slot[slot] = 0 if (c.trials.exiled_factions_by_slot.get(slot, []) as Array).is_empty() else int(c.trials.bounty_by_slot.get(slot, 0))
+	c.trials.bounty_by_slot[slot] = lives if (c.trials.exiled_factions_by_slot.get(slot, []) as Array).is_empty() else int(c.trials.bounty_by_slot.get(slot, 0))
 	_journal(slot, ScreenWords.w("valley.law.paid_the_watch"), ScreenWords.w("valley.law.you_paid_and_the_charges_of_are", {"due": due, "coin_word": COIN_WORD, "charge_words": charge_words(slot, rows)}))
 	return due
 
@@ -1323,6 +1374,9 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted. The bread a fire burnt is
 			# paid for behind bars as it is at the guard's hand.
 			var held := open_charges(slot)
+			if not bool(r.get("judged", false)) and past_fining(slot):       # a life: the bench hears it, he pays, and the cell
+				if not taken(slot, String(g.get("guard_name", ""))).is_empty():
+					return {"ok": serving(slot), "hours": int(sentence(slot).get("hours", 0))}
 			var owed := mini(_grave_cp(held), GRANARY_MAX_CP)
 			answer_all(slot)
 			hold_back_bread(slot, owed, _burnt(held))
@@ -2194,6 +2248,8 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	var before := reconcile(slot)
 	var cap := cap_of(slot)
 	var fires := mini(_grave_cp(charges), GRANARY_MAX_CP)
+	var life := past_fining(slot, charges)
+	var asked := fine_due(slot, charges)
 	# What another realm holds against him is not before this bench: set aside while it sits, and it stands after.
 	var mine := {}
 	for ch0: Dictionary in charges:
@@ -2222,6 +2278,9 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()
 	var closed := 0
+	if life and verdict == "exiled_outlaw":          # outlawed for a life he could never pay it off again: he serves the longest term, and then it is answered
+		verdict = "gaol_sentence"
+		_answered_in_the_cell(slot, charges)
 	if verdict != "exiled_outlaw":
 		for ch: Dictionary in charges:
 			if int(ch.ev) != 0:
@@ -2233,11 +2292,13 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 	var st := _st(slot)
 	st["trials"] = int(st["trials"]) + 1
 	var sent := {}
-	match verdict:
+	match "life" if life and verdict in ["fined", "stocks_pillory"] else verdict:
+		"life":                                          # a purse alone buys nobody out of a killing
+			sent = start_sentence(slot, sentence_hours(slot, asked), ScreenWords.w("valley.law.sentenced_by_the_assize"))
 		"stocks_pillory":
 			sent = start_sentence(slot, STOCKS_H, ScreenWords.w("valley.law.set_in_the_stocks_by_the_assize"))
 		"gaol_sentence":
-			sent = start_sentence(slot, clampi(int(dk.get("gaol_days", 1)) * 4, SENTENCE_MIN_H, SENTENCE_MAX_H), ScreenWords.w("valley.law.sentenced_by_the_assize"))
+			sent = start_sentence(slot, SENTENCE_MAX_H if String(dk.verdict) == "exiled_outlaw" else clampi(int(dk.get("gaol_days", 1)) * 4, SENTENCE_MIN_H, SENTENCE_MAX_H), ScreenWords.w("valley.law.sentenced_by_the_assize"))
 		"fined", "acquitted":
 			if owed_hours(slot) > 0:                    # cloud SK magic: the court sends him back for the rest
 				sent = start_sentence(slot, 0, ScreenWords.w("valley.law.sent_back_by_the_assize"))
@@ -2251,6 +2312,10 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		line = ScreenWords.w("valley.law.hears_and_who_heard_it_said_of", {"dk": String(dk.judge_name), "direct_eyewitnesses": VoiceWords.count(int(sc.get("direct_eyewitnesses", 0)), "eyewitness", "eyewitnesses"), "hearsay_witnesses": int(sc.get("hearsay_witnesses", 0)), "what": what, "verdict_words": verdict_words(verdict)})
 	if fine > 0:
 		line += ScreenWords.w("valley.law.you_pay", {"money": VoiceWords.money(fine)})
+		if life:
+			line += _blood_price(charges, fine)
+	if life and serving(slot) and verdict in ["fined", "stocks_pillory"]:
+		line += " " + ScreenWords.w("valley.law.and_the_cell_for_it")
 	_journal(slot, ScreenWords.w("valley.law.before_the_assize"), line)
 	return {"ok": true, "verdict": verdict, "docket": dk, "fine": fine, "charges": charges, "purse_before": before, "warrants_closed": closed,
 		"sentence": sent, "witnesses": wit.size(), "line": line}
@@ -2273,7 +2338,7 @@ func taken(slot: int, guard: String) -> Dictionary:
 	var r := stand_trial(slot, killed)          # over a dead man there is nothing to deny
 	var line := String(r.get("line", ""))
 	if not bool(r.get("ok", false)):
-		on_arrest(slot, {"outcome": "jailed", "fine": fine, "guard": {"guard_name": guard, "cause": cause}})
+		on_arrest(slot, {"outcome": "jailed", "judged": true, "fine": fine, "guard": {"guard_name": guard, "cause": cause}})
 		line = ScreenWords.w("valley.law.locked_up_for", {"what": charge_words(slot, charges)})
 	elif killed and not serving(slot):          # a purse alone buys nobody out of a killing
 		start_sentence(slot, sentence_hours(slot, fine), by, cause)

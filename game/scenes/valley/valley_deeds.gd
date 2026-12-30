@@ -1225,6 +1225,8 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		words = Judge.charge_word(store, store.event(int(g.cause)))
 	dialogue.arrest_fine_fn = (func(_p: int, _c: int) -> int: return sheet_fine) if not sheet.is_empty() else Callable()
 	dialogue.arrest_charge_fn = func(_p: int, _c: int) -> String: return words
+	var life := law != null and law.past_fining(slot, sheet)
+	dialogue.arrest_life = life
 	var own: Dictionary = store.settlement_info
 	if law != null and law.here_sid() != 0:                      # "we don't draw steel in ...": the guard's own town, and its law
 		store.settlement_info = own.merged({"name": law.here_name(), "ruler": ScreenWords.w("valley.deeds.the_law_of", {"town": law.here_name()})}, true)
@@ -1232,6 +1234,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 	store.settlement_info = own
 	dialogue.arrest_fine_fn = Callable()
 	dialogue.arrest_charge_fn = Callable()
+	dialogue.arrest_life = false
 	store.advance_ticks(0)
 	var after := reconcile_purse(slot)
 	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
@@ -1243,7 +1246,7 @@ func arrest_choice(slot: int, choice: String) -> Dictionary:
 		"lines": (r.get("lines", []) as Array).map(func(l): return BarkLabel.spoken(String(l.text))).filter(func(t: String) -> bool: return t != ""),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
 		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
-		"affordable": have >= fine, "paid": paid, "charges": sheet,
+		"affordable": have >= fine, "life": life, "paid": paid, "charges": sheet,
 		"charge_words": words}
 
 

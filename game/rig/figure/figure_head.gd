@@ -244,6 +244,11 @@ func _ears() -> void:
 	var out := float(n.ear_out)
 	for s: int in [-1, 1]:
 		var c := v(s * (2.62 * w + 0.08 + out * 0.25), 3.45, -0.2)
+		if str(f.get("ear_gone", "")) == ("l" if s > 0 else "r"):      # cut off: the hole, and the healed rim round it
+			o.ell(HEAD, skin, c + Vector3(-s * 0.05, -0.1, 0.1), Vector3(0.2, 0.55 * big, 0.4 * big), {k = 0.2, shade = -0.35})
+			o.ell(HEAD, blush, c + Vector3(s * 0.15, -0.1, 0.15), Vector3(0.4, 0.34 * big, 0.26 * big), {mode = FigureOps.PAINT, shade = 0.3})
+			o.ell(HEAD, blush, c + Vector3(s * 0.15, -0.15, 0.2), Vector3(0.4, 0.15, 0.13), {mode = FigureOps.PAINT, shade = 1.2})
+			continue
 		o.ell(HEAD, skin, c, Vector3(0.3, 0.88 * big, 0.62 * big), {shade = -0.2, rot = Vector3(0.12, s * (-0.45 - out * 0.7), 0)})
 		o.ell(HEAD, skin, c + Vector3(s * 0.1, -0.7 * big, 0.12), Vector3(0.22, 0.28, 0.26), {k = 0.2, shade = -0.1})
 		o.ell(HEAD, blush, c + Vector3(s * 0.34, 0.08, 0.16), Vector3(0.28, 0.5 * big, 0.3 * big), {mode = FigureOps.PAINT, shade = 0.1})
@@ -734,5 +739,7 @@ func _patch() -> void:
 	var dark := o.mat(&"patch", [Color("#3a2c24"), Color("#2a201a"), Color("#1c1512"), Color("#120d0b")], VoxelPalette.Surface.WOOD)
 	var x := float(n.eye_x)
 	o.ell(HEAD, dark, v(x, float(n.eye_y), 2.42), Vector3(0.86, 0.8, 0.46))
-	o.tube(HEAD, dark, [[x + 0.4, h + 4.45, 2.5, 0.13], [2.3, h + 5.1, 1.2, 0.13], [2.4, h + 5.4, -1.5, 0.13]])
-	o.tube(HEAD, dark, [[x - 0.6, h + 4.35, 2.7, 0.13], [-0.8, h + 5.25, 2.72, 0.13], [-2.3, h + 5.9, 1.0, 0.13], [-2.2, h + 5.8, -1.5, 0.13]])
+	# One strap right round the head, over fringe and temple alike: from above the far ear across the brow and the patch, under the near
+	# ear to the nape. (Two thin cords sank into the hair and came out again in bits.) A hat lies over it.
+	for under: int in [skin, hair]:
+		o.box(HEAD, dark, v(0.0, float(n.eye_y) + 0.62, 0.0), Vector3(6.0, 0.2, 6.0), 0.0, {mode = FigureOps.SHELL, thick = 0.2, only = under, rot = Vector3(0.0, 0.0, -0.42)})
