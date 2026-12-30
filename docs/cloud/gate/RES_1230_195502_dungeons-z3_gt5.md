@@ -9,3 +9,4 @@ Still to come: test_valley_site_dungeon_mount, test_country_rumours, test_howe_r
 
 ## Notes
 - test_site_made: GT3 claimed them first.
+- test_list_guard (tools/ci/test_list_guard/test_list_guard.py, a Python check): exit 0 on 373f2e84.
