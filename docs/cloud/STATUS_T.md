@@ -1,6 +1,11 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 25 December, 18:52 UTC (newest)
+## 30 December, 03:35 UTC (newest): new session started
+Order of 30 December taken. Base `claude/cloud-z-r29` 2d2800f270.
+- **`claude/cloud-t-r29`** holds the commit left out on 25 December (04a222f6c, one reason in `unlisted.json`), merged without a clash. Nothing has been run on it yet.
+- **Running:** (2) the second theme walked by keys, on `claude/cloud-t-r29`; (3) the example mod with a beast of its own, on `claude/cloud-t-mod30`. At most two games at once.
+
+## 25 December, 18:52 UTC
 **READY for Z: `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb** (holds 9356d50f3; adds tests, tools and one line in `collision_stream.gd`: a room begun with no player in it kept floor without collision). What ran and what did not: INBOX_Z, 18:52 and 17:42. No `chronicle/`, no DLL, no golden, no cache.
 - **The lead's TOP, the sanitizer over batch 9 (8858bd9226): done, no second fault.** All three libraries under the address and undefined-behaviour sanitizers, the exact sequence, 9 of 9, no report; the core's 17 test programs the same. On Linux headless no Instance is leaked at close (six runs at different timings), so perf's leak does not show here. Covered and not covered: INBOX_LEAD, 16:20.
 - `test_fall` came in green after that word (34 minutes, 0 falls); its reason in `unlisted.json` is the only thing newer on the branch (802cfb4c2d).
