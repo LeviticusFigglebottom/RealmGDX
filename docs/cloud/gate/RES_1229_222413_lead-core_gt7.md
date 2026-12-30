@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 20 to go**, GT7, 2026-12-30 03:14 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 19 to go**, GT7, 2026-12-30 03:15 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 19 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -59,7 +59,7 @@
     - 86ae59887d (the owner's build): still to run
 - `test_life_inheritance` rc 1, 635 s, 0 SCRIPT ERROR, peak 4976 MB, 1 beside at start
     - FAIL HE6b the death is told first, then the will; the journal has them in that order too  [at once '', alone false, journal 14 < 15]
-    - 86ae59887d (the owner's build): still to run
+    - 86ae59887d (the owner's build): green 619 s
 - `test_sk_acts` rc 1, 237 s, 0 SCRIPT ERROR, peak 4986 MB, 1 beside at start
     - FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
     - 86ae59887d (the owner's build): still to run
