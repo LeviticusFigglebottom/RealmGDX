@@ -54,13 +54,15 @@ func _begin(tree: SceneTree, preset: String, seed_v: int) -> void:
 	var plan := RegionDesign.plan_for(session, session.active_settlement_id, session.world_seed, {})
 	var given: Dictionary = SettlementPlanner.journey_inputs(session, plan, key2)
 	var bel := ValleyLandscapeBuilder.new()
-	bel.prepare(session.world_seed, &"temperate_meadow", false)
+	bel.prepare(session.home_land_seed, &"temperate_meadow", false, session.home_land_rev)
 	design = RegionDesign.new()
 	design.country_rev = session.country_rev
 	design.settlement_facts = given.get("facts", {})
 	design.settlement_knobs = given.get("knobs", {})
 	design.variant_of = given.get("variant_of", Callable())
 	design.ruined = given.get("ruined", {})
+	for k: String in ["poi_knobs", "poi_events", "poi_sites"]:      # as RegionPager.prepare hands them on
+		design.set_meta(StringName(k), given.get(k, {} if k == "poi_knobs" else []))
 	design.setup(bel, session.world_seed, plan, true)
 	var notables: Array = session.chronicle.call(&"get_notables", 0) if session.chronicle.has_method(&"get_notables") else []
 	var chron: Dictionary = SettlementPlanner.facts_from(session.chronicle, design.plan)
@@ -79,7 +81,7 @@ func _begin(tree: SceneTree, preset: String, seed_v: int) -> void:
 	TownIdentity.decorate(rows, session.world_seed)
 	var vp := ValleyPlaces.new()
 	var valley: Array = vp.layout(bel, session)["places"]
-	wild = ValleyPlaces._country_places(vp.wp, WildCountry.RegionTerrain.new(design, []), session.world_seed, valley, session, key2)
+	wild = ValleyPlaces._country_places(vp.wp, WildCountry.RegionTerrain.new(design, RegionPlaces.hamlet_places(plan["hamlets"] as Array, session.valley_map.hamlets)), session.world_seed, valley, session, key2)
 	for p: Dictionary in vp.titled(wild):
 		titles[p["id"]] = p["title"]
 	design_seed = design.seed_val
