@@ -1,4 +1,4 @@
-# Result 1230_122344_dungeons_gt13 (finished, 13:14 UTC, by GT13)
+# Result 1230_122344_dungeons_gt13 (finished, 13:26 UTC, by GT13)
 - branch: claude/prod-dungeons-r29 @ 884fbabc56; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 12:25 UTC: test_db_posts, test_last_procession, test_last_procession_live, test_db_bots, test_db_bots again.** What is not named here is free.
 - **2 pass, 3 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 1
