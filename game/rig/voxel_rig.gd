@@ -1137,7 +1137,7 @@ const CLOAK_ROUND := 1.8                   # ... less at its edges, where it com
 ## ... and how deep the legs with what is worn on them are behind their bones, measured on the drawn corners of tunics and long skirts
 ## alike, standing and walking (test_cloak_statures CS5: nothing comes through). The room was twice that: a thigh threw the cloak out at
 ## each step, and a child's stood off it like a tent.
-const LEGS_DEEP := {rest = 3.0, thigh = 1.4, knee = 1.5, calf = 1.6, heel = 1.9}
+const LEGS_DEEP := {rest = 2.6, thigh = 0.9, knee = 1.0, calf = 1.1, heel = 1.4}
 const LEGS_WERE := {rest = 4.2, thigh = 4.6, knee = 4.6, calf = 2.6, heel = 2.6}       # (cloak_one_size, the planted fault)
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_PINNED := 2.0
@@ -1155,7 +1155,7 @@ const CLOAK_DAMPS := 0.45
 const CLOAK_BACK_IN := Vector2(9.0, 0.20)  # rad/s: standing, going
 const CLOAK_FREE := 0.06                   # m: from so far under its hem a foot begins to bear on it
 static var cloak_reaches := false         # a planted fault: feet under its hem carry it too
-const CLOAK_MEETS := 0.35                  # so much of its pace it keeps then
+const CLOAK_MEETS := 0.55                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
 ## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
 const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and at most (rad)
