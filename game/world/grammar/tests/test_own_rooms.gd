@@ -90,7 +90,8 @@ static func fault(g: Dictionary) -> String:
 			far = Inside.unreached(looks, Inside.walk(vol, solid, Vector3i(int(fd[0]) - int(n[0]) * 6, y, int(fd[2]) - int(n[2]) * 6)))
 	for a: int in looks.size():
 		for b: int in a:
-			if looks[a][1] == looks[b][1] and Vector2(int(looks[a][2]) - int(looks[b][2]), int(looks[a][4]) - int(looks[b][4])).length() < 4.0:
+			if looks[a][1] == looks[b][1] and Vector2(int(looks[a][2]) - int(looks[b][2]), int(looks[a][4]) - int(looks[b][4])).length() < 4.0 \
+					and absf(Vector2(int(looks[a][5]), int(looks[a][6])).angle_to(Vector2(int(looks[b][5]), int(looks[b][6])))) < PI / 4.0:      # (from one spot, but he turns for it: well enough)
 				return "%s and %s from one spot" % [looks[a][0], looks[b][0]]
 	return "" if far.is_empty() else "not walked to: " + ", ".join(far)
 

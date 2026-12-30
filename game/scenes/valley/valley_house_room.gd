@@ -121,11 +121,8 @@ func step(lv: Node, site: String, inward: bool) -> bool:
 	if f.is_empty():
 		return false
 	HomeVisits.set_down(lv, f["door"], f["out"], inward)
-	if not inward and f.has("outside"):           # down the house's own steps, not into them
-		var w := lv.get(&"world") as ValleyWorld
-		var pc := lv.get(&"player_actor") as RigActor
-		var at: Vector3 = f["outside"]
-		w.teleport_player(pc, Vector3(at.x, float(w.ground_y_at(at.x, at.z)) + 0.1, at.z))
+	if not inward and f.has("outside"):
+		HomeVisits.before_steps(lv, f["outside"])
 	return true
 
 
