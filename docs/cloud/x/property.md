@@ -218,6 +218,8 @@ nobody could furnish it. The empty houses grew as furnished homes and the game k
   (`inside`) -> `ValleyHouseRoom.frame`. From there on it is the same code as in Belorgard: E at the door takes him in; bed, chest,
   hearth, furniture, the will. An unsold house's doorway is shut to his body. Out again he stands before the house's own steps
   (`HomeVisits.before_steps`), which also cures leaving a neighbour's house on piles: he was set down under its deck.
+- **The fire** set in where the builder drew none lies on a hearthstone let flush into the floor, two strokes wider than its ring:
+  no embers on boards (`test_own_rooms` OR8, planted).
 - **Where a house has no room** (its prefab has not grown yet) the old card still answers.
 - **Tests:** `test_own_rooms` (every kind of home of every people, by a walk of its own over the voxels),
   `test_life_house_inside` HI0 (every house for sale of the journey), `test_life_home_country` HC4, `test_town_services_gate`.

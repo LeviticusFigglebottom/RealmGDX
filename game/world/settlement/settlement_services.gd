@@ -588,6 +588,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		choices.append({"id": "talk", "text": TownMatters.word("stall_talk", {"who": seller.get_slice(" ", 0)}), "enabled": true, "hint": TownMatters.word("stall_talk_hint")})
 	if seller != "" and ll != null:      # cloud X roles: a deed the town's own people see and its watch answers
 		choices.append({"id": "steal", "text": word("steal") % seller.get_slice(" ", 0), "enabled": true, "hint": word("steal_hint")})
+	choices.append_array(house_rows(pt))
 	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	_card_ctx = {"kind": "stall", "pt": pt}
 	var carts := bool((pt["stall"] as Dictionary).get("visit", false))
@@ -602,6 +603,23 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
+
+
+## Cloud X: a shop's door has two cards a step apart, these wares and the house's own, and the angle he comes by decides which the
+## key opens (a stable that would not take his horse from one side). Each leads to the other. [] at a stall of the square.
+func house_rows(pt: Dictionary) -> Array:
+	var house := String((pt["stall"] as Dictionary).get("building", ""))
+	return TownEvening.door_rows(host, house).slice(-1) if house != "" and host is LivingValley else []
+
+
+## The wares sold at the door of the house `building` in the place `settlement` (its Chronicle id), {} for none or while nobody sells there.
+func at_house(settlement: int, building: String, near: Vector3) -> Dictionary:
+	var d := design_of(host)
+	for pt: Dictionary in (points_of(d, kit_of(host), Vector2(near.x, near.z)) if d != null and building != "" else []):
+		if String(pt["kind"]) == "stall" and String((pt["stall"] as Dictionary).get("building", "")) == building and int((pt["rec"] as Dictionary).get("settlement_id", 0)) == settlement:
+			var lived := _as_lived(pt)
+			return lived if shut_line(lived) == "" else {}
+	return {}
 
 
 ## The key of the seller (as _as_lived names them) when they stand by their stall now, "" when they are somewhere else.
@@ -738,7 +756,7 @@ func _on_choice(id: String) -> void:
 		return
 	if id.begins_with(TownEvening.PART + ":"):
 		close_card()
-		TownEvening.from_door(host, String((pt["service"] as Dictionary).get("building", "")), id)
+		TownEvening.from_door(host, String((pt.get("service", pt.get("stall", {})) as Dictionary).get("building", "")), id)
 		return
 	var op := id.get_slice(":", 0)
 	var good := id.get_slice(":", 1)

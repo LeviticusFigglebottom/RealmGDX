@@ -24,7 +24,7 @@ const APART := 8                 # voxels between two places one uses something 
 const SMALL := 400               # fewer places than this from the door and it is a gate with a yard behind it
 const WANTED: Array[String] = ["hearth", "bed", "chest"]
 
-## Tests only: "blind" (the builder's pieces are not seen), "bare" (nothing is set into the house).
+## Tests only: "blind" (the builder's pieces are not seen), "bare" (nothing is set into the house), "on_planks" (the fire on the bare floor).
 static var planted := ""
 
 var vol: VoxelVolume
@@ -399,6 +399,11 @@ func _draw(what: String, r: Rect2i, pal: VoxelPalette) -> void:
 			var stone: StringName = g.call([&"cobble", &"found", &"drystone", &"slab", &"stone"])
 			var fire: StringName = g.call([&"ember", &"lamp", &"fire"])
 			var c := r.get_center()
+			if y > 0 and planted != "on_planks":        # a hearthstone let into the floor, under the fire and two strokes round it: no embers on boards
+				for z4 in range(maxi(r.position.y - 2, 0), mini(r.end.y + 2, sz.z)):
+					for x4 in range(maxi(r.position.x - 2, 0), mini(r.end.x + 2, sz.x)):
+						if level[x4 + sz.x * z4] == y and vol.get_voxel(x4, y - 1, z4) != 0 and vol.get_voxel(x4, y, z4) == 0:
+							vol.set_voxel(x4, y - 1, z4, pal.pick(stone, x4, y - 1, z4))
 			for z3 in range(r.position.y, r.end.y):
 				for x3 in range(r.position.x, r.end.x):
 					var m := (x3 - c.x) * (x3 - c.x) + (z3 - c.y) * (z3 - c.y)
