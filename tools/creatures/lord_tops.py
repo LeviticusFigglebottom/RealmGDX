@@ -28,10 +28,16 @@ POSTURES = {
     "struck": ["hurt"],
     "reels": ["reel"],
     "falls": ["dead"],
-    "shows": ["signature", "open", "breath", "breath_in", "breath_out", "lie_down", "rise", "to_stone", "mend"],
+    "shows": ["signature", "open", "breath", "breath_in", "breath_out", "lie_down", "mend"],
     "flies": ["fly", "glide", "land", "up"],
+    "leaps": ["leap"],
     "strikes": ["rear", "strike", "rear2", "strike2", "feint", "blow", "gaze", "charge", "scrape"],
 }
+
+# only in the place that is called his: there are pillars to rise from and to tear out
+HIS_PLACE = ("tear", "pillar", "rise", "to_stone")
+# the leap off the ledge is asked moment by moment: under the rock it is low, over the hole it may open its wings
+MOMENTS = 21
 
 
 def tops(spec):
@@ -45,7 +51,7 @@ def tops(spec):
     bare = ~np.array(away)
     out = {}
     left = set(spec["clips"])
-    for name, clips in list(POSTURES.items()) + [("carries", [c for c in spec["clips"] if c.endswith("_c") or c in ("tear", "pillar")])]:
+    for name, clips in list(POSTURES.items()) + [("carries", [c for c in spec["clips"] if c.endswith("_c") or c in HIS_PLACE])]:
         rings = {}
         for clip in clips:
             if clip not in spec["clips"]:
@@ -54,7 +60,7 @@ def tops(spec):
             for i in range(STEPS):
                 m = g.pose(clip, i / (STEPS - 1))[g.b]
                 p = np.einsum("nij,nj->ni", m[:, :, :3], g.v) + m[:, :, 3]
-                if name != "carries":
+                if not (clip.endswith("_c") or clip in ("tear", "pillar")):
                     p = p[bare]
                 ring = np.floor(np.hypot(p[:, 0], p[:, 2])).astype(int)
                 way = np.round(np.arctan2(p[:, 0], p[:, 2]) / (2.0 * np.pi) * WAYS).astype(int) % WAYS
@@ -66,6 +72,16 @@ def tops(spec):
             for w in range(WAYS):
                 far = max([k % 1000 for k in rings if k // 1000 == w], default=-1)
                 out[name].append([round(max(0.0, rings.get(w * 1000 + r, 0.0)), 2) for r in range(far + 1)])
+    if "leap" in spec["clips"]:
+        out["leaps"] = [[] for _ in range(MOMENTS)]
+        for i in range(MOMENTS):
+            m = g.pose("leap", i / (MOMENTS - 1))[g.b]
+            p = (np.einsum("nij,nj->ni", m[:, :, :3], g.v) + m[:, :, 3])[bare]
+            ring = np.floor(np.hypot(p[:, 0], p[:, 2])).astype(int)
+            way = np.round(np.arctan2(p[:, 0], p[:, 2]) / (2.0 * np.pi) * WAYS).astype(int) % WAYS
+            for w in range(WAYS):
+                on = way == w
+                out["leaps"][i].append([round(max(0.0, float(p[on & (ring == r), 1].max())), 2) if (on & (ring == r)).any() else 0.0 for r in range(int(ring[on].max()) + 1 if on.any() else 0)])
     if left:
         out["other"] = sorted(left)
     wide = 0.0
@@ -85,9 +101,9 @@ def text():
         with open(f, encoding="utf8") as h:
             spec = json.load(h)
         lords[spec["id"]] = tops(spec)
-        print(spec["id"], {k: (max(max(w, default=0.0) for w in v) if k not in ("way_m", "other") else v) for k, v in lords[spec["id"]].items()})
+        print(spec["id"], {k: (max(max(w, default=0.0) for w in v) if k not in ("way_m", "other", "leaps") else v) for k, v in lords[spec["id"]].items() if k != "leaps"})
     doc = ("What air each lord needs: by posture, the height of his body (metres over his floor) in 16 directions (the first ahead of him), metre by metre from his middle outward; "
-           "`carries`: with a pillar of his own place in his hands; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
+           "`carries`: with a pillar of his own place in his hands, and what he does with one; `leaps`: the same for each of 21 moments of the leap off the ledge; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
     body = ",\n".join('  %s: {\n%s\n  }' % (json.dumps(k), ",\n".join("   %s: %s" % (json.dumps(c), json.dumps(v[c])) for c in v)) for k, v in lords.items())
     return '{\n "doc": %s,\n "lords": {\n%s\n }\n}\n' % (json.dumps(doc), body)
 

@@ -150,7 +150,8 @@ static func need_of(body: String) -> float:
 
 ## How far (metres) a body of these heights stands through a roof or the end of the level on its way from the ledge to each place it
 ## may come down on; [the worst, where that is]. INF: the level has no ledge.
-static func leap_of(plan: Dictionary, body: String, tall: Array) -> Array:
+## `leaps`: the heights at each of so many moments of the leap; one row alone counts for all of it.
+static func leap_of(plan: Dictionary, body: String, leaps: Array) -> Array:
 	var built := SiteDungeonBuilder.build_level(plan, int(DbBossBook.boss_pack(plan).get("level", 0)))
 	var ledge := RoostBeast.ledge_of(built)
 	if ledge.is_empty():
@@ -165,7 +166,9 @@ static func leap_of(plan: Dictionary, body: String, tall: Array) -> Array:
 	for to in RoostBeast.landings(ledge):
 		n += 1
 		to.y = maxf(0.0, float(RoostBeast.top_at(vol, Vector3(to.x, float(ledge.y) + 24.0, to.z))))
-		for u: float in [0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0]:
+		for i in 21:
+			var u := i / 20.0
+			var tall: Array = leaps[mini(i, leaps.size() - 1)]
 			var at := RoostBeast.on_the_way(bed, to, u)
 			var yaw := lerp_angle(float(lies.yaw), atan2(to.x - bed.x, to.z - bed.z), minf(1.0, u * 2.0))      # from how she lies to where she goes
 			for q in 16:
@@ -246,7 +249,7 @@ func _run() -> void:
 	for j in jobs.size():
 		for body: String in lords[jobs[j][0]]:
 			if (tops[body] as Dictionary).has("flies"):
-				var w := leap_of(plans[j], body, tops[body]["flies"])
+				var w := leap_of(plans[j], body, tops[body].get("leaps", [tops[body]["flies"]]))
 				_ok("LM9", float(w[0]) <= 0.0, "%s in %s tier %d comes down from her ledge: %.1f m through it at the worst (%s)" % [body, jobs[j][0], jobs[j][1], w[0], w[1]])
 	_called(tops, knobs, only)
 	if only.is_empty():
