@@ -1,6 +1,8 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:17 UTC, 4 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:18 UTC, 7 to come)
 - branch: claude/prod-weapons-port-1229; run on a5859c32; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 1 not green; SCRIPT ERROR 0
+
+**Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. First suspect, not proved yet: d0a61c7775's new rule in place_danger.keeps, which refuses a step when the ground 0.75 m on is an edge's depth lower; the hero stands 0.25 m from the drop. Running to see: the suite once more, the same without those four lines, and on 185da893 (before the merge).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -19,4 +21,4 @@ CHECK FAIL PF12 his boot is meant to put him over
 CHECK FAIL PF13 driven over, he is hurt by the height [5.50359487533569, 0.0, {  }]
 ```
 
-To come: test_net_flask, test_shut_door, test_site_break, test_tree_felling
+To come: test_net_flask, test_shut_door, test_site_break, test_tree_felling, test_place_fight without the four new lines of place_danger.keeps, test_place_fight, once more, test_place_fight on 185da893, before the merge
