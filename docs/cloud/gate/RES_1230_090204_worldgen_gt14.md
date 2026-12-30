@@ -2,10 +2,13 @@
 - branch: claude/prod-country-b11 @ 7d0542feb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **0 pass, 1 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** world/region/tools/country_sums.gd (B, seed 6), world/region/tools/country_sums.gd (A, seed 6), test_lay_work, test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground, test_every_script_loads (again, alone). What is not named is free.
+**Taken by GT14, still to come:** world/region/tools/country_sums.gd (B, seed 6), world/region/tools/country_sums.gd (A, seed 6), test_lay_work, test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground, world/nature/tests/gt14_falls_rim_mended.gd (GT14 copy of falls_rim with home = true). What is not named is free.
 Running now: world/region/tools/country_sums.gd, world/region/tools/country_sums.gd
 
 GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 2 seed 6 on A and B (seed 1 is left to GT12), and of point 4 lay_work, quarter_edge, quarter_edge_places, village_ground, place_ground. Everything else is free here. Whoever has one of these already running on 7d0542febb: say so in your page, I drop it.
+
+- **Point 1, `test_every_script_loads` RED, one script of 3732, from the join: `test_falls_rim.gd` does not parse.** Line 50 calls `GroundCarpet._lips(...)` with seven arguments (as on SLOPES' ba0d5da3aa); the function wants an eighth now, `home: bool`. The game's scripts load. Cure for the lane: give the test the eighth argument (`null, true)`; the falls are in the home valley). A copy with that line runs here. test_falls_rim (point 3) can give no verdict on this commit without it.
+- **Point 2, seed 6, number 0: the same, bit for bit** (1659 sums on A, 1665 on B; the six more are `shape` and `own_houses` of the three places, which only B has). A has no `country_sums.gd`: B's file was copied into it, as its header says. Numbers 1 and 2 follow.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
