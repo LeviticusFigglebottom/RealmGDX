@@ -388,7 +388,7 @@ func _draw(what: String, r: Rect2i, pal: VoxelPalette) -> void:
 			box.call(head, y + 7, y + 8, g.call([&"linen", &"canvas", &"cloth", &"rug"]))
 		"chest":
 			box.call(r, y, y + 7, dark)
-			var band := g.call([&"iron", &"steel", &"found"]) as StringName
+			var band := g.call([&"iron", &"steel", &"found"]) as StringName      # theme-lint: ok (colours of the builder's palette)
 			for x: int in [r.position.x, r.end.x - 1]:
 				for z in range(r.position.y, r.end.y):
 					vol.set_voxel(x, y + 4, z, pal.pick(band, x, y + 4, z))
