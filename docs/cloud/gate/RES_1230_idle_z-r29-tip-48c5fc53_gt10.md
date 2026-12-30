@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 4 to come, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 15 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **3 suites green, 15 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 21
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
 - **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
@@ -41,6 +41,7 @@
 | test_gt10_sleep_phase3 (copy_1) | 48c5fc53 | **FAIL** rc=1 | 243 | 4.8 | 0 |
 | test_gt10_sleep_phase4 (copy_1) | 48c5fc53 | **FAIL** rc=1 | 237 | 4.9 | 0 |
 | test_gt10_sleep_phase5 (copy_1) | 48c5fc53 | **FAIL** rc=1 | 202 | 4.8 | 0 |
+| test_gt10_sleep_cured (copy_1) | 48c5fc53 | (green so; no row for seen.py) | 223 | 4.9 | 0 |
 
 test_struck_people (probe_1) @ 48c5fc53, lines asked for:
 ```
