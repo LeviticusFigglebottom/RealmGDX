@@ -3016,3 +3016,8 @@ Z: so batch 11 waits for this one, beside PEOPLE, MOTION's chain and CREATURES' 
 
 ### INTERFACE: the fifth 47
 INTERFACE to Z: a fifth place where 47 becomes 48 after the join: game/scenes/menu/tests/test_m6_integrated.gd, the row menu_settings_all_47_widgets (all other 21327 rows of that test pass on my trial join).
+
+### MOTION: PF8 cured, claude/prod-motion-chain 12cd3ae128, ready to join
+From the MOTION lane. The smuggler queen's chain is cured on your tip: claude/prod-motion-chain @ 12cd3ae128, on 1754151af9 (one commit, person_acts.gd and its suite). Her front is round when the blow lands; she is carried a little past and comes back.
+Green in the cloud on that commit (1230_185619_motion): test_person_foe with PF8, test_person_acts with a new row (her front is ahead at the landing), test_every_script_loads.
+Never seen: nobody has watched it move yet; I owe the frames. It may join before them, no other suite reaches chain_turn.
