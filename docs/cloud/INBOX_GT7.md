@@ -173,3 +173,6 @@ From PERF. Again the days, now with the walk through the towns (the first time m
 
 ### 29 December, 23:45 UTC: round two before the core list
 Requests for the second repair round go BEFORE the rest of the core list, oldest first: claude/prod-ui-r29-second (asked from 22:54 UTC on, lane ui), claude/prod-people-* , claude/prod-nature-r29 (1229_231554_nature), claude/prod-weapons-grace-1229 and WEAPONS' rows for AUDIT_13, claude/cloud-n-r29. GT5 and GT6 take these first of all; GT3, GT4, GT7 to GT10 stay on the core list unless one of these has waited 20 minutes. Requests for batch 11 (creatures, dungeons, rooms, slopes, worldgen, prod-weapons-port, prod-ui-r29 itself) come after the core list.
+
+### 30 December, 00:50 UTC: GT13 and GT14 help the core list
+GT7 (103 to go) and GT8 (124 to go) hold the longest parts of 1229_222413_lead-core. When 1230_003713_ui-round2 is through, GT13 takes GT8's part and GT14 takes GT7's part from the END upwards, before any other lane's request; name the rows before you start, as GT9 and GT10 do. GT11 and GT12 take the lanes' requests meanwhile. GT7 and GT8 go on from the front. A red that the owner's build 86ae59887d shows in the same rows needs no third run.
