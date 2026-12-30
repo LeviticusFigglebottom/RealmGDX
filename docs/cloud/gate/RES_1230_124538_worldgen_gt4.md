@@ -1,8 +1,8 @@
-# Result 1230_124538_worldgen_gt4 (part, 12:46 UTC, 5 to come)
+# Result 1230_124538_worldgen_gt4 (part, 12:48 UTC, 19 to come)
 - branch: claude/prod-country-b11-mend; run on d04094e8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 0 not green; SCRIPT ERROR 0
 
-**Taken by GT4, 12:47 UTC: point 6 (the Python gates, this box has scipy) and point 2 whole (test_journey_countries, twelve seeds in four runs).** Points 3 and 4 are GT11b's. Points 1 and 5 are free.
+**Taken by GT4, 12:49 UTC: points 1 and 5, all eighteen suites.** Point 2 is GT3's (GT4 had named it too and leaves it to them), points 3 and 4 are GT11b's. Point 6 (the Python gates) runs at GT3 and, because it had begun, here too.
 
 
-To come: data_tools, whole, test_journey_countries SEEDS=7_8_9, test_journey_countries SEEDS=10_11_12, test_journey_countries SEEDS=1_2_3, test_journey_countries SEEDS=4_5_6
+To come: data_tools, whole, test_every_script_loads, listed, test_no_lawn, listed, test_settlement_dress, listed, test_settlement_planner, listed, test_quarters, listed, test_quarter_edge, listed, test_quarter_edge_places, listed, test_place_works, listed, test_street_net, listed, test_homes_inside, listed, test_rooms_audit, listed, test_kept_ground_newer, listed, test_snow_cover, listed, test_lay_work, listed, test_pass_pages_kept, listed, test_place_ground, listed, test_place_room, listed, test_parish, listed
