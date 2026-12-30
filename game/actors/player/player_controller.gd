@@ -1562,9 +1562,9 @@ const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ce
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
 const WALL_AHEAD_S := 0.4           # so far ahead it looks where its arm is swinging, and comes in for what is there at
-const WALL_OVER_MPS := 4.5
+const WALL_OVER_MPS := 4.0
 const WALL_GRAZE := 0.05            # rad
-const WALL_IN_MPS := 10.0           # this pace
+const WALL_IN_MPS := 9.0            # this pace
 const WALL_SWING_MPS := 11.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
 const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
 const WALL_WIDER_DEG := 12.0        # ... which may open by so much for it
@@ -1853,7 +1853,7 @@ func _in_a_thing(at: Vector3) -> bool:
 	if interior != null:
 		for list: Array in interior.blocks.values():
 			for b: Dictionary in list:
-				if (b.box as AABB).grow(TP_NEAR_GUARD + 0.03).has_point(at):
+				if (b.box as AABB).grow(TP_PROBE_RADIUS + 0.06).has_point(at):
 					return true
 	return false
 
