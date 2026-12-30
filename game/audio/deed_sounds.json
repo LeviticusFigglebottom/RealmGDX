@@ -488,6 +488,60 @@
    "generator": "tools/audio_synth/deed_sounds.py"
   },
   {
+   "name": "bench_takes_1",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "Somebody sits down on an oak bench, the plank takes him and a joint creaks, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bench_takes_2",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "Somebody sits down on an oak bench, the plank takes him and a joint creaks, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bench_takes_3",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "prompt": "Somebody sits down on an oak bench, the plank takes him and a joint creaks, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bench_lets_go_1",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Somebody gets up from an oak bench, a joint creaks and the plank springs back, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bench_lets_go_2",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Somebody gets up from an oak bench, a joint creaks and the plank springs back, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
+   "name": "bench_lets_go_3",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "prompt": "Somebody gets up from an oak bench, a joint creaks and the plank springs back, no music",
+   "category": "actor",
+   "ext": "ogg",
+   "generator": "tools/audio_synth/deed_sounds.py"
+  },
+  {
    "name": "lantern_lit",
    "kind": "sfx",
    "seconds": 0.5,

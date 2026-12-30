@@ -634,6 +634,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		var back := _run(mourner, _beside(victim.pos, mourner.pos), "kneel")
 		back["body"] = victim.pos
 	var hall := _in_hall(victim.pos) and not planted_sit_on
+	var cried := not killing
 	for x: ValleyResidents.Agent in near:
 		if comes_back and x == mourner:
 			continue
@@ -642,6 +643,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		if id != 0 and id == keeper and _in_hall(x.pos):          # her house: she stays behind her bar, and calls
 			if room:
 				_call_out(x, "keeper", 2)
+				cried = true
 				_run(x, _res().places.anchor("inn_bar", "bar"), "bar")
 			continue
 		if x.age == "child" or id == 0:
@@ -668,6 +670,9 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 			sent = true
 		elif d <= SEEN_NEAR_M:
 			_get_away(x, hero)
+		if not cried and runs.has(x.eid) and x != mourner:       # murder is cried by one of those who saw it and run
+			cried = true
+			WorldAudioBridge.told(valley(), "town.cries", x.pos + Vector3.UP * 1.55)
 
 
 ## In the hall now, running from it, or in it when the blows began.
@@ -833,6 +838,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		var by: Vector3 = x["body"]
 		if x["v"] != 0.0:
 			x["left"] = KNEELS_S
+			WorldAudioBridge.told(valley(), "body.kneels", a.pos)
 		x["v"] = 0.0
 		a.speed_now = 0.0
 		a.yaw = PathWalk.turn(a.yaw, atan2(by.x - a.pos.x, by.z - a.pos.z), dt)

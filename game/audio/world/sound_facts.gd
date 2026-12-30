@@ -203,6 +203,9 @@ func _read_place(lv: Node, below: bool) -> void:
 				for at: Variant in (list as Array):
 					if at is Vector3 and (at as Vector3).distance_to(pos) < NEAR_FIRE_M and not fires.has(at):
 						fires.append(at)
+		var land: Variant = w.get(&"landscape")
+		if land is ValleyLandscapeBuilder and is_instance_valid(land) and (land as ValleyLandscapeBuilder).in_tavern(pos):
+			fires.assign([(land as ValleyLandscapeBuilder).tavern_entry["fire"]])      # in the Flagon's hall: its own hearth, and none that burns behind its walls
 	if below:
 		place = DUNGEON
 		dungeon_kind = "barrow"

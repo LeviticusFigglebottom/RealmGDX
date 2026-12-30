@@ -1139,6 +1139,7 @@ func _mount_audio_stack() -> void:
 		sound_bank.add_manifest("res://audio/%s.json" % beasts)
 	if OS.get_environment("REALM_COLD_COMBAT") != "1":      # (first_blow_perf measures without)
 		sound_bank.warm()
+	sound_bank.add_manifest("res://audio/people_sounds.json")      # after warm(): the names for deeds.json; the files are PeopleVoice's to read
 
 	audio_bridge = WorldAudioBridge.new()
 	audio_bridge.name = "WorldAudioBridge"
@@ -1816,7 +1817,7 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	var ice := get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
-	var under := ValleyGround.surface_at(world, at)
+	var under := ValleyGround.underfoot(world, at)
 	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
 		if WeatherActs.snow01(session) >= ValleyWeRoads.SNOW_FELT:
 			return VoxelPalette.Surface.MUD if WeatherActs.thaws(session) else VoxelPalette.Surface.GRASS      # slush is wet to the ear

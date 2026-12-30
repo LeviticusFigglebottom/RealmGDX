@@ -92,6 +92,15 @@ static func surface_at(world: ValleyWorld, at: Vector3) -> int:
 	return int(MAT_SURFACE.get(world.ground_mat_at(x, z), VoxelPalette.Surface.SOIL))
 
 
+## What a step at `at` is heard on: the boards of a hall that stands there, and otherwise surface_at. (The planks of the Flagon lie a
+## finger over the green, and who asked for the ground heard him walk indoors on grass and earth.) For the ear alone: a floor
+## changes nothing for blood, hooves or roads, which ask for the ground.
+static func underfoot(world: ValleyWorld, at: Vector3) -> int:
+	if world != null and at.is_finite() and world.landscape != null and world.landscape.in_tavern(at):
+		return VoxelPalette.Surface.WOOD
+	return surface_at(world, at)
+
+
 ## Ground height (m) at world (x, z).
 static func height_at(world: ValleyWorld, x: float, z: float) -> float:
 	if not is_instance_valid(world):

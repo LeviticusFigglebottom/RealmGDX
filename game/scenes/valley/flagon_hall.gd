@@ -263,11 +263,13 @@ func choose(id: String) -> Dictionary:
 					if not mem.last_talk.has(pid) and not at_home and planted != "stranger":      # whoever drank on him tonight does not greet "a new face" (QA AUDIT_12 row 3)
 						mem.mark_talk(pid, int(dl.store.day_of(int(dl.store.tick))))
 			_own_state()["round_day"] = _day()
+			WorldAudioBridge.told(_lv(), "hand.mug")
 			return {"ok": true, "heads": with.size(), "line": ScreenWords.w("valley.hall.round_drunk", {"who": String((with[0] as ValleyResidents.Agent).speaker)})}
 		"sign":
 			var signed: Array = _own_state()["signed"]
 			var who := String(_store().display_name(int(_lv().session.deeds.person_of(slot))))
 			signed.append([_day(), who, int(signed[-1][2]) + 1 if not signed.is_empty() else 0])
+			WorldAudioBridge.told(_lv(), "hand.writes")
 			while signed.size() > int(num("book_keeps")):
 				signed.pop_front()
 			return {"ok": true, "line": ScreenWords.w("valley.hall.signed")}
