@@ -2,7 +2,7 @@
 
 **What a moment is.** Something done in the world at the thing itself, with E, one's feet, one's ears and the clock, not on a card. It takes one to five minutes, can go wrong, can be left and come back to, and stays done. No two of the twenty are worked in the same way. The card stays for talk, trade and rest.
 
-**Rules for all.** (1) The first step can be seen or heard from the place's own spot, and no marker points to it. (2) A wrong step costs something small and funny or eerie, never the moment; it can be tried again. (3) It is over by day three at the latest, whatever he does. (4) What he did can be seen on the ground for good. (5) The next town speaks of it in words that fit how it ended. (6) Three of a kind in one country have three different tales: the first he comes to gets the first, the next the second, the next the third (`variant`), and only then do they come round again. (7) Without a body (an old journey's bare place) there is no moment.
+**Rules for all.** (1) The first step can be seen or heard from the place's own spot, and no marker points to it. (2) A wrong step costs something small and funny or eerie, never the moment; it can be tried again. (3) What he did can be seen on the ground for good. (4) The next town speaks of it in words that fit how it ended. (5) Three of a kind in one country have three different tales: the first he comes to gets the first, the next the second, the next the third (`variant`), and only then do they come round again. (6) Without a body (an old journey's bare place) there is no moment.
 
 **Who builds what.** Rules, words, steps, save, tests and small props out of voxels: Y, here. "Body" names what NATURE's hand would make better than my props. Hooks a moment stands at are those the bodies have; what they lack is reckoned from the body's half extents, so a new body keeps the moment.
 
@@ -76,10 +76,11 @@
 
 ## 18. Giant's grave: he counts
 *Answer.* If one lays one's ear to the great stone there is a knock. Then two. It waits. He knocks three; and it knocks four, slowly, delighted. So they count, he and it, and it gets faster, and it tries to catch him out by leaving one out.
-**At twelve** it stops, and something very large turns over in its sleep. **Wrong:** a sigh; from the beginning. **Tales:** he counts; he asks a riddle in knocks (how many are we? the number of stones in the ring); he plays a tune and wants the end of it. **After:** the hill lies the other way round, visibly: the knucklebone sticks out of the other end. **Won:** strength that is not his, for a few days; a button to lean on. **Body:** the grave turned (mirror).
+**At the fourth right answer** it stops, and something very large turns over in its sleep. **Wrong:** a sigh; from the beginning. **Tales:** he counts; he had a brother, and wants to hear their own knock given back; he plays a tune and wants the end of it. **After:** the hill lies the other way round, visibly: the knucklebone sticks out of the other end. **Won:** strength that is not his, for a few days; a button to lean on. **Body:** the grave turned (mirror).
 
 ## 19. Wayshrine: carry the light
 *Do not run.* One shrine burns and the next has gone out. He takes the flame in his hands and carries it over the road to the nearest dark one. Running puts it out, so does water, so does rain if he has no cloak. By night it is all the light he has, and things keep their distance from it.
+Where no other shrine lies within 900 m a dead lamp on a post by the way takes its place.
 **Each he lights stays lit,** and is seen from the one before. With the third a chain runs over the land. **Tales:** who walks with him for a while: a pilgrim who is always a little behind; a dog; the woman the shrine was built for. **After:** lamps along the road, for good; travellers on it by night. **Won:** with the third, nothing evil stops him on that road after dark, for as long as they burn. **Body:** none.
 
 ## 20. Natural arch: the hour of the light

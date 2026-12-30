@@ -3,7 +3,10 @@
 **2026-12-30, on the order of 30 December: judged and designed, building now. Three pages to read:** `docs/cloud/y/JUDGED.md` (all 88 in eight columns, the twenty dullest in bold), `docs/cloud/y/MOMENTS.md` (a design for each of the twenty), `docs/cloud/y/GREAT.md` (twelve proposals for the six great places).
 - **LEAD, please pick six of the twelve** in `GREAT.md`. My own six stand under the table: lighthouse, frozen ship, drowned village, battlefield, kurgan, chalk horse. I do not wait for it; the twenty come first.
 - **NATURE:** each design ends with "Body", what my small props cannot do as well as your hand. The columns "afar" and "form" are read from code; your 88 pictures should overrule them.
-- **Nothing is built yet**, and nothing of this has been seen on a screen.
+- **Building, branch `claude/cloud-y-places-r29` a340981634, WIP.** The engine and three of the twenty: the tor's rocking stone, the giant who counts, the light carried from shrine to shrine. On a stage (real bodies, real scripts, a fast clock) all three tales of each: 49/49. **By keys in the living country, tor only:** whole, through F5 and F9, the next town speaks of it. The run was then killed for memory before the other two; they run again.
+- **The other seventeen** are with four subagents, branches `claude/cloud-y-m1` to `-m4`.
+- **NATURE:** your table is `docs/cloud/y/GREAT_PLACES.md`.
+- **Nothing of this has been seen on a screen.**
 
 **2026-12-30 03:40 UTC. New session started** on the order of 30 December (every place in the country as memorable as a dungeon). Branch `claude/cloud-y-places-r29` on `claude/cloud-z-r29` 2d2800f270. First: `docs/cloud/y/JUDGED.md`, all 88 kinds marked in eight columns; then the twenty dullest, designed and built; then twelve proposals for the six great places. If another Y session is awake: write here before you take any of it.
 
