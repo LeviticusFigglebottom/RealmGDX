@@ -76,6 +76,7 @@ static func call_in(p: Dictionary, record: Dictionary) -> void:
 	if pk.is_empty():
 		return
 	pk["species"] = BODY
+	pk["escort"] = [0, 0]                    # (his fight is measured against him alone; what lives in the other rooms stays)
 	((p.mission as Dictionary).boss as Dictionary)["lord"] = {pieces = []}
 
 

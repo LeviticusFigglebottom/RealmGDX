@@ -127,6 +127,8 @@ func _stands() -> void:
 		if bl != null and bl.event != null:
 			for c: Vector3i in bl.reach:
 				near = minf(near, LordPieces._gap(LordPieces._box(bl.event.pieces.specs["p0"]), Vector3(c)) / 16.0)
+		var with_him := bl.best.occupants.filter(func(o: Dictionary) -> bool: return String(o.id) != bl.boss_id and bl.event.in_hall(o.cell as Vector3)).size() if bl != null and bl.event != null else -1
+		_ok(with_him == 0, "LH6 seed %d: he is alone in his hall" % w, "%d with him" % with_him)
 		_ok(bl != null and bl.event != null and bl.event.arriving == "still" and near < 1.0, "LH6 seed %d: his level stands, he waits in it, and there is a way to his pillars" % w, "level %d of %d, nearest %.2f m" % [lv + 1, (p.levels as Array).size(), near])
 		world.site_dungeons.unmount(2)
 	world.release()
