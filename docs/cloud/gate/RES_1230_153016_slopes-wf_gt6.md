@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_work_free, test_every_script_loads, test_slip_out, test_ledge, 15:31 UTC. **What is not named here is free.**
 
+**test_work_free on a7e630f3:** cut by the clock at 1500 s in WF3, with seven rows red before that: WF1 a player gets out of 5 of 9 notches and a townsman out of 8 of 9; WF2 a player and a townsman get out of the cleft whose lip is 3.2 m up, where they should stay; WF3 barrow, crypt and sewer are each "0 times against its walls", so nothing was pressed there and the row could not say anything. Not run on: a newer commit of the branch, 4feddf4f, is with GT7.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_work_free [--fixed-fps 60] | a7e630f3 | **CUT at 1501 s** | 1501 | 4.8 | 0 |
