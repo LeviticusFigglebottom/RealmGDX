@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 2 to come, 05:12 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 2 to come, 05:23 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_wild_country_places.again, test_wild_country_places.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_wild_country_places.again, test_wild_country_places.words_waited.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 170 of 183 rows run, 156 green, 14 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 13.
 
@@ -32,7 +32,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 - **Taken back from GT13, 04:49 UTC, as GT3 is free again: test_wild_country_places, test_story_anchor_reach, test_story_play_past_2, test_w_table_live.** test_war_march and test_stop_and_ask_tithe are done by GT10.
 - **test_wild_country_places** (taken back from GT13) WC5 and WC6, 6 of 8: at the farmstead and at a cairn E works, the card opens, a button does its thing; only the WORDS were empty when the test read them, at once after the walk. Green on earlier shas. A copy that reads them again after 12 frames, and 86ae59887, are queued.
 
-164 pass, 27 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+164 pass, 28 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_country_places.on_86ae5988, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -213,6 +213,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 | test_we_water_unit | PASS | 119 | 3.9 | 2 |
 | test_weather_lands | PASS | 52 | 3.0 | 2 |
 | test_wild_country_places | **red** | 690 | 5.1 | 1 |
+| test_wild_country_places.on_86ae5988 | **red** | 680 | 4.9 | 1 |
 | test_wild_encounters_journey | PASS | 291 | 4.5 | 1 |
 | test_wild_nests | PASS | 39 | 3.0 | 2 |
 | test_wild_scenic_lands | PASS | 126 | 3.2 | 2 |
@@ -377,6 +378,12 @@ test_wild_country_places:
 FAIL WC5 the farmstead: its prompt, its card, a button changes something  [{ "prompt": "", "target": "places:wc:farmstead:474_180", "card": "card:The farmstead", "pressed": "help(ok) ", "changed": ["purse 130 -> 135"], "text": "Hard, honest work. You are paid 5 copper and offered a seat by the fire.", "dist": 8.2, "at": "(476.0, 27.0, 172.0)", "id": "wc:farmstead:474_180" }]
 FAIL WC6 a nature set piece (cairn): prompt, E, card, a button changes something  [{ "prompt": "", "target": "places:nat:cairn:419835", "card": "card:The cairn", "pressed": "add(ok) ", "changed": ["boons {  } -> { \"careful_step\": 1996 }"], "text": "Your stone sits well. Whoever comes after you in the snow will count one more. (Careful step: mud and snow hold you half as much.)", "kind": "cairn",
 PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 4, "tp": 0, "code": 0 } | FallNet respawns 0]
+```
+
+test_wild_country_places.on_86ae5988:
+```
+FAIL WC6 a nature set piece (cairn): prompt, E, card, a button changes something  [{ "prompt": "", "target": "places:nat:cairn:419835", "card": "card:The cairn", "pressed": "add(ok) ", "changed": ["boons {  } -> { \"careful_step\": 1996 }"], "text": "Your stone sits well. Whoever comes after you in the snow will count one more. (Careful step: mud and snow hold you half as much.)", "kind": "cairn",
+PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 3, "tp": 0, "code": 0 } | FallNet respawns 0]
 ```
 
 test_world_key_receivers_below:
