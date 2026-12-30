@@ -112,6 +112,8 @@ func _gone(pc: PlayerController, at: Vector3) -> bool:
 var _was_asked := 0.0
 var _was_arm := 0.0
 var _was_yaw := 0.0
+var _was_sf := 0.0
+var _was_foot := Vector3.ZERO
 
 
 func _asked(pc: PlayerController) -> float:
@@ -137,11 +139,13 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 		var now := pc.cam.global_position
 		if i > 0 and now.distance_to(was) > out.leap:
 			out.leap = now.distance_to(was)
-			out.leapt = "asked %.2f rad and arm %.2f m, a tick before %.2f and %.2f; yaw %.2f after %.2f, by %s" % [_asked(pc), pc.cam_hit_distance, _was_asked, _was_arm, pc.cam_yaw, _was_yaw, (now - was).snapped(Vector3.ONE * 0.01)]
+			out.leapt = "asked %.2f rad and arm %.2f m, a tick before %.2f and %.2f; yaw %.2f after %.2f, side step %.2f after %.2f, foot %s, by %s" % [_asked(pc), pc.cam_hit_distance, _was_asked, _was_arm, pc.cam_yaw, _was_yaw, float(pc.get(&"_wall_sf")), _was_sf, ((pc.get(&"_cam_root") as Node3D).global_position - _was_foot).snapped(Vector3.ONE * 0.01), (now - was).snapped(Vector3.ONE * 0.01)]
 		was = now
 		_was_asked = _asked(pc)
 		_was_arm = pc.cam_hit_distance
 		_was_yaw = pc.cam_yaw
+		_was_sf = float(pc.get(&"_wall_sf"))
+		_was_foot = (pc.get(&"_cam_root") as Node3D).global_position
 	var foe := _row["feet"] as Vector3
 	var side := pc.cam.global_basis.x * WIDE * 0.8
 	var asked: Array[Vector3] = [foe + Vector3(0, TALL * 0.95, 0), foe + side + Vector3(0, TALL * 0.75, 0), foe - side + Vector3(0, TALL * 0.75, 0), foe + Vector3(0, TALL * 0.55, 0), foe + Vector3(0, 0.1, 0)]

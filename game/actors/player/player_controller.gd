@@ -1562,6 +1562,7 @@ const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ce
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
 const WALL_AHEAD_S := 0.4           # so far ahead it looks where its arm is swinging, and comes in for what is there at
+const WALL_GRAZE := 0.05            # rad
 const WALL_IN_MPS := 10.0           # this pace
 const WALL_SWING_MPS := 11.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
 const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
@@ -1849,12 +1850,13 @@ func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3
 ## Before a big foe the lens looks ahead where its arm is swinging: what will be in the way there brings it in evenly, before it gets there
 ## (it came in by half a metre and more in one tick). `raw`: the room it has now; what it may be this tick.
 func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, want: Vector3, raw: float, eff_dt: float) -> float:
-	if not wall_view or _big <= 0.5 or not is_locked() or eff_dt <= 0.0 or absf(_yaw_speed) < 0.05:
+	if not wall_view or _big <= 0.5 or not is_locked() or eff_dt <= 0.0:
 		_wall_brake = 1.0
 		return raw
 	var least := raw
-	for ahead_s: float in [WALL_AHEAD_S * 0.5, WALL_AHEAD_S]:
-		var turn := Basis(Vector3.UP, _yaw_speed * ahead_s)
+	# (and a little to both sides always: along a wall a hundredth of a turn is half a metre of arm)
+	for by: float in [_yaw_speed * WALL_AHEAD_S * 0.5, _yaw_speed * WALL_AHEAD_S, WALL_GRAZE, -WALL_GRAZE]:
+		var turn := Basis(Vector3.UP, by)
 		var from := feet + turn * (pivot - feet)
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from)
 		_tp_probe_query.motion = turn * want
@@ -1868,6 +1870,7 @@ func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, w
 var _yaw_speed := 0.0          # rad/s the locked view is turning
 var _yaw_before := 0.0
 var _wall_brake := 1.0
+var _wall_sf := 1.0
 
 
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
@@ -2242,6 +2245,17 @@ func update_camera(dt: float = -1.0) -> void:
 		var sf := 1.0
 		if sr.size() == 2 and float(sr[0]) < 1.0:
 			sf = maxf(0.0, float(sr[0]) - (WALL_UNDER_M / shoulder_vec.length() if wall_view else 0.0))
+		if wall_view and _big > 0.5 and not snap:
+			# Out to the side evenly; in as evenly, unless that would leave the arm's foot in the stone.
+			var step := WALL_IN_MPS * eff_dt / shoulder_vec.length()
+			var eased := move_toward(_wall_sf, sf, step)
+			if eased > sf:
+				_tp_guard_query.exclude = _tp_probe_query.exclude
+				_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
+				if not space.intersect_shape(_tp_guard_query, 1).is_empty():
+					eased = sf
+			sf = eased
+		_wall_sf = sf
 		pivot += shoulder_vec * sf
 
 	# 6. Boom: sphere-cast back from the pivot on world collision only.
