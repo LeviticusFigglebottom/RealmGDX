@@ -1,6 +1,6 @@
-# Result 1230_154109_worldgen_gt4 (part, 15:55 UTC, 2 to come)
+# Result 1230_154109_worldgen_gt4 (part, 15:57 UTC, 1 to come)
 - branch: claude/prod-worldgen-four-try2; run on f32e8a6f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has: the tool zz_9.gd (done, below), test_wall_grain (done, below), test_quarter_edge, test_settlement_looks (to come).** What is not named here is free.
 
@@ -106,6 +106,7 @@ WALL GRAIN: 2 FAILED
 |---|---|---|---|---|---|---|---|
 | zz_9 tool | - | PASS | 359 | 3.2 | 0 | - | f32e8a6f |
 | test_wall_grain | - | RED (exit 1) | 198 | 3.0 | 0 | - | f32e8a6f |
+| test_quarter_edge | - | PASS | 100 | 3.0 | 0 | - | f32e8a6f |
 
 test_wall_grain, the failing lines:
 ```
@@ -113,4 +114,4 @@ FAIL WG2 no speckle up a wall ["cottage of the imperial: 0.004 of 0.001"]
 FAIL WG3 without the pass 4 of 7 kinds are speckled
 ```
 
-To come: test_quarter_edge, test_settlement_looks
+To come: test_settlement_looks
