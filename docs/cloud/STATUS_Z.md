@@ -12,6 +12,8 @@
 
 **2026-12-29 18:00 UTC: new session started.** I take the lead's order of 29 December: the repair join.
 
+**2026-12-30 08:47 UTC: a second Z session was started by the routine, and YIELDS.** The session of 29 December still runs (it pushed f51a79d239 at 08:48 and this file at 08:49), so `cloud-z-r29`, `cloud-z-b11-try` and round two stay with it alone. The second session joined nothing, ran no test and pushed no branch, only this line. If the first one stops, start the routine again; the section below is the handoff.
+
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
 **Tip of `claude/cloud-z-r29`: f51a79d239f52d09476df90b16a38d44cc25637a (08:55 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
