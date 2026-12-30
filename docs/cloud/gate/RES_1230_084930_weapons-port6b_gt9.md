@@ -1,6 +1,6 @@
 # Result 1230_084930_weapons-port6b_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
@@ -13,6 +13,7 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
 |---|---|---|---|---|---|
 | test_big_foe_camera | a5859c32 | **FAIL** rc=53 | 78 | 3.2 | 0 |
 | test_brace | a5859c32 | pass | 86 | 3.3 | 0 |
+| test_db_boss_answers | a5859c32 | **FAIL** rc=1 | 1119 | 3.9 | 0 |
 | test_db_bosses_unit | a5859c32 | **FAIL** rc=1 | 66 | 3.5 | 0 |
 | test_quarter | a5859c32 | pass | 48 | 3.5 | 0 |
 | test_throwing [--fixed-fps 60] | a5859c32 | pass | 151 | 4.6 | 0 |
@@ -62,6 +63,12 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
   [FAIL] BC1 :: revenant_soldier x1.35 (sapper_captain), 2.31 m, hall: hidden 7 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
   [FAIL] BC1 :: smugglers x1.35 (smuggler_queen), 2.34 m, hall: hidden 7 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
   [FAIL] BC1 :: wreckers x1.35 (smuggler_queen), 2.32 m, hall: hidden 6 (a moment 8), outside 0 of 216 free rear2 weapon_l 0.6 side -1 hidden at 0.8 m; free rear2 weapon_l 0.8 side -1 hidden at 0.8 m; free rear2 weapon_l 1.0 side -1 hidden at 0.8 m; free rear2 weapon_l 0.6 side 0 hidden at 0.8 m; 
+```
+
+**test_db_boss_answers** @ a5859c32 (rc=1, 1119 s)
+```
+  [FAIL] BA2 every blow can be dodged, a gaze turned from -- ["bone_lich/2 gaze"]
+SUMMARY: 8/9 PASS, 1 FAIL
 ```
 
 **test_db_bosses_unit** @ a5859c32 (rc=1, 66 s)
