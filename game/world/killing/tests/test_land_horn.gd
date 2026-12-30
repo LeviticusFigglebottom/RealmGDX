@@ -87,14 +87,14 @@ func _run() -> void:
 		if most > 0 and lf.rows.values().any(func(r: Dictionary) -> bool: return bool(r.get("neighbour", false)) and bool(r["f"]["aggro"])):
 			kids += lf.rows.values().filter(func(r: Dictionary) -> bool: return (r["a"] as ValleyResidents.Agent).age == "child").size()
 			break
-	c.gate("LH2", down and most > 0 and bool(lf.horn.on.get("blown", false)), "the alarm is raised and neighbours come", "%d of them, said: %s" % [most, lf.horn.last_said])
+	c.gate("LH2", down and most > 0 and bool(lf.horn.on.get("blown", false)), "the alarm is raised and neighbours come", "%d of them, said: %s, %s" % [most, lf.horn.last_said, str(lf.horn.on.keys().map(func(k: String) -> Variant: return [k, lf.horn.on[k]] if k != "tw" else k))])
 	for _i in 60 * 40:                          # he stands still, his hands down
 		await _physics(1)
 		_hero().vitals.hp = _hero().vitals.max_hp
 		if lf.horn.card_open():
 			break
 	var purse: int = c.purse()
-	var words: String = c.card_text()
+	var words: String = c.card_text() if lf.horn.card_open() else ""
 	c.gate("LH3", lf.horn.card_open() and words.contains("raised your hand"), "he stands still, and the oldest of the place speaks", words.left(400))
 	var paid: bool = await c.D.click("pay")
 	await c.D.frames(6)
@@ -110,7 +110,7 @@ func _run() -> void:
 		_hero().vitals.hp = _hero().vitals.max_hp
 		if lf.horn.card_open():
 			break
-	words = c.card_text()
+	words = c.card_text() if lf.horn.card_open() else ""
 	c.gate("LH4", lf.horn.card_open() and words.contains("Go with them") and not words.contains("Lay down"), "for a life no price is named", words.left(400))
 	await c.D.click("go")
 	await c.D.frames(4)

@@ -221,7 +221,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 				_talked_of(d, "blood" if bool(d["named"]) else "slain")
 	super._alarm(rec, victim, killing)
 	var v: SettlementCrowd.Agent = folk.figures.get(victim.key)
-	if v != null and v.town != null and not (rec.get("witnesses", []) as Array).is_empty():
+	if v != null and v.town != null and (not killing or not (rec.get("witnesses", []) as Array).is_empty()):      # who lives cries out themselves
 		horn.raise(v.town, victim, int(rec.get("event", 0)), killing)
 
 

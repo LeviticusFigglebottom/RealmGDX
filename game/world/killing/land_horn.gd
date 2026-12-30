@@ -50,7 +50,7 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 		men.clear()
 	var best: ValleyResidents.Agent = null
 	var at := spot(tw)
-	for a: ValleyResidents.Agent in _free(tw):
+	for a: ValleyResidents.Agent in _free(tw):          # who only runs from him runs there instead; whoever is within has heard the cry
 		if a != victim and a.age != "child" and (best == null or a.pos.distance_squared_to(at) < best.pos.distance_squared_to(at)):
 			best = a
 	if best == null:
@@ -60,12 +60,18 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 	f._run(best, Vector2(at.x, at.z), "horn")
 
 
-## Whoever of `tw` is out of doors and in nobody's hand.
+## Whoever of `tw` is in nobody's hand: out of doors, running from him, or at home within hearing.
 func _free(tw: SettlementCrowd.Town) -> Array:
 	var f := _f()
 	return f.folk.agents.filter(func(a: ValleyResidents.Agent) -> bool:
 		var c: SettlementCrowd.Agent = f.folk.figures.get(a.key)
-		return c != null and c.town == tw and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not a.summoned and not f.rows.has(a.eid) and not f.runs.has(a.eid))
+		return c != null and c.town == tw and not a.summoned and not f.rows.has(a.eid) and not f.folk.hides(a.key) \
+				and (not f.runs.has(a.eid) or String(f.runs[a.eid]["what"]) == "away") and (a.phase != ValleyResidents.PH_INDOORS or not _lost(c)))
+
+
+## Whoever is nowhere today (dead, or missing) is not at home either.
+static func _lost(c: SettlementCrowd.Agent) -> bool:
+	return c.place_kind in ["lost", "abroad", "lodging"]
 
 
 ## Where they raise it: the well, else the middle of the place.
@@ -102,6 +108,8 @@ func blown() -> void:
 				f._turn_on_him(r)
 				f._say(a, "neighbour", 3)
 				continue
+		if a.phase == ValleyResidents.PH_INDOORS:
+			continue
 		var door: Vector2 = f.folk.places.home(String(a.person["home"]))["door"]
 		f._run(a, door, "home")
 
