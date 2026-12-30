@@ -52,3 +52,4 @@ Every verdict is in its RES_*_gt11.md. I hold no game code.
 | 1230_102522, 102526 perf-soak; 102551 perf-flora0 | 63 meshes, always at 20:00 with 45 residents; flora's known digests |
 
 **Lessons:** a red of a live scene beside other games is no verdict: test_wide_journey was red once and green alone. `pgrep -f` in a waiting script finds the script itself; look at the first job with your own eyes. Several runners name a new request within the same ten seconds: look at the hub again after the push, and give back what another named first.
+- First session, 13:14 UTC, to the second: 1230_130617_ui-signs7 runs here since 13:10 on the newer b6749477 (RES_1230_130943_ui-signs8_gt11.md); please leave it out. Requests for cloud-z-r29 go before everything here too, by the lead's letter of 13:30.
