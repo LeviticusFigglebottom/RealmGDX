@@ -214,9 +214,20 @@ func _far(to: Vector3) -> float:
 	return Vector2(to.x - q.x, to.z - q.z).length()
 
 
+## Out of the Flagon's hall he goes by its door, not at the wall that stands before what he wants.
+func _out_of_the_hall(to: Vector3) -> void:
+	var ls := v.world.landscape
+	if not FlagonDoor.of(v).own_hall() or v._in_dungeon or not bool(ls.call(&"in_tavern", v.player_actor.global_position)) or bool(ls.call(&"in_tavern", to)):
+		return
+	var e := FlagonDoor.of(v).entry()
+	await p.walk_keys((e["door"] as Vector3) - (e["out_dir"] as Vector3) * 1.4, 0.5, 8.0)
+	await p.walk_keys((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.0, 0.5, 5.0)
+
+
 ## Walks there by keys; set down 6 m short when it is more than 45 m off and `walk` is not asked.
 func come(to: Vector3, stop: float, walk := false) -> void:
 	p.stop_on_prompt = false
+	await _out_of_the_hall(to)
 	if not walk and _far(to) > 45.0:
 		var q := v.player_actor.global_position
 		var d := Vector3(q.x - to.x, 0, q.z - to.z).normalized()

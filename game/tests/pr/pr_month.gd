@@ -103,6 +103,7 @@ func labour(place: String, tool_id: String, act: String, stamina: float, until: 
 	_for("work")
 	var gave := 0
 	var dry := 0
+	var said := ""
 	if tool_id != "" and not land.has_tool(v.local_slot, tool_id):
 		if not await land_card(place) or not offered("buy:" + tool_id):
 			did("I could not get a %s (purse %d)." % [tool_id, p.purse()])
@@ -120,6 +121,9 @@ func labour(place: String, tool_id: String, act: String, stamina: float, until: 
 		var r := await pick(act)
 		var n := maxi(int(r.get("caught", 0)), int(r.get("qty", 0)))
 		gave += int(n > 0)
+		if n == 0 and String(r.get("line", "")) == said:
+			break                       # told twice in the same words that there is nothing left: he goes
+		said = String(r.get("line", ""))
 		dry = 0 if n > 0 else dry + 1
 	await close()
 	did("Work at the %s: it gave something %d times." % [place, gave])
@@ -562,7 +566,8 @@ func _run() -> void:
 		if d % 4 == 1:
 			await read_square(true)
 		match kind:
-			"worker": await work_day(d)
+			"worker":
+				await work_day(d)
 			"fighter": await fight_day(d)
 			"trader": await trade_day(d)
 		_for("evening")
