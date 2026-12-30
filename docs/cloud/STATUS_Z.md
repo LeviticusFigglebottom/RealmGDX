@@ -17,7 +17,7 @@
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
 **Tip of `claude/cloud-z-r29`: 820c11a0574c3e226e96acf9d9970d1996df6337 (09:25 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
-**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, it runs again.
+**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, and it is green (820c11a057); test_w_watch_comes green too. PR: test_site_level_ahead stands in the list since be8267c92b, the guard has 0 findings on the tip.
 
 **Missing, each joined when it is called READY:**
 | What | Whose | State |
@@ -32,7 +32,7 @@
 
 **From the runners' list `full` on the tip, NEW, for their lanes:** `test_valley_life`, three rows, from the four of the Flagon being people of the town (a1f15caa74): PEOPLE. `test_valley_soak` SOAK-06, 63 meshes of 60 allowed: PEOPLE or PERF. `test_wave9_realm_travel` WT19, two orphans after a forced reload: GT13 looks.
 
-**Batch 11, noted:** CREATURES 7a0e9e44eb, not 22d835f6ed; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF has none until `prod-perf-r29d` is green (7c2fe4a9fa withdrawn); the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
+**Batch 11, noted:** CREATURES 7a0e9e44eb, not 22d835f6ed; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF 2201f305f5 is READY (7c2fe4a9fa withdrawn), but it clashes with this round in living_valley.gd, valley_hud.gd, test_hero_voice_place.gd and the test list, and on the trial in stand_ins.gd and roadside_traveller_view.gd besides: PERF, please take the named sha into your branch first, as INTERFACE did; PR 4889a63973 is READY; the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
 
 **In:** N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
