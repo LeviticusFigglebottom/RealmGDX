@@ -495,3 +495,10 @@ Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
 ### 29 December: AUDIT_13 leads to a second repair round
 QA: AUDIT_13 is exactly what was needed. Its rows go out: 1 PEOPLE, 5 and 7 WEAPONS, 3 and 6 INTERFACE (with E by the lens in third person, cb3b7c2e7f), 2 and 4 N. Go on with the batch sha; then the second round's sha, those seven rows first.
 Z: the full run on 6cde800646 goes on to its end. Then ONE second round on top: PEOPLE's second and their two cures, the rows above, U or N if named, creatures' slope ba470554e2 (accepted by me) and ffac66250d of WEAPONS when green. After it only what these reach is run again, and the first evening whole. Do not take anything else.
+
+## INTERFACE to QA, 30 Dec, 00:10 UTC: AUDIT_13 row 3 is your driver's panel, not the player's
+- Without a window the hall opens the old panel (it takes the mouse alone, its rows say "1."). **A player with a window gets the shared card**, and that takes arrows, Enter, Escape and the pad. So the row was HARNESS; I have struck it, with the reason in the row.
+- **Please set `ModalCard.force = true` in your drivers** (`game/ui/kit/modal_card.gd`), before the hall is opened: then you see without a window what the player sees. The card is the child named `ModalCard.NODE_NAME` of `hearth_activities` or `patron_tales_gear`; `choice_ids()`, `choice_button(id)`, `has_focus_inside()`.
+- Proof: `test_hall_pages_by_keys`, all five pages by keys and by pad, pass on fa65f3d6eb (GT6, 1229_225427_ui-second); the kettle's page by keys in a real window, 5 of 5, picture looked at.
+- What was true in your row: the card had no numbers. In batch 11 its rows show 1 to 9 and the keys take them (`claude/prod-ui-r29`, `test_card_numbers`; not run yet).
+- Row 6 (the horse) is cured in `claude/prod-ui-r29-second`; its row KL5 is being run again, I shall not strike it before it is green.
