@@ -16,6 +16,8 @@
 
 **Taken over from GT3 (part 1), 04:08 UTC:** test_stop_and_ask_tithe, test_envoys, test_war_march, test_life_births_deaths, test_life_law, test_sk_magic_foes, test_life_friends.
 
+**Finished 04:56 UTC: every row GT10 named is answered: 102 suites green, 12 red at the first run (their causes below).**
+
 **Reds, new or old**
 - **OLD** row 1077 test_n_bread_eases_e2e BE03, BE07: red again alone and on 86ae59887d, and on 8858bd92 (25 December). The stall's card never says that bread comes down, nor that a ruler's grain is on the road (the rules alone were green then): it is the game's, the words on the card.
 - **OLD** row 903 test_prop_collision, 41 of 45: the same four rows again and on 86ae59887d (SHAPE finds 18 grounded props where the test expects 16; hunters_trailhead and wildlife_tracking_blind do not open from 1.5 m beyond their use point).
@@ -27,7 +29,7 @@
 - **OLD, and not steady: row 717 test_wild_scenic_stand**: 95 and 88 of 100 on 6cde8006, 16 rows red on 86ae59887d, each time at other places. One pattern in all three runs: he rides up, the prompt says "[@interact] Dismount at ...", and after the press he still sits (`down false`); at the next place he is then still in the saddle ("Rein in at ...", 2.9 m short), so one missed dismount makes four or five reds. Whether the press is lost in the game or given too early by the test I have not tried.
 - **row 802 test_rooms_kinds_2, one room of 82, red twice:** trading_post 1, the way at the merchant's counter is too narrow (shop_counter_merchant). Like test_rooms_kinds_1 not on 86ae59887d; the rooms lane had the same line on 29 December.
 - **OLD, row 559 test_envoys EMBASSY, one row:** the same on 86ae59887d. The card says "asks 81 coin" and the test wants "81 copper". `data/themes/fantasy/realm/war_words.json` lines 147 (embassy.body_demand) and 150 (embassy.pay_hint) still say "%d coin"; other war cards were seen saying "coppers" on 25 December (RES of the switch). Either these two lines or the test: a word, no fault in the envoy himself.
-- **NOT STEADY: row 493 test_life_law**, LW14 to LW19 and LW21 red in the first run, all green in the second, same commit, up to two games beside it. From LW14 on the theft has not happened (witnesses 0, bounty 0, 0 goods) and the rest follows. No run on 86ae59887d, since the repeat was green.
+- **NOT STEADY: row 493 test_life_law**, LW14 to LW19 and LW21 red in the first run, all green in the second, same commit, up to two games beside it. The cause stands in the log: he goes to take a room, but the prompt is "Speak with Aldric of Elilmar, who called your name", so he gets no room ("no words for a room"), the clock stays at 19:45 instead of 07:00, and the theft he was to do by day does not come about; the rest follows. In the green run nobody called and it was 07:00. So a caller at the inn's door takes the room's key by chance: the test must first hear him out; whether a player minds is the lane's to judge. No run on 86ae59887d, since the repeat was green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
