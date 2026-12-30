@@ -1537,6 +1537,7 @@ $godotSuites = @(
         @{ Name = "test_wild_monsters"; Script = "res://ai/tests/test_wild_monsters.gd" },
         @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
         @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
+        @{ Name = "test_creature_model_turns"; Script = "res://creatures/tests/test_creature_model_turns.gd" },
     @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
         @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
