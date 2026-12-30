@@ -1,5 +1,7 @@
 # Gauge: world events
 
+**Again on d972e8f90c (30 December, evening, six presets, seeds 1 to 3; `chronicle/` has not moved since the table below): no decree, election, trial, riot or flood in 18 histories of 300 years; plots in 0 of 3 histories of the Frontier and 1 of 3 of the Old Empire within a hundred years; longest stretch without a great event 8 years in the median, 13.2 at worst.**
+
 Measured on `claude/cloud-z-r29` 2d2800f270, 30 December 2026, by `python3 tools/gauges/world_events.py` (six minutes). "Known" counts the living notables who hold the event in memory. The run of 23 December on 533491564 is in this file's history.
 
 ## Against 23 December

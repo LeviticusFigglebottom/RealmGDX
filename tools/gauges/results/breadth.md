@@ -1,5 +1,7 @@
 # Gauge: breadth
 
+**Again on d972e8f90c (30 December, evening, six presets at seed 1; tables in `breadth_d972e8f90c.md`): the same world.** Of 26 kinds of thing counted, three cells moved: in the Old Empire five kinds of event are in reach where it was two and one quarrel where it was none; in the Dark Age one shop is out of reach. Still 7 of 11 peoples, every city and capital, 62 of 68 written spells and 52 of 88 kinds of place stand in none of the six countries (each country holds 38 to 47 kinds). What follows is of the morning, on 2d2800f270.
+
 Measured on `claude/cloud-z-r29` 2d2800f270, 30 December 2026: six presets at seed 1 and the Old Empire at seeds 1 to 4, nine worlds, 30 days each, begun as a new player's journey (the near country, the Flagon's own hall). Headless Linux: nothing here is about looks. The run of 23 December (533491564, 28 worlds, the country off and on) is in this file's history.
 
     python3 tools/gauges/breadth.py --seeds 1-4   this table: 40 minutes with one Godot (a world is four to six minutes while the shipped caches are stale)
