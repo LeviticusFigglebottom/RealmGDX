@@ -357,7 +357,7 @@ func _go() -> void:
 	var adrift := far_names.filter(func(f: Array) -> bool: return (f[0] as Vector2).x >= 700.0)
 	u.check(adrift.size() * 10 <= sheets * 2 / 3, "CM17: the quest's name stands by its banner: %d of %d far off (and %d of %d on the smallest frame)" % [adrift.size(), sheets * 2 / 3, far_names.size() - adrift.size(), sheets / 3], adrift)
 
-	# CM15: the whole country fills its frame, the legend stands beside it; near, all is as it was
+	# CM15: the whole country fills its frame, the legend stands beside it; near too
 	page.set_zoom_mode(MapScreen.ZOOM_WORLD)
 	await _frames(6)
 	var land: Vector2 = canvas.call(&"to_canvas", Vector2(half, half)) - canvas.call(&"to_canvas", Vector2(-half, -half))
@@ -367,7 +367,15 @@ func _go() -> void:
 		"CM15: the whole country fills its frame, its legend beside it", [canvas.size, land, legend.get_global_rect(), canvas.get_global_rect()])
 	page.set_zoom_mode(MapScreen.ZOOM_LOCAL)
 	await _frames(6)
-	u.check(canvas.size.x > canvas.size.y * 1.6 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15: near, the chart has the breadth and its legend below", [canvas.size, legend.get_global_rect()])
+	var near := canvas.size
+	u.check(near.x > near.y * 1.2 and legend.get_global_rect().position.x >= canvas.get_global_rect().end.x, "CM15: near, the legend stands beside the chart as well", [near, legend.get_global_rect()])
+	MapScreen.planted_legend_below = true
+	page.call(&"_shape_page")
+	await _frames(6)
+	u.check(canvas.size.y < near.y - 40.0 and legend.get_global_rect().position.y >= canvas.get_global_rect().end.y, "CM15 planted: under the chart it takes the paper's height", [near, canvas.size])
+	MapScreen.planted_legend_below = false
+	page.call(&"_shape_page")
+	await _frames(6)
 	await _until(func() -> bool: return canvas.get(&"_shown") == canvas.call(&"_target"), 5000)
 
 	# CM3

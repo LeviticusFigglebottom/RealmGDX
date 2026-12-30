@@ -11,6 +11,7 @@ const NEAR_M := 4.5
 const GONE_M := 8.0
 
 static var planted_forgets := false        # tests: as it was, nothing said and nothing marked
+static var planted_at_once := false        # tests: said at once, fight or no fight
 
 
 static func _stage(lv: Node, slot: int) -> SitePuzzleStage:
@@ -24,9 +25,27 @@ static func tick(lv: Node, slot: int) -> void:
 	var hud: Variant = lv.get(&"hud")
 	if st == null or not is_instance_valid(hud):
 		return
-	var told := line(st, int(lv.get(&"local_slot")), (lv.get(&"player_actor") as Node3D).global_position)
+	var told := due(st, int(lv.get(&"local_slot")), (lv.get(&"player_actor") as Node3D).global_position, bool((hud as Object).call(&"free_to_say")))
 	if told != "":
 		(hud as Object).call(&"show_toast", told)
+
+
+## `line`, held back until the HUD is `free` (the fight over, the room's name read), then once. Away from the riddle or with it solved
+## it is let go.
+static func due(st: SitePuzzleStage, who: int, at: Vector3, free: bool) -> String:
+	var held: Dictionary = st.get_meta(&"riddles_due", {})
+	var said := line(st, who, at)
+	if planted_at_once:
+		return said
+	if said != "":
+		held[who] = said
+	var by: Dictionary = st.get_meta(&"riddles_by", {})
+	var here := by.keys().any(func(k: String) -> bool: return k.begins_with("%d|" % who) and not bool(st.state_of(k.get_slice("|", 1)).solved))
+	var out := String(held.get(who, "")) if free and here else ""
+	if out != "" or not here:
+		held.erase(who)
+	st.set_meta(&"riddles_due", held)
+	return out
 
 
 ## Thing `id` ("<riddle>/<piece>", as nearest_use names it) was worked by player `who`: its sign is a look at the riddle.

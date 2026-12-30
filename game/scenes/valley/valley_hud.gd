@@ -1288,6 +1288,11 @@ func room_words(room: String, more: Array[String]) -> void:
 	_place_says = _room_said
 
 
+## Nothing is being said (what a place has to say of itself gives way) and no blade is at work: a line shown now stands alone.
+func free_to_say() -> bool:
+	return not in_the_thick() and _alone_s <= 0.0 and _toasts_waiting.is_empty() and (_status_toast_timer <= 0.0 or _status_toast_lbl.text == _place_says and _place_says != _room_said)
+
+
 func _place_goes_on() -> void:
 	if _place_words.is_empty() or _status_toast_timer > 0.0 or not _toasts_waiting.is_empty() or in_the_thick() or _alone_s > 0.0 or _status_toast_panel == null:
 		return

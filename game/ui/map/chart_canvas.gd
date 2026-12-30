@@ -14,6 +14,7 @@ const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a
 static var planted_pile := false
 const LAST: Array[String] = ["goal", "hero"]      # drawn over everything else, in this order
 const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
+const LAND_INK := 0.84                # the names of lands and woods: under a town's, but not sunk into the paper
 const LANDS_M := [420.0, 4200.0]       # so much land down the canvas: the lands and highroads say their names
 const WILD_NAMES_M := 800.0            # and names only nearer than this
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
@@ -957,7 +958,7 @@ func _draw_pen() -> void:
 		_pen.draw_rect(neat.grow(float(q[0])), Color(INK, 0.85), false, float(q[1]))
 	for l: Dictionary in land_rows():
 		var r: Rect2 = l["label"]
-		_write(_pen, name_font, Vector2(r.position.x + 4.0, r.position.y + 4.0 + name_font.get_ascent(int(l["px"]))), String(l["name"]), int(l["px"]), Color(INK, 0.62))
+		_write(_pen, name_font, Vector2(r.position.x + 4.0, r.position.y + 4.0 + name_font.get_ascent(int(l["px"]))), String(l["name"]), int(l["px"]), Color(INK, LAND_INK))
 	for w: Dictionary in layout():
 		if float(w.get("round", 0.0)) > float(w["h"]) * 0.7:
 			_draw_round(w["at"], float(w["round"]), RUBRIC if bool(w.get("peril", false)) else INK)
@@ -974,8 +975,9 @@ func _draw_pen() -> void:
 			var fpx := int(w["px"])
 			var lead := lead_of(w)
 			if not lead.is_empty():                   # the name found no room beside its sign: a fine line says whose it is
-				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 3.4, true)
-				_pen.draw_line(lead[0], lead[1], Color(INK, 0.85), 1.2, true)
+				var quest: bool = w["what"] == "goal"
+				_pen.draw_line(lead[0], lead[1], Color(HALO, 0.9), 6.0 if quest else 3.4, true)
+				_pen.draw_line(lead[0], lead[1], Color(INK, 1.0 if quest else 0.85), 2.4 if quest else 1.2, true)
 			if w["what"] == "goal":                   # a ribbon of the banner's own colour: a town's name is red, his quest's is not
 				_pen.draw_rect(l, Color(GILT, 0.8))
 				_pen.draw_rect(l, Color(INK, 0.8), false, 1.0)

@@ -1036,20 +1036,24 @@ func fold_column(on: bool) -> void:
 	_render_all()
 
 
-## Near, the chart has all the breadth beside the column and its legend below. The whole country is square: its frame is, the
-## legend stands beside it in a narrow strip, and what the frame leaves goes to the column. With the column folded away the
+## The legend stands beside the chart in a narrow strip, so that the paper has the page's height. The whole country is square: its
+## frame is, and what the frame leaves goes to the column. Near, the chart has all the breadth beside the two. With the column folded away the
 ## chart has all of it.
+static var planted_legend_below := false      # tests: the legend under the chart, as it was near
+
+
 func _shape_page() -> void:
 	var square := wants_window()
-	if square != _side.visible:
-		_side.visible = square
+	var beside := _chart.has("finer") and not planted_legend_below
+	if beside != _side.visible:
+		_side.visible = beside
 		for c: Control in [_legend_box, _keys_lbl]:
-			c.reparent(_side if square else _left)
+			c.reparent(_side if beside else _left)
 	_inspector_panel.visible = not _folded
 	_left.size_flags_horizontal = Control.SIZE_FILL if square and not _folded else Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if square else Control.SIZE_FILL
 	var wide := 0.0
-	if square:
+	if beside:
 		var side := 0.0
 		for c: Control in _legend_box.get_children():
 			side = maxf(side, c.get_combined_minimum_size().x)
