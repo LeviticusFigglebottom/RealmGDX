@@ -1,0 +1,264 @@
+{
+  "schema": "realm-story-line/1",
+  "id": "one_street",
+  "title": "Bread for One Street",
+  "again": {
+    "family": "town",
+    "cause": "hunger",
+    "_cause": "EK_FAMINE in the home town, or bread at its ceiling there, for 5 days or more",
+    "roles": {},
+    "args": []
+  },
+  "summary": "The baker has flour for one street for a week, or for the whole town till the day after tomorrow, and would like somebody else to say which.",
+  "orphan": "thin",
+  "roles": {
+    "baker": {
+      "rule": "artisan",
+      "fallback": "figure:townsfolk",
+      "label": "the baker"
+    },
+    "thief": {
+      "rule": "labourer",
+      "fallback": "figure:townsfolk",
+      "label": "somebody from the other street"
+    },
+    "elder": {
+      "rule": "elder",
+      "fallback": "figure:elder",
+      "label": "the oldest on the back lane"
+    }
+  },
+  "start": "flour",
+  "stages": {
+    "flour": {
+      "act": 1,
+      "at": "granary",
+      "who": "baker",
+      "hours": "morning",
+      "title": "Six Sacks",
+      "journal": "{baker} has six sacks of flour left, and nobody else knows.",
+      "body": "{baker} shows you six sacks behind a curtain, and pulls the curtain to again, as if they were asleep. \"That's a week, for one street. Or it's the day after tomorrow, for everybody. And then it's nothing, for everybody.\" The fingers are white to the wrist, from habit. There's been no baking today. \"I've lain awake with it. If I decide, I've to live here afterwards. You could decide. You could leave.\"",
+      "choices": [
+        {
+          "id": "lane",
+          "text": "\"The back lane. That's where the children are.\"",
+          "hint": "Eleven children eat for a week. The other streets will smell it.",
+          "result": "\"I'll bake at night,\" says {baker}. \"With the shutters closed. As if you could shut a smell in.\"",
+          "next": "queue",
+          "set": {
+            "lane": 1
+          }
+        },
+        {
+          "id": "all",
+          "text": "\"Everybody. Thin.\"",
+          "hint": "Nobody is chosen and nobody is full. It buys two days for a cart to come.",
+          "result": "\"Thin,\" says {baker}, and looks at the sacks as you'd look at people. \"I can make it look like bread.\"",
+          "next": "queue",
+          "set": {
+            "thin": 1
+          }
+        },
+        {
+          "id": "buy",
+          "text": "Put money down. Buy grain from the next cart, for the town.",
+          "hint": "Fifty of your own copper, and it may only be a few sacks more.",
+          "result": "{baker} counts it twice and then, after thinking, a third time, more slowly. \"That's two sacks. That's two sacks! That's nobody's street. That's just bread.\"",
+          "next": "queue",
+          "cost": 50,
+          "set": {
+            "thin": 1,
+            "gave": 1
+          }
+        },
+        {
+          "id": "later",
+          "text": "Not today.",
+          "hint": "It will keep a day or two. Not longer.",
+          "stay": true
+        },
+        {
+          "id": "no",
+          "text": "\"It's your flour.\"",
+          "hint": "It is. You'll hear what became of it.",
+          "result": "\"Yes,\" says {baker}. \"That's what I was afraid of.\"",
+          "next": "end:refused"
+        }
+      ]
+    },
+    "queue": {
+      "act": 1,
+      "at": "cottage",
+      "who": "elder",
+      "wait_days": 1,
+      "hours": "morning",
+      "title": "Five People, Four Loaves",
+      "journal": "There's bread this morning, on the back lane. {baker} wants you to hand it out.",
+      "body": "{baker} has put the basket into your arms and gone to be busy somewhere else. There are more people than you'd been told, and they stand very straight, the way people stand who've decided not to push. {elder} is the last. {elder} has counted too, and got to the same number as you, and nods to you, as if to say: go on, child, begin.",
+      "choices": [
+        {
+          "id": "hand",
+          "text": "Begin.",
+          "hint": "You'll be one short.",
+          "result": "The basket's empty. {elder} looks into it, politely, as if it had been a pleasure to see it. \"Tomorrow, then,\" says {elder}. {elder} is eighty, and says 'tomorrow' like anybody else.",
+          "next": "night",
+          "hands": {
+            "at": "cottage",
+            "n": 4,
+            "model": "basket",
+            "prompt": "[@interact] Give out the next loaf",
+            "why": "hand out the bread on the back lane",
+            "begin": "The first holds out an apron.",
+            "steps": [
+              "\"It's warm!\" As if that were the point.",
+              "This one breaks it before turning round, and it's gone before the corner.",
+              "This one doesn't take it. \"Is it from the same as yesterday's? The good one?\" There was no bread yesterday.",
+              "The last. It's a small one. The child who gets it looks at the empty basket, and then at {elder}, and walks away fast."
+            ]
+          }
+        },
+        {
+          "id": "own",
+          "text": "Give {elder} what you've got in your own bag.",
+          "hint": "Your supper, and tomorrow's.",
+          "result": "{elder} takes it, breaks it, and gives you the bigger piece. There's no way to refuse that.",
+          "next": "night",
+          "cost": 6,
+          "set": {
+            "fed_elder": 1
+          }
+        },
+        {
+          "id": "cut",
+          "text": "Cut everything into five.",
+          "hint": "It's fair. Fair is a small piece.",
+          "result": "They watch the knife. You've never cut anything so carefully in your life, and still somebody says, quite softly, \"That one's bigger.\"",
+          "next": "night",
+          "set": {
+            "fair": 1
+          }
+        }
+      ]
+    },
+    "night": {
+      "act": 2,
+      "at": "granary",
+      "who": "thief",
+      "wait_days": 1,
+      "hours": "night",
+      "title": "Behind the Curtain",
+      "journal": "{baker} heard somebody at the back of the bakehouse, and doesn't want to call the watch yet.",
+      "body": "{thief} from the high street is sitting behind the curtain, on the last sack but one, with a knife in one hand and nothing in the other. The sack hasn't been cut. \"I can't do it,\" says {thief}. \"I've been here an hour. I've got it as far as the string.\" There's a small cough from outside, where somebody has been told to wait and to be quiet. \"That's my girl. She thinks I work here.\"",
+      "choices": [
+        {
+          "id": "work",
+          "text": "\"Then work here. {baker} needs somebody to carry.\"",
+          "hint": "One more mouth on the sacks. One more pair of hands, and one fewer with a knife.",
+          "result": "{baker} comes in with the lamp, looks at the string, and at the knife, and at the door with the cough behind it. \"Can you be here at two?\" says {baker}. \"In the morning? Every day?\"",
+          "next": "end:open"
+        },
+        {
+          "id": "half",
+          "text": "Cut the string yourself. Give them a bowlful, and let them go.",
+          "hint": "It isn't yours. {baker} will count.",
+          "result": "You hold the bag, {thief} holds the scoop, and it's quite hard to say who's stealing. In the morning {baker} counts, and looks at you, and counts again, and says it must have been mice.",
+          "next": "end:thin",
+          "set": {
+            "mice": 1
+          }
+        },
+        {
+          "id": "watch",
+          "text": "Call the watch.",
+          "hint": "The flour's safe, and everybody knows now that there is flour.",
+          "result": "They come with lanterns. The girl outside says, \"He works here,\" to each of them, one after another.",
+          "next": "end:barred",
+          "effects": [
+            {
+              "do": "mood",
+              "by": -2
+            }
+          ]
+        }
+      ],
+      "clock": {
+        "days": 2,
+        "next": "end:barred",
+        "text": "Somebody got in at the back of the bakehouse. {baker} has barred the door, and bakes for whoever knocks in a certain way."
+      }
+    }
+  },
+  "endings": {
+    "open": {
+      "title": "Two in the Morning",
+      "text": "There's a light in the bakehouse at two, and three people in it, one of them asleep on a sack. It's still too little. But it's too little for everybody, and nobody had to climb in for it.",
+      "later": "The one who sells the rolls, with the girl? Best baker's hand in the town. Came to it late, they say. By the back.",
+      "after": {
+        "at": "granary",
+        "who": "thief",
+        "title": "The String",
+        "body": "{thief} has flour up to both ears and is tying up a sack. \"I kept it,\" says {thief}. There's a bit of string round the wrist, with one strand cut through. \"She asked me what it's for. I said it's for remembering what time to get up.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "street.last",
+          "value": "open"
+        },
+        {
+          "do": "mood",
+          "by": 3
+        }
+      ]
+    },
+    "thin": {
+      "title": "Mice",
+      "text": "The flour lasted until the day after the day after tomorrow, which is one more than anybody had counted on. Then a cart came. {baker} still says it was mice.",
+      "later": "That was the week we ate air with a crust on it. I've had worse, since, from full sacks.",
+      "after": {
+        "at": "granary",
+        "who": "baker",
+        "title": "For the Mice",
+        "body": "There's a saucer of flour on the bakehouse step. \"For the mice,\" says {baker}, very seriously. In the morning it's always empty, and washed."
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "street.last",
+          "value": "thin"
+        },
+        {
+          "do": "mood",
+          "by": 1
+        }
+      ]
+    },
+    "barred": {
+      "title": "A Certain Knock",
+      "text": "There's a bar on the bakehouse now. Those who know the knock have bread. By the end of the week everybody knows the knock, and the sacks are empty, and nobody will tell you who had the last one.",
+      "later": "You still hear it, on doors here. Two, and then one. People put down what they're doing, and then remember that it's over.",
+      "after": {
+        "at": "cottage",
+        "who": "elder",
+        "title": "Two, and Then One",
+        "body": "{elder} is knocking on the table, two, and then one, two, and then one. \"I never used it,\" says {elder}. \"I knew it. I had it from the children. I thought, if I go and knock, then I'm somebody who knocks.\""
+      },
+      "effects": [
+        {
+          "do": "mark",
+          "key": "street.last",
+          "value": "barred"
+        },
+        {
+          "do": "mood",
+          "by": -3
+        },
+        {
+          "do": "price",
+          "by": 400
+        }
+      ]
+    }
+  },
+  "adapt": []
+}
