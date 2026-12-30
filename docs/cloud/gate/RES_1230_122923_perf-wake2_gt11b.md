@@ -1,14 +1,13 @@
-# Result 1230_122923_perf-wake2_gt11b (part, 1 to come, 12:36 UTC, by GT11's second session)
+# Result 1230_122923_perf-wake2_gt11b (whole, 12:38 UTC, by GT11's second session)
 - branch: claude/prod-perf-wakediag-2 @ 19f8717b29; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 12:32 UTC: both runs, each alone on the box.
-
-Still to come: test_wake_probe~run2
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_wake_probe~run1 | 19f8717b29 | pass | 123 | 4.4 | 0 | 0 | 1 |
+| test_wake_probe~run2 | 19f8717b29 | pass | 99 | 4.5 | 0 | 0 | 1 |
 
 ### test_wake_probe~run1, run 1: the lines asked for (109)
 ```
@@ -121,4 +120,46 @@ WAKEPART f73 35 ms  physics 15 process 120  { "L.valley_companion_life.gd": 4.9,
 WAKEPART f74 35 ms  physics 15 process 120  {  }
 WAKEPART f75 80 ms  physics 15 process 120  { "VB.841": 42.9, "V.1241": 43.1, "L.valley_places.gd": 44.0, "L.town_life.gd": 5.8 }
 WAKEPART longest 133 at frame 21 of 75
+```
+
+### test_wake_probe~run2, run 1: the lines asked for (38)
+```
+WAKEPART --- barrow
+WAKEPART f15 33 ms  physics 7 process 615  {  }
+WAKEPART f18 30 ms  physics 7 process 615  { "H.1355": 23.6 }
+WAKEPART f22 63 ms  physics 7 process 615  {  }
+WAKEPART f24 71 ms  physics 7 process 615  { "L.valley_open_sky.gd": 14.0, "W.178": 9.4, "L.road_life.gd": 9.5, "L.town_life.gd": 13.2 }
+WAKEPART f58 39 ms  physics 8 process 61  { "O.184": 10.4, "L.valley_onward.gd": 11.4, "VB.841": 6.4, "V.1241": 6.5, "L.valley_places.gd": 8.3 }
+WAKEPART longest 71 at frame 24 of 75
+WAKEPART --- barrow
+WAKEPART f14 34 ms  physics 8 process 61  {  }
+WAKEPART f17 32 ms  physics 8 process 61  { "H.1355": 25.0 }
+WAKEPART f21 48 ms  physics 8 process 61  {  }
+WAKEPART f36 38 ms  physics 8 process 61  { "L.valley_open_sky.gd": 12.7, "W.178": 15.4, "L.road_life.gd": 15.4 }
+WAKEPART f51 31 ms  physics 7 process 101  { "L.valley_stories.gd": 4.1 }
+WAKEPART longest 48 at frame 21 of 74
+WAKEPART --- barrow
+WAKEPART f14 31 ms  physics 7 process 101  {  }
+WAKEPART f17 30 ms  physics 7 process 101  { "H.1355": 23.8 }
+WAKEPART f21 57 ms  physics 7 process 101  {  }
+WAKEPART f26 59 ms  physics 7 process 101  { "L.valley_open_sky.gd": 17.0, "W.178": 22.1, "L.road_life.gd": 22.2 }
+WAKEPART f34 25 ms  physics 2 process 98  {  }
+WAKEPART f41 29 ms  physics 2 process 98  { "L.town_life.gd": 12.7 }
+WAKEPART f42 25 ms  physics 2 process 98  { "V.1229": 6.2, "L.valley_places.gd": 6.2 }
+WAKEPART f67 35 ms  physics 2 process 98  { "L.valley_stories.gd": 4.7 }
+WAKEPART longest 59 at frame 26 of 74
+WAKEPART --- open
+WAKEPART f14 58 ms  physics 8 process 55  {  }
+WAKEPART f18 131 ms  physics 8 process 55  {  }
+WAKEPART f20 44 ms  physics 8 process 55  { "L.valley_open_sky.gd": 12.0, "W.178": 4.1, "L.road_life.gd": 4.2 }
+WAKEPART f25 39 ms  physics 8 process 55  { "VB.841": 8.8, "V.1241": 8.9, "L.valley_places.gd": 10.5 }
+WAKEPART longest 131 at frame 18 of 74
+WAKEPART --- open
+WAKEPART f14 30 ms  physics 9 process 125  {  }
+WAKEPART f18 39 ms  physics 9 process 125  {  }
+WAKEPART f23 31 ms  physics 9 process 125  { "VB.841": 12.3, "V.1241": 12.4, "L.valley_places.gd": 13.8 }
+WAKEPART f33 27 ms  physics 7 process 56  {  }
+WAKEPART f35 39 ms  physics 7 process 56  { "L.valley_open_sky.gd": 14.2, "W.178": 5.6, "L.road_life.gd": 5.6 }
+WAKEPART f74 56 ms  physics 7 process 56  { "VB.841": 35.9, "V.1241": 36.0, "L.valley_places.gd": 36.6 }
+WAKEPART longest 56 at frame 74 of 74
 ```
