@@ -1132,6 +1132,8 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 
 ## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
 func forget_toasts() -> void:
+	_while.clear()
+	_cries.clear()
 	_toasts_waiting.clear()
 	_place_words.clear()
 	_place_says = ""
@@ -1153,6 +1155,62 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
 	if left.is_empty():
 		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
+
+
+## A cry is heard now or not at all: it never waits its turn. What stands there unread steps back for it and is read on afterwards; a
+## second cry on the heels of the first is left to the voices.
+var _cries := {}                       # line -> true
+static var planted_cry_waits := false  # tests only: it waits like any other line
+
+
+func show_shout(msg: String, duration := 3.5) -> void:
+	if planted_cry_waits:
+		show_toast(msg, duration)
+		return
+	if _status_toast_panel == null or _alone_s > 0.0:
+		return
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+	var stands := Array(_status_toast_lbl.text.split("\n")) if _status_toast_timer > 0.0 else []
+	var unread := _toast_dur - _status_toast_timer < TOAST_READ_S
+	if stands.has(text) or in_the_thick() and (_said_in_fight.has(text) or unread and stands.any(func(l: String) -> bool: return _cries.has(l))):
+		return
+	if not in_the_thick():
+		for l: String in _cries.keys():
+			if not stands.has(l):
+				_cries.erase(l)
+	else:
+		_cries.clear()
+		if unread and not stands.is_empty():
+			for i in range(stands.size() - 1, -1, -1):
+				_said_in_fight.erase(stands[i])        # (not read yet: it may come again in this fight)
+				_toast_waits(stands[i], true)
+			_status_toast_timer = 0.0
+	_cries[text] = true
+	show_toast(msg, duration)
+
+
+## A line that is true only for a while: if it has to wait, `still` is asked when its turn comes, and it is said only if that holds.
+var _while := {}                       # line -> Callable -> bool
+
+
+func show_toast_while(msg: String, still: Callable, duration := 3.5) -> void:
+	for l: String in _while.keys():
+		if not _toasts_waiting.has(l):
+			_while.erase(l)
+	_while[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = still
+	show_toast(msg, duration)
+
+
+## The next line that waits and is still so ("" when none is left).
+func _next_waiting() -> String:
+	while not _toasts_waiting.is_empty():
+		var next: String = _toasts_waiting.pop_front()
+		_waits_since.erase(next)
+		var still: Variant = _while.get(next)
+		if still == null or planted_stale or (still as Callable).is_valid() and bool((still as Callable).call()):
+			return next
+		_while.erase(next)
+	return ""
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
@@ -1271,7 +1329,7 @@ static var planted_old_first := false        # tests only: in a fight the last w
 
 
 func _toast_waits(line: String, first := false) -> void:
-	if line == "" or _toasts_waiting.has(line):
+	if line == "" or _toasts_waiting.has(line) or _cries.has(line):
 		return
 	if planted_old_first:
 		_toasts_waiting.insert(0 if first else _toasts_waiting.size(), line)
@@ -1364,6 +1422,8 @@ func one_rows(text: String) -> Array[String]:
 
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
+	_while.clear()
+	_cries.clear()
 	_toasts_waiting.clear()
 	_waits_since.clear()
 	_place_words.clear()
@@ -1388,9 +1448,8 @@ func tick_hud_effects(dt: float) -> void:
 			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
-			var next: String = _toasts_waiting.pop_front()
-			_waits_since.erase(next)
+		var next := _next_waiting() if _status_toast_timer <= 0.0 else ""
+		if next != "":
 			show_toast(next)
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false

@@ -11,6 +11,8 @@ extends SceneTree
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
 ##   TW11 in a fight a cry waits its turn; whoever cried it and is dead by then is not heard; planted, as it was: the dead man calls
+##   TW12 a cry never waits: it is there at once, what stood unread comes again after it, a second cry on its heels is not kept
+##   TW13 a line that is true only for a while and is no longer so when its turn comes is not said; planted, it is
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -192,6 +194,38 @@ func _run() -> void:
 		else:
 			_ok(not _all(p).contains("Orin") and _all(p).contains("Wendel") and cries.size() == 1, "TW11 a dead man's cry that still waits is not said; the living man's is", str(p))
 	DeedsT.planted_dead_wait = false
+	for planted: bool in [false, true]:
+		HudT.planted_cry_waits = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		hud.show_toast("Marta saw you, and two others.")
+		hud.tick_hud_effects(0.1)
+		hud.show_shout("Orin: Guards! GUARDS!")
+		var at_once: bool = hud._status_toast_lbl.text.contains("Orin")
+		hud.tick_hud_effects(0.1)
+		hud.show_shout("Wendel: Murder!")
+		p = await _panels(hud)
+		var orin := p.filter(func(x: Array) -> bool: return String(x[0]).contains("Orin")).size()
+		if planted:
+			_ok(not at_once and orin == 1, "TW12 planted, as it was: the cry comes when its turn does", str(p))
+		else:
+			_ok(at_once and orin == 1 and _all(p).contains("Marta saw you") and not _all(p).contains("Wendel"), "TW12 a cry is there at once and never late; what it pushed aside is read after it", str(p))
+	HudT.planted_cry_waits = false
+	for planted: bool in [false, true]:
+		HudT.planted_stale = planted
+		hud.set_blade(false, 99.0)
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		var so := {"comes": true, "burns": true}
+		hud.show_toast("The door is barred.")
+		hud.tick_hud_effects(0.1)
+		hud.show_toast_while("Rusk of the watch is asking after you.", func() -> bool: return bool(so["comes"]))
+		hud.show_toast_while("The wind is carrying sparks.", func() -> bool: return bool(so["burns"]))
+		so["comes"] = false
+		p = await _panels(hud)
+		_ok(_all(p).contains("Rusk") == planted and _all(p).contains("sparks"), "TW13 %s" % ("planted: what is no longer so is said all the same" if planted else "what is no longer so when its turn comes is not said; what still is, is"), str(p))
+	HudT.planted_stale = false
 	hud.set_blade(false, 99.0)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()

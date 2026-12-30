@@ -157,6 +157,34 @@ func _toast(text: String) -> void:
 		hud.call(&"show_toast", text)
 
 
+## Said if it is still so when its turn comes (ValleyHud.show_toast_while).
+func _toast_while(text: String, still: Callable) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast_while"):
+		hud.call(&"show_toast_while", text, still)
+	else:
+		_toast(text)
+
+
+## Heard now or not at all (ValleyHud.show_shout).
+func _shout(text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_shout"):
+		hud.call(&"show_shout", text)
+	else:
+		_toast(text)
+
+
+## Whether what was told of the deed `rec` is so yet: who cried out has not died since, nor the guard who was to come.
+func _still_so(rec: Dictionary) -> bool:
+	var st: Object = _deeds().store
+	var hue := String(rec.get("hue_and_cry", ""))
+	var whom: Array = [int(st.person_by_key(StringName(hue)))] if hue != "" else []
+	if String(rec.get("kind", "")) != "Kill":
+		whom.append(int(rec.get("victim", 0)))
+	return whom.all(func(id: int) -> bool: return not st.persons.has(id) or (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) != 0)
+
+
 func _orchestrator() -> Object:
 	var o: Variant = valley.get(&"hud_orchestrator") if valley != null else null
 	return o if o != null and is_instance_valid(o) else null
@@ -941,7 +969,7 @@ func _done(rec: Dictionary, quiet := false) -> void:
 	if quiet:
 		pass
 	elif stand != "":
-		_toast(stand)
+		_toast_while(stand, _still_so.bind(rec))
 	elif not w.is_empty():
 		_toast(ScreenWords.w("valley.deeds_presenter.saw_you", {"deeds": _deeds().store.first_name(int(w[0]))}) + (ScreenWords.w("valley.deeds_presenter.so_did", {"count": VoiceWords.count(w.size() - 1, "other")}) if w.size() > 1 else ""))
 	var world: Variant = valley.get(&"world")
@@ -1006,6 +1034,8 @@ func _cry_words(rec: Dictionary) -> String:
 	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
 	if gid != 0 and gid == int(rec.get("victim", 0)):
 		return ""                            # it was done to him: he needs no cry
+	if gid != 0 and gid in (rec.get("witnesses", []) as Array):
+		return ScreenWords.w("valley.deeds_presenter.of_the_watch_saw_it", {"st": st.first_name(gid)})
 	if gid != 0:
 		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
@@ -1226,7 +1256,7 @@ func tick(dt: float) -> void:
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
 				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
-				_toast(cry)
+				_shout(cry)
 				_cries.append([int(l.speaker), cry])
 		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
@@ -1237,8 +1267,8 @@ func tick(dt: float) -> void:
 		pursuit.crowd = SettlementTalk.crowd_of(valley)
 		var we := WeWeatherLife.on(valley)
 		if bool(pursuit.tick(dt, dl, _residents(), pos, (we.eyes() if we != null else 1.0) * ValleyStealth.share(valley)).get("lost", false)):
-			var in_what := we.air() if we != null else ""
-			_toast(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"))        # cloud WE: fog, rain or the dark took you out of his sight
+			var in_what := we.air() if we != null and WeWeatherLife.room_of(valley, pos) == "" else ""
+			_toast_while(we.word("watch_lost").format([in_what]) if in_what != "" else ValleyStealth.word("watch_lost"), func() -> bool: return pursuit.guard_key == "")        # cloud WE: fog, rain or the dark took you out of his sight
 	_resist_grace = maxf(0.0, _resist_grace - dt)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
@@ -1278,7 +1308,8 @@ func tick(dt: float) -> void:
 		return
 	if _announced_arrest != int(g.cause) and bool(g.get("here", true)):
 		_announced_arrest = int(g.cause)
-		_toast(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}))
+		_toast_while(ScreenWords.w("valley.deeds_presenter.of_the_watch_is_asking_after", {"g": String(g.guard_name)}),
+			func() -> bool: return String(_deeds().arrest_goal(player_slot).get("guard_key", "")) == String(g.guard_key))
 	var bench := ValleyLawLife.of(valley)
 	if bench != null and bench.card_kind() == "court":
 		return                      # he stands before the bench: the watch waits for what it says
