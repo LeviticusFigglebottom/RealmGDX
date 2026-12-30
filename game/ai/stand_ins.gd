@@ -98,6 +98,7 @@ func send(id: String, way: PackedVector3Array, yaw: float, kind: StringName, hel
 	var walk := PathWalk.new()
 	walk.start(flat.slice(1), flat[0])
 	_hand(_people[id], brings)
+	(_people[id] as Dictionary).erase("yaw_to")             # the way turns him now
 	_people[id]["route"] = {"walk": walk, "way": way, "cum": cum, "yaw": yaw, "kind": kind, "held": held, "pace": pace}
 
 
@@ -132,6 +133,33 @@ func _walk_on(w: Dictionary, dt: float) -> void:
 	w["kind"] = r["kind"]
 	_hand(w, r["held"])
 	w.erase("route")
+
+
+func person_of(id: String) -> Dictionary:
+	return _people[id]["person"] if _people.has(id) else {}
+
+
+func yaw_of(id: String) -> float:
+	return float(_people[id]["yaw"]) if _people.has(id) else 0.0
+
+
+## On his feet, so that he can turn to somebody.
+func stands(id: String) -> bool:
+	return _people.has(id) and not StringName(_people[id]["kind"]) in ON_THE_GROUND
+
+
+## He stops where he is (spoken to), and goes on.
+func stand_still(id: String, on: bool) -> void:
+	if _people.has(id):
+		_people[id]["still"] = on
+		if on and on_way(id):
+			_people[id]["speed"] = 0.0
+
+
+## He looks that way (NAN: at whoever comes near, as always).
+func look(id: String, yaw: float) -> void:
+	if _people.has(id):
+		_people[id]["look_yaw"] = yaw
 
 
 ## The same place, other work.
@@ -255,7 +283,7 @@ func _culture() -> StringName:
 
 func _process(dt: float) -> void:
 	for id: String in _people:
-		if (_people[id] as Dictionary).has("route"):
+		if (_people[id] as Dictionary).has("route") and not bool((_people[id] as Dictionary).get("still", false)):
 			_walk_on(_people[id], dt)
 	if not shown():
 		return
@@ -313,7 +341,7 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 		rig.rotation.y = float(w["yaw"])
 		an.speed = float(w["speed"])
 		an.local_vel = Vector3(0, 0, an.speed)
-	var walks := w.has("route")
+	var walks := w.has("route") and not bool(w.get("still", false))
 	var kind: StringName = w["kind"]
 	if walks:
 		kind = &"carry" if w["held"] == &"basket" else (w["held"] if w["held"] in LOADED else &"")
@@ -330,7 +358,8 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 		kind = &"soak"
 	ResidentPoses.apply(pose, kind, 0.0 if kind == &"staff" and not walks else float(w["t"]), rig.leg_drop_m)      # (who stands does not swing it)
 	if d < LOOK_M and not walks:                                 # whoever comes up is looked at, as far as a neck turns
-		var to := wrapf(atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) - float(w["yaw"]), -PI, PI)
+		var at_yaw := float(w.get("look_yaw", NAN))
+		var to := wrapf((atan2(pp.x - (w["pos"] as Vector3).x, pp.z - (w["pos"] as Vector3).z) if is_nan(at_yaw) else at_yaw) - float(w["yaw"]), -PI, PI)
 		if absf(rad_to_deg(to)) < TURN_DEG * 1.6:
 			w["head"] = lerpf(float(w.get("head", 0.0)), clampf(rad_to_deg(to), -TURN_DEG, TURN_DEG), minf(1.0, dt * 4.0))
 			pose[&"head"] = Vector3((pose.get(&"head", Vector3.ZERO) as Vector3).x, deg_to_rad(float(w["head"])), 0.0)

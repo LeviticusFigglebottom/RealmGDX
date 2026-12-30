@@ -13,6 +13,7 @@ extends ResidentTalk
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
+const PlaceTalk := preload("res://people/place_talk.gd")
 const NODE_NAME := "ValleyTalk"
 const E := preload("res://people/people_enums.gd")
 ## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
@@ -158,6 +159,15 @@ func enter(a: ValleyResidents.Agent) -> int:
 	return _person_for({"key": a.key, "name": a.speaker, "role": String(a.person.get("role", "")), "age": a.age})
 
 
+## Speaks with one who is offered elsewhere (PlaceTalk): a candidate as _candidates gives them. True when the panel opened.
+func open_with(cand: Dictionary) -> bool:
+	var id := _person_for(cand)
+	if id == 0 or is_open():
+		return false
+	talking_key = String(cand.key)
+	return not talk_to(id).is_empty()
+
+
 func _person_for(cand: Dictionary) -> int:
 	var d := _deeds()
 	if d == null:
@@ -241,6 +251,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var npc := int(out.get("npc", 0))
 	if npc == 0 or bool(out.get("closed", false)):
 		return out
+	if PlaceTalk.is_one(_resident_key(npc)):
+		return PlaceTalk.decorate(self, out, npc, opening)
 	if _is_maud(npc):
 		if opening and _mounts() != null:
 			var lines: Array = out.get("lines", [])
@@ -305,6 +317,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = ValleyWaysDown.talk_decorate(self, out, npc, opening)  # cloud PR: old places under the hills, asked about and told of
 	out = ValleyFamily.of(host).decorate_talk(self, out, npc, opening)  # lane N family: the Court row, the household, remembrance
 	out = ValleyFriends.talk_decorate(self, out, npc)  # cloud X friends: "Will you come along with me?"
+	out = PlaceTalk.town_rows(self, out, npc)      # what one of the country's places waits for can be asked of the town
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
 		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
@@ -495,6 +508,8 @@ func _giver_rows(resp: Dictionary, npc: int, opening: bool) -> void:
 
 
 func _speaker_rig(npc: int) -> VoxelRig:
+	if PlaceTalk.is_one(_resident_key(npc)):
+		return PlaceTalk.rig(host, _resident_key(npc))
 	if _is_maud(npc) and _mounts() != null:
 		return _mounts().master_rig as VoxelRig
 	var r := _residents()
@@ -653,6 +668,8 @@ func _part_choice(choice: String) -> Dictionary:
 
 
 func _scene_choice(choice: String) -> Dictionary:
+	if choice.begins_with(PlaceTalk.PRE):
+		return PlaceTalk.choose(self, choice)
 	if choice.begins_with("arrest:"):
 		return _arrest_answer(choice.trim_prefix("arrest:"))
 	if choice.begins_with(TownDuty.PREFIX) or choice.begins_with(TownPenance.PREFIX): return _part_choice(choice)  # cloud PR: the day's work of one who serves; cloud CT: a word owed
@@ -834,6 +851,10 @@ func _speaker() -> Dictionary:
 		turn = deg_to_rad(5.0)           # she stands square to whoever she talks with
 		feet = rig.global_position if rig != null else feet
 		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
+	elif PlaceTalk.is_one(talking_key):
+		rig = PlaceTalk.rig(host, talking_key)
+		feet = rig.global_position if rig != null else feet
+		yaw = PlaceTalk.stands_to(host, talking_key, me.global_position)
 	else:
 		var a := r.agent(talking_key) if r != null else null
 		if a == null or a.rig == null or not a.drawn:
@@ -852,6 +873,8 @@ func _speaker() -> Dictionary:
 
 
 func _speaker_looks(yaw: float) -> void:
+	if PlaceTalk.is_one(talking_key):
+		PlaceTalk.looks(host, talking_key, yaw)
 	var r := _residents()
 	if r == null:
 		return
@@ -897,6 +920,8 @@ static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
 
 
 func _hold_begin() -> bool:
+	if PlaceTalk.is_one(held_key):
+		return PlaceTalk.hold(host, held_key, _player_body())
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null:
@@ -916,6 +941,10 @@ func _hold_begin() -> bool:
 
 
 func _hold_tick(dt: float) -> void:
+	if PlaceTalk.is_one(held_key):
+		if not PlaceTalk.hold(host, held_key, _player_body()):
+			held_key = ""
+		return
 	var r := _residents()
 	var a := r.agent(held_key) if r != null else null
 	if a == null or not _talk_slots(r, _held_eid).has(player_slot):
@@ -936,6 +965,9 @@ func _hold_tick(dt: float) -> void:
 
 
 func _hold_end() -> void:
+	if PlaceTalk.is_one(held_key):
+		PlaceTalk.let_go(host, held_key)
+		return
 	var r := _residents()
 	if r == null or not is_instance_valid(r) or _held_eid == 0:
 		_held_eid = 0

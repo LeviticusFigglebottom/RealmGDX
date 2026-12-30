@@ -412,7 +412,7 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 			herd.terrain = terrain
 			if made.get("ways") != null:
 				herd.floor_of = (made["ways"] as PlaceWays).floor_at
-			herd.way_of = func(from: Vector3, to: Vector3) -> PackedVector3Array: return _way(u, from, to)
+			herd.way_of = _way_at.bind(id)
 			u["herd"] = herd
 	u["beasts"] = []
 	if not bs.is_empty():
@@ -693,6 +693,8 @@ func _tend_folk(id: String, u: Dictionary, d: float) -> void:
 		_people = StandIns.make(self, "BodyPeople")
 		_people.host = get_parent()
 	for pid: String in folk.keys():
+		if _spoken.has(pid):
+			continue
 		var f: Dictionary = folk[pid]
 		if due.has(pid):
 			f["leaves"] = false
@@ -741,6 +743,53 @@ func folk_near(pos: Vector3) -> Array:
 	return out
 
 
+## Somebody of its people: who he is (StandIns.person), where he stands (INF: not there), his drawn body (null without a display).
+func folk_person(pid: String) -> Dictionary:
+	return _people.person_of(pid) if _people != null else {}
+
+
+func folk_pos(pid: String) -> Vector3:
+	return _people.pos_of(pid) if _people != null else Vector3.INF
+
+
+func folk_rig(pid: String) -> CrowdRig:
+	return _people.rig_of(pid) if _people != null else null
+
+
+var _spoken := {}                            # person id -> how he stood before he was spoken to: he stays while one speaks with him
+
+
+## Holds somebody still for a talk, turned to `to`; and lets him go back to his work.
+func hold_folk(pid: String, to: Vector3) -> bool:
+	if _people == null or not _people.has_person(pid):
+		return false
+	if not _spoken.has(pid):
+		_spoken[pid] = _people.yaw_of(pid)
+	_people.stand_still(pid, true)
+	if _people.stands(pid):
+		_people.turn(pid, StandIns.yaw_to(_people.pos_of(pid), to))
+	return true
+
+
+## Which way he stands or will stand to somebody at `to`.
+func folk_faces(pid: String, to: Vector3) -> float:
+	return StandIns.yaw_to(_people.pos_of(pid), to) if _people.stands(pid) else _people.yaw_of(pid)
+
+
+func let_folk(pid: String) -> void:
+	if _spoken.has(pid) and _people != null and _people.has_person(pid):
+		_people.stand_still(pid, false)
+		_people.look(pid, NAN)
+		if _people.stands(pid):
+			_people.turn(pid, float(_spoken[pid]))
+	_spoken.erase(pid)
+
+
+func folk_looks(pid: String, yaw: float) -> void:
+	if _people != null:
+		_people.look(pid, yaw)
+
+
 ## Who of its people is about at `id` now, by title: what a place says of "who is here" when it has no words of its own for it.
 func folk_about(id: String) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -757,6 +806,11 @@ func _unseen(at: Vector3) -> bool:
 ## Where somebody goes in or away: into the house of the one who lives there, else by the front.
 static func _out_by(spots: Array, pid: String) -> String:
 	return "inside" if "inside" in spots and not pid.contains("@") else FRONT
+
+
+## The way round what stands at the place `id`, for its herd.
+func _way_at(from: Vector3, to: Vector3, id: String) -> PackedVector3Array:
+	return _way(_up[id], from, to) if _up.has(id) else PackedVector3Array()
 
 
 func _way(u: Dictionary, from: Vector3, to: Vector3) -> PackedVector3Array:

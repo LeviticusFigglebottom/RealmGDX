@@ -169,7 +169,7 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 	var land: Dictionary = (doc().get("climates", {}) as Dictionary).get(String(look.recipe.get(&"climate", "")), {})
 	if String(look.recipe.get(&"calling", "")) in (land.get("not", []) as Array):
 		return
-	if not land.is_empty() and look.archetype != &"hero" and kit in CIVIL and not look.feature(&"sculpt", {}).get("own_clothes", false):
+	if not land.is_empty() and look.archetype != &"hero" and kit in CIVIL and not bool(look.feature(&"sculpt", {}).get("own_clothes", false)):
 		_for_land(sp, land, absi(look.seed))
 
 

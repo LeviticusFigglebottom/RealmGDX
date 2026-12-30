@@ -71,6 +71,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		bell.fill("rope", bell.cx, t - 1, bell.cz, bell.cx, t, bell.cz)
 		bell.cone(PoiCanvas.BRIGHT, bell.cx, bell.cz, t - 5, 5, 3.0, 1.2)
 		bell.fill(PoiCanvas.METAL, bell.cx, t - 7, bell.cz, bell.cx, t - 5, bell.cz)
+		B.at(c, "bell", c.cx + bp.x - 4, c.gy, c.cz + bp.y + 7)      # where a man rings it (the keeper's voice, place_voices.json)
 	Y.about(c, spec, c.rint(1, 4), ["boat", "line", "rack", "woodpile", "boulder", "shed", "butt", "pole", "coop", "bench", "stones", "bed"])
 	c.add_struct(ci - 24, ck - 24, ci + 24, ck + 24, c.gy, c.gy + hv, 0.7)
 

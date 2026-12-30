@@ -1108,6 +1108,7 @@ $godotSuites = @(
     # Who lives at a place of the open country: who, dressed how, the ways on foot (~1 min); in the country itself by keys (~10 min).
     @{ Name = "test_place_folk"; Script = "res://people/tests/test_place_folk.gd" },
     @{ Name = "test_place_folk_walk"; Script = "res://tests/wild/test_place_folk_walk.gd" },
+    @{ Name = "test_place_talk"; Script = "res://tests/wild/test_place_talk.gd" },
     @{ Name = "test_place_herd"; Script = "res://tests/wild/test_place_herd.gd" },
     @{ Name = "test_place_beasts"; Script = "res://tests/wild/test_place_beasts.gd" },
     @{ Name = "test_land_dress"; Script = "res://people/tests/test_land_dress.gd" },

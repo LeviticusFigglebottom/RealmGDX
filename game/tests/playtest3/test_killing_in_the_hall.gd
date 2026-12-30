@@ -286,6 +286,10 @@ func _one_door(planted: bool) -> void:
 					who = pair
 				held = held or were.has(pair) and d < 0.4
 		inside_s += 1.0 / 60.0 if held else 0.0
+		if k > 90 and tf.in_arms():
+			scared["armed"] = int(scared.get("armed", 0)) + 1
+			scared["goal"] = v.hud._goal_text
+			scared["told"] = int(scared.get("told", 0)) + int(v.hud._goal_text != "" and not v.hud._goal_on_card)
 		for x: Dictionary in run:
 			var p: ValleyResidents.Agent = x["a"]
 			if String(x["what"]) == "away" and float(x["v"]) > 1.0 and p.rig != null and p.rig.visible:
@@ -301,6 +305,7 @@ func _one_door(planted: bool) -> void:
 		var fell: Array = tf.cups.cups.slice(cups)
 		var lie := fell.filter(func(c: Dictionary) -> bool: return bool(c["still"]) and absf((c["node"] as Node3D).global_basis.z.normalized().y) < 0.1 and absf((c["node"] as Node3D).global_position.y - float(c["floor"])) < 0.1 and not _inside((c["node"] as Node3D).global_position))
 		ok("KH14", fell.size() == 1 and lie.size() == 1, "one of them still has a cup in the hand: it falls at the door and lies there", [fell, tf.cups.heard])
+		ok("KH15", int(scared.get("armed", 0)) > 60 and int(scared.get("told", 0)) == 0 and String(scared.get("goal", "")) != "", "while the hall is in arms no errand stands on the screen", scared)
 		ok("KH14", tf.tripped - trips == 1, "one trips, and only one", tf.tripped - trips)
 	var last: float = ran.values().max() if not ran.is_empty() else 0.0
 	var got := {"ran": ran.size(), "nearest_m": snappedf(nearest, 0.01), "who": who, "in_each_other_s": snappedf(inside_s, 0.1), "last_out_s": snappedf(last, 0.1)}

@@ -1122,7 +1122,9 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
 		for f: Dictionary in bodies.folk_near(pos):     # somebody of the place: he is spoken to, and has its card
-			out.append({"id": CAND + String(f["id"]) + FOLK + String(f["title"]), "pos": f["pos"], "reach": PoiBodyStand.TALK_M, "fixed": true, "bias_deg": -10.0})
+			out.append({"id": CAND + String(f["id"]) + FOLK + String(f["title"]) + WHO + String(f["person"]), "pos": f["pos"], "reach": PoiBodyStand.TALK_M, "fixed": true, "bias_deg": -10.0})
+		for v: Dictionary in PlaceTalk.things_near(self, lv, pos, PoiBodyStand.ACT_M):      # what somebody there has asked of him
+			out.append({"id": CAND + String(v["id"]), "pos": v["pos"], "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -25.0})
 	var has_thing := not at_thing.is_empty()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
@@ -1193,6 +1195,8 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const FOLK := "#folk:"
+const WHO := "#who:"
+const PlaceTalk := preload("res://people/place_talk.gd")      # the people of the places speak in the common talk panel
 const AT_THING_M := 1.0
 const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
@@ -1239,7 +1243,9 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			return "[@interact] " + String(own["text"])
 		return "[@interact] " + String(_choice_row(lv, id.get_slice(ACT, 0), id.get_slice(ACT, 1)).get("text", ""))
 	if id.contains(FOLK):
-		return "[@interact] Speak with " + id.get_slice(FOLK, 1)
+		return "[@interact] Speak with " + PlaceTalk.called(self, lv, id.get_slice(WHO, 1), id.get_slice(FOLK, 1).get_slice(WHO, 0))
+	if id.contains(PlaceTalk.AT):
+		return "[@interact] " + PlaceTalk.label_of(self, lv, id)
 	var vt := vantage_by_id(id)
 	if not vt.is_empty():
 		return "[@interact] " + String(vt.get("prompt", ""))
@@ -1261,7 +1267,12 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
 		choose(lv, String(own["id"]) if not own.is_empty() else id.get_slice(ACT, 1))
 		return true
+	if id.contains(PlaceTalk.AT):
+		PlaceTalk.use(self, lv, id)
+		return true
 	if id.contains(FOLK):
+		if PlaceTalk.open(self, lv, id.get_slice(WHO, 1)):
+			return true
 		open_card(lv, "place", id.get_slice(FOLK, 0), {})
 		return true
 	if not vantage_by_id(id).is_empty():
@@ -1928,8 +1939,9 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
+	var told := PlaceTalk.card_lines(self, lv, id)         # what he did for those who live there, and what came of it
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
-		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else "") + ("\n" + told if told != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
 	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
 	return card

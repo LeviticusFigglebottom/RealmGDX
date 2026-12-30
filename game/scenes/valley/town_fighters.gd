@@ -569,6 +569,20 @@ func row_by(body: Object) -> Dictionary:
 
 ## Is he fighting somebody else? Also for a moment after: a foe that reels, turns to another or has just gone down is no reason
 ## for the next cut of the same flurry to be meant for whoever stands beside.
+const ARMS_S := 8.0                   # after his last blow, or while one of the watch is at him
+
+
+## The town is in arms against him: no errand is told him now (ValleyFirstHour's goal line rests).
+func in_arms() -> bool:
+	if _t - _blow_at <= ARMS_S:
+		return true
+	for eid: int in rows:
+		var r: Dictionary = rows[eid]
+		if _is_guard(r["a"]) and String((r["f"] as Dictionary).get("state", "")) != "floored":
+			return true
+	return false
+
+
 func _in_a_fight_now(hero: RigActor) -> bool:
 	if _foe_at(hero.global_position):
 		_foe_seen = _t
