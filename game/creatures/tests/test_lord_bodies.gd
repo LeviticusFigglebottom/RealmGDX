@@ -84,6 +84,7 @@ func _run() -> void:
 	_measure_of_all()
 	_breathes()
 	_own_piece_and_blood()
+	_wounds()
 	_stone_that_stays()
 	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
@@ -746,3 +747,56 @@ func _own_piece_and_blood() -> void:
 	for i in 11:
 		steps[int(LordShow.blood_on(troll, i / 10.0) * 7.0 + 0.5)] = true
 	_ok("BLOOD", "the troll grows bloodier in steps and never red all over; the wolf does", LordShow.blood_on(troll, 1.0) <= 0.45 and steps.size() >= 4 and LordShow.blood_on(wolf, 1.0) == 1.0, "%.2f, %d steps" % [LordShow.blood_on(troll, 1.0), steps.size()])
+
+
+## A blow opens the body where the blade met it, in whatever pose it was, and the wound rides on that limb; what he carries does not bleed.
+const LordWounds := preload("res://creatures/lord_wounds.gd")
+
+func _wounds() -> void:
+	var lost: Array = []
+	var off: Array = []
+	var on_line := 0
+	var n := 0
+	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("creatures")):
+		var id := f.get_basename()
+		if not f.begins_with("boss_") or not LordShow.is_lord(CreatureLibrary.spec_of(id)):
+			continue
+		var model := CreatureLibrary.get_model(id, [])
+		var tall := float(CreatureLibrary.spec_of(id)["stature"]["height"])
+		var body := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 1.2), Vector3(3, 1, -2))
+		for clip: String in ["stand", "strike", "hurt"]:
+			var c := model.clip_index(clip)
+			if c < 0:
+				continue
+			for k in 6:
+				var dir := (body.basis * Vector3(sin(k * TAU / 6.0), 0.0, cos(k * TAU / 6.0))).normalized()
+				var at := body * Vector3(0.0, minf(1.3, tall * 0.55), 0.0) - dir * 1.0
+				var hit := LordWounds.find(model, body, c, 0.5, at, dir)
+				n += 1
+				if hit.is_empty():
+					lost.append("%s %s %d" % [id, clip, k])
+					continue
+				var there := body * (LordWounds.bone(model, int(hit.bone), c, 0.5) * (hit.at as Vector3))
+				on_line += int((there - at).cross(dir).length() < 0.02)
+				if (there - at).length() > tall * 2.2:
+					off.append("%s %s %d" % [id, clip, k])
+	_ok("WOUND", "a blow from any side finds its place on the body (%d blows)" % n, n > 300 and lost.is_empty(), "lost %s" % [lost.slice(0, 6)])
+	_ok("WOUND", "and that place is where the blade was, in the pose he had", off.is_empty() and on_line >= n * 0.6, "%s, %d of %d on the line of the blow" % [off.slice(0, 6), on_line, n])
+	var troll := CreatureLibrary.get_model("boss_pillar_troll", [])
+	var names := CreatureMotion.new(CreatureLibrary.spec_of("boss_pillar_troll")).names
+	var rec := {play = CreatureCrowd.Play.new()}
+	(rec.play as CreatureCrowd.Play).clip = troll.clip_index("stand_c")
+	var on_stone := 0
+	for k in 60:
+		var way := Vector3(sin(k * 0.7), -0.1, cos(k * 0.7)).normalized()
+		LordWounds.cut(rec, troll, Transform3D.IDENTITY, Vector3(0, 0.5 + 0.03 * k, 0) - way, way, Vector3.RIGHT, 0.07, 1.0)
+	for c: Dictionary in rec.cuts:
+		on_stone += int(names[int(c.bone)] == "drum")
+	_ok("WOUND", "sixty blows are six wounds, none on the pillar in his hand", (rec.cuts as Array).size() == LordWounds.MOST and on_stone == 0 and names.has("drum"), "%d, %d on stone" % [(rec.cuts as Array).size(), on_stone])
+	var node := MeshInstance3D.new()
+	var shown := LordWounds.show_on(node, rec, 9.0)
+	var first: Variant = node.get_instance_shader_parameter(&"wound0")
+	LordWounds.show_on(node, {}, 9.0)
+	_ok("WOUND", "they are told to what draws him, and the next one who is drawn there is whole; with wounds he has no pattern", shown == 6 and first is Vector4 and (first as Vector4).w > 0.1
+		and node.get_instance_shader_parameter(&"wound5") == Vector4.ZERO and LordShow.blood_on(CreatureLibrary.spec_of("boss_pillar_troll"), 1.0, 3) == 0.0)
+	node.free()

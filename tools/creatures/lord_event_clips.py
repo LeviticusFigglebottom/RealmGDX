@@ -200,3 +200,47 @@ def dragon(k, once, s0, both, w, blow, over, draw, lf):
                       (.80, laid, bf), (.87, mix(laid, {"chest": [-2, 0, 0], "jaw": [6, 0, 0]}), bf), (.95, mix(laid, {"chest": [1, 0, 0], "body": [0, 0, 0, 0, -.3 * u, 0]}), bf), (1, mix(laid, {"chest": [1, 0, 0], "body": [0, 0, 0, 0, -.3 * u, 0]}), bf)], 8.0)
     k.extra.update(draws=["breath_in"], cools=["breath_out"], ends=["lie_down"],
                    fire={"clip": "breath_out", "bone": "head", "lips": [0, -4.9, 10.1]})          # LordFire: from here it comes
+
+
+def leap(spec):
+    """Off the ledge the dragon sleeps on, all of the way down (RoostBeast.LEAP_S): out from under the rock on its belly with the wings
+    laid as in sleep, for there is no more air over its bed than it needs asleep; over the edge they open level, it brakes, and goes
+    deep into its legs. Made of its finished clips, as they are drawn, so that it begins as it lay and ends as it lands."""
+    C = spec["clips"]
+    six = lambda v: (list(v) + [0.0] * 6)[:6]                         # noqa: E731
+    lies, glide, land = C["rest"], C["glide"], C["land"]["keys"]
+    level = C["lie_down"]["keys"][-1]["pose"]                         # both wings on the floor, level from the shoulder
+
+    def between(a, b, t, only=""):
+        return {n: [round(x + (y - x) * t, 2) for x, y in zip(six(a.get(n, [])), six(b.get(n, [])))] for n in sorted(set(a) | set(b)) if n.startswith(only)}
+
+    def key(t, pose, feet):
+        return {"t": t, "pose": pose, "feet": {n: [round(float(x), 3) for x in v] for n, v in feet.items()}}
+    bed, u = lies["pose"], spec_unit(spec)
+    head = {"neck1": [64, 0, 0], "neck2": [-36, 0, 0], "head": [-50, 0, 0], "jaw": [2, 0, 0], "chest": [2, 0, 0]}
+    slink = dict(bed, **{n: six(v) for n, v in head.items()})
+    slink["body"] = [2, 0, 0, 0, bed["body"][4] + .4 * u, 2.0 * u]
+    push = dict(slink, body=[8, 0, 0, 0, bed["body"][4] + 1.4 * u, 4.0 * u], jaw=six([10]))
+    push.update({n: [round(six(bed.get(n, []))[0] * .3, 2), round(six(bed.get(n, []))[1] * .3, 2), 0, 0, 0, 0] for n in bed if n.startswith("tail")})
+    # no wider than the hall: forty metres of wing do not go into a sink of thirty-four, and at the edge there is less yet
+    laid = C["stand"]["pose"]
+    wings = between(laid, level, .45, "wing")
+    opens = dict(between(push, glide["pose"], .6), **between(laid, level, .12, "wing"))
+    air = dict(glide["pose"], **wings)
+    brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .4, "wing"))
+    feet = lies["feet"]
+    crawl = {n: [v[0] * 1.3, v[1] + (.0 if n[0] == "h" else .2 * u), v[2] + (2.2 * u if n[0] == "f" else .6 * u)] for n, v in feet.items()}
+    shove = {n: [v[0] * 1.2, v[1] + (2.0 * u if n[0] == "f" else 0), v[2] + (3.0 * u if n[0] == "f" else -3.0 * u), 30] for n, v in feet.items()}
+    # the torn wing goes from laid to level past the breast: straight from the one to the other it would stand up like a sail
+    past = dict(between(push, opens, .5), **{n: v for n, v in between(push, opens, .3, "wing").items() if n.endswith("_l")})
+    past["wing0_l"] = six([22, 62, -60])
+    lets = {n: [round((x + y) * .5, 3) for x, y in zip(shove[n], (list(glide["feet"][n]) + [0])[:4])] for n in feet}
+    keys = [key(0, bed, feet), key(.14, slink, crawl), key(.28, push, shove), key(.35, past, lets), key(.42, opens, glide["feet"]), key(.62, air, glide["feet"]), key(.82, brakes, land[1]["feet"]),
+            key(.93, land[3]["pose"], land[3]["feet"]), key(1, land[4]["pose"], land[4]["feet"])]
+    C["leap"] = {"once": True, "cycle_s": 1.3, "keys": keys}
+    return spec
+
+
+def spec_unit(spec):
+    """The measure its clips are written in: in the glide the hind feet are drawn up by nine of it."""
+    return spec["clips"]["glide"]["feet"]["hind_l"][1] / 9.0

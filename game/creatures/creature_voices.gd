@@ -336,7 +336,12 @@ func _watch_pack(wolves: Variant) -> void:
 		var was := String(r["state"])
 		r["state"] = st
 		var alpha: bool = String(w.get("role", "")) == "alpha" or is_same(w, (wolves as Array)[0])
-		if st != was and st == "howl" and alpha:
+		var says := String(w.get("wary_says", "")) if st == "patrol" else ""
+		var said := String(r.get("says", ""))
+		r["says"] = says
+		if says != said and says != "":                  # by day it warns him off, and starts on nobody
+			_say(id, "wolf", sp, "alarm" if says == "howl" else "warn", p, d, "alarm")
+		elif st != was and st == "howl" and alpha:
 			_say(id, "wolf", sp, "alarm", p, d, "alarm")
 		elif st != was and st == "active":
 			_say(id, "wolf", sp, "strike", p, d, "alarm")
