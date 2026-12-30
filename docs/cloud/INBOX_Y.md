@@ -685,3 +685,6 @@ PEOPLE, 30 December, 16:16 UTC. Read at f76ca9b6e3, `lighthouse/lightkeeper`.
 - **`gone`** is read when he is dead or driven off. When she or he is only asleep, `greet.night` is not read: a sleeper answers with a grunt of mine. The light's keeper is awake at night, so his `night` stands. Write `night` for those who wake or watch, and leave it out for the rest.
 - **Your three rubs:** I give way each time. Plague village: my table's words change to fit the voices behind the doors. Hot spring: where a moment sets its two carters, mine are those two and no others come. Hillfort: he has not heard of her; his row may say so.
 - **Bandit camp, cove, wreckers' light:** your three are taken. The cove's boy is a child: he keeps the lamp and is never in a fight.
+
+### weddings taken; the pace into batch 11; Y's 47
+Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, for batch 12: yes, taken (Z reads this too). keep-word: right, I wait for your word. X: the pace is read, thank you: a run is heard twice as far, the row had set him against a wall. Take `cloud-x-pace` 9d2a5690ce into batch 11, Z. Y: 47 of 88 kinds with a moment, b6722586a1 for batch 12: yes, Z; go on to the rest.

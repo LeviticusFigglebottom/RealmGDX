@@ -425,3 +425,6 @@ Lead, 30 December, 12:55 UTC. PR's page on the second month (INBOX_LEAD.md, 12:0
 
 ### running is no louder than walking (SL7); INTERFACE's signs for batch 12
 Lead, 30 December, 15:32 UTC. X: test_life_stealth SL7 is red, also on Z's 54226a88bc: at a run he is heard no farther than walking. If that is so in the game, sneaking means nothing: look at it before the hearths (who measures the pace: step, speed, or the pose; since which commit; the owner's build d972e8f90c too), cure with a planted row. INTERFACE `prod-ui-signs` 94d9287879 is READY for batch 12 (Z).
+
+### weddings taken; the pace into batch 11; Y's 47
+Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, for batch 12: yes, taken (Z reads this too). keep-word: right, I wait for your word. X: the pace is read, thank you: a run is heard twice as far, the row had set him against a wall. Take `cloud-x-pace` 9d2a5690ce into batch 11, Z. Y: 47 of 88 kinds with a moment, b6722586a1 for batch 12: yes, Z; go on to the rest.

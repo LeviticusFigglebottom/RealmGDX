@@ -2888,3 +2888,6 @@ Stands: hours begun before the road's quarter second were lived in the old weath
 Does not stand: that the last hash a4780baddcf317ef is only the test reading before the road was told. On 53bde309eb the test tells the road first and still got it in 2 of 4 cloud runs (GT9), with people, purse and tick the same. On 8ca992e157 0 of 4 (GT12), which is no proof of a cure.
 SF1b's spell_craft is another thing (GT9's reading): the record is laid down by asking for it, {} against all defaults. Nothing is lost by it.
 I am on both. Until then a red SF1 with these two last hashes is this, old (86ae5988 has it), and not explained.
+
+### weddings taken; the pace into batch 11; Y's 47
+Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, for batch 12: yes, taken (Z reads this too). keep-word: right, I wait for your word. X: the pace is read, thank you: a run is heard twice as far, the row had set him against a wall. Take `cloud-x-pace` 9d2a5690ce into batch 11, Z. Y: 47 of 88 kinds with a moment, b6722586a1 for batch 12: yes, Z; go on to the rest.
