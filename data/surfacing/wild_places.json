@@ -596,7 +596,15 @@
   "giant_ring": "a giant's ring",
   "king_tooth": "a king's tooth in silver",
   "lamp_wick": "a wick that has burned at every shrine",
-  "lead_stump": "a stump of writing lead"
+  "lead_stump": "a stump of writing lead",
+  "fourth_string": "a fiddler's fourth string",
+  "sextons_sheet": "the sexton's sheet",
+  "tenth_pebble": "a tenth pebble",
+  "cage_key": "the key to the gibbet cage",
+  "half_the_spoons": "half of the judge's spoons",
+  "judges_ring": "the ring the judge was paid with",
+  "mothers_thimble": "a robber's mother's thimble",
+  "bog_cord": "a cord that is dry"
  },
  "templates": {
   "shrine": {

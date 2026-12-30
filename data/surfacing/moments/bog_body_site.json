@@ -1,0 +1,55 @@
+{
+ "doc": "Do not look round: by night he looks at the cord, and something stands up behind him that wants to be led to the pale stone. follow_m: how near it comes behind him; follow_mps: how fast it goes; slow_m, lost_m: so far behind it calls, and gives up; glance_s: so long he may look at it; look_dot: how far round counts as looking. stone_m: how far off the stone stands, the likeliest first. Each tale's `story`: what it says on the way, one line at each quarter of it.",
+ "hours": [20.5, 4.5], "follow_m": 2.4, "follow_mps": 4.4, "slow_m": 5.5, "lost_m": 9.0, "glance_s": 1.1, "look_dot": 0.35, "stone_m": [31.0, 25.0], "hear_m": 10.0,
+ "said": "People say that he gets up at night and asks the way, and that nobody has ever got him farther than ten paces, because everybody looks round.",
+ "words": {
+  "cord": "Look at the cord", "stone": "Lay your hand on the pale stone", "idle": "Look at the pale stone",
+  "day": "A plaited cord, three strands, neatly finished off. By day he is a man in the peat, and does not look as if he meant to get up.",
+  "drip": "Something drips, down in the cutting. It has not rained.",
+  "begin": "Peat lets go of something, slowly, with a sound like a kiss. Behind you it stands up. \"Do not look round,\" it says. \"They all looked round. To the stone, please. The pale one, {dir} of here, forty paces.\"",
+  "begin_again": "Behind you it stands up, and sighs. \"From the beginning, then. The pale stone, {dir}. And do not look round.\"",
+  "steps": "A step behind you, and a drip. A step, and a drip.",
+  "glance": "\"Do not,\" it says, very close to your ear.",
+  "looked": "There is nobody there. There are wet footprints in the grass, up to just behind your heels. Then, back in the pit, something lies down.",
+  "slow": "\"Not so fast,\" it calls. \"I have not used these for a while.\"",
+  "ran": "Far behind you it sits down, by the sound of it, and is a puddle. You were too quick for the dead.",
+  "stopped": "It has stopped as well. It drips, and waits.",
+  "dawn": "A bird starts. Behind you there is only wet grass.",
+  "idle_say": "A pale stone, as high as your hip. Before it in the grass there is a hollow, as long as a man, and nobody in it."
+ },
+ "ends": [
+  {"id": "led", "title": "Firm ground",
+   "text": "\"Was it a good harvest?\" it asks once more. You have no idea. It is so long ago that there is not even a name for the people who ate it. \"It was the best they ever had,\" you say, to the stone. \"They talked of it for years.\" Behind you somebody breathes out, as one does after a long day's work. Then the turf closes, and in your hand you have the cord, and it is dry.",
+   "win": {"item": "bog_cord", "count": 1, "boon": "ancestors_nod", "boon_days": 4},
+   "after": "The peat has slid in over the place, and there is nobody in the pit. By the pale stone there is a low mound, and on the mound, of all things, barley.",
+   "heard": "The one in the bog has gone. My father used to take his hat off to him, every morning, on the way to the cutting. Now there is a mound by the stone. He took his hat off to that, and then he said: he's lying more comfortably. How would he know?"}
+ ],
+ "tales": [
+  {"story": [
+    "\"I went gladly, you know,\" it says behind you. \"King for a year. With flowers. My father never had so much as a hat.\"",
+    "\"There was barley beer. There was a girl who plaited, and would not look at me.\"",
+    "\"It was this cord. I told her that it was good work. It is, too.\"",
+    "\"What I should like to know,\" it says, \"is whether it was a good harvest, afterwards.\""]},
+  {"said": "People say that he was a thief, the one in the peat, and that it serves him right, whatever it was he took. They do not know what it was.",
+   "story": [
+    "\"It was a cup,\" it says behind you. \"Bronze. They found it under my bed, all wrapped up.\"",
+    "\"I have had time to think about who else knew where my bed was.\"",
+    "\"My wife's brother held the lamp for them. He held it very steady. In the spring he had a cow.\"",
+    "\"I am not angry,\" it says. \"It has gone, somewhere in the peat. Only nobody has ever said it.\""],
+   "ends": {"led": {"title": "Somebody says it",
+    "text": "You lay your hand on the stone. \"You did not steal it,\" you say. It is quiet behind you for so long that you nearly look round after all. \"Again,\" it says. You say it again. You say it, all told, eleven times, and at the last it is not much more than a drip. Then the turf closes, and in your hand you have the cord, and it is dry.",
+    "after": "There is nobody in the pit now. By the pale stone there is a low mound. Somebody has laid a cup on it, a cheap one, new.",
+    "heard": "My wife woke me in the night and said: he did not steal it. I said: who? What? She said that she did not know, but it was certain. And the neighbours had had it too. The whole street was standing there in its nightshirts, quite relieved."}}},
+  {"said": "People say that there were two of them, as like as two eggs, and that one is in the peat and the other became a grandfather. They do not agree on which.",
+   "story": [
+    "\"The lot fell on my brother,\" it says behind you. \"We had the same face. Our mother tied a thread round his wrist to tell us apart.\"",
+    "\"I took off his thread while he slept, and sent him to look for the goats.\"",
+    "\"He looked for the goats for a long time. He must have known. There were no goats.\"",
+    "\"They laid him under that stone when he was old,\" it says. \"I have been able to see it, all this while, from down there. Forty paces.\""],
+   "ends": {"led": {"title": "Two of them",
+    "text": "The hollow before the stone is just long enough. You hear it lie down in it, wet and careful, the way one gets into a bed in which somebody is already asleep. There is some whispering, then, and a very quiet laugh, twice over, in the same voice. Then the turf closes, and in your hand you have the cord, and it is dry, and a bit of red thread is plaited into it that you had not seen.",
+    "after": "There is nobody in the pit now. By the pale stone there is a low mound, wide enough for two.",
+    "heard": "I had twins on the night of the new moon. As like as two eggs. And the midwife says to me: tie a thread round the one. And I don't know why, but I said no. I said, they'll tell us themselves."}}}
+ ],
+ "items": {"bog_cord": {"name": "a cord that is dry", "desc": "Plaited, three strands, neatly finished off. It lay in the bog for longer than there have been kings, and it is dry.", "value": 12}}
+}

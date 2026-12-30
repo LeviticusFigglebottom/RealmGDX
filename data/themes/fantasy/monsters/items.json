@@ -769,7 +769,15 @@
   "giant_ring": {"name": "Giant's ring", "desc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice."},
   "king_tooth": {"name": "King's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm."},
   "lamp_wick": {"name": "Wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road."},
-  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."}
+  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."},
+  "fourth_string": {"name": "Fiddler's fourth string", "desc": "Good gut, neatly coiled. It is in tune, whatever one does with it."},
+  "sextons_sheet": {"name": "Sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours."},
+  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."},
+  "cage_key": {"name": "Key to the gibbet cage", "desc": "It would have fitted, all week. It lay under the turf, a few paces off."},
+  "half_the_spoons": {"name": "Half of the judge's spoons", "desc": "Six silver spoons in half a case. We divide everything, always, says the note."},
+  "judges_ring": {"name": "Ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money."},
+  "mothers_thimble": {"name": "Robber's mother's thimble", "desc": "Silver, and worn through at the tip. It was wrapped up better than the money."},
+  "bog_cord": {"name": "Cord that is dry", "desc": "Plaited, three strands, neatly finished off. It lay in the bog for longer than there have been kings, and it is dry."}
  },
  "instance_grammar": {
   "victim_belongings": [
