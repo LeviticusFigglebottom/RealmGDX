@@ -1,6 +1,6 @@
-# Result 1230_162503_worldgen_gt11 (part, 12 to come, 16:49 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 11 to come, 16:51 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **5 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **5 pass, 7 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
@@ -89,7 +89,7 @@ seed 2 q0: open at (-500.7, 440.2)
 FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
 ```
 
-Still to come: test_biome_looks (again), test_db_mouths, test_hamlet_book, test_place_signs, test_post_rail, test_region_pages, test_roadside, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
+Still to come: test_biome_looks (again), test_db_mouths, test_hamlet_book, test_place_signs, test_post_rail, test_region_pages, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -104,6 +104,7 @@ Still to come: test_biome_looks (again), test_db_mouths, test_hamlet_book, test_
 | test_biome_looks | 93897a24 | **FAIL** rc=1 | 242 | 3.2 | 0 | 0 | 2 |
 | test_hamlets_whole | 93897a24 | **FAIL** rc=1 | 345 | 3.2 | 0 | 0 | 2 |
 | test_quarter_edge_places | 93897a24 | **FAIL** rc=1 | 635 | 3.2 | 0 | 0 | 2 |
+| test_roadside | 93897a24 | **FAIL** rc=1 | 208 | 3.9 | 0 | 0 | 2 |
 
 **test_settlement_placement** @ 93897a24 (rc=1, 250 s)
 ```
@@ -142,4 +143,10 @@ SUMMARY 1 FAILED
 **test_quarter_edge_places** @ 93897a24 (rc=1, 635 s)
 ```
 FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+```
+
+**test_roadside** @ 93897a24 (rc=1, 208 s)
+```
+FAIL milestones every 200 m along the highroads from the hub, styled by their kingdom (36 of 38 stand) []
+ROADSIDE: 1 FAILED
 ```
