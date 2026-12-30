@@ -2,13 +2,14 @@
 
 **2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
 
-| part | branch | state (10:25 UTC) |
+| part | branch | state (10:55 UTC) |
 |---|---|---|
 | battlefield, kurgan | `claude/cloud-y-great-battle-kurgan` 03308975dd | built; stage 66/66. **By keys:** battlefield 16/16 on seeds 5 and 11; kurgan 16/16 on seed 11, on seed 5 15/16 (a script error at a load in the saddle, mended since, seed 5 not yet repeated). By keys never: "finish it", "march", winning the race, the stirrup |
 | lighthouse, chalk horse | `claude/cloud-y-great-light-horse` | WIP, both green on the stage; journeys by keys running |
 | drowned village, frozen ship | `claude/cloud-y-great-village-ship` | WIP, both green on the stage; the ship by keys on seed 5, the village's run was killed for memory and runs again |
-| kinds met most often: hermit, oracle, gallows hill, nomad camp, windmill, elder tree | joined on `claude/cloud-y-great` | **each whole by keys, seed 5, first tale**; all three tales on the stage |
-| shepherd | the same | stage 25/25; by keys green to PM3, then killed for memory by a check of mine; runs again. **The message of commit "the elder tree and the shepherd whole by keys" is wrong about the shepherd** |
+| kinds met most often: hermit, oracle, gallows hill, nomad camp, windmill, elder tree, shepherd | joined on `claude/cloud-y-great` | **each whole by keys, seed 5, first tale**; all three tales on the stage |
+| standing stones | the same | stage 25/25; by keys all but one row: the stone that comes while nobody looks stood a hair too far off to lean on him. Mended, runs again |
+| stilt village | the same | stage 25/25, by keys running |
 
 `claude/cloud-y-great` is the join (now with `cloud-z-r29` 820c11a057). Two journeys at once is all this box carries, so the proofs come one after another.
 
