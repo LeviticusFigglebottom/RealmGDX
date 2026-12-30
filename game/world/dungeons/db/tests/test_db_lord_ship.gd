@@ -102,7 +102,6 @@ func _hall() -> void:
 	_tick(bl, 3.0)
 	_ok(not bl.engaged and rec.has("lies") and (rec.cell as Vector3).distance_to(bed) < 1.0 and hero.vitals.hp == hero.vitals.max_hp, "SH1 he lies in his ship while nobody is near", str(rec.cell))
 	_put(bl, _far(bl, 150.0))
-	print("he at %s, %.1f m from the bed; room %s of %s; holds %s" % [str(bl.best.world_to_cell(hero.global_position)), hero.global_position.distance_to(bl.event.call("_world", bed)), world.site_dungeons.room_at(SLOT, hero.global_position), String(bl.card.room), str(bl.event.holds({actor = hero}))])
 	var steps: Array = []
 	var struck_at := [-1.0]
 	var t := [0.0]
