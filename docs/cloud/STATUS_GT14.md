@@ -7,3 +7,4 @@
 - 2026-12-30 01:18 UTC: heartbeat (running: 1230_005942_ui-final2 test_n_fights_e2e, 1230_005942_ui-final2 test_region_entrances; 17 open)
 - 2026-12-30 01:33 UTC: heartbeat (running: 1230_005942_ui-final2 test_n_fights_e2e, 1230_005942_ui-final2 test_town_council_hall; 14 open)
 - 2026-12-30 01:48 UTC: heartbeat (running: 1230_005942_ui-final2 test_n_fights_e2e, 1230_005942_ui-final2 test_n_fights_e2e; 11 open)
+- 2026-12-30 02:05 UTC: heartbeat (running: 1229_222413_lead-core test_n_home_e2e, 1229_222413_lead-core test_n_hunt_e2e; 14 open)
