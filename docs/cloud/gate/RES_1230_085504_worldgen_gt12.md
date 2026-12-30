@@ -1,8 +1,12 @@
-# Result 1230_085504_worldgen_gt12 (part, 4 to come, by GT12, 09:09 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 3 to come, by GT12, 09:10 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 1 not, 4 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
+- **4 pass, 1 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 0
 
-**GT12 holds: test_country_kept, test_kept_ground_newer, test_pass_pages_kept, test_every_script_loads.again.** What is not named here or below is free.
+**GT12 holds: test_country_kept, test_kept_ground_newer, test_pass_pages_kept.** What is not named here or below is free.
+
+**Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
+**Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
+The native library was built from a304b32025 (another one than A's), and loads.
 
 **GT12 takes point 2, the whole comparison of the old journeys** (country_sums on A and B, seeds 1 and 6, one seed a job), **and test_country_kept, test_kept_ground_newer, test_pass_pages_kept, test_every_script_loads.** All else is free.
 
