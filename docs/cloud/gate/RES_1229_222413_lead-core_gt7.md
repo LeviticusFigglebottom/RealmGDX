@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 8 to go**, GT7, 2026-12-30 04:24 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 7 to go**, GT7, 2026-12-30 04:26 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 20 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -55,6 +55,7 @@
     - 86ae59887d (the owner's build): still to run
 - `test_w_collector_live` rc 1, 511 s, 0 SCRIPT ERROR, peak 4839 MB, 1 beside at start
     - [FAIL] [DC4] refused to his face: it goes on his name  -- ["", 0, { "bounty_coin": 243, "branch_id": 216172782113783817, "call": { "asked": false, "extra": 0, "from": 52140060, "paid": 243, "stage": "settled", "until": 52142940 }, "defaulted_day": 36204, "faction_id": 360287970189639681, "kind": "debt", "loan_id": 40001 }]
+- `test_w_collector_live` rc 0, 346 s, 0 SCRIPT ERROR, peak 4870 MB, 1 beside at start **green this time**
     - 86ae59887d (the owner's build): green 362 s
 - `test_shipped_cache_fresh` rc 1, 99 s, 0 SCRIPT ERROR, peak 4344 MB, 1 beside at start
     - [FAIL] [SF02] the rebaked files equal the shipped ones -- 20 files; STALE, rebake with tools/ci/shipped_cache_check.sh --write: craft_07480961d918b3b66b876655.bin shipped but no longer made, craft_1c894305ba78cfbf214427ce.bin made but not shipped, craft_3b20c8ca761a663a229fbbe2.bin made but not shipped, craft_44887f24780634542327178f.bin shipped but no longer made, craft_4c8d38cfad8a7f0c9c544305.bin shipped but no lo
