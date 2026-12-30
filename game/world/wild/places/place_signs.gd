@@ -11,6 +11,8 @@ const REL := "surfacing/place_signs.json"
 const SEG_M := 5.0                       # a piece of the way as the grass is told of it (under the size that counts as a place's yard)
 const CELL := 0.5
 const WET_M := 1.0
+const RIM_M := 0.35                      # so far beyond its half breadth its rim may fray
+const LIE_M := 0.025                     # over the ground
 const FADE_M := 12.0
 const FORK_M := 25.0                     # how far apart the spots are where a far way may leave its road
 const FORKS := 24
@@ -23,7 +25,7 @@ var world: Object = null
 var visuals := true
 var state_of := Callable()               # (place id) -> {state, ...}; a site of the land's plan has none and is lived in
 var rows: Dictionary = {}                # id -> {pos, way: PackedVector2Array, sign: {} or {sign, m}, seed}
-var _ways: Dictionary = {}               # id -> MultiMeshInstance3D
+var _ways: Dictionary = {}               # id -> GeometryInstance3D
 var _skies: Dictionary = {}              # id -> Node3D
 
 static var _doc: Dictionary = {}
@@ -194,7 +196,7 @@ func tend(eyes: Array[Vector3], hour: float) -> void:
 			d = minf(d, Vector2(e.x - at.x, e.z - at.z).length())
 		if not (r["way"] as PackedVector2Array).is_empty():
 			if d < seen + 75.0 and not _ways.has(id) and not made and _live(r["way"]):
-				_ways[id] = _lay(r["way"], int(r["seed"]))
+				_ways[id] = _lay_worn(r["way"]) if _new_ground() else _lay(r["way"], int(r["seed"]))
 				add_child(_ways[id])
 				made = true
 			elif d > seen + 130.0 and _ways.has(id):
@@ -234,6 +236,79 @@ func _live(way: PackedVector2Array) -> bool:
 		if not bool(world.call(&"ground_live_at", way[i].x, way[i].y)):
 			return false
 	return bool(world.call(&"ground_live_at", way[-1].x, way[-1].y))
+
+
+## Ground 4 lies in slopes, and a way on it is one skin that follows them.
+func _new_ground() -> bool:
+	var land: Variant = world.get(&"landscape")
+	return land is ValleyLandscapeBuilder and (land as ValleyLandscapeBuilder).land_rev >= VoxelTerrainField.SPRAY_REV
+
+
+## Trodden earth as one skin over the ground's own nodes of half a metre; its rim frays out in the shader (trodden_way.gdshader). It was
+## laid of flat squares, and from the road they were brown tiles on the grass.
+func _lay_worn(way: PackedVector2Array) -> MeshInstance3D:
+	var half := float(part("way").get("half_m", 0.6))
+	var near := {}                                   # node -> Vector3(metres off the line, metres to its left, metres along)
+	var along := 0.0
+	for i in way.size() - 1:
+		var a := way[i]
+		var b := way[i + 1]
+		var long := a.distance_to(b)
+		if long < 0.001:
+			continue
+		var d := (b - a) / long
+		var reach := half + RIM_M
+		for z in range(floori((minf(a.y, b.y) - reach) / CELL), ceili((maxf(a.y, b.y) + reach) / CELL) + 1):
+			for x in range(floori((minf(a.x, b.x) - reach) / CELL), ceili((maxf(a.x, b.x) + reach) / CELL) + 1):
+				var to := Vector2(x, z) * CELL - a
+				var t := clampf(to.dot(d), 0.0, long)
+				var off := to.distance_to(d * t)
+				var key := Vector2i(x, z)
+				if off <= reach + CELL and (not near.has(key) or (near[key] as Vector3).x > off):
+					near[key] = Vector3(off, off * (1.0 if d.cross(to) >= 0.0 else -1.0), along + t)
+		along += long
+	var high := {}
+	for key: Vector2i in near:
+		high[key] = float(world.call(&"ground_y_at", key.x * CELL, key.y * CELL))
+	var earth := _earth(way[way.size() / 2])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pieces := PackedVector3Array()
+	for key: Vector2i in near:
+		var four: Array[Vector2i] = [key, key + Vector2i(1, 0), key + Vector2i(1, 1), key + Vector2i(0, 1)]
+		var low := INF
+		var top := -INF
+		var least := INF
+		for k in four:
+			if not near.has(k):
+				least = INF
+				break
+			low = minf(low, high[k])
+			top = maxf(top, high[k])
+			least = minf(least, (near[k] as Vector3).x)
+		if least > half + RIM_M or top - low > CELL * 1.5:      # (over an edge no foot goes)
+			continue
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			var at := four[k]
+			var h: float = high[at]
+			st.set_color(earth)
+			st.set_uv(Vector2((near[at] as Vector3).y, (near[at] as Vector3).z))
+			st.set_normal(Vector3(h - float(high.get(at + Vector2i(1, 0), h)), CELL, h - float(high.get(at + Vector2i(0, 1), h))).normalized())
+			st.add_vertex(Vector3(at.x * CELL, h + LIE_M, at.y * CELL))
+		pieces.append(Vector3(key.x * CELL, float(high[key]) + LIE_M, key.y * CELL))
+	var mi := MeshInstance3D.new()
+	mi.name = "Way"
+	mi.set_meta(&"pieces", pieces)
+	if not pieces.is_empty():
+		mi.mesh = st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/wild/places/trodden_way.gdshader")
+	mat.set_shader_parameter(&"half_m", half)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = float(part("way").get("seen_m", 110.0)) + 40.0
+	mi.visibility_range_end_margin = FADE_M
+	return mi
 
 
 ## Trodden earth, a flat piece on the top of each half-metre of ground he would step on; its edge is ragged and it is broken here and there.

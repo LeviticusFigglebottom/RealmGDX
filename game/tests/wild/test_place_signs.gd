@@ -7,6 +7,7 @@ extends SceneTree
 ##   PS4  a body's turf is the colour of the ground it was asked at, in four shades (planted: the land's name gives another); without a
 ##        ground to ask it keeps its land's
 ##   PS5  the slope under a floor of boards is filled with earth, and the bank shows turf in its steps, no bare risers
+##   PS6  on ground 4 the way is one skin over the ground's nodes, not squares; an old world keeps what it had
 ## Run: godot --headless --path game --script res://tests/wild/test_place_signs.gd
 
 class Flat extends RefCounted:
@@ -103,6 +104,20 @@ func _run() -> void:
 	for o: Vector3 in (sg._ways["a"] as Node).get_meta(&"pieces"):
 		if absf(o.y - 0.015 - sg.world.ground_y_at(o.x, o.z)) > 0.001 or absf(o.z - 40.0) > 1.5:
 			off += 1
+	var worn := sg._lay_worn(line)                    # as new journeys have it: one skin on the ground, broken only at the steps of it
+	var worn_off := 0
+	for o: Vector3 in worn.get_meta(&"pieces"):
+		worn_off += int(absf(o.y - PlaceSigns.LIE_M - sg.world.ground_y_at(o.x, o.z)) > 0.001 or absf(o.z - 40.0) > 1.5)
+	var faces := worn.mesh.get_faces()
+	var steep := 0
+	for t2 in range(0, faces.size(), 3):
+		steep += int(maxf(faces[t2].y, maxf(faces[t2 + 1].y, faces[t2 + 2].y)) - minf(faces[t2].y, minf(faces[t2 + 1].y, faces[t2 + 2].y)) > 0.75)
+	var sideways := 0.0
+	for u2: Vector2 in worn.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
+		sideways = maxf(sideways, absf(u2.x))
+	_gate("PS6", (worn.get_meta(&"pieces") as PackedVector3Array).size() > 150 and worn_off == 0 and steep == 0 and sideways < 1.5 and not sg._new_ground(), "the way of ground 4 is one skin on the ground, narrower than a cart; a world without that ground keeps its squares",
+		"%d pieces, %d off, %.2f m aside" % [(worn.get_meta(&"pieces") as PackedVector3Array).size(), worn_off, sideways])
+	worn.free()
 	for i in 3:
 		sg.tend(me, 23.0)
 	var at_night := sg.skies_up()
