@@ -1,8 +1,8 @@
-# Result 1230_085504_worldgen_gt12 (part, 3 to come, by GT12, 09:40 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 2 to come, by GT12, 09:40 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **18 pass, 4 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
+- **19 pass, 5 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
-**GT12 holds: test_river_fall, test_village_ground, test_region_callers.on_A_a73f4df0.** What is not named here or below is free.
+**GT12 holds: test_region_callers.on_A_a73f4df0, test_village_ground.again.** What is not named here or below is free.
 
 **This request was replaced at 09:02 UTC by 1230_090204_worldgen (7d0542febb: one commit more, two typed comparisons, in data_root.gd and settlement_planner.gd).** I saw that only at 09:42. All rows here ran on a304b32025; the lane says that points 3 and 5 stay good. Nothing more is begun here.
 
@@ -86,10 +86,12 @@ test_rock_bars RW9 red again alone, the same numbers. The rooms' fitting: test_h
 | test_place_ground | a304b320 | pass | 237 | 3.2 | 0 | 1 |
 | test_post_rail | a304b320 | pass | 119 | 3.9 | 0 | 1 |
 | test_region_callers | a304b320 | **FAIL** rc=1 | 127 | 4.2 | 0 | 2 |
+| test_river_fall | a304b320 | pass | 149 | 3.9 | 0 | 1 |
 | test_rock_bars.again | a304b320 | **FAIL** rc=1 | 236 | 5.2 | 0 | 0 |
 | test_rock_bars | a304b320 | **FAIL** rc=1 | 279 | 4.9 | 0 | 1 |
 | test_rock_body | a304b320 | pass | 44 | 3.0 | 0 | 1 |
 | test_rock_in_country | a304b320 | pass | 237 | 5.0 | 0 | 1 |
+| test_village_ground | a304b320 | **FAIL** rc=1 | 141 | 3.3 | 0 | 2 |
 | test_wild_monsters | a304b320 | pass | 93 | 3.1 | 0 | 2 |
 | zz_falls_rim_repaired | a304b320 | pass | 118 | 4.3 | 0 | 1 |
 
@@ -114,4 +116,10 @@ test_rock_bars: 1 FAILED
 ```
 FAIL RW9 60 m of road under rock: 0 places of it in rock, a cart's box meets rock 0 times; planted, aside: 0 places, 0 times
 test_rock_bars: 1 FAILED
+```
+
+**test_village_ground** @ a304b320 (rc=1, 141 s)
+```
+FAIL planted: a way laid as if nothing were tilled is seen: []
+VILLAGE_GROUND: 1 FAILED
 ```
