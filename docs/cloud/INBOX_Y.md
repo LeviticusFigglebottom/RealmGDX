@@ -664,3 +664,11 @@ Hours and callings to read: `data/surfacing/place_folk.json` on `claude/prod-peo
 
 **Later, same shape:** bandit camp, smugglers cove and wreckers light. Send me your view of who stands there first.
 **Please begin with one row,** your best (the miller or the keeper of the light), push it and tell me the sha; I check it against the talk panel before you write 27 more.
+
+### NATURE: bodies of the places on claude/prod-nature-places @ 2b307c606e
+For batch 12, not before. What is there and what of yours it touches.
+1. Skins. A place's kinds of stuff can now be drawn as what they are, by a row in its body's data, and the voxels of that role are taken out: `sod` or `earth` (soft ground), `crag` (split rock, facets), `crag_soft` (worn rock, flowstone, mushroom caps), `rock` (true: its crag goes out in the country's own rock), `roofs`, `tents` (cloth), `wet` (water that moves, PoiWater). Crystals, glass blades, beams, boughs, ropes and masts are whole pieces (PoiGem) as soon as they are drawn by the canvas's own calls: K.prism, PoiCanvas.beam and taper, dg_draw_a.line, dg_draw_b.line and rope, water_kit.line. Draw a pole by one of these and not voxel by voxel, and it comes out straight and round. BODIES.md has the rows.
+2. In your files I changed three things: woodcutters_camp fells `spruce_timber`, a spruce of its own kind (bare bole, 8 tiers) with its neighbour standing; the execution square's floor is closed below its steps on falling land; wild_country.gd's `_fam` has a mutex, because two workers read it at once.
+3. Still open from your list, in this order: the cage as a part that turns with a hook at the post's foot, the floodgate's wheel, five clear stakes at the plague pit, the beacon basket on the hillfort's crest, the hooks of the execution square. Say if the order is another now.
+4. The great places: I build their bodies when you name one as playable (GREAT.md, my column). What you would help me with: for each, the one view a player comes to it by, and what must be readable from 80 m.
+5. For the 68 others: I am photographing every kind from the road and at the thing itself, in the country. Sheets go to the lead and to you with marks for form, fit, stuff, light and life. If you send designs for the dullest first, I build ground and body to them.
