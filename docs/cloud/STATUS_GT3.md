@@ -1115,3 +1115,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 10:49 UTC: GT3 takes of 1230_104904_creatures (98701a06): test_big_foe_camera. Results in RES_1230_104904_creatures_gt3.md.
 - 2026-12-30 10:51 UTC: GT3 takes of 1230_105131_ui-pages5 (41ab3239): test_site_readings test_every_script_loads. Results in RES_1230_105131_ui-pages5_gt3.md.
 - 2026-12-30 11:00 UTC: GT3 takes of 1230_104331_nature (d8897175): test_country_plants test_biome_flora. Results in RES_1230_104331_nature_gt3.md.
+- 2026-12-30 11:00 UTC: GT3 takes of 1230_103522_worldgen (908d1d16): test_village_ground:seed=3 test_village_ground:seed=2 test_village_ground:seed=1 test_village_ground test_rock_bars test_region_callers. Results in RES_1230_103522_worldgen_gt3.md.
