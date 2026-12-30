@@ -1319,3 +1319,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 20:08 UTC: For DUNGEONS, the preview: BK5's dodger wins 7 of 10 on f777cb9e0, 0 of 10 on 373f2e84e9; his three rowers kill him, not the king. King and bot both changed; the commits between run now. RES_1230_195101_dungeons-bk5n_gt3.
 - 2026-12-30 20:10 UTC: GT3 takes 1230_200915 (c51369ff, urgent): all four runs of duel2.
 - 2026-12-30 20:15 UTC: 1230_200915 (urgent): old/old 4 of 10, old/new 4, new/old 0, new/new 0. It is plain_min_s and blows_apart_s, not the reader; which of the two runs now.
+- 2026-12-30 20:18 UTC: 1230_200915, the cause: blows_apart_s 0.6 alone, 0 of 10; plain_min_s 0.7 alone, 5 of 10 (the old game 4). RES_1230_200915_dungeons-duel_gt3.
