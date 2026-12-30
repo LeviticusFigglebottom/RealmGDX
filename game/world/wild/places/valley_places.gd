@@ -1038,8 +1038,9 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var doing := moments.candidates(pos)                # a moment of the place, at the thing itself
 	for h: Dictionary in doing:
 		var mp: Vector3 = h["pos"]
-		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": -25.0})
-		if Vector2(mp.x - px, mp.z - pz).length() <= maxf(AT_THING_M, float(h["reach"]) * 0.7):
+		var here := Vector2(mp.x - px, mp.z - pz).length() <= maxf(AT_THING_M, float(h["reach"]) * 0.7)
+		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": MOMENT_DEG if here else -25.0})
+		if here:
 			at_thing[String(h["id"])] = true
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
@@ -1123,6 +1124,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 const ACT := "#act:"
 const MOMENT := "#mom:"
+const MOMENT_DEG := 120.0          # who stands at the thing means the thing: before a rabbit beside him, not before a person he looks at (InteractPick)
 const AT_THING_M := 1.0
 const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot

@@ -8,6 +8,7 @@ extends SceneTree
 ##   PD5  every word a script says is in the file, for every tale; every cue it plays is in the bank
 ##   PD6  the first place of a kind tells the first tale, the second the second, the fourth the first again
 ##   PD7  the card: before what people say, after what became of it; the town's words are the tale's
+##   PD9  at the thing itself the key is the moment's
 ##   PD8  planted: a file with a word taken out, an end without its town, a thing nobody knows and two equal tales is caught at each
 
 var checks := 0
@@ -70,6 +71,15 @@ func _run() -> void:
 				if r.has("heard"):
 					card_ok = card_ok and String(PlaceMoments.word_row(k, "%s%s-%d" % [PlaceMoments.TOLD, r["id"], t])["heard"]) == String(r["heard"])
 	_gate("PD7", card_ok and PlaceMoments.word_row("tor", "help").is_empty() and PlaceMoments.card_line("windmill", {}) == "", "the card and the town say what is so; a kind without a moment says nothing")
+	# The key at a thing: against a rabbit half a step off, and a person he looks in the face.
+	var thing := {"id": "m", "pos": Vector3(0.5, 0, 0), "reach": 1.7, "fixed": true, "bias_deg": ValleyPlaces.MOMENT_DEG}
+	var rabbit := {"id": "r", "pos": Vector3(0.0, 0, 2.6), "reach": 6.0, "fixed": true}
+	var man := {"id": "p", "pos": Vector3(0.0, 0, 1.5), "reach": 2.5, "fixed": false}
+	var at0 := Vector3.ZERO
+	var fwd := Vector3(0.45, 0, 1).normalized()
+	var weak := thing.merged({"bias_deg": -25.0}, true)
+	_gate("PD9", InteractPick.choose([thing, rabbit], at0, fwd)["id"] == "m" and InteractPick.choose([thing, man], at0, Vector3(0, 0, 1))["id"] == "p" and InteractPick.choose([weak, rabbit], at0, fwd)["id"] == "r",
+		"at the thing the key is the moment's, before a rabbit and not before a man he looks at; planted: with the bias it had the rabbit wins")
 	_planted(wild, cues)
 	print("test_place_moments_data: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
