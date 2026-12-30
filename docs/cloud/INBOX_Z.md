@@ -2386,3 +2386,9 @@ Files: people/creator/hero_voice.gd and its test.
 Run on the PC on this sha: test_hero_voice_place 8 checks, 0 failed; test_character_creator rc 0. With the wait put back by hand the row "a word that cuts off another does not wait for it" is red.
 Size of the matter: a bark of three syllables takes 9 to 10 ms to make, so the wait was at most about that long, a longer bark somewhat more. A small thing, not a freeze.
 Not run: a fight in a window. The cloud request 1230_000523_perf-bark2 is no longer needed.
+
+### READY prod-motion-round2: the horse at the rail, arms down after a bout
+READY: claude/prod-motion-round2 b16ec114432e348709b69d882bb21a6e0016a5fa, two commits on 4ea721a177.
+1. The horse at Maud's rail (valley_mounts.gd _means_rail): within 1 m of her trunk he means her unless his back is to her. The function serves key and pad alike. test_ride_to_barrow PASS (interact action; planted, by the angle alone, the card comes at 2 places at her flank), test_pad_first_hour 48/48 (H09 waits until he is up).
+2. T5: no second cure, only the proof in play of yours: test_ease_after_bout PASS on 4ea721a177, town and country, no lock / lock let go by the key / foe's death / foe's flight, arms down in 1.3 to 6.1 s; planted red. It is new in the CI list.
+Skipped: test_first_morning and test_q6_morning_errand (neither names the rail), test_town_at_peace (you have it), every full list. Headless only, not seen by eye.
