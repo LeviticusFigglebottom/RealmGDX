@@ -219,6 +219,17 @@ func _place(kind: String, seed_v: int, g: PackedFloat32Array, at2: Vector2, tag:
 		await _run_to(to, 0.8)
 	var isin := _off(to).x <= 1.3 and _off(to).y <= 0.6
 	ok = ok and isin
+	if blind:                                                    # asked as ST3 asks, of the ground that is there
+		var c0: PoiCanvas = made["canvas"]
+		var land := PackedInt32Array()
+		land.resize(c0.sx * c0.sz)
+		for k in c0.sz:
+			for i in c0.sx:
+				land[i + k * c0.sx] = clampi(c0.gy + int(roundf(at_fine(g, float(i - c0.cx) * PoiCanvas.S, float(k - c0.cz) * PoiCanvas.S) * PoiCanvas.INV)), 2, c0.sy - 4)
+		for h: Dictionary in ways + ins:
+			var q0: Vector3 = h["pos"]
+			var y0 := T.stands(c0, land, q0.x, q0.z, q0.y)
+			ok = ok and y0 != INF and absf(y0 - q0.y) <= 0.4
 	if not blind:
 		_judge("ST1", tag, kind, isin, "into its room", "at %s, its inside at %s, tries %d" % [A.global_position.snappedf(0.1), to.snappedf(0.1), tries])
 		var shut: Array[String] = []

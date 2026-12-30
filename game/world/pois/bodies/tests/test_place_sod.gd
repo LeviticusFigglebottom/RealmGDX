@@ -15,6 +15,7 @@ extends SceneTree
 ##   SD12 a round wall is round and a cone slopes (PoiRound): each corner lies on the true circle, in either image, none has gone farther than to it, and
 ##        every edge of the mesh still has its fellow, a doorway's too
 ##   SD13 a ship's planks run from end to end where their voxels were, a stove hole stays a hole, and none of the voxels is left
+##   SD14 a timber keeps its grain: its broad faces are parted along and across, light and dark, and lie in the same planes as its plain walls
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
@@ -295,6 +296,16 @@ func _limbs() -> void:
 	for t in range(0, cut.size(), 3):
 		var mid := (cut[t] + cut[t + 1] + cut[t + 2]) / 3.0 * PoiCanvas.INV
 		within += int(mid.x > -12.0 and mid.x < -6.0)
+	var arr: Array = got["near"]
+	var seen: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var tones := {}
+	for col: Color in arr[Mesh.ARRAY_COLOR] as PackedColorArray:
+		tones["%.2f" % snappedf(col.get_luminance(), 0.01)] = true
+	var past := 0.0
+	for p in seen:
+		var d2 := p - Vector3(-20 + 1, 1 + 1, -6 + 1) * PoiCanvas.S
+		past = maxf(past, (d2 - along * d2.dot(along)).length())
+	_ok(seen.size() > whole.size() * 2 and tones.size() >= 5 and past <= off + 0.001, "SD14 ... and is no smooth stick: %d corners seen, %d tones, none outside its walls (%.3f of %.3f m)" % [seen.size(), tones.size(), past, off])
 	_ok(cut.size() == 96 and within == 0, "SD10 ... and sawn through it is two, with the gap between them (%d corners, %d in the gap)" % [cut.size(), within])
 	var bad: Array[String] = []
 	for quarter in 4:

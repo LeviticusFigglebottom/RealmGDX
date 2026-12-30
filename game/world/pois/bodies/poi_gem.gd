@@ -225,12 +225,12 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 		bent.over = near.over
 		stiff.over = near.over
 		if String(gem["form"]) == "limb":
-			_limb(c, near, far, gem, o, was)
+			_limb(c, bent if visuals else null, stiff, far, gem, o, was)
 		elif String(gem["form"]) == "slab":
-			_slab(c, near, far, gem, o, was, worn)
+			_slab(c, bent if visuals else null, stiff, far, gem, o, was, worn)
 		elif String(gem["form"]) == "planks":
 			for strip: Dictionary in gem["strips"]:
-				_strip(c, bent, stiff, far, strip, gem["ids"], o, was, worn)
+				_strip(c, bent if visuals else null, stiff, far, strip, gem["ids"], o, was, worn)
 		elif String(gem["form"]) == "prism":
 			_prism(c, near, gem, o)
 			if (gem["b"] as Vector3).y - (gem["a"] as Vector3).y > 8.0:
@@ -297,6 +297,80 @@ static func _tri(b: Heap, p: Vector3, q: Vector3, r: Vector3, core: Vector3, col
 		b.n.append(no)
 		b.cl.append(col)
 		b.uv.append(uv)
+
+
+## The same with a colour a corner: how a timber weathers from one end to the other.
+static func _tri3(b: Heap, p: Vector3, q: Vector3, r: Vector3, core: Vector3, cp: Color, cq: Color, cr: Color, uv: Vector2) -> void:
+	if b.over:
+		p.x = PoiCanvas.S - p.x
+		q.x = PoiCanvas.S - q.x
+		r.x = PoiCanvas.S - r.x
+		core.x = PoiCanvas.S - core.x
+	var no := (r - p).cross(q - p)
+	if no.length_squared() < 1.0e-12:
+		return
+	if no.dot((p + q + r) / 3.0 - core) < 0.0:
+		var t := q
+		q = r
+		r = t
+		var tc := cq
+		cq = cr
+		cr = tc
+		no = -no
+	no = no.normalized()
+	b.v.append_array(PackedVector3Array([p, q, r]))
+	b.n.append_array(PackedVector3Array([no, no, no]))
+	b.cl.append_array(PackedColorArray([cp, cq, cr]))
+	b.uv.append_array(PackedVector2Array([uv, uv, uv]))
+
+
+const CUTS := [0.0, 0.14, 0.5, 0.86, 1.0]            # a board's face across: its edges are worn round and hold the dark
+const EDGE := [0.70, 0.98, 1.0, 0.96, 0.66]
+
+
+## How weather and hands have left a thing at `at` (voxels): its colour, darker and lighter by streaks, green where the damp sits.
+static func _aged(c: PoiCanvas, col: Color, at: Vector3, streak: int, moss: Color) -> Color:
+	var k := 0.84 + 0.24 * c.h(streak, int(at.x + at.z), int(at.y)) - 0.10 * VoxelVolume.value_noise(at.x * 0.13 + at.y * 0.09, at.z * 0.13, c.seed_v + 71)
+	var out := Color(col.r * k, col.g * k, col.b * k, 1.0)
+	if moss.a > 0.0:
+		var damp := VoxelVolume.value_noise((at.x + at.y) * 0.11, (at.z - at.y) * 0.11, c.seed_v + 72)
+		out = out.lerp(Color(moss.r, moss.g, moss.b, 1.0), smoothstep(1.0 - moss.a, 1.12 - moss.a, damp) * 0.75)
+	return out
+
+
+## The land's moss, its alpha how much of a thing it takes.
+static func _moss(c: PoiCanvas) -> Color:
+	if not c.roles.has("moss"):
+		return Color(0.0, 0.0, 0.0, 0.0)
+	var m := c.pal.color_of(c.ids("moss")[0]).srgb_to_linear()
+	m.a = clampf(float(c.traits.get("moss", 0.3)) * (0.3 if c.lived else 0.62), 0.0, 0.5)
+	return m
+
+
+## One side of a timber: from edge p..q to edge r..t (metres), `n` pieces along, its grain running from p to q.
+static func _grained(c: PoiCanvas, b: Heap, p: Vector3, q: Vector3, r: Vector3, t: Vector3, n: int, core: Vector3, id_v: int, moss: Color) -> void:
+	var col := _paint(c, id_v, 0.0)
+	var uv := Vector2(0.0, float(c.pal.surface_of(id_v)))
+	var last := PackedVector3Array()
+	var shade := PackedColorArray()
+	for i in n + 1:
+		var u := float(i) / float(n)
+		var lo := p.lerp(q, u)
+		var hi := r.lerp(t, u)
+		var now := PackedVector3Array()
+		var tone := PackedColorArray()
+		for j in CUTS.size():
+			var at := lo.lerp(hi, float(CUTS[j]))
+			now.append(at)
+			var k := float(EDGE[j]) * (0.78 if i == 0 or i == n else 1.0)
+			var a := _aged(c, col, at * PoiCanvas.INV, j, moss)
+			tone.append(Color(a.r * k, a.g * k, a.b * k, 1.0))
+		if i > 0:
+			for j in CUTS.size() - 1:
+				_tri3(b, last[j], last[j + 1], now[j], core, shade[j], shade[j + 1], tone[j], uv)
+				_tri3(b, last[j + 1], now[j + 1], now[j], core, shade[j + 1], tone[j + 1], tone[j], uv)
+		last = now
+		shade = tone
 
 
 static func _paint(c: PoiCanvas, id_v: int, dark: float) -> Color:
@@ -393,7 +467,7 @@ static func _blade(c: PoiCanvas, b: Heap, gem: Dictionary, o: Vector3, skip: int
 
 
 ## A timber or a bough. Of its length only what still stands on the canvas; from afar one piece with four sides, and nothing of a rope.
-static func _limb(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray) -> void:
+static func _limb(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray) -> void:
 	var a: Vector3 = gem["a"]
 	var b: Vector3 = gem["b"]
 	var ra: float = gem["ra"]
@@ -408,7 +482,7 @@ static func _limb(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vecto
 	var n := maxi(roundi(long / LENGTH), 1)
 	var from := -1
 	for s in n + 1:
-		var here := s < n and _still(c, was, ids, a.lerp(b, (float(s) + 0.5) / float(n)), near.over)
+		var here := s < n and _still(c, was, ids, a.lerp(b, (float(s) + 0.5) / float(n)), walls.over)
 		if here and from < 0:
 			from = s
 		elif not here and from >= 0:
@@ -418,9 +492,11 @@ static func _limb(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vecto
 			var q := a.lerp(b, t1)
 			var r0 := lerpf(ra, rb, t0)
 			var r1 := lerpf(ra, rb, t1)
-			_tube(c, near, p - along * r0 * 0.4, q + along * r1 * 0.4, r0, r1, side, up, sides, ids, o)
+			_tube(c, walls, p - along * r0 * 0.4, q + along * r1 * 0.4, r0, r1, side, up, sides, ids, o, true)
+			if seen:
+				_tube(c, seen, p - along * r0 * 0.4, q + along * r1 * 0.4, r0, r1, side, up, sides, ids, o)
 			if maxf(r0, r1) >= 0.45 and p.distance_to(q) > 5.0:
-				_tube(c, far, p, q, r0, r1, side, up, 4, ids, o)
+				_tube(c, far, p, q, r0, r1, side, up, 4, ids, o, true)
 			from = -1
 
 
@@ -458,11 +534,19 @@ static func _shade_there(c: PoiCanvas, was: PackedByteArray, ids: PackedInt32Arr
 
 
 ## The six sides of a box, `x`, `y`, `z` its half axes in voxels.
-static func _box(c: PoiCanvas, b: Heap, m: Vector3, x: Vector3, y: Vector3, z: Vector3, id_v: int, o: Vector3) -> void:
+## With `moss` told: the broad sides grained, x being the long axis and z the thin one.
+static func _box(c: PoiCanvas, b: Heap, m: Vector3, x: Vector3, y: Vector3, z: Vector3, id_v: int, o: Vector3, grained := false, moss := Color(0, 0, 0, 0)) -> void:
 	var core := (m + o) * PoiCanvas.S
 	var uv := Vector2(0.0, float(c.pal.surface_of(id_v)))
 	var col := _paint(c, id_v, 0.10 * c.h(int(m.x), int(m.y), int(m.z)))
-	for t: Array in [[x, y, z], [y, z, x], [z, x, y]]:
+	if grained:
+		var along := clampi(roundi(x.length() * 2.0 / 7.0), 1, 6)
+		for s: float in [-1.0, 1.0]:
+			var g := core + z * s * PoiCanvas.S
+			var lx := x * PoiCanvas.S
+			var ly := y * PoiCanvas.S
+			_grained(c, b, g - lx - ly, g + lx - ly, g - lx + ly, g + lx + ly, along, core, id_v, moss)
+	for t: Array in ([[x, y, z], [y, z, x], [z, x, y]] if not grained else [[x, y, z], [y, z, x]]):
 		for s: float in [-1.0, 1.0]:
 			var f: Vector3 = core + (t[0] as Vector3) * s * PoiCanvas.S
 			var u: Vector3 = (t[1] as Vector3) * PoiCanvas.S
@@ -471,7 +555,7 @@ static func _box(c: PoiCanvas, b: Heap, m: Vector3, x: Vector3, y: Vector3, z: V
 			_tri(b, f + u - w, f + u + w, f - u + w, core, col, uv)
 
 
-static func _slab(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray, worn: PackedInt32Array) -> void:
+static func _slab(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray, worn: PackedInt32Array) -> void:
 	var bb: Basis = gem["bb"]
 	var half: Vector3 = gem["half"]
 	var m: Vector3 = gem["m"]
@@ -487,6 +571,8 @@ static func _slab(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vecto
 	var nw := maxi(roundi(half[w] * 2.0 / PIECE), 1)
 	var hw := bb[w] * (half[w] / float(nw))
 	var deep := bb[thin] * half[thin]
+	var moss := _moss(c)
+	var broad := half[w] / float(nw) >= 0.7 and half[u] >= 1.5
 	for j in nw:
 		var row := m + bb[w] * (half[w] * ((2.0 * float(j) + 1.0) / float(nw) - 1.0))
 		var from := 0
@@ -494,18 +580,23 @@ static func _slab(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vecto
 		for i in nu + 1:
 			var id_v := 0
 			if i < nu:
-				id_v = _shade_there(c, was, ids, worn, ids[0], row + bb[u] * (half[u] * ((2.0 * float(i) + 1.0) / float(nu) - 1.0)), near.over)
+				id_v = _shade_there(c, was, ids, worn, ids[0], row + bb[u] * (half[u] * ((2.0 * float(i) + 1.0) / float(nu) - 1.0)), walls.over)
 			if id_v == had and i < nu:
 				continue
 			if had != 0:
 				var a := half[u] * (2.0 * float(from) / float(nu) - 1.0)
 				var e := half[u] * (2.0 * float(i) / float(nu) - 1.0)
 				var at := row + bb[u] * (a + e) * 0.5
-				_box(c, near, at, bb[u] * (e - a) * 0.5, hw, deep, had, o)
+				_box(c, walls, at, bb[u] * (e - a) * 0.5, hw, deep, had, o)
+				if seen:
+					_box(c, seen, at, bb[u] * (e - a) * 0.5, hw, deep, had, o, broad, moss)
 				if half[thin] >= 0.45 and half[u] > 3.0:
 					_box(c, far, at, bb[u] * (e - a) * 0.5, hw, deep, had, o)
 			from = i
 			had = id_v
+
+
+const LAP := [[0.0, 0.92], [0.12, 1.08], [0.62, 0.98], [1.0, 0.56]]      # across a strake from its foot: how light it is
 
 
 static func _strip(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, strip: Dictionary, ids: PackedInt32Array, o: Vector3, was: PackedByteArray, worn: PackedInt32Array) -> void:
@@ -514,10 +605,11 @@ static func _strip(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, strip: Dict
 	var back: PackedVector3Array = strip["back"]
 	var own: PackedInt32Array = strip["ids"]
 	var n := lo.size() - 1
+	var moss := _moss(c)
 	var shade := PackedInt32Array()
 	for s in n:
 		var at := (lo[s] + hi[s] + lo[s + 1] + hi[s + 1]) * 0.25 + (back[s] + back[s + 1]) * 0.25
-		shade.append(_shade_there(c, was, ids, worn, own[s], at, seen.over) if own[s] > 0 else 0)
+		shade.append(_shade_there(c, was, ids, worn, own[s], at, walls.over) if own[s] > 0 else 0)
 	for s in n:
 		if shade[s] == 0:
 			continue
@@ -530,14 +622,27 @@ static func _strip(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, strip: Dict
 		var core := (a + b + d + e) * 0.25 + (t0 + t1) * 0.25
 		var uv := Vector2(0.0, float(c.pal.surface_of(shade[s])))
 		var col := _paint(c, shade[s], 0.05 * c.h(int(lo[0].y * 3.0), int(lo[0].x), 7))
-		_quad(seen, a, b, d, e, core, col, uv)
-		_quad(seen, a + t0, b + t0, d + t1, e + t1, core, col, uv)
-		_quad(seen, a, a + t0, d, d + t1, core, col, uv)
-		_quad(seen, b, b + t0, e, e + t1, core, col, uv)
-		if s == 0 or shade[s - 1] == 0:
-			_quad(seen, a, b, a + t0, b + t0, core, col, uv)
-		if s == n - 1 or shade[s + 1] == 0:
-			_quad(seen, d, e, d + t1, e + t1, core, col, uv)
+		if seen:
+			for j in LAP.size() - 1:                                      # its face: the dark under the next plank's lap, streaks, moss
+				var k0 := float(LAP[j][0])
+				var k1 := float(LAP[j + 1][0])
+				var four := PackedVector3Array([a.lerp(b, k0), a.lerp(b, k1), d.lerp(e, k0), d.lerp(e, k1)])
+				var tone := PackedColorArray()
+				for q in 4:
+					var g := _aged(c, col, four[q] * PoiCanvas.INV, j + (q & 1), moss)
+					var k := float(LAP[j + (q & 1)][1])
+					if (q < 2 and (s == 0 or shade[s - 1] != shade[s])) or (q > 1 and (s == n - 1 or shade[s + 1] != shade[s])):
+						k *= 0.62                                         # where one plank butts on the next
+					tone.append(Color(g.r * k, g.g * k, g.b * k, 1.0))
+				_tri3(seen, four[0], four[1], four[2], core, tone[0], tone[1], tone[2], uv)
+				_tri3(seen, four[1], four[3], four[2], core, tone[1], tone[3], tone[2], uv)
+			_quad(seen, a + t0, b + t0, d + t1, e + t1, core, col, uv)
+			_quad(seen, a, a + t0, d, d + t1, core, col, uv)
+			_quad(seen, b, b + t0, e, e + t1, core, col, uv)
+			if s == 0 or shade[s - 1] == 0:
+				_quad(seen, a, b, a + t0, b + t0, core, col, uv)
+			if s == n - 1 or shade[s + 1] == 0:
+				_quad(seen, d, e, d + t1, e + t1, core, col, uv)
 		if s % 2 == 0 or shade[s - 1] == 0:                           # walls and the far view: two stations at a time
 			var to := s + 2 if s % 2 == 0 and s + 1 < n and shade[s + 1] != 0 else s + 1
 			var d2 := (lo[to] + o) * PoiCanvas.S
@@ -554,21 +659,40 @@ static func _quad(b: Heap, p: Vector3, q: Vector3, r: Vector3, s: Vector3, core:
 	_tri(b, q, s, r, core, col, uv)
 
 
-static func _tube(c: PoiCanvas, b: Heap, p: Vector3, q: Vector3, r0: float, r1: float, side: Vector3, up: Vector3, sides: int, ids: PackedInt32Array, o: Vector3) -> void:
+static func _tube(c: PoiCanvas, b: Heap, p: Vector3, q: Vector3, r0: float, r1: float, side: Vector3, up: Vector3, sides: int, ids: PackedInt32Array, o: Vector3, whole := false) -> void:
 	var out := 1.0 / cos(PI / float(sides)) if sides == 4 else 1.06      # a square timber is as thick as it was drawn from face to face
 	var turn := PI * 0.25 if sides == 4 else 0.0
 	var foot := (p + o) * PoiCanvas.S
 	var head := (q + o) * PoiCanvas.S
-	var core := (foot + head) * 0.5
-	for k in sides:
-		var u := TAU * float(k) / float(sides) + turn
-		var w := TAU * float(k + 1) / float(sides) + turn
-		var e := (side * cos(u) + up * sin(u)) * out * PoiCanvas.S
-		var f := (side * cos(w) + up * sin(w)) * out * PoiCanvas.S
-		var id_v := ids[posmod(k + int(p.x) + int(p.z), ids.size())]
-		var uv := Vector2(0.0, float(c.pal.surface_of(id_v)))
-		var col := _paint(c, id_v, 0.10 * c.h(k, int(p.x), int(p.z)))
-		_tri(b, foot + e * r0, foot + f * r0, head + e * r1, core, col, uv)
-		_tri(b, foot + f * r0, head + f * r1, head + e * r1, core, col, uv)
-		_tri(b, foot, foot + e * r0, foot + f * r0, core, col, uv)
-		_tri(b, head, head + e * r1, head + f * r1, core, col, uv)
+	var n := 1 if whole or maxf(r0, r1) < 0.45 else clampi(roundi(p.distance_to(q) / 7.0), 1, 8)
+	var moss := _moss(c) if not whole else Color(0, 0, 0, 0)
+	var last := PackedVector3Array()
+	var shade := PackedColorArray()
+	var core := foot
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var mid := foot.lerp(head, t)
+		var now := PackedVector3Array()
+		var tone := PackedColorArray()
+		for k in sides:
+			var u := TAU * float(k) / float(sides) + turn
+			var rad := lerpf(r0, r1, t) * (1.0 if sides == 4 or i == 0 or i == n else 0.93 + 0.14 * c.h(k, i, int(p.x)))      # a bough is not turned on a lathe
+			now.append(mid + (side * cos(u) + up * sin(u)) * out * rad * PoiCanvas.S)
+			var a := _aged(c, _paint(c, ids[posmod(k + int(p.x) + int(p.z), ids.size())], 0.0), now[k] * PoiCanvas.INV, k, moss)
+			var dark := 0.8 if (i == 0 or i == n) and not whole else 1.0
+			tone.append(Color(a.r * dark, a.g * dark, a.b * dark, 1.0))
+		if i > 0:
+			core = (mid + foot.lerp(head, float(i - 1) / float(n))) * 0.5
+			for k in sides:
+				var w := (k + 1) % sides
+				var uv := Vector2(0.0, float(c.pal.surface_of(ids[posmod(k + int(p.x) + int(p.z), ids.size())])))
+				_tri3(b, last[k], last[w], now[k], core, shade[k], shade[w], tone[k], uv)
+				_tri3(b, last[w], now[w], now[k], core, shade[w], tone[w], tone[k], uv)
+		if i == 0 or i == n:
+			core = (foot + head) * 0.5
+			for k in sides:
+				var w2 := (k + 1) % sides
+				var uv2 := Vector2(0.0, float(c.pal.surface_of(ids[0])))
+				_tri3(b, mid, now[k], now[w2], core, tone[k].lightened(0.12), tone[k], tone[w2], uv2)
+		last = now
+		shade = tone
