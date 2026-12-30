@@ -34,4 +34,4 @@
   | 1230_020336 slopes-callers | one row: 4 of 56 points under the shore's skin |
   | idle: cloud-z-r29 8622dc8d, full, rows 150 to 194 | no new red |
 
-- I look at the queue every three minutes until 09:41 UTC (six hours after the last request, 03:41), and longer if one comes.
+- I look at the queue every three minutes until six hours have gone by without a request (the last: 08:43 UTC, weapons-port5, which GT4, GT5 and GT9 hold). **My box is free.**
