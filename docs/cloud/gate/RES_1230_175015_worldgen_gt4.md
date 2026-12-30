@@ -2,7 +2,89 @@
 - branch: claude/prod-worldgen-five-try3; run on ad3057bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
-**Taken by GT4, 17:52 UTC: zz_survey.gd (all twenty journeys, in two halves beside one another) and test_towns_on_river.** Free: every_script_loads and zz_plan_dump.gd (GT3 had both of the last round).
+**GT4 has zz_survey.gd and test_towns_on_river.** To come: free_cities:2, 3 and 4, and test_towns_on_river.
+
+**zz_survey: 17 of 20 journeys, 0 SCRIPT ERROR; whole output below.** What stands out:
+
+- Every journey has one town and one city. All but one stand on a river (edge 74 to 112 m), with a bridge 83 to 249 m off and "true" behind it.
+- **frontier_colonies:2 is the odd one:** Halilmere (town) is founded on a mine, 1472 m from the edge of the river; Elorthas (city) is on a river, but the nearest bridge is 2696 m off ("false").
+- **Two journeys show no place "ruled realm":** frontier_colonies:2 and shattered_provinces:2.
+- **dark_age:3: road_99 has three points in the water off a bridge** (1079.9, 3663.0), (1080.0, 3672.9), (1080.0, 3680.0).
+- The validator says "wants 3 or 4" outlying hamlets of every single one (it finds 5 to 14).
+
+```
+SURVEY daggerfall_classic:1 Ulorford town pop 759 river edge 98 radius 59 bridge 145 true ruled realm
+SURVEY daggerfall_classic:1 Wilowyn city pop 1941 river edge 93 radius 72 bridge 116 true ruled -
+SURVEY   V hamlets: 6 outlying hamlets, wants 3 or 4
+SURVEY daggerfall_classic:1 done 7 facts
+SURVEY daggerfall_classic:2 Noraeias town pop 430 river edge 74 radius 56 bridge 83 true ruled -
+SURVEY daggerfall_classic:2 Elorthas city pop 2299 river edge 98 radius 74 bridge 119 true ruled realm
+SURVEY   V hamlets: 10 outlying hamlets, wants 3 or 4
+SURVEY daggerfall_classic:2 done 11 facts
+SURVEY daggerfall_classic:3 Caelaeven town pop 1001 river edge 100 radius 60 bridge 111 true ruled realm
+SURVEY daggerfall_classic:3 Norafell city pop 2197 river edge 89 radius 74 bridge 104 true ruled -
+SURVEY   V hamlets: 13 outlying hamlets, wants 3 or 4
+SURVEY daggerfall_classic:3 done 14 facts
+SURVEY dark_age:1 Ashilwyn town pop 802 river edge 91 radius 59 bridge 176 true ruled -
+SURVEY dark_age:1 Wilowyn city pop 1309 river edge 85 radius 70 bridge 97 true ruled realm
+SURVEY   V hamlets: 9 outlying hamlets, wants 3 or 4
+SURVEY dark_age:1 done 10 facts
+SURVEY dark_age:2 Elorthas town pop 1190 river edge 94 radius 61 bridge 100 true ruled realm
+SURVEY dark_age:2 Halilmere city pop 956 river edge 84 radius 60 bridge 157 true ruled -
+SURVEY   V hamlets: 8 outlying hamlets, wants 3 or 4
+SURVEY dark_age:2 done 9 facts
+SURVEY dark_age:3 Zanodor city pop 1492 river edge 97 radius 71 bridge 152 true ruled realm
+SURVEY dark_age:3 Yrestead town pop 441 river edge 91 radius 56 bridge 126 true ruled -
+SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
+SURVEY   V road 'road_99'.points[10] (1079.938, 3663.0) is in the water off a bridge
+SURVEY   V road 'road_99'.points[11] (1080.0, 3672.875) is in the water off a bridge
+SURVEY   V road 'road_99'.points[12] (1080.0, 3680.0) is in the water off a bridge
+SURVEY dark_age:3 done 6 facts
+SURVEY free_cities:1 Wilowyn city pop 1558 river edge 96 radius 71 bridge 187 true ruled realm
+SURVEY free_cities:1 Fenunmere town pop 476 river edge 80 radius 56 bridge 84 true ruled -
+SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
+SURVEY free_cities:1 done 6 facts
+SURVEY frontier_colonies:1 Fenothas town pop 1507 river edge 100 radius 62 bridge 157 true ruled realm
+SURVEY frontier_colonies:1 Ashilwyn city pop 891 river edge 99 radius 60 bridge 109 true ruled -
+SURVEY   V hamlets: 14 outlying hamlets, wants 3 or 4
+SURVEY frontier_colonies:1 done 15 facts
+SURVEY frontier_colonies:2 Halilmere town pop 469 mine edge 1472 radius 78 bridge 1497 - ruled -
+SURVEY frontier_colonies:2 Elorthas city pop 526 river edge 82 radius 57 bridge 2696 false ruled -
+SURVEY   V hamlets: 11 outlying hamlets, wants 3 or 4
+SURVEY frontier_colonies:2 done 12 facts
+SURVEY frontier_colonies:3 Moraedor town pop 698 river edge 75 radius 58 bridge 180 true ruled realm
+SURVEY frontier_colonies:3 Aliwick city pop 559 river edge 84 radius 57 bridge 137 true ruled -
+SURVEY   V hamlets: 13 outlying hamlets, wants 3 or 4
+SURVEY frontier_colonies:3 done 14 facts
+SURVEY frontier_colonies:4 Ashebrook town pop 594 river edge 75 radius 57 bridge 145 true ruled realm
+SURVEY frontier_colonies:4 Belenwick city pop 1992 river edge 88 radius 64 bridge 119 true ruled -
+SURVEY   V hamlets: 11 outlying hamlets, wants 3 or 4
+SURVEY frontier_colonies:4 done 12 facts
+SURVEY old_empire:1 Fenothas city pop 1808 river edge 102 radius 72 bridge 113 true ruled realm
+SURVEY old_empire:1 Rosiador town pop 559 river edge 93 radius 57 bridge 105 true ruled -
+SURVEY   V hamlets: 6 outlying hamlets, wants 3 or 4
+SURVEY old_empire:1 done 7 facts
+SURVEY old_empire:2 Eviric town pop 830 river edge 89 radius 59 bridge 99 true ruled realm
+SURVEY old_empire:2 Pelluric city pop 1980 river edge 93 radius 73 bridge 249 true ruled -
+SURVEY   V hamlets: 14 outlying hamlets, wants 3 or 4
+SURVEY old_empire:2 done 15 facts
+SURVEY old_empire:3 Ulobrook town pop 700 river edge 85 radius 58 bridge 90 true ruled -
+SURVEY old_empire:3 Ulormund city pop 2141 river edge 98 radius 74 bridge 187 true ruled realm
+SURVEY   V hamlets: 13 outlying hamlets, wants 3 or 4
+SURVEY old_empire:3 done 14 facts
+SURVEY shattered_provinces:1 Zanuven city pop 1392 river edge 88 radius 71 bridge 94 true ruled -
+SURVEY shattered_provinces:1 Bramilholt town pop 1204 river edge 83 radius 61 bridge 105 true ruled realm
+SURVEY   V hamlets: 9 outlying hamlets, wants 3 or 4
+SURVEY shattered_provinces:1 done 10 facts
+SURVEY shattered_provinces:2 Torilwick town pop 525 river edge 89 radius 57 bridge 99 true ruled -
+SURVEY shattered_provinces:2 Elorthas city pop 1287 river edge 96 radius 62 bridge 165 true ruled -
+SURVEY   V hamlets: 14 outlying hamlets, wants 3 or 4
+SURVEY shattered_provinces:2 done 15 facts
+SURVEY shattered_provinces:3 Norarwick city pop 4189 river edge 112 radius 80 bridge 117 true ruled realm
+SURVEY shattered_provinces:3 Zanodor town pop 1192 river edge 97 radius 61 bridge 249 true ruled -
+SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
+SURVEY shattered_provinces:3 done 6 facts
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
