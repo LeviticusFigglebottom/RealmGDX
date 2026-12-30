@@ -683,6 +683,12 @@
     "house": {
       "title": "A Wall with People in It",
       "text": "It's up by dark, with the door to the south and its back to everything else. {comer} goes in first and comes straight out again, to look at it. That night something walks along the wall as far as the new part, and hears a child counting inside, and stops. Then somebody in there says, quite crossly, \"Eight\". It goes away.",
+      "morning": {
+        "at": "granary",
+        "who": "carpenter",
+        "title": "They Want a Window",
+        "body": "\"They want a window,\" says {carpenter}. \"In a town wall! I said, what for? They said, to see if it's still there. The dark.\" It has been cut already, no bigger than a loaf, and it has a shutter. \"And now there's one with a shed that has no back to it. And the Widow has a north side, she says, if anybody is thinking of a wall. They all want to be in it. I've no timber! I thought that you might as well hear whose doing it is.\""
+      },
       "after": {
         "at": "timber",
         "who": "comer",
@@ -745,6 +751,12 @@
     "both": {
       "title": "Before Dark",
       "text": "There's a wall with no gap in it, and a roof with smoke over it, and four people from {near} at the long table, who came about eight trees and are being asked how one builds a proper chimney. It has all been paid for, one way or another. {watch} is asleep on the bench with a hat over both eyes.",
+      "morning": {
+        "at": "granary",
+        "who": "comer",
+        "title": "Four People in the House",
+        "body": "\"There were four people in my house when I woke up,\" says {comer}. \"From {near}. They were looking at the roof. One of them had lain down on the floor, so as to see it better.\" {comer} looks up at the new part of the wall, and moves a little to one side, not to be in the way of it. \"They've gone home with a drawing. They left us a ham. We're to come at the new moon, they say, all of us, and I said that I'd ask you. It was you who did the talking.\""
+      },
       "after": {
         "at": "timber",
         "who": "carpenter",
@@ -803,6 +815,12 @@
     "wall": {
       "title": "Whole",
       "text": "Nothing comes in. {watch} sits down at the foot of the new timber, to see what that is like, and is asleep before anybody can say anything, with one hand flat against it. By the back lane there is frost on the blanket already, and it has been shaken out, and hung up again the other way round, since that side was drier. {comer} says good night to everybody first.",
+      "morning": {
+        "at": "granary",
+        "who": "watch",
+        "title": "With the Pail",
+        "body": "\"I've slept,\" says {watch}, like somebody who has to report it. \"I'd forgotten what comes afterwards. One has a whole day.\" On the new timber, low down, there's a house, done in charcoal. \"I saw that first thing. I thought, I'll wash it off. I've been standing here with the pail.\" The pail is put down. \"You haven't a blanket too many, have you? I'd take them mine. But it has my name in it.\""
+      },
       "after": {
         "at": "cottage",
         "who": "comer",
@@ -861,6 +879,12 @@
     "stood": {
       "title": "Good Evening",
       "text": "They come at the hour when the fire is lowest: three of them, and then a fourth that you hadn't counted. It isn't like the songs. It is mostly leaning, and shouting, and somebody's pan. Towards morning there is nobody in the gap but you and {watch}, both still standing, each under the impression that the other one is holding them up.",
+      "morning": {
+        "at": "granary",
+        "who": "carpenter",
+        "title": "I Am to Ask",
+        "body": "\"I'm to hang this up,\" says {carpenter}, and shows you a board. There are names on it, in pairs, in a good many hands. \"They've been writing since it got light. You're at the top. I said, you can't put somebody down who hasn't been asked. They said, well, then ask.\" The pan hangs there already. The Widow won't have it knocked straight. \"There's nobody next to you yet,\" says {carpenter}. \"There was some pushing about it.\""
+      },
       "after": {
         "at": "yard",
         "who": "watch",
@@ -927,6 +951,12 @@
     "breached": {
       "title": "In the Morning",
       "text": "They are in the town for less than a quarter of an hour. In the morning there are nine sheep fewer, and a door with marks on the inside. {watch} has one arm tied up, and is trying to explain to people that it was the other one that was asleep. There's no blood by the back lane. They hadn't thought of looking under the wagon.",
+      "morning": {
+        "at": "granary",
+        "who": "comer",
+        "title": "A Wheel",
+        "body": "\"They went right past us,\" says {comer}. \"I lay under the wagon with a hand over the little one's mouth, and I could count the feet.\" {comer} has rolled a cartwheel up the lane, alone, and leans it against the bar, next to somebody's bedstead. \"We shan't be going anywhere. They've all brought something. There's a door here. Somebody is sitting at home without a door.\" The wheel is moved a hand's breadth. \"You'll tell me if it's in the wrong place.\""
+      },
       "after": {
         "at": "yard",
         "who": "watch",
@@ -981,6 +1011,12 @@
     "debt": {
       "title": "A Stick in the Road",
       "text": "The wall is whole, and there's smoke from the new roof. The people from {near} go back up the highroad without raising their voices. In the evening it's found that they have left the stick behind, standing upright in the road, with eight notches cut in it. Nobody likes to pull it out. Nobody much likes to walk past it either.",
+      "morning": {
+        "at": "granary",
+        "who": "carpenter",
+        "title": "I Measured with It",
+        "body": "\"I measured with it,\" says {carpenter}. \"This morning. I wanted something about a yard long, and it was standing there. And then I saw what I had in my hand.\" The stick has been put back exactly in its hole. \"The children don't play at soldiers up there now. They play at {near}. One stands in the road and says nothing, and then the others have to go home.\" {carpenter} looks at you. \"What does one say to them? It was you who had the talking of it.\""
+      },
       "after": {
         "at": "deepwood",
         "who": "wood",
@@ -1045,6 +1081,12 @@
     "alone": {
       "title": "Not Cut",
       "text": "Nobody will say it, so nobody says it. {carpenter} falls asleep on the timber, holding the saw. In the night they come in through the gap, and go round by the back lane, and it's {watch} and {comer} who meet them there, with a spear and a wagon pole, not having been introduced. In the morning there are twelve beams by the south road, with dew on them.",
+      "morning": {
+        "at": "granary",
+        "who": "watch",
+        "title": "Whose Job It Was",
+        "body": "\"This was a shirt,\" says {watch}, and holds up a bandaged arm. \"{comer}'s. And that's {comer}'s hat.\" It hangs on the spear and on the wagon pole, on the two of them. \"We hadn't met. I said, who's there? And somebody said, it's me. As if I'd know.\" {watch} tries the arm, and leaves it. \"We had time to talk, after. We said that somebody might have asked you. We couldn't either of us think whose job it was.\""
+      },
       "after": {
         "at": "timber",
         "who": "carpenter",

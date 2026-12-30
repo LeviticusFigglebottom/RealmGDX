@@ -28,6 +28,9 @@
     "meet": "{who}{when} ({title})",
     "after": "{who} has a word for you ({title})"
   },
+  "morning": {
+    "subtitle": "{title} - the morning after"
+  },
   "after": {
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"

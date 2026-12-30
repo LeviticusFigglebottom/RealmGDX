@@ -955,10 +955,10 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 ## Lives `days` days on in the same journey after an ending, by keys: greets whoever is about on the green, morning and
 ## afternoon; the second day goes and looks at what the ending left (nobody sends him: he passes its place); the third
 ## listens to the singer; goes to the one who "has a word for you" when the map says so; sleeps at the Flagon. Every word he
-## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, after, song}.
+## is told is printed (LIVED) and returned: {said: [{day, who, kind, text}], mark, morning, after, song}.
 func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
 	want_span = ""
-	var out := {"said": [], "mark": "", "after": "", "song": ""}
+	var out := {"said": [], "mark": "", "morning": "", "after": "", "song": ""}
 	var d0 := day()
 	while day() - d0 <= days:
 		var today := day()
@@ -970,7 +970,9 @@ func live_on(title: String, mark: Dictionary, days := 8) -> Dictionary:
 			out["song"] = await _look_at(ValleyStories.anchor_pos("singer"), "singer")
 			_lived("the singer", "", String(out["song"]))
 		if out["after"] == "":
-			out["after"] = await _hear_after_now(title)
+			var word := await _hear_after_now(title)
+			if word != "":
+				out["morning" if day() - d0 < StoryEngine.AFTER_DAYS else "after"] = word
 		for _k in 2:
 			for l: Dictionary in await greet():
 				l["day"] = day() - d0
@@ -1081,7 +1083,7 @@ func _hear_after_now(title: String) -> String:
 		if not lbl.ends_with("has a word for you (" + title + ")"):
 			continue
 		var said := await _look_at(Vector3(float(p["x"]), 0.0, float(p["z"])), lbl.get_slice(" has a word", 0))
-		_lived(lbl.get_slice(" has a word", 0), "(a week on)", said)
+		_lived(lbl.get_slice(" has a word", 0), "(after it)", said)
 		return said
 	return ""
 

@@ -331,7 +331,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		var id := "story:" + line_id
 		var state := String(j["state"])
 		if not (state in ["lead", "active"]):
-			if state == "done" and String(e.run_of(slot, line_id).get("after", "")) == "waiting":
+			if StoryEngine.word_waiting(e.run_of(slot, line_id)) != "":
 				_wayfind_after(lv, e, slot, line_id, String(j["title"]), mk, tick)
 				continue
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
@@ -388,10 +388,11 @@ func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) ->
 		ValleyFirstHour.tell(lv, StoryEngine.word("due_told", {"who": String(j["who"]), "where": String(j["where"]), "title": String(j["title"])}), "story")
 
 
-## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
+## The morning after an ending, and a week after it (StoryEngine.WORDS): one map mark at the one who has a word for the player, told once; no goal line, no compass.
 func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
 	var run := e.run_of(slot, line_id)
-	var af := StoryEngine.after_of(run)
+	var which := StoryEngine.word_waiting(run)
+	var af := StoryEngine.after_of(run, which)
 	var who := String(((run["cast"] as Dictionary).get(String(af.get("who", "")), {}) as Dictionary).get("name", ""))
 	var id := "story:" + line_id
 	var where := anchor_pos(String(af.get("at", "")))
@@ -399,7 +400,7 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 	var m := mk.mark_of(slot, id)
 	if m.is_empty() or String(m.get("words", "")) != words or String(m.get("state", "")) == "faded":
 		mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
-	var tkey := "after:" + line_id
+	var tkey := which + ":" + line_id
 	if not _told.has(tkey):
 		_told[tkey] = true
 		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.where_name(String(af.get("at", "")))}), "story")
@@ -664,7 +665,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var run := e.run_of(slot, String(t.get("line", "")))
 	if run.is_empty():
 		return ""
-	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run).get("who", "")}
+	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run, StoryEngine.word_waiting(run)).get("who", "")}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -727,9 +728,10 @@ func card_spec(lv: Node) -> Dictionary:
 		var mk := _mark_of(lv, line_id)
 		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
-	if bool(_ctx.get("after", false)) and not run.is_empty():
-		var af := StoryEngine.after_of(run)
-		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
+	var which := String(_ctx.get("after", ""))
+	if which != "" and not run.is_empty():
+		var af := StoryEngine.after_of(run, which)
+		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word(which + ".subtitle", {"title": String(def.get("title", ""))}),
 			"body": e.fmt(slot, run, String(af.get("body", ""))), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if run.is_empty() or not e.ready(run):
 		var body := String(last_result.get("text", ""))

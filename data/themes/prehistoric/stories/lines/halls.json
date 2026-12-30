@@ -300,6 +300,10 @@
     "guild_a": {
       "title": "The First Fire Is Heard",
       "text": "The elders find for {guild_a}. They shout for joy, and then see the faces across from them and stop. By dusk fewer shells are asked. {guild_b} go home without speaking, by the long way.",
+      "morning": {
+        "title": "We Have Several",
+        "body": "{master_a} has carried a full bowl across the whole of the dancing ground to you, and has spilt hardly any. \"From our fire. There'll be another tomorrow. You'll find that it goes on for some time.\" There's a line across the log that wasn't there yesterday. \"That wasn't us,\" says {master_a}. \"Three of us said so before I had asked.\" And then, lower: \"There's a small matter of a drying pit. We're in the right again. No? It isn't pressing. We have several.\""
+      },
       "after": {
         "title": "The Long Way Home",
         "body": "{master_b} has a cup and is not drinking from it. \"You spoke well. I thought so at the time.\" A thumb goes round the rim. \"Eleven of ours have gone to look for work over the hill. I tell them it is only until the thaw. You can say it so often that it begins to sound true.\""
@@ -327,6 +331,10 @@
     "guild_b": {
       "title": "The Second Fire Is Heard",
       "text": "The elders find for {guild_b}. Nobody shouts; they only breathe out, all of them together. By dusk more shells are asked for {good_word}, and nobody on the right side complains of it.",
+      "morning": {
+        "title": "Another Winter",
+        "body": "\"It came before it was light,\" says {master_b}. \"We haven't opened it. We walk round it.\" The bundle lies by the spring, and there are people from {guild_b} who seem to have come for water, without anything to put it in. \"My father stood before the elders. So did his mother. They were both told, another winter.\" {master_b} lays a hand on the strap, and takes it off again. \"What do people do afterwards? When they've been right?\""
+      },
       "after": {
         "title": "What It Costs",
         "body": "{master_a} nods, exactly as far as is polite. \"That hearing cost me a great many shells. I have been working out how many, and I find I respect it.\" The furs are pulled close. \"Get your {good_word} somewhere else for a while. I hear it's dear here.\""
@@ -354,6 +362,10 @@
     "peace": {
       "title": "Neither Fire Lost",
       "text": "{master_a} nods. After a time {master_b} nods too. {chair} throws the knot in the fire with something like joy. By dusk there is one long row of people before the hearth, and at the middle of it, where the two sides meet, nobody has quite sat down yet.",
+      "morning": {
+        "title": "Put Down as a Log",
+        "body": "\"It's a day for the elders to sit,\" says {clerk}. \"We sat down when the sun was over the racks, all of us, and there was only the one matter, and that's gone. {chair} has gone home to see to the berries. By daylight!\" Four people are carrying a long log away, two of the one band and two of the other, and each of them wants the others to go first. \"I had to tie in who sat in the middle,\" says {clerk}. \"There's no knot for it. I've put you down as a log.\""
+      },
       "after": {
         "title": "The Middle of the Row",
         "body": "\"We still don't like them,\" says {master_a}. \"But it turns out they don't like the same people.\" Two sorts of people are crossing the camp, and they are carrying the same log. \"You might have made more out of it. I hope somebody has told you that. I would have.\""
@@ -384,6 +396,10 @@
     "named": {
       "title": "The Third at the Fire",
       "text": "The whole camp turns round to look at {hand}, who has stopped smiling. Both sides begin to shout, and it takes the elders a while to understand that they are shouting the same thing. The matter is thrown out. {hand} is asked to stay behind.",
+      "morning": {
+        "title": "It Ought to Have Been Me",
+        "body": "\"We kept {hand} until the fire was low,\" says {chair}. \"Very polite. I asked where the shells had come from, and was told, from people.\" There's an empty place in the ring behind {chair}. Nobody will have that seat back; it stands out by the spring. \"Nine winters I've sat there, and thought that they simply hated each other. I've had to have it tied in, who found it out. It ought to have been me.\" A small cough. \"I've had that tied in as well.\""
+      },
       "after": {
         "title": "Told to Everybody",
         "body": "\"I tell it to everyone who comes through,\" says {teller}. \"I do you taller than you are. I hope that's all right.\" A look over one shoulder, from habit. \"Strange thing. The two fires had a hundred winters of reasons to fight, and the one they had last moon wasn't theirs.\""
@@ -414,6 +430,10 @@
     "bought": {
       "title": "A Bad Chest",
       "text": "You lie under your furs on the day, as agreed. The elders find that both sides are at fault and take a share from both. Before the sun is down somebody has offered to feed the ones who can no longer feed themselves. {good_word} is dearer by dusk, and nobody says why.",
+      "morning": {
+        "title": "You Have a Good Colour",
+        "body": "\"You're up!\" says {teller}. \"I told them, I said, that one is very ill.\" There's a bowl by the spring with a horn spoon beside it. \"That's my sister's. She doesn't make it for everybody.\" Then for a while there's only the water. \"I'd said that you would speak, you see. I went to both of the fires. I said, don't you worry, there's somebody coming who has no cousins.\" {teller} looks at you kindly, and rather long. \"You've a very good colour.\""
+      },
       "after": {
         "title": "How Is the Cough?",
         "body": "{hand} asks after your chest, and seems to mean it. \"I have both their fires now, or as good as. I let them keep their own names. People like a name.\" A shell turns over between two fingers. \"If you should ever hear of two brothers who are fond of each other, do let me know.\""
@@ -441,6 +461,10 @@
     "unheard": {
       "title": "Heard, and Thanked",
       "text": "The elders hear you to the end, politely, which is how you know. Then somebody asks for the next matter. Both sides are found at fault and give up a share alike. {hand} makes room for you on the way out. Outside, {good_word} costs more already.",
+      "morning": {
+        "title": "On Account of the Length",
+        "body": "\"I tied it in. What you said,\" says {clerk}. \"All of it. That's what I'm for.\" A look back towards the lodge. \"This morning I was asked to tie it over again without that part. On account of the length.\" Something has been rolled up very small, and now it's in your hand, and {clerk} is looking at the sky. \"That's the piece. I can't burn it; it's the elders' string. I thought that it might be better with somebody who has no cousins here.\""
+      },
       "after": {
         "title": "It Was True",
         "body": "\"It was true, what you said,\" says {master_b}. \"I knew it when I heard it. So did half the elders, I think. You could see them working out what it would cost them to say so.\" The cup is pushed across to you. \"Next time I shall stand up as well. There's always a next time.\""
@@ -468,6 +492,10 @@
     "alone": {
       "title": "Settled Without a Stranger",
       "text": "The elders sit until noon and find both sides at fault. Each goes home sure that the other was let off. {hand} calls on one of them the same evening, with a pouch and an air of regret, and by morning {good_word} costs more.",
+      "morning": {
+        "title": "A Third Hand",
+        "body": "{master_b} is standing in front of the hide with a piece of ochre, and hasn't used it. \"That last one isn't ours,\" says {master_b}. \"The stranger, sitting. I'd thought that it was theirs. They think that it's ours. It's the first thing that we've agreed on since the thaw.\" The ochre is put away in a pouch, and then it's seen that the food was in there. \"You've been here the whole time, haven't you? We walked past you. Both of us did.\""
+      },
       "after": {
         "title": "Nobody Told You Wrong",
         "body": "\"Well, it's settled,\" says {teller}. \"Nobody's happy, so it must have been fair.\" There is a space by the spring where people of one fire used to stand. \"I still say somebody ought to have talked to both of them. I said so at the time. I said so to you.\""

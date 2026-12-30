@@ -43,6 +43,8 @@ const TICKS_PER_DAY := 1440
 const MAX_ACTIVE := 3            # lines a slot may carry at once (never a crowd of leads)
 const AFTER_DAYS := 7            # a week after an ending somebody who lives with it has a word for the player ("after")
 const AFTER_LASTS_DAYS := 21     # and is there for three weeks; then the moment has passed
+const MORNING_DAYS := 1          # the morning after an ending somebody comes because of it ("morning": the world's own stories)
+const MORNING_LASTS_DAYS := 3   # and is there for three days
 const TOWN_DAYS := 12            # so long after an ending the town has a word about it in its own talk (one a day, each once)
 const MEET_HOUR := 9.0           # who goes along with a line's people is there at this hour, where the meeting keeps none
 const HOOK_DAYS := 12           # so long after somebody has begun to ask for him the town talks of the trouble ("hook")
@@ -506,14 +508,19 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				errs.append("%s: ending %s has no %s" % [id, en, k])
 			check_text.call("ending %s" % en, String(e.get(k, "")))
 		check_text.call("ending %s" % en, String(e.get("later", "")))
-		var af: Dictionary = e.get("after", {})
-		if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
-			errs.append("%s: ending %s has no after with a known at and who (a word a week later)" % [id, en])
-		for k: String in ["title", "body"]:
-			if String(af.get(k, "")) == "":
-				errs.append("%s: ending %s after has no %s" % [id, en, k])
-			check_text.call("ending %s after" % en, String(af.get(k, "")))
+		for wk: String in WORDS:                       # who has a word for him about it: the morning after (the world's own stories), a week on
+			if wk == "morning" and not e.has(wk) and not own_world(def):
+				continue
+			var af: Dictionary = e.get(wk, {})
+			if not anc.has(String(af.get("at", ""))) or not roles.has(String(af.get("who", ""))):
+				errs.append("%s: ending %s has no %s with a known at and who (a word about it)" % [id, en, wk])
+			for k: String in ["title", "body"]:
+				if String(af.get(k, "")) == "":
+					errs.append("%s: ending %s %s has no %s" % [id, en, wk, k])
+				check_text.call("ending %s %s" % [en, wk], String(af.get(k, "")))
 		var says: Array = e.get("town", []) if e.get("town") is Array else []
+		if own_world(def) and says.size() < 2:
+			errs.append("%s: ending %s has town words for one alone (two people speak of it on the day after)" % [id, en])
 		if says.is_empty() or says.any(func(x: Variant) -> bool: return not (x is String) or String(x) == "" or String(x).length() > 140):
 			errs.append("%s: ending %s has no town words, or one over 140 characters (what people say of it)" % [id, en])
 		for x: Variant in says:
@@ -1009,23 +1016,39 @@ func step_day(snap: Dictionary, d: int) -> void:
 		_offer_lead(snap, s, d)
 
 
-## The ending's "after" block: {at, who, title, body}; {} when the ending has none.
-static func after_of(run: Dictionary) -> Dictionary:
+## The words somebody has for him when a line is over, in the order they come: run[word] is "" (not yet), waiting, met, passed.
+const WORDS: Array[String] = ["morning", "after"]
+const WORD_FROM := {"morning": MORNING_DAYS, "after": AFTER_DAYS}
+const WORD_LASTS := {"morning": MORNING_LASTS_DAYS, "after": AFTER_LASTS_DAYS}
+
+
+## The ending's block for one of WORDS: {at, who, title, body}; {} when the ending has none.
+static func after_of(run: Dictionary, which := "after") -> Dictionary:
 	var e: Dictionary = (line(String(run.get("line", ""))).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
-	return e.get("after", {})
+	return e.get(which, {})
 
 
-## A line that has ended: a week on, one of its cast waits with a word about it (run.after: waiting, met, passed); a
+## Which of WORDS somebody is waiting with now, "" for none.
+static func word_waiting(run: Dictionary) -> String:
+	for w: String in WORDS if String(run.get("state", "")) == "done" else ([] as Array[String]):
+		if String(run.get(w, "")) == "waiting":
+			return w
+	return ""
+
+
+## A line that has ended: the morning after and again a week on one of its cast waits with a word about it (WORDS); a
 ## speaker who has died in between has none. A year on its "later" words go round as talk.
 func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 	var since := d - int(run.get("ended", d))
-	var how := String(run.get("after", ""))
-	if how == "" and since >= AFTER_DAYS:
-		var who: Dictionary = (run["cast"] as Dictionary).get(String(after_of(run).get("who", "")), {})
-		var gone := who.is_empty() or (String(who.get("kind", "")) == "person" and not StoryCast.alive(snap, int(who.get("ref", 0))))
-		run["after"] = "passed" if gone or since >= AFTER_DAYS + AFTER_LASTS_DAYS else "waiting"
-	elif how == "waiting" and since >= AFTER_DAYS + AFTER_LASTS_DAYS:
-		run["after"] = "passed"
+	for w: String in WORDS:
+		var how := String(run.get(w, ""))
+		var over: bool = since >= int(WORD_FROM[w]) + int(WORD_LASTS[w])
+		if how == "" and since >= int(WORD_FROM[w]):
+			var who: Dictionary = (run["cast"] as Dictionary).get(String(after_of(run, w).get("who", "")), {})
+			var gone := who.is_empty() or (String(who.get("kind", "")) == "person" and not StoryCast.alive(snap, int(who.get("ref", 0))))
+			run[w] = "passed" if gone or over else "waiting"
+		elif how == "waiting" and over:
+			run[w] = "passed"
 	if since >= LATER_DAYS and not bool(run.get("later_told", false)):
 		run["later_told"] = true
 		var en: Dictionary = (line(String(run["line"])).get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
@@ -1033,13 +1056,13 @@ func _step_after(snap: Dictionary, s: int, run: Dictionary, d: int) -> void:
 			_queue(s, run, [{"do": "rumour", "text": String(en["later"])}, {"do": "notice", "text": String(en["later"])}], d)
 
 
-## The player has heard the word somebody had for them a week after the ending. False when nobody waits.
-func meet_after(s: int, line_id: String) -> bool:
+## The player has heard the word somebody had for them after the ending: which of WORDS it was, "" when nobody waits.
+func meet_after(s: int, line_id: String) -> String:
 	var run := run_of(s, line_id)
-	if String(run.get("after", "")) != "waiting" or String(run.get("state", "")) != "done":
-		return false
-	run["after"] = "met"
-	return true
+	var w := word_waiting(run)
+	if w != "":
+		run[w] = "met"
+	return w
 
 
 # ------------------------------------------------------------------ what the town makes of it
@@ -1052,7 +1075,7 @@ func town_line(s: int, snap: Dictionary, speaker := "") -> Dictionary:
 	var newest := -1
 	for lid: String in runs(s).keys():
 		var run: Dictionary = runs(s)[lid]
-		var own := beside(lid)                    # the world's own story, ended before everybody: spoken of the same day, by more than one
+		var own := own_world(line(lid))           # the world's own story, ended before everybody: spoken of the same day, by more than one
 		if int(run.get("town_day", -1)) == day and not own:
 			return {}
 		var ended := int(run.get("ended", day))
@@ -1176,7 +1199,8 @@ func story_day(s: int) -> bool:
 						or int(run.get("stage_day", -1)) >= 0 and due_day(run) == day:
 					return true
 			"done":
-				if int(run.get("ended", -1)) == day or (int(run.get("ended", -1)) + AFTER_DAYS == day and String(run.get("after", "")) in ["waiting", "met"]):
+				if int(run.get("ended", -1)) == day or WORDS.any(func(w: String) -> bool:
+						return int(run.get("ended", -1)) + int(WORD_FROM[w]) == day and String(run.get(w, "")) in ["waiting", "met"]):
 					return true
 	return false
 
@@ -1303,6 +1327,12 @@ static func beside(line_id: String) -> bool:
 	return bool((line(line_id).get("lead", {}) as Dictionary).get("beside", false))
 
 
+## The world's own story: it settles within days, with him or without ("lead": "settles"), so its third day must not be empty:
+## every ending has its morning after, and two people who speak of it.
+static func own_world(def: Dictionary) -> bool:
+	return (def.get("lead", {}) as Dictionary).has("settles")
+
+
 func _offer_lead(snap: Dictionary, s: int, d: int) -> void:
 	for lid: String in line_ids():
 		if beside(lid) and run_of(s, lid).is_empty() and requires_met(snap, line(lid)):
@@ -1413,8 +1443,8 @@ func meetings(s: int) -> Array:
 			"role": String(st.get("who", "")), "lead": String(run["state"]) == "lead"})
 	for lid: String in ids:          # last: a word about something that is over never takes the place of a meeting
 		var run: Dictionary = runs(s)[lid]
-		if String(run.get("state", "")) == "done" and String(run.get("after", "")) == "waiting":
-			var af := after_of(run)
+		if word_waiting(run) != "":
+			var af := after_of(run, word_waiting(run))
 			out.append({"line": lid, "stage": String(run["stage"]), "at": String(af.get("at", "")), "who": (run["cast"] as Dictionary).get(String(af.get("who", "")), {}),
 				"role": String(af.get("who", "")), "lead": false, "after": true})
 	return out

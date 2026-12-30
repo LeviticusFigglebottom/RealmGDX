@@ -508,6 +508,12 @@
     "counted": {
       "title": "It Doesn't Say New",
       "text": "{officer} rides up to the quarry with you and counts to forty in the wet grass, aloud. Then the order is signed, on a stone, and folded. It will take nine wagons. The first of them is loaded while you watch, with the moss still on. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
+      "morning": {
+        "at": "green",
+        "who": "mason",
+        "title": "Your Fault",
+        "body": "\"Nobody has asked me about that stone since I cut it,\" says {mason}. \"This morning it was six of them. How do you get a corner like that? How did you bring it down?\" There's a chisel in the belt, newly ground. \"I've had to take one on. Eleven years old. Drops everything.\" {mason} pats the nearest block in passing, as one pats a cow. \"I came to tell you that it's your fault.\""
+      },
       "after": {
         "at": "green",
         "who": "writer",
@@ -570,6 +576,12 @@
     "corrected": {
       "title": "One Word",
       "text": "{clerk} says it, in a voice nobody has heard before. One word was left out. It was left out at the capital, and {clerk} saw it on the first day, and said nothing. {officer} writes that down with great care, and looks relieved: there is somebody to bring back after all, and it is only a clerk. The wagon goes home with a ledger-keeper on it, sitting very straight.",
+      "morning": {
+        "at": "green",
+        "who": "writer",
+        "title": "They Look Themselves Up",
+        "body": "There was a queue at the desk before it was properly light. \"They've come to look themselves up,\" says {writer}. \"The ferryman finds that he has been dead since the flood. He has taken it very well. He only wants to know if he owes for the years.\" The pen is held out to you, the thick end first. \"I was to ask you. If a thing is true, may one simply write it in? Or do we have to send to somebody?\""
+      },
       "after": {
         "at": "hall",
         "who": "writer",
@@ -631,6 +643,12 @@
     "carried": {
       "title": "Hands",
       "text": "Nobody sleeps. The four carts go up and down, and between the carts go people, in pairs, with a stone between them in a blanket, not talking. The smith comes. The smith's mother comes. By the third morning there are forty loads on the green, and {officer} walks round them twice, and doesn't ask how. Half of {home} is asleep on the paving.",
+      "morning": {
+        "at": "green",
+        "who": "kin",
+        "title": "Hold Out Your Hands",
+        "body": "\"Hold out your hands,\" says {kin}. It's goose fat, and something in it that burns. \"I'm doing everybody. I began at the smith's, and I'm not half round.\" Your hands are turned over and looked at, as one looks at a child's. \"{writer} is at home. Asleep, with both boots on. I keep going back to see.\" The lid is put on the pot, and taken off again. \"Give me that left one once more.\""
+      },
       "after": {
         "at": "flagon",
         "who": "writer",
@@ -697,6 +715,12 @@
     "forged": {
       "title": "Whereas",
       "text": "{officer} gets to the third whereas and gives up. The seal is good. Nobody has ever invented a sentence as bad as that one. \"Forgiven, I think it comes to,\" says {officer}. \"In perpetuity. Whatever that is.\" The soldiers turn the wagon round. You find that you have been holding {clerk}'s sleeve.",
+      "morning": {
+        "at": "green",
+        "who": "writer",
+        "title": "A Thumb",
+        "body": "{writer} is standing in front of the order, very near. \"I learnt to write so that people should understand me,\" says {writer}. \"It took me years. And then it was this that did it.\" A look to the left, and a look to the right. \"There's a word in the fourth line that isn't {clerk}'s spelling. I've known {clerk}'s spelling all my life. So I've put a thumb on it. With jam. I thought that you'd want to be told.\""
+      },
       "after": {
         "at": "granary",
         "who": "clerk",
@@ -755,6 +779,12 @@
     "caught": {
       "title": "It Is Clear",
       "text": "{officer} reads it once. \"This is clear,\" says {officer} sadly. \"I understood it.\" After that there is only the question of whose hand it is, and {writer} says it before you can: \"Mine. It was me. I sign everything.\" They take {writer}, and a fine from the town, and on the way out {officer} gives you back the pen.",
+      "morning": {
+        "at": "green",
+        "who": "clerk",
+        "title": "One Over",
+        "body": "\"I've been round with the bag. For the fine,\" says {clerk}. \"Nobody said a word. They all gave it to me in the exact money. And then there was a copper over, at the last house, and I was to say that it was for {writer}. For the road.\" It lies in the open hand. \"I've no column for it.\" It's put on the packed bag, under the strap, where it won't roll. There are four there already."
+      },
       "after": {
         "at": "cottage",
         "who": "kin",
@@ -821,6 +851,12 @@
     "signed": {
       "title": "Whoever Signed",
       "text": "{writer} gets up on the wagon without being asked, and moves over, to leave room for the stone, as if there might still be some. {kin} comes with the coat. There is some trouble about the buttons. Then the wagon goes, and {home} is square with {realm}, and everybody finds that they had somewhere to be.",
+      "morning": {
+        "at": "green",
+        "who": "clerk",
+        "title": "A Column for How",
+        "body": "\"I have to enter it,\" says {clerk}, with the register under one arm. \"Forty loads, settled. There's a column for how.\" The pen has been dipped, and has dried again. \"I wrote, 'in person'. It's the usual word. And then I saw what I had written.\" {clerk} looks over at the bag, and not for long. \"What would you put? You were there. I can only write down what somebody tells me.\""
+      },
       "after": {
         "at": "cottage",
         "who": "kin",
@@ -878,6 +914,12 @@
     "fled": {
       "title": "Asleep",
       "text": "You leave {writer} at a charcoal burner's fire, an hour into the deep wood, with the coat buttoned to the chin. On the third day {officer} asks {home} for the one who signed, and the whole town turns out to have been asleep. So the soldiers take what is there: nine sacks from the granary, two mules, and the bell. \"I'll put down that you were very tired,\" says {officer}.",
+      "morning": {
+        "at": "green",
+        "who": "mason",
+        "title": "What Time Is It?",
+        "body": "\"What time is it?\" says {mason}. \"You don't know either. Nobody does. The baker has baked twice.\" The frame stands there with the sky in it. \"I've gone by that bell for fifty years. I came out when I thought that it ought to be ringing, and I met everybody.\" A hand is laid on the post, about where the rope was. \"Is it warm enough, where {writer} is? No. Don't tell me. I was asleep.\""
+      },
       "after": {
         "at": "deepwood",
         "who": "kin",
@@ -944,6 +986,12 @@
     "lost": {
       "title": "In the River",
       "text": "There is no third day. {officer} rides up to the green, says in a loud voice that a paper has been lost in the river, with great regret, and rides off again. {home} waits until dark, in case. Then somebody laughs, and can't stop. The order is still nailed to the column. {writer} takes it down, and doesn't seem to know where to put it.",
+      "morning": {
+        "at": "green",
+        "who": "kin",
+        "title": "Only Onion",
+        "body": "\"I've unpacked,\" says {kin}. \"Two shirts. I put them on the shelf, and then I took them down and washed them. They were clean.\" A pie in a cloth is put into your arms before you can do anything about it. \"It's only onion. {writer} has asked me three times what it cost. I said, what did what cost?\" {kin} lets go of the pie, slowly. \"You'd tell me. If it was a great deal.\""
+      },
       "after": {
         "at": "green",
         "who": "writer",
@@ -993,6 +1041,12 @@
     "alone": {
       "title": "As It Is Written",
       "text": "The order is read aloud, twice, as the rule is. Nobody says anything. {writer} is helped up on the wagon by a soldier, who is polite about it. Later {clerk} is seen to go to the column and stand before the sheet for a long time, with a hand up, as if to point at a word. Then it begins to rain, and {clerk} goes in.",
+      "morning": {
+        "at": "green",
+        "who": "kin",
+        "title": "No Cousins Here",
+        "body": "\"You're the stranger,\" says {kin}. \"I was going to ask you. On the first day I thought, that one has no cousins here, that one could simply say it. And then I thought that somebody would have asked you already.\" The bag is standing between you. \"I came out to take that in. There are two shirts in it.\" {kin} stays there a while longer, and goes home, and the bag is still there."
+      },
       "after": {
         "at": "hall",
         "who": "clerk",
