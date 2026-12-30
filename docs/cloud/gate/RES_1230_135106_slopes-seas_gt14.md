@@ -1,9 +1,6 @@
-# Result 1230_135106_slopes-seas_gt14 (part, 1 to come, 14:25 UTC, by GT14)
+# Result 1230_135106_slopes-seas_gt14 (complete, 14:28 UTC, by GT14)
 - branch: claude/prod-slopes-seas @ 33856ec33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **8 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 4
-
-**Taken by GT14, still to come:** test_region_pages (on 3918ab2173, the commit before). What is not named is free.
-Running now: test_region_pages
+- **8 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 5
 
 - **`test_region_plan` RED here, six rows RGN-D3 (the plans of country numbers 2 and 3 have other digests), and it came with 33856ec33d, the seas:** the parent 3918ab2173 is green. **Cured by the lane in 07c25abcc1** (GT7, 1230_140158). Whether journeys already begun lie as before is asked of the newest commit, 87e4b1161d, against 3918ab2173: country_sums.gd, seed 1, numbers 0 to 2, ground=3. That runs now.
 - **`test_great_water` RED, 16 rows, in 8 of the 9 countries.** Three matters: (1) medium seed 1 in all three climates: one place of five stands in the water, and with it the plan is not sound ('hamlet_5' has no node, no road to it; the highroad from gate_west stops at hamlet_4); (2) small seed 3, frozen, temperate, hot: the highroad from gate_east stops at hamlet_4, not on the valley's edge; (3) landings that cannot be walked: 4 of 317 (frozen medium 1), 1 of 92 (temperate and hot medium 1), 1 of 86 (large 2), 2 of 64, both shut in above (small 3). Not repeated: nothing in it is chance, and GT7 has it on the newer commit.
@@ -22,6 +19,7 @@ Running now: test_region_pages
 | test_great_water | 33856ec3 | **red** | 1 | 1516 | 3318 | 0 | 0 | 2 |
 | test_region_pages | 33856ec3 | **red** | 1 | 374 | 4776 | 0 | 1 | 1 |
 | world/region/tools/country_sums.gd (B = 87e4b1161d, seed 1) | 87e4b116 | pass | 0 | 272 | 3345 | 0 | 0 | 1 |
+| test_region_pages (on 3918ab2173, the commit before) | 3918ab21 | **red** | 1 | 366 | 4746 | 0 | 1 | 1 |
 
 test_region_plan  (33856ec3):
 ```
@@ -52,6 +50,13 @@ FAIL hot large seed 2: 86 landings, all of them walkable from the water and on i
 ```
 
 test_region_pages  (33856ec3):
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (ce2afdbb763b4f6e; shipped -; read this run: on false, off false, user:voxel_field_007882eac281945e7f1f1ee7.bin and user:voxel_field_007882eac281945e7f1f1ee7.bin)
+FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [11.6, 4.3, 14.3, 18.4, 5.4, 18.0] m; shoulders that end sheer are found (7.4 m)
+REGION PAGES: 2 FAILED
+```
+
+test_region_pages on 3918ab2173, the commit before (3918ab21):
 ```
 FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (ce2afdbb763b4f6e; shipped -; read this run: on false, off false, user:voxel_field_007882eac281945e7f1f1ee7.bin and user:voxel_field_007882eac281945e7f1f1ee7.bin)
 FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [11.6, 4.3, 14.3, 18.4, 5.4, 18.0] m; shoulders that end sheer are found (7.4 m)
