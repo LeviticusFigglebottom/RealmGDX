@@ -26,3 +26,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("TO2", m.gapes(), "seven pushes with the swing open the gap", "swing %.0f" % m.swing)
 	await t.until(p, func() -> bool: return m.open_now(), 4.0)
 	await p.key("E")
+
+
+static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:      # on the seat still, not in the air over it
+	return absf(m.get_thing("stone").global_position.y - (m.hook("act:ritual")["pos"] as Vector3).y) < 1.0

@@ -403,8 +403,23 @@ func _ends(kind: String, tale: int) -> void:
 				bad.append("%s: nobody fills {%s}" % [id, w.get_string(1)])
 		if win.has("item") and int(pl.pack.get(String(win["item"]), 0)) != int(win.get("count", 1)):
 			bad.append(id + ": what it gives")
+		var lay := _where(m)
 		m = await _reload()
 		await p.frames(30)
+		var now := _where(m)
+		for k: String in lay:                              # set down anew it stands where it stood: not on its own old self, nor in the air
+			if now.has(k) and absf((lay[k] as Vector3).y - (now[k] as Vector3).y) > 0.2:
+				bad.append("%s: %s lies at %s and after a load at %s" % [id, k, lay[k], now[k]])
 		if String(m.end_row().get("id", "")) != id:
 			bad.append(id + ": over after a load")
 	_gate("PS7 %s %d" % [kind, tale], bad.is_empty(), "every end gives and stays", "%d ends; %s" % [n, bad])
+
+
+## What it set down that is solid, and where.
+static func _where(m: PlaceMoment) -> Dictionary:
+	var out := {}
+	for k: String in m._things:
+		var n: Node3D = m._things[k]
+		if not n.find_children("*", "StaticBody3D", true, false).is_empty():
+			out[k] = n.global_position
+	return out
