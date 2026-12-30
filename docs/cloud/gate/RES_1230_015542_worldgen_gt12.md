@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt12 (complete, by GT12, 06:33 UTC)
+# Result 1230_015542_worldgen_gt12 (complete, by GT12, 06:34 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **16 pass, 21 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
@@ -22,6 +22,8 @@
 test_settlement_doors was killed for memory at about 10 GB beside one other game: no verdict, though two rows of seed 1 were red by then. It runs again alone, on both.
 
 **test_settlement_planner:** green on 62c9a3d8 in 286 s (RES_1229_232111_worldgen_gt11); here red, and 2148 s beside one to two other games. One row is a time (547.5 ms a settlement, gate 400). Several rows ask for what the older villages are made of (their shapes: every one is "" here; the string along the road; landmark; density): villages made of quarters do not have these words, so the lane must say for each whether the row or the country is to change. The first two do not hang on that: 1 of 40 dungeon entrances does not face its trail on an allowed pad, and 40 faults in footprints, roads, doors, pads and reach.
+
+**Last rows (06:36 UTC).** test_walk_smooth is green on 62c9a3d8 (961 s): the two gallop rows are the switch's, or the load's: on 580f8a80 other suites ran beside it one after another (05:03 to 05:23), on the base only the end of one. GT11 has it on its list once more alone on 580f8a80; that decides. test_settlement_doors alone, 580f8a80: two rows of seed 1, 2 of 199 doors do not face their street and one has no clear way before its step; these are green on the base. The base's own red (seed 2, 30 of 39 doorways walked) is the known one that HeroWay's cure d487f9c61 mends. GT12 has nothing more to run of this request.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
