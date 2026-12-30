@@ -3,6 +3,13 @@
 - **Taken by GT13, 18:21 UTC: test_falls_rim, test_water.** What is not named here is free.
 - **1 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
+
+test_falls_rim against edge3 (39da1fad92), row by row:
+- **FR4 still red, the same 13 places** (x=-76.75 and x=-87.25), but shallower: 0.00 to 0.08 m under now, 0.10 to 0.18 before (the measure changed too, so not one to one). The planted cut at 3 m gives 13 as well, so every one of them lies inside the old three metres, or the new reach (5 m) adds none here: the plant does not tell this water from the old one.
+- **FR6 (new row) red: 308 places**, first ones z=-211.875 to -211.125 at x=-87.375 and x=-76.625, the two banks. The planted "told only to 1.5 m from the river's line" gives the same 308: the world tells water nowhere beyond 1.5 m that the row would count right. From reading only, not measured: `query_water_y` asks `region.reach_water_y` first and then, above the falls, only `overworld.water_top_at`; the row's `_wet` also asks `RegionWater.reach_top` where the overworld is dry. Places drawn by the region's reach would then be told dry.
+- **FR5's planted half red, the test's**: every fourth stone still covers 0.71 of the seam and the limit is 0.66; all stones 0.90. The half with a metre up is told (1108 of 1108), which was the other doubt in edge3. FR5 itself is green.
+- FR1, FR2, FR3 green, as before.
+
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_falls_rim | c33d56ab59 | **red** | 175 | 4.4 | 2 | 0 |
