@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-full_gt8 (22 answered, 23 to come, 30 December 06:07 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (26 answered, 19 to come, 30 December 06:09 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: BASE86AE_test_one_money_word, test_out_of_the_water. Waiting: test_overhaul_p3_pbr_foliage, test_overhaul_p5_locomotion, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
+**Taken by GT8.** Running: test_out_of_the_water, test_overhaul_p6b_live_combat. Waiting: test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
@@ -15,6 +15,7 @@
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| BASE86AE_test_one_money_word | **FAIL** | 1 | 37 | 0 | 0 |
 | test_one_money_word | **FAIL** | 1 | 35 | 0 | 0 |
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 43 | 0 | 0 |
 | test_mercenaries_integrated | PASS | 0 | 46 | 0 | 0 |
@@ -33,10 +34,25 @@
 | test_optics_integrated | PASS | 0 | 69 | 0 | 0 |
 | test_over_the_way | PASS | 0 | 119 | 0 | 0 |
 | test_overhaul_p1_ui_detox | PASS | 0 | 50 | 0 | 2 |
+| test_overhaul_p3_pbr_foliage | PASS | 0 | 1 | 0 | 1 |
+| test_overhaul_p5_locomotion | PASS | 0 | 36 | 0 | 1 |
+| test_overhaul_p6a_weapons | PASS | 0 | 33 | 0 | 2 |
 | test_sk_magic_law | PASS | 0 | 289 | 0 | 0 |
 | test_town_at_peace | PASS | 0 | 126 | 0 | 0 |
 | test_valley_deeds_live | PASS | 0 | 97 | 0 | 1 |
 | test_wild_country_places | PASS | 0 | 730 | 0 | 1 |
+
+**BASE86AE_test_one_money_word** (rc=1, 37 s)
+```
+FAIL MW3 cards, notices, the string table and the purse say it alike  [["Costs 96 coppers", "Costs 96 coppers", "Win over Dain with a gift of 96", "96 coppers"]]
+(tail)
+
+PASS MW1 every sum is named in the one word  [[]]
+PASS MW2 what is right already stays
+FAIL MW3 cards, notices, the string table and the purse say it alike  [["Costs 96 coppers", "Costs 96 coppers", "Win over Dain with a gift of 96", "96 coppers"]]
+PASS MW4 planted: without the function the rows fail
+ONE MONEY WORD: 1 failed
+```
 
 **test_one_money_word** (rc=1, 35 s)
 ```
