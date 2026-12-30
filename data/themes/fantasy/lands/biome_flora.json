@@ -278,7 +278,7 @@
   "gorse": {"form": "mound", "solid": true, "seed": 223, "groups": {"leaf": "gorse", "flower": "gorsebloom"}, "p": {"mounds": 3, "r": 9, "flat": 0.75, "bloom": 0.33, "rough": 0.55}, "fine": {"mounds": 4, "r": 11, "bloom": 1.2}},
   "juniper_low": {"form": "mound", "solid": true, "seed": 227, "groups": {"leaf": "juniper"}, "p": {"mounds": 3, "r": 10, "flat": 0.45}},
   "hawthorn": {"form": "mound", "solid": true, "seed": 229, "groups": {"leaf": "bush", "flower": "haw"}, "p": {"mounds": 2, "r": 10, "flat": 0.85, "bloom": 0.12, "bloom_shade": 3}, "fine": {"r": 13, "flat": 1.1, "mounds": 4, "bloom": 0.55}},
-  "reed_clump": {"form": "clump", "solid": false, "seed": 233, "groups": {"blade": "reed", "head": "cattail"}, "p": {"tufts": 6, "r": 2, "tall": 26, "heads": 3}},
+  "reed_clump": {"form": "clump", "solid": false, "seed": 233, "groups": {"blade": "reed", "head": "cattail"}, "p": {"tufts": 6, "r": 2, "tall": 26, "heads": 3, "spike": 1}},
   "reed_winter": {"form": "clump", "solid": false, "seed": 233, "groups": {"blade": "steppegrass", "head": "cattail"}, "p": {"tufts": 6, "r": 2, "tall": 24, "heads": 3}},
   "marram": {"form": "clump", "solid": false, "seed": 239, "groups": {"blade": "marram"}, "p": {"tufts": 7, "r": 2, "tall": 12, "lean": 1}},
   "steppe_grass": {"form": "clump", "solid": false, "seed": 241, "groups": {"blade": "steppegrass", "head": "seedhead"}, "p": {"tufts": 6, "r": 3, "tall": 19, "heads": 4}},
