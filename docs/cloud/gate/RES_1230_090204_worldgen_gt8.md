@@ -1,7 +1,7 @@
-# Result 1230_090204_worldgen_gt8 (7 answered, 7 to come, 30 December 09:20 UTC, by GT8)
+# Result 1230_090204_worldgen_gt8 (10 answered, 4 to come, 30 December 09:23 UTC, by GT8)
 - branch: claude/prod-country-b11@7d0542fe; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: REPAIRED_home_true_test_falls_rim, test_pass_pages_kept, test_river_fall. Waiting: test_rock_bars, test_rock_body, test_rock_in_country, test_walk_round_live.
+**Taken by GT8.** Running: test_pass_pages_kept, test_rock_bars, test_rock_in_country. Waiting: test_walk_round_live.
 
 Taken by GT8, 09:04 UTC, of points 3 and 5: test_rock_in_country test_rock_body test_rock_bars test_falls_rim test_horse_ride test_herds_unseen test_walk_round_live test_river_fall test_built_waters test_pass_pages_kept test_kept_ground_newer test_horse_ground (there is no test_horse_terrain; this one holds the horse on the ground). What is not named here is free.
 
@@ -10,14 +10,21 @@ Taken by GT8, 09:04 UTC, of points 3 and 5: test_rock_in_country test_rock_body 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | REPAIRED_home_false_test_falls_rim | PASS | 0 | 122 | 0 | 0 |
+| REPAIRED_home_true_test_falls_rim | PASS | 0 | 144 | 0 | 0 |
 | test_built_waters | PASS | 0 | 38 | 0 | 0 |
 | test_falls_rim | **FAIL** | 1 | 1 | 1 | 0 |
 | test_herds_unseen | PASS | 0 | 56 | 0 | 0 |
 | test_horse_ground | PASS | 0 | 161 | 0 | 1 |
 | test_horse_ride | PASS | 0 | 56 | 0 | 1 |
 | test_kept_ground_newer | PASS | 0 | 261 | 0 | 0 |
+| test_river_fall | PASS | 0 | 159 | 0 | 0 |
+| test_rock_body | PASS | 0 | 57 | 0 | 0 |
 
 **REPAIRED_home_false_test_falls_rim** (rc=0, 122 s)
+```
+```
+
+**REPAIRED_home_true_test_falls_rim** (rc=0, 144 s)
 ```
 ```
 
@@ -55,4 +62,13 @@ SUMMARY 105/105
 **test_kept_ground_newer** (rc=0, 261 s)
 ```
 SUMMARY PASS
+```
+
+**test_river_fall** (rc=0, 159 s)
+```
+SUMMARY test_river_fall: 16 checks, 0 failed
+```
+
+**test_rock_body** (rc=0, 57 s)
+```
 ```
