@@ -5,6 +5,8 @@ extends RefCounted
 ## residents (ai/valley_residents.gd):
 ##   - when a site wakes, every resident out and about within ValleySpellCaster.RESIDENT_REACH_M of it joins its fire
 ##     response, Bold by role (guards and the smith first, children never) and bolder for the house they live in;
+##   - while it burns, whoever is near NOW is called again every CALL_S: a house is awake long before it is lit, and those who passed it then
+##     are elsewhere (a cottage burnt for a minute by daylight and nobody came; cloud SK, 30 December);
 ##   - while FireResponse has a resident fetching, throwing or fleeing, the crew holds that resident's schedule
 ##     (ValleyResidents.external_hold) and walks the drawn body where the brain walks it (to the water butt, to
 ##     throwing range, away), on the ground, at walking speed, facing the intent's target;
@@ -15,6 +17,10 @@ const BOLD_BY_ROLE := {"guard": 85, "blacksmith": 80, "farmer": 65, "baker": 60,
 	"merchant": 45, "noble": 35, "child": 0}
 const HOME_BONUS := 15
 
+const CALL_S := 2.0
+static var planted_once := false       # tests: only who was near as the house woke, as until 30 December
+
+var _call_t := 0.0
 var caster: ValleySpellCaster
 var residents: ValleyResidents
 var _was := {}                      # resident id -> where the crew's brain had them a step ago
@@ -34,15 +40,29 @@ func bind(p_caster: ValleySpellCaster, p_residents: ValleyResidents) -> void:
 
 
 func _on_site(site: ValleyMatterSite) -> void:
+	_call(site)
+
+
+## Those out and about near `site` join its fire response; with `burning` also who sits there, and who had been counted to another house.
+func _call(site: ValleyMatterSite, burning := false) -> void:
 	if residents == null or not is_instance_valid(residents):
 		return
 	for a: ValleyResidents.Agent in residents.agents:
-		if a.eid == 0 or caster.residents.has(a.eid) or a.seated:
+		if a.eid == 0 or a.seated and not burning:
+			continue
+		if caster.residents.has(a.eid) and (not burning or String((caster.residents[a.eid] as Dictionary).site) == site.site_id):
+			continue
+		if burning and (a.hidden_as_duelist or residents.external_hold.has(a.eid)):
 			continue
 		if a.phase != ValleyResidents.PH_WALK and a.phase != ValleyResidents.PH_AT:
 			continue
 		if a.pos.distance_to(site.xf.origin) > ValleySpellCaster.RESIDENT_REACH_M:
 			continue
+		if burning and not caster.release_resident(a.eid):
+			continue
+		if burning and a.seated:
+			residents.places.release_seat(a.key)
+			a.seated = false
 		var role := String(a.person.get("role", ""))
 		var bold := int(BOLD_BY_ROLE.get(role, 50))
 		if bold > 0 and String(a.person.get("home", "")) == site.site_id:
@@ -55,6 +75,12 @@ func _on_site(site: ValleyMatterSite) -> void:
 func sync(_c: ValleySpellCaster) -> void:
 	if residents == null or not is_instance_valid(residents):
 		return
+	_call_t -= ValleySpellCaster.STEP_DT
+	if _call_t <= 0.0 and not planted_once:
+		_call_t = CALL_S
+		for s in caster.sites:
+			if not s.watch.fires.is_empty():
+				_call(s, true)
 	for eid: int in by_id:
 		var a: ValleyResidents.Agent = by_id[eid]
 		var st := caster.resident_state(eid)

@@ -26,6 +26,7 @@ var tf: TownFighters = null
 var res: ValleyResidents = null
 var used := {}
 var fan_name := ""
+var _spot := Vector3.ZERO           # where the one a row is about stands
 
 
 func _initialize() -> void:
@@ -95,6 +96,7 @@ func _alone(a: ValleyResidents.Agent) -> void:
 
 func _hold(a: ValleyResidents.Agent, at: Vector3) -> void:
 	tf._hurt.erase(a.key)
+	_spot = at
 	a.phase = ValleyResidents.PH_AT
 	a.hidden_as_duelist = false
 	a.seated = false
@@ -144,6 +146,8 @@ func _middle(a: ValleyResidents.Agent) -> Vector3:
 func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 	var near := 1.6 if way == "touch" else 2.6 if way == "fan" else off
 	await _give({"arrow": "recurve_bow", "javelin": "javelin"}.get(way, "spell_staff"))
+	if tf.row_of(a.key).is_empty() and _lives(a.key):      # (the town's own matters take them back between two shots)
+		_hold(a, _spot)
 	var at := _middle(a)
 	LJ.stand(v, Vector3(at.x, 0.0, at.z) + Vector3(0.0, 0.0, near), at)
 	await _physics(6)
@@ -156,6 +160,8 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 		await J.ready(self, v, {"storm": "Storm", "tide": "Tide", "fan": fan_name}.get(way, "Flame"))
 	J.fill(v)
 	ValleyMagicLife.of(v).last_law = {}
+	if tf.row_of(a.key).is_empty() and _lives(a.key):
+		_hold(a, _spot)
 	await J.look(self, v, _middle(a))
 	v.last_projectile_fired = {}
 	match way:

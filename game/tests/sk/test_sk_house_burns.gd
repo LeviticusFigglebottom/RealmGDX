@@ -3,6 +3,8 @@ extends SceneTree
 ## by the player's Flame, by the cast key, from New Journey with a sword and a staff. Will is filled before each cast.
 ##   HB0  New Journey; a cottage stands near enough to be awake for fire
 ##   HB1  Flame at its thatch: it catches within MOST casts (a wall of daub does not: QA aimed at the wall)
+##   HB3  somebody of the town sees it and comes with a bucket (whoever is about is brought to within 15 m, after the house was awake: in
+##        play they pass by). SK_ONCE=1 plants the old crew (ValleyFireCrew.planted_once): nobody comes, HB3 is red
 ##   HB2  it is Arson in the book, and the town comes with water
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_house_burns.gd
 
@@ -92,6 +94,23 @@ func _run() -> void:
 		ok("HB1", burns > 0.0 and casts <= MOST, "%s catches" % h["id"], [casts, burns])
 		if burns > 0.0:
 			lit += 1
+			ValleyFireCrew.planted_once = OS.get_environment("SK_ONCE") == "1"
+			var near := 0
+			var res := v.ai_director.residents
+			for a: ValleyResidents.Agent in res.agents:
+				if a.age != "child" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not a.hidden_as_duelist and not res.external_hold.has(a.eid):
+					a.pos = LJ.ground(v, front + Vector3(cos(near * 1.3), 0.0, sin(near * 1.3)) * 4.0)
+					res.back_to_day(a)
+					near += 1
+			var came := {}
+			for _i in 60:
+				await _physics(30)
+				for rid: int in site.fire.responders:
+					if StringName(str(site.fire.responders[rid].state)) in [&"fetch", &"throw"]:
+						came[rid] = true
+				if site.fire.throws > 0:
+					break
+			ok("HB3", near > 0 and not came.is_empty() and site.fire.throws > 0, "the town comes with water", ["about", near, "came", came.size(), "buckets", site.fire.throws, "called", site.fire.responders.size()])
 			var waited := 0
 			while waited < 60 and _arson() == n:
 				await _physics(60)
