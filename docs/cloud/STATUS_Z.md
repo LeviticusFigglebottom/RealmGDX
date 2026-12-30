@@ -24,16 +24,16 @@
 | --- | --- | --- |
 | Marta's old room, AUDIT_13 rows 1 and 10, FE5; **T2 and T3** | PEOPLE | `prod-people-dead2-r29` |
 | the taproom of the Flagon | ROOMS | `prod-rooms-flagon` |
-| a seat in the Flagon by the key; **two free places at the tables at half past seven** (with PEOPLE) | MOTION | `prod-motion-benches` |
+| a seat in the Flagon by the key, two free places at the tables | MOTION | **92bb4bef3f READY and accepted by the lead**, clean on the tip; goes in together with PEOPLE's READY sha; a small commit for the seated hands follows |
 | an untouched graphics setting means High, not Medium (one small commit on the tip) | PERF | the lead sends its sha |
-| **H6**, another inn's page at the Flagon's bar | N | now |
+| **H6**, another inn's page at the Flagon's bar | N | `cloud-n-inns`, when READY |
 | the bastard longsword's cut from the left: the wrist bends to 118 degrees (80 allowed), the arm goes 1.05 voxels into the body: `test_hand_grip`, `test_arm_clear`, NEW, both from 61dfa0687f "a two-edged blade no longer turns over in a cut" (GT3, GT14); and `townsman.strike`'s row in combat_systems.json | WEAPONS | **found by the runners after the lead's list was written; lead: for this round, or batch 11?** |
 
 **PEOPLE and MOTION are joined together, never one alone (the lead, 09:28 UTC): the seat needs PEOPLE's two kept places.** Line 31 of test_key_as_told stays out; I look for it at that join. T1 and T4 if they come in time. **Then:** I run what they reach and the first evening whole, and name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs`).
 
 **From the runners' list `full` on the tip, NEW, for their lanes:** `test_valley_life`, three rows, from the four of the Flagon being people of the town (a1f15caa74): PEOPLE. `test_valley_soak` SOAK-06, 63 meshes of 60 allowed: PEOPLE or PERF. `test_wave9_realm_travel` WT19, two orphans after a forced reload: GT13 looks.
 
-**Batch 11, noted:** **begins when round two has its named sha, not before (the lead, 09:43 UTC).** CREATURES by the sha they send after taking my tip in (f7c682e399 now; test_lord_roofs first); NATURE a8dd8c4863, only on top of `prod-country-b11`; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF 2201f305f5 is READY (7c2fe4a9fa withdrawn), but it clashes with this round in living_valley.gd, valley_hud.gd, test_hero_voice_place.gd and the test list, and on the trial in stand_ins.gd and roadside_traveller_view.gd besides: PERF, please take the named sha into your branch first, as INTERFACE did; PR 4889a63973 is READY; the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
+**Batch 11, noted:** **begins when round two has its named sha, not before (the lead, 09:43 UTC).** CREATURES 5c76941452 (my 820c11a057 is in it; wait for 1230_094312_creatures; test_lord_roofs waits for DUNGEONS); NATURE a8dd8c4863, only on top of `prod-country-b11`; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF 2201f305f5 is READY (7c2fe4a9fa withdrawn), but it clashes with this round in living_valley.gd, valley_hud.gd, test_hero_voice_place.gd and the test list, and on the trial in stand_ins.gd and roadside_traveller_view.gd besides: PERF, please take the named sha into your branch first, as INTERFACE did; PR 4889a63973 is READY; the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
 
 **In:** N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
