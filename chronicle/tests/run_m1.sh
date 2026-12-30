@@ -145,6 +145,11 @@ bash tests/works.sh > $OUT/m1_works.txt; wkrc=$?
 cat $OUT/m1_works.txt
 (( wkrc == 0 )) || fail "works"
 bash tests/works.sh --plant > /dev/null && fail "works does not catch its planted fault"
+echo "== (4p3) a hungry town whose ruler sent nothing rises (tests/riot.sh): its ground, its end, how often; two planted faults"
+bash tests/riot.sh > $OUT/m1_riot.txt; rtrc=$?
+cat $OUT/m1_riot.txt
+(( rtrc == 0 )) || fail "riot"
+for k in 1 2; do bash tests/riot.sh --plant $k > /dev/null && fail "riot does not catch its planted fault $k"; done
 echo "== (4q) a lord of one vast realm plots for a wrong of his own (tests/plot_causes.sh): one world in five to six, elsewhere as it was; a planted fault"
 bash tests/plot_causes.sh > $OUT/m1_plot_causes.txt; pwrc=$?
 cat $OUT/m1_plot_causes.txt

@@ -764,6 +764,52 @@ constexpr i64 kReliefDays = 5;            // days of the hungry town's bread in 
 constexpr i64 kReliefFrom = 10;           // days of bread in store at which its ruler hears of it
 constexpr i64 kReserveHead = 4;           // coin a head a crown keeps by it before it pays for works (works_month): twice what worldgen gives it
 constexpr i64 kReliefUntil = 28;          // ... and at which, with what is on the way, no more is sent
+// One cart for the hungry town `d`, from the nearest town of the realm with grain to spare and its cart at home; if there is none, the nearest abroad.
+// `shamed` (riot_day): a barn keeps ten days' bread instead of thirty, and the whole purse is open instead of half. The load, 0 when nothing goes.
+static fxl send_relief(World& w, Settlement& d, Tick t, bool shamed) {
+    const Faction& f = w.faction(d.owner);
+    const fxl a_day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
+    const i64 keep = shamed ? kReliefFrom : kHoldDaysLiving[GOOD_STAPLE];
+    const bool at_war = !f.wars.empty(), winter = month_of(t) >= 9;
+    if (at_war && hostile_army_near(w, d.owner, d.x, d.z, 48000)) return 0;
+    EntityId from = 0, cart = 0; i64 far = 0;
+    for (int abroad = 0; abroad < 2 && !cart; ++abroad) for (EntityId pid : w.live_caravans) {
+        const Party& p = w.party(pid);
+        if (p.order != PO_IDLE || t < p.arrive || p.home == d.id) continue;
+        const Settlement& h = w.settlement(p.home);
+        if ((h.owner != d.owner) != (abroad == 1) || h.besieger || h.population < 50 || w.at_war(d.owner, h.owner)) continue;
+        const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * keep;
+        if (spare < a_day) continue;
+        const i64 r = route_distance(w, h.id, d.id);
+        if (from && r >= far) continue;
+        if (at_war && hostile_army_near(w, d.owner, h.x, h.z, 48000)) continue;
+        from = h.id; cart = pid; far = r;
+    }
+    if (!cart) return 0;
+    Settlement& h = w.settlement(from);
+    const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * keep;
+    fxl load = fxl_min(spare / 2, a_day * kReliefDays);
+    const bool bought = h.owner != d.owner;
+    const fx full = fx_max(1, h.price_smoothed[GOOD_STAPLE]), price = bought ? full : full / 2;
+    Faction& payer = w.faction(d.owner);
+    const fxl purse = shamed ? payer.treasury : payer.treasury / 2;
+    if (fxl_mul(load, price) > purse) load = fxl_div(purse, price);
+    if (load < a_day / 2) return 0;                                    // not worth a wagon
+    h.stock[GOOD_STAPLE] -= load;
+    payer.treasury -= fxl_mul(load, price);
+    if (bought && h.owner) w.faction(h.owner).treasury += fxl_mul(load, price);
+    ++w.faction_gen;
+    Party& p = w.party(cart);
+    for (int g = 0; g < NUM_GOODS; ++g) p.cargo[g] = 0;
+    p.cargo[GOOD_STAPLE] = load;
+    p.owner = h.owner; p.x = h.x; p.z = h.z; p.goal = d.id; p.order = PO_TRADE; p.depart = t; p.flags |= PTF_RELIEF;
+    const Tick leg = TICKS_PER_DAY + far / CARAVAN_SPEED;
+    p.arrive = t + (winter ? leg * 3 / 2 : leg);
+    p.cause = w.emit(EK_RELIEF, d.id, {{d.id, AR_BENEFICIARY}, {from, AR_AGENT}, {payer.leader, AR_AGENT}, {cart, AR_INSTRUMENT}}, 0, 0, FX_ONE, F(20, 100),
+                     fxl_floor(load), (p.arrive - t + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
+    w.events.back().subkind = RELIEF_SENT;
+    return load;
+}
 void relief_day(World& w, Tick t) {
     std::vector<std::pair<EntityId, fxl>> coming;                  // (town, grain on the way), one entry a cart
     for (EntityId pid : w.live_caravans) {
@@ -772,63 +818,83 @@ void relief_day(World& w, Tick t) {
         if (p.order != PO_TRADE) p.flags &= ~(u32)PTF_RELIEF;      // lost on the road
         else coming.push_back({p.goal, p.cargo[GOOD_STAPLE]});
     }
-    const bool winter = month_of(t) >= 9;
     for (size_t i = 0; i < w.settlements.size(); ++i) {
         Settlement& d = w.settlements[i];
         if (d.population < 50 || !d.owner) { d.flags &= ~(u32)SF_RELIEF; continue; }
-        {
-            const fxl bread = d.stock[GOOD_STAPLE], day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
-            if (bread <= day * kReliefFrom) d.flags |= SF_RELIEF;
-            else if (bread >= day * kReliefUntil) d.flags &= ~(u32)SF_RELIEF;
-            if (!(d.flags & SF_RELIEF) || d.besieger || (t / TICKS_PER_DAY + (i64)i) % kReliefEvery) continue;
-        }
+        const fxl bread = d.stock[GOOD_STAPLE], a_day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
+        if (bread <= a_day * kReliefFrom) d.flags |= SF_RELIEF;
+        else if (bread >= a_day * kReliefUntil) d.flags &= ~(u32)SF_RELIEF;
+        if (!(d.flags & SF_RELIEF) || d.besieger || (t / TICKS_PER_DAY + (i64)i) % kReliefEvery) continue;
         const Faction& f = w.faction(d.owner);
         if (!(f.flags & FF_ALIVE) || !f.leader || f.treasury <= 0) continue;
-        const fxl a_day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
         fxl has = d.stock[GOOD_STAPLE]; int carts = 0;
         for (auto& c : coming) if (c.first == d.id) { has += c.second; ++carts; }
         if (carts >= kReliefCarts || has >= a_day * kReliefUntil) continue;
-        const bool at_war = !f.wars.empty();
-        if (at_war && hostile_army_near(w, d.owner, d.x, d.z, 48000)) continue;
-        // The nearest town of the realm with grain to spare and its cart at home; if there is none, the nearest abroad.
-        EntityId from = 0, cart = 0; i64 far = 0;
-        for (int abroad = 0; abroad < 2 && !cart; ++abroad) for (EntityId pid : w.live_caravans) {
-            const Party& p = w.party(pid);
-            if (p.order != PO_IDLE || t < p.arrive || p.home == d.id) continue;
-            const Settlement& h = w.settlement(p.home);
-            if ((h.owner != d.owner) != (abroad == 1) || h.besieger || h.population < 50 || w.at_war(d.owner, h.owner)) continue;
-            const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
-            if (spare < a_day) continue;
-            const i64 r = route_distance(w, h.id, d.id);
-            if (from && r >= far) continue;
-            if (at_war && hostile_army_near(w, d.owner, h.x, h.z, 48000)) continue;
-            from = h.id; cart = pid; far = r;
-        }
-        if (!cart) continue;
-        Settlement& h = w.settlement(from);
-        const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
-        fxl load = fxl_min(spare / 2, a_day * kReliefDays);
-        const bool bought = h.owner != d.owner;
-        const fx full = fx_max(1, h.price_smoothed[GOOD_STAPLE]), price = bought ? full : full / 2;
-        Faction& payer = w.faction(d.owner);
-        if (fxl_mul(load, price) > payer.treasury / 2) load = fxl_div(payer.treasury / 2, price);
-        if (load < a_day / 2) continue;                                // not worth a wagon
-        h.stock[GOOD_STAPLE] -= load;
-        payer.treasury -= fxl_mul(load, price);
-        if (bought && h.owner) w.faction(h.owner).treasury += fxl_mul(load, price);
-        ++w.faction_gen;
-        Party& p = w.party(cart);
-        for (int g = 0; g < NUM_GOODS; ++g) p.cargo[g] = 0;
-        p.cargo[GOOD_STAPLE] = load;
-        p.owner = h.owner; p.x = h.x; p.z = h.z; p.goal = d.id; p.order = PO_TRADE; p.depart = t; p.flags |= PTF_RELIEF;
-        const Tick leg = TICKS_PER_DAY + far / CARAVAN_SPEED;
-        p.arrive = t + (winter ? leg * 3 / 2 : leg);
-        coming.push_back({d.id, load});
-        p.cause = w.emit(EK_RELIEF, d.id, {{d.id, AR_BENEFICIARY}, {from, AR_AGENT}, {payer.leader, AR_AGENT}, {cart, AR_INSTRUMENT}}, 0, 0, FX_ONE, F(20, 100),
-                         fxl_floor(load), (p.arrive - t + TICKS_PER_DAY - 1) / TICKS_PER_DAY);
-        w.events.back().subkind = RELIEF_SENT;
+        if (const fxl load = send_relief(w, d, t, false)) coming.push_back({d.id, load});
     }
 }
+
+// ---------------------------------------------------------------- a hungry town rises (§20.27; cloud PR, 2026-12-30, by the lead's word)
+// Bread at twice its price (smoothed: so for a good week), no siege, and in ten days neither a cart of the ruler's come nor one on its way: from
+// then on one day in twelve the town goes and stands before its granary. What it stands there for is on record (causes[0]): the last cart lost, a
+// fire, a drought, a war. Three days later it is over. Bread has come of itself, or the ruler sends a cart after all, past his thrift: shame
+// opens a purse that need did not; or he has nothing, and the town's people think the worse of him and its unrest grows. Nothing is made: that
+// cart is a cart like any (send_relief). A player who rules answers for himself. No town rises twice within two years: once it has stood there, it is not believed so soon again.
+constexpr i64 kRiotQuiet = 10, kRiotLasts = 3, kRiotAgain = 720, kRiotOdds = 12;
+static bool relief_since(const World& w, EntityId sid, Tick from) {
+    for (EntityId pid : w.live_caravans) if ((w.party(pid).flags & PTF_RELIEF) && w.party(pid).goal == sid) return true;
+    for (size_t i = w.events.size(); i > 0 && w.events[i - 1].tick >= from; --i) if (w.events[i - 1].kind == EK_RELIEF && w.events[i - 1].place == sid) return true;
+    return false;
+}
+static EventId riot_cause(const World& w, const Settlement& s, Tick t) {
+    EventId war = 0;
+    for (size_t i = w.events.size(); i > 0 && w.events[i - 1].tick > t - 120 * TICKS_PER_DAY; --i) {
+        const Event& e = w.events[i - 1];
+        if (e.kind == EK_CARAVAN_LOST && e.place == s.id) return e.id;
+        if ((e.kind == EK_FIRE_STARTED || e.kind == EK_SACKED || e.kind == EK_SETTLEMENT_CAPTURED || e.kind == EK_SIEGE_LAID) && e.place == s.id) return e.id;
+        if (e.kind == EK_DROUGHT && id_index(e.place) < w.settlements.size() && id_type(e.place) == T_SETTLEMENT && w.settlement(e.place).province == s.province) return e.id;
+        if (!war && e.kind == EK_WAR_DECLARED) for (const Actor& a : e.actors) if (a.id == s.owner) war = e.id;
+    }
+    return war;
+}
+void riot_day(World& w, Tick t) {
+    std::vector<std::pair<EntityId, EventId>> over;                    // risings of three days ago
+    for (size_t i = w.events.size(); i > 0 && w.events[i - 1].tick > t - (kRiotLasts + 1) * TICKS_PER_DAY; --i) {
+        const Event& e = w.events[i - 1];
+        if (e.kind == EK_RIOT && e.subkind == RIOT_ROSE && t / TICKS_PER_DAY - e.tick / TICKS_PER_DAY == kRiotLasts) over.push_back({e.place, e.id});
+    }
+    for (auto& [sid, rose] : over) {
+        Settlement& s = w.settlement(sid);
+        const EntityId fid = s.owner, ruler = fid && (w.faction(fid).flags & FF_ALIVE) ? w.faction(fid).leader : 0;
+        u16 step = RIOT_UNHEARD;
+        if (s.price_smoothed[GOOD_STAPLE] < kGoodBase[GOOD_STAPLE] * 3 / 2) step = RIOT_FED;
+        else if (relief_since(w, sid, t - kRiotLasts * TICKS_PER_DAY)) step = RIOT_HEARD;
+        else if (ruler && !s.besieger && !w.is_player(ruler) && w.faction(fid).treasury > 0 && send_relief(w, s, t, true)) step = RIOT_HEARD;
+        s.unrest = fx_clamp(fx_add(s.unrest, step == RIOT_UNHEARD ? F(10, 100) : -F(15, 100)), 0, FX_ONE);
+        const EventId ev = w.emit(EK_RIOT, sid, {{sid, AR_AGENT}, {ruler, AR_TARGET}, {fid, AR_TARGET}}, rose, 0, FX_ONE, F(20, 100));
+        w.events.back().subkind = step;
+        w.witness(ev);
+    }
+    const u64 day = (u64)(t / TICKS_PER_DAY);
+    for (size_t i = 0; i < w.settlements.size(); ++i) {
+        const Settlement& s = w.settlements[i];
+        if (s.population < 150 || !s.owner || s.besieger || s.price_smoothed[GOOD_STAPLE] < kGoodBase[GOOD_STAPLE] * 2) continue;
+        RngCursor r(w.R, s.id, Stream::POL_Plot, 0x5107ull << 32 | day);
+        if (!r.chance(FXR(1, kRiotOdds))) continue;
+        const Faction& f = w.faction(s.owner);
+        if (!(f.flags & FF_ALIVE) || !f.leader || relief_since(w, s.id, t - kRiotQuiet * TICKS_PER_DAY)) continue;
+        bool lately = false;
+        for (size_t k = w.events.size(); k > 0 && !lately && w.events[k - 1].tick > t - kRiotAgain * TICKS_PER_DAY; --k) lately = w.events[k - 1].kind == EK_RIOT && w.events[k - 1].place == s.id;
+        if (lately) continue;
+        const fxl two_days = fxl_mul(fxl_from_int(s.population * 2), kPerCap[GOOD_STAPLE]);
+        const u8 why = f.treasury < fxl_mul(two_days, kGoodBase[GOOD_STAPLE]) ? RW_PURSE : s.flags & SF_RELIEF ? RW_BARNS : RW_UNTOLD;
+        const EventId ev = w.emit(EK_RIOT, s.id, {{s.id, AR_AGENT}, {f.leader, AR_TARGET}, {f.id, AR_TARGET}}, riot_cause(w, s, t), 0, FXR(s.population, std::max<u32>(1, w.realm_population(f.id))), F(35, 100),
+                                  (i64)s.price_smoothed[GOOD_STAPLE] * 100 / kGoodBase[GOOD_STAPLE], why);
+        w.events.back().subkind = RIOT_ROSE;
+        w.witness(ev);
+    }
+}
+
 // ---------------------------------------------------------------- what a full chest pays for (§20.26; cloud PR, 2026-12-30, by the lead's word)
 // A crown takes two in a hundred a month and spent it on hosts and on bread for the hungry, and on nothing else: in a quiet land it lay there
 // and grew for ever (free_cities: 2.8 coin a head at the start, 21 after 200 years, 28 with bread bought abroad). Now what lies over
