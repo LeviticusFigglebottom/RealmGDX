@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 5 to come, 07:10 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 2 to come, 07:33 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **39 pass, 9 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **39 pass, 10 not**; SCRIPT ERROR lines, all runs: 2
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_live_play_fixes_b~on86ae5988, test_m5_structures_integrated, test_m7_structures_integrated, test_m9_magic_combat_integrated, test_measured_ride
+Still to come: test_live_play_fixes_b~on86ae5988, test_measured_ride
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -58,6 +58,7 @@ Still to come: test_live_play_fixes_b~on86ae5988, test_m5_structures_integrated,
 | test_market_auctions_integrated | 8622dc8d71 | pass | 48 | 3.2 | 0 | 0 | 2 |
 | test_m7_structures_integrated~on86ae5988 | 86ae59887d | RED | 271 | 3.3 | 0 | 0 | 2 |
 | test_m9_magic_combat_integrated~on86ae5988 | 86ae59887d | RED | 49 | 3.2 | 1 | 1 | 2 |
+| test_measured_ride | 8622dc8d71 | RED | 1437 | 5.4 | 0 | 1 | 2 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -176,3 +177,18 @@ WARNING: 1537 ObjectDB instances were leaked at exit (run with `--verbose` for d
 corrupted size vs. prev_size
 x: line 1: 12332 Aborted                 "$@"
 ```
+
+### test_measured_ride, run 1: RED (exit 1)
+```
+FAIL RR-daggerfall_classic inside the bands wayside 3.4/km < 4.0/km
+--- last lines
+  PASS RF1 planted fault: a dead road fails the bands met_per_km 3.5 < 12.0 (an empty road); road 0.0/km < 6.0/km; wayside 0.0/km < 4.0/km; road kinds 0 < 6 (the same few walkers); kinds 1 < 8; evenness 0.00 < 0.45 (monotonous); longest empty stretch 1123 m > 250 m
+== test_measured_ride: 16 passed, 1 failed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**All reds here but one are old: letter for letter the same on 86ae59887d, the build the owner has.** They were not repeated alone where the base shows the same row.
+- test_m5_structures_integrated S6 and test_m7_structures_integrated M6: the TESTS are behind. They want the numbers 0 to 10 of a culture to give hearthfolk always; M4BiomeData.resolve_culture_id now asks CultureRegistry for the number's own culture. The rest of the row (culture_map, seeds, gore) reads right.
+- test_m9_magic_combat_integrated: every check passes; one SCRIPT ERROR in the test's own clearing up (line 399, bank.free() while the bank is still calling).
+- test_m14_ship_quality: the row wants "13/13" menu actions with a button of their own, a fixed number.
