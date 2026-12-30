@@ -51,6 +51,7 @@ static func table() -> Dictionary:
 ## dungeon itself is planned by (SiteDungeonPlanner.head), so that what stands outside is what lies below.
 static func heads(region_plan: Dictionary, roster: Dictionary) -> Dictionary:
 	var rows: Array = SiteDungeonRoster.rows_of(region_plan, roster)
+	SiteDungeonRoster.SiteMade.choose(rows, region_plan, int(region_plan.get("country_rev", RegionSwitch.number())))      # (the same place as from_region_plan calls)
 	var laid := SitePreset.choose(rows.map(func(r: Array) -> Dictionary: return r[0]), int(region_plan.get("seed", 0)))
 	var out := {}
 	for r: Array in rows:

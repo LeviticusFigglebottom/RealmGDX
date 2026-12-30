@@ -60,6 +60,11 @@ static func play(rev: int) -> void:
 		(load("res://core/data_root.gd") as GDScript).call(&"forget_shared")
 
 
+## The number of the journey being played (at the title: of the one about to be begun).
+static func number() -> int:
+	return _now
+
+
 ## No journey any more: the title asks for the next one.
 static func leave() -> void:
 	play(NEW_JOURNEYS)

@@ -687,9 +687,9 @@ static func fit(D: Dictionary, rec: Dictionary) -> float:
 
 
 ## A preset is on no list and no chart until this player has heard of it in the settlement that speaks of it, taken its
-## errand, or stood in it. Always true for a generated site.
+## errand, or stood in it. Always true for a generated site and for one SiteComposer laid out.
 static func known(session: Object, slot: int, p: Dictionary) -> bool:
-	if String(p.get("preset", "")) == "":
+	if String(p.get("preset", "")) == "" or String(p.preset).begins_with(SiteComposer.HEAD):
 		return true
 	var sid := String(p.get("site_id", ""))
 	var save := SiteDungeonSave.of(session) if session != null else null
