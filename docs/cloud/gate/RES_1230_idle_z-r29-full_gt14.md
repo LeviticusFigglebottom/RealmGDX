@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 36 to come, 07:35 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 35 to come, 07:36 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **122 pass, 18 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 20
+- **123 pass, 18 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 20
 
-**Taken by GT14, still to come:** test_home_land, test_home_land_climate, test_home_roads_ridden, test_horology_bells_integrated, test_horsemanship_stables_integrated, test_house_back, test_house_entries, test_house_room, test_houses_ahead, test_hydropower_mills_integrated, test_inn_captions_prose, test_inn_interact_pick, test_input_and_prefs_wiring, test_institutional_realm_hub, test_interact_pick, test_interior_kits_integrated, test_intrigue_integrated, test_item_loop, test_items_valley_live, test_kept_ground, test_knobs, test_l10n_runtime_bridge, test_l10n_string_table, test_ladder_in_play, test_land_haze, test_land_of, test_lands_asked, test_launcher, test_leap_out, test_libraries_press_integrated, test_live_play_fixes_a, test_live_play_fixes_b, test_hand_grip (on the commit before 61dfa0687f), test_arm_clear (on weapons 61dfa0687f), test_hand_grip (on weapons 61dfa0687f), test_hamlet_play (again, alone). What is not named is free.
-Running now: test_home_land, test_hand_grip, test_arm_clear
+**Taken by GT14, still to come:** test_home_land, test_home_land_climate, test_home_roads_ridden, test_horology_bells_integrated, test_horsemanship_stables_integrated, test_house_back, test_house_entries, test_house_room, test_houses_ahead, test_hydropower_mills_integrated, test_inn_captions_prose, test_inn_interact_pick, test_input_and_prefs_wiring, test_institutional_realm_hub, test_interact_pick, test_interior_kits_integrated, test_intrigue_integrated, test_item_loop, test_items_valley_live, test_kept_ground, test_knobs, test_l10n_runtime_bridge, test_l10n_string_table, test_ladder_in_play, test_land_haze, test_land_of, test_lands_asked, test_launcher, test_leap_out, test_libraries_press_integrated, test_live_play_fixes_a, test_live_play_fixes_b, test_arm_clear (on weapons 61dfa0687f), test_hand_grip (on weapons 61dfa0687f), test_hamlet_play (again, alone). What is not named is free.
+Running now: test_home_land, test_arm_clear, test_hand_grip
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -157,6 +157,7 @@ Running now: test_home_land, test_hand_grip, test_arm_clear
 | test_hero_look | 75c42e4c | pass | 0 | 46 | 3155 | 0 | 0 | 1 |
 | test_hamlet_play | 75c42e4c | **no verdict** | -9 | 548 | 5124 | 0 | 0 | 1 |
 | test_arm_clear (on the commit before 61dfa0687f) | e906f480 | pass | 0 | 72 | 3171 | 0 | 0 | 1 |
+| test_hand_grip (on the commit before 61dfa0687f) | e906f480 | pass | 0 | 74 | 3226 | 0 | 0 | 2 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
