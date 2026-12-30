@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 16 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **56 pass, 11 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **56 pass, 12 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 2 name(s) not on the branch, not run.
 
@@ -77,6 +77,7 @@
 | test_valley_matters_3 | 6cde8006 | pass | 293 | 4.9 | 0 |
 | test_town_talk_names | 6cde8006 | pass | 48 | 3.2 | 0 |
 | test_story_town | 6cde8006 | pass | 44 | 3.2 | 0 |
+| test_pleas_play | 6cde8006 | **FAIL** rc=4 | 189 | 4.7 | 0 |
 | test_story_ends_by_keys | 6cde8006 | pass | 56 | 3.3 | 0 |
 | test_villain_ears | 6cde8006 | pass | 40 | 3.1 | 0 |
 | test_rooms_kinds_1 (once more) | 6cde8006 | **FAIL** rc=1 | 166 | 3.2 | 0 |
@@ -147,6 +148,15 @@ SUMMARY 41/45
   [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
   [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
 SUMMARY 41/45
+```
+
+**test_pleas_play** @ 6cde8006 (rc=4, 189 s)
+```
+FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 2, "stage": "it 0", "goal": "In Answer to Yours: Goodman Tull, the green.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Sigurd of Zanaedor asks for you (What You Left Behind)", "Goodman Tull (In Answer to Yours)"], "compass_goal": false, "missing": "no pin says where \'An answer has come from the capital\' goes on" }]]
+FAIL PP3 F5 and F9 in the middle -- 
+FAIL PP4 a week later -- 
+PASS PP5 0 SCRIPT ERROR -- []
+FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
 ```
 
 **test_rooms_kinds_1 (once more)** @ 6cde8006 (rc=1, 166 s)
