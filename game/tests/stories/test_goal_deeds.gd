@@ -236,15 +236,19 @@ func _village() -> void:
 	for a: SettlementCrowd.Agent in SettlementTalk.crowd_of(p.v).drawn_agents():
 		if not met and String(a.town.rec["id"]) == String(r.get("village", "")) and String(r["deed"]).contains(a.name.get_slice(" ", 0)) and HamletBook.role_of(run, a.key) != "":
 			await p.travel(ValleyHamlets.person_pos(p.v, run, HamletBook.role_of(run, a.key)), 3.0, 120.0)
-			p.look_at(a.pos)
-			await p.frames(20)
-			pr = p.prompt()
+			for _i in 5:                                   # they may take a step: up to them until the words come
+				await p.walk_keys(a.pos, 1.6, 6.0)
+				p.look_at(a.pos)
+				await p.frames(20)
+				pr = p.prompt()
+				if _named(pr, g):
+					break
 			met = await p.talk_with(a.key)
 	var tk := SettlementTalk.of(p.v)
 	if tk.is_open():
 		tk.close()
 	var after := await _line()
-	_gate("GD3", bool(took["ok"]) and far and _says_all(r) and left < 40.0 and met and run["marks"] != marks and after != g, "%s, from the line alone: \"%s\"" % [run["matter"], g],
+	_gate("GD3", bool(took["ok"]) and far and _says_all(r) and left < 40.0 and met and _named(pr, g) and run["marks"] != marks and after != g, "%s, from the line alone: \"%s\"" % [run["matter"], g],
 		"%.0f m left; met %s by '%s'; marks %s -> %s; then: %s" % [left, met, pr, marks, run["marks"], after])
 	# the same evening
 	for _i in 14:

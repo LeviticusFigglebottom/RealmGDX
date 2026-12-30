@@ -406,7 +406,7 @@
    "goal": [
     {
      "who": "keeper",
-     "why": "tell {keeper} to burn the rye, or to thresh {other}'s barley",
+     "why": "tell {keeper} to burn the rye, or to thresh with {other}",
      "if": [
       "warned",
       "found"
@@ -890,7 +890,7 @@
     },
     {
      "who": "elder",
-     "why": "ask {elder} who sleeps badly by the water",
+     "why": "ask {elder} about the nights by the water",
      "if": [
       "cut"
      ]
@@ -3232,7 +3232,7 @@
    "goal": [
     {
      "who": "trader",
-     "why": "tell {trader} what is to become of {other}'s winter goods",
+     "why": "tell {trader} what becomes of {other}'s winter goods",
      "if": [
       "found",
       "told"
