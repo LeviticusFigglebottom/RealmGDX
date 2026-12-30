@@ -178,7 +178,9 @@ static func _load_thief(v: Variant) -> Dictionary:
 	for m: Variant in ((mv as Array) if mv is Array else []):
 		if m is Dictionary:
 			missing.append({"ev": int((m as Dictionary).get("ev", 0)), "who": int((m as Dictionary).get("who", 0)),
-				"at": int((m as Dictionary).get("at", 0)), "what": String((m as Dictionary).get("what", "")), "by": String((m as Dictionary).get("by", ""))})
+				"at": int((m as Dictionary).get("at", 0)), "what": String((m as Dictionary).get("what", ""))})
+			if String((m as Dictionary).get("by", "")) != "":
+				missing[-1]["by"] = String((m as Dictionary)["by"])
 	return {"lifted": lifted, "box_n": int(d.get("box_n", 0)), "box_open": bool(d.get("box_open", false)), "box_empty": bool(d.get("box_empty", false)), "box_day": int(d.get("box_day", -1)),
 		"box_seen": int(d.get("box_seen", -1)), "box_key": int(d.get("box_key", -1)), "missing": missing, "eye_told": bool(d.get("eye_told", false))}
 
