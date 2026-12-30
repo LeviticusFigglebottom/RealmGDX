@@ -291,9 +291,13 @@ func _kept() -> void:
 				many("big", big, Vector2(0.6, 0.7), 0.4, func(c: PoiCanvas) -> void: _big_print(c))
 
 
+## A head with a hat on, shoulders, and no more: what lay there, scratched round.
 static func _outline(c: PoiCanvas) -> void:
-	for q: Vector2i in [Vector2i(-1, -3), Vector2i(0, -3), Vector2i(1, -2), Vector2i(1, -1), Vector2i(2, 0), Vector2i(3, 1), Vector2i(3, 2), Vector2i(-2, -2), Vector2i(-2, -1), Vector2i(-3, 0), Vector2i(-3, 1), Vector2i(-3, 2)]:
-		c.fill("bone", c.cx + q.x, c.gy, c.cz + q.y, c.cx + q.x, c.gy, c.cz + q.y)
+	var rows: Array = ["..###..", "..#.#..", ".#####.", "#.....#", "#.....#", "#.....#"]
+	for k in rows.size():
+		for i in 7:
+			if String(rows[k])[i] == "#":
+				c.fill("char", c.cx - 3 + i, c.gy, c.cz - 3 + k, c.cx - 3 + i, c.gy, c.cz - 3 + k)
 
 
 static func _candle(c: PoiCanvas) -> void:

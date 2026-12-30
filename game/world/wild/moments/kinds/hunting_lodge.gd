@@ -124,11 +124,13 @@ static func _draw_cap(c: PoiCanvas, y: int) -> void:
 		c.beam("bone", p + Vector3(s * 2, 2, 0), p + Vector3(s * 1, 6, 0), 1)
 
 
+## A tall stick and a pale ribbon, to be seen over grass.
 static func _draw_ribbon(c: PoiCanvas) -> void:
-	c.fill("timber", c.cx, c.gy - 2, c.cz, c.cx, c.gy + 15, c.cz)
-	c.fill("cloth", c.cx, c.gy + 13, c.cz + 1, c.cx + 3, c.gy + 14, c.cz + 1)
-	c.fill("cloth", c.cx + 3, c.gy + 9, c.cz + 1, c.cx + 4, c.gy + 12, c.cz + 1)
-	c.fill("bone", c.cx, c.gy + 15, c.cz, c.cx, c.gy + 15, c.cz)
+	c.fill("timber", c.cx, c.gy - 2, c.cz, c.cx, c.gy + 19, c.cz)
+	c.fill("canvas", c.cx - 1, c.gy + 17, c.cz - 1, c.cx + 1, c.gy + 18, c.cz + 1)
+	c.fill("canvas", c.cx + 2, c.gy + 15, c.cz + 1, c.cx + 3, c.gy + 18, c.cz + 1)
+	c.fill("canvas", c.cx + 4, c.gy + 11, c.cz + 1, c.cx + 5, c.gy + 16, c.cz + 1)
+	c.fill("canvas", c.cx - 2, c.gy + 9, c.cz + 1, c.cx - 2, c.gy + 16, c.cz + 1)
 
 
 func spots() -> Array:
@@ -180,7 +182,7 @@ func _go() -> void:
 	host_of("pack", "dog", _pack, 140.0)
 	for i in 3:
 		var r: Vector3 = ribbons[i]
-		thing("ribbon%d" % i, r, yaw + 0.4 * float(i), Vector2(0.8, 0.4), 2.2, func(c: PoiCanvas) -> void: _draw_ribbon(c))
+		thing("ribbon%d" % i, r, yaw + 0.4 * float(i), Vector2(0.9, 0.5), 2.8, func(c: PoiCanvas) -> void: _draw_ribbon(c))
 	if bool(tale_row().get("old_one", false)):      # she has gone ahead to the last one, and sits there
 		host_of("old", "dog", [{"pos": _by(ribbons[2], 1.2), "yaw": yaw, "clip": "sit", "coat": 1}])
 	cue("horn", post(), 3.0, 1.0, 160.0)
