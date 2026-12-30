@@ -389,8 +389,8 @@ func _body(person: int) -> ValleyResidents.Agent:
 
 ## Until the affair's step is one of `steps` (or `secs` have gone).
 func _await_step(af: Dictionary, steps: Array, secs := 90.0) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
+	var t0 := Engine.get_physics_frames()          # (the game's seconds, by which the affair goes on: a full machine drops steps)
+	while Engine.get_physics_frames() - t0 < int(secs * Engine.physics_ticks_per_second):
 		if String(af["step"]) in steps:
 			return true
 		if String(af["step"]) == "end":
