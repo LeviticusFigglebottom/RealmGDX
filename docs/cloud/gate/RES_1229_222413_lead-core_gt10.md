@@ -1,8 +1,8 @@
-# Result 1229_222413_lead-core_gt10 (part, 15 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 14 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **83 suites green, 9 red at the first run, 15 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
+- **83 suites green, 9 red at the first run, 14 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
-2 name(s) not on the commit asked, not run.
+3 name(s) not on the commit asked, not run.
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 603 to 1089 (every sixth).** GT5 has rows 3 to 597: the part is whole.
 
@@ -132,6 +132,7 @@
 | test_rumours_model | 6cde8006 | pass | 36 | 3.1 | 0 |
 | test_story_claim | 6cde8006 | pass | 36 | 3.1 | 0 |
 | test_rooms_kinds_2 (once more) | 6cde8006 | **FAIL** rc=1 | 148 | 3.2 | 0 |
+| test_rooms_kinds_2 (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -320,4 +321,9 @@ RESULT town_plans 3 FAILED
 **test_rooms_kinds_2 (once more)** @ 6cde8006 (rc=1, 148 s)
 ```
   [FAIL] ROOM trading_post         1 P open 28 taken 30% uses 2 pieces 12 | way 1 | loose 1 moved [["barrel",[0,2]]] left [] # way: shop_counter_merchant 12
+```
+
+**test_rooms_kinds_2 (base)** @ 86ae5988 (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
