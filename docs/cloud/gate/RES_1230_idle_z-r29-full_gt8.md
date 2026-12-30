@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-full_gt8 (76 answered, 13 to come, 30 December 08:41 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (76 answered, 13 to come, 30 December 08:42 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: BASE86AE_test_town_every_house, test_town_near_places. Waiting: test_town_three_days, test_town_towns_journey, test_town_variants, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_tree_switch, test_two_countries, test_two_journeys, test_two_players, test_two_rooms.
@@ -17,7 +17,7 @@
 - **test_overhaul_p6b_live_combat: OLD.** P6B-03, one SubViewport where none is wanted: on the lead's list of 29 December.
 - test_pages_after_load PG2: two of ten pages read otherwise on their first opening than bound anew: the map says "The roads are deep in mud: 4.0 hours, where 3.5 would do", the character page "Health: 100 of 100" and then "You are soaked.": the weather comes to the page late. Red in the first run, green in the second and on 86ae59887d: it turns with the weather of the moment, no verdict that it is new.
 - **test_out_of_the_water: OLD.** OW4, OW6 (cloth at 2 places, plate at 1) and OW8 in the same words on 25 December (1225_162118 by GT3 and GT10, OW8 in many more). Not run again on 86ae59887d.
-- test_town_every_house EHc2, 14 of 15: in Keliawyn one door of 25, "The Keliawyn Staple" (warehouse): the prompt says "Trade with Fulk of Selifell" and no card opens. Its part c runs again and on 86ae59887d; on fed5ee5cde (RES_1229, longer clock) and on 4efd5919 it was green.
+- **test_town_every_house EHc2, 14 of 15, the same in the second run (part c alone):** in Keliawyn one door of 25, "The Keliawyn Staple" (warehouse). At its door the key is offered for a person, "[@interact] Trade with Fulk of Selifell", three times over, so the house's own card never opens. fed5ee5cde (longer clock) and 4efd5919 were green; 86ae59887d runs. Where it comes from, read and not proved: since round two of the key (5148b1213c, 9423404949: whoever looks at a living person gets them, not the fixed thing beside) Fulk, who stands there, wins over the door. The same finding may be meant, and then the test has to look at the door; or a man at a door shuts the house to a player who faces it.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
