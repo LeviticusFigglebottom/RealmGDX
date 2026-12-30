@@ -1,7 +1,7 @@
-# Result 1230_161035_worldgen_gt8 (14 answered, 1 to come, 30 December 16:38 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (14 answered, 1 to come, 30 December 16:41 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: nothing. Waiting: test_journey_countries_REV4.
+**Taken by GT8.** Running: test_journey_countries_REV4. Waiting: nothing.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
