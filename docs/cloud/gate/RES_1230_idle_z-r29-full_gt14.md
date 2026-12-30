@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 12 to come, 05:33 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 11 to come, 05:34 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **35 pass, 5 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 7
+- **36 pass, 5 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 7
 
-**Taken by GT14, still to come:** test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone), test_botany_herbalism_integrated (again, alone). What is not named is free.
-Running now: test_canal_locks_integrated, test_canopy_fade
+**Taken by GT14, still to come:** test_canal_locks_integrated, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone), test_botany_herbalism_integrated (again, alone). What is not named is free.
+Running now: test_canal_locks_integrated, test_caravans_integrated
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -50,6 +50,7 @@ Running now: test_canal_locks_integrated, test_canopy_fade
 | test_camp_ground | 75c42e4c | pass | 0 | 166 | 5608 | 0 | 0 | 1 |
 | test_border_walk | 75c42e4c | pass | 0 | 785 | 5276 | 0 | 1 | 1 |
 | test_campcraft_hearth_integrated | 75c42e4c | pass | 0 | 46 | 3175 | 0 | 1 | 1 |
+| test_canopy_fade | 75c42e4c | pass | 0 | 44 | 3290 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
