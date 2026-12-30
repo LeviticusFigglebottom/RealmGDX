@@ -3,7 +3,7 @@ extends SceneTree
 ## three of the harpy flock on a ledge against the sky, the dust devil on open ground, and each beside the body it must not be taken for.
 ##   godot --path game --script res://tools/creatures/land_beasts.gd -- out=<dir> [baked=0] [only=ledge,devil,beside,far]
 
-var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,beside,far,garden"}
+var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,near,beside,far,garden,coyote,dead,satyr,smoke"}
 var lv: LivingValley = null
 var cam: Camera3D = null
 var crowds: Array[CreatureCrowd] = []
@@ -44,21 +44,42 @@ func _shoot(name: String, eye: Vector3, at: Vector3, fov: float) -> void:
 	cam.global_position = eye
 	cam.look_at(at)
 	await _frames(14)
+	for n: Node in root.find_children("*", "CanvasLayer", true, false):      # (a card laid over the world since)
+		(n as CanvasLayer).visible = false
+	await _frames(2)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(String(_a.out).path_join(name + ".png"))
 	print("LAND %s: eye %s, at %s" % [name, eye, at])
+
+
+## Whether nothing solid stands between `a` and `b`, nor beside that line.
+func _clear_way(a: Vector3, b: Vector3) -> bool:
+	var sp := lv.get_world_3d().direct_space_state
+	var side := (b - a).cross(Vector3.UP).normalized()
+	for o: float in [-1.6, -0.8, 0.0, 0.8, 1.6]:
+		for up: float in [0.5, 1.6, 3.0]:
+			if not sp.intersect_ray(PhysicsRayQueryParameters3D.create(a + side * o + Vector3.UP * up, b + side * o + Vector3.UP * up)).is_empty():
+				return false
+	return true
 
 
 func _y(x: float, z: float) -> float:
 	return lv.world.ground_y_at(x, z)
 
 
-## The best edge of the valley to stand on against the sky: [the place, the way down from it]. Level behind, steep before, nothing higher near.
-func _ledge() -> Array:
-	var best := -INF
-	var out := []
-	for i in range(-100, 101, 4):
-		for j in range(-100, 101, 4):
+## The floor there: the topmost solid thing under a beast's feet, not the ground's plan (a bank has a lip of stones on it).
+func _floor(x: float, z: float) -> Vector3:
+	var y := _y(x, z)
+	var hit := lv.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, y + 5.0, z), Vector3(x, y - 3.0, z)))
+	return hit.position if not hit.is_empty() else Vector3(x, y, z)
+
+
+## The best edges of the valley to stand on against the sky, best first, 14 m apart: [mark, the place, the way down from it]. Level behind,
+## steep before, nothing higher near.
+func _ledges() -> Array:
+	var all := []
+	for i in range(-160, 161, 4):
+		for j in range(-160, 161, 4):
 			var y := _y(i, j)
 			for k in 8:
 				var d := Vector2.from_angle(TAU * k / 8.0)
@@ -66,12 +87,29 @@ func _ledge() -> Array:
 				var back := absf(y - _y(i - d.x * 3.0, j - d.y * 3.0))
 				var side := absf(y - _y(i + d.y * 2.5, j - d.x * 2.5)) + absf(y - _y(i - d.y * 2.5, j + d.x * 2.5))
 				var over := maxf(0.0, _y(i - d.x * 24.0, j - d.y * 24.0) - y)
-				var mark := minf(drop, 7.0) - back * 1.5 - side * 1.2 - over
-				if mark > best:
-					best = mark
-					out = [Vector3(i, y, j), d]
-	print("LAND the ledge: %s, marked %.1f" % [out, best])
+				all.append([minf(drop, 7.0) - back * 1.5 - side * 1.2 - over, Vector3(i, y, j), d])
+	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var out := []
+	for c: Array in all:
+		if out.size() >= 8 or c[0] < 1.5:
+			break
+		if out.all(func(o: Array) -> bool: return (o[1] as Vector3).distance_to(c[1]) > 14.0):
+			out.append(c)
 	return out
+
+
+## Where a man stands dry below `feet` and sees each of them from the foot up: his eye, or INF.
+func _eye_below(feet: Array, g: Vector3, d: Vector3, r: Vector3) -> Vector3:
+	var sp := lv.get_world_3d().direct_space_state
+	for far: float in [7.0, 8.5, 10.0, 12.0, 14.0, 17.0]:
+		for o: float in [1.0, -1.0, 3.0, -3.0, 5.0, -5.0]:
+			var e := _floor(g.x + d.x * far + r.x * o, g.z + d.z * far + r.z * o)
+			if lv.world.query_water_y(e) > e.y or e.y > g.y - 0.8:
+				continue
+			e.y += 1.65
+			if feet.all(func(f: Vector3) -> bool: return [0.35, 1.0, 1.7].all(func(h: float) -> bool: return sp.intersect_ray(PhysicsRayQueryParameters3D.create(e, f + Vector3.UP * h)).is_empty())):
+				return e
+	return Vector3.INF
 
 
 func _run() -> void:
@@ -99,29 +137,38 @@ func _run() -> void:
 	lv.add_child(cam)
 	cam.make_current()
 	var only := String(_a.only).split(",")
-	var L := _ledge()
-	var g: Vector3 = L[0]
-	var d := Vector3(L[1].x, 0.0, L[1].y)
-	var r := Vector3(d.z, 0.0, -d.x)
 	if only.has("ledge"):
-		lv.world.teleport_player(lv.player_actor, g - d * 16.0)
-		await _frames(120)
-		var yaw := atan2(d.x, d.z)
-		var stand := func(o: Vector3) -> Vector3: return Vector3((g + o).x, _y((g + o).x, (g + o).z), (g + o).z)
-		_put("harpy_flock", 0, "stand", 0.1, stand.call(r * 2.4), yaw + 0.7)
-		_put("harpy_flock", 1, "walk", 0.1, stand.call(d * 0.2), yaw - 0.8)
-		_put("harpy_flock", 2, "notice", 0.52, stand.call(-r * 2.7 - d * 0.4), yaw - 0.15)
-		var low := g + d * 8.0 + r * 1.5
-		low.y = _y(low.x, low.z) + 1.65
-		await _shoot("ledge", low, g + Vector3.UP * 1.2, 50.0)
-		await _shoot("ledge_near", g + d * 3.6 + r * 1.0 + Vector3.UP * 0.7, g + r * 1.2 + Vector3.UP * 1.1, 52.0)
-		_clear()
+		for L: Array in _ledges():
+			var g: Vector3 = L[1]
+			var d := Vector3(L[2].x, 0.0, L[2].y)
+			var r := Vector3(d.z, 0.0, -d.x)
+			lv.world.teleport_player(lv.player_actor, g - d * 16.0)
+			await _frames(420)
+			var feet := []
+			for o: Vector3 in [r * 2.4, d * 0.2, -r * 2.7 - d * 0.4]:
+				feet.append(_floor(g.x + o.x, g.z + o.z))
+			var eye_low := _eye_below(feet, g, d, r)
+			print("LAND ledge %s marked %.1f: eye %s" % [g, L[0], eye_low])
+			if not eye_low.is_finite():
+				continue
+			await _frames(300)
+			var yaw := atan2(d.x, d.z)
+			_put("harpy_flock", 0, "stand", 0.1, feet[0], yaw + 0.7)
+			_put("harpy_flock", 1, "walk", 0.1, feet[1], yaw - 0.8)
+			_put("harpy_flock", 2, "notice", 0.52, feet[2], yaw - 0.15)
+			var mid: Vector3 = (feet[0] + feet[1] + feet[2]) / 3.0 + Vector3.UP
+			await _shoot("ledge", eye_low, mid, 50.0)
+			await _shoot("ledge_near", mid + (eye_low - mid).normalized() * 5.0, mid, 54.0)
+			_clear()
+			break
 	# open ground: the flattest place in the middle of the valley
 	var flat := Vector3.ZERO
 	var least := INF
-	for i in range(-60, 61, 5):
-		for j in range(-60, 61, 5):
+	for i in range(-110, 111, 5):
+		for j in range(-110, 111, 5):
 			var y := _y(i, j)
+			if Vector2(i, j).length() < 45.0 or not _clear_way(Vector3(i, y, j + 13.0), Vector3(i, y, j)) or not _clear_way(Vector3(i + 5.0, y, j), Vector3(i - 5.0, y, j)):
+				continue                      # clear of the town, its wells and posts
 			var w := 0.0
 			for k in 8:
 				var q := Vector2.from_angle(TAU * k / 8.0)
@@ -130,7 +177,7 @@ func _run() -> void:
 				least = w
 				flat = Vector3(i, y, j)
 	lv.world.teleport_player(lv.player_actor, flat + Vector3(0, 0, 18))
-	await _frames(120)
+	await _frames(600)
 	var on := func(o: Vector3) -> Vector3: return Vector3((flat + o).x, _y((flat + o).x, (flat + o).z), (flat + o).z)
 	var eye: Vector3 = on.call(Vector3(1.5, 0, 8.0)) + Vector3.UP * 1.65
 	if only.has("devil"):
@@ -165,6 +212,37 @@ func _run() -> void:
 		lv.atmosphere_rig.set_hour(23.0, true)
 		_put("giant_scorpion", 1, "walk", 0.2, on.call(Vector3.ZERO), 2.4)
 		await _shoot("garden_night", on.call(Vector3(1.0, 0, 5.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.8, 56.0)
+		_clear()
+	if only.has("coyote"):
+		lv.ai_director.set_hour(22.0)
+		lv.atmosphere_rig.set_hour(22.0, true)
+		_put("bone_coyote", 0, "threat", 0.5, on.call(Vector3.ZERO), 0.1)
+		await _shoot("coyote_far", on.call(Vector3(0.6, 0, 13.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.2, 50.0)
+		await _shoot("coyote_near", on.call(Vector3(0.6, 0, 4.2)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 50.0)
+		_clear()
+	if only.has("dead"):
+		for m: Array in [["walk", 0.2, 5.0], ["knock", 0.3, 4.2], ["threat", 0.4, 4.2]]:
+			_put("vrykolakas", 0, m[0], m[1], on.call(Vector3.ZERO), 0.5)
+			await _shoot("dead_" + String(m[0]), on.call(Vector3(0.8, 0, m[2])) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 50.0)
+			_clear()
+	if only.has("satyr") or only.has("smoke"):
+		lv.ai_director.set_hour(17.5)
+		lv.atmosphere_rig.set_hour(17.5, true)
+	if only.has("satyr"):
+		for i in 3:
+			_put("satyr_band", i, ["stand", "walk", "notice"][i], 0.3, on.call(Vector3(-2.2 + 2.2 * i, 0, -0.4 * (i % 2))), 0.2 - 0.2 * i)
+		await _shoot("satyrs", on.call(Vector3(0.3, 0, 6.5)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 50.0)
+		_clear()
+	if only.has("smoke"):
+		for i in 3:
+			_put("charcoal_outlaws", i, "stand", 0.3, on.call(Vector3(-2.4 + 2.4 * i, 0, -2.0 - 0.6 * (i % 2))), 0.2 - 0.2 * i)
+		await _shoot("outlaws", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		var sm := WildSmoke.make(4.2, 20.0)
+		lv.add_child(sm)
+		sm.global_position = flat + Vector3.UP * 0.9
+		await _frames(260)
+		await _shoot("smoke", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		await _shoot("smoke_far", on.call(Vector3(0.3, 0, 13.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
 		_clear()
 	print("LAND done")
 	lv.prepare_for_teardown()

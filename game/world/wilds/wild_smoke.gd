@@ -46,6 +46,8 @@ static func make(radius_m: float, lasts_s: float) -> WildSmoke:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX       # it is as dark as the night it lies in
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.billboard_keep_scale = true
+	m.proximity_fade_enabled = true                       # it lies on the ground, it is not cut off by it
+	m.proximity_fade_distance = 0.9
 	q.material = m
 	p.mesh = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
