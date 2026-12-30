@@ -59,8 +59,8 @@ func _initialize() -> void:
 		for t: String in GOODS:
 			var own := rec.duplicate()
 			own["goods"] = [GOODS[t]]
-			if LandWorth.ratio(own, GOODS[t], 2.0) > 0.85:
-				dear_home.append([b, t, LandWorth.ratio(own, GOODS[t], 2.0)])
+			if LandWorth.ratio(own, GOODS[t], 4.0) > 0.85:
+				dear_home.append([b, t, LandWorth.ratio(own, GOODS[t], 4.0)])
 	var wood := LandWorth.of_land({"biome": "taiga", "goods": []}, "timber")
 	var bare := LandWorth.of_land({"biome": "steppe", "goods": []}, "timber")
 	_ok("LW1", biomes.size() > 30 and dear_home.is_empty() and wood < 0.7 and bare > 1.4, "the ground makes it cheap or dear, and its own trade cheap, in %d lands" % biomes.size(), "timber in the taiga %.2f, on the steppe %.2f; %s" % [wood, bare, str(dear_home.slice(0, 3))])
