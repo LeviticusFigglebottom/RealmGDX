@@ -7,8 +7,9 @@
 - test_ws3_talk T3 is still red, the same two rows as in batch 10 (old).
 - **test_data_packs: down from 29 red rows to the one the bake cures** (cache.no_pack_still_hits_the_shipped_files, inn key 32476c30).
 - **CURED too: test_pack_preset_off_e2e.** Ulilmund's court (test_town_services_gate, seed 6 place 2) is green here as on 86ae59887d: the missing bench on perf's 4e7fda67 is not in the join.
-- test_world_key_receivers_saddle: dig_tool is cured; **KR3 is red for a new reason, the test's list: call_horse is answered now, take it off the list of the unseen.** KR1, green on 6cde8006, is red once: the sprint key turned pitch and yaw a little beside what its action does; it runs once more.
+- **test_world_key_receivers_saddle: dig_tool is cured, but the suite falls out differently each time.** First run: KR1 red (the sprint key also turned pitch and yaw) and KR3 red (call_horse was answered: "take it off the list"). Second run: KR1 and KR3 green, KR2 red (the pad's lock-on turned pitch beside yaw, the action yaw alone). In both the odd part is the camera's pitch and yaw moving by itself while he sits on the horse; so a look at the camera in the saddle at that moment, or a small tolerance in the test. On 6cde8006 KR1 and KR2 were green, one run. Before call_horse comes off the list, know that it was unanswered in the second run.
 - **test_wild_country_nests still stands for ever at line 218** (stats["ms"], then stats["tried"]: neither is written any more); stopped by me. With `stats.get("ms", 0.0)` and `stats.get("tried", 0)` it was 8 of 8 on 6cde8006. In the core list it costs a runner his whole clock every time.
+- test_pack_story_play M1: still red, the test counts eight story lines, there are twelve.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
