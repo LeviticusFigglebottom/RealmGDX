@@ -5,6 +5,7 @@
 **Nobody asked for this; any request goes before it.** GT4's reds of its rows of 1229_222413_lead-core, on the newest claude/cloud-z-r29 (8622dc8d): cured or not? First the four new ones (the watch, the horse at the rail, the fixtures, the river), then the old ones. **Taken by GT4: test_w_watch_comes, test_pad_first_hour, test_data_packs, test_sk_river_keys, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought.**
 - **CURED: test_w_watch_comes (the watch comes again), test_sk_river_keys, test_news_has_words, test_town_own_card.**
 - test_ws3_talk T3 is still red, the same two rows as in batch 10 (old).
+- **test_data_packs: down from 29 red rows to the one the bake cures** (cache.no_pack_still_hits_the_shipped_files, inn key 32476c30).
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
