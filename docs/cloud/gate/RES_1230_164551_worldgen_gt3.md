@@ -1,4 +1,4 @@
-# Result 1230_164551_worldgen_gt3 (part, 3 to come, 17:45 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 3 to come, 17:47 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -96,6 +96,22 @@ SUMMARY 1 FAILED
 Same count and same places as in GT11's run of 1230_162503; GT11's planted "a well in the middle of the way is caught", red there, is green here.
 
 **test_quarters: one row red,** seed 1 hamlet_9: "its middle is a smith_stock, not its forge_yard". The two of seed 3 that were red in 1230_162503 (hamlet_3, hamlet_5) are green here.
+
+**test_settlement_dress: one row red, seed 2, 3 breaches,** the same three as in 1230_162503 (GT11):
+
+```
+     settlement_hamlet_1  (trade, scatter): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 12 props, 13 trees, 15 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_2  (iron, street): 6 buildings, 3 homes, 2 ringed yards, 0 paddocks, 2 rings built, 15 props, 13 trees, 13 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_3  (grain, green): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 14 props, 22 trees, 17 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_4  (timber, green): 5 buildings, 3 homes, 0 ringed yards, 1 paddocks, 1 rings built, 10 props, 42 trees, 23 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_5  (grain, cross): 5 buildings, 2 homes, 0 ringed yards, 0 paddocks, 0 rings built, 10 props, 44 trees, 31 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     q0: open at (-500.7, 440.2)
+     settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     q0: open at (-627.7, -766.7)
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+```
+
+**looks, animals, services, voice: green.**
 
 5 pass, 5 not; SCRIPT ERROR lines 1; leaks at exit: none
 
