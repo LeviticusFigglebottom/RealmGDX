@@ -111,6 +111,10 @@ static func sleeps(lv: Node, slot: int) -> String:
 		return ""
 	var at := place(lv, slot, e)
 	if String(at.get("at_home", "")) != "":
+		var r := _residents(lv)
+		var from := r.out_from(String(at["at_home"])) if r != null else -1
+		if from >= 0:
+			return UiPanelModel.shared_strings().tr_key("hud.goal.at_home_till", {"who": String(at["at_home"]).get_slice(" ", 0), "from": from})
 		return UiPanelModel.shared_strings().tr_key("hud.goal.at_home", {"who": String(at["at_home"]).get_slice(" ", 0)})
 	var who: Dictionary = at.get("who", {})
 	if not bool(who.get("asleep", false)):
@@ -173,9 +177,12 @@ static func place(lv: Node, slot: int, e: Dictionary) -> Dictionary:
 		var board: Variant = s.get(&"quest_board")
 		var errands: ValleyErrands = (board as Object).call(&"errand_book") if board is Object else null      # theme-lint: ok (a method's name)
 		if errands != null and not errands.goal_met(slot, qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)):
-			var st := _stall(lv, slot)
+			var good := String((errands.row(qid.trim_prefix(ValleyErrands.ERRAND_PREFIX)).get("goal", {}) as Dictionary).get("good", ""))
+			var st := _stall(lv, slot, good)
 			if not st.is_empty():
 				return st                              # else the board: no stall is kept
+			if good != "" and not planted_any_goods:
+				return {}                              # nobody sells it at this hour: the line says when, and no mark is better than a false one
 		return _at(w, ValleyDeeds.NOTICE_BOARD_POS)
 	match String(e.get("situation_kind", "")):
 		"shortage":
@@ -270,6 +277,7 @@ static func _resident(lv: Node, nm: String) -> Dictionary:
 	return {}
 
 
+static var planted_any_goods := false    # tests: as it was, any kept stall for any good
 static var planted_wordless := false     # tests: as it was, the compass knew nothing of a word given
 ## Planted fault for the tests: the rule as it was, the nearest stall, kept or not.
 static var planted_nearest := false
@@ -309,9 +317,13 @@ static func _fronts(lv: Node) -> PackedVector3Array:
 
 ## The front of a market stall that is kept now: the nearest to him when he sets out, and the same one for as long as it is
 ## kept, so the mark does not hop from stall to stall as he walks. {} when nobody stands behind any counter.
-static func _stall(lv: Node, slot: int) -> Dictionary:
+## `good`: only a stall that sells it (S32: the mark led him who was to buy iron to a counter with grain, timber and stone).
+static func _stall(lv: Node, slot: int, good := "") -> Dictionary:
 	var fronts := _fronts(lv)
 	var kept: Array = range(fronts.size()) if planted_nearest else kept_stalls(lv)
+	if good != "" and not planted_nearest and not planted_any_goods:
+		var dp := lv.call(&"_deeds_presenter") as ValleyDeedsPresenter
+		kept = kept.filter(func(i: int) -> bool: return dp.goods_at(i).has(good))
 	if kept.is_empty():
 		return {}
 	var held: Dictionary = lv.get_meta(&"goal_stall", {})

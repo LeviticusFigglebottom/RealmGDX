@@ -315,6 +315,16 @@ func goal_met(slot: int, errand_id: String) -> bool:
 	return good == "" or s.surfaces.goods_of(slot, StringName(good)) >= maxi(0, int(g.get("count", 0)))
 
 
+## The good that the errand behind the journal entry `quest_id` still wants bought, "" when none.
+func still_wanted(slot: int, quest_id: String) -> String:
+	if not is_errand_quest(quest_id):
+		return ""
+	var r := row(quest_id.trim_prefix(ERRAND_PREFIX))
+	if r.is_empty() or kind_of(r) != BRING or goal_met(slot, String(r["id"])):
+		return ""
+	return String((r["goal"] as Dictionary).get("good", ""))
+
+
 ## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
 ## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
 func line_now(slot: int, errand_id: String) -> String:
@@ -508,6 +518,8 @@ func _draw(day: int, keep: Array) -> Array:
 			if g.is_empty() or keep.any(func(r: Dictionary) -> bool: return String((r["goal"] as Dictionary)["good"]) == String(w["good"])):
 				continue
 			var days := _days_of(g)
+			if not planted_no_stock and int(s.surfaces.market.stock.get(StringName(String(w["good"])), 0)) < _count_at(int(g["shop_buy_cp"])):
+				continue                                  # the stalls have not so many: nobody could bring them (S32)
 			if (cap and int(g["shop_buy_cp"]) > int(rules["price_max"])) or (bool(w.get("only_short", false)) and days >= int(rules["short_days"])):
 				continue
 			defs.append(w)
@@ -531,16 +543,19 @@ static func _days_of(g: Dictionary) -> int:
 	return int(float(g["stock"]) * 30.0 / need) if need > 0.0 else 9999
 
 
+func _count_at(price: int) -> int:
+	for step: Array in _rules()["count_by_price"]:
+		if price <= int(step[0]):
+			return int(step[1])
+	return 1
+
+
 func _town_row(doc: Dictionary, w: Dictionary, g: Dictionary, day: int) -> Dictionary:
 	var s := session
 	var rules: Dictionary = doc["rules"]
 	var words: Dictionary = doc["words"]
 	var price := int(g["shop_buy_cp"])
-	var n := 1
-	for step: Array in rules["count_by_price"]:
-		if price <= int(step[0]):
-			n = int(step[1])
-			break
+	var n := _count_at(price)
 	var cost := price * n
 	var fee := maxi(int(rules["fee_min"]), cost * int(rules["fee_pct"]) / 100)
 	var pay: int = cost + int(s.quest_director.scale_reward_coin(fee))  # theme-lint: ok (QuestDirector API name)
@@ -620,6 +635,7 @@ func _know(st: Dictionary, r: Dictionary) -> void:
 ## Tests only, the planted fault: nobody notices who died.
 static var planted_nobodys := false      # tests only: notices without a giver count as whoever's work, as they did
 static var planted_undying := false
+static var planted_no_stock := false          # tests: as it was, it asked for what no stall has
 static var planted_notice_line := false      # tests: as it was, the notice's own sentence on the goal line
 
 

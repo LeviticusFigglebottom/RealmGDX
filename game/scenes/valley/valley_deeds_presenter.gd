@@ -14,6 +14,7 @@ extends Node
 
 signal deed_done(rec: Dictionary)
 
+const QuestGoal := preload("res://quests/quest_goal.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const People := preload("res://people/valley_people.gd")
@@ -276,9 +277,22 @@ func try_interact(pos: Vector3) -> bool:
 		open_stall(keeper)
 		return true
 	if shut_stall_near(pos) >= 0:
-		_toast(closed_stall_line())
+		keeper = keeper_behind(shut_stall_near(pos))
+		if keeper != 0:
+			open_stall(keeper)
+		else:
+			_toast(closed_stall_line())
 		return true
 	return false
+
+
+## Who stands behind the counter of stall `i`, 0 for nobody: from a step before it they are out of KEEPER_REACH_M of him, and he was
+## told that nobody has traded here for years (S32).
+func keeper_behind(i: int) -> int:
+	return 0 if planted_deaf_counter or ValleySiegeLook.stalls_shut(_session()) else _stall_keeper_near(stall_front_at(i, _player_pos().y))
+
+
+static var planted_deaf_counter := false         # tests: as it was
 
 
 ## The market stall (its index in the market's stall anchors) whose front `pos` stands at, -1 when none. Asked only
@@ -612,15 +626,40 @@ func stall_goods(keeper: int) -> Array:
 	if lines.is_empty():
 		return ["grain"]
 	var i := shut_stall_near(_player_pos())
-	if i < 0:
-		i = posmod(keeper, lines.size())
+	return goods_at(i if i >= 0 else posmod(keeper, lines.size()))
+
+
+## The goods sold at stall `i` while somebody keeps it.
+func goods_at(i: int) -> Array:
+	var lines: Array = stall_cfg().get("lines", [])
+	if lines.is_empty():
+		return ["grain"]
 	var deals: Array = (lines[i % lines.size()] as Array).duplicate()
 	deals.append_array(minded_goods(i, _kept_stalls(), lines) if not _levied_keepers().is_empty() else [])
+	deals.append_array(_asked_for(i, lines))
 	var out: Array = ["grain"]
 	for g: Variant in deals:
 		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
 			out.append(String(g))
 	return out
+
+
+## Cloud MQ (S32): what an errand in his hand wants can be bought whenever anybody keeps a stall: when none of the kept ones deals in
+## it, the first of them has some behind the counter. (A keeper's stall changes by the day, and at noon there is often only one.)
+func _asked_for(i: int, lines: Array) -> Array:
+	var kept: Array = QuestGoal.kept_stalls(valley)
+	var ql: Variant = _session().get(&"quest_log")
+	if planted_no_errand_goods or kept.is_empty() or int(kept[0]) != i or not (ql is PlayerQuestLog):
+		return []
+	var out: Array = []
+	for e: Dictionary in (ql as PlayerQuestLog).get_entries(player_slot, "active"):
+		var good: String = _board().errand_book().still_wanted(player_slot, String(e.get("quest_id", "")))
+		if good != "" and not kept.any(func(k: int) -> bool: return (lines[k % lines.size()] as Array).has(good)):
+			out.append(good)
+	return out
+
+
+static var planted_no_errand_goods := false      # tests: as it was
 
 
 ## Cloud CT: while keepers march with the levy, the stalls still kept sell the goods of those that stand empty, shared out

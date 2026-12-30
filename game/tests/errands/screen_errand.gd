@@ -206,6 +206,9 @@ func _now_fits(g: String) -> bool:
 	var h := WildEncounters.hour_of(p.v)
 	if g.contains(", tomorrow") or g.contains("Try again") or g.contains("is asleep") or RegEx.create_from_string("in \\d+ days").search(g) != null:
 		return false
+	var from := RegEx.create_from_string("(?:Up by|again from) (\\d+) o'clock").search(g)      # "is at home now, and out again from 9 o'clock"
+	if from != null:
+		return false
 	if g.contains("day or night"):
 		return true
 	for sp: Variant in StoryEngine.hours_spans().values():
@@ -315,6 +318,9 @@ func _go_for(g: String, mk: Dictionary) -> void:
 		mk = {"pos": to}
 	for _i in 4:
 		var at: Vector3 = mk["pos"]
+		if p.prompt().contains("Step outside"):        # he stands in somebody's house: out by the door first
+			await p.key(KEY_E)
+			await p.frames(20)
 		var far := Vector2(at.x - p.pos().x, at.z - p.pos().z).length()
 		if far > 110.0:
 			_say("he walks, %d m" % roundi(far))
@@ -357,7 +363,10 @@ func _go_for(g: String, mk: Dictionary) -> void:
 
 ## What opened: he reads it and takes the row that has to do with what he is about.
 func _answer(g: String) -> void:
-	for _d in 7:
+	for _d in 9:
+		if _d > 0:
+			await p.idle(1.2)
+			g = p.goal()                                   # what he has done may have changed the line: he glances up
 		var rows_: Array = []                            # [id, words, button or null]
 		var says := ""
 		var tk := ValleyTalk.of(p.v)
@@ -389,7 +398,7 @@ func _answer(g: String) -> void:
 			var id := String(r[0])
 			if WAY_OUT.any(func(w: String) -> bool: return id == w or id.begins_with(w + ":") or id.begins_with(w + "_")) or CRIMES.any(func(w: String) -> bool: return id.contains(w)) or id.begins_with("accept:") or id in ["laws", "abroad"]:
 				continue
-			var n := shared(String(r[1]), about) * 2 - int(pressed.get(says.left(60) + id, 0)) * 3
+			var n := shared(String(r[1]), about) * 2 - int(pressed.get(g + id, 0)) * 3
 			if best.is_empty() or n > score:
 				best = r
 				score = n
@@ -398,7 +407,7 @@ func _answer(g: String) -> void:
 			if _d == 0:
 				_lost("nothing to say or choose about it. They say '%s', he may say %s" % [says.replace("\n", " ").left(260), str(words)])
 			return
-		pressed[says.left(60) + String(best[0])] = int(pressed.get(says.left(60) + String(best[0]), 0)) + 1
+		pressed[g + String(best[0])] = int(pressed.get(g + String(best[0]), 0)) + 1
 		_say("reads", says)
 		_say("chooses '%s' [%s] of %s" % [String(best[1]).replace("\n", " ").left(120), best[0], str(words)])
 		if best[2] is Button:
