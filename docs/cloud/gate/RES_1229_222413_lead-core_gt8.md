@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (104 answered, 80 to come, 30 December 01:37 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (105 answered, 79 to come, 30 December 01:43 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: AGAIN_test_sk_finesse, test_sk_teachers_live. Waiting: AGAIN_FED5EE5C_test_sk_magic_law, BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: AGAIN_FED5EE5C_test_sk_magic_law, test_sk_teachers_live. Waiting: BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -31,6 +31,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 |---|---|---|---|---|---|
 | AGAIN_FED5EE5C_test_town_at_peace | **FAIL** | 1 | 176 | 8 | 0 |
 | AGAIN_test_camp_pay_e2e | **FAIL** | 1 | 370 | 0 | 0 |
+| AGAIN_test_sk_finesse | **FAIL** | 1 | 350 | 0 | 1 |
 | AGAIN_test_sk_magic_law | **FAIL** | 1 | 254 | 0 | 0 |
 | AGAIN_test_take_over_anyone | **FAIL** | 1 | 296 | 0 | 0 |
 | AGAIN_test_town_at_peace | **FAIL** | 1 | 165 | 8 | 0 |
@@ -173,6 +174,20 @@ CHECK ok   planted: one coin word put back on the ring's card is caught ["Soaked
 CHECK ok   planted: a line with coin in it is caught ["Soaked", "Bare hands", "Barter with Ama Two-Rivers", "That will be two coppers from your purse.", "Ama trades in the ring of posts, south-west of the fire. See what your goods are worth.", "Controls", "F1: every key", "Move", "Look around", "Str
 260 key presses
 TEST camp_pay_e2e FAIL (57 checks, 6 failed)
+```
+
+**AGAIN_test_sk_finesse** (rc=1, 350 s)
+```
+FAIL FIN4 planted fault (no riding perk): from 233 m the whistle is not heard; ridden, she ran at x1.00  [mode idle toast 'Bramble is too far away to hear you. Maud's lads at Harrow's Stable fetch strays, and so does any town's ostler.']
+PASS FIN11 zero orphan nodes after the launcher is torn down  [0]
+SK FINESSE: 11/12 passed
+(tail)
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 25 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS FIN10 quick save and quick load keep every finesse choice and its numbers  [{ "short.backstab_arc_deg": 30.0, "ranged.arrow_speed_mult": 1.2, "riding.call_radius_mult": 2.0 } -> { "short.backstab_arc_deg": 30.0, "ranged.arrow_speed_mult": 1.2, "riding.call_radius_mult": 2.0 }]
+PASS FIN11 zero orphan nodes after the launcher is torn down  [0]
+SK FINESSE: 11/12 passed
 ```
 
 **AGAIN_test_sk_magic_law** (rc=1, 254 s)
