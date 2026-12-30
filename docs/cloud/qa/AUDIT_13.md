@@ -97,4 +97,4 @@ The Flagon's door while the loading card is up: without a window the card is gon
 
 ## 8. The graphics setting nobody touched (820c11a057, before PERF's cure)
 Red, `pz_gfx.gd`: a fresh profile gets Medium in the valley while the title's Settings page says High (after Ultra it says High too); the draw distance moved alone to 128 makes the next start Low. Low and Ultra picked in the pause menu take hold and are kept in the valley. To be played again on the named sha; pictures, video memory and frame times cannot be judged here.
-**On PERF's 3a80c1f2bd (10:15 UTC): cured,** twelve rows green, old settings files with Low and Ultra kept; an old choice of Medium becomes High.
+**On PERF's 3a80c1f2bd (10:08 UTC): cured,** twelve rows green, old settings files with Low and Ultra kept; an old choice of Medium becomes High.
