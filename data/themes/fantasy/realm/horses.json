@@ -34,6 +34,9 @@
     "back": "Back to the rail"
   },
   "horse": {
+    "see_to": "Look {name} over", "bitten": "They go for {name}. Ride clear, or get down and fight.",
+    "hurt": "{name} is bleeding, and slower for it.", "badly": "{name} is badly hurt. She may throw you.",
+    "threw": "{name} throws you and bolts.", "spent": "{name} is too badly hurt to carry you. Rest her, or whistle her along to Harrow's Stable.",
     "mount": "Mount {name}", "mount_taken": "Mount {name}, {owner}'s horse", "bags": "Open {name}'s saddlebags",
     "untie": "{name}, {owner}'s horse", "tie_back": "Tie {name} up again at {owner}'s rail",
     "tracks": "Look at the hoofprints", "den": "{name}, and the man who has her",

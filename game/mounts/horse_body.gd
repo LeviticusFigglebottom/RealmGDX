@@ -131,6 +131,7 @@ var refusals := {}                   # reason -> count
 var rider: RigActor = null
 var call_target := Vector3.INF
 var call_t := 0.0
+var wounds: HorseWounds = null       # what beasts have done to her
 var comes: HorseComes = null          # on her way to whoever called her
 var _room: PhysicsShapeQueryParameters3D = null
 var exclude: Array[RID] = []
@@ -219,6 +220,7 @@ var _last_road_on := false
 
 func _init() -> void:
 	add_to_group(&"horses")              # YardAnimals keeps the dogs out from under her
+	wounds = HorseWounds.new(self)
 	process_physics_priority = 20        # after the actors (RigActor ticks at 0): the rider is placed last
 
 
@@ -561,7 +563,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				gi = 4 if (spurred or (not winded and sprint_t >= MountData.gallop_after_s)) else 3
 			else:
 				sprint_t = 0.0
-			want = MountData._speed[gi] * gear_speed * rider_speed * breed_speed * keep_speed
+			want = MountData._speed[gi] * gear_speed * rider_speed * breed_speed * keep_speed * wounds.pace()
 			if gathers and ridden and comes == null and absf(err) > BEND_FROM:
 				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends,
 				# and at the trot wider than a lane.

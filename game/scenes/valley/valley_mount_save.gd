@@ -95,6 +95,11 @@ static func whole_place(a: Variant) -> bool:
 	return a is Array and (a as Array).size() == 4 and (a as Array).all(func(v: Variant) -> bool: return _whole(v) and absf(float(v)) < 1.0e9)
 
 
+## What her wounds have taken of her strength (points); written only while she has any, so a sound horse's record is as it was.
+static func horse_wounds(h: Dictionary) -> float:
+	return maxf(0.0, float(h.get("wounds_x10", 0)) / 10.0)
+
+
 static func _whole(v: Variant) -> bool:
 	return (v is int) or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))
 
@@ -124,6 +129,8 @@ static func validate(d: Dictionary) -> String:
 		for v: Variant in (p as Array):
 			if not _whole(v) or absf(float(v)) > 1.0e8:
 				return "horse %s: pos_cm must be three whole numbers" % String(h["id"])
+		if not _whole(h.get("wounds_x10", 0)):
+			return "horse %s: wounds_x10 must be a whole number" % String(h["id"])
 		if not _whole(h.get("yaw_mrad", 0)) or not _whole(h.get("stamina_x10", 0)):
 			return "horse %s: yaw_mrad and stamina_x10 must be whole numbers" % String(h["id"])
 		if h.has("keep"):                      # lane N: her keep (ValleyHorseKeep); a save from before has none
