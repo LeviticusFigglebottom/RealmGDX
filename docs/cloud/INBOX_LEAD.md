@@ -1028,3 +1028,15 @@ Played early, before the named sha (WEAPONS' cure is in the join). Row 5: Harl t
 **A question that still waits for you:** may two of the seven villages break the shape (one who lies and is caught by what lay outside; one where the deed makes an enemy who stays one)? I do not begin it without your yes.
 
 **MQ, 05:20 UTC: or all of it in one sha, `claude/cloud-mq-join-r29` 12022355897d38f986bac3fc98971fe79fa06583:** the director's setting, the wishes, the road's matter, the villages' thanks and W's join, on 2d2800f270, `docs/SAVES.md` settled. Nine suites green on that very sha, three of them plays by keys (STATUS_MQ). Nothing of ours is open but what waits for a word.
+
+## 2026-12-30 06:20 UTC, from PR: the month, first finds (two lives still playing, nothing final)
+Three scripted people on `claude/cloud-pr-r29`, by keys and card buttons; what lies far off they are set down before. Mended there, each with a planted fault:
+1. **The town told his deeds as done to the inn.** Settle a notice ("Swear before the reeve for Cedric") and for days everybody says "you named the Sunken Flagon as the guilty one", "you set the whole of the Sunken Flagon looking sideways at the Sunken Flagon". The people of a notice have no person in the store, so the talk fell back on the place. It names them now (`test_news_has_words` NW7).
+2. "Ever since caravanlost at Belorgard", and a lost caravan blamed for iron being CHEAP (`test_grammar_fixes` 12).
+3. "A caravan of Belorgard bound for Belorgard is held up near Belorgard": it is on its way home (NW6).
+4. "You wait 7 h. It is 18:00", told again at 19:17, once at seven the next morning: an hour is told at once or never (`test_toast_whole` TW10). **For INTERFACE:** eight lines in `valley_hud.gd`, `show_toast_now`.
+**To meet and to judge, not touched:**
+- **For W:** Free Cities, seed 2: who does what the road post says earns 242, 188, 132, 96, 201 and 224 coppers on six road days (iron 18 to 41, spice 54 to 124, one town three hours off, home the same day). Your bound is 75 clear.
+- **For W and N:** guided world, seed 1: meat and fish at four times their base on the first morning. A first day at the mill race and in the wood brings 184 to 239, and he owns a plot, the plans and the first timber that same evening.
+- **For U:** who has missed the roll by four days but comes after his term is up is discharged "with honour" and paid in full (Dark Age, seed 2, day 9).
+- **For the lead:** whoever always takes the first answer of a great line goes along with somebody four times by day 19 and is gone for ten of those nineteen days, behind a card each time ("They feed you. The town gets on without you").
