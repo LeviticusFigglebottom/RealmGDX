@@ -220,6 +220,99 @@ PASS P4 planted: a way like a ruler is named
 test_towns_whole: FAIL (2)
 ```
 
+**test_towns_whole only=dark_age:1 to :4**
+```
+     dark_age:1 town Ashilwyn: mill, 58 houses, 6 quarters, 0 gates, 3 faults
+     dark_age:1 city Wilowyn: harbour, 170 houses, 12 quarters, 6 gates, 7 faults
+     dark_age:2 town Elorthas: shrine, 64 houses, 6 quarters, 3 gates, 2 faults
+     dark_age:2 town Halilmere: ford, 69 houses, 6 quarters, 3 gates, 5 faults
+     dark_age:3 city Zanodor: harbour, 210 houses, 14 quarters, 4 gates, 6 faults
+     dark_age:3 town Yrestead: mill, 60 houses, 6 quarters, 2 gates, 0 faults
+     dark_age:4 town Wilaethas: mill, 57 houses, 5 quarters, 2 gates, 4 faults
+     dark_age:4 city Eliador: ford, 125 houses, 10 quarters, 2 gates, 0 faults
+PASS TW0 8 towns and cities in 4 journeys
+FAIL TW1 nothing askew, open or loose: 24 faults
+       dark_age:1 prop hamlet_4: garden at (-123.4, 1443.6) stands loose, 8.5 m from settlement_hamlet_4_b30
+       dark_age:1 prop hamlet_4: garden at (-45.6, 1513.9) stands loose, 3.8 m from settlement_hamlet_4_b54
+       dark_age:1 prop hamlet_4: washing_line at (-42.0, 1514.5) stands loose, 8.9 m from settlement_hamlet_4_b54
+       dark_age:1 prop hamlet_5: garden at (-478.0, -2728.9) stands loose, 3.6 m from settlement_hamlet_5_b145
+       dark_age:1 prop hamlet_5: washing_line at (-396.8, -2809.8) stands loose, 4.1 m from settlement_hamlet_5_b133
+       dark_age:1 prop hamlet_5: washing_line at (-391.9, -2750.9) stands loose, 4.1 m from settlement_hamlet_5_b158
+       dark_age:1 prop hamlet_5: garden at (-388.1, -2738.6) stands loose, 3.8 m from settlement_hamlet_5_b160
+       dark_age:1 prop hamlet_5: beehive_garden at (-361.8, -2766.4) stands loose, 3.7 m from settlement_hamlet_5_b157
+       dark_age:1 prop hamlet_5: garden at (-359.1, -2753.6) stands loose, 3.7 m from settlement_hamlet_5_b159
+       dark_age:1 prop hamlet_5: garden at (-346.6, -2705.8) stands loose, 3.7 m from settlement_hamlet_5_b165
+       dark_age:2 prop hamlet_4: garden at (-732.2, -1584.5) stands loose, 3.7 m from settlement_hamlet_4_b61
+       dark_age:2 prop hamlet_5: washing_line at (-462.5, -3147.1) stands loose, 4.1 m from settlement_hamlet_5_b42
+       dark_age:2 prop hamlet_5: garden at (-398.6, -3068.0) stands loose, 3.7 m from settlement_hamlet_5_b60
+       dark_age:2 hamlet_5 square: 5 stalls, 6 are the least for a town
+       dark_age:3 prop hamlet_4: washing_line at (-138.9, -1903.9) stands loose, 4.1 m from settlement_hamlet_4_b205
+       dark_age:3 prop hamlet_4: garden at (-101.4, -1925.8) stands loose, 3.7 m from settlement_hamlet_4_b201
+       dark_age:3 prop hamlet_4: garden at (-100.5, -1939.6) stands loose, 8.4 m from settlement_hamlet_4_b202
+       dark_age:3 prop hamlet_4: garden at (-147.0, -1920.0) stands loose, 3.7 m from settlement_hamlet_4_b206
+       dark_age:3 prop hamlet_4: garden at (-137.8, -1809.0) stands loose, 8.5 m from settlement_hamlet_4_b66
+       dark_age:3 prop hamlet_4: garden at (-24.8, -1801.0) stands loose, 8.5 m from settlement_hamlet_4_b114
+       dark_age:4 prop hamlet_4: washing_line at (-238.4, 1166.9) stands loose, 4.1 m from settlement_hamlet_4_b55
+       dark_age:4 prop hamlet_4: washing_line at (-233.5, 1167.4) stands loose, 8.9 m from settlement_hamlet_4_b55
+       dark_age:4 prop hamlet_4: beehive_garden at (-162.2, 1376.6) stands loose, 3.6 m from settlement_hamlet_4_b54
+       dark_age:4 prop hamlet_4: garden at (-163.6, 1392.4) stands loose, 3.7 m from settlement_hamlet_4_b56
+PASS TW2 no twin gates: 0 faults
+PASS TW3 the wall ends at the water in a tower: 0 faults
+PASS TW4 no quarter of a handful: 0 faults
+FAIL TW5 nobody looks out of the town from the market: 3 faults
+       dark_age:2 Elorthas: the way to the gate at (-764.7, -1558.7) is straight (3.5 m aside at most, 87 m long)
+       dark_age:2 Halilmere: the way to the gate at (-451.3, -3085.2) is straight (1.6 m aside at most, 75 m long)
+       dark_age:2 Halilmere: the way to the gate at (-369.3, -3205.2) is straight (2.9 m aside at most, 73 m long)
+PASS TW6 no suburb in a row: 0 faults
+PASS TW7 of the clans' homes 192 of 279 inside are tall, 0 of 22 outside
+PASS P1 planted: a second gate beside the first is named
+PASS P2 planted: a gate turned off its road is named
+PASS P3 planted: a wall's end without its tower is named
+PASS P4 planted: a way like a ruler is named
+test_towns_whole: FAIL (2)
+```
+
+**test_towns_whole only=shattered_provinces:1 to :4**
+```
+     shattered_provinces:1 city Zanuven: spring, 124 houses, 11 quarters, 2 gates, 1 faults
+     shattered_provinces:1 town Bramilholt: mill, 62 houses, 6 quarters, 2 gates, 1 faults
+     shattered_provinces:2 town Torilwick: pass, 66 houses, 5 quarters, 2 gates, 0 faults
+     shattered_provinces:2 town Elorthas: ford, 78 houses, 6 quarters, 4 gates, 2 faults
+     shattered_provinces:3 city Norarwick: mill, 187 houses, 14 quarters, 3 gates, 3 faults
+     shattered_provinces:3 town Zanodor: harbour, 69 houses, 6 quarters, 3 gates, 5 faults
+     shattered_provinces:4 town Bramarmund: crossroads, 61 houses, 6 quarters, 3 gates, 2 faults
+     shattered_provinces:4 city Ashebrook: harbour, 179 houses, 14 quarters, 5 gates, 2 faults
+PASS TW0 8 towns and cities in 4 journeys
+FAIL TW1 nothing askew, open or loose: 13 faults
+       shattered_provinces:1 prop hamlet_4: washing_line at (-1249.0, -1341.6) stands loose, 4.2 m from settlement_hamlet_4_b94
+       shattered_provinces:1 prop hamlet_5: washing_line at (-482.4, 2491.5) stands loose, 4.1 m from settlement_hamlet_5_b39
+       shattered_provinces:2 prop hamlet_5: beehive_garden at (-366.2, -2728.4) stands loose, 8.5 m from settlement_hamlet_5_b73
+       shattered_provinces:3 prop hamlet_4: garden at (-148.2, -1858.0) stands loose, 3.7 m from settlement_hamlet_4_b49
+       shattered_provinces:3 prop hamlet_4: washing_line at (-149.1, -1861.8) stands loose, 8.9 m from settlement_hamlet_4_b49
+       shattered_provinces:3 prop hamlet_4: garden at (-141.4, -1888.0) stands loose, 3.7 m from settlement_hamlet_4_b175
+       shattered_provinces:3 prop hamlet_5: garden at (529.1, 2963.2) stands loose, 3.7 m from settlement_hamlet_5_b67
+       shattered_provinces:3 prop hamlet_5: washing_line at (525.5, 2963.5) stands loose, 8.9 m from settlement_hamlet_5_b67
+       shattered_provinces:3 prop hamlet_5: garden at (613.6, 2953.2) stands loose, 3.7 m from settlement_hamlet_5_b61
+       shattered_provinces:3 prop hamlet_5: garden at (602.5, 2958.6) stands loose, 8.6 m from settlement_hamlet_5_b57
+       shattered_provinces:4 prop hamlet_4: garden at (-125.1, 1689.1) stands loose, 3.6 m from settlement_hamlet_4_b58
+       shattered_provinces:4 prop hamlet_4: garden at (-132.1, 1663.8) stands loose, 3.7 m from settlement_hamlet_4_b60
+       shattered_provinces:4 wall hamlet_5: a gap of 7.7 m at (-474, -2652)
+PASS TW2 no twin gates: 0 faults
+FAIL TW3 the wall ends at the water in a tower: 1 faults
+       shattered_provinces:4 Ashebrook: the wall ends at the water without a tower at (-480.4, -2656.4)
+PASS TW4 no quarter of a handful: 0 faults
+FAIL TW5 nobody looks out of the town from the market: 2 faults
+       shattered_provinces:2 Elorthas: the way to the gate at (-472.2, -2648.3) is straight (4.3 m aside at most, 80 m long)
+       shattered_provinces:3 Zanodor: the way to the gate at (555.8, 2788.3) is straight (1.3 m aside at most, 95 m long)
+PASS TW6 no suburb in a row: 0 faults
+PASS TW7 of the clans' homes 107 of 165 inside are tall, 0 of 11 outside
+PASS P1 planted: a second gate beside the first is named
+PASS P2 planted: a gate turned off its road is named
+FAIL P3 planted: a wall's end without its tower is named
+PASS P4 planted: a way like a ruler is named
+test_towns_whole: FAIL (4)
+```
+
 **zz_plan_dump s:1:x s:2:x s:7:x**
 ```
   D q0: open at (-515.0, 71.5)
