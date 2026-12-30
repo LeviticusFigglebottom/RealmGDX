@@ -138,7 +138,8 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 
 ## A map of the still water for the eye, asked with -- map: ground under the water's level in quarters, `.` wet, `#` ground above it.
 func _map(lv: LivingValley, f: VoxelTerrainField) -> void:
-	for lj in range(int((-200.0 - f.z0) * 2.0), int((-170.0 - f.z0) * 2.0)):
+	var rows := PackedStringArray()
+	for lj in range(int((-190.0 - f.z0) * 2.0), int((-172.0 - f.z0) * 2.0)):
 		var row := ""
 		for li in range(int((-100.0 - f.x0) * 2.0), int((-58.0 - f.x0) * 2.0)):
 			var lo := 1 << 30
@@ -146,7 +147,9 @@ func _map(lv: LivingValley, f: VoxelTerrainField) -> void:
 				lo = mini(lo, f.cell_h(li * 2 + (k & 1), lj * 2 + (k >> 1)))
 			var under := int(floor((VoxelOverworld.UPPER_WATER_Y - 0.1 - float(lo) * 0.25) * 4.0))
 			row += "." if _wet(lv, f, li, lj) > -999.0 else ("#" if under < 0 else str(mini(under, 9)))
-		print("FAIL-LIST %.2f %s" % [f.z0 + (float(lj) + 0.5) * 0.5, row])
+		rows.append("%.2f %s" % [f.z0 + (float(lj) + 0.5) * 0.5, row])
+	for k in range(0, rows.size(), 6):
+		print("FAIL-LIST ", " / ".join(rows.slice(k, k + 6)))      # (few lines: the cloud hands back the first dozen)
 
 
 ## [share of the seam with a stone near it, stones off the ground, stones under the sheet]
@@ -221,10 +224,10 @@ func _run() -> void:
 	_ok(off == 0 and up == on_line, "FR3 %d of the new ones off the ground; planted, a metre higher: %d" % [off, up])
 	var ends := _open_ends(lv, f, 1.0e6)
 	var cut := _open_ends(lv, f, 3.0)
-	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
-		_map(lv, f)
 	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
 	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
+	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
+		_map(lv, f)
 	var nodes := f.collision_heights()
 	var got: Dictionary = Rock.build(nodes)
 	var stones: Array = got["rubble"]
