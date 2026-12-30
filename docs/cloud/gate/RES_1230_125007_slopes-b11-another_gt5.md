@@ -1,4 +1,4 @@
-# Result 1230_125007_slopes-b11-another_gt5 (partial, 13:00 UTC, by GT5; 5 of 10)
+# Result 1230_125007_slopes-b11-another_gt5 (partial, 13:00 UTC, by GT5; 5 of 11)
 - taken by GT5, 2026-12-30 12:50 UTC
 - branch: claude/prod-slopes-b11fix @ 3fe0adcb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,7 +10,7 @@
 | test_known_land_journey | **red** (exit 1) | 136 | 4.4 | 1 | 0 |
 | test_far_view_and_vote | PASS | 279 | 5.0 | 0 | 1 |
 
-Still to come: test_known_land_journey_again, test_map_stall, test_map_wide, test_rumours_journey, test_rumours_model
+Still to come: test_known_land_journey_on_base, test_known_land_journey_again, test_map_stall, test_map_wide, test_rumours_journey, test_rumours_model
 
 ### test_known_land_journey: failing lines
 ```
