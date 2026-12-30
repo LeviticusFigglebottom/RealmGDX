@@ -55,7 +55,7 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 		return out
 	# one chest, one keeper: where a riddle lies over a room's prize it asks no price besides (he paid, and went round the riddle)
 	var prices := (P.price as Array).filter(func(x: Dictionary) -> bool: return asks_price(plan, x))
-	var mine: Array = (prices + (P.held as Array) + (P.rests as Array)).filter(func(x: Dictionary) -> bool: return int(x.level) == level)
+	var mine: Array = (prices + (P.held as Array) + (P.rests as Array) + (P.get("loads", []) as Array)).filter(func(x: Dictionary) -> bool: return int(x.level) == level)
 	var den: Dictionary = P.den
 	if mine.is_empty() and (den.is_empty() or int(den.level) != level):
 		return out
@@ -85,6 +85,11 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	for r: Dictionary in P.rests:
 		if int(r.level) == level:
 			_lay_rest(r, plan, C, stand, out, delve)
+	for l: Dictionary in P.get("loads", []):
+		if int(l.level) == level:
+			var c := _near(C, String(l.by), Vector3(float((l.at as Array)[0]), float(int((rooms[String(l.by)] as Dictionary).floor_y) - origin.y), float((l.at as Array)[1])))
+			if c != NOWHERE:
+				_put(out, C, "load:" + String(l.id), "load", c, {room = String(l.room), load = l})
 	if not den.is_empty() and int(den.level) == level:
 		_lay_den(den, plan, built, C, stand, out)
 	return out
@@ -302,10 +307,13 @@ static func _sees(vol: Variant, a: Vector3, b: Vector3) -> bool:
 static func _lay_rest(r: Dictionary, plan: Dictionary, C: Dictionary, stand: Array, out: Dictionary, delve: Dictionary) -> void:
 	var lv := int(r.level)
 	var room := String(r.room)
-	var c := _spot(C, room, _mid(C, room))
+	var c := _spot(C, room, _mid(C, room)) if not r.has("at") \
+		else _near(C, room, Vector3(float((r.at as Array)[0]), float(((C.rooms as Dictionary)[room] as Dictionary).floor_y) - (C.origin as Vector3i).y, float((r.at as Array)[1])))
 	if c == NOWHERE:
 		return
 	_put(out, C, "rest", "rest", c, {room = room})
+	if bool(r.get("alone", false)):              # a fire nobody comes to
+		return
 	# who comes: more of those who stand on this level, set down out of sight in the room beside it nearest the way down
 	var species := ""
 	var guards: Array = []
@@ -505,6 +513,10 @@ func step() -> void:
 					o["called_slot"] = -1
 					o["call_m"] = float(_called[id].call_m)
 				_called.erase(id)
+	for f: Dictionary in _falls.duplicate():
+		if best.sim_time >= float(f.at):
+			_falls.erase(f)
+			_land(f)
 	for s: Dictionary in laid.sleepers:
 		var rec := _rec(String(s.id))
 		if bool(rec.get("asleep", false)) and (bool(rec.awake) or not bool(rec.alive)):
@@ -631,6 +643,9 @@ func prompt(id: String, player_slot := 0) -> String:
 			return SitePosts.line("%s/%s" % [p.words, "in" if p.has("past") else "out"])
 		"rest":
 			return _rest_prompt()
+		"load":
+			var W: Dictionary = (p.load as Dictionary).words
+			return String(W.done if SitePostsSave.has(save, site_id, id) else (W.under if not beneath(p).is_empty() else W.far))
 		"rope":
 			if SitePostsSave.den_said(save, site_id) != "" or _boss().is_empty():
 				return SitePosts.line("den/trap/done")
@@ -640,6 +655,56 @@ func prompt(id: String, player_slot := 0) -> String:
 		"answer":
 			return SitePosts.line("den/riddle/press", {answer = String(p.answer)})
 	return ""
+
+
+## Those of the room who stand under the hung stones of point `p` now.
+func beneath(p: Dictionary) -> Array:
+	var l: Dictionary = p.load
+	var m := _hung_at(l)
+	return best.occupants.filter(func(o: Dictionary) -> bool:
+		var w := best.cell_to_world(o.cell)
+		return bool(o.alive) and absf(w.y - m.y) < 1.2 and Vector2(m.x - w.x, m.z - w.z).length() <= float(l.get("r_m", 1.0)) + float(o.radius) * 0.5) if best != null else []
+
+
+## The floor under the hung stones, in the world.
+func _hung_at(l: Dictionary) -> Vector3:
+	var b := built()
+	var fy := int(((b.rooms as Dictionary)[String(l.room)] as Dictionary).floor_y)
+	var o: Vector3i = b.get("origin", Vector3i.ZERO)
+	return sd._stand_world(slot, Vector3i(int((l.over as Array)[0]) + o.x, fy, int((l.over as Array)[1]) + o.z))
+
+
+var _falls: Array = []                # [{id, at (sim time it lands), slot}]
+
+func _let_go(id: String, p: Dictionary, player_slot: int, out: Dictionary) -> void:
+	if SitePostsSave.has(_save(), site_id, id):
+		out.text = String(((p.load as Dictionary).words as Dictionary).done)
+		return
+	out.ok = bool(_send(player_slot, "post", id, out).get("ok", false))
+	if not out.ok:
+		return
+	_falls.append({id = id, at = best.sim_time + SiteHungLoad.fall_s(p.load), slot = player_slot})
+	var n: Variant = _things.get(id, null)
+	if n is SiteHungLoad:
+		(n as SiteHungLoad).let_go()
+	_thud("lift", _at(id))
+
+
+## The stones are on the floor: whoever stands there now has them on him.
+func _land(f: Dictionary) -> void:
+	var p: Dictionary = points[f.id]
+	var l: Dictionary = p.load
+	var hit := beneath(p)
+	for o: Dictionary in hit:
+		best._damage_occupant(o, (o.ai as MonsterAI).max_hp * float(l.get("share", 1.2)), "crush", int(f.slot), Vector3.DOWN, 160, "room")
+	_thud("wrong", _hung_at(l))
+	_say(String((l.words as Dictionary).hit if not hit.is_empty() else (l.words as Dictionary).miss))
+
+
+func _thud(cue: String, at: Vector3) -> void:
+	var w: Variant = (sd.slots.get(slot, {}) as Dictionary).get("works", null)
+	if w is SitePuzzleStage and is_instance_valid(w):
+		(w as SitePuzzleStage)._sound(cue, at)
 
 
 var _left_what: Dictionary = {}
@@ -752,6 +817,8 @@ func use(id: String, player_slot: int) -> Dictionary:
 			out.why = String(r3.get("why", ""))
 			if out.ok:
 				out.act = {rest = rest_minutes(), k = k2}
+		"load":
+			_let_go(id, p, player_slot, out)
 		"rope":
 			_cut_rope(player_slot, out)
 		"ask":
@@ -939,6 +1006,7 @@ static func mend(v: Vitals) -> void:
 func rested(k: int, player_slot: int, actor: RigActor) -> String:
 	if actor != null and actor.vitals != null:
 		mend(actor.vitals)
+	_fire_shown()
 	var n := watch_comes(k, player_slot)
 	var now := ValleyOrientation.visible_minute(_valley()) if _valley() != null and _valley().get(&"session") != null else 0
 	return SitePosts.line("rest/done" if n > 0 else "rest/done_alone", {until = clock(now),
@@ -997,6 +1065,9 @@ func _draw(id: String) -> void:
 	var p: Dictionary = points[id]
 	if bool(p.get("chest", false)):
 		return
+	if String(p.kind) in ["rest", "load"]:
+		_draw_own(id, p)
+		return
 	var m := BoxMesh.new()
 	m.size = (LOOKS.get(String(p.kind), Vector3(6, 6, 6)) as Vector3) * S
 	var mat := StandardMaterial3D.new()
@@ -1012,6 +1083,60 @@ func _draw(id: String) -> void:
 	add_child(mi)
 	mi.global_position = _at(id) + Vector3(0.0, m.size.y * 0.5, 0.0)
 	_things[id] = mi
+
+
+## The fire he can rest by, and what hangs over a room.
+func _draw_own(id: String, p: Dictionary) -> void:
+	var b := built()
+	var pal := b.get("pal") as VoxelPalette
+	if pal == null:
+		return
+	var view: Variant = sd.world.get(&"dungeon_view")
+	if String(p.kind) == "load":
+		var l: Dictionary = p.load
+		var o: Vector3i = b.get("origin", Vector3i.ZERO)
+		var to_world := func(q: Vector3) -> Vector3:
+			var c := Vector3i(floori(q.x), floori(q.y), floori(q.z))
+			return sd._stand_world(slot, c + o) + (q - Vector3(c)) * S
+		var h := SiteHungLoad.make(l, to_world, int(((b.rooms as Dictionary)[String(l.room)] as Dictionary).floor_y) - o.y, (p.cell as Vector3i).y - o.y, pal, view, SitePostsSave.has(_save(), site_id, id))
+		_things[id] = h
+		add_child(h)
+		return
+	var n := Node3D.new()
+	add_child(n)
+	n.global_position = _at(id)
+	for part: String in ["campfire", "flame"]:
+		var mesh := SitePuzzleShapes._cut(part, pal) as ArrayMesh
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = part
+		mi.mesh = mesh
+		mi.position.y = 0.0 if part == "campfire" else 3.0 * S
+		ValleySiteDungeons._dress_mesh(mi, view)
+		n.add_child(mi)
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.light_color = LordBowls.FIRE
+	light.light_energy = 1.8
+	light.omni_range = 6.0
+	light.shadow_enabled = false
+	light.position.y = 0.7
+	n.add_child(light)
+	_things[id] = n
+	_fire_shown()
+
+
+## It burns while there is wood for one more rest.
+func _fire_shown() -> void:
+	var n := _things.get("rest", null) as Node3D
+	if n == null:
+		return
+	var left := SitePostsSave.rests(_save(), site_id, level) < int(SitePosts.rules("rest").get("times", 1))
+	for part: String in ["flame", "Light"]:
+		var x := n.get_node_or_null(part) as Node3D
+		if x != null:
+			x.visible = left
 
 
 func _loose(from: Vector3, to: Vector3) -> void:

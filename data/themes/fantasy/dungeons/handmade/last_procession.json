@@ -1492,42 +1492,42 @@
       ],
       [
        "block",
-       700,
+       694,
        0,
-       96,
-       724,
+       188,
+       718,
        18,
-       112,
+       204,
        "cstone"
       ],
       [
        "block",
-       702,
+       696,
        18,
-       98,
-       722,
+       190,
+       716,
        20,
-       110,
+       202,
        "dcobble"
       ],
       [
        "block",
        664,
        0,
-       130,
+       146,
        690,
        14,
-       142,
+       158,
        "cstone"
       ],
       [
        "block",
        704,
        0,
-       58,
+       146,
        716,
        26,
-       70,
+       158,
        "sashlar"
       ],
       [
@@ -1542,8 +1542,8 @@
       ],
       [
        "harness",
-       676,
-       196,
+       640,
+       202,
        "n"
       ]
      ],
@@ -2418,7 +2418,64 @@
    "way_out": true
   }
  ],
+ "short_ways": [
+  {
+   "from": "forecourt",
+   "to": "near",
+   "after": "bridge"
+  }
+ ],
  "mission": {
+  "posts": {
+   "rests": [
+    {
+     "room": "near",
+     "at": [
+      452,
+      46
+     ],
+     "alone": true
+    }
+   ],
+   "loads": [
+    {
+     "id": "bale",
+     "room": "far",
+     "by": "near",
+     "at": [
+      520,
+      24
+     ],
+     "over": [
+      640,
+      76
+     ],
+     "hang": 46,
+     "roof": 68,
+     "r_m": 1.1,
+     "share": 1.2,
+     "roll": [
+      [
+       616,
+       97,
+       76
+      ],
+      [
+       605,
+       25,
+       76
+      ]
+     ],
+     "words": {
+      "far": "[@interact] Let the rope go. (The stones hang over the far bank. Nobody is under them now.)",
+      "under": "[@interact] Let the rope go: it is under the stones!",
+      "hit": "The stones come down on it. Nothing gets up.",
+      "miss": "The stones come down on bare floor and roll into the drop.",
+      "done": "The rope is slack. The stones are down."
+     }
+    }
+   ]
+  },
   "boss": "king",
   "rewards": [
    {
@@ -2646,8 +2703,8 @@
       270
      ],
      [
-      700,
-      180,
+      674,
+      182,
       270
      ]
     ],
@@ -2656,7 +2713,7 @@
      [
       [
        640,
-       176
+       140
       ]
      ],
      []
@@ -2935,7 +2992,7 @@
    ],
    "name": "Four bearers",
    "intro": "Four bearers stand over four bowls, and no two of them are of a height.",
-   "solved": "The bridge comes round on its pin.",
+   "solved": "The bridge comes round on its pin. Behind you a grate falls open, and a ladder goes up to the daylight.",
    "clues": [
     {
      "slot": "order",

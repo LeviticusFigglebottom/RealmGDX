@@ -662,7 +662,10 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 		slots[slot]["works"] = works
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
-	slots[slot]["lines"] = _put_ladders(n, built, off)
+	var late := SiteLateWays.make(self, slot, site.plan, String(site.get("site_id", "")), built, off)
+	slots[slot]["lines"] = _put_ladders(n, built, off, late)
+	if late != null:
+		n.add_child(late)
 	_note("commit: riddles, ladders", t)
 	t = Time.get_ticks_usec()
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
@@ -703,15 +706,20 @@ static func _whole_things(built: Dictionary, off: Vector3, to_world: Transform3D
 
 
 ## The level's ladders, for bodies to climb: [[ClimbLine, link id, the end that leads on (m up it)]].
-static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3) -> Array:
+static func _put_ladders(n: Node3D, built: Dictionary, off: Vector3, late: SiteLateWays = null) -> Array:
 	var out: Array = []
 	for l: Dictionary in built.get("ladders", []):
-		var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
-		c.top_out = bool(l.down)                    # a shaft down is entered over its edge; one that leads up ends in the dark
 		if float((l.foot as Vector3).y) < 0.0:
 			_put_well(n, built, off, l)
-		out.append([c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP])
+		if late == null or not late.holds(l):       # (behind a grate it is put when that falls open)
+			out.append(_put_ladder(n, l, off))
 	return out
+
+
+static func _put_ladder(n: Node3D, l: Dictionary, off: Vector3) -> Array:
+	var c := ClimbLine.put(n, ((l.foot as Vector3) + off) * S, ((l.top as Vector3) + off) * S, -(l.face as Vector3), &"ladder", float(l.w) * S, float(l.rung))
+	c.top_out = bool(l.down)                        # a shaft down is entered over its edge; one that leads up ends in the dark
+	return [c, String(l.link), 0.0 if bool(l.down) else c.high - LineClimb.TOP_GAP]
 
 
 ## The part of a shaft that lies under the level's own volume: its four walls, its foot and its rungs, a small body of its own.
@@ -1460,9 +1468,11 @@ func link_target(slot: int, link_id: String) -> Dictionary:
 		return {}
 	var st: Dictionary = slots[slot]
 	var lv := int(st.level)
-	for lk: Dictionary in (st.plan as Dictionary).get("links", []):
+	for lk: Dictionary in ((st.plan as Dictionary).get("links", []) as Array) + SiteLateWays.of(st.plan):
 		if String(lk.get("id", "")) != link_id:
 			continue
+		if lk.has("after") and not SiteLateWays.open(save_of(world.get(&"session")), String(st.site_id), lk):
+			return {}
 		if bool(lk.get("shortcut", false)):   # cloud DB judge: the way out after the boss (SiteJudge), from its foot only
 			var save := save_of(world.get(&"session"))
 			var ss: Dictionary = save.site_state(String(st.site_id)) if save != null else {}

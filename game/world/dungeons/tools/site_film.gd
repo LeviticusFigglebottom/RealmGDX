@@ -496,8 +496,8 @@ func _to_room(nm: String) -> bool:
 	return await _go(_sd.cell_world(SLOT, Vector3(((_sd.state(SLOT).built as Dictionary).rooms[rid] as Dictionary).centre as Vector3i) + Vector3(0.5, 0.2, 0.5)), 1.6)
 
 
-func _link(from: String) -> void:
-	for lk: Dictionary in _plan.links:
+func _link(from: String, late := false) -> void:
+	for lk: Dictionary in SiteLateWays.of(_plan) if late else _plan.links as Array:
 		if String(_names[from]) in [String(lk.from_room), String(lk.to_room)]:
 			var at := _sd._stand_world(SLOT, ((_sd.state(SLOT).built as Dictionary).link_points as Dictionary)[String(lk.id)] as Vector3i)
 			await _go(at)
@@ -509,6 +509,33 @@ func _link(from: String) -> void:
 			await _frames(60)
 
 
+## The hung stones, let go when one walks under them (or after a while, whoever is there).
+func _stones() -> void:
+	var posts := SitePostsLive.here(_sd.state(SLOT))
+	if posts == null or not posts.points.has("load:bale") or SitePostsSave.has(posts._save(), posts.site_id, "load:bale"):
+		return
+	await _go(posts._at("load:bale"))
+	var t := _clock
+	while _clock - t < 60.0 and posts.beneath(posts.points["load:bale"]).is_empty():
+		_turn(posts._hung_at(posts.points["load:bale"].load))
+		await _frames(1)
+	print("FILM %6.1f s: \"%s\" after %.1f s of waiting" % [_clock, posts.prompt("load:bale"), _clock - t])
+	await _use("the rope")
+	await _frames(90)
+	print("FILM %6.1f s: said \"%s\"" % [_clock, str(posts.lines.back() if not posts.lines.is_empty() else "")])
+
+
+func _rest() -> void:
+	var posts := SitePostsLive.here(_sd.state(SLOT))
+	if posts == null or not posts.points.has("rest") or not _hurt_below(0.75):
+		return
+	await _go(posts._at("rest"))
+	var was := _lv.player_actor.vitals.hp
+	await _use("the fire")
+	await _frames(240)
+	print("FILM %6.1f s: rested: health %d, before %d; \"%s\"" % [_clock, int(_lv.player_actor.vitals.hp), int(was), str(posts.lines.back() if not posts.lines.is_empty() else "")])
+
+
 ## By the stairs to level `to`, as long as he is on his feet.
 func _to_level(to: int) -> bool:
 	for _i in 4:
@@ -516,6 +543,12 @@ func _to_level(to: int) -> bool:
 		if lv == to or lv < 0 or _lv.player_actor.is_down():
 			return lv == to
 		var by := "last_stair" if lv == 0 else ("work_stair" if to > lv else "")
+		var short := SiteLateWays.of(_plan).filter(func(lk: Dictionary) -> bool: return int(lk.from_level) == lv and int(lk.to_level) == to and not _sd.link_target(SLOT, String(lk.id)).is_empty())
+		if not short.is_empty():                       # the ladder he opened
+			var nm := String(_names.find_key(String(short[0].from_room)))
+			await _to_room(nm)
+			await _link(nm, true)
+			continue
 		if by == "":
 			print("FILM he is on level %d and wants to level %d: no stair known to him" % [lv, to])
 			return false
@@ -753,7 +786,7 @@ func _play() -> void:
 	print("FILM he goes in with %s in hand, %d health, %s" % [String(_lv.valley_gear.gear.in_hand().base_id) if _lv.valley_gear.gear.in_hand() != null else "nothing", int(a.vitals.max_hp), "crouched" if a.crouched else "upright"])
 	_filming = true
 	_clock = 0.0
-	var beats: Array = [["to", "nave"], ["to", "chapel"], ["work", "chapel"], ["to", "last_stair"], ["to", "low"], ["to", "near"], ["work", "near"], ["to", "far"],
+	var beats: Array = [["to", "nave"], ["to", "chapel"], ["work", "chapel"], ["to", "last_stair"], ["to", "low"], ["to", "near"], ["stones", "near"], ["rest", "near"], ["work", "near"], ["to", "far"],
 		["to", "well"], ["to", "burial"], ["to", "hoard"], ["work", "hoard"], ["to", "work"], ["to", "work_stair"], ["to", "draughts"], ["work", "draughts"], ["to", "king"], ["lord", "king"]]
 	var i := 0
 	var fell := 0
@@ -764,6 +797,8 @@ func _play() -> void:
 				"to": await _to_room(room)
 				"work": await _work(room, room != "hoard" and fell == 0)
 				"lord": await _lord(400.0)
+				"stones": await _stones()
+				"rest": await _rest()
 		if _lv.player_actor.is_down():
 			fell += 1
 			await _come_back(room)

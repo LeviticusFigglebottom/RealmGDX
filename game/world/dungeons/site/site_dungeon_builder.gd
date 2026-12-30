@@ -1465,7 +1465,7 @@ class _B extends RefCounted:
 
 	func _links() -> void:
 		var placed := {}
-		var lks: Array = plan.get("links", [])
+		var lks: Array = (plan.get("links", []) as Array) + SiteLateWays.of(plan)
 		for lk: Dictionary in lks:
 			var kind := String(lk.kind)
 			var id := String(lk.id)

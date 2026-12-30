@@ -131,6 +131,7 @@ static func plan_of(D: Dictionary, record: Dictionary, knobs: Dictionary, RU: Di
 	_mission(p, D, id_of)
 	_packs(p, D, id_of)
 	_judge(p, D, id_of)
+	_late(p, D, id_of)
 	var st: Dictionary = D.get("story", {})
 	var reason := String(st.get("reason", ""))
 	p.story = {reason = reason, reward = String(st.get("reward", "")), near = String((record.get("near", {}) as Dictionary).get("settlement", "")),
@@ -325,6 +326,32 @@ static func _links(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
 					(L.entries as Array).append(rid)
 
 
+## Ways between levels that a riddle opens (SiteLateWays), and what is hung, lit and left to be used (SitePosts).
+static func _late(p: Dictionary, D: Dictionary, id_of: Dictionary) -> void:
+	var pz := {}
+	for i in (D.get("puzzles", []) as Array).size():
+		pz[String(((D.puzzles as Array)[i] as Dictionary).id)] = "pz%d" % i
+	for k: Dictionary in D.get("short_ways", []):
+		var f := String(id_of.get(String(k.from), ""))
+		var t := String(id_of.get(String(k.to), ""))
+		if f == "" or t == "" or not pz.has(String(k.get("after", ""))):
+			continue
+		(p.get_or_add("late_links", []) as Array).append({id = "W%02d" % (p.get("late_links", []) as Array).size(), from_level = SiteMission._lvl(f), from_room = f,
+			to_level = SiteMission._lvl(t), to_room = t, kind = "ladder", oneway = false, shortcut = false, after = String(pz[String(k.after)])})
+	var P: Dictionary = (D.get("mission", {}) as Dictionary).get("posts", {})
+	if P.is_empty():
+		return
+	var out := {rev = SitePosts.REV, price = [], held = [], rests = [], den = {}, loads = []}
+	for key: String in ["rests", "loads"]:
+		for r: Dictionary in P.get(key, []):
+			var q := r.duplicate(true)
+			q["room"] = String(id_of.get(String(r.room), ""))
+			q["by"] = String(id_of.get(String(r.get("by", r.room)), ""))
+			q["level"] = SiteMission._lvl(String(q.room))
+			(out[key] as Array).append(q)
+	p["posts"] = out
+
+
 static func _edge_of(p: Dictionary, D: Dictionary, li: int, i: int) -> Dictionary:
 	return ((p.levels as Array)[li] as Dictionary).edges[i]
 
@@ -517,7 +544,7 @@ static func link_prompt(p: Dictionary, link_id: String, here: int) -> String:
 	var D := of(p)
 	if D.is_empty():
 		return ""
-	for lk: Dictionary in p.get("links", []):
+	for lk: Dictionary in (p.get("links", []) as Array) + SiteLateWays.of(p):
 		if String(lk.id) == link_id:
 			var on := int(lk.from_level) == here
 			var to := int(lk.to_level) if on else int(lk.from_level)
