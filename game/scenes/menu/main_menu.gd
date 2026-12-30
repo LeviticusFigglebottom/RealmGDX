@@ -420,6 +420,7 @@ func ensure_initialized() -> void:
 
 	# 2. Build live UiSkin themes ("neutral" for menu chrome + active theme skin)
 	_load_graphics_settings()
+	GraphicsQuality.apply_preset(GraphicsQuality.chosen(prefs_store, player_slot))      # the title is drawn as he chose, like the valley
 	_rebuild_themes()
 
 	# 3. Build scene hierarchy
@@ -1482,24 +1483,8 @@ func load_credits_markdown() -> String:
 # ------------------------------------------------------------------------------
 
 func _load_graphics_settings() -> void:
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		var rd := int(prefs_store.get_pref(player_slot, "display.render_distance"))
-		if rd <= 128:
-			graphics_settings["quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
-		elif rd <= 192:
-			graphics_settings["quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
-		elif rd <= 320:
-			graphics_settings["quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
-		else:
-			graphics_settings["quality"] = "Ultra"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
+	if prefs_store != null:
+		_say_quality(GraphicsQuality.preset_name(GraphicsQuality.chosen(prefs_store, player_slot)))
 	var cur_fps := Engine.max_fps
 	if cur_fps in FPS_CAP_VALUES:
 		graphics_settings["fps_cap"] = cur_fps  # l10n: ok (a value the settings file keeps)
@@ -1528,30 +1513,18 @@ func _apply_graphics_settings() -> void:
 			elif gq_scr.has_method(&"set_quality_tier"):
 				gq_scr.call(&"set_quality_tier", q_tier)
 
+func _say_quality(label: String) -> void:
+	graphics_settings["quality"] = label  # l10n: ok (a value the settings file keeps)
+	graphics_settings["shadow_quality"] = "High" if label == "Ultra" else label  # l10n: ok (a value the settings file keeps)
+	graphics_settings["foliage_density"] = label  # l10n: ok (a value the settings file keeps)
+
+
 func set_graphics_quality_preset(preset_label: String) -> void:
 	if not (preset_label in GRAPHICS_QUALITY_OPTIONS):
 		return
-	graphics_settings["quality"] = preset_label  # l10n: ok (a value the settings file keeps)
-	var rd_target := 256
-	match preset_label:
-		"Low":
-			graphics_settings["shadow_quality"] = "Low"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Low"  # l10n: ok (a value the settings file keeps)
-			rd_target = 128
-		"Medium":
-			graphics_settings["shadow_quality"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Medium"  # l10n: ok (a value the settings file keeps)
-			rd_target = 192
-		"High":
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "High"  # l10n: ok (a value the settings file keeps)
-			rd_target = 256
-		"Ultra":
-			graphics_settings["shadow_quality"] = "High"  # l10n: ok (a value the settings file keeps)
-			graphics_settings["foliage_density"] = "Ultra"  # l10n: ok (a value the settings file keeps)
-			rd_target = 384
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		prefs_store.set_pref(player_slot, "display.render_distance", rd_target, true, is_host_caller)
+	_say_quality(preset_label)
+	if prefs_store != null and prefs_store.has_pref(GraphicsQuality.KEY):
+		prefs_store.set_pref(player_slot, GraphicsQuality.KEY, preset_label.to_lower(), true, is_host_caller)
 	_apply_graphics_settings()
 
 
@@ -1672,7 +1645,7 @@ func _on_settings_pref_changed(key: String, value: Variant) -> void:
 	prefs_changed.emit(player_slot, key, value)
 	if key == "accessibility.text_size":
 		_rebuild_themes()
-	elif key == "display.render_distance":
+	elif key == GraphicsQuality.KEY:
 		_load_graphics_settings()
 	elif key == "accessibility.motion_reduction" and _backdrop != null and is_instance_valid(_backdrop):
 		_backdrop.set("motion_scale", 0.0 if bool(value) else 1.0)
