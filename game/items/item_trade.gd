@@ -12,8 +12,11 @@ const FENCE_PAYS := 0.35
 const PAYS_INDEX_MAX := 1.3        # dear as metal may be here, he pays no more than another town's smith asks (0.6 x SHOP_ASKS)
 const KEEP_BOUGHT := 10
 ## Cloud W (COIN_FINDINGS 3): what a keeper of the boards has to spend in a day, by the size of the place. He bought without end what the dead
-## had carried. The first thing of a day he takes whatever it costs, so a great find always sells.
-const DAY_PURSE := {"hamlet": 80, "town": 150, "city": 250}
+## had carried. The first thing of a day he takes whatever it costs, so a great find always sells; and each piece of one make lowers his
+## price for the next that week (SAME_OFF, down to SAME_LEAST): his rack is full of daggers.
+const DAY_PURSE := {"hamlet": 125, "town": 250, "city": 500}
+const SAME_OFF := 0.1
+const SAME_LEAST := 0.4
 
 var session: ValleySession
 var slot := 0
@@ -119,7 +122,8 @@ func pays(it: ItemModel) -> int:
 	var st := _own_work(it)
 	if st != "":
 		return int(StationCraft.of(session).quote(session, slot, st, it).get("price", 1))
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX)))
+	var had := int((_record().get("makes", {}) as Dictionary).get(it.base_id, 0))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX) * maxf(SAME_LEAST, 1.0 - SAME_OFF * float(had))))
 
 
 ## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it
@@ -210,6 +214,9 @@ func sell(iid: int) -> Dictionary:
 	session.purse.adopt(slot)
 	var rec := _record()
 	rec["paid"] = [_day(), paid_today() + got]
+	var makes: Dictionary = rec.get("makes", {})
+	makes[it.base_id] = int(makes.get(it.base_id, 0)) + 1
+	rec["makes"] = makes
 	it.owner_of_record = 0
 	it.holder_id = 0
 	(rec["bought"] as Array).append(it.to_save_dict())

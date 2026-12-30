@@ -1365,7 +1365,7 @@ func glut_bp(good: StringName) -> int:
 ## Is the town in want of `g`: does the Chronicle's own board ask market.short_at_bp of its base price or more? Asked of the
 ## day_stock_goods (grain) and want_goods (stone) alone: cloth or luxury may stand that high in any good year.
 func in_want(g: String, board_bp := -1) -> bool:
-	var asks := board_bp if board_bp >= 0 else int((shared.get("base_bp", {}) as Dictionary).get(g, BP))
+	var asks := board_bp if board_bp >= 0 else base_bp(StringName(g))
 	var m := cfg("market")
 	return (g in (m.get("day_stock_goods", []) as Array) or g in (m.get("want_goods", []) as Array)) and asks >= int(cfg("market").get("short_at_bp", 15000))
 
@@ -1450,7 +1450,12 @@ func _in_season(board_bp: int, good: StringName) -> int:
 	return roundi(float(board_bp) * ValleyWeSeasons.worth(_session(), String(good)))
 
 
+## What the town he stands in asks for `good` before the season and his own trade: asked of the market itself (the copy in `shared` is
+## a tick old after a price sync, and none at all in a town just entered); the copy where there is no market.
 func base_bp(good: StringName) -> int:
+	var s := _session()
+	if s != null and s.surfaces != null and (s.surfaces.market.price_mult_bp as Dictionary).has(good):
+		return s.surfaces.mean_bp(good)
 	return int((shared.get("base_bp", {}) as Dictionary).get(String(good), BP))
 
 

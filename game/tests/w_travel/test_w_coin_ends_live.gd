@@ -196,6 +196,7 @@ func _sell(ids: Array, forgetful := false) -> Dictionary:
 		var shop := ItemTrade.open(v.session, v.local_slot, "smith")
 		if forgetful:
 			shop._record().erase("paid")
+			shop._record().erase("makes")
 		var r := shop.sell(id)
 		if bool(r["ok"]):
 			out["cp"] += int(r["got_cp"])

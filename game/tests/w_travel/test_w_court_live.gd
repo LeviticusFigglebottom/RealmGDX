@@ -17,6 +17,7 @@ extends SceneTree
 ##   C9  A newcomer (a background, no station) reads the roll at the bench but is offered no case.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_court_live.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -200,12 +201,8 @@ func _dismiss_start_question(v: LivingValley) -> void:
 
 ## A night at the Flagon: stand a few steps out from its door, press the interact key and take the room on its card.
 func _rest_at_inn(v: LivingValley) -> int:
-	var e := FlagonDoor.of(v).entry()
-	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
-	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
-	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	await LJ.stand_for_rest(self, v)      # where the words are: at the bar of the town's own hall, before the door in an old journey
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the

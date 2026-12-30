@@ -506,7 +506,11 @@ func _craft(d: int, sid: int, brought := false) -> Dictionary:
 						else:
 							if plant == "strip":
 								(led.get_item(SLOT, iid).craft_profile as Dictionary).erase("w_station")
-							sold = bool(ItemTrade.open(s, SLOT, "smith" if st == "forge" else "market", sid).sell(iid).get("ok", false))
+							var shop := ItemTrade.open(s, SLOT, "smith" if st == "forge" else "market", sid)
+							if plant == "strip":          # and the keeper's day purse and his full rack forgotten (ItemTrade.DAY_PURSE), as before
+								shop._record().erase("paid")
+								shop._record().erase("makes")
+							sold = bool(shop.sell(iid).get("ok", false))
 						if not sold:
 							led.remove_item(SLOT, iid)
 							break
