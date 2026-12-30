@@ -4,11 +4,13 @@ extends SceneTree
 ##   NET1 every street node of every settlement reaches the centre, and every link goes both ways
 ##   NET2 the walks between all the doors of a settlement keep to the streets
 ##   NET3 over a day fewer steps lead through houses than without a net, and nobody stands in the street for want of a way
+##   NET5 a lane that goes round is closed where it began: over that point the way is as short as elsewhere. Planted "open_ring" (as it was): found
 ##   NET4 nobody's way is so long that they would have to leave again before they are there
 ## Prints what a day looks like with the net and without, and what the search costs (NOTE lines).
 ## godot --headless --path game --script res://world/settlement/tests/test_street_net.gd [-- seeds=1,4]
 
 const D := preload("res://world/region/region_design.gd")
+const Cost := preload("res://world/region/tools/wide_cost.gd")
 const CLEAR_M := 0.35              # so deep inside a house's walls is through it, not along it
 
 var fails := 0
@@ -170,6 +172,29 @@ func _frames(d: AiDirector, viewers: Array) -> Dictionary:
 	return {"mean": sum / 1000.0 / us.size(), "p99": us[int(us.size() * 0.99)] / 1000.0, "worst": us[-1] / 1000.0, "routes": most}
 
 
+static func _closed(tw: SettlementCrowd.Town) -> Array:
+	return (tw.rec.get("streets", []) as Array).filter(func(st: Dictionary) -> bool:
+		var p: PackedVector2Array = st["points"]
+		return p.size() > 6 and p[0].distance_to(p[p.size() - 1]) < 0.5)
+
+
+## The rings of a place on which the way from just after their first point to just before their last is not the short one over it.
+static func _gaps(sc: SettlementCrowd, tw: SettlementCrowd.Town) -> PackedStringArray:
+	var out := PackedStringArray()
+	for st: Dictionary in _closed(tw):
+		var p: PackedVector2Array = st["points"]
+		var a := {"pt": p[1], "q": p[1], "ia": tw.nodes.find(p[1]), "ib": tw.nodes.find(p[1])}
+		var j := tw.nodes.find(p[p.size() - 2])
+		if int(a["ia"]) < 0 or j < 0:
+			out.append("%s: a ring without its knots" % tw.rec["id"])
+			continue
+		var way: float = (sc._search(tw, a)["dist"] as PackedFloat32Array)[j]
+		var short := p[1].distance_to(p[0]) + p[0].distance_to(p[p.size() - 2])
+		if way > short + 1.0:
+			out.append("%s: %.0f m round for %.0f" % [tw.rec["id"], way, short])
+	return out
+
+
 func _run() -> void:
 	# (what an append through a cast does is copy_write_lint's to say: the copy is thrown away)
 	var seeds: Array = [1, 4]
@@ -205,6 +230,7 @@ func _run() -> void:
 		var cut_reach := 0
 		var cut_stray := 0.0
 		var too_long := 0
+		var rings := [0, PackedStringArray(), 0]      # rings met, those with a gap, and how many the planted gap shows
 		var slow_found := 0
 		var big: SettlementCrowd.Town = null
 		for tw: SettlementCrowd.Town in sc.towns:
@@ -231,6 +257,18 @@ func _run() -> void:
 				var t0 := Time.get_ticks_usec()
 				sc._search(tw, sc._anchor(tw, String(a.spots[0]["anchor"]), a.spots[0]["apt"]))
 				search_us.append(Time.get_ticks_usec() - t0)
+			for gap: String in _gaps(sc, tw):
+				rings[1].append(gap)
+			rings[0] += _closed(tw).size()
+			SettlementCrowd.planted = "open_ring"
+			_forget(tw)
+			sc._sleep(tw)
+			sc._wake(tw)
+			rings[2] += _gaps(sc, tw).size()
+			SettlementCrowd.planted = ""
+			_forget(tw)
+			sc._sleep(tw)
+			sc._wake(tw)
 			_cut(tw)
 			cut_reach = maxi(cut_reach, sc._reach(tw, 0).count(true))
 			cut_stray = maxf(cut_stray, float(_all_walks(sc, tw)["stray"]))
@@ -251,6 +289,7 @@ func _run() -> void:
 				s, x[0], t.walk, 100.0 * t.house / maxf(1, t.walk), 100.0 * t.off / maxf(1, t.walk), 100.0 * t.late / maxf(1, t.asked), t.crowd, t.longest])
 		_ok(after.house * float(maxi(1, before.walk)) <= before.house * float(after.walk), "NET3 seed %d: fewer steps through houses than without a net (%d of %d, %d of %d)" % [s, after.house, after.walk, before.house, before.walk])
 		_ok(too_long == 0 and slow_found > 0, "NET4 seed %d: %d ways too long to be there before the next begins (five times as long: %d are found)" % [s, too_long, slow_found])
+		_ok((rings[1] as PackedStringArray).is_empty() and (int(rings[0]) == 0 or int(rings[2]) > 0), "NET5 seed %d: %d lanes go round, and all are closed (with the gap as it was %d are found) %s" % [s, rings[0], rings[2], ", ".join(rings[1])])
 		search_us.sort()
 		print("NOTE seed %d: a search over up to %d nodes takes %.2f ms at the median, %.2f at most; no more than %d a frame" % [s, nodes_most, search_us[search_us.size() / 2] / 1000.0, search_us[-1] / 1000.0, SettlementCrowd.ROUTES_PER_FRAME])
 		var c: Vector2 = big.rec["pos"]
@@ -267,6 +306,46 @@ func _run() -> void:
 		d.free()
 		w.free()
 		await process_frame
+	_rings_of_quarters()
 	_ok(cut_seen, "NET0 a net without links is found: it reaches nothing and walks across country")
 	print("test_street_net: %d failed" % fails)
 	quit(1 if fails else 0)
+
+
+## NET5 on a country laid in quarters, whose villages have lanes that go round (the plans above have none).
+func _rings_of_quarters() -> void:
+	Quarter.tool_on = true
+	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
+	var n := 0
+	var found := 0
+	var bad := PackedStringArray()
+	for s: int in [1, 2]:
+		var w := FakeWorld.new()
+		var rg := FakeRegion.new()
+		rg.design = (Cost.lay("old_empire", s, RegionSwitch.GROUNDED) as Dictionary)["design"]
+		w.region = rg
+		root.add_child(w)
+		var sc := SettlementCrowd.new()
+		root.add_child(sc)
+		sc.setup(w, ValleyClock.new(), rg.design, {"visuals": false, "world_seed": s})
+		for tw: SettlementCrowd.Town in sc.towns:
+			if _closed(tw).is_empty():
+				continue
+			for plant: String in ["", "open_ring"]:
+				SettlementCrowd.planted = plant
+				_forget(tw)
+				sc._wake(tw)
+				var g := _gaps(sc, tw)
+				if plant == "":
+					n += _closed(tw).size()
+					bad.append_array(g)
+				else:
+					found += g.size()
+				_forget(tw)
+				sc._sleep(tw)
+			SettlementCrowd.planted = ""
+		sc.free()
+		w.free()
+	Quarter.tool_on = false
+	SettlementPlanner.tool_tiers = []
+	_ok(n > 0 and bad.is_empty() and found > 0, "NET5 in quarters: %d lanes go round, and all are closed (with the gap as it was %d are found) %s" % [n, found, ", ".join(bad)])
