@@ -1,10 +1,10 @@
-# Result 1230_002352_motion-spear_gt11b (part, 3 to come, 02:51 UTC, by GT11's second session)
+# Result 1230_002352_motion-spear_gt11b (part, 3 to come, 02:59 UTC, by GT11's second session)
 - branch: claude/prod-motion-r29 @ dfa70f57f7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **12 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **13 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with the suites of 1229_231236_motion-turn (ad667c3d) and 1229_232547_motion-bow (0b5e16df): both commits are in this one, so every suite runs once, here. test_spear_stands runs also on 30f0248b, the branch's next commit, which says it lifts the butt.
 
-Still to come: test_bow_draw_pose, test_spear_stands, test_walk_smooth~hamlet-roads
+Still to come: test_bow_draw_pose, test_spear_stands, test_walk_smooth~crowds30-on6cde8006
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -27,6 +27,7 @@ Still to come: test_bow_draw_pose, test_spear_stands, test_walk_smooth~hamlet-ro
 | test_spear_stands~on30f0248b | 30f0248b02 | RED | 36 | 3.2 | 0 | 0 | 1 |
 | test_walk_smooth | dfa70f57f7 | killed (memory?) | 472 | 7.7 | 0 | 0 | 1 |
 | test_walk_smooth~crowds30 | dfa70f57f7 | RED | 71 | 6.4 | 0 | 0 | 0 |
+| test_walk_smooth~hamlet-roads | dfa70f57f7 | pass | 512 | 9.5 | 0 | 0 | 0 |
 
 ### test_at_ease, run 1: RED (exit 1)
 ```
