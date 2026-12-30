@@ -2,7 +2,9 @@
 - branch: claude/prod-worldgen-four-try7; run on 4ea6b4d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** To come: the inn beds.
+**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** To come: the inn bed on seed 2.
+
+- **test_town_inn_bed seed=1 let=1: 9 of 10, 0 SCRIPT ERROR; IL3 still red, "[] of []".** The new row looks for `uses` in the right spirit, but in a thing that does not carry it, and that is GT4's half-told hint of 17:14: the prefab from `kit_of(v).prefab(part)` has neither `uses` nor `meta`. `VoxelCraft._inside_of` (voxel_craft.gd 841) hands on `front_door` and `looks` alone; `uses` stays in the grown building's meta, which HouseRoom is given directly. So either `_inside_of` hands `uses` on as well (prefabs kept on disk from before would lack it), or the suite asks the grown structure's meta. He is inside, on the floor (0.7 m in, 0.00 m over the sill). Read in the code, not tried. The rest is green, IL6 too.
 
 - **test_hamlet_hours: green, 13 of 13. HH5 is cured** (on try5 Osemar had nobody with the beasts in the morning).
 - **test_who_stands_where: green, 4 of 4.** The table shows nobody with Osemar's beasts at 08 (one at 17), but HH5 is content with the morning as a whole. Whole output:
@@ -42,6 +44,23 @@ PLACE s2 Osemar, a hamlet of 10
   [PASS] WW3 at noon some are out and some are in (hamlet, village)
   [PASS] WW4 planted: everybody at the well at noon is caught, 6 of 6
 SUMMARY 4 passed, 0 failed
+```
+
+test_town_inn_bed seed=1 let=1 (without the region lines):
+```
+PASS IB0 New Journey, seed 1: The Drowned Rat in Ulogard
+PASS IL1 its door is the house's, and the host's card has a bed  [[@interact] Drink at The Drowned Rat | ["talk", "evening:sit", "buy", "sell", "act:knucklebones", "act:arm_wrestle", "act:sing_for_supper", "act:pride_post_paint", "act:pride_post_scrape", "act:skim_till", "about:town", "matter:tell:s216172782113783847", "service:kitchen", "service:watch", "service:ferry", "service:bed", "service:table", "service:barrel", "leave"]]
+PASS IL2 its host is in  [["Dughal Inverbane, indoors", "Unina Inverbane, indoors"]; Dughal Inverbane keeps it by its card]
+FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.7 m in, 0.00 m over the sill, [] of []]
+PASS IL4 by day the bed is shown, and why not yet  [{ "id": "service:bed:sleep", "text": "Sleep here until 07:00 (8 copper)", "enabled": false, "hint": "Beds are let from dusk (18:00)." }]
+PASS IL5 by either card the same bed at the same price  [Sleep here until 07:00 (8 copper) | Sleep here until 07:00 (8 copper)]
+PASS IL6 he sleeps there for 8 coppers and wakes in the morning  [day 36197 to 36198, 7.1 h, paid 8, 'Sleep here until 07:00 (8 copper)']
+PASS IL5p planted: a second way to a bed is seen
+PASS IB5 shut at noon, and why  [[@interact] Sianie's Goods (shut: it is the day of rest) | The door is barred: it is the day of rest, and Sianie Ardgowan keeps it. Sianie's Goods opens again tomorrow at 07:00. | Sianie Ardgowan, again tomorrow, for today is a day of rest. Shut now.]
+PASS IB5p planted: shut without a why is caught  [[@interact] Sianie's Goods (shut: opens at 07:00) | The door is barred. Sianie's Goods opens at 07:00. | Sianie Ardgowan, again tomorrow, for today is a day of rest. Shut now.]
+TOWN INN BED: 9/10 passed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
