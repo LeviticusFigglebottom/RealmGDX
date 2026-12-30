@@ -977,6 +977,7 @@ $godotSuites = @(
     # G075: the bridge-warden and the collector stop the player, name the law, wait for yes or no; walking on is a refusal.
     @{ Name = "test_stop_and_ask_toll"; Script = "res://tests/laws/test_stop_and_ask_toll.gd" },
     @{ Name = "test_stop_and_ask_tithe"; Script = "res://tests/laws/test_stop_and_ask_tithe.gd" },
+    @{ Name = "test_stop_and_ask_once"; Script = "res://tests/laws/test_stop_and_ask_once.gd" },
     @{ Name = "test_collector_absent"; Script = "res://tests/laws/test_collector_absent.gd" },
     # Cloud U plot (docs/cloud/u/PLOT.md): the rules and a real Chronicle's plots (half a minute); then the realm's plot met by keys from
     # New Journey, never by its page: joined and struck, given up, kept quiet, a ruler warned, a notable who takes the seat.

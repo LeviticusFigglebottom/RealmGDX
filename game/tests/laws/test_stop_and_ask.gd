@@ -152,10 +152,13 @@ func _run() -> void:
 	_ok("BOOT", "this realm tolls and tithes by its own book", book.stands("tolls") and book.stands("tithes"))
 	ValleyManor.of(v.session).purse_move(0, 200 - p.purse())
 	print("[SETUP] the purse holds %d" % p.purse())
-	if _only() != "tithe":
+	if _only() in ["", "toll"]:
 		await _toll(book)
-	if _only() != "toll":
+	if _only() in ["", "tithe"]:
 		await _tithe(book)
+	if _only() in ["", "once"]:
+		await _once(false)
+		await _once(true)
 	_ok("ROOM", "nobody's body went through him while he was asked", nearest > 0.6, "nearest %.2f m" % nearest)
 	print("stop_and_ask: %d/%d checks pass" % [_checks - _fails, _checks])
 	p.launcher.queue_free()
@@ -319,8 +322,6 @@ func _tithe(book: RealmLawBook) -> void:
 	var said := String((_rc().log.back() as Dictionary).text)
 	_ok("TITHE", "\"Refuse\": arrears, unrest, the realm's regard", p.purse() == c0 and int(_rc().slot_state(0).arrears) > 0 and _standing() < s0 and said.contains("worse of you"), said)
 	await p.close_all()
-	await _once(true)
-	await _once(false)
 	if not _ok("TITHE", "and the week after, with the surcharge", await _met()):
 		return
 	var owed := int(_rc().assess(0).amount)
