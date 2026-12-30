@@ -5,9 +5,9 @@ const END := "one"
 const HOUR := 10.0
 
 
-## A clear hour of the day whose sun has its place beside the stone free, waited for by the day.
-static func _sun(t: Variant, p: Variant, m: PlaceMoment) -> void:
-	for d in 14:
+## His place between the light and the stone: by the sun, when it shines within these days, or by the lantern.
+static func _sun(t: Variant, p: Variant, m: PlaceMoment, days := 2) -> void:
+	for d in days:
 		for h: float in [9.5, 12.0, 14.5]:
 			await t.to_hour(p, h)
 			await p.frames(40)
@@ -15,7 +15,15 @@ static func _sun(t: Variant, p: Variant, m: PlaceMoment) -> void:
 				await p.walk_keys(_behind(m), 0.3, 14.0)
 				if m.shadow_on(m.me()):
 					return
-	print("    no sun, or no room for it, on fourteen days: the sky is %s" % m.sky()["state"])
+	print("    no sun, or no room for it (%s): by the lantern" % m.sky()["state"])
+	await _by_lantern(t, p, m)
+
+
+static func _by_lantern(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	if not m._lit:
+		await t.to_hour(p, 22.0)
+		await t.do(p, m, "light")
+	await p.walk_keys(m.stone().lerp(m.lantern(), 0.5), 0.3, 12.0)
 
 
 static func _behind(m: PlaceMoment) -> Vector3:
@@ -28,8 +36,10 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("TB1", m.num("heard") == 1 and m.num("wrong") == 1 and m.num("laid") == 0, "a word is no answer", str(m.pm.said.slice(-1)))
 	match m.answer():
 		"shadow":
-			await _sun(t, p, m)
-			var sun: Vector3 = m.sun_at(m.hour())
+			await _by_lantern(t, p, m)
+			await t.until(p, func() -> bool: return m.held > 0.5, 5.0)
+			t._gate("TB4", m.held > 0.5 and m.by_lantern(), "by night the lantern gives him one", str(m.pm.said.slice(-1)))
+			var sun: Vector3 = (m.lantern() - m.stone()).normalized()
 			await p.walk_keys(m.me() + sun * 1.6, 0.4, 5.0)      # (away from it, and round it: the stone is in his way)
 			for by: Vector3 in [sun * 0.4, sun * -1.5]:
 				var aside: Vector3 = sun.cross(Vector3.UP) * (1.7 if sun.cross(Vector3.UP).dot(m.stand() - m.stone()) > 0.0 else -1.7)

@@ -1,8 +1,10 @@
 extends PlaceMoment
 ## The bridge with somebody under it: lay it on my stone. A voice asks a riddle, and a word is no answer to it: it wants the thing itself on
-## the flat stone. What that is, is the tale's (`answer`): his shadow, laid across the stone while the sun stands behind him; silence, for as
-## long as he can bear it while the voice does all it can to be spoken to; seven steps, no more and no fewer.
-## Kept: `heard` (he knows the riddle), `wrong` (how often he has said it aloud), `laid` (it lay there: only the last word is left).
+## the flat stone. What that is, is the tale's (`answer`): his shadow, laid across the stone while the sun stands behind him, or, by night and
+## under a grey sky, the lantern that somebody left by the road; silence, for as long as he can bear it while the voice does all it can to be
+## spoken to; seven steps, no more and no fewer.
+## Kept: `heard` (he knows the riddle), `wrong` (how often he has said it aloud), `laid` (it lay there: only the last word is left; 2: by the
+## lantern's light).
 ## What he was in the middle of when a load came he does again.
 
 const DAWN_DEG := 104.0                   # AtmosphereRig.SUN_YAW_DAWN_DEG; at 19 h the same the other way
@@ -15,6 +17,7 @@ var _still := 0.0
 var _tried := 0                           # how often the voice has tried to be spoken to
 var _prints: Array[Transform3D] = []
 var _asked := -1.0
+var _lit := false                         # the lantern burns
 var _sun := false
 
 
@@ -26,9 +29,14 @@ func ready() -> void:
 	_tried = 0
 	_was = Vector3.INF
 	_prints = []
+	_lit = false
 	gone("prints")
+	gone("lit")
+	gone("lantern")
 	if ended() != 0:
 		_kept()
+	elif answer() == "shadow":
+		_lantern()
 	elif answer() == "steps" and num("laid") != 0:
 		_old_steps()
 
@@ -63,7 +71,10 @@ func spots() -> Array:
 		return [{"key": "last", "at": stand(), "reach": 2.0, "text": word("last")}]
 	if num("heard") == 0:
 		return [{"key": "ask", "at": stand(), "reach": 2.0, "text": word("ask")}]
-	return [{"key": "say", "at": stand(), "reach": 1.6, "text": word("say")}]
+	var out: Array = [{"key": "say", "at": stand(), "reach": 1.6, "text": word("say")}]
+	if answer() == "shadow" and not _lit and not shines():
+		out.append({"key": "light", "at": lantern(), "reach": 1.5, "text": word("light")})
+	return out
 
 
 func use(key: String) -> void:
@@ -79,6 +90,11 @@ func use(key: String) -> void:
 			cue("wet", stand(), 0.0)
 			give({"hurt": 0.02})
 			say("a_word" if num("wrong") % 2 == 1 else "once_more")
+		"light":
+			_lit = true
+			cue("light", lantern(), 0.0)
+			_lantern()
+			say("lit")
 		"last":
 			_question()
 
@@ -90,12 +106,13 @@ func _begin() -> void:
 
 
 func _question() -> void:
-	ask(word("ask_title"), word("ask_text"), [{"id": "one", "text": word("one")}, {"id": "other", "text": word("other")}])
+	var by_lamp := num("laid") == 2
+	ask(word("ask_title"), word("ask_text_lamp" if by_lamp else "ask_text"), [{"id": "one", "text": word("one")}, {"id": "other", "text": word("other_lamp" if by_lamp else "other")}])
 
 
 func chose(id_c: String) -> void:
 	if id_c in ["one", "other"]:
-		end(id_c)
+		end(id_c, {"long": word("long_lamp" if num("laid") == 2 else "long_sun")})
 
 
 func near(dt: float, p: Vector3) -> void:
@@ -115,8 +132,8 @@ func near(dt: float, p: Vector3) -> void:
 			_steps(moved, p)
 
 
-func _laid() -> void:
-	put("laid", 1)
+func _laid(how := 1) -> void:
+	put("laid", how)
 	cue("comes", voice(), 2.0, 0.6)
 	_question()
 
@@ -141,18 +158,48 @@ static func long_m(h: float) -> float:
 	return 1.75 / tan(deg_to_rad(clampf(5.0 + sin(clampf((h - 5.5) / 13.5, 0.0, 1.0) * PI) * 51.0, 5.0, 60.0)))
 
 
+## An old lantern stands on the other side of the road.
+func lantern() -> Vector3:
+	return at(-side() * 1.5, local(stone()).y + 1.9)
+
+
+func _lantern() -> void:
+	var lit := _lit
+	thing("lantern", lantern(), yaw, Vector2(0.3, 0.3), 0.7, func(c: PoiCanvas) -> void: _draw_lantern(c, lit), false, int(lit))
+	if lit:
+		lamp("lit", lantern() + Vector3(0.0, 0.35, 0.0), "lamp", 1.8, 9.0).shadow_enabled = true
+
+
+static func _draw_lantern(c: PoiCanvas, lit: bool) -> void:
+	c.fill("rust", c.cx - 1, c.gy, c.cz - 1, c.cx + 1, c.gy, c.cz + 1)
+	c.fill("lamp" if lit else "dark", c.cx, c.gy + 1, c.cz, c.cx, c.gy + 2, c.cz)
+	c.fill("rust", c.cx - 1, c.gy + 3, c.cz - 1, c.cx + 1, c.gy + 3, c.cz + 1)
+	for i: int in [-1, 1]:
+		c.fill("rust", c.cx + i, c.gy + 1, c.cz - 1, c.cx + i, c.gy + 2, c.cz - 1)
+
+
+## Does his shadow lie across the stone: the sun's, or the lantern's where there is no sun?
 func shadow_on(p: Vector3) -> bool:
 	var to := Vector3(stone().x - p.x, 0.0, stone().z - p.z)
 	var way := -sun_at(hour())
+	var long := long_m(hour()) + 0.35
+	if by_lantern():
+		way = Vector3(stone().x - lantern().x, 0.0, stone().z - lantern().z)
+		long = way.length() - 0.3
+		way = way.normalized()
 	var along := to.dot(way)
-	return along > 0.3 and along < long_m(hour()) + 0.35 and (to - way * along).length() < rule("aside_m")
+	return along > 0.3 and along < long and (to - way * along).length() < rule("aside_m")
+
+
+func by_lantern() -> bool:
+	return _lit and not shines()
 
 
 func _shadow(dt: float, p: Vector3) -> void:
 	if flat(p, stone()) > 9.0 or not shadow_on(p) or _still < 0.3:
 		held = 0.0
 		return
-	if not shines():
+	if not shines() and not _lit:
 		if held <= 0.0:
 			say("no_sun")
 		held = 0.01                       # (said once for as long as he stands there)
@@ -163,7 +210,7 @@ func _shadow(dt: float, p: Vector3) -> void:
 		held = 0.05
 	held += dt
 	if held >= rule("lies_s"):
-		_laid()
+		_laid(2 if by_lantern() else 1)
 
 
 # ------------------------------------------------------------------ silence

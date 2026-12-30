@@ -61,9 +61,13 @@ func _find_land() -> void:
 		_land = [Vector2(-_s() * 3.4, 9.4)]
 
 
+## Even ground to stand on: not a stone or a bush, though the land before the wall may lie lower than the yard.
 func _free(q: Vector2) -> bool:
-	for o: Vector2 in [Vector2.ZERO, Vector2(0.6, 0.0), Vector2(-0.6, 0.0), Vector2(0.0, 0.6), Vector2(0.0, -0.6)]:
-		if absf(at(q.x + o.x, q.y + o.y).y - floor_y) > 0.35:
+	var y := at(q.x, q.y).y
+	if y > floor_y + 0.35 or y < floor_y - 1.4:
+		return false
+	for o: Vector2 in [Vector2(0.6, 0.0), Vector2(-0.6, 0.0), Vector2(0.0, 0.6), Vector2(0.0, -0.6)]:
+		if absf(at(q.x + o.x, q.y + o.y).y - y) > 0.35:
 			return false
 	return true
 
