@@ -1,10 +1,10 @@
-# Result 1230_090204_worldgen_gt11b (part, 3 to come, 09:24 UTC, by GT11's second session)
+# Result 1230_090204_worldgen_gt11b (part, 2 to come, 09:24 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 7d0542febb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **9 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **10 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken: what is named here, of what nobody else had named at 09:06 UTC; the rest is free or others'. Of point 2 the sums of seed 1, A and B; of point 3 the last three; of point 4 the last seven named here.
 
-Still to come: test_region_plan, test_region_switch, test_settlement_planner
+Still to come: test_region_plan, test_region_switch
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -20,6 +20,7 @@ Still to come: test_region_plan, test_region_switch, test_settlement_planner
 | test_settlement_dress | 7d0542febb | pass | 101 | 3.2 | 0 | 0 | 2 |
 | test_region_callers~on_ba0d5da3 | ba0d5da3aa | RED | 101 | 3.7 | 0 | 0 | 2 |
 | test_country_kept | 7d0542febb | pass | 563 | 4.9 | 0 | 1 | 2 |
+| test_settlement_planner | 7d0542febb | pass | 235 | 3.2 | 0 | 0 | 2 |
 
 ### test_region_callers, run 1: RED (exit 1)
 ```
