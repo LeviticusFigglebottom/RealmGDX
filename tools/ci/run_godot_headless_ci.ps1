@@ -1444,6 +1444,9 @@ $godotSuites = @(
     @{ Name = "test_quarter_edge_places"; Script = "res://world/settlement/dress/tests/test_quarter_edge_places.gd" },
     # Cloud CT (the owner, 25 December): no two peoples and no two villages with one list of public houses, a bank in its own house, no arena in a home.
     @{ Name = "test_place_works"; Script = "res://world/settlement/tests/test_place_works.gd" },
+    # WORLDGEN's ground for the wild places, which came in with the common ground (30 December): it was in no list.
+    @{ Name = "test_place_ground"; Script = "res://world/region/tests/test_place_ground.gd" },
+    @{ Name = "test_place_room"; Script = "res://world/region/tests/test_place_room.gd" },
     # Cloud CT (the lead, 30 December): each people's seat of a realm, its wall closed but for its gates, every door reached.
     @{ Name = "test_seats"; Script = "res://world/settlement/tests/test_seats.gd" },
     @{ Name = "test_small_village"; Script = "res://world/settlement/tests/test_small_village.gd" },
