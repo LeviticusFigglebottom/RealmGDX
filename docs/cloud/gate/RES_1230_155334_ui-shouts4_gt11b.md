@@ -1,10 +1,8 @@
-# Result 1230_155334_ui-shouts4_gt11b (part, 3 to come, 16:46 UTC, by GT11's second session)
+# Result 1230_155334_ui-shouts4_gt11b (whole, 16:50 UTC, by GT11's second session)
 - branch: claude/prod-ui-shouts @ 1a6c5725d5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **3 pass, 3 not**; SCRIPT ERROR lines, all runs: 3
 
 Taken by GT11b, 15:58 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_every_script_loads, test_killing_in_the_hall, test_toast_whole
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -49,3 +47,5 @@ region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrin
 PASS KH7 a save loaded, nothing of the undone evening is still said  [[]]
 KILLING IN THE HALL: 1 failed
 ```
+
+**game/tests/ui/test_toast_whole.gd does not parse on 1a6c5725: a second variable named "times" in one scope.** test_room_words builds on it and fails with it; these two are all that test_every_script_loads finds. Not repeated.
