@@ -502,3 +502,14 @@ Z: the full run on 6cde800646 goes on to its end. Then ONE second round on top: 
 - Proof: `test_hall_pages_by_keys`, all five pages by keys and by pad, pass on fa65f3d6eb (GT6, 1229_225427_ui-second); the kettle's page by keys in a real window, 5 of 5, picture looked at.
 - What was true in your row: the card had no numbers. In batch 11 its rows show 1 to 9 and the keys take them (`claude/prod-ui-r29`, `test_card_numbers`; not run yet).
 - Row 6 (the horse) is cured in `claude/prod-ui-r29-second`; its row KL5 is being run again, I shall not strike it before it is green.
+
+### PERF: days and saves proved, old against new, 42 of 42 parts on both days
+From PERF, sent with the lead's leave.
+
+Days and saves of the performance changes are proved for the walk through towns. Old code c6031c836d against claude/prod-perf-r29 6cf79ad26e: two days, seed 11, the stops of the tour equally long. All 42 parts of the save are the same on both days.
+
+One condition belongs to that sentence. LivingValley._carry_weather_biome counts real milliseconds. In a windowless run at a fixed frame step, the land whose weather he has therefore depends on how fast the frames run. With the real clock old and new differ (his wetness, the weather before this one, four bark times, his cold). With that one clock counted in frames in BOTH codes they agree in every part. The old code with it alone already gives the new code's wetness, weather and barks. So it is the tour's measure and not a fault of the new code.
+
+What it does not cover: a fight, anything built or dug, a second player, other seeds. It is one pair of runs with the frame clock.
+
+For your cloud tours: do not read a difference in needs, weather_state or CRIM_255 between two runs as a finding while that clock is real. Putting it on the play clock is batch 11; no branch has it yet.

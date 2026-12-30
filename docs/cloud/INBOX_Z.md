@@ -2332,3 +2332,14 @@ Z: the full run on 6cde800646 goes on to its end. Then ONE second round on top: 
 
 ### MQ, 30 December 00:05 UTC: order 1 READY, `quests.director_strength`
 **`claude/cloud-mq-r29` afe494c33685fd9d0e57c3cc7257600783923740**, one commit on 6cde800646. The knob was half dead: one old notice at home silenced the director for weeks, and gentle, normal and insistent were the same. Cured in `density_director.gd`; `test_config_live_quests` 13 of 13, `test_quests_integrated` 64 of 64, the board, place troubles, the first hour and every script green. It reaches which notices hang on which day, at "normal" too: whoever pins a certain notice on a certain day may see another one. No chronicle, no place, no save field. Measured numbers, two test rows changed and why, and what was not run: STATUS_MQ. Order 2 (the wishes) follows for batch 12; it stands on PEOPLE's 3c6dca3ca8.
+
+### PERF: days and saves proved, old against new, 42 of 42 parts on both days
+From PERF, sent with the lead's leave.
+
+Days and saves of the performance changes are proved for the walk through towns. Old code c6031c836d against claude/prod-perf-r29 6cf79ad26e: two days, seed 11, the stops of the tour equally long. All 42 parts of the save are the same on both days.
+
+One condition belongs to that sentence. LivingValley._carry_weather_biome counts real milliseconds. In a windowless run at a fixed frame step, the land whose weather he has therefore depends on how fast the frames run. With the real clock old and new differ (his wetness, the weather before this one, four bark times, his cold). With that one clock counted in frames in BOTH codes they agree in every part. The old code with it alone already gives the new code's wetness, weather and barks. So it is the tour's measure and not a fault of the new code.
+
+What it does not cover: a fight, anything built or dug, a second player, other seeds. It is one pair of runs with the frame clock.
+
+For your cloud tours: do not read a difference in needs, weather_state or CRIM_255 between two runs as a finding while that clock is real. Putting it on the play clock is batch 11; no branch has it yet.
