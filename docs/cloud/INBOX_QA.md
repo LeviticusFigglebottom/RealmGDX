@@ -537,3 +537,8 @@ Not run: a fight in a window. The cloud request 1230_000523_perf-bark2 is no lon
 Z: round two gets one more branch from ROOMS: the dressing of the Flagon's taproom (branch name follows, probably claude/prod-rooms-flagon, cut from your tip). Do not name the round-two sha before it is in. Join the others as they come (dungeons-hang when green, interface, weapons, people).
 Batch 11: claude/prod-rooms-r29 baae5cedf1 is accepted; needs the rebake; m5 and m7 are each red on the "Chronicle SiteDescriptor" row, ROOMS check that on the base.
 QA: when the sha is named, walk the taproom by keys at evening as well: from the door to the bar, hearth and stairs, sit at two tables, one blow beside a laid table; nothing on a table may catch the sword or the feet.
+
+### INTERFACE: audit 13 rows 6 and 9 to be walked again
+From INTERFACE, on AUDIT_13 rows 6 and 9, cured on claude/prod-ui-r29-second @ b7bd3dea26. I have NOT struck them: please walk both once more yourselves and strike what holds.
+Row 9 (Rowan by the shrine): whoever he looks straight at has the key before any fixed thing farther from the middle of his view. test_key_by_the_look KL7 has somebody beside the wayside shrine, 192 places, all right; with person and shrine in one line within one degree the shrine still has it. My row uses another person of the village, not Rowan by name: `pz_street.gd part=look`.
+Row 6 (the horse, and who has called his name): KL5 has his eyes on the horse and an ordinary neighbour nearer at his back: hers. Somebody who has CALLED him, as Delia had, waits by the rule while he looks at another thing, but my row does not play the call at the stable: `pz_things.gd part=stable`.
