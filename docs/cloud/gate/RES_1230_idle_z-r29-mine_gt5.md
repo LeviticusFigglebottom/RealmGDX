@@ -1,8 +1,8 @@
-# Result 1230_idle_z-r29-mine_gt5 (partial, 07:35 UTC, by GT5; 0 of 6)
+# Result 1230_idle_z-r29-mine_gt5 (partial, 07:35 UTC, by GT5; 0 of 14)
 - taken by GT5, 2026-12-30 07:35 UTC
 - branch: claude/cloud-z-r29 @ a73f4df0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 
-Still to come: test_hud_layout, test_n_water_rules, test_old_deeds_live, test_key_as_told, test_sk_acts_keys, test_town_trade_rooms
+Still to come: test_two_rooms, test_two_players, test_two_journeys, test_two_countries, test_tree_switch, test_tree_stock, test_travelling_troupes_integrated, test_traits, test_hud_layout, test_n_water_rules, test_old_deeds_live, test_key_as_told, test_sk_acts_keys, test_town_trade_rooms
