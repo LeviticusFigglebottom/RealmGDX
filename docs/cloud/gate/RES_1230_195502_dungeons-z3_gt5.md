@@ -1,5 +1,6 @@
 # Result 1230_195502_dungeons-z3_gt5 (partial, 20:11 UTC, by GT5; 8 of 10)
 - taken by GT5, 2026-12-30 19:56 UTC
+- **RED, NEW, and not the barrow: test_valley_site_dungeon_mount SM1, 11 of 12.** In world 1, slot 11 (entrance_site_11, 3 levels) has walk_ok FALSE on its first level: part of it cannot be walked to. On 38f78855 and on 86ae5988 the same slot was green in the same world, with another layout (961 chunks then, 561 now). The barrow itself (made_bearers_fire_1, 2 levels) passes preset_check without a fault. The exact faults of the walk follow. SM8 is green.
 - branch: claude/prod-dungeons-r29-z @ 373f2e84; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
