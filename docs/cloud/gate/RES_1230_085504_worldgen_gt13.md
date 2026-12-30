@@ -1,9 +1,11 @@
 # Result 1230_085504_worldgen_gt13 (part, 5 to come, 09:06 UTC, by GT13)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
-- **Taken by GT13, 08:56 UTC: test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_region_plan, test_region_switch, test_two_countries, test_dungeon_roster, test_house_room, test_region_plan on A a73f4df054, test_zz_probe13_plan.** What is not named here is free.
+- **Taken by GT13, 08:56 UTC: test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_region_plan, test_region_switch, test_two_countries, test_dungeon_roster, test_house_room, test_region_plan on A a73f4df054.** What is not named here is free.
 - **4 pass, 2 not, 5 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 2
 
 From section 4 the second half. Sections 1, 2, 3 and the first half of 4, and 5 are free as far as I am concerned.
+- **test_region_plan, 6 red rows (RGN-D3, countries 2 and 3): the TEST's, proved. No old country has moved by it.** The join lays the river bed of the plan by the home land's ground number (`RegionPlanInputs.build(..., home_rev)`, new, default the newest = 4, SPRAY_REV); the test never says which, and its six digests were measured on ground 3. A copy that hands over `home_rev = 3` gives all six old digests to the letter. (The copy's one red row, RGN-D4, is my copy's: its shuffled plan on line 330 still took ground 4.) No data file of the plan has changed.
+  **Cure:** let the test's `_plan` and the calls on lines 330, 420, 434, 439 and 440 pass ground 3 for countries 2 and 3, and add new rows for what a new journey gets (ground 4). Do not simply renew the six.
 
 Still to come: test_region_switch, test_two_countries, test_dungeon_roster, test_house_room, test_region_plan on A a73f4df054
 
