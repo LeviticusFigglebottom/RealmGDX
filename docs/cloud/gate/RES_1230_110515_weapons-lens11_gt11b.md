@@ -1,6 +1,11 @@
-# Result 1230_110515_weapons-lens11_gt11b (by GT11's second session)
-- branch: claude/prod-weapons-lens11 @ 7842b0fe7b
+# Result 1230_110515_weapons-lens11_gt11b (part, 7 to come, 11:16 UTC, by GT11's second session)
+- branch: claude/prod-weapons-lens11 @ 7842b0fe7b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:05 UTC: the suites named here; what nobody has named is free.
 
-Taken, nothing run yet: test_big_foe_camera, test_hero_framing, test_camera_lock_mouse, test_lock_sight, test_tight_camera, test_config_live_camera, test_vault_warden, test_every_script_loads
+Still to come: test_camera_lock_mouse, test_config_live_camera, test_every_script_loads, test_hero_framing, test_lock_sight, test_tight_camera, test_vault_warden
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_big_foe_camera | 7842b0fe7b | pass | 73 | 3.1 | 0 | 0 | 2 |
