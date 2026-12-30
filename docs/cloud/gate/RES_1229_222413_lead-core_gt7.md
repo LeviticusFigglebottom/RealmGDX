@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 22 to go**, GT7, 2026-12-30 02:58 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 21 to go**, GT7, 2026-12-30 02:59 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **130 green, 18 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
+- **130 green, 19 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -26,6 +26,7 @@
 - `test_story_den` SW3 and SW4: old, both red on batch 9 (GT7, 25 December). Not repeated.
 - `test_place_bodies_stand`: **BS9 and BS11 (the words for a rider, red at every kind) are the test's patience.** Getting on takes longer now (motion), and while he climbs the prompt is empty on purpose (`valley_mounts.gd`, `prompt_for`); `is_mounted` is true before he is up. A copy that waits until `anim.mount_active()` is over has them green at both kinds tried ("Dismount at the fairy ring", "Rein in at gallows hill"). BS3 battlefield and BS0 (16 of the 77 kinds stand in this country) are the old ones. **BS5 caravanserai is open: after a load the place holds a "shelters" it had not before.** That kind and the battlefield run once more here and on 86ae59887d.
 - `test_struck_people` SP3: locked on at 1.32 m, the first blow does not land (reach 1.92 m). Base run and repeat follow.
+- `test_playtest3_wave2` B1 (a killing in the inn calls Watchman Rusk at once, though he is away): the same thing as ROUTE-B1 of `test_playtest3_owner_route`, row 795, in another part of this list. Since 861c5690e the watch is fetched by somebody who saw the killing, by design; so this row of the ten commits asks for the old rule. For PEOPLE to say. The suite is not on 86ae59887d; one repeat alone follows.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -119,6 +120,10 @@
     - 86ae59887d (the owner's build): still to run
 - `test_struck_people` rc 1, 179 s, 0 SCRIPT ERROR, peak 4574 MB, 1 beside at start
     - FAIL SP3 locked on, the first blow lands  [[1.0, "resident:2862268188163151793", "idle", true, 1.32186424732208, { "hit": false, "skill_reach_add_m": 0.12, "reach_m": 1.92, "arc_deg": 140.0, "lunge_m": 0.3, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "" }]]
+    - 86ae59887d (the owner's build): still to run
+- `test_playtest3_wave2` rc 1, 66 s, 0 SCRIPT ERROR, peak 6311 MB, 1 beside at start
+    - [FAIL] B1 :: killing a patron summons Watchman Rusk immediately even when he was away on patrol — rusk_present=false rusk_mode=away
+    - SUMMARY: 16/17 PASS, 1 FAIL
     - 86ae59887d (the owner's build): still to run
 
 ## Green
