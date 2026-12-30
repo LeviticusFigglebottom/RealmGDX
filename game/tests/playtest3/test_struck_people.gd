@@ -34,10 +34,15 @@ func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, detail])
 
 
+## `n` steps of the game, and the frame they are in to its end: on a slow box several steps fall into one frame, and to count
+## frames was to wait five times as long there.
 func _physics(n: int) -> void:
-	for _i in n:
+	var till := Engine.get_physics_frames() + n
+	while true:
 		await physics_frame
 		await process_frame
+		if Engine.get_physics_frames() >= till:
+			return
 
 
 func _assaults() -> int:

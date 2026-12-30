@@ -34,10 +34,15 @@ func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
 	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, str(detail).left(700)])
 
 
+## `n` steps of the game, and the frame they are in to its end: on a slow box several steps fall into one frame, and to count
+## frames was to wait five times as long there.
 func _physics(n: int) -> void:
-	for _i in n:
+	var till := Engine.get_physics_frames() + n
+	while true:
 		await physics_frame
 		await process_frame
+		if Engine.get_physics_frames() >= till:
+			return
 
 
 func _kills() -> Array:
@@ -76,6 +81,20 @@ func _answered() -> void:
 	if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():
 		v._deeds_presenter().close_card()
 	await _physics(4)
+
+
+## Nobody is after him: the watch has had its word, and whoever goes for him has given up. (A foe on his feet is met before one who lies
+## there, and a guard who comes for the first blow stands between them, or does not, by how fast the box is.)
+func _let_be() -> void:
+	await _answered()
+	for _i in 40:
+		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
+		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
+		if chase.is_empty():
+			break
+		for r: Dictionary in chase:
+			r["last_at"] = -1000.0
+		await _physics(10)
 
 
 ## Where they lie: the middle of the body, which is not where their feet stood.
@@ -243,6 +262,7 @@ func _killed() -> void:
 	ok("TD2", _lives(a.key) and int(f["actor"].get(&"finish_cuts")) == 0, "a cut that is not for them does them nothing")
 	var n := 0
 	while _lives(a.key) and n < 4:
+		await _let_be()
 		await _before(_lies(a))
 		await _blow()
 		n += 1
@@ -315,15 +335,7 @@ func _after() -> void:
 	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and (a.rig == null or not a.rig.visible), "one body, and no figure of theirs in the town", a.phase)
 	if body.is_empty():
 		return
-	await _answered()                # the watch that comes to him over the dead has its word first: its page holds his hands, as it does a player's
-	for _i in 40:                    # whoever is at his heels has given up first: while they are, the key is the fight's and the prompt says nothing
-		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
-		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
-		if chase.is_empty():
-			break
-		for r: Dictionary in chase:
-			r["last_at"] = -1000.0
-		await _physics(10)
+	await _let_be()                  # while somebody is at his heels the key is the fight's; while the watch's page is open it is the page's
 	var at: Vector3 = body["pos"]
 	await _beside_the_box(body)
 	var said := v.interact_prompt()
