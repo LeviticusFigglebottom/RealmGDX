@@ -158,7 +158,7 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, by_steps := false) -> Pa
 
 
 ## Places a quarter of a metre apart where the world's word on that water is not what is drawn over the ground. `cut`: the world tells of none so far from the river's line.
-func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVector2Array:
+func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float, lift := 0.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for j in range(0, int((-176.3 - STILL.position.y) * 4.0)):
 		for i in int(STILL.size.x * 4.0):
@@ -169,6 +169,7 @@ func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVe
 			var says := lv.world.query_water_y(Vector3(x, 10.0, z))
 			if f.river_edge_at(x, z) > cut:
 				says = -INF
+			says += lift
 			var over := is_finite(says) and says > f.surface_at(x, z)      # (a level under the ground wets nobody: every asker holds it against his foot)
 			if w > -999.0 and absf(under) < 0.12 and (not over or absf(says - w) <= 0.15):
 				continue                             # a wet sole more or less, this side of the ground or that
@@ -268,9 +269,12 @@ func _run() -> void:
 	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
 	_ok(cut.size() > 8, "FR4 planted, the water by the steps of the ground, as it was: %d places" % cut.size())
 	var wrong := _told_wrong(lv, f, 1.0e6)
-	var wrong_cut := _told_wrong(lv, f, 1.5)
+	var wrong_cut := _told_wrong(lv, f, 0.0)
+	var wrong_up := _told_wrong(lv, f, 1.0e6, 0.2)
 	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(Array(wrong.slice(0, 4)).map(func(p: Vector2) -> Array: return [p, _wet(lv, f, floori((p.x - f.x0) * 2.0), floori((p.y - f.z0) * 2.0)), lv.world.query_water_y(Vector3(p.x, 10.0, p.y)), f.surface_at(p.x, p.y)]))])
-	_ok(wrong_cut.size() > 8, "FR6 planted, told only so far as a metre and a half from the river's line: %d places" % wrong_cut.size())
+	# (Planted at a metre and a half until 30 December: past that the water is no more than a wet sole now, which nobody has to be told.)
+	_ok(wrong_cut.size() > 8, "FR6 planted, told only so far as the river's line: %d places (half a metre on: %d)" % [wrong_cut.size(), _told_wrong(lv, f, 0.5).size()])
+	_ok(wrong_up.size() > 8, "FR6 planted, told 0.2 m too high: %d places" % wrong_up.size())
 	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
 		_map(lv, f)
 	var nodes := f.collision_heights()
