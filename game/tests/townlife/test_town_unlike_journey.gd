@@ -110,19 +110,34 @@ func _place(tag: String, rec: Dictionary, sid: String, first: bool) -> void:
 	var opened: bool = tl.card_open() and String(tl.last_card.get("title", "")) == String(row["title"])
 	var purse: int = c.purse()
 	var fame := TownLifeLog.of(c.v.session).fame(c.v.local_slot, sid)
+	var host := tl.business(c.v, String((tl.town_of(c.v, sid)["identity"] as Dictionary)["host"]))
+	var friend := int(tl.state_of(c.v, host).get("friend", 0))
 	var joined: bool = opened and await c.D.click("character:join")
 	var paid: int = purse - int(c.purse())
-	var more := TownLifeLog.of(c.v.session).fame(c.v.local_slot, sid) - fame
+	var got := {"fame": TownLifeLog.of(c.v.session).fame(c.v.local_slot, sid) - fame, "friend": int(tl.state_of(c.v, host).get("friend", 0)) - friend}
+	var gives := _gives(row["act"], String(tl.last_card.get("body", "")))
 	var spent: bool = not c.D.card_ids().has("character:join")
 	print("  CUSTOM %s | %d there | '%s' | %s" % [row["id"], there, said, String(tl.last_card.get("body", "")).replace("\n\n", " / ")])
 	await _leave()
-	c.gate("UJ%s2" % tag, early and there >= 2 and opened and said.contains(want) and joined and paid == int((row["act"] as Dictionary).get("cost", 0)) and more >= 1 and spent,
-		"%s: %s at %d, %d stand there, he joins them" % [rec["name"], row["id"], int(row["hour"]), there], "early %s, prompt '%s', opened %s, joined %s, paid %d, fame %d, spent %s" % [early, said, opened, joined, paid, more, spent])
+	c.gate("UJ%s2" % tag, early and there >= 2 and opened and said.contains(want) and joined and paid == int((row["act"] as Dictionary).get("cost", 0)) and got == gives and spent,
+		"%s: %s at %d, %d stand there, he joins them" % [rec["name"], row["id"], int(row["hour"]), there], "early %s, prompt '%s', opened %s, joined %s, paid %d, got %s of %s, spent %s" % [early, said, opened, joined, paid, got, gives, spent])
 	await _said(tag, rec, sid, l)
 	_person(tag, rec, ch)
 	var sight: Array = (ValleyLife.of(c.v).provider("places") as ValleyPlaces).country_list.filter(func(p: Dictionary) -> bool: return String(p["id"]) == ch["sight"])
 	c.gate("UJ%s4" % tag, sight.size() == 1 and l.contains(String(ch["sight_title"])) and SettlementVoice._dir(Vector2(sight[0]["pos"].x, sight[0]["pos"].z) - (rec["pos"] as Vector2)) == ch["dir"],
 		"%s lies %s of %s" % [ch["sight_title"], ch["dir"], rec["name"]])
+
+
+## The name and the friendship the act's row promises: by its effects, and where it is judged by how the page says it went.
+static func _gives(act: Dictionary, page: String) -> Dictionary:
+	var effs: Array = (act.get("effects", []) as Array).duplicate()
+	if act.has("chance"):
+		effs.append_array(act["chance"]["win"] if page.contains(String(act["chance"]["win_text"])) else act["chance"]["lose"])
+	var out := {"fame": 0, "friend": 0}
+	for e: Dictionary in effs:
+		for k: String in out:
+			out[k] = int(out[k]) + int(e.get(k, 0))
+	return out
 
 
 ## Where those who keep it are now (for whoever reads the log).
