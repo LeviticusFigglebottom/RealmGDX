@@ -216,12 +216,17 @@ func _circles(bl: DbBossLive) -> void:
 	_ok(pace > 0.0 and pace < 1.0 and float(way[0]) > pace * secs * 0.6 and float(way[0]) <= pace * secs * 1.05 and float(way[1]) < 0.2,
 		"SH10 he goes round the hero slowly, his eyes on him", "%.1f m in %.0f s, %.2f off" % [float(way[0]), secs, float(way[1])])
 	var round_him := _blows(bl, 40.0)
+	_ok(_went > 6.0, "SH10 and between his blows in the fight itself he goes round him", "%.1f m in 40 s" % _went)
 	rec["circles_mps"] = 0.0
 	_ok(float(_round(bl)[0]) < 0.01, "SH10 planted: without the pace he stands")
 	var stood := _blows(bl, 40.0)
+	_ok(_went < 1.0, "SH10 planted: without the pace not", "%.1f m" % _went)
 	rec["circles_mps"] = pace
 	_ok(round_him >= 6 and absi(round_him - stood) <= 2, "SH10 and strikes as often as one who stands", "%d and %d wind-ups in 40 s" % [round_him, stood])
 
+
+## Metres he went round the hero in the last _blows, in the times between two blows.
+var _went := 0.0
 
 ## How often he winds up in `secs` at a hero who stands there.
 func _blows(bl: DbBossLive, secs: float) -> int:
@@ -229,12 +234,19 @@ func _blows(bl: DbBossLive, secs: float) -> int:
 	rec.cell = bl.best.paths.roomy(_far(bl, 150.0))
 	_put(bl, (rec.cell as Vector3) + Vector3(0.0, 0.0, 26.0))
 	var n := [0, false]
+	var last := [rec.cell, 0.0]
 	_tick(bl, secs, func() -> bool:
+		if float(rec.hold_t) <= 0.0 and float(rec.attack_t) < 0.0:
+			var to := bl.best.world_to_cell(hero.global_position) - (rec.cell as Vector3)
+			var step := (rec.cell as Vector3) - (last[0] as Vector3)
+			last[1] += absf(step.dot(to.cross(Vector3.UP).normalized())) * S
+		last[0] = rec.cell
 		hero.vitals.hp = hero.vitals.max_hp
 		var up := float(rec.hold_t) > 0.0
 		n[0] += int(up and not bool(n[1]))
 		n[1] = up
 		return false)
+	_went = float(last[1])
 	return n[0]
 
 

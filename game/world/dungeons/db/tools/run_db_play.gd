@@ -118,12 +118,27 @@ func _run() -> void:
 		if int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place):
 			ent = e
 	if ent.is_empty():
-		print("PLAY_FAIL no mouth")
+		var d := vw.region.design if vw.region != null else null
+		print("PLAY_FAIL no mouth: country number %s, plan's own %s, the switch %d, entrances %s" % ["-" if d == null else str(d.country_rev), "-" if d == null else str(d.plan.get("country_rev", "unsaid")),
+			RegionSwitch.number(), [] if d == null else d.entrances.map(func(e: Dictionary) -> String: return "%s %s %s" % [e.get("slot"), e.get("poi"), e.get("made", "")])])
 		quit(1)
 		return
 	if place != "":
 		slot = int(ent["slot"])
 		await _hear()
+		if _arg("map") != "":                 # (in a window) what she said, and the light it left on his map, as pictures; no walk
+			await p.frames(60)
+			await p.key("M")
+			await p.frames(90)
+			await _picture("near")
+			for b: Node in root.find_children("*", "Button", true, false):
+				if (b as Button).is_visible_in_tree() and (b as Button).text.to_lower() == "whole country":
+					(b as Button).pressed.emit()
+			await p.frames(90)
+			await _picture("map")
+			p.finish()
+			quit(0)
+			return
 	# the kind and size asked for, behind this mouth
 	var roster: Dictionary = p.v.session.ensure_site_dungeon_roster(vw.region.design.plan)
 	var sid := ""
@@ -817,7 +832,10 @@ func _hear() -> void:
 	var a: ValleyResidents.Agent = p.v.ai_director.residents.agent(MARTA)
 	var book := RumourBook.of(p.v.session)
 	if a != null:
-		out["to_marta"] = await p.go(a.pos, 1.3, false)
+		for _try in 6:                          # she goes about her work
+			out["to_marta"] = await p.go(a.pos, 1.3, false)
+			if Vector2(a.pos.x - _me().x, a.pos.z - _me().z).length() < 1.8:
+				break
 		p.look_at(a.pos)
 		await p.frames(4)
 		await p.key("E")
@@ -829,6 +847,9 @@ func _hear() -> void:
 					b.pressed.emit()
 					break
 			await p.frames(6)
+			if _arg("map") != "":
+				await p.frames(30)
+				await _picture("said")
 		await p.close_all()
 	out["told"] = book.open_rumours(p.v.local_slot).map(func(r: Dictionary) -> String: return "%s | %s | %s" % [r["text"], r["way"], r["subject"]])
 	print("PLAY_TOLD %s" % str(out["told"]))
@@ -886,6 +907,8 @@ func _by_road(design: RegionDesign, to: Vector2) -> void:
 
 ## A riddle worked thing by thing by who has understood it: to where the key means that thing and no other, a look, and E.
 func _riddle(pid: String) -> void:
+	if p.panel() != "":                       # (what he read stands before him: put away first)
+		await p.close_all()
 	var pz := SiteLive.puzzle_of(bot.plan, pid)
 	var st := sd.puzzle_stage(slot)
 	if st == null or not st.has_puzzle(pid):
@@ -945,3 +968,9 @@ func _hand(pid: String, id: String, side: Vector2) -> bool:
 		if str(st.state_of(pid)) != was:
 			return true
 	return false
+
+
+func _picture(n: String) -> void:
+	await p.frames(3)
+	if DisplayServer.get_name() != "headless":
+		root.get_texture().get_image().save_jpg(_arg("map").path_join("marta_%s.jpg" % n), 0.9)

@@ -1819,6 +1819,8 @@ func _keep_apart() -> void:
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
 	if not bool(rec.alive) or bool(rec.get("db_seated", false)) or bool(rec.get("db_leaves", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
+	if _gathers(rec):
+		_circle(rec, rows)
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.get("leap_t", -1.0)) >= 0.0:
 		return false
 	if String(rec.special) != "":
@@ -2368,10 +2370,19 @@ func _flank_step(rec: Dictionary, rows: Array) -> void:
 		return
 
 
+## His blow is spent, and SPENT_S later such a one has his blade up again and goes on round the hero, though it is a while yet before
+## he can strike.
+const SPENT_S := 0.55
+
+static func _gathers(rec: Dictionary) -> bool:
+	return rec.has("circles_mps") and bool(rec.awake) and float(rec.reel_t) > 0.0 and String(rec.reel_kind) == "recover" and float(rec.reel_t) < float(rec.recover_s) - SPENT_S \
+		and float(rec.attack_t) < 0.0
+
+
 ## One who is on his guard between two blows (`circles_mps`, a lord's) does not stand: he goes round the hero slowly, as near as he is,
 ## the other way round after every second blow.
 func _circle(rec: Dictionary, rows: Array) -> void:
-	if float(rec.hold_t) > 0.0 or float(rec.attack_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.hurt_t) >= 0.0:
+	if float(rec.hold_t) > 0.0 or float(rec.attack_t) >= 0.0 or float(rec.reel_t) > 0.0 and not _gathers(rec) or float(rec.hurt_t) >= 0.0:
 		return
 	var hp := _nearest_pos(rec, rows)
 	var me := cell_to_world(rec.cell)
@@ -3769,9 +3780,9 @@ func _sync_crowds(dt: float) -> void:
 			rec["reel_all"] = maxf(float(rec.get("reel_all", 0.0)), float(rec.reel_t))
 			clip = "reel"
 			phase = 1.0 - float(rec.reel_t) / float(rec.reel_all)
-		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0:
+		elif lord and float(rec.hurt_t) < 0.0 and float(rec.reel_t) > 0.0 and not _gathers(rec):
 			clip = "stand"                                # his blow is spent: he gathers himself, he is not struck
-		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false))):   # cloud DB: a held escort stands, it does not cower
+		elif float(rec.hurt_t) >= 0.0 or (float(rec.reel_t) > 0.0 and not bool(rec.get("db_held", false)) and not _gathers(rec)):   # cloud DB: a held escort stands, it does not cower
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
 		elif float(rec.seen_t) >= 0.0:

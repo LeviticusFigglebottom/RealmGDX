@@ -4,6 +4,7 @@ extends SceneTree
 ##       behind it name the same place, and the plan is whole (its lint)
 ##   SM2 no journey before number 3 has any, and every other place of a new one is planned as it was
 ##   SM3 one called a lord's, or laid out by hand, keeps what it is
+##   SM4 a country none of whose mouths leads to a barrow has it at another (INSTEAD), and that mouth is a barrow's
 ##   P   planted: with nobody placed SM1 fails
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_made.gd [-- --list]
 
@@ -100,6 +101,21 @@ func _run() -> void:
 			(r[0] as Dictionary)["lord"] = "pillar_troll"
 	SiteMade.choose(rows4, P, 3)
 	_ok(not rows4.any(func(r: Array) -> bool: return (r[0] as Dictionary).has("lord") and String((r[0] as Dictionary).get("preset", "")) != ""), "SM3 one called a lord's keeps what it is")
+	# a real journey's country may have no mouth of its kind (New Journey, seed 1, had two crypts and no barrow)
+	var none: Array = []
+	for s in range(1, 13):
+		var bare := RegionDesign.make_plan(s, [], 0, {})
+		bare["sites"] = (bare.sites as Array).filter(func(x: Dictionary) -> bool: return String(x.get("poi", "")) != "barrow")
+		var rows6 := _rows(bare)
+		LordHalls.choose(rows6, 3, s)
+		SiteMade.choose(rows6, bare, 3)
+		var hers6: Array = rows6.filter(func(r: Array) -> bool: return String((r[0] as Dictionary).get("preset", "")).contains("bearers_fire"))
+		if hers6.size() != 1 or String((hers6[0][0] as Dictionary).get("lord", "")) != "" or bool(((bare.sites as Array).filter(func(x: Dictionary) -> bool: return String(x.id) == String(hers6[0][0].site_id))[0] as Dictionary).get("in_body", false)):
+			none.append([s, hers6.size()])
+		elif String(SiteMouths.heads(bare, DungeonRoster.plan(bare.sites, s, DungeonRoster.resolve_knobs({}), DungeonRoster.load_kinds())).get(String(hers6[0][0].site_id), {}).get("made", "")) == "":
+			none.append([s, "its mouth does not know"])
+	_ok(none.is_empty(), "SM4 a country without a barrow of its own has it all the same, beside the lords' halls, and its mouth says so", str(none))
+
 	SiteMade.planted_nobody = true
 	var rows5 := _rows(P)
 	SiteMade.choose(rows5, P, 3)

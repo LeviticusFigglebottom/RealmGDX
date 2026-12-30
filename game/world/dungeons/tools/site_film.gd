@@ -6,6 +6,7 @@ extends SceneTree
 ##   ... -- out=<dir> id=made_bearers_fire_1 lord
 ##       how he comes and what breaks: the hero walks up his hall, a frame every 0.4 s until he fights; then his last phase, the bowls lit
 ##       one after another, and what follows (lord_<nn>.jpg, the clock and the event's state in the FILM lines)
+##       blows=3: instead of the last phase, how he stands, goes round him and strikes, as far as his third blow (blow_<nnn>.jpg)
 ##   ... -- out=<dir> id=last_procession play [god]
 ##       he walks it from mouth to way out by keys alone: move_forward, interact, the attack key; a frame every two seconds,
 ##       the riddles by their friezes, foes met on the way fought with the attack key. Prints FILM lines: when he came into each
@@ -275,6 +276,9 @@ func _his_coming() -> void:
 		var till := _clock + 0.4
 		while _clock < till:
 			await _frame()
+	if _args.has("blows"):
+		await _his_blows(b, int(_args.blows))
+		return
 	# his last phase, seen from the side
 	_lv.world.teleport_player(a, bed + way * 9.0 + side * 6.5 + Vector3(0, 0.1, 0))
 	_turn(bed + way * 3.0)
@@ -301,6 +305,37 @@ func _his_coming() -> void:
 	_turn(bed)
 	await _frames(30)
 	_shot("lord_%02d" % n)
+
+
+## How he stands, goes round him and strikes, through `want` blows: a frame every 0.12 s, the hero on his feet before him.
+func _his_blows(b: DbBossLive, want: int) -> void:
+	var a := _lv.player_actor
+	var rec := b.boss_rec()
+	var till := _clock + 20.0
+	while _clock < till and b.event != null and b.event.arriving != "":
+		await _frame()
+	var n := 0
+	var had := 0
+	var up := false
+	var since := -1.0
+	till = _clock + 45.0
+	while _clock < till and n < 220:
+		var at := b.best.cell_to_world(rec.cell as Vector3)
+		_turn(at)
+		var now_up := float(rec.hold_t) > 0.0
+		if up and not now_up:
+			had += 1
+			if had >= want:
+				since = _clock
+		up = now_up
+		if since > 0.0 and _clock > since + 2.0:
+			break
+		_shot("blow_%03d" % n)
+		print("FILM blow %03d %.2f s: %.2f m off, hold %.2f, blow %d, clip %s, yaw %.2f" % [n, _clock, at.distance_to(a.global_position), float(rec.hold_t), had, str((rec.play as CreatureCrowd.Play).clip if rec.get("play") != null else -1), float(rec.yaw)])
+		n += 1
+		var next := _clock + 0.12
+		while _clock < next:
+			await _frame()
 
 
 ## What helps him on his way, on level `lv`: the ladder and its grate, the fire, and what hangs over the far bank from where its rope ends.
