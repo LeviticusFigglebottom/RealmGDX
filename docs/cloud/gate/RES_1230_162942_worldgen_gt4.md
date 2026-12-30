@@ -1,6 +1,6 @@
-# Result 1230_162942_worldgen_gt4 (part, 16:38 UTC, 5 to come)
+# Result 1230_162942_worldgen_gt4 (part, 16:41 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 1 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has the round whole. test_who_stands_where is GREEN, 4 of 4, its whole output below.** To come: test_we_settlement_sky, test_hamlet_hours, test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
 
@@ -45,5 +45,17 @@ SUMMARY 4 passed, 0 failed
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_who_stands_where | - | PASS | 191 | 3.2 | 0 | - | 45902487 |
+| test_we_settlement_sky | - | RED (exit 1) | 192 | 3.2 | 0 | - | 45902487 |
 
-To come: test_town_inn_bed, test_we_settlement_sky, test_hamlet_hours, test_town_inn_bed seed 1 let 1, test_town_inn_bed seed 2 let 1
+test_we_settlement_sky, the failing lines:
+```
+FAIL SS3 seed 1: rain: the idle and the children are in, whoever works is out  [0 out, 0 of them idle]
+FAIL SS11 seed 1: a plague: the sick, the idle and the children keep in, the rest go on  [1 out of 5, 3 sick, 0 out who should not be; 0 at noon]
+FAIL SS7 seed 1: a day later nobody walks in a second time  [-1.0]
+FAIL SS3 seed 4: rain: the idle and the children are in, whoever works is out  [1 out, 1 of them idle]
+FAIL SS11 seed 4: a plague: the sick, the idle and the children keep in, the rest go on  [1 out of 4, 1 sick, 0 out who should not be; 0 at noon]
+FAIL SS2 seed 4: a storm: they leave one by one, and within two hours all are under a roof  [3 out as it breaks, 0 at 12:59]
+FAIL SS7 seed 4: a day later nobody walks in a second time  [-1.0]
+```
+
+To come: test_town_inn_bed, test_hamlet_hours, test_town_inn_bed seed 1 let 1, test_town_inn_bed seed 2 let 1
